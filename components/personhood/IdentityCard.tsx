@@ -21,11 +21,13 @@ function fmtDate(v: string | null | undefined, hideDay = false): string {
 
 const short = (w: string) => (/^0x[0-9a-f]{40}$/i.test(w) ? `${w.slice(0, 6)}…${w.slice(-4)}` : w);
 
-export function IdentityCard({ identity, wallet, verifiedSince, compact = false }: {
+export function IdentityCard({ identity, wallet, verifiedSince, compact = false, large = false }: {
   identity: LocalIdentity | null;
   wallet: string;
   verifiedSince?: string | null;
   compact?: boolean;
+  /** Settings > Verified identity: the full-size card. */
+  large?: boolean;
 }) {
   const t = useT();
   const [reveal, setReveal] = useState(false);
@@ -33,7 +35,7 @@ export function IdentityCard({ identity, wallet, verifiedSince, compact = false 
   const since = identity?.verifiedAt || verifiedSince || null;
 
   return (
-    <article className={s.card} data-compact={compact ? 'true' : undefined} aria-label={t('Verified identity')}>
+    <article className={s.card} data-compact={compact ? 'true' : undefined} data-large={large ? 'true' : undefined} aria-label={t('Verified identity')}>
       <header className={s.head}>
         <span className={s.emblem} aria-hidden="true"><ShieldCheck size={18} strokeWidth={1.9} /></span>
         <span className={s.headText}>
@@ -50,9 +52,12 @@ export function IdentityCard({ identity, wallet, verifiedSince, compact = false 
 
       {identity ? (
         <dl className={s.fields}>
+          <div><dt>{t('Given name')}</dt><dd>{identity.firstname || '—'}</dd></div>
+          <div><dt>{t('Surname')}</dt><dd>{identity.lastname || '—'}</dd></div>
           <div><dt>{t('Date of birth')}</dt><dd>{fmtDate(identity.birthdate, !reveal)}</dd></div>
           <div><dt>{t('Nationality')}</dt><dd>{identity.nationality || '—'}</dd></div>
           <div><dt>{t('Verified')}</dt><dd>{fmtDate(since)}</dd></div>
+          <div><dt>{t('Method')}</dt><dd>ZKPassport</dd></div>
         </dl>
       ) : (
         <dl className={s.fields}>

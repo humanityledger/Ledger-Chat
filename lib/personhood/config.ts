@@ -38,7 +38,7 @@ export function personhoodDomain(v: string | undefined = process.env.PERSONHOOD_
 }
 
 /** Pages a signed-in person reaches only after ZKPassport, even though some are public signed out. */
-const APP_PAGES = ['/chat', '/communities', '/settings', '/join', '/beta', '/alpha', '/fees', '/studio'];
+const APP_PAGES = ['/chat', '/communities', '/settings', '/join', '/beta', '/alpha', '/fees', '/studio', '/dashboard'];
 
 export function isPersonhoodAppPage(pathname: string): boolean {
   return APP_PAGES.some((p) => pathname === p || pathname.startsWith(p + '/'));

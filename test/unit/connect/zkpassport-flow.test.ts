@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+
+const read = (p: string) => readFileSync(p, 'utf8');
+
+describe('ZKPassport flow fixes (29 Nov 2026)', () => {
+  it('QR boxes compensate the 0.67 zoom of /connect', () => {
+    const a = read('components/connect/ConnectView.module.css').match(/\.qrBox\s*\{[^}]*width:\s*min\((\d+)px/);
+    const b = read('components/connect/PersonhoodVerify.module.css').match(/\.qr\s*\{[^}]*width:\s*min\((\d+)px/);
+    expect(Number(a?.[1])).toBeGreaterThanOrEqual(360);
+    expect(Number(b?.[1])).toBeGreaterThanOrEqual(360);
+  });
+
+  it('/dashboard needs ZKPassport, on the server and in the page', () => {
+    expect(read('lib/personhood/config.ts')).toMatch(/APP_PAGES = \[[^\]]*'\/dashboard'/);
+    // The page itself makes no network call (test/unit/dashboard/privacy.test.ts): the middleware gates it.
+    expect(read('middleware.ts')).toContain('isPersonhoodAppPage(pathname)');
+  });
+
+  it('the unlock screen has a way out when the wallet never answers', () => {
+    const src = read('components/terminal/PadlockLoader.tsx');
+    expect(src).toContain('SignatureEscapeHatch');
+    expect(src).toContain('setSecs');
+    expect(src).toContain("tr('Cancel and try again')");
+  });
+
+  it('the identity card shows given name, surname and method, large in Settings', () => {
+    const src = read('components/personhood/IdentityCard.tsx');
+    expect(src).toContain('identity.firstname');
+    expect(src).toContain('identity.lastname');
+    expect(src).toContain("t('Method')");
+    expect(read('components/personhood/IdentitySettingsPanel.tsx')).toContain('<IdentityCard large');
+  });
+
+  it('a page back from the ZKPassport app resumes the request and never shows Start again by mistake', () => {
+    const src = read('components/connect/PersonhoodVerify.tsx');
+    expect(src).toContain('savedFresh');
+    expect(src).toMatch(/if \(st\?\.verified\) \{ window\.clearInterval\(id\); void enter\(st\.wallet\); \}/);
+    expect(src).toContain("t('Opening Ledger Chat in {n} s.'");
+  });
+});

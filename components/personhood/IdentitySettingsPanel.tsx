@@ -23,7 +23,7 @@ export function IdentitySettingsPanel({ wallet }: { wallet: string }) {
   return (
     <div className="max-w-2xl mx-auto w-full px-4 py-5 pb-16 space-y-5">
       {verified ? (
-        <div className="flex justify-center"><IdentityCard identity={identity} wallet={wallet} verifiedSince={since} /></div>
+        <div className="flex justify-center"><IdentityCard large identity={identity} wallet={wallet} verifiedSince={since} /></div>
       ) : (
         <div className="lg-group rounded-[20px] p-5 space-y-3">
           <p className="text-[15px] font-semibold text-[#0b0d12]">{t('Not verified yet')}</p>

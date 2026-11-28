@@ -86,7 +86,10 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
       const res = await fetch('/api/personhood/status', { credentials: 'include', cache: 'no-store' }).catch(() => null);
       if (off) return;
       // Signed out: this is the sign-in itself (scan first, then one Face ID touch).
-      const comingBack = new URLSearchParams(window.location.search).get('zkresume') === '1';
+      let savedFresh = false;
+      try { const sv = JSON.parse(localStorage.getItem(RESUME_KEY) || 'null'); savedFresh = !!sv?.ch?.nonce && Date.now() - Number(sv.at || 0) < 10 * 60 * 1000; } catch { /* fine */ }
+      // Back from the ZKPassport app, in this tab or a new one: pick the open request up again.
+      const comingBack = new URLSearchParams(window.location.search).get('zkresume') === '1' || savedFresh;
       if (res?.status === 401) { setSignedOut(true); if (!(comingBack && (await resumeRef.current()))) setPhase('ready'); return; }
       const st = (await res?.json().catch(() => null)) as (PersonhoodStatus & { wallet?: string }) | null;
       setSince(st?.since ?? null);
@@ -226,6 +229,28 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
   }, [openRequest]);
 
   resumeRef.current = resume;
+
+  useEffect(() => {
+    if (signedOut || !['ready', 'waiting', 'received', 'generating'].includes(phase)) return;
+    const id = window.setInterval(async () => {
+      if (document.hidden) return;
+      const st = await fetch('/api/personhood/status', { credentials: 'include', cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      if (st?.verified) { window.clearInterval(id); void enter(st.wallet); }
+    }, 3000);
+    return () => window.clearInterval(id);
+  }, [phase, signedOut, enter]);
+
+  // Verified: the card stays in view for a few seconds, then Ledger Chat opens (or at once with the button).
+  const [countdown, setCountdown] = useState(6);
+  useEffect(() => {
+    if (phase !== 'done') return;
+    setCountdown(6);
+    const id = window.setInterval(() => setCountdown((v) => {
+      if (v <= 1) { window.clearInterval(id); window.location.replace(returnPath()); return 0; }
+      return v - 1;
+    }), 1000);
+    return () => window.clearInterval(id);
+  }, [phase]);
   phoneRef.current = phone;
 
   const signOut = useCallback(async () => {
@@ -363,6 +388,7 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
               {wallet ? <IdentityCard identity={identity} wallet={wallet} verifiedSince={since} /> : <span className={`${s.badge} ${s.badgeOk}`} aria-hidden="true"><Check size={30} strokeWidth={2.2} /></span>}
               {!identity ? <p className={s.muted}>{t('The details of your card appear on the device where you scanned your document with ZKPassport.')}</p> : null}
               <button type="button" className={s.primary} onClick={goOn}>{t('Enter Ledger Chat')}</button>
+              <p className={s.muted}>{t('Opening Ledger Chat in {n} s.', { n: countdown })}</p>
             </div>
           ) : (
             <div className={s.center}>
