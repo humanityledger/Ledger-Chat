@@ -103,3 +103,11 @@ export function displayName(id: Pick<LocalIdentity, 'firstname' | 'lastname'>): 
   const tc = (x: string) => x.toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (_m, a: string, b: string) => a + b.toUpperCase());
   return `${tc(id.firstname || '')} ${tc(id.lastname || '')}`.trim();
 }
+
+/**
+ * Sign-in with ZKPassport: between the proof and the account (Face ID) the card's values wait here,
+ * in this page's memory only (never storage), and are saved encrypted once the account is open.
+ */
+let pending: Omit<LocalIdentity, 'wallet'> | null = null;
+export function setPendingIdentity(id: Omit<LocalIdentity, 'wallet'> | null): void { pending = id; }
+export function takePendingIdentity(): Omit<LocalIdentity, 'wallet'> | null { const p = pending; pending = null; return p; }

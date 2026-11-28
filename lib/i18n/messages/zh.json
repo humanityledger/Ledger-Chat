@@ -5185,5 +5185,10 @@
  "With Face ID or your fingerprint (a passkey). No wallet and no password.": "使用 Face ID 或指纹（通行密钥）。无需钱包，无需密码。",
  "On ledgerchat.org, with Face ID or your fingerprint (a passkey). No wallet, no phone number, no email.": "在 ledgerchat.org 上，使用 Face ID 或指纹（通行密钥）。无需钱包、手机号或邮箱。",
  "You are verified": "你已完成验证",
- "The details of your card appear on the device where you scanned your document with ZKPassport.": "你的卡片信息显示在你用 ZKPassport 扫描证件的设备上。"
+ "The details of your card appear on the device where you scanned your document with ZKPassport.": "你的卡片信息显示在你用 ZKPassport 扫描证件的设备上。",
+ "Sign in with ZKPassport": "用 ZKPassport 登录",
+ "Identity confirmed": "身份已确认",
+ "Welcome back. Confirm with Face ID or your fingerprint to open your account.": "欢迎回来。用 Face ID 或指纹确认以打开你的账户。",
+ "Last step: confirm with Face ID or your fingerprint. It protects the keys of your account on your devices.": "最后一步：用 Face ID 或指纹确认。这会在你的设备上保护账户密钥。",
+ "Confirm with Face ID": "用 Face ID 确认"
 }

@@ -18,6 +18,9 @@ export const PERSONHOOD_PASS_TTL_S = 12 * 60 * 60;
 /** A verification request (and its nonce) lives this long. */
 export const PERSONHOOD_CHALLENGE_TTL_MS = 10 * 60 * 1000;
 
+/** HttpOnly cookie that ties a ZKPassport request to the browser that asked for it. */
+export const PERSONHOOD_NONCE_COOKIE = 'hl_ph_nonce';
+
 /** On unless the operator writes PERSONHOOD_REQUIRED=off (emergency switch, see docs/PERSONHOOD.md). */
 export function personhoodRequired(v: string | undefined = process.env.PERSONHOOD_REQUIRED): boolean {
   const s = String(v ?? '').trim().toLowerCase();
@@ -99,13 +102,14 @@ export interface PersonhoodQueryBuilder {
   done(): unknown;
 }
 
-export function applyPersonhoodQuery<B extends PersonhoodQueryBuilder>(builder: B, wallet: string, nonce: string): B {
+export function applyPersonhoodQuery<B extends PersonhoodQueryBuilder>(builder: B, wallet: string | null, nonce: string): B {
   let q: PersonhoodQueryBuilder = builder;
   for (const key of PERSONHOOD_DISCLOSED) q = q.disclose(key);
   // Live face match against the chip photo, on the phone: a borrowed document does not pass.
   q = q.facematch('strict');
-  // The proof names the account it is for and the single-use request, so it cannot be replayed.
-  q = q.bind('user_address', wallet.toLowerCase());
+  // The proof names the single-use request (and the account, when someone is already signed in), so it
+  // cannot be replayed. Signed out, the request is tied to this browser by an HttpOnly cookie instead.
+  if (wallet) q = q.bind('user_address', wallet.toLowerCase());
   q = q.bind('custom_data', nonce);
   return q as B;
 }

@@ -140,6 +140,8 @@ const PUBLIC_PREFIXES = [
   '/lottie/',
   '/sounds/',
   '/api/user/register',  // Public: called during onboarding before SIWE session exists
+  '/api/personhood/challenge', // Sign-in with ZKPassport starts signed out; the route checks the session itself when there is one
+  '/api/personhood/verify',    // Same: the request is tied to the browser by an HttpOnly cookie and burnt on first use
   '/api/user/profile',   // Public GET: profile lookup on re-login; PUT is auth-gated by own logic
   '/api/settings',       // Public: settings load/save on first visit
 ];

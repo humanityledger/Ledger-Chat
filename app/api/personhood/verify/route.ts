@@ -1,19 +1,22 @@
 /**
  * POST /api/personhood/verify { nonce, proofs, queryResult }
- *   200 { verified: true }
+ *   200 { verified: true }                                   signed in: the account is bound now
+ *   200 { verified: true, pending: true, returning }         signed out: open the account (Face ID), then /claim
  *   409 { code: DOCUMENT_TAKEN | PERSON_TAKEN | WALLET_TAKEN, otherWallet? }  one person, one account
  *   400 { code: ... }  the proof failed a check (lib/personhood/verify.ts)
  *
- * Order: signed session -> burn the nonce (one attempt per request) -> verify the proofs with the
- * query rebuilt here -> derive the two keyed fingerprints -> insert under UNIQUE constraints.
- * Name and birth date live only in this request's memory; nothing of the document is stored or logged.
+ * Order: the request belongs to this browser (HttpOnly cookie) -> burn the nonce (one attempt) ->
+ * verify the proofs with the query rebuilt here -> derive the two keyed fingerprints -> bind (signed
+ * in) or keep them on the request for ten minutes (signed out). Name and birth date live only in this
+ * request's memory; nothing of the document is stored or logged.
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
+import { PERSONHOOD_NONCE_COOKIE } from '@/lib/personhood/config';
 import { checkPersonhoodProof } from '@/lib/personhood/verify';
 import { docKey, normalizeBirthdate, normalizeNameTokens, personhoodSecret, personKey } from '@/lib/personhood/keys';
 import { applyPersonhoodPass } from '@/lib/personhood/pass';
-import { bindPerson, consumeChallenge } from '@/lib/personhood/store';
+import { bindingFor, bindPerson, consumeChallenge, markVerified } from '@/lib/personhood/store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -26,8 +29,6 @@ function fail(status: number, code: string, extra: Record<string, unknown> = {})
 }
 
 export async function POST(req: NextRequest) {
-  const wallet = await resolveVerifiedCaller(req);
-  if (!wallet) return fail(401, 'NO_SESSION');
   const secret = personhoodSecret();
   if (!secret) return fail(503, 'NOT_CONFIGURED');
 
@@ -37,8 +38,13 @@ export async function POST(req: NextRequest) {
   try { body = JSON.parse(raw); } catch { return fail(400, 'BAD_REQUEST'); }
   const nonce = typeof body?.nonce === 'string' ? body.nonce : '';
   if (!Array.isArray(body?.proofs) || body.proofs.length === 0 || !body?.queryResult || typeof body.queryResult !== 'object') return fail(400, 'BAD_REQUEST');
+  // The request must come from the browser that asked for it.
+  if (!nonce || req.cookies.get(PERSONHOOD_NONCE_COOKIE)?.value !== nonce) return fail(400, 'REQUEST_EXPIRED');
 
-  if (!(await consumeChallenge(wallet, nonce))) return fail(400, 'REQUEST_EXPIRED');
+  const challenge = await consumeChallenge(nonce);
+  if (!challenge) return fail(400, 'REQUEST_EXPIRED');
+  const wallet = challenge.wallet;
+  if (wallet && (await resolveVerifiedCaller(req)) !== wallet) return fail(401, 'NO_SESSION');
 
   const check = await checkPersonhoodProof({ proofs: body.proofs, queryResult: body.queryResult, wallet, nonce });
   if (!check.ok) return fail(check.code === 'SDK_MISSING' || check.code === 'VERIFY_ERROR' ? 503 : 400, check.code);
@@ -49,10 +55,17 @@ export async function POST(req: NextRequest) {
   const dKey = docKey(secret, check.uniqueIdentifier);
   const pKey = personKey(secret, names, birth);
 
+  if (!wallet) {
+    // Signed out: keep the fingerprints on the request; the account opened next in this browser claims them.
+    await markVerified(nonce, dKey, pKey);
+    const existing = await bindingFor(dKey, pKey);
+    return NextResponse.json({ verified: true, pending: true, returning: !!existing }, { headers: NO_STORE });
+  }
+
   const outcome = await bindPerson(wallet, dKey, pKey);
   if (!outcome.ok) return fail(409, outcome.code, outcome.otherWallet ? { otherWallet: outcome.otherWallet } : {});
-
   const res = NextResponse.json({ verified: true, already: outcome.already }, { headers: NO_STORE });
   await applyPersonhoodPass(res, wallet, true);
+  res.cookies.delete(PERSONHOOD_NONCE_COOKIE);
   return res;
 }

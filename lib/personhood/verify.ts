@@ -27,7 +27,8 @@ export { disclosed };
 export async function checkPersonhoodProof(input: {
   proofs: unknown;
   queryResult: any;
-  wallet: string;
+  /** Null when the person is signed out (sign-in with ZKPassport): nothing is bound to an account yet. */
+  wallet: string | null;
   nonce: string;
 }): Promise<PersonhoodProofCheck> {
   let mod: any;
@@ -60,7 +61,8 @@ export async function checkPersonhoodProof(input: {
   const r = input.queryResult ?? {};
   if (r.facematch?.passed !== true) return { ok: false, code: 'FACEMATCH' };
   const bound = r.bind ?? {};
-  if (String(bound.user_address ?? '').toLowerCase() !== input.wallet.toLowerCase()) return { ok: false, code: 'WRONG_ACCOUNT' };
+  if (input.wallet && String(bound.user_address ?? '').toLowerCase() !== input.wallet.toLowerCase()) return { ok: false, code: 'WRONG_ACCOUNT' };
+  if (!input.wallet && bound.user_address) return { ok: false, code: 'WRONG_ACCOUNT' };
   if (String(bound.custom_data ?? '') !== input.nonce) return { ok: false, code: 'WRONG_REQUEST' };
 
   const firstname = disclosed(r, 'firstname');
