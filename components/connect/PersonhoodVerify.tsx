@@ -47,7 +47,7 @@ export default function PersonhoodVerify() {
   const phone = useCoarse();
   const [phase, setPhase] = useState<Phase>('checking');
   const [url, setUrl] = useState<string | null>(null);
-  const [error, setError] = useState<{ code: string; otherWallet?: string } | null>(null);
+  const [error, setError] = useState<{ code: string; otherWallet?: string; detail?: string } | null>(null);
   const attempt = useRef(0);
 
   const enter = useCallback(() => {
@@ -121,7 +121,8 @@ export default function PersonhoodVerify() {
         // Mock passports only when the server runs in local dev mode (lib/personhood/verify.ts).
         ...(ch.devMode === true ? { devMode: true } : {}),
       });
-      const req = applyPersonhoodQuery(builder, ch.wallet, ch.nonce).done() as any;
+      const req = (await Promise.resolve(applyPersonhoodQuery(builder, ch.wallet, ch.nonce).done())) as any;
+      if (!req || typeof req.url !== 'string' || !req.url) throw new Error('ZKPassport returned no request link');
       if (mine !== attempt.current) return;
       const collected: unknown[] = [];
       setUrl(String(req.url));
@@ -137,8 +138,10 @@ export default function PersonhoodVerify() {
       else req.onResult?.(finish);
       req.onReject?.(() => { if (mine === attempt.current) { setError({ code: 'REJECTED' }); setPhase('error'); } });
       req.onError?.(() => { if (mine === attempt.current) { setError({ code: 'BRIDGE' }); setPhase('error'); } });
-    } catch {
-      if (mine === attempt.current) { setError({ code: 'NOT_CONFIGURED' }); setPhase('error'); }
+    } catch (e) {
+      // Logged so a failure on the live site can be diagnosed from the browser console.
+      console.error('[personhood] could not start the ZKPassport request', e);
+      if (mine === attempt.current) { setError({ code: 'START_FAILED', detail: String((e as Error)?.message || e).slice(0, 160) }); setPhase('error'); }
     }
   }, [enter, submit]);
 
@@ -271,6 +274,7 @@ export default function PersonhoodVerify() {
           ) : (
             <div className={s.center}>
               <p className={s.error} role="alert">{errorText(error?.code || '', error?.otherWallet)}</p>
+              {error?.detail ? <p className={s.muted}><code>{error.detail}</code></p> : null}
               {taken ? (
                 <button type="button" className={s.primary} onClick={signOut}>{t('Sign out')}</button>
               ) : (

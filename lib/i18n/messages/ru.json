@@ -5176,5 +5176,12 @@
  "Ledger Chat opens. Your verified identity card stays encrypted on your device, in Settings.": "Ledger Chat откроется. Ваша подтверждённая карточка личности хранится в зашифрованном виде на устройстве, в Настройках.",
  "What Ledger Chat sees: that the document is genuine, that your face matches it, and your name and date of birth while the proof is checked. Someone whose documents carry different names can still hold two accounts.": "Что видит Ledger Chat: что документ подлинный, что ваше лицо совпадает, а также ваше имя и дату рождения во время проверки. Человек, у которого в документах разные имена, всё ещё может иметь два аккаунта.",
  "Get ZKPassport": "Скачать ZKPassport",
- "ZKPassport: one person, one account": "ZKPassport: один человек — один аккаунт"
+ "ZKPassport: one person, one account": "ZKPassport: один человек — один аккаунт",
+ "Create my account with ZKPassport": "Создать аккаунт с ZKPassport",
+ "I already have an account: sign in": "У меня уже есть аккаунт: войти",
+ "Face ID or your fingerprint protects the account and ZKPassport proves you are one person. No wallet, no password.": "Face ID или отпечаток пальца защищают аккаунт, а ZKPassport подтверждает, что вы один человек. Без кошелька и пароля.",
+ "My older account is a wallet": "Мой старый аккаунт — кошелёк",
+ "Only for accounts created with a wallet before ZKPassport. After signing in you still verify with ZKPassport, and your balances stay where they are.": "Только для аккаунтов, созданных с кошельком до ZKPassport. После входа вы всё равно пройдёте проверку ZKPassport, а ваши балансы останутся на месте.",
+ "With Face ID or your fingerprint (a passkey). No wallet and no password.": "С Face ID или отпечатком пальца (passkey). Без кошелька и пароля.",
+ "On ledgerchat.org, with Face ID or your fingerprint (a passkey). No wallet, no phone number, no email.": "На ledgerchat.org — с Face ID или отпечатком пальца (passkey). Без кошелька, номера телефона и email."
 }

@@ -324,7 +324,7 @@ export const IDENTITY = {
   body: 'Every Ledger Chat account starts with one proof from ZKPassport. Your phone reads the chip of your passport or ID card and matches your face with its photo. Ledger Chat checks the proof and keeps two keyed fingerprints to refuse a second account, never the document.',
   steps: [
     { title: 'Install ZKPassport', text: 'A free app for iPhone and Android. Add your passport or ID card by holding the phone against its chip.' },
-    { title: 'Create your account', text: 'On ledgerchat.org, with a passkey (Face ID or a fingerprint) or the wallet you already use. No phone number, no email.' },
+    { title: 'Create your account', text: 'On ledgerchat.org, with Face ID or your fingerprint (a passkey). No wallet, no phone number, no email.' },
     { title: 'Prove you are one person', text: 'Scan the code Ledger Chat shows you and confirm with your face in the ZKPassport app.' },
     { title: 'Start talking', text: 'Ledger Chat opens. Your verified identity card stays encrypted on your device, in Settings.' },
   ],

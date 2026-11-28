@@ -5176,5 +5176,12 @@
  "Ledger Chat opens. Your verified identity card stays encrypted on your device, in Settings.": "Ledger Chat se abre. Tu tarjeta de identidad verificada se guarda cifrada en tu dispositivo, en Ajustes.",
  "What Ledger Chat sees: that the document is genuine, that your face matches it, and your name and date of birth while the proof is checked. Someone whose documents carry different names can still hold two accounts.": "Lo que ve Ledger Chat: que el documento es auténtico, que tu cara coincide y tu nombre y fecha de nacimiento mientras se comprueba la prueba. Alguien cuyos documentos lleven nombres distintos aún podría tener dos cuentas.",
  "Get ZKPassport": "Descargar ZKPassport",
- "ZKPassport: one person, one account": "ZKPassport: una persona, una cuenta"
+ "ZKPassport: one person, one account": "ZKPassport: una persona, una cuenta",
+ "Create my account with ZKPassport": "Crear mi cuenta con ZKPassport",
+ "I already have an account: sign in": "Ya tengo cuenta: entrar",
+ "Face ID or your fingerprint protects the account and ZKPassport proves you are one person. No wallet, no password.": "Face ID o tu huella protegen la cuenta y ZKPassport demuestra que eres una sola persona. Sin wallet ni contraseña.",
+ "My older account is a wallet": "Mi cuenta antigua es una wallet",
+ "Only for accounts created with a wallet before ZKPassport. After signing in you still verify with ZKPassport, and your balances stay where they are.": "Solo para cuentas creadas con una wallet antes de ZKPassport. Tras entrar te verificarás igualmente con ZKPassport, y tus saldos se quedan donde están.",
+ "With Face ID or your fingerprint (a passkey). No wallet and no password.": "Con Face ID o tu huella (una passkey). Sin wallet ni contraseña.",
+ "On ledgerchat.org, with Face ID or your fingerprint (a passkey). No wallet, no phone number, no email.": "En ledgerchat.org, con Face ID o tu huella (una passkey). Sin wallet, sin número de teléfono y sin email."
 }

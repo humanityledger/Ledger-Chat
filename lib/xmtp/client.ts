@@ -2092,6 +2092,24 @@ export function getOpenXmtpClient(account: string | null | undefined): Client | 
 }
 
 /** Latest messages of the DM with a peer from the local XMTP store (no network); [] when none. */
+/**
+ * The newest messages of a DM from the local database, whole (content included), without a network
+ * sync of its own: the caller has just synced (the global scan's syncAll). Bounded by `limit`, so a
+ * long history is never read in full. Used to store messages the live stream missed (LedgerChatV2).
+ */
+export async function recentDmMessagesFull(client: Client | null | undefined, peerAddress: string, limit = 30): Promise<any[]> {
+  if (!client || !/^0x[0-9a-fA-F]{40}$/.test(peerAddress)) return [];
+  try {
+    const identifier: XmtpIdentifier = { identifier: await checksumAddress(peerAddress), identifierKind: 'Ethereum' };
+    const dm = await (client.conversations as any).getDmByIdentifier?.(identifier);
+    if (!dm || typeof dm.messages !== 'function') return [];
+    const list = await dm.messages({ limit: BigInt(limit) });
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function recentDmMessages(client: Client | null | undefined, peerAddress: string, limit = 32): Promise<Array<{ id?: unknown; sentAtNs?: unknown }>> {
   if (!client || !/^0x[0-9a-fA-F]{40}$/.test(peerAddress)) return [];
   try {

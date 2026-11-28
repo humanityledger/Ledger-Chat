@@ -90,7 +90,7 @@ export const quickstart: DocPage = {
       items: [
         "A recent version of Chrome, Edge, Firefox, Brave or Safari.",
         "The **ZKPassport** app on your phone, with your passport or ID card added. The app reads the chip of the document.",
-        "A passkey (Face ID, a fingerprint or Windows Hello) or an Ethereum wallet such as MetaMask. Ledger Chat has no email or password sign in.",
+        "A passkey: Face ID, a fingerprint or Windows Hello. Ledger Chat has no email or password sign in, and older accounts made with an Ethereum wallet keep signing in with it.",
         "About five minutes.",
       ],
     },
@@ -104,7 +104,7 @@ export const quickstart: DocPage = {
         },
         {
           title: "Create your account",
-          text: "Choose **Create a passkey account** and confirm with Face ID, a fingerprint or Windows Hello. If you already use Ledger Chat with a wallet, open **I already have an account with a wallet** and sign the short message instead. Neither step costs anything or writes to the blockchain.",
+          text: "Choose **Create my account with ZKPassport** and confirm with Face ID, a fingerprint or Windows Hello. If your older account is a wallet, open **My older account is a wallet** and sign the short message instead. Neither step costs anything or writes to the blockchain.",
         },
         {
           title: "Verify with ZKPassport",

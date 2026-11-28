@@ -5176,5 +5176,12 @@
  "Ledger Chat opens. Your verified identity card stays encrypted on your device, in Settings.": "Ledger Chat öffnet sich. Deine verifizierte Identitätskarte bleibt verschlüsselt auf deinem Gerät, in den Einstellungen.",
  "What Ledger Chat sees: that the document is genuine, that your face matches it, and your name and date of birth while the proof is checked. Someone whose documents carry different names can still hold two accounts.": "Was Ledger Chat sieht: dass das Dokument echt ist, dass dein Gesicht passt, und deinen Namen und dein Geburtsdatum während der Prüfung. Wer Dokumente mit unterschiedlichen Namen hat, kann weiterhin zwei Konten haben.",
  "Get ZKPassport": "ZKPassport holen",
- "ZKPassport: one person, one account": "ZKPassport: eine Person, ein Konto"
+ "ZKPassport: one person, one account": "ZKPassport: eine Person, ein Konto",
+ "Create my account with ZKPassport": "Mein Konto mit ZKPassport erstellen",
+ "I already have an account: sign in": "Ich habe schon ein Konto: anmelden",
+ "Face ID or your fingerprint protects the account and ZKPassport proves you are one person. No wallet, no password.": "Face ID oder dein Fingerabdruck schützen das Konto, und ZKPassport beweist, dass du eine Person bist. Keine Wallet, kein Passwort.",
+ "My older account is a wallet": "Mein älteres Konto ist eine Wallet",
+ "Only for accounts created with a wallet before ZKPassport. After signing in you still verify with ZKPassport, and your balances stay where they are.": "Nur für Konten, die vor ZKPassport mit einer Wallet erstellt wurden. Nach der Anmeldung verifizierst du dich trotzdem mit ZKPassport, und deine Guthaben bleiben, wo sie sind.",
+ "With Face ID or your fingerprint (a passkey). No wallet and no password.": "Mit Face ID oder Fingerabdruck (ein Passkey). Keine Wallet und kein Passwort.",
+ "On ledgerchat.org, with Face ID or your fingerprint (a passkey). No wallet, no phone number, no email.": "Auf ledgerchat.org, mit Face ID oder Fingerabdruck (ein Passkey). Keine Wallet, keine Telefonnummer, keine E-Mail."
 }

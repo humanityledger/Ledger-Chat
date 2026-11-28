@@ -41,7 +41,10 @@ describe('G8 passkey account', () => {
     expect((await s.signMessage('XMTP : Authenticate to inbox')).length).toBe(65);
   });
   it('flag off by default; session marker stores only an address', () => {
-    expect(passkeyAccountsEnabled(undefined)).toBe(false);
+    // On by default since 29 Nov 2026 (passkey + ZKPassport is the way in); 0/false/off turns it off.
+    expect(passkeyAccountsEnabled(undefined)).toBe(true);
+    expect(passkeyAccountsEnabled('0')).toBe(false);
+    expect(passkeyAccountsEnabled('off')).toBe(false);
     expect(passkeyAccountsEnabled('1')).toBe(true);
     const s = new Mem() as unknown as Storage;
     markPasskeySession('0x' + 'A'.repeat(40), s);
