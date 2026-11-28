@@ -13,10 +13,13 @@ import { ArrowLeft, Check, Download, Fingerprint, LogOut, QrCode, RotateCcw, Sca
 import { useT } from '@/lib/i18n/client';
 import { BrandedQr } from '@/components/chat/profile/BrandedQr';
 import { applyPersonhoodQuery, disclosed, type PersonhoodStatus } from '@/lib/personhood/config';
-import { saveLocalIdentity } from '@/lib/personhood/identity-local';
+import { loadLocalIdentity, saveLocalIdentity, type LocalIdentity } from '@/lib/personhood/identity-local';
+import { IdentityCard } from '@/components/personhood/IdentityCard';
 import s from './PersonhoodVerify.module.css';
 
 const ZKPASSPORT_SITE = 'https://zkpassport.id';
+/** ZKPassport's mark in the centre of its request code, so people know which app scans it. */
+const ZKPASSPORT_LOGO = 'https://zkpassport.id/logo.png';
 
 type Phase = 'checking' | 'ready' | 'starting' | 'waiting' | 'received' | 'generating' | 'submitting' | 'done' | 'error';
 type Challenge = { nonce: string; wallet: string; domain: string; scope: string; name: string; purpose: string; devMode?: boolean };
@@ -25,7 +28,7 @@ type Challenge = { nonce: string; wallet: string; domain: string; scope: string;
 function returnPath(): string {
   try {
     const raw = new URLSearchParams(window.location.search).get('redirect') || '';
-    if (raw.startsWith('/') && !raw.startsWith('//') && !raw.startsWith('/verify')) return raw;
+    if (raw.startsWith('/') && !raw.startsWith('//') && !raw.startsWith('/verify') && !raw.startsWith('/connect')) return raw;
   } catch { /* default below */ }
   return '/chat';
 }
@@ -42,18 +45,27 @@ function useCoarse(): boolean {
   return coarse;
 }
 
-export default function PersonhoodVerify() {
+export default function PersonhoodVerify({ embedded = false }: { embedded?: boolean } = {}) {
   const t = useT();
   const phone = useCoarse();
   const [phase, setPhase] = useState<Phase>('checking');
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<{ code: string; otherWallet?: string; detail?: string } | null>(null);
   const attempt = useRef(0);
+  const [wallet, setWallet] = useState('');
+  const [identity, setIdentity] = useState<LocalIdentity | null>(null);
+  const [since, setSince] = useState<string | null>(null);
 
-  const enter = useCallback(() => {
+  // Verified: show the card and let the person go on with a button (29 Nov 2026: no automatic jump).
+  const enter = useCallback(async (w?: string) => {
+    const addr = String(w || '').toLowerCase();
+    if (/^0x[0-9a-f]{40}$/.test(addr)) {
+      setWallet(addr);
+      setIdentity(await loadLocalIdentity(addr));
+    }
     setPhase('done');
-    window.setTimeout(() => window.location.replace(returnPath()), 700);
   }, []);
+  const goOn = useCallback(() => window.location.replace(returnPath()), []);
 
   useEffect(() => {
     let off = false;
@@ -61,8 +73,9 @@ export default function PersonhoodVerify() {
       const res = await fetch('/api/personhood/status', { credentials: 'include', cache: 'no-store' }).catch(() => null);
       if (off) return;
       if (res?.status === 401) { window.location.replace('/connect?redirect=' + encodeURIComponent('/verify')); return; }
-      const st = (await res?.json().catch(() => null)) as PersonhoodStatus | null;
-      if (st?.verified || st?.required === false) { enter(); return; }
+      const st = (await res?.json().catch(() => null)) as (PersonhoodStatus & { wallet?: string }) | null;
+      setSince(st?.since ?? null);
+      if (st?.verified) { void enter(st.wallet); return; }
       setPhase('ready');
     })();
     return () => { off = true; };
@@ -93,7 +106,8 @@ export default function PersonhoodVerify() {
         verifiedAt: new Date().toISOString(),
         method: 'zkpassport',
       }).catch(() => {});
-      enter();
+      setSince(new Date().toISOString());
+      void enter(ch.wallet);
       return;
     }
     setError({ code: body?.code || 'NETWORK', otherWallet: body?.otherWallet });
@@ -108,7 +122,7 @@ export default function PersonhoodVerify() {
     try {
       const res = await fetch('/api/personhood/challenge', { method: 'POST', credentials: 'include', cache: 'no-store' });
       const ch = (await res.json().catch(() => null)) as (Challenge & { verified?: boolean; code?: string }) | null;
-      if (res.ok && ch?.verified) { enter(); return; }
+      if (res.ok && ch?.verified) { void enter((ch as any).wallet); return; }
       if (!res.ok || !ch?.nonce) { setError({ code: ch?.code || 'NOT_CONFIGURED' }); setPhase('error'); return; }
 
       const mod: any = await import('@zkpassport/sdk');
@@ -186,8 +200,8 @@ export default function PersonhoodVerify() {
   const activeStep = phase === 'waiting' ? 1 : phase === 'received' || phase === 'generating' ? 2 : phase === 'submitting' || phase === 'done' ? 3 : 0;
 
   return (
-    <div className={s.root}>
-      <header className={s.top}>
+    <div className={s.root} data-embedded={embedded ? 'true' : undefined}>
+      {embedded ? null : <header className={s.top}>
         <Link href="/" className={s.brand} aria-label={t('Humanity Ledger home')}>
           <ShieldCheck size={22} strokeWidth={1.8} aria-hidden="true" />
           <span>Ledger Chat</span>
@@ -196,7 +210,7 @@ export default function PersonhoodVerify() {
           <LogOut size={15} strokeWidth={1.8} aria-hidden="true" />
           {t('Sign out')}
         </button>
-      </header>
+      </header>}
 
       <main className={s.main}>
         <section className={s.intro} aria-labelledby="ph-title">
@@ -244,12 +258,12 @@ export default function PersonhoodVerify() {
                   <p className={s.muted}>{t('Approve the request in the app, then come back to this page.')}</p>
                   <details className={s.more}>
                     <summary>{t('Use another phone instead')}</summary>
-                    <div className={s.qrSmall}><BrandedQr value={url} title={t('ZKPassport request code')} logo={false} /></div>
+                    <div className={s.qrSmall}><BrandedQr value={url} title={t('ZKPassport request code')} logoSrc={ZKPASSPORT_LOGO} /></div>
                   </details>
                 </>
               ) : (
                 <>
-                  <div className={s.qr}><BrandedQr value={url} title={t('ZKPassport request code')} logo={false} /></div>
+                  <div className={s.qr}><BrandedQr value={url} title={t('ZKPassport request code')} logoSrc={ZKPASSPORT_LOGO} /></div>
                   <p className={s.cardTitleSm}>{t('Scan with the ZKPassport app')}</p>
                   <p className={s.muted}>{t('Waiting for your phone…')}</p>
                 </>
@@ -267,9 +281,10 @@ export default function PersonhoodVerify() {
             </div>
           ) : phase === 'done' ? (
             <div className={s.center}>
-              <span className={`${s.badge} ${s.badgeOk}`} aria-hidden="true"><Check size={30} strokeWidth={2.2} /></span>
-              <h2 className={s.cardTitle}>{t('Verified')}</h2>
-              <p className={s.muted}>{t('Opening Ledger Chat…')}</p>
+              <h2 className={s.cardTitle}>{t('You are verified')}</h2>
+              {wallet ? <IdentityCard identity={identity} wallet={wallet} verifiedSince={since} /> : <span className={`${s.badge} ${s.badgeOk}`} aria-hidden="true"><Check size={30} strokeWidth={2.2} /></span>}
+              {!identity ? <p className={s.muted}>{t('The details of your card appear on the device where you scanned your document with ZKPassport.')}</p> : null}
+              <button type="button" className={s.primary} onClick={goOn}>{t('Enter Ledger Chat')}</button>
             </div>
           ) : (
             <div className={s.center}>
@@ -295,10 +310,10 @@ export default function PersonhoodVerify() {
         </section>
       </main>
 
-      <footer className={s.foot}>
+      {embedded ? null : <footer className={s.foot}>
         <Link href="/connect" className={s.ghost}><ArrowLeft size={15} strokeWidth={1.8} aria-hidden="true" />{t('Back to sign in')}</Link>
         <Link href="/privacy" className={s.footLink}>{t('Privacy')}</Link>
-      </footer>
+      </footer>}
     </div>
   );
 }

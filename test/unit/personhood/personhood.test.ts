@@ -45,7 +45,8 @@ describe('gate', () => {
     for (const p of ['/', '/connect', '/verify', '/security']) expect(isPersonhoodAppPage(p)).toBe(false);
     for (const p of ['/verify', '/connect', '/api/personhood/verify', '/api/siwe/verify', '/api/auth/logout', '/api/user/nuke']) expect(isPersonhoodOpenPath(p)).toBe(true);
     for (const p of ['/chat', '/api/chat/messages', '/connectx', '/api/personhoodx', '/api/user/profile2']) expect(isPersonhoodOpenPath(p)).toBe(false);
-    expect(personhoodVerifyUrl('/chat', '?a=1')).toBe('/verify?redirect=%2Fchat%3Fa%3D1');
+    expect(personhoodVerifyUrl('/chat', '?a=1')).toBe('/connect?verify=1&redirect=%2Fchat%3Fa%3D1');
+    expect(personhoodVerifyUrl('/connect')).toBe('/connect?verify=1');
   });
 });
 

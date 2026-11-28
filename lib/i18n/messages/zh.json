@@ -5183,5 +5183,7 @@
  "My older account is a wallet": "我的旧账户是钱包",
  "Only for accounts created with a wallet before ZKPassport. After signing in you still verify with ZKPassport, and your balances stay where they are.": "仅适用于在 ZKPassport 之前用钱包创建的账户。登录后你仍需用 ZKPassport 验证，你的余额保持不变。",
  "With Face ID or your fingerprint (a passkey). No wallet and no password.": "使用 Face ID 或指纹（通行密钥）。无需钱包，无需密码。",
- "On ledgerchat.org, with Face ID or your fingerprint (a passkey). No wallet, no phone number, no email.": "在 ledgerchat.org 上，使用 Face ID 或指纹（通行密钥）。无需钱包、手机号或邮箱。"
+ "On ledgerchat.org, with Face ID or your fingerprint (a passkey). No wallet, no phone number, no email.": "在 ledgerchat.org 上，使用 Face ID 或指纹（通行密钥）。无需钱包、手机号或邮箱。",
+ "You are verified": "你已完成验证",
+ "The details of your card appear on the device where you scanned your document with ZKPassport.": "你的卡片信息显示在你用 ZKPassport 扫描证件的设备上。"
 }

@@ -62,10 +62,11 @@ export function isPersonhoodOpenPath(pathname: string): boolean {
   });
 }
 
-/** Where a signed-in, unverified request goes. */
+/** Where a signed-in, unverified request goes: the ZKPassport step of /connect (the only sign-in page). */
 export function personhoodVerifyUrl(pathname: string, search = ''): string {
   const back = pathname + (search || '');
-  return '/verify' + (back && back !== '/verify' ? '?redirect=' + encodeURIComponent(back) : '');
+  const keep = back && !back.startsWith('/verify') && !back.startsWith('/connect');
+  return '/connect?verify=1' + (keep ? '&redirect=' + encodeURIComponent(back) : '');
 }
 
 /** The text the ZKPassport app shows. */
@@ -113,4 +114,6 @@ export type PersonhoodStatus = {
   required: boolean;
   verified: boolean;
   since?: string | null;
+  /** The signed-in account the answer is about. */
+  wallet?: string;
 };
