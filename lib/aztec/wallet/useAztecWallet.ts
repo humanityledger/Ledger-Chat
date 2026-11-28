@@ -7,6 +7,7 @@ import type { WalletTypedData } from './keys';
 import { useWalletStore } from '@/lib/store/wallet-store';
 import { getSelfLink, remoteSign } from '@/lib/link/channel';
 import { withSignTimeout } from '@/lib/auth/sign-timeout';
+import { isPasskeySession, signTypedDataWithPasskey } from '@/lib/g8/passkeyAccount';
 
 /**
  * A wallet that never answers (its popup closed without Sign or Cancel, two wallet extensions
@@ -39,8 +40,10 @@ export function useAztecWallet(sessionAddress: string) {
   const isLocalConnected = !!localStoreAddr && !!sessionAddress && localStoreAddr.toLowerCase() === sessionAddress.toLowerCase();
 
   const linkedComputer = typeof window !== 'undefined' && !connected && !!sessionAddress && !!getSelfLink(sessionAddress);
+  // A G8 passkey account (no browser wallet): the passkey is the account's signer (lib/g8/passkeyAccount.ts).
+  const passkeyAccount = typeof window !== 'undefined' && !connected && !!sessionAddress && isPasskeySession(sessionAddress);
   const sameAccount =
-    (!!sessionAddress && !!connected && connected.toLowerCase() === sessionAddress.toLowerCase()) || isLocalConnected || linkedComputer;
+    (!!sessionAddress && !!connected && connected.toLowerCase() === sessionAddress.toLowerCase()) || isLocalConnected || linkedComputer || passkeyAccount;
 
   /** The account's signer: the connected wallet, the in-memory wallet, or the linked phone. */
   const resolveSigner = useCallback(async (): Promise<{ activeAddress: string; sign: (td: WalletTypedData) => Promise<string> }> => {
@@ -67,6 +70,14 @@ export function useAztecWallet(sessionAddress: string) {
           return await (localWallet as any).signTypedData(td.domain, td.types, td.message);
         };
       }
+    }
+
+    // Priority 2b: a G8 passkey account signs with its passkey-derived key after Face ID / Touch ID.
+    // Only for an account signed in with a passkey; a browser wallet above always wins. Key
+    // derivation in the private wallet is unchanged (same typed data, deterministic signature).
+    if (!activeAddress && !isConnected && sessionAddress && isPasskeySession(sessionAddress)) {
+      activeAddress = sessionAddress;
+      signFn = async (td) => signTypedDataWithPasskey(sessionAddress, td as any);
     }
 
     // Priority 3: a computer linked by QR asks its phone, which shows the request and signs on approval.
@@ -124,7 +135,7 @@ export function useAztecWallet(sessionAddress: string) {
     open,
     openWithPasskey,
     enrollPasskey,
-    walletConnected: isConnected || isLocalConnected || linkedComputer,
+    walletConnected: isConnected || isLocalConnected || linkedComputer || passkeyAccount,
     sameAccount,
     /** A computer linked to the phone by QR: it reads everything, and the phone approves each signature. */
     linkedComputer,

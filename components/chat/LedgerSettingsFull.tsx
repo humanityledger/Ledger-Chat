@@ -19,6 +19,7 @@ import {
   Mic, Video, WifiOff, BellOff, EyeOff, FileText, Star, Hash,
   ChevronDown, Info, Send, ArrowDownToLine, ArrowUpFromLine, Cpu, ChevronLeft
 } from 'lucide-react';
+import { IdentitySettingsPanel, IdentitySummary } from '@/components/personhood/IdentitySettingsPanel';
 import { useAccount, useBalance, useDisconnect, useSignMessage } from 'wagmi';
 import { toast } from 'sonner';
 import { useLedgerSettings } from '@/lib/hooks/useLedgerSettings';
@@ -175,6 +176,7 @@ const SETTINGS_SECTIONS = [
     title: 'Account',
     items: [
       { id: 'profile', label: 'Profile and devices', sublabel: 'Name, photo, username, linked devices', icon: User },
+      { id: 'identity', label: 'Verified identity', sublabel: 'ZKPassport: one person, one account', icon: ShieldCheck },
     ],
   },
   {
@@ -864,6 +866,8 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               onOpenProfile={() => setActiveTab('profile')}
               onOpenShare={() => setActiveTab('share')}
             />
+            {/* Verified identity (ZKPassport), always in view at the top of Settings. */}
+            <IdentitySummary wallet={walletAddrForDevices} />
             {SETTINGS_SECTIONS.map(section => (
               <div key={section.title}>
                 <p className="text-[13px] font-medium text-[#727a88] px-1 mb-1.5">{tr(section.title)}</p>
@@ -939,6 +943,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               {accountGroups}
             </ProfilePanel>
           )}
+          {activeTab === 'identity' && <IdentitySettingsPanel wallet={walletAddrForDevices} />}
           {activeTab === 'username' && <UsernameEditor onDone={() => setActiveTab('profile')} />}
           {activeTab === 'share' && <ProfileSharePanel address={walletAddrForDevices} onEditUsername={() => setActiveTab('username')} />}
 

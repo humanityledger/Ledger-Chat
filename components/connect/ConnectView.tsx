@@ -228,31 +228,50 @@ function Choose(p: ConnectViewProps) {
 
       <PersonhoodGuide />
 
-      {p.isMobile && p.externalMobile ? <MetaMaskDappLink /> : null}
-
       {p.onPasskey ? (
         <>
+          {/* G8 (28 Nov 2026): a passkey account is the way in for new people, no wallet and no
+              signature prompt; ZKPassport follows at /verify. Wallets stay for existing accounts. */}
           <div className={s.options}>
-            <Option icon={Fingerprint} name={t("Continue with passkey")} hint={p.passkeyBusy ? t("Waiting for Face ID, Touch ID or Windows Hello…") : t("No wallet needed. Your passkey is your account on every device it syncs to.")} onClick={() => !p.passkeyBusy && p.onPasskey!('signin')} />
             <Option icon={KeyRound} name={t("Create a passkey account")} hint={t("New here? One fingerprint or face scan creates your account and your private Aztec identity.")} onClick={() => !p.passkeyBusy && p.onPasskey!('create')} />
+            <Option icon={Fingerprint} name={t("Continue with passkey")} hint={p.passkeyBusy ? t("Waiting for Face ID, Touch ID or Windows Hello…") : t("No wallet needed. Your passkey is your account on every device it syncs to.")} onClick={() => !p.passkeyBusy && p.onPasskey!('signin')} />
           </div>
-          <div className={s.divider}>{t("or use a wallet")}</div>
+          <details className={s.walletMore}>
+            <summary>{t("I already have an account with a wallet")}</summary>
+            {p.isMobile && p.externalMobile ? <MetaMaskDappLink /> : null}
+        <div className={s.options}>
+          {p.wallets.map((w) => (
+            <Option key={w.id} logo={w.logo || undefined} icon={Wallet} name={w.name} hint={t(w.hint)} onClick={() => p.onWallet(w.id)} />
+          ))}
+          {p.showOtherWallets !== false && (
+            <Option
+              icon={Wallet}
+              name="Other wallets"
+              hint={p.isMobile ? t("Choose any wallet app on this phone") : t("Connect with WalletConnect")}
+              onClick={p.onOtherWallets}
+            />
+          )}
+        </div>
+          </details>
         </>
-      ) : null}
-
-      <div className={s.options}>
-        {p.wallets.map((w) => (
-          <Option key={w.id} logo={w.logo || undefined} icon={Wallet} name={w.name} hint={t(w.hint)} onClick={() => p.onWallet(w.id)} />
-        ))}
-        {p.showOtherWallets !== false && (
-          <Option
-            icon={Wallet}
-            name="Other wallets"
-            hint={p.isMobile ? t("Choose any wallet app on this phone") : t("Connect with WalletConnect")}
-            onClick={p.onOtherWallets}
-          />
-        )}
-      </div>
+      ) : (
+        <>
+          {p.isMobile && p.externalMobile ? <MetaMaskDappLink /> : null}
+        <div className={s.options}>
+          {p.wallets.map((w) => (
+            <Option key={w.id} logo={w.logo || undefined} icon={Wallet} name={w.name} hint={t(w.hint)} onClick={() => p.onWallet(w.id)} />
+          ))}
+          {p.showOtherWallets !== false && (
+            <Option
+              icon={Wallet}
+              name="Other wallets"
+              hint={p.isMobile ? t("Choose any wallet app on this phone") : t("Connect with WalletConnect")}
+              onClick={p.onOtherWallets}
+            />
+          )}
+        </div>
+        </>
+      )}
 
       <div className={s.divider}>{t("or")}</div>
 

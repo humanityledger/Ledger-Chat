@@ -315,6 +315,26 @@ export const FEATURES: { title: string; text: string; claim: ClaimId }[] = [
 ];
 
 /**
+ * Signing up with ZKPassport (G8 Level 2, docs/PERSONHOOD.md; claims row "personhood"). The steps are
+ * the ones /connect and /verify show, in the same order.
+ */
+export const IDENTITY = {
+  eyebrow: 'One person, one account',
+  title: 'Sign up with your passport, without handing it over',
+  body: 'Every Ledger Chat account starts with one proof from ZKPassport. Your phone reads the chip of your passport or ID card and matches your face with its photo. Ledger Chat checks the proof and keeps two keyed fingerprints to refuse a second account, never the document.',
+  steps: [
+    { title: 'Install ZKPassport', text: 'A free app for iPhone and Android. Add your passport or ID card by holding the phone against its chip.' },
+    { title: 'Create your account', text: 'On ledgerchat.org, with a passkey (Face ID or a fingerprint) or the wallet you already use. No phone number, no email.' },
+    { title: 'Prove you are one person', text: 'Scan the code Ledger Chat shows you and confirm with your face in the ZKPassport app.' },
+    { title: 'Start talking', text: 'Ledger Chat opens. Your verified identity card stays encrypted on your device, in Settings.' },
+  ],
+  limit: 'What Ledger Chat sees: that the document is genuine, that your face matches it, and your name and date of birth while the proof is checked. Someone whose documents carry different names can still hold two accounts.',
+  cta: { label: 'Create your account', href: '/connect' },
+  app: { label: 'Get ZKPassport', href: 'https://zkpassport.id' },
+  claim: 'personhood' as const,
+};
+
+/**
  * Other apps on Aztec, as the directory at aztec.network/apps lists them (checked 28 Nov 2026):
  * name, category and availability as that page shows them, the line in our own words. A card opens
  * the app's own site, or its Aztec project page when that page names no site. `icon` is the host
@@ -345,5 +365,5 @@ export const ECOSYSTEM = {
 
 /** All prose of the page, for the banned-items test. */
 export const ALL_COPY = [
-  HERO, HERO_THREAD, FEATURES_ROWS, WHY, HOW, PAYMENT, ZK, MESSAGES, VISIBILITY, ARCHITECTURE, RELAY, OPEN, NEXT, FAQ, DEVICES, CLOSING, ECOSYSTEM,
+  HERO, HERO_THREAD, FEATURES_ROWS, WHY, HOW, PAYMENT, ZK, MESSAGES, VISIBILITY, ARCHITECTURE, RELAY, OPEN, NEXT, FAQ, DEVICES, CLOSING, ECOSYSTEM, IDENTITY,
 ];

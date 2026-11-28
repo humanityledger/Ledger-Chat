@@ -12,7 +12,8 @@ import Link from 'next/link';
 import { ArrowLeft, Check, Download, Fingerprint, LogOut, QrCode, RotateCcw, ScanFace, ShieldCheck, Smartphone } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 import { BrandedQr } from '@/components/chat/profile/BrandedQr';
-import { applyPersonhoodQuery, type PersonhoodStatus } from '@/lib/personhood/config';
+import { applyPersonhoodQuery, disclosed, type PersonhoodStatus } from '@/lib/personhood/config';
+import { saveLocalIdentity } from '@/lib/personhood/identity-local';
 import s from './PersonhoodVerify.module.css';
 
 const ZKPASSPORT_SITE = 'https://zkpassport.id';
@@ -78,7 +79,23 @@ export default function PersonhoodVerify() {
     }).catch(() => null);
     if (mine !== attempt.current) return;
     const body = (await res?.json().catch(() => null)) as { verified?: boolean; code?: string; otherWallet?: string } | null;
-    if (res?.ok && body?.verified) { enter(); return; }
+    if (res?.ok && body?.verified) {
+      // The person's own identity card, encrypted on this device only (lib/personhood/identity-local.ts).
+      const str = (k: string) => { const v = disclosed(result, k); return typeof v === 'string' && v.trim() ? v.trim() : null; };
+      const birth = disclosed(result, 'birthdate');
+      const bd = birth ? new Date(birth instanceof Date ? birth.getTime() : String(birth)) : null;
+      await saveLocalIdentity({
+        wallet: ch.wallet,
+        firstname: str('firstname') || '',
+        lastname: str('lastname') || '',
+        birthdate: bd && !Number.isNaN(bd.getTime()) ? bd.toISOString().slice(0, 10) : null,
+        nationality: str('nationality'),
+        verifiedAt: new Date().toISOString(),
+        method: 'zkpassport',
+      }).catch(() => {});
+      enter();
+      return;
+    }
     setError({ code: body?.code || 'NETWORK', otherWallet: body?.otherWallet });
     setPhase('error');
   }, [enter]);
@@ -266,7 +283,8 @@ export default function PersonhoodVerify() {
             <p className={s.privacyTitle}>{t('What Ledger Chat receives')}</p>
             <ul>
               <li>{t('That your document is genuine and that your face matches its photo.')}</li>
-              <li>{t('Your name and date of birth, only while the proof is checked, to find duplicate accounts. Ledger Chat stores two encrypted fingerprints, never the data itself.')}</li>
+              <li>{t('Your name, date of birth and nationality. The server uses the name and date of birth only while it checks the proof, to find duplicate accounts, and stores two encrypted fingerprints, never the data.')}</li>
+              <li>{t('Your identity card is kept encrypted on this device only, for you to see in Settings.')}</li>
               <li>{t('Nothing is written to the blockchain and nothing is shared with other users.')}</li>
             </ul>
           </div>

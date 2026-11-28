@@ -5,7 +5,7 @@
  * 24 November 2026, third pass: the public pages now share one corporate system with the
  * documentation and /connect (app/ledger-tokens.css). Editorial serif (Instrument Serif,
  * --font-display) for h1 and h2, Inter for everything else; ink for the primary action; one quiet
- * blue (--violet keeps its name for compatibility, its value is the corporate accent) for links
+ * accent (--violet keeps its name for compatibility; since 28 Nov 2026 it is ink: no blue text, no dark section) for links
  * and selection; uppercase mono eyebrows; 12 px corners on buttons; green and red only as markers. The product is
  * shown on real photographs of a phone in a hand, with the app drawn on the display (PhotoMockup). Specifications are tables, diagrams are SVG. Motion is
  * transform and opacity only, and every animation has a reduced-motion final state.
@@ -17,8 +17,8 @@
   --ink-3: #5f6673;
   --line: #e4e7ec;
   --wash: #f7f8fa;
-  --violet: #2754d6;
-  --violet-soft: #eef2fd;
+  --violet: #15171c;
+  --violet-soft: #f2f3f5;
   --navy: #121834;
   --display: var(--font-display), 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --green: #10b981;
@@ -93,7 +93,7 @@
 .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
 .label[data-tone='live'] { color: #0a6b4b; background: #ecfdf5; border-color: #c7f0dc; }
 .label[data-tone='live'] .dot { background: var(--green); }
-.label[data-tone='alpha'] { color: var(--violet); background: var(--violet-soft); border-color: #d6e0fb; }
+.label[data-tone='alpha'] { color: var(--violet); background: var(--violet-soft); border-color: var(--line); }
 .label[data-tone='alpha'] .dot { background: var(--violet); }
 .label[data-tone='off'] .dot { background: transparent; box-shadow: inset 0 0 0 1.5px #98a1b0; }
 .label[data-tone='design'] { border-style: dashed; border-color: #b9c0cc; background: #fff; }
@@ -457,10 +457,10 @@
 @media (max-width: 900px) { .relayGrid { grid-template-columns: 1fr; } }
 .relayHead { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .relayHead .eyebrow { margin: 0; }
-.relayPanel { padding: 8px 28px 24px; border-radius: 24px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); }
-.never { margin: 18px 0 0; font-size: 15px; color: rgba(255, 255, 255, 0.74); }
+.relayPanel { padding: 8px 28px 24px; border-radius: 24px; background: #fff; border: 1px solid var(--line); }
+.never { margin: 18px 0 0; font-size: 15px; color: var(--ink-2); }
 .relayGoal { margin: 32px 0 0; font-size: clamp(20px, 2vw, 26px); line-height: 1.35; font-weight: 600; letter-spacing: -0.02em; }
-.inkLink { display: inline-flex; align-items: center; gap: 8px; margin-top: 32px; height: 48px; padding: 0 22px; border-radius: 999px; background: #fff; color: var(--ink) !important; font-weight: 650; }
+.inkLink { display: inline-flex; align-items: center; gap: 8px; margin-top: 32px; height: 48px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: #fff !important; font-weight: 650; }
 
 /* ── Open and verifiable ──────────────────────────────────────────── */
 
@@ -604,3 +604,15 @@
 @media (max-width: 980px) { .ecoGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .ecoGrid { grid-template-columns: 1fr; } .ecoCard { padding: 16px 14px; } }
 @media (prefers-reduced-motion: reduce) { .ecoCard, .ecoCard:hover { transition: none; transform: none; } }
+
+/* Sign up with ZKPassport (28 Nov 2026): four numbered steps, white cards, ink only. */
+.idHead { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.idHead .eyebrow { margin: 0; }
+.idSteps { list-style: none; margin: clamp(32px, 4vw, 48px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.idStep { padding: 24px 22px; border-radius: 22px; background: #fff; border: 1px solid var(--line); }
+.idStep h3 { margin: 14px 0 0; font-size: 18px; font-weight: 650; letter-spacing: -0.02em; }
+.idStep p { margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+.idNum { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--ink); color: #fff; font-weight: 700; font-size: 15px; }
+.idActions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 24px; }
+@media (max-width: 980px) { .idSteps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .idSteps { grid-template-columns: 1fr; } }
