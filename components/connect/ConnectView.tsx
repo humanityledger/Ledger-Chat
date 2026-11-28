@@ -195,12 +195,38 @@ export function MetaMaskDappLink() {
   );
 }
 
+/** How to enter (G8 Level 2, docs/PERSONHOOD.md): every account passes ZKPassport once, at /verify. */
+function PersonhoodGuide() {
+  const t = useT();
+  const items: Array<[string, string]> = [
+    [t("Install ZKPassport"), t("Free on iPhone and Android. Add your passport or ID card: the app reads its chip.")],
+    [t("Create or open your account"), t("With Face ID or a fingerprint (passkey), or with the wallet you already use.")],
+    [t("Verify with ZKPassport"), t("Scan the code we show you and confirm with your face. Each person can hold one account.")],
+  ];
+  return (
+    <section className={s.phGuide} aria-labelledby="ph-guide-title">
+      <p id="ph-guide-title" className={s.phGuideTitle}>{t("How to enter, in three steps")}</p>
+      <ol className={s.phGuideList}>
+        {items.map(([title, text], i) => (
+          <li key={title}>
+            <span className={s.phNum} aria-hidden="true">{i + 1}</span>
+            <span className={s.phText}><b>{title}</b><span>{text}</span></span>
+          </li>
+        ))}
+      </ol>
+      <a href="https://zkpassport.id" target="_blank" rel="noopener noreferrer" className={s.phGuideLink}>{t("Get the ZKPassport app")}</a>
+    </section>
+  );
+}
+
 function Choose(p: ConnectViewProps) {
   const t = useT();
   return (
     <>
       <h1 className={s.title}>{t("Sign in to Ledger Chat")}</h1>
-      <p className={s.subtitle}>{t("Connect the wallet you want to use as your account.")}</p>
+      <p className={s.subtitle}>{t("Create or open your account, then verify with ZKPassport: one person, one account.")}</p>
+
+      <PersonhoodGuide />
 
       {p.isMobile && p.externalMobile ? <MetaMaskDappLink /> : null}
 

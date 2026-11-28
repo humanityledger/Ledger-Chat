@@ -1,0 +1,103 @@
+/**
+ * lib/personhood/config.ts: one person, one account (G8 Level 2, ZKPassport). Shared by the
+ * middleware (edge), the API routes and the /verify page, so it imports nothing from Node.
+ *
+ * Operator decision of 28 November 2026: every account passes ZKPassport before it can use the app.
+ * The proof is made on the person's phone from the chip of their passport or ID card, with a live
+ * face match against the chip photo. Ledger Chat keeps only keyed fingerprints of the document and
+ * of the person (lib/personhood/keys.ts), never the document data. See docs/PERSONHOOD.md.
+ */
+
+/** The ZKPassport scope. Changing it changes every unique identifier: never edit it in place. */
+export const PERSONHOOD_SCOPE = 'ledgerchat-person-v1';
+
+/** Signed "this wallet passed ZKPassport" hint the middleware checks (lib/personhood/pass.ts). */
+export const PERSONHOOD_PASS_COOKIE = 'hl_person_pass';
+export const PERSONHOOD_PASS_TTL_S = 12 * 60 * 60;
+
+/** A verification request (and its nonce) lives this long. */
+export const PERSONHOOD_CHALLENGE_TTL_MS = 10 * 60 * 1000;
+
+/** On unless the operator writes PERSONHOOD_REQUIRED=off (emergency switch, see docs/PERSONHOOD.md). */
+export function personhoodRequired(v: string | undefined = process.env.PERSONHOOD_REQUIRED): boolean {
+  const s = String(v ?? '').trim().toLowerCase();
+  return !(s === 'off' || s === '0' || s === 'false');
+}
+
+/**
+ * The one domain every proof is scoped to. ZKPassport derives the unique identifier from the
+ * document, the domain and the scope, so a second host name (www., a preview URL) would hand the
+ * same passport a second identifier. Browser and server both use this value, never the page host.
+ */
+export function personhoodDomain(v: string | undefined = process.env.NEXT_PUBLIC_PERSONHOOD_DOMAIN): string {
+  const s = String(v ?? '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+  return /^[a-z0-9.-]+\.[a-z]{2,}$/.test(s) ? s : 'ledgerchat.org';
+}
+
+/** Pages a signed-in person reaches only after ZKPassport, even though some are public signed out. */
+const APP_PAGES = ['/chat', '/communities', '/settings', '/join', '/beta', '/alpha', '/fees', '/studio'];
+
+export function isPersonhoodAppPage(pathname: string): boolean {
+  return APP_PAGES.some((p) => pathname === p || pathname.startsWith(p + '/'));
+}
+
+/** What stays reachable for a signed-in person who has not verified yet: verifying, signing in or out. */
+const OPEN_PREFIXES = [
+  '/verify',
+  '/connect',
+  '/api/personhood/',
+  '/api/siwe/',
+  '/api/auth/',
+  '/api/g8/humangate/',
+  '/api/beta/cusdc/status',
+  '/api/user/nuke', // deleting one's own account never waits for a verification
+  '/api/health',
+  '/api/ping',
+];
+
+export function isPersonhoodOpenPath(pathname: string): boolean {
+  return OPEN_PREFIXES.some((p) => {
+    const base = p.replace(/\/$/, '');
+    return pathname === base || pathname.startsWith(base + '/');
+  });
+}
+
+/** Where a signed-in, unverified request goes. */
+export function personhoodVerifyUrl(pathname: string, search = ''): string {
+  const back = pathname + (search || '');
+  return '/verify' + (back && back !== '/verify' ? '?redirect=' + encodeURIComponent(back) : '');
+}
+
+/** The text the ZKPassport app shows. */
+export const PERSONHOOD_REQUEST = {
+  name: 'Ledger Chat',
+  purpose: 'Prove you are one real person, so that every person has exactly one Ledger Chat account.',
+} as const;
+
+/** What the proof discloses to Ledger Chat's server for the duplicate check, and nothing more. */
+export const PERSONHOOD_DISCLOSED = ['firstname', 'lastname', 'birthdate'] as const;
+
+/** The builder calls both sides make, so the server rebuilds exactly the query the phone answered. */
+export interface PersonhoodQueryBuilder {
+  disclose(key: string): PersonhoodQueryBuilder;
+  facematch(mode?: 'strict'): PersonhoodQueryBuilder;
+  bind(key: 'user_address' | 'custom_data', value: string): PersonhoodQueryBuilder;
+  done(): unknown;
+}
+
+export function applyPersonhoodQuery<B extends PersonhoodQueryBuilder>(builder: B, wallet: string, nonce: string): B {
+  let q: PersonhoodQueryBuilder = builder;
+  for (const key of PERSONHOOD_DISCLOSED) q = q.disclose(key);
+  // Live face match against the chip photo, on the phone: a borrowed document does not pass.
+  q = q.facematch('strict');
+  // The proof names the account it is for and the single-use request, so it cannot be replayed.
+  q = q.bind('user_address', wallet.toLowerCase());
+  q = q.bind('custom_data', nonce);
+  return q as B;
+}
+
+export type PersonhoodStatus = {
+  required: boolean;
+  verified: boolean;
+  since?: string | null;
+};

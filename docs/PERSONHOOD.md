@@ -1,0 +1,63 @@
+# One person, one account (G8 Level 2, ZKPassport)
+
+Status: 28 November 2026. Operator decision: every Ledger Chat account passes ZKPassport before it
+can use the app. This replaces the document-free Level 2 of `docs/protocol/G8_ZKPSP_SPEC.md` §4.1.
+
+## What the person does
+
+1. Installs the ZKPassport app (zkpassport.id) and adds a passport or ID card. The app reads the chip.
+2. Creates or opens a Ledger Chat account at `/connect`: a passkey (Face ID, fingerprint, Windows
+   Hello; `NEXT_PUBLIC_PASSKEY_ACCOUNTS=1`) or an existing wallet. The passkey path needs no wallet.
+3. Is sent to `/verify`, scans the QR (computer) or taps "Open ZKPassport" (phone), confirms with a
+   live face match in the app, and comes back. The page enters the app by itself.
+
+## What happens
+
+| Step | Where | What is checked |
+| --- | --- | --- |
+| Request | `POST /api/personhood/challenge` | Signed session; a single-use nonce (10 minutes), stored in `PersonhoodChallenge` |
+| Proof | ZKPassport app, on the phone | Chip signature of the issuing state, strict face match with liveness, disclosed name and birth date, bound to the wallet and the nonce |
+| Verification | `POST /api/personhood/verify` | Nonce burnt first (one attempt); query rebuilt on the server (`applyPersonhoodQuery`); `verify()` with the fixed domain and scope `ledgerchat-person-v1`; non-salted identifier (mock only in local dev); face match passed; bound wallet and nonce match |
+| Uniqueness | `PersonhoodBinding` | `docKey` = HMAC(identifier), `personKey` = HMAC(sorted name tokens, birth date). `wallet`, `docKey` and `personKey` are each UNIQUE: the database refuses a second account |
+| Access | `middleware.ts` | Signed `hl_person_pass` cookie (HS256, `JWT_SECRET`, 12 h) for the same wallet as the session, on every app page and protected API |
+
+Open without the pass: `/verify`, `/connect`, `/api/personhood/*`, sign-in and sign-out routes,
+`/api/user/nuke` (deleting one's account). A signed-in request anywhere else gets a redirect to
+`/verify` (pages) or `403 PERSONHOOD_REQUIRED` (APIs).
+
+## What Ledger Chat stores
+
+Two 64-hex fingerprints per account and the wallet. Never the name, birth date, document number,
+photo or nationality: those exist only in the memory of the verify request. Without
+`PERSONHOOD_ID_SECRET` the fingerprints cannot be tested against guesses. Nothing is written on-chain.
+
+## Switches
+
+| Variable | Meaning |
+| --- | --- |
+| `PERSONHOOD_ID_SECRET` | Required, 32+ random characters. Without it no one can verify (fail closed). Never rotate in place |
+| `PERSONHOOD_REQUIRED` | Default on. `off` is the emergency switch (for example, ZKPassport unavailable) |
+| `NEXT_PUBLIC_PERSONHOOD_DOMAIN` | Default `ledgerchat.org`. The one domain every proof is scoped to |
+| `PERSONHOOD_DEV_MODE` | `on` accepts mock proofs outside production only |
+
+## Limits, stated plainly
+
+- **Two documents with different names** (double nationality with different spellings) can still
+  give two accounts. Same names and birth date are caught by `personKey`.
+- **Two different people with the same full name and birth date** collide: the second is refused
+  and needs a manual path (not built yet).
+- **Moving an account to a new wallet** is not built yet: the person signs in with the account that
+  holds the binding. Passkeys sync through the platform's keychain.
+- **ZKPassport is an external service**: its SDK (`@zkpassport/sdk`, pinned) and its certificate
+  registry are run by its team. The verification falls back to their verifier API when the local
+  verifier cannot decide.
+- **A passport needs an NFC chip**, and the phone NFC.
+- **XMTP is a public network**: the gate controls Ledger Chat's app and APIs; it cannot stop
+  software that talks to the XMTP network directly with its own keys.
+- **The privacy notice** must describe this processing before the gate is switched on in
+  production; the legal documents are changed only after legal review (OD-8).
+
+## Install
+
+`@zkpassport/sdk` is pinned in `package.json`. Run `npm install` once so `package-lock.json`
+records it, apply the migration `20261128220000_personhood`, and set `PERSONHOOD_ID_SECRET`.

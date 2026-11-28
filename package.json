@@ -176,6 +176,7 @@
     "@walletconnect/web3wallet": "^1.16.1",
     "@worldcoin/idkit": "^1.1.2",
     "@xmtp/browser-sdk": "5.2.0",
+    "@zkpassport/sdk": "0.22.0",
     "alchemy-sdk": "^3.6.5",
     "assert": "^2.1.0",
     "autoprefixer": "^10.0.1",

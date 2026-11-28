@@ -425,6 +425,7 @@ const nextConfig = {
     // them via native Node.js require() at runtime, bypassing the Webpack bundler entirely.
     // This prevents vendor-chunk missing errors (e.g. ./vendor-chunks/@reown.js).
     serverExternalPackages: [
+        '@zkpassport/sdk', // ZKPassport proof verification (lib/personhood/verify.ts): WASM verifier, loaded by Node
         '@prisma/client',
         'prisma',
         'ioredis',

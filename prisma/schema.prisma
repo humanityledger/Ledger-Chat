@@ -422,6 +422,31 @@ model G8InviteRedemption {
   @@index([issuer])
 }
 
+/// G8 Level 2, one person one account (docs/PERSONHOOD.md). Keyed fingerprints only: docKey from the
+/// ZKPassport unique identifier, personKey from name + birth date, both HMAC with PERSONHOOD_ID_SECRET.
+/// Never document data. Each column is UNIQUE so the database refuses a second account.
+model PersonhoodBinding {
+  id        String   @id @default(uuid())
+  wallet    String   @unique // lowercase
+  docKey    String   @unique // 64 hex
+  personKey String?  @unique // 64 hex; null when the name has a single token
+  method    String   @default("zkpassport")
+  facematch Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// Single-use ZKPassport requests: the nonce is bound into the proof and burnt on the first attempt.
+model PersonhoodChallenge {
+  nonce     String    @id
+  wallet    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([wallet])
+}
+
 model PendingChatMessage {
   id        String   @id @default(uuid())
   sender    String

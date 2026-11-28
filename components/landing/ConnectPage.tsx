@@ -44,6 +44,7 @@ import { useSystemSignOut } from "@/hooks/useSystemSignOut";
 import { setSessionActivity } from "@/lib/activities/hooks";
 import { ConnectView, type ConnectStage, type WalletOption } from "@/components/connect/ConnectView";
 import { passkeyAccountsEnabled } from "@/lib/g8/passkeyAccount";
+import { personhoodVerifyUrl } from "@/lib/personhood/config";
 import { humanGateEnabled } from "@/lib/g8/humanGateClient";
 import { HumanGateCard } from "@/components/connect/HumanGateCard";
 
@@ -158,7 +159,13 @@ async function goAfterSignIn(): Promise<void> {
   const explicit = explicitReturnPath();
   // Always read the status: it also renews the beta pass cookie the middleware checks for /chat.
   const status = await readLandingStatus();
-  window.location.replace(landingAfterSignIn(explicit, status));
+  const target = landingAfterSignIn(explicit, status);
+  // G8 Level 2: an account that has not passed ZKPassport goes to /verify first (the middleware
+  // would send it there anyway; this saves the extra hop). The status also renews the pass cookie.
+  const ph = await fetch("/api/personhood/status", { credentials: "include", cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null) as { required?: boolean; verified?: boolean } | null;
+  window.location.replace(ph && ph.required !== false && ph.verified === false ? personhoodVerifyUrl(target) : target);
 }
 
 function readDisconnectGuard(): boolean {

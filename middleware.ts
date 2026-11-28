@@ -37,6 +37,8 @@ import { jwtVerify } from 'jose/jwt/verify';
 import { APP_FRAME_CSP, isAppFramePath } from './lib/community-apps/framePolicy';
 import { isRetiredApiRoute, retiredPageTarget } from './lib/security/retiredRoutes';
 import { isSessionPayload } from './lib/security/sessionClaims';
+import { isPersonhoodAppPage, isPersonhoodOpenPath, personhoodRequired, personhoodVerifyUrl, PERSONHOOD_PASS_COOKIE } from './lib/personhood/config';
+import { verifyPersonhoodPass } from './lib/personhood/pass';
 import { BoundedEdgeRateLimiter, buildCgnatClientKey, checkUpstashEdgeLimit } from './lib/security/edgeRateLimit';
 import { resolveRestrictedCountries } from './lib/security/geoPolicy';
 
@@ -255,6 +257,26 @@ let cachedEdgeSecretRaw: string | null = null;
 let cachedEdgeSecretBytes: Uint8Array | null = null;
 let cachedEdgePubJwkRaw: string | null = null;
 let cachedEdgePubKey: any = null;
+
+// ── G8 Level 2: one person, one account (lib/personhood/config.ts, docs/PERSONHOOD.md) ──────────
+// A signed-in wallet reaches the app only with a valid ZKPassport pass for that same wallet.
+async function personhoodPassOk(req: NextRequest, wallet: string): Promise<boolean> {
+  try {
+    return await verifyPersonhoodPass(req.cookies.get(PERSONHOOD_PASS_COOKIE)?.value, wallet, getEdgeSecret());
+  } catch {
+    return false;
+  }
+}
+
+function personhoodBlock(req: NextRequest, pathname: string): NextResponse {
+  if (pathname.startsWith('/api/')) {
+    return NextResponse.json(
+      { error: 'Verify with ZKPassport first: one person, one account.', code: 'PERSONHOOD_REQUIRED', verifyUrl: '/verify' },
+      { status: 403, headers: { 'Cache-Control': 'no-store' } },
+    );
+  }
+  return NextResponse.redirect(new URL(personhoodVerifyUrl(pathname, req.nextUrl.search), req.url), 303);
+}
 
 function getEdgeSecret(): Uint8Array {
   // We can't import requireSecret easily in edge middleware without messing up bundle,
@@ -498,6 +520,12 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
 
   // 2. Allow all public paths through immediately.
   // A-016: ALWAYS strip client-injected identity headers — even on public paths.
+  // Public app pages (/chat is open signed out) still need ZKPassport once someone is signed in.
+  if (personhoodRequired() && isPersonhoodAppPage(pathname) && !isPersonhoodOpenPath(pathname)) {
+    if (earlySession === undefined) earlySession = await extractSessionAddress(req);
+    if (earlySession && !(await personhoodPassOk(req, earlySession))) return personhoodBlock(req, pathname);
+  }
+
   if (isPublicPath(pathname)) {
     const sanitizedHeaders = new Headers(req.headers);
     sanitizedHeaders.delete('x-verified-session-address');
@@ -573,6 +601,12 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
     // This fixes the HTTP 405 Method Not Allowed error when NextAuth or Server Actions
     // hit an unauthenticated route and get redirected to a Page.
     return NextResponse.redirect(signInUrl, 303);
+  }
+
+  // G8 Level 2: every protected page and API needs the ZKPassport pass, except verifying itself,
+  // signing in and signing out (lib/personhood/config.ts).
+  if (personhoodRequired() && !isPersonhoodOpenPath(pathname) && !(await personhoodPassOk(req, sessionAddress))) {
+    return personhoodBlock(req, pathname);
   }
 
   // 3. Session exists → pass the address to downstream handlers via header

@@ -48,7 +48,9 @@ describe('wiring', () => {
   it('/connect lands through the beta status, with one navigation', () => {
     const page = fs.readFileSync('components/landing/ConnectPage.tsx', 'utf8');
     expect(page).not.toMatch(/returnPathFromQuery/);
-    expect(page).toMatch(/window\.location\.replace\(landingAfterSignIn\(explicit, status\)\)/);
+    // One navigation: the beta landing, or /verify first for an account that has not passed ZKPassport (G8 Level 2).
+    expect(page).toMatch(/const target = landingAfterSignIn\(explicit, status\);/);
+    expect(page).toMatch(/window\.location\.replace\(ph && ph\.required !== false && ph\.verified === false \? personhoodVerifyUrl\(target\) : target\)/);
     expect(page.match(/void goAfterSignIn\(\);/g)?.length).toBeGreaterThanOrEqual(5);
   });
   it('/beta sends a member straight to the chat and keeps the gate pieces', () => {
