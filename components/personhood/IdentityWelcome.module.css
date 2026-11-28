@@ -1,0 +1,18 @@
+.scrim { position: fixed; inset: 0; z-index: 270000; background: rgba(11, 13, 18, 0.32); animation: hl-w-fade 0.2s ease; }
+.sheet { position: fixed; z-index: 270001; left: 50%; top: 50%; width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; transform: translate(-50%, -50%); padding: 26px 24px 22px; border-radius: 28px; background: #fff; color: #0b0d12; box-shadow: 0 30px 80px -30px rgba(11, 13, 18, 0.45); animation: hl-w-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif; }
+.eyebrow { margin: 0; font-size: 12px; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: #6b717d; }
+.title { margin: 6px 0 0; font-size: 28px; line-height: 1.1; font-weight: 700; letter-spacing: -0.025em; }
+.lead { margin: 10px 0 18px; font-size: 15px; line-height: 1.5; color: #4a505c; }
+.cardWrap { display: flex; justify-content: center; }
+.points { list-style: none; margin: 18px 0 20px; padding: 0; display: grid; gap: 10px; }
+.points li { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; line-height: 1.45; color: #3a3f4b; }
+.points svg { flex: none; margin-top: 2px; color: #0b0d12; }
+.primary { width: 100%; min-height: 50px; border-radius: 999px; border: 0; background: #0b0d12; color: #fff; font-size: 16px; font-weight: 620; cursor: pointer; }
+.primary:focus-visible { outline: 2px solid #0b0d12; outline-offset: 3px; }
+@media (max-width: 640px) {
+  .sheet { left: 0; right: 0; top: auto; bottom: 0; width: 100%; transform: none; border-radius: 28px 28px 0 0; padding-bottom: max(22px, env(safe-area-inset-bottom)); animation: hl-w-up 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+@keyframes hl-w-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hl-w-in { from { opacity: 0; transform: translate(-50%, -46%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+@keyframes hl-w-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .scrim, .sheet { animation: none; } }

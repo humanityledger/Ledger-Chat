@@ -139,6 +139,24 @@ export function isPasskeySession(address: string | null | undefined, s: Storage 
 }
 
 /** Signs one message for a passkey session: one biometric check, key derived, used, dropped. */
+/**
+ * EIP-712 signature with the passkey account's EVM key, after one biometric check. The private wallet
+ * derives its keys from this signature exactly as it does from a browser wallet's
+ * (lib/aztec/wallet/useAztecWallet.ts): viem signs deterministically (RFC 6979), so the same passkey
+ * always opens the same private wallet. Accounts that sign in with a browser wallet never reach this.
+ */
+export async function signTypedDataWithPasskey(
+  address: string,
+  td: { domain: Record<string, unknown>; types: Record<string, unknown>; primaryType: string; message: Record<string, unknown> },
+): Promise<string> {
+  const { browserWebAuthn, passkeyRpId } = await import('@/lib/aztec/wallet/passkey');
+  const api = browserWebAuthn();
+  if (!api) throw new Error('This browser cannot use passkeys here.');
+  const account = await accountFromPrf(await unlockPasskeyAccount(api, passkeyRpId(window.location.hostname)));
+  if (account.address.toLowerCase() !== address.toLowerCase()) throw new Error('That passkey belongs to a different Ledger Chat account.');
+  return account.signTypedData({ domain: td.domain, types: td.types, primaryType: td.primaryType, message: td.message } as any);
+}
+
 export async function signWithPasskey(address: string, message: string | Uint8Array): Promise<string> {
   const { browserWebAuthn, passkeyRpId } = await import('@/lib/aztec/wallet/passkey');
   const api = browserWebAuthn();

@@ -11,7 +11,7 @@ export const overview: DocPage = {
   blocks: [
     {
       t: "p",
-      text: "Humanity Ledger builds private communication tools that you sign in to with a wallet you already hold, instead of a phone number or a password. **Ledger Chat** is our first application: a messenger for direct conversations, communities, calls and payments.",
+      text: "Humanity Ledger builds private communication tools that you sign up to with a passkey or a wallet you already hold, plus one ZKPassport proof that you are a single real person, instead of a phone number or a password. **Ledger Chat** is our first application: a messenger for direct conversations, communities, calls and payments.",
     },
     {
       t: "p",
@@ -21,7 +21,7 @@ export const overview: DocPage = {
     {
       t: "cards",
       items: [
-        { title: "Quick start", text: "Sign in with your wallet and start your first conversation.", href: "/docs/quickstart", icon: "rocket" },
+        { title: "Quick start", text: "Create your account, verify with ZKPassport and start your first conversation.", href: "/docs/quickstart", icon: "rocket" },
         { title: "Messaging", text: "What is encrypted, what is not, and how to tell the difference.", href: "/docs/ledger-chat", icon: "message" },
         { title: "Architecture", text: "The parts of the system and what each one can see.", href: "/docs/architecture", icon: "server" },
         { title: "Developers", text: "Run the code locally and find your way around the repository.", href: "/docs/developers", icon: "code" },
@@ -35,6 +35,7 @@ export const overview: DocPage = {
     {
       t: "status",
       items: [
+        { label: "One person, one account", state: "available", text: "Every account passes ZKPassport once: a proof from the chip of a passport or ID card with a live face match, made on your phone." },
         { label: "Sign in with a wallet", state: "available", text: "Any Ethereum wallet that can sign a message, using the Sign in with Ethereum standard." },
         { label: "Sign in from your phone", state: "available", text: "On a computer, scan a code with a phone where you are already signed in. No email sign in: it was removed." },
         { label: "Direct messages", state: "available", text: "Encrypted on your device and delivered through the XMTP network." },
@@ -88,7 +89,8 @@ export const quickstart: DocPage = {
       t: "ul",
       items: [
         "A recent version of Chrome, Edge, Firefox, Brave or Safari.",
-        "An Ethereum wallet such as MetaMask, Rainbow or Coinbase Wallet. Ledger Chat has no email or password sign in: the wallet is your account.",
+        "The **ZKPassport** app on your phone, with your passport or ID card added. The app reads the chip of the document.",
+        "A passkey (Face ID, a fingerprint or Windows Hello) or an Ethereum wallet such as MetaMask. Ledger Chat has no email or password sign in.",
         "About five minutes.",
       ],
     },
@@ -101,12 +103,16 @@ export const quickstart: DocPage = {
           text: "Go to [Ledger Chat](/chat). If you are not signed in, you are taken to the sign in page.",
         },
         {
-          title: "Connect your wallet",
-          text: "Choose your wallet from the list. On a phone, the wallet app opens and brings you back to your browser when you have signed. Your wallet asks you to connect, then to sign a short message. Signing is free and writes nothing to the blockchain. It only proves that the address is yours.",
+          title: "Create your account",
+          text: "Choose **Create a passkey account** and confirm with Face ID, a fingerprint or Windows Hello. If you already use Ledger Chat with a wallet, open **I already have an account with a wallet** and sign the short message instead. Neither step costs anything or writes to the blockchain.",
+        },
+        {
+          title: "Verify with ZKPassport",
+          text: "Ledger Chat shows a code, or a button on a phone. Scan it with the ZKPassport app, review the request and confirm with your face. When the proof is accepted, the page opens Ledger Chat by itself. Each person can hold one account.",
         },
         {
           title: "Allow secure messaging",
-          text: "The first time, your wallet asks for one more signature. It creates the keys that encrypt your messages. They are generated in your browser and stay on your device.",
+          text: "The first time, Ledger Chat asks for one more confirmation with your passkey or your wallet. It creates the keys that encrypt your messages, in your browser. They stay on your device.",
         },
         {
           title: "Start a conversation",
@@ -127,8 +133,8 @@ export const quickstart: DocPage = {
     {
       t: "hint",
       tone: "warning",
-      title: "Keep your wallet safe",
-      text: "Your wallet is your account. We cannot reset it, and we will never ask for your recovery phrase. Anyone who asks for it is trying to take your account.",
+      title: "Keep your account safe",
+      text: "Your passkey or your wallet is your account. We cannot reset it, and we will never ask for your recovery phrase. Anyone who asks for it is trying to take your account.",
     },
   ],
 };
@@ -143,7 +149,13 @@ export const identity: DocPage = {
   blocks: [
     {
       t: "p",
-      text: "Your Humanity Ledger account is your wallet address. There is no username and no password. To sign in, you prove that you control the address by signing a message with your wallet.",
+      text: "Your Humanity Ledger account is an Ethereum address. It comes from a passkey (Face ID, a fingerprint or Windows Hello) or from a wallet you already hold. There is no username and no password. To sign in, you prove that you control the address by signing a message: the passkey does it after a biometric check, a wallet asks you to sign.",
+    },
+    {
+      t: "hint",
+      tone: "info",
+      title: "One person, one account",
+      text: "Every account also passes ZKPassport once, right after its first sign in: a proof from the chip of a passport or ID card with a live face match, made on your phone. Ledger Chat keeps two keyed fingerprints to refuse a second account, never the document. Until then the app stays closed to that account.",
     },
     { t: "h2", text: "Signing in with a wallet" },
     {

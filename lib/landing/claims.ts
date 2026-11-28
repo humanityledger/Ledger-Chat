@@ -16,6 +16,7 @@
 import { cusdcReady } from '@/lib/payments/assets';
 import { CUSDC_PUBLIC } from '@/lib/aztec/wallet/config';
 import { r2ConfigFromEnv } from '@/lib/storage/r2';
+import { personhoodRequired } from '@/lib/personhood/config';
 
 export type ClaimLabel = 'Live' | 'Closed alpha' | 'Not enabled yet' | 'In design';
 
@@ -66,6 +67,16 @@ export const CLAIMS = [
     may: 'An Ethereum wallet is the account, through Sign-In with Ethereum (EIP-4361). No phone number or email.',
     mustNot: 'That the server keeps no session.',
     evidence: ['app/api/siwe'],
+  },
+  {
+    id: 'personhood',
+    topic: 'One person, one account',
+    // Live while the gate is on (PERSONHOOD_REQUIRED, default on); the emergency switch turns the label too.
+    label: personhoodRequired() ? 'Live' : 'Not enabled yet',
+    may: 'Every account passes ZKPassport once: a proof from the chip of a passport or ID card with a live face match, made on the phone. Ledger Chat keeps two keyed fingerprints to refuse a second account, never the document.',
+    mustNot: 'That Ledger Chat checks documents itself, stores them, or that two accounts are impossible in every case.',
+    evidence: ['lib/personhood/config.ts', 'app/api/personhood/verify/route.ts', 'docs/PERSONHOOD.md'],
+    switch: { name: 'PERSONHOOD_REQUIRED', on: personhoodRequired() },
   },
   {
     id: 'calls',

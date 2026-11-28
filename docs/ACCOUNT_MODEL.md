@@ -2,6 +2,8 @@
 
 Status: 17 November 2026. Module 1 of the zk.money / Nyx parity plan. Code: `lib/aztec/wallet/keys.ts`, `lib/aztec/wallet/passkey.ts`, `lib/aztec/wallet/passkey-store.ts`, `app/api/aztec/passkeys/route.ts`, `lib/aztec/peer-binding.ts`.
 
+> **28 November 2026.** Every account now passes ZKPassport once before it can use the app (one person, one account): see `docs/PERSONHOOD.md`. The verification is linked to the account address only; no key below changes, so no private wallet or balance moves. A G8 passkey account (`lib/g8/passkeyAccount.ts`) now also opens the private wallet: its passkey-derived key signs the same typed data a browser wallet signs (`signTypedDataWithPasskey`, `lib/aztec/wallet/useAztecWallet.ts`), so chat and dashboard work without a browser wallet.
+
 ## 1. Keys
 
 | Key | Where it comes from | Where it lives | Leaves the device |

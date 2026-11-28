@@ -117,6 +117,30 @@ export async function SiteLanding() {
           </div>
         </section>
 
+        {/* Sign up with ZKPassport: one person, one account (lib/landing/chapters.ts IDENTITY) */}
+        <Section id="sign-up">
+          <div className={s.idHead}>
+            <p className={s.eyebrow}>{K.IDENTITY.eyebrow}</p>
+            <StatusLabel label={labelOf(K.IDENTITY.claim)} />
+          </div>
+          <h2 className={s.h2} id="sign-up-title">{K.IDENTITY.title}</h2>
+          <p className={s.lede}>{K.IDENTITY.body}</p>
+          <ol className={s.idSteps}>
+            {K.IDENTITY.steps.map((st, i) => (
+              <li key={st.title} className={s.idStep}>
+                <span className={s.idNum} aria-hidden="true">{i + 1}</span>
+                <h3>{st.title}</h3>
+                <p>{st.text}</p>
+              </li>
+            ))}
+          </ol>
+          <p className={s.honest}><Info />{K.IDENTITY.limit}</p>
+          <div className={s.idActions}>
+            <a className={`${s.btn} ${s.btnPrimary}`} href={K.IDENTITY.cta.href}>{K.IDENTITY.cta.label}<Arrow /></a>
+            <a className={s.textLink} href={K.IDENTITY.app.href} target="_blank" rel="noopener noreferrer">{K.IDENTITY.app.label}<Arrow /></a>
+          </div>
+        </Section>
+
         {/* Why */}
         <Section id="why" tone="wash">
           <Head id="why" title={__t(K.WHY.title)} body={__t(K.WHY.body)} center />
@@ -233,7 +257,7 @@ export async function SiteLanding() {
         </Section>
 
         {/* For organisations: Ledger Relay */}
-        <Section id="relay" tone="ink">
+        <Section id="relay">
           <div className={s.relayGrid}>
             <div>
               <div className={s.relayHead}>

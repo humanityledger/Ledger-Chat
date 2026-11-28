@@ -74,8 +74,21 @@ export const PERSONHOOD_REQUEST = {
   purpose: 'Prove you are one real person, so that every person has exactly one Ledger Chat account.',
 } as const;
 
-/** What the proof discloses to Ledger Chat's server for the duplicate check, and nothing more. */
-export const PERSONHOOD_DISCLOSED = ['firstname', 'lastname', 'birthdate'] as const;
+/**
+ * What the proof discloses. Name and birth date make the person key on the server; nationality is
+ * only for the person's own identity card, kept encrypted on their device (lib/personhood/identity-local.ts).
+ * The server stores none of them.
+ */
+export const PERSONHOOD_DISCLOSED = ['firstname', 'lastname', 'birthdate', 'nationality'] as const;
+
+/** A disclosed value, however the SDK version nests it ({ disclose: { result } } or { result }). */
+export function disclosed(queryResult: any, key: string): unknown {
+  const node = queryResult?.[key];
+  if (node === undefined || node === null) return undefined;
+  if (node?.disclose && typeof node.disclose === 'object' && 'result' in node.disclose) return node.disclose.result;
+  if (typeof node === 'object' && 'result' in node) return node.result;
+  return node;
+}
 
 /** The builder calls both sides make, so the server rebuilds exactly the query the phone answered. */
 export interface PersonhoodQueryBuilder {

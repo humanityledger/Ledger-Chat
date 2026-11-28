@@ -8,7 +8,7 @@
  *  - the proof is bound to this wallet and to this single-use request nonce;
  *  - name and birth date disclosed, for the person key.
  */
-import { applyPersonhoodQuery, personhoodDomain, PERSONHOOD_SCOPE } from './config';
+import { applyPersonhoodQuery, disclosed, personhoodDomain, PERSONHOOD_SCOPE } from './config';
 
 export type PersonhoodProofCheck =
   | { ok: true; uniqueIdentifier: string; firstname: string; lastname: string; birthdate: unknown }
@@ -22,14 +22,7 @@ export function personhoodDevMode(): boolean {
   return process.env.NODE_ENV !== 'production' && process.env.PERSONHOOD_DEV_MODE === 'on';
 }
 
-/** A disclosed value, however the SDK version nests it ({ disclose: { result } } or { result }). */
-export function disclosed(queryResult: any, key: string): unknown {
-  const node = queryResult?.[key];
-  if (node === undefined || node === null) return undefined;
-  if (node?.disclose && 'result' in node.disclose) return node.disclose.result;
-  if (typeof node === 'object' && 'result' in node) return node.result;
-  return node;
-}
+export { disclosed };
 
 export async function checkPersonhoodProof(input: {
   proofs: unknown;

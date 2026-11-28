@@ -157,6 +157,7 @@ import { canMove as canMoveCall } from '@/lib/calls/machine';
 import { coldContactDecision, quarantinePeer, setAdmittedPeers } from '@/lib/g8/quarantine';
 import { compareChats, newerLastAt, orderChats } from '@/lib/chat/chat-order';
 import { isPasskeySession, signWithPasskey } from '@/lib/g8/passkeyAccount';
+import { IdentityWelcome } from '@/components/personhood/IdentityWelcome';
 import { redeemPendingInvite } from '@/lib/g8/inviteClient';
 import { RequestBanner } from '@/components/g8/RequestBanner';
 import { deletionWatermark, decideIncoming, streamGate, isPreDeleteId, saveDeleteSnapshot, reviveDeletedChat, collectPreDeleteHistory } from '@/lib/chat/incoming-revival';
@@ -10118,6 +10119,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
            }}
          />
        )}
+
+       {/* First entry after ZKPassport: welcome with the verified identity card (components/personhood). */}
+       <IdentityWelcome wallet={address} />
 
        {/* Incoming private payments found by the wallet (lib/payments/incoming.ts): a notice with the amount in the app, none outside it. */}
        <IncomingPaymentNotifier muted={!!(ledgerSettings as any)?.do_not_disturb || (ledgerSettings as any)?.notifications_private === false} hideContent={hidesNotificationContent(ledgerSettings as any)} />

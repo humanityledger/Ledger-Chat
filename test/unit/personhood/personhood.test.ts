@@ -157,3 +157,38 @@ describe('wiring', () => {
     expect(read('components/landing/ConnectPage.tsx')).toContain('personhoodVerifyUrl(target)');
   });
 });
+
+describe('identity card, welcome, wallet and landing (28 Nov 2026)', () => {
+  it('keeps the identity card encrypted on the device with a non-extractable key', () => {
+    const src = read('lib/personhood/identity-local.ts');
+    expect(src).toMatch(/generateKey\(\{ name: 'AES-GCM', length: 256 \}, false,/);
+    expect(src).not.toMatch(/fetch\(/);
+  });
+
+  it('shows the welcome in the chat and the card in Settings', () => {
+    expect(read('components/terminal/LedgerChatV2.tsx')).toContain('<IdentityWelcome wallet={address} />');
+    const st = read('components/chat/LedgerSettingsFull.tsx');
+    expect(st).toContain("id: 'identity'");
+    expect(st).toContain('<IdentitySummary wallet={walletAddrForDevices} />');
+    expect(read('components/personhood/IdentityCard.tsx')).toContain('Not an identity document');
+  });
+
+  it('lets a passkey account open its private wallet, after any browser wallet', () => {
+    const src = read('lib/aztec/wallet/useAztecWallet.ts');
+    const wagmi = src.indexOf('// Priority 1: External Wagmi wallet');
+    const pk = src.indexOf('// Priority 2b: a G8 passkey account');
+    expect(wagmi).toBeGreaterThan(0);
+    expect(pk).toBeGreaterThan(wagmi);
+    expect(src).toMatch(/if \(!activeAddress && !isConnected && sessionAddress && isPasskeySession\(sessionAddress\)\)/);
+  });
+
+  it('the landing has no blue accent and no dark section, and explains sign-up with ZKPassport', () => {
+    const css = read('components/landing/site/site.module.css');
+    expect(css).toContain('--violet: #15171c;');
+    expect(css).not.toMatch(/#2754d6/i);
+    const page = read('components/landing/site/SiteLanding.tsx');
+    expect(page).not.toContain('tone="ink"');
+    expect(page).toContain('<Section id="sign-up">');
+    expect(read('lib/landing/claims.ts')).toMatch(/id: 'personhood'[\s\S]{0,200}label: personhoodRequired\(\) \? 'Live' : 'Not enabled yet'/);
+  });
+});

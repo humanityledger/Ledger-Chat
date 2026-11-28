@@ -11,12 +11,27 @@ can use the app. This replaces the document-free Level 2 of `docs/protocol/G8_ZK
 3. Is sent to `/verify`, scans the QR (computer) or taps "Open ZKPassport" (phone), confirms with a
    live face match in the app, and comes back. The page enters the app by itself.
 
+## After verifying
+
+- **Welcome.** The first time the account opens the chat on a device, a welcome shows its verified
+  identity card (`components/personhood/IdentityWelcome.tsx`), once per account and device.
+- **Identity card.** Name, date of birth and nationality disclosed by the proof are kept encrypted
+  (AES-GCM, non-extractable key in IndexedDB `hl_identity_v1_<wallet>`) on the device where the
+  person verified, never sent anywhere (`lib/personhood/identity-local.ts`). Settings shows the card
+  at the top and under **Verified identity**; another device shows only the verification date. The
+  card says it is not an identity document. The person can remove it from the device.
+- **Private wallet.** Nothing about the keys changes: the binding is to the account address. A
+  passkey account opens its private wallet with its passkey (`signTypedDataWithPasskey`), in the
+  chat and in `/dashboard`, with no browser wallet; wallet accounts open it as before.
+- **One sign-in for everything.** The chat, Settings and `/dashboard` share the same session and
+  the same `hl_person_pass`; nothing asks the person to verify twice.
+
 ## What happens
 
 | Step | Where | What is checked |
 | --- | --- | --- |
 | Request | `POST /api/personhood/challenge` | Signed session; a single-use nonce (10 minutes), stored in `PersonhoodChallenge` |
-| Proof | ZKPassport app, on the phone | Chip signature of the issuing state, strict face match with liveness, disclosed name and birth date, bound to the wallet and the nonce |
+| Proof | ZKPassport app, on the phone | Chip signature of the issuing state, strict face match with liveness, disclosed name, birth date and nationality, bound to the wallet and the nonce |
 | Verification | `POST /api/personhood/verify` | Nonce burnt first (one attempt); query rebuilt on the server (`applyPersonhoodQuery`); `verify()` with the fixed domain and scope `ledgerchat-person-v1`; non-salted identifier (mock only in local dev); face match passed; bound wallet and nonce match |
 | Uniqueness | `PersonhoodBinding` | `docKey` = HMAC(identifier), `personKey` = HMAC(sorted name tokens, birth date). `wallet`, `docKey` and `personKey` are each UNIQUE: the database refuses a second account |
 | Access | `middleware.ts` | Signed `hl_person_pass` cookie (HS256, `JWT_SECRET`, 12 h) for the same wallet as the session, on every app page and protected API |
@@ -28,7 +43,8 @@ Open without the pass: `/verify`, `/connect`, `/api/personhood/*`, sign-in and s
 ## What Ledger Chat stores
 
 Two 64-hex fingerprints per account and the wallet. Never the name, birth date, document number,
-photo or nationality: those exist only in the memory of the verify request. Without
+photo or nationality: on the server those exist only in the memory of the verify request (the
+person's own device keeps its encrypted identity card, see above). Without
 `PERSONHOOD_ID_SECRET` the fingerprints cannot be tested against guesses. Nothing is written on-chain.
 
 ## Switches
