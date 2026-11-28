@@ -23,7 +23,7 @@ import { useAppKit } from '@reown/appkit/react';
 import { diag, short } from '@/lib/xmtp/diag';
 import { reportDelivery } from '@/lib/xmtp/client';
 import { OTHER_TAB_NOTICE, watchOtherTabs } from '@/lib/xmtp/tab-presence';
-import { getXMTPClient, peerRegistration, sendMessage, getMessages, destroyXMTPClient, nsToDate, discoverNewPeers, scanDmsForActivity, scanGroupsForActivity, forgetResolvedPeer, streamMessages, streamGroupCreations, resolveSenderAddress, extractPeerAddress, revokeXMTPInstallations, syncOfflineQueue, installPublishFlushListeners, flushPendingPublishes, recentDmMessages, getOpenXmtpClient } from '@/lib/xmtp/client';
+import { getXMTPClient, peerRegistration, sendMessage, getMessages, destroyXMTPClient, nsToDate, discoverNewPeers, scanDmsForActivity, scanGroupsForActivity, forgetResolvedPeer, streamMessages, streamGroupCreations, resolveSenderAddress, extractPeerAddress, revokeXMTPInstallations, syncOfflineQueue, installPublishFlushListeners, flushPendingPublishes, recentDmMessages, recentDmMessagesFull, getOpenXmtpClient } from '@/lib/xmtp/client';
 import { classifyStreamConversation, isGroupConversation, isXmtpConversationId, loadCachedCommunityGroupIds, saveCachedCommunityGroupIds } from '@/lib/xmtp/group-routing';
 import { hasSyncGroupName } from '@/lib/sync/xmtpSyncChannel';
 import { syncCommunitiesMlsMembership } from '@/lib/communities/mls';
@@ -1916,6 +1916,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const activePeerRef = useRef<string | null>(null);
   const activePeerDmIdRef = useRef<string | null>(null);
   const peerToConvId = useRef<Map<string, string>>(new Map());
+  // Last time the global scan fetched messages the stream missed, per chat (bounds that work).
+  const missedFetchAtRef = useRef<Map<string, number>>(new Map());
   const convIdToPeer = useRef<Map<string, string>>(new Map());
   // Stores the native XMTP DM convo ID (UUID) for the currently active peer.
   // Used as fallback when inboxId→address resolution fails in the stream loop.
@@ -4997,11 +4999,17 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           // same account: what one sends often never streams to the other. Store them now (at most
           // four chats per run; the open chat has its own poll below).
           const activeNow = activePeerRef.current?.toLowerCase() ?? '';
-          const missedPeers = [...missedSince.entries()].filter(([p]) => p !== activeNow).slice(0, 4);
+          // Bounded and cheap (29 Nov 2026): the newest 30 messages from the local database (the
+          // scan has just synced), at most four chats per run, and each chat at most once a minute.
+          const nowMs = Date.now();
+          const missedPeers = [...missedSince.entries()]
+            .filter(([p]) => p !== activeNow && nowMs - (missedFetchAtRef.current.get(p) ?? 0) > 60_000)
+            .slice(0, 4);
           for (const [peer, sinceMs] of missedPeers) {
             if (cancelled) break;
+            missedFetchAtRef.current.set(peer, nowMs);
             try {
-              const raw = await getMessages(client, peer);
+              const raw = await recentDmMessagesFull(client, peer, 30);
               const cutMs = clearedAtMs(peer, [effectiveAddress, address]);
               const recs = (raw || [])
                 .map((m: any) => ({ m, text: contentText(m), msgMs: toMs(m.sentAtNs ?? m.sentAt ?? m.sent) }))

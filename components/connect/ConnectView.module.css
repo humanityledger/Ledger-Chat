@@ -1043,3 +1043,13 @@
 .walletMore > summary { cursor: pointer; list-style: none; padding: 10px 2px; font-size: 14px; font-weight: 600; color: #3a3f4b; }
 .walletMore > summary::-webkit-details-marker { display: none; }
 .walletMore[open] > summary { margin-bottom: 8px; }
+
+/* ZKPassport-first sign-in (29 Nov 2026). */
+.zkActions { display: grid; gap: 10px; margin: 2px 0 6px; }
+.zkPrimary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 20px; border-radius: 16px; border: 0; background: #0b0d12; color: #fff; font-size: 16px; font-weight: 640; cursor: pointer; }
+.zkPrimary:hover { background: #22262f; }
+.zkSecondary { min-height: 50px; padding: 0 20px; border-radius: 16px; border: 1px solid #e3e5ea; background: #fff; color: #0b0d12; font-size: 15px; font-weight: 600; cursor: pointer; }
+.zkSecondary:hover { background: #f6f7f9; }
+.zkPrimary:disabled, .zkSecondary:disabled { opacity: 0.55; cursor: default; }
+.zkPrimary:focus-visible, .zkSecondary:focus-visible { outline: 2px solid #0b0d12; outline-offset: 3px; }
+.zkHint { margin: 2px 2px 0; font-size: 13px; line-height: 1.45; color: #6b717d; }

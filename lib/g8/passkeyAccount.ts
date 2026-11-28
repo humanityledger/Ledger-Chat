@@ -13,7 +13,7 @@
  * and dropped. Honest limit: a passkey proves a device and a person present,
  * not a unique human. Uniqueness is Level 2: ZKPassport, mandatory since 28 November 2026
  * (operator decision; it replaced the document-free anchors of spec §4.1). See docs/PERSONHOOD.md.
- * Behind NEXT_PUBLIC_PASSKEY_ACCOUNTS (default off). The MetaMask path is unchanged.
+ * NEXT_PUBLIC_PASSKEY_ACCOUNTS (default on since 29 Nov 2026). The wallet path stays for older accounts.
  */
 import { privateKeyToAccount, type PrivateKeyAccount } from 'viem/accounts';
 import { FR_MODULUS } from '@/lib/g8/constants';
@@ -28,7 +28,10 @@ const hex = (n: bigint) => ('0x' + n.toString(16).padStart(64, '0')) as `0x${str
 
 // Literal process.env access so Next.js inlines it in the client bundle.
 export function passkeyAccountsEnabled(v: string | undefined = process.env.NEXT_PUBLIC_PASSKEY_ACCOUNTS): boolean {
-  return v === '1' || v === 'true';
+  // On by default since 29 Nov 2026: a passkey plus ZKPassport is the way in (docs/PERSONHOOD.md).
+  // NEXT_PUBLIC_PASSKEY_ACCOUNTS=0 / false / off turns it off.
+  const x = String(v ?? '').trim().toLowerCase();
+  return !(x === '0' || x === 'false' || x === 'off');
 }
 
 /** The PRF input: fixed per scheme, so the same passkey gives the same account everywhere. */

@@ -11,8 +11,8 @@ const src = readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');
 describe('multi-device sync', () => {
   it('stores messages the stream missed in visible chats, bounded per run', () => {
     expect(src).toContain('const missedSince = new Map<string, number>()');
-    expect(src).toMatch(/missedSince\.entries\(\)\]\.filter\(\(\[p\]\) => p !== activeNow\)\.slice\(0, 4\)/);
-    expect(src).toMatch(/const raw = await getMessages\(client, peer\);[\s\S]{0,2600}chatDB\.saveMessages\(recs\)/);
+    expect(src).toMatch(/p !== activeNow && nowMs - \(missedFetchAtRef\.current\.get\(p\) \?\? 0\) > 60_000\)\s*\.slice\(0, 4\)/);
+    expect(src).toMatch(/const raw = await recentDmMessagesFull\(client, peer, 30\);[\s\S]{0,2600}chatDB\.saveMessages\(recs\)/);
   });
 
   it('keeps the newest preview when one person has several DM handles', () => {

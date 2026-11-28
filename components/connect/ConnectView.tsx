@@ -19,6 +19,7 @@ import {
   RefreshCw,
   ScanQrCode,
   Wallet,
+  ScanFace,
 } from "lucide-react";
 import { HLLogo } from "@/components/shared/HLLogo";
 import { LivePhone } from "@/components/landing/v2/PhoneShowcase";
@@ -200,7 +201,7 @@ function PersonhoodGuide() {
   const t = useT();
   const items: Array<[string, string]> = [
     [t("Install ZKPassport"), t("Free on iPhone and Android. Add your passport or ID card: the app reads its chip.")],
-    [t("Create or open your account"), t("With Face ID or a fingerprint (passkey), or with the wallet you already use.")],
+    [t("Create or open your account"), t("With Face ID or your fingerprint (a passkey). No wallet and no password.")],
     [t("Verify with ZKPassport"), t("Scan the code we show you and confirm with your face. Each person can hold one account.")],
   ];
   return (
@@ -230,14 +231,23 @@ function Choose(p: ConnectViewProps) {
 
       {p.onPasskey ? (
         <>
-          {/* G8 (28 Nov 2026): a passkey account is the way in for new people, no wallet and no
-              signature prompt; ZKPassport follows at /verify. Wallets stay for existing accounts. */}
-          <div className={s.options}>
-            <Option icon={KeyRound} name={t("Create a passkey account")} hint={t("New here? One fingerprint or face scan creates your account and your private Aztec identity.")} onClick={() => !p.passkeyBusy && p.onPasskey!('create')} />
-            <Option icon={Fingerprint} name={t("Continue with passkey")} hint={p.passkeyBusy ? t("Waiting for Face ID, Touch ID or Windows Hello…") : t("No wallet needed. Your passkey is your account on every device it syncs to.")} onClick={() => !p.passkeyBusy && p.onPasskey!('signin')} />
+          {/* 29 Nov 2026: ZKPassport is the way in. The account is a passkey (Face ID, fingerprint),
+              then /verify asks for the ZKPassport proof. Wallets stay only for older accounts. */}
+          <div className={s.zkActions}>
+            <button type="button" className={s.zkPrimary} disabled={p.passkeyBusy} onClick={() => p.onPasskey!('create')}>
+              <ScanFace size={19} strokeWidth={1.9} aria-hidden="true" />
+              {t("Create my account with ZKPassport")}
+            </button>
+            <button type="button" className={s.zkSecondary} disabled={p.passkeyBusy} onClick={() => p.onPasskey!('signin')}>
+              {t("I already have an account: sign in")}
+            </button>
+            <p className={s.zkHint}>
+              {p.passkeyBusy ? t("Waiting for Face ID, Touch ID or Windows Hello…") : t("Face ID or your fingerprint protects the account and ZKPassport proves you are one person. No wallet, no password.")}
+            </p>
           </div>
           <details className={s.walletMore}>
-            <summary>{t("I already have an account with a wallet")}</summary>
+            <summary>{t("My older account is a wallet")}</summary>
+            <p className={s.zkHint}>{t("Only for accounts created with a wallet before ZKPassport. After signing in you still verify with ZKPassport, and your balances stay where they are.")}</p>
             {p.isMobile && p.externalMobile ? <MetaMaskDappLink /> : null}
         <div className={s.options}>
           {p.wallets.map((w) => (
