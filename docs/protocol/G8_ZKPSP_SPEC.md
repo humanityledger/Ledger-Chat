@@ -47,6 +47,8 @@ G8 never claims more than its weakest anchor. A passkey or hardware key proves *
 
 A leaf carries `attrs.bit3 = 1` only from a Level 2 issuer. Recipients choose the minimum level they accept.
 
+> **Superseded on 28 November 2026.** The operator made Level 2 ZKPassport, mandatory for every account: a proof from the chip of a passport or ID card with a live face match, made on the phone. See `docs/PERSONHOOD.md` and `lib/personhood/`. The design below is kept for reference and is not built.
+
 ### 4.1 Zero-Passport Level 2 (no documents, no NFC, no native app)
 1. **ZK web of trust.** A member holding a live leaf may vouch for at most `q` new leaves per epoch (initial `q = 3`). A vouch is a signature over the new member's `human_id` commitment, never over a wallet or a name. When several *independent* recipients block the blind tag `T(A→B)` of a vouched member (counted by distinct `h_block` reports, which reveal no identity), the vouched leaf is not renewed at `t_exp` and the voucher's quota drops for the next epochs. Vouching for bots therefore costs the voucher their ability to vouch.
 2. **Long-lived account proof (zkTLS / ZK-Email).** In the browser, the person proves with a zero-knowledge proof over a DKIM-signed email header or a TLS session transcript that they control an account older than a threshold (e.g. two years) at a large provider, revealing neither the address nor the provider account. The proof outputs a per-account nullifier `N_acct = P2(account_id_secret, DOM_SEP__NULLIFIER)` so one account yields at most one leaf. Fabricating a million multi-year-old accounts is slow and expensive; reusing one is impossible.

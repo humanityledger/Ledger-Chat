@@ -1,0 +1,282 @@
+'use client';
+/**
+ * /verify: ZKPassport, one person one account (G8 Level 2, docs/PERSONHOOD.md).
+ *
+ * Signed in, not verified yet: the middleware sends every app page here. The page asks the server
+ * for a single-use request, opens it in the ZKPassport app (QR on a computer, a button on a phone),
+ * forwards the proofs to /api/personhood/verify and enters the app when the server says so. The
+ * browser never decides: the server rebuilds the query, verifies the proofs and checks uniqueness.
+ */
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { ArrowLeft, Check, Download, Fingerprint, LogOut, QrCode, RotateCcw, ScanFace, ShieldCheck, Smartphone } from 'lucide-react';
+import { useT } from '@/lib/i18n/client';
+import { BrandedQr } from '@/components/chat/profile/BrandedQr';
+import { applyPersonhoodQuery, type PersonhoodStatus } from '@/lib/personhood/config';
+import s from './PersonhoodVerify.module.css';
+
+const ZKPASSPORT_SITE = 'https://zkpassport.id';
+
+type Phase = 'checking' | 'ready' | 'starting' | 'waiting' | 'received' | 'generating' | 'submitting' | 'done' | 'error';
+type Challenge = { nonce: string; wallet: string; domain: string; scope: string; name: string; purpose: string; devMode?: boolean };
+
+/** Same-origin path from ?redirect=, never another site. */
+function returnPath(): string {
+  try {
+    const raw = new URLSearchParams(window.location.search).get('redirect') || '';
+    if (raw.startsWith('/') && !raw.startsWith('//') && !raw.startsWith('/verify')) return raw;
+  } catch { /* default below */ }
+  return '/chat';
+}
+
+function useCoarse(): boolean {
+  const [coarse, setCoarse] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia('(pointer: coarse) and (max-width: 900px)');
+    const on = () => setCoarse(m.matches);
+    on();
+    m.addEventListener?.('change', on);
+    return () => m.removeEventListener?.('change', on);
+  }, []);
+  return coarse;
+}
+
+export default function PersonhoodVerify() {
+  const t = useT();
+  const phone = useCoarse();
+  const [phase, setPhase] = useState<Phase>('checking');
+  const [url, setUrl] = useState<string | null>(null);
+  const [error, setError] = useState<{ code: string; otherWallet?: string } | null>(null);
+  const attempt = useRef(0);
+
+  const enter = useCallback(() => {
+    setPhase('done');
+    window.setTimeout(() => window.location.replace(returnPath()), 700);
+  }, []);
+
+  useEffect(() => {
+    let off = false;
+    (async () => {
+      const res = await fetch('/api/personhood/status', { credentials: 'include', cache: 'no-store' }).catch(() => null);
+      if (off) return;
+      if (res?.status === 401) { window.location.replace('/connect?redirect=' + encodeURIComponent('/verify')); return; }
+      const st = (await res?.json().catch(() => null)) as PersonhoodStatus | null;
+      if (st?.verified || st?.required === false) { enter(); return; }
+      setPhase('ready');
+    })();
+    return () => { off = true; };
+  }, [enter]);
+
+  const submit = useCallback(async (ch: Challenge, proofs: unknown[], result: unknown, mine: number) => {
+    if (mine !== attempt.current) return;
+    setPhase('submitting');
+    const res = await fetch('/api/personhood/verify', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nonce: ch.nonce, proofs, queryResult: result }),
+    }).catch(() => null);
+    if (mine !== attempt.current) return;
+    const body = (await res?.json().catch(() => null)) as { verified?: boolean; code?: string; otherWallet?: string } | null;
+    if (res?.ok && body?.verified) { enter(); return; }
+    setError({ code: body?.code || 'NETWORK', otherWallet: body?.otherWallet });
+    setPhase('error');
+  }, [enter]);
+
+  const start = useCallback(async () => {
+    const mine = ++attempt.current;
+    setError(null);
+    setUrl(null);
+    setPhase('starting');
+    try {
+      const res = await fetch('/api/personhood/challenge', { method: 'POST', credentials: 'include', cache: 'no-store' });
+      const ch = (await res.json().catch(() => null)) as (Challenge & { verified?: boolean; code?: string }) | null;
+      if (res.ok && ch?.verified) { enter(); return; }
+      if (!res.ok || !ch?.nonce) { setError({ code: ch?.code || 'NOT_CONFIGURED' }); setPhase('error'); return; }
+
+      const mod: any = await import('@zkpassport/sdk');
+      const zk = new mod.ZKPassport(ch.domain);
+      const builder = await zk.request({
+        name: ch.name,
+        logo: `${window.location.origin}/apple-touch-icon.png`,
+        purpose: ch.purpose,
+        scope: ch.scope,
+        // Mock passports only when the server runs in local dev mode (lib/personhood/verify.ts).
+        ...(ch.devMode === true ? { devMode: true } : {}),
+      });
+      const req = applyPersonhoodQuery(builder, ch.wallet, ch.nonce).done() as any;
+      if (mine !== attempt.current) return;
+      const collected: unknown[] = [];
+      setUrl(String(req.url));
+      setPhase('waiting');
+      req.onRequestReceived?.(() => mine === attempt.current && setPhase('received'));
+      req.onGeneratingProof?.(() => mine === attempt.current && setPhase('generating'));
+      req.onProofGenerated?.((p: unknown) => { collected.push(p); });
+      const finish = (r: { proofs?: unknown[]; result?: unknown }) => {
+        const proofs = Array.isArray(r?.proofs) && r.proofs.length ? r.proofs : collected;
+        void submit(ch, proofs, r?.result, mine);
+      };
+      if (typeof req.onSuccess === 'function') req.onSuccess(finish);
+      else req.onResult?.(finish);
+      req.onReject?.(() => { if (mine === attempt.current) { setError({ code: 'REJECTED' }); setPhase('error'); } });
+      req.onError?.(() => { if (mine === attempt.current) { setError({ code: 'BRIDGE' }); setPhase('error'); } });
+    } catch {
+      if (mine === attempt.current) { setError({ code: 'NOT_CONFIGURED' }); setPhase('error'); }
+    }
+  }, [enter, submit]);
+
+  const signOut = useCallback(async () => {
+    await fetch('/api/siwe/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
+    try { localStorage.removeItem('system_session_v2'); localStorage.removeItem('system_wallet_addr'); sessionStorage.removeItem('system_wallet_addr'); } catch { /* storage unavailable */ }
+    window.location.replace('/connect');
+  }, []);
+
+  const errorText = (code: string, other?: string): string => {
+    switch (code) {
+      case 'DOCUMENT_TAKEN':
+      case 'PERSON_TAKEN':
+        return other
+          ? t('This person already has a Ledger Chat account ({wallet}). Sign out and enter with that account: each person has exactly one.', { wallet: other })
+          : t('This person already has a Ledger Chat account. Sign out and enter with that account: each person has exactly one.');
+      case 'WALLET_TAKEN': return t('This account is already verified by another person.');
+      case 'FACEMATCH': return t('The face check did not pass. Try again in good light, facing the camera.');
+      case 'REQUEST_EXPIRED': return t('This request expired or was already used. Start again.');
+      case 'REJECTED': return t('The request was declined in the ZKPassport app.');
+      case 'BRIDGE': return t('The connection with the ZKPassport app was lost. Start again.');
+      case 'WRONG_ACCOUNT':
+      case 'WRONG_REQUEST':
+      case 'NOT_VERIFIED':
+      case 'MOCK_PROOF':
+      case 'NO_IDENTIFIER':
+      case 'MISSING_DATA': return t('The proof could not be accepted. Start again from this page.');
+      default: return t('Verification is not available right now. Try again in a few minutes.');
+    }
+  };
+
+  const busy = phase === 'starting' || phase === 'submitting' || phase === 'checking';
+  const taken = error && (error.code === 'DOCUMENT_TAKEN' || error.code === 'PERSON_TAKEN' || error.code === 'WALLET_TAKEN');
+
+  const steps: Array<{ icon: React.ComponentType<{ size?: number; strokeWidth?: number }>; title: string; text: string }> = [
+    { icon: Download, title: t('Install ZKPassport'), text: t('Free on iPhone and Android. Add your passport or ID card by holding the phone against its chip.') },
+    { icon: phone ? Smartphone : QrCode, title: phone ? t('Open the request') : t('Scan the code'), text: phone ? t('Tap the button below: the ZKPassport app opens with the request from Ledger Chat.') : t('Open ZKPassport on your phone and scan the code on this page.') },
+    { icon: ScanFace, title: t('Confirm with your face'), text: t('The app compares your live face with the chip photo, so a borrowed document does not pass.') },
+    { icon: Check, title: t('Come back here'), text: t('This page checks the proof and opens Ledger Chat by itself.') },
+  ];
+
+  const activeStep = phase === 'waiting' ? 1 : phase === 'received' || phase === 'generating' ? 2 : phase === 'submitting' || phase === 'done' ? 3 : 0;
+
+  return (
+    <div className={s.root}>
+      <header className={s.top}>
+        <Link href="/" className={s.brand} aria-label={t('Humanity Ledger home')}>
+          <ShieldCheck size={22} strokeWidth={1.8} aria-hidden="true" />
+          <span>Ledger Chat</span>
+        </Link>
+        <button type="button" className={s.ghost} onClick={signOut}>
+          <LogOut size={15} strokeWidth={1.8} aria-hidden="true" />
+          {t('Sign out')}
+        </button>
+      </header>
+
+      <main className={s.main}>
+        <section className={s.intro} aria-labelledby="ph-title">
+          <p className={s.eyebrow}>{t('One person, one account')}</p>
+          <h1 id="ph-title" className={s.title}>{t('Verify that you are a real person')}</h1>
+          <p className={s.lead}>{t('Ledger Chat uses ZKPassport to check that you are a real person and that you have no other account. The proof is made on your phone from the chip of your passport or ID card.')}</p>
+
+          <ol className={s.steps}>
+            {steps.map((st, i) => {
+              const Icon = st.icon;
+              const state = i < activeStep ? 'done' : i === activeStep && phase !== 'ready' && phase !== 'error' ? 'active' : 'idle';
+              return (
+                <li key={st.title} className={s.step} data-state={state}>
+                  <span className={s.stepIcon} aria-hidden="true">{state === 'done' ? <Check size={16} strokeWidth={2.2} /> : <Icon size={17} strokeWidth={1.8} />}</span>
+                  <span className={s.stepText}>
+                    <b>{i + 1}. {st.title}</b>
+                    <span>{st.text}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+
+          <a className={s.download} href={ZKPASSPORT_SITE} target="_blank" rel="noopener noreferrer">
+            <Download size={15} strokeWidth={1.8} aria-hidden="true" />
+            {t('Get the ZKPassport app')}
+          </a>
+        </section>
+
+        <section className={s.card} aria-live="polite">
+          {phase === 'checking' || phase === 'starting' ? (
+            <div className={s.center}><span className={s.spinner} aria-hidden="true" /><p className={s.muted}>{phase === 'checking' ? t('Checking your account…') : t('Preparing a secure request…')}</p></div>
+          ) : phase === 'ready' ? (
+            <div className={s.center}>
+              <span className={s.badge} aria-hidden="true"><Fingerprint size={30} strokeWidth={1.6} /></span>
+              <h2 className={s.cardTitle}>{t('Ready when you are')}</h2>
+              <p className={s.muted}>{t('Have the ZKPassport app installed with your document added, then start.')}</p>
+              <button type="button" className={s.primary} onClick={start} disabled={busy}>{t('Start verification')}</button>
+            </div>
+          ) : phase === 'waiting' && url ? (
+            <div className={s.center}>
+              {phone ? (
+                <>
+                  <a className={s.primary} href={url}>{t('Open ZKPassport')}</a>
+                  <p className={s.muted}>{t('Approve the request in the app, then come back to this page.')}</p>
+                  <details className={s.more}>
+                    <summary>{t('Use another phone instead')}</summary>
+                    <div className={s.qrSmall}><BrandedQr value={url} title={t('ZKPassport request code')} logo={false} /></div>
+                  </details>
+                </>
+              ) : (
+                <>
+                  <div className={s.qr}><BrandedQr value={url} title={t('ZKPassport request code')} logo={false} /></div>
+                  <p className={s.cardTitleSm}>{t('Scan with the ZKPassport app')}</p>
+                  <p className={s.muted}>{t('Waiting for your phone…')}</p>
+                </>
+              )}
+            </div>
+          ) : phase === 'received' || phase === 'generating' || phase === 'submitting' ? (
+            <div className={s.center}>
+              <span className={s.spinner} aria-hidden="true" />
+              <h2 className={s.cardTitle}>
+                {phase === 'received' ? t('Request open on your phone') : phase === 'generating' ? t('Making the proof on your phone') : t('Checking the proof')}
+              </h2>
+              <p className={s.muted}>
+                {phase === 'received' ? t('Review it in the ZKPassport app and accept.') : phase === 'generating' ? t('This takes a few seconds. Keep the app open.') : t('Ledger Chat is verifying the proof and that you have no other account.')}
+              </p>
+            </div>
+          ) : phase === 'done' ? (
+            <div className={s.center}>
+              <span className={`${s.badge} ${s.badgeOk}`} aria-hidden="true"><Check size={30} strokeWidth={2.2} /></span>
+              <h2 className={s.cardTitle}>{t('Verified')}</h2>
+              <p className={s.muted}>{t('Opening Ledger Chat…')}</p>
+            </div>
+          ) : (
+            <div className={s.center}>
+              <p className={s.error} role="alert">{errorText(error?.code || '', error?.otherWallet)}</p>
+              {taken ? (
+                <button type="button" className={s.primary} onClick={signOut}>{t('Sign out')}</button>
+              ) : (
+                <button type="button" className={s.primary} onClick={start}><RotateCcw size={16} strokeWidth={1.9} aria-hidden="true" />{t('Start again')}</button>
+              )}
+            </div>
+          )}
+
+          <div className={s.privacy}>
+            <p className={s.privacyTitle}>{t('What Ledger Chat receives')}</p>
+            <ul>
+              <li>{t('That your document is genuine and that your face matches its photo.')}</li>
+              <li>{t('Your name and date of birth, only while the proof is checked, to find duplicate accounts. Ledger Chat stores two encrypted fingerprints, never the data itself.')}</li>
+              <li>{t('Nothing is written to the blockchain and nothing is shared with other users.')}</li>
+            </ul>
+          </div>
+        </section>
+      </main>
+
+      <footer className={s.foot}>
+        <Link href="/connect" className={s.ghost}><ArrowLeft size={15} strokeWidth={1.8} aria-hidden="true" />{t('Back to sign in')}</Link>
+        <Link href="/privacy" className={s.footLink}>{t('Privacy')}</Link>
+      </footer>
+    </div>
+  );
+}

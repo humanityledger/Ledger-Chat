@@ -1,0 +1,62 @@
+/**
+ * lib/personhood/keys.ts (server only): the two fingerprints that make "one person, one account".
+ *
+ *   docKey    = HMAC(secret, scope | ZKPassport unique identifier)  - one per document
+ *   personKey = HMAC(secret, sorted name tokens | birth date)        - one per person
+ *
+ * ZKPassport's identifier is per document: a passport and an ID card of the same person give two.
+ * The person key closes that gap (and most double nationalities, when the names match). The name
+ * and birth date are disclosed to this server for the duration of the request only; they are never
+ * logged or stored, and without PERSONHOOD_ID_SECRET the stored keys cannot be tested against guesses.
+ */
+import { createHmac } from 'node:crypto';
+import { PERSONHOOD_SCOPE } from './config';
+
+export function personhoodSecret(v: string | undefined = process.env.PERSONHOOD_ID_SECRET): Buffer | null {
+  const s = String(v ?? '').trim();
+  return s.length >= 32 ? Buffer.from(s, 'utf8') : null;
+}
+
+/** Upper-case Latin letters only, diacritics removed, tokens sorted: order and accents never matter. */
+export function normalizeNameTokens(...parts: Array<string | null | undefined>): string {
+  return parts
+    .filter((x): x is string => typeof x === 'string')
+    .join(' ')
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .toUpperCase()
+    .replace(/[^A-Z]+/g, ' ')
+    .split(' ')
+    .filter(Boolean)
+    .sort()
+    .join(' ');
+}
+
+/** YYYY-MM-DD from a Date, an ISO string or a timestamp; null when it is not a real date. */
+export function normalizeBirthdate(v: unknown): string | null {
+  if (v === null || v === undefined || v === '') return null;
+  const d = v instanceof Date ? v : new Date(typeof v === 'number' ? v : String(v));
+  if (Number.isNaN(d.getTime())) return null;
+  const y = d.getUTCFullYear();
+  if (y < 1900 || y > new Date().getUTCFullYear()) return null;
+  return d.toISOString().slice(0, 10);
+}
+
+function hmac(secret: Buffer, label: string): string {
+  return createHmac('sha256', secret).update(label, 'utf8').digest('hex');
+}
+
+export function docKey(secret: Buffer, uniqueIdentifier: string): string {
+  return hmac(secret, `hl/personhood/doc/v1|${PERSONHOOD_SCOPE}|${uniqueIdentifier.trim().toLowerCase()}`);
+}
+
+export function personKey(secret: Buffer, names: string, birthdate: string): string | null {
+  if (!names || names.split(' ').length < 2 || !/^\d{4}-\d{2}-\d{2}$/.test(birthdate)) return null;
+  return hmac(secret, `hl/personhood/person/v1|${names}|${birthdate}`);
+}
+
+/** 0x12ab…89cd, so a person recognises their other account without the full address being shown. */
+export function maskWallet(w: string): string {
+  const s = String(w || '').toLowerCase();
+  return /^0x[0-9a-f]{40}$/.test(s) ? `${s.slice(0, 6)}…${s.slice(-4)}` : '';
+}

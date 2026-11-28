@@ -11,7 +11,8 @@
  *
  * Nothing secret is stored: keys are re-derived after each biometric check
  * and dropped. Honest limit: a passkey proves a device and a person present,
- * not a unique human — Level 2 uses Zero-Passport anchors (spec §4.1), never documents.
+ * not a unique human. Uniqueness is Level 2: ZKPassport, mandatory since 28 November 2026
+ * (operator decision; it replaced the document-free anchors of spec §4.1). See docs/PERSONHOOD.md.
  * Behind NEXT_PUBLIC_PASSKEY_ACCOUNTS (default off). The MetaMask path is unchanged.
  */
 import { privateKeyToAccount, type PrivateKeyAccount } from 'viem/accounts';
