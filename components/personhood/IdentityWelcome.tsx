@@ -44,7 +44,7 @@ export function IdentityWelcome({ wallet }: { wallet: string | null | undefined 
         <p className={s.eyebrow}>{t('Welcome to Ledger Chat')}</p>
         <h2 id="hl-welcome-title" className={s.title}>{first ? t('Hello, {name}', { name: first }) : t('You are in')}</h2>
         <p className={s.lead}>{t('ZKPassport confirmed that you are a real person with a single account. This is your verified identity in Ledger Chat.')}</p>
-        <div className={s.cardWrap}><IdentityCard identity={identity} wallet={wallet} verifiedSince={since} /></div>
+        <div className={s.cardWrap}><IdentityCard entrance identity={identity} wallet={wallet} verifiedSince={since} /></div>
         <ul className={s.points}>
           <li><Lock size={16} strokeWidth={1.9} aria-hidden="true" /><span>{t('Your messages are end-to-end encrypted. Ledger Chat cannot read them.')}</span></li>
           <li><Users size={16} strokeWidth={1.9} aria-hidden="true" /><span>{t('Each person can hold one Ledger Chat account.')}</span></li>

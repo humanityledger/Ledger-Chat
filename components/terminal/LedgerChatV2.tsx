@@ -158,6 +158,9 @@ import { coldContactDecision, quarantinePeer, setAdmittedPeers } from '@/lib/g8/
 import { compareChats, newerLastAt, orderChats } from '@/lib/chat/chat-order';
 import { isPasskeySession, signWithPasskey } from '@/lib/g8/passkeyAccount';
 import { IdentityWelcome } from '@/components/personhood/IdentityWelcome';
+
+/** Per-message stream logs cost main-thread time on busy accounts: off unless asked for. */
+const STREAM_DEBUG = typeof window !== 'undefined' && (() => { try { return window.localStorage.getItem('hl_debug_stream') === '1'; } catch { return false; } })();
 import { redeemPendingInvite } from '@/lib/g8/inviteClient';
 import { RequestBanner } from '@/components/g8/RequestBanner';
 import { deletionWatermark, decideIncoming, streamGate, isPreDeleteId, saveDeleteSnapshot, reviveDeletedChat, collectPreDeleteHistory } from '@/lib/chat/incoming-revival';
@@ -5991,9 +5994,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               activePeerInboxIdRef.current = msg.senderInboxId;
             }
 
-            // DIAGNOSTICS LOGGING
-            console.log(`[XMTP Stream] New MSG | fromPeer:${fromPeer} | msgPeer:${normalizedMsgPeer} | activePeer:${normalizedActivePeer} | convoId:${convoId} | activeDmId:${activeXmtpDmIdRef.current}`);
-            console.log(`[XMTP Stream] belongsToActive:${belongsToActive} (Addr:${belongsToActiveByAddr}, Convo:${belongsToActiveByConvoId}, Inbox:${belongsToActiveBySenderInboxId}, Opt:${isKnownOptimistic})`);
+            // Diagnostics, per message: only with localStorage hl_debug_stream=1 (29 Nov 2026, main-thread cost).
+            if (STREAM_DEBUG) {
+              console.log(`[XMTP Stream] New MSG | fromPeer:${fromPeer} | msgPeer:${normalizedMsgPeer} | activePeer:${normalizedActivePeer} | convoId:${convoId} | activeDmId:${activeXmtpDmIdRef.current}`);
+              console.log(`[XMTP Stream] belongsToActive:${belongsToActive} (Addr:${belongsToActiveByAddr}, Convo:${belongsToActiveByConvoId}, Inbox:${belongsToActiveBySenderInboxId}, Opt:${isKnownOptimistic})`);
+            }
             (window as any).__xmtp_last_stream_msg = { msgPeer: normalizedMsgPeer, activePeer: normalizedActivePeer, belongsToActive };
 
             // [CRITICAL BUG FIX] If the message belongs to the active chat via the convoId fallback, 
