@@ -198,7 +198,7 @@ function signErrorDetailOf(e: unknown, connector?: string): string {
 
 /** /connect?verify=1: the ZKPassport step for a signed-in account (lib/personhood/config.ts personhoodVerifyUrl). */
 function inVerifyStep(): boolean {
-  try { return new URLSearchParams(window.location.search).get("verify") === "1"; } catch { return false; }
+  try { const q = new URLSearchParams(window.location.search); return q.get("verify") === "1" || q.get("zkresume") === "1"; } catch { return false; }
 }
 
 export default function ConnectPage() {

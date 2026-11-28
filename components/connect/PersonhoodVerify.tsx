@@ -21,6 +21,10 @@ const ZKPASSPORT_SITE = 'https://zkpassport.id';
 /** ZKPassport's mark in the centre of its request code, so people know which app scans it. */
 const ZKPASSPORT_LOGO = 'https://zkpassport.id/logo.png';
 
+const RESUME_KEY = 'hl_ph_resume_v1';
+const toHex = (u: Uint8Array) => Array.from(u, (b) => b.toString(16).padStart(2, '0')).join('');
+const fromHex = (h: string) => new Uint8Array((h.match(/.{2}/g) || []).map((x) => parseInt(x, 16)));
+
 type Phase = 'checking' | 'ready' | 'starting' | 'waiting' | 'received' | 'generating' | 'submitting' | 'confirm' | 'done' | 'error';
 type Challenge = { nonce: string; wallet: string | null; domain: string; scope: string; name: string; purpose: string; devMode?: boolean };
 
@@ -57,6 +61,8 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<{ code: string; otherWallet?: string; detail?: string } | null>(null);
   const attempt = useRef(0);
+  const resumeRef = useRef<() => Promise<boolean>>(async () => false);
+  const phoneRef = useRef(false);
   const [wallet, setWallet] = useState('');
   const [identity, setIdentity] = useState<LocalIdentity | null>(null);
   const [since, setSince] = useState<string | null>(null);
@@ -80,10 +86,12 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
       const res = await fetch('/api/personhood/status', { credentials: 'include', cache: 'no-store' }).catch(() => null);
       if (off) return;
       // Signed out: this is the sign-in itself (scan first, then one Face ID touch).
-      if (res?.status === 401) { setSignedOut(true); setPhase('ready'); return; }
+      const comingBack = new URLSearchParams(window.location.search).get('zkresume') === '1';
+      if (res?.status === 401) { setSignedOut(true); if (!(comingBack && (await resumeRef.current()))) setPhase('ready'); return; }
       const st = (await res?.json().catch(() => null)) as (PersonhoodStatus & { wallet?: string }) | null;
       setSince(st?.since ?? null);
       if (st?.verified) { void enter(st.wallet); return; }
+      if (comingBack && (await resumeRef.current())) return;
       setPhase('ready');
     })();
     return () => { off = true; };
@@ -125,9 +133,62 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
       void enter(ch.wallet);
       return;
     }
+    if (body?.code === 'REQUEST_EXPIRED') {
+      // The same request may have been finished in the page the ZKPassport app opened.
+      const st = await fetch('/api/personhood/status', { credentials: 'include', cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      if (st?.verified) { void enter(st.wallet); return; }
+    }
     setError({ code: body?.code || 'NETWORK', otherWallet: body?.otherWallet });
     setPhase('error');
   }, [enter]);
+
+  /**
+   * Opens the ZKPassport request. On a phone the ZKPassport app sends the person back to
+   * /connect?verify=1&zkresume=1 (returnDeepLink): that page rebuilds the same request from the saved
+   * key pair and asks the bridge to replay what the app already sent (replayMissedMessages), so the
+   * proof lands in this same flow and the card is shown here, never a jump to the chat (29 Nov 2026).
+   */
+  const openRequest = useCallback(async (ch: Challenge, mine: number, resumeKp?: { privateKey: Uint8Array; publicKey: Uint8Array }) => {
+    const mod: any = await import('@zkpassport/sdk');
+    const zk = new mod.ZKPassport(ch.domain);
+    const back = new URLSearchParams(window.location.search).get('redirect');
+    const returnTo = `${window.location.origin}/connect?verify=1&zkresume=1${back && back.startsWith('/') && !back.startsWith('//') ? '&redirect=' + encodeURIComponent(back) : ''}`;
+    const builder = await zk.request({
+      name: ch.name,
+      logo: `${window.location.origin}/apple-touch-icon.png`,
+      purpose: ch.purpose,
+      scope: ch.scope,
+      // Only when the request is opened on this phone: a QR scanned from a computer keeps its own page.
+      ...(phoneRef.current ? { returnDeepLink: returnTo } : {}),
+      ...(resumeKp ? { keyPairOverride: resumeKp, replayMissedMessages: true } : {}),
+      // Mock passports only when the server runs in local dev mode (lib/personhood/verify.ts).
+      ...(ch.devMode === true ? { devMode: true } : {}),
+    });
+    const req = (await Promise.resolve(applyPersonhoodQuery(builder, ch.wallet, ch.nonce).done())) as any;
+    if (!req || typeof req.url !== 'string' || !req.url) throw new Error('ZKPassport returned no request link');
+    if (mine !== attempt.current) return;
+    if (!resumeKp) {
+      try {
+        const kp = zk.getRequestKeyPair?.(req.requestId);
+        if (kp) localStorage.setItem(RESUME_KEY, JSON.stringify({ ch, kp: { privateKey: toHex(kp.privateKey), publicKey: toHex(kp.publicKey) }, at: Date.now() }));
+      } catch { /* storage unavailable: the desktop QR flow does not need it */ }
+    }
+    const collected: unknown[] = [];
+    setUrl(String(req.url));
+    setPhase(resumeKp ? 'generating' : 'waiting');
+    req.onRequestReceived?.(() => mine === attempt.current && setPhase('received'));
+    req.onGeneratingProof?.(() => mine === attempt.current && setPhase('generating'));
+    req.onProofGenerated?.((p: unknown) => { collected.push(p); });
+    const finish = (r: { proofs?: unknown[]; result?: unknown }) => {
+      const proofs = Array.isArray(r?.proofs) && r.proofs.length ? r.proofs : collected;
+      try { localStorage.removeItem(RESUME_KEY); } catch { /* fine */ }
+      void submit(ch, proofs, r?.result, mine);
+    };
+    if (typeof req.onSuccess === 'function') req.onSuccess(finish);
+    else req.onResult?.(finish);
+    req.onReject?.(() => { if (mine === attempt.current) { setError({ code: 'REJECTED' }); setPhase('error'); } });
+    req.onError?.(() => { if (mine === attempt.current) { setError({ code: 'BRIDGE' }); setPhase('error'); } });
+  }, [submit]);
 
   const start = useCallback(async () => {
     const mine = ++attempt.current;
@@ -139,40 +200,33 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
       const ch = (await res.json().catch(() => null)) as (Challenge & { verified?: boolean; code?: string }) | null;
       if (res.ok && ch?.verified) { void enter((ch as any).wallet); return; }
       if (!res.ok || !ch?.nonce) { setError({ code: ch?.code || 'NOT_CONFIGURED' }); setPhase('error'); return; }
-
-      const mod: any = await import('@zkpassport/sdk');
-      const zk = new mod.ZKPassport(ch.domain);
-      const builder = await zk.request({
-        name: ch.name,
-        logo: `${window.location.origin}/apple-touch-icon.png`,
-        purpose: ch.purpose,
-        scope: ch.scope,
-        // Mock passports only when the server runs in local dev mode (lib/personhood/verify.ts).
-        ...(ch.devMode === true ? { devMode: true } : {}),
-      });
-      const req = (await Promise.resolve(applyPersonhoodQuery(builder, ch.wallet, ch.nonce).done())) as any;
-      if (!req || typeof req.url !== 'string' || !req.url) throw new Error('ZKPassport returned no request link');
-      if (mine !== attempt.current) return;
-      const collected: unknown[] = [];
-      setUrl(String(req.url));
-      setPhase('waiting');
-      req.onRequestReceived?.(() => mine === attempt.current && setPhase('received'));
-      req.onGeneratingProof?.(() => mine === attempt.current && setPhase('generating'));
-      req.onProofGenerated?.((p: unknown) => { collected.push(p); });
-      const finish = (r: { proofs?: unknown[]; result?: unknown }) => {
-        const proofs = Array.isArray(r?.proofs) && r.proofs.length ? r.proofs : collected;
-        void submit(ch, proofs, r?.result, mine);
-      };
-      if (typeof req.onSuccess === 'function') req.onSuccess(finish);
-      else req.onResult?.(finish);
-      req.onReject?.(() => { if (mine === attempt.current) { setError({ code: 'REJECTED' }); setPhase('error'); } });
-      req.onError?.(() => { if (mine === attempt.current) { setError({ code: 'BRIDGE' }); setPhase('error'); } });
+      await openRequest(ch, mine);
     } catch (e) {
       // Logged so a failure on the live site can be diagnosed from the browser console.
       console.error('[personhood] could not start the ZKPassport request', e);
       if (mine === attempt.current) { setError({ code: 'START_FAILED', detail: String((e as Error)?.message || e).slice(0, 160) }); setPhase('error'); }
     }
-  }, [enter, submit]);
+  }, [enter, openRequest]);
+
+  /** Back from the ZKPassport app (?zkresume=1): pick the same request up again in this page. */
+  const resume = useCallback(async (): Promise<boolean> => {
+    let saved: { ch: Challenge; kp: { privateKey: string; publicKey: string }; at: number } | null = null;
+    try { saved = JSON.parse(localStorage.getItem(RESUME_KEY) || 'null'); } catch { saved = null; }
+    if (!saved?.ch?.nonce || !saved.kp || Date.now() - Number(saved.at || 0) > 10 * 60 * 1000) return false;
+    const mine = ++attempt.current;
+    setError(null);
+    setPhase('generating');
+    try {
+      await openRequest(saved.ch, mine, { privateKey: fromHex(saved.kp.privateKey), publicKey: fromHex(saved.kp.publicKey) });
+      return true;
+    } catch (e) {
+      console.error('[personhood] could not resume the ZKPassport request', e);
+      return false;
+    }
+  }, [openRequest]);
+
+  resumeRef.current = resume;
+  phoneRef.current = phone;
 
   const signOut = useCallback(async () => {
     await fetch('/api/siwe/logout', { method: 'POST', credentials: 'include' }).catch(() => {});

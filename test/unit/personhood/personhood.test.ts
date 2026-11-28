@@ -211,3 +211,14 @@ describe('identity card, welcome, wallet and landing (28 Nov 2026)', () => {
     expect(read('lib/landing/claims.ts')).toMatch(/id: 'personhood'[\s\S]{0,200}label: personhoodRequired\(\) \? 'Live' : 'Not enabled yet'/);
   });
 });
+
+describe('back from the ZKPassport app (29 Nov 2026)', () => {
+  it('returns to the same /connect step and picks the request up again, never the chat', () => {
+    const src = read('components/connect/PersonhoodVerify.tsx');
+    expect(src).toContain('/connect?verify=1&zkresume=1');
+    expect(src).toMatch(/phoneRef\.current \? \{ returnDeepLink: returnTo \}/);
+    expect(src).toMatch(/keyPairOverride: resumeKp, replayMissedMessages: true/);
+    expect(src).toContain('getRequestKeyPair');
+    expect(read('components/landing/ConnectPage.tsx')).toContain('q.get("zkresume") === "1"');
+  });
+});
