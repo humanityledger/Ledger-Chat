@@ -30,6 +30,23 @@ export function GateChecking() {
   return <State title={t('Checking your session')} live />;
 }
 
+/** Signed in but not verified with ZKPassport (the middleware normally sends this case to /connect first). */
+export function GateVerify() {
+  const t = useT();
+  return (
+    <State
+      title={t('Verify your identity to open the dashboard')}
+      text={t('Ledger Chat asks every account for one ZKPassport proof: one person, one account.')}
+    >
+      <div className={s.actions}>
+        <Link className={s.btn} href="/connect?verify=1&redirect=%2Fdashboard">
+          {t('Verify with ZKPassport')}
+        </Link>
+      </div>
+    </State>
+  );
+}
+
 export function GateSignIn() {
   const t = useT();
   return (

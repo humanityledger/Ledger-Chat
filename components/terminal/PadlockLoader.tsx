@@ -118,6 +118,31 @@ const SPEC = [
 ];
 
 
+/** Escape when the wallet never answers the signature request: after 60 s, retry or sign out. */
+function SignatureEscapeHatch({ onRetry, onSignOut }: { onRetry: () => void; onSignOut: () => void }) {
+  const tr = useT();
+  const [secs, setSecs] = React.useState(60);
+  React.useEffect(() => {
+    const id = setInterval(() => setSecs((v) => (v <= 1 ? (clearInterval(id), 0) : v - 1)), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <div className={s.escapeHatch} aria-live="polite">
+      {secs > 0 ? (
+        <p className={s.escapeHint}>{tr('Wallet not responding? Cancel in {n} s.', { n: secs })}</p>
+      ) : (
+        <>
+          <p className={s.escapeHint}>{tr("Your wallet didn't respond. You can cancel and try again, or sign out.")}</p>
+          <div className={s.escapeActions}>
+            <button type="button" className={s.secondary} onClick={onRetry}>{tr('Cancel and try again')}</button>
+            <button type="button" className={s.quiet} onClick={onSignOut}>{tr('Sign out')}</button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function PadlockLoader({
   isInitializing,
   isWaitingForSignature,
@@ -258,6 +283,7 @@ export function PadlockLoader({
             {isWaitingForSignature && (
               <p className={s.guard}>{tr("The request is free and sends no transaction. Your wallet should name {0}; never sign this message on any other site.", { 0: <strong>{tr("ledgerchat.org")}</strong> })}</p>
             )}
+            {isWaitingForSignature && <SignatureEscapeHatch onRetry={() => { onClearError(); onActivate(); }} onSignOut={onSignOut} />}
             <span className={s.srOnly} role="progressbar" aria-label={isWaitingForSignature ? tr("Waiting for your wallet") : tr("Opening your encrypted inbox")} />
           </div>
         )}

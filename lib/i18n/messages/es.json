@@ -5190,5 +5190,13 @@
  "Identity confirmed": "Identidad confirmada",
  "Welcome back. Confirm with Face ID or your fingerprint to open your account.": "Bienvenido de nuevo. Confirma con Face ID o tu huella para abrir tu cuenta.",
  "Last step: confirm with Face ID or your fingerprint. It protects the keys of your account on your devices.": "Último paso: confirma con Face ID o tu huella. Protege las claves de tu cuenta en tus dispositivos.",
- "Confirm with Face ID": "Confirmar con Face ID"
+ "Confirm with Face ID": "Confirmar con Face ID",
+ "Verify your identity to open the dashboard": "Verifica tu identidad para abrir el panel",
+ "Wallet not responding? Cancel in {n} s.": "¿La wallet no responde? Cancelar en {n} s.",
+ "Your wallet didn't respond. You can cancel and try again, or sign out.": "Tu wallet no respondió. Puedes cancelar e intentarlo de nuevo, o cerrar sesión.",
+ "Cancel and try again": "Cancelar e intentar de nuevo",
+ "Given name": "Nombre",
+ "Surname": "Apellidos",
+ "Method": "Método",
+ "Opening Ledger Chat in {n} s.": "Abriendo Ledger Chat en {n} s."
 }

@@ -5190,5 +5190,13 @@
  "Identity confirmed": "Личность подтверждена",
  "Welcome back. Confirm with Face ID or your fingerprint to open your account.": "С возвращением. Подтвердите Face ID или отпечатком пальца, чтобы открыть аккаунт.",
  "Last step: confirm with Face ID or your fingerprint. It protects the keys of your account on your devices.": "Последний шаг: подтвердите Face ID или отпечатком пальца. Это защищает ключи вашего аккаунта на ваших устройствах.",
- "Confirm with Face ID": "Подтвердить Face ID"
+ "Confirm with Face ID": "Подтвердить Face ID",
+ "Verify your identity to open the dashboard": "Подтвердите личность, чтобы открыть панель",
+ "Wallet not responding? Cancel in {n} s.": "Кошелёк не отвечает? Отмена через {n} с.",
+ "Your wallet didn't respond. You can cancel and try again, or sign out.": "Кошелёк не ответил. Можно отменить и попробовать снова или выйти.",
+ "Cancel and try again": "Отменить и попробовать снова",
+ "Given name": "Имя",
+ "Surname": "Фамилия",
+ "Method": "Способ",
+ "Opening Ledger Chat in {n} s.": "Ledger Chat откроется через {n} с."
 }

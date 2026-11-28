@@ -202,3 +202,8 @@
   .panel { border: 0; box-shadow: none; padding: 8px 4px; }
   .row { grid-template-columns: 112px minmax(0, 1fr); }
 }
+
+/* Escape hatch: the wallet has not answered the signature request. */
+.escapeHatch { margin-top: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.escapeHint { font-size: 13px; color: #727a88; margin: 0; }
+.escapeActions { display: flex; flex-direction: column; gap: 8px; width: 100%; }

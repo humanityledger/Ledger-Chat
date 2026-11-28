@@ -5190,5 +5190,13 @@
  "Identity confirmed": "身份已确认",
  "Welcome back. Confirm with Face ID or your fingerprint to open your account.": "欢迎回来。用 Face ID 或指纹确认以打开你的账户。",
  "Last step: confirm with Face ID or your fingerprint. It protects the keys of your account on your devices.": "最后一步：用 Face ID 或指纹确认。这会在你的设备上保护账户密钥。",
- "Confirm with Face ID": "用 Face ID 确认"
+ "Confirm with Face ID": "用 Face ID 确认",
+ "Verify your identity to open the dashboard": "验证身份以打开仪表板",
+ "Wallet not responding? Cancel in {n} s.": "钱包无响应？{n} 秒后可取消。",
+ "Your wallet didn't respond. You can cancel and try again, or sign out.": "你的钱包没有响应。你可以取消并重试，或退出登录。",
+ "Cancel and try again": "取消并重试",
+ "Given name": "名",
+ "Surname": "姓",
+ "Method": "方式",
+ "Opening Ledger Chat in {n} s.": "{n} 秒后打开 Ledger Chat。"
 }

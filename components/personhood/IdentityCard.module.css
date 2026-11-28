@@ -26,3 +26,17 @@
 .card[data-compact='true'] .name { font-size: 18px; }
 .card[data-compact='true'] .nameRow { margin: 12px 0 10px; }
 @media (max-width: 380px) { .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Full-size card in Settings (29 Nov 2026): wide, large type, crisp vector emblem. */
+.card[data-large='true'] { max-width: 600px; padding: 28px 28px 20px; border-radius: 30px; }
+.card[data-large='true'] .emblem { width: 46px; height: 46px; border-radius: 15px; }
+.card[data-large='true'] .headText b { font-size: 16px; }
+.card[data-large='true'] .headText span { font-size: 13px; }
+.card[data-large='true'] .nameRow { margin: 26px 0 22px; }
+.card[data-large='true'] .name { font-size: clamp(26px, 4vw, 34px); }
+.card[data-large='true'] .fields { gap: 18px 20px; }
+.card[data-large='true'] .fields dt { font-size: 11.5px; }
+.card[data-large='true'] .fields dd { font-size: 17px; margin-top: 5px; }
+.card[data-large='true'] .foot { margin-top: 22px; padding-top: 16px; }
+.card[data-large='true'] .account, .card[data-large='true'] .account code { font-size: 14px; }
+.card[data-large='true'] .note { font-size: 12.5px; }

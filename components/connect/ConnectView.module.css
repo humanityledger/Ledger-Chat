@@ -607,8 +607,9 @@
 
 .qrBox {
   /* Large enough for a phone camera at arm's length, like WhatsApp Web's code. */
-  width: min(256px, 72vw);
-  height: min(256px, 72vw);
+  /* /connect renders at zoom 0.67 from 640 px (globals.css hl-zoom-67-target): 380 px is ~255 px on screen. */
+  width: min(380px, 80vw);
+  height: min(380px, 80vw);
   /* The branded code carries its own three-module quiet zone (components/chat/profile/BrandedQr). */
   padding: 4px;
   border-radius: 20px;
