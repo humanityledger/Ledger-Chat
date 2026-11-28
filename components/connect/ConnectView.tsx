@@ -36,7 +36,7 @@ import { useT } from '@/lib/i18n/client';
  * handed, which is what lets each state be rendered and checked on its own.
  */
 
-export type ConnectStage = "choose" | "human_check" | "qr" | "connecting" | "signing" | "failed" | "done";
+export type ConnectStage = "choose" | "human_check" | "qr" | "connecting" | "signing" | "failed" | "done" | "verify";
 
 export interface WalletOption {
   id: string;
@@ -91,6 +91,10 @@ export interface ConnectViewProps {
   passkeyBusy?: boolean;
   /** G8 HumanGate card (NEXT_PUBLIC_HUMAN_GATE), shown in place of the choices until it passes. */
   humanGate?: React.ReactNode;
+  /** The ZKPassport step, shown in /connect for a signed-in account that has not verified (29 Nov 2026). */
+  verifyPanel?: React.ReactNode;
+  /** /connect?wallet=1 only: the wallet sign-in for accounts made before ZKPassport. Never shown otherwise. */
+  showLegacyWallets?: boolean;
 }
 
 const FACTS = [
@@ -245,7 +249,10 @@ function Choose(p: ConnectViewProps) {
               {p.passkeyBusy ? t("Waiting for Face ID, Touch ID or Windows Hello…") : t("Face ID or your fingerprint protects the account and ZKPassport proves you are one person. No wallet, no password.")}
             </p>
           </div>
-          <details className={s.walletMore}>
+          {/* Wallet sign-in is gone from /connect (29 Nov 2026). /connect?wallet=1 still opens it for
+              accounts made before ZKPassport, so nobody loses access to their chats or balances. */}
+          {p.showLegacyWallets ? (
+          <details className={s.walletMore} open>
             <summary>{t("My older account is a wallet")}</summary>
             <p className={s.zkHint}>{t("Only for accounts created with a wallet before ZKPassport. After signing in you still verify with ZKPassport, and your balances stay where they are.")}</p>
             {p.isMobile && p.externalMobile ? <MetaMaskDappLink /> : null}
@@ -263,6 +270,7 @@ function Choose(p: ConnectViewProps) {
           )}
         </div>
           </details>
+          ) : null}
         </>
       ) : (
         <>
@@ -551,6 +559,7 @@ export function ConnectView(props: ConnectViewProps) {
 
   const body =
     stage === "human_check" && props.humanGate ? props.humanGate :
+    stage === "verify" && props.verifyPanel ? props.verifyPanel :
     stage === "qr" ? <QrStage {...props} /> :
     stage === "connecting" ? <Connecting {...props} /> :
     stage === "signing" ? <Signing {...props} /> :

@@ -8,8 +8,13 @@ can use the app. This replaces the document-free Level 2 of `docs/protocol/G8_ZK
 1. Installs the ZKPassport app (zkpassport.id) and adds a passport or ID card. The app reads the chip.
 2. Creates or opens a Ledger Chat account at `/connect`: a passkey (Face ID, fingerprint, Windows
    Hello; `NEXT_PUBLIC_PASSKEY_ACCOUNTS=1`) or an existing wallet. The passkey path needs no wallet.
-3. Is sent to `/verify`, scans the QR (computer) or taps "Open ZKPassport" (phone), confirms with a
-   live face match in the app, and comes back. The page enters the app by itself.
+3. Stays on `/connect` (`?verify=1`; the old `/verify` redirects there), scans the QR, which carries
+   ZKPassport's mark, or taps "Open ZKPassport" on a phone, and confirms with a live face match. The
+   page then shows the verified identity card and an "Enter Ledger Chat" button.
+
+`/connect` is the only sign-in page: a passkey account (create or sign in), or the phone link. Wallet
+sign-in is no longer offered; `/connect?wallet=1` still opens it for accounts made before ZKPassport,
+so nobody loses access to their chats or balances.
 
 ## After verifying
 

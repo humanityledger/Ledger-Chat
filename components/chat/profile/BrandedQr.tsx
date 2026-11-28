@@ -8,7 +8,7 @@
 import { useMemo } from 'react';
 import { DOT_RADIUS, QR_INK, QR_LOGO_SRC, brandedQrShapes, eyeCorePath, eyeRingPath } from '@/lib/chat/brandedQr';
 
-export function BrandedQr({ value, title, className, style, logo = true }: { value: string; title: string; className?: string; style?: React.CSSProperties; logo?: boolean }) {
+export function BrandedQr({ value, title, className, style, logo = true, logoSrc }: { value: string; title: string; className?: string; style?: React.CSSProperties; logo?: boolean; /** Another mark for the centre (e.g. ZKPassport's on its request code). */ logoSrc?: string }) {
   const s = useMemo(() => brandedQrShapes(value), [value]);
   const dots = useMemo(() => s.dots.map(([x, y]) => `M${x - DOT_RADIUS} ${y}a${DOT_RADIUS} ${DOT_RADIUS} 0 1 0 ${DOT_RADIUS * 2} 0a${DOT_RADIUS} ${DOT_RADIUS} 0 1 0 ${-DOT_RADIUS * 2} 0`).join(''), [s]);
   const logoW = s.logo.r * 2 * 0.9;
@@ -24,7 +24,7 @@ export function BrandedQr({ value, title, className, style, logo = true }: { val
         </g>
       ))}
       <circle cx={s.logo.cx} cy={s.logo.cy} r={s.logo.r} fill="#FFFFFF" stroke="#E4E7EC" strokeWidth={0.15} />
-      {logo && <image href={QR_LOGO_SRC} x={s.logo.cx - logoW / 2} y={s.logo.cy - logoW / 2} width={logoW} height={logoW} preserveAspectRatio="xMidYMid meet" />}
+      {logo && <image href={logoSrc || QR_LOGO_SRC} x={s.logo.cx - logoW / 2} y={s.logo.cy - logoW / 2} width={logoW} height={logoW} preserveAspectRatio="xMidYMid meet" />}
     </svg>
   );
 }

@@ -51,3 +51,12 @@
   .lead { font-size: 16px; margin-bottom: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } .step { transition: none; } }
+
+/* Embedded in /connect (29 Nov 2026): one column, no page chrome, the action card first. */
+.root[data-embedded='true'] { min-height: 0; background: transparent; }
+.root[data-embedded='true'] .main { grid-template-columns: 1fr; gap: 18px; padding: 0; max-width: none; }
+.root[data-embedded='true'] .card { position: static; order: -1; padding: 22px 18px 16px; box-shadow: none; }
+.root[data-embedded='true'] .intro { padding-top: 0; }
+.root[data-embedded='true'] .title { font-size: 26px; }
+.root[data-embedded='true'] .lead { font-size: 15px; margin: 10px 0 14px; }
+.root[data-embedded='true'] .center { min-height: 240px; }

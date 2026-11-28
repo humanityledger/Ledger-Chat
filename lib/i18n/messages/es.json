@@ -5183,5 +5183,7 @@
  "My older account is a wallet": "Mi cuenta antigua es una wallet",
  "Only for accounts created with a wallet before ZKPassport. After signing in you still verify with ZKPassport, and your balances stay where they are.": "Solo para cuentas creadas con una wallet antes de ZKPassport. Tras entrar te verificarás igualmente con ZKPassport, y tus saldos se quedan donde están.",
  "With Face ID or your fingerprint (a passkey). No wallet and no password.": "Con Face ID o tu huella (una passkey). Sin wallet ni contraseña.",
- "On ledgerchat.org, with Face ID or your fingerprint (a passkey). No wallet, no phone number, no email.": "En ledgerchat.org, con Face ID o tu huella (una passkey). Sin wallet, sin número de teléfono y sin email."
+ "On ledgerchat.org, with Face ID or your fingerprint (a passkey). No wallet, no phone number, no email.": "En ledgerchat.org, con Face ID o tu huella (una passkey). Sin wallet, sin número de teléfono y sin email.",
+ "You are verified": "Ya estás verificado",
+ "The details of your card appear on the device where you scanned your document with ZKPassport.": "Los datos de tu tarjeta aparecen en el dispositivo donde escaneaste tu documento con ZKPassport."
 }

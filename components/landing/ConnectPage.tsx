@@ -45,6 +45,7 @@ import { setSessionActivity } from "@/lib/activities/hooks";
 import { ConnectView, type ConnectStage, type WalletOption } from "@/components/connect/ConnectView";
 import { passkeyAccountsEnabled } from "@/lib/g8/passkeyAccount";
 import { personhoodVerifyUrl } from "@/lib/personhood/config";
+import PersonhoodVerify from "@/components/connect/PersonhoodVerify";
 import { humanGateEnabled } from "@/lib/g8/humanGateClient";
 import { HumanGateCard } from "@/components/connect/HumanGateCard";
 
@@ -194,6 +195,11 @@ function signErrorDetailOf(e: unknown, connector?: string): string {
   return [connector ? `wallet ${connector}` : "", code, msg.slice(0, 300), ua].filter(Boolean).join("\n");
 }
 
+/** /connect?verify=1: the ZKPassport step for a signed-in account (lib/personhood/config.ts personhoodVerifyUrl). */
+function inVerifyStep(): boolean {
+  try { return new URLSearchParams(window.location.search).get("verify") === "1"; } catch { return false; }
+}
+
 export default function ConnectPage() {
   const t = useT();
   const isMobile = useIsMobile();
@@ -326,8 +332,9 @@ export default function ConnectPage() {
     (async () => {
       const ok = await hasServerSession();
       if (!live) return;
-      if (ok && allowAutoRedirect()) {
+      if (ok && (inVerifyStep() || allowAutoRedirect())) {
         setLinked(true);
+        if (inVerifyStep()) return; // the ZKPassport step stays on /connect
         redirectingRef.current = true;
         void goAfterSignIn();
       } else {
@@ -1013,7 +1020,7 @@ export default function ConnectPage() {
   if (!mounted) return <div style={{ minHeight: "100vh", background: "#ffffff" }} />;
 
   let stage: ConnectStage = "choose";
-  if (isLinked) stage = "done";
+  if (isLinked) stage = mounted && inVerifyStep() ? "verify" : "done";
   else if (effectiveIsConnected && authStatus === "failed") stage = "failed";
   else if (effectiveIsConnected) stage = "signing";
   else if (pendingWallet && isPending) stage = "connecting";
@@ -1056,6 +1063,8 @@ export default function ConnectPage() {
         onPasskey={passkeyAccountsEnabled() ? (m) => void handlePasskey(m) : undefined}
         passkeyBusy={passkeyBusy}
         humanGate={<HumanGateCard onPassed={() => setGatePassed(true)} />}
+        verifyPanel={<PersonhoodVerify embedded />}
+        showLegacyWallets={mounted && (() => { try { return new URLSearchParams(window.location.search).get("wallet") === "1"; } catch { return false; } })()}
       />
 
       {isMobile && (
