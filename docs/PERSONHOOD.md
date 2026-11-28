@@ -37,7 +37,7 @@ photo or nationality: those exist only in the memory of the verify request. With
 | --- | --- |
 | `PERSONHOOD_ID_SECRET` | Required, 32+ random characters. Without it no one can verify (fail closed). Never rotate in place |
 | `PERSONHOOD_REQUIRED` | Default on. `off` is the emergency switch (for example, ZKPassport unavailable) |
-| `NEXT_PUBLIC_PERSONHOOD_DOMAIN` | Default `ledgerchat.org`. The one domain every proof is scoped to |
+| `PERSONHOOD_DOMAIN` | Default `ledgerchat.org`. The one domain every proof is scoped to |
 | `PERSONHOOD_DEV_MODE` | `on` accepts mock proofs outside production only |
 
 ## Limits, stated plainly

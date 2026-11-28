@@ -29,7 +29,7 @@ export function personhoodRequired(v: string | undefined = process.env.PERSONHOO
  * document, the domain and the scope, so a second host name (www., a preview URL) would hand the
  * same passport a second identifier. Browser and server both use this value, never the page host.
  */
-export function personhoodDomain(v: string | undefined = process.env.NEXT_PUBLIC_PERSONHOOD_DOMAIN): string {
+export function personhoodDomain(v: string | undefined = process.env.PERSONHOOD_DOMAIN): string {
   const s = String(v ?? '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
   return /^[a-z0-9.-]+\.[a-z]{2,}$/.test(s) ? s : 'ledgerchat.org';
 }

@@ -32,7 +32,7 @@ const PURPOSE = {
   COMMUNITY_APPS_BUDGET_MS: 'Community apps: time for one generation in ms, 30000-285000 (default 270000; the route allows 300 s).',
   PERSONHOOD_ID_SECRET: 'G8 Level 2 (ZKPassport): HMAC key, at least 32 random characters, for the document and person fingerprints that keep one account per person. Server only, secret. Never rotate it in place: every fingerprint would change.',
   PERSONHOOD_REQUIRED: 'G8 Level 2: every account must pass ZKPassport (default on). off is the emergency switch that lets signed-in people into the app without it.',
-  NEXT_PUBLIC_PERSONHOOD_DOMAIN: 'G8 Level 2: the one domain every ZKPassport proof is scoped to (default ledgerchat.org). Changing it gives every document a new identifier.',
+  PERSONHOOD_DOMAIN: 'G8 Level 2: the one domain every ZKPassport proof is scoped to (default ledgerchat.org). Changing it gives every document a new identifier.',
   PERSONHOOD_DEV_MODE: 'G8 Level 2: on accepts ZKPassport mock proofs, and only when NODE_ENV is not production.',
   COMMUNITY_APPS_EFFORT: 'Community apps free path: Groq reasoning effort, low | medium | high (default low, fitted to the free tier).',
   NEXT_PUBLIC_AZTEC_NETWORK: 'Aztec network of this build: "alpha" (Aztec Alpha, Ethereum mainnet, real funds) or empty for the test network. Read at build time.',
