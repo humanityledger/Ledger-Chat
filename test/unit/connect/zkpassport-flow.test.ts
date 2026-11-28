@@ -13,7 +13,8 @@ describe('ZKPassport flow fixes (29 Nov 2026)', () => {
 
   it('/dashboard needs ZKPassport, on the server and in the page', () => {
     expect(read('lib/personhood/config.ts')).toMatch(/APP_PAGES = \[[^\]]*'\/dashboard'/);
-    expect(read('components/dashboard/DashboardApp.tsx')).toContain('gate = <GateVerify />');
+    // The page itself makes no network call (test/unit/dashboard/privacy.test.ts): the middleware gates it.
+    expect(read('middleware.ts')).toContain('isPersonhoodAppPage(pathname)');
   });
 
   it('the unlock screen has a way out when the wallet never answers', () => {

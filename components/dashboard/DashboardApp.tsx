@@ -44,7 +44,7 @@ import { useDashboardModel } from '@/lib/dashboard/useDashboardModel';
 import { ageText, type LiveState } from '@/lib/dashboard/live';
 import { useLive } from '@/lib/dashboard/useLive';
 import { accountFor, dataMode, modelInputs, walletIsFor, walletView, type DataMode } from '@/lib/dashboard/sources';
-import { GateChecking, GateError, GateOpen, GateOpening, GateSignIn, GateWallet, GateVerify } from './Gate';
+import { GateChecking, GateError, GateOpen, GateOpening, GateSignIn, GateWallet } from './Gate';
 import { ActivityView, DataView, MessagingView, NetworkView, Overview, PeopleView, type NetStatus } from './Views';
 import { Empty, State, short, useAfter, useNow } from './parts';
 
@@ -181,14 +181,6 @@ export function DashboardApp() {
   const startedAt = useMemo(() => Date.now(), []);
   const state = useMemo(() => walletView(mode, hook.state, startedAt), [mode, hook.state, startedAt]);
   const { address: connected, status: walletStatus } = useAccount();
-  // G8 Level 2: the dashboard needs the same ZKPassport verification as the chat (client-side fallback).
-  const [personhoodOk, setPersonhoodOk] = useState<boolean | null>(null);
-  useEffect(() => {
-    fetch('/api/personhood/status', { credentials: 'include', cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((st) => setPersonhoodOk(!st || st.required === false ? true : !!st.verified))
-      .catch(() => setPersonhoodOk(true));
-  }, []);
   const { open: openAppKit } = useAppKit();
   const mainnet = AZTEC_WALLET_CONFIG.network === 'mainnet';
   const now = useNow(5000);
@@ -336,8 +328,6 @@ export function DashboardApp() {
   if (!example) {
     if (isChecking) gate = <GateChecking />;
     else if (!account) gate = <GateSignIn />;
-    else if (personhoodOk === null) gate = <GateChecking />;
-    else if (personhoodOk === false) gate = <GateVerify />;
     // wagmi reconnects the wallet a moment after load: wait for it rather than flash "connect".
     else if (!hook.sameAccount && (walletStatus === 'reconnecting' || walletStatus === 'connecting')) gate = <GateChecking />;
     else if (!hook.sameAccount) gate = <GateWallet account={account} connected={connected} onConnect={() => void openAppKit()} />;
