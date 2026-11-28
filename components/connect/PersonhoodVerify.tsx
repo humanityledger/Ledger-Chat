@@ -13,7 +13,7 @@ import { ArrowLeft, Check, Download, Fingerprint, LogOut, QrCode, RotateCcw, Sca
 import { useT } from '@/lib/i18n/client';
 import { BrandedQr } from '@/components/chat/profile/BrandedQr';
 import { applyPersonhoodQuery, disclosed, type PersonhoodStatus } from '@/lib/personhood/config';
-import { loadLocalIdentity, saveLocalIdentity, type LocalIdentity } from '@/lib/personhood/identity-local';
+import { loadLocalIdentity, saveLocalIdentity, setPendingIdentity, type LocalIdentity } from '@/lib/personhood/identity-local';
 import { IdentityCard } from '@/components/personhood/IdentityCard';
 import s from './PersonhoodVerify.module.css';
 
@@ -21,8 +21,8 @@ const ZKPASSPORT_SITE = 'https://zkpassport.id';
 /** ZKPassport's mark in the centre of its request code, so people know which app scans it. */
 const ZKPASSPORT_LOGO = 'https://zkpassport.id/logo.png';
 
-type Phase = 'checking' | 'ready' | 'starting' | 'waiting' | 'received' | 'generating' | 'submitting' | 'done' | 'error';
-type Challenge = { nonce: string; wallet: string; domain: string; scope: string; name: string; purpose: string; devMode?: boolean };
+type Phase = 'checking' | 'ready' | 'starting' | 'waiting' | 'received' | 'generating' | 'submitting' | 'confirm' | 'done' | 'error';
+type Challenge = { nonce: string; wallet: string | null; domain: string; scope: string; name: string; purpose: string; devMode?: boolean };
 
 /** Same-origin path from ?redirect=, never another site. */
 function returnPath(): string {
@@ -45,7 +45,12 @@ function useCoarse(): boolean {
   return coarse;
 }
 
-export default function PersonhoodVerify({ embedded = false }: { embedded?: boolean } = {}) {
+export default function PersonhoodVerify({ embedded = false, onConfirm, confirmBusy = false }: {
+  embedded?: boolean;
+  /** Sign-in with ZKPassport: after the proof, open the account with one Face ID touch (ConnectPage). */
+  onConfirm?: (returning: boolean) => void;
+  confirmBusy?: boolean;
+} = {}) {
   const t = useT();
   const phone = useCoarse();
   const [phase, setPhase] = useState<Phase>('checking');
@@ -55,6 +60,8 @@ export default function PersonhoodVerify({ embedded = false }: { embedded?: bool
   const [wallet, setWallet] = useState('');
   const [identity, setIdentity] = useState<LocalIdentity | null>(null);
   const [since, setSince] = useState<string | null>(null);
+  const [signedOut, setSignedOut] = useState(false);
+  const [returning, setReturning] = useState(false);
 
   // Verified: show the card and let the person go on with a button (29 Nov 2026: no automatic jump).
   const enter = useCallback(async (w?: string) => {
@@ -72,7 +79,8 @@ export default function PersonhoodVerify({ embedded = false }: { embedded?: bool
     (async () => {
       const res = await fetch('/api/personhood/status', { credentials: 'include', cache: 'no-store' }).catch(() => null);
       if (off) return;
-      if (res?.status === 401) { window.location.replace('/connect?redirect=' + encodeURIComponent('/verify')); return; }
+      // Signed out: this is the sign-in itself (scan first, then one Face ID touch).
+      if (res?.status === 401) { setSignedOut(true); setPhase('ready'); return; }
       const st = (await res?.json().catch(() => null)) as (PersonhoodStatus & { wallet?: string }) | null;
       setSince(st?.since ?? null);
       if (st?.verified) { void enter(st.wallet); return; }
@@ -91,21 +99,28 @@ export default function PersonhoodVerify({ embedded = false }: { embedded?: bool
       body: JSON.stringify({ nonce: ch.nonce, proofs, queryResult: result }),
     }).catch(() => null);
     if (mine !== attempt.current) return;
-    const body = (await res?.json().catch(() => null)) as { verified?: boolean; code?: string; otherWallet?: string } | null;
+    const body = (await res?.json().catch(() => null)) as { verified?: boolean; pending?: boolean; returning?: boolean; code?: string; otherWallet?: string } | null;
     if (res?.ok && body?.verified) {
       // The person's own identity card, encrypted on this device only (lib/personhood/identity-local.ts).
       const str = (k: string) => { const v = disclosed(result, k); return typeof v === 'string' && v.trim() ? v.trim() : null; };
       const birth = disclosed(result, 'birthdate');
       const bd = birth ? new Date(birth instanceof Date ? birth.getTime() : String(birth)) : null;
-      await saveLocalIdentity({
-        wallet: ch.wallet,
+      const card = {
         firstname: str('firstname') || '',
         lastname: str('lastname') || '',
         birthdate: bd && !Number.isNaN(bd.getTime()) ? bd.toISOString().slice(0, 10) : null,
         nationality: str('nationality'),
         verifiedAt: new Date().toISOString(),
-        method: 'zkpassport',
-      }).catch(() => {});
+        method: 'zkpassport' as const,
+      };
+      if (body.pending || !ch.wallet) {
+        // Signed out: the identity is confirmed; one Face ID touch opens (or creates) the account.
+        setPendingIdentity(card);
+        setReturning(!!body.returning);
+        setPhase('confirm');
+        return;
+      }
+      await saveLocalIdentity({ wallet: ch.wallet, ...card }).catch(() => {});
       setSince(new Date().toISOString());
       void enter(ch.wallet);
       return;
@@ -246,9 +261,9 @@ export default function PersonhoodVerify({ embedded = false }: { embedded?: bool
           ) : phase === 'ready' ? (
             <div className={s.center}>
               <span className={s.badge} aria-hidden="true"><Fingerprint size={30} strokeWidth={1.6} /></span>
-              <h2 className={s.cardTitle}>{t('Ready when you are')}</h2>
+              <h2 className={s.cardTitle}>{signedOut ? t('Sign in with ZKPassport') : t('Ready when you are')}</h2>
               <p className={s.muted}>{t('Have the ZKPassport app installed with your document added, then start.')}</p>
-              <button type="button" className={s.primary} onClick={start} disabled={busy}>{t('Start verification')}</button>
+              <button type="button" className={s.primary} onClick={start} disabled={busy}>{signedOut ? t('Sign in with ZKPassport') : t('Start verification')}</button>
             </div>
           ) : phase === 'waiting' && url ? (
             <div className={s.center}>
@@ -278,6 +293,15 @@ export default function PersonhoodVerify({ embedded = false }: { embedded?: bool
               <p className={s.muted}>
                 {phase === 'received' ? t('Review it in the ZKPassport app and accept.') : phase === 'generating' ? t('This takes a few seconds. Keep the app open.') : t('Ledger Chat is verifying the proof and that you have no other account.')}
               </p>
+            </div>
+          ) : phase === 'confirm' ? (
+            <div className={s.center}>
+              <span className={`${s.badge} ${s.badgeOk}`} aria-hidden="true"><Check size={30} strokeWidth={2.2} /></span>
+              <h2 className={s.cardTitle}>{t('Identity confirmed')}</h2>
+              <p className={s.muted}>{returning ? t('Welcome back. Confirm with Face ID or your fingerprint to open your account.') : t('Last step: confirm with Face ID or your fingerprint. It protects the keys of your account on your devices.')}</p>
+              <button type="button" className={s.primary} disabled={confirmBusy || !onConfirm} onClick={() => onConfirm?.(returning)}>
+                <Fingerprint size={17} strokeWidth={1.9} aria-hidden="true" />{confirmBusy ? t('Waiting for Face ID, Touch ID or Windows Hello…') : t('Confirm with Face ID')}
+              </button>
             </div>
           ) : phase === 'done' ? (
             <div className={s.center}>

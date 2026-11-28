@@ -231,24 +231,15 @@ function Choose(p: ConnectViewProps) {
       <h1 className={s.title}>{t("Sign in to Ledger Chat")}</h1>
       <p className={s.subtitle}>{t("Create or open your account, then verify with ZKPassport: one person, one account.")}</p>
 
-      <PersonhoodGuide />
+      {p.onPasskey ? null : <PersonhoodGuide />}
 
       {p.onPasskey ? (
         <>
           {/* 29 Nov 2026: ZKPassport is the way in. The account is a passkey (Face ID, fingerprint),
               then /verify asks for the ZKPassport proof. Wallets stay only for older accounts. */}
-          <div className={s.zkActions}>
-            <button type="button" className={s.zkPrimary} disabled={p.passkeyBusy} onClick={() => p.onPasskey!('create')}>
-              <ScanFace size={19} strokeWidth={1.9} aria-hidden="true" />
-              {t("Create my account with ZKPassport")}
-            </button>
-            <button type="button" className={s.zkSecondary} disabled={p.passkeyBusy} onClick={() => p.onPasskey!('signin')}>
-              {t("I already have an account: sign in")}
-            </button>
-            <p className={s.zkHint}>
-              {p.passkeyBusy ? t("Waiting for Face ID, Touch ID or Windows Hello…") : t("Face ID or your fingerprint protects the account and ZKPassport proves you are one person. No wallet, no password.")}
-            </p>
-          </div>
+          {/* 29 Nov 2026: sign-in is ZKPassport. The QR comes first; one Face ID touch at the end opens
+              (or creates) the account whose keys protect the chats (components/connect/PersonhoodVerify). */}
+          {p.verifyPanel}
           {/* Wallet sign-in is gone from /connect (29 Nov 2026). /connect?wallet=1 still opens it for
               accounts made before ZKPassport, so nobody loses access to their chats or balances. */}
           {p.showLegacyWallets ? (

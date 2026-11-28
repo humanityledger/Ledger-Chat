@@ -437,12 +437,18 @@ model PersonhoodBinding {
 }
 
 /// Single-use ZKPassport requests: the nonce is bound into the proof and burnt on the first attempt.
+/// Signed out (sign-in with ZKPassport, 29 Nov 2026) wallet is null: the verified keys wait here, for at
+/// most ten minutes, until the same browser opens its account and claims them (/api/personhood/claim).
 model PersonhoodChallenge {
-  nonce     String    @id
-  wallet    String
-  expiresAt DateTime
-  usedAt    DateTime?
-  createdAt DateTime  @default(now())
+  nonce      String    @id
+  wallet     String?
+  expiresAt  DateTime
+  usedAt     DateTime?
+  docKey     String?
+  personKey  String?
+  verifiedAt DateTime?
+  claimedAt  DateTime?
+  createdAt  DateTime  @default(now())
 
   @@index([wallet])
 }

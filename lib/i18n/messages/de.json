@@ -5185,5 +5185,10 @@
  "With Face ID or your fingerprint (a passkey). No wallet and no password.": "Mit Face ID oder Fingerabdruck (ein Passkey). Keine Wallet und kein Passwort.",
  "On ledgerchat.org, with Face ID or your fingerprint (a passkey). No wallet, no phone number, no email.": "Auf ledgerchat.org, mit Face ID oder Fingerabdruck (ein Passkey). Keine Wallet, keine Telefonnummer, keine E-Mail.",
  "You are verified": "Du bist verifiziert",
- "The details of your card appear on the device where you scanned your document with ZKPassport.": "Die Angaben deiner Karte erscheinen auf dem Gerät, auf dem du dein Dokument mit ZKPassport gescannt hast."
+ "The details of your card appear on the device where you scanned your document with ZKPassport.": "Die Angaben deiner Karte erscheinen auf dem Gerät, auf dem du dein Dokument mit ZKPassport gescannt hast.",
+ "Sign in with ZKPassport": "Mit ZKPassport anmelden",
+ "Identity confirmed": "Identität bestätigt",
+ "Welcome back. Confirm with Face ID or your fingerprint to open your account.": "Willkommen zurück. Bestätige mit Face ID oder Fingerabdruck, um dein Konto zu öffnen.",
+ "Last step: confirm with Face ID or your fingerprint. It protects the keys of your account on your devices.": "Letzter Schritt: Bestätige mit Face ID oder Fingerabdruck. Das schützt die Schlüssel deines Kontos auf deinen Geräten.",
+ "Confirm with Face ID": "Mit Face ID bestätigen"
 }

@@ -46,6 +46,7 @@ import { ConnectView, type ConnectStage, type WalletOption } from "@/components/
 import { passkeyAccountsEnabled } from "@/lib/g8/passkeyAccount";
 import { personhoodVerifyUrl } from "@/lib/personhood/config";
 import PersonhoodVerify from "@/components/connect/PersonhoodVerify";
+import { saveLocalIdentity, takePendingIdentity } from "@/lib/personhood/identity-local";
 import { humanGateEnabled } from "@/lib/g8/humanGateClient";
 import { HumanGateCard } from "@/components/connect/HumanGateCard";
 
@@ -983,6 +984,16 @@ export default function ConnectPage() {
         g8.markPasskeySession(res.address);
         clearDisconnectGuard();
       } catch { /* storage unavailable */ }
+      // Sign-in with ZKPassport: the account just opened claims the identity verified a moment ago in
+      // this browser (/api/personhood/claim), and the card is saved encrypted on this device.
+      const claim = await fetch("/api/personhood/claim", { method: "POST", credentials: "include" }).catch(() => null);
+      if (claim?.ok) {
+        const id = takePendingIdentity();
+        if (id) await saveLocalIdentity({ ...id, wallet: String(res.address).toLowerCase() }).catch(() => {});
+      } else if (claim?.status === 409) {
+        const b = (await claim.json().catch(() => null)) as { otherWallet?: string } | null;
+        toast.error(t("This person already has a Ledger Chat account ({wallet}). Sign out and enter with that account: each person has exactly one.", { wallet: b?.otherWallet || "" }));
+      }
       if (!allowAutoRedirect()) { toast.error(t(LOOP_MESSAGE)); return; }
       setLinked(true);
       redirectingRef.current = true;
@@ -1063,7 +1074,7 @@ export default function ConnectPage() {
         onPasskey={passkeyAccountsEnabled() ? (m) => void handlePasskey(m) : undefined}
         passkeyBusy={passkeyBusy}
         humanGate={<HumanGateCard onPassed={() => setGatePassed(true)} />}
-        verifyPanel={<PersonhoodVerify embedded />}
+        verifyPanel={<PersonhoodVerify embedded onConfirm={(returning) => void handlePasskey(returning ? "signin" : "create")} confirmBusy={passkeyBusy} />}
         showLegacyWallets={mounted && (() => { try { return new URLSearchParams(window.location.search).get("wallet") === "1"; } catch { return false; } })()}
       />
 

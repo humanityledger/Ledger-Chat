@@ -128,9 +128,27 @@ describe('wiring', () => {
     for (const c of ['wallet', 'docKey', 'personKey']) expect(sql).toContain(`CREATE UNIQUE INDEX IF NOT EXISTS "PersonhoodBinding_${c}_key"`);
   });
 
+  it('signed out, the proof binds only the request; sign-in claims it from the same browser', () => {
+    const r = recorder();
+    applyPersonhoodQuery(r.b, null, 'hlp1-' + 'b'.repeat(32));
+    expect(r.calls.some((c) => c.startsWith('bind:user_address'))).toBe(false);
+    expect(r.calls).toContain(`bind:custom_data=hlp1-${'b'.repeat(32)}`);
+    const verify = read('app/api/personhood/verify/route.ts');
+    expect(verify).toContain('req.cookies.get(PERSONHOOD_NONCE_COOKIE)?.value !== nonce');
+    expect(verify).toMatch(/if \(!wallet\) \{[\s\S]{0,300}markVerified\(nonce, dKey, pKey\)/);
+    const claim = read('app/api/personhood/claim/route.ts');
+    expect(claim).toContain('resolveVerifiedCaller');
+    expect(claim).toMatch(/claimChallenge\(nonce\)[\s\S]{0,200}bindPerson\(wallet, keys\.docKey, keys\.personKey\)/);
+    const mw = read('middleware.ts');
+    expect(mw).toContain("'/api/personhood/challenge',");
+    expect(mw).toContain("'/api/personhood/verify',");
+    expect(read('components/connect/ConnectView.tsx')).toContain('{p.verifyPanel}');
+    expect(read('components/landing/ConnectPage.tsx')).toMatch(/fetch\("\/api\/personhood\/claim"/);
+  });
+
   it('the verify route burns the nonce before verifying, and verifies before binding', () => {
     const src = read('app/api/personhood/verify/route.ts');
-    const burn = src.indexOf('consumeChallenge(wallet, nonce)');
+    const burn = src.indexOf('consumeChallenge(nonce)');
     const check = src.indexOf('checkPersonhoodProof(');
     const bind = src.indexOf('bindPerson(wallet');
     expect(burn).toBeGreaterThan(0);

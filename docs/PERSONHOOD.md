@@ -16,6 +16,17 @@ can use the app. This replaces the document-free Level 2 of `docs/protocol/G8_ZK
 sign-in is no longer offered; `/connect?wallet=1` still opens it for accounts made before ZKPassport,
 so nobody loses access to their chats or balances.
 
+## Sign-in with ZKPassport (29 November 2026)
+
+`/connect` shows one way in: **Sign in with ZKPassport**. Signed out, the request is bound only to its
+nonce and tied to the browser by the HttpOnly cookie `hl_ph_nonce`; `/api/personhood/verify` checks the
+proof and keeps the two fingerprints on the request for ten minutes (`pending: true`, and `returning`
+when the person already has an account). The person then confirms with one Face ID or fingerprint touch
+(the passkey that holds the account's keys: created for a new person, unlocked for a returning one), and
+`/api/personhood/claim` binds the fingerprints to that account under the same UNIQUE constraints. A
+returning person who opens a different passkey is refused (409). Signed in without verification
+(`/connect?verify=1`), the proof is bound to the session wallet and bound at once, as before.
+
 ## After verifying
 
 - **Welcome.** The first time the account opens the chat on a device, a welcome shows its verified
