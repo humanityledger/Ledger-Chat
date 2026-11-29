@@ -21,6 +21,8 @@ import { checkPersonhoodProof } from '@/lib/personhood/verify';
 import { docKey, normalizeBirthdate, normalizeNameTokens, personhoodSecret, personKey, verifiedDisplayName } from '@/lib/personhood/keys';
 import { applyPersonhoodPass } from '@/lib/personhood/pass';
 import { bindingFor, bindPerson, consumeChallenge, markVerified } from '@/lib/personhood/store';
+import { signInLimited } from '@/lib/security/signInLimit';
+import { acquireVerifySlot } from '@/lib/personhood/verifyQueue';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -35,6 +37,8 @@ function fail(status: number, code: string, extra: Record<string, unknown> = {})
 export async function POST(req: NextRequest) {
   const secret = personhoodSecret();
   if (!secret) return fail(503, 'NOT_CONFIGURED');
+  const wait = await signInLimited(req, { prefix: 'rl:ph-verify', windowSec: 600, perClient: 20, perAddress: 1000 });
+  if (wait) return fail(429, 'RATE_LIMITED', { retryAfter: wait });
 
   const raw = await req.text().catch(() => '');
   if (!raw || raw.length > MAX_BODY) return fail(400, 'BAD_REQUEST');
@@ -45,12 +49,20 @@ export async function POST(req: NextRequest) {
   // The request must come from the browser that asked for it.
   if (!nonce || req.cookies.get(PERSONHOOD_NONCE_COOKIE)?.value !== nonce) return fail(400, 'REQUEST_EXPIRED');
 
-  const challenge = await consumeChallenge(nonce);
-  if (!challenge) return fail(400, 'REQUEST_EXPIRED');
-  const wallet = challenge.wallet;
-  if (wallet && (await resolveVerifiedCaller(req)) !== wallet) return fail(401, 'NO_SESSION');
-
-  const check = await checkPersonhoodProof({ proofs: body.proofs, queryResult: body.queryResult, wallet, nonce });
+  // A slot first, then the nonce: a person asked to retry (busy) keeps the request (lib/personhood/verifyQueue.ts).
+  const release = await acquireVerifySlot();
+  if (!release) return NextResponse.json({ verified: false, code: 'BUSY', retryAfter: 3 }, { status: 503, headers: { ...NO_STORE, 'Retry-After': '3' } });
+  let check: Awaited<ReturnType<typeof checkPersonhoodProof>>;
+  let wallet: string | null;
+  try {
+    const challenge = await consumeChallenge(nonce);
+    if (!challenge) return fail(400, 'REQUEST_EXPIRED');
+    wallet = challenge.wallet;
+    if (wallet && (await resolveVerifiedCaller(req)) !== wallet) return fail(401, 'NO_SESSION');
+    check = await checkPersonhoodProof({ proofs: body.proofs, queryResult: body.queryResult, wallet, nonce });
+  } finally {
+    release();
+  }
   if (!check.ok) return fail(check.code === 'SDK_MISSING' || check.code === 'VERIFY_ERROR' ? 503 : 400, check.code, check.detail ? { detail: check.detail } : {});
 
   const birth = normalizeBirthdate(check.birthdate);

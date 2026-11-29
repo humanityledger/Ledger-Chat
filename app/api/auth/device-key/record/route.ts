@@ -7,7 +7,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
-import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { signInLimited } from '@/lib/security/signInLimit';
 import { B64U_RE, CRED_RE } from '@/lib/auth/deviceKeyRelay';
 
 export const runtime = 'nodejs';
@@ -17,8 +17,8 @@ const MAX_PER_ACCOUNT = 10;
 const db = prisma as any;
 
 export async function GET(req: NextRequest) {
-  const rl = await checkRateLimit(getClientIP(req), { max: 60, windowSec: 600, prefix: 'rl:devkey-record' });
-  if (!rl.allowed) return NextResponse.json({ code: 'RATE_LIMITED' }, { status: 429, headers: NO_STORE });
+  const wait = await signInLimited(req, { prefix: 'rl:devkey-record', windowSec: 600, perClient: 60, perAddress: 3000 });
+  if (wait) return NextResponse.json({ code: 'RATE_LIMITED' }, { status: 429, headers: { ...NO_STORE, 'Retry-After': String(wait) } });
   const cred = req.nextUrl.searchParams.get('cred') || '';
   if (!CRED_RE.test(cred)) return NextResponse.json({ code: 'BAD_REQUEST' }, { status: 400, headers: NO_STORE });
   let row: any;

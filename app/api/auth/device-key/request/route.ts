@@ -16,7 +16,7 @@
  */
 import { randomBytes } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { signInLimited } from '@/lib/security/signInLimit';
 import { PERSONHOOD_NONCE_COOKIE } from '@/lib/personhood/config';
 import { bindingFor, verifiedChallenge } from '@/lib/personhood/store';
 import { notifyOwnDevices } from '@/lib/push/notifyOwnDevices';
@@ -27,8 +27,8 @@ export const dynamic = 'force-dynamic';
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
 export async function POST(req: NextRequest) {
-  const rl = await checkRateLimit(getClientIP(req), { max: 8, windowSec: 600, prefix: 'rl:devkey-req' });
-  if (!rl.allowed) return NextResponse.json({ code: 'RATE_LIMITED' }, { status: 429, headers: NO_STORE });
+  const wait = await signInLimited(req, { prefix: 'rl:devkey-req', windowSec: 600, perClient: 8, perAddress: 400 });
+  if (wait) return NextResponse.json({ code: 'RATE_LIMITED' }, { status: 429, headers: { ...NO_STORE, 'Retry-After': String(wait) } });
 
   const body = await req.json().catch(() => null);
   const pub = typeof body?.pub === 'string' ? body.pub : '';

@@ -6,7 +6,7 @@ import { getRedisClient } from '@/lib/redis';
 import { logger } from '@/lib/logger';
 import { openNonce, resolveSiweDomainForVerification, consumeNonceLocally, NONCE_TTL_SEC } from '@/lib/security/siweNonce';
 import { verifyContractWalletSiwe } from '@/lib/security/siweContractWallet';
-import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { signInLimited } from '@/lib/security/signInLimit';
 import { HUMAN_GATE_COOKIE, consumeHumanGateReceipt, humanGateRequiredFor, peekHumanGateCookie } from '@/lib/g8/humanGate';
 
 // Normalizes Secp256k1 malleable (non-canonical) signatures from various wallets (MetaMask, Rabby, Ledger)
@@ -39,12 +39,12 @@ function normalizeSignature(sig: string): string {
 
 export async function POST(req: NextRequest) {
   try {
-    const clientIp = getClientIP(req);
-    const rl = await checkRateLimit(clientIp, { max: 30, windowSec: 60, prefix: 'rl:siwe_verify' });
-    if (!rl.allowed) {
+    // 30 attempts a minute per device, 1,200 per public address (carrier NAT: lib/security/signInLimit.ts).
+    const wait = await signInLimited(req, { prefix: 'rl:siwe_verify', windowSec: 60, perClient: 30, perAddress: 1200 });
+    if (wait) {
       return NextResponse.json(
         { ok: false, error: 'Too many sign-in attempts. Please wait and try again.' },
-        { status: 429, headers: { 'Retry-After': String(Math.max(1, rl.resetAt - Math.floor(Date.now() / 1000))) } },
+        { status: 429, headers: { 'Retry-After': String(wait) } },
       );
     }
     const body = await req.json();

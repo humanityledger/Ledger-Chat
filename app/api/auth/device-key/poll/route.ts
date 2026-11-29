@@ -4,17 +4,18 @@
  * The answer is handed over once and then deleted.
  */
 import { NextRequest, NextResponse } from 'next/server';
-import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
-import { DEVKEY_COOKIE, readRequest, takeAnswer } from '@/lib/auth/deviceKeyRelay';
+import { signInLimited } from '@/lib/security/signInLimit';
+import { DEVKEY_COOKIE, DEVKEY_ID_RE, readRequest, takeAnswer } from '@/lib/auth/deviceKeyRelay';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
 export async function GET(req: NextRequest) {
-  const rl = await checkRateLimit(getClientIP(req), { max: 240, windowSec: 600, prefix: 'rl:devkey-poll' });
-  if (!rl.allowed) return NextResponse.json({ status: 'waiting' }, { status: 429, headers: NO_STORE });
+  // Per request (its HttpOnly id): a phone polls every two seconds for up to fifteen minutes (450 calls).
   const id = req.cookies.get(DEVKEY_COOKIE)?.value || '';
+  const wait = await signInLimited(req, { prefix: 'rl:devkey-poll', windowSec: 900, perClient: 600, perAddress: 30000, key: DEVKEY_ID_RE.test(id) ? id : null });
+  if (wait) return NextResponse.json({ status: 'waiting' }, { status: 429, headers: { ...NO_STORE, 'Retry-After': String(wait) } });
   const a = await takeAnswer(id);
   if (!a) {
     const open = await readRequest(id);
