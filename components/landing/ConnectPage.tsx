@@ -253,7 +253,11 @@ export default function ConnectPage() {
   // True while a wallet signature request is awaiting an answer (the user may be in the wallet app).
   const signPendingRef = useRef(false);
 
-  const effectiveIsConnected = mounted && isConnected && !readDisconnectGuard();
+  // 29 Nov 2026: sign-in is ZKPassport. A browser wallet that wagmi reconnects on its own (MetaMask
+  // remembered from before) must not flash "connect / sign in your wallet" or ask for a signature.
+  // Wallet stages and the SIWE signature exist only on /connect?wallet=1 (accounts made with a wallet).
+  const legacyWalletMode = mounted && (() => { try { return new URLSearchParams(window.location.search).get("wallet") === "1"; } catch { return false; } })();
+  const effectiveIsConnected = legacyWalletMode && isConnected && !readDisconnectGuard();
 
   /* ── Wallet connection errors ─────────────────────────────────────────── */
   useEffect(() => {
@@ -395,8 +399,13 @@ export default function ConnectPage() {
   const startQrRef = useRef<(() => void) | null>(null);
   useEffect(() => { startQrRef.current = startQr; }, [startQr]);
 
-  // On a computer the code is the first thing shown, unless this browser has a wallet to sign in with right now.
+  // On a computer the phone-link code used to be the first thing shown. Since 29 Nov 2026 the first
+  // thing is ZKPassport; the phone-link code opens from "Use your phone" (handlePhone), or with
+  // /connect?link=1 (Settings → Linked devices on the phone points there).
   useEffect(() => {
+    let wantLink = false;
+    try { wantLink = new URLSearchParams(window.location.search).get("link") === "1"; } catch { /* no URL */ }
+    if (!wantLink) return;
     if (!mounted || isMobile || desktopQrStartedRef.current || isLinked || effectiveIsConnected) return;
     desktopQrStartedRef.current = true;
     setView("qr");
@@ -494,6 +503,7 @@ export default function ConnectPage() {
   /* ── SIWE signature once a wallet is connected ────────────────────────── */
   useEffect(() => {
     if (!mounted || accountStatus !== "connected" || !address) return;
+    if (!legacyWalletMode) return;
     if (redirectingRef.current || signingRef.current || authStatus === "failed") return;
     // G8 HumanGate: no signature is requested before the human presence check has passed. The page
     // shows the check instead; passing it re-runs this effect (gatePassed is a dependency). A visitor
@@ -789,7 +799,7 @@ export default function ConnectPage() {
         signingRef.current = false;
       }
     })();
-  }, [mounted, accountStatus, address, authStatus, chainId, signMessageAsync, setLinked, activeConnector, gatePassed]);
+  }, [mounted, legacyWalletMode, accountStatus, address, authStatus, chainId, signMessageAsync, setLinked, activeConnector, gatePassed]);
 
   /* ── Auto-heal / Resume when returning from wallet app ────────────────── */
   useEffect(() => {
@@ -1034,7 +1044,7 @@ export default function ConnectPage() {
   if (isLinked) stage = mounted && inVerifyStep() ? "verify" : "done";
   else if (effectiveIsConnected && authStatus === "failed") stage = "failed";
   else if (effectiveIsConnected) stage = "signing";
-  else if (pendingWallet && isPending) stage = "connecting";
+  else if (legacyWalletMode && pendingWallet && isPending) stage = "connecting";
   else if (view === "qr") stage = "qr";
   if ((stage === "choose" || (stage === "signing" && authStatus !== "verifying")) && humanGateEnabled() && !gatePassed) stage = "human_check";
 
@@ -1075,7 +1085,7 @@ export default function ConnectPage() {
         passkeyBusy={passkeyBusy}
         humanGate={<HumanGateCard onPassed={() => setGatePassed(true)} />}
         verifyPanel={<PersonhoodVerify embedded onConfirm={(returning) => void handlePasskey(returning ? "signin" : "create")} confirmBusy={passkeyBusy} />}
-        showLegacyWallets={mounted && (() => { try { return new URLSearchParams(window.location.search).get("wallet") === "1"; } catch { return false; } })()}
+        showLegacyWallets={legacyWalletMode}
       />
 
       {isMobile && (

@@ -5,6 +5,22 @@ import s from './PadlockLoader.module.css';
 import { SignaturePreview } from '@/components/auth/SignaturePreview';
 import { detectConnectedMobileWallet, openMobileWalletApp, isMobileDevice } from '@/lib/wallet/mobileWallet';
 import { safeNativeWalletLink } from '@/lib/auth/wallet-links';
+import { hasPasskeySession } from '@/lib/g8/passkeyAccount';
+import { getSelfLink } from '@/lib/link/channel';
+
+/**
+ * Who signs for this browser (29 Nov 2026): the passkey (accounts opened with ZKPassport, Face ID),
+ * the phone (a linked computer: the phone approves with Face ID), or a browser wallet (accounts made
+ * before ZKPassport). Only the last one may ever say "wallet" on screen.
+ */
+type Signer = 'passkey' | 'phone' | 'wallet';
+function useSigner(): Signer {
+  const [v, setV] = React.useState<Signer>('passkey');
+  React.useEffect(() => {
+    setV(getSelfLink() ? 'phone' : hasPasskeySession() ? 'passkey' : 'wallet');
+  }, []);
+  return v;
+}
 import type { WalletOpenLink } from '@/lib/auth/wc-sign-request';
 import { useT } from '@/lib/i18n/client';
 
@@ -119,7 +135,7 @@ const SPEC = [
 
 
 /** Escape when the wallet never answers the signature request: after 60 s, retry or sign out. */
-function SignatureEscapeHatch({ onRetry, onSignOut }: { onRetry: () => void; onSignOut: () => void }) {
+function SignatureEscapeHatch({ onRetry, onSignOut, signer }: { onRetry: () => void; onSignOut: () => void; signer: Signer }) {
   const tr = useT();
   const [secs, setSecs] = React.useState(60);
   React.useEffect(() => {
@@ -129,10 +145,10 @@ function SignatureEscapeHatch({ onRetry, onSignOut }: { onRetry: () => void; onS
   return (
     <div className={s.escapeHatch} aria-live="polite">
       {secs > 0 ? (
-        <p className={s.escapeHint}>{tr('Wallet not responding? Cancel in {n} s.', { n: secs })}</p>
+        <p className={s.escapeHint}>{signer === 'wallet' ? tr('Wallet not responding? Cancel in {n} s.', { n: secs }) : tr('No answer? Cancel in {n} s.', { n: secs })}</p>
       ) : (
         <>
-          <p className={s.escapeHint}>{tr("Your wallet didn't respond. You can cancel and try again, or sign out.")}</p>
+          <p className={s.escapeHint}>{signer === 'wallet' ? tr("Your wallet didn't respond. You can cancel and try again, or sign out.") : signer === 'phone' ? tr("Your phone didn't answer. Open Ledger Chat on your phone, or cancel and try again.") : tr("Face ID was not completed. You can cancel and try again, or sign out.")}</p>
           <div className={s.escapeActions}>
             <button type="button" className={s.secondary} onClick={onRetry}>{tr('Cancel and try again')}</button>
             <button type="button" className={s.quiet} onClick={onSignOut}>{tr('Sign out')}</button>
@@ -159,6 +175,7 @@ export function PadlockLoader({
 }: PadlockLoaderProps) {
   const tr = useT();
   const walletInfo = detectConnectedMobileWallet(connectorName);
+  const signer = useSigner();
 
   // No automatic open: switching to the wallet before the request reaches the relay leaves the wallet
   // with nothing to show (iPhone suspends the tab mid-publish), and Android Chrome blocks an open that
@@ -228,9 +245,11 @@ export function PadlockLoader({
                 </>
               ) : isWalletError ? (
                 <>
-                  <button type="button" className={s.primary} onClick={onReconnect}>
-                    {tr("Reconnect wallet")}
-                  </button>
+                  {signer === 'wallet' ? (
+                    <button type="button" className={s.primary} onClick={onReconnect}>
+                      {tr("Reconnect wallet")}
+                    </button>
+                  ) : null}
                   <button type="button" className={s.secondary} onClick={onRefreshSession}>
                     {tr("Refresh session")}
                   </button>
@@ -259,16 +278,24 @@ export function PadlockLoader({
           <div key="work" className={s.fade} aria-live="polite" aria-busy="true">
             <p className={s.kicker}>{isWaitingForSignature ? tr("Unlock this device") : tr("Opening your channel")}</p>
             <h1 id="hl-session-title" className={s.title}>
-              {isWaitingForSignature ? tr("Approve the signature in your wallet") : tr("Decrypting your inbox on this device")}
+              {!isWaitingForSignature ? tr("Decrypting your inbox on this device")
+                : signer === 'passkey' ? tr("Confirm with Face ID")
+                : signer === 'phone' ? tr("Approve on your phone")
+                : tr("Approve the signature in your wallet")}
             </h1>
             <Ledger
               rows={[
-                { label: tr("Wallet"), value: walletInfo.name && !/^wallet( app)?$/i.test(walletInfo.name) ? `${walletInfo.name}, connected` : 'Connected', state: 'done' },
+                signer === 'wallet'
+                  ? { label: tr("Wallet"), value: walletInfo.name && !/^wallet( app)?$/i.test(walletInfo.name) ? `${walletInfo.name}, connected` : 'Connected', state: 'done' }
+                  : { label: tr("Account"), value: signer === 'phone' ? tr("Linked to your phone") : tr("Verified with ZKPassport"), state: 'done' },
                 { label: tr("Device key"), value: isWaitingForSignature ? 'Signature requested' : 'Unlocked', state: isWaitingForSignature ? 'active' : 'done' },
                 { label: tr("Encrypted inbox"), value: isWaitingForSignature ? 'Waiting' : 'Opening on this device', state: isWaitingForSignature ? 'todo' : 'active' },
               ]}
             />
-            {isWaitingForSignature && isMobileDevice() && (
+            {isWaitingForSignature && signer === 'phone' ? (
+              <p className={s.lede}>{tr("Open Ledger Chat on your phone: it asks for Face ID to approve this computer.")}</p>
+            ) : null}
+            {isWaitingForSignature && signer === 'wallet' && isMobileDevice() && (
               <button
                 type="button"
                 className={`${s.primary} ${s.wide}`}
@@ -280,11 +307,11 @@ export function PadlockLoader({
               </button>
             )}
             {isWaitingForSignature && signText ? <SignaturePreview text={signText} kind="unlock" /> : null}
-            {isWaitingForSignature && (
+            {isWaitingForSignature && signer === 'wallet' && (
               <p className={s.guard}>{tr("The request is free and sends no transaction. Your wallet should name {0}; never sign this message on any other site.", { 0: <strong>{tr("ledgerchat.org")}</strong> })}</p>
             )}
-            {isWaitingForSignature && <SignatureEscapeHatch onRetry={() => { onClearError(); onActivate(); }} onSignOut={onSignOut} />}
-            <span className={s.srOnly} role="progressbar" aria-label={isWaitingForSignature ? tr("Waiting for your wallet") : tr("Opening your encrypted inbox")} />
+            {isWaitingForSignature && <SignatureEscapeHatch signer={signer} onRetry={() => { onClearError(); onActivate(); }} onSignOut={onSignOut} />}
+            <span className={s.srOnly} role="progressbar" aria-label={isWaitingForSignature ? (signer === 'wallet' ? tr("Waiting for your wallet") : tr("Waiting for your confirmation")) : tr("Opening your encrypted inbox")} />
           </div>
         )}
 
@@ -292,7 +319,9 @@ export function PadlockLoader({
           <div key="idle" className={s.fade}>
             <p className={s.kicker}>{tr("Secure session")}</p>
             <h1 id="hl-session-title" className={s.title}>{tr("Your messages are decrypted only on this device")}</h1>
-            <p className={s.lede}>{tr("Unlocking this device takes one signature from your wallet. Nothing is sent to the chain.")}</p>
+            <p className={s.lede}>{signer === 'wallet' ? tr("Unlocking this device takes one signature from your wallet. Nothing is sent to the chain.")
+              : signer === 'phone' ? tr("Unlocking this computer takes one approval on your phone, with Face ID. Nothing is sent to the chain.")
+              : tr("Unlocking this device takes one Face ID check. Nothing is sent to the chain.")}</p>
             <div className={s.actions}>
               <button type="button" className={`${s.primary} ${s.cta}`} onClick={activate}>
                 {tr("Enter Ledger Chat")}

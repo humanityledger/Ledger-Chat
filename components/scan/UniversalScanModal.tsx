@@ -13,6 +13,7 @@ import { parseScanPayload } from '@/lib/scan/parseScanPayload';
 import { completeSessionHandshake, previewLink } from '@/lib/scan/sessionHandshake';
 import { useSignMessage, useAccount } from 'wagmi';
 import { useT } from '@/lib/i18n/client';
+import { LinkComputerScanner } from '@/components/link/LinkComputerScanner';
 
 const VIEWFINDER_SIZE = 240;
 
@@ -85,7 +86,18 @@ interface UniversalScanModalProps {
   onScan?: (data: string) => void;
 }
 
-export default function UniversalScanModal({
+/**
+ * Session codes (link a computer) use their own screen since 29 Nov 2026: no wallet, a confirmation
+ * naming the computer, Face ID afterwards (components/link/LinkComputerScanner.tsx).
+ */
+export default function UniversalScanModal(props: UniversalScanModalProps) {
+  if (props.mode === 'session-only') {
+    return <LinkComputerScanner isOpen={props.isOpen} onClose={props.onClose} address={props.address} onLinked={props.onScan} />;
+  }
+  return <UniversalScanModalInner {...props} />;
+}
+
+function UniversalScanModalInner({
   isOpen,
   onClose,
   address: externalAddress,

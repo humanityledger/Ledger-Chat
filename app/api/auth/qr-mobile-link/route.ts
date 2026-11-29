@@ -4,6 +4,8 @@ import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { QR_TTL_SEC, QR_UUID_RE, qrClaimKey, qrEphKey, qrSessionKey, readKey, setFor, setOnce } from '@/lib/security/qrLogin';
 import { callerSession } from '@/lib/auth/linkedSession';
 import { DEVICE_ID_RE } from '@/lib/auth/linkedDevices';
+import { personhoodRequired } from '@/lib/personhood/config';
+import { bindingForWallet } from '@/lib/personhood/store';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,12 +34,16 @@ export async function POST(req: NextRequest) {
   try {
     const caller = await callerSession(req);
     if (!caller) {
-      return NextResponse.json({ error: 'Sign in on this phone with your wallet first, then scan the code again.' }, { status: 401 });
+      return NextResponse.json({ error: 'Sign in on this phone with ZKPassport first, then scan the code again.' }, { status: 401 });
     }
     if (caller.deviceId) {
       return NextResponse.json({ error: 'Link new devices from your phone, not from a linked computer.' }, { status: 403 });
     }
     const wallet = caller.wallet;
+    // One person, one account (29 Nov 2026): only an account verified with ZKPassport links a computer.
+    if (personhoodRequired() && !(await bindingForWallet(wallet))) {
+      return NextResponse.json({ error: 'Verify with ZKPassport on this phone first, then scan the code again.', code: 'VERIFY_FIRST' }, { status: 403 });
+    }
 
     const rl = await checkRateLimit(wallet, { max: 10, windowSec: 600, prefix: 'rl:qr-link' });
     if (!rl.allowed) return NextResponse.json({ error: 'Too many attempts. Try again in a few minutes.' }, { status: 429 });

@@ -8,6 +8,8 @@ import { QR_UUID_RE, qrEphKey, readKey } from '@/lib/security/qrLogin';
 import { revokeFingerprint } from '@/lib/security/sessionRevocation';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { expireSessionCookies } from '@/lib/security/sessionCookies';
+import { personhoodRequired } from '@/lib/personhood/config';
+import { bindingForWallet } from '@/lib/personhood/store';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,6 +42,9 @@ export async function GET(req: NextRequest) {
   if (uuid !== null) {
     if (me.deviceId) return json(403, { error: 'Link new devices from your phone.' });
     if (!QR_UUID_RE.test(uuid)) return json(400, { error: 'Invalid code' });
+    if (personhoodRequired() && !(await bindingForWallet(me.wallet))) {
+      return json(403, { error: 'Verify with ZKPassport on this phone first, then scan the code again.', code: 'VERIFY_FIRST' });
+    }
     const raw = await readKey(qrEphKey(uuid));
     if (!raw) return json(410, { error: 'This code has expired. Refresh it on the computer.' });
     try {

@@ -28,8 +28,9 @@ export async function previewLink(decodedText: string): Promise<LinkPreview | { 
   if (!uuid) return { ok: false, message: 'This is not a Ledger Chat sign-in code. On your computer open ledgerchat.org and scan the code shown there.' };
   const r = await fetch(`/api/auth/link?uuid=${encodeURIComponent(uuid)}`, { credentials: 'include', cache: 'no-store' }).catch(() => null);
   if (!r) return { ok: false, message: 'No connection. Check your internet and try again.' };
-  if (r.status === 401) return { ok: false, message: 'Sign in on this phone with your wallet first, then scan the code again.', needsWallet: true };
+  if (r.status === 401) return { ok: false, message: 'Sign in on this phone with ZKPassport first, then scan the code again.', needsWallet: true };
   const j = await r.json().catch(() => ({}));
+  if (r.status === 403 && j.code === 'VERIFY_FIRST') return { ok: false, message: 'Verify with ZKPassport on this phone first, then scan the code again.', needsWallet: true };
   if (!r.ok) return { ok: false, message: j.error || 'This code has expired. Refresh it on the computer.' };
   return { ok: true, label: String(j.label || 'A computer'), expiresAt: typeof j.expiresAt === 'number' ? j.expiresAt : null };
 }
@@ -165,13 +166,9 @@ export async function completeSessionHandshake(
         hasValidSession = true;
         jwtAddress = data.user.address.toLowerCase();
         
-        // If wagmiAddr doesn't match the server session, we must re-mint
-        if (resolvedAddress && jwtAddress !== resolvedAddress) {
-          console.warn(`[QR:Handshake] Wallet mismatch: server=${jwtAddress} wagmi=${resolvedAddress}. Re-minting.`);
-          hasValidSession = false;
-        } else {
-          resolvedAddress = jwtAddress;
-        }
+        // The server session is the account (29 Nov 2026). Accounts opened with ZKPassport have no
+        // wallet, and a browser wallet still remembered by wagmi must never take over or ask to sign.
+        resolvedAddress = jwtAddress;
       }
     }
   } catch (e) {
@@ -240,7 +237,7 @@ export async function completeSessionHandshake(
   if (!hasValidSession && !resolvedAddress) {
     return {
       ok: false,
-      message: 'Wallet not connected. Connect your wallet first, then scan the QR code.',
+      message: 'Sign in on this phone with ZKPassport first, then scan the code again.',
       needsWallet: true,
     };
   }
@@ -249,7 +246,7 @@ export async function completeSessionHandshake(
   if (!hasValidSession) {
     return {
       ok: false,
-      message: 'A cryptographically signed session is required to link devices. Please sign the message in your wallet.',
+      message: 'Sign in on this phone with ZKPassport first, then scan the code again.',
       needsWallet: true,
     };
   }
@@ -305,11 +302,13 @@ export async function completeSessionHandshake(
     const errBody = await res.json().catch(() => ({}));
     const errText = (errBody as { error?: string }).error || 'Handshake failed';
     if (res.status === 401) {
-      return {
-        ok: false,
-        message: 'Wallet not connected. Connect your wallet first, then scan the QR code.',
-        needsWallet: true,
-      };
+      return { ok: false, message: 'Sign in on this phone with ZKPassport first, then scan the code again.', needsWallet: true };
+    }
+    if (res.status === 403 && (errBody as { code?: string }).code === 'VERIFY_FIRST') {
+      return { ok: false, message: 'Verify with ZKPassport on this phone first, then scan the code again.', needsWallet: true };
+    }
+    if (res.status === 403 || res.status === 409 || res.status === 410 || res.status === 429) {
+      return { ok: false, message: errText };
     }
     return { ok: false, message: `Handshake error: ${errText}. Please try again.` };
   }

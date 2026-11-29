@@ -14,6 +14,7 @@ import { Laptop, Loader2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { getPeers, getSelfLink, hasPeers, open as openSealed, removePeer, seal, SIGN_PURPOSE, type SignPayload } from '@/lib/link/channel';
 import { isMobileDevice, openMobileWalletApp } from '@/lib/wallet/mobileWallet';
+import { isPasskeySession, signTypedDataWithPasskey, signWithPasskey } from '@/lib/g8/passkeyAccount';
 import { useT } from '@/lib/i18n/client';
 
 interface Pending { id: string; deviceId: string; deviceLabel: string; kind: 'xmtp' | 'aztec'; ciphertext: string; iv: string; createdAt: number }
@@ -81,6 +82,29 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
     const { req, payload } = current;
     const peer = getPeers()[req.deviceId];
     if (!peer) { setCurrent(null); return; }
+    // 29 Nov 2026: accounts opened with ZKPassport have no wallet: the passkey of this phone signs,
+    // after Face ID. Only accounts made with a wallet before ZKPassport reach the wallet path below.
+    const passkey = isPasskeySession(me);
+    if (passkey) {
+      setBusy(true);
+      try {
+        const signature = payload.kind === 'xmtp'
+          ? await signWithPasskey(me, payload.message)
+          : await signTypedDataWithPasskey(me, payload.typedData as any);
+        const sealed = await seal(peer.key, `ans|${req.id}|${req.kind}`, { signature });
+        const r = await post({ action: 'answer', id: req.id, ...sealed });
+        if (!r.ok) throw new Error((await r.json().catch(() => ({})))?.error || 'The answer could not be sent.');
+        toast.success(tr("Approved on {deviceLabel}.", { deviceLabel: req.deviceLabel }));
+        setCurrent(null);
+      } catch (e: any) {
+        const m = String(e?.message || '');
+        const cancelled = e?.name === 'NotAllowedError' || /not allowed|cancel|abort/i.test(m);
+        toast.error(cancelled ? tr("Face ID was cancelled. Tap Approve to try again.") : m || tr("Could not sign."));
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     if (!isConnected || !address) {
       // The wallet session on this phone has ended: reconnect it, then tap Approve again.
       toast.message(tr("Reconnect your wallet, then tap Approve again."));
@@ -130,7 +154,8 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
         <div className="mt-5 flex gap-2">
           <button type="button" onClick={decline} disabled={busy} className="flex-1 h-11 rounded-xl border border-[#e4e7ec] text-[14px] hover:bg-[#f2f4f7]">{tr("Decline")}</button>
           <button type="button" onClick={approve} disabled={busy} className="flex-1 h-11 rounded-xl bg-[#15171c] text-white text-[14px] font-medium flex items-center justify-center gap-2">
-            {tr("{value} Approve", { value: busy && <Loader2 size={15} className="animate-spin" /> })}</button>
+            {busy ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : null}
+            {isPasskeySession(me) ? tr("Approve with Face ID") : tr("Approve")}</button>
         </div>
       </div>
     </div>

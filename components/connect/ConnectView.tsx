@@ -283,18 +283,13 @@ function Choose(p: ConnectViewProps) {
         </>
       )}
 
-      <div className={s.divider}>{t("or")}</div>
+      {p.isMobile ? null : <div className={s.divider}>{t("or")}</div>}
 
       <div className={s.options}>
-        {p.isMobile ? (
-          <Option
-            icon={ScanQrCode}
-            name="Link a computer"
-            hint={t("Scan the code shown on ledgerchat.org on your computer")}
-            onClick={p.onPhone}
-          />
-        ) : (
-          <Option icon={QrCode} name="Use your phone" hint={t("Scan a code with Ledger Chat on your phone")} onClick={p.onPhone} />
+        {/* On a phone the account starts here, with ZKPassport; computers are linked afterwards from
+            Settings → Linked devices. On a computer: open the account of the phone (29 Nov 2026). */}
+        {p.isMobile ? null : (
+          <Option icon={QrCode} name="Use your phone" hint={t("Already verified on your phone? Scan a code with it to open the same account here")} onClick={p.onPhone} />
         )}
       </div>
 
@@ -340,12 +335,12 @@ function QrStage(p: ConnectViewProps) {
 
       <ol className={s.qrSteps}>
         <li><span>{t("Open Ledger Chat on your phone. First time? Go to ledgerchat.org on your phone and sign in with ZKPassport: that creates your account.")}</span></li>
-        <li><span>{t("Tap {0}.", { 0: <strong>{t("Settings → Linked devices → Link a device")}</strong> })}</span></li>
+        <li><span>{t("Tap {0}.", { 0: <strong>{t("Settings → Linked devices → Link a computer")}</strong> })}</span></li>
         <li><span>{t("Point your phone at this code and confirm on your phone.")}</span></li>
       </ol>
 
       <p className={s.legal}>
-        {t("Your chats stay end-to-end encrypted. This computer never receives your wallet: when it needs a signature, your phone shows what it is and you approve it there.")}
+        {t("Your chats stay end-to-end encrypted. This computer never receives your account keys: when it needs a signature, your phone shows what it is and you approve it there with Face ID.")}
       </p>
 
       <button type="button" className={s.zkSignin} onClick={p.onBack}>
