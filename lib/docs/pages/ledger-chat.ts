@@ -260,7 +260,7 @@ export const payments: DocPage = {
   blocks: [
     {
       t: "p",
-      text: "You can send ETH, USDC or USDT to the person you are chatting with. The payment is a normal transaction from your own wallet: Ledger Chat prepares it, your wallet shows it to you, and nothing happens until you approve it there.",
+      text: "You can send ETH, USDC or USDT to the person you are chatting with, from an Ethereum wallet you connect. The payment is a normal public transaction: Ledger Chat prepares it, your wallet shows it to you, and nothing happens until you approve it there.",
     },
     { t: "h2", text: "Sending a payment" },
     {
@@ -325,26 +325,55 @@ export const devices: DocPage = {
   slug: "devices",
   href: "/docs/devices",
   label: "Linked devices",
-  summary: "Use Ledger Chat on more than one device, and what to expect from the desktop and mobile apps.",
-  keywords: ["device", "link", "qr", "second device", "phone", "desktop", "windows", "mac", "linux", "ios", "android", "app", "download", "install"],
-  updated: "2026-11-25",
+  summary: "Use one account on your phone and your computer, add a device safely, and what to expect from the apps.",
+  keywords: ["device", "link", "qr", "second device", "phone", "desktop", "windows", "mac", "linux", "ios", "android", "app", "download", "install", "passkey", "pairing code"],
+  updated: "2026-11-29",
   blocks: [
     {
       t: "p",
-      text: "You can use Ledger Chat on your phone and your computer at the same time. Each device has its own encryption keys, and you can link a new one by scanning a code.",
+      text: "One account can be open on several devices at once. There are two kinds of device, and the difference matters for what each one can do.",
     },
-    { t: "h2", text: "Linking a device" },
+    {
+      t: "table",
+      head: ["Kind of device", "How it opens the account", "What it can do"],
+      strongFirst: true,
+      rows: [
+        ["A device that holds the account", "Its own passkey unwraps the account key on the device.", "Everything, including private payments and confirming a new device."],
+        ["A linked computer", "The phone it was linked from sends it a session and, sealed to it, the keys it needs for messages.", "Messages, calls and communities. It cannot confirm a new device."],
+      ],
+    },
+    { t: "h2", text: "Open your phone's account on a computer" },
     {
       t: "steps",
       items: [
         { title: "On the computer", text: "Open the [sign in page](/connect) and choose **Use your phone**. A code appears on the screen." },
-        { title: "On your phone", text: "Make sure you are signed in to Ledger Chat, open the sign in page and tap **Link another device**." },
-        { title: "Scan and compare", text: "Point the camera at the code. Check that the number on your phone matches the one on the computer, then confirm. The code expires after four minutes and can be used only once." },
+        { title: "On your phone", text: "In Ledger Chat, open the menu and choose **Scan a code**, or tap **Link another device** on the sign in page." },
+        { title: "Scan and compare", text: "Point the camera at the code. Check that the number on your phone matches the one on the computer, then confirm. The code works once and expires after five minutes." },
       ],
+    },
+    { t: "h2", text: "Add a phone from your computer" },
+    {
+      t: "steps",
+      items: [
+        { title: "On the computer", text: "Open **Settings**, then **Linked devices**, and show the code. It works once, for two minutes, and is renewed by itself a few times." },
+        { title: "On the phone", text: "Scan it with the phone's camera, or with the scanner on the sign in page, and create a passkey with Face ID or a fingerprint." },
+        { title: "Confirm on the computer", text: "The computer shows the request with a pairing code. Check that both screens show the same code, then confirm with the computer's passkey." },
+      ],
+    },
+    { t: "h2", text: "Add a device on its own" },
+    {
+      t: "p",
+      text: "On a new device you can also start from ZKPassport. After the scan, if your account was created on another device, Ledger Chat offers to add this one: it creates a passkey here and opens a request that lives fifteen minutes. Confirm it on a device that holds your account, signed in, with Ledger Chat open. Both screens show the same pairing code.",
+    },
+    {
+      t: "hint",
+      tone: "warning",
+      title: "Only confirm a request you started yourself",
+      text: "A confirmed device opens your account, your messages and your balances. If the pairing codes differ, or you did not start the request, choose **Not me**.",
     },
     {
       t: "p",
-      text: "Messages sent before a device was linked may not appear on it, because each device can only decrypt messages sent after its keys existed.",
+      text: "Messages sent before a device was added may not appear on it, because each device can only decrypt messages sent after its own messaging keys existed. Your history can be moved with an encrypted backup.",
     },
     { t: "h2", text: "Apps" },
     {
@@ -352,10 +381,10 @@ export const devices: DocPage = {
       head: ["Platform", "Status"],
       strongFirst: true,
       rows: [
-        ["Web", "Available in any modern browser. This is the supported client."],
+        ["Web", "Available in any modern browser, on phones and computers. This is the supported client."],
         ["Windows", "Preview build. It is not yet code signed, so Windows shows a warning when you open it."],
         ["macOS and Linux", "Not available yet. Use the web app."],
-        ["iPhone and Android", "In development. Not yet in the App Store or Google Play."],
+        ["iPhone and Android", "In development. Not yet in the App Store or Google Play. Use Ledger Chat in the phone's browser."],
       ],
     },
     {

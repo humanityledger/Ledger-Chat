@@ -40,7 +40,7 @@ export const guide: DocPage = {
   blocks: [
     {
       t: "p",
-      text: "Ledger Chat is a messenger where your wallet is your account. There is no phone number, no email and no password. Messages, calls and payments happen in the same conversation, and what you write is encrypted on your device before it leaves.",
+      text: "Ledger Chat is a messenger for verified people. Each account belongs to one real person, proved once with ZKPassport, and is opened with a passkey on your own device. There is no phone number, no email and no password. Messages, calls, articles and payments happen in the same conversation, and what you write is encrypted on your device before it leaves.",
     },
     {
       t: "diagram",
@@ -60,15 +60,15 @@ export const guide: DocPage = {
       t: "steps",
       items: [
         { title: "Open Ledger Chat", text: "Go to [ledgerchat.org/chat](/chat) in Safari, Chrome, Edge or Firefox, on your phone or your computer. There is nothing to install." },
-        { title: "Connect a wallet", text: "Choose the wallet you already use. Ledger Chat asks it to sign a short message to prove the address is yours. Signing is free and is not a transaction." },
-        { title: "Allow secure messaging", text: "The first time, your browser creates the encryption keys for your messages. They stay on this device." },
-        { title: "Choose a name", text: "Pick the name people will see. You can add a photo and a short bio later in Settings." },
+        { title: "Verify with ZKPassport", text: "Scan the code on the page with the ZKPassport app, or tap the button on your phone, and confirm with your face. The proof is made on your phone and costs nothing." },
+        { title: "Open your account with a passkey", text: "Confirm once with Face ID, a fingerprint or Windows Hello. The first time this creates your account; every time after it opens the same one." },
+        { title: "Your verified name", text: "People see your given name and the initial of your surname with a gold tick. You can add a photo and a short bio in Settings." },
       ],
     },
     {
       t: "hint",
       tone: "info",
-      text: "On a computer you can link Ledger Chat to your phone instead of connecting a wallet there: open **Scan a code** on your phone and point it at the code on the computer. See [Devices](/docs/devices).",
+      text: "On a computer you can open the account of your phone instead: choose **Use your phone** on the computer and scan its code with your phone. See [Devices](/docs/devices).",
     },
 
     { t: "h2", text: "Chats and messages", id: "chats" },
@@ -157,16 +157,16 @@ export const guide: DocPage = {
     {
       t: "diagram",
       title: "Your private wallet in three steps",
-      caption: "The wallet you already use creates your private account; nobody else holds its key. Payments are proved on your phone or computer.",
+      caption: "Your account key, opened by your passkey, creates your private account; nobody else holds its key. Payments are proved on your phone or computer.",
       code: `flowchart LR
-  W[Your wallet signs once] --> A[Your private account<br/>appears, same on every device]:::accent
+  W[Your passkey opens<br/>your account key] --> A[Your private account<br/>appears, same on every device]:::accent
   A --> F[Add Fee Juice<br/>to pay network fees]
   F --> P[Pay people in chats,<br/>amount and recipient hidden]:::ok`,
     },
     {
       t: "ul",
       items: [
-        "**Payment** sends ETH, USDC or USDT from your own wallet. Your wallet shows the transaction and nothing happens until you approve it there.",
+        "**Public payment** sends ETH, USDC or USDT from an Ethereum wallet you connect. The wallet shows the transaction and nothing happens until you approve it there. It is visible on chain.",
         "**Private payment** sends from your private wallet on Aztec. The amount and the person you paid are not published. Proofs are made on your device.",
         "**Private invoice** asks someone for a private payment, and **Private agreement** sets up an escrow or a payment over time.",
         "Open the **Private wallet** from the menu of a chat to see your balance, fees and activity, receive money or add funds.",
@@ -223,7 +223,7 @@ export const guide: DocPage = {
       head: ["Section", "What you can change"],
       strongFirst: true,
       rows: [
-        ["Profile and devices", "Your name, photo and bio, your wallet address, and the computers linked to your phone."],
+        ["Profile and devices", "Your verified name, photo and bio, your account address, your identity card and the devices linked to your account."],
         ["Notifications", "Sounds, vibration, alerts, do not disturb, and whether notifications show the message text."],
         ["Chat appearance", "Theme, wallpaper, typography, text size and bubble style."],
         ["Privacy", "Who sees your last seen, read receipts, the typing indicator, blocked people, and screen protection."],

@@ -151,8 +151,8 @@ export const diagramsSystem: DocPage = {
   D->>S: Message and signature
   Note over S: Checks website, nonce and age, marks the nonce used, recovers the signer
   S-->>D: Session cookie, HttpOnly, seven days`,
-      "Sign in with Ethereum (EIP-4361). Signing is free and is not a transaction. A nonce can be used once, and only a nonce our server issued.",
-      "Sign in with a wallet"),
+      "Accounts created with an Ethereum wallet before ZKPassport sign in with Sign in with Ethereum (EIP-4361), from a separate link, and still verify with ZKPassport. Signing is free and is not a transaction. A nonce can be used once, and only a nonce our server issued.",
+      "Sign in with a wallet (older accounts)"),
     d(`flowchart LR
   Sig[Signature on the message] --> T{Kind of wallet}
   T -->|externally owned| Rec[Recover the signer<br/>it must match the address]:::ok
@@ -166,12 +166,12 @@ export const diagramsSystem: DocPage = {
   participant P as Your phone, signed in
   C->>C: New P-256 key pair
   C->>S: Ask for a link code
-  S-->>C: QR code with the computer's public key, four minutes
+  S-->>C: QR code with the computer's public key, five minutes
   P->>C: Scan the QR code
   Note over P: Shows which computer asks, links nothing until you confirm
   P->>S: Claim code and channel key, encrypted to the computer's key
   S-->>C: Session, only to the browser that opened the code`,
-      "Signing in on a computer from your phone. There is no email or password sign in; the computer never receives the wallet.",
+      "Signing in on a computer from your phone. There is no email or password sign in; the computer never receives the account key.",
       "Sign in from your phone"),
     d(`flowchart TB
   Msg[Exact text the wallet will sign] --> Parse[Read its fields]
@@ -202,7 +202,7 @@ export const diagramsSystem: DocPage = {
   O->>S: The account key, sealed to the phone
   S-->>N: The sealed key, once
   N->>N: Open it and wrap it under its own passkey`,
-      "Adding a phone with its own passkey. The phone scans the code on the computer, or passes ZKPassport again; the device with the passkey checks the pairing code and confirms. Our server only relays public keys and ciphertext.",
+      "Adding a device with its own passkey. The new device scans the code on the computer, or passes ZKPassport again with the same document; its request lives fifteen minutes. The device with the passkey checks the pairing code and confirms. Our server only relays public keys and ciphertext.",
       "Adding a phone with its own passkey"),
     d(`sequenceDiagram
   autonumber
@@ -210,13 +210,13 @@ export const diagramsSystem: DocPage = {
   participant S as Our server
   participant P as Your phone
   C->>C: New P-256 key pair
-  C-->>P: QR code with the public key, valid four minutes
+  C-->>P: QR code with the public key, valid five minutes
   P->>P: Names the computer that asks and waits for you
   P->>S: Claim code, device id and channel key, encrypted to the computer
   Note over S: Keeps only ciphertext and the SHA-256 of the claim
   C->>S: Proves it decrypted the claim
   S-->>C: Session in HttpOnly cookies`,
-      "Linking works like WhatsApp Web or Signal Desktop. The computer never receives the wallet, and our server holds no key that opens what it relays.",
+      "Linking works like WhatsApp Web or Signal Desktop. The computer never receives the account key, and our server holds no key that opens what it relays.",
       "Linking a computer to your phone"),
     d(`sequenceDiagram
   participant C as Computer
@@ -456,16 +456,16 @@ export const diagramsPayments: DocPage = {
   href: "/docs/diagrams-payments",
   label: "Payments in diagrams",
   title: "Payments in diagrams",
-  summary: "Public payments from your wallet and private payments on Aztec, from the key to the fee, drawn step by step.",
+  summary: "Public payments from a wallet you connect and private payments on Aztec, from the key to the fee, drawn step by step.",
   keywords: ["diagram", "payment", "aztec", "pxe", "private", "fee juice", "note", "nullifier", "eip-712", "eip-681"],
-  updated: "2026-11-25",
+  updated: "2026-11-29",
   blocks: [
     {
       t: "hint",
       tone: "warning",
-      text: "Private payments run on Aztec Alpha with a cap per payment. The contracts have had an internal security review; the external audit begins on 25 November 2026.",
+      text: "Private payments run on Aztec Alpha with a cap per payment, in cUSDC for members of a closed beta. The contracts have had an internal security review; an external audit began on 25 November 2026 and its report is not yet published.",
     },
-    { t: "h2", text: "From your wallet", id: "public" },
+    { t: "h2", text: "From a wallet you connect", id: "public" },
     d(`sequenceDiagram
   participant D as Your device
   participant W as Your wallet
@@ -486,12 +486,13 @@ export const diagramsPayments: DocPage = {
       "Asking to be paid"),
     { t: "h2", text: "Your private wallet", id: "private-wallet" },
     d(`flowchart LR
-  W[Your wallet] -->|EIP-712 signature| Sig[Signature]
+  P[Your passkey<br/>WebAuthn PRF] --> K[Your account key]
+  K -->|EIP-712 signature| Sig[Signature]
   Sig -->|HKDF-SHA256| Sec[Account secret]:::accent
   Sec --> Acc[Schnorr account<br/>contract on Aztec]
   Sec -.->|never sent| Srv[Our server]:::muted
-  W -.->|same wallet, any device| Acc`,
-      "Where the private account comes from. The same wallet always recovers the same account, and no server holds a spending key.",
+  K -.->|same key, every device of yours| Acc`,
+      "Where the private account comes from. Your passkey opens your account key on the device (a wallet holds it, for accounts made before ZKPassport); the same key always recovers the same account, and no server holds a spending key.",
       "Your private account"),
     d(`flowchart LR
   subgraph dev [Your browser]
@@ -634,14 +635,14 @@ export const diagramsSecurity: DocPage = {
       "Malware"),
     { t: "h2", text: "Keys and secrets", id: "keys" },
     d(`flowchart LR
-  W[Wallet] -->|signature| Inst[XMTP installation keys]
+  W[Your account key] -->|signature| Inst[XMTP installation keys]
   W -->|EIP-712 signature| Az[Private account secret]
   W -->|EIP-4361 signature| Sess[Session cookie<br/>HttpOnly, seven days]
   Inst --> Dev[(Stay in this browser)]:::ok
   Az --> Dev
   Sess --> Srv[Our server verifies it,<br/>scripts cannot read it]:::ok`,
-      "One wallet, three different signatures, three different things. None of the keys leaves the browser.",
-      "What your wallet signs"),
+      "One account key, opened by your passkey, makes three different signatures for three different things. None of the keys leaves the browser.",
+      "What your account key signs"),
     d(`flowchart LR
   Ch[Channel key, 256 bits] -->|AES-256-GCM| Req[Sealed requests between<br/>computer and phone]
   ECDH[ECDH P-256 and HKDF-SHA256] --> Ch

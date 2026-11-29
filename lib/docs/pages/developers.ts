@@ -67,7 +67,7 @@ export const developers: DocPage = {
       rows: [
         ["Application", "Next.js 15, React 19, TypeScript", "App Router. The middleware runs on the Edge runtime and holds the identity perimeter."],
         ["Messaging", "XMTP browser SDK, MLS", "Direct messages are encrypted in the browser. A server fallback exists and is labelled."],
-        ["Identity", "Sign in with Ethereum, JWT", "Sessions are cookies scripts cannot read. Identity is never taken from a header or a query parameter."],
+        ["Identity", "ZKPassport SDK, WebAuthn passkeys with PRF, Sign in with Ethereum, JWT", "One person, one account: the ZKPassport proof is checked on the server and kept as two keyed fingerprints. The account key comes from the passkey's PRF on the device. Sessions are cookies scripts cannot read; identity is never taken from a header or a query parameter."],
         ["Payments", "wagmi, viem; Aztec 6.0.0 and aztec-nr; Solidity for the portal", "Public payments are signed in the user's wallet. Private payments run on Aztec Alpha with a cap per payment; proofs are made in the browser."],
         ["Data", "PostgreSQL with Prisma, Redis", "Redis is optional in development. Rate limiting and nonce storage degrade gracefully without it."],
         ["Realtime", "Server sent events, WebRTC", "Some views still poll, which is the current scaling limit."],

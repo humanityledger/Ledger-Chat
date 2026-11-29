@@ -9,8 +9,10 @@ import { DocsHeader } from "./DocsHeader";
 import { DocsNav } from "./DocsNav";
 import { Toc } from "./Toc";
 import { Blocks } from "./Blocks";
-import { ImmersiveField } from "@/components/immersive/ImmersiveField";
-import { SiteFooter } from "@/components/landing/v2/SiteFooter";
+import { AmbientField } from "@/components/landing/site/AmbientField";
+import { SiteFooter } from "@/components/landing/site/Chrome";
+import { GoldSeal } from "@/components/personhood/IdentityCard";
+import site from "@/components/landing/site/site.module.css";
 import { getServerLocale, getT } from "@/lib/i18n/server";
 import { translatePage } from "@/lib/docs/i18n";
 import { docsTranslator } from "@/lib/docs/i18n-server";
@@ -19,6 +21,10 @@ import s from "./Docs.module.css";
 
 /**
  * DocsLayout — the frame every documentation, company and legal page uses.
+ *
+ * 29 Nov 2026: the same field as the landing (AmbientField: guilloché hairlines, a holographic foil and
+ * a gold light that follow the pointer and the scroll), the landing's footer, and the material of the
+ * verified identity card (ZKPassport) on the title of every page.
  *
  * Header with search, navigation on the left, the page in the middle, and
  * "On this page" on the right. Below 1280px the right column folds away,
@@ -51,6 +57,9 @@ export function formatDate(iso: string, locale: Locale = "en") {
     return `${d} ${MONTHS[m - 1]} ${y}`;
   }
 }
+
+/** Pages about the verified person (ZKPassport): their title carries the gold seal of the identity card. */
+const IDENTITY_SLUGS = new Set(["identity", "quickstart", "overview", "devices", "security-model", "data-inventory"]);
 
 /** Which source file holds a page, for the "Suggest an edit" link. */
 const SOURCE: Record<string, string> = {
@@ -95,7 +104,7 @@ export async function DocsLayout({ current, page: original, group, before, after
 
   return (
     <div className={s.root} data-docs-root>
-      <ImmersiveField variant="quiet" />
+      <AmbientField />
       <DocsHeader current={current} />
 
       <div className={s.body}>
@@ -105,10 +114,23 @@ export async function DocsLayout({ current, page: original, group, before, after
 
         <main className={s.main} id="docs-content">
           <article className={s.content}>
-            <p className={s.crumbs}>{label(groupName)}</p>
-            <h1 className={s.title}>{label(original.title ?? original.label)}</h1>
-            <p className={s.summary}>{label(original.summary)}</p>
-            {meta}
+            <header className={s.hero}>
+              <svg className={s.heroGuil} viewBox="0 0 400 220" aria-hidden="true" preserveAspectRatio="xMaxYMin slice">
+                <g fill="none" stroke="currentColor" strokeWidth="0.6">
+                  {[0, 18, 36, 54, 72, 90, 108, 126, 144, 162].map((r) => (
+                    <ellipse key={r} cx="330" cy="40" rx="150" ry="62" transform={`rotate(${r} 330 40)`} />
+                  ))}
+                  <circle cx="330" cy="40" r="160" strokeDasharray="1.5 3.5" />
+                </g>
+              </svg>
+              <div className={s.heroText}>
+                <p className={s.crumbs}>{label(groupName)}</p>
+                <h1 className={s.title}>{label(original.title ?? original.label)}</h1>
+                <p className={s.summary}>{label(original.summary)}</p>
+                {meta}
+              </div>
+              {IDENTITY_SLUGS.has(original.slug) ? <GoldSeal size={64} className={s.heroSeal} /> : null}
+            </header>
 
             <div className={s.prose}>
               {before}
@@ -177,7 +199,9 @@ export async function DocsLayout({ current, page: original, group, before, after
 
         <Toc items={toc} />
       </div>
-      <SiteFooter />
+      <div className={`${site.site} ${s.siteFooter}`}>
+        <SiteFooter />
+      </div>
     </div>
   );
 }

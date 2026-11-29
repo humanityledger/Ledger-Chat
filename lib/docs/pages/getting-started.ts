@@ -1,65 +1,79 @@
 import type { DocPage } from "../types";
 
+/*
+ * Getting started, rewritten on 29 November 2026 for the account model that runs today:
+ * ZKPassport first (one person, one account), then one passkey touch that opens or creates the
+ * account. Wallet sign in is kept only for accounts made before ZKPassport (/connect?wallet=1).
+ * Sources: components/connect/ConnectView.tsx, components/connect/PersonhoodVerify.tsx,
+ * app/api/personhood/*, lib/personhood/*, lib/g8/passkeyAccount.ts, lib/g8/deviceKey.ts.
+ */
+
 export const overview: DocPage = {
   slug: "overview",
   href: "/docs/overview",
   label: "Overview",
   title: "Humanity Ledger documentation",
   summary: "What Humanity Ledger is, what Ledger Chat does today, and where to read more.",
-  keywords: ["intro", "introduction", "start", "what is", "about", "humanity ledger", "ledger chat", "begin"],
-  updated: "2026-11-25",
+  keywords: ["intro", "introduction", "start", "what is", "about", "humanity ledger", "ledger chat", "begin", "zkpassport"],
+  updated: "2026-11-29",
   blocks: [
     {
       t: "p",
-      text: "Humanity Ledger builds private communication tools that you sign up to with a passkey or a wallet you already hold, plus one ZKPassport proof that you are a single real person, instead of a phone number or a password. **Ledger Chat** is our first application: a messenger for direct conversations, communities, calls and payments.",
+      text: "Humanity Ledger builds private communication tools for verified people. **Ledger Chat** is the first of them: a messenger for direct conversations, communities, calls, articles and private payments, where every account belongs to one real person and no account needs a phone number, an email address or a password.",
     },
     {
       t: "p",
-      text: "This documentation describes how the product works today, including the parts that are not finished. Where something is still in development, the page says so.",
+      text: "Three ideas shape the product. Your account is a **passkey** held by your own device. Your personhood is proved once with **ZKPassport**, from the chip of a passport or ID card and a face match made on your phone. Your conversations are **encrypted end to end** with the XMTP protocol, and your private payments run on **Aztec**, a privacy network on Ethereum.",
+    },
+    {
+      t: "p",
+      text: "This documentation describes the product as it runs today, including what is not finished. Where a feature is in development or limited, the page says so, and the date at the bottom of each page tells you when it was last checked against the code.",
     },
     { t: "h2", text: "Start here" },
     {
       t: "cards",
       items: [
-        { title: "Quick start", text: "Create your account, verify with ZKPassport and start your first conversation.", href: "/docs/quickstart", icon: "rocket" },
+        { title: "Quick start", text: "Verify with ZKPassport, open your account with a passkey and start your first conversation.", href: "/docs/quickstart", icon: "rocket" },
+        { title: "Accounts and sign in", text: "How the passkey, ZKPassport and your devices fit together.", href: "/docs/identity", icon: "key" },
         { title: "Messaging", text: "What is encrypted, what is not, and how to tell the difference.", href: "/docs/ledger-chat", icon: "message" },
         { title: "Architecture", text: "The parts of the system and what each one can see.", href: "/docs/architecture", icon: "server" },
-        { title: "Developers", text: "Run the code locally and find your way around the repository.", href: "/docs/developers", icon: "code" },
       ],
     },
     { t: "h2", text: "What works today" },
     {
       t: "p",
-      text: "Ledger Chat is in early access. The table below is the honest state of each feature as of the date at the bottom of this page.",
+      text: "Ledger Chat is in early access. The table below is the state of each feature on the date at the bottom of this page.",
     },
     {
       t: "status",
       items: [
-        { label: "One person, one account", state: "available", text: "Every account passes ZKPassport once: a proof from the chip of a passport or ID card with a live face match, made on your phone." },
-        { label: "Sign in with a wallet", state: "available", text: "Any Ethereum wallet that can sign a message, using the Sign in with Ethereum standard." },
-        { label: "Sign in from your phone", state: "available", text: "On a computer, scan a code with a phone where you are already signed in. No email sign in: it was removed." },
+        { label: "One person, one account", state: "available", text: "Every account passes ZKPassport: a proof from the chip of a passport or ID card with a face match, made on your phone. The server refuses a second account for the same document or person." },
+        { label: "Verified name and gold tick", state: "available", text: "Everyone sees your given name and the initial of your surname, taken from the document, with a gold tick. It cannot be edited." },
+        { label: "Sign in with a passkey", state: "available", text: "After the ZKPassport scan, one touch of Face ID, a fingerprint or Windows Hello opens or creates your account. No wallet and no password." },
+        { label: "Older wallet accounts", state: "partial", text: "Accounts created with an Ethereum wallet before ZKPassport keep signing in with that wallet, from a separate link. They cannot yet be opened with a passkey." },
+        { label: "Several devices", state: "available", text: "Add a phone or a computer to your account. Your other device confirms with a pairing code, and the account key travels sealed between your two devices." },
         { label: "Direct messages", state: "available", text: "Encrypted on your device and delivered through the XMTP network." },
         { label: "Fallback delivery", state: "partial", text: "When XMTP delivery fails, a message can travel through our server in readable form. The chat labels these messages." },
-        { label: "Communities", state: "partial", text: "Channels, roles, posts and invite links. Communities created from 24 November 2026 keep their posts in an end to end encrypted XMTP group; older communities are stored on our server in readable form." },
-        { label: "Voice and video calls", state: "available", text: "One to one calls in HD, encrypted by WebRTC, relayed through Cloudflare when a direct route is blocked. A call rings anywhere in the app, and screen sharing works where the browser can capture." },
-        { label: "Payments in chat", state: "available", text: "Send tokens from your own wallet to the person you are talking to." },
-        { label: "Private payments on Aztec", state: "partial", text: "Shield, send, receive and unshield on Aztec Alpha with a cap per payment, in cUSDC for members of the closed beta. Each account pays its own network fee, and that account is public. No external audit yet." },
-        { label: "Passkeys for the private wallet", state: "partial", text: "Open the wallet with Face ID, Touch ID, Windows Hello or a security key. Not yet tested on every kind of device." },
+        { label: "Communities", state: "partial", text: "Channels, roles, posts, polls and articles. Communities created from 24 November 2026 keep their posts in an end to end encrypted XMTP group; older communities are stored on our server in readable form." },
+        { label: "Articles", state: "available", text: "Long pieces with headings, tables, columns, code and formulas, sent as one end to end encrypted message." },
+        { label: "Voice and video calls", state: "available", text: "One to one calls in HD, encrypted by WebRTC, relayed through Cloudflare when a direct route is blocked." },
+        { label: "Private payments on Aztec", state: "partial", text: "Shield, send, receive and unshield cUSDC on Aztec Alpha, for members of a closed beta, with a cap per payment. Each account pays its own network fee, and that account is public. No external audit yet." },
         { label: "Receiving from Ethereum", state: "development", text: "Receiver addresses and a portal to Aztec are written and tested, not deployed." },
         { label: "Attachments", state: "available", text: "Encrypted in your browser before upload; our storage holds only data it cannot read." },
-        { label: "Languages", state: "available", text: "English, Spanish, Russian, German and Chinese, for the website and the chat. English is the reference text." },
+        { label: "Languages", state: "available", text: "English, Spanish, Russian, German and Chinese, for the website and the chat. English is the reference text, and the legal pages are in English only." },
         { label: "Windows app", state: "partial", text: "An unsigned preview build. The web app is the supported client." },
-        { label: "iPhone and Android apps", state: "development", text: "Not yet submitted to the App Store or Google Play." },
+        { label: "iPhone and Android apps", state: "development", text: "Not yet submitted to the App Store or Google Play. Ledger Chat works in the phone's browser." },
       ],
     },
     { t: "h2", text: "How the documentation is organised" },
     {
       t: "defs",
       items: [
-        { term: "Getting started", text: "Accounts, sign in and the PIN screen, which is off unless the operator switches it on." },
+        { term: "Getting started", text: "Your account, ZKPassport, passkeys, devices and the PIN screen." },
         { term: "Ledger Chat", text: "Each feature of the messenger, what it does and what it reveals." },
-        { term: "Protocol", text: "The architecture, the encryption in use and the whitepaper." },
-        { term: "Security", text: "Our security model, the findings that are still open and how to report a new one." },
+        { term: "Protocol", text: "The architecture, the cryptography in use, zero knowledge and the whitepaper." },
+        { term: "Diagrams", text: "The same system drawn as flows: messages, payments, identity and security." },
+        { term: "Security", text: "Our security model, what each party can see, the open findings and how to report a new one." },
         { term: "Company and legal", text: "Who we are, how to reach us, and the terms and policies that apply." },
       ],
     },
@@ -77,56 +91,71 @@ export const quickstart: DocPage = {
   href: "/docs/quickstart",
   label: "Quick start",
   summary: "Go from nothing to your first private conversation in a few minutes.",
-  keywords: ["getting started", "setup", "first steps", "how to", "begin", "tutorial", "install", "download"],
-  updated: "2026-11-25",
+  keywords: ["getting started", "setup", "first steps", "how to", "begin", "tutorial", "install", "download", "zkpassport", "passkey"],
+  updated: "2026-11-29",
   blocks: [
     {
       t: "p",
-      text: "Ledger Chat runs in your browser. You do not need to install anything to start, and sending messages is free.",
+      text: "Ledger Chat runs in your browser, on a phone or a computer. You do not need to install it, and signing up, signing in and sending messages are free.",
     },
     { t: "h2", text: "Before you begin" },
     {
       t: "ul",
       items: [
-        "A recent version of Chrome, Edge, Firefox, Brave or Safari.",
-        "The **ZKPassport** app on your phone, with your passport or ID card added. The app reads the chip of the document.",
-        "A passkey: Face ID, a fingerprint or Windows Hello. Ledger Chat has no email or password sign in, and older accounts made with an Ethereum wallet keep signing in with it.",
+        "A recent version of Safari, Chrome, Edge, Firefox or Brave.",
+        "The **ZKPassport** app on your phone, from the App Store or Google Play, with your passport, national ID card or residence permit added. The document needs an NFC chip; the app reads it when you hold the phone against the document.",
+        "A device that can make a passkey: Face ID or Touch ID, a fingerprint on Android, Windows Hello, or a security key.",
         "About five minutes.",
       ],
     },
-    { t: "h2", text: "Set up your account" },
+    { t: "h2", text: "Create your account" },
     {
       t: "steps",
       items: [
         {
           title: "Open Ledger Chat",
-          text: "Go to [Ledger Chat](/chat). If you are not signed in, you are taken to the sign in page.",
-        },
-        {
-          title: "Create your account",
-          text: "Choose **Create my account with ZKPassport** and confirm with Face ID, a fingerprint or Windows Hello. If your older account is a wallet, open **My older account is a wallet** and sign the short message instead. Neither step costs anything or writes to the blockchain.",
+          text: "Go to [ledgerchat.org](/connect). The sign in page shows a code for ZKPassport, and on a phone a button that opens the app.",
         },
         {
           title: "Verify with ZKPassport",
-          text: "Ledger Chat shows a code, or a button on a phone. Scan it with the ZKPassport app, review the request and confirm with your face. When the proof is accepted, the page opens Ledger Chat by itself. Each person can hold one account.",
+          text: "Scan the code with the ZKPassport app, or tap the button on your phone. Review what Ledger Chat asks for, then confirm with your face: the app compares it with the photo stored in the chip. The proof is made on your phone.",
         },
         {
-          title: "Allow secure messaging",
-          text: "The first time, Ledger Chat asks for one more confirmation with your passkey or your wallet. It creates the keys that encrypt your messages, in your browser. They stay on your device.",
+          title: "Open your account with a passkey",
+          text: "Back on the page, confirm once with Face ID, a fingerprint or Windows Hello. This creates your passkey and your account the first time, and opens the same account every time after. Safari may ask for a second touch to finish setting up the passkey.",
+        },
+        {
+          title: "See your verified name",
+          text: "Your profile shows your given name and the initial of your surname with a gold tick. Everyone you talk to sees the same name. It comes from the document and cannot be edited.",
         },
         {
           title: "Start a conversation",
-          text: "Search for someone by wallet address or name, or scan their code. Your first message sets up an encrypted conversation between your two devices.",
+          text: "Search for someone by name or address, or scan their code. Your first message sets up an end to end encrypted conversation between your devices and theirs.",
         },
+      ],
+    },
+    {
+      t: "hint",
+      tone: "info",
+      title: "Nothing is paid and nothing is written to a blockchain",
+      text: "Creating an account, verifying with ZKPassport and signing in send no transaction and cost nothing. If anything asks you to pay or approve a transaction at these steps, stop: it is not Ledger Chat.",
+    },
+    { t: "h2", text: "Add your other devices" },
+    {
+      t: "ul",
+      items: [
+        "**A computer, from your phone:** on the computer choose **Use your phone**, and scan the code with the phone where you are signed in.",
+        "**A phone, from your computer:** on the computer open **Settings**, then **Linked devices**, and scan the code with the phone's camera.",
+        "**A device of its own:** verify with ZKPassport on it, then confirm the request on a device where you are already signed in. Both screens show the same pairing code.",
       ],
     },
     { t: "h2", text: "Next steps" },
     {
       t: "ul",
       items: [
+        "Read [Accounts and sign in](/docs/identity) to understand what keeps your account safe.",
         "Read [Messaging](/docs/ledger-chat) to see what is encrypted and how fallback messages are labelled.",
         "Join or create a [community](/docs/communities).",
-        "Link a second device from **Settings**, then **Linked devices**. See [Linked devices](/docs/devices).",
         "Choose your language from the language menu: English, Spanish, Russian, German or Chinese.",
       ],
     },
@@ -134,7 +163,7 @@ export const quickstart: DocPage = {
       t: "hint",
       tone: "warning",
       title: "Keep your account safe",
-      text: "Your passkey or your wallet is your account. We cannot reset it, and we will never ask for your recovery phrase. Anyone who asks for it is trying to take your account.",
+      text: "Your passkey is your account. Keep it in a passkey manager that backs it up, such as iCloud Keychain or Google Password Manager, and keep a second device linked. We cannot reset a passkey, and we will never ask you for a code, a recovery phrase or a passkey prompt by message or by call.",
     },
   ],
 };
@@ -143,67 +172,90 @@ export const identity: DocPage = {
   slug: "identity",
   href: "/docs/identity",
   label: "Accounts and sign in",
-  summary: "How a wallet becomes your account, how sessions work, and what happens if you lose access.",
-  keywords: ["wallet", "login", "log in", "sign in", "account", "recovery", "lost", "seed phrase", "siwe", "metamask", "email", "session", "did", "identity"],
-  updated: "2026-11-25",
+  summary: "How ZKPassport, your passkey and your devices make one account for one person, and what happens if you lose access.",
+  keywords: ["passkey", "zkpassport", "login", "log in", "sign in", "account", "recovery", "lost", "face id", "windows hello", "wallet", "siwe", "session", "identity", "gold tick", "verified"],
+  updated: "2026-11-29",
   blocks: [
     {
       t: "p",
-      text: "Your Humanity Ledger account is an Ethereum address. It comes from a passkey (Face ID, a fingerprint or Windows Hello) or from a wallet you already hold. There is no username and no password. To sign in, you prove that you control the address by signing a message: the passkey does it after a biometric check, a wallet asks you to sign.",
+      text: "A Ledger Chat account has two parts that are deliberately kept apart. **Who you are** is proved with ZKPassport, once, and turned into two keyed fingerprints that let the server refuse a second account for the same person. **What opens your account** is a passkey on your device. The server never holds your document, and it never holds a key that could open your account or read your messages.",
     },
-    {
-      t: "hint",
-      tone: "info",
-      title: "One person, one account",
-      text: "Every account also passes ZKPassport once, right after its first sign in: a proof from the chip of a passport or ID card with a live face match, made on your phone. Ledger Chat keeps two keyed fingerprints to refuse a second account, never the document. Until then the app stays closed to that account.",
-    },
-    { t: "h2", text: "Signing in with a wallet" },
+    { t: "h2", text: "One person, one account: ZKPassport" },
     {
       t: "p",
-      text: "We use **Sign in with Ethereum**, the standard defined in [EIP-4361](https://eips.ethereum.org/EIPS/eip-4361). It works with any wallet that can sign a plain text message.",
+      text: "[ZKPassport](https://zkpassport.id) is an open source identity protocol. In May 2026 Aztec Labs acquired Obsidion, the company behind it, and the protocol remains open source. Its app reads the NFC chip of a passport, national ID card or residence permit, checks the issuing state's signature on the chip, compares your face with the photo stored in it, and produces a zero knowledge proof on your phone. Ledger Chat checks that proof on its server before anything is trusted.",
+    },
+    {
+      t: "table",
+      head: ["What Ledger Chat receives", "What it does with it"],
+      strongFirst: true,
+      rows: [
+        ["That the document is genuine and the face matched", "Checked once, with the proof. A failed face match is refused."],
+        ["A unique identifier of the document, scoped to ledgerchat.org", "Turned into a keyed fingerprint (HMAC with a server secret) and kept, so the same document cannot open a second account."],
+        ["Your given name, surname and date of birth", "Used only while the proof is checked, to make a second keyed fingerprint of the person, so a second document of the same person is refused too. Only the given name and the initial of the surname are kept, for the gold tick."],
+        ["Your nationality", "Shown on your own identity card in Settings, kept encrypted on your device only. The server does not store it."],
+      ],
+    },
+    {
+      t: "p",
+      text: "The proof is bound to a single use request: a random value issued by the server for this browser, which expires after ten minutes. A proof cannot be replayed for another request or another account.",
+    },
+    { t: "h2", text: "Your account: a passkey" },
+    {
+      t: "p",
+      text: "A passkey is a key pair made and kept by your device or your passkey manager, unlocked with Face ID, a fingerprint, Windows Hello or a security key. Ledger Chat uses the passkey's **PRF** extension, which returns a secret only after your biometric check. Your account key is derived from that secret on your device, and the address of your account comes from that key.",
     },
     {
       t: "steps",
       items: [
-        { title: "Your browser asks for a nonce", text: "Our server returns a random value that can be used once. It is stored in a short lived cookie." },
-        { title: "Your wallet shows the message", text: "The message names this website, your address, the nonce and the time. Read it before you sign: a message for another site should never be signed here." },
-        { title: "You sign", text: "Your wallet signs the message with your private key. The key never leaves the wallet." },
-        { title: "Our server checks the signature", text: "The server recovers the address from the signature, checks that the nonce and the domain match, and starts a session." },
+        { title: "You verify with ZKPassport", text: "The server checks the proof and keeps the two fingerprints on your request for up to thirty minutes." },
+        { title: "You touch your passkey", text: "Your device derives your account key and signs a sign in message in the [EIP-4361](https://eips.ethereum.org/EIPS/eip-4361) format, with a single use value from the server. Nothing leaves the device except the signature." },
+        { title: "The server opens a session", text: "It checks the signature, the domain and the single use value, then binds your verified person to your account. The session lives in a cookie that scripts on the page cannot read, for seven days or until you sign out." },
       ],
     },
     {
       t: "hint",
       tone: "info",
-      text: "Signing in costs nothing and sends no transaction. If your wallet asks you to approve a transaction or pay a fee at this step, stop: that is not our sign in.",
+      title: "Your passkey must open the same account every time",
+      text: "If you come back and your passkey opens a different address from the one your person is bound to, Ledger Chat does not create a second, empty account. It offers to add this device to your existing account instead.",
     },
-    { t: "h2", text: "Signing in from your phone" },
+    { t: "h2", text: "Several devices" },
     {
       t: "p",
-      text: "On a computer you can sign in without a browser wallet: choose **Use your phone** on the sign in page and scan the code with a phone where you are already signed in. The code works once and expires after four minutes. See [Linked devices](/docs/devices).",
+      text: "A passkey made with Windows Hello does not reach an iPhone, and a passkey in iCloud Keychain does not reach Windows. Ledger Chat therefore lets a device that already holds your account hand the account key to a new device, sealed so that only that device can open it:",
+    },
+    {
+      t: "steps",
+      items: [
+        { title: "The new device asks", text: "It creates its own passkey and a temporary key pair, and opens a request that lives fifteen minutes. A request is opened either with a fresh ZKPassport proof of the same document, or with a single use code shown on your computer." },
+        { title: "Both screens show a pairing code", text: "The code is derived from the new device's public key. If it differs between the screens, someone is in the middle: refuse the request." },
+        { title: "Your other device confirms", text: "It asks for its own passkey, then seals the account key to the new device with ECDH, HKDF-SHA-256 and AES-256-GCM. The server relays public keys and ciphertext only." },
+        { title: "The new device keeps it", text: "It wraps the account key under its own passkey. From then on, its Face ID or fingerprint opens the same account, with the same address and balances." },
+      ],
     },
     {
       t: "p",
-      text: "There is no email or password sign in. Email sign in was removed; its old routes answer 410 Gone.",
+      text: "If the device that holds your account is signed out or closed, the request waits. Sign in there, keep Ledger Chat open, and confirm. A notification is sent to that device when push notifications are set up. See [Linked devices](/docs/devices).",
     },
-    { t: "h2", text: "Sessions" },
+    { t: "h2", text: "Accounts created with a wallet" },
+    {
+      t: "p",
+      text: "Before 29 November 2026 an account could be an Ethereum wallet. Those accounts keep working: the sign in page has a separate link for them, they sign the same EIP-4361 message with the wallet, and they still verify with ZKPassport. Their balances stay where they are. A wallet account cannot yet be opened with a passkey, because its key is held by the wallet and not by Ledger Chat.",
+    },
+    { t: "h2", text: "If you lose access" },
     {
       t: "ul",
       items: [
-        "A session is stored in a cookie that scripts on the page cannot read.",
-        "It lasts seven days, or until you sign out.",
-        "Our servers never take your identity from anything the browser sends except that cookie. A header or a parameter claiming to be your address is discarded.",
+        "**You lose one device.** Open your account on another device that holds it, and add a new device from there.",
+        "**You lose every device but your passkey is synced.** A passkey kept in iCloud Keychain, Google Password Manager or another passkey manager comes back on a new device signed in to the same manager, and opens the same account.",
+        "**You lose every device and the passkey.** Nobody can open the account again, including us: the key that opens it was never on our servers. Because each person can hold one account, ZKPassport will also refuse a new account for the same document. Contact us if this happens; a recovery path for this case is not yet available.",
       ],
-    },
-    { t: "h2", text: "If you lose your wallet" },
-    {
-      t: "p",
-      text: "Nobody, including us, can recover a wallet for you. If you lose your recovery phrase you lose the account. Conversations stored on a device you still have can be read there, but you cannot sign in again with the lost address.",
     },
     {
       t: "hint",
       tone: "danger",
-      title: "We will never ask for your recovery phrase",
-      text: "Not by email, not in a chat, not on a call. Anyone asking for it is attempting to steal your account.",
+      title: "We will never ask you for a code or a passkey prompt",
+      text: "Not by email, not in a chat, not on a call. A pairing code is only ever compared between your own two screens. Anyone asking you to read one out, or to approve a request you did not start, is trying to take your account.",
     },
   ],
 };
@@ -213,16 +265,16 @@ export const pin: DocPage = {
   href: "/docs/pin",
   label: "Your PIN",
   summary: "What the six digit PIN protects, how it is stored, and what to do if you forget it.",
-  keywords: ["pin", "enclave", "lock", "passcode", "code", "locked out", "forgot pin", "reset pin", "attempts"],
-  updated: "2026-11-25",
+  keywords: ["pin", "enclave", "lock", "passcode", "code", "locked out", "forgot pin", "reset pin", "attempts", "app lock"],
+  updated: "2026-11-29",
   blocks: [
     {
       t: "p",
-      text: "**Since 11 November 2026 Ledger Chat does not ask for the PIN, and does not ask you to create one.** It was stopping people from getting in, and it is only a lock in front of the screen. You still sign in with your wallet. The PIN screen comes back only if the operator switches it on (`NEXT_PUBLIC_ENCLAVE_PIN_LOCK=on`); it is off on ledgerchat.org. The rest of this page describes the PIN screen for when it returns.",
+      text: "**Ledger Chat does not ask you to create a PIN.** Your account is opened with a passkey. The PIN screen is a lock in front of the app that the operator can switch on (`NEXT_PUBLIC_ENCLAVE_PIN_LOCK=on`); it is off on ledgerchat.org. When it is on, you create a PIN and the **App lock** setting asks for it each time Ledger Chat opens. The rest of this page describes the PIN for when it is on.",
     },
     {
       t: "p",
-      text: "When it is on, Ledger Chat asks for a six digit PIN when you open it. The PIN stops someone who picks up a device where you are signed in, such as a shared or unattended computer, from opening your conversations in the app.",
+      text: "The PIN stops someone who picks up a device where you are signed in, such as a shared or unattended computer, from opening your conversations in the app.",
     },
     { t: "h2", text: "What the PIN does and does not do" },
     {
@@ -232,7 +284,7 @@ export const pin: DocPage = {
       rows: [
         ["Unlocks Ledger Chat", "You enter it when you open Ledger Chat on a device, before any conversation is shown."],
         ["Does not encrypt messages", "Message encryption comes from the XMTP keys on your device. The PIN is a lock in front of the app, not a key to your messages."],
-        ["Does not replace your wallet", "Your wallet is still your account. The PIN cannot be used to sign in on a new device."],
+        ["Does not replace your passkey", "Your passkey is still your account. The PIN cannot be used to sign in on a new device."],
         ["Is not a substitute for locking your device", "Someone with technical skill and access to your unlocked computer can read data the browser has stored, with or without the PIN. Lock your device when you leave it."],
       ],
     },
@@ -253,7 +305,7 @@ export const pin: DocPage = {
     { t: "h2", text: "If you forget your PIN" },
     {
       t: "p",
-      text: "Wait for the lock to expire and try again carefully. A recovery flow that confirms your identity by email is being built; until it is available, contact us at [humanityledger@icloud.com](mailto:humanityledger@icloud.com) from the address linked to your account.",
+      text: "Wait for the lock to expire and try again carefully. If you cannot remember it, contact us at [humanityledger@icloud.com](mailto:humanityledger@icloud.com) from Ledger Chat or from the address you used with us before.",
     },
     {
       t: "hint",
