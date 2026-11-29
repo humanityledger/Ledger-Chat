@@ -34,7 +34,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { BarChart3, Copy, CornerUpRight, Forward, Images, MessageCircle, Mic, Paperclip, Pin, Search, SmilePlus, Square, Users, Wallet, X } from 'lucide-react';
+import { BarChart3, BookOpen, Copy, CornerUpRight, Forward, Images, MessageCircle, Mic, Paperclip, Pin, Search, SmilePlus, Square, Users, Wallet, X } from 'lucide-react';
 import { QUICK_REACTIONS, encodeReaction, encodeReply, encodeUnreact, plainSnippet, searchPosts, tallyReactions, unwrap } from '@/lib/communities/interactions';
 import { recordTiming } from '@/lib/perf/client-timings';
 import { CommunityMediaSheet } from '@/components/communities/CommunityMediaSheet';
@@ -182,6 +182,9 @@ export function shortWallet(a?: string | null): string {
 }
 
 /** Who wrote a post: your saved name for them, else their Ledger Chat name, else their wallet. */
+// The article editor (with KaTeX) loads only when someone writes one.
+const ArticleEditor = React.lazy(() => import('@/components/chat/article/ArticleEditor'));
+
 export function authorLabel(p: ReaderPost, me: string, nameFor?: (address: string) => string | undefined): { name: string; wallet: string; mine: boolean } {
   const addr = (p.authorAddress || '').toLowerCase();
   const wallet = shortWallet(addr);
@@ -241,6 +244,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   const [openMember, setOpenMember] = useState<string | null>(null);
   const [panel, setPanel] = useState<'media' | 'members' | null>(null);
   const [pollOpen, setPollOpen] = useState(false);
+  const [articleOpen, setArticleOpen] = useState(false);
   const [attaching, setAttaching] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
   const filePick = useRef<HTMLInputElement>(null);
@@ -1005,6 +1009,11 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
           onChanged={() => { setPeopleKey((k) => k + 1); fetchCommunity(); }}
         />
       )}
+      {articleOpen && (
+        <React.Suspense fallback={null}>
+          <ArticleEditor draftKey={`community:${communityId}`} onClose={() => setArticleOpen(false)} onSend={(message) => { void submit(message); return true; }} />
+        </React.Suspense>
+      )}
       {pollOpen && mlsGroup && (
         <PollComposer onClose={() => setPollOpen(false)} onSend={(encoded) => { setPollOpen(false); void submit(encoded); }} />
       )}
@@ -1254,6 +1263,9 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                 </button>
                 <button type="button" onClick={() => { if (allowed('poll')) setPollOpen(true); }} className={`${btn} lg-pill px-3 rounded-full`} style={{ color: INK }} aria-label={tr("Create a poll")} title={tr("Create a poll")}>
                   <BarChart3 size={21} strokeWidth={1.9} aria-hidden="true" />
+                </button>
+                <button type="button" onClick={() => setArticleOpen(true)} className={`${btn} lg-pill px-3 rounded-full`} style={{ color: INK }} aria-label={tr("Write an article")} title={tr("Write an article")}>
+                  <BookOpen size={21} strokeWidth={1.9} aria-hidden="true" />
                 </button>
                 {attaching && <span className="text-[14px] truncate" style={{ color: INK_SOFT }} role="status">{attaching}</span>}
               </>

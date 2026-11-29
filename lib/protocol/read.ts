@@ -199,15 +199,20 @@ export async function readSnapshot(): Promise<Snapshot> {
           return { ok: false, error: 'the node answered an unexpected shape' };
         }
         const identity = identifyNode(info);
+        // 29 Nov 2026: Aztec moved the Alpha nodes to 6.1.0 while this build pins 6.0.0, and every figure
+        // turned red ("Mismatch", "Node unreachable") although the rollup, the chain and the contracts were
+        // the same. The node's software version does not change the protocol (the wallet already lets it
+        // through: lib/aztec/wallet/client.ts), so it is reported as a note, not as drift.
         const drift =
           identity.network !== 'mainnet'
             ? [`L1 chain ${l1ChainId} is not Ethereum mainnet`]
-            : identity.drift.map((d) => `${d.field} ${d.actual} (expected ${d.expected})`);
+            : identity.drift.filter((d) => d.field !== 'nodeVersion').map((d) => `${d.field} ${d.actual} (expected ${d.expected})`);
+        const versionNote = identity.drift.find((d) => d.field === 'nodeVersion');
         const portal = info?.l1ContractAddresses?.feeJuicePortalAddress;
         if (typeof portal === 'string' && portal.toLowerCase() !== PINS.l1.feeJuicePortal.toLowerCase()) {
           drift.push(`feeJuicePortal ${portal} (expected ${PINS.l1.feeJuicePortal})`);
         }
-        return { ok: true, blockNumber, nodeVersion: info.nodeVersion, l1ChainId, rollupVersion, drift };
+        return { ok: true, blockNumber, nodeVersion: info.nodeVersion, l1ChainId, rollupVersion, drift, ...(versionNote ? { builtFor: versionNote.expected } : {}) };
       } catch (e) {
         return { ok: false, error: e instanceof Error ? e.message : 'read failed' };
       }
