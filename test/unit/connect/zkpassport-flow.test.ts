@@ -36,7 +36,7 @@ describe('ZKPassport flow fixes (29 Nov 2026)', () => {
   it('a page back from the ZKPassport app resumes the request and never shows Start again by mistake', () => {
     const src = read('components/connect/PersonhoodVerify.tsx');
     expect(src).toContain('savedFresh');
-    expect(src).toMatch(/if \(st\?\.verified\) \{ window\.clearInterval\(id\); void enter\(st\.wallet\); \}/);
+    expect(src).toMatch(/if \(doneFor\(st\)\) \{ window\.clearInterval\(id\); void enter\(st\.wallet\); \}/);
     expect(src).toContain("t('Opening Ledger Chat in {n} s.'");
   });
 });

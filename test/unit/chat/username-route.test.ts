@@ -49,6 +49,8 @@ const db = vi.hoisted(() => {
 vi.mock('@/lib/prisma', () => ({ prisma: db.prisma }));
 vi.mock('@/lib/security/verifiedCaller', () => ({ getVerifiedCaller: async () => db.caller.current || null }));
 vi.mock('@/lib/security/rateLimiter', () => ({ checkRateLimit: async () => ({ allowed: true }) }));
+// Usernames need a ZKPassport-verified account (29 Nov 2026); the accounts in these tests are.
+vi.mock('@/lib/personhood/store', () => ({ bindingForWallet: async () => ({ createdAt: new Date(0), displayName: null }) }));
 
 import { DELETE, GET, POST, PUT } from '@/app/api/chat/username/route';
 import { GET as LOOKUP } from '@/app/api/chat/username/lookup/route';

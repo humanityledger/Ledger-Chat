@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { prisma, prismaRead } from '@/lib/prisma';
 import { z } from 'zod';
+import { bindingForWallet } from '@/lib/personhood/store';
 import { validateSecureRequest } from '@/lib/security/premium-security';
 import { safeRedisGet, safeRedisSet } from '@/lib/redis';
 import { isR2Enabled, parseAvatarDataUrl, putAvatarObject } from '@/lib/storage/chat-attachment-store';
@@ -88,6 +89,11 @@ export async function GET(req: NextRequest) {
 
     if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 });
 
+    // The verified name wins over any name saved before verification (29 Nov 2026).
+    const vb = await bindingForWallet(addrLower).catch(() => null);
+    if (vb?.displayName) user = { ...user, displayName: vb.displayName };
+    if (vb) user = { ...user, verified: true };
+
     // Strip private fields if not owner
     if (!isOwner) {
         delete user.id;
@@ -123,7 +129,7 @@ export async function PUT(req: NextRequest) {
     const result = updateProfileSchema.safeParse(body);
     if (!result.success) return NextResponse.json({ error: 'Invalid payload', details: result.error.format() }, { status: 400 });
 
-    const { walletAddress, displayName, chatName, avatarUrl, bio, theme, currency, language, displayUnit, gasPreset, mevProtection, stealthMode } = result.data;
+    const { walletAddress, displayName: requestedDisplayName, chatName, avatarUrl, bio, theme, currency, language, displayUnit, gasPreset, mevProtection, stealthMode } = result.data;
 
     let authorizedUserId = validation.userId.toLowerCase();
     
@@ -142,6 +148,11 @@ export async function PUT(req: NextRequest) {
     if (authorizedUserId !== addrLower) {
         return NextResponse.json({ error: 'Forbidden: You can only modify your own profile.' }, { status: 403 });
     }
+
+    // 29 Nov 2026: an account verified with ZKPassport is named by its document (given name + surname
+    // initial, lib/personhood/keys.ts verifiedDisplayName). Whatever the request says, that name stays.
+    const verifiedName = (await bindingForWallet(addrLower).catch(() => null))?.displayName ?? null;
+    const displayName = verifiedName ?? requestedDisplayName;
 
     const storedAvatarUrl = await resolveStoredAvatarUrl(avatarUrl);
 

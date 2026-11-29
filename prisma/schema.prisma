@@ -432,6 +432,8 @@ model PersonhoodBinding {
   personKey String?  @unique // 64 hex; null when the name has a single token
   method    String   @default("zkpassport")
   facematch Boolean  @default(true)
+  /// Shown with the gold tick: given name + surname initial ("Stefan C."), from the proof, never editable.
+  displayName String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -448,6 +450,7 @@ model PersonhoodChallenge {
   personKey  String?
   verifiedAt DateTime?
   claimedAt  DateTime?
+  displayName String?
   createdAt  DateTime  @default(now())
 
   @@index([wallet])

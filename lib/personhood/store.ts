@@ -12,10 +12,14 @@ import { maskWallet } from './keys';
 
 const db = prisma as any;
 
-export type BindingRow = { wallet: string; docKey: string; personKey: string | null; createdAt: Date };
+export type BindingRow = { wallet: string; docKey: string; personKey: string | null; displayName?: string | null; createdAt: Date };
 
 export async function bindingForWallet(wallet: string): Promise<BindingRow | null> {
-  return (await db.personhoodBinding.findUnique({ where: { wallet: wallet.toLowerCase() } }).catch(() => null)) ?? null;
+  try {
+    return (await db.personhoodBinding.findUnique({ where: { wallet: wallet.toLowerCase() } })) ?? null;
+  } catch {
+    return null; // fail closed: callers treat "no binding" as not verified
+  }
 }
 
 export type ChallengeRow = { nonce: string; wallet: string | null };
@@ -44,12 +48,12 @@ export async function consumeChallenge(nonce: string): Promise<ChallengeRow | nu
 }
 
 /** Signed out: the verified fingerprints wait on the request until the account is opened. */
-export async function markVerified(nonce: string, docKey: string, personKey: string | null): Promise<void> {
-  await db.personhoodChallenge.update({ where: { nonce }, data: { docKey, personKey, verifiedAt: new Date() } });
+export async function markVerified(nonce: string, docKey: string, personKey: string | null, displayName: string | null = null): Promise<void> {
+  await db.personhoodChallenge.update({ where: { nonce }, data: { docKey, personKey, displayName, verifiedAt: new Date() } });
 }
 
 /** The account opened in the same browser claims a verified request, once, within the request's lifetime. */
-export async function claimChallenge(nonce: string): Promise<{ docKey: string; personKey: string | null } | null> {
+export async function claimChallenge(nonce: string): Promise<{ docKey: string; personKey: string | null; displayName: string | null } | null> {
   if (!/^hlp1-[0-9a-f]{32}$/.test(nonce)) return null;
   const res = await db.personhoodChallenge.updateMany({
     where: { nonce, wallet: null, claimedAt: null, verifiedAt: { gt: new Date(Date.now() - PERSONHOOD_CHALLENGE_TTL_MS) } },
@@ -58,7 +62,7 @@ export async function claimChallenge(nonce: string): Promise<{ docKey: string; p
   if (Number(res?.count ?? 0) !== 1) return null;
   const row = await db.personhoodChallenge.findUnique({ where: { nonce } });
   await db.personhoodChallenge.delete({ where: { nonce } }).catch(() => {});
-  return row?.docKey ? { docKey: row.docKey, personKey: row.personKey ?? null } : null;
+  return row?.docKey ? { docKey: row.docKey, personKey: row.personKey ?? null, displayName: row.displayName ?? null } : null;
 }
 
 /** The account a document or person already holds, if any (sign-in: a returning person). */
@@ -72,7 +76,7 @@ export type BindOutcome =
   | { ok: true; already: boolean }
   | { ok: false; code: 'DOCUMENT_TAKEN' | 'PERSON_TAKEN' | 'WALLET_TAKEN'; otherWallet?: string };
 
-export async function bindPerson(wallet: string, docKey: string, personKey: string | null): Promise<BindOutcome> {
+export async function bindPerson(wallet: string, docKey: string, personKey: string | null, displayName: string | null = null): Promise<BindOutcome> {
   const w = wallet.toLowerCase();
   const or: any[] = [{ wallet: w }, { docKey }];
   if (personKey) or.push({ personKey });
@@ -81,6 +85,10 @@ export async function bindPerson(wallet: string, docKey: string, personKey: stri
   if (mine) {
     // This wallet already belongs to a person: the same person again is fine, anyone else is not.
     const same = mine.docKey === docKey || (personKey !== null && mine.personKey === personKey);
+    // Accounts verified before the name was kept get it the next time they scan; it never changes after.
+    if (same && displayName && !mine.displayName) {
+      await db.personhoodBinding.update({ where: { wallet: w }, data: { displayName } }).catch(() => {});
+    }
     return same ? { ok: true, already: true } : { ok: false, code: 'WALLET_TAKEN' };
   }
   const byDoc = rows.find((r) => r.docKey === docKey);
@@ -90,7 +98,7 @@ export async function bindPerson(wallet: string, docKey: string, personKey: stri
   // not learn anything about the first one's account (29 Nov 2026 review).
   if (byPerson) return { ok: false, code: 'PERSON_TAKEN' };
   try {
-    await db.personhoodBinding.create({ data: { wallet: w, docKey, personKey, method: 'zkpassport', facematch: true } });
+    await db.personhoodBinding.create({ data: { wallet: w, docKey, personKey, displayName, method: 'zkpassport', facematch: true } });
   } catch (e: any) {
     // P2002: a parallel request registered the same document, person or wallet first.
     if (e?.code === 'P2002') return { ok: false, code: 'DOCUMENT_TAKEN' };
@@ -98,4 +106,16 @@ export async function bindPerson(wallet: string, docKey: string, personKey: stri
   }
   await db.user?.updateMany?.({ where: { walletAddress: { equals: w, mode: 'insensitive' } }, data: { isZkVerified: true } }).catch(() => {});
   return { ok: true, already: false };
+}
+
+
+/** Verified names for a set of accounts (the gold tick). Only accounts that passed ZKPassport appear. */
+export async function verifiedNames(wallets: string[]): Promise<Record<string, string | null>> {
+  const list = Array.from(new Set(wallets.map((w) => w.toLowerCase()).filter((w) => /^0x[0-9a-f]{40}$/.test(w)))).slice(0, 200);
+  if (list.length === 0) return {};
+  const rows: Array<{ wallet: string; displayName: string | null }> =
+    (await db.personhoodBinding.findMany({ where: { wallet: { in: list } }, select: { wallet: true, displayName: true } }).catch(() => [])) ?? [];
+  const out: Record<string, string | null> = {};
+  for (const r of rows) out[r.wallet] = r.displayName ?? null;
+  return out;
 }

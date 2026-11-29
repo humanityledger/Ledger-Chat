@@ -17,7 +17,11 @@ export async function GET(req: NextRequest) {
   const wallet = await resolveVerifiedCaller(req);
   if (!wallet) return NextResponse.json({ error: 'Authentication required.' }, { status: 401, headers: NO_STORE });
   const row = await bindingForWallet(wallet);
-  const body: PersonhoodStatus = { required: personhoodRequired(), verified: !!row, since: row ? new Date(row.createdAt).toISOString() : null, wallet };
+  const body: PersonhoodStatus = {
+    required: personhoodRequired(), verified: !!row, since: row ? new Date(row.createdAt).toISOString() : null, wallet,
+    // The gold-tick name (given name + surname initial); missing on accounts verified before it was kept.
+    name: row?.displayName ?? null, needsName: !!row && !row.displayName,
+  };
   const res = NextResponse.json(body, { headers: NO_STORE });
   await applyPersonhoodPass(res, wallet, !!row);
   return res;

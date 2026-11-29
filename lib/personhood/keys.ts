@@ -60,3 +60,23 @@ export function maskWallet(w: string): string {
   const s = String(w || '').toLowerCase();
   return /^0x[0-9a-f]{40}$/.test(s) ? `${s.slice(0, 6)}…${s.slice(-4)}` : '';
 }
+
+
+/**
+ * The verified name shown to everyone with the gold tick (29 Nov 2026): the first given name and the
+ * initial of the surname, as the document has them, in title case: "STEFAN ANDREI" + "CIRISANU" ->
+ * "Stefan C.". Computed on the server from the verified proof only; the person cannot edit it.
+ */
+export function verifiedDisplayName(firstname: string | null | undefined, lastname: string | null | undefined): string | null {
+  const clean = (v: string | null | undefined) => String(v ?? '').replace(/[<]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const given = clean(firstname).split(' ')[0] || '';
+  const surname = clean(lastname);
+  if (!given || given.length > 40) return null;
+  const titled = given
+    .toLocaleLowerCase('en-US')
+    .split(/([-'’])/)
+    .map((part) => (/^[-'’]$/.test(part) ? part : part.charAt(0).toLocaleUpperCase('en-US') + part.slice(1)))
+    .join('');
+  const initial = surname ? surname.charAt(0).toLocaleUpperCase('en-US') : '';
+  return initial ? `${titled} ${initial}.` : titled;
+}

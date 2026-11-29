@@ -135,10 +135,10 @@ describe('wiring', () => {
     expect(r.calls).toContain(`bind:custom_data=hlp1-${'b'.repeat(32)}`);
     const verify = read('app/api/personhood/verify/route.ts');
     expect(verify).toContain('req.cookies.get(PERSONHOOD_NONCE_COOKIE)?.value !== nonce');
-    expect(verify).toMatch(/if \(!wallet\) \{[\s\S]{0,300}markVerified\(nonce, dKey, pKey\)/);
+    expect(verify).toMatch(/if \(!wallet\) \{[\s\S]{0,300}markVerified\(nonce, dKey, pKey, shown\)/);
     const claim = read('app/api/personhood/claim/route.ts');
     expect(claim).toContain('resolveVerifiedCaller');
-    expect(claim).toMatch(/claimChallenge\(nonce\)[\s\S]{0,200}bindPerson\(wallet, keys\.docKey, keys\.personKey\)/);
+    expect(claim).toMatch(/claimChallenge\(nonce\)[\s\S]{0,200}bindPerson\(wallet, keys\.docKey, keys\.personKey, keys\.displayName\)/);
     const mw = read('middleware.ts');
     expect(mw).toContain("'/api/personhood/challenge',");
     expect(mw).toContain("'/api/personhood/verify',");

@@ -58,9 +58,19 @@ Open without the pass: `/verify`, `/connect`, `/api/personhood/*`, sign-in and s
 
 ## What Ledger Chat stores
 
-Two 64-hex fingerprints per account and the wallet. Never the name, birth date, document number,
-photo or nationality: on the server those exist only in the memory of the verify request (the
-person's own device keeps its encrypted identity card, see above). Without
+Two 64-hex fingerprints per account, the wallet, and since 29 Nov 2026 the verified display name
+shown to everyone with the gold tick: the first given name and the initial of the surname
+(`PersonhoodBinding.displayName`, e.g. "Stefan C.", set by the server from the proof and never
+editable; `/api/user/profile` forces it as the profile name). Never the full surname, birth date,
+document number, photo or nationality: on the server those exist only in the memory of the verify
+request (the person's own device keeps its encrypted identity card, see above). Accounts verified
+before the name was kept get it with one more scan (`/connect?verify=1&name=1`).
+
+Gold tick: `GET /api/personhood/names?a=…` (signed in) answers which addresses are verified and
+their names; `components/personhood/GoldTick.tsx` draws it next to the name in the chat list, the
+chat header and Settings. Usernames (`/api/chat/username` PUT) require a verified account;
+`scripts/release-unverified-usernames.mjs` frees those held by unverified accounts (dry run unless
+`--apply`). Without
 `PERSONHOOD_ID_SECRET` the fingerprints cannot be tested against guesses. Nothing is written on-chain.
 
 ## Switches

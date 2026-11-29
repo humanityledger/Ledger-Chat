@@ -158,6 +158,8 @@ import { coldContactDecision, quarantinePeer, setAdmittedPeers } from '@/lib/g8/
 import { compareChats, newerLastAt, orderChats } from '@/lib/chat/chat-order';
 import { isPasskeySession, signWithPasskey } from '@/lib/g8/passkeyAccount';
 import { IdentityWelcome } from '@/components/personhood/IdentityWelcome';
+import { GoldTick } from '@/components/personhood/GoldTick';
+import { prefetchVerifiedNames, useVerifiedNamesVersion, verifiedNameOf } from '@/lib/personhood/verified-names';
 
 /** Per-message stream logs cost main-thread time on busy accounts: off unless asked for. */
 const STREAM_DEBUG = typeof window !== 'undefined' && (() => { try { return window.localStorage.getItem('hl_debug_stream') === '1'; } catch { return false; } })();
@@ -657,6 +659,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   }, [isMounted, address, client]);
 
   const [conversations, setConversations] = useState<ConversationMeta[]>([]);
+  // Gold tick (29 Nov 2026): verified names of the people in the list, re-rendered as they arrive.
+  const verifiedNamesVersion = useVerifiedNamesVersion();
+  useEffect(() => { prefetchVerifiedNames(conversations.map((c) => c.peerAddress)); }, [conversations]);
   // Read by effects that must not re-run whenever the list changes.
   const conversationsRef = useRef<ConversationMeta[]>([]);
   conversationsRef.current = conversations;
@@ -819,6 +824,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const getDisplayName = useCallback((peerAddr: string) => {
     if (!peerAddr) return 'Unknown Peer';
     const lower = peerAddr.toLowerCase();
+    // A person verified with ZKPassport is always shown with the name of their document (given name +
+    // surname initial), whatever nickname is saved for them.
+    const verified = verifiedNameOf(lower);
+    if (verified) return verified;
     const c = localContacts.find(c => c.peerAddress.toLowerCase() === lower);
     if (c?.name && !c.name.startsWith('0x') && !c.name.includes('…')) return c.name;
     if (profileNames[lower]) return profileNames[lower];
@@ -837,7 +846,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
     if (c?.name && !c.name.startsWith('0x')) return c.name;
     return shortAddr(peerAddr);
-  }, [localContacts, profileNames]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [localContacts, profileNames, verifiedNamesVersion]);
+
+  useEffect(() => { prefetchVerifiedNames([activePeer, address]); }, [activePeer, address]);
 
   // Auto-resolve remote user profile display name
   useEffect(() => {
@@ -5711,6 +5723,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             if (typeof content === 'string' && content.startsWith('__TYPING__')) {
               // Our own typing on another device is not "the peer is typing".
               if (!fromPeer) continue;
+              // Typing indicators off: neither sent nor shown (as in Signal and WhatsApp).
+              if (ledgerSettings?.typing_indicators === false) continue;
               const sender = (msg.senderAddress || 'peer').toLowerCase();
               setTypingPeers(prev => (prev.has(sender) ? prev : new Set(prev).add(sender)));
               // One timer per sender, restarted by each signal (one every TYPING_SIGNAL_EVERY_MS while typing):
@@ -8080,7 +8094,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               const pinnedHere = pinnedPeers.has(conv.peerAddress.toLowerCase());
               const sectionLabel = !anyPinned ? null : i === 0 && pinnedHere ? 'Pinned' : (!pinnedHere && (i === 0 || pinnedPeers.has(list[i - 1].peerAddress.toLowerCase()))) ? 'Chats' : null;
               const contactName = resolveContactName(effectiveAddress, conv.peerAddress);
-              const displayLabel = contactName || shortAddr(conv.peerAddress);
+              const verifiedName = verifiedNameOf(conv.peerAddress);
+              const displayLabel = verifiedName || contactName || shortAddr(conv.peerAddress);
               const isPinned = pinnedPeers.has(conv.peerAddress.toLowerCase());
               const isMuted = mutedPeers.has(conv.peerAddress.toLowerCase());
               return (
@@ -8121,6 +8136,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                         <div className="flex items-center justify-between gap-1 mb-0.5">
                           <div className="flex items-center gap-1.5 min-w-0">
                             <p className={`text-[15px] font-semibold truncate ${isMuted ? 'text-[#a3a9b4]' : 'text-[#15171c]'}`}>{displayLabel}</p>
+                            {typeof verifiedName === 'string' ? <GoldTick size={15} /> : null}
                             {isMuted && <BellOff size={13} strokeWidth={1.9} className="text-[#a3a9b4] shrink-0" aria-label={tr("Muted")} />}
                             {isPinned && <Pin size={12} strokeWidth={2} className="text-[#a3a9b4] shrink-0 rotate-45" aria-label={tr("Pinned")} />}
                           </div>
@@ -8353,6 +8369,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   <div className="flex flex-col min-w-0">
                     <span className="text-[16px] font-semibold tracking-[-0.01em] text-[#15171c] flex items-center gap-1.5 truncate">
                       <span className="truncate">{getDisplayName(activePeer!)}</span>
+                      {typeof verifiedNameOf(activePeer) === 'string' ? <GoldTick size={16} /> : null}
                       {ledgerSettings?.disappearing_messages && ledgerSettings?.disappearing_messages !== 'off' && (
                         <Timer size={13} strokeWidth={2} className="text-[#727a88] shrink-0" aria-label={tr("Disappearing messages on")} />
                       )}

@@ -5200,7 +5200,6 @@
  "Method": "Способ",
  "Opening Ledger Chat in {n} s.": "Ledger Chat откроется через {n} с.",
  "Ledger Chat could not check the proof from ZKPassport. Start again; if it happens again, send us the detail below.": "Ledger Chat не смог проверить доказательство ZKPassport. Начните заново; если повторится, пришлите нам подробности ниже.",
- "You sign in by scanning your passport or ID card with the ZKPassport app. Ledger Chat receives a proof, not a copy of your document, and stores no name or date of birth.": "Вы входите, отсканировав паспорт или удостоверение личности в приложении ZKPassport. Ledger Chat получает доказательство, а не копию документа, и не хранит ни имя, ни дату рождения.",
  "Face ID opens your account": "Face ID открывает ваш аккаунт",
  "After the scan, a passkey on this device (Face ID, Touch ID or Windows Hello) opens your account. Signing in is free and nothing is written to the blockchain.": "После сканирования аккаунт открывает ключ доступа на этом устройстве (Face ID, Touch ID или Windows Hello). Вход бесплатный, и в блокчейн ничего не записывается.",
  "Direct messages are end-to-end encrypted with XMTP before they leave your browser. Ledger Chat cannot read them.": "Личные сообщения шифруются сквозным шифрованием XMTP ещё до того, как покинут ваш браузер. Ledger Chat не может их прочитать.",
@@ -5248,5 +5247,19 @@
  "{label} is opening your chats.": "{label} открывает ваши чаты.",
  "{n} h ago": "{n} ч назад",
  "Sign in on this phone with ZKPassport first, then scan the code again.": "Сначала войдите на этом телефоне через ZKPassport, затем снова отсканируйте код.",
- "Verify with ZKPassport on this phone first, then scan the code again.": "Сначала пройдите проверку ZKPassport на этом телефоне, затем снова отсканируйте код."
+ "Verify with ZKPassport on this phone first, then scan the code again.": "Сначала пройдите проверку ZKPassport на этом телефоне, затем снова отсканируйте код.",
+ "You sign in by scanning your passport or ID card with the ZKPassport app. Ledger Chat receives a proof, not a copy of your document, and keeps only your given name and surname initial for your gold tick.": "Вы входите, отсканировав паспорт или удостоверение личности в приложении ZKPassport. Ledger Chat получает доказательство, а не копию документа, и хранит только ваше имя и первую букву фамилии для золотой галочки.",
+ "Name from your verified document. It cannot be changed.": "Имя из вашего проверенного документа. Его нельзя изменить.",
+ "From your verified document · cannot be changed": "Из проверенного документа · нельзя изменить",
+ "Protocol G8 · ZKPassport": "Протокол G8 · ZKPassport",
+ "Your account is verified with ZKPassport: the chip of your passport or ID card and a face match, checked on your phone. A second account with the same document or person is refused.": "Ваш аккаунт проверен через ZKPassport: чип паспорта или удостоверения и сверка лица, выполненные на телефоне. Второй аккаунт с тем же документом или тем же человеком будет отклонён.",
+ "Verify with ZKPassport to prove you are one real person: the chip of your passport or ID card and a face match, checked on your phone.": "Пройдите проверку ZKPassport, чтобы подтвердить, что вы реальный человек: чип паспорта или удостоверения и сверка лица на телефоне.",
+ "Unique human · ZKPassport": "Уникальный человек · ZKPassport",
+ "ZKPassport checked the chip of your passport or ID card and matched your face with its photo, on your phone. One person, one account: the server refuses a second account for the same document or person.": "ZKPassport проверил чип паспорта или удостоверения и сверил лицо с фото на вашем телефоне. Один человек — один аккаунт: сервер отклоняет второй аккаунт для того же документа или человека.",
+ "Everyone sees your given name and the initial of your surname with a gold tick. Your document, date of birth and nationality are not stored.": "Все видят ваше имя и первую букву фамилии с золотой галочкой. Документ, дата рождения и гражданство не хранятся.",
+ "Show your verified name": "Показывать проверенное имя",
+ "Scan with ZKPassport once more and everyone will see your given name and surname initial with the gold tick. It takes a minute and cannot be changed afterwards.": "Отсканируйте ещё раз через ZKPassport, и все увидят ваше имя и первую букву фамилии с золотой галочкой. Это займёт минуту, изменить потом будет нельзя.",
+ "Scan with ZKPassport": "Сканировать через ZKPassport",
+ "Everyone sees you as {name}, with the gold tick.": "Все видят вас как {name}, с золотой галочкой.",
+ "Ledger Chat keeps two encrypted fingerprints to refuse a second account, and the name everyone sees with your gold tick: your given name and the initial of your surname. Never your document, your date of birth or your nationality. The details on this card are stored encrypted on this device only.": "Ledger Chat хранит два зашифрованных отпечатка, чтобы отклонить второй аккаунт, и имя, которое все видят с вашей золотой галочкой: имя и первую букву фамилии. Никогда — документ, дату рождения или гражданство. Данные этой карточки хранятся в зашифрованном виде только на этом устройстве."
 }
