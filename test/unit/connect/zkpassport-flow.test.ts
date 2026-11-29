@@ -39,3 +39,20 @@ describe('ZKPassport flow fixes (29 Nov 2026)', () => {
     expect(src).toContain("t('Opening Ledger Chat in {n} s.'");
   });
 });
+
+describe('ZKPassport code and server check (29 Nov 2026, second pass)', () => {
+  it('draws a square-module code with ZKPassport\'s own mark from this site, sized by a wider form', () => {
+    const qr = read('components/connect/ZkPassportQr.tsx');
+    expect(qr).toContain('level="Q"');
+    expect(qr).toContain('/brand/zkpassport-logo.png');
+    expect(read('components/connect/PersonhoodVerify.tsx')).not.toContain('zkpassport.id/logo.png');
+    expect(read('components/connect/ConnectView.module.css')).toContain('.form:has([data-zk-qr]) { max-width: 620px; }');
+  });
+
+  it('verifies with a writable folder, falls back to the ZKPassport verifier and logs only the error text', () => {
+    const v = read('lib/personhood/verify.ts');
+    expect(v).toContain('writingDirectory: tmpdir()');
+    expect(v).toContain("verifierMode: 'api'");
+    expect(v).not.toMatch(/console\.\w+\([^)]*(queryResult|proofs|firstname|birthdate)/);
+  });
+});

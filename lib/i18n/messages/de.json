@@ -5198,5 +5198,6 @@
  "Given name": "Vorname",
  "Surname": "Nachname",
  "Method": "Methode",
- "Opening Ledger Chat in {n} s.": "Ledger Chat öffnet sich in {n} s."
+ "Opening Ledger Chat in {n} s.": "Ledger Chat öffnet sich in {n} s.",
+ "Ledger Chat could not check the proof from ZKPassport. Start again; if it happens again, send us the detail below.": "Ledger Chat konnte den Nachweis von ZKPassport nicht prüfen. Beginne neu; wenn es wieder passiert, schick uns das Detail unten."
 }
