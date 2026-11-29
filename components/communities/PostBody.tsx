@@ -14,6 +14,8 @@ import { RemoteAttachmentBubble } from '@/components/chat/RemoteAttachmentBubble
 import { LargeFileBubble } from '@/components/chat/LargeFileBubble';
 import { encodePoll, encodeVote, parsePoll, tallyVotes, type IndexInput } from '@/lib/communities/media-index';
 import { encodePollClose, isPollClosed } from '@/lib/communities/interactions';
+import { isArticleMessage } from '@/lib/chat/article';
+import { ArticleBubble } from '@/components/chat/article/ArticleBubble';
 
 const INK = '#15171c';
 const URL_SPLIT = /(\bhttps?:\/\/[^\s<>"'`]+[^\s<>"'`.,;:!?)\]])/gi;
@@ -94,6 +96,8 @@ export function PollCard({ pollId, question, options, hideResults, author, messa
 export function PostBody({ content, author, messages, me, onVote }: { content: string; author?: string; messages: IndexInput[]; me: string; onVote?: (encodedMessage: string) => Promise<unknown> }) {
   const [light, setLight] = useState<string | null>(null);
   const c = content.trim();
+  // Articles (lib/chat/article.ts): the same card as in a chat, opening the article full screen.
+  if (isArticleMessage(c)) return <div className="mt-2"><ArticleBubble content={c} isMe={false} /></div>;
   const att = parseAttachmentMessage(c);
   if (att) {
     return (

@@ -36,7 +36,6 @@ import { ClientOverlays } from "@/components/layout/ClientOverlays";
 
 import { GlobalErrorBoundary } from "@/components/ui/GlobalErrorBoundary";
 
-import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
 
 
 import { getServerLocale, getT, loadMessages } from '@/lib/i18n/server';
@@ -606,7 +605,7 @@ document.addEventListener('focusout',off,true);
 
         <I18nProvider locale={locale} messages={messages}>
         {mobileLanding ? children : (<>
-        <ScrollProgressBar />
+        {/* 29 Nov 2026: no scroll progress line anywhere on the domain, by the owner's decision. */}
 
         <LiveActivityLayer />
 

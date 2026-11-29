@@ -71,6 +71,7 @@ const EncryptionInfoSheet = dynamic(() => import('@/components/chat/EncryptionIn
 import { hidesNotificationContent, messageNotification } from '@/lib/privacy/defaults';
 import { mayEdit, mayRevoke, withinEditWindow } from '@/lib/chat/message-authority';
 import { wasVerified } from '@/lib/chat/verified-contacts';
+import { parseArticle } from '@/lib/chat/article';
 
 import { useLedgerSettings } from '@/lib/hooks/useLedgerSettings';
 // The legacy settings panel is fetched only if it is ever opened.
@@ -198,6 +199,9 @@ export interface LedgerChatProps {
   onRequestVisible?: () => void;
 }
 
+// The article editor (with KaTeX) loads only when someone writes an article.
+const ArticleEditor = React.lazy(() => import('@/components/chat/article/ArticleEditor'));
+
 function Avatar({ address, isMe = false, size = 44 }: { address: string; isMe?: boolean; size?: number }) {
   // One avatar everywhere (components/chat/UserAvatar.tsx): your photo on you, a contact's photo,
   // else the 10 × 10 mosaic of the address.
@@ -239,7 +243,8 @@ export const isSystemSignal = (content: any): boolean => {
  */
 /** What may be stored or shown as a conversation's last message: never the text of a secret-bearing message. */
 // Scheduled-call invitations are stored as their label too: the list keeps only the first 30 characters, which would cut the JSON.
-const lastMessageOf = (content: string): string => (carriesSecret(content) || (typeof content === 'string' && content.includes('__MEETING__::')) ? formatMessagePreview(content) : content);
+// Articles too: the list would show the start of their JSON.
+const lastMessageOf = (content: string): string => (carriesSecret(content) || (typeof content === 'string' && (content.includes('__MEETING__::') || content.includes('__ARTICLE__::'))) ? formatMessagePreview(content) : content);
 
 const carriesSecret = (content: unknown): boolean => {
   if (typeof content !== 'string') return false;
@@ -322,6 +327,10 @@ export const formatMessagePreview = (content: string): string => {
   if (cleanContent.startsWith('[GIF]')) return 'GIF';
   if (cleanContent.startsWith('__STICKER__')) return 'Sticker';
   if (cleanContent.startsWith('__POLL__')) return 'Poll';
+  if (cleanContent.startsWith('__ARTICLE__::')) {
+    const a = parseArticle(cleanContent);
+    return a?.title ? `Article: ${a.title}` : 'Article';
+  }
   if (cleanContent.startsWith('__PAYMENT__')) return 'Payment';
   if (isSystemSignal(cleanContent)) {
     return '';
@@ -392,7 +401,7 @@ function attachVideo(el: HTMLVideoElement | null, stream: MediaStream | null) {
   if (stream && el.paused) el.play().catch(() => {});
 }
 import { Archive, ArchiveRestore, ChevronLeft, ChevronUp, ChevronDown, MessageSquare, Plus, ArrowUp, WifiOff, Pin, Check, ScanQrCode, Camera, FileText, Sticker, ListChecks, CreditCard, Receipt, Waves, Navigation, Timer, Info, LoaderCircle, Minimize2, Mail, ShieldCheck, Reply, Forward, Pencil, Flag, MessagesSquare, Globe } from 'lucide-react';
-import { Sparkles as StudioIcon, MoreHorizontal, SquarePen, Palette, BellOff, Keyboard, CalendarClock, CalendarPlus, CircleDot, CheckCheck, PinOff, QrCode, AtSign } from 'lucide-react';
+import { Sparkles as StudioIcon, MoreHorizontal, SquarePen, Palette, BellOff, Keyboard, CalendarClock, CalendarPlus, CircleDot, CheckCheck, PinOff, QrCode, AtSign, BookOpen } from 'lucide-react';
 import { MEETING_JOIN_EVENT, MEETINGS_EVENT, loadMeetings, meetingPreview, parseMeeting, rememberMeeting, upcomingMeetings, type StoredMeeting } from '@/lib/chat/meeting';
 import { SCHEDULED_EVENT, addScheduled, describeSendTime, dueScheduled, loadScheduled, markAttempt, removeScheduled, scheduleTimeError, scheduledForPeer, type ScheduledMessage } from '@/lib/chat/scheduled';
 import { shortAddress as formatAddress } from '@/lib/ui/format';
@@ -1048,9 +1057,25 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const [showClearConfirm, setShowClearConfirm] = useState(false); // clear chat confirmation
 
   // ─── v2 + Phase 5: Chat Features ──────────────────────────────────────────────
-  const [isSecretChat, setIsSecretChat] = useState(false);
+  // Secret chat is per conversation and kept on this device (29 Nov 2026). It used to be one switch for
+  // the whole app, so turning it on in one chat silently made every other chat secret too.
+  const [secretPeers, setSecretPeers] = useState<Set<string>>(() => {
+    try { return new Set<string>(JSON.parse(localStorage.getItem('hl_secret_chats_v1') || '[]')); } catch { return new Set<string>(); }
+  });
+  const isSecretChat = !!activePeer && secretPeers.has(activePeer.toLowerCase());
+  const setIsSecretChat = useCallback((on: boolean) => {
+    if (!activePeer) return;
+    const k = activePeer.toLowerCase();
+    setSecretPeers((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(k); else next.delete(k);
+      try { localStorage.setItem('hl_secret_chats_v1', JSON.stringify([...next])); } catch { /* storage unavailable */ }
+      return next;
+    });
+  }, [activePeer]);
   const [showEncryptionInfo, setShowEncryptionInfo] = useState(false);
   const [showPollCreator, setShowPollCreator] = useState(false);
+  const [showArticleEditor, setShowArticleEditor] = useState(false);
   const [showBurnSheet, setShowBurnSheet] = useState(false);
   const [showScheduleSheet, setShowScheduleSheet] = useState(false);
   const [showWalletTransfer, setShowWalletTransfer] = useState(false);
@@ -1630,9 +1655,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     }
   }, [address]);
 
-  // Phase 5: Reset Secret Chat and Polls when changing peer
+  // Phase 5: Reset polls when changing peer. Secret chat is kept per chat (secretPeers).
   useEffect(() => {
-    setIsSecretChat(false);
     setShowPollCreator(false);
     setShowWalletTransfer(false);
   }, [activePeer]);
@@ -6051,7 +6075,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
               // Push notification when tab is hidden
               if (fromPeer && mappedMsg.senderInboxId !== (client as any)?.inboxId) {
-                if (msgConvPeer) push.notifyIfHidden(msgConvPeer, mappedContent || content);
+                if (msgConvPeer) { const body = mappedContent || content; push.notifyIfHidden(msgConvPeer, typeof body === 'string' && body.includes('__ARTICLE__::') ? formatMessagePreview(body) : body); }
               }
 
               // The message is put in the chat's list under this peer key; it is on screen when the
@@ -8433,31 +8457,84 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   {showHeaderMenu && (
                     <>
                       <div className="fixed inset-0 z-[150]" onClick={() => setShowHeaderMenu(false)} aria-hidden="true" />
-                      <div role="menu" className="absolute right-0 top-11 z-[160] w-60 lg-card rounded-2xl shadow-[0_24px_48px_-12px_rgba(16,24,40,0.18)] p-1.5">
-                        {[
-                          { label: tr("Contact info"), icon: <Info size={17} strokeWidth={1.8} />, onClick: openContactInfo },
-                          { label: tr("Search in chat"), icon: <Search size={17} strokeWidth={1.8} />, onClick: () => { setShowSearch(true); setSearchQuery(''); setSearchIndex(0); } },
-                          { label: tr("Wallpaper"), icon: <ImageIcon size={17} strokeWidth={1.8} />, onClick: () => openAppearance('wallpaper') },
-                          { label: tr("Appearance"), icon: <Palette size={17} strokeWidth={1.8} />, onClick: () => openAppearance() },
-                          { label: tr("Save contact"), icon: <UserPlus size={17} strokeWidth={1.8} />, onClick: () => { const n = getDisplayName(activePeer!); setSaveContactName(/^0x[0-9a-f]{4}/i.test(n) ? '' : n); setShowSaveContactModal(true); } },
-                          { label: isSecretChat ? 'Turn off secret chat' : 'Secret chat', icon: <Flame size={17} strokeWidth={1.8} />, onClick: () => setIsSecretChat(!isSecretChat) },
-                          { label: tr("Private wallet"), icon: <ShieldCheck size={17} strokeWidth={1.8} />, onClick: () => setShowZkWallet(v => !v) },
-                          { label: tr("Scan a code"), icon: <ScanQrCode size={17} strokeWidth={1.8} />, onClick: () => setShowScanner(true) },
-                          { label: tr("Saved messages"), icon: <Bookmark size={17} strokeWidth={1.8} />, onClick: () => setShowSavedModal(true) },
-                          { label: tr("Keyboard shortcuts"), icon: <Keyboard size={17} strokeWidth={1.8} />, onClick: () => setShowShortcutsModal(true) },
-                          { label: tr("Clear chat"), icon: <Trash2 size={17} strokeWidth={1.8} className="text-[#e5484d]" />, onClick: () => setShowClearConfirm(true), danger: true },
-                        ].map((item: any) => (
-                          <button
-                            key={item.label}
-                            type="button"
-                            role="menuitem"
-                            onClick={() => { setShowHeaderMenu(false); closeChatPanels(); item.onClick(); }}
-                            className={`w-full flex items-center gap-3 px-3 h-10 rounded-xl text-[14.5px] transition-colors text-left ${item.danger ? 'text-[#e5484d] hover:bg-[#fff0f0]' : 'text-[#15171c] hover:bg-[#f2f4f7]'}`}
-                          >
-                            <span className={item.danger ? 'text-[#e5484d]' : 'text-[#475061]'}>{item.icon}</span>
-                            {tr(item.label)}
-                          </button>
-                        ))}
+                      {/* 29 Nov 2026: grouped menu with the person's identity (ZKPassport) on top. Every entry
+                          opens something that exists in this chat; on/off entries say their state. */}
+                      <div role="menu" aria-label={tr("More options")} onKeyDown={e => { if (e.key === 'Escape') setShowHeaderMenu(false); }} className="absolute right-0 top-12 z-[160] w-[288px] max-w-[calc(100vw-24px)] lg-card rounded-[22px] shadow-[0_28px_60px_-16px_rgba(16,24,40,0.28)] p-1.5 max-h-[min(72vh,640px)] overflow-y-auto overscroll-contain">
+                        {activePeer && /^0x[0-9a-f]{40}$/i.test(activePeer) ? (() => {
+                          const vName = verifiedNameOf(activePeer);
+                          const verified = typeof vName === 'string';
+                          return (
+                            <button type="button" role="menuitem" onClick={() => { setShowHeaderMenu(false); closeChatPanels(); openContactInfo(); }}
+                              className={`w-full flex items-center gap-3 px-3 py-2.5 mb-1 rounded-2xl text-left transition-colors ${verified ? 'bg-gradient-to-b from-[#fffaf0] to-[#f8eed4] ring-1 ring-[#ecd9a8] hover:brightness-[0.98]' : 'bg-[#f6f7f9] hover:bg-[#eef0f3]'}`}>
+                              <Avatar address={activePeer} size={36} />
+                              <span className="min-w-0 flex-1">
+                                <span className="flex items-center gap-1 text-[14.5px] font-semibold text-[#15171c] min-w-0"><span className="truncate">{getDisplayName(activePeer)}</span>{verified ? <GoldTick size={14} /> : null}</span>
+                                <span className={`block text-[12px] mt-0.5 truncate ${verified ? 'text-[#7a5410]' : 'text-[#727a88]'}`}>{verified ? tr("Identity verified with ZKPassport") : tr("Identity not verified")}</span>
+                              </span>
+                              <ChevronRight size={16} strokeWidth={1.8} className="text-[#a3a9b4] shrink-0" aria-hidden="true" />
+                            </button>
+                          );
+                        })() : null}
+                        {(() => {
+                          const touch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+                          const muted = !!activePeer && mutedPeers.has(activePeer.toLowerCase());
+                          const verifiedE2E = !!activePeer && wasVerified(activePeer);
+                          type Item = { label: string; icon: React.ReactNode; onClick: () => void; danger?: boolean; state?: string; on?: boolean };
+                          const groups: Item[][] = [
+                            [
+                              { label: tr("Contact info"), icon: <Info size={17} strokeWidth={1.8} />, onClick: openContactInfo },
+                              { label: tr("Search in chat"), icon: <Search size={17} strokeWidth={1.8} />, onClick: () => { setShowSearch(true); setSearchQuery(''); setSearchIndex(0); } },
+                              { label: tr("Saved messages"), icon: <Bookmark size={17} strokeWidth={1.8} />, onClick: () => setShowSavedModal(true) },
+                              { label: tr("Save contact"), icon: <UserPlus size={17} strokeWidth={1.8} />, onClick: () => { const n = getDisplayName(activePeer!); setSaveContactName(/^0x[0-9a-f]{4}/i.test(n) ? '' : n); setShowSaveContactModal(true); } },
+                            ],
+                            [
+                              { label: tr("Verify encryption"), icon: <ShieldCheck size={17} strokeWidth={1.8} />, onClick: () => setShowEncryptionInfo(true), state: verifiedE2E ? tr("Verified") : undefined },
+                              { label: tr("Secret chat"), icon: <Flame size={17} strokeWidth={1.8} />, onClick: () => setIsSecretChat(!isSecretChat), on: isSecretChat },
+                              { label: tr("Mute notifications"), icon: <BellOff size={17} strokeWidth={1.8} />, onClick: () => { if (activePeer) toggleMute(activePeer); }, on: muted },
+                            ],
+                            [
+                              { label: tr("Wallpaper"), icon: <ImageIcon size={17} strokeWidth={1.8} />, onClick: () => openAppearance('wallpaper') },
+                              { label: tr("Appearance"), icon: <Palette size={17} strokeWidth={1.8} />, onClick: () => openAppearance() },
+                            ],
+                            [
+                              { label: tr("Private wallet"), icon: <Wallet size={17} strokeWidth={1.8} />, onClick: () => setShowZkWallet(true) },
+                              { label: tr("Scan a code"), icon: <ScanQrCode size={17} strokeWidth={1.8} />, onClick: () => setShowScanner(true) },
+                              ...(touch ? [] : [{ label: tr("Keyboard shortcuts"), icon: <Keyboard size={17} strokeWidth={1.8} />, onClick: () => setShowShortcutsModal(true) }]),
+                            ],
+                            [
+                              { label: tr("Clear chat"), icon: <Trash2 size={17} strokeWidth={1.8} />, onClick: () => setShowClearConfirm(true), danger: true },
+                            ],
+                          ];
+                          return groups.map((g, gi) => (
+                            <div key={gi} className={gi ? 'mt-1 pt-1 border-t border-black/[0.05]' : ''}>
+                              {g.map((item, ii) => (
+                                <button
+                                  key={item.label}
+                                  type="button"
+                                  role={item.on !== undefined ? 'menuitemcheckbox' : 'menuitem'}
+                                  aria-checked={item.on !== undefined ? item.on : undefined}
+                                  autoFocus={gi === 0 && ii === 0 && !touch}
+                                  onClick={() => {
+                                    setShowHeaderMenu(false);
+                                    // Toggles act in place; the others open their own panel.
+                                    if (item.on === undefined) closeChatPanels();
+                                    item.onClick();
+                                  }}
+                                  className={`w-full flex items-center gap-3 px-3 h-11 rounded-xl text-[14.5px] transition-colors text-left ${item.danger ? 'text-[#d92d20] hover:bg-[#fef3f2]' : 'text-[#15171c] hover:bg-[#f2f4f7]'}`}
+                                >
+                                  <span className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 ${item.danger ? 'bg-[#fef3f2] text-[#d92d20]' : item.on ? 'bg-[#15171c] text-white' : 'bg-[#f2f4f7] text-[#475061]'}`}>{item.icon}</span>
+                                  <span className="flex-1 min-w-0 truncate">{item.label}</span>
+                                  {item.state ? <span className="text-[12px] font-medium text-[#0a7a55] shrink-0">{item.state}</span> : null}
+                                  {item.on !== undefined ? (
+                                    <span aria-hidden="true" className={`relative w-9 h-[22px] rounded-full shrink-0 transition-colors ${item.on ? 'bg-[#15171c]' : 'bg-[#d5d9e0]'}`}>
+                                      <span className={`absolute top-[3px] left-[3px] w-4 h-4 bg-white rounded-full shadow-sm transition-transform ${item.on ? 'translate-x-[14px]' : ''}`} />
+                                    </span>
+                                  ) : null}
+                                </button>
+                              ))}
+                            </div>
+                          ));
+                        })()}
                       </div>
                     </>
                   )}
@@ -8835,6 +8912,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     {[
                       { cmd: '/pay', label: tr("Send a payment"), icon: <CreditCard size={17} strokeWidth={1.8} />, run: () => { setInputText(''); setShowWalletTransfer(true); } },
                       { cmd: '/poll', label: tr("Create a poll"), icon: <ListChecks size={17} strokeWidth={1.8} />, run: () => { setInputText(''); setShowPollCreator(true); } },
+                      { cmd: '/article', label: tr("Write an article"), icon: <BookOpen size={17} strokeWidth={1.8} />, run: () => { setInputText(''); setShowArticleEditor(true); } },
                       { cmd: '/meet', label: tr("Schedule a call"), icon: <CalendarPlus size={17} strokeWidth={1.8} />, run: () => { setInputText(''); setShowMeetingSheet(true); } },
                       { cmd: '/schedule', label: tr("Schedule a message"), icon: <CalendarClock size={17} strokeWidth={1.8} />, run: () => { setInputText(''); setShowScheduleSheet(true); } },
                       { cmd: '/gif', label: tr("Search GIFs"), icon: <ImageIcon size={17} strokeWidth={1.8} />, run: () => { setInputText(''); setExpression('gif'); } },
@@ -8892,6 +8970,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                             { id: 'attach', group: 'Share', icon: <FileText size={19} strokeWidth={1.8} />, label: tr("File"), sublabel: 'Any file up to 32 GB, encrypted here', onClick: () => { fileRef.current?.click(); setShowAppDrawer(false); } },
                             { id: 'record-note', group: 'Share', icon: <Lock size={19} strokeWidth={1.8} />, label: tr("Seal this note"), sublabel: hasDraft ? 'A record of the text you wrote' : 'Write the note in the field first', disabled: !hasDraft, onClick: () => { void sealDraftAsRecord(); } },
                             { id: 'record-file', group: 'Share', icon: <Lock size={19} strokeWidth={1.8} />, label: tr("Sealed file"), sublabel: 'A record of a file, up to 20 MB', onClick: () => { recordFileRef.current?.click(); setShowAppDrawer(false); } },
+                            { id: 'article', group: 'Share', icon: <BookOpen size={19} strokeWidth={1.8} />, label: tr("Article"), sublabel: 'Headings, tables, formulas, columns', onClick: () => { setShowArticleEditor(true); setShowAppDrawer(false); } },
                             { id: 'poll', group: 'Plan', icon: <ListChecks size={19} strokeWidth={1.8} />, label: tr("Poll"), sublabel: 'Ask a question with options', onClick: () => { setShowPollCreator(true); setShowAppDrawer(false); } },
                             { id: 'meeting', group: 'Plan', icon: <CalendarPlus size={19} strokeWidth={1.8} />, label: tr("Schedule a call"), sublabel: 'Voice or video, at a set time', onClick: () => { setShowMeetingSheet(true); setShowAppDrawer(false); } },
                             { id: 'schedule', group: 'Plan', icon: <CalendarClock size={19} strokeWidth={1.8} />, label: tr("Schedule a message"), sublabel: 'Write now, send later', onClick: () => { setShowScheduleSheet(true); setShowAppDrawer(false); } },
@@ -10397,6 +10476,16 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           onRemove={(id) => toggleSaveMessage(id, '')}
           onJumpToMessage={(id) => revealMessage(id)}
         />
+      )}
+
+      {showArticleEditor && activePeer && (
+        <React.Suspense fallback={null}>
+          <ArticleEditor
+            draftKey={activePeer.toLowerCase()}
+            onSend={(message) => executeSend(message)}
+            onClose={() => setShowArticleEditor(false)}
+          />
+        </React.Suspense>
       )}
 
       {showShortcutsModal && (

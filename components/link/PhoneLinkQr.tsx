@@ -174,7 +174,7 @@ export function PhoneLinkQr() {
               <>
                 <div className={s.timer} aria-hidden="true"><i style={{ transform: `scaleX(${frac.toFixed(3)})` }} /></div>
                 <p className={s.timerText}>{t('New code in {n} s · single use', { n: Math.ceil(left / 1000) })}</p>
-                <div className="mt-2 flex justify-center">
+                <div className="mt-4 flex justify-center">
                   <button type="button" className={s.ghostBtn} onClick={() => void open()}><RotateCcw size={13} aria-hidden="true" />{t('New code')}</button>
                 </div>
               </>

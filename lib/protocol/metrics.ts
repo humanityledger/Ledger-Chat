@@ -103,7 +103,7 @@ export interface Snapshot {
   /** Host of the node that was read, for the "source" lines. */
   nodeHost: string;
   node:
-    | { ok: true; blockNumber: number; nodeVersion: string; l1ChainId: number; rollupVersion: number; drift: string[] }
+    | { ok: true; blockNumber: number; nodeVersion: string; l1ChainId: number; rollupVersion: number; drift: string[]; /** Set when the node runs another software version than this build pins (not drift). */ builtFor?: string }
     | { ok: false; error: string };
   /** deployments/aztec-mainnet.json, reduced to what it authorises. undefined: the record is invalid. */
   record?: {
@@ -141,7 +141,7 @@ export function buildMetrics(s: Snapshot, now: Date = new Date()): Metric[] {
       raw: String(s.node.blockNumber),
       detail: s.node.drift.length
         ? `The node differs from the pins compiled into the client: ${s.node.drift.join('; ')}. The wallet refuses to move value through it.`
-        : `Node ${s.node.nodeVersion}, rollup version ${s.node.rollupVersion}, settling on L1 chain ${s.node.l1ChainId}. Matches the client's pins.`,
+        : `Node ${s.node.nodeVersion}, rollup version ${s.node.rollupVersion}, settling on L1 chain ${s.node.l1ChainId}. Matches the client's pins${s.node.builtFor ? ` (this client was built against node ${s.node.builtFor}; the protocol, rollup and contracts are the same)` : ''}.`,
       source: nodeSource,
     });
   } else {

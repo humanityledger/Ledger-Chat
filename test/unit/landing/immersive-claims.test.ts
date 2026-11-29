@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import * as C from '@/lib/landing/content';
 import mainnet from '../../../deployments/aztec-mainnet.json';
@@ -80,8 +80,10 @@ describe('the immersive landing says only what the code and the record back', ()
 });
 
 describe('nothing competes with the scroll on the landing', () => {
-  it('no progress line on "/", and decorative loops pause while scrolling', () => {
-    expect(read('components/ui/ScrollProgressBar.tsx')).toMatch(/usePathname\(\) === "\/"/);
+  it('no scroll progress line anywhere, and decorative loops pause while scrolling', () => {
+    // 29 Nov 2026: the line is removed from every page, not only the landing.
+    expect(existsSync(join(process.cwd(), 'components/ui/ScrollProgressBar.tsx'))).toBe(false);
+    expect(read('app/layout.tsx')).not.toContain('ScrollProgressBar');
     expect(read('components/landing/v2/LiveGlobe.tsx')).toMatch(/isScrolling\(\)/);
     expect(read('components/landing/v2/PhoneShowcase.tsx')).toMatch(/isScrolling\(\)/);
     expect(read(`${DIR}/engine.ts`)).not.toMatch(/--page/);

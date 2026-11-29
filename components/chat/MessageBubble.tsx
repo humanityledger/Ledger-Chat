@@ -33,6 +33,8 @@ import { isRecordMessage } from '@/vendor/ledger-record/src/index';
 import { RecordCard } from './RecordCard';
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
+import { isArticleMessage } from '@/lib/chat/article';
+import { ArticleBubble } from './article/ArticleBubble';
 
 // Loaded only when a conversation contains an agreement message.
 const AgreementCard = dynamic(() => import('./AgreementCard').then((m) => m.AgreementCard), { ssr: false });
@@ -570,10 +572,14 @@ const StickerBubble = React.memo(({ content, msgKey, fresh }: { content: string;
       <img
         src={info.src}
         alt={tr(info.sticker.label)}
-        width={148}
-        height={148}
+        // 29 Nov 2026: larger in the chat (208 px, never wider than 58% of a phone screen) so the
+        // detail shows. The drawn packs are SVG and stay sharp at any size; the raster packs are 512 px.
+        width={208}
+        height={208}
+        decoding="async"
         draggable={false}
-        className="block w-[148px] h-[148px] select-none opacity-0 animate-[stickerPop_0.4s_cubic-bezier(0.34,1.56,0.64,1)_forwards]"
+        className="block w-[min(208px,58vw)] h-[min(208px,58vw)] object-contain select-none opacity-0 animate-[stickerPop_0.4s_cubic-bezier(0.34,1.56,0.64,1)_forwards]"
+        style={{ imageRendering: 'auto', filter: 'drop-shadow(0 6px 14px rgba(16,24,40,0.14))' }}
       />
     );
     if (!hasScene) return img;
@@ -717,6 +723,8 @@ export const MessageBubble = React.memo(({
   const isGroupCall  = content.startsWith('__CALL_GROUP_CREATED__:');
   const isMissedCall = content.startsWith('__CALL_MISSED__:') || content === '__CALL_DECLINE__';
   const isPoll       = content.startsWith('__POLL__');
+  // Articles (lib/chat/article.ts): a card that opens the article full screen.
+  const isArticle    = isArticleMessage(content);
   const isPayment    = content.startsWith('__PAYMENT__');
   const isTip        = content.startsWith('__TIP__');
   const isZkPayment  = content.startsWith('__ZK_MONEY_PAYMENT__:');
@@ -946,6 +954,8 @@ export const MessageBubble = React.memo(({
                   return Number.isFinite(t) && Math.abs(Date.now() - t) < 15000;
                 })()}
               />
+            ) : isArticle ? (
+              <ArticleBubble content={content} isMe={isMe} />
             ) : isPoll ? (
               <PollBubble content={content} msg={msg} isMe={isMe} onVotePoll={onVotePoll} clientInboxId={clientInboxId} />
             ) : isZkPayment ? (
