@@ -16,7 +16,7 @@
  * cannot be reversed; the review says so before the button.
  */
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { BrandedQr } from '@/components/chat/profile/BrandedQr';
 import { toast } from 'sonner';
@@ -27,6 +27,10 @@ import { AZTEC_WALLET_CONFIG, explorerTxUrl, networkLabel, type TokenKey } from 
 import { formatUnits, parseUnits } from '@/lib/aztec/wallet/amounts';
 import { amountProblem, effectiveToken, recipientProblem } from './walletLogic';
 import { useT } from '@/lib/i18n/client';
+import { ReceiveIdentityCard } from './WalletCard';
+import { emitWalletBurst } from './WalletParticles';
+import { usePersonhoodIdentity } from '@/components/personhood/useIdentity';
+import { displayName } from '@/lib/personhood/identity-local';
 
 export { amountProblem, recipientProblem };
 import { PaymentProgress, type PaymentStage } from '@/components/zk/PaymentProgress';
@@ -110,6 +114,16 @@ export function SendFlow({
           : entry?.status === 'proving'
             ? 'proving'
             : 'preparing';
+  // Settled: the money leaves in an arc of gold dust, once per payment (WalletParticles).
+  const burstFor = useRef<number | null>(null);
+  useEffect(() => {
+    if (stage !== 'settled' || !run || burstFor.current === run.startedAt) return;
+    burstFor.current = run.startedAt;
+    const card = document.querySelector('[data-wallet-card]')?.getBoundingClientRect();
+    const x = card && card.width ? card.left + card.width / 2 : window.innerWidth / 2;
+    const y = card && card.height && card.bottom > 0 ? card.top + card.height / 2 : window.innerHeight * 0.35;
+    emitWalletBurst({ kind: 'send', x, y, label: `−${run.amount} ${run.symbol}` });
+  }, [stage, run]);
   const txHash = entry?.txHash ?? run?.txHash;
   // The same stage in the island, so the payment can be followed after this sheet is closed or
   // while a call is on screen. Recipient as a short address and the amount only.
@@ -330,8 +344,11 @@ export function SendFlow({
 
 /* ─── Receive ──────────────────────────────────────────────────────────────── */
 
-export function ReceiveView({ aztecAddress }: { aztecAddress: string }) {
+export function ReceiveView({ aztecAddress, owner }: { aztecAddress: string; owner?: string }) {
   const tr = useT();
+  // The verified name around the code (visual only: the code holds the payment request, not the name).
+  const person = usePersonhoodIdentity(owner);
+  const holder = person.name || (person.identity ? displayName(person.identity) : null);
   const { state, wallet } = useAztecWallet('');
   const [chosen, setToken] = useState<TokenKey | null>(null);
   const tokens = listedTokens();
@@ -361,11 +378,15 @@ export function ReceiveView({ aztecAddress }: { aztecAddress: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-[24px] border border-[#e4e7ec] bg-[#f7f8fa] p-5 flex flex-col items-center gap-3">
-        <div className="rounded-[20px] bg-white p-1.5 border border-[#e4e7ec] shadow-[0_1px_2px_rgba(16,24,40,0.05)] overflow-hidden" data-testid="receive-qr">
-          <BrandedQr value={request} title={tr("Payment request QR code")} style={{ width: 224 }} />
-        </div>
-        <p className="text-center text-[14px] leading-snug max-w-[280px]" style={{ color: INK_2 }}>{tr("Show this code to the person paying you. It contains your Aztec address{value}.", { value: amountOk ? tr(", {symbolOf} and {amount}", { symbolOf: symbolOf(token), amount }) : '' })}</p>
+      <ReceiveIdentityCard
+        holder={holder}
+        verified={person.verified}
+        note={tr("Show this code to the person paying you. It contains your Aztec address{value}.", { value: amountOk ? tr(", {symbolOf} and {amount}", { symbolOf: symbolOf(token), amount }) : '' })}
+        small={person.verified && holder ? tr("Your verified name is shown here, not inside the code.") : undefined}
+      >
+        <BrandedQr value={request} title={tr("Payment request QR code")} style={{ width: 220, display: 'block' }} />
+      </ReceiveIdentityCard>
+      <div className="flex justify-center">
         {canShare && (
           <button
             type="button"

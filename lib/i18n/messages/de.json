@@ -5385,5 +5385,17 @@
  "Works with": "Funktioniert mit",
  "sign-up": "Registrierung",
  "private swaps, from the wallet": "private Swaps, aus der Wallet",
- "one proof": "ein Nachweis"
+ "one proof": "ein Nachweis",
+ "Aztec address copied": "Aztec-Adresse kopiert",
+ "Could not copy.": "Kopieren nicht möglich.",
+ "Proved on this device": "Auf diesem Gerät bewiesen",
+ "Aztec": "Aztec",
+ "Proved on this device. The network sees proofs, not this amount.": "Auf diesem Gerät bewiesen. Das Netzwerk sieht Beweise, nicht diesen Betrag.",
+ "Pay {name}": "{name} bezahlen",
+ "Your payment code": "Ihr Zahlungscode",
+ "Verified person · One person, one account": "Verifizierte Person · Eine Person, ein Konto",
+ "Private payment on Aztec": "Private Zahlung auf Aztec",
+ "+{amount} {symbol} shielded": "+{amount} {symbol} abgeschirmt",
+ "{amount} {symbol} unshielded": "{amount} {symbol} freigegeben",
+ "Your verified name is shown here, not inside the code.": "Ihr verifizierter Name wird hier angezeigt, nicht im Code."
 }

@@ -5385,5 +5385,17 @@
  "Works with": "Работает с",
  "sign-up": "регистрация",
  "private swaps, from the wallet": "приватные обмены из кошелька",
- "one proof": "одно доказательство"
+ "one proof": "одно доказательство",
+ "Aztec address copied": "Адрес Aztec скопирован",
+ "Could not copy.": "Не удалось скопировать.",
+ "Proved on this device": "Доказано на этом устройстве",
+ "Aztec": "Aztec",
+ "Proved on this device. The network sees proofs, not this amount.": "Доказано на этом устройстве. Сеть видит доказательства, а не эту сумму.",
+ "Pay {name}": "Оплатить: {name}",
+ "Your payment code": "Ваш платёжный код",
+ "Verified person · One person, one account": "Подтверждённый человек · Один человек — один аккаунт",
+ "Private payment on Aztec": "Приватный платёж в Aztec",
+ "+{amount} {symbol} shielded": "+{amount} {symbol} скрыто",
+ "{amount} {symbol} unshielded": "{amount} {symbol} раскрыто",
+ "Your verified name is shown here, not inside the code.": "Ваше подтверждённое имя показано здесь, а не внутри кода."
 }

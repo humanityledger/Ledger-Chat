@@ -18,6 +18,10 @@
  *
  * Nothing here reads the wallet. These are pieces; ZkWalletPanel and the sheets
  * put real numbers in them.
+ *
+ * 29 Nov 2026: cards, sheets and the primary button wear the verified identity card's material
+ * (components/zk/wallet/WalletCard.module.css): white to cool grey, guilloché hairlines, a gold
+ * accent where money arrives. Colour still carries meaning only where it did before.
  */
 
 import React, { useEffect, useId, useRef, useState } from 'react';
@@ -26,6 +30,7 @@ import { Check, Copy, Eye, EyeOff, X } from 'lucide-react';
 import { cleanAmount } from './walletLogic';
 import { useT } from '@/lib/i18n/client';
 import { UserAvatar } from '@/components/chat/UserAvatar';
+import { MaterialGuilloche, materialClass, pieceClass } from './WalletCard';
 
 export { cleanAmount };
 
@@ -253,7 +258,7 @@ export function PrimaryButton({
       disabled={disabled || busy}
       aria-busy={busy || undefined}
       className={`w-full min-h-[56px] px-5 rounded-[18px] text-[16px] font-semibold tracking-[-0.01em] flex items-center justify-center gap-2 transition-[background-color,transform] active:scale-[0.99] disabled:bg-[#f1f2f4] disabled:text-[#8a909c] disabled:active:scale-100 ${FOCUS} ${
-        tone === 'danger' ? 'bg-[#b42318] hover:bg-[#962018] text-white' : 'bg-[#0d0f14] hover:bg-[#2a2d34] text-white'
+        tone === 'danger' ? 'bg-[#b42318] hover:bg-[#962018] text-white' : `bg-[#0d0f14] hover:bg-[#2a2d34] text-white ${pieceClass.primary}`
       }`}
     >
       {busy && <Spinner />}
@@ -354,7 +359,7 @@ export function Segmented<T extends string>({
     refs.current[n]?.focus();
   };
   return (
-    <div role="tablist" aria-label={label} className="flex p-1 rounded-[16px] bg-[#f4f5f7] gap-1">
+    <div role="tablist" aria-label={label} className={`flex p-1 rounded-[16px] gap-1 ${pieceClass.segTrack}`}>
       {options.map((o, i) => {
         const on = o.value === value;
         return (
@@ -373,7 +378,7 @@ export function Segmented<T extends string>({
               if (e.key === 'ArrowLeft') move(i - 1);
             }}
             className={`flex-1 min-w-0 min-h-[40px] px-1.5 sm:px-3 rounded-xl text-[13.5px] sm:text-[14px] font-semibold whitespace-nowrap tracking-[-0.005em] flex items-center justify-center gap-1.5 transition-[background-color,color,box-shadow] duration-150 ${FOCUS} ${
-              on ? 'bg-white text-[#15171c] shadow-[0_1px_2px_rgba(16,24,40,0.08),0_0_0_1px_rgba(16,24,40,0.04)]' : 'text-[#5b606b] hover:text-[#15171c]'
+              on ? `bg-white text-[#15171c] ${pieceClass.segOn}` : 'text-[#5b606b] hover:text-[#15171c]'
             }`}
           >
             {tr(o.label)}
@@ -429,7 +434,8 @@ export function TokenChips<T extends string>({
 
 export function Card({ children, className = '', as: As = 'section', label }: { children: React.ReactNode; className?: string; as?: 'section' | 'div'; label?: string }) {
   return (
-    <As aria-label={label} className={`bg-white rounded-[24px] border border-[#eef0f3] ${className}`}>
+    <As aria-label={label} className={`${materialClass} rounded-[24px] ${className}`}>
+      <MaterialGuilloche />
       {children}
     </As>
   );
@@ -701,10 +707,11 @@ export function Sheet({
         animate={{ y: 0 }}
         exit={{ y: 48 }}
         transition={{ duration: 0.18, ease: [0.22, 0.8, 0.24, 1] }}
-        className="relative max-h-[92%] flex flex-col rounded-t-[32px] bg-white shadow-[0_-8px_32px_rgba(16,24,40,0.08)] outline-none"
+        className={`${materialClass} max-h-[92%] flex flex-col rounded-t-[32px] shadow-[0_-12px_40px_rgba(16,24,40,0.12)] outline-none`}
       >
+        <MaterialGuilloche />
         <div className="shrink-0 px-5 pt-3">
-          <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-[#d4d8de]" aria-hidden="true" />
+          <div className={`mx-auto mb-2 h-1 w-10 rounded-full bg-[#d4d8de] ${pieceClass.handle}`} aria-hidden="true" />
           <div className="flex items-center gap-1 min-h-[48px]">
             {onBack && (
               <IconButton label={tr("Back")} onClick={onBack}>
