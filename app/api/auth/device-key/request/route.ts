@@ -19,6 +19,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
 import { PERSONHOOD_NONCE_COOKIE } from '@/lib/personhood/config';
 import { bindingFor, verifiedChallenge } from '@/lib/personhood/store';
+import { notifyOwnDevices } from '@/lib/push/notifyOwnDevices';
 import { claimInvite, DEVKEY_COOKIE, DEVKEY_PUB_RE, DEVKEY_TTL_SEC, INVITE_RE, LABELS, markInviteUsed, openRequest } from '@/lib/auth/deviceKeyRelay';
 
 export const runtime = 'nodejs';
@@ -56,6 +57,15 @@ export async function POST(req: NextRequest) {
     via = 'zkpassport';
   }
   await openRequest({ id, wallet, pub, label, at: Date.now(), via });
+  // The device that holds the passkey may be closed or in a hidden tab: tell it (best effort, not awaited
+  // for the answer). The text is fixed here; the pairing code is never sent, it is shown on both screens.
+  if (via === 'zkpassport') {
+    void notifyOwnDevices(wallet, {
+      title: 'Ledger Chat: new device',
+      body: `Your ${label} passed ZKPassport and asks to open your account. Open Ledger Chat to check the code and confirm.`,
+      url: '/chat',
+    });
+  }
 
   const res = NextResponse.json({ id, wallet, expiresIn: DEVKEY_TTL_SEC }, { headers: NO_STORE });
   res.cookies.set(DEVKEY_COOKIE, id, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/api/auth/device-key', maxAge: DEVKEY_TTL_SEC });

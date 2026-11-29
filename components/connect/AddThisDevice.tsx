@@ -30,12 +30,13 @@ type Phase =
   | { k: 'intro' }
   | { k: 'touch' }
   | { k: 'sending' }
-  | { k: 'waiting'; code: string }
+  | { k: 'waiting'; code: string; until: number }
   | { k: 'opening' }
-  | { k: 'error'; message: string };
+  | { k: 'error'; message: string; resend?: boolean };
 
 const POLL_MS = 2_000;
-const WAIT_MS = 300_000;
+/** Same as DEVKEY_TTL_SEC on the server (lib/auth/deviceKeyRelay.ts). */
+const WAIT_MS = 900_000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const codeStyle: React.CSSProperties = {
@@ -68,6 +69,13 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
   const pair = useRef<DeviceKeyPair | null>(null);
   const cred = useRef<{ rawId: ArrayBuffer; credentialId: string; prf: Uint8Array | null } | null>(null);
   const alive = useRef(true);
+  // Minutes left on the request, shown while waiting.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (phase.k !== 'waiting') return;
+    const iv = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(iv);
+  }, [phase.k]);
 
   const load = useCallback(async (): Promise<Mods> => {
     if (mods.current) return mods.current;
@@ -149,7 +157,8 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
       }
       return;
     }
-    if (alive.current) setPhase({ k: 'error', message: t('The request expired. Start again and confirm on your other device within five minutes.') });
+    // 29 Nov 2026: the passkey made on this phone is kept, so asking again needs no new Face ID.
+    if (alive.current) setPhase({ k: 'error', resend: !!cred.current?.prf, message: t('Your other device did not answer in time. Open Ledger Chat there, signed in, and ask again: it takes one tap.') });
   }, [onRoot, t]);
 
   const send = useCallback(async (m: Mods) => {
@@ -174,7 +183,7 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
       });
       return;
     }
-    setPhase({ k: 'waiting', code: await m.dk.pairingCode(kp.pub) });
+    setPhase({ k: 'waiting', code: await m.dk.pairingCode(kp.pub), until: Date.now() + WAIT_MS });
     void wait(m, kp, body.id, body.wallet.toLowerCase());
   }, [t, wait, invite]);
 
@@ -204,6 +213,14 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
       await send(m);
     } catch (e) { failWith(e); }
   }, [failWith, load, send]);
+
+  /** Ask the other device again with the passkey already made here (no Face ID), or start over. */
+  const resend = useCallback(async () => {
+    const m = mods.current ?? (await load());
+    if (!cred.current?.prf) { setPhase({ k: 'intro' }); return; }
+    pair.current = await m.dk.newDeviceKeyPair();
+    await send(m);
+  }, [load, send]);
 
   const restart = useCallback(() => {
     cred.current = null;
@@ -246,17 +263,27 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
           <h2 className={s.cardTitle}>{invite ? t('Confirm on your computer') : t('Confirm on your other device')}</h2>
           <p className={s.muted}>{invite
             ? t('Your computer now shows a request. Check that it shows this code, then confirm with your passkey there.')
-            : t('Open Ledger Chat on the device where you created your passkey. A request appears there: check that it shows this code, then confirm.')}</p>
+            : t('On the device where you created your passkey (your computer, say), open ledgerchat.org and sign in. A request appears there: check that it shows this code, then confirm with that device\'s passkey.')}</p>
           <div style={codeStyle} aria-label={t('Pairing code')}>{phase.code}</div>
-          <p className={s.muted}><span className={s.spinner} aria-hidden="true" style={{ width: 12, height: 12, verticalAlign: '-1px', marginRight: 8, display: 'inline-block' }} />{t('Waiting for your other device…')}</p>
+          <p className={s.muted}><span className={s.spinner} aria-hidden="true" style={{ width: 12, height: 12, verticalAlign: '-1px', marginRight: 8, display: 'inline-block' }} />{t('Waiting for your other device… {minutes} min left', { minutes: Math.max(1, Math.ceil((phase.until - now) / 60_000)) })}</p>
+          {invite ? null : <p className={s.muted}>{t('Signed out on that device? Sign in there again first. Keep this screen open: the request stays open for fifteen minutes.')}</p>}
           <p className={s.muted}>{t('Nothing secret leaves your other device until you confirm there, and Ledger Chat never sees your key.')}</p>
         </>
       ) : (
         <>
           <p className={s.error} role="alert">{phase.message}</p>
-          <button type="button" className={s.primary} disabled={busy} onClick={restart}>
-            <RotateCcw size={16} strokeWidth={1.9} aria-hidden="true" />{t('Try again')}
-          </button>
+          {phase.resend ? (
+            <>
+              <button type="button" className={s.primary} disabled={busy} onClick={() => void resend()}>
+                <Laptop size={16} strokeWidth={1.9} aria-hidden="true" />{t('Ask my other device again')}
+              </button>
+              <button type="button" className={s.ghost} disabled={busy} onClick={restart}>{t('Start over')}</button>
+            </>
+          ) : (
+            <button type="button" className={s.primary} disabled={busy} onClick={restart}>
+              <RotateCcw size={16} strokeWidth={1.9} aria-hidden="true" />{t('Try again')}
+            </button>
+          )}
         </>
       )}
     </div>

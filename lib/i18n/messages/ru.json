@@ -5397,5 +5397,13 @@
  "Private payment on Aztec": "Приватный платёж в Aztec",
  "+{amount} {symbol} shielded": "+{amount} {symbol} скрыто",
  "{amount} {symbol} unshielded": "{amount} {symbol} раскрыто",
- "Your verified name is shown here, not inside the code.": "Ваше подтверждённое имя показано здесь, а не внутри кода."
+ "Your verified name is shown here, not inside the code.": "Ваше подтверждённое имя показано здесь, а не внутри кода.",
+ "Your other device did not answer in time. Open Ledger Chat there, signed in, and ask again: it takes one tap.": "Другое устройство не ответило вовремя. Откройте там Ledger Chat, войдя в аккаунт, и запросите снова: это одно касание.",
+ "On the device where you created your passkey (your computer, say), open ledgerchat.org and sign in. A request appears there: check that it shows this code, then confirm with that device's passkey.": "На устройстве, где вы создали ключ доступа (например, на компьютере), откройте ledgerchat.org и войдите. Там появится запрос: убедитесь, что в нём этот код, и подтвердите ключом доступа этого устройства.",
+ "Waiting for your other device… {minutes} min left": "Ожидание другого устройства… осталось {minutes} мин",
+ "Signed out on that device? Sign in there again first. Keep this screen open: the request stays open for fifteen minutes.": "Вышли из аккаунта на том устройстве? Сначала снова войдите там. Не закрывайте этот экран: запрос действует пятнадцать минут.",
+ "Ask my other device again": "Запросить другое устройство снова",
+ "Start over": "Начать заново",
+ "Confirm the new device": "Подтвердите новое устройство",
+ "{device} asks to open your account. Open Ledger Chat to check the code and confirm.": "{device} запрашивает доступ к вашему аккаунту. Откройте Ledger Chat, чтобы проверить код и подтвердить."
 }

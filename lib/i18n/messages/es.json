@@ -5397,5 +5397,13 @@
  "Private payment on Aztec": "Pago privado en Aztec",
  "+{amount} {symbol} shielded": "+{amount} {symbol} blindados",
  "{amount} {symbol} unshielded": "{amount} {symbol} desblindados",
- "Your verified name is shown here, not inside the code.": "Tu nombre verificado se muestra aquí, no dentro del código."
+ "Your verified name is shown here, not inside the code.": "Tu nombre verificado se muestra aquí, no dentro del código.",
+ "Your other device did not answer in time. Open Ledger Chat there, signed in, and ask again: it takes one tap.": "Tu otro dispositivo no respondió a tiempo. Abre Ledger Chat allí, con la sesión iniciada, y vuelve a pedirlo: es un solo toque.",
+ "On the device where you created your passkey (your computer, say), open ledgerchat.org and sign in. A request appears there: check that it shows this code, then confirm with that device's passkey.": "En el dispositivo donde creaste tu passkey (tu ordenador, por ejemplo), abre ledgerchat.org e inicia sesión. Allí aparecerá una solicitud: comprueba que muestra este código y confirma con la passkey de ese dispositivo.",
+ "Waiting for your other device… {minutes} min left": "Esperando a tu otro dispositivo… quedan {minutes} min",
+ "Signed out on that device? Sign in there again first. Keep this screen open: the request stays open for fifteen minutes.": "¿Cerraste sesión en ese dispositivo? Vuelve a iniciarla allí primero. Mantén esta pantalla abierta: la solicitud sigue abierta quince minutos.",
+ "Ask my other device again": "Volver a pedirlo a mi otro dispositivo",
+ "Start over": "Empezar de nuevo",
+ "Confirm the new device": "Confirma el nuevo dispositivo",
+ "{device} asks to open your account. Open Ledger Chat to check the code and confirm.": "{device} pide abrir tu cuenta. Abre Ledger Chat para comprobar el código y confirmar."
 }

@@ -7,7 +7,7 @@
  */
 import { randomBytes } from 'node:crypto';
 import { prisma } from '@/lib/prisma';
-import { PERSONHOOD_CHALLENGE_TTL_MS } from './config';
+import { PERSONHOOD_CHALLENGE_TTL_MS, PERSONHOOD_VERIFIED_TTL_MS } from './config';
 import { maskWallet } from './keys';
 
 const db = prisma as any;
@@ -28,7 +28,7 @@ export type ChallengeRow = { nonce: string; wallet: string | null };
 export async function createChallenge(wallet: string | null): Promise<{ nonce: string; expiresAt: Date }> {
   const nonce = 'hlp1-' + randomBytes(16).toString('hex');
   const expiresAt = new Date(Date.now() + PERSONHOOD_CHALLENGE_TTL_MS);
-  await db.personhoodChallenge.deleteMany({ where: { expiresAt: { lt: new Date(Date.now() - PERSONHOOD_CHALLENGE_TTL_MS) } } }).catch(() => {});
+  await db.personhoodChallenge.deleteMany({ where: { expiresAt: { lt: new Date(Date.now() - PERSONHOOD_VERIFIED_TTL_MS) } } }).catch(() => {});
   // Older open requests of this wallet stop counting: only the newest QR can complete.
   if (wallet) await db.personhoodChallenge.deleteMany({ where: { wallet: wallet.toLowerCase(), usedAt: null } }).catch(() => {});
   await db.personhoodChallenge.create({ data: { nonce, wallet: wallet ? wallet.toLowerCase() : null, expiresAt } });
@@ -56,7 +56,7 @@ export async function markVerified(nonce: string, docKey: string, personKey: str
 export async function claimChallenge(nonce: string): Promise<{ docKey: string; personKey: string | null; displayName: string | null } | null> {
   if (!/^hlp1-[0-9a-f]{32}$/.test(nonce)) return null;
   const res = await db.personhoodChallenge.updateMany({
-    where: { nonce, wallet: null, claimedAt: null, verifiedAt: { gt: new Date(Date.now() - PERSONHOOD_CHALLENGE_TTL_MS) } },
+    where: { nonce, wallet: null, claimedAt: null, verifiedAt: { gt: new Date(Date.now() - PERSONHOOD_VERIFIED_TTL_MS) } },
     data: { claimedAt: new Date() },
   });
   if (Number(res?.count ?? 0) !== 1) return null;
@@ -73,7 +73,7 @@ export async function claimChallenge(nonce: string): Promise<{ docKey: string; p
 export async function verifiedChallenge(nonce: string): Promise<{ docKey: string; personKey: string | null } | null> {
   if (!/^hlp1-[0-9a-f]{32}$/.test(nonce)) return null;
   const row = await db.personhoodChallenge.findFirst({
-    where: { nonce, wallet: null, claimedAt: null, verifiedAt: { gt: new Date(Date.now() - PERSONHOOD_CHALLENGE_TTL_MS) } },
+    where: { nonce, wallet: null, claimedAt: null, verifiedAt: { gt: new Date(Date.now() - PERSONHOOD_VERIFIED_TTL_MS) } },
   }).catch(() => null);
   return row?.docKey ? { docKey: row.docKey, personKey: row.personKey ?? null } : null;
 }

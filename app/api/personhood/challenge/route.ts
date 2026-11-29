@@ -7,7 +7,7 @@
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
-import { personhoodDomain, PERSONHOOD_CHALLENGE_TTL_MS, PERSONHOOD_NONCE_COOKIE, PERSONHOOD_REQUEST, PERSONHOOD_SCOPE } from '@/lib/personhood/config';
+import { personhoodDomain, PERSONHOOD_CHALLENGE_TTL_MS, PERSONHOOD_VERIFIED_TTL_MS, PERSONHOOD_NONCE_COOKIE, PERSONHOOD_REQUEST, PERSONHOOD_SCOPE } from '@/lib/personhood/config';
 import { personhoodSecret } from '@/lib/personhood/keys';
 import { applyPersonhoodPass } from '@/lib/personhood/pass';
 import { bindingForWallet, createChallenge } from '@/lib/personhood/store';
@@ -36,6 +36,6 @@ export async function POST(req: NextRequest) {
     { verified: false, nonce, wallet: wallet ?? null, domain: personhoodDomain(), scope: PERSONHOOD_SCOPE, name: PERSONHOOD_REQUEST.name, purpose: PERSONHOOD_REQUEST.purpose, devMode: personhoodDevMode(), expiresAt: expiresAt.toISOString() },
     { headers: NO_STORE },
   );
-  res.cookies.set(PERSONHOOD_NONCE_COOKIE, nonce, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: Math.round((2 * PERSONHOOD_CHALLENGE_TTL_MS) / 1000) });
+  res.cookies.set(PERSONHOOD_NONCE_COOKIE, nonce, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: Math.round((PERSONHOOD_CHALLENGE_TTL_MS + PERSONHOOD_VERIFIED_TTL_MS) / 1000) });
   return res;
 }

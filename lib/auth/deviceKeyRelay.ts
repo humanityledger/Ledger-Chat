@@ -1,6 +1,9 @@
 /**
  * lib/auth/deviceKeyRelay.ts (server only): the short-lived relay for adding a device to a passkey
- * account (lib/g8/deviceKey.ts). It carries public keys and ciphertext only, for five minutes.
+ * account (lib/g8/deviceKey.ts). It carries public keys and ciphertext only, for fifteen minutes.
+ *
+ * 29 Nov 2026: five minutes was too short. The phone waited while the computer was closed, signed out or
+ * in a hidden tab (whose timers the browser slows down), and the request expired before anyone saw it.
  *
  *   new device  POST /api/auth/device-key/request  { pub, label }   fresh ZKPassport proof of a returning person
  *   old device  GET  /api/auth/device-key/pending                   signed in as that account
@@ -17,7 +20,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { readKey, sameHash, setFor, setOnce, takeOnce } from '@/lib/security/qrLogin';
 
-export const DEVKEY_TTL_SEC = 300;
+export const DEVKEY_TTL_SEC = 900;
 export const DEVKEY_COOKIE = 'hl_devkey';
 export const DEVKEY_ID_RE = /^dk1-[0-9a-f]{32}$/;
 export const DEVKEY_PUB_RE = /^[A-Za-z0-9_-]{87}$/;

@@ -25,7 +25,29 @@ import { loadLocalIdentity } from '@/lib/personhood/identity-local';
 interface Req { id: string; pub: string; label: string; at: number; via?: 'zkpassport' | 'invite' }
 
 const POLL_MS = 6_000;
-const TTL_MS = 300_000;
+const TTL_MS = 900_000;
+
+/** A tab in the background: a system notification (when allowed) and a marked title until it is seen. */
+function alertHidden(mark: string, body: string) {
+  try {
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      const n = new Notification('Ledger Chat', { body, tag: 'hl-devkey', requireInteraction: true } as NotificationOptions);
+      n.onclick = () => { try { window.focus(); n.close(); } catch { /* fine */ } };
+    }
+  } catch { /* notifications unavailable */ }
+  try {
+    const original = document.title;
+    let on = false;
+    const iv = window.setInterval(() => { on = !on; document.title = on ? `\u25CF ${mark}` : original; }, 1200);
+    const back = () => {
+      if (document.visibilityState !== 'visible') return;
+      window.clearInterval(iv);
+      document.title = original;
+      document.removeEventListener('visibilitychange', back);
+    };
+    document.addEventListener('visibilitychange', back);
+  } catch { /* no document */ }
+}
 
 export function DeviceKeyApprover({ wallet }: { wallet?: string | null }) {
   const tr = useT();
@@ -34,12 +56,17 @@ export function DeviceKeyApprover({ wallet }: { wallet?: string | null }) {
   const [current, setCurrent] = useState<{ req: Req; code: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const done = useRef(new Set<string>());
+  const trRef = useRef(tr);
+  trRef.current = tr;
 
   useEffect(() => {
     if (!active || current) return;
     let stop = false;
+    // 29 Nov 2026: hidden tabs ask too (the browser slows their timers to about once a minute, well inside
+    // the fifteen minutes a request lives), so a request is no longer missed because this tab was behind
+    // another one. A request found while hidden raises a notification and marks the tab title.
     const tick = async () => {
-      if (stop || document.visibilityState !== 'visible') return;
+      if (stop) return;
       try {
         const r = await fetch('/api/auth/device-key/pending', { credentials: 'include', cache: 'no-store' });
         if (!r.ok) return;
@@ -47,7 +74,9 @@ export function DeviceKeyApprover({ wallet }: { wallet?: string | null }) {
         if (!request || done.current.has(request.id) || Date.now() - request.at > TTL_MS) return;
         const { pairingCode, fromB64u } = await import('@/lib/g8/deviceKey');
         const code = await pairingCode(fromB64u(request.pub));
-        if (!stop) setCurrent({ req: request, code });
+        if (stop) return;
+        setCurrent({ req: request, code });
+        if (document.visibilityState !== 'visible') alertHidden(trRef.current('Confirm the new device'), trRef.current('{device} asks to open your account. Open Ledger Chat to check the code and confirm.', { device: request.label }));
       } catch { /* offline: next tick */ }
     };
     void tick();
