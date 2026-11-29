@@ -11,15 +11,13 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Check, Download, Fingerprint, LogOut, QrCode, RotateCcw, ScanFace, ShieldCheck, Smartphone } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
-import { BrandedQr } from '@/components/chat/profile/BrandedQr';
+import { ZkPassportQr } from './ZkPassportQr';
 import { applyPersonhoodQuery, disclosed, type PersonhoodStatus } from '@/lib/personhood/config';
 import { loadLocalIdentity, saveLocalIdentity, setPendingIdentity, type LocalIdentity } from '@/lib/personhood/identity-local';
 import { IdentityCard } from '@/components/personhood/IdentityCard';
 import s from './PersonhoodVerify.module.css';
 
 const ZKPASSPORT_SITE = 'https://zkpassport.id';
-/** ZKPassport's mark in the centre of its request code, so people know which app scans it. */
-const ZKPASSPORT_LOGO = 'https://zkpassport.id/logo.png';
 
 const RESUME_KEY = 'hl_ph_resume_v1';
 const toHex = (u: Uint8Array) => Array.from(u, (b) => b.toString(16).padStart(2, '0')).join('');
@@ -110,7 +108,7 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
       body: JSON.stringify({ nonce: ch.nonce, proofs, queryResult: result }),
     }).catch(() => null);
     if (mine !== attempt.current) return;
-    const body = (await res?.json().catch(() => null)) as { verified?: boolean; pending?: boolean; returning?: boolean; code?: string; otherWallet?: string } | null;
+    const body = (await res?.json().catch(() => null)) as { verified?: boolean; pending?: boolean; returning?: boolean; code?: string; otherWallet?: string; detail?: string } | null;
     if (res?.ok && body?.verified) {
       // The person's own identity card, encrypted on this device only (lib/personhood/identity-local.ts).
       const str = (k: string) => { const v = disclosed(result, k); return typeof v === 'string' && v.trim() ? v.trim() : null; };
@@ -141,7 +139,7 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
       const st = await fetch('/api/personhood/status', { credentials: 'include', cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
       if (st?.verified) { void enter(st.wallet); return; }
     }
-    setError({ code: body?.code || 'NETWORK', otherWallet: body?.otherWallet });
+    setError({ code: body?.code || 'NETWORK', otherWallet: body?.otherWallet, detail: body?.detail });
     setPhase('error');
   }, [enter]);
 
@@ -270,6 +268,8 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
       case 'FACEMATCH': return t('The face check did not pass. Try again in good light, facing the camera.');
       case 'REQUEST_EXPIRED': return t('This request expired or was already used. Start again.');
       case 'REJECTED': return t('The request was declined in the ZKPassport app.');
+      case 'VERIFY_ERROR':
+      case 'SDK_MISSING': return t('Ledger Chat could not check the proof from ZKPassport. Start again; if it happens again, send us the detail below.');
       case 'BRIDGE': return t('The connection with the ZKPassport app was lost. Start again.');
       case 'WRONG_ACCOUNT':
       case 'WRONG_REQUEST':
@@ -352,12 +352,12 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
                   <p className={s.muted}>{t('Approve the request in the app, then come back to this page.')}</p>
                   <details className={s.more}>
                     <summary>{t('Use another phone instead')}</summary>
-                    <div className={s.qrSmall}><BrandedQr value={url} title={t('ZKPassport request code')} logoSrc={ZKPASSPORT_LOGO} /></div>
+                    <div className={s.qrSmall}><ZkPassportQr value={url} title={t('ZKPassport request code')} /></div>
                   </details>
                 </>
               ) : (
                 <>
-                  <div className={s.qr}><BrandedQr value={url} title={t('ZKPassport request code')} logoSrc={ZKPASSPORT_LOGO} /></div>
+                  <div className={s.qr}><ZkPassportQr value={url} title={t('ZKPassport request code')} /></div>
                   <p className={s.cardTitleSm}>{t('Scan with the ZKPassport app')}</p>
                   <p className={s.muted}>{t('Waiting for your phone…')}</p>
                 </>

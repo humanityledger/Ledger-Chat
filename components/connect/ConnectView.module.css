@@ -1054,3 +1054,7 @@
 .zkPrimary:disabled, .zkSecondary:disabled { opacity: 0.55; cursor: default; }
 .zkPrimary:focus-visible, .zkSecondary:focus-visible { outline: 2px solid #0b0d12; outline-offset: 3px; }
 .zkHint { margin: 2px 2px 0; font-size: 13px; line-height: 1.45; color: #6b717d; }
+
+/* The ZKPassport code is dense: give it room. /connect is zoomed to 0.67 from 640 px, so 620 px here is
+   about 415 px on screen and the code itself about 375 px (29 Nov 2026: scanners needed 200 % zoom). */
+.form:has([data-zk-qr]) { max-width: 620px; }

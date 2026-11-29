@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 
 const read = (p: string) => readFileSync(p, 'utf8');
 
@@ -37,5 +38,37 @@ describe('ZKPassport flow fixes (29 Nov 2026)', () => {
     expect(src).toContain('savedFresh');
     expect(src).toMatch(/if \(st\?\.verified\) \{ window\.clearInterval\(id\); void enter\(st\.wallet\); \}/);
     expect(src).toContain("t('Opening Ledger Chat in {n} s.'");
+  });
+});
+
+describe('ZKPassport code and server check (29 Nov 2026, second pass)', () => {
+  it('draws a square-module code with ZKPassport\'s own mark from this site, sized by a wider form', () => {
+    const qr = read('components/connect/ZkPassportQr.tsx');
+    expect(qr).toContain('level="Q"');
+    expect(qr).toContain('/brand/zkpassport-logo.png');
+    expect(read('components/connect/PersonhoodVerify.tsx')).not.toContain('zkpassport.id/logo.png');
+    expect(read('components/connect/ConnectView.module.css')).toContain('.form:has([data-zk-qr]) { max-width: 620px; }');
+  });
+
+  it('verifies with a writable folder, falls back to the ZKPassport verifier and logs only the error text', () => {
+    const v = read('lib/personhood/verify.ts');
+    expect(v).toContain('writingDirectory: tmpdir()');
+    expect(v).toContain("verifierMode: 'api'");
+    expect(v).not.toMatch(/console\.\w+\([^)]*(queryResult|proofs|firstname|birthdate)/);
+  });
+});
+
+describe('the server loads the ZKPassport SDK (29 Nov 2026: every check ended in 503)', () => {
+  it('requires the CommonJS build at run time instead of import(), whose ESM build Node cannot load', () => {
+    const v = read('lib/personhood/verify.ts').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+    expect(v).not.toMatch(/import\(\s*['"]@zkpassport\/sdk['"]\s*\)/);
+    expect(v).toContain("createRequire(`${process.cwd()}/package.json`)('@zkpassport/sdk')");
+  });
+
+  it('the CommonJS build loads in plain Node and builds the query', () => {
+    const m = createRequire(`${process.cwd()}/package.json`)('@zkpassport/sdk');
+    expect(typeof m.ZKPassport).toBe('function');
+    const { query } = new m.ZKPassport('ledgerchat.org').createQuery().disclose('firstname').facematch('strict').bind('custom_data', 'n').done();
+    expect(query).toBeTruthy();
   });
 });

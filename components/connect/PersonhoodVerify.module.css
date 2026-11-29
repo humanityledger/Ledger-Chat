@@ -31,7 +31,7 @@
 .primary:hover { background: #22262f; }
 .primary:disabled { opacity: 0.5; cursor: default; }
 .primary:focus-visible, .ghost:focus-visible, .download:focus-visible { outline: 2px solid #5b4bdb; outline-offset: 3px; }
-.qr { width: min(390px, 80vw); aspect-ratio: 1; padding: 12px; border-radius: 20px; border: 1px solid #eceef2; background: #fff; }
+.qr { width: min(560px, 100%); aspect-ratio: 1; padding: 12px; border-radius: 20px; border: 1px solid #eceef2; background: #fff; }
 .qr svg, .qrSmall svg { width: 100%; height: 100%; display: block; }
 .qrSmall { width: 200px; aspect-ratio: 1; margin: 12px auto 0; padding: 10px; border-radius: 16px; border: 1px solid #eceef2; }
 .more { width: 100%; font-size: 14px; color: #5a606c; }

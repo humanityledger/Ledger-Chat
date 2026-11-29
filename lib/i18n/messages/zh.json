@@ -5198,5 +5198,6 @@
  "Given name": "名",
  "Surname": "姓",
  "Method": "方式",
- "Opening Ledger Chat in {n} s.": "{n} 秒后打开 Ledger Chat。"
+ "Opening Ledger Chat in {n} s.": "{n} 秒后打开 Ledger Chat。",
+ "Ledger Chat could not check the proof from ZKPassport. Start again; if it happens again, send us the detail below.": "Ledger Chat 无法检查来自 ZKPassport 的证明。请重新开始；如果再次发生，请把下方的详细信息发给我们。"
 }

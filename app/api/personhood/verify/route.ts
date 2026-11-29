@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
   if (wallet && (await resolveVerifiedCaller(req)) !== wallet) return fail(401, 'NO_SESSION');
 
   const check = await checkPersonhoodProof({ proofs: body.proofs, queryResult: body.queryResult, wallet, nonce });
-  if (!check.ok) return fail(check.code === 'SDK_MISSING' || check.code === 'VERIFY_ERROR' ? 503 : 400, check.code);
+  if (!check.ok) return fail(check.code === 'SDK_MISSING' || check.code === 'VERIFY_ERROR' ? 503 : 400, check.code, check.detail ? { detail: check.detail } : {});
 
   const birth = normalizeBirthdate(check.birthdate);
   const names = normalizeNameTokens(check.firstname, check.lastname);
