@@ -16,6 +16,7 @@ import {
 import s from './CallScreens.module.css';
 import { formatCallDuration } from '@/lib/calls/format';
 import { useT } from '@/lib/i18n/client';
+import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { UserAvatar, isWalletAddress } from '@/components/chat/UserAvatar';
 
 export { formatCallDuration };
@@ -135,7 +136,7 @@ function Who({
         <CallAvatar name={peerName} address={peerAddress} photo={photo} />
       </div>
       <div className={s.identity}>
-        <p className={`${s.name} ${dark ? s.nameDark : ''}`} title={peerName}>{peerName}</p>
+        <p className={`${s.name} ${dark ? s.nameDark : ''}`} title={peerName}><span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25em', maxWidth: '100%' }}><span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{peerName}</span><GoldTickFor address={peerAddress} size={22} /></span></p>
         {peerAddress && peerName !== peerAddress && (
           <p className={`${s.address} ${dark ? s.addressDark : ''}`}>{shorten(peerAddress)}</p>
         )}
@@ -410,7 +411,7 @@ export function AudioCallStage({
         </div>
       </div>
       <div className={s.identity}>
-        <p className={s.name} title={peerName}>{peerName}</p>
+        <p className={s.name} title={peerName}><span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25em', maxWidth: '100%' }}><span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{peerName}</span><GoldTickFor address={peerAddress} size={22} /></span></p>
         {peerAddress && peerName !== peerAddress && <p className={s.address}>{shorten(peerAddress)}</p>}
         <p className={`${s.status} ${poorConnection || reconnecting ? s.statusWarn : ''}`} role="status" aria-live="polite">
           <span className={`${s.dot} ${connected ? (poorConnection || reconnecting ? s.dotWarn : s.dotLive) : s.dotWait}`} aria-hidden="true" />

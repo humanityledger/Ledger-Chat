@@ -15,7 +15,9 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, RefreshCw, Search, ShieldCheck } from 'lucide-react';
+import { Download, RefreshCw, Search } from 'lucide-react';
+import { GoldTick } from '@/components/personhood/GoldTick';
+import { useVerifiedName } from '@/lib/personhood/verified-names';
 import {
   activeUniqueAddresses, activityByDay, formatCount, generateOperationalInsights, hourlyActivityMatrix, periodGrowthPct,
   toCsv, topContributors, type Contributor, type DayCount, type GrowthPoint,
@@ -25,6 +27,14 @@ import { readGroupPosts } from '@/lib/communities/mls';
 import { resolveInboxIdToAddress } from '@/lib/xmtp/client';
 import { ZkCommunityTreasury } from '@/components/zk/ZkCommunityTreasury';
 import { useT } from '@/lib/i18n/client';
+
+/** Identity verified with ZKPassport: the gold tick (29 Nov 2026, replacing the older green badge). */
+function VerifiedCell({ address, empty }: { address: string; empty: React.ReactNode }) {
+  const t = useT();
+  const { verified } = useVerifiedName(address);
+  return verified ? <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[#6e470c]"><GoldTick size={14} />{t('Verified')}</span> : <>{empty}</>;
+}
+
 
 interface MemberItem { address: string; role: string; joinedAt: string; isZkVerified?: boolean }
 interface ChannelItem { id: string; name: string; xmtpGroupId?: string | null }
@@ -522,7 +532,7 @@ export default function CommunityAnalytics({ communityId, community: initialComm
                   <tr key={m.address} className="border-b border-[#f2f4f7]">
                     <td className="py-2.5 pr-3 font-mono text-[13px]" style={{ color: INK }}>{short(m.address)}</td>
                     <td className="py-2.5 pr-3" style={{ color: INK_2 }}>{t(m.role === 'ADMIN' ? 'Admin' : m.role === 'MODERATOR' ? 'Moderator' : m.role === 'OWNER' ? 'Owner' : 'Member')}</td>
-                    <td className="py-2.5 pr-3">{m.isZkVerified ? <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[#157347]"><ShieldCheck size={14} aria-hidden="true" />{t('ZK verified')}</span> : <span style={{ color: INK_3 }}>—</span>}</td>
+                    <td className="py-2.5 pr-3"><VerifiedCell address={m.address} empty={<span style={{ color: INK_3 }}>—</span>} /></td>
                     <td className="py-2.5 text-right tabular-nums" style={{ color: INK_3 }}>{new Date(m.joinedAt).toLocaleDateString()}</td>
                   </tr>
                 ))}

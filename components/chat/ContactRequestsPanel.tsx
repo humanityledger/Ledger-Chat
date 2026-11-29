@@ -2,10 +2,11 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ShieldCheck, Check, UserX, Bell, Inbox } from 'lucide-react';
+import { X, Check, UserX, Bell, Inbox } from 'lucide-react';
 import { toast } from 'sonner';
 import { useT } from '@/lib/i18n/client';
 import { UserAvatar } from '@/components/chat/UserAvatar';
+import { GoldTickFor } from '@/components/personhood/GoldTick';
 
 interface ContactRequest {
   id: string;
@@ -170,7 +171,7 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1">
                         <span className="text-[14px] font-semibold text-black truncate">{req.user.nickname}</span>
-                        {req.user.isVerified && <ShieldCheck size={12} className="text-[#30d158] shrink-0" />}
+                        <GoldTickFor address={req.user.address} size={14} />
                       </div>
                       <p className="text-[12.5px] text-black/40 mt-0.5 truncate">{req.user.address.slice(0,8)}…{req.user.address.slice(-6)}</p>
                       <p className="text-[12.5px] text-black/30 mt-0.5">{t("wants to connect with you")}</p>

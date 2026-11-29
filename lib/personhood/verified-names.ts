@@ -26,13 +26,22 @@ function emit() {
 
 async function flush() {
   timer = null;
-  const batch = Array.from(queue).filter((a) => !inflight.has(a)).slice(0, 200);
+  const waiting = Array.from(queue).filter((a) => !inflight.has(a));
+  const batch = waiting.slice(0, 200);
   queue.clear();
+  // 29 Nov 2026: a community with more than 200 members used to drop everyone past the first 200, who
+  // then never showed the gold tick. The rest now go in the next request.
+  for (const a of waiting.slice(200)) queue.add(a);
+  if (queue.size && !timer) timer = setTimeout(() => { void flush(); }, 40);
   if (batch.length === 0) return;
   batch.forEach((a) => inflight.add(a));
   try {
     const r = await fetch(`/api/personhood/names?a=${batch.join(',')}`, { credentials: 'include' });
-    if (!r.ok) return;
+    if (!r.ok) {
+      // Busy or briefly down: ask again in a few seconds. Signed out (401): nothing to ask.
+      if (r.status === 429 || r.status >= 500) setTimeout(() => prefetchVerifiedNames(batch), 5000);
+      return;
+    }
     const { names = {} } = (await r.json()) as { names?: Record<string, string> };
     const now = Date.now();
     for (const a of batch) cache.set(a, { v: typeof names[a] === 'string' ? names[a] : null, at: now });

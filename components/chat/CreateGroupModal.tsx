@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, Lock, Globe, Check, X, UserPlus } from 'lucide-react';
 import type { Client } from '@xmtp/browser-sdk';
 import { useT } from '@/lib/i18n/client';
+import { GoldTickFor } from '@/components/personhood/GoldTick';
 
 interface CreateGroupModalProps {
   client: Client;
@@ -274,7 +275,7 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
                     <div className="space-y-1.5 max-h-36 overflow-y-auto">
                       {members.map(addr => (
                         <div key={addr} className="flex items-center justify-between px-4 py-3 bg-white rounded-2xl border border-black/[0.05]">
-                          <span className="text-[13px] tabular-nums text-[#15171c] font-medium">{addr.slice(0, 10)}…{addr.slice(-6)}</span>
+                          <span className="text-[13px] tabular-nums text-[#15171c] font-medium inline-flex items-center gap-1">{addr.slice(0, 10)}…{addr.slice(-6)}<GoldTickFor address={addr} size={13} /></span>
                           <button onClick={() => handleRemoveMember(addr)} className="text-[#d93036] hover:text-red-700 text-[12px] font-semibold transition-colors ml-3">
                             {t("Remove")}
                           </button>

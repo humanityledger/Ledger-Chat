@@ -90,3 +90,13 @@ export function VerifiedName({
     </Tag>
   );
 }
+
+/**
+ * Only the tick, for a name the screen already shows (29 Nov 2026: every screen that names a person —
+ * calls, contact info, communities, statuses, contacts, call screens). Nothing when the account is not
+ * verified or not known yet; it asks for the address once (batched, cached five minutes).
+ */
+export function GoldTickFor({ address, size = 15, className }: { address: string | null | undefined; size?: number; className?: string }) {
+  const { verified } = useVerifiedName(address);
+  return verified ? <GoldTick size={size} className={className} /> : null;
+}

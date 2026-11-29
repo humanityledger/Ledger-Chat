@@ -4,6 +4,8 @@ import { toast } from 'sonner';
 import { PeerAvatar, SectionLabel, EmptyState, PrimaryButton, SecondaryButton, IconButton, Sheet, shortAddr } from './ui/kit';
 import { loadStatusMedia, parseStatusMedia, STATUS_VIDEO_MAX_SECONDS, StatusMediaError, uploadStatusMedia } from '@/lib/chat/status-media';
 import { useT } from '@/lib/i18n/client';
+import { GoldTickFor } from '@/components/personhood/GoldTick';
+import { prefetchVerifiedNames, useVerifiedNamesVersion, verifiedNameOf } from '@/lib/personhood/verified-names';
 
 /*
  * Status: a short text, a photo or a video of up to 30 seconds, for 24 hours.
@@ -102,7 +104,10 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
     setPreview(URL.createObjectURL(f));
   };
 
-  const nameOf = (addr: string) => contacts.find(c => c.peerAddress.toLowerCase() === addr.toLowerCase())?.name || shortAddr(addr);
+  // Verified people (ZKPassport) show the name of their document and the gold tick, here as everywhere.
+  useVerifiedNamesVersion();
+  useEffect(() => { prefetchVerifiedNames([myAddress, ...contacts.map((c) => c.peerAddress)]); }, [myAddress, contacts]);
+  const nameOf = (addr: string) => verifiedNameOf(addr) || contacts.find(c => c.peerAddress.toLowerCase() === addr.toLowerCase())?.name || shortAddr(addr);
 
   const load = useCallback(async () => {
     if (!myAddress) return;
@@ -202,7 +207,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
             </button>
           </span>
           <button type="button" onClick={() => setComposer(true)} className="flex-1 min-w-0 text-left">
-            <span className="block text-[15.5px] font-medium text-[#15171c]">{t("My status")}</span>
+            <span className="flex items-center gap-1 text-[15.5px] font-medium text-[#15171c]">{t("My status")}<GoldTickFor address={myAddress} size={15} /></span>
             <span className="block text-[13.5px] text-[#727a88]">
               {mine.length === 0 ? t("Share a text, photo or short video for 24 hours") : t("{length} active {value}", { length: mine.length, value: mine.length === 1 ? 'status' : 'statuses' })}
             </span>
@@ -250,7 +255,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
                 </span>
                 <span className="flex-1 min-w-0">
                   <span className="flex items-baseline justify-between gap-2">
-                    <span className="text-[15.5px] font-medium text-[#15171c] truncate">{nameOf(author)}</span>
+                    <span className="flex items-center gap-1 min-w-0 text-[15.5px] font-medium text-[#15171c]"><span className="truncate">{nameOf(author)}</span><GoldTickFor address={author} size={15} /></span>
                     <span className="text-[12.5px] text-[#a3a9b4] shrink-0">{ago(list[0].createdAt)}</span>
                   </span>
                   <span className="block text-[14px] text-[#4a505c] mt-0.5 line-clamp-2">
@@ -268,6 +273,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
         open={viewing !== null}
         onClose={() => setViewing(null)}
         title={viewing ? nameOf(viewing) : ''}
+        titleAddon={viewing ? <GoldTickFor address={viewing} size={17} /> : null}
         subtitle={t("Status, for 24 hours")}
         footer={
           <div className="flex items-center justify-end gap-2">
@@ -366,7 +372,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
                           checked={picked.has(a)}
                           onChange={e => setPicked(prev => { const n = new Set(prev || []); if (e.target.checked) n.add(a); else n.delete(a); return n; })}
                         />
-                        <span className="truncate">{c.name || shortAddr(c.peerAddress)}</span>
+                        <span className="truncate">{nameOf(c.peerAddress)}</span><GoldTickFor address={c.peerAddress} size={14} />
                       </label>
                     </li>
                   );
