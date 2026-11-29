@@ -13,6 +13,8 @@ import { BodyPortal } from '@/components/chat/ui/BodyPortal';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { ROLE_LABEL, ROLE_RANK, assignableRoles, canActOn, roleOf, type CommunityRole } from '@/lib/communities/roles';
 import { saveLocalContact } from '@/lib/wallet/localAddressBook';
+import { GoldTick, GoldTickFor } from '@/components/personhood/GoldTick';
+import { useVerifiedName } from '@/lib/personhood/verified-names';
 
 export interface MemberRow { walletAddress: string; role?: string; joinedAt?: string | number; name?: string | null; /** Ledger Chat's verified flag (User.isZkVerified), from the members API. */ isZkVerified?: boolean }
 export interface CommunityPeople { communityId: string; ownerAddress?: string | null; members: MemberRow[] }
@@ -55,7 +57,8 @@ export function MemberSheet({ people, address, me, nameFor, onClose, onMessage, 
   const row = people.members.find((m) => m.walletAddress?.toLowerCase() === a);
   const role = roleOf(a, people);
   const myRole = roleOf(me, people);
-  const name = nameFor?.(a)?.trim() || row?.name?.trim() || short(a);
+  const verifiedPerson = useVerifiedName(a);
+  const name = verifiedPerson.name || nameFor?.(a)?.trim() || row?.name?.trim() || short(a);
   const isMe = a === me.toLowerCase();
   const [busy, setBusy] = useState(false);
   const joined = row?.joinedAt ? new Date(row.joinedAt) : null;
@@ -94,13 +97,14 @@ export function MemberSheet({ people, address, me, nameFor, onClose, onMessage, 
         </div>
         <div className="flex flex-col items-center px-6 pt-3 pb-5 text-center">
           <UserAvatar address={a} size={96} />
-          <h2 className="mt-3 text-[21px] font-semibold text-[#15171c] leading-tight break-words max-w-full">{name}{isMe ? ` (${t('You')})` : ''}</h2>
+          <h2 className="mt-3 text-[21px] font-semibold text-[#15171c] leading-tight break-words max-w-full inline-flex items-center justify-center gap-1.5 flex-wrap">{name}{isMe ? ` (${t('You')})` : ''}<GoldTickFor address={a} size={20} /></h2>
           <p className="text-[13px] text-[#727a88] font-mono mt-0.5">{short(a)}</p>
           <div className="flex items-center gap-2 mt-2.5 flex-wrap justify-center">
             {role && <RoleBadge role={role} />}
-            {row?.isZkVerified === true && (
-              <span className="icon-btn inline-flex items-center gap-1 h-6 px-2 rounded-full border border-[#157347] text-[11.5px] font-semibold text-[#157347]" title={t('Verified in Ledger Chat')}>
-                <ShieldCheck size={12} aria-hidden="true" />{t('ZK verified')}
+            {/* 29 Nov 2026: identity verified with ZKPassport (the gold tick), replacing the older green badge. */}
+            {verifiedPerson.verified && (
+              <span className="icon-btn inline-flex items-center gap-1 h-6 px-2 rounded-full text-[11.5px] font-semibold text-[#6e470c] bg-gradient-to-b from-[#fff8e6] to-[#f6e7bf] ring-1 ring-[#e2c67f]">
+                <GoldTick size={12} />{t('Identity verified with ZKPassport')}
               </span>
             )}
             {joined && !Number.isNaN(joined.getTime()) && <span className="text-[12.5px] text-[#727a88]">{t('Joined {date}', { date: joined.toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' }) })}</span>}
@@ -185,7 +189,7 @@ export function MembersPanel({ people, me, nameFor, onOpen, onClose }: {
               <button type="button" onClick={() => onOpen(m.a)} className="w-full flex items-center gap-3 px-4 py-2.5 min-h-[60px] text-left hover:bg-black/[0.04]">
                 <UserAvatar address={m.a} size={42} />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-medium text-[#15171c] truncate">{m.n}{m.a === me.toLowerCase() ? ` (${t('You')})` : ''}</span>
+                  <span className="flex items-center gap-1 text-[15px] font-medium text-[#15171c] min-w-0"><span className="truncate">{m.n}{m.a === me.toLowerCase() ? ` (${t('You')})` : ''}</span><GoldTickFor address={m.a} size={15} /></span>
                   <span className="block text-[12.5px] text-[#727a88] font-mono">{short(m.a)}</span>
                 </span>
                 {m.r !== 'MEMBER' && <RoleBadge role={m.r} />}

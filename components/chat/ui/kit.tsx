@@ -129,10 +129,13 @@ export function Sheet({
   children,
   footer,
   wide = false,
+  titleAddon,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
+  /** Shown right after the title, such as the gold tick of a verified person. */
+  titleAddon?: React.ReactNode;
   subtitle?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
@@ -172,7 +175,7 @@ export function Sheet({
           >
             <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3">
               <div className="min-w-0">
-                <h2 id={id} className="text-[17px] font-semibold tracking-[-0.01em] text-[#15171c]">{title}</h2>
+                <h2 id={id} className="text-[17px] font-semibold tracking-[-0.01em] text-[#15171c] inline-flex items-center gap-1.5 max-w-full"><span className="truncate">{title}</span>{titleAddon}</h2>
                 {subtitle && <p className="text-[14px] text-[#727a88] mt-0.5">{subtitle}</p>}
               </div>
               <IconButton label={t("Close")} onClick={onClose} className="-mr-1.5 -mt-1">

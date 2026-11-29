@@ -81,7 +81,6 @@ import { VirtualizedMessageList } from '@/components/chat/VirtualizedMessageList
 import { OnlineDot, PresenceLine } from '@/components/chat/PresenceLine';
 import { revealMessage } from '@/lib/chat/reveal-message';
 import { CrystalNavBar, NavTab } from '@/components/chat/CrystalNavBar';
-import { LiveLatency } from '@/components/chat/LiveLatency';
 import SwipeableConversationRow from '@/components/chat/SwipeableConversationRow';
 import { ThemePickerSheet, chatThemeStyle, canvasStyle, canvasTone, type AppearanceTab } from '@/components/chat/ThemePickerSheet';
 import { findChatTheme, isChatThemeId, type ChatTheme } from '@/lib/chat/themes';
@@ -701,6 +700,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     setCommunityChannel(null);
   }, [activeCommunity]);
   const [localContacts, setLocalContacts] = useState<LocalContact[]>([]);
+  // Saved contacts too: the Contacts tab, Status and Calls show the gold tick for them.
+  useEffect(() => { prefetchVerifiedNames(localContacts.map((c) => c.peerAddress)); }, [localContacts]);
   const push = usePushNotifications(address || undefined);
   const [replyingTo, setReplyingTo] = useState<any | null>(null); // Phase 2: Message Quoting
   const [threadParentId, setThreadParentId] = useState<string | null>(null);
@@ -850,7 +851,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [localContacts, profileNames, verifiedNamesVersion]);
 
-  useEffect(() => { prefetchVerifiedNames([activePeer, address]); }, [activePeer, address]);
+  useEffect(() => { prefetchVerifiedNames([activePeer, address, callPeer]); }, [activePeer, address, callPeer]);
 
   // Auto-resolve remote user profile display name
   useEffect(() => {
@@ -7776,8 +7777,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         {/* Order: Chats, Calls, Status, Contacts, Payments, Communities, then Settings at the foot.
             Ledger Studio is closed (every /api/studio route answers 410), so it has no place in the rail. */}
         <div className="flex-1" />
-        {/* Live round trip from this device. Same reading on phone, tablet and computer. */}
-        <LiveLatency />
         <button type="button" onClick={() => setShowFullSettings(true)} aria-label={tr("Settings")} title={tr("Settings")} className="lg-pill w-12 h-12 rounded-[14px] flex items-center justify-center text-[#5b606b] hover:text-[#15171c] transition-colors">
           <SettingsIcon />
         </button>
@@ -7835,16 +7834,17 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             >
               <Avatar address={effectiveAddress} isMe={true} size={36} />
               <span className="flex flex-col min-w-0">
-                <span className="text-[15px] font-semibold text-[#15171c] truncate leading-tight">
-                  {chatName.trim() || formatAddress(effectiveAddress)}
+                {/* Your own name: the name of your document and the gold tick once verified (ZKPassport). */}
+                <span className="flex items-center gap-1 text-[15px] font-semibold text-[#15171c] leading-tight min-w-0">
+                  <span className="truncate">{verifiedNameOf(effectiveAddress) || chatName.trim() || formatAddress(effectiveAddress)}</span>
+                  {typeof verifiedNameOf(effectiveAddress) === 'string' ? <GoldTick size={15} /> : null}
                 </span>
                 <span className="text-[12px] text-[#727a88] truncate leading-tight mt-0.5 tabular-nums">
-                  {chatName.trim() ? formatAddress(effectiveAddress) : tr("Add your name")}
+                  {chatName.trim() || verifiedNameOf(effectiveAddress) ? formatAddress(effectiveAddress) : tr("Add your name")}
                 </span>
               </span>
             </button>
             <div className="flex items-center gap-0.5 shrink-0">
-              <LiveLatency />
               <button
                 type="button"
                 onClick={() => openStudio()}
@@ -8001,7 +8001,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           {sidebarTab === 'updates' && (
             <LedgerUpdatesTab
               myAddress={address || ''}
-              myName={resolveContactName(address || '', address || '') || ''}
+              myName={verifiedNameOf(address) || resolveContactName(address || '', address || '') || ''}
               contacts={localContacts.map(c => ({ peerAddress: c.peerAddress, name: c.name }))}
               onOpenChat={(addr) => { setActiveCommunity(null); setActivePeer(addr); setSidebarTab('chats'); setShowList(false); }}
             />
@@ -8273,7 +8273,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 >
                   <Avatar address={contact.peerAddress} />
                   <div className="flex-1 min-w-0">
-                    <p className="text-[15px] font-semibold text-[#15171c] truncate">{contact.name}</p>
+                    <p className="text-[15px] font-semibold text-[#15171c] flex items-center gap-1 min-w-0">
+                      <span className="truncate">{verifiedNameOf(contact.peerAddress) || contact.name}</span>
+                      {typeof verifiedNameOf(contact.peerAddress) === 'string' ? <GoldTick size={15} /> : null}
+                    </p>
                     <p className="text-[13px] text-[#727a88] tabular-nums truncate">{shortAddr(contact.peerAddress)}</p>
                   </div>
                   <ChevronRight size={16} strokeWidth={1.9} className="text-[#a3a9b4]" aria-hidden="true" />
@@ -8297,7 +8300,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 communityId={activeCommunity}
                 myAddress={address || ''}
                 xmtpClient={client}
-                nameFor={(addr) => resolveContactName(address || '', addr) || undefined}
+                nameFor={(addr) => verifiedNameOf(addr) || resolveContactName(address || '', addr) || undefined}
                 onBack={() => setCommunityManage(false)}
                 onOpenChannel={(channelId) => {
                   setCommunityChannel(channelId);
@@ -8315,7 +8318,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 myAddress={address || ''}
                 xmtpClient={client}
                 initialChannelId={communityChannel}
-                nameFor={(addr) => resolveContactName(address || '', addr) || undefined}
+                nameFor={(addr) => verifiedNameOf(addr) || resolveContactName(address || '', addr) || undefined}
                 onBack={() => {
                   setActiveCommunity(null);
                   setShowList(true);
@@ -8399,8 +8402,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
               {/* Voice and video in bordered squares, then Pay; round icons on phones. */}
               <div className="flex items-center gap-0.5 md:gap-2 shrink-0">
-                {/* The rail (and its reading above Settings) is hidden on a phone. */}
-                <LiveLatency className="md:hidden mr-1" />
                 {/* Verify: compare the safety number with this person (lib/chat/verified-contacts.ts). */}
                 <button type="button" onClick={() => setShowEncryptionInfo(true)} className="icon-btn h-10 md:h-[42px] px-2.5 md:px-3 rounded-full lg-orb hover:bg-[#f2f4f7] inline-flex items-center gap-1.5 text-[#15171c] text-[13.5px] font-semibold transition-colors" title={tr("Verify encryption")} aria-label={tr("Verify encryption with this person")} data-testid="verify-button">
                   <ShieldCheck size={18} strokeWidth={1.8} className={activePeer && wasVerified(activePeer) ? 'text-[#0a7a55]' : ''} />
@@ -8629,7 +8630,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                       const senderWallet = senderInboxLower ? groupSenderAddrs[senderInboxLower] : undefined;
                       const senderLabel = isXmtpConversationId(activePeer) && !isMe
                         ? (senderWallet
-                            ? (resolveContactName(address || '', senderWallet) || shortAddr(senderWallet))
+                            ? (verifiedNameOf(senderWallet) || resolveContactName(address || '', senderWallet) || shortAddr(senderWallet))
                             : (senderInboxLower ? `${senderInboxLower.slice(0, 6)}…${senderInboxLower.slice(-4)}` : undefined))
                         : undefined;
                       
@@ -8640,6 +8641,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                           isMe={isMe}
                           enter={enter}
                           senderLabel={senderLabel}
+                          senderAddress={senderWallet}
                           showDate={false} // Virtualized list needs grouped items or custom header for dates
                           dateStr={dateStr}
                           isSecretChat={isSecretChat}
@@ -9317,8 +9319,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     </span>
                     {dark && (
                       <>
-                        <p className="text-white text-[17px] font-semibold tracking-[-0.01em] mt-1 truncate max-w-[60vw]">
-                          {callPeer ? getDisplayName(callPeer) : tr("Unknown")}
+                        <p className="text-white text-[17px] font-semibold tracking-[-0.01em] mt-1 max-w-[60vw] flex items-center gap-1.5 min-w-0">
+                          <span className="truncate">{callPeer ? getDisplayName(callPeer) : tr("Unknown")}</span>
+                          {callPeer && typeof verifiedNameOf(callPeer) === 'string' ? <GoldTick size={17} /> : null}
                         </p>
                         <p className="text-white/80 text-[14px] tabular-nums"><CallClock startedAt={callStartedAt} /></p>
                       </>
@@ -9907,7 +9910,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   }} className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-[#f7f8fa] text-left">
                     <Avatar address={conv.peerAddress} />
                     <span className="min-w-0">
-                      <span className="block text-[15px] font-medium text-[#15171c] truncate">{getDisplayName(conv.peerAddress)}</span>
+                      <span className="flex items-center gap-1 text-[15px] font-medium text-[#15171c] min-w-0"><span className="truncate">{getDisplayName(conv.peerAddress)}</span>{typeof verifiedNameOf(conv.peerAddress) === 'string' ? <GoldTick size={15} /> : null}</span>
                       <span className="block text-[13px] text-[#727a88] truncate tabular-nums">{conv.peerAddress.slice(0, 6)}…{conv.peerAddress.slice(-4)}</span>
                     </span>
                   </button>

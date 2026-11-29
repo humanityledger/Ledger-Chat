@@ -5425,5 +5425,6 @@
  "Nothing is written to a blockchain.": "Ничего не записывается в блокчейн.",
  "Not verified": "Не подтверждено",
  "A signed link that works once, for 7 days. The person still verifies with ZKPassport to join, then reaches you even with the shield on.": "Подписанная ссылка, которая работает один раз в течение 7 дней. Человек всё равно проходит проверку ZKPassport, чтобы присоединиться, а затем может писать вам даже при включённом щите.",
- "Many people are verifying right now. Wait a minute and start again.": "Сейчас проверку проходит много людей. Подождите минуту и начните заново."
+ "Many people are verifying right now. Wait a minute and start again.": "Сейчас проверку проходит много людей. Подождите минуту и начните заново.",
+ "Identity verified with ZKPassport": "Личность подтверждена через ZKPassport"
 }

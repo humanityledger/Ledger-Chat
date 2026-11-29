@@ -8,6 +8,7 @@ import { GLYPH_COUNT, safetyGlyphs, type InboxDevices } from '@/lib/chat/safety-
 import { ContactInfoSections } from './ContactInfoPanel';
 import { ChatCredit } from './ChatCredit';
 import { useT } from '@/lib/i18n/client';
+import { GoldTickFor } from '@/components/personhood/GoldTick';
 
 /**
  * ChatDetailsPanel — the details column beside a conversation on wide screens.
@@ -117,7 +118,7 @@ export function ChatDetailsPanel({
       <div className="flex flex-col items-center gap-2.5 text-center">
         <PeerAvatar address={peerAddress} name={peerName} size={88} />
         <div className="min-w-0 max-w-full">
-          <h3 className="text-[19px] font-bold tracking-[-0.02em] text-[#15171c] truncate">{peerName}</h3>
+          <h3 className="text-[19px] font-bold tracking-[-0.02em] text-[#15171c] inline-flex items-center gap-1.5 max-w-full"><span className="truncate">{peerName}</span><GoldTickFor address={peerAddress} size={19} /></h3>
           <p className="mt-1 text-[13px] text-[#5b606b] font-mono tabular-nums">{shortAddr(peerAddress)}</p>
         </div>
       </div>

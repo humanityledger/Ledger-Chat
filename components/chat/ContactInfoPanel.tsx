@@ -18,6 +18,8 @@ import { BodyPortal } from '@/components/chat/ui/BodyPortal';
 import { useBackLayer } from '@/hooks/useMobileBackStack';
 import { useCompactLayout } from '@/lib/layout/mobileViewport';
 import { isPrivateNotesPeer } from '@/lib/chat/private-notes';
+import { GoldTick } from '@/components/personhood/GoldTick';
+import { useVerifiedName } from '@/lib/personhood/verified-names';
 
 /**
  * Contact info for one chat, in two places that share one body (ContactInfoSections):
@@ -486,7 +488,9 @@ export const ContactInfoPanel: React.FC<ContactInfoPanelProps> = ({
 }) => {
   const tr = useT();
   const profile = usePeerProfile(peerAddress);
-  const displayName = profile?.displayName || peerName || shortAddr(peerAddress);
+  // A person verified with ZKPassport is always shown with the name of their document and the gold tick.
+  const verifiedPerson = useVerifiedName(peerAddress);
+  const displayName = verifiedPerson.name || profile?.displayName || peerName || shortAddr(peerAddress);
   // Phones and screens under 1024 px: the panel covers the whole screen, edge to edge.
   const compact = useCompactLayout();
   const quick = [
@@ -521,8 +525,13 @@ export const ContactInfoPanel: React.FC<ContactInfoPanelProps> = ({
         <div data-hl-scroll className="flex-1 overflow-y-auto overscroll-contain pb-[max(28px,env(safe-area-inset-bottom))]">
           <div className="pt-7 pb-6 px-4 flex flex-col items-center mb-2">
             <div className="mb-4 flex items-center justify-center leading-none"><UserAvatar address={peerAddress} photo={profile?.avatarUrl} size={112} /></div>
-            <h1 className="text-[22px] font-semibold tracking-[-0.01em] text-[#15171c] text-center">{displayName}</h1>
+            <h1 className="text-[22px] font-semibold tracking-[-0.01em] text-[#15171c] text-center inline-flex items-center justify-center gap-1.5 max-w-full"><span className="truncate">{displayName}</span>{verifiedPerson.verified ? <GoldTick size={22} /> : null}</h1>
             {displayName !== shortAddr(peerAddress) && <p className="text-[14px] text-[#727a88] font-mono tabular-nums mt-1">{shortAddr(peerAddress)}</p>}
+            {verifiedPerson.verified ? (
+              <p className="mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-semibold text-[#6e470c] bg-gradient-to-b from-[#fff8e6] to-[#f6e7bf] ring-1 ring-[#e2c67f]">
+                <GoldTick size={13} />{tr("Identity verified with ZKPassport")}
+              </p>
+            ) : null}
             <div className="mt-5 grid grid-cols-3 gap-2 w-full max-w-[300px]">
               {quick.map((q) => (
                 <button key={q.label} type="button" onClick={q.onClick} className="lg-tile h-[68px] rounded-2xl text-[#15171c] flex flex-col items-center justify-center gap-1.5 active:scale-[0.97] transition">

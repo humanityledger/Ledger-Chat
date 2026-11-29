@@ -5425,5 +5425,6 @@
  "Nothing is written to a blockchain.": "Nichts wird in eine Blockchain geschrieben.",
  "Not verified": "Nicht verifiziert",
  "A signed link that works once, for 7 days. The person still verifies with ZKPassport to join, then reaches you even with the shield on.": "Ein signierter Link, der einmal funktioniert, 7 Tage lang. Die Person verifiziert sich trotzdem mit ZKPassport, um beizutreten, und erreicht dich dann auch mit aktiviertem Schutzschild.",
- "Many people are verifying right now. Wait a minute and start again.": "Gerade verifizieren sich viele Personen. Warte eine Minute und beginne erneut."
+ "Many people are verifying right now. Wait a minute and start again.": "Gerade verifizieren sich viele Personen. Warte eine Minute und beginne erneut.",
+ "Identity verified with ZKPassport": "Identität mit ZKPassport bestätigt"
 }

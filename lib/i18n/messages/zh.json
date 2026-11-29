@@ -5425,5 +5425,6 @@
  "Nothing is written to a blockchain.": "不会向任何区块链写入内容。",
  "Not verified": "未验证",
  "A signed link that works once, for 7 days. The person still verifies with ZKPassport to join, then reaches you even with the shield on.": "一个签名链接，7 天内仅可使用一次。对方仍需通过 ZKPassport 验证才能加入，之后即使你开启了防护盾也能联系到你。",
- "Many people are verifying right now. Wait a minute and start again.": "目前有很多人正在验证。请稍等一分钟后重新开始。"
+ "Many people are verifying right now. Wait a minute and start again.": "目前有很多人正在验证。请稍等一分钟后重新开始。",
+ "Identity verified with ZKPassport": "已通过 ZKPassport 验证身份"
 }

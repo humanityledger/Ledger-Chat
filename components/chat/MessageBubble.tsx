@@ -32,6 +32,7 @@ import { parseLargeFileMessage } from '@/lib/chat/large-file';
 import { isRecordMessage } from '@/vendor/ledger-record/src/index';
 import { RecordCard } from './RecordCard';
 import { useT } from '@/lib/i18n/client';
+import { GoldTickFor } from '@/components/personhood/GoldTick';
 
 // Loaded only when a conversation contains an agreement message.
 const AgreementCard = dynamic(() => import('./AgreementCard').then((m) => m.AgreementCard), { ssr: false });
@@ -118,6 +119,8 @@ export interface MessageProps {
   dmPeerInboxId?: string;
   /** Display name or shortened wallet of the author in multi-member group chats. */
   senderLabel?: string;
+  /** The group sender's wallet, for the gold tick next to their name (ZKPassport). */
+  senderAddress?: string;
   /** Addresses a record was sealed for. Ledger Record checks this set before it decrypts. */
   recordMembers?: string[];
   /**
@@ -636,7 +639,7 @@ MessageTicks.displayName = 'MessageTicks';
 export const MessageBubble = React.memo(({
   msg, isMe, showDate, dateStr, fontFamily, fontSizePx, bubbleStyle = 'default',
   clientInboxId, onReply, onReact, onContextMenu, onOpenLightbox,
-  formatMessagePreview, onVotePoll, onJoinGroupCall, dmPeerInboxId, senderLabel, recordMembers, enter = false, onRetry,
+  formatMessagePreview, onVotePoll, onJoinGroupCall, dmPeerInboxId, senderLabel, senderAddress, recordMembers, enter = false, onRetry,
 }: MessageProps) => {
   const tr = useT();
   const controls = useAnimation();
@@ -905,8 +908,9 @@ export const MessageBubble = React.memo(({
             </span>
           )}
           {!isMe && senderLabel && (
-            <span className="text-[12px] font-semibold text-[#5b606b] mb-0.5 px-1.5 truncate max-w-full">
-              {senderLabel}
+            <span className="text-[12px] font-semibold text-[#5b606b] mb-0.5 px-1.5 max-w-full inline-flex items-center gap-1 min-w-0">
+              <span className="truncate">{senderLabel}</span>
+              <GoldTickFor address={senderAddress} size={12} />
             </span>
           )}
           {isThread && (

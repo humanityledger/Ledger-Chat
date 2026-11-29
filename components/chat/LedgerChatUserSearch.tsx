@@ -2,12 +2,13 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, X, UserPlus, ShieldCheck, MapPin, Check, Clock, MessageCircle, AlertCircle, UserX } from 'lucide-react';
+import { Search, X, UserPlus, MapPin, Check, Clock, MessageCircle, AlertCircle, UserX } from 'lucide-react';
 import { getLocalContacts, saveLocalContact } from '@/lib/wallet/localAddressBook';
 import { toast } from 'sonner';
 import { useT } from '@/lib/i18n/client';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { setPeerProfile } from '@/lib/chat/peerProfiles';
+import { GoldTickFor } from '@/components/personhood/GoldTick';
 
 interface LedgerChatUserSearchProps {
   myAddress: string;
@@ -264,11 +265,8 @@ export function LedgerChatUserSearch({ myAddress, onClose, onAddContact }: Ledge
                         <div className="flex flex-col min-w-0">
                           <div className="flex items-center gap-1.5">
                             <span className="text-[15px] font-semibold text-black truncate">{user.name}</span>
-                            {user.isVerified && (
-                              <div title={t("ZK Verified")}>
-                                <ShieldCheck size={13} className="text-[#30d158] shrink-0" />
-                              </div>
-                            )}
+                            {/* The gold tick (ZKPassport), as everywhere else. */}
+                            <GoldTickFor address={user.address} size={15} />
                           </div>
                           <div className="flex items-center gap-2 mt-0.5">
                             {user.username ? (

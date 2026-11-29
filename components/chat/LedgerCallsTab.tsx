@@ -6,6 +6,8 @@ import {
 import { PeerAvatar, SectionLabel, EmptyState, PrimaryButton, IconButton, SearchField, Sheet, shortAddr } from './ui/kit';
 import { describeCountdown, describeMeetingTime, meetingPhase, type StoredMeeting } from '@/lib/chat/meeting';
 import { useT } from '@/lib/i18n/client';
+import { GoldTickFor } from '@/components/personhood/GoldTick';
+import { prefetchVerifiedNames, useVerifiedNamesVersion, verifiedNameOf } from '@/lib/personhood/verified-names';
 
 interface CallRecord {
   id: string;
@@ -72,8 +74,11 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, con
   const [contactSearch, setContactSearch] = useState('');
   const [favorites, setFavorites] = useState<string[]>(getFavorites);
 
+  // A person verified with ZKPassport is shown with the name of their document (the gold tick).
+  useVerifiedNamesVersion();
+  React.useEffect(() => { prefetchVerifiedNames([...contacts.map((c) => c.peerAddress), ...callHistory.map((c) => c.peerAddress)]); }, [contacts, callHistory]);
   const nameOf = (addr: string, fallback?: string) =>
-    fallback || contacts.find(c => c.peerAddress.toLowerCase() === addr.toLowerCase())?.name || shortAddr(addr);
+    verifiedNameOf(addr) || fallback || contacts.find(c => c.peerAddress.toLowerCase() === addr.toLowerCase())?.name || shortAddr(addr);
 
   const q = contactSearch.trim().toLowerCase();
   const filteredContacts = contacts.filter(c => !q || c.name?.toLowerCase().includes(q) || c.peerAddress.toLowerCase().includes(q));
@@ -130,7 +135,7 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, con
                       <span className="flex-1 min-w-0">
                         <span className="block text-[15.5px] font-medium text-[#15171c] truncate">{m.invite.title}</span>
                         <span className="block mt-0.5 text-[13.5px] text-[#727a88] truncate">
-                          {nameOf(m.peer)}, {t(describeMeetingTime(m.invite))}
+                          {nameOf(m.peer)}<GoldTickFor address={m.peer} size={12} className="ml-1" />, {t(describeMeetingTime(m.invite))}
                         </span>
                       </span>
                     </button>
@@ -162,7 +167,7 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, con
                 aria-label={t("Call {value}", { value: c.name || shortAddr(c.peerAddress) })}
               >
                 <PeerAvatar address={c.peerAddress} name={c.name} size={52} />
-                <span className="text-[12.5px] text-[#15171c] max-w-full truncate">{c.name || shortAddr(c.peerAddress)}</span>
+                <span className="text-[12.5px] text-[#15171c] max-w-full inline-flex items-center gap-1 min-w-0"><span className="truncate">{nameOf(c.peerAddress, c.name)}</span><GoldTickFor address={c.peerAddress} size={12} /></span>
               </button>
             ))}
           </div>
@@ -188,8 +193,9 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, con
                   <button type="button" onClick={() => onOpenChat(call.peerAddress)} className="flex items-center gap-3 flex-1 min-w-0 text-left">
                     <PeerAvatar address={call.peerAddress} name={call.peerName} size={44} />
                     <span className="flex-1 min-w-0">
-                      <span className={`block text-[15.5px] font-medium truncate ${call.missed ? 'text-[#d93036]' : 'text-[#15171c]'}`}>
-                        {nameOf(call.peerAddress, call.peerName)}
+                      <span className={`flex items-center gap-1 text-[15.5px] font-medium min-w-0 ${call.missed ? 'text-[#d93036]' : 'text-[#15171c]'}`}>
+                        <span className="truncate">{nameOf(call.peerAddress, call.peerName)}</span>
+                        <GoldTickFor address={call.peerAddress} size={15} />
                       </span>
                       <span className="flex items-center gap-1.5 mt-0.5 text-[13.5px] text-[#727a88] min-w-0">
                         <DirIcon size={13} strokeWidth={2} className={call.missed ? 'text-[#d93036]' : 'text-[#727a88]'} aria-hidden="true" />
@@ -236,7 +242,7 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, con
                 <li key={c.peerAddress} className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-[#f7f8fa]">
                   <PeerAvatar address={c.peerAddress} name={c.name} size={42} />
                   <span className="flex-1 min-w-0">
-                    <span className="block text-[15px] font-medium text-[#15171c] truncate">{c.name || shortAddr(c.peerAddress)}</span>
+                    <span className="flex items-center gap-1 text-[15px] font-medium text-[#15171c] min-w-0"><span className="truncate">{nameOf(c.peerAddress, c.name)}</span><GoldTickFor address={c.peerAddress} size={15} /></span>
                     <span className="block text-[13px] text-[#727a88] truncate tabular-nums">{shortAddr(c.peerAddress)}</span>
                   </span>
                   {pickFor === 'schedule' && onScheduleCall ? (

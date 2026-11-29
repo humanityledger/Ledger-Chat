@@ -48,21 +48,9 @@ describe('chat on a phone', () => {
     expect(css).toMatch(/html\.hl-kb-open \[data-chat-root\] \{[^}]*height: var\(--hl-vv-h, 100%\) !important;/);
   });
 
-  it('shows the live millisecond count above Settings on the rail, and on a phone where that rail is hidden', () => {
-    const chat = read('components/terminal/LedgerChatV2.tsx');
-    const rail = chat.indexOf('aria-label="Ledger Chat"');
-    const gear = chat.indexOf('aria-label="Settings"', rail);
-    const reading = chat.indexOf('<LiveLatency />', rail);
-    expect(reading).toBeGreaterThan(rail);
-    expect(reading).toBeLessThan(gear);
-    expect(chat).toContain('<LiveLatency className="md:hidden mr-1" />');
-    const meter = read('components/chat/LiveLatency.tsx');
-    expect(meter).toContain('flex-col');
-    expect(meter).not.toContain('rounded-full');
-    const src = read('lib/chat/liveRtt.ts');
-    expect(src).not.toMatch(/navigator\.connection\b/);
-    expect(src).toContain("credentials: 'omit'");
-    expect(src).toContain("cache: 'no-store'");
+  // 29 Nov 2026: the green millisecond reading is gone from every screen, by the owner's decision.
+  it('shows no live millisecond reading anywhere in the chat', () => {
+    expect(read('components/terminal/LedgerChatV2.tsx')).not.toContain('LiveLatency');
   });
 
   it('the list beside the rail takes the remaining width, not the full width (nothing cut at the right)', () => {

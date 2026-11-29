@@ -34,7 +34,7 @@ import { authorLabel, postText, MLS_VISIBILITY_SENTENCE, VISIBILITY_SENTENCE, ty
 import { createChannelGroup, groupMemberAddresses, isMlsCommunity, mlsGroupOf, readGroupPosts, postToGroup, serverMembers, syncGroupMembers } from '@/lib/communities/mls';
 import { restoreChannel } from '@/lib/communities/mls';
 import { toast } from 'sonner';
-import { Download, Lock, Share2, ShieldCheck } from 'lucide-react';
+import { Download, Lock, Share2 } from 'lucide-react';
 import { BrandedQr, loadQrLogo } from '@/components/chat/profile/BrandedQr';
 import { drawBrandedQr } from '@/lib/chat/brandedQr';
 import {
@@ -43,6 +43,7 @@ import {
 } from '@/lib/communities/settings';
 import { resolveInboxIdToAddress } from '@/lib/xmtp/client';
 import { useT } from '@/lib/i18n/client';
+import { GoldTickFor } from '@/components/personhood/GoldTick';
 
 const CommunityApps = React.lazy(() => import('@/components/chat/community-apps/CommunityApps').then((m) => ({ default: m.CommunityApps })));
 const CommunityAnalytics = React.lazy(() => import('@/components/chat/CommunityAnalytics'));
@@ -642,7 +643,7 @@ function PostCard({ p, who, children }: { p: ReaderPost; who: string; children?:
   return (
     <li className={`${card} px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3`}>
       <div className="flex-1 min-w-0">
-        <p className="text-[16px] font-semibold" style={{ color: INK_SOFT }}>{who}</p>
+        <p className="text-[16px] font-semibold flex items-center gap-1.5 min-w-0" style={{ color: INK_SOFT }}><span className="truncate">{who}</span><GoldTickFor address={p.authorAddress} size={15} /></p>
         <p className="text-[18px] leading-relaxed mt-1 whitespace-pre-wrap break-words" style={{ color: INK }}>{t(postText(p))}</p>
       </div>
       {children ? <div className="shrink-0 flex gap-2">{children}</div> : null}
@@ -724,7 +725,7 @@ function Members({ base, f, headers, me, nameFor, rank, owner, mls, onChanged }:
               return (
                 <li key={a} className="py-3 flex flex-col sm:flex-row sm:items-center gap-2">
                   <div className="flex-1 min-w-0">
-                    <p className="text-[18px] font-semibold truncate" style={{ color: INK }}>{nameOf(a, r)}</p>
+                    <p className="text-[18px] font-semibold flex items-center gap-1.5 min-w-0" style={{ color: INK }}><span className="truncate">{nameOf(a, r)}</span><GoldTickFor address={a} size={17} /></p>
                     <p className="text-[16px] tabular-nums" style={{ color: INK_SOFT }}>{short(a)}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -756,11 +757,8 @@ function Members({ base, f, headers, me, nameFor, rank, owner, mls, onChanged }:
                   <div className="flex-1 min-w-0">
                     <p className="text-[18px] font-semibold truncate flex items-center gap-2" style={{ color: INK }}>
                       <span className="truncate">{label}</span>
-                      {m.isZkVerified === true && (
-                        <span className="shrink-0 inline-flex items-center gap-1 rounded-full border border-[#157347] px-2 py-0.5 text-[13px] font-medium" style={{ color: '#157347' }} title={t('Verified in Ledger Chat')}>
-                          <ShieldCheck size={14} aria-hidden="true" />{t('ZK verified')}
-                        </span>
-                      )}
+                      {/* 29 Nov 2026: the gold tick (ZKPassport) replaces the older green "ZK verified" badge. */}
+                      <GoldTickFor address={a} size={17} />
                     </p>
                     <p className="text-[16px]" style={{ color: INK_SOFT }}>{roleText}{label !== short(a) ? <span className="tabular-nums"> · {short(a)}</span> : null}</p>
                   </div>

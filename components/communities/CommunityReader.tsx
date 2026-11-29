@@ -51,6 +51,7 @@ import { followSuccessor, recreateOnMls } from '@/lib/communities/recreate';
 import { resolveInboxIdToAddress } from '@/lib/xmtp/client';
 import { GROUP_NOT_REACHABLE, resolveGroupForClient } from '@/lib/xmtp/groups';
 import { useT } from '@/lib/i18n/client';
+import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { AVATAR_RADIUS, UserAvatar, isWalletAddress } from '@/components/chat/UserAvatar';
 
 export const VISIBILITY_SENTENCE = 'People in this community can read what you write here. It is not a private conversation.';
@@ -1079,6 +1080,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                     {isWalletAddress(p.authorAddress)
                       ? <button type="button" onClick={() => setOpenMember(p.authorAddress!.toLowerCase())} className="font-semibold hover:underline underline-offset-2 text-left" style={{ color: INK }}>{author.name}</button>
                       : <span className="font-semibold" style={{ color: INK }}>{author.name}</span>}
+                    {isWalletAddress(p.authorAddress) ? <GoldTickFor address={p.authorAddress} size={15} className="ml-1" /> : null}
                     {author.wallet ? <span className="ml-1.5 tabular-nums" style={{ color: INK_SOFT }}>{author.wallet}</span> : null}
                     {when ? <span className="block text-[15px] mt-0.5" style={{ color: INK_SOFT }}>{when}</span> : null}
                     {p.relayed ? <span className="block text-[12.5px] mt-0.5" style={{ color: INK_SOFT }} title={tr("Sent before you joined. Shared with you, encrypted, by a member's device.")}>{tr("Restored history")}</span> : null}
