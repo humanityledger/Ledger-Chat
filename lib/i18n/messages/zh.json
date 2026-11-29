@@ -5200,7 +5200,6 @@
  "Method": "方式",
  "Opening Ledger Chat in {n} s.": "{n} 秒后打开 Ledger Chat。",
  "Ledger Chat could not check the proof from ZKPassport. Start again; if it happens again, send us the detail below.": "Ledger Chat 无法检查来自 ZKPassport 的证明。请重新开始；如果再次发生，请把下方的详细信息发给我们。",
- "You sign in by scanning your passport or ID card with the ZKPassport app. Ledger Chat receives a proof, not a copy of your document, and stores no name or date of birth.": "你用 ZKPassport 应用扫描护照或身份证即可登录。Ledger Chat 收到的是一份证明，而不是你证件的副本，也不保存你的姓名或出生日期。",
  "Face ID opens your account": "用 Face ID 打开你的账户",
  "After the scan, a passkey on this device (Face ID, Touch ID or Windows Hello) opens your account. Signing in is free and nothing is written to the blockchain.": "扫描之后，由这台设备上的通行密钥（Face ID、Touch ID 或 Windows Hello）打开你的账户。登录免费，不会向区块链写入任何内容。",
  "Direct messages are end-to-end encrypted with XMTP before they leave your browser. Ledger Chat cannot read them.": "私信在离开你的浏览器之前就已用 XMTP 端到端加密。Ledger Chat 无法读取。",
@@ -5248,5 +5247,19 @@
  "{label} is opening your chats.": "{label} 正在打开你的聊天。",
  "{n} h ago": "{n} 小时前",
  "Sign in on this phone with ZKPassport first, then scan the code again.": "请先在这部手机上用 ZKPassport 登录，然后重新扫描二维码。",
- "Verify with ZKPassport on this phone first, then scan the code again.": "请先在这部手机上完成 ZKPassport 验证，然后重新扫描二维码。"
+ "Verify with ZKPassport on this phone first, then scan the code again.": "请先在这部手机上完成 ZKPassport 验证，然后重新扫描二维码。",
+ "You sign in by scanning your passport or ID card with the ZKPassport app. Ledger Chat receives a proof, not a copy of your document, and keeps only your given name and surname initial for your gold tick.": "你用 ZKPassport 应用扫描护照或身份证即可登录。Ledger Chat 收到的是一份证明，而不是你证件的副本，只保存你的名字和姓氏首字母，用于你的金色认证标记。",
+ "Name from your verified document. It cannot be changed.": "来自你已验证证件的名字，无法更改。",
+ "From your verified document · cannot be changed": "来自你已验证的证件 · 无法更改",
+ "Protocol G8 · ZKPassport": "G8 协议 · ZKPassport",
+ "Your account is verified with ZKPassport: the chip of your passport or ID card and a face match, checked on your phone. A second account with the same document or person is refused.": "你的账户已通过 ZKPassport 验证：在你的手机上核对了护照或身份证芯片并进行了人脸比对。使用同一证件或同一个人注册第二个账户会被拒绝。",
+ "Verify with ZKPassport to prove you are one real person: the chip of your passport or ID card and a face match, checked on your phone.": "使用 ZKPassport 验证，证明你是一个真实的人：在你的手机上核对护照或身份证芯片并进行人脸比对。",
+ "Unique human · ZKPassport": "唯一真人 · ZKPassport",
+ "ZKPassport checked the chip of your passport or ID card and matched your face with its photo, on your phone. One person, one account: the server refuses a second account for the same document or person.": "ZKPassport 在你的手机上核对了护照或身份证芯片，并将你的脸与证件照片进行了比对。一人一个账户：服务器会拒绝同一证件或同一个人的第二个账户。",
+ "Everyone sees your given name and the initial of your surname with a gold tick. Your document, date of birth and nationality are not stored.": "所有人都会看到你的名字和姓氏首字母，并带有金色认证标记。你的证件、出生日期和国籍不会被保存。",
+ "Show your verified name": "显示你的已验证名字",
+ "Scan with ZKPassport once more and everyone will see your given name and surname initial with the gold tick. It takes a minute and cannot be changed afterwards.": "再用 ZKPassport 扫描一次，所有人都会看到带金色认证标记的你的名字和姓氏首字母。只需一分钟，之后无法更改。",
+ "Scan with ZKPassport": "使用 ZKPassport 扫描",
+ "Everyone sees you as {name}, with the gold tick.": "所有人看到的你是 {name}，带有金色认证标记。",
+ "Ledger Chat keeps two encrypted fingerprints to refuse a second account, and the name everyone sees with your gold tick: your given name and the initial of your surname. Never your document, your date of birth or your nationality. The details on this card are stored encrypted on this device only.": "Ledger Chat 保存两个加密指纹，用于拒绝第二个账户，以及所有人看到的带金色认证标记的名字：你的名字和姓氏首字母。绝不保存你的证件、出生日期或国籍。此卡片上的信息仅加密保存在本设备上。"
 }

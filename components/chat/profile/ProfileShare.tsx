@@ -22,6 +22,7 @@ import { QR_COLORS, USERNAME_MAX, USERNAME_PROBLEM_TEXT, canonicalUsername, qrCo
 import { UsernameError, useUsername, usernameAvailable } from '@/lib/chat/useUsername';
 import { t as tr, useT } from '@/lib/i18n/client';
 import { copyText } from '@/lib/ui/copyText';
+import { VerifiedName } from '@/components/personhood/GoldTick';
 
 const INK = '#15171C';
 const INK_2 = '#5B606B';
@@ -52,7 +53,7 @@ export function ProfileHeaderCard({ address, name, photo, onOpenProfile, onOpenS
       <button type="button" onClick={onOpenProfile} className={`flex-1 min-w-0 flex items-center gap-3.5 text-left rounded-xl ${FOCUS}`} aria-label={tr("Open your profile")}>
         <PeerAvatar address={address} name={name} photo={photo} size={56} />
         <span className="min-w-0">
-          <span className="block text-[17px] font-semibold tracking-[-0.01em] truncate" style={{ color: INK }}>{name}</span>
+          <VerifiedName address={address} fallback={name} tickSize={17} className="text-[17px] font-semibold tracking-[-0.01em]" />
           <span className="block text-[13.5px] truncate" style={{ color: INK_2 }}>
             {!loaded ? ' ' : username ? `@${username}` : tr("Choose a username")}
           </span>

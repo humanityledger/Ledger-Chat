@@ -22,7 +22,11 @@ export async function POST(req: NextRequest) {
   if (!personhoodSecret()) {
     return NextResponse.json({ error: 'Verification is not configured.', code: 'NOT_CONFIGURED' }, { status: 503, headers: NO_STORE });
   }
-  if (wallet && (await bindingForWallet(wallet))) {
+  // { refresh: true }: an account verified before the name was kept scans once more to get its gold-tick
+  // name (29 Nov 2026). Any other verified account is done.
+  const body = (await req.json().catch(() => null)) as { refresh?: boolean } | null;
+  const existing = wallet ? await bindingForWallet(wallet) : null;
+  if (wallet && existing && (existing.displayName || body?.refresh !== true)) {
     const res = NextResponse.json({ verified: true, wallet }, { headers: NO_STORE });
     await applyPersonhoodPass(res, wallet, true);
     return res;

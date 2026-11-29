@@ -17,10 +17,14 @@ describe('G8 UI', () => {
       for (const k of all) if (/\{(\w+)\}/.test(k)) expect(d[k]).toMatch(new RegExp(k.match(/\{(\w+)\}/)![0].replace(/[{}]/g, '\\$&')));
     }
   });
-  it('Level 2 is shown as not available, never as reached', () => {
+  // 29 Nov 2026: Level 2 is ZKPassport. It is reached only when the server says this account is bound
+  // to a verified person (/api/personhood/status via usePersonhoodIdentity), never from local state.
+  it('Level 2 is reached only from the server verification (ZKPassport)', () => {
     const c = read('components/g8/HumanVerificationCenter.tsx');
-    expect(c).toMatch(/<Step n=\{2\} active=\{false\} done=\{false\} soon/);
-    expect(c).not.toMatch(/G8Level\.UniqueHuman : /);
+    expect(c).toContain('if (zkVerified) return G8Level.UniqueHuman;');
+    expect(c).toContain('const level = currentLevel(address, ph.verified);');
+    expect(c).toContain("const ph = usePersonhoodIdentity(address);");
+    expect(read('components/personhood/useIdentity.ts')).toContain("fetch('/api/personhood/status'");
   });
   it('settings privacy tab hosts the center; chat shows the request banner', () => {
     expect(read('components/chat/LedgerSettingsFull.tsx')).toMatch(/<HumanVerificationCenter[\s\S]*g8_privacy_shield/);

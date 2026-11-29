@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
   const nonce = req.cookies.get(PERSONHOOD_NONCE_COOKIE)?.value || '';
   const keys = await claimChallenge(nonce);
   if (!keys) return NextResponse.json({ verified: false, code: 'NOTHING_TO_CLAIM' }, { status: 400, headers: NO_STORE });
-  const outcome = await bindPerson(wallet, keys.docKey, keys.personKey);
+  const outcome = await bindPerson(wallet, keys.docKey, keys.personKey, keys.displayName);
   if (!outcome.ok) {
     return NextResponse.json({ verified: false, code: outcome.code, ...(outcome.otherWallet ? { otherWallet: outcome.otherWallet } : {}) }, { status: 409, headers: NO_STORE });
   }

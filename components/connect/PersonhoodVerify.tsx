@@ -18,6 +18,15 @@ import { loadLocalIdentity, saveLocalIdentity, setPendingIdentity, type LocalIde
 import { IdentityCard } from '@/components/personhood/IdentityCard';
 import s from './PersonhoodVerify.module.css';
 
+/**
+ * /connect?verify=1&name=1: an account verified before the gold-tick name was kept scans once more to
+ * get it (29 Nov 2026). Without it, a verified account goes straight in.
+ */
+function wantsName(): boolean {
+  try { return new URLSearchParams(window.location.search).get('name') === '1'; } catch { return false; }
+}
+const doneFor = (st: { verified?: boolean; needsName?: boolean } | null | undefined) => !!st?.verified && !(wantsName() && st?.needsName);
+
 const ZKPASSPORT_SITE = 'https://zkpassport.id';
 
 const RESUME_KEY = 'hl_ph_resume_v1';
@@ -93,7 +102,7 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
       if (res?.status === 401) { setSignedOut(true); if (!(comingBack && (await resumeRef.current()))) setPhase('ready'); return; }
       const st = (await res?.json().catch(() => null)) as (PersonhoodStatus & { wallet?: string }) | null;
       setSince(st?.since ?? null);
-      if (st?.verified) { void enter(st.wallet); return; }
+      if (doneFor(st)) { void enter(st?.wallet); return; }
       if (comingBack && (await resumeRef.current())) return;
       setPhase('ready');
     })();
@@ -199,7 +208,7 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
     setUrl(null);
     setPhase('starting');
     try {
-      const res = await fetch('/api/personhood/challenge', { method: 'POST', credentials: 'include', cache: 'no-store' });
+      const res = await fetch('/api/personhood/challenge', { method: 'POST', credentials: 'include', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh: wantsName() }) });
       const ch = (await res.json().catch(() => null)) as (Challenge & { verified?: boolean; code?: string }) | null;
       if (res.ok && ch?.verified) { void enter((ch as any).wallet); return; }
       if (!res.ok || !ch?.nonce) { setError({ code: ch?.code || 'NOT_CONFIGURED' }); setPhase('error'); return; }
@@ -235,7 +244,7 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
     const id = window.setInterval(async () => {
       if (document.hidden) return;
       const st = await fetch('/api/personhood/status', { credentials: 'include', cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      if (st?.verified) { window.clearInterval(id); void enter(st.wallet); }
+      if (doneFor(st)) { window.clearInterval(id); void enter(st.wallet); }
     }, 3000);
     return () => window.clearInterval(id);
   }, [phase, signedOut, enter]);

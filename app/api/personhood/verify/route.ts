@@ -7,14 +7,15 @@
  *
  * Order: the request belongs to this browser (HttpOnly cookie) -> burn the nonce (one attempt) ->
  * verify the proofs with the query rebuilt here -> derive the two keyed fingerprints -> bind (signed
- * in) or keep them on the request for ten minutes (signed out). Name and birth date live only in this
- * request's memory; nothing of the document is stored or logged.
+ * in) or keep them on the request for ten minutes (signed out). Of the document only the verified name
+ * shown with the gold tick is kept (given name + surname initial, lib/personhood/keys.ts); birth date,
+ * full surname and nationality live only in this request's memory. Nothing is logged.
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import { PERSONHOOD_NONCE_COOKIE } from '@/lib/personhood/config';
 import { checkPersonhoodProof } from '@/lib/personhood/verify';
-import { docKey, normalizeBirthdate, normalizeNameTokens, personhoodSecret, personKey } from '@/lib/personhood/keys';
+import { docKey, normalizeBirthdate, normalizeNameTokens, personhoodSecret, personKey, verifiedDisplayName } from '@/lib/personhood/keys';
 import { applyPersonhoodPass } from '@/lib/personhood/pass';
 import { bindingFor, bindPerson, consumeChallenge, markVerified } from '@/lib/personhood/store';
 
@@ -54,15 +55,17 @@ export async function POST(req: NextRequest) {
   if (!birth || !names) return fail(400, 'MISSING_DATA');
   const dKey = docKey(secret, check.uniqueIdentifier);
   const pKey = personKey(secret, names, birth);
+  // The only piece of the document kept: given name + surname initial, for the gold tick (29 Nov 2026).
+  const shown = verifiedDisplayName(check.firstname, check.lastname);
 
   if (!wallet) {
     // Signed out: keep the fingerprints on the request; the account opened next in this browser claims them.
-    await markVerified(nonce, dKey, pKey);
+    await markVerified(nonce, dKey, pKey, shown);
     const existing = await bindingFor(dKey, pKey);
     return NextResponse.json({ verified: true, pending: true, returning: !!existing }, { headers: NO_STORE });
   }
 
-  const outcome = await bindPerson(wallet, dKey, pKey);
+  const outcome = await bindPerson(wallet, dKey, pKey, shown);
   if (!outcome.ok) return fail(409, outcome.code, outcome.otherWallet ? { otherWallet: outcome.otherWallet } : {});
   const res = NextResponse.json({ verified: true, already: outcome.already }, { headers: NO_STORE });
   await applyPersonhoodPass(res, wallet, true);

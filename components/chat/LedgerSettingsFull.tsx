@@ -20,6 +20,9 @@ import {
   ChevronDown, Info, Send, ArrowDownToLine, ArrowUpFromLine, Cpu, ChevronLeft
 } from 'lucide-react';
 import { IdentitySettingsPanel, IdentitySummary } from '@/components/personhood/IdentitySettingsPanel';
+import { GoldTick } from '@/components/personhood/GoldTick';
+import { Medallion, SettingsGlyph, type SettingsGlyphName } from '@/components/settings/Medallion';
+import { useVerifiedName } from '@/lib/personhood/verified-names';
 import { useAccount, useBalance, useDisconnect, useSignMessage } from 'wagmi';
 import { toast } from 'sonner';
 import { useLedgerSettings } from '@/lib/hooks/useLedgerSettings';
@@ -121,12 +124,10 @@ const Row = ({
       }`}
     >
       {icon && (
-        <span
-          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 [&>svg]:w-[17px] [&>svg]:h-[17px] ${danger ? 'bg-[#fdecec] text-[#d93036]' : 'lg-recessed text-[#15171c]'}`}
-          aria-hidden="true"
-        >
+        // The identity card's medallion (components/settings/Medallion.tsx), 29 Nov 2026.
+        <Medallion tone={danger ? 'danger' : 'ink'} size={36}>
           {icon}
-        </span>
+        </Medallion>
       )}
       <div className="flex-1 min-w-0 pr-2">
         <p className={`text-[15px] font-medium leading-tight ${danger ? 'text-[#d93036]' : 'text-[#15171c]'}`}>{label}</p>
@@ -175,40 +176,40 @@ const SETTINGS_SECTIONS = [
   {
     title: 'Account',
     items: [
-      { id: 'profile', label: 'Profile and devices', sublabel: 'Name, photo, username, linked devices', icon: User },
-      { id: 'identity', label: 'Verified identity', sublabel: 'ZKPassport: one person, one account', icon: ShieldCheck },
+      { id: 'profile', label: 'Profile and devices', sublabel: 'Name, photo, username, linked devices', glyph: 'profile' as SettingsGlyphName },
+      { id: 'identity', label: 'Verified identity', sublabel: 'ZKPassport: one person, one account', glyph: 'identity' as SettingsGlyphName },
     ],
   },
   {
     title: 'Messages',
     items: [
-      { id: 'notifications', label: 'Notifications', sublabel: 'Sounds, vibration, alerts', icon: Bell },
-      { id: 'chat', label: 'Chat appearance', sublabel: 'Theme, wallpaper, text size, bubbles', icon: Palette },
+      { id: 'notifications', label: 'Notifications', sublabel: 'Sounds, vibration, alerts', glyph: 'notifications' as SettingsGlyphName },
+      { id: 'chat', label: 'Chat appearance', sublabel: 'Theme, wallpaper, text size, bubbles', glyph: 'chat' as SettingsGlyphName },
     ],
   },
   {
     title: 'Privacy and security',
     items: [
-      { id: 'privacy', label: 'Privacy', sublabel: 'Last seen, read receipts, disappearing messages', icon: Eye },
-      { id: 'security', label: 'Security', sublabel: pinLockEnabled() ? 'PIN lock, encryption, IP hiding' : 'Encryption, IP hiding', icon: Lock },
+      { id: 'privacy', label: 'Privacy', sublabel: 'Last seen, read receipts, disappearing messages', glyph: 'privacy' as SettingsGlyphName },
+      { id: 'security', label: 'Security', sublabel: pinLockEnabled() ? 'PIN lock, encryption, IP hiding' : 'Encryption, IP hiding', glyph: 'security' as SettingsGlyphName },
     ],
   },
   {
     title: 'Calls',
     items: [
-      { id: 'calls', label: 'Calls', sublabel: 'Hide my IP address, vibration', icon: Phone },
+      { id: 'calls', label: 'Calls', sublabel: 'Hide my IP address, vibration', glyph: 'calls' as SettingsGlyphName },
     ],
   },
   {
     title: 'Storage',
     items: [
-      { id: 'storage', label: 'Storage and data', sublabel: 'Cache, media, settings export', icon: HardDrive },
+      { id: 'storage', label: 'Storage and data', sublabel: 'Cache, media, settings export', glyph: 'storage' as SettingsGlyphName },
     ],
   },
   {
     title: 'Payments',
     items: [
-      { id: 'payments', label: 'Payments', sublabel: 'Aztec private wallet (Alpha), payment options', icon: Wallet },
+      { id: 'payments', label: 'Payments', sublabel: 'Aztec private wallet (Alpha), payment options', glyph: 'payments' as SettingsGlyphName },
     ],
   },
 ];
@@ -607,6 +608,20 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
   // Signing in on another device needs no secret, so the QR code is only a
   // convenient way to open the sign in page there.
   const walletAddrForDevices = (myAddress || address || '') as string;
+  // 29 Nov 2026: a person verified with ZKPassport is named as their document says (given name +
+  // surname initial, set by the server), with the gold tick. That name cannot be edited, here or anywhere.
+  const myVerified = useVerifiedName(walletAddrForDevices);
+  const nameLocked = myVerified.verified && !!myVerified.name;
+  useEffect(() => {
+    if (!nameLocked || !myVerified.name || displayName === myVerified.name) return;
+    // Publish it as the profile name too, so every client and notification shows the same name.
+    setDisplayName(myVerified.name);
+    try { localStorage.setItem('ledger_displayName', myVerified.name); } catch {}
+    try { updateSetting('displayName', myVerified.name); } catch {}
+    window.dispatchEvent(new CustomEvent('ledger_settings_update', { detail: { displayName: myVerified.name } }));
+    void publishProfile({ displayName: myVerified.name }, 'Verified name');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nameLocked, myVerified.name]);
 
   // The editable profile card and the account groups, shown together on the Profile page.
   const profileCardBody = (
@@ -653,7 +668,15 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   )}
 
                   {/* Display name */}
-                  {editingName ? (
+                  {nameLocked ? (
+                    <div className="flex flex-col items-center gap-1">
+                      <span className="flex items-center gap-1.5 text-[20px] font-semibold text-[#15171c]">
+                        {myVerified.name}
+                        <GoldTick size={19} />
+                      </span>
+                      <span className="text-[12px] text-[#8a6a1f] font-medium">{tr("Name from your verified document. It cannot be changed.")}</span>
+                    </div>
+                  ) : editingName ? (
                     <div className="flex items-center gap-2 w-full max-w-[280px]">
                       <input
                         autoFocus
@@ -745,8 +768,9 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                 <Row
                   icon={<User size={18} />}
                   label={tr("Display name")}
-                  value={displayName || tr("Not set")}
-                  onTap={() => setEditingName(true)}
+                  sublabel={nameLocked ? tr("From your verified document · cannot be changed") : undefined}
+                  value={(nameLocked ? myVerified.name : displayName) || tr("Not set")}
+                  onTap={nameLocked ? undefined : () => setEditingName(true)}
                 />
                 <Row
                   icon={<FileText size={18} />}
@@ -861,7 +885,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
             {/* You, as Signal shows it at the top of Settings: photo, name, @username, QR code. */}
             <ProfileHeaderCard
               address={walletAddrForDevices}
-              name={myName || shortAddr(walletAddrForDevices)}
+              name={(nameLocked ? myVerified.name : null) || myName || shortAddr(walletAddrForDevices)}
               photo={avatarUrl || null}
               onOpenProfile={() => setActiveTab('profile')}
               onOpenShare={() => setActiveTab('share')}
@@ -883,9 +907,9 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                         idx < section.items.length - 1 ? 'border-b border-[#f0f1f4]' : ''
                       }`}
                     >
-                      <span className="w-9 h-9 rounded-xl lg-card text-[#15171c] flex items-center justify-center shrink-0" aria-hidden="true">
-                        <item.icon size={17} strokeWidth={1.8} />
-                      </span>
+                      <Medallion tone={item.glyph === 'identity' ? 'gold' : 'ink'} size={42}>
+                        <SettingsGlyph name={item.glyph} size={22} />
+                      </Medallion>
                       <div className="flex-1 min-w-0 pr-3">
                         <p className="text-[15px] font-medium text-[#15171c] leading-tight">{tr(item.label)}</p>
                         {item.sublabel && <p className="text-[12.5px] text-[#727a88] mt-1 leading-snug">{tr(item.sublabel)}</p>}
@@ -933,10 +957,10 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
           {(activeTab === 'profile' || activeTab === 'account') && (
             <ProfilePanel
               address={walletAddrForDevices}
-              name={displayName || myName || shortAddr(walletAddrForDevices)}
+              name={(nameLocked ? myVerified.name : displayName) || myName || shortAddr(walletAddrForDevices)}
               photo={avatarUrl || null}
               header={<div className="lg-group rounded-[20px] overflow-hidden divide-y divide-black/[0.05]">{profileCardBody}</div>}
-              onEditName={() => setEditingName(true)}
+              onEditName={nameLocked ? undefined : () => setEditingName(true)}
               onEditUsername={() => setActiveTab('username')}
               onOpenShare={() => setActiveTab('share')}
             >

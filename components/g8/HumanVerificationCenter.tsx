@@ -4,20 +4,26 @@
  * this account proves today and what it does not:
  *   L0 Invite        — someone you trust vouched for you (single-use link).
  *   L1 Device        — a passkey on real hardware, a person present.
- *   L2 Unique human  — Zero-Passport: community vouches + in-browser proof of a
- *                      long-lived account. No documents. Not live until the circuit is pinned.
+ *   L2 Unique human  — ZKPassport (29 Nov 2026): the chip of a passport or ID card and a face match,
+ *                      checked on the phone; one person, one account, enforced by the server.
  * Plus the privacy shield, the Requests list and the invite generator.
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { Check, Copy, Fingerprint, Link2, Lock, ShieldCheck, Ticket, UserCheck, UserX, Users } from 'lucide-react';
+import { Check, Copy, Fingerprint, Link2, Lock, Ticket, UserCheck, UserX, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { useT } from '@/lib/i18n/client';
 import { isPasskeySession } from '@/lib/g8/passkeyAccount';
 import { acceptRequest, dismissRequest, listQuarantined, QUARANTINE_EVENT } from '@/lib/g8/quarantine';
 import { createInviteLink } from '@/lib/g8/inviteClient';
 import { G8Level } from '@/lib/g8/constants';
+import { usePersonhoodIdentity } from '@/components/personhood/useIdentity';
+import { GoldSeal } from '@/components/personhood/IdentityCard';
+import { GoldTick } from '@/components/personhood/GoldTick';
+import { Medallion, SettingsGlyph } from '@/components/settings/Medallion';
 
-export function currentLevel(address: string | null | undefined): G8Level {
+/** What this account proves today. Verified with ZKPassport is Level 2, whatever the device. */
+export function currentLevel(address: string | null | undefined, zkVerified = false): G8Level {
+  if (zkVerified) return G8Level.UniqueHuman;
   return isPasskeySession(address) ? G8Level.Hardware : G8Level.Invite;
 }
 
@@ -26,28 +32,29 @@ const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 export function G8LevelBadge({ level, compact = false }: { level: G8Level; compact?: boolean }) {
   const t = useT();
   const label = [t('Invited'), t('Verified device'), t('Unique human')][level];
-  const tone = ['bg-[#eff1f4] text-[#3b404a]', 'bg-[#e8f1ff] text-[#1f5fd6]', 'bg-[#e6f6ec] text-[#167a3e]'][level];
+  const tone = ['bg-[#eff1f4] text-[#3b404a]', 'bg-[#eef0f3] text-[#15171c]', 'bg-gradient-to-b from-[#fff8e6] to-[#f6e7bf] text-[#6e470c] ring-1 ring-[#e2c67f]'][level];
   return (
     <span className={`inline-flex items-center gap-1 rounded-full font-semibold ${compact ? 'px-1.5 py-0.5 text-[11px]' : 'px-2.5 py-1 text-[12px]'} ${tone}`} title={label}>
-      {level === G8Level.UniqueHuman ? <ShieldCheck size={compact ? 11 : 13} aria-hidden="true" /> : level === G8Level.Hardware ? <Fingerprint size={compact ? 11 : 13} aria-hidden="true" /> : <Ticket size={compact ? 11 : 13} aria-hidden="true" />}
+      {level === G8Level.UniqueHuman ? <GoldTick size={compact ? 12 : 14} /> : level === G8Level.Hardware ? <Fingerprint size={compact ? 11 : 13} aria-hidden="true" /> : <Ticket size={compact ? 11 : 13} aria-hidden="true" />}
       {label}
     </span>
   );
 }
 
-function Step({ n, active, done, soon, icon, title, body, limit }: { n: number; active: boolean; done: boolean; soon?: boolean; icon: React.ReactNode; title: string; body: string; limit: string }) {
+function Step({ n, active, done, icon, title, body, limit }: { n: number; active: boolean; done: boolean; icon: React.ReactNode; title: string; body: string; limit: string }) {
   const t = useT();
   return (
     <li className="relative flex gap-3.5 pb-5 last:pb-0">
       <span aria-hidden="true" className="absolute left-[19px] top-10 bottom-0 w-px bg-[#e6e8ec] last:hidden" />
-      <span className={`relative z-10 w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 transition-colors ${active ? 'bg-[#15171c] text-white shadow-[0_6px_18px_-6px_rgba(21,23,28,.55)]' : done ? 'bg-[#e6f6ec] text-[#167a3e]' : 'bg-[#f2f3f5] text-[#9aa1ad]'}`}>
-        {done && !active ? <Check size={18} /> : icon}
+      <span className={`relative z-10 shrink-0 ${!active && !done ? 'opacity-55' : ''}`}>
+        <Medallion tone={active && n === 2 ? 'gold' : 'ink'} size={40}>
+          {done && !active ? <Check size={18} strokeWidth={2.2} /> : icon}
+        </Medallion>
       </span>
       <div className="min-w-0 flex-1 pt-0.5">
         <div className="flex items-center gap-2 flex-wrap">
           <p className="text-[15px] font-semibold text-[#15171c]">{t('Level {n}', { n })} · {title}</p>
-          {active && <span className="text-[11px] font-semibold uppercase tracking-wide text-[#1f5fd6]">{t('You are here')}</span>}
-          {soon && <span className="text-[11px] font-semibold rounded-full bg-[#fff4e5] text-[#a35a00] px-2 py-0.5">{t('Not available yet')}</span>}
+          {active && <span className={`text-[11px] font-semibold uppercase tracking-wide ${n === 2 ? 'text-[#8a6a1f]' : 'text-[#15171c]'}`}>{t('You are here')}</span>}
         </div>
         <p className="text-[13px] text-[#4a505c] mt-1 leading-snug">{body}</p>
         <p className="text-[12px] text-[#8a919c] mt-1 leading-snug">{limit}</p>
@@ -58,7 +65,8 @@ function Step({ n, active, done, soon, icon, title, body, limit }: { n: number; 
 
 export function HumanVerificationCenter({ address, shieldOn, onShield }: { address: string | null; shieldOn: boolean; onShield: (on: boolean) => void }) {
   const t = useT();
-  const level = currentLevel(address);
+  const ph = usePersonhoodIdentity(address);
+  const level = currentLevel(address, ph.verified);
   const [requests, setRequests] = useState<string[]>([]);
   const [link, setLink] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -89,29 +97,45 @@ export function HumanVerificationCenter({ address, shieldOn, onShield }: { addre
 
   return (
     <section aria-labelledby="g8-title" className="mb-6">
-      <div className="relative overflow-hidden rounded-[22px] bg-[#0f1115] text-white p-5 mb-4">
-        <svg aria-hidden="true" viewBox="0 0 200 200" className="absolute -right-10 -top-10 w-56 h-56 opacity-[.18]">
-          {[90, 70, 50, 30].map((r, i) => <circle key={r} cx="100" cy="100" r={r} fill="none" stroke="white" strokeWidth={i === 3 ? 2 : 1} strokeDasharray={i % 2 ? '3 5' : undefined} />)}
+      {/* In the language of the identity card (29 Nov 2026): ivory, guilloche, the gold seal. */}
+      <div className="relative overflow-hidden rounded-[24px] p-5 mb-4 border border-[#eadfc4] bg-gradient-to-br from-[#fffdf7] via-[#fbf6ea] to-[#f3e8cc] shadow-[0_1px_2px_rgba(16,24,40,.05),0_18px_40px_-28px_rgba(110,71,12,.45)]">
+        <svg aria-hidden="true" viewBox="0 0 200 200" className="absolute -right-12 -top-14 w-64 h-64 opacity-[.22]">
+          <g fill="none" stroke="#b07a1e" strokeWidth="0.5">
+            {[0, 20, 40, 60, 80, 100, 120, 140, 160].map((r) => <ellipse key={r} cx="100" cy="100" rx="88" ry="40" transform={`rotate(${r} 100 100)`} />)}
+            <circle cx="100" cy="100" r="94" strokeDasharray="1.5 3" />
+          </g>
         </svg>
-        <div className="relative">
-          <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-white/60">{t('Protocol G8 · ZK-SP')}</p>
-          <h2 id="g8-title" className="text-[21px] font-semibold mt-1 leading-tight">{t('One person, one voice')}</h2>
-          <p className="text-[13.5px] text-white/75 mt-2 leading-snug max-w-[440px]">{t('Prove you are a real person without revealing who you are. Each app sees a different anonymous tag, so nobody can follow you across services. With Level 2, a blocked person cannot simply come back with a new account.')}</p>
-          <div className="mt-3"><G8LevelBadge level={level} /></div>
+        <div className="relative flex items-start gap-4">
+          <div className="min-w-0 flex-1">
+            <p className="text-[11.5px] font-semibold uppercase tracking-[.14em] text-[#8a6a1f]">{t('Protocol G8 · ZKPassport')}</p>
+            <h2 id="g8-title" className="text-[21px] font-semibold mt-1 leading-tight text-[#15171c]">{t('One person, one account')}</h2>
+            <p className="text-[13.5px] text-[#4a505c] mt-2 leading-snug max-w-[460px]">
+              {ph.verified
+                ? t('Your account is verified with ZKPassport: the chip of your passport or ID card and a face match, checked on your phone. A second account with the same document or person is refused.')
+                : t('Verify with ZKPassport to prove you are one real person: the chip of your passport or ID card and a face match, checked on your phone.')}
+            </p>
+            <div className="mt-3 flex items-center gap-2 flex-wrap">
+              <G8LevelBadge level={level} />
+              {!ph.verified && !ph.loading ? (
+                <a href="/connect?verify=1" className="inline-flex items-center rounded-full bg-[#15171c] text-white text-[12.5px] font-semibold px-3 py-1.5">{t('Verify with ZKPassport')}</a>
+              ) : null}
+            </div>
+          </div>
+          {ph.verified ? <GoldSeal size={64} className="shrink-0 drop-shadow-[0_8px_14px_rgba(110,71,12,.35)]" /> : null}
         </div>
       </div>
 
       <div className="bg-white rounded-2xl border border-[#e6e8ec] p-5 mb-4">
         <ol className="list-none m-0 p-0">
           <Step n={0} active={level === 0} done={level > 0} icon={<Ticket size={18} />} title={t('Invited')} body={t('A person you know vouches for you with a one-time link.')} limit={t('Proves trust, not uniqueness.')} />
-          <Step n={1} active={level === 1} done={false} icon={<Fingerprint size={18} />} title={t('Verified device')} body={t('Your account lives in a passkey on your phone or computer — Face ID, Touch ID or Windows Hello. No wallet, no seed phrase.')} limit={t('Proves a real device and a person present. One person can still hold several passkeys.')} />
-          <Step n={2} active={false} done={false} soon icon={<ShieldCheck size={18} />} title={t('Unique human')} body={t('Built on vouches from people already in Ledger Chat and an in-browser cryptographic proof that you have had an account for years. No passport, no ID card, no documents.')} limit={t('Strong protection against bots and mass sign-ups, not a government-grade guarantee. It stays off until its circuit is published and reviewed. Nothing here is simulated.')} />
+          <Step n={1} active={level === 1} done={level > 1} icon={<Fingerprint size={18} />} title={t('Verified device')} body={t('Your account lives in a passkey on your phone or computer — Face ID, Touch ID or Windows Hello. No wallet, no seed phrase.')} limit={t('Proves a real device and a person present. One person can still hold several passkeys.')} />
+          <Step n={2} active={level === 2} done={false} icon={<SettingsGlyph name="identity" size={20} />} title={t('Unique human · ZKPassport')} body={t('ZKPassport checked the chip of your passport or ID card and matched your face with its photo, on your phone. One person, one account: the server refuses a second account for the same document or person.')} limit={t('Everyone sees your given name and the initial of your surname with a gold tick. Your document, date of birth and nationality are not stored.')} />
         </ol>
       </div>
 
       <div className="bg-white rounded-2xl border border-[#e6e8ec] px-4 mb-2">
         <div role="button" tabIndex={0} onClick={() => onShield(!shieldOn)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onShield(!shieldOn); } }} className="flex items-center gap-3 py-3 cursor-pointer select-none">
-          <span className="w-9 h-9 rounded-xl flex items-center justify-center bg-[#eff1f4] text-[#15171c] shrink-0" aria-hidden="true"><Lock size={17} /></span>
+          <Medallion size={36}><Lock size={17} /></Medallion>
           <div className="flex-1 min-w-0">
             <p className="text-[15px] font-medium text-[#15171c] leading-tight">{t('Privacy shield')}</p>
             <p className="text-[13px] text-[#727a88] mt-0.5 leading-snug">{t('People you have never talked to wait in Requests: their calls do not ring and their messages do not alert you until you accept.')}</p>

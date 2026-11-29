@@ -102,7 +102,7 @@ const FACTS = [
   {
     icon: ScanFace,
     title: "One person, one account",
-    text: "You sign in by scanning your passport or ID card with the ZKPassport app. Ledger Chat receives a proof, not a copy of your document, and stores no name or date of birth.",
+    text: "You sign in by scanning your passport or ID card with the ZKPassport app. Ledger Chat receives a proof, not a copy of your document, and keeps only your given name and surname initial for your gold tick.",
   },
   {
     icon: KeyRound,

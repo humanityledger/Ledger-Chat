@@ -5200,7 +5200,6 @@
  "Method": "Methode",
  "Opening Ledger Chat in {n} s.": "Ledger Chat öffnet sich in {n} s.",
  "Ledger Chat could not check the proof from ZKPassport. Start again; if it happens again, send us the detail below.": "Ledger Chat konnte den Nachweis von ZKPassport nicht prüfen. Beginne neu; wenn es wieder passiert, schick uns das Detail unten.",
- "You sign in by scanning your passport or ID card with the ZKPassport app. Ledger Chat receives a proof, not a copy of your document, and stores no name or date of birth.": "Du meldest dich an, indem du deinen Reisepass oder Ausweis mit der ZKPassport-App scannst. Ledger Chat erhält einen Nachweis, keine Kopie deines Dokuments, und speichert weder Namen noch Geburtsdatum.",
  "Face ID opens your account": "Face ID öffnet dein Konto",
  "After the scan, a passkey on this device (Face ID, Touch ID or Windows Hello) opens your account. Signing in is free and nothing is written to the blockchain.": "Nach dem Scan öffnet ein Passkey auf diesem Gerät (Face ID, Touch ID oder Windows Hello) dein Konto. Die Anmeldung ist kostenlos, und nichts wird in die Blockchain geschrieben.",
  "Direct messages are end-to-end encrypted with XMTP before they leave your browser. Ledger Chat cannot read them.": "Direktnachrichten werden mit XMTP Ende-zu-Ende verschlüsselt, bevor sie deinen Browser verlassen. Ledger Chat kann sie nicht lesen.",
@@ -5248,5 +5247,19 @@
  "{label} is opening your chats.": "{label} öffnet deine Chats.",
  "{n} h ago": "vor {n} Std.",
  "Sign in on this phone with ZKPassport first, then scan the code again.": "Melde dich zuerst auf diesem Telefon mit ZKPassport an und scanne den Code dann erneut.",
- "Verify with ZKPassport on this phone first, then scan the code again.": "Verifiziere dich zuerst auf diesem Telefon mit ZKPassport und scanne den Code dann erneut."
+ "Verify with ZKPassport on this phone first, then scan the code again.": "Verifiziere dich zuerst auf diesem Telefon mit ZKPassport und scanne den Code dann erneut.",
+ "You sign in by scanning your passport or ID card with the ZKPassport app. Ledger Chat receives a proof, not a copy of your document, and keeps only your given name and surname initial for your gold tick.": "Du meldest dich an, indem du deinen Reisepass oder Ausweis mit der ZKPassport-App scannst. Ledger Chat erhält einen Nachweis, keine Kopie deines Dokuments, und speichert nur deinen Vornamen und den Anfangsbuchstaben deines Nachnamens für deinen goldenen Haken.",
+ "Name from your verified document. It cannot be changed.": "Name aus deinem verifizierten Dokument. Er kann nicht geändert werden.",
+ "From your verified document · cannot be changed": "Aus deinem verifizierten Dokument · nicht änderbar",
+ "Protocol G8 · ZKPassport": "Protokoll G8 · ZKPassport",
+ "Your account is verified with ZKPassport: the chip of your passport or ID card and a face match, checked on your phone. A second account with the same document or person is refused.": "Dein Konto ist mit ZKPassport verifiziert: der Chip deines Reisepasses oder Ausweises und ein Gesichtsabgleich, geprüft auf deinem Telefon. Ein zweites Konto mit demselben Dokument oder derselben Person wird abgelehnt.",
+ "Verify with ZKPassport to prove you are one real person: the chip of your passport or ID card and a face match, checked on your phone.": "Verifiziere dich mit ZKPassport, um zu zeigen, dass du eine echte Person bist: der Chip deines Reisepasses oder Ausweises und ein Gesichtsabgleich, geprüft auf deinem Telefon.",
+ "Unique human · ZKPassport": "Einzigartiger Mensch · ZKPassport",
+ "ZKPassport checked the chip of your passport or ID card and matched your face with its photo, on your phone. One person, one account: the server refuses a second account for the same document or person.": "ZKPassport hat den Chip deines Reisepasses oder Ausweises geprüft und dein Gesicht mit dem Foto abgeglichen, auf deinem Telefon. Eine Person, ein Konto: Der Server lehnt ein zweites Konto für dasselbe Dokument oder dieselbe Person ab.",
+ "Everyone sees your given name and the initial of your surname with a gold tick. Your document, date of birth and nationality are not stored.": "Alle sehen deinen Vornamen und den Anfangsbuchstaben deines Nachnamens mit einem goldenen Haken. Dein Dokument, Geburtsdatum und deine Staatsangehörigkeit werden nicht gespeichert.",
+ "Show your verified name": "Zeige deinen verifizierten Namen",
+ "Scan with ZKPassport once more and everyone will see your given name and surname initial with the gold tick. It takes a minute and cannot be changed afterwards.": "Scanne noch einmal mit ZKPassport, dann sehen alle deinen Vornamen und den Anfangsbuchstaben deines Nachnamens mit dem goldenen Haken. Es dauert eine Minute und lässt sich danach nicht mehr ändern.",
+ "Scan with ZKPassport": "Mit ZKPassport scannen",
+ "Everyone sees you as {name}, with the gold tick.": "Alle sehen dich als {name}, mit dem goldenen Haken.",
+ "Ledger Chat keeps two encrypted fingerprints to refuse a second account, and the name everyone sees with your gold tick: your given name and the initial of your surname. Never your document, your date of birth or your nationality. The details on this card are stored encrypted on this device only.": "Ledger Chat speichert zwei verschlüsselte Fingerabdrücke, um ein zweites Konto abzulehnen, und den Namen, den alle mit deinem goldenen Haken sehen: deinen Vornamen und den Anfangsbuchstaben deines Nachnamens. Nie dein Dokument, dein Geburtsdatum oder deine Staatsangehörigkeit. Die Daten dieser Karte werden nur verschlüsselt auf diesem Gerät gespeichert."
 }
