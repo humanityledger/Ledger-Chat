@@ -25,6 +25,19 @@ export function personhoodDevMode(): boolean {
 
 export { disclosed };
 
+/**
+ * 29 Nov 2026: every check ended in 503 because Node could not load the SDK. Its ESM build is written
+ * for bundlers (it imports 'buffer/', JSON without an import attribute and named exports from CommonJS
+ * packages), and the package is external on the server (next.config.js serverExternalPackages), so
+ * import() reached that build and threw. Its CommonJS build loads in plain Node: require it, with a
+ * require made at run time so the bundler leaves it alone.
+ */
+export async function loadZkPassportSdk(): Promise<any> {
+  const nodeModule: typeof import('node:module') =
+    (process as any).getBuiltinModule?.('node:module') ?? (await import(/* webpackIgnore: true */ 'node:module'));
+  return nodeModule.createRequire(`${process.cwd()}/package.json`)('@zkpassport/sdk');
+}
+
 function errText(e: unknown): string {
   return String((e as Error)?.message || e || 'unknown error').replace(/\s+/g, ' ').slice(0, 200);
 }
@@ -38,7 +51,7 @@ export async function checkPersonhoodProof(input: {
 }): Promise<PersonhoodProofCheck> {
   let mod: any;
   try {
-    mod = await import('@zkpassport/sdk');
+    mod = await loadZkPassportSdk();
   } catch (e) {
     console.error('[personhood] @zkpassport/sdk did not load:', errText(e));
     return { ok: false, code: 'SDK_MISSING', detail: errText(e) };

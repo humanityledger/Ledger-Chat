@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 
 const read = (p: string) => readFileSync(p, 'utf8');
 
@@ -54,5 +55,20 @@ describe('ZKPassport code and server check (29 Nov 2026, second pass)', () => {
     expect(v).toContain('writingDirectory: tmpdir()');
     expect(v).toContain("verifierMode: 'api'");
     expect(v).not.toMatch(/console\.\w+\([^)]*(queryResult|proofs|firstname|birthdate)/);
+  });
+});
+
+describe('the server loads the ZKPassport SDK (29 Nov 2026: every check ended in 503)', () => {
+  it('requires the CommonJS build at run time instead of import(), whose ESM build Node cannot load', () => {
+    const v = read('lib/personhood/verify.ts').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+    expect(v).not.toMatch(/import\(\s*['"]@zkpassport\/sdk['"]\s*\)/);
+    expect(v).toContain("createRequire(`${process.cwd()}/package.json`)('@zkpassport/sdk')");
+  });
+
+  it('the CommonJS build loads in plain Node and builds the query', () => {
+    const m = createRequire(`${process.cwd()}/package.json`)('@zkpassport/sdk');
+    expect(typeof m.ZKPassport).toBe('function');
+    const { query } = new m.ZKPassport('ledgerchat.org').createQuery().disclose('firstname').facematch('strict').bind('custom_data', 'n').done();
+    expect(query).toBeTruthy();
   });
 });
