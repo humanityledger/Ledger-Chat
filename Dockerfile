@@ -213,6 +213,12 @@ COPY --from=builder /app ./
 # Fast permission setup: only .next cache and local attachment fallback need write access at runtime, NEVER chown 200,000+ files in node_modules
 RUN mkdir -p /app/.next/cache /app/.data/chat-attachments && chown -R nextjs:nodejs /app/.next/cache /app/.data 2>/dev/null || true
 
+# 29 Nov 2026: the ZKPassport verifier (Barretenberg, @aztec/bb.js) downloads its reference string to
+# $HOME/.bb-crs. A --system user has no home folder, so every local check failed with "Permission denied
+# [/home/nextjs]" and fell back to ZKPassport's own API. Give the user a home folder it can write to.
+RUN mkdir -p /home/nextjs/.bb-crs && chown -R nextjs:nodejs /home/nextjs
+ENV HOME=/home/nextjs
+
 # Final integrity checks
 RUN test -f /app/ecosystem.config.json || (echo "FATAL: ecosystem.config.json missing" && exit 1)
 RUN test -f /app/start.sh || (echo "FATAL: start.sh missing" && exit 1)

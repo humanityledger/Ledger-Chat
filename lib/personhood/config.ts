@@ -18,6 +18,14 @@ export const PERSONHOOD_PASS_TTL_S = 12 * 60 * 60;
 /** A verification request (and its nonce) lives this long. */
 export const PERSONHOOD_CHALLENGE_TTL_MS = 10 * 60 * 1000;
 
+/**
+ * A verified request waits this long to be claimed by the account opened next in the same browser, or to
+ * open a request to add this device (app/api/auth/device-key/request). 29 Nov 2026: thirty minutes, so a
+ * phone that waits up to fifteen minutes for the computer to confirm (lib/auth/deviceKeyRelay.ts) can still
+ * ask again and then claim, without a second ZKPassport scan.
+ */
+export const PERSONHOOD_VERIFIED_TTL_MS = 30 * 60 * 1000;
+
 /** HttpOnly cookie that ties a ZKPassport request to the browser that asked for it. */
 export const PERSONHOOD_NONCE_COOKIE = 'hl_ph_nonce';
 

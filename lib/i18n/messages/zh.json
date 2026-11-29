@@ -5397,5 +5397,13 @@
  "Private payment on Aztec": "Aztec 上的私密付款",
  "+{amount} {symbol} shielded": "+{amount} {symbol} 已转为私密",
  "{amount} {symbol} unshielded": "{amount} {symbol} 已转为公开",
- "Your verified name is shown here, not inside the code.": "你的已验证姓名显示在这里，而不在码中。"
+ "Your verified name is shown here, not inside the code.": "你的已验证姓名显示在这里，而不在码中。",
+ "Your other device did not answer in time. Open Ledger Chat there, signed in, and ask again: it takes one tap.": "你的另一台设备没有及时响应。请在那台设备上登录并打开 Ledger Chat，然后再次请求：只需轻点一下。",
+ "On the device where you created your passkey (your computer, say), open ledgerchat.org and sign in. A request appears there: check that it shows this code, then confirm with that device's passkey.": "在你创建通行密钥的设备上（例如你的电脑），打开 ledgerchat.org 并登录。那里会出现一个请求：确认它显示的是这个代码，然后用那台设备的通行密钥确认。",
+ "Waiting for your other device… {minutes} min left": "正在等待你的另一台设备…还剩 {minutes} 分钟",
+ "Signed out on that device? Sign in there again first. Keep this screen open: the request stays open for fifteen minutes.": "在那台设备上已退出登录？请先在那里重新登录。请保持此页面打开：请求在十五分钟内有效。",
+ "Ask my other device again": "再次请求我的另一台设备",
+ "Start over": "重新开始",
+ "Confirm the new device": "确认新设备",
+ "{device} asks to open your account. Open Ledger Chat to check the code and confirm.": "{device} 请求打开你的账户。打开 Ledger Chat 核对代码并确认。"
 }

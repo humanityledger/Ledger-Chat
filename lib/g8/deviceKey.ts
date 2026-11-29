@@ -16,7 +16,7 @@
  *               so it survives Safari clearing site data.
  *
  * The pairing code stops a relay that swaps the public key: finding another key with the same 50-bit
- * code inside the five minutes a request lives is not feasible. The additional data binds each
+ * code inside the fifteen minutes a request lives is not feasible. The additional data binds each
  * ciphertext to its request, account and credential, so a record moved elsewhere does not open.
  *
  * Pure WebCrypto, no imports: the same code runs in the browser and in the unit tests.
