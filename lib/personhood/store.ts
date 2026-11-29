@@ -86,7 +86,9 @@ export async function bindPerson(wallet: string, docKey: string, personKey: stri
   const byDoc = rows.find((r) => r.docKey === docKey);
   if (byDoc) return { ok: false, code: 'DOCUMENT_TAKEN', otherWallet: maskWallet(byDoc.wallet) };
   const byPerson = personKey ? rows.find((r) => r.personKey === personKey) : undefined;
-  if (byPerson) return { ok: false, code: 'PERSON_TAKEN', otherWallet: maskWallet(byPerson.wallet) };
+  // No address on a name + birth date match: two different people can share both, and the second must
+  // not learn anything about the first one's account (29 Nov 2026 review).
+  if (byPerson) return { ok: false, code: 'PERSON_TAKEN' };
   try {
     await db.personhoodBinding.create({ data: { wallet: w, docKey, personKey, method: 'zkpassport', facematch: true } });
   } catch (e: any) {
