@@ -17,8 +17,8 @@ export const diagramsSystem: DocPage = {
   label: "The system in diagrams",
   title: "The system in diagrams",
   summary: "How Ledger Chat is put together, how you sign in and how a computer is linked to your phone, drawn one step at a time.",
-  keywords: ["diagram", "architecture", "mermaid", "sign in", "siwe", "linked devices", "middleware", "scaling", "relay"],
-  updated: "2026-11-25",
+  keywords: ["diagram", "architecture", "mermaid", "sign in", "siwe", "zkpassport", "passkey", "linked devices", "middleware", "scaling", "relay"],
+  updated: "2026-11-29",
   blocks: [
     {
       t: "p",
@@ -26,18 +26,20 @@ export const diagramsSystem: DocPage = {
     },
     { t: "h2", text: "The whole system", id: "whole" },
     d(`flowchart LR
-  You[Your device<br/>app, keys, prover]:::accent
+  ZK[ZKPassport on your phone<br/>chip, face, one proof]:::accent
+  You[Your device<br/>passkey, keys, prover]:::accent
   XMTP[XMTP network<br/>relays MLS ciphertext]
   Peer[The other person's device]
-  Srv[Our servers<br/>accounts, contacts, communities]:::dashed
+  Srv[Our servers<br/>checks the proof, two keyed fingerprints]:::dashed
   Az[Aztec network<br/>proofs and notes]
   Eth[Ethereum<br/>settlement]
+  ZK -->|once, at sign-up| You
   You -->|messages, MLS| XMTP --> Peer
   You -->|calls, DTLS-SRTP| Peer
-  You -.->|session| Srv
+  You -.->|session, proof| Srv
   You -->|proof| Az -->|settles on| Eth`,
-      "Your device does the encryption and the proving. Messages travel as MLS ciphertext over XMTP, calls go device to device, and private payments reach Aztec as proofs. Our servers keep accounts, contacts and communities.",
-      "Ledger Chat at a glance"),
+      "ZKPassport proves once, on your phone, that you are one person; a passkey on your device opens the account. Your device does the encryption and the proving. Messages travel as MLS ciphertext over XMTP, calls go device to device, and private payments reach Aztec as proofs.",
+      "Ledger Chat at a glance, with ZKPassport"),
     d(`flowchart LR
   subgraph dev [Your browser]
     App[Ledger Chat web app]
@@ -122,6 +124,23 @@ export const diagramsSystem: DocPage = {
     { t: "h2", text: "Signing in", id: "sign-in" },
     d(`sequenceDiagram
   autonumber
+  participant Z as ZKPassport app
+  participant B as Your browser
+  participant S as Our server
+  B->>S: Ask for a single-use request
+  S-->>B: Request bound to this browser
+  B->>Z: Open the request, as a code or a button
+  Z->>Z: Read the chip and match your face
+  Z-->>B: Zero-knowledge proof
+  B->>S: The proof
+  Note over S: Checks it, keeps two keyed fingerprints, never the document
+  S-->>B: Verified, new or returning person
+  B->>B: Face ID: the passkey gives the account key
+  B->>S: Sign in with that key`,
+      "Sign-up and sign-in since 28 November 2026. ZKPassport makes the proof on the phone from the chip of a passport or ID card with a face match; a passkey opens the account. Accounts made with a wallet before then still sign in as shown next.",
+      "Sign in with ZKPassport and a passkey"),
+    d(`sequenceDiagram
+  autonumber
   participant D as Your device
   participant W as Your wallet
   participant S as Our server
@@ -171,6 +190,20 @@ export const diagramsSystem: DocPage = {
       "The PIN, when it is switched on, gates the interface on a device. It does not protect message keys, and it is off today.",
       "The PIN"),
     { t: "h2", text: "Linking a computer", id: "linking" },
+    d(`sequenceDiagram
+  autonumber
+  participant N as New phone
+  participant S as Our server
+  participant O as Device with your passkey
+  O->>S: Ask for a single-use code, two minutes
+  N->>S: The scanned code and the public key of its new passkey
+  S-->>O: A phone asks, with its pairing code
+  O->>O: Check the code, confirm with the passkey
+  O->>S: The account key, sealed to the phone
+  S-->>N: The sealed key, once
+  N->>N: Open it and wrap it under its own passkey`,
+      "Adding a phone with its own passkey. The phone scans the code on the computer, or passes ZKPassport again; the device with the passkey checks the pairing code and confirms. Our server only relays public keys and ciphertext.",
+      "Adding a phone with its own passkey"),
     d(`sequenceDiagram
   autonumber
   participant C as Computer

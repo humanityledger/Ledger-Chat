@@ -22,7 +22,12 @@ import { ZkAnalogy } from './ZkAnalogy';
 import { Architecture } from './Architecture';
 import { PhoneScreen } from './Phones';
 import { GlyphIcon } from './Glyphs';
+import { AmbientField } from './AmbientField';
+import { ScrollMotion } from './ScrollMotion';
+import { IdentityShowcase } from './IdentityShowcase';
+import { GoldSeal } from '@/components/personhood/IdentityCard';
 import s from './site.module.css';
+import m from './immersive.module.css';
 import { getT } from '@/lib/i18n/server';
 
 const Info = () => (
@@ -40,10 +45,12 @@ function Head({ id, title, body, center, eyebrow }: { id: string; title: string;
 }
 
 function Section({ id, tone, children }: { id: string; tone?: 'wash' | 'ink'; children: React.ReactNode }) {
+  // Sections ease in as they reach the screen (ScrollMotion); the sign-up section moves by itself (IdentityShowcase).
+  const reveal = id !== 'sign-up';
   const cls = [s.section, tone === 'wash' ? s.sectionWash : '', tone === 'ink' ? `${s.sectionInk} ${s.onInk}` : ''].join(' ');
   return (
     <section id={id} className={cls} aria-labelledby={`${id}-title`}>
-      <div className={s.wrap}>{children}</div>
+      <div className={s.wrap} {...(reveal ? { 'data-reveal': '' } : {})}>{children}</div>
     </section>
   );
 }
@@ -62,6 +69,8 @@ export async function SiteLanding() {
   return (
     <div className={s.site} data-site="public">
       <a href="#main" className={s.skip}>{__t("Skip to content")}</a>
+      <AmbientField />
+      <ScrollMotion />
       <SiteHeader />
 
       <main id="main">
@@ -69,7 +78,7 @@ export async function SiteLanding() {
         <section className={s.hero} aria-labelledby="hero-title">
           <div className={s.wrap}>
             <div className={s.heroGrid}>
-              <div>
+              <div className={s.heroIn}>
                 <h1 className={s.h1} id="hero-title">{__t(K.HERO.title)}</h1>
                 <p className={s.lede}>{K.HERO.line}</p>
                 <div className={s.actions}>
@@ -87,8 +96,18 @@ export async function SiteLanding() {
             <p className={s.builtOn}>
               <span>{__t("Built on open networks")}</span>
               <b>{__t("XMTP")}</b>
-              <b>{__t("Aztec Network")}</b>
+              <a href="https://aztec.network" target="_blank" rel="noopener noreferrer">{__t("Aztec Network")}</a>
+              <b>Noir</b>
               <b>{__t("Ethereum")}</b>
+            </p>
+            {/* Third-party names as text and ZKPassport's mark at the size of the text (public/brand/README.md). */}
+            <p className={s.builtOn}>
+              <span>{__t("Works with")}</span>
+              <a href="https://zkpassport.id" target="_blank" rel="noopener noreferrer">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/brand/zkpassport-logo.png" alt="" width={18} height={18} />ZKPassport <small>{__t("sign-up")}</small>
+              </a>
+              <a href="https://nemi.fi/" target="_blank" rel="noopener noreferrer">Nemi <small>{__t("private swaps, from the wallet")}</small></a>
             </p>
           </div>
         </section>
@@ -99,7 +118,7 @@ export async function SiteLanding() {
             {K.FEATURES_ROWS.map((r) => {
               const label = labelOf(r.claim);
               return (
-                <article key={r.id} id={r.id} className={s.row} aria-labelledby={`${r.id}-title`}>
+                <article key={r.id} id={r.id} className={s.row} aria-labelledby={`${r.id}-title`} data-reveal="">
                   <div className={s.rowText}>
                     <h2 className={s.h2} id={`${r.id}-title`}>{r.title}</h2>
                     <p className={s.body}>{r.body}</p>
@@ -109,7 +128,9 @@ export async function SiteLanding() {
                     ) : null}
                   </div>
                   <div className={s.rowArt}>
-                    <PhoneScreen screen={r.screen} />
+                    <div data-parallax="">
+                      <PhoneScreen screen={r.screen} />
+                    </div>
                   </div>
                 </article>
               );
@@ -125,20 +146,41 @@ export async function SiteLanding() {
           </div>
           <h2 className={s.h2} id="sign-up-title">{K.IDENTITY.title}</h2>
           <p className={s.lede}>{K.IDENTITY.body}</p>
-          <ol className={s.idSteps}>
-            {K.IDENTITY.steps.map((st, i) => (
-              <li key={st.title} className={s.idStep}>
-                <span className={s.idNum} aria-hidden="true">{i + 1}</span>
-                <h3>{st.title}</h3>
-                <p>{st.text}</p>
-              </li>
+          <IdentityShowcase
+            story={K.IDENTITY.story}
+            ctas={<>
+              <a className={`${s.btn} ${s.btnPrimary}`} href={K.IDENTITY.cta.href}>{K.IDENTITY.cta.label}<Arrow /></a>
+              <a className={`${s.textLink} ${m.zk}`} href={K.IDENTITY.app.href} target="_blank" rel="noopener noreferrer">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/brand/zkpassport-logo.png" alt="" width={18} height={18} />{K.IDENTITY.app.label}<Arrow />
+              </a>
+            </>}
+          />
+          <div className={m.levels} data-reveal="">
+            {K.IDENTITY.levels.map((l, i) => (
+              <div key={l.n} className={m.lv} data-gold={i === 1 ? 'true' : undefined}>
+                <small>{l.n}</small>
+                <h4>{l.title}{i === 1 ? <GoldSeal size={22} /> : null}</h4>
+                <p>{l.text}</p>
+              </div>
             ))}
-          </ol>
-          <p className={s.honest}><Info />{K.IDENTITY.limit}</p>
-          <div className={s.idActions}>
-            <a className={`${s.btn} ${s.btnPrimary}`} href={K.IDENTITY.cta.href}>{K.IDENTITY.cta.label}<Arrow /></a>
-            <a className={s.textLink} href={K.IDENTITY.app.href} target="_blank" rel="noopener noreferrer">{K.IDENTITY.app.label}<Arrow /></a>
           </div>
+          <div className={m.sees} data-reveal="">
+            <h3>{K.IDENTITY.sees.title}</h3>
+            <div className={m.seesGrid}>
+              {K.IDENTITY.sees.cols.map((c, i) => (
+                <div key={c.k} className={m.col} data-k={(['receives', 'keeps', 'never'] as const)[i]}>
+                  <b>{c.k}</b>
+                  <ul>{c.items.map((it) => <li key={it}>{it}</li>)}</ul>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className={m.built} data-reveal="">
+            <b>{K.IDENTITY.stack.label}</b>
+            {K.IDENTITY.stack.items.map((it) => <span key={it}>{it}</span>)}
+          </div>
+          <p className={s.honest}><Info />{K.IDENTITY.limit}</p>
         </Section>
 
         {/* Why */}

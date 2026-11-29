@@ -1,7 +1,10 @@
 /**
  * POST /api/personhood/verify { nonce, proofs, queryResult }
  *   200 { verified: true }                                   signed in: the account is bound now
- *   200 { verified: true, pending: true, returning }         signed out: open the account (Face ID), then /claim
+ *   200 { verified: true, pending: true, returning, account? } signed out: open the account (Face ID), then /claim.
+ *        account: the address this person already holds, so the page can tell when the passkey on this
+ *        device opens a different account and offer to add the device instead (lib/g8/deviceKey.ts).
+ *        Only for the same document: a name and birth date match can be another person (store.ts).
  *   409 { code: DOCUMENT_TAKEN | PERSON_TAKEN | WALLET_TAKEN, otherWallet? }  one person, one account
  *   400 { code: ... }  the proof failed a check (lib/personhood/verify.ts)
  *
@@ -62,7 +65,7 @@ export async function POST(req: NextRequest) {
     // Signed out: keep the fingerprints on the request; the account opened next in this browser claims them.
     await markVerified(nonce, dKey, pKey, shown);
     const existing = await bindingFor(dKey, pKey);
-    return NextResponse.json({ verified: true, pending: true, returning: !!existing }, { headers: NO_STORE });
+    return NextResponse.json({ verified: true, pending: true, returning: !!existing, ...(existing && existing.docKey === dKey ? { account: existing.wallet.toLowerCase() } : {}) }, { headers: NO_STORE });
   }
 
   const outcome = await bindPerson(wallet, dKey, pKey, shown);

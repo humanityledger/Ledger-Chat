@@ -64,7 +64,7 @@ export const CLAIMS = [
     id: 'identity',
     topic: 'Account',
     label: 'Live',
-    may: 'An Ethereum wallet is the account, through Sign-In with Ethereum (EIP-4361). No phone number or email.',
+    may: 'A passkey on the device opens the account (WebAuthn PRF derives its key, which signs in with Sign-In with Ethereum, EIP-4361); accounts made before ZKPassport sign in with their wallet. No phone number or email.',
     mustNot: 'That the server keeps no session.',
     evidence: ['app/api/siwe'],
   },

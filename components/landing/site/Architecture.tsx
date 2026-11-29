@@ -9,6 +9,9 @@
  *  - With Ledger Relay (in design): the dashed box splits into data moved onto the device and
  *    relays that anyone can run; the goal sentence shows only here, marked as the goal.
  *
+ *  - Both states (29 Nov 2026): ZKPassport on the phone makes the one proof of sign-up; the device
+ *    sends it on and our server checks it, keeping two keyed fingerprints.
+ *
  * Hover or tap a box, or use the buttons under the diagram (the keyboard path), to read one
  * sentence about it and what it can see. Hand-built SVG; motion is opacity and transform only.
  */
@@ -16,20 +19,20 @@ import React from 'react';
 import s from './site.module.css';
 import { useT } from '@/lib/i18n/client';
 
-type NodeId = 'device' | 'xmtp' | 'peer' | 'turn' | 'aztec' | 'ethereum' | 'server' | 'onDevice' | 'relays';
+type NodeId = 'device' | 'xmtp' | 'peer' | 'turn' | 'aztec' | 'ethereum' | 'server' | 'onDevice' | 'relays' | 'zkpassport';
 type Node = { name: string; text: string; sees: string };
 type State = 'today' | 'relay';
 
-const TODAY: NodeId[] = ['device', 'xmtp', 'peer', 'turn', 'aztec', 'ethereum', 'server'];
-const RELAY: NodeId[] = ['device', 'xmtp', 'peer', 'relays', 'aztec', 'ethereum', 'onDevice'];
+const TODAY: NodeId[] = ['zkpassport', 'device', 'xmtp', 'peer', 'turn', 'aztec', 'ethereum', 'server'];
+const RELAY: NodeId[] = ['zkpassport', 'device', 'xmtp', 'peer', 'relays', 'aztec', 'ethereum', 'onDevice'];
 
 function Box({
   id, x, y, w, h, sub, kind, active, onPick, name,
 }: {
   id: NodeId; x: number; y: number; w: number; h: number; sub: string[]; name: string;
-  kind?: 'device' | 'server' | 'relay'; active: NodeId; onPick: (id: NodeId) => void;
+  kind?: 'device' | 'server' | 'relay' | 'gold'; active: NodeId; onPick: (id: NodeId) => void;
 }) {
-  const cls = [s.node, kind === 'device' ? s.nodeDevice : '', kind === 'server' ? s.nodeServer : '', kind === 'relay' ? s.nodeRelay : ''].join(' ');
+  const cls = [s.node, kind === 'device' ? s.nodeDevice : '', kind === 'server' ? s.nodeServer : '', kind === 'relay' ? s.nodeRelay : '', kind === 'gold' ? s.nodeGold : ''].join(' ');
   return (
     <g className={cls} data-active={active === id} onMouseEnter={() => onPick(id)} onClick={() => onPick(id)}>
       <rect className={s.nodeBox} x={x} y={y} width={w} height={h} rx="10" />
@@ -68,7 +71,7 @@ export function Architecture({
 
   const summary =
     state === 'today'
-      ? 'Diagram, today: your device sends MLS ciphertext to the XMTP network, calls the other device directly or through a TURN relay, and sends proofs to Aztec Network, which settles on Ethereum. Our server holds sign-in sessions, contacts, communities, Status and push.'
+      ? 'Diagram, today: ZKPassport on your phone makes one proof at sign-up, which our server checks. Your device sends MLS ciphertext to the XMTP network, calls the other device directly or through a TURN relay, and sends proofs to Aztec Network, which settles on Ethereum. Our server holds sign-in sessions, contacts, communities, Status and push.'
       : 'Diagram, with Ledger Relay, in design: contacts, communities and Status move to your devices as MLS messages, and calls, encrypted files and notifications go through relays anyone can run. Messages and payments are unchanged.';
 
   return (
@@ -97,7 +100,12 @@ export function Architecture({
           <path className={s.edge} d="M780 403 L846 403" />
           <text className={s.edgeLabel} x="813" y="394" textAnchor="middle">{tr("settles")}</text>
 
+          {/* Sign-up: ZKPassport on the phone, one proof (both states) */}
+          <path className={`${s.edge} ${s.edgeGold}`} d="M204 76 C256 76 250 168 290 176" />
+          <text className={s.edgeLabel} x="214" y="138">{tr("one proof")}</text>
+
           {/* Nodes shared by both states */}
+          <Box id="zkpassport" kind="gold" x={20} y={30} w={184} h={92} name={nodes.zkpassport.name} sub={['On your phone', 'Chip, face, one proof']} active={current} onPick={setActive} />
           <Box id="device" kind="device" x={290} y={160} w={210} h={150} name={nodes.device.name} sub={['App, keys, prover', 'Decrypts and proves here']} active={current} onPick={setActive} />
           <Box id="xmtp" x={600} y={36} w={180} h={62} name={nodes.xmtp.name} sub={['Relays ciphertext']} active={current} onPick={setActive} />
           <Box id="peer" x={816} y={204} w={124} h={64} name={nodes.peer.name} sub={['Participant']} active={current} onPick={setActive} />
@@ -121,7 +129,7 @@ export function Architecture({
 
       <div className={s.archFoot}>
         <div className={s.legend} role="group" aria-label={tr("Parts of the diagram")}>
-          {(['device', 'xmtp', 'peer', 'turn', 'relays', 'aztec', 'ethereum', 'server', 'onDevice'] as NodeId[]).map((id) => (
+          {(['zkpassport', 'device', 'xmtp', 'peer', 'turn', 'relays', 'aztec', 'ethereum', 'server', 'onDevice'] as NodeId[]).map((id) => (
             <button
               key={id}
               type="button"

@@ -65,6 +65,19 @@ export async function claimChallenge(nonce: string): Promise<{ docKey: string; p
   return row?.docKey ? { docKey: row.docKey, personKey: row.personKey ?? null, displayName: row.displayName ?? null } : null;
 }
 
+/**
+ * A verified, still unclaimed request of this browser, read without using it up: adding a device to a
+ * returning person's account (app/api/auth/device-key/request) needs the fresh proof, and the claim
+ * that follows the sign-in still needs the request.
+ */
+export async function verifiedChallenge(nonce: string): Promise<{ docKey: string; personKey: string | null } | null> {
+  if (!/^hlp1-[0-9a-f]{32}$/.test(nonce)) return null;
+  const row = await db.personhoodChallenge.findFirst({
+    where: { nonce, wallet: null, claimedAt: null, verifiedAt: { gt: new Date(Date.now() - PERSONHOOD_CHALLENGE_TTL_MS) } },
+  }).catch(() => null);
+  return row?.docKey ? { docKey: row.docKey, personKey: row.personKey ?? null } : null;
+}
+
 /** The account a document or person already holds, if any (sign-in: a returning person). */
 export async function bindingFor(docKey: string, personKey: string | null): Promise<BindingRow | null> {
   const or: any[] = [{ docKey }];

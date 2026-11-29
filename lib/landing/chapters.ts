@@ -66,7 +66,7 @@ export const FEATURES_ROWS: { id: string; screen: Screen; title: string; body: s
     id: 'identity',
     screen: 'profile',
     title: 'No phone number. Just you.',
-    body: 'Your Ethereum wallet is your account. Choose an @username so people can find you, or share a QR code. Your number, your email and your address book stay out of it.',
+    body: 'Your account opens with a passkey on your device, after one proof from ZKPassport. Choose an @username so people can find you, or share a QR code. Your number, your email and your address book stay out of it.',
     claim: 'identity',
   },
   {
@@ -116,7 +116,7 @@ export const WHY = {
   body: 'A simple messenger with the protections of a security tool and the payments of a bank app, without handing your life to either.',
   items: [
     { glyph: 'lock' as Glyph, title: 'Private by design', text: 'Messages are encrypted on your device before they leave it. The network carries ciphertext.' },
-    { glyph: 'id' as Glyph, title: 'No phone number', text: 'Your wallet is your account. Nobody needs your number to reach you.' },
+    { glyph: 'id' as Glyph, title: 'No phone number', text: 'A passkey on your device is your account. Nobody needs your number to reach you.' },
     { glyph: 'coin' as Glyph, title: 'Money where you talk', text: 'Ask, send and agree on payments in the conversation, with amounts kept private.' },
     { glyph: 'code' as Glyph, title: 'Open source', text: 'The app, the contracts and every test run are public. Anyone can check them.' },
     { glyph: 'devices' as Glyph, title: 'On every screen', text: 'iPhone, Android, Mac, Windows and Linux, from the browser, installable as an app.' },
@@ -203,7 +203,7 @@ export const VISIBILITY = {
     { part: 'Communities', who: 'Members', server: 'Posts, in plain text', next: 'MLS groups, in design', e2e: false },
     { part: 'Status', who: 'Your audience', server: 'Each Status and its media', next: 'MLS messages, in design', e2e: false },
     { part: 'Notifications', who: 'You', server: 'That a notification was sent to a device', next: 'Opaque wake-ups, in design', e2e: false },
-    { part: 'Sign-in', who: 'You', server: 'Your wallet’s sessions', next: 'Shorter, device-bound sessions, in design', e2e: false },
+    { part: 'Sign-in', who: 'You', server: 'Your sessions, and two keyed fingerprints from ZKPassport', next: 'Shorter, device-bound sessions, in design', e2e: false },
   ],
 } as const;
 
@@ -221,7 +221,8 @@ export const ARCHITECTURE = {
     turn: { name: 'TURN relay', text: 'Passes the encrypted call stream when a direct path is blocked.', sees: 'Addresses and timing, not media' },
     aztec: { name: 'Aztec Network', text: 'Verifies proofs and keeps private notes.', sees: 'Proofs, note hashes, nullifiers, the public fee' },
     ethereum: { name: 'Ethereum', text: 'Where Aztec settles.', sees: 'Rollup proofs and state roots' },
-    server: { name: 'Our server today', text: 'Sign-in sessions, contacts, communities, Status and push.', sees: 'What it stores, in plain text where noted' },
+    server: { name: 'Our server today', text: 'Sign-in sessions, contacts, communities, Status and push. It checks the ZKPassport proof and keeps two keyed fingerprints.', sees: 'What it stores, in plain text where noted' },
+    zkpassport: { name: 'ZKPassport', text: 'The app on your phone reads the chip of your passport or ID card, matches your face and makes one proof.', sees: 'Your document, on your phone only' },
     onDevice: { name: 'Moved to your devices', text: 'Contacts, community posts and Status as MLS messages.', sees: 'Only you and the people you share with' },
     relays: { name: 'Ledger Relays', text: 'Calls, encrypted files and notifications, on relays anyone can run.', sees: 'Ciphertext, opaque tokens and timing' },
   },
@@ -231,7 +232,8 @@ export const ARCHITECTURE = {
 export function stackRows(v: { xmtp: string; aztecNr: string }): { layer: string; tech: string; standard: string; label: ClaimLabel }[] {
   return [
     { layer: 'Device', tech: 'Web app, installable on iPhone, Android, Mac, Windows and Linux', standard: 'Web platform', label: 'Live' },
-    { layer: 'Identity', tech: 'Sign-In with Ethereum, @usernames', standard: 'EIP-4361', label: labelOf('identity') },
+    { layer: 'Identity', tech: 'Passkey with WebAuthn PRF, Sign-In with Ethereum, @usernames', standard: 'WebAuthn, EIP-4361', label: labelOf('identity') },
+    { layer: 'One person', tech: 'ZKPassport proof from the document chip, with a face match, checked on our server', standard: 'Noir, zero-knowledge', label: labelOf('personhood') },
     { layer: 'Messages', tech: `XMTP browser SDK${v.xmtp ? ` ${v.xmtp}` : ''}`, standard: 'MLS, RFC 9420', label: labelOf('messages') },
     { layer: 'Calls', tech: 'WebRTC, TURN relay, ringing over XMTP', standard: 'DTLS-SRTP', label: labelOf('calls') },
     { layer: 'Files', tech: 'AES-256-GCM pieces, keys inside MLS messages', standard: 'HKDF-SHA256', label: labelOf('files') },
@@ -305,7 +307,7 @@ export const DEVICES = ALL_DEVICES;
 
 export const CLOSING = {
   title: 'Take privacy with you.',
-  body: 'Ledger Chat runs in any modern browser and installs as an app on iPhone, Android, Mac, Windows and Linux. Bring a wallet; nothing else.',
+  body: 'Ledger Chat runs in any modern browser and installs as an app on iPhone, Android, Mac, Windows and Linux. Bring your passport or ID card once; nothing else.',
 } as const;
 
 /** Every capability with the claim that backs it, for the register test. */
@@ -332,6 +334,36 @@ export const IDENTITY = {
   cta: { label: 'Create your account', href: '/connect' },
   app: { label: 'Get ZKPassport', href: 'https://zkpassport.id' },
   claim: 'personhood' as const,
+  /** The scroll story beside the example card (components/landing/site/IdentityShowcase.tsx). */
+  story: {
+    title: 'Your identity, proved once. Kept on your device.',
+    lead: 'Scroll to follow one sign-up from the chip of a document to the card in Settings.',
+    steps: [
+      { id: 'chip', title: 'Read the chip', text: 'In the ZKPassport app, hold your phone against your passport or ID card. The chip shows the document is genuine.' },
+      { id: 'face', title: 'Match your face', text: 'The app compares your live face with the photo on the chip, so a borrowed document does not pass.' },
+      { id: 'proof', title: 'Prove, do not share', text: 'Your phone makes a zero-knowledge proof. Ledger Chat checks it and keeps two keyed fingerprints to refuse a second account, never the document.' },
+      { id: 'card', title: 'Your card, on your device', text: 'Your verified identity card stays encrypted on your device. Everyone else sees your given name and the initial of your surname, with the gold tick.' },
+    ],
+    stage: { chip: 'Reading the chip', face: 'Matching your face', proof: 'Making the proof on your phone', card: 'Verified' },
+    example: 'Example card',
+    level: 'Level 2 · One person',
+    publicLabel: 'What everyone sees',
+    publicLine: 'Verified person',
+  },
+  /** Level 1 and level 2 (lib/g8/constants.ts). */
+  levels: [
+    { n: 'Level 1', title: 'A passkey on your device', text: 'Face ID or your fingerprint opens your account. It proves a device and a person present, not a unique human.' },
+    { n: 'Level 2', title: 'One person, one account', text: 'ZKPassport adds the proof from your document and your face. A second account for the same document is refused.' },
+  ],
+  sees: {
+    title: 'What Ledger Chat receives, keeps and never gets',
+    cols: [
+      { k: 'Receives, once', items: ['That your document is genuine', 'That your face matches its photo', 'Your name, date of birth and nationality, only while the proof is checked'] },
+      { k: 'Keeps', items: ['Two keyed fingerprints, to refuse a second account', 'Your given name and surname initial, for the gold tick'] },
+      { k: 'Never gets', items: ['A copy of your document, its number or your photo', 'Anything written to a blockchain'] },
+    ],
+  },
+  stack: { label: 'How it is built', items: ['ZKPassport makes the proof on your phone', 'The circuits are written in Noir, the language of Aztec Network', 'Ledger Chat checks the proof on its server'] },
 };
 
 /**

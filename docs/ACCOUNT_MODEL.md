@@ -71,3 +71,41 @@ The target is that the signing key never leaves the authenticator: the account c
 - Passkeys on real authenticators: iPhone, Mac, Android, Windows and a YubiKey.
 - The backup route against the production database. The migration `20261117200000_aztec_passkey_records` is additive and not applied yet.
 - The G7 v2 proof between two browsers on Alpha (R8).
+
+## 7. Adding a device to a passkey account (29 November 2026)
+
+Code: `lib/g8/deviceKey.ts`, `lib/auth/deviceKeyRelay.ts`, `app/api/auth/device-key/*`,
+`components/connect/AddThisDevice.tsx`, `components/link/DeviceKeyApprover.tsx`. Test:
+`test/unit/g8/g8-device-key.test.ts`.
+
+A G8 passkey account's root is the PRF output of the passkey that created it. A passkey made with
+Windows Hello does not reach an iPhone, so after ZKPassport the iPhone found no passkey and stopped at
+"The passkey request was closed". Now:
+
+1. The iPhone (a returning person, fresh ZKPassport proof with the same document) creates its own
+   passkey with Face ID. Safari returns no PRF at creation, so one more tap reads it.
+2. It opens a five-minute request with an ephemeral P-256 public key. Both screens show the pairing code
+   (SHA-256 of that key, 50 bits, Crockford base32).
+3. The device with the account's passkey checks the code, confirms with its passkey and seals the root to
+   the iPhone (ECDH, HKDF-SHA-256, AES-256-GCM; additional data: request id and account).
+4. The iPhone opens it, checks it derives the expected account, wraps it under its own passkey's PRF and
+   keeps the record locally and, as ciphertext, in `DeviceKeyRecord`. From then on Face ID on the iPhone
+   opens the same account: `unlockPasskeyAccount` unwraps the record transparently.
+
+The server relays public keys and ciphertext only. The pairing code stops a relay that swaps the key.
+If the record cannot be fetched (server unreachable), the sign-in stops rather than opening a new, empty
+account. An account that signs with a browser wallet has no passkey root to move; it keeps the wallet
+path. Not verified yet on real devices: iPhone (iOS 18) with a Windows Hello account.
+
+### 7.1 Link a phone from the computer (QR)
+
+Code: `components/link/PhoneLinkQr.tsx` (computer, Settings → Linked devices), `components/link/PhoneLinkScanner.tsx`
+and `components/link/PhoneLinkScreen.tsx` (phone, /connect), `app/api/auth/device-key/invite`.
+
+The computer that holds the account shows `https://ledgerchat.org/connect#link=<id>.<secret>`: single use, two
+minutes, renewed automatically a few times; the server keeps only the SHA-256 of the secret. The phone reads it with
+its camera (the fragment is not sent in the page load; /connect takes it out of the address at once) or with the
+scanner on /connect, creates its own passkey with Face ID and sends `{ invite, pub }` to `/request` instead of a
+ZKPassport proof. The computer shows the request at once (the code card nudges the approver every second), with the
+pairing code, and confirms with its passkey. The root and the identity card travel sealed on the same channel
+(`sealRoot(..., extra)`). A photographed code alone opens nothing: the computer still has to confirm.

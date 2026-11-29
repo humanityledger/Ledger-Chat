@@ -8,6 +8,8 @@
  * "Unlink" (signs that computer out at once: its session token is revoked on the server).
  * On a linked computer: which phone it depends on, and "Unlink this computer".
  * No wallet anywhere: the computer asks the phone, with Face ID, for the signatures it needs.
+ * On the computer that holds the account (its own passkey): "Use Ledger Chat on your phone", a code the
+ * phone scans to open the same account with its own passkey (components/link/PhoneLinkQr.tsx).
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -16,6 +18,8 @@ import { toast } from 'sonner';
 import { clearSelfLink, removePeer } from '@/lib/link/channel';
 import { useT } from '@/lib/i18n/client';
 import { LinkComputerScanner } from '@/components/link/LinkComputerScanner';
+import { PhoneLinkQr } from '@/components/link/PhoneLinkQr';
+import { isPasskeySession } from '@/lib/g8/passkeyAccount';
 
 interface Device { id: string; label: string; createdAt: number; lastSeenAt: number; expiresAt: number; current: boolean }
 
@@ -77,6 +81,8 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
   }, [load, t]);
 
   const primary = data?.primary ?? true;
+  // A computer that holds the account itself (signed in with its own passkey) adds phones.
+  const holdsHere = primary && !isPhone && isPasskeySession(address ?? null);
   const short = address ? `${address.slice(0, 6)}…${address.slice(-4)}` : '';
 
   return (
@@ -88,7 +94,9 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
         </button>
       </div>
 
-      {primary ? (
+      {holdsHere ? (
+        <PhoneLinkQr />
+      ) : primary ? (
         <section className="relative overflow-hidden rounded-[24px] border border-[#eceef2] bg-gradient-to-b from-white to-[#f6f7f9] p-5">
           <div className="flex items-center gap-3" aria-hidden="true">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0b0d12] text-white"><Smartphone size={20} /></span>
@@ -133,9 +141,9 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
         <ul className="mb-4 space-y-2">
           {primary && (
             <li className="flex items-center gap-3 rounded-2xl bg-[#f7f8fa] p-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white ring-1 ring-[#eceef2]"><Smartphone size={18} className="text-[#0b0d12]" /></span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white ring-1 ring-[#eceef2]">{isPhone ? <Smartphone size={18} className="text-[#0b0d12]" /> : <Laptop size={18} className="text-[#0b0d12]" />}</span>
               <div className="min-w-0 flex-1">
-                <p className="text-[14px] font-medium text-[#0b0d12]">{t('This phone')}</p>
+                <p className="text-[14px] font-medium text-[#0b0d12]">{isPhone ? t('This phone') : t('This computer')}</p>
                 <p className="truncate text-[12px] text-[#727a88]">{t('Holds your account{value}', { value: short ? ` · ${short}` : '' })}</p>
               </div>
               <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0b0d12] ring-1 ring-[#e4e7ec]">{t('Main')}</span>
