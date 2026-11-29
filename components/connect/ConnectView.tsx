@@ -97,21 +97,22 @@ export interface ConnectViewProps {
   showLegacyWallets?: boolean;
 }
 
+// 29 Nov 2026: sign-in is ZKPassport + a passkey, no wallet to sign with (docs/ACCOUNT_MODEL.md).
 const FACTS = [
   {
-    icon: Wallet,
-    title: "Your wallet is your account",
-    text: "You sign a short message to prove the address is yours. Signing is free and nothing is written to the blockchain.",
+    icon: ScanFace,
+    title: "One person, one account",
+    text: "You sign in by scanning your passport or ID card with the ZKPassport app. Ledger Chat receives a proof, not a copy of your document, and stores no name or date of birth.",
+  },
+  {
+    icon: KeyRound,
+    title: "Face ID opens your account",
+    text: "After the scan, a passkey on this device (Face ID, Touch ID or Windows Hello) opens your account. Signing in is free and nothing is written to the blockchain.",
   },
   {
     icon: Lock,
     title: "Encrypted on your device",
-    text: "Direct messages are encrypted with the XMTP protocol before they leave your browser.",
-  },
-  {
-    icon: KeyRound,
-    title: "No one can reset it for you",
-    text: "There is no recovery link. Keep your wallet's recovery phrase somewhere safe and offline.",
+    text: "Direct messages are end-to-end encrypted with XMTP before they leave your browser. Ledger Chat cannot read them.",
   },
 ];
 
@@ -282,18 +283,13 @@ function Choose(p: ConnectViewProps) {
         </>
       )}
 
-      <div className={s.divider}>{t("or")}</div>
+      {p.isMobile ? null : <div className={s.divider}>{t("or")}</div>}
 
       <div className={s.options}>
-        {p.isMobile ? (
-          <Option
-            icon={ScanQrCode}
-            name="Link a computer"
-            hint={t("Scan the code shown on ledgerchat.org on your computer")}
-            onClick={p.onPhone}
-          />
-        ) : (
-          <Option icon={QrCode} name="Use your phone" hint={t("Scan a code with Ledger Chat on your phone")} onClick={p.onPhone} />
+        {/* On a phone the account starts here, with ZKPassport; computers are linked afterwards from
+            Settings → Linked devices. On a computer: open the account of the phone (29 Nov 2026). */}
+        {p.isMobile ? null : (
+          <Option icon={QrCode} name="Use your phone" hint={t("Already verified on your phone? Scan a code with it to open the same account here")} onClick={p.onPhone} />
         )}
       </div>
 
@@ -338,18 +334,22 @@ function QrStage(p: ConnectViewProps) {
       </div>
 
       <ol className={s.qrSteps}>
-        <li><span>{t("Open Ledger Chat on your phone. First time? Go to ledgerchat.org on your phone and sign in with your wallet: that creates your account.")}</span></li>
-        <li><span>{t("Tap {0}.", { 0: <strong>{t("Settings → Linked devices → Link a device")}</strong> })}</span></li>
+        <li><span>{t("Open Ledger Chat on your phone. First time? Go to ledgerchat.org on your phone and sign in with ZKPassport: that creates your account.")}</span></li>
+        <li><span>{t("Tap {0}.", { 0: <strong>{t("Settings → Linked devices → Link a computer")}</strong> })}</span></li>
         <li><span>{t("Point your phone at this code and confirm on your phone.")}</span></li>
       </ol>
 
       <p className={s.legal}>
-        {t("Your chats stay end-to-end encrypted. This computer never receives your wallet: when it needs a signature, your phone shows what it is and you approve it there.")}
+        {t("Your chats stay end-to-end encrypted. This computer never receives your account keys: when it needs a signature, your phone shows what it is and you approve it there with Face ID.")}
       </p>
 
-      <button type="button" className={s.back} onClick={p.onBack}>
-        <Wallet size={16} strokeWidth={1.75} aria-hidden="true" />
-        {t("Sign in with a wallet on this computer instead")}
+      <button type="button" className={s.zkSignin} onClick={p.onBack}>
+        <img src="/brand/zkpassport-logo.png" alt="" width={40} height={40} className={s.zkSigninLogo} />
+        <span className={s.zkSigninText}>
+          <span className={s.zkSigninTitle}>{t("Sign in with ZKPassport")}</span>
+          <span className={s.zkSigninSub}>{t("Scan your passport or ID card with the ZKPassport app, then open your account with Face ID.")}</span>
+        </span>
+        <ChevronRight size={18} strokeWidth={1.9} aria-hidden="true" className={s.zkSigninArrow} />
       </button>
     </>
   );

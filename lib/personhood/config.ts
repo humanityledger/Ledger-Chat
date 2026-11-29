@@ -75,7 +75,8 @@ export function personhoodVerifyUrl(pathname: string, search = ''): string {
 /** The text the ZKPassport app shows. */
 export const PERSONHOOD_REQUEST = {
   name: 'Ledger Chat',
-  purpose: 'Prove you are one real person, so that every person has exactly one Ledger Chat account.',
+  // Short on purpose: it travels inside the QR, and every character makes the code denser (29 Nov 2026).
+  purpose: 'One real person, one Ledger Chat account.',
 } as const;
 
 /**

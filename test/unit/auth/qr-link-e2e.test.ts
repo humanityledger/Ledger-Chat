@@ -33,6 +33,10 @@ vi.mock('@/lib/security/rateLimiter', () => ({
   getClientIP: () => '203.0.113.7',
   checkRateLimit: async () => ({ allowed: true, remaining: 10, resetAt: Math.floor(Date.now() / 1000) + 60 }),
 }));
+// Only accounts verified with ZKPassport link a computer (29 Nov 2026); this phone's account is.
+vi.mock('@/lib/personhood/store', () => ({
+  bindingForWallet: async () => ({ createdAt: new Date(0) }),
+}));
 
 import { mintJWT } from '@/lib/jwt';
 import * as qrInit from '@/app/api/auth/qr-init/route';

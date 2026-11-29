@@ -31,7 +31,7 @@
 .primary:hover { background: #22262f; }
 .primary:disabled { opacity: 0.5; cursor: default; }
 .primary:focus-visible, .ghost:focus-visible, .download:focus-visible { outline: 2px solid #5b4bdb; outline-offset: 3px; }
-.qr { width: min(560px, 100%); aspect-ratio: 1; padding: 12px; border-radius: 20px; border: 1px solid #eceef2; background: #fff; }
+.qr { width: min(800px, 100%); aspect-ratio: 1; padding: 16px; border-radius: 20px; border: 1px solid #eceef2; background: #fff; }
 .qr svg, .qrSmall svg { width: 100%; height: 100%; display: block; }
 .qrSmall { width: 200px; aspect-ratio: 1; margin: 12px auto 0; padding: 10px; border-radius: 16px; border: 1px solid #eceef2; }
 .more { width: 100%; font-size: 14px; color: #5a606c; }
@@ -60,3 +60,9 @@
 .root[data-embedded='true'] .title { font-size: 26px; }
 .root[data-embedded='true'] .lead { font-size: 15px; margin: 10px 0 14px; }
 .root[data-embedded='true'] .center { min-height: 240px; }
+
+/* Full-screen code (29 Nov 2026): the page is zoomed to 0.67 and vw/vh do not follow it, so divide by it. */
+.bigOverlay { position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #fff; padding: 16px; }
+.bigQr { width: calc(min(94vw, 84vh) / var(--hl-zoom, 1)); max-width: 100%; aspect-ratio: 1; }
+.bigHint { margin: 0; font-size: 16px; font-weight: 600; color: #0b0d12; text-align: center; }
+.qrActions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }

@@ -9,7 +9,8 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Check, Download, Fingerprint, LogOut, QrCode, RotateCcw, ScanFace, ShieldCheck, Smartphone } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { ArrowLeft, Check, Download, Fingerprint, LogOut, Maximize2, QrCode, RotateCcw, ScanFace, ShieldCheck, Smartphone, X } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 import { ZkPassportQr } from './ZkPassportQr';
 import { applyPersonhoodQuery, disclosed, type PersonhoodStatus } from '@/lib/personhood/config';
@@ -58,6 +59,7 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
   const [phase, setPhase] = useState<Phase>('checking');
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<{ code: string; otherWallet?: string; detail?: string } | null>(null);
+  const [big, setBig] = useState(false);
   const attempt = useRef(0);
   const resumeRef = useRef<() => Promise<boolean>>(async () => false);
   const phoneRef = useRef(false);
@@ -359,7 +361,14 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
                 <>
                   <div className={s.qr}><ZkPassportQr value={url} title={t('ZKPassport request code')} /></div>
                   <p className={s.cardTitleSm}>{t('Scan with the ZKPassport app')}</p>
+                  <div className={s.qrActions}>
+                    <button type="button" className={s.ghost} onClick={() => setBig(true)}>
+                      <Maximize2 size={15} strokeWidth={1.9} aria-hidden="true" />
+                      {t('Full screen code')}
+                    </button>
+                  </div>
                   <p className={s.muted}>{t('Waiting for your phone…')}</p>
+                  {big ? <BigCode url={url} onClose={() => setBig(false)} /> : null}
                 </>
               )}
             </div>
@@ -419,5 +428,28 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
         <Link href="/privacy" className={s.footLink}>{t('Privacy')}</Link>
       </footer>}
     </div>
+  );
+}
+
+
+/** The ZKPassport code on the whole screen, outside the page's zoom (portal to <body>). Esc closes it. */
+function BigCode({ url, onClose }: { url: string; onClose: () => void }) {
+  const t = useT();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  if (typeof document === 'undefined') return null;
+  return createPortal(
+    <div className={s.bigOverlay} role="dialog" aria-modal="true" aria-label={t('ZKPassport request code')}>
+      <div className={s.bigQr}><ZkPassportQr value={url} title={t('ZKPassport request code')} /></div>
+      <p className={s.bigHint}>{t('Scan with the ZKPassport app')}</p>
+      <button type="button" className={s.ghost} onClick={onClose} autoFocus>
+        <X size={15} strokeWidth={1.9} aria-hidden="true" />
+        {t('Close')}
+      </button>
+    </div>,
+    document.body,
   );
 }

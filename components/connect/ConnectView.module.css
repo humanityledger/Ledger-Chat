@@ -1057,4 +1057,21 @@
 
 /* The ZKPassport code is dense: give it room. /connect is zoomed to 0.67 from 640 px, so 620 px here is
    about 415 px on screen and the code itself about 375 px (29 Nov 2026: scanners needed 200 % zoom). */
-.form:has([data-zk-qr]) { max-width: 620px; }
+.form:has([data-zk-qr]) { max-width: 880px; }
+/* Second pass, same day: at 100 % it still needed 175 %. While the code is on screen the sign-in card
+   takes the whole window (the about card steps aside) and the code is about 800 px here, ~535 px on screen. */
+@media (min-width: 1024px) {
+  .root:has([data-zk-qr]) { grid-template-columns: minmax(0, 1fr); }
+  .root:has([data-zk-qr]) .about { display: none; }
+}
+
+/* Sign in with ZKPassport, from the phone-link step (29 Nov 2026). */
+.zkSignin { appearance: none; display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 18px; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: 18px; background: #fff; color: var(--hl-ink); text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.zkSignin:hover { border-color: rgba(16, 24, 40, 0.28); box-shadow: 0 6px 20px rgba(16, 24, 40, 0.07); transform: translateY(-1px); }
+.zkSignin:focus-visible { outline: 2px solid var(--hl-ink); outline-offset: 2px; }
+.zkSigninLogo { flex: none; width: 40px; height: 40px; border-radius: 50%; }
+.zkSigninText { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.zkSigninTitle { font-size: 15.5px; font-weight: 650; }
+.zkSigninSub { font-size: 13.5px; line-height: 1.45; color: #5a606c; }
+.zkSigninArrow { flex: none; color: #8a909c; }
+@media (prefers-reduced-motion: reduce) { .zkSignin { transition: none; } .zkSignin:hover { transform: none; } }
