@@ -11,7 +11,7 @@ export const about: DocPage = {
   blocks: [
     {
       t: "p",
-      text: "Humanity Ledger builds communication tools that people can use without handing over a phone number, and without trusting a company to keep their conversations private. Our first application is **Ledger Chat**: a messenger where your wallet is your account, direct messages are encrypted on your device, and payments are signed in your own wallet.",
+      text: "Humanity Ledger builds communication tools that people can use without handing over a phone number, and without trusting a company to keep their conversations private. Our first application is **Ledger Chat**: a messenger where every account belongs to one person verified with ZKPassport and is opened with a passkey on their own device, direct messages are encrypted on that device, and private payments run on Aztec.",
     },
     {
       t: "p",
@@ -86,8 +86,8 @@ export const contact: DocPage = {
     {
       t: "ul",
       items: [
-        "We will never ask for your recovery phrase, your private key or your PIN. Do not include them in any message.",
-        "For account questions, write from the email address linked to your account, or include your wallet address. Never send a screenshot of your wallet's secret words.",
+        "We will never ask for a pairing code, a passkey prompt, a recovery phrase, a private key or your PIN. Do not include them in any message.",
+        "For account questions, write to us from Ledger Chat or include your account address. Never send a screenshot of your identity document or of a wallet's secret words.",
         "Many answers are already in the [documentation](/docs/overview). Try the search at the top of this page.",
       ],
     },

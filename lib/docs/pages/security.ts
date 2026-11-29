@@ -20,7 +20,7 @@ export const securityModel: DocPage = {
       rows: [
         ["Someone reading your direct messages on the way", "Messages are encrypted on your device and only decrypted on the recipient's."],
         ["Our own servers being breached", "Direct messages delivered through XMTP are not on our servers in readable form. The private wallet's keys never reach our servers; a passkey backup is ciphertext we cannot open."],
-        ["Someone pretending to be you", "Signing in needs a signature from your wallet. Our servers ignore any identity the browser claims that is not backed by a valid session."],
+        ["Someone pretending to be you", "Signing in needs a signature by your account key, which only your passkey, or for older accounts your wallet, can produce. Our servers ignore any identity the browser claims that is not backed by a valid session."],
         ["Password leaks and SIM swaps", "There is no password to leak and no phone number to steal."],
         ["A private payment going to the wrong person", "Before you pay, Ledger Chat checks a proof that the Aztec address belongs to the person in the conversation. The proof names the network, so an address announced on the test network cannot receive a payment of real value."],
         ["Losing your Ethereum wallet", "A passkey you enrolled opens the same private wallet. Before any key is used, the wallet checks that what the passkey unlocked is your own account."],
@@ -46,18 +46,18 @@ export const securityModel: DocPage = {
       items: [
         "Malware on your device, which can see whatever you see.",
         "A person you are talking to who saves or shares what you send.",
-        "Someone who has your wallet's recovery phrase. They are you, as far as any system can tell.",
+        "Someone who controls your passkey, or one of your devices while it is unlocked. They are you, as far as any system can tell.",
       ],
     },
     { t: "h2", text: "What you can do" },
     {
       t: "steps",
       items: [
-        { title: "Protect your recovery phrase", text: "Write it down, keep it offline, and never type it into a website or a chat." },
+        { title: "Protect your passkey", text: "Keep it in a passkey manager that backs it up, lock your devices, and never confirm a device request you did not start yourself." },
         { title: "Check what you sign", text: "A sign in message for Ledger Chat names this website. A message for any other domain, or a request to approve a transaction, is not our sign in." },
         { title: "Watch for the label", text: "If a message is marked **Not end to end encrypted**, treat it like an email: fine for most things, not for secrets." },
         { title: "Lock your devices", text: "Use a screen lock on every device where you use Ledger Chat." },
-        { title: "Review your passkeys", text: "In the private wallet, open **Security**. Remove any passkey on a device you no longer control: it can spend like your wallet." },
+        { title: "Review your devices and passkeys", text: "In **Settings**, open **Linked devices**; in the private wallet, open **Security**. Remove any device or passkey you no longer control: it can open your account and spend from it." },
       ],
     },
   ],
@@ -237,8 +237,21 @@ export const dataInventory: DocPage = {
         ["Community posts", "Communities created from 24 November 2026: only the members, in an XMTP MLS group. Older communities: our server can read them."],
         ["Presence and typing", "Our server, for a few seconds, and your contacts, unless you turn them off in Settings."],
         ["Your contact list", "Our server stores who you have as a contact."],
-        ["Your username", "Our server, linked to your wallet address. People can find you only by your exact username."],
+        ["Your username", "Our server, linked to your account address. People can find you only by your exact username."],
         ["Notifications", "By default they say only New message: not the text and not who sent it. You can turn previews on."],
+      ],
+    },
+    { t: "h2", text: "Identity (ZKPassport)" },
+    {
+      t: "table",
+      head: ["Data", "Who can read it"],
+      strongFirst: true,
+      rows: [
+        ["Your document's number, photo and chip data", "Only you. They stay on your phone; the ZKPassport proof reveals only what Ledger Chat asks for."],
+        ["Your given name, surname, date of birth and nationality", "Our server, in memory only, while it checks the proof. Only the given name and the initial of the surname are kept."],
+        ["Two keyed fingerprints, of the document and of the person", "Our server. They are HMACs under a server secret, used only to refuse a second account; without that secret they cannot be linked back to a document or a name."],
+        ["Your verified name with the gold tick", "Everyone you talk to, and our server, which shows it."],
+        ["Your identity card (name, date of birth, nationality)", "Only you, encrypted on your device. When you add a device, it travels to that device sealed, with the account key."],
       ],
     },
     { t: "h2", text: "Private payments on Aztec" },
@@ -257,7 +270,7 @@ export const dataInventory: DocPage = {
     {
       t: "ul",
       items: [
-        "Your private wallet keys, in a store encrypted with a key derived from your wallet signature.",
+        "Your private wallet keys, in a store encrypted with a key derived from a signature by your account key.",
         "Your message history. You can export it as a file sealed with a passphrase from Settings, Data and backup.",
         "Your passkey record. A copy is backed up on our server as ciphertext we cannot open.",
       ],

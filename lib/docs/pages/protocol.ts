@@ -21,10 +21,10 @@ export const architecture: DocPage = {
       strongFirst: true,
       rows: [
         ["Your browser", "The Ledger Chat app, your message keys and your conversation history.", "Yes. This is where messages are encrypted and decrypted."],
-        ["Your wallet", "The private key for your address. It signs sign in messages and payments.", "No. It is never given message content."],
-        ["Humanity Ledger servers", "Accounts, sessions, profiles, contacts, communities, the hash of your PIN and the fallback relay.", "Only messages that took the fallback path, which are labelled."],
+        ["Your passkey and account key", "The key of your account, derived on your device after your passkey's biometric check, or held by your Ethereum wallet for accounts made before ZKPassport. It signs sign in messages and opens your private wallet.", "No. It is never given message content."],
+        ["Humanity Ledger servers", "Accounts, sessions, profiles, contacts, communities, two keyed fingerprints of each verified person with their verified name, the hash of a PIN if one is set, and the fallback relay.", "Only messages that took the fallback path, which are labelled."],
         ["XMTP network", "Encrypted messages waiting to be collected.", "No."],
-        ["Ethereum and layer 2 networks", "Public payments you send from your wallet.", "No. Payments themselves are public."],
+        ["Ethereum and layer 2 networks", "Public payments you send from an Ethereum wallet you connect.", "No. Payments themselves are public."],
         ["Aztec network", "Private payment notes, on Aztec Alpha with a cap per payment and on the test network.", "No."],
       ],
     },
@@ -98,7 +98,7 @@ export const cryptography: DocPage = {
         ["Direct messages", "MLS ([RFC 9420](https://www.rfc-editor.org/rfc/rfc9420)) through XMTP", "Keys are created and kept in your browser, one set per device."],
         ["Calls", "DTLS-SRTP ([RFC 5764](https://www.rfc-editor.org/rfc/rfc5764))", "Negotiated between the two browsers by WebRTC."],
         ["Every connection", "TLS", "Between your browser and our servers, XMTP and RPC providers."],
-        ["Signing in", "ECDSA signatures on secp256k1", "Over a Sign in with Ethereum message ([EIP-4361](https://eips.ethereum.org/EIPS/eip-4361))."],
+        ["Signing in", "ECDSA signatures on secp256k1, by the key a passkey opens (WebAuthn PRF) or by a wallet", "Over a Sign in with Ethereum message ([EIP-4361](https://eips.ethereum.org/EIPS/eip-4361))."],
         ["Sessions", "JWT signed with HMAC-SHA256", "The algorithm is fixed on the server, so a token cannot downgrade it."],
         ["Your PIN", "Argon2id ([RFC 9106](https://www.rfc-editor.org/rfc/rfc9106))", "With a salt per account and a secret held only by the server."],
         ["Attachments", "AES-256-GCM with a key from HKDF-SHA256, a fresh secret per file", "Encrypted in your browser before upload. The key travels inside the encrypted XMTP message; a SHA-256 digest is checked before decrypting."],
@@ -141,7 +141,7 @@ export const zeroKnowledge: DocPage = {
       t: "hint",
       tone: "warning",
       title: "Aztec Alpha: real network, no audit, small amounts",
-      text: "The private payments wallet on ledgerchat.org runs on Aztec Alpha (version 6.0.0, settled on Ethereum mainnet), which Aztec itself describes as an alpha where serious bugs are expected. Private payments there are in cUSDC, a dollar token issued by human.tech, for members of the closed beta, with a cap per payment. HLC, the test token with no monetary value issued by Humanity Ledger and used for the first payments, is no longer listed on Alpha. No contract of ours has an external audit yet; one begins on 25 November 2026. Fees are paid in Fee Juice, which you bridge from Ethereum yourself or a contact pays for you through a fee link; Ledger Chat does not pay network fees for anyone. Escrows and payment streams are refused on Alpha. Use amounts you can afford to lose.",
+      text: "The private payments wallet on ledgerchat.org runs on Aztec Alpha V6 (Tierra), settled on Ethereum mainnet, which Aztec itself describes as early, unaudited software where bugs, including critical ones, are expected. The wallet is built against Aztec 6.0.0; the public Alpha nodes report software version 6.1.0 on the same rollup and contracts. Private payments there are in cUSDC, a dollar token issued by human.tech, for members of the closed beta, with a cap per payment. HLC, the test token with no monetary value issued by Humanity Ledger and used for the first payments, is no longer listed on Alpha. No contract of ours has an external audit yet; one began on 25 November 2026 and its report is not yet published. Fees are paid in Fee Juice, which you bridge from Ethereum yourself or a contact pays for you through a fee link; Ledger Chat does not pay network fees for anyone. Escrows and payment streams are refused on Alpha. Use amounts you can afford to lose.",
     },
     {
       t: "p",
@@ -151,8 +151,8 @@ export const zeroKnowledge: DocPage = {
     {
       t: "steps",
       items: [
-        { title: "Your wallet signs a statement", text: "The first time you open the private wallet, your Ethereum wallet asks you to sign a typed message that names Humanity Ledger and the Aztec network it is for (Alpha and the test network give different accounts). Signing is free and sends no transaction." },
-        { title: "Your browser derives the keys", text: "The signature is turned into the secret of an Aztec account with HKDF-SHA256, inside your browser. The same wallet always produces the same account, so you can open it on any device, and nothing that can spend it is ever sent to us." },
+        { title: "Your account signs a statement", text: "The first time you open the private wallet, your account key, opened by your passkey, signs a typed message (EIP-712) that names Humanity Ledger and the Aztec network it is for; for accounts made with a wallet, the wallet signs it. Alpha and the test network give different accounts. Signing is free and sends no transaction." },
+        { title: "Your browser derives the keys", text: "The signature is turned into the secret of an Aztec account with HKDF-SHA256, inside your browser. The same account key always produces the same Aztec account, so it opens on every device that holds your account, and nothing that can spend it is ever sent to us." },
         { title: "Your browser runs a private node", text: "A Private eXecution Environment (PXE) runs in your browser, stores your notes in its local database, decrypts them and produces the proofs for your transactions." },
         { title: "The account is deployed", text: "Your Aztec account contract is deployed the first time it is needed. On Alpha that first transaction is paid in Fee Juice: the wallet waits until AZTEC has been bridged from Ethereum through Aztec's Fee Juice portal, by you or by a contact through a fee link, then deploys and claims in one transaction. On the test network, Aztec's sponsored fee contract pays instead." },
       ],
@@ -233,7 +233,7 @@ export const zeroKnowledge: DocPage = {
     { t: "h2", text: "Status of the Aztec network" },
     {
       t: "p",
-      text: "Aztec describes its mainnet as alpha, where bugs, including critical ones, are expected. In August 2026 its contributors reported a critical vulnerability in the proving system of Alpha V5, fixed in version 6. Since 3 November 2026 (Tierra), both Alpha and the test network run version 6.0.0. See the [Aztec network page](https://docs.aztec.network/networks) for the current versions.",
+      text: "Aztec describes its mainnet as alpha, where bugs, including critical ones, are expected. In August 2026 its contributors reported a critical vulnerability in the proving system of Alpha V5, fixed in version 6. Since 3 November 2026 Alpha runs V6 (Tierra), which Aztec says also brings formal verification of its proving system; at the end of November 2026 the public Alpha nodes moved to software version 6.1.0 on the same rollup. See the [Aztec network page](https://docs.aztec.network/networks) for the current versions.",
     },
   ],
 };
@@ -270,7 +270,7 @@ export const whitepaper: DocPage = {
     { t: "h2", text: "2. Identity and sessions", id: "identity" },
     {
       t: "p",
-      text: "Authentication follows EIP-4361. The client requests a nonce from the server, which returns it together with a cookie sealed by the server and valid for ten minutes, so only a nonce the server issued can be used. The client constructs a Sign in with Ethereum message containing the domain, the address, the nonce, the issue time and the chain, and the wallet signs it. The server checks the domain against its configured address (with or without `www.`), checks the nonce and its age, marks the nonce as used so it cannot be used twice, and recovers the signer, which must match the address in the message. Smart contract wallets are checked on their own chain (ERC-1271 and ERC-6492). Any EVM chain is accepted, since a wallet signature does not depend on the chain.",
+      text: "Authentication follows EIP-4361. The message is signed by the key the person's passkey opens on their device (WebAuthn PRF, `lib/g8/passkeyAccount.ts`), or by an Ethereum wallet for accounts made before ZKPassport. The client requests a nonce from the server, which returns it together with a cookie sealed by the server and valid for ten minutes, so only a nonce the server issued can be used. The client constructs a Sign in with Ethereum message containing the domain, the address, the nonce, the issue time and the chain, and the wallet signs it. The server checks the domain against its configured address (with or without `www.`), checks the nonce and its age, marks the nonce as used so it cannot be used twice, and recovers the signer, which must match the address in the message. Smart contract wallets are checked on their own chain (ERC-1271 and ERC-6492). Any EVM chain is accepted, since a wallet signature does not depend on the chain.",
     },
     {
       t: "p",
@@ -283,7 +283,7 @@ export const whitepaper: DocPage = {
     { t: "h3", text: "2.1 Linked devices", id: "linked-devices" },
     {
       t: "p",
-      text: "A computer is used the way WhatsApp Web or Signal Desktop is: it becomes a linked device of the phone that holds the account, and it never receives the wallet. The computer generates an ephemeral P-256 key pair and shows its public key in a QR code that expires after four minutes. The signed in phone scans it, shows a description of the computer taken from its own request (for example Chrome on macOS) and links nothing until the person confirms. It then encrypts to the computer's key, through ECDH and HKDF-SHA256, a random claim code, a device identifier and a fresh 256-bit channel key. The server keeps only that ciphertext and the SHA-256 of the claim; it mints the computer's session and releases it, in HttpOnly cookies, only to the browser that opened the code and proves it decrypted the claim.",
+      text: "A computer is used the way WhatsApp Web or Signal Desktop is: it becomes a linked device of the phone that holds the account, and it never receives the account key. The computer generates an ephemeral P-256 key pair and shows its public key in a QR code that expires after five minutes. The signed in phone scans it, shows a description of the computer taken from its own request (for example Chrome on macOS) and links nothing until the person confirms. It then encrypts to the computer's key, through ECDH and HKDF-SHA256, a random claim code, a device identifier and a fresh 256-bit channel key. The server keeps only that ciphertext and the SHA-256 of the claim; it mints the computer's session and releases it, in HttpOnly cookies, only to the browser that opened the code and proves it decrypted the claim.",
     },
     {
       t: "p",
@@ -336,7 +336,7 @@ export const whitepaper: DocPage = {
     { t: "h2", text: "7. Private payments", id: "private-payments" },
     {
       t: "p",
-      text: "The private wallet runs on Aztec Alpha, the Aztec network that settles on Ethereum mainnet, with cUSDC, a dollar token issued by human.tech that runs the AIP-20 Token of aztec-standards 6.0.0, for members of the closed beta. HLC, the operator's test token with no monetary value on Aztec's standard token contract, carried the first payments and is no longer listed on Alpha. The client derives the secret of a Schnorr account contract from an EIP-712 signature by the user's wallet using HKDF-SHA256, so the same wallet always recovers the same account and the server never holds a spending key. A Private eXecution Environment runs in the browser with encrypted storage, decrypts the user's notes and generates proofs on the device. Before any step that moves value the client rereads the node's identity (L1 chain, rollup version and address, Fee Juice portal and token) and refuses a node that differs from the pins compiled into the build.",
+      text: "The private wallet runs on Aztec Alpha, the Aztec network that settles on Ethereum mainnet, with cUSDC, a dollar token issued by human.tech that runs the AIP-20 Token of aztec-standards 6.0.0, for members of the closed beta. HLC, the operator's test token with no monetary value on Aztec's standard token contract, carried the first payments and is no longer listed on Alpha. The client derives the secret of a Schnorr account contract from an EIP-712 signature by the user's account key (opened by a passkey through WebAuthn PRF, or held by an Ethereum wallet for older accounts) using HKDF-SHA256, so the same account key always recovers the same account and the server never holds a spending key. A Private eXecution Environment runs in the browser with encrypted storage, decrypts the user's notes and generates proofs on the device. Before any step that moves value the client rereads the node's identity (L1 chain, rollup version and address, Fee Juice portal and token) and refuses a node that differs from the pins compiled into the build.",
     },
     {
       t: "p",
@@ -425,7 +425,7 @@ export const ecosystem: DocPage = {
   blocks: [
     {
       t: "p",
-      text: "Humanity Ledger is one account, your wallet, and four groups of services built on it. The map shows each one and how ready it is today. The code of all of them is published, so anyone can check what it does.",
+      text: "Humanity Ledger is one account, held by one verified person and opened by their passkey, and four groups of services built on it. The map shows each one and how ready it is today. The code of all of them is published, so anyone can check what it does.",
     },
     { t: "figure", kind: "ecosystem", caption: "The platform today. Live: in use. Experimental: works, with stated limits. In development: built, not yet switched on." },
     { t: "h2", text: "Where the code lives", id: "code" },
