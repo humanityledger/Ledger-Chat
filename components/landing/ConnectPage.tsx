@@ -46,6 +46,10 @@ import { ConnectView, type ConnectStage, type WalletOption } from "@/components/
 import { passkeyAccountsEnabled } from "@/lib/g8/passkeyAccount";
 import { personhoodVerifyUrl } from "@/lib/personhood/config";
 import PersonhoodVerify from "@/components/connect/PersonhoodVerify";
+import { AddThisDevice } from "@/components/connect/AddThisDevice";
+import { PhoneLinkScreen } from "@/components/link/PhoneLinkScreen";
+import { inviteFrom } from "@/lib/g8/deviceKey";
+
 import { saveLocalIdentity, takePendingIdentity } from "@/lib/personhood/identity-local";
 import { humanGateEnabled } from "@/lib/g8/humanGateClient";
 import { HumanGateCard } from "@/components/connect/HumanGateCard";
@@ -78,6 +82,7 @@ const SIGN_TIMEOUT_MS = 120_000;
  * enabled anyway (a wallet whose provider does not report it). The relay usually answers in under a second.
  */
 const SIGN_READY_FALLBACK_MS = 8_000;
+const DynamicPhoneLinkScanner = dynamic(() => import("@/components/link/PhoneLinkScanner").then((m) => m.PhoneLinkScanner), { ssr: false });
 const DynamicUniversalScanModal = dynamic(() => import("@/components/scan/UniversalScanModal"), { ssr: false });
 
 /** Shown when the loop breaker (lib/auth/session-check.ts) stops automatic redirects after sign-in. */
@@ -963,60 +968,141 @@ export default function ConnectPage() {
 
   /* ── G8 passkey account: no wallet, no MetaMask signature (lib/g8/passkeyAccount.ts) ── */
   const [passkeyBusy, setPasskeyBusy] = useState(false);
+  // Safari on iOS opens Face ID only right after a tap: the modules, the PRF salt and the capability
+  // check are ready before the tap, so the tap goes straight to WebAuthn (29 Nov 2026).
+  const pkMods = useRef<{ pk: typeof import("@/lib/aztec/wallet/passkey"); g8: typeof import("@/lib/g8/passkeyAccount") } | null>(null);
+  const pkAvailable = useRef<boolean | null>(null);
+  // Safari gives no PRF when the passkey is created: one more tap reads it (see createPasskeyCredential).
+  const pendingCred = useRef<ArrayBuffer | null>(null);
+  const [secondTouch, setSecondTouch] = useState(false);
+  // A returning person whose passkey is on another device adds this one (components/connect/AddThisDevice).
+  const [noPasskeyHere, setNoPasskeyHere] = useState(false);
+  const expectedAccount = useRef<string | null>(null);
+  // Link this phone to the account open on the computer (29 Nov 2026): the code from Settings →
+  // Linked devices, scanned here or opened by the phone's camera as /connect#link=…
+  const [linkInvite, setLinkInvite] = useState<string | null>(null);
+  const [linkScanner, setLinkScanner] = useState(false);
+  useEffect(() => {
+    try {
+      const inv = inviteFrom(window.location.hash);
+      if (!inv) return;
+      // Out of the address at once: the code is single use and should not stay in the history.
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      setLinkInvite(inv);
+    } catch { /* no invite */ }
+  }, []);
 
-  const handlePasskey = useCallback(async (mode: "signin" | "create") => {
+  const loadPasskeyMods = useCallback(async () => {
+    if (pkMods.current) return pkMods.current;
+    const [pk, g8] = await Promise.all([import("@/lib/aztec/wallet/passkey"), import("@/lib/g8/passkeyAccount")]);
+    pkMods.current = { pk, g8 };
+    return pkMods.current;
+  }, []);
+
+  useEffect(() => {
+    let off = false;
+    (async () => {
+      const { pk, g8 } = await loadPasskeyMods();
+      void g8.prfSalt();
+      const ok = await pk.passkeysAvailable().catch(() => true);
+      if (!off) pkAvailable.current = ok;
+    })().catch(() => {});
+    return () => { off = true; };
+  }, [loadPasskeyMods]);
+
+  /** The passkey gave the account root: sign in, claim the ZKPassport identity, enter. */
+  const finishSignIn = useCallback(async (prf: Uint8Array, afterSession?: () => Promise<void>): Promise<boolean> => {
+    const { g8 } = await loadPasskeyMods();
+    const account = await g8.accountFromPrf(prf);
+    const res = await g8.siweWithAccount(account, {
+      fetch: window.fetch.bind(window),
+      domain: window.location.hostname,
+      origin: window.location.origin,
+      buildMessage: (f) => new SiweMessage({ ...f, statement: "Sign in to Ledger Chat.", version: "1", chainId: 1 }).prepareMessage(),
+      extraBody: humanGateEnabled() ? { humanGateRequired: true } : undefined,
+    });
+    if (!res.ok) {
+      if (res.status === 403 && res.detail === "human_gate") setGatePassed(false);
+      toast.error(res.error || t("We could not sign you in. Try again in a moment."));
+      return false;
+    }
+    try {
+      localStorage.setItem("system_session_v2", JSON.stringify({ wallet: res.address, exp: Date.now() + 604_800_000, source: "passkey" }));
+      sessionStorage.setItem("system_wallet_addr", res.address);
+      localStorage.setItem("system_wallet_addr", res.address);
+      g8.markPasskeySession(res.address);
+      clearDisconnectGuard();
+    } catch { /* storage unavailable */ }
+    if (afterSession) await afterSession().catch(() => {});
+    // Sign-in with ZKPassport: the account just opened claims the identity verified a moment ago in
+    // this browser (/api/personhood/claim), and the card is saved encrypted on this device.
+    const claim = await fetch("/api/personhood/claim", { method: "POST", credentials: "include" }).catch(() => null);
+    if (claim?.ok) {
+      const id = takePendingIdentity();
+      if (id) await saveLocalIdentity({ ...id, wallet: String(res.address).toLowerCase() }).catch(() => {});
+    } else if (claim?.status === 409) {
+      const b = (await claim.json().catch(() => null)) as { otherWallet?: string } | null;
+      toast.error(t("This person already has a Ledger Chat account ({wallet}). Sign out and enter with that account: each person has exactly one.", { wallet: b?.otherWallet || "" }));
+    }
+    if (!allowAutoRedirect()) { toast.error(t(LOOP_MESSAGE)); return false; }
+    setLinked(true);
+    redirectingRef.current = true;
+    void goAfterSignIn();
+    return true;
+  }, [loadPasskeyMods, setLinked, t]);
+
+  const handlePasskey = useCallback(async (mode: "signin" | "create", expected?: string | null) => {
     if (passkeyBusy) return;
+    if (expected !== undefined) expectedAccount.current = expected ? expected.toLowerCase() : null;
     setPasskeyBusy(true);
     try {
-      const pk = await import("@/lib/aztec/wallet/passkey");
-      const g8 = await import("@/lib/g8/passkeyAccount");
+      const { pk, g8 } = pkMods.current ?? (await loadPasskeyMods());
       const api = pk.browserWebAuthn();
-      if (!api || !(await pk.passkeysAvailable())) { toast.error(t("This browser cannot use passkeys here. Use a wallet instead.")); return; }
+      if (!api || pkAvailable.current === false) { toast.error(t("This browser cannot use passkeys here. Use a wallet instead.")); return; }
       const rpId = pk.passkeyRpId(window.location.hostname);
-      const prf = mode === "create" ? await g8.createPasskeyAccount(api, rpId, "Ledger Chat") : await g8.unlockPasskeyAccount(api, rpId);
-      const account = await g8.accountFromPrf(prf);
-      const res = await g8.siweWithAccount(account, {
-        fetch: window.fetch.bind(window),
-        domain: window.location.hostname,
-        origin: window.location.origin,
-        buildMessage: (f) => new SiweMessage({ ...f, statement: "Sign in to Ledger Chat.", version: "1", chainId: 1 }).prepareMessage(),
-        extraBody: humanGateEnabled() ? { humanGateRequired: true } : undefined,
-      });
-      if (!res.ok) {
-        if (res.status === 403 && res.detail === "human_gate") setGatePassed(false);
-        toast.error(res.error || t("We could not sign you in. Try again in a moment."));
+      let prf: Uint8Array;
+      if (pendingCred.current) {
+        prf = await g8.unlockPasskeyAccount(api, rpId, [pendingCred.current]);
+        pendingCred.current = null;
+        setSecondTouch(false);
+      } else if (mode === "create") {
+        const c = await g8.createPasskeyCredential(api, rpId, "Ledger Chat");
+        if (!c.prf) {
+          pendingCred.current = c.rawId;
+          setSecondTouch(true);
+          return;
+        }
+        prf = c.prf;
+      } else {
+        prf = await g8.unlockPasskeyAccount(api, rpId);
+      }
+      // A returning person: the passkey must open the account this person already has. Another
+      // passkey of this site would open a second, empty account; add this device instead.
+      const want = mode === "signin" ? expectedAccount.current : null;
+      if (want && (await g8.accountFromPrf(prf)).address.toLowerCase() !== want) {
+        setNoPasskeyHere(true);
         return;
       }
-      try {
-        localStorage.setItem("system_session_v2", JSON.stringify({ wallet: res.address, exp: Date.now() + 604_800_000, source: "passkey" }));
-        sessionStorage.setItem("system_wallet_addr", res.address);
-        localStorage.setItem("system_wallet_addr", res.address);
-        g8.markPasskeySession(res.address);
-        clearDisconnectGuard();
-      } catch { /* storage unavailable */ }
-      // Sign-in with ZKPassport: the account just opened claims the identity verified a moment ago in
-      // this browser (/api/personhood/claim), and the card is saved encrypted on this device.
-      const claim = await fetch("/api/personhood/claim", { method: "POST", credentials: "include" }).catch(() => null);
-      if (claim?.ok) {
-        const id = takePendingIdentity();
-        if (id) await saveLocalIdentity({ ...id, wallet: String(res.address).toLowerCase() }).catch(() => {});
-      } else if (claim?.status === 409) {
-        const b = (await claim.json().catch(() => null)) as { otherWallet?: string } | null;
-        toast.error(t("This person already has a Ledger Chat account ({wallet}). Sign out and enter with that account: each person has exactly one.", { wallet: b?.otherWallet || "" }));
-      }
-      if (!allowAutoRedirect()) { toast.error(t(LOOP_MESSAGE)); return; }
-      setLinked(true);
-      redirectingRef.current = true;
-      void goAfterSignIn();
+      await finishSignIn(prf);
     } catch (e: unknown) {
       const m = String((e as { message?: string; name?: string })?.name || (e as { message?: string })?.message || "");
-      toast.error(/NO_PRF/.test(m)
-        ? t("This passkey cannot derive a secret. Use iCloud Keychain, Google Password Manager, 1Password or a security key with PRF.")
-        : /NotAllowed|Abort|CANCELLED/.test(m) ? t("The passkey request was closed.") : t("We could not sign you in. Try again in a moment."));
+      const msg = String((e as { message?: string })?.message || "");
+      if (mode === "signin" && !pendingCred.current && /NotAllowed|Abort|CANCELLED|NO_PRF/.test(m + " " + msg)) {
+        // No passkey of this account on this device (or Face ID closed): offer to add the device.
+        setNoPasskeyHere(true);
+        return;
+      }
+      toast.error(/DEVICE_RECORD_UNAVAILABLE/.test(msg)
+        ? t("Ledger Chat could not be reached to open the key of this passkey. Check your connection and try again.")
+        : /DEVICE_RECORD/.test(msg)
+          ? t("This passkey's saved key could not be opened. Add this device again from your other device.")
+          : /NO_PRF/.test(m + " " + msg)
+            ? t("This passkey cannot derive a secret. Use iCloud Keychain, Google Password Manager, 1Password or a security key with PRF.")
+            : /NotAllowed|Abort|CANCELLED/.test(m) ? t("The passkey request was closed.") : t("We could not sign you in. Try again in a moment."));
     } finally {
       setPasskeyBusy(false);
     }
-  }, [passkeyBusy, setLinked, t]);
+  }, [passkeyBusy, loadPasskeyMods, finishSignIn, t]);
 
   const handlePhone = useCallback(() => {
     if (isMobile) {
@@ -1070,6 +1156,7 @@ export default function ConnectPage() {
         onOtherWallets={openAppKitSafe}
         showOtherWallets={!isMobile}
         onPhone={handlePhone}
+        onScanComputer={isMobile && passkeyAccountsEnabled() ? () => setLinkScanner(true) : undefined}
         onBack={handleBack}
         onRetry={handleRetry}
         onDisconnect={handleDisconnect}
@@ -1084,9 +1171,39 @@ export default function ConnectPage() {
         onPasskey={passkeyAccountsEnabled() ? (m) => void handlePasskey(m) : undefined}
         passkeyBusy={passkeyBusy}
         humanGate={<HumanGateCard onPassed={() => setGatePassed(true)} />}
-        verifyPanel={<PersonhoodVerify embedded onConfirm={(returning) => void handlePasskey(returning ? "signin" : "create")} confirmBusy={passkeyBusy} />}
+        verifyPanel={<PersonhoodVerify
+          embedded
+          onConfirm={(returning, account) => void handlePasskey(returning ? "signin" : "create", account ?? null)}
+          confirmBusy={passkeyBusy}
+          confirmLabel={secondTouch ? t("One more touch: confirm with Face ID") : undefined}
+          confirmHint={secondTouch ? t("Your passkey is created. Safari asks for Face ID once more to finish opening your account.") : undefined}
+          deviceSlot={noPasskeyHere ? (
+            <AddThisDevice
+              expectedWallet={expectedAccount.current}
+              busy={passkeyBusy}
+              onRoot={(root, afterSession) => finishSignIn(root, afterSession)}
+              onRetry={() => { setNoPasskeyHere(false); void handlePasskey("signin"); }}
+            />
+          ) : undefined}
+        />}
         showLegacyWallets={legacyWalletMode}
       />
+
+      {linkScanner ? (
+        <DynamicPhoneLinkScanner
+          isOpen={linkScanner}
+          onClose={() => setLinkScanner(false)}
+          onInvite={(inv) => { setLinkScanner(false); setLinkInvite(inv); }}
+        />
+      ) : null}
+      {linkInvite ? (
+        <PhoneLinkScreen
+          invite={linkInvite}
+          busy={passkeyBusy}
+          onRoot={(root, afterSession) => finishSignIn(root, afterSession)}
+          onCancel={() => setLinkInvite(null)}
+        />
+      ) : null}
 
       {isMobile && (
         <DynamicUniversalScanModal

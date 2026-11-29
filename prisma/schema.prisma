@@ -438,6 +438,19 @@ model PersonhoodBinding {
   updatedAt DateTime @updatedAt
 }
 
+/// A passkey added on another device to an account created elsewhere (lib/g8/deviceKey.ts, 29 Nov 2026):
+/// the account root wrapped under that passkey's PRF (AES-256-GCM). Ciphertext only: the server cannot
+/// open it. Kept so a phone whose browser cleared its site data still opens the same account.
+model DeviceKeyRecord {
+  credentialId String   @id // base64url WebAuthn credential id
+  wallet       String // lowercase
+  iv           String
+  ct           String
+  createdAt    DateTime @default(now())
+
+  @@index([wallet])
+}
+
 /// Single-use ZKPassport requests: the nonce is bound into the proof and burnt on the first attempt.
 /// Signed out (sign-in with ZKPassport, 29 Nov 2026) wallet is null: the verified keys wait here, for at
 /// most ten minutes, until the same browser opens its account and claims them (/api/personhood/claim).

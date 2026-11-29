@@ -57,11 +57,19 @@ function useCoarse(): boolean {
   return coarse;
 }
 
-export default function PersonhoodVerify({ embedded = false, onConfirm, confirmBusy = false }: {
+export default function PersonhoodVerify({ embedded = false, onConfirm, confirmBusy = false, confirmLabel, confirmHint, deviceSlot }: {
   embedded?: boolean;
-  /** Sign-in with ZKPassport: after the proof, open the account with one Face ID touch (ConnectPage). */
-  onConfirm?: (returning: boolean) => void;
+  /**
+   * Sign-in with ZKPassport: after the proof, open the account with one Face ID touch (ConnectPage).
+   * account: the address a returning person already holds (same document), to check the passkey opens it.
+   */
+  onConfirm?: (returning: boolean, account?: string | null) => void;
   confirmBusy?: boolean;
+  /** The button and the line under the title when Safari needs one more Face ID touch. */
+  confirmLabel?: string;
+  confirmHint?: string;
+  /** Shown instead of the button when this device has no passkey of the account (AddThisDevice). */
+  deviceSlot?: React.ReactNode;
 } = {}) {
   const t = useT();
   const phone = useCoarse();
@@ -77,6 +85,7 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
   const [since, setSince] = useState<string | null>(null);
   const [signedOut, setSignedOut] = useState(false);
   const [returning, setReturning] = useState(false);
+  const [account, setAccount] = useState<string | null>(null);
 
   // Verified: show the card and let the person go on with a button (29 Nov 2026: no automatic jump).
   const enter = useCallback(async (w?: string) => {
@@ -119,7 +128,7 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
       body: JSON.stringify({ nonce: ch.nonce, proofs, queryResult: result }),
     }).catch(() => null);
     if (mine !== attempt.current) return;
-    const body = (await res?.json().catch(() => null)) as { verified?: boolean; pending?: boolean; returning?: boolean; code?: string; otherWallet?: string; detail?: string } | null;
+    const body = (await res?.json().catch(() => null)) as { verified?: boolean; pending?: boolean; returning?: boolean; account?: string; code?: string; otherWallet?: string; detail?: string } | null;
     if (res?.ok && body?.verified) {
       // The person's own identity card, encrypted on this device only (lib/personhood/identity-local.ts).
       const str = (k: string) => { const v = disclosed(result, k); return typeof v === 'string' && v.trim() ? v.trim() : null; };
@@ -137,6 +146,7 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
         // Signed out: the identity is confirmed; one Face ID touch opens (or creates) the account.
         setPendingIdentity(card);
         setReturning(!!body.returning);
+        setAccount(typeof body.account === 'string' && /^0x[0-9a-f]{40}$/.test(body.account) ? body.account : null);
         setPhase('confirm');
         return;
       }
@@ -391,13 +401,15 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
                 {phase === 'received' ? t('Review it in the ZKPassport app and accept.') : phase === 'generating' ? t('This takes a few seconds. Keep the app open.') : t('Ledger Chat is verifying the proof and that you have no other account.')}
               </p>
             </div>
+          ) : phase === 'confirm' && deviceSlot ? (
+            deviceSlot
           ) : phase === 'confirm' ? (
             <div className={s.center}>
               <span className={`${s.badge} ${s.badgeOk}`} aria-hidden="true"><Check size={30} strokeWidth={2.2} /></span>
               <h2 className={s.cardTitle}>{t('Identity confirmed')}</h2>
-              <p className={s.muted}>{returning ? t('Welcome back. Confirm with Face ID or your fingerprint to open your account.') : t('Last step: confirm with Face ID or your fingerprint. It protects the keys of your account on your devices.')}</p>
-              <button type="button" className={s.primary} disabled={confirmBusy || !onConfirm} onClick={() => onConfirm?.(returning)}>
-                <Fingerprint size={17} strokeWidth={1.9} aria-hidden="true" />{confirmBusy ? t('Waiting for Face ID, Touch ID or Windows Hello…') : t('Confirm with Face ID')}
+              <p className={s.muted}>{confirmHint || (returning ? t('Welcome back. Confirm with Face ID or your fingerprint to open your account.') : t('Last step: confirm with Face ID or your fingerprint. It protects the keys of your account on your devices.'))}</p>
+              <button type="button" className={s.primary} disabled={confirmBusy || !onConfirm} onClick={() => onConfirm?.(returning, account)}>
+                <Fingerprint size={17} strokeWidth={1.9} aria-hidden="true" />{confirmBusy ? t('Waiting for Face ID, Touch ID or Windows Hello…') : confirmLabel || t('Confirm with Face ID')}
               </button>
             </div>
           ) : phase === 'done' ? (

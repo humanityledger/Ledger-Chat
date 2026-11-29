@@ -207,12 +207,12 @@ export const ROADMAP = [
 ];
 
 export const FAQ = [
-  { q: 'Do I need a wallet?', a: 'Yes. Your Ethereum wallet is your account. There is no phone number to give.' },
+  { q: 'Do I need a wallet?', a: 'No. You sign up once with ZKPassport, and a passkey on your device (Face ID or your fingerprint) opens your account. Accounts made with a wallet before ZKPassport still sign in with it.' },
   { q: 'Who can read my messages?', a: 'Direct messages: only the people in them, encrypted with MLS through XMTP. Community posts are stored on our server.' },
   { q: 'What is Aztec Alpha?', a: 'An early Aztec network that settles on Ethereum. Aztec says to expect critical bugs, so keep amounts small.' },
   { q: 'Does HLC have value?', a: 'No. HLC is a test token with no monetary value, used only to test private payments in the closed alpha. It is not sold or offered.' },
   { q: 'Will there be real payments?', a: 'They are planned in cUSDC, a dollar token bridged to Aztec by human.tech and issued by them, not by us. They stay off until a legal review and a check on the network.' },
-  { q: 'What if I lose my phone?', a: 'Your account is your wallet. Private Aztec balances depend on keys in your browser: read the wallet’s Security view before holding funds.' },
+  { q: 'What if I lose my phone?', a: 'Your account opens with a passkey. Add a second device in Settings → Linked devices, or keep the passkey in iCloud Keychain or Google Password Manager, so another device can open it. Private Aztec balances depend on those keys: read the wallet’s Security view before holding funds.' },
   { q: 'Does it work on iPhone and Android?', a: 'Yes, as a web app installed from Safari or Chrome. It also runs on Mac, Windows and Linux.' },
   { q: 'Is it open source?', a: 'Yes, under MIT or Apache-2.0. The code, the contracts and the CI runs are public on GitHub.' },
   { q: 'How do I know a payment address belongs to the person in the chat?', a: 'Before value moves, Ledger Chat checks a proof that the person’s Ethereum account controls that Aztec address. The proof names the network, so one made for the test network is refused on Aztec Alpha.' },

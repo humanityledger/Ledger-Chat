@@ -95,6 +95,8 @@ export interface ConnectViewProps {
   verifyPanel?: React.ReactNode;
   /** /connect?wallet=1 only: the wallet sign-in for accounts made before ZKPassport. Never shown otherwise. */
   showLegacyWallets?: boolean;
+  /** Phone: open the account that is open on the computer, by scanning its code (components/link/PhoneLinkScanner). */
+  onScanComputer?: () => void;
 }
 
 // 29 Nov 2026: sign-in is ZKPassport + a passkey, no wallet to sign with (docs/ACCOUNT_MODEL.md).
@@ -283,12 +285,16 @@ function Choose(p: ConnectViewProps) {
         </>
       )}
 
-      {p.isMobile ? null : <div className={s.divider}>{t("or")}</div>}
+      {!p.isMobile || p.onScanComputer ? <div className={s.divider}>{t("or")}</div> : null}
 
       <div className={s.options}>
         {/* On a phone the account starts here, with ZKPassport; computers are linked afterwards from
             Settings → Linked devices. On a computer: open the account of the phone (29 Nov 2026). */}
-        {p.isMobile ? null : (
+        {p.isMobile ? (
+          p.onScanComputer ? (
+            <Option icon={QrCode} name={t("Scan the code from your computer")} hint={t("Already signed in on your computer? Open Settings → Linked devices there and scan the code to open the same account here")} onClick={p.onScanComputer} />
+          ) : null
+        ) : (
           <Option icon={QrCode} name="Use your phone" hint={t("Already verified on your phone? Scan a code with it to open the same account here")} onClick={p.onPhone} />
         )}
       </div>

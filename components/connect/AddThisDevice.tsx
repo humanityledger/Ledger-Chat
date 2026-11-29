@@ -1,0 +1,264 @@
+'use client';
+/**
+ * "Add this device" (29 Nov 2026). A returning person passed ZKPassport on an iPhone, but the passkey
+ * that opens the account was created on another device (Windows Hello on the computer, say), so Face ID
+ * here found none and the sign-in stopped at "The passkey request was closed".
+ *
+ * Here the iPhone creates its own passkey with Face ID, shows a pairing code and waits; the other device
+ * shows the same code, confirms with its passkey and seals the account root to this iPhone
+ * (components/link/DeviceKeyApprover.tsx). The root is then wrapped under the new passkey, so from now
+ * on Face ID on this iPhone opens the same account, with the same address and balances.
+ * Protocol and threat notes: lib/g8/deviceKey.ts.
+ *
+ * With invite (29 Nov 2026): the same flow started from the code the computer shows in Settings →
+ * Linked devices (components/link/PhoneLinkQr.tsx), scanned on /connect. No ZKPassport scan is needed:
+ * the invite names the account and the computer confirms. The identity card comes along, sealed.
+ */
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Fingerprint, KeyRound, Laptop, RotateCcw, Smartphone } from 'lucide-react';
+import { useT } from '@/lib/i18n/client';
+import { saveLocalIdentity } from '@/lib/personhood/identity-local';
+import type { DeviceKeyPair } from '@/lib/g8/deviceKey';
+import s from './PersonhoodVerify.module.css';
+
+type Mods = {
+  pk: typeof import('@/lib/aztec/wallet/passkey');
+  g8: typeof import('@/lib/g8/passkeyAccount');
+  dk: typeof import('@/lib/g8/deviceKey');
+};
+type Phase =
+  | { k: 'intro' }
+  | { k: 'touch' }
+  | { k: 'sending' }
+  | { k: 'waiting'; code: string }
+  | { k: 'opening' }
+  | { k: 'error'; message: string };
+
+const POLL_MS = 2_000;
+const WAIT_MS = 300_000;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+const codeStyle: React.CSSProperties = {
+  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+  fontSize: 30,
+  fontWeight: 650,
+  letterSpacing: '0.14em',
+  color: '#15171c',
+  background: '#f4f5f8',
+  border: '1px solid #e6e8ee',
+  borderRadius: 16,
+  padding: '14px 20px',
+  margin: '6px 0 4px',
+};
+
+export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, invite }: {
+  /** The account this person already has (from /api/personhood/verify), to name the new passkey. */
+  expectedWallet?: string | null;
+  busy?: boolean;
+  /** Signs in with the account root; afterSession runs once the session exists (backs up the record). */
+  onRoot: (root: Uint8Array, afterSession: () => Promise<void>) => Promise<boolean>;
+  /** The passkey is kept in another app (a password manager): ask Safari again. */
+  onRetry?: () => void;
+  /** The code from the computer's screen (lib/g8/deviceKey.ts INVITE_RE), instead of a ZKPassport proof. */
+  invite?: string | null;
+}) {
+  const t = useT();
+  const [phase, setPhase] = useState<Phase>({ k: 'intro' });
+  const mods = useRef<Mods | null>(null);
+  const pair = useRef<DeviceKeyPair | null>(null);
+  const cred = useRef<{ rawId: ArrayBuffer; credentialId: string; prf: Uint8Array | null } | null>(null);
+  const alive = useRef(true);
+
+  const load = useCallback(async (): Promise<Mods> => {
+    if (mods.current) return mods.current;
+    const [pk, g8, dk] = await Promise.all([import('@/lib/aztec/wallet/passkey'), import('@/lib/g8/passkeyAccount'), import('@/lib/g8/deviceKey')]);
+    mods.current = { pk, g8, dk };
+    return mods.current;
+  }, []);
+
+  // Everything the tap needs is ready before it: Safari opens Face ID only right after a tap.
+  useEffect(() => {
+    alive.current = true;
+    (async () => {
+      const m = await load();
+      void m.g8.prfSalt();
+      pair.current = await m.dk.newDeviceKeyPair();
+    })().catch(() => {});
+    return () => { alive.current = false; };
+  }, [load]);
+
+  const failWith = useCallback((e: unknown) => {
+    const m = String((e as any)?.name || '') + ' ' + String((e as any)?.message || '');
+    setPhase({
+      k: 'error',
+      message: /NotAllowed|Abort|CANCELLED/.test(m)
+        ? t('Face ID was closed before the passkey was saved. Try again.')
+        : /NO_PRF/.test(m)
+          ? t('This passkey cannot derive a secret. Use iCloud Keychain, Google Password Manager, 1Password or a security key with PRF.')
+          : t('Something went wrong while adding this device. Try again.'),
+    });
+  }, [t]);
+
+  const wait = useCallback(async (m: Mods, kp: DeviceKeyPair, id: string, wallet: string) => {
+    const until = Date.now() + WAIT_MS;
+    while (alive.current && Date.now() < until) {
+      await sleep(POLL_MS);
+      const r = await fetch('/api/auth/device-key/poll', { credentials: 'include', cache: 'no-store' })
+        .then((x) => (x.ok ? x.json() : { status: 'waiting' }))
+        .catch(() => ({ status: 'waiting' }));
+      if (!alive.current) return;
+      if (r?.status === 'waiting') continue;
+      if (r?.status === 'denied') { setPhase({ k: 'error', message: t('The request was declined on your other device.') }); return; }
+      if (r?.status !== 'ready') break;
+      setPhase({ k: 'opening' });
+      try {
+        const sealed = { ephPub: r.ephPub, iv: r.iv, ct: r.ct, xiv: r.xiv, xct: r.xct };
+        const root = await m.dk.openRoot(kp, sealed, { id, wallet });
+        if ((await m.g8.accountFromPrf(root)).address.toLowerCase() !== wallet) throw new Error('WRONG_ACCOUNT');
+        // The identity card, if the other device sent it: kept encrypted on this device only.
+        const extra = await m.dk.openExtra(kp, sealed, { id, wallet });
+        if (extra) {
+          try {
+            const c = JSON.parse(new TextDecoder().decode(extra));
+            if (c && typeof c.firstname === 'string' && typeof c.verifiedAt === 'string') {
+              await saveLocalIdentity({
+                wallet, firstname: c.firstname, lastname: String(c.lastname || ''),
+                birthdate: typeof c.birthdate === 'string' ? c.birthdate : null,
+                nationality: typeof c.nationality === 'string' ? c.nationality : null,
+                verifiedAt: c.verifiedAt, method: 'zkpassport',
+              });
+            }
+          } catch { /* the account still opens; the card stays on the other device */ }
+        }
+        const c = cred.current;
+        if (!c?.prf) throw new Error('NO_PRF');
+        const rec = await m.dk.wrapRoot(c.prf, root, c.credentialId, wallet);
+        m.dk.saveLocalDeviceRecord(rec);
+        const ok = await onRoot(root, async () => {
+          await fetch('/api/auth/device-key/record', {
+            method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ credentialId: rec.credentialId, iv: rec.iv, ct: rec.ct }),
+          });
+        });
+        root.fill(0);
+        if (!ok && alive.current) setPhase({ k: 'error', message: t('This device was added, but signing in failed. Tap Try again and confirm with Face ID.') });
+      } catch (e) {
+        setPhase({ k: 'error', message: String((e as any)?.message) === 'WRONG_ACCOUNT'
+          ? t('Your other device answered with a different account. Nothing was changed.')
+          : t('The answer from your other device could not be opened. Start again.') });
+      }
+      return;
+    }
+    if (alive.current) setPhase({ k: 'error', message: t('The request expired. Start again and confirm on your other device within five minutes.') });
+  }, [onRoot, t]);
+
+  const send = useCallback(async (m: Mods) => {
+    setPhase({ k: 'sending' });
+    const kp = pair.current ?? (await m.dk.newDeviceKeyPair());
+    pair.current = kp;
+    const res = await fetch('/api/auth/device-key/request', {
+      method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pub: m.dk.b64u(kp.pub), label: m.dk.deviceLabel(), ...(invite ? { invite } : {}) }),
+    }).catch(() => null);
+    const body = (await res?.json().catch(() => null)) as { id?: string; wallet?: string; code?: string } | null;
+    if (!res?.ok || !body?.id || !body.wallet) {
+      const code = body?.code;
+      setPhase({
+        k: 'error',
+        message: code === 'VERIFY_FIRST' ? t('Your ZKPassport check on this device has expired. Start again from the beginning.')
+          : code === 'SAME_DOCUMENT' ? t('Scan the same passport or ID card you used when you created your account.')
+          : code === 'NO_ACCOUNT' ? t('This person has no Ledger Chat account yet. Go back and create one.')
+          : code === 'INVITE_INVALID' ? t('This code has expired or was already used. Show a new one on your computer and scan it again.')
+          : code === 'RATE_LIMITED' ? t('Too many attempts. Try again in a few minutes.')
+          : t('Ledger Chat could not be reached. Check your connection and try again.'),
+      });
+      return;
+    }
+    setPhase({ k: 'waiting', code: await m.dk.pairingCode(kp.pub) });
+    void wait(m, kp, body.id, body.wallet.toLowerCase());
+  }, [t, wait, invite]);
+
+  const create = useCallback(async () => {
+    const m = mods.current ?? (await load());
+    const api = m.pk.browserWebAuthn();
+    if (!api) { setPhase({ k: 'error', message: t('This browser cannot use passkeys here.') }); return; }
+    const rpId = m.pk.passkeyRpId(window.location.hostname);
+    const w = expectedWallet || '';
+    const label = /^0x[0-9a-f]{40}$/.test(w) ? `Ledger Chat ${w.slice(0, 6)}…${w.slice(-4)}` : 'Ledger Chat';
+    try {
+      const c = await m.g8.createPasskeyCredential(api, rpId, label);
+      cred.current = c;
+      if (!c.prf) { setPhase({ k: 'touch' }); return; }
+      await send(m);
+    } catch (e) { failWith(e); }
+  }, [expectedWallet, failWith, load, send, t]);
+
+  const touch = useCallback(async () => {
+    const m = mods.current ?? (await load());
+    const api = m.pk.browserWebAuthn();
+    const c = cred.current;
+    if (!api || !c) { setPhase({ k: 'intro' }); return; }
+    try {
+      const r = await m.g8.unlockPasskeyPrf(api, m.pk.passkeyRpId(window.location.hostname), [c.rawId]);
+      cred.current = { ...c, prf: r.prf };
+      await send(m);
+    } catch (e) { failWith(e); }
+  }, [failWith, load, send]);
+
+  const restart = useCallback(() => {
+    cred.current = null;
+    pair.current = null;
+    setPhase({ k: 'intro' });
+    void load().then(async (m) => { pair.current = await m.dk.newDeviceKeyPair(); }).catch(() => {});
+  }, [load]);
+
+  return (
+    <div className={s.center}>
+      {phase.k === 'intro' ? (
+        <>
+          <span className={s.badge} aria-hidden="true">{invite ? <Smartphone size={28} strokeWidth={1.9} /> : <KeyRound size={28} strokeWidth={1.9} />}</span>
+          <h2 className={s.cardTitle}>{invite ? t('Open your account on this phone') : t('Your passkey is on another device')}</h2>
+          <p className={s.muted}>{invite
+            ? t('You scanned the code from your computer. Create a passkey on this phone with Face ID, then confirm once on your computer. Same account, same address, same balances.')
+            : t('Your identity is confirmed, but the passkey that opens your account was created on another device, such as your computer. Create a passkey on this device with Face ID, then confirm it once on that device. Your account, address and balances stay the same.')}</p>
+          <button type="button" className={s.primary} disabled={busy} onClick={() => void create()}>
+            <Fingerprint size={17} strokeWidth={1.9} aria-hidden="true" />{t('Create a passkey with Face ID')}
+          </button>
+          {onRetry ? <button type="button" className={s.ghost} disabled={busy} onClick={onRetry}>{t('My passkey is saved in a password manager')}</button> : null}
+        </>
+      ) : phase.k === 'touch' ? (
+        <>
+          <span className={`${s.badge} ${s.badgeOk}`} aria-hidden="true"><KeyRound size={28} strokeWidth={1.9} /></span>
+          <h2 className={s.cardTitle}>{t('Passkey created')}</h2>
+          <p className={s.muted}>{t('Safari asks for Face ID once more to finish setting it up.')}</p>
+          <button type="button" className={s.primary} disabled={busy} onClick={() => void touch()}>
+            <Fingerprint size={17} strokeWidth={1.9} aria-hidden="true" />{t('One more touch: confirm with Face ID')}
+          </button>
+        </>
+      ) : phase.k === 'sending' || phase.k === 'opening' ? (
+        <>
+          <span className={s.spinner} aria-hidden="true" />
+          <h2 className={s.cardTitle}>{phase.k === 'sending' ? t('Preparing the request…') : t('Opening your account…')}</h2>
+        </>
+      ) : phase.k === 'waiting' ? (
+        <>
+          <span className={s.badge} aria-hidden="true"><Laptop size={28} strokeWidth={1.9} /></span>
+          <h2 className={s.cardTitle}>{invite ? t('Confirm on your computer') : t('Confirm on your other device')}</h2>
+          <p className={s.muted}>{invite
+            ? t('Your computer now shows a request. Check that it shows this code, then confirm with your passkey there.')
+            : t('Open Ledger Chat on the device where you created your passkey. A request appears there: check that it shows this code, then confirm.')}</p>
+          <div style={codeStyle} aria-label={t('Pairing code')}>{phase.code}</div>
+          <p className={s.muted}><span className={s.spinner} aria-hidden="true" style={{ width: 12, height: 12, verticalAlign: '-1px', marginRight: 8, display: 'inline-block' }} />{t('Waiting for your other device…')}</p>
+          <p className={s.muted}>{t('Nothing secret leaves your other device until you confirm there, and Ledger Chat never sees your key.')}</p>
+        </>
+      ) : (
+        <>
+          <p className={s.error} role="alert">{phase.message}</p>
+          <button type="button" className={s.primary} disabled={busy} onClick={restart}>
+            <RotateCcw size={16} strokeWidth={1.9} aria-hidden="true" />{t('Try again')}
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
