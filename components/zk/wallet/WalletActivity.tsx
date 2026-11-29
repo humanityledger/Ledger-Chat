@@ -16,6 +16,7 @@ import type { Activity } from '@/lib/aztec/wallet/history';
 import { explorerTxUrl } from '@/lib/aztec/wallet/config';
 import { activityAmount, filterActivity, groupByDay, isInbound, isInFlight, type ActivityFilter } from './walletLogic';
 import { Card, FOCUS, INK, INK_2, INK_3, MASK, OK, BAD, Pill, shortHex, type PillTone } from './WalletUI';
+import { pieceClass } from './WalletCard';
 import { useT } from '@/lib/i18n/client';
 
 export { activityAmount, filterActivity, groupByDay, isInbound, isInFlight };
@@ -112,7 +113,7 @@ export function ActivityList({ items, hidden, emptyHint }: { items: Activity[]; 
         <div className="pb-2">
           {groups.map((g) => (
             <div key={g.day}>
-              <div className="sticky top-0 z-[1] bg-white/95 backdrop-blur-sm px-5 py-1.5 text-[14px] font-medium" style={{ color: INK_3 }}>
+              <div className="sticky top-0 z-[1] bg-white/75 backdrop-blur-md px-5 py-1.5 text-[14px] font-medium" style={{ color: INK_3 }}>
                 {g.day}
               </div>
               <ul>
@@ -158,8 +159,8 @@ function ActivityRow({ a, hidden }: { a: Activity; hidden?: boolean }) {
   return (
     <li className="px-5 py-3 flex items-start gap-3 border-t border-[#f2f4f7] first:border-t-0">
       <span
-        className={`mt-0.5 w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${plus && a.status === 'settled' ? 'bg-[#e8f6f0]' : 'bg-[#f2f4f7]'}`}
-        style={{ color: plus && a.status === 'settled' ? OK : INK }}
+        className={`mt-0.5 w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${plus && a.status === 'settled' ? pieceClass.goldIcon : pieceClass.inkIcon}`}
+        style={{ color: plus && a.status === 'settled' ? '#7a5512' : INK }}
       >
         <KindIcon a={a} />
       </span>
