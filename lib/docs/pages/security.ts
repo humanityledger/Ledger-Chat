@@ -6,7 +6,7 @@ export const securityModel: DocPage = {
   label: "Security model",
   summary: "What Ledger Chat protects you from, what it does not, and what you can do yourself.",
   keywords: ["security", "threat model", "safety", "protect", "hack", "breach", "attack", "risk", "trust"],
-  updated: "2026-11-25",
+  updated: "2026-11-29",
   blocks: [
     {
       t: "p",
@@ -21,9 +21,10 @@ export const securityModel: DocPage = {
         ["Someone reading your direct messages on the way", "Messages are encrypted on your device and only decrypted on the recipient's."],
         ["Our own servers being breached", "Direct messages delivered through XMTP are not on our servers in readable form. The private wallet's keys never reach our servers; a passkey backup is ciphertext we cannot open."],
         ["Someone pretending to be you", "Signing in needs a signature by your account key, which only your passkey, or for older accounts your wallet, can produce. Our servers ignore any identity the browser claims that is not backed by a valid session."],
+        ["One person behind many accounts", "Every account passes ZKPassport. The server refuses a second account for the same document, or for another document with the same names and date of birth."],
         ["Password leaks and SIM swaps", "There is no password to leak and no phone number to steal."],
         ["A private payment going to the wrong person", "Before you pay, Ledger Chat checks a proof that the Aztec address belongs to the person in the conversation. The proof names the network, so an address announced on the test network cannot receive a payment of real value."],
-        ["Losing your Ethereum wallet", "A passkey you enrolled opens the same private wallet. Before any key is used, the wallet checks that what the passkey unlocked is your own account."],
+        ["Losing a device", "Your passkey, if your passkey manager syncs it, or another device that holds your account opens the same account. Before any key is used, the app checks that what a passkey unlocked is your own account."],
         ["A wrong or tampered configuration", "The private wallet refuses an Aztec node on another network. The Ethereum portal, once deployed, turns itself off if a token address is not the official one."],
         ["An incident in progress", "We can stop new private payments from the app at once. Claims, refunds and withdrawals of your own money keep working."],
       ],
@@ -37,7 +38,8 @@ export const securityModel: DocPage = {
         "**Your IP address in calls**, unless you turn on the setting that relays every call.",
         "**Someone using your unlocked browser profile.** The local message history and the private wallet live in your browser. Anyone who can use it while it is unlocked can read the history and open the wallet.",
         "**The fee payer of a private payment.** Your account pays each network fee publicly, so its transactions can be linked to each other, although amounts and recipients stay private. Paying the fee through a shared private fee contract is written and off by default.",
-        "**Code without an audit.** An external audit begins on 25 November 2026. Until its report is published on the [audits page](/docs/audits), none of our code or contracts has an external audit.",
+        "**Losing every device and your passkey.** Nobody can open the account again, and because each person may hold only one account, a new one is refused. A recovery path for this case does not exist yet.",
+        "**Code without an audit.** An external audit began on 25 November 2026. Until its report is published on the [audits page](/docs/audits), none of our code or contracts has an external audit.",
       ],
     },
     { t: "h2", text: "What no messenger can protect against" },
@@ -70,15 +72,15 @@ export const audits: DocPage = {
   title: "Security audits and open findings",
   summary: "Which reviews have taken place, what they found, what has been fixed and what is still open.",
   keywords: ["audit", "security", "pentest", "penetration test", "review", "findings", "vulnerability", "report", "fixed", "open issues"],
-  updated: "2026-11-25",
+  updated: "2026-11-29",
   blocks: [
     { t: "h2", text: "Independent reviews" },
     {
       t: "status",
       items: [
-        { label: "External audit", state: "development", text: "Begins on 25 November 2026. No report yet: until it is published here, nothing is externally audited." },
+        { label: "External audit", state: "development", text: "Began on 25 November 2026. No report yet: until it is published here, nothing is externally audited." },
         { label: "Application penetration test", state: "unavailable", text: "Not carried out yet." },
-        { label: "Internal code review", state: "available", text: "October 2026, the private wallet and portal in November 2026, and the chat and test suite on 24 November 2026. Results below." },
+        { label: "Internal code review", state: "available", text: "October 2026, the private wallet and portal in November 2026, the chat and test suite on 24 November 2026, and identity, sign in and device linking from 26 to 29 November 2026. Results below." },
       ],
     },
     {
@@ -144,6 +146,26 @@ export const audits: DocPage = {
         ["Documentation pages", "After the translation release, every page under /docs failed to render. A test now walks every server page and fails if one reaches a browser only function."],
       ],
     },
+    { t: "h2", text: "Internal review, 26 to 29 November 2026" },
+    {
+      t: "p",
+      text: "A review of ZKPassport verification, passkey accounts, adding a device and communities, made while they went into production. Each finding was reproduced before it was fixed.",
+    },
+    { t: "h3", text: "Fixed" },
+    {
+      t: "table",
+      head: ["Finding", "Effect before the fix"],
+      strongFirst: true,
+      rows: [
+        ["Every ZKPassport check failed", "The server could not load the ZKPassport library and answered every proof with an error. It now loads the library's server build, and proofs are checked end to end."],
+        ["Phone sign in stopped while waiting for the computer", "A phone whose passkey lived on another device waited for that device, and the request expired unseen after five minutes. Requests now last fifteen minutes, reach hidden tabs and can be asked again without a new scan."],
+        ["Sign in limits per network address", "Hundreds of phones behind one mobile network address shared one limit, so a few people could lock out the rest. Limits now count per device, with a wide ceiling per address."],
+        ["A sign in setting that could lock everyone out", "On 26 November a server setting required a presence check that the page did not show, and every sign in was refused. The setting now applies only when the page can show the check."],
+        ["Many proofs at once", "Each ZKPassport check takes about two seconds of processor time. Checks now wait in a short queue instead of failing, and a busy answer keeps the proof so the page can send it again."],
+        ["Administrators acting on each other", "An administrator could demote or remove another administrator. A role now acts only on members ranked below it, and our server checks every change."],
+        ["A community channel no device could reach", "If the only browser holding a new channel's encrypted group was cleared, nobody could post. The group is now published at once, and an owner or administrator can restore the channel."],
+      ],
+    },
     { t: "h3", text: "Open" },
     {
       t: "table",
@@ -156,7 +178,10 @@ export const audits: DocPage = {
         ["Dependencies", "Some third party packages have published advisories.", "Being upgraded in order of severity."],
         ["Public fee payer", "Each private transaction names the account that pays its fee.", "Payment through the shared PrivateFPC is written and off by default; not tried on Aztec Alpha yet."],
         ["Passkeys on real devices", "Passkey unlock is tested against a simulated authenticator only.", "To be tested on iPhone, Android, Windows and a security key."],
-        ["Contracts not audited", "Escrow, streams, the identity contract and the Ethereum portal have no external audit.", "The external audit begins on 25 November 2026. Escrow, streams and the portal stay off Aztec Alpha and Ethereum until there is a recorded deployment after review."],
+        ["Contracts not audited", "Escrow, streams, the identity contract and the Ethereum portal have no external audit.", "The external audit began on 25 November 2026. Escrow, streams and the portal stay off Aztec Alpha and Ethereum until there is a recorded deployment after review."],
+        ["Second account with a differently spelled document", "Two documents that spell a name differently can still give one person two accounts.", "Open. The same names and date of birth are caught."],
+        ["Same name and date of birth", "A second, different person with the same full name and date of birth is refused.", "Open. A manual path is not built yet."],
+        ["No recovery after losing every device and passkey", "The account cannot be opened again, and ZKPassport refuses a new one for the same person.", "Open."],
       ],
     },
     {
@@ -172,8 +197,8 @@ export const bugBounty: DocPage = {
   href: "/docs/bug-bounty",
   label: "Report a vulnerability",
   summary: "How to tell us about a security problem privately, and what happens after you do.",
-  keywords: ["bounty", "bug", "report", "disclosure", "vulnerability", "responsible disclosure", "security contact", "cve"],
-  updated: "2026-10-21",
+  keywords: ["bounty", "bug", "report", "disclosure", "vulnerability", "responsible disclosure", "security contact", "cve", "scope"],
+  updated: "2026-11-29",
   blocks: [
     {
       t: "p",
@@ -187,6 +212,21 @@ export const bugBounty: DocPage = {
         { title: "Tell us how to reproduce it", text: "The affected page or endpoint, the steps you took, what you expected and what happened. A short proof of concept helps." },
         { title: "Give us time to fix it", text: "Please keep the details private until a fix is released or until we have agreed a date with you." },
       ],
+    },
+    { t: "h2", text: "What we most want to hear about" },
+    {
+      t: "ul",
+      items: [
+        "A way to open a second account for the same person, or to pass verification without a genuine document and a matching face.",
+        "A way to act as another account: forging a session, a sign in, a linked device or a request to add a device.",
+        "A way for our server, or anyone on the path, to read end to end encrypted messages, attachments or posts.",
+        "A way to move or freeze someone else's funds in the private wallet, or to make a payment reach the wrong person.",
+        "Anything that exposes the identity data described in [Who sees what](/docs/data-inventory).",
+      ],
+    },
+    {
+      t: "p",
+      text: "A problem in ZKPassport, XMTP or Aztec themselves belongs with their teams. Tell us as well if it affects Ledger Chat, so we can protect people while it is fixed.",
     },
     { t: "h2", text: "What you can expect from us" },
     {

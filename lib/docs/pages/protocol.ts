@@ -6,8 +6,8 @@ export const architecture: DocPage = {
   label: "Architecture",
   title: "Architecture overview",
   summary: "The parts that make up Humanity Ledger, where each one runs, and what each one can see.",
-  keywords: ["architecture", "system", "design", "diagram", "stack", "infrastructure", "servers", "components", "trust", "boundary"],
-  updated: "2026-11-25",
+  keywords: ["architecture", "system", "design", "diagram", "stack", "infrastructure", "servers", "components", "trust", "boundary", "zkpassport", "redis"],
+  updated: "2026-11-29",
   blocks: [
     {
       t: "p",
@@ -31,7 +31,7 @@ export const architecture: DocPage = {
     { t: "h2", text: "Our servers" },
     {
       t: "p",
-      text: "The web application runs on Next.js. A PostgreSQL database holds accounts and community data, and a Redis cache holds short lived state such as rate limits, online status and fallback messages waiting for delivery.",
+      text: "The web application runs on Next.js. A PostgreSQL database holds accounts and community data, and a Redis cache holds short lived state such as rate limits, online status and fallback messages waiting for delivery. Device linking codes and requests to add a device also live in Redis with their expiry, so any copy of the server can complete them.",
     },
     { t: "h3", text: "The identity perimeter" },
     {
@@ -43,7 +43,8 @@ export const architecture: DocPage = {
       items: [
         "Requests that change data must come from our own origin, which blocks cross site request forgery.",
         "A content security policy with a fresh nonce on every request limits which scripts the page can run.",
-        "Sign in, device linking and PIN checks are rate limited.",
+        "An account that has not passed ZKPassport is sent to verification before any page of the app or protected route answers it.",
+        "Sign in, device linking and PIN checks are rate limited. The sign in, verification and add a device routes count per device rather than per network address, so people behind one mobile network do not share a limit.",
       ],
     },
     { t: "h2", text: "Services we rely on" },
@@ -52,8 +53,9 @@ export const architecture: DocPage = {
       head: ["Service", "Used for", "What it receives"],
       strongFirst: true,
       rows: [
+        ["ZKPassport", "Showing that each account belongs to one person", "Its app on your phone reads your document and makes the proof. Our server checks the proof itself; when its own verifier cannot decide, it asks ZKPassport's verifier service, which then receives that proof."],
         ["XMTP", "Delivering direct messages", "Encrypted messages and the time they were sent."],
-        ["Reown WalletConnect", "Connecting wallets on other devices", "Your wallet address and connection requests."],
+        ["Reown WalletConnect", "Connecting wallets, for older accounts and public payments", "Your wallet address and connection requests."],
         ["Resend", "Sending the emails you ask for: the closed beta application, email alerts and the newsletter", "The email address you give and the message."],
         ["Cloudflare R2", "Storing attachments", "Encrypted files only. The key never reaches it."],
         ["Ledger Relay, Google and Cloudflare STUN, Cloudflare TURN", "Setting up and relaying calls. Signalling runs on our own Ledger Relay, with the public PeerJS service only as a fallback when the relay does not answer", "Connection details and, for relayed calls, encrypted media."],
@@ -68,9 +70,9 @@ export const architecture: DocPage = {
     {
       t: "ul",
       items: [
-        "Device linking codes and some rate limit counters live in the memory of a single server, so they do not follow a request to another copy.",
+        "Some rate limits are counted in the memory of each server, with a shared check only on the routes where it is configured, so with many copies such a limit applies per copy.",
         "Some views refresh by polling rather than by push, which adds load as the number of people online grows.",
-        "Community posts are served from the database on every request without a cache in front.",
+        "Checking a ZKPassport proof takes about two seconds of processor time. Each server checks a few at a time and queues the rest for up to forty seconds, so a wave of sign ups waits rather than fails.",
       ],
     },
   ],
@@ -82,8 +84,8 @@ export const cryptography: DocPage = {
   label: "Encryption",
   title: "Encryption in use",
   summary: "Every cryptographic mechanism in the product, where it applies, and where none applies yet.",
-  keywords: ["crypto", "cryptography", "encryption", "keys", "cipher", "mls", "tls", "argon2", "argon2id", "signature", "jwt", "dtls", "srtp", "hmac"],
-  updated: "2026-11-25",
+  keywords: ["crypto", "cryptography", "encryption", "keys", "cipher", "mls", "tls", "argon2", "argon2id", "signature", "jwt", "dtls", "srtp", "hmac", "passkey", "prf", "webauthn", "zkpassport", "ecdh"],
+  updated: "2026-11-29",
   blocks: [
     {
       t: "p",
@@ -99,13 +101,17 @@ export const cryptography: DocPage = {
         ["Calls", "DTLS-SRTP ([RFC 5764](https://www.rfc-editor.org/rfc/rfc5764))", "Negotiated between the two browsers by WebRTC."],
         ["Every connection", "TLS", "Between your browser and our servers, XMTP and RPC providers."],
         ["Signing in", "ECDSA signatures on secp256k1, by the key a passkey opens (WebAuthn PRF) or by a wallet", "Over a Sign in with Ethereum message ([EIP-4361](https://eips.ethereum.org/EIPS/eip-4361))."],
+        ["Your account key", "HKDF-SHA256 over the output of your passkey's WebAuthn PRF extension, giving a secp256k1 key", "Derived on your device after the biometric check and dropped after use. Older accounts use the key of their Ethereum wallet."],
+        ["One person, one account", "A ZKPassport zero knowledge proof, then two HMAC-SHA256 fingerprints under a server secret", "The proof shows that the document is genuine and that the face matched, without revealing the document. The fingerprints let the server refuse a second account and cannot be tested against guesses without the secret."],
+        ["Adding a device", "ECDH on P-256, HKDF-SHA256 and AES-256-GCM, with a pairing code from the SHA-256 of the new device's public key", "The account key travels sealed to the new device. The server relays public keys and ciphertext only."],
+        ["Your identity card", "AES-GCM under a key the browser cannot export", "Kept only on your devices. See [Accounts and sign in](/docs/identity)."],
         ["Sessions", "JWT signed with HMAC-SHA256", "The algorithm is fixed on the server, so a token cannot downgrade it."],
         ["Your PIN", "Argon2id ([RFC 9106](https://www.rfc-editor.org/rfc/rfc9106))", "With a salt per account and a secret held only by the server."],
         ["Attachments", "AES-256-GCM with a key from HKDF-SHA256, a fresh secret per file", "Encrypted in your browser before upload. The key travels inside the encrypted XMTP message; a SHA-256 digest is checked before decrypting."],
         ["Posts in communities created from 24 November 2026", "MLS through XMTP", "The first channel is an XMTP group. Our server keeps only its identifier."],
         ["Community invite links", "HMAC-SHA256", "So a link cannot be forged or altered."],
-        ["Private payments wallet key", "HKDF-SHA256 over an EIP-712 wallet signature", "Computed in your browser. The derived secret is never sent to our servers."],
-        ["Private payments", "Zero knowledge proofs on Aztec, written in Noir", "Aztec Alpha, which settles on Ethereum mainnet, with a cap per payment. No external audit yet; one begins on 25 November 2026. See [Private payments on Aztec](/docs/zero-knowledge)."],
+        ["Private payments wallet key", "HKDF-SHA256 over an EIP-712 signature by your account key", "Computed in your browser. The derived secret is never sent to our servers."],
+        ["Private payments", "Zero knowledge proofs on Aztec, written in Noir", "Aztec Alpha, which settles on Ethereum mainnet, with a cap per payment. No external audit yet; one began on 25 November 2026 and its report is not yet published. See [Private payments on Aztec](/docs/zero-knowledge)."],
       ],
     },
     { t: "h2", text: "Where encryption does not apply yet" },
@@ -134,8 +140,8 @@ export const zeroKnowledge: DocPage = {
   href: "/docs/zero-knowledge",
   label: "Private payments on Aztec",
   summary: "How the private payments wallet works, what it hides, what it does not, and what runs on Aztec Alpha today.",
-  keywords: ["zk", "zero knowledge", "aztec", "shielded", "private payment", "proof", "noir", "notes", "nullifier", "shield", "unshield", "send", "receive", "qr", "testnet", "privacy", "wallet", "escrow", "stream", "agreement"],
-  updated: "2026-11-25",
+  keywords: ["zk", "zero knowledge", "aztec", "shielded", "private payment", "proof", "noir", "notes", "nullifier", "shield", "unshield", "send", "receive", "qr", "testnet", "privacy", "wallet", "escrow", "stream", "agreement", "alpha", "cusdc"],
+  updated: "2026-11-29",
   blocks: [
     {
       t: "hint",
@@ -227,7 +233,7 @@ export const zeroKnowledge: DocPage = {
         { label: "Private fee payment", state: "development", text: "Paying the network fee through the shared PrivateFPC recommended by the Aztec documentation, so the public fee payer is that contract and not your account. Written and off by default; not tried on Alpha yet. Ledger Chat runs no fee contract of its own." },
         { label: "Agreements (escrow and payment stream)", state: "partial", text: "In conversations on the Aztec test network. Contracts not independently audited. Two hardening changes to the contract source (a nullifier on each deposit and on each stream creation) are not compiled into the deployed contracts yet, so the app uses the previous versions until they are." },
         { label: "Pausing new payments", state: "partial", text: "We can switch the app to exits only: new payments and agreements are refused, while claiming, refunding, cancelling and withdrawing keep working. This stops our interface, not the contracts, which have no pause. A modified client can still call them." },
-        { label: "Aztec Alpha (mainnet)", state: "partial", text: "Production is built for Alpha. The HLC token is deployed there (block 28992) and checked by our preflight; the first private payment settled in block 29012. Since 23 November 2026 the wallet lists only cUSDC there, for the closed beta (first cUSDC transfer in block 46420). Fees in Fee Juice and per token caps are built; agreements are refused; the external audit begins on 25 November 2026." },
+        { label: "Aztec Alpha (mainnet)", state: "partial", text: "Production is built for Alpha. The HLC token is deployed there (block 28992) and checked by our preflight; the first private payment settled in block 29012. Since 23 November 2026 the wallet lists only cUSDC there, for the closed beta (first cUSDC transfer in block 46420). Fees in Fee Juice and per token caps are built; agreements are refused; the external audit began on 25 November 2026." },
       ],
     },
     { t: "h2", text: "Status of the Aztec network" },
@@ -244,30 +250,35 @@ export const whitepaper: DocPage = {
   label: "Whitepaper",
   title: "The Humanity Ledger platform paper",
   summary: "A technical description of the platform: its design goals, each subsystem, the threat model and the open problems.",
-  keywords: ["whitepaper", "paper", "yellow paper", "technical", "specification", "design", "threat model", "research"],
-  updated: "2026-11-25",
+  keywords: ["whitepaper", "paper", "yellow paper", "technical", "specification", "design", "threat model", "research", "zkpassport", "passkey", "personhood"],
+  updated: "2026-11-29",
   blocks: [
     {
       t: "hint",
       tone: "info",
-      text: "Revised 25 November 2026: email sign in removed (2), encrypted attachments (3.2), communities on MLS (4), call signalling on our own relay (5), cUSDC and private fee payment (7, 7.1), threat model and open problems (10, 12). Revised 11 November 2026: linked devices (2.1), private payments on Aztec Alpha with their fees (7), and Ledger Studio on open models (8). The 21 October revision had replaced earlier versions that described components the product does not use, such as Waku routing and a Double Ratchet over X3DH.",
+      text: "Revised 29 November 2026: accounts opened with a passkey (2), one person, one account with ZKPassport (2.2), adding a device (2.3), message requests (3.3), communities (4), threat model, scaling and open problems (10 to 12). Revised 25 November 2026: email sign in removed (2), encrypted attachments (3.2), communities on MLS (4), call signalling on our own relay (5), cUSDC and private fee payment (7, 7.1), threat model and open problems (10, 12). Revised 11 November 2026: linked devices (2.1), private payments on Aztec Alpha with their fees (7), and Ledger Studio on open models (8). The 21 October revision had replaced earlier versions that described components the product does not use, such as Waku routing and a Double Ratchet over X3DH.",
     },
     { t: "h2", text: "Abstract", id: "abstract" },
     {
       t: "p",
-      text: "Humanity Ledger is a communication platform in which an Ethereum address is the account. Ledger Chat, its first application, offers direct messages encrypted with MLS through the XMTP network, communities, WebRTC calls and payments signed by the user's own wallet. This paper describes each subsystem, states what each party can observe, and lists the properties the system does not yet provide.",
+      text: "Humanity Ledger is a communication platform in which each account belongs to one verified person. The account is opened with a passkey held on the person's own devices, and its uniqueness is shown once with a zero knowledge proof that ZKPassport makes from the chip of a passport or identity card. Ledger Chat, its first application, offers direct messages encrypted with MLS through the XMTP network, communities, WebRTC calls, public payments signed by a wallet the user connects, and private payments on Aztec. This paper describes each subsystem, states what each party can observe, and lists the properties the system does not yet provide.",
     },
     { t: "h2", text: "1. Design goals", id: "goals" },
     {
       t: "ol",
       items: [
-        "**No phone number, no password.** Possession of a wallet is sufficient to create and use an account.",
+        "**No phone number, no password.** A passkey on the person's own device opens the account; no secret held by the server can open it.",
+        "**One person, one account.** Each account is backed by a proof that its holder holds no other, while the server keeps only keyed fingerprints and a short display name.",
         "**Content belongs to the endpoints.** Our servers should not be able to read direct messages.",
         "**No custody.** The platform never holds user funds or keys that can move them.",
         "**Stated limits.** Where a goal is not met, the product says so in the interface and in this paper.",
       ],
     },
     { t: "h2", text: "2. Identity and sessions", id: "identity" },
+    {
+      t: "p",
+      text: "An account is a secp256k1 key. For accounts created since 29 November 2026 it is derived on the device from the output of the WebAuthn PRF extension of a discoverable passkey, with HKDF-SHA256 under the fixed label `hl/g8/passkey-account/v1`, after the authenticator has verified the user. Nothing secret is stored: the key is derived again at each use and then dropped. The same key signs the sign in message and the XMTP identity, and signs the typed data from which the user's Aztec account is derived (7). Accounts created earlier hold their key in an Ethereum wallet.",
+    },
     {
       t: "p",
       text: "Authentication follows EIP-4361. The message is signed by the key the person's passkey opens on their device (WebAuthn PRF, `lib/g8/passkeyAccount.ts`), or by an Ethereum wallet for accounts made before ZKPassport. The client requests a nonce from the server, which returns it together with a cookie sealed by the server and valid for ten minutes, so only a nonce the server issued can be used. The client constructs a Sign in with Ethereum message containing the domain, the address, the nonce, the issue time and the chain, and the wallet signs it. The server checks the domain against its configured address (with or without `www.`), checks the nonce and its age, marks the nonce as used so it cannot be used twice, and recovers the signer, which must match the address in the message. Smart contract wallets are checked on their own chain (ERC-1271 and ERC-6492). Any EVM chain is accepted, since a wallet signature does not depend on the chain.",
@@ -278,7 +289,7 @@ export const whitepaper: DocPage = {
     },
     {
       t: "p",
-      text: "There is no email or password sign in. Email sign in with a one time code was removed; its routes answer 410 Gone at the edge. A computer without a browser wallet signs in as a linked device of the phone (2.1).",
+      text: "There is no email or password sign in. Email sign in with a one time code was removed; its routes answer 410 Gone at the edge. A computer can become a linked device of a phone (2.1) or hold the account itself (2.3).",
     },
     { t: "h3", text: "2.1 Linked devices", id: "linked-devices" },
     {
@@ -287,13 +298,31 @@ export const whitepaper: DocPage = {
     },
     {
       t: "p",
-      text: "When the computer needs a wallet signature, to register its own XMTP installation or to open the private wallet, it sends the request through our server sealed with AES-256-GCM under the channel key, with the request identifier and its kind bound as associated data, so an answer cannot be replayed onto another request. The phone states what the signature is for and signs only on approval. A computer cannot link further devices or answer requests. The phone lists linked computers and unlinks any of them at once by revoking its session token; at most five are linked, and a link lasts seven days.",
+      text: "Only an account verified with ZKPassport can link a computer. When the computer needs a signature by the account key, to register its own XMTP installation or to open the private wallet, it sends the request through our server sealed with AES-256-GCM under the channel key, with the request identifier and its kind bound as associated data, so an answer cannot be replayed onto another request. The phone states what the signature is for and signs only on approval, which in a passkey account means a new biometric check. A computer cannot link further devices or answer requests. The phone lists linked computers and unlinks any of them at once by revoking its session token; at most five are linked, and a link lasts seven days.",
     },
     { t: "figure", kind: "device-link", caption: "Figure 1. Linking a computer from the phone. The server relays ciphertext and holds no key that opens it." },
+    { t: "h3", text: "2.2 One person, one account", id: "personhood" },
+    {
+      t: "p",
+      text: "Every account passes ZKPassport before it can use the application. The ZKPassport app reads the NFC chip of a passport, identity card or residence permit, checks the issuing state's signature over the chip data, compares a live image of the holder's face with the photograph in the chip, and makes a zero knowledge proof on the phone. Our server creates the request with a single use nonce valid for ten minutes and ties it to the browser with an HttpOnly cookie. The proof is bound to that nonce, to the domain `ledgerchat.org` and to a fixed scope, from which ZKPassport derives an identifier of the document that is unique to this service.",
+    },
+    {
+      t: "p",
+      text: "The server rebuilds the expected query itself, burns the nonce before it verifies, and checks the proof with the ZKPassport SDK; when its local verifier cannot decide, it asks ZKPassport's verifier service. It then computes two fingerprints with HMAC-SHA256 under a server secret: `docKey` over the document identifier, and `personKey` over the sorted parts of the name and the date of birth. The account, `docKey` and `personKey` are each unique in the database, so a second account for the same document, or for another document with the same names and date of birth, is refused. The server keeps the two fingerprints and a display name made of the first given name and the initial of the surname; the full name, the date of birth and the nationality exist only in the memory of the request that checks the proof. The middleware admits an account to the application only with a signed pass for that account, valid for twelve hours.",
+    },
+    {
+      t: "p",
+      text: "Two documents that spell the holder's name differently can still give one person two accounts, and two different people with the same name and date of birth collide: the second is refused and needs a manual path that does not exist yet.",
+    },
+    { t: "h3", text: "2.3 Adding a device", id: "add-device" },
+    {
+      t: "p",
+      text: "A passkey created with one platform's authenticator does not reach another platform, so the account key of a passkey account must be able to move between devices. A new device creates its own passkey and an ephemeral P-256 key pair and opens a request, valid for fifteen minutes, either with a fresh ZKPassport proof for the same document or with a single use invitation, valid for two minutes, shown as a QR code by a computer that holds the account. Both devices display a 50-bit pairing code taken from the SHA-256 of the new device's public key. The holding device confirms with its own passkey and seals the account key to the new device with ECDH, HKDF-SHA256 and AES-256-GCM, binding the request identifier and the account as associated data. The new device checks that the key derives the expected account, wraps it under its own passkey's PRF output and keeps the record locally and, as ciphertext, on the server. The server relays public keys and ciphertext only; the pairing code defeats a relay that substitutes its own key.",
+    },
     { t: "h2", text: "3. Direct messages", id: "messages" },
     {
       t: "p",
-      text: "Direct messages use the XMTP network, which implements the Messaging Layer Security protocol (RFC 9420). Each browser installation generates its own key material after the user authorises it with a wallet signature. Conversations are MLS groups; the epoch key schedule gives forward secrecy and post compromise security at the granularity of group updates.",
+      text: "Direct messages use the XMTP network, which implements the Messaging Layer Security protocol (RFC 9420). Each browser installation generates its own key material after the user authorises it with a signature by the account key. Conversations are MLS groups; the epoch key schedule gives forward secrecy and post compromise security at the granularity of group updates.",
     },
     {
       t: "p",
@@ -314,6 +343,11 @@ export const whitepaper: DocPage = {
       t: "p",
       text: "Each file is encrypted in the sender's browser with AES-256-GCM under a key derived with HKDF-SHA256 from a fresh 32 byte secret and salt, following the scheme of XMTP's RemoteAttachment. Only the ciphertext is uploaded; the server computes its SHA-256 digest, which the sender checks against its own, and refuses an upload that looks like a plain file. The message, sent through XMTP, carries the URL (always our own attachment path), the digest and the key material. The recipient checks the digest before decrypting. When storage is unavailable, a file of up to 700 KB travels inline inside the XMTP message instead.",
     },
+    { t: "h3", text: "3.3 Message requests", id: "requests" },
+    {
+      t: "p",
+      text: "An optional privacy shield, off by default, holds the first message or call from an address the user has never talked to, never accepted and that did not redeem one of the user's single use invitations. The message is stored, but it neither rings nor notifies until the user accepts it. The decision is taken by the recipient's client, because the server cannot read messages delivered through XMTP; it does not stop a sender from writing to the network.",
+    },
     { t: "h2", text: "4. Communities", id: "communities" },
     {
       t: "p",
@@ -322,6 +356,10 @@ export const whitepaper: DocPage = {
     {
       t: "p",
       text: "Since 24 November 2026 a new community starts on MLS when its creator's XMTP client is ready: the client creates the first channel's XMTP group and the server stores only the group identifier; the post routes answer 410 for that community. Any member's client adds people who joined while no administrator was online; only an administrator's client removes. Communities created earlier are not migrated: their posts and channel messages are stored in readable form on the server. An operator switch (`COMMUNITY_MLS_NEW=off`) returns new communities to the earlier form.",
+    },
+    {
+      t: "p",
+      text: "In MLS communities, posts, reactions, replies, votes and pins are application messages in the group, and search and the shared media index are built on the device over decrypted posts. The server enforces roles for membership changes, where an actor can act only on members ranked below them, and the owner's client makes administrators administrators of the XMTP group so that their removals reach it. Posting rules, slow mode and the spam filter are applied by every member's client, since the server cannot read the posts; a modified client can ignore them.",
     },
     { t: "h2", text: "5. Calls", id: "calls" },
     {
@@ -365,7 +403,7 @@ export const whitepaper: DocPage = {
     { t: "h2", text: "9. Device protection", id: "pin" },
     {
       t: "p",
-      text: "Since 11 November 2026 the PIN screen is off (build flag `NEXT_PUBLIC_ENCLAVE_PIN_LOCK`); sign in with the wallet is the only requirement. When it is on, access to Ledger Chat on a device is gated by a six digit PIN. The server stores Argon2id of the PIN with a per account salt and a server held pepper, limits concurrent hashing work, and allows eight attempts per five minute window. The PIN gates the interface; it is not used to derive message keys.",
+      text: "Since 11 November 2026 the PIN screen is off (build flag `NEXT_PUBLIC_ENCLAVE_PIN_LOCK`); a passkey, or the wallet for older accounts, together with ZKPassport is what admits a person. When it is on, access to Ledger Chat on a device is gated by a six digit PIN. The server stores Argon2id of the PIN with a per account salt and a server held pepper, limits concurrent hashing work, and allows eight attempts per five minute window. The PIN gates the interface; it is not used to derive message keys.",
     },
     { t: "h2", text: "10. Threat model", id: "threat-model" },
     {
@@ -373,18 +411,20 @@ export const whitepaper: DocPage = {
       head: ["Adversary", "Can", "Cannot"],
       strongFirst: true,
       rows: [
-        ["Someone with full control of our servers", "Read fallback messages, posts in communities created before 24 November 2026, contacts and account data. See who is online and the size of encrypted attachments. Deny service.", "Read direct messages delivered through XMTP, attachments or posts in MLS communities. Sign as a user. Move user funds."],
+        ["Someone with full control of our servers", "Read fallback messages, posts in communities created before 24 November 2026, contacts and account data. See who is online and the size of encrypted attachments. See the name, date of birth and nationality disclosed by a ZKPassport proof while it is being checked. Deny service.", "Read direct messages delivered through XMTP, attachments or posts in MLS communities. Learn a document number or photograph. Sign as a user. Move user funds."],
         ["An XMTP node operator", "See encrypted messages, their size and timing, and the conversations they belong to.", "Read them."],
         ["An observer on the user's network", "See which services the user connects to and when.", "Read any content protected by TLS."],
-        ["Someone with the user's unlocked device", "Open Ledger Chat if they know the PIN. Read data stored by the browser with developer tools, even without it.", "Sign in on another device without the wallet."],
-        ["Someone who tricks the user into scanning their QR code", "Ask to be linked. The phone names the computer and asks for confirmation; once linked, read and send messages until unlinked.", "Obtain the wallet, or any signature the user does not approve on the phone."],
+        ["Someone with the user's unlocked device", "Open Ledger Chat if they know the PIN. Read data stored by the browser with developer tools, even without it.", "Open the account on another device without a passkey that opens it or the approval of a device that holds it."],
+        ["Someone who tricks the user into scanning their QR code", "Ask to be linked. The phone names the computer and asks for confirmation; once linked, read and send messages until unlinked.", "Obtain the account key, or any signature the user does not approve on the phone."],
+        ["Someone who controls the user's passkey", "Everything the user can do: read, send, pay and add devices.", "Nothing prevents this. The passkey is the account."],
+        ["A person trying to hold two accounts", "Succeed with a second document that spells the name differently.", "Open a second account with the same document, or with another document carrying the same names and date of birth."],
         ["Malware on the user's device", "Everything the user can see.", "Nothing prevents this. No software only design can."],
       ],
     },
     { t: "h2", text: "11. Scaling", id: "scaling" },
     {
       t: "p",
-      text: "Web servers are stateless. PostgreSQL is reached through a connection pooler, with a direct connection reserved for migrations. Online status is written to Redis with an expiry rather than to the database. Remaining single instance state, such as device linking codes held in memory, and polling in parts of the interface are the current limits on horizontal scaling.",
+      text: "Web servers are stateless. PostgreSQL is reached through a connection pooler, with a direct connection reserved for migrations. Online status, device linking codes and requests to add a device are written to Redis with an expiry rather than to the database or to a server's memory. Rate limits counted in each server's memory where no shared check is configured, and polling in parts of the interface, are the current limits on horizontal scaling. ZKPassport proofs are checked a few at a time on each server; further proofs wait in order for up to forty seconds.",
     },
     { t: "h2", text: "12. Open problems", id: "open-problems" },
     {
@@ -392,7 +432,10 @@ export const whitepaper: DocPage = {
       items: [
         "Removing the readable fallback path, by sealing fallback messages on the client or by ensuring both parties have XMTP installations.",
         "Moving communities created before 24 November 2026 to MLS groups.",
-        "The external audit that begins on 25 November 2026, and a penetration test of the application.",
+        "The external audit that began on 25 November 2026, and a penetration test of the application.",
+        "A recovery path for a person who loses every device and every passkey, which today leaves the account unreachable and the person unable to open another.",
+        "A manual path for two different people with the same name and date of birth, and a defence against a second account opened with a differently spelled document.",
+        "Testing passkeys on every major authenticator, and moving an older wallet account to a passkey.",
         "Removing the public PeerJS fallback, so that call set up never depends on a public service.",
         "Trying the shared PrivateFPC on Aztec Alpha and turning it on, so that a user's transactions cannot be linked to each other through the public fee payer.",
         "Post quantum key exchange for linked devices and messages, for example hybrid ML-KEM, once MLS and the browser support it.",
@@ -404,6 +447,9 @@ export const whitepaper: DocPage = {
       items: [
         "[EIP-4361: Sign in with Ethereum](https://eips.ethereum.org/EIPS/eip-4361)",
         "[RFC 9420: The Messaging Layer Security protocol](https://www.rfc-editor.org/rfc/rfc9420)",
+        "[Web Authentication Level 3, with the PRF extension](https://www.w3.org/TR/webauthn-3/)",
+        "[RFC 5869: HKDF](https://www.rfc-editor.org/rfc/rfc5869)",
+        "[ZKPassport](https://zkpassport.id)",
         "[RFC 9106: Argon2](https://www.rfc-editor.org/rfc/rfc9106)",
         "[RFC 5764: DTLS extension for SRTP](https://www.rfc-editor.org/rfc/rfc5764)",
         "[EIP-681: URL format for transaction requests](https://eips.ethereum.org/EIPS/eip-681)",
@@ -421,7 +467,7 @@ export const ecosystem: DocPage = {
   title: "Ecosystem and source code",
   summary: "Every part of Humanity Ledger, how ready it is, and where its code lives.",
   keywords: ["open source", "source code", "github", "ecosystem", "components", "status", "public goods", "map"],
-  updated: "2026-11-25",
+  updated: "2026-11-29",
   blocks: [
     {
       t: "p",
@@ -432,6 +478,8 @@ export const ecosystem: DocPage = {
     {
       t: "cards",
       items: [
+        { title: "Identity", text: "ZKPassport verification, the keyed fingerprints and the verified name.", href: "https://github.com/humanityledger/Humanity-Ledger/tree/main/lib/personhood", icon: "key", external: true },
+        { title: "Passkey account", text: "The account key from a passkey, and adding a device with a sealed key.", href: "https://github.com/humanityledger/Humanity-Ledger/blob/main/lib/g8/passkeyAccount.ts", icon: "lock", external: true },
         { title: "Linked devices", text: "QR linking and the end to end signing channel between phone and computer.", href: "https://github.com/humanityledger/Humanity-Ledger/blob/main/lib/auth/linkedDevices.ts", icon: "smartphone", external: true },
         { title: "Messaging client", text: "XMTP client, MLS conversations and delivery.", href: "https://github.com/humanityledger/Humanity-Ledger/tree/main/lib/xmtp", icon: "message", external: true },
         { title: "Private wallet", text: "Aztec account, proofs on the device, Fee Juice and network pins.", href: "https://github.com/humanityledger/Humanity-Ledger/tree/main/lib/aztec", icon: "wallet", external: true },

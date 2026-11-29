@@ -7,7 +7,7 @@ export const about: DocPage = {
   title: "About Humanity Ledger",
   summary: "Who we are, what we are building and how we work.",
   keywords: ["about", "company", "team", "protocol", "mission", "humanity ledger", "ledger chat"],
-  updated: "2026-11-25",
+  updated: "2026-11-29",
   blocks: [
     {
       t: "p",
@@ -23,15 +23,15 @@ export const about: DocPage = {
       head: ["Part", "What it is", "Status"],
       strongFirst: true,
       rows: [
-        ["Ledger Chat", "Direct messages encrypted with MLS through XMTP, communities, voice and video calls, and payments from your own wallet.", "Early access, in the browser."],
-        ["Private payments wallet", "Private balances on Aztec: shield, send, receive by QR code and unshield, with proofs made on your device.", "Aztec Alpha, which settles on Ethereum mainnet, with a cap per payment. No external audit yet; one begins on 25 November 2026."],
+        ["Ledger Chat", "Direct messages encrypted with MLS through XMTP, communities, voice and video calls, and public payments from a wallet you connect.", "Early access, in the browser."],
+        ["Private payments wallet", "Private balances on Aztec: shield, send, receive by QR code and unshield, with proofs made on your device.", "Aztec Alpha, which settles on Ethereum mainnet, with a cap per payment. No external audit yet; one began on 25 November 2026."],
         ["Documentation", "How every part works, what it can see, and which security findings are still open.", "[Read it](/docs/overview)."],
       ],
     },
     { t: "h2", text: "Why we exist" },
     {
       t: "p",
-      text: "Most messengers tie your identity to a phone number and are paid for, one way or another, by what they learn about you. A wallet is a better foundation: you already hold it, nobody can take it from you, and it can sign, pay and prove things without a middleman. We are building the messenger that starts from there.",
+      text: "Most messengers tie your identity to a phone number and are paid for, one way or another, by what they learn about you. We start from two other things: a passkey that only your own devices can use, and a zero knowledge proof, made from your passport or identity card on your phone, that you are one real person with one account. The proof reveals only what is needed to refuse a second account, nobody can take the passkey from you, and the account it opens can sign, pay and prove things without a middleman. We are building the messenger that starts from there.",
     },
     { t: "h2", text: "How we work" },
     {
@@ -127,14 +127,58 @@ export interface BlogPost {
   page: DocPage;
 }
 
+const onePersonPost: DocPage = {
+  slug: "one-person-one-account",
+  href: "/docs/one-person-one-account",
+  label: "One person, one account",
+  summary: "Why every Ledger Chat account now starts with a passport chip and a passkey, and what we keep from them.",
+  keywords: ["blog", "zkpassport", "passkey", "identity", "one person one account", "bots", "verification"],
+  updated: "2026-11-29",
+  blocks: [
+    {
+      t: "p",
+      text: "Since 28 November 2026 every Ledger Chat account belongs to one verified person. Since 29 November an account no longer starts from a wallet either: it opens with a passkey on your own device. This post explains both decisions and what they cost.",
+    },
+    { t: "h2", text: "Why one person, one account" },
+    {
+      t: "p",
+      text: "A messenger in which anyone can create a thousand accounts invites spam, impersonation and fake crowds. The usual defences, a phone number or a company that knows who you are, are the ones we set out to avoid. A zero knowledge proof offers a third way: you show that you hold a genuine document and that your face matches it, and we learn only what we need to refuse a second account.",
+    },
+    { t: "h2", text: "What we keep" },
+    {
+      t: "p",
+      text: "Two keyed fingerprints, one of the document and one of the person, which let our server refuse a second account and cannot be tested against guesses without a secret that only the server holds. And the name others see: your first given name and the initial of your surname, with a gold tick. We never keep the document number, the photograph, your full surname, your date of birth or your nationality. Your own device keeps your identity card, encrypted.",
+    },
+    { t: "h2", text: "Why a passkey instead of a wallet" },
+    {
+      t: "p",
+      text: "A wallet asks people to guard a recovery phrase and to read signatures they do not always understand. A passkey is already on most phones and computers, opens with Face ID, a fingerprint or Windows Hello, and is backed up by the passkey manager people already use. Ledger Chat derives the account key from the passkey on your device, so the key never leaves it and our servers never hold it. Accounts created with a wallet keep working as before.",
+    },
+    { t: "h2", text: "What it costs you" },
+    {
+      t: "p",
+      text: "Two things, stated plainly. You need a passport or identity card with a chip, and a phone that can read it. And if you lose every device and the passkey, nobody can open the account again, us included; because each person can hold only one account, a new one is refused as well. Keep your passkey in a manager that backs it up, and keep a second device linked. A way to recover in that case is on our list of [open findings](/docs/audits).",
+    },
+    {
+      t: "p",
+      text: "How it works in detail is in [Accounts and sign in](/docs/identity) and in section 2 of the [whitepaper](/docs/whitepaper).",
+    },
+  ],
+};
+
 const walletPost: DocPage = {
   slug: "why-your-wallet-is-your-account",
   href: "/docs/why-your-wallet-is-your-account",
   label: "Why your wallet is your account",
   summary: "Phone numbers were never meant to be identities. Wallets were.",
   keywords: ["blog", "wallet", "identity", "phone number", "account"],
-  updated: "2026-11-13",
+  updated: "2026-11-29",
   blocks: [
+    {
+      t: "hint",
+      tone: "info",
+      text: "Update, 29 November 2026: new accounts no longer start from a wallet. They open with a passkey after a ZKPassport proof, and wallet accounts keep working. See [One person, one account](/docs/one-person-one-account).",
+    },
     {
       t: "p",
       text: "Almost every messenger you use asks for a phone number. It is convenient: everyone has one, and it doubles as a way to find your friends. But a phone number was never designed to be an identity, and it shows.",
@@ -204,6 +248,7 @@ const encryptionPost: DocPage = {
 };
 
 export const BLOG_POSTS: BlogPost[] = [
+  { slug: onePersonPost.slug, title: onePersonPost.label, date: "2026-11-29", summary: onePersonPost.summary, page: onePersonPost },
   { slug: encryptionPost.slug, title: encryptionPost.label, date: "2026-10-21", summary: encryptionPost.summary, page: encryptionPost },
   { slug: walletPost.slug, title: walletPost.label, date: "2026-10-21", summary: walletPost.summary, page: walletPost },
 ];
@@ -214,7 +259,7 @@ export const blog: DocPage = {
   label: "Blog",
   summary: "How Ledger Chat works, why we made the choices we made, and what changed.",
   keywords: ["blog", "news", "articles", "posts", "updates"],
-  updated: "2026-11-25",
+  updated: "2026-11-29",
   blocks: [
     {
       t: "cards",
