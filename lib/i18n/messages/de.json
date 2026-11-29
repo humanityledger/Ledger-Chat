@@ -5199,5 +5199,12 @@
  "Surname": "Nachname",
  "Method": "Methode",
  "Opening Ledger Chat in {n} s.": "Ledger Chat öffnet sich in {n} s.",
- "Ledger Chat could not check the proof from ZKPassport. Start again; if it happens again, send us the detail below.": "Ledger Chat konnte den Nachweis von ZKPassport nicht prüfen. Beginne neu; wenn es wieder passiert, schick uns das Detail unten."
+ "Ledger Chat could not check the proof from ZKPassport. Start again; if it happens again, send us the detail below.": "Ledger Chat konnte den Nachweis von ZKPassport nicht prüfen. Beginne neu; wenn es wieder passiert, schick uns das Detail unten.",
+ "You sign in by scanning your passport or ID card with the ZKPassport app. Ledger Chat receives a proof, not a copy of your document, and stores no name or date of birth.": "Du meldest dich an, indem du deinen Reisepass oder Ausweis mit der ZKPassport-App scannst. Ledger Chat erhält einen Nachweis, keine Kopie deines Dokuments, und speichert weder Namen noch Geburtsdatum.",
+ "Face ID opens your account": "Face ID öffnet dein Konto",
+ "After the scan, a passkey on this device (Face ID, Touch ID or Windows Hello) opens your account. Signing in is free and nothing is written to the blockchain.": "Nach dem Scan öffnet ein Passkey auf diesem Gerät (Face ID, Touch ID oder Windows Hello) dein Konto. Die Anmeldung ist kostenlos, und nichts wird in die Blockchain geschrieben.",
+ "Direct messages are end-to-end encrypted with XMTP before they leave your browser. Ledger Chat cannot read them.": "Direktnachrichten werden mit XMTP Ende-zu-Ende verschlüsselt, bevor sie deinen Browser verlassen. Ledger Chat kann sie nicht lesen.",
+ "Scan your passport or ID card with the ZKPassport app, then open your account with Face ID.": "Scanne deinen Reisepass oder Ausweis mit der ZKPassport-App und öffne dann dein Konto mit Face ID.",
+ "Open Ledger Chat on your phone. First time? Go to ledgerchat.org on your phone and sign in with ZKPassport: that creates your account.": "Öffne Ledger Chat auf deinem Telefon. Zum ersten Mal hier? Öffne ledgerchat.org auf dem Telefon und melde dich mit ZKPassport an: So entsteht dein Konto.",
+ "Full screen code": "Code im Vollbild"
 }

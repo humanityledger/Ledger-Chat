@@ -5199,5 +5199,12 @@
  "Surname": "Apellidos",
  "Method": "Método",
  "Opening Ledger Chat in {n} s.": "Abriendo Ledger Chat en {n} s.",
- "Ledger Chat could not check the proof from ZKPassport. Start again; if it happens again, send us the detail below.": "Ledger Chat no pudo comprobar la prueba de ZKPassport. Empieza de nuevo; si vuelve a pasar, envíanos el detalle de abajo."
+ "Ledger Chat could not check the proof from ZKPassport. Start again; if it happens again, send us the detail below.": "Ledger Chat no pudo comprobar la prueba de ZKPassport. Empieza de nuevo; si vuelve a pasar, envíanos el detalle de abajo.",
+ "You sign in by scanning your passport or ID card with the ZKPassport app. Ledger Chat receives a proof, not a copy of your document, and stores no name or date of birth.": "Inicias sesión escaneando tu pasaporte o DNI con la app de ZKPassport. Ledger Chat recibe una prueba, no una copia de tu documento, y no guarda ni tu nombre ni tu fecha de nacimiento.",
+ "Face ID opens your account": "Face ID abre tu cuenta",
+ "After the scan, a passkey on this device (Face ID, Touch ID or Windows Hello) opens your account. Signing in is free and nothing is written to the blockchain.": "Tras el escaneo, una passkey en este dispositivo (Face ID, Touch ID o Windows Hello) abre tu cuenta. Iniciar sesión es gratis y no se escribe nada en la blockchain.",
+ "Direct messages are end-to-end encrypted with XMTP before they leave your browser. Ledger Chat cannot read them.": "Los mensajes directos se cifran de extremo a extremo con XMTP antes de salir de tu navegador. Ledger Chat no puede leerlos.",
+ "Scan your passport or ID card with the ZKPassport app, then open your account with Face ID.": "Escanea tu pasaporte o DNI con la app de ZKPassport y abre tu cuenta con Face ID.",
+ "Open Ledger Chat on your phone. First time? Go to ledgerchat.org on your phone and sign in with ZKPassport: that creates your account.": "Abre Ledger Chat en tu teléfono. ¿Primera vez? Entra en ledgerchat.org desde el teléfono e inicia sesión con ZKPassport: así se crea tu cuenta.",
+ "Full screen code": "Código a pantalla completa"
 }

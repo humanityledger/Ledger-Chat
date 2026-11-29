@@ -5199,5 +5199,12 @@
  "Surname": "姓",
  "Method": "方式",
  "Opening Ledger Chat in {n} s.": "{n} 秒后打开 Ledger Chat。",
- "Ledger Chat could not check the proof from ZKPassport. Start again; if it happens again, send us the detail below.": "Ledger Chat 无法检查来自 ZKPassport 的证明。请重新开始；如果再次发生，请把下方的详细信息发给我们。"
+ "Ledger Chat could not check the proof from ZKPassport. Start again; if it happens again, send us the detail below.": "Ledger Chat 无法检查来自 ZKPassport 的证明。请重新开始；如果再次发生，请把下方的详细信息发给我们。",
+ "You sign in by scanning your passport or ID card with the ZKPassport app. Ledger Chat receives a proof, not a copy of your document, and stores no name or date of birth.": "你用 ZKPassport 应用扫描护照或身份证即可登录。Ledger Chat 收到的是一份证明，而不是你证件的副本，也不保存你的姓名或出生日期。",
+ "Face ID opens your account": "用 Face ID 打开你的账户",
+ "After the scan, a passkey on this device (Face ID, Touch ID or Windows Hello) opens your account. Signing in is free and nothing is written to the blockchain.": "扫描之后，由这台设备上的通行密钥（Face ID、Touch ID 或 Windows Hello）打开你的账户。登录免费，不会向区块链写入任何内容。",
+ "Direct messages are end-to-end encrypted with XMTP before they leave your browser. Ledger Chat cannot read them.": "私信在离开你的浏览器之前就已用 XMTP 端到端加密。Ledger Chat 无法读取。",
+ "Scan your passport or ID card with the ZKPassport app, then open your account with Face ID.": "用 ZKPassport 应用扫描护照或身份证，然后用 Face ID 打开你的账户。",
+ "Open Ledger Chat on your phone. First time? Go to ledgerchat.org on your phone and sign in with ZKPassport: that creates your account.": "在手机上打开 Ledger Chat。第一次使用？在手机上访问 ledgerchat.org 并使用 ZKPassport 登录：这样就会创建你的账户。",
+ "Full screen code": "全屏显示二维码"
 }

@@ -5199,5 +5199,12 @@
  "Surname": "Фамилия",
  "Method": "Способ",
  "Opening Ledger Chat in {n} s.": "Ledger Chat откроется через {n} с.",
- "Ledger Chat could not check the proof from ZKPassport. Start again; if it happens again, send us the detail below.": "Ledger Chat не смог проверить доказательство ZKPassport. Начните заново; если повторится, пришлите нам подробности ниже."
+ "Ledger Chat could not check the proof from ZKPassport. Start again; if it happens again, send us the detail below.": "Ledger Chat не смог проверить доказательство ZKPassport. Начните заново; если повторится, пришлите нам подробности ниже.",
+ "You sign in by scanning your passport or ID card with the ZKPassport app. Ledger Chat receives a proof, not a copy of your document, and stores no name or date of birth.": "Вы входите, отсканировав паспорт или удостоверение личности в приложении ZKPassport. Ledger Chat получает доказательство, а не копию документа, и не хранит ни имя, ни дату рождения.",
+ "Face ID opens your account": "Face ID открывает ваш аккаунт",
+ "After the scan, a passkey on this device (Face ID, Touch ID or Windows Hello) opens your account. Signing in is free and nothing is written to the blockchain.": "После сканирования аккаунт открывает ключ доступа на этом устройстве (Face ID, Touch ID или Windows Hello). Вход бесплатный, и в блокчейн ничего не записывается.",
+ "Direct messages are end-to-end encrypted with XMTP before they leave your browser. Ledger Chat cannot read them.": "Личные сообщения шифруются сквозным шифрованием XMTP ещё до того, как покинут ваш браузер. Ledger Chat не может их прочитать.",
+ "Scan your passport or ID card with the ZKPassport app, then open your account with Face ID.": "Отсканируйте паспорт или удостоверение личности в приложении ZKPassport, затем откройте аккаунт через Face ID.",
+ "Open Ledger Chat on your phone. First time? Go to ledgerchat.org on your phone and sign in with ZKPassport: that creates your account.": "Откройте Ledger Chat на телефоне. Впервые? Зайдите на ledgerchat.org с телефона и войдите через ZKPassport — так создаётся аккаунт.",
+ "Full screen code": "Код на весь экран"
 }

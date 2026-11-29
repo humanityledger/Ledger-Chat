@@ -47,7 +47,7 @@ describe('ZKPassport code and server check (29 Nov 2026, second pass)', () => {
     expect(qr).toContain('level="Q"');
     expect(qr).toContain('/brand/zkpassport-logo.png');
     expect(read('components/connect/PersonhoodVerify.tsx')).not.toContain('zkpassport.id/logo.png');
-    expect(read('components/connect/ConnectView.module.css')).toContain('.form:has([data-zk-qr]) { max-width: 620px; }');
+    expect(read('components/connect/ConnectView.module.css')).toContain('.form:has([data-zk-qr]) { max-width: 880px; }');
   });
 
   it('verifies with a writable folder, falls back to the ZKPassport verifier and logs only the error text', () => {
@@ -70,5 +70,21 @@ describe('the server loads the ZKPassport SDK (29 Nov 2026: every check ended in
     expect(typeof m.ZKPassport).toBe('function');
     const { query } = new m.ZKPassport('ledgerchat.org').createQuery().disclose('firstname').facematch('strict').bind('custom_data', 'n').done();
     expect(query).toBeTruthy();
+  });
+});
+
+describe('/connect, 29 Nov 2026 (third pass)', () => {
+  it('the code takes the whole card and can go full screen', () => {
+    const css = read('components/connect/ConnectView.module.css');
+    expect(css).toContain('.root:has([data-zk-qr]) .about { display: none; }');
+    expect(read('components/connect/PersonhoodVerify.module.css')).toContain('.qr { width: min(800px, 100%);');
+    expect(read('components/connect/PersonhoodVerify.tsx')).toContain('createPortal(');
+  });
+  it('the phone-link step offers ZKPassport, not a wallet, and the facts describe ZKPassport sign-in', () => {
+    const v = read('components/connect/ConnectView.tsx');
+    expect(v).not.toContain('Sign in with a wallet on this computer instead');
+    expect(v).not.toContain("Keep your wallet's recovery phrase");
+    expect(v).toContain('className={s.zkSignin}');
+    expect(v).toContain('"One person, one account"');
   });
 });
