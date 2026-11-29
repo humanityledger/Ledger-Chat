@@ -121,14 +121,23 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
   const submit = useCallback(async (ch: Challenge, proofs: unknown[], result: unknown, mine: number) => {
     if (mine !== attempt.current) return;
     setPhase('submitting');
-    const res = await fetch('/api/personhood/verify', {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nonce: ch.nonce, proofs, queryResult: result }),
-    }).catch(() => null);
-    if (mine !== attempt.current) return;
-    const body = (await res?.json().catch(() => null)) as { verified?: boolean; pending?: boolean; returning?: boolean; account?: string; code?: string; otherWallet?: string; detail?: string } | null;
+    // Many people verifying at once: the server answers 503 BUSY before it uses the request, so the same
+    // proof is sent again a few times (about two minutes in all) instead of asking for a new scan.
+    let res: Response | null = null;
+    let body: { verified?: boolean; pending?: boolean; returning?: boolean; account?: string; code?: string; otherWallet?: string; detail?: string } | null = null;
+    for (let tries = 0; tries < 4; tries++) {
+      res = await fetch('/api/personhood/verify', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nonce: ch.nonce, proofs, queryResult: result }),
+      }).catch(() => null);
+      if (mine !== attempt.current) return;
+      body = (await res?.json().catch(() => null)) as typeof body;
+      if (!(res?.status === 503 && body?.code === 'BUSY')) break;
+      await new Promise((r) => setTimeout(r, 3000));
+      if (mine !== attempt.current) return;
+    }
     if (res?.ok && body?.verified) {
       // The person's own identity card, encrypted on this device only (lib/personhood/identity-local.ts).
       const str = (k: string) => { const v = disclosed(result, k); return typeof v === 'string' && v.trim() ? v.trim() : null; };
@@ -292,6 +301,8 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
       case 'VERIFY_ERROR':
       case 'SDK_MISSING': return t('Ledger Chat could not check the proof from ZKPassport. Start again; if it happens again, send us the detail below.');
       case 'BRIDGE': return t('The connection with the ZKPassport app was lost. Start again.');
+      case 'BUSY': return t('Many people are verifying right now. Wait a minute and start again.');
+      case 'RATE_LIMITED': return t('Too many attempts. Try again in a few minutes.');
       case 'WRONG_ACCOUNT':
       case 'WRONG_REQUEST':
       case 'NOT_VERIFIED':

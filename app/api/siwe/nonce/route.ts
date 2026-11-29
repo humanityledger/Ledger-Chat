@@ -1,17 +1,15 @@
 import { generateNonce } from 'siwe';
 import { NextRequest, NextResponse } from 'next/server';
-import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { signInLimited } from '@/lib/security/signInLimit';
 import { sealNonce, NONCE_TTL_SEC } from '@/lib/security/siweNonce';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
-  const ip = getClientIP(req);
-  
-  // Rate limit: max 30 nonces per minute per IP
-  const rate = await checkRateLimit(ip, { max: 30, windowSec: 60, prefix: 'rl:siwe_nonce' });
-  if (!rate.allowed) {
-    return new NextResponse('Too Many Requests', { status: 429 });
+  // 30 nonces a minute per device, 1,200 per public address (carrier NAT: lib/security/signInLimit.ts).
+  const wait = await signInLimited(req, { prefix: 'rl:siwe_nonce', windowSec: 60, perClient: 30, perAddress: 1200 });
+  if (wait) {
+    return new NextResponse('Too Many Requests', { status: 429, headers: { 'Retry-After': String(wait) } });
   }
 
   const nonce = generateNonce(); // Cryptographically secure nonce

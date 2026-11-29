@@ -12,12 +12,15 @@ import { personhoodSecret } from '@/lib/personhood/keys';
 import { applyPersonhoodPass } from '@/lib/personhood/pass';
 import { bindingForWallet, createChallenge } from '@/lib/personhood/store';
 import { personhoodDevMode } from '@/lib/personhood/verify';
+import { signInLimited } from '@/lib/security/signInLimit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
 export async function POST(req: NextRequest) {
+  const wait = await signInLimited(req, { prefix: 'rl:ph-challenge', windowSec: 600, perClient: 30, perAddress: 1500 });
+  if (wait) return NextResponse.json({ code: 'RATE_LIMITED' }, { status: 429, headers: { ...NO_STORE, 'Retry-After': String(wait) } });
   const wallet = await resolveVerifiedCaller(req);
   if (!personhoodSecret()) {
     return NextResponse.json({ error: 'Verification is not configured.', code: 'NOT_CONFIGURED' }, { status: 503, headers: NO_STORE });

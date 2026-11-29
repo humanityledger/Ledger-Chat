@@ -1,11 +1,9 @@
 'use client';
 /**
- * G8 human verification center (Settings → Privacy). Shows, honestly, what
- * this account proves today and what it does not:
- *   L0 Invite        — someone you trust vouched for you (single-use link).
- *   L1 Device        — a passkey on real hardware, a person present.
- *   L2 Unique human  — ZKPassport (29 Nov 2026): the chip of a passport or ID card and a face match,
- *                      checked on the phone; one person, one account, enforced by the server.
+ * Identity verification (Settings → Privacy). Shows what was checked and what is kept: the document
+ * through its chip, the face match, one account per person, and what others see (29 Nov 2026: this
+ * replaced the G8 Level 0-2 ladder; with the ZKPassport gate every account in the app is verified).
+ * An invite does not replace the check: the invited person still verifies with ZKPassport to join.
  * Plus the privacy shield, the Requests list and the invite generator.
  */
 import React, { useCallback, useEffect, useState } from 'react';
@@ -31,7 +29,7 @@ const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 export function G8LevelBadge({ level, compact = false }: { level: G8Level; compact?: boolean }) {
   const t = useT();
-  const label = [t('Invited'), t('Verified device'), t('Unique human')][level];
+  const label = [t('Not verified'), t('Not verified'), t('Verified identity')][level];
   const tone = ['bg-[#eff1f4] text-[#3b404a]', 'bg-[#eef0f3] text-[#15171c]', 'bg-gradient-to-b from-[#fff8e6] to-[#f6e7bf] text-[#6e470c] ring-1 ring-[#e2c67f]'][level];
   return (
     <span className={`inline-flex items-center gap-1 rounded-full font-semibold ${compact ? 'px-1.5 py-0.5 text-[11px]' : 'px-2.5 py-1 text-[12px]'} ${tone}`} title={label}>
@@ -41,21 +39,14 @@ export function G8LevelBadge({ level, compact = false }: { level: G8Level; compa
   );
 }
 
-function Step({ n, active, done, icon, title, body, limit }: { n: number; active: boolean; done: boolean; icon: React.ReactNode; title: string; body: string; limit: string }) {
-  const t = useT();
+function Check2({ done, icon, title, body, limit }: { done: boolean; icon: React.ReactNode; title: string; body: string; limit: string }) {
   return (
-    <li className="relative flex gap-3.5 pb-5 last:pb-0">
-      <span aria-hidden="true" className="absolute left-[19px] top-10 bottom-0 w-px bg-[#e6e8ec] last:hidden" />
-      <span className={`relative z-10 shrink-0 ${!active && !done ? 'opacity-55' : ''}`}>
-        <Medallion tone={active && n === 2 ? 'gold' : 'ink'} size={40}>
-          {done && !active ? <Check size={18} strokeWidth={2.2} /> : icon}
-        </Medallion>
+    <li className="flex gap-3.5 py-3 first:pt-0 last:pb-0 border-b border-[#f0f1f4] last:border-0">
+      <span className={`shrink-0 ${done ? '' : 'opacity-55'}`}>
+        <Medallion tone={done ? 'gold' : 'ink'} size={40}>{done ? <Check size={18} strokeWidth={2.2} /> : icon}</Medallion>
       </span>
       <div className="min-w-0 flex-1 pt-0.5">
-        <div className="flex items-center gap-2 flex-wrap">
-          <p className="text-[15px] font-semibold text-[#15171c]">{t('Level {n}', { n })} · {title}</p>
-          {active && <span className={`text-[11px] font-semibold uppercase tracking-wide ${n === 2 ? 'text-[#8a6a1f]' : 'text-[#15171c]'}`}>{t('You are here')}</span>}
-        </div>
+        <p className="text-[15px] font-semibold text-[#15171c]">{title}</p>
         <p className="text-[13px] text-[#4a505c] mt-1 leading-snug">{body}</p>
         <p className="text-[12px] text-[#8a919c] mt-1 leading-snug">{limit}</p>
       </div>
@@ -107,12 +98,13 @@ export function HumanVerificationCenter({ address, shieldOn, onShield }: { addre
         </svg>
         <div className="relative flex items-start gap-4">
           <div className="min-w-0 flex-1">
-            <p className="text-[11.5px] font-semibold uppercase tracking-[.14em] text-[#8a6a1f]">{t('Protocol G8 · ZKPassport')}</p>
-            <h2 id="g8-title" className="text-[21px] font-semibold mt-1 leading-tight text-[#15171c]">{t('One person, one account')}</h2>
+            {/* 29 Nov 2026: plain, factual wording instead of the protocol name. */}
+            <p className="text-[11.5px] font-semibold uppercase tracking-[.14em] text-[#8a6a1f]">{t('Identity verification')}</p>
+            <h2 id="g8-title" className="text-[21px] font-semibold mt-1 leading-tight text-[#15171c]">{ph.verified ? t('Identity verified') : t('Identity not verified')}</h2>
             <p className="text-[13.5px] text-[#4a505c] mt-2 leading-snug max-w-[460px]">
               {ph.verified
-                ? t('Your account is verified with ZKPassport: the chip of your passport or ID card and a face match, checked on your phone. A second account with the same document or person is refused.')
-                : t('Verify with ZKPassport to prove you are one real person: the chip of your passport or ID card and a face match, checked on your phone.')}
+                ? t('Your passport or ID card was checked through its chip and your face was matched with the photo stored in it, on your phone, with ZKPassport. Each person can hold one Ledger Chat account.')
+                : t('Every Ledger Chat account belongs to one verified person: the chip of a passport or ID card and a face match, checked on the phone with ZKPassport.')}
             </p>
             <div className="mt-3 flex items-center gap-2 flex-wrap">
               <G8LevelBadge level={level} />
@@ -126,11 +118,15 @@ export function HumanVerificationCenter({ address, shieldOn, onShield }: { addre
       </div>
 
       <div className="bg-white rounded-2xl border border-[#e6e8ec] p-5 mb-4">
-        <ol className="list-none m-0 p-0">
-          <Step n={0} active={level === 0} done={level > 0} icon={<Ticket size={18} />} title={t('Invited')} body={t('A person you know vouches for you with a one-time link.')} limit={t('Proves trust, not uniqueness.')} />
-          <Step n={1} active={level === 1} done={level > 1} icon={<Fingerprint size={18} />} title={t('Verified device')} body={t('Your account lives in a passkey on your phone or computer — Face ID, Touch ID or Windows Hello. No wallet, no seed phrase.')} limit={t('Proves a real device and a person present. One person can still hold several passkeys.')} />
-          <Step n={2} active={level === 2} done={false} icon={<SettingsGlyph name="identity" size={20} />} title={t('Unique human · ZKPassport')} body={t('ZKPassport checked the chip of your passport or ID card and matched your face with its photo, on your phone. One person, one account: the server refuses a second account for the same document or person.')} limit={t('Everyone sees your given name and the initial of your surname with a gold tick. Your document, date of birth and nationality are not stored.')} />
-        </ol>
+        {/* 29 Nov 2026: what was checked and what is kept, instead of the Level 0-2 ladder. Since the
+            ZKPassport gate (PERSONHOOD_REQUIRED) every account in the app has passed the check, so
+            "Invited" and "Verified device" were never a place anyone could be. */}
+        <ul className="list-none m-0 p-0">
+          <Check2 done={ph.verified} icon={<SettingsGlyph name="identity" size={20} />} title={t('Identity document')} body={t('The passport or ID card is checked through its chip, including the signature of the state that issued it.')} limit={t('The document and its number are not stored.')} />
+          <Check2 done={ph.verified} icon={<Fingerprint size={18} />} title={t('Face match')} body={t('Your face is compared with the photo stored in the chip. The check runs on your phone.')} limit={t('No photo of you is sent to Ledger Chat.')} />
+          <Check2 done={ph.verified} icon={<UserCheck size={18} />} title={t('One account per person')} body={t('The server keeps two keyed fingerprints, of the document and of the person, and refuses a second account that matches either.')} limit={t('Your date of birth and nationality are not stored.')} />
+          <Check2 done={ph.verified} icon={<Users size={18} />} title={t('Shown to others')} body={t('Your given name and the initial of your surname, with a gold tick. It comes from the document and cannot be edited.')} limit={t('Nothing is written to a blockchain.')} />
+        </ul>
       </div>
 
       <div className="bg-white rounded-2xl border border-[#e6e8ec] px-4 mb-2">
@@ -173,7 +169,7 @@ export function HumanVerificationCenter({ address, shieldOn, onShield }: { addre
           <Link2 size={16} aria-hidden="true" />
           <p className="text-[13px] font-semibold text-[#15171c]">{t('Invite someone')}</p>
         </div>
-        <p className="text-[13px] text-[#727a88] mb-3 leading-snug">{t('A signed link that works once, for 7 days. Whoever uses it reaches you even with the shield on.')}</p>
+        <p className="text-[13px] text-[#727a88] mb-3 leading-snug">{t('A signed link that works once, for 7 days. The person still verifies with ZKPassport to join, then reaches you even with the shield on.')}</p>
         <button type="button" onClick={makeInvite} disabled={!address || busy} className="w-full min-h-[44px] rounded-xl bg-[#15171c] text-white text-[14px] font-semibold disabled:opacity-50">
           {busy ? t('Waiting for your signature…') : t('Create a one-time invite')}
         </button>
