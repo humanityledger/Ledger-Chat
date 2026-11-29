@@ -1,0 +1,9 @@
+/* Particles and the amount that rises with them (WalletParticles.tsx). Above the wallet and its sheets. */
+.canvas { position: fixed; inset: 0; z-index: 70; pointer-events: none; }
+.labels { position: fixed; inset: 0; z-index: 71; pointer-events: none; }
+.label { position: absolute; transform: translate(-50%, -50%); padding: 8px 14px; border-radius: 999px; white-space: nowrap; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #fffaf0, #fbefc8); color: #6e470c; box-shadow: inset 0 0 0 1px #e9cf86, 0 16px 34px -18px rgba(176, 122, 30, 0.7); animation: wp-rise 2.2s cubic-bezier(0.18, 1, 0.3, 1) both; }
+.label[data-kind='receive'] { animation-delay: 1s; }
+.label[data-kind='send'] { background: linear-gradient(180deg, #ffffff, #f2f3f6); color: #15171c; box-shadow: inset 0 0 0 1px rgba(16, 24, 40, 0.1), 0 16px 34px -18px rgba(16, 24, 40, 0.5); }
+@keyframes wp-rise { 0% { opacity: 0; transform: translate(-50%, -20%) scale(0.85); } 18% { opacity: 1; transform: translate(-50%, -90%) scale(1.04); } 70% { opacity: 1; transform: translate(-50%, -150%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -190%) scale(0.98); } }
+@media (prefers-reduced-motion: reduce) { .label { animation: wp-fade 2.2s ease both; } @keyframes wp-fade { 0%, 100% { opacity: 0; } 15%, 80% { opacity: 1; } } }

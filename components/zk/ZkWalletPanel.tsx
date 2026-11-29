@@ -21,18 +21,23 @@
  * Aztec. Fee Juice is public; the note is not. Nothing here claims an audit: the
  * Alpha box says the protocol is not externally audited.
  *
+ * 29 Nov 2026: the wallet wears the verified identity card's design. The balance is a card that tilts
+ * under the pointer with the card's foil, light and gold seal, and names its holder with the gold tick
+ * (WalletCard); money that arrives gathers into it as gold dust and money sent leaves it in an arc
+ * (WalletParticles, at the display's refresh rate). The receive code is framed by the verified name.
+ *
  * The parent's onShield / onUnshield / onSend callbacks are accepted for
  * compatibility and ignored: the panel always uses its own flows, so a parent
  * can no longer route a button to an older simulated modal.
  */
 
 import Link from 'next/link';
-import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import {
-  ArrowDownLeft, ArrowUpRight, Droplets, Eye, EyeOff, Fuel, Lock, Plus, RefreshCw, LockOpen, X,
+  ArrowDownLeft, ArrowUpRight, Droplets, Fuel, Lock, Plus, LockOpen, X,
 } from 'lucide-react';
 import { FEE_PRIVACY } from '@/lib/landing/content';
 import { PasskeyCard, PasskeyOpen } from './wallet/PasskeyCard';
@@ -51,7 +56,7 @@ import { AlphaInfoBox } from '@/components/zk/AlphaNetworkBanner';
 import { WalletCreation } from '@/components/zk/WalletCreation';
 import {
   Card, CardHead, CopyKV, Figure, FOCUS, IconButton, INK, INK_2, INK_3, KV, NetworkChip, Notice,
-  PrimaryButton, Segmented, Sheet as SheetFrame, Spinner, TextButton, TokenMark, cleanAmount, shortHex, useHiddenAmounts,
+  PrimaryButton, Segmented, Sheet as SheetFrame, TextButton, TokenMark, cleanAmount, shortHex, useHiddenAmounts,
 } from '@/components/zk/wallet/WalletUI';
 import { ActivityList, NotesCard, isInFlight } from '@/components/zk/wallet/WalletActivity';
 import { feeRunway } from '@/components/zk/wallet/walletLogic';
@@ -59,6 +64,10 @@ import { useT } from '@/lib/i18n/client';
 
 export { feeRunway };
 import { ReceiveView, SendFlow, ShieldFlow, symbolOf } from '@/components/zk/wallet/WalletSheets';
+import { WalletCard, WalletDock, materialClass } from '@/components/zk/wallet/WalletCard';
+import { WalletParticles, centreOf, emitWalletBurst } from '@/components/zk/wallet/WalletParticles';
+import { usePersonhoodIdentity } from '@/components/personhood/useIdentity';
+import { displayName } from '@/lib/personhood/identity-local';
 import { HLC_TOKEN_META, isTestToken, TEST_TOKEN_NOTE } from '@/lib/payments/assets';
 import { distributionDecision, type ClosedAlphaEntry } from '@/lib/alpha/gate';
 import mainnetRecord from '../../deployments/aztec-mainnet.json';
@@ -129,6 +138,32 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
   const [view, setView] = useState<View>('overview');
   const [hidden, toggleHidden] = useHiddenAmounts();
   const ready = state.phase === 'ready';
+  // The holder's verified name, with the gold tick (ZKPassport): on the card and around the receive code.
+  const person = usePersonhoodIdentity(address);
+  const holder = person.name || (person.identity ? displayName(person.identity) : null);
+  const cardEl = useRef<HTMLDivElement | null>(null);
+
+  // Money that arrives gathers into the card; money shielded too. Compared with the last reading of
+  // each token, so opening the wallet does not count as receiving.
+  const lastUnits = useRef<Map<string, { priv: bigint; pub: bigint }>>(new Map());
+  useEffect(() => {
+    if (!ready) return;
+    for (const b of state.balances) {
+      const prev = lastUnits.current.get(b.key);
+      lastUnits.current.set(b.key, { priv: b.privateUnits, pub: b.publicUnits });
+      if (!prev) continue;
+      const at = centreOf(cardEl.current);
+      if (!at) continue;
+      const d = b.privateUnits - prev.priv;
+      if (d > 0n) {
+        const shielded = prev.pub - b.publicUnits >= d;
+        const amount = formatUnits(d, b.decimals);
+        emitWalletBurst({ kind: 'receive', ...at, label: hidden ? undefined : shielded ? tr("+{amount} {symbol} shielded", { amount, symbol: b.symbol }) : `+${amount} ${b.symbol}` });
+      } else if (d < 0n && b.publicUnits - prev.pub >= -d) {
+        emitWalletBurst({ kind: 'send', ...at, label: hidden ? undefined : tr("{amount} {symbol} unshielded", { amount: formatUnits(-d, b.decimals), symbol: b.symbol }) });
+      }
+    }
+  }, [ready, state.balances, hidden, tr]);
 
   const handleOpen = async () => {
     try {
@@ -184,6 +219,7 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
       className={`relative flex flex-col h-full bg-white text-[#15171c] ${className ?? ''}`}
       aria-label={tr("Private wallet")}
     >
+      <WalletParticles />
       {/* 1. The network and Close */}
       <div className="flex-shrink-0 flex items-center justify-between gap-3 px-5 pt-[max(20px,env(safe-area-inset-top))] pb-3">
         <div className="min-w-0 flex flex-col gap-1.5">
@@ -202,6 +238,10 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
         {ready && state.aztecAddress && (
           <div className="px-5 pt-3 pb-5">
             <BalanceHero
+              aztecAddress={state.aztecAddress}
+              holder={holder}
+              verified={person.verified}
+              onCardRef={(el) => { cardEl.current = el; }}
               balances={state.balances}
               hidden={hidden}
               onToggleHidden={toggleHidden}
@@ -212,7 +252,8 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
               onShield={hasPrivateTokens() && main && main.publicUnits > 0n ? () => setSheet('shield') : undefined}
             />
             {/* One row of round keys under the balance, all alike: the ways money moves. */}
-            <ActionDock
+            <WalletDock
+              label={tr("Wallet actions")}
               actions={[
                 ...(hasPrivateTokens() ? [{ id: 'send', label: tr("Send"), primary: true, icon: <ArrowUpRight size={21} strokeWidth={1.8} />, onClick: () => setSheet('send') }] : []),
                 { id: 'receive', label: tr("Receive"), primary: !hasPrivateTokens(), icon: <ArrowDownLeft size={21} strokeWidth={1.8} />, onClick: () => setSheet('receive') },
@@ -396,7 +437,7 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
                 onStepChange={(_, back) => setSheetBack(() => back)}
               />
             )}
-            {sheet === 'receive' && <ReceiveView aztecAddress={state.aztecAddress!} />}
+            {sheet === 'receive' && <ReceiveView aztecAddress={state.aztecAddress!} owner={address} />}
             {sheet === 'fees' && <FeeJuiceStation userAddress={address} />}
           </SheetFrame>
         )}
@@ -408,48 +449,6 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
 export default ZkWalletPanel;
 
 /* --------------------------------------------------------------- pieces */
-
-/** The actions under the balance: round grey keys with a word under each, all alike. */
-function ActionDock({ actions }: { actions: { id: string; label: string; icon: React.ReactNode; onClick: () => void; primary?: boolean }[] }) {
-  const tr = useT();
-  return (
-    <div className="mt-7 grid gap-1" style={{ gridTemplateColumns: `repeat(${Math.max(actions.length, 1)}, minmax(0, 1fr))` }} role="group" aria-label={tr("Wallet actions")}>
-      {actions.map((a) => (
-        <button
-          key={a.id}
-          type="button"
-          onClick={a.onClick}
-          className={`group flex flex-col items-center gap-2 py-1 rounded-2xl ${FOCUS}`}
-        >
-          <span
-            className="w-[56px] h-[56px] rounded-full flex items-center justify-center bg-[#f4f5f7] text-[#0d0f14] transition-[background-color,transform] duration-150 group-hover:bg-[#eceef1] group-active:scale-95 motion-reduce:transition-none"
-            aria-hidden="true"
-          >
-            {a.icon}
-          </span>
-          <span className="text-[13px] font-medium tracking-[-0.005em]" style={{ color: INK_2 }}>{tr(a.label)}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/** A small round key beside the balance (hide amounts, sync). */
-function CardKey({ label, onClick, disabled, pressed, children }: { label: string; onClick: () => void; disabled?: boolean; pressed?: boolean; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      aria-pressed={pressed}
-      onClick={onClick}
-      disabled={disabled}
-      className={`w-9 h-9 rounded-full flex items-center justify-center text-[#5b606b] hover:text-[#0d0f14] hover:bg-[#f4f5f7] disabled:opacity-50 transition-colors ${FOCUS}`}
-    >
-      {children}
-    </button>
-  );
-}
 
 /** A titled card. The action, when there is one, sits on the right of the title. */
 function Section({ title, action, children }: { title: string; action?: { label: string; onClick: () => void }; children: React.ReactNode }) {
@@ -463,6 +462,10 @@ function Section({ title, action, children }: { title: string; action?: { label:
 }
 
 function BalanceHero({
+  aztecAddress,
+  holder,
+  verified,
+  onCardRef,
   balances,
   hidden,
   onToggleHidden,
@@ -472,6 +475,10 @@ function BalanceHero({
   feeJuice,
   onShield,
 }: {
+  aztecAddress: string;
+  holder?: string | null;
+  verified?: boolean;
+  onCardRef?: (el: HTMLDivElement | null) => void;
   balances: TokenBalance[];
   hidden: boolean;
   onToggleHidden: () => void;
@@ -490,48 +497,25 @@ function BalanceHero({
   const privatePct = main && total > 0n ? Number((main.privateUnits * 1000n) / total) / 10 : 100;
   return (
     <section aria-label={tr("Private balance")}>
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[15px] font-medium" style={{ color: INK_3 }}>
-          {tr("Private balance")}
-        </span>
-        <span className="flex items-center -mr-2">
-          <CardKey label={hidden ? tr("Show amounts") : tr("Hide amounts")} onClick={onToggleHidden} pressed={hidden}>
-            {hidden ? <EyeOff size={18} strokeWidth={1.8} /> : <Eye size={18} strokeWidth={1.8} />}
-          </CardKey>
-          <CardKey label={refreshing ? tr("Syncing") : tr("Sync")} onClick={onRefresh} disabled={refreshing}>
-            {refreshing ? <Spinner size={15} /> : <RefreshCw size={17} strokeWidth={1.8} />}
-          </CardKey>
-        </span>
-      </div>
-
-      <div className="mt-1 flex items-baseline gap-2 min-w-0" data-testid="wallet-balance" aria-label={hidden ? tr("Balance hidden") : `${whole}${frac} ${main?.symbol ?? ''}`}>
-        <motion.span
-          key={hidden ? 'hidden' : `${whole}${frac}`}
-          initial={{ opacity: 0.4 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="font-semibold tracking-[-0.05em] tabular-nums leading-[1.05] text-[52px] sm:text-[60px] truncate"
-          style={{ color: INK }}
-          aria-hidden="true"
-        >
-          {hidden ? '••••' : whole}
-          {!hidden && frac ? <span style={{ color: '#a3a9b4' }}>{frac}</span> : null}
-        </motion.span>
-        {main ? <span className="text-[20px] font-semibold tracking-[-0.02em] shrink-0" style={{ color: '#a3a9b4' }} aria-hidden="true">{main.symbol}</span> : null}
-      </div>
-      {main && isTestToken(main.symbol) && (
-        <p className="mt-1 text-[13px] font-medium" style={{ color: INK_3 }} data-testid="test-token-note">
-          {TEST_TOKEN_NOTE}
-        </p>
-      )}
-
-      <p className="mt-2 inline-flex items-center gap-1.5 text-[13px] tabular-nums" style={{ color: INK_3 }} role="status" aria-live="polite">
-        <span className={`w-1.5 h-1.5 rounded-full ${refreshing ? 'bg-[#a3a9b4] animate-pulse motion-reduce:animate-none' : syncedAt ? 'bg-[#10b981]' : 'bg-[#d4d8de]'}`} aria-hidden="true" />
-        {refreshing ? tr("Syncing with Aztec…") : syncedAt ? tr("Synced at {toLocaleTimeString}", { toLocaleTimeString: new Date(syncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }) : tr("Not synced yet")}
-      </p>
+      <WalletCard
+        whole={whole}
+        frac={frac}
+        symbol={main?.symbol ?? ''}
+        hidden={hidden}
+        onToggleHidden={onToggleHidden}
+        refreshing={refreshing}
+        onRefresh={onRefresh}
+        synced={!!syncedAt}
+        status={refreshing ? tr("Syncing with Aztec…") : syncedAt ? tr("Synced at {toLocaleTimeString}", { toLocaleTimeString: new Date(syncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }) : tr("Not synced yet")}
+        aztecAddress={aztecAddress}
+        holder={holder}
+        verified={verified}
+        testNote={main && isTestToken(main.symbol) ? TEST_TOKEN_NOTE : null}
+        onCardRef={onCardRef}
+      />
 
       {main && main.publicUnits > 0n && (
-        <div className="mt-5 rounded-[20px] bg-[#f7f8fa] px-4 py-3.5">
+        <div className={`${materialClass} mt-5 rounded-[20px] px-4 py-3.5`}>
           <div className="flex items-center justify-between gap-3">
             <span className="min-w-0">
               <span className="block text-[15px] font-semibold tabular-nums" style={{ color: INK }}>

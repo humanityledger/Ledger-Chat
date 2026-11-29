@@ -5385,5 +5385,17 @@
  "Works with": "配合使用",
  "sign-up": "注册",
  "private swaps, from the wallet": "私密兑换，从钱包发起",
- "one proof": "一个证明"
+ "one proof": "一个证明",
+ "Aztec address copied": "已复制 Aztec 地址",
+ "Could not copy.": "无法复制。",
+ "Proved on this device": "已在此设备上证明",
+ "Aztec": "Aztec",
+ "Proved on this device. The network sees proofs, not this amount.": "已在此设备上证明。网络看到的是证明，而不是这个金额。",
+ "Pay {name}": "付款给 {name}",
+ "Your payment code": "你的付款码",
+ "Verified person · One person, one account": "已验证用户 · 一人一账户",
+ "Private payment on Aztec": "Aztec 上的私密付款",
+ "+{amount} {symbol} shielded": "+{amount} {symbol} 已转为私密",
+ "{amount} {symbol} unshielded": "{amount} {symbol} 已转为公开",
+ "Your verified name is shown here, not inside the code.": "你的已验证姓名显示在这里，而不在码中。"
 }
