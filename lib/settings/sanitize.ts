@@ -12,7 +12,7 @@ const ENUMS: Record<string, (v: unknown) => boolean> = {
 };
 
 /** Long enough for a downscaled avatar data URL; the route caps the body at 50 KB anyway. */
-const MAX_AVATAR_CHARS = 40_000;
+const MAX_AVATAR_CHARS = 48_000;
 const MAX_STRING_CHARS = 4_096;
 
 function safeRpcUrl(v: string): string | null {

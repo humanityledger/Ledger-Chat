@@ -6,12 +6,12 @@ export const messaging: DocPage = {
   label: "Messaging",
   title: "Messaging in Ledger Chat",
   summary: "How direct messages are encrypted, where your history is kept, and how to recognise a message that was not.",
-  keywords: ["chat", "messages", "dm", "direct message", "encryption", "e2ee", "end to end", "xmtp", "mls", "history", "fallback", "readable"],
-  updated: "2026-11-25",
+  keywords: ["chat", "messages", "dm", "direct message", "encryption", "e2ee", "end to end", "xmtp", "mls", "history", "fallback", "readable", "requests", "privacy shield", "articles", "notes"],
+  updated: "2026-11-29",
   blocks: [
     {
       t: "p",
-      text: "Direct messages in Ledger Chat are encrypted on your device before they are sent, and can only be decrypted on the devices of the people in the conversation. Encryption and delivery are handled by [XMTP](https://xmtp.org), an open messaging network built for wallet addresses.",
+      text: "Direct messages in Ledger Chat are encrypted on your device before they are sent, and can only be decrypted on the devices of the people in the conversation. Encryption and delivery are handled by [XMTP](https://xmtp.org), an open messaging network in which every identity is an Ethereum address; in Ledger Chat it is the address of your account.",
     },
     { t: "h2", text: "How a message is protected" },
     {
@@ -22,7 +22,7 @@ export const messaging: DocPage = {
       t: "ul",
       items: [
         "The text of a message, your replies and your reactions travel encrypted.",
-        "XMTP nodes store the encrypted data so a recipient who is offline can receive it later. At the time of writing, XMTP keeps it without a time limit.",
+        "XMTP nodes store the encrypted data so a recipient who is offline can receive it later. How long they keep it is decided by XMTP, not by us. XMTP is moving from a network run by XMTP Labs to [independent node operators](https://xmtp.org/decentralization).",
         "Neither XMTP nor Humanity Ledger holds the keys needed to read it.",
       ],
     },
@@ -49,7 +49,7 @@ export const messaging: DocPage = {
     { t: "h3", text: "One signature to sign in" },
     {
       t: "p",
-      text: "The local history is encrypted with its own key. Since 17 November 2026 that key is kept on your device, wrapped by a browser key that no script can read or export, so signing in takes one signature instead of two or three on every visit. A device that used the old method asks for that signature one last time. Where the browser cannot keep the key (a private window, some older browsers), Ledger Chat asks for the signature on each visit, as before.",
+      text: "The local history is encrypted with its own key. Since 17 November 2026 that key is kept on your device, wrapped by a browser key that no script can read or export, so signing in takes one signature instead of two or three on every visit. A device that used the old method asks for that signature one last time. Where the browser cannot keep the key (a private window, some older browsers), Ledger Chat asks for the signature on each visit, as before. In a passkey account the signature is made by your account key after one Face ID, fingerprint or Windows Hello check; in an older wallet account, by the wallet.",
     },
     {
       t: "hint",
@@ -94,10 +94,21 @@ export const messaging: DocPage = {
         "Read receipts, which you can turn off in settings.",
         "Clear chat empties a conversation on this device. The chat list shows nothing from before the clear.",
         "Saved messages for anything you want to keep.",
+        "**Private Notes**, a conversation with yourself pinned at the top of your chats. Its content is encrypted on this device and never sent over the network, so it does not follow you to another device.",
+        "**Articles**: long texts with headings, lists, quotes, code, formulas, tables and two or three columns, written from the composer (**+**, then **Article**) in a chat or a community, and sent as one end to end encrypted message of up to 240 KB.",
         "Message search across the history stored on your device.",
         "A message that could not be sent is marked **Not sent** with a **Retry** button, which sends the same text again.",
         "Ledger Chat is available in English, Spanish, Russian, German and Chinese. The language you choose applies to the chat and to the website.",
       ],
+    },
+    { t: "h2", text: "Message requests" },
+    {
+      t: "p",
+      text: "Every account belongs to one verified person. If you also want strangers kept at a distance, turn on **Privacy shield** in **Settings**, then **Privacy and security**. A first message or call from someone you have never talked to, never accepted and who did not use one of your invite links then waits in **Requests**: it is kept, but it does not ring and does not notify you until you accept it. Your existing contacts are never affected. The shield is off by default.",
+    },
+    {
+      t: "p",
+      text: "An invite link created in the same place works once. The person who uses it is accepted, so their first message reaches you directly. The shield is applied by your own app, because our server cannot read your messages; it does not stop anyone from writing to the XMTP network.",
     },
   ],
 };
@@ -146,8 +157,8 @@ export const communities: DocPage = {
   href: "/docs/communities",
   label: "Communities",
   summary: "Groups with channels, roles and invite links, and how their privacy differs from direct messages.",
-  keywords: ["community", "group", "channel", "server", "roles", "admin", "moderator", "invite", "posts", "members", "paid channel"],
-  updated: "2026-11-25",
+  keywords: ["community", "group", "channel", "server", "roles", "admin", "moderator", "invite", "posts", "members", "paid channel", "slow mode", "spam", "shared media", "restore"],
+  updated: "2026-11-29",
   blocks: [
     {
       t: "p",
@@ -158,10 +169,12 @@ export const communities: DocPage = {
       t: "ul",
       items: [
         "Create channels for different topics, including announcement channels where only some members can post.",
-        "Give members a role: owner, administrator, moderator or member. Each role has its own permissions.",
-        "Invite people with links that you can revoke at any time. Invite links are signed by our server, so they cannot be forged.",
-        "Post updates, run polls and share voice notes. Group calls are not available.",
-        "Report a post to the moderators.",
+        "Give members a role: owner, administrator, moderator or member. A role can act only on members ranked below it, and our server checks every change again.",
+        "Invite people with links and QR codes that you can revoke at any time, or ask new members to wait for approval. Invite links are signed by our server, so they cannot be forged.",
+        "Post text, photos, videos, files, voice notes of up to five minutes, GIFs, polls and articles. React to a post, reply with a quote, or forward it to a private chat.",
+        "Search posts, files, polls and authors, and browse **Shared media**. Both work on your device, over the posts it has already decrypted.",
+        "Pin posts, set slow mode and a spam filter, and report a post to the moderators.",
+        "Group calls are not available.",
       ],
     },
     { t: "h2", text: "Privacy in communities" },
@@ -186,6 +199,14 @@ export const communities: DocPage = {
     },
     {
       t: "p",
+      text: "Posts, reactions, replies, votes and pins travel inside the encrypted group like any other message in it, and our server sees none of them. For the same reason, posting rules, slow mode and the spam filter are applied by each member's app: a modified app could ignore them.",
+    },
+    {
+      t: "p",
+      text: "If the encrypted group behind a channel can no longer be reached by any device, for example because the only browser that held it was cleared, the owner or an administrator can **Restore the channel**. The app first checks that the old group is really unreachable, then creates a new group with every member and moves the channel to it.",
+    },
+    {
+      t: "p",
       text: "For every community our server also stores the list of members, their roles and the channels they belong to. This is what lets a community work the same way on every device.",
     },
   ],
@@ -197,7 +218,7 @@ export const calls: DocPage = {
   label: "Voice and video calls",
   summary: "How calls connect, how they are encrypted, and what they reveal about your network.",
   keywords: ["call", "voice", "video", "webrtc", "ip address", "turn", "stun", "relay", "group call", "microphone", "camera", "picture in picture", "pip"],
-  updated: "2026-11-25",
+  updated: "2026-11-29",
   blocks: [
     {
       t: "p",
@@ -213,8 +234,8 @@ export const calls: DocPage = {
       t: "steps",
       items: [
         { title: "Ringing", text: "The ring, the answer, a decline and a hang up travel as encrypted XMTP messages, so a call reaches the other person wherever they are in the app, without the conversation open." },
-        { title: "Signalling", text: "The two browsers exchange connection details through a PeerJS signalling server. It sees an identifier for each side and when the call is set up, not the audio or video." },
-        { title: "Finding a route", text: "Each browser asks a STUN server, operated by Google, for its public network address so the two can try to connect directly." },
+        { title: "Signalling", text: "The two browsers exchange connection details through our own signalling server, Ledger Relay, which speaks the PeerJS protocol. If it does not answer, the public PeerJS service is used instead, so the call still connects. Either one sees an identifier for each side and when the call is set up, not the audio or video." },
+        { title: "Finding a route", text: "Each browser asks a STUN server, operated by Google or Cloudflare, for its public network address so the two can try to connect directly." },
         { title: "Direct or relayed", text: "If a direct connection is not possible, for example on a mobile network or behind a strict company network, the call goes through a relay (a TURN server). Ledger Chat uses Cloudflare's TURN service, over UDP, TCP and TLS on port 443, with short lived credentials issued by our server for each call. The relay passes encrypted packets and cannot decode them." },
       ],
     },
@@ -223,6 +244,7 @@ export const calls: DocPage = {
       t: "ul",
       items: [
         "Answering takes one tap and opens the caller's conversation. A ring never changes the conversation you have open.",
+        "With **Privacy shield** on, a call from someone you have never talked to does not ring: it waits in **Requests**. See [Messaging](/docs/ledger-chat).",
         "On a computer the call is a card; on a phone it fills the screen.",
         "Hanging up or declining ends the call on both sides in every state, also while it is still connecting or reconnecting.",
         "Screen sharing is offered where the browser can capture a screen. Phone browsers that cannot say so and point to a computer.",
@@ -255,8 +277,8 @@ export const payments: DocPage = {
   href: "/docs/payments",
   label: "Payments in chat",
   summary: "Send tokens to the person you are talking to, from your own wallet, without leaving the conversation.",
-  keywords: ["pay", "payment", "send money", "transfer", "usdc", "usdt", "eth", "tokens", "wallet", "fees", "receipt", "qr"],
-  updated: "2026-11-25",
+  keywords: ["pay", "payment", "send money", "transfer", "usdc", "usdt", "eth", "tokens", "wallet", "fees", "receipt", "qr", "passkey"],
+  updated: "2026-11-29",
   blocks: [
     {
       t: "p",
@@ -300,13 +322,13 @@ export const payments: DocPage = {
     { t: "h3", text: "Passkeys" },
     {
       t: "p",
-      text: "You can open the private wallet with Face ID, Touch ID, Windows Hello or a security key instead of your Ethereum wallet. The passkey unlocks the same account: same address, same balance. Ledger Chat keeps only an encrypted copy of the account key that the passkey alone can open.",
+      text: "In an account created with a passkey, that passkey already opens the private wallet: there is nothing more to set up, and every device you add opens the same wallet. In an older account created with an Ethereum wallet, you can enrol a passkey in **Security** so that Face ID, Touch ID, Windows Hello or a security key opens the private wallet instead of the wallet. It unlocks the same account, with the same address and balance, and Ledger Chat keeps only an encrypted copy of the account key that this passkey alone can open.",
     },
     {
       t: "hint",
       tone: "warning",
       title: "A passkey can spend",
-      text: "Whoever holds an enrolled passkey can open the wallet and spend, exactly like whoever holds your Ethereum wallet. Add passkeys only on devices you control, and remove any you no longer control. If you lose both your Ethereum wallet and every passkey, nobody can open the account, Ledger Chat included.",
+      text: "Whoever can use one of your passkeys, or one of your devices while it is unlocked, can open the wallet and spend. Keep passkeys only on devices you control, and remove any you no longer control. If you lose every device and every passkey that opens the account (and, for an older account, its Ethereum wallet), nobody can open it, Ledger Chat included.",
     },
     { t: "h3", text: "Checking who you pay" },
     {

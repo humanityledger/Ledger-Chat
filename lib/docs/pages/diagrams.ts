@@ -232,7 +232,7 @@ export const diagramsSystem: DocPage = {
   else You decline
     P->>S: Declined
   end`,
-      "When a linked computer needs a wallet signature, the phone shows what it is for and signs only on approval. An answer cannot be replayed onto another request.",
+      "When a linked computer needs a signature by the account key, the phone shows what it is for and signs only on approval. An answer cannot be replayed onto another request.",
       "Signatures for a linked computer"),
     d(`flowchart LR
   Ph[Your phone]:::accent -->|lists and unlinks| Comp[Linked computers<br/>at most five]
@@ -300,12 +300,12 @@ export const diagramsMessaging: DocPage = {
       "The normal path. XMTP nodes store ciphertext; only the two devices can read it.",
       "A direct message"),
     d(`flowchart TB
-  W[Wallet signature] -->|authorises| I[Installation keys<br/>made in this browser]:::accent
+  W[Account key signature] -->|authorises| I[Installation keys<br/>made in this browser]:::accent
   I --> G[MLS group<br/>one per conversation]
   G --> E1[Epoch n]
   E1 -->|member or key update| E2[Epoch n plus 1]
   E2 --> FS[Forward secrecy and<br/>post-compromise security]:::ok`,
-      "Messaging Layer Security (RFC 9420). Each browser gets its own keys once the wallet authorises it, and the group key changes with every epoch.",
+      "Messaging Layer Security (RFC 9420). Each browser gets its own keys once your account key authorises it, and the group key changes with every epoch.",
       "Keys and epochs"),
     d(`flowchart TB
   A[Your device] -->|first| X[XMTP]
@@ -549,7 +549,7 @@ export const diagramsPayments: DocPage = {
     { t: "h2", text: "Fees", id: "fees" },
     d(`flowchart TB
   E[AZTEC on Ethereum] -->|one way| Portal[FeeJuicePortal]
-  Sec[Claim secret from<br/>the wallet signature] --> Claim
+  Sec[Claim secret from<br/>the account signature] --> Claim
   Portal --> Claim[Claim, in the transaction<br/>that deploys the account]
   Claim --> FJ[Fee Juice balance]
   FJ --> Fee[Pays every fee]
@@ -623,9 +623,9 @@ export const diagramsSecurity: DocPage = {
       "Nodes and networks"),
     d(`flowchart LR
   Dev[Someone with your<br/>unlocked device]:::danger -->|can| O[Open Ledger Chat,<br/>read browser storage]
-  Dev -.->|cannot| S[Sign in elsewhere<br/>without the wallet]:::ok
+  Dev -.->|cannot| S[Open the account elsewhere<br/>without your passkey]:::ok
   QR[Someone who tricks you<br/>into scanning their code]:::danger -->|can| Ask[Ask to be linked: the phone<br/>names the computer and asks you]
-  QR -.->|cannot| W[Get the wallet or any<br/>signature you do not approve]:::ok`,
+  QR -.->|cannot| W[Get the account key or any<br/>signature you do not approve]:::ok`,
       "Someone with your device in hand, or a phishing QR code.",
       "Devices and QR codes"),
     d(`flowchart LR

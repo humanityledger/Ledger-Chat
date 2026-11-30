@@ -7,11 +7,11 @@ export const brand: DocPage = {
   title: "Brand & Design System",
   summary: "The visual identity, typography, color palette, and interface standards governing Humanity Ledger and Ledger Chat.",
   keywords: ["brand", "typography", "design system", "colors", "logo", "identity", "screenshots", "press kit", "aztec logo", "live activities", "dynamic island", "ui guidelines"],
-  updated: "2026-11-13",
+  updated: "2026-11-29",
   blocks: [
     {
       t: "p",
-      text: "The Humanity Ledger brand embodies cryptographic rigor, institutional soberness, and uncompromising user sovereignty. Our visual system rejects frivolous ornamentation in favor of precision, high legibility, and architectural clarity.",
+      text: "The Humanity Ledger brand should read as careful and exact: an interface that people can trust with their identity and their money. The visual system favours legibility, precision and restraint over ornament.",
     },
     { t: "h2", text: "Design philosophy" },
     {
@@ -50,20 +50,25 @@ export const brand: DocPage = {
     { t: "h2", text: "Color palette" },
     {
       t: "p",
-      text: "The palette is calibrated for high contrast accessibility (WCAG AAA for text) in both stark light and sovereign dark modes.",
+      text: "The palette is chosen for high contrast, aiming at WCAG AAA for body text, in light and dark modes.",
     },
     {
       t: "table",
       head: ["Token Name", "Hex Value", "Role", "Description"],
       strongFirst: true,
       rows: [
-        ["--hl-onyx-primary", "#15171C", "Primary Text / Dark Surface", "Deep soot black anchoring text and sovereign navigation bars."],
+        ["--hl-onyx-primary", "#15171C", "Primary Text / Dark Surface", "Deep black for text and navigation bars."],
         ["--hl-aztec-violet", "#5200FF", "Cryptographic Accent", "Accent for proofs and verified states. Used sparingly, never for large surfaces."],
         ["--hl-slate-bg", "#F7F8FA", "Base Canvas (Light)", "Subtle cool tinted paper background avoiding clinical pure white fatigue."],
         ["--hl-border-subtle", "#E4E7EC", "Structural Borders", "Single pixel delineations separating cards and chat panels."],
         ["--hl-shield-emerald", "#10B981", "Private State / Success", "Unbroken end to end encryption indicator and confirmed proof state."],
         ["--hl-burn-vermilion", "#FF3B30", "Revocation / Timers", "Destructive actions, revoked payloads, and disappearing message intervals."],
       ],
+    },
+    { t: "h2", text: "Verified identity mark", id: "verified" },
+    {
+      t: "p",
+      text: "A gold tick next to a name means that the person verified their identity with ZKPassport, and that the name is their first given name and the initial of their surname, taken from the document. The app draws it only from our server's answer for that account. It is never used as decoration, never placed next to a name that has not been verified, and never used in marketing material in a way that suggests a particular person is verified. The gold seal, with its guilloché ring, accompanies verified identity in the app and on the identity pages of this documentation.",
     },
     { t: "h2", text: "Logo and mark", id: "logo" },
     {
@@ -79,7 +84,7 @@ export const brand: DocPage = {
         },
         {
           term: "Minimum Render Dimensions",
-          text: "Digital displays: 24px height. Print publications: 8mm height. Below these thresholds, legibility of the sovereign aperture degrades.",
+          text: "Digital displays: 24px height. Print publications: 8mm height. Below these sizes the map inside the mark is no longer legible.",
         },
         {
           term: "Unacceptable Variations",
@@ -110,7 +115,7 @@ export const brand: DocPage = {
     { t: "h2", text: "Ledger Chat screens", id: "screens" },
     {
       t: "p",
-      text: "Reference screens for the Ledger Chat redesign, for press, partners and anyone writing about the product. Each one downloads as a full resolution PNG. Names, messages and amounts in them are examples.",
+      text: "Reference screens for the Ledger Chat redesign, for press, partners and anyone writing about the product. Each one downloads as a full resolution PNG. Names, messages and amounts in them are examples. They date from November 2026, before verified names: the current app also shows the gold tick next to each verified name, and private payments on Aztec Alpha are in cUSDC rather than the test token shown here.",
     },
     { t: "h3", text: "Desktop" },
     {
@@ -147,7 +152,7 @@ export const brand: DocPage = {
           width: 2880,
           height: 1800,
           alt: "Ledger Chat on desktop: a community with channels, a live voice room, a pinned announcement and members",
-          caption: "Communities. Channels, voice rooms, announcements and member roles.",
+          caption: "Communities. Channels, announcements and member roles. The voice room in this concept is not available: communities have no calls.",
         },
       ],
     },
@@ -206,10 +211,15 @@ export const brand: DocPage = {
       t: "p",
       text: "Private payments in Ledger Chat settle on Aztec Network. We name it in text, \"Aztec Network\", with a link to [aztec.network](https://aztec.network). We do not reproduce the Aztec marks until we have Aztec's brand rules in writing for this use (decision D-1, 19/11/2026). Aztec Network is a trademark of its owner. Ledger Chat is not made, endorsed or operated by Aztec.",
     },
+    { t: "h2", text: "ZKPassport", id: "zkpassport" },
+    {
+      t: "p",
+      text: "Identity verification in Ledger Chat uses [ZKPassport](https://zkpassport.id), an open source protocol by Obsidion, which Aztec Labs acquired in May 2026. We name it with a link wherever we describe it. Ledger Chat is not made or operated by ZKPassport.",
+    },
     { t: "h2", text: "Mobile interface benchmarks" },
     {
       t: "p",
-      text: "Ledger Chat mobile interfaces are engineered against Signal and Apple Human Interface Guidelines: 44pt minimum touch targets, dynamic bottom safe area insets, fluid gesture dismissals, and seamless WalletConnect relay handshakes that never lock users out of their active Safari sessions.",
+      text: "Ledger Chat on phones follows the Apple Human Interface Guidelines and the conventions of Signal: touch targets of at least 44 points, safe areas at the top and bottom of the screen, gestures that close one layer at a time, and a sign in that returns to the same step after another app, such as ZKPassport, has been opened.",
     },
   ],
 };

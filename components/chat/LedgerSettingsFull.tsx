@@ -369,7 +369,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
   const { signMessageAsync } = useSignMessage();
   const { disconnect } = useDisconnect();
   const { data: balance } = useBalance({ address: (address || myAddress) as `0x${string}` });
-  const { settings, updateSetting } = useLedgerSettings(myAddress);
+  const { settings, updateSetting, isLoaded: settingsLoaded } = useLedgerSettings(myAddress);
   const push = usePushNotifications(myAddress);
   const [storageUsage, setStorageUsage] = useState<StorageUsage | null>(null);
   const [storageTick, setStorageTick] = useState(0);
@@ -444,9 +444,13 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
   // see them. A failed publish is reported, not hidden.
   const publishProfile = useCallback(async (patch: { displayName?: string; bio?: string; avatarUrl?: string }, okMsg: string) => {
     const r = await pushPublicProfile(myAddress, patch);
-    if (r.ok) toast.success(tr(okMsg));
-    else if (r.error === 'offline') toast.message(tr("{okMsg} on this device. It will be shared once you are back online.", { okMsg }));
+    if (r.ok) {
+      toast.success(tr(okMsg));
+      return r.avatarUrl;
+    }
+    if (r.error === 'offline') toast.message(tr("{okMsg} on this device. It will be shared once you are back online.", { okMsg }));
     else toast.error(tr("Saved on this device, but others cannot see it yet: {error}", { error: r.error }));
+    return undefined;
   }, [myAddress]);
 
   const handleAvatarChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -461,7 +465,13 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
     try { localStorage.setItem('ledger_avatar', dataUrl); } catch {}
     try { updateSetting('avatar_url', dataUrl); } catch {}
     window.dispatchEvent(new CustomEvent('ledger_settings_update', { detail: { avatarUrl: dataUrl } }));
-    await publishProfile({ avatarUrl: dataUrl }, 'Profile photo updated');
+    const storedUrl = await publishProfile({ avatarUrl: dataUrl }, 'Profile photo updated');
+    if (storedUrl && storedUrl !== dataUrl) {
+      setAvatarUrl(storedUrl);
+      try { localStorage.setItem('ledger_avatar', storedUrl); } catch {}
+      try { updateSetting('avatar_url', storedUrl); } catch {}
+      window.dispatchEvent(new CustomEvent('ledger_settings_update', { detail: { avatarUrl: storedUrl } }));
+    }
   }, [publishProfile, updateSetting]);
 
   const removeAvatar = useCallback(async () => {
@@ -493,14 +503,15 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
       setBio((settings as any)?.bio ?? localStorage.getItem('ledger_bio') ?? '');
       const syncedAvatar = (settings as any)?.avatar_url;
       const storedAvatar = localStorage.getItem('ledger_avatar') || '';
-      const resolvedAvatar = syncedAvatar || storedAvatar;
+      const resolvedAvatar = settingsLoaded && syncedAvatar !== undefined ? syncedAvatar : (syncedAvatar || storedAvatar);
       setAvatarUrl(resolvedAvatar);
-      if (syncedAvatar && !storedAvatar) {
-        localStorage.setItem('ledger_avatar', syncedAvatar);
+      if (settingsLoaded && typeof syncedAvatar === 'string' && syncedAvatar !== storedAvatar) {
+        if (syncedAvatar) localStorage.setItem('ledger_avatar', syncedAvatar);
+        else localStorage.removeItem('ledger_avatar');
         window.dispatchEvent(new CustomEvent('ledger_settings_update', { detail: { avatarUrl: syncedAvatar } }));
       }
     } catch {}
-  }, [myAddress, myName, (settings as any)?.displayName, (settings as any)?.bio, (settings as any)?.avatar_url]);
+  }, [myAddress, myName, settingsLoaded, (settings as any)?.displayName, (settings as any)?.bio, (settings as any)?.avatar_url]);
 
   const saveDisplayName = useCallback(async () => {
     const name = displayName.trim().slice(0, 50);

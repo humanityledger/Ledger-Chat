@@ -33,7 +33,16 @@ type AnyGroup = {
   members(): Promise<Array<{ inboxId: string }>>;
   send(content: string): Promise<string>;
   sync?(): Promise<unknown>;
+  messages?(opts?: { limit?: bigint | number }): Promise<any[]>;
 };
+
+export interface PulledSyncMessage {
+  id?: string;
+  conversationId: string;
+  senderInboxId?: string;
+  content?: unknown;
+  sentAtNs?: unknown;
+}
 
 /** True for a group that carries the reserved name, whatever its members. */
 export function hasSyncGroupName(conv: { name?: string } | null | undefined): boolean {
@@ -52,7 +61,7 @@ export class XmtpSyncChannel {
 
   /** Conversation ids of the sync groups currently in use. */
   isSyncConversation(conversationId: string | undefined | null): boolean {
-    return !!conversationId && this.ids.has(conversationId);
+    return !!conversationId && this.ids.has(String(conversationId).toLowerCase());
   }
 
   /** Find our sync group(s), creating one if none exists yet. */
@@ -64,21 +73,28 @@ export class XmtpSyncChannel {
       description: SYNC_GROUP_DESCRIPTION,
     }) as AnyGroup;
     this.groups = [created];
-    this.ids = new Set([created.id]);
+    this.ids = new Set([String(created.id).toLowerCase()]);
   }
 
   /** Re-scan for sync groups (another device may have created one). */
   async refresh(): Promise<void> {
     const self = this.selfInboxId;
     if (!self) return;
-    try { await this.client.conversations.sync(); } catch { /* offline: use local view */ }
-    const all = (await (this.client.conversations as any).listGroups()) as AnyGroup[];
+    const convs = this.client.conversations as any;
+    try {
+      if (typeof convs.syncAll === 'function') {
+        await convs.syncAll([0, 1]).catch(() => convs.sync?.());
+      } else {
+        await convs.sync?.();
+      }
+    } catch { /* offline: use local view */ }
+    const all = (await (convs.listGroups?.({ consentStates: [0, 1] })?.catch?.(() => convs.listGroups?.()) ?? convs.listGroups?.())) as AnyGroup[];
     const valid: AnyGroup[] = [];
-    for (const g of all) {
+    for (const g of all || []) {
       if (!hasSyncGroupName(g)) continue;
       try {
         const members = await g.members();
-        if (members.length > 0 && members.every(m => m.inboxId === self)) valid.push(g);
+        if (members.length > 0 && members.every(m => (m.inboxId || '').toLowerCase() === self.toLowerCase())) valid.push(g);
       } catch { /* skip groups we cannot inspect */ }
     }
     valid.sort((a, b) => {
@@ -88,13 +104,65 @@ export class XmtpSyncChannel {
     });
     // Keep the oldest few; more than that would only come from a bug.
     this.groups = valid.slice(0, 3);
-    this.ids = new Set(this.groups.map(g => g.id));
+    this.ids = new Set(this.groups.map(g => String(g.id).toLowerCase()));
+  }
+
+  /**
+   * Pull recent messages from every valid sync group, synced from the network,
+   * oldest first. Enables offline convergence when the other device closed.
+   */
+  async pullMessages(limit = 150): Promise<PulledSyncMessage[]> {
+    if (!this.groups.length) await this.refresh();
+    if (!this.groups.length) return [];
+    const out: PulledSyncMessage[] = [];
+    const seen = new Set<string>();
+    for (const g of this.groups) {
+      if (typeof g.sync === 'function') {
+        try { await g.sync(); } catch { /* offline: use local copy */ }
+      }
+      if (typeof g.messages !== 'function') continue;
+      let msgs: any[] = [];
+      try {
+        msgs = (await g.messages({ limit: BigInt(limit) })) ?? [];
+      } catch {
+        try { msgs = (await g.messages()) ?? []; } catch { msgs = []; }
+      }
+      for (const m of msgs) {
+        if (!m) continue;
+        const id = m.id ? String(m.id) : '';
+        if (id && seen.has(id)) continue;
+        if (id) seen.add(id);
+        out.push({
+          id: id || undefined,
+          conversationId: g.id,
+          senderInboxId: m.senderInboxId,
+          content: m.content,
+          sentAtNs: m.sentAtNs ?? m.sentAt,
+        });
+      }
+    }
+    out.sort((a, b) => {
+      try {
+        const ta = BigInt(a.sentAtNs ? String(a.sentAtNs) : '0');
+        const tb = BigInt(b.sentAtNs ? String(b.sentAtNs) : '0');
+        return ta < tb ? -1 : ta > tb ? 1 : 0;
+      } catch {
+        return Number(a.sentAtNs ?? 0) - Number(b.sentAtNs ?? 0);
+      }
+    });
+    return out;
   }
 
   /** Send one encoded message to every sync group. */
   async send(text: string): Promise<void> {
     if (!this.groups.length) await this.open();
-    const results = await Promise.allSettled(this.groups.map(g => g.send(text)));
+    let results = await Promise.allSettled(this.groups.map(g => g.send(text)));
+    if (results.every(r => r.status === 'rejected')) {
+      await this.refresh();
+      if (this.groups.length) {
+        results = await Promise.allSettled(this.groups.map(g => g.send(text)));
+      }
+    }
     if (results.every(r => r.status === 'rejected')) {
       throw (results[0] as PromiseRejectedResult).reason;
     }
@@ -104,7 +172,8 @@ export class XmtpSyncChannel {
    * Whether a streamed message should be applied: it must come from one of
    * our sync groups and from our own inbox.
    */
-  accepts(msg: { conversationId?: string; senderInboxId?: string }): boolean {
-    return this.isSyncConversation(msg.conversationId) && msg.senderInboxId === this.selfInboxId;
+  accepts(msg: { conversationId?: string; convoId?: string; conversation?: { id?: string }; senderInboxId?: string }): boolean {
+    const cid = msg.conversationId || msg.convoId || msg.conversation?.id;
+    return this.isSyncConversation(cid) && (msg.senderInboxId || '').toLowerCase() === this.selfInboxId.toLowerCase();
   }
 }

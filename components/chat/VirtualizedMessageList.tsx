@@ -74,9 +74,13 @@ const MemoizedMessageRow = React.memo(({
 }, (prev, next) =>
   prev.enter === next.enter &&
   prev.msg.id === next.msg.id &&
+  prev.msg.content === next.msg.content &&
+  prev.msg.edited === next.msg.edited &&
   prev.msg.status === next.msg.status &&
   prev.msg.failed === next.msg.failed &&
-  prev.msg.reactions === next.msg.reactions
+  prev.msg.reactions === next.msg.reactions &&
+  prev.msg.pollVotes === next.msg.pollVotes &&
+  prev.msg.burnAtNs === next.msg.burnAtNs
 );
 MemoizedMessageRow.displayName = 'MemoizedMessageRow';
 

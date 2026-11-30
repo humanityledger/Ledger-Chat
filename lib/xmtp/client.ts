@@ -1995,13 +1995,17 @@ export async function* streamMessages(client: Client, signal?: AbortSignal) {
   }
 }
 
-/** Async generator streaming newly joined/created XMTP groups in real time. */
-export async function* streamGroupCreations(client: Client, signal?: AbortSignal) {
+async function* _streamConversations(
+  client: Client,
+  method: 'streamGroups' | 'streamDms',
+  keep: (conv: any) => boolean,
+  signal?: AbortSignal,
+) {
   const convs = client?.conversations as any;
-  if (!convs || typeof convs.streamGroups !== 'function') return;
+  if (!convs || typeof convs[method] !== 'function') return;
   let streamResult: any;
   try {
-    streamResult = await convs.streamGroups();
+    streamResult = await convs[method]();
   } catch {
     return;
   }
@@ -2011,16 +2015,28 @@ export async function* streamGroupCreations(client: Client, signal?: AbortSignal
   };
   if (signal) signal.addEventListener('abort', onAbort);
   try {
-    for await (const group of streamResult) {
+    for await (const conv of streamResult) {
       if (signal?.aborted) break;
-      const gName = typeof (group as any)?.name === 'string' ? (group as any).name.trim() : '';
-      if (!group || gName === 'hl.device-sync.v1') continue;
-      yield group;
+      if (!conv || !keep(conv)) continue;
+      yield conv;
     }
   } finally {
     if (signal) signal.removeEventListener('abort', onAbort);
     try { if (typeof streamResult.return === 'function') streamResult.return(); } catch {}
   }
+}
+
+/** Async generator streaming newly joined/created XMTP groups in real time. */
+export function streamGroupCreations(client: Client, signal?: AbortSignal) {
+  return _streamConversations(client, 'streamGroups', (group) => {
+    const gName = typeof group?.name === 'string' ? group.name.trim() : '';
+    return gName !== 'hl.device-sync.v1';
+  }, signal);
+}
+
+/** Async generator streaming newly welcomed/created XMTP DMs in real time. */
+export function streamDmCreations(client: Client, signal?: AbortSignal) {
+  return _streamConversations(client, 'streamDms', () => true, signal);
 }
 
 /**
@@ -2103,8 +2119,43 @@ export async function recentDmMessagesFull(client: Client | null | undefined, pe
     const identifier: XmtpIdentifier = { identifier: await checksumAddress(peerAddress), identifierKind: 'Ethereum' };
     const dm = await (client.conversations as any).getDmByIdentifier?.(identifier);
     if (!dm || typeof dm.messages !== 'function') return [];
-    const list = await dm.messages({ limit: BigInt(limit) });
-    return Array.isArray(list) ? list : [];
+    const dms: any[] = [dm];
+    if (typeof dm.getDuplicateDms === 'function') {
+      try {
+        const dups = await dm.getDuplicateDms();
+        if (Array.isArray(dups)) dms.push(...dups);
+      } catch {}
+    }
+    const seen = new Map<string, any>();
+    for (const d of dms) {
+      if (!d) continue;
+      if (typeof d.sync === 'function') {
+        try { await d.sync(); } catch {}
+      }
+      if (typeof d.messages !== 'function') continue;
+      try {
+        const list = await d.messages({ limit: BigInt(limit) });
+        if (Array.isArray(list)) {
+          for (const m of list) {
+            if (!m) continue;
+            const mid = typeof m.id === 'string' && m.id ? m.id : `__noid_${seen.size}`;
+            if (!seen.has(mid)) seen.set(mid, m);
+          }
+        }
+      } catch {}
+    }
+    const toNs = (v: unknown): bigint => {
+      if (typeof v === 'bigint') return v;
+      if (typeof v === 'number' && Number.isFinite(v)) return BigInt(Math.trunc(v));
+      if (typeof v === 'string' && /^\d+$/.test(v)) return BigInt(v);
+      return 0n;
+    };
+    const sorted = [...seen.values()].sort((a, b) => {
+      const da = toNs(a?.sentAtNs);
+      const db = toNs(b?.sentAtNs);
+      return da < db ? -1 : da > db ? 1 : 0;
+    });
+    return sorted.length > limit ? sorted.slice(-limit) : sorted;
   } catch {
     return [];
   }

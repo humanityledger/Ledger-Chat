@@ -37,10 +37,15 @@ export async function downscaleAvatar(file: File, maxEdge = AVATAR_MAX_EDGE): Pr
   if (!ctx) return src;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, sx, sy, side, side, 0, 0, edge, edge);
-  return canvas.toDataURL('image/jpeg', 0.86);
+  // Keep data URL safely below the 40 KB settings/XMTP sync cap.
+  for (const q of [0.84, 0.72, 0.58, 0.44]) {
+    const out = canvas.toDataURL('image/jpeg', q);
+    if (out.length <= 36_000) return out;
+  }
+  return canvas.toDataURL('image/jpeg', 0.35);
 }
 
-export async function pushPublicProfile(walletAddress: string, patch: PublicProfilePatch): Promise<{ ok: boolean; error?: string }> {
+export async function pushPublicProfile(walletAddress: string, patch: PublicProfilePatch): Promise<{ ok: boolean; avatarUrl?: string; error?: string }> {
   try {
     const res = await fetch('/api/user/profile', {
       method: 'PUT',
@@ -48,7 +53,11 @@ export async function pushPublicProfile(walletAddress: string, patch: PublicProf
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ walletAddress, ...patch }),
     });
-    if (res.ok) return { ok: true };
+    if (res.ok) {
+      const body = await res.json().catch(() => null);
+      const avatarUrl = typeof body?.data?.avatarUrl === 'string' ? body.data.avatarUrl : undefined;
+      return { ok: true, avatarUrl };
+    }
     const body = await res.json().catch(() => ({}));
     return { ok: false, error: typeof body?.error === 'string' ? body.error : `HTTP ${res.status}` };
   } catch {

@@ -1,4 +1,4 @@
-import { vi } from 'vitest';
+import { vi, beforeEach } from 'vitest';
 import {
   applyOps, chunkOps, decodeMessage, encodeMessage, isValidOp, nextTime, wins,
   MAX_MESSAGE_BYTES, SYNC_PREFIX, type SyncOp,
@@ -219,5 +219,71 @@ describe('DeviceStateStore with a checksummed address', () => {
     expect(kv.getItem(`ledger_cleared_${checksummed}_${A}`)).toBe('1700000000000');
     // The sync state itself is keyed by the lowercase account.
     expect(kv.getItem(`hl_devsync_${checksummed.toLowerCase()}`)).not.toBeNull();
+  });
+});
+
+
+describe('30 Nov 2026 sync extensions', () => {
+  const GROUP_HEX = 'a'.repeat(32);
+  let pcKV: MemKV;
+
+  beforeEach(() => { pcKV = new MemKV(); });
+
+  it('validates 32-hex XMTP group IDs in key rules', () => {
+    expect(isValidOp([`muted:${GROUP_HEX}`, true, Date.now(), 'device01'])).toBe(true);
+    expect(isValidOp([`read:${GROUP_HEX}`, Date.now(), Date.now(), 'device01'])).toBe(true);
+    expect(isValidOp([`archived:${GROUP_HEX}`, true, Date.now(), 'device01'])).toBe(true);
+  });
+
+  it('validates wallpaper:<peer> ops', () => {
+    expect(isValidOp([`wallpaper:${A}`, 'gradient_sunset', Date.now(), 'device01'])).toBe(true);
+    expect(isValidOp([`wallpaper:${A}`, null, Date.now(), 'device01'])).toBe(true);
+    // Invalid wallpaper value: object
+    expect(isValidOp([`wallpaper:${A}`, { x: 1 } as any, Date.now(), 'device01'])).toBe(false);
+  });
+
+  it('validates delmsg:<msgId> ops', () => {
+    expect(isValidOp([`delmsg:msg_abc123`, 'global', Date.now(), 'device01'])).toBe(true);
+    expect(isValidOp([`delmsg:msg_abc123`, true, Date.now(), 'device01'])).toBe(true);
+    expect(isValidOp([`delmsg:msg_abc123`, null, Date.now(), 'device01'])).toBe(true);
+  });
+
+  it('allows pref:avatar_url values up to 48000 chars', () => {
+    const longUrl = 'data:image/jpeg;base64,' + 'A'.repeat(45_000);
+    expect(isValidOp([`pref:avatar_url`, longUrl, Date.now(), 'device01'])).toBe(true);
+    // Other pref: keys still capped at 2000
+    const tooLong = 'x'.repeat(2001);
+    expect(isValidOp([`pref:display_name`, tooLong, Date.now(), 'device01'])).toBe(false);
+  });
+
+  it('writes and reads wallpaper legacy keys via DeviceStateStore', () => {
+    const store = new DeviceStateStore(ME, 'pcdev1', pcKV);
+    store.set({ [`wallpaper:${A}`]: 'starry_night' });
+    const wallpapers = JSON.parse(pcKV.getItem('ledger_conv_wallpapers') || '{}');
+    expect(wallpapers[A]).toBe('starry_night');
+    // Setting to null removes it
+    store.set({ [`wallpaper:${A}`]: null });
+    const after = JSON.parse(pcKV.getItem('ledger_conv_wallpapers') || '{}');
+    expect(after[A]).toBeUndefined();
+  });
+
+  it('writes and reads delmsg legacy keys via DeviceStateStore', () => {
+    const store = new DeviceStateStore(ME, 'pcdev1', pcKV);
+    store.set({ [`delmsg:msg_xyz123`]: 'global' });
+    const raw = pcKV.getItem('hl_deleted_msg_global') || '';
+    expect(raw).toContain('msg_xyz123');
+  });
+
+  it('imports mixed-case archived/pinned from legacy localStorage', () => {
+    const checksummed = '0xAbCdEf' + '0'.repeat(34);
+    const kv = new MemKV();
+    // Legacy keys may be written with the checksummed address.
+    kv.setItem(`ledger_archived_${checksummed}`, JSON.stringify([A]));
+    kv.setItem(`ledger_pinned_${checksummed}`, JSON.stringify([B]));
+    const store = new DeviceStateStore(checksummed, 'device01', kv);
+    expect(store.get(`archived:${A}`)).toBe(true);
+    expect(store.get(`pinned:${B}`)).toBe(true);
+    // Also readable with the lowercase account.
+    expect(store.peersWhere('archived')).toContain(A);
   });
 });

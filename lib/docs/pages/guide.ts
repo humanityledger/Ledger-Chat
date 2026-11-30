@@ -36,7 +36,7 @@ export const guide: DocPage = {
     "iphone",
     "beginner",
   ],
-  updated: "2026-11-25",
+  updated: "2026-11-29",
   blocks: [
     {
       t: "p",

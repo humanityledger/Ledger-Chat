@@ -8,15 +8,25 @@ const A = '0x' + 'a'.repeat(40);
 type FakeGroup = {
   id: string; name?: string; createdAtNs?: bigint;
   memberIds: string[]; sent: string[];
+  storedMessages?: Array<{ id: string; content: string; senderInboxId: string; sentAtNs: bigint }>;
   members(): Promise<Array<{ inboxId: string }>>;
   send(t: string): Promise<string>;
+  sync?(): Promise<void>;
+  messages?(opts?: { limit?: bigint }): Promise<Array<{ id: string; content: string; senderInboxId: string; sentAtNs: bigint }>>;
 };
 
 function group(id: string, name: string | undefined, memberIds: string[], created = 1): FakeGroup {
   return {
-    id, name, createdAtNs: BigInt(created), memberIds, sent: [],
+    id, name, createdAtNs: BigInt(created), memberIds, sent: [], storedMessages: [],
     async members() { return this.memberIds.map(inboxId => ({ inboxId })); },
     async send(t: string) { this.sent.push(t); return 'msg-' + this.sent.length; },
+    async sync() {},
+    async messages(opts) {
+      const list = this.storedMessages ?? [];
+      if (!opts?.limit) return list;
+      const n = Number(opts.limit);
+      return list.slice(-n);
+    },
   };
 }
 
@@ -159,5 +169,79 @@ describe('runtime end to end (one page, a message from another device)', () => {
     // Ordinary chat text is not swallowed.
     expect(rt.handleDeviceSyncMessage({ content: 'hola', conversationId: 'dm-x', senderInboxId: 'inbox-attacker' })).toBe(false);
     rt.stopDeviceSync();
+  });
+
+  it('pulls missed sync messages on startup and syncDeviceSync even when peer device is offline', async () => {
+    vi.resetModules();
+    const rt = await import('@/lib/sync/runtime');
+    const me = '0x' + '4'.repeat(40);
+    const ours = group('g-pull', SYNC_GROUP_NAME, [SELF]);
+    const now = Date.now() + 5000;
+    ours.storedMessages = [
+      {
+        id: 'sync-msg-1',
+        content: encodeMessage({
+          k: 'ops',
+          from: 'phondev1',
+          ops: [
+            [`pinned:${A}`, true, now, 'phondev1'],
+            [`wallpaper:${A}`, 'ocean_blue', now + 1, 'phondev1'],
+          ],
+        }),
+        senderInboxId: SELF,
+        sentAtNs: BigInt(now) * 1_000_000n,
+      },
+    ];
+
+    await rt.startDeviceSync(fakeClient([ours]), me);
+    expect(rt.getSynced(me, `pinned:${A}`)).toBe(true);
+    expect(rt.getSynced(me, `wallpaper:${A}`)).toBe('ocean_blue');
+
+    // A later message arrives while asleep; syncDeviceSync() pulls it on resume.
+    ours.storedMessages.push({
+      id: 'sync-msg-2',
+      content: encodeMessage({
+        k: 'ops',
+        from: 'phondev1',
+        ops: [[`delmsg:msg_abc12345`, A, now + 20, 'phondev1']],
+      }),
+      senderInboxId: SELF,
+      sentAtNs: BigInt(now + 20) * 1_000_000n,
+    });
+    await rt.syncDeviceSync();
+    expect(rt.getSynced(me, 'delmsg:msg_abc12345')).toBe(A);
+    rt.stopDeviceSync();
+  });
+
+  it('re-answers an ask after cooldown when a peer device reloads', async () => {
+    vi.resetModules();
+    const origNow = Date.now;
+    let fakeNow = 1_750_000_000_000;
+    Date.now = () => fakeNow;
+    try {
+      const rt = await import('@/lib/sync/runtime');
+      const me = '0x' + '5'.repeat(40);
+      const ours = group('g-ask', SYNC_GROUP_NAME, [SELF]);
+      await rt.startDeviceSync(fakeClient([ours]), me);
+      rt.setSynced(me, { [`muted:${A}`]: true });
+      await new Promise(r => setTimeout(r, 20));
+      const before = ours.sent.length;
+
+      // Peer asks once -> we send a snapshot.
+      const askMsg = encodeMessage({ k: 'snap', from: 'reloaded1', ops: [], ask: true });
+      expect(rt.handleDeviceSyncMessage({ content: askMsg, conversationId: 'g-ask', senderInboxId: SELF })).toBe(true);
+      await new Promise(r => setTimeout(r, 20));
+      expect(ours.sent.length).toBeGreaterThan(before);
+      const afterFirst = ours.sent.length;
+
+      // Immediate duplicate ask (<5s) is debounced; >5s later (after reload) is answered.
+      fakeNow += 6_000;
+      rt.handleDeviceSyncMessage({ content: askMsg, conversationId: 'g-ask', senderInboxId: SELF });
+      await new Promise(r => setTimeout(r, 20));
+      expect(ours.sent.length).toBeGreaterThan(afterFirst);
+      rt.stopDeviceSync();
+    } finally {
+      Date.now = origNow;
+    }
   });
 });

@@ -23,6 +23,30 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-11-29",
+    title: "26 to 29 November 2026",
+    date: "2026-11-29",
+    changes: [
+      { kind: "security", text: "One person, one account: every account passes ZKPassport once, a proof made on your phone from the chip of your passport or ID card with a face match. Our server keeps two keyed fingerprints to refuse a second account, never the document." },
+      { kind: "new", text: "Accounts open with a passkey: Face ID, a fingerprint or Windows Hello. No wallet and no password. Accounts created with a wallet keep signing in with it from their own link." },
+      { kind: "new", text: "Your verified name, your first given name and the initial of your surname, appears with a gold tick on every screen that names you: chats, calls, status, contacts and communities." },
+      { kind: "new", text: "Add a device: a new phone or computer creates its own passkey, and a device that holds your account confirms it with a pairing code. A computer can also show a code in Settings, Linked devices, for your phone to scan." },
+      { kind: "new", text: "Articles: long texts with headings, tables, columns, code and formulas, sent as one end to end encrypted message." },
+      { kind: "new", text: "Privacy shield, off by default: first messages and calls from people you have never talked to wait in Requests, without ringing or notifying, until you accept them." },
+      { kind: "new", text: "Private Notes: a conversation with yourself, pinned first, kept encrypted on this device and never sent over the network." },
+      { kind: "improved", text: "Communities: voice notes, reactions, replies, forwarding, polls that can be closed, search on your device, Shared media, member profiles, join approval, slow mode and a spam filter." },
+      { kind: "improved", text: "On phones the app shows one screen at a time, and the back gesture closes one layer at a time." },
+      { kind: "improved", text: "The private wallet's Protocol tab no longer reports a mismatch when Aztec's nodes run 6.1.0 on the same network; the node's software version is shown as a note." },
+      { kind: "fixed", text: "After ZKPassport on a phone, sign in no longer stops while it waits for your computer: requests last fifteen minutes and reach a computer whose tab is hidden." },
+      { kind: "fixed", text: "For a few hours after the first release, the ZKPassport check answered every proof with an error. The server now loads the library correctly." },
+      { kind: "fixed", text: "An owner or administrator can restore a community channel whose encrypted group no device can reach any more." },
+      { kind: "fixed", text: "The chat list is always ordered by the latest message." },
+      { kind: "security", text: "Sign in limits count per device instead of per network address, so people who share a mobile network can no longer lock each other out." },
+      { kind: "security", text: "In communities a role acts only on members ranked below it: administrators can no longer demote or remove each other." },
+      { kind: "improved", text: "New versions are deployed without interrupting the service: the new version starts before the old one stops." },
+    ],
+  },
+  {
     id: "2026-11-25",
     title: "24 and 25 November 2026",
     date: "2026-11-25",
