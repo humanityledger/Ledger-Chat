@@ -1,7 +1,8 @@
 import { vault } from '@/lib/core/SecureVault';
 import { announceLocalSettingsChange } from '@/lib/sync/bus';
-import { registerRemoteSettingsSink } from '@/lib/sync/runtime';
+import { registerRemoteSettingsSink, setSynced } from '@/lib/sync/runtime';
 import { chatTextPx } from '@/lib/chat/textSize';
+import { sanitizeSyncedSettings } from '@/lib/settings/sanitize';
 
 /**
  * в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
@@ -36,25 +37,68 @@ type PXESubscriber = (settings: LedgerProtocolSettings) => void;
 //  SECTION 4: SETTINGS ENGINE CLASS
 // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
 
+const addrKey = (address: string): string => (address || '').trim().toLowerCase();
+
+function syncOwnProfileMirrors(accepted: Record<string, unknown>): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (typeof accepted.avatar_url === 'string') {
+      if (accepted.avatar_url) localStorage.setItem('ledger_avatar', accepted.avatar_url);
+      else localStorage.removeItem('ledger_avatar');
+      window.dispatchEvent(new CustomEvent('ledger_settings_update', { detail: { avatarUrl: accepted.avatar_url } }));
+    }
+    if (typeof accepted.displayName === 'string') {
+      if (accepted.displayName) localStorage.setItem('ledger_displayName', accepted.displayName);
+      else localStorage.removeItem('ledger_displayName');
+      window.dispatchEvent(new CustomEvent('ledger_settings_update', { detail: { displayName: accepted.displayName } }));
+    }
+    if (typeof accepted.bio === 'string') {
+      if (accepted.bio) localStorage.setItem('ledger_bio', accepted.bio);
+      else localStorage.removeItem('ledger_bio');
+    }
+  } catch { /* storage unavailable */ }
+}
+
 class SettingsEnginePXE {
-  /** Per-address in-memory cache for instant synchronous access */
+  /** Per-address (lowercase) in-memory cache for instant synchronous access */
   private cache: Record<string, LedgerProtocolSettings> = {};
+  /** Remote changes that arrived before mountNode finished. */
+  private pendingRemote: Record<string, Partial<LedgerProtocolSettings>> = {};
   /** Per-address React subscriber callbacks for reactive UI updates */
   private subscribers: Record<string, Set<PXESubscriber>> = {};
   /** Throttle async vault writes to prevent encryption storms */
   private writeDebounce: Record<string, ReturnType<typeof setTimeout>> = {};
+  /** Accounts with local changes not yet confirmed saved on the server. */
+  private dirtyAccounts = new Set<string>();
+  /** In-flight mount/refresh promises to avoid concurrent fetches racing. */
+  private mountInFlight = new Map<string, Promise<LedgerProtocolSettings>>();
+  private refreshInFlight = new Map<string, Promise<LedgerProtocolSettings | null>>();
   /** Track schema version to perform automatic field migrations */
   private readonly CURRENT_SCHEMA = 4;
 
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  // ═════════════════════════════════════════════════════════════════════════
   //  PUBLIC: mountNode — async boot for a user wallet address
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  // ═════════════════════════════════════════════════════════════════════════
 
   async mountNode(address: string): Promise<LedgerProtocolSettings> {
-    if (this.cache[address]) return this.cache[address];
+    const k = addrKey(address);
+    if (!k) return { ...DEFAULT_PXE_SETTINGS };
+    if (this.cache[k]) return this.cache[k];
+    const inflight = this.mountInFlight.get(k);
+    if (inflight) return inflight;
+    const p = this.doMount(address, k).finally(() => {
+      if (this.mountInFlight.get(k) === p) this.mountInFlight.delete(k);
+    });
+    this.mountInFlight.set(k, p);
+    return p;
+  }
 
+  private async doMount(rawAddress: string, k: string): Promise<LedgerProtocolSettings> {
     try {
-      let rawData = await vault.getItem(`pxe_settings_${address}`);
+      let rawData = await vault.getItem(`pxe_settings_${k}`);
+      if (!rawData && rawAddress && rawAddress !== k) {
+        rawData = await vault.getItem(`pxe_settings_${rawAddress}`);
+      }
       let parsed: Partial<LedgerProtocolSettings> | null = null;
 
       // 1. Fetch from Local Vault
@@ -67,19 +111,23 @@ class SettingsEnginePXE {
       }
 
       // 2. Fetch from Global Database (Decentralized Prisma Backend)
+      let serverNewer = false;
+      let serverTs = 0;
       if (typeof window !== 'undefined') {
         try {
           const res = await fetch('/api/chat/settings', {
             credentials: 'include',
+            cache: 'no-store',
           });
           if (res.ok) {
             const data = await res.json();
             if (data.settings && Object.keys(data.settings).length > 0) {
-              // Remote always wins if its last_synced_at is newer
-              if (!parsed || (data.settings.last_synced_at > (parsed.last_synced_at || 0))) {
+              serverTs = Number(data.settings.last_synced_at || 0);
+              const localTs = Number(parsed?.last_synced_at || 0);
+              if (!parsed || serverTs > localTs) {
                 parsed = data.settings;
-                // Save the newer remote state locally immediately
-                await vault.setItem(`pxe_settings_${address}`, JSON.stringify(parsed));
+                serverNewer = true;
+                await vault.setItem(`pxe_settings_${k}`, JSON.stringify(parsed));
               }
             }
           }
@@ -90,200 +138,311 @@ class SettingsEnginePXE {
 
       if (!parsed) {
         // First run — initialize defaults and persist
-        const fresh = { ...DEFAULT_PXE_SETTINGS, last_synced_at: Date.now() };
-        this.cache[address] = fresh;
-        await this.syncToPXE(address, fresh);
-        this.broadcast(address, fresh);
-        Object.entries(fresh).forEach(([k, v]) => this.applyDOMSideEffects(k as keyof LedgerProtocolSettings, v));
+        const pending = this.pendingRemote[k];
+        delete this.pendingRemote[k];
+        const fresh = { ...DEFAULT_PXE_SETTINGS, ...(pending || {}), last_synced_at: Date.now() };
+        this.cache[k] = fresh;
+        await this.syncToPXE(k, fresh);
+        this.broadcast(k, fresh);
+        if (pending) syncOwnProfileMirrors(pending as Record<string, unknown>);
+        Object.entries(fresh).forEach(([field, v]) => this.applyDOMSideEffects(field as keyof LedgerProtocolSettings, v));
         return fresh;
       }
 
-      // Schema migration: merge any new fields from DEFAULT_PXE_SETTINGS
-      const migrated = this.migrateSchema(parsed as LedgerProtocolSettings);
-      this.cache[address] = migrated;
-      this.broadcast(address, migrated);
-      Object.entries(migrated).forEach(([k, v]) => this.applyDOMSideEffects(k as keyof LedgerProtocolSettings, v));
+      // Schema migration: merge any new fields from DEFAULT_PXE_SETTINGS, then any pending remote ops
+      const pending = this.pendingRemote[k];
+      delete this.pendingRemote[k];
+      const migrated = this.migrateSchema({ ...parsed, ...(pending || {}) } as LedgerProtocolSettings);
+      this.cache[k] = migrated;
+      this.broadcast(k, migrated);
+      if (serverNewer || pending) syncOwnProfileMirrors(migrated as unknown as Record<string, unknown>);
+      Object.entries(migrated).forEach(([field, v]) => this.applyDOMSideEffects(field as keyof LedgerProtocolSettings, v));
+
+      // If local settings were newer than the server copy (e.g., modified offline), push them up.
+      if (!serverNewer && Number(migrated.last_synced_at || 0) > serverTs && typeof window !== 'undefined') {
+        void this.pushServer(k, migrated);
+      }
 
       return migrated;
     } catch (error) {
       console.error('[PXE ENGINE] Fatal mount error:', error);
       const fallback = { ...DEFAULT_PXE_SETTINGS };
-      this.cache[address] = fallback;
+      this.cache[k] = fallback;
       return fallback;
     }
   }
 
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  /**
+   * Re-checks the server for newer settings changed on another device (e.g. while this tab
+   * was closed, backgrounded, or offline). Safe to call on resume/focus/reconnect.
+   */
+  async refresh(address: string): Promise<LedgerProtocolSettings | null> {
+    const k = addrKey(address);
+    if (!k || typeof window === 'undefined') return null;
+    if (!this.cache[k]) return this.mountNode(k);
+    if (this.dirtyAccounts.has(k)) {
+      void this.pushServer(k, this.cache[k]);
+      return null;
+    }
+    const inflight = this.refreshInFlight.get(k);
+    if (inflight) return inflight;
+    const p = (async () => {
+      try {
+        const res = await fetch('/api/chat/settings', { credentials: 'include', cache: 'no-store' });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const remote = data?.settings;
+        if (!remote || typeof remote !== 'object' || Object.keys(remote).length === 0) return null;
+        if (this.dirtyAccounts.has(k)) return null;
+        const cur = this.cache[k];
+        const remoteTs = Number(remote.last_synced_at || 0);
+        const curTs = Number(cur?.last_synced_at || 0);
+        if (remoteTs <= curTs) return null;
+        const migrated = this.migrateSchema(remote as LedgerProtocolSettings);
+        const changed = (Object.keys(DEFAULT_PXE_SETTINGS) as Array<keyof LedgerProtocolSettings>).filter(
+          (field) => field !== 'last_synced_at' && field !== 'schema_version' && cur[field] !== migrated[field],
+        );
+        this.cache[k] = migrated;
+        await vault.setItem(`pxe_settings_${k}`, JSON.stringify(migrated)).catch(() => {});
+        if (changed.length) {
+          this.broadcast(k, migrated);
+          const patch: Record<string, unknown> = {};
+          for (const field of changed) {
+            patch[field] = migrated[field];
+            this.applyDOMSideEffects(field, migrated[field]);
+          }
+          syncOwnProfileMirrors(patch);
+        }
+        return migrated;
+      } catch {
+        return null;
+      }
+    })().finally(() => {
+      if (this.refreshInFlight.get(k) === p) this.refreshInFlight.delete(k);
+    });
+    this.refreshInFlight.set(k, p);
+    return p;
+  }
+
+  // ═════════════════════════════════════════════════════════════════════════
   //  PUBLIC: mutate — update a single setting field
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  // ═════════════════════════════════════════════════════════════════════════
 
   async mutate<K extends keyof LedgerProtocolSettings>(
     address: string,
     key: K,
     value: LedgerProtocolSettings[K]
   ): Promise<void> {
-    if (!this.cache[address]) {
-      await this.mountNode(address);
+    const k = addrKey(address);
+    if (!k) return;
+    if (!this.cache[k]) {
+      await this.mountNode(k);
     }
 
+    const syncAt = Math.max(Date.now(), (this.cache[k]?.last_synced_at || 0) + 1);
+    this.dirtyAccounts.add(k);
     // 1. Optimistic in-memory update (zero latency for UI)
-    this.cache[address] = { ...this.cache[address], [key]: value };
-    this.broadcast(address, this.cache[address]);
+    this.cache[k] = { ...this.cache[k], [key]: value, last_synced_at: syncAt };
+    this.broadcast(k, this.cache[k]);
     // Live to the account's other devices (lib/sync). Remote changes come
     // back through applyRemote(), which does not announce, so no echo loop.
-    announceLocalSettingsChange(address, { [key]: value });
+    if (value === null || ['string', 'number', 'boolean'].includes(typeof value)) {
+      setSynced(k, { [`pref:${String(key)}`]: value as string | number | boolean | null });
+    }
+    announceLocalSettingsChange(k, { [key]: value });
+    syncOwnProfileMirrors({ [key]: value });
 
     // 2. DOM side-effects for critical settings
     this.applyDOMSideEffects(key, value);
 
-    // 3. Debounced vault write (50ms window coalesces rapid mutations)
-    clearTimeout(this.writeDebounce[address]);
-    this.writeDebounce[address] = setTimeout(() => {
-      this.syncToPXE(address, this.cache[address]);
+    // 3. Debounced vault + server write (50ms window coalesces rapid mutations)
+    clearTimeout(this.writeDebounce[k]);
+    this.writeDebounce[k] = setTimeout(() => {
+      void this.syncToPXE(k, this.cache[k]);
     }, 50);
   }
 
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  // ═════════════════════════════════════════════════════════════════════════
   //  PUBLIC: mutateBatch — update multiple settings in one vault write
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  // ═════════════════════════════════════════════════════════════════════════
 
   async mutateBatch(
     address: string,
     mutations: Partial<LedgerProtocolSettings>
   ): Promise<void> {
-    if (!this.cache[address]) {
-      await this.mountNode(address);
+    const k = addrKey(address);
+    if (!k) return;
+    if (!this.cache[k]) {
+      await this.mountNode(k);
     }
 
-    this.cache[address] = { ...this.cache[address], ...mutations };
-    this.broadcast(address, this.cache[address]);
-    announceLocalSettingsChange(address, mutations as Record<string, unknown>);
+    const syncAt = Math.max(Date.now(), (this.cache[k]?.last_synced_at || 0) + 1);
+    this.dirtyAccounts.add(k);
+    this.cache[k] = { ...this.cache[k], ...mutations, last_synced_at: syncAt };
+    this.broadcast(k, this.cache[k]);
+    const syncChanges: Record<string, string | number | boolean | null> = {};
+    for (const [mKey, mVal] of Object.entries(mutations)) {
+      if (mVal === null || ['string', 'number', 'boolean'].includes(typeof mVal)) {
+        syncChanges[`pref:${mKey}`] = mVal as string | number | boolean | null;
+      }
+    }
+    if (Object.keys(syncChanges).length) setSynced(k, syncChanges);
+    announceLocalSettingsChange(k, mutations as Record<string, unknown>);
+    syncOwnProfileMirrors(mutations as Record<string, unknown>);
 
     for (const [key, value] of Object.entries(mutations)) {
       this.applyDOMSideEffects(key as keyof LedgerProtocolSettings, value);
     }
 
-    await this.syncToPXE(address, this.cache[address]);
+    await this.syncToPXE(k, this.cache[k]);
   }
 
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  // ═════════════════════════════════════════════════════════════════════════
   //  PUBLIC: applyRemote — settings changed on another of the user's devices
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  // ═════════════════════════════════════════════════════════════════════════
 
   /**
    * Apply settings that arrived over device sync. Only known fields whose
-   * type matches the default are taken. Written to the local vault only: the
-   * device that made the change already saved it to the server.
+   * type matches the default (and passes sanitizeSyncedSettings) are taken.
+   * Written to the local vault without inflating last_synced_at with this
+   * device's local clock (which could otherwise reject newer server copies).
    */
   applyRemote(account: string, changes: Record<string, unknown>): void {
-    const accepted: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(changes)) {
-      if (k === 'last_synced_at' || k === 'schema_version') continue;
-      if (!Object.prototype.hasOwnProperty.call(DEFAULT_PXE_SETTINGS, k)) continue;
-      const def = (DEFAULT_PXE_SETTINGS as any)[k];
-      if (def !== null && def !== undefined && typeof def !== typeof v) continue;
-      accepted[k] = v;
+    const k = addrKey(account);
+    if (!k) return;
+    const filtered: Record<string, unknown> = {};
+    for (const [field, v] of Object.entries(changes)) {
+      if (field === 'last_synced_at' || field === 'schema_version') continue;
+      if (!Object.prototype.hasOwnProperty.call(DEFAULT_PXE_SETTINGS, field)) continue;
+      filtered[field] = v;
     }
+    const accepted = sanitizeSyncedSettings(filtered);
     if (!Object.keys(accepted).length) return;
 
-    // The cache may be keyed by a checksummed or a lowercase address.
-    const targets = Object.keys(this.cache).filter(a => a.toLowerCase() === account.toLowerCase());
-    for (const address of targets) {
-      this.cache[address] = { ...this.cache[address], ...(accepted as Partial<LedgerProtocolSettings>) };
-      this.broadcast(address, this.cache[address]);
-      for (const [key, value] of Object.entries(accepted)) {
-        this.applyDOMSideEffects(key as keyof LedgerProtocolSettings, value);
-      }
-      const snapshot = { ...this.cache[address], last_synced_at: Date.now() };
-      Promise.resolve(vault.setItem(`pxe_settings_${address}`, JSON.stringify(snapshot))).catch(() => {});
+    if (!this.cache[k]) {
+      this.pendingRemote[k] = { ...(this.pendingRemote[k] || {}), ...(accepted as Partial<LedgerProtocolSettings>) };
+      syncOwnProfileMirrors(accepted);
+      return;
     }
+
+    this.cache[k] = { ...this.cache[k], ...(accepted as Partial<LedgerProtocolSettings>) };
+    this.broadcast(k, this.cache[k]);
+    syncOwnProfileMirrors(accepted);
+    for (const [key, value] of Object.entries(accepted)) {
+      this.applyDOMSideEffects(key as keyof LedgerProtocolSettings, value);
+    }
+    Promise.resolve(vault.setItem(`pxe_settings_${k}`, JSON.stringify(this.cache[k]))).catch(() => {});
   }
 
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  // ═════════════════════════════════════════════════════════════════════════
   //  PUBLIC: subscribe — wire a React component to live PXE updates
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  // ═════════════════════════════════════════════════════════════════════════
 
   subscribe(address: string, callback: PXESubscriber): () => void {
-    if (!this.subscribers[address]) {
-      this.subscribers[address] = new Set();
+    const k = addrKey(address);
+    if (!k) {
+      callback({ ...DEFAULT_PXE_SETTINGS });
+      return () => {};
     }
-    this.subscribers[address].add(callback);
+    if (!this.subscribers[k]) {
+      this.subscribers[k] = new Set();
+    }
+    this.subscribers[k].add(callback);
 
     // Immediately fire with current state
-    if (this.cache[address]) {
-      callback(this.cache[address]);
+    if (this.cache[k]) {
+      callback(this.cache[k]);
     } else {
-      this.mountNode(address).then(s => callback(s));
+      void this.mountNode(address).then(s => callback(s));
     }
 
     return () => {
-      this.subscribers[address]?.delete(callback);
+      this.subscribers[k]?.delete(callback);
     };
   }
 
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  // ═════════════════════════════════════════════════════════════════════════
   //  PUBLIC: get — synchronous read (call mountNode first in useEffect)
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  // ═════════════════════════════════════════════════════════════════════════
 
   get(address: string): LedgerProtocolSettings {
-    return this.cache[address] ?? { ...DEFAULT_PXE_SETTINGS };
+    return this.cache[addrKey(address)] ?? { ...DEFAULT_PXE_SETTINGS };
   }
 
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  // ═════════════════════════════════════════════════════════════════════════
   //  PUBLIC: purgeNode — wipe all settings for an address (nuclear option)
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  // ═════════════════════════════════════════════════════════════════════════
 
   async purgeNode(address: string): Promise<void> {
-    delete this.cache[address];
-    clearTimeout(this.writeDebounce[address]);
-    await vault.setItem(`pxe_settings_${address}`, '');
+    const k = addrKey(address);
+    if (!k) return;
+    delete this.cache[k];
+    delete this.pendingRemote[k];
+    this.dirtyAccounts.delete(k);
+    clearTimeout(this.writeDebounce[k]);
+    await vault.setItem(`pxe_settings_${k}`, '');
     const fresh = { ...DEFAULT_PXE_SETTINGS, last_synced_at: Date.now() };
-    this.cache[address] = fresh;
-    this.broadcast(address, fresh);
-    Object.entries(fresh).forEach(([k, v]) => this.applyDOMSideEffects(k as keyof LedgerProtocolSettings, v));
+    this.cache[k] = fresh;
+    this.broadcast(k, fresh);
+    Object.entries(fresh).forEach(([field, v]) => this.applyDOMSideEffects(field as keyof LedgerProtocolSettings, v));
   }
 
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  // ═════════════════════════════════════════════════════════════════════════
   //  PUBLIC: exportSettings — plain JSON dump for backup purposes
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  // ═════════════════════════════════════════════════════════════════════════
 
   exportSettings(address: string): string {
-    const s = this.cache[address] ?? DEFAULT_PXE_SETTINGS;
+    const s = this.cache[addrKey(address)] ?? DEFAULT_PXE_SETTINGS;
     return JSON.stringify(s, null, 2);
   }
 
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
-  //  PRIVATE: syncToPXE — AES-256-GCM encrypt + vault write
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  // ═════════════════════════════════════════════════════════════════════════
+  //  PRIVATE: syncToPXE — AES-256-GCM encrypt + vault + server write
+  // ═════════════════════════════════════════════════════════════════════════
 
-  private async syncToPXE(address: string, settings: LedgerProtocolSettings): Promise<void> {
+  private async pushServer(k: string, snapshot: LedgerProtocolSettings): Promise<void> {
     try {
-      const updated = { ...settings, last_synced_at: Date.now() };
+      const res = await fetch('/api/chat/settings', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ settings: snapshot }),
+      });
+      if (res.ok && this.cache[k]?.last_synced_at === snapshot.last_synced_at) {
+        this.dirtyAccounts.delete(k);
+      }
+    } catch (err) {
+      console.warn('[PXE ENGINE] Remote sync error:', err);
+    }
+  }
+
+  private async syncToPXE(k: string, settings: LedgerProtocolSettings): Promise<void> {
+    try {
+      const syncAt = Math.max(Date.now(), settings.last_synced_at || 0);
+      const updated = { ...settings, last_synced_at: syncAt };
+      if (this.cache[k] && (this.cache[k].last_synced_at || 0) <= syncAt) {
+        this.cache[k] = { ...this.cache[k], last_synced_at: syncAt };
+      }
       const payload = JSON.stringify(updated);
-      
+
       // 1. Local Encrypted Vault Backup
-      await vault.setItem(`pxe_settings_${address}`, payload);
+      await vault.setItem(`pxe_settings_${k}`, payload);
 
       // 2. Global Database Sync (Decentralized Prisma Backend)
       if (typeof window !== 'undefined') {
-        fetch('/api/chat/settings', {
-          method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ settings: updated })
-        }).catch(err => console.warn('[PXE ENGINE] Remote sync error:', err));
+        await this.pushServer(k, updated);
       }
     } catch (error) {
       console.error('[PXE ENGINE] Vault sync error:', error);
     }
   }
 
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  // ═════════════════════════════════════════════════════════════════════════
   //  PRIVATE: broadcast — notify all React subscribers
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  // ═════════════════════════════════════════════════════════════════════════
 
-  private broadcast(address: string, settings: LedgerProtocolSettings): void {
-    this.subscribers[address]?.forEach(cb => {
+  private broadcast(k: string, settings: LedgerProtocolSettings): void {
+    this.subscribers[k]?.forEach(cb => {
       try { cb(settings); } catch (e) { console.error('[PXE ENGINE] Subscriber error:', e); }
     });
   }

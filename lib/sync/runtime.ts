@@ -104,16 +104,23 @@ function forwardRemoteSettings(account: string, keys: string[]) {
 
 // ── Runtime (needs the XMTP client) ─────────────────────────────────────────
 
+const ANSWER_COOLDOWN_MS = 5_000;
+const SEEN_MSG_CAP = 1000;
+
 class SyncRuntime {
   readonly channel: XmtpSyncChannel;
   private pending: SyncOp[] = [];
   private flushTimer: ReturnType<typeof setTimeout> | null = null;
-  private answered = new Set<string>();
+  private answeredAt = new Map<string, number>();
+  private seenIds = new Set<string>();
   private stopped = false;
   private unsubSettings: () => void;
   private retryMs = 1000;
+  private syncInFlight: Promise<void> | null = null;
+  started = false;
+  startPromise: Promise<void> | null = null;
 
-  constructor(client: Client, readonly account: string, readonly store: DeviceStateStore) {
+  constructor(readonly client: Client, readonly account: string, readonly store: DeviceStateStore) {
     this.channel = new XmtpSyncChannel(client);
     this.unsubSettings = onLocalSettingsChange(({ account: acc, changes }) => {
       if (acc !== this.account) return;
@@ -127,16 +134,74 @@ class SyncRuntime {
     });
   }
 
+  private markSeen(id: string | undefined): boolean {
+    if (!id) return false;
+    if (this.seenIds.has(id)) return true;
+    this.seenIds.add(id);
+    if (this.seenIds.size > SEEN_MSG_CAP) {
+      const oldest = this.seenIds.values().next().value;
+      if (oldest !== undefined) this.seenIds.delete(oldest);
+    }
+    return false;
+  }
+
+  async ensureStarted(): Promise<void> {
+    if (this.started || this.stopped) return;
+    if (this.startPromise) return this.startPromise;
+    const p = this.start().finally(() => {
+      if (this.startPromise === p) this.startPromise = null;
+    });
+    this.startPromise = p;
+    return p;
+  }
+
   async start() {
     await this.channel.open();
     if (this.stopped) return;
+    await this.pull();
+    if (this.stopped) return;
     await this.sendSnapshot(true);
+    this.started = true;
+    if (this.pending.length) void this.flush();
   }
 
   stop() {
     this.stopped = true;
     this.unsubSettings();
     if (this.flushTimer) clearTimeout(this.flushTimer);
+  }
+
+  /** Pull missed sync ops/snapshots from XMTP sync groups (offline convergence). */
+  async pull(): Promise<void> {
+    if (this.stopped) return;
+    const msgs = await this.channel.pullMessages(150);
+    for (const msg of msgs) {
+      if (this.stopped) return;
+      if (this.markSeen(msg.id)) continue;
+      if (!this.channel.accepts(msg)) continue;
+      const m = decodeMessage(msg.content);
+      if (!m || m.from === this.store.deviceId) continue;
+      this.store.applyRemote(m.ops);
+    }
+  }
+
+  /** Refresh sync groups (when `full`), pull missed messages, and flush queued local ops. */
+  async syncNow(full = true): Promise<void> {
+    if (this.stopped) return;
+    if (this.syncInFlight) return this.syncInFlight;
+    const run = (async () => {
+      if (!this.started) {
+        await this.ensureStarted();
+        return;
+      }
+      if (full) await this.channel.refresh();
+      await this.pull();
+      if (this.pending.length) await this.flush();
+    })().finally(() => {
+      if (this.syncInFlight === run) this.syncInFlight = null;
+    });
+    this.syncInFlight = run;
+    return run;
   }
 
   queue(ops: SyncOp[]) {
@@ -173,35 +238,55 @@ class SyncRuntime {
     for (const t of texts) await this.channel.send(t);
   }
 
-  async handle(msg: { content?: unknown; conversationId?: string; senderInboxId?: string }): Promise<void> {
+  async handle(msg: { id?: string; content?: unknown; conversationId?: string; convoId?: string; conversation?: { id?: string }; senderInboxId?: string }): Promise<void> {
+    if (msg.id && this.markSeen(String(msg.id))) return;
     if (!this.channel.accepts(msg)) {
       // Possibly a sync group another of our devices created since we looked.
-      if (msg.senderInboxId !== this.channel.selfInboxId) return;
+      if ((msg.senderInboxId || '').toLowerCase() !== this.channel.selfInboxId.toLowerCase()) return;
       await this.channel.refresh();
       if (!this.channel.accepts(msg)) return;
     }
     const m = decodeMessage(msg.content);
     if (!m || m.from === this.store.deviceId) return; // malformed, or our own echo
     this.store.applyRemote(m.ops);
-    if (m.k === 'snap' && m.ask && !this.answered.has(m.from)) {
-      // A device just started: answer once with everything we know.
-      this.answered.add(m.from);
+    const now = Date.now();
+    const prevAnswer = this.answeredAt.get(m.from) ?? 0;
+    if (m.k === 'snap' && m.ask && now - prevAnswer > ANSWER_COOLDOWN_MS) {
+      // Answer a joining or reloaded device with our merged state (throttled to avoid ping-pong).
+      this.answeredAt.set(m.from, now);
       await this.sendSnapshot(false).catch(() => {});
     }
   }
 }
 
-/** Start device sync for an account once its XMTP client exists. Idempotent. */
+/** Start device sync for an account once its XMTP client exists. Idempotent, retries on failure or client rotation. */
 export async function startDeviceSync(client: Client, account: string): Promise<void> {
   const store = getDeviceStore(account);
   if (!store) return;
-  if (runtime && runtime.account === store.account) return;
+  if (runtime && runtime.account === store.account && runtime.client === client) {
+    try {
+      await runtime.ensureStarted();
+    } catch (e) {
+      console.warn('[device-sync] could not start; changes stay on this device until next sync', e);
+    }
+    return;
+  }
   runtime?.stop();
   runtime = new SyncRuntime(client, store.account, store);
   try {
-    await runtime.start();
+    await runtime.ensureStarted();
   } catch (e) {
-    console.warn('[device-sync] could not start; changes stay on this device until next start', e);
+    console.warn('[device-sync] could not start; changes stay on this device until next sync', e);
+  }
+}
+
+/** Pull missed device-sync messages and flush any queued local ops. Safe to call on resume/poll. */
+export async function syncDeviceSync(full = true): Promise<void> {
+  if (!runtime) return;
+  try {
+    await runtime.syncNow(full);
+  } catch (e) {
+    console.warn('[device-sync] syncNow failed', e);
   }
 }
 
@@ -214,7 +299,7 @@ export function stopDeviceSync(): void {
  * Give a streamed XMTP message to device sync. Returns true when it was a
  * device-sync message, which the caller must then skip (never render it).
  */
-export function handleDeviceSyncMessage(msg: { content?: unknown; conversationId?: string; senderInboxId?: string }): boolean {
+export function handleDeviceSyncMessage(msg: { id?: string; content?: unknown; conversationId?: string; convoId?: string; conversation?: { id?: string }; senderInboxId?: string }): boolean {
   if (!isSyncContent(msg.content)) return false;
   if (runtime) void runtime.handle(msg).catch(e => console.warn('[device-sync] apply failed', e));
   return true;

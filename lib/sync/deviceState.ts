@@ -185,18 +185,29 @@ export class DeviceStateStore {
       scan('ledger_muted_', p => add(`muted:${p}`, true));
       scan('ledger_locked_', p => add(`locked:${p}`, true));
       scan('ledger_disappearing_', (p, raw) => { if (raw && raw !== 'off') add(`disappearing:${p}`, raw); });
-      scan(`ledger_cleared_${this.legacyAccount}_`, (p, raw) => {
-        const n = parseInt(raw, 10);
-        if (Number.isFinite(n) && n > 0) add(`cleared:${p}`, n);
-      });
-      scan(`ledger_deleted_${this.legacyAccount}_`, (p, raw) => {
-        const n = parseInt(raw, 10);
-        if (Number.isFinite(n) && n > 0) add(`deleted:${p}`, n);
-      });
-      const archived = JSON.parse(this.kv.getItem(`ledger_archived_${this.legacyAccount}`) || '[]');
-      if (Array.isArray(archived)) for (const p of archived) if (typeof p === 'string') add(`archived:${p.toLowerCase()}`, true);
+      const accountSpellings = this.account === this.legacyAccount ? [this.legacyAccount] : [this.legacyAccount, this.account];
+      for (const acc of accountSpellings) {
+        scan(`ledger_cleared_${acc}_`, (p, raw) => {
+          const n = parseInt(raw, 10);
+          if (Number.isFinite(n) && n > 0) add(`cleared:${p}`, n);
+        });
+        scan(`ledger_deleted_${acc}_`, (p, raw) => {
+          const n = parseInt(raw, 10);
+          if (Number.isFinite(n) && n > 0) add(`deleted:${p}`, n);
+        });
+        const archived = JSON.parse(this.kv.getItem(`ledger_archived_${acc}`) || '[]');
+        if (Array.isArray(archived)) for (const p of archived) if (typeof p === 'string') add(`archived:${p.toLowerCase()}`, true);
+        const pinned = JSON.parse(this.kv.getItem(`ledger_pinned_${acc}`) || '[]');
+        if (Array.isArray(pinned)) for (const p of pinned) if (typeof p === 'string') add(`pinned:${p.toLowerCase()}`, true);
+      }
       const favs = JSON.parse(this.kv.getItem('ledger_favourites') || '[]');
       if (Array.isArray(favs)) for (const p of favs) if (typeof p === 'string') add(`fav:${p.toLowerCase()}`, true);
+      const wallpapers = JSON.parse(this.kv.getItem('ledger_conv_wallpapers') || '{}');
+      if (wallpapers && typeof wallpapers === 'object' && !Array.isArray(wallpapers)) {
+        for (const [p, wp] of Object.entries(wallpapers)) {
+          if (typeof wp === 'string' && wp) add(`wallpaper:${p.toLowerCase()}`, wp);
+        }
+      }
     } catch { /* malformed legacy data is skipped */ }
     // applyOps drops anything that does not validate (e.g. non-address keys).
     this.state = applyOps({}, ops).state;
@@ -208,6 +219,7 @@ export class DeviceStateStore {
   private writeLegacy(key: string) {
     const [ns, peer] = splitKey(key);
     const v = this.state[key]?.v ?? null;
+    const accountSpellings = this.account === this.legacyAccount ? [this.legacyAccount] : [this.legacyAccount, this.account];
     try {
       switch (ns) {
         case 'muted':
@@ -220,22 +232,60 @@ export class DeviceStateStore {
           else this.kv.removeItem(`ledger_disappearing_${peer}`);
           break;
         case 'cleared':
-          if (typeof v === 'number') this.kv.setItem(`ledger_cleared_${this.legacyAccount}_${peer}`, String(v));
-          else this.kv.removeItem(`ledger_cleared_${this.legacyAccount}_${peer}`);
+          for (const acc of accountSpellings) {
+            if (typeof v === 'number') this.kv.setItem(`ledger_cleared_${acc}_${peer}`, String(v));
+            else this.kv.removeItem(`ledger_cleared_${acc}_${peer}`);
+          }
           break;
         case 'deleted':
-          if (typeof v === 'number') this.kv.setItem(`ledger_deleted_${this.legacyAccount}_${peer}`, String(v));
-          else this.kv.removeItem(`ledger_deleted_${this.legacyAccount}_${peer}`);
+          for (const acc of accountSpellings) {
+            if (typeof v === 'number') this.kv.setItem(`ledger_deleted_${acc}_${peer}`, String(v));
+            else this.kv.removeItem(`ledger_deleted_${acc}_${peer}`);
+          }
           break;
-        case 'archived':
-          this.kv.setItem(`ledger_archived_${this.legacyAccount}`, JSON.stringify(this.peersWhere('archived')));
+        case 'archived': {
+          const val = JSON.stringify(this.peersWhere('archived'));
+          for (const acc of accountSpellings) this.kv.setItem(`ledger_archived_${acc}`, val);
           break;
+        }
         case 'fav':
           this.kv.setItem('ledger_favourites', JSON.stringify(this.peersWhere('fav')));
           break;
-        case 'pinned':
-          this.kv.setItem(`ledger_pinned_${this.legacyAccount}`, JSON.stringify(this.peersWhere('pinned')));
+        case 'pinned': {
+          const val = JSON.stringify(this.peersWhere('pinned'));
+          for (const acc of accountSpellings) this.kv.setItem(`ledger_pinned_${acc}`, val);
           break;
+        }
+        case 'wallpaper': {
+          let cur: Record<string, string> = {};
+          try {
+            const parsed = JSON.parse(this.kv.getItem('ledger_conv_wallpapers') || '{}');
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) cur = parsed;
+          } catch {}
+          if (typeof v === 'string' && v) cur[peer] = v;
+          else delete cur[peer];
+          this.kv.setItem('ledger_conv_wallpapers', JSON.stringify(cur));
+          break;
+        }
+        case 'delmsg': {
+          const scopes = typeof v === 'string' && v !== 'global' ? [v.toLowerCase(), 'global'] : ['global'];
+          if (v === true || typeof v === 'string') {
+            for (const scope of scopes) {
+              const sk = `hl_deleted_msg_${scope}`;
+              let arr: string[] = [];
+              try {
+                const parsed = JSON.parse(this.kv.getItem(sk) || '[]');
+                if (Array.isArray(parsed)) arr = parsed.filter((x): x is string => typeof x === 'string');
+              } catch {}
+              if (!arr.includes(peer)) {
+                arr.push(peer);
+                if (arr.length > 2000) arr.shift();
+                this.kv.setItem(sk, JSON.stringify(arr));
+              }
+            }
+          }
+          break;
+        }
       }
     } catch { /* storage unavailable */ }
   }

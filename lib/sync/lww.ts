@@ -35,8 +35,10 @@ export const SYNC_PREFIX = '__HLSYNC1__';
 export const MAX_MESSAGE_BYTES = 64 * 1024;
 export const MAX_OPS_PER_MESSAGE = 500;
 
-const PEER = '(?:0x[0-9a-f]{40}|[0-9a-f]{64})';
+const PEER = '(?:0x[0-9a-f]{40}|[0-9a-f]{64}|[0-9a-f]{32})';
 const DISAPPEARING = new Set(['off', '5s', '10s', '30s', '1m', '5m', '1h', '24h', '7d', '90d']);
+const WALLPAPER_ID = /^[a-z0-9][a-z0-9_-]{0,47}$/;
+const MSG_ID = '[A-Za-z0-9_.:-]{8,96}';
 
 /**
  * Every key that may be synced, and the value it may hold. Anything else in
@@ -46,6 +48,8 @@ const DISAPPEARING = new Set(['off', '5s', '10s', '30s', '1m', '5m', '1h', '24h'
 const KEY_RULES: Array<{ re: RegExp; ok: (v: SyncValue) => boolean }> = [
   { re: new RegExp(`^(muted|locked|archived|fav|pinned|blocked):${PEER}$`), ok: v => v === true || v === null },
   { re: new RegExp(`^disappearing:${PEER}$`), ok: v => v === null || (typeof v === 'string' && DISAPPEARING.has(v)) },
+  { re: new RegExp(`^wallpaper:${PEER}$`), ok: v => v === null || (typeof v === 'string' && WALLPAPER_ID.test(v)) },
+  { re: new RegExp(`^delmsg:${MSG_ID}$`), ok: v => v === null || v === true || (typeof v === 'string' && v.length > 0 && v.length <= 64) },
   { re: new RegExp(`^(cleared|deleted|read):${PEER}$`), ok: v => v === null || (typeof v === 'number' && Number.isFinite(v) && v >= 0) },
   // Chat settings; the field name is checked against the settings schema by the receiver.
   { re: /^pref:[a-z][a-z0-9_]{0,47}$/, ok: v => v === null || typeof v !== 'object' },
@@ -61,7 +65,8 @@ export function isValidOp(op: unknown): op is SyncOp {
   if (!isValidKey(k)) return false;
   if (typeof t !== 'number' || !Number.isFinite(t) || t <= 0) return false;
   if (typeof d !== 'string' || !/^[A-Za-z0-9_-]{6,64}$/.test(d)) return false;
-  if (typeof v === 'string' && v.length > 2000) return false;
+  const maxStr = k === 'pref:avatar_url' ? 48_000 : 2000;
+  if (typeof v === 'string' && v.length > maxStr) return false;
   const rule = KEY_RULES.find(r => r.re.test(k))!;
   return rule.ok(v as SyncValue);
 }

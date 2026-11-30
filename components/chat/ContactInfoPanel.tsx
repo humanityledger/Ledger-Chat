@@ -431,9 +431,11 @@ export function ContactInfoSections({
                   onClick={() => {
                     try {
                       const stored = JSON.parse(localStorage.getItem('ledger_conv_wallpapers') || '{}');
-                      stored[key] = opt.background;
+                      if (opt.id === 'default' || opt.background === 'default') delete stored[key];
+                      else stored[key] = opt.background;
                       localStorage.setItem('ledger_conv_wallpapers', JSON.stringify(stored));
-                      window.dispatchEvent(new CustomEvent('ledger_wallpaper_changed', { detail: { peer: key, bg: opt.background } }));
+                      window.dispatchEvent(new CustomEvent('ledger_wallpaper_changed', { detail: { peer: key, bg: opt.id === 'default' ? 'default' : opt.background } }));
+                      if (myAddress) setSynced(myAddress, { [`wallpaper:${key}`]: opt.id === 'default' ? null : opt.id });
                     } catch {}
                     setModal(null);
                     setToast(tr("Wallpaper updated for {displayName}", { displayName }));
