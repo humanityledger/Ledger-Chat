@@ -432,8 +432,16 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
   // The Appearance studio (theme, wallpaper, bubbles), opened on one of its tabs.
   const [studio, setStudio] = useState<AppearanceTab | null>(null);
   // Full-chat sticker moments, per device (components/chat/StickerSceneHost.tsx).
-  const [stickerFx, setStickerFx] = useState(true);
-  useEffect(() => { setStickerFx(stickerEffectsEnabled()); }, []);
+  const [stickerFx, setStickerFx] = useState(false);
+  useEffect(() => {
+    const synced = (settings as any)?.sticker_effects;
+    if (settingsLoaded && typeof synced === 'boolean') {
+      setStickerFx(synced);
+      setStickerEffectsEnabled(synced);
+    } else {
+      setStickerFx(stickerEffectsEnabled());
+    }
+  }, [settingsLoaded, (settings as any)?.sticker_effects]);
   const [copied, setCopied] = useState(false);
   // ── Profile Photo ──────────────────────────────────────────────────────────
   const [avatarUrl, setAvatarUrl] = useState<string>('');
@@ -510,8 +518,13 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
         else localStorage.removeItem('ledger_avatar');
         window.dispatchEvent(new CustomEvent('ledger_settings_update', { detail: { avatarUrl: syncedAvatar } }));
       }
+      const syncedZk = (settings as any)?.zk_handle;
+      if (settingsLoaded && typeof syncedZk === 'string' && syncedZk) {
+        setCurrentZkTag(syncedZk);
+        try { localStorage.setItem(`zkTag_${myAddress}`, syncedZk); } catch {}
+      }
     } catch {}
-  }, [myAddress, myName, settingsLoaded, (settings as any)?.displayName, (settings as any)?.bio, (settings as any)?.avatar_url]);
+  }, [myAddress, myName, settingsLoaded, (settings as any)?.displayName, (settings as any)?.bio, (settings as any)?.avatar_url, (settings as any)?.zk_handle]);
 
   const saveDisplayName = useCallback(async () => {
     const name = displayName.trim().slice(0, 50);
@@ -1251,7 +1264,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
           {activeTab === 'chat' && (
             <>
               <Group title={tr("Appearance and themes")}>
-                <LanguagePicker />
+                <LanguagePicker account={myAddress} />
                 <Row
                   icon={<Palette size={18} />}
                   label={tr("Color theme")}
@@ -1287,7 +1300,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   label={tr("Sticker effects")}
                   sublabel={tr("Stickers play a full-chat moment when they arrive (this device)")}
                   toggle={stickerFx}
-                  onToggle={v => { setStickerFx(v); setStickerEffectsEnabled(v); }}
+                  onToggle={v => { setStickerFx(v); setStickerEffectsEnabled(v); try { updateSetting('sticker_effects', v); } catch {} }}
                 />
               </Group>
 
@@ -1484,8 +1497,9 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                               toast.error(tr("Only lowercase letters, numbers, _ . - allowed"));
                               return;
                             }
-                            // Store locally (registerZkTag removed — was zk.money simulation)
+                            // Store locally & sync across devices
                             try { localStorage.setItem(`zkTag_${myAddress}`, fullTag); } catch {}
+                            try { updateSetting('zk_handle', fullTag); } catch {}
                             setCurrentZkTag(fullTag);
                             setEditingZkTag(false);
                             toast.success(tr("Saved on this device: {fullTag}. Not registered on Aztec.", { fullTag }));

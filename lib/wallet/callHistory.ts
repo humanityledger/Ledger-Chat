@@ -1,6 +1,8 @@
 // lib/wallet/callHistory.ts
 // Sovereign Local Call History - 100% Client Side, Zero-Knowledge
 
+import { syncLocal } from '@/lib/sync/syncBridge';
+
 export interface CallRecord {
   id: string;
   peerAddress: string;
@@ -53,16 +55,23 @@ export const saveCallRecord = (walletAddress: string, call: Omit<CallRecord, 'id
   if (history.length > 1000) history.pop();
 
   localStorage.setItem(getStorageKey(walletAddress), JSON.stringify(history));
-  
+  syncLocal(walletAddress, { [`callrec:${newCall.id}`]: JSON.stringify(newCall) });
+
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('ledger_calls_updated', { detail: { walletAddress, history } }));
   }
-  
+
   return newCall;
 };
 
 export const clearCallHistory = (walletAddress: string): void => {
+  const existing = getCallHistory(walletAddress);
   localStorage.removeItem(getStorageKey(walletAddress));
+  const tombstones: Record<string, null> = {};
+  for (const rec of existing) {
+    if (rec?.id) tombstones[`callrec:${rec.id}`] = null;
+  }
+  if (Object.keys(tombstones).length) syncLocal(walletAddress, tombstones);
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('ledger_calls_updated', { detail: { walletAddress, history: [] } }));
   }

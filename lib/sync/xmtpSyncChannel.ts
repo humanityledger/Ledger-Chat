@@ -30,7 +30,8 @@ type AnyGroup = {
   id: string;
   name?: string;
   createdAtNs?: bigint;
-  members(): Promise<Array<{ inboxId: string }>>;
+  members(): Promise<Array<{ inboxId: string; installationIds?: string[] }>>;
+  addMembers?(inboxIds: string[]): Promise<void>;
   send(content: string): Promise<string>;
   sync?(): Promise<unknown>;
   messages?(opts?: { limit?: bigint | number }): Promise<any[]>;
@@ -52,6 +53,9 @@ export function hasSyncGroupName(conv: { name?: string } | null | undefined): bo
 export class XmtpSyncChannel {
   private groups: AnyGroup[] = [];
   private ids = new Set<string>();
+  private knownInstallKey = '';
+  private createdForInstallKey = '';
+  private discoveredSinceLastCheck = false;
 
   constructor(private readonly client: Client) {}
 
@@ -64,22 +68,50 @@ export class XmtpSyncChannel {
     return !!conversationId && this.ids.has(String(conversationId).toLowerCase());
   }
 
-  /** Find our sync group(s), creating one if none exists yet. */
+  /** Returns true once when a prior refresh discovered new sync groups or new inbox installations. */
+  consumeDiscovery(): boolean {
+    const d = this.discoveredSinceLastCheck;
+    this.discoveredSinceLastCheck = false;
+    return d;
+  }
+
+  private async getSelfInstallations(): Promise<string[]> {
+    const prefs = (this.client as any).preferences;
+    if (!prefs || typeof prefs.inboxState !== 'function') return [];
+    try {
+      const state = await prefs.inboxState(true).catch(() => prefs.inboxState(false));
+      const raw = Array.isArray(state?.installations) ? state.installations : [];
+      return raw
+        .map((i: any) => String(i?.id || '').toLowerCase())
+        .filter(Boolean)
+        .sort();
+    } catch {
+      return [];
+    }
+  }
+
+  /** Find our sync group(s), creating one if none exists yet or if installations lack coverage. */
   async open(): Promise<void> {
     await this.refresh();
     if (this.groups.length) return;
+    const installs = await this.getSelfInstallations();
     const created = await (this.client.conversations as any).newGroup([], {
       name: SYNC_GROUP_NAME,
       description: SYNC_GROUP_DESCRIPTION,
     }) as AnyGroup;
     this.groups = [created];
     this.ids = new Set([String(created.id).toLowerCase()]);
+    if (installs.length) {
+      this.knownInstallKey = installs.join(',');
+      this.createdForInstallKey = this.knownInstallKey;
+    }
   }
 
-  /** Re-scan for sync groups (another device may have created one). */
+  /** Re-scan for sync groups (another device may have created one or registered a new installation). */
   async refresh(): Promise<void> {
     const self = this.selfInboxId;
     if (!self) return;
+    const prevIds = new Set(this.ids);
     const convs = this.client.conversations as any;
     try {
       if (typeof convs.syncAll === 'function') {
@@ -88,13 +120,35 @@ export class XmtpSyncChannel {
         await convs.sync?.();
       }
     } catch { /* offline: use local view */ }
+    const installs = await this.getSelfInstallations();
+    const installKey = installs.join(',');
+    const installsChanged = Boolean(installKey && this.knownInstallKey && installKey !== this.knownInstallKey);
+    if (installKey) this.knownInstallKey = installKey;
+
     const all = (await (convs.listGroups?.({ consentStates: [0, 1] })?.catch?.(() => convs.listGroups?.()) ?? convs.listGroups?.())) as AnyGroup[];
     const valid: AnyGroup[] = [];
+    let anyCoversAllInstalls = installs.length <= 1;
+    const memberInstallsOf = (members: Array<{ inboxId: string; installationIds?: string[] }>): Set<string> => {
+      const s = new Set<string>();
+      for (const m of members) {
+        if ((m.inboxId || '').toLowerCase() !== self.toLowerCase()) continue;
+        for (const iid of m.installationIds ?? []) s.add(String(iid).toLowerCase());
+      }
+      return s;
+    };
     for (const g of all || []) {
       if (!hasSyncGroupName(g)) continue;
       try {
         const members = await g.members();
-        if (members.length > 0 && members.every(m => (m.inboxId || '').toLowerCase() === self.toLowerCase())) valid.push(g);
+        if (members.length > 0 && members.every(m => (m.inboxId || '').toLowerCase() === self.toLowerCase())) {
+          valid.push(g);
+          if (!anyCoversAllInstalls) {
+            const covered = memberInstallsOf(members);
+            if (covered.size > 0 && installs.every(id => covered.has(id))) {
+              anyCoversAllInstalls = true;
+            }
+          }
+        }
       } catch { /* skip groups we cannot inspect */ }
     }
     valid.sort((a, b) => {
@@ -102,9 +156,43 @@ export class XmtpSyncChannel {
       const ta = a.createdAtNs ?? zero, tb = b.createdAtNs ?? zero;
       return ta < tb ? -1 : ta > tb ? 1 : a.id.localeCompare(b.id);
     });
+
+    // If a new device/installation joined this inbox after existing sync groups were created,
+    // older MLS epochs may not include its installation. Try adding our inbox to the newest
+    // sync group first, and if still un-covered, open one fresh sync group for all installations.
+    if (valid.length > 0 && !anyCoversAllInstalls && installs.length > 1) {
+      const newest = valid[valid.length - 1];
+      try {
+        await newest.addMembers?.([self]).catch(() => {});
+        await newest.sync?.().catch(() => {});
+        const updatedMembers = await newest.members();
+        const covered = memberInstallsOf(updatedMembers);
+        if (covered.size > 0 && installs.every(id => covered.has(id))) {
+          anyCoversAllInstalls = true;
+        }
+      } catch { /* fallback to fresh group below */ }
+
+      if (!anyCoversAllInstalls && this.createdForInstallKey !== installKey && typeof convs.newGroup === 'function') {
+        try {
+          const created = await convs.newGroup([], {
+            name: SYNC_GROUP_NAME,
+            description: SYNC_GROUP_DESCRIPTION,
+          }) as AnyGroup;
+          this.createdForInstallKey = installKey;
+          if (created?.id) valid.push(created);
+        } catch { /* best-effort; retry on next full refresh */ }
+      }
+    }
+
     // Keep the oldest few; more than that would only come from a bug.
-    this.groups = valid.slice(0, 3);
+    // Keep up to 8 valid sync groups (preserving both the 4 oldest canonical ones
+    // and the 4 newest so a newly opened installation never gets partitioned).
+    this.groups = valid.length <= 8 ? valid : [...valid.slice(0, 4), ...valid.slice(-4)];
     this.ids = new Set(this.groups.map(g => String(g.id).toLowerCase()));
+    const discoveredNewGroup = [...this.ids].some(id => !prevIds.has(id));
+    if (discoveredNewGroup || installsChanged) {
+      this.discoveredSinceLastCheck = true;
+    }
   }
 
   /**
@@ -123,9 +211,13 @@ export class XmtpSyncChannel {
       if (typeof g.messages !== 'function') continue;
       let msgs: any[] = [];
       try {
-        msgs = (await g.messages({ limit: BigInt(limit) })) ?? [];
+        // Direction 1 = Descending in @xmtp/wasm-bindings SortDirection so >150 msgs still returns newest first.
+        msgs = (await g.messages({ limit: BigInt(limit), direction: 1 } as any)) ?? [];
       } catch {
-        try { msgs = (await g.messages()) ?? []; } catch { msgs = []; }
+        try { msgs = (await g.messages({ limit: BigInt(limit) })) ?? []; }
+        catch {
+          try { msgs = (await g.messages()) ?? []; } catch { msgs = []; }
+        }
       }
       for (const m of msgs) {
         if (!m) continue;

@@ -8,6 +8,7 @@
  * Storage prefix `hl.g8.*` is new (spec §0: existing prefixes are untouched).
  */
 import { decideAdmission, type Admission } from '@/lib/g8/admission';
+import { syncLocal } from '@/lib/sync/syncBridge';
 
 export const QUARANTINE_EVENT = 'hl:g8-quarantine';
 const MAX = 500;
@@ -41,16 +42,21 @@ export function isQuarantined(owner: string, peer: string, s = store()): boolean
 export function listQuarantined(owner: string, s = store()): string[] { return read(owner, 'q', s); }
 export function quarantinePeer(owner: string, peer: string, s = store()): void {
   const p = peer.toLowerCase();
-  if (!isQuarantined(owner, p, s)) write(owner, 'q', [...read(owner, 'q', s), p], s);
+  if (!isQuarantined(owner, p, s)) {
+    write(owner, 'q', [...read(owner, 'q', s), p], s);
+    try { syncLocal(owner, { [`g8req:${p}`]: 'q' }); } catch {}
+  }
 }
 /** Accept: the peer becomes a normal contact; later messages ring and notify. */
 export function acceptRequest(owner: string, peer: string, s = store()): void {
   const p = peer.toLowerCase();
   write(owner, 'q', read(owner, 'q', s).filter(x => x !== p), s);
   write(owner, 'ok', [...read(owner, 'ok', s), p], s);
+  try { syncLocal(owner, { [`g8req:${p}`]: 'ok' }); } catch {}
 }
 /** Dismiss: removed from Requests without accepting (Block stays a separate action). */
 export function dismissRequest(owner: string, peer: string, s = store()): void {
   const p = peer.toLowerCase();
   write(owner, 'q', read(owner, 'q', s).filter(x => x !== p), s);
+  try { syncLocal(owner, { [`g8req:${p}`]: null }); } catch {}
 }

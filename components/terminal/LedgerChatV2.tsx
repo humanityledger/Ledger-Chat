@@ -752,6 +752,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       try {
         idleStorage.set(`ledger_saved_msgs_${address.toLowerCase()}`, () => JSON.stringify(next));
       } catch {}
+      // ── Sync saved-message toggle to other devices ──
+      try {
+        const saving = !exists;
+        setSynced(address, {
+          [`savedmsg:${msgId}`]: saving ? JSON.stringify({ id: msgId, content: lastMessageOf(msgContent), savedAt: Date.now() }) : null,
+        });
+      } catch {}
       return next;
     });
   }, [address]);
@@ -1071,9 +1078,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       const next = new Set(prev);
       if (on) next.add(k); else next.delete(k);
       try { localStorage.setItem('hl_secret_chats_v1', JSON.stringify([...next])); } catch { /* storage unavailable */ }
+      // ── Sync secret-chat toggle to other devices ──
+      if (address) {
+        try { setSynced(address, { [`secret:${k}`]: on ? true : null }); } catch {}
+      }
       return next;
     });
-  }, [activePeer]);
+  }, [activePeer, address]);
   const [showEncryptionInfo, setShowEncryptionInfo] = useState(false);
   const [showPollCreator, setShowPollCreator] = useState(false);
   const [showArticleEditor, setShowArticleEditor] = useState(false);
@@ -1843,6 +1854,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     // Reset pinned message
     setPinnedMessageId(null);
     try { localStorage.removeItem(`ledger_pinned_${peerLower}`); } catch {}
+    if (myAddr) { try { setSynced(myAddr, { [`pinmsg:${peerLower}`]: null }); } catch {} }
 
     // Clear sidebar conversation preview
     setConversations(prev => {
@@ -2279,6 +2291,119 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           chatDB.deleteMessages(delIdsList).catch(() => {});
         }
       }
+      // ── Pinned messages synced from another device ──
+      const pinKeys = keys.filter(k => k.startsWith('pinmsg:'));
+      if (pinKeys.length) {
+        for (const k of pinKeys) {
+          const peer = k.slice('pinmsg:'.length);
+          const val = store.get(k);
+          // Update localStorage so it persists across page reloads
+          if (typeof val === 'string' && val) {
+            try { localStorage.setItem(`ledger_pinned_${peer}`, val); } catch {}
+          } else {
+            try { localStorage.removeItem(`ledger_pinned_${peer}`); } catch {}
+          }
+          // If this is the active chat, update React state
+          if (activePeerRef.current?.toLowerCase() === peer) {
+            setPinnedMessageId(typeof val === 'string' && val ? val : null);
+          }
+        }
+      }
+      // ── Secret chats synced from another device ──
+      const secretKeys = keys.filter(k => k.startsWith('secret:'));
+      if (secretKeys.length) {
+        setSecretPeers(prev => {
+          const next = new Set(prev);
+          for (const k of secretKeys) {
+            const peer = k.slice('secret:'.length);
+            const val = store.get(k);
+            if (val === true) next.add(peer); else next.delete(peer);
+          }
+          try { localStorage.setItem('hl_secret_chats_v1', JSON.stringify([...next])); } catch {}
+          return next;
+        });
+      }
+      // ── Saved messages synced from another device ──
+      const savedKeys = keys.filter(k => k.startsWith('savedmsg:'));
+      if (savedKeys.length) {
+        setSavedMessages(prev => {
+          let next = [...prev];
+          for (const k of savedKeys) {
+            const msgId = k.slice('savedmsg:'.length);
+            const val = store.get(k);
+            if (typeof val === 'string' && val) {
+              // Add or update
+              try {
+                const parsed = JSON.parse(val);
+                const idx = next.findIndex(m => m.id === msgId);
+                if (idx >= 0) next[idx] = parsed;
+                else next = [parsed, ...next];
+              } catch {}
+            } else {
+              // Remove
+              next = next.filter(m => m.id !== msgId);
+            }
+          }
+          try { idleStorage.set(`ledger_saved_msgs_${me}`, () => JSON.stringify(next)); } catch {}
+          return next;
+        });
+      }
+      // ── Drafts synced from another device ──
+      const draftKeys = keys.filter(k => k.startsWith('draft:'));
+      if (draftKeys.length) {
+        for (const k of draftKeys) {
+          const peer = k.slice('draft:'.length);
+          const val = store.get(k);
+          const draftLsKey = `ledger_draft_${me}_${peer}`;
+          if (typeof val === 'string' && val) {
+            try { localStorage.setItem(draftLsKey, btoa(encodeURIComponent(val))); } catch {}
+          } else {
+            try { localStorage.removeItem(draftLsKey); } catch {}
+          }
+          // If this is the active peer and input is currently empty, surface the remote draft live.
+          if (activePeerRef.current?.toLowerCase() === peer) {
+            setInputText(cur => (cur ? cur : (typeof val === 'string' ? val : '')));
+          }
+        }
+      }
+
+      // ── Contacts, Call history, Scheduled meetings, Scheduled messages & Peer names ──
+      if (keys.some(k => k.startsWith('contact:'))) {
+        setLocalContacts(getLocalContacts(me));
+      }
+      if (keys.some(k => k.startsWith('callrec:'))) {
+        setCallHistoryList(getCallHistory(me));
+      }
+      if (keys.some(k => k.startsWith('meeting:'))) {
+        setMeetings(upcomingMeetings(loadMeetings(me)));
+      }
+      if (keys.some(k => k.startsWith('sched:'))) {
+        setScheduledList(loadScheduled(me));
+      }
+      const peerNameKeys = keys.filter(k => k.startsWith('peername:'));
+      if (peerNameKeys.length) {
+        setProfileNames(prev => {
+          const next = { ...prev };
+          let changed = false;
+          for (const k of peerNameKeys) {
+            const p = k.slice('peername:'.length);
+            try {
+              const raw = localStorage.getItem(`peer_profile_${p}`);
+              if (!raw) continue;
+              let resolved = raw;
+              try {
+                const parsed = JSON.parse(raw);
+                resolved = parsed?.displayName || parsed?.nickname || parsed?.name || parsed?.username || '';
+              } catch { /* raw plain display string */ }
+              if (resolved && next[p] !== resolved) {
+                next[p] = resolved;
+                changed = true;
+              }
+            } catch {}
+          }
+          return changed ? next : prev;
+        });
+      }
     };
     window.addEventListener(DEVICE_SYNC_EVENT, onSync);
     return () => window.removeEventListener(DEVICE_SYNC_EVENT, onSync);
@@ -2523,6 +2648,14 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     } else {
       localStorage.removeItem(draftKey);
     }
+
+    // ── Sync draft to other devices (debounced: fires on every inputText change,
+    // but setSynced merges and batches internally) ──
+    try {
+      setSynced(address, {
+        [`draft:${activePeer.toLowerCase()}`]: inputText.trim() ? inputText.slice(0, 4000) : null,
+      });
+    } catch {}
 
     // Typing is signalled end-to-end over XMTP (`__TYPING__`, see the input's
     // onChange). The old server telemetry wrote to Redis on every keystroke
@@ -4864,10 +4997,17 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       const wantFullSync = forceFullSyncRef.current || runIndex === 0 || runIndex % 3 === 0;
       forceFullSyncRef.current = false;
       const isTabVisible = typeof document === 'undefined' || document.visibilityState !== 'hidden';
-      if (wantFullSync || isTabVisible) {
-        syncDeviceSync(wantFullSync).catch(() => {});
+      // Device sync runs with full=true on EVERY visible-tab poll so ALL
+      // per-chat state (archived, wallpapers, read marks, mute, lock, pins,
+      // favourites, drafts, deleted messages, Private Notes, G8, contacts,
+      // call history, scheduled, meetings, saved messages, blocks, settings
+      // toggles) converge within one poll cycle (~10 s) across all devices.
+      if (isTabVisible) {
+        syncDeviceSync(true).catch(() => {});
+      } else if (wantFullSync) {
+        syncDeviceSync(true).catch(() => {});
       }
-      if (wantFullSync && effectiveAddress && effectiveAddress !== '0x0') {
+      if (isTabVisible && effectiveAddress && effectiveAddress !== '0x0') {
         pxeEngine.refresh(effectiveAddress).catch(() => {});
       }
       try {
@@ -5139,10 +5279,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             pendingMissedRef.current.set(p, prevSince !== undefined ? Math.min(prevSince, sinceMs) : sinceMs);
           }
           pendingMissedRef.current.delete(activeNow);
+          // Process up to 20 missed-message peers per poll (was 8) so ALL background
+          // conversations sync promptly, not just a rotating subset.
           const missedPeers = [...pendingMissedRef.current.entries()]
             .filter(([p]) => p !== activeNow && nowMs - (missedFetchAtRef.current.get(p) ?? 0) > 10_000)
             .sort((a, b) => (missedFetchAtRef.current.get(a[0]) ?? 0) - (missedFetchAtRef.current.get(b[0]) ?? 0))
-            .slice(0, 8);
+            .slice(0, 20);
           for (const [peer, sinceMs] of missedPeers) {
             if (cancelled) break;
             missedFetchAtRef.current.set(peer, nowMs);
@@ -5229,6 +5371,34 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   const readTs = address ? Number(getSynced(address, `read:${gid}`) || 0) : 0;
                   const isFromPeer = latest ? String(latest.senderInboxId ?? '').toLowerCase() !== myInboxId : false;
                   const isActive = activePeerRef.current?.toLowerCase() === gid;
+                  // Persist group messages to IndexedDB so opening the group
+                  // shows messages immediately, mirroring the DM scan behaviour.
+                  if (surviving.length > 0) {
+                    const groupRecs = surviving.map((m: any) => {
+                      let content = contentText(m);
+                      let burnAtNs: number | undefined;
+                      const msgMs = toMs(m.sentAtNs ?? m.sentAt ?? m.sent);
+                      if (content.startsWith('__BURN_')) {
+                        const parts = content.split('__::');
+                        if (parts.length >= 2) {
+                          burnAtNs = msgMs + parseInt(parts[0].replace('__BURN_', ''), 10) * 1000;
+                          content = parts.slice(1).join('__::');
+                        }
+                      }
+                      return createChatMessageRecord({
+                        id: m.id,
+                        conversationId: `dm-${gid}`,
+                        senderAddress: String(m.senderInboxId ?? '').toLowerCase() === myInboxId ? (address || '').toLowerCase() : '',
+                        senderInboxId: m.senderInboxId ?? '',
+                        content,
+                        sentAtNs: msgMs,
+                        status: 'delivered',
+                        burnAtNs,
+                      });
+                    }).filter((r: any) => !r.burnAtNs || r.burnAtNs > Date.now());
+                    if (groupRecs.length > 0) chatDB.saveMessages(groupRecs).catch(() => {});
+                  }
+                  chatDB.saveConversation({ peerAddress: gid, lastAt: latestMs }).catch(() => {});
                   groupAdds.push({
                     peerAddress: gid,
                     lastMessage: latestLabel,
@@ -5249,6 +5419,29 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     const readTs = address ? Number(getSynced(address, `read:${gid}`) || 0) : 0;
                     const isActive = activePeerRef.current?.toLowerCase() === gid;
                     const bumpUnread = isFromPeer && !isActive && readTs < msgMs;
+                    // Persist the latest group message to IndexedDB for visible groups too,
+                    // so multi-device convergence works for group chats.
+                    let grpContent = rawC;
+                    let grpBurnAtNs: number | undefined;
+                    if (grpContent.startsWith('__BURN_')) {
+                      const parts = grpContent.split('__::');
+                      if (parts.length >= 2) {
+                        grpBurnAtNs = msgMs + parseInt(parts[0].replace('__BURN_', ''), 10) * 1000;
+                        grpContent = parts.slice(1).join('__::');
+                      }
+                    }
+                    if (!grpBurnAtNs || grpBurnAtNs > Date.now()) {
+                      chatDB.saveMessages([createChatMessageRecord({
+                        id: m.id,
+                        conversationId: `dm-${gid}`,
+                        senderAddress: isFromPeer ? '' : (address || '').toLowerCase(),
+                        senderInboxId: m.senderInboxId ?? '',
+                        content: grpContent,
+                        sentAtNs: msgMs,
+                        status: 'delivered',
+                        burnAtNs: grpBurnAtNs,
+                      })]).catch(() => {});
+                    }
                     groupUpdates.set(gid, {
                       lastMessage: lastMessageOf(rawC).slice(0, 80),
                       lastAt: new Date(msgMs),
@@ -5391,6 +5584,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                      if (pollPinUpdate) localStorage.setItem(`ledger_pinned_${peerNowAtStart.toLowerCase()}`, pollPinUpdate);
                      else localStorage.removeItem(`ledger_pinned_${peerNowAtStart.toLowerCase()}`);
                    } catch {}
+                   if (address) { try { setSynced(address, { [`pinmsg:${peerNowAtStart.toLowerCase()}`]: pollPinUpdate || null }); } catch {} }
                  }
                  const hasSignalUpdates =
                    pollEdits.size > 0 || pollRevokes.size > 0 ||
@@ -5546,6 +5740,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       // Force a full sync on resume so messages missed during sleep/offline arrive immediately.
       forceFullSyncRef.current = true;
       syncCount = 0;
+      // Immediately sync all XMTP conversations so cross-device messages land:
+      (async () => {
+        try {
+          const convsAny = client.conversations as any;
+          await convsAny.syncAll?.([0, 1]).catch(() => convsAny.sync?.());
+        } catch {}
+      })();
       syncGlobal();
       // Also pull device-sync state (archived, pinned, wallpapers, etc.) and
       // server-side settings so the other device's changes arrive immediately.
@@ -5561,7 +5762,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     // safety net for a stream that dropped. Every 10 s in the foreground (was
     // 4 s) and every 60 s in the background (was 30 s).
     let lastHiddenSync = 0;
-    const pollJitterMs = 10_000 + Math.floor(Math.random() * 3000);
+    const pollJitterMs = 8_000 + Math.floor(Math.random() * 2000);
     const globalPoll = setInterval(() => {
       if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
         if (Date.now() - lastHiddenSync < 60_000) return;
@@ -5596,7 +5797,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             if (pLower === (address || '').toLowerCase() || blockedPeersRef.current.has(pLower)) continue;
             convIdToPeer.current.set(String(d.id), pLower);
             if (typeof d.sync === 'function') await d.sync().catch(() => {});
-            const rawMsgs: any[] = typeof d.messages === 'function' ? ((await d.messages({ limit: BigInt(15) }).catch(() => [])) || []) : [];
+            const rawMsgs: any[] = typeof d.messages === 'function' ? ((await d.messages({ limit: BigInt(15), direction: 1 } as any).catch(() => d.messages({ limit: BigInt(15) }).catch(() => []))) || []) : [];
+            // direction:1 returns newest first; sort ascending for filter/display.
+            if (rawMsgs.length > 1) rawMsgs.sort((a: any, b: any) => { try { const da = BigInt(a?.sentAtNs ?? 0), db = BigInt(b?.sentAtNs ?? 0); return da < db ? -1 : da > db ? 1 : 0; } catch { return 0; } });
             const myInboxLower = selfIdNow.toLowerCase();
             const delAt = deletedAtMs(pLower, [effectiveAddress, address]);
             const clearAt = clearedAtMs(pLower, [effectiveAddress, address]);
@@ -6064,6 +6267,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 const emoji = parts.slice(1).join('__::');
                 const sender = msg.senderInboxId || 'unknown';
                 
+                // Update in-memory state for active chat
                 setMessages(prev => prev.map(m => {
                   if (m.id === targetId) {
                     const reactions = m.reactions || {};
@@ -6074,6 +6278,16 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   }
                   return m;
                 }));
+                // Also persist reaction to chatDB for background chats
+                chatDB.getMessage(targetId).then(dbMsg => {
+                  if (dbMsg) {
+                    const reactions = dbMsg.reactions || {};
+                    const users = reactions[emoji] || [];
+                    if (!users.includes(sender)) {
+                      chatDB.saveMessages([{ ...dbMsg, reactions: { ...reactions, [emoji]: [...users, sender] } }]).catch(() => {});
+                    }
+                  }
+                }).catch(() => {});
               }
               continue; // Skip rendering this as a chat bubble
             }
@@ -6123,6 +6337,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               const pId = content.replace('__PIN__', '');
               if (msgConvPeer && msgConvPeer !== 'unknown') {
                 localStorage.setItem(`ledger_pinned_${msgConvPeer.toLowerCase()}`, pId);
+                if (address) { try { setSynced(address, { [`pinmsg:${msgConvPeer.toLowerCase()}`]: pId }); } catch {} }
                 if (activePeerRef.current?.toLowerCase() === msgConvPeer.toLowerCase()) {
                   setPinnedMessageId(pId);
                 }
@@ -6132,6 +6347,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             if (typeof content === 'string' && content.startsWith('__UNPIN__')) {
               if (msgConvPeer && msgConvPeer !== 'unknown') {
                 localStorage.removeItem(`ledger_pinned_${msgConvPeer.toLowerCase()}`);
+                if (address) { try { setSynced(address, { [`pinmsg:${msgConvPeer.toLowerCase()}`]: null }); } catch {} }
                 if (activePeerRef.current?.toLowerCase() === msgConvPeer.toLowerCase()) {
                   setPinnedMessageId(null);
                 }
@@ -6141,10 +6357,21 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             if (typeof content === 'string' && content.startsWith('__REVOKE__')) {
               const revokeId = content.replace('__REVOKE__', '');
               // Only the message's own author can delete it for everyone (lib/chat/message-authority.ts).
-              if (mayRevoke(messagesRef.current.find((m: any) => m.id === revokeId), msg.senderInboxId)) {
-                markRevoked(revokeId);
-                setMessages(prev => prev.filter(m => m.id !== revokeId));
-                chatDB.deleteMessages([revokeId]).catch(() => {});
+              const inMemTarget = messagesRef.current.find((m: any) => m.id === revokeId);
+              if (inMemTarget) {
+                if (mayRevoke(inMemTarget, msg.senderInboxId)) {
+                  markRevoked(revokeId);
+                  setMessages(prev => prev.filter(m => m.id !== revokeId));
+                  chatDB.deleteMessages([revokeId]).catch(() => {});
+                }
+              } else {
+                // Background chat: check chatDB for the target message
+                chatDB.getMessage(revokeId).then(dbMsg => {
+                  if (dbMsg && mayRevoke(dbMsg, msg.senderInboxId)) {
+                    markRevoked(revokeId);
+                    chatDB.deleteMessages([revokeId]).catch(() => {});
+                  }
+                }).catch(() => {});
               }
               continue;
             }
@@ -6182,12 +6409,21 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 const targetMsg = messagesRef.current.find((m: any) => m.id === editTargetId);
                 const editAt = sentAtMs(msg.sentAtNs ?? msg.sentAt) ?? Date.now();
                 // Only the author, within 24 hours (lib/chat/message-authority.ts).
-                if (mayEdit(targetMsg, msg.senderInboxId, editAt)) {
-                  const updatedMsg = { ...targetMsg, content: editNewContent, edited: true };
-                  setMessages(prev => prev.map(m =>
-                    m.id === editTargetId ? { ...m, content: editNewContent, edited: true } : m
-                  ));
-                  chatDB.saveMessages([updatedMsg]).catch(() => {});
+                if (targetMsg) {
+                  if (mayEdit(targetMsg, msg.senderInboxId, editAt)) {
+                    const updatedMsg = { ...targetMsg, content: editNewContent, edited: true };
+                    setMessages(prev => prev.map(m =>
+                      m.id === editTargetId ? { ...m, content: editNewContent, edited: true } : m
+                    ));
+                    chatDB.saveMessages([updatedMsg]).catch(() => {});
+                  }
+                } else {
+                  // Background chat: check chatDB for the target message
+                  chatDB.getMessage(editTargetId).then(dbMsg => {
+                    if (dbMsg && mayEdit(dbMsg, msg.senderInboxId, editAt)) {
+                      chatDB.saveMessages([{ ...dbMsg, content: editNewContent, edited: true }]).catch(() => {});
+                    }
+                  }).catch(() => {});
                 }
               }
               continue;
@@ -6718,7 +6954,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           console.warn('[ChatDB] Failed to load local cache', dbErr);
         }
 
-        // [2] Fetch fresh from XMTP network
+        // [2] Force a conversation sync first so messages sent from the other
+        // device (phone ↔ PC) are available locally before the read.
+        try {
+          const convsAny = client.conversations as any;
+          await convsAny.syncAll?.([0, 1]).catch(() => convsAny.sync?.());
+        } catch {}
+        // [3] Fetch fresh from XMTP network
         let raw = await getMessages(client, activePeer);
         if (cancelled) return;
         // Right after sign-in XMTP is still syncing its groups, and the first
@@ -7024,12 +7266,14 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           setPinnedMessageId(latestPinnedId);
           if (activePeer) {
             try { localStorage.setItem(`ledger_pinned_${activePeer.toLowerCase()}`, latestPinnedId); } catch {}
+            if (address) { try { setSynced(address, { [`pinmsg:${activePeer.toLowerCase()}`]: latestPinnedId }); } catch {} }
           }
         } else if (sawPinSignal && latestPinnedId === null) {
           // __UNPIN__ was the last pin signal — clear pinned state.
           setPinnedMessageId(null);
           if (activePeer) {
             try { localStorage.removeItem(`ledger_pinned_${activePeer.toLowerCase()}`); } catch {}
+            if (address) { try { setSynced(address, { [`pinmsg:${activePeer.toLowerCase()}`]: null }); } catch {} }
           }
         }
 
@@ -7141,12 +7385,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     fetchHistorical(true);
 
     // Fallback for the open conversation's history. The stream and the global
-    // sync already cover it; this catches anything both missed. 30 s + jitter, visible
-    // tabs only (was 12 s, always).
+    // sync already cover it; this catches anything both missed. 15 s + jitter, visible
+    // tabs only (was 30 s). The tighter interval ensures cross-device messages
+    // from phone ↔ PC converge within one cycle.
     const pollId = setInterval(() => {
       if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       fetchHistorical(false);
-    }, 30_000 + Math.floor(Math.random() * 4000));
+    }, 15_000 + Math.floor(Math.random() * 3000));
 
     const fetchFriendRequests = async () => {
       if (!address) return;
@@ -7372,9 +7617,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       const pId = content.replace('__PIN__', '');
       setPinnedMessageId(pId);
       if (activePeer) localStorage.setItem(`ledger_pinned_${activePeer.toLowerCase()}`, pId);
+      if (address && activePeer) { try { setSynced(address, { [`pinmsg:${activePeer.toLowerCase()}`]: pId }); } catch {} }
     } else if (content.startsWith('__UNPIN__')) {
       setPinnedMessageId(null);
       if (activePeer) localStorage.removeItem(`ledger_pinned_${activePeer.toLowerCase()}`);
+      if (address && activePeer) { try { setSynced(address, { [`pinmsg:${activePeer.toLowerCase()}`]: null }); } catch {} }
     }
 
     // Native client-side slash commands (/me, /shrug, /code, /table, /urgent, /clear, /online, /away, /dnd)
@@ -8990,6 +9237,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     const oldPin = pinnedMessageId;
                     setPinnedMessageId(null);
                     if (activePeer) localStorage.removeItem(`ledger_pinned_${activePeer.toLowerCase()}`);
+                    if (address && activePeer) { try { setSynced(address, { [`pinmsg:${activePeer.toLowerCase()}`]: null }); } catch {} }
                     executeSend(`__UNPIN__${oldPin}`);
                   }}
                   className="icon-btn w-8 h-8 rounded-full hover:bg-[#eff1f4] flex items-center justify-center text-[#475061] transition-colors"
@@ -10234,10 +10482,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                    if (pinnedMessageId === contextMenu.id) {
                      setPinnedMessageId(null);
                      if (activePeer) localStorage.removeItem(`ledger_pinned_${activePeer.toLowerCase()}`);
+                     if (address && activePeer) { try { setSynced(address, { [`pinmsg:${activePeer.toLowerCase()}`]: null }); } catch {} }
                      executeSend(`__UNPIN__${contextMenu.id}`);
                    } else {
                      setPinnedMessageId(contextMenu.id);
                      if (activePeer) localStorage.setItem(`ledger_pinned_${activePeer.toLowerCase()}`, contextMenu.id);
+                     if (address && activePeer) { try { setSynced(address, { [`pinmsg:${activePeer.toLowerCase()}`]: contextMenu.id }); } catch {} }
                      executeSend(`__PIN__${contextMenu.id}`);
                    }
                    setContextMenu(null);

@@ -89,6 +89,21 @@ export class ChatDatabase {
     });
   }
 
+  async getMessage(id: string): Promise<any | null> {
+    if (!id) return null;
+    if (!this.db) await this.init();
+    if (!this.db) return null;
+    return new Promise((resolve) => {
+      try {
+        const req = this.db!.transaction(['messages'], 'readonly').objectStore('messages').get(id);
+        req.onsuccess = () => resolve(req.result ?? null);
+        req.onerror = () => resolve(null);
+      } catch {
+        resolve(null);
+      }
+    });
+  }
+
   async saveMessage(myAddress: string, peerAddress: string, msg: any): Promise<void> {
     const peerLower = (peerAddress || '').toLowerCase();
     const formatted = {

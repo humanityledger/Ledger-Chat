@@ -12,7 +12,7 @@ export function useLedgerSettings(address: string) {
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    if (!address) return;
+    if (!address || address === '0x0') return;
     return pxeEngine.subscribe(address, (next) => {
       setSettings(next);
       setIsLoaded(true);

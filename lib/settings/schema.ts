@@ -131,7 +131,7 @@ export interface LedgerProtocolSettings {
   //  LANGUAGE & LOCALE
   // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
   /** UI language code */
-  language: 'en' | 'es' | 'fr' | 'de' | 'jp' | 'cn';
+  language: 'en' | 'es' | 'ru' | 'de' | 'zh' | 'fr' | 'jp' | 'cn';
   /** Time display format */
   time_format: '12h' | '24h';
   /** Date display format */
@@ -247,6 +247,8 @@ export interface LedgerProtocolSettings {
   payment_confirmations?: boolean;
   show_balances?: boolean;
   default_token?: string;
+  sticker_effects?: boolean;
+  zk_handle?: string;
   chat_background_custom_url?: string;
   chat_font?: string;
   font_size?: string | number;
@@ -373,6 +375,9 @@ export const DEFAULT_PXE_SETTINGS: LedgerProtocolSettings = {
   // Metadata
   last_synced_at: 0,
   schema_version: 4,
+
+  sticker_effects: false,
+  zk_handle: '',
 };
 
 /** Every key the server keeps for an account (derived, never hand-listed). */

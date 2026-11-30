@@ -288,6 +288,7 @@ export function ContactInfoSections({
     setLockChat(v);
     syncFlag('locked', v);
     try { if (v) localStorage.setItem('ledger_locked_' + key, '1'); else localStorage.removeItem('ledger_locked_' + key); } catch {}
+    if (myAddress) { try { setSynced(myAddress, { [`locked:${key}`]: v ? true : null }); } catch {} }
     setToast(v ? tr("Chat locked. Opening it asks for your PIN") : tr("Chat unlocked"));
   };
 

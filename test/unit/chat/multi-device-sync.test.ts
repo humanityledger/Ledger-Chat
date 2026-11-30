@@ -18,7 +18,7 @@ describe('multi-device sync', () => {
     // so they are retried on the next poll instead of being dropped once curMs advances.
     expect(src).toContain('pendingMissedRef.current.set(p,');
     expect(src).toMatch(/nowMs - \(missedFetchAtRef\.current\.get\(p\) \?\? 0\) > 10_000\)/);
-    expect(src).toMatch(/\.slice\(0, 8\)/);
+    expect(src).toMatch(/\.slice\(0, 20\)/);
     expect(src).toMatch(/const raw = await recentDmMessagesFull\(client, peer, 30\);[\s\S]{0,3600}chatDB\.saveMessages/);
   });
 

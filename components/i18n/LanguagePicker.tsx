@@ -7,16 +7,25 @@
 import React from 'react';
 import { Languages } from 'lucide-react';
 import { LOCALES, LOCALE_NAMES, setLocale, useLocale, useT, type Locale } from '@/lib/i18n/client';
+import { pxeEngine } from '@/lib/wallet/SettingsEnginePXE';
 
-export function LanguagePicker({ variant = 'row' }: { variant?: 'row' | 'compact' }) {
+export function LanguagePicker({ variant = 'row', account }: { variant?: 'row' | 'compact'; account?: string }) {
   const t = useT();
   const locale = useLocale();
+  const handleSelect = async (next: Locale) => {
+    const acct = account || pxeEngine.getActiveAccount();
+    if (acct) {
+      await pxeEngine.mutate(acct, 'language', next).catch(() => {});
+      await pxeEngine.flushNow(acct).catch(() => {});
+    }
+    setLocale(next);
+  };
   const select = (
     <select
       aria-label={t('Language')}
       data-testid="language-picker"
       value={locale}
-      onChange={(e) => setLocale(e.target.value as Locale)}
+      onChange={(e) => { void handleSelect(e.target.value as Locale); }}
       className={
         variant === 'compact'
           ? 'h-9 rounded-full border border-[#e4e7ec] bg-white px-3 text-[13.5px] text-[#15171c]'

@@ -11,24 +11,14 @@ import { ArrowLeft, Check, Copy, Download, ListChecks, MoreHorizontal, Paperclip
 import { toast } from 'sonner';
 import { useT } from '@/lib/i18n/client';
 import {
-  PRIVATE_NOTES_NAME, PrivateNotesStore, formatExport, indexedDbNotesBackend, linkify, memoryNotesBackend, searchNotes, sortNotes,
-  type ExportFormat, type Note,
+  PRIVATE_NOTES_NAME, PRIVATE_NOTES_UPDATED_EVENT,
+  formatExport, getNotesStore, linkify, notifyPrivateNotesUpdated, searchNotes, sortNotes,
+  type ExportFormat, type Note, type PrivateNotesStore,
 } from '@/lib/chat/private-notes';
+import { syncDeviceSync, syncPrivateNoteDelete, syncPrivateNoteOp, syncPrivateNotesClear } from '@/lib/sync/runtime';
 import { PrivateNotesAvatar, VerifiedBlueCheckBadge } from './PrivateNotesIcons';
 import { CameraIcon, MicIcon, PlusIcon, SendArrowIcon, StickerIcon } from './ComposerIcons';
 import { BodyPortal } from './ui/BodyPortal';
-
-const stores = new Map<string, PrivateNotesStore>();
-function storeFor(wallet: string): PrivateNotesStore {
-  const k = wallet.toLowerCase();
-  let s = stores.get(k);
-  if (!s) {
-    const ok = typeof indexedDB !== 'undefined' && typeof crypto !== 'undefined' && !!crypto.subtle;
-    s = new PrivateNotesStore(ok ? indexedDbNotesBackend(k) : memoryNotesBackend());
-    stores.set(k, s);
-  }
-  return s;
-}
 
 const fmtTime = (t: number) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 const fmtSize = (n?: number) => (!n ? '' : n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1048576).toFixed(1)} MB`);
@@ -59,7 +49,7 @@ export interface PrivateNotesViewProps {
 
 export function PrivateNotesView({ wallet, onClose, locked = false, variant = 'screen' }: PrivateNotesViewProps) {
   const tr = useT();
-  const store = useMemo(() => storeFor(wallet), [wallet]);
+  const store = useMemo(() => getNotesStore(wallet), [wallet]);
   const [notes, setNotes] = useState<Note[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [draft, setDraft] = useState('');
@@ -80,9 +70,37 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
 
   useEffect(() => {
     let live = true;
-    store.list().then((n) => { if (live) { setNotes(n); setLoaded(true); } }).catch(() => setLoaded(true));
-    return () => { live = false; };
-  }, [store]);
+    const reload = () => {
+      store.list().then((n) => { if (live) { setNotes(n); setLoaded(true); } }).catch(() => { if (live) setLoaded(true); });
+    };
+    reload();
+    void syncDeviceSync(true).catch(() => {});
+    const onUpdated = (e: Event) => {
+      const w = (e as CustomEvent<{ wallet?: string }>).detail?.wallet;
+      if (!w || w === wallet.toLowerCase()) reload();
+    };
+    // Also refresh notes when any device-sync cycle completes (e.g. another device edited a note).
+    const onDeviceSync = () => {
+      void syncDeviceSync(false).catch(() => {});
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener(PRIVATE_NOTES_UPDATED_EVENT, onUpdated);
+      window.addEventListener('hl:device-sync', onDeviceSync);
+    }
+    // Poll device-sync periodically while this view is open so notes converge even
+    // when the global poll cycle is slow or the stream missed a sync-group message.
+    const pollId = setInterval(() => {
+      void syncDeviceSync(false).catch(() => {});
+    }, 5_000);
+    return () => {
+      live = false;
+      clearInterval(pollId);
+      if (typeof window !== 'undefined') {
+        window.removeEventListener(PRIVATE_NOTES_UPDATED_EVENT, onUpdated);
+        window.removeEventListener('hl:device-sync', onDeviceSync);
+      }
+    };
+  }, [store, wallet]);
 
   // Hidden from the app switcher's snapshot and while the tab is in the background.
   useEffect(() => {
@@ -107,10 +125,12 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
       const n = await store.add(input);
       setNotes((prev) => sortNotes([...prev, n]));
       scrollEnd();
+      notifyPrivateNotesUpdated(wallet);
+      if (wallet) void syncPrivateNoteOp(wallet, n);
     } catch {
       toast.error(tr('The note was not saved. Try again.'));
     }
-  }, [store, scrollEnd, tr]);
+  }, [store, wallet, scrollEnd, tr]);
 
   const send = useCallback(() => {
     const text = draft.trim();
@@ -122,13 +142,20 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
 
   const patch = useCallback(async (n: Note, p: Partial<Pick<Note, 'pinned' | 'starred' | 'done'>>) => {
     const next = await store.update(n, p).catch(() => null);
-    if (next) setNotes((prev) => sortNotes(prev.map((x) => (x.id === n.id ? { ...next, blob: x.blob } : x))));
-  }, [store]);
+    if (next) {
+      const nextWithBlob = n.blob ? { ...next, blob: n.blob } : next;
+      setNotes((prev) => sortNotes(prev.map((x) => (x.id === n.id ? { ...next, blob: x.blob } : x))));
+      notifyPrivateNotesUpdated(wallet);
+      if (wallet) void syncPrivateNoteOp(wallet, nextWithBlob, { skipMediaUpload: true });
+    }
+  }, [store, wallet]);
 
   const remove = useCallback(async (n: Note) => {
     await store.remove(n.id).catch(() => {});
     setNotes((prev) => prev.filter((x) => x.id !== n.id));
-  }, [store]);
+    notifyPrivateNotesUpdated(wallet);
+    if (wallet) syncPrivateNoteDelete(wallet, n.id);
+  }, [store, wallet]);
 
   const exportAs = useCallback((format: ExportFormat) => {
     setMenu(false);
@@ -377,7 +404,7 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
             <p className="mt-1.5 text-[14.5px] leading-relaxed text-[#4a505c]">{tr('Every note on this device is deleted. This cannot be undone.')}</p>
             <div className="mt-4 flex justify-end gap-2">
               <button type="button" onClick={() => setConfirmClear(false)} className="lg-pill h-11 px-4 rounded-full text-[14.5px] font-semibold text-[#15171c]">{tr('Cancel')}</button>
-              <button type="button" onClick={async () => { await store.clear().catch(() => {}); setNotes([]); setConfirmClear(false); }} className="h-11 px-4 rounded-full bg-[#b42318] text-white text-[14.5px] font-semibold">{tr('Clear notes')}</button>
+              <button type="button" onClick={async () => { await store.clear().catch(() => {}); setNotes([]); setConfirmClear(false); notifyPrivateNotesUpdated(wallet); if (wallet) syncPrivateNotesClear(wallet, Date.now()); }} className="h-11 px-4 rounded-full bg-[#b42318] text-white text-[14.5px] font-semibold">{tr('Clear notes')}</button>
             </div>
           </div>
         </div>

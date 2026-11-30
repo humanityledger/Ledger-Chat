@@ -46,6 +46,7 @@ export function getOrCreateDeviceId(kv: KV, random: () => string): string {
 /** Split "muted:0xabc" into ["muted", "0xabc"]. */
 function splitKey(key: string): [string, string] {
   const i = key.indexOf(':');
+  if (i === -1) return [key, ''];
   return [key.slice(0, i), key.slice(i + 1)];
 }
 
@@ -78,6 +79,11 @@ export class DeviceStateStore {
 
   get(key: string): SyncValue | undefined {
     return this.state[key]?.v;
+  }
+
+  /** Last-writer-wins timestamp for a key (0 if unset). */
+  timeOf(key: string): number {
+    return this.state[key]?.t ?? 0;
   }
 
   /** Every op, newest first, for a full snapshot to another device. */
@@ -150,11 +156,13 @@ export class DeviceStateStore {
           const ops = Object.entries(parsed as SyncState).map(([k, e]) => [k, e?.v, e?.t, e?.d] as SyncOp);
           this.state = applyOps({}, ops).state;
           this.clock = maxTime(this.state);
+          // Backfill any newly supported legacy keys not yet present (or tombstoned) in this.state.
+          this.importLegacy(true);
           return;
         }
       }
     } catch { /* fall through to import */ }
-    this.importLegacy();
+    this.importLegacy(false);
   }
 
   private persist() {
@@ -162,15 +170,18 @@ export class DeviceStateStore {
   }
 
   /**
-   * First run on this device: adopt what the old keys already say, with the
-   * oldest possible time so that any real change made later, on any device,
-   * wins over it. Two devices that each had something archived end up with
-   * both archived.
+   * First run (or upgrade with new key types) on this device: adopt what the old keys
+   * already say, with the oldest possible time (t = 1) so that any real change made later,
+   * on any device, wins over it. When `missingOnly` is true, keys already in `this.state`
+   * (including null tombstones) are left untouched.
    */
-  private importLegacy() {
+  private importLegacy(missingOnly = false) {
     const ops: SyncOp[] = [];
     const t = 1;
-    const add = (k: string, v: SyncValue) => ops.push([k, v, t, this.deviceId]);
+    const add = (k: string, v: SyncValue) => {
+      if (missingOnly && Object.prototype.hasOwnProperty.call(this.state, k)) return;
+      ops.push([k, v, t, this.deviceId]);
+    };
     const scan = (prefix: string, fn: (peer: string, raw: string) => void) => {
       const kvAny = this.kv as any;
       const len: number = typeof kvAny.length === 'number' ? kvAny.length : 0;
@@ -186,6 +197,14 @@ export class DeviceStateStore {
       scan('ledger_locked_', p => add(`locked:${p}`, true));
       scan('ledger_disappearing_', (p, raw) => { if (raw && raw !== 'off') add(`disappearing:${p}`, raw); });
       const accountSpellings = this.account === this.legacyAccount ? [this.legacyAccount] : [this.legacyAccount, this.account];
+      const accountSet = new Set(accountSpellings.map(a => a.toLowerCase()));
+      scan('ledger_pinned_', (p, raw) => {
+        if (!p || accountSet.has(p) || raw.startsWith('[')) return;
+        add(`pinmsg:${p}`, raw);
+      });
+      scan('peer_profile_', (p, raw) => {
+        if (p && raw && raw.length <= 1024) add(`peername:${p}`, raw);
+      });
       for (const acc of accountSpellings) {
         scan(`ledger_cleared_${acc}_`, (p, raw) => {
           const n = parseInt(raw, 10);
@@ -195,13 +214,60 @@ export class DeviceStateStore {
           const n = parseInt(raw, 10);
           if (Number.isFinite(n) && n > 0) add(`deleted:${p}`, n);
         });
+        scan(`ledger_draft_${acc}_`, (p, raw) => {
+          if (p && raw && raw.length <= 4000) add(`draft:${p}`, raw);
+        });
         const archived = JSON.parse(this.kv.getItem(`ledger_archived_${acc}`) || '[]');
         if (Array.isArray(archived)) for (const p of archived) if (typeof p === 'string') add(`archived:${p.toLowerCase()}`, true);
         const pinned = JSON.parse(this.kv.getItem(`ledger_pinned_${acc}`) || '[]');
         if (Array.isArray(pinned)) for (const p of pinned) if (typeof p === 'string') add(`pinned:${p.toLowerCase()}`, true);
+        const contacts = JSON.parse(this.kv.getItem(`ledger_contacts_${acc}`) || '[]');
+        if (Array.isArray(contacts)) {
+          for (const c of contacts) {
+            const addr = typeof (c?.peerAddress ?? c?.address) === 'string'
+              ? String(c?.peerAddress ?? c?.address).toLowerCase()
+              : '';
+            if (addr) add(`contact:${addr}`, JSON.stringify(c));
+          }
+        }
+        const saved = JSON.parse(this.kv.getItem(`ledger_saved_msgs_${acc}`) || '[]');
+        if (Array.isArray(saved)) {
+          for (const m of saved) {
+            if (typeof m?.id === 'string' && m.id) add(`savedmsg:${m.id}`, JSON.stringify(m));
+          }
+        }
+        const calls = JSON.parse(this.kv.getItem(`ledger_calls_${acc}`) || '[]');
+        if (Array.isArray(calls)) {
+          for (const c of calls) {
+            if (typeof c?.id === 'string' && c.id) add(`callrec:${c.id}`, JSON.stringify(c));
+          }
+        }
+        const meetings = JSON.parse(this.kv.getItem(`ledger_meetings_${acc}`) || '[]');
+        if (Array.isArray(meetings)) {
+          for (const mt of meetings) {
+            const id = mt?.invite?.id;
+            if (typeof id === 'string' && id) add(`meeting:${id}`, JSON.stringify(mt));
+          }
+        }
+        const scheds = JSON.parse(this.kv.getItem(`ledger_scheduled_${acc}`) || '[]');
+        if (Array.isArray(scheds)) {
+          for (const s of scheds) {
+            if (typeof s?.id === 'string' && s.id) add(`sched:${s.id}`, JSON.stringify(s));
+          }
+        }
       }
       const favs = JSON.parse(this.kv.getItem('ledger_favourites') || '[]');
       if (Array.isArray(favs)) for (const p of favs) if (typeof p === 'string') add(`fav:${p.toLowerCase()}`, true);
+      const secretPeers = JSON.parse(this.kv.getItem('hl_secret_chats_v1') || '[]');
+      if (Array.isArray(secretPeers)) for (const p of secretPeers) if (typeof p === 'string') add(`secret:${p.toLowerCase()}`, true);
+      const callFavs = JSON.parse(this.kv.getItem('ledger_call_favorites') || '[]');
+      if (Array.isArray(callFavs)) for (const p of callFavs) if (typeof p === 'string') add(`callfav:${p.toLowerCase()}`, true);
+      for (const acc of accountSpellings) {
+        const quarantined = JSON.parse(this.kv.getItem(`hl.g8.quarantine.${acc}`) || '[]');
+        if (Array.isArray(quarantined)) for (const p of quarantined) if (typeof p === 'string') add(`g8req:${p.toLowerCase()}`, 'q');
+        const accepted = JSON.parse(this.kv.getItem(`hl.g8.accepted.${acc}`) || '[]');
+        if (Array.isArray(accepted)) for (const p of accepted) if (typeof p === 'string') add(`g8req:${p.toLowerCase()}`, 'ok');
+      }
       const wallpapers = JSON.parse(this.kv.getItem('ledger_conv_wallpapers') || '{}');
       if (wallpapers && typeof wallpapers === 'object' && !Array.isArray(wallpapers)) {
         for (const [p, wp] of Object.entries(wallpapers)) {
@@ -209,8 +275,9 @@ export class DeviceStateStore {
         }
       }
     } catch { /* malformed legacy data is skipped */ }
+    if (missingOnly && ops.length === 0) return;
     // applyOps drops anything that does not validate (e.g. non-address keys).
-    this.state = applyOps({}, ops).state;
+    this.state = applyOps(missingOnly ? this.state : {}, ops).state;
     this.clock = maxTime(this.state);
     this.persist();
   }
@@ -251,6 +318,58 @@ export class DeviceStateStore {
         case 'fav':
           this.kv.setItem('ledger_favourites', JSON.stringify(this.peersWhere('fav')));
           break;
+        case 'secret':
+          this.kv.setItem('hl_secret_chats_v1', JSON.stringify(this.peersWhere('secret')));
+          break;
+        case 'callfav':
+          this.kv.setItem('ledger_call_favorites', JSON.stringify(this.peersWhere('callfav')));
+          break;
+        case 'g8req': {
+          const qPeers: string[] = [];
+          const okPeers: string[] = [];
+          for (const [k, e] of Object.entries(this.state)) {
+            if (!k.startsWith('g8req:')) continue;
+            const p = k.slice('g8req:'.length);
+            if (e.v === 'q') qPeers.push(p);
+            else if (e.v === 'ok') okPeers.push(p);
+          }
+          const qVal = JSON.stringify(qPeers.sort().slice(-500));
+          const okVal = JSON.stringify(okPeers.sort().slice(-500));
+          for (const acc of accountSpellings) {
+            this.kv.setItem(`hl.g8.quarantine.${acc}`, qVal);
+            this.kv.setItem(`hl.g8.accepted.${acc}`, okVal);
+          }
+          break;
+        }
+        case 'pinmsg':
+          if (typeof v === 'string' && v) this.kv.setItem(`ledger_pinned_${peer}`, v);
+          else this.kv.removeItem(`ledger_pinned_${peer}`);
+          break;
+        case 'peername':
+          if (typeof v === 'string' && v) this.kv.setItem(`peer_profile_${peer}`, v);
+          else this.kv.removeItem(`peer_profile_${peer}`);
+          break;
+        case 'draft':
+          for (const acc of accountSpellings) {
+            if (typeof v === 'string' && v) this.kv.setItem(`ledger_draft_${acc}_${peer}`, v);
+            else this.kv.removeItem(`ledger_draft_${acc}_${peer}`);
+          }
+          break;
+        case 'contact':
+          this.writeRecordArray('contact', `ledger_contacts_${this.account}`);
+          break;
+        case 'savedmsg':
+          this.writeRecordArray('savedmsg', `ledger_saved_msgs_${this.account}`);
+          break;
+        case 'callrec':
+          this.writeRecordArray('callrec', `ledger_calls_${this.account}`, (a, b) => Number(b?.timestamp || 0) - Number(a?.timestamp || 0), 100);
+          break;
+        case 'meeting':
+          this.writeRecordArray('meeting', `ledger_meetings_${this.account}`);
+          break;
+        case 'sched':
+          this.writeRecordArray('sched', `ledger_scheduled_${this.account}`);
+          break;
         case 'pinned': {
           const val = JSON.stringify(this.peersWhere('pinned'));
           for (const acc of accountSpellings) this.kv.setItem(`ledger_pinned_${acc}`, val);
@@ -288,6 +407,22 @@ export class DeviceStateStore {
         }
       }
     } catch { /* storage unavailable */ }
+  }
+
+  private writeRecordArray(ns: string, storageKey: string, sortFn?: (a: any, b: any) => number, cap?: number) {
+    const prefix = `${ns}:`;
+    const items: any[] = [];
+    for (const [k, e] of Object.entries(this.state)) {
+      if (!k.startsWith(prefix) || typeof e.v !== 'string' || !e.v) continue;
+      try { items.push(JSON.parse(e.v)); } catch {}
+    }
+    if (sortFn) items.sort(sortFn);
+    const trimmed = cap ? items.slice(0, cap) : items;
+    if (trimmed.length || ns === 'savedmsg' || ns === 'contact') {
+      this.kv.setItem(storageKey, JSON.stringify(trimmed));
+    } else {
+      this.kv.removeItem(storageKey);
+    }
   }
 
   /** Peers whose flag in `ns` is currently true. */

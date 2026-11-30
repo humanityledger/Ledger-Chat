@@ -8,6 +8,7 @@ import { describeCountdown, describeMeetingTime, meetingPhase, type StoredMeetin
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { prefetchVerifiedNames, useVerifiedNamesVersion, verifiedNameOf } from '@/lib/personhood/verified-names';
+import { syncLocal } from '@/lib/sync/syncBridge';
 
 interface CallRecord {
   id: string;
@@ -66,13 +67,19 @@ const saveFavorites = (favs: string[]) => {
   try { localStorage.setItem('ledger_call_favorites', JSON.stringify(favs)); } catch {}
 };
 
-export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, contacts, onStartCall, onOpenChat, upcoming = [], onJoinMeeting, onScheduleCall }) => {
+export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myAddress, contacts, onStartCall, onOpenChat, upcoming = [], onJoinMeeting, onScheduleCall }) => {
   const t = useT();
   const [showNewCall, setShowNewCall] = useState(false);
   // The contact sheet serves both "New call" and "Schedule a call".
   const [pickFor, setPickFor] = useState<'call' | 'schedule'>('call');
   const [contactSearch, setContactSearch] = useState('');
   const [favorites, setFavorites] = useState<string[]>(getFavorites);
+
+  React.useEffect(() => {
+    const onSync = () => setFavorites(getFavorites());
+    window.addEventListener('hl:device-sync', onSync);
+    return () => window.removeEventListener('hl:device-sync', onSync);
+  }, []);
 
   // A person verified with ZKPassport is shown with the name of their document (the gold tick).
   useVerifiedNamesVersion();
@@ -86,9 +93,11 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, con
 
   const toggleFavorite = (addr: string) => {
     const key = addr.toLowerCase();
-    const next = favorites.includes(key) ? favorites.filter(f => f !== key) : [...favorites, key];
+    const added = !favorites.includes(key);
+    const next = added ? [...favorites, key] : favorites.filter(f => f !== key);
     setFavorites(next);
     saveFavorites(next);
+    if (myAddress) syncLocal(myAddress, { [`callfav:${key}`]: added ? true : null });
   };
 
   return (

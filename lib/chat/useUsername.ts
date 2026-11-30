@@ -64,7 +64,34 @@ export function useUsername(enabled = true) {
     () => state,
   );
   useEffect(() => {
-    if (enabled && !state.loaded) void load();
+    if (!enabled) return;
+    if (!state.loaded) void load();
+    let lastRefresh = 0;
+    const refreshIfStale = () => {
+      const now = Date.now();
+      if (now - lastRefresh < 5_000) return;
+      lastRefresh = now;
+      void load(true);
+    };
+    const onVis = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') refreshIfStale();
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('focus', refreshIfStale);
+      window.addEventListener('hl:device-sync', refreshIfStale);
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVis);
+    }
+    return () => {
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('focus', refreshIfStale);
+        window.removeEventListener('hl:device-sync', refreshIfStale);
+      }
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVis);
+      }
+    };
   }, [enabled]);
 
   const save = useCallback(async (name: string) => set({ loaded: true, error: null, ...(await call('PUT', { username: canonicalUsername(name) })) }), []);

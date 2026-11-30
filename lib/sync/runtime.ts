@@ -18,8 +18,24 @@
 import type { Client } from '@xmtp/browser-sdk';
 import { DeviceStateStore, getOrCreateDeviceId, type KV } from './deviceState';
 import { XmtpSyncChannel } from './xmtpSyncChannel';
-import { chunkOps, decodeMessage, encodeMessage, isSyncContent, type SyncOp, type SyncValue } from './lww';
+import { chunkOps, decodeMessage, encodeMessage, isSyncContent, nextTime, type SyncOp, type SyncValue } from './lww';
 import { onLocalSettingsChange } from './bus';
+import { registerSyncBridge } from './syncBridge';
+
+// Ensure local writers (contacts, calls, meetings, scheduled, call favorites) can
+// record sync ops into DeviceStateStore immediately, even before XMTP finishes starting.
+if (typeof window !== 'undefined') {
+  registerSyncBridge((account, changes) => setSynced(account, changes));
+}
+import {
+  applyRemoteNote,
+  applyRemoteNoteDelete,
+  applyRemoteNotesClear,
+  exportNotesForSync,
+  serializeNoteForSync,
+  serializeNoteForSyncWithMedia,
+  type Note,
+} from '@/lib/chat/private-notes';
 
 export const DEVICE_SYNC_EVENT = 'hl:device-sync';
 export interface DeviceSyncEventDetail {
@@ -31,6 +47,8 @@ export interface DeviceSyncEventDetail {
 type RemoteSettingsSink = (account: string, changes: Record<string, unknown>) => void;
 
 const stores = new Map<string, DeviceStateStore>();
+/** Memory-only queue for non-null `note:` ops so plaintext private notes are never persisted unencrypted in localStorage. */
+const pendingPrivateNoteOps = new Map<string, SyncOp[]>();
 let runtime: SyncRuntime | null = null;
 let settingsSink: RemoteSettingsSink | null = null;
 
@@ -78,8 +96,61 @@ export function getSynced(account: string, key: string): SyncValue | undefined {
 export function setSynced(account: string, changes: Record<string, SyncValue>): void {
   const store = getDeviceStore(account);
   if (!store) return;
-  const ops = store.set(changes);
+  const storeChanges: Record<string, SyncValue> = {};
+  const noteOps: SyncOp[] = [];
+  for (const [k, v] of Object.entries(changes)) {
+    if (k.startsWith('note:') && v !== null) {
+      const ts = nextTime(store.timeOf(k));
+      noteOps.push([k, v, ts, store.deviceId]);
+    } else {
+      storeChanges[k] = v;
+    }
+  }
+  const ops = Object.keys(storeChanges).length ? store.set(storeChanges) : [];
+  if (noteOps.length) {
+    if (runtime && runtime.account === store.account) {
+      ops.push(...noteOps);
+    } else {
+      const q = pendingPrivateNoteOps.get(store.account) ?? [];
+      q.push(...noteOps);
+      pendingPrivateNoteOps.set(store.account, q);
+    }
+  }
   if (ops.length && runtime && runtime.account === store.account) runtime.queue(ops);
+}
+
+/**
+ * Push a created or edited private note end-to-end encrypted over XMTP `hl.device-sync.v1`.
+ * Never writes note contents to unencrypted localStorage.
+ */
+export async function syncPrivateNoteOp(
+  account: string,
+  note: Note,
+  opts?: { skipMediaUpload?: boolean },
+): Promise<void> {
+  const store = getDeviceStore(account);
+  if (!store) return;
+  const payload = opts?.skipMediaUpload || !note.blob || note.blob.size === 0
+    ? serializeNoteForSync(note)
+    : await serializeNoteForSyncWithMedia(note);
+  const key = `note:${note.id}`;
+  const ts = Math.max(Date.now(), note.updatedAt, store.timeOf(key) + 1);
+  const op: SyncOp = [key, payload, ts, store.deviceId];
+  if (runtime && runtime.account === store.account) {
+    runtime.queue([op]);
+  } else {
+    const q = pendingPrivateNoteOps.get(store.account) ?? [];
+    q.push(op);
+    pendingPrivateNoteOps.set(store.account, q);
+  }
+}
+
+export function syncPrivateNoteDelete(account: string, id: string): void {
+  setSynced(account, { [`note:${id}`]: null });
+}
+
+export function syncPrivateNotesClear(account: string, clearedAt = Date.now()): void {
+  setSynced(account, { notes_clear: clearedAt });
 }
 
 /** The settings engine registers here to receive settings from other devices. */
@@ -117,6 +188,8 @@ class SyncRuntime {
   private unsubSettings: () => void;
   private retryMs = 1000;
   private syncInFlight: Promise<void> | null = null;
+  private needsInitialSnapshot = false;
+  private lastSnapshotAt = 0;
   started = false;
   startPromise: Promise<void> | null = null;
 
@@ -126,7 +199,7 @@ class SyncRuntime {
       if (acc !== this.account) return;
       const prefs: Record<string, SyncValue> = {};
       for (const [k, v] of Object.entries(changes)) {
-        if (/^[a-z][a-z0-9_]{0,47}$/.test(k) && (v === null || ['string', 'number', 'boolean'].includes(typeof v))) {
+        if (/^[a-z][A-Za-z0-9_]{0,63}$/.test(k) && (v === null || ['string', 'number', 'boolean'].includes(typeof v))) {
           prefs[`pref:${k}`] = v as SyncValue;
         }
       }
@@ -158,10 +231,20 @@ class SyncRuntime {
   async start() {
     await this.channel.open();
     if (this.stopped) return;
-    await this.pull();
+    await this.pull(false);
     if (this.stopped) return;
-    await this.sendSnapshot(true);
+    const preQueued = pendingPrivateNoteOps.get(this.account);
+    if (preQueued?.length) {
+      pendingPrivateNoteOps.delete(this.account);
+      this.pending.push(...preQueued);
+    }
+    this.channel.consumeDiscovery();
     this.started = true;
+    try {
+      await this.sendSnapshot(true);
+    } catch {
+      this.needsInitialSnapshot = true;
+    }
     if (this.pending.length) void this.flush();
   }
 
@@ -171,17 +254,70 @@ class SyncRuntime {
     if (this.flushTimer) clearTimeout(this.flushTimer);
   }
 
+  private async applyRemoteOps(ops: SyncOp[]): Promise<void> {
+    const storeOps: SyncOp[] = [];
+    const notePayloads: SyncOp[] = [];
+    for (const op of ops) {
+      if (op[0].startsWith('note:') && op[1] !== null) notePayloads.push(op);
+      else storeOps.push(op);
+    }
+    const changed = storeOps.length ? this.store.applyRemote(storeOps) : [];
+    const clearTs = Number(this.store.get('notes_clear') || 0);
+    if (changed.includes('notes_clear') && clearTs > 0) {
+      await applyRemoteNotesClear(this.account, clearTs);
+    }
+    for (const k of changed) {
+      if (k.startsWith('note:') && this.store.get(k) === null) {
+        await applyRemoteNoteDelete(this.account, k.slice(5), this.store.timeOf(k));
+      }
+    }
+    for (const [k, v, t] of notePayloads) {
+      const tombTs = this.store.get(k) === null ? this.store.timeOf(k) : 0;
+      if (t <= clearTs || t <= tombTs) continue;
+      if (typeof v === 'string') await applyRemoteNote(this.account, v);
+    }
+  }
+
+  private async processIncoming(
+    msg: { id?: string; content?: unknown; conversationId?: string; convoId?: string; conversation?: { id?: string }; senderInboxId?: string },
+    askPeers?: Set<string>,
+    allowAnswer = true,
+  ): Promise<boolean> {
+    if (msg.id && this.markSeen(String(msg.id))) return false;
+    if (!this.channel.accepts(msg)) {
+      if ((msg.senderInboxId || '').toLowerCase() !== this.channel.selfInboxId.toLowerCase()) return false;
+      await this.channel.refresh();
+      if (!this.channel.accepts(msg)) return false;
+    }
+    const m = decodeMessage(msg.content);
+    if (!m || m.from === this.store.deviceId) return false;
+    await this.applyRemoteOps(m.ops);
+    if (allowAnswer && m.k === 'snap' && m.ask) {
+      const now = Date.now();
+      const prevAnswer = this.answeredAt.get(m.from) ?? 0;
+      if (now - prevAnswer > ANSWER_COOLDOWN_MS) {
+        this.answeredAt.set(m.from, now);
+        if (askPeers) {
+          askPeers.add(m.from);
+        } else {
+          await this.sendSnapshot(false).catch(() => {});
+        }
+      }
+    }
+    return true;
+  }
+
   /** Pull missed sync ops/snapshots from XMTP sync groups (offline convergence). */
-  async pull(): Promise<void> {
+  async pull(answerAsks = true): Promise<void> {
     if (this.stopped) return;
     const msgs = await this.channel.pullMessages(150);
+    const askPeers = new Set<string>();
     for (const msg of msgs) {
       if (this.stopped) return;
-      if (this.markSeen(msg.id)) continue;
-      if (!this.channel.accepts(msg)) continue;
-      const m = decodeMessage(msg.content);
-      if (!m || m.from === this.store.deviceId) continue;
-      this.store.applyRemote(m.ops);
+      await this.processIncoming(msg, askPeers, answerAsks);
+    }
+    if (askPeers.size > 0 && !this.stopped) {
+      await this.sendSnapshot(false).catch(() => {});
     }
   }
 
@@ -195,7 +331,17 @@ class SyncRuntime {
         return;
       }
       if (full) await this.channel.refresh();
-      await this.pull();
+      await this.pull(true);
+      const discovered = this.channel.consumeDiscovery();
+      const recentlySent = Date.now() - this.lastSnapshotAt < 500;
+      if (this.needsInitialSnapshot || (discovered && !recentlySent)) {
+        try {
+          await this.sendSnapshot(this.needsInitialSnapshot);
+          this.needsInitialSnapshot = false;
+        } catch {
+          this.needsInitialSnapshot = true;
+        }
+      }
       if (this.pending.length) await this.flush();
     })().finally(() => {
       if (this.syncInFlight === run) this.syncInFlight = null;
@@ -231,36 +377,32 @@ class SyncRuntime {
 
   private async sendSnapshot(ask: boolean) {
     const ops = this.store.snapshot();
+    const clearTs = Number(this.store.get('notes_clear') || 0);
+    const notes = await exportNotesForSync(this.account);
+    for (const n of notes) {
+      const k = `note:${n.id}`;
+      const tombTs = this.store.get(k) === null ? this.store.timeOf(k) : 0;
+      if (n.updatedAt <= clearTs || n.updatedAt <= tombTs) continue;
+      ops.push([k, n.payload, n.updatedAt, this.store.deviceId]);
+    }
     // An empty snapshot is still sent when asking, so other devices answer.
     const texts = ops.length
       ? chunkOps(ops, batch => ({ k: 'snap', from: this.store.deviceId, ops: batch, ask }))
       : [encodeMessage({ k: 'snap', from: this.store.deviceId, ops: [], ask })];
     for (const t of texts) await this.channel.send(t);
+    this.lastSnapshotAt = Date.now();
   }
 
   async handle(msg: { id?: string; content?: unknown; conversationId?: string; convoId?: string; conversation?: { id?: string }; senderInboxId?: string }): Promise<void> {
-    if (msg.id && this.markSeen(String(msg.id))) return;
-    if (!this.channel.accepts(msg)) {
-      // Possibly a sync group another of our devices created since we looked.
-      if ((msg.senderInboxId || '').toLowerCase() !== this.channel.selfInboxId.toLowerCase()) return;
-      await this.channel.refresh();
-      if (!this.channel.accepts(msg)) return;
-    }
-    const m = decodeMessage(msg.content);
-    if (!m || m.from === this.store.deviceId) return; // malformed, or our own echo
-    this.store.applyRemote(m.ops);
-    const now = Date.now();
-    const prevAnswer = this.answeredAt.get(m.from) ?? 0;
-    if (m.k === 'snap' && m.ask && now - prevAnswer > ANSWER_COOLDOWN_MS) {
-      // Answer a joining or reloaded device with our merged state (throttled to avoid ping-pong).
-      this.answeredAt.set(m.from, now);
-      await this.sendSnapshot(false).catch(() => {});
-    }
+    await this.processIncoming(msg);
   }
 }
 
 /** Start device sync for an account once its XMTP client exists. Idempotent, retries on failure or client rotation. */
 export async function startDeviceSync(client: Client, account: string): Promise<void> {
+  // Register the sync bridge so local writers (contacts, calls, meetings, etc.)
+  // can push changes without importing the full runtime.
+  registerSyncBridge(setSynced);
   const store = getDeviceStore(account);
   if (!store) return;
   if (runtime && runtime.account === store.account && runtime.client === client) {

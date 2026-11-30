@@ -1,6 +1,8 @@
 // lib/wallet/localAddressBook.ts
 // Sovereign Local Address Book - 100% Client Side, Zero-Knowledge
 
+import { syncLocal } from '@/lib/sync/syncBridge';
+
 export interface LocalContact {
   id: string;
   peerAddress: string;
@@ -42,6 +44,7 @@ export const saveLocalContact = (walletAddress: string, contact: Omit<LocalConta
   }
 
   localStorage.setItem(getStorageKey(walletAddress), JSON.stringify(contacts));
+  syncLocal(walletAddress, { [`contact:${newContact.peerAddress}`]: JSON.stringify(newContact) });
   
   // Dispatch a custom event so the UI can update instantly across components
   if (typeof window !== 'undefined') {
@@ -62,6 +65,7 @@ export const deleteLocalContact = (walletAddress: string, peerAddress: string): 
   const contacts = getLocalContacts(walletAddress);
   const filtered = contacts.filter(c => c.peerAddress.toLowerCase() !== peerAddress.toLowerCase());
   localStorage.setItem(getStorageKey(walletAddress), JSON.stringify(filtered));
+  syncLocal(walletAddress, { [`contact:${peerAddress.toLowerCase()}`]: null });
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('ledger_contacts_updated', { detail: { walletAddress, contacts: filtered } }));
   }

@@ -11,6 +11,8 @@
  * message goes the next time it is opened. The interface says so.
  */
 
+import { syncLocal } from '@/lib/sync/syncBridge';
+
 export interface ScheduledMessage {
   id: string;
   /** Lower-case Ethereum address of the chat it belongs to. */
@@ -67,12 +69,24 @@ export function loadScheduled(owner: string | null | undefined): ScheduledMessag
 }
 
 function save(owner: string, list: ScheduledMessage[]) {
+  const prev = loadScheduled(owner);
   try {
     if (list.length) localStorage.setItem(storageKey(owner), JSON.stringify(list));
     else localStorage.removeItem(storageKey(owner));
   } catch {
     /* storage full or blocked: the list still lives in memory for this session */
   }
+  const prevMap = new Map(prev.map((x) => [x.id, JSON.stringify(x)]));
+  const nextIds = new Set(list.map((x) => x.id));
+  const changes: Record<string, string | null> = {};
+  for (const old of prev) {
+    if (!nextIds.has(old.id)) changes[`sched:${old.id}`] = null;
+  }
+  for (const item of list) {
+    const ser = JSON.stringify(item);
+    if (prevMap.get(item.id) !== ser) changes[`sched:${item.id}`] = ser;
+  }
+  if (Object.keys(changes).length) syncLocal(owner, changes);
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(SCHEDULED_EVENT, { detail: { owner: owner.toLowerCase(), list } }));
   }

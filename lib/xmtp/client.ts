@@ -1711,21 +1711,28 @@ export async function scanDmsForActivity(
               await dm.sync().catch(() => {});
             }
             const msgs: any[] = typeof dm.messages === 'function'
-              ? ((await dm.messages({ limit: 30 }).catch(() => [])) || []).filter((m: any) => !isNonChatSignal(m))
+              ? ((await dm.messages({ limit: BigInt(30), direction: 1 } as any).catch(() => dm.messages({ limit: 30 }).catch(() => []))) || []).filter((m: any) => !isNonChatSignal(m))
               : [];
+            // Sort ascending (oldest→newest) before picking last so both direction:1 and chronological fallbacks work.
+            if (msgs.length > 1) msgs.sort((a: any, b: any) => { try { const da = BigInt(a?.sentAtNs ?? 0), db = BigInt(b?.sentAtNs ?? 0); return da < db ? -1 : da > db ? 1 : 0; } catch { return 0; } });
             const last = msgs.length > 0 ? msgs[msgs.length - 1] : null;
             entries.push({ peerAddress: peerLower, dmId: dm.id || '', messages: msgs, lastMessage: last });
           } else {
-            // Visible chat: check lastMessage; if it is a receipt/typing signal (or empty), walk recent
+            // Visible chat: sync it first so we never serve stale data from the local store,
+            // then check lastMessage; if it is a receipt/typing signal (or empty), walk recent
             // messages backwards so an ephemeral signal never masks a real incoming DM when stream drops.
+            if (typeof dm.sync === 'function') {
+              await dm.sync().catch(() => {}); // Fix A: always sync visible DMs
+            }
             let last: any = null;
             if (typeof dm.lastMessage === 'function') {
               const candidate = await dm.lastMessage().catch(() => null);
               if (candidate && !isNonChatSignal(candidate)) last = candidate;
             }
             if (!last && typeof dm.messages === 'function') {
-              const recent: any[] = (await dm.messages({ limit: 15 }).catch(() => [])) || [];
+              const recent: any[] = (await dm.messages({ limit: BigInt(15), direction: 1 } as any).catch(() => dm.messages({ limit: 15 }).catch(() => []))) || [];
               const realMsgs = recent.filter((m: any) => !isNonChatSignal(m));
+              if (realMsgs.length > 1) realMsgs.sort((a: any, b: any) => { try { const da = BigInt(a?.sentAtNs ?? 0), db = BigInt(b?.sentAtNs ?? 0); return da < db ? -1 : da > db ? 1 : 0; } catch { return 0; } });
               if (realMsgs.length > 0) last = realMsgs[realMsgs.length - 1];
             }
             if (last) {
@@ -1778,10 +1785,12 @@ export async function scanGroupsForActivity(
       try {
         if (typeof g.sync === 'function') await g.sync().catch(() => {});
         const msgs: any[] = typeof g.messages === 'function'
-          ? ((await g.messages({ limit: 30 }).catch(() => [])) || []).filter(
+          ? ((await g.messages({ limit: BigInt(30), direction: 1 } as any).catch(() => g.messages({ limit: 30 }).catch(() => []))) || []).filter(
               (m: any) => m?.deliveryStatus !== 2 && m?.deliveryStatus !== 'failed' && !_isXmtpSystemMsg(m),
             )
           : [];
+        // Sort ascending (oldest→newest) so chronological iteration and `last` are always consistent.
+        if (msgs.length > 1) msgs.sort((a: any, b: any) => { try { const da = BigInt(a?.sentAtNs ?? 0), db = BigInt(b?.sentAtNs ?? 0); return da < db ? -1 : da > db ? 1 : 0; } catch { return 0; } });
         const last = msgs.length > 0 ? msgs[msgs.length - 1] : null;
         entries.push({ groupId: gid, name: String(g.name || 'Group Chat'), messages: msgs, lastMessage: last });
       } catch { /* skip transient group failure */ }
@@ -2134,7 +2143,7 @@ export async function recentDmMessagesFull(client: Client | null | undefined, pe
       }
       if (typeof d.messages !== 'function') continue;
       try {
-        const list = await d.messages({ limit: BigInt(limit) });
+        const list = await d.messages({ limit: BigInt(limit), direction: 1 } as any).catch(() => d.messages({ limit: BigInt(limit) }));
         if (Array.isArray(list)) {
           for (const m of list) {
             if (!m) continue;
@@ -2167,7 +2176,7 @@ export async function recentDmMessages(client: Client | null | undefined, peerAd
     const identifier: XmtpIdentifier = { identifier: await checksumAddress(peerAddress), identifierKind: 'Ethereum' };
     const dm = await (client.conversations as any).getDmByIdentifier?.(identifier);
     if (!dm || typeof dm.messages !== 'function') return [];
-    const list = await dm.messages({ limit: BigInt(limit) });
+    const list = await dm.messages({ limit: BigInt(limit), direction: 1 } as any).catch(() => dm.messages({ limit: BigInt(limit) }));
     return Array.isArray(list) ? list.map((m: any) => ({ id: m?.id, sentAtNs: m?.sentAtNs })) : [];
   } catch {
     return [];

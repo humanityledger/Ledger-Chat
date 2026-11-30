@@ -12,6 +12,8 @@
  * the Calls tab can show them and remind the user when one starts.
  */
 
+import { syncLocal } from '@/lib/sync/syncBridge';
+
 export const MEETING_PREFIX = '__MEETING__::';
 export const MEETING_JOIN_EVENT = 'ledger:join-meeting';
 export const MEETINGS_EVENT = 'ledger_meetings_updated';
@@ -215,6 +217,7 @@ export function rememberMeeting(owner: string, peer: string, invite: MeetingInvi
   } catch {
     return false;
   }
+  syncLocal(owner, { [`meeting:${invite.id}`]: JSON.stringify({ invite, peer: p, fromMe }) });
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(MEETINGS_EVENT, { detail: { owner: owner.toLowerCase() } }));
   return true;
 }
@@ -226,6 +229,7 @@ export function forgetMeeting(owner: string, id: string) {
   } catch {
     /* ignore */
   }
+  syncLocal(owner, { [`meeting:${id}`]: null });
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(MEETINGS_EVENT, { detail: { owner: owner.toLowerCase() } }));
 }
 

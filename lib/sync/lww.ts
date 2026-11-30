@@ -32,13 +32,14 @@ export type SyncState = Record<string, SyncEntry>;
 export type SyncOp = [string, SyncValue, number, string];
 
 export const SYNC_PREFIX = '__HLSYNC1__';
-export const MAX_MESSAGE_BYTES = 64 * 1024;
+export const MAX_MESSAGE_BYTES = 128 * 1024;
 export const MAX_OPS_PER_MESSAGE = 500;
 
-const PEER = '(?:0x[0-9a-f]{40}|[0-9a-f]{64}|[0-9a-f]{32})';
+const PEER = '(?:0x[0-9a-f]{40}|[0-9a-f]{32,64})';
 const DISAPPEARING = new Set(['off', '5s', '10s', '30s', '1m', '5m', '1h', '24h', '7d', '90d']);
 const WALLPAPER_ID = /^[a-z0-9][a-z0-9_-]{0,47}$/;
-const MSG_ID = '[A-Za-z0-9_.:-]{8,96}';
+const MSG_ID = '[A-Za-z0-9_.:-]{4,128}';
+const REC_ID = '[A-Za-z0-9_.:-]{2,96}';
 
 /**
  * Every key that may be synced, and the value it may hold. Anything else in
@@ -46,13 +47,24 @@ const MSG_ID = '[A-Za-z0-9_.:-]{8,96}';
  * arbitrary keys into another device's storage.
  */
 const KEY_RULES: Array<{ re: RegExp; ok: (v: SyncValue) => boolean }> = [
-  { re: new RegExp(`^(muted|locked|archived|fav|pinned|blocked):${PEER}$`), ok: v => v === true || v === null },
+  { re: new RegExp(`^(muted|locked|archived|fav|pinned|blocked|secret|callfav):${PEER}$`), ok: v => v === true || v === null },
   { re: new RegExp(`^disappearing:${PEER}$`), ok: v => v === null || (typeof v === 'string' && DISAPPEARING.has(v)) },
   { re: new RegExp(`^wallpaper:${PEER}$`), ok: v => v === null || (typeof v === 'string' && WALLPAPER_ID.test(v)) },
   { re: new RegExp(`^delmsg:${MSG_ID}$`), ok: v => v === null || v === true || (typeof v === 'string' && v.length > 0 && v.length <= 64) },
+  { re: new RegExp(`^pinmsg:${PEER}$`), ok: v => v === null || (typeof v === 'string' && v.length > 0 && v.length <= 128) },
   { re: new RegExp(`^(cleared|deleted|read):${PEER}$`), ok: v => v === null || (typeof v === 'number' && Number.isFinite(v) && v >= 0) },
+  { re: new RegExp(`^draft:${PEER}$`), ok: v => v === null || (typeof v === 'string' && v.length <= 4000) },
+  { re: new RegExp(`^peername:${PEER}$`), ok: v => v === null || (typeof v === 'string' && v.length <= 1024) },
+  { re: new RegExp(`^contact:${PEER}$`), ok: v => v === null || (typeof v === 'string' && v.length <= 4096) },
+  { re: new RegExp(`^savedmsg:${MSG_ID}$`), ok: v => v === null || (typeof v === 'string' && v.length <= 4096) },
+  { re: new RegExp(`^callrec:${REC_ID}$`), ok: v => v === null || (typeof v === 'string' && v.length <= 1024) },
+  { re: new RegExp(`^meeting:${REC_ID}$`), ok: v => v === null || (typeof v === 'string' && v.length <= 1024) },
+  { re: new RegExp(`^sched:${REC_ID}$`), ok: v => v === null || (typeof v === 'string' && v.length <= 4096) },
+  { re: new RegExp(`^note:${REC_ID}$`), ok: v => v === null || (typeof v === 'string' && v.length <= 80_000) },
+  { re: /^notes_clear$/, ok: v => v === null || (typeof v === 'number' && Number.isFinite(v) && v >= 0) },
+  { re: new RegExp(`^g8req:${PEER}$`), ok: v => v === null || v === 'q' || v === 'ok' },
   // Chat settings; the field name is checked against the settings schema by the receiver.
-  { re: /^pref:[a-z][a-z0-9_]{0,47}$/, ok: v => v === null || typeof v !== 'object' },
+  { re: /^pref:[a-z][A-Za-z0-9_]{0,63}$/, ok: v => v === null || typeof v !== 'object' },
 ];
 
 export function isValidKey(key: string): boolean {
@@ -65,7 +77,11 @@ export function isValidOp(op: unknown): op is SyncOp {
   if (!isValidKey(k)) return false;
   if (typeof t !== 'number' || !Number.isFinite(t) || t <= 0) return false;
   if (typeof d !== 'string' || !/^[A-Za-z0-9_-]{6,64}$/.test(d)) return false;
-  const maxStr = k === 'pref:avatar_url' ? 48_000 : 2000;
+  const maxStr = (k === 'pref:avatar_url' || k.startsWith('note:'))
+    ? 80_000
+    : (k.startsWith('savedmsg:') || k.startsWith('draft:') || k.startsWith('sched:') || k.startsWith('contact:'))
+      ? 4096
+      : 2000;
   if (typeof v === 'string' && v.length > maxStr) return false;
   const rule = KEY_RULES.find(r => r.re.test(k))!;
   return rule.ok(v as SyncValue);
@@ -98,7 +114,7 @@ export function applyOps(state: SyncState, ops: SyncOp[]): { state: SyncState; c
   return { state: next, changed };
 }
 
-export function stateToOps(state: SyncState, limit = MAX_OPS_PER_MESSAGE): SyncOp[] {
+export function stateToOps(state: SyncState, limit = 5000): SyncOp[] {
   return Object.entries(state)
     .sort((a, b) => b[1].t - a[1].t) // newest first, so a cap keeps what matters
     .slice(0, limit)

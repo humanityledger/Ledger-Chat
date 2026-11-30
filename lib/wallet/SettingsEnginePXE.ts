@@ -1,6 +1,6 @@
 import { vault } from '@/lib/core/SecureVault';
 import { announceLocalSettingsChange } from '@/lib/sync/bus';
-import { registerRemoteSettingsSink, setSynced } from '@/lib/sync/runtime';
+import { registerRemoteSettingsSink, setSynced, syncDeviceSync } from '@/lib/sync/runtime';
 import { chatTextPx } from '@/lib/chat/textSize';
 import { sanitizeSyncedSettings } from '@/lib/settings/sanitize';
 
@@ -37,9 +37,12 @@ type PXESubscriber = (settings: LedgerProtocolSettings) => void;
 //  SECTION 4: SETTINGS ENGINE CLASS
 // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
 
-const addrKey = (address: string): string => (address || '').trim().toLowerCase();
+const addrKey = (address: string): string => {
+  const raw = (address || '').trim().toLowerCase();
+  return !raw || raw === '0x0' ? '' : raw;
+};
 
-function syncOwnProfileMirrors(accepted: Record<string, unknown>): void {
+function syncOwnProfileMirrors(accepted: Record<string, unknown>, accountKey?: string): void {
   if (typeof window === 'undefined') return;
   try {
     if (typeof accepted.avatar_url === 'string') {
@@ -56,7 +59,31 @@ function syncOwnProfileMirrors(accepted: Record<string, unknown>): void {
       if (accepted.bio) localStorage.setItem('ledger_bio', accepted.bio);
       else localStorage.removeItem('ledger_bio');
     }
+    if (typeof accepted.sticker_effects === 'boolean') {
+      localStorage.setItem('ledger_sticker_effects_v2', accepted.sticker_effects ? 'on' : 'off');
+      window.dispatchEvent(new CustomEvent('ledger_settings_update', { detail: { stickerEffects: accepted.sticker_effects } }));
+    }
+    if (accountKey && typeof accepted.zk_handle === 'string' && accepted.zk_handle) {
+      localStorage.setItem(`zkTag_${accountKey}`, accepted.zk_handle);
+      localStorage.setItem(`zkTag_${accountKey.toLowerCase()}`, accepted.zk_handle);
+    }
   } catch { /* storage unavailable */ }
+}
+
+function syncRemoteLocale(nextLang: unknown): void {
+  if (typeof nextLang !== 'string' || !nextLang) return;
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  try {
+    const cur = localStorage.getItem('hl_locale') || document.documentElement?.lang || 'en';
+    if (nextLang === cur) return;
+    const secure = window.location?.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `hl_locale=${nextLang}; path=/; max-age=31536000; SameSite=Lax${secure}`;
+    localStorage.setItem('hl_locale', nextLang);
+    window.dispatchEvent(new CustomEvent('ledger_locale_update', { detail: { locale: nextLang } }));
+    if (typeof window.location?.reload === 'function') {
+      window.location.reload();
+    }
+  } catch { /* ignore */ }
 }
 
 class SettingsEnginePXE {
@@ -70,6 +97,9 @@ class SettingsEnginePXE {
   private writeDebounce: Record<string, ReturnType<typeof setTimeout>> = {};
   /** Accounts with local changes not yet confirmed saved on the server. */
   private dirtyAccounts = new Set<string>();
+  /** Consecutive failed server pushes per account; unlocks refresh after 3 failures so it never wedges forever. */
+  private dirtyFailures = new Map<string, number>();
+  private lastActiveKey = '';
   /** In-flight mount/refresh promises to avoid concurrent fetches racing. */
   private mountInFlight = new Map<string, Promise<LedgerProtocolSettings>>();
   private refreshInFlight = new Map<string, Promise<LedgerProtocolSettings | null>>();
@@ -83,6 +113,7 @@ class SettingsEnginePXE {
   async mountNode(address: string): Promise<LedgerProtocolSettings> {
     const k = addrKey(address);
     if (!k) return { ...DEFAULT_PXE_SETTINGS };
+    this.lastActiveKey = k;
     if (this.cache[k]) return this.cache[k];
     const inflight = this.mountInFlight.get(k);
     if (inflight) return inflight;
@@ -155,7 +186,10 @@ class SettingsEnginePXE {
       const migrated = this.migrateSchema({ ...parsed, ...(pending || {}) } as LedgerProtocolSettings);
       this.cache[k] = migrated;
       this.broadcast(k, migrated);
-      if (serverNewer || pending) syncOwnProfileMirrors(migrated as unknown as Record<string, unknown>);
+      if (serverNewer || pending) {
+        syncOwnProfileMirrors(migrated as unknown as Record<string, unknown>, k);
+        if (typeof (pending as any)?.language === 'string' || serverNewer) syncRemoteLocale(migrated.language);
+      }
       Object.entries(migrated).forEach(([field, v]) => this.applyDOMSideEffects(field as keyof LedgerProtocolSettings, v));
 
       // If local settings were newer than the server copy (e.g., modified offline), push them up.
@@ -181,8 +215,8 @@ class SettingsEnginePXE {
     if (!k || typeof window === 'undefined') return null;
     if (!this.cache[k]) return this.mountNode(k);
     if (this.dirtyAccounts.has(k)) {
-      void this.pushServer(k, this.cache[k]);
-      return null;
+      await this.pushServer(k, this.cache[k]);
+      if (this.dirtyAccounts.has(k)) return null;
     }
     const inflight = this.refreshInFlight.get(k);
     if (inflight) return inflight;
@@ -197,11 +231,16 @@ class SettingsEnginePXE {
         const cur = this.cache[k];
         const remoteTs = Number(remote.last_synced_at || 0);
         const curTs = Number(cur?.last_synced_at || 0);
-        if (remoteTs <= curTs) return null;
+        // Clock-skew fix: instead of wholesale rejecting when remoteTs <= curTs,
+        // also accept remote when it has field-level changes (another device may
+        // have a slightly lagging clock but newer field values synced via XMTP
+        // device-sync). The authoritative LWW source is the XMTP pref:* channel,
+        // but settings refreshed from the server must still converge.
         const migrated = this.migrateSchema(remote as LedgerProtocolSettings);
         const changed = (Object.keys(DEFAULT_PXE_SETTINGS) as Array<keyof LedgerProtocolSettings>).filter(
           (field) => field !== 'last_synced_at' && field !== 'schema_version' && cur[field] !== migrated[field],
         );
+        if (remoteTs <= curTs && changed.length === 0) return null;
         this.cache[k] = migrated;
         await vault.setItem(`pxe_settings_${k}`, JSON.stringify(migrated)).catch(() => {});
         if (changed.length) {
@@ -211,7 +250,8 @@ class SettingsEnginePXE {
             patch[field] = migrated[field];
             this.applyDOMSideEffects(field, migrated[field]);
           }
-          syncOwnProfileMirrors(patch);
+          syncOwnProfileMirrors(patch, k);
+          if (changed.includes('language')) syncRemoteLocale(migrated.language);
         }
         return migrated;
       } catch {
@@ -240,7 +280,9 @@ class SettingsEnginePXE {
     }
 
     const syncAt = Math.max(Date.now(), (this.cache[k]?.last_synced_at || 0) + 1);
+    this.lastActiveKey = k;
     this.dirtyAccounts.add(k);
+    this.dirtyFailures.delete(k);
     // 1. Optimistic in-memory update (zero latency for UI)
     this.cache[k] = { ...this.cache[k], [key]: value, last_synced_at: syncAt };
     this.broadcast(k, this.cache[k]);
@@ -250,7 +292,7 @@ class SettingsEnginePXE {
       setSynced(k, { [`pref:${String(key)}`]: value as string | number | boolean | null });
     }
     announceLocalSettingsChange(k, { [key]: value });
-    syncOwnProfileMirrors({ [key]: value });
+    syncOwnProfileMirrors({ [key]: value }, k);
 
     // 2. DOM side-effects for critical settings
     this.applyDOMSideEffects(key, value);
@@ -277,7 +319,9 @@ class SettingsEnginePXE {
     }
 
     const syncAt = Math.max(Date.now(), (this.cache[k]?.last_synced_at || 0) + 1);
+    this.lastActiveKey = k;
     this.dirtyAccounts.add(k);
+    this.dirtyFailures.delete(k);
     this.cache[k] = { ...this.cache[k], ...mutations, last_synced_at: syncAt };
     this.broadcast(k, this.cache[k]);
     const syncChanges: Record<string, string | number | boolean | null> = {};
@@ -288,7 +332,7 @@ class SettingsEnginePXE {
     }
     if (Object.keys(syncChanges).length) setSynced(k, syncChanges);
     announceLocalSettingsChange(k, mutations as Record<string, unknown>);
-    syncOwnProfileMirrors(mutations as Record<string, unknown>);
+    syncOwnProfileMirrors(mutations as Record<string, unknown>, k);
 
     for (const [key, value] of Object.entries(mutations)) {
       this.applyDOMSideEffects(key as keyof LedgerProtocolSettings, value);
@@ -321,17 +365,21 @@ class SettingsEnginePXE {
 
     if (!this.cache[k]) {
       this.pendingRemote[k] = { ...(this.pendingRemote[k] || {}), ...(accepted as Partial<LedgerProtocolSettings>) };
-      syncOwnProfileMirrors(accepted);
+      syncOwnProfileMirrors(accepted, k);
       return;
     }
 
+    const prevLang = this.cache[k].language;
     this.cache[k] = { ...this.cache[k], ...(accepted as Partial<LedgerProtocolSettings>) };
     this.broadcast(k, this.cache[k]);
-    syncOwnProfileMirrors(accepted);
+    syncOwnProfileMirrors(accepted, k);
     for (const [key, value] of Object.entries(accepted)) {
       this.applyDOMSideEffects(key as keyof LedgerProtocolSettings, value);
     }
     Promise.resolve(vault.setItem(`pxe_settings_${k}`, JSON.stringify(this.cache[k]))).catch(() => {});
+    if (typeof accepted.language === 'string' && accepted.language !== prevLang) {
+      syncRemoteLocale(accepted.language);
+    }
   }
 
   // ═════════════════════════════════════════════════════════════════════════
@@ -400,7 +448,28 @@ class SettingsEnginePXE {
   //  PRIVATE: syncToPXE — AES-256-GCM encrypt + vault + server write
   // ═════════════════════════════════════════════════════════════════════════
 
-  private async pushServer(k: string, snapshot: LedgerProtocolSettings): Promise<void> {
+  getActiveAccount(): string {
+    return this.lastActiveKey;
+  }
+
+  /** Force pending local settings out to both /api/chat/settings and XMTP before a full-page reload (e.g. language switch). */
+  async flushNow(address?: string): Promise<void> {
+    const k = addrKey(address || this.lastActiveKey);
+    if (!k || !this.cache[k]) return;
+    if (this.writeDebounce[k]) {
+      clearTimeout(this.writeDebounce[k]);
+      delete this.writeDebounce[k];
+    }
+    await Promise.race([
+      Promise.allSettled([
+        this.syncToPXE(k, this.cache[k]),
+        syncDeviceSync(false),
+      ]),
+      new Promise(resolve => setTimeout(resolve, 650)),
+    ]);
+  }
+
+  private async pushServer(k: string, snapshot: LedgerProtocolSettings): Promise<boolean> {
     try {
       const res = await fetch('/api/chat/settings', {
         method: 'POST',
@@ -408,12 +477,23 @@ class SettingsEnginePXE {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ settings: snapshot }),
       });
-      if (res.ok && this.cache[k]?.last_synced_at === snapshot.last_synced_at) {
-        this.dirtyAccounts.delete(k);
+      if (res.ok) {
+        if (this.cache[k]?.last_synced_at === snapshot.last_synced_at) {
+          this.dirtyAccounts.delete(k);
+          this.dirtyFailures.delete(k);
+        }
+        return true;
       }
     } catch (err) {
       console.warn('[PXE ENGINE] Remote sync error:', err);
     }
+    const n = (this.dirtyFailures.get(k) ?? 0) + 1;
+    this.dirtyFailures.set(k, n);
+    if (n >= 3) {
+      this.dirtyAccounts.delete(k);
+      this.dirtyFailures.delete(k);
+    }
+    return false;
   }
 
   private async syncToPXE(k: string, settings: LedgerProtocolSettings): Promise<void> {

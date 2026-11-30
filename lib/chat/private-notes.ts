@@ -10,8 +10,15 @@
  * AES-GCM under a non-extractable key created on this device and kept in the same database.
  */
 
+import {
+  decryptAttachment,
+  encryptAttachment,
+  type AttachmentMessage,
+} from '@/lib/chat/remote-attachment';
+
 export const PRIVATE_NOTES_PEER_ID = '__private_notes__';
 export const PRIVATE_NOTES_NAME = 'Private Notes';
+export const PRIVATE_NOTES_UPDATED_EVENT = 'ledger:private-notes-updated';
 
 export function isPrivateNotesPeer(peer: unknown): boolean {
   return typeof peer === 'string' && peer.trim().toLowerCase() === PRIVATE_NOTES_PEER_ID;
@@ -187,6 +194,11 @@ export class PrivateNotesStore {
 
   remove(id: string): Promise<void> { return this.backend.delete(id); }
   clear(): Promise<void> { return this.backend.clear(); }
+
+  /** Upsert a note (put replaces if the id already exists). Used by cross-device sync. */
+  async upsert(note: Note): Promise<void> {
+    await this.backend.put(await this.seal(note));
+  }
 }
 
 export function blobKind(b: Blob): NoteKind {
@@ -222,6 +234,240 @@ export function linkify(text: string): { text: string; href?: string }[] {
 }
 
 export type ExportFormat = 'md' | 'txt' | 'json';
+
+// ── Cross-device sync helpers ────────────────────────────────────────────────
+
+const accountStores = new Map<string, PrivateNotesStore>();
+
+/** Single shared encrypted store instance per wallet address (used by both UI and background SyncRuntime). */
+export function getNotesStore(wallet: string): PrivateNotesStore {
+  const k = String(wallet || 'anon').toLowerCase();
+  let s = accountStores.get(k);
+  if (!s) {
+    const ok = typeof indexedDB !== 'undefined' && typeof crypto !== 'undefined' && !!crypto.subtle;
+    s = new PrivateNotesStore(ok ? indexedDbNotesBackend(k) : memoryNotesBackend());
+    accountStores.set(k, s);
+  }
+  return s;
+}
+
+export function notifyPrivateNotesUpdated(wallet: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.dispatchEvent(new CustomEvent(PRIVATE_NOTES_UPDATED_EVENT, { detail: { wallet: wallet.toLowerCase() } }));
+  } catch { /* ignore */ }
+}
+
+const INLINE_BLOB_LIMIT = 42_000;
+const ATT_URL_RE = /^\/api\/chat\/attachments\/[0-9a-f]{32}$/;
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function base64ToBytes(b64: string): Uint8Array {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+interface SyncedAttachmentRef {
+  url: string;
+  contentDigest: string;
+  secret: string;
+  salt: string;
+  nonce: string;
+  contentLength: number;
+  mimeType: string;
+  filename: string;
+}
+
+/**
+ * Serialize a note synchronously for the LWW sync transport (metadata & text).
+ */
+export function serializeNoteForSync(note: Note): string {
+  return JSON.stringify({
+    id: note.id,
+    kind: note.kind,
+    text: note.text,
+    pinned: note.pinned,
+    starred: note.starred,
+    done: note.done,
+    updatedAt: note.updatedAt,
+    createdAt: note.createdAt,
+    mime: note.mime,
+    name: note.name,
+    size: note.size,
+  });
+}
+
+/**
+ * Serialize a note including any attached photo, voice note, or file for E2EE XMTP sync.
+ * Small blobs (≤42 KB) travel inline inside the XMTP frame; larger blobs are encrypted
+ * client-side via AES-256-GCM before upload to /api/chat/attachments with keys kept inside XMTP.
+ */
+export async function serializeNoteForSyncWithMedia(note: Note): Promise<string> {
+  const base: Record<string, unknown> = {
+    id: note.id,
+    kind: note.kind,
+    text: note.text,
+    pinned: note.pinned,
+    starred: note.starred,
+    done: note.done,
+    updatedAt: note.updatedAt,
+    createdAt: note.createdAt,
+    mime: note.mime,
+    name: note.name,
+    size: note.size,
+  };
+  if (note.blob && note.blob.size > 0) {
+    try {
+      const bytes = new Uint8Array(await note.blob.arrayBuffer());
+      if (bytes.byteLength <= INLINE_BLOB_LIMIT) {
+        base.b64 = bytesToBase64(bytes);
+      } else if (typeof fetch === 'function') {
+        const enc = await encryptAttachment(bytes);
+        const res = await fetch('/api/chat/attachments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/octet-stream' },
+          credentials: 'include',
+          body: new Uint8Array(enc.ciphertext),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data?.url === 'string' && ATT_URL_RE.test(data.url)) {
+            base.att = {
+              url: data.url,
+              contentDigest: enc.contentDigest,
+              secret: enc.secret,
+              salt: enc.salt,
+              nonce: enc.nonce,
+              contentLength: bytes.byteLength,
+              mimeType: note.mime || note.blob.type || 'application/octet-stream',
+              filename: note.name || 'attachment',
+            } satisfies SyncedAttachmentRef;
+          }
+        }
+      }
+    } catch {
+      // Metadata & text still sync even if attachment upload fails/offline.
+    }
+  }
+  return JSON.stringify(base);
+}
+
+/**
+ * Apply a remote note op into the local encrypted store for `wallet`.
+ * Uses LWW: only overwrites if remote updatedAt > local updatedAt.
+ */
+export async function applyRemoteNote(wallet: string, payload: string): Promise<boolean> {
+  try {
+    const remote = JSON.parse(payload) as Note & { deleted?: boolean; b64?: string; att?: SyncedAttachmentRef };
+    if (!remote?.id || typeof remote.updatedAt !== 'number' || typeof remote.createdAt !== 'number') return false;
+    const store = getNotesStore(wallet);
+    const all = await store.list();
+    const existing = all.find((n) => n.id === remote.id);
+    if (existing && existing.updatedAt >= remote.updatedAt) return false;
+    if (remote.deleted) {
+      if (!existing) return false;
+      await store.remove(remote.id).catch(() => {});
+      notifyPrivateNotesUpdated(wallet);
+      return true;
+    }
+    let blob: Blob | undefined = existing?.blob;
+    if (!blob && typeof remote.b64 === 'string' && remote.b64.length > 0) {
+      try {
+        blob = new Blob([new Uint8Array(base64ToBytes(remote.b64))], {
+          type: remote.mime || 'application/octet-stream',
+        });
+      } catch { /* ignore */ }
+    } else if (!blob && remote.att && ATT_URL_RE.test(remote.att.url) && typeof fetch === 'function') {
+      try {
+        const res = await fetch(remote.att.url, { credentials: 'include' });
+        if (res.ok) {
+          const cipher = new Uint8Array(await res.arrayBuffer());
+          const plain = await decryptAttachment(cipher, remote.att as Pick<AttachmentMessage, 'contentDigest' | 'secret' | 'salt' | 'nonce'>);
+          blob = new Blob([new Uint8Array(plain)], {
+            type: remote.att.mimeType || remote.mime || 'application/octet-stream',
+          });
+        }
+      } catch { /* ignore */ }
+    }
+    const hydrated: Note = {
+      id: remote.id,
+      kind: remote.kind || 'text',
+      text: typeof remote.text === 'string' ? remote.text : '',
+      createdAt: remote.createdAt,
+      updatedAt: remote.updatedAt,
+      ...(remote.pinned !== undefined ? { pinned: !!remote.pinned } : {}),
+      ...(remote.starred !== undefined ? { starred: !!remote.starred } : {}),
+      ...(remote.done !== undefined ? { done: !!remote.done } : {}),
+      ...(remote.mime ? { mime: remote.mime } : {}),
+      ...(remote.name ? { name: remote.name } : {}),
+      ...(typeof remote.size === 'number' ? { size: remote.size } : {}),
+      ...(blob ? { blob } : {}),
+    };
+    await store.upsert(hydrated);
+    notifyPrivateNotesUpdated(wallet);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function applyRemoteNoteDelete(wallet: string, id: string, deletedAt = Date.now()): Promise<boolean> {
+  try {
+    const store = getNotesStore(wallet);
+    const all = await store.list();
+    const existing = all.find((n) => n.id === id);
+    if (!existing || existing.updatedAt > deletedAt) return false;
+    await store.remove(id);
+    notifyPrivateNotesUpdated(wallet);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Apply a remote notes_clear op: remove all notes older than or equal to clearedAt.
+ */
+export async function applyRemoteNotesClear(wallet: string, clearedAt: number): Promise<boolean> {
+  try {
+    const store = getNotesStore(wallet);
+    const all = await store.list();
+    let changed = false;
+    for (const n of all) {
+      if (n.updatedAt <= clearedAt) {
+        await store.remove(n.id).catch(() => {});
+        changed = true;
+      }
+    }
+    if (changed) notifyPrivateNotesUpdated(wallet);
+    return changed;
+  } catch {
+    return false;
+  }
+}
+
+export async function exportNotesForSync(wallet: string): Promise<Array<{ id: string; payload: string; updatedAt: number }>> {
+  try {
+    const all = await getNotesStore(wallet).list();
+    const out: Array<{ id: string; payload: string; updatedAt: number }> = [];
+    for (const n of all) {
+      const payload = n.blob && n.blob.size > 0
+        ? await serializeNoteForSyncWithMedia(n)
+        : serializeNoteForSync(n);
+      out.push({ id: n.id, payload, updatedAt: n.updatedAt });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
 
 export function formatExport(notes: readonly Note[], format: ExportFormat): string {
   const sorted = [...notes].sort((a, b) => a.createdAt - b.createdAt);
