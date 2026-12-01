@@ -297,10 +297,6 @@ model AuthUser {
 
   securityEvents    SecurityEvent[]
   verificationCodes VerificationCode[]
-
-  @@index([email])
-  @@index([walletAddress])
-  @@index([username])
 }
 
 model EmailSubscriber {
@@ -582,8 +578,6 @@ model CallRoom {
   lastActivityAt   DateTime @default(now())
   expiresAt        DateTime // createdAt + 2h, enforced server-side
   isActive         Boolean  @default(true)
-
-  @@index([roomId])
   @@index([hostAddress])
   @@index([expiresAt])
 }
@@ -604,7 +598,6 @@ model CallRoomToken {
   createdAt DateTime @default(now())
 
   @@index([roomId, address])
-  @@index([token])
 }
 
 // 
@@ -949,8 +942,6 @@ model TelegramAlert {
   evSignals     Boolean  @default(true)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
-
-  @@index([walletAddress])
 }
 
 model SecurityEvent {
@@ -1236,8 +1227,6 @@ model VirtualCard {
   providerId  String? // e.g. Striga/Stripe issuing ID
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-
-  @@index([userId])
 }
 
 model GamificationRecord {
@@ -1250,8 +1239,6 @@ model GamificationRecord {
   lastEventDate DateTime @default(now())
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
-
-  @@index([userId])
 }
 
 // 
@@ -1425,8 +1412,6 @@ model WalletAnalytics {
   category  String? // 'EXCHANGE', 'LEDGER', 'DEFI', 'UNKNOWN'
   updatedAt DateTime @updatedAt
   createdAt DateTime @default(now())
-
-  @@index([address])
   @@index([category])
 }
 
@@ -1500,8 +1485,6 @@ model ZkNullifier {
   nullifierHash String   @unique
   proofId       String?
   spentAt       DateTime @default(now())
-
-  @@index([nullifierHash])
 }
 
 // 
@@ -1648,8 +1631,6 @@ model SocialVerification {
   telegramFollow Boolean  @default(false)
   lastVerifiedAt DateTime @default(now())
   updatedAt      DateTime @updatedAt
-
-  @@index([walletAddress])
 }
 
 // 
@@ -1685,8 +1666,6 @@ model UserSettings {
   walletAddress String   @unique
   settings      Json
   lastSyncedAt  DateTime @default(now())
-
-  @@index([walletAddress])
 }
 
 // ─── COMMUNITIES & STATUS UPDATES ──────────────────────────────────────────
@@ -1727,8 +1706,6 @@ model Community {
   permissions CommunityPermission?
   apps        CommunityApp[]
   // messages CommunityMessage[]
-
-  @@index([joinCode])
   @@index([ownerAddress])
 }
 
@@ -1806,7 +1783,6 @@ model QDCreditLedger {
   createdAt      DateTime @default(now())
 
   @@index([address])
-  @@index([txRef])
 }
 
 // DECENTRALIZED FEDERATION RELAY
@@ -1910,8 +1886,6 @@ model PushSubscription {
   auth          String
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
-
-  @@index([walletAddress])
 }
 
 model DirectMessage {
