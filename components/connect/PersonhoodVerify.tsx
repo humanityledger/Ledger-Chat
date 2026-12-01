@@ -124,7 +124,9 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
     // Many people verifying at once: the server answers 503 BUSY before it uses the request, so the same
     // proof is sent again a few times (about two minutes in all) instead of asking for a new scan.
     let res: Response | null = null;
-    let body: { verified?: boolean; pending?: boolean; returning?: boolean; account?: string; code?: string; otherWallet?: string; detail?: string } | null = null;
+    // A named type: `as typeof body` below would take the narrowed type (null) and make body never.
+    type VerifyBody = { verified?: boolean; pending?: boolean; returning?: boolean; account?: string; code?: string; otherWallet?: string; detail?: string };
+    let body: VerifyBody | null = null;
     for (let tries = 0; tries < 4; tries++) {
       res = await fetch('/api/personhood/verify', {
         method: 'POST',
@@ -133,7 +135,7 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
         body: JSON.stringify({ nonce: ch.nonce, proofs, queryResult: result }),
       }).catch(() => null);
       if (mine !== attempt.current) return;
-      body = (await res?.json().catch(() => null)) as typeof body;
+      body = (await res?.json().catch(() => null)) as VerifyBody | null;
       if (!(res?.status === 503 && body?.code === 'BUSY')) break;
       await new Promise((r) => setTimeout(r, 3000));
       if (mine !== attempt.current) return;

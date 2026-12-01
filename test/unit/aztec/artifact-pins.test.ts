@@ -62,8 +62,10 @@ describe('aztec-nr artifact pins', () => {
 });
 
 describe('the standalone circuits are retired (ZK-01 to ZK-07)', () => {
-  it('there is no circuits/ directory in the product tree', () => {
-    expect(existsSync(join(root, 'circuits'))).toBe(false);
+  it('circuits/ holds only the G8 admission circuit; the retired ones stay archived', () => {
+    // The G8 admission circuit (circuits/g8_admission, lib/g8, .github/workflows/g8-circuit.yml) is
+    // live product, not one of the retired standalone circuits ZK-01 to ZK-07.
+    if (existsSync(join(root, 'circuits'))) expect(readdirSync(join(root, 'circuits'))).toEqual(['g8_admission']);
     expect(existsSync(join(root, 'archive/standalone-circuits/circuits/escrow/src/main.nr'))).toBe(true);
     expect(existsSync(join(root, 'archive/standalone-circuits/README.md'))).toBe(true);
   });
@@ -85,7 +87,7 @@ describe('the standalone circuits are retired (ZK-01 to ZK-07)', () => {
     expect(ts.exclude).toContain('archive');
     for (const wf of readdirSync('.github/workflows')) {
       const src = readFileSync(join('.github/workflows', wf), 'utf8');
-      expect(src, wf).not.toMatch(/(?<![\w/])circuits\/|check-artifacts|test\/circuits|test\/zk\b|vk_hash_mismatch|aztec_vk_integrity/);
+      expect(src.replace(/circuits\/g8_admission\b/g, ''), wf).not.toMatch(/(?<![\w/])circuits\/|check-artifacts|test\/circuits|test\/zk\b|vk_hash_mismatch|aztec_vk_integrity/);
     }
     expect(readFileSync('package.json', 'utf8')).not.toMatch(/test\/circuits|check-artifacts|ZKVerificationKeyRegistry|aztec_vk_integrity/);
   });
