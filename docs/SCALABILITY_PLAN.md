@@ -74,7 +74,7 @@ This section covers code and documentation only. No paid service was created; ea
 | Load tests | Already in the repo: `scripts/load-tests/chat-hot-paths.js`, `scripts/load-tests/aztec-relay-and-r2.js`, and the weekly k6 smoke test in `.github/workflows/perf.yml`. | Run `chat-hot-paths.js` against staging before opening places. |
 
 Remaining per-instance state, which must be checked before running several replicas:
-- **Rate limits:** the call-room routes (`/api/call/room`, `/join`, `/moderate`) count requests in memory. With N replicas the limit is effectively multiplied by N. Moving them to `checkRateLimit`, which uses Redis, is part of PR-6.
+- **Rate limits:** the routes in use count through `checkRateLimit` in Redis, so the limits hold across replicas. The in-memory counters left in `app/api/call/room/**` belong to routes retired in `lib/security/retiredRoutes.ts`; the middleware answers 410 before they run.
 - **Enclave PIN:** `/api/auth/enclave-pin` uses an in-memory store only when there is no database.
 - **`/api/zk/identity`:** keeps an in-memory registry with an invented `deriveAztecAddress`, which CLAUDE.md §3 says to remove. Its only caller is `lib/zk/zkMoney.ts`. Retiring it is part of PR-6.
 - **Caches and request de-duplication** (`inFlight*`, `responseCache`): they hold no state that must be shared between instances.
