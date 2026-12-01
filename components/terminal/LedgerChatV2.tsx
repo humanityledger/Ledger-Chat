@@ -6322,6 +6322,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               continue;
             }
             
+            // A person's device adding their new device to this chat (lib/xmtp/own-installations.ts,
+            // OWN_DEVICE_SIGNAL): data for the SDK, never a message, never a notification.
+            if (typeof content === 'string' && content.startsWith('__SIGNAL_')) continue;
+
             // Phase 2: Intercept Typing Indicator
             if (typeof content === 'string' && content.startsWith('__TYPING__')) {
               // Our own typing on another device is not "the peer is typing".
