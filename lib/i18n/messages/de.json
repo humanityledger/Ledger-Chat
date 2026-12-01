@@ -5569,5 +5569,6 @@
  "Viewed by": "Gesehen von",
  "Viewed by {n}": "Gesehen von {n}",
  "Only you see this list. People who turned read receipts off are not counted. Status is stored on our server, so the server sees who viewed it too.": "Nur du siehst diese Liste. Personen, die Lesebestätigungen ausgeschaltet haben, werden nicht gezählt. Status werden auf unserem Server gespeichert, daher sieht auch der Server, wer sie angesehen hat.",
- "No views yet.": "Noch keine Aufrufe."
+ "No views yet.": "Noch keine Aufrufe.",
+ "Verified humans only · ZKPassport": "Nur verifizierte Menschen · ZKPassport"
 }

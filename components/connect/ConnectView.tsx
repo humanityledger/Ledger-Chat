@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { HLLogo } from "@/components/shared/HLLogo";
 import { LivePhone } from "@/components/landing/v2/PhoneShowcase";
+import { GoldSeal } from "@/components/personhood/IdentityCard";
 import s from "./ConnectView.module.css";
 import { safeNativeWalletLink, safeWalletHref } from "@/lib/auth/wallet-links";
 import { openMobileWalletApp, detectConnectedMobileWallet, METAMASK_DAPP_URL, metamaskOpenHref, phonePlatform, type PhonePlatform } from "@/lib/wallet/mobileWallet";
@@ -99,6 +100,48 @@ export interface ConnectViewProps {
   onScanComputer?: () => void;
 }
 
+/**
+ * The landing's guilloché (components/landing/site/AmbientField.tsx): hairline rose curves around one
+ * centre, drawn once, never animated. Used as the material of both cards (1 Dec 2026).
+ */
+function guillochePath(cx: number, cy: number, rings: number, r0: number, step: number): string {
+  const out: string[] = [];
+  for (let ring = 0; ring < rings; ring++) {
+    const R = r0 + ring * step, amp = 4 + (ring % 4) * 2, k = 9 + (ring % 5) * 2;
+    const pts: string[] = [];
+    for (let i = 0; i <= 360; i += 3) {
+      const a = (i * Math.PI) / 180, r = R + amp * Math.sin(k * a + ring * 0.7);
+      pts.push(`${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`);
+    }
+    out.push(`M${pts.join("L")}Z`);
+  }
+  return out.join(" ");
+}
+const GUILLOCHE_PANEL = guillochePath(600, 0, 16, 60, 26);
+const GUILLOCHE_ABOUT = guillochePath(500, 520, 20, 120, 30);
+
+function Guilloche({ d, className, view }: { d: string; className: string; view: string }) {
+  return (
+    <svg className={className} viewBox={view} aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">
+      <path d={d} />
+    </svg>
+  );
+}
+
+/** What everyone else sees of a verified person: the name with the gold seal (example, not a real person). */
+function VerifiedChip() {
+  const t = useT();
+  return (
+    <div className={s.verifiedChip} aria-hidden="true">
+      <GoldSeal size={34} />
+      <span className={s.verifiedText}>
+        <span className={s.verifiedName}>Alex M.</span>
+        <span className={s.verifiedSub}>{t("Verified human · ZKPassport")}</span>
+      </span>
+    </div>
+  );
+}
+
 // 29 Nov 2026: sign-in is ZKPassport + a passkey, no wallet to sign with (docs/ACCOUNT_MODEL.md).
 const FACTS = [
   {
@@ -122,10 +165,10 @@ function Facts() {
   const t = useT();
   return (
     <ul className={s.facts}>
-      {FACTS.map(({ icon: Icon, title, text }) => (
+      {FACTS.map(({ icon: Icon, title, text }, i) => (
         <li key={title} className={s.fact}>
-          <span className={s.factIcon} aria-hidden="true">
-            <Icon size={18} strokeWidth={1.75} />
+          <span className={i === 0 ? `${s.factIcon} ${s.factIconGold}` : s.factIcon} aria-hidden="true">
+            {i === 0 ? <GoldSeal size={30} /> : <Icon size={18} strokeWidth={1.75} />}
           </span>
           <div>
             <p className={s.factTitle}>{t(title)}</p>
@@ -231,6 +274,7 @@ function Choose(p: ConnectViewProps) {
   const t = useT();
   return (
     <>
+      <p className={s.kicker}><span className={s.kickerSeal} aria-hidden="true"><GoldSeal size={20} /></span>{t("Verified humans only · ZKPassport")}</p>
       <h1 className={s.title}>{t("Sign in to Ledger Chat")}</h1>
       <p className={s.subtitle}>{t("Create or open your account, then verify with ZKPassport: one person, one account.")}</p>
 
@@ -327,7 +371,7 @@ function QrStage(p: ConnectViewProps) {
               </button>
             </div>
           ) : (
-            p.qr ?? <LoaderCircle size={22} strokeWidth={1.75} className={s.spin} aria-label={t("Preparing code")} />
+            p.qr ?? <span className={s.qrPreparing} role="status">{t("Preparing code")}</span>
           )}
         </div>
 
@@ -567,6 +611,7 @@ export function ConnectView(props: ConnectViewProps) {
   return (
     <div className={s.root} data-stage={stage}>
       <main className={s.panel}>
+        <Guilloche d={GUILLOCHE_PANEL} view="0 0 600 600" className={s.panelGuilloche} />
         <div className={s.panelTop}>
           <Link href="/" aria-label={t("Humanity Ledger home")} className={s.brand}>
             <HLLogo size={30} />
@@ -589,6 +634,13 @@ export function ConnectView(props: ConnectViewProps) {
       </main>
 
       <aside className={s.about} aria-labelledby="connect-about-title">
+        {/* The landing's field, still: guilloché hairlines, a holographic foil and two soft lights. */}
+        <div className={s.aboutField} aria-hidden="true">
+          <span className={s.foil} />
+          <span className={s.lightGold} />
+          <span className={s.lightViolet} />
+          <Guilloche d={GUILLOCHE_ABOUT} view="0 0 1000 1040" className={s.aboutGuilloche} />
+        </div>
         <div className={s.aboutTop}>
           <Link href="/" aria-label={t("Humanity Ledger home")} className={s.brand}>
             <HLLogo size={32} />
@@ -613,6 +665,7 @@ export function ConnectView(props: ConnectViewProps) {
             {/* Vector iPhone with the live Ledger Chat conversation: an Aztec
                 private invoice settling inside an MLS-encrypted DM. */}
             <LivePhone id="chat" fill={0.86} />
+            <VerifiedChip />
           </div>
           <Facts />
         </div>

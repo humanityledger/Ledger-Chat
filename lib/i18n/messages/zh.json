@@ -5569,5 +5569,6 @@
  "Viewed by": "查看者",
  "Viewed by {n}": "{n} 人查看过",
  "Only you see this list. People who turned read receipts off are not counted. Status is stored on our server, so the server sees who viewed it too.": "只有你能看到这个列表。关闭了已读回执的人不计入。动态存储在我们的服务器上，因此服务器也能看到谁查看过。",
- "No views yet.": "还没有人查看。"
+ "No views yet.": "还没有人查看。",
+ "Verified humans only · ZKPassport": "仅限已验证真人 · ZKPassport"
 }
