@@ -79,16 +79,24 @@ describe('the landing says only what the register allows', () => {
 });
 
 describe('the site tree stays light', () => {
-  it('only the four moments and the copy button run in the browser', () => {
+  // 29 Nov 2026: the landing gained its scroll story (AmbientField, IdentityShowcase, ScrollMotion).
+  const SCROLL_DRIVEN = ['AmbientField.tsx', 'IdentityShowcase.tsx', 'ScrollMotion.tsx'];
+  it('only the moments, the scroll story and the copy button run in the browser', () => {
     const clients = siteFiles.filter((f) => /^'use client'/.test(read(f))).map((f) => f.split('/').pop());
-    expect(clients.sort()).toEqual(['Architecture.tsx', 'CopyText.tsx', 'HeroConversation.tsx', 'ProofSequence.tsx', 'ZkAnalogy.tsx']);
+    expect(clients.sort()).toEqual(['AmbientField.tsx', 'Architecture.tsx', 'CopyText.tsx', 'HeroConversation.tsx', 'IdentityShowcase.tsx', 'ProofSequence.tsx', 'ScrollMotion.tsx', 'ZkAnalogy.tsx']);
   });
 
   it('never imports the previous trees, a scroll library or a tracker', () => {
     for (const f of siteFiles) {
       const src = read(f);
       expect(src, f).not.toMatch(/from ['"][^'"]*landing\/(immersive|mobile|v2)\b|lenis|locomotive|framer-motion|gtag|googletagmanager|segment\.com/);
-      expect(src, f).not.toMatch(/addEventListener\(\s*['"](scroll|wheel|touchmove)['"]/);
+      if (!SCROLL_DRIVEN.includes(f.split('/').pop()!)) {
+        expect(src, f).not.toMatch(/addEventListener\(\s*['"](scroll|wheel|touchmove)['"]/);
+      } else {
+        // The scroll story listens passively and never to wheel or touchmove.
+        expect(src, f).not.toMatch(/addEventListener\(\s*['"](wheel|touchmove)['"]/);
+        for (const m of src.matchAll(/addEventListener\(\s*['"]scroll['"][^)]*\)/g)) expect(m[0], f).toMatch(/passive: true/);
+      }
     }
   });
 
@@ -96,7 +104,8 @@ describe('the site tree stays light', () => {
     const css = read(`${SITE}/site.module.css`);
     expect(css).toMatch(/prefers-reduced-motion: reduce/);
     for (const m of css.matchAll(/@keyframes [a-z-]+ \{([^@]*?)\}\s*\}/g)) {
-      for (const p of m[1].matchAll(/([a-z-]+)\s*:/g)) expect(['opacity', 'transform']).toContain(p[1]);
+      // The hero's entrance also clears a short blur (hero-in), off with reduced motion.
+      for (const p of m[1].matchAll(/([a-z-]+)\s*:/g)) expect(['opacity', 'transform', 'filter']).toContain(p[1]);
     }
     expect(css).not.toMatch(/scroll-behavior:\s*smooth/);
   });

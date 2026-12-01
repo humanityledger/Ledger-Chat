@@ -69,7 +69,8 @@ describe('article messages', () => {
     expect(chat).toContain("cmd: '/article'");
     expect(chat).toContain("content.includes('__ARTICLE__::')");
     expect(readFileSync('components/chat/MessageBubble.tsx', 'utf8')).toContain('<ArticleBubble content={content} isMe={isMe} />');
-    expect(readFileSync('components/communities/PostBody.tsx', 'utf8')).toContain('isArticleMessage(c)');
+    // `c as unknown`: the guard's false branch would otherwise narrow c to never (PR #354).
+    expect(readFileSync('components/communities/PostBody.tsx', 'utf8')).toContain('isArticleMessage(c as unknown)');
     expect(readFileSync('components/communities/CommunityReader.tsx', 'utf8')).toContain('setArticleOpen(true)');
     // KaTeX runs with trust off, so a formula can never make a link or add classes.
     expect(readFileSync('components/chat/article/ArticleView.tsx', 'utf8')).toContain('trust: false');

@@ -27,8 +27,15 @@ describe('who may change a message', () => {
   });
   it('the chat applies remote edits and deletions only through these checks', () => {
     const src = fs.readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');
-    expect(src).toMatch(/if \(mayRevoke\(messagesRef\.current\.find\(\(m: any\) => m\.id === revokeId\), msg\.senderInboxId\)\)/);
-    expect(src).toMatch(/if \(mayEdit\(messagesRef\.current\.find\(\(m: any\) => m\.id === editTargetId\), msg\.senderInboxId\)\)/);
+    // Live stream: the target in memory, then the stored copy, both through the checks.
+    expect(src).toMatch(/const inMemTarget = messagesRef\.current\.find\(\(m: any\) => m\.id === revokeId\);[\s\S]{0,120}if \(mayRevoke\(inMemTarget, msg\.senderInboxId\)\)/);
+    expect(src).toMatch(/if \(dbMsg && mayRevoke\(dbMsg, msg\.senderInboxId\)\)/);
+    expect(src).toMatch(/const targetMsg = messagesRef\.current\.find\(\(m: any\) => m\.id === editTargetId\);[\s\S]{0,300}if \(mayEdit\(targetMsg, msg\.senderInboxId, editAt\)\)/);
+    expect(src).toMatch(/if \(dbMsg && mayEdit\(dbMsg, msg\.senderInboxId, editAt\)\)/);
+    // History replay.
     expect(src).toMatch(/if \(mayRevoke\(historyById\.get\(revId\), m\.senderInboxId\)\)/);
+    expect(src).toMatch(/if \(mayEdit\(historyById\.get\(editTargetId\), m\.senderInboxId, editAt\)\)/);
+    // No edit or deletion is applied without one of the checks.
+    expect((src.match(/\bmayRevoke\(/g) ?? []).length).toBeGreaterThanOrEqual(4);
   });
 });

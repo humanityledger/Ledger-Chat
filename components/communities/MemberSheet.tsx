@@ -103,7 +103,7 @@ export function MemberSheet({ people, address, me, nameFor, onClose, onMessage, 
             {role && <RoleBadge role={role} />}
             {/* 29 Nov 2026: identity verified with ZKPassport (the gold tick), replacing the older green badge. */}
             {verifiedPerson.verified && (
-              <span className="icon-btn inline-flex items-center gap-1 h-6 px-2 rounded-full text-[11.5px] font-semibold text-[#6e470c] bg-gradient-to-b from-[#fff8e6] to-[#f6e7bf] ring-1 ring-[#e2c67f]">
+              <span className="icon-btn inline-flex items-center gap-1 h-6 px-2 rounded-full text-[11.5px] font-semibold text-[#6e470c] bg-[#fbf1d6] ring-1 ring-[#e2c67f]">
                 <GoldTick size={12} />{t('Identity verified with ZKPassport')}
               </span>
             )}
