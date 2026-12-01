@@ -1,101 +1,149 @@
-import { describe, expect, it, vi } from 'vitest';
+/**
+ * Every device of a person in every conversation (SDK 5.2), lib/xmtp/own-installations.ts.
+ * Two installations of one inbox ("aa" the old phone, "bb" the new computer) are simulated.
+ */
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
-import { coverOwnInstallations, missingOwnInstallations, ownInstallKey, OWN_DEVICE_SIGNAL, MAX_ATTEMPTS } from '@/lib/xmtp/own-installations';
+import {
+  __resetOwnInstallationsForTests, bootstrapNewDevice, coverOwnInstallations, missingOwnInstallations, ownInstallKey,
+  MAX_SIGNALS, OWN_DEVICE_SIGNAL, POOL, RETRY_MS, pool,
+} from '@/lib/xmtp/own-installations';
 
 const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }; };
+const twoDevices = { inboxState: async () => ({ installations: [{ id: 'aa' }, { id: 'bb' }] }) };
 
-describe("a person's new device joins their conversations", () => {
+/** A DM held by the old device; sending in it makes the "SDK" add the new installation. */
+function dm(id: string, opts: { takesSignal?: boolean } = {}) {
+  const state = { inst: ['aa'] };
+  return {
+    state,
+    conv: {
+      id,
+      members: async () => [{ inboxId: 'me', installationIds: state.inst }, { inboxId: 'peer', installationIds: ['p1'] }],
+      send: vi.fn(async (t: string) => { expect(t).toBe(OWN_DEVICE_SIGNAL); if (opts.takesSignal !== false) state.inst = ['aa', 'bb']; }),
+      sync: vi.fn(async () => {}),
+    },
+  };
+}
+
+beforeEach(() => __resetOwnInstallationsForTests());
+
+describe('a person’s devices in every conversation', () => {
   it('keys a set of installations regardless of order and 0x', () => {
     expect(ownInstallKey(['0xBB', 'aa', 'bb'])).toBe('aa,bb');
     expect(missingOwnInstallations(['0xAA'], ['aa', 'bb'])).toEqual(['bb']);
-    expect(missingOwnInstallations(undefined, ['aa'])).toEqual(['aa']);
   });
 
-  it('adds the missing installations to each group once per set, skipping the device-sync group', async () => {
-    const g1 = { inst: ['aa'] };
-    const addMembers = vi.fn(async () => { g1.inst = ['aa', 'bb']; });
-    const syncAdd = vi.fn(async () => {});
-    const client = {
-      inboxId: 'INBOX1',
-      preferences: { inboxState: async () => ({ installations: [{ id: 'aa' }, { id: 'bb' }] }) },
-      getKeyPackageStatusesForInstallationIds: async () => new Map([['aa', {}], ['bb', {}]]),
-      conversations: {
-        list: async () => [
-          { id: 'g1', members: async () => [{ inboxId: 'inbox1', installationIds: g1.inst }, { inboxId: 'x', installationIds: ['zz'] }], addMembers },
-          { id: 'g2', members: async () => [{ inboxId: 'inbox1', installationIds: ['aa', 'bb'] }], addMembers },
-          { id: 's', name: 'hl.device-sync.v1', members: async () => [{ inboxId: 'inbox1', installationIds: ['aa'] }], addMembers: syncAdd },
-        ],
-      },
-    };
+  it('every DM, even one with no messages, gets the new device in one run, in parallel', async () => {
+    const dms = Array.from({ length: 20 }, (_, i) => dm(`d${i}`));
+    let inFlight = 0, peak = 0;
+    for (const d of dms) {
+      const send = d.conv.send;
+      d.conv.send = vi.fn(async (t: string) => { inFlight++; peak = Math.max(peak, inFlight); await new Promise((r) => setTimeout(r, 5)); await send(t); inFlight--; });
+    }
+    const welcomes = vi.fn(async () => {});
+    const client = { inboxId: 'me', preferences: twoDevices, conversations: { sync: welcomes, list: async () => dms.map((d) => d.conv) } };
     const kv = mem();
-    const first = await coverOwnInstallations(client, kv);
-    expect(first.covered).toBe(1);
-    expect(first.missing).toBe(0);
-    expect(addMembers).toHaveBeenCalledWith(['INBOX1']);
-    expect(syncAdd).not.toHaveBeenCalled();
-    const again = await coverOwnInstallations(client, kv);
-    expect(again.checked).toBe(0);
-    expect(addMembers).toHaveBeenCalledTimes(1);
-  });
-
-  it('a DM has no add call in SDK 5.2: one hidden signal makes the SDK add the new device', async () => {
-    const dm = { inst: ['aa'] };
-    const send = vi.fn(async (text: string) => { expect(text).toBe(OWN_DEVICE_SIGNAL); dm.inst = ['aa', 'bb']; });
-    const client = {
-      inboxId: 'me',
-      preferences: { inboxState: async () => ({ installations: [{ id: 'aa' }, { id: 'bb' }] }) },
-      conversations: { list: async () => [{ id: 'd1', members: async () => [{ inboxId: 'me', installationIds: dm.inst }, { inboxId: 'peer', installationIds: ['p1'] }], send, sync: async () => {} }] },
-    };
-    const r = await coverOwnInstallations(client, mem());
-    expect(send).toHaveBeenCalledTimes(1);
-    expect(r).toMatchObject({ covered: 1, missing: 0 });
-    // Every client hides it: isSystemSignal covers the __SIGNAL_ prefix, the stream skips it.
-    expect(OWN_DEVICE_SIGNAL.startsWith('__SIGNAL_')).toBe(true);
-    const chat = fs.readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');
-    expect(chat).toContain("content.startsWith('__SIGNAL_') ||");
-    expect(chat).toContain("if (typeof content === 'string' && content.startsWith('__SIGNAL_')) continue;");
-  });
-
-  it('keeps trying while a chat still lacks a device, then stops after MAX_ATTEMPTS runs', async () => {
-    const send = vi.fn(async () => {});
-    const client = {
-      inboxId: 'me',
-      preferences: { inboxState: async () => ({ installations: [{ id: 'aa' }, { id: 'bb' }] }) },
-      conversations: { list: async () => [{ id: 'd1', members: async () => [{ inboxId: 'me', installationIds: ['aa'] }], send }] },
-    };
-    const kv = mem();
-    for (let i = 0; i < MAX_ATTEMPTS; i++) expect((await coverOwnInstallations(client, kv)).missing).toBe(1);
-    expect(send).toHaveBeenCalledTimes(MAX_ATTEMPTS);
+    const r = await coverOwnInstallations(client, kv);
+    expect(r).toMatchObject({ checked: 20, covered: 20, missing: 0, signals: 20 });
+    expect(peak).toBeGreaterThan(1);
+    expect(peak).toBeLessThanOrEqual(POOL);
+    expect(welcomes).toHaveBeenCalled();
+    for (const d of dms) expect(d.conv.sync).toHaveBeenCalled(); // synced right after
     expect((await coverOwnInstallations(client, kv)).checked).toBe(0); // done for this set
   });
 
-  it('community groups never get the signal (they have their own welcome path)', async () => {
-    const send = vi.fn(async () => {});
+  it('groups use addMembers; the device-sync group is left alone', async () => {
+    const g = { inst: ['aa'] };
+    const addMembers = vi.fn(async () => { g.inst = ['aa', 'bb']; });
+    const syncAdd = vi.fn();
     const client = {
-      inboxId: 'me',
-      preferences: { inboxState: async () => ({ installations: [{ id: 'aa' }, { id: 'bb' }] }) },
-      conversations: { list: async () => [{ id: 'c1', description: 'hl.community.v1', members: async () => [{ inboxId: 'me', installationIds: ['aa'] }], addMembers: async () => {}, send }] },
+      inboxId: 'INBOX1', preferences: twoDevices,
+      getKeyPackageStatusesForInstallationIds: async () => new Map([['aa', {}], ['bb', {}]]),
+      conversations: { list: async () => [
+        { id: 'g1', members: async () => [{ inboxId: 'inbox1', installationIds: g.inst }], addMembers },
+        { id: 's', name: 'hl.device-sync.v1', members: async () => [{ inboxId: 'inbox1', installationIds: ['aa'] }], addMembers: syncAdd },
+      ] },
     };
+    expect(await coverOwnInstallations(client, mem())).toMatchObject({ covered: 1, missing: 0, signals: 0 });
+    expect(addMembers).toHaveBeenCalledWith(['INBOX1']);
+    expect(syncAdd).not.toHaveBeenCalled();
+  });
+
+  it('a chat that is still missing a device is retried on its own after 20 s, never marked done early', async () => {
+    const stuck = dm('stuck', { takesSignal: false });
+    const ok = dm('ok');
+    let t = 1_000_000;
+    const now = () => t;
+    const client = { inboxId: 'me', preferences: twoDevices, conversations: { list: async () => [stuck.conv, ok.conv] } };
+    const kv = mem();
+    expect(await coverOwnInstallations(client, kv, now)).toMatchObject({ covered: 1, missing: 1 });
+    // Too soon: the stuck chat waits, the set is not done.
+    t += RETRY_MS - 1;
+    expect(await coverOwnInstallations(client, kv, now)).toMatchObject({ checked: 1, waiting: 1 });
+    // Retried until it either takes the device or runs out of signals.
+    for (let i = 1; i < MAX_SIGNALS; i++) { t += RETRY_MS; await coverOwnInstallations(client, kv, now); }
+    expect(stuck.conv.send).toHaveBeenCalledTimes(MAX_SIGNALS);
+    t += RETRY_MS;
+    await coverOwnInstallations(client, kv, now);
+    expect(stuck.conv.send).toHaveBeenCalledTimes(MAX_SIGNALS); // no more signals for this set
+  });
+
+  it('community groups never get the signal (they have their own welcome path)', async () => {
+    const send = vi.fn();
+    const client = { inboxId: 'me', preferences: twoDevices, conversations: { list: async () => [
+      { id: 'c1', description: 'hl.community.v1', members: async () => [{ inboxId: 'me', installationIds: ['aa'] }], addMembers: async () => {}, send },
+    ] } };
     await coverOwnInstallations(client, mem());
     expect(send).not.toHaveBeenCalled();
   });
 
-  it('does nothing with a single device and ignores installations with an invalid key package', async () => {
-    const addMembers = vi.fn(async () => {});
-    const conv = { id: 'g', members: async () => [{ inboxId: 'i', installationIds: ['aa'] }], addMembers };
-    const one = { inboxId: 'i', preferences: { inboxState: async () => ({ installations: [{ id: 'aa' }] }) }, conversations: { list: async () => [conv] } };
+  it('one device, or a second one whose key package expired: nothing to do', async () => {
+    const send = vi.fn();
+    const conv = { id: 'd', members: async () => [{ inboxId: 'me', installationIds: ['aa'] }], send };
+    const one = { inboxId: 'me', preferences: { inboxState: async () => ({ installations: [{ id: 'aa' }] }) }, conversations: { list: async () => [conv] } };
     expect((await coverOwnInstallations(one, mem())).checked).toBe(0);
-    const stale = {
-      ...one,
-      preferences: { inboxState: async () => ({ installations: [{ id: 'aa' }, { id: 'old' }] }) },
-      getKeyPackageStatusesForInstallationIds: async () => new Map([['aa', {}], ['old', { validationError: 'expired' }]]),
-    };
-    await coverOwnInstallations(stale, mem());
-    expect(addMembers).not.toHaveBeenCalled();
+    const stale = { ...one, preferences: twoDevices, getKeyPackageStatusesForInstallationIds: async () => new Map([['aa', {}], ['bb', { validationError: 'expired' }]]) };
+    expect((await coverOwnInstallations(stale, mem())).checked).toBe(0);
+    expect(send).not.toHaveBeenCalled();
   });
 
-  it('runs from the chat screen', () => {
-    const src = fs.readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');
-    expect(src).toContain('useOwnDevicesCoverage(client);');
+  it('a new device opens a DM with every chat partner it has none with, then pulls all chats', async () => {
+    const peers = ['0x' + '1'.repeat(40), '0x' + '2'.repeat(40), '0x' + '3'.repeat(40), 'not-an-address'];
+    const sent: string[] = [];
+    const created: string[] = [];
+    const client = {
+      installationId: 'bb',
+      findInboxIdByIdentifier: async ({ identifier }: { identifier: string }) => (identifier.endsWith('3') ? null : `inbox-${identifier.slice(-1)}`),
+      conversations: {
+        getDmByInboxId: async (id: string) => (id === 'inbox-1' ? { id: 'have' } : null),
+        newDm: async (id: string) => { created.push(id); return { send: async (t: string) => { sent.push(t); } }; },
+        syncAll: vi.fn(async () => {}),
+      },
+    };
+    const kv = mem();
+    expect(await bootstrapNewDevice(client, peers, kv)).toBe(1);
+    expect(created).toEqual(['inbox-2']);
+    expect(sent).toEqual([OWN_DEVICE_SIGNAL]);
+    expect(client.conversations.syncAll).toHaveBeenCalledWith([0, 1]);
+    expect(await bootstrapNewDevice(client, peers, kv)).toBe(0); // once per installation
+  });
+
+  it('pool keeps going after a failure', async () => {
+    const seen: number[] = [];
+    await pool([1, 2, 3, 4], 2, async (n) => { if (n === 2) throw new Error('x'); seen.push(n); });
+    expect(seen.sort()).toEqual([1, 3, 4]);
+  });
+
+  it('runs from the chat screen: fast while something is missing, hidden everywhere', () => {
+    const hook = fs.readFileSync('hooks/useOwnDevicesCoverage.ts', 'utf8');
+    expect(hook).toMatch(/export const FIRST_MS = 2_000;/);
+    expect(hook).toMatch(/export const BUSY_EVERY_MS = 20_000;/);
+    expect(hook).toContain('bootstrapNewDevice(client, peers)');
+    const chat = fs.readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');
+    expect(chat).toContain('useOwnDevicesCoverage(client);');
+    expect(chat).toContain("content.startsWith('__SIGNAL_') ||");
+    expect(chat).toContain("if (typeof content === 'string' && content.startsWith('__SIGNAL_')) continue;");
+    expect(chat).toMatch(/Date\.now\(\) - syncStartedAt < 180_000/);
   });
 });

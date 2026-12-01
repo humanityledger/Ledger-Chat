@@ -1,24 +1,44 @@
 /**
- * lib/xmtp/own-installations.ts — a person's new phone or computer joins every conversation they are
- * already in (1 December 2026).
+ * lib/xmtp/own-installations.ts — every device of a person is in every conversation of theirs
+ * (1 December 2026, SDK 5.2).
  *
- * Each device is its own XMTP installation of the same inbox. In MLS, a new installation can only
- * be added to a conversation by a device that is already in it. Until that happens, the new device
- * does not get the messages of that conversation and the person's other devices do not see what it
- * sends. That is "my phone and my computer do not sync". The XMTP SDK catches up on its own, but
- * only at its next internal check and conversation by conversation.
+ * Each device is its own XMTP installation of the same inbox. In MLS, a new installation is added to
+ * a conversation only by a device that is already in it. Until then the new device does not get that
+ * conversation's messages, and the person's other devices do not see what it sends.
  *
- * Here, each device that is already in a conversation looks at the person's installations. When the
- * set changes (a device was added), it adds the missing installations to each group it holds. In a
- * DM, SDK 5.2 offers no call for this (no updateInstallations): the SDK adds missing installations
- * only before it sends, and at most every 5 to 30 minutes. So this device sends a hidden signal
- * (OWN_DEVICE_SIGNAL) into each DM that lacks one of the person's devices, then checks the members
- * again (1 Dec 2026: before this, DMs on a new phone or computer stayed empty until someone wrote
- * in them). Only installations whose key package is valid are used, so expired browsers cannot force a
- * commit. The work runs once per set of installations on each device, never on every refresh.
+ * What SDK 5.2 offers (checked in the published 5.2.0 bundle): `Group.addMembers`, which also brings
+ * every installation of the added inbox up to date. There is no `updateInstallations` and no
+ * `sendSyncRequest`. In a DM the SDK adds missing installations only before it sends, and otherwise
+ * at most every 5 to 30 minutes.
  *
- * End to end encryption is unchanged: only the person's own installations are added, by the
- * person's own devices.
+ * Why #366 still left chats out (fixed here):
+ *   - after 6 runs it marked the set of devices as done even with chats still missing a device,
+ *     and those chats were never tried again;
+ *   - one conversation at a time with a pause in between: minutes for a few hundred chats;
+ *   - one run every 3 minutes;
+ *   - the new device could do nothing for itself while the old one was closed.
+ *
+ * Now:
+ *   1. Coverage, on every device already in a conversation (coverOwnInstallations):
+ *      - groups: addMembers(self);
+ *      - DMs, and groups the add did not update: one hidden signal (OWN_DEVICE_SIGNAL). Sending it
+ *        makes the SDK add the missing installations first; the members are checked again after a
+ *        sync of that conversation;
+ *      - community groups: addMembers only (they also have lib/communities/mls.ts);
+ *      - POOL conversations at a time. A conversation still missing a device is retried on its own
+ *        after RETRY_MS, up to MAX_SIGNALS signals per set of devices;
+ *      - done only when no conversation is missing a device.
+ *   2. Bootstrap, on a new device (bootstrapNewDevice): for each chat partner on the server's list
+ *      (/api/chat/contacts) without a DM here, find or create one. XMTP stitches it with the existing
+ *      DM, and its welcome reaches every installation of both people. The chats then appear here
+ *      without waiting for an older device.
+ *
+ * Old messages (from before a device existed) are not covered here. That is XMTP history sync, which
+ * comes with SDK 8 (`sendSyncRequest` and archives; docs/xmtp/SELF_HOSTED_MIGRATION.md, phase 1).
+ * The call is feature-detected below and runs as soon as the SDK offers it.
+ *
+ * End-to-end encryption is unchanged: only the person's own installations are added, by the
+ * person's own devices. The signal carries no data and every client hides it.
  */
 import { runGroupSerial } from '@/lib/xmtp/groups';
 import { hasSyncGroupName } from '@/lib/sync/xmtpSyncChannel';
@@ -42,87 +62,181 @@ const store = (): KV | null => {
   try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch { return null; }
 };
 const DONE_KEY = (inbox: string) => `hl.own-inst.v1.${inbox.toLowerCase()}`;
-const TRY_KEY = (inbox: string) => `hl.own-inst.try.v1.${inbox.toLowerCase()}`;
-const MAX_CONVERSATIONS = 300;
-export const MAX_ATTEMPTS = 6;
+const SIGNALS_KEY = (inbox: string) => `hl.own-inst.signals.v2.${inbox.toLowerCase()}`;
+const BOOT_KEY = (inst: string) => `hl.own-inst.boot.v1.${inst}`;
+const MAX_CONVERSATIONS = 400;
+/** Conversations handled at the same time. */
+export const POOL = 6;
+/** A conversation still missing a device is tried again after this long at the earliest. */
+export const RETRY_MS = 20_000;
+/** Signals per conversation and per set of devices: a conversation that cannot take one is not nudged forever. */
+export const MAX_SIGNALS = 8;
 /** Hidden by every client (isSystemSignal: the __SIGNAL_ prefix) and skipped by the stream. */
 export const OWN_DEVICE_SIGNAL = '__SIGNAL_OWN_DEVICES__';
 
-function attempts(kv: KV | null, inbox: string, key: string): number {
+/** Structured console lines; per-conversation detail only with localStorage hl.debug.sync = 1. */
+function log(event: string, data: Record<string, unknown>, detail = false) {
   try {
-    const v = JSON.parse(kv?.getItem(TRY_KEY(inbox)) ?? 'null');
-    return v && v.key === key && Number.isFinite(v.n) ? Number(v.n) : 0;
-  } catch { return 0; }
+    if (detail && store()?.getItem('hl.debug.sync') !== '1') return;
+    console.info('[hl-sync]', event, data);
+  } catch { /* no console */ }
 }
 
-type Result = { checked: number; covered: number; missing?: number };
-let running: Promise<Result> | null = null;
+/** Run `fn` over `items`, at most `n` at a time; one failure never stops the others. */
+export async function pool<T>(items: readonly T[], n: number, fn: (item: T) => Promise<void>): Promise<void> {
+  let next = 0;
+  const lanes = Array.from({ length: Math.max(1, Math.min(n, items.length)) }, async () => {
+    while (next < items.length) {
+      const item = items[next++];
+      await fn(item).catch(() => {});
+    }
+  });
+  await Promise.all(lanes);
+}
+
+function readSignals(kv: KV | null, inbox: string, key: string): Record<string, number> {
+  try {
+    const v = JSON.parse(kv?.getItem(SIGNALS_KEY(inbox)) ?? 'null');
+    return v && v.key === key && v.sent && typeof v.sent === 'object' ? v.sent : {};
+  } catch { return {}; }
+}
+
+/** When each conversation was last tried in this tab (a retry waits RETRY_MS). */
+const lastTry = new Map<string, number>();
+
+/** The person's valid installations (key package not expired), or [] with a single device. */
+async function myInstallations(client: any): Promise<string[]> {
+  const state = await client.preferences.inboxState(true).catch(() => null);
+  let mine: string[] = (Array.isArray(state?.installations) ? state.installations : []).map((i: any) => normInstallation(i?.id)).filter(Boolean);
+  if (mine.length < 2) return [];
+  if (typeof client.getKeyPackageStatusesForInstallationIds === 'function') {
+    const st = await client.getKeyPackageStatusesForInstallationIds(mine).catch(() => null);
+    if (st instanceof Map) mine = mine.filter((id) => { const s = st.get(id) ?? st.get(`0x${id}`); return !s || !s.validationError; });
+  }
+  return mine.length < 2 ? [] : mine;
+}
+
+export type CoverResult = { checked: number; covered: number; missing: number; signals: number; waiting: number; ms: number };
+let running: Promise<CoverResult> | null = null;
 
 /** Add this person's new installations to every conversation this device holds. Safe to call often. */
-export function coverOwnInstallations(client: any, kv: KV | null = store()): Promise<Result> {
+export function coverOwnInstallations(client: any, kv: KV | null = store(), now: () => number = Date.now): Promise<CoverResult> {
   if (running) return running;
   running = (async () => {
-    const out: Result = { checked: 0, covered: 0 };
+    const t0 = now();
+    const out: CoverResult = { checked: 0, covered: 0, missing: 0, signals: 0, waiting: 0, ms: 0 };
     const selfInbox = String(client?.inboxId ?? '');
-    const prefs = client?.preferences;
-    if (!selfInbox || typeof prefs?.inboxState !== 'function' || typeof client?.conversations?.list !== 'function') return out;
-    // A device new to this inbox asks the person's other devices, once, for its history through
-    // the SDK's own history sync (when this SDK version offers it).
+    if (!selfInbox || typeof client?.preferences?.inboxState !== 'function' || typeof client?.conversations?.list !== 'function') return out;
+
+    // SDK 8 and later: ask the person's other devices for this device's history, once.
     const selfInst = normInstallation(client?.installationId);
     if (selfInst && typeof client?.sendSyncRequest === 'function' && kv && !kv.getItem(`hl.sync-req.v1.${selfInst}`)) {
-      kv.setItem(`hl.sync-req.v1.${selfInst}`, String(Date.now()));
+      kv.setItem(`hl.sync-req.v1.${selfInst}`, String(now()));
       await Promise.resolve(client.sendSyncRequest()).catch(() => {});
     }
-    const state = await prefs.inboxState(true).catch(() => null);
-    let mine: string[] = (Array.isArray(state?.installations) ? state.installations : []).map((i: any) => normInstallation(i?.id)).filter(Boolean);
-    if (mine.length < 2) return out; // one device: nothing to cover
-    if (typeof client.getKeyPackageStatusesForInstallationIds === 'function') {
-      const st = await client.getKeyPackageStatusesForInstallationIds(mine).catch(() => null);
-      if (st instanceof Map) mine = mine.filter((id) => { const s = st.get(id) ?? st.get(`0x${id}`); return !s || !s.validationError; });
-    }
+
+    const mine = await myInstallations(client);
+    if (!mine.length) return out;
     const key = ownInstallKey(mine);
     if (!key || kv?.getItem(DONE_KEY(selfInbox)) === key) return out;
+    const sent = readSignals(kv, selfInbox, key);
 
-    const convs: any[] = ((await client.conversations.list().catch(() => [])) ?? []).slice(0, MAX_CONVERSATIONS);
-    let stillMissing = 0;
-    for (const conv of convs) {
-      if (!conv?.id || hasSyncGroupName(conv)) continue; // the device-sync group covers itself
+    // Welcomes first: conversations other devices just added this one to are then in the list.
+    await Promise.resolve(client.conversations.sync?.()).catch(() => {});
+    const all: any[] = ((await client.conversations.list().catch(() => [])) ?? [])
+      .slice(0, MAX_CONVERSATIONS)
+      .filter((c: any) => c?.id && !hasSyncGroupName(c)); // the device-sync group covers itself
+    const todo = all.filter((c) => now() - (lastTry.get(String(c.id)) ?? 0) >= RETRY_MS);
+    out.waiting = all.length - todo.length;
+
+    await pool(todo, POOL, async (conv) => {
+      const id = String(conv.id);
       out.checked++;
+      const missingNow = async () => {
+        const members: any[] = (await conv.members?.().catch(() => [])) ?? [];
+        const me = members.find((m) => String(m?.inboxId ?? '').toLowerCase() === selfInbox.toLowerCase());
+        return me ? missingOwnInstallations(me.installationIds, mine) : [];
+      };
       try {
-        const missingNow = async () => {
-          const members: any[] = (await conv.members?.().catch(() => [])) ?? [];
-          const me = members.find((m) => String(m?.inboxId ?? '').toLowerCase() === selfInbox.toLowerCase());
-          return me ? missingOwnInstallations(me.installationIds, mine).length : 0;
-        };
-        if (!(await missingNow())) continue;
+        const before = await missingNow();
+        if (!before.length) { out.covered++; lastTry.delete(id); return; }
+        lastTry.set(id, now());
         const community = isCommunityGroup({ name: conv.name, description: conv.description });
         if (typeof conv.addMembers === 'function') {
           // A group: adding the inbox also brings every installation of it up to date.
-          await runGroupSerial(String(conv.id), () => Promise.resolve(conv.addMembers([selfInbox]))).catch(() => {});
+          await runGroupSerial(id, () => Promise.resolve(conv.addMembers([selfInbox]))).catch(() => {});
         }
-        if (!community && (await missingNow()) && typeof conv.send === 'function') {
-          // A DM (or a group the add did not update): SDK 5.2 has no call for this. A message sent
-          // from a device already in the conversation makes the SDK add the person's missing
-          // installations first, without its 5 to 30 minute wait (XMTP history-sync docs). The
-          // message is a hidden signal (isSystemSignal), never shown, never notified.
-          await runGroupSerial(String(conv.id), () => Promise.resolve(conv.send(OWN_DEVICE_SIGNAL)));
+        if (!community && (await missingNow()).length && typeof conv.send === 'function' && (sent[id] ?? 0) < MAX_SIGNALS) {
+          // A DM, or a group the add did not update: sending makes the SDK add the missing
+          // installations first (see the header). Hidden everywhere: isSystemSignal, the stream skips it.
+          await runGroupSerial(id, () => Promise.resolve(conv.send(OWN_DEVICE_SIGNAL)));
+          sent[id] = (sent[id] ?? 0) + 1;
+          out.signals++;
         }
+        // An immediate sync, so the new device is in this conversation's state right away.
         await Promise.resolve(conv.sync?.()).catch(() => {});
-        if (await missingNow()) stillMissing++; else out.covered++;
-        // Spread the commits out: one conversation at a time, a quarter second apart.
-        await new Promise((r) => setTimeout(r, 250));
+        const after = await missingNow();
+        if (!after.length) { out.covered++; lastTry.delete(id); }
+        // Out of signals (or a community, which has its own path): counted as covered so the set can finish.
+        else if ((sent[id] ?? 0) >= MAX_SIGNALS || community) out.covered++;
+        else out.missing++;
+        log('conversation', { id: id.slice(0, 8), dm: typeof conv.addMembers !== 'function', missingBefore: before.length, missingAfter: after.length, signals: sent[id] ?? 0 }, true);
       } catch {
-        stillMissing++; // tried again with the next run
+        out.missing++; // retried on its own after RETRY_MS
       }
-    }
-    // Done for this set of devices only when every conversation has them all, or after
-    // MAX_ATTEMPTS runs (one every 3 minutes), so a conversation that cannot take them is not
-    // nudged forever.
-    const tries = attempts(kv, selfInbox, key) + 1;
-    if (!stillMissing || tries >= MAX_ATTEMPTS) kv?.setItem(DONE_KEY(selfInbox), key);
-    else kv?.setItem(TRY_KEY(selfInbox), JSON.stringify({ key, n: tries }));
-    out.missing = stillMissing;
+    });
+
+    kv?.setItem(SIGNALS_KEY(selfInbox), JSON.stringify({ key, sent }));
+    // Done for this set of devices only when nothing is missing and nothing waits for a retry.
+    if (!out.missing && !out.waiting) kv?.setItem(DONE_KEY(selfInbox), key);
+    out.ms = now() - t0;
+    if (out.checked) log('cover', { devices: mine.length, ...out });
     return out;
   })().finally(() => { running = null; });
   return running;
 }
+
+let booting: Promise<number> | null = null;
+
+/**
+ * On a device new to this inbox: a DM with each chat partner on the server's list, found or created,
+ * so every chat appears here without waiting for an older device. Repeats until every partner has a
+ * DM here (once per installation), at most `limit` partners per run, POOL at a time.
+ */
+export function bootstrapNewDevice(client: any, peers: readonly string[], kv: KV | null = store(), limit = 200): Promise<number> {
+  if (booting) return booting;
+  booting = (async () => {
+    const inst = normInstallation(client?.installationId);
+    const conv = client?.conversations;
+    if (!inst || !conv || typeof client.findInboxIdByIdentifier !== 'function' || typeof conv.newDm !== 'function') return 0;
+    if (kv?.getItem(BOOT_KEY(inst)) === 'done') return 0;
+    const t0 = Date.now();
+    const list = [...new Set(peers.map((p) => String(p || '').toLowerCase()).filter((p) => /^0x[0-9a-f]{40}$/.test(p)))].slice(0, limit);
+    let created = 0;
+    let failed = 0;
+    await pool(list, POOL, async (peer) => {
+      try {
+        const inboxId = await client.findInboxIdByIdentifier({ identifier: peer, identifierKind: 0 });
+        if (!inboxId) return; // not on XMTP: nothing to open
+        const have = await Promise.resolve(conv.getDmByInboxId?.(inboxId)).catch(() => null);
+        if (have) return;
+        const dm = await Promise.resolve(conv.newDm(inboxId));
+        // The new DM becomes the most recent one between the two people (XMTP stitching).
+        await Promise.resolve(dm?.send?.(OWN_DEVICE_SIGNAL)).catch(() => {});
+        created++;
+      } catch {
+        failed++;
+      }
+    });
+    if (!failed) kv?.setItem(BOOT_KEY(inst), 'done');
+    if (created || failed) {
+      await Promise.resolve(conv.syncAll?.([0, 1])).catch(() => {});
+      log('bootstrap', { partners: list.length, created, failed, ms: Date.now() - t0 });
+    }
+    return created;
+  })().finally(() => { booting = null; });
+  return booting;
+}
+
+/** Test helper: forget this tab's retry clock and running promises. */
+export function __resetOwnInstallationsForTests() { lastTry.clear(); running = null; booting = null; }

@@ -5007,10 +5007,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
     
     let syncCount = 0;
+    const syncStartedAt = Date.now();
     const syncGlobalOnce = async () => {
       if (cancelled) return;
       const runIndex = syncCount++;
-      const wantFullSync = forceFullSyncRef.current || runIndex === 0 || runIndex % 3 === 0;
+      // The first 3 minutes after the client starts (a new device, or one back after a while): every
+      // poll also pulls welcomes and all chats, so chats added by the person's other devices show at once.
+      const wantFullSync = forceFullSyncRef.current || runIndex === 0 || runIndex % 3 === 0 || Date.now() - syncStartedAt < 180_000;
       forceFullSyncRef.current = false;
       const isTabVisible = typeof document === 'undefined' || document.visibilityState !== 'hidden';
       // Device sync runs with full=true on EVERY visible-tab poll so ALL
@@ -7415,10 +7418,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     // sync already cover it; this catches anything both missed. 15 s + jitter, visible
     // tabs only (was 30 s). The tighter interval ensures cross-device messages
     // from phone ↔ PC converge within one cycle.
+    // 1 Dec 2026: 6 s (was 15 s), so a message from the person's other device or from the peer
+    // shows within seconds even when the stream dropped. Visible tabs and the open chat only.
     const pollId = setInterval(() => {
       if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       fetchHistorical(false);
-    }, 15_000 + Math.floor(Math.random() * 3000));
+    }, 6_000 + Math.floor(Math.random() * 1500));
 
     const fetchFriendRequests = async () => {
       if (!address) return;
