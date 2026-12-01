@@ -64,6 +64,7 @@ describe('history and logging', () => {
 describe('panels', () => {
   it('Escape closes the top panel, and the header menu opens one at a time', () => {
     expect(src).toContain('const closeChatPanels = useCallback(');
-    expect(src).toContain('onClick={() => { setShowHeaderMenu(false); closeChatPanels(); item.onClick(); }}');
+    // The menu closes first; items that open a panel close the others (toggles act in place).
+    expect(src).toMatch(/setShowHeaderMenu\(false\);\s*\/\/ Toggles act in place; the others open their own panel\.\s*if \(item\.on === undefined\) closeChatPanels\(\);\s*item\.onClick\(\);/);
   });
 });

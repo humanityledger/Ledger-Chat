@@ -120,7 +120,8 @@ describe('Humanity Ledger — 300-Item Fortification Checklist Automated Verific
     it('Item 41: the aztec-nr artifacts the product proves with are pinned; the standalone circuits are retired', () => {
       const pins = fs.readFileSync(path.join(root, 'lib/aztec/artifact-pins.ts'), 'utf8');
       for (const c of ['PrivateEscrow', 'PaymentStream', 'IdentityCredential']) expect(pins).toContain(`contract: "${c}"`);
-      expect(fs.existsSync(path.join(root, 'circuits'))).toBe(false);
+      // circuits/ may hold only the live G8 admission circuit (circuits/g8_admission, g8-circuit.yml).
+      if (fs.existsSync(path.join(root, 'circuits'))) expect(fs.readdirSync(path.join(root, 'circuits'))).toEqual(['g8_admission']);
       expect(fs.existsSync(path.join(root, 'archive/standalone-circuits/README.md'))).toBe(true);
     });
 

@@ -9,7 +9,7 @@ vi.mock('@/lib/redis', () => ({
   safeRedisGet: async () => null,
   safeRedisSet: async () => {},
 }));
-vi.mock('@/lib/security/rateLimiter', () => ({ checkRateLimit: async () => ({ allowed: true }) }));
+vi.mock('@/lib/security/rateLimiter', () => ({ checkRateLimit: async () => ({ allowed: true }), getClientIP: () => '203.0.113.7' }));
 vi.mock('@/lib/prisma', () => ({
   prisma: {
     visitorTally: {
