@@ -1770,6 +1770,7 @@ export async function scanGroupsForActivity(
   try {
     const convs = client.conversations as any;
     const { hasSyncGroupName } = await import('@/lib/sync/xmtpSyncChannel');
+    const { isCommunityGroup } = await import('@/lib/communities/group-marker');
     if (opts?.fullSync && typeof convs.syncAll === 'function') {
       await convs.syncAll([0, 1]).catch(() => convs.sync?.());
     } else if (typeof convs.sync === 'function') {
@@ -1780,6 +1781,8 @@ export async function scanGroupsForActivity(
     const entries: GroupScanEntry[] = [];
     for (const g of groups) {
       if (!g?.id || hasSyncGroupName(g)) continue;
+      // A community's channel opens from Communities, even when the server no longer lists it.
+      if (isCommunityGroup(g)) continue;
       const gid = String(g.id).toLowerCase();
       if (excludedGroupIds?.has(gid)) continue;
       try {
