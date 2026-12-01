@@ -58,3 +58,23 @@ No se integra nada que contradiga el modelo de Aztec, aunque la lista lo incluya
 
 - **Calendarios de copias:** necesitan el plan Pro de Railway. Ya están activos.
 - **Migración de índices:** se aplica en el siguiente despliegue de `main`. Solo elimina índices duplicados; los índices únicos se mantienen.
+
+## 5. Backend: what PR-5 changed and what each step needs (1 December 2026, afternoon)
+
+This section covers code and documentation only. No paid service was created; each step that needs one says so.
+
+| Point | Status | To turn it on |
+|---|---|---|
+| Read replica | Already in code: `prismaRead` (`lib/prisma.ts`) reads from `DATABASE_READ_URL` when it is set and differs from `DATABASE_URL`. Used by the read-heavy routes: profiles (`/api/user/profile`, `/api/user/profiles`), stories, user search, contacts, presence, queue, updates, notifications and live stats. Writes and authentication stay on the primary. | Create a Postgres replica in Railway (paid) and set `DATABASE_READ_URL` on the app. |
+| Several app replicas | Previously blocked by the communities welcome queue, which was held in memory: a device waiting on one instance was invisible to members polling another. The queue now goes through Redis (`lib/communities/welcome-queue-store.ts`), falling back to the instance's memory when there is no Redis. | Raise the replica count in Railway (paid). Before that, review the per-instance state listed below. |
+| Migrations at boot | Each container ran `prisma migrate` in `start.sh`. Two or more replicas would queue on Prisma's advisory lock; this is already visible today with overlapping deploys, where `pg_advisory_lock` was the top statement in `pg_stat_statements` by total time. `start.sh` now skips this step when `MIGRATIONS_IN_PREDEPLOY=1`. | In Railway, set the pre-deploy command to `node scripts/railway-pre-deploy.js`, then `MIGRATIONS_IN_PREDEPLOY=1`, in that order. |
+| PgBouncer | Already in front of Postgres. A session advisory lock taken through PgBouncer (transaction mode) can stay held, so `scripts/railway-pre-deploy.js` migrates against the direct host and releases leaked locks. | Nothing. |
+| Indexes | The first reading of `pg_stat_statements` (about two hours) shows the app's queries averaging under 1 ms. The most frequent is the `User` lookup by wallet, at 0.05 ms. No new index is justified yet. | Read it again after a week of traffic. |
+| CDN | Only public assets and the landing (`/_next/static`, `/landing`, `/brand`, images with a hash). Never a response that carries `hl_session`. | A Cloudflare cache rule by path, with "bypass on cookie `hl_session`". |
+| Load tests | Already in the repo: `scripts/load-tests/chat-hot-paths.js`, `scripts/load-tests/aztec-relay-and-r2.js`, and the weekly k6 smoke test in `.github/workflows/perf.yml`. | Run `chat-hot-paths.js` against staging before opening places. |
+
+Remaining per-instance state, which must be checked before running several replicas:
+- **Rate limits:** the call-room routes (`/api/call/room`, `/join`, `/moderate`) count requests in memory. With N replicas the limit is effectively multiplied by N. Moving them to `checkRateLimit`, which uses Redis, is part of PR-6.
+- **Enclave PIN:** `/api/auth/enclave-pin` uses an in-memory store only when there is no database.
+- **`/api/zk/identity`:** keeps an in-memory registry with an invented `deriveAztecAddress`, which CLAUDE.md §3 says to remove. Its only caller is `lib/zk/zkMoney.ts`. Retiring it is part of PR-6.
+- **Caches and request de-duplication** (`inFlight*`, `responseCache`): they hold no state that must be shared between instances.
