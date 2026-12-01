@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
-import { welcomeQueue } from '@/lib/communities/welcome-queue';
+import { getWelcomeStore } from '@/lib/communities/welcome-queue-store';
 
 /**
  * Encrypted-channel access signal for MLS communities (lib/communities/welcome-queue.ts).
@@ -12,6 +12,7 @@ import { welcomeQueue } from '@/lib/communities/welcome-queue';
  *   GET                          communities of the caller where another member is waiting.
  *
  * Only identities from the verified session are used; no post content ever reaches this route.
+ * Shared by every app instance through Redis (lib/communities/welcome-queue-store.ts).
  */
 export const dynamic = 'force-dynamic';
 
@@ -34,12 +35,13 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => ({}));
     const communityId = typeof body?.communityId === 'string' ? body.communityId : '';
     if (!ID.test(communityId)) return NextResponse.json({ error: 'Invalid community.' }, { status: 400 });
+    const store = await getWelcomeStore();
     if (body?.done === true) {
-      welcomeQueue.clear(communityId, caller);
+      await store.clear(communityId, caller);
       return NextResponse.json({ ok: true });
     }
     if (!(await isMember(communityId, caller))) return NextResponse.json({ error: 'Not a member.' }, { status: 403 });
-    welcomeQueue.add(communityId, caller);
+    await store.add(communityId, caller);
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: 'Could not register the request.' }, { status: 500 });
@@ -51,7 +53,8 @@ export async function GET(req: NextRequest) {
     const caller = await resolveVerifiedCaller(req);
     if (!caller) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     // Nothing waiting anywhere: answer without touching the database.
-    if (welcomeQueue.size === 0) return NextResponse.json({ pending: [] });
+    const store = await getWelcomeStore();
+    if (!(await store.anyPending())) return NextResponse.json({ pending: [] });
     const [memberships, owned] = await Promise.all([
       (prisma as any).communityMember.findMany({ where: { walletAddress: caller }, select: { communityId: true }, take: 500 }),
       (prisma as any).community.findMany({ where: { ownerAddress: { equals: caller, mode: 'insensitive' } }, select: { id: true }, take: 500 }),
@@ -60,7 +63,7 @@ export async function GET(req: NextRequest) {
       ...memberships.map((m: { communityId: string }) => m.communityId),
       ...owned.map((c: { id: string }) => c.id),
     ]);
-    return NextResponse.json({ pending: welcomeQueue.pendingFor(mine, caller) });
+    return NextResponse.json({ pending: await store.pendingFor(mine, caller) });
   } catch {
     return NextResponse.json({ pending: [] });
   }
