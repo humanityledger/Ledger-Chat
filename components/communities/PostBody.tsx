@@ -97,7 +97,9 @@ export function PostBody({ content, author, messages, me, onVote }: { content: s
   const [light, setLight] = useState<string | null>(null);
   const c = content.trim();
   // Articles (lib/chat/article.ts): the same card as in a chat, opening the article full screen.
-  if (isArticleMessage(c)) return <div className="mt-2"><ArticleBubble content={c} isMe={false} /></div>;
+  // `as unknown`: isArticleMessage is a `content is string` guard, so its false branch would narrow
+  // the string c to never for every check below.
+  if (isArticleMessage(c as unknown)) return <div className="mt-2"><ArticleBubble content={c} isMe={false} /></div>;
   const att = parseAttachmentMessage(c);
   if (att) {
     return (
