@@ -2784,3 +2784,35 @@ ol.list li::marker {
   min-height: 0;
   background: transparent;
 }
+
+/* ── The landing's language, carried into the reading column (1 Dec 2026) ──
+   Section titles in the display serif, as on the landing and /connect; cards as the white,
+   hairline, softly rounded cards of the ZKPassport step, with the gold of identity on hover. */
+.h2 {
+  font-family: var(--hl-font-display);
+  font-size: 30px;
+  line-height: 1.12;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+.card {
+  border-radius: 22px;
+  background: #ffffff;
+  padding: 18px 20px 20px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+.card:hover {
+  border-color: #c9a24a;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 18px 36px -26px rgba(16, 24, 40, 0.4);
+}
+
+.cardIcon {
+  border-radius: 999px;
+  background: #f2f3f5;
+}
+
+@media (max-width: 560px) {
+  .h2 { font-size: 26px; }
+}

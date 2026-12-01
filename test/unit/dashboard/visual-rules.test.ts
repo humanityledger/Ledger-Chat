@@ -1,7 +1,8 @@
 /**
- * The dashboard's visual rules, so they hold after the next change too: white page, black ink,
- * greys only; nothing moves; no radius, shadow, gradient or blur; no icons, spinners or skeletons;
- * one light theme. components/dashboard/dashboard.module.css says the same at its top.
+ * The dashboard's visual rules (third version, 1 Dec 2026, in the landing's language): ink and
+ * greys with one gold for identity; display serif titles on white cards; hover changes only and
+ * none with reduce motion; no icons, spinners or skeletons; one light theme; tap sizes.
+ * components/dashboard/dashboard.module.css says the same at its top.
  */
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
@@ -27,39 +28,35 @@ describe('dashboard visual rules', () => {
     expect(rules(CSS).length).toBeGreaterThan(40);
   });
 
-  it('nothing moves: no animation, transition or transform', () => {
-    expect(CSS).not.toMatch(/@keyframes|animation|transition|transform|scroll-behavior:\s*smooth|will-change/);
+  it('motion is a short hover change only, and none with reduce motion', () => {
+    expect(CSS).not.toMatch(/@keyframes|animation\s*:|scroll-behavior:\s*smooth|will-change/);
+    for (const m of CSS.matchAll(/transition\s*:\s*([^;}]+)/g)) expect(m[1], m[0]).toMatch(/^(none|[\w-]+ 0\.1\d?s [^,]+(, [\w-]+ 0\.1\d?s [^,]+)*)$/);
+    expect(CSS).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
     for (const { f, src } of TSX) {
-      expect(src, f).not.toMatch(/\banimation\b|\btransition\b|transform\s*:|translate[XYZ3d]*\(|behavior:\s*['"]smooth['"]|framer-motion|react-spring/);
+      expect(src, f).not.toMatch(/\banimation\b|framer-motion|react-spring|behavior:\s*['"]smooth['"]/);
     }
   });
 
-  it('no shadow, gradient, blur or filter', () => {
-    expect(CSS).not.toMatch(/box-shadow|text-shadow|gradient\(|blur\(|backdrop-filter|\bfilter\s*:|opacity\s*:/);
-  });
-
-  it('corners stay square (at most 2 px)', () => {
+  it("speaks the landing's language: display serif titles, white cards on a quiet page", () => {
+    expect(CSS).toMatch(/--display: var\(--font-display\)/);
+    expect(CSS).toMatch(/\.head \.h1 \{ font-family: var\(--display\)/);
+    expect(CSS).toMatch(/\.h2 \{ font-family: var\(--display\)/);
+    expect(CSS).toMatch(/--page: #f5f6f8;/);
+    expect(CSS).toMatch(/\.balances, \.attention, \.scrollX, \.viewport, \.state \{[^}]*border-radius: var\(--radius\)/);
     for (const m of CSS.matchAll(/border-radius\s*:\s*([^;}]+)/g)) {
-      for (const v of m[1].trim().split(/\s+/)) expect(v === '0' || /^[0-2](\.\d+)?px$/.test(v), m[0]).toBe(true);
+      for (const v of m[1].trim().split(/\s+/)) expect(v === '0' || v === 'inherit' || v === 'var(--radius)' || /^(\d+)px$/.test(v), m[0]).toBe(true);
     }
   });
 
-  it('black, white and greys only', () => {
-    const colours = [...CSS.matchAll(/#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})\b|rgba?\(([^)]*)\)|hsla?\(([^)]*)\)/g)];
-    expect(colours.length).toBeGreaterThan(0);
-    for (const c of colours) {
-      if (c[1]) {
-        const h = c[1].length === 3 ? c[1].replace(/./g, '$&$&') : c[1];
-        const [r, g, b] = [0, 2, 4].map((i) => h.slice(i, i + 2).toLowerCase());
-        expect(r === g && g === b, c[0]).toBe(true);
-      } else if (c[2]) {
-        const [r, g, b] = c[2].split(',').map((x) => x.trim());
-        expect(r === g && g === b, c[0]).toBe(true);
-      } else {
-        expect(c[0], 'no hsl colours').toBe('');
-      }
+  it('ink and greys, plus one gold for identity; nothing else', () => {
+    const allowedHue = new Set(['f6e3a1', 'c9a24a', 'b98320', 'fff4cc']);
+    for (const c of CSS.matchAll(/#([0-9a-fA-F]{6})\b/g)) {
+      const h = c[1].toLowerCase();
+      if (allowedHue.has(h)) continue;
+      const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+      expect(Math.max(r, g, b) - Math.min(r, g, b) <= 24, c[0]).toBe(true);
     }
-    expect(CSS).not.toMatch(/\b(red|green|blue|orange|yellow|purple|teal|crimson|gold)\b/);
+    expect(CSS).not.toMatch(/hsla?\(/);
     for (const { f, src } of TSX) {
       expect(src, f).not.toMatch(/#[0-9a-fA-F]{3,8}\b(?![-\w])|rgba?\(|hsla?\(/);
       expect(src, f).not.toMatch(/style=\{\{[^}]*\b(color|background|border)\s*:/);
