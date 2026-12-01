@@ -14,7 +14,8 @@
  */
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { BrandedQr, loadQrLogo } from './BrandedQr';
+import { loadQrLogo } from './BrandedQr';
+import { HumanIdCard } from './HumanIdCard';
 import { drawBrandedQr } from '@/lib/chat/brandedQr';
 import { AtSign, Check, ChevronRight, Copy, Download, LoaderCircle, MoreHorizontal, Palette, Pencil, QrCode, Trash2, User } from 'lucide-react';
 import { PeerAvatar } from '@/components/chat/ui/kit';
@@ -512,21 +513,8 @@ export function ProfileSharePanel({ address, onEditUsername }: { address: string
 
   return (
     <div className="flex flex-col items-center">
-      <div className="w-[248px] rounded-[28px] p-5 pb-4 shadow-[0_18px_40px_-20px_rgba(16,24,40,0.45)]" style={{ background: c.card }}>
-        <div className="bg-white rounded-[20px] overflow-hidden">
-          <BrandedQr value={link} title={tr("QR code for @{handle}", { handle })} />
-        </div>
-        <button
-          type="button"
-          onClick={() => copy(`@${handle}`, 'Username')}
-          className={`mt-3.5 mx-auto flex items-center justify-center gap-1.5 max-w-full rounded-lg px-1 ${FOCUS}`}
-          style={{ color: c.text }}
-          aria-label={tr("Copy username @{handle}", { handle })}
-        >
-          <Copy size={15} strokeWidth={2} aria-hidden="true" />
-          <span className="text-[17px] font-semibold truncate">@{handle}</span>
-        </button>
-      </div>
+      {/* The card as a human identifier (components/chat/profile/HumanIdCard.tsx). */}
+      <HumanIdCard address={address} link={link} handle={handle} card={c.card} text={c.text} onCopyHandle={() => copy(`@${handle}`, 'Username')} />
 
       <div className="mt-4 flex gap-2.5">
         <button
