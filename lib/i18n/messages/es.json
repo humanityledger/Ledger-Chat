@@ -5520,5 +5520,19 @@
  "A break between parts": "Una pausa entre partes",
  "You are in. The posts here are end-to-end encrypted: they appear as soon as a member's device adds this one, together with what was written before. You can already write below.": "Ya estás dentro. Las publicaciones están cifradas de extremo a extremo: aparecen en cuanto el dispositivo de un miembro añade este, junto con lo que se escribió antes. Ya puedes escribir abajo.",
  "Waiting to send: it goes out as soon as this device joins the encrypted channel. Keep Ledger Chat open.": "Pendiente de envío: se enviará en cuanto este dispositivo entre en el canal cifrado. Mantén Ledger Chat abierto.",
- "This device is joining the encrypted channel. You can write now: your posts are sent as soon as it joins.": "Este dispositivo está entrando en el canal cifrado. Ya puedes escribir: tus publicaciones se envían en cuanto entre."
+ "This device is joining the encrypted channel. You can write now: your posts are sent as soon as it joins.": "Este dispositivo está entrando en el canal cifrado. Ya puedes escribir: tus publicaciones se envían en cuanto entre.",
+ "Beta pass": "Pase de la beta",
+ "Connected": "Conectada",
+ "Each payment is proven in your browser and settled on Aztec Alpha.": "Cada pago se demuestra en tu navegador y se liquida en Aztec Alpha.",
+ "Ledger Chat · Closed Beta": "Ledger Chat · Beta cerrada",
+ "One person, one place": "Una persona, una plaza",
+ "People verify with ZKPassport: a zero-knowledge proof from their passport. The document stays on their phone.": "Las personas se verifican con ZKPassport: una prueba de conocimiento cero a partir de su pasaporte. El documento se queda en su teléfono.",
+ "Private cUSDC": "cUSDC privado",
+ "Private in your chats": "Privado en tus chats",
+ "Proven on your device": "Demostrado en tu dispositivo",
+ "Send and receive cUSDC inside a conversation. Amounts and balances stay private.": "Envía y recibe cUSDC dentro de una conversación. Los importes y los saldos son privados.",
+ "Sign in with ZKPassport or your wallet": "Inicia sesión con ZKPassport o con tu wallet",
+ "Unlocking…": "Desbloqueando…",
+ "Verified human": "Humano verificado",
+ "Verified human · ZKPassport": "Humano verificado · ZKPassport"
 }

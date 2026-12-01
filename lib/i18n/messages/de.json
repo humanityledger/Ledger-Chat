@@ -5520,5 +5520,19 @@
  "A break between parts": "Eine Trennung zwischen Teilen",
  "You are in. The posts here are end-to-end encrypted: they appear as soon as a member's device adds this one, together with what was written before. You can already write below.": "Du bist drin. Die Beiträge sind Ende-zu-Ende-verschlüsselt: Sie erscheinen, sobald das Gerät eines Mitglieds dieses hinzufügt, zusammen mit dem, was vorher geschrieben wurde. Du kannst unten schon schreiben.",
  "Waiting to send: it goes out as soon as this device joins the encrypted channel. Keep Ledger Chat open.": "Wartet auf den Versand: Er geht raus, sobald dieses Gerät dem verschlüsselten Kanal beitritt. Lass Ledger Chat geöffnet.",
- "This device is joining the encrypted channel. You can write now: your posts are sent as soon as it joins.": "Dieses Gerät tritt dem verschlüsselten Kanal bei. Du kannst schon schreiben: Deine Beiträge werden gesendet, sobald es beigetreten ist."
+ "This device is joining the encrypted channel. You can write now: your posts are sent as soon as it joins.": "Dieses Gerät tritt dem verschlüsselten Kanal bei. Du kannst schon schreiben: Deine Beiträge werden gesendet, sobald es beigetreten ist.",
+ "Beta pass": "Beta-Pass",
+ "Connected": "Verbunden",
+ "Each payment is proven in your browser and settled on Aztec Alpha.": "Jede Zahlung wird in deinem Browser bewiesen und auf Aztec Alpha abgewickelt.",
+ "Ledger Chat · Closed Beta": "Ledger Chat · Geschlossene Beta",
+ "One person, one place": "Eine Person, ein Platz",
+ "People verify with ZKPassport: a zero-knowledge proof from their passport. The document stays on their phone.": "Menschen verifizieren sich mit ZKPassport: ein Zero-Knowledge-Beweis aus ihrem Reisepass. Das Dokument bleibt auf ihrem Handy.",
+ "Private cUSDC": "Privates cUSDC",
+ "Private in your chats": "Privat in deinen Chats",
+ "Proven on your device": "Auf deinem Gerät bewiesen",
+ "Send and receive cUSDC inside a conversation. Amounts and balances stay private.": "Sende und empfange cUSDC in einer Unterhaltung. Beträge und Guthaben bleiben privat.",
+ "Sign in with ZKPassport or your wallet": "Mit ZKPassport oder deiner Wallet anmelden",
+ "Unlocking…": "Wird freigeschaltet…",
+ "Verified human": "Verifizierter Mensch",
+ "Verified human · ZKPassport": "Verifizierter Mensch · ZKPassport"
 }

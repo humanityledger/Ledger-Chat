@@ -25,14 +25,14 @@ const MESSAGE_MAX = 600;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const input =
-  'mt-1.5 block w-full rounded-[12px] border border-slate-200/90 bg-white/85 px-4 text-[15.5px] text-[#15171C] ' +
+  'mt-1.5 block w-full rounded-[14px] border border-[#d0d5dd] bg-white px-4 text-[15.5px] text-[#15171C] ' +
   'shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#98A2B3] ' +
-  'focus:border-[#2754D6] focus:shadow-[0_0_0_4px_rgba(39,84,214,0.14)] aria-[invalid=true]:border-[#F04438]';
+  'focus:border-[#0b0d12] focus:shadow-[0_0_0_4px_rgba(11,13,18,0.08)] aria-[invalid=true]:border-[#F04438]';
 const label = 'block text-[14px] font-medium text-[#344054]';
 const hint = 'text-[13px] font-normal text-[#667085]';
 const secondary =
-  'h-[52px] rounded-[12px] border border-slate-200/90 bg-white/70 px-5 text-[15px] font-semibold text-[#15171C] ' +
-  'transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#2754D6]/25 disabled:opacity-50';
+  'h-[54px] rounded-[16px] border border-[#e3e5ea] bg-white px-5 text-[15px] font-semibold text-[#0b0d12] ' +
+  'transition-colors hover:border-[#0b0d12]/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b0d12] disabled:opacity-50';
 
 /** The message sent to the team: the chosen interests first, then the person's own words. */
 export function composeMessage(interests: readonly string[], text: string): string {
@@ -119,8 +119,8 @@ export function BetaRequestForm({
   if (sentTo) {
     return (
       <section data-testid="beta-request-sent" className={s.qStep}>
-        <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#10B981]/12" aria-hidden>
-          <svg width="28" height="28" viewBox="0 0 28 28"><path d="M8 14.5l4 4L20.5 10" fill="none" stroke="#047857" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[conic-gradient(from_210deg,#f6e3a1,#c9a24a,#fff4cc,#b98320,#f6e3a1)]" aria-hidden>
+          <svg width="28" height="28" viewBox="0 0 28 28"><path d="M8 14.5l4 4L20.5 10" fill="none" stroke="#0b0d12" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </div>
         <h2 className={`mt-4 text-center text-[30px] leading-[1.08] ${s.display}`}>{t("Request sent")}</h2>
         <p className="mt-3 text-center text-[14.5px] leading-relaxed text-[#475467]">{t("Thank you. We read every request ourselves. If there is a place for you, we will reply to {0} with your invitation code.", { 0: <span className="font-medium text-[#15171C]">{sentTo}</span> })}</p>
@@ -153,8 +153,8 @@ export function BetaRequestForm({
       <ol className="mt-6 grid grid-cols-3 gap-2" aria-label={t("Questionnaire steps")}>
         {STEPS.map((x, i) => (
           <li key={x} aria-current={i === step ? 'step' : undefined}>
-            <span className={`block h-[3px] rounded-full transition-colors duration-300 ${i < step ? 'bg-[#10B981]' : i === step ? 'bg-[#15171C]' : 'bg-slate-200'}`} />
-            <span className={`mt-2 block text-[12px] font-medium ${i === step ? 'text-[#15171C]' : i < step ? 'text-[#047857]' : 'text-[#98A2B3]'}`}>{i + 1}. {t(x)}</span>
+            <span className={`block h-[3px] rounded-full transition-colors duration-300 ${i < step ? 'bg-[#c9a24a]' : i === step ? 'bg-[#0b0d12]' : 'bg-[#e4e7ec]'}`} />
+            <span className={`mt-2 block text-[12px] font-medium ${i === step ? 'text-[#0b0d12]' : i < step ? 'text-[#3f4552]' : 'text-[#8a919c]'}`}>{i + 1}. {t(x)}</span>
           </li>
         ))}
       </ol>

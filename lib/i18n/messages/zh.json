@@ -5520,5 +5520,19 @@
  "A break between parts": "段落之间的分隔",
  "You are in. The posts here are end-to-end encrypted: they appear as soon as a member's device adds this one, together with what was written before. You can already write below.": "你已加入。这里的帖子经过端到端加密：一旦某位成员的设备添加了这台设备，帖子以及之前的内容就会显示出来。你现在就可以在下方发帖。",
  "Waiting to send: it goes out as soon as this device joins the encrypted channel. Keep Ledger Chat open.": "等待发送：一旦这台设备加入加密频道就会发出。请保持 Ledger Chat 打开。",
- "This device is joining the encrypted channel. You can write now: your posts are sent as soon as it joins.": "这台设备正在加入加密频道。你现在就可以发帖：设备加入后，帖子会立即发出。"
+ "This device is joining the encrypted channel. You can write now: your posts are sent as soon as it joins.": "这台设备正在加入加密频道。你现在就可以发帖：设备加入后，帖子会立即发出。",
+ "Beta pass": "测试版通行证",
+ "Connected": "已连接",
+ "Each payment is proven in your browser and settled on Aztec Alpha.": "每笔付款都在你的浏览器中生成证明，并在 Aztec Alpha 上结算。",
+ "Ledger Chat · Closed Beta": "Ledger Chat · 封闭测试版",
+ "One person, one place": "一人一个名额",
+ "People verify with ZKPassport: a zero-knowledge proof from their passport. The document stays on their phone.": "用户通过 ZKPassport 验证：基于护照生成的零知识证明。证件本身始终留在他们的手机上。",
+ "Private cUSDC": "私密 cUSDC",
+ "Private in your chats": "在聊天中私密进行",
+ "Proven on your device": "在你的设备上生成证明",
+ "Send and receive cUSDC inside a conversation. Amounts and balances stay private.": "在对话中收发 cUSDC。金额和余额保持私密。",
+ "Sign in with ZKPassport or your wallet": "使用 ZKPassport 或钱包登录",
+ "Unlocking…": "正在解锁…",
+ "Verified human": "已验证真人",
+ "Verified human · ZKPassport": "已验证真人 · ZKPassport"
 }
