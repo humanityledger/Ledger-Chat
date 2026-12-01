@@ -26,6 +26,8 @@ import { OTHER_TAB_NOTICE, watchOtherTabs } from '@/lib/xmtp/tab-presence';
 import { getXMTPClient, peerRegistration, sendMessage, getMessages, destroyXMTPClient, nsToDate, discoverNewPeers, scanDmsForActivity, scanGroupsForActivity, forgetResolvedPeer, streamMessages, streamGroupCreations, streamDmCreations, resolveSenderAddress, extractPeerAddress, revokeXMTPInstallations, syncOfflineQueue, installPublishFlushListeners, flushPendingPublishes, recentDmMessages, recentDmMessagesFull, getOpenXmtpClient } from '@/lib/xmtp/client';
 import { classifyStreamConversation, isGroupConversation, isXmtpConversationId, loadCachedCommunityGroupIds, saveCachedCommunityGroupIds } from '@/lib/xmtp/group-routing';
 import { hasSyncGroupName } from '@/lib/sync/xmtpSyncChannel';
+import { isCommunityGroup, isLegacyCommunityGroupName } from '@/lib/communities/group-marker';
+import { encodeDraft, inputAfterRemoteDraft } from '@/lib/chat/draft-sync';
 import { syncCommunitiesMlsMembership } from '@/lib/communities/mls';
 import { completeSessionHandshake } from '@/lib/scan/sessionHandshake';
 import { PadlockLoader, isWalletInitError } from '@/components/terminal/PadlockLoader';
@@ -1993,6 +1995,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const activePeerRef = useRef<string | null>(null);
+  /** Per chat, the last draft this device took from another one (lib/chat/draft-sync.ts). */
+  const lastRemoteDraftRef = useRef<Record<string, string>>({});
   const activePeerDmIdRef = useRef<string | null>(null);
   const peerToConvId = useRef<Map<string, string>>(new Map());
   // Last time the global scan fetched messages the stream missed, per chat (bounds that work).
@@ -2356,13 +2360,18 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           const val = store.get(k);
           const draftLsKey = `ledger_draft_${me}_${peer}`;
           if (typeof val === 'string' && val) {
-            try { localStorage.setItem(draftLsKey, btoa(encodeURIComponent(val))); } catch {}
+            try { localStorage.setItem(draftLsKey, encodeDraft(val)); } catch {}
           } else {
             try { localStorage.removeItem(draftLsKey); } catch {}
           }
-          // If this is the active peer and input is currently empty, surface the remote draft live.
+          // The open chat follows the other device: typing, changing and deleting, unless this
+          // device typed since (lib/chat/draft-sync.ts).
           if (activePeerRef.current?.toLowerCase() === peer) {
-            setInputText(cur => (cur ? cur : (typeof val === 'string' ? val : '')));
+            const lastFromRemote = lastRemoteDraftRef.current[peer] ?? '';
+            lastRemoteDraftRef.current[peer] = typeof val === 'string' ? val : '';
+            setInputText(cur => inputAfterRemoteDraft(cur, lastFromRemote, typeof val === 'string' ? val : null));
+          } else {
+            lastRemoteDraftRef.current[peer] = typeof val === 'string' ? val : '';
           }
         }
       }
@@ -2651,6 +2660,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
     // ── Sync draft to other devices (debounced: fires on every inputText change,
     // but setSynced merges and batches internally) ──
+    // Text that just arrived from another device is not sent back: an echo could bring back
+    // what that device has deleted since (lib/chat/draft-sync.ts).
+    const fromOtherDevice = lastRemoteDraftRef.current[activePeer.toLowerCase()];
+    if (fromOtherDevice !== undefined && fromOtherDevice === inputText) return;
     try {
       setSynced(address, {
         [`draft:${activePeer.toLowerCase()}`]: inputText.trim() ? inputText.slice(0, 4000) : null,
@@ -5864,7 +5877,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       while (!cancelled) {
         try {
           for await (const g of streamGroupCreations(client, groupAbortController.signal) as any) {
-            if (cancelled || !g?.id || hasSyncGroupName(g)) continue;
+            if (cancelled || !g?.id || hasSyncGroupName(g) || isCommunityGroup(g)) continue;
             const gid = String(g.id).toLowerCase();
             if (communityGroupIdsRef.current.has(gid)) continue;
             const latestComm = await syncCommunitiesMlsMembership(client, address, fetch, 20_000, true).catch(() => null);
@@ -8762,6 +8775,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 // Community channels open from Communities, never as chats (a channel saved as a chat
                 // before its community was known is hidden here too).
                 .filter(conv => !communityGroupIdsRef.current.has(String(conv.peerAddress || '').toLowerCase()))
+                // …and a community group saved as a chat earlier, recognised by the name the app gave it.
+                .filter(conv => /^0x[0-9a-f]{40}$/i.test(conv.peerAddress || '') || !isLegacyCommunityGroupName(profileNames[String(conv.peerAddress || '').toLowerCase()]))
                 .filter(conv => showArchived ? archivedPeers.has(conv.peerAddress.toLowerCase()) : !archivedPeers.has(conv.peerAddress.toLowerCase()))
                 .filter(conv => chatFilter === 'all' ? true
                   : chatFilter === 'unread' ? (conv.unreadCount || 0) > 0
