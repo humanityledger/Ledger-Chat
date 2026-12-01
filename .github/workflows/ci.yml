@@ -85,6 +85,7 @@ jobs:
           test/unit/chat/safety-digits.test.ts
           test/unit/chat/message-authority.test.ts
           test/unit/chat/status-views.test.ts
+          test/unit/chat/draft-and-community-chats.test.ts
           test/unit/xmtp/self-hosted.test.ts
           test/unit/xmtp/tab-presence.test.ts
           test/unit/xmtp/publish-state.test.ts

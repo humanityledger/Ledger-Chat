@@ -55,6 +55,8 @@ export class XmtpSyncChannel {
   private ids = new Set<string>();
   private knownInstallKey = '';
   private createdForInstallKey = '';
+  /** The installation set we already tried to cover with addMembers (once per set, see refresh). */
+  private coverageTriedForInstallKey = '';
   private discoveredSinceLastCheck = false;
 
   constructor(private readonly client: Client) {}
@@ -160,7 +162,11 @@ export class XmtpSyncChannel {
     // If a new device/installation joined this inbox after existing sync groups were created,
     // older MLS epochs may not include its installation. Try adding our inbox to the newest
     // sync group first, and if still un-covered, open one fresh sync group for all installations.
-    if (valid.length > 0 && !anyCoversAllInstalls && installs.length > 1) {
+    // Once per installation set: an old installation without key packages can never be added, and
+    // retrying every refresh (~10 s) committed again and again, raising the epoch and stalling this
+    // browser's publishes (delivery log, 25-30 Nov 2026: epochs 6, 8 and 11, one commit log forked).
+    if (valid.length > 0 && !anyCoversAllInstalls && installs.length > 1 && this.coverageTriedForInstallKey !== installKey) {
+      this.coverageTriedForInstallKey = installKey;
       const newest = valid[valid.length - 1];
       try {
         await newest.addMembers?.([self]).catch(() => {});
