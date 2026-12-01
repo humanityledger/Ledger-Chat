@@ -1614,7 +1614,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           // Always reconcile settings/profile with server when address is valid, so that
           // changes made on the other device (mobile ↔ PC) arrive without overwriting newer edits.
           if (effectiveAddress && effectiveAddress !== "0x0") {
-            try { await pxeEngine.refresh(effectiveAddress); } catch {}
+            try { await pxeEngine.refresh(effectiveAddress, { force: true }); } catch {}
             try {
               const res = await fetch(`/api/user/profile?walletAddress=${effectiveAddress}`);
               if (res.ok) {
@@ -1664,7 +1664,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       const onVis = () => { if (document.visibilityState === 'visible') pollRequests(); };
       pollRequests();
       document.addEventListener('visibilitychange', onVis);
-      const jitterMs = 30000 + Math.floor(Math.random() * 6000);
+      const jitterMs = 60000 + Math.floor(Math.random() * 10000); // 2 Dec 2026: ~60 s (was ~30 s), scale
       const interval = setInterval(pollRequests, jitterMs);
       return () => {
         clearInterval(interval);
@@ -5770,7 +5770,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       // Also pull device-sync state (archived, pinned, wallpapers, etc.) and
       // server-side settings so the other device's changes arrive immediately.
       syncDeviceSync().catch(() => {});
-      if (effectiveAddress) pxeEngine.refresh(effectiveAddress).catch(() => {});
+      if (effectiveAddress) pxeEngine.refresh(effectiveAddress, { force: true }).catch(() => {});
     };
     window.addEventListener('online', onResumeSync);
     document.addEventListener('visibilitychange', onResumeSync);
@@ -7437,7 +7437,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       } catch (e) {}
     };
     fetchFriendRequests();
-    const stopReqPoll = every(30_000, fetchFriendRequests);
+    const stopReqPoll = every(60_000, fetchFriendRequests); // 2 Dec 2026: 60 s (was 30 s), scale
 
     return () => {
       cancelled = true;

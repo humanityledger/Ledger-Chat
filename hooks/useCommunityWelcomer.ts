@@ -4,7 +4,7 @@
  * hooks/useCommunityWelcomer.ts — while Ledger Chat is open, this device welcomes members who are
  * waiting for the encrypted channel of a community it belongs to (lib/communities/welcome-queue.ts).
  *
- * Every 12 s (visible tab, online); every 4 s while someone is waiting, except when the only one
+ * Every 20 s (visible tab, online); every 4 s while someone is waiting, except when the only one
  * waiting is this tab itself (lib/communities/waiting-here.ts). Every 60 s in a background tab, 20 s
  * while someone waits (1 Dec 2026: a computer left
  * open with Ledger Chat in another tab now welcomes people too), and at once when the tab comes
@@ -18,7 +18,7 @@ import { useEffect } from 'react';
 import { syncCommunitiesMlsMembership } from '@/lib/communities/mls';
 import { communitiesToWelcome } from '@/lib/communities/waiting-here';
 
-const EVERY_MS = 12_000;
+const EVERY_MS = 20_000; // 2 Dec 2026: was 12 s; idle polls are a Redis read, 4 s while someone waits
 const HIDDEN_EVERY_MS = 60_000;
 /** While someone is waiting (1 Dec 2026): every 4 s in a visible tab, 20 s in a background one. */
 export const WAITING_EVERY_MS = 4_000;

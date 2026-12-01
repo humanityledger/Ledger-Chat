@@ -24,7 +24,15 @@ import { loadLocalIdentity } from '@/lib/personhood/identity-local';
 
 interface Req { id: string; pub: string; label: string; at: number; via?: 'zkpassport' | 'invite' }
 
-const POLL_MS = 6_000;
+// 2 Dec 2026, scale (docs/SCALABILITY_PLAN.md §6): every signed-in tab asked every 6 s for an
+// event that happens a few times in an account's life (≈33k requests/s at 200k open tabs). Now: every
+// 8 s for the first 3 minutes (the moment a new device is being linked), then every 30 s in a visible
+// tab and every 2 minutes in a hidden one; at once when the tab comes back or the new device pokes
+// (DEVKEY_POLL_EVENT). A request lives 15 minutes, so none is missed.
+const POLL_MS = 8_000;
+export const POLL_FAST_FOR_MS = 3 * 60_000;
+export const POLL_VISIBLE_MS = 30_000;
+export const POLL_HIDDEN_MS = 120_000;
 const TTL_MS = 900_000;
 
 /** A tab in the background: a system notification (when allowed) and a marked title until it is seen. */
@@ -79,10 +87,20 @@ export function DeviceKeyApprover({ wallet }: { wallet?: string | null }) {
         if (document.visibilityState !== 'visible') alertHidden(trRef.current('Confirm the new device'), trRef.current('{device} asks to open your account. Open Ledger Chat to check the code and confirm.', { device: request.label }));
       } catch { /* offline: next tick */ }
     };
+    const started = Date.now();
+    let last = 0;
+    const paced = () => {
+      const since = Date.now() - last;
+      const want = Date.now() - started < POLL_FAST_FOR_MS ? POLL_MS : document.visibilityState === 'visible' ? POLL_VISIBLE_MS : POLL_HIDDEN_MS;
+      if (since + 50 < want) return;
+      last = Date.now();
+      void tick();
+    };
+    last = Date.now();
     void tick();
-    const iv = setInterval(tick, POLL_MS);
-    const onVis = () => { if (document.visibilityState === 'visible') void tick(); };
-    const onPoke = () => { void tick(); };
+    const iv = setInterval(paced, POLL_MS);
+    const onVis = () => { if (document.visibilityState === 'visible') { last = Date.now(); void tick(); } };
+    const onPoke = () => { last = Date.now(); void tick(); };
     document.addEventListener('visibilitychange', onVis);
     window.addEventListener(DEVKEY_POLL_EVENT, onPoke);
     return () => { stop = true; clearInterval(iv); document.removeEventListener('visibilitychange', onVis); window.removeEventListener(DEVKEY_POLL_EVENT, onPoke); };
