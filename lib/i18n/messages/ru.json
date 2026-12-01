@@ -5517,5 +5517,19 @@
  "Two or three side by side": "Две или три рядом",
  "Toggle": "Раскрывающийся блок",
  "A title that opens to more text": "Заголовок, раскрывающий дополнительный текст",
- "A break between parts": "Разрыв между частями"
+ "A break between parts": "Разрыв между частями",
+ "Beta pass": "Пропуск в бету",
+ "Connected": "Подключён",
+ "Each payment is proven in your browser and settled on Aztec Alpha.": "Каждый платёж доказывается в вашем браузере и проводится в Aztec Alpha.",
+ "Ledger Chat · Closed Beta": "Ledger Chat · Закрытая бета",
+ "One person, one place": "Один человек — одно место",
+ "People verify with ZKPassport: a zero-knowledge proof from their passport. The document stays on their phone.": "Люди проходят проверку через ZKPassport: доказательство с нулевым разглашением на основе паспорта. Сам документ остаётся в их телефоне.",
+ "Private cUSDC": "Приватный cUSDC",
+ "Private in your chats": "Приватно в ваших чатах",
+ "Proven on your device": "Доказывается на вашем устройстве",
+ "Send and receive cUSDC inside a conversation. Amounts and balances stay private.": "Отправляйте и получайте cUSDC прямо в переписке. Суммы и балансы остаются приватными.",
+ "Sign in with ZKPassport or your wallet": "Войти через ZKPassport или кошелёк",
+ "Unlocking…": "Разблокируем…",
+ "Verified human": "Проверенный человек",
+ "Verified human · ZKPassport": "Проверенный человек · ZKPassport"
 }

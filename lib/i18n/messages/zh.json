@@ -5517,5 +5517,19 @@
  "Two or three side by side": "两栏或三栏并排",
  "Toggle": "折叠块",
  "A title that opens to more text": "点按展开更多内容的标题",
- "A break between parts": "段落之间的分隔"
+ "A break between parts": "段落之间的分隔",
+ "Beta pass": "测试版通行证",
+ "Connected": "已连接",
+ "Each payment is proven in your browser and settled on Aztec Alpha.": "每笔付款都在你的浏览器中生成证明，并在 Aztec Alpha 上结算。",
+ "Ledger Chat · Closed Beta": "Ledger Chat · 封闭测试版",
+ "One person, one place": "一人一个名额",
+ "People verify with ZKPassport: a zero-knowledge proof from their passport. The document stays on their phone.": "用户通过 ZKPassport 验证：基于护照生成的零知识证明。证件本身始终留在他们的手机上。",
+ "Private cUSDC": "私密 cUSDC",
+ "Private in your chats": "在聊天中私密进行",
+ "Proven on your device": "在你的设备上生成证明",
+ "Send and receive cUSDC inside a conversation. Amounts and balances stay private.": "在对话中收发 cUSDC。金额和余额保持私密。",
+ "Sign in with ZKPassport or your wallet": "使用 ZKPassport 或钱包登录",
+ "Unlocking…": "正在解锁…",
+ "Verified human": "已验证真人",
+ "Verified human · ZKPassport": "已验证真人 · ZKPassport"
 }

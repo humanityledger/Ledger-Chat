@@ -5517,5 +5517,19 @@
  "Two or three side by side": "Dos o tres en paralelo",
  "Toggle": "Desplegable",
  "A title that opens to more text": "Un título que se abre a más texto",
- "A break between parts": "Una pausa entre partes"
+ "A break between parts": "Una pausa entre partes",
+ "Beta pass": "Pase de la beta",
+ "Connected": "Conectada",
+ "Each payment is proven in your browser and settled on Aztec Alpha.": "Cada pago se demuestra en tu navegador y se liquida en Aztec Alpha.",
+ "Ledger Chat · Closed Beta": "Ledger Chat · Beta cerrada",
+ "One person, one place": "Una persona, una plaza",
+ "People verify with ZKPassport: a zero-knowledge proof from their passport. The document stays on their phone.": "Las personas se verifican con ZKPassport: una prueba de conocimiento cero a partir de su pasaporte. El documento se queda en su teléfono.",
+ "Private cUSDC": "cUSDC privado",
+ "Private in your chats": "Privado en tus chats",
+ "Proven on your device": "Demostrado en tu dispositivo",
+ "Send and receive cUSDC inside a conversation. Amounts and balances stay private.": "Envía y recibe cUSDC dentro de una conversación. Los importes y los saldos son privados.",
+ "Sign in with ZKPassport or your wallet": "Inicia sesión con ZKPassport o con tu wallet",
+ "Unlocking…": "Desbloqueando…",
+ "Verified human": "Humano verificado",
+ "Verified human · ZKPassport": "Humano verificado · ZKPassport"
 }
