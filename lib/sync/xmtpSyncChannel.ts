@@ -83,10 +83,25 @@ export class XmtpSyncChannel {
     try {
       const state = await prefs.inboxState(true).catch(() => prefs.inboxState(false));
       const raw = Array.isArray(state?.installations) ? state.installations : [];
-      return raw
+      const ids: string[] = raw
         .map((i: any) => String(i?.id || '').toLowerCase())
         .filter(Boolean)
         .sort();
+      // Only installations that can still be added (valid key package). A browser whose storage
+      // was wiped stays in the inbox for good; counting it meant no sync group ever "covered all
+      // installations", so each new device opened yet another group (1 Dec 2026).
+      const statusFn = (this.client as any).getKeyPackageStatusesForInstallationIds;
+      if (typeof statusFn === 'function' && ids.length > 1) {
+        const st = await statusFn.call(this.client, ids).catch(() => null);
+        if (st instanceof Map) {
+          const valid = ids.filter((id) => {
+            const s = st.get(id) ?? st.get(id.replace(/^0x/, '')) ?? st.get(`0x${id.replace(/^0x/, '')}`);
+            return !s || !s.validationError;
+          });
+          if (valid.length) return valid;
+        }
+      }
+      return ids;
     } catch {
       return [];
     }

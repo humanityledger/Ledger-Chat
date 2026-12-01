@@ -5517,5 +5517,8 @@
  "Two or three side by side": "Dos o tres en paralelo",
  "Toggle": "Desplegable",
  "A title that opens to more text": "Un título que se abre a más texto",
- "A break between parts": "Una pausa entre partes"
+ "A break between parts": "Una pausa entre partes",
+ "You are in. The posts here are end-to-end encrypted: they appear as soon as a member's device adds this one, together with what was written before. You can already write below.": "Ya estás dentro. Las publicaciones están cifradas de extremo a extremo: aparecen en cuanto el dispositivo de un miembro añade este, junto con lo que se escribió antes. Ya puedes escribir abajo.",
+ "Waiting to send: it goes out as soon as this device joins the encrypted channel. Keep Ledger Chat open.": "Pendiente de envío: se enviará en cuanto este dispositivo entre en el canal cifrado. Mantén Ledger Chat abierto.",
+ "This device is joining the encrypted channel. You can write now: your posts are sent as soon as it joins.": "Este dispositivo está entrando en el canal cifrado. Ya puedes escribir: tus publicaciones se envían en cuanto entre."
 }

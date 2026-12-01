@@ -89,6 +89,7 @@ jobs:
           test/unit/chat/contact-requests.test.ts
           test/unit/chat/draft-and-community-chats.test.ts
           test/unit/xmtp/self-hosted.test.ts
+          test/unit/xmtp/own-installations.test.ts
           test/unit/xmtp/tab-presence.test.ts
           test/unit/xmtp/publish-state.test.ts
           test/unit/beta/beta-pass.test.ts

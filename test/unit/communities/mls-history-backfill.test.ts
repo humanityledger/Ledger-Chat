@@ -106,9 +106,14 @@ describe('history capsules', () => {
     expect(src).toContain('absorbHistory({ wallet: me, communityId, groupId: mlsGroup, selfInbox }, native)');
     expect(src).toContain('sendHistoryCapsule(xmtpClient, me, communityId, gid, r.rid)');
     expect(src).toContain('requestHistory(xmtpClient, me, mlsGroup)');
-    // No composer while the device waits for the channel's key; a live access card instead.
+    // While the device waits for the channel's key, members still write: posts are queued and sent
+    // when access arrives; the access card sits above the composer, with no animated dot.
     expect(src).toContain("const awaitingAccess = !!mlsGroup && load === 'waiting';");
     expect(src).toContain('data-testid="mls-access-card"');
+    expect(src).toContain("state: 'queued'");
+    expect(src).toMatch(/p\.state === 'queued'\)\.sort/);
+    expect(src).not.toContain('lg-sync-dot');
+    expect(src).not.toMatch(/const mayWrite = !awaitingAccess/);
   });
 
   it('whoever adds members sends them a capsule; Restore channel exists for admins', () => {

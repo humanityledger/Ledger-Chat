@@ -38,17 +38,25 @@ export class WelcomeQueue {
     this.entries.delete(`${communityId}|${wallet.toLowerCase()}`);
   }
 
-  /** Waiting wallets per community, limited to `communities`, leaving out `exclude` (the caller). */
-  pendingFor(communities: Iterable<string>, exclude: string, now: number = Date.now()): { communityId: string; waiting: number }[] {
+  /**
+   * Waiting wallets per community, limited to `communities`. The caller's own wallet counts too
+   * (1 Dec 2026): a new phone or computer of the same person waits for the person's other devices,
+   * which are already in the group and can add it. Before, those devices skipped their own wallet,
+   * so a person's second device waited for someone else to come online. `self` is kept so callers
+   * can tell their own wait apart (`own` in the answer).
+   */
+  pendingFor(communities: Iterable<string>, self: string, now: number = Date.now()): { communityId: string; waiting: number; own?: true }[] {
     this.prune(now);
     const want = new Set(communities);
-    const me = exclude.toLowerCase();
+    const me = self.toLowerCase();
     const counts = new Map<string, number>();
+    const own = new Set<string>();
     for (const e of this.entries.values()) {
-      if (!want.has(e.communityId) || e.wallet === me) continue;
+      if (!want.has(e.communityId)) continue;
+      if (e.wallet === me) own.add(e.communityId);
       counts.set(e.communityId, (counts.get(e.communityId) ?? 0) + 1);
     }
-    return [...counts].map(([communityId, waiting]) => ({ communityId, waiting }));
+    return [...counts].map(([communityId, waiting]) => (own.has(communityId) ? { communityId, waiting, own: true as const } : { communityId, waiting }));
   }
 
   get size(): number { return this.entries.size; }
