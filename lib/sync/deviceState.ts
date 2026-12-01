@@ -15,6 +15,7 @@
  * Storage is injected so the store can be tested without a browser.
  */
 
+import { decodeDraft, encodeDraft } from '@/lib/chat/draft-sync';
 import {
   applyOps, isValidOp, maxTime, nextTime, stateToOps,
   type SyncOp, type SyncState, type SyncValue,
@@ -215,7 +216,8 @@ export class DeviceStateStore {
           if (Number.isFinite(n) && n > 0) add(`deleted:${p}`, n);
         });
         scan(`ledger_draft_${acc}_`, (p, raw) => {
-          if (p && raw && raw.length <= 4000) add(`draft:${p}`, raw);
+          // Plain text on the wire, like live updates (lib/chat/draft-sync.ts); base64 only on disk.
+          if (p && raw) { const text = decodeDraft(raw); if (text && text.length <= 4000) add(`draft:${p}`, text); }
         });
         const archived = JSON.parse(this.kv.getItem(`ledger_archived_${acc}`) || '[]');
         if (Array.isArray(archived)) for (const p of archived) if (typeof p === 'string') add(`archived:${p.toLowerCase()}`, true);
@@ -351,7 +353,7 @@ export class DeviceStateStore {
           break;
         case 'draft':
           for (const acc of accountSpellings) {
-            if (typeof v === 'string' && v) this.kv.setItem(`ledger_draft_${acc}_${peer}`, v);
+            if (typeof v === 'string' && v) this.kv.setItem(`ledger_draft_${acc}_${peer}`, encodeDraft(v));
             else this.kv.removeItem(`ledger_draft_${acc}_${peer}`);
           }
           break;
