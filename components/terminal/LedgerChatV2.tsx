@@ -8718,6 +8718,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           {/* ── UPDATES TAB ── */}
           {sidebarTab === 'updates' && (
             <LedgerUpdatesTab
+              sendViewReceipts={ledgerSettings?.show_read_receipts !== false}
               myAddress={address || ''}
               myName={verifiedNameOf(address) || resolveContactName(address || '', address || '') || ''}
               contacts={localContacts.map(c => ({ peerAddress: c.peerAddress, name: c.name }))}

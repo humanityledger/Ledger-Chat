@@ -1944,6 +1944,17 @@ model Story {
   @@index([expiresAt])
 }
 
+/// Who saw a Status (lib/chat/story-views.ts). Only the author lists viewers; rows expire after 48 h.
+model StoryView {
+  storyId       String
+  viewerAddress String
+  viewedAt      DateTime @default(now())
+
+  @@id([storyId, viewerAddress])
+  @@index([storyId, viewedAt])
+  @@index([viewedAt])
+}
+
 /// Ciphertext of a photo or video Status when no R2 bucket is configured (lib/chat/status-media.ts).
 /// The key is in the Story record, so the server can read it: Status is not end-to-end encrypted.
 model StatusMedia {
