@@ -1,0 +1,60 @@
+# Escalabilidad del protocolo: qué se integra y qué no (1 de diciembre de 2026)
+
+Este plan responde a la lista de 100 puntos de escalabilidad del 1 de diciembre de 2026. Cada punto se integra solo si cumple dos condiciones:
+
+- Hace escalar Ledger Chat como protocolo.
+- Respeta el modelo de Aztec Labs: la privacidad está en el cliente y en la red, el servidor nunca ve saldos ni notas privadas, nada es custodial y el sequencer y el puente no se centralizan.
+
+Las fuentes de verdad sobre la red siguen siendo `deployments/aztec-mainnet.json` y `docs/audit/START_HERE.md`.
+
+## 1. Hecho hoy
+
+| Punto | Qué se hizo | Dónde |
+|---|---|---|
+| Copias de seguridad de Postgres | Antes no había ninguna copia ni calendario. Ahora el Postgres de producción tiene copias diarias, semanales y mensuales. | Railway, servicio Postgres |
+| Copias del backend XMTP propio | Copias diarias y semanales del Postgres de XMTP (staging). | Railway, servicio xmtp-postgres |
+| Monitorización de consultas | `pg_stat_statements` 1.12 instalado. Antes no había tiempos por consulta y era imposible encontrar las lentas. | Railway, Postgres |
+| Índices duplicados | El 1 de diciembre la auditoría de Railway encontró 15 índices secundarios que repetían un índice único sobre la misma columna, de modo que cada escritura actualizaba dos índices. Se eliminan del schema y con una migración. | `prisma/schema.prisma`, `prisma/migrations/20261201130000_drop_duplicate_indexes` |
+| Escaneo de dependencias | Dependabot queda configurado así: en npm solo actualizaciones de seguridad, nunca para `@aztec/*`, que se fija a la versión desplegada; las GitHub Actions se agrupan en una PR semanal. | `.github/dependabot.yml` |
+| Sincronización entre dispositivos | El grupo de sincronización ya no se vuelve a confirmar en cada refresco, lo que reduce los commits MLS por usuario. | PR #348, `lib/sync/xmtpSyncChannel.ts` |
+
+## 2. Ya existente en el repositorio (comprobar antes de la auditoría)
+
+Este inventario es una búsqueda de texto en el código y la documentación. No es una verificación en ejecución.
+
+- **Pooling y caché:** PgBouncer delante de Postgres; Redis para caché y para límites de peticiones.
+- **Límites de peticiones:** `lib/security/rateLimiter.ts` (`checkRateLimit`, `getClientIP`).
+- **Salud del servicio:** `/api/health` y `/api/status/health`; el flujo `aztec-health.yml`.
+- **CSP:** en `middleware.ts`.
+- **Repo y CI:** Lighthouse, rendimiento, Semgrep y protección de ramas en `.github/`.
+- **Llamadas:** documentación de TURN/coturn y de SFU (`docs/CALLS.md`).
+- **Pendiente de confirmar uso real:** las referencias a colas (BullMQ), almacenamiento S3/R2, Sentry y OpenTelemetry.
+
+## 3. Siguiente, alineado con Aztec (por orden)
+
+1. **Revisar consultas lentas.** Después de una semana con `pg_stat_statements`, revisar las 20 consultas más lentas y crear con `CREATE INDEX CONCURRENTLY` solo los índices que pidan sus planes.
+2. **Probar una restauración.** Al menos una vez al mes, restaurar una copia en un entorno aparte y anotar cuánto tarda. Una copia que nunca se ha restaurado no cuenta como plan de recuperación.
+3. **Migrar al backend XMTP propio.** Pasar de staging a producción y migrar a la SDK 8 (`docs/xmtp/SELF_HOSTED_MIGRATION.md`). Esto también resuelve las bifurcaciones de commit log de MLS que aparecen en los logs.
+4. **Réplica de lectura de Postgres** para las lecturas públicas: perfiles, historias y directorio. Las escrituras y la autenticación siguen en el primario.
+5. **CDN y caché en el borde (Cloudflare)** solo para lo público: landing, documentación e imágenes con hash. Nunca para respuestas con `hl_session`.
+6. **Escalado horizontal** de la app en Railway con dos réplicas o más y comprobaciones de salud. Antes hay que confirmar que ningún estado vive en memoria del proceso; hoy los límites ya están en Redis.
+7. **Pruebas de carga** de `/api/chat/*` y de la señalización de llamadas antes de abrir más plazas.
+8. **Llamadas:** TURN propio en más de una región; SFU para los grupos.
+9. **Observabilidad:** tasa de errores y latencia por ruta (Railway `http-error-rate` y `http-response-time`) con alertas, y una página de estado pública que solo muestre datos medidos.
+10. **Pagos privados:** el escalado depende de la red Aztec, de los sequencers y de los provers descentralizados, no de nuestro servidor. Por nuestra parte solo: reintentos y estados claros en el cliente, y alertas cuando falle el relayer de pagos.
+
+## 4. No se integra
+
+No se integra nada que contradiga el modelo de Aztec, aunque la lista lo incluya:
+
+- **Indexar en el servidor** notas, saldos o contrapartes privadas para acelerar paneles. El panel se calcula en el dispositivo (`docs/DASHBOARD.md`).
+- **Custodia** de claves o fondos, o un "modo rápido" que firme en el servidor.
+- **Un sequencer, prover o puente propio centralizado** para ganar velocidad en lugar de usar la red Aztec.
+- **Analítica de comportamiento** por dirección de wallet, y huellas de dispositivo para frenar Sybil. La prueba de humanidad sigue siendo ZKPassport y anuladores ZK, sin guardar documentos.
+- **Guardar mensajes en claro** en el servidor para buscar o moderar. Los mensajes siguen cifrados de extremo a extremo con XMTP/MLS.
+- **Afirmaciones públicas sin respaldo** sobre auditorías, entidades o cifras (CLAUDE.md §1).
+
+## Para el operador
+
+- **Calendarios de copias:** necesitan el plan Pro de Railway. Ya están activos.
+- **Migración de índices:** se aplica en el siguiente despliegue de `main`. Solo elimina índices duplicados; los índices únicos se mantienen.
