@@ -6,6 +6,7 @@ import { loadStatusMedia, parseStatusMedia, STATUS_VIDEO_MAX_SECONDS, StatusMedi
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { prefetchVerifiedNames, useVerifiedNamesVersion, verifiedNameOf } from '@/lib/personhood/verified-names';
+import { StoryViewer } from './status/StoryViewer';
 
 /*
  * Status: a short text, a photo or a video of up to 30 seconds, for 24 hours.
@@ -59,6 +60,8 @@ interface Story {
   expiresAt: string | number;
   /** Own statuses only: how many contacts were picked (0 = all contacts). */
   audienceSize?: number;
+  /** Own statuses only: how many people saw it (lib/chat/story-views.ts). */
+  viewCount?: number;
 }
 
 interface LedgerUpdatesTabProps {
@@ -66,6 +69,14 @@ interface LedgerUpdatesTabProps {
   myName: string;
   contacts: Array<{ peerAddress: string; name?: string }>;
   onOpenChat: (address: string) => void;
+  /** Off when read receipts are off: opening a Status records no view (Signal's rule). */
+  sendViewReceipts?: boolean;
+}
+
+/** Status ids this device has opened, so seen and unseen rings differ, as in Signal. */
+const seenKey = (me: string) => `hl.status.seen.${me.toLowerCase()}`;
+function readSeen(me: string): Set<string> {
+  try { const v = JSON.parse(localStorage.getItem(seenKey(me)) || '[]'); return new Set(Array.isArray(v) ? v.slice(-500) : []); } catch { return new Set(); }
 }
 
 const MAX = 700;
@@ -77,8 +88,18 @@ const ago = (ts: string | number) => {
   return `${Math.floor(diff / 3_600_000)} h ago`;
 };
 
-export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, myName, contacts, onOpenChat }) => {
+export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, myName, contacts, onOpenChat, sendViewReceipts = true }) => {
   const t = useT();
+  const [seen, setSeen] = useState<Set<string>>(() => (typeof window === 'undefined' ? new Set() : readSeen(myAddress)));
+  const [viewingMine, setViewingMine] = useState(false);
+  const markSeen = useCallback((id: string) => {
+    setSeen(prev => {
+      if (prev.has(id)) return prev;
+      const next = new Set(prev).add(id);
+      try { localStorage.setItem(seenKey(myAddress), JSON.stringify([...next].slice(-500))); } catch {}
+      return next;
+    });
+  }, [myAddress]);
   const [mine, setMine] = useState<Story[]>([]);
   const [others, setOthers] = useState<Story[]>([]);
   const [loading, setLoading] = useState(true);
@@ -206,7 +227,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
               {G.plus}
             </button>
           </span>
-          <button type="button" onClick={() => setComposer(true)} className="flex-1 min-w-0 text-left">
+          <button type="button" onClick={() => (mine.length ? setViewingMine(true) : setComposer(true))} className="flex-1 min-w-0 text-left">
             <span className="flex items-center gap-1 text-[15.5px] font-medium text-[#15171c]">{t("My status")}<GoldTickFor address={myAddress} size={15} /></span>
             <span className="block text-[13.5px] text-[#727a88]">
               {mine.length === 0 ? t("Share a text, photo or short video for 24 hours") : t("{length} active {value}", { length: mine.length, value: mine.length === 1 ? 'status' : 'statuses' })}
@@ -221,6 +242,11 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
                   <StatusBody story={s} compact />
                   <span className="block text-[12.5px] text-[#a3a9b4] mt-0.5">
                     {ago(s.createdAt)} · {s.audienceSize ? `${s.audienceSize} ${s.audienceSize === 1 ? 'contact' : 'contacts'}` : t("All my contacts")}
+                    {typeof s.viewCount === 'number' && (
+                      <button type="button" onClick={() => setViewingMine(true)} className="ml-1 font-medium text-[#3d424b] underline-offset-2 hover:underline">
+                        · {t("{n} views", { n: s.viewCount })}
+                      </button>
+                    )}
                   </span>
                 </span>
                 <IconButton label={t("Delete status")} onClick={() => remove(s.id)} className="text-[#727a88] hover:text-[#FF3B30]">
@@ -250,7 +276,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
                 onClick={() => setViewing(author)}
                 className="w-full flex items-start gap-3 px-2 py-2.5 rounded-xl hover:bg-[#f7f8fa] text-left transition-colors"
               >
-                <span className="inline-flex items-center justify-center leading-none p-[2px] ring-2 ring-[#5200FF] shrink-0" style={{ borderRadius: '14.5px' }}>
+                <span className={`inline-flex items-center justify-center leading-none p-[2px] ring-2 shrink-0 ${list.every(st => seen.has(st.id)) ? 'ring-[#d5d8de]' : 'ring-[#2754D6]'}`} style={{ borderRadius: '14.5px' }}>
                   <PeerAvatar address={author} name={nameOf(author)} size={42} />
                 </span>
                 <span className="flex-1 min-w-0">
@@ -269,28 +295,27 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
         </ul>
       )}
 
-      <Sheet
-        open={viewing !== null}
-        onClose={() => setViewing(null)}
-        title={viewing ? nameOf(viewing) : ''}
-        titleAddon={viewing ? <GoldTickFor address={viewing} size={17} /> : null}
-        subtitle={t("Status, for 24 hours")}
-        footer={
-          <div className="flex items-center justify-end gap-2">
-            <SecondaryButton onClick={() => setViewing(null)}>{t("Close")}</SecondaryButton>
-            <PrimaryButton onClick={() => { const a = viewing; setViewing(null); if (a) onOpenChat(a); }}>{t("Reply in chat")}</PrimaryButton>
-          </div>
-        }
-      >
-        <ul className="px-5 pb-4 space-y-4">
-          {(viewing ? byAuthor[viewing] || [] : []).map(s => (
-            <li key={s.id}>
-              <StatusBody story={s} />
-              <span className="block text-[12.5px] text-[#a3a9b4] mt-1">{ago(s.createdAt)}</span>
-            </li>
-          ))}
-        </ul>
-      </Sheet>
+      {viewing && (byAuthor[viewing] || []).length > 0 && (
+        <StoryViewer
+          // Oldest first, as in Signal: the newest plays last.
+          stories={[...(byAuthor[viewing] || [])].reverse()}
+          authorName={nameOf(viewing)}
+          isMine={false}
+          sendViewReceipts={sendViewReceipts}
+          onClose={() => setViewing(null)}
+          onReply={() => onOpenChat(viewing)}
+          onSeen={markSeen}
+        />
+      )}
+      {viewingMine && mine.length > 0 && (
+        <StoryViewer
+          stories={[...mine].reverse()}
+          authorName={myName}
+          isMine
+          sendViewReceipts={sendViewReceipts}
+          onClose={() => { setViewingMine(false); load(); }}
+        />
+      )}
 
       <Sheet
         open={composer}
