@@ -10,6 +10,7 @@
  */
 
 import { hasSyncGroupName } from '@/lib/sync/xmtpSyncChannel';
+import { isCommunityGroup } from '@/lib/communities/group-marker';
 
 const CONVO_ID_RE = /^[0-9a-f]{32}$/i;
 const COMM_CACHE_PREFIX = 'hl_comm_gids_v1_';
@@ -104,7 +105,7 @@ export async function classifyStreamConversation(params: {
     return { kind: 'dm', dmConvo: msgConversation };
   }
 
-  if (communityGroupIds.has(convoIdLower)) {
+  if (communityGroupIds.has(convoIdLower) || isCommunityGroup(msgConversation)) {
     return { kind: 'skip', reason: 'community' };
   }
 
@@ -187,6 +188,7 @@ export async function classifyStreamConversation(params: {
   if (hasSyncGroupName(convObj)) {
     return { kind: 'skip', reason: 'sync' };
   }
+  if (isCommunityGroup(convObj)) return { kind: 'skip', reason: 'community' };
   if (isGroupConversation(convObj)) {
     if (await checkCommunityAfterRefresh()) return { kind: 'skip', reason: 'community' };
     standaloneGroupIds.add(convoIdLower);

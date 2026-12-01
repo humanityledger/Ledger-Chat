@@ -17,6 +17,7 @@
  * (app/api/chat/communities/route.ts POST). Existing communities are not migrated.
  */
 
+import { COMMUNITY_GROUP_MARK } from './group-marker';
 import { isSyncWaitError } from '@/lib/xmtp/syncErrors';
 import {
   addGroupMember,
@@ -420,7 +421,7 @@ export async function syncCommunitiesMlsMembership(
 
 /** The first channel's group of a community being created: the creator only, members join later. */
 export async function createCommunityGroup(client: any, communityName: string): Promise<string> {
-  return createSecureGroup(client, [], `${communityName} · general`.slice(0, 100), '', { allowCreatorOnly: true });
+  return createSecureGroup(client, [], `${communityName} · general`.slice(0, 100), COMMUNITY_GROUP_MARK, { allowCreatorOnly: true });
 }
 
 /**
@@ -433,10 +434,10 @@ export async function createChannelGroup(client: any, c: CommunityLike, channelN
   const others = serverMembers(c).filter((a) => a !== me);
   let groupId: string;
   try {
-    groupId = await createSecureGroup(client, others, channelName, '', { allowCreatorOnly: true });
+    groupId = await createSecureGroup(client, others, channelName, COMMUNITY_GROUP_MARK, { allowCreatorOnly: true });
   } catch (err) {
     if (!others.length) throw err;
-    groupId = await createSecureGroup(client, [], channelName, '', { allowCreatorOnly: true });
+    groupId = await createSecureGroup(client, [], channelName, COMMUNITY_GROUP_MARK, { allowCreatorOnly: true });
     for (const a of others) {
       try { await addGroupMember(client, groupId, a); } catch { /* not on XMTP yet; periodic sync welcomes them later */ }
     }
