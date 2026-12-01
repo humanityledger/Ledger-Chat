@@ -45,6 +45,7 @@ import { ContextMenu, useContextMenuTrigger, type MenuAt, type MenuItem } from '
 import { tintFor, initials } from '@/components/chat/ui/kit';
 import { addMissingMembers, mlsGroupOf, postToGroup, readGroupPosts, syncAllCommunityChannels, syncGroupMembers, type CommunityLike } from '@/lib/communities/mls';
 import { createCommunityGroup, requestHistory, restoreChannelGroup, sendHistoryCapsule } from '@/lib/communities/mls';
+import { markWaitingHere } from '@/lib/communities/waiting-here';
 import { absorbHistory } from '@/lib/communities/mls-history-backfill';
 import { checkPost, effectivePermissions, encodePin, isPrivileged, mayPinFor, rankIn, spamIds, type CommunityPermissions, type PostKind, type Rank } from '@/lib/communities/settings';
 import { followSuccessor, recreateOnMls } from '@/lib/communities/recreate';
@@ -215,6 +216,12 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   const [channels, setChannels] = useState<ReaderChannel[]>([]);
   const [activeChannelId, setActiveChannelId] = useState<string | null>(initialChannelId ?? null);
   const [checking, setChecking] = useState(false);
+  const [historyPendingUntil, setHistoryPendingUntil] = useState(0);
+  useEffect(() => {
+    if (!historyPendingUntil) return;
+    const t = setTimeout(() => setHistoryPendingUntil(0), Math.max(0, historyPendingUntil - Date.now()));
+    return () => clearTimeout(t);
+  }, [historyPendingUntil]);
   /** The group a read is in flight for: one read per group at a time, and a stale read never lands in another channel. */
   const fetchingPosts = useRef<string | null>(null);
   const openGroup = useRef<string | null>(null);
@@ -319,17 +326,23 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   // Tell online members (welcome-queue) that this device still waits for the encrypted channel;
   // at most every 8 s, and cleared once access arrives.
   const lastSignal = useRef(0);
+  // What the access card shows, all of it measured on this device: when members' devices were
+  // asked (the server took the request), and when this device last looked for the channel.
+  const [askedAt, setAskedAt] = useState<number | null>(null);
+  const [checkedAt, setCheckedAt] = useState<number | null>(null);
   const signalWaiting = useCallback(() => {
     const now = Date.now();
+    markWaitingHere(communityId, true);
     if (now - lastSignal.current < 8_000) return;
     lastSignal.current = now;
     void f('/api/chat/communities/welcome-queue', {
       method: 'POST', credentials: 'include',
       headers: { ...headers, 'Content-Type': 'application/json' },
       body: JSON.stringify({ communityId }),
-    }).catch(() => null);
+    }).then((r) => { if (r?.ok) setAskedAt((a) => a ?? Date.now()); }).catch(() => null);
   }, [f, headers, communityId]);
   const signalDone = useCallback(() => {
+    markWaitingHere(communityId, false);
     if (lastSignal.current === 0) return;
     lastSignal.current = 0;
     void f('/api/chat/communities/welcome-queue', {
@@ -355,6 +368,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
         if (openGroup.current !== mlsGroup) return;
         if (!inGroup) {
           setLoad((st) => (st === 'ready' ? 'ready' : 'waiting'));
+          setCheckedAt(Date.now());
           signalWaiting();
           return;
         }
@@ -376,7 +390,11 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
             const gid = mlsGroup;
             setTimeout(() => { void sendHistoryCapsule(xmtpClient, me, communityId, gid, r.rid).catch(() => 0); }, 400 + Math.floor(Math.random() * 3_600));
           }
-          if (!absorbed.hadCache && myRank !== 'OWNER') void requestHistory(xmtpClient, me, mlsGroup).catch(() => false);
+          if (!absorbed.hadCache && myRank !== 'OWNER') {
+            // Asked once (every 6 h at most): say for a minute that earlier posts are on their way.
+            void requestHistory(xmtpClient, me, mlsGroup).then((asked) => { if (asked) setHistoryPendingUntil(Date.now() + 60_000); }).catch(() => false);
+          }
+          if (absorbed.history.length > native.length) setHistoryPendingUntil(0);
         }
         const incoming: ReaderPost[] = [];
         for (const m of list as Array<{ id: string; senderInboxId: string; content: string; createdAt: number; authorAddress?: string; relayed?: boolean }>) {
@@ -776,6 +794,22 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load, mlsGroup, xmtpClient, posts]);
 
+  // Posts waiting to send live only in this tab: ask before the tab is closed or reloaded.
+  const hasQueued = posts.some((p) => p.state === 'queued');
+  useEffect(() => {
+    if (!hasQueued) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [hasQueued]);
+  // While waiting, the access card counts the seconds since the last check (one render a second).
+  const [, setNowTick] = useState(0);
+  useEffect(() => {
+    if (!awaitingAccess) return;
+    const t = setInterval(() => setNowTick((n) => n + 1), 1_000);
+    return () => clearInterval(t);
+  }, [awaitingAccess]);
+
   // Voice notes: recorded here, then the same encrypted path as files (isVoiceNote, duration).
   useEffect(() => {
     if (!rec) { setRecSecs(0); return; }
@@ -1078,6 +1112,9 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
             <p className="text-[18px] leading-snug" style={{ color: INK }}>{readOnly ? tr("There are no old posts in this community.") : tr("No posts yet. Write the first one below.")}</p>
           </div>
         )}
+        {historyPendingUntil > 0 && load === 'ready' && (
+          <p className="max-w-[720px] mx-auto mb-3 text-[15px] leading-snug text-center" style={{ color: INK_SOFT }} role="status" data-testid="mls-history-pending">{tr("Earlier posts are on their way from members' devices.")}</p>
+        )}
         {spam.size > 0 && (
           <p className="max-w-[720px] mx-auto mb-3 text-[15px] leading-snug text-center" style={{ color: INK_SOFT }} role="note">{tr("The spam filter hid {count} posts in this community.", { count: spam.size })}</p>
         )}
@@ -1226,14 +1263,22 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
       >
         <div className="max-w-[720px] mx-auto">
           {awaitingAccess && (
-            <div className="lg-card mb-2 rounded-2xl px-3.5 py-2.5 flex items-center gap-3" role="status" aria-live="polite" data-testid="mls-access-card">
-              <p className="flex-1 min-w-0 text-[14.5px] leading-snug" style={{ color: INK }}>
-                {tr("This device is joining the encrypted channel. You can write now: your posts are sent as soon as it joins.")}
-              </p>
-              <button type="button" onClick={() => { void checkAccess(); }} disabled={checking} aria-busy={checking}
-                className="lg-pill shrink-0 min-h-[40px] px-3.5 rounded-full text-[13.5px] font-semibold disabled:opacity-60" style={{ color: INK }}>
-                {checking ? tr("Checking…") : tr("Check access now")}
-              </button>
+            <div className="lg-card mb-2 rounded-2xl px-3.5 py-3" role="status" aria-live="polite" data-testid="mls-access-card">
+              <div className="flex items-start gap-3">
+                <p className="flex-1 min-w-0 text-[14.5px] leading-snug" style={{ color: INK }}>
+                  {tr("This device is joining the encrypted channel. You can write now: your posts are sent as soon as it joins.")}
+                </p>
+                <button type="button" onClick={() => { void checkAccess(); }} disabled={checking} aria-busy={checking}
+                  className="lg-pill shrink-0 min-h-[40px] px-3.5 rounded-full text-[13.5px] font-semibold disabled:opacity-60" style={{ color: INK }}>
+                  {checking ? tr("Checking…") : tr("Check access now")}
+                </button>
+              </div>
+              {/* Progress as measured here: no guess about other devices, no animation. */}
+              <ol className="mt-2.5 grid gap-1.5 text-[13.5px] leading-snug" data-testid="mls-access-steps">
+                <AccessStep done label={tr("Member of this community")} />
+                <AccessStep done={askedAt !== null} label={tr("Members' devices asked to add this one")} />
+                <AccessStep done={false} label={checkedAt ? tr("Encrypted channel: not added yet, checked {seconds} s ago", { seconds: Math.max(0, Math.round((Date.now() - checkedAt) / 1000)) }) : tr("Encrypted channel: not added yet")} />
+              </ol>
             </div>
           )}
           <label htmlFor={`community-write-${communityId}`} className="block text-[15px] font-semibold mb-1.5 px-1" style={{ color: INK_SOFT }}>
@@ -1324,4 +1369,20 @@ function PostItem({ anchor, failed, mine, label, onMenu, children }: { anchor?: 
 function time(p: ReaderPost): number {
   const t = p.createdAt === undefined ? 0 : new Date(p.createdAt).getTime();
   return Number.isNaN(t) ? 0 : t;
+}
+
+/** One line of the access card: a gold tick when done, an empty ring when not. */
+function AccessStep({ done, label }: { done: boolean; label: string }) {
+  return (
+    <li className="flex items-center gap-2.5" data-done={done ? 'true' : 'false'}>
+      <span
+        aria-hidden
+        className="grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full"
+        style={done ? { background: 'conic-gradient(from 210deg, #f6e3a1, #c9a24a, #fff4cc, #b98320, #f6e3a1)' } : { border: '1.5px solid #c4c8cf' }}
+      >
+        {done && <svg width="10" height="10" viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3L9.5 3.8" fill="none" stroke="#0b0d12" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+      </span>
+      <span style={{ color: done ? INK : INK_SOFT }}>{label}</span>
+    </li>
+  );
 }
