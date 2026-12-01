@@ -5537,5 +5537,10 @@
  "Verified human · ZKPassport": "已验证真人 · ZKPassport",
  "Ledger Chat is open in another tab": "Ledger Chat 已在另一个标签页中打开",
  "Messages are sent and received from one tab at a time in this browser, so this tab has stopped. Your chats keep working in the other tab.": "在此浏览器中，同一时间只能在一个标签页收发消息，因此此标签页已暂停。你的聊天在另一个标签页中照常运行。",
- "Use here": "在此使用"
+ "Use here": "在此使用",
+ "Member of this community": "本社区成员",
+ "Members' devices asked to add this one": "已请求成员的设备添加这台设备",
+ "Encrypted channel: not added yet, checked {seconds} s ago": "加密频道：尚未添加，{seconds} 秒前检查过",
+ "Encrypted channel: not added yet": "加密频道：尚未添加",
+ "Earlier posts are on their way from members' devices.": "之前的帖子正在从成员的设备传来。"
 }
