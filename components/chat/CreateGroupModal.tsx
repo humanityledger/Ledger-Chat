@@ -8,6 +8,7 @@ import { ChevronLeft, Lock, Globe, Check, X, UserPlus } from 'lucide-react';
 import type { Client } from '@xmtp/browser-sdk';
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
+import hs from './sheets/HumanSheet.module.css';
 
 interface CreateGroupModalProps {
   client: Client;
@@ -81,56 +82,48 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
   const canProceedStep3 = members.length >= 1;
 
   return (
-    <div className="lg-scrim fixed inset-0 z-50 flex items-end sm:items-center justify-center" onClick={onClose}>
+    <div className={hs.scrim} onClick={onClose}>
       <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ng-title"
         initial={{ y: 24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 24, opacity: 0 }}
         transition={{ type: 'spring', stiffness: 380, damping: 38 }}
-        className="w-full max-w-md lg-recessed rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden"
-        style={{ maxHeight: '92vh' }}
+        className={hs.sheet}
         onClick={e => e.stopPropagation()}
       >
-        {/* ── Header ── */}
-        <div className="flex items-center justify-between px-5 pt-5 pb-4 bg-white border-b border-black/[0.05] shrink-0">
-          <div className="flex items-center gap-2">
+        {/* ── Header: same language as /connect and the ZKPassport verification ── */}
+        <div className={hs.head}>
+          <p className={hs.eyebrow}>
             {step > 1 && (
               <button
                 type="button"
                 onClick={() => setStep(s => (s - 1) as 1 | 2 | 3)}
-                className="p-1.5 rounded-xl hover:bg-black/5 text-black/40 transition-colors"
-                title={t("Go back to previous step")}
+                aria-label={t("Go back to previous step")}
+                style={{ display: 'inline-flex', alignItems: 'center', border: 0, background: 'none', padding: 0, marginRight: 2, color: 'inherit', cursor: 'pointer' }}
               >
-                <ChevronLeft size={20} />
+                <ChevronLeft size={16} />
               </button>
             )}
-            <div>
-              <h2 className="text-[17px] font-semibold text-[#15171c]">{t("New Group")}</h2>
-              <p className="text-[12px] text-[#727a88]">{t("Step {step} of 3", { step })}</p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="icon-btn w-8 h-8 flex items-center justify-center rounded-full bg-black/5 text-black/40 hover:bg-black/10 transition-colors"
-          >
-            <X size={16} />
+            <span className={hs.eyebrowDot} aria-hidden="true" />
+            {t("Step {step} of 3", { step })}
+          </p>
+          <h2 id="ng-title" className={hs.title}>{t("New Group")}</h2>
+          <p className={hs.subtitle}>
+            {step === 1 ? t("Name it so members know where they are.") : step === 2 ? t("Choose who can join.") : t("Add the people. Verified humans carry the gold tick.")}
+          </p>
+          <button type="button" onClick={onClose} className={hs.close} aria-label={t("Close")}>
+            <X size={18} />
           </button>
-        </div>
-
-        {/* ── Step progress bar ── */}
-        <div className="flex gap-1.5 px-5 py-3 bg-white border-b border-black/[0.05] shrink-0">
-          {[1, 2, 3].map(s => (
-            <div
-              key={s}
-              className={`flex-1 h-1 rounded-full transition-colors duration-300 ${
-                s <= step ? 'bg-[#15171c]' : 'bg-black/10'
-              }`}
-            />
-          ))}
+          <div className={hs.steps} aria-hidden="true">
+            {[1, 2, 3].map(n => <div key={n} className={`${hs.step} ${n <= step ? hs.stepOn : ''}`} />)}
+          </div>
         </div>
 
         {/* ── Step content ── */}
-        <div className="flex-1 overflow-y-auto">
+        <div className={hs.body}>
           <AnimatePresence mode="wait">
             {/* ─── STEP 1: Name + Description ─────────────────────────────── */}
             {step === 1 && (
@@ -139,44 +132,34 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
-                className="px-5 py-6 space-y-5"
+                style={{ padding: '6px 8px 8px' }}
               >
-                <div className="text-center pb-2">
-                  <div className="w-16 h-16 rounded-2xl bg-[#15171c] flex items-center justify-center mx-auto mb-4 shadow-md">
-                    <span className="text-white text-2xl font-bold">
-                      {groupName.trim().slice(0, 1).toUpperCase() || '#'}
-                    </span>
-                  </div>
-                  <h3 className="text-[18px] font-semibold text-[#15171c]">{t("Group Details")}</h3>
-                  <p className="text-[13px] text-[#727a88] mt-1">{t("Provide a clear name so members can identify the group")}</p>
+                <div className={hs.glyph} aria-hidden="true">
+                  <span style={{ fontFamily: 'var(--hl-font-display, Georgia, serif)', fontSize: 30, lineHeight: 1 }}>
+                    {groupName.trim().slice(0, 1).toUpperCase() || '#'}
+                  </span>
                 </div>
-
-                <div className="space-y-3">
-                  <div>
-                    <label className="block text-[12px] font-semibold text-[#727a88] mb-1.5 px-1">{t("Group Name *")}</label>
-                    <input
-                      type="text"
-                      autoFocus
-                      maxLength={64}
-                      placeholder={t("e.g. Executive Committee, Family, Core Team...")}
-                      value={groupName}
-                      onChange={e => setGroupName(e.target.value)}
-                      onKeyDown={e => e.key === 'Enter' && canProceedStep1 && setStep(2)}
-                      className="w-full px-4 py-3.5 bg-white rounded-2xl border border-black/[0.08] text-[15px] text-[#15171c] outline-none focus:ring-2 focus:ring-black/20 transition-all placeholder:text-[#c0c5cf]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[12px] font-semibold text-[#727a88] mb-1.5 px-1">{t("Description (optional)")}</label>
-                    <input
-                      type="text"
-                      maxLength={128}
-                      placeholder={t("What is this group about?")}
-                      value={description}
-                      onChange={e => setDescription(e.target.value)}
-                      className="w-full px-4 py-3.5 bg-white rounded-2xl border border-black/[0.08] text-[15px] text-[#15171c] outline-none focus:ring-2 focus:ring-black/20 transition-all placeholder:text-[#c0c5cf]"
-                    />
-                  </div>
-                </div>
+                <label htmlFor="ng-name" className={hs.fieldLabel}>{t("Group name")}</label>
+                <input
+                  id="ng-name"
+                  type="text"
+                  autoFocus
+                  maxLength={64}
+                  placeholder={t("e.g. Executive Committee, Family, Core Team...")}
+                  value={groupName}
+                  onChange={e => setGroupName(e.target.value)}
+                  onKeyDown={e => e.key === 'Enter' && canProceedStep1 && setStep(2)}
+                  className={hs.input}
+                />
+                <label htmlFor="ng-desc" className={hs.fieldLabel}>{t("Description (optional)")}</label>
+                <textarea
+                  id="ng-desc"
+                  maxLength={128}
+                  placeholder={t("What is this group about?")}
+                  value={description}
+                  onChange={e => setDescription(e.target.value)}
+                  className={hs.textarea}
+                />
               </motion.div>
             )}
 
@@ -313,26 +296,26 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
         </div>
 
         {/* ── Footer CTA ── */}
-        <div className="px-5 py-4 bg-white border-t border-black/[0.05] shrink-0">
+        <div className={hs.foot}>
           {step < 3 ? (
             <button
               type="button"
               disabled={step === 1 && !canProceedStep1}
               onClick={() => setStep(s => (s + 1) as 1 | 2 | 3)}
-              className="w-full py-4 bg-[#15171c] lg-ink text-white font-semibold text-[15px] rounded-2xl hover:bg-black transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+              className={`${hs.primary} ${hs.block}`}
             >
-              {t("Continue →")}
+              {t("Continue")}
             </button>
           ) : (
             <button
               type="button"
               disabled={isCreating || !canProceedStep3}
               onClick={handleCreate}
-              className="w-full py-4 bg-[#15171c] lg-ink text-white font-semibold text-[15px] rounded-2xl hover:bg-black transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className={`${hs.primary} ${hs.block}`}
             >
               {isCreating ? (
                 <>
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span className={hs.spinner} aria-hidden="true" />
                   {t("Creating group…")}
                 </>
               ) : (
