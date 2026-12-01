@@ -11,8 +11,12 @@ export interface PeerPresence {
   peer: string | null;
 }
 
-/** Foreground heartbeat. "Online" lasts ONLINE_WINDOW_MS (30 s) on the server, so 15 s + jitter keeps it steady at 33% lower RPS. */
-const HEARTBEAT_INTERVAL_MS = 15_000;
+/**
+ * Foreground heartbeat. "Online" lasts ONLINE_WINDOW_MS (60 s) on the server; 25 s + jitter keeps it
+ * steady with two beats in the window. 2 Dec 2026: was 15 s / 30 s; 40% fewer presence writes, and
+ * closing or hiding the tab still says "leaving" at once.
+ */
+const HEARTBEAT_INTERVAL_MS = 25_000;
 const HEARTBEAT_MAX_BACKOFF_MS = 60_000;
 
 type ClientState = 'active' | 'background' | 'leaving';

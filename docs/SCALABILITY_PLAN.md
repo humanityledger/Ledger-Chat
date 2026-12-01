@@ -78,3 +78,19 @@ Remaining per-instance state, which must be checked before running several repli
 - **Enclave PIN:** `/api/auth/enclave-pin` uses an in-memory store only when there is no database.
 - **`/api/zk/identity`:** keeps an in-memory registry with an invented `deriveAztecAddress`, which CLAUDE.md §3 says to remove. Its only caller is `lib/zk/zkMoney.ts`. Retiring it is part of PR-6.
 - **Caches and request de-duplication** (`inFlight*`, `responseCache`): they hold no state that must be shared between instances.
+
+## 6. Request budget per open tab (2 December 2026)
+
+Every signed-in tab asks Ledger Chat's own server on timers. At 200,000 open tabs, each request per second per tab becomes 200,000 requests per second. These were the steady-state periods of a visible tab with a chat open, read from the production HTTP logs on 1 December 2026:
+
+| Timer | Before | Now | Why it is safe |
+|---|---|---|---|
+| `/api/auth/device-key/pending` | 6 s, also in hidden tabs | 8 s for 3 min after opening, then 30 s visible and 2 min hidden; at once on return or when poked | A request lives 15 min, and the person is looking at the old device when they link a new one (it shows up on return). |
+| `/api/chat/settings` (GET) | every 9 s (each poll) | at most every 30 s; at once on return | Settings also converge through the XMTP device-sync channel within seconds. |
+| `/api/chat/communities/welcome-queue` | 12 s | 20 s (4 s while someone waits) | When nobody is waiting, each poll is a single Redis read. |
+| `/api/chat/presence` (POST) | 15 s, 30 s online window | 25 s, 60 s window | Hiding or closing the tab still says "leaving" at once. |
+| `/api/chat/contacts/request` (badge) | 30 s | 60 s | The panel itself reloads when opened. |
+| `/api/notifications/inbox` | ~30 s | ~60 s | Same. |
+| **Total for these timers** | **≈ 0.49 req/s per tab, ≈ 98k req/s at 200k** | **≈ 0.18 req/s per tab, ≈ 36k req/s** | Hidden tabs ask much less still. |
+
+`test/unit/scale/polling-budget.test.ts` keeps these timers below 0.2 requests per second per visible tab, and checks that presence keeps two beats inside its window. Messages, payments and calls do not go through these timers: they travel over XMTP and Aztec.

@@ -24,6 +24,9 @@ import { sanitizeSyncedSettings } from '@/lib/settings/sanitize';
  * в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
  */
 import { DEFAULT_PXE_SETTINGS, type LedgerProtocolSettings } from '@/lib/settings/schema';
+
+/** The server copy of the settings is read at most this often from the background poll. */
+export const SettingsEngine_REFRESH_MIN_MS = 30_000;
 export { DEFAULT_PXE_SETTINGS };
 export type { LedgerProtocolSettings };
 
@@ -94,6 +97,7 @@ class SettingsEnginePXE {
   /** Per-address React subscriber callbacks for reactive UI updates */
   private subscribers: Record<string, Set<PXESubscriber>> = {};
   /** Throttle async vault writes to prevent encryption storms */
+  private lastRefreshAt = new Map<string, number>();
   private writeDebounce: Record<string, ReturnType<typeof setTimeout>> = {};
   /** Accounts with local changes not yet confirmed saved on the server. */
   private dirtyAccounts = new Set<string>();
@@ -210,10 +214,16 @@ class SettingsEnginePXE {
    * Re-checks the server for newer settings changed on another device (e.g. while this tab
    * was closed, backgrounded, or offline). Safe to call on resume/focus/reconnect.
    */
-  async refresh(address: string): Promise<LedgerProtocolSettings | null> {
+  async refresh(address: string, opts: { force?: boolean } = {}): Promise<LedgerProtocolSettings | null> {
     const k = addrKey(address);
     if (!k || typeof window === 'undefined') return null;
     if (!this.cache[k]) return this.mountNode(k);
+    // 2 Dec 2026, scale: the chat's 9 s poll called this every time (one GET per tab every 9 s).
+    // Settings also converge through the XMTP device-sync channel within seconds, so the server
+    // copy is read at most every 30 s, unless the tab just came back (force).
+    const lastAt = this.lastRefreshAt.get(k) ?? 0;
+    if (!opts.force && !this.dirtyAccounts.has(k) && Date.now() - lastAt < SettingsEngine_REFRESH_MIN_MS) return null;
+    this.lastRefreshAt.set(k, Date.now());
     if (this.dirtyAccounts.has(k)) {
       await this.pushServer(k, this.cache[k]);
       if (this.dirtyAccounts.has(k)) return null;
