@@ -5569,5 +5569,6 @@
  "Viewed by": "Просмотрели",
  "Viewed by {n}": "Просмотрели: {n}",
  "Only you see this list. People who turned read receipts off are not counted. Status is stored on our server, so the server sees who viewed it too.": "Этот список видите только вы. Люди, отключившие отчёты о прочтении, не учитываются. Статусы хранятся на нашем сервере, поэтому сервер тоже видит, кто их смотрел.",
- "No views yet.": "Просмотров пока нет."
+ "No views yet.": "Просмотров пока нет.",
+ "Verified humans only · ZKPassport": "Только проверенные люди · ZKPassport"
 }
