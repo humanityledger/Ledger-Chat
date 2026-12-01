@@ -78,7 +78,8 @@ export interface ReaderPost {
   relayed?: boolean;
 }
 
-type Shown = ReaderPost & { state?: 'sending' | 'failed'; error?: string; unreachable?: boolean };
+// 'queued': written while this device was still joining the encrypted channel; sent when it joins.
+type Shown = ReaderPost & { state?: 'sending' | 'failed' | 'queued'; error?: string; unreachable?: boolean };
 
 export interface CommunityReaderProps {
   /** Opens a private conversation and its Pay sheet (the member profile's "Pay"). */
@@ -685,9 +686,11 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     return r.ok;
   };
   const kindOf = (text: string): PostKind => (text.startsWith('__POLL__') ? 'poll' : /^\s*\{\s*"type"\s*:\s*"hl\.(attachment|largefile)"/.test(text) || text.startsWith('__AUDIO__') ? 'media' : 'text');
-  // No composer while this device has no key for the channel: sending could only fail.
+  // While this device has no key for the channel yet, members still write: the post is kept on this
+  // device as 'queued' and sent the moment a member's device adds this one (1 Dec 2026: members of a
+  // new community could not say anything until someone else came online).
   const awaitingAccess = !!mlsGroup && load === 'waiting';
-  const mayWrite = !awaitingAccess && (!mlsGroup || !communityLoaded || checkPost(rules, myRank, 'text', '', null).ok);
+  const mayWrite = !mlsGroup || !communityLoaded || checkPost(rules, myRank, 'text', '', null).ok;
   // Spam filter: on every member's app, posts it catches are hidden (never for privileged people).
   const spam = useMemo(() => (mlsGroup && rules.antiSpam ? spamIds(posts.filter((p) => !p.state).map((p) => ({ id: p.id, content: postText(p), authorAddress: p.authorAddress, createdAt: time(p) })), (a) => rankIn(roleInfo, a)) : new Set<string>()), [mlsGroup, rules.antiSpam, posts, roleInfo]);
 
@@ -697,6 +700,15 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     if (body && !retryId && replyTo && mlsGroup) { body = encodeReply(replyTo.id, replyTo.snippet, body); setReplyTo(null); }
     if (!body) return;
     const localId = retryId ?? `local-${Date.now()}`;
+    if (mlsGroup && awaitingAccess) {
+      // Kept on this device and sent when access arrives (the flush effect below).
+      const queued: Shown = { id: localId, authorAddress: me, content: body, createdAt: Date.now(), state: 'queued' };
+      setPosts((prev) => [...prev.filter((p) => p.id !== localId), queued]);
+      if (!retryId) setDraft('');
+      lastSignal.current = 0;
+      signalWaiting();
+      return;
+    }
     const pending: Shown = { id: localId, authorAddress: me, content: body, createdAt: Date.now(), state: 'sending' };
     setPosts((prev) => [...prev.filter((p) => p.id !== localId), pending]);
     if (!retryId) setDraft('');
@@ -750,6 +762,19 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     // A failed post stays on screen, marked, with what to do next. It never looks sent.
     setPosts((prev) => prev.map((p) => (p.id === localId ? { ...p, state: 'failed', error: sendFailure(status, serverError) } : p)));
   };
+
+  // Access arrived: send what was written while waiting, oldest first, one at a time.
+  const flushing = useRef(false);
+  useEffect(() => {
+    if (!mlsGroup || !xmtpClient || load !== 'ready' || flushing.current) return;
+    const queued = posts.filter((p) => p.state === 'queued').sort((a, b) => time(a) - time(b));
+    if (!queued.length) return;
+    flushing.current = true;
+    void (async () => {
+      try { for (const q of queued) await submit(q.content ?? '', q.id); } finally { flushing.current = false; }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [load, mlsGroup, xmtpClient, posts]);
 
   // Voice notes: recorded here, then the same encrypted path as files (isVoiceNote, duration).
   useEffect(() => {
@@ -1028,7 +1053,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
         )}
         {load === 'waiting' && posts.length === 0 && (
           <div className="py-10 text-center" role="status" data-testid="mls-waiting">
-            <p className="text-[18px] leading-snug" style={{ color: INK }}>{tr("You are in. The posts here are end-to-end encrypted: they appear as soon as a member who is online adds you to the encrypted channel.")}</p>
+            <p className="text-[18px] leading-snug" style={{ color: INK }}>{tr("You are in. The posts here are end-to-end encrypted: they appear as soon as a member's device adds this one, together with what was written before. You can already write below.")}</p>
             {communityLoaded && myRank === null && !about.isPrivate && (
               <button type="button" disabled={joining} onClick={() => void joinCommunity()} className={`${btn} mx-auto mt-4 bg-[#15171c] lg-ink text-white hover:bg-[#2a2d34] disabled:opacity-60`}>
                 {joining ? tr("Joining...") : tr("Join community")}
@@ -1131,6 +1156,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                   );
                 })()}
                 {p.state === 'sending' && <p className="text-[16px] mt-2" style={{ color: INK_SOFT }} role="status">{tr("Sending…")}</p>}
+                {p.state === 'queued' && <p className="text-[16px] mt-2" style={{ color: INK_SOFT }} role="status">{tr("Waiting to send: it goes out as soon as this device joins the encrypted channel. Keep Ledger Chat open.")}</p>}
                 {p.state === 'failed' && (
                   <div className="mt-2" role="alert">
                     <p className="text-[17px] font-semibold leading-snug" style={{ color: DANGER }}>{p.error}</p>
@@ -1193,25 +1219,23 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
             {moveError && <p className="text-[17px] font-semibold leading-snug mt-2" style={{ color: DANGER }} role="alert">{moveError}</p>}
           </div>
         </div>
-      ) : awaitingAccess ? (
-        <div className="shrink-0 px-3 sm:px-6 pt-2 pb-[max(12px,env(safe-area-inset-bottom))]" data-testid="mls-access-card">
-          <div className="lg-dock max-w-[720px] mx-auto rounded-[26px] px-4 py-3.5 flex items-center gap-3" role="status" aria-live="polite">
-            <span className="lg-sync-dot shrink-0" aria-hidden="true" />
-            <p className="flex-1 min-w-0 text-[15px] leading-snug" style={{ color: INK }}>
-              {tr("Syncing encrypted access to this channel… You can write as soon as a member's device adds this one.")}
-            </p>
-            <button type="button" onClick={() => { void checkAccess(); }} disabled={checking} aria-busy={checking}
-              className="lg-pill shrink-0 min-h-[44px] px-4 rounded-full text-[14px] font-semibold disabled:opacity-60" style={{ color: INK }}>
-              {checking ? tr("Checking…") : tr("Check access now")}
-            </button>
-          </div>
-        </div>
       ) : (
       <form
         className="lg-composer-row shrink-0 px-3 sm:px-6 pt-2 pb-[max(12px,env(safe-area-inset-bottom))]"
         onSubmit={(e) => { e.preventDefault(); submit(draft); }}
       >
         <div className="max-w-[720px] mx-auto">
+          {awaitingAccess && (
+            <div className="lg-card mb-2 rounded-2xl px-3.5 py-2.5 flex items-center gap-3" role="status" aria-live="polite" data-testid="mls-access-card">
+              <p className="flex-1 min-w-0 text-[14.5px] leading-snug" style={{ color: INK }}>
+                {tr("This device is joining the encrypted channel. You can write now: your posts are sent as soon as it joins.")}
+              </p>
+              <button type="button" onClick={() => { void checkAccess(); }} disabled={checking} aria-busy={checking}
+                className="lg-pill shrink-0 min-h-[40px] px-3.5 rounded-full text-[13.5px] font-semibold disabled:opacity-60" style={{ color: INK }}>
+                {checking ? tr("Checking…") : tr("Check access now")}
+              </button>
+            </div>
+          )}
           <label htmlFor={`community-write-${communityId}`} className="block text-[15px] font-semibold mb-1.5 px-1" style={{ color: INK_SOFT }}>
             {tr("Write a post")}
           </label>

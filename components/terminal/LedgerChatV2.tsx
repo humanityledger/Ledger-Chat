@@ -60,6 +60,7 @@ import { LedgerChatStatusBar } from '@/components/chat/LedgerChatStatusBar';
 import { useLedgerChatPresence } from '@/hooks/useLedgerChatPresence';
 import { useBackLayer } from '@/hooks/useMobileBackStack';
 import { useCommunityWelcomer } from '@/hooks/useCommunityWelcomer';
+import { useOwnDevicesCoverage } from '@/hooks/useOwnDevicesCoverage';
 import { PrivateNotesRow, PrivateNotesView } from '@/components/chat/PrivateNotesView';
 import { CameraIcon, MicIcon, PlusIcon as ComposerPlusIcon, StickerIcon } from '@/components/chat/ComposerIcons';
 import { useCompactLayout } from '@/lib/layout/mobileViewport';
@@ -1435,6 +1436,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // Level 1: the open conversation or community. Level 2: side panels. Level 3: sheets and modals.
   // Members waiting for a community's encrypted channel are welcomed from here within seconds.
   useCommunityWelcomer(client, address);
+  // A new phone or computer of this person joins every conversation this device holds (1 Dec 2026).
+  useOwnDevicesCoverage(client);
   const compactLayout = useCompactLayout();
   // Private Notes: a local, encrypted chat with yourself, pinned first in Chats. It is never an
   // activePeer, so no XMTP lookup, profile fetch or receipt can ever be made for it.
