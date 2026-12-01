@@ -63,3 +63,10 @@ describe('community groups never show up as chats', () => {
     expect(chat).toMatch(/!isLegacyCommunityGroupName\(profileNames\[/);
   });
 });
+
+describe('the device-sync group is not re-committed every refresh', () => {
+  it('tries to cover new installations once per installation set', () => {
+    const src = read('lib/sync/xmtpSyncChannel.ts');
+    expect(src).toMatch(/installs\.length > 1 && this\.coverageTriedForInstallKey !== installKey\) \{\n\s+this\.coverageTriedForInstallKey = installKey;/);
+  });
+});
