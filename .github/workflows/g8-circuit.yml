@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install the Aztec 6.0.0 toolchain (ships nargo)
         run: |
           set -euo pipefail
@@ -33,7 +33,7 @@ jobs:
           "$NARGO" test
           "$NARGO" compile
           sha256sum target/g8_admission.json | tee target/g8_admission.sha256
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: g8_admission
           path: circuits/g8_admission/target/
