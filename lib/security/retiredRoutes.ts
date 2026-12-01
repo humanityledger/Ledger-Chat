@@ -210,6 +210,9 @@ export const RETIRED_API_ROUTES: readonly string[] = [
   '/api/world-map',
   '/api/zk/address-book',
   '/api/zk/escrow',
+  // Added 2026-12-01: in-memory registry with an invented deriveAztecAddress (CLAUDE.md §3); no
+  // caller outside lib/zk/zkMoney.ts, whose identity helpers are unused.
+  '/api/zk/identity',
   '/api/zk/invoices',
   '/api/zk/notifications',
   '/api/zk/streams',
