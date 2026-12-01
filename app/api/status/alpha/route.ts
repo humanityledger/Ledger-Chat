@@ -6,6 +6,7 @@
  */
 import { NextResponse } from 'next/server';
 import { readCounters } from '@/lib/ops/counters';
+import { SYNC_CODES, bucketPercentile } from '@/lib/sync/telemetry-codes';
 import { alphaAlerts, ALERT_THRESHOLDS } from '@/lib/ops/alerts';
 import { PAYMENT_REASONS, PAYMENT_STAGES } from '@/lib/aztec/wallet/payment-report';
 import { safeRedisGet, safeRedisSet } from '@/lib/redis/client';
@@ -48,10 +49,11 @@ async function stalledSeconds(block: number | null, now: number): Promise<number
 
 export async function GET() {
   const now = Date.now();
-  const [payments, failedByReason, delivery, block] = await Promise.all([
+  const [payments, failedByReason, delivery, syncCounts, block] = await Promise.all([
     readCounters('payment', PAYMENT_STAGES),
     readCounters('payment', PAYMENT_REASONS.map((r) => `failed_${r}`)),
     readCounters('delivery', DELIVERY),
+    readCounters('sync', SYNC_CODES),
     nodeBlock(),
   ]);
   const stalled = await stalledSeconds(block, now);
@@ -63,6 +65,12 @@ export async function GET() {
       network: 'Aztec Alpha',
       payments: { ...payments, failedByReason: Object.fromEntries(PAYMENT_REASONS.map((r) => [r, failedByReason[`failed_${r}`] ?? 0])) },
       delivery,
+      // Multi-device sync (2 Dec 2026): time until a new device sees every chat, as buckets.
+      sync: {
+        counts: syncCounts,
+        newDeviceFull: { p50: bucketPercentile(syncCounts, 'full', 0.5), p95: bucketPercentile(syncCounts, 'full', 0.95) },
+        contactsOpened: { p50: bucketPercentile(syncCounts, 'boot', 0.5), p95: bucketPercentile(syncCounts, 'boot', 0.95) },
+      },
       node: { blockNumber: block, secondsSinceNewBlock: stalled },
       thresholds: ALERT_THRESHOLDS,
       alerts,

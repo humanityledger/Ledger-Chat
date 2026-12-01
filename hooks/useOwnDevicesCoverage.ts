@@ -12,10 +12,13 @@
  *
  * On each device, until it is done: bootstrapNewDevice opens a DM with every chat partner on the
  * server's list that has none here yet, so a new phone or computer shows all its chats in seconds.
+ *
+ * Both go through the DeviceSyncService (lib/sync/device-sync-service.ts, 2 Dec 2026), which also
+ * reports how long a new device took, as anonymous time buckets.
  */
 
 import { useEffect } from 'react';
-import { bootstrapNewDevice, coverOwnInstallations } from '@/lib/xmtp/own-installations';
+import { createDeviceSyncService } from '@/lib/sync/device-sync-service';
 
 export const FIRST_MS = 2_000;
 export const BUSY_EVERY_MS = 20_000;
@@ -28,6 +31,7 @@ export function useOwnDevicesCoverage(client: unknown): void {
     let busy = true; // start fast: right after sign-in is when a device is new
     let timer: ReturnType<typeof setTimeout> | null = null;
     let bootTried = 0;
+    const sync = createDeviceSyncService(client);
 
     const visible = () => typeof document === 'undefined' || document.visibilityState === 'visible';
     const schedule = (ms: number) => {
@@ -43,7 +47,7 @@ export function useOwnDevicesCoverage(client: unknown): void {
         if (!res.ok) return;
         const d = await res.json().catch(() => ({}));
         const peers: string[] = Array.isArray(d?.peers) ? d.peers.map((p: unknown) => String(p)) : [];
-        if (peers.length) await bootstrapNewDevice(client, peers);
+        if (peers.length) await sync.bootstrap(peers);
       } catch { /* next run */ }
     };
     const run = async () => {
@@ -51,7 +55,7 @@ export function useOwnDevicesCoverage(client: unknown): void {
       if (typeof navigator !== 'undefined' && navigator.onLine === false) { schedule(BUSY_EVERY_MS); return; }
       try {
         await boot();
-        const r = await coverOwnInstallations(client);
+        const r = await sync.cover();
         busy = r.missing > 0 || r.waiting > 0;
       } catch { busy = true; }
       schedule(busy && visible() ? BUSY_EVERY_MS : IDLE_EVERY_MS);

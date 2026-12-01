@@ -169,6 +169,7 @@ ARG NEXT_PUBLIC_VAPID_PUBLIC_KEY
 ARG NEXT_PUBLIC_XMTP_ENV
 ARG NEXT_PUBLIC_XMTP_BACKEND_URL
 ARG NEXT_PUBLIC_XMTP_SELF_HOSTED
+ARG NEXT_PUBLIC_XMTP_NATIVE_HISTORY_SYNC
 ARG NEXT_PUBLIC_ZK_MODE
 # G8 feature flags (default off). NEXT_PUBLIC_HUMAN_GATE must be built in for the server's
 # HUMAN_GATE_REQUIRED to take effect: without it the page cannot show the check (lib/g8/humanGate.ts).

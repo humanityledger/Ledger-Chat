@@ -20,7 +20,7 @@ La tabla de arriba es el objetivo. Esto es lo que funciona hoy:
   - más del 10 % de pagos fallidos, con al menos 5 intentos;
   - más del 5 % de envíos de mensajes fallidos, con al menos 20 informes;
   - nodo de Aztec parado 10 minutos o sin respuesta.
-- **Contadores por hora** de entrega y de pagos en Redis (`lib/ops/counters.ts`). Los alimentan `/api/chat/delivery-report` y `/api/wallet/payment-report`.
+- **Contadores por hora** de entrega y de pagos en Redis (`lib/ops/counters.ts`). Los alimentan `/api/chat/delivery-report` y `/api/wallet/payment-report`. Desde el 2 de diciembre de 2026 también hay un grupo `sync` (`/api/chat/sync-report`, `lib/sync/telemetry-codes.ts`): cuánto tarda un dispositivo nuevo en ver todos sus chats, solo por tramos (<2 s, <10 s, <30 s, <120 s, ≥120 s), sin ningún identificador. `/api/status/alpha` muestra el p50 y el p95 por tramo.
 - **Railway**: muestra la tasa de errores y la latencia por ruta (`http-error-rate`, `http-response-time`) y las métricas de Postgres. `pg_stat_statements` está instalado desde el 1 de diciembre.
 - **Sin integrar:** el repositorio no tiene PagerDuty, SMS ni Slack. Las reglas de 5xx, latencia, conexiones de Postgres y memoria de Redis de la tabla todavía no se disparan solas.
 
