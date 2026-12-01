@@ -139,7 +139,9 @@ describe('a person’s devices in every conversation', () => {
     const hook = fs.readFileSync('hooks/useOwnDevicesCoverage.ts', 'utf8');
     expect(hook).toMatch(/export const FIRST_MS = 2_000;/);
     expect(hook).toMatch(/export const BUSY_EVERY_MS = 20_000;/);
-    expect(hook).toContain('bootstrapNewDevice(client, peers)');
+    expect(hook).toContain('const sync = createDeviceSyncService(client);');
+    expect(hook).toContain('await sync.bootstrap(peers)');
+    expect(hook).toContain('await sync.cover()');
     const chat = fs.readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');
     expect(chat).toContain('useOwnDevicesCoverage(client);');
     expect(chat).toContain("content.startsWith('__SIGNAL_') ||");
