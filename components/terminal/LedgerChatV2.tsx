@@ -7477,6 +7477,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         // Never "the first search result": a display name is not unique, so taking the first
         // match could open a chat with someone who merely shares a name.
         const linkToken = parseProfileLink(peer);
+        // Opening someone by their QR code, link or exact @username adds them as a contact: they get a
+        // request in Contact Requests (components/chat/ContactRequestsPanel.tsx), as in other apps.
+        let addedByHandle = false;
         if (linkToken) {
           try {
             const hit = await openProfileLink(linkToken);
@@ -7486,6 +7489,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               return;
             }
             peer = hit.address;
+            addedByHandle = true;
           } catch (e) {
             toast.error(tr((e as Error).message));
             setIsStartingConversation(false);
@@ -7505,10 +7509,25 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               return;
             }
             peer = hit.address;
+            addedByHandle = true;
           } catch (e) {
             toast.error(tr((e as Error).message));
             setIsStartingConversation(false);
             return;
+          }
+        }
+
+        if (addedByHandle && /^0x[a-fA-F0-9]{40}$/.test(peer)) {
+          const target = peer.toLowerCase();
+          const known = conversationsRef.current.some(c => c.peerAddress?.toLowerCase() === target);
+          if (!known && target !== (address || '').toLowerCase()) {
+            // Fire and forget: the server keeps one request per pair, rate-limits, and hides blocks.
+            fetch('/api/chat/contacts/request', {
+              method: 'POST',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ toAddress: target }),
+            }).catch(() => {});
           }
         }
 
