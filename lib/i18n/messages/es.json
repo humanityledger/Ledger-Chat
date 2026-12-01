@@ -5534,5 +5534,8 @@
  "Sign in with ZKPassport or your wallet": "Inicia sesión con ZKPassport o con tu wallet",
  "Unlocking…": "Desbloqueando…",
  "Verified human": "Humano verificado",
- "Verified human · ZKPassport": "Humano verificado · ZKPassport"
+ "Verified human · ZKPassport": "Humano verificado · ZKPassport",
+ "Ledger Chat is open in another tab": "Ledger Chat está abierto en otra pestaña",
+ "Messages are sent and received from one tab at a time in this browser, so this tab has stopped. Your chats keep working in the other tab.": "En este navegador los mensajes se envían y reciben desde una sola pestaña a la vez, así que esta se ha detenido. Tus chats siguen funcionando en la otra pestaña.",
+ "Use here": "Usar aquí"
 }

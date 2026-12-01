@@ -102,6 +102,7 @@ jobs:
           test/unit/landing/fee-privacy.test.ts
           test/unit/communities
           test/communities/r17-acceptance.test.ts
+          test/unit/sync/three-devices.test.ts
       - name: Unit Tests (security)
         run: npx vitest run test/unit/security
         env:

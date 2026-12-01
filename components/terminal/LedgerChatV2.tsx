@@ -22,7 +22,7 @@ import { sendViaOnion, registerAsRelay } from '@/lib/onion/OnionRouter';
 import { useAppKit } from '@reown/appkit/react';
 import { diag, short } from '@/lib/xmtp/diag';
 import { reportDelivery } from '@/lib/xmtp/client';
-import { OTHER_TAB_NOTICE, watchOtherTabs } from '@/lib/xmtp/tab-presence';
+import { OTHER_TAB_NOTICE, PAUSED_TAB_PATH, watchTabLease } from '@/lib/xmtp/tab-presence';
 import { getXMTPClient, peerRegistration, sendMessage, getMessages, destroyXMTPClient, nsToDate, discoverNewPeers, scanDmsForActivity, scanGroupsForActivity, forgetResolvedPeer, streamMessages, streamGroupCreations, streamDmCreations, resolveSenderAddress, extractPeerAddress, revokeXMTPInstallations, syncOfflineQueue, installPublishFlushListeners, flushPendingPublishes, recentDmMessages, recentDmMessagesFull, getOpenXmtpClient } from '@/lib/xmtp/client';
 import { classifyStreamConversation, isGroupConversation, isXmtpConversationId, loadCachedCommunityGroupIds, saveCachedCommunityGroupIds } from '@/lib/xmtp/group-routing';
 import { hasSyncGroupName } from '@/lib/sync/xmtpSyncChannel';
@@ -6916,14 +6916,21 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     };
   }, [client, address]);
 
-  // XMTP must not run in two tabs of one browser at once (lib/xmtp/tab-presence.ts): say so,
-  // never block, and report it so the delivery log shows whether it explains publish_gave_up.
+  // XMTP must not run in two tabs of one browser at once (lib/xmtp/tab-presence.ts). One tab is
+  // active: the one opened or chosen last. Any other tab leaves for a page that runs no XMTP client
+  // and offers "Use here" (1 Dec 2026). During a call this tab keeps the call and only says so.
   useEffect(() => {
     if (!client) return;
-    return watchOtherTabs(() => {
-      toast(tr(OTHER_TAB_NOTICE.title), { description: tr(OTHER_TAB_NOTICE.description), duration: 20_000 });
+    const lease = watchTabLease(() => {
       reportDelivery('multi_tab', 'another tab runs an XMTP client');
+      const callLive = useActivities.getState().activities.some((a) => a.kind === 'call' && a.state.phase !== 'ended');
+      if (callLive) {
+        toast(tr(OTHER_TAB_NOTICE.title), { description: tr(OTHER_TAB_NOTICE.description), duration: 20_000 });
+        return;
+      }
+      window.location.replace(PAUSED_TAB_PATH);
     });
+    return () => lease.stop();
   }, [client]);
 
   //  Load messages when active peer changes 
