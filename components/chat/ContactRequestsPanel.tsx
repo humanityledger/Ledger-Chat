@@ -1,12 +1,25 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, Check, UserX, Bell, Inbox } from 'lucide-react';
+/**
+ * Contact Requests: everyone who asked to talk to you, in one place (1 Dec 2026).
+ *
+ * Two sources, shown together:
+ *  - requests stored by the server: someone tapped Add in search, opened your QR code or link, or
+ *    started a chat with your @username (components/terminal/LedgerChatV2.tsx sends one);
+ *  - first messages from strangers held by your privacy shield (lib/g8/quarantine.ts), which until
+ *    now were visible only in the Human Verification Center.
+ * Styled like /connect and the ZKPassport verification (components/chat/sheets/HumanSheet.module.css).
+ */
+
+import React, { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Check, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useT } from '@/lib/i18n/client';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
+import { acceptRequest, dismissRequest, listQuarantined, QUARANTINE_EVENT } from '@/lib/g8/quarantine';
+import s from './sheets/HumanSheet.module.css';
 
 interface ContactRequest {
   id: string;
@@ -29,185 +42,215 @@ interface ContactRequestsPanelProps {
   onAccepted?: (peerAddress: string, nickname: string) => void;
 }
 
+const short = (a: string) => (a.length > 14 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a);
+
+function ago(iso: string, t: ReturnType<typeof useT>): string {
+  const ms = Date.now() - new Date(iso).getTime();
+  if (!Number.isFinite(ms) || ms < 0) return '';
+  const m = Math.floor(ms / 60_000);
+  if (m < 1) return t('just now');
+  if (m < 60) return t('{n} min ago', { n: m });
+  const h = Math.floor(m / 60);
+  if (h < 24) return t('{n} h ago', { n: h });
+  return t('{n} d ago', { n: Math.floor(h / 24) });
+}
+
+/** An original illustration: a passport-like card with a hologram ring. */
+function EmptyArt() {
+  return (
+    <svg width="148" height="104" viewBox="0 0 148 104" aria-hidden="true">
+      <defs>
+        <linearGradient id="crCard" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="1" stopColor="#f1f2f5" />
+        </linearGradient>
+        <linearGradient id="crGold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f6e3a1" />
+          <stop offset="0.5" stopColor="#c9a24a" />
+          <stop offset="1" stopColor="#fff4cc" />
+        </linearGradient>
+      </defs>
+      <rect x="10" y="10" width="128" height="84" rx="16" fill="url(#crCard)" stroke="#e3e5ea" />
+      <circle cx="44" cy="52" r="20" fill="none" stroke="url(#crGold)" strokeWidth="3" />
+      <circle cx="44" cy="46" r="7" fill="#d9dce2" />
+      <path d="M30 64c3-8 9-11 14-11s11 3 14 11" fill="#d9dce2" />
+      <rect x="76" y="36" width="46" height="7" rx="3.5" fill="#e3e5ea" />
+      <rect x="76" y="50" width="34" height="7" rx="3.5" fill="#eceef1" />
+      <rect x="76" y="64" width="40" height="7" rx="3.5" fill="#eceef1" />
+    </svg>
+  );
+}
+
 export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: ContactRequestsPanelProps) {
   const t = useT();
+  const me = myAddress.toLowerCase();
   const [requests, setRequests] = useState<ContactRequest[]>([]);
+  const [held, setHeld] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
-  // [FIX] Use a Set so multiple requests can be independently in-flight
-  // without race conditions unlocking each other's buttons.
   const [processingIds, setProcessingIds] = useState<Set<string>>(new Set());
 
   const loadRequests = useCallback(async () => {
     try {
-      const res = await fetch('/api/chat/contacts/request?direction=incoming', {
-        headers: { 'x-web3-address': myAddress },
-      });
+      // The session cookie identifies you; the server never trusts an address sent by the page.
+      const res = await fetch('/api/chat/contacts/request?direction=incoming', { credentials: 'include', cache: 'no-store' });
       if (!res.ok) return;
       const data = await res.json();
-      setRequests(data.requests ?? []);
+      setRequests(Array.isArray(data.requests) ? data.requests : []);
     } catch {
-      // Silently ignore — panel will just show empty
+      /* offline: keep what is shown */
     } finally {
       setLoading(false);
     }
-  }, [myAddress]);
+  }, []);
+
+  const loadHeld = useCallback(() => setHeld(me ? listQuarantined(me) : []), [me]);
 
   useEffect(() => {
     loadRequests();
-    
-    // Polling every 30s
-    const interval = setInterval(() => {
-      loadRequests();
-    }, 30000);
-    
-    return () => clearInterval(interval);
-  }, [loadRequests]);
+    loadHeld();
+    const interval = setInterval(loadRequests, 30_000);
+    window.addEventListener(QUARANTINE_EVENT, loadHeld);
+    return () => { clearInterval(interval); window.removeEventListener(QUARANTINE_EVENT, loadHeld); };
+  }, [loadRequests, loadHeld]);
+
+  const busy = (id: string, on: boolean) => setProcessingIds(prev => { const n = new Set(prev); if (on) n.add(id); else n.delete(id); return n; });
 
   const handleAction = async (request: ContactRequest, action: 'accept' | 'reject') => {
-    // [FIX] Add to Set rather than overwriting so concurrent actions don't interfere
-    setProcessingIds(prev => new Set(prev).add(request.id));
+    busy(request.id, true);
     try {
       const res = await fetch(`/api/chat/contacts/request/${action}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-web3-address': myAddress },
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ requestId: request.id }),
       });
-      const data = await res.json();
-
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        toast.error(data.error || t("Failed to {action} request", { action }));
+        toast.error(data.error || t('Failed to {action} request', { action }));
         return;
       }
-
-      // Optimistically remove from list
       setRequests(prev => prev.filter(r => r.id !== request.id));
-
       if (action === 'accept') {
         toast.success(t("You're now connected with {nickname}!", { nickname: request.user.nickname }));
-        // [FIX] Pass nickname so the parent can persist it to local contacts
         onAccepted?.(request.fromAddress, request.user.nickname);
       } else {
-        toast.success(t("Request declined."));
+        toast.success(t('Request declined.'));
       }
     } catch {
-      toast.error(t("Network error. Please try again."));
+      toast.error(t('Network error. Please try again.'));
     } finally {
-      // [FIX] Remove from Set rather than nulling the whole state
-      setProcessingIds(prev => {
-        const next = new Set(prev);
-        next.delete(request.id);
-        return next;
-      });
+      busy(request.id, false);
     }
   };
 
+  const acceptHeld = (peer: string) => {
+    acceptRequest(me, peer);
+    setHeld(prev => prev.filter(p => p !== peer));
+    toast.success(t('Accepted. Their messages and calls now reach you.'));
+    onAccepted?.(peer, '');
+  };
+
+  const dismissHeld = (peer: string) => {
+    dismissRequest(me, peer);
+    setHeld(prev => prev.filter(p => p !== peer));
+  };
+
+  const total = requests.length + held.length;
+
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="lg-scrim fixed inset-0 z-[100001] flex items-center justify-center p-4"
-      onClick={onClose}
-    >
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={s.scrim} onClick={onClose}>
       <motion.div
-        initial={{ scale: 0.95, y: 20 }}
-        animate={{ scale: 1, y: 0 }}
-        exit={{ scale: 0.95, y: 20 }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cr-title"
+        initial={{ y: 24, opacity: 0.6 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: 24, opacity: 0 }}
+        transition={{ type: 'spring', stiffness: 380, damping: 34 }}
         onClick={e => e.stopPropagation()}
-        className="w-full max-w-md lg-sheet rounded-[28px] overflow-hidden flex flex-col max-h-[75vh]"
+        className={s.sheet}
       >
-        {/* Header */}
-        <div className="p-5 border-b border-black/5 bg-[#f9f9fb] flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Bell size={20} className="text-[#15171c]" />
-            <div>
-              <h2 className="text-[17px] font-semibold text-black">{t("Contact Requests")}</h2>
-              {requests.length > 0 && (
-                <p className="text-[12.5px] text-black/40 mt-0.5">
-                  {t("{length} pending request{value}", { length: requests.length, value: requests.length !== 1 ? 's' : '' })}
-                </p>
-              )}
-            </div>
-          </div>
-          <button onClick={onClose} className="p-2 hover:bg-black/5 rounded-full transition-colors">
-            <X size={18} className="text-black/50" />
+        <div className={s.head}>
+          <p className={s.eyebrow}><span className={s.eyebrowDot} aria-hidden="true" />{t('Requests')}</p>
+          <h2 id="cr-title" className={s.title}>{t('Contact Requests')}</h2>
+          <p className={s.subtitle}>
+            {total > 0
+              ? t('{n} people want to talk to you. Verified humans carry the gold tick.', { n: total })
+              : t('People who add you by QR code, link or @username appear here.')}
+          </p>
+          <button type="button" className={s.close} onClick={onClose} aria-label={t('Close')}>
+            <X size={18} />
           </button>
         </div>
 
-        {/* List */}
-        <div className="flex-1 overflow-y-auto">
-          <AnimatePresence mode="popLayout">
-            {loading ? (
-              <div className="flex items-center justify-center p-12">
-                <div className="icon-btn w-7 h-7 border-4 border-[#15171c] border-t-[#25D366] rounded-full animate-spin" />
-              </div>
-            ) : requests.length === 0 ? (
-              <motion.div
-                key="empty"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="flex flex-col items-center justify-center p-12 text-center gap-3"
-              >
-                <Inbox size={42} className="text-black/15" />
-                <p className="text-[14px] font-semibold text-black/35">{t("No pending requests")}</p>
-                <p className="text-[12px] text-black/25">{t("When someone searches and connects with you, their request will appear here.")}</p>
-              </motion.div>
-            ) : (
-              requests.map(req => {
-                const isProcessing = processingIds.has(req.id);
+        <div className={s.body}>
+          {loading && total === 0 ? (
+            <div className={s.empty}><span className={`${s.spinner} ${s.spinnerDark}`} aria-label={t('Loading')} /></div>
+          ) : total === 0 ? (
+            <div className={s.empty}>
+              <EmptyArt />
+              <p className={s.emptyTitle}>{t('No pending requests')}</p>
+              <p className={s.emptyText}>{t('When someone adds you with your QR code, your link or your @username, their request appears here.')}</p>
+            </div>
+          ) : (
+            <>
+              {requests.length > 0 && (
+                <>
+                  <div className={s.sectionLabel}><span>{t('Want to connect')}</span><span className={s.count}>{requests.length}</span></div>
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    {requests.map(req => {
+                      const processing = processingIds.has(req.id);
+                      return (
+                        <motion.div key={req.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98 }} className={s.row}>
+                          <div className={s.avatarRing}><UserAvatar address={req.user.address} photo={req.user.avatarUrl} size={44} /></div>
+                          <div style={{ minWidth: 0 }}>
+                            <div className={s.name}><span className={s.nameText}>{req.user.nickname}</span><GoldTickFor address={req.user.address} size={14} /></div>
+                            <div className={s.meta}><span className={s.mono}>{short(req.user.address)}</span>{req.createdAt ? ` · ${ago(req.createdAt, t)}` : ''}</div>
+                          </div>
+                          <div className={s.actions}>
+                            <button type="button" className={s.secondary} onClick={() => handleAction(req, 'reject')} disabled={processing} aria-label={t('Decline {name}', { name: req.user.nickname })}>
+                              <X size={15} />
+                            </button>
+                            <button type="button" className={s.primary} onClick={() => handleAction(req, 'accept')} disabled={processing}>
+                              {processing ? <span className={s.spinner} aria-label={t('Working')} /> : <><Check size={15} />{t('Accept')}</>}
+                            </button>
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                  </AnimatePresence>
+                </>
+              )}
 
-                return (
-                  <motion.div
-                    key={req.id}
-                    layout
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 20, height: 0 }}
-                    className="flex items-center gap-3 p-4 border-b border-black/[0.05] last:border-b-0"
-                  >
-                    <UserAvatar address={req.user.address} photo={req.user.avatarUrl} size={48} />
-
-                    {/* Info */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1">
-                        <span className="text-[14px] font-semibold text-black truncate">{req.user.nickname}</span>
-                        <GoldTickFor address={req.user.address} size={14} />
-                      </div>
-                      <p className="text-[12.5px] text-black/40 mt-0.5 truncate">{req.user.address.slice(0,8)}…{req.user.address.slice(-6)}</p>
-                      <p className="text-[12.5px] text-black/30 mt-0.5">{t("wants to connect with you")}</p>
-                    </div>
-
-                    {/* Action buttons */}
-                    <div className="flex gap-2 shrink-0">
-                      <button
-                        onClick={() => handleAction(req, 'accept')}
-                        disabled={isProcessing}
-                        className="icon-btn w-9 h-9 bg-[#15171c] lg-ink hover:bg-[#1fae52] text-white rounded-full flex items-center justify-center transition-colors disabled:opacity-50"
-                        title={t("Accept")}
-                      >
-                        {isProcessing ? (
-                          <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        ) : (
-                          <Check size={16} />
-                        )}
-                      </button>
-                      <button
-                        onClick={() => handleAction(req, 'reject')}
-                        disabled={isProcessing}
-                        className="icon-btn w-9 h-9 bg-zinc-100 hover:bg-red-50 hover:text-[#d93036] text-zinc-500 rounded-full flex items-center justify-center transition-colors disabled:opacity-50"
-                        title={t("Decline")}
-                      >
-                        <UserX size={15} />
-                      </button>
-                    </div>
-                  </motion.div>
-                );
-              })
-            )}
-          </AnimatePresence>
+              {held.length > 0 && (
+                <>
+                  <div className={s.sectionLabel}><span>{t('Held by your privacy shield')}</span><span className={s.count}>{held.length}</span></div>
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    {held.map(peer => (
+                      <motion.div key={peer} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98 }} className={s.row}>
+                        <div className={s.avatarRing}><UserAvatar address={peer} size={44} /></div>
+                        <div style={{ minWidth: 0 }}>
+                          <div className={s.name}><span className={`${s.nameText} ${s.mono}`}>{short(peer)}</span><GoldTickFor address={peer} size={14} /></div>
+                          <div className={s.meta}>{t('Wrote to you for the first time')}</div>
+                        </div>
+                        <div className={s.actions}>
+                          <button type="button" className={s.secondary} onClick={() => dismissHeld(peer)} aria-label={t('Dismiss {name}', { name: short(peer) })}>
+                            <X size={15} />
+                          </button>
+                          <button type="button" className={s.primary} onClick={() => acceptHeld(peer)}>
+                            <Check size={15} />{t('Accept')}
+                          </button>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+                  <p className={s.note}>{t('Your privacy shield keeps first messages from strangers here until you accept them.')}</p>
+                </>
+              )}
+            </>
+          )}
         </div>
       </motion.div>
     </motion.div>
   );
 }
-
