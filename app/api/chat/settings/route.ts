@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { readSettings, writeSettings } from '@/lib/settings/store';
+import { publishUserEvent } from '@/lib/events/publish';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,7 +30,10 @@ export async function POST(req: NextRequest) {
   }
   try {
     // The settings engine sends the full object: replace (lib/settings/store.ts).
-    return NextResponse.json({ settings: await writeSettings(auth.walletAddress, settings, 'replace') });
+    const saved = await writeSettings(auth.walletAddress, settings, 'replace');
+    // Phase 3: the account's other devices read the new settings now (lib/events/kinds.ts).
+    await publishUserEvent(auth.walletAddress, 'settings');
+    return NextResponse.json({ settings: saved });
   } catch {
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }

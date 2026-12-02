@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { getWelcomeStore } from '@/lib/communities/welcome-queue-store';
+import { communityAudience, publishUserEvent } from '@/lib/events/publish';
 
 /**
  * Encrypted-channel access signal for MLS communities (lib/communities/welcome-queue.ts).
@@ -42,6 +43,8 @@ export async function POST(req: NextRequest) {
     }
     if (!(await isMember(communityId, caller))) return NextResponse.json({ error: 'Not a member.' }, { status: 403 });
     await store.add(communityId, caller);
+    // Phase 3: members with Ledger Chat open add the newcomer now instead of on their next poll.
+    void communityAudience(prisma, communityId, caller).then((who) => publishUserEvent(who, 'welcome')).catch(() => null);
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: 'Could not register the request.' }, { status: 500 });

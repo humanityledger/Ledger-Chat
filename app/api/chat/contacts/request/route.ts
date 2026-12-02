@@ -12,6 +12,7 @@ import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { isMutuallyBlocked, blockedCounterparties } from '@/lib/chat/blockFirewall';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { safeRedisDel } from '@/lib/redis/client';
+import { publishUserEvent } from '@/lib/events/publish';
 
 /** An EVM address or an Aztec address (both are used as contact ids). */
 const ADDRESS_RE = /^0x(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
@@ -119,6 +120,8 @@ export async function POST(req: NextRequest) {
       });
       await safeRedisDel(`notif:inbox:v1:${to}`);
     }
+    // Phase 3: the recipient's open tabs (badge, panel) and the sender's other devices refetch now.
+    await publishUserEvent([to, caller], 'contacts');
 
     return NextResponse.json({ ok: true, status: 'SENT' });
   } catch (err) {

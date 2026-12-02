@@ -94,3 +94,41 @@ Every signed-in tab asks Ledger Chat's own server on timers. At 200,000 open tab
 | **Total for these timers** | **≈ 0.49 req/s per tab, ≈ 98k req/s at 200k** | **≈ 0.18 req/s per tab, ≈ 36k req/s** | Hidden tabs ask much less still. |
 
 `test/unit/scale/polling-budget.test.ts` keeps these timers below 0.2 requests per second per visible tab, and checks that presence keeps two beats inside its window. Messages, payments and calls do not go through these timers: they travel over XMTP and Aztec.
+
+## 7. Phase 3: one event stream per tab instead of background polls (2 December 2026)
+
+`GET /api/chat/events` is a Server-Sent Events stream, one per signed-in tab (`lib/events/*`, `hooks/useUserEvents.ts`). An event only says "something of this kind changed for you": `devkey`, `contacts`, `inbox`, `settings` or `welcome`. The tab then refetches through the route it already used. It carries no content, amount, address or id, so the server learns nothing new.
+
+Writers publish to Redis (`hl:ev:<account>`). Each app instance has one subscriber and fans out to its own streams. The writers are:
+
+- the device-key request;
+- the contact request and its answer (a rejection stays silent for the requester);
+- personal notifications;
+- settings writes;
+- the community welcome queue (owner plus the 300 most recent members).
+
+| Timer | Stream down or flag off (§6) | Stream live |
+|---|---|---|
+| Device-key pending | 30 s visible / 2 min hidden | event, plus every 5 min |
+| Settings GET | ≤ 30 s | event, plus ≤ 10 min |
+| Contact-request badge | 60 s | event, plus 10 min |
+| Notification inbox | ~60 s | event, plus 10 min |
+| Welcome queue (nobody waiting) | 20 s | event, plus 5 min |
+| Presence heartbeat | 25 s | 25 s (it also reads the peer's presence) |
+| Stream reconnect | — | once per rotation (≈10 min) |
+| **Total per visible tab** | **≈ 0.18 req/s** | **≈ 0.054 req/s** (≈ 2,200 req/s at 40,000 tabs) |
+
+**Fallback.** The tab returns to the §6 cadence by itself in each of these cases:
+
+- `NEXT_PUBLIC_EVENTS_SSE` is not `1`;
+- the stream errors or answers 503;
+- the stream stays silent for 70 s (no ping);
+- the server reports `degraded` (Redis subscriber down).
+
+After a drop it fires every kind once, to catch up.
+
+**Server switches.** `EVENTS_SSE_DISABLED=1` turns the stream off without a client deploy. `MAX_EVENT_STREAMS` caps the streams per instance (default 4000; above it, 503 with `Retry-After: 60`). At 40,000 tabs that means 10 instances, or a higher cap once the load test (`docs/ops/LOAD_TEST_40K.md`) shows the memory per stream.
+
+**Activation.** Set `NEXT_PUBLIC_EVENTS_SSE=1` in Railway (a build variable, so redeploy), then watch `events_live` and `events_fallback` in `/api/status/alpha`. To roll back, set `EVENTS_SSE_DISABLED=1` (immediate) or `NEXT_PUBLIC_EVENTS_SSE=0` (next deploy).
+
+`test/unit/events/event-channel.test.ts` covers the stream, the vocabulary, the client states and the producers. `test/unit/scale/polling-budget.test.ts` keeps the live budget under 0.06 req/s.

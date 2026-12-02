@@ -12,6 +12,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { isMutuallyBlocked } from '@/lib/chat/blockFirewall';
+import { publishUserEvent } from '@/lib/events/publish';
 
 export const dynamic = 'force-dynamic';
 
@@ -101,6 +102,9 @@ export async function POST(
         });
       }
 
+      // Phase 3: the requester learns of the acceptance (as the notification already says) and the
+      // accepter's other devices update their list.
+      await publishUserEvent([request.fromAddress, caller], 'contacts');
       return NextResponse.json({ ok: true, status: 'ACCEPTED' });
     } else {
       // reject — silent for requester
@@ -108,6 +112,8 @@ export async function POST(
         where: { id: requestId },
         data: { status: 'REJECTED', updatedAt: new Date() },
       });
+      // Silent for the requester: only the rejecter's own devices are told.
+      await publishUserEvent(caller, 'contacts');
       return NextResponse.json({ ok: true, status: 'REJECTED' });
     }
   } catch (err) {
