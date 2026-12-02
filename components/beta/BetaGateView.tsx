@@ -27,6 +27,7 @@ import {
 import s from './BetaGateView.module.css';
 import { BetaRequestForm } from './BetaRequestForm';
 import { useT } from '@/lib/i18n/client';
+import { passName, passNumber } from '@/lib/beta/pass-name';
 
 const CONNECT = '/connect?redirect=%2Fbeta';
 const STATUS_URL = '/api/beta/cusdc/status';
@@ -329,7 +330,7 @@ export default function BetaGateView() {
             <div>
               <p className={s.eyebrow}>{t("Private payments on Aztec Alpha")}</p>
               <h1 ref={joining && step === 'wallet' ? heading : undefined} tabIndex={-1} className={`${s.title} outline-none`}>
-                {t("Join the closed beta")}
+                {t("Unlock private payments")}
               </h1>
               <p className={s.lede}>
                 {t("Send and receive cUSDC privately in your chats. Every payment is proven on your device and settled on Aztec Alpha. Access is by invitation from the operator only.")}
@@ -340,35 +341,50 @@ export default function BetaGateView() {
           <div key={`${stage}-${step}-${asking ? 'ask' : ''}`} className={`${(joining || stage === 'signedOut') && !asking ? 'mt-8' : ''} ${s.step}`}>{body}</div>
         </div>
 
-        <footer className={s.panelFoot}>{t("Ledger Chat · Aztec Alpha Privacy Layer")}</footer>
       </section>
 
-      <BetaPass wallet={status?.wallet} human={human} signedOut={stage === 'signedOut'} />
+      <BetaPass wallet={status?.wallet} human={human} signedOut={stage === 'signedOut'} active={stage === 'member' || step === 'done'} />
     </main>
   );
 }
 
-/** The right card: the beta pass (wallet and ZKPassport status) and what the beta is, in three lines. */
-function BetaPass({ wallet, human, signedOut }: { wallet?: string; human: Human; signedOut: boolean }) {
+/**
+ * The right card: the beta pass and what the beta is, in three lines. The pass carries no titles:
+ * a gold chip, the wallet as a card number, a made-up holder name (lib/beta/pass-name.ts, the same
+ * every time for a wallet) and whether the beta is active for it.
+ */
+function BetaPass({ wallet, human, signedOut, active }: { wallet?: string; human: Human; signedOut: boolean; active: boolean }) {
   const t = useT();
   const verified = !!human?.verified;
+  // Before sign-in a random name, fixed for this visit; then the wallet's own.
+  const [visitSeed] = useState(() => Math.random());
+  const name = passName(signedOut ? null : wallet, () => visitSeed);
   return (
     <aside className={s.about} aria-label={t("Beta pass")}>
       <div className={s.aboutInner}>
-        <div className={s.pass} data-testid="beta-pass">
+        <div className={s.pass} data-testid="beta-pass" data-active={active ? 'true' : 'false'}>
           <div className={s.passTop}>
-            <span className={s.passKicker}>{t("Ledger Chat · Closed Beta")}</span>
-            <span className={s.goldChip} aria-hidden />
-          </div>
-          <p className={s.passName}>{human?.name || t("Private cUSDC")}</p>
-          <div className={s.passFoot}>
-            <span className={s.passWallet}>{signedOut || !wallet ? '0x····…····' : shortAddress(wallet)}</span>
-            <span className={s.passHuman} data-verified={verified ? 'true' : 'false'}>
-              {verified && <GoldTick label="" />}
-              {verified ? t("Verified human · ZKPassport") : t("ZKPassport")}
+            <span className={s.chipRow}>
+              <span className={s.goldChip} aria-hidden />
+              <svg className={s.contactless} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden>
+                <path d="M8.5 8.5a5 5 0 0 1 0 7" /><path d="M12 6a8.5 8.5 0 0 1 0 12" /><path d="M15.5 3.5a12 12 0 0 1 0 17" />
+              </svg>
+            </span>
+            <span className={s.passStatus} data-active={active ? 'true' : 'false'} data-testid="beta-pass-status">
+              <i aria-hidden />{active ? t("Beta active") : t("Invitation")}
             </span>
           </div>
-          <span className={s.micro} aria-hidden>LEDGER CHAT · AZTEC ALPHA · PRIVATE BY DEFAULT · LEDGER CHAT · AZTEC ALPHA · PRIVATE BY DEFAULT</span>
+          <p className={s.passNumber} aria-label={t("Wallet")}>{signedOut || !wallet ? passNumber(null) : passNumber(wallet)}</p>
+          <div className={s.passFoot}>
+            <span className="min-w-0">
+              <span className={s.passLabel}>{t("Holder")}</span>
+              <span className={s.passName} data-testid="beta-pass-name">{name}</span>
+            </span>
+            <span className={s.passHuman} data-verified={verified ? 'true' : 'false'}>
+              {verified && <GoldTick label="" />}
+              {verified ? t("Verified human") : t("ZKPassport")}
+            </span>
+          </div>
         </div>
         <ol className={s.facts}>
           <li className={s.fact}>
@@ -407,8 +423,6 @@ function CapacityPill({ capacity, remaining }: { capacity: number; remaining: nu
       data-testid="beta-capacity"
       aria-label={remaining === null ? t("Closed beta, {capacity} spots", { capacity }) : t("Closed beta, {remaining} of {capacity} spots left", { remaining, capacity })}
     >
-      <b>{t("Closed Beta")}</b>
-      <span className="h-3 w-px bg-[#d0d5dd]" aria-hidden />
       <span className="tabular-nums text-[#5f6673]">
         {remaining === null ? t("{capacity} spots", { capacity }) : <>{t("{0} of {capacity} left", { 0: <b className="text-[#0b0d12]">{remaining}</b>, capacity })}</>}
       </span>

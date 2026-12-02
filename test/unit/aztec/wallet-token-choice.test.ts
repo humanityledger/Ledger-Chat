@@ -37,7 +37,9 @@ describe('sheets read the listed tokens on every render', () => {
   });
 
   it('the chat payment form uses the same rule', () => {
-    expect(read('components/chat/ZkMoneyModal.tsx')).toMatch(/effectiveToken\(chosen, AZTEC_WALLET_CONFIG\.tokens, balances \?\? \[\], 'private'/);
+    // The list comes from usePrivateTokens, which reads AZTEC_WALLET_CONFIG.tokens on every render (2 Dec 2026).
+    expect(read('components/chat/ZkMoneyModal.tsx')).toMatch(/effectiveToken\(chosen, tokens, balances \?\? \[\], 'private'/);
+    expect(read('hooks/usePrivateTokens.ts')).toMatch(/return \{ tokens: AZTEC_WALLET_CONFIG\.tokens, checking \};/);
     expect(read('components/chat/PaymentRequestComposer.tsx')).toMatch(/tokens\.some\(\(t\) => t\.key === chosenKey\)/);
   });
 });

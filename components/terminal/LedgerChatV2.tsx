@@ -143,7 +143,8 @@ const AgreementComposer = dynamic(() => import('@/components/chat/AgreementCompo
 const PaymentRequestComposer = dynamic(() => import('@/components/chat/PaymentRequestComposer').then(m => m.PaymentRequestComposer), { ssr: false });
 const IncomingPaymentNotifier = dynamic(() => import('@/components/chat/IncomingPaymentNotifier').then(m => m.IncomingPaymentNotifier), { ssr: false });
 import { encodeInvoicePayload, parseInvoicePayload, type ZkInvoice } from '@/lib/zk/zkInvoice';
-import { SLASH_COMMANDS, transformClientCommand, isBotCommand, executeBotCommand } from '@/lib/bots/botInterceptor';
+import { commandMenu, parseComposerCommand, type ComposerCommandId } from '@/lib/chat/composerCommands';
+import { SHARE_ADDRESS_EVENT, buildAddressRequest } from '@/lib/payments/address-request';
 import { usePushNotifications } from '@/lib/push/usePushNotifications';
 import { getSelfLink, remoteSign, RemoteSignError } from '@/lib/link/channel';
 import type { ExpressionTab } from '@/components/chat/ExpressionPicker';
@@ -722,12 +723,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const push = usePushNotifications(address || undefined);
   const [replyingTo, setReplyingTo] = useState<any | null>(null); // Phase 2: Message Quoting
   const [threadParentId, setThreadParentId] = useState<string | null>(null);
-  const [showBotSuggestions, setShowBotSuggestions] = useState(false);
-  const BOT_COMMANDS_LIST = SLASH_COMMANDS.map(sc => ({
-    cmd: sc.command,
-    hint: `${sc.syntax}|${sc.description}`,
-    category: sc.category,
-  }));
   
   // Mattermost-grade Saved Messages & Shortcuts
   const [savedMessages, setSavedMessages] = useState<{ id: string; content: string; savedAt: number }[]>([]);
@@ -1108,6 +1103,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const [showAgreementComposer, setShowAgreementComposer] = useState(false);
   // Payment requests (lib/payments/payment-message.ts): the composer, and the request being paid.
   const [showRequestComposer, setShowRequestComposer] = useState(false);
+  const [requestAmount, setRequestAmount] = useState('');
   const [payPrefill, setPayPrefill] = useState<PayPrefill | null>(null);
   useEffect(() => {
     // "Pay privately" on a request card opens the payment form with its token and amount fixed.
@@ -2106,6 +2102,31 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   }, []);
   // Always-fresh ref to executeSend — avoids stale closure in event listeners
   const executeSendRef = useRef<((content: string, opts?: { to?: string }) => Promise<boolean>) | null>(null);
+  // "Share my Aztec address" on an address request (components/chat/AgreementCard.tsx): signed for
+  // this chat (G7) and posted here. A closed wallet opens first: the address comes from it.
+  useEffect(() => {
+    const onShare = async () => {
+      // Loaded on demand: the chat screen never pulls the Aztec code in by itself.
+      const [{ getPrivateWallet, humanError }, { addressAnnouncement }] = await Promise.all([import('@/lib/aztec/wallet/client'), import('@/lib/payments/address-share')]);
+      const wallet = getPrivateWallet();
+      if (wallet.state.phase !== 'ready' || !wallet.state.aztecAddress) {
+        toast.message(tr("Open your private wallet, then tap Share my Aztec address again."));
+        setShowZkWallet(true);
+        return;
+      }
+      try {
+        const ann = await addressAnnouncement(wallet, (client as any)?.inboxId, activePeerInboxIdRef.current || activePeerState || undefined);
+        const ok = await executeSendRef.current?.(ann);
+        if (ok === false) toast.error(tr("Your address was not shared. Check your connection and try again."));
+        else toast.success(tr("Your Aztec address was shared in this chat."));
+      } catch (e) {
+        toast.error(humanError(e));
+      }
+    };
+    const h = () => { void onShare().catch(() => toast.error(tr("Your address was not shared. Check your connection and try again."))); };
+    window.addEventListener(SHARE_ADDRESS_EVENT, h);
+    return () => window.removeEventListener(SHARE_ADDRESS_EVENT, h);
+  }, [client, activePeerState, tr]);
   // Network sends of messages, one after the other in typing order (lib/chat/optimistic-send.ts).
   const sendQueueRef = useRef(createSendQueue());
 
@@ -7693,54 +7714,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       if (address && activePeer) { try { setSynced(address, { [`pinmsg:${activePeer.toLowerCase()}`]: null }); } catch {} }
     }
 
-    // Native client-side slash commands (/me, /shrug, /code, /table, /urgent, /clear, /online, /away, /dnd)
-    const { transformed, isHandledLocally, action } = isOpaqueMsg
-      ? { transformed: content, isHandledLocally: false, action: undefined as any }
-      : transformClientCommand(content, getDisplayName(address || ''));
-    if (isHandledLocally) {
-      if (action === 'clear') {
-        setMessages([]);
-        toast.success(tr("Chat screen cleared"));
-      } else if (action === 'status_online' || action === 'status_away' || action === 'status_dnd') {
-        const mode = action.replace('status_', '');
-        fetch('/api/chat/presence', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ address, status: mode })
-        }).catch(() => {});
-        toast.success(tr("Presence updated to {toUpperCase}", { toUpperCase: mode.toUpperCase() }));
-      }
-      setInputText('');
-      setShowBotSuggestions(false);
-      return false;
-    }
-    content = transformed;
-
-    // Bot command interception
-    if (!isOpaqueMsg && isBotCommand(content)) {
-      const botResponse = await executeBotCommand(content);
-      if (botResponse) {
-        const cmdMsg = {
-          id: `bot-cmd-${Date.now()}`,
-          senderInboxId: (client as any)?.inboxId || '',
-          content: content,
-          sentAtNs: Date.now(),
-          conversationId: `dm-${activePeer?.toLowerCase()}`
-        };
-        const botMsg = {
-          id: `bot-${Date.now()}`,
-          senderInboxId: '__bot__',
-          content: botResponse,
-          sentAtNs: Date.now() + 1,
-          conversationId: `dm-${activePeer?.toLowerCase()}`
-        };
-        setMessages((prev: any[]) => [...prev, cmdMsg, botMsg].sort((a, b) => a.sentAtNs - b.sentAtNs));
-        setInputText('');
-        setShowBotSuggestions(false);
-        return false; 
-      }
-    }
-
     // Phase 2: Message Quoting
     let finalContent = content;
     if (replyingTo && !isSignal && !isAgreementMsg && !isRecordMsg) {
@@ -7757,10 +7730,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     // Smart macros
     if (ledgerSettings?.smart_macros && !isSignal && !isOpaqueMsg) {
       if (content.trim() === '/add') { finalContent = `My wallet: ${address}`; }
-      else if (/^\/pay (\d+\.?\d*)$/.test(content.trim())) {
-        const m = content.trim().match(/^\/pay (\d+\.?\d*)$/);
-        if (m) { setTransferAmount(m[1]); setShowWalletTransfer(true); return false; }
-      }
     }
     // Tone translator  
     if (ledgerSettings?.tone_translator && !isSignal && !isOpaqueMsg) {
@@ -8125,6 +8094,38 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     }, 15 * 60 * 1000);
   }, [liveLocationWatchId]);
 
+  // The "/" commands: one list, each the same action as its button (lib/chat/composerCommands.ts).
+  const commandCtx = {
+    paymentsEnabled: (ledgerSettings as any)?.payments_enabled !== false,
+    isDm: !!activePeer && /^0x[0-9a-fA-F]{40}$/.test(activePeer),
+  };
+  const runComposerCommand = (id: ComposerCommandId, amount?: string) => {
+    setInputText('');
+    switch (id) {
+      case 'pay':
+        if (amount) setTransferAmount(amount);
+        setShowWalletTransfer(true);
+        return;
+      case 'request':
+        setRequestAmount(amount ?? '');
+        setShowRequestComposer(true);
+        return;
+      case 'poll': setShowPollCreator(true); return;
+      case 'schedule': setShowScheduleSheet(true); return;
+      case 'meet': setShowMeetingSheet(true); return;
+      case 'gif': setExpression('gif'); return;
+      case 'studio': openStudio(); return;
+      case 'location':
+        if (!navigator.geolocation) { toast.error(tr("This device cannot share its location.")); return; }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => { void executeSend(`[LOCATION]${pos.coords.latitude},${pos.coords.longitude}`); },
+          () => toast.error(tr("Location was not shared: allow location for Ledger Chat in your browser settings.")),
+          { timeout: 15_000 },
+        );
+        return;
+    }
+  };
+
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!inputText.trim()) return;
@@ -8134,6 +8135,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       const q = inputText.trim().slice(studioCmd[0].length);
       setInputText('');
       openStudio(q || undefined);
+      return;
+    }
+    // A "/" command opens its sheet and is never sent to the other person (lib/chat/composerCommands.ts).
+    const typedCommand = parseComposerCommand(inputText, commandCtx);
+    if (typedCommand) {
+      setInputText('');
+      runComposerCommand(typedCommand.id, typedCommand.amount);
       return;
     }
     // ── [FASE 16: Rate-Limit Guard] ──────────────────────────────────────
@@ -9645,38 +9653,36 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   onSend={(content) => executeSend(content)}
                 />
               )}
-              {inputText === '/' && (
-                <div className="absolute bottom-[72px] left-3 mb-2 lg-card shadow-[0_24px_48px_-12px_rgba(16,24,40,0.18)] rounded-2xl w-[280px] overflow-hidden z-50" role="menu" aria-label={tr("Commands")}>
-                  <p className="px-4 pt-3 pb-1.5 text-[12.5px] font-medium text-[#727a88]">{tr("Commands")}</p>
-                  <div className="flex flex-col px-1.5 pb-1.5">
-                    {[
-                      { cmd: '/pay', label: tr("Send a payment"), icon: <CreditCard size={17} strokeWidth={1.8} />, run: () => { setInputText(''); setShowWalletTransfer(true); } },
-                      { cmd: '/poll', label: tr("Create a poll"), icon: <ListChecks size={17} strokeWidth={1.8} />, run: () => { setInputText(''); setShowPollCreator(true); } },
-                      { cmd: '/article', label: tr("Write an article"), icon: <BookOpen size={17} strokeWidth={1.8} />, run: () => { setInputText(''); setShowArticleEditor(true); } },
-                      { cmd: '/meet', label: tr("Schedule a call"), icon: <CalendarPlus size={17} strokeWidth={1.8} />, run: () => { setInputText(''); setShowMeetingSheet(true); } },
-                      { cmd: '/schedule', label: tr("Schedule a message"), icon: <CalendarClock size={17} strokeWidth={1.8} />, run: () => { setInputText(''); setShowScheduleSheet(true); } },
-                      { cmd: '/gif', label: tr("Search GIFs"), icon: <ImageIcon size={17} strokeWidth={1.8} />, run: () => { setInputText(''); setExpression('gif'); } },
-                      { cmd: '/studio', label: tr("Ask Ledger Studio (AI)"), icon: <StudioIcon size={17} strokeWidth={1.8} />, run: () => { setInputText(''); openStudio(); } },
-                      { cmd: '/location', label: tr("Share your location"), icon: <MapPin size={17} strokeWidth={1.8} />, run: () => {
-                          setInputText('');
-                          if (navigator.geolocation) {
-                            navigator.geolocation.getCurrentPosition(pos => {
-                              executeSend(`[LOCATION]${pos.coords.latitude},${pos.coords.longitude}`);
-                            });
-                          }
-                        } },
-                    ].filter(c => c.cmd !== '/pay' || (ledgerSettings as any)?.payments_enabled !== false).map(c => (
-                      <button key={c.cmd} type="button" role="menuitem" onClick={c.run} className="px-2.5 h-12 text-left hover:bg-[#f2f4f7] rounded-xl transition-colors flex items-center gap-3">
-                        <span className="w-8 h-8 rounded-lg lg-recessed text-[#15171c] flex items-center justify-center shrink-0">{c.icon}</span>
-                        <span className="flex flex-col">
-                          <span className="text-[14px] font-medium text-[#15171c]">{c.label}</span>
-                          <span className="text-[12.5px] text-[#727a88]">{c.cmd}</span>
-                        </span>
-                      </button>
-                    ))}
+              {(() => {
+                const list = commandMenu(inputText, commandCtx);
+                if (!list) return null;
+                const icons: Record<ComposerCommandId, React.ReactNode> = {
+                  pay: <CreditCard size={17} strokeWidth={1.8} />,
+                  request: <Receipt size={17} strokeWidth={1.8} />,
+                  poll: <ListChecks size={17} strokeWidth={1.8} />,
+                  schedule: <CalendarClock size={17} strokeWidth={1.8} />,
+                  meet: <CalendarPlus size={17} strokeWidth={1.8} />,
+                  gif: <ImageIcon size={17} strokeWidth={1.8} />,
+                  location: <MapPin size={17} strokeWidth={1.8} />,
+                  studio: <StudioIcon size={17} strokeWidth={1.8} />,
+                };
+                return (
+                  <div className="absolute bottom-[72px] left-3 mb-2 lg-card shadow-[0_24px_48px_-12px_rgba(16,24,40,0.18)] rounded-2xl w-[280px] overflow-hidden z-50" role="menu" aria-label={tr("Commands")} data-testid="composer-commands">
+                    <p className="px-4 pt-3 pb-1.5 text-[12.5px] font-medium text-[#727a88]">{tr("Commands")}</p>
+                    <div className="flex flex-col px-1.5 pb-1.5">
+                      {list.map((c) => (
+                        <button key={c.cmd} type="button" role="menuitem" onClick={() => runComposerCommand(c.id)} className="px-2.5 h-12 text-left hover:bg-[#f2f4f7] rounded-xl transition-colors flex items-center gap-3">
+                          <span className="w-8 h-8 rounded-lg lg-recessed text-[#15171c] flex items-center justify-center shrink-0">{icons[c.id]}</span>
+                          <span className="flex flex-col">
+                            <span className="text-[14px] font-medium text-[#15171c]">{tr(c.label)}</span>
+                            <span className="text-[12.5px] text-[#727a88]">{c.takesAmount ? `${c.cmd} 10` : c.cmd}</span>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
                 <input type="file" ref={fileRef} className="hidden" onChange={handleFileUpload} />
                 <input type="file" ref={recordFileRef} className="hidden" onChange={handleRecordFile} />
                 {/* Camera capture — opens native camera on iOS/Android */}
@@ -9771,22 +9777,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     </div>
                   )}
 
-                  {showBotSuggestions && (
-                    <div className="absolute bottom-[68px] left-2 right-2 lg-sheet rounded-[24px] overflow-hidden z-50 p-1.5">
-                      {BOT_COMMANDS_LIST.filter(b => b.cmd.startsWith(inputText)).map(bot => (
-                        <button
-                          key={bot.cmd}
-                          onClick={() => { setInputText(bot.cmd + ' '); setShowBotSuggestions(false); }}
-                          type="button"
-                          className="flex items-center gap-3 w-full px-3 h-11 rounded-xl hover:bg-[#f2f4f7] text-left transition-colors"
-                        >
-                          <span className="text-[14px] font-medium text-[#15171c]">{tr(bot.cmd)}</span>
-                          <span className="text-[13px] text-[#727a88]">{bot.hint.split('|')[1]}</span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
                   {activePeer && blockedPeers.has(activePeer.toLowerCase()) && (
                     <div role="status" className="mx-3 mt-2 px-3 py-2 min-h-[44px] bg-[#fdecec] text-[#912018] rounded-xl flex items-center justify-between gap-3">
                       <span className="text-[13px] font-medium">{tr("You blocked this contact. They cannot message or call you.")}</span>
@@ -9846,7 +9836,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                             onChange={e => {
                               const val = e.target.value;
                               setInputText(val);
-                              setShowBotSuggestions(val.startsWith('/') && val.length < 10);
                               if (!val) {
                                 e.target.style.height = '44px';
                               } else {
@@ -10997,6 +10986,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
            recipientName={getDisplayName(activePeer)}
            dmPeerInboxId={activePeerInboxIdRef.current || activePeer}
            selfInboxId={(client as any)?.inboxId}
+           onAskAddress={() => executeSend(buildAddressRequest())}
            onSuccess={(paymentPayload, _result) => {
              executeSend(paymentPayload);
              setShowZkModal(false);
@@ -11044,7 +11034,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
        {showRequestComposer && activePeer && (
          <PaymentRequestComposer
            peerName={getDisplayName(activePeer)}
-           onClose={() => setShowRequestComposer(false)}
+           initialAmount={requestAmount}
+           dmPeerInboxId={activePeerInboxIdRef.current || activePeer}
+           selfInboxId={(client as any)?.inboxId}
+           onOpenWallet={() => { setShowRequestComposer(false); setShowZkWallet(true); }}
+           onClose={() => { setShowRequestComposer(false); setRequestAmount(''); }}
            onSend={(message: string) => executeSend(message)}
          />
        )}

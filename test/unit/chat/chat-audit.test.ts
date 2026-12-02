@@ -29,14 +29,17 @@ describe('scheduled messages', () => {
 
   it('can be reached from the attach menu and a slash command', () => {
     expect(src).toContain("label: 'Schedule a message'");
-    expect(src).toContain("cmd: '/schedule'");
+    // The "/" commands live in lib/chat/composerCommands.ts (2 Dec 2026).
+    expect(readFileSync(join(process.cwd(), 'lib/chat/composerCommands.ts'), 'utf8')).toContain("{ id: 'schedule', cmd: '/schedule'");
+    expect(src).toContain("case 'schedule': setShowScheduleSheet(true); return;");
   });
 });
 
 describe('scheduled calls', () => {
   it('are offered in the attach menu, as /meet and in the Calls tab', () => {
     expect(src).toContain("label: 'Schedule a call'");
-    expect(src).toContain("cmd: '/meet'");
+    expect(readFileSync(join(process.cwd(), 'lib/chat/composerCommands.ts'), 'utf8')).toContain("{ id: 'meet', cmd: '/meet'");
+    expect(src).toContain("case 'meet': setShowMeetingSheet(true); return;");
     expect(src).toContain('onScheduleCall={(addr) =>');
   });
 

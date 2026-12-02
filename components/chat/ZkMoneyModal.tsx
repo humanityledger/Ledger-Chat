@@ -16,7 +16,9 @@ import { singleFlight } from '@/lib/aztec/single-flight';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ZkWalletPanel } from '@/components/zk/ZkWalletPanel';
 import { getPrivateWallet, humanError, type WalletSnapshot } from '@/lib/aztec/wallet/client';
-import { AZTEC_WALLET_CONFIG, NO_PRIVATE_TOKENS_MESSAGE, hasPrivateTokens, networkLabel, tokenConfig, type TokenKey } from '@/lib/aztec/wallet/config';
+import { AZTEC_WALLET_CONFIG, NO_PRIVATE_TOKENS_MESSAGE, networkLabel, tokenConfig, type TokenConfig, type TokenKey } from '@/lib/aztec/wallet/config';
+import { usePrivateTokens } from '@/hooks/usePrivateTokens';
+import { PEER_BINDING_EVENT, payBlocker, saysBlocker } from '@/lib/payments/address-share';
 import { buildPaymentMessage } from '@/lib/payments/payment-message';
 import { rememberPaidRequest } from '@/lib/payments/paid-requests';
 import { balanceProblem, recipientProblem } from '@/lib/payments/send-checks';
@@ -50,10 +52,16 @@ interface ZkMoneyModalProps {
   prefill?: PayPrefill;
   /** Receives the chat message to post once the payment is confirmed. */
   onSuccess: (message: string, result: { txHash: string; token: TokenKey }) => void;
+  /** Posts an address request in this chat (lib/payments/address-share.ts); resolves true once handed to XMTP. */
+  onAskAddress?: () => Promise<boolean | void> | boolean | void;
+  /** Opens the private wallet when it is closed. */
+  onOpenWallet?: () => void;
 }
 
-export const ZkMoneyModal: React.FC<ZkMoneyModalProps> = ({ isOpen, onClose, myAddress, recipientAddress, recipientName, dmPeerInboxId, selfInboxId, prefill, onSuccess }) => {
+export const ZkMoneyModal: React.FC<ZkMoneyModalProps> = ({ isOpen, onClose, myAddress, recipientAddress, recipientName, dmPeerInboxId, selfInboxId, prefill, onSuccess, onAskAddress }) => {
   const tr = useT();
+  // cUSDC for beta members is listed as soon as the server confirms it, not at the next wallet refresh.
+  const { tokens, checking } = usePrivateTokens();
   const [wallet, setWallet] = useState<WalletSnapshot | null>(() => (typeof window === 'undefined' ? null : getPrivateWallet().state));
   useEffect(() => getPrivateWallet().subscribe(setWallet), []);
   const ready = wallet?.phase === 'ready';
@@ -69,7 +77,9 @@ export const ZkMoneyModal: React.FC<ZkMoneyModalProps> = ({ isOpen, onClose, myA
   };
 
   let body: React.ReactNode;
-  if (dmPeerInboxId && ready && !hasPrivateTokens()) {
+  if (dmPeerInboxId && ready && checking) {
+    body = <div className="h-full bg-white p-5 pt-[max(1.25rem,env(safe-area-inset-top))] text-[14px] text-[#4a505c]" role="status">{tr("Checking your cUSDC access…")}</div>;
+  } else if (dmPeerInboxId && ready && !tokens.length) {
     // Alpha with Fee Juice only: no token to pay with yet, so no payment form.
     body = (
       <div className="h-full bg-white p-5 pt-[max(1.25rem,env(safe-area-inset-top))] text-[14px] text-[#4a505c]">
@@ -78,7 +88,7 @@ export const ZkMoneyModal: React.FC<ZkMoneyModalProps> = ({ isOpen, onClose, myA
       </div>
     );
   } else if (dmPeerInboxId && ready) {
-    body = <DirectPaymentForm dmPeerInboxId={dmPeerInboxId} selfInboxId={selfInboxId ?? ''} peerName={recipientName} peerAddress={recipientAddress} balances={wallet?.balances} feeJuice={wallet?.feeJuice} prefill={prefill} onClose={onClose} onPaid={posted} />;
+    body = <DirectPaymentForm tokens={tokens} dmPeerInboxId={dmPeerInboxId} selfInboxId={selfInboxId ?? ''} peerName={recipientName} peerAddress={recipientAddress} balances={wallet?.balances} feeJuice={wallet?.feeJuice} prefill={prefill} onClose={onClose} onPaid={posted} onAskAddress={onAskAddress} />;
   } else if (dmPeerInboxId || !ALPHA) {
     // Wallet not open yet (DM: only to open it, no typed-address payment posted), or a test-network community.
     body = <ZkWalletPanel address={myAddress} onClose={onClose} initialSheet={dmPeerInboxId ? null : 'send'} onPaymentSent={dmPeerInboxId ? undefined : ({ txHash, token }) => posted(txHash, token)} />;
@@ -110,12 +120,12 @@ export const ZkMoneyModal: React.FC<ZkMoneyModalProps> = ({ isOpen, onClose, myA
   );
 };
 
-function DirectPaymentForm({ dmPeerInboxId, selfInboxId, peerName, peerAddress, balances, feeJuice, prefill, onClose, onPaid }: { dmPeerInboxId: string; selfInboxId: string; peerName?: string; peerAddress?: string; balances?: WalletSnapshot['balances']; feeJuice?: WalletSnapshot['feeJuice']; prefill?: PayPrefill; onClose: () => void; onPaid: (txHash: string, token: TokenKey) => void }) {
+function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerAddress, balances, feeJuice, prefill, onClose, onPaid, onAskAddress }: { tokens: readonly TokenConfig[]; dmPeerInboxId: string; selfInboxId: string; peerName?: string; peerAddress?: string; balances?: WalletSnapshot['balances']; feeJuice?: WalletSnapshot['feeJuice']; prefill?: PayPrefill; onClose: () => void; onPaid: (txHash: string, token: TokenKey) => void; onAskAddress?: ZkMoneyModalProps['onAskAddress'] }) {
   const tr = useT();
   const [payee, setPayee] = useState<{ address?: string; verified: boolean } | null>(null);
   // Read on every render: cUSDC is listed for beta members once their membership is known (walletLogic.effectiveToken).
   const [chosen, setToken] = useState<TokenKey | null>(prefill?.token ?? null);
-  const token = effectiveToken(chosen, AZTEC_WALLET_CONFIG.tokens, balances ?? [], 'private', 'USDC' as TokenKey);
+  const token = effectiveToken(chosen, tokens, balances ?? [], 'private', (tokens[0]?.key ?? 'CUSDC') as TokenKey);
   const [amount, setAmount] = useState(prefill?.amount ?? '');
   const [ack, setAck] = useState(NO_ACK);
   const [confirmedFingerprint, setConfirmedFingerprint] = useState(false);
@@ -124,10 +134,18 @@ function DirectPaymentForm({ dmPeerInboxId, selfInboxId, peerName, peerAddress, 
   const [startedAt, setStartedAt] = useState(0);
   const fingerprint = useAddressFingerprint(payee?.address);
 
+  // Read again when this chat records the other person's address (they shared it after being asked).
+  const [bindingRev, setBindingRev] = useState(0);
+  useEffect(() => {
+    const on = () => setBindingRev((n) => n + 1);
+    window.addEventListener(PEER_BINDING_EVENT, on);
+    return () => window.removeEventListener(PEER_BINDING_EVENT, on);
+  }, []);
   useEffect(() => {
     setAck(NO_ACK); // per payment and per chat, never persisted
     setConfirmedFingerprint(false);
-    setPayee(null);
+  }, [dmPeerInboxId, selfInboxId]);
+  useEffect(() => {
     let live = true;
     import('@/lib/aztec/peer-binding')
       .then(async (pb) => pb.verifiedPeerBinding(pb.localStoragePeerBindingStore(), dmPeerInboxId, selfInboxId, await pb.sdkBindingCrypto(), getPrivateWallet().bindingContext()))
@@ -136,7 +154,18 @@ function DirectPaymentForm({ dmPeerInboxId, selfInboxId, peerName, peerAddress, 
     return () => {
       live = false;
     };
-  }, [dmPeerInboxId, selfInboxId]);
+  }, [dmPeerInboxId, selfInboxId, bindingRev]);
+  const [asked, setAsked] = useState<'no' | 'asking' | 'asked' | 'failed'>('no');
+  const ask = async () => {
+    if (!onAskAddress || asked === 'asking') return;
+    setAsked('asking');
+    try {
+      const ok = await onAskAddress();
+      setAsked(ok === false ? 'failed' : 'asked');
+    } catch {
+      setAsked('failed');
+    }
+  };
 
   // cUSDC in the closed beta: the recipient must be a member too, or they could not see the payment.
   const betaToken = token === 'CUSDC' && betaApplies();
@@ -151,7 +180,7 @@ function DirectPaymentForm({ dmPeerInboxId, selfInboxId, peerName, peerAddress, 
     };
   }, [betaToken, peerAddress]);
   const recipientIssue = betaToken ? recipientProblem(recipient, peerName || 'This person') : null;
-  const t = AZTEC_WALLET_CONFIG.tokens.find((x) => x.key === token);
+  const t = tokens.find((x) => x.key === token);
   const lowBalance = t ? balanceProblem(amount, t, balances?.find((b) => b.key === token)) : null;
 
   // G7 on every network; the fingerprint check is an extra out-of-band confirmation, never a substitute.
@@ -160,6 +189,17 @@ function DirectPaymentForm({ dmPeerInboxId, selfInboxId, peerName, peerAddress, 
   // What the payment reveals and what its fee can be, before confirming (lib/payments/disclosure.ts).
   const disclosure = paymentDisclosure({ network: AZTEC_WALLET_CONFIG.network, peerName: peerName || '', fee: feeJuice ? { balance: feeJuice.balance, minForTx: feeJuice.minForTx, plan: feeJuice.plan } : undefined });
   const blocked = !!disclosure.feeProblem || !!paused || !!recipientIssue || !!lowBalance || !payee?.address || !payee.verified || !fingerprint || !confirmedFingerprint || (ALPHA && !acked(ack));
+  // Why the button is off, in one sentence, with the action that fixes it when there is one.
+  const blocker = payBlocker({
+    who: peerName || 'This person',
+    payee,
+    amount,
+    amountProblem: lowBalance,
+    otherProblem: paused ?? (recipientIssue && !recipientIssue.checking ? recipientIssue.text : null) ?? disclosure.feeProblem ?? null,
+    fingerprintConfirmed: !!fingerprint && confirmedFingerprint,
+    ackNeeded: ALPHA,
+    acked: acked(ack),
+  });
   const once = useRef(singleFlight()).current; // 4.19: a double tap never pays twice
   const send = () => once(async () => {
     if (busy || blocked) return;
@@ -192,6 +232,19 @@ function DirectPaymentForm({ dmPeerInboxId, selfInboxId, peerName, peerAddress, 
             ? tr("{who} has not shared an Aztec address in this chat yet.", { who })
             : tr("To {who}:", { who })}
       </p>
+      {payee && (!payee.address || !payee.verified) && onAskAddress && (
+        <div className="rounded-xl border border-[#e4e7ec] bg-[#f9fafb] p-3" data-testid="ask-address">
+          <p className="text-[13px] text-[#4a505c] leading-snug">
+            {asked === 'asked'
+              ? tr("Asked. When {who} taps Share, this form updates by itself.", { who })
+              : tr("Ask {who} for their address. They share it with one tap; nothing else is shared.", { who })}
+          </p>
+          <button type="button" className="mt-2.5 w-full min-h-[40px] rounded-full bg-[#15171c] text-white text-[13.5px] font-semibold disabled:opacity-60" disabled={asked === 'asking'} onClick={() => { void ask(); }}>
+            {asked === 'asking' ? tr("Asking…") : asked === 'asked' ? tr("Ask again") : tr("Ask {who} for their address", { who })}
+          </button>
+          {asked === 'failed' && <p role="alert" className="mt-1.5 text-[12.5px] text-[#7a2d24]">{tr("The request was not sent. Check your connection and try again.")}</p>}
+        </div>
+      )}
 
       {payee?.address && (
         <div className="rounded-xl border border-[#e4e7ec] bg-[#f9fafb] p-3 space-y-2.5">
@@ -226,7 +279,7 @@ function DirectPaymentForm({ dmPeerInboxId, selfInboxId, peerName, peerAddress, 
       <label className="block text-[13px] text-[#4a505c]">
         {tr("Token")}
         <select className={`${field} mt-1`} value={token} disabled={busy || !!prefill} onChange={(e) => setToken(e.target.value as TokenKey)}>
-          {AZTEC_WALLET_CONFIG.tokens.map((t) => (
+          {tokens.map((t) => (
             <option key={t.key} value={t.key}>{ALPHA ? tr(t.symbol) : tr("{symbol} (test)", { symbol: t.symbol })}</option>
           ))}
         </select>
@@ -246,6 +299,9 @@ function DirectPaymentForm({ dmPeerInboxId, selfInboxId, peerName, peerAddress, 
         </p>
       )}
       {lowBalance && !busy && <p role="status" data-testid="low-balance" className="rounded-xl bg-[#fdf3f2] border border-[#f3d4d0] px-3 py-2 text-[13px] text-[#7a2d24]">{lowBalance}</p>}
+      {blocker && !busy && saysBlocker(blocker) && (
+        <p role="status" data-testid="pay-blocker" data-kind={blocker.kind} className="text-[13px] text-[#4a505c] leading-snug">{tr(blocker.text, blocker.vars)}</p>
+      )}
       <button type="button" className="w-full min-h-[44px] rounded-full bg-[#15171c] lg-ink text-white text-[14.5px] font-semibold disabled:opacity-50" disabled={busy || blocked || !amount} onClick={send}>
         {busy ? tr("Proving on this device…") : tr("Send privately")}
       </button>

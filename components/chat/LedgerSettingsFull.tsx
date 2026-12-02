@@ -33,6 +33,7 @@ import { completeSessionHandshake } from '@/lib/scan/sessionHandshake';
 import { ZkPrivacyScore } from '@/components/zk/ZkPrivacyScore';
 import { PrivateWalletStatus } from '@/components/zk/PrivateWalletStatus';
 import { PaymentsAvailability } from '@/components/beta/PaymentsAvailability';
+import { BetaMembership } from '@/components/beta/BetaMembership';
 import { PaymentHistory } from '@/components/settings/PaymentHistory';
 import { PRIVATE_ASSET } from '@/lib/payments/private-asset';
 import { chatTextPx, textSizeLabel, DEFAULT_TEXT_SIZE_LEVEL } from '@/lib/chat/textSize';
@@ -923,6 +924,8 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
             />
             {/* Verified identity (ZKPassport), always in view at the top of Settings. */}
             <IdentitySummary wallet={walletAddrForDevices} />
+            {/* The closed beta: active once an invitation was redeemed on /beta, with the day. */}
+            <BetaMembership />
             {SETTINGS_SECTIONS.map(section => (
               <div key={section.title}>
                 <p className="text-[13px] font-medium text-[#727a88] px-1 mb-1.5">{tr(section.title)}</p>
