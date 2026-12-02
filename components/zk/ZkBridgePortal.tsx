@@ -22,7 +22,9 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ArrowRight, CheckCircle2, Clock, ExternalLink, Fuel, Loader2, RefreshCw, X } from 'lucide-react';
-import { useAccount, useBalance, useChainId, usePublicClient, useReadContract, useSwitchChain, useWalletClient } from 'wagmi';
+import { useAccount, useBalance, useChainId, useDisconnect, usePublicClient, useReadContract, useSwitchChain, useWalletClient } from 'wagmi';
+import { useAppKit } from '@reown/appkit/react';
+import { fundingLinks, selfFundLink } from '@/lib/aztec/fund-links';
 import { formatUnits, parseUnits } from 'viem';
 import { toast } from 'sonner';
 
@@ -148,13 +150,20 @@ export function FeeJuiceStation({ userAddress }: { userAddress: string }) {
   }, [amount, decimals]);
 
   const held = typeof aztecUnits === 'bigint' ? aztecUnits : 0n;
-  const tooMuch = units !== null && units > held;
+  // Only a balance actually read says "too much": with no wallet connected there is nothing to compare.
+  const tooMuch = !!evmAddr && typeof aztecUnits === 'bigint' && units !== null && units > held;
   // A deposit is claimed whole by one transaction, which must cover its maximum fee: below this, the
   // account cannot be created with it (lib/aztec/fee-juice.ts budgetFeeFor, for estimated gas limits). AZTEC and Fee Juice are 1:1.
   const minDeposit = fj?.minForTx && fj.minForTx > 0n ? fj.minForTx : 0n;
   const minWhole = minDeposit > 0n ? ((minDeposit + 10n ** 18n - 1n) / 10n ** 18n).toString() : null;
   const tooSmall = units !== null && minDeposit > 0n && state.phase === 'needs-fee-juice' && units < minDeposit;
   const wrongChain = isConnected && chainId !== MAINNET_CHAIN_ID;
+  // The minimum is the natural first amount: written in for the person, still editable.
+  useEffect(() => {
+    if (minWhole && state.phase === 'needs-fee-juice') setAmount((a) => (a.trim() ? a : minWhole));
+  }, [minWhole, state.phase]);
+  const { open: openWalletModal } = useAppKit();
+  const { disconnect } = useDisconnect();
   const busy = step !== null && step !== 'deposited';
 
   const bridge = useCallback(async () => {
@@ -181,6 +190,16 @@ export function FeeJuiceStation({ userAddress }: { userAddress: string }) {
       submitting.current = false;
     }
   }, [units, walletClient, publicClient, refetchAztec, ackPublic, usePrivate]);
+
+  // Quiet search while the person deposits from their wallet app: a toast only when something is found.
+  const lookQuietly = useCallback(async (): Promise<number> => {
+    if (!publicClient) return 0;
+    const n = await getPrivateWallet()
+      .recoverFeeJuiceClaims({ getLogs: (a) => publicClient.getLogs(a), getBlockNumber: () => (publicClient as any).getBlockNumber() })
+      .catch(() => 0);
+    if (n) toast.success(t("Your deposit was found. Your account is created as soon as it reaches Aztec, in a few minutes."));
+    return n;
+  }, [publicClient]);
 
   const recover = useCallback(async () => {
     if (!publicClient || recovering) return;
@@ -225,8 +244,8 @@ export function FeeJuiceStation({ userAddress }: { userAddress: string }) {
 
       <dl className="grid grid-cols-2 gap-3">
         <Stat label={t("Fee Juice on Aztec")} value={fj ? `${formatUnits(fj.balance, 18)}` : '…'} />
-        <Stat label={t("AZTEC on Ethereum")} value={decimals === undefined ? '…' : formatUnits(held, decimals)} />
-        <Stat label={t("ETH for Ethereum gas")} value={eth ? Number(eth.formatted).toFixed(5) : '…'} />
+        <Stat label={t("AZTEC on Ethereum")} value={!evmAddr ? '—' : decimals === undefined || typeof aztecUnits !== 'bigint' ? '…' : formatUnits(held, decimals)} />
+        <Stat label={t("ETH for Ethereum gas")} value={!evmAddr ? '—' : eth ? Number(eth.formatted).toFixed(5) : '…'} />
         <Stat label={t("Next fee paid by")} value={fj ? t(planLabel(fj.plan)) : '…'} />
       </dl>
 
@@ -250,12 +269,8 @@ export function FeeJuiceStation({ userAddress }: { userAddress: string }) {
         )}
       </div>
 
-      {!isConnected && linkedComputer ? (
-        <p className="text-[13.5px] text-[#475467] leading-relaxed">
-          {t("This computer is linked to your phone, so it can read your balances but cannot sign on Ethereum. To add Fee Juice, open Ledger Chat on your phone and deposit from there; it appears here once it lands.")}
-        </p>
-      ) : !isConnected ? (
-        <p className="text-[13.5px] text-[#475467]">{t("Connect the Ethereum wallet that holds your AZTEC.")}</p>
+      {!isConnected ? (
+        <AddAztecOptions minWhole={minWhole} amount={amount} onConnect={() => openWalletModal({ view: 'Connect' }).catch((e) => toast.error(t(humanError(e))))} onLook={lookQuietly} onRecover={recover} recovering={recovering} />
       ) : wrongChain ? (
         <button
           type="button"
@@ -267,6 +282,14 @@ export function FeeJuiceStation({ userAddress }: { userAddress: string }) {
         </button>
       ) : (
         <>
+        {evm && (
+          <div className="flex items-center justify-between gap-2 rounded-xl bg-[#F7F8FA] border border-[#E4E7EC] px-3 py-2" data-testid="funding-wallet">
+            <span className="text-[12.5px] text-[#475467] min-w-0">
+              {t("Paying from")} <span className="font-mono text-[#15171C]">{evm.slice(0, 6)}…{evm.slice(-4)}</span>
+            </span>
+            <button type="button" disabled={busy} onClick={() => disconnect()} className="shrink-0 text-[12.5px] font-medium text-[#15171C] underline disabled:opacity-40">{t("Use another wallet")}</button>
+          </div>
+        )}
         <label className="flex items-start gap-2 text-[12.5px] leading-snug text-[#475467]">
           <input type="checkbox" className="mt-0.5" checked={ackPublic} disabled={busy} onChange={(e) => setAckPublic(e.target.checked)} />
           {usePrivate ? (
@@ -414,5 +437,104 @@ export function EthereumHoldings({ userAddress }: { userAddress: string }) {
         </div>
       ))}
     </>
+  );
+}
+
+/**
+ * No Ethereum wallet connected here (3 Dec 2026). Most people sign in with ZKPassport and a passkey,
+ * so the account has no Ethereum wallet: the AZTEC comes from a wallet they connect only for this
+ * (it never becomes the account: lib/g8/passkeySession.ts), or from their wallet app opening the
+ * deposit page itself (/fees, signed out there), with this account's address and claim already in
+ * the link. Either way the deposit is found here by itself.
+ */
+function AddAztecOptions({ minWhole, amount, onConnect, onLook, onRecover, recovering }: { minWhole: string | null; amount: string; onConnect: () => void; onLook: () => Promise<number>; onRecover: () => Promise<void> | void; recovering: boolean }) {
+  const t = useT();
+  const [link, setLink] = useState<string | null>(null);
+  const [linkError, setLinkError] = useState<string | null>(null);
+  const [watching, setWatching] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const want = (amount.trim() && /^\d+(\.\d+)?$/.test(amount.trim()) ? amount.trim() : minWhole) ?? null;
+  const phone = typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') && !(window as any).ethereum;
+
+  useEffect(() => {
+    let live = true;
+    getPrivateWallet().feeRequestLink()
+      .then((base) => { if (live) setLink(selfFundLink(base, want)); })
+      .catch((e) => { if (live) setLinkError(humanError(e)); });
+    return () => { live = false; };
+  }, [want]);
+
+  // After the person left for their wallet app: look for the deposit when they come back, and every 30 s.
+  const lookRef = useRef(onLook);
+  lookRef.current = onLook;
+  useEffect(() => {
+    if (!watching) return;
+    const look = () => {
+      if (document.visibilityState !== 'visible') return;
+      void lookRef.current().then((n) => { if (n > 0) setWatching(false); });
+    };
+    const id = window.setInterval(look, 30_000);
+    document.addEventListener('visibilitychange', look);
+    const stop = window.setTimeout(() => setWatching(false), 45 * 60_000);
+    return () => { window.clearInterval(id); window.clearTimeout(stop); document.removeEventListener('visibilitychange', look); };
+  }, [watching]);
+
+  const apps = link ? fundingLinks(link) : [];
+  const copy = async () => {
+    if (!link) return;
+    try { await navigator.clipboard.writeText(link); setCopied(true); setWatching(true); window.setTimeout(() => setCopied(false), 2500); } catch { /* the link stays visible below */ }
+  };
+
+  return (
+    <div className="space-y-3" data-testid="add-aztec-options">
+      <div className="rounded-2xl border border-[#E4E7EC] bg-[#F7F8FA] p-4">
+        <p className="text-[13.5px] font-semibold text-[#15171C]">{t("What you need")}</p>
+        <ul className="mt-2 space-y-1.5 text-[13px] leading-snug text-[#475467]">
+          <li>{t("An Ethereum wallet (MetaMask, Trust, Coinbase Wallet, Rabby or another).")}</li>
+          <li>{minWhole ? t("At least {value} AZTEC in it.", { value: minWhole }) : t("The AZTEC you want to add, in it.")}</li>
+          <li>{t("A little ETH in it for Ethereum gas: one approval and one deposit.")}</li>
+        </ul>
+        <p className="mt-2 text-[12.5px] leading-snug text-[#667085]">{t("You sign in to Ledger Chat with ZKPassport: this wallet only pays the deposit. It does not become your account.")}</p>
+      </div>
+
+      <button type="button" onClick={onConnect} className="w-full min-h-[48px] rounded-2xl bg-[#15171C] text-white text-[14.5px] font-semibold" data-testid="connect-funding-wallet">
+        {t("Connect Ethereum wallet")}
+      </button>
+
+      {link && (
+        <div className="rounded-2xl border border-[#E4E7EC] p-4">
+          <p className="text-[13.5px] font-semibold text-[#15171C]">{phone ? t("Or open it in your wallet app") : t("Or use your wallet on another device")}</p>
+          <p className="mt-1 text-[12.5px] leading-snug text-[#475467]">
+            {phone
+              ? t("The deposit page opens inside your wallet's own browser, already filled in for this account. Deposit there, then come back here: it is found by itself.")
+              : t("Open this link where your wallet is (for example your phone's wallet browser). It is filled in for this account; come back here after the deposit.")}
+          </p>
+          {phone && (
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {apps.map((a) => (
+                <a key={a.id} href={a.href} onClick={() => setWatching(true)} rel="noopener noreferrer"
+                  className="min-h-[44px] rounded-xl border border-[#E4E7EC] bg-white text-[12.5px] font-medium text-[#15171C] flex items-center justify-center text-center px-1">
+                  {a.label}
+                </a>
+              ))}
+            </div>
+          )}
+          <button type="button" onClick={() => { void copy(); }} className="mt-2 w-full min-h-[40px] rounded-xl border border-[#E4E7EC] text-[13px] font-medium text-[#15171C]">
+            {copied ? t("Link copied") : t("Copy deposit link")}
+          </button>
+        </div>
+      )}
+      {linkError && <p className="text-[12.5px] text-[#B42318]">{t(linkError)}</p>}
+
+      {watching && (
+        <p className="text-[12.5px] text-[#475467] flex items-center gap-2" role="status" data-testid="watching-deposit">
+          <Loader2 size={13} className="animate-spin shrink-0" />
+          {t("Looking for your deposit on Ethereum every 30 s. It shows up a minute or two after you confirm it.")}
+        </p>
+      )}
+      <button type="button" onClick={() => { void onRecover(); }} disabled={recovering} className="w-full min-h-[40px] rounded-xl text-[13px] font-medium text-[#15171C] underline disabled:opacity-40">
+        {recovering ? t("Looking…") : t("I already deposited: find it")}
+      </button>
+    </div>
   );
 }
