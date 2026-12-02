@@ -11,7 +11,7 @@
  *       a hidden signal for DMs).
  *
  *   native (an SDK with `sendSyncRequest`, PR-1), on top of legacy, only when
- *   NEXT_PUBLIC_XMTP_NATIVE_HISTORY_SYNC is "1":
+ *   NEXT_PUBLIC_XMTP_NATIVE_HISTORY_SYNC includes this inbox ("1" = all, "N%" = lib/flags/rollout.ts):
  *     - startHistory: once per installation, sendSyncRequest(), then pull the archive a few times
  *       (syncAllDeviceSyncGroups / processSyncArchive, whichever exist) until one is processed;
  *     - cover also nudges this device's sync groups at most every 30 s, so an older device that is
@@ -29,6 +29,7 @@
 import { bootstrapNewDevice, coverOwnInstallations, normInstallation, type CoverResult } from '@/lib/xmtp/own-installations';
 import { syncBucket } from '@/lib/sync/telemetry-codes';
 import { reportSyncCode } from '@/lib/sync/telemetry-report';
+import { inRollout, ROLLOUT_SALT } from '@/lib/flags/rollout';
 
 export { reportSyncCode, REPORT_EVERY_MS, __resetSyncReportsForTests } from '@/lib/sync/telemetry-report';
 
@@ -111,7 +112,8 @@ export function createDeviceSyncService(client: any, deps: DeviceSyncDeps = {}):
   const report = deps.report ?? ((code: string) => reportSyncCode(code));
   const doBootstrap = deps.bootstrap ?? ((c: unknown, p: readonly string[]) => bootstrapNewDevice(c, p));
   const doCover = deps.cover ?? ((c: unknown) => coverOwnInstallations(c));
-  const nativeEnabled = deps.nativeHistoryEnabled ?? process.env.NEXT_PUBLIC_XMTP_NATIVE_HISTORY_SYNC === '1';
+  // "1" = everyone, "N%" = a stable N % of inboxes (all devices of a person together), else nobody.
+  const nativeEnabled = deps.nativeHistoryEnabled ?? inRollout(process.env.NEXT_PUBLIC_XMTP_NATIVE_HISTORY_SYNC, String(client?.inboxId ?? ''), ROLLOUT_SALT.nativeHistory);
   const kv = deps.kv === undefined ? defaultKv() : deps.kv;
   const schedule = deps.schedule ?? ((fn: () => void, ms: number) => { const t = setTimeout(fn, ms); return () => clearTimeout(t); });
   const inst = normInstallation(client?.installationId);

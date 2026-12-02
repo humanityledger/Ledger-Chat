@@ -1,0 +1,12 @@
+{
+  "kind": "hl-sdk-evidence",
+  "v": 1,
+  "installed": true,
+  "version": "<x.y.z — written by scripts/xmtp/check-sdk.mjs --json>",
+  "required": {},
+  "native": { "sendSyncRequest": true, "syncAllDeviceSyncGroups": true, "processSyncArchive": true },
+  "enums": {},
+  "missing": [],
+  "ok": true,
+  "nativeReady": true
+}
