@@ -92,7 +92,7 @@ describe('closure evidence gate', () => {
 
   // ---- strict closure (2 Dec 2026) ------------------------------------------------------------
   /** A copy of the passing set with some files changed (null = delete) or added. */
-  const passWith = (changes: Record<string, ((d: any) => any) | null | object>) => {
+  const passWith = (changes: Record<string, ((d: any) => any) | null | object | string>) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'evidence-strict-'));
     for (const f of fs.readdirSync('test/fixtures/evidence/pass')) fs.copyFileSync(path.join('test/fixtures/evidence/pass', f), path.join(dir, f));
     for (const [f, c] of Object.entries(changes)) {
