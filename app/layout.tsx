@@ -41,6 +41,10 @@ import { GlobalErrorBoundary } from "@/components/ui/GlobalErrorBoundary";
 import { getServerLocale, getT, loadMessages } from '@/lib/i18n/server';
 import { I18nProvider } from '@/lib/i18n/client';
 import { HTML_LANG } from '@/lib/i18n/locales';
+import { legacyReadOnlyOn } from '@/lib/communities/legacy';
+
+/** New communities are MLS groups unless the operator turned it off (lib/communities/legacy.ts). */
+const NEW_COMMUNITIES_MLS = legacyReadOnlyOn();
 
 
 // No global WalletConnect *wallet* SDK (WalletConnectProvider): it opened a second WalletConnect core and
@@ -309,10 +313,10 @@ export default async function RootLayout({
         "featureList": [
           "Sign in with Ethereum (EIP-4361)",
           "Direct messages encrypted with MLS through XMTP",
-          "Communities with channels and roles",
+          NEW_COMMUNITIES_MLS ? "Communities with channels and roles; those created since 24 November 2026 are end-to-end encrypted with MLS" : "Communities with channels and roles",
           "Voice and video calls over WebRTC",
           "Payments signed in your own wallet",
-          "Private payments on the Aztec test network"
+          "Private payments proved on your device, in a closed alpha on Aztec Network (Aztec Alpha)"
         ],
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
       },
