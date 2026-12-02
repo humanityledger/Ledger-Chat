@@ -7,7 +7,7 @@ Estado: 2 de diciembre de 2026. Responde a los tres prompts del 2 de diciembre (
 > Estado de las fases:
 > - **0:** hecha (#369, #371).
 > - **1:** código listo (#372); falta subir el SDK (`docs/xmtp/SDK_UPGRADE_PR1.md`).
-> - **3:** implementada detrás de `NEXT_PUBLIC_EVENTS_SSE` (rama `claude/phase3-sse-events`).
+> - **3:** implementada detrás de `NEXT_PUBLIC_EVENTS_SSE` (#373); rollout por porcentaje y cierre B3–B8 en `SIMULTANEITY_CLOSURE_PLAN.md`.
 > - **4:** especificación ejecutable (`docs/ops/LOAD_TEST_40K.md`).
 >
 > Guía para desarrolladores: `docs/sync/HOW_SYNC_WORKS.md`.

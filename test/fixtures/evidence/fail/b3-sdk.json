@@ -1,0 +1,16 @@
+{
+  "kind": "hl-sdk-evidence",
+  "v": 1,
+  "installed": true,
+  "version": "7.0.0-fixture",
+  "required": {},
+  "native": {
+    "sendSyncRequest": true,
+    "syncAllDeviceSyncGroups": true,
+    "processSyncArchive": true
+  },
+  "enums": {},
+  "missing": [],
+  "ok": true,
+  "nativeReady": true
+}

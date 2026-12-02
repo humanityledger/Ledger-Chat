@@ -1,0 +1,159 @@
+#!/usr/bin/env node
+/**
+ * scripts/closure/verify-evidence.mjs — B8 gate: the closure criteria K1–K12
+ * (docs/architecture/SIMULTANEITY_CLOSURE_PLAN.md §4) checked against the evidence files.
+ *
+ *   node scripts/closure/verify-evidence.mjs                 reads docs/evidence/simultaneity/*.json
+ *   node scripts/closure/verify-evidence.mjs --dir <dir>     another folder (tests use fixtures)
+ *   --json                                                   machine-readable result
+ *
+ * Each criterion is PASS, FAIL or PENDING (no evidence yet). Exit 0 only when every criterion is
+ * PASS: that is the condition to write the final declaration (§7 of the plan). Templates in
+ * templates/ are ignored. Evidence files never hold ids, addresses, amounts or content.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { budget } from '../load-tests/budget.mjs';
+
+export const LIMITS = {
+  chatsNewDeviceMs: 8_000,
+  contactsNewDeviceMs: 8_000,
+  messageOneWayP50Ms: 2_000,
+  messageOneWayP95Ms: 3_000,
+  manualMessageMaxS: 3,
+  historyS: 120,
+  minDevicePairs: 2,
+  minProbePings: 20,
+  loadTabs: 40_000,
+  pollPerVisibleTab: 0.2,
+  livePerVisibleTab: 0.06,
+  cpuMaxPct: 70,
+  pgPoolMaxPct: 80,
+  redisCpuMaxPct: 50,
+  fallbackS: 70,
+  fullWithin8sShare: 0.95,
+  historyFailedShare: 0.05,
+  eventsFallbackShare: 0.02,
+};
+
+export function loadEvidence(dir) {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir)
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => {
+      try { return { file: f, data: JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) }; }
+      catch { return { file: f, data: { kind: 'unreadable' } }; }
+    });
+}
+
+const result = (id, title, status, detail) => ({ id, title, status, detail });
+const n = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+
+export function evaluate(items, opts = {}) {
+  const L = LIMITS;
+  const of = (kind) => items.filter((i) => i.data?.kind === kind);
+  const sdk = of('hl-sdk-evidence');
+  const b4 = of('hl-sync-evidence').filter((i) => i.data.role === 'new');
+  const az = of('hl-aztec-evidence');
+  const k6 = of('k6-summary').filter((i) => !i.data.smoke);
+  const status = items.filter((i) => i.data?.sync?.counts && i.data?.measuredAt);
+  const out = [];
+  const pairs = new Set(b4.map((i) => i.data.pair));
+  const every = (list, pred) => list.length > 0 && list.every(pred);
+  const failing = (list, pred) => list.filter((i) => !pred(i.data)).map((i) => i.file);
+
+  // K1 SDK gate (B3)
+  if (!sdk.length) out.push(result('K1', 'SDK de XMTP con todo lo que la app usa y el historial nativo', 'PENDING', 'falta b3-sdk.json'));
+  else {
+    const ok = every(sdk, (i) => i.data.ok === true && i.data.nativeReady === true);
+    out.push(result('K1', 'SDK de XMTP con todo lo que la app usa y el historial nativo', ok ? 'PASS' : 'FAIL', ok ? sdk.map((i) => i.data.version).join(', ') : `faltan: ${sdk.flatMap((i) => i.data.missing ?? []).join(', ') || 'funciones nativas'}`));
+  }
+
+  // K2–K7 two devices (B4)
+  const enoughPairs = pairs.size >= L.minDevicePairs;
+  const b4Pending = (id, title) => out.push(result(id, title, 'PENDING', b4.length ? `${pairs.size}/${L.minDevicePairs} pares de dispositivos` : 'falta b4-*.json'));
+  const b4Check = (id, title, pred, detail) => {
+    if (!b4.length) return b4Pending(id, title);
+    const bad = failing(b4, pred);
+    if (bad.length) return out.push(result(id, title, 'FAIL', `${detail}: ${bad.join(', ')}`));
+    if (!enoughPairs) return b4Pending(id, title);
+    out.push(result(id, title, 'PASS', `${pairs.size} pares`));
+  };
+  b4Check('K2', 'Todos los chats en el dispositivo nuevo < 8 s', (d) => n(d.timings?.fullMs) !== null && d.timings.fullMs < L.chatsNewDeviceMs && d.manual?.v2AllChats === true, 'fullMs ≥ 8000 o faltan chats');
+  b4Check('K3', 'Contactos abiertos en el dispositivo nuevo < 8 s', (d) => n(d.timings?.bootMs) !== null && d.timings.bootMs < L.contactsNewDeviceMs, 'bootMs ≥ 8000');
+  b4Check('K4', 'Mensajes entre dispositivos p50 < 2 s, p95 < 3 s', (d) => {
+    const p = d.probe;
+    return p && p.sent >= L.minProbePings && p.answered === p.sent && n(p.oneWayMs?.p50) !== null && p.oneWayMs.p50 < L.messageOneWayP50Ms && p.oneWayMs.p95 < L.messageOneWayP95Ms
+      && d.manual?.v4AllDelivered === true && n(d.manual?.v4MaxS) !== null && d.manual.v4MaxS < L.manualMessageMaxS && n(d.manual?.v5ReadS) !== null && d.manual.v5ReadS < L.manualMessageMaxS;
+  }, 'sonda o medida manual fuera de umbral');
+  const withHistory = b4.filter((i) => n(i.data.manual?.historyS) !== null);
+  if (!withHistory.length) out.push(result('K5', 'Historial antiguo con el dispositivo antiguo en línea < 2 min', 'PENDING', 'sin medida (necesita PR-1 y el flag)'));
+  else {
+    const bad = failing(withHistory, (d) => d.manual.historyS < L.historyS);
+    out.push(result('K5', 'Historial antiguo con el dispositivo antiguo en línea < 2 min', bad.length ? 'FAIL' : 'PASS', bad.length ? bad.join(', ') : `${withHistory.length} medidas`));
+  }
+  b4Check('K6', 'Sin chats fantasma ni duplicados', (d) => d.manual?.v6NoGhost === true, 'chat reaparecido o duplicado');
+  b4Check('K7', 'Recuperación: red cortada y pestaña cerrada a mitad', (d) => d.manual?.v9Recovered === true && d.manual?.v10Resumed === true, 'no se recuperó');
+
+  // K8 Aztec on a new device (B6)
+  const azKeys = ['a1SameAddress', 'a2BalanceMatches', 'a3Sent', 'a3OldSeesBalance', 'a4G7Verified', 'a5OneRejectedClearly', 'a6FeeJuiceVisible', 'a7NoAmountsOrIds'];
+  if (!az.length) out.push(result('K8', 'Aztec idéntico en el dispositivo nuevo (A1–A7)', 'PENDING', 'falta b6-*.json'));
+  else {
+    const bad = az.filter((i) => !azKeys.every((k) => i.data[k] === true) || n(i.data.a2PxeSyncS) === null);
+    out.push(result('K8', 'Aztec idéntico en el dispositivo nuevo (A1–A7)', bad.length ? 'FAIL' : 'PASS', bad.length ? bad.map((i) => `${i.file}: ${azKeys.filter((k) => i.data[k] !== true).join(', ') || 'a2PxeSyncS'}`).join('; ') : `PXE ${az.map((i) => `${i.data.a2PxeSyncS} s`).join(', ')}`));
+  }
+
+  // K9 budget of the code
+  const b = opts.budget ?? budget(L.loadTabs);
+  const within = b.poll.perVisibleTab < L.pollPerVisibleTab && (!b.live || b.live.perVisibleTab < L.livePerVisibleTab);
+  out.push(result('K9', 'Presupuesto de peticiones del código dentro del plan', within ? 'PASS' : 'FAIL', `poll ${b.poll.perVisibleTab.toFixed(3)}${b.live ? `, live ${b.live.perVisibleTab.toFixed(3)}` : ''} pet./s`));
+
+  // K10–K11 load test (B5)
+  const loadCheck = (id, title, mode, extra) => {
+    const runs = k6.filter((i) => i.data.mode === mode && i.data.tabs >= L.loadTabs);
+    if (!runs.length) return out.push(result(id, title, 'PENDING', `falta k6 ${mode} con ${L.loadTabs} pestañas`));
+    const bad = failing(runs, (d) => d.thresholdsOk === true && (!extra || extra(d)));
+    out.push(result(id, title, bad.length ? 'FAIL' : 'PASS', bad.length ? bad.join(', ') : runs.map((i) => i.data.at).join(', ')));
+  };
+  loadCheck('K10', 'Carga de 40k pestañas con sondeos', 'poll');
+  loadCheck('K11', 'Carga de 40k pestañas con SSE, infraestructura y cortes', 'live', (d) => {
+    const m = d.manual ?? {};
+    return n(m.cpuMaxPct) !== null && m.cpuMaxPct < L.cpuMaxPct && n(m.pgPoolMaxPct) !== null && m.pgPoolMaxPct < L.pgPoolMaxPct
+      && n(m.redisCpuMaxPct) !== null && m.redisCpuMaxPct < L.redisCpuMaxPct && m.memoryStable === true
+      && n(m.step5FallbackS) !== null && m.step5FallbackS < L.fallbackS && m.step6Degraded === true;
+  });
+
+  // K12 production telemetry (a saved /api/status/alpha answer)
+  if (!status.length) out.push(result('K12', 'Telemetría de producción (7 días): chats < 8 s ≥ 95 %, historial y SSE estables', 'PENDING', 'falta b8-status-*.json'));
+  else {
+    const last = [...status].sort((a, b2) => String(a.data.measuredAt).localeCompare(String(b2.data.measuredAt))).at(-1).data;
+    const c = last.sync.counts;
+    const sum = (prefix) => Object.entries(c).filter(([k]) => k.startsWith(prefix)).reduce((s, [, v]) => s + (Number(v) || 0), 0);
+    const full = sum('full_');
+    const within = (Number(c.full_lt2s) || 0) + (Number(c.full_lt8s) || 0);
+    const sent = Number(c.history_sent) || 0;
+    const live = Number(c.events_live) || 0;
+    const reasons = [];
+    if (!full) reasons.push('sin full_*');
+    else if (within / full < L.fullWithin8sShare) reasons.push(`chats < 8 s: ${(100 * within / full).toFixed(1)} %`);
+    if (sent && (Number(c.history_failed) || 0) / sent >= L.historyFailedShare) reasons.push('history_failed ≥ 5 %');
+    if (live && (Number(c.events_fallback) || 0) / live >= L.eventsFallbackShare) reasons.push('events_fallback ≥ 2 %');
+    out.push(result('K12', 'Telemetría de producción (7 días): chats < 8 s ≥ 95 %, historial y SSE estables', !full ? 'PENDING' : reasons.length ? 'FAIL' : 'PASS', reasons.join('; ') || `${full} dispositivos nuevos, ${(100 * within / full).toFixed(1)} % < 8 s`));
+  }
+
+  const unknown = items.filter((i) => !['hl-sdk-evidence', 'hl-sync-evidence', 'hl-aztec-evidence', 'k6-summary'].includes(i.data?.kind) && !(i.data?.sync?.counts && i.data?.measuredAt)).map((i) => i.file);
+  return { criteria: out, allPass: out.every((r) => r.status === 'PASS'), unknownFiles: unknown };
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const i = process.argv.indexOf('--dir');
+  const dir = i > 0 ? process.argv[i + 1] : path.join(process.cwd(), 'docs', 'evidence', 'simultaneity');
+  const r = evaluate(loadEvidence(dir));
+  if (process.argv.includes('--json')) console.log(JSON.stringify(r, null, 2));
+  else {
+    for (const c of r.criteria) console.log(`${c.status.padEnd(7)} ${c.id.padEnd(4)} ${c.title}${c.detail ? `  (${c.detail})` : ''}`);
+    if (r.unknownFiles.length) console.log(`unrecognised files: ${r.unknownFiles.join(', ')}`);
+    console.log(r.allPass ? 'All criteria pass: the closure declaration can be written.' : 'Not closed yet.');
+  }
+  process.exit(r.allPass ? 0 : 1);
+}
