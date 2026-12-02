@@ -8,6 +8,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, AlertTriangle, XCircle, Copy, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { useT } from '@/lib/i18n/client';
+import { copyText } from '@/lib/ui/copyText';
 import { runMessagingHealth, reportText, type HealthReport, type Verdict } from '@/lib/xmtp/health';
 
 const ICON: Record<Verdict, { Icon: typeof CheckCircle2; color: string }> = {
@@ -51,8 +52,8 @@ export function MessagingStatusPanel({ onClose }: { onClose: () => void }) {
 
   const copy = async () => {
     if (!report) return;
-    try { await navigator.clipboard.writeText(reportText(report, t)); toast.success(t('Report copied. It has no addresses, contacts or messages.')); }
-    catch { toast.error(t('Could not copy. Select the text and copy it by hand.')); }
+    if (await copyText(reportText(report, t))) toast.success(t('Report copied. It has no addresses, contacts or messages.'));
+    else toast.error(t('Could not copy. Select the text and copy it by hand.'));
   };
 
   return (
