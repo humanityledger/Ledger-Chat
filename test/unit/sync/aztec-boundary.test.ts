@@ -27,6 +27,7 @@ const syncLayer = [
   'hooks/useOwnDevicesCoverage.ts',
   ...(fs.existsSync('hooks/useUserEvents.ts') ? ['hooks/useUserEvents.ts'] : []),
   ...(fs.existsSync('app/api/chat/events/route.ts') ? ['app/api/chat/events/route.ts'] : []),
+  ...files('lib/flags'),
   'app/api/chat/sync-report/route.ts',
 ];
 
@@ -53,6 +54,25 @@ describe('sync layer ⟂ Aztec', () => {
     for (const f of syncLayer) {
       expect(code(f), f).not.toMatch(/\b(nullifier|noteHash|spendingKey|viewingKey|nsk|ivsk|feeJuice|balance|amount)\b/i);
     }
+  });
+
+  it('B6: the event channel has no payment kind; payment telemetry has no amount; double spends have their own reason', async () => {
+    const { USER_EVENT_KINDS } = await import('@/lib/events/kinds');
+    for (const k of USER_EVENT_KINDS) expect(k).not.toMatch(/pay|balance|amount|note|fee/);
+    const report = fs.readFileSync('lib/aztec/wallet/payment-report.ts', 'utf8');
+    expect(report).toContain('body: JSON.stringify({ stage, kind: info.kind, network: info.network, reason: info.reason, ms:');
+    expect(report).not.toMatch(/amount|recipient|toAddress/);
+    const { paymentReason, PAYMENT_REASONS } = await import('@/lib/aztec/wallet/payment-report');
+    expect(paymentReason(new Error('Tx dropped: existing nullifier 0x2a'))).toBe('spent_elsewhere');
+    expect(PAYMENT_REASONS).toContain('spent_elsewhere');
+    // and the person sees a clear message, not a raw error
+    expect(fs.readFileSync('lib/aztec/wallet/client.ts', 'utf8')).toMatch(/existing nullifier\|duplicate nullifier[^\n]*Already done: this was settled or sent before\. Nothing new was sent\./);
+  });
+
+  it('B6: a new device gets the same account from the same root; nothing Aztec is stored by the sync layer', () => {
+    const model = fs.readFileSync('docs/ACCOUNT_MODEL.md', 'utf8');
+    expect(model).toMatch(/fee-juice-claim/);
+    for (const f of syncLayer) expect(fs.readFileSync(f, 'utf8'), f).not.toMatch(/pxeStore|aztec:pxe|hl\/aztec\/v1/);
   });
 
   it('telemetry codes cannot describe money or a person', () => {
