@@ -40,13 +40,15 @@ export const SYNC_TIMED_EVENTS = ['boot', 'full', 'join'] as const;
  *   devices_announced — a device told the person's other devices that it connected (once per installation);
  *   devices_heard — an open device heard that another device of the person connected (compare with
  *                   devices_announced: a low ratio means the other devices are rarely open);
+ *   join_outside — every device that answered a waiting device is not in that channel either;
+ *   join_recreated — an owner or admin recreated such a channel from the access card;
  *   join_ask_failed — a waiting device's request (welcome-queue) was not taken: rate limit, server
  *                     error or no network. Reported at most once per wait.
  */
 export const SYNC_PLAIN_CODES = [
   'cover_missing', 'cover_signal', 'history_sent', 'history_unsupported', 'history_failed',
   'history_pulled', 'history_none', 'sdk_native', 'installations_revoked', 'events_live', 'events_fallback',
-  'join_stuck', 'devices_announced', 'devices_heard', 'join_ask_failed',
+  'join_stuck', 'devices_announced', 'devices_heard', 'join_ask_failed', 'join_outside', 'join_recreated',
 ] as const;
 
 export const SYNC_CODES: readonly string[] = [

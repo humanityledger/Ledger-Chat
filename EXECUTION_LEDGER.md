@@ -127,3 +127,10 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - docs/launch/RUNBOOK_DEC_15.md: dated plan, commands and pass criteria for K1–K12, plus what remains before 1 Jan.
 - Not changed on purpose: legal.ts (OD-8), CSP (needs real-origin testing), next.config build flags (CI already enforces tsc and lint).
 - Tests: test/unit/security/geofence-order.test.ts (4).
+
+## 2 Dec 2026 (4) — community channel: the waiting device learns what members' devices did (claude/community-join-fix)
+- Production: with DM sync fixed (#389), community channels still stayed on "Encrypted channel: not added yet, checked". The waiting device never knew whether anyone tried; and after the installation-limit cleanup, a channel can have no active device left (only devices already in it can add one, R2).
+- Welcomers now report per channel (welcome-queue POST {report}): added / current / outside / failed. Only outcomes, the reporter's role and a time; own rate-limit bucket. The waiting device reads them (GET ?communityId, members only) and says the newest fact (lib/communities/join-status.ts joinAnswer).
+- When every answer is "outside", or after 2 min with no answer, the owner or an admin gets "Recreate the encrypted channel" on the access card (restoreChannelGroup: checks the old group again, new group with every member, CAS on the server). Members are told to ask them.
+- syncMemberInstallations / syncGroupMembers / addMissingMembers return what they did (welcomed, failed, reachable).
+- Telemetry: join_outside, join_recreated. es/de/ru/zh. Tests: test/unit/communities/join-answers.test.ts (10).
