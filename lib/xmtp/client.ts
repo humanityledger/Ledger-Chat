@@ -50,6 +50,27 @@ const XMTP_ENV: XmtpEnv =
 
 //  Singleton client registry (one client per lowercase address) 
 const clientRegistry = new Map<string, Client>();
+
+/**
+ * What this tab knows about its own messaging, for Settings → Messaging status (lib/xmtp/health.ts).
+ * In memory only; nothing here is sent anywhere.
+ */
+export const messagingHealth = {
+  /** The last reason Client.create failed in this tab, redacted (no ids). */
+  lastClientError: null as string | null,
+  lastClientErrorAt: 0,
+  /** The live message stream: 'idle' until opened, then 'open', 'closed' or 'failed'. */
+  stream: 'idle' as 'idle' | 'open' | 'closed' | 'failed',
+  streamSince: 0,
+  lastStreamMessageAt: 0,
+};
+const markStream = (state: typeof messagingHealth.stream) => { messagingHealth.stream = state; messagingHealth.streamSince = Date.now(); };
+
+/** The XMTP client this tab is running, if any (one account per tab). */
+export function peekActiveXmtpClient(): Client | null {
+  for (const c of clientRegistry.values()) return c;
+  return null;
+}
 /** Local database keys for this tab only (lib/xmtp/db-key.ts): memory, never storage. */
 const dbKeyCache = new Map<string, Uint8Array>();
 
@@ -527,6 +548,8 @@ async function createXMTPClient(address: string, wagmiSigner: XmtpWalletSigner, 
       throw new Error(`XMTP_LIMIT_REACHED`);
     }
     diag('client_failed', { env: XMTP_ENV, error: String(err?.message ?? err).slice(0, 120) });
+    messagingHealth.lastClientError = redactXmtpError(err).slice(0, 160);
+    messagingHealth.lastClientErrorAt = Date.now();
     throw err;
   }
 
@@ -592,6 +615,19 @@ export async function revokeXMTPInstallations(
   }
   return 0;
 }
+
+/** Which of these addresses have an XMTP inbox (one network lookup; keys lower case). */
+export async function canMessageMany(addresses: string[]): Promise<Map<string, boolean>> {
+  const ids = addresses.map((a) => ({ identifier: a.toLowerCase(), identifierKind: 'Ethereum' as const }));
+  const raw: Map<string, boolean> = await (Client as any).canMessage(ids, XMTP_ENV);
+  const out = new Map<string, boolean>();
+  for (const [k, v] of raw ?? []) out.set(String(k).toLowerCase(), !!v);
+  for (const a of addresses) if (!out.has(a.toLowerCase())) out.set(a.toLowerCase(), false);
+  return out;
+}
+
+/** The XMTP network this build uses ('production', 'dev' or 'local'). */
+export const xmtpEnvName = (): string => String(XMTP_ENV);
 
 /** Remove a client from the registry (call on wallet disconnect) */
 export function destroyXMTPClient(address: string): void {
@@ -1916,16 +1952,20 @@ export async function* streamMessages(client: Client, signal?: AbortSignal) {
       signal.addEventListener('abort', onAbort);
     }
     diag('stream_open', { path: 'iterable' });
+    markStream('open');
     try {
       for await (const message of streamResult) {
         if (signal?.aborted) break;
+        messagingHealth.lastStreamMessageAt = Date.now();
         if (_isXmtpSystemMsg(message)) continue; yield message;
       }
     } catch (e) {
       diag('stream_error', { path: 'iterable', error: String((e as Error)?.message ?? e).slice(0, 120) });
+      markStream('failed');
       throw e;
     } finally {
       diag('stream_closed', { path: 'iterable', aborted: !!signal?.aborted });
+      if (messagingHealth.stream === 'open') markStream('closed');
       if (signal && onAbort) signal.removeEventListener('abort', onAbort);
       try { if (typeof streamResult.return === 'function') streamResult.return(); } catch {}
     }
@@ -1941,6 +1981,7 @@ export async function* streamMessages(client: Client, signal?: AbortSignal) {
   let streamCloser: any;
 
   const enqueue = (msg: any) => {
+    if (!closed) messagingHealth.lastStreamMessageAt = Date.now();
     if (closed || _isXmtpSystemMsg(msg)) return;
     if (waiting) {
       const resolve = waiting;
@@ -1954,6 +1995,7 @@ export async function* streamMessages(client: Client, signal?: AbortSignal) {
   const close = () => {
     if (closed) return;
     closed = true;
+    if (messagingHealth.stream === 'open') markStream('closed');
     if (waiting) {
       const resolve = waiting;
       waiting = null;
@@ -1972,9 +2014,11 @@ export async function* streamMessages(client: Client, signal?: AbortSignal) {
     console.warn('[XMTP] streamAllMessages callback API failed:', e);
     diag('stream_open_failed', { path: 'callback', error: String((e as Error)?.message ?? e).slice(0, 120) });
     reportDelivery('stream_failed', e);
+    markStream('failed');
     return;
   }
   diag('stream_open', { path: 'callback' });
+  markStream('open');
 
   const onAbort = () => close();
   if (signal) signal.addEventListener('abort', onAbort);
