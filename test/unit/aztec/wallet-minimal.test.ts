@@ -54,6 +54,6 @@ describe('the wallet wears the identity card material (29 Nov 2026)', () => {
     expect(code('components/zk/wallet/WalletSheets.tsx')).toContain('const request = encodePaymentRequest(aztecAddress, token, amountOk ? amount : undefined);');
     const css = fs.readFileSync('components/zk/wallet/WalletCard.module.css', 'utf8');
     expect(css).toContain('prefers-reduced-motion: reduce');
-    expect(fs.readFileSync('components/zk/wallet/WalletParticles.tsx', 'utf8')).toContain('requestAnimationFrame(loop)');
+    expect(fs.readFileSync('components/zk/wallet/WalletParticles.tsx', 'utf8')).toContain('requestAnimationFrame(frame)'); // page fallback; the worker draws otherwise (3 Dec 2026)
   });
 });
