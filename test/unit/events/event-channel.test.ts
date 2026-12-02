@@ -6,6 +6,9 @@ import fs from 'node:fs';
 
 const h = vi.hoisted(() => ({ caller: '0x1111111111111111111111111111111111111111' }));
 vi.mock('@/lib/security/requireWallet', () => ({ requireWallet: async () => ({ walletAddress: h.caller }) }));
+// Single instance, no Redis: CI may have a real Redis whose subscriber is still connecting when the
+// stream opens ("degraded"). The cross-instance path is the hub's job; here the stream itself is tested.
+vi.mock('@/lib/redis/client', () => ({ createSubClient: () => ({ on() {} }), redisClient: {} }));
 
 import { GET } from '@/app/api/chat/events/route';
 import { publishUserEvent } from '@/lib/events/publish';
