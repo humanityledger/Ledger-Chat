@@ -39,6 +39,11 @@ export function centreOf(el: Element | null | undefined): { x: number; y: number
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 }
 
+/** How long an amount label stays: its CSS rise (2.2 s) plus, for money arriving, its 1 s delay. */
+export function labelMs(kind: 'send' | 'receive'): number {
+  return kind === 'receive' ? 3_300 : 2_300;
+}
+
 export function WalletParticles() {
   const host = useRef<HTMLDivElement | null>(null);
   const [labels, setLabels] = useState<{ id: number; text: string; x: number; y: number; kind: 'send' | 'receive' }[]>([]);
@@ -115,7 +120,9 @@ export function WalletParticles() {
       if (b.label) {
         const id = ++labelId;
         setLabels((l) => [...l.slice(-2), { id, text: b.label!, x: b.x, y: b.y, kind: b.kind }]);
-        window.setTimeout(() => setLabels((l) => l.filter((x) => x.id !== id)), 2200);
+        // The rise lasts 2.2 s and, for money arriving, starts 1 s later (WalletParticles.module.css): removing
+        // every label at 2.2 s cut the "+amount shielded" one off in mid-air (3 Dec 2026).
+        window.setTimeout(() => setLabels((l) => l.filter((x) => x.id !== id)), labelMs(b.kind));
       }
       if (reduced) return;
       if (worker) { worker.postMessage({ type: 'burst', kind: b.kind, x: b.x, y: b.y }); return; }

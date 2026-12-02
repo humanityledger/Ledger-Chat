@@ -65,6 +65,16 @@ describe('particles are a function of time', () => {
     expect(c).toMatch(/dust\.tick\(ctx, performance\.now\(\)/);
     expect(c).not.toMatch(/Math\.min\(0\.05/); // no frame-time integration
   });
+  it('an arriving amount stays for its whole delayed rise', () => {
+    const src = read('components/zk/wallet/WalletParticles.tsx');
+    const labelMs = (k: string) => Number((k === 'receive' ? /kind === 'receive' \? ([\d_]+)/ : /: ([\d_]+);\n\}/).exec(src)![1].replace(/_/g, ''));
+    expect(src).toMatch(/window\.setTimeout\(\(\) => setLabels\(\(l\) => l\.filter\(\(x\) => x\.id !== id\)\), labelMs\(b\.kind\)\);/);
+    const css = read('components/zk/wallet/WalletParticles.module.css');
+    expect(css).toMatch(/animation: wp-rise 2\.2s/);
+    expect(css).toMatch(/\.label\[data-kind='receive'\] \{ animation-delay: 1s; \}/);
+    expect(labelMs('receive')).toBeGreaterThanOrEqual(3_200);
+    expect(labelMs('send')).toBeGreaterThanOrEqual(2_200);
+  });
   it('a payment whose send resolved is settled, even before its activity entry is matched', () => {
     expect(read('components/zk/wallet/WalletSheets.tsx')).toMatch(/: run\?\.done \|\| entry\?\.status === 'settled'/);
   });
