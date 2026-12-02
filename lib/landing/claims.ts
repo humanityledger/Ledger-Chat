@@ -17,6 +17,7 @@ import { cusdcReady } from '@/lib/payments/assets';
 import { CUSDC_PUBLIC } from '@/lib/aztec/wallet/config';
 import { r2ConfigFromEnv } from '@/lib/storage/r2';
 import { personhoodRequired } from '@/lib/personhood/config';
+import { legacyReadOnlyOn } from '@/lib/communities/legacy';
 
 export type ClaimLabel = 'Live' | 'Closed alpha' | 'Not enabled yet' | 'In design';
 
@@ -43,10 +44,14 @@ export interface Claim {
 }
 
 /**
- * Community MLS is a per-community column (prisma `communityMls`, default false) that only Stefan
- * flips; no community is flagged in the code, so the register reads it as off.
+ * Communities on MLS (2 Dec 2026, corrected): since 24 November 2026 every new community is created
+ * with an XMTP MLS group and `communityMls: true` (app/api/chat/communities/route.ts), and since
+ * 25 November the older ones are read-only (lib/communities/legacy.ts). The switch is the operator's:
+ * COMMUNITY_MLS_NEW=off (or COMMUNITY_LEGACY_READONLY=off) goes back to server-stored communities,
+ * and then every sentence below returns to "stored on our server". Before this change the register
+ * still read a hard-coded `false` written before 24 November.
  */
-const COMMUNITY_MLS_ON = false;
+export const COMMUNITY_MLS_ON = legacyReadOnlyOn();
 
 /** Large files need encrypted file storage on the server (R2, set in Railway by Stefan). Read per process. */
 const FILE_STORAGE_ON = Boolean(r2ConfigFromEnv());
@@ -128,18 +133,20 @@ export const CLAIMS = [
     id: 'statusCommunities',
     topic: 'Status and communities',
     label: 'Live',
-    may: 'Stored on our server, not end-to-end encrypted, today. Moving them to MLS is in design.',
-    mustNot: 'Any implication that they are private.',
-    evidence: ['app/api/chat/stories', 'app/api/chat/communities', 'docs/communities/MLS_MIGRATION.md'],
+    may: COMMUNITY_MLS_ON
+      ? 'Status, and the posts of communities created before 24 November 2026, are stored on our server and not end-to-end encrypted. Our server also holds every community’s name, description, members and invite links.'
+      : 'Stored on our server, not end-to-end encrypted, today. Moving them to MLS is in design.',
+    mustNot: 'Any implication that Status, an older community or community membership is private.',
+    evidence: ['app/api/chat/stories', 'app/api/chat/communities', 'docs/communities/MLS_MIGRATION.md', 'docs/communities/LEGACY_READ_ONLY.md'],
   },
   {
     id: 'communityMls',
     topic: 'Communities on MLS',
-    label: 'In design',
-    may: 'Communities as MLS groups, so our server no longer holds their posts.',
-    mustNot: 'That communities are end-to-end encrypted today.',
-    evidence: ['docs/communities/MLS_MIGRATION.md'],
-    switch: { name: 'communityMls', on: COMMUNITY_MLS_ON },
+    label: COMMUNITY_MLS_ON ? 'Live' : 'In design',
+    may: 'Communities created since 24 November 2026 keep their posts in an MLS group through XMTP: only members’ devices can read them. Older communities are read-only.',
+    mustNot: 'That every community is end-to-end encrypted, or that our server knows nothing about a community (it holds the name, description, members and invite links).',
+    evidence: ['docs/communities/MLS_MIGRATION.md', 'docs/communities/LEGACY_READ_ONLY.md', 'lib/communities/legacy.ts', 'lib/communities/mls.ts'],
+    switch: { name: 'COMMUNITY_MLS_NEW', on: COMMUNITY_MLS_ON },
   },
   {
     id: 'contactsOnDevice',

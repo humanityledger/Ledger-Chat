@@ -8,6 +8,7 @@ import { SiteFooter, SiteHeader, Arrow } from '@/components/landing/site/Chrome'
 import s from '@/components/landing/site/site.module.css';
 import { getT } from '@/lib/i18n/server';
 import { translateDeep } from '@/lib/i18n/deep';
+import { COMMUNITY_MLS_ON } from '@/lib/landing/claims';
 
 /**
  * /security: the security architecture, part by part (verdict prompt, "Enterprise-grade landing
@@ -37,7 +38,9 @@ export default async function SecurityPage() {
     { part: 'Sign-in', how: 'A signed message names this website, your address and a one-time code from the server', standard: 'EIP-4361 (Sign-In with Ethereum)', keys: 'Your wallet. The server keeps a session' },
   ], (x) => __t(x));
   const threats: { who: string; can: string; cannot: string; mitigation: string }[] = translateDeep([
-    { who: 'Someone who takes over our server', can: 'Read contacts, community posts, Status and push metadata; see sign-in sessions; block service', cannot: 'Read direct or group messages, call media, files, or payment amounts and recipients', mitigation: 'Moving contacts, communities and Status to MLS; Ledger Relay so others can run every server we run' },
+    COMMUNITY_MLS_ON
+      ? { who: 'Someone who takes over our server', can: 'Read contacts, Status, posts of communities created before 24 November 2026 and push metadata; see who is in each community; see sign-in sessions; block service', cannot: 'Read direct or group messages, posts of communities created since 24 November 2026, call media, files, or payment amounts and recipients', mitigation: 'Moving contacts, community member lists and Status to MLS; Ledger Relay so others can run every server we run' }
+      : { who: 'Someone who takes over our server', can: 'Read contacts, community posts, Status and push metadata; see sign-in sessions; block service', cannot: 'Read direct or group messages, call media, files, or payment amounts and recipients', mitigation: 'Moving contacts, communities and Status to MLS; Ledger Relay so others can run every server we run' },
     { who: 'An observer of the network', can: 'See that two inboxes exchange traffic, and when', cannot: 'Read content', mitigation: 'XMTP protects content, not all metadata. Stated next to the claim' },
     { who: 'An observer of the chain', can: 'See that a transaction happened, its fee and the account that paid it', cannot: 'See the amount or the recipient of a private transfer', mitigation: 'Private fee payment is evaluated, not in use' },
     { who: 'A contact who tries to redirect a payment', can: 'Announce an address that is not theirs', cannot: 'Pass the peer check: the payment is refused', mitigation: 'Network-bound proof of address control, checked on the payer’s device' },
@@ -47,7 +50,9 @@ export default async function SecurityPage() {
   const limits = translateDeep([
     'There is no external audit yet. Our contracts have had an internal security review.',
     'The account that pays an Aztec network fee is public, so its transactions can be linked to each other.',
-    'Contacts, community posts and Status are stored on our server and are not end-to-end encrypted today.',
+    COMMUNITY_MLS_ON
+      ? 'Contacts, Status and the posts of communities created before 24 November 2026 are stored on our server and are not end-to-end encrypted today. Our server also knows the name, description and members of every community.'
+      : 'Contacts, community posts and Status are stored on our server and are not end-to-end encrypted today.',
     'Calls across two strict networks depend on the TURN relay; signalling uses the public PeerJS cloud unless our own server is configured.',
     'Aztec Alpha is an early network; payments on it have a cap per payment.',
   ], (x) => __t(x));

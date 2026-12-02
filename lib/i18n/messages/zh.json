@@ -5573,5 +5573,21 @@
  "Verified humans only · ZKPassport": "仅限已验证真人 · ZKPassport",
  "Your other devices and members' devices asked to add this one": "已请求你的其他设备和成员的设备添加这台设备",
  "Waiting {seconds} s. Only a device already in the channel can add this one: open Ledger Chat on another of your devices, or ask a member to open it. Your posts stay here and go out then.": "已等待 {seconds} 秒。只有已在频道中的设备才能添加这台设备：请在你的另一台设备上打开 Ledger Chat，或请一位成员打开。你的帖子会保留在这里，届时发送。",
- "This usually takes a few seconds when another of your devices or a member has Ledger Chat open.": "当你的另一台设备或某位成员打开了 Ledger Chat 时，通常只需几秒钟。"
+ "This usually takes a few seconds when another of your devices or a member has Ledger Chat open.": "当你的另一台设备或某位成员打开了 Ledger Chat 时，通常只需几秒钟。",
+ "Names, descriptions, members and invite links. Posts only for communities created before 24 November 2026, read-only": "名称、简介、成员和邀请链接。仅 2026 年 11 月 24 日之前创建的社区的帖子，只读",
+ "Member lists on your devices, in design": "成员名单存于你的设备上，设计中",
+ "Contacts, community member lists and Status as MLS messages.": "联系人、社区成员名单和动态，作为 MLS 消息。",
+ "New communities: posts our server cannot read. Older ones stay read-only.": "新社区：我们的服务器无法读取的帖子。旧社区保持只读。",
+ "Direct messages and the posts of communities created since 24 November 2026: only the people in them, encrypted with MLS through XMTP. Posts of older communities are stored on our server.": "私信以及 2026 年 11 月 24 日起创建的社区的帖子：只有参与者可以读取，通过 XMTP 以 MLS 加密。较早社区的帖子存储在我们的服务器上。",
+ "The account that pays a fee is public. Aztec Alpha is early. There is no external audit yet. Status, and the posts of communities created before 24 November 2026, are stored on our server, not end-to-end encrypted. Calls across two strict networks need the relay. Escrow and payment streams are not open on Alpha yet.": "支付手续费的账户是公开的。Aztec Alpha 尚处早期。目前还没有外部审计。动态以及 2026 年 11 月 24 日之前创建的社区的帖子存储在我们的服务器上，没有端到端加密。两个严格网络之间的通话需要中继。托管和支付流在 Alpha 上尚未开放。",
+ "Read contacts, Status, posts of communities created before 24 November 2026 and push metadata; see who is in each community; see sign-in sessions; block service": "读取联系人、动态、2026 年 11 月 24 日之前创建的社区的帖子以及推送元数据；查看每个社区的成员；查看登录会话；阻断服务",
+ "Read direct or group messages, posts of communities created since 24 November 2026, call media, files, or payment amounts and recipients": "读取私信或群组消息、2026 年 11 月 24 日起创建的社区的帖子、通话媒体、文件，或付款金额和收款人",
+ "Moving contacts, community member lists and Status to MLS; Ledger Relay so others can run every server we run": "将联系人、社区成员名单和动态迁移到 MLS；推出 Ledger Relay，让其他人可以运行我们运行的每一台服务器",
+ "Contacts, Status and the posts of communities created before 24 November 2026 are stored on our server and are not end-to-end encrypted today. Our server also knows the name, description and members of every community.": "目前，联系人、动态以及 2026 年 11 月 24 日之前创建的社区的帖子存储在我们的服务器上，没有端到端加密。我们的服务器还知道每个社区的名称、简介和成员。",
+ "Direct messages are end-to-end encrypted with MLS, through XMTP, and so are the posts of communities created since 24 November 2026. Older community posts are stored on our server, read-only, and we say so.": "私信通过 XMTP 以 MLS 端到端加密，2026 年 11 月 24 日起创建的社区的帖子也是如此。较早社区的帖子存储在我们的服务器上，只读，我们会如实说明。",
+ "Spaces you join with an invite. Communities created since 24 November 2026 keep their posts in an end-to-end encrypted MLS group. Older ones are stored on our server, read-only, and are not end-to-end encrypted.": "通过邀请加入的空间。2026 年 11 月 24 日起创建的社区将帖子保存在端到端加密的 MLS 群组中。较早的社区存储在我们的服务器上，只读，没有端到端加密。",
+ "Posts of communities created before 24 November 2026 are readable by our server": "2026 年 11 月 24 日之前创建的社区的帖子可被我们的服务器读取",
+ "Direct messages, call ringing and the posts of communities created since 24 November 2026, end-to-end encrypted with MLS (RFC 9420) over the XMTP network. Status is not.": "私信、来电提醒以及 2026 年 11 月 24 日起创建的社区的帖子，通过 XMTP 网络以 MLS（RFC 9420）端到端加密。动态则不是。",
+ "Private fee payment through an Aztec or community FPC.": "通过 Aztec 或社区的 FPC 私密支付手续费。",
+ "Members, pins and votes are in Manage. Posts are end-to-end encrypted, and new members get earlier ones from the devices of members who are online.": "成员、置顶和投票都在“管理”中。帖子采用端到端加密，新成员会从在线成员的设备获得之前的帖子。"
 }

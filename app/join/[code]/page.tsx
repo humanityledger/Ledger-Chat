@@ -30,7 +30,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const description = community.isPrivate
     ? `${community.name} is a private group on Humanity Ledger. Entry requires admin approval.`
-    : `${community._count.members} members. Join this community on Ledger Chat. Posts are visible to its members and stored on our server.`;
+    : community.communityMls === true
+      ? `${community._count.members} members. Join this community on Ledger Chat. Posts are end-to-end encrypted: only members can read them.`
+      : `${community._count.members} members. Join this community on Ledger Chat. Posts are visible to its members and stored on our server.`;
 
   return {
     title,
