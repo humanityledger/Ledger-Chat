@@ -2819,7 +2819,7 @@
  "Reconnect your wallet, then tap Approve again.": "Verbinde dein Wallet erneut und tippe dann noch einmal auf „Bestätigen“.",
  "Reconnecting": "Verbindung wird wiederhergestellt",
  "Reconnecting{0}": "Verbindung wird wiederhergestellt{0}",
- "Reconnecting…": "Verbindung wird wiederhergestellt…",
+ "Reconnecting…": "Wird neu verbunden…",
  "Record a voice message": "Sprachnachricht aufnehmen",
  "Record keys on this device now unlock with this passkey": "Datensatzschlüssel auf diesem Gerät werden jetzt mit diesem Passkey entsperrt",
  "Recorded": "Erfasst",
@@ -5640,5 +5640,9 @@
  "Open this screen on your phone and on your computer: the code must be the same. If it is different, each device is signed in with a different wallet and nothing can sync between them.": "Öffne diesen Bildschirm auf dem Handy und auf dem Computer: Der Code muss gleich sein. Ist er verschieden, ist jedes Gerät mit einer anderen Wallet angemeldet und es kann nichts zwischen ihnen synchronisiert werden.",
  "Check again": "Erneut prüfen",
  "Copy report": "Bericht kopieren",
- "Check that messages go out, come in and reach your other devices": "Prüfen, ob Nachrichten rausgehen, ankommen und deine anderen Geräte erreichen"
+ "Check that messages go out, come in and reach your other devices": "Prüfen, ob Nachrichten rausgehen, ankommen und deine anderen Geräte erreichen",
+ "Another of your devices signed this one out of your messaging account. What you send from here does not reach anyone. Tap Reconnect this device.": "Ein anderes deiner Geräte hat dieses aus deinem Messaging-Konto abgemeldet. Was du von hier sendest, erreicht niemanden. Tippe auf Dieses Gerät neu verbinden.",
+ "This device was signed out of your messaging account by another of your devices. What you send from here does not reach anyone, and your other devices do not see it.": "Dieses Gerät wurde von einem anderen deiner Geräte aus deinem Messaging-Konto abgemeldet. Was du von hier sendest, erreicht niemanden, und deine anderen Geräte sehen es nicht.",
+ "Reconnect this device": "Dieses Gerät neu verbinden",
+ "Your wallet asks for one signature. New messages arrive here again; earlier ones stay on your other devices.": "Deine Wallet fragt nach einer Signatur. Neue Nachrichten kommen hier wieder an; ältere bleiben auf deinen anderen Geräten."
 }

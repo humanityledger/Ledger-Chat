@@ -5640,5 +5640,9 @@
  "Open this screen on your phone and on your computer: the code must be the same. If it is different, each device is signed in with a different wallet and nothing can sync between them.": "Abre esta pantalla en el móvil y en el ordenador: el código tiene que ser el mismo. Si es distinto, cada dispositivo ha entrado con una wallet diferente y no se puede sincronizar nada entre ellos.",
  "Check again": "Comprobar de nuevo",
  "Copy report": "Copiar informe",
- "Check that messages go out, come in and reach your other devices": "Comprueba que los mensajes salen, llegan y alcanzan tus otros dispositivos"
+ "Check that messages go out, come in and reach your other devices": "Comprueba que los mensajes salen, llegan y alcanzan tus otros dispositivos",
+ "Another of your devices signed this one out of your messaging account. What you send from here does not reach anyone. Tap Reconnect this device.": "Otro de tus dispositivos dio de baja este en tu cuenta de mensajería. Lo que envíes desde aquí no llega a nadie. Pulsa Reconectar este dispositivo.",
+ "This device was signed out of your messaging account by another of your devices. What you send from here does not reach anyone, and your other devices do not see it.": "Otro de tus dispositivos dio de baja este en tu cuenta de mensajería. Lo que envíes desde aquí no llega a nadie y tus otros dispositivos no lo ven.",
+ "Reconnect this device": "Reconectar este dispositivo",
+ "Your wallet asks for one signature. New messages arrive here again; earlier ones stay on your other devices.": "Tu wallet pedirá una firma. Los mensajes nuevos vuelven a llegar aquí; los anteriores se quedan en tus otros dispositivos."
 }

@@ -5640,5 +5640,9 @@
  "Open this screen on your phone and on your computer: the code must be the same. If it is different, each device is signed in with a different wallet and nothing can sync between them.": "在手机和电脑上都打开这个页面：代码必须相同。如果不同，说明两台设备登录的是不同的钱包，彼此之间无法同步。",
  "Check again": "重新检查",
  "Copy report": "复制报告",
- "Check that messages go out, come in and reach your other devices": "检查消息能否发出、接收并到达你的其他设备"
+ "Check that messages go out, come in and reach your other devices": "检查消息能否发出、接收并到达你的其他设备",
+ "Another of your devices signed this one out of your messaging account. What you send from here does not reach anyone. Tap Reconnect this device.": "你的另一台设备已将这台设备从你的消息账户中移除。你从这里发送的内容无法送达任何人。请点击“重新连接这台设备”。",
+ "This device was signed out of your messaging account by another of your devices. What you send from here does not reach anyone, and your other devices do not see it.": "你的另一台设备已将这台设备从你的消息账户中移除。你从这里发送的内容无法送达任何人，你的其他设备也看不到。",
+ "Reconnect this device": "重新连接这台设备",
+ "Your wallet asks for one signature. New messages arrive here again; earlier ones stay on your other devices.": "你的钱包会请求一次签名。新消息会重新到达这里；之前的消息保留在你的其他设备上。"
 }

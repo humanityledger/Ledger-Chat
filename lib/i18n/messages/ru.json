@@ -5640,5 +5640,9 @@
  "Open this screen on your phone and on your computer: the code must be the same. If it is different, each device is signed in with a different wallet and nothing can sync between them.": "Откройте этот экран на телефоне и на компьютере: код должен совпадать. Если он разный, устройства вошли с разными кошельками и синхронизация между ними невозможна.",
  "Check again": "Проверить снова",
  "Copy report": "Скопировать отчёт",
- "Check that messages go out, come in and reach your other devices": "Проверить, что сообщения уходят, приходят и доходят до других ваших устройств"
+ "Check that messages go out, come in and reach your other devices": "Проверить, что сообщения уходят, приходят и доходят до других ваших устройств",
+ "Another of your devices signed this one out of your messaging account. What you send from here does not reach anyone. Tap Reconnect this device.": "Другое ваше устройство отключило это от аккаунта переписки. То, что вы отправляете отсюда, никому не доходит. Нажмите «Переподключить это устройство».",
+ "This device was signed out of your messaging account by another of your devices. What you send from here does not reach anyone, and your other devices do not see it.": "Другое ваше устройство отключило это от аккаунта переписки. То, что вы отправляете отсюда, никому не доходит, и другие ваши устройства этого не видят.",
+ "Reconnect this device": "Переподключить это устройство",
+ "Your wallet asks for one signature. New messages arrive here again; earlier ones stay on your other devices.": "Кошелёк попросит одну подпись. Новые сообщения снова будут приходить сюда; прежние останутся на других ваших устройствах."
 }

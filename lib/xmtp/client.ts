@@ -63,7 +63,60 @@ export const messagingHealth = {
   stream: 'idle' as 'idle' | 'open' | 'closed' | 'failed',
   streamSince: 0,
   lastStreamMessageAt: 0,
+  /** This device's installation is no longer in its inbox (revoked by another device). */
+  installationRevoked: false,
 };
+
+/**
+ * A device whose XMTP installation was revoked (2 Dec 2026, production): the SDK keeps opening the
+ * same database, so the revoked installation runs on with no error, and nothing it sends reaches
+ * anyone, including the person's other devices. (XMTP forum: "Browser client reuses revoked
+ * installation after logout/re-login".) Signing out did not help. The fix is a new database file
+ * for this account on this device, which makes a new installation: `ledger_xmtp_dbgen_<address>`
+ * counts how many times this device started over, and the path changes only when it is > 0, so no
+ * other device or account is touched.
+ */
+const DB_GEN_KEY = (address: string) => `ledger_xmtp_dbgen_${address.toLowerCase()}`;
+export function dbGeneration(address: string): number {
+  try { const n = Number(localStorage.getItem(DB_GEN_KEY(address))); return Number.isInteger(n) && n > 0 ? n : 0; } catch { return 0; }
+}
+export function dbPathFor(env: string, address: string, gen: number): string | undefined {
+  return gen > 0 ? `xmtp-${env}-${address.toLowerCase()}-g${gen}.db3` : undefined;
+}
+
+export const REVOKED_EVENT = 'hl:xmtp-installation-revoked';
+
+/** Is this tab's installation still in its inbox? Marks it and tells the page when it is not. */
+export async function checkInstallationActive(client: any): Promise<boolean | null> {
+  try {
+    const state: any = await client?.preferences?.inboxState?.(true);
+    const ids: string[] = (state?.installations ?? []).map((i: any) => String(i?.id ?? '').toLowerCase().replace(/^0x/, '')).filter(Boolean);
+    const mine = String(client?.installationId ?? '').toLowerCase().replace(/^0x/, '');
+    if (!mine || ids.length === 0) return null; // nothing to judge by
+    const active = ids.includes(mine);
+    if (!active && !messagingHealth.installationRevoked) {
+      messagingHealth.installationRevoked = true;
+      reportDelivery('installation_revoked', new Error('this installation is not in its inbox'));
+      try { window.dispatchEvent(new CustomEvent(REVOKED_EVENT)); } catch { /* no window */ }
+    }
+    if (active) messagingHealth.installationRevoked = false;
+    return active;
+  } catch { return null; }
+}
+
+/**
+ * Start this device over with a new installation: next start opens a new database file. The page
+ * reloads after this; the person signs once with their wallet, and their other open devices add the
+ * new installation to every conversation (the `devices` announcement and cover()).
+ */
+export function reconnectThisDevice(address: string): void {
+  const a = address.toLowerCase();
+  try { localStorage.setItem(DB_GEN_KEY(a), String(dbGeneration(a) + 1)); } catch { /* storage blocked */ }
+  const c: any = clientRegistry.get(a);
+  destroyXMTPClient(a);
+  try { c?.close?.(); } catch { /* already closed */ }
+  messagingHealth.installationRevoked = false;
+}
 const markStream = (state: typeof messagingHealth.stream) => { messagingHealth.stream = state; messagingHealth.streamSince = Date.now(); };
 
 /** The XMTP client this tab is running, if any (one account per tab). */
@@ -495,10 +548,12 @@ async function createXMTPClient(address: string, wagmiSigner: XmtpWalletSigner, 
       diag('client_create_resumed', {});
     } else {
       const gen = clientGeneration.get(address) ?? 0;
+      const dbPath = dbPathFor(String(XMTP_ENV), address, dbGeneration(address));
       const started: Promise<Client> = Client.create(signer as any, {
         env: XMTP_ENV,
         codecs: [],
         dbEncryptionKey,
+        ...(dbPath ? { dbPath } : {}),
         appVersion: 'LedgerNetwork-Privacy-Node/1.0.0-obfuscated',
         // The SDK logs every MLS step at "info": thousands of console lines per
         // session, each one work for the main thread. Warnings and errors only.
@@ -560,12 +615,20 @@ async function createXMTPClient(address: string, wagmiSigner: XmtpWalletSigner, 
 
   // Warm up the inboxId → address cache in the background
   warmInboxIdCache(client).catch(() => {});
+  // Revoked by another device? Checked now and every 10 minutes while this client is the active one.
+  void checkInstallationActive(client);
+  if (typeof window !== 'undefined') {
+    const timer = setInterval(() => {
+      if (clientRegistry.get(address) !== client) { clearInterval(timer); return; }
+      void checkInstallationActive(client);
+    }, 10 * 60_000);
+  }
 
   return client;
 }
 
 /** How many of the newest installations survive an automatic cleanup. */
-export const KEEP_RECENT_INSTALLATIONS = 4;
+export const KEEP_RECENT_INSTALLATIONS = 6;
 
 /**
  * Pick which installations to revoke when the inbox is at XMTP's 10-device
@@ -575,7 +638,9 @@ export const KEEP_RECENT_INSTALLATIONS = 4;
  * phone, signing in on a new browser then signed the PC and the phone out of
  * XMTP as well, which is the opposite of a multi-device messenger. Stale
  * installations (cleared browser data, old tabs) are the oldest, so keeping
- * the newest few keeps the devices actually in use.
+ * the newest few keeps the devices actually in use. Six since 2 Dec 2026: with four, a phone in
+ * daily use was revoked after a few new browser sessions on the computer, and kept running without
+ * knowing it (checkInstallationActive now catches that case).
  */
 export function selectInstallationsToRevoke(
   installations: Array<{ bytes: Uint8Array; clientTimestampNs?: bigint }>,
