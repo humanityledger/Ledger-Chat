@@ -40,6 +40,8 @@ Nada de esto incluye direcciones, ids ni contenido: el JSON lleva solo tiempos y
 | V10 | Cerrar la pestaña del nuevo 2 s después de V1 y volver a abrir | Se completa sin repetir el QR; `full` aparece |
 | V11 | (2 dic. 2026) Con el antiguo abierto **en segundo plano** y SSE activo, abrir en el nuevo una comunidad MLS en la que solo esté esta persona | "Canal cifrado: aún no añadido" desaparece en < 10 s; un post escrito en espera sale solo. Anotar el tiempo del vídeo |
 | V12 | Repetir V11 con el antiguo cerrado durante 1 min y abrirlo después | A los 45 s se ve la explicación de R2; al abrir el antiguo, el nuevo entra en < 10 s |
+| V13 | Durante V12, modo avión 30 s en el nuevo | La tarjeta pasa a "No tienes conexión…"; al volver la red vuelve a avisar sola y, con el antiguo abierto, entra en < 10 s |
+| V14 | En el nuevo, justo después de V1 | Sobre la lista de chats: "Preparando este dispositivo: abriendo tus N chats…" y luego "Tus chats ya están en este dispositivo…" durante 12 s; nunca se queda en "abriendo" |
 
 ## 4. Qué se ve en la consola y cómo confirmarlo
 

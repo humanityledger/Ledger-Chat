@@ -18,7 +18,8 @@ Estado: 2 de diciembre de 2026. Para qué y por qué: `docs/architecture/MULTI_D
 3. `useOwnDevicesCoverage` → `DeviceSyncService`:
    - `bootstrap(peers)`: un DM con cada contacto de `/api/chat/contacts`; XMTP lo une al DM existente y la lista de chats aparece.
    - `cover()`: cada 20 s mientras falte algo y cada 2 min en reposo. Añade mis otras instalaciones a cada grupo y manda una señal oculta a los DM.
-   - Tras su primer `cover()`, una sola vez por instalación, el dispositivo nuevo llama a `POST /api/chat/devices/announce` (sin cuerpo). El servidor manda el evento `devices` a la misma cuenta y a nadie más.
+   - Al arrancar, antes de abrir sus chats y una sola vez por instalación, el dispositivo nuevo llama a `POST /api/chat/devices/announce` (sin cuerpo). El servidor manda el evento `devices` a la misma cuenta y a nadie más. Si el servidor no responde, se repite en la siguiente vuelta.
+   - Mientras `bootstrap` abre los chats, la lista de chats lo dice (`SyncStatusStrip`, `lib/sync/device-setup.ts`): "abriendo tus N chats", luego "tus chats ya están aquí" durante 12 s, o "algunos no se han podido abrir" (reintento cada ~1 min). Con el SDK 5.2 el texto dice que los mensajes anteriores se quedan en los otros dispositivos (R1); solo con historial nativo activo dice que llegan.
    - `startHistory()`: solo con `NEXT_PUBLIC_XMTP_NATIVE_HISTORY_SYNC=1` y un SDK con `sendSyncRequest`. Pide el historial una vez y procesa el archivo.
 4. Los dispositivos antiguos abiertos ejecutan `cover()` en cuanto oyen `devices`, también en una pestaña en segundo plano, y repiten a los 4 s y a los 12 s (`BURST_MS`, por si el key package del nuevo tarda en verse). Sin SSE, lo descubren por el canal device-sync (`runtime.ts`, `consumeDiscovery`): cada ~10 s en una pestaña visible y cada 2–3 min en segundo plano.
 5. La wallet abre su PXE con la misma raíz y redescubre las notas desde la cadena.
@@ -52,21 +53,36 @@ Qué ve la persona: "Canal cifrado: aún no añadido" y, si escribe, "Esperando 
 
 | Paso | Quién | Qué pasa | Código |
 |---|---|---|---|
-| 1 | Dispositivo que espera | No encuentra el grupo, pasa a `waiting` y avisa `POST /api/chat/communities/welcome-queue`, como mucho cada 8 s | `CommunityReader.tsx` (`signalWaiting`) |
+| 1 | Dispositivo que espera | Si nunca tuvo este canal y no está en su base local, avisa **antes** de las sincronizaciones lentas (hasta 12 s); luego pasa a `waiting`. Avisa `POST /api/chat/communities/welcome-queue` como mucho cada 8 s; si el servidor no lo acepta (429, 5xx, sin red), lo repite en la siguiente comprobación | `CommunityReader.tsx` (`signalWaiting`, `hl.comm.seen.v1.*`) |
 | 2 | Servidor | Guarda (comunidad, cuenta, hora) en Redis 10 min y manda `welcome` a **la propia cuenta** y a los miembros, como mucho cada 20 s por (comunidad, cuenta) | `welcome-queue/route.ts` (`EVENT_EVERY_MS`) |
-| 3 | Otros dispositivos de la persona y miembros abiertos | El welcomer oye `welcome` y sincroniza **solo esa comunidad** (sin recorrer la lista): añade la cartera si falta y las instalaciones nuevas de los miembros, y manda la cápsula de historial | `useCommunityWelcomer.ts`, `syncCommunitiesMlsMembership` (modo dirigido) |
-| 4 | Dispositivo que espera | Recibe el welcome por `streamGroups` y lee el canal al momento; el sondeo (3 s el primer minuto, luego 8 s) solo es red de seguridad. Lo escrito en espera sale enseguida | `CommunityReader.tsx` (`JOIN_POLL_*`) |
+| 3 | Otros dispositivos de la persona y miembros abiertos | El welcomer oye `welcome` y sincroniza **solo esa comunidad** (sin recorrer la lista): añade la cartera si falta y las instalaciones nuevas de los miembros, y manda la cápsula de historial. Un aviso que llega en mitad de una vuelta no se pierde: la vuelta se repite al terminar | `useCommunityWelcomer.ts`, `syncCommunitiesMlsMembership` (modo dirigido) |
+| 4 | Dispositivo que espera | Recibe el welcome por `streamGroups` y lee el canal al momento; el sondeo (3 s el primer minuto, luego 8 s) solo es red de seguridad. Al volver la red o la pestaña, vuelve a avisar y a mirar en el acto. Lo escrito en espera sale enseguida y un aviso lo confirma | `CommunityReader.tsx` (`JOIN_POLL_*`) |
+
+Lo que ve la persona sale de `lib/communities/join-status.ts`, solo con hechos de este dispositivo:
+
+| Estado | Cuándo | Qué dice |
+|---|---|---|
+| `offline` | Sin red | Que entra al volver la conexión; sus posts esperan aquí |
+| `starting` | XMTP aún no ha arrancado | Que tarda unos segundos |
+| `asking` | Aviso en camino | Que se pide a sus otros dispositivos y a los miembros |
+| `retrying` | El servidor no aceptó el aviso | El motivo (demasiadas peticiones, error, no es miembro) y que se repite |
+| `waiting` | Aviso aceptado, < 45 s | Que suele tardar segundos si otro dispositivo suyo o un miembro está abierto |
+| `blocked` | ≥ 45 s | R2: solo un dispositivo que ya está en el canal puede añadir este; qué hacer; que no hace falta nada más aquí |
+
+Cada post en espera dice lo mismo que la tarjeta ("esperando conexión", "esperando a que uno de tus dispositivos o un miembro abra Ledger Chat"…) y pide no cerrar la pestaña: los posts en espera viven solo en esa pestaña.
 
 Tiempos esperados según el código (no son mediciones; las mediciones salen de `join_*`):
 
 | Situación | Antes | Ahora |
 |---|---|---|
-| Otro dispositivo propio abierto, SSE activo | Hasta 5 min (la cuenta que esperaba no recibía su propio `welcome`) | Unos segundos: evento + una sincronización + el commit |
+| Otro dispositivo propio abierto, SSE activo | Hasta 5 min (la cuenta que esperaba no recibía su propio `welcome`) | Unos segundos: evento + una sincronización + el commit. En un dispositivo nuevo, el aviso sale hasta 12 s antes (antes de las sincronizaciones lentas) |
 | Otro miembro abierto, SSE activo | Segundos, después de sincronizar todas sus comunidades | Segundos: solo la comunidad que espera |
 | Sin SSE (`NEXT_PUBLIC_EVENTS_SSE` apagado) | ≤ 20 s hasta el primer sondeo del welcomer | Igual: ≤ 20 s y, una vez que sabe que alguien espera, cada 4 s |
 | Nadie que pueda añadirlo está abierto (R2) | Espera sin explicación | Igual de bloqueado, pero a los 45 s la pantalla dice qué hacer: abrir Ledger Chat en otro dispositivo propio o pedírselo a un miembro. A los 2 min se cuenta `join_stuck` |
 
-Telemetría: `join_<tramo>` (desde el primer "aún no añadido" hasta poder leer y escribir) y `join_stuck`, en `/api/status/alpha` → `sync.communityJoin` y `sync.counts`. Ningún id, dirección ni contenido.
+Telemetría: `join_<tramo>` (desde el primer "aún no añadido" hasta poder leer y escribir), `join_stuck` (2 min), `join_ask_failed` (el servidor no aceptó el aviso), `devices_announced` y `devices_heard` (comparar: pocos `heard` por cada `announced` = los otros dispositivos rara vez están abiertos), en `/api/status/alpha` → `sync.communityJoin` y `sync.counts`. Ningún id, dirección ni contenido.
+
+Límites que quedan: R2 (nadie que pueda añadirlo abierto) y que los posts escritos en espera viven solo en la pestaña (se avisa antes de cerrarla). Un "listo" de un dispositivo borra la entrada de la cola de la cuenta entera: otro dispositivo de la misma persona que siga esperando vuelve a avisar en ≤ 8 s.
 
 Diagnóstico de "se queda en aún no añadido":
 1. ¿Hay algún dispositivo propio o de un miembro con Ledger Chat abierto? Si no, es R2: no hay nada que hacer desde este dispositivo.
@@ -82,6 +98,7 @@ Diagnóstico de "se queda en aún no añadido":
 | Stream de eventos | `test/unit/events/event-channel.test.ts` |
 | Telemetría | `device-sync-service.test.ts` (lista de códigos), `test/unit/sync/aztec-boundary.test.ts` |
 | Unirse a un canal de comunidad, `devices`, `welcome` a la propia cuenta | `test/unit/sync/community-join-latency.test.ts`, `test/unit/communities/access-guaranteed.test.ts` |
+| Estados de la interfaz (tarjeta de acceso, posts en espera, franja de la lista de chats) | `test/unit/sync/launch-sync-ui.test.ts` |
 | Cualquier import nuevo en sync o eventos | `aztec-boundary.test.ts` (no puede importar Aztec) |
 
 ## 8. Sonda de latencia entre dos dispositivos (B4)
