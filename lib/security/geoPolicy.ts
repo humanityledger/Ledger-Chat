@@ -59,3 +59,34 @@ export function isCountryRestricted(
   if (!code) return false;
   return resolveRestrictedCountries(raw).includes(code);
 }
+
+/**
+ * Paths a visitor from a restricted country may still open (SEG-H1, 2 Dec 2026): what explains the
+ * service and the law (landing, legal, docs, company, security, status pages), static files, health
+ * and public read-only aggregates, and server-to-server webhooks. Everything else, including sign-in
+ * (/connect, /api/siwe/, /api/auth/, /api/personhood/, /api/g8/humangate/), the chat (/chat) and
+ * every account or payment API, answers 451. Before this, the geofence ran after the public-path
+ * shortcut, so every public path, sign-in and the chat included, skipped it.
+ */
+const GEO_EXEMPT_EXACT = new Set([
+  '/', '/docs', '/developers', '/status', '/changelog', '/blog', '/contact', '/company', '/privacy',
+  '/terms', '/legal', '/whitepaper', '/security', '/security/audits', '/trust', '/network/status',
+  '/protocol', '/record', '/brief', '/opengraph-image', '/manifest.json', '/manifest.webmanifest',
+  '/sw.js', '/ledger-sw.js', '/llms.txt', '/favicon.ico', '/robots.txt', '/sitemap.xml', '/api/ping',
+]);
+const GEO_EXEMPT_PREFIXES = [
+  '/_next/', '/legal/', '/docs/', '/blog/', '/company/', '/fonts/', '/images/', '/icons/', '/static/',
+  '/opengraph', '/lottie/', '/sounds/', '/api/webhooks/', '/api/health', '/api/status', '/api/protocol/',
+  '/api/stats/', '/api/metrics/', '/api/security/integrity', '/api/xmtp/jwks',
+];
+
+export function isGeoExemptPath(pathname: string): boolean {
+  if (GEO_EXEMPT_EXACT.has(pathname)) return true;
+  return GEO_EXEMPT_PREFIXES.some((p) => pathname === p.replace(/\/$/, '') || pathname.startsWith(p));
+}
+
+/** The visitor's country as the edge reports it (Vercel or Cloudflare), upper case, or ''. */
+export function edgeCountry(headers: { get(name: string): string | null }): string {
+  return (headers.get('x-vercel-ip-country') || headers.get('cf-ipcountry') || '').trim().toUpperCase();
+}
+
