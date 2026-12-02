@@ -61,6 +61,8 @@ import { useLedgerChatPresence } from '@/hooks/useLedgerChatPresence';
 import { useBackLayer } from '@/hooks/useMobileBackStack';
 import { useCommunityWelcomer } from '@/hooks/useCommunityWelcomer';
 import { useOwnDevicesCoverage } from '@/hooks/useOwnDevicesCoverage';
+import { useUserEvents } from '@/hooks/useUserEvents';
+import { pacedWhileLive, userEvents } from '@/lib/events/client';
 import { PrivateNotesRow, PrivateNotesView } from '@/components/chat/PrivateNotesView';
 import { CameraIcon, MicIcon, PlusIcon as ComposerPlusIcon, StickerIcon } from '@/components/chat/ComposerIcons';
 import { useCompactLayout } from '@/lib/layout/mobileViewport';
@@ -1438,6 +1440,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   useCommunityWelcomer(client, address);
   // A new phone or computer of this person joins every conversation this device holds (1 Dec 2026).
   useOwnDevicesCoverage(client);
+  // Phase 3 (NEXT_PUBLIC_EVENTS_SSE): one server event stream per tab replaces the background polls.
+  useUserEvents(address, {
+    settings: () => { if (address) pxeEngine.refresh(address, { force: true }).catch(() => {}); },
+  });
   const compactLayout = useCompactLayout();
   // Private Notes: a local, encrypted chat with yourself, pinned first in Chats. It is never an
   // activePeer, so no XMTP lookup, profile fetch or receipt can ever be made for it.
@@ -1661,13 +1667,18 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           })
           .catch(() => {});
       };
-      const onVis = () => { if (document.visibilityState === 'visible') pollRequests(); };
-      pollRequests();
+      const inbox = pacedWhileLive(pollRequests, 'inbox');
+      const onVis = () => { if (document.visibilityState === 'visible') inbox.now(); };
+      inbox.now();
       document.addEventListener('visibilitychange', onVis);
+      const offInbox = userEvents.on('inbox', inbox.now);
+      const offContacts = userEvents.on('contacts', inbox.now);
       const jitterMs = 60000 + Math.floor(Math.random() * 10000); // 2 Dec 2026: ~60 s (was ~30 s), scale
-      const interval = setInterval(pollRequests, jitterMs);
+      const interval = setInterval(inbox.poll, jitterMs); // phase 3: every 10 min while the event stream is live
       return () => {
         clearInterval(interval);
+        offInbox();
+        offContacts();
         document.removeEventListener('visibilitychange', onVis);
       };
     }
@@ -7436,13 +7447,16 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         }
       } catch (e) {}
     };
-    fetchFriendRequests();
-    const stopReqPoll = every(60_000, fetchFriendRequests); // 2 Dec 2026: 60 s (was 30 s), scale
+    const friendRequests = pacedWhileLive(fetchFriendRequests, 'contacts');
+    friendRequests.now();
+    const offReqEvent = userEvents.on('contacts', friendRequests.now);
+    const stopReqPoll = every(60_000, friendRequests.poll); // 2 Dec 2026: 60 s (was 30 s); phase 3: 10 min while live
 
     return () => {
       cancelled = true;
       clearInterval(pollId);
       stopReqPoll();
+      offReqEvent();
     };
   }, [client, activePeer, address]);
 

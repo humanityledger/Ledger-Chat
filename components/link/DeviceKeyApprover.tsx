@@ -21,6 +21,8 @@ import { getSelfLink } from '@/lib/link/channel';
 import { isPasskeySession } from '@/lib/g8/passkeyAccount';
 import { useT } from '@/lib/i18n/client';
 import { loadLocalIdentity } from '@/lib/personhood/identity-local';
+import { userEvents } from '@/lib/events/client';
+import { LIVE_FALLBACK_MS } from '@/lib/events/config';
 
 interface Req { id: string; pub: string; label: string; at: number; via?: 'zkpassport' | 'invite' }
 
@@ -91,7 +93,8 @@ export function DeviceKeyApprover({ wallet }: { wallet?: string | null }) {
     let last = 0;
     const paced = () => {
       const since = Date.now() - last;
-      const want = Date.now() - started < POLL_FAST_FOR_MS ? POLL_MS : document.visibilityState === 'visible' ? POLL_VISIBLE_MS : POLL_HIDDEN_MS;
+      // Phase 3: with the event stream live, a new request arrives as an event; this is the safety net.
+      const want = userEvents.isLive() ? LIVE_FALLBACK_MS.devkey : Date.now() - started < POLL_FAST_FOR_MS ? POLL_MS : document.visibilityState === 'visible' ? POLL_VISIBLE_MS : POLL_HIDDEN_MS;
       if (since + 50 < want) return;
       last = Date.now();
       void tick();
@@ -103,7 +106,8 @@ export function DeviceKeyApprover({ wallet }: { wallet?: string | null }) {
     const onPoke = () => { last = Date.now(); void tick(); };
     document.addEventListener('visibilitychange', onVis);
     window.addEventListener(DEVKEY_POLL_EVENT, onPoke);
-    return () => { stop = true; clearInterval(iv); document.removeEventListener('visibilitychange', onVis); window.removeEventListener(DEVKEY_POLL_EVENT, onPoke); };
+    const offEvent = userEvents.on('devkey', onPoke);
+    return () => { stop = true; clearInterval(iv); offEvent(); document.removeEventListener('visibilitychange', onVis); window.removeEventListener(DEVKEY_POLL_EVENT, onPoke); };
   }, [active, current]);
 
   const post = (body: unknown) => fetch('/api/auth/device-key/approve', {

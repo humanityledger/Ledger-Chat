@@ -17,6 +17,8 @@
 import { useEffect } from 'react';
 import { syncCommunitiesMlsMembership } from '@/lib/communities/mls';
 import { communitiesToWelcome } from '@/lib/communities/waiting-here';
+import { userEvents } from '@/lib/events/client';
+import { LIVE_FALLBACK_MS } from '@/lib/events/config';
 
 const EVERY_MS = 20_000; // 2 Dec 2026: was 12 s; idle polls are a Redis read, 4 s while someone waits
 const HIDDEN_EVERY_MS = 60_000;
@@ -36,7 +38,8 @@ export function useCommunityWelcomer(client: unknown, address: string | null | u
     const schedule = () => {
       if (stopped) return;
       if (timer) clearTimeout(timer);
-      const ms = someoneWaiting ? (hiddenNow() ? WAITING_HIDDEN_EVERY_MS : WAITING_EVERY_MS) : EVERY_MS;
+      // Phase 3: idle and with the event stream live, a newcomer arrives as an event.
+      const ms = someoneWaiting ? (hiddenNow() ? WAITING_HIDDEN_EVERY_MS : WAITING_EVERY_MS) : userEvents.isLive() ? LIVE_FALLBACK_MS.welcome : EVERY_MS;
       timer = setTimeout(() => { void tick(); }, ms);
     };
     const tick = async () => {
@@ -65,12 +68,14 @@ export function useCommunityWelcomer(client: unknown, address: string | null | u
     const onWake = () => { void tick(); };
     document.addEventListener('visibilitychange', onWake);
     window.addEventListener('online', onWake);
+    const offEvent = userEvents.on('welcome', onWake);
     void tick();
     return () => {
       stopped = true;
       if (timer) clearTimeout(timer);
       document.removeEventListener('visibilitychange', onWake);
       window.removeEventListener('online', onWake);
+      offEvent();
     };
   }, [client, address]);
 }

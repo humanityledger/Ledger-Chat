@@ -24,6 +24,8 @@ import { sanitizeSyncedSettings } from '@/lib/settings/sanitize';
  * в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
  */
 import { DEFAULT_PXE_SETTINGS, type LedgerProtocolSettings } from '@/lib/settings/schema';
+import { userEvents } from '@/lib/events/client';
+import { LIVE_FALLBACK_MS } from '@/lib/events/config';
 
 /** The server copy of the settings is read at most this often from the background poll. */
 export const SettingsEngine_REFRESH_MIN_MS = 30_000;
@@ -222,7 +224,9 @@ class SettingsEnginePXE {
     // Settings also converge through the XMTP device-sync channel within seconds, so the server
     // copy is read at most every 30 s, unless the tab just came back (force).
     const lastAt = this.lastRefreshAt.get(k) ?? 0;
-    if (!opts.force && !this.dirtyAccounts.has(k) && Date.now() - lastAt < SettingsEngine_REFRESH_MIN_MS) return null;
+    // Phase 3: with the event stream live, another device's write arrives as an event (force).
+    const minGap = userEvents.isLive() ? LIVE_FALLBACK_MS.settings : SettingsEngine_REFRESH_MIN_MS;
+    if (!opts.force && !this.dirtyAccounts.has(k) && Date.now() - lastAt < minGap) return null;
     this.lastRefreshAt.set(k, Date.now());
     if (this.dirtyAccounts.has(k)) {
       await this.pushServer(k, this.cache[k]);

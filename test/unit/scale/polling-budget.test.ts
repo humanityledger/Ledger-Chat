@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
+import { LIVE_FALLBACK_MS, ROTATE_MS } from '@/lib/events/config';
 
 const read = (f: string) => fs.readFileSync(f, 'utf8');
 const num = (src: string, re: RegExp) => { const m = src.match(re); if (!m) throw new Error(`not found: ${re}`); return Number(m[1].replace(/_/g, '')); };
@@ -16,7 +17,7 @@ describe('polling budget for 200k open tabs', () => {
     settings: num(read('lib/wallet/SettingsEnginePXE.ts'), /export const SettingsEngine_REFRESH_MIN_MS = ([\d_]+);/),
     welcomer: num(read('hooks/useCommunityWelcomer.ts'), /const EVERY_MS = ([\d_]+);/),
     presence: num(read('hooks/useLedgerChatPresence.ts'), /const HEARTBEAT_INTERVAL_MS = ([\d_]+);/),
-    contactRequests: num(chat, /const stopReqPoll = every\(([\d_]+), fetchFriendRequests\)/),
+    contactRequests: num(chat, /const stopReqPoll = every\(([\d_]+), friendRequests\.poll\)/),
     notifications: num(chat, /const jitterMs = (\d+) \+ Math\.floor/),
   };
 
@@ -32,6 +33,19 @@ describe('polling budget for 200k open tabs', () => {
   it('these timers stay under 0.2 requests per second per visible tab (40k/s at 200k tabs)', () => {
     const rps = Object.values(periods).reduce((s, ms) => s + 1000 / ms, 0);
     expect(rps).toBeLessThan(0.2);
+  });
+
+  it('phase 3: with the event stream live, a visible tab stays under 0.06 requests per second', () => {
+    // presence keeps its heartbeat (it also reads the peer's presence); the rest run as a safety net,
+    // plus one reconnect per stream rotation.
+    const live = 1000 / periods.presence
+      + Object.values(LIVE_FALLBACK_MS).reduce((s, ms) => s + 1000 / ms, 0)
+      + 1000 / (ROTATE_MS * 0.8);
+    expect(live).toBeLessThan(0.06);
+    for (const f of ['components/link/DeviceKeyApprover.tsx', 'lib/wallet/SettingsEnginePXE.ts', 'hooks/useCommunityWelcomer.ts']) {
+      expect(read(f)).toMatch(/userEvents\.isLive\(\) \? LIVE_FALLBACK_MS\./);
+    }
+    expect(chat).toContain('setInterval(inbox.poll, jitterMs)');
   });
 
   it('presence still shows "online" between two beats', () => {
