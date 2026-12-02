@@ -12,6 +12,7 @@
  */
 import fs from 'node:fs';
 import { budget } from './budget.mjs';
+import { fileURLToPath } from 'node:url';
 
 export function offlineChecks({ base, sessions, tabs, mode }) {
   const out = [];
@@ -57,7 +58,13 @@ async function onlineChecks({ base, session, mode }) {
   return out;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Entry check that also works on Windows ("D:\\…" in argv, "file:///D:/…" in import.meta.url).
+const isMain = (() => {
+  try { return fs.realpathSync(process.argv[1] ?? '') === fs.realpathSync(fileURLToPath(import.meta.url)); }
+  catch { return false; }
+})();
+
+if (isMain) {
   const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
   const base = String(arg('--base', '')).replace(/\/+$/, '');
   const tabs = Number(arg('--tabs', 40000));
