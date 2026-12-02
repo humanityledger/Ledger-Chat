@@ -29,7 +29,8 @@
 
 import { useEffect } from 'react';
 import { createDeviceSyncService, reportSyncCode } from '@/lib/sync/device-sync-service';
-import { normInstallation } from '@/lib/xmtp/own-installations';
+import { isBootstrapDone, lastBootstrapResult, normInstallation } from '@/lib/xmtp/own-installations';
+import { setDeviceSetup } from '@/lib/sync/device-setup';
 import { userEvents } from '@/lib/events/client';
 
 export const FIRST_MS = 2_000;
@@ -76,18 +77,31 @@ export function useOwnDevicesCoverage(client: unknown): void {
         if (!res.ok) return;
         const d = await res.json().catch(() => ({}));
         const peers: string[] = Array.isArray(d?.peers) ? d.peers.map((p: unknown) => String(p)) : [];
-        if (peers.length) await sync.bootstrap(peers);
+        if (!peers.length) return;
+        // A new installation: the chat list says what is happening (lib/sync/device-setup.ts).
+        const fresh = !isBootstrapDone(client);
+        if (fresh) setDeviceSetup({ phase: 'opening', total: peers.length, opened: 0, history: sync.historyActive() });
+        try {
+          await sync.bootstrap(peers);
+        } finally {
+          // Never left on "opening": a run that threw counts as partial and is tried again.
+          const r = lastBootstrapResult();
+          if (fresh) setDeviceSetup(r ? { phase: r.failed ? 'partial' : 'ready', total: r.partners, opened: r.created } : { phase: 'partial' });
+        }
       } catch { /* next run */ }
     };
     const run = async () => {
       if (stopped) return;
       if (typeof navigator !== 'undefined' && navigator.onLine === false) { schedule(BUSY_EVERY_MS); return; }
       try {
+        // Announce first (2 Dec 2026): the person's other devices start adding this one while this one
+        // is still opening its chats. Before, the announcement waited for bootstrap and the first cover.
+        void announceThisDevice(client, kv, fetch);
         await boot();
         if (!stopHistory) stopHistory = sync.startHistory();
         const r = await sync.cover();
-        busy = r.missing > 0 || r.waiting > 0;
-        void announceThisDevice(client, kv, fetch);
+        // A new device whose chats did not all open checks again in 20 s (bootstrap itself retries each minute).
+        busy = r.missing > 0 || r.waiting > 0 || (lastBootstrapResult()?.failed ?? 0) > 0;
       } catch { busy = true; }
       const next = burst.shift();
       if (next !== undefined) { schedule(next); return; }
@@ -96,7 +110,7 @@ export function useOwnDevicesCoverage(client: unknown): void {
     schedule(FIRST_MS);
     const onWake = () => { if (visible()) schedule(0); };
     // Another device of this account connected: check now, also in a background tab (one lookup).
-    const onDevice = () => { burst = [...BURST_MS.slice(1)]; schedule(BURST_MS[0]); };
+    const onDevice = () => { reportSyncCode('devices_heard'); burst = [...BURST_MS.slice(1)]; schedule(BURST_MS[0]); };
     const offDevices = userEvents.on('devices', onDevice);
     document.addEventListener('visibilitychange', onWake);
     window.addEventListener('online', onWake);

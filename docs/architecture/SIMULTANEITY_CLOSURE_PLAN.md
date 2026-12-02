@@ -114,8 +114,8 @@ Sondeos: `live` → seguridad cada 5–10 min (`LIVE_FALLBACK_MS`); cualquier ot
 | Historial | `sdk_native`, `history_sent`, `history_pulled`, `history_none`, `history_failed`, `history_unsupported` | `sync.counts` |
 | Instalaciones | `installations_revoked` | `sync.counts` |
 | SSE | `events_live`, `events_fallback`, `[hl-sync] events-*` | `sync.counts` |
-| Canal de comunidad (2 dic.) | `join_<tramo>`, `join_stuck` | `sync.communityJoin`, `sync.counts` |
-| Dispositivo anunciado | `devices_announced` | `sync.counts` |
+| Canal de comunidad (2 dic.) | `join_<tramo>`, `join_stuck`, `join_ask_failed` | `sync.communityJoin`, `sync.counts` |
+| Dispositivo anunciado / oído | `devices_announced`, `devices_heard` | `sync.counts` |
 | Pagos | `failed_spent_elsewhere` y el resto de motivos | `payments.failedByReason` |
 | Exacto, solo local | `__hlSyncTimings`, `hlSyncProbe` (modo de depuración) | Evidencia B4 |
 

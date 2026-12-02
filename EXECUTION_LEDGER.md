@@ -112,3 +112,10 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Public copy: the landing, security page, join page, guide and /connect phone said community posts are stored on our server; since 24 Nov 2026 new communities are MLS. Claims register now reads the operator switch (`COMMUNITY_MLS_NEW` / `COMMUNITY_LEGACY_READONLY`) and every sentence scopes the claim to communities created since that date. lib/docs/pages/legal.ts not touched (OD-8): flagged for counsel.
 - Docs: HOW_SYNC_WORKS §6 (join path, timings, diagnosis), TWO_DEVICE_VALIDATION V11–V12, SIMULTANEITY_CLOSURE_PLAN R2 + telemetry, MULTI_DEVICE_INTEGRATION flows.
 - Tests: test/unit/sync/community-join-latency.test.ts (8). Verified with a vitest stand-in on Linux (no node_modules here); run `npx tsc --noEmit`, `npx eslint` and `npx vitest run` in CI / Windows.
+
+## 2 Dec 2026 (2) — Launch hardening: join path, UI states, worst cases (claude/launch-sync-hardening)
+- Fixed the two unit tests #384 broke on main (r17 guard read a comment as a write; event-channel producers).
+- Join path: a device that never held a channel asks before the slow syncs (up to 12 s earlier); a request the server did not take is retried at the next look; reconnect and tab return ask and look at once; a welcome heard during a welcomer run re-runs it; a new device announces itself before opening its chats.
+- UI: lib/communities/join-status.ts drives the access card and every waiting post (offline, starting, asking, retrying with the reason, waiting, R2 after 45 s); a confirmation when the device joins; chat-list strip (components/chat/SyncStatusStrip.tsx) for offline, back online and a new device opening its chats (never left on "opening"; says R1 honestly).
+- Telemetry: devices_heard, join_ask_failed. es/de/ru/zh.
+- Tests: test/unit/sync/launch-sync-ui.test.ts (11). Verified with the vitest stand-in on Linux; CI runs tsc, ESLint and vitest.

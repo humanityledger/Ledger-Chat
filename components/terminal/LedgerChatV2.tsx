@@ -129,6 +129,7 @@ import { agreementMessageKind, agreementPreview, isAgreementMessage } from '@/li
 import { PAY_REQUEST_EVENT, isPayPrefill, type PayPrefill } from '@/lib/payments/request-draft';
 import { AZTEC_WALLET_CONFIG, networkLabel } from '@/lib/aztec/wallet/config';
 import { AlphaNetworkBanner } from '@/components/zk/AlphaNetworkBanner';
+import { SyncStatusStrip } from '@/components/chat/SyncStatusStrip';
 import { attachmentPreview, isAttachmentMessage, parseAttachmentMessage } from '@/lib/chat/remote-attachment';
 import { formatBytes, parseLargeFileMessage } from '@/lib/chat/large-file';
 import { isRecordMessage, legacyPreview, parseLegacyMessage, parseRecordMessage, recordPreview } from '@/vendor/ledger-record/src/index';
@@ -8785,6 +8786,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           {/* ── CHATS TAB ── */}
           {sidebarTab === 'chats' && (
             <>
+              {/* Offline, back online, or a new device bringing its chats (2 Dec 2026). */}
+              <SyncStatusStrip />
               {conversations.length > 0 && archivedPeers.size > 0 && (
                 <button
                   onClick={() => setShowArchived(!showArchived)}

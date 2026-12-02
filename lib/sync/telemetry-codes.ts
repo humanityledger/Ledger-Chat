@@ -37,12 +37,16 @@ export const SYNC_TIMED_EVENTS = ['boot', 'full', 'join'] as const;
  *   installations_revoked — the inbox was at XMTP's installation limit and old ones were revoked;
  *   events_live / events_fallback — the server event channel (SSE) is connected / fell back to polling.
  *   join_stuck — a device has waited 2 minutes for a community channel (nobody who can add it is open);
- *   devices_announced — a device told the person's other devices that it connected (once per installation).
+ *   devices_announced — a device told the person's other devices that it connected (once per installation);
+ *   devices_heard — an open device heard that another device of the person connected (compare with
+ *                   devices_announced: a low ratio means the other devices are rarely open);
+ *   join_ask_failed — a waiting device's request (welcome-queue) was not taken: rate limit, server
+ *                     error or no network. Reported at most once per wait.
  */
 export const SYNC_PLAIN_CODES = [
   'cover_missing', 'cover_signal', 'history_sent', 'history_unsupported', 'history_failed',
   'history_pulled', 'history_none', 'sdk_native', 'installations_revoked', 'events_live', 'events_fallback',
-  'join_stuck', 'devices_announced',
+  'join_stuck', 'devices_announced', 'devices_heard', 'join_ask_failed',
 ] as const;
 
 export const SYNC_CODES: readonly string[] = [

@@ -31,6 +31,9 @@ export function useCommunityWelcomer(client: unknown, address: string | null | u
     if (!client || !address) return;
     let stopped = false;
     let busy = false;
+    // An event or wake-up that arrives during a run is not dropped: the run repeats once at its end
+    // (2 Dec 2026). Before, a 'welcome' heard mid-run waited for the next 4 s / 20 s tick.
+    let again = false;
     let lastRun = 0;
     let someoneWaiting = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -43,7 +46,8 @@ export function useCommunityWelcomer(client: unknown, address: string | null | u
       timer = setTimeout(() => { void tick(); }, ms);
     };
     const tick = async () => {
-      if (stopped || busy) return;
+      if (stopped) return;
+      if (busy) { again = true; return; }
       const hidden = hiddenNow();
       const minGap = someoneWaiting ? WAITING_HIDDEN_EVERY_MS : HIDDEN_EVERY_MS;
       if (hidden && Date.now() - lastRun < minGap) { schedule(); return; }
@@ -62,7 +66,8 @@ export function useCommunityWelcomer(client: unknown, address: string | null | u
         /* next tick */
       } finally {
         busy = false;
-        schedule();
+        if (again && !stopped) { again = false; lastRun = 0; void tick(); }
+        else schedule();
       }
     };
     const onWake = () => { void tick(); };

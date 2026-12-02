@@ -45,7 +45,7 @@ export interface Claim {
 
 /**
  * Communities on MLS (2 Dec 2026, corrected): since 24 November 2026 every new community is created
- * with an XMTP MLS group and `communityMls: true` (app/api/chat/communities/route.ts), and since
+ * with an XMTP MLS group, flagged on the community row at creation (app/api/chat/communities/route.ts), and since
  * 25 November the older ones are read-only (lib/communities/legacy.ts). The switch is the operator's:
  * COMMUNITY_MLS_NEW=off (or COMMUNITY_LEGACY_READONLY=off) goes back to server-stored communities,
  * and then every sentence below returns to "stored on our server". Before this change the register

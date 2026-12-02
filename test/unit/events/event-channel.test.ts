@@ -165,7 +165,9 @@ describe('producers', () => {
     expect(read('app/api/chat/contacts/request/route.ts')).toContain("await publishUserEvent([to, caller], 'contacts');");
     expect(read('app/api/chat/contacts/request/[action]/route.ts')).toContain("await publishUserEvent(caller, 'contacts');");
     expect(read('app/api/chat/settings/route.ts')).toContain("await publishUserEvent(auth.walletAddress, 'settings');");
-    expect(read('app/api/chat/communities/welcome-queue/route.ts')).toContain("publishUserEvent(who, 'welcome')");
+    // The waiting account hears it too: its own other devices are the ones most likely to add it (2 Dec 2026).
+    expect(read('app/api/chat/communities/welcome-queue/route.ts')).toContain("publishUserEvent([caller, ...who], 'welcome')");
+    expect(read('app/api/chat/devices/announce/route.ts')).toContain("await publishUserEvent(me, 'devices');");
     // a rejection stays silent for the requester
     expect(read('app/api/chat/contacts/request/[action]/route.ts')).not.toMatch(/REJECTED[\s\S]{0,200}request\.fromAddress\], 'contacts'/);
   });
