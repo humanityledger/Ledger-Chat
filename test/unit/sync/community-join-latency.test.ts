@@ -78,7 +78,7 @@ describe('community channel join: measured and explained on the waiting device',
     for (const c of ['join_lt2s', 'join_lt8s', 'join_ge120s', 'join_stuck', 'devices_announced']) expect(SYNC_CODES).toContain(c);
     expect(syncBucket(1_500)).toBe('lt2s');
     const r = read('components/communities/CommunityReader.tsx');
-    expect(r).toMatch(/reportSyncCode\(`join_\$\{syncBucket\(Date\.now\(\) - waitingSince\.current\)\}`\)/);
+    expect(r).toMatch(/const waited = Date\.now\(\) - waitingSince\.current;\s*reportSyncCode\(`join_\$\{syncBucket\(waited\)\}`\)/);
     expect(r).toMatch(/reportSyncCode\('join_stuck'\)/);
     expect(read('app/api/status/alpha/route.ts')).toMatch(/communityJoin: \{ p50: bucketPercentile\(syncCounts, 'join', 0\.5\)/);
   });

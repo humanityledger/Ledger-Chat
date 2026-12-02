@@ -52,6 +52,7 @@ import { followSuccessor, recreateOnMls } from '@/lib/communities/recreate';
 import { resolveInboxIdToAddress, streamGroupCreations } from '@/lib/xmtp/client';
 import { reportSyncCode } from '@/lib/sync/telemetry-report';
 import { syncBucket } from '@/lib/sync/telemetry-codes';
+import { askFailureOf, joinStatus, JOIN_HINT_MS, type AskFailure } from '@/lib/communities/join-status';
 import { GROUP_NOT_REACHABLE, resolveGroupForClient } from '@/lib/xmtp/groups';
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
@@ -85,7 +86,7 @@ export interface ReaderPost {
 /** Waiting for the channel: poll every 3 s for a minute, then 8 s; explain after 45 s; report after 2 min. */
 export const JOIN_POLL_FAST_MS = 3_000;
 export const JOIN_POLL_SLOW_MS = 8_000;
-export const JOIN_HINT_MS = 45_000;
+export { JOIN_HINT_MS };
 export const JOIN_STUCK_MS = 120_000;
 
 type Shown = ReaderPost & { state?: 'sending' | 'failed' | 'queued'; error?: string; unreachable?: boolean };
@@ -334,9 +335,14 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   // Tell online members (welcome-queue) that this device still waits for the encrypted channel;
   // at most every 8 s, and cleared once access arrives.
   const lastSignal = useRef(0);
+  const askFailReported = useRef(false);
   // What the access card shows, all of it measured on this device: when members' devices were
   // asked (the server took the request), and when this device last looked for the channel.
   const [askedAt, setAskedAt] = useState<number | null>(null);
+  // Why the server did not take the last request, if it did not (lib/communities/join-status.ts).
+  const [askFailure, setAskFailure] = useState<AskFailure>(null);
+  // Network state of this device: offline, nothing can arrive; on reconnect the wait resumes at once.
+  const [online, setOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine !== false);
   const [checkedAt, setCheckedAt] = useState<number | null>(null);
   const signalWaiting = useCallback(() => {
     const now = Date.now();
@@ -347,7 +353,17 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
       method: 'POST', credentials: 'include',
       headers: { ...headers, 'Content-Type': 'application/json' },
       body: JSON.stringify({ communityId }),
-    }).then((r) => { if (r?.ok) setAskedAt((a) => a ?? Date.now()); }).catch(() => null);
+    }).then((r) => {
+      const failure = askFailureOf(r?.status ?? null);
+      setAskFailure(failure);
+      if (failure && !askFailReported.current) { askFailReported.current = true; reportSyncCode('join_ask_failed'); }
+      if (!failure) setAskedAt((a) => a ?? Date.now());
+      else lastSignal.current = 0; // not taken: the next look asks again instead of waiting 8 s
+    }).catch(() => {
+      setAskFailure('network');
+      lastSignal.current = 0;
+      if (!askFailReported.current) { askFailReported.current = true; reportSyncCode('join_ask_failed'); }
+    });
   }, [f, headers, communityId]);
   const signalDone = useCallback(() => {
     markWaitingHere(communityId, false);
@@ -371,8 +387,14 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
       try {
         // Not in the group yet: a member who is online adds people who joined (lib/communities/mls.ts).
         // resolveGroupForClient syncs welcomes of unknown consent and matches the id case-insensitively.
+        // A device that has never held this channel asks at once, before the slow syncs below
+        // (up to 12 s): its other devices and members start adding it in parallel (2 Dec 2026).
+        const seenKey = `hl.comm.seen.v1.${mlsGroup.toLowerCase()}`;
+        const seenHere = (() => { try { return localStorage.getItem(seenKey) === '1'; } catch { return true; } })();
+        if (!seenHere && !(await Promise.resolve(xmtpClient.conversations?.getConversationById?.(mlsGroup)).catch(() => null))) signalWaiting();
         await xmtpClient.conversations?.sync?.().catch?.(() => {});
         const inGroup = await resolveGroupForClient(xmtpClient, mlsGroup).catch(() => null);
+        if (inGroup) { try { localStorage.setItem(seenKey, '1'); } catch { /* storage blocked */ } }
         if (openGroup.current !== mlsGroup) return;
         if (!inGroup) {
           setLoad((st) => (st === 'ready' ? 'ready' : 'waiting'));
@@ -577,10 +599,31 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     if (load === 'waiting' && mlsGroup) {
       if (waitingSince.current === null) { waitingSince.current = Date.now(); stuckReported.current = false; }
     } else if (load === 'ready' && waitingSince.current !== null) {
-      reportSyncCode(`join_${syncBucket(Date.now() - waitingSince.current)}`);
+      const waited = Date.now() - waitingSince.current;
+      reportSyncCode(`join_${syncBucket(waited)}`);
       waitingSince.current = null;
+      setAskFailure(null);
+      askFailReported.current = false;
+      // Said once, so the card that disappears is explained; a short wait needs no notice.
+      if (waited >= 3_000) toast.success(tr("This device joined the encrypted channel. Posts written while waiting are being sent."));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load, mlsGroup]);
+
+  // Offline and back: the access card says so, and on reconnect this device asks and looks again at once.
+  useEffect(() => {
+    const on = () => {
+      setOnline(true);
+      if (load === 'waiting' && mlsGroup) { lastSignal.current = 0; signalWaiting(); void fetchPosts(); }
+    };
+    const off = () => setOnline(false);
+    // A background tab that comes back looks at once (timers there run late or not at all).
+    const vis = () => { if (document.visibilityState === 'visible' && load === 'waiting' && mlsGroup) void fetchPosts(); };
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    document.addEventListener('visibilitychange', vis);
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); document.removeEventListener('visibilitychange', vis); };
+  }, [load, mlsGroup, signalWaiting, fetchPosts]);
 
   const mlsReady = load === 'ready';
   useEffect(() => {
@@ -750,6 +793,8 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   // device as 'queued' and sent the moment a member's device adds this one (1 Dec 2026: members of a
   // new community could not say anything until someone else came online).
   const awaitingAccess = !!mlsGroup && load === 'waiting';
+  // What the access card and waiting posts say: only facts this device has (lib/communities/join-status.ts).
+  const access = joinStatus({ online, xmtpReady: !!xmtpClient, waitingSince: waitingSince.current, askedAt, askFailure, checkedAt, now: Date.now() });
   const mayWrite = !mlsGroup || !communityLoaded || checkPost(rules, myRank, 'text', '', null).ok;
   // Spam filter: on every member's app, posts it catches are hidden (never for privileged people).
   const spam = useMemo(() => (mlsGroup && rules.antiSpam ? spamIds(posts.filter((p) => !p.state).map((p) => ({ id: p.id, content: postText(p), authorAddress: p.authorAddress, createdAt: time(p) })), (a) => rankIn(roleInfo, a)) : new Set<string>()), [mlsGroup, rules.antiSpam, posts, roleInfo]);
@@ -1135,7 +1180,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
         )}
         {load === 'waiting' && posts.length === 0 && (
           <div className="py-10 text-center" role="status" data-testid="mls-waiting">
-            <p className="text-[18px] leading-snug" style={{ color: INK }}>{tr("You are in. The posts here are end-to-end encrypted: they appear as soon as a member's device adds this one, together with what was written before. You can already write below.")}</p>
+            <p className="text-[18px] leading-snug" style={{ color: INK }}>{tr("You are in. The posts here are end-to-end encrypted: they appear as soon as another of your devices or a member's device adds this one, together with recent posts from before. You can already write below.")}</p>
             {communityLoaded && myRank === null && !about.isPrivate && (
               <button type="button" disabled={joining} onClick={() => void joinCommunity()} className={`${btn} mx-auto mt-4 bg-[#15171c] lg-ink text-white hover:bg-[#2a2d34] disabled:opacity-60`}>
                 {joining ? tr("Joining...") : tr("Join community")}
@@ -1241,7 +1286,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                   );
                 })()}
                 {p.state === 'sending' && <p className="text-[16px] mt-2" style={{ color: INK_SOFT }} role="status">{tr("Sending…")}</p>}
-                {p.state === 'queued' && <p className="text-[16px] mt-2" style={{ color: INK_SOFT }} role="status">{tr("Waiting to send: it goes out as soon as this device joins the encrypted channel. Keep Ledger Chat open.")}</p>}
+                {p.state === 'queued' && <p className="text-[16px] mt-2" style={{ color: INK_SOFT }} role="status" data-testid="queued-status">{tr(access.queued)} {tr("Keep this tab open until it is sent.")}</p>}
                 {p.state === 'failed' && (
                   <div className="mt-2" role="alert">
                     <p className="text-[17px] font-semibold leading-snug" style={{ color: DANGER }}>{p.error}</p>
@@ -1313,10 +1358,10 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
           {awaitingAccess && (
             <div className="lg-card mb-2 rounded-2xl px-3.5 py-3" role="status" aria-live="polite" data-testid="mls-access-card">
               <div className="flex items-start gap-3">
-                <p className="flex-1 min-w-0 text-[14.5px] leading-snug" style={{ color: INK }}>
-                  {tr("This device is joining the encrypted channel. You can write now: your posts are sent as soon as it joins.")}
+                <p className="flex-1 min-w-0 text-[14.5px] leading-snug" style={{ color: INK }} data-testid="mls-access-text" data-phase={access.phase}>
+                  {tr(access.text, { seconds: access.waitedS })}
                 </p>
-                <button type="button" onClick={() => { void checkAccess(); }} disabled={checking} aria-busy={checking}
+                <button type="button" onClick={() => { void checkAccess(); }} disabled={checking || !online} aria-busy={checking}
                   className="lg-pill shrink-0 min-h-[40px] px-3.5 rounded-full text-[13.5px] font-semibold disabled:opacity-60" style={{ color: INK }}>
                   {checking ? tr("Checking…") : tr("Check access now")}
                 </button>
@@ -1324,14 +1369,12 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
               {/* Progress as measured here: no guess about other devices, no animation. */}
               <ol className="mt-2.5 grid gap-1.5 text-[13.5px] leading-snug" data-testid="mls-access-steps">
                 <AccessStep done label={tr("Member of this community")} />
-                <AccessStep done={askedAt !== null} label={tr("Your other devices and members' devices asked to add this one")} />
-                <AccessStep done={false} label={checkedAt ? tr("Encrypted channel: not added yet, checked {seconds} s ago", { seconds: Math.max(0, Math.round((Date.now() - checkedAt) / 1000)) }) : tr("Encrypted channel: not added yet")} />
+                <AccessStep done={access.steps.asked} label={tr("Your other devices and members' devices asked to add this one")} />
+                <AccessStep done={false} label={access.checkedS !== null ? tr("Encrypted channel: not added yet, checked {seconds} s ago", { seconds: access.checkedS }) : tr("Encrypted channel: not added yet")} />
               </ol>
               {/* What decides the wait (R2): a device already in the channel has to be open. Said plainly. */}
               <p className="mt-2 text-[13.5px] leading-snug" style={{ color: INK_SOFT }} data-testid="mls-access-why">
-                {waitingSince.current !== null && Date.now() - waitingSince.current >= JOIN_HINT_MS
-                  ? tr("Waiting {seconds} s. Only a device already in the channel can add this one: open Ledger Chat on another of your devices, or ask a member to open it. Your posts stay here and go out then.", { seconds: Math.round((Date.now() - waitingSince.current) / 1000) })
-                  : tr("This usually takes a few seconds when another of your devices or a member has Ledger Chat open.")}
+                {tr(access.hint)}
               </p>
             </div>
           )}
