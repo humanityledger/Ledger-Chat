@@ -5950,6 +5950,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 msg.kind === 'membership_change' ||
                 msg.kind === 'group_updated' ||
                 msg.kind === 1 ||
+                // B3 (SDK upgrade): newer SDKs may only expose the content type id, as lib/xmtp/client.ts already checks.
+                ['group_membership_change', 'group_updated'].includes(String(msg.contentType?.typeId ?? '').toLowerCase()) ||
                 _rawContentStr.includes('initiatedByInboxId') ||
                 _rawContentStr.includes('addedInboxes') ||
                 _rawContentStr.includes('removedInboxes') ||

@@ -1,7 +1,8 @@
 /**
  * lib/events/client.ts (browser) — the tab's end of the server event channel (phase 3, 2 Dec 2026).
  *
- * One EventSource per tab to /api/chat/events, only with NEXT_PUBLIC_EVENTS_SSE=1. While it is
+ * One EventSource per tab to /api/chat/events, only when NEXT_PUBLIC_EVENTS_SSE includes the account
+ * ("1" = all, "N%" = gradual, lib/flags/rollout.ts). While it is
  * live, the chat's background polls run rarely (LIVE_FALLBACK_MS) and an event makes the right one
  * run at once. Anything else falls back to the normal polling budget (docs/SCALABILITY_PLAN.md §6):
  *
@@ -17,6 +18,7 @@
 
 import { USER_EVENT_KINDS, normAccount, type UserEventKind } from '@/lib/events/kinds';
 import { LIVE_FALLBACK_MS, RECONNECT_MS, STALE_AFTER_MS } from '@/lib/events/config';
+import { inRollout, ROLLOUT_SALT } from '@/lib/flags/rollout';
 
 export type EventsState = 'off' | 'connecting' | 'live' | 'degraded' | 'down';
 type Fn = () => void;
@@ -30,8 +32,10 @@ function report(code: 'events_live' | 'events_fallback') {
   void import('@/lib/sync/device-sync-service').then((m) => m.reportSyncCode(code)).catch(() => null);
 }
 
-export function eventsEnabled(): boolean {
-  return typeof window !== 'undefined' && typeof (window as any).EventSource === 'function' && process.env.NEXT_PUBLIC_EVENTS_SSE === '1';
+/** NEXT_PUBLIC_EVENTS_SSE: "1" = everyone, "N%" = a stable N % of accounts (lib/flags/rollout.ts). */
+export function eventsEnabled(account?: string): boolean {
+  return typeof window !== 'undefined' && typeof (window as any).EventSource === 'function'
+    && inRollout(process.env.NEXT_PUBLIC_EVENTS_SSE, account ?? '', ROLLOUT_SALT.eventsSse);
 }
 
 export class UserEventsClient {
@@ -48,7 +52,7 @@ export class UserEventsClient {
   private readonly stateListeners = new Set<(s: EventsState) => void>();
   private wired = false;
 
-  constructor(private readonly make: (url: string) => EventSource = (url) => new EventSource(url, { withCredentials: true }), private readonly enabled: () => boolean = eventsEnabled) {}
+  constructor(private readonly make: (url: string) => EventSource = (url) => new EventSource(url, { withCredentials: true }), private readonly enabled: (account: string) => boolean = eventsEnabled) {}
 
   get state(): EventsState { return this.st; }
   isLive(): boolean { return this.st === 'live'; }
@@ -67,7 +71,7 @@ export class UserEventsClient {
 
   start(account: string | null | undefined): void {
     const a = normAccount(account);
-    if (!a || !this.enabled()) return;
+    if (!a || !this.enabled(a)) return;
     if (this.account === a && (this.es || this.reconnectTimer)) return;
     this.stop();
     this.account = a;
