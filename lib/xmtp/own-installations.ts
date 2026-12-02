@@ -197,6 +197,14 @@ export function coverOwnInstallations(client: any, kv: KV | null = store(), now:
 }
 
 let booting: Promise<number> | null = null;
+/** The last bootstrap run in this tab: partners on the list, DMs opened, opens that failed. */
+let lastBoot: { partners: number; created: number; failed: number } | null = null;
+export const lastBootstrapResult = () => lastBoot;
+/** True once this installation opened a DM with every partner on the server's list. */
+export const isBootstrapDone = (client: any, kv: KV | null = store()): boolean => {
+  const inst = normInstallation(client?.installationId);
+  return !!inst && kv?.getItem(BOOT_KEY(inst)) === 'done';
+};
 
 /**
  * On a device new to this inbox: a DM with each chat partner on the server's list, found or created,
@@ -229,6 +237,7 @@ export function bootstrapNewDevice(client: any, peers: readonly string[], kv: KV
       }
     });
     if (!failed) kv?.setItem(BOOT_KEY(inst), 'done');
+    lastBoot = { partners: list.length, created, failed };
     if (created || failed) {
       await Promise.resolve(conv.syncAll?.([0, 1])).catch(() => {});
       log('bootstrap', { partners: list.length, created, failed, ms: Date.now() - t0 });
@@ -239,4 +248,4 @@ export function bootstrapNewDevice(client: any, peers: readonly string[], kv: KV
 }
 
 /** Test helper: forget this tab's retry clock and running promises. */
-export function __resetOwnInstallationsForTests() { lastTry.clear(); running = null; booting = null; }
+export function __resetOwnInstallationsForTests() { lastTry.clear(); running = null; booting = null; lastBoot = null; }

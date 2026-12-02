@@ -48,6 +48,8 @@ export interface DeviceSyncCapabilities {
 
 export interface DeviceSyncService {
   capabilities(): DeviceSyncCapabilities;
+  /** Native history runs here: an SDK with sendSyncRequest and this inbox in the flag's rollout. */
+  historyActive(): boolean;
   bootstrap(peers: readonly string[]): Promise<number>;
   cover(): Promise<CoverResult>;
   requestHistory(): Promise<HistoryResult>;
@@ -133,6 +135,10 @@ export function createDeviceSyncService(client: any, deps: DeviceSyncDeps = {}):
         bootstrap: typeof client?.findInboxIdByIdentifier === 'function' && typeof conv?.newDm === 'function',
         nativeHistorySync: method(client, 'sendSyncRequest') !== null,
       };
+    },
+
+    historyActive() {
+      return nativeEnabled && method(client, 'sendSyncRequest') !== null;
     },
 
     async bootstrap(peers) {
