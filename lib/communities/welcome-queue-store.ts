@@ -9,9 +9,10 @@
  * as before.
  *
  * Keys: hl:wq:e:<community>:<wallet> = time (EX ttl); hl:wq:c:<community> = set of wallets;
- * hl:wq:active = set of communities with someone waiting.
+ * hl:wq:active = set of communities with someone waiting. Members' answers (2 Dec 2026):
+ * hl:wq:r:<community>:<wallet> = {at, role, ch} (EX ttl); hl:wq:rs:<community> = set of wallets.
  */
-import { WELCOME_TTL_MS, welcomeQueue, type WelcomeQueue } from './welcome-queue';
+import { WELCOME_TTL_MS, welcomeQueue, welcomeReports, type ReportOutcome, type ReportView, type ReporterRole, type WelcomeQueue, type WelcomeReports } from './welcome-queue';
 
 export type Pending = { communityId: string; waiting: number; own?: true };
 
@@ -20,6 +21,8 @@ export interface WelcomeStore {
   clear(communityId: string, wallet: string): Promise<void>;
   anyPending(): Promise<boolean>;
   pendingFor(communities: Iterable<string>, self: string, now?: number): Promise<Pending[]>;
+  report(communityId: string, wallet: string, role: ReporterRole, ch: Record<string, ReportOutcome>, now?: number): Promise<void>;
+  reportsFor(communityId: string, self: string, now?: number): Promise<ReportView[]>;
 }
 
 /** The commands used, as ioredis and the app's mock client both offer them. */
@@ -35,6 +38,8 @@ export interface RedisLike {
 const E = (c: string, w: string) => `hl:wq:e:${c}:${w}`;
 const C = (c: string) => `hl:wq:c:${c}`;
 const ACTIVE = 'hl:wq:active';
+const R = (c: string, w: string) => `hl:wq:r:${c}:${w}`;
+const RS = (c: string) => `hl:wq:rs:${c}`;
 
 export function redisWelcomeStore(r: RedisLike, ttlMs = WELCOME_TTL_MS): WelcomeStore {
   const ttlSec = Math.max(1, Math.ceil(ttlMs / 1000));
@@ -73,15 +78,39 @@ export function redisWelcomeStore(r: RedisLike, ttlMs = WELCOME_TTL_MS): Welcome
       }
       return out;
     },
+    async report(communityId, wallet, role, ch, now = Date.now()) {
+      const w = wallet.toLowerCase();
+      await r.set(R(communityId, w), JSON.stringify({ at: now, role, ch }), 'EX', ttlSec);
+      await r.sadd(RS(communityId), w);
+    },
+    async reportsFor(communityId, self, now = Date.now()) {
+      const me = self.toLowerCase();
+      const wallets = await r.smembers(RS(communityId));
+      if (!wallets.length) return [];
+      const raw = await r.mget(...wallets.map((w) => R(communityId, w)));
+      const out: ReportView[] = [];
+      for (let i = 0; i < wallets.length; i++) {
+        let e: { at?: unknown; role?: unknown; ch?: unknown } | null = null;
+        try { e = raw[i] ? JSON.parse(raw[i] as string) : null; } catch { e = null; }
+        const at = Number(e?.at);
+        if (!e || !Number.isFinite(at) || now - at > ttlMs || !e.ch || typeof e.ch !== 'object') { await r.srem(RS(communityId), wallets[i]); continue; }
+        const role = e.role === 'owner' || e.role === 'admin' ? e.role : 'member';
+        const view: ReportView = { at, role, ch: e.ch as Record<string, ReportOutcome> };
+        out.push(wallets[i] === me ? { ...view, own: true } : view);
+      }
+      return out.sort((a, b) => b.at - a.at);
+    },
   };
 }
 
-export function memoryWelcomeStore(q: WelcomeQueue): WelcomeStore {
+export function memoryWelcomeStore(q: WelcomeQueue, reports: WelcomeReports = welcomeReports): WelcomeStore {
   return {
     async add(c, w, now) { q.add(c, w, now); },
     async clear(c, w) { q.clear(c, w); },
     async anyPending() { return q.size > 0; },
     async pendingFor(c, self, now) { return q.pendingFor(c, self, now); },
+    async report(c, w, role, ch, now) { reports.put(c, w, role, ch, now); },
+    async reportsFor(c, self, now) { return reports.for(c, self, now); },
   };
 }
 
@@ -96,6 +125,8 @@ export function resilientWelcomeStore(primary: WelcomeStore | null, fallback: We
     clear: (c, w) => tryBoth((s) => s.clear(c, w)),
     anyPending: () => tryBoth((s) => s.anyPending()),
     pendingFor: (c, self, n) => { const list = [...c]; return tryBoth((s) => s.pendingFor(list, self, n)); },
+    report: (c, w, role, ch, n) => tryBoth((s) => s.report(c, w, role, ch, n)),
+    reportsFor: (c, self, n) => tryBoth((s) => s.reportsFor(c, self, n)),
   };
 }
 

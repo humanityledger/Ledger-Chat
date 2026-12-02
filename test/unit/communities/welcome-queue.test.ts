@@ -21,6 +21,6 @@ describe('encrypted-channel welcome queue', () => {
     const src = fs.readFileSync('app/api/chat/communities/welcome-queue/route.ts', 'utf8');
     expect(src).toContain('resolveVerifiedCaller(req)');
     expect(src).not.toMatch(/x-web3-address|x-wallet-address/);
-    expect(src).toContain('isMember(communityId, caller)');
+    expect(src).toContain('roleIn(communityId, caller)');
   });
 });

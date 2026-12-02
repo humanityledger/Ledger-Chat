@@ -121,3 +121,65 @@ export function askFailureOf(status: number | null): AskFailure {
   if (status === 403) return 'forbidden';
   return 'server';
 }
+
+/**
+ * What members' devices answered (welcome-queue reports, 2 Dec 2026), for this channel, since this
+ * wait began. Before, a device could wait without end and say only "not added yet": it never knew
+ * whether anyone tried. Now it says what the newest answer was, and when every answer is "not in
+ * this channel either" (the channel's only devices are gone, for instance a phone signed out by the
+ * installation limit) it says so, and the owner or an admin can recreate the channel.
+ */
+export type ChannelAnswer = 'added' | 'current' | 'outside' | 'failed';
+export interface AnswerReport { at: number; role: 'owner' | 'admin' | 'member'; own?: boolean; ch: Record<string, ChannelAnswer> }
+export interface JoinAnswer {
+  /** One sentence (i18n key with {seconds}/{count}), or null when there is nothing to say yet. */
+  text: string | null;
+  seconds: number;
+  count: number;
+  /** Every device that answered is outside this channel too. */
+  outside: boolean;
+  /** The owner or an admin may recreate the channel from this screen. */
+  canRecreate: boolean;
+}
+
+/** After this long with no device in the channel answering, an owner or admin may recreate it. */
+export const JOIN_RECREATE_MS = 120_000;
+/** After this long, "nobody answered yet" is worth saying. */
+export const JOIN_NO_ANSWER_MS = 20_000;
+
+export function joinAnswer(i: { reports: readonly AnswerReport[]; groupId: string; waitingSince: number | null; now: number; canManage: boolean }): JoinAnswer {
+  const gid = i.groupId.toLowerCase();
+  const since = (i.waitingSince ?? i.now) - 5_000;
+  const mine = i.reports
+    .filter((r) => r.at >= since && r.ch && typeof r.ch[gid] === 'string')
+    .sort((a, b) => b.at - a.at);
+  const waited = i.waitingSince === null ? 0 : i.now - i.waitingSince;
+  const none: JoinAnswer = { text: null, seconds: 0, count: 0, outside: false, canRecreate: false };
+  const pick = (o: ChannelAnswer) => mine.find((r) => r.ch[gid] === o);
+  const ago = (r: AnswerReport) => secs(i.now - r.at);
+  if (!mine.length) {
+    return {
+      ...none,
+      text: waited >= JOIN_NO_ANSWER_MS ? 'No device that is in this channel has answered yet.' : null,
+      canRecreate: i.canManage && waited >= JOIN_RECREATE_MS,
+    };
+  }
+  const added = pick('added');
+  if (added) return { ...none, seconds: ago(added), text: added.own ? 'Your other device added this one {seconds} s ago. It arrives with the next check.' : 'A member’s device added this one {seconds} s ago. It arrives with the next check.' };
+  const failed = pick('failed');
+  if (failed) return { ...none, seconds: ago(failed), text: 'A device in this channel tried to add this one {seconds} s ago and the encrypted network did not accept it. It tries again.' };
+  const current = pick('current');
+  if (current) return { ...none, seconds: ago(current), text: 'A device in this channel looked {seconds} s ago and did not find this device yet. It looks again.' };
+  // Every answer: outside.
+  const onlyOwn = mine.every((r) => r.own);
+  return {
+    ...none,
+    seconds: ago(mine[0]),
+    count: mine.length,
+    outside: true,
+    canRecreate: i.canManage,
+    text: onlyOwn
+      ? 'Your other device answered: it is not in this channel either, so it cannot add this one.'
+      : 'The devices that answered ({count}) are not in this channel either, so they cannot add this one.',
+  };
+}

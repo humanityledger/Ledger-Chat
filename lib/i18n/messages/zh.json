@@ -5644,5 +5644,16 @@
  "Another of your devices signed this one out of your messaging account. What you send from here does not reach anyone. Tap Reconnect this device.": "你的另一台设备已将这台设备从你的消息账户中移除。你从这里发送的内容无法送达任何人。请点击“重新连接这台设备”。",
  "This device was signed out of your messaging account by another of your devices. What you send from here does not reach anyone, and your other devices do not see it.": "你的另一台设备已将这台设备从你的消息账户中移除。你从这里发送的内容无法送达任何人，你的其他设备也看不到。",
  "Reconnect this device": "重新连接这台设备",
- "Your wallet asks for one signature. New messages arrive here again; earlier ones stay on your other devices.": "你的钱包会请求一次签名。新消息会重新到达这里；之前的消息保留在你的其他设备上。"
+ "Your wallet asks for one signature. New messages arrive here again; earlier ones stay on your other devices.": "你的钱包会请求一次签名。新消息会重新到达这里；之前的消息保留在你的其他设备上。",
+ "No device that is in this channel has answered yet.": "这个频道中的设备还没有任何回应。",
+ "Your other device added this one {seconds} s ago. It arrives with the next check.": "你的另一台设备在 {seconds} 秒前添加了这台设备。下一次检查时就会到达。",
+ "A member’s device added this one {seconds} s ago. It arrives with the next check.": "一位成员的设备在 {seconds} 秒前添加了这台设备。下一次检查时就会到达。",
+ "A device in this channel tried to add this one {seconds} s ago and the encrypted network did not accept it. It tries again.": "这个频道中的一台设备在 {seconds} 秒前尝试添加这台设备，但加密网络没有接受。它会再试一次。",
+ "A device in this channel looked {seconds} s ago and did not find this device yet. It looks again.": "这个频道中的一台设备在 {seconds} 秒前查看过，还没有找到这台设备。它会再次查看。",
+ "Your other device answered: it is not in this channel either, so it cannot add this one.": "你的另一台设备回复：它也不在这个频道中，所以无法添加这台设备。",
+ "The devices that answered ({count}) are not in this channel either, so they cannot add this one.": "回复的设备（{count} 台）也不在这个频道中，所以无法添加这台设备。",
+ "The owner or an admin can recreate this channel from this screen. Ask them to open it.": "所有者或管理员可以在这个页面重新创建此频道。请他们打开它。",
+ "You can recreate this channel: every member is added to a new encrypted channel at once. Posts of the old one stay on the devices that still have it.": "你可以重新创建这个频道：所有成员会立即加入一个新的加密频道。旧频道的帖子保留在仍然拥有它的设备上。",
+ "Recreating…": "正在重新创建…",
+ "Recreate the encrypted channel": "重新创建加密频道"
 }

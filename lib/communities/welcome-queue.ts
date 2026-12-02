@@ -62,5 +62,58 @@ export class WelcomeQueue {
   get size(): number { return this.entries.size; }
 }
 
-const g = globalThis as unknown as { __hlWelcomeQueue?: WelcomeQueue };
+/**
+ * What members' devices answered (2 Dec 2026): per channel, what a device could do for someone
+ * waiting (lib/communities/mls.ts welcomeIntoChannels). One entry per (community, answering wallet),
+ * the newest wins; the same TTL. Only outcomes, a role and a time: no content, no device id.
+ */
+export const REPORT_OUTCOMES = ['added', 'current', 'outside', 'failed'] as const;
+export type ReportOutcome = (typeof REPORT_OUTCOMES)[number];
+export type ReporterRole = 'owner' | 'admin' | 'member';
+export type ReportEntry = { at: number; role: ReporterRole; ch: Record<string, ReportOutcome> };
+/** As the waiting device receives it: `own` when the answer came from its own account. */
+export type ReportView = ReportEntry & { own?: true };
+
+const MAX_REPORT_CHANNELS = 20;
+const GROUP_ID = /^[0-9a-fA-F]{8,128}$/;
+
+/** A report as sent by a device, checked: null when it holds nothing valid. */
+export function cleanReport(raw: unknown): Record<string, ReportOutcome> | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out: Record<string, ReportOutcome> = {};
+  for (const [gid, o] of Object.entries(raw as Record<string, unknown>)) {
+    if (Object.keys(out).length >= MAX_REPORT_CHANNELS) break;
+    if (GROUP_ID.test(gid) && typeof o === 'string' && (REPORT_OUTCOMES as readonly string[]).includes(o)) out[gid.toLowerCase()] = o as ReportOutcome;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+export class WelcomeReports {
+  private entries = new Map<string, ReportEntry & { communityId: string; wallet: string }>();
+  constructor(private ttl = WELCOME_TTL_MS) {}
+  put(communityId: string, wallet: string, role: ReporterRole, ch: Record<string, ReportOutcome>, now: number = Date.now()): void {
+    const w = wallet.toLowerCase();
+    const k = `${communityId}|${w}`;
+    this.entries.delete(k);
+    this.entries.set(k, { communityId, wallet: w, at: now, role, ch });
+    for (const [key, e] of this.entries) if (now - e.at > this.ttl) this.entries.delete(key);
+    while (this.entries.size > MAX_ENTRIES) {
+      const first = this.entries.keys().next().value;
+      if (first === undefined) break;
+      this.entries.delete(first);
+    }
+  }
+  for(communityId: string, self: string, now: number = Date.now()): ReportView[] {
+    const me = self.toLowerCase();
+    const out: ReportView[] = [];
+    for (const e of this.entries.values()) {
+      if (e.communityId !== communityId || now - e.at > this.ttl) continue;
+      out.push(e.wallet === me ? { at: e.at, role: e.role, ch: e.ch, own: true } : { at: e.at, role: e.role, ch: e.ch });
+    }
+    return out.sort((a, b) => b.at - a.at);
+  }
+}
+
+const g = globalThis as unknown as { __hlWelcomeQueue?: WelcomeQueue; __hlWelcomeReports?: WelcomeReports };
+export const welcomeReports: WelcomeReports = g.__hlWelcomeReports ?? (g.__hlWelcomeReports = new WelcomeReports());
 export const welcomeQueue: WelcomeQueue = g.__hlWelcomeQueue ?? (g.__hlWelcomeQueue = new WelcomeQueue());

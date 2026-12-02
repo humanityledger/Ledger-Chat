@@ -5644,5 +5644,16 @@
  "Another of your devices signed this one out of your messaging account. What you send from here does not reach anyone. Tap Reconnect this device.": "Другое ваше устройство отключило это от аккаунта переписки. То, что вы отправляете отсюда, никому не доходит. Нажмите «Переподключить это устройство».",
  "This device was signed out of your messaging account by another of your devices. What you send from here does not reach anyone, and your other devices do not see it.": "Другое ваше устройство отключило это от аккаунта переписки. То, что вы отправляете отсюда, никому не доходит, и другие ваши устройства этого не видят.",
  "Reconnect this device": "Переподключить это устройство",
- "Your wallet asks for one signature. New messages arrive here again; earlier ones stay on your other devices.": "Кошелёк попросит одну подпись. Новые сообщения снова будут приходить сюда; прежние останутся на других ваших устройствах."
+ "Your wallet asks for one signature. New messages arrive here again; earlier ones stay on your other devices.": "Кошелёк попросит одну подпись. Новые сообщения снова будут приходить сюда; прежние останутся на других ваших устройствах.",
+ "No device that is in this channel has answered yet.": "Пока не ответило ни одно устройство, которое есть в этом канале.",
+ "Your other device added this one {seconds} s ago. It arrives with the next check.": "Другое ваше устройство добавило это {seconds} с назад. Оно появится при следующей проверке.",
+ "A member’s device added this one {seconds} s ago. It arrives with the next check.": "Устройство участника добавило это {seconds} с назад. Оно появится при следующей проверке.",
+ "A device in this channel tried to add this one {seconds} s ago and the encrypted network did not accept it. It tries again.": "Устройство из этого канала пыталось добавить это {seconds} с назад, но зашифрованная сеть не приняла запрос. Оно попробует снова.",
+ "A device in this channel looked {seconds} s ago and did not find this device yet. It looks again.": "Устройство из этого канала проверило {seconds} с назад и ещё не нашло это устройство. Оно проверит снова.",
+ "Your other device answered: it is not in this channel either, so it cannot add this one.": "Другое ваше устройство ответило: его тоже нет в этом канале, поэтому оно не может добавить это.",
+ "The devices that answered ({count}) are not in this channel either, so they cannot add this one.": "Ответившие устройства ({count}) тоже не находятся в этом канале, поэтому не могут добавить это.",
+ "The owner or an admin can recreate this channel from this screen. Ask them to open it.": "Владелец или администратор может пересоздать этот канал на этом экране. Попросите их открыть его.",
+ "You can recreate this channel: every member is added to a new encrypted channel at once. Posts of the old one stay on the devices that still have it.": "Вы можете пересоздать этот канал: все участники сразу добавляются в новый зашифрованный канал. Публикации старого остаются на устройствах, где он ещё есть.",
+ "Recreating…": "Пересоздание…",
+ "Recreate the encrypted channel": "Пересоздать зашифрованный канал"
 }

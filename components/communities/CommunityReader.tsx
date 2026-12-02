@@ -52,7 +52,7 @@ import { followSuccessor, recreateOnMls } from '@/lib/communities/recreate';
 import { resolveInboxIdToAddress, streamGroupCreations } from '@/lib/xmtp/client';
 import { reportSyncCode } from '@/lib/sync/telemetry-report';
 import { syncBucket } from '@/lib/sync/telemetry-codes';
-import { askFailureOf, joinStatus, JOIN_HINT_MS, type AskFailure } from '@/lib/communities/join-status';
+import { askFailureOf, joinAnswer, joinStatus, JOIN_HINT_MS, type AnswerReport, type AskFailure } from '@/lib/communities/join-status';
 import { GROUP_NOT_REACHABLE, resolveGroupForClient } from '@/lib/xmtp/groups';
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
@@ -365,6 +365,19 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
       if (!askFailReported.current) { askFailReported.current = true; reportSyncCode('join_ask_failed'); }
     });
   }, [f, headers, communityId]);
+  // What members' devices answered for this community (welcome-queue reports): read while waiting,
+  // at most every 5 s, so the card says what really happened (lib/communities/join-status.ts joinAnswer).
+  const [answers, setAnswers] = useState<AnswerReport[]>([]);
+  const lastAnswers = useRef(0);
+  const pullAnswers = useCallback(() => {
+    const now = Date.now();
+    if (now - lastAnswers.current < 5_000) return;
+    lastAnswers.current = now;
+    void f(`/api/chat/communities/welcome-queue?communityId=${encodeURIComponent(communityId)}`, { headers, credentials: 'include', cache: 'no-store' })
+      .then((r) => (r?.ok ? r.json() : null))
+      .then((d) => { if (Array.isArray(d?.reports)) setAnswers(d.reports as AnswerReport[]); })
+      .catch(() => null);
+  }, [f, headers, communityId]);
   const signalDone = useCallback(() => {
     markWaitingHere(communityId, false);
     if (lastSignal.current === 0) return;
@@ -400,6 +413,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
           setLoad((st) => (st === 'ready' ? 'ready' : 'waiting'));
           setCheckedAt(Date.now());
           signalWaiting();
+          pullAnswers();
           return;
         }
         signalDone();
@@ -495,7 +509,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     } catch {
       setLoad((s) => (s === 'ready' ? 'ready' : 'error'));
     }
-  }, [communityId, f, headers, mlsGroup, mlsOn, xmtpClient, channels.length, activeChannel, me, myRank, signalWaiting, signalDone]);
+  }, [communityId, f, headers, mlsGroup, mlsOn, xmtpClient, channels.length, activeChannel, me, myRank, signalWaiting, signalDone, pullAnswers]);
 
   /** One click for a member still waiting: fetch welcomes, add anyone missing, read again. */
   const checkAccess = useCallback(async () => {
@@ -506,6 +520,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     setChecking(true);
     try {
       lastSignal.current = 0;
+      lastAnswers.current = 0;
       signalWaiting();
       await Promise.resolve(xmtpClient.conversations?.syncAll?.([0, 1])).catch(() => {});
       if (mlsGroup) await resolveGroupForClient(xmtpClient, mlsGroup, { patient: true }).catch(() => null);
@@ -795,6 +810,14 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   const awaitingAccess = !!mlsGroup && load === 'waiting';
   // What the access card and waiting posts say: only facts this device has (lib/communities/join-status.ts).
   const access = joinStatus({ online, xmtpReady: !!xmtpClient, waitingSince: waitingSince.current, askedAt, askFailure, checkedAt, now: Date.now() });
+  const answer = joinAnswer({ reports: answers, groupId: mlsGroup ?? '', waitingSince: waitingSince.current, now: Date.now(), canManage: myRank === 'OWNER' || myRank === 'ADMIN' });
+  // A new channel or a new wait starts without the previous answers.
+  useEffect(() => { setAnswers([]); lastAnswers.current = 0; }, [mlsGroup]);
+  const outsideReported = useRef(false);
+  useEffect(() => {
+    if (!awaitingAccess) { outsideReported.current = false; return; }
+    if (answer.outside && !outsideReported.current) { outsideReported.current = true; reportSyncCode('join_outside'); }
+  }, [awaitingAccess, answer.outside]);
   const mayWrite = !mlsGroup || !communityLoaded || checkPost(rules, myRank, 'text', '', null).ok;
   // Spam filter: on every member's app, posts it catches are hidden (never for privileged people).
   const spam = useMemo(() => (mlsGroup && rules.antiSpam ? spamIds(posts.filter((p) => !p.state).map((p) => ({ id: p.id, content: postText(p), authorAddress: p.authorAddress, createdAt: time(p) })), (a) => rankIn(roleInfo, a)) : new Set<string>()), [mlsGroup, rules.antiSpam, posts, roleInfo]);
@@ -1034,6 +1057,26 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     } finally {
       setRestoring(false);
       await fetchCommunity();
+    }
+  };
+
+  // From the access card (2 Dec 2026): the owner or an admin recreates a channel that no device can
+  // reach. restoreChannelGroup first checks once more that this device cannot reach the old group.
+  const [recreateError, setRecreateError] = useState<string | null>(null);
+  const recreateChannel = async () => {
+    if (!mlsGroup || !xmtpClient || restoring) return;
+    setRestoring(true);
+    setRecreateError(null);
+    try {
+      const r = await restoreChannelGroup({ client: xmtpClient, communityId, oldGroupId: mlsGroup, me, headers, fetchImpl: f });
+      if (!r.ok) { setRecreateError(r.error); return; }
+      reportSyncCode('join_recreated');
+      if (r.restored) toast.success(tr('The channel was restored. Every member can post again.'));
+      await fetchCommunity();
+      fetchingPosts.current = null;
+      await fetchPosts();
+    } finally {
+      setRestoring(false);
     }
   };
 
@@ -1372,10 +1415,28 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                 <AccessStep done={access.steps.asked} label={tr("Your other devices and members' devices asked to add this one")} />
                 <AccessStep done={false} label={access.checkedS !== null ? tr("Encrypted channel: not added yet, checked {seconds} s ago", { seconds: access.checkedS }) : tr("Encrypted channel: not added yet")} />
               </ol>
+              {/* What members' devices answered: the newest fact, never a guess. */}
+              {answer.text && (
+                <p className="mt-2 text-[13.5px] leading-snug font-medium" style={{ color: INK }} data-testid="mls-access-answer" data-outside={answer.outside ? '1' : '0'}>
+                  {tr(answer.text, { seconds: answer.seconds, count: answer.count })}
+                </p>
+              )}
               {/* What decides the wait (R2): a device already in the channel has to be open. Said plainly. */}
               <p className="mt-2 text-[13.5px] leading-snug" style={{ color: INK_SOFT }} data-testid="mls-access-why">
-                {tr(access.hint)}
+                {tr(answer.outside && !answer.canRecreate ? "The owner or an admin can recreate this channel from this screen. Ask them to open it." : access.hint)}
               </p>
+              {answer.canRecreate && (
+                <div className="mt-2.5" data-testid="mls-recreate">
+                  <p className="text-[13.5px] leading-snug" style={{ color: INK_SOFT }}>
+                    {tr("You can recreate this channel: every member is added to a new encrypted channel at once. Posts of the old one stay on the devices that still have it.")}
+                  </p>
+                  <button type="button" onClick={() => { void recreateChannel(); }} disabled={restoring || !online} aria-busy={restoring}
+                    className="mt-2 w-full min-h-[44px] rounded-full text-[14.5px] font-semibold text-white disabled:opacity-60" style={{ background: '#15171c' }} data-testid="mls-recreate-button">
+                    {restoring ? tr("Recreating…") : tr("Recreate the encrypted channel")}
+                  </button>
+                  {recreateError && <p className="mt-1.5 text-[13.5px]" style={{ color: '#b42318' }} role="alert">{tr(recreateError)}</p>}
+                </div>
+              )}
             </div>
           )}
           <label htmlFor={`community-write-${communityId}`} className="block text-[15px] font-semibold mb-1.5 px-1" style={{ color: INK_SOFT }}>

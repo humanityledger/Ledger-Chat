@@ -5644,5 +5644,16 @@
  "Another of your devices signed this one out of your messaging account. What you send from here does not reach anyone. Tap Reconnect this device.": "Ein anderes deiner Geräte hat dieses aus deinem Messaging-Konto abgemeldet. Was du von hier sendest, erreicht niemanden. Tippe auf Dieses Gerät neu verbinden.",
  "This device was signed out of your messaging account by another of your devices. What you send from here does not reach anyone, and your other devices do not see it.": "Dieses Gerät wurde von einem anderen deiner Geräte aus deinem Messaging-Konto abgemeldet. Was du von hier sendest, erreicht niemanden, und deine anderen Geräte sehen es nicht.",
  "Reconnect this device": "Dieses Gerät neu verbinden",
- "Your wallet asks for one signature. New messages arrive here again; earlier ones stay on your other devices.": "Deine Wallet fragt nach einer Signatur. Neue Nachrichten kommen hier wieder an; ältere bleiben auf deinen anderen Geräten."
+ "Your wallet asks for one signature. New messages arrive here again; earlier ones stay on your other devices.": "Deine Wallet fragt nach einer Signatur. Neue Nachrichten kommen hier wieder an; ältere bleiben auf deinen anderen Geräten.",
+ "No device that is in this channel has answered yet.": "Noch hat kein Gerät geantwortet, das in diesem Kanal ist.",
+ "Your other device added this one {seconds} s ago. It arrives with the next check.": "Dein anderes Gerät hat dieses vor {seconds} s hinzugefügt. Es kommt mit der nächsten Prüfung an.",
+ "A member’s device added this one {seconds} s ago. It arrives with the next check.": "Das Gerät eines Mitglieds hat dieses vor {seconds} s hinzugefügt. Es kommt mit der nächsten Prüfung an.",
+ "A device in this channel tried to add this one {seconds} s ago and the encrypted network did not accept it. It tries again.": "Ein Gerät in diesem Kanal hat vor {seconds} s versucht, dieses hinzuzufügen, und das verschlüsselte Netzwerk hat es nicht angenommen. Es versucht es erneut.",
+ "A device in this channel looked {seconds} s ago and did not find this device yet. It looks again.": "Ein Gerät in diesem Kanal hat vor {seconds} s nachgesehen und dieses Gerät noch nicht gefunden. Es sieht erneut nach.",
+ "Your other device answered: it is not in this channel either, so it cannot add this one.": "Dein anderes Gerät hat geantwortet: Es ist auch nicht in diesem Kanal und kann dieses daher nicht hinzufügen.",
+ "The devices that answered ({count}) are not in this channel either, so they cannot add this one.": "Die Geräte, die geantwortet haben ({count}), sind auch nicht in diesem Kanal und können dieses daher nicht hinzufügen.",
+ "The owner or an admin can recreate this channel from this screen. Ask them to open it.": "Der Inhaber oder ein Admin kann diesen Kanal auf diesem Bildschirm neu erstellen. Bitte sie, ihn zu öffnen.",
+ "You can recreate this channel: every member is added to a new encrypted channel at once. Posts of the old one stay on the devices that still have it.": "Du kannst diesen Kanal neu erstellen: Alle Mitglieder werden sofort einem neuen verschlüsselten Kanal hinzugefügt. Beiträge des alten bleiben auf den Geräten, die ihn noch haben.",
+ "Recreating…": "Wird neu erstellt…",
+ "Recreate the encrypted channel": "Verschlüsselten Kanal neu erstellen"
 }
