@@ -26,6 +26,8 @@ export function MessagingStatusPanel({ onClose }: { onClose: () => void }) {
     setBusy(true);
     try {
       const x = await import('@/lib/xmtp/client');
+      // Also raises the banner in Chats when this installation turns out to be revoked.
+      void x.checkInstallationActive(x.peekActiveXmtpClient());
       const r = await runMessagingHealth({
         client: x.peekActiveXmtpClient(),
         env: x.xmtpEnvName(),
@@ -83,6 +85,25 @@ export function MessagingStatusPanel({ onClose }: { onClose: () => void }) {
             );
           })}
         </ul>
+      )}
+
+      {report?.checks.some((c) => c.key === 'devices' && c.verdict === 'fail') && (
+        <button
+          type="button"
+          data-testid="reconnect-device"
+          onClick={async () => {
+            const x = await import('@/lib/xmtp/client');
+            const c: any = x.peekActiveXmtpClient();
+            const address = String(c?.accountIdentifier?.identifier ?? '');
+            if (!address) return;
+            x.reportDelivery('installation_reconnected', new Error('reconnect requested'));
+            x.reconnectThisDevice(address);
+            setTimeout(() => window.location.reload(), 300);
+          }}
+          className="w-full h-12 mb-3 rounded-xl bg-[#cf222e] text-white text-[15px] font-semibold"
+        >
+          {t('Reconnect this device')}
+        </button>
       )}
 
       <div className="flex flex-wrap gap-2">

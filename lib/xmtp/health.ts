@@ -77,7 +77,7 @@ export async function runMessagingHealth(d: HealthDeps): Promise<HealthReport> {
     const mine = String(c.installationId ?? '').toLowerCase();
     const listed = !!mine && ids.some((x) => x === mine || x.replace(/^0x/, '') === mine.replace(/^0x/, ''));
     if (!listed) {
-      checks.push({ key: 'devices', verdict: 'fail', text: 'This device is not registered in its messaging account. Sign out and sign in again on this device.' });
+      checks.push({ key: 'devices', verdict: 'fail', text: 'Another of your devices signed this one out of your messaging account. What you send from here does not reach anyone. Tap Reconnect this device.' });
     } else if (ids.length <= 1) {
       checks.push({ key: 'devices', verdict: 'warn', text: 'Your messaging account has only this device. If you use Ledger Chat on another device, it is signed in with a different wallet: compare the account code on both screens.' });
     } else {

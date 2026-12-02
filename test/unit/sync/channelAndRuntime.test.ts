@@ -89,12 +89,12 @@ describe('XmtpSyncChannel', () => {
 });
 
 describe('selectInstallationsToRevoke', () => {
-  it('keeps the newest four and revokes the rest', async () => {
+  it('keeps the newest six and revokes the rest', async () => {
     vi.doMock('@xmtp/browser-sdk', () => ({ Client: {} }));
     const { selectInstallationsToRevoke } = await import('@/lib/xmtp/client');
     const inst = Array.from({ length: 10 }, (_, i) => ({ bytes: new Uint8Array([i]), clientTimestampNs: BigInt(i * 1000) }));
     const revoked = selectInstallationsToRevoke(inst).map(b => b[0]).sort((a, b) => a - b);
-    expect(revoked).toEqual([0, 1, 2, 3, 4, 5]); // 6..9 are the newest and stay
+    expect(revoked).toEqual([0, 1, 2, 3]); // 4..9 are the newest and stay
     expect(selectInstallationsToRevoke(inst.slice(0, 3))).toEqual([]);
   });
 });

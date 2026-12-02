@@ -65,3 +65,36 @@ describe('Messaging status: what this device can check by itself (2 Dec 2026)', 
     }
   });
 });
+
+describe('A revoked installation is detected and the device starts over (2 Dec 2026, production)', () => {
+  it('a new database path only for a device that reconnected; same account elsewhere untouched', async () => {
+    const { dbPathFor, KEEP_RECENT_INSTALLATIONS } = await import('@/lib/xmtp/client');
+    expect(dbPathFor('production', '0xABC', 0)).toBeUndefined();
+    expect(dbPathFor('production', '0xABC', 2)).toBe('xmtp-production-0xabc-g2.db3');
+    expect(KEEP_RECENT_INSTALLATIONS).toBe(6);
+  });
+  it('checkInstallationActive flags a revoked installation once and raises the banner', async () => {
+    const x = await import('@/lib/xmtp/client');
+    const fired: string[] = [];
+    (globalThis as any).window = { dispatchEvent: (e: any) => { fired.push(e.type); return true; } };
+    (globalThis as any).CustomEvent = class { type: string; constructor(t: string) { this.type = t; } };
+    const revoked = { installationId: 'AA', preferences: { inboxState: async () => ({ installations: [{ id: 'bb' }] }) } };
+    expect(await x.checkInstallationActive(revoked)).toBe(false);
+    expect(x.messagingHealth.installationRevoked).toBe(true);
+    expect(await x.checkInstallationActive(revoked)).toBe(false);
+    expect(fired).toEqual([x.REVOKED_EVENT]);
+    const ok = { installationId: '0xBB', preferences: { inboxState: async () => ({ installations: [{ id: 'bb' }] }) } };
+    expect(await x.checkInstallationActive(ok)).toBe(true);
+    expect(x.messagingHealth.installationRevoked).toBe(false);
+    expect(await x.checkInstallationActive({ installationId: 'aa', preferences: { inboxState: async () => ({ installations: [] }) } })).toBeNull();
+    delete (globalThis as any).window;
+  });
+  it('the client opens the new path, the chat shows the banner, Settings offers Reconnect', () => {
+    const c = read('lib/xmtp/client.ts');
+    expect(c).toMatch(/const dbPath = dbPathFor\(String\(XMTP_ENV\), address, dbGeneration\(address\)\);[\s\S]*\.\.\.\(dbPath \? \{ dbPath \} : \{\}\)/);
+    expect(c).toMatch(/void checkInstallationActive\(client\);/);
+    expect(read('components/terminal/LedgerChatV2.tsx').split('<RevokedDeviceBanner address={address} />').length).toBe(3);
+    expect(read('components/chat/settings/MessagingStatusPanel.tsx')).toMatch(/x\.reconnectThisDevice\(address\)/);
+    expect(read('app/api/chat/delivery-report/route.ts')).toMatch(/'installation_revoked', 'installation_reconnected'/);
+  });
+});
