@@ -10,7 +10,7 @@ Ningún archivo contiene ids, direcciones, montos ni contenido de mensajes: solo
 
 | Archivo | Bloque | Cómo se genera | Plantilla | Criterios |
 |---|---|---|---|---|
-| `b3-sdk.json` | B3 | `node scripts/xmtp/check-sdk.mjs --json` tras subir el SDK | `templates/b3-sdk.json` | K1 |
+| `b3-sdk.json` | B3 | `node scripts/xmtp/check-sdk.mjs --release --out docs/evidence/simultaneity/b3-sdk.json` tras subir el SDK (o `node scripts/xmtp/pr1-upgrade.mjs <x.y.z>`, que lo hace todo) | `templates/b3-sdk.json` | K1 |
 | `b4-<fecha>-<par>.json` (≥ 2 pares: iPhone y Android) | B4 | Consola del dispositivo nuevo: `hlSyncProbe.evidence(...)` más el bloque `manual` (`docs/sync/TWO_DEVICE_VALIDATION.md` §4) | `templates/b4-two-devices.json` | K2–K7 |
 | `b5-poll-<fecha>.json`, `b5-live-<fecha>.json` | B5 | k6 con `SUMMARY_FILE=…` (`docs/ops/LOAD_TEST_40K.md` §4), y el bloque `manual` en el de `live` | `templates/b5-load.json` | K10, K11 |
 | `b6-<fecha>-<par>.json` | B6 | A mano, siguiendo `docs/aztec/NEW_DEVICE_PAYMENT_CHECK.md` | `templates/b6-aztec.json` | K8 |

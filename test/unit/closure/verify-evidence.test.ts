@@ -64,4 +64,29 @@ describe('closure evidence gate', () => {
       expect(fs.readFileSync(`test/fixtures/evidence/${d}/${f}`, 'utf8'), f).not.toMatch(/0x[0-9a-f]{6,}|inboxId|installationId|"amount"/i);
     }
   });
+
+  // ---- K1 hardening (B3, 2 Dec 2026) ----------------------------------------------------------
+  const k1With = (patch: (d: any) => any) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'evidence-k1-'));
+    const d = JSON.parse(fs.readFileSync('test/fixtures/evidence/pass/b3-sdk.json', 'utf8'));
+    fs.writeFileSync(path.join(dir, 'b3-sdk.json'), JSON.stringify(patch(d)));
+    return run(dir).out.criteria.find((c) => c.id === 'K1')!;
+  };
+
+  it('K1 accepts only v2 evidence from check-sdk --release: locked, exact, ≥ 7.0.0', () => {
+    expect(k1With((d) => d).status).toBe('PASS');
+    const v1 = k1With(({ lock, releaseReady, ...d }) => ({ ...d, v: 1 }));
+    expect(v1.status).toBe('FAIL');
+    expect(v1.detail).toContain('v1');
+    expect(k1With((d) => ({ ...d, version: '6.9.0' })).detail).toContain('6.9.0 < 7.0.0');
+    expect(k1With((d) => ({ ...d, lock: { ...d.lock, matches: false } })).status).toBe('FAIL');
+    expect(k1With((d) => ({ ...d, enumMismatch: ['DeliveryStatus.Failed: expected 2, found 3'], ok: false })).detail).toContain('DeliveryStatus.Failed');
+    expect(k1With((d) => ({ ...d, nativeReady: false })).detail).toContain('historial nativo');
+  });
+
+  it('the B3 template copied as is never passes K1', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'evidence-tpl-'));
+    fs.copyFileSync('docs/evidence/simultaneity/templates/b3-sdk.json', path.join(dir, 'b3-sdk.json'));
+    expect(statusOf(run(dir).out).K1).toBe('FAIL');
+  });
 });

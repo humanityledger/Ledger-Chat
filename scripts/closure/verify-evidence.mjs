@@ -14,6 +14,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { budget } from '../load-tests/budget.mjs';
+import { semverGte, MIN_RELEASE } from '../xmtp/check-sdk.mjs';
+import { fileURLToPath } from 'node:url';
 
 export const LIMITS = {
   chatsNewDeviceMs: 8_000,
@@ -62,11 +64,25 @@ export function evaluate(items, opts = {}) {
   const every = (list, pred) => list.length > 0 && list.every(pred);
   const failing = (list, pred) => list.filter((i) => !pred(i.data)).map((i) => i.file);
 
-  // K1 SDK gate (B3)
-  if (!sdk.length) out.push(result('K1', 'SDK de XMTP con todo lo que la app usa y el historial nativo', 'PENDING', 'falta b3-sdk.json'));
+  // K1 SDK gate (B3). Evidence v2 from `check-sdk.mjs --release --out …`: everything the app calls,
+  // native history, unchanged enum numbers, and package.json + package-lock pinned to the installed
+  // version (≥ 7.0.0). v1 files (no lockfile check) are not accepted.
+  const k1Title = 'SDK de XMTP con todo lo que la app usa y el historial nativo';
+  const sdkProblems = (d) => {
+    const p = [];
+    if (d.v !== 2 || !d.lock) return ['evidencia v1: regenerar con check-sdk.mjs --release --out'];
+    if (d.installed !== true) p.push('SDK no instalado');
+    if (d.ok !== true) p.push(`faltan: ${[...(d.missing ?? []), ...(d.enumMismatch ?? [])].join(', ') || 'funciones'}`);
+    if (d.nativeReady !== true) p.push('sin historial nativo');
+    if (!semverGte(d.version, MIN_RELEASE)) p.push(`versión ${d.version} < ${MIN_RELEASE}`);
+    if (d.lock.exact !== true || d.lock.matches !== true) p.push('package.json / package-lock no fijan la versión instalada');
+    if (d.releaseReady !== true) p.push('releaseReady no es true');
+    return p;
+  };
+  if (!sdk.length) out.push(result('K1', k1Title, 'PENDING', 'falta b3-sdk.json'));
   else {
-    const ok = every(sdk, (i) => i.data.ok === true && i.data.nativeReady === true);
-    out.push(result('K1', 'SDK de XMTP con todo lo que la app usa y el historial nativo', ok ? 'PASS' : 'FAIL', ok ? sdk.map((i) => i.data.version).join(', ') : `faltan: ${sdk.flatMap((i) => i.data.missing ?? []).join(', ') || 'funciones nativas'}`));
+    const bad = sdk.map((i) => [i.file, sdkProblems(i.data)]).filter(([, p]) => p.length);
+    out.push(result('K1', k1Title, bad.length ? 'FAIL' : 'PASS', bad.length ? bad.map(([f, p]) => `${f}: ${p.join('; ')}`).join(' | ') : sdk.map((i) => `${i.data.version} (wasm-bindings ${i.data.lock.wasmBindings ?? '?'})`).join(', ')));
   }
 
   // K2–K7 two devices (B4)
@@ -145,7 +161,13 @@ export function evaluate(items, opts = {}) {
   return { criteria: out, allPass: out.every((r) => r.status === 'PASS'), unknownFiles: unknown };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Entry check that also works on Windows ("D:\\…" in argv, "file:///D:/…" in import.meta.url).
+const isMain = (() => {
+  try { return fs.realpathSync(process.argv[1] ?? '') === fs.realpathSync(fileURLToPath(import.meta.url)); }
+  catch { return false; }
+})();
+
+if (isMain) {
   const i = process.argv.indexOf('--dir');
   const dir = i > 0 ? process.argv[i + 1] : path.join(process.cwd(), 'docs', 'evidence', 'simultaneity');
   const r = evaluate(loadEvidence(dir));
