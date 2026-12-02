@@ -8,8 +8,10 @@
  *   --json                                                   machine-readable result
  *
  * Each criterion is PASS, FAIL or PENDING (no evidence yet). Exit 0 only when every criterion is
- * PASS: that is the condition to write the final declaration (§7 of the plan). Templates in
- * templates/ are ignored. Evidence files never hold ids, addresses, amounts or content.
+ * PASS, no file is unrecognised or unreadable, and no file looks like it holds an id, an address
+ * or an amount: that is the condition to write the final declaration (§7 of the plan). Templates
+ * in templates/ and anything in superseded/ are not read. Measured durations must be > 0, so a
+ * template copied without measuring never passes.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,20 +38,27 @@ export const LIMITS = {
   fullWithin8sShare: 0.95,
   historyFailedShare: 0.05,
   eventsFallbackShare: 0.02,
+  productionDays: 7,
 };
+
+/** What evidence must never contain (README "Reglas"): hex addresses or ids, id or amount fields. */
+export const PRIVACY_PATTERN = /0x[0-9a-f]{6,}|"(inboxId|installationId|address|amount|balance|txHash|nullifier)"\s*:/i;
 
 export function loadEvidence(dir) {
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir)
     .filter((f) => f.endsWith('.json'))
     .map((f) => {
-      try { return { file: f, data: JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) }; }
-      catch { return { file: f, data: { kind: 'unreadable' } }; }
+      const raw = fs.readFileSync(path.join(dir, f), 'utf8');
+      try { return { file: f, raw, data: JSON.parse(raw) }; }
+      catch { return { file: f, raw, data: { kind: 'unreadable' } }; }
     });
 }
 
 const result = (id, title, status, detail) => ({ id, title, status, detail });
 const n = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+/** A measured duration: a finite number above zero (0 is what an unfilled template says). */
+const pos = (v) => n(v) !== null && v > 0;
 
 export function evaluate(items, opts = {}) {
   const L = LIMITS;
@@ -95,17 +104,17 @@ export function evaluate(items, opts = {}) {
     if (!enoughPairs) return b4Pending(id, title);
     out.push(result(id, title, 'PASS', `${pairs.size} pares`));
   };
-  b4Check('K2', 'Todos los chats en el dispositivo nuevo < 8 s', (d) => n(d.timings?.fullMs) !== null && d.timings.fullMs < L.chatsNewDeviceMs && d.manual?.v2AllChats === true, 'fullMs ≥ 8000 o faltan chats');
-  b4Check('K3', 'Contactos abiertos en el dispositivo nuevo < 8 s', (d) => n(d.timings?.bootMs) !== null && d.timings.bootMs < L.contactsNewDeviceMs, 'bootMs ≥ 8000');
+  b4Check('K2', 'Todos los chats en el dispositivo nuevo < 8 s', (d) => pos(d.timings?.fullMs) && d.timings.fullMs < L.chatsNewDeviceMs && d.manual?.v2AllChats === true, 'fullMs ausente, 0 o ≥ 8000, o faltan chats');
+  b4Check('K3', 'Contactos abiertos en el dispositivo nuevo < 8 s', (d) => pos(d.timings?.bootMs) && d.timings.bootMs < L.contactsNewDeviceMs, 'bootMs ausente, 0 o ≥ 8000');
   b4Check('K4', 'Mensajes entre dispositivos p50 < 2 s, p95 < 3 s', (d) => {
     const p = d.probe;
-    return p && p.sent >= L.minProbePings && p.answered === p.sent && n(p.oneWayMs?.p50) !== null && p.oneWayMs.p50 < L.messageOneWayP50Ms && p.oneWayMs.p95 < L.messageOneWayP95Ms
-      && d.manual?.v4AllDelivered === true && n(d.manual?.v4MaxS) !== null && d.manual.v4MaxS < L.manualMessageMaxS && n(d.manual?.v5ReadS) !== null && d.manual.v5ReadS < L.manualMessageMaxS;
+    return p && p.sent >= L.minProbePings && p.answered === p.sent && pos(p.oneWayMs?.p50) && pos(p.oneWayMs?.p95) && p.oneWayMs.p50 < L.messageOneWayP50Ms && p.oneWayMs.p95 < L.messageOneWayP95Ms
+      && d.manual?.v4AllDelivered === true && pos(d.manual?.v4MaxS) && d.manual.v4MaxS < L.manualMessageMaxS && pos(d.manual?.v5ReadS) && d.manual.v5ReadS < L.manualMessageMaxS;
   }, 'sonda o medida manual fuera de umbral');
   const withHistory = b4.filter((i) => n(i.data.manual?.historyS) !== null);
   if (!withHistory.length) out.push(result('K5', 'Historial antiguo con el dispositivo antiguo en línea < 2 min', 'PENDING', 'sin medida (necesita PR-1 y el flag)'));
   else {
-    const bad = failing(withHistory, (d) => d.manual.historyS < L.historyS);
+    const bad = failing(withHistory, (d) => pos(d.manual.historyS) && d.manual.historyS < L.historyS);
     out.push(result('K5', 'Historial antiguo con el dispositivo antiguo en línea < 2 min', bad.length ? 'FAIL' : 'PASS', bad.length ? bad.join(', ') : `${withHistory.length} medidas`));
   }
   b4Check('K6', 'Sin chats fantasma ni duplicados', (d) => d.manual?.v6NoGhost === true, 'chat reaparecido o duplicado');
@@ -115,8 +124,10 @@ export function evaluate(items, opts = {}) {
   const azKeys = ['a1SameAddress', 'a2BalanceMatches', 'a3Sent', 'a3OldSeesBalance', 'a4G7Verified', 'a5OneRejectedClearly', 'a6FeeJuiceVisible', 'a7NoAmountsOrIds'];
   if (!az.length) out.push(result('K8', 'Aztec idéntico en el dispositivo nuevo (A1–A7)', 'PENDING', 'falta b6-*.json'));
   else {
-    const bad = az.filter((i) => !azKeys.every((k) => i.data[k] === true) || n(i.data.a2PxeSyncS) === null);
-    out.push(result('K8', 'Aztec idéntico en el dispositivo nuevo (A1–A7)', bad.length ? 'FAIL' : 'PASS', bad.length ? bad.map((i) => `${i.file}: ${azKeys.filter((k) => i.data[k] !== true).join(', ') || 'a2PxeSyncS'}`).join('; ') : `PXE ${az.map((i) => `${i.data.a2PxeSyncS} s`).join(', ')}`));
+    // A1–A7 all true, the PXE time measured (> 0 s) and the run on Alpha, where the protocol is defined.
+    const why = (d) => [...azKeys.filter((k) => d[k] !== true), ...(pos(d.a2PxeSyncS) ? [] : ['a2PxeSyncS']), ...(d.network === 'alpha' ? [] : [`network ${d.network ?? '-'} (debe ser alpha)`])];
+    const bad = az.filter((i) => why(i.data).length);
+    out.push(result('K8', 'Aztec idéntico en el dispositivo nuevo (A1–A7)', bad.length ? 'FAIL' : 'PASS', bad.length ? bad.map((i) => `${i.file}: ${why(i.data).join(', ')}`).join('; ') : `PXE ${az.map((i) => `${i.data.a2PxeSyncS} s`).join(', ')}`));
   }
 
   // K9 budget of the code
@@ -149,26 +160,53 @@ export function evaluate(items, opts = {}) {
       && n(m.step5FallbackS) !== null && m.step5FallbackS < L.fallbackS && m.step6Degraded === true;
   });
 
-  // K12 production telemetry (a saved /api/status/alpha answer)
-  if (!status.length) out.push(result('K12', 'Telemetría de producción (7 días): chats < 8 s ≥ 95 %, historial y SSE estables', 'PENDING', 'falta b8-status-*.json'));
-  else {
-    const last = [...status].sort((a, b2) => String(a.data.measuredAt).localeCompare(String(b2.data.measuredAt))).at(-1).data;
-    const c = last.sync.counts;
-    const sum = (prefix) => Object.entries(c).filter(([k]) => k.startsWith(prefix)).reduce((s, [, v]) => s + (Number(v) || 0), 0);
+  // K12 production telemetry: one saved /api/status/alpha answer (a 24 h window) per day, on
+  // ≥ 7 distinct UTC days spanning ≥ 6 days, every day within the thresholds and with both flags at
+  // 100 % (the answer's `rollout` block). A failing day is FAIL.
+  const k12Title = 'Telemetría de producción (7 días): chats < 8 s ≥ 95 %, historial y SSE estables';
+  const dayProblems = (d) => {
+    const c = d.sync.counts;
+    const sum = (prefix) => Object.entries(c).filter(([k]) => k.startsWith(prefix)).reduce((s2, [, v]) => s2 + (Number(v) || 0), 0);
     const full = sum('full_');
     const within = (Number(c.full_lt2s) || 0) + (Number(c.full_lt8s) || 0);
     const sent = Number(c.history_sent) || 0;
     const live = Number(c.events_live) || 0;
     const reasons = [];
+    if (d.window !== undefined && d.window !== '24h') reasons.push(`ventana ${d.window}`);
+    if (!d.rollout) reasons.push('sin rollout: guardar la respuesta de un despliegue con este verificador');
+    else if (d.rollout.nativeHistory !== 100 || d.rollout.eventsSse !== 100) reasons.push(`flags al ${d.rollout.nativeHistory} % / ${d.rollout.eventsSse} %, no al 100 %`);
     if (!full) reasons.push('sin full_*');
     else if (within / full < L.fullWithin8sShare) reasons.push(`chats < 8 s: ${(100 * within / full).toFixed(1)} %`);
     if (sent && (Number(c.history_failed) || 0) / sent >= L.historyFailedShare) reasons.push('history_failed ≥ 5 %');
     if (live && (Number(c.events_fallback) || 0) / live >= L.eventsFallbackShare) reasons.push('events_fallback ≥ 2 %');
-    out.push(result('K12', 'Telemetría de producción (7 días): chats < 8 s ≥ 95 %, historial y SSE estables', !full ? 'PENDING' : reasons.length ? 'FAIL' : 'PASS', reasons.join('; ') || `${full} dispositivos nuevos, ${(100 * within / full).toFixed(1)} % < 8 s`));
+    return { reasons, full, within };
+  };
+  if (!status.length) out.push(result('K12', k12Title, 'PENDING', 'falta b8-status-*.json'));
+  else {
+    const days = new Map(); // UTC day → last capture of that day
+    for (const i of [...status].sort((a, b2) => String(a.data.measuredAt).localeCompare(String(b2.data.measuredAt)))) {
+      const day = String(i.data.measuredAt).slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(day)) days.set(day, i);
+    }
+    const checked = [...days.entries()].map(([day, i]) => ({ day, file: i.file, ...dayProblems(i.data) }));
+    const failed = checked.filter((c) => c.reasons.length);
+    const sorted = [...days.keys()].sort();
+    const spanDays = sorted.length ? (Date.parse(sorted.at(-1)) - Date.parse(sorted[0])) / 86_400_000 : 0;
+    const total = checked.reduce((s2, c) => s2 + c.full, 0);
+    const within = checked.reduce((s2, c) => s2 + c.within, 0);
+    if (failed.length) out.push(result('K12', k12Title, 'FAIL', failed.map((c) => `${c.day}: ${c.reasons.join('; ')}`).join(' | ')));
+    else if (days.size < L.productionDays || spanDays < L.productionDays - 1) out.push(result('K12', k12Title, 'PENDING', `${days.size}/${L.productionDays} días (${sorted[0] ?? '-'} → ${sorted.at(-1) ?? '-'})`));
+    else out.push(result('K12', k12Title, 'PASS', `${days.size} días, ${total} dispositivos nuevos, ${(100 * within / total).toFixed(1)} % < 8 s`));
   }
 
   const unknown = items.filter((i) => !['hl-sdk-evidence', 'hl-sync-evidence', 'hl-aztec-evidence', 'k6-summary'].includes(i.data?.kind) && !(i.data?.sync?.counts && i.data?.measuredAt)).map((i) => i.file);
-  return { criteria: out, allPass: out.every((r) => r.status === 'PASS'), unknownFiles: unknown };
+  const privacyViolations = items.filter((i) => PRIVACY_PATTERN.test(i.raw ?? JSON.stringify(i.data))).map((i) => i.file);
+  return {
+    criteria: out,
+    allPass: out.every((r) => r.status === 'PASS') && unknown.length === 0 && privacyViolations.length === 0,
+    unknownFiles: unknown,
+    privacyViolations,
+  };
 }
 
 // Entry check that also works on Windows ("D:\\…" in argv, "file:///D:/…" in import.meta.url).
@@ -184,7 +222,8 @@ if (isMain) {
   if (process.argv.includes('--json')) console.log(JSON.stringify(r, null, 2));
   else {
     for (const c of r.criteria) console.log(`${c.status.padEnd(7)} ${c.id.padEnd(4)} ${c.title}${c.detail ? `  (${c.detail})` : ''}`);
-    if (r.unknownFiles.length) console.log(`unrecognised files: ${r.unknownFiles.join(', ')}`);
+    if (r.unknownFiles.length) console.log(`unrecognised or unreadable files (block the closure): ${r.unknownFiles.join(', ')}`);
+    if (r.privacyViolations.length) console.log(`files that look like they hold ids, addresses or amounts (block the closure): ${r.privacyViolations.join(', ')}`);
     console.log(r.allPass ? 'All criteria pass: the closure declaration can be written.' : 'Not closed yet.');
   }
   process.exit(r.allPass ? 0 : 1);
