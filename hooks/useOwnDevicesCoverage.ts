@@ -15,6 +15,10 @@
  *
  * Both go through the DeviceSyncService (lib/sync/device-sync-service.ts, 2 Dec 2026), which also
  * reports how long a new device took, as anonymous time buckets.
+ *
+ * Native history (PR-1, flag NEXT_PUBLIC_XMTP_NATIVE_HISTORY_SYNC): after the first bootstrap the
+ * service asks the person's other devices for the history, once per installation (startHistory).
+ * Without the flag or with browser-sdk 5.2 this does nothing.
  */
 
 import { useEffect } from 'react';
@@ -32,6 +36,7 @@ export function useOwnDevicesCoverage(client: unknown): void {
     let timer: ReturnType<typeof setTimeout> | null = null;
     let bootTried = 0;
     const sync = createDeviceSyncService(client);
+    let stopHistory: (() => void) | null = null;
 
     const visible = () => typeof document === 'undefined' || document.visibilityState === 'visible';
     const schedule = (ms: number) => {
@@ -55,6 +60,7 @@ export function useOwnDevicesCoverage(client: unknown): void {
       if (typeof navigator !== 'undefined' && navigator.onLine === false) { schedule(BUSY_EVERY_MS); return; }
       try {
         await boot();
+        if (!stopHistory) stopHistory = sync.startHistory();
         const r = await sync.cover();
         busy = r.missing > 0 || r.waiting > 0;
       } catch { busy = true; }
@@ -67,6 +73,7 @@ export function useOwnDevicesCoverage(client: unknown): void {
     return () => {
       stopped = true;
       if (timer) clearTimeout(timer);
+      stopHistory?.();
       document.removeEventListener('visibilitychange', onWake);
       window.removeEventListener('online', onWake);
     };

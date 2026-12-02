@@ -23,7 +23,17 @@ export type SyncBucket = (typeof SYNC_BUCKETS)[number][0];
  * history — a native XMTP history request (SDK with sendSyncRequest only, behind a flag).
  */
 export const SYNC_TIMED_EVENTS = ['boot', 'full'] as const;
-export const SYNC_PLAIN_CODES = ['cover_missing', 'cover_signal', 'history_sent', 'history_unsupported', 'history_failed'] as const;
+/**
+ * Plain codes (no time). 2 Dec 2026 additions:
+ *   history_pulled / history_none — a new device processed a history archive / none was available yet;
+ *   sdk_native        — this client's SDK has native history sync (rollout of PR-1);
+ *   installations_revoked — the inbox was at XMTP's installation limit and old ones were revoked;
+ *   events_live / events_fallback — the server event channel (SSE) is connected / fell back to polling.
+ */
+export const SYNC_PLAIN_CODES = [
+  'cover_missing', 'cover_signal', 'history_sent', 'history_unsupported', 'history_failed',
+  'history_pulled', 'history_none', 'sdk_native', 'installations_revoked', 'events_live', 'events_fallback',
+] as const;
 
 export const SYNC_CODES: readonly string[] = [
   ...SYNC_TIMED_EVENTS.flatMap((e) => SYNC_BUCKETS.map(([b]) => `${e}_${b}`)),

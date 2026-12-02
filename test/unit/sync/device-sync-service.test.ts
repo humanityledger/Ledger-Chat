@@ -17,6 +17,7 @@ function harness(over: DeviceSyncDeps = {}, client: any = {}) {
     report: (c) => codes.push(c),
     now: () => t,
     nativeHistoryEnabled: false,
+    kv: null,
     ...over,
   });
   return { svc, codes, advance: (ms: number) => { t += ms; } };
@@ -53,9 +54,72 @@ describe('DeviceSyncService', () => {
     const on = harness({ nativeHistoryEnabled: true }, client);
     expect(await on.svc.requestHistory()).toBe('sent');
     expect(called).toBe(1);
-    expect(on.codes).toEqual(['history_sent']);
+    expect(on.codes).toEqual(['sdk_native', 'history_sent']);
     expect(on.svc.capabilities().nativeHistorySync).toBe(true);
     expect(harness().svc.capabilities().nativeHistorySync).toBe(false);
+  });
+
+  it('startHistory: requests once per installation, pulls until an archive is processed, survives a closed tab', async () => {
+    const mem = new Map<string, string>();
+    const kv = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => { mem.set(k, v); } };
+    const timers: Array<{ fn: () => void; ms: number }> = [];
+    const schedule = (fn: () => void, ms: number) => { const t = { fn, ms }; timers.push(t); return () => { const i = timers.indexOf(t); if (i >= 0) timers.splice(i, 1); }; };
+    let sent = 0; let pulls = 0;
+    const client = {
+      installationId: 'ab12',
+      sendSyncRequest: async () => { sent++; },
+      processSyncArchive: async () => { pulls++; if (pulls < 2) throw new Error('no archive'); },
+    };
+    const h = harness({ nativeHistoryEnabled: true, kv, schedule }, client);
+    h.svc.startHistory();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(sent).toBe(1);
+    expect(timers.map((t) => t.ms)).toEqual([5_000, 15_000, 45_000, 120_000]);
+    // the tab closes before any pull: a new tab does not send again, it only pulls
+    const again = harness({ nativeHistoryEnabled: true, kv, schedule: () => () => {} }, client);
+    again.svc.startHistory();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(sent).toBe(1);
+    // first pull: nothing yet; second: processed, marked, the rest cancelled
+    await timers[0].fn();
+    expect(h.codes).toContain('history_none');
+    await timers[1].fn();
+    expect(h.codes).toContain('history_pulled');
+    expect(JSON.parse(mem.get('hl.sync.history.v1.ab12')!).pulledAt).toBeGreaterThan(0);
+    expect(timers.length).toBe(0);
+    // once pulled, never again
+    harness({ nativeHistoryEnabled: true, kv, schedule }, client).svc.startHistory();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(sent).toBe(1);
+    expect(timers.length).toBe(0);
+  });
+
+  it('flag off or SDK 5.2: startHistory and pullHistory do nothing', async () => {
+    let sent = 0;
+    const timers: unknown[] = [];
+    const schedule = (fn: () => void) => { timers.push(fn); return () => {}; };
+    harness({ schedule }, { installationId: 'cd', sendSyncRequest: async () => { sent++; } }).svc.startHistory();
+    harness({ nativeHistoryEnabled: true, schedule }, { installationId: 'cd' }).svc.startHistory();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(sent).toBe(0);
+    expect(timers.length).toBe(0);
+    expect(await harness().svc.pullHistory()).toBe('disabled');
+    expect(await harness({ nativeHistoryEnabled: true }).svc.pullHistory()).toBe('unsupported');
+  });
+
+  it('an open older device nudges its sync groups at most every 30 s (native flag only)', async () => {
+    let nudges = 0;
+    const client = { syncAllDeviceSyncGroups: async () => { nudges++; } };
+    const h = harness({ nativeHistoryEnabled: true }, client);
+    await h.svc.cover();
+    await h.svc.cover();
+    expect(nudges).toBe(1);
+    h.advance(30_000);
+    await h.svc.cover();
+    expect(nudges).toBe(2);
+    const off = harness({}, client);
+    await off.svc.cover();
+    expect(nudges).toBe(2);
   });
 
   it('every reported code is on the allowlist, and nothing else is', () => {

@@ -34,6 +34,7 @@ import { Client, type XmtpEnv } from '@xmtp/browser-sdk';
 import { resolveDbKey, browserKeyStore, checkName, wrappedKeyName, legacyKeyName, XmtpDbKeyError } from './db-key';
 import { loadDeviceDbKey, saveDeviceDbKey, randomDbKey } from './device-key-vault';
 import { isSyncWaitError, redactXmtpError } from './syncErrors';
+import { reportSyncCode } from '@/lib/sync/telemetry-report';
 import { dmHealth, findReadableDuplicate, forgetDmHealth, clearDmHealth, singleFlight, isEphemeralSignal } from './dm-health';
 
 //  Type definitions matching the pinned browser-sdk 
@@ -584,6 +585,7 @@ export async function revokeXMTPInstallations(
     const installationsToRevoke = selectInstallationsToRevoke(states[0].installations);
     if (installationsToRevoke.length > 0) {
       await (Client as any).revokeInstallations(signer as any, inboxId, installationsToRevoke, XMTP_ENV);
+      reportSyncCode('installations_revoked'); // anonymous count only (lib/sync/telemetry-codes.ts)
     }
     return installationsToRevoke.length;
   }
