@@ -22,6 +22,7 @@ import { chunkOps, decodeMessage, encodeMessage, isSyncContent, nextTime, type S
 import { onLocalSettingsChange } from './bus';
 import { registerSyncBridge } from './syncBridge';
 import { coverOwnInstallations } from '@/lib/xmtp/own-installations';
+import { handleProbe, installProbeConsole, isProbeContent } from './latency-probe';
 
 // Ensure local writers (contacts, calls, meetings, scheduled, call favorites) can
 // record sync ops into DeviceStateStore immediately, even before XMTP finishes starting.
@@ -442,6 +443,11 @@ class SyncRuntime {
   async handle(msg: { id?: string; content?: unknown; conversationId?: string; convoId?: string; conversation?: { id?: string }; senderInboxId?: string }): Promise<void> {
     await this.processIncoming(msg);
   }
+
+  /** B4 latency probe: raw text into the own sync group(s) (lib/sync/latency-probe.ts). */
+  sendRaw(text: string): Promise<void> {
+    return this.channel.send(text);
+  }
 }
 
 /** Start device sync for an account once its XMTP client exists. Idempotent, retries on failure or client rotation. */
@@ -461,6 +467,7 @@ export async function startDeviceSync(client: Client, account: string): Promise<
   }
   runtime?.stop();
   runtime = new SyncRuntime(client, store.account, store);
+  installProbeConsole(sendDeviceSyncRaw); // debug only (hl.debug.sync = 1)
   try {
     await runtime.ensureStarted();
   } catch (e) {
@@ -488,9 +495,23 @@ export function stopDeviceSync(): void {
  * device-sync message, which the caller must then skip (never render it).
  */
 export function handleDeviceSyncMessage(msg: { id?: string; content?: unknown; conversationId?: string; convoId?: string; conversation?: { id?: string }; senderInboxId?: string }): boolean {
+  // B4 latency probe: only from this person's own sync group; never rendered.
+  if (isProbeContent(msg.content)) {
+    const rt = runtime;
+    if (rt?.started && rt.channel.accepts(msg)) handleProbe(msg.content, (t) => rt.sendRaw(t));
+    return true;
+  }
   if (!isSyncContent(msg.content)) return false;
   if (runtime) void runtime.handle(msg).catch(e => console.warn('[device-sync] apply failed', e));
   return true;
 }
 
 export { isSyncContent };
+
+/** Raw text into the own device-sync group (B4 probe). False when device sync is not running. */
+export async function sendDeviceSyncRaw(text: string): Promise<boolean> {
+  const rt = runtime;
+  if (!rt?.started) return false;
+  await rt.sendRaw(text);
+  return true;
+}

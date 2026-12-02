@@ -27,6 +27,7 @@
  */
 
 import { bootstrapNewDevice, coverOwnInstallations, normInstallation, type CoverResult } from '@/lib/xmtp/own-installations';
+import { recordSyncTiming } from '@/lib/sync/latency-probe';
 import { syncBucket } from '@/lib/sync/telemetry-codes';
 import { reportSyncCode } from '@/lib/sync/telemetry-report';
 import { inRollout, ROLLOUT_SALT } from '@/lib/flags/rollout';
@@ -141,6 +142,7 @@ export function createDeviceSyncService(client: any, deps: DeviceSyncDeps = {}):
         const bucket = syncBucket(now() - startedAt);
         report(`boot_${bucket}`);
         log('boot', { peers: peers.length, opened, bucket });
+        recordSyncTiming('bootMs', now() - startedAt); // debug only, local (B4)
       }
       return opened;
     },
@@ -154,6 +156,7 @@ export function createDeviceSyncService(client: any, deps: DeviceSyncDeps = {}):
         const bucket = syncBucket(now() - startedAt);
         report(`full_${bucket}`);
         log('full', { conversations: r.checked, bucket });
+        recordSyncTiming('fullMs', now() - startedAt); // debug only, local (B4)
       }
       // Native path, older device side: see new devices' history requests even if the stream dropped.
       const nudge = method(client, 'syncAllDeviceSyncGroups');
