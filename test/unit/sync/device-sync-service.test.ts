@@ -130,6 +130,7 @@ describe('DeviceSyncService', () => {
 
   it('buckets and percentiles', () => {
     expect(syncBucket(0)).toBe('lt2s');
+    expect(syncBucket(7_999)).toBe('lt8s');
     expect(syncBucket(9_999)).toBe('lt10s');
     expect(syncBucket(119_999)).toBe('lt120s');
     expect(syncBucket(1e9)).toBe('ge120s');
