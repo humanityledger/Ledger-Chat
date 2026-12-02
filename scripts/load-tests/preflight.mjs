@@ -9,16 +9,48 @@
  * budget of the code within plan. Online checks (unless --offline): /api/health answers, and for
  * --mode live one /api/chat/events stream says hello with mode "live" (flag on, Redis subscriber
  * up). Prints one line per check; exit 1 if any fails. Never prints session values.
+ *
+ * When every check passes it prints the exact k6 command for the run, with SUMMARY_FILE pointing at
+ * docs/evidence/simultaneity/b5-<mode>-<date>.json (smoke runs write outside the evidence folder).
+ *   --smoke         print the smoke-run command (step 1) instead
+ *   --commit <sha>  recorded in the evidence (COMMIT=…)
  */
 import fs from 'node:fs';
+import path from 'node:path';
 import { budget } from './budget.mjs';
 import { fileURLToPath } from 'node:url';
 
-export function offlineChecks({ base, sessions, tabs, mode }) {
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+
+/** Same function as in scripts/load-tests/chat-tabs-40k.js (a test keeps them identical). */
+export function isProductionTarget(url) {
+  const host = (String(url).match(/^https?:\/\/([^/:?#]+)/i) || [])[1];
+  if (!host) return false;
+  const h = host.toLowerCase();
+  if (h === 'ledgerchat.org' || h.endsWith('.ledgerchat.org')) return !/(^|[.-])(staging|stg|preview|loadtest)([.-]|$)/.test(h.slice(0, -'ledgerchat.org'.length));
+  if (h.endsWith('.up.railway.app')) return /production/.test(h);
+  return false;
+}
+
+/** The k6 command for a step of LOAD_TEST_40K.md §4, ready to paste. Session values never appear. */
+export function k6Command({ base, sessionsFile, mode, tabs, smoke = false, date = new Date().toISOString().slice(0, 10), commit = '' }) {
+  const summary = smoke ? `b5-smoke-${mode}.json` : `docs/evidence/simultaneity/b5-${mode}-${date}.json`;
+  const env = [`BASE_URL=${base}`, `SESSIONS_FILE=${sessionsFile}`, `MODE=${mode}`, `TABS=${smoke ? 4 : tabs}`, ...(smoke ? ['SMOKE=1'] : []), `SUMMARY_FILE=${summary}`, ...(commit ? [`COMMIT=${commit}`] : [])];
+  return `k6 run ${env.map((e) => `-e ${e}`).join(' ')} scripts/load-tests/chat-tabs-40k.js`;
+}
+
+export function offlineChecks({ base, sessions, tabs, mode, sessionsFile }) {
   const out = [];
   const ok = (name, pass, detail = '') => out.push({ name, pass: Boolean(pass), detail });
   ok('target is set', !!base, base ? '' : '--base is required');
-  ok('target is not production', base && !/^https?:\/\/(www\.)?ledgerchat\.org(\/|$)/i.test(base), base);
+  ok('target is not production', base && !isProductionTarget(base), base);
+  ok('tabs is a positive integer', Number.isInteger(tabs) && tabs > 0, String(tabs));
+  if (sessionsFile) {
+    const abs = path.resolve(sessionsFile);
+    const rel = path.relative(ROOT, abs);
+    // Sessions are credentials of the test accounts: they must never end up in a commit.
+    ok('sessions file is outside the repository', rel.startsWith('..') || path.isAbsolute(rel), rel.startsWith('..') || path.isAbsolute(rel) ? '' : `move it out of the repo: ${rel}`);
+  }
   const list = Array.isArray(sessions) ? sessions.filter((s) => typeof s === 'string' && s.length > 0) : [];
   const distinct = new Set(list).size;
   ok('enough distinct test sessions', distinct >= Math.ceil(tabs / 4), `${distinct} distinct, need ≥ ${Math.ceil(tabs / 4)}`);
@@ -72,8 +104,14 @@ if (isMain) {
   const file = arg('--sessions', '');
   let sessions = [];
   try { sessions = file ? JSON.parse(fs.readFileSync(file, 'utf8')) : []; } catch { sessions = []; }
-  const results = offlineChecks({ base, sessions, tabs, mode });
+  const results = offlineChecks({ base, sessions, tabs, mode, sessionsFile: file });
   if (!process.argv.includes('--offline') && results.every((r) => r.pass)) results.push(...(await onlineChecks({ base, session: sessions[0], mode })));
   for (const r of results) console.log(`${r.pass ? 'PASS' : 'FAIL'}  ${r.name}${r.detail ? `  (${r.detail})` : ''}`);
-  process.exit(results.every((r) => r.pass) ? 0 : 1);
+  const pass = results.every((r) => r.pass);
+  if (pass) {
+    console.log(`\nGO. Run (from the repository root):\n${k6Command({ base, sessionsFile: file, mode, tabs, smoke: process.argv.includes('--smoke'), commit: arg('--commit', '') })}`);
+  } else {
+    console.log('\nNO-GO: fix the FAIL lines; nothing has been sent to the target.');
+  }
+  process.exit(pass ? 0 : 1);
 }

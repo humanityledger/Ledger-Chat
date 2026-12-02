@@ -35,23 +35,42 @@ Mide el servidor de Ledger Chat: los sondeos, el latido de presencia y los strea
 | P7 | Panel abierto durante la prueba: CPU, memoria y conexiones por instancia; Postgres; Redis; `/api/status/alpha` | §5 |
 
 ```bash
-node scripts/load-tests/preflight.mjs --base https://<staging> --sessions ./sessions.json --tabs 40000 --mode live
+node scripts/load-tests/budget.mjs 40000 --check                       # sale con 0: la carga del código está dentro del plan
+node scripts/load-tests/preflight.mjs --base https://<staging> --sessions ../sessions.json --tabs 40000 --mode live --commit <sha desplegado>
 ```
 
-Debe salir con 0. Si no, no se lanza nada.
+Debe salir con 0 e imprimir `GO` y el comando exacto de k6 para ese paso, con `SUMMARY_FILE` en `docs/evidence/simultaneity/b5-<modo>-<fecha>.json`. Con `NO-GO` no se lanza nada. Además de §3, `preflight.mjs` comprueba:
+
+- que el destino no es producción: `ledgerchat.org`, `www.` y cualquier subdominio salvo los que llevan `staging`, `stg`, `preview` o `loadtest`, y los servicios `*production*.up.railway.app`. El escenario de k6 aplica la misma regla y se niega a arrancar;
+- que `sessions.json` está **fuera** del repositorio, porque son credenciales de las cuentas de prueba;
+- que `--tabs` es un entero positivo.
+
+Con `--smoke` imprime el comando del paso 1, que escribe fuera de la carpeta de evidencias.
 
 ## 4. Ejecución, flags y vuelta atrás por paso
 
-| Paso | Flags en staging | Comando | Vuelta atrás si falla |
+| Paso | Flags en staging | Comando (lo imprime `preflight.mjs`) | Vuelta atrás si falla |
 |---|---|---|---|
-| 1. Humo | SSE como en el paso siguiente | `k6 run -e SMOKE=1 -e BASE_URL=… -e SESSIONS_FILE=… -e MODE=live …chat-tabs-40k.js` | Corregir y repetir |
-| 2. Memoria por stream | `NEXT_PUBLIC_EVENTS_SSE=1`, **una** instancia | `-e MODE=live -e TABS=4000 -e SUMMARY_FILE=b5-memory.json` | Si la memoria por stream × 4000 supera el 70 % de la instancia, bajar `MAX_EVENT_STREAMS` |
-| 3. Sondeos a 40k | `NEXT_PUBLIC_EVENTS_SSE` sin valor | `-e MODE=poll -e TABS=40000 -e SUMMARY_FILE=docs/evidence/simultaneity/b5-poll-<fecha>.json` | k6 se detiene solo con 5 % de errores durante 2 min |
-| 4. Stream a 40k | `NEXT_PUBLIC_EVENTS_SSE=1` | `-e MODE=live -e TABS=40000 -e SUMMARY_FILE=docs/evidence/simultaneity/b5-live-<fecha>.json` | Ídem; además `EVENTS_SSE_DISABLED=1` corta los streams al instante |
+| 1. Humo | SSE como en el paso siguiente | `preflight.mjs … --mode live --smoke` → `k6 run … -e SMOKE=1 -e SUMMARY_FILE=b5-smoke-live.json …` | Corregir y repetir. Sin 429 ni 401 en la salida |
+| 2. Memoria por stream | `NEXT_PUBLIC_EVENTS_SSE=1`, **una** instancia | El del paso 4 con `-e TABS=4000 -e SUMMARY_FILE=b5-memory.json` (fuera de la carpeta de evidencias) | Si la memoria por stream × 4000 supera el 70 % de la instancia, bajar `MAX_EVENT_STREAMS` |
+| 3. Sondeos a 40k | `NEXT_PUBLIC_EVENTS_SSE` sin valor | `preflight.mjs … --mode poll` → `k6 run … -e MODE=poll -e TABS=40000 -e SUMMARY_FILE=docs/evidence/simultaneity/b5-poll-<fecha>.json …` | Aborto automático (abajo). A mano: Ctrl+C en los generadores si Railway muestra 5xx sostenidos |
+| 4. Stream a 40k | `NEXT_PUBLIC_EVENTS_SSE=1` | `preflight.mjs … --mode live` → `k6 run … -e MODE=live -e TABS=40000 -e SUMMARY_FILE=docs/evidence/simultaneity/b5-live-<fecha>.json …` | Ídem; además `EVENTS_SSE_DISABLED=1` corta los streams al instante |
 | 5. Corte del stream (durante el 4) | `EVENTS_SSE_DISABLED=1` 5 min y quitarlo | — | — (es la propia vuelta atrás) |
 | 6. Corte de Redis (durante el 4) | Reiniciar el Redis de staging | — | — |
 
 Las duraciones por defecto suman 75 minutos: 40 de rampa, 30 sostenidos y 5 de bajada. `HOLD=60m` alarga el tramo sostenido.
+
+**Aborto automático.** Los umbrales de k6 se evalúan sobre toda la ejecución, no por ventanas: k6 se detiene solo cuando la tasa **acumulada** de errores supera el 5 %, evaluada a partir del minuto 2 (`abortOnFail` con `delayAbortEval: '2m'`). Un pico tardío puede no moverla; por eso, durante la prueba, quien opera vigila Railway (§5) y corta a mano.
+
+**Qué escribe k6 (evidencia v2).** Además de los umbrales y las métricas:
+
+- `failedThresholds`: qué umbral falló, con su nombre;
+- `run.completed`: `true` solo si duró al menos el 98 % de lo planificado. Un aborto, un Ctrl+C o un generador caído dejan `false`;
+- `run.reachedVus`: `true` solo si los VU activos llegaron al 98 % del objetivo (en `live`, dos VU por pestaña);
+- umbrales `count>0` por tipo de tráfico: una ejecución sin sondeos, sin presencia o sin streams no puede pasar;
+- `manual`: los campos que se rellenan a mano desde los paneles, a `null` hasta medirlos (§6), y `commit` si se pasó `--commit`.
+
+El verificador solo acepta archivos v2 con `thresholdsOk`, `run.completed` y `run.reachedVus` a `true`.
 
 ## 5. Qué mirar durante la prueba
 
@@ -81,7 +100,7 @@ Las duraciones por defecto suman 75 minutos: 40 de rampa, 30 sostenidos y 5 de b
 | Paso 6 | El stream informa `degraded`; ninguna pestaña se queda sin datos más de un sondeo normal |
 | Sonda B4 durante la carga | Chats en un dispositivo nuevo < 8 s; mensajes p50 < 2 s y p95 < 3 s |
 
-`thresholdsOk: true` en el JSON de k6 cubre las seis primeras filas. Las demás se anotan a mano en §7.
+`thresholdsOk: true` en el JSON de k6 cubre las seis primeras filas. Las demás se anotan a mano en el bloque `manual` del archivo de `live`: `cpuMaxPct`, `pgPoolMaxPct`, `redisCpuMaxPct` (porcentajes máximos del tramo sostenido), `memoryStable`, `step5FallbackS` (segundos hasta que las pestañas vuelven a sondear en el paso 5) y `step6Degraded`. Solo se editan esos campos; el resto lo escribe k6.
 
 ## 7. Activación en producción (solo si pasa todo)
 

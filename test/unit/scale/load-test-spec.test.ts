@@ -79,4 +79,93 @@ describe('40k load scenario', () => {
     expect(okRun.status).toBe(0);
     expect(okRun.stdout).not.toMatch(/"a"|\ba\b,|\bb\b,/); // session values are never printed
   });
+
+  // ---- B5 hardening (2 Dec 2026) --------------------------------------------------------------
+  /** Loads the k6 script in plain JS with stubbed k6 modules, so its guards and handleSummary can be tested. */
+  const loadK6 = (env: Record<string, string>) => {
+    const body = k6.replace(/^import .*$/gm, '').replace(/^export (const|function)/gm, '$1');
+    const stub = class { add() {} };
+    // eslint-disable-next-line no-new-func
+    const f = new Function('__ENV', '__VU', 'http', 'check', 'sleep', 'SharedArray', 'Rate', 'Trend', 'open',
+      `${body}\nreturn { options, handleSummary, durationMs, isProductionTarget };`);
+    return f(env, 1, {}, () => true, () => {}, class { constructor(_: string, fn: () => unknown) { return fn() as any; } }, stub, stub, () => '[]');
+  };
+  const ENV = { BASE_URL: 'https://staging.example', MODE: 'live', TABS: '40000' };
+  const summary = (ranMin: number, opts: { failed?: boolean; peak?: number } = {}) => ({
+    state: { testRunDurationMs: ranMin * 60_000 },
+    metrics: {
+      http_req_failed: { values: { rate: 0.001 }, thresholds: { 'rate<0.005': { ok: !opts.failed } } },
+      vus_max: { values: { max: 80_000 } },
+      vus: { values: { max: opts.peak ?? 80_000 } },
+      http_reqs: { values: { count: 1_000_000 } },
+    },
+  });
+  const evidenceOf = (out: Record<string, string>) => JSON.parse(out[Object.keys(out).find((k) => k !== 'stdout')!]);
+
+  it('the k6 run refuses production hosts, a mistyped MODE and a bad TABS before sending anything', () => {
+    expect(() => loadK6({ ...ENV, BASE_URL: 'https://staging.ledgerchat.org' })).not.toThrow();
+    for (const base of ['https://ledgerchat.org', 'https://www.ledgerchat.org', 'https://pxe.sidecar.ledgerchat.org', 'https://web-production.up.railway.app']) {
+      expect(() => loadK6({ ...ENV, BASE_URL: base }), base).toThrow('refusing to load-test production');
+    }
+    expect(() => loadK6({ ...ENV, MODE: 'lve' })).toThrow('MODE must be poll or live');
+    expect(() => loadK6({ ...ENV, TABS: '40k' })).toThrow('TABS must be a positive integer');
+  });
+
+  it('k6 and preflight share the same production guard', async () => {
+    const pre = fs.readFileSync('scripts/load-tests/preflight.mjs', 'utf8');
+    const body = (src: string) => src.slice(src.indexOf('function isProductionTarget(url) {'), src.indexOf('\n}\n', src.indexOf('function isProductionTarget(url) {')));
+    expect(body(k6).length).toBeGreaterThan(100);
+    expect(body(pre)).toBe(body(k6));
+    const { isProductionTarget } = await import('../../../scripts/load-tests/preflight.mjs');
+    expect(isProductionTarget('https://ledgerchat.org.evil.example')).toBe(false);
+    expect(isProductionTarget('https://loadtest-1.ledgerchat.org')).toBe(false);
+  });
+
+  it('the evidence says whether the run completed and reached its VUs; early stops never pass', () => {
+    const m = loadK6(ENV);
+    expect(m.durationMs('1h30m')).toBe(5_400_000);
+    expect(m.durationMs('90s')).toBe(90_000);
+    const full = evidenceOf(m.handleSummary(summary(75.2)));
+    expect(full).toMatchObject({ kind: 'k6-summary', v: 2, mode: 'live', tabs: 40000, thresholdsOk: true, failedThresholds: [],
+      run: { plannedMin: 75, completed: true, targetVus: 80000, peakVus: 80000, reachedVus: true } });
+    expect(full.manual).toEqual({ cpuMaxPct: null, pgPoolMaxPct: null, redisCpuMaxPct: null, memoryStable: null, step5FallbackS: null, step6Degraded: null, commit: null });
+    const early = evidenceOf(m.handleSummary(summary(12, { peak: 20_000 })));
+    expect(early.run).toMatchObject({ completed: false, reachedVus: false, peakVus: 20000 });
+    const failed = evidenceOf(m.handleSummary(summary(75.2, { failed: true })));
+    expect(failed).toMatchObject({ thresholdsOk: false, failedThresholds: ['http_req_failed rate<0.005'] });
+    expect(JSON.stringify(full)).not.toMatch(/hl_session|0x[0-9a-f]{6,}/i);
+  });
+
+  it('every kind of traffic must have happened: empty metrics fail the thresholds', () => {
+    const poll = loadK6({ ...ENV, MODE: 'poll' }).options.thresholds;
+    expect(poll['http_reqs{kind:poll}']).toEqual(['count>0']);
+    expect(poll['http_reqs{kind:presence}']).toEqual(['count>0']);
+    expect(loadK6(ENV).options.thresholds['http_reqs{kind:stream}']).toEqual(['count>0']);
+  });
+
+  it('preflight prints the exact k6 command for the step and refuses a sessions file inside the repo', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'preflight-cmd-'));
+    const file = path.join(dir, 'sessions.json');
+    fs.writeFileSync(file, JSON.stringify(Array.from({ length: 10_000 }, (_, i) => `s${i}`)));
+    const pre = (...extra: string[]) => spawnSync(process.execPath, ['scripts/load-tests/preflight.mjs', '--base', 'https://staging.example', '--sessions', file, '--tabs', '40000', '--mode', 'poll', '--offline', ...extra], { encoding: 'utf8' });
+    const r = pre('--commit', 'abc1234');
+    expect(r.status).toBe(0);
+    expect(r.stdout).toMatch(/k6 run -e BASE_URL=https:\/\/staging\.example -e SESSIONS_FILE=\S+sessions\.json -e MODE=poll -e TABS=40000 -e SUMMARY_FILE=docs\/evidence\/simultaneity\/b5-poll-\d{4}-\d{2}-\d{2}\.json -e COMMIT=abc1234 scripts\/load-tests\/chat-tabs-40k\.js/);
+    expect(r.stdout).not.toMatch(/\bs1\b|\bs9999\b/);
+    expect(pre('--smoke').stdout).toContain('-e SMOKE=1 -e SUMMARY_FILE=b5-smoke-poll.json');
+    const inside = path.join('test', 'fixtures', `sessions-${process.pid}.json`);
+    fs.copyFileSync(file, inside);
+    try {
+      const bad = spawnSync(process.execPath, ['scripts/load-tests/preflight.mjs', '--base', 'https://staging.example', '--sessions', inside, '--tabs', '40000', '--mode', 'poll', '--offline'], { encoding: 'utf8' });
+      expect(bad.status).toBe(1);
+      expect(bad.stdout).toContain('FAIL  sessions file is outside the repository');
+      expect(bad.stdout).toContain('NO-GO');
+    } finally { fs.rmSync(inside, { force: true }); }
+  });
+
+  it('budget reads the code relative to the repository, from any folder', () => {
+    const r = spawnSync(process.execPath, [path.resolve('scripts/load-tests/budget.mjs'), '40000', '--check'], { encoding: 'utf8', cwd: os.tmpdir() });
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain('poll mode');
+  });
 });

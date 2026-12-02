@@ -124,12 +124,22 @@ export function evaluate(items, opts = {}) {
   const within = b.poll.perVisibleTab < L.pollPerVisibleTab && (!b.live || b.live.perVisibleTab < L.livePerVisibleTab);
   out.push(result('K9', 'Presupuesto de peticiones del código dentro del plan', within ? 'PASS' : 'FAIL', `poll ${b.poll.perVisibleTab.toFixed(3)}${b.live ? `, live ${b.live.perVisibleTab.toFixed(3)}` : ''} pet./s`));
 
-  // K10–K11 load test (B5)
+  // K10–K11 load test (B5). Evidence v2 from chat-tabs-40k.js: the run must have completed its planned
+  // duration and reached its target VUs; a v1 summary cannot show either, so it is not accepted.
   const loadCheck = (id, title, mode, extra) => {
     const runs = k6.filter((i) => i.data.mode === mode && i.data.tabs >= L.loadTabs);
     if (!runs.length) return out.push(result(id, title, 'PENDING', `falta k6 ${mode} con ${L.loadTabs} pestañas`));
-    const bad = failing(runs, (d) => d.thresholdsOk === true && (!extra || extra(d)));
-    out.push(result(id, title, bad.length ? 'FAIL' : 'PASS', bad.length ? bad.join(', ') : runs.map((i) => i.data.at).join(', ')));
+    const why = (d) => {
+      if (d.v !== 2 || !d.run) return 'evidencia v1: repetir con el chat-tabs-40k.js actual';
+      const r = [];
+      if (d.thresholdsOk !== true) r.push(`umbrales: ${(d.failedThresholds ?? []).join(', ') || 'thresholdsOk false'}`);
+      if (d.run.completed !== true) r.push(`incompleta (${d.run.ranMin}/${d.run.plannedMin} min)`);
+      if (d.run.reachedVus !== true) r.push(`VUs ${d.run.peakVus}/${d.run.targetVus}`);
+      if (extra && !extra(d)) r.push('medidas manuales fuera de umbral o vacías');
+      return r.join('; ');
+    };
+    const bad = runs.map((i) => [i.file, why(i.data)]).filter(([, w]) => w);
+    out.push(result(id, title, bad.length ? 'FAIL' : 'PASS', bad.length ? bad.map(([f, w]) => `${f}: ${w}`).join(' | ') : runs.map((i) => i.data.at).join(', ')));
   };
   loadCheck('K10', 'Carga de 40k pestañas con sondeos', 'poll');
   loadCheck('K11', 'Carga de 40k pestañas con SSE, infraestructura y cortes', 'live', (d) => {
