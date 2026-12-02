@@ -62,8 +62,8 @@ describe('GET /api/chat/events', () => {
 });
 
 describe('vocabulary', () => {
-  it('only five kinds, accounts normalised', () => {
-    for (const k of ['devkey', 'contacts', 'inbox', 'settings', 'welcome']) expect(isUserEventKind(k)).toBe(true);
+  it('only six kinds, accounts normalised', () => {
+    for (const k of ['devkey', 'contacts', 'inbox', 'settings', 'welcome', 'devices']) expect(isUserEventKind(k)).toBe(true);
     expect(isUserEventKind('message')).toBe(false);
     expect(normAccount(' 0xABC123 ')).toBe('0xabc123');
     expect(normAccount('a b')).toBeNull();

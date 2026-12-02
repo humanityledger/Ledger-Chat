@@ -49,7 +49,9 @@ import { markWaitingHere } from '@/lib/communities/waiting-here';
 import { absorbHistory } from '@/lib/communities/mls-history-backfill';
 import { checkPost, effectivePermissions, encodePin, isPrivileged, mayPinFor, rankIn, spamIds, type CommunityPermissions, type PostKind, type Rank } from '@/lib/communities/settings';
 import { followSuccessor, recreateOnMls } from '@/lib/communities/recreate';
-import { resolveInboxIdToAddress } from '@/lib/xmtp/client';
+import { resolveInboxIdToAddress, streamGroupCreations } from '@/lib/xmtp/client';
+import { reportSyncCode } from '@/lib/sync/telemetry-report';
+import { syncBucket } from '@/lib/sync/telemetry-codes';
 import { GROUP_NOT_REACHABLE, resolveGroupForClient } from '@/lib/xmtp/groups';
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
@@ -80,6 +82,12 @@ export interface ReaderPost {
 }
 
 // 'queued': written while this device was still joining the encrypted channel; sent when it joins.
+/** Waiting for the channel: poll every 3 s for a minute, then 8 s; explain after 45 s; report after 2 min. */
+export const JOIN_POLL_FAST_MS = 3_000;
+export const JOIN_POLL_SLOW_MS = 8_000;
+export const JOIN_HINT_MS = 45_000;
+export const JOIN_STUCK_MS = 120_000;
+
 type Shown = ReaderPost & { state?: 'sending' | 'failed' | 'queued'; error?: string; unreachable?: boolean };
 
 export interface CommunityReaderProps {
@@ -529,16 +537,50 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
       .catch(() => { /* retried next time the community opens */ });
   }, [mlsGroup, mlsMember, xmtpClient, me]);
 
-  // While waiting for an online member's encrypted welcome, poll every 2.5 s so writing unlocks immediately.
+  // Since when this screen waits for the channel (null when it does not).
+  const waitingSince = useRef<number | null>(null);
+  const stuckReported = useRef(false);
+  // While waiting for the encrypted welcome (2 Dec 2026):
+  //   - the welcome stream: the moment a device adds this one, the group arrives here and the posts
+  //     are read at once (no poll interval in between);
+  //   - a poll as a safety net: every 3 s for the first minute, then every 8 s (a long wait means
+  //     nobody who can add this device is open, and a faster poll would not change that).
+  useEffect(() => {
+    if (!mlsGroup || load !== 'waiting' || !xmtpClient) return;
+    const ac = new AbortController();
+    const target = mlsGroup.toLowerCase();
+    void (async () => {
+      try {
+        for await (const g of streamGroupCreations(xmtpClient, ac.signal)) {
+          if (ac.signal.aborted) break;
+          if (String((g as { id?: unknown })?.id ?? '').toLowerCase() === target) void fetchPosts(); // queued if one is running
+        }
+      } catch { /* the poll below still runs */ }
+    })();
+    return () => ac.abort();
+  }, [mlsGroup, load, xmtpClient, fetchPosts]);
   useEffect(() => {
     if (!mlsGroup || load !== 'waiting') return;
-    const fast = setInterval(() => {
-      if (typeof document === 'undefined' || document.visibilityState === 'visible') {
-        void fetchPosts();
-      }
-    }, 3_000);
-    return () => clearInterval(fast);
+    let t: ReturnType<typeof setTimeout> | null = null;
+    const started = waitingSince.current ?? Date.now();
+    const tick = () => {
+      if (typeof document === 'undefined' || document.visibilityState === 'visible') void fetchPosts();
+      t = setTimeout(tick, Date.now() - started < 60_000 ? JOIN_POLL_FAST_MS : JOIN_POLL_SLOW_MS);
+    };
+    t = setTimeout(tick, JOIN_POLL_FAST_MS);
+    return () => { if (t) clearTimeout(t); };
   }, [mlsGroup, load, fetchPosts]);
+
+  // Time to join, as an anonymous bucket (lib/sync/telemetry-codes.ts "join"): from the first
+  // "not added yet" on this screen until the channel opened. Nothing else is reported.
+  useEffect(() => {
+    if (load === 'waiting' && mlsGroup) {
+      if (waitingSince.current === null) { waitingSince.current = Date.now(); stuckReported.current = false; }
+    } else if (load === 'ready' && waitingSince.current !== null) {
+      reportSyncCode(`join_${syncBucket(Date.now() - waitingSince.current)}`);
+      waitingSince.current = null;
+    }
+  }, [load, mlsGroup]);
 
   const mlsReady = load === 'ready';
   useEffect(() => {
@@ -806,7 +848,13 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   const [, setNowTick] = useState(0);
   useEffect(() => {
     if (!awaitingAccess) return;
-    const t = setInterval(() => setNowTick((n) => n + 1), 1_000);
+    const t = setInterval(() => {
+      setNowTick((n) => n + 1);
+      if (!stuckReported.current && waitingSince.current !== null && Date.now() - waitingSince.current >= JOIN_STUCK_MS) {
+        stuckReported.current = true;
+        reportSyncCode('join_stuck');
+      }
+    }, 1_000);
     return () => clearInterval(t);
   }, [awaitingAccess]);
 
@@ -1276,9 +1324,15 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
               {/* Progress as measured here: no guess about other devices, no animation. */}
               <ol className="mt-2.5 grid gap-1.5 text-[13.5px] leading-snug" data-testid="mls-access-steps">
                 <AccessStep done label={tr("Member of this community")} />
-                <AccessStep done={askedAt !== null} label={tr("Members' devices asked to add this one")} />
+                <AccessStep done={askedAt !== null} label={tr("Your other devices and members' devices asked to add this one")} />
                 <AccessStep done={false} label={checkedAt ? tr("Encrypted channel: not added yet, checked {seconds} s ago", { seconds: Math.max(0, Math.round((Date.now() - checkedAt) / 1000)) }) : tr("Encrypted channel: not added yet")} />
               </ol>
+              {/* What decides the wait (R2): a device already in the channel has to be open. Said plainly. */}
+              <p className="mt-2 text-[13.5px] leading-snug" style={{ color: INK_SOFT }} data-testid="mls-access-why">
+                {waitingSince.current !== null && Date.now() - waitingSince.current >= JOIN_HINT_MS
+                  ? tr("Waiting {seconds} s. Only a device already in the channel can add this one: open Ledger Chat on another of your devices, or ask a member to open it. Your posts stay here and go out then.", { seconds: Math.round((Date.now() - waitingSince.current) / 1000) })
+                  : tr("This usually takes a few seconds when another of your devices or a member has Ledger Chat open.")}
+              </p>
             </div>
           )}
           <label htmlFor={`community-write-${communityId}`} className="block text-[15px] font-semibold mb-1.5 px-1" style={{ color: INK_SOFT }}>

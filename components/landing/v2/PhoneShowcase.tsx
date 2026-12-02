@@ -123,7 +123,7 @@ const PHONES: Phone[] = [
     id: "communities",
     label: "Communities",
     title: "Read, write, Send.",
-    text: "Members, pins and votes are in Manage. Community posts live on our servers, so new members can read them.",
+    text: "Members, pins and votes are in Manage. Posts are end-to-end encrypted, and new members get earlier ones from the devices of members who are online.",
     Screen: CommunitiesScreen,
     island: "idle",
   },

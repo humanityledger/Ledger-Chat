@@ -10,7 +10,7 @@
 import { EXTERNAL_LINKS } from '@/lib/constants/links';
 import { FAQ as ALL_FAQ, DEVICES as ALL_DEVICES, FEE_PRIVACY } from '@/lib/landing/content';
 import type { ClaimId, ClaimLabel } from '@/lib/landing/claims';
-import { labelOf } from '@/lib/landing/claims';
+import { COMMUNITY_MLS_ON, labelOf } from '@/lib/landing/claims';
 
 const REPO = EXTERNAL_LINKS.github.repo;
 
@@ -200,7 +200,9 @@ export const VISIBILITY = {
     { part: 'Payments', who: 'Amount and recipient: only the two parties', server: 'Nothing. On chain, the account that pays the fee is public', next: '', e2e: true },
     { part: 'Files', who: 'Only the people in the conversation', server: 'Encrypted pieces, their size and when they were sent', next: '', e2e: true },
     { part: 'Contacts', who: 'You', server: 'The list you save', next: 'Encrypted on your devices, in design', e2e: false },
-    { part: 'Communities', who: 'Members', server: 'Posts, in plain text', next: 'MLS groups, in design', e2e: false },
+    COMMUNITY_MLS_ON
+      ? { part: 'Communities', who: 'Members', server: 'Names, descriptions, members and invite links. Posts only for communities created before 24 November 2026, read-only', next: 'Member lists on your devices, in design', e2e: false }
+      : { part: 'Communities', who: 'Members', server: 'Posts, in plain text', next: 'MLS groups, in design', e2e: false },
     { part: 'Status', who: 'Your audience', server: 'Each Status and its media', next: 'MLS messages, in design', e2e: false },
     { part: 'Notifications', who: 'You', server: 'That a notification was sent to a device', next: 'Opaque wake-ups, in design', e2e: false },
     { part: 'Sign-in', who: 'You', server: 'Your sessions, and two keyed fingerprints from ZKPassport', next: 'Shorter, device-bound sessions, in design', e2e: false },
@@ -223,7 +225,7 @@ export const ARCHITECTURE = {
     ethereum: { name: 'Ethereum', text: 'Where Aztec settles.', sees: 'Rollup proofs and state roots' },
     server: { name: 'Our server today', text: 'Sign-in sessions, contacts, communities, Status and push. It checks the ZKPassport proof and keeps two keyed fingerprints.', sees: 'What it stores, in plain text where noted' },
     zkpassport: { name: 'ZKPassport', text: 'The app on your phone reads the chip of your passport or ID card, matches your face and makes one proof.', sees: 'Your document, on your phone only' },
-    onDevice: { name: 'Moved to your devices', text: 'Contacts, community posts and Status as MLS messages.', sees: 'Only you and the people you share with' },
+    onDevice: { name: 'Moved to your devices', text: COMMUNITY_MLS_ON ? 'Contacts, community member lists and Status as MLS messages.' : 'Contacts, community posts and Status as MLS messages.', sees: 'Only you and the people you share with' },
     relays: { name: 'Ledger Relays', text: 'Calls, encrypted files and notifications, on relays anyone can run.', sees: 'Ciphertext, opaque tokens and timing' },
   },
   stackHead: ['Layer', 'Technology', 'Standard', 'Status'],
@@ -281,7 +283,7 @@ export const NEXT = {
     { title: 'Private USDC', text: 'Dollar payments in the conversation, with amounts kept private.', claim: 'usdc' as ClaimId },
     { title: 'Escrow and payment streams', text: 'Agreements that release money when both sides are done.', claim: 'agreements' as ClaimId },
     { title: 'Contacts on your devices', text: 'Your list, encrypted, no longer on our server.', claim: 'contactsOnDevice' as ClaimId },
-    { title: 'Communities on MLS', text: 'Posts our server can no longer read.', claim: 'communityMls' as ClaimId },
+    { title: 'Communities on MLS', text: COMMUNITY_MLS_ON ? 'New communities: posts our server cannot read. Older ones stay read-only.' : 'Posts our server can no longer read.', claim: 'communityMls' as ClaimId },
     { title: 'Ledger Relay', text: 'Every server we run, runnable by you.', claim: 'relay' as ClaimId },
   ],
 };

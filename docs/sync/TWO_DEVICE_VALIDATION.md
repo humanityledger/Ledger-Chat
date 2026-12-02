@@ -38,6 +38,8 @@ Nada de esto incluye direcciones, ids ni contenido: el JSON lleva solo tiempos y
 | V8 | (PR-1 y flag) Cerrar el antiguo, borrar los datos del nuevo y repetir V1–V2 | Los chats aparecen en < 8 s; el historial antiguo, al abrir el antiguo, en < 2 min |
 | V9 | Modo avión 2 min en el nuevo con un chat abierto; mientras, el antiguo envía 3 mensajes | Al volver la red, llegan sin recargar |
 | V10 | Cerrar la pestaña del nuevo 2 s después de V1 y volver a abrir | Se completa sin repetir el QR; `full` aparece |
+| V11 | (2 dic. 2026) Con el antiguo abierto **en segundo plano** y SSE activo, abrir en el nuevo una comunidad MLS en la que solo esté esta persona | "Canal cifrado: aún no añadido" desaparece en < 10 s; un post escrito en espera sale solo. Anotar el tiempo del vídeo |
+| V12 | Repetir V11 con el antiguo cerrado durante 1 min y abrirlo después | A los 45 s se ve la explicación de R2; al abrir el antiguo, el nuevo entra en < 10 s |
 
 ## 4. Qué se ve en la consola y cómo confirmarlo
 

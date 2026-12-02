@@ -103,3 +103,12 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Analytics: pure helpers, server V2 fields, on-device MLS metrics, SVG charts, CSV.
 - Aztec: AztecFeeBadge, wallet-sdk discovery, NemiDexPanel, zkpassport interface (unwired), detectNoteReceipts (pure, not wired until after the audit), treasury panel (no balances). Docs: docs/aztec/ECOSYSTEM_LAUNCH_POST.md, docs/TWITTER_ANNOUNCEMENT.md rewritten to code-true claims.
 - Tests: test/unit/apps/apps-v2.test.ts, test/unit/communities/v2-upgrade.test.ts. Verified on the Linux shell with tsc per touched-file closure and a vitest stand-in; run `npx tsc --noEmit` and `npx vitest run` from Windows before committing.
+
+## 2 Dec 2026 — Community channel join latency, own-device simultaneity, public copy (claude/community-join-latency)
+- Cause found: the `welcome` event (someone waits for an encrypted community channel) excluded the waiting account, so the person's own open devices — the ones most likely to add the new one — heard of it only on their 5-minute fallback poll. Fixed: the event goes to the account too, at most every 20 s per (community, account).
+- The welcoming device syncs only the waiting community (targeted `syncCommunitiesMlsMembership`), not every community first.
+- New event `devices` + `POST /api/chat/devices/announce` (once per installation): own open devices run `cover()` at once (0/4/12 s), also in background tabs, instead of on the 2-minute check.
+- Waiting screen: welcome stream (instant), poll 3 s → 8 s after a minute, plain R2 explanation after 45 s; telemetry `join_<bucket>`, `join_stuck`, `devices_announced`; `/api/status/alpha` → `sync.communityJoin`.
+- Public copy: the landing, security page, join page, guide and /connect phone said community posts are stored on our server; since 24 Nov 2026 new communities are MLS. Claims register now reads the operator switch (`COMMUNITY_MLS_NEW` / `COMMUNITY_LEGACY_READONLY`) and every sentence scopes the claim to communities created since that date. lib/docs/pages/legal.ts not touched (OD-8): flagged for counsel.
+- Docs: HOW_SYNC_WORKS §6 (join path, timings, diagnosis), TWO_DEVICE_VALIDATION V11–V12, SIMULTANEITY_CLOSURE_PLAN R2 + telemetry, MULTI_DEVICE_INTEGRATION flows.
+- Tests: test/unit/sync/community-join-latency.test.ts (8). Verified with a vitest stand-in on Linux (no node_modules here); run `npx tsc --noEmit`, `npx eslint` and `npx vitest run` in CI / Windows.

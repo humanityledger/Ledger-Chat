@@ -30,6 +30,7 @@ const syncLayer = [
   ...(fs.existsSync('app/api/chat/events/route.ts') ? ['app/api/chat/events/route.ts'] : []),
   ...files('lib/flags'),
   'app/api/chat/sync-report/route.ts',
+  'app/api/chat/devices/announce/route.ts',
 ];
 
 const code = (f: string) => fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

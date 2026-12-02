@@ -26,18 +26,23 @@ export type SyncBucket = (typeof SYNC_BUCKETS)[number][0];
  * boot   — a new device finished opening DMs with the people on its contact list;
  * full   — time from sign-in until every conversation holds every device of the person;
  * history — a native XMTP history request (SDK with sendSyncRequest only, behind a flag).
+ * join   — 2 Dec 2026: a device that opened an encrypted community channel it was not in yet, from
+ *          the first "not added yet" until it could read and send (components/communities/CommunityReader.tsx).
  */
-export const SYNC_TIMED_EVENTS = ['boot', 'full'] as const;
+export const SYNC_TIMED_EVENTS = ['boot', 'full', 'join'] as const;
 /**
  * Plain codes (no time). 2 Dec 2026 additions:
  *   history_pulled / history_none — a new device processed a history archive / none was available yet;
  *   sdk_native        — this client's SDK has native history sync (rollout of PR-1);
  *   installations_revoked — the inbox was at XMTP's installation limit and old ones were revoked;
  *   events_live / events_fallback — the server event channel (SSE) is connected / fell back to polling.
+ *   join_stuck — a device has waited 2 minutes for a community channel (nobody who can add it is open);
+ *   devices_announced — a device told the person's other devices that it connected (once per installation).
  */
 export const SYNC_PLAIN_CODES = [
   'cover_missing', 'cover_signal', 'history_sent', 'history_unsupported', 'history_failed',
   'history_pulled', 'history_none', 'sdk_native', 'installations_revoked', 'events_live', 'events_fallback',
+  'join_stuck', 'devices_announced',
 ] as const;
 
 export const SYNC_CODES: readonly string[] = [

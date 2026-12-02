@@ -10,10 +10,13 @@
  *   contacts — a contact request arrived or was answered (contacts/request, notifications/inbox)
  *   inbox    — a personal notification was created (GET /api/notifications/inbox)
  *   settings — the account's settings were written by another device (GET /api/chat/settings)
- *   welcome  — a member of one of your communities waits for access (GET welcome-queue)
+ *   welcome  — a member of one of your communities waits for access (GET welcome-queue); since
+ *              2 Dec 2026 also sent to the waiting account itself, so its own other devices add it
+ *   devices  — another device of this account just connected to encrypted messaging: add it to
+ *              every conversation now (hooks/useOwnDevicesCoverage.ts), instead of on the 2-minute check
  */
 
-export const USER_EVENT_KINDS = ['devkey', 'contacts', 'inbox', 'settings', 'welcome'] as const;
+export const USER_EVENT_KINDS = ['devkey', 'contacts', 'inbox', 'settings', 'welcome', 'devices'] as const;
 export type UserEventKind = (typeof USER_EVENT_KINDS)[number];
 
 export const isUserEventKind = (k: unknown): k is UserEventKind =>

@@ -114,6 +114,8 @@ Sondeos: `live` → seguridad cada 5–10 min (`LIVE_FALLBACK_MS`); cualquier ot
 | Historial | `sdk_native`, `history_sent`, `history_pulled`, `history_none`, `history_failed`, `history_unsupported` | `sync.counts` |
 | Instalaciones | `installations_revoked` | `sync.counts` |
 | SSE | `events_live`, `events_fallback`, `[hl-sync] events-*` | `sync.counts` |
+| Canal de comunidad (2 dic.) | `join_<tramo>`, `join_stuck` | `sync.communityJoin`, `sync.counts` |
+| Dispositivo anunciado | `devices_announced` | `sync.counts` |
 | Pagos | `failed_spent_elsewhere` y el resto de motivos | `payments.failedByReason` |
 | Exacto, solo local | `__hlSyncTimings`, `hlSyncProbe` (modo de depuración) | Evidencia B4 |
 
@@ -170,7 +172,7 @@ Además, siempre: CI sin fallos nuevos, con los tests de frontera, de privacidad
 | # | Riesgo | Probabilidad / impacto | Por qué no se elimina | Mitigación | Dónde se vigila |
 |---|---|---|---|---|---|
 | R1 | El historial antiguo necesita otro dispositivo propio en línea | Alta / medio | Diseño de MLS y del history sync de XMTP | Se repite la petición cada vez que se abre (si pasaron > 10 min); el dispositivo antiguo atiende al abrirse; la copia en servidor (opción C) queda descartada por privacidad | `history_none`, `history_pulled`; K5 |
-| R2 | Un grupo necesita un miembro en línea para añadir la instalación | Media / medio | Solo un miembro puede añadir instalaciones en MLS | `cover` desde los propios dispositivos, cola de bienvenida y eventos `welcome` por SSE | `cover_missing`; K2 |
+| R2 | Un grupo necesita un miembro en línea para añadir la instalación | Media / medio | Solo un miembro puede añadir instalaciones en MLS | `cover` desde los propios dispositivos; evento `devices` al aparecer un dispositivo nuevo; cola de bienvenida con `welcome` también para la propia cuenta (2 dic.); sincronización dirigida a la comunidad que espera; texto que explica la espera a los 45 s | `cover_missing`, `join_*`, `join_stuck`; K2; V11–V12 |
 | R3 | 10 instalaciones activas y 256 actualizaciones por inbox | Baja / alto si se agota | Límite de XMTP | Revocación de las antiguas; vigilar las cuentas que rotan mucho | `installations_revoked` |
 | R4 | El PXE tarda en mostrar el saldo en un dispositivo nuevo | Alta / bajo | Aztec redescubre las notas desde la cadena; no se copian por diseño | Se mide en A2; texto "sincronizando" si hace falta (U3) | K8 (`a2PxeSyncS`) |
 | R5 | Los navegadores móviles congelan las pestañas en segundo plano | Alta / bajo | Política del sistema operativo | Al volver: `syncAll`, `cover` y recuperación del SSE; notificaciones push | V9, V10 |

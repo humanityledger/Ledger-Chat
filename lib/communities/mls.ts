@@ -361,18 +361,29 @@ export async function syncCommunitiesMlsMembership(
   const now = Date.now();
   const prev = mlsSyncLastAt.get(me) ?? 0;
   if (!force && now - prev < minIntervalMs) return cached;
-  const running = mlsSyncInFlight.get(me);
+  // A targeted run (someone waits) has its own slot, so it never waits behind a full background run.
+  const slot = force && capsuleFor && capsuleFor.size ? `${me}|${[...capsuleFor].sort().join(',')}` : me;
+  const running = mlsSyncInFlight.get(slot);
   if (running) return running;
 
   const task = (async (): Promise<Set<string>> => {
     const groupIds = new Set<string>(cached);
     try {
       const headers = { 'x-web3-address': me, 'x-verified-session-address': me };
-      const listRes = await fetchImpl('/api/chat/communities', { credentials: 'include', headers, cache: 'no-store' });
-      if (!listRes.ok) return groupIds;
-      const listJson = await listRes.json().catch(() => ({}));
-      const list: any[] = Array.isArray(listJson?.communities) ? listJson.communities : [];
-      const mlsOnes = list.filter((c) => c?.communityMls === true && c?.id && Array.isArray(c?.channels) && c.channels.some((ch: any) => ch?.xmtpGroupId));
+      // Someone waits in these communities (welcome-queue): handle only them, straight away, without
+      // first listing and walking every community of the account (2 Dec 2026: with many communities
+      // the waiting one could be reached only after all the others were synced).
+      const targeted = force && !!capsuleFor && capsuleFor.size > 0;
+      let mlsOnes: any[];
+      if (targeted) {
+        mlsOnes = [...capsuleFor!].slice(0, 20).map((id) => ({ id, channels: [] }));
+      } else {
+        const listRes = await fetchImpl('/api/chat/communities', { credentials: 'include', headers, cache: 'no-store' });
+        if (!listRes.ok) return groupIds;
+        const listJson = await listRes.json().catch(() => ({}));
+        const list: any[] = Array.isArray(listJson?.communities) ? listJson.communities : [];
+        mlsOnes = list.filter((c) => c?.communityMls === true && c?.id && Array.isArray(c?.channels) && c.channels.some((ch: any) => ch?.xmtpGroupId));
+      }
       for (const summary of mlsOnes) {
         for (const ch of summary.channels ?? []) {
           if (typeof ch?.xmtpGroupId === 'string' && ch.xmtpGroupId.trim()) {
@@ -407,15 +418,16 @@ export async function syncCommunitiesMlsMembership(
         } catch { /* retry on next tick */ }
       }
       mlsKnownGroupIds.set(me, groupIds);
-      mlsSyncLastAt.set(me, Date.now());
+      // A targeted run covered only some communities: the next full run is not postponed.
+      if (!targeted) mlsSyncLastAt.set(me, Date.now());
     } catch {
       /* background best-effort */
     } finally {
-      mlsSyncInFlight.delete(me);
+      mlsSyncInFlight.delete(slot);
     }
     return groupIds;
   })();
-  mlsSyncInFlight.set(me, task);
+  mlsSyncInFlight.set(slot, task);
   return task;
 }
 

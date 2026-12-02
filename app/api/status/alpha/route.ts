@@ -71,6 +71,7 @@ export async function GET() {
         counts: syncCounts,
         newDeviceFull: { p50: bucketPercentile(syncCounts, 'full', 0.5), p95: bucketPercentile(syncCounts, 'full', 0.95) },
         contactsOpened: { p50: bucketPercentile(syncCounts, 'boot', 0.5), p95: bucketPercentile(syncCounts, 'boot', 0.95) },
+        communityJoin: { p50: bucketPercentile(syncCounts, 'join', 0.5), p95: bucketPercentile(syncCounts, 'join', 0.95) },
       },
       // Rollout of the multi-device flags of the deployed build, as percentages (K12 of
       // docs/architecture/SIMULTANEITY_CLOSURE_PLAN.md needs 7 days at 100 %). The SSE kill switch counts as 0.
