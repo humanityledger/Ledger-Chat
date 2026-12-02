@@ -198,7 +198,9 @@ describe('identity card, welcome, wallet and landing (28 Nov 2026)', () => {
     const pk = src.indexOf('// Priority 2b: a G8 passkey account');
     expect(wagmi).toBeGreaterThan(0);
     expect(pk).toBeGreaterThan(wagmi);
-    expect(src).toMatch(/if \(!activeAddress && !isConnected && sessionAddress && isPasskeySession\(sessionAddress\)\)/);
+    // 3 Dec 2026: a wallet connected only to add AZTEC no longer hides the passkey (lib/g8/passkeySession.ts);
+    // a browser wallet with the account's own address still signs first (Priority 1).
+    expect(src).toMatch(/if \(!activeAddress && sessionAddress && isPasskeySession\(sessionAddress\)\)/);
   });
 
   it('the landing has no blue accent and no dark section, and explains sign-up with ZKPassport', () => {

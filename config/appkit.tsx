@@ -9,6 +9,8 @@ import { createSIWEConfig, formatMessage } from '@reown/appkit-siwe';
 import { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { injected } from 'wagmi/connectors';
+import { getAccount } from '@wagmi/core';
+import { activePasskeyAccount } from '@/lib/g8/passkeySession';
 // SIWE Config will be defined below
 
 // 1. Get projectId  Falls back to real project ID so the app renders even without the env var.
@@ -155,7 +157,14 @@ const siweConfig = createSIWEConfig({
     if (!res.ok) throw new Error('Failed to fetch nonce');
     return await res.text();
   },
+  // A passkey account connects a wallet only to add AZTEC (lib/g8/passkeySession.ts): that is never a
+  // sign-in. Report the funding wallet as already signed so AppKit asks for no SIWE signature, never
+  // send its signature to the server, and never sign the account out when it disconnects.
   getSession: async () => {
+    if (activePasskeyAccount()) {
+      const a = getAccount(config);
+      return a.address ? { address: a.address, chainId: a.chainId ?? 1 } : null;
+    }
     try {
       const res = await fetch('/api/siwe/session', { cache: 'no-store' });
       if (!res.ok) return null;
@@ -166,6 +175,7 @@ const siweConfig = createSIWEConfig({
     }
   },
   verifyMessage: async ({ message, signature }) => {
+    if (activePasskeyAccount()) return true;
     try {
       const res = await fetch('/api/siwe/verify', {
         method: 'POST',
@@ -178,6 +188,7 @@ const siweConfig = createSIWEConfig({
     }
   },
   signOut: async () => {
+    if (activePasskeyAccount()) return true;
     try {
       await fetch('/api/siwe/logout', { method: 'POST', credentials: 'include' });
     } catch {}

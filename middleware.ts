@@ -75,6 +75,7 @@ const PUBLIC_PATHS = new Set([
   '/network/status',
   '/protocol',   // Public protocol metrics: aggregate network figures, no personal data
   '/record',     // Ledger Record: the public on-chain record, read from deployments/*.json
+  '/fees',       // Add AZTEC to an Aztec account from any Ethereum wallet, often opened in a wallet app's own browser where nobody is signed in (3 Dec 2026). Public RPC only; no session read.
   '/brief',      // One-page printable brief for events
   '/security',   // Security architecture (app/security)
   '/trust',      // Trust centre (app/trust)
