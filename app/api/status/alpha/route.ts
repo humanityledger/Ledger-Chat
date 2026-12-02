@@ -11,6 +11,7 @@ import { alphaAlerts, ALERT_THRESHOLDS } from '@/lib/ops/alerts';
 import { PAYMENT_REASONS, PAYMENT_STAGES } from '@/lib/aztec/wallet/payment-report';
 import { safeRedisGet, safeRedisSet } from '@/lib/redis/client';
 import { AZTEC_NETWORKS } from '@/lib/aztec/sequencer/networks';
+import { rolloutPercent } from '@/lib/flags/rollout';
 
 export const dynamic = 'force-dynamic';
 
@@ -70,6 +71,12 @@ export async function GET() {
         counts: syncCounts,
         newDeviceFull: { p50: bucketPercentile(syncCounts, 'full', 0.5), p95: bucketPercentile(syncCounts, 'full', 0.95) },
         contactsOpened: { p50: bucketPercentile(syncCounts, 'boot', 0.5), p95: bucketPercentile(syncCounts, 'boot', 0.95) },
+      },
+      // Rollout of the multi-device flags of the deployed build, as percentages (K12 of
+      // docs/architecture/SIMULTANEITY_CLOSURE_PLAN.md needs 7 days at 100 %). The SSE kill switch counts as 0.
+      rollout: {
+        nativeHistory: rolloutPercent(process.env.NEXT_PUBLIC_XMTP_NATIVE_HISTORY_SYNC),
+        eventsSse: process.env.EVENTS_SSE_DISABLED === '1' ? 0 : rolloutPercent(process.env.NEXT_PUBLIC_EVENTS_SSE),
       },
       node: { blockNumber: block, secondsSinceNewBlock: stalled },
       thresholds: ALERT_THRESHOLDS,

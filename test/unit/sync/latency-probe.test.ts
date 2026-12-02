@@ -3,7 +3,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
-import { decodeProbe, encodeProbe, evidence, handleProbe, isProbeContent, percentile, runProbe } from '@/lib/sync/latency-probe';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { decodeProbe, encodeProbe, evidence, handleProbe, isProbeContent, percentile, runProbe,
+  B4_LIMITS, MANUAL_KEYS, evidenceFileName, evidenceJson, normalizeManual, scrubNotes, selfCheck } from '@/lib/sync/latency-probe';
+import { LIMITS } from '../../../scripts/closure/verify-evidence.mjs';
 
 describe('two-device latency probe', () => {
   it('measures the round trip with one clock; the other device answers only in debug mode', async () => {
@@ -76,5 +81,70 @@ describe('two-device latency probe', () => {
     expect(body.indexOf('isProbeContent(msg.content)')).toBeLessThan(body.indexOf('isSyncContent(msg.content)'));
     expect(body).toContain('rt.channel.accepts(msg)');
     expect(fs.readFileSync('lib/sync/latency-probe.ts', 'utf8')).not.toMatch(/\bfetch\(|XMLHttpRequest|sendBeacon/);
+  });
+
+  // ---- B4 evidence capture (2 Dec 2026) -------------------------------------------------------
+  const GOOD = { v2AllChats: true, v4AllDelivered: true, v4MaxS: 2.1, v5ReadS: 1.2, v6NoGhost: true, v9Recovered: true, v10Resumed: true, historyS: 75 };
+  const goodProbe = { sent: 20, answered: 20, lost: 0, rttMs: { p50: 1300, p95: 2800, max: 2900 }, oneWayMs: { p50: 650, p95: 1400 } };
+
+  it('B4 thresholds in the probe are the verifier\'s', () => {
+    expect(B4_LIMITS).toEqual({
+      fullMs: LIMITS.chatsNewDeviceMs, bootMs: LIMITS.contactsNewDeviceMs, oneWayP50Ms: LIMITS.messageOneWayP50Ms,
+      oneWayP95Ms: LIMITS.messageOneWayP95Ms, manualMaxS: LIMITS.manualMessageMaxS, historyS: LIMITS.historyS, minPings: LIMITS.minProbePings,
+    });
+  });
+
+  it('the manual block is typed: every key present, wrong types nulled and reported, unknown keys dropped', () => {
+    const { manual, problems } = normalizeManual({ ...GOOD, v4MaxS: '2.1', v6NoGhost: 'yes', extra: 1, historyS: 75.04 });
+    expect(Object.keys(manual)).toEqual(MANUAL_KEYS);
+    expect(manual).toMatchObject({ v4MaxS: null, v6NoGhost: null, historyS: 75, notes: '' });
+    expect(problems).toEqual(['v4MaxS: expected number, got "2.1"', 'v6NoGhost: expected boolean, got "yes"', 'extra: unknown field, dropped']);
+    expect(normalizeManual(undefined).manual.v2AllChats).toBeNull();
+    expect(normalizeManual({ v4MaxS: -1 }).problems[0]).toContain('v4MaxS');
+  });
+
+  it('notes cannot carry addresses, ids, e-mails or long numbers', () => {
+    const n = scrubNotes('V4 failed for 0xAbC123def456 and inbox 3f9a1c2b4d5e6f708192a3b4 mail ana@example.com tel 600123456');
+    expect(n).toBe('V4 failed for [id] and inbox [id] mail [email] tel [n]');
+    expect(scrubNotes('x'.repeat(500))).toHaveLength(200);
+  });
+
+  it('json() is the exact text to save; two pairs of it pass K2–K7 in the verifier', () => {
+    const g = globalThis as any;
+    const keep = g.__hlSyncTimings;
+    g.__hlSyncTimings = { bootMs: 2100, fullMs: 4200 };
+    try {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'b4-'));
+      for (const pair of ['iphone15-safari+mbp-chrome', 'pixel8-chrome+win-chrome']) {
+        const raw = evidenceJson(pair, GOOD);
+        expect(raw.endsWith('}\n')).toBe(true);
+        // The probe itself is exercised above; here a recorded good run stands in for it.
+        const text = JSON.stringify({ ...JSON.parse(raw), probe: goodProbe }, null, 2);
+        fs.writeFileSync(path.join(dir, evidenceFileName(pair, new Date('2026-12-05T10:00:00Z'))), text);
+      }
+      expect(fs.readdirSync(dir).sort()).toEqual(['b4-2026-12-05-iphone15-safari+mbp-chrome.json', 'b4-2026-12-05-pixel8-chrome+win-chrome.json']);
+      const r = spawnSync(process.execPath, ['scripts/closure/verify-evidence.mjs', '--dir', dir, '--json'], { encoding: 'utf8' });
+      const st = Object.fromEntries(JSON.parse(r.stdout).criteria.map((c: any) => [c.id, c.status]));
+      for (const k of ['K2', 'K3', 'K4', 'K5', 'K6', 'K7']) expect(st[k], k).toBe('PASS');
+    } finally { g.__hlSyncTimings = keep; }
+  });
+
+  it('the local self-check agrees with the verifier and says what is missing', () => {
+    const ok = selfCheck({ timings: { bootMs: 2100, fullMs: 4200 }, probe: goodProbe, manual: normalizeManual(GOOD).manual });
+    expect(Object.values(ok).map((c) => c.status)).toEqual(['PASS', 'PASS', 'PASS', 'PASS', 'PASS', 'PASS']);
+    const slow = selfCheck({ timings: { bootMs: 2100, fullMs: 8000 }, probe: { ...goodProbe, answered: 19, lost: 1 }, manual: normalizeManual({ ...GOOD, v4MaxS: 3 }).manual });
+    expect(slow.K2).toMatchObject({ status: 'FAIL', why: 'fullMs 8000 ≥ 8000' });
+    expect(slow.K4.why).toContain('unanswered');
+    const empty = selfCheck({ timings: {}, probe: null, manual: normalizeManual({}).manual });
+    expect(Object.values(empty).every((c) => c.status === 'MISSING')).toBe(true);
+    expect(empty.K4.why).toContain('hlSyncProbe.run(20)');
+  });
+
+  it('the console helpers exist only in debug mode and the runbook names them', () => {
+    const src = fs.readFileSync('lib/sync/latency-probe.ts', 'utf8');
+    expect(src).toMatch(/export function installProbeConsole[\s\S]*?if \(!debugEnabled\(\) \|\| typeof window === 'undefined'\) return;/);
+    const doc = fs.readFileSync('docs/sync/TWO_DEVICE_VALIDATION.md', 'utf8');
+    for (const f of ['hlSyncProbe.status()', 'hlSyncProbe.json(', '[hl-sync] B4 fullMs=', '[hl-sync] B4 probe']) expect(doc, f).toContain(f);
+    for (const k of MANUAL_KEYS) expect(doc, k).toContain(k);
   });
 });

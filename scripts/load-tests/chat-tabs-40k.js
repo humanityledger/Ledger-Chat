@@ -15,7 +15,11 @@
  *          -e TABS=40000 scripts/load-tests/chat-tabs-40k.js
  *   SMOKE=1 runs 4 tabs for 1 minute. HOLD=30m sets the sustained stage. SUMMARY_FILE=<path> writes the
  *   evidence JSON (docs/evidence/simultaneity/templates/b5-load.json) for scripts/closure/verify-evidence.mjs.
- *   Run scripts/load-tests/preflight.mjs first (B5, docs/ops/LOAD_TEST_40K.md §3).
+ *   COMMIT=<sha> records the deployed commit in it. Run scripts/load-tests/preflight.mjs first: it prints
+ *   this exact command for the step (B5, docs/ops/LOAD_TEST_40K.md §3–§4).
+ *
+ * The evidence (v2) says whether the run completed its planned duration, reached its target VUs and
+ * sent traffic of every kind; a run stopped early or with empty metrics never counts as a pass.
  *
  * sessions.json: ["<hl_session value>", ...], one per test account (more accounts = more realistic
  * Redis fan-out; at least TABS / 4). Several tabs may share an account, like phone + PC.
@@ -33,14 +37,35 @@ export const CONFIG = {
 };
 
 const BASE = (__ENV.BASE_URL || '').replace(/\/+$/, '');
-const MODE = __ENV.MODE === 'live' ? 'live' : 'poll';
+const MODE = __ENV.MODE || 'poll';
 const TABS = Number(__ENV.TABS || 40000);
 const SMOKE = __ENV.SMOKE === '1';
 const HOLD = __ENV.HOLD || '30m';
 
+/** Same function as in scripts/load-tests/preflight.mjs (a test keeps them identical). */
+function isProductionTarget(url) {
+  const host = (String(url).match(/^https?:\/\/([^/:?#]+)/i) || [])[1];
+  if (!host) return false;
+  const h = host.toLowerCase();
+  if (h === 'ledgerchat.org' || h.endsWith('.ledgerchat.org')) return !/(^|[.-])(staging|stg|preview|loadtest)([.-]|$)/.test(h.slice(0, -'ledgerchat.org'.length));
+  if (h.endsWith('.up.railway.app')) return /production/.test(h);
+  return false;
+}
+
+/** "90s", "5m", "1h", "1h30m" → ms. */
+export function durationMs(d) {
+  let ms = 0;
+  const re = /(\d+(?:\.\d+)?)(ms|s|m|h)/g;
+  let m;
+  while ((m = re.exec(String(d)))) ms += Number(m[1]) * { ms: 1, s: 1000, m: 60000, h: 3600000 }[m[2]];
+  return ms;
+}
+
 // Guard rails (init stage: k6 stops before sending anything).
 if (!BASE) throw new Error('BASE_URL is required (staging only)');
-if (/^https?:\/\/(www\.)?ledgerchat\.org(\/|$)/i.test(BASE)) throw new Error('refusing to load-test production');
+if (isProductionTarget(BASE)) throw new Error('refusing to load-test production');
+if (MODE !== 'poll' && MODE !== 'live') throw new Error(`MODE must be poll or live, got ${MODE}`);
+if (!Number.isInteger(TABS) || TABS < 1) throw new Error(`TABS must be a positive integer, got ${__ENV.TABS}`);
 
 const sessions = new SharedArray('sessions', () => {
   const f = __ENV.SESSIONS_FILE;
@@ -79,9 +104,16 @@ export const options = {
     'http_req_duration{endpoint:contacts}': ['p(95)<300'],
     'http_req_duration{endpoint:inbox}': ['p(95)<300'],
     'http_req_duration{endpoint:welcome}': ['p(95)<300'],
+    // Empty metrics must not pass: every kind of traffic has to have happened.
+    'http_reqs{kind:poll}': ['count>0'],
+    ...(MODE === 'live' ? { 'http_reqs{kind:stream}': ['count>0'] } : { 'http_reqs{kind:presence}': ['count>0'] }),
     ...(MODE === 'live' ? { hl_stream_opened: ['rate>0.995'], hl_stream_rejected: ['rate<0.01'] } : {}),
   },
 };
+
+/** Planned length of the run (ramp + hold + ramp-down) and the VUs it must reach. */
+const PLANNED_MS = ramp(TABS).reduce((s, st) => s + durationMs(st.duration), 0);
+const TARGET_VUS = (SMOKE ? 4 : TABS) * (MODE === 'live' ? 2 : 1);
 
 function cookie() {
   if (!sessions.length) throw new Error('SESSIONS_FILE with test-account sessions is required');
@@ -155,15 +187,31 @@ const pick = (data, name, stat) => {
 
 /** Evidence for scripts/closure/verify-evidence.mjs (no session values, no ids). */
 export function handleSummary(data) {
-  const thresholdsOk = Object.values(data.metrics).every((m) => !m.thresholds || Object.values(m.thresholds).every((t) => t.ok));
+  const failedThresholds = [];
+  for (const [name, m] of Object.entries(data.metrics)) {
+    for (const [t, r] of Object.entries(m.thresholds || {})) if (!r.ok) failedThresholds.push(`${name} ${t}`);
+  }
+  const ranMs = (data.state && data.state.testRunDurationMs) || 0;
+  const vusMax = pick(data, 'vus_max', 'max'); // allocated: equals the target even if the run stopped early
+  const vusPeak = pick(data, 'vus', 'max');    // active: what the run really reached
   const out = {
     kind: 'k6-summary',
-    v: 1,
+    v: 2,
     at: new Date().toISOString(),
     mode: MODE,
     tabs: SMOKE ? 4 : TABS,
     smoke: SMOKE,
-    thresholdsOk,
+    thresholdsOk: failedThresholds.length === 0,
+    failedThresholds,
+    run: {
+      plannedMin: Math.round(PLANNED_MS / 6000) / 10,
+      ranMin: Math.round(ranMs / 6000) / 10,
+      // Stopped early (abortOnFail, Ctrl+C, generator lost): not a complete run.
+      completed: ranMs >= PLANNED_MS * 0.98,
+      targetVus: TARGET_VUS,
+      peakVus: vusPeak,
+      reachedVus: vusPeak !== null && vusPeak >= TARGET_VUS * 0.98,
+    },
     metrics: {
       httpReqFailedRate: pick(data, 'http_req_failed', 'rate'),
       pollP95Ms: pick(data, 'http_req_duration{kind:poll}', 'p(95)'),
@@ -172,9 +220,13 @@ export function handleSummary(data) {
       presenceP99Ms: pick(data, 'http_req_duration{kind:presence}', 'p(99)'),
       streamOpenedRate: pick(data, 'hl_stream_opened', 'rate'),
       streamRejectedRate: pick(data, 'hl_stream_rejected', 'rate'),
-      vusMax: pick(data, 'vus_max', 'max'),
+      vusMax,
       requests: pick(data, 'http_reqs', 'count'),
     },
+    // Filled in by hand from the dashboards (LOAD_TEST_40K.md §5–§6). null = not measured yet.
+    manual: MODE === 'live'
+      ? { cpuMaxPct: null, pgPoolMaxPct: null, redisCpuMaxPct: null, memoryStable: null, step5FallbackS: null, step6Degraded: null, commit: __ENV.COMMIT || null }
+      : { cpuMaxPct: null, pgPoolMaxPct: null, redisCpuMaxPct: null, commit: __ENV.COMMIT || null },
   };
   const file = __ENV.SUMMARY_FILE || `k6-chat-tabs-${MODE}.json`;
   return { [file]: JSON.stringify(out, null, 2), stdout: `${JSON.stringify(out)}\n` };

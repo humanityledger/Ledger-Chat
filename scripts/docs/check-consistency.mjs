@@ -4,6 +4,7 @@
 //   node scripts/docs/check-consistency.mjs        (prints file:line for each finding, exit 1 if any)
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const ROOTS = ['app', 'components', 'lib', 'docs'];
 const EXTENSIONS = new Set(['.ts', '.tsx', '.md', '.mdx']);
@@ -53,7 +54,13 @@ export function findViolations({ rules, skip }, roots = ROOTS) {
   return found;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Entry check that also works on Windows ("D:\\…" in argv, "file:///D:/…" in import.meta.url).
+const isMain = (() => {
+  try { return fs.realpathSync(process.argv[1] ?? '') === fs.realpathSync(fileURLToPath(import.meta.url)); }
+  catch { return false; }
+})();
+
+if (isMain) {
   const v = findViolations(readRules());
   for (const x of v) console.log(`${x.file}:${x.line} [${x.term}] ${x.text}`);
   console.log(v.length ? `FAIL: ${v.length} finding(s)` : 'PASS: no forbidden term outside its allowed use');

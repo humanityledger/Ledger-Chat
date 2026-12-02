@@ -45,4 +45,49 @@ describe('rollout flags', () => {
     expect(fs.readFileSync('lib/events/client.ts', 'utf8'))
       .toContain("inRollout(process.env.NEXT_PUBLIC_EVENTS_SSE, account ?? '', ROLLOUT_SALT.eventsSse)");
   });
+
+  // ---- hardening (B3, 2 Dec 2026) -------------------------------------------------------------
+  /** Reference FNV-1a 32-bit, written independently of the module. */
+  const fnv1a = (s: string) => { let h = 0x811c9dc5; for (const ch of s) for (let i = 0; i < ch.length; i++) { h ^= ch.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h; };
+
+  it('the hash is standard FNV-1a 32 over "<salt>:<lower-case key>", modulo 100', () => {
+    expect(fnv1a('')).toBe(0x811c9dc5);
+    expect(fnv1a('a')).toBe(0xe40c292c);
+    expect(fnv1a('foobar')).toBe(0xbf9cf968);
+    for (const k of ['inbox-1', 'Inbox-ÄÖ', 'x'.repeat(300), '']) {
+      for (const salt of Object.values(ROLLOUT_SALT)) expect(rolloutBucket(k, salt), `${salt}:${k}`).toBe(fnv1a(`${salt}:${k.toLowerCase()}`) % 100);
+    }
+  });
+
+  it('buckets are pinned: changing the hash, the format or a salt would reshuffle people mid-rollout', () => {
+    expect(ROLLOUT_SALT).toEqual({ nativeHistory: 'xmtp-native-history-v1', eventsSse: 'events-sse-v1' });
+    const pinned: Array<[string, number, number]> = [['inbox-1', 83, 30], ['inbox-2', 2, 11], ['A1B2C3', 31, 16]];
+    for (const [k, nh, sse] of pinned) {
+      expect(rolloutBucket(k, ROLLOUT_SALT.nativeHistory), k).toBe(nh);
+      expect(rolloutBucket(k, ROLLOUT_SALT.eventsSse), k).toBe(sse);
+    }
+  });
+
+  it('bucket boundaries: N% admits exactly the buckets 0..N-1', () => {
+    // inbox-2 is bucket 2 for native history: out at 2 %, in at 3 %.
+    expect(inRollout('2%', 'inbox-2', ROLLOUT_SALT.nativeHistory)).toBe(false);
+    expect(inRollout('3%', 'inbox-2', ROLLOUT_SALT.nativeHistory)).toBe(true);
+    expect(inRollout('83%', 'inbox-1', ROLLOUT_SALT.nativeHistory)).toBe(false);
+    expect(inRollout('84%', 'inbox-1', ROLLOUT_SALT.nativeHistory)).toBe(true);
+    expect(inRollout('0%', 'inbox-2', ROLLOUT_SALT.nativeHistory)).toBe(false);
+    expect(inRollout('100%', 'inbox-1', ROLLOUT_SALT.nativeHistory)).toBe(true);
+  });
+
+  it('flag values: whitespace and case are tolerated, everything malformed is off', () => {
+    expect(rolloutPercent(' 25% ')).toBe(25);
+    expect(rolloutPercent('TRUE')).toBe(100);
+    expect(rolloutPercent('0%')).toBe(0);
+    expect(rolloutPercent('007%')).toBe(7);
+    for (const v of ['25 %', '%25', '25%%', '1000%', 'on%', 'false', 'off', '2e1%', '０%']) expect(rolloutPercent(v), v).toBe(0);
+  });
+
+  it('every bucket 0..99 is reachable, so N % really means N of 100', () => {
+    const seen = new Set(Array.from({ length: 5_000 }, (_, i) => rolloutBucket(`k${i}`, ROLLOUT_SALT.nativeHistory)));
+    expect(seen.size).toBe(100);
+  });
 });

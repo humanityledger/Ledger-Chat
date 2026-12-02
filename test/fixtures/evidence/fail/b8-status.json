@@ -12,5 +12,9 @@
       "events_live": 900,
       "events_fallback": 5
     }
+  },
+  "rollout": {
+    "nativeHistory": 100,
+    "eventsSse": 100
   }
 }

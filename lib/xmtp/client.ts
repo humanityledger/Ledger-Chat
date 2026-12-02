@@ -34,6 +34,7 @@ import { Client, type XmtpEnv } from '@xmtp/browser-sdk';
 import { resolveDbKey, browserKeyStore, checkName, wrappedKeyName, legacyKeyName, XmtpDbKeyError } from './db-key';
 import { loadDeviceDbKey, saveDeviceDbKey, randomDbKey } from './device-key-vault';
 import { isSyncWaitError, redactXmtpError } from './syncErrors';
+import { isControlKindOrType } from './message-kind';
 import { reportSyncCode } from '@/lib/sync/telemetry-report';
 import { dmHealth, findReadableDuplicate, forgetDmHealth, clearDmHealth, singleFlight, isEphemeralSignal } from './dm-health';
 
@@ -1861,9 +1862,7 @@ export async function discoverNewPeers(
  */
 function _isXmtpSystemMsg(msg: any): boolean {
   if (!msg) return true;
-  if (msg.kind === 'membership_change' || msg.kind === 'group_updated' || msg.kind === 1) return true;
-  const typeId = String(msg.contentType?.typeId ?? '').toLowerCase();
-  if (typeId === 'group_membership_change' || typeId === 'group_updated') return true;
+  if (isControlKindOrType(msg)) return true;
   const c = msg.content;
   if (c && typeof c === 'object') {
     if (

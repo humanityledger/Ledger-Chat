@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-13T09:00:00.000Z",
+  "measuredAt": "2026-12-09T09:00:00.000Z",
   "window": "24h",
   "sync": {
     "counts": {
@@ -12,5 +12,9 @@
       "events_live": 900,
       "events_fallback": 5
     }
+  },
+  "rollout": {
+    "nativeHistory": 100,
+    "eventsSse": 100
   }
 }

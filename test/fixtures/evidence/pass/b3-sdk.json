@@ -1,16 +1,37 @@
 {
   "kind": "hl-sdk-evidence",
-  "v": 1,
+  "v": 2,
   "installed": true,
-  "version": "7.0.0-fixture",
-  "required": {},
+  "version": "7.1.0",
+  "requiredChecked": 14,
   "native": {
     "sendSyncRequest": true,
     "syncAllDeviceSyncGroups": true,
     "processSyncArchive": true
   },
-  "enums": {},
+  "enums": {
+    "DeliveryStatus": [
+      "Unpublished = 0",
+      "Published = 1",
+      "Failed = 2"
+    ],
+    "GroupMessageKind": [
+      "Application = 0",
+      "MembershipChange = 1"
+    ]
+  },
+  "enumMismatch": [],
+  "enumsAbsent": [],
+  "untyped": [],
   "missing": [],
+  "lock": {
+    "declared": "7.1.0",
+    "exact": true,
+    "locked": "7.1.0",
+    "wasmBindings": "1.9.0",
+    "matches": true
+  },
   "ok": true,
-  "nativeReady": true
+  "nativeReady": true,
+  "releaseReady": true
 }

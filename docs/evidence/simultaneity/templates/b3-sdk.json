@@ -1,12 +1,27 @@
 {
   "kind": "hl-sdk-evidence",
-  "v": 1,
+  "v": 2,
   "installed": true,
-  "version": "<x.y.z — written by scripts/xmtp/check-sdk.mjs --json>",
-  "required": {},
-  "native": { "sendSyncRequest": true, "syncAllDeviceSyncGroups": true, "processSyncArchive": true },
+  "version": "<x.y.z — written by: node scripts/xmtp/check-sdk.mjs --release --out docs/evidence/simultaneity/b3-sdk.json>",
+  "requiredChecked": 14,
+  "native": {
+    "sendSyncRequest": true,
+    "syncAllDeviceSyncGroups": true,
+    "processSyncArchive": true
+  },
   "enums": {},
+  "enumMismatch": [],
+  "enumsAbsent": [],
+  "untyped": [],
   "missing": [],
+  "lock": {
+    "declared": "<x.y.z>",
+    "exact": true,
+    "locked": "<x.y.z>",
+    "wasmBindings": "<a.b.c>",
+    "matches": true
+  },
   "ok": true,
-  "nativeReady": true
+  "nativeReady": true,
+  "releaseReady": true
 }

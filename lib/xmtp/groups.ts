@@ -25,6 +25,7 @@
 import type { Client } from '@xmtp/browser-sdk';
 import { hasSyncGroupName } from '@/lib/sync/xmtpSyncChannel';
 import { isSyncWaitError, redactXmtpError } from './syncErrors';
+import { isControlKindOrType } from './message-kind';
 
 export { isPersistableXmtpGroupId } from './groupId';
 
@@ -740,9 +741,7 @@ export async function leaveGroup(client: Client, groupId: string): Promise<void>
 
 function isXmtpGroupControlMsg(m: any): boolean {
   if (!m) return true;
-  if (m.kind === 'membership_change' || m.kind === 'group_updated' || m.kind === 1) return true;
-  const typeId = String(m.contentType?.typeId ?? '').toLowerCase();
-  if (typeId === 'group_membership_change' || typeId === 'group_updated') return true;
+  if (isControlKindOrType(m)) return true;
   const c = m.content;
   if (c && typeof c === 'object') {
     if ('initiatedByInboxId' in c || 'addedInboxes' in c || 'removedInboxes' in c || 'groupUpdated' in c || 'metadataFieldChanges' in c) return true;

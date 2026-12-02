@@ -11,8 +11,12 @@
  * "live" is printed only when the event channel (lib/events/config.ts, phase 3) is in the tree.
  */
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '');
+// Paths are relative to the repository, not to the folder the command is run from.
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const read = (f) => { const p = path.join(ROOT, f); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : ''; };
 const num = (src, re) => {
   const m = src.match(re);
   return m ? Number(m[1].replace(/_/g, '')) : null;
@@ -59,7 +63,13 @@ export function budget(tabs = 40_000, hiddenShare = 0.3) {
   return { kind: 'hl-budget-evidence', v: 1, tabs, hiddenShare, timersMs: t, poll, live, limits, withinPlan };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Entry check that also works on Windows ("D:\\…" in argv, "file:///D:/…" in import.meta.url).
+const isMain = (() => {
+  try { return fs.realpathSync(process.argv[1] ?? '') === fs.realpathSync(fileURLToPath(import.meta.url)); }
+  catch { return false; }
+})();
+
+if (isMain) {
   const tabs = Number(process.argv[2] || 40_000);
   const out = budget(tabs);
   if (process.argv.includes('--json')) {

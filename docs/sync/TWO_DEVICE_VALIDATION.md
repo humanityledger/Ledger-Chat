@@ -18,7 +18,7 @@ Estado: 2 de diciembre de 2026. Protocolo reproducible para medir los criterios 
 |---|---|---|
 | Tiempo hasta abrir los DM con todos los contactos | Automático en el nuevo: `[hl-sync] boot` y `timings.bootMs` | Evidencia JSON |
 | **Tiempo hasta tener todos los chats (tramo de 8 s)** | Automático: `[hl-sync] full` y `timings.fullMs`; en el servidor, `full_lt2s` / `full_lt8s` | Evidencia JSON y `/api/status/alpha` |
-| Latencia entre los dos dispositivos | `await hlSyncProbe.run(20)` en el nuevo, con el antiguo abierto | `probe.oneWayMs.p50/p95` |
+| Latencia entre los dos dispositivos | `await hlSyncProbe.run(20)` en el nuevo, con el antiguo abierto y en primer plano | `probe.oneWayMs.p50/p95` |
 | Mensajes visibles | Cronómetro de pantalla (vídeo a 60 fps de los dos dispositivos uno junto al otro) en V4 | Nota en el JSON (`manual`) |
 | Historial antiguo (solo con PR-1 y el flag) | `[hl-sync] history-pull { ok: true }` y la hora del primer mensaje antiguo en pantalla | `manual.historyS` |
 
@@ -39,17 +39,45 @@ Nada de esto incluye direcciones, ids ni contenido: el JSON lleva solo tiempos y
 | V9 | Modo avión 2 min en el nuevo con un chat abierto; mientras, el antiguo envía 3 mensajes | Al volver la red, llegan sin recargar |
 | V10 | Cerrar la pestaña del nuevo 2 s después de V1 y volver a abrir | Se completa sin repetir el QR; `full` aparece |
 
-## 4. Guardar la evidencia
+## 4. Qué se ve en la consola y cómo confirmarlo
 
-En el dispositivo nuevo, tras V3:
+Con `hl.debug.sync = 1`, el dispositivo nuevo escribe estas líneas. No llevan ids, direcciones ni contenido.
+
+| Momento | Línea esperada | Se confirma si |
+|---|---|---|
+| Al cargar | `[hl-sync] probe ready: hlSyncProbe.help()` | Aparece en los dos dispositivos. Si no, el modo de depuración no está activo: repetir §1 y recargar |
+| Contactos abiertos (V1) | `[hl-sync] B4 bootMs=2100 ms < 8000 OK` | Termina en `OK` (K3) |
+| Todos los chats (V2) | `[hl-sync] B4 fullMs=4200 ms < 8000 OK` | Termina en `OK` (K2). Con `FAIL`, anotarlo en `notes` y seguir: el archivo se guarda igual |
+| Sonda (V3) | `[hl-sync] B4 probe 20/20 answered; one way p50 650 ms, p95 1400 ms (need < 2000 / < 3000)` | 20/20, p50 < 2000 y p95 < 3000 (K4). Con menos de 20/20, el otro dispositivo no tiene la depuración activa o está en segundo plano |
+| En cualquier momento | `hlSyncProbe.status()` imprime una tabla K2–K7 con `PASS`, `FAIL` o `MISSING` y el motivo | Antes de guardar, todo en `PASS` salvo K5 cuando no hay PR-1 |
+
+Si `fullMs` no aparece en 2 minutos, ejecutar `hlSyncProbe.status()`: K2 dirá `MISSING` y la causa está en `docs/sync/HOW_SYNC_WORKS.md` §5.
+
+## 5. Guardar la evidencia
+
+En el dispositivo nuevo, tras V10, desde DevTools (Chrome) o el Web Inspector (Safari, con el iPhone conectado al Mac):
 
 ```js
-copy(JSON.stringify({ ...hlSyncProbe.evidence('iphone15-safari+mbp-chrome', 'new'),
-  manual: { v2AllChats: true, v4AllDelivered: true, v4MaxS: 2.1, v5ReadS: 1.2, v6NoGhost: true, v9Recovered: true, v10Resumed: true, historyS: null } }, null, 2))
+copy(hlSyncProbe.json('iphone15-safari+mbp-chrome', {
+  v2AllChats: true,     // V2: todos los chats, también los vacíos, grupos y comunidad
+  v4AllDelivered: true, // V4: los 20 mensajes y las acciones llegaron, sin duplicados
+  v4MaxS: 2.1,          // V4: el peor tiempo del vídeo, en segundos
+  v5ReadS: 1.2,         // V5: segundos hasta que baja el contador
+  v6NoGhost: true,      // V6: el chat borrado no reaparece
+  v9Recovered: true,    // V9: llegan los 3 mensajes sin recargar
+  v10Resumed: true,     // V10: se completa sin repetir el QR
+  historyS: null,       // V7: segundos, solo con PR-1 y el flag; si no, null
+  notes: ''             // texto libre: se borran automáticamente direcciones, ids, correos y números largos
+}))
 ```
 
-Pegarlo en `docs/evidence/simultaneity/b4-<fecha>-<par>.json` (formato en `templates/b4-two-devices.json`). Después, `node scripts/closure/verify-evidence.mjs` indica qué criterios quedan cubiertos.
+- `json()` imprime la tabla K2–K7 y el nombre del archivo: `docs/evidence/simultaneity/b4-<fecha>-<par>.json` (también con `hlSyncProbe.fileName('<par>')`).
+- Un campo con el tipo equivocado (por ejemplo `'2.1'` en vez de `2.1`) se guarda como `null` y la consola avisa: `[hl-sync] B4 manual fields fixed: …`. Corregirlo y volver a ejecutar.
+- Se pega el portapapeles tal cual en el archivo. No se edita a mano después.
+- El par se escribe sin espacios: `<móvil>-<navegador>+<pc>-<navegador>`. Hacen falta dos pares distintos (iPhone y Android).
 
-## 5. Si algo falla
+Después, `node scripts/closure/verify-evidence.mjs` indica qué criterios quedan cubiertos.
+
+## 6. Si algo falla
 
 Seguir `docs/sync/HOW_SYNC_WORKS.md` §5. Anotar en `manual.notes` qué paso falló. Un fallo de V2 o V3 bloquea B5 y la activación del historial al 100 %.

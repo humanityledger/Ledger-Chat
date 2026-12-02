@@ -9,6 +9,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { SYNC_CODES } from '@/lib/sync/telemetry-codes';
 
@@ -80,5 +81,53 @@ describe('sync layer ⟂ Aztec', () => {
       expect(c).toMatch(/^[a-z0-9_]+$/);
       expect(c).not.toMatch(/0x|amount|balance|fee|note|address|inbox|wallet/);
     }
+  });
+
+  // ---- B6 hardening (2 Dec 2026) --------------------------------------------------------------
+  /** Every module a file loads: static, re-export, dynamic import() and require(), resolved to a repo path. */
+  const targets = (f: string): string[] => {
+    const src = code(f);
+    const specs = [...src.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|^\s*import\s+)['"]([^'"]+)['"]/gm)].map((m) => m[1]);
+    return specs.map((sp) => (sp.startsWith('@/') ? sp.slice(2) : sp.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(f.split(path.sep).join('/')), sp)) : sp));
+  };
+  const scripts = ['scripts/closure', 'scripts/load-tests', 'scripts/xmtp'].flatMap((d) => (fs.existsSync(d) ? fs.readdirSync(d).filter((x) => /\.m?js$/.test(x)).map((x) => `${d}/${x}`) : []));
+
+  it('no sneaking past the rule: dynamic, relative and re-exported imports are checked too, both ways', () => {
+    for (const f of [...syncLayer, 'lib/xmtp/message-kind.ts', ...scripts]) {
+      for (const t of targets(f)) expect(t, `${f} → ${t}`).not.toMatch(/^lib\/(aztec|g7)(\/|$)/);
+    }
+    for (const f of files('lib/aztec')) {
+      for (const t of targets(f)) expect(t, `${f} → ${t}`).not.toMatch(/^lib\/(xmtp|sync|events|flags)(\/|$)/);
+    }
+  });
+
+  it('the scanner itself catches each form (guards the guard)', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'boundary-'));
+    const f = path.join(dir, 'x.ts');
+    fs.writeFileSync(f, ["import a from '@/lib/aztec/a';", "const b = await import('@/lib/g7/b');", "export { c } from '../aztec/c';", "const d = require('@/lib/aztec/d');"].join('\n'));
+    const found = targets(f);
+    expect(found.filter((t) => /lib\/(aztec|g7)\/|aztec\/c/.test(t))).toHaveLength(4);
+  });
+
+  it('spent_elsewhere: every way the node words a repeated nullifier, and nothing else', async () => {
+    const { paymentReason } = await import('@/lib/aztec/wallet/payment-report');
+    for (const m of ['Tx dropped: existing nullifier 0x2a', 'Error: Existing nullifier', 'duplicate nullifier in tx', 'Nullifier 0x1 already exists', 'Simulation error: nullifier already emitted',
+      'Transaction reverted: existing nullifier']) {
+      expect(paymentReason(new Error(m)), m).toBe('spent_elsewhere');
+    }
+    // checked before the generic "reverted"/"simulat" and "network" reasons, so the person gets "Already done…"
+    expect(paymentReason({ shortMessage: 'Simulation failed: existing nullifier', message: 'fetch failed' })).toBe('spent_elsewhere');
+    for (const [m, r] of [['No non-nullified L1 to L2 message found', 'claim_consumed'], ['Failed to get nullifier membership witness', 'other'], ['nullifier tree sync timeout ETIMEDOUT', 'network'], ['Assertion failed: balance too low', 'reverted']] as const) {
+      expect(paymentReason(new Error(m)), m).toBe(r);
+    }
+  });
+
+  it('spent_elsewhere reaches the operator without amounts: accepted by the report route and counted by /api/status/alpha', () => {
+    const route = fs.readFileSync('app/api/wallet/payment-report/route.ts', 'utf8');
+    expect(route).toContain('const REASONS = new Set<string>(PAYMENT_REASONS);');
+    expect(route).toContain('bumpCounter(\'payment\', `failed_${reason}`)');
+    const status = fs.readFileSync('app/api/status/alpha/route.ts', 'utf8');
+    expect(status).toContain("readCounters('payment', PAYMENT_REASONS.map((r) => `failed_${r}`))");
+    expect(code('app/api/wallet/payment-report/route.ts')).not.toMatch(/body\??\.(amount|to|recipient|address|hash)\b/);
   });
 });
