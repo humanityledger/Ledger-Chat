@@ -56,8 +56,10 @@ describe('wiring', () => {
   it('/beta sends a member straight to the chat and keeps the gate pieces', () => {
     const view = fs.readFileSync('components/beta/BetaGateView.tsx', 'utf8');
     expect(view).toMatch(/if \(stage !== 'member' \|\| step === 'done'\) return;\s*if \(allowAutoRedirect\(\)\) router\.replace\('\/chat'\);/);
-    expect(view).toMatch(/Closed Beta/);
-    expect(view).toMatch(/Ledger Chat · Aztec Alpha Privacy Layer/);
+    // The pass carries no titles (2 Dec 2026): a made-up holder name and whether the beta is active.
+    expect(view).not.toMatch(/Ledger Chat · Closed Beta|LEDGER CHAT · AZTEC ALPHA/);
+    expect(view).toMatch(/const name = passName\(signedOut \? null : wallet, \(\) => visitSeed\);/);
+    expect(view).toMatch(/active=\{stage === 'member' \|\| step === 'done'\}/);
     expect(fs.readFileSync('app/beta/page.tsx', 'utf8')).toMatch(/title: 'Closed Beta · Ledger Chat'/);
   });
 });

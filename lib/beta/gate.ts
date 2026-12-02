@@ -21,6 +21,8 @@ export type GateStatus = {
   request?: 'none' | 'pending' | 'approved' | 'declined';
   /** An invitation reserved for this wallet by the operator: it joins without a code. */
   reserved?: boolean;
+  /** When this wallet redeemed its invitation (ISO), for members. */
+  since?: string | null;
 };
 
 export type GateStage = 'loading' | 'signedOut' | 'unavailable' | 'member' | 'notice' | 'revoked' | 'waiting' | 'closed' | 'full' | 'join';
@@ -131,4 +133,21 @@ export function betaSummary(s: GateStatus | null, flags: { applies: boolean; sig
     default:
       return { value: 'Invitation only', sub: invited };
   }
+}
+
+/**
+ * Settings: the closed beta as one line (components/beta/BetaMembership.tsx). Null when there is
+ * nothing to say (loading, signed out, unreachable, or a non-member where the beta does not apply).
+ */
+export function membershipView(s: GateStatus | null, applies: boolean): { state: 'active' | 'action' | 'revoked' | 'paused' | 'join'; title: string; sub: string; date?: string } | null {
+  if (!s) return null;
+  if (s.member) {
+    if (!s.active) return { state: 'revoked', title: 'Beta access revoked', sub: 'Your cUSDC balance stays visible and you can still move your own funds out.' };
+    const date = s.since ?? undefined;
+    if (s.access) return { state: 'active', title: 'Closed beta active', sub: date ? 'Invitation redeemed on {date}. Private cUSDC payments are on for this account.' : 'Invitation redeemed. Private cUSDC payments are on for this account.', date };
+    if (s.accessReasons.includes(BETA_REASONS.notice)) return { state: 'action', title: 'Closed beta: action needed', sub: 'The beta notice changed. Confirm it to keep using cUSDC.', date };
+    return { state: 'paused', title: 'Closed beta member', sub: s.accessReasons[0] ?? 'cUSDC payments are paused for now.', date };
+  }
+  if (!applies || !s.open) return null;
+  return { state: 'join', title: 'Closed beta', sub: 'Private cUSDC payments, by invitation. Redeem your code to activate them.' };
 }

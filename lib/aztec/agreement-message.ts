@@ -13,7 +13,7 @@
  * agreementPreview gives the words to show instead.
  */
 
-export type AgreementMessageKind = 'escrow' | 'stream' | 'address' | 'payment' | 'request';
+export type AgreementMessageKind = 'escrow' | 'stream' | 'address' | 'payment' | 'request' | 'address_request';
 
 const TYPES: Record<string, AgreementMessageKind> = {
   'hl.escrow_invite': 'escrow',
@@ -23,6 +23,8 @@ const TYPES: Record<string, AgreementMessageKind> = {
   // but it is structured: sent exactly as built and previewed as words, like the others.
   'hl.payment': 'payment',
   'hl.payment_request': 'request',
+  // Asking the other person for their Aztec address, to pay them (lib/payments/address-share.ts).
+  'hl.address_request': 'address_request',
 };
 
 /** Largest message considered (an invitation is about 1 KB; MAX_INVITE_BYTES is 4096). */
@@ -51,6 +53,7 @@ export function agreementPreview(kind: AgreementMessageKind): string {
   if (kind === 'stream') return 'Private payment stream';
   if (kind === 'payment') return 'Private payment';
   if (kind === 'request') return 'Payment request';
+  if (kind === 'address_request') return 'Asked for your Aztec address';
   return 'Shared an Aztec address';
 }
 

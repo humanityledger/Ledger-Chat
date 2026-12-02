@@ -112,32 +112,56 @@ input:focus-visible + .check { outline: 2px solid var(--ink); outline-offset: 2p
 @media (min-width: 1024px) { .about { min-height: calc(100dvh - 32px); padding: 48px clamp(32px, 5vw, 80px); } }
 .aboutInner { width: 100%; max-width: 520px; margin: 0 auto; }
 
+/* The pass (2 Dec 2026): a black card with no titles on it. A gold chip, the wallet as a card
+   number, a made-up holder name (lib/beta/pass-name.ts), and whether the beta is active. */
 .pass {
   position: relative;
   aspect-ratio: 1.586;
   width: 100%;
-  border-radius: 24px;
-  padding: clamp(18px, 3vw, 26px);
+  border-radius: 22px;
+  padding: clamp(20px, 3.4vw, 30px);
   color: #f5f1e6;
   background:
-    repeating-radial-gradient(circle at 88% 12%, rgba(246, 227, 161, 0.07) 0 1px, transparent 1px 9px),
-    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 7px),
-    linear-gradient(160deg, #1a1d24 0%, #0b0d12 70%);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 30px 60px -34px rgba(11, 13, 18, 0.65);
+    radial-gradient(120% 90% at 100% 0%, rgba(246, 227, 161, 0.10) 0%, transparent 55%),
+    radial-gradient(90% 70% at 0% 100%, rgba(255, 255, 255, 0.05) 0%, transparent 60%),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 6px),
+    linear-gradient(160deg, #1a1d24 0%, #0b0d12 68%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.10) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.5) inset,
+    0 34px 70px -36px rgba(11, 13, 18, 0.75),
+    0 12px 24px -18px rgba(11, 13, 18, 0.5);
   display: grid;
   grid-template-rows: auto 1fr auto;
   overflow: hidden;
+  isolation: isolate;
 }
-.pass::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgba(246, 227, 161, 0.22); pointer-events: none; }
+.pass::before {
+  /* A thin sweep of light across the top left, fixed: nothing moves. */
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 32%);
+}
+.pass::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgba(246, 227, 161, 0.24); pointer-events: none; }
 .passTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.passKicker { font-family: var(--font-aztec-mono), ui-monospace, Menlo, monospace; font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(245, 241, 230, 0.7); }
-.goldChip { width: 42px; height: 32px; border-radius: 7px; background: linear-gradient(135deg, var(--gold-1), var(--gold-2) 45%, #fff4cc 60%, var(--gold-3)); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25) inset; }
-.passName { align-self: center; font-family: var(--hl-font-display), Georgia, serif; font-weight: 400; font-size: clamp(26px, 3.2vw, 34px); line-height: 1.05; letter-spacing: -0.01em; color: #fff; }
+.chipRow { display: flex; align-items: center; gap: 12px; }
+.goldChip {
+  position: relative; width: 46px; height: 35px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--gold-1), var(--gold-2) 45%, #fff4cc 60%, var(--gold-3));
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.28) inset, 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.goldChip::before, .goldChip::after { content: ''; position: absolute; background: rgba(11, 13, 18, 0.28); }
+.goldChip::before { left: 33%; right: 33%; top: 0; bottom: 0; border-left: 1px solid rgba(11, 13, 18, 0.25); border-right: 1px solid rgba(11, 13, 18, 0.25); background: transparent; }
+.goldChip::after { left: 0; right: 0; top: 50%; height: 1px; }
+.contactless { color: rgba(245, 241, 230, 0.55); }
+.passStatus { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 5px 10px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em; color: rgba(245, 241, 230, 0.72); border: 1px solid rgba(245, 241, 230, 0.18); background: rgba(255, 255, 255, 0.04); }
+.passStatus[data-active='true'] { color: #0b0d12; border-color: transparent; background: linear-gradient(135deg, var(--gold-1), var(--gold-2)); }
+.passStatus i { width: 6px; height: 6px; border-radius: 99px; background: currentColor; opacity: 0.8; }
+.passNumber { align-self: center; font-family: var(--font-aztec-mono), ui-monospace, Menlo, monospace; font-size: clamp(16px, 2.4vw, 21px); letter-spacing: 0.12em; color: rgba(245, 241, 230, 0.92); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); white-space: nowrap; }
 .passFoot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.passWallet { font-family: var(--font-aztec-mono), ui-monospace, Menlo, monospace; font-size: 13px; letter-spacing: 0.04em; color: rgba(245, 241, 230, 0.85); }
-.passHuman { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: #fff; white-space: nowrap; }
+.passLabel { display: block; font-size: 9.5px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(245, 241, 230, 0.5); margin-bottom: 4px; }
+.passName { display: block; font-family: var(--hl-font-display), Georgia, serif; font-weight: 400; font-size: clamp(20px, 2.6vw, 26px); line-height: 1.05; letter-spacing: 0.01em; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.passHuman { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: #fff; white-space: nowrap; }
 .passHuman[data-verified='false'] { color: rgba(245, 241, 230, 0.6); font-weight: 500; }
-.micro { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-family: var(--font-aztec-mono), ui-monospace, monospace; font-size: 6.5px; letter-spacing: 0.3em; color: rgba(246, 227, 161, 0.25); white-space: nowrap; overflow: hidden; pointer-events: none; }
 
 .facts { list-style: none; padding: 0; margin: 28px 0 0; border-top: 1px solid var(--line); }
 .fact { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
