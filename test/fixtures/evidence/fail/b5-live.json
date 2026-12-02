@@ -1,0 +1,29 @@
+{
+  "kind": "k6-summary",
+  "v": 1,
+  "at": "2026-12-06T09:00:00.000Z",
+  "mode": "live",
+  "tabs": 40000,
+  "smoke": false,
+  "thresholdsOk": true,
+  "metrics": {
+    "httpReqFailedRate": 0.001,
+    "pollP95Ms": 120,
+    "pollP99Ms": 410,
+    "presenceP95Ms": 90,
+    "presenceP99Ms": 300,
+    "streamOpenedRate": 0.999,
+    "streamRejectedRate": 0.002,
+    "vusMax": 80000,
+    "requests": 1000000
+  },
+  "manual": {
+    "cpuMaxPct": 85,
+    "pgPoolMaxPct": 42,
+    "redisCpuMaxPct": 18,
+    "memoryStable": true,
+    "step5FallbackS": 41,
+    "step6Degraded": true,
+    "commit": "abc1234"
+  }
+}

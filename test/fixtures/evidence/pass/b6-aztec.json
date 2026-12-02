@@ -1,0 +1,17 @@
+{
+  "kind": "hl-aztec-evidence",
+  "v": 1,
+  "at": "2026-12-05T11:00:00.000Z",
+  "pair": "iphone15-safari+mbp-chrome",
+  "network": "alpha",
+  "a1SameAddress": true,
+  "a2PxeSyncS": 38,
+  "a2BalanceMatches": true,
+  "a3Sent": true,
+  "a3OldSeesBalance": true,
+  "a4G7Verified": true,
+  "a5OneRejectedClearly": true,
+  "a6FeeJuiceVisible": true,
+  "a7NoAmountsOrIds": true,
+  "notes": ""
+}
