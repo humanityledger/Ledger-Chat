@@ -6,9 +6,14 @@
  * status page derives p50/p95 from the buckets.
  */
 
-/** Upper bounds of the time buckets, in milliseconds. The last bucket is open. */
+/**
+ * Upper bounds of the time buckets, in milliseconds. The last bucket is open.
+ * 2 Dec 2026: lt8s added, the closure plan's target for "every chat on a new device"
+ * (docs/architecture/SIMULTANEITY_CLOSURE_PLAN.md §4); lt10s now means 8–10 s.
+ */
 export const SYNC_BUCKETS = [
   ['lt2s', 2_000],
+  ['lt8s', 8_000],
   ['lt10s', 10_000],
   ['lt30s', 30_000],
   ['lt120s', 120_000],

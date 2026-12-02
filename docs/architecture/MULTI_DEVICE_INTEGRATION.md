@@ -2,6 +2,16 @@
 
 Estado: 2 de diciembre de 2026. Responde a los tres prompts del 2 de diciembre (investigación multidispositivo MLS/XMTP, evolución del protocolo alineada con Aztec, arquitectura de integración). Las afirmaciones sobre el código remiten a archivos de este repositorio; las afirmaciones sobre XMTP y Aztec remiten a §10.
 
+> **Actualización, 2 de diciembre de 2026 (noche).** Los objetivos de latencia se endurecen a los del plan de cierre (`docs/architecture/SIMULTANEITY_CLOSURE_PLAN.md` §4): todos los chats en un dispositivo nuevo en **p95 < 8 s**, y mensajes entre dispositivos en p50 < 2 s y p95 < 3 s. La telemetría tiene un tramo nuevo de 8 s.
+>
+> Estado de las fases:
+> - **0:** hecha (#369, #371).
+> - **1:** código listo (#372); falta subir el SDK (`docs/xmtp/SDK_UPGRADE_PR1.md`).
+> - **3:** implementada detrás de `NEXT_PUBLIC_EVENTS_SSE` (rama `claude/phase3-sse-events`).
+> - **4:** especificación ejecutable (`docs/ops/LOAD_TEST_40K.md`).
+>
+> Guía para desarrolladores: `docs/sync/HOW_SYNC_WORKS.md`.
+
 Código que acompaña este documento:
 
 - `lib/sync/device-sync-service.ts`: el `DeviceSyncService`.
@@ -35,9 +45,9 @@ Presupuesto de latencia, medido con la telemetría de este PR (§6, fase 0):
 
 | Medida | Código | Objetivo p95 |
 |---|---|---|
-| Un dispositivo nuevo abrió DM con todos sus contactos | `boot_*` | < 30 s |
-| Un dispositivo nuevo está en todas las conversaciones | `full_*` | < 30 s con la cuenta en uso, < 120 s en frío |
-| Un mensaje enviado en el PC aparece en el móvil abierto | (stream; sin código nuevo) | < 2 s, como hoy |
+| Un dispositivo nuevo abrió DM con todos sus contactos | `boot_*` | < 8 s (antes < 30 s) |
+| Un dispositivo nuevo está en todas las conversaciones | `full_*` | < 8 s (antes < 30 s; los grupos necesitan un miembro en línea) |
+| Un mensaje enviado en el PC aparece en el móvil abierto | (stream; sin código nuevo) | p50 < 2 s, p95 < 3 s |
 | Historial antiguo (opción B) | `history_*` | Solo se cuenta envío o fallo; la duración depende del otro dispositivo |
 
 ## 3. Prompt 3: modelo unificado de cuenta y dispositivo
