@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { headers } from "next/headers";
 import bcrypt from "bcryptjs";
+import { getClientIP } from "@/lib/security/rateLimiter";
 import { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 
@@ -100,7 +101,8 @@ export const authOptions: NextAuthOptions = {
           token.sessionId = sessionId;
 
           const headersList = await headers();
-          const ip = headersList.get('x-forwarded-for')?.split(',')[0] || '127.0.0.1';
+          // SEG-C4: the last hop (the proxy closest to us), as getClientIP; the first hop is client-chosen.
+          const ip = getClientIP({ headers: headersList } as unknown as Request);
 
           // Link to AuthUser if it exists (provisioned via SIWE or QR Sync)
           const authUser = await prisma.authUser.findFirst({
