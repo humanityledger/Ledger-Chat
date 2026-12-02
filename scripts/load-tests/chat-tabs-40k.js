@@ -1,0 +1,134 @@
+/**
+ * k6 load scenario: 40,000 open Ledger Chat tabs (phase 4, 2 Dec 2026, docs/ops/LOAD_TEST_40K.md).
+ *
+ * One virtual user is one signed-in tab. It asks Ledger Chat's own server exactly what the real tab
+ * asks, on the same timers (CONFIG below; test/unit/scale/load-test-spec.test.ts keeps CONFIG equal
+ * to the code). Messages, payments and calls are not here: they go over XMTP and Aztec, never
+ * through this server.
+ *
+ *   MODE=poll  the polling budget of docs/SCALABILITY_PLAN.md §6 (event stream off)
+ *   MODE=live  phase 3: one /api/chat/events stream per tab plus the safety-net polls of §7
+ *
+ * Staging only, with test accounts. Never production, never real people's sessions.
+ *
+ *   k6 run -e BASE_URL=https://staging.example -e SESSIONS_FILE=./sessions.json -e MODE=live \
+ *          -e TABS=40000 scripts/load-tests/chat-tabs-40k.js
+ *   SMOKE=1 runs 4 tabs for 1 minute.
+ *
+ * sessions.json: ["<hl_session value>", ...], one per test account (more accounts = more realistic
+ * Redis fan-out; at least TABS / 4). Several tabs may share an account, like phone + PC.
+ */
+import http from 'k6/http';
+import { check, sleep } from 'k6';
+import { SharedArray } from 'k6/data';
+import { Counter, Rate, Trend } from 'k6/metrics';
+
+export const CONFIG = {
+  presenceMs: 25000,
+  hiddenShare: 0.3,
+  poll: { devkeyVisibleMs: 30000, devkeyHiddenMs: 120000, settingsMs: 30000, contactsMs: 60000, inboxMs: 60000, welcomeMs: 20000, welcomeHiddenMs: 60000 },
+  live: { devkeyMs: 300000, settingsMs: 600000, contactsMs: 600000, inboxMs: 600000, welcomeMs: 300000, rotateMs: 600000 },
+};
+
+const BASE = (__ENV.BASE_URL || '').replace(/\/+$/, '');
+const MODE = __ENV.MODE === 'live' ? 'live' : 'poll';
+const TABS = Number(__ENV.TABS || 40000);
+const SMOKE = __ENV.SMOKE === '1';
+
+const sessions = new SharedArray('sessions', () => {
+  const f = __ENV.SESSIONS_FILE;
+  if (!f) return [];
+  const list = JSON.parse(open(f));
+  return Array.isArray(list) ? list.filter((s) => typeof s === 'string' && s.length > 0) : [];
+});
+
+const streamOpened = new Rate('hl_stream_opened');
+const streamRejected = new Counter('hl_stream_503');
+const pollLatency = new Trend('hl_poll_ms', true);
+
+const ramp = (n) => (SMOKE ? [{ duration: '1m', target: 4 }] : [
+  { duration: '5m', target: Math.round(n * 0.1) },
+  { duration: '10m', target: Math.round(n * 0.25) },
+  { duration: '10m', target: Math.round(n * 0.5) },
+  { duration: '15m', target: n },
+  { duration: '30m', target: n }, // hold
+  { duration: '5m', target: 0 },
+]);
+
+export const options = {
+  scenarios: Object.assign(
+    { tabs: { executor: 'ramping-vus', exec: 'tab', startVUs: 0, stages: ramp(TABS), gracefulRampDown: '30s' } },
+    MODE === 'live' ? { streams: { executor: 'ramping-vus', exec: 'stream', startVUs: 0, stages: ramp(TABS), gracefulRampDown: '30s' } } : {},
+  ),
+  thresholds: {
+    http_req_failed: ['rate<0.005'],
+    'http_req_duration{kind:poll}': ['p(95)<300', 'p(99)<1000'],
+    'http_req_duration{kind:presence}': ['p(95)<200', 'p(99)<800'],
+    ...(MODE === 'live' ? { hl_stream_opened: ['rate>0.995'] } : {}),
+  },
+};
+
+function cookie() {
+  if (!sessions.length) throw new Error('SESSIONS_FILE with test-account sessions is required');
+  return `hl_session=${sessions[(__VU - 1) % sessions.length]}`;
+}
+
+// Per-VU state (each VU has its own copy): when each timer is next due.
+let due = null;
+const hidden = () => (__VU % 100) < CONFIG.hiddenShare * 100;
+
+function periods() {
+  const p = CONFIG.poll;
+  if (MODE === 'live') {
+    const l = CONFIG.live;
+    return { devkey: l.devkeyMs, settings: l.settingsMs, contacts: l.contactsMs, inbox: l.inboxMs, welcome: l.welcomeMs, presence: hidden() ? 0 : CONFIG.presenceMs };
+  }
+  return hidden()
+    ? { devkey: p.devkeyHiddenMs, settings: p.settingsMs, contacts: 0, inbox: 0, welcome: p.welcomeHiddenMs, presence: 0 }
+    : { devkey: p.devkeyVisibleMs, settings: p.settingsMs, contacts: p.contactsMs, inbox: p.inboxMs, welcome: p.welcomeMs, presence: CONFIG.presenceMs };
+}
+
+const ROUTES = {
+  devkey: ['GET', '/api/auth/device-key/pending'],
+  settings: ['GET', '/api/chat/settings'],
+  contacts: ['GET', '/api/chat/contacts/request?direction=incoming'],
+  inbox: ['GET', '/api/notifications/inbox'],
+  welcome: ['GET', '/api/chat/communities/welcome-queue'],
+  presence: ['POST', '/api/chat/presence'],
+};
+
+export function tab() {
+  const per = periods();
+  const now = Date.now();
+  if (!due) {
+    // Opening the tab asks everything once, spread over the first seconds like real page loads.
+    due = {};
+    for (const k of Object.keys(per)) due[k] = now + Math.random() * 5000;
+  }
+  const headers = { Cookie: cookie(), 'Content-Type': 'application/json' };
+  for (const k of Object.keys(per)) {
+    if (!per[k] || now < due[k]) continue;
+    const [method, path] = ROUTES[k];
+    const tags = { kind: k === 'presence' ? 'presence' : 'poll', endpoint: k };
+    const res = method === 'GET'
+      ? http.get(`${BASE}${path}`, { headers, tags })
+      : http.post(`${BASE}${path}`, JSON.stringify({ state: 'active' }), { headers, tags });
+    pollLatency.add(res.timings.duration, tags);
+    check(res, { [`${k} 2xx`]: (r) => r.status >= 200 && r.status < 300 });
+    due[k] = now + per[k] * (0.95 + Math.random() * 0.1);
+  }
+  sleep(1);
+}
+
+export function stream() {
+  // Holds one stream open until the server rotates it (≈10 min), then reconnects, like the tab.
+  const res = http.get(`${BASE}/api/chat/events`, {
+    headers: { Cookie: cookie(), Accept: 'text/event-stream' },
+    timeout: `${Math.round((CONFIG.live.rotateMs * 1.3) / 1000)}s`,
+    responseType: 'none',
+    tags: { kind: 'stream' },
+  });
+  if (res.status === 503) streamRejected.add(1);
+  streamOpened.add(res.status === 200);
+  if (res.status !== 200) sleep(15); // the client's first reconnect delay
+}

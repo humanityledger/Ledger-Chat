@@ -157,3 +157,7 @@ Dedicated per-subsystem scripts under `scripts/load-tests/`:
 | `scripts/load-tests/sse-fanout.js` | `/api/ledger-stream` (up to 400 concurrent streams per target pod) | Check rate `> 98%`, graceful `503` backpressure above `MAX_CONCURRENT_SSE` |
 | `scripts/load-tests/chat-hot-paths.js` | `/api/chat/users/search`, `/api/chat/stories`, `/api/chat/presence` | `users-search p95 < 200ms`, `stories p95 < 250ms` |
 | `scripts/load-tests/aztec-relay-and-r2.js` | `/api/aztec/node`, `/api/chat/attachments/presign` | `aztec-node p95 < 300ms`, `presign p95 < 200ms` |
+
+## 9. Phase 4: 40,000 open chat tabs (2 December 2026)
+
+The scenario that mirrors a real Ledger Chat tab (polling budget, presence and, with phase 3, one event stream per tab) is `scripts/load-tests/chat-tabs-40k.js`. The plan, the preparation on staging and the pass criteria are in `docs/ops/LOAD_TEST_40K.md`. `node scripts/load-tests/budget.mjs <tabs>` prints the expected request rate from the code's own timers.
