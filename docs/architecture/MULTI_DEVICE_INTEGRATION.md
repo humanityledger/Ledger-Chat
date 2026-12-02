@@ -89,10 +89,10 @@ interface DeviceSyncService {
 
 ### 3.2 Flujos de extremo a extremo
 
-1. **Móvil nuevo por QR.** /connect → ZKPassport ya hecho → el PC aprueba la device key → el móvil crea su instalación XMTP → `bootstrap` (lista de chats en segundos) → `cover` desde cualquier dispositivo abierto → (B) `requestHistory` → la wallet abre su PXE y redescubre las notas.
+1. **Móvil nuevo por QR.** /connect → ZKPassport ya hecho → el PC aprueba la device key → el móvil crea su instalación XMTP → `bootstrap` (lista de chats en segundos) → anuncio `devices` a la misma cuenta (2 dic. 2026) → `cover` al momento desde cualquier dispositivo propio abierto, también en segundo plano → (B) `requestHistory` → la wallet abre su PXE y redescubre las notas.
 2. **Mensaje en el PC, visible en el móvil.** Envío MLS a todas las instalaciones del grupo. El móvil abierto lo recibe por stream; el cerrado, en el siguiente `syncAll`.
 3. **Pago en el móvil, visible en el PC.** La transacción Aztec sale del PXE del móvil. El PC ve el cambio de saldo al sincronizar su PXE, y el mensaje de pago del chat le llega por XMTP como cualquier otro.
-4. **Comunidad.** Un miembro nuevo entra por la cola de bienvenida (Redis). Sus otros dispositivos entran por `cover` (`addMembers`).
+4. **Comunidad.** Un miembro nuevo entra por la cola de bienvenida (Redis). Sus otros dispositivos entran por `cover` (`addMembers`). Desde el 2 dic. 2026 el aviso `welcome` llega también a los dispositivos de la propia persona, y quien lo oye sincroniza solo esa comunidad. Detalle y tiempos: `docs/sync/HOW_SYNC_WORKS.md` §6.
 
 ## 4. Prompt 2: evolución del protocolo alineada con Aztec
 

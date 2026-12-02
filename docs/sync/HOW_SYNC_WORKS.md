@@ -8,7 +8,7 @@ Estado: 2 de diciembre de 2026. Para qué y por qué: `docs/architecture/MULTI_D
 |---|---|---|---|
 | 1. Conversaciones | Mensajes, reacciones, ediciones, borrados, recibos de leído hacia el interlocutor, escritura | XMTP (MLS), a **todas** las instalaciones de cada miembro | `lib/xmtp/*`, stream en `LedgerChatV2.tsx` |
 | 2. Estado propio entre mis dispositivos | Leído (`read:`), archivado, silenciado, chats borrados, contactos, favoritos de llamadas, ajustes | Canal device-sync de XMTP (LWW), en ráfaga cada 1,5 s durante 45 s tras un cambio | `lib/sync/runtime.ts`, `lww.ts`, `syncBridge.ts` |
-| 3. Avisos del servidor | "Algo cambió, vuelve a preguntar": `devkey`, `contacts`, `inbox`, `settings`, `welcome` | SSE `/api/chat/events` (fase 3, flag) o los sondeos de siempre | `lib/events/*`, `hooks/useUserEvents.ts` |
+| 3. Avisos del servidor | "Algo cambió, vuelve a preguntar": `devkey`, `contacts`, `inbox`, `settings`, `welcome`, `devices` | SSE `/api/chat/events` (fase 3, flag) o los sondeos de siempre | `lib/events/*`, `hooks/useUserEvents.ts` |
 | 4. Dinero (Aztec) | Cuenta, notas, pagos, G7, Fee Juice | PXE propio de cada dispositivo ↔ cadena. **Nunca** por las capas 1–3 | `lib/aztec/*` |
 
 ## 2. Un dispositivo nuevo, paso a paso
@@ -18,8 +18,9 @@ Estado: 2 de diciembre de 2026. Para qué y por qué: `docs/architecture/MULTI_D
 3. `useOwnDevicesCoverage` → `DeviceSyncService`:
    - `bootstrap(peers)`: un DM con cada contacto de `/api/chat/contacts`; XMTP lo une al DM existente y la lista de chats aparece.
    - `cover()`: cada 20 s mientras falte algo y cada 2 min en reposo. Añade mis otras instalaciones a cada grupo y manda una señal oculta a los DM.
+   - Tras su primer `cover()`, una sola vez por instalación, el dispositivo nuevo llama a `POST /api/chat/devices/announce` (sin cuerpo). El servidor manda el evento `devices` a la misma cuenta y a nadie más.
    - `startHistory()`: solo con `NEXT_PUBLIC_XMTP_NATIVE_HISTORY_SYNC=1` y un SDK con `sendSyncRequest`. Pide el historial una vez y procesa el archivo.
-4. Los dispositivos antiguos abiertos descubren la instalación nueva por el canal device-sync y ejecutan `cover()` al momento (`runtime.ts`, `consumeDiscovery`).
+4. Los dispositivos antiguos abiertos ejecutan `cover()` en cuanto oyen `devices`, también en una pestaña en segundo plano, y repiten a los 4 s y a los 12 s (`BURST_MS`, por si el key package del nuevo tarda en verse). Sin SSE, lo descubren por el canal device-sync (`runtime.ts`, `consumeDiscovery`): cada ~10 s en una pestaña visible y cada 2–3 min en segundo plano.
 5. La wallet abre su PXE con la misma raíz y redescubre las notas desde la cadena.
 
 ## 3. Señales ocultas
@@ -45,7 +46,34 @@ Las variables `NEXT_PUBLIC_*` se fijan al compilar: además de en Railway, tiene
 4. ¿Faltan mensajes antiguos? Es el riesgo residual R1 (`SIMULTANEITY_CLOSURE_PLAN.md` §6): hace falta el SDK nuevo, el flag y otro dispositivo en línea.
 5. Mirar `/api/status/alpha` → `sync.counts`: muchos `cover_missing` sin `full_*` indican que la cobertura no termina.
 
-## 6. Tests que tocar al cambiar algo
+## 6. Unirse al canal cifrado de una comunidad (2 de diciembre de 2026)
+
+Qué ve la persona: "Canal cifrado: aún no añadido" y, si escribe, "Esperando para enviar". En MLS solo un dispositivo que ya está en el grupo puede añadir otro (R2). El tiempo de espera es el que tarda en enterarse y actuar el primer dispositivo abierto que puede hacerlo.
+
+| Paso | Quién | Qué pasa | Código |
+|---|---|---|---|
+| 1 | Dispositivo que espera | No encuentra el grupo, pasa a `waiting` y avisa `POST /api/chat/communities/welcome-queue`, como mucho cada 8 s | `CommunityReader.tsx` (`signalWaiting`) |
+| 2 | Servidor | Guarda (comunidad, cuenta, hora) en Redis 10 min y manda `welcome` a **la propia cuenta** y a los miembros, como mucho cada 20 s por (comunidad, cuenta) | `welcome-queue/route.ts` (`EVENT_EVERY_MS`) |
+| 3 | Otros dispositivos de la persona y miembros abiertos | El welcomer oye `welcome` y sincroniza **solo esa comunidad** (sin recorrer la lista): añade la cartera si falta y las instalaciones nuevas de los miembros, y manda la cápsula de historial | `useCommunityWelcomer.ts`, `syncCommunitiesMlsMembership` (modo dirigido) |
+| 4 | Dispositivo que espera | Recibe el welcome por `streamGroups` y lee el canal al momento; el sondeo (3 s el primer minuto, luego 8 s) solo es red de seguridad. Lo escrito en espera sale enseguida | `CommunityReader.tsx` (`JOIN_POLL_*`) |
+
+Tiempos esperados según el código (no son mediciones; las mediciones salen de `join_*`):
+
+| Situación | Antes | Ahora |
+|---|---|---|
+| Otro dispositivo propio abierto, SSE activo | Hasta 5 min (la cuenta que esperaba no recibía su propio `welcome`) | Unos segundos: evento + una sincronización + el commit |
+| Otro miembro abierto, SSE activo | Segundos, después de sincronizar todas sus comunidades | Segundos: solo la comunidad que espera |
+| Sin SSE (`NEXT_PUBLIC_EVENTS_SSE` apagado) | ≤ 20 s hasta el primer sondeo del welcomer | Igual: ≤ 20 s y, una vez que sabe que alguien espera, cada 4 s |
+| Nadie que pueda añadirlo está abierto (R2) | Espera sin explicación | Igual de bloqueado, pero a los 45 s la pantalla dice qué hacer: abrir Ledger Chat en otro dispositivo propio o pedírselo a un miembro. A los 2 min se cuenta `join_stuck` |
+
+Telemetría: `join_<tramo>` (desde el primer "aún no añadido" hasta poder leer y escribir) y `join_stuck`, en `/api/status/alpha` → `sync.communityJoin` y `sync.counts`. Ningún id, dirección ni contenido.
+
+Diagnóstico de "se queda en aún no añadido":
+1. ¿Hay algún dispositivo propio o de un miembro con Ledger Chat abierto? Si no, es R2: no hay nada que hacer desde este dispositivo.
+2. Con `hl.debug.sync = 1` en el otro dispositivo: después del `welcome` debe verse la sincronización de la comunidad; si no llega, mirar `events_fallback` (SSE caído: el welcomer vuelve a sondear cada 20 s).
+3. "Comprobar acceso ahora" fuerza el aviso, un `syncAll` y la lectura del canal.
+
+## 7. Tests que tocar al cambiar algo
 
 | Cambio | Tests |
 |---|---|
@@ -53,9 +81,10 @@ Las variables `NEXT_PUBLIC_*` se fijan al compilar: además de en Railway, tiene
 | Servicio o cobertura | `test/unit/sync/device-sync-service.test.ts`, `test/unit/xmtp/own-installations.test.ts`, `test/unit/sync/three-devices.test.ts` |
 | Stream de eventos | `test/unit/events/event-channel.test.ts` |
 | Telemetría | `device-sync-service.test.ts` (lista de códigos), `test/unit/sync/aztec-boundary.test.ts` |
+| Unirse a un canal de comunidad, `devices`, `welcome` a la propia cuenta | `test/unit/sync/community-join-latency.test.ts`, `test/unit/communities/access-guaranteed.test.ts` |
 | Cualquier import nuevo en sync o eventos | `aztec-boundary.test.ts` (no puede importar Aztec) |
 
-## 7. Sonda de latencia entre dos dispositivos (B4)
+## 8. Sonda de latencia entre dos dispositivos (B4)
 
 `lib/sync/latency-probe.ts` funciona solo con `hl.debug.sync = 1`, y en los dos dispositivos. Manda un `__SIGNAL_PROBE__` de ida y vuelta por el grupo device-sync propio y mide el viaje completo con un solo reloj. Así no influye la diferencia de hora entre dispositivos; la latencia de un sentido es la mitad.
 
