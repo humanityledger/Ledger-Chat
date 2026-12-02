@@ -119,3 +119,11 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - UI: lib/communities/join-status.ts drives the access card and every waiting post (offline, starting, asking, retrying with the reason, waiting, R2 after 45 s); a confirmation when the device joins; chat-list strip (components/chat/SyncStatusStrip.tsx) for offline, back online and a new device opening its chats (never left on "opening"; says R1 honestly).
 - Telemetry: devices_heard, join_ask_failed. es/de/ru/zh.
 - Tests: test/unit/sync/launch-sync-ui.test.ts (11). Verified with the vitest stand-in on Linux; CI runs tsc, ESLint and vitest.
+
+## 2 Dec 2026 (3) — P0 security leftovers and the Dec 15 runbook (claude/launch-p0-security)
+- SEG-H1: the OFAC / restricted-country check now runs before the public-path shortcut. Sign-in, /chat and every account or payment API answer 451 (JSON for /api/*); landing, legal, docs, security, status pages, static files, health and webhooks stay open (lib/security/geoPolicy.ts isGeoExemptPath). The list is GEOBLOCK_RESTRICTED_COUNTRIES (default includes US). It only acts when the edge sends cf-ipcountry or x-vercel-ip-country.
+- SEG-C4: lib/auth.ts took the first X-Forwarded-For hop (client-chosen); it uses getClientIP now.
+- CON-02: the JSON-LD no longer says "Private payments on the Aztec test network"; communities scoped to 24 Nov 2026 MLS.
+- docs/launch/RUNBOOK_DEC_15.md: dated plan, commands and pass criteria for K1–K12, plus what remains before 1 Jan.
+- Not changed on purpose: legal.ts (OD-8), CSP (needs real-origin testing), next.config build flags (CI already enforces tsc and lint).
+- Tests: test/unit/security/geofence-order.test.ts (4).
