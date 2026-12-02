@@ -5570,5 +5570,8 @@
  "Viewed by {n}": "Просмотрели: {n}",
  "Only you see this list. People who turned read receipts off are not counted. Status is stored on our server, so the server sees who viewed it too.": "Этот список видите только вы. Люди, отключившие отчёты о прочтении, не учитываются. Статусы хранятся на нашем сервере, поэтому сервер тоже видит, кто их смотрел.",
  "No views yet.": "Просмотров пока нет.",
- "Verified humans only · ZKPassport": "Только проверенные люди · ZKPassport"
+ "Verified humans only · ZKPassport": "Только проверенные люди · ZKPassport",
+ "Your other devices and members' devices asked to add this one": "Ваши другие устройства и устройства участников получили запрос добавить это устройство",
+ "Waiting {seconds} s. Only a device already in the channel can add this one: open Ledger Chat on another of your devices, or ask a member to open it. Your posts stay here and go out then.": "Ожидание {seconds} с. Добавить это устройство может только устройство, которое уже в канале: откройте Ledger Chat на другом своём устройстве или попросите участника открыть его. Ваши публикации останутся здесь и отправятся тогда.",
+ "This usually takes a few seconds when another of your devices or a member has Ledger Chat open.": "Обычно это занимает несколько секунд, если Ledger Chat открыт на другом вашем устройстве или у участника."
 }

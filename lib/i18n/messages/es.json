@@ -5570,5 +5570,8 @@
  "Viewed by {n}": "Visto por {n}",
  "Only you see this list. People who turned read receipts off are not counted. Status is stored on our server, so the server sees who viewed it too.": "Solo tú ves esta lista. No se cuentan las personas que desactivaron las confirmaciones de lectura. Los estados se guardan en nuestro servidor, así que el servidor también ve quién los ha visto.",
  "No views yet.": "Aún no hay vistas.",
- "Verified humans only · ZKPassport": "Solo humanos verificados · ZKPassport"
+ "Verified humans only · ZKPassport": "Solo humanos verificados · ZKPassport",
+ "Your other devices and members' devices asked to add this one": "Se ha pedido a tus otros dispositivos y a los de los miembros que añadan este",
+ "Waiting {seconds} s. Only a device already in the channel can add this one: open Ledger Chat on another of your devices, or ask a member to open it. Your posts stay here and go out then.": "Esperando {seconds} s. Solo un dispositivo que ya está en el canal puede añadir este: abre Ledger Chat en otro de tus dispositivos o pide a un miembro que lo abra. Tus publicaciones se quedan aquí y se envían entonces.",
+ "This usually takes a few seconds when another of your devices or a member has Ledger Chat open.": "Suele tardar unos segundos cuando otro de tus dispositivos o un miembro tiene Ledger Chat abierto."
 }

@@ -5570,5 +5570,8 @@
  "Viewed by {n}": "{n} 人查看过",
  "Only you see this list. People who turned read receipts off are not counted. Status is stored on our server, so the server sees who viewed it too.": "只有你能看到这个列表。关闭了已读回执的人不计入。动态存储在我们的服务器上，因此服务器也能看到谁查看过。",
  "No views yet.": "还没有人查看。",
- "Verified humans only · ZKPassport": "仅限已验证真人 · ZKPassport"
+ "Verified humans only · ZKPassport": "仅限已验证真人 · ZKPassport",
+ "Your other devices and members' devices asked to add this one": "已请求你的其他设备和成员的设备添加这台设备",
+ "Waiting {seconds} s. Only a device already in the channel can add this one: open Ledger Chat on another of your devices, or ask a member to open it. Your posts stay here and go out then.": "已等待 {seconds} 秒。只有已在频道中的设备才能添加这台设备：请在你的另一台设备上打开 Ledger Chat，或请一位成员打开。你的帖子会保留在这里，届时发送。",
+ "This usually takes a few seconds when another of your devices or a member has Ledger Chat open.": "当你的另一台设备或某位成员打开了 Ledger Chat 时，通常只需几秒钟。"
 }
