@@ -61,7 +61,7 @@ describe('sync layer ⟂ Aztec', () => {
     for (const k of USER_EVENT_KINDS) expect(k).not.toMatch(/pay|balance|amount|note|fee/);
     const report = fs.readFileSync('lib/aztec/wallet/payment-report.ts', 'utf8');
     expect(report).toContain('body: JSON.stringify({ stage, kind: info.kind, network: info.network, reason: info.reason, ms:');
-    expect(report).not.toMatch(/amount|recipient|toAddress/);
+    expect(code('lib/aztec/wallet/payment-report.ts')).not.toMatch(/amount|recipient|toAddress/); // comments may say "never an amount"
     const { paymentReason, PAYMENT_REASONS } = await import('@/lib/aztec/wallet/payment-report');
     expect(paymentReason(new Error('Tx dropped: existing nullifier 0x2a'))).toBe('spent_elsewhere');
     expect(PAYMENT_REASONS).toContain('spent_elsewhere');
