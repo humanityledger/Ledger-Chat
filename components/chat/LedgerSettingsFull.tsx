@@ -7,6 +7,7 @@ import { NodeChoiceSheet } from '@/components/chat/settings/NodeChoiceSheet';
 import { PaymentsSettingsSheet } from '@/components/chat/settings/PaymentsSettingsSheet';
 import { PublicTipTokenPicker } from '@/components/chat/settings/PublicTipTokenPicker';
 import { MemoryDiagnostics } from '@/components/chat/settings/MemoryDiagnostics';
+import { MessagingStatusPanel } from '@/components/chat/settings/MessagingStatusPanel';
 import { HumanVerificationCenter } from '@/components/g8/HumanVerificationCenter';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -785,6 +786,12 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   label={tr("This device")}
                   sublabel={tr("This browser, signed in now")}
                   value={tr("Active")}
+                />
+                <Row
+                  icon={<Zap size={18} />}
+                  label={tr("Messaging status")}
+                  sublabel={tr("Check that messages go out, come in and reach your other devices")}
+                  onTap={() => setModal('messaging_status')}
                 />
               </Group>
 
@@ -1587,6 +1594,9 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               {modal === 'linked_devices' && (
                 <LinkedDevicesPanel address={walletAddrForDevices} onClose={() => setModal(null)} />
               )}
+
+              {/* ── Messaging status (2 Dec 2026): is messaging working on this device? ── */}
+              {modal === 'messaging_status' && <MessagingStatusPanel onClose={() => setModal(null)} />}
 
               {/* ── Privacy Selector ── */}
               {['privacy_last_seen','privacy_profile_photo','privacy_bio','privacy_group_invites'].includes(modal!) && (
