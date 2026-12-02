@@ -54,3 +54,11 @@ Las variables `NEXT_PUBLIC_*` se fijan al compilar: además de en Railway, tiene
 | Stream de eventos | `test/unit/events/event-channel.test.ts` |
 | Telemetría | `device-sync-service.test.ts` (lista de códigos), `test/unit/sync/aztec-boundary.test.ts` |
 | Cualquier import nuevo en sync o eventos | `aztec-boundary.test.ts` (no puede importar Aztec) |
+
+## 7. Sonda de latencia entre dos dispositivos (B4)
+
+`lib/sync/latency-probe.ts` funciona solo con `hl.debug.sync = 1`, y en los dos dispositivos. Manda un `__SIGNAL_PROBE__` de ida y vuelta por el grupo device-sync propio y mide el viaje completo con un solo reloj. Así no influye la diferencia de hora entre dispositivos; la latencia de un sentido es la mitad.
+
+En la consola: `await hlSyncProbe.run(20)` y `hlSyncProbe.evidence('<par>', 'new')`. Los tiempos exactos de `boot` y `full` se guardan solo en esa pestaña (`globalThis.__hlSyncTimings`) y nunca se envían.
+
+Protocolo completo: `docs/sync/TWO_DEVICE_VALIDATION.md`.
