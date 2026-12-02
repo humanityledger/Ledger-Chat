@@ -13,7 +13,9 @@
  *
  *   k6 run -e BASE_URL=https://staging.example -e SESSIONS_FILE=./sessions.json -e MODE=live \
  *          -e TABS=40000 scripts/load-tests/chat-tabs-40k.js
- *   SMOKE=1 runs 4 tabs for 1 minute.
+ *   SMOKE=1 runs 4 tabs for 1 minute. HOLD=30m sets the sustained stage. SUMMARY_FILE=<path> writes the
+ *   evidence JSON (docs/evidence/simultaneity/templates/b5-load.json) for scripts/closure/verify-evidence.mjs.
+ *   Run scripts/load-tests/preflight.mjs first (B5, docs/ops/LOAD_TEST_40K.md §3).
  *
  * sessions.json: ["<hl_session value>", ...], one per test account (more accounts = more realistic
  * Redis fan-out; at least TABS / 4). Several tabs may share an account, like phone + PC.
@@ -21,7 +23,7 @@
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { SharedArray } from 'k6/data';
-import { Counter, Rate, Trend } from 'k6/metrics';
+import { Rate, Trend } from 'k6/metrics';
 
 export const CONFIG = {
   presenceMs: 25000,
@@ -34,6 +36,11 @@ const BASE = (__ENV.BASE_URL || '').replace(/\/+$/, '');
 const MODE = __ENV.MODE === 'live' ? 'live' : 'poll';
 const TABS = Number(__ENV.TABS || 40000);
 const SMOKE = __ENV.SMOKE === '1';
+const HOLD = __ENV.HOLD || '30m';
+
+// Guard rails (init stage: k6 stops before sending anything).
+if (!BASE) throw new Error('BASE_URL is required (staging only)');
+if (/^https?:\/\/(www\.)?ledgerchat\.org(\/|$)/i.test(BASE)) throw new Error('refusing to load-test production');
 
 const sessions = new SharedArray('sessions', () => {
   const f = __ENV.SESSIONS_FILE;
@@ -43,7 +50,7 @@ const sessions = new SharedArray('sessions', () => {
 });
 
 const streamOpened = new Rate('hl_stream_opened');
-const streamRejected = new Counter('hl_stream_503');
+const streamRejected = new Rate('hl_stream_rejected');
 const pollLatency = new Trend('hl_poll_ms', true);
 
 const ramp = (n) => (SMOKE ? [{ duration: '1m', target: 4 }] : [
@@ -51,7 +58,7 @@ const ramp = (n) => (SMOKE ? [{ duration: '1m', target: 4 }] : [
   { duration: '10m', target: Math.round(n * 0.25) },
   { duration: '10m', target: Math.round(n * 0.5) },
   { duration: '15m', target: n },
-  { duration: '30m', target: n }, // hold
+  { duration: HOLD, target: n }, // hold
   { duration: '5m', target: 0 },
 ]);
 
@@ -60,11 +67,19 @@ export const options = {
     { tabs: { executor: 'ramping-vus', exec: 'tab', startVUs: 0, stages: ramp(TABS), gracefulRampDown: '30s' } },
     MODE === 'live' ? { streams: { executor: 'ramping-vus', exec: 'stream', startVUs: 0, stages: ramp(TABS), gracefulRampDown: '30s' } } : {},
   ),
+  summaryTrendStats: ['avg', 'med', 'p(95)', 'p(99)', 'max'],
   thresholds: {
-    http_req_failed: ['rate<0.005'],
+    // Pass criteria (docs/ops/LOAD_TEST_40K.md §6) and one abort: 5 % errors for 2 minutes stops the run
+    // so staging is not hammered while broken.
+    http_req_failed: [{ threshold: 'rate<0.005' }, { threshold: 'rate<0.05', abortOnFail: true, delayAbortEval: '2m' }],
     'http_req_duration{kind:poll}': ['p(95)<300', 'p(99)<1000'],
     'http_req_duration{kind:presence}': ['p(95)<200', 'p(99)<800'],
-    ...(MODE === 'live' ? { hl_stream_opened: ['rate>0.995'] } : {}),
+    'http_req_duration{endpoint:devkey}': ['p(95)<300'],
+    'http_req_duration{endpoint:settings}': ['p(95)<300'],
+    'http_req_duration{endpoint:contacts}': ['p(95)<300'],
+    'http_req_duration{endpoint:inbox}': ['p(95)<300'],
+    'http_req_duration{endpoint:welcome}': ['p(95)<300'],
+    ...(MODE === 'live' ? { hl_stream_opened: ['rate>0.995'], hl_stream_rejected: ['rate<0.01'] } : {}),
   },
 };
 
@@ -128,7 +143,39 @@ export function stream() {
     responseType: 'none',
     tags: { kind: 'stream' },
   });
-  if (res.status === 503) streamRejected.add(1);
+  streamRejected.add(res.status === 503);
   streamOpened.add(res.status === 200);
   if (res.status !== 200) sleep(15); // the client's first reconnect delay
+}
+
+const pick = (data, name, stat) => {
+  const m = data.metrics[name];
+  return m && m.values && m.values[stat] !== undefined ? Math.round(m.values[stat] * 1000) / 1000 : null;
+};
+
+/** Evidence for scripts/closure/verify-evidence.mjs (no session values, no ids). */
+export function handleSummary(data) {
+  const thresholdsOk = Object.values(data.metrics).every((m) => !m.thresholds || Object.values(m.thresholds).every((t) => t.ok));
+  const out = {
+    kind: 'k6-summary',
+    v: 1,
+    at: new Date().toISOString(),
+    mode: MODE,
+    tabs: SMOKE ? 4 : TABS,
+    smoke: SMOKE,
+    thresholdsOk,
+    metrics: {
+      httpReqFailedRate: pick(data, 'http_req_failed', 'rate'),
+      pollP95Ms: pick(data, 'http_req_duration{kind:poll}', 'p(95)'),
+      pollP99Ms: pick(data, 'http_req_duration{kind:poll}', 'p(99)'),
+      presenceP95Ms: pick(data, 'http_req_duration{kind:presence}', 'p(95)'),
+      presenceP99Ms: pick(data, 'http_req_duration{kind:presence}', 'p(99)'),
+      streamOpenedRate: pick(data, 'hl_stream_opened', 'rate'),
+      streamRejectedRate: pick(data, 'hl_stream_rejected', 'rate'),
+      vusMax: pick(data, 'vus_max', 'max'),
+      requests: pick(data, 'http_reqs', 'count'),
+    },
+  };
+  const file = __ENV.SUMMARY_FILE || `k6-chat-tabs-${MODE}.json`;
+  return { [file]: JSON.stringify(out, null, 2), stdout: `${JSON.stringify(out)}\n` };
 }

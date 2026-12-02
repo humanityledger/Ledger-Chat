@@ -5,6 +5,8 @@
  *
  *   node scripts/load-tests/budget.mjs 40000          table for 40,000 tabs (30 % hidden)
  *   node scripts/load-tests/budget.mjs 40000 --json   the same as JSON (used by the tests)
+ *   node scripts/load-tests/budget.mjs 40000 --check  exit 1 if a visible tab exceeds the plan
+ *                                                      (0.2 req/s polling, 0.06 req/s with the stream live)
  *
  * "live" is printed only when the event channel (lib/events/config.ts, phase 3) is in the tree.
  */
@@ -52,7 +54,9 @@ export function budget(tabs = 40_000, hiddenShare = 0.3) {
     const perHiddenTab = safety + reconnect;
     live = { perVisibleTab, perHiddenTab, total: tabs * ((1 - hiddenShare) * perVisibleTab + hiddenShare * perHiddenTab), streams: tabs };
   }
-  return { tabs, hiddenShare, timersMs: t, poll, live };
+  const limits = { pollPerVisibleTab: 0.2, livePerVisibleTab: 0.06 };
+  const withinPlan = poll.perVisibleTab < limits.pollPerVisibleTab && (!live || live.perVisibleTab < limits.livePerVisibleTab);
+  return { kind: 'hl-budget-evidence', v: 1, tabs, hiddenShare, timersMs: t, poll, live, limits, withinPlan };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -65,5 +69,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`Tabs: ${tabs} (${out.hiddenShare * 100}% hidden)`);
     console.log(`poll mode: ${f(out.poll.perVisibleTab)} req/s per visible tab, ${f(out.poll.perHiddenTab)} hidden, total ≈ ${Math.round(out.poll.total)} req/s`);
     if (out.live) console.log(`live mode: ${f(out.live.perVisibleTab)} req/s per visible tab, ${f(out.live.perHiddenTab)} hidden, total ≈ ${Math.round(out.live.total)} req/s + ${out.live.streams} open streams`);
+  }
+  if (process.argv.includes('--check') && !out.withinPlan) {
+    console.error(`over the plan: poll ${out.poll.perVisibleTab.toFixed(3)} (limit ${out.limits.pollPerVisibleTab})${out.live ? `, live ${out.live.perVisibleTab.toFixed(3)} (limit ${out.limits.livePerVisibleTab})` : ''}`);
+    process.exit(1);
   }
 }
