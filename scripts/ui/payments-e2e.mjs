@@ -89,7 +89,9 @@ try {
   // The island draws the notice once; the same words are also read out by the screen-reader live
   // region (LiveActivityLayer, aria-live="polite"). That announcement is not a second notice, so the
   // count leaves aria-live regions out, and the announcement is checked on its own.
-  // (3 Dec 2026: getByText matched both, so this step failed with 2 on every branch since the island.)
+  // (3 Dec 2026: the step failed on every branch since the island: getByText matched both the
+  // island and the live region, and the harness still mounted its own sonner <Toaster/>, a second
+  // surface that drew the notice again. The harness now uses the island only, as production does.)
   await alice.page.waitForTimeout(300);
   const noticeCounts = await alice.page.evaluate(() => {
     const re = /You received 1\.5 .* privately\./;
