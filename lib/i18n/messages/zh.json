@@ -5696,5 +5696,18 @@
  "New posts": "新帖子",
  "Go to the latest post": "转到最新帖子",
  "{count} new posts. Go to the latest post": "{count} 条新帖子。转到最新帖子",
- "{count} new posts below": "下方有 {count} 条新帖子"
+ "{count} new posts below": "下方有 {count} 条新帖子",
+ "Scroll left": "向左滚动",
+ "Scroll right": "向右滚动",
+ "Filter by role": "按角色筛选",
+ "Formula snippets": "公式片段",
+ "Statuses": "状态",
+ "On your phone": "在你的手机上",
+ "Chip, face, one proof": "芯片、面部、一个证明",
+ "Relays ciphertext": "中继密文",
+ "Proofs and notes": "证明与票据",
+ "Sessions": "会话",
+ "Push": "推送",
+ "Status, as MLS messages": "状态，作为 MLS 消息",
+ "notifications": "通知"
 }

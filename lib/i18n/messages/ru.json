@@ -5696,5 +5696,18 @@
  "New posts": "Новые посты",
  "Go to the latest post": "К последнему посту",
  "{count} new posts. Go to the latest post": "Новых постов: {count}. К последнему посту",
- "{count} new posts below": "Ниже новых постов: {count}"
+ "{count} new posts below": "Ниже новых постов: {count}",
+ "Scroll left": "Прокрутить влево",
+ "Scroll right": "Прокрутить вправо",
+ "Filter by role": "Фильтр по роли",
+ "Formula snippets": "Шаблоны формул",
+ "Statuses": "Статусы",
+ "On your phone": "На вашем телефоне",
+ "Chip, face, one proof": "Чип, лицо, одно доказательство",
+ "Relays ciphertext": "Передаёт шифротекст",
+ "Proofs and notes": "Доказательства и ноты",
+ "Sessions": "Сессии",
+ "Push": "Push-уведомления",
+ "Status, as MLS messages": "Статусы, как сообщения MLS",
+ "notifications": "уведомления"
 }

@@ -202,29 +202,43 @@ export function Diagram({ code, caption, title, tr }: { code: string; caption: s
   // Laid out from the translated texts, so boxes fit them; the Mermaid source below stays as written.
   const L = layoutDiagram(code, tr ?? undefined);
   const id = `dg${hash(code)}${tr ? 't' : ''}`;
+  // 4 Dec 2026: a left-to-right flowchart was cut on a phone. It gets a top-to-bottom twin, drawn
+  // from the same source, that CSS shows below 640 px when it is the narrower of the two.
+  const tb = L.type === "flow" && /^\s*(?:flowchart|graph)\s+(?:LR|RL)\b/m.test(code)
+    ? layoutDiagram(code.replace(/^(\s*(?:flowchart|graph)\s+)(?:LR|RL)\b/m, "$1TB"), tr ?? undefined)
+    : null;
+  const narrow = tb && tb.width < L.width ? tb : null;
+  // Still wider than a phone (a sequence of many lanes): say so, the scrollbar stays visible.
+  const swipe = (narrow ? narrow.width * 0.6 : L.width * 0.68) > 360;
+  const svg = (D: typeof L, key: string, cls: string) => (
+    <svg
+      key={key}
+      viewBox={`0 0 ${D.width} ${D.height}`}
+      width={D.width}
+      height={D.height}
+      className={`${s.diagramSvg} ${cls}`}
+      style={{ width: `max(100%, ${Math.round(D.width * (key.endsWith('n') ? 0.6 : 0.68))}px)`, maxWidth: D.width }}
+      role="img"
+      aria-label={caption}
+    >
+      <defs>
+        <marker id={`${key}-a`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" className={s.dgHead} /></marker>
+        <marker id={`${key}-ad`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" className={s.dgHeadMuted} /></marker>
+        <marker id={`${key}-s`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" className={s.dgHead} /></marker>
+        <marker id={`${key}-sd`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" className={s.dgHeadMuted} /></marker>
+        <marker id={`${key}-x`} viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1L9 9M9 1L1 9" className={s.dgCross} /></marker>
+      </defs>
+      {D.type === "flow" ? <Flow L={D} id={key} /> : <Seq L={D} id={key} />}
+    </svg>
+  );
   return (
-    <figure className={s.diagram}>
+    <figure className={`${s.diagram} ${narrow ? s.diagramHasNarrow : ""}`}>
       {title ? <p className={s.diagramTitle}>{title}</p> : null}
       <div className={s.diagramScroll}>
-        <svg
-          viewBox={`0 0 ${L.width} ${L.height}`}
-          width={L.width}
-          height={L.height}
-          className={s.diagramSvg}
-          style={{ width: `max(100%, ${Math.round(L.width * 0.68)}px)`, maxWidth: L.width }}
-          role="img"
-          aria-label={caption}
-        >
-          <defs>
-            <marker id={`${id}-a`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" className={s.dgHead} /></marker>
-            <marker id={`${id}-ad`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" className={s.dgHeadMuted} /></marker>
-            <marker id={`${id}-s`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" className={s.dgHead} /></marker>
-            <marker id={`${id}-sd`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" className={s.dgHeadMuted} /></marker>
-            <marker id={`${id}-x`} viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1L9 9M9 1L1 9" className={s.dgCross} /></marker>
-          </defs>
-          {L.type === "flow" ? <Flow L={L} id={id} /> : <Seq L={L} id={id} />}
-        </svg>
+        {svg(L, id, s.diagramWide)}
+        {narrow ? svg(narrow, `${id}n`, s.diagramNarrow) : null}
       </div>
+      {swipe ? <p className={s.diagramSwipe}>{tr ? tr("Swipe sideways to see the whole diagram.") : "Swipe sideways to see the whole diagram."}</p> : null}
       <figcaption className={s.figcaption}>{caption}</figcaption>
       <details className={s.diagramSource}>
         <summary>Mermaid source</summary>

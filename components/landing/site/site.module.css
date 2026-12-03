@@ -440,8 +440,11 @@
 .goal { margin: 0; font-size: 14px; color: var(--ink); opacity: 0; transition: opacity 0.4s var(--ease); }
 .arch[data-state='relay'] .goal { opacity: 1; }
 .goal b { font-weight: 650; color: var(--violet); }
-.archCanvas { overflow-x: auto; -webkit-overflow-scrolling: touch; background: var(--wash); }
-.archSvg { display: block; width: 100%; min-width: 760px; height: auto; font-family: var(--sans); }
+.archCanvas { background: var(--wash); }
+.archSvg { display: block; width: 100%; height: auto; font-family: var(--sans); }
+/* Two drawings of one diagram: wide from 640 px, the one-column one below it (nothing is cut). */
+.archNarrow { display: none; max-width: 420px; margin: 0 auto; }
+@media (max-width: 639.98px) { .archWide { display: none; } .archNarrow { display: block; } }
 .archFoot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--line); }
 @media (max-width: 760px) { .archFoot { grid-template-columns: 1fr; } }
 .legend { display: flex; flex-wrap: wrap; gap: 6px; padding: 16px; align-content: start; }

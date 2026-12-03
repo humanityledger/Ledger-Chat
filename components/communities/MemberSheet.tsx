@@ -162,6 +162,13 @@ export function MembersPanel({ people, me, nameFor, onOpen, onClose }: {
       .filter((m) => (filter === 'ALL' || m.r === filter) && (!s || m.n.toLowerCase().includes(s) || m.a.includes(s)))
       .sort((x, y) => ROLE_RANK[y.r] - ROLE_RANK[x.r] || x.n.localeCompare(y.n));
   }, [people, q, filter, nameFor]);
+  // Only roles someone holds get a chip, each with its count; the chips wrap, so none is ever cut.
+  const counts = useMemo(() => {
+    const c: Record<CommunityRole, number> = { OWNER: 0, ADMIN: 0, MODERATOR: 0, MEMBER: 0 };
+    for (const m of people.members) c[roleOf(m.walletAddress, people) ?? 'MEMBER'] += 1;
+    return c;
+  }, [people]);
+  const chips = (['ALL', 'OWNER', 'ADMIN', 'MODERATOR', 'MEMBER'] as const).filter((r) => r === 'ALL' || counts[r] > 0 || filter === r);
   const onKey = useCallback((e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); }, [onClose]);
   useEffect(() => { window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey); }, [onKey]);
   return (
@@ -177,11 +184,18 @@ export function MembersPanel({ people, me, nameFor, onOpen, onClose }: {
             <Search size={16} aria-hidden="true" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search members')} className="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-[#15171c] placeholder:text-[#8a919c]" />
           </label>
-          <div className="flex gap-1.5 overflow-x-auto px-3 pb-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {(['ALL', 'OWNER', 'ADMIN', 'MODERATOR', 'MEMBER'] as const).map((r) => (
-              <button key={r} type="button" onClick={() => setFilter(r)} className={`icon-btn shrink-0 h-8 px-3 rounded-full text-[13px] font-medium ${filter === r ? 'bg-[#15171c] lg-ink text-white' : 'bg-[#f2f3f5] text-[#3d424b]'}`}>{r === 'ALL' ? t('All') : t(ROLE_LABEL[r])}</button>
-            ))}
-          </div>
+          {chips.length > 2 && (
+            <div className="flex flex-wrap gap-1.5 px-3 pb-2.5" role="group" aria-label={t('Filter by role')} data-testid="member-role-chips">
+              {chips.map((r) => {
+                const on = filter === r; const n = r === 'ALL' ? people.members.length : counts[r];
+                return (
+                  <button key={r} type="button" aria-pressed={on} onClick={() => setFilter(r)} className={`icon-btn shrink-0 inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[13px] font-medium ${on ? 'bg-[#15171c] lg-ink text-white' : 'bg-[#f2f3f5] text-[#3d424b] hover:bg-[#e8eaee]'}`}>
+                    {r === 'ALL' ? t('All') : t(ROLE_LABEL[r])}<span className={`tabular-nums ${on ? 'text-white/70' : 'text-[#8a919c]'}`}>{n}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </header>
         <ul className="flex-1 min-h-0 overflow-y-auto overscroll-contain list-none m-0 p-0 pb-[env(safe-area-inset-bottom)]">
           {rows.map((m) => (

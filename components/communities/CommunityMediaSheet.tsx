@@ -130,7 +130,7 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
               <p className="text-[12.5px] text-[#727a88] truncate">{title}</p>
             </div>
           </div>
-          <div className="flex gap-1.5 overflow-x-auto px-3 pb-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist">
+          <div className="flex flex-wrap gap-1.5 px-3 pb-2.5" role="tablist" aria-label={t('Shared media')} data-testid="media-tabs">
             {MEDIA_TABS.map((k) => {
               const M = TAB_META[k]; const Icon = M.icon; const n = index[k].length; const on = tab === k;
               return (

@@ -5696,5 +5696,18 @@
  "New posts": "Mensajes nuevos",
  "Go to the latest post": "Ir al último mensaje",
  "{count} new posts. Go to the latest post": "{count} mensajes nuevos. Ir al último",
- "{count} new posts below": "{count} mensajes nuevos abajo"
+ "{count} new posts below": "{count} mensajes nuevos abajo",
+ "Scroll left": "Desplazar a la izquierda",
+ "Scroll right": "Desplazar a la derecha",
+ "Filter by role": "Filtrar por rol",
+ "Formula snippets": "Fragmentos de fórmula",
+ "Statuses": "Estados",
+ "On your phone": "En tu teléfono",
+ "Chip, face, one proof": "Chip, cara, una prueba",
+ "Relays ciphertext": "Retransmite texto cifrado",
+ "Proofs and notes": "Pruebas y notas",
+ "Sessions": "Sesiones",
+ "Push": "Notificaciones push",
+ "Status, as MLS messages": "Estados, como mensajes MLS",
+ "notifications": "notificaciones"
 }
