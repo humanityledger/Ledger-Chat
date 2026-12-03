@@ -30,15 +30,17 @@ export const PQ_LAYER_MAP = `flowchart LR
   You --> Az
   You --> Sig`;
 
-const THREATS = `flowchart LR
+const HARVEST = `flowchart LR
   Rec[Ciphertext recorded<br/>today]:::muted --> Arc[Kept in an archive]:::muted
   Arc --> QC[Quantum computer<br/>runs Shor]:::danger
   QC --> Read[Key exchange broken,<br/>content read]:::danger
-  Hyb[Hybrid ML-KEM-768<br/>key exchange]:::ok -.-> Read
+  Hyb[Hybrid ML-KEM-768<br/>key exchange]:::ok -.-> Read`;
+
+const FORGERY = `flowchart LR
   Q2[Quantum computer<br/>exists]:::danger --> Forge[Signature or proof<br/>forged on that day]:::danger
   Rot[Keys replaced<br/>before then]:::ok -.-> Forge`;
 
-const PROGRAMME = `flowchart LR
+const PROGRAMME = `flowchart TB
   P0[Phase 0<br/>3 Dec 2026]:::ok --> P1[Phase 1<br/>Dec 2026 to Jan 2027]:::accent
   P1 --> P2[Phase 2<br/>from Feb 2027]
   P2 --> P3[Phase 3<br/>Mar to Nov 2027]
@@ -91,7 +93,8 @@ export const postQuantum: DocPage = {
       t: "p",
       text: "Mosca's inequality makes the priority precise. If x is how long data must stay confidential, y the time a migration takes and z the time until such a computer exists, the data is already exposed whenever x + y > z. Private conversations and payment histories are meant to stay confidential for decades, so x alone may exceed any plausible z. Key exchange therefore came first.",
     },
-    { t: "diagram", code: THREATS, caption: "The two threats. A hybrid key exchange closes the first path today; replacing keys before a quantum computer exists closes the second.", title: "Two threats, two schedules" },
+    { t: "diagram", code: HARVEST, caption: "Harvest now, decrypt later. A hybrid key exchange closes this path today.", title: "First threat: recorded today, read later" },
+    { t: "diagram", code: FORGERY, caption: "Forgery. Replacing keys before a quantum computer exists closes this path.", title: "Second threat: forged on the day" },
 
     { t: "h2", text: "2. Method", id: "method" },
     {
@@ -144,6 +147,7 @@ export const postQuantum: DocPage = {
       items: [
         "The observation of the connection depends on the reader's browser: one without ML-KEM support negotiates X25519 alone.",
         "For XMTP we rely on its published description of the guarantee and on the presence of X-Wing in the module we ship; we have not audited XMTP.",
+        "XMTP does not document whether a Welcome sent to an installation of another app on an older version uses X-Wing, and we have not inspected individual Welcome messages on the network.",
         "Our own ML-KEM-768 implementation agrees with OpenSSL on every vector tested. That shows functional correctness, not the absence of side channels, and it protects no data until an external review.",
         "The dates of phases 2 to 4 are those published by Aztec and the Ethereum Foundation, and they may move with them.",
       ],
@@ -163,13 +167,13 @@ export const postQuantum: DocPage = {
     {
       t: "ul",
       items: [
-        "[P. W. Shor, Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer, SIAM Journal on Computing, 1997](https://doi.org/10.1137/S0097539795293172)",
-        "[L. K. Grover, A fast quantum mechanical algorithm for database search, STOC 1996](https://doi.org/10.1145/237814.237866)",
+        "[P. W. Shor, Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer, FOCS 1994, arXiv:quant-ph/9508027](https://arxiv.org/abs/quant-ph/9508027)",
+        "[L. K. Grover, A fast quantum mechanical algorithm for database search, STOC 1996, arXiv:quant-ph/9605043](https://arxiv.org/abs/quant-ph/9605043)",
         "[M. Mosca, Cybersecurity in an era with quantum computers: will we be ready?, IACR ePrint 2015/1075](https://eprint.iacr.org/2015/1075)",
         "[NIST FIPS 203: ML-KEM](https://csrc.nist.gov/pubs/fips/203/final)",
         "[M. Barbosa et al., X-Wing: The Hybrid KEM You've Been Looking For, IACR ePrint 2024/039](https://eprint.iacr.org/2024/039)",
-        "[IETF, Post-quantum hybrid ECDHE-MLKEM Key Agreement for TLSv1.3](https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/)",
-        "[KyberSlash: secret-dependent division timings in Kyber implementations](https://kyberslash.cr.yp.to/)",
+        "[IETF RFC 10024, Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3](https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/)",
+        "[KyberSlash: division timings depending on secrets in Kyber software](https://kyberslash.cr.yp.to/)",
         "[Aztec: Post-Quantum Aztec](https://aztec.network/blog/post-quantum-aztec)",
         "[Ethereum: post-quantum roadmap](https://ethereum.org/roadmap/security/quantum-resistance/)",
         "[XMTP: messaging security](https://xmtp.org/security)",

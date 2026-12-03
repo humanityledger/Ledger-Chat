@@ -73,6 +73,21 @@ const SOURCE: Record<string, string> = {
   Blog: "lib/docs/pages/company.ts",
 };
 
+/** Pages kept in a file of their own, whatever their group (3 Dec 2026: /docs/post-quantum linked to security.ts). */
+const SOURCE_BY_SLUG: Record<string, string> = {
+  "post-quantum": "lib/docs/pages/post-quantum.ts",
+  guide: "lib/docs/pages/guide.ts",
+  "zero-knowledge-history": "lib/docs/pages/zk-history.ts",
+  changelog: "lib/docs/pages/changelog.ts",
+  brand: "lib/docs/pages/brand.ts",
+  "community-guidelines": "lib/docs/pages/community-guidelines.ts",
+  developers: "lib/docs/pages/developers.ts",
+  "diagrams-system": "lib/docs/pages/diagrams.ts",
+  "diagrams-messaging": "lib/docs/pages/diagrams.ts",
+  "diagrams-payments": "lib/docs/pages/diagrams.ts",
+  "diagrams-security": "lib/docs/pages/diagrams.ts",
+};
+
 export interface DocsLayoutProps {
   /** The sidebar entry to highlight. */
   current: string;
@@ -100,7 +115,7 @@ export async function DocsLayout({ current, page: original, group, before, after
   const groupName = group ?? entry?.group ?? "Documentation";
   const { prev, next } = neighbours(current);
   const toc = [...(extraToc ?? []), ...tocFor(page.blocks)];
-  const source = SOURCE[groupName];
+  const source = SOURCE_BY_SLUG[page.slug] ?? SOURCE[groupName];
 
   return (
     <div className={s.root} data-docs-root>
