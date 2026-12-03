@@ -5725,5 +5725,8 @@
  "{value}'s camera. Tap to swap, drag to move": "Kamera von {value}. Tippen zum Tauschen, ziehen zum Verschieben",
  "Your camera. Tap to swap, drag to move": "Deine Kamera. Tippen zum Tauschen, ziehen zum Verschieben",
  "The call keeps going": "Der Anruf läuft weiter",
- "Sound, video and audio output": "Ton, Video und Audioausgabe"
+ "Sound, video and audio output": "Ton, Video und Audioausgabe",
+ "Incoming call": "Eingehender Anruf",
+ "Missed video call": "Verpasster Videoanruf",
+ "Outgoing video call": "Ausgehender Videoanruf"
 }

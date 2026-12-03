@@ -5725,5 +5725,8 @@
  "{value}'s camera. Tap to swap, drag to move": "Камера: {value}. Нажмите, чтобы поменять местами, перетащите, чтобы переместить",
  "Your camera. Tap to swap, drag to move": "Ваша камера. Нажмите, чтобы поменять местами, перетащите, чтобы переместить",
  "The call keeps going": "Звонок продолжается",
- "Sound, video and audio output": "Звук, видео и вывод звука"
+ "Sound, video and audio output": "Звук, видео и вывод звука",
+ "Incoming call": "Входящий звонок",
+ "Missed video call": "Пропущенный видеозвонок",
+ "Outgoing video call": "Исходящий видеозвонок"
 }

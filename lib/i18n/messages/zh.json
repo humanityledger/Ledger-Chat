@@ -5725,5 +5725,8 @@
  "{value}'s camera. Tap to swap, drag to move": "{value} 的摄像头。轻点交换，拖动移动",
  "Your camera. Tap to swap, drag to move": "你的摄像头。轻点交换，拖动移动",
  "The call keeps going": "通话会继续",
- "Sound, video and audio output": "声音、视频和音频输出"
+ "Sound, video and audio output": "声音、视频和音频输出",
+ "Incoming call": "来电",
+ "Missed video call": "未接视频通话",
+ "Outgoing video call": "拨出的视频通话"
 }
