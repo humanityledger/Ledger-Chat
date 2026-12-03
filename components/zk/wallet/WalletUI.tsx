@@ -24,6 +24,7 @@
  * accent where money arrives. Colour still carries meaning only where it did before.
  */
 
+import { TokenLogo, hasUsdcMark } from '@/components/tokens/TokenLogo';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check, Copy, Eye, EyeOff, X } from 'lucide-react';
@@ -125,10 +126,12 @@ const TOKEN_TINT: Record<string, string> = {
 };
 
 /**
- * A round mark for a token: one flat colour, a dollar sign for dollar tokens (cUSDC), the first
- * letter otherwise. Our own drawing, never an issuer's logo.
+ * A round mark for a token. cUSDC and USDC show the USDC mark (components/tokens/TokenLogo.tsx,
+ * 3 Dec 2026: the default currency must be recognisable at a glance); every other token keeps one
+ * flat colour with its first letter.
  */
-export function TokenMark({ symbol, size = 28 }: { symbol: string; size?: number; shielded?: boolean }) {
+export function TokenMark({ symbol, size = 28, bare }: { symbol: string; size?: number; shielded?: boolean; bare?: boolean }) {
+  if (hasUsdcMark(symbol)) return <TokenLogo symbol={symbol} size={size} bare={bare} />;
   const sym = (symbol || '?').toUpperCase();
   const dollar = /USD/.test(sym);
   const bg = dollar ? TOKEN_TINT.USD : TOKEN_TINT[sym] ?? TOKEN_TINT.HLC;

@@ -1,0 +1,79 @@
+/**
+ * components/tokens/TokenLogo.tsx: the mark of the default currency, cUSDC, everywhere Ledger Chat
+ * shows an amount (3 Dec 2026).
+ *
+ * cUSDC is the confidential form of USDC on Aztec (lib/payments/assets.ts), so it carries the USDC
+ * mark with a small lock: the same dollar, kept private. USDC itself shows the mark alone. Other
+ * tokens keep the flat mark of the wallet (TokenMark in components/zk/wallet/WalletUI.tsx).
+ *
+ * The picture is served at 128, 256 and 512 px (public/tokens), so it stays sharp at any size and
+ * pixel density. It is decorative: the symbol is always written next to it.
+ */
+
+import React from 'react';
+
+const USDC_FAMILY = /^c?usdc(\.e)?$/i;
+
+/** True for the tokens that show the USDC mark: USDC and cUSDC. */
+export function hasUsdcMark(symbol: string | undefined | null): boolean {
+  return !!symbol && USDC_FAMILY.test(symbol.trim());
+}
+
+/** True for cUSDC, the confidential form: the mark gets a lock. */
+export function isConfidentialUsdc(symbol: string | undefined | null): boolean {
+  return !!symbol && /^c(?=usdc)/i.test(symbol.trim());
+}
+
+/** `bare`: no lock badge, for places that draw their own badge on the mark (shield and unshield legs). */
+export function TokenLogo({ symbol, size = 28, className = '', bare = false }: { symbol: string; size?: number; className?: string; bare?: boolean }) {
+  if (!hasUsdcMark(symbol)) return null;
+  const lock = !bare && isConfidentialUsdc(symbol) && size >= 18;
+  const badge = Math.max(10, Math.round(size * 0.44));
+  return (
+    <span
+      aria-hidden="true"
+      data-token-logo={symbol}
+      className={`relative inline-flex shrink-0 select-none ${className}`}
+      style={{ width: size, height: size }}
+    >
+      <img
+        src="/tokens/usdc-256.webp"
+        srcSet="/tokens/usdc-128.webp 128w, /tokens/usdc-256.webp 256w, /tokens/usdc-512.webp 512w"
+        sizes={`${size}px`}
+        width={size}
+        height={size}
+        alt=""
+        draggable={false}
+        decoding="async"
+        style={{ width: size, height: size, borderRadius: '50%', display: 'block' }}
+      />
+      {lock && (
+        <span
+          className="absolute inline-flex items-center justify-center rounded-full"
+          style={{ width: badge, height: badge, right: -Math.round(badge * 0.18), bottom: -Math.round(badge * 0.18), background: '#15171c', boxShadow: '0 0 0 1.5px #fff' }}
+        >
+          <svg width={Math.round(badge * 0.56)} height={Math.round(badge * 0.62)} viewBox="0 0 10 11" fill="none">
+            <rect x="1.3" y="4.6" width="7.4" height="5.6" rx="1.4" fill="#fff" />
+            <path d="M3 4.8V3.4a2 2 0 0 1 4 0v1.4" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" />
+          </svg>
+        </span>
+      )}
+    </span>
+  );
+}
+
+/**
+ * A native token select with the chosen token's mark inside it, on the left (a native <option>
+ * cannot hold a picture). The select keeps its own keyboard and screen-reader behaviour.
+ */
+export function TokenSelectMark({ symbol, children }: { symbol: string | undefined; children: React.ReactElement<{ className?: string; style?: React.CSSProperties }> }) {
+  if (!symbol || !hasUsdcMark(symbol)) return children;
+  return (
+    <span className="relative block">
+      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 z-[1] flex">
+        <TokenLogo symbol={symbol} size={22} />
+      </span>
+      {React.cloneElement(children, { style: { ...(children.props.style ?? {}), paddingLeft: 44 } })}
+    </span>
+  );
+}

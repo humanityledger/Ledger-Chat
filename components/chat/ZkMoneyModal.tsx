@@ -34,6 +34,7 @@ import { useValueMode } from '@/lib/aztec/useValueMode';
 import { effectiveToken } from '@/components/zk/wallet/walletLogic';
 import { EXITS_ONLY_MESSAGE, VALUE_MODE_UNCONFIRMED_MESSAGE } from '@/lib/aztec/value-mode';
 import { useT } from '@/lib/i18n/client';
+import { TokenSelectMark } from '@/components/tokens/TokenLogo';
 
 const ALPHA = AZTEC_WALLET_CONFIG.network === 'mainnet';
 
@@ -278,11 +279,15 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
 
       <label className="block text-[13px] text-[#4a505c]">
         {tr("Token")}
-        <select className={`${field} mt-1`} value={token} disabled={busy || !!prefill} onChange={(e) => setToken(e.target.value as TokenKey)}>
-          {tokens.map((t) => (
-            <option key={t.key} value={t.key}>{ALPHA ? tr(t.symbol) : tr("{symbol} (test)", { symbol: t.symbol })}</option>
-          ))}
-        </select>
+        <span className="block mt-1">
+          <TokenSelectMark symbol={tokens.find((t) => t.key === token)?.symbol}>
+            <select className={field} value={token} disabled={busy || !!prefill} onChange={(e) => setToken(e.target.value as TokenKey)}>
+              {tokens.map((t) => (
+                <option key={t.key} value={t.key}>{ALPHA ? tr(t.symbol) : tr("{symbol} (test)", { symbol: t.symbol })}</option>
+              ))}
+            </select>
+          </TokenSelectMark>
+        </span>
       </label>
       <label className="block text-[13px] text-[#4a505c]">
         {tr("Amount")}
