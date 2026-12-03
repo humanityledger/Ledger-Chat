@@ -18,7 +18,8 @@ describe('video calls', () => {
   });
 
   it('offers screen sharing where the browser can capture the screen, and says so where it cannot', () => {
-    expect(src).toMatch(/onScreenShare=\{canShareScreen && !isMobile \? toggleScreenShare : undefined\}/);
+    // The "More" sheet lists "Share screen" only where the browser can capture it (computers).
+    expect(src).toMatch(/\.\.\.\(canShareScreen && !isMobile \? \[\{ key: 'share'[^\n]*void toggleScreenShare\(\)/);
     expect(src).toMatch(/This browser cannot share your screen/);
   });
 });

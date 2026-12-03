@@ -22,7 +22,8 @@ describe('calls: active only once a network path exists', () => {
   });
 
   it('shows the other person\'s video once the call is active or its frames arrive, and the live clock only when active', () => {
-    expect(src).toContain("callType === 'video' && remoteHasVideo && (callState === 'active' || remoteVideoLive) ? (");
+    expect(src).toContain("const remoteVideoOn = callType === 'video' && remoteHasVideo && (callState === 'active' || remoteVideoLive);");
+    expect(src).toContain("{remoteVideoOn ? (");
     expect(src).toContain("connected={callState === 'active' && !!remoteStream}");
   });
 });
