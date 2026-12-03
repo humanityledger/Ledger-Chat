@@ -1487,49 +1487,6 @@ model ZkNullifier {
   spentAt       DateTime @default(now())
 }
 
-// 
-// SOVEREIGN GOVERNANCE & PROVER NETWORK (AZIP)
-// 
-
-model MarketProposal {
-  id              String    @id @default(uuid())
-  question        String
-  description     String    @db.Text
-  outcomes        String[]  @default(["FOR", "AGAINST", "ABSTAIN"])
-  category        String    @default("CORE")
-  creatorAddress  String
-  status          String    @default("VOTING") // VOTING, APPROVED, REJECTED, EXECUTED
-  votesFor        Int       @default(0)
-  votesAgainst    Int       @default(0)
-  votingThreshold Int       @default(100) // Minimum votes required to pass
-  votingEndsAt    DateTime
-  approvedAt      DateTime?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-
-  votes ProposalVote[]
-
-  @@index([status, createdAt(sort: Desc)])
-  @@index([category])
-}
-
-model ProposalVote {
-  id                String   @id @default(uuid())
-  proposalId        String
-  voterAddress      String
-  vote              String // FOR, AGAINST, ABSTAIN
-  nullifierHash     String   @unique // Cryptographic proof against double voting
-  merkleRoot        String
-  proof             String   @db.Text
-  verificationLevel String
-  votedAt           DateTime @default(now())
-
-  proposal MarketProposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
-
-  @@unique([proposalId, nullifierHash])
-  @@index([proposalId, vote])
-  @@index([voterAddress, votedAt(sort: Desc)])
-}
 
 model UserMetrics {
   id            String   @id @default(uuid())
@@ -1704,56 +1661,10 @@ model Community {
   members     CommunityMember[]
   channels    CommunityChannel[]
   permissions CommunityPermission?
-  apps        CommunityApp[]
   // messages CommunityMessage[]
   @@index([ownerAddress])
 }
 
-// Community apps: small tools a community runs inside its own space (a poll,
-// a sign-up sheet, a shared list). Each app is one HTML document served from
-// /api/chat/communities/[id]/apps/[appId]/frame into a sandboxed iframe with
-// no network access. Its only memory is CommunityAppEntry, through the bridge
-// in lib/community-apps/sdk.ts. Both tables are readable by the server: the
-// interface says so.
-model CommunityApp {
-  id             String   @id @default(cuid())
-  communityId    String
-  creatorAddress String
-  title          String
-  summary        String   @default("")
-  prompt         String   @default("") @db.Text
-  html           String   @db.Text
-  status         String   @default("draft") // draft | published
-  version        Int      @default(1)
-  source         String   @default("model") // model | template
-  templateId     String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-
-  community Community           @relation(fields: [communityId], references: [id], onDelete: Cascade)
-  entries   CommunityAppEntry[]
-
-  @@index([communityId, status])
-  @@index([creatorAddress])
-}
-
-// scope is "shared" (any member may write) or a member's lowercase address
-// (only that member may write). A null value is a deletion; rows are kept as
-// tombstones so a client that syncs with ?since= also learns about deletions.
-model CommunityAppEntry {
-  id        String   @id @default(cuid())
-  appId     String
-  scope     String
-  key       String
-  value     Json?
-  updatedBy String // lowercase address of the last writer, set by the server
-  updatedAt DateTime @updatedAt
-
-  app CommunityApp @relation(fields: [appId], references: [id], onDelete: Cascade)
-
-  @@unique([appId, scope, key])
-  @@index([appId, updatedAt])
-}
 
 model CommunityMember {
   id            String   @id @default(cuid())
