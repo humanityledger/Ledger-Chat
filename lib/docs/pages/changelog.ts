@@ -23,6 +23,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-04",
+    title: "4 December 2026",
+    date: "2026-12-04",
+    changes: [
+      { kind: "fixed", text: "Nothing on screen is cut any more. Rows wider than the screen (role filters in Members, tabs in Shared media, Favourites in Calls, sticker packs, the article toolbar) wrap or fade at the edge with an arrow to see the rest. On a phone, the architecture on the home page is drawn top to bottom, documentation tables become cards, code wraps and flowcharts turn vertical." },
+    ],
+  },
+  {
     id: "2026-12-03",
     title: "3 December 2026",
     date: "2026-12-03",

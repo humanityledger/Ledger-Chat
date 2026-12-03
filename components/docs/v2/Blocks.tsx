@@ -127,7 +127,7 @@ export function BlockView({ block, tr = null }: { block: Block; tr?: Tr }) {
               {block.rows.map((row, r) => (
                 <tr key={r}>
                   {row.map((cell, c) => (
-                    <td key={c} className={block.strongFirst && c === 0 ? s.strong : undefined}>
+                    <td key={c} data-label={block.head[c]} className={block.strongFirst && c === 0 ? s.strong : undefined}>
                       <T text={cell} />
                     </td>
                   ))}

@@ -26,15 +26,115 @@ type State = 'today' | 'relay';
 const TODAY: NodeId[] = ['zkpassport', 'device', 'xmtp', 'peer', 'turn', 'aztec', 'ethereum', 'server'];
 const RELAY: NodeId[] = ['zkpassport', 'device', 'xmtp', 'peer', 'relays', 'aztec', 'ethereum', 'onDevice'];
 
+type Rect = { x: number; y: number; w: number; h: number };
+type Edge = { d: string; kind: 'plain' | 'strong' | 'dash' | 'gold'; only?: State };
+type Label = { x: number; y: number; text: string; anchor?: 'start' | 'middle' | 'end'; only?: State };
+type Layout = { viewBox: string; nodes: Record<NodeId, Rect>; edges: Edge[]; labels: Label[] };
+
+/** The second line(s) of each box, translated at render. */
+const SUB: Record<NodeId, string[]> = {
+  zkpassport: ['On your phone', 'Chip, face, one proof'],
+  device: ['App, keys, prover', 'Decrypts and proves here'],
+  xmtp: ['Relays ciphertext'],
+  peer: ['Participant'],
+  aztec: ['Proofs and notes'],
+  ethereum: ['Settlement'],
+  server: ['Sessions', 'Contacts', 'Communities, Status', 'Push'],
+  turn: ['Encrypted stream'],
+  onDevice: ['Contacts, communities,', 'Status, as MLS messages'],
+  relays: ['Calls, files,', 'notifications'],
+};
+
+/**
+ * Two drawings of one diagram. Wide: the device in the middle, the network to its right. Narrow
+ * (phones): one column read top to bottom, the device's links running down the left edge; every
+ * box is wide enough for its longest line in any language (German and Russian included).
+ */
+export const LAYOUTS: Record<'wide' | 'narrow', Layout> = {
+  wide: {
+    viewBox: '0 0 1000 460',
+    nodes: {
+      zkpassport: { x: 20, y: 30, w: 184, h: 92 }, device: { x: 290, y: 160, w: 210, h: 150 },
+      xmtp: { x: 600, y: 36, w: 180, h: 62 }, peer: { x: 816, y: 204, w: 170, h: 64 },
+      aztec: { x: 600, y: 372, w: 180, h: 62 }, ethereum: { x: 846, y: 372, w: 140, h: 62 },
+      server: { x: 20, y: 170, w: 184, h: 132 }, turn: { x: 600, y: 204, w: 180, h: 64 },
+      onDevice: { x: 290, y: 330, w: 210, h: 92 }, relays: { x: 600, y: 190, w: 180, h: 92 },
+    },
+    edges: [
+      { d: 'M500 192 C552 192 548 67 600 67', kind: 'strong' },
+      { d: 'M780 67 C860 67 901 118 901 204', kind: 'plain' },
+      { d: 'M500 236 L600 236', kind: 'dash' },
+      { d: 'M780 236 L816 236', kind: 'dash' },
+      { d: 'M500 282 C612 338 812 338 901 268', kind: 'strong' },
+      { d: 'M500 300 C556 300 548 403 600 403', kind: 'strong' },
+      { d: 'M780 403 L846 403', kind: 'plain' },
+      { d: 'M204 76 C256 76 250 168 290 176', kind: 'gold' },
+      { d: 'M204 236 L290 236', kind: 'dash', only: 'today' },
+    ],
+    labels: [
+      { x: 546, y: 104, text: 'MLS ciphertext', anchor: 'end' },
+      { x: 550, y: 227, text: 'when blocked', anchor: 'middle' },
+      { x: 689, y: 350, text: 'direct, DTLS-SRTP', anchor: 'middle' },
+      { x: 534, y: 362, text: 'proof' },
+      { x: 813, y: 394, text: 'settles', anchor: 'middle' },
+      { x: 214, y: 138, text: 'one proof' },
+    ],
+  },
+  narrow: {
+    viewBox: '0 0 368 904',
+    nodes: {
+      zkpassport: { x: 44, y: 16, w: 300, h: 84 }, device: { x: 44, y: 132, w: 300, h: 100 },
+      server: { x: 44, y: 264, w: 300, h: 128 }, onDevice: { x: 44, y: 264, w: 300, h: 92 },
+      xmtp: { x: 44, y: 424, w: 300, h: 62 }, turn: { x: 44, y: 518, w: 300, h: 64 },
+      relays: { x: 44, y: 510, w: 300, h: 92 }, peer: { x: 44, y: 634, w: 300, h: 64 },
+      aztec: { x: 44, y: 730, w: 300, h: 62 }, ethereum: { x: 44, y: 824, w: 300, h: 62 },
+    },
+    edges: [
+      { d: 'M194 100 L194 132', kind: 'gold' },
+      { d: 'M44 190 C20 190 20 200 20 220 L20 445 C20 455 30 455 44 455', kind: 'strong' },
+      { d: 'M20 220 L20 656 C20 666 30 666 44 666', kind: 'strong' },
+      { d: 'M20 220 L20 751 C20 761 30 761 44 761', kind: 'strong' },
+      { d: 'M44 214 C32 214 32 222 32 236 L32 540 C32 550 38 550 44 550', kind: 'dash' },
+      { d: 'M194 582 L194 634', kind: 'dash' },
+      { d: 'M344 455 C364 455 364 666 344 666', kind: 'plain' },
+      { d: 'M194 792 L194 824', kind: 'plain' },
+      { d: 'M194 232 L194 264', kind: 'dash', only: 'today' },
+    ],
+    labels: [
+      { x: 206, y: 121, text: 'one proof' },
+      { x: 56, y: 413, text: 'MLS ciphertext' },
+      { x: 56, y: 506, text: 'when blocked' },
+      { x: 56, y: 624, text: 'direct, DTLS-SRTP' },
+      { x: 56, y: 719, text: 'proof' },
+      { x: 206, y: 813, text: 'settles' },
+    ],
+  },
+};
+
 function Box({
   id, x, y, w, h, sub, kind, active, onPick, name,
 }: {
   id: NodeId; x: number; y: number; w: number; h: number; sub: string[]; name: string;
   kind?: 'device' | 'server' | 'relay' | 'gold'; active: NodeId; onPick: (id: NodeId) => void;
 }) {
+  // A line longer than its box (a long word in some language) is drawn narrower to fit, measured
+  // in the browser after layout; nothing ever spills over the box edge.
+  const ref = React.useRef<SVGGElement>(null);
+  const lines = sub.join('\n');
+  React.useLayoutEffect(() => {
+    const max = w - 28;
+    const fit = () => ref.current?.querySelectorAll('text').forEach((el) => {
+      el.removeAttribute('textLength'); el.removeAttribute('lengthAdjust');
+      try { if (el.getComputedTextLength() > max) { el.setAttribute('textLength', String(max)); el.setAttribute('lengthAdjust', 'spacingAndGlyphs'); } } catch { /* not laid out */ }
+    });
+    fit();
+    // The drawing that was hidden (display: none, length 0) is fitted when the width changes.
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [w, name, lines]);
   const cls = [s.node, kind === 'device' ? s.nodeDevice : '', kind === 'server' ? s.nodeServer : '', kind === 'relay' ? s.nodeRelay : '', kind === 'gold' ? s.nodeGold : ''].join(' ');
   return (
-    <g className={cls} data-active={active === id} onMouseEnter={() => onPick(id)} onClick={() => onPick(id)}>
+    <g ref={ref} className={cls} data-active={active === id} onMouseEnter={() => onPick(id)} onClick={() => onPick(id)}>
       <rect className={s.nodeBox} x={x} y={y} width={w} height={h} rx="10" />
       <text className={s.nodeName} x={x + 16} y={y + 28}>{name}</text>
       {sub.map((line, i) => (
@@ -43,6 +143,9 @@ function Box({
     </g>
   );
 }
+
+const edgeClass = (k: Edge['kind']) =>
+  [s.edge, k === 'strong' ? s.edgeStrong : '', k === 'dash' ? s.edgeDash : '', k === 'gold' ? s.edgeGold : ''].join(' ');
 
 const goalText = (g: string) => {
   const t = g.replace(/^The goal: /, '');
@@ -84,47 +187,36 @@ export function Architecture({
         <p className={s.goal} aria-hidden={state !== 'relay'}><b>{tr("Goal.")}</b> {tr(goalText(goal))}</p>
       </div>
 
+      {/* 4 Dec 2026: on a phone the wide diagram was cut at the right edge. Each width now gets its
+          own drawing of the same diagram (CSS picks one; no JavaScript, nothing scrolls or is cut). */}
       <div className={s.archCanvas}>
-        <svg className={s.archSvg} viewBox="0 0 960 460" role="img" aria-label={summary}>
-          {/* Edges shared by both states */}
-          <path className={`${s.edge} ${s.edgeStrong}`} d="M500 192 C552 192 548 67 600 67" />
-          <text className={s.edgeLabel} x="546" y="104" textAnchor="end">{tr("MLS ciphertext")}</text>
-          <path className={s.edge} d="M780 67 C846 67 878 118 878 204" />
-          <path className={`${s.edge} ${s.edgeDash}`} d="M500 236 L600 236" />
-          <path className={`${s.edge} ${s.edgeDash}`} d="M780 236 L816 236" />
-          <text className={s.edgeLabel} x="508" y="227">{tr("when blocked")}</text>
-          <path className={`${s.edge} ${s.edgeStrong}`} d="M500 282 C612 338 792 338 878 268" />
-          <text className={s.edgeLabel} x="689" y="350" textAnchor="middle">{tr("direct, DTLS-SRTP")}</text>
-          <path className={`${s.edge} ${s.edgeStrong}`} d="M500 300 C556 300 548 403 600 403" />
-          <text className={s.edgeLabel} x="534" y="362">{tr("proof")}</text>
-          <path className={s.edge} d="M780 403 L846 403" />
-          <text className={s.edgeLabel} x="813" y="394" textAnchor="middle">{tr("settles")}</text>
-
-          {/* Sign-up: ZKPassport on the phone, one proof (both states) */}
-          <path className={`${s.edge} ${s.edgeGold}`} d="M204 76 C256 76 250 168 290 176" />
-          <text className={s.edgeLabel} x="214" y="138">{tr("one proof")}</text>
-
-          {/* Nodes shared by both states */}
-          <Box id="zkpassport" kind="gold" x={20} y={30} w={184} h={92} name={nodes.zkpassport.name} sub={['On your phone', 'Chip, face, one proof']} active={current} onPick={setActive} />
-          <Box id="device" kind="device" x={290} y={160} w={210} h={150} name={nodes.device.name} sub={['App, keys, prover', 'Decrypts and proves here']} active={current} onPick={setActive} />
-          <Box id="xmtp" x={600} y={36} w={180} h={62} name={nodes.xmtp.name} sub={['Relays ciphertext']} active={current} onPick={setActive} />
-          <Box id="peer" x={816} y={204} w={124} h={64} name={nodes.peer.name} sub={['Participant']} active={current} onPick={setActive} />
-          <Box id="aztec" x={600} y={372} w={180} h={62} name={nodes.aztec.name} sub={['Proofs and notes']} active={current} onPick={setActive} />
-          <Box id="ethereum" x={846} y={372} w={94} h={62} name={nodes.ethereum.name} sub={['Settlement']} active={current} onPick={setActive} />
-
-          {/* Today */}
-          <g className={s.gToday}>
-            <path className={`${s.edge} ${s.edgeDash}`} d="M204 236 L290 236" />
-            <Box id="server" kind="server" x={20} y={170} w={184} h={132} name={nodes.server.name} sub={['Sessions', 'Contacts', 'Communities, Status', 'Push']} active={current} onPick={setActive} />
-            <Box id="turn" x={600} y={204} w={180} h={64} name={nodes.turn.name} sub={['Encrypted stream']} active={current} onPick={setActive} />
-          </g>
-
-          {/* With Ledger Relay, in design */}
-          <g className={s.gRelay}>
-            <Box id="onDevice" kind="device" x={290} y={330} w={210} h={92} name={nodes.onDevice.name} sub={['Contacts, communities,', 'Status, as MLS messages']} active={current} onPick={setActive} />
-            <Box id="relays" kind="relay" x={600} y={190} w={180} h={92} name={nodes.relays.name} sub={['Calls, files,', 'notifications']} active={current} onPick={setActive} />
-          </g>
-        </svg>
+        {(['wide', 'narrow'] as const).map((k) => {
+          const L = LAYOUTS[k];
+          const box = (id: NodeId, kind?: 'device' | 'server' | 'relay' | 'gold') => (
+            <Box id={id} kind={kind} {...L.nodes[id]} name={nodes[id].name} sub={SUB[id].map((x) => tr(x))} active={current} onPick={setActive} />
+          );
+          return (
+            <svg key={k} className={`${s.archSvg} ${k === 'wide' ? s.archWide : s.archNarrow}`} viewBox={L.viewBox} role="img" aria-label={summary}>
+              {L.edges.filter((e) => !e.only).map((e, i) => <path key={i} className={edgeClass(e.kind)} d={e.d} />)}
+              {L.labels.filter((l) => !l.only).map((l, i) => <text key={i} className={s.edgeLabel} x={l.x} y={l.y} textAnchor={l.anchor}>{tr(l.text)}</text>)}
+              {box('zkpassport', 'gold')}
+              {box('device', 'device')}
+              {box('xmtp')}
+              {box('peer')}
+              {box('aztec')}
+              {box('ethereum')}
+              <g className={s.gToday}>
+                {L.edges.filter((e) => e.only === 'today').map((e, i) => <path key={i} className={edgeClass(e.kind)} d={e.d} />)}
+                {box('server', 'server')}
+                {box('turn')}
+              </g>
+              <g className={s.gRelay}>
+                {box('onDevice', 'device')}
+                {box('relays', 'relay')}
+              </g>
+            </svg>
+          );
+        })}
       </div>
 
       <div className={s.archFoot}>

@@ -9,6 +9,7 @@ import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { prefetchVerifiedNames, useVerifiedNamesVersion, verifiedNameOf } from '@/lib/personhood/verified-names';
 import { syncLocal } from '@/lib/sync/syncBridge';
+import { ScrollRow } from '@/components/shared/ScrollRow';
 
 interface CallRecord {
   id: string;
@@ -168,7 +169,7 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myA
           <SectionLabel>{t("Favourites")}</SectionLabel>
           {/* shrink-0: this row scrolls sideways, so its min-height is 0 and, inside the tab's vertical
               scroller, a long call list squeezed it to a sliver (3 Dec 2026). */}
-          <div className="flex shrink-0 gap-4 px-4 pt-1 pb-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <ScrollRow className="shrink-0" rowClassName="gap-4 px-4 pt-1 pb-2" ariaLabel={t("Favourites")} testId="call-favourites">
             {favoriteContacts.map(c => (
               <button
                 type="button"
@@ -181,7 +182,7 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myA
                 <span className="text-[12.5px] text-[#15171c] max-w-full inline-flex items-center gap-1 min-w-0"><span className="truncate">{nameOf(c.peerAddress, c.name)}</span><GoldTickFor address={c.peerAddress} size={12} /></span>
               </button>
             ))}
-          </div>
+          </ScrollRow>
         </>
       )}
 

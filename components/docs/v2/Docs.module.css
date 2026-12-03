@@ -885,6 +885,11 @@ ol.list li::marker {
   tab-size: 2;
 }
 
+/* On a phone long code lines wrap instead of running off the right edge. */
+@media (max-width: 639.98px) {
+  .pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; padding: 14px 14px; }
+}
+
 /* Tables */
 
 .tableBox {
@@ -930,6 +935,21 @@ ol.list li::marker {
   color: var(--hl-ink);
   font-weight: 500;
   min-width: 160px;
+}
+
+/* 4 Dec 2026: on a phone a wide table scrolled sideways with no scrollbar, so its right columns
+   looked cut. Below 640 px each row is a card: every cell on its own line under its column name. */
+@media (max-width: 639.98px) {
+  .tableBox { overflow: visible; }
+  .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .table tr { padding: 12px 14px; border-top: 1px solid var(--hl-border); }
+  .table tbody tr:first-child { border-top: 0; }
+  .table td, .table td.strong { min-width: 0; padding: 2px 0; border-top: 0; overflow-wrap: anywhere; }
+  .table td + td { margin-top: 6px; }
+  .table td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.01em; color: var(--hl-ink-3, #6b7280); margin-bottom: 1px; }
+  .table td.strong::before { content: none; }
+  .table td.strong { font-size: 15px; }
 }
 
 /* Definitions */
@@ -2509,6 +2529,7 @@ ol.list li::marker {
 
 .diagramScroll {
   overflow-x: auto;
+  scrollbar-width: thin;
   border: 1px solid var(--hl-border);
   border-radius: 16px;
   background: var(--hl-bg-subtle);
@@ -2520,6 +2541,16 @@ ol.list li::marker {
   .diagramScroll {
     padding: 16px 12px;
   }
+}
+
+/* A flowchart drawn left to right has a top-to-bottom twin for phones (same diagram, nothing cut);
+   a diagram still wider than the screen says so and keeps a visible scrollbar. */
+.diagramNarrow { display: none; }
+.diagramSwipe { display: none; }
+@media (max-width: 639.98px) {
+  .diagramHasNarrow .diagramWide { display: none; }
+  .diagramHasNarrow .diagramNarrow { display: block; }
+  .diagramSwipe { display: block; margin: 8px 2px 0; font-size: 12.5px; color: var(--hl-ink-3, #6b7280); text-align: center; }
 }
 
 .diagramSvg {

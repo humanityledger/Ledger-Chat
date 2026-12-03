@@ -20,6 +20,7 @@ import type { EmojiClickData, EmojiStyle, Theme } from 'emoji-picker-react';
 import { STICKER_PACKS, stickerFile, stickerMessage } from '@/lib/chat/stickers';
 import { supportedEmojiVersion } from '@/lib/chat/emojiSupport';
 import { useT } from '@/lib/i18n/client';
+import { ScrollRow } from '@/components/shared/ScrollRow';
 
 const EmojiPicker = dynamic(() => import('emoji-picker-react'), { ssr: false, loading: () => <Spinner /> });
 
@@ -341,7 +342,7 @@ function StickerTab({ onSend }: { onSend: (c: string) => void }) {
   };
   return (
     <div className="flex-1 min-h-0 flex flex-col">
-      <div data-no-swipe className={`${STICKER_PACKS.length < 2 ? 'hidden' : 'flex'} gap-2.5 px-3.5 pb-3 shrink-0 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} style={{ touchAction: 'pan-x' }} role="tablist" aria-label={tr("Sticker packs")}>
+      <ScrollRow dataNoSwipe className={`${STICKER_PACKS.length < 2 ? 'hidden' : ''} shrink-0`} rowClassName="gap-2.5 px-3.5 pb-3 [touch-action:pan-x]" role="tablist" ariaLabel={tr("Sticker packs")}>
         {STICKER_PACKS.map(p => {
           const on = p.id === pack.id;
           return (
@@ -367,7 +368,7 @@ function StickerTab({ onSend }: { onSend: (c: string) => void }) {
             </button>
           );
         })}
-      </div>
+      </ScrollRow>
       <div key={pack.id} className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3.5 pb-3.5">
         <div className="px-1 pt-0.5 pb-3">
           <p className="text-[13.5px] font-semibold text-[#15171c] flex items-center gap-1.5">

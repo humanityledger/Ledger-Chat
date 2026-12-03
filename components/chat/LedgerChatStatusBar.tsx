@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import type { LocalContact } from '@/lib/wallet/localAddressBook';
 import { useT } from '@/lib/i18n/client';
 import { AVATAR_RADIUS, UserAvatar } from '@/components/chat/UserAvatar';
+import { ScrollRow } from '@/components/shared/ScrollRow';
 
 interface LedgerStatus {
   peerAddress: string;
@@ -123,8 +124,7 @@ export function LedgerChatStatusBar({ address, contacts }: LedgerChatStatusBarPr
 
   return (
     <>
-      <div className="w-full overflow-x-auto scrollbar-hide bg-white border-b border-black/5">
-        <div className="flex items-center gap-4 px-4 py-3 min-w-0" style={{ width: 'max-content' }}>
+      <ScrollRow className="w-full bg-white border-b border-black/5" rowClassName="items-center gap-4 px-4 py-3" ariaLabel={t("Statuses")}>
           {/* My Status */}
           <button
             onClick={() => setShowAddModal(true)}
@@ -174,8 +174,7 @@ export function LedgerChatStatusBar({ address, contacts }: LedgerChatStatusBarPr
               </button>
             );
           })}
-        </div>
-      </div>
+      </ScrollRow>
 
       {/* Add Status Modal */}
       <AnimatePresence>
