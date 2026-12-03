@@ -39,7 +39,9 @@ describe('reader: every channel can be opened', () => {
     expect(src).toContain('Check encrypted access now');
     expect(src).toMatch(/const mlsGroup = mlsOn \? activeChannel\?\.xmtpGroupId \?\? null : null;/);
     expect(src).toMatch(/resolveGroupForClient\(xmtpClient, mlsGroup\)/);
-    expect(code('components/communities/CommunityReader.tsx')).not.toMatch(/pinned/i);
+    // 4 Dec 2026: the reader shows pinned posts in a bar (read only); pinning and unpinning stay in Manage.
+    expect(code('components/communities/CommunityReader.tsx')).not.toMatch(/UNPIN_MESSAGE|posts\?pinned=1/);
+    expect(code('components/communities/CommunityReader.tsx')).toContain('data-testid="pinned-bar"');
   });
   it('the posts API filters by channel without touching the pinned query', () => {
     const src = read('app/api/chat/communities/[id]/posts/route.ts');

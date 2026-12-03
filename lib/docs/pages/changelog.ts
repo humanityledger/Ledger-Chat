@@ -27,6 +27,7 @@ export const RELEASES: Release[] = [
     title: "4 December 2026",
     date: "2026-12-04",
     changes: [
+      { kind: "new", text: "Communities read like a messenger: type @ to mention a member (the post names their wallet, so no look-alike can pose as them), posts that mention you are marked and an @ button takes you through them, pinned posts show in a bar above the posts, and replies, pins and search results take you to the post. A wallet in a post shows the member's name; an Ethereum or Aztec transaction hash gets links to Etherscan and Aztecscan. On a computer Enter sends." },
       { kind: "fixed", text: "Nothing on screen is cut any more. Rows wider than the screen (role filters in Members, tabs in Shared media, Favourites in Calls, sticker packs, the article toolbar) wrap or fade at the edge with an arrow to see the rest. On a phone, the architecture on the home page is drawn top to bottom, documentation tables become cards, code wraps and flowcharts turn vertical." },
     ],
   },

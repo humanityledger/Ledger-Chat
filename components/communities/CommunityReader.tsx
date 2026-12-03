@@ -4,10 +4,15 @@
  * components/communities/CommunityReader.tsx
  *
  * The screen a person sees when they open one community: read the posts and
- * write one. One job, and Send is its only action. Everything else (pinned
+ * write one. One job, and Send is its only action. Managing everything else (pinned
  * posts, members, channels, invite, settings, analytics,
  * leaving) is behind one control, "Manage" (components/communities/CommunityManage.tsx),
  * a list of rows in this same style. A post sent here is stored unpinned.
+ *
+ * Reading, as in Telegram (4 Dec 2026, lib/communities/daily.ts): the pinned posts show in a bar
+ * above the posts (tap: go to it, then the next); @ in the composer lists members and mentions them
+ * by wallet; posts that mention you are marked and an @ button walks through the unread ones; a
+ * quoted reply or a search result jumps to the post and flashes it; on a computer Enter sends.
  *
  * Two sources. By default posts are read from and written to
  * /api/chat/communities/:id/posts and the server can read every post; the screen says so in one
@@ -34,7 +39,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { ArrowDown, BarChart3, BookOpen, Copy, CornerUpRight, Forward, Images, MessageCircle, Mic, Paperclip, Pin, Search, SmilePlus, Square, Users, Wallet, X } from 'lucide-react';
+import { ArrowDown, AtSign, BarChart3, BookOpen, Copy, CornerUpRight, Forward, Images, MessageCircle, Mic, Paperclip, Pin, Search, SmilePlus, Square, Users, Wallet, X } from 'lucide-react';
 import { QUICK_REACTIONS, encodeReaction, encodeReply, encodeUnreact, plainSnippet, searchPosts, tallyReactions, unwrap } from '@/lib/communities/interactions';
 import { recordTiming } from '@/lib/perf/client-timings';
 import { CommunityMediaSheet } from '@/components/communities/CommunityMediaSheet';
@@ -47,7 +52,7 @@ import { addMissingMembers, mlsGroupOf, postToGroup, readGroupPosts, syncAllComm
 import { createCommunityGroup, requestHistory, restoreChannelGroup, sendHistoryCapsule } from '@/lib/communities/mls';
 import { markWaitingHere } from '@/lib/communities/waiting-here';
 import { absorbHistory } from '@/lib/communities/mls-history-backfill';
-import { checkPost, effectivePermissions, encodePin, isPrivileged, mayPinFor, rankIn, spamIds, type CommunityPermissions, type PostKind, type Rank } from '@/lib/communities/settings';
+import { checkPost, effectivePermissions, encodePin, isPrivileged, mayPinFor, pinnedIds, rankIn, spamIds, type CommunityPermissions, type PostKind, type Rank } from '@/lib/communities/settings';
 import { followSuccessor, recreateOnMls } from '@/lib/communities/recreate';
 import { resolveInboxIdToAddress, streamGroupCreations } from '@/lib/xmtp/client';
 import { reportSyncCode } from '@/lib/sync/telemetry-report';
@@ -58,6 +63,8 @@ import { useT } from '@/lib/i18n/client';
 import { channelKey, firstUnreadId, isNearBottom, loadDraft, newestTime, onNewPosts, readLastRead, saveDraft, writeLastRead } from '@/lib/communities/reading';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { AVATAR_RADIUS, UserAvatar, isWalletAddress } from '@/components/chat/UserAvatar';
+import { encodeMentions, insertMention, mentionQuery, mentionsMe, pinnedPosts, rankMembers, serverPinnedIds, unreadMentionIds, type MentionCandidate } from '@/lib/communities/daily';
+import { ScrollRow } from '@/components/shared/ScrollRow';
 
 export const VISIBILITY_SENTENCE = 'People in this community can read what you write here. It is not a private conversation.';
 /** For a community whose posts live in an XMTP MLS group (lib/communities/mls.ts). */
@@ -81,6 +88,8 @@ export interface ReaderPost {
   createdAt?: string | number;
   /** Restored from another member's history capsule (sent before this device joined). */
   relayed?: boolean;
+  /** Server-mode communities: when an owner, admin or allowed member pinned it. */
+  pinnedAt?: string | null;
 }
 
 // 'queued': written while this device was still joining the encrypted channel; sent when it joins.
@@ -221,6 +230,10 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   const [posts, setPosts] = useState<Shown[]>([]);
   const [load, setLoad] = useState<'loading' | 'ready' | 'error' | 'waiting'>('loading');
   const [draft, setDraft] = useState('');
+  // @-mentions being typed: the open list, the highlighted row, and the names picked so far (sent as wallets).
+  const [mention, setMention] = useState<{ start: number; q: string } | null>(null);
+  const [mentionRow, setMentionRow] = useState(0);
+  const mentionPicks = useRef<Map<string, string>>(new Map());
   // Set from the community: the XMTP group that carries the posts, when the community is on MLS.
   const [mlsOn, setMlsOn] = useState(false);
   const [channels, setChannels] = useState<ReaderChannel[]>([]);
@@ -845,6 +858,98 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     setNewBelow(0);
   }, []);
 
+  // Jump to one post (a pin, a mention, a quoted reply, a search result) and flash it, so the eye
+  // finds it. A search is closed first, so the post is shown among its neighbours.
+  const [flashId, setFlashId] = useState<string | null>(null);
+  const jumpTo = useCallback((id: string) => {
+    const go = () => {
+      const el = typeof document !== 'undefined' ? document.getElementById(`post-${id}`) : null;
+      if (!el) { toast(tr("That post is not loaded on this device yet.")); return; }
+      el.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      setFlashId(id);
+      setTimeout(() => setFlashId((f) => (f === id ? null : f)), 1800);
+    };
+    if (query.trim()) { setQuery(''); setSearchOpen(false); requestAnimationFrame(() => requestAnimationFrame(go)); }
+    else go();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query]);
+
+  // Pinned bar: newest pin first; a tap jumps to it and moves to the next (lib/communities/daily.ts).
+  const pinIds = useMemo(
+    () => (mlsGroup ? pinnedIds(rawMsgs, (a) => mayPinFor(rules, rankIn(roleInfo, a))) : serverPinnedIds(posts)),
+    [mlsGroup, rawMsgs, rules, roleInfo, posts],
+  );
+  const pins = useMemo(() => pinnedPosts(posts, pinIds), [posts, pinIds]);
+  const [pinAt, setPinAt] = useState(0);
+  useEffect(() => { setPinAt(0); }, [chanKey, pins.length]);
+  const pinShown = pins.length ? pins[pinAt % pins.length] : null;
+  const openPin = () => {
+    if (!pinShown) return;
+    jumpTo(pinShown.id);
+    setPinAt((i) => (i + 1) % pins.length);
+  };
+
+  // Mentions of me in posts I have not read yet, oldest first; the @ button walks through them.
+  const [mentionsSeen, setMentionsSeen] = useState<Set<string>>(() => new Set());
+  useEffect(() => { setMentionsSeen(new Set()); }, [chanKey]);
+  const unreadMentions = useMemo(() => {
+    if (!lastReadAtOpen) return [];
+    return unreadMentionIds(posts.map((p) => ({ ...p, content: postText(p) })), me, lastReadAtOpen, time).filter((id) => !mentionsSeen.has(id));
+  }, [posts, me, lastReadAtOpen, mentionsSeen]);
+  // Names for wallets in post text and the @ list: what you saved, else the member's Ledger Chat name.
+  const memberSet = useMemo(() => new Set((memberRows ?? []).map((m) => String(m.walletAddress || '').toLowerCase())), [memberRows]);
+  const memberName = useCallback((a: string): string | undefined => {
+    const k = a.toLowerCase();
+    return nameFor?.(k)?.trim() || (memberRows ?? []).find((m) => String(m.walletAddress || '').toLowerCase() === k)?.name?.trim() || undefined;
+  }, [nameFor, memberRows]);
+  const mentionCandidates = useMemo<MentionCandidate[]>(
+    () => (memberRows ?? []).map((m) => { const a = String(m.walletAddress || '').toLowerCase(); return { address: a, name: memberName(a) || shortWallet(a) }; }),
+    [memberRows, memberName],
+  );
+  const mentionList = useMemo(() => (mention ? rankMembers(mentionCandidates, mention.q, me) : []), [mention, mentionCandidates, me]);
+  const pickMention = (c: MentionCandidate) => {
+    const el = field.current;
+    if (!mention) return;
+    const base = c.name.replace(/\s+/g, ' ').trim() || shortWallet(c.address);
+    // Two members with the same name stay apart: the second gets the end of its wallet.
+    const taken = mentionPicks.current.get(base);
+    const label = taken && taken !== c.address ? `${base} (${c.address.slice(-4)})` : base;
+    const caret = el?.selectionStart ?? draft.length;
+    const r = insertMention(draft, mention.start, caret, label);
+    mentionPicks.current.set(label, c.address);
+    setDraft(r.value);
+    setMention(null);
+    setMentionRow(0);
+    requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(r.caret, r.caret); });
+  };
+  const onDraftChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const v = e.target.value;
+    setDraft(v);
+    setMention(mentionQuery(v, e.target.selectionStart ?? v.length));
+    setMentionRow(0);
+  };
+  const onDraftKey = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (mention && mentionList.length) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setMentionRow((r) => (r + 1) % mentionList.length); return; }
+      if (e.key === 'ArrowUp') { e.preventDefault(); setMentionRow((r) => (r - 1 + mentionList.length) % mentionList.length); return; }
+      if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); pickMention(mentionList[Math.min(mentionRow, mentionList.length - 1)]); return; }
+    }
+    if (mention && e.key === 'Escape') { e.preventDefault(); setMention(null); return; }
+    // On a computer Enter sends and Shift+Enter starts a new line; a phone keeps Enter for new lines.
+    const fine = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: fine)').matches;
+    if (e.key === 'Enter' && fine && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      if (draft.trim()) void submit(draft);
+    }
+  };
+
+  const nextMention = () => {
+    const id = unreadMentions[0];
+    if (!id) return;
+    setMentionsSeen((s) => new Set(s).add(id));
+    jumpTo(id);
+  };
+
   // What you were writing, kept per channel on this device (never sent anywhere).
   const draftRef = useRef(draft);
   draftRef.current = draft;
@@ -892,7 +997,8 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   const spam = useMemo(() => (mlsGroup && rules.antiSpam ? spamIds(posts.filter((p) => !p.state).map((p) => ({ id: p.id, content: postText(p), authorAddress: p.authorAddress, createdAt: time(p) })), (a) => rankIn(roleInfo, a)) : new Set<string>()), [mlsGroup, rules.antiSpam, posts, roleInfo]);
 
   const submit = async (text: string, retryId?: string) => {
-    let body = text.trim();
+    let body = (retryId ? text : encodeMentions(text, mentionPicks.current)).trim();
+    if (!retryId) { mentionPicks.current = new Map(); setMention(null); }
     if (body && !retryId && !allowed(kindOf(body), body)) return;
     if (body && !retryId && replyTo && mlsGroup) { body = encodeReply(replyTo.id, replyTo.snippet, body); setReplyTo(null); }
     if (!body) return;
@@ -1180,6 +1286,13 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     }
   };
 
+  /** A wallet tapped in a post: the member's profile, or a copy of the address for anyone else. */
+  const openWallet = (a: string) => {
+    const k = a.toLowerCase();
+    if (memberSet.has(k)) setOpenMember(k);
+    else void copy(k, 'Wallet address copied.');
+  };
+
   const menuItems = (p: Shown): MenuItem[] => {
     const addr = (p.authorAddress || '').toLowerCase();
     const mine = addr === me;
@@ -1230,7 +1343,8 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
         </button>
       </header>
       {channels.length > 1 && (
-        <nav className="lg-bar relative z-10 shrink-0 flex items-center gap-2 px-3 sm:px-5 py-2 overflow-x-auto" aria-label={tr("Channels")}>
+        <nav className="lg-bar relative z-10 shrink-0" aria-label={tr("Channels")}>
+          <ScrollRow rowClassName="items-center gap-2 px-3 sm:px-5 py-2">
           {channels.map((ch) => {
             const on = ch.id === activeChannel?.id;
             return (
@@ -1239,12 +1353,14 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                 type="button"
                 onClick={() => { if (!on) { setActiveChannelId(ch.id); } }}
                 aria-pressed={on}
+                data-active={on || undefined}
                 className={`shrink-0 min-h-[44px] px-4 rounded-full text-[16px] font-semibold whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-[#15171c]/25 ${on ? 'bg-[#15171c] lg-ink text-white' : 'lg-recessed text-[#15171c] hover:bg-[#e4e7ec]'}`}
               >
                 #{ch.name}
               </button>
             );
           })}
+          </ScrollRow>
         </nav>
       )}
       {searchOpen && (
@@ -1254,6 +1370,22 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
             className="flex-1 min-w-0 h-11 px-4 rounded-full lg-recessed outline-none text-[16px]" style={{ color: INK }} />
           {query && <span className="text-[14px] tabular-nums shrink-0" style={{ color: INK_SOFT }} role="status">{tr("{count} found", { count: shownPosts.length })}</span>}
         </div>
+      )}
+      {pinShown && !query.trim() && (
+        <button type="button" onClick={openPin} data-testid="pinned-bar"
+          className="lg-bar relative z-10 shrink-0 w-full flex items-center gap-3 px-3 sm:px-5 py-2 text-left hover:bg-black/[0.03]"
+          aria-label={pins.length > 1 ? tr("Pinned post {n} of {count}. Go to it", { n: (pinAt % pins.length) + 1, count: pins.length }) : tr("Pinned post. Go to it")}>
+          <span className="flex flex-col gap-0.5 self-stretch py-0.5" aria-hidden="true">
+            {(pins.length > 1 ? pins.slice(0, 4) : [pinShown]).map((p, i) => (
+              <span key={p.id} className={`w-[3px] flex-1 rounded-full ${i === pinAt % Math.min(pins.length, 4) ? 'bg-[#15171c]' : 'bg-[#c9ced8]'}`} />
+            ))}
+          </span>
+          <Pin size={17} strokeWidth={1.9} className="shrink-0" style={{ color: INK }} aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[13.5px] font-semibold" style={{ color: INK }}>{pins.length > 1 ? tr("Pinned post {n} of {count}", { n: (pinAt % pins.length) + 1, count: pins.length }) : tr("Pinned post")}</span>
+            <span className="block text-[15px] truncate" style={{ color: INK_SOFT }}>{plainSnippet(unwrap(postText(pinShown)).body) || pinShown.title || tr("Message")}</span>
+          </span>
+        </button>
       )}
       {panel === 'media' && (
         <CommunityMediaSheet posts={posts.filter((p) => !p.state).map((p) => ({ id: p.id, content: postText(p), authorAddress: p.authorAddress, createdAt: p.createdAt }))} messages={rawMsgs} title={title} onClose={() => setPanel(null)} />
@@ -1343,6 +1475,8 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                 anchor={`post-${p.id}`}
                 failed={p.state === 'failed'}
                 mine={author.mine}
+                mentionsMe={!author.mine && mentionsMe(text, me)}
+                flash={flashId === p.id}
                 label={tr("Post by {name}", { name: author.name })}
                 onMenu={(at) => setMenu({ at, post: p })}
               >
@@ -1378,12 +1512,12 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                     <>
                       {u.forwardedFrom && <p className="mt-2 text-[13.5px] italic" style={{ color: INK_SOFT }}>{tr("Forwarded from {from}", { from: u.forwardedFrom })}</p>}
                       {u.reply && (
-                        <button type="button" onClick={() => document.getElementById(`post-${u.reply!.id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })}
+                        <button type="button" onClick={() => jumpTo(u.reply!.id)}
                           className="mt-2 w-full text-left border-l-[3px] border-[#15171c] lg-recessed rounded-r-xl px-3 py-1.5 text-[14.5px] truncate" style={{ color: INK_SOFT }}>
                           {u.reply.snippet || tr("Message")}
                         </button>
                       )}
-                      <PostBody content={u.body} author={p.authorAddress} messages={rawMsgs} me={me} onVote={mlsGroup && !readOnly ? sendControl : undefined} />
+                      <PostBody content={u.body} author={p.authorAddress} messages={rawMsgs} me={me} onVote={mlsGroup && !readOnly ? sendControl : undefined} nameFor={memberName} onMember={openWallet} />
                       {(r || reactFor === p.id) && (
                         <div className="flex flex-wrap items-center gap-1.5 mt-2">
                           {r && [...r.counts].map(([emoji, n]) => (
@@ -1405,6 +1539,9 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                     </>
                   );
                 })()}
+                {query.trim() && !p.state && (
+                  <button type="button" onClick={() => jumpTo(p.id)} className="mt-2 text-[15px] font-semibold underline underline-offset-2" style={{ color: INK }}>{tr("Show in the conversation")}</button>
+                )}
                 {p.state === 'sending' && <p className="text-[16px] mt-2" style={{ color: INK_SOFT }} role="status">{tr("Sending…")}</p>}
                 {p.state === 'queued' && <p className="text-[16px] mt-2" style={{ color: INK_SOFT }} role="status" data-testid="queued-status">{tr(access.queued)} {tr("Keep this tab open until it is sent.")}</p>}
                 {p.state === 'failed' && (
@@ -1429,6 +1566,16 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
         {menu && <ContextMenu at={menu.at} items={menuItems(menu.post)} label={tr("Post actions")} onClose={() => setMenu(null)} />}
         <div ref={listEnd} />
       </div>
+      {/* Mentions of you not read yet: one tap each, oldest first. */}
+      {unreadMentions.length > 0 && (
+        <button type="button" onClick={nextMention} data-testid="next-mention"
+          className={`absolute right-4 sm:right-6 ${!atBottom && posts.length > 0 ? 'bottom-[76px]' : 'bottom-4'} z-10 min-w-[48px] h-12 px-3 rounded-full lg-pill flex items-center justify-center gap-1.5 shadow-[0_6px_20px_rgba(16,24,40,0.16)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#15171c]/25`}
+          style={{ color: INK }}
+          aria-label={tr("{count} mentions of you. Go to the next one", { count: unreadMentions.length })}>
+          <span className="min-w-[24px] h-6 px-1.5 rounded-full bg-[#c9962e] text-white text-[14px] font-semibold tabular-nums flex items-center justify-center">{unreadMentions.length > 99 ? '99+' : unreadMentions.length}</span>
+          <AtSign size={21} strokeWidth={2} aria-hidden="true" />
+        </button>
+      )}
       {/* Reading higher up: one button back to the newest post, with what arrived meanwhile. */}
       {!atBottom && posts.length > 0 && (
         <button
@@ -1553,19 +1700,45 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
           {mlsGroup && rules.slowModeSeconds > 0 && !isPrivileged(myRank) && (
             <p className="mb-2 text-[15px] leading-snug" style={{ color: INK_SOFT }}>{tr("Slow mode: one post every {time}.", { time: rules.slowModeSeconds >= 3600 ? tr('1 hour') : rules.slowModeSeconds >= 60 ? tr('{n} min', { n: rules.slowModeSeconds / 60 }) : tr('{n} s', { n: rules.slowModeSeconds }) })}</p>
           )}
+          <div className="relative">
+          {mention && mentionList.length > 0 && (
+            <ul id={`mention-list-${communityId}`} role="listbox" aria-label={tr("Mention a member")} data-testid="mention-list"
+              className="absolute bottom-full left-0 right-0 mb-2 z-30 lg-sheet rounded-2xl p-1.5 max-h-[280px] overflow-y-auto overscroll-contain list-none m-0 shadow-[0_12px_32px_rgba(16,24,40,0.16)]">
+              {mentionList.map((c, i) => (
+                <li key={c.address} id={`mention-${communityId}-${i}`} role="option" aria-selected={i === mentionRow}>
+                  <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pickMention(c)} onMouseEnter={() => setMentionRow(i)}
+                    className={`w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-left ${i === mentionRow ? 'bg-black/[0.06]' : ''}`}>
+                    <UserAvatar address={c.address} size={32} />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-1 text-[16px] font-semibold min-w-0" style={{ color: INK }}><span className="truncate">{c.name}</span><GoldTickFor address={c.address} size={14} /></span>
+                      <span className="block text-[13px] font-mono" style={{ color: INK_SOFT }}>{shortWallet(c.address)}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
           <textarea
             disabled={!mayWrite}
             id={`community-write-${communityId}`}
             ref={field}
             value={draft}
-            onChange={(e) => setDraft(e.target.value)}
+            onChange={onDraftChange}
+            onKeyDown={onDraftKey}
+            onBlur={() => setTimeout(() => setMention(null), 120)}
             rows={2}
             maxLength={8000}
             data-allow-context
+            role="combobox"
+            aria-expanded={!!mention && mentionList.length > 0}
+            aria-controls={`mention-list-${communityId}`}
+            aria-autocomplete="list"
+            aria-activedescendant={mention && mentionList.length ? `mention-${communityId}-${mentionRow}` : undefined}
             placeholder={tr("Write your message here")}
             className="lg-composer w-full rounded-[24px] outline-none px-5 py-3 text-[18px] leading-relaxed resize-none placeholder:text-[#5b606b]"
             style={{ color: INK }}
           />
+          </div>
           {/* Attach (encrypted, same pipeline as private chats) and Poll exist only where posts are
               end-to-end encrypted (an MLS community); Send is always last. */}
           <div className="flex items-center gap-2 mt-2">
@@ -1602,14 +1775,15 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
 }
 
 /** One post. Right click, or a long press on a touch screen, opens its actions. */
-function PostItem({ anchor, failed, mine, label, onMenu, children }: { anchor?: string; failed: boolean; mine: boolean; label: string; onMenu: (at: MenuAt) => void; children: React.ReactNode }) {
+function PostItem({ anchor, failed, mine, mentionsMe, flash, label, onMenu, children }: { anchor?: string; failed: boolean; mine: boolean; mentionsMe?: boolean; flash?: boolean; label: string; onMenu: (at: MenuAt) => void; children: React.ReactNode }) {
   const { handlers } = useContextMenuTrigger(onMenu);
   return (
     <li
       {...handlers}
       id={anchor}
       aria-label={label}
-      className={`lg-card rounded-2xl px-4 py-3 ${failed ? 'ring-1 ring-[#9b1c16] bg-[#fdf3f2]' : mine ? 'ring-1 ring-[#c9d6f2] bg-[#f4f7fe]' : ''}`}
+      data-mentions-me={mentionsMe || undefined}
+      className={`lg-card rounded-2xl px-4 py-3 scroll-mt-24 transition-shadow duration-500 ${failed ? 'ring-1 ring-[#9b1c16] bg-[#fdf3f2]' : mentionsMe ? 'ring-1 ring-[#e3c272] bg-[#fffaf0] shadow-[inset_3px_0_0_#c9962e]' : mine ? 'ring-1 ring-[#c9d6f2] bg-[#f4f7fe]' : ''} ${flash ? 'ring-2 !ring-[#15171c] shadow-[0_0_0_6px_rgba(21,23,28,0.08)]' : ''}`}
       style={{ WebkitTouchCallout: 'none' }}
     >
       {children}
