@@ -5692,5 +5692,9 @@
  "Missed video call": "未接视频通话",
  "Outgoing video call": "拨出的视频通话",
  "Connect on Ledger Chat": "在 Ledger Chat 上联系",
- "A secure, cryptographically verified community on Ledger Chat.": "Ledger Chat 上一个安全、经过密码学验证的社区。"
+ "A secure, cryptographically verified community on Ledger Chat.": "Ledger Chat 上一个安全、经过密码学验证的社区。",
+ "New posts": "新帖子",
+ "Go to the latest post": "转到最新帖子",
+ "{count} new posts. Go to the latest post": "{count} 条新帖子。转到最新帖子",
+ "{count} new posts below": "下方有 {count} 条新帖子"
 }
