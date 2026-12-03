@@ -79,7 +79,7 @@ export default function PaymentsHarness() {
 
   return (
     <div data-testid="payments-harness" data-as={as} className="min-h-screen bg-[#F7F8FA] p-4 space-y-3">
-      {/* No <Toaster/> here: in the chat, toasts are drawn by the island (LiveActivityLayer, mounted by the
+      {/* No sonner toaster here: in the chat, toasts are drawn by the island (LiveActivityLayer, mounted by the
           root layout), as in production. A second toaster drew every notice twice (3 Dec 2026). */}
       <IncomingPaymentNotifier />
       <div className="flex items-center justify-between">
