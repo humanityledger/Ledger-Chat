@@ -3,7 +3,7 @@
 import { isZkEnabled, isZkMainnet } from '@/lib/features/zk';
 
 import React, { useEffect, useState } from 'react';
-import { FileText, Landmark, Link2 } from 'lucide-react';
+import { Landmark, Link2 } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 import { AztecFeeBadge } from '@/components/zk/AztecFeeBadge';
 
@@ -15,7 +15,6 @@ interface ZkCommunityTreasuryProps {
   isAdmin?: boolean;
   currentUserAddress?: string;
   /** Opens Governance with a treasury proposal drafted (Manage passes it through Analytics). */
-  onDraftProposal?: (p: { title: string; description: string }) => void;
 }
 
 const AZTEC_ADDRESS = /^0x[0-9a-fA-F]{64}$/;
@@ -32,7 +31,7 @@ const linkKey = (communityId: string) => `hl_community_treasury_link_v1_${commun
  *   deployed itself, to inspect on a node; Ledger Chat reads no balance from it;
  * - drafting a treasury proposal in Governance, so spending is decided by a member vote first.
  */
-function ZkCommunityTreasuryInner({ communityId, communityName, isAdmin, onDraftProposal }: ZkCommunityTreasuryProps) {
+function ZkCommunityTreasuryInner({ communityId, communityName, isAdmin }: ZkCommunityTreasuryProps) {
   const t = useT();
   const [linked, setLinked] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
@@ -94,18 +93,6 @@ function ZkCommunityTreasuryInner({ communityId, communityName, isAdmin, onDraft
           )}
         </div>
 
-        {onDraftProposal && (
-          <button
-            type="button"
-            onClick={() => onDraftProposal({
-              title: t('Treasury: allocate funds to '),
-              description: t('Amount and asset:\n\nRecipient (Aztec address):\n\nPurpose:\n\nThe treasury contract that would pay it:\n\nHow it will be reported back to the community:'),
-            })}
-            className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl border border-[#15171c] text-[13.5px] font-medium text-[#15171c] hover:bg-[#f2f4f7]"
-          >
-            <FileText size={15} aria-hidden="true" />{t('Draft a treasury proposal in Governance')}
-          </button>
-        )}
         <p className="text-[12px] text-[#727a88]">{t('Private swaps (Nemi) are in your wallet: open the private wallet from your profile.')}</p>
 
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]">

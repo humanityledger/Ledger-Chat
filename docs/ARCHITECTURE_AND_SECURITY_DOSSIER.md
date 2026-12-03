@@ -119,6 +119,9 @@ through TURN relays, preventing participant IP address exposure to call peers.
 
 ### 4.3 Community Application Sandbox (EAF)
 
+> **Retired on 3 December 2026.** Community Apps were removed from Ledger Chat with this sandbox; the files and tests named below no longer exist. Kept as a record.
+
+
 User-generated community applications execute inside sandboxed iframes governed by `lib/community-apps/framePolicy.ts`:
 
 - **Network Isolation:** CSP directive `connect-src 'none'` blocks all outbound network access from

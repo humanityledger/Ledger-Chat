@@ -76,20 +76,6 @@ Los tests e2e levantan el servidor solos: `playwright.config.ts` tiene `webServe
 
 Esta guía se escribió leyendo `docker-compose.yml`, `package.json` y `middleware.ts`, no ejecutándolos. No se ha arrancado la aplicación ni una sola vez desde la sesión que la escribió.
 
-## Community apps (optional)
-
-The Apps tab of a community works without any extra setup for the four ready-made apps (poll, sign-up, shared list, "when can we meet"). Writing an app from a description needs a language model on the server, set in `.env.local`:
-
-```
-GROQ_API_KEY=gsk_...             # free key from https://console.groq.com/keys (same as Ledger Studio)
-# or any OpenAI-compatible server, including a local one:
-OPENAI_API_KEY=...
-OPENAI_BASE_URL=http://localhost:11434/v1
-COMMUNITY_APPS_MODEL=...         # required with OPENAI_API_KEY; with Groq, one of the Studio models
-```
-
-Only the member's description (and, when revising, the app's current code) is sent to the provider. The tables are `CommunityApp` and `CommunityAppEntry` (migration `20261023190000_community_apps`). How the sandbox works: `lib/community-apps/framePolicy.ts`.
-
 ## Ledger Studio (AI workspace)
 
 Studio runs on Groq's free tier since November 2026 (it used Anthropic before). It needs one variable, on the server only:

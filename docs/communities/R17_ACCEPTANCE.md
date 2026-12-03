@@ -115,4 +115,4 @@ Copiados literalmente para que este checklist sea autosuficiente:
 1. **Metadatos visibles:** quién está en qué comunidad, y cuándo se publica, siguen siendo visibles para el servidor y para XMTP.
 2. **Límite de miembros:** los grupos MLS tienen un límite de miembros en XMTP y el coste de cambio de época crece con el grupo. Hay que confirmar el límite vigente en la documentación de XMTP antes de migrar comunidades grandes.
 3. **Moderación:** el servidor deja de poder moderar contenido que no ve. Hace falta un flujo de denuncia en el que el cliente que denuncia entrega el mensaje.
-4. **Apps de comunidad:** `CommunityApp` y `CommunityAppEntry` siguen siendo legibles por el servidor y fuera de este cambio; su interfaz ya lo avisa.
+4. **Apps de comunidad:** retiradas el 3 de diciembre de 2026, junto con Governance.

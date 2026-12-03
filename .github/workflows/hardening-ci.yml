@@ -47,11 +47,6 @@ jobs:
         env:
           NODE_ENV: test
 
-      - name: A3 — EAF adversarial isolation (P6.1 through P6.8)
-        run: npx vitest run test/eaf_isolation.adversarial.test.ts
-        env:
-          NODE_ENV: test
-
       - name: A4 — L1 bytecode static analysis
         run: npx tsx scripts/verify-l1-bytecode.ts
 

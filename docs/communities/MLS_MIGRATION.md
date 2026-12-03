@@ -20,7 +20,7 @@ Integra el documento "Communities → MLS Groups Migration" del paquete de cierr
 3. **Salir o expulsar.** `removeGroupMember` cambia de época; el expulsado deja de poder leer lo nuevo.
 4. **Publicar y leer.** `sendGroupMessage` y la lectura en streaming de XMTP. El servidor ya no recibe `POST /api/chat/communities/[id]/posts` con contenido.
 5. **Transición.** Bandera `COMMUNITY_MLS` por comunidad. Mientras esté apagada, el flujo actual sigue con el aviso de que el servidor puede leer. Al encenderla, la comunidad deja de aceptar publicaciones en claro. Las publicaciones antiguas se exportan para los miembros y se borran del servidor; no se "cifran después".
-6. **Apps de comunidad.** `CommunityApp` y `CommunityAppEntry` siguen siendo legibles por el servidor y fuera de este cambio; su interfaz ya lo avisa.
+6. **Apps de comunidad:** retiradas el 3 de diciembre de 2026, junto con Governance.
 
 ## Criterios de aceptación
 

@@ -26,10 +26,10 @@ Each property must be enforced by the mechanisms listed. Automated tests must de
 |---|---|---|---|
 | **P1** | **Message confidentiality** | Content of MLS application messages is unreadable by the server and by network adversaries. | MLS (RFC 9420) TreeKEM and application layer encryption used exactly as specified. No custom weakening. |
 | **P2** | **Message post compromise security** | Compromise of a device at time $T$ does not reveal the content of messages sent or received after the next successful epoch advance. | MLS epoch ratcheting. Tests must simulate key compromise and verify post epoch messages are unreadable. |
-| **P3** | **Private state confidentiality** | Private balances, identity claims, and any EAF private state are invisible to the server and to the Aztec sequencer. | Client side UltraHonk proof generation inside PXE / Web Worker. Private inputs never leave the client. |
+| **P3** | **Private state confidentiality** | Private balances and identity claims are invisible to the server and to the Aztec sequencer. | Client side UltraHonk proof generation inside PXE / Web Worker. Private inputs never leave the client. |
 | **P4** | **Private state integrity** | Invalid private state transitions are rejected by the network. | Aztec circuit constraints + L1 verification of the proof against the published verification key. |
 | **P5** | **No server key custody** | The server never possesses, derives, or can reconstruct user spending keys or long term MLS identity keys. | All long term key generation and storage occurs exclusively on the client. No seed or private key is ever transmitted or stored server side. |
-| **P6** | **EAF isolation** | An Executable Artifact Frame cannot read or write state belonging to another EAF or to the host conversation except through the declared bridge. | Network isolated iframe with enumerated, versioned `window.hl` surface. Adversarial tests must attempt escape. |
+| **P6** | **EAF isolation** | Retired on 2026-12-03: community Apps were removed, so no third-party frame runs in Ledger Chat. | — |
 
 ### 1.3 Explicit Non Claims
 The following are explicitly outside the claimed threat model and must not appear as guarantees in public materials:
@@ -53,9 +53,6 @@ All conversation content must use XMTP MLS conforming to IETF RFC 9420. No modif
 ### 2.3 Privacy Layer (Aztec / Noir / UltraHonk)
 All private state transitions must execute inside a client side Private Execution Environment (PXE). Proofs must be UltraHonk proofs generated in a Web Worker under cross origin isolation (COOP/COEP). The server must never receive private inputs, intermediate witnesses, or spending keys. Verification keys of every circuit that protects value or identity must be anchored on Layer 1. Implementations must publish the circuit source, compiled verification keys, and reproducible end to end tests against Aztec testnet.
 
-### 2.4 Execution Layer (Executable Artifact Frames — EAF)
-Every EAF must run inside an isolated sandbox iframe. The only communication channel with the host is the typed, versioned, enumerated `window.hl` bridge. The bridge surface must be frozen per EAF version and documented. Resource limits (CPU, memory, network) must be enforced. Implementations must maintain an adversarial test suite that attempts escape, cross EAF access, and exfiltration.
-
 ### 2.5 Settlement Layer
 L1 contracts that accept proofs must verify them against published verification keys. No administrative function may unilaterally change a verification key or freeze user funds without a published timelock whose parameters are public. Ownership and upgrade paths must be either immutable or governed by a documented multisig and timelock. Deployed bytecode must be verified against repository source.
 
@@ -71,14 +68,14 @@ The protocol monorepo encompasses fifteen foundational engineering tasks. Tasks 
 - **T4. Implement MLS post compromise security tests (supports A2 / P2)**: Pin XMTP MLS library. Test device compromise at epoch $N$, epoch advance, and verify post advance unreadability.
 - **T5. Publish Noir circuits with complete tests**: Escrow, streams, and identity claim circuits in `circuits/` with unit and constraint violation negative tests.
 - **T6. Implement reproducible PXE end to end path (A1)**: Script generating an UltraHonk proof in Web Worker, submitting to Aztec testnet, verifying note/nullifier on L1.
-- **T7. Implement EAF isolation and adversarial suite (A3 / P6)**: Enumerate frozen `window.hl` surface, test iframe sandbox breakout, cross frame leakage, resource limits.
+- **T7. Implement EAF isolation and adversarial suite (A3 / P6)**: retired on 2026-12-03 with community Apps.
 - **T8. Harden L1 contracts (A4)**: NatSpec comments, Foundry invariant and fuzz tests covering ownership, reentrancy, edge cases, timelock governance.
 - **T9. Produce reproducible audit dossier (A6)**: Create `docs/AUDIT_DOSSIER.md` listing every residual risk from Section 5.
 - **T10. Align public claims (A7)**: Update `docs/STATUS.md` and `README.md` to remove unearned 100/100 claims and reflect actual verified status.
 - **T11. Supply chain integrity**: Pin all runtime and build dependencies with integrity hashes. Document toolchain verification.
 - **T12. Property based and fuzz testing**: Fast check tests with $\ge 10\,000$ runs on parsers, serializers, accounting invariants, and MLS Aztec boundary.
 - **T13. Migration and versioning policy**: Document circuit upgrade procedure and private state migration/invalidation in this specification.
-- **T14. Repository governance**: Add `CODEOWNERS` for `circuits/`, `contracts/`, `lib/aztec/`, and EAF sandbox. Update `CONTRIBUTING.md`.
+- **T14. Repository governance**: Add `CODEOWNERS` for `circuits/`, `contracts/`, `lib/aztec/`. Update `CONTRIBUTING.md`.
 - **T15. Residual risk closure or acceptance**: Document explicit treatment for all Section 5 risks in the audit dossier.
 
 ---
@@ -89,7 +86,7 @@ The implementation is conformant with this specification only when all of the fo
 
 - **A1 — Private state end to end**: An external party clones the repository, runs one documented command, and obtains a verified private state transition on Aztec testnet. Private inputs never leave the client.
 - **A2 — Messaging properties**: Automated tests demonstrate P1 and P2 under the adversaries of Section 1.1. The MLS library version and configuration are pinned and unmodified.
-- **A3 — EAF isolation**: The adversarial test suite of T7 runs in CI and fails closed. The `window.hl` surface is enumerated and frozen per version.
+- **A3 — EAF isolation**: retired on 2026-12-03 with community Apps.
 - **A4 — L1 contracts**: All value holding or verification key contracts have verified source, complete invariant tests, and no unilateral admin path outside a published timelock.
 - **A5 — Key custody**: Tests of T3 demonstrate that full server compromise yields neither spending keys nor long term MLS identity keys.
 - **A6 — Audit dossier**: The dossier of T9 is reproducible from the repository. Every residual risk is closed or explicitly accepted with a user visible rationale.
@@ -106,7 +103,7 @@ Every residual risk identified in the protocol threat model is formally tracked,
 | **RISK-01** | Proof generation failure on constrained mobile/web clients | Medium | **TREATED** | Client side fail closed architecture: witness generation is in memory only and zeroed on catch. Zero private witness leaked over network. Verified in `scripts/aztec-pxe-e2e.ts` and documented in `docs/AUDIT_DOSSIER.md`. |
 | **RISK-02** | Sequencer censorship or reordering of valid ZK proofs | Medium | **TREATED** | Nonce and nullifier monotonicity guarantees idempotency. Censored proofs can be rebroadcast to alternative sequencers without state corruption. Documented in `docs/AUDIT_DOSSIER.md`. |
 | **RISK-03** | MLS metadata leakage (traffic timing, group size) | Low | **ACCEPTED** | Explicitly outside claimed threat model (§1.3). Traffic analysis protections (e.g. constant rate padding) deferred to future transport layers. Formally accepted by protocol governance. |
-| **RISK-04** | Client side sandbox escape or PXE execution bugs | High | **TREATED & MITIGATED** | Network isolated CSP (`connect-src 'none'`), null origin sandbox, frozen `window.hl` API surface, and strict session bound writes. Verified via `test/eaf_isolation.adversarial.test.ts` and `test/key_custody.test.ts`. |
+| **RISK-04** | PXE execution bugs | High | **TREATED** | Client-side proving runs in the user's browser with the pinned Aztec SDK; the community app sandbox this row also covered was removed on 2026-12-03. |
 | **RISK-05** | Upstream dependency supply chain compromise | Medium | **TREATED** | Strict package integrity pinning (e.g. XMTP pinned to `5.2.0`), lockfile enforcement, and signed commit policy documented in `docs/SUPPLY_CHAIN.md`. |
 
 ---

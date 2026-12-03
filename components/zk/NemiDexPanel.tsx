@@ -3,8 +3,7 @@
 /**
  * Nemi, a private exchange listed in Aztec's ecosystem directory, from the wallet's side.
  *
- * Community apps cannot embed it (their frame allows no network and no frames, by design:
- * lib/community-apps/framePolicy.ts), so this is a host-side card: it shows the real private
+ * It is a host-side card: it shows the real private
  * balances this wallet holds, lets the person copy their Aztec address to receive the swap, links
  * out (noopener noreferrer), and reads the balances again when they come back. Ledger Chat is not
  * affiliated with Nemi and does not see the swap.

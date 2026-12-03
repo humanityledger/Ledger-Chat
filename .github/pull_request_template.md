@@ -3,7 +3,7 @@
 ### Mandatory Invariant Analysis Section (Fortification Item 264)
 *Required for any PR affecting circuits, cryptography, L1 contracts, or private state transitions:*
 
-- **Target Invariant(s)**: *(e.g., P1 Confidentiality, P2 PCS, P3 Private State, P4 Integrity, P5 No Key Custody, P6 EAF Isolation)*
+- **Target Invariant(s)**: *(e.g., P1 Confidentiality, P2 PCS, P3 Private State, P4 Integrity, P5 No Key Custody)*
 - **Mathematical Bound / Constraint Enforced**: *(e.g., amount > 0, timelock >= 14 days, epoch ratchet)*
 - **Negative Test Procedure**: *(Cite test file and scenario demonstrating rejection of invalid state transitions)*
 - **Verification Key Impact**: *(Does this PR alter Noir circuits? If yes, provide new VK hash and timelock proposal tx)*
@@ -23,11 +23,6 @@
 - [ ] Non-simulated proving: zero synthetic mock tokens (`Fr.random`, `mockWorkerProof`, `simulatedNullifier`)
 - [ ] All private inputs generated and retained purely in client-side Web Worker
 - [ ] Negative test cases added for all modified circuit constraints
-
-#### EAF & Sandbox (P6)
-- [ ] Network-isolated CSP enforced (`default-src 'none'; connect-src 'none'`)
-- [ ] 8 KB maximum payload limit enforced
-- [ ] Member ID in bridge messages bound to authenticated session (forgery rejected)
 
 #### Supply Chain & Code Quality
 - [ ] `npm audit` returns 0 vulnerabilities

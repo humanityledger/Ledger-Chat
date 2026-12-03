@@ -34,7 +34,6 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { jwtVerify } from 'jose/jwt/verify';
-import { APP_FRAME_CSP, isAppFramePath } from './lib/community-apps/framePolicy';
 import { isRetiredApiRoute, retiredPageTarget } from './lib/security/retiredRoutes';
 import { isSessionPayload } from './lib/security/sessionClaims';
 import { isPersonhoodAppPage, isPersonhoodOpenPath, personhoodRequired, personhoodVerifyUrl, PERSONHOOD_PASS_COOKIE } from './lib/personhood/config';
@@ -669,16 +668,6 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   // display-capture: screen sharing in calls; autoplay: the other person's voice and voice notes.
   response.headers.set('Permissions-Policy', 'camera=(self), microphone=(self), display-capture=(self), autoplay=(self), geolocation=(self), interest-cohort=()');
-
-  // Community apps are untrusted code. Their document gets its own, stricter
-  // policy (opaque-origin sandbox, no network) and may only be framed by us.
-  // See lib/community-apps/framePolicy.ts.
-  if (isAppFramePath(pathname)) {
-    response.headers.set('Content-Security-Policy', APP_FRAME_CSP);
-    response.headers.set('X-Frame-Options', 'SAMEORIGIN');
-    response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), clipboard-read=()');
-    response.headers.set('Referrer-Policy', 'no-referrer');
-  }
 
   return response;
 }

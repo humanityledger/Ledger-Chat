@@ -443,8 +443,7 @@ export function AgreementChatScreen({ p }: ScreenProps) {
 /* ── 5. Communities ─────────────────────────────────────────────────── */
 
 /**
- * A community workspace: channels, a pinned announcement and a proposal
- * with one vote per wallet. Community posts are stored on the server (they
+ * A community workspace: channels, a pinned announcement and the replies to it. Community posts are stored on the server (they
  * are not end-to-end encrypted like direct messages), so no lock badge here.
  */
 export function CommunitiesScreen({ p }: ScreenProps) {

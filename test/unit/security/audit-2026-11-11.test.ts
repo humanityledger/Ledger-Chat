@@ -83,9 +83,15 @@ describe('retired list', () => {
     }
   });
 
-  it('keeps the community apps routes the UI uses', () => {
-    for (const p of ['/api/chat/communities/c1/apps', '/api/chat/communities/c1/apps/a1', '/api/chat/communities/c1/apps/a1/state', '/api/chat/communities/c1/apps/a1/frame', '/api/chat/communities/join', '/api/chat/communities/c1/posts', '/api/chat/attachments/abc']) {
+  it('keeps the community routes the UI uses', () => {
+    for (const p of ['/api/chat/communities/join', '/api/chat/communities/c1/posts', '/api/chat/communities/c1/members', '/api/chat/communities/c1/analytics', '/api/chat/attachments/abc']) {
       expect(isRetiredApiRoute(p)).toBe(false);
+    }
+  });
+
+  it('answers 410 for community Apps and Governance, removed on 2026-12-03', () => {
+    for (const p of ['/api/chat/communities/c1/apps', '/api/chat/communities/c1/apps/generate', '/api/chat/communities/c1/apps/a1', '/api/chat/communities/c1/apps/a1/state', '/api/chat/communities/c1/apps/a1/frame', '/api/chat/communities/c1/proposals']) {
+      expect(isRetiredApiRoute(p)).toBe(true);
     }
   });
 

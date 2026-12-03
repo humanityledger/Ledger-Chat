@@ -72,20 +72,6 @@ All open protocol and circuit gaps are tracked with **High for production** seve
 - Re-entrancy and CEI pattern adherence
 - Arithmetic overflow (Solidity ≥ 0.8.24 default checked arithmetic)
 
-### 3.3 Ephemeral Application Framework (EAF) Bridge
-
-| File | Location |
-|---|---|
-| EAF guard | `lib/security/eaf-guard.ts` |
-| Adversarial tests | `test/eaf_isolation.adversarial.test.ts` |
-
-**Audit focus**:
-- CSP air-gap: `connect-src 'none'` enforcement on sandboxed iframes
-- Storage compartmentalization: state partitioned by `appId` + user session
-- Payload size ceiling: 8 KB limit enforced
-- Member ID spoofing prevention: mutations use server-validated session identity
-- Kill switch: unconditional frame tear-down on policy violation
-
 ### 3.4 Aztec PXE Key Flow
 
 | File | Location |

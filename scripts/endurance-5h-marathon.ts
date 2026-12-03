@@ -18,7 +18,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { constantTimeCompare } from '../lib/security/constant-time';
 import { zeroizeBuffer } from '../lib/security/zeroize';
-import { validateEAFBridgeMessage, EAF_MAX_PAYLOAD_BYTES } from '../lib/security/eaf-guard';
 import { CANONICAL_KEY_INVENTORY, requiresKeyRotation } from '../lib/security/key-hierarchy';
 
 // ---------------------------------------------------------------------------
@@ -56,7 +55,6 @@ let totalCycles = 0;
 let totalOperations = 0n;
 let nullifiersChecked = 0n;
 let mlsEpochsRatcheted = 0n;
-let eafPayloadsEvaluated = 0n;
 let accountingMonotonicChecks = 0n;
 let zeroizationSweeps = 0n;
 let invariantViolations = 0;
@@ -128,48 +126,6 @@ function runMlsRatchetEngine(steps = 100): void {
     zeroizeBuffer(previousEpochSecret);
 
     mlsEpochsRatcheted++;
-    totalOperations++;
-  }
-}
-
-/** Engine 3: EAF Bridge Adversarial Fuzzer (Malformed, Unicode, Oversize) */
-function runEafAdversarialEngine(batchSize = 150): void {
-  for (let i = 0; i < batchSize; i++) {
-    const isOversized = Math.random() < 0.3;
-    const isMalformedMethod = Math.random() < 0.3;
-    const isForgedMember = Math.random() < 0.5;
-
-    const payloadBytes = isOversized
-      ? EAF_MAX_PAYLOAD_BYTES + Math.floor(Math.random() * 1000) + 1
-      : Math.floor(Math.random() * (EAF_MAX_PAYLOAD_BYTES - 100)) + 10;
-
-    const testPayload = {
-      appId: 'adversarial_fuzzer_app',
-      method: isMalformedMethod ? 'eval_exploit_' + crypto.randomBytes(4).toString('hex') : 'getState',
-      memberId: isForgedMember ? 'forged_target_identity_' + crypto.randomBytes(8).toString('hex') : undefined,
-      data: {
-        fuzzedString: crypto.randomBytes(payloadBytes).toString('base64'),
-        unicodeBomb: '🔥\u0000\uFFFF\u200B'.repeat(50),
-      },
-    };
-
-    const actualSessionUser = 'session_legitimate_user_99';
-    const result = validateEAFBridgeMessage(testPayload, actualSessionUser);
-
-    if (isOversized && result.valid) {
-      logLine('[CRITICAL] EAF 8 KB ceiling violated! Oversized payload admitted.');
-      invariantViolations++;
-    }
-    if (isMalformedMethod && result.valid) {
-      logLine('[CRITICAL] EAF Undeclared method executed without rejection!');
-      invariantViolations++;
-    }
-    if (result.valid && result.sanitizedMemberId !== actualSessionUser) {
-      logLine('[CRITICAL] EAF Member identity spoofing succeeded!');
-      invariantViolations++;
-    }
-
-    eafPayloadsEvaluated++;
     totalOperations++;
   }
 }
@@ -249,7 +205,6 @@ async function run5HourMarathon(): Promise<void> {
     // Execute one full heterogeneous verification cycle
     runAztecNullifierEngine(250);
     runMlsRatchetEngine(100);
-    runEafAdversarialEngine(150);
     runAccountingMonotonicEngine(300);
     runMemoryHygieneEngine(200);
 
@@ -279,7 +234,6 @@ async function run5HourMarathon(): Promise<void> {
       console.log(` Total Operations:  ${totalOperations.toLocaleString()} (${opsPerSec.toLocaleString()} ops/sec)`);
       console.log(` Aztec Nullifiers:  ${nullifiersChecked.toLocaleString()}`);
       console.log(` MLS Epochs:        ${mlsEpochsRatcheted.toLocaleString()} (Current Epoch: #${currentEpoch})`);
-      console.log(` EAF Fuzz Tests:    ${eafPayloadsEvaluated.toLocaleString()}`);
       console.log(` Accounting Invar:  ${accountingMonotonicChecks.toLocaleString()}`);
       console.log(` Memory Sweeps:     ${zeroizationSweeps.toLocaleString()}\n`);
       console.log(` Memory Telemetry:  RSS: ${rssMB.toFixed(1)} MB | Heap: ${currentHeapUsedMB.toFixed(1)} MB (Peak: ${peakHeapUsedMB.toFixed(1)} MB)`);

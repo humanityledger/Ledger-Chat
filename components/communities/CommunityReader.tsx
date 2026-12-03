@@ -5,7 +5,7 @@
  *
  * The screen a person sees when they open one community: read the posts and
  * write one. One job, and Send is its only action. Everything else (pinned
- * posts, members, channels, invite, settings, apps, analytics, governance,
+ * posts, members, channels, invite, settings, analytics,
  * leaving) is behind one control, "Manage" (components/communities/CommunityManage.tsx),
  * a list of rows in this same style. A post sent here is stored unpinned.
  *

@@ -1,6 +1,6 @@
 /**
  * Communities V2 upgrade (27 Nov 2026): channels in the reader, full-width Manage views, channel
- * names, invite QR, governance labels and rules, analytics helpers. Pure functions are tested by
+ * names, invite QR and analytics helpers. (Governance and Apps were removed on 3 Dec 2026.) Pure functions are tested by
  * value; screens by the invariants their source must keep.
  */
 import { describe, it, expect } from 'vitest';
@@ -9,7 +9,6 @@ import {
   activeUniqueAddresses, activityByDay, fillInsight, generateOperationalInsights, hourlyActivityMatrix, periodGrowthPct,
   postsByDay, toCsv, topContributors, memberGrowthByMonth,
 } from '@/lib/communities/analytics';
-import { effectiveStatus, forumDraft, percentages, quorumFor, roleIn, tally, durationDays } from '@/lib/communities/governance';
 import { pickChannel, readerChannels } from '@/components/communities/CommunityReader';
 import { channelNameProblem, channelSlug, isWideView } from '@/components/communities/CommunityManage';
 import { untranslated } from '../../helpers/untranslated';
@@ -53,17 +52,11 @@ describe('reader: every channel can be opened', () => {
 });
 
 describe('Manage: wide views and channels', () => {
-  it('Apps, Analytics and Governance leave the 720 px reading column', () => {
-    expect(isWideView('apps')).toBe(true);
+  it('only Analytics leaves the 720 px reading column; Apps and Governance are gone', () => {
     expect(isWideView('analytics')).toBe(true);
-    expect(isWideView('governance')).toBe(true);
     expect(isWideView('members')).toBe(false);
     const src = read('components/communities/CommunityManage.tsx');
-    const apps = src.indexOf('<CommunityApps communityId');
-    expect(apps).toBeGreaterThan(-1);
-    expect(apps).toBeLessThan(src.indexOf('max-w-[720px]'));
-    expect(src.slice(src.indexOf('{wide && view === \'apps\''), apps)).toContain('flex-1 min-h-0 w-full flex flex-col');
-    expect(src).not.toMatch(/\$\{card\} overflow-hidden`\}>\s*\{view === 'apps'/);
+    expect(src).not.toMatch(/CommunityApps|CommunityGovernance|'apps'|'governance'/);
   });
   it('channel names: 2 to 32 lowercase letters, digits or hyphens, not taken', () => {
     expect(channelSlug('  Anuncios Generales ')).toBe('anuncios-generales');
@@ -93,58 +86,6 @@ describe('Manage: wide views and channels', () => {
     expect(src).toMatch(/\$\{base\}\/invite`/);
     expect(src).not.toMatch(/window\.confirm\(/);
     expect(src).not.toMatch(/qrcode\.react/);
-  });
-});
-
-describe('governance', () => {
-  it('no broken labels and no old engine name, in the screen or the dictionaries', () => {
-    const src = read('components/chat/CommunityGovernanceModal.tsx');
-    expect(src).not.toMatch(/t\(["']For \(["']\)|t\(["']Against \(["']\)/);
-    expect(code('components/chat/CommunityGovernanceModal.tsx')).not.toMatch(/Consensus Engine|on-chain/);
-    expect(src).toMatch(/t\('Community governance'\)/);
-    for (const l of ['es', 'ru', 'zh', 'de']) {
-      const d = JSON.parse(read(`lib/i18n/messages/${l}.json`));
-      expect('For (' in d || 'Against (' in d || 'Consensus Engine' in d, l).toBe(false);
-      expect(typeof d['Community governance'], l).toBe('string');
-    }
-  });
-  it('counts For, Against and Abstain from the vote rows; percentages add up to 100', () => {
-    const t = tally([{ vote: 'FOR' }, { vote: 'for' }, { vote: 'AGAINST' }, { vote: 'ABSTAIN' }, { vote: 'x' }]);
-    expect(t).toEqual({ for: 2, against: 1, abstain: 1, total: 4 });
-    const p = percentages({ for: 1, against: 1, abstain: 1, total: 3 });
-    expect(p.for + p.against + p.abstain).toBe(100);
-    expect(percentages({ for: 0, against: 0, abstain: 0, total: 0 })).toEqual({ for: 0, against: 0, abstain: 0 });
-  });
-  it('quorum, duration and status', () => {
-    expect(quorumFor(1)).toBe(1);
-    expect(quorumFor(4)).toBe(2);
-    expect(quorumFor(40)).toBe(10);
-    expect(quorumFor(40, 3)).toBe(3);
-    expect(quorumFor(40, 9999)).toBe(500);
-    expect(durationDays(14)).toBe(14);
-    expect(durationDays(5)).toBe(7);
-    const later = { votingEndsAt: NOW + 1000, votingThreshold: 2 };
-    expect(effectiveStatus(later, { for: 0, against: 0, abstain: 0, total: 0 }, NOW)).toBe('ACTIVE');
-    const ended = { votingEndsAt: NOW - 1000, votingThreshold: 2 };
-    expect(effectiveStatus(ended, { for: 1, against: 0, abstain: 0, total: 1 }, NOW)).toBe('NO_QUORUM');
-    expect(effectiveStatus(ended, { for: 2, against: 1, abstain: 0, total: 3 }, NOW)).toBe('PASSED');
-    expect(effectiveStatus(ended, { for: 1, against: 1, abstain: 1, total: 3 }, NOW)).toBe('REJECTED');
-  });
-  it('roles come from the owner and the member rows; a moderators’ proposal is checked on the server', () => {
-    const roles = new Map([['0xb', 'MODERATOR'], ['0xc', 'MEMBER']]);
-    expect(roleIn('0xA', '0xa', roles)).toBe('OWNER');
-    expect(roleIn('0xB', '0xa', roles)).toBe('MODERATOR');
-    expect(roleIn('0xd', '0xa', roles)).toBe('MEMBER');
-    const route = read('app/api/chat/communities/[id]/proposals/route.ts');
-    expect(route).toMatch(/body\?\.official === true[\s\S]{0,80}!isPrivilegedRole\(creatorRole\)[\s\S]{0,200}status: 403/);
-    expect(route).toMatch(/isVoteChoice\(normalizedVote\)/);
-    expect(route).toMatch(/callerRole:/);
-  });
-  it('the forum draft is plain facts', () => {
-    const md = forumDraft({ title: 'T', description: 'D' }, { for: 1, against: 0, abstain: 0, total: 1 }, 'C', 'ACTIVE');
-    expect(md).toMatch(/^# T/);
-    expect(md).toMatch(/\| 1 \(100%\) \| 0 \(0%\) \| 0 \(0%\) \| 1 \|/);
-    expect(md).not.toMatch(/audited|partner|official|on-chain/i);
   });
 });
 

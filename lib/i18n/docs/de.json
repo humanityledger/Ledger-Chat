@@ -2930,5 +2930,6 @@
  "[ZKPassport registry explorer](https://registry.zkpassport.id).": "[ZKPassport-Register-Explorer](https://registry.zkpassport.id).",
  "[Aztec Labs acquires ZKPassport](https://www.theblock.co/post/402745/aztec-labs-acquires-zkpassport-keep-privacy-protocol-ios-mobile-app-open-source), The Block, 27 May 2026.": "[Aztec Labs übernimmt ZKPassport](https://www.theblock.co/post/402745/aztec-labs-acquires-zkpassport-keep-privacy-protocol-ios-mobile-app-open-source), The Block, 27. Mai 2026.",
  "Ledger Chat: [Accounts and sign in](/docs/identity), [Data inventory](/docs/data-inventory), [Security model](/docs/security-model).": "Ledger Chat: [Konten und Anmeldung](/docs/identity), [Dateninventar](/docs/data-inventory), [Sicherheitsmodell](/docs/security-model).",
- "Ledger Chat documentation": "Dokumentation von Ledger Chat"
+ "Ledger Chat documentation": "Dokumentation von Ledger Chat",
+ "**Improved.** Communities are simpler: Apps and Governance are gone from Manage, with their code, their server routes and the frame that ran apps. A community decides with a poll in a post.": "**Verbessert.** Communities sind einfacher: Apps und Governance verschwinden aus Verwalten, mit ihrem Code, ihren Server-Routen und dem Rahmen, in dem Apps liefen. Eine Community entscheidet mit einer Umfrage in einem Beitrag."
 }

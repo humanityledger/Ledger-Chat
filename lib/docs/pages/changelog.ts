@@ -27,6 +27,7 @@ export const RELEASES: Release[] = [
     title: "3 December 2026",
     date: "2026-12-03",
     changes: [
+      { kind: "improved", text: "Communities are simpler: Apps and Governance are gone from Manage, with their code, their server routes and the frame that ran apps. A community decides with a poll in a post." },
       { kind: "new", text: "A new logo for Ledger Chat, Dialogue: two speech bubbles that overlap in gold. It is the icon when you add ledgerchat.org to your home screen, the icon of the browser tab, and the mark in the app and in this documentation. Files and rules are in [Brand](/docs/brand#logo)." },
       { kind: "new", text: "A technical note on [ZKPassport](/docs/zkpassport): how a passport chip becomes a proof, how the unique identifier is derived, and exactly what Ledger Chat checks and keeps." },
       { kind: "fixed", text: "In Calls, the pictures of your favourite contacts are shown whole again; a long list of recent calls no longer squeezes them." },

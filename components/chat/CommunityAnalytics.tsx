@@ -5,7 +5,7 @@
  *
  * Two sources, always named on screen:
  * - Server: GET /api/chat/communities/[id]/analytics reads the database (members, roles, joins,
- *   proposals and, for a legacy community, its posts). A figure it could not read is "—", never 0.
+ *   and, for a legacy community, its posts). A figure it could not read is "—", never 0.
  * - This device: in an encrypted (MLS) community the server holds no posts, so activity is computed
  *   here from the channels this admin's device can decrypt, in memory, and never uploaded.
  *
@@ -46,7 +46,6 @@ interface AnalyticsResponse {
   channels?: ChannelItem[];
   dailyActivity14d?: DayCount[] | null;
   roleBreakdown?: Record<'OWNER' | 'ADMIN' | 'MODERATOR' | 'MEMBER', number>;
-  activeProposalsCount?: number | null;
   verifiedMembersCount?: number | null;
   channelPostCounts?: Record<string, number> | null;
 }
@@ -64,8 +63,6 @@ export interface CommunityAnalyticsProps {
   /** The signed-in XMTP client: with it, an encrypted community's activity is read on this device. */
   xmtpClient?: any;
   myAddress?: string;
-  /** Hands a drafted treasury proposal to Governance. */
-  onDraftProposal?: (p: { title: string; description: string }) => void;
 }
 
 type LoadState = 'loading' | 'ready' | 'forbidden' | 'error';
@@ -314,7 +311,7 @@ function downloadCsv(name: string, csv: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 2_000);
 }
 
-export default function CommunityAnalytics({ communityId, community: initialCommunity, xmtpClient, onDraftProposal }: CommunityAnalyticsProps) {
+export default function CommunityAnalytics({ communityId, community: initialCommunity, xmtpClient }: CommunityAnalyticsProps) {
   const t = useT();
   const targetId = communityId || initialCommunity?.id || '';
   const [data, setData] = useState<AnalyticsResponse | null>(null);
@@ -376,7 +373,6 @@ export default function CommunityAnalytics({ communityId, community: initialComm
   const insights = useMemo(() => generateOperationalInsights({
     totalMembers, active7d, growthPct, daily,
     channels: channels.map((c) => ({ name: c.name, count: channelCounts ? channelCounts[c.id] ?? 0 : null })),
-    activeProposals: data?.activeProposalsCount ?? null,
   }), [totalMembers, active7d, growthPct, daily, channels, channelCounts, data]);
 
   const shownMembers = useMemo(() => {
@@ -570,7 +566,7 @@ export default function CommunityAnalytics({ communityId, community: initialComm
       )}
 
       {tab === 'treasury' && (
-        <ZkCommunityTreasury communityId={targetId} communityName={data?.community?.name || initialCommunity?.name || ''} isAdmin onDraftProposal={onDraftProposal} />
+        <ZkCommunityTreasury communityId={targetId} communityName={data?.community?.name || initialCommunity?.name || ''} isAdmin />
       )}
     </div>
   );
