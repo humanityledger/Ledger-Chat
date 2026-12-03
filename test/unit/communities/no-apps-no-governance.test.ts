@@ -2,7 +2,8 @@
  * 3 Dec 2026: community Apps and Governance were removed. Nothing in the running code may still
  * reach them: no component, library, route, frame policy, guard, environment variable or setting.
  * Old clients get 410 at the edge. History stays where it is history: old migrations, past
- * changelog entries, dated reports in docs/, and the retired-routes list itself.
+ * changelog entries, dated reports in docs/, the retired-routes list itself, and the one-off
+ * export script that saved those tables before they were dropped.
  */
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
@@ -12,7 +13,7 @@ import { manageRows, isWideView } from '@/components/communities/CommunityManage
 import { ROW_HELP } from '@/lib/communities/settings';
 
 const ROOTS = ['app', 'components', 'lib', 'hooks', 'middleware.ts', 'next.config.js', 'public/sw.js', 'scripts', '.env.example', 'package.json', '.github'];
-const SKIP = [/^lib\/security\/retiredRoutes\.ts$/, /^lib\/i18n\//, /^lib\/docs\/pages\/changelog\.ts$/, /node_modules/];
+const SKIP = [/^lib\/security\/retiredRoutes\.ts$/, /^lib\/i18n\//, /^lib\/docs\/pages\/changelog\.ts$/, /^scripts\/export-before-drop\.ts$/, /node_modules/];
 
 function files(p: string, out: string[] = []): string[] {
   if (!fs.existsSync(p)) return out;
