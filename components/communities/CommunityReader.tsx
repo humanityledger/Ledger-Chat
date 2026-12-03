@@ -876,7 +876,12 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
 
   // Pinned bar: newest pin first; a tap jumps to it and moves to the next (lib/communities/daily.ts).
   const pinIds = useMemo(
-    () => (mlsGroup ? pinnedIds(rawMsgs, (a) => mayPinFor(rules, rankIn(roleInfo, a))) : serverPinnedIds(posts)),
+    () => (mlsGroup
+      ? pinnedIds(
+          rawMsgs.map((m) => ({ id: m.id, content: m.content ?? '', authorAddress: m.authorAddress, createdAt: typeof m.createdAt === 'number' ? m.createdAt : new Date(m.createdAt ?? 0).getTime() || 0 })),
+          (a) => mayPinFor(rules, rankIn(roleInfo, a)),
+        )
+      : serverPinnedIds(posts)),
     [mlsGroup, rawMsgs, rules, roleInfo, posts],
   );
   const pins = useMemo(() => pinnedPosts(posts, pinIds), [posts, pinIds]);
