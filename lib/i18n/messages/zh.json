@@ -5710,5 +5710,14 @@
  "Push": "推送",
  "Status, as MLS messages": "状态，作为 MLS 消息",
  "notifications": "通知",
+ "Copy {value}": "复制 {value}",
+ "Mention a member": "提及成员",
+ "Pinned post": "置顶帖子",
+ "Pinned post {n} of {count}": "置顶帖子 {n}/{count}",
+ "Pinned post {n} of {count}. Go to it": "置顶帖子 {n}/{count}。前往",
+ "Pinned post. Go to it": "置顶帖子。前往",
+ "Show in the conversation": "在对话中显示",
+ "That post is not loaded on this device yet.": "该帖子尚未在此设备上加载。",
+ "{count} mentions of you. Go to the next one": "{count} 条提及你的消息。前往下一条",
  "Swipe sideways to see the whole diagram.": "左右滑动查看完整图表。"
 }
