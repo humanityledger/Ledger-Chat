@@ -35,7 +35,7 @@ larger PNG). Home screen icons are opaque, because iOS fills transparent pixels 
 | `public/favicon.svg`, `app/icon.svg` | vector | icon-small | rounded |
 | `app/icon.png` | 192 | icon | rounded |
 | `public/boot-mark.webp` | 112 | icon-small | square (CSS rounds) |
-| `public/brand/ledger-chat/logo/*-1024.png` | 1024 | each | as the master |
+| `public/brand/ledger-chat/logo/*-1024.png` | 1024 | each | icons rounded 22.37 % with transparent corners (previews for the brand page and press); marks as drawn |
 
 After changing any icon, bump `VERSION` in `public/sw.js` so installed apps fetch the new files.
 `test/unit/brand/ledger-chat-logo.test.ts` checks sizes, opacity, manifests and where it is drawn.
