@@ -1,5 +1,7 @@
 import { MetadataRoute } from 'next';
 
+/** Icons: the official Ledger Chat logo, "Dialogue" (3 Dec 2026). Same list as public/manifest.json. */
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Ledger Chat',
@@ -12,35 +14,14 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#FFFFFF',
     categories: ['finance', 'security', 'productivity', 'utilities'],
     icons: [
-      {
-        src: '/favicon-32x32.png',
-        sizes: '32x32',
-        type: 'image/png',
-      },
-      {
-        src: '/icon-192.png',
-        sizes: '192x192',
-        type: 'image/png',
-        purpose: 'any',
-      },
-      {
-        src: '/icon-512.png',
-        sizes: '512x512',
-        type: 'image/png',
-        purpose: 'any',
-      },
-      {
-        src: '/icon-512.png',
-        sizes: '512x512',
-        type: 'image/png',
-        purpose: 'maskable',
-      },
-      {
-        src: '/apple-touch-icon.png',
-        sizes: '180x180',
-        type: 'image/png',
-        purpose: 'any',
-      },
+      { src: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      // Android adaptive icons crop to a circle or squircle: the mark sits inside the 80% safe zone.
+      { src: '/icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+      { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      { src: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png', purpose: 'any' },
+      { src: '/brand/ledger-chat/logo/ledger-chat-icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
     ],
     shortcuts: [
       {

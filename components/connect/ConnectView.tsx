@@ -614,7 +614,7 @@ export function ConnectView(props: ConnectViewProps) {
         <Guilloche d={GUILLOCHE_PANEL} view="0 0 600 600" className={s.panelGuilloche} />
         <div className={s.panelTop}>
           <Link href="/" aria-label={t("Humanity Ledger home")} className={s.brand}>
-            <HLLogo size={30} />
+            <HLLogo size={30} label="Ledger Chat" />
           </Link>
           <Link href="/docs/overview" className={s.help}>
             {t("Help")}
@@ -643,7 +643,7 @@ export function ConnectView(props: ConnectViewProps) {
         </div>
         <div className={s.aboutTop}>
           <Link href="/" aria-label={t("Humanity Ledger home")} className={s.brand}>
-            <HLLogo size={32} />
+            <HLLogo size={32} label="Ledger Chat" />
           </Link>
           <Link href="/" className={s.home}>
             <ArrowLeft size={15} strokeWidth={1.9} aria-hidden="true" />

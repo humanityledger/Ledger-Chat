@@ -8546,7 +8546,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       {/* ── Rail: the app's sections on wide screens (phones keep the tab bar) ── */}
       <nav aria-label={tr("Ledger Chat")} data-hl-rail className="lg-bar hidden md:flex w-[76px] shrink-0 flex-col items-center gap-1.5 py-5">
         <Link href="/" aria-label={tr("Humanity Ledger home")} className="mb-4 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15171c]">
-          <HLLogo variant="mark" size={40} />
+          <HLLogo variant="mark" size={40} brand="ledger-chat" label="Ledger Chat" />
         </Link>
         {([
           { id: 'chats', label: tr("Chats"), icon: <ChatsIcon />, badge: conversations.reduce((n, c) => n + (c.unreadCount || 0), 0) },
