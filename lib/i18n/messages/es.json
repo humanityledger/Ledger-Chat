@@ -5728,5 +5728,7 @@
  "Sound, video and audio output": "Sonido, vídeo y salida de audio",
  "Incoming call": "Llamada entrante",
  "Missed video call": "Videollamada perdida",
- "Outgoing video call": "Videollamada saliente"
+ "Outgoing video call": "Videollamada saliente",
+ "Connect on Ledger Chat": "Conecta en Ledger Chat",
+ "A secure, cryptographically verified community on Ledger Chat.": "Una comunidad segura y verificada criptográficamente en Ledger Chat."
 }

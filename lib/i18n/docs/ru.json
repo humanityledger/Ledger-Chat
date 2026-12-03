@@ -2929,5 +2929,6 @@
  "[ZKPassport circuits](https://github.com/zkpassport/circuits), read at commit 2e0bcec (18 Nov 2026).": "[Схемы ZKPassport](https://github.com/zkpassport/circuits), прочитаны на коммите 2e0bcec (18 ноября 2026).",
  "[ZKPassport registry explorer](https://registry.zkpassport.id).": "[Обозреватель реестра ZKPassport](https://registry.zkpassport.id).",
  "[Aztec Labs acquires ZKPassport](https://www.theblock.co/post/402745/aztec-labs-acquires-zkpassport-keep-privacy-protocol-ios-mobile-app-open-source), The Block, 27 May 2026.": "[Aztec Labs приобретает ZKPassport](https://www.theblock.co/post/402745/aztec-labs-acquires-zkpassport-keep-privacy-protocol-ios-mobile-app-open-source), The Block, 27 мая 2026.",
- "Ledger Chat: [Accounts and sign in](/docs/identity), [Data inventory](/docs/data-inventory), [Security model](/docs/security-model).": "Ledger Chat: [Аккаунты и вход](/docs/identity), [Инвентаризация данных](/docs/data-inventory), [Модель безопасности](/docs/security-model)."
+ "Ledger Chat: [Accounts and sign in](/docs/identity), [Data inventory](/docs/data-inventory), [Security model](/docs/security-model).": "Ledger Chat: [Аккаунты и вход](/docs/identity), [Инвентаризация данных](/docs/data-inventory), [Модель безопасности](/docs/security-model).",
+ "Ledger Chat documentation": "Документация Ledger Chat"
 }

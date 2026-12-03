@@ -12,7 +12,7 @@ export const overview: DocPage = {
   slug: "overview",
   href: "/docs/overview",
   label: "Overview",
-  title: "Humanity Ledger documentation",
+  title: "Ledger Chat documentation",
   summary: "What Humanity Ledger is, what Ledger Chat does today, and where to read more.",
   keywords: ["intro", "introduction", "start", "what is", "about", "humanity ledger", "ledger chat", "begin", "zkpassport"],
   updated: "2026-11-29",

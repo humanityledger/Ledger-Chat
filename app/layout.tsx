@@ -81,9 +81,9 @@ export const metadata = {
 
   title: {
 
-    default: 'Humanity Ledger | Ledger Chat, the messenger where your wallet is your account',
+    default: 'Ledger Chat, the messenger where your wallet is your account',
 
-    template: '%s | Humanity Ledger'
+    template: '%s | Ledger Chat'
 
   },
 
@@ -175,29 +175,16 @@ export const metadata = {
 
   openGraph: {
 
-    title: 'Humanity Ledger | Ledger Chat',
+    title: 'Ledger Chat',
 
     description: 'A messenger where your wallet is your account. Encrypted direct messages, communities, calls and payments you sign yourself.',
 
     url: 'https://ledgerchat.org',
 
-    siteName: 'Humanity Ledger',
+    // Ledger Chat is the product; Humanity Ledger, the company that makes it, signs as creator and publisher.
+    siteName: 'Ledger Chat',
 
-    images: [
-
-      {
-
-        url: '/logo-mark.png',
-
-        width: 1200,
-
-        height: 1200,
-
-        alt: 'Humanity Ledger Logo',
-
-      },
-
-    ],
+    // The image is app/opengraph-image.tsx (the drawn card), which also serves X.
 
     locale: 'en_US',
 
@@ -209,11 +196,9 @@ export const metadata = {
 
     card: 'summary_large_image',
 
-    title: 'Humanity Ledger | Ledger Chat',
+    title: 'Ledger Chat',
 
     description: 'A messenger where your wallet is your account. Encrypted direct messages, communities, calls and payments you sign yourself.',
-
-    images: ['/logo-mark.png'],
 
     site: '@humanityledger',
 
