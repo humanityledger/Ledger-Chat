@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs';
 import { AZTEC_ARTIFACT_PINS } from '@/lib/aztec/artifact-pins';
 import { zeroizeBuffer, zeroizeObject } from '@/lib/security/zeroize';
 import { constantTimeCompare, constantTimeCompareBuffers } from '@/lib/security/constant-time';
-import { validateEAFBridgeMessage } from '@/lib/security/eaf-guard';
 import { validateUrlForFetch } from '@/lib/security/ssrfGuard';
 import { detectCanaryBreach, scrubSensitiveData, CANARY_PRIVATE_KEY_HEX, CANARY_IDENTIFIER } from '@/lib/security/canary';
 
@@ -95,62 +94,6 @@ describe('Adversarial Deep Fortification — Anti-Lazarus / APT Resistance Batte
         const result = constantTimeCompareBuffers(a, b);
         expect(result).toBe(areEqual);
       }
-    });
-  });
-
-  // ---------------------------------------------------------------------------
-  // Vector 3: Prototype Pollution & Deserialization Injection
-  // ---------------------------------------------------------------------------
-  describe('Vector 3: Prototype Pollution & Host Sandbox Breakout Defense', () => {
-    it('Rejects __proto__, constructor, and prototype in appId', () => {
-      const maliciousAppIds = ['__proto__', 'constructor', 'prototype', '__PROTO__', 'Constructor'];
-
-      for (const appId of maliciousAppIds) {
-        const res = validateEAFBridgeMessage(
-          { appId, method: 'getState', data: {} },
-          'authentic_user_1',
-        );
-        expect(res.valid).toBe(false);
-        expect(res.error).toMatch(/Prototype pollution/i);
-      }
-    });
-
-    it('Rejects nested prototype pollution attacks inside payload data', () => {
-      const maliciousPayload = {
-        appId: 'community_game_app',
-        method: 'setState',
-        data: JSON.parse('{"__proto__": {"isAdmin": true}}'),
-      };
-
-      const res = validateEAFBridgeMessage(maliciousPayload, 'authentic_user_1');
-      expect(res.valid).toBe(false);
-      expect(res.error).toMatch(/Prototype pollution/i);
-
-      // Verify Object.prototype is unpolluted
-      expect(({} as any).isAdmin).toBeUndefined();
-    });
-
-    it('Rejects deep recursive constructor poisoning payloads', () => {
-      const nestedPoison = {
-        appId: 'voting_app',
-        method: 'setState',
-        data: {
-          level1: {
-            level2: {
-              constructor: {
-                prototype: {
-                  polluted: true,
-                },
-              },
-            },
-          },
-        },
-      };
-
-      const res = validateEAFBridgeMessage(nestedPoison, 'authentic_user_1');
-      expect(res.valid).toBe(false);
-      expect(res.error).toMatch(/Prototype pollution/i);
-      expect(({} as any).polluted).toBeUndefined();
     });
   });
 
@@ -261,38 +204,4 @@ describe('Adversarial Deep Fortification — Anti-Lazarus / APT Resistance Batte
     });
   });
 
-  // ---------------------------------------------------------------------------
-  // Vector 7: High-Entropy Fuzzing (10,000 Adversarial Mutations on EAF Bridge)
-  // ---------------------------------------------------------------------------
-  describe('Vector 7: 10,000 High-Entropy Malformed Payloads Against Host Bridge', () => {
-    it('Resiliently rejects 10,000 malformed, corrupted, or adversarial payloads without crashing', () => {
-      const allowedMethods = ['ping', 'getState', 'setState', 'requestProof'];
-
-      for (let i = 0; i < 10000; i++) {
-        // Construct malformed payloads (random byte junk, nested arrays, extreme sizes)
-        const junkAppId = (i % 5 === 0) ? 'valid_app' : (i % 5 === 1) ? '../traversal' : (i % 5 === 2) ? '__proto__' : '';
-        const junkMethod = (i % 3 === 0) ? allowedMethods[i % allowedMethods.length] : 'exploitMethod_' + i;
-        const junkData: any = (i % 4 === 0) ? null : (i % 4 === 1) ? 'not_an_object' : { key: crypto.randomBytes(32).toString('hex') };
-
-        const payload = {
-          appId: junkAppId,
-          method: junkMethod,
-          data: junkData,
-        };
-
-        const res = validateEAFBridgeMessage(payload, 'user_session_42');
-
-        // Should never crash; result must always be an object with valid: boolean
-        expect(typeof res.valid).toBe('boolean');
-        if (!res.valid) {
-          expect(res.error).toBeDefined();
-        } else {
-          // If valid, must satisfy all constraints
-          expect(junkAppId).toBe('valid_app');
-          expect(allowedMethods).toContain(junkMethod);
-          expect(res.sanitizedMemberId).toBe('user_session_42');
-        }
-      }
-    });
-  });
 });

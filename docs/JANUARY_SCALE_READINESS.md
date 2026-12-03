@@ -51,7 +51,7 @@ Estado a 1 de diciembre de 2026. Este documento recoge solo lo que existe en el 
    - si saturan las conexiones, revisar `pg_stat_statements` y PgBouncer;
    - si hay que restaurar, seguir `docs/ops/alerts.md`: siempre en un entorno aparte y anotándolo en `docs/ops/restore-log.md`.
 4. **Redis caído:** los límites de peticiones fallan en abierto y la cola de bienvenida pasa a la memoria de cada instancia. Con varias réplicas, la entrada a comunidades se vuelve lenta hasta que Redis vuelve.
-5. **Pagos:** consultar `docs/INCIDENT_RESPONSE.md` y el interruptor `docs/EAF_KILLSWITCH.md`. Los contratos no se despliegan ni se cambian desde aquí; los firma Stefan.
+5. **Pagos:** consultar `docs/INCIDENT_RESPONSE.md`. Los contratos no se despliegan ni se cambian desde aquí; los firma Stefan.
 
 ## 5. Lo que queda y lo que necesita
 

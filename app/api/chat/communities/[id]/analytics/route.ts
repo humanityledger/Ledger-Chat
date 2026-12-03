@@ -148,10 +148,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         }
       }
     }
-    const activeProposalsCount = await (prisma as any).marketProposal.count({
-      where: { OR: [{ category: `COMMUNITY_${communityId}` }, { category: communityId }], votingEndsAt: { gt: new Date() } },
-    }).catch(() => null);
-
     return NextResponse.json({
       community: {
         id: community.id,
@@ -165,7 +161,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       },
       dailyActivity14d,
       roleBreakdown,
-      activeProposalsCount,
       verifiedMembersCount: verified.size,
       channelPostCounts,
       stats: {

@@ -162,3 +162,9 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Icons: apple-touch, icon-192/512, maskable-192/512 (new, in both manifests), favicons 16/32/ico/svg, app/icon.*, boot-mark.webp. app/icon.jpg removed. sw.js VERSION bumped.
 - In-app: components/shared/LedgerChatLogo.tsx (vector, useId); HLLogo draws it for "Ledger Chat" or brand="ledger-chat"; chat sidebar, sign in, onboarding, loading lockup, docs header. The world map stays the company mark ("made by Humanity Ledger", footer).
 - Docs: brand page "Ledger Chat logo" (files, construction, colours, sizes, rules) and "Humanity Ledger mark"; changelog. es/de/ru/zh. docs/BRAND_ICON.md. Test: test/unit/brand/ledger-chat-logo.test.ts.
+
+## 3 Dec 2026 (4) — community Apps and Governance removed (claude/communities-a2)
+- Deleted: components/chat/community-apps, lib/community-apps, CommunityGovernanceModal, lib/communities/governance, API routes apps/** and proposals, app/api/relayer/execute (already 410), lib/security/eaf-guard + test/eaf_isolation, seed-governance scripts, docs/EAF_KILLSWITCH.md.
+- Hooks cleaned: Manage (views, rows, wide view), Analytics (proposal count and insight), ZkCommunityTreasury (draft-proposal button), middleware (app frame CSP), env inventory and .env.example (COMMUNITY_APPS_*, OPENAI_BASE_URL, NEXT_PUBLIC_GOVERNANCE_CONTRACT_ADDRESS), CODEOWNERS, CI hardening step, run-all-tests, traceability, EAF blocks of the fortification/lazarus/property suites, 37 unused i18n keys x4, living docs (SECURITY, CONTRIBUTING, STATUS, PROTOCOL_SPEC P6 retired, OBSERVABILITY, ROUTES, RUN-LOCAL, TESTING…). Dated reports keep their text; three carry a "retired" note.
+- Retired at the edge (410): /api/chat/communities/[id]/apps(/**) and /proposals. Test: test/unit/communities/no-apps-no-governance.test.ts.
+- Database untouched here: CommunityApp, CommunityAppEntry, MarketProposal, ProposalVote are dropped only in the A3 PR, after an export and Stefan's yes.

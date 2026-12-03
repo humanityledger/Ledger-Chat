@@ -19,9 +19,6 @@ hardhat.config.js @humanityledger
 test/contracts_invariants.test.ts @humanityledger
 
 # Ephemeral Application Framework (EAF) Sandbox & Bridge (Normative Spec §2.4, P6)
-lib/community-apps/** @humanityledger
-components/chat/community-apps/** @humanityledger
-test/eaf_isolation.adversarial.test.ts @humanityledger
 
 # Security-critical: auth, middleware, crypto, session
 middleware.ts @humanityledger

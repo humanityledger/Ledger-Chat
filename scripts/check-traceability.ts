@@ -90,7 +90,6 @@ function main() {
     'test/key_custody.test.ts',
     'test/mls_post_compromise.test.ts',
     'test/unit/aztec/artifact-pins.test.ts',
-    'test/eaf_isolation.adversarial.test.ts',
     'test/contracts_invariants.test.ts',
     'test/property_fuzz.test.ts',
     'test/fortification.test.ts',

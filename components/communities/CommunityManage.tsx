@@ -18,7 +18,7 @@
  *   Name and description, Privacy and discovery   PATCH /api/chat/communities/:id
  *   Channels            PATCH /api/chat/communities CREATE_CHANNEL / DELETE_CHANNEL
  *   Permissions, Moderation and slow mode          PATCH /api/chat/communities UPDATE_PERMISSIONS
- *   Apps, Analytics, Governance                    the screens that already existed
+ *   Analytics (admins)  GET /api/chat/communities/:id/analytics
  *   Leave               DELETE /api/chat/communities/:id/members (yourself)
  *   Delete              DELETE /api/chat/communities/:id (owner only)
  * Rows for admins are hidden from everyone else. There is no switch for
@@ -45,9 +45,7 @@ import { resolveInboxIdToAddress } from '@/lib/xmtp/client';
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 
-const CommunityApps = React.lazy(() => import('@/components/chat/community-apps/CommunityApps').then((m) => ({ default: m.CommunityApps })));
 const CommunityAnalytics = React.lazy(() => import('@/components/chat/CommunityAnalytics'));
-const CommunityGovernanceView = React.lazy(() => import('@/components/chat/CommunityGovernanceModal').then((m) => ({ default: m.CommunityGovernanceView })));
 
 /** Text colours on white used here, with their contrast ratio. All are at least 7:1. */
 const INK = '#15171c'; // 17.9:1
@@ -56,7 +54,7 @@ const DANGER = '#9b1c16'; // 8.0:1
 
 export type ManageView =
   | 'rows' | 'pinned' | 'members' | 'invite' | 'profile' | 'channels' | 'permissions'
-  | 'moderation' | 'privacy' | 'apps' | 'analytics' | 'governance' | 'leave' | 'delete';
+  | 'moderation' | 'privacy' | 'analytics' | 'leave' | 'delete';
 
 export interface ManageRow {
   view: Exclude<ManageView, 'rows'>;
@@ -79,9 +77,7 @@ export function manageRows(role: { isOwner: boolean; isAdmin: boolean }): Manage
     { view: 'permissions', label: 'Permissions', admin: true },
     { view: 'moderation', label: 'Moderation and slow mode', admin: true },
     { view: 'privacy', label: 'Privacy and discovery', admin: true },
-    { view: 'apps', label: 'Apps' },
     { view: 'analytics', label: 'Analytics', admin: true },
-    { view: 'governance', label: 'Governance' },
   ];
   const rows = all.filter((r) => !r.admin || role.isAdmin);
   if (!role.isOwner) rows.push({ view: 'leave', label: 'Leave this community', danger: true });
@@ -108,15 +104,15 @@ export interface CommunityManageProps {
   fetchImpl?: typeof fetch;
   /** The signed-in XMTP client: a channel of an MLS community is created as an XMTP group first. */
   xmtpClient?: any;
-  /** Opens Manage straight on one of its views (for example Apps or Channels). */
+  /** Opens Manage straight on one of its views (for example Members or Channels). */
   initialView?: ManageView;
   /** Opens the community's reading screen on one channel (Channels → Open). */
   onOpenChannel?: (channelId: string) => void;
 }
 
-/** Manage views that need the whole width: Apps runs full screen, Analytics and Governance get a wide workspace. */
+/** Manage views that need the whole width: Analytics gets a wide workspace. */
 export function isWideView(view: ManageView): boolean {
-  return view === 'apps' || view === 'analytics' || view === 'governance';
+  return view === 'analytics';
 }
 
 type Note = { kind: 'ok' | 'error'; text: string } | null;
@@ -140,8 +136,6 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
   const [load, setLoad] = useState<'loading' | 'ready' | 'error'>('loading');
   const [view, setView] = useState<ManageView>(initialView ?? 'rows');
   const [note, setNote] = useState<Note>(null);
-  /** A proposal drafted elsewhere in Manage (the treasury) and handed to Governance. */
-  const [prefill, setPrefill] = useState<{ title: string; description: string } | null>(null);
 
   const fetchCommunity = useCallback(async () => {
     try {
@@ -209,7 +203,7 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
   const fail = (d: any, fallback: string) => setNote({ kind: 'error', text: t(typeof d?.error === 'string' && d.error.length < 160 ? d.error : fallback) });
 
   const title = t(view === 'rows' ? 'Manage' : visibleRows.find((r) => r.view === view)?.label ?? 'Manage');
-  const wide = !!community && (view === 'apps' || view === 'governance' || (view === 'analytics' && isAdmin));
+  const wide = !!community && view === 'analytics' && isAdmin;
   const loadingWide = <p className="text-[18px] py-10 text-center" style={{ color: INK_SOFT }} role="status">{t("Loading…")}</p>;
   const noteBox = note && (
     <p
@@ -240,40 +234,17 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
         </div>
       </header>
 
-      {wide && view === 'apps' && (
-        // Apps: the whole space below the header, no reading column, no card, no outer scroll.
-        <div className="flex-1 min-h-0 w-full flex flex-col bg-transparent overflow-hidden">
-          <Suspense fallback={loadingWide}>
-            <CommunityApps communityId={communityId} communityName={name} />
-          </Suspense>
-        </div>
-      )}
-
-      {wide && view !== 'apps' && (
+      {wide && (
         <div className="flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden pb-[max(16px,env(safe-area-inset-bottom))]">
           <div className="w-full max-w-[1160px] mx-auto px-4 sm:px-8 py-6 flex flex-col gap-4 min-w-0">
             {noteBox}
             <Suspense fallback={loadingWide}>
-              {view === 'analytics' && (
-                <CommunityAnalytics
-                  communityId={communityId}
-                  community={community}
-                  xmtpClient={xmtpClient}
-                  myAddress={myAddress}
-                  onDraftProposal={(p) => { setPrefill(p); setView('governance'); }}
-                />
-              )}
-              {view === 'governance' && (
-                <CommunityGovernanceView
-                  communityId={communityId}
-                  communityName={name}
-                  myAddress={myAddress}
-                  myRank={rank}
-                  prefillProposal={prefill}
-                  onPrefillUsed={() => setPrefill(null)}
-                  onOpenAnalytics={isAdmin ? () => setView('analytics') : undefined}
-                />
-              )}
+              <CommunityAnalytics
+                communityId={communityId}
+                community={community}
+                xmtpClient={xmtpClient}
+                myAddress={myAddress}
+              />
             </Suspense>
           </div>
         </div>

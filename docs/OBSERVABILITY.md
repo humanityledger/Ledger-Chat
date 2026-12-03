@@ -75,23 +75,12 @@ This document defines the canonical set of observability metrics for the Humanit
 | `hl_security_events_total` | Counter | `event_type` | Security events (HONEYPOT_HIT, INVALID_SIG, etc.) |
 | `hl_canary_breach_total` | Counter | — | Canary key access detected |
 | `hl_csp_violations_total` | Counter | `directive`, `source` | CSP violations reported to `/api/security/csp-report` |
-| `hl_eaf_rejection_total` | Counter | `reason` | EAF bridge operations rejected by guard |
 | `hl_vk_mismatch_total` | Counter | `circuit` | Client-side VK hash assertion failures |
 
 **Alert thresholds**:
 - `hl_canary_breach_total` > 0 → **CRITICAL** immediate alert
 - `hl_security_events_total{event_type="HONEYPOT_HIT"}` > 5/min → **HIGH** alert
 - `hl_vk_mismatch_total` > 0 → **CRITICAL** immediate alert
-
----
-
-## 7. EAF (Ephemeral Application Framework)
-
-| Metric | Type | Labels | Description |
-|---|---|---|---|
-| `hl_eaf_message_size_bytes` | Histogram | `app_id` | postMessage payload size distribution |
-| `hl_eaf_kill_switch_activations_total` | Counter | `app_id`, `reason` | Frame kill-switch activations |
-| `hl_eaf_api_calls_total` | Counter | `app_id`, `method`, `status` | API calls from sandboxed apps |
 
 ---
 

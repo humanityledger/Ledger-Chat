@@ -20,7 +20,6 @@
 
 ### 1.3 Client Proving and Isolation Boundary
 - **`public/workers/prover.worker.js`**: Dedicated Web Worker execution boundary ensuring private witness confidentiality under COOP/COEP isolation.
-- **`lib/security/eaf-guard.ts`**: Ephemeral Application Framework payload bounding and schema validation.
 
 ---
 

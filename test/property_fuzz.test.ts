@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import crypto from 'crypto';
 import { constantTimeCompare, constantTimeCompareBuffers } from '@/lib/security/constant-time';
 import { zeroizeBuffer, zeroizeObject } from '@/lib/security/zeroize';
-import { validateEAFBridgeMessage, EAF_MAX_PAYLOAD_BYTES } from '@/lib/security/eaf-guard';
 
 /**
  * Task T12: High-Capacity Property-Based & Fuzz Testing Suite (>= 50,000 Runs)
@@ -10,7 +9,7 @@ import { validateEAFBridgeMessage, EAF_MAX_PAYLOAD_BYTES } from '@/lib/security/
  * Normative Requirements:
  * - Property-based tests with >= 50,000 total iterations across parsers,
  *   serializers, cryptographic boundaries, constant-time comparisons,
- *   memory zeroization, and EAF payload boundaries.
+ *   and memory zeroization.
  * - Zero counterexamples produced. Zero false positives. Zero leaks.
  */
 describe('T12 — High-Capacity Property-Based & Fuzz Testing (60,000 Iterations)', () => {
@@ -126,27 +125,4 @@ describe('T12 — High-Capacity Property-Based & Fuzz Testing (60,000 Iterations
     }
   }, 30000);
 
-  it(`Fuzz EAF Bridge Payload Ceiling & Malformed Inputs (${NUM_RUNS} iterations): Strict 8 KB bounding`, () => {
-    for (let i = 0; i < NUM_RUNS; i++) {
-      const isOversized = i % 2 === 0;
-      const payloadSize = isOversized
-        ? EAF_MAX_PAYLOAD_BYTES + Math.floor(Math.random() * 500) + 1
-        : Math.floor(Math.random() * (EAF_MAX_PAYLOAD_BYTES - 200)) + 10;
-
-      const rawPayload = {
-        appId: 'fuzz_app_' + (i % 10),
-        method: 'getState',
-        data: { randomEntropy: 'x'.repeat(payloadSize) },
-      };
-
-      const result = validateEAFBridgeMessage(rawPayload, 'user_fuzz_session');
-      if (isOversized) {
-        expect(result.valid).toBe(false);
-        expect(result.error).toContain('exceeds 8 KB ceiling');
-      } else {
-        expect(result.valid).toBe(true);
-        expect(result.sanitizedMemberId).toBe('user_fuzz_session');
-      }
-    }
-  });
 });

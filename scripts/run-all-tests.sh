@@ -44,12 +44,6 @@ echo " [5/11] Running MLS Post-Compromise Security & Epoch Ratcheting Tests..."
 echo "------------------------------------------------------------------------------"
 npx vitest run test/mls_post_compromise.test.ts
 
-# 6. Executable Artifact Frame (EAF) Air-Gapped Isolation & Breakout (P6 / A3)
-echo "------------------------------------------------------------------------------"
-echo " [6/11] Running EAF Adversarial Breakout Suite (Air-Gapped CSP)..."
-echo "------------------------------------------------------------------------------"
-npx vitest run test/eaf_isolation.adversarial.test.ts
-
 # 7. Cryptographic and Security Unit Suites (250+ tests)
 echo "------------------------------------------------------------------------------"
 echo " [7/11] Running Core Cryptographic & Security Unit Suites..."

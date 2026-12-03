@@ -25,7 +25,6 @@ Per [`.github/CODEOWNERS`](.github/CODEOWNERS), pull requests modifying the foll
 | `contracts/**` | Layer 1 Settlement | Solidity state transitions, non custodial timelocks, and EVM gas profiling |
 | `lib/aztec/**` | Aztec PXE Client | Local witness generation, Barretenberg WASM execution, VK lifecycle checks, and PXE boundary security |
 | `lib/security/**` | Cryptographic Hardening | Timing safe equality, memory zeroization routines, and iframe boundary enforcement |
-| `lib/community-apps/**` | Sandbox Runtime | Ephemeral application isolation, CSP policy enforcement, payload boundary, and postMessage schemas |
 | `test/**` | Automated Invariant Suites | Test integrity: deletion or weakening of existing assertions is strictly prohibited |
 | `docs/PROTOCOL_SPEC.md` | Normative Specification | Formal architectural specifications and threat models |
 | `docs/TRACEABILITY_MATRIX.md` | Traceability Matrix | Mapping of claims and criteria to executable test files (enforced by CI) |
@@ -51,15 +50,6 @@ Every pull request that modifies a critical component must include an explicit *
 1. **State Transition Invariants:** Specify the preconditions and postconditions of the contract state machine.
 2. **Absence of Unilateral Drain:** Demonstrate that no contract owner or privileged address can withdraw user balances or bypass timelock delays (enforced by Invariant P6 and `scripts/verify-l1-bytecode.ts`).
 3. **Reentrancy and Arithmetic Safety:** Verify adherence to the Checks Effects Interactions pattern and confirm arithmetic operations prevent overflow under Solidity 0.8.28 rules.
-
-### 2.3 Ephemeral Application Framework (`lib/community-apps/`, `lib/security/eaf-guard.ts`)
-
-1. **Hermetic CSP Air Gap:** Confirm that the sandbox iframe maintains `connect-src 'none'` and blocks all network sockets.
-2. **Storage Compartmentalization:** Verify that storage keys are strictly isolated per application identifier and session token.
-3. **Identity Spoofing Immunity:** Ensure mutation operations validate user identity from verified server session state rather than trusting client iframe claims.
-4. **Payload Bounding:** Verify that all cross-context messages strictly respect the 8 KB payload ceiling enforced by `lib/security/eaf-guard.ts`. The exact boundary (8192 bytes serialized) is tested by `test/eaf_isolation.adversarial.test.ts` (P6.6).
-5. **Prototype Pollution Prevention:** Confirm that crafted `__proto__` keys in bridge messages cannot escalate privileges (P6.7).
-6. **Frozen Bridge Surface:** Verify that `window.hl` is frozen and cannot be extended at runtime (P6.8).
 
 ### 2.4 Cryptographic Library (`lib/security/`)
 
@@ -89,7 +79,6 @@ Before submitting a pull request, verify that every item on this checklist is sa
   * Streams rate bound (Gap G4 closure): `npx vitest run test/circuits/streams_rate_bound.test.ts`
   * PXE boundary and MLS lockfile: `npx vitest run test/pxe_boundary_security.test.ts`
   * VK HASH_MISMATCH unconditional block: `npx vitest run test/vk_hash_mismatch.test.ts`
-  * EAF adversarial isolation (8 tests): `npx vitest run test/eaf_isolation.adversarial.test.ts`
   * Non custodial key isolation: `npx vitest run test/key_custody.test.ts`
   * MLS post compromise security: `npx vitest run test/mls_post_compromise.test.ts`
   * Layer 1 contract invariants: `npm run test:contracts` (43 passing Hardhat tests)
@@ -150,7 +139,7 @@ cd Humanity-Ledger
 npm install
 
 # 2. Execute critical invariant verification
-npx vitest run test/circuits/ test/key_custody.test.ts test/eaf_isolation.adversarial.test.ts test/mls_post_compromise.test.ts
+npx vitest run test/circuits/ test/key_custody.test.ts test/mls_post_compromise.test.ts
 
 # 3. Execute PXE boundary security and VK integrity tests
 npx vitest run test/pxe_boundary_security.test.ts test/vk_hash_mismatch.test.ts

@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import crypto from 'node:crypto';
 import { validateUrlForFetch } from '@/lib/security/ssrfGuard';
-import { validateEAFBridgeMessage, EAF_MAX_PAYLOAD_BYTES } from '@/lib/security/eaf-guard';
 import { constantTimeCompareBuffers } from '@/lib/security/constant-time';
 import { zeroizeBuffer } from '@/lib/security/zeroize';
 
@@ -123,39 +122,6 @@ describe('Property-Based Adversarial Invariant Battery (fast-check / Anti-APT)',
           if (isTriggered) {
             expect(vaultBalance).toBe(0n);
           }
-        },
-      ),
-      { numRuns: 1_000 },
-    );
-  });
-
-  // ---------------------------------------------------------------------------
-  // Property 3: EAF 8 KB Ceiling & Sanitization Invariant
-  // ---------------------------------------------------------------------------
-  it('Property 3: EAF bridge strictly rejects oversized payloads and preserves prototype purity', () => {
-    fc.assert(
-      fc.property(
-        fc.string({ minLength: 1, maxLength: 64 }),
-        fc.string({ minLength: 1, maxLength: 32 }),
-        fc.string({ minLength: 0, maxLength: 10_000 }), // variable data length
-        (appId, method, rawData) => {
-          const payload = {
-            appId,
-            method,
-            data: { payload: rawData },
-          };
-
-          const serializedSize = Buffer.byteLength(JSON.stringify(payload), 'utf8');
-          const result = validateEAFBridgeMessage(payload, 'verified_session_user');
-
-          if (serializedSize > EAF_MAX_PAYLOAD_BYTES) {
-            // Must strictly reject if byte length exceeds ceiling
-            expect(result.valid).toBe(false);
-            expect(result.error).toMatch(/exceeds 8 KB/i);
-          }
-
-          // Prototype must never be polluted
-          expect(({} as any).polluted).toBeUndefined();
         },
       ),
       { numRuns: 1_000 },

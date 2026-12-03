@@ -14,7 +14,7 @@ Ledger Chat is the only product. This list is regenerated from the files in `app
 | `/join/[code]` | Join a community with an invite code |
 | `/scan` | QR scanner |
 | `/settings`, `/settings/notifications` | Settings |
-| `/studio` | Community app generator |
+| `/studio` | Ledger Studio (AI workspace) |
 | `/docs`, `/docs/[slug]`, `/docs/audits`, `/docs/whitepaper` | Documentation (pages defined in `lib/docs/pages/`) |
 | `/legal/{terms,privacy,cookies,retention,dmca,ownership}`, `/terms`, `/privacy` | Legal pages |
 
@@ -28,4 +28,4 @@ Old links are redirected by `middleware.ts` using `lib/security/retiredRoutes.ts
 - Cron, webhook, admin, public-API (`/api/v1`) and privacy routes are never retired by this audit because they are called from outside the repository.
 - `GET /api/aztec/value-mode` is public and returns only `{ "mode": "open" | "exits-only" }`.
 - A second pass the same day retired 21 more routes with no caller and no planned UI: calls (`/api/call/*`), community invite tokens and token gates, `/api/auth/{me,check-email,kyc-qr-poll,studio,qr-sync-seed}`, `/api/identity/token`, `/api/aztec/{anchor,deploy-token,migrate-identity,sequencer/*}`, `/api/chat/telemetry` and `/api/moderation/status`. The UI uses the community `joinCode`. To bring one back, delete its line in `RETIRED_API_ROUTES` and review its authentication first.
-- The community app routes (`/api/chat/communities/[id]/apps/**`) are used by the UI and stay.
+- The community Apps and Governance routes (`/api/chat/communities/[id]/apps/**`, `/api/chat/communities/[id]/proposals`) were removed on 2026-12-03 and answer 410 at the edge.

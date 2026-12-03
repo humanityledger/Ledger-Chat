@@ -379,6 +379,13 @@ export const RETIRED_API_ROUTES: readonly string[] = [
   '/api/news',
   '/api/mempool',
   '/api/bots',
+  // Removed 2026-12-03 with the community Apps and Governance features: the handlers, their
+  // database use and the sandboxed app frame are gone. Old clients get 410, not a probe-able 404.
+  '/api/chat/communities/[id]/apps',
+  '/api/chat/communities/[id]/apps/[appId]',
+  '/api/chat/communities/[id]/apps/[appId]/frame',
+  '/api/chat/communities/[id]/apps/[appId]/state',
+  '/api/chat/communities/[id]/proposals',
 ];
 
 const PATTERNS = RETIRED_API_ROUTES.map(u => new RegExp("" + toRegex(u)));

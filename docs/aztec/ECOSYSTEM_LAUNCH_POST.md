@@ -15,7 +15,6 @@ A messaging app where private conversations and communities are end-to-end encry
 | Area | What works | Evidence |
 |---|---|---|
 | Communities | Each channel is its own MLS group with every member; owners and admins keep membership in step with the server's member list; members who are online welcome people who joined while no admin was. | `lib/communities/mls.ts`, `lib/xmtp/groups.ts`, `test/unit/xmtp/group-send.test.ts` |
-| Community apps | Members describe a tool and a model writes it, or start from seven templates (poll, sign-up, shared list, scheduling, padel league, expense split, idea board). Apps run in a sandbox with an opaque origin, no network and no frames; their data is per community, written through a narrow bridge. | `lib/community-apps/framePolicy.ts`, `test/unit/security/frame-isolation.test.ts`, `lib/community-apps/templates.ts` |
 | Governance | One member, one vote (For / Against / Abstain), quorum per proposal, roles shown. Votes are rows on our server, not on Aztec. | `app/api/chat/communities/[id]/proposals/route.ts`, `lib/communities/governance.ts` |
 | Wallet | The account pays its own Fee Juice on Alpha. The PrivateFPC route exists in code and is off by default (A-05). | `lib/aztec/fees.ts`, `lib/aztec/private-fees.ts`, `docs/AZTEC_ALIGNMENT_AUDIT.md` |
 | Wallet interop | Ledger Chat's wallet is built in; wallets that speak `@aztec-labs/wallet-sdk` (for example browser extensions) can be discovered from the wallet panel. Discovery connects nothing. | `lib/aztec/wallet/external-sdk.ts` |
