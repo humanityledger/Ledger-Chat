@@ -116,12 +116,12 @@ export const PQ_LAYERS: PqLayer[] = [
   },
   {
     id: 'server',
-    layer: 'Our servers: sessions, stored data and hashes',
+    layer: 'Our servers: sessions, stored secrets and hashes',
     primitives: 'HMAC-SHA-256 session tokens, AES-256-GCM, SHA-256',
     status: 'symmetric',
     owner: 'Ledger Chat',
     today:
-      'Session tokens are signed with HMAC-SHA-256 and secrets at rest use 256-bit symmetric keys. Grover\'s algorithm halves their strength at most, which leaves a large margin.',
+      'Session tokens are signed with HMAC-SHA-256, and the passkey backups we store are AES-256-GCM ciphertext. Grover\'s algorithm halves their strength at most, which leaves a large margin.',
     verified: '`lib/security/verifiedCaller.ts` accepts HS256 only; the passkey backups we store are AES-256-GCM (`lib/aztec/wallet/passkey.ts`).',
   },
   {
