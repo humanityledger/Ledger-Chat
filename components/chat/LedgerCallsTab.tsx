@@ -166,7 +166,9 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myA
       {favoriteContacts.length > 0 && (
         <>
           <SectionLabel>{t("Favourites")}</SectionLabel>
-          <div className="flex gap-4 px-4 pb-2 overflow-x-auto">
+          {/* shrink-0: this row scrolls sideways, so its min-height is 0 and, inside the tab's vertical
+              scroller, a long call list squeezed it to a sliver (3 Dec 2026). */}
+          <div className="flex shrink-0 gap-4 px-4 pt-1 pb-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {favoriteContacts.map(c => (
               <button
                 type="button"
@@ -194,7 +196,12 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myA
       ) : (
         <ul className="px-2">
           {callHistory.map(call => {
-            const label = call.missed ? 'Missed' : call.direction === 'incoming' ? 'Incoming' : 'Outgoing';
+            const video = call.type === 'video';
+            const label = call.missed
+              ? (video ? t("Missed video call") : t("Missed call"))
+              : call.direction === 'incoming'
+                ? (video ? t("Incoming video call") : t("Incoming call"))
+                : (video ? t("Outgoing video call") : t("Outgoing call"));
             const DirIcon = call.missed ? PhoneMissed : call.direction === 'incoming' ? PhoneIncoming : PhoneOutgoing;
             return (
               <li key={call.id}>
@@ -209,7 +216,7 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myA
                       <span className="flex items-center gap-1.5 mt-0.5 text-[13.5px] text-[#727a88] min-w-0">
                         <DirIcon size={13} strokeWidth={2} className={call.missed ? 'text-[#d93036]' : 'text-[#727a88]'} aria-hidden="true" />
                         <span className="truncate">
-                          {label} {call.type === 'video' ? t("video call") : 'call'}
+                          {label}
                           {call.duration ? <span className="tabular-nums">, {formatDuration(call.duration)}</span> : null}
                         </span>
                       </span>
