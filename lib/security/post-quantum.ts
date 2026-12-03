@@ -163,7 +163,8 @@ export const PQ_PHASES: PqPhase[] = [
     when: 'December 2026 to January 2027',
     state: 'in progress',
     items: [
-      'No new feature carries messages or payment details over a classical-only key exchange. The onion relay layer stays without traffic until it uses a hybrid KEM from an externally reviewed library.',
+      'No new feature carries messages or payment details over a classical-only key exchange. The onion relay layer stays without traffic until it uses a hybrid KEM whose implementation has been externally reviewed.',
+      'An ML-KEM-768 implementation written from FIPS 203 is in our repository (lib/crypto/ml-kem), matched against OpenSSL in both directions, including implicit rejection. It protects no data until an external cryptographic review.',
       'Aztec addresses travel only inside end-to-end encrypted conversations, never on public pages or profiles. Explain to each person that a Fee Juice deposit from Ethereum makes the receiving address public there.',
       'Algorithm names are versioned in every format we define, so a key exchange can be replaced without breaking old messages.',
       'XMTP releases that extend post-quantum protection are adopted after review.',
