@@ -36,7 +36,7 @@ The following are explicitly outside the claimed threat model and must not appea
 
 - Metadata privacy of MLS group membership, message timing, or traffic patterns.
 - Resistance to simultaneous compromise of the server and a majority of a user's devices.
-- Quantum resistance of any primitive (post quantum migration is architectural only).
+- Quantum resistance beyond key exchange. Hybrid ML-KEM-768 key exchange protects the connection to ledgerchat.org and XMTP Welcome messages; every other primitive is classical and migrates on the programme in /docs/post-quantum.
 - Availability against a global active network adversary that can partition the network indefinitely.
 - Confidentiality of data that the user deliberately shares outside the protocol (screenshots, external exports).
 

@@ -52,7 +52,7 @@ export const PQ_LAYERS: PqLayer[] = [
     owner: 'Cloudflare',
     today:
       'Browsers that support it agree the connection key with ML-KEM-768 combined with X25519, so recorded traffic to our site cannot be read later with a quantum computer. Older browsers fall back to X25519 alone. The hop from Cloudflare to our servers is not verified and is treated as classical.',
-    verified: 'https://ledgerchat.org/cdn-cgi/trace answered kex=X25519MLKEM768 on 3 Dec 2026 (Chromium 156).',
+    verified: 'The response of `https://ledgerchat.org/cdn-cgi/trace` on 3 December 2026, in Chromium 156, reads `kex=X25519MLKEM768`.',
   },
   {
     id: 'xmtp-welcome',
@@ -62,7 +62,7 @@ export const PQ_LAYERS: PqLayer[] = [
     owner: 'XMTP',
     today:
       'The Welcome message that hands a device the secrets of a conversation is encrypted with X-Wing, a hybrid of ML-KEM-768 and X25519. XMTP describes this as protection against harvest now, decrypt later for conversation content, with limits it documents, for example after a member is removed.',
-    verified: '@xmtp/wasm-bindings 1.6.6 (package-lock.json) contains XWING_MLKEM_768_DRAFT_6 and post_quantum_public_key in its compiled module.',
+    verified: '`@xmtp/wasm-bindings` 1.6.6, pinned in `package-lock.json`: its compiled module contains `XWING_MLKEM_768_DRAFT_6` and `post_quantum_public_key`.',
   },
   {
     id: 'xmtp-rest',
@@ -72,7 +72,7 @@ export const PQ_LAYERS: PqLayer[] = [
     owner: 'XMTP',
     today:
       'Message signatures use Ed25519 and MLS key updates use X25519. XMTP states that its quantum protection does not cover every part of the protocol. Message content itself is sealed with a symmetric cipher.',
-    verified: 'XMTP security documentation (xmtp.org/security, docs.xmtp.org/protocol/security).',
+    verified: 'The XMTP security documentation, which states the limits of its post-quantum protection.',
   },
   {
     id: 'aztec-notes',
@@ -82,7 +82,7 @@ export const PQ_LAYERS: PqLayer[] = [
     owner: 'Aztec',
     today:
       'A private payment is encrypted to the recipient with elliptic-curve keys and posted to the network. Aztec explains that a future attacker needs both the published ephemeral key and the recipient address to read it. Ledger Chat shares Aztec addresses only inside the conversation and never publishes them, but a Fee Juice deposit from Ethereum names the receiving address on Ethereum, as Aztec\'s fee design requires.',
-    verified: 'Aztec, "Post-Quantum Aztec" (15 Oct 2026); lib/payments/address-share.ts; app/api/aztec/account (the server never computes an Aztec address).',
+    verified: 'Aztec, Post-Quantum Aztec (15 October 2026). Addresses are shared only through `lib/payments/address-share.ts`, and the server never computes one (`app/api/aztec/account`).',
   },
   {
     id: 'aztec-proofs',
@@ -92,7 +92,7 @@ export const PQ_LAYERS: PqLayer[] = [
     owner: 'Aztec',
     today:
       'Proofs and account keys on Aztec rely on elliptic curves. Aztec plans to choose a post-quantum signature in March 2027, encryption in July 2027 and a proving system in November 2027, and to finish its migration by the end of 2030.',
-    verified: 'Aztec, "Post-Quantum Aztec" (15 Oct 2026).',
+    verified: 'Aztec, Post-Quantum Aztec (15 October 2026).',
   },
   {
     id: 'ethereum',
@@ -102,7 +102,7 @@ export const PQ_LAYERS: PqLayer[] = [
     owner: 'Ethereum',
     today:
       'Wallet signatures and Ethereum itself are classical. The Ethereum Foundation targets post-quantum protection of the core protocol by 2029.',
-    verified: 'ethereum.org post-quantum roadmap; pq.ethereum.org.',
+    verified: 'The post-quantum roadmap on ethereum.org and pq.ethereum.org.',
   },
   {
     id: 'identity',
@@ -112,7 +112,7 @@ export const PQ_LAYERS: PqLayer[] = [
     owner: 'ZKPassport and browsers',
     today:
       'A ZKPassport proof reveals nothing that a quantum computer could later decrypt, but a future attacker could forge one. Passkeys sign with P-256 and move to post-quantum keys when browsers and authenticators do.',
-    verified: 'lib/zkpassport; WebAuthn Level 3.',
+    verified: 'ZKPassport proofs are UltraHonk over BN254; passkeys sign with P-256 under WebAuthn Level 3.',
   },
   {
     id: 'server',
@@ -122,7 +122,7 @@ export const PQ_LAYERS: PqLayer[] = [
     owner: 'Ledger Chat',
     today:
       'Session tokens are signed with HMAC-SHA-256 and secrets at rest use 256-bit symmetric keys. Grover\'s algorithm halves their strength at most, which leaves a large margin.',
-    verified: 'lib/security/verifiedCaller.ts (HS256 only).',
+    verified: '`lib/security/verifiedCaller.ts` accepts HS256 only; the passkey backups we store are AES-256-GCM (`lib/aztec/wallet/passkey.ts`).',
   },
   {
     id: 'onion',
@@ -132,7 +132,7 @@ export const PQ_LAYERS: PqLayer[] = [
     owner: 'Ledger Chat',
     today:
       'Written but carrying no messages: nothing in the app calls it to send. It must move to a hybrid key exchange before it ever carries traffic.',
-    verified: 'lib/onion/OnionRouter.ts: sendViaOnion has no callers.',
+    verified: '`sendViaOnion` in `lib/onion/OnionRouter.ts` has no callers.',
   },
 ];
 

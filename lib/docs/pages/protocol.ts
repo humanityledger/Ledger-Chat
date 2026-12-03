@@ -85,7 +85,7 @@ export const cryptography: DocPage = {
   title: "Encryption in use",
   summary: "Every cryptographic mechanism in the product, where it applies, and where none applies yet.",
   keywords: ["crypto", "cryptography", "encryption", "keys", "cipher", "mls", "tls", "argon2", "argon2id", "signature", "jwt", "dtls", "srtp", "hmac", "passkey", "prf", "webauthn", "zkpassport", "ecdh"],
-  updated: "2026-11-29",
+  updated: "2026-12-03",
   blocks: [
     {
       t: "p",
@@ -97,9 +97,9 @@ export const cryptography: DocPage = {
       head: ["Protects", "Mechanism", "Notes"],
       strongFirst: true,
       rows: [
-        ["Direct messages", "MLS ([RFC 9420](https://www.rfc-editor.org/rfc/rfc9420)) through XMTP", "Keys are created and kept in your browser, one set per device."],
+        ["Direct messages", "MLS ([RFC 9420](https://www.rfc-editor.org/rfc/rfc9420)) through XMTP", "Keys are created and kept in your browser, one set per device. The Welcome message that hands a device the secrets of a conversation is wrapped with X-Wing, a hybrid of ML-KEM-768 and X25519."],
         ["Calls", "DTLS-SRTP ([RFC 5764](https://www.rfc-editor.org/rfc/rfc5764))", "Negotiated between the two browsers by WebRTC."],
-        ["Every connection", "TLS", "Between your browser and our servers, XMTP and RPC providers."],
+        ["Every connection", "TLS", "Between your browser and our servers, XMTP and RPC providers. To ledgerchat.org, browsers that support it agree the key with hybrid X25519MLKEM768."],
         ["Signing in", "ECDSA signatures on secp256k1, by the key a passkey opens (WebAuthn PRF) or by a wallet", "Over a Sign in with Ethereum message ([EIP-4361](https://eips.ethereum.org/EIPS/eip-4361))."],
         ["Your account key", "HKDF-SHA256 over the output of your passkey's WebAuthn PRF extension, giving a secp256k1 key", "Derived on your device after the biometric check and dropped after use. Older accounts use the key of their Ethereum wallet."],
         ["One person, one account", "A ZKPassport zero knowledge proof, then two HMAC-SHA256 fingerprints under a server secret", "The proof shows that the document is genuine and that the face matched, without revealing the document. The fingerprints let the server refuse a second account and cannot be tested against guesses without the secret."],
@@ -113,6 +113,11 @@ export const cryptography: DocPage = {
         ["Private payments wallet key", "HKDF-SHA256 over an EIP-712 signature by your account key", "Computed in your browser. The derived secret is never sent to our servers."],
         ["Private payments", "Zero knowledge proofs on Aztec, written in Noir", "Aztec Alpha, which settles on Ethereum mainnet, with a cap per payment. No external audit yet; one began on 25 November 2026 and its report is not yet published. See [Private payments on Aztec](/docs/zero-knowledge)."],
       ],
+    },
+    { t: "h2", text: "Post-quantum status", id: "post-quantum" },
+    {
+      t: "p",
+      text: "Two layers already establish keys with hybrid ML-KEM-768 and X25519: the connection to ledgerchat.org and the XMTP Welcome messages. Payments, proofs and signatures remain classical and move with Aztec and Ethereum. The full analysis is in [Post-quantum plan](/docs/post-quantum).",
     },
     { t: "h2", text: "Where encryption does not apply yet" },
     {
