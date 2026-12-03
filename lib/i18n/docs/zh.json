@@ -2518,7 +2518,6 @@
  "UltraHonk proofs over BN254, document chip signatures, WebAuthn P-256": "基于 BN254 的 UltraHonk 证明，证件芯片签名，WebAuthn P-256",
  "Our servers: sessions, stored data and hashes": "我们的服务器：会话、存储的数据和哈希",
  "HMAC-SHA-256 session tokens, AES-256-GCM, SHA-256": "HMAC-SHA-256 会话令牌，AES-256-GCM，SHA-256",
- "**Not affected** (symmetric)": "**不受影响**（对称）",
  "Onion relay layer (experimental)": "洋葱中继层（实验性）",
  "ECDH P-256, HKDF-SHA-256, AES-256-GCM": "ECDH P-256，HKDF-SHA-256，AES-256-GCM",
  "**Connection to ledgerchat.org.** Browsers that support it agree the connection key with ML-KEM-768 combined with X25519, so recorded traffic to our site cannot be read later with a quantum computer. Older browsers fall back to X25519 alone. The hop from Cloudflare to our servers is not verified and is treated as classical.": "**与 ledgerchat.org 的连接。** 支持的浏览器会用 ML-KEM-768 与 X25519 组合来协商连接密钥，因此记录下的访问我们网站的流量今后无法用量子计算机读取。较旧的浏览器只使用 X25519。从 Cloudflare 到我们服务器的这一段未经验证，按经典算法对待。",
@@ -2569,5 +2568,7 @@
  "**Security.** A post-quantum plan, published: every layer of Ledger Chat listed with the cryptography it uses, which parts already agree keys with hybrid ML-KEM-768 (the connection to our site and the secrets of every conversation) and how payments, proofs and signatures move with Aztec and Ethereum. See Post-quantum plan.": "**安全。** 发布了后量子计划：列出 Ledger Chat 的每一层及其使用的密码学、哪些部分已经用混合 ML-KEM-768 协商密钥（与我们网站的连接和每个会话的密钥），以及支付、证明和签名如何随 Aztec 和 Ethereum 迁移。参见后量子计划。",
  "**Fixed.** Creating your private account no longer stops with \"Response has not returned OK status\" when a part of the wallet fails to download: it is fetched again, and if it still fails the message says what to do. Your Fee Juice deposits stay waiting for your account.": "**已修复。** 当钱包的某个部分下载失败时，创建私密账户不再停在 \"Response has not returned OK status\"：系统会重新下载，如果仍然失败，提示会说明该怎么做。你的 Fee Juice 存款仍在等待你的账户。",
  "No new feature carries messages or payment details over a classical-only key exchange. The onion relay layer stays without traffic until it uses a hybrid KEM whose implementation has been externally reviewed.": "任何新功能都不会通过纯经典的密钥交换传输消息或支付信息。洋葱中继层在使用其实现经过外部审查的混合 KEM 之前，不承载任何流量。",
- "An ML-KEM-768 implementation written from FIPS 203 is in our repository (lib/crypto/ml-kem), matched against OpenSSL in both directions, including implicit rejection. It protects no data until an external cryptographic review.": "我们的仓库包含一个依据 FIPS 203 编写的 ML-KEM-768 实现（lib/crypto/ml-kem），已与 OpenSSL 进行双向比对，包括隐式拒绝。在外部密码学审查之前，它不保护任何数据。"
+ "An ML-KEM-768 implementation written from FIPS 203 is in our repository (lib/crypto/ml-kem), matched against OpenSSL in both directions, including implicit rejection. It protects no data until an external cryptographic review.": "我们的仓库包含一个依据 FIPS 203 编写的 ML-KEM-768 实现（lib/crypto/ml-kem），已与 OpenSSL 进行双向比对，包括隐式拒绝。在外部密码学审查之前，它不保护任何数据。",
+ "Symmetric, wide margin against a quantum computer": "对称算法，面对量子计算机仍有充足余量",
+ "ZKPassport and browsers": "ZKPassport 和浏览器"
 }

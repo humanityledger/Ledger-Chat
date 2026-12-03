@@ -7,7 +7,7 @@ import { PQ_INVENTORY_DATE, PQ_LAYERS, PQ_PHASES, type PqStatus } from "@/lib/se
 
 const STATUS_TEXT: Record<PqStatus, string> = {
   hybrid: "**Hybrid post-quantum**",
-  symmetric: "**Not affected** (symmetric)",
+  symmetric: "Symmetric, wide margin against a quantum computer",
   "classical-harvestable": "Classical, open to harvest now, decrypt later",
   "classical-forgery": "Classical, forgeable once a quantum computer exists",
 };
