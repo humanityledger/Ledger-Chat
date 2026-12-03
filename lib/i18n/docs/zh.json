@@ -2539,7 +2539,6 @@
  "Every public page, document and comment brought in line with this inventory. A test in CI refuses any claim that overstates our quantum protection.": "每个公开页面、文档和注释都已与本清单保持一致。CI 中的一项测试会拒绝任何夸大我们量子保护的说法。",
  "Phase 1: close what is in our hands": "第 1 阶段：完成我们能掌控的部分",
  "**December 2026 to January 2027.** Status: in progress.": "**2026 年 12 月至 2027 年 1 月。** 状态：进行中。",
- "No new feature carries messages or payment details over a classical-only key exchange. The onion relay layer stays without traffic until it uses a hybrid KEM from an externally reviewed library.": "任何新功能都不会通过纯经典的密钥交换传输消息或支付信息。洋葱中继层在使用来自经过外部审查的库的混合 KEM 之前，不承载任何流量。",
  "Aztec addresses travel only inside end-to-end encrypted conversations, never on public pages or profiles. Explain to each person that a Fee Juice deposit from Ethereum makes the receiving address public there.": "Aztec 地址只在端到端加密的会话中传递，从不出现在公开页面或个人资料中。向每个人说明，从 Ethereum 进行的 Fee Juice 存款会让接收地址在那里公开。",
  "Algorithm names are versioned in every format we define, so a key exchange can be replaced without breaking old messages.": "在我们定义的每种格式中为算法名称标注版本，这样可以替换密钥交换而不破坏旧消息。",
  "XMTP releases that extend post-quantum protection are adopted after review.": "扩展后量子保护的 XMTP 版本经审查后采用。",
@@ -2568,5 +2567,7 @@
  "[NIST FIPS 203: ML-KEM](https://csrc.nist.gov/pubs/fips/203/final)": "[NIST FIPS 203: ML-KEM](https://csrc.nist.gov/pubs/fips/203/final)",
  "3 December 2026": "2026 年 12 月 3 日",
  "**Security.** A post-quantum plan, published: every layer of Ledger Chat listed with the cryptography it uses, which parts already agree keys with hybrid ML-KEM-768 (the connection to our site and the secrets of every conversation) and how payments, proofs and signatures move with Aztec and Ethereum. See Post-quantum plan.": "**安全。** 发布了后量子计划：列出 Ledger Chat 的每一层及其使用的密码学、哪些部分已经用混合 ML-KEM-768 协商密钥（与我们网站的连接和每个会话的密钥），以及支付、证明和签名如何随 Aztec 和 Ethereum 迁移。参见后量子计划。",
- "**Fixed.** Creating your private account no longer stops with \"Response has not returned OK status\" when a part of the wallet fails to download: it is fetched again, and if it still fails the message says what to do. Your Fee Juice deposits stay waiting for your account.": "**已修复。** 当钱包的某个部分下载失败时，创建私密账户不再停在 \"Response has not returned OK status\"：系统会重新下载，如果仍然失败，提示会说明该怎么做。你的 Fee Juice 存款仍在等待你的账户。"
+ "**Fixed.** Creating your private account no longer stops with \"Response has not returned OK status\" when a part of the wallet fails to download: it is fetched again, and if it still fails the message says what to do. Your Fee Juice deposits stay waiting for your account.": "**已修复。** 当钱包的某个部分下载失败时，创建私密账户不再停在 \"Response has not returned OK status\"：系统会重新下载，如果仍然失败，提示会说明该怎么做。你的 Fee Juice 存款仍在等待你的账户。",
+ "No new feature carries messages or payment details over a classical-only key exchange. The onion relay layer stays without traffic until it uses a hybrid KEM whose implementation has been externally reviewed.": "任何新功能都不会通过纯经典的密钥交换传输消息或支付信息。洋葱中继层在使用其实现经过外部审查的混合 KEM 之前，不承载任何流量。",
+ "An ML-KEM-768 implementation written from FIPS 203 is in our repository (lib/crypto/ml-kem), matched against OpenSSL in both directions, including implicit rejection. It protects no data until an external cryptographic review.": "我们的仓库包含一个依据 FIPS 203 编写的 ML-KEM-768 实现（lib/crypto/ml-kem），已与 OpenSSL 进行双向比对，包括隐式拒绝。在外部密码学审查之前，它不保护任何数据。"
 }
