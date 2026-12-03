@@ -5692,5 +5692,9 @@
  "Missed video call": "Videollamada perdida",
  "Outgoing video call": "Videollamada saliente",
  "Connect on Ledger Chat": "Conecta en Ledger Chat",
- "A secure, cryptographically verified community on Ledger Chat.": "Una comunidad segura y verificada criptográficamente en Ledger Chat."
+ "A secure, cryptographically verified community on Ledger Chat.": "Una comunidad segura y verificada criptográficamente en Ledger Chat.",
+ "New posts": "Mensajes nuevos",
+ "Go to the latest post": "Ir al último mensaje",
+ "{count} new posts. Go to the latest post": "{count} mensajes nuevos. Ir al último",
+ "{count} new posts below": "{count} mensajes nuevos abajo"
 }

@@ -5692,5 +5692,9 @@
  "Missed video call": "Пропущенный видеозвонок",
  "Outgoing video call": "Исходящий видеозвонок",
  "Connect on Ledger Chat": "Связаться в Ledger Chat",
- "A secure, cryptographically verified community on Ledger Chat.": "Безопасное сообщество с криптографической проверкой в Ledger Chat."
+ "A secure, cryptographically verified community on Ledger Chat.": "Безопасное сообщество с криптографической проверкой в Ledger Chat.",
+ "New posts": "Новые посты",
+ "Go to the latest post": "К последнему посту",
+ "{count} new posts. Go to the latest post": "Новых постов: {count}. К последнему посту",
+ "{count} new posts below": "Ниже новых постов: {count}"
 }

@@ -34,7 +34,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { BarChart3, BookOpen, Copy, CornerUpRight, Forward, Images, MessageCircle, Mic, Paperclip, Pin, Search, SmilePlus, Square, Users, Wallet, X } from 'lucide-react';
+import { ArrowDown, BarChart3, BookOpen, Copy, CornerUpRight, Forward, Images, MessageCircle, Mic, Paperclip, Pin, Search, SmilePlus, Square, Users, Wallet, X } from 'lucide-react';
 import { QUICK_REACTIONS, encodeReaction, encodeReply, encodeUnreact, plainSnippet, searchPosts, tallyReactions, unwrap } from '@/lib/communities/interactions';
 import { recordTiming } from '@/lib/perf/client-timings';
 import { CommunityMediaSheet } from '@/components/communities/CommunityMediaSheet';
@@ -55,6 +55,7 @@ import { syncBucket } from '@/lib/sync/telemetry-codes';
 import { askFailureOf, joinAnswer, joinStatus, JOIN_HINT_MS, type AnswerReport, type AskFailure } from '@/lib/communities/join-status';
 import { GROUP_NOT_REACHABLE, resolveGroupForClient } from '@/lib/xmtp/groups';
 import { useT } from '@/lib/i18n/client';
+import { channelKey, firstUnreadId, isNearBottom, loadDraft, newestTime, onNewPosts, readLastRead, saveDraft, writeLastRead } from '@/lib/communities/reading';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { AVATAR_RADIUS, UserAvatar, isWalletAddress } from '@/components/chat/UserAvatar';
 
@@ -783,10 +784,78 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     return () => clearInterval(t);
   }, [communityId, mlsGroup, communityLoaded, xmtpClient, fetchPosts]);
 
-  // Follow the newest post, and bring a post that just failed into view: its error must be seen.
+  // Reading (lib/communities/reading.ts). The list follows new posts only while you are at the
+  // bottom; reading higher up, they are counted on the "go to the latest" button instead. A channel
+  // opens at the first post you have not seen, under a "New posts" line. A post that just failed
+  // is brought into view: its error must be seen.
+  const chanKey = channelKey(communityId, activeChannelId);
+  const scroller = useRef<HTMLDivElement>(null);
+  const atBottomRef = useRef(true);
+  const [atBottom, setAtBottom] = useState(true);
+  const [newBelow, setNewBelow] = useState(0);
+  const seenIds = useRef<Set<string>>(new Set());
+  const openedKey = useRef('');
+  const lastReadAtOpen = useMemo(() => readLastRead(chanKey), [chanKey]);
+  const firstUnread = useMemo(() => firstUnreadId(posts, lastReadAtOpen, me), [posts, lastReadAtOpen, me]);
+  const markRead = useCallback(() => {
+    if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+    writeLastRead(chanKey, newestTime(posts));
+  }, [chanKey, posts]);
   const lastKey = posts.length ? `${posts[posts.length - 1].id}:${posts[posts.length - 1].state ?? ''}` : '';
   const failedKey = posts.filter((p) => p.state === 'failed').map((p) => p.id).join(',');
-  useEffect(() => { listEnd.current?.scrollIntoView?.({ block: 'end' }); }, [lastKey, failedKey]);
+  useEffect(() => {
+    if (openedKey.current !== chanKey) { openedKey.current = ''; seenIds.current = new Set(); setNewBelow(0); }
+  }, [chanKey]);
+  useEffect(() => {
+    if (!posts.length) return;
+    if (openedKey.current !== chanKey) {
+      // First paint of this channel: open at the first unread post, else at the newest.
+      openedKey.current = chanKey;
+      seenIds.current = new Set(posts.map((p) => p.id));
+      const target = firstUnread && typeof document !== 'undefined' ? document.getElementById(`unread-${chanKey}`) : null;
+      if (target) target.scrollIntoView?.({ block: 'start' });
+      else listEnd.current?.scrollIntoView?.({ block: 'end' });
+      return;
+    }
+    const { follow, newFromOthers } = onNewPosts(posts, seenIds.current, me, atBottomRef.current);
+    if (follow) listEnd.current?.scrollIntoView?.({ block: 'end' });
+    if (newFromOthers) setNewBelow((n) => n + newFromOthers);
+    if (atBottomRef.current) markRead();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastKey, chanKey]);
+  useEffect(() => {
+    const last = failedKey.split(',').filter(Boolean).pop();
+    if (last && typeof document !== 'undefined') document.getElementById(`post-${last}`)?.scrollIntoView?.({ block: 'nearest' });
+  }, [failedKey]);
+  const scrollFrame = useRef(0);
+  const onListScroll = useCallback(() => {
+    if (scrollFrame.current) return;
+    scrollFrame.current = requestAnimationFrame(() => {
+      scrollFrame.current = 0;
+      const el = scroller.current;
+      if (!el) return;
+      const bottom = isNearBottom(el);
+      if (bottom !== atBottomRef.current) { atBottomRef.current = bottom; setAtBottom(bottom); }
+      if (bottom) { setNewBelow(0); markRead(); }
+    });
+  }, [markRead]);
+  useEffect(() => () => { if (scrollFrame.current) cancelAnimationFrame(scrollFrame.current); }, []);
+  const goToLatest = useCallback(() => {
+    listEnd.current?.scrollIntoView?.({ block: 'end', behavior: 'smooth' });
+    setNewBelow(0);
+  }, []);
+
+  // What you were writing, kept per channel on this device (never sent anywhere).
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+  useEffect(() => {
+    setDraft(loadDraft(chanKey));
+    return () => saveDraft(chanKey, draftRef.current);
+  }, [chanKey]);
+  useEffect(() => {
+    const t = setTimeout(() => saveDraft(chanKey, draft), 300);
+    return () => clearTimeout(t);
+  }, [chanKey, draft]);
 
   /** The rule check for what this person is about to send (lib/communities/settings.ts checkPost). */
   const lastOwnPostAt = useMemo(() => {
@@ -1217,7 +1286,8 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
         {tr(mlsGroup ? MLS_VISIBILITY_SENTENCE : readOnly ? LEGACY_VISIBILITY_SENTENCE : VISIBILITY_SENTENCE)}
       </p>
 
-      <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4" aria-live="polite">
+      <div className="relative flex-1 min-h-0 flex flex-col">
+      <div ref={scroller} onScroll={onListScroll} className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain px-4 sm:px-6 py-4" data-testid="community-posts">
         {load === 'loading' && posts.length === 0 && (
           <p className="text-[18px] py-10 text-center" style={{ color: INK_SOFT }} role="status">{tr("Loading the posts…")}</p>
         )}
@@ -1257,11 +1327,18 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
         <ol className="flex flex-col gap-4 max-w-[720px] mx-auto">
           {shownPosts.filter((p) => !spam.has(p.id)).map((p) => {
             const author = authorLabel(p, me, nameFor);
+            const divider = !query.trim() && p.id === firstUnread ? (
+              <li key={`unread-${p.id}`} id={`unread-${chanKey}`} className="flex items-center gap-3 py-1" aria-label={tr("New posts")}>
+                <span className="h-px flex-1 bg-[#d5dae2]" aria-hidden="true" />
+                <span className="text-[15px] font-semibold" style={{ color: INK }}>{tr("New posts")}</span>
+                <span className="h-px flex-1 bg-[#d5dae2]" aria-hidden="true" />
+              </li>
+            ) : null;
             const text = postText(p);
             const heading = p.title && !DEFAULT_TITLE.test(p.title.trim()) ? p.title.trim() : '';
             const when = p.state !== 'sending' && p.state !== 'failed' ? whenLabel(p.createdAt) : '';
             return (
-              <PostItem
+              <React.Fragment key={p.id}>{divider}<PostItem
                 key={p.id}
                 anchor={`post-${p.id}`}
                 failed={p.state === 'failed'}
@@ -1345,12 +1422,28 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                     )}
                   </div>
                 )}
-              </PostItem>
+              </PostItem></React.Fragment>
             );
           })}
         </ol>
         {menu && <ContextMenu at={menu.at} items={menuItems(menu.post)} label={tr("Post actions")} onClose={() => setMenu(null)} />}
         <div ref={listEnd} />
+      </div>
+      {/* Reading higher up: one button back to the newest post, with what arrived meanwhile. */}
+      {!atBottom && posts.length > 0 && (
+        <button
+          type="button"
+          onClick={goToLatest}
+          data-testid="go-to-latest"
+          className="absolute right-4 sm:right-6 bottom-4 z-10 min-w-[48px] h-12 px-3 rounded-full lg-pill flex items-center justify-center gap-1.5 shadow-[0_6px_20px_rgba(16,24,40,0.16)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#15171c]/25"
+          style={{ color: INK }}
+          aria-label={newBelow > 0 ? tr("{count} new posts. Go to the latest post", { count: newBelow }) : tr("Go to the latest post")}
+        >
+          {newBelow > 0 && <span className="min-w-[24px] h-6 px-1.5 rounded-full bg-[#15171c] text-white text-[14px] font-semibold tabular-nums flex items-center justify-center">{newBelow > 99 ? '99+' : newBelow}</span>}
+          <ArrowDown size={22} strokeWidth={2} aria-hidden="true" />
+        </button>
+      )}
+      <p className="sr-only" role="status" aria-live="polite">{newBelow > 0 ? tr("{count} new posts below", { count: newBelow }) : ''}</p>
       </div>
 
       {readOnly ? (
