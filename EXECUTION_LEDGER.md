@@ -151,3 +151,8 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Fee Juice screen: "What you need", "Connect Ethereum wallet", on phones "open in MetaMask / Trust / Coinbase Wallet" (the /fees page in the wallet's own browser, self mode, minimum filled in), "Copy deposit link", and a quiet search for the deposit every 30 s and on return. The minimum is written in; "too much" only with a balance actually read; "Paying from 0x… · Use another wallet".
 - /fees is a public path now (it was behind sign-in, so a contact's wallet app could never open a fee link either).
 - es/de/ru/zh. Tests: add-aztec-funding (7); personhood test updated.
+
+## 3 Dec 2026 (2) — /docs/zkpassport, a technical note on ZKPassport (claude/docs-zkpassport)
+- New page under Protocol: chain of trust (ICAO Doc 9303), the four chained subproofs, the scoped unique identifier, the certificate registry, private face match, the exact query and server checks of Ledger Chat, one person one account (docKey/personKey), storage map, attacks and answers, limits, references.
+- Read from github.com/zkpassport/circuits at 2e0bcec and docs.zkpassport.id (3 Dec 2026). Parameters come from lib/personhood/config.ts; test/unit/docs/zkpassport-page.test.ts checks the rest against lib/personhood/* and the verify route.
+- Five diagrams (four flowcharts, one sequence). es/de/ru/zh for every text and label. States the limits plainly: four fields reach the server for one request; lost or stolen documents are not checked; verifier API fallback; revocation not yet checked inside the proof.

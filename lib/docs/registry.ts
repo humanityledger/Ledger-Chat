@@ -14,6 +14,7 @@ import { overview, quickstart, identity, pin } from "./pages/getting-started";
 import { messaging, routing, communities, calls, payments, devices } from "./pages/ledger-chat";
 import { architecture, cryptography, ecosystem, zeroKnowledge, whitepaper } from "./pages/protocol";
 import { zkHistory } from "./pages/zk-history";
+import { zkpassportPage } from "./pages/zkpassport";
 import { diagramsSystem, diagramsMessaging, diagramsPayments, diagramsSecurity } from "./pages/diagrams";
 import { securityModel, dataInventory, audits, bugBounty } from "./pages/security";
 import { postQuantum } from "./pages/post-quantum";
@@ -28,7 +29,7 @@ import { communityGuidelines } from "./pages/community-guidelines";
 export const NAV: NavGroup[] = [
   { title: "Getting started", pages: [overview, quickstart, identity, pin] },
   { title: "Ledger Chat", pages: [guide, messaging, routing, communities, calls, payments, devices] },
-  { title: "Protocol", pages: [architecture, ecosystem, cryptography, zeroKnowledge, zkHistory, whitepaper] },
+  { title: "Protocol", pages: [architecture, ecosystem, cryptography, zeroKnowledge, zkpassportPage, zkHistory, whitepaper] },
   { title: "Diagrams", pages: [diagramsSystem, diagramsMessaging, diagramsPayments, diagramsSecurity] },
   { title: "Security", pages: [securityModel, dataInventory, postQuantum, audits, bugBounty] },
   { title: "Developers", pages: [developers] },
