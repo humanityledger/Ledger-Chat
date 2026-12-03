@@ -6,7 +6,7 @@
  * the epoch named on the record. If neither is available, it stops.
  * Version 1 still opens, and the card says that its key sits in the message.
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FileText, Lock } from 'lucide-react';
 import {
   legacyPreview,
@@ -35,6 +35,9 @@ export function RecordCard({ message, members, arrive = false }: { message: stri
 
   const [text, setText] = useState<string | null>(null);
   const [fileUrl, setFileUrl] = useState<string | null>(null);
+  // The decrypted file lives behind this object URL: release it when it is replaced or the card
+  // leaves, so the plaintext does not stay in memory until the page closes (perf phase 2).
+  useEffect(() => () => { if (fileUrl) URL.revokeObjectURL(fileUrl); }, [fileUrl]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [handoff, setHandoff] = useState<{ action: 'pay' | 'agreement'; peer: string } | null>(null);
