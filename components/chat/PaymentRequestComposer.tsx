@@ -16,6 +16,7 @@ import { addressAnnouncement } from '@/lib/payments/address-share';
 import { MAX_MEMO, buildPaymentRequest } from '@/lib/payments/payment-message';
 import { REQUEST_VALIDITY, requestDraftProblem } from '@/lib/payments/request-draft';
 import { useT } from '@/lib/i18n/client';
+import { TokenSelectMark } from '@/components/tokens/TokenLogo';
 
 const field = 'w-full h-11 rounded-xl border border-[#e4e7ec] px-3 text-[16px] text-[#15171c] bg-white';
 
@@ -100,9 +101,13 @@ export function PaymentRequestComposer({ peerName, initialAmount, dmPeerInboxId,
           {tr("{value} can pay it privately on {networkLabel}. The payment goes to the address verified in this chat.", { value: peerName || tr("This person"), networkLabel: tr(networkLabel()) })}</p>
         <label className="block text-[13px] text-[#4a505c]">
           {tr("Token")}
-          <select className={`${field} mt-1`} value={key} onChange={(e) => setKey(e.target.value as TokenKey)} disabled={!tokens.length || sending}>
-            {tokens.map((t) => <option key={t.key} value={t.key}>{alpha ? t.symbol : tr("{symbol} (test)", { symbol: t.symbol })}</option>)}
-          </select>
+          <span className="block mt-1">
+            <TokenSelectMark symbol={token?.symbol}>
+              <select className={field} value={key} onChange={(e) => setKey(e.target.value as TokenKey)} disabled={!tokens.length || sending}>
+                {tokens.map((t) => <option key={t.key} value={t.key}>{alpha ? t.symbol : tr("{symbol} (test)", { symbol: t.symbol })}</option>)}
+              </select>
+            </TokenSelectMark>
+          </span>
         </label>
         <label className="block text-[13px] text-[#4a505c]">
           {tr("Amount")}

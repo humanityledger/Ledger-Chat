@@ -555,7 +555,7 @@ function BalanceLeg({
   return (
     <div className="rounded-[20px] bg-[#f7f8fa] px-4 py-3.5 flex items-center gap-3">
       <span className="relative shrink-0">
-        <TokenMark symbol={symbol} size={38} />
+        <TokenMark symbol={symbol} size={38} bare />
         <span className="absolute -right-1 -bottom-1 w-[18px] h-[18px] rounded-full bg-white border border-[#e4e7ec] flex items-center justify-center [&>svg]:w-[11px] [&>svg]:h-[11px]" style={{ color: INK }}>
           {icon}
         </span>
