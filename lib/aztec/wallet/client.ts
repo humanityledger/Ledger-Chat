@@ -161,6 +161,8 @@ interface Sdk {
 }
 
 async function loadSdk(): Promise<Sdk> {
+  // Before any SDK module fetches its WebAssembly (Noir's ACVM and ABI): a bad answer is fetched again.
+  (await import('@/lib/aztec/wasm-guard')).installWasmGuard();
   const [fields, addresses, node, contracts, fee, account, fpc, token, wallets, utils, messaging, crypto] = await Promise.all([
     import('@aztec-labs/aztec.js/fields'),
     import('@aztec-labs/aztec.js/addresses'),
@@ -1885,6 +1887,11 @@ export function humanError(err: any): string {
   if (/tx dropped|invalid tx|transaction .*rejected|rejected by (the )?node|reverted/i.test(msg)) return 'The Aztec node rejected the transaction. Nothing changed. Try again in a minute.';
   if (/Balance too low|not enough|insufficient/i.test(msg)) return 'Your balance is too low for this amount.';
   if (/timeout/i.test(msg)) return 'The network took too long to confirm. It may still go through; check again in a minute.';
+  // A .wasm file of the wallet came back with an error status, even after wasm-guard.ts fetched it
+  // again (WebKit: "Response has not returned OK status"; Chromium: "HTTP status code is not ok").
+  if (/WasmDownloadError|could not be downloaded \(|Response has not returned OK status|HTTP status code is not ok|HTTP status of the response is not ok/i.test(msg)) {
+    return 'Part of the private wallet could not be downloaded. Reload the page, then tap Try again. Nothing was sent, and your Fee Juice deposits stay waiting for your account.';
+  }
   // A page loaded before a deploy asks for code chunks of the old build, which no longer exist.
   if (/dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk [\w-]+ failed|error loading dynamically imported/i.test(msg)) {
     return 'Ledger Chat was updated while this page was open. Reload the page, then open the wallet again. Nothing was sent.';
