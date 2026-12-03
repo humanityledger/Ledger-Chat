@@ -388,7 +388,9 @@ export const parseMessageText = (text: string, isMe: boolean) => {
 import { playReceiveSound } from '../../lib/utils/sounds';
 import { MessageBubble } from '../chat/MessageBubble';
 import { PinPrompt } from '@/components/chat/pin/PinPrompt';
-import { IncomingCallScreen, OutgoingCallScreen, AudioCallStage, CallControls, CallClock } from '@/components/chat/call/CallScreens';
+import { IncomingCallScreen, OutgoingCallScreen, AudioCallStage, CallClock } from '@/components/chat/call/CallScreens';
+import { CallDock, CallMoreSheet, SelfView, SelfViewOff, SignalOrb, FloatingReactions, AnimatePresence as CallPresence, useAutoHide, orbClass, chromeClass, hiddenTopClass, type Corner, type FloatingReaction, type MoreRow } from '@/components/chat/call/CallChrome';
+import { CALL_REACTION_GAP_MS, callReactionSignal, parseCallReaction } from '@/lib/calls/reactions';
 import { callConstraints, callVideo, CALL_AUDIO, tuneOpusSdp, tuneSenders, loadIceConfig, pickPeerServer } from '@/lib/calls/media';
 import { adoptOptimistic, confirmOptimistic, createSendQueue, failOptimistic, insertOptimistic, newOptimisticId, optimisticMessage, reconcileIncomingBatch, reconcileIncomingMessage, renderKey, strongerStatus } from '@/lib/chat/optimistic-send';
 import { callMetricsDetail, callMetricsLabel, finishCallMetrics, markFirstAudio, markSetup, routeFromStats, sampleHeap, startCallMetrics, type CallMetrics, type CallRoute } from '@/lib/calls/metrics';
@@ -410,6 +412,7 @@ function attachVideo(el: HTMLVideoElement | null, stream: MediaStream | null) {
   if (stream && el.paused) el.play().catch(() => {});
 }
 import { Archive, ArchiveRestore, ChevronLeft, ChevronUp, ChevronDown, MessageSquare, Plus, ArrowUp, WifiOff, Pin, Check, ScanQrCode, Camera, FileText, Sticker, ListChecks, CreditCard, Receipt, Waves, Navigation, Timer, Info, LoaderCircle, Minimize2, Mail, ShieldCheck, Reply, Forward, Pencil, Flag, MessagesSquare, Globe } from 'lucide-react';
+import { MonitorUp, SwitchCamera } from 'lucide-react';
 import { Sparkles as StudioIcon, MoreHorizontal, SquarePen, Palette, BellOff, Keyboard, CalendarClock, CalendarPlus, CircleDot, CheckCheck, PinOff, QrCode, AtSign, BookOpen } from 'lucide-react';
 import { MEETING_JOIN_EVENT, MEETINGS_EVENT, loadMeetings, meetingPreview, parseMeeting, rememberMeeting, upcomingMeetings, type StoredMeeting } from '@/lib/chat/meeting';
 import { SCHEDULED_EVENT, addScheduled, describeSendTime, dueScheduled, loadScheduled, markAttempt, removeScheduled, scheduleTimeError, scheduledForPeer, type ScheduledMessage } from '@/lib/chat/scheduled';
@@ -1428,6 +1431,20 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const [activeCamera, setActiveCamera] = useState<'user'|'environment'>('user');
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [showCallSettings, setShowCallSettings] = useState(false);
+  // In-call chrome (components/chat/call/CallChrome.tsx): the self view's corner, a swap of the two
+  // pictures, the "More" sheet and the reactions floating up.
+  const [callSwapped, setCallSwapped] = useState(false);
+  const [pipCorner, setPipCorner] = useState<Corner>('tr');
+  const [callMoreOpen, setCallMoreOpen] = useState(false);
+  const [callReactions, setCallReactions] = useState<FloatingReaction[]>([]);
+  const reactionSeqRef = useRef(0);
+  const lastReactionAtRef = useRef(0);
+  const pushCallReaction = useCallback((emoji: string, theirs: boolean) => {
+    const id = ++reactionSeqRef.current;
+    setCallReactions((r) => [...r.slice(-11), { id, emoji, theirs }]);
+    setTimeout(() => setCallReactions((r) => r.filter((x) => x.id !== id)), 2800);
+  }, []);
+  const pushCallReactionRef = useRef(pushCallReaction); pushCallReactionRef.current = pushCallReaction;
   const [voiceIsolation, setVoiceIsolation] = useState(true);
   const [dataSaver, setDataSaver] = useState(false);
   const [showE2EE, setShowE2EE] = useState(false);
@@ -3148,6 +3165,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
     // ── CALL_DECLINE: Callee declined ─────────────────────────────────────────
     const fromCallPeer = !callPeerAddrRef.current || String(activePeerRef.current || '').toLowerCase() === callPeerAddrRef.current.toLowerCase();
+
+    // ── A reaction during the call (lib/calls/reactions.ts): drawn only from the person on the call.
+    const reaction = parseCallReaction(content);
+    if (reaction) {
+      processedSignalIds.current.add(lastMsg.id);
+      if ((callStateRef.current === 'active' || callStateRef.current === 'connecting') && fromCallPeer) pushCallReactionRef.current(reaction, true);
+    }
     if (content === '__CALL_DECLINE__') {
       processedSignalIds.current.add(lastMsg.id);
       console.log('[Ledger Chat:Signal] Decline received');
@@ -3396,6 +3420,24 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   }, [remoteStream]);
   const remoteHasVideo = remoteVideoLive || !!remoteStream?.getVideoTracks().some((t) => t.readyState === 'live');
   const localHasVideo = !!localStream?.getVideoTracks().some((t) => t.readyState === 'live');
+  // The other person's camera fills the screen; the call's chrome then hides after a few seconds
+  // without a touch and comes back on a tap (CallChrome.useAutoHide).
+  const remoteVideoOn = callType === 'video' && remoteHasVideo && (callState === 'active' || remoteVideoLive);
+  const callChrome = useAutoHide(remoteVideoOn && callState === 'active', 4500, callMoreOpen || showCallSettings);
+  // The two pictures swap only while both are cameras.
+  const callViewsSwapped = callSwapped && remoteVideoOn && localHasVideo && !isCamOff;
+  const sendCallReaction = useCallback((emoji: string) => {
+    const now = Date.now();
+    if (now - lastReactionAtRef.current < CALL_REACTION_GAP_MS) return;
+    const signal = callReactionSignal(emoji);
+    if (!signal) return;
+    lastReactionAtRef.current = now;
+    pushCallReaction(emoji, false);
+    executeSendRef.current?.(signal, { to: callPeerAddrRef.current || undefined }).catch(() => {});
+  }, [pushCallReaction]);
+  // The audio outputs are listed once the call is up, so the dock can offer the key only where it works.
+  useEffect(() => { if (callState === 'active' && canPickOutput) void loadAudioOutputs(); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [callState]);
   const stopReconnectRef = useRef<() => void>(() => {});
   stopReconnectRef.current = () => {
     const r = reconnectRef.current;
@@ -3524,6 +3566,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     setIsMicMuted(false);
     setIsCamOff(false);
     setIsCallMinimized(false); // [AUDIT FIX] Always reset minimized state so next call starts full-screen
+    setCallSwapped(false); setCallMoreOpen(false); setCallReactions([]);
     setIsScreenSharing(false); // [AUDIT FIX] Reset screen sharing state
     setNetworkQuality('good'); // [AUDIT FIX] Reset network quality indicator
     isCallerRef.current = false;
@@ -10037,13 +10080,22 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           // neither face until that chat was opened.
           <div data-testid="call-screen" className={`fixed inset-0 w-full h-full flex flex-col ${callType === 'video' && callState === 'active' ? 'bg-[#0f1115]' : 'lg-recessed'}`} style={{ zIndex: 200000, touchAction: 'none' }}>
 
-            {/* Background: the other person's video, or their name and picture for a voice call */}
-            <div className="absolute inset-0">
-              {callType === 'video' && remoteHasVideo && (callState === 'active' || remoteVideoLive) ? (
-                <video
-                  ref={el => attachVideo(el, remoteStream)}
-                  autoPlay playsInline muted className="w-full h-full object-cover"
-                />
+            {/* Background: the other person's video (or, swapped, your own), or their name and picture
+                for a voice call. A tap on a video shows or hides the call's chrome. */}
+            <div className="absolute inset-0" onClick={remoteVideoOn ? callChrome.toggle : undefined}>
+              {remoteVideoOn ? (
+                callViewsSwapped ? (
+                  <video
+                    ref={el => attachVideo(el, localStream)}
+                    autoPlay playsInline muted className="w-full h-full object-cover"
+                    style={activeCamera === 'user' ? { transform: 'scaleX(-1)' } : undefined}
+                  />
+                ) : (
+                  <video
+                    ref={el => attachVideo(el, remoteStream)}
+                    autoPlay playsInline muted className="w-full h-full object-cover"
+                  />
+                )
               ) : (
                 <AudioCallStage
                   peerName={callPeer ? getDisplayName(callPeer) : 'Unknown'}
@@ -10075,70 +10127,69 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               </div>
             )}
 
-            {/* Your own camera, small and movable */}
+            {/* The small picture: your camera (or, swapped, theirs). Drag it to any corner; tap to swap. */}
             {callType === 'video' && (
-              <motion.div
-                drag
-                dragConstraints={{ top: 60, left: 20, right: 20, bottom: 120 }}
-                initial={{ x: 0, y: 0 }}
-                className="absolute top-[84px] right-4 z-20 cursor-grab active:cursor-grabbing"
+              <SelfView
+                corner={pipCorner}
+                onCorner={setPipCorner}
+                onTap={remoteVideoOn && localHasVideo && !isCamOff ? () => setCallSwapped((v) => !v) : undefined}
+                onSwitchCamera={!callViewsSwapped && localHasVideo && !isCamOff ? switchCamera : undefined}
+                label={callViewsSwapped ? tr("{value}'s camera. Tap to swap, drag to move", { value: callPeer ? getDisplayName(callPeer) : tr("Your contact") }) : tr("Your camera. Tap to swap, drag to move")}
               >
-                {!isCamOff && localHasVideo ? (
-                  <div className="w-28 h-40 md:w-36 md:h-52 rounded-2xl overflow-hidden ring-1 ring-white/30 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.6)] bg-[#15171c]">
-                    <video
-                      ref={el => attachVideo(el, localStream)}
-                      autoPlay playsInline muted className="w-full h-full object-cover"
-                      style={activeCamera === 'user' ? { transform: 'scaleX(-1)' } : undefined}
-                    />
-                  </div>
-                ) : (
-                  <div className="w-28 h-40 md:w-36 md:h-52 rounded-2xl bg-[#15171c] ring-1 ring-white/15 flex flex-col items-center justify-center gap-2 text-white/70">
-                    <VideoOff size={22} strokeWidth={1.8} aria-hidden="true" />
-                    <span className="text-[12px]">{tr("Camera off")}</span>
-                  </div>
-                )}
-              </motion.div>
+                {callViewsSwapped ? (
+                  <video
+                    ref={el => attachVideo(el, remoteStream)}
+                    autoPlay playsInline muted
+                  />
+                ) : !isCamOff && localHasVideo ? (
+                  <video
+                    ref={el => attachVideo(el, localStream)}
+                    autoPlay playsInline muted
+                    style={activeCamera === 'user' ? { transform: 'scaleX(-1)' } : undefined}
+                  />
+                ) : <SelfViewOff />}
+              </SelfView>
             )}
 
             {/* Video needs a soft shade behind the top bar and controls to stay readable */}
-            {callType === 'video' && remoteStream && callState === 'active' && (
+            {remoteVideoOn && remoteStream && callState === 'active' && (
               <>
-                <div className="absolute top-0 inset-x-0 h-32 bg-gradient-to-b from-black/50 to-transparent pointer-events-none z-20" />
-                <div className="absolute bottom-0 inset-x-0 h-44 bg-gradient-to-t from-black/55 to-transparent pointer-events-none z-20" />
+                <div className={`absolute top-0 inset-x-0 h-36 bg-gradient-to-b from-black/45 to-transparent pointer-events-none z-20 transition-opacity duration-300 ${callChrome.shown ? '' : 'opacity-0'}`} />
+                <div className={`absolute bottom-0 inset-x-0 h-48 bg-gradient-to-t from-black/50 to-transparent pointer-events-none z-20 transition-opacity duration-300 ${callChrome.shown ? '' : 'opacity-0'}`} />
               </>
             )}
 
-            {/* Top bar */}
+            {/* Top bar: minimise, who and how long, the connection */}
             {(() => {
-              const dark = callType === 'video' && !!remoteStream && callState === 'active';
-              const btn = dark
-                ? 'icon-btn lg-smoke w-11 h-11 flex items-center justify-center rounded-full text-white transition'
-                : 'icon-btn lg-orb w-11 h-11 flex items-center justify-center rounded-full text-[#15171c] transition';
+              const tone = remoteVideoOn && !!remoteStream ? 'dark' : 'light';
               return (
-                <div className="absolute top-0 inset-x-0 z-30 flex items-start justify-between px-4 sm:px-6" style={{ paddingTop: 'max(16px, env(safe-area-inset-top, 16px))' }}>
-                  <button type="button" onClick={() => setIsCallMinimized(true)} className={btn} aria-label={tr("Minimise call")} title={tr("Minimise")}>
-                    <Minimize2 size={18} strokeWidth={1.9} />
+                <div className={`absolute top-0 inset-x-0 z-30 flex items-start justify-between px-4 sm:px-6 ${chromeClass} ${callChrome.shown ? '' : hiddenTopClass}`} style={{ paddingTop: 'max(16px, env(safe-area-inset-top, 16px))' }}>
+                  <button type="button" onClick={() => { setCallMoreOpen(false); setIsCallMinimized(true); }} className={orbClass(tone)} aria-label={tr("Minimise call")} title={tr("Minimise")}>
+                    <Minimize2 size={20} strokeWidth={2} />
                   </button>
 
-                  <div className="flex flex-col items-center text-center min-w-0 px-3">
-                    <span className={`inline-flex items-center gap-1.5 text-[13px] ${dark ? 'text-white/85' : 'text-[#727a88]'}`}>
-                      <Lock size={12} strokeWidth={2} aria-hidden="true" />
-                      {tr("Encrypted call")}
-                    </span>
-                    {dark && (
+                  <div className="flex flex-col items-center text-center min-w-0 px-3 pt-0.5">
+                    {tone === 'dark' ? (
                       <>
-                        <p className="text-white text-[17px] font-semibold tracking-[-0.01em] mt-1 max-w-[60vw] flex items-center gap-1.5 min-w-0">
+                        <p className="text-white text-[19px] font-semibold tracking-[-0.015em] max-w-[56vw] flex items-center gap-1.5 min-w-0 [text-shadow:0_1px_8px_rgba(0,0,0,0.35)]">
                           <span className="truncate">{callPeer ? getDisplayName(callPeer) : tr("Unknown")}</span>
-                          {callPeer && typeof verifiedNameOf(callPeer) === 'string' ? <GoldTick size={17} /> : null}
+                          {callPeer && typeof verifiedNameOf(callPeer) === 'string' ? <GoldTick size={18} /> : null}
                         </p>
-                        <p className="text-white/80 text-[14px] tabular-nums"><CallClock startedAt={callStartedAt} /></p>
+                        <p className="text-white/85 text-[15px] tabular-nums [text-shadow:0_1px_8px_rgba(0,0,0,0.35)]"><CallClock startedAt={callStartedAt} /></p>
                       </>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 text-[13px] text-[#727a88] mt-3.5">
+                        <Lock size={12} strokeWidth={2} aria-hidden="true" />
+                        {tr("Encrypted call")}
+                      </span>
                     )}
                   </div>
 
-                  <button type="button" onClick={() => { void loadAudioOutputs(); setShowCallSettings(true); }} className={btn} aria-label={tr("Call settings")} title={tr("Call settings")}>
-                    <Settings size={18} strokeWidth={1.9} />
-                  </button>
+                  <SignalOrb
+                    tone={tone}
+                    quality={callReconnecting ? 'disconnected' : networkQuality}
+                    onClick={() => toast(tr("Encrypted in transit, device to device (DTLS-SRTP)"))}
+                  />
                 </div>
               );
             })()}
@@ -10175,23 +10226,58 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               </button>
             )}
 
-            {/* Controls */}
-            <div className="absolute bottom-0 inset-x-0 z-30 flex justify-center" style={{ paddingBottom: 'max(32px, env(safe-area-inset-bottom, 32px))' }}>
-              <CallControls
-                tone={callType === 'video' && remoteHasVideo ? 'dark' : 'light'}
-                isVideo={callType === 'video'}
-                micMuted={isMicMuted}
-                cameraOff={isCamOff || !localHasVideo}
-                screenSharing={isScreenSharing}
-                onSwitchCamera={localHasVideo ? switchCamera : undefined}
-                // Shown only where the browser can capture the screen (computers: Chrome, Edge,
-                // Firefox, Safari). Phone browsers give web pages no way to do it.
-                onScreenShare={canShareScreen && !isMobile ? toggleScreenShare : undefined}
-                onToggleCamera={toggleCamera}
-                onToggleMic={toggleMic}
-                onEnd={endCall}
-              />
+            {/* Reactions floating up, yours and theirs */}
+            <FloatingReactions items={callReactions} />
+
+            {/* The dock */}
+            <div className="absolute bottom-0 inset-x-0 z-[46] flex justify-center pointer-events-none" style={{ paddingBottom: 'max(32px, env(safe-area-inset-bottom, 32px))' }}>
+              <div className="pointer-events-auto">
+                <CallDock
+                  tone={remoteVideoOn ? 'dark' : 'light'}
+                  isVideo={callType === 'video'}
+                  micMuted={isMicMuted}
+                  cameraOff={isCamOff || !localHasVideo}
+                  hidden={!callChrome.shown}
+                  moreOpen={callMoreOpen}
+                  onMore={() => { setCallMoreOpen((v) => !v); callChrome.wake(); }}
+                  // Only where a page can choose the output (setSinkId) and there is more than one.
+                  onAudioOutput={canPickOutput && audioOutputs.length > 1 ? () => { setCallMoreOpen(false); setShowCallSettings(true); } : undefined}
+                  onToggleCamera={toggleCamera}
+                  onToggleMic={toggleMic}
+                  onEnd={endCall}
+                />
+              </div>
             </div>
+
+            <CallPresence>
+              {callMoreOpen && (() => {
+                const rows: MoreRow[] = [
+                  // Only where the browser can capture the screen (computers). Phone browsers cannot.
+                  ...(canShareScreen && !isMobile ? [{ key: 'share', icon: <MonitorUp size={22} strokeWidth={1.9} />, title: isScreenSharing ? tr("Stop sharing") : tr("Share screen"), onClick: () => { setCallMoreOpen(false); void toggleScreenShare(); } }] : []),
+                  ...(callType === 'video' && localHasVideo && !isCamOff ? [{ key: 'flip', icon: <SwitchCamera size={22} strokeWidth={1.9} />, title: tr("Switch camera"), onClick: () => { setCallMoreOpen(false); void switchCamera(); } }] : []),
+                  { key: 'message', icon: <MessageSquare size={22} strokeWidth={1.9} />, title: tr("Send message"), sub: tr("The call keeps going"), onClick: () => {
+                    setCallMoreOpen(false);
+                    const peer = callPeerAddrRef.current;
+                    if (peer && /^0x[0-9a-f]{40}$/i.test(peer) && peer !== activePeerRef.current?.toLowerCase()) setActivePeer(peer);
+                    setSidebarTab('chats'); setShowList(false);
+                    setIsCallMinimized(true);
+                    setTimeout(() => (inputRef.current as any)?.focus?.(), 250);
+                  } },
+                  { key: 'noise', icon: <Mic size={22} strokeWidth={1.9} />, title: tr("Noise suppression"), sub: voiceIsolation ? tr("On") : tr("Off"), toggle: { on: voiceIsolation }, onClick: () => { void toggleVoiceIsolation(); } },
+                  { key: 'settings', icon: <Settings size={22} strokeWidth={1.9} />, title: tr("Call settings"), sub: tr("Sound, video and audio output"), onClick: () => { setCallMoreOpen(false); void loadAudioOutputs(); setShowCallSettings(true); } },
+                ];
+                return (
+                  <CallMoreSheet
+                    key="more"
+                    tone={remoteVideoOn ? 'dark' : 'light'}
+                    bottom="calc(max(32px, env(safe-area-inset-bottom, 32px)) + 96px)"
+                    rows={rows}
+                    onReact={callState === 'active' ? (e) => { sendCallReaction(e); setCallMoreOpen(false); } : undefined}
+                    onClose={() => setCallMoreOpen(false)}
+                  />
+                );
+              })()}
+            </CallPresence>
 
           </div>,
           document.body

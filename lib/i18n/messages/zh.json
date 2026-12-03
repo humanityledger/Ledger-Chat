@@ -5717,5 +5717,13 @@
  "Done. Go back to Ledger Chat: it finds the deposit by itself, and your account is created when it reaches Aztec, in a few minutes.": "完成。回到 Ledger Chat：它会自动找到存款，到达 Aztec 后（几分钟内）即会创建你的账户。",
  "At least {value} AZTEC: creating your account must be able to cover its network fee.": "至少 {value} AZTEC：创建账户需要足以支付其网络费用。",
  "Add {value} AZTEC": "添加 {value} AZTEC",
- "Post-quantum plan": "后量子计划"
+ "Post-quantum plan": "后量子计划",
+ "More call actions": "更多通话操作",
+ "Send a reaction": "发送表情回应",
+ "React with {value}": "用 {value} 回应",
+ "Good connection": "连接良好",
+ "{value}'s camera. Tap to swap, drag to move": "{value} 的摄像头。轻点交换，拖动移动",
+ "Your camera. Tap to swap, drag to move": "你的摄像头。轻点交换，拖动移动",
+ "The call keeps going": "通话会继续",
+ "Sound, video and audio output": "声音、视频和音频输出"
 }

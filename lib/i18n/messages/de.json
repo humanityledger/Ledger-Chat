@@ -5717,5 +5717,13 @@
  "Done. Go back to Ledger Chat: it finds the deposit by itself, and your account is created when it reaches Aztec, in a few minutes.": "Fertig. Geh zurück zu Ledger Chat: Es findet die Einzahlung von selbst, und dein Konto wird erstellt, sobald sie Aztec erreicht, in wenigen Minuten.",
  "At least {value} AZTEC: creating your account must be able to cover its network fee.": "Mindestens {value} AZTEC: Die Erstellung deines Kontos muss ihre Netzwerkgebühr decken können.",
  "Add {value} AZTEC": "{value} AZTEC hinzufügen",
- "Post-quantum plan": "Post-Quanten-Plan"
+ "Post-quantum plan": "Post-Quanten-Plan",
+ "More call actions": "Weitere Anrufaktionen",
+ "Send a reaction": "Reaktion senden",
+ "React with {value}": "Mit {value} reagieren",
+ "Good connection": "Gute Verbindung",
+ "{value}'s camera. Tap to swap, drag to move": "Kamera von {value}. Tippen zum Tauschen, ziehen zum Verschieben",
+ "Your camera. Tap to swap, drag to move": "Deine Kamera. Tippen zum Tauschen, ziehen zum Verschieben",
+ "The call keeps going": "Der Anruf läuft weiter",
+ "Sound, video and audio output": "Ton, Video und Audioausgabe"
 }
