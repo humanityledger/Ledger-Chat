@@ -24,7 +24,7 @@ if (typeof self !== 'undefined' && (self.location.hostname === 'localhost' || se
 // API and anything that is not a same-origin GET is never touched.
 
 // Bumped 3 Dec 2026: every device drops its old asset cache once (see the .wasm retry below).
-const VERSION = 'hl-2026-12-03-wasm';
+const VERSION = 'hl-2026-12-03-logo';
 const SHELL_CACHE = `${VERSION}-shell`;
 const STATIC_CACHE = `${VERSION}-static`;
 const SHELL = ['/manifest.json', '/favicon.ico', '/icon-192.png', '/icon-512.png', '/apple-icon.png', '/boot-mark.webp'];

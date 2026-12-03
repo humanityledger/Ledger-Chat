@@ -61,7 +61,7 @@ export function OnboardingFlow({
                 className="w-full flex flex-col items-center text-center px-4 absolute top-1/2 -translate-y-1/2"
               >
                 <div className="mb-8 p-4 bg-black/5 rounded-[32px]">
-                  <HLLogo size={64} />
+                  <HLLogo variant="mark" size={64} label="Ledger Chat" />
                 </div>
                 <h1 className="text-2xl font-black text-black mb-4 tracking-tighter">Private messaging for the next generation</h1>
                 <p className="text-[14px] text-black/60 font-mono leading-relaxed max-w-sm">

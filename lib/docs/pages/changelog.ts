@@ -27,6 +27,9 @@ export const RELEASES: Release[] = [
     title: "3 December 2026",
     date: "2026-12-03",
     changes: [
+      { kind: "new", text: "A new logo for Ledger Chat, Dialogue: two speech bubbles that overlap in gold. It is the icon when you add ledgerchat.org to your home screen, the icon of the browser tab, and the mark in the app and in this documentation. Files and rules are in [Brand](/docs/brand#logo)." },
+      { kind: "new", text: "A technical note on [ZKPassport](/docs/zkpassport): how a passport chip becomes a proof, how the unique identifier is derived, and exactly what Ledger Chat checks and keeps." },
+      { kind: "fixed", text: "In Calls, the pictures of your favourite contacts are shown whole again; a long list of recent calls no longer squeezes them." },
       { kind: "security", text: "A post-quantum plan, published: every layer of Ledger Chat listed with the cryptography it uses, which parts already agree keys with hybrid ML-KEM-768 (the connection to our site and the secrets of every conversation) and how payments, proofs and signatures move with Aztec and Ethereum. See Post-quantum plan." },
       { kind: "fixed", text: "Creating your private account no longer stops with \"Response has not returned OK status\" when a part of the wallet fails to download: it is fetched again, and if it still fails the message says what to do. Your Fee Juice deposits stay waiting for your account." },
     ],

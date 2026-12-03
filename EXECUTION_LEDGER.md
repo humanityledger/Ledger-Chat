@@ -151,3 +151,9 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Fee Juice screen: "What you need", "Connect Ethereum wallet", on phones "open in MetaMask / Trust / Coinbase Wallet" (the /fees page in the wallet's own browser, self mode, minimum filled in), "Copy deposit link", and a quiet search for the deposit every 30 s and on return. The minimum is written in; "too much" only with a balance actually read; "Paying from 0x… · Use another wallet".
 - /fees is a public path now (it was behind sign-in, so a contact's wallet app could never open a fee link either).
 - es/de/ru/zh. Tests: add-aztec-funding (7); personhood test updated.
+
+## 3 Dec 2026 (3) — official Ledger Chat logo, "Dialogue" (claude/official-logo)
+- Chosen by Stefan: two speech bubbles (ink and outline) overlapping in gold; light icon outside. Masters in public/brand/ledger-chat/logo (SVG + 1024 PNG), every size rendered from vector at its own size; home screen icons opaque; small drawing (outline 6.6, flat gold) at 32 px and below.
+- Icons: apple-touch, icon-192/512, maskable-192/512 (new, in both manifests), favicons 16/32/ico/svg, app/icon.*, boot-mark.webp. app/icon.jpg removed. sw.js VERSION bumped.
+- In-app: components/shared/LedgerChatLogo.tsx (vector, useId); HLLogo draws it for "Ledger Chat" or brand="ledger-chat"; chat sidebar, sign in, onboarding, loading lockup, docs header. The world map stays the company mark ("made by Humanity Ledger", footer).
+- Docs: brand page "Ledger Chat logo" (files, construction, colours, sizes, rules) and "Humanity Ledger mark"; changelog. es/de/ru/zh. docs/BRAND_ICON.md. Test: test/unit/brand/ledger-chat-logo.test.ts.
