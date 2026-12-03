@@ -20,7 +20,7 @@ Humanity Ledger uses two distinct messaging architectures with different privacy
 | Timing metadata | **Partially revealed** — XMTP network sees when a message is delivered |
 | Message existence | **Revealed to XMTP nodes** — they route but cannot read |
 | Key storage | **Client-side only** — in browser IndexedDB, encrypted |
-| Post-quantum | XMTP MLS uses ML-KEM-768 for Welcome messages (post-quantum); other content uses X25519 (classical) |
+| Post-quantum | Welcome messages, which carry the group secrets, are wrapped with X-Wing (ML-KEM-768 + X25519, hybrid); MLS signatures (Ed25519) and key updates (X25519) are classical |
 
 ### What XMTP Can See
 
@@ -67,7 +67,7 @@ They **cannot** see message content.
 
 ### Post-quantum status for payments
 
-Aztec uses UltraHonk (Barretenberg) for ZK proofs — this is classical, not post-quantum. The security of the ZK proof relies on discrete log hardness (classical assumption). There is no post-quantum layer for Aztec ZK proofs in the current implementation.
+Aztec uses UltraHonk (Barretenberg) for ZK proofs, which is classical, not post-quantum; note encryption uses ECDH over Grumpkin. Aztec plans its post-quantum choices for 2027 and its full migration by the end of 2030 (lib/security/post-quantum.ts). The security of the ZK proof relies on discrete log hardness (classical assumption). There is no post-quantum layer for Aztec ZK proofs in the current implementation.
 
 ---
 

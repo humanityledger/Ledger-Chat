@@ -23,6 +23,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-03",
+    title: "3 December 2026",
+    date: "2026-12-03",
+    changes: [
+      { kind: "security", text: "A post-quantum plan, published: every layer of Ledger Chat listed with the cryptography it uses, which parts already agree keys with hybrid ML-KEM-768 (the connection to our site and the secrets of every conversation) and how payments, proofs and signatures move with Aztec and Ethereum. See Post-quantum plan." },
+      { kind: "fixed", text: "Creating your private account no longer stops with \"Response has not returned OK status\" when a part of the wallet fails to download: it is fetched again, and if it still fails the message says what to do. Your Fee Juice deposits stay waiting for your account." },
+    ],
+  },
+  {
     id: "2026-11-29",
     title: "26 to 29 November 2026",
     date: "2026-11-29",

@@ -438,7 +438,7 @@ export const whitepaper: DocPage = {
         "Testing passkeys on every major authenticator, and moving an older wallet account to a passkey.",
         "Removing the public PeerJS fallback, so that call set up never depends on a public service.",
         "Trying the shared PrivateFPC on Aztec Alpha and turning it on, so that a user's transactions cannot be linked to each other through the public fee payer.",
-        "Post quantum key exchange for linked devices and messages, for example hybrid ML-KEM, once MLS and the browser support it.",
+        "Post-quantum protection beyond key exchange: the connection to our site and XMTP Welcome messages already use hybrid ML-KEM-768; payments, proofs and signatures move with Aztec and Ethereum. See [Post-quantum plan](/docs/post-quantum).",
       ],
     },
     { t: "h2", text: "References", id: "references" },

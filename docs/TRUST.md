@@ -44,7 +44,7 @@ Ledger Chat holds no user funds, issues no token with value and sponsors no netw
 * Escrow and payment streams exist only on testnet. They are refused on Alpha until an audit exists.
 * The Ethereum portal is written and tested in CI and deployed nowhere.
 * Communities created before 24 Nov 2026 keep their posts readable by our server; newer ones are MLS groups.
-* Nothing is quantum resistant, and nothing is formally verified.
+* Only key exchange is post-quantum, and only in two places: the connection to ledgerchat.org (X25519MLKEM768) and XMTP Welcome messages (X-Wing). Payments, proofs and signatures are classical ([`lib/security/post-quantum.ts`](../lib/security/post-quantum.ts)). Nothing is formally verified.
 
 ## Check it yourself
 
