@@ -59,7 +59,7 @@ export function formatDate(iso: string, locale: Locale = "en") {
 }
 
 /** Pages about the verified person (ZKPassport): their title carries the gold seal of the identity card. */
-const IDENTITY_SLUGS = new Set(["identity", "quickstart", "overview", "devices", "security-model", "data-inventory"]);
+const IDENTITY_SLUGS = new Set(["zkpassport", "identity", "quickstart", "overview", "devices", "security-model", "data-inventory"]);
 
 /** Which source file holds a page, for the "Suggest an edit" link. */
 const SOURCE: Record<string, string> = {
@@ -76,6 +76,7 @@ const SOURCE: Record<string, string> = {
 /** Pages kept in a file of their own, whatever their group (3 Dec 2026: /docs/post-quantum linked to security.ts). */
 const SOURCE_BY_SLUG: Record<string, string> = {
   "post-quantum": "lib/docs/pages/post-quantum.ts",
+  zkpassport: "lib/docs/pages/zkpassport.ts",
   guide: "lib/docs/pages/guide.ts",
   "zero-knowledge-history": "lib/docs/pages/zk-history.ts",
   changelog: "lib/docs/pages/changelog.ts",

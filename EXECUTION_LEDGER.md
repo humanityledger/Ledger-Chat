@@ -152,6 +152,11 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - /fees is a public path now (it was behind sign-in, so a contact's wallet app could never open a fee link either).
 - es/de/ru/zh. Tests: add-aztec-funding (7); personhood test updated.
 
+## 3 Dec 2026 (2) — /docs/zkpassport, a technical note on ZKPassport (claude/docs-zkpassport)
+- New page under Protocol: chain of trust (ICAO Doc 9303), the four chained subproofs, the scoped unique identifier, the certificate registry, private face match, the exact query and server checks of Ledger Chat, one person one account (docKey/personKey), storage map, attacks and answers, limits, references.
+- Read from github.com/zkpassport/circuits at 2e0bcec and docs.zkpassport.id (3 Dec 2026). Parameters come from lib/personhood/config.ts; test/unit/docs/zkpassport-page.test.ts checks the rest against lib/personhood/* and the verify route.
+- Five diagrams (four flowcharts, one sequence). es/de/ru/zh for every text and label. States the limits plainly: four fields reach the server for one request; lost or stolen documents are not checked; verifier API fallback; revocation not yet checked inside the proof.
+
 ## 3 Dec 2026 (3) — official Ledger Chat logo, "Dialogue" (claude/official-logo)
 - Chosen by Stefan: two speech bubbles (ink and outline) overlapping in gold; light icon outside. Masters in public/brand/ledger-chat/logo (SVG + 1024 PNG), every size rendered from vector at its own size; home screen icons opaque; small drawing (outline 6.6, flat gold) at 32 px and below.
 - Icons: apple-touch, icon-192/512, maskable-192/512 (new, in both manifests), favicons 16/32/ico/svg, app/icon.*, boot-mark.webp. app/icon.jpg removed. sw.js VERSION bumped.
