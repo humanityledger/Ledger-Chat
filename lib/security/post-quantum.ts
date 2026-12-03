@@ -20,14 +20,14 @@
 export type PqStatus =
   /** Key exchange combines a post-quantum KEM (ML-KEM-768) with a classical one. */
   | 'hybrid'
-  /** Symmetric primitives with 256-bit keys or hashes: a quantum computer does not break them. */
+  /** Symmetric primitives with 256-bit keys or hashes: Grover's algorithm at most halves their strength. */
   | 'symmetric'
   /** Elliptic curves or RSA, open to harvest now, decrypt later. */
   | 'classical-harvestable'
   /** Elliptic-curve signatures or proofs: forgeable only once a quantum computer exists. */
   | 'classical-forgery';
 
-export type Owner = 'Ledger Chat' | 'Cloudflare' | 'XMTP' | 'Aztec' | 'Ethereum' | 'ZKPassport' | 'Browser';
+export type Owner = 'Ledger Chat' | 'Cloudflare' | 'XMTP' | 'Aztec' | 'Ethereum' | 'ZKPassport and browsers';
 
 export interface PqLayer {
   id: string;
@@ -109,7 +109,7 @@ export const PQ_LAYERS: PqLayer[] = [
     layer: 'ZKPassport and passkeys',
     primitives: 'UltraHonk proofs over BN254, document chip signatures, WebAuthn P-256',
     status: 'classical-forgery',
-    owner: 'ZKPassport',
+    owner: 'ZKPassport and browsers',
     today:
       'A ZKPassport proof reveals nothing that a quantum computer could later decrypt, but a future attacker could forge one. Passkeys sign with P-256 and move to post-quantum keys when browsers and authenticators do.',
     verified: 'lib/zkpassport; WebAuthn Level 3.',
