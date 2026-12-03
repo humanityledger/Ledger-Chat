@@ -6,7 +6,7 @@ export const securityModel: DocPage = {
   label: "Security model",
   summary: "What Ledger Chat protects you from, what it does not, and what you can do yourself.",
   keywords: ["security", "threat model", "safety", "protect", "hack", "breach", "attack", "risk", "trust"],
-  updated: "2026-11-29",
+  updated: "2026-12-03",
   blocks: [
     {
       t: "p",
@@ -39,6 +39,7 @@ export const securityModel: DocPage = {
         "**Someone using your unlocked browser profile.** The local message history and the private wallet live in your browser. Anyone who can use it while it is unlocked can read the history and open the wallet.",
         "**The fee payer of a private payment.** Your account pays each network fee publicly, so its transactions can be linked to each other, although amounts and recipients stay private. Paying the fee through a shared private fee contract is written and off by default.",
         "**Losing every device and your passkey.** Nobody can open the account again, and because each person may hold only one account, a new one is refused. A recovery path for this case does not exist yet.",
+        "**A future quantum computer.** The connection to our site and the secrets of every conversation are already agreed with hybrid post-quantum key exchange; payments, proofs and signatures remain classical and move with Aztec and Ethereum. See [Post-quantum plan](/docs/post-quantum).",
         "**Code without an audit.** An external audit began on 25 November 2026. Until its report is published on the [audits page](/docs/audits), none of our code or contracts has an external audit.",
       ],
     },

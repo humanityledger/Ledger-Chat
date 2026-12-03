@@ -491,7 +491,7 @@ Our direction is the aztec-nr contracts of section 2.1, so that note ownership a
 
 ## 6. Non-claims
 
-1. No quantum resistance (BN254, secp256k1 and Curve25519 are classical).
+1. Post-quantum protection covers key exchange only: the connection to ledgerchat.org (X25519MLKEM768) and XMTP Welcome messages (X-Wing). BN254, secp256k1, Grumpkin and Curve25519 elsewhere are classical ([`lib/security/post-quantum.ts`](../lib/security/post-quantum.ts), /docs/post-quantum).
 2. No traffic-analysis protection.
 3. No external audit; payments on Alpha are capped. Agreements (escrow, streams) remain testnet only.
 

@@ -479,7 +479,7 @@ The TXE counts are read from the log of the "Aztec contracts" run named in the t
 1. **No external audit completed.** One begins on 25 November 2026; no report yet. Payments on Alpha are capped. No claim of audited security is made. The protocol fee contracts are not deployed, and are refused on Alpha until an audit exists.
 2. **Not adoption.** Every private payment on Alpha recorded here, in HLC and in cUSDC, went between accounts operated by the operator.
 3. **HLC is not money.** It is issued by the operator, uncapped and unbacked, and no longer listed on Alpha.
-4. **No quantum resistance.** BN254, secp256k1 and Curve25519 are classical.
+4. **Post-quantum protection for key exchange only.** The connection to ledgerchat.org (X25519MLKEM768) and XMTP Welcome messages (X-Wing) are hybrid; BN254, secp256k1, Grumpkin and Curve25519 elsewhere are classical (/docs/post-quantum).
 5. **No traffic-analysis protection.** MLS protects content, not IP addresses, sizes or timing; on Alpha the fee payer of each transaction is public.
 6. **No formal verification.** Tests and fuzzing are not machine-checked proofs.
 7. **Posts in communities created before 24 November 2026 are readable by our server** and are not end-to-end encrypted. New communities are XMTP MLS groups.
