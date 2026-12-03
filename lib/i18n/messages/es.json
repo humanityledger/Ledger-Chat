@@ -5716,5 +5716,6 @@
  "Your AZTEC becomes Fee Juice for your {networkLabel} account, so it can be created and pay its own transactions. Only you can use it. Fee Juice cannot be sent back.": "Tus AZTEC se convierten en Fee Juice para tu cuenta de {networkLabel}, para que pueda crearse y pagar sus propias transacciones. Solo tú puedes usarlo. El Fee Juice no se puede devolver.",
  "Done. Go back to Ledger Chat: it finds the deposit by itself, and your account is created when it reaches Aztec, in a few minutes.": "Hecho. Vuelve a Ledger Chat: encuentra el depósito solo y tu cuenta se crea cuando llegue a Aztec, en unos minutos.",
  "At least {value} AZTEC: creating your account must be able to cover its network fee.": "Al menos {value} AZTEC: la creación de tu cuenta debe poder cubrir su comisión de red.",
- "Add {value} AZTEC": "Añadir {value} AZTEC"
+ "Add {value} AZTEC": "Añadir {value} AZTEC",
+ "Post-quantum plan": "Plan post-cuántico"
 }

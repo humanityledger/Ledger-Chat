@@ -5716,5 +5716,6 @@
  "Your AZTEC becomes Fee Juice for your {networkLabel} account, so it can be created and pay its own transactions. Only you can use it. Fee Juice cannot be sent back.": "你的 AZTEC 会变成你 {networkLabel} 账户的 Fee Juice，用于创建账户并支付其交易。只有你能使用。Fee Juice 无法退回。",
  "Done. Go back to Ledger Chat: it finds the deposit by itself, and your account is created when it reaches Aztec, in a few minutes.": "完成。回到 Ledger Chat：它会自动找到存款，到达 Aztec 后（几分钟内）即会创建你的账户。",
  "At least {value} AZTEC: creating your account must be able to cover its network fee.": "至少 {value} AZTEC：创建账户需要足以支付其网络费用。",
- "Add {value} AZTEC": "添加 {value} AZTEC"
+ "Add {value} AZTEC": "添加 {value} AZTEC",
+ "Post-quantum plan": "后量子计划"
 }

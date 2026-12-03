@@ -70,7 +70,7 @@ We will not pursue legal action against research that stays within this policy, 
 | IP address in calls | Calls connect peer to peer unless "Hide my IP address" is on, which forces TURN relay (`iceTransportPolicy: 'relay'`). |
 | Passkeys | Whoever holds an enrolled passkey can spend, like whoever holds the wallet ([`docs/ACCOUNT_MODEL.md`](docs/ACCOUNT_MODEL.md)). |
 | Two-person runs | Every private payment recorded on Alpha went between accounts operated by the operator. A run between two different people is still open (R8). |
-| Quantum resistance | None. BN254, Grumpkin, secp256k1 and X25519 are not quantum resistant. |
+| Quantum resistance | Partial, see [`/docs/post-quantum`](lib/security/post-quantum.ts). Hybrid ML-KEM-768 key exchange protects the connection to ledgerchat.org (X25519MLKEM768, verified 3 Dec 2026) and the Welcome messages that carry every conversation's secrets (XMTP X-Wing). Aztec note encryption and proofs, Ethereum, ZKPassport, passkeys and MLS signatures remain classical (BN254, Grumpkin, secp256k1, P-256, Ed25519, X25519) and move with Aztec's and Ethereum's roadmaps. |
 | Formal verification | None of our contracts are formally verified. |
 
 ## Further reading

@@ -673,7 +673,7 @@ export const diagramsSecurity: DocPage = {
   Now --> P3[External audit and<br/>penetration test]
   Now --> P4[Self-hosted signalling<br/>Ledger Relay]:::dashed
   Now --> P5[Private fee payer on Aztec]
-  Now --> P6[Post-quantum key exchange<br/>when MLS supports it]`,
+  Now --> P6[Post-quantum payments and signatures<br/>with Aztec and Ethereum]`,
       "Open problems, as listed in the whitepaper. None of these is done yet.",
       "What is still open"),
   ],

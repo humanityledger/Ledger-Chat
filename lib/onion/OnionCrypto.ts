@@ -1,5 +1,9 @@
 /**
- * OnionCrypto.ts — Quantum Onion Routing Cryptographic Primitives
+ * OnionCrypto.ts: onion routing cryptographic primitives (experimental, carries no messages).
+ *
+ * Classical only: ECDH P-256 is open to harvest now, decrypt later. Nothing in the app sends
+ * through this layer today (sendViaOnion has no callers). Before it carries any traffic it must use
+ * a hybrid ML-KEM-768 key exchange from a reviewed library (lib/security/post-quantum.ts, phase 1).
  * ══════════════════════════════════════════════════════════════════
  *
  * Implements the cryptographic building blocks for the Ledger Chat
