@@ -1,0 +1,59 @@
+# Phase 0 of the performance plan (perf/README.md): a production build, its First Load JS per route,
+# and the lab baseline (web vitals on mobile emulation, heap, LedgerChatV2 renders) with Playwright.
+# Manual, so it never slows PR CI. The JSON files are uploaded as an artifact; copy them into perf/
+# in the PR that records the baseline.
+
+name: Perf baseline
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: 'Runs per route (protocol: 15)'
+        default: '15'
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    env:
+      JWT_SECRET: test_secret_key_minimum_32_characters_long_for_ci
+      ENCLAVE_PIN_PEPPER: test_pepper_secret_minimum_32_chars
+      ENCLAVE_PIN_SECRET: test_pin_secret_minimum_32_chars
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci --legacy-peer-deps
+      - name: Build (harness and render probe on, test-network tokens)
+        run: npm run build 2>&1 | tee build.log
+        env:
+          NEXT_PUBLIC_E2E_HARNESS: '1'
+          NEXT_PUBLIC_PERF_PROBE: '1'
+          NEXT_PUBLIC_ZK_MODE: testnet
+          NEXT_PUBLIC_AZTEC_NETWORK: testnet
+          NEXT_PUBLIC_AZTEC_TOKENS: '{"USDC":{"address":"0x1111111111111111111111111111111111111111111111111111111111111111","symbol":"USDC","decimals":6}}'
+      - name: First Load JS per route (gzip and brotli)
+        run: node scripts/perf/bundle-budget.mjs --record
+      - name: Static inventory and dependency candidates
+        run: node scripts/perf/inventory.mjs && node scripts/perf/deps-audit.mjs
+      - name: Playwright (Chromium)
+        run: npm install --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Lab baseline
+        run: |
+          npx next start -p 3100 > next.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3100/ >/dev/null && break; sleep 2; done
+          RUNS=${{ github.event.inputs.runs || '15' }} node scripts/perf/baseline.mjs http://localhost:3100 perf/baseline.json
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: perf-baseline
+          path: |
+            perf/
+            build.log
+            next.log

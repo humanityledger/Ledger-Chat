@@ -61,6 +61,7 @@ import { useLedgerChatPresence } from '@/hooks/useLedgerChatPresence';
 import { useBackLayer } from '@/hooks/useMobileBackStack';
 import { useCommunityWelcomer } from '@/hooks/useCommunityWelcomer';
 import { useOwnDevicesCoverage } from '@/hooks/useOwnDevicesCoverage';
+import { countRender } from '@/lib/perf/render-count';
 import { useUserEvents } from '@/hooks/useUserEvents';
 import { pacedWhileLive, userEvents } from '@/lib/events/client';
 import { PrivateNotesRow, PrivateNotesView } from '@/components/chat/PrivateNotesView';
@@ -447,6 +448,7 @@ function scheduleBurnOnRead(msgId: string, seconds: number, onBurn: (id: string)
 }
 
 export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onRequestVisible }: LedgerChatProps) {
+  countRender('LedgerChatV2'); // perf baseline only (NEXT_PUBLIC_PERF_PROBE=1); nothing in production
   const tr = useT();
   const { address, isConnected, isSystemHandshake, isChecking, connector, isZkVerified, isLocalSystemWallet, chainId: walletChainId } = useSystemAccount();
   // Email-authenticated users have address like 'email_user@gmail.com' — they have no wallet signer
