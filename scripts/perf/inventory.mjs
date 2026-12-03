@@ -9,6 +9,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const ROOTS = ['app', 'components', 'hooks', 'lib'];
 const PATTERNS = {
@@ -78,7 +79,13 @@ export function sites(file) {
   return out.sort((a, b) => a.line - b.line);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Works on Windows too: there argv[1] is "D:\\…" and import.meta.url is "file:///D:/…".
+const isMain = (() => {
+  try { return fs.realpathSync(process.argv[1] ?? '') === fs.realpathSync(fileURLToPath(import.meta.url)); }
+  catch { return false; }
+})();
+
+if (isMain) {
   const inv = inventory();
   const chat = 'components/terminal/LedgerChatV2.tsx';
   const out = { generatedFrom: 'static source scan (scripts/perf/inventory.mjs)', total: inv.total, chat: inv.files[chat], chatSites: fs.existsSync(chat) ? sites(chat) : [], suspects: inv.suspects };

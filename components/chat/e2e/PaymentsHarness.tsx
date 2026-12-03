@@ -12,7 +12,6 @@
  * real network, docs/chat/G6_SESSION_CHECKLIST.md).
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Toaster } from 'sonner';
 import { AgreementCard } from '@/components/chat/AgreementCard';
 import { PaymentRequestComposer } from '@/components/chat/PaymentRequestComposer';
 import { IncomingPaymentNotifier } from '@/components/chat/IncomingPaymentNotifier';
@@ -80,7 +79,8 @@ export default function PaymentsHarness() {
 
   return (
     <div data-testid="payments-harness" data-as={as} className="min-h-screen bg-[#F7F8FA] p-4 space-y-3">
-      <Toaster />
+      {/* No sonner toaster here: in the chat, toasts are drawn by the island (LiveActivityLayer, mounted by the
+          root layout), as in production. A second toaster drew every notice twice (3 Dec 2026). */}
       <IncomingPaymentNotifier />
       <div className="flex items-center justify-between">
         <h1 className="text-[17px] font-semibold text-[#15171C]">{as === 'alice' ? 'Alice' : 'Bob'}</h1>

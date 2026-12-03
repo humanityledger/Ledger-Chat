@@ -27,5 +27,7 @@ describe('perf tools', () => {
     const e2e = fs.readFileSync('scripts/ui/payments-e2e.mjs', 'utf8');
     expect(e2e).toContain("check('Alice gets one notice with the amount', noticeCounts.visible === 1");
     expect(e2e).toContain("el.closest('[aria-live]')");
+    // one surface: the harness does not mount a second toaster next to the island
+    expect(fs.readFileSync('components/chat/e2e/PaymentsHarness.tsx', 'utf8')).not.toMatch(/<Toaster\b/);
   });
 });

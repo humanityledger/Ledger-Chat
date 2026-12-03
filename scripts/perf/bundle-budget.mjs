@@ -12,6 +12,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
 
 const NEXT = process.env.NEXT_DIR || '.next';
@@ -63,7 +64,13 @@ export function overBudget(measured, budgets, { pct = 0.02, abs = 5 * 1024 } = {
   return bad;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Works on Windows too: there argv[1] is "D:\\…" and import.meta.url is "file:///D:/…".
+const isMain = (() => {
+  try { return fs.realpathSync(process.argv[1] ?? '') === fs.realpathSync(fileURLToPath(import.meta.url)); }
+  catch { return false; }
+})();
+
+if (isMain) {
   if (!fs.existsSync(NEXT)) { console.error(`${NEXT} not found: run next build first`); process.exit(2); }
   const m = measure();
   if (process.argv.includes('--record')) {
