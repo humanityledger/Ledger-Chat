@@ -1,0 +1,25 @@
+# Residual risk register, 4 December 2026
+
+This register replaces the RISK table in `docs/AUDIT_DOSSIER.md`, which is kept as it was written on 31 October 2026.
+
+Every state below rests on evidence that can be re-run. **CLOSED** means the risk no longer applies to code that ships, not that it was audited: `"audit"` stays `null` (`deployments/aztec-mainnet.json`) until the external report started on 25 November 2026 is published.
+
+| ID | Risk | State | Evidence or plan |
+|---|---|---|---|
+| RISK-01 | Proving fails on weak devices | **MITIGATED** | The wallet stops before any proof when the fee cannot be paid, and marks the entry failed (`lib/aztec/wallet/client.ts` runLocked). Not measured on low-end phones |
+| RISK-02 | Sequencer censorship | **ACCEPTED** | Aztec property: a sequencer can delay a transaction but cannot forge one. Resubmission is described in `docs/SEQUENCER_RESILIENCE.md` |
+| RISK-03 | MLS metadata (timing, size, membership) visible to the transport | **ACCEPTED** | Outside the threat model. No traffic-analysis protection is claimed |
+| RISK-04 | Client bugs in the PXE path, the wallet or the binding | **OPEN** | Tests reduce this risk; they do not close it. Fail-closed gates are guarded by `test/unit/security/value-path-fail-closed.test.ts` and `test/unit/aztec/integrity-guards.test.ts`. It closes only with an external review |
+| RISK-05 | Supply-chain compromise | **OPEN, reduced on 4 Dec** | Done: GitHub Actions pinned by commit SHA; the required CI job runs `npm ci --ignore-scripts`; the lockfile only contains registry packages with sha512 integrity; SLSA provenance covers the real release subjects (`test/unit/security/supply-chain-pins.test.ts`). Still open: high-severity `npm audit` findings (prisma, effect, next); the Docker base image is not pinned by digest |
+| RISK-06 | VK / artifact substitution | **CLOSED for what ships** | aztec-nr artifacts are pinned by SHA-256 (`lib/aztec/artifact-pins.ts`, `--check` in CI). The artifact fetched at run time is checked against its pin before use. The standalone circuits are retired |
+| RISK-07 | Hardhat blocked in a local sandbox | **CLOSED** | Contract tests run in CI (required check "Contract Tests (Hardhat)") |
+| RISK-08 | Node or network swapped during a session | **CLOSED on 4 Dec** | Each transaction re-reads the node identity before proving (`lib/aztec/wallet/integrity-guards.ts`) |
+| G7-POSSESSION | A peer announces an address built from someone else's viewing keys | **OPEN, draft fix** | `docs/aztec/G7_V3_IVSK_POSSESSION.md`: off, not on the payment path. Activation needs review, R8 and the operator |
+| G7-R8 | Binding not yet run between two people | **OPEN** | Needs two people with `docs/alpha/R8_SESSION.md`. Nothing external blocks it |
+| PASSKEY-DEVICE | PRF passkey path not yet tried on a real authenticator | **OPEN** | Needs one real device (iOS, Android or a FIDO2 key with PRF) |
+| FEE-PAYER | Each account is the public fee payer on Alpha | **ACCEPTED, stated** | Disclosed before every payment (`lib/privacy/disclosure.ts`). Private FPC exists in code and is off |
+| PRIVATE-FEE-FALLBACK | With private fees switched on, a failed private-fee setup falls back to a public fee payer, with only a console warning | **OPEN (flag off today)** | Before turning `NEXT_PUBLIC_AZTEC_PRIVATE_FEES` on, the fallback must ask the person first or stop |
+| LEGACY-PLAINTEXT | Posts of communities created before 24 Nov 2026 stay readable by our server | **OPEN, operator decision** | Exporting and deleting them is irreversible, so it is the operator's decision (Stefan Antonio Cirisanu) |
+| XMTP-LABS-CLOSING | The XMTP Labs network closes in early 2027 | **OPEN, plan** | `docs/xmtp/SELF_HOSTED_MIGRATION.md`, M0–M7 |
+| PQ-HNDL-NOTES | Aztec note encryption is ECDH over Grumpkin, so it can be harvested now and decrypted later | **DEPENDS ON AZTEC** | Addresses travel only inside E2E conversations. Aztec plans its post-quantum migration (`lib/security/post-quantum.ts`) |
+| PQ-OWN-KEM | Our own ML-KEM-768 | **NOT IN USE** | Passes NIST ACVP and OpenSSL vectors. It protects no data until an external cryptographic review |
