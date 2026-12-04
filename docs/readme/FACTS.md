@@ -30,9 +30,9 @@ Every hash and figure in [`docs/EVALUATION_DOSSIER.md`](../EVALUATION_DOSSIER.md
 | `0x2ff0939914ff64bd3f7979926dbe8cf3332bc2fee55928bf3cc9ca802568ea9f` | [`lib/aztec/standards-token.ts`](../../lib/aztec/standards-token.ts) | 17 |
 | `0x30112e52178143b74cf6037d047bbba924f4b0db8aab587a340aacfc6ecb4f38` | [`deployments/aztec-mainnet.json`](../../deployments/aztec-mainnet.json) | 89 |
 | `0x8bb89e6c377f28e055e5d7ff8f5809ddaa60585e63783ab416796d598d022cbd` | [`deployments/aztec-mainnet.json`](../../deployments/aztec-mainnet.json) | 138 |
-| `645211d00d4b6f4e4ca9342b29f068d4e6cc7e4974c781261ba073bba514221f` | [`lib/aztec/artifact-pins.ts`](../../lib/aztec/artifact-pins.ts) | 21 |
-| `39561cb73640a077a5391f215e4bd54474cffeb131760d5cce1ec7a6b5dbdf2b` | [`lib/aztec/artifact-pins.ts`](../../lib/aztec/artifact-pins.ts) | 28 |
-| `c154bcd8e3c0c6e2c82eef37a64b01ab5b36a8f2f3182cfc6c2fd033a4b3a304` | [`lib/aztec/artifact-pins.ts`](../../lib/aztec/artifact-pins.ts) | 42 |
+| `d470b9812bbd446a89ab6f3c27c8986a7c448dd169cee3ca936056a3b9db2ad3` | [`lib/aztec/artifact-pins.ts`](../../lib/aztec/artifact-pins.ts) | 21 |
+| `8f870085c801cefeba60b1966142eebce5c9744b7a0143df5dbbea0ca3fc2011` | [`lib/aztec/artifact-pins.ts`](../../lib/aztec/artifact-pins.ts) | 28 |
+| `9713832a65af92c5bc9f37635e78b00b5e92fc9e287515883d599b28cbee87db` | [`lib/aztec/artifact-pins.ts`](../../lib/aztec/artifact-pins.ts) | 42 |
 
 ## Figures and identifiers
 
