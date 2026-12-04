@@ -15,7 +15,7 @@ import { LEGAL_ENTITY, LEGAL_EMAIL_LINK, PROVIDER_LINE } from "@/lib/constants/l
  *     before public launch.
  */
 
-const REVIEWED = "2026-11-11";
+const REVIEWED = "2026-12-04";
 const CONTACT = LEGAL_EMAIL_LINK;
 
 /* -------------------------------------------------------------------------- */
@@ -90,7 +90,7 @@ export const terms: DocPage = {
     { t: "h2", text: "1. What the service is" },
     {
       t: "p",
-      text: "Ledger Chat is a messenger in which a wallet address is your account. It offers direct messages, communities, voice and video calls, payments that you sign in your own wallet, and an experimental private payments wallet on the Aztec test network. The [documentation](/docs/overview) describes each feature, including the ones that are not finished.",
+      text: "Ledger Chat is a messenger for verified people. Each account belongs to one person, verified once with ZKPassport, and is opened with a passkey kept on that person's own devices. It offers direct messages, communities, voice and video calls, public payments that you sign in a wallet you connect, and an experimental private payments wallet on Aztec. The [documentation](/docs/overview) describes each feature, including the ones that are not finished.",
     },
     {
       t: "p",
@@ -103,15 +103,16 @@ export const terms: DocPage = {
         "You must be at least 16 years old and able to enter into this agreement under the law where you live.",
         "You must not be located in, or ordinarily resident in, a country or region subject to comprehensive sanctions by the European Union or the United Nations, and you must not be named on a sanctions list of either.",
         "If you use the service for an organisation, you confirm that you can bind it to these terms.",
+        "You may hold only one account. You must verify with a passport or identity document that is genuinely yours, and you must not try to open a second account with another document.",
       ],
     },
     { t: "h2", text: "3. Your account and your keys" },
     {
       t: "ul",
       items: [
-        "Your account is the wallet address you sign in with, or the email address you verify. You are responsible for keeping access to it secure.",
-        "We never hold your private keys or your recovery phrase and cannot recover them. If you lose them, you may lose access to your account and to anything it controls.",
-        "The keys of your private payments wallet are created in your browser from a signature by your own wallet. We never receive them.",
+        "Your account is opened with a passkey created on your own device after you verify with ZKPassport. Accounts created before 29 November 2026 with an Ethereum wallet continue to be opened with that wallet. You are responsible for keeping your passkey, your devices and, where relevant, your wallet secure.",
+        "We never hold your passkey, your account key, your private keys or a recovery phrase, and we cannot recover them. If you lose every device and your passkey, you may permanently lose access to your account and to anything it controls. Because each person may hold only one account, we may be unable to open a new account for you.",
+        "The keys of your private payments wallet are derived in your browser from a signature by your account key. We never receive them.",
         "You are responsible for every transaction you approve. We cannot cancel or reverse it.",
       ],
     },
@@ -120,10 +121,10 @@ export const terms: DocPage = {
       t: "p",
       text: "Ledger Chat is in early access. Features may change, be limited or be withdrawn, and the service may be unavailable at times. Our contracts have not been reviewed by an independent auditor. Known problems are listed on the [audits page](/docs/audits). Please read the [risk disclosure](/docs/disclaimer) before you use the service with anything of value.",
     },
-    { t: "h2", text: "5. Private payments on the Aztec test network" },
+    { t: "h2", text: "5. Private payments on Aztec Alpha" },
     {
       t: "p",
-      text: "The private payments wallet (shield, unshield, send and receive) runs on the **Aztec test network**, not on a network with real value. The tokens it shows are test tokens: they have no monetary value, cannot be exchanged for money or for other assets through us, and may be reset if the test network is reset. Do not buy, sell or accept test tokens as payment.",
+      text: "The private payments wallet (shield, unshield, send and receive) runs on **Aztec Alpha**, the initial phase of the Aztec mainnet, which Aztec describes as early software in which bugs, including critical ones, are expected. It is open only to members of a closed beta, in cUSDC, a dollar token issued by a third party (human.tech), with a cap on each payment. Each account pays its own network fees. Our contracts have not yet been reviewed by an independent auditor; a review began on 25 November 2026 and its report is not yet published. You may lose the amounts you use. Do not use more than you can afford to lose.",
     },
     { t: "h2", text: "6. Acceptable use" },
     { t: "p", text: "You agree not to use the service to:" },
@@ -211,7 +212,7 @@ export const privacy: DocPage = {
       t: "hint",
       tone: "info",
       title: "The short version",
-      text: "We cannot read direct messages delivered through XMTP, and we never receive the keys of your wallet or of your private payments wallet. We can read some other things, listed below, and we say exactly which. We do not sell data, we do not show advertising, and we do not use analytics or advertising trackers.",
+      text: "We cannot read direct messages delivered through XMTP, and we never receive your passkey, your account key or the keys of your private payments wallet. To keep one account per person we check a ZKPassport proof and keep two keyed fingerprints, never your document. We can read some other things, listed below, and we say exactly which. We do not sell data, we do not show advertising, and we do not use analytics or advertising trackers.",
     },
     { t: "h2", text: "1. Data we process" },
     {
@@ -219,9 +220,11 @@ export const privacy: DocPage = {
       head: ["Data", "Why", "Kept for"],
       strongFirst: true,
       rows: [
-        ["Wallet address", "It is your account identifier.", "Until you ask us to delete your account."],
-        ["Email address, if you sign in with email", "To send you sign in codes and, if you ask, messages about your account.", "Until you ask us to delete your account."],
-        ["Sign in codes", "To check the code you type. Stored only as a hash.", "Until used or expired, within minutes."],
+        ["Account address", "It is your account identifier.", "Until you ask us to delete your account."],
+        ["ZKPassport proof, including your given names, surname, date of birth and nationality", "To check that your document is genuine, that the face matched, and that you have no other account. Processed in server memory only. The face comparison happens on your phone; we never receive an image of your face.", "Discarded once the proof is checked."],
+        ["Two keyed fingerprints (HMAC under a server secret) of your document and of you", "To refuse a second account for the same document or the same person. They cannot be linked to a document or a name without the server secret.", "Kept after you delete your account, so that the same person cannot open a second one."],
+        ["Verified name: your first given name and the initial of your surname", "Shown with the gold tick to people you talk to.", "Until you delete your account."],
+        ["Wrapped account key backups (ciphertext that only your passkey opens)", "So that a device you added can open your account again.", "Until you remove the passkey or delete your account."],
         ["Session data", "To keep you signed in. Held in cookies described in the [Cookie Policy](/docs/cookies).", "Seven days, or thirty days for the email refresh token."],
         ["Display name and profile picture, if you set them", "So that people you talk to can recognise you.", "Until you change or remove them."],
         ["Contacts and contact requests", "So that your contacts follow you to new devices.", "Until you remove them or delete your account."],
@@ -230,13 +233,13 @@ export const privacy: DocPage = {
         ["Attachments", "So the recipient can download them. Not yet encrypted.", "Until deleted."],
         ["Hash of your PIN", "To check the PIN you enter.", "Until you remove the PIN or delete your account."],
         ["Online status", "So that contacts can see when you are available.", "A few minutes after you go offline."],
-        ["Device linking codes", "To link a second device by QR code.", "Four minutes, in server memory."],
+        ["Device linking codes and requests to add a device", "To link or add a device. Requests carry public keys and ciphertext only.", "Five minutes for a code from your phone, two minutes for an invite from your computer, fifteen minutes for a request to add a device."],
         ["IP address and request details", "To keep the service secure and to limit abuse, for example by rate limiting.", "Rate limit counters expire within minutes. Our hosting provider keeps request logs for a limited period."],
       ],
     },
     {
       t: "p",
-      text: "**What we do not receive.** The content of direct messages delivered through XMTP, which is encrypted on your device. Your wallet's private key or recovery phrase. The keys of your private payments wallet, which are created in your browser. Your Aztec address, your private balances, your transactions and the content of your private notes: the private wallet runs in your browser and talks to the Aztec test network directly, without our server. If you send a private payment from a conversation, the chat message that announces it is handled like any other message.",
+      text: "**What we do not receive.** The content of direct messages delivered through XMTP, which is encrypted on your device. Your passkey, your account key, or a wallet's private key or recovery phrase. The number, photograph or chip data of your identity document, and any image of your face. The keys of your private payments wallet, which are created in your browser. Your Aztec address, your private balances, your transactions and the content of your private notes: the private wallet runs in your browser and talks to the Aztec network directly, without our server. If you send a private payment from a conversation, the chat message that announces it is handled like any other message.",
     },
     { t: "h2", text: "2. Legal bases" },
     {
@@ -264,12 +267,13 @@ export const privacy: DocPage = {
       rows: [
         ["Hosting, database and cache providers", "Running our servers, our PostgreSQL database and our Redis cache."],
         ["XMTP network", "Delivering encrypted direct messages."],
-        ["Resend", "Sending sign in codes by email."],
-        ["Cloudflare", "Bot protection on email sign in, and storage of attachments."],
-        ["Reown", "Connecting wallets through WalletConnect."],
+        ["ZKPassport (Obsidion, part of Aztec Labs)", "The app on your phone that reads your document and makes the proof. Our server checks the proof itself; when its own verifier cannot decide, it sends the proof to ZKPassport's verifier service."],
+        ["Resend", "Delivering applications to the private payments beta to our inbox, if you send one."],
+        ["Cloudflare", "Storage of encrypted attachments, and call relays."],
+        ["Reown", "Connecting wallets through WalletConnect, for older accounts and public payments."],
         ["PeerJS, Google and OpenRelay", "Setting up and relaying voice and video calls. Call content is encrypted between browsers."],
         ["Blockchain RPC providers", "Reading balances and broadcasting the transactions you approve."],
-        ["Aztec test network nodes", "Receiving the private payment transactions your browser has already proven. They see that a transaction exists, not its amount or its parties."],
+        ["Aztec network nodes", "Receiving the private payment transactions your browser has already proven. They see that a transaction exists, not its amount or its parties."],
       ],
     },
     {
@@ -294,7 +298,7 @@ export const privacy: DocPage = {
     { t: "h2", text: "7. Your rights" },
     {
       t: "p",
-      text: `Under the GDPR and Spanish Organic Law 3/2018 you can ask for access to your data, to correct it, to delete it, to receive it in a portable format, to restrict its processing and to object to processing based on legitimate interests. Write to ${CONTACT} from the email address linked to your account, or include a message signed with the wallet linked to your account, so that we can confirm the request is yours. We answer within one month.`,
+      text: `Under the GDPR and Spanish Organic Law 3/2018 you can ask for access to your data, to correct it, to delete it, to receive it in a portable format, to restrict its processing and to object to processing based on legitimate interests. Write to ${CONTACT} from Ledger Chat, or include your account address and a message signed by your account, so that we can confirm the request is yours. We answer within one month.`,
     },
     {
       t: "p",
@@ -345,6 +349,11 @@ export const cookies: DocPage = {
         ["`human_session`, `ledger_session`", "The same session under older names, kept while older parts of the app are updated. Scripts cannot read them.", "Seven days"],
         ["`siwe-nonce`", "Holds the one time value used while you sign in with your wallet.", "Ten minutes"],
         ["`qr_init_session`", "Identifies a device that is being linked by QR code.", "Up to five minutes"],
+        ["`hl_ph_nonce`", "Ties a ZKPassport request to the browser that asked for it. Scripts cannot read it.", "Ten minutes"],
+        ["`hl_person_pass`", "Signed note that this account passed ZKPassport. Scripts cannot read it.", "Twelve hours"],
+        ["`hl_devkey`", "Identifies a device waiting for another device to approve it. Scripts cannot read it.", "Fifteen minutes"],
+        ["`hl_beta_pass`", "Signed note that the account is a member of the private payments beta. Scripts cannot read it.", "Twelve hours"],
+        ["`hl_locale`", "Remembers the language you chose.", "Until you change it"],
       ],
     },
     { t: "h2", text: "Browser storage" },
@@ -355,13 +364,14 @@ export const cookies: DocPage = {
       rows: [
         ["Message keys and history", "Created by XMTP in your browser so that you can read your conversations. Never sent to us."],
         ["Private payments wallet", "The Aztec account, notes and transaction history created by the wallet in your browser. Never sent to us."],
+        ["Identity card", "The name, date of birth and nationality from your ZKPassport proof, encrypted under a key the browser cannot export. Never sent to us."],
         ["Settings", "Your preferences, such as notification and privacy settings."],
         ["Wallet connection", "Remembers which wallet you connected, so you are not asked every time."],
       ],
     },
     {
       t: "p",
-      text: "You can delete all of this from your browser settings. Deleting browser storage signs you out and removes the conversation history and the private payments wallet data kept on that device. Your private balance is not lost: it can be recovered on any device by signing in with the same wallet, because the wallet's keys are derived from your wallet's signature.",
+      text: "You can delete all of this from your browser settings. Deleting browser storage signs you out and removes the conversation history, your identity card and the private payments wallet data kept on that device. Your private balance is not lost: it is recovered on any device that opens the same account (with your passkey, or for older accounts with your wallet), because the wallet's keys are derived from your account key.",
     },
   ],
 };
@@ -426,7 +436,7 @@ export const contentPolicy: DocPage = {
     },
     {
       t: "p",
-      text: `If you find a copy of Humanity Ledger presented as ours, or one that asks people for their recovery phrase, please tell us at ${CONTACT}. It is not us, and it may be trying to steal from the people who use it.`,
+      text: `If you find a copy of Humanity Ledger presented as ours, or one that asks people for their recovery phrase, a pairing code or to approve a passkey prompt, please tell us at ${CONTACT}. It is not us, and it may be trying to steal from the people who use it.`,
     },
   ],
 };
@@ -447,10 +457,10 @@ const riskBlocks: Block[] = [
     t: "p",
     text: "A payment you approve cannot be reversed by us or by anyone else. If you send funds to the wrong address, they are almost certainly lost.",
   },
-  { t: "h2", text: "Private payments run on a test network" },
+  { t: "h2", text: "Private payments run on Aztec Alpha" },
   {
     t: "p",
-    text: "The private payments wallet uses the Aztec **test network**. Its tokens have no value and may disappear if the network is reset. Since 3 November 2026 the Aztec mainnet (Alpha) runs the same version, 6.0.0, but our wallet refuses it, and Aztec itself describes its mainnet as alpha, where bugs, including critical ones, are expected. We will not connect the wallet to a network with real value until our contracts have been audited.",
+    text: "The private payments wallet uses **Aztec Alpha**, the Aztec mainnet in its initial phase, now on version 6 (Tierra). Aztec itself describes Alpha as early software where bugs, including critical ones, are expected. Payments are in cUSDC, a token issued by a third party, for members of a closed beta, with a cap on each payment. Our contracts have not yet been reviewed by an independent auditor; a review began on 25 November 2026.",
   },
   { t: "h2", text: "Networks we do not control" },
   {
@@ -460,7 +470,7 @@ const riskBlocks: Block[] = [
   { t: "h2", text: "Your keys" },
   {
     t: "p",
-    text: "If you lose your recovery phrase, or someone else obtains it, you can lose your account and your funds. Anyone with your wallet can also open your private payments wallet, because its keys are derived from your wallet's signature. We cannot help recover either.",
+    text: "If you lose every device and your passkey, or if someone else gains control of your passkey or of an unlocked device, you can lose your account and your funds. Anyone who controls your account can also open your private payments wallet, because its keys are derived from your account key. We cannot help recover either. For accounts created with a wallet, the same applies to the wallet's recovery phrase.",
   },
   { t: "h2", text: "No advice, no financial services" },
   {
@@ -475,7 +485,7 @@ export const disclaimer: DocPage = {
   href: "/docs/disclaimer",
   label: "Risk disclosure",
   summary: "The risks of using early access software that interacts with blockchains, in plain words.",
-  keywords: ["risk", "disclaimer", "warning", "loss", "funds", "liability", "alpha", "beta", "experimental", "testnet"],
+  keywords: ["risk", "disclaimer", "warning", "loss", "funds", "liability", "alpha", "beta", "experimental", "alpha", "mainnet", "cusdc"],
   updated: REVIEWED,
   blocks: riskBlocks,
 };

@@ -438,6 +438,17 @@ model PersonhoodBinding {
   updatedAt DateTime @updatedAt
 }
 
+/// Phase A of the Aztec human credential (docs/AZTEC_HUMAN_CREDENTIAL.md). Leaf index = id - 1.
+model HumanCredential {
+  id           Int      @id @default(autoincrement())
+  wallet       String   @unique // lowercase, the account verified with ZKPassport
+  commitment   String   @unique // 0x + 64 hex, H([member, secret]) from the device
+  salt         String   // 0x + 64 hex, chosen by the issuer
+  expiry       Int      // unix seconds
+  jurisdiction Int      @default(0) // 0 = not disclosed
+  createdAt    DateTime @default(now())
+}
+
 /// A passkey added on another device to an account created elsewhere (lib/g8/deviceKey.ts, 29 Nov 2026):
 /// the account root wrapped under that passkey's PRF (AES-256-GCM). Ciphertext only: the server cannot
 /// open it. Kept so a phone whose browser cleared its site data still opens the same account.

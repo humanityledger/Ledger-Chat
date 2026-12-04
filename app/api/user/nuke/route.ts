@@ -74,6 +74,12 @@ export async function POST(req: Request) {
                 }
                 await tx.blockchainTransaction.deleteMany({ where: { userId: userAddress } });
                 
+                // One person, one account (docs/PERSONHOOD.md): the two keyed fingerprints stay, so the same
+                // person cannot open a second account after deleting this one; the verified name goes.
+                if ((tx as any).personhoodBinding) {
+                    await (tx as any).personhoodBinding.updateMany({ where: { wallet: userAddress }, data: { displayName: null } });
+                }
+
                 // Finally delete the user completely
                 const userExists = await tx.user.findUnique({ where: { walletAddress: userAddress } });
                 if (userExists) {
