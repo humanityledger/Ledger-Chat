@@ -67,4 +67,5 @@ async function main() {
   console.log('ok: both hybrid layers re-verified');
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main().catch((e) => { console.error(e); process.exit(1); });
+const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/'));
+if (isMain) main().catch((e) => { console.error(e); process.exit(1); });

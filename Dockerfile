@@ -121,6 +121,8 @@ ARG NEXT_PUBLIC_AZTEC_RPC_MAX_BATCH
 ARG NEXT_PUBLIC_AZTEC_SPONSORED_FPC
 # Private fees through the shared PrivateFPC (lib/aztec/private-fees.ts): off unless "on".
 ARG NEXT_PUBLIC_AZTEC_PRIVATE_FEES
+# G7 v3 draft, viewing-key possession check (docs/aztec/G7_V3_IVSK_POSSESSION.md): off unless "on".
+ARG NEXT_PUBLIC_G7_IVSK_POP
 ARG NEXT_PUBLIC_AZTEC_FAUCET
 # Portal and receiver addresses (docs/PORTAL.md). Empty: the wallet says the portal is not deployed.
 ARG NEXT_PUBLIC_HL_PORTAL
