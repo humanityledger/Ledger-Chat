@@ -41,6 +41,10 @@ import { GlobalErrorBoundary } from "@/components/ui/GlobalErrorBoundary";
 import { getServerLocale, getT, loadMessages } from '@/lib/i18n/server';
 import { I18nProvider } from '@/lib/i18n/client';
 import { HTML_LANG } from '@/lib/i18n/locales';
+import { legacyReadOnlyOn } from '@/lib/communities/legacy';
+
+/** New communities are MLS groups unless the operator turned it off (lib/communities/legacy.ts). */
+const NEW_COMMUNITIES_MLS = legacyReadOnlyOn();
 
 
 // No global WalletConnect *wallet* SDK (WalletConnectProvider): it opened a second WalletConnect core and
@@ -77,9 +81,9 @@ export const metadata = {
 
   title: {
 
-    default: 'Humanity Ledger | Ledger Chat, the messenger where your wallet is your account',
+    default: 'Ledger Chat, the messenger where your wallet is your account',
 
-    template: '%s | Humanity Ledger'
+    template: '%s | Ledger Chat'
 
   },
 
@@ -99,6 +103,8 @@ export const metadata = {
   authors: [{ name: 'Humanity Ledger', url: 'https://ledgerchat.org' }],
   icons: {
     icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicon-16x16.png', type: 'image/png', sizes: '16x16' },
       { url: '/favicon.png', type: 'image/png', sizes: '32x32' },
       { url: '/icon-192.png', type: 'image/png', sizes: '192x192' },
       { url: '/icon-512.png', type: 'image/png', sizes: '512x512' },
@@ -169,29 +175,16 @@ export const metadata = {
 
   openGraph: {
 
-    title: 'Humanity Ledger | Ledger Chat',
+    title: 'Ledger Chat',
 
     description: 'A messenger where your wallet is your account. Encrypted direct messages, communities, calls and payments you sign yourself.',
 
     url: 'https://ledgerchat.org',
 
-    siteName: 'Humanity Ledger',
+    // Ledger Chat is the product; Humanity Ledger, the company that makes it, signs as creator and publisher.
+    siteName: 'Ledger Chat',
 
-    images: [
-
-      {
-
-        url: '/logo-mark.png',
-
-        width: 1200,
-
-        height: 1200,
-
-        alt: 'Humanity Ledger Logo',
-
-      },
-
-    ],
+    // The image is app/opengraph-image.tsx (the drawn card), which also serves X.
 
     locale: 'en_US',
 
@@ -203,11 +196,9 @@ export const metadata = {
 
     card: 'summary_large_image',
 
-    title: 'Humanity Ledger | Ledger Chat',
+    title: 'Ledger Chat',
 
     description: 'A messenger where your wallet is your account. Encrypted direct messages, communities, calls and payments you sign yourself.',
-
-    images: ['/logo-mark.png'],
 
     site: '@humanityledger',
 
@@ -309,10 +300,10 @@ export default async function RootLayout({
         "featureList": [
           "Sign in with Ethereum (EIP-4361)",
           "Direct messages encrypted with MLS through XMTP",
-          "Communities with channels and roles",
+          NEW_COMMUNITIES_MLS ? "Communities with channels and roles; those created since 24 November 2026 are end-to-end encrypted with MLS" : "Communities with channels and roles",
           "Voice and video calls over WebRTC",
           "Payments signed in your own wallet",
-          "Private payments on the Aztec test network"
+          "Private payments proved on your device, in a closed alpha on Aztec Network (Aztec Alpha)"
         ],
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
       },

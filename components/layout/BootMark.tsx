@@ -6,7 +6,7 @@ import { useT } from '@/lib/i18n/client';
  * the chat bundle, the account settings) draws this same lockup in the same place, on the same
  * background as the screen that follows, so opening Ledger Chat reads as one calm step.
  *
- * Design (21 November 2026): the company mark, small, beside the product name, over a thin line
+ * Design (21 November 2026; mark 3 Dec 2026): the Ledger Chat logo, small, beside the product name, over a thin line
  * with one sliding segment, like the session panel that follows (PadlockLoader). No spinning ring.
  * Motion is transform only and stops under reduced motion.
  */

@@ -6,14 +6,6 @@ import { constantTimeCompare, constantTimeCompareBuffers } from '@/lib/security/
 import { zeroizeBuffer, zeroizeObject } from '@/lib/security/zeroize';
 import { detectCanaryBreach, scrubSensitiveData, CANARY_PRIVATE_KEY_HEX, CANARY_IDENTIFIER } from '@/lib/security/canary';
 import { CANONICAL_KEY_INVENTORY, requiresKeyRotation } from '@/lib/security/key-hierarchy';
-import {
-  validateEAFBridgeMessage,
-  setEafKillSwitch,
-  isEafGloballyDisabled,
-  EAF_MAX_PAYLOAD_BYTES,
-  EAF_CSP_HEADER,
-  EAF_SANDBOX_PERMISSIONS,
-} from '@/lib/security/eaf-guard';
 
 /**
  * Humanity Ledger — Automated Fortification Test Suite
@@ -120,7 +112,8 @@ describe('Humanity Ledger — 300-Item Fortification Checklist Automated Verific
     it('Item 41: the aztec-nr artifacts the product proves with are pinned; the standalone circuits are retired', () => {
       const pins = fs.readFileSync(path.join(root, 'lib/aztec/artifact-pins.ts'), 'utf8');
       for (const c of ['PrivateEscrow', 'PaymentStream', 'IdentityCredential']) expect(pins).toContain(`contract: "${c}"`);
-      expect(fs.existsSync(path.join(root, 'circuits'))).toBe(false);
+      // circuits/ may hold only the live G8 admission circuit (circuits/g8_admission, g8-circuit.yml).
+      if (fs.existsSync(path.join(root, 'circuits'))) expect(fs.readdirSync(path.join(root, 'circuits'))).toEqual(['g8_admission']);
       expect(fs.existsSync(path.join(root, 'archive/standalone-circuits/README.md'))).toBe(true);
     });
 
@@ -160,76 +153,6 @@ describe('Humanity Ledger — 300-Item Fortification Checklist Automated Verific
       expect(validPayload.size <= MAX_ATTACHMENT_SIZE && ALLOWED_MIME.includes(validPayload.mime)).toBe(true);
       expect(oversizePayload.size <= MAX_ATTACHMENT_SIZE).toBe(false);
       expect(ALLOWED_MIME.includes(disallowedMime.mime)).toBe(false);
-    });
-  });
-
-  // -------------------------------------------------------------------------
-  // Domain 4: EAF / Sandbox Hardening (Items 111–140)
-  // -------------------------------------------------------------------------
-  describe('Domain 4: EAF / Sandbox Hardening', () => {
-    it('Item 111: Enforces air-gapped CSP connect-src none', () => {
-      expect(EAF_CSP_HEADER).toContain("default-src 'none'");
-      expect(EAF_CSP_HEADER).toContain("connect-src 'none'");
-    });
-
-    it('Item 113: Rejects undeclared or malicious bridge methods', () => {
-      const res = validateEAFBridgeMessage(
-        { appId: 'test_app', method: 'evalExploit', data: {} },
-        'alice_001',
-      );
-      expect(res.valid).toBe(false);
-      expect(res.error).toContain('Undeclared method');
-    });
-
-    it('Item 114: Forged memberId in bridge payload is ignored and bound to session', () => {
-      const res = validateEAFBridgeMessage(
-        { appId: 'vote_app', method: 'setState', memberId: 'victim_attacker_forgery', data: { vote: 1 } },
-        'authentic_user_777',
-      );
-      expect(res.valid).toBe(true);
-      expect(res.sanitizedMemberId).toBe('authentic_user_777');
-    });
-
-    it('Item 115: Path traversal characters in appId are strictly rejected', () => {
-      const res = validateEAFBridgeMessage(
-        { appId: '../../etc/passwd', method: 'getState', data: {} },
-        'user_01',
-      );
-      expect(res.valid).toBe(false);
-      expect(res.error).toContain('path traversal');
-    });
-
-    it('Item 116: Hard 8 KB payload limit rejects oversized messages', () => {
-      const oversizedData = 'x'.repeat(EAF_MAX_PAYLOAD_BYTES + 100);
-      const res = validateEAFBridgeMessage(
-        { appId: 'app1', method: 'setState', data: { payload: oversizedData } },
-        'user_01',
-      );
-      expect(res.valid).toBe(false);
-      expect(res.error).toContain('exceeds 8 KB ceiling');
-    });
-
-    it('Item 117: Sandbox permission is allow-scripts only', () => {
-      expect(EAF_SANDBOX_PERMISSIONS).toBe('allow-scripts');
-      expect(EAF_SANDBOX_PERMISSIONS).not.toContain('allow-same-origin');
-      expect(EAF_SANDBOX_PERMISSIONS).not.toContain('allow-top-navigation');
-    });
-
-    it('Item 128: Global kill switch disables all EAFs instantly', () => {
-      setEafKillSwitch(false);
-      expect(isEafGloballyDisabled()).toBe(false);
-
-      setEafKillSwitch(true);
-      expect(isEafGloballyDisabled()).toBe(true);
-
-      const res = validateEAFBridgeMessage(
-        { appId: 'app1', method: 'getState', data: {} },
-        'user_01',
-      );
-      expect(res.valid).toBe(false);
-      expect(res.error).toContain('emergency kill switch');
-
-      setEafKillSwitch(false); // Reset
     });
   });
 

@@ -41,7 +41,7 @@ npx vitest run test/unit/communities/legacy-read-only.test.ts test/communities/r
 
 - Old posts stay readable by our server. They are not exported for members, and they are not deleted. Deleting is irreversible and needs an explicit decision.
 - Who is a member of which community, and when, stays visible to our server and to XMTP, for old and new communities.
-- Community apps (`CommunityApp`, `CommunityAppEntry`) stay server-readable; their screen says so.
+- Community apps were removed on 3 December 2026.
 - Pinning an old post is still allowed: it changes no content.
 - The in-memory demo communities (`lib/communities/in-memory-communities.ts`) are not in the database and are not affected.
 - Not yet tried end to end with two accounts on Safari iOS and Chrome Android.

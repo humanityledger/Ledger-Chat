@@ -23,6 +23,7 @@ import {
   type Article, type ArticleBlock, type BlockType, type CalloutTone,
 } from '@/lib/chat/article';
 import { ArticleBody, TeX } from './ArticleView';
+import { ScrollRow } from '@/components/shared/ScrollRow';
 
 type Snapshot = { title: string; subtitle: string; blocks: ArticleBlock[] };
 type Field = { key: string; el: HTMLTextAreaElement | HTMLInputElement; set: (v: string) => void };
@@ -419,12 +420,12 @@ export default function ArticleEditor({ draftKey, onSend, onClose }: { draftKey:
             <div className="px-3 py-2 border-t border-black/[0.05]">
               <AutoText fieldKey={k('tex')} onField={onField} mono value={b.tex} onChange={(v) => setBlock(b.id, { tex: v } as Partial<ArticleBlock>)} placeholder={'E = mc^2'} ariaLabel={t('Formula in LaTeX')} onKeyDown={onKeys}
                 className="text-[14px] leading-[1.6] text-[#101828]" />
-              <div className="mt-1.5 flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none]">
+              <ScrollRow className="mt-1.5" rowClassName="gap-1 pb-1" ariaLabel={t('Formula snippets')}>
                 {MATH_SNIPPETS.map(([tex, label]) => (
                   <button key={tex} type="button" title={tex} onMouseDown={(e) => e.preventDefault()} onClick={() => setBlock(b.id, { tex: (b.tex ? `${b.tex} ` : '') + tex } as Partial<ArticleBlock>)}
                     className="h-8 min-w-[36px] px-2 shrink-0 rounded-[10px] bg-[#f2f4f7] text-[13px] text-[#344054] hover:bg-[#e4e7ec]">{label}</button>
                 ))}
-              </div>
+              </ScrollRow>
             </div>
           </div>
         );
@@ -529,7 +530,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose }: { draftKey:
           </header>
 
           {!preview ? (
-            <div className="flex items-center gap-0.5 px-2 sm:px-3 py-1.5 bg-white border-b border-black/[0.05] overflow-x-auto [scrollbar-width:none] shrink-0" role="toolbar" aria-label={t('Formatting')}>
+            <ScrollRow className="bg-white border-b border-black/[0.05] shrink-0" rowClassName="items-center gap-0.5 px-2 sm:px-3 py-1.5" role="toolbar" ariaLabel={t('Formatting')}>
               <ToolButton label={t('Undo')} onClick={undo} disabled={!past.current.length}><Undo2 size={17} /></ToolButton>
               <ToolButton label={t('Redo')} onClick={redo} disabled={!future.current.length}><Redo2 size={17} /></ToolButton>
               <span className="w-px h-6 bg-[#eaecf0] mx-1 shrink-0" />
@@ -550,7 +551,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose }: { draftKey:
               <ToolButton label={t('Columns')} onClick={() => insertBlock(doc.blocks.length, 'columns')}><Columns2 size={17} /></ToolButton>
               <ToolButton label={t('Code')} onClick={() => insertBlock(doc.blocks.length, 'code')}><Code size={17} /></ToolButton>
               <ToolButton label={t('Quote')} onClick={() => insertBlock(doc.blocks.length, 'quote')}><Quote size={17} /></ToolButton>
-            </div>
+            </ScrollRow>
           ) : null}
 
           <div className="flex-1 overflow-y-auto overscroll-contain px-3 sm:px-6 py-5 pb-[max(48px,env(safe-area-inset-bottom))]">

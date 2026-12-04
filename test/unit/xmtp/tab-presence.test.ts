@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
-import { watchOtherTabs, type PresenceChannel } from '@/lib/xmtp/tab-presence';
+import { claimWins, watchOtherTabs, watchTabLease, PAUSED_TAB_PATH, type PresenceChannel } from '@/lib/xmtp/tab-presence';
 
 /** A broadcast bus: what one tab posts, every other tab hears (like BroadcastChannel). */
 function bus() {
@@ -51,10 +51,34 @@ describe('Ledger Chat open in two tabs', () => {
     expect(watchOtherTabs(() => {}, { channel: null })).toBeTypeOf('function');
   });
 
-  it('is wired into the chat and reported, never as a block', () => {
+  it('is wired into the chat and reported; the paused tab leaves for a page without XMTP', () => {
     const chat = fs.readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');
-    expect(chat).toMatch(/watchOtherTabs\(\(\) => \{/);
+    expect(chat).toMatch(/const lease = watchTabLease\(\(\) => \{/);
     expect(chat).toMatch(/reportDelivery\('multi_tab'/);
+    expect(chat).toMatch(/window\.location\.replace\(PAUSED_TAB_PATH\)/);
+    expect(chat).toMatch(/if \(callLive\) \{/);
+    const page = fs.readFileSync('components/chat/OpenElsewhere.tsx', 'utf8');
+    expect(page).toMatch(/window\.location\.assign\('\/chat'\)/);
+    expect(page).not.toMatch(/@xmtp|getXmtpClient|animate-/);
     expect(fs.readFileSync('app/api/chat/delivery-report/route.ts', 'utf8')).toMatch(/'multi_tab'/);
+  });
+
+  it('one active tab: the newest claim wins, the others pause once, "Use here" takes it back', () => {
+    const open = bus();
+    let clock = 100;
+    const now = () => clock;
+    let pausedA = 0, pausedB = 0;
+    const a = watchTabLease(() => { pausedA++; }, { channel: open(), tabId: 'a', now });
+    clock = 200;
+    const b = watchTabLease(() => { pausedB++; }, { channel: open(), tabId: 'b', now });
+    expect([pausedA, pausedB]).toEqual([1, 0]); // the tab opened last is the active one
+    clock = 300;
+    a.claim(); // "Use here" in the first tab
+    expect([pausedA, pausedB]).toEqual([1, 1]);
+    b.stop(); a.stop();
+    expect(claimWins({ at: 5, from: 'a' }, { at: 5, from: 'b' })).toBe(false);
+    expect(claimWins({ at: 6, from: 'a' }, { at: 5, from: 'b' })).toBe(true);
+    expect(PAUSED_TAB_PATH).toBe('/open-elsewhere');
+    expect(watchTabLease(() => {}, { channel: null }).claim).toBeTypeOf('function');
   });
 });

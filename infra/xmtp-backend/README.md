@@ -32,7 +32,7 @@ According to XMTP, Railway, where the app runs today, is **development only** fo
 
 ```bash
 docker run --rm -p 127.0.0.1:5050:5050 \
-  -e XMTP_DATABASE_URL=postgres://user:password@host:5432/xmtp_backend \
+  -e XMTP_DATABASE_URL=postgres://user:<password>@host:5432/xmtp_backend \
   -e XMTP_JWKS_URL=http://host.docker.internal:3000/api/xmtp/jwks \
   -v "$PWD/infra/xmtp-backend/config.toml:/config.toml:ro" \
   ghcr.io/xmtp/backend:8.0.0-rc4 --config-file /config.toml

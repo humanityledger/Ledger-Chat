@@ -16,8 +16,6 @@ const FILES = [
   'components/communities/MemberSheet.tsx',
   'components/communities/CreateCommunitySheet.tsx',
   'components/communities/PostBody.tsx',
-  'components/chat/community-apps/CommunityApps.tsx',
-  'components/chat/community-apps/AppFrame.tsx',
   'components/zk/ZkCommunityTreasury.tsx',
   'app/communities/page.tsx',
   'app/communities/[slug]/page.tsx',

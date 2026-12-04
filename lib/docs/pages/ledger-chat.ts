@@ -157,8 +157,8 @@ export const communities: DocPage = {
   href: "/docs/communities",
   label: "Communities",
   summary: "Groups with channels, roles and invite links, and how their privacy differs from direct messages.",
-  keywords: ["community", "group", "channel", "server", "roles", "admin", "moderator", "invite", "posts", "members", "paid channel", "slow mode", "spam", "shared media", "restore"],
-  updated: "2026-11-29",
+  keywords: ["community", "group", "channel", "server", "roles", "admin", "moderator", "invite", "posts", "members", "paid channel", "slow mode", "spam", "shared media", "restore", "mention", "pinned", "etherscan", "aztecscan"],
+  updated: "2026-12-04",
   blocks: [
     {
       t: "p",
@@ -175,6 +175,17 @@ export const communities: DocPage = {
         "Search posts, files, polls and authors, and browse **Shared media**. Both work on your device, over the posts it has already decrypted.",
         "Pin posts, set slow mode and a spam filter, and report a post to the moderators.",
         "Group calls are not available.",
+      ],
+    },
+    { t: "h2", text: "Reading and writing every day" },
+    {
+      t: "ul",
+      items: [
+        "Type **@** to mention a member: the list shows names and the end of each wallet, and the post names the wallet, so nobody can be impersonated by a look-alike name. Posts that mention you are marked in gold, and an **@** button takes you through the ones you have not read.",
+        "Pinned posts show in a bar above the posts. Tap it to go to a pinned post; tap again for the next one.",
+        "A quoted reply, a search result or a pinned post takes you to the original post and highlights it for a moment.",
+        "A wallet address in a post shows the member's name when they are in the community. A 32-byte hash (an Ethereum or Aztec transaction) gets links to Etherscan and Aztecscan. Nothing is looked up to do this: it is read from the text on your device.",
+        "On a computer, Enter sends and Shift+Enter starts a new line. Where you stopped reading and what you were writing are kept per channel on your device.",
       ],
     },
     { t: "h2", text: "Privacy in communities" },

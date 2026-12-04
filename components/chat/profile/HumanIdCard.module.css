@@ -1,0 +1,168 @@
+/*
+ * HumanIdCard: the QR code card as a human identifier (1 Dec 2026).
+ * A passport-like guilloche, a holographic sheen that follows the pointer, a hairline gold frame
+ * around the code. The code itself stays dark on white (lib/chat/brandedQr.ts) so it always scans.
+ */
+
+.stage {
+  perspective: 900px;
+  display: flex;
+  justify-content: center;
+}
+
+.card {
+  --mx: 50%;
+  --my: 30%;
+  --rx: 0deg;
+  --ry: 0deg;
+  position: relative;
+  width: 296px;
+  border-radius: 30px;
+  padding: 18px 18px 16px;
+  overflow: hidden;
+  isolation: isolate;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s ease;
+  box-shadow:
+    0 30px 60px -28px rgba(11, 13, 18, 0.55),
+    0 10px 24px -14px rgba(11, 13, 18, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+/* Guilloche: fine concentric lines, like the security print of a passport page. */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  z-index: -1;
+  background:
+    repeating-radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 7px),
+    repeating-radial-gradient(circle at 92% 96%, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 9px);
+  pointer-events: none;
+}
+
+/* Holographic sheen, centred on the pointer. */
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  background:
+    radial-gradient(420px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.22), transparent 42%),
+    conic-gradient(from 180deg at var(--mx) var(--my),
+      rgba(255, 120, 180, 0.16), rgba(120, 200, 255, 0.16), rgba(160, 255, 200, 0.14),
+      rgba(255, 230, 140, 0.16), rgba(200, 150, 255, 0.16), rgba(255, 120, 180, 0.16));
+  mix-blend-mode: soft-light;
+  opacity: 0.85;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.light .card::before {
+  background:
+    repeating-radial-gradient(circle at 18% 12%, rgba(16, 24, 40, 0.06) 0 1px, transparent 1px 7px),
+    repeating-radial-gradient(circle at 92% 96%, rgba(16, 24, 40, 0.05) 0 1px, transparent 1px 9px);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 2px 14px;
+}
+
+.eyebrow {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.82;
+}
+
+.mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #ffffff url('/worldmap.png') center / 76% no-repeat;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.frame {
+  position: relative;
+  border-radius: 22px;
+  padding: 2px;
+  background: conic-gradient(from 210deg, #f6e3a1, #c9a24a, #fff4cc, #b98320, #f6e3a1);
+}
+
+.qr {
+  border-radius: 20px;
+  overflow: hidden;
+  background: #ffffff;
+  padding: 10px;
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-top: 14px;
+  min-width: 0;
+}
+
+.name {
+  max-width: 100%;
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0.92;
+}
+
+.handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  border: 0;
+  background: none;
+  padding: 2px 6px;
+  border-radius: 10px;
+  color: inherit;
+  font: inherit;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+
+.handle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+.handleText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.micro {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--hl-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.62;
+}
+
+.chip {
+  width: 26px;
+  height: 20px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #f6e3a1 0%, #c9a24a 45%, #fff1bf 60%, #b98320 100%);
+  box-shadow: inset 0 0 0 1px rgba(122, 78, 14, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transform: none !important; transition: none; }
+  .card::after { opacity: 0.55; }
+}

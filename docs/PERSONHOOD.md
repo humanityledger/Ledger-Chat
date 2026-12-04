@@ -27,6 +27,28 @@ when the person already has an account). The person then confirms with one Face 
 returning person who opens a different passkey is refused (409). Signed in without verification
 (`/connect?verify=1`), the proof is bound to the session wallet and bound at once, as before.
 
+## Any device, any of your documents (4 December 2026)
+
+**Which document you sign in with.** A person may add a passport and an ID card to ZKPassport, and each gives its own identifier.
+- The first document verified is bound to the account.
+- A further document of the same person (same name and birth date) is linked to that same account the first time they sign in to it with that document (`PersonhoodDocument`, migration `20261204130000_personhood_documents`, additive).
+- From then on, either document names the account at sign-in.
+- No account can ever take a document or a person that is already bound.
+
+**What opens the account on another device.** ZKPassport proves who you are; your passkey opens your keys. Ledger Chat never holds a key that could open the account by itself. On a new device, use one of these:
+- the same passkey, synced by iCloud Keychain, Google Password Manager or 1Password;
+- the passkey on your phone: choose "Use a phone or tablet" and scan the code;
+- **Add this device**, confirmed from a device that is already signed in.
+
+**No loops.**
+- A saved ZKPassport request resumes only when the app sends you back to the page. When the app fails ("We couldn't verify this phone", which is ZKPassport's own check of the phone), the page does not wait for ever: after a while it shows "No answer from the ZKPassport app yet", with Start again and what usually fixes the app.
+- A passkey that opens a different account is signed out at once. The verified request is not used up, so the right passkey, or adding this device, needs no second scan.
+- Coming back in a different browser from the one that started is said in words.
+
+Tests:
+- `test/unit/personhood/multi-document.test.ts`;
+- `test/unit/personhood/signin-no-loops.test.ts`.
+
 ## After verifying
 
 - **Welcome.** The first time the account opens the chat on a device, a welcome shows its verified

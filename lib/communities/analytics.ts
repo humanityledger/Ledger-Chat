@@ -182,7 +182,6 @@ export interface InsightInput {
   daily: ReadonlyArray<DayCount> | null;
   channels: ReadonlyArray<{ name: string; count: number | null }>;
   pendingRequests?: number | null;
-  activeProposals?: number | null;
 }
 
 /** Fills an insight template, for tests and for places without translation. */
@@ -225,9 +224,6 @@ export function generateOperationalInsights(input: InsightInput): OperationalIns
   }
   if (typeof input.pendingRequests === 'number' && input.pendingRequests > 0) {
     out.push({ id: 'requests', tone: 'attention', title: input.pendingRequests === 1 ? '1 request to join is waiting' : '{count} requests to join are waiting', detail: 'Answer them in Manage → Members.', vars: { count: input.pendingRequests } });
-  }
-  if (typeof input.activeProposals === 'number' && input.activeProposals > 0) {
-    out.push({ id: 'proposals', tone: 'neutral', title: input.activeProposals === 1 ? '1 proposal is open for votes' : '{count} proposals are open for votes', detail: 'See them in Manage → Governance.', vars: { count: input.activeProposals } });
   }
   return out;
 }

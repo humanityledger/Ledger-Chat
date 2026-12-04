@@ -70,19 +70,40 @@ export async function claimChallenge(nonce: string): Promise<{ docKey: string; p
  * returning person's account (app/api/auth/device-key/request) needs the fresh proof, and the claim
  * that follows the sign-in still needs the request.
  */
-export async function verifiedChallenge(nonce: string): Promise<{ docKey: string; personKey: string | null } | null> {
+export async function verifiedChallenge(nonce: string): Promise<{ docKey: string; personKey: string | null; displayName: string | null } | null> {
   if (!/^hlp1-[0-9a-f]{32}$/.test(nonce)) return null;
   const row = await db.personhoodChallenge.findFirst({
     where: { nonce, wallet: null, claimedAt: null, verifiedAt: { gt: new Date(Date.now() - PERSONHOOD_VERIFIED_TTL_MS) } },
   }).catch(() => null);
-  return row?.docKey ? { docKey: row.docKey, personKey: row.personKey ?? null } : null;
+  return row?.docKey ? { docKey: row.docKey, personKey: row.personKey ?? null, displayName: row.displayName ?? null } : null;
 }
 
-/** The account a document or person already holds, if any (sign-in: a returning person). */
-export async function bindingFor(docKey: string, personKey: string | null): Promise<BindingRow | null> {
+/** The account a further document of a person was linked to (4 Dec 2026), if any. */
+export async function linkedWalletFor(docKey: string): Promise<string | null> {
+  const row = await db.personhoodDocument?.findUnique?.({ where: { docKey } }).catch(() => null);
+  return row?.wallet ? String(row.wallet).toLowerCase() : null;
+}
+
+/**
+ * The account a document or person already holds, if any (sign-in: a returning person).
+ * docMatch: the account holds THIS document (its first one, or one linked later). Only then may the
+ * page be told which account it is: a name and birth date match can be another person.
+ */
+export async function bindingFor(docKey: string, personKey: string | null): Promise<(BindingRow & { docMatch: boolean }) | null> {
+  const linked = await linkedWalletFor(docKey);
+  if (linked) {
+    const row = await bindingForWallet(linked);
+    if (row) return { ...row, docMatch: true };
+  }
   const or: any[] = [{ docKey }];
   if (personKey) or.push({ personKey });
-  return (await db.personhoodBinding.findFirst({ where: { OR: or } }).catch(() => null)) ?? null;
+  const row: BindingRow | null = (await db.personhoodBinding.findFirst({ where: { OR: or } }).catch(() => null)) ?? null;
+  return row ? { ...row, docMatch: row.docKey === docKey } : null;
+}
+
+/** Link a further document to the account of the same person; a document already linked elsewhere stays there. */
+async function linkDocument(wallet: string, docKey: string): Promise<void> {
+  await db.personhoodDocument?.create?.({ data: { docKey, wallet } }).catch(() => {});
 }
 
 export type BindOutcome =
@@ -94,10 +115,16 @@ export async function bindPerson(wallet: string, docKey: string, personKey: stri
   const or: any[] = [{ wallet: w }, { docKey }];
   if (personKey) or.push({ personKey });
   const rows: BindingRow[] = await db.personhoodBinding.findMany({ where: { OR: or } });
+  const linked = await linkedWalletFor(docKey);
   const mine = rows.find((r) => r.wallet === w);
   if (mine) {
     // This wallet already belongs to a person: the same person again is fine, anyone else is not.
-    const same = mine.docKey === docKey || (personKey !== null && mine.personKey === personKey);
+    // The same person may come with another document (passport, ID card): it is linked to this
+    // account, unless that document already belongs to another account.
+    const elsewhere = rows.find((r) => r.docKey === docKey && r.wallet !== w)?.wallet ?? (linked && linked !== w ? linked : null);
+    if (elsewhere) return { ok: false, code: 'DOCUMENT_TAKEN', otherWallet: maskWallet(elsewhere) };
+    const same = mine.docKey === docKey || linked === w || (personKey !== null && mine.personKey === personKey);
+    if (same && mine.docKey !== docKey && linked !== w) await linkDocument(w, docKey);
     // Accounts verified before the name was kept get it the next time they scan; it never changes after.
     if (same && displayName && !mine.displayName) {
       await db.personhoodBinding.update({ where: { wallet: w }, data: { displayName } }).catch(() => {});
@@ -106,6 +133,7 @@ export async function bindPerson(wallet: string, docKey: string, personKey: stri
   }
   const byDoc = rows.find((r) => r.docKey === docKey);
   if (byDoc) return { ok: false, code: 'DOCUMENT_TAKEN', otherWallet: maskWallet(byDoc.wallet) };
+  if (linked) return { ok: false, code: 'DOCUMENT_TAKEN', otherWallet: maskWallet(linked) };
   const byPerson = personKey ? rows.find((r) => r.personKey === personKey) : undefined;
   // No address on a name + birth date match: two different people can share both, and the second must
   // not learn anything about the first one's account (29 Nov 2026 review).

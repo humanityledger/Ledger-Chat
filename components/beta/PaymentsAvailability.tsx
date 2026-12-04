@@ -6,7 +6,8 @@
  */
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Lock, Send, ShieldCheck } from 'lucide-react';
+import { ChevronRight, Send } from 'lucide-react';
+import { TokenLogo } from '@/components/tokens/TokenLogo';
 import { betaApplies } from '@/lib/beta/cusdc-beta-client';
 import { CUSDC_PUBLIC } from '@/lib/aztec/wallet/config';
 import { PRIVATE_ASSET } from '@/lib/payments/private-asset';
@@ -56,9 +57,9 @@ export function PaymentsAvailability() {
       <div className="bg-white rounded-2xl border border-[#e6e8ec] overflow-hidden px-4">
         <Line icon={<Send size={18} />} label={t("Public tips")} sub={t("ETH, USDC or USDT on Ethereum mainnet, from your Ethereum wallet. Public on the blockchain.")} value={t("Available")} />
         {CUSDC_PUBLIC ? (
-          <Line icon={<Lock size={18} />} label={t("Private payments")} sub={t("On Aztec Alpha in {phrase}. The network fee is Fee Juice from your own account.", { phrase: PRIVATE_ASSET.phrase })} value={t("Alpha")} />
+          <Line icon={<TokenLogo symbol="cUSDC" size={22} />} label={t("Private payments")} sub={t("On Aztec Alpha in {phrase}. The network fee is Fee Juice from your own account.", { phrase: PRIVATE_ASSET.phrase })} value={t("Alpha")} />
         ) : (
-          <Line icon={<ShieldCheck size={18} />} label={t("Private cUSDC payments")} sub={t(beta.sub)} value={beta.value} href={applies ? '/beta' : undefined} />
+          <Line icon={<TokenLogo symbol="cUSDC" size={22} />} label={t("Private cUSDC payments")} sub={t(beta.sub)} value={beta.value} href={applies ? '/beta' : undefined} />
         )}
       </div>
       <p className="text-[12.5px] text-[#727a88] px-1 mt-2 leading-relaxed">{t("Aztec Alpha has no external audit, and each private payment has a cap.")}</p>

@@ -16,14 +16,14 @@ const require_ = createRequire(import.meta.url);
 describe('Manage', () => {
   it('a member sees the rows every member has, then Leave; no admin rows', () => {
     const rows = manageRows({ isOwner: false, isAdmin: false }).map((r) => r.label);
-    expect(rows).toEqual(['Pinned posts', 'Members', 'Invite', 'Apps', 'Governance', 'Leave this community']);
+    expect(rows).toEqual(['Pinned posts', 'Members', 'Invite', 'Leave this community']);
   });
 
   it('an admin also sees the admin rows, and Leave; never Delete', () => {
     const rows = manageRows({ isOwner: false, isAdmin: true }).map((r) => r.label);
     expect(rows).toEqual([
       'Pinned posts', 'Members', 'Invite', 'Name and description', 'Channels', 'Permissions',
-      'Moderation and slow mode', 'Privacy and discovery', 'Apps', 'Analytics', 'Governance', 'Leave this community',
+      'Moderation and slow mode', 'Privacy and discovery', 'Analytics', 'Leave this community',
     ]);
   });
 
@@ -62,8 +62,10 @@ describe('Manage', () => {
     expect((src.match(/<textarea/g) || []).length).toBe(1);
     // A failed post stays, says why, and offers Try again and Remove.
     expect(src).toMatch(/Try again<\/button>[\s\S]*Remove<\/button>/);
-    // Pins are a Manage row, not a second feed here.
-    expect(code('components/communities/CommunityReader.tsx')).not.toMatch(/pinned/i);
+    // Pins are managed in a Manage row, not a second feed here; since 4 Dec 2026 the reader shows
+    // them read-only in a bar above the posts (tap: go to the post).
+    expect(code('components/communities/CommunityReader.tsx')).not.toMatch(/UNPIN_MESSAGE|posts\?pinned=1/);
+    expect(code('components/communities/CommunityReader.tsx')).toContain('data-testid="pinned-bar"');
   });
 
   it('Create: name, optional description, who can join, optional welcome; waits for encryption; then opens; joining opens too', () => {

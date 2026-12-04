@@ -138,7 +138,8 @@ describe('wiring', () => {
     expect(verify).toMatch(/if \(!wallet\) \{[\s\S]{0,300}markVerified\(nonce, dKey, pKey, shown\)/);
     const claim = read('app/api/personhood/claim/route.ts');
     expect(claim).toContain('resolveVerifiedCaller');
-    expect(claim).toMatch(/claimChallenge\(nonce\)[\s\S]{0,200}bindPerson\(wallet, keys\.docKey, keys\.personKey, keys\.displayName\)/);
+    // 4 Dec 2026: the verified request is read, bound, and used up only when the bind succeeded.
+    expect(claim).toMatch(/verifiedChallenge\(nonce\)[\s\S]{0,300}bindPerson\(wallet, keys\.docKey, keys\.personKey, keys\.displayName\)[\s\S]{0,300}await claimChallenge\(nonce\);/);
     const mw = read('middleware.ts');
     expect(mw).toContain("'/api/personhood/challenge',");
     expect(mw).toContain("'/api/personhood/verify',");
@@ -198,7 +199,9 @@ describe('identity card, welcome, wallet and landing (28 Nov 2026)', () => {
     const pk = src.indexOf('// Priority 2b: a G8 passkey account');
     expect(wagmi).toBeGreaterThan(0);
     expect(pk).toBeGreaterThan(wagmi);
-    expect(src).toMatch(/if \(!activeAddress && !isConnected && sessionAddress && isPasskeySession\(sessionAddress\)\)/);
+    // 3 Dec 2026: a wallet connected only to add AZTEC no longer hides the passkey (lib/g8/passkeySession.ts);
+    // a browser wallet with the account's own address still signs first (Priority 1).
+    expect(src).toMatch(/if \(!activeAddress && sessionAddress && isPasskeySession\(sessionAddress\)\)/);
   });
 
   it('the landing has no blue accent and no dark section, and explains sign-up with ZKPassport', () => {

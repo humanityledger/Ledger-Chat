@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useWalletStore } from '@/lib/store/wallet-store';
 import { getAddress } from 'viem';
 import { getSelfLink } from '@/lib/link/channel';
+import { isFundingWallet } from '@/lib/g8/passkeySession';
 
 /**
  * [Cryptographic HANDSHAKE] Account Bridge — Hardware-Bound Persistence Edition
@@ -289,7 +290,11 @@ export function useSystemAccount() {
     const activeWeb3Address = wagmiAccount.address
         || (!isGuarded && typeof window !== 'undefined' && (window as any).ethereum?.selectedAddress ? ((window as any).ethereum.selectedAddress as `0x${string}`) : undefined);
 
-    const isWeb3Connected = Boolean(
+    // A passkey account (ZKPassport + Face ID) connects an Ethereum wallet only to add AZTEC
+    // (lib/g8/passkeySession.ts): that wallet pays on Ethereum and is never the account.
+    const fundingOnly = typeof window !== 'undefined' && isFundingWallet(activeWeb3Address);
+
+    const isWeb3Connected = !fundingOnly && Boolean(
         (wagmiAccount.isConnected && wagmiAccount.address) ||
         (!isGuarded && typeof window !== 'undefined' && (window as any).ethereum?.selectedAddress)
     );

@@ -14,6 +14,7 @@ import s from './site.module.css';
 import { DeviceScreen, PhotoMockup } from './PhotoMockup';
 import type { ClaimLabel } from '@/lib/landing/claims';
 import { useT } from '@/lib/i18n/client';
+import { TokenLogo } from '@/components/tokens/TokenLogo';
 
 interface Thread {
   people: { a: string; b: string };
@@ -84,7 +85,7 @@ export function HeroConversation({ thread }: { thread: Thread }) {
             <div className={s.payTop}>
               <span>{payment.note}</span>
             </div>
-            <div className={s.payAmount}>{payment.amount}</div>
+            <div className={s.payAmount}><TokenLogo symbol="cUSDC" size={28} className={s.payLogo} />{payment.amount}</div>
             <div className={s.payNote}>{t("On Aztec Alpha. Amount and recipient stay private.")}</div>
           </div>
           <div className={`${s.layer} ${s.outside}`} aria-hidden={view === 'inside'}>

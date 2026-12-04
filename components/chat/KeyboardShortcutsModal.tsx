@@ -26,17 +26,17 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
     { section: 'MESSAGING & COMPOSITION', items: [
       { keys: ['Enter'], label: t("Send message") },
       { keys: ['Shift', 'Enter'], label: t("Insert new line") },
-      { keys: ['/'], label: t("Open slash commands autocomplete") },
+      { keys: ['/'], label: t("Open the commands menu") },
     ]},
-    { section: 'NATIVE SLASH COMMANDS', items: [
-      { keys: ['/me <act>'], label: t("Third-person action formatting") },
-      { keys: ['/urgent'], label: t("Send high-priority urgent alert") },
-      { keys: ['/code'], label: t("Format message as syntax code block") },
-      { keys: ['/shrug'], label: t("Append shrug ¯\\_(ツ)_/¯") },
-      { keys: ['/price'], label: t("Live crypto price oracle") },
-      { keys: ['/gas'], label: t("Live Ethereum network gas fees") },
-      { keys: ['/online', '/away'], label: t("Instantly update presence state") },
-      { keys: ['/clear'], label: t("Clear current chat display buffer") },
+    { section: 'SLASH COMMANDS', items: [
+      { keys: ['/pay 10'], label: t("Send a payment") },
+      { keys: ['/request 10'], label: t("Request a payment") },
+      { keys: ['/poll'], label: t("Create a poll") },
+      { keys: ['/schedule'], label: t("Schedule a message") },
+      { keys: ['/meet'], label: t("Schedule a call") },
+      { keys: ['/gif'], label: t("Search GIFs") },
+      { keys: ['/location'], label: t("Share your location") },
+      { keys: ['/studio'], label: t("Ask Ledger Studio (AI)") },
     ]},
   ];
 

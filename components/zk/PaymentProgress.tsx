@@ -23,6 +23,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, ExternalLink, X } from 'lucide-react';
 import s from './PaymentProgress.module.css';
 import { useT } from '@/lib/i18n/client';
+import { TokenLogo, hasUsdcMark } from '@/components/tokens/TokenLogo';
 
 export type PaymentStage = 'preparing' | 'proving' | 'sending' | 'settled' | 'failed';
 
@@ -61,6 +62,8 @@ const TYPICAL: Record<Exclude<PaymentStage, 'failed'>, number> = { preparing: 6,
 /** Actionable copy when the node refused the payment for lack of Fee Juice. */
 export function feeJuiceGuidance(error?: string): string | null {
   if (!error) return null;
+  // The wallet already said exactly what the transaction may cost and what to add.
+  if (/^Not enough Fee Juice for this transaction:/.test(error)) return error;
   if (/fee juice|insufficient fee|fee payer/i.test(error)) {
     return 'This account needs more Fee Juice. Add it in the wallet (your Ethereum wallet bridges AZTEC), then try again. Nothing was sent.';
   }
@@ -153,6 +156,7 @@ export function PaymentProgress(p: PaymentProgressProps) {
 
       <p className={s.title}>{title}</p>
       <p className={s.amount}>
+        {hasUsdcMark(p.symbol) && <TokenLogo symbol={p.symbol} size={30} className="mr-2 align-[-5px]" />}
         {p.amount} <span>{p.symbol}</span>
       </p>
       <p className={s.sub}>
@@ -171,7 +175,7 @@ export function PaymentProgress(p: PaymentProgressProps) {
               : tr("The proof is made on this device, so the first payment takes the longest.")}
         </p>
       )}
-      {failed && feeHint && p.error && <p className={s.rawError}>{p.error}</p>}
+      {failed && feeHint && p.error && feeHint !== p.error && <p className={s.rawError}>{p.error}</p>}
 
       <ol className={s.steps}>
         {STAGES.map((st, i) => {

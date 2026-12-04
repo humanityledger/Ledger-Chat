@@ -1,0 +1,17 @@
+{
+  "kind": "hl-aztec-evidence",
+  "v": 1,
+  "at": null,
+  "pair": "<movil-navegador+pc-navegador>",
+  "network": "alpha",
+  "a1SameAddress": null,
+  "a2PxeSyncS": null,
+  "a2BalanceMatches": null,
+  "a3Sent": null,
+  "a3OldSeesBalance": null,
+  "a4G7Verified": null,
+  "a5OneRejectedClearly": null,
+  "a6FeeJuiceVisible": null,
+  "a7NoAmountsOrIds": null,
+  "notes": ""
+}

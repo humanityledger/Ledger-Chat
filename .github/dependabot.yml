@@ -1,0 +1,23 @@
+# Dependency updates (1 Dec 2026).
+# npm: security updates only. open-pull-requests-limit 0 turns off routine version PRs, and
+# Dependabot security updates still open (docs/FORTIFICATION_CHECKLIST.md item 177). The Aztec
+# packages (@aztec/*) are pinned to the deployed protocol version (deployments/aztec-mainnet.json)
+# and are never bumped here: an Aztec upgrade follows docs/AZTEC_UPGRADE_MIGRATION.md.
+# GitHub Actions: weekly, grouped into one PR.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    ignore:
+      - dependency-name: "@aztec/*"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      actions:
+        patterns: ["*"]

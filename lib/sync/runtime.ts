@@ -21,6 +21,8 @@ import { XmtpSyncChannel } from './xmtpSyncChannel';
 import { chunkOps, decodeMessage, encodeMessage, isSyncContent, nextTime, type SyncOp, type SyncValue } from './lww';
 import { onLocalSettingsChange } from './bus';
 import { registerSyncBridge } from './syncBridge';
+import { coverOwnInstallations } from '@/lib/xmtp/own-installations';
+import { handleProbe, installProbeConsole, isProbeContent } from './latency-probe';
 
 // Ensure local writers (contacts, calls, meetings, scheduled, call favorites) can
 // record sync ops into DeviceStateStore immediately, even before XMTP finishes starting.
@@ -177,6 +179,14 @@ function forwardRemoteSettings(account: string, keys: string[]) {
 
 const ANSWER_COOLDOWN_MS = 5_000;
 const SEEN_MSG_CAP = 1000;
+/**
+ * Burst mode (1 Dec 2026): after a change on this device or from another one, this device also
+ * pulls the sync channel every 1.5 s for 45 s while the tab is visible. A draft deleted on the
+ * phone then clears on the computer within about 2 s even when the live stream has dropped. The
+ * normal 10 s poll stays as it was.
+ */
+export const BURST_EVERY_MS = 1_500;
+export const BURST_FOR_MS = 45_000;
 
 class SyncRuntime {
   readonly channel: XmtpSyncChannel;
@@ -190,6 +200,10 @@ class SyncRuntime {
   private syncInFlight: Promise<void> | null = null;
   private needsInitialSnapshot = false;
   private lastSnapshotAt = 0;
+  private burstUntil = 0;
+  private burstTimer: ReturnType<typeof setTimeout> | null = null;
+  private pullInFlight: Promise<void> | null = null;
+  private onVisible = () => { if (typeof document !== 'undefined' && document.visibilityState === 'visible') this.burst(); };
   started = false;
   startPromise: Promise<void> | null = null;
 
@@ -205,6 +219,8 @@ class SyncRuntime {
       }
       if (Object.keys(prefs).length) setSynced(this.account, prefs);
     });
+    // Coming back to this tab (the person was just on another device): catch up fast.
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', this.onVisible);
   }
 
   private markSeen(id: string | undefined): boolean {
@@ -252,6 +268,24 @@ class SyncRuntime {
     this.stopped = true;
     this.unsubSettings();
     if (this.flushTimer) clearTimeout(this.flushTimer);
+    if (this.burstTimer) clearTimeout(this.burstTimer);
+    this.burstTimer = null;
+    if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', this.onVisible);
+  }
+
+  /** Pull every BURST_EVERY_MS for the next BURST_FOR_MS (extended by each new change). */
+  burst(now = Date.now()) {
+    if (this.stopped) return;
+    this.burstUntil = now + BURST_FOR_MS;
+    if (this.burstTimer) return;
+    const tick = () => {
+      this.burstTimer = null;
+      if (this.stopped || Date.now() > this.burstUntil) return;
+      const visible = typeof document === 'undefined' || document.visibilityState === 'visible';
+      if (visible && this.started) void this.pull(true).catch(() => {});
+      this.burstTimer = setTimeout(tick, BURST_EVERY_MS);
+    };
+    this.burstTimer = setTimeout(tick, BURST_EVERY_MS);
   }
 
   private async applyRemoteOps(ops: SyncOp[]): Promise<void> {
@@ -292,6 +326,7 @@ class SyncRuntime {
     const m = decodeMessage(msg.content);
     if (!m || m.from === this.store.deviceId) return false;
     await this.applyRemoteOps(m.ops);
+    if (m.ops.length) this.burst();
     if (allowAnswer && m.k === 'snap' && m.ask) {
       const now = Date.now();
       const prevAnswer = this.answeredAt.get(m.from) ?? 0;
@@ -310,6 +345,14 @@ class SyncRuntime {
   /** Pull missed sync ops/snapshots from XMTP sync groups (offline convergence). */
   async pull(answerAsks = true): Promise<void> {
     if (this.stopped) return;
+    // One pull at a time: the burst timer and the regular poll can meet.
+    if (this.pullInFlight) return this.pullInFlight;
+    const run = this.pullOnce(answerAsks).finally(() => { if (this.pullInFlight === run) this.pullInFlight = null; });
+    this.pullInFlight = run;
+    return run;
+  }
+
+  private async pullOnce(answerAsks: boolean): Promise<void> {
     const msgs = await this.channel.pullMessages(150);
     const askPeers = new Set<string>();
     for (const msg of msgs) {
@@ -333,6 +376,9 @@ class SyncRuntime {
       if (full) await this.channel.refresh();
       await this.pull(true);
       const discovered = this.channel.consumeDiscovery();
+      // A new device of this person appeared: add it to every conversation this device holds now,
+      // not at the next scheduled check (lib/xmtp/own-installations.ts runs once per set).
+      if (discovered) void coverOwnInstallations(this.client).catch(() => null);
       const recentlySent = Date.now() - this.lastSnapshotAt < 500;
       if (this.needsInitialSnapshot || (discovered && !recentlySent)) {
         try {
@@ -352,6 +398,7 @@ class SyncRuntime {
 
   queue(ops: SyncOp[]) {
     this.pending.push(...ops);
+    this.burst();
     if (this.flushTimer) return;
     this.flushTimer = setTimeout(() => { this.flushTimer = null; void this.flush(); }, 250);
   }
@@ -396,6 +443,11 @@ class SyncRuntime {
   async handle(msg: { id?: string; content?: unknown; conversationId?: string; convoId?: string; conversation?: { id?: string }; senderInboxId?: string }): Promise<void> {
     await this.processIncoming(msg);
   }
+
+  /** B4 latency probe: raw text into the own sync group(s) (lib/sync/latency-probe.ts). */
+  sendRaw(text: string): Promise<void> {
+    return this.channel.send(text);
+  }
 }
 
 /** Start device sync for an account once its XMTP client exists. Idempotent, retries on failure or client rotation. */
@@ -415,6 +467,7 @@ export async function startDeviceSync(client: Client, account: string): Promise<
   }
   runtime?.stop();
   runtime = new SyncRuntime(client, store.account, store);
+  installProbeConsole(sendDeviceSyncRaw); // debug only (hl.debug.sync = 1)
   try {
     await runtime.ensureStarted();
   } catch (e) {
@@ -442,9 +495,23 @@ export function stopDeviceSync(): void {
  * device-sync message, which the caller must then skip (never render it).
  */
 export function handleDeviceSyncMessage(msg: { id?: string; content?: unknown; conversationId?: string; convoId?: string; conversation?: { id?: string }; senderInboxId?: string }): boolean {
+  // B4 latency probe: only from this person's own sync group; never rendered.
+  if (isProbeContent(msg.content)) {
+    const rt = runtime;
+    if (rt?.started && rt.channel.accepts(msg)) handleProbe(msg.content, (t) => rt.sendRaw(t));
+    return true;
+  }
   if (!isSyncContent(msg.content)) return false;
   if (runtime) void runtime.handle(msg).catch(e => console.warn('[device-sync] apply failed', e));
   return true;
 }
 
 export { isSyncContent };
+
+/** Raw text into the own device-sync group (B4 probe). False when device sync is not running. */
+export async function sendDeviceSyncRaw(text: string): Promise<boolean> {
+  const rt = runtime;
+  if (!rt?.started) return false;
+  await rt.sendRaw(text);
+  return true;
+}

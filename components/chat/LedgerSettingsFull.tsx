@@ -7,6 +7,7 @@ import { NodeChoiceSheet } from '@/components/chat/settings/NodeChoiceSheet';
 import { PaymentsSettingsSheet } from '@/components/chat/settings/PaymentsSettingsSheet';
 import { PublicTipTokenPicker } from '@/components/chat/settings/PublicTipTokenPicker';
 import { MemoryDiagnostics } from '@/components/chat/settings/MemoryDiagnostics';
+import { MessagingStatusPanel } from '@/components/chat/settings/MessagingStatusPanel';
 import { HumanVerificationCenter } from '@/components/g8/HumanVerificationCenter';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -32,6 +33,7 @@ import { completeSessionHandshake } from '@/lib/scan/sessionHandshake';
 import { ZkPrivacyScore } from '@/components/zk/ZkPrivacyScore';
 import { PrivateWalletStatus } from '@/components/zk/PrivateWalletStatus';
 import { PaymentsAvailability } from '@/components/beta/PaymentsAvailability';
+import { BetaMembership } from '@/components/beta/BetaMembership';
 import { PaymentHistory } from '@/components/settings/PaymentHistory';
 import { PRIVATE_ASSET } from '@/lib/payments/private-asset';
 import { chatTextPx, textSizeLabel, DEFAULT_TEXT_SIZE_LEVEL } from '@/lib/chat/textSize';
@@ -786,6 +788,12 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   sublabel={tr("This browser, signed in now")}
                   value={tr("Active")}
                 />
+                <Row
+                  icon={<Zap size={18} />}
+                  label={tr("Messaging status")}
+                  sublabel={tr("Check that messages go out, come in and reach your other devices")}
+                  onTap={() => setModal('messaging_status')}
+                />
               </Group>
 
               <Group title={tr("Profile visibility")} footer={tr("Your display name and bio are shared with people you message.")}>
@@ -916,6 +924,8 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
             />
             {/* Verified identity (ZKPassport), always in view at the top of Settings. */}
             <IdentitySummary wallet={walletAddrForDevices} />
+            {/* The closed beta: active once an invitation was redeemed on /beta, with the day. */}
+            <BetaMembership />
             {SETTINGS_SECTIONS.map(section => (
               <div key={section.title}>
                 <p className="text-[13px] font-medium text-[#727a88] px-1 mb-1.5">{tr(section.title)}</p>
@@ -1587,6 +1597,9 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               {modal === 'linked_devices' && (
                 <LinkedDevicesPanel address={walletAddrForDevices} onClose={() => setModal(null)} />
               )}
+
+              {/* ── Messaging status (2 Dec 2026): is messaging working on this device? ── */}
+              {modal === 'messaging_status' && <MessagingStatusPanel onClose={() => setModal(null)} />}
 
               {/* ── Privacy Selector ── */}
               {['privacy_last_seen','privacy_profile_photo','privacy_bio','privacy_group_invites'].includes(modal!) && (

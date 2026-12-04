@@ -26,15 +26,24 @@ type Store = Pick<Storage, 'getItem' | 'setItem'>;
 const browserStore = (): Store | undefined => (typeof window === 'undefined' ? undefined : window.localStorage);
 
 export function loadLimits(store: Store | undefined = browserStore()): PersonalLimits {
+  let raw: string | null | undefined;
   try {
-    const raw = store?.getItem(LIMITS_KEY);
-    if (!raw) return { ...EMPTY, perPayment: {} };
+    raw = store?.getItem(LIMITS_KEY);
+  } catch {
+    return { ...EMPTY, perPayment: {} }; // storage unavailable: no limit could have been saved here
+  }
+  if (!raw) return { ...EMPTY, perPayment: {} };
+  try {
     const j = JSON.parse(raw);
+    if (!j || typeof j !== 'object') throw new Error('not an object');
     const perPayment: Record<string, string> = {};
     for (const [k, v] of Object.entries(j?.perPayment ?? {})) if (typeof v === 'string' && /^\d+$/.test(v)) perPayment[k] = v;
     return { receiveOnly: j?.receiveOnly === true, perPayment };
   } catch {
-    return { ...EMPTY, perPayment: {} };
+    // 4 Dec 2026, fail closed: limits were saved but cannot be read (damaged or tampered). Dropping
+    // them would silently lift a receive-only setting; instead nothing is sent until the person
+    // sets their limits again (saving writes a readable value).
+    return { receiveOnly: true, perPayment: {} };
   }
 }
 

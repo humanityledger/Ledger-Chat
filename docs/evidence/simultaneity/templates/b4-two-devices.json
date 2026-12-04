@@ -1,0 +1,36 @@
+{
+  "kind": "hl-sync-evidence",
+  "v": 1,
+  "at": null,
+  "pair": "<movil-navegador+pc-navegador>",
+  "role": "new",
+  "timings": {
+    "bootMs": null,
+    "fullMs": null
+  },
+  "probe": {
+    "sent": null,
+    "answered": null,
+    "lost": null,
+    "rttMs": {
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "oneWayMs": {
+      "p50": null,
+      "p95": null
+    }
+  },
+  "manual": {
+    "v2AllChats": null,
+    "v4AllDelivered": null,
+    "v4MaxS": null,
+    "v5ReadS": null,
+    "v6NoGhost": null,
+    "v9Recovered": null,
+    "v10Resumed": null,
+    "historyS": null,
+    "notes": ""
+  }
+}

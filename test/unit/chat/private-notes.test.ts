@@ -57,9 +57,12 @@ describe('Private Notes store', () => {
     expect(isPrivateNotesPeer('__PRIVATE_NOTES__')).toBe(true);
     const lib = fs.readFileSync('lib/chat/private-notes.ts', 'utf8');
     const view = fs.readFileSync('components/chat/PrivateNotesView.tsx', 'utf8');
-    for (const src of [lib, view]) {
-      expect(src).not.toMatch(/\bfetch\(|sendMessage\(|findInboxIdByIdentifier|\/api\//);
-    }
+    // The view never talks to the network; the store only stores encrypted attachment bytes.
+    expect(view).not.toMatch(/\bfetch\(|sendMessage\(|findInboxIdByIdentifier|\/api\//);
+    expect(lib).not.toMatch(/sendMessage\(|findInboxIdByIdentifier|\/api\/(user|chat\/(contacts|presence|typing|read))/);
+    const uploads = lib.match(/fetch\('\/api\/[^']*'/g) ?? [];
+    expect(uploads).toEqual(["fetch('/api/chat/attachments'"]);
+    expect(lib).toMatch(/const enc = await encryptAttachment\(bytes\);\s*const res = await fetch\('\/api\/chat\/attachments'/);
     expect(fs.readFileSync('components/chat/ContactInfoPanel.tsx', 'utf8')).toContain('if (!key || isPrivateNotesPeer(key)) return;');
   });
 

@@ -2,7 +2,8 @@
 /**
  * The body of one community post, rendered the way private chats render the same formats:
  * encrypted photos, videos, voice notes and files (decrypted on this device), files above 20 MB,
- * GIFs, polls with one vote per member and live results, and text with tappable links.
+ * GIFs, polls with one vote per member and live results, and text with tappable links, mentions,
+ * wallets and transaction hashes (lib/communities/daily.ts).
  * Text is never rendered as markup.
  */
 import React, { useMemo, useState } from 'react';
@@ -16,17 +17,53 @@ import { encodePoll, encodeVote, parsePoll, tallyVotes, type IndexInput } from '
 import { encodePollClose, isPollClosed } from '@/lib/communities/interactions';
 import { isArticleMessage } from '@/lib/chat/article';
 import { ArticleBubble } from '@/components/chat/article/ArticleBubble';
+import { toast } from 'sonner';
+import { AZTECSCAN_TX, ETHERSCAN_TX, richSegments, shortHex } from '@/lib/communities/daily';
 
 const INK = '#15171c';
-const URL_SPLIT = /(\bhttps?:\/\/[^\s<>"'`]+[^\s<>"'`.,;:!?)\]])/gi;
 
-function Linkified({ text }: { text: string }) {
-  const parts = text.split(URL_SPLIT);
+/**
+ * Post text: links open in a new tab; "@0x<wallet>" shows as @Name (gold when it is you); a wallet
+ * shows as the member's name when known; a 32-byte hash gets Etherscan and Aztecscan links.
+ */
+function RichText({ text, me, nameFor, onMember }: { text: string; me: string; nameFor?: (a: string) => string | undefined; onMember?: (a: string) => void }) {
+  const t = useT();
+  const segs = useMemo(() => richSegments(text), [text]);
+  const copy = (v: string) => {
+    void navigator.clipboard?.writeText(v).then(() => toast.success(t('Copied.')), () => toast.error(t('Could not copy on this device.')));
+  };
+  const who = (a: string) => (onMember ? onMember(a) : copy(a));
   return (
     <p className="text-[18px] leading-relaxed mt-2 whitespace-pre-wrap break-words" style={{ color: INK }}>
-      {parts.map((part, i) => (i % 2 === 1
-        ? <a key={i} href={part} target="_blank" rel="noopener noreferrer nofollow" className="text-[#1f5fd6] underline underline-offset-2 break-all">{part}</a>
-        : <React.Fragment key={i}>{part}</React.Fragment>))}
+      {segs.map((s, i) => {
+        if (s.t === 'text') return <React.Fragment key={i}>{s.v}</React.Fragment>;
+        if (s.t === 'link') return <a key={i} href={s.v} target="_blank" rel="noopener noreferrer nofollow" className="text-[#1f5fd6] underline underline-offset-2 break-all">{s.v}</a>;
+        if (s.t === 'mention') {
+          const mine = s.a === me.toLowerCase();
+          return (
+            <button key={i} type="button" onClick={() => who(s.a)} title={s.a} data-mention={s.a}
+              className={`inline rounded-md px-1 font-semibold ${mine ? 'bg-[#fff1c7] text-[#6b4500]' : 'text-[#1f5fd6] hover:underline underline-offset-2'}`}>
+              @{nameFor?.(s.a)?.trim() || shortHex(s.a)}
+            </button>
+          );
+        }
+        if (s.t === 'wallet') {
+          const n = nameFor?.(s.a)?.trim();
+          return (
+            <button key={i} type="button" onClick={() => who(s.a)} title={s.a}
+              className="inline rounded-md px-1 bg-[#f2f3f5] hover:bg-[#e8eaee] text-[0.92em]">
+              {n ? <><span className="font-semibold">{n}</span> <span className="font-mono">{shortHex(s.a)}</span></> : <span className="font-mono">{shortHex(s.a)}</span>}
+            </button>
+          );
+        }
+        return (
+          <span key={i} className="inline-flex flex-wrap items-baseline gap-x-1.5">
+            <button type="button" onClick={() => copy(s.h)} title={s.h} aria-label={t('Copy {value}', { value: s.h })} className="font-mono text-[0.88em] rounded-md px-1 bg-[#f2f3f5] hover:bg-[#e8eaee]">{shortHex(s.h)}</button>
+            <a href={ETHERSCAN_TX(s.h)} target="_blank" rel="noopener noreferrer nofollow" className="text-[14px] text-[#1f5fd6] underline underline-offset-2">Etherscan</a>
+            <a href={AZTECSCAN_TX(s.h)} target="_blank" rel="noopener noreferrer nofollow" className="text-[14px] text-[#1f5fd6] underline underline-offset-2">Aztecscan</a>
+          </span>
+        );
+      })}
     </p>
   );
 }
@@ -93,11 +130,13 @@ export function PollCard({ pollId, question, options, hideResults, author, messa
   );
 }
 
-export function PostBody({ content, author, messages, me, onVote }: { content: string; author?: string; messages: IndexInput[]; me: string; onVote?: (encodedMessage: string) => Promise<unknown> }) {
+export function PostBody({ content, author, messages, me, onVote, nameFor, onMember }: { content: string; author?: string; messages: IndexInput[]; me: string; onVote?: (encodedMessage: string) => Promise<unknown>; nameFor?: (a: string) => string | undefined; onMember?: (a: string) => void }) {
   const [light, setLight] = useState<string | null>(null);
   const c = content.trim();
   // Articles (lib/chat/article.ts): the same card as in a chat, opening the article full screen.
-  if (isArticleMessage(c)) return <div className="mt-2"><ArticleBubble content={c} isMe={false} /></div>;
+  // `as unknown`: isArticleMessage is a `content is string` guard, so its false branch would narrow
+  // the string c to never for every check below.
+  if (isArticleMessage(c as unknown)) return <div className="mt-2"><ArticleBubble content={c} isMe={false} /></div>;
   const att = parseAttachmentMessage(c);
   if (att) {
     return (
@@ -115,7 +154,7 @@ export function PostBody({ content, author, messages, me, onVote }: { content: s
   if (c.startsWith('__AUDIO__data:audio/')) return <audio src={c.slice(9)} controls preload="none" className="mt-2 w-full max-w-[340px]" />;
   const poll = parsePoll(c);
   if (poll) return <PollCard {...poll} author={author} messages={messages} me={me} onVote={onVote} />;
-  return <Linkified text={c} />;
+  return <RichText text={c} me={me} nameFor={nameFor} onMember={onMember} />;
 }
 
 /** Question + 2–10 options; sends one __POLL__ post (the same format as private chats). */

@@ -34,7 +34,6 @@ test/
 ├── contracts_invariants.test.ts    # L1 Solidity invariant tests (43 Hardhat tests)
 ├── key_custody.test.ts             # Server compromise simulation (zero private keys stored)
 ├── mls_post_compromise.test.ts     # RFC 9420 TreeKEM PCS and forward secrecy verification
-├── eaf_isolation.adversarial.test.ts # EAF client sandbox breakout and payload bounds tests
 ├── property_fuzz.test.ts           # 60,000-iteration randomized fuzzing harness
 ├── aztec_e2e_no_simulation.test.ts # Non-simulated proving CI guard assertions
 ├── fortification.test.ts           # 300-item system defense checklist tests
@@ -83,7 +82,7 @@ node scripts/forbidden-patterns.mjs
 |---|---|---|---|
 | **A1** | Aztec Private State Transitions & Non-Simulated Proving | `test/aztec_e2e_no_simulation.test.ts` | **VERIFIED** |
 | **A2** | RFC 9420 MLS Messaging & Post-Compromise Security | `test/mls_post_compromise.test.ts` | **VERIFIED** |
-| **A3** | Ephemeral Application Framework (EAF) Sandbox Containment | `test/eaf_isolation.adversarial.test.ts` | **VERIFIED** |
+| **A3** | Ephemeral Application Framework (EAF) Sandbox Containment | — | **RETIRED (community Apps removed on 2026-12-03)** |
 | **A4** | L1 Smart Contract Invariants & Anti-Backdoor Protections | `test/contracts_invariants.test.ts` | **VERIFIED** |
 | **A5** | Non-Custodial Key Architecture & Memory Hygiene | `test/key_custody.test.ts` | **VERIFIED** |
 | **A6** | Property-Based & High-Capacity Fuzzing (60,000 iters) | `test/property_fuzz.test.ts` | **VERIFIED** |

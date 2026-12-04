@@ -34,13 +34,12 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { jwtVerify } from 'jose/jwt/verify';
-import { APP_FRAME_CSP, isAppFramePath } from './lib/community-apps/framePolicy';
 import { isRetiredApiRoute, retiredPageTarget } from './lib/security/retiredRoutes';
 import { isSessionPayload } from './lib/security/sessionClaims';
 import { isPersonhoodAppPage, isPersonhoodOpenPath, personhoodRequired, personhoodVerifyUrl, PERSONHOOD_PASS_COOKIE } from './lib/personhood/config';
 import { verifyPersonhoodPass } from './lib/personhood/pass';
 import { BoundedEdgeRateLimiter, buildCgnatClientKey, checkUpstashEdgeLimit } from './lib/security/edgeRateLimit';
-import { resolveRestrictedCountries } from './lib/security/geoPolicy';
+import { edgeCountry, isGeoExemptPath, resolveRestrictedCountries } from './lib/security/geoPolicy';
 
 import { isPhoneRequest, LANDING_ACCEPT_CH, LANDING_TREE_HEADER, LANDING_VARY } from './lib/landing/device';
 
@@ -75,6 +74,7 @@ const PUBLIC_PATHS = new Set([
   '/network/status',
   '/protocol',   // Public protocol metrics: aggregate network figures, no personal data
   '/record',     // Ledger Record: the public on-chain record, read from deployments/*.json
+  '/fees',       // Add AZTEC to an Aztec account from any Ethereum wallet, often opened in a wallet app's own browser where nobody is signed in (3 Dec 2026). Public RPC only; no session read.
   '/brief',      // One-page printable brief for events
   '/security',   // Security architecture (app/security)
   '/trust',      // Trust centre (app/trust)
@@ -516,6 +516,38 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
     }
   }
 
+  // [FASE 18 / SEG-H1: OFAC / restricted jurisdictions] Runs before the public-path shortcut
+  // (2 Dec 2026): sign-in, the chat and every account or payment API are public paths, and they used
+  // to skip this check. Pages that explain the service and the law stay open (isGeoExemptPath).
+  const country = edgeCountry(req.headers);
+  if (country && !isGeoExemptPath(pathname) && resolveRestrictedCountries().includes(country)) {
+    if (pathname.startsWith('/api/')) {
+      return NextResponse.json(
+        { error: 'Ledger Chat is not available in your jurisdiction.', code: 'GEO_RESTRICTED' },
+        { status: 451 },
+      );
+    }
+    return new NextResponse(
+      `<!DOCTYPE html><html><head><title>Service Restricted</title>
+       <meta name="viewport" content="width=device-width, initial-scale=1">
+       <style>
+         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #fafafa; color: #111; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; padding: 20px; text-align: center; }
+         .card { max-width: 500px; padding: 40px; background: #fff; border: 1px solid #eaeaea; border-radius: 12px; }
+         h2 { margin-top: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+         p { color: #666; line-height: 1.6; margin-bottom: 24px; }
+         a { display: inline-block; padding: 10px 20px; background: #111; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 500; font-size: 14px; }
+       </style>
+       </head><body>
+       <div class="card">
+         <h2>Unavailable in ${country}</h2>
+         <p>Ledger Chat is currently unavailable in your jurisdiction due to regulatory restrictions. The website, the documentation and the legal terms stay open.</p>
+         <a href="/">Return to Home</a>
+       </div>
+       </body></html>`,
+      { status: 451, headers: { 'content-type': 'text/html' } }
+    );
+  }
+
   // 1b. The chat is open to everyone. The closed cUSDC beta limits cUSDC only: the wallet lists it
   // for members and the server is asked again before every payment (lib/beta/cusdc-beta-client.ts,
   // /api/beta/cusdc/member). Until 24 Nov 2026 the beta also kept non-members out of /chat.
@@ -554,33 +586,6 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
     return publicRes;
   }
 
-
-  // [FASE 18: OFAC / Restricted Jurisdiction Geofencing]
-  // Blocks IP addresses from the US and OFAC-sanctioned countries at the edge for PROTECTED app routes.
-  const country = req.headers.get('x-vercel-ip-country') || req.headers.get('cf-ipcountry') || '';
-  const RESTRICTED_COUNTRIES = resolveRestrictedCountries();
-  
-  if (country && RESTRICTED_COUNTRIES.includes(country.toUpperCase())) {
-    return new NextResponse(
-      `<!DOCTYPE html><html><head><title>Service Restricted</title>
-       <meta name="viewport" content="width=device-width, initial-scale=1">
-       <style>
-         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #fafafa; color: #111; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; padding: 20px; text-align: center; }
-         .card { max-w: 500px; padding: 40px; background: #fff; border: 1px solid #eaeaea; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
-         h2 { margin-top: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
-         p { color: #666; line-height: 1.6; margin-bottom: 24px; }
-         a { display: inline-block; padding: 10px 20px; background: #111; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 500; font-size: 14px; }
-       </style>
-       </head><body>
-       <div class="card">
-         <h2>Unavailable in ${country}</h2>
-         <p>Humanity Ledger application services are currently unavailable in your jurisdiction due to regulatory restrictions.</p>
-         <a href="/">Return to Home</a>
-       </div>
-       </body></html>`,
-      { status: 451, headers: { 'content-type': 'text/html' } }
-    );
-  }
 
   // 3. Check for a valid session JWT
   const sessionAddress = earlySession !== undefined ? earlySession : await extractSessionAddress(req);
@@ -663,16 +668,6 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   // display-capture: screen sharing in calls; autoplay: the other person's voice and voice notes.
   response.headers.set('Permissions-Policy', 'camera=(self), microphone=(self), display-capture=(self), autoplay=(self), geolocation=(self), interest-cohort=()');
-
-  // Community apps are untrusted code. Their document gets its own, stricter
-  // policy (opaque-origin sandbox, no network) and may only be framed by us.
-  // See lib/community-apps/framePolicy.ts.
-  if (isAppFramePath(pathname)) {
-    response.headers.set('Content-Security-Policy', APP_FRAME_CSP);
-    response.headers.set('X-Frame-Options', 'SAMEORIGIN');
-    response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), clipboard-read=()');
-    response.headers.set('Referrer-Policy', 'no-referrer');
-  }
 
   return response;
 }

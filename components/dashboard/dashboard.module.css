@@ -1,22 +1,30 @@
 /*
- * The Ledger Chat dashboard, 25 November 2026 (second version).
+ * The Ledger Chat dashboard: third version, 1 December 2026, in the landing's language.
  *
  * Rules, checked by test/unit/dashboard/visual-rules.test.ts:
- *   - white page, black ink, greys only; no hue anywhere;
- *   - hierarchy from weight, size and space; rules (hairlines) instead of boxes;
- *   - nothing moves: no animation, no transition, no transform on press;
- *   - no radius, no shadow, no gradient, no blur;
- *   - one type family (the site's Inter, tabular figures) and its mono for identifiers.
- * Spacing is a 4 px grid. Widths are fixed by content, not by a symmetric card grid.
+ *   - the landing's ink and greys (components/landing/site/site.module.css), one gold accent for
+ *     identity (the gold tick and the ZKPassport card), no other hue;
+ *   - the corporate display serif for titles, Inter with tabular figures for figures, mono for ids;
+ *   - white cards with hairline borders on a quiet grey page, radius 16 to 28 px;
+ *   - motion is a short colour or shadow change on hover only, and none with "reduce motion";
+ *   - controls are big enough to tap; phones get 16 px inputs.
+ * The previous version (25 Nov 2026) was white, square and motionless; its spacing grid stays.
  */
 
 .dash {
-  --ink: #111111;
-  --ink-2: #3a3a3a;
-  --ink-3: #666666;
-  --rule: #e2e2e2;
-  --rule-2: #111111;
-  --page: #ffffff;
+  --ink: #15171c;
+  --ink-2: #3f4552;
+  --ink-3: #5f6673;
+  --rule: #e4e7ec;
+  --rule-2: #d0d5dd;
+  --page: #f5f6f8;
+  --card: #ffffff;
+  --gold-1: #f6e3a1;
+  --gold-2: #c9a24a;
+  --gold-3: #b98320;
+  --display: var(--font-display), 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --radius: 22px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --sans: var(--font-inter), 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: var(--font-aztec-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
@@ -187,3 +195,96 @@
 .stepMark { font-size: 12px; font-weight: 400; color: var(--ink-3); }
 
 .srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+
+/* ── The landing's language (1 Dec 2026) ─────────────────────────── */
+
+.dash { padding-bottom: 24px; }
+
+/* Head: an identity card, like the ZKPassport verification on /connect. */
+.head {
+  position: relative;
+  margin-top: 24px;
+  padding: 26px 28px 22px;
+  background:
+    repeating-radial-gradient(circle at 92% 0%, rgba(21, 23, 28, 0.035) 0 1px, transparent 1px 8px),
+    var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 28px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 18px 40px -30px rgba(16, 24, 40, 0.35);
+  overflow: hidden;
+}
+.head::after {
+  content: '';
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 3px solid var(--gold-2);
+  background: conic-gradient(from 210deg, var(--gold-1), var(--gold-2), #fff4cc, var(--gold-3), var(--gold-1));
+  -webkit-mask: radial-gradient(circle, transparent 15px, #000 16px);
+  mask: radial-gradient(circle, transparent 15px, #000 16px);
+  pointer-events: none;
+}
+@media (max-width: 640px) { .head { padding: 22px 20px 18px; } .head::after { width: 34px; height: 34px; top: 18px; right: 18px; } }
+.head .h1 { font-family: var(--display); font-size: clamp(30px, 4vw, 40px); font-weight: 400; letter-spacing: -0.015em; line-height: 1.05; padding-right: 56px; }
+.headTools { grid-column: 1 / -1; grid-row: auto; justify-content: flex-start; margin-top: 12px; }
+
+.live { margin-top: 12px; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 999px; background: var(--card); }
+.notice { margin-top: 10px; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 16px; background: var(--card); }
+
+/* Sections: a pill control, as on the landing. */
+.tabs {
+  margin-top: 16px;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  top: 72px;
+}
+.tab { border-bottom: 0; border-radius: 999px; padding: 10px 16px; transition: background-color 0.18s var(--ease), color 0.18s var(--ease); }
+.tab:hover { background: #f0f1f4; }
+.tab[aria-selected='true'] { background: var(--ink); color: #ffffff; border-bottom-color: transparent; }
+.tab[aria-selected='true'] .count { color: rgba(255, 255, 255, 0.7); }
+
+.panel { padding-top: 20px; }
+
+/* Cards: white, hairline, generous radius. */
+.balances, .attention, .scrollX, .viewport, .state {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+.balances { padding: 4px 20px; }
+.attention { padding: 4px 18px; }
+.scrollX { padding: 4px 16px; }
+.viewport { border-top: 1px solid var(--rule); }
+.state { max-width: 680px; margin: 24px 0; padding: clamp(24px, 5vw, 40px); }
+.detail { background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); padding: 18px 20px; }
+@media (max-width: 960px) { .detail { border-top: 1px solid var(--rule); padding: 18px 20px; } }
+
+.h2 { font-family: var(--display); font-size: 22px; font-weight: 400; letter-spacing: -0.01em; border-bottom: 0; padding-bottom: 10px; }
+.stateTitle { font-family: var(--display); font-size: 30px; font-weight: 400; letter-spacing: -0.015em; line-height: 1.1; }
+.balanceValue { font-size: 32px; }
+
+.row { border-radius: 14px; border-bottom-color: var(--rule); transition: background-color 0.15s var(--ease); }
+.row:hover { background: #f7f8fa; }
+
+/* Controls. */
+.btn, .dash .btn, .dash a.btn { border-radius: 14px; min-height: 46px; padding: 0 20px; transition: background-color 0.18s var(--ease), box-shadow 0.18s var(--ease); }
+.btn:hover, .dash .btn:hover, .dash a.btn:hover { box-shadow: 0 8px 18px -10px rgba(16, 24, 40, 0.45); }
+.btnLine, .dash .btnLine, .dash a.btnLine { background: var(--card); border-color: var(--rule-2); }
+.select, .search { border-radius: 12px; background: var(--card); min-height: 40px; padding: 8px 12px; }
+.toggle button { border-radius: 999px; padding: 6px 12px; border-bottom: 0; }
+.toggle button[aria-pressed='true'] { background: var(--ink); color: #ffffff; }
+
+.steps { border-top: 0; background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); padding: 4px 18px; }
+.steps li:last-child { border-bottom: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tab, .row, .btn, .dash .btn, .dash a.btn { transition: none; }
+}

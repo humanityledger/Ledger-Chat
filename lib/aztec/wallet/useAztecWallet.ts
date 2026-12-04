@@ -39,9 +39,12 @@ export function useAztecWallet(sessionAddress: string) {
   const localStoreAddr = useWalletStore(s => s.address);
   const isLocalConnected = !!localStoreAddr && !!sessionAddress && localStoreAddr.toLowerCase() === sessionAddress.toLowerCase();
 
-  const linkedComputer = typeof window !== 'undefined' && !connected && !!sessionAddress && !!getSelfLink(sessionAddress);
+  // A wallet connected with another address only funds the account (lib/g8/passkeySession.ts):
+  // the linked phone or the passkey still signs for it.
+  const connectedIsAccount = !!connected && !!sessionAddress && connected.toLowerCase() === sessionAddress.toLowerCase();
+  const linkedComputer = typeof window !== 'undefined' && !connectedIsAccount && !!sessionAddress && !!getSelfLink(sessionAddress);
   // A G8 passkey account (no browser wallet): the passkey is the account's signer (lib/g8/passkeyAccount.ts).
-  const passkeyAccount = typeof window !== 'undefined' && !connected && !!sessionAddress && isPasskeySession(sessionAddress);
+  const passkeyAccount = typeof window !== 'undefined' && !connectedIsAccount && !!sessionAddress && isPasskeySession(sessionAddress);
   const sameAccount =
     (!!sessionAddress && !!connected && connected.toLowerCase() === sessionAddress.toLowerCase()) || isLocalConnected || linkedComputer || passkeyAccount;
 
@@ -49,6 +52,8 @@ export function useAztecWallet(sessionAddress: string) {
   const resolveSigner = useCallback(async (): Promise<{ activeAddress: string; sign: (td: WalletTypedData) => Promise<string> }> => {
     let activeAddress: string | null = null;
     let signFn: (td: WalletTypedData) => Promise<string>;
+    // The phone or the passkey signs: they have their own wait, no timeout here.
+    let remote = false;
 
     // Priority 1: External Wagmi wallet
     if (isConnected && connected && connected.toLowerCase() === sessionAddress.toLowerCase()) {
@@ -75,15 +80,17 @@ export function useAztecWallet(sessionAddress: string) {
     // Priority 2b: a G8 passkey account signs with its passkey-derived key after Face ID / Touch ID.
     // Only for an account signed in with a passkey; a browser wallet above always wins. Key
     // derivation in the private wallet is unchanged (same typed data, deterministic signature).
-    if (!activeAddress && !isConnected && sessionAddress && isPasskeySession(sessionAddress)) {
+    if (!activeAddress && sessionAddress && isPasskeySession(sessionAddress)) {
       activeAddress = sessionAddress;
+      remote = true;
       signFn = async (td) => signTypedDataWithPasskey(sessionAddress, td as any);
     }
 
     // Priority 3: a computer linked by QR asks its phone, which shows the request and signs on approval.
     // The signed message is the same one a wallet would sign here (key derivation is unchanged).
-    if (!activeAddress && !isConnected && sessionAddress && getSelfLink(sessionAddress)) {
+    if (!activeAddress && sessionAddress && getSelfLink(sessionAddress)) {
       activeAddress = sessionAddress;
+      remote = true;
       signFn = async (td) => remoteSign({ kind: 'aztec', typedData: td as any }, { wallet: sessionAddress });
     }
 
@@ -94,7 +101,6 @@ export function useAztecWallet(sessionAddress: string) {
       throw new Error('The connected wallet is not the account you are signed in with. Switch accounts in your wallet and try again.');
     }
 
-    const remote = !isConnected && !isLocalConnected; // the phone signs; remoteSign has its own wait
     return { activeAddress, sign: async (td: WalletTypedData) => {
       try {
         return remote ? await signFn(td) : await withSignTimeout(signFn(td), SIGN_WAIT_MS);

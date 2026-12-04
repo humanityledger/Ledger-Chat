@@ -1,13 +1,15 @@
 'use client';
 
 import React from 'react';
+import { LedgerChatLogo } from './LedgerChatLogo';
 
 /**
  * HLLogo — the Humanity Ledger mark.
  *
- * The mark is the black world map in a white disc, from /worldmap.png. It is
- * the only logo the company uses. Do not substitute an icon, a monogram or a
- * drawn globe anywhere in the product.
+ * The mark is the black world map in a white disc, from /worldmap.png: the
+ * mark of the company. Since 3 Dec 2026 the app has its own official logo,
+ * "Dialogue" (components/shared/LedgerChatLogo.tsx): a logo labelled
+ * "Ledger Chat", or with brand="ledger-chat", draws that one instead.
  *
  * Styles are inline rather than Tailwind classes so the mark renders
  * identically wherever it is placed, including pages that do not load the
@@ -26,6 +28,8 @@ interface HLLogoProps {
   priority?: boolean;
   /** Override the wordmark, for example "Ledger Chat". */
   label?: string;
+  /** Whose mark: the company (world map) or the app (Dialogue). Defaults to the app when the label is "Ledger Chat". */
+  brand?: 'humanity-ledger' | 'ledger-chat';
 }
 
 export function HLLogo({
@@ -34,7 +38,11 @@ export function HLLogo({
   className = '',
   size = 32,
   label = 'Humanity Ledger',
+  brand,
 }: HLLogoProps) {
+  if ((brand ?? (label === 'Ledger Chat' ? 'ledger-chat' : 'humanity-ledger')) === 'ledger-chat') {
+    return <LedgerChatLogo variant={variant} theme={theme} size={size} className={className} label={label === 'Humanity Ledger' ? 'Ledger Chat' : label} />;
+  }
   const onDark = theme === 'light';
 
   const mark = (

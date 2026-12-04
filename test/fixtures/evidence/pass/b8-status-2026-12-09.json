@@ -1,0 +1,20 @@
+{
+  "measuredAt": "2026-12-09T09:00:00.000Z",
+  "window": "24h",
+  "sync": {
+    "counts": {
+      "full_lt2s": 40,
+      "full_lt8s": 57,
+      "full_lt10s": 2,
+      "full_lt30s": 1,
+      "history_sent": 50,
+      "history_failed": 1,
+      "events_live": 900,
+      "events_fallback": 5
+    }
+  },
+  "rollout": {
+    "nativeHistory": 100,
+    "eventsSse": 100
+  }
+}

@@ -28,8 +28,13 @@ if echo "$DATABASE_URL" | grep -q "localhost"; then
   echo "[start.sh] WARNING: DATABASE_URL points at localhost: communities, settings and invites will fail. Set DATABASE_URL to the Postgres service in Railway." >&2
 fi
 
-# Run pre-deploy migration check if database is configured
-if [ -f scripts/railway-pre-deploy.js ]; then
+# Run pre-deploy migration check if database is configured.
+# MIGRATIONS_IN_PREDEPLOY=1 (1 Dec 2026, docs/SCALABILITY_PLAN.md): with two or more replicas,
+# every container ran the migrations at boot and they queued on Prisma's advisory lock
+# (pg_stat_statements: pg_advisory_lock was the top statement by total time). Set the variable
+# only once Railway runs `node scripts/railway-pre-deploy.js` as the service's pre-deploy command;
+# the replicas then boot without migrating. Unset, nothing changes.
+if [ -f scripts/railway-pre-deploy.js ] && [ "${MIGRATIONS_IN_PREDEPLOY:-0}" != "1" ]; then
   # A migration the script cannot resolve safely is logged as FATAL and left untouched (it never
   # deletes or forces anything). The server still starts, as it did up to #80: stopping the boot
   # here failed the healthcheck of every deploy from #81 to #87 and kept the site on old code.

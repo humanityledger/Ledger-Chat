@@ -29,6 +29,7 @@ import { ProvingMemoryNote } from './ProvingMemoryNote';
 import { PaymentCard } from './PaymentCard';
 import { PaymentRequestCard } from './PaymentRequestCard';
 import { useT } from '@/lib/i18n/client';
+import { PEER_BINDING_EVENT, SHARE_ADDRESS_EVENT } from '@/lib/payments/address-request';
 
 /* Rich cards in high-density porcelain glass (≥ 0.94 white): ink stays ≥ 10:1 on any chat theme. */
 const CARD = 'rounded-2xl lg-card';
@@ -95,7 +96,11 @@ function AddressAnnouncement({ raw, isMe, dmPeerInboxId, senderInboxId, selfInbo
     (signed ? sdkBindingCrypto() : Promise.resolve(undefined))
       // A proof for another Aztec network is refused here when the wallet knows its own.
       .then((crypto) => recordPeerAnnouncement(store, { senderInboxId, peerInboxId: dmPeerInboxId, body: raw, selfInboxId }, crypto, { network: getPrivateWallet().bindingContext().network }))
-      .then(setResult)
+      .then((r) => {
+        setResult(r);
+        // An open payment sheet looks at the saved address again (lib/payments/address-share.ts).
+        if (r.status === 'pinned' || r.status === 'unchanged') window.dispatchEvent(new CustomEvent(PEER_BINDING_EVENT, { detail: { peerInboxId: dmPeerInboxId } }));
+      })
       .catch(() => setResult({ status: 'ignored', reason: 'could not check the proof' }));
   }, [raw, isMe, dmPeerInboxId, senderInboxId, selfInboxId, signed]);
 
@@ -120,6 +125,35 @@ function AddressAnnouncement({ raw, isMe, dmPeerInboxId, senderInboxId, selfInbo
   );
 }
 
+/**
+ * The other person asked for this person's Aztec address so they can pay them privately. One
+ * button shares it (signed, G7): LedgerChatV2 makes the announcement and posts it in this chat.
+ */
+function AddressRequestCard({ isMe }: { isMe: boolean }) {
+  const tr = useT();
+  const [sent, setSent] = useState(false);
+  return (
+    <div className={`${CARD} min-w-[240px] max-w-[320px] p-4`} data-testid="address-request-card">
+      <Label icon={<KeyRound size={13} strokeWidth={2} />}>{isMe ? tr("You asked for their Aztec address") : tr("Asked for your Aztec address")}</Label>
+      <p className="mt-2 text-[13.5px] leading-snug text-[#4a505c]">
+        {isMe
+          ? tr("When they share it, you can pay them privately from Pay, Private payment.")
+          : tr("They want to pay you privately. Share your Aztec address so the payment can reach you. It is shared only in this chat.")}
+      </p>
+      {!isMe && (
+        <button
+          type="button"
+          className="mt-3 w-full min-h-[40px] rounded-full bg-[#15171c] text-white text-[13.5px] font-semibold disabled:opacity-60"
+          disabled={sent}
+          onClick={() => { setSent(true); window.dispatchEvent(new CustomEvent(SHARE_ADDRESS_EVENT)); window.setTimeout(() => setSent(false), 8000); }}
+        >
+          {sent ? tr("Sharing…") : tr("Share my Aztec address")}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export interface AgreementCardProps {
   raw: string;
   isMe: boolean;
@@ -135,6 +169,7 @@ export const AgreementCard = React.memo(function AgreementCard({ raw, isMe, dmPe
   const kind = agreementMessageKind(raw);
   if (kind === 'payment') return <PaymentCard raw={raw} isMe={isMe} />;
   if (kind === 'request') return <PaymentRequestCard raw={raw} isMe={isMe} />;
+  if (kind === 'address_request') return <AddressRequestCard isMe={isMe} />;
   if (kind === 'address') return <AddressAnnouncement raw={raw} isMe={isMe} dmPeerInboxId={dmPeerInboxId} senderInboxId={senderInboxId} selfInboxId={selfInboxId} />;
   return <InviteCard raw={raw} isMe={isMe} dmPeerInboxId={dmPeerInboxId} senderInboxId={senderInboxId} selfInboxId={selfInboxId} />;
 });

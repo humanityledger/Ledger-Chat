@@ -23,6 +23,30 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-04",
+    title: "4 December 2026",
+    date: "2026-12-04",
+    changes: [
+      { kind: "fixed", text: "Signing in with ZKPassport and a passkey no longer loops. If the ZKPassport app fails (for example \"We couldn't verify this phone\"), the page stops waiting after a while and shows Start again with what usually fixes the app. A passkey that opens another account is signed out at once, and your verified request stays, so the right passkey or adding this device needs no second scan. A second document of the same person (a passport and an ID card) is linked to the same account, so you can sign in with either." },
+      { kind: "improved", text: "Integrity pass. Each payment re-checks that the Aztec node is still the network your wallet opened on, and stops before any proof if it is not. A contract description fetched at run time is used only if it matches the hash committed in the repository. Limits you set that cannot be read mean receive-only. Every GitHub Action is pinned by commit, CI installs without running package scripts, and each release is signed with its real source, artifacts and software bill of materials. 21 server routes that nothing called now answer 410. Our own ML-KEM-768 matches NIST's test vectors; it still protects no data until an external review." },
+      { kind: "new", text: "Communities read like a messenger: type @ to mention a member (the post names their wallet, so no look-alike can pose as them), posts that mention you are marked and an @ button takes you through them, pinned posts show in a bar above the posts, and replies, pins and search results take you to the post. A wallet in a post shows the member's name; an Ethereum or Aztec transaction hash gets links to Etherscan and Aztecscan. On a computer Enter sends." },
+      { kind: "fixed", text: "Nothing on screen is cut any more. Rows wider than the screen (role filters in Members, tabs in Shared media, Favourites in Calls, sticker packs, the article toolbar) wrap or fade at the edge with an arrow to see the rest. On a phone, the architecture on the home page is drawn top to bottom, documentation tables become cards, code wraps and flowcharts turn vertical." },
+    ],
+  },
+  {
+    id: "2026-12-03",
+    title: "3 December 2026",
+    date: "2026-12-03",
+    changes: [
+      { kind: "improved", text: "Communities are simpler: Apps and Governance are gone from Manage, with their code, their server routes and the frame that ran apps. A community decides with a poll in a post." },
+      { kind: "new", text: "A new logo for Ledger Chat, Dialogue: two speech bubbles that overlap in gold. It is the icon when you add ledgerchat.org to your home screen, the icon of the browser tab, and the mark in the app and in this documentation. Files and rules are in [Brand](/docs/brand#logo)." },
+      { kind: "new", text: "A technical note on [ZKPassport](/docs/zkpassport): how a passport chip becomes a proof, how the unique identifier is derived, and exactly what Ledger Chat checks and keeps." },
+      { kind: "fixed", text: "In Calls, the pictures of your favourite contacts are shown whole again; a long list of recent calls no longer squeezes them." },
+      { kind: "security", text: "A post-quantum plan, published: every layer of Ledger Chat listed with the cryptography it uses, which parts already agree keys with hybrid ML-KEM-768 (the connection to our site and the secrets of every conversation) and how payments, proofs and signatures move with Aztec and Ethereum. See Post-quantum plan." },
+      { kind: "fixed", text: "Creating your private account no longer stops with \"Response has not returned OK status\" when a part of the wallet fails to download: it is fetched again, and if it still fails the message says what to do. Your Fee Juice deposits stay waiting for your account." },
+    ],
+  },
+  {
     id: "2026-11-29",
     title: "26 to 29 November 2026",
     date: "2026-11-29",

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import * as C from '@/lib/landing/content';
+import { COMMUNITY_MLS_ON } from '@/lib/landing/claims';
 import mainnet from '../../../deployments/aztec-mainnet.json';
 
 const DIR = 'components/landing/immersive';
@@ -14,8 +15,10 @@ describe('the immersive landing says only what the code and the record back', ()
     for (const src of [...sources, text]) {
       expect(src).not.toMatch(/\baudited\b|audit seal|certified/i);
       // A sentence that says communities are NOT end-to-end encrypted is the honest limit, not a claim.
-      const e2eCommunity = [...src.matchAll(/end[- ]to[- ]end[^.]{0,80}communit|communit[^.]{0,80}end[- ]to[- ]end/gi)].map((m) => m[0]);
-      expect(e2eCommunity.filter((m) => !/\b(not|never|no|nor|isn't|aren't)\b/i.test(m))).toEqual([]);
+      // Since 24 November 2026 new communities are MLS groups (lib/communities/legacy.ts): a sentence
+      // may say so only when it names that date, so it can never read as "every community".
+      const sentences = src.split(/(?<=[.!?])\s+|\n/).filter((x) => /communit/i.test(x) && /end[- ]to[- ]end/i.test(x));
+      expect(sentences.filter((x) => !/\b(not|never|no|nor|isn't|aren't)\b/i.test(x) && !(COMMUNITY_MLS_ON && /(since|from) 24 November 2026/.test(x)))).toEqual([]);
       // A denial ("Nothing is sponsored", "no sponsored fee payer") is the honest statement, not a claim.
       const backers = [...src.matchAll(/(.{0,24})(partner|powered by Aztec Labs|backed by|sponsor)/gi)];
       expect(backers.filter((m) => !/\b(nothing is|no|not|never)\b[^.]*$/i.test(m[1])).map((m) => m[0])).toEqual([]);
@@ -101,7 +104,12 @@ describe('nothing competes with the scroll on the landing', () => {
 describe('the fuller landing stays true', () => {
   it('features never present communities as end-to-end encrypted', () => {
     const communities = C.FEATURES.flatMap((g) => g.items).find((f) => f.title === 'Communities');
-    expect(communities?.body).toMatch(/stored on our server and are not end-to-end encrypted/);
+    if (COMMUNITY_MLS_ON) {
+      expect(communities?.body).toMatch(/created since 24 November 2026 keep their posts in an end-to-end encrypted MLS group/);
+      expect(communities?.body).toMatch(/Older ones are stored on our server, read-only, and are not end-to-end encrypted/);
+    } else {
+      expect(communities?.body).toMatch(/stored on our server and are not end-to-end encrypted/);
+    }
     for (const g of C.FEATURES) for (const f of g.items) expect(`${f.title} ${f.body}`).not.toMatch(/audit|sponsor|partner/i);
   });
   it('the next wave states the signed limits (OD-2: 100 HLC, OD-4 as amended: 50 testers)', () => {

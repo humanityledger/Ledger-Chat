@@ -121,6 +121,8 @@ ARG NEXT_PUBLIC_AZTEC_RPC_MAX_BATCH
 ARG NEXT_PUBLIC_AZTEC_SPONSORED_FPC
 # Private fees through the shared PrivateFPC (lib/aztec/private-fees.ts): off unless "on".
 ARG NEXT_PUBLIC_AZTEC_PRIVATE_FEES
+# G7 v3 draft, viewing-key possession check (docs/aztec/G7_V3_IVSK_POSSESSION.md): off unless "on".
+ARG NEXT_PUBLIC_G7_IVSK_POP
 ARG NEXT_PUBLIC_AZTEC_FAUCET
 # Portal and receiver addresses (docs/PORTAL.md). Empty: the wallet says the portal is not deployed.
 ARG NEXT_PUBLIC_HL_PORTAL
@@ -169,6 +171,9 @@ ARG NEXT_PUBLIC_VAPID_PUBLIC_KEY
 ARG NEXT_PUBLIC_XMTP_ENV
 ARG NEXT_PUBLIC_XMTP_BACKEND_URL
 ARG NEXT_PUBLIC_XMTP_SELF_HOSTED
+ARG NEXT_PUBLIC_XMTP_NATIVE_HISTORY_SYNC
+ARG NEXT_PUBLIC_EVENTS_SSE
+ARG NEXT_PUBLIC_PERF_PROBE
 ARG NEXT_PUBLIC_ZK_MODE
 # G8 feature flags (default off). NEXT_PUBLIC_HUMAN_GATE must be built in for the server's
 # HUMAN_GATE_REQUIRED to take effect: without it the page cannot show the check (lib/g8/humanGate.ts).

@@ -23,7 +23,8 @@ if (typeof self !== 'undefined' && (self.location.hostname === 'localhost' || se
 // cached shell only when offline); hashed build assets are cache-first; the
 // API and anything that is not a same-origin GET is never touched.
 
-const VERSION = 'hl-2026-11-26-hyperion';
+// Bumped 3 Dec 2026: every device drops its old asset cache once (see the .wasm retry below).
+const VERSION = 'hl-2026-12-03-logo';
 const SHELL_CACHE = `${VERSION}-shell`;
 const STATIC_CACHE = `${VERSION}-static`;
 const SHELL = ['/manifest.json', '/favicon.ico', '/icon-192.png', '/icon-512.png', '/apple-icon.png', '/boot-mark.webp'];
@@ -44,7 +45,8 @@ function isImmutableStaticAsset(pathname) {
 // Content-Type: application/wasm; a cached copy without it would fall back to slow
 // ArrayBuffer compilation in both V8 and JavaScriptCore.
 function asWasm(pathname, res) {
-  if (!pathname.endsWith('.wasm') || res.headers.get('content-type') === 'application/wasm') return res;
+  // An error answer is passed on as it is: labelling a 404 as WebAssembly only hid what went wrong.
+  if (!res.ok || !pathname.endsWith('.wasm') || res.headers.get('content-type') === 'application/wasm') return res;
   const headers = new Headers(res.headers);
   headers.set('content-type', 'application/wasm');
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
@@ -98,8 +100,12 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       caches.open(STATIC_CACHE).then(async (cache) => {
         const hit = await cache.match(req);
-        if (hit) return asWasm(url.pathname, hit);
-        const res = await fetch(req);
+        if (hit && hit.ok) return asWasm(url.pathname, hit);
+        if (hit) cache.delete(req).catch(() => {});
+        let res = await fetch(req);
+        // A hashed asset never changes: an error answer (an edge or a deploy in progress) is asked
+        // once more past the HTTP cache before the page sees it (3 Dec 2026, account creation on iPhone).
+        if (!res.ok) { try { res = await fetch(req.url, { cache: 'reload', credentials: 'same-origin' }); } catch { /* keep the first answer */ } }
         if (res.ok) cache.put(req, res.clone()).catch(() => {});
         return asWasm(url.pathname, res);
       }),

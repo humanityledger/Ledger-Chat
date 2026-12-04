@@ -19,6 +19,8 @@ type GateState = 'INTRO' | 'AUTH' | 'APP';
 const PUBLIC_PAGES = [
     '/', '/connect', '/terms', '/privacy', '/chat', '/studio', '/docs',
     '/beta', '/alpha', '/u', '/status', '/protocol', '/record', '/brief', '/security', '/trust', '/legal', '/dashboard',
+    // Opened in a wallet app's own browser, where nobody is signed in (middleware.ts, 3 Dec 2026).
+    '/fees',
 ];
 
 /** Exact path or one of its sub-paths: '/u' must not make '/unknown' public. */

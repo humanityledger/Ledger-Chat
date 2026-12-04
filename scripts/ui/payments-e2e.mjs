@@ -86,8 +86,21 @@ try {
   check('Alice sees the payment received', (await waitState(alice, 'payment-card', 'false', 'received')) === 'received');
   // A chat message alone never marks Alice's request paid (PaymentRequestCard): only her own wallet's receive does.
   check('Alice sees the request paid', (await waitState(alice, 'payment-request-card', 'true', 'paid')) === 'paid');
-  const notice = alice.page.getByText(/You received 1\.5 .* privately\./);
-  check('Alice gets one notice with the amount', (await notice.count()) === 1);
+  // The island draws the notice once; the same words are also read out by the screen-reader live
+  // region (LiveActivityLayer, aria-live="polite"). That announcement is not a second notice, so the
+  // count leaves aria-live regions out, and the announcement is checked on its own.
+  // (3 Dec 2026: the step failed on every branch since the island: getByText matched both the
+  // island and the live region, and the harness still mounted its own sonner <Toaster/>, a second
+  // surface that drew the notice again. The harness now uses the island only, as production does.)
+  await alice.page.waitForTimeout(300);
+  const noticeCounts = await alice.page.evaluate(() => {
+    const re = /You received 1\.5 .* privately\./;
+    const all = [...document.querySelectorAll('body *')].filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && re.test(n.textContent || '')));
+    const live = all.filter((el) => el.closest('[aria-live]'));
+    return { visible: all.length - live.length, announced: live.length };
+  });
+  check('Alice gets one notice with the amount', noticeCounts.visible === 1, `visible ${noticeCounts.visible}`);
+  check('the notice is announced once to screen readers', noticeCounts.announced <= 1, `announced ${noticeCounts.announced}`);
   await alice.page.screenshot({ path: path.join(out, '2-alice-received.png') });
 
   // 5. No page errors on either side.

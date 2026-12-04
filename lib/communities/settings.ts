@@ -78,9 +78,7 @@ export const ROW_HELP: Record<string, string> = {
   permissions: 'What members can post and change.',
   moderation: 'Spam filter, join approval and posting pace.',
   privacy: 'Listed in Discover, or by invitation only.',
-  apps: 'Small apps shared with the community.',
   analytics: 'Member growth and activity over time.',
-  governance: 'Proposals and votes for community decisions.',
   leave: 'Stop being a member of this community.',
   delete: 'Remove the community for everyone.',
 };

@@ -55,6 +55,9 @@ import {
   versionMatches,
   type PrivateFeeDeposit,
 } from '../private-fees';
+import { networkChangeProblem, pinnedArtifactJson } from './integrity-guards';
+import { IVSK_POP_ENABLED, answerChallenge, popContext, type IvskChallenge } from '../ivsk-challenge';
+import { ivskFromSecret } from '../ivsk-sdk';
 import { BINDING_SCHEME_V2, bindingStatement, networkTagOf, sdkBindingCrypto, valueBindingContext, verifyAddressProof, type AddressProof, type BindingNetworkContext } from '../peer-binding';
 import {
   assertNodeFeeJuiceMatchesPins,
@@ -161,6 +164,8 @@ interface Sdk {
 }
 
 async function loadSdk(): Promise<Sdk> {
+  // Before any SDK module fetches its WebAssembly (Noir's ACVM and ABI): a bad answer is fetched again.
+  (await import('@/lib/aztec/wasm-guard')).installWasmGuard();
   const [fields, addresses, node, contracts, fee, account, fpc, token, wallets, utils, messaging, crypto] = await Promise.all([
     import('@aztec-labs/aztec.js/fields'),
     import('@aztec-labs/aztec.js/addresses'),
@@ -248,6 +253,7 @@ class PrivateWallet {
   private manager: any = null;
   /** Schnorr signing key (Fq) and salt (Fr), kept in memory for G7 address proofs only. */
   private signingKey: any = null;
+  private ivsk: bigint | null = null;
   private salt: any = null;
   /** "aztec:<l1ChainId>:<rollupVersion>" of the node, for G7 proofs (peer-binding.ts scheme v2). */
   private networkTag: string | undefined;
@@ -332,6 +338,7 @@ class PrivateWallet {
     this.me = null;
     this.manager = null;
     this.signingKey = null;
+    this.ivsk = null;
     this.salt = null;
     this.claimSecrets = [];
     this.tokens.clear();
@@ -525,6 +532,8 @@ class PrivateWallet {
       this.manager = manager;
       this.signingKey = new Fq(keys.signingKey);
       this.salt = new Fr(keys.salt);
+      // G7 v3 draft (lib/aztec/ivsk-challenge.ts): kept only when the flag is on, like the signing key.
+      this.ivsk = IVSK_POP_ENABLED() ? await ivskFromSecret(new Fr(keys.secret)) : null;
       this.set({ aztecAddress: this.me.toString() });
 
       this.set({ step: AZTEC_WALLET_CONFIG.network === 'mainnet' ? 'Loading tokens' : 'Loading the test tokens' });
@@ -618,6 +627,21 @@ class PrivateWallet {
     // Account creation with estimated gas limits, like transfers: the account's own Fee Juice then
     // only has to cover the estimated maximum. If the estimate fails, the defaults are kept.
     const deployGas = await this.estimatedGasSettings(deploy, sdk.NO_FROM, fee);
+    // Paid from Fee Juice already in the account (no claim): the exact maximum of this deployment,
+    // checked before the proof, as for every other transaction (runLocked).
+    if (!consumed && fee === undefined && deployGas) {
+      const maxFees = await this.maxFeesPerGas();
+      if (maxFees) {
+        deployGas.maxFeesPerGas = maxFees;
+        const need = maxFeeOf(deployGas.gasLimits, maxFees);
+        const have = this.snapshot.feeJuice?.balance ?? 0n;
+        if (need > have) {
+          upsertActivity(this.me.toString(), { id, kind: 'deploy', status: 'failed', error: feeShortMessage(need, have), createdAt: Date.now() });
+          this.set({ phase: 'needs-fee-juice', step: `Creating your private account may cost up to ${fmtAztec(need)} AZTEC of Fee Juice right now, and this account has ${fmtAztecExact(have)}. Only the gas used is charged. Add at least ${fmtAztec(need - have)} AZTEC. You can already receive payments at your address.` });
+          return false;
+        }
+      }
+    }
     const deployFee = deployGas ? { ...(fee ?? {}), gasSettings: deployGas } : fee;
     const receipt = await this.sendAndWait(() => deploy.send({ from: sdk.NO_FROM, fee: deployFee, wait: sdk.NO_WAIT }), id, 'deploy');
     if (!receipt) {
@@ -830,6 +854,22 @@ class PrivateWallet {
       return gasLimitsFromSimulation(sim?.gasUsed, 1.25);
     } catch (e) {
       console.warn('[aztec] gas estimate failed; using the default limits:', (e as Error)?.message);
+      return undefined;
+    }
+  }
+
+  /**
+   * The maximum fees per gas the SDK would declare (wallet-sdk BaseWallet.completeFeeOptions: the
+   * worst predicted minimum fee, times 1 + minFeePadding). Undefined when the node cannot say.
+   */
+  private async maxFeesPerGas(): Promise<any | undefined> {
+    try {
+      const w = this.wallet;
+      const min = typeof w?.getMinFees === 'function' ? await w.getMinFees() : await this.node.getCurrentMinFees();
+      const padding = typeof w?.minFeePadding === 'number' ? w.minFeePadding : 0.5;
+      return typeof min?.mul === 'function' ? min.mul(1 + padding) : undefined;
+    } catch (e) {
+      console.warn('[aztec] minimum fees unavailable; the SDK chooses them:', (e as Error)?.message);
       return undefined;
     }
   }
@@ -1100,6 +1140,16 @@ class PrivateWallet {
   }
 
   /**
+   * G7 v3 draft: answer a peer's challenge with proof that this device holds the incoming viewing
+   * key of this address (lib/aztec/ivsk-challenge.ts). Off unless NEXT_PUBLIC_G7_IVSK_POP=on.
+   */
+  async answerIvskChallenge(challenge: IvskChallenge, signerInboxId: string, recipientInboxId: string): Promise<string> {
+    if (!IVSK_POP_ENABLED()) throw new Error('This check is not enabled in this build.');
+    if (this.snapshot.phase !== 'ready' || !this.me || this.ivsk === null || !this.networkTag) throw new Error('Open your private wallet first.');
+    return answerChallenge(challenge, this.ivsk, popContext(this.me.toString(), signerInboxId, recipientInboxId, this.networkTag));
+  }
+
+  /**
    * Public facts about the network this wallet talks to, for the dashboard: what any visitor of
    * the node could read. Every field is optional; a failed read leaves it out.
    */
@@ -1176,7 +1226,8 @@ class PrivateWallet {
     const res = await fetch(PORTAL_CONFIG.artifactUrl, { cache: 'force-cache' });
     if (!res.ok) throw new Error('The portal contract description could not be loaded.');
     const { loadContractArtifact } = await import('@aztec-labs/aztec.js/abi');
-    this.portalArtifactCache = loadContractArtifact(await res.json());
+    // Served as a byte-for-byte copy of the committed artifact; anything else is refused before use.
+    this.portalArtifactCache = loadContractArtifact((await pinnedArtifactJson('PortalToken', await res.arrayBuffer())) as any);
     return this.portalArtifactCache;
   }
 
@@ -1191,12 +1242,20 @@ class PrivateWallet {
    * PortalToken wired to any other L1 contract would burn a withdrawal into a message nobody honest
    * can execute, so it is refused here rather than discovered on Ethereum.
    */
+  /** Fail-closed: the node must still be the network the wallet opened on (integrity-guards.ts). */
+  private async assertSameNetwork(): Promise<void> {
+    const info = this.node ? await this.node.getNodeInfo().catch(() => null) : null;
+    const problem = networkChangeProblem(this.networkTag, info as any);
+    if (problem) throw new Error(problem);
+  }
+
   private async runPortal(l2Address: string, build: (contract: any) => any): Promise<{ txHash: string }> {
     if (this.snapshot.phase !== 'ready' || !this.sdk || !this.wallet) throw new Error('Open your private wallet first.');
     const sdk = this.sdk;
     const { PORTAL_CONFIG } = await import('../../portal/config');
     if (!PORTAL_CONFIG) throw new Error('The portal is not deployed for this network.');
     if (!PORTAL_CONFIG.assets.some((a) => a.l2 === l2Address.toLowerCase())) throw new Error('This token is not one of the portal tokens of this build.');
+    await this.assertSameNetwork();
     const artifact = await this.portalArtifact();
     const { Contract } = await import('@aztec-labs/aztec.js/contracts');
     const addr = sdk.AztecAddress.fromStringUnsafe(l2Address);
@@ -1634,6 +1693,7 @@ class PrivateWallet {
   ) {
     const contract = this.tokens.get(key);
     if (!contract) throw new Error(`${tokenConfig(key).symbol} is not available in your wallet right now. Tap Sync, then try again. Nothing was sent.`);
+    await this.assertSameNetwork();
     const id = `${kind}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     upsertActivity(this.me.toString(), {
       id,
@@ -1671,6 +1731,26 @@ class PrivateWallet {
     // transfer can cost rather than the protocol's maximum (README question 6). Any failure keeps
     // the previous behaviour: the wallet's own per-transaction limits.
     const gasSettings = privateFee ? privateFee.gasSettings : await this.estimatedGasSettings(interaction, from ?? this.me, fee);
+    // Paid from this account's own Fee Juice: the node accepts the transaction only if the balance
+    // covers its gas limits at the maximum fee per gas, and drops it otherwise ("The Aztec node
+    // rejected the transaction", 3 Dec 2026, 102.86 AZTEC of Fee Juice). The maximum fees are fixed
+    // here, as the SDK would (worst predicted minimum fee, plus its 50% padding), so the check below
+    // is about the exact transaction that is sent, and a shortfall stops before any proof.
+    if (!privateFee && !consumes && gasSettings) {
+      const maxFees = await this.maxFeesPerGas();
+      if (maxFees) {
+        gasSettings.maxFeesPerGas = maxFees;
+        const need = maxFeeOf(gasSettings.gasLimits, maxFees);
+        const have = this.snapshot.feeJuice?.balance ?? 0n;
+        if (need > have) {
+          const err = new Error(feeShortMessage(need, have));
+          upsertActivity(this.me.toString(), { id, kind, status: 'failed', error: err.message, createdAt: Date.now() });
+          this.set({ activity: await this.loadActivity().catch(() => this.snapshot.activity) });
+          reportPayment('failed', { kind, network: AZTEC_WALLET_CONFIG.network, reason: 'fee' });
+          throw err;
+        }
+      }
+    }
     const sendFee = privateFee ? { paymentMethod: privateFee.method, gasSettings } : gasSettings ? { ...(fee ?? {}), gasSettings } : fee;
     const receipt = await this.sendAndWait(
       () => interaction.send({ from: from ?? this.me, fee: sendFee, wait: this.sdk!.NO_WAIT }),
@@ -1834,6 +1914,27 @@ export function isConfirmationTimeout(err: any): boolean {
   return /timeout|timed out|took too long/i.test(String(err?.name ?? '') + ' ' + String(err?.message ?? err ?? ''));
 }
 
+/** The most a transaction may charge: its gas limits at the maximum fee per gas (Aztec GasSettings.getFeeLimit). */
+export function maxFeeOf(gasLimits: { daGas: unknown; l2Gas: unknown }, maxFees: { feePerDaGas: unknown; feePerL2Gas: unknown }): bigint {
+  const b = (v: unknown) => BigInt(String((v as any)?.toString?.() ?? v ?? 0));
+  return b(gasLimits.daGas) * b(maxFees.feePerDaGas) + b(gasLimits.l2Gas) * b(maxFees.feePerL2Gas);
+}
+
+/** Said, before any proof, when this account's Fee Juice cannot cover a transaction's maximum fee. */
+export const FEE_SHORT_PREFIX = 'Not enough Fee Juice for this transaction:';
+export function feeShortMessage(need: bigint, have: bigint): string {
+  const missing = need > have ? need - have : 0n;
+  return `${FEE_SHORT_PREFIX} right now it may cost up to ${fmtAztec(need)} AZTEC and this account has ${fmtAztecExact(have)}. Only the gas used is charged; the rest stays yours. Add at least ${fmtAztec(missing)} AZTEC of Fee Juice, then try again. Nothing was sent.`;
+}
+
+/** Fee Juice base units as AZTEC with up to two decimals, rounded down: "102.85". */
+export function fmtAztecExact(units: bigint): string {
+  const cents = units / 10n ** 16n;
+  const whole = cents / 100n;
+  const frac = (cents % 100n).toString().padStart(2, '0').replace(/0+$/, '');
+  return frac ? `${whole}.${frac}` : whole.toString();
+}
+
 /** Fee Juice base units (18 decimals) as whole AZTEC, rounded up: "21". */
 export function fmtAztec(units: bigint): string {
   const one = 10n ** 18n;
@@ -1867,6 +1968,8 @@ export function humanError(err: any): string {
   }
   const msg = String(err?.shortMessage || err?.message || err || 'Unknown error');
   if (msg.startsWith(ROLLUP_CHANGED_MESSAGE)) return ROLLUP_CHANGED_MESSAGE;
+  // Already exact: what the transaction may cost, what the account has, what to add.
+  if (msg.startsWith(FEE_SHORT_PREFIX)) return msg;
   if (msg === RECEIVE_ONLY_MESSAGE || /^Above your limit of /.test(msg)) return msg;
   if (msg === HANDED_OFF_MESSAGE || msg === BUSY_ELSEWHERE_MESSAGE || msg === PAUSED_MESSAGE || msg === IDLE_CLOSED_MESSAGE) return msg;
   if (/user (rejected|denied)|rejected the request|denied message signature/i.test(msg)) return 'You declined the signature in your wallet.';
@@ -1882,9 +1985,17 @@ export function humanError(err: any): string {
   if (/out of memory|Array buffer allocation failed|memory access out of bounds|RangeError: .*memory/i.test(msg)) return 'This device ran out of memory while making the proof. Nothing was sent. Try again on a computer.';
   if (/Assertion failed:\s*(PrivateEscrow|PaymentStream)?:?\s*(.+)/i.test(msg)) return `The contract refused this: ${msg.match(/Assertion failed:\s*(?:PrivateEscrow|PaymentStream)?:?\s*([^'"\n]{1,140})/i)?.[1] ?? 'its conditions are not met'}. Nothing was sent.`;
   if (/circuit execution failed|proving failed|failed to prove|witness generation/i.test(msg)) return 'The proof could not be made on this device. Nothing was sent. Try again; if it repeats, reopen the private wallet.';
+  // Dropped after it was sent: most often the fee (the minimum rose above the transaction's maximum,
+  // or the Fee Juice no longer covered it), sometimes a busy network.
+  if (/dropped/i.test(msg)) return 'The Aztec network dropped the transaction before including it, usually because the network fee rose or the Fee Juice did not cover it. Nothing changed. Check your Fee Juice, then try again.';
   if (/tx dropped|invalid tx|transaction .*rejected|rejected by (the )?node|reverted/i.test(msg)) return 'The Aztec node rejected the transaction. Nothing changed. Try again in a minute.';
   if (/Balance too low|not enough|insufficient/i.test(msg)) return 'Your balance is too low for this amount.';
   if (/timeout/i.test(msg)) return 'The network took too long to confirm. It may still go through; check again in a minute.';
+  // A .wasm file of the wallet came back with an error status, even after wasm-guard.ts fetched it
+  // again (WebKit: "Response has not returned OK status"; Chromium: "HTTP status code is not ok").
+  if (/WasmDownloadError|could not be downloaded \(|Response has not returned OK status|HTTP status code is not ok|HTTP status of the response is not ok/i.test(msg)) {
+    return 'Part of the private wallet could not be downloaded. Reload the page, then tap Try again. Nothing was sent, and your Fee Juice deposits stay waiting for your account.';
+  }
   // A page loaded before a deploy asks for code chunks of the old build, which no longer exist.
   if (/dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk [\w-]+ failed|error loading dynamically imported/i.test(msg)) {
     return 'Ledger Chat was updated while this page was open. Reload the page, then open the wallet again. Nothing was sent.';

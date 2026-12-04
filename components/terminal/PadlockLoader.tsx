@@ -89,7 +89,7 @@ export function isWalletInitError(initError: string): boolean {
 
 type Step = 'done' | 'active' | 'todo';
 
-/** The lockup: the company mark, small, beside the product name. */
+/** The lockup: the Ledger Chat logo (Dialogue, 3 Dec 2026), small, beside the product name. */
 function Lockup() {
   const tr = useT();
   return (

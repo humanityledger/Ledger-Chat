@@ -1,4 +1,4 @@
-﻿name: Clone Detection Monitor — Humanity Ledger
+name: Clone Detection Monitor — Humanity Ledger
 # ============================================================
 # Copyright (c) 2024-2026 Humanity Ledger Protocol. All Rights Reserved.
 # Humanity Ledger — https://ledgerchat.org
@@ -27,10 +27,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '22'
 
@@ -151,7 +151,7 @@ jobs:
 
       # ── Step 6: Upload report as GitHub artifact (30-day retention) ──────
       - name: Upload daily report artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: clone-detection-report-${{ github.run_id }}
           path: daily_clone_report.md
@@ -160,7 +160,7 @@ jobs:
       # ── Step 7: Create GitHub Issue if new clones detected ───────────────
       - name: Create issue if suspicious forks found
         if: steps.forks.outputs.FORK_COUNT > 0
-        uses: actions/github-script@v7
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           script: |
             const forkCount = parseInt('${{ steps.forks.outputs.FORK_COUNT }}', 10);

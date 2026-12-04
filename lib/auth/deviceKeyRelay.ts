@@ -19,6 +19,7 @@
  */
 import { createHash, randomBytes } from 'node:crypto';
 import { readKey, sameHash, setFor, setOnce, takeOnce } from '@/lib/security/qrLogin';
+import { publishUserEvent } from '@/lib/events/publish';
 
 export const DEVKEY_TTL_SEC = 900;
 export const DEVKEY_COOKIE = 'hl_devkey';
@@ -49,6 +50,8 @@ function parse<T>(raw: string | null): T | null {
 export async function openRequest(r: DevKeyRequest): Promise<void> {
   await setFor(reqKey(r.id), JSON.stringify(r), DEVKEY_TTL_SEC);
   await setFor(pendingKey(r.wallet), r.id, DEVKEY_TTL_SEC);
+  // Phase 3: the account's open tabs ask /pending at once instead of on their next poll.
+  await publishUserEvent(r.wallet, 'devkey');
 }
 
 export async function readRequest(id: string): Promise<DevKeyRequest | null> {

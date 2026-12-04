@@ -227,7 +227,7 @@ function ProfileView({ address, s }: any) {
                 const appUrl = typeof window !== 'undefined' ? window.location.origin : '';
                 const shareUrl = `${appUrl}/chat?to=${encodeURIComponent(address)}`;
                 if (navigator.share) {
-                  navigator.share({ title: t("Connect on Humanity Ledger"), url: shareUrl }).catch(() => {});
+                  navigator.share({ title: t("Connect on Ledger Chat"), url: shareUrl }).catch(() => {});
                 } else {
                   navigator.clipboard.writeText(shareUrl).then(() => toast.success(t("Chat link copied to clipboard!"))).catch(() => toast.error(t("Failed to copy link")));
                 }

@@ -170,6 +170,16 @@ export async function GET(req: NextRequest) {
 
   combined.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
+  // The author sees how many people saw each of their Status (lib/chat/story-views.ts).
+  const ownIds = combined.filter(s => String(s.authorAddress).toLowerCase() === me).map(s => s.id);
+  if (ownIds.length) {
+    try {
+      const counts = await (prismaRead ?? prisma).storyView.groupBy({ by: ['storyId'], where: { storyId: { in: ownIds } }, _count: { _all: true } });
+      const byId = new Map(counts.map((c: any) => [c.storyId, c._count._all as number]));
+      for (const s of combined) if (ownIds.includes(s.id)) s.viewCount = byId.get(s.id) ?? 0;
+    } catch { /* no database: counts stay unknown */ }
+  }
+
   return NextResponse.json({ stories: combined });
 }
 

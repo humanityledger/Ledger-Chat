@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 import { GoldSeal } from '@/components/personhood/IdentityCard';
 import { useT } from '@/lib/i18n/client';
 import s from './WalletCard.module.css';
+import { TokenLogo, hasUsdcMark } from '@/components/tokens/TokenLogo';
 
 export const materialClass = s.material;
 /** The material for WalletUI and WalletActivity pieces; their gradients live in WalletCard.module.css. */
@@ -178,6 +179,7 @@ export function WalletCard(p: WalletCardProps) {
         </header>
 
         <div className={`${s.amountRow} ${s.front}`} data-testid="wallet-balance" aria-label={p.hidden ? t('Balance hidden') : `${p.whole}${p.frac} ${p.symbol}`}>
+          {hasUsdcMark(p.symbol) ? <TokenLogo symbol={p.symbol} size={34} className={s.logo} /> : null}
           <span className={s.amount} aria-hidden="true">{p.hidden ? '••••' : p.whole}{!p.hidden && p.frac ? <span className={s.frac}>{p.frac}</span> : null}</span>
           {p.symbol ? <span className={s.symbol} aria-hidden="true">{p.symbol}</span> : null}
         </div>

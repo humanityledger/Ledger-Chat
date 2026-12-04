@@ -17,9 +17,11 @@ import { PLANNED_TOKENS } from '@/lib/payments/assets';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { singleFlight } from '@/lib/aztec/single-flight';
 import { X, KeyRound, Lock, Waves } from 'lucide-react';
-import { announcementFor, localStoragePeerBindingStore, peerAztecAddress, verifiedAnnouncementFor } from '@/lib/aztec/peer-binding';
+import { localStoragePeerBindingStore, peerAztecAddress } from '@/lib/aztec/peer-binding';
 import { getPrivateWallet, humanError, type WalletSnapshot } from '@/lib/aztec/wallet/client';
-import { AZTEC_WALLET_CONFIG, NO_PRIVATE_TOKENS_MESSAGE, hasPrivateTokens, networkLabel } from '@/lib/aztec/wallet/config';
+import { AZTEC_WALLET_CONFIG, NO_PRIVATE_TOKENS_MESSAGE, networkLabel, type TokenConfig } from '@/lib/aztec/wallet/config';
+import { usePrivateTokens } from '@/hooks/usePrivateTokens';
+import { PEER_BINDING_EVENT, addressAnnouncement } from '@/lib/payments/address-share';
 import { AlphaRiskAck, NO_ACK, acked } from './AlphaRiskAck';
 import { ProvingMemoryNote } from './ProvingMemoryNote';
 import { ProvingStatus } from './ProvingStatus';
@@ -34,10 +36,15 @@ import pendingRecompile from '@/deployments/aztec-pending-recompile.json';
 import { useT } from '@/lib/i18n/client';
 
 const ALPHA = AZTEC_WALLET_CONFIG.network === 'mainnet';
-/** Real value (cUSDC) never goes into escrow or stream contracts without an external audit (lib/aztec/agreement-policy.ts). */
-const AGREEMENT_TOKENS = AZTEC_WALLET_CONFIG.tokens.filter(
-  (t) => !ALPHA || !!(mainnetRecord as { audit?: unknown }).audit || !PLANNED_TOKENS.some((p) => p.address.toLowerCase() === t.address.toLowerCase()),
-);
+/**
+ * Real value (cUSDC) never goes into escrow or stream contracts without an external audit
+ * (lib/aztec/agreement-policy.ts). Read from the current list, so it follows the beta answer.
+ */
+export function agreementTokens(tokens: readonly TokenConfig[]): TokenConfig[] {
+  return tokens.filter(
+    (t) => !ALPHA || !!(mainnetRecord as { audit?: unknown }).audit || !PLANNED_TOKENS.some((p) => p.address.toLowerCase() === t.address.toLowerCase()),
+  );
+}
 const NO_AGREEMENT_TOKENS_MESSAGE = 'Escrows and streams in cUSDC open after an external audit of their contracts. Direct private payments work today.';
 const PENDING_CONTRACTS = ((pendingRecompile as { pending?: Array<{ contract?: string }> }).pending ?? []).map((p) => String(p.contract ?? ''));
 
@@ -86,12 +93,20 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
   const [peer, setPeer] = useState<string | undefined>();
   const [peerVerified, setPeerVerified] = useState(false);
   const valueMode = useValueMode();
+  const { tokens } = usePrivateTokens();
+  const AGREEMENT_TOKENS = useMemo(() => agreementTokens(tokens), [tokens]);
   // No configured token (Alpha, Fee Juice only): nothing to fund an agreement with; sharing the address still works.
-  const paused = !hasPrivateTokens()
+  const paused = !tokens.length
     ? NO_PRIVATE_TOKENS_MESSAGE
     : !AGREEMENT_TOKENS.length
       ? NO_AGREEMENT_TOKENS_MESSAGE
       : valueMode && valueMode.mode !== 'open' ? (valueMode.unconfirmed ? VALUE_MODE_UNCONFIRMED_MESSAGE : EXITS_ONLY_MESSAGE) : null;
+  const [bindingRev, setBindingRev] = useState(0);
+  useEffect(() => {
+    const on = () => setBindingRev((n) => n + 1);
+    window.addEventListener(PEER_BINDING_EVENT, on);
+    return () => window.removeEventListener(PEER_BINDING_EVENT, on);
+  }, []);
   useEffect(() => {
     setPeerVerified(false);
     peerAztecAddress(localStoragePeerBindingStore(), dmPeerInboxId).then(setPeer).catch(() => setPeer(undefined));
@@ -104,10 +119,11 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
     return () => {
       live = false;
     };
-  }, [dmPeerInboxId, selfInboxId]);
+  }, [dmPeerInboxId, selfInboxId, bindingRev]);
 
   const [kind, setKind] = useState<'escrow' | 'stream'>('escrow');
-  const [token, setToken] = useState(AGREEMENT_TOKENS[0]?.address ?? '');
+  const [chosenToken, setToken] = useState('');
+  const token = AGREEMENT_TOKENS.some((t) => t.address === chosenToken) ? chosenToken : (AGREEMENT_TOKENS[0]?.address ?? '');
   const [amount, setAmount] = useState('');
   const [duration, setDuration] = useState(DURATIONS.escrow[1].s);
   const [step, setStep] = useState<string | null>(null);
@@ -121,17 +137,9 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
   const share = async () => {
     setError(null);
     if (!wallet.aztecAddress) return;
-    // With both inbox IDs known, share a signed (version 2) announcement the
-    // peer can verify (G7). Without them, fall back to the unsigned one, which
-    // the peer pins on trust and which cannot receive payments on Alpha.
-    const isInbox = (v?: string) => !!v && !/^0x[0-9a-fA-F]{40}$/.test(v);
+    // Signed (version 2, G7) when both inbox IDs are known (lib/payments/address-share.ts).
     try {
-      if (isInbox(selfInboxId) && isInbox(dmPeerInboxId)) {
-        const proof = await getPrivateWallet().aztecAddressProof(selfInboxId!, dmPeerInboxId);
-        await onSend(verifiedAnnouncementFor(wallet.aztecAddress, proof));
-      } else {
-        await onSend(announcementFor(wallet.aztecAddress));
-      }
+      await onSend(await addressAnnouncement(getPrivateWallet(), selfInboxId, dmPeerInboxId));
       onClose();
     } catch (e) {
       setError(e instanceof Error ? e.message : tr("Could not share your address."));
@@ -148,7 +156,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
     } catch {
       return null;
     }
-  }, [amount, token, kind]);
+  }, [amount, token, kind, AGREEMENT_TOKENS]);
 
   const once = useRef(singleFlight()).current; // 4.19: a double tap never funds two agreements
   const open = () => once(async () => {

@@ -34,6 +34,8 @@ import { Client, type XmtpEnv } from '@xmtp/browser-sdk';
 import { resolveDbKey, browserKeyStore, checkName, wrappedKeyName, legacyKeyName, XmtpDbKeyError } from './db-key';
 import { loadDeviceDbKey, saveDeviceDbKey, randomDbKey } from './device-key-vault';
 import { isSyncWaitError, redactXmtpError } from './syncErrors';
+import { isControlKindOrType } from './message-kind';
+import { reportSyncCode } from '@/lib/sync/telemetry-report';
 import { dmHealth, findReadableDuplicate, forgetDmHealth, clearDmHealth, singleFlight, isEphemeralSignal } from './dm-health';
 
 //  Type definitions matching the pinned browser-sdk 
@@ -48,6 +50,80 @@ const XMTP_ENV: XmtpEnv =
 
 //  Singleton client registry (one client per lowercase address) 
 const clientRegistry = new Map<string, Client>();
+
+/**
+ * What this tab knows about its own messaging, for Settings → Messaging status (lib/xmtp/health.ts).
+ * In memory only; nothing here is sent anywhere.
+ */
+export const messagingHealth = {
+  /** The last reason Client.create failed in this tab, redacted (no ids). */
+  lastClientError: null as string | null,
+  lastClientErrorAt: 0,
+  /** The live message stream: 'idle' until opened, then 'open', 'closed' or 'failed'. */
+  stream: 'idle' as 'idle' | 'open' | 'closed' | 'failed',
+  streamSince: 0,
+  lastStreamMessageAt: 0,
+  /** This device's installation is no longer in its inbox (revoked by another device). */
+  installationRevoked: false,
+};
+
+/**
+ * A device whose XMTP installation was revoked (2 Dec 2026, production): the SDK keeps opening the
+ * same database, so the revoked installation runs on with no error, and nothing it sends reaches
+ * anyone, including the person's other devices. (XMTP forum: "Browser client reuses revoked
+ * installation after logout/re-login".) Signing out did not help. The fix is a new database file
+ * for this account on this device, which makes a new installation: `ledger_xmtp_dbgen_<address>`
+ * counts how many times this device started over, and the path changes only when it is > 0, so no
+ * other device or account is touched.
+ */
+const DB_GEN_KEY = (address: string) => `ledger_xmtp_dbgen_${address.toLowerCase()}`;
+export function dbGeneration(address: string): number {
+  try { const n = Number(localStorage.getItem(DB_GEN_KEY(address))); return Number.isInteger(n) && n > 0 ? n : 0; } catch { return 0; }
+}
+export function dbPathFor(env: string, address: string, gen: number): string | undefined {
+  return gen > 0 ? `xmtp-${env}-${address.toLowerCase()}-g${gen}.db3` : undefined;
+}
+
+export const REVOKED_EVENT = 'hl:xmtp-installation-revoked';
+
+/** Is this tab's installation still in its inbox? Marks it and tells the page when it is not. */
+export async function checkInstallationActive(client: any): Promise<boolean | null> {
+  try {
+    const state: any = await client?.preferences?.inboxState?.(true);
+    const ids: string[] = (state?.installations ?? []).map((i: any) => String(i?.id ?? '').toLowerCase().replace(/^0x/, '')).filter(Boolean);
+    const mine = String(client?.installationId ?? '').toLowerCase().replace(/^0x/, '');
+    if (!mine || ids.length === 0) return null; // nothing to judge by
+    const active = ids.includes(mine);
+    if (!active && !messagingHealth.installationRevoked) {
+      messagingHealth.installationRevoked = true;
+      reportDelivery('installation_revoked', new Error('this installation is not in its inbox'));
+      try { window.dispatchEvent(new CustomEvent(REVOKED_EVENT)); } catch { /* no window */ }
+    }
+    if (active) messagingHealth.installationRevoked = false;
+    return active;
+  } catch { return null; }
+}
+
+/**
+ * Start this device over with a new installation: next start opens a new database file. The page
+ * reloads after this; the person signs once with their wallet, and their other open devices add the
+ * new installation to every conversation (the `devices` announcement and cover()).
+ */
+export function reconnectThisDevice(address: string): void {
+  const a = address.toLowerCase();
+  try { localStorage.setItem(DB_GEN_KEY(a), String(dbGeneration(a) + 1)); } catch { /* storage blocked */ }
+  const c: any = clientRegistry.get(a);
+  destroyXMTPClient(a);
+  try { c?.close?.(); } catch { /* already closed */ }
+  messagingHealth.installationRevoked = false;
+}
+const markStream = (state: typeof messagingHealth.stream) => { messagingHealth.stream = state; messagingHealth.streamSince = Date.now(); };
+
+/** The XMTP client this tab is running, if any (one account per tab). */
+export function peekActiveXmtpClient(): Client | null {
+  for (const c of clientRegistry.values()) return c;
+  return null;
+}
 /** Local database keys for this tab only (lib/xmtp/db-key.ts): memory, never storage. */
 const dbKeyCache = new Map<string, Uint8Array>();
 
@@ -472,10 +548,12 @@ async function createXMTPClient(address: string, wagmiSigner: XmtpWalletSigner, 
       diag('client_create_resumed', {});
     } else {
       const gen = clientGeneration.get(address) ?? 0;
+      const dbPath = dbPathFor(String(XMTP_ENV), address, dbGeneration(address));
       const started: Promise<Client> = Client.create(signer as any, {
         env: XMTP_ENV,
         codecs: [],
         dbEncryptionKey,
+        ...(dbPath ? { dbPath } : {}),
         appVersion: 'LedgerNetwork-Privacy-Node/1.0.0-obfuscated',
         // The SDK logs every MLS step at "info": thousands of console lines per
         // session, each one work for the main thread. Warnings and errors only.
@@ -525,6 +603,8 @@ async function createXMTPClient(address: string, wagmiSigner: XmtpWalletSigner, 
       throw new Error(`XMTP_LIMIT_REACHED`);
     }
     diag('client_failed', { env: XMTP_ENV, error: String(err?.message ?? err).slice(0, 120) });
+    messagingHealth.lastClientError = redactXmtpError(err).slice(0, 160);
+    messagingHealth.lastClientErrorAt = Date.now();
     throw err;
   }
 
@@ -535,12 +615,20 @@ async function createXMTPClient(address: string, wagmiSigner: XmtpWalletSigner, 
 
   // Warm up the inboxId → address cache in the background
   warmInboxIdCache(client).catch(() => {});
+  // Revoked by another device? Checked now and every 10 minutes while this client is the active one.
+  void checkInstallationActive(client);
+  if (typeof window !== 'undefined') {
+    const timer = setInterval(() => {
+      if (clientRegistry.get(address) !== client) { clearInterval(timer); return; }
+      void checkInstallationActive(client);
+    }, 10 * 60_000);
+  }
 
   return client;
 }
 
 /** How many of the newest installations survive an automatic cleanup. */
-export const KEEP_RECENT_INSTALLATIONS = 4;
+export const KEEP_RECENT_INSTALLATIONS = 6;
 
 /**
  * Pick which installations to revoke when the inbox is at XMTP's 10-device
@@ -550,7 +638,9 @@ export const KEEP_RECENT_INSTALLATIONS = 4;
  * phone, signing in on a new browser then signed the PC and the phone out of
  * XMTP as well, which is the opposite of a multi-device messenger. Stale
  * installations (cleared browser data, old tabs) are the oldest, so keeping
- * the newest few keeps the devices actually in use.
+ * the newest few keeps the devices actually in use. Six since 2 Dec 2026: with four, a phone in
+ * daily use was revoked after a few new browser sessions on the computer, and kept running without
+ * knowing it (checkInstallationActive now catches that case).
  */
 export function selectInstallationsToRevoke(
   installations: Array<{ bytes: Uint8Array; clientTimestampNs?: bigint }>,
@@ -584,11 +674,25 @@ export async function revokeXMTPInstallations(
     const installationsToRevoke = selectInstallationsToRevoke(states[0].installations);
     if (installationsToRevoke.length > 0) {
       await (Client as any).revokeInstallations(signer as any, inboxId, installationsToRevoke, XMTP_ENV);
+      reportSyncCode('installations_revoked'); // anonymous count only (lib/sync/telemetry-codes.ts)
     }
     return installationsToRevoke.length;
   }
   return 0;
 }
+
+/** Which of these addresses have an XMTP inbox (one network lookup; keys lower case). */
+export async function canMessageMany(addresses: string[]): Promise<Map<string, boolean>> {
+  const ids = addresses.map((a) => ({ identifier: a.toLowerCase(), identifierKind: 'Ethereum' as const }));
+  const raw: Map<string, boolean> = await (Client as any).canMessage(ids, XMTP_ENV);
+  const out = new Map<string, boolean>();
+  for (const [k, v] of raw ?? []) out.set(String(k).toLowerCase(), !!v);
+  for (const a of addresses) if (!out.has(a.toLowerCase())) out.set(a.toLowerCase(), false);
+  return out;
+}
+
+/** The XMTP network this build uses ('production', 'dev' or 'local'). */
+export const xmtpEnvName = (): string => String(XMTP_ENV);
 
 /** Remove a client from the registry (call on wallet disconnect) */
 export function destroyXMTPClient(address: string): void {
@@ -1770,6 +1874,7 @@ export async function scanGroupsForActivity(
   try {
     const convs = client.conversations as any;
     const { hasSyncGroupName } = await import('@/lib/sync/xmtpSyncChannel');
+    const { isCommunityGroup } = await import('@/lib/communities/group-marker');
     if (opts?.fullSync && typeof convs.syncAll === 'function') {
       await convs.syncAll([0, 1]).catch(() => convs.sync?.());
     } else if (typeof convs.sync === 'function') {
@@ -1780,6 +1885,8 @@ export async function scanGroupsForActivity(
     const entries: GroupScanEntry[] = [];
     for (const g of groups) {
       if (!g?.id || hasSyncGroupName(g)) continue;
+      // A community's channel opens from Communities, even when the server no longer lists it.
+      if (isCommunityGroup(g)) continue;
       const gid = String(g.id).toLowerCase();
       if (excludedGroupIds?.has(gid)) continue;
       try {
@@ -1856,9 +1963,7 @@ export async function discoverNewPeers(
  */
 function _isXmtpSystemMsg(msg: any): boolean {
   if (!msg) return true;
-  if (msg.kind === 'membership_change' || msg.kind === 'group_updated' || msg.kind === 1) return true;
-  const typeId = String(msg.contentType?.typeId ?? '').toLowerCase();
-  if (typeId === 'group_membership_change' || typeId === 'group_updated') return true;
+  if (isControlKindOrType(msg)) return true;
   const c = msg.content;
   if (c && typeof c === 'object') {
     if (
@@ -1912,16 +2017,20 @@ export async function* streamMessages(client: Client, signal?: AbortSignal) {
       signal.addEventListener('abort', onAbort);
     }
     diag('stream_open', { path: 'iterable' });
+    markStream('open');
     try {
       for await (const message of streamResult) {
         if (signal?.aborted) break;
+        messagingHealth.lastStreamMessageAt = Date.now();
         if (_isXmtpSystemMsg(message)) continue; yield message;
       }
     } catch (e) {
       diag('stream_error', { path: 'iterable', error: String((e as Error)?.message ?? e).slice(0, 120) });
+      markStream('failed');
       throw e;
     } finally {
       diag('stream_closed', { path: 'iterable', aborted: !!signal?.aborted });
+      if (messagingHealth.stream === 'open') markStream('closed');
       if (signal && onAbort) signal.removeEventListener('abort', onAbort);
       try { if (typeof streamResult.return === 'function') streamResult.return(); } catch {}
     }
@@ -1937,6 +2046,7 @@ export async function* streamMessages(client: Client, signal?: AbortSignal) {
   let streamCloser: any;
 
   const enqueue = (msg: any) => {
+    if (!closed) messagingHealth.lastStreamMessageAt = Date.now();
     if (closed || _isXmtpSystemMsg(msg)) return;
     if (waiting) {
       const resolve = waiting;
@@ -1950,6 +2060,7 @@ export async function* streamMessages(client: Client, signal?: AbortSignal) {
   const close = () => {
     if (closed) return;
     closed = true;
+    if (messagingHealth.stream === 'open') markStream('closed');
     if (waiting) {
       const resolve = waiting;
       waiting = null;
@@ -1968,9 +2079,11 @@ export async function* streamMessages(client: Client, signal?: AbortSignal) {
     console.warn('[XMTP] streamAllMessages callback API failed:', e);
     diag('stream_open_failed', { path: 'callback', error: String((e as Error)?.message ?? e).slice(0, 120) });
     reportDelivery('stream_failed', e);
+    markStream('failed');
     return;
   }
   diag('stream_open', { path: 'callback' });
+  markStream('open');
 
   const onAbort = () => close();
   if (signal) signal.addEventListener('abort', onAbort);

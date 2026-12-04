@@ -11,6 +11,30 @@
  * never listed (they are called from outside this repository).
  */
 export const RETIRED_API_ROUTES: readonly string[] = [
+  // Integrity pass, 4 Dec 2026: live handlers that nothing in this repository calls (no reference in
+  // app, components, lib, hooks, public, scripts) and that no schedule calls. Legacy ZK, QD, airdrop
+  // and portfolio endpoints from other products; value on Aztec moves only through the wallet.
+  '/api/aztec/airdrop/calendar',
+  '/api/aztec/purchase-qd',
+  '/api/aztec/transfer',
+  '/api/chat/community-posts',
+  '/api/chat/pending',
+  '/api/chat/queue/consume',
+  '/api/golden-ticket/stats',
+  '/api/qds/balance',
+  '/api/session-logs/sse',
+  '/api/user/portfolio',
+  '/api/user/usage',
+  '/api/user/wallet',
+  '/api/zk/compile',
+  '/api/zk/history',
+  '/api/zk/pxe-sync',
+  '/api/zk/shield',
+  '/api/zk/transfer',
+  '/api/zk/unshield',
+  '/api/zk/verify',
+  '/api/zk/verify-identity',
+  '/api/zk/witness',
   // Email sign-in removed on 2026-11-11: the only way in is a wallet (SIWE) or a linked phone.
   '/api/auth/send-code',
   '/api/auth/verify-code',
@@ -210,6 +234,9 @@ export const RETIRED_API_ROUTES: readonly string[] = [
   '/api/world-map',
   '/api/zk/address-book',
   '/api/zk/escrow',
+  // Added 2026-12-01: in-memory registry with an invented deriveAztecAddress (CLAUDE.md §3); no
+  // caller outside lib/zk/zkMoney.ts, whose identity helpers are unused.
+  '/api/zk/identity',
   '/api/zk/invoices',
   '/api/zk/notifications',
   '/api/zk/streams',
@@ -376,6 +403,13 @@ export const RETIRED_API_ROUTES: readonly string[] = [
   '/api/news',
   '/api/mempool',
   '/api/bots',
+  // Removed 2026-12-03 with the community Apps and Governance features: the handlers, their
+  // database use and the sandboxed app frame are gone. Old clients get 410, not a probe-able 404.
+  '/api/chat/communities/[id]/apps',
+  '/api/chat/communities/[id]/apps/[appId]',
+  '/api/chat/communities/[id]/apps/[appId]/frame',
+  '/api/chat/communities/[id]/apps/[appId]/state',
+  '/api/chat/communities/[id]/proposals',
 ];
 
 const PATTERNS = RETIRED_API_ROUTES.map(u => new RegExp("" + toRegex(u)));

@@ -153,6 +153,9 @@
 
 ## 4. EAF / Sandbox Hardening (Items 111–140)
 
+> **Retired on 3 December 2026.** Community Apps were removed from Ledger Chat with this sandbox; the files and tests named below no longer exist. Kept as a record.
+
+
 | # | Item Description | Enforcement / Verification Procedure | Status |
 |---|---|---|---|
 | 111 | Enforce the CSP `default-src 'none'; connect-src 'none'` on every EAF iframe. | `test/eaf_isolation.adversarial.test.ts`, `lib/security/eaf-guard.ts` | **ENFORCED** |

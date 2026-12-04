@@ -725,16 +725,7 @@ export async function resolveIdentity(identifier: string): Promise<ZkIdentityRec
   );
   if (found) return found;
 
-  // Try API
-  try {
-    const param = identifier.startsWith('zk:') ? `handle=${encodeURIComponent(identifier)}` : `address=${encodeURIComponent(identifier)}`;
-    const res = await fetch(`/api/zk/identity?${param}`, { signal: AbortSignal.timeout(3000) });
-    if (res.ok) {
-      const data = await res.json();
-      if (data?.found) return data as ZkIdentityRecord;
-    }
-  } catch {}
-
+  // /api/zk/identity was retired on 1 Dec 2026 (it kept an in-memory registry): this device only.
   return null;
 }
 
@@ -765,13 +756,6 @@ export function registerIdentity(
 
   lsSet(ZK_IDENTITIES_KEY, identities);
   registerZkTag(address, handle);
-
-  // Sync to API
-  fetch('/api/zk/identity', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ address: address.toLowerCase(), zkHandle: formatZkTag(handle), ensName }),
-  }).catch(() => {});
 
   return record;
 }

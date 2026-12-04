@@ -17,6 +17,7 @@
  * (app/api/chat/communities/route.ts POST). Existing communities are not migrated.
  */
 
+import { COMMUNITY_GROUP_MARK } from './group-marker';
 import { isSyncWaitError } from '@/lib/xmtp/syncErrors';
 import {
   addGroupMember,
@@ -103,16 +104,19 @@ export async function groupMemberAddresses(client: any, groupId: string): Promis
  * Welcome any new XMTP installations (for instance, a computer just linked via Linked Devices)
  * belonging to existing group members who are still in the server's member list.
  */
-async function syncMemberInstallations(client: any, groupId: string, group: any, allowedAddresses: readonly string[]): Promise<void> {
+type Welcomed = { welcomed: number; failed: number };
+const NONE: Welcomed = { welcomed: 0, failed: 0 };
+
+async function syncMemberInstallations(client: any, groupId: string, group: any, allowedAddresses: readonly string[]): Promise<Welcomed> {
   const inboxStateFn = client?.preferences?.inboxStateFromInboxIds;
-  if (typeof inboxStateFn !== 'function' || typeof group?.addMembers !== 'function') return;
+  if (typeof inboxStateFn !== 'function' || typeof group?.addMembers !== 'function') return NONE;
   const members: any[] = await runGroupSerial<any[]>(groupId, async () => (await group.members?.().catch(() => [])) ?? []).catch(() => []);
-  if (!members.length) return;
+  if (!members.length) return NONE;
   const allowed = new Set(allowedAddresses.map((a) => a.toLowerCase()));
   const candidates = members.filter((m) =>
     (m?.accountIdentifiers ?? []).some((id: any) => allowed.has(String(id?.identifier ?? '').toLowerCase()))
   );
-  if (!candidates.length) return;
+  if (!candidates.length) return NONE;
   const states: any[] = await inboxStateFn.call(client.preferences, candidates.map((m) => String(m.inboxId)), true).catch(() => []);
   const byInbox = new Map(states.map((s) => [String(s?.inboxId ?? '').toLowerCase(), s]));
 
@@ -131,7 +135,7 @@ async function syncMemberInstallations(client: any, groupId: string, group: any,
       allMissingInstIds.push(...missing);
     }
   }
-  if (!missingByInbox.size) return;
+  if (!missingByInbox.size) return NONE;
 
   // Skip expired/invalid legacy installations so they do not force FailedToVerifyInstallations commits.
   let statuses: Map<string, any> | null = null;
@@ -152,14 +156,19 @@ async function syncMemberInstallations(client: any, groupId: string, group: any,
     });
     if (hasValidMissing) needsWelcome.push(inboxId);
   }
-  if (!needsWelcome.length) return;
+  if (!needsWelcome.length) return NONE;
 
+  // addMembers with inboxes already in the group is how XMTP adds their new installations: the
+  // commit carries every member whose identity changed since (libxmtp "Adding missing installations").
   try {
     await runGroupSerial(groupId, () => Promise.resolve(group.addMembers(needsWelcome)));
+    return { welcomed: needsWelcome.length, failed: 0 };
   } catch {
+    const out = { welcomed: 0, failed: 0 };
     for (const inboxId of needsWelcome) {
-      await runGroupSerial(groupId, () => Promise.resolve(group.addMembers([inboxId]))).catch(() => {});
+      try { await runGroupSerial(groupId, () => Promise.resolve(group.addMembers([inboxId]))); out.welcomed++; } catch { out.failed++; }
     }
+    return out;
   }
 }
 
@@ -171,9 +180,9 @@ async function syncMemberInstallations(client: any, groupId: string, group: any,
  * admins, so their apps can remove people too; before 27/11/2026 only the owner's app could, and a
  * person removed by another admin kept reading new posts until the owner opened the community.
  */
-export async function syncGroupMembers(client: any, groupId: string, c: CommunityLike, self: string): Promise<{ added: number; removed: number }> {
+export async function syncGroupMembers(client: any, groupId: string, c: CommunityLike, self: string): Promise<{ added: number; removed: number; reachable?: boolean } & Partial<Welcomed>> {
   const group = await resolveGroupForClient(client, groupId);
-  if (!group) return { added: 0, removed: 0 };
+  if (!group) return { added: 0, removed: 0, reachable: false };
 
   await runGroupSerial(groupId, async () => {
     if (typeof group.consentState === 'function' && typeof group.updateConsentState === 'function') {
@@ -214,11 +223,11 @@ export async function syncGroupMembers(client: any, groupId: string, c: Communit
     try { await runGroupSerial(groupId, () => group.removeMembersByIdentifiers(ids(remove))); removed = remove.length; }
     catch { for (const a of remove) { try { await removeGroupMember(client, groupId, a); removed++; } catch { /* retried next time */ } } }
   }
-  await syncMemberInstallations(client, groupId, group, server).catch(() => {});
+  const w = await syncMemberInstallations(client, groupId, group, server).catch(() => NONE);
   await runGroupSerial(groupId, () => grantAdmins(client, group, c)).catch(() => { /* only the super admin can; others skip */ });
   // Whoever adds people also hands them the history they cannot decrypt (mls-history-backfill.ts).
   if (added > 0) void sendHistoryCapsule(client, self, communityIdOf(c), groupId).catch(() => {});
-  return { added, removed };
+  return { added, removed, reachable: true, ...w };
 }
 
 /** The super admin's app: community ADMINs (and the owner) are XMTP admins; nobody else is. */
@@ -240,15 +249,46 @@ async function grantAdmins(client: any, group: any, c: CommunityLike): Promise<v
 
 /** Non-admin members: add the server's members missing from the group, never remove anyone. */
 export async function addMissingMembers(client: any, groupId: string, c: CommunityLike, self: string): Promise<number> {
+  return (await addMissingMembersDetailed(client, groupId, c, self)).added;
+}
+
+async function addMissingMembersDetailed(client: any, groupId: string, c: CommunityLike, self: string): Promise<{ added: number; reachable: boolean } & Welcomed> {
   const group = await resolveGroupForClient(client, groupId);
-  if (!group) return 0;
+  if (!group) return { added: 0, reachable: false, ...NONE };
   const server = serverMembers(c);
   const plan = reconcileMembers(server, await groupMemberAddresses(client, groupId), self);
-  let n = 0;
-  for (const a of plan.add) { try { await addGroupMember(client, groupId, a); n++; } catch { /* not on XMTP yet */ } }
-  await syncMemberInstallations(client, groupId, group, server).catch(() => {});
+  let n = 0, failed = 0;
+  for (const a of plan.add) { try { await addGroupMember(client, groupId, a); n++; } catch { failed++; /* not on XMTP yet */ } }
+  const w = await syncMemberInstallations(client, groupId, group, server).catch(() => NONE);
   if (n > 0) void sendHistoryCapsule(client, self, communityIdOf(c), groupId).catch(() => {});
-  return n;
+  return { added: n, reachable: true, welcomed: w.welcomed, failed: failed + w.failed };
+}
+
+/**
+ * What this device could do for someone waiting in a community, per channel (2 Dec 2026). Sent back
+ * to the waiting device (welcome-queue report), so it can say what really happened instead of a
+ * wait without end:
+ *   added   — this device added a person or a new device of a member to the channel just now;
+ *   current — this device is in the channel and found nobody missing;
+ *   outside — this device is not in the channel either, so it cannot add anyone;
+ *   failed  — XMTP refused the addition.
+ */
+export type ChannelOutcome = 'added' | 'current' | 'outside' | 'failed';
+
+export async function welcomeIntoChannels(client: any, c: CommunityLike, self: string, isAdmin: boolean): Promise<Record<string, ChannelOutcome>> {
+  const out: Record<string, ChannelOutcome> = {};
+  if (!client || !c || c.communityMls !== true) return out;
+  for (const ch of c.channels ?? []) {
+    const gid = typeof ch?.xmtpGroupId === 'string' ? ch.xmtpGroupId.trim() : '';
+    if (!gid || out[gid.toLowerCase()]) continue;
+    try {
+      const r = isAdmin ? await syncGroupMembers(client, gid, c, self) : await addMissingMembersDetailed(client, gid, c, self);
+      out[gid.toLowerCase()] = r.reachable === false ? 'outside' : r.added + (r.welcomed ?? 0) > 0 ? 'added' : (r as { failed?: number }).failed ? 'failed' : 'current';
+    } catch {
+      out[gid.toLowerCase()] = 'failed';
+    }
+  }
+  return out;
 }
 
 const communityIdOf = (c: CommunityLike): string => String((c as { id?: unknown })?.id ?? '');
@@ -360,18 +400,29 @@ export async function syncCommunitiesMlsMembership(
   const now = Date.now();
   const prev = mlsSyncLastAt.get(me) ?? 0;
   if (!force && now - prev < minIntervalMs) return cached;
-  const running = mlsSyncInFlight.get(me);
+  // A targeted run (someone waits) has its own slot, so it never waits behind a full background run.
+  const slot = force && capsuleFor && capsuleFor.size ? `${me}|${[...capsuleFor].sort().join(',')}` : me;
+  const running = mlsSyncInFlight.get(slot);
   if (running) return running;
 
   const task = (async (): Promise<Set<string>> => {
     const groupIds = new Set<string>(cached);
     try {
       const headers = { 'x-web3-address': me, 'x-verified-session-address': me };
-      const listRes = await fetchImpl('/api/chat/communities', { credentials: 'include', headers, cache: 'no-store' });
-      if (!listRes.ok) return groupIds;
-      const listJson = await listRes.json().catch(() => ({}));
-      const list: any[] = Array.isArray(listJson?.communities) ? listJson.communities : [];
-      const mlsOnes = list.filter((c) => c?.communityMls === true && c?.id && Array.isArray(c?.channels) && c.channels.some((ch: any) => ch?.xmtpGroupId));
+      // Someone waits in these communities (welcome-queue): handle only them, straight away, without
+      // first listing and walking every community of the account (2 Dec 2026: with many communities
+      // the waiting one could be reached only after all the others were synced).
+      const targeted = force && !!capsuleFor && capsuleFor.size > 0;
+      let mlsOnes: any[];
+      if (targeted) {
+        mlsOnes = [...capsuleFor!].slice(0, 20).map((id) => ({ id, channels: [] }));
+      } else {
+        const listRes = await fetchImpl('/api/chat/communities', { credentials: 'include', headers, cache: 'no-store' });
+        if (!listRes.ok) return groupIds;
+        const listJson = await listRes.json().catch(() => ({}));
+        const list: any[] = Array.isArray(listJson?.communities) ? listJson.communities : [];
+        mlsOnes = list.filter((c) => c?.communityMls === true && c?.id && Array.isArray(c?.channels) && c.channels.some((ch: any) => ch?.xmtpGroupId));
+      }
       for (const summary of mlsOnes) {
         for (const ch of summary.channels ?? []) {
           if (typeof ch?.xmtpGroupId === 'string' && ch.xmtpGroupId.trim()) {
@@ -395,32 +446,40 @@ export async function syncCommunitiesMlsMembership(
             : null;
           const isAdmin = isOwner || mine?.role === 'ADMIN';
           if (isOwner || mine) {
-            await syncAllCommunityChannels(client, full, me, isAdmin);
             if (capsuleFor?.has(String(summary.id))) {
-              for (const ch of full.channels ?? []) {
-                const gid = typeof ch?.xmtpGroupId === 'string' ? ch.xmtpGroupId.trim() : '';
-                if (gid) await sendHistoryCapsule(client, me, String(summary.id), gid).catch(() => 0);
+              // Someone waits here: do it, then tell the waiting device what this device could do.
+              const outcomes = await welcomeIntoChannels(client, full, me, isAdmin);
+              if (Object.keys(outcomes).length) void fetchImpl('/api/chat/communities/welcome-queue', {
+                method: 'POST', credentials: 'include',
+                headers: { ...headers, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ communityId: String(summary.id), report: outcomes }),
+              }).catch(() => null);
+              for (const [gid, o] of Object.entries(outcomes)) {
+                if (o !== 'outside') await sendHistoryCapsule(client, me, String(summary.id), gid).catch(() => 0);
               }
+            } else {
+              await syncAllCommunityChannels(client, full, me, isAdmin);
             }
           }
         } catch { /* retry on next tick */ }
       }
       mlsKnownGroupIds.set(me, groupIds);
-      mlsSyncLastAt.set(me, Date.now());
+      // A targeted run covered only some communities: the next full run is not postponed.
+      if (!targeted) mlsSyncLastAt.set(me, Date.now());
     } catch {
       /* background best-effort */
     } finally {
-      mlsSyncInFlight.delete(me);
+      mlsSyncInFlight.delete(slot);
     }
     return groupIds;
   })();
-  mlsSyncInFlight.set(me, task);
+  mlsSyncInFlight.set(slot, task);
   return task;
 }
 
 /** The first channel's group of a community being created: the creator only, members join later. */
 export async function createCommunityGroup(client: any, communityName: string): Promise<string> {
-  return createSecureGroup(client, [], `${communityName} · general`.slice(0, 100), '', { allowCreatorOnly: true });
+  return createSecureGroup(client, [], `${communityName} · general`.slice(0, 100), COMMUNITY_GROUP_MARK, { allowCreatorOnly: true });
 }
 
 /**
@@ -433,10 +492,10 @@ export async function createChannelGroup(client: any, c: CommunityLike, channelN
   const others = serverMembers(c).filter((a) => a !== me);
   let groupId: string;
   try {
-    groupId = await createSecureGroup(client, others, channelName, '', { allowCreatorOnly: true });
+    groupId = await createSecureGroup(client, others, channelName, COMMUNITY_GROUP_MARK, { allowCreatorOnly: true });
   } catch (err) {
     if (!others.length) throw err;
-    groupId = await createSecureGroup(client, [], channelName, '', { allowCreatorOnly: true });
+    groupId = await createSecureGroup(client, [], channelName, COMMUNITY_GROUP_MARK, { allowCreatorOnly: true });
     for (const a of others) {
       try { await addGroupMember(client, groupId, a); } catch { /* not on XMTP yet; periodic sync welcomes them later */ }
     }

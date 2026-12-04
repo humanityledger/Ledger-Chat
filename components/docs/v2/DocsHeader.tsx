@@ -60,9 +60,9 @@ export function DocsHeader({ current }: { current: string }) {
             >
               <Menu size={19} strokeWidth={1.9} aria-hidden="true" />
             </button>
-            <Link href="/" className={s.brand} aria-label={t("Humanity Ledger home")}>
-              <HLMark size={26} />
-              <span className={s.brandName}>Humanity Ledger</span>
+            <Link href="/" className={s.brand} aria-label={t("Ledger Chat home")}>
+              <HLMark size={26} label="Ledger Chat" />
+              <span className={s.brandName}>Ledger Chat</span>
             </Link>
             <span className={s.brandDivider} aria-hidden="true" />
             <Link href="/docs/overview" className={s.brandSection}>
@@ -114,9 +114,9 @@ export function DocsHeader({ current }: { current: string }) {
           <div className={s.overlay} onClick={() => setDrawerOpen(false)} aria-hidden="true" />
           <div className={s.drawer} role="dialog" aria-modal="true" aria-label={t("Documentation navigation")}>
             <div className={s.drawerHead}>
-              <Link href="/" className={s.brand} aria-label={t("Humanity Ledger home")}>
-                <HLMark size={24} />
-                <span className={s.brandName}>Humanity Ledger</span>
+              <Link href="/" className={s.brand} aria-label={t("Ledger Chat home")}>
+                <HLMark size={24} label="Ledger Chat" />
+                <span className={s.brandName}>Ledger Chat</span>
               </Link>
               <button type="button" className={s.iconButton} onClick={() => setDrawerOpen(false)} aria-label={t("Close navigation")}>
                 <X size={19} strokeWidth={1.9} aria-hidden="true" />

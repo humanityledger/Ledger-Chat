@@ -12,7 +12,8 @@
 export const PAYMENT_STAGES = ['attempted', 'sent', 'mined', 'unconfirmed', 'failed'] as const;
 export type PaymentStage = (typeof PAYMENT_STAGES)[number];
 
-export const PAYMENT_REASONS = ['fee', 'claim_consumed', 'declined', 'reverted', 'network', 'busy', 'other'] as const;
+/** spent_elsewhere (2 Dec 2026, B6): the note was already spent, usually from the person's other device. */
+export const PAYMENT_REASONS = ['fee', 'claim_consumed', 'declined', 'reverted', 'network', 'busy', 'spent_elsewhere', 'other'] as const;
 export type PaymentReason = (typeof PAYMENT_REASONS)[number];
 
 /** A short reason code for a failed transaction, from the error only. */
@@ -20,6 +21,8 @@ export function paymentReason(err: unknown): PaymentReason {
   const e = err as { message?: unknown; shortMessage?: unknown } | null;
   const msg = String(e?.shortMessage || e?.message || err || '');
   if (/No non-nullified L1 to L2 message/i.test(msg)) return 'claim_consumed';
+  // Same note spent twice (two devices of one account at once): the network rejects the second.
+  if (/existing nullifier|duplicate nullifier|nullifier.*already/i.test(msg)) return 'spent_elsewhere';
   if (/user (rejected|denied)|rejected the request|declined/i.test(msg)) return 'declined';
   if (/fee juice|insufficient fee|not enough fee|fee payer|balance too low to pay/i.test(msg)) return 'fee';
   if (/assert|revert|simulat|app logic|failed to prove|circuit/i.test(msg)) return 'reverted';

@@ -1,0 +1,29 @@
+{
+  "kind": "k6-summary",
+  "v": 2,
+  "at": "2026-12-06T09:00:00.000Z",
+  "mode": "poll",
+  "tabs": 40000,
+  "smoke": false,
+  "thresholdsOk": true,
+  "failedThresholds": [],
+  "run": {
+    "plannedMin": 75,
+    "ranMin": 75.4,
+    "completed": true,
+    "targetVus": 40000,
+    "peakVus": 40000,
+    "reachedVus": true
+  },
+  "metrics": {
+    "httpReqFailedRate": 0.001,
+    "pollP95Ms": 120,
+    "pollP99Ms": 410,
+    "presenceP95Ms": 90,
+    "presenceP99Ms": 300,
+    "streamOpenedRate": null,
+    "streamRejectedRate": null,
+    "vusMax": 40000,
+    "requests": 1000000
+  }
+}

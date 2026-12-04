@@ -82,7 +82,7 @@ export function SendFlow({
   const [step, setStepState] = useState<'details' | 'review'>('details');
   const [busy, setBusy] = useState(false);
   // The payment in flight: its stage is read from the wallet's own activity record.
-  const [run, setRun] = useState<{ startedAt: number; amount: string; symbol: string; to: string; error?: string; txHash?: string } | null>(null);
+  const [run, setRun] = useState<{ startedAt: number; amount: string; symbol: string; to: string; error?: string; txHash?: string; done?: boolean } | null>(null);
 
   const bal = state.balances.find((b) => b.key === token);
   const decimals = bal?.decimals ?? AZTEC_WALLET_CONFIG.tokens.find((t) => t.key === token)?.decimals ?? 18;
@@ -103,9 +103,12 @@ export function SendFlow({
       .filter((a) => a.kind === 'send' && a.createdAt >= run.startedAt - 2000 && (!a.counterparty || a.counterparty.toLowerCase() === run.to.toLowerCase()))
       .sort((a, b) => b.createdAt - a.createdAt)[0];
   }, [run, state.activity]);
+  // wallet.send resolves only once the transaction is mined (client.ts run/sendAndWait): from then
+  // on the payment is settled, even if the activity entry has not been matched yet. Before, a missed
+  // match left the progress on "preparing" for good (3 Dec 2026).
   const stage: PaymentStage = run?.error
     ? 'failed'
-    : entry?.status === 'settled'
+    : run?.done || entry?.status === 'settled'
       ? 'settled'
       : entry?.status === 'failed'
         ? 'failed'
@@ -162,7 +165,7 @@ export function SendFlow({
     try {
       const receipt: any = await wallet.send(token, amount, to);
       const hash = String(receipt?.txHash ?? '');
-      setRun((r) => (r ? { ...r, txHash: hash || r.txHash } : r));
+      setRun((r) => (r ? { ...r, txHash: hash || r.txHash, done: true } : r));
       onPaymentSent?.({ txHash: hash, token });
     } catch (err) {
       setRun((r) => (r ? { ...r, error: humanError(err) } : r));
@@ -552,7 +555,7 @@ function BalanceLeg({
   return (
     <div className="rounded-[20px] bg-[#f7f8fa] px-4 py-3.5 flex items-center gap-3">
       <span className="relative shrink-0">
-        <TokenMark symbol={symbol} size={38} />
+        <TokenMark symbol={symbol} size={38} bare />
         <span className="absolute -right-1 -bottom-1 w-[18px] h-[18px] rounded-full bg-white border border-[#e4e7ec] flex items-center justify-center [&>svg]:w-[11px] [&>svg]:h-[11px]" style={{ color: INK }}>
           {icon}
         </span>

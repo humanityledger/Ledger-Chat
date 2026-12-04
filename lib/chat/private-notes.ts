@@ -2,8 +2,11 @@
  * lib/chat/private-notes.ts — "Private Notes": a chat with yourself that never leaves this device.
  *
  * Reserved id PRIVATE_NOTES_PEER_ID ('__private_notes__'). It is not a peer: nothing about it is
- * ever sent to XMTP or to /api (no inbox lookup, no profile fetch, no typing or read receipts).
- * Callers use isPrivateNotesPeer() as a guard before any network path.
+ * ever sent to XMTP or to /api as a peer (no inbox lookup, no profile fetch, no typing or read
+ * receipts). Callers use isPrivateNotesPeer() as a guard before any network path. The one network
+ * use is the device sync of a large attachment: its bytes are encrypted on this device first and
+ * stored as ciphertext at /api/chat/attachments; the key travels only inside the person's own
+ * encrypted sync channel (serializeNoteForSyncWithMedia).
  *
  * Storage: IndexedDB database hl_private_notes_v1_<wallet>, one per account, so notes never mix
  * between wallets on a shared browser. Each note (text and attachment bytes) is encrypted with

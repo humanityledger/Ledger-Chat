@@ -6,10 +6,12 @@
  */
 import { NextResponse } from 'next/server';
 import { readCounters } from '@/lib/ops/counters';
+import { SYNC_CODES, bucketPercentile } from '@/lib/sync/telemetry-codes';
 import { alphaAlerts, ALERT_THRESHOLDS } from '@/lib/ops/alerts';
 import { PAYMENT_REASONS, PAYMENT_STAGES } from '@/lib/aztec/wallet/payment-report';
 import { safeRedisGet, safeRedisSet } from '@/lib/redis/client';
 import { AZTEC_NETWORKS } from '@/lib/aztec/sequencer/networks';
+import { rolloutPercent } from '@/lib/flags/rollout';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,10 +50,11 @@ async function stalledSeconds(block: number | null, now: number): Promise<number
 
 export async function GET() {
   const now = Date.now();
-  const [payments, failedByReason, delivery, block] = await Promise.all([
+  const [payments, failedByReason, delivery, syncCounts, block] = await Promise.all([
     readCounters('payment', PAYMENT_STAGES),
     readCounters('payment', PAYMENT_REASONS.map((r) => `failed_${r}`)),
     readCounters('delivery', DELIVERY),
+    readCounters('sync', SYNC_CODES),
     nodeBlock(),
   ]);
   const stalled = await stalledSeconds(block, now);
@@ -63,6 +66,19 @@ export async function GET() {
       network: 'Aztec Alpha',
       payments: { ...payments, failedByReason: Object.fromEntries(PAYMENT_REASONS.map((r) => [r, failedByReason[`failed_${r}`] ?? 0])) },
       delivery,
+      // Multi-device sync (2 Dec 2026): time until a new device sees every chat, as buckets.
+      sync: {
+        counts: syncCounts,
+        newDeviceFull: { p50: bucketPercentile(syncCounts, 'full', 0.5), p95: bucketPercentile(syncCounts, 'full', 0.95) },
+        contactsOpened: { p50: bucketPercentile(syncCounts, 'boot', 0.5), p95: bucketPercentile(syncCounts, 'boot', 0.95) },
+        communityJoin: { p50: bucketPercentile(syncCounts, 'join', 0.5), p95: bucketPercentile(syncCounts, 'join', 0.95) },
+      },
+      // Rollout of the multi-device flags of the deployed build, as percentages (K12 of
+      // docs/architecture/SIMULTANEITY_CLOSURE_PLAN.md needs 7 days at 100 %). The SSE kill switch counts as 0.
+      rollout: {
+        nativeHistory: rolloutPercent(process.env.NEXT_PUBLIC_XMTP_NATIVE_HISTORY_SYNC),
+        eventsSse: process.env.EVENTS_SSE_DISABLED === '1' ? 0 : rolloutPercent(process.env.NEXT_PUBLIC_EVENTS_SSE),
+      },
       node: { blockNumber: block, secondsSinceNewBlock: stalled },
       thresholds: ALERT_THRESHOLDS,
       alerts,

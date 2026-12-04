@@ -37,7 +37,6 @@ During the closed beta there are no monetary bounties. Reporters are credited in
 | Payments and closed-beta gates | [`lib/payments/`](lib/payments/), [`lib/beta/`](lib/beta/) |
 | XMTP integration, local encrypted store, attachments | [`lib/xmtp/`](lib/xmtp/), [`lib/chat/`](lib/chat/) |
 | Session, CSRF, header stripping, rate limits | [`middleware.ts`](middleware.ts), [`lib/auth/`](lib/auth/), [`lib/security/`](lib/security/) |
-| Community apps sandbox | [`lib/community-apps/`](lib/community-apps/), [`lib/security/eaf-guard.ts`](lib/security/eaf-guard.ts) |
 
 **Out of scope**
 
@@ -59,7 +58,6 @@ We will not pursue legal action against research that stays within this policy, 
 | Client-supplied identity headers are removed before the server sets its own | [`middleware.ts`](middleware.ts) (`x-wallet-address`) | [`test/unit/security/resolve-caller.test.ts`](test/unit/security/resolve-caller.test.ts) |
 | Secret comparisons in constant time | [`lib/security/constant-time.ts`](lib/security/constant-time.ts) | [`test/sidechannel_timing.test.ts`](test/sidechannel_timing.test.ts) |
 | Key buffers wiped after use | [`lib/security/zeroize.ts`](lib/security/zeroize.ts) | [`test/property_fuzz.test.ts`](test/property_fuzz.test.ts) |
-| Community apps run in a sandboxed frame with `connect-src 'none'`, a frozen bridge and an 8 KB message limit | [`lib/security/eaf-guard.ts`](lib/security/eaf-guard.ts) | [`test/eaf_isolation.adversarial.test.ts`](test/eaf_isolation.adversarial.test.ts) |
 | No claim the code does not support reaches the README, docs or UI | [`scripts/check-forbidden-copy.mjs`](scripts/check-forbidden-copy.mjs) | CI |
 
 ## Known limits
@@ -70,7 +68,7 @@ We will not pursue legal action against research that stays within this policy, 
 | IP address in calls | Calls connect peer to peer unless "Hide my IP address" is on, which forces TURN relay (`iceTransportPolicy: 'relay'`). |
 | Passkeys | Whoever holds an enrolled passkey can spend, like whoever holds the wallet ([`docs/ACCOUNT_MODEL.md`](docs/ACCOUNT_MODEL.md)). |
 | Two-person runs | Every private payment recorded on Alpha went between accounts operated by the operator. A run between two different people is still open (R8). |
-| Quantum resistance | None. BN254, Grumpkin, secp256k1 and X25519 are not quantum resistant. |
+| Quantum resistance | Partial, see [`/docs/post-quantum`](lib/security/post-quantum.ts). Hybrid ML-KEM-768 key exchange protects the connection to ledgerchat.org (X25519MLKEM768, verified 3 Dec 2026) and the Welcome messages that carry every conversation's secrets (XMTP X-Wing). Aztec note encryption and proofs, Ethereum, ZKPassport, passkeys and MLS signatures remain classical (BN254, Grumpkin, secp256k1, P-256, Ed25519, X25519) and move with Aztec's and Ethereum's roadmaps. |
 | Formal verification | None of our contracts are formally verified. |
 
 ## Further reading

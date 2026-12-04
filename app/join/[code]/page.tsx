@@ -19,18 +19,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!community) {
     return {
-      title: 'Invite Link Expired | Humanity Ledger',
+      title: 'Invite Link Expired | Ledger Chat',
       description: 'This invite link has expired or been revoked.',
     };
   }
 
   const title = community.isPrivate
-    ? `${community.name} (Private Group) | Humanity Ledger`
-    : `Join "${community.name}" on Humanity Ledger`;
+    ? `${community.name} (Private Group) | Ledger Chat`
+    : `Join "${community.name}" on Ledger Chat`;
 
   const description = community.isPrivate
-    ? `${community.name} is a private group on Humanity Ledger. Entry requires admin approval.`
-    : `${community._count.members} members. Join this community on Ledger Chat. Posts are visible to its members and stored on our server.`;
+    ? `${community.name} is a private group on Ledger Chat. Entry requires admin approval.`
+    : community.communityMls === true
+      ? `${community._count.members} members. Join this community on Ledger Chat. Posts are end-to-end encrypted: only members can read them.`
+      : `${community._count.members} members. Join this community on Ledger Chat. Posts are visible to its members and stored on our server.`;
 
   return {
     title,
@@ -38,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title,
       description,
-      siteName: 'Humanity Ledger',
+      siteName: 'Ledger Chat',
       type: 'website',
       url: `https://ledgerchat.org/join/${code}`,
       images: [{
@@ -136,7 +138,7 @@ export default async function JoinCommunityPage({ params }: Props) {
       </div>
 
       <p className="text-[14px] text-[#727a88] leading-relaxed mb-5 max-w-xs mx-auto">
-        {community.description || t("A secure, cryptographically verified community on Humanity Ledger.")}
+        {community.description || t("A secure, cryptographically verified community on Ledger Chat.")}
       </p>
 
       <div className="flex items-center gap-2 mb-6 bg-[#f2f4f7] px-3.5 py-1.5 rounded-full border border-black/[0.04] w-fit mx-auto">

@@ -32,10 +32,6 @@ npx.cmd vitest run test/key_custody.test.ts
 Write-Host '`n[5/11] Running MLS Post-Compromise Security and Epoch Ratcheting Tests...' -ForegroundColor Yellow
 npx.cmd vitest run test/mls_post_compromise.test.ts
 
-# 6. Executable Artifact Frame (EAF) Air-Gapped Isolation & Breakout (P6 / A3)
-Write-Host '`n[6/11] Running EAF Adversarial Breakout Suite (Air-Gapped CSP)...' -ForegroundColor Yellow
-npx.cmd vitest run test/eaf_isolation.adversarial.test.ts
-
 # 7. Cryptographic and Security Unit Suites (250+ tests)
 Write-Host '`n[7/11] Running Core Cryptographic and Security Unit Suites...' -ForegroundColor Yellow
 npx.cmd vitest run test/unit/crypto test/unit/audit test/unit/security

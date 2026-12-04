@@ -39,7 +39,7 @@ powershell -ExecutionPolicy Bypass -File scripts/run-all-tests.ps1
 ### Direct Inline Execution (Chained CLI)
 
 ```bash
-npx vitest run test/aztec_e2e_no_simulation.test.ts test/fortification.test.ts test/circuits/ test/key_custody.test.ts test/mls_post_compromise.test.ts test/eaf_isolation.adversarial.test.ts test/property_fuzz.test.ts && npx tsx scripts/verify-l1-bytecode.ts && npx tsx scripts/check-traceability.ts
+npx vitest run test/aztec_e2e_no_simulation.test.ts test/fortification.test.ts test/circuits/ test/key_custody.test.ts test/mls_post_compromise.test.ts test/property_fuzz.test.ts && npx tsx scripts/verify-l1-bytecode.ts && npx tsx scripts/check-traceability.ts
 ```
 
 ---
@@ -53,7 +53,6 @@ npx vitest run test/aztec_e2e_no_simulation.test.ts test/fortification.test.ts t
 | **3. Noir Circuits** | `test/circuits/*.test.ts` | 21 tests | **$\mathcal{P}_4$ Circuit Invariants**: Negative constraint tests across escrow, streams, and identity circuits (amount bounds, expiration, Merkle paths). |
 | **4. Key Custody** | `test/key_custody.test.ts` | 5 tests | **$\mathcal{P}_5$ Non-Custodial Key Storage**: Adversarial simulation demonstrating absence of Aztec spending keys and MLS identity keys in server state. |
 | **5. MLS Messaging** | `test/mls_post_compromise.test.ts` | 3 tests | **$\mathcal{P}_1$ & $\mathcal{P}_2$ RFC 9420 MLS**: TreeKEM epoch advance forward secrecy and post-compromise security (PCS). |
-| **6. Client Sandbox** | `test/eaf_isolation.adversarial.test.ts` | 5 tests | **$\mathcal{P}_6$ Isolated Client Execution (EAF)**: Validates CSP `connect-src 'none'`, storage namespace isolation, and payload bounding. |
 | **7. Unit Cryptography** | `test/unit/crypto test/unit/audit` | 240+ tests | Cryptographic signature verification, EIP-191 validation, provenance records, and session cookie validation. |
 | **8. Property Fuzzing** | `test/property_fuzz.test.ts` | **60,000 iterations** | **T12 High-Capacity Fuzzing**: Fund conservation monotonicity, hex roundtrip, AEAD authentication failure, memory zeroize, EAF payload ceilings. |
 | **9. L1 Contracts** | `test/contracts_invariants.test.ts` | 43 Hardhat tests | **A4 L1 Settlement Invariants**: Absence of unilateral administrative withdrawal, immutable identity ownership, and enforced timelocks. |

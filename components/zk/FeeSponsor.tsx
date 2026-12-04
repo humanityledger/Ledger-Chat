@@ -23,6 +23,7 @@ import { AZTEC_WALLET_CONFIG, networkLabel } from '@/lib/aztec/wallet/config';
 import { SPONSOR_SECRET_INDEX, humanError } from '@/lib/aztec/wallet/client';
 import { bridgeFeeJuice, ERC20_ABI, l1ClientsFromViem, pinnedFeeJuice, type BridgeStep } from '@/lib/aztec/fee-juice';
 import { useT } from '@/lib/i18n/client';
+import { linkAmount } from '@/lib/aztec/fund-links';
 
 const MAINNET = 1;
 const HEX32 = /^0x[0-9a-fA-F]{64}$/;
@@ -41,6 +42,9 @@ export function FeeSponsor() {
   const to = params?.get('to') ?? '';
   const secretHash = params?.get('h') ?? '';
   const valid = HEX32.test(to) && HEX32.test(secretHash);
+  // self=1: the person adds AZTEC to their own account, here in their wallet app's browser (lib/aztec/fund-links.ts).
+  const self = params?.get('self') === '1';
+  const asked = params ? linkAmount(window.location.search) : null;
 
   const { address, isConnected } = useAccount();
   const chainId = useChainId();
@@ -51,7 +55,7 @@ export function FeeSponsor() {
   const pin = pinnedFeeJuice('mainnet');
   const { data: held } = useReadContract({ address: pin.token as `0x${string}`, abi: ERC20_ABI, functionName: 'balanceOf', args: address ? [address] : undefined, chainId: MAINNET, query: { enabled: !!address } });
 
-  const [amount, setAmount] = useState('10');
+  const [amount, setAmount] = useState(asked ?? '10');
   const [ack, setAck] = useState(false);
   const [step, setStep] = useState<BridgeStep | null>(null);
   const [tx, setTx] = useState<string>();
@@ -93,8 +97,12 @@ export function FeeSponsor() {
   return (
     <div className={card}>
       <span className="w-11 h-11 rounded-2xl bg-[#f2f4f7] flex items-center justify-center"><Fuel size={20} /></span>
-      <h1 className="mt-3 text-[19px] font-semibold text-[#15171c]">{t("Pay a contact's network fees")}</h1>
-      <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#475467]">{t("Your AZTEC becomes Fee Juice for this {networkLabel} account, so it can be created and pay its own transactions. Only its owner can use it. Fee Juice cannot be sent back.", { networkLabel: t(networkLabel()) })}</p>
+      <h1 className="mt-3 text-[19px] font-semibold text-[#15171c]">{self ? t("Add AZTEC to your Ledger Chat account") : t("Pay a contact's network fees")}</h1>
+      <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#475467]">
+        {self
+          ? t("Your AZTEC becomes Fee Juice for your {networkLabel} account, so it can be created and pay its own transactions. Only you can use it. Fee Juice cannot be sent back.", { networkLabel: t(networkLabel()) })
+          : t("Your AZTEC becomes Fee Juice for this {networkLabel} account, so it can be created and pay its own transactions. Only its owner can use it. Fee Juice cannot be sent back.", { networkLabel: t(networkLabel()) })}
+      </p>
       <div className="mt-4 rounded-2xl bg-[#f7f8fa] px-4 py-3">
         <p className="text-[12px] text-[#727a88]">{t("For the Aztec account")}</p>
         <p className="font-mono text-[12px] break-all text-[#15171c]">{to}</p>
@@ -103,14 +111,18 @@ export function FeeSponsor() {
       {done ? (
         <div className="mt-5 flex gap-2 rounded-2xl bg-[#e9f7ef] px-4 py-3 text-[13.5px] text-[#0f6b45]">
           <CheckCircle2 size={17} className="shrink-0 mt-0.5" />
-          <span>{t("Done. The Fee Juice reaches Aztec in a few minutes; your contact's account sets itself up when they open their private wallet.")}</span>
+          <span>{self
+            ? t("Done. Go back to Ledger Chat: it finds the deposit by itself, and your account is created when it reaches Aztec, in a few minutes.")
+            : t("Done. The Fee Juice reaches Aztec in a few minutes; your contact's account sets itself up when they open their private wallet.")}</span>
         </div>
       ) : (
         <>
           <label className="mt-5 block text-[13px] font-medium text-[#15171c]" htmlFor="fee-amount">{t("Amount of AZTEC")}</label>
           <input id="fee-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} disabled={busy}
             className="mt-1.5 w-full h-11 px-3 rounded-xl border border-[#e4e7ec] text-[15px] outline-none focus:border-[#98a2b3]" />
+          {self && asked && <p className="mt-1 text-[12px] text-[#727a88]">{t("At least {value} AZTEC: creating your account must be able to cover its network fee.", { value: asked })}</p>}
           {typeof held === 'bigint' && <p className="mt-1 text-[12px] text-[#727a88]">{t("Your Ethereum wallet holds {formatUnits} AZTEC.", { formatUnits: formatUnits(held, 18) })}</p>}
+          {typeof held === 'bigint' && !!units && units > held && <p className="mt-1 text-[12.5px] text-[#b42318]">{t("That is more AZTEC than your Ethereum wallet holds.")}</p>}
           <label className="mt-4 flex gap-2.5 text-[12.5px] leading-relaxed text-[#475467]">
             <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} disabled={busy} className="mt-0.5" />
             <span>{t("I understand this is public on Ethereum: my address, this Aztec account and the amount. It costs Ethereum gas for an approval and a deposit (about 310,000 gas).")}</span>
@@ -122,7 +134,7 @@ export function FeeSponsor() {
             <button type="button" onClick={pay} disabled={!units || !ack || busy || (typeof held === 'bigint' && !!units && units > held)}
               className="mt-5 w-full h-12 rounded-2xl bg-[#15171c] text-white text-[14.5px] font-semibold disabled:opacity-40 flex items-center justify-center gap-2">
               {busy && <Loader2 size={16} className="animate-spin" />}
-              {busy ? t(STEP_TEXT[step!]) : t("Pay {value} AZTEC of fees", { value: amount || '0' })}
+              {busy ? t(STEP_TEXT[step!]) : self ? t("Add {value} AZTEC", { value: amount || '0' }) : t("Pay {value} AZTEC of fees", { value: amount || '0' })}
             </button>
           )}
         </>

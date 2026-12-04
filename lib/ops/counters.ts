@@ -6,19 +6,22 @@
  */
 import { redisClient } from '@/lib/redis/client';
 
+/** "sync": multi-device sync codes (lib/sync/telemetry-codes.ts, 2 Dec 2026). */
+export type CounterGroup = 'payment' | 'delivery' | 'sync';
+
 const TTL_S = 48 * 3600;
 const hourOf = (d: Date) => d.toISOString().slice(0, 13).replace(/[-T]/g, '');
 const key = (group: string, code: string, hour: string) => `ops:${group}:${code}:${hour}`;
 const bounded = <T>(p: Promise<T>, fallback: T, ms = 1500) => Promise.race([p, new Promise<T>((r) => setTimeout(() => r(fallback), ms))]).catch(() => fallback);
 
-export async function bumpCounter(group: 'payment' | 'delivery', code: string, now = new Date()): Promise<void> {
+export async function bumpCounter(group: CounterGroup, code: string, now = new Date()): Promise<void> {
   const k = key(group, code, hourOf(now));
   const r = redisClient as any;
   await bounded((async () => { await r.incr(k); await r.expire(k, TTL_S); })(), undefined);
 }
 
 /** Sum of each code over the last `hours` hours (including the current one). */
-export async function readCounters(group: 'payment' | 'delivery', codes: readonly string[], hours = 24, now = new Date()): Promise<Record<string, number>> {
+export async function readCounters(group: CounterGroup, codes: readonly string[], hours = 24, now = new Date()): Promise<Record<string, number>> {
   const hoursList = Array.from({ length: hours }, (_, i) => hourOf(new Date(now.getTime() - i * 3600_000)));
   const r = redisClient as any;
   const out: Record<string, number> = {};

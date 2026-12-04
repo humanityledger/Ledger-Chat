@@ -11,6 +11,7 @@
 
 import React from 'react';
 import { useT } from '@/lib/i18n/client';
+import { TokenLogo, hasUsdcMark } from '@/components/tokens/TokenLogo';
 
 export type CardTone = 'ok' | 'wait' | 'bad' | 'neutral';
 
@@ -33,12 +34,16 @@ export function StatusPill({ tone, children }: { tone: CardTone; children: React
   );
 }
 
-/** An amount with its symbol set smaller, tabular so figures line up across cards. */
+/** An amount with its symbol set smaller, tabular so figures line up across cards; cUSDC with its mark. */
 export function CardAmount({ value, symbol }: { value?: string; symbol: string }) {
+  const mark = hasUsdcMark(symbol);
   return (
-    <p className="mt-2 text-[26px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#15171c]">
-      {value ?? ''}
-      <span className={`${value ? 'ml-1.5' : ''} text-[15px] font-medium tracking-normal text-[#3d424b]`}>{symbol}</span>
+    <p className={`mt-2 text-[26px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#15171c] ${mark ? 'flex items-center gap-2.5' : ''}`}>
+      {mark && <TokenLogo symbol={symbol} size={30} />}
+      <span>
+        {value ?? ''}
+        <span className={`${value ? 'ml-1.5' : ''} text-[15px] font-medium tracking-normal text-[#3d424b]`}>{symbol}</span>
+      </span>
     </p>
   );
 }

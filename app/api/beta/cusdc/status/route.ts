@@ -50,9 +50,15 @@ export async function GET(req: NextRequest) {
   let members: number | null = null;
   let request: RequestState = 'none';
   let reserved = false;
+  // When the invitation was redeemed: Settings shows it (components/beta/BetaMembership.tsx).
+  let since: string | null = null;
   try {
     [member, members] = await Promise.all([
-      prismaBetaStore.findMember(w).then(memberState),
+      prismaBetaStore.findMember(w).then((row) => {
+        const at = (row as { joinedAt?: unknown } | null)?.joinedAt;
+        since = at instanceof Date && !Number.isNaN(at.getTime()) ? at.toISOString() : null;
+        return memberState(row);
+      }),
       // Only the capacity pill needs this; without it the page shows no count.
       prismaBetaStore.countMembers().catch(() => null),
     ]);
@@ -80,6 +86,7 @@ export async function GET(req: NextRequest) {
       reasons: program.ok ? [] : program.reasons,
       member: !!member,
       active: !!member?.active,
+      since: member ? since : null,
       access: access.ok,
       accessReasons: access.ok ? [] : access.reasons,
       // send | exits | hidden: a revoked member or a paused beta keeps the balance visible (exits).

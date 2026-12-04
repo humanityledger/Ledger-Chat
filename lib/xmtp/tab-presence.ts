@@ -74,3 +74,58 @@ export const OTHER_TAB_NOTICE = {
   title: 'Ledger Chat is open in another tab',
   description: 'Messages are sent from one tab at a time in this browser. Close the other Ledger Chat tab or window so your messages are delivered.',
 };
+
+/**
+ * One active tab per browser, with hand-off (1 Dec 2026), as in other messengers' web apps: the
+ * tab opened or chosen last runs Ledger Chat; any other tab stops and offers "Use here".
+ *
+ * Each tab sends a claim with the time it started (or was chosen). A tab that hears a newer claim
+ * than its own (ties broken by tab id) calls `onPaused` once. `claim()` makes this tab the active
+ * one again and pauses the others. Messages carry only the random tab id and a time.
+ */
+type LeaseMsg = { t: 'claim'; from: string; at: number };
+
+function isLease(v: unknown): v is LeaseMsg {
+  const m = v as LeaseMsg | null;
+  return !!m && typeof m === 'object' && m.t === 'claim' && typeof m.from === 'string' && typeof m.at === 'number' && Number.isFinite(m.at);
+}
+
+/** True when claim `a` beats claim `b` (newer wins; equal times: the larger id wins). */
+export function claimWins(a: { at: number; from: string }, b: { at: number; from: string }): boolean {
+  return a.at !== b.at ? a.at > b.at : a.from > b.from;
+}
+
+export function watchTabLease(
+  onPaused: () => void,
+  opts: { channel?: PresenceChannel | null; tabId?: string; now?: () => number } = {},
+): { claim(): void; stop(): void } {
+  const tabId = opts.tabId ?? randomId();
+  const now = opts.now ?? (() => Date.now());
+  let channel: PresenceChannel | null = opts.channel ?? null;
+  if (channel === null && opts.channel === undefined && typeof BroadcastChannel !== 'undefined') {
+    try { channel = new BroadcastChannel(`${TAB_PRESENCE_CHANNEL}-lease`) as unknown as PresenceChannel; } catch { channel = null; }
+  }
+  if (!channel) return { claim() {}, stop() {} };
+  const ch = channel;
+  let mine = { at: now(), from: tabId };
+  let paused = false;
+  let stopped = false;
+  ch.addEventListener('message', (ev) => {
+    if (stopped || !isLease(ev.data) || ev.data.from === tabId) return;
+    if (claimWins(ev.data, mine)) {
+      if (!paused) { paused = true; onPaused(); }
+    } else if (!paused) {
+      // An older tab announced itself: remind it that this tab is the active one.
+      try { ch.postMessage({ t: 'claim', from: tabId, at: mine.at } satisfies LeaseMsg); } catch { /* closed */ }
+    }
+  });
+  const send = () => { try { ch.postMessage({ t: 'claim', from: tabId, at: mine.at } satisfies LeaseMsg); } catch { /* closed */ } };
+  send();
+  return {
+    claim() { mine = { at: Math.max(now(), mine.at + 1), from: tabId }; paused = false; send(); },
+    stop() { stopped = true; try { ch.close?.(); } catch { /* already closed */ } },
+  };
+}
+
+/** Where a paused tab goes: a page that runs no XMTP client and offers "Use here". */
+export const PAUSED_TAB_PATH = '/open-elsewhere';

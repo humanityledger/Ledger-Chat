@@ -579,7 +579,7 @@ export const diagramsSecurity: DocPage = {
   title: "Security in diagrams",
   summary: "Who can see what, where the trust boundaries are, and what each kind of attacker can and cannot do, drawn one picture at a time.",
   keywords: ["diagram", "security", "threat model", "trust", "metadata", "attacker", "disclosure"],
-  updated: "2026-11-21",
+  updated: "2026-12-03",
   blocks: [
     { t: "p", text: "These drawings follow the threat model in the whitepaper and in docs/security/THREAT_MODEL.md. Green is what holds, red is what an attacker gets." },
     { t: "h2", text: "Boundaries", id: "boundaries" },
@@ -633,6 +633,13 @@ export const diagramsSecurity: DocPage = {
   All -.-> Note[No design that is only software<br/>can prevent this]:::muted`,
       "Malware is outside what any messenger can stop. Keeping the system updated, locking the device and running few browser extensions reduce the risk.",
       "Malware"),
+    d(`flowchart LR
+  QA[A future quantum computer]:::danger -->|could read| H1[Payment notes recorded today,<br/>if it also knows the address]
+  QA -->|could forge| H2[Signatures and proofs<br/>from that day on]
+  QA -.->|cannot read| P1[Traffic to ledgerchat.org<br/>agreed with X25519MLKEM768]:::ok
+  QA -.->|cannot read| P2[Conversation secrets<br/>in XMTP Welcome messages]:::ok`,
+      "A quantum adversary. Hybrid key exchange already covers the connection and the secrets of each conversation; the rest moves with Aztec and Ethereum, as the post-quantum plan describes.",
+      "Quantum computers"),
     { t: "h2", text: "Keys and secrets", id: "keys" },
     d(`flowchart LR
   W[Your account key] -->|signature| Inst[XMTP installation keys]
@@ -673,7 +680,7 @@ export const diagramsSecurity: DocPage = {
   Now --> P3[External audit and<br/>penetration test]
   Now --> P4[Self-hosted signalling<br/>Ledger Relay]:::dashed
   Now --> P5[Private fee payer on Aztec]
-  Now --> P6[Post-quantum key exchange<br/>when MLS supports it]`,
+  Now --> P6[Post-quantum payments and signatures<br/>with Aztec and Ethereum]`,
       "Open problems, as listed in the whitepaper. None of these is done yet.",
       "What is still open"),
   ],

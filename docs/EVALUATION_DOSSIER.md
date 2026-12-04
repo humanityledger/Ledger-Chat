@@ -81,7 +81,6 @@ This file is an evaluation dossier. It is written so that an engineer can decide
 | Who can change a message | Client | Fixed 24 Nov 2026: a remote edit or delete-for-everyone applies only from the message's own XMTP inbox; edits within 24 h. Before, the other person could rewrite or delete your messages on your screen | [`lib/chat/message-authority.ts`](../lib/chat/message-authority.ts) |
 | Privacy by default, backup, own node, limits | Client | Since 24 Nov 2026: notification previews hidden by default; encrypted chat history file (PBKDF2 600k, AES-256-GCM) bound to its wallet; your own Aztec node with the same identity checks and no relay; receive-only and per-payment limits checked in `wallet.send`; on-device CSV report and receipts | [`docs/roadmap/ALIGNMENT_100.md`](../docs/roadmap/ALIGNMENT_100.md), [`/docs/data-inventory`](../lib/docs/pages/security.ts) |
 | CI gate | GitHub Actions | Since 24 Nov 2026 the four required checks (TypeScript & Lint, Unit Tests (Vitest), Contract Tests (Hardhat), Foundry) run and pass on `main`: the lockfile gained `@alejoamiras/private-fee-juice`, so `npm ci` works; nineteen stale tests now check the code; a vault invariant allows tokens sent to it outside deposits. Merges need all four green | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), [`.github/workflows/system-core.yml`](../.github/workflows/system-core.yml) |
-| Community apps sandbox | Client | Real: sandboxed frame, no network | `test/eaf_isolation.adversarial.test.ts` |
 | L1 contracts (Solidity) | None | Tests in CI only (Hardhat, including `HLPortal` and the receiver factory), not deployed | `npm run test:contracts` |
 | External audit | — | Begins 25 Nov 2026; no report yet. `audit` stays `null` until a report exists | `audit: null` in [`deployments/aztec-mainnet.json`](../deployments/aztec-mainnet.json) |
 
@@ -429,9 +428,9 @@ Each value is copied from its source; [`docs/readme/FACTS.md`](../docs/readme/FA
 
 | Anchor | Value | Source |
 |---|---|---|
-| Artifact SHA-256, PrivateEscrow (aztec-nr) | `645211d00d4b6f4e4ca9342b29f068d4e6cc7e4974c781261ba073bba514221f` | `lib/aztec/artifact-pins.ts` |
-| Artifact SHA-256, IdentityCredential (aztec-nr) | `39561cb73640a077a5391f215e4bd54474cffeb131760d5cce1ec7a6b5dbdf2b` | `lib/aztec/artifact-pins.ts` |
-| Artifact SHA-256, PaymentStream (aztec-nr) | `c154bcd8e3c0c6e2c82eef37a64b01ab5b36a8f2f3182cfc6c2fd033a4b3a304` | `lib/aztec/artifact-pins.ts` |
+| Artifact SHA-256, PrivateEscrow (aztec-nr) | `d470b9812bbd446a89ab6f3c27c8986a7c448dd169cee3ca936056a3b9db2ad3` | `lib/aztec/artifact-pins.ts` |
+| Artifact SHA-256, IdentityCredential (aztec-nr) | `8f870085c801cefeba60b1966142eebce5c9744b7a0143df5dbbea0ca3fc2011` | `lib/aztec/artifact-pins.ts` |
+| Artifact SHA-256, PaymentStream (aztec-nr) | `9713832a65af92c5bc9f37635e78b00b5e92fc9e287515883d599b28cbee87db` | `lib/aztec/artifact-pins.ts` |
 | Class ID, `PrivateEscrow` (keyed, current) | `0x1fc9702de2946be7308126990f4cf3b8a3fbe9a4c53dc072d9ccb95bf9f04b5e` | `docs/AZTEC_TESTNET_DEPLOYMENTS.md` |
 | Class ID, `PaymentStream` (keyed, current) | `0x1fd6afbe0bffe6a7cb675927dedc0aed886a46bf7c6d58edc32854af073701f2` | `docs/AZTEC_TESTNET_DEPLOYMENTS.md` |
 | Class ID, `IdentityCredential` (current) | `0x1be813182640bfe08c2dea56bc3f96a7192b380a8dadc8210fc27ae0867e6c06` | `docs/AZTEC_TESTNET_DEPLOYMENTS.md` |
@@ -479,7 +478,7 @@ The TXE counts are read from the log of the "Aztec contracts" run named in the t
 1. **No external audit completed.** One begins on 25 November 2026; no report yet. Payments on Alpha are capped. No claim of audited security is made. The protocol fee contracts are not deployed, and are refused on Alpha until an audit exists.
 2. **Not adoption.** Every private payment on Alpha recorded here, in HLC and in cUSDC, went between accounts operated by the operator.
 3. **HLC is not money.** It is issued by the operator, uncapped and unbacked, and no longer listed on Alpha.
-4. **No quantum resistance.** BN254, secp256k1 and Curve25519 are classical.
+4. **Post-quantum protection for key exchange only.** The connection to ledgerchat.org (X25519MLKEM768) and XMTP Welcome messages (X-Wing) are hybrid; BN254, secp256k1, Grumpkin and Curve25519 elsewhere are classical (/docs/post-quantum).
 5. **No traffic-analysis protection.** MLS protects content, not IP addresses, sizes or timing; on Alpha the fee payer of each transaction is public.
 6. **No formal verification.** Tests and fuzzing are not machine-checked proofs.
 7. **Posts in communities created before 24 November 2026 are readable by our server** and are not end-to-end encrypted. New communities are XMTP MLS groups.

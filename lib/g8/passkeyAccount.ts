@@ -199,18 +199,8 @@ export function xmtpSignerFor(account: PrivateKeyAccount) {
 }
 
 /* ── session marker: which wallet signs with a passkey (no key, only the address) ── */
-const SESSION_KEY = 'hl.g8.passkey-session';
-export function markPasskeySession(address: string | null, s: Storage | undefined = typeof window !== 'undefined' ? window.localStorage : undefined): void {
-  try { if (address) s?.setItem(SESSION_KEY, address.toLowerCase()); else s?.removeItem(SESSION_KEY); } catch {}
-}
-/** Any passkey session in this browser (the account opened with ZKPassport + Face ID), whatever its address. */
-export function hasPasskeySession(s: Storage | undefined = typeof window !== 'undefined' ? window.localStorage : undefined): boolean {
-  try { return /^0x[0-9a-f]{40}$/.test(String(s?.getItem(SESSION_KEY) || '')); } catch { return false; }
-}
-
-export function isPasskeySession(address: string | null | undefined, s: Storage | undefined = typeof window !== 'undefined' ? window.localStorage : undefined): boolean {
-  try { return !!address && s?.getItem(SESSION_KEY) === address.toLowerCase(); } catch { return false; }
-}
+// In lib/g8/passkeySession.ts (no dependencies), re-exported here for existing callers.
+export { markPasskeySession, hasPasskeySession, isPasskeySession, activePasskeyAccount, isFundingWallet } from './passkeySession';
 
 /** Signs one message for a passkey session: one biometric check, key derived, used, dropped. */
 /**

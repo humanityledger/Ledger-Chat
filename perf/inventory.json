@@ -1,0 +1,794 @@
+{
+  "generatedFrom": "static source scan (scripts/perf/inventory.mjs)",
+  "total": {
+    "setInterval": 90,
+    "clearInterval": 108,
+    "setTimeout": 351,
+    "addEventListener": 323,
+    "removeEventListener": 245,
+    "onceListener": 31,
+    "abortSignal": 95,
+    "newMap": 628,
+    "createObjectURL": 30,
+    "revokeObjectURL": 34,
+    "localStorageSet": 148,
+    "requestAnimationFrame": 66,
+    "useState": 1235,
+    "useEffect": 604,
+    "useRef": 445,
+    "useMemo": 113,
+    "useCallback": 317,
+    "reactMemo": 24,
+    "lines": 142980
+  },
+  "chat": {
+    "setInterval": 11,
+    "clearInterval": 18,
+    "setTimeout": 33,
+    "addEventListener": 49,
+    "removeEventListener": 45,
+    "onceListener": 0,
+    "abortSignal": 1,
+    "newMap": 83,
+    "createObjectURL": 1,
+    "revokeObjectURL": 1,
+    "localStorageSet": 29,
+    "requestAnimationFrame": 1,
+    "useState": 150,
+    "useEffect": 96,
+    "useRef": 126,
+    "useMemo": 4,
+    "useCallback": 45,
+    "reactMemo": 0,
+    "lines": 11392
+  },
+  "chatSites": [
+    {
+      "kind": "addEventListener",
+      "line": 601,
+      "text": "window.addEventListener(VALUE_HANDOFF_EVENT, onHandoff);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 602,
+      "text": "return () => window.removeEventListener(VALUE_HANDOFF_EVENT, onHandoff);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 805,
+      "text": "window.addEventListener('keydown', handleGlobalKeys);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 806,
+      "text": "return () => window.removeEventListener('keydown', handleGlobalKeys);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 816,
+      "text": "window.addEventListener('ledger_contacts_updated', handler);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 817,
+      "text": "return () => window.removeEventListener('ledger_contacts_updated', handler);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 828,
+      "text": "window.addEventListener('ledger_calls_updated', handler);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 829,
+      "text": "return () => window.removeEventListener('ledger_calls_updated', handler);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 1044,
+      "text": "window.addEventListener('blur', hide);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 1045,
+      "text": "window.addEventListener('focus', show);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 1046,
+      "text": "document.addEventListener('visibilitychange', onVis);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 1048,
+      "text": "window.removeEventListener('blur', hide);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 1049,
+      "text": "window.removeEventListener('focus', show);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 1050,
+      "text": "document.removeEventListener('visibilitychange', onVis);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 1060,
+      "text": "window.addEventListener(BLOCK_LIST_EVENT, onChange);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 1061,
+      "text": "return () => window.removeEventListener(BLOCK_LIST_EVENT, onChange);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 1121,
+      "text": "window.addEventListener(PAY_REQUEST_EVENT, onPay);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 1122,
+      "text": "return () => window.removeEventListener(PAY_REQUEST_EVENT, onPay);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 1142,
+      "text": "window.addEventListener('ledger_open_invoice', handleOpenInvoice);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 1143,
+      "text": "return () => window.removeEventListener('ledger_open_invoice', handleOpenInvoice);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 1238,
+      "text": "window.addEventListener('ledger_wallpaper_changed', handleWpChange);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 1239,
+      "text": "return () => window.removeEventListener('ledger_wallpaper_changed', handleWpChange);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 1289,
+      "text": "window.addEventListener(DEVICE_SYNC_EVENT, onSync);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 1290,
+      "text": "return () => window.removeEventListener(DEVICE_SYNC_EVENT, onSync);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 1690,
+      "text": "document.addEventListener('visibilitychange', onVis);"
+    },
+    {
+      "kind": "setInterval",
+      "line": 1694,
+      "text": "const interval = setInterval(inbox.poll, jitterMs); // phase 3: every 10 min while the event stream is live"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 1699,
+      "text": "document.removeEventListener('visibilitychange', onVis);"
+    },
+    {
+      "kind": "setInterval",
+      "line": 1786,
+      "text": "const id = setInterval(say, BUSY_HEARTBEAT_MS);"
+    },
+    {
+      "kind": "createObjectURL",
+      "line": 1830,
+      "text": "const url = URL.createObjectURL(blob);"
+    },
+    {
+      "kind": "revokeObjectURL",
+      "line": 1835,
+      "text": "URL.revokeObjectURL(url);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 2146,
+      "text": "window.addEventListener(SHARE_ADDRESS_EVENT, h);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 2147,
+      "text": "return () => window.removeEventListener(SHARE_ADDRESS_EVENT, h);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 2159,
+      "text": "window.addEventListener('resize', check);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 2160,
+      "text": "return () => window.removeEventListener('resize', check);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 2191,
+      "text": "window.addEventListener('resize', handleResize);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 2192,
+      "text": "window.addEventListener('scroll', handleResize);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 2195,
+      "text": "window.visualViewport.addEventListener('resize', handleResize);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 2196,
+      "text": "window.visualViewport.addEventListener('scroll', handleResize);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 2199,
+      "text": "window.removeEventListener('resize', handleResize);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 2200,
+      "text": "window.removeEventListener('scroll', handleResize);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 2202,
+      "text": "window.visualViewport.removeEventListener('resize', handleResize);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 2203,
+      "text": "window.visualViewport.removeEventListener('scroll', handleResize);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 2473,
+      "text": "window.addEventListener(DEVICE_SYNC_EVENT, onSync);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 2474,
+      "text": "return () => window.removeEventListener(DEVICE_SYNC_EVENT, onSync);"
+    },
+    {
+      "kind": "setInterval",
+      "line": 2517,
+      "text": "const id = setInterval(() => {"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 2566,
+      "text": "window.addEventListener('quantum_wakeup_signal', handleWakeup);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 2567,
+      "text": "document.addEventListener('visibilitychange', handleWakeup);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 2612,
+      "text": "window.addEventListener('ledger_offline_msg', handleOfflineMsg);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 2619,
+      "text": "window.addEventListener('ledger_force_msg_render', handleForceMsg);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 2622,
+      "text": "window.removeEventListener('quantum_wakeup_signal', handleWakeup);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 2623,
+      "text": "document.removeEventListener('visibilitychange', handleWakeup);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 2624,
+      "text": "window.removeEventListener('ledger_offline_msg', handleOfflineMsg);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 2625,
+      "text": "window.removeEventListener('ledger_force_msg_render', handleForceMsg);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 2680,
+      "text": "window.addEventListener('online', handleOnline);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 2681,
+      "text": "window.addEventListener('offline', handleOffline);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 2685,
+      "text": "window.removeEventListener('online', handleOnline);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 2686,
+      "text": "window.removeEventListener('offline', handleOffline);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 2702,
+      "text": "conn.addEventListener('change', handleNetworkChange);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 2703,
+      "text": "return () => conn.removeEventListener('change', handleNetworkChange);"
+    },
+    {
+      "kind": "setInterval",
+      "line": 2776,
+      "text": "const id = setInterval(playRing, 2000);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 2927,
+      "text": "t?.addEventListener('ended', () => { if (screenInRef.current === connection) { screenInRef.current = null; setRemoteScreen(null); try { conn"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 2928,
+      "text": "t?.addEventListener('mute', () => { if (hide) clearTimeout(hide); hide = setTimeout(() => { if (screenInRef.current === connection) setRemot"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 2929,
+      "text": "t?.addEventListener('unmute', () => { if (hide) { clearTimeout(hide); hide = null; } if (screenInRef.current === connection) setRemoteScreen"
+    },
+    {
+      "kind": "setInterval",
+      "line": 3258,
+      "text": "const id = setInterval(check, 2000);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 3346,
+      "text": "pc.removeEventListener('iceconnectionstatechange', onChange);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 3347,
+      "text": "pc.removeEventListener('connectionstatechange', onChange);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 3353,
+      "text": "pc.addEventListener('iceconnectionstatechange', onChange);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 3354,
+      "text": "pc.addEventListener('connectionstatechange', onChange);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 3400,
+      "text": "t.addEventListener('unmute', update);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 3401,
+      "text": "t.addEventListener('mute', update);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 3402,
+      "text": "t.addEventListener('ended', update);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 3406,
+      "text": "st.addEventListener('addtrack', onAdd as EventListener);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 3407,
+      "text": "st.addEventListener('removetrack', update);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 3418,
+      "text": "st.removeEventListener('addtrack', onAdd as EventListener);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 3419,
+      "text": "st.removeEventListener('removetrack', update);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 3420,
+      "text": "bound.forEach((t) => { t.removeEventListener('unmute', update); t.removeEventListener('mute', update); t.removeEventListener('ended', update"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 3420,
+      "text": "bound.forEach((t) => { t.removeEventListener('unmute', update); t.removeEventListener('mute', update); t.removeEventListener('ended', update"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 3420,
+      "text": "bound.forEach((t) => { t.removeEventListener('unmute', update); t.removeEventListener('mute', update); t.removeEventListener('ended', update"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 3511,
+      "text": "pc.addEventListener('iceconnectionstatechange', () => {"
+    },
+    {
+      "kind": "setInterval",
+      "line": 3532,
+      "text": "const id = setInterval(() => sampleHeap(callMetricsRef.current), 30_000);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 3962,
+      "text": "window.addEventListener('keydown', onKey);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 3963,
+      "text": "return () => window.removeEventListener('keydown', onKey);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 3975,
+      "text": "window.addEventListener(SCHEDULED_EVENT, onUpdate);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 3976,
+      "text": "return () => window.removeEventListener(SCHEDULED_EVENT, onUpdate);"
+    },
+    {
+      "kind": "setInterval",
+      "line": 4003,
+      "text": "const id = setInterval(tick, 15_000);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 4005,
+      "text": "document.addEventListener('visibilitychange', wake);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 4006,
+      "text": "window.addEventListener('online', wake);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 4009,
+      "text": "document.removeEventListener('visibilitychange', wake);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 4010,
+      "text": "window.removeEventListener('online', wake);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 4019,
+      "text": "window.addEventListener(MEETINGS_EVENT, load);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 4021,
+      "text": "return () => { window.removeEventListener(MEETINGS_EVENT, load); stopClock(); };"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 4030,
+      "text": "window.addEventListener(MEETING_JOIN_EVENT, onJoin);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 4031,
+      "text": "return () => window.removeEventListener(MEETING_JOIN_EVENT, onJoin);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 4176,
+      "text": "window.addEventListener('ledger_end_active_call', onIslandHangup);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 4177,
+      "text": "window.addEventListener('ledger_call_back', onCallBack);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 4179,
+      "text": "window.removeEventListener('ledger_end_active_call', onIslandHangup);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 4180,
+      "text": "window.removeEventListener('ledger_call_back', onCallBack);"
+    },
+    {
+      "kind": "setInterval",
+      "line": 4579,
+      "text": "recordingTimerRef.current = setInterval(() => setRecordingSeconds(s => s + 1), 1000);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 4837,
+      "text": "document.addEventListener('visibilitychange', onHidden);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 4852,
+      "text": "document.removeEventListener('visibilitychange', onHidden);"
+    },
+    {
+      "kind": "setInterval",
+      "line": 4994,
+      "text": "const safetyTimer = setInterval(() => {"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 5854,
+      "text": "window.addEventListener('online', onResumeSync);"
+    },
+    {
+      "kind": "addEventListener",
+      "line": 5855,
+      "text": "document.addEventListener('visibilitychange', onResumeSync);"
+    },
+    {
+      "kind": "setInterval",
+      "line": 5864,
+      "text": "const globalPoll = setInterval(() => {"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 6999,
+      "text": "window.removeEventListener('online', onResumeSync);"
+    },
+    {
+      "kind": "removeEventListener",
+      "line": 7000,
+      "text": "document.removeEventListener('visibilitychange', onResumeSync);"
+    },
+    {
+      "kind": "setInterval",
+      "line": 7504,
+      "text": "const pollId = setInterval(() => {"
+    }
+  ],
+  "suspects": [
+    {
+      "file": "app/api/chat/onion/queue/route.ts",
+      "listeners": 0,
+      "objectURLs": 0,
+      "intervals": 1
+    },
+    {
+      "file": "app/api/chat/onion/relay/route.ts",
+      "listeners": 0,
+      "objectURLs": 0,
+      "intervals": 1
+    },
+    {
+      "file": "app/api/ledgers/mempool-sse/route.ts",
+      "listeners": 1,
+      "objectURLs": 0,
+      "intervals": 0
+    },
+    {
+      "file": "app/api/ledgers/sse/route.ts",
+      "listeners": 1,
+      "objectURLs": 0,
+      "intervals": -1
+    },
+    {
+      "file": "app/api/ledgers/stream/route.ts",
+      "listeners": 1,
+      "objectURLs": 0,
+      "intervals": 1
+    },
+    {
+      "file": "app/api/market/new-pairs/sse/route.ts",
+      "listeners": 1,
+      "objectURLs": 0,
+      "intervals": -1
+    },
+    {
+      "file": "app/api/network/ledger/mempool-stream/route.ts",
+      "listeners": 1,
+      "objectURLs": 0,
+      "intervals": -1
+    },
+    {
+      "file": "app/layout.tsx",
+      "listeners": 10,
+      "objectURLs": 0,
+      "intervals": 0
+    },
+    {
+      "file": "components/activities/callPip.ts",
+      "listeners": 3,
+      "objectURLs": 0,
+      "intervals": 0
+    },
+    {
+      "file": "components/chat/RecordCard.tsx",
+      "listeners": 0,
+      "objectURLs": 1,
+      "intervals": 0
+    },
+    {
+      "file": "components/landing/mobile/ScrollDebug.ts",
+      "listeners": 0,
+      "objectURLs": 0,
+      "intervals": 1
+    },
+    {
+      "file": "components/layout/ClientLayout.tsx",
+      "listeners": 2,
+      "objectURLs": 0,
+      "intervals": 0
+    },
+    {
+      "file": "components/providers/WalletConnectionBridge.tsx",
+      "listeners": 1,
+      "objectURLs": 0,
+      "intervals": 0
+    },
+    {
+      "file": "components/studio/useStudio.ts",
+      "listeners": -1,
+      "objectURLs": 1,
+      "intervals": 0
+    },
+    {
+      "file": "components/terminal/LedgerChatV2.tsx",
+      "listeners": 3,
+      "objectURLs": 0,
+      "intervals": -7
+    },
+    {
+      "file": "hooks/useMobileBackStack.ts",
+      "listeners": 1,
+      "objectURLs": 0,
+      "intervals": 0
+    },
+    {
+      "file": "lib/activities/store.ts",
+      "listeners": 0,
+      "objectURLs": 0,
+      "intervals": 1
+    },
+    {
+      "file": "lib/aztec/wallet/client.ts",
+      "listeners": 2,
+      "objectURLs": 0,
+      "intervals": 0
+    },
+    {
+      "file": "lib/aztec/wallet/tab-handoff.ts",
+      "listeners": 1,
+      "objectURLs": 0,
+      "intervals": 0
+    },
+    {
+      "file": "lib/blockchain/rpc-engine.ts",
+      "listeners": 0,
+      "objectURLs": 0,
+      "intervals": 1
+    },
+    {
+      "file": "lib/chat/media.ts",
+      "listeners": 0,
+      "objectURLs": 1,
+      "intervals": 0
+    },
+    {
+      "file": "lib/chat/peerProfiles.ts",
+      "listeners": 1,
+      "objectURLs": 0,
+      "intervals": 0
+    },
+    {
+      "file": "lib/community-apps/generate.ts",
+      "listeners": 1,
+      "objectURLs": 0,
+      "intervals": 0
+    },
+    {
+      "file": "lib/community-apps/sdk.ts",
+      "listeners": 4,
+      "objectURLs": 0,
+      "intervals": 0
+    },
+    {
+      "file": "lib/community-apps/templates.ts",
+      "listeners": 21,
+      "objectURLs": 0,
+      "intervals": 0
+    },
+    {
+      "file": "lib/core/SecureVault.ts",
+      "listeners": 1,
+      "objectURLs": 0,
+      "intervals": 0
+    },
+    {
+      "file": "lib/events/client.ts",
+      "listeners": 7,
+      "objectURLs": 0,
+      "intervals": 0
+    },
+    {
+      "file": "lib/landing/scrollActivity.ts",
+      "listeners": 1,
+      "objectURLs": 0,
+      "intervals": 0
+    },
+    {
+      "file": "lib/perf/clock.ts",
+      "listeners": 1,
+      "objectURLs": 0,
+      "intervals": 0
+    },
+    {
+      "file": "lib/perf/idle-storage.ts",
+      "listeners": 2,
+      "objectURLs": 0,
+      "intervals": 0
+    },
+    {
+      "file": "lib/priceHelper.ts",
+      "listeners": -5,
+      "objectURLs": 0,
+      "intervals": 1
+    },
+    {
+      "file": "lib/wallet/deposit-watcher.ts",
+      "listeners": 0,
+      "objectURLs": 0,
+      "intervals": 1
+    },
+    {
+      "file": "lib/xmtp/client.ts",
+      "listeners": 2,
+      "objectURLs": 0,
+      "intervals": -1
+    },
+    {
+      "file": "lib/xmtp/groups.ts",
+      "listeners": 3,
+      "objectURLs": 0,
+      "intervals": 0
+    },
+    {
+      "file": "lib/xmtp/tab-presence.ts",
+      "listeners": 2,
+      "objectURLs": 0,
+      "intervals": 0
+    }
+  ]
+}

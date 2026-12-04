@@ -21,10 +21,10 @@ export function normalizeAudience(value: unknown): PresenceAudience {
 
 /**
  * "Online" means: a Ledger Chat window of that person is open and in the foreground, and it said so
- * within this window. Foreground clients heartbeat every 10 s; a window that goes to the background
+ * within this window. Foreground clients heartbeat every 25 s; a window that goes to the background
  * or closes says "off" at once, so "Online" disappears within seconds, as in WhatsApp.
  */
-export const ONLINE_WINDOW_MS = 30_000;
+export const ONLINE_WINDOW_MS = 60_000; // 2 Dec 2026: was 30 s (heartbeat now 25 s)
 /** "Last seen" is kept for 30 days (the key's TTL), not the 2 minutes it used to live. */
 export const PRESENCE_TTL_S = 30 * 24 * 3600;
 

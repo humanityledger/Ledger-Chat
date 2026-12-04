@@ -1,0 +1,36 @@
+{
+  "kind": "hl-sync-evidence",
+  "v": 1,
+  "at": "2026-12-05T10:00:00.000Z",
+  "pair": "pixel8-chrome+mbp-chrome",
+  "role": "new",
+  "timings": {
+    "bootMs": 3000,
+    "fullMs": 6100
+  },
+  "probe": {
+    "sent": 20,
+    "answered": 20,
+    "lost": 0,
+    "rttMs": {
+      "p50": 1600,
+      "p95": 4800,
+      "max": 4900
+    },
+    "oneWayMs": {
+      "p50": 800,
+      "p95": 3400
+    }
+  },
+  "manual": {
+    "v2AllChats": true,
+    "v4AllDelivered": true,
+    "v4MaxS": 2.1,
+    "v5ReadS": 1.2,
+    "v6NoGhost": true,
+    "v9Recovered": true,
+    "v10Resumed": true,
+    "historyS": 95,
+    "notes": ""
+  }
+}
