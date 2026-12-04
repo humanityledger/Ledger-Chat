@@ -74,7 +74,8 @@ describe('device key: moving the account root to a new passkey', () => {
     expect(req).toContain("code: 'SAME_DOCUMENT'");
     expect(code('app/api/auth/device-key/approve/route.ts')).toContain('r.wallet !== caller.wallet');
     expect(code('app/api/auth/device-key/pending/route.ts')).toContain('caller.deviceId');
-    expect(code('app/api/personhood/verify/route.ts')).toContain('existing.docKey === dKey');
+    // The account is named only for a document it holds (its first, or one linked later: 4 Dec 2026).
+    expect(code('app/api/personhood/verify/route.ts')).toContain('existing && existing.docMatch');
   });
 });
 

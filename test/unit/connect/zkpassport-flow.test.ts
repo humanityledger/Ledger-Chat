@@ -35,7 +35,9 @@ describe('ZKPassport flow fixes (29 Nov 2026)', () => {
 
   it('a page back from the ZKPassport app resumes the request and never shows Start again by mistake', () => {
     const src = read('components/connect/PersonhoodVerify.tsx');
-    expect(src).toContain('savedFresh');
+    // 4 Dec 2026: only the app's own return link (?zkresume=1) resumes; a saved request alone no longer
+    // does, so a failed app run cannot leave the page waiting (test/unit/personhood/signin-no-loops.test.ts).
+    expect(src).toContain("get('zkresume') === '1'");
     expect(src).toMatch(/if \(doneFor\(st\)\) \{ window\.clearInterval\(id\); void enter\(st\.wallet\); \}/);
     expect(src).toContain("t('Opening Ledger Chat in {n} s.'");
   });
