@@ -55,6 +55,7 @@ import {
   versionMatches,
   type PrivateFeeDeposit,
 } from '../private-fees';
+import { networkChangeProblem, pinnedArtifactJson } from './integrity-guards';
 import { BINDING_SCHEME_V2, bindingStatement, networkTagOf, sdkBindingCrypto, valueBindingContext, verifyAddressProof, type AddressProof, type BindingNetworkContext } from '../peer-binding';
 import {
   assertNodeFeeJuiceMatchesPins,
@@ -1209,7 +1210,8 @@ class PrivateWallet {
     const res = await fetch(PORTAL_CONFIG.artifactUrl, { cache: 'force-cache' });
     if (!res.ok) throw new Error('The portal contract description could not be loaded.');
     const { loadContractArtifact } = await import('@aztec-labs/aztec.js/abi');
-    this.portalArtifactCache = loadContractArtifact(await res.json());
+    // Served as a byte-for-byte copy of the committed artifact; anything else is refused before use.
+    this.portalArtifactCache = loadContractArtifact((await pinnedArtifactJson('PortalToken', await res.arrayBuffer())) as any);
     return this.portalArtifactCache;
   }
 
@@ -1224,12 +1226,20 @@ class PrivateWallet {
    * PortalToken wired to any other L1 contract would burn a withdrawal into a message nobody honest
    * can execute, so it is refused here rather than discovered on Ethereum.
    */
+  /** Fail-closed: the node must still be the network the wallet opened on (integrity-guards.ts). */
+  private async assertSameNetwork(): Promise<void> {
+    const info = this.node ? await this.node.getNodeInfo().catch(() => null) : null;
+    const problem = networkChangeProblem(this.networkTag, info as any);
+    if (problem) throw new Error(problem);
+  }
+
   private async runPortal(l2Address: string, build: (contract: any) => any): Promise<{ txHash: string }> {
     if (this.snapshot.phase !== 'ready' || !this.sdk || !this.wallet) throw new Error('Open your private wallet first.');
     const sdk = this.sdk;
     const { PORTAL_CONFIG } = await import('../../portal/config');
     if (!PORTAL_CONFIG) throw new Error('The portal is not deployed for this network.');
     if (!PORTAL_CONFIG.assets.some((a) => a.l2 === l2Address.toLowerCase())) throw new Error('This token is not one of the portal tokens of this build.');
+    await this.assertSameNetwork();
     const artifact = await this.portalArtifact();
     const { Contract } = await import('@aztec-labs/aztec.js/contracts');
     const addr = sdk.AztecAddress.fromStringUnsafe(l2Address);
@@ -1667,6 +1677,7 @@ class PrivateWallet {
   ) {
     const contract = this.tokens.get(key);
     if (!contract) throw new Error(`${tokenConfig(key).symbol} is not available in your wallet right now. Tap Sync, then try again. Nothing was sent.`);
+    await this.assertSameNetwork();
     const id = `${kind}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     upsertActivity(this.me.toString(), {
       id,
