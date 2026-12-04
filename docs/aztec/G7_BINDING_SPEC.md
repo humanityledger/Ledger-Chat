@@ -69,6 +69,8 @@ them. A dishonest peer could announce an address built from someone else's publi
 there would be unusable by both, which harms only people who choose to pay that peer. The attack
 the scheme closes is substitution by anyone other than the peer.
 
+**4 Dec 2026:** the missing piece (possession of the incoming viewing key) has a draft answer, off by default: `docs/aztec/G7_V3_IVSK_POSSESSION.md`.
+
 ## Reference implementation and tests
 
 `lib/aztec/peer-binding.ts` (`verifyAddressProof`, `recordPeerAnnouncement`, `verifiedPeerBinding`)

@@ -56,6 +56,8 @@ import {
   type PrivateFeeDeposit,
 } from '../private-fees';
 import { networkChangeProblem, pinnedArtifactJson } from './integrity-guards';
+import { IVSK_POP_ENABLED, answerChallenge, popContext, type IvskChallenge } from '../ivsk-challenge';
+import { ivskFromSecret } from '../ivsk-sdk';
 import { BINDING_SCHEME_V2, bindingStatement, networkTagOf, sdkBindingCrypto, valueBindingContext, verifyAddressProof, type AddressProof, type BindingNetworkContext } from '../peer-binding';
 import {
   assertNodeFeeJuiceMatchesPins,
@@ -251,6 +253,7 @@ class PrivateWallet {
   private manager: any = null;
   /** Schnorr signing key (Fq) and salt (Fr), kept in memory for G7 address proofs only. */
   private signingKey: any = null;
+  private ivsk: bigint | null = null;
   private salt: any = null;
   /** "aztec:<l1ChainId>:<rollupVersion>" of the node, for G7 proofs (peer-binding.ts scheme v2). */
   private networkTag: string | undefined;
@@ -335,6 +338,7 @@ class PrivateWallet {
     this.me = null;
     this.manager = null;
     this.signingKey = null;
+    this.ivsk = null;
     this.salt = null;
     this.claimSecrets = [];
     this.tokens.clear();
@@ -528,6 +532,8 @@ class PrivateWallet {
       this.manager = manager;
       this.signingKey = new Fq(keys.signingKey);
       this.salt = new Fr(keys.salt);
+      // G7 v3 draft (lib/aztec/ivsk-challenge.ts): kept only when the flag is on, like the signing key.
+      this.ivsk = IVSK_POP_ENABLED() ? await ivskFromSecret(new Fr(keys.secret)) : null;
       this.set({ aztecAddress: this.me.toString() });
 
       this.set({ step: AZTEC_WALLET_CONFIG.network === 'mainnet' ? 'Loading tokens' : 'Loading the test tokens' });
@@ -1131,6 +1137,16 @@ class PrivateWallet {
     );
     if (!check.ok) throw new Error(`Could not prove control of your Aztec address: ${check.reason}.`);
     return proof;
+  }
+
+  /**
+   * G7 v3 draft: answer a peer's challenge with proof that this device holds the incoming viewing
+   * key of this address (lib/aztec/ivsk-challenge.ts). Off unless NEXT_PUBLIC_G7_IVSK_POP=on.
+   */
+  async answerIvskChallenge(challenge: IvskChallenge, signerInboxId: string, recipientInboxId: string): Promise<string> {
+    if (!IVSK_POP_ENABLED()) throw new Error('This check is not enabled in this build.');
+    if (this.snapshot.phase !== 'ready' || !this.me || this.ivsk === null || !this.networkTag) throw new Error('Open your private wallet first.');
+    return answerChallenge(challenge, this.ivsk, popContext(this.me.toString(), signerInboxId, recipientInboxId, this.networkTag));
   }
 
   /**
