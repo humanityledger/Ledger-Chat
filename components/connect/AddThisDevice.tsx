@@ -241,7 +241,7 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
           <button type="button" className={s.primary} disabled={busy} onClick={() => void create()}>
             <Fingerprint size={17} strokeWidth={1.9} aria-hidden="true" />{t('Create a passkey with Face ID')}
           </button>
-          {onRetry ? <button type="button" className={s.ghost} disabled={busy} onClick={onRetry}>{t('My passkey is saved in a password manager')}</button> : null}
+          {onRetry ? <button type="button" className={s.ghost} disabled={busy} onClick={onRetry}>{t('Use my passkey from another device or a password manager')}</button> : null}
         </>
       ) : phase.k === 'touch' ? (
         <>

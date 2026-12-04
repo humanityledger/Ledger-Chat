@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
     const binding = await bindingFor(v.docKey, v.personKey);
     if (!binding) return NextResponse.json({ code: 'NO_ACCOUNT' }, { status: 404, headers: NO_STORE });
     // The same document only: two people can share a name and a birth date (lib/personhood/store.ts).
-    if (binding.docKey !== v.docKey) return NextResponse.json({ code: 'SAME_DOCUMENT' }, { status: 409, headers: NO_STORE });
+    if (!binding.docMatch) return NextResponse.json({ code: 'SAME_DOCUMENT' }, { status: 409, headers: NO_STORE });
     wallet = binding.wallet.toLowerCase();
     via = 'zkpassport';
   }

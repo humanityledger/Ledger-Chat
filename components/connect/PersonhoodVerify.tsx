@@ -33,7 +33,10 @@ const RESUME_KEY = 'hl_ph_resume_v1';
 const toHex = (u: Uint8Array) => Array.from(u, (b) => b.toString(16).padStart(2, '0')).join('');
 const fromHex = (h: string) => new Uint8Array((h.match(/.{2}/g) || []).map((x) => parseInt(x, 16)));
 
-type Phase = 'checking' | 'ready' | 'starting' | 'waiting' | 'received' | 'generating' | 'submitting' | 'confirm' | 'done' | 'error';
+type Phase = 'checking' | 'ready' | 'starting' | 'waiting' | 'received' | 'generating' | 'stalled' | 'submitting' | 'confirm' | 'done' | 'error';
+
+/** No proof after this long on the phone: say so and offer to open the app again or start over (4 Dec 2026). */
+export const STALL_MS = { resumed: 60_000, onPhone: 180_000 } as const;
 type Challenge = { nonce: string; wallet: string | null; domain: string; scope: string; name: string; purpose: string; devMode?: boolean };
 
 /** Same-origin path from ?redirect=, never another site. */
@@ -86,6 +89,10 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
   const [signedOut, setSignedOut] = useState(false);
   const [returning, setReturning] = useState(false);
   const [account, setAccount] = useState<string | null>(null);
+  // Back from the ZKPassport app in a browser that did not start the request (iPhone: the app opens
+  // Safari, the request was started in Chrome, say): say so instead of silently starting over.
+  const [otherBrowser, setOtherBrowser] = useState(false);
+  const resumed = useRef(false);
 
   // Verified: show the card and let the person go on with a button (29 Nov 2026: no automatic jump).
   const enter = useCallback(async (w?: string) => {
@@ -104,15 +111,24 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
       const res = await fetch('/api/personhood/status', { credentials: 'include', cache: 'no-store' }).catch(() => null);
       if (off) return;
       // Signed out: this is the sign-in itself (scan first, then one Face ID touch).
-      let savedFresh = false;
-      try { const sv = JSON.parse(localStorage.getItem(RESUME_KEY) || 'null'); savedFresh = !!sv?.ch?.nonce && Date.now() - Number(sv.at || 0) < 10 * 60 * 1000; } catch { /* fine */ }
-      // Back from the ZKPassport app, in this tab or a new one: pick the open request up again.
-      const comingBack = new URLSearchParams(window.location.search).get('zkresume') === '1' || savedFresh;
-      if (res?.status === 401) { setSignedOut(true); if (!(comingBack && (await resumeRef.current()))) setPhase('ready'); return; }
+      // Back from the ZKPassport app (?zkresume=1, the link the app opens): pick the open request up
+      // again. Only then: a saved request alone used to resume on every reload, and when the app had
+      // failed ("We couldn't verify this phone") the page waited for a proof that never came (4 Dec 2026).
+      const comingBack = new URLSearchParams(window.location.search).get('zkresume') === '1';
+      if (comingBack) {
+        try { const u = new URL(window.location.href); u.searchParams.delete('zkresume'); window.history.replaceState(null, '', u.pathname + u.search + u.hash); } catch { /* fine */ }
+      }
+      const resumeOrFlag = async (): Promise<boolean> => {
+        if (!comingBack) return false;
+        if (await resumeRef.current()) return true;
+        setOtherBrowser(true);
+        return false;
+      };
+      if (res?.status === 401) { setSignedOut(true); if (!(await resumeOrFlag())) setPhase('ready'); return; }
       const st = (await res?.json().catch(() => null)) as (PersonhoodStatus & { wallet?: string }) | null;
       setSince(st?.since ?? null);
       if (doneFor(st)) { void enter(st?.wallet); return; }
-      if (comingBack && (await resumeRef.current())) return;
+      if (await resumeOrFlag()) return;
       setPhase('ready');
     })();
     return () => { off = true; };
@@ -219,14 +235,18 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
     };
     if (typeof req.onSuccess === 'function') req.onSuccess(finish);
     else req.onResult?.(finish);
-    req.onReject?.(() => { if (mine === attempt.current) { setError({ code: 'REJECTED' }); setPhase('error'); } });
-    req.onError?.(() => { if (mine === attempt.current) { setError({ code: 'BRIDGE' }); setPhase('error'); } });
+    const forget = () => { try { localStorage.removeItem(RESUME_KEY); } catch { /* fine */ } };
+    req.onReject?.(() => { if (mine === attempt.current) { forget(); setError({ code: 'REJECTED' }); setPhase('error'); } });
+    req.onError?.(() => { if (mine === attempt.current) { forget(); setError({ code: 'BRIDGE' }); setPhase('error'); } });
   }, [submit]);
 
   const start = useCallback(async () => {
     const mine = ++attempt.current;
     setError(null);
     setUrl(null);
+    setOtherBrowser(false);
+    resumed.current = false;
+    try { localStorage.removeItem(RESUME_KEY); } catch { /* fine */ }
     setPhase('starting');
     try {
       const res = await fetch('/api/personhood/challenge', { method: 'POST', credentials: 'include', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh: wantsName() }) });
@@ -248,6 +268,7 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
     if (!saved?.ch?.nonce || !saved.kp || Date.now() - Number(saved.at || 0) > 10 * 60 * 1000) return false;
     const mine = ++attempt.current;
     setError(null);
+    resumed.current = true;
     setPhase('generating');
     try {
       await openRequest(saved.ch, mine, { privateKey: fromHex(saved.kp.privateKey), publicKey: fromHex(saved.kp.publicKey) });
@@ -260,8 +281,16 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
 
   resumeRef.current = resume;
 
+  // A proof that never comes (the app failed, was closed, or lost the connection) never leaves the
+  // page spinning: after a while it says so and offers to open the app again or start over.
   useEffect(() => {
-    if (signedOut || !['ready', 'waiting', 'received', 'generating'].includes(phase)) return;
+    if (phase !== 'received' && phase !== 'generating') return;
+    const id = window.setTimeout(() => setPhase((p) => (p === 'received' || p === 'generating' ? 'stalled' : p)), resumed.current ? STALL_MS.resumed : STALL_MS.onPhone);
+    return () => window.clearTimeout(id);
+  }, [phase]);
+
+  useEffect(() => {
+    if (signedOut || !['ready', 'waiting', 'received', 'generating', 'stalled'].includes(phase)) return;
     const id = window.setInterval(async () => {
       if (document.hidden) return;
       const st = await fetch('/api/personhood/status', { credentials: 'include', cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -375,6 +404,9 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
             <div className={s.center}>
               <span className={s.badge} aria-hidden="true"><Fingerprint size={30} strokeWidth={1.6} /></span>
               <h2 className={s.cardTitle}>{signedOut ? t('Sign in with ZKPassport') : t('Ready when you are')}</h2>
+              {otherBrowser ? (
+                <p className={s.error} role="status">{t('ZKPassport opened this page in a different browser from the one where you started. Start again here, or go back to the browser where you started.')}</p>
+              ) : null}
               <p className={s.muted}>{t('Have the ZKPassport app installed with your document added, then start.')}</p>
               <button type="button" className={s.primary} onClick={start} disabled={busy}>{signedOut ? t('Sign in with ZKPassport') : t('Start verification')}</button>
             </div>
@@ -384,6 +416,8 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
                 <>
                   <a className={s.primary} href={url}>{t('Open ZKPassport')}</a>
                   <p className={s.muted}>{t('Approve the request in the app, then come back to this page.')}</p>
+                  <button type="button" className={s.ghost} onClick={start}><RotateCcw size={15} strokeWidth={1.9} aria-hidden="true" />{t('Start again')}</button>
+                  <AppTrouble />
                   <details className={s.more}>
                     <summary>{t('Use another phone instead')}</summary>
                     <div className={s.qrSmall}><ZkPassportQr value={url} title={t('ZKPassport request code')} /></div>
@@ -400,6 +434,8 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
                     </button>
                   </div>
                   <p className={s.muted}>{t('Waiting for your phone…')}</p>
+                  <button type="button" className={s.ghost} onClick={start}><RotateCcw size={15} strokeWidth={1.9} aria-hidden="true" />{t('New code')}</button>
+                  <AppTrouble />
                   {big ? <BigCode url={url} onClose={() => setBig(false)} /> : null}
                 </>
               )}
@@ -413,6 +449,15 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
               <p className={s.muted}>
                 {phase === 'received' ? t('Review it in the ZKPassport app and accept.') : phase === 'generating' ? t('This takes a few seconds. Keep the app open.') : t('Ledger Chat is verifying the proof and that you have no other account.')}
               </p>
+              {phase !== 'submitting' ? <><button type="button" className={s.ghost} onClick={start}><RotateCcw size={15} strokeWidth={1.9} aria-hidden="true" />{t('Start again')}</button><AppTrouble /></> : null}
+            </div>
+          ) : phase === 'stalled' ? (
+            <div className={s.center} data-testid="ph-stalled">
+              <h2 className={s.cardTitle}>{t('No answer from the ZKPassport app yet')}</h2>
+              <p className={s.muted}>{t('If the app showed an error or was closed, open it again or start over. If it is still working, this page continues by itself when the proof arrives.')}</p>
+              {phone && url ? <a className={s.primary} href={url}>{t('Open ZKPassport again')}</a> : null}
+              <button type="button" className={phone && url ? s.ghost : s.primary} onClick={start}><RotateCcw size={16} strokeWidth={1.9} aria-hidden="true" />{t('Start again')}</button>
+              <AppTrouble open />
             </div>
           ) : phase === 'confirm' && deviceSlot ? (
             deviceSlot
@@ -440,7 +485,10 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
               {taken ? (
                 <button type="button" className={s.primary} onClick={signOut}>{t('Sign out')}</button>
               ) : (
-                <button type="button" className={s.primary} onClick={start}><RotateCcw size={16} strokeWidth={1.9} aria-hidden="true" />{t('Start again')}</button>
+                <>
+                  <button type="button" className={s.primary} onClick={start}><RotateCcw size={16} strokeWidth={1.9} aria-hidden="true" />{t('Start again')}</button>
+                  {error?.code === 'BRIDGE' || error?.code === 'REJECTED' ? <AppTrouble /> : null}
+                </>
               )}
             </div>
           )}
@@ -465,6 +513,27 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
   );
 }
 
+
+/**
+ * When the ZKPassport app itself fails ("We couldn't verify this phone", the face check, the chip):
+ * what usually fixes it, in the order worth trying. The check of the phone is ZKPassport's own; Ledger
+ * Chat cannot skip it, but every one of these can be done in a minute.
+ */
+export function AppTrouble({ open = false }: { open?: boolean }) {
+  const t = useT();
+  return (
+    <details className={s.more} open={open} data-testid="zkpassport-help">
+      <summary>{t('The ZKPassport app shows an error?')}</summary>
+      <ul style={{ textAlign: 'left', margin: '8px 0 0', paddingLeft: 18, lineHeight: 1.5 }}>
+        <li>{t('"We couldn\'t verify this phone": update the ZKPassport app and your phone\'s system, turn off any VPN or iCloud Private Relay, set the date and time to automatic, and try again on Wi-Fi or mobile data.')}</li>
+        <li>{t('That check needs a phone with its original system: it fails on phones that are jailbroken, rooted or in developer mode. Use another phone with ZKPassport: on a computer, scan the code with it.')}</li>
+        <li>{t('Face check: good light, face the camera, no glasses or hat.')}</li>
+        <li>{t('Chip: remove the phone case and hold the top of the phone still on the document until it finishes.')}</li>
+        <li>{t('Then tap Start again on this page: each request can be used once.')}</li>
+      </ul>
+    </details>
+  );
+}
 
 /** The ZKPassport code on the whole screen, outside the page's zoom (portal to <body>). Esc closes it. */
 function BigCode({ url, onClose }: { url: string; onClose: () => void }) {

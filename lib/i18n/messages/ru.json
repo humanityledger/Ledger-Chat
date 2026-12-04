@@ -5719,5 +5719,17 @@
  "Show in the conversation": "Показать в беседе",
  "That post is not loaded on this device yet.": "Эта публикация ещё не загружена на этом устройстве.",
  "{count} mentions of you. Go to the next one": "Упоминаний вас: {count}. Перейти к следующему",
- "Swipe sideways to see the whole diagram.": "Проведите вбок, чтобы увидеть всю диаграмму."
+ "Swipe sideways to see the whole diagram.": "Проведите вбок, чтобы увидеть всю диаграмму.",
+ "That passkey opens a different Ledger Chat account, so nothing was opened. Choose the passkey of your own account: if it is on your phone, choose \"Use a phone or tablet\" and scan the code. Or add this device below.": "Этот ключ доступа открывает другой аккаунт Ledger Chat, поэтому ничего не открыто. Выберите ключ доступа своего аккаунта: если он на телефоне, выберите «Использовать телефон или планшет» и отсканируйте код. Или добавьте это устройство ниже.",
+ "ZKPassport opened this page in a different browser from the one where you started. Start again here, or go back to the browser where you started.": "ZKPassport открыл эту страницу в другом браузере, не в том, где вы начали. Начните заново здесь или вернитесь в браузер, где вы начали.",
+ "No answer from the ZKPassport app yet": "Пока нет ответа от приложения ZKPassport",
+ "If the app showed an error or was closed, open it again or start over. If it is still working, this page continues by itself when the proof arrives.": "Если приложение показало ошибку или было закрыто, откройте его снова или начните заново. Если оно ещё работает, эта страница продолжит сама, когда придёт доказательство.",
+ "Open ZKPassport again": "Снова открыть ZKPassport",
+ "The ZKPassport app shows an error?": "Приложение ZKPassport показывает ошибку?",
+ "\"We couldn't verify this phone\": update the ZKPassport app and your phone's system, turn off any VPN or iCloud Private Relay, set the date and time to automatic, and try again on Wi-Fi or mobile data.": "\"We couldn't verify this phone\" (не удалось проверить этот телефон): обновите приложение ZKPassport и систему телефона, отключите VPN или Частный узел iCloud, включите автоматические дату и время и попробуйте снова через Wi‑Fi или мобильный интернет.",
+ "That check needs a phone with its original system: it fails on phones that are jailbroken, rooted or in developer mode. Use another phone with ZKPassport: on a computer, scan the code with it.": "Для этой проверки нужен телефон с оригинальной системой: она не проходит на телефонах с джейлбрейком, root-доступом или в режиме разработчика. Используйте другой телефон с ZKPassport: на компьютере отсканируйте код им.",
+ "Face check: good light, face the camera, no glasses or hat.": "Проверка лица: хорошее освещение, смотрите в камеру, без очков и головного убора.",
+ "Chip: remove the phone case and hold the top of the phone still on the document until it finishes.": "Чип: снимите чехол и держите верхнюю часть телефона неподвижно на документе до завершения.",
+ "Then tap Start again on this page: each request can be used once.": "Затем нажмите «Начать заново» на этой странице: каждый запрос можно использовать один раз.",
+ "Use my passkey from another device or a password manager": "Использовать мой ключ доступа с другого устройства или из менеджера паролей"
 }
