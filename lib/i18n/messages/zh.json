@@ -5719,5 +5719,17 @@
  "Show in the conversation": "在对话中显示",
  "That post is not loaded on this device yet.": "该帖子尚未在此设备上加载。",
  "{count} mentions of you. Go to the next one": "{count} 条提及你的消息。前往下一条",
- "Swipe sideways to see the whole diagram.": "左右滑动查看完整图表。"
+ "Swipe sideways to see the whole diagram.": "左右滑动查看完整图表。",
+ "That passkey opens a different Ledger Chat account, so nothing was opened. Choose the passkey of your own account: if it is on your phone, choose \"Use a phone or tablet\" and scan the code. Or add this device below.": "该通行密钥会打开另一个 Ledger Chat 账户，因此没有打开任何内容。请选择你自己账户的通行密钥：如果它在你的手机上，请选择“使用手机或平板电脑”并扫描代码。或者在下方添加此设备。",
+ "ZKPassport opened this page in a different browser from the one where you started. Start again here, or go back to the browser where you started.": "ZKPassport 在与你开始时不同的浏览器中打开了此页面。请在这里重新开始，或回到你开始时使用的浏览器。",
+ "No answer from the ZKPassport app yet": "尚未收到 ZKPassport 应用的回应",
+ "If the app showed an error or was closed, open it again or start over. If it is still working, this page continues by itself when the proof arrives.": "如果应用显示了错误或被关闭，请再次打开它或重新开始。如果它仍在处理，证明到达后此页面会自动继续。",
+ "Open ZKPassport again": "再次打开 ZKPassport",
+ "The ZKPassport app shows an error?": "ZKPassport 应用显示错误？",
+ "\"We couldn't verify this phone\": update the ZKPassport app and your phone's system, turn off any VPN or iCloud Private Relay, set the date and time to automatic, and try again on Wi-Fi or mobile data.": "\"We couldn't verify this phone\"（无法验证此手机）：请更新 ZKPassport 应用和手机系统，关闭任何 VPN 或 iCloud 专用代理，将日期和时间设为自动，然后通过 Wi‑Fi 或移动数据重试。",
+ "That check needs a phone with its original system: it fails on phones that are jailbroken, rooted or in developer mode. Use another phone with ZKPassport: on a computer, scan the code with it.": "该检查需要使用原始系统的手机：在越狱、已 root 或处于开发者模式的手机上会失败。请使用另一部装有 ZKPassport 的手机：在电脑上用它扫描代码。",
+ "Face check: good light, face the camera, no glasses or hat.": "面部检查：光线充足，正对摄像头，不戴眼镜或帽子。",
+ "Chip: remove the phone case and hold the top of the phone still on the document until it finishes.": "芯片：取下手机壳，将手机顶部稳稳贴在证件上直到完成。",
+ "Then tap Start again on this page: each request can be used once.": "然后在此页面点按“重新开始”：每个请求只能使用一次。",
+ "Use my passkey from another device or a password manager": "使用另一台设备或密码管理器中的通行密钥"
 }

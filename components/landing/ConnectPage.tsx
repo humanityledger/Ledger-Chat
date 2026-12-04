@@ -977,6 +977,8 @@ export default function ConnectPage() {
   const [secondTouch, setSecondTouch] = useState(false);
   // A returning person whose passkey is on another device adds this one (components/connect/AddThisDevice).
   const [noPasskeyHere, setNoPasskeyHere] = useState(false);
+  // The passkey opened another account than this person's (claim 409): shown above "Add this device".
+  const [wrongAccount, setWrongAccount] = useState<string | null>(null);
   const expectedAccount = useRef<string | null>(null);
   // Link this phone to the account open on the computer (29 Nov 2026): the code from Settings →
   // Linked devices, scanned here or opened by the phone's camera as /connect#link=…
@@ -1041,8 +1043,21 @@ export default function ConnectPage() {
       const id = takePendingIdentity();
       if (id) await saveLocalIdentity({ ...id, wallet: String(res.address).toLowerCase() }).catch(() => {});
     } else if (claim?.status === 409) {
+      // 4 Dec 2026: the passkey opened an account that is not this person's (another passkey of this
+      // site, an empty account made earlier). Leave it at once: going on sent the person to the
+      // ZKPassport step of an account they can never verify, again and again. The verified request
+      // is still there (the claim uses it up only on success), so the right passkey, or adding this
+      // device, works without scanning the document again.
       const b = (await claim.json().catch(() => null)) as { otherWallet?: string } | null;
-      toast.error(t("This person already has a Ledger Chat account ({wallet}). Sign out and enter with that account: each person has exactly one.", { wallet: b?.otherWallet || "" }));
+      await fetch("/api/siwe/logout", { method: "POST", credentials: "include" }).catch(() => {});
+      try {
+        localStorage.removeItem("system_session_v2");
+        localStorage.removeItem("system_wallet_addr");
+        sessionStorage.removeItem("system_wallet_addr");
+      } catch { /* storage unavailable */ }
+      setWrongAccount(b?.otherWallet || "");
+      setNoPasskeyHere(true);
+      return false;
     }
     if (!allowAutoRedirect()) { toast.error(t(LOOP_MESSAGE)); return false; }
     setLinked(true);
@@ -1178,12 +1193,19 @@ export default function ConnectPage() {
           confirmLabel={secondTouch ? t("One more touch: confirm with Face ID") : undefined}
           confirmHint={secondTouch ? t("Your passkey is created. Safari asks for Face ID once more to finish opening your account.") : undefined}
           deviceSlot={noPasskeyHere ? (
-            <AddThisDevice
-              expectedWallet={expectedAccount.current}
-              busy={passkeyBusy}
-              onRoot={(root, afterSession) => finishSignIn(root, afterSession)}
-              onRetry={() => { setNoPasskeyHere(false); void handlePasskey("signin"); }}
-            />
+            <>
+              {wrongAccount !== null ? (
+                <p role="alert" data-testid="wrong-passkey" style={{ margin: "0 0 12px", padding: "12px 14px", borderRadius: 14, background: "#fdf3f2", color: "#7a1d16", fontSize: 15, lineHeight: 1.45 }}>
+                  {t("That passkey opens a different Ledger Chat account, so nothing was opened. Choose the passkey of your own account: if it is on your phone, choose \"Use a phone or tablet\" and scan the code. Or add this device below.")}
+                </p>
+              ) : null}
+              <AddThisDevice
+                expectedWallet={expectedAccount.current}
+                busy={passkeyBusy}
+                onRoot={(root, afterSession) => finishSignIn(root, afterSession)}
+                onRetry={() => { setNoPasskeyHere(false); setWrongAccount(null); void handlePasskey("signin"); }}
+              />
+            </>
           ) : undefined}
         />}
         showLegacyWallets={legacyWalletMode}

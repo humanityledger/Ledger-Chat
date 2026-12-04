@@ -434,6 +434,17 @@ model PersonhoodBinding {
   updatedAt DateTime @updatedAt
 }
 
+/// Further documents of a verified person (4 Dec 2026): a passport and an ID card have different
+/// ZKPassport identifiers. Linked only once the person signed in to the account that holds their
+/// first document, with the same name and birth date (lib/personhood/store.ts bindPerson).
+model PersonhoodDocument {
+  docKey    String   @id // 64 hex, same derivation as PersonhoodBinding.docKey
+  wallet    String   // lowercase
+  createdAt DateTime @default(now())
+
+  @@index([wallet])
+}
+
 /// A passkey added on another device to an account created elsewhere (lib/g8/deviceKey.ts, 29 Nov 2026):
 /// the account root wrapped under that passkey's PRF (AES-256-GCM). Ciphertext only: the server cannot
 /// open it. Kept so a phone whose browser cleared its site data still opens the same account.

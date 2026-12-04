@@ -5719,5 +5719,17 @@
  "Show in the conversation": "Im Gespräch zeigen",
  "That post is not loaded on this device yet.": "Dieser Beitrag ist auf diesem Gerät noch nicht geladen.",
  "{count} mentions of you. Go to the next one": "{count} Erwähnungen von dir. Zur nächsten",
- "Swipe sideways to see the whole diagram.": "Seitlich wischen, um das ganze Diagramm zu sehen."
+ "Swipe sideways to see the whole diagram.": "Seitlich wischen, um das ganze Diagramm zu sehen.",
+ "That passkey opens a different Ledger Chat account, so nothing was opened. Choose the passkey of your own account: if it is on your phone, choose \"Use a phone or tablet\" and scan the code. Or add this device below.": "Dieser Passkey öffnet ein anderes Ledger-Chat-Konto, daher wurde nichts geöffnet. Wähle den Passkey deines eigenen Kontos: Ist er auf deinem Telefon, wähle \"Telefon oder Tablet verwenden\" und scanne den Code. Oder füge unten dieses Gerät hinzu.",
+ "ZKPassport opened this page in a different browser from the one where you started. Start again here, or go back to the browser where you started.": "ZKPassport hat diese Seite in einem anderen Browser geöffnet als dem, in dem du begonnen hast. Beginne hier neu oder kehre zu dem Browser zurück, in dem du begonnen hast.",
+ "No answer from the ZKPassport app yet": "Noch keine Antwort von der ZKPassport-App",
+ "If the app showed an error or was closed, open it again or start over. If it is still working, this page continues by itself when the proof arrives.": "Wenn die App einen Fehler gezeigt hat oder geschlossen wurde, öffne sie erneut oder beginne neu. Arbeitet sie noch, macht diese Seite von selbst weiter, sobald der Nachweis ankommt.",
+ "Open ZKPassport again": "ZKPassport erneut öffnen",
+ "The ZKPassport app shows an error?": "Zeigt die ZKPassport-App einen Fehler?",
+ "\"We couldn't verify this phone\": update the ZKPassport app and your phone's system, turn off any VPN or iCloud Private Relay, set the date and time to automatic, and try again on Wi-Fi or mobile data.": "\"We couldn't verify this phone\" (dieses Telefon konnte nicht geprüft werden): Aktualisiere die ZKPassport-App und das System deines Telefons, schalte VPN oder iCloud Privat-Relay aus, stelle Datum und Uhrzeit auf automatisch und versuche es per WLAN oder mobilen Daten erneut.",
+ "That check needs a phone with its original system: it fails on phones that are jailbroken, rooted or in developer mode. Use another phone with ZKPassport: on a computer, scan the code with it.": "Diese Prüfung braucht ein Telefon mit Originalsystem: Sie schlägt bei gejailbreakten, gerooteten Telefonen oder im Entwicklermodus fehl. Nutze ein anderes Telefon mit ZKPassport: Scanne am Computer den Code damit.",
+ "Face check: good light, face the camera, no glasses or hat.": "Gesichtsprüfung: gutes Licht, in die Kamera schauen, ohne Brille oder Mütze.",
+ "Chip: remove the phone case and hold the top of the phone still on the document until it finishes.": "Chip: Nimm die Hülle ab und halte die Oberseite des Telefons ruhig auf das Dokument, bis es fertig ist.",
+ "Then tap Start again on this page: each request can be used once.": "Tippe dann auf dieser Seite auf Neu beginnen: Jede Anfrage kann nur einmal verwendet werden.",
+ "Use my passkey from another device or a password manager": "Meinen Passkey von einem anderen Gerät oder Passwortmanager verwenden"
 }

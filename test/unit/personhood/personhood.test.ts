@@ -138,7 +138,8 @@ describe('wiring', () => {
     expect(verify).toMatch(/if \(!wallet\) \{[\s\S]{0,300}markVerified\(nonce, dKey, pKey, shown\)/);
     const claim = read('app/api/personhood/claim/route.ts');
     expect(claim).toContain('resolveVerifiedCaller');
-    expect(claim).toMatch(/claimChallenge\(nonce\)[\s\S]{0,200}bindPerson\(wallet, keys\.docKey, keys\.personKey, keys\.displayName\)/);
+    // 4 Dec 2026: the verified request is read, bound, and used up only when the bind succeeded.
+    expect(claim).toMatch(/verifiedChallenge\(nonce\)[\s\S]{0,300}bindPerson\(wallet, keys\.docKey, keys\.personKey, keys\.displayName\)[\s\S]{0,300}await claimChallenge\(nonce\);/);
     const mw = read('middleware.ts');
     expect(mw).toContain("'/api/personhood/challenge',");
     expect(mw).toContain("'/api/personhood/verify',");
