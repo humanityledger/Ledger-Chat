@@ -11,7 +11,9 @@ describe('retired ZK identity registry', () => {
     expect(isRetiredApiRoute('/api/zk/identity')).toBe(true);
     expect(fs.existsSync('app/api/zk/identity/route.ts')).toBe(false);
     expect(fs.readFileSync('lib/zk/zkMoney.ts', 'utf8')).not.toMatch(/fetch\([`'"]\/api\/zk\/identity/);
-    // The routes still in use are not touched.
-    expect(isRetiredApiRoute('/api/zk/verify-identity')).toBe(false);
+    // The routes still in use are not touched. (/api/zk/verify-identity had no caller and was
+    // retired on 4 Dec 2026: test/unit/security/retired-routes-2026-12-04.test.ts.)
+    expect(isRetiredApiRoute('/api/zk/balance')).toBe(false);
+    expect(isRetiredApiRoute('/api/zk/sequencer')).toBe(false);
   });
 });
