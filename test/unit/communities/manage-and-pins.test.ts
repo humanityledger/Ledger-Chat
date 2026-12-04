@@ -62,8 +62,10 @@ describe('Manage', () => {
     expect((src.match(/<textarea/g) || []).length).toBe(1);
     // A failed post stays, says why, and offers Try again and Remove.
     expect(src).toMatch(/Try again<\/button>[\s\S]*Remove<\/button>/);
-    // Pins are a Manage row, not a second feed here.
-    expect(code('components/communities/CommunityReader.tsx')).not.toMatch(/pinned/i);
+    // Pins are managed in a Manage row, not a second feed here; since 4 Dec 2026 the reader shows
+    // them read-only in a bar above the posts (tap: go to the post).
+    expect(code('components/communities/CommunityReader.tsx')).not.toMatch(/UNPIN_MESSAGE|posts\?pinned=1/);
+    expect(code('components/communities/CommunityReader.tsx')).toContain('data-testid="pinned-bar"');
   });
 
   it('Create: name, optional description, who can join, optional welcome; waits for encryption; then opens; joining opens too', () => {
