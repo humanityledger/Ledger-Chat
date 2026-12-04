@@ -434,6 +434,17 @@ model PersonhoodBinding {
   updatedAt DateTime @updatedAt
 }
 
+<<<<<<< HEAD
+/// Phase A of the Aztec human credential (docs/AZTEC_HUMAN_CREDENTIAL.md). Leaf index = id - 1.
+model HumanCredential {
+  id           Int      @id @default(autoincrement())
+  wallet       String   @unique // lowercase, the account verified with ZKPassport
+  commitment   String   @unique // 0x + 64 hex, H([member, secret]) from the device
+  salt         String   // 0x + 64 hex, chosen by the issuer
+  expiry       Int      // unix seconds
+  jurisdiction Int      @default(0) // 0 = not disclosed
+  createdAt    DateTime @default(now())
+=======
 /// Further documents of a verified person (4 Dec 2026): a passport and an ID card have different
 /// ZKPassport identifiers. Linked only once the person signed in to the account that holds their
 /// first document, with the same name and birth date (lib/personhood/store.ts bindPerson).
@@ -443,6 +454,7 @@ model PersonhoodDocument {
   createdAt DateTime @default(now())
 
   @@index([wallet])
+>>>>>>> origin/main
 }
 
 /// A passkey added on another device to an account created elsewhere (lib/g8/deviceKey.ts, 29 Nov 2026):
