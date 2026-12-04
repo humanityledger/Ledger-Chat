@@ -11,6 +11,30 @@
  * never listed (they are called from outside this repository).
  */
 export const RETIRED_API_ROUTES: readonly string[] = [
+  // Integrity pass, 4 Dec 2026: live handlers that nothing in this repository calls (no reference in
+  // app, components, lib, hooks, public, scripts) and that no schedule calls. Legacy ZK, QD, airdrop
+  // and portfolio endpoints from other products; value on Aztec moves only through the wallet.
+  '/api/aztec/airdrop/calendar',
+  '/api/aztec/purchase-qd',
+  '/api/aztec/transfer',
+  '/api/chat/community-posts',
+  '/api/chat/pending',
+  '/api/chat/queue/consume',
+  '/api/golden-ticket/stats',
+  '/api/qds/balance',
+  '/api/session-logs/sse',
+  '/api/user/portfolio',
+  '/api/user/usage',
+  '/api/user/wallet',
+  '/api/zk/compile',
+  '/api/zk/history',
+  '/api/zk/pxe-sync',
+  '/api/zk/shield',
+  '/api/zk/transfer',
+  '/api/zk/unshield',
+  '/api/zk/verify',
+  '/api/zk/verify-identity',
+  '/api/zk/witness',
   // Email sign-in removed on 2026-11-11: the only way in is a wallet (SIWE) or a linked phone.
   '/api/auth/send-code',
   '/api/auth/verify-code',
