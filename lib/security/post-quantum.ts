@@ -168,6 +168,7 @@ export const PQ_PHASES: PqPhase[] = [
       'Aztec addresses travel only inside end-to-end encrypted conversations, never on public pages or profiles. Explain to each person that a Fee Juice deposit from Ethereum makes the receiving address public there.',
       'Algorithm names are versioned in every format we define, so a key exchange can be replaced without breaking old messages.',
       'XMTP releases that extend post-quantum protection are adopted after review.',
+      "Checked on 4 December 2026: our ML-KEM-768 also matches NIST's own ACVP vectors for FIPS 203 (key generation, encapsulation, decapsulation with implicit rejection, key checks). A weekly check re-verifies both hybrid layers and fails when either can no longer be seen. Every format we define names its algorithms and version (lib/security/crypto-formats.ts).",
     ],
   },
   {
