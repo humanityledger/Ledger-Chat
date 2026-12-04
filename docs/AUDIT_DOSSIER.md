@@ -25,6 +25,8 @@ The Humanity Ledger protocol couples client-side zero-knowledge state transition
 
 ## 2. Residual Risk Register (Normative Section 5)
 
+> **Superseded, 4 December 2026:** the current residual risk register is `docs/security/RESIDUAL_RISKS_2026-12-04.md`. The rows below are history.
+
 > **Correction, internal audit of 18 November 2026 (IA-11).** Three rows below no longer hold. RISK-05 and RISK-08: `npm audit` reports 43 high-severity vulnerabilities on `main` (CI job "npm audit — Block on any vulnerability"); supply-chain risk is open, not closed. RISK-04: test suites reduce, they do not close, the risk of client bugs; it stays open until an external review. RISK-06: the VKs are now compiled and pinned in CI (`docs/STATUS.md`). The rows are kept as written on 31 October 2026. See `docs/audit/INTERNAL_AUDIT_2026-11-18.md`.
 
 | Risk Identifier | Stated Threat | Severity | Treatment Status | Mitigation / Acceptance Rationale |

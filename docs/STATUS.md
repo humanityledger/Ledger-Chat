@@ -1,6 +1,37 @@
 # Humanity Ledger — Protocol Status
 **Current status: live on Aztec Alpha (mainnet) with a cap per payment; no external audit.** The first private payment from Ledger Chat on Aztec Alpha, 14 November 2026: transfer `0x1eb2bb76…40a5` in L2 block 29012 (HLC `0x1f49571a…24e5` deployed in block 28992), confirmed by the mainnet preflight run 43583640304. Network fees: each account pays its own (Fee Juice it bridges, or a contact pays through a fee link); Ledger Chat sponsors no fee, by product decision of 15 November 2026. The code is open source, MIT OR Apache-2.0.
-**Last updated: 25 November 2026.** The engineering plan and the component-by-component state table live in [`docs/zk/MASTER_PROMPT.md`](zk/MASTER_PROMPT.md); this file summarises them and must not claim more.
+**Last updated: 4 December 2026.** The engineering plan and the component-by-component state table live in [`docs/zk/MASTER_PROMPT.md`](zk/MASTER_PROMPT.md); this file summarises them and must not claim more.
+
+**Delta 4 December 2026 (integrity pass).** Supply chain:
+- every GitHub Action is pinned by commit SHA (the SLSA generator keeps its tag, as it requires);
+- the required CI job installs with `--ignore-scripts`;
+- the lockfile holds registry packages only, with sha512 integrity;
+- the SLSA release now signs the real subjects (source archive, aztec-nr artifacts checked against their pins, lockfile, CycloneDX SBOM) instead of the template's placeholders;
+- `/api/security/integrity` publishes the full commit of the running build.
+
+Guard: `test/unit/security/supply-chain-pins.test.ts`.
+
+Value path:
+- each transaction re-reads the node identity before proving and stops if the network changed;
+- the PortalToken description fetched at run time is used only if its SHA-256 matches the pin (`lib/aztec/wallet/integrity-guards.ts`);
+- personal limits that were saved but cannot be read mean receive-only.
+
+Guard: `test/unit/security/value-path-fail-closed.test.ts`.
+
+G7 v3 draft, proof of possession of the incoming viewing key: written, off, and not on the payment path (`docs/aztec/G7_V3_IVSK_POSSESSION.md`).
+
+Post-quantum:
+- our ML-KEM-768 matches every ML-KEM-768 vector in NIST ACVP;
+- a weekly job re-verifies both hybrid layers;
+- `lib/security/crypto-formats.ts` registers the algorithm and version identifiers of every format we define.
+
+Server: 21 handlers with no caller answer 410. Residual risks: `docs/security/RESIDUAL_RISKS_2026-12-04.md`.
+
+Not done here:
+- R8 with two people, and passkeys on a real device: both need people and devices;
+- Docker base image digest: needs registry access;
+- the `npm audit` highs;
+- legacy posts: an operator decision.
 
 **Delta 25 November 2026 (dashboard, second version).** `ledgerchat.org/dashboard` (`components/dashboard/`, `lib/dashboard/`, linked from the landing's navigation) shows one account's private balances, payments, totals per token, counterparties, a 90-day chart, alerts when there are any, the private node and the network, Fee Juice and, on request, counts from the messaging database. It is all computed in the browser from the private wallet (PXE) and the records the browser keeps; every section names its source (this device, private node, public chain). The way in is one screen per situation: sign in (returns to the dashboard), connect or switch to the wallet of the signed-in account (named in full), open the private wallet with one signature, or straight in when it is already open for that account; only that account's wallet gets through, and a wallet opened in the tab for another account is never shown. Three live sources (node every 15 s, notes sync every 60 s, Fee Juice every 60 s on Alpha) are calls into the wallet already running in the tab: they pause while hidden or offline, read at once on return, retry with a growing delay up to five minutes, keep the last value with its age, and never read while a transaction is being proven (`lib/dashboard/live.ts`). The dashboard code makes no network call (`test/unit/dashboard/privacy.test.ts`); made-up data exists only behind `?example=1`, through `lib/dashboard/sources.ts`, labelled above every section (`test/unit/dashboard/real-data.test.ts`); the visual rules (white, black, greys, no motion, radius, shadow, icon or spinner) are tested (`test/unit/dashboard/visual-rules.test.ts`). State: **real in tests and in a headless Chrome run with stand-ins** (desktop 1280 px and phone 390 px, 25 scenarios, no overflow, no animation, no page error); **not yet** tried on a physical iPhone or Android phone, with a real Alpha wallet, or through `next build` here (CI). Agreements stay in the chat. Ways in, sources, live connection points, limits and the serviceability table: `docs/DASHBOARD.md`.
 
@@ -43,7 +74,7 @@
 | aztec-nr contracts (`contracts/aztec/`) | Compile with Aztec 6.0.0 and pass 55 TXE tests in CI (escrow 13, identity 20, streams 22); escrow, stream (with sender cancel) and identity claims ran end to end on testnet | `docs/zk/AZTEC_CONTRACTS_REVIEW.md`, workflows "Aztec contracts", "Aztec escrow e2e (testnet)", "Aztec testnet deployments" | The first keyless instances are do-not-use |
 | Private agreements in the chat (`components/chat/AgreementCard.tsx`, `AgreementComposer.tsx`, `lib/aztec/chat-agreements.ts`) | Escrow and payment stream from a direct conversation on the Aztec test network: address sharing with trust on first use, verify and accept against the contract's stored note, claim, refund, withdraw, cancel | `docs/chat/AGREEMENTS.md`; unit tests in `test/unit/aztec/`; the library underneath ran on testnet (run 42030688268) | No recorded two-account browser session yet; the pinned address is not a proof of control |
 | Private wallet passkeys (`lib/aztec/wallet/passkey.ts`) | In code: a WebAuthn passkey with PRF wraps the account root; any enrolled passkey opens the same account; encrypted records on the device and in the backup (`/api/aztec/passkeys`) | `test/unit/aztec/passkey.test.ts` (simulated PRF authenticator); `docs/ACCOUNT_MODEL.md` | Not tried on a real authenticator; the backup migration is not applied; the signing key is still derived in the browser (passkey-signed accounts deferred, §4). Hardened 17 Nov: root must recover to the account (`assertRootOwner`), device records win over the backup, rpId `ledgerchat.org` |
-| G7 peer binding, scheme v2 | In code: proofs name the Aztec network; on Alpha value moves only on a v2 proof for this network, re-verified each time | `test/unit/aztec/peer-binding-network.test.ts`, `test/unit/aztec/peer-binding.test.ts` | Trust on first use; signing key, not nullifier key; no two-browser run (R8) |
+| G7 peer binding, scheme v2 | In code: proofs name the Aztec network; on Alpha value moves only on a v2 proof for this network, re-verified each time | `test/unit/aztec/peer-binding-network.test.ts`, `test/unit/aztec/peer-binding.test.ts` | Trust on first use; signing key, not nullifier key; no two-browser run (R8). Viewing-key possession: v3 draft, off (`docs/aztec/G7_V3_IVSK_POSSESSION.md`) |
 | Portal and receiver addresses (`contracts/portal`, `contracts/aztec/portal_token`, `lib/portal`) | Written: L1 portal for DAI, USDC, USDT and WETH/ETH with caps, pause, timelock and sunset; receiver clones with CREATE2 addresses and rescue; private Aztec token-bridge with no public supply; wallet UI behind an unset config | `test/portal/HLPortal.test.ts` (Hardhat, CI), `contracts/aztec/portal_token/src/test.nr` (TXE, CI), `test/unit/portal/*`; `docs/PORTAL.md`, `docs/RECEIVER_ADDRESSES.md` | Not deployed anywhere; not audited; claim fee payer public until Module 3; withdrawals public by design; since 25 Nov the wallet finishes a withdrawal itself (Outbox proof from the node, `lib/portal/outbox.ts`); test-network deployment is the workflow `portal-testnet.yml`. Hardened 17 Nov: canonical mainnet tokens and network pairing in the config, `portal_address()` checked before proving, claims and withdrawals allowed in exits-only |
 | Sign-in (SIWE at `/connect`) | Real: sealed single-use nonce, any EVM chain, www/apex domain, ERC-1271/6492 wallets | `test/auth/siwe-routes.test.ts` (real route handlers and signatures) | Needs `NEXT_PUBLIC_APP_URL` or `NEXT_PUBLIC_DOMAIN` set in production |
 | Aztec Alpha (mainnet) | HLC deployed (L2 block 28992); first private payment from Ledger Chat in L2 block 29012; weekly preflight checks node, L1 chain 1 and our records | Workflow "Aztec mainnet preflight" (run 43583640304); `deployments/aztec-mainnet.json` (`firstPrivatePayment`) | Not audited; cap per payment; no fee contract yet (launch condition 1) |
