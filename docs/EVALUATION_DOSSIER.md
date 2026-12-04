@@ -428,9 +428,9 @@ Each value is copied from its source; [`docs/readme/FACTS.md`](../docs/readme/FA
 
 | Anchor | Value | Source |
 |---|---|---|
-| Artifact SHA-256, PrivateEscrow (aztec-nr) | `645211d00d4b6f4e4ca9342b29f068d4e6cc7e4974c781261ba073bba514221f` | `lib/aztec/artifact-pins.ts` |
-| Artifact SHA-256, IdentityCredential (aztec-nr) | `39561cb73640a077a5391f215e4bd54474cffeb131760d5cce1ec7a6b5dbdf2b` | `lib/aztec/artifact-pins.ts` |
-| Artifact SHA-256, PaymentStream (aztec-nr) | `c154bcd8e3c0c6e2c82eef37a64b01ab5b36a8f2f3182cfc6c2fd033a4b3a304` | `lib/aztec/artifact-pins.ts` |
+| Artifact SHA-256, PrivateEscrow (aztec-nr) | `d470b9812bbd446a89ab6f3c27c8986a7c448dd169cee3ca936056a3b9db2ad3` | `lib/aztec/artifact-pins.ts` |
+| Artifact SHA-256, IdentityCredential (aztec-nr) | `8f870085c801cefeba60b1966142eebce5c9744b7a0143df5dbbea0ca3fc2011` | `lib/aztec/artifact-pins.ts` |
+| Artifact SHA-256, PaymentStream (aztec-nr) | `9713832a65af92c5bc9f37635e78b00b5e92fc9e287515883d599b28cbee87db` | `lib/aztec/artifact-pins.ts` |
 | Class ID, `PrivateEscrow` (keyed, current) | `0x1fc9702de2946be7308126990f4cf3b8a3fbe9a4c53dc072d9ccb95bf9f04b5e` | `docs/AZTEC_TESTNET_DEPLOYMENTS.md` |
 | Class ID, `PaymentStream` (keyed, current) | `0x1fd6afbe0bffe6a7cb675927dedc0aed886a46bf7c6d58edc32854af073701f2` | `docs/AZTEC_TESTNET_DEPLOYMENTS.md` |
 | Class ID, `IdentityCredential` (current) | `0x1be813182640bfe08c2dea56bc3f96a7192b380a8dadc8210fc27ae0867e6c06` | `docs/AZTEC_TESTNET_DEPLOYMENTS.md` |
