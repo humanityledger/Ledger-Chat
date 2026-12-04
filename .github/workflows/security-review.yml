@@ -38,18 +38,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
-      - uses: foundry-rs/foundry-toolchain@v1
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
         with:
           version: stable
       - name: forge-std
         run: git clone --depth 1 --branch "$FORGE_STD_REF" https://github.com/foundry-rs/forge-std foundry-lib/forge-std
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
       - name: Install Slither
@@ -78,7 +78,7 @@ jobs:
           echo "### Aderyn" >> "$GITHUB_STEP_SUMMARY"
           grep -E '^## (H|L)-[0-9]+' aderyn-report.md >> "$GITHUB_STEP_SUMMARY" || echo "no issues" >> "$GITHUB_STEP_SUMMARY"
           if grep -qE '^## H-[0-9]+' aderyn-report.md; then echo "::error::Aderyn reports high issues"; exit 1; fi
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: static-analysis
@@ -92,13 +92,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
-      - uses: foundry-rs/foundry-toolchain@v1
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
         with:
           version: stable
       - name: forge-std
@@ -117,7 +117,7 @@ jobs:
           node scripts/security/check-coverage.mjs lcov.info
       - name: TypeScript side of the differential vectors
         run: npx vitest run test/unit/portal/content-vectors.test.ts test/unit/portal/receivers.test.ts
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: foundry-coverage
@@ -128,18 +128,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
-      - uses: foundry-rs/foundry-toolchain@v1
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
         with:
           version: stable
       - name: forge-std
         run: git clone --depth 1 --branch "$FORGE_STD_REF" https://github.com/foundry-rs/forge-std foundry-lib/forge-std
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
       - run: pip install halmos
@@ -151,32 +151,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
-      - uses: foundry-rs/foundry-toolchain@v1
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
         with:
           version: stable
       - name: forge-std
         run: git clone --depth 1 --branch "$FORGE_STD_REF" https://github.com/foundry-rs/forge-std foundry-lib/forge-std
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
       - name: solc
         run: |
           pip install solc-select
           solc-select install "$SOLC_VERSION" && solc-select use "$SOLC_VERSION"
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
       - name: Install Gambit
         run: cargo install --locked --git https://github.com/Certora/gambit.git
       - name: Mutate
         run: gambit mutate --json gambit.json
       - name: Kill
         run: node scripts/security/gambit-run.mjs --min-score 0.9
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: gambit
@@ -187,7 +187,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Every assert has a negative test
         run: node scripts/security/noir-negative-tests.mjs
       - name: Differential vectors are current (Noir block included)
@@ -225,7 +225,7 @@ jobs:
           for c in escrow streams portal_token identity; do
             node scripts/security/noir-mutate.mjs --crate "contracts/aztec/$c" --max 25 --seed 18112026 | tee "noir-mutation-$c.log"
           done
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: noir-mutation

@@ -24,8 +24,8 @@ jobs:
       ENCLAVE_PIN_PEPPER: test_pepper_secret_minimum_32_chars
       ENCLAVE_PIN_SECRET: test_pin_secret_minimum_32_chars
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '22'
           cache: 'npm'
@@ -50,7 +50,7 @@ jobs:
           for i in $(seq 1 60); do curl -sf http://localhost:3100/ >/dev/null && break; sleep 2; done
           RUNS=${{ github.event.inputs.runs || '15' }} node scripts/perf/baseline.mjs http://localhost:3100 perf/baseline.json
       - if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: perf-baseline
           path: |
