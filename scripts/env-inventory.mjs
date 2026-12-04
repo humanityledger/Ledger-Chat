@@ -22,6 +22,7 @@ const SKIP = new Set(['node_modules', '.next', '.git', 'archive', 'legacy']);
 
 /** Purpose of the variables an operator must get right. */
 const PURPOSE = {
+  NEXT_PUBLIC_G7_IVSK_POP: 'G7 v3 draft, proof of possession of the incoming viewing key (docs/aztec/G7_V3_IVSK_POSSESSION.md). Leave unset: off until reviewed.',
   PERSONHOOD_ID_SECRET: 'G8 Level 2 (ZKPassport): HMAC key, at least 32 random characters, for the document and person fingerprints that keep one account per person. Server only, secret. Never rotate it in place: every fingerprint would change.',
   PERSONHOOD_REQUIRED: 'G8 Level 2: every account must pass ZKPassport (default on). off is the emergency switch that lets signed-in people into the app without it.',
   PERSONHOOD_DOMAIN: 'G8 Level 2: the one domain every ZKPassport proof is scoped to (default ledgerchat.org). Changing it gives every document a new identifier.',
