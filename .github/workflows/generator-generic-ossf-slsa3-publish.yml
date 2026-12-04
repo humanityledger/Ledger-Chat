@@ -23,37 +23,38 @@ jobs:
       digests: ${{ steps.hash.outputs.digests }}
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       # ========================================================
       #
       # Step 1: Build your artifacts.
       #
       # ========================================================
-      - name: Build artifacts
+      # 4 Dec 2026: the starter template signed two placeholder files. The subjects are now what a
+      # release is: the source at the tag, the committed aztec-nr artifacts (pinned in
+      # lib/aztec/artifact-pins.ts), the SBOM of the lockfile and the lockfile itself.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+      - name: Release subjects
         run: |
-            # These are some amazing artifacts.
-            echo "artifact1" > artifact1
-            echo "artifact2" > artifact2
-
-      # ========================================================
-      #
-      # Step 2: Add a step to generate the provenance subjects
-      #         as shown below. Update the sha256 sum arguments
-      #         to include all binaries that you generate
-      #         provenance for.
-      #
-      # ========================================================
+          set -euo pipefail
+          mkdir -p dist
+          git archive --format=tar.gz --prefix=ledger-chat/ -o dist/ledger-chat-source.tar.gz HEAD
+          cp package-lock.json dist/package-lock.json
+          for f in contracts/aztec/*/target/*.json; do cp "$f" "dist/aztec-$(basename "$f")"; done
+          node scripts/aztec/pin-artifacts.mjs --check
+          npx --yes @cyclonedx/cyclonedx-npm@4 --package-lock-only --ignore-npm-errors --output-format JSON --output-file dist/sbom.cdx.json
       - name: Generate subject for provenance
         id: hash
         run: |
           set -euo pipefail
-
-          # List the artifacts the provenance will refer to.
-          files=$(ls artifact*)
-          # Generate the subjects (base64 encoded).
-          echo "hashes=$(sha256sum $files | base64 -w0)" >> "${GITHUB_OUTPUT}"
-
+          cd dist
+          echo "digests=$(sha256sum * | base64 -w0)" >> "${GITHUB_OUTPUT}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-subjects
+          path: dist/
   provenance:
     needs: [build]
     permissions:

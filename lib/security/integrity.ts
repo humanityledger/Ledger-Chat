@@ -34,6 +34,8 @@ export interface IntegrityManifest {
     witnessEgress: string;
     externalAudit: string;
   };
+  /** The commit this server was built from (full SHA, or null when the platform does not say). */
+  build?: { commit: string | null; provenance: string };
 }
 
 const noirVersions = [...new Set(AZTEC_ARTIFACT_PINS.map((p) => p.noirVersion).filter(Boolean))];
@@ -65,6 +67,17 @@ export const INTEGRITY_MANIFEST: IntegrityManifest = Object.freeze({
 });
 
 /** The public integrity manifest. */
-export function getIntegrityManifest(): IntegrityManifest {
-  return INTEGRITY_MANIFEST;
+/**
+ * The manifest plus the commit the running server was built from (4 Dec 2026), so anyone can match
+ * what answers at ledgerchat.org with a commit, its artifact pins and the signed release provenance.
+ */
+export function getIntegrityManifest(env: Record<string, string | undefined> = process.env): IntegrityManifest {
+  const c = String(env.RAILWAY_GIT_COMMIT_SHA || '').trim().toLowerCase();
+  return {
+    ...INTEGRITY_MANIFEST,
+    build: {
+      commit: /^[0-9a-f]{40}$/.test(c) ? c : null,
+      provenance: 'SLSA level 3 provenance (Sigstore) is attached to each GitHub release: .github/workflows/generator-generic-ossf-slsa3-publish.yml',
+    },
+  };
 }

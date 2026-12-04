@@ -46,14 +46,14 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
       # The phone landing must leave the desktop landing untouched (components/landing/mobile).
       - name: Desktop landing unchanged
         if: github.head_ref == 'claude/mobile-landing' || github.ref == 'refs/heads/claude/mobile-landing'
         run: git diff --exit-code "$(git merge-base origin/main HEAD)" HEAD -- components/landing/immersive
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '22'
           cache: 'npm'
@@ -78,7 +78,7 @@ jobs:
           node scripts/ui/landing-webkit.mjs http://localhost:3100 landing-shots
           node scripts/ui/mobile-budget.mjs http://localhost:3100 landing-shots/mobile-budget.json
       - if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: landing-webkit
           path: landing-shots
