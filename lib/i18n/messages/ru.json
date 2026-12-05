@@ -5851,5 +5851,6 @@
  "Node {node}, rollup {rollup}": "Узел {node}, роллап {rollup}",
  "Ethereum chain {chain}, matches": "Сеть Ethereum {chain}, совпадает",
  "Not compared": "Не сравнивалось",
- "{count} recorded": "{count} записано"
+ "{count} recorded": "{count} записано",
+ "Node {node}, same rollup as this build ({pinned})": "Узел {node}, тот же роллап, что у этой сборки ({pinned})"
 }
