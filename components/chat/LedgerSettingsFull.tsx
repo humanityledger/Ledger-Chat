@@ -122,7 +122,7 @@ const Row = ({
         }
       }}
       className={`w-full flex items-center justify-between gap-3 py-3 border-b border-[#f0f1f4] last:border-0 text-left transition-colors select-none ${
-        disabled ? 'opacity-40 cursor-not-allowed' : (onTap || hasToggle) ? 'hover:bg-[#f7f8fa] active:bg-[#f2f4f7] cursor-pointer' : 'cursor-default'
+        disabled ? 'opacity-40 cursor-not-allowed' : (onTap || hasToggle) ? 'lg-lens lg-lens-flat hover:bg-[#f7f8fa] active:bg-[#f2f4f7] cursor-pointer' : 'cursor-default'
       }`}
     >
       {icon && (

@@ -18,6 +18,7 @@ import { Mic, MicOff, MoreHorizontal, PhoneOff, SwitchCamera, Video, VideoOff, V
 import s from './CallChrome.module.css';
 import { useT } from '@/lib/i18n/client';
 import { CALL_REACTIONS } from '@/lib/calls/reactions';
+import { SPRING } from '@/lib/ui/springs';
 
 export type CallTone = 'light' | 'dark';
 
@@ -57,22 +58,24 @@ export function CallDock({
 }) {
   const tr = useT();
   const camOn = isVideo && !cameraOff;
+  // A key drawn "on" is ink on the light dock: it takes the dark light (app/liquid-glass.css).
+  const inkOn = tone === 'light' ? 'lg-lens-dark' : '';
   return (
-    <div className={`${s.dock} ${tone === 'light' ? s.dockLight : s.dockDark} ${hidden ? s.hidden : ''}`} role="toolbar" aria-label={tr("Call controls")} aria-hidden={hidden || undefined}>
+    <div className={`${s.dock} ${tone === 'light' ? s.dockLight : `${s.dockDark} lg-lens-dark`} ${hidden ? s.hidden : ''}`} role="toolbar" aria-label={tr("Call controls")} aria-hidden={hidden || undefined}>
       {onMore && (
-        <button type="button" className={`${s.key} ${moreOpen ? s.keyOn : ''}`} onClick={tap(onMore)} aria-expanded={!!moreOpen} aria-haspopup="menu" aria-label={tr("More")} title={tr("More")}>
+        <button type="button" className={`lg-lens ${s.key} ${moreOpen ? `${s.keyOn} ${inkOn}` : ''}`} onClick={tap(onMore)} aria-expanded={!!moreOpen} aria-haspopup="menu" aria-label={tr("More")} title={tr("More")}>
           <MoreHorizontal size={24} strokeWidth={2.2} />
         </button>
       )}
       {onAudioOutput && (
-        <button type="button" className={s.key} onClick={tap(onAudioOutput)} aria-label={tr("Audio output")} title={tr("Audio output")}>
+        <button type="button" className={`lg-lens ${s.key}`} onClick={tap(onAudioOutput)} aria-label={tr("Audio output")} title={tr("Audio output")}>
           <Volume2 size={23} strokeWidth={2} />
         </button>
       )}
       {onToggleCamera && (
         <button
           type="button"
-          className={`${s.key} ${camOn ? s.keyOn : ''}`}
+          className={`lg-lens ${s.key} ${camOn ? `${s.keyOn} ${inkOn}` : ''}`}
           onClick={tap(onToggleCamera)}
           aria-pressed={camOn}
           aria-label={camOn ? tr("Turn camera off") : tr("Turn camera on")}
@@ -83,7 +86,7 @@ export function CallDock({
       )}
       <button
         type="button"
-        className={`${s.key} ${micMuted ? s.keyOn : ''}`}
+        className={`lg-lens ${s.key} ${micMuted ? `${s.keyOn} ${inkOn}` : ''}`}
         onClick={tap(onToggleMic)}
         aria-pressed={micMuted}
         aria-label={micMuted ? tr("Unmute") : tr("Mute")}
@@ -91,7 +94,7 @@ export function CallDock({
       >
         {micMuted ? <MicOff size={24} strokeWidth={2} /> : <Mic size={24} strokeWidth={2} />}
       </button>
-      <button type="button" className={`${s.key} ${s.keyEnd}`} onClick={tap(onEnd)} aria-label={tr("End call")} title={tr("End call")}>
+      <button type="button" className={`lg-lens lg-lens-dark ${s.key} ${s.keyEnd}`} onClick={tap(onEnd)} aria-label={tr("End call")} title={tr("End call")}>
         <PhoneOff size={25} strokeWidth={2.1} />
       </button>
     </div>
@@ -130,7 +133,7 @@ export function CallMoreSheet({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
-  const panel = `${s.panel} ${tone === 'light' ? s.panelLight : s.panelDark}`;
+  const panel = `${s.panel} ${tone === 'light' ? s.panelLight : `${s.panelDark} lg-lens-dark`}`;
   return (
     <>
       <div className={s.scrim} onClick={onClose} aria-hidden="true" />
@@ -140,14 +143,14 @@ export function CallMoreSheet({
         initial={{ opacity: 0, y: 18, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 14, scale: 0.98 }}
-        transition={{ type: 'spring', stiffness: 520, damping: 38, mass: 0.8 }}
+        transition={SPRING.glide}
         role="menu"
         aria-label={tr("More call actions")}
       >
         {onReact && (
           <div className={`${panel} ${s.reactions}`} role="group" aria-label={tr("Send a reaction")}>
             {CALL_REACTIONS.map((e, i) => (
-              <button key={e} ref={i === 0 ? first : undefined} type="button" className={s.reaction} onClick={tap(() => onReact(e))} aria-label={tr("React with {value}", { value: e })}>
+              <button key={e} ref={i === 0 ? first : undefined} type="button" className={`lg-lens ${s.reaction}`} onClick={tap(() => onReact(e))} aria-label={tr("React with {value}", { value: e })}>
                 <span aria-hidden="true">{e}</span>
               </button>
             ))}
@@ -162,7 +165,7 @@ export function CallMoreSheet({
                 type="button"
                 role={r.toggle ? 'menuitemcheckbox' : 'menuitem'}
                 aria-checked={r.toggle ? r.toggle.on : undefined}
-                className={s.row}
+                className={`lg-lens lg-lens-wide ${s.row}`}
                 onClick={tap(r.onClick)}
               >
                 <span className={s.rowIcon} aria-hidden="true">{r.icon}</span>
@@ -185,14 +188,14 @@ export function SignalOrb({ tone, quality, onClick }: { tone: CallTone; quality:
   const tr = useT();
   const label = quality === 'good' ? tr("Good connection") : quality === 'poor' ? tr("Weak connection") : tr("Reconnecting…");
   return (
-    <button type="button" className={`${s.orb} ${tone === 'light' ? s.orbLight : s.orbDark}`} onClick={tap(onClick)} aria-label={label} title={label}>
+    <button type="button" className={orbClass(tone)} onClick={tap(onClick)} aria-label={label} title={label}>
       <span className={`${s.bars} ${quality === 'good' ? s.barsGood : quality === 'poor' ? s.barsPoor : s.barsLost}`} aria-hidden="true"><i /><i /><i /></span>
     </button>
   );
 }
 
 export function orbClass(tone: CallTone) {
-  return `${s.orb} ${tone === 'light' ? s.orbLight : s.orbDark}`;
+  return `lg-lens ${s.orb} ${tone === 'light' ? s.orbLight : `${s.orbDark} lg-lens-dark`}`;
 }
 export const chromeClass = s.chrome;
 export const hiddenTopClass = s.hiddenTop;
@@ -238,7 +241,7 @@ export function SelfView({
         if (next !== corner) { tapFeedback(); onCorner(next); }
       }}
       onTap={onTap}
-      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+      transition={SPRING.glide}
       className={s.pip}
       style={pos}
       role="button"

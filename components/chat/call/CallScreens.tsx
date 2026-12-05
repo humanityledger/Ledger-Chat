@@ -204,14 +204,14 @@ export function IncomingCallScreen({
         <div className={s.bottom}>
           <div className={s.actions}>
             <div className={s.action}>
-              <button type="button" className={`${s.round} ${s.decline}`} onClick={once(onDecline)} disabled={busy} aria-label={tr("Decline")}>
+              <button type="button" className={`lg-lens lg-lens-dark ${s.round} ${s.decline}`} onClick={once(onDecline)} disabled={busy} aria-label={tr("Decline")}>
                 <PhoneOff size={27} strokeWidth={2} aria-hidden="true" />
               </button>
               <span>{tr("Decline")}</span>
             </div>
             {onMessage && (
               <div className={s.action}>
-                <button type="button" className={`${s.round} ${s.secondary}`} onClick={once(onMessage)} disabled={busy} aria-label={tr("Decline and reply with a message")}>
+                <button type="button" className={`lg-lens ${s.round} ${s.secondary}`} onClick={once(onMessage)} disabled={busy} aria-label={tr("Decline and reply with a message")}>
                   <MessageSquare size={21} strokeWidth={1.9} aria-hidden="true" />
                 </button>
                 <span>{tr("Message")}</span>
@@ -221,7 +221,7 @@ export function IncomingCallScreen({
               <button
                 ref={answerRef}
                 type="button"
-                className={`${s.round} ${s.accept}`}
+                className={`lg-lens lg-lens-dark ${s.round} ${s.accept}`}
                 onClick={once(onAnswer)}
                 disabled={busy}
                 aria-label={isVideo ? tr("Answer with video") : tr("Answer")}
@@ -297,7 +297,7 @@ export function OutgoingCallScreen({
             <div className={`${s.action} ${camera ? s.actionDark : ''}`}>
               <button
                 type="button"
-                className={`${s.round} ${s.decline}`}
+                className={`lg-lens lg-lens-dark ${s.round} ${s.decline}`}
                 onClick={() => { if (cancelled) return; setCancelled(true); onCancel(); }}
                 disabled={cancelled}
                 aria-label={tr("Cancel call")}
@@ -453,16 +453,16 @@ export function CallControls({
 }) {
   const tr = useT();
   return (
-    <div className={`${s.controls} ${tone === 'light' ? s.controlsLight : s.controlsDark}`} role="toolbar" aria-label={tr("Call controls")}>
+    <div className={`${s.controls} ${tone === 'light' ? s.controlsLight : `${s.controlsDark} lg-lens-dark`}`} role="toolbar" aria-label={tr("Call controls")}>
       {isVideo && onSwitchCamera && !cameraOff && (
-        <button type="button" className={s.control} onClick={onSwitchCamera} aria-label={tr("Switch camera")} title={tr("Switch camera")}>
+        <button type="button" className={`lg-lens ${s.control}`} onClick={onSwitchCamera} aria-label={tr("Switch camera")} title={tr("Switch camera")}>
           <SwitchCamera size={21} strokeWidth={1.9} />
         </button>
       )}
       {onScreenShare && (
         <button
           type="button"
-          className={`${s.control} ${screenSharing ? s.controlOn : ''}`}
+          className={`lg-lens ${s.control} ${screenSharing ? s.controlOn : ''}`}
           onClick={onScreenShare}
           aria-pressed={!!screenSharing}
           aria-label={screenSharing ? tr("Stop sharing your screen") : tr("Share your screen")}
@@ -474,7 +474,7 @@ export function CallControls({
       {onToggleCamera && (
         <button
           type="button"
-          className={`${s.control} ${cameraOff ? s.controlOn : ''}`}
+          className={`lg-lens ${s.control} ${cameraOff ? s.controlOn : ''}`}
           onClick={onToggleCamera}
           aria-pressed={!!cameraOff}
           aria-label={cameraOff ? tr("Turn camera on") : tr("Turn camera off")}
@@ -485,7 +485,7 @@ export function CallControls({
       )}
       <button
         type="button"
-        className={`${s.control} ${micMuted ? s.controlOn : ''}`}
+        className={`lg-lens ${s.control} ${micMuted ? s.controlOn : ''}`}
         onClick={onToggleMic}
         aria-pressed={micMuted}
         aria-label={micMuted ? tr("Unmute") : tr("Mute")}
@@ -493,7 +493,7 @@ export function CallControls({
       >
         {micMuted ? <MicOff size={21} strokeWidth={1.9} /> : <Mic size={21} strokeWidth={1.9} />}
       </button>
-      <button type="button" className={s.controlEnd} onClick={onEnd} aria-label={tr("End call")} title={tr("End call")}>
+      <button type="button" className={`lg-lens lg-lens-dark ${s.controlEnd}`} onClick={onEnd} aria-label={tr("End call")} title={tr("End call")}>
         <PhoneOff size={22} strokeWidth={2} />
       </button>
     </div>
