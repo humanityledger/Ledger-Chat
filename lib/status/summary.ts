@@ -237,9 +237,10 @@ async function aztec(now: number): Promise<{ components: StatusComponent[]; fact
       components: [
         {
           id: 'aztec-node', group: 'aztec', name: 'Aztec Alpha node', description: 'The node answers and runs the network this build is pinned to.', impact: nodeImpact,
-          // A newer node software on the same rollup is not drift (lib/protocol/metrics.ts): shown yellow, not red.
-          state: nodeState === 'operational' && versionNote ? 'limited' : nodeState,
-          detail: nodeState === 'outage' ? (node?.status === 'mismatch' ? 'Differs from the pinned network' : 'No answer') : versionNote ? 'Node {node}, this build was made for {pinned}' : 'Node {node}, rollup {rollup}',
+          // A newer node software on the same rollup, chain and contracts is not drift (lib/protocol/metrics.ts):
+          // the protocol is the same, so it is green; the detail still names both versions.
+          state: nodeState,
+          detail: nodeState === 'outage' ? (node?.status === 'mismatch' ? 'Differs from the pinned network' : 'No answer') : versionNote ? 'Node {node}, same rollup as this build ({pinned})' : 'Node {node}, rollup {rollup}',
           params: { node: facts.nodeVersion ?? '?', pinned: facts.pinnedNodeVersion, rollup: facts.rollupVersion ?? '?' },
         },
         {

@@ -5851,5 +5851,6 @@
  "Node {node}, rollup {rollup}": "Knoten {node}, Rollup {rollup}",
  "Ethereum chain {chain}, matches": "Ethereum-Chain {chain}, stimmt überein",
  "Not compared": "Nicht verglichen",
- "{count} recorded": "{count} erfasst"
+ "{count} recorded": "{count} erfasst",
+ "Node {node}, same rollup as this build ({pinned})": "Knoten {node}, gleiches Rollup wie dieser Build ({pinned})"
 }
