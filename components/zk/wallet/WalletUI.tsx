@@ -30,6 +30,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Check, Copy, Eye, EyeOff, X } from 'lucide-react';
 import { cleanAmount } from './walletLogic';
 import { useT } from '@/lib/i18n/client';
+import { INSTANT, SPRING } from '@/lib/ui/springs';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { MaterialGuilloche, materialClass, pieceClass } from './WalletCard';
 
@@ -391,7 +392,7 @@ export function Segmented<T extends string>({
               <motion.span
                 layoutId={thumbId}
                 className="lg-seg-thumb lg-seg-thumb-gold"
-                transition={still ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 38, mass: 0.8 }}
+                transition={still ? INSTANT : SPRING.glide}
                 aria-hidden="true"
               />
             )}
@@ -720,7 +721,7 @@ export function Sheet({
         initial={{ y: 48 }}
         animate={{ y: 0 }}
         exit={{ y: 48 }}
-        transition={{ type: 'spring', stiffness: 460, damping: 40, mass: 0.9 }}
+        transition={SPRING.settle}
         className={`${materialClass} max-h-[92%] flex flex-col rounded-t-[32px] shadow-[0_-12px_40px_rgba(16,24,40,0.12)] outline-none`}
       >
         <MaterialGuilloche />

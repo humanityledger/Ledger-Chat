@@ -328,7 +328,6 @@ html[data-hl-device="phone"] [data-hl-list-col] .overflow-y-auto .overflow-y-aut
 .lg-gem-mute    { --gem-hi: #5c6370; --gem-lo: #464c57; --gem-halo: rgba(74, 80, 92, 0.40); }
 .lg-gem-delete  { --gem-hi: #eb4349; --gem-lo: #c9282e; --gem-halo: rgba(217, 48, 54, 0.45); }
 
-/* SVG lens refraction: app/liquid-glass.css section 5 (the filter is drawn by LiquidGlassFx). */
 
 /* iOS / iPadOS WebKit: same look, a lower blur radius per layer. */
 @supports (-webkit-touch-callout: none) {

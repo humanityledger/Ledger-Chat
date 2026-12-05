@@ -11,7 +11,8 @@
  */
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
+import { INSTANT, SPRING } from '@/lib/ui/springs';
 import { useT } from '@/lib/i18n/client';
 
 export type NavTab = 'updates' | 'calls' | 'communities' | 'chats';
@@ -68,6 +69,7 @@ const Badge = ({ n }: { n: number }) => (
 
 export const CrystalNavBar: React.FC<CrystalNavBarProps> = ({ activeTab, onTabChange, unreadCounts = {} }) => {
   const t = useT();
+  const still = useReducedMotion();
   const commUnread = unreadCounts.communities ?? 0;
   const commActive = activeTab === 'communities';
   return (
@@ -95,7 +97,7 @@ export const CrystalNavBar: React.FC<CrystalNavBarProps> = ({ activeTab, onTabCh
                   <motion.span
                     layoutId="lg-dock-capsule"
                     className="lg-dock-capsule absolute inset-0 rounded-full"
-                    transition={{ type: 'spring', stiffness: 520, damping: 40, mass: 0.9 }}
+                    transition={still ? INSTANT : SPRING.glide}
                     aria-hidden="true"
                   />
                 )}

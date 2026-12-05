@@ -6,53 +6,107 @@
  * 5 Dec 2026, after bilalgursen/liquid-glass (MIT): its glass controls are each a WebGL2 lens with
  * spring physics. Browsers allow about sixteen WebGL contexts per page and a chat shows hundreds of
  * controls, so Ledger Chat keeps the look and the behaviour without WebGL:
- *  - a specular light that follows the pointer (and the finger, on press) across the glass;
- *  - a lens refraction filter (#lg-refract), used only where the browser draws it cheaply;
- *  - gel presses and springs in CSS (linear() curves), on transform and opacity only.
+ *  - a specular light that follows the pointer, and the finger while pressed;
+ *  - a gel press that behaves like a native one: on touch it waits a moment (a scroll is not a
+ *    press), every tap is visible for at least a short beat, a finger dragged off the control lets
+ *    it spring back and back on presses it again, and Space or Enter press it from the keyboard.
  *
- * One delegated listener for the whole page, at most one style write per animation frame, and only on
- * the control under the pointer: no per-element listeners, no layout reads outside that frame, nothing
- * while the page is hidden. Reduced motion or reduced transparency turns the light off.
+ * One delegated listener per event type for the whole page, at most one layout read and one set of
+ * style writes per animation frame, only on the control in use. Nothing runs while the page is
+ * hidden. Reduced motion or reduced transparency turns it all off.
  */
 import { useEffect } from 'react';
 
-/** Interactive glass that answers the pointer (app/liquid-glass.css, section 3). */
+/** Interactive glass that answers the pointer (app/liquid-glass.css, sections 2 and 3). */
 export const LENS_SELECTOR = [
   '.lg-lens',
   ':is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem)',
 ].join(', ');
+
+/** On touch, how long a finger rests before it is a press, and how far it may move first (iOS-like). */
+export const TOUCH_DELAY_MS = 60;
+export const TOUCH_SLOP_PX = 10;
+/** Every press stays visible at least this long, so a quick tap is seen. */
+export const MIN_PRESS_MS = 110;
+/** A finger or mouse this far outside a held control lets it spring back (UIKit uses about 70). */
+export const RELEASE_MARGIN_PX = 36;
 
 export default function LiquidGlassFx() {
   useEffect(() => {
     const root = document.documentElement;
     const quiet = window.matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce)');
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
-    let active: HTMLElement | null = null;
-    let held: HTMLElement | null = null;
+
+    let lit: HTMLElement | null = null; // the control carrying the light
+    let held: HTMLElement | null = null; // the control being pressed
+    let heldAt = 0;
+    let outside = false;
+    let pending: { el: HTMLElement; x: number; y: number; timer: number } | null = null;
     let px = 0;
     let py = 0;
     let frame = 0;
+    const endTimers = new WeakMap<HTMLElement, number>();
+
+    const scaleOf = (el: HTMLElement) => {
+      const v = parseFloat(getComputedStyle(el).scale);
+      return Number.isFinite(v) ? v : 1;
+    };
+    const press = (el: HTMLElement) => {
+      el.style.setProperty('--lg-from', String(el.hasAttribute('data-lg-release') ? scaleOf(el) : 1));
+      el.removeAttribute('data-lg-release');
+      el.setAttribute('data-lg-press', '');
+    };
+    /** Spring back from wherever the press has got to. */
+    const springBack = (el: HTMLElement) => {
+      if (!el.hasAttribute('data-lg-press')) return;
+      const from = el.isConnected ? scaleOf(el) : 1;
+      el.removeAttribute('data-lg-press');
+      if (!el.isConnected || quiet.matches) return;
+      el.style.setProperty('--lg-from', String(from));
+      el.setAttribute('data-lg-release', '');
+      const prev = endTimers.get(el);
+      if (prev) window.clearTimeout(prev);
+      const done = () => {
+        el.removeAttribute('data-lg-release');
+        el.removeEventListener('animationend', onEnd);
+        endTimers.delete(el);
+      };
+      const onEnd = (e: AnimationEvent) => {
+        if (e.target === el && e.animationName === 'lg-release') done();
+      };
+      el.addEventListener('animationend', onEnd);
+      endTimers.set(el, window.setTimeout(done, 1000));
+    };
 
     const paint = () => {
       frame = 0;
-      const el = active;
+      const el = lit;
       if (!el || !el.isConnected) return;
       // One layout read, then the writes: nothing else reads layout in this frame.
       const r = el.getBoundingClientRect();
+      if (held === el) {
+        const out = px < r.left - RELEASE_MARGIN_PX || px > r.right + RELEASE_MARGIN_PX || py < r.top - RELEASE_MARGIN_PX || py > r.bottom + RELEASE_MARGIN_PX;
+        if (out !== outside) {
+          outside = out;
+          if (out) springBack(el);
+          else press(el);
+          el.setAttribute('data-lg-lit', out ? 'hover' : 'press');
+        }
+      }
       el.style.setProperty('--lg-x', `${Math.round(px - r.left)}px`);
       el.style.setProperty('--lg-y', `${Math.round(py - r.top)}px`);
-      el.style.setProperty('--lg-r', `${Math.round(Math.max(r.width, r.height) * 1.1 + 24)}px`);
+      el.style.setProperty('--lg-r', `${Math.round(Math.max(r.width, r.height) * 0.85 + 12)}px`);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(paint);
     };
     const unlight = () => {
-      if (active) active.removeAttribute('data-lg-lit');
-      active = null;
+      if (lit) lit.removeAttribute('data-lg-lit');
+      lit = null;
     };
     const light = (el: HTMLElement, mode: 'hover' | 'press') => {
-      if (active !== el) unlight();
-      active = el;
+      if (lit !== el) unlight();
+      lit = el;
       if (el.getAttribute('data-lg-lit') !== mode) el.setAttribute('data-lg-lit', mode);
       schedule();
     };
@@ -61,24 +115,42 @@ export default function LiquidGlassFx() {
       if (!el || (el as HTMLButtonElement).disabled || el.getAttribute('aria-disabled') === 'true') return null;
       return el;
     };
-    /** The gel: pressed in while held, then a spring back (keyframes in app/liquid-glass.css). */
-    const letGo = () => {
+
+    const begin = (el: HTMLElement) => {
+      if (held && held !== el) end(false);
+      held = el;
+      heldAt = performance.now();
+      outside = false;
+      press(el);
+      light(el, 'press');
+    };
+    /** Let go: at least MIN_PRESS_MS after the press began, so a quick tap is seen. */
+    const end = (hover: boolean) => {
       const el = held;
       held = null;
+      outside = false;
       if (!el) return;
-      el.removeAttribute('data-lg-press');
-      if (quiet.matches || !el.isConnected) return;
-      el.setAttribute('data-lg-release', '');
-      const done = () => { el.removeAttribute('data-lg-release'); el.removeEventListener('animationend', onEnd); };
-      const onEnd = (e: AnimationEvent) => { if (e.target === el && e.animationName === 'lg-release') done(); };
-      el.addEventListener('animationend', onEnd);
-      window.setTimeout(done, 900);
+      const finish = () => {
+        if (held === el) return; // pressed again meanwhile
+        springBack(el);
+        if (hover && fine.matches && el.isConnected && el.matches(':hover')) light(el, 'hover');
+        else if (lit === el) unlight();
+      };
+      const wait = MIN_PRESS_MS - (performance.now() - heldAt);
+      if (wait > 8 && el.isConnected) window.setTimeout(finish, wait);
+      else finish();
+    };
+    const cancelPending = () => {
+      if (!pending) return;
+      window.clearTimeout(pending.timer);
+      pending = null;
     };
 
     const onMove = (e: PointerEvent) => {
       if (quiet.matches) return;
       px = e.clientX;
       py = e.clientY;
+      if (pending && Math.hypot(px - pending.x, py - pending.y) > TOUCH_SLOP_PX) cancelPending(); // a scroll
       if (held) { schedule(); return; }
       if (e.pointerType !== 'mouse') return;
       const el = find(e.target);
@@ -86,33 +158,56 @@ export default function LiquidGlassFx() {
       else unlight();
     };
     const onDown = (e: PointerEvent) => {
-      if (quiet.matches || e.button > 0) return;
+      if (quiet.matches || e.button > 0 || !e.isPrimary) return;
       const el = find(e.target);
       if (!el) return;
-      if (held && held !== el) letGo();
-      held = el;
-      el.removeAttribute('data-lg-release');
-      el.setAttribute('data-lg-press', '');
       px = e.clientX;
       py = e.clientY;
-      light(el, 'press');
+      cancelPending();
+      if (e.pointerType === 'mouse' || e.pointerType === 'pen') { begin(el); return; }
+      pending = { el, x: px, y: py, timer: window.setTimeout(() => { const p = pending; pending = null; if (p) begin(p.el); }, TOUCH_DELAY_MS) };
     };
     const onUp = (e: PointerEvent) => {
-      if (!held) return;
-      const el = held;
-      letGo();
-      if (e.pointerType === 'mouse' && fine.matches && el.isConnected && el.matches(':hover')) light(el, 'hover');
-      else if (active === el) unlight();
+      if (!e.isPrimary) return;
+      if (pending) {
+        // Lifted before the delay: a tap. Show it, briefly.
+        const el = pending.el;
+        cancelPending();
+        if (e.type === 'pointerup') { begin(el); end(false); }
+        return;
+      }
+      end(e.pointerType === 'mouse' && e.type === 'pointerup');
     };
-    const onLeave = () => { letGo(); unlight(); };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (quiet.matches || e.repeat || (e.key !== ' ' && e.key !== 'Enter')) return;
+      const el = find(e.target);
+      if (!el || el !== document.activeElement) return;
+      const r = el.getBoundingClientRect();
+      px = r.left + r.width / 2;
+      py = r.top + r.height * 0.3;
+      begin(el);
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (held && (e.key === ' ' || e.key === 'Enter')) end(false);
+    };
+    const onLeave = () => { cancelPending(); end(false); unlight(); };
+    /** A wheel or keyboard scroll moves the page under a still mouse: the light it left goes out. */
+    const onScroll = () => { if (!held) unlight(); };
     const onHide = () => { if (document.hidden) onLeave(); };
+    /** The mouse left the window. (A finger "leaves" after every lift: that is handled by onUp.) */
+    const onRootLeave = (e: PointerEvent) => { if (e.pointerType === 'mouse') onLeave(); };
 
     root.setAttribute('data-lg-fx', '1');
-    document.addEventListener('pointermove', onMove, { passive: true });
-    document.addEventListener('pointerdown', onDown, { passive: true });
-    document.addEventListener('pointerup', onUp, { passive: true });
-    document.addEventListener('pointercancel', onUp, { passive: true });
-    document.documentElement.addEventListener('pointerleave', onLeave);
+    const opts = { passive: true } as const;
+    document.addEventListener('pointermove', onMove, opts);
+    document.addEventListener('pointerdown', onDown, opts);
+    document.addEventListener('pointerup', onUp, opts);
+    document.addEventListener('pointercancel', onUp, opts);
+    document.addEventListener('keydown', onKeyDown, opts);
+    document.addEventListener('keyup', onKeyUp, opts);
+    document.addEventListener('contextmenu', onLeave, opts);
+    document.addEventListener('scroll', onScroll, { passive: true, capture: true });
+    root.addEventListener('pointerleave', onRootLeave);
     window.addEventListener('blur', onLeave);
     document.addEventListener('visibilitychange', onHide);
     return () => {
@@ -123,32 +218,15 @@ export default function LiquidGlassFx() {
       document.removeEventListener('pointerdown', onDown);
       document.removeEventListener('pointerup', onUp);
       document.removeEventListener('pointercancel', onUp);
-      document.documentElement.removeEventListener('pointerleave', onLeave);
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('keyup', onKeyUp);
+      document.removeEventListener('contextmenu', onLeave);
+      document.removeEventListener('scroll', onScroll, { capture: true });
+      root.removeEventListener('pointerleave', onRootLeave);
       window.removeEventListener('blur', onLeave);
       document.removeEventListener('visibilitychange', onHide);
     };
   }, []);
 
-  // The lens: a displacement map drawn as a gradient (edges bend the backdrop, the centre stays true),
-  // referenced by app/liquid-glass.css only in browsers that apply SVG filters to backdrop-filter.
-  return (
-    <svg aria-hidden="true" focusable="false" width="0" height="0" style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none' }}>
-      <defs>
-        <filter id="lg-refract" x="0" y="0" width="100%" height="100%" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
-          <feImage
-            result="map"
-            x="0"
-            y="0"
-            width="1"
-            height="1"
-            preserveAspectRatio="none"
-            href={`data:image/svg+xml;utf8,${encodeURIComponent(
-              "<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><defs><linearGradient id='r' x1='0' x2='1'><stop offset='0' stop-color='#f00'/><stop offset='.18' stop-color='#800000'/><stop offset='.82' stop-color='#800000'/><stop offset='1' stop-color='#000'/></linearGradient><linearGradient id='g' y1='0' y2='1' x1='0' x2='0'><stop offset='0' stop-color='#0f0'/><stop offset='.18' stop-color='#008000'/><stop offset='.82' stop-color='#008000'/><stop offset='1' stop-color='#000'/></linearGradient></defs><rect width='100' height='100' fill='url(#r)'/><rect width='100' height='100' fill='url(#g)' style='mix-blend-mode:screen'/></svg>"
-            )}`}
-          />
-          <feDisplacementMap in="SourceGraphic" in2="map" scale="0.08" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </defs>
-    </svg>
-  );
+  return null;
 }
