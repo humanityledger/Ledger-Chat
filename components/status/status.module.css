@@ -1,0 +1,78 @@
+/* /status (5 Dec 2026): the landing's field behind frosted cards, gold hairlines, clear colour states. */
+.page { width: 100%; max-width: 980px; margin: 0 auto; padding: 40px var(--gutter, 24px) 96px; }
+
+.hero { text-align: center; margin: 24px auto 28px; max-width: 720px; }
+.eyebrow { margin: 0 0 12px; font-family: var(--mono, ui-monospace, monospace); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #8a6a1e; }
+.title { margin: 0; font-family: var(--display, Georgia, serif); font-weight: 400; font-size: clamp(36px, 5.5vw, 60px); line-height: 1.04; letter-spacing: -0.015em; color: #15171c; }
+.lead { margin: 14px auto 0; font-size: 16px; line-height: 1.55; color: #5f6673; }
+
+.overall {
+  position: relative; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 22px 24px; border-radius: 24px; margin-bottom: 28px;
+  background: rgba(255, 255, 255, 0.72); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: inset 0 0 0 1px rgba(176, 122, 30, 0.18), 0 24px 60px -36px rgba(16, 24, 40, 0.35);
+}
+.overall_operational { box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.35), 0 24px 60px -36px rgba(16, 185, 129, 0.45); }
+.overall_degraded { box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.45), 0 24px 60px -36px rgba(245, 158, 11, 0.5); }
+.overall_outage, .overall_maintenance { box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.45), 0 24px 60px -36px rgba(239, 68, 68, 0.5); }
+.pulse { position: relative; width: 14px; height: 14px; border-radius: 50%; background: #c4c9d2; flex: none; }
+.overall_operational .pulse { background: #10b981; }
+.overall_degraded .pulse { background: #f59e0b; }
+.overall_outage .pulse, .overall_maintenance .pulse { background: #ef4444; }
+.pulse::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; background: inherit; opacity: 0.35; animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite; }
+@keyframes ping { 0% { transform: scale(0.6); opacity: 0.45; } 100% { transform: scale(1.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pulse::after { animation: none; } }
+.overallText { flex: 1; min-width: 220px; }
+.overallTitle { margin: 0; font-size: 21px; font-weight: 650; letter-spacing: -0.01em; color: #15171c; }
+.overallLine { margin: 4px 0 0; font-size: 14.5px; color: #5f6673; }
+.meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 13px; color: #5f6673; }
+.mono { font-family: var(--mono, ui-monospace, monospace); font-size: 12px; }
+
+.group { margin-top: 26px; }
+.groupTitle { margin: 0 0 12px 4px; font-size: 13px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: #5f6673; }
+.list { list-style: none; margin: 0; padding: 0; border-radius: 22px; overflow: hidden; background: rgba(255, 255, 255, 0.72); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); box-shadow: inset 0 0 0 1px rgba(16, 24, 40, 0.07), 0 20px 50px -38px rgba(16, 24, 40, 0.4); }
+.row { padding: 18px 20px 14px; border-top: 1px solid rgba(16, 24, 40, 0.06); }
+.row:first-child { border-top: 0; }
+.rowHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.rowName { display: flex; gap: 12px; min-width: 0; flex: 1 1 280px; }
+.name { margin: 0; font-size: 16px; font-weight: 600; color: #15171c; }
+.desc { margin: 2px 0 0; font-size: 13.5px; color: #5f6673; line-height: 1.45; }
+.rowState { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; flex: 0 1 280px; }
+.detail { font-size: 13px; color: #5f6673; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; flex: none; }
+.dot_operational { background: #10b981; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15); }
+.dot_degraded { background: #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18); }
+.dot_outage { background: #ef4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.18); }
+.dot_info { background: #c4c9d2; }
+
+.pill { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 999px; font-size: 12.5px; font-weight: 650; }
+.pill_operational { background: rgba(16, 185, 129, 0.12); color: #047857; }
+.pill_degraded { background: rgba(245, 158, 11, 0.15); color: #a15c07; }
+.pill_outage { background: rgba(239, 68, 68, 0.12); color: #b42318; }
+.pill_info { background: #f2f3f5; color: #5f6673; }
+
+.bars { display: grid; grid-template-columns: repeat(90, minmax(0, 1fr)); gap: 2px; height: 34px; margin-top: 14px; }
+.bar { display: block; border-radius: 3px; transition: transform 0.15s ease, opacity 0.15s ease; }
+.bar:hover { transform: scaleY(1.12); opacity: 0.85; }
+.bar_operational { background: #10b981; }
+.bar_degraded { background: #f59e0b; }
+.bar_outage { background: #ef4444; }
+.bar_none { background: #e4e7ec; }
+.barsLegend { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 12px; color: #8a909c; }
+@media (max-width: 640px) {
+  .bars { grid-template-columns: repeat(45, minmax(0, 1fr)); }
+  .bars > .bar:nth-child(-n + 45) { display: none; }
+  .barsLegend span:first-child { visibility: hidden; }
+  .rowState { align-items: flex-start; text-align: left; }
+  .meta { align-items: flex-start; }
+}
+
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin: 26px 0 8px; font-size: 13px; color: #5f6673; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+
+.how { margin-top: 30px; padding: 22px 24px; border-radius: 22px; background: rgba(255, 255, 255, 0.6); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgba(176, 122, 30, 0.16); }
+.how p { margin: 0 0 10px; font-size: 14.5px; line-height: 1.6; color: #3f4552; }
+.links { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 6px !important; }
+.links a { color: #15171c; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(176, 122, 30, 0.5); }

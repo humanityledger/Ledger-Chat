@@ -389,6 +389,7 @@ export function DashboardApp() {
             )}
           </p>
           <div className={s.headTools}>
+            <a className={s.textBtn} href="/status">{t('Status')}</a>
             <button type="button" className={s.textBtn} onClick={toggleHidden} aria-pressed={hidden}>
               {hidden ? t('Show amounts') : t('Hide amounts')}
             </button>

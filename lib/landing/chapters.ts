@@ -21,6 +21,7 @@ export const NAV = [
   { href: '/trust', label: 'Trust' },
   { href: '/docs/overview', label: 'Docs' },
   { href: '/dashboard', label: 'Dashboard' },
+  { href: '/status', label: 'Status' },
 ] as const;
 
 /* ── Hero ────────────────────────────────────────────────────────────── */

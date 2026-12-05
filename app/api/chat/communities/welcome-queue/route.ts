@@ -5,6 +5,8 @@ import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { getWelcomeStore } from '@/lib/communities/welcome-queue-store';
 import { cleanReport, type ReporterRole } from '@/lib/communities/welcome-queue';
 import { communityAudience, publishUserEvent } from '@/lib/events/publish';
+import { notifyOwnDevices } from '@/lib/push/notifyOwnDevices';
+import { setOnce } from '@/lib/security/qrLogin';
 
 /**
  * Encrypted-channel access signal for MLS communities (lib/communities/welcome-queue.ts).
@@ -80,6 +82,21 @@ export async function POST(req: NextRequest) {
     if (eventDue(`${communityId}|${caller}`)) {
       void communityAudience(prisma, communityId, caller).then((who) => publishUserEvent([caller, ...who], 'welcome')).catch(() => null);
     }
+    // 5 Dec 2026: the event above only reaches apps that are open. When none is, the new device waited
+    // without end. Push a notification (at most once per 10 minutes per community and account, across
+    // servers) to the account's own devices and to the owner and admins, whose open app adds it.
+    void setOnce(`welcome:push:${communityId}:${caller}`, '1', 600).then(async (first) => {
+      if (!first) return;
+      const [c, admins] = await Promise.all([
+        (prisma as any).community.findUnique({ where: { id: communityId }, select: { ownerAddress: true } }),
+        (prisma as any).communityMember.findMany({ where: { communityId, role: { in: ['ADMIN', 'OWNER'] } }, select: { walletAddress: true }, take: 8 }),
+      ]);
+      const to = new Set<string>([caller, String(c?.ownerAddress || '').toLowerCase(), ...admins.map((a: { walletAddress: string }) => String(a.walletAddress).toLowerCase())]);
+      to.delete('');
+      await Promise.all([...to].map((w) => notifyOwnDevices(w, w === caller
+        ? { title: 'Ledger Chat', body: 'Your new device is waiting to read a community. Open Ledger Chat on a device that already has it.', url: '/chat' }
+        : { title: 'Ledger Chat', body: 'A member is waiting to read your community. Open Ledger Chat to let their device in.', url: '/chat' })));
+    }).catch(() => null);
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: 'Could not register the request.' }, { status: 500 });
