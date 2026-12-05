@@ -2,18 +2,18 @@
  * lib/status/summary.ts (server only): the public status of Ledger Chat and of the Aztec network it
  * uses, for /status and for the maintenance gate (5 Dec 2026).
  *
- * Every component is measured, never assumed: a database query, a Redis ping, the migrations table,
- * the server's own configuration, the ZKPassport verifier loading, the delivery and payment reports of
- * the last 24 hours (lib/ops/counters.ts), and the pinned Aztec Alpha node read by the protocol report
- * (lib/protocol/read.ts). One check runs at a time per server and its result is reused for 20 s.
+ * Every component is measured, never assumed: a database query, a Redis round trip, the migrations
+ * table, the server's own configuration, the ZKPassport verifier loading, the delivery and payment
+ * reports of the last 24 hours (lib/ops/counters.ts), and the pinned Aztec Alpha node read by the
+ * protocol report (lib/protocol/read.ts). One check runs at a time per server; its result is reused
+ * for 20 s. States and their colours are defined in lib/status/logic.ts.
  *
  * History: each fresh check adds one count per component and state to a Redis hash per UTC day
- * (status:day:YYYYMMDD, kept 100 days). The 90-day bars come from those counts; a day without counts
- * is shown as "no data", never as green.
+ * (status:day:YYYYMMDD, kept 100 days). A day without counts is "no data", never green.
  *
- * Maintenance: MAINTENANCE_MODE=on forces it, MAINTENANCE_MODE=off forbids it. Otherwise it turns on
- * only when a critical component (database, migrations, sign-in configuration) is down in two checks
- * in a row. Aztec, XMTP or ZKPassport problems turn their bars red but never close the app.
+ * Maintenance (logic.ts maintenanceDecision): MAINTENANCE_MODE=on forces it, =off forbids it;
+ * otherwise only a critical component (database, migrations, sign-in configuration) down in two checks
+ * in a row. Aztec, XMTP or ZKPassport problems turn their bars red but never close the chat.
  */
 import { createRequire } from 'node:module';
 import { readdirSync } from 'node:fs';
@@ -25,17 +25,22 @@ import { currentReport } from '@/lib/protocol/read';
 import { readCounters } from '@/lib/ops/counters';
 import { alphaAlerts } from '@/lib/ops/alerts';
 import { PAYMENT_STAGES } from '@/lib/aztec/wallet/payment-report';
+import { AZTEC_NETWORKS } from '@/lib/aztec/sequencer/networks';
+import { maintenanceDecision, overallOf, type DayCount, type Overall, type State } from './logic';
 
-export type State = 'operational' | 'degraded' | 'outage' | 'info';
+export type { State, DayCount } from './logic';
 export type Group = 'app' | 'aztec';
 
 export interface StatusComponent {
   id: string;
   group: Group;
   name: string;
+  /** What it is, in one line. */
   description: string;
+  /** What it means for a person using Ledger Chat when it is not green. */
+  impact: string;
   state: State;
-  /** English text with {placeholders}, translated by the page; params fill it. */
+  /** English text with {placeholders}, translated by the page; params fill it. "{value}" is shown as is. */
   detail: string;
   params?: Record<string, string | number>;
   latencyMs?: number | null;
@@ -43,14 +48,24 @@ export interface StatusComponent {
   critical?: boolean;
 }
 
-export interface DayCount { d: string; operational: number; degraded: number; outage: number }
+export interface AztecFacts {
+  network: string;
+  l1ChainId: number;
+  pinnedRollupVersion: number;
+  pinnedNodeVersion: string;
+  nodeVersion: string | null;
+  rollupVersion: number | null;
+  block: number | null;
+  secondsSinceNewBlock: number | null;
+}
 
 export interface StatusSummary {
   checkedAt: string;
-  overall: 'operational' | 'degraded' | 'outage';
+  overall: Overall;
   maintenance: { on: boolean; reason: 'manual' | 'critical' | null };
-  build: { commit: string | null };
+  build: { commit: string | null; uptimeMinutes: number };
   components: StatusComponent[];
+  aztec: AztecFacts;
   /** Per component, the last 90 UTC days, oldest first; null = no data that day. */
   history: Record<string, (DayCount | null)[]>;
 }
@@ -59,6 +74,7 @@ const TIMEOUT_MS = 3_000;
 const CACHE_MS = 20_000;
 const DAYS = 90;
 const DELIVERY = ['send_published', 'send_failed', 'publish_gave_up', 'stream_failed', 'receive_unresolved'] as const;
+const PINS = AZTEC_NETWORKS.mainnet as any;
 
 function withTimeout<T>(p: Promise<T>, ms = TIMEOUT_MS): Promise<T> {
   return Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
@@ -66,8 +82,16 @@ function withTimeout<T>(p: Promise<T>, ms = TIMEOUT_MS): Promise<T> {
 
 const realRedis = () => !!redisClient && !(redisClient as any).__isMock && !(redisClient as any).__isBuildMock;
 
+function web(): StatusComponent {
+  return {
+    id: 'web', group: 'app', name: 'Web app', description: 'ledgerchat.org answers.',
+    impact: 'If this is down, the site does not open.',
+    state: 'operational', detail: 'Up {minutes} min', params: { minutes: Math.round(process.uptime() / 60) },
+  };
+}
+
 async function database(): Promise<StatusComponent> {
-  const base = { id: 'database', group: 'app' as const, name: 'Database', description: 'Accounts, contacts and communities.', critical: true };
+  const base = { id: 'database', group: 'app' as const, name: 'Database', description: 'Accounts, contacts and communities.', impact: 'Sign in, contacts and communities stop working. Messages already on your device stay readable.', critical: true };
   if (!process.env.DATABASE_URL) return { ...base, state: 'outage', detail: 'Not configured' };
   const t0 = Date.now();
   try {
@@ -81,7 +105,7 @@ async function database(): Promise<StatusComponent> {
 
 let shipped: string | null | undefined;
 async function migrations(): Promise<StatusComponent> {
-  const base = { id: 'migrations', group: 'app' as const, name: 'Database schema', description: 'The database matches this version of Ledger Chat.', critical: true };
+  const base = { id: 'migrations', group: 'app' as const, name: 'Database schema', description: 'The database matches this version of Ledger Chat.', impact: 'New features that need the newest tables may fail until the update is applied.', critical: true };
   try {
     if (shipped === undefined) {
       try { shipped = latestMigrationName(readdirSync(join(process.cwd(), 'prisma', 'migrations'))); } catch { shipped = null; }
@@ -91,16 +115,16 @@ async function migrations(): Promise<StatusComponent> {
     const last = await withTimeout(prisma.$queryRaw<{ migration_name: string }[]>`SELECT migration_name FROM "_prisma_migrations" WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL ORDER BY migration_name DESC LIMIT 1`);
     const progress = migrationProgress(last[0]?.migration_name ?? null, shipped ?? null);
     return progress === 'BEHIND'
-      ? { ...base, critical: false, state: 'degraded', detail: 'Behind this version' }
+      ? { ...base, critical: false, state: 'limited', detail: 'Behind this version' }
       : { ...base, state: 'operational', detail: 'Up to date' };
   } catch {
-    return { ...base, critical: false, state: 'degraded', detail: 'Could not be read' };
+    return { ...base, critical: false, state: 'limited', detail: 'Could not be read' };
   }
 }
 
 async function cache(): Promise<StatusComponent> {
-  const base = { id: 'cache', group: 'app' as const, name: 'Real-time cache', description: 'Online status, device linking and delivery between servers.' };
-  if (!process.env.REDIS_URL) return { ...base, state: 'info', detail: 'Not configured' };
+  const base = { id: 'cache', group: 'app' as const, name: 'Real-time cache', description: 'Online status, device linking and delivery between servers.', impact: 'Online status, linking a device and instant delivery between servers slow down or pause.' };
+  if (!process.env.REDIS_URL) return { ...base, state: 'limited', detail: 'Not configured' };
   try {
     const r = await withTimeout(checkRedisHealth());
     if (r.mode !== 'real' || !r.ok) return { ...base, state: 'outage', detail: 'No answer' };
@@ -114,15 +138,16 @@ async function cache(): Promise<StatusComponent> {
 function signIn(): StatusComponent {
   const ok = !!process.env.JWT_SECRET && !!process.env.PERSONHOOD_ID_SECRET;
   return {
-    id: 'signin', group: 'app', name: 'Sign in', description: 'Passkeys, sessions and one person, one account.', critical: true,
+    id: 'signin', group: 'app', name: 'Sign in', description: 'Passkeys, sessions and one person, one account.',
+    impact: 'Nobody can sign in. People already signed in keep their session.', critical: true,
     state: ok ? 'operational' : 'outage', detail: ok ? 'Configured' : 'Missing configuration',
   };
 }
 
 let sdkLoaded: boolean | undefined;
 function zkpassport(): StatusComponent {
-  const base = { id: 'zkpassport', group: 'app' as const, name: 'ZKPassport verification', description: 'Checks the proof made on your phone from your document.' };
-  if (['off', '0', 'false'].includes(String(process.env.PERSONHOOD_REQUIRED ?? '').trim().toLowerCase())) return { ...base, state: 'info', detail: 'Switched off by the operator' };
+  const base = { id: 'zkpassport', group: 'app' as const, name: 'ZKPassport verification', description: 'Checks the proof made on your phone from your document.', impact: 'New verifications and sign ins with ZKPassport fail. Open sessions are not affected.' };
+  if (['off', '0', 'false'].includes(String(process.env.PERSONHOOD_REQUIRED ?? '').trim().toLowerCase())) return { ...base, state: 'limited', detail: 'Switched off by the operator' };
   if (sdkLoaded === undefined) {
     try { createRequire(join(process.cwd(), 'package.json'))('@zkpassport/sdk'); sdkLoaded = true; } catch { sdkLoaded = false; }
   }
@@ -131,17 +156,21 @@ function zkpassport(): StatusComponent {
 
 function push(): StatusComponent {
   const ok = !!process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && !!process.env.VAPID_PRIVATE_KEY;
-  return { id: 'push', group: 'app', name: 'Notifications', description: 'Web push to your devices.', state: ok ? 'operational' : 'info', detail: ok ? 'Configured' : 'Not configured' };
+  return {
+    id: 'push', group: 'app', name: 'Notifications', description: 'Web push to your devices.',
+    impact: 'You only see new messages and requests while Ledger Chat is open.',
+    state: ok ? 'operational' : 'limited', detail: ok ? 'Configured' : 'Not configured',
+  };
 }
 
 async function messaging(): Promise<StatusComponent> {
-  const base = { id: 'messaging', group: 'app' as const, name: 'Encrypted messages (XMTP)', description: 'Delivery reported by open Ledger Chat pages, last 24 hours.' };
+  const base = { id: 'messaging', group: 'app' as const, name: 'Encrypted messages (XMTP)', description: 'Delivery reported by open Ledger Chat pages, last 24 hours.', impact: 'Messages may take longer to arrive or need to be sent again.' };
   try {
     const d = await withTimeout(readCounters('delivery', DELIVERY));
     const sent = d.send_published ?? 0;
     const failed = (d.send_failed ?? 0) + (d.publish_gave_up ?? 0);
     if (sent + failed === 0) return { ...base, state: 'info', detail: 'No reports in 24 h' };
-    const bad = alphaAlerts({ payments: {}, delivery: d, nodeStalledSeconds: 0 } as any).some((a) => a.key === 'delivery_failures');
+    const bad = alphaAlerts({ payments: {}, delivery: d, nodeStalledSeconds: 0 }).some((a) => a.key === 'delivery_failures');
     return { ...base, state: bad ? 'degraded' : 'operational', detail: '{sent} sent, {failed} failed in 24 h', params: { sent, failed } };
   } catch {
     return { ...base, state: 'info', detail: 'Could not be read' };
@@ -149,13 +178,13 @@ async function messaging(): Promise<StatusComponent> {
 }
 
 async function payments(): Promise<StatusComponent> {
-  const base = { id: 'payments', group: 'aztec' as const, name: 'Private payments', description: 'cUSDC payments reported by open pages, last 24 hours.' };
+  const base = { id: 'payments', group: 'aztec' as const, name: 'Private payments', description: 'cUSDC payments reported by open pages, last 24 hours.', impact: 'Private payments may fail or take longer to confirm. Funds are not lost: a payment that fails does not move them.' };
   try {
     const p = await withTimeout(readCounters('payment', PAYMENT_STAGES));
     const mined = p.mined ?? 0;
     const failed = p.failed ?? 0;
     if ((p.attempted ?? 0) + mined + failed === 0) return { ...base, state: 'info', detail: 'No payments in 24 h' };
-    const bad = alphaAlerts({ payments: p, delivery: {}, nodeStalledSeconds: 0 } as any).some((a) => a.key === 'payment_failures');
+    const bad = alphaAlerts({ payments: p, delivery: {}, nodeStalledSeconds: 0 }).some((a) => a.key === 'payment_failures');
     return { ...base, state: bad ? 'degraded' : 'operational', detail: '{mined} confirmed, {failed} failed in 24 h', params: { mined, failed } };
   } catch {
     return { ...base, state: 'info', detail: 'Could not be read' };
@@ -175,9 +204,22 @@ async function stalled(block: number | null, now: number): Promise<number | null
   return Math.max(0, Math.round((now - last.at) / 1000));
 }
 
-async function aztec(now: number): Promise<StatusComponent[]> {
-  const fromMetric = (m: any): State =>
-    !m ? 'outage' : m.status === 'live' ? 'operational' : m.status === 'mismatch' || m.status === 'unavailable' ? 'outage' : 'info';
+const fromMetric = (m: any): State =>
+  !m ? 'outage' : m.status === 'live' ? 'operational' : m.status === 'mismatch' || m.status === 'unavailable' ? 'outage' : 'info';
+
+/** "Node 6.1.0, rollup version 2070860440, settling on L1 chain 1." (lib/protocol/metrics.ts) */
+export function parseNodeDetail(detail: unknown): { nodeVersion: string | null; rollupVersion: number | null } {
+  const m = /Node (\S+), rollup version (\d+)/.exec(String(detail ?? ''));
+  return { nodeVersion: m ? m[1] : null, rollupVersion: m ? Number(m[2]) : null };
+}
+
+async function aztec(now: number): Promise<{ components: StatusComponent[]; facts: AztecFacts }> {
+  const facts: AztecFacts = {
+    network: String(PINS?.label ?? 'Aztec Alpha'), l1ChainId: Number(PINS?.l1ChainId ?? 1),
+    pinnedRollupVersion: Number(PINS?.rollupVersion ?? 0), pinnedNodeVersion: String(PINS?.nodeVersion ?? ''),
+    nodeVersion: null, rollupVersion: null, block: null, secondsSinceNewBlock: null,
+  };
+  const nodeImpact = 'The private wallet refuses to move value until the node matches the pinned network again. Messages are not affected.';
   try {
     const report = await withTimeout(currentReport(), 10_000);
     const by = (id: string) => report.metrics.find((m: any) => m.id === id);
@@ -186,15 +228,39 @@ async function aztec(now: number): Promise<StatusComponent[]> {
     const contracts = by('contracts');
     const block = report.anchorBlock;
     const s = await stalled(block, now);
+    Object.assign(facts, parseNodeDetail(node?.detail), { block, secondsSinceNewBlock: s });
+    const nodeState = fromMetric(node);
     const blockState: State = block === null ? 'outage' : s !== null && s > 1_800 ? 'outage' : s !== null && s > 600 ? 'degraded' : 'operational';
-    return [
-      { id: 'aztec-node', group: 'aztec', name: 'Aztec Alpha node', description: 'The node answers and runs the network this build is pinned to.', state: fromMetric(node), detail: node?.value ? '{value}' : node?.status === 'mismatch' ? 'Differs from the pinned network' : 'No answer', params: node?.value ? { value: String(node.value) } : undefined },
-      { id: 'aztec-blocks', group: 'aztec', name: 'Block production', description: 'New blocks keep arriving on Aztec Alpha.', state: blockState, detail: block === null ? 'No answer' : 'Block {block}, last change {s} s ago', params: block === null ? undefined : { block, s: s ?? 0 } },
-      { id: 'aztec-pins', group: 'aztec', name: 'Ethereum settlement', description: 'Chain, rollup and Fee Juice portal match the pinned values.', state: fromMetric(pins), detail: pins?.value ? '{value}' : 'Not read', params: pins?.value ? { value: String(pins.value) } : undefined },
-      { id: 'aztec-contracts', group: 'aztec', name: 'Our contracts on Alpha', description: 'Deployments recorded in deployments/aztec-mainnet.json.', state: fromMetric(contracts), detail: contracts?.value ? '{value}' : contracts?.status === 'not-deployed' ? 'None deployed yet' : 'Not read', params: contracts?.value ? { value: String(contracts.value) } : undefined },
-    ];
+    const versionNote = facts.nodeVersion && facts.pinnedNodeVersion && facts.nodeVersion !== facts.pinnedNodeVersion;
+    return {
+      facts,
+      components: [
+        {
+          id: 'aztec-node', group: 'aztec', name: 'Aztec Alpha node', description: 'The node answers and runs the network this build is pinned to.', impact: nodeImpact,
+          // A newer node software on the same rollup is not drift (lib/protocol/metrics.ts): shown yellow, not red.
+          state: nodeState === 'operational' && versionNote ? 'limited' : nodeState,
+          detail: nodeState === 'outage' ? (node?.status === 'mismatch' ? 'Differs from the pinned network' : 'No answer') : versionNote ? 'Node {node}, this build was made for {pinned}' : 'Node {node}, rollup {rollup}',
+          params: { node: facts.nodeVersion ?? '?', pinned: facts.pinnedNodeVersion, rollup: facts.rollupVersion ?? '?' },
+        },
+        {
+          id: 'aztec-blocks', group: 'aztec', name: 'Block production', description: 'New blocks keep arriving on Aztec Alpha.', impact: 'Private payments wait until blocks are produced again.',
+          state: blockState, detail: block === null ? 'No answer' : 'Block {block}, last change {s} s ago', params: block === null ? undefined : { block, s: s ?? 0 },
+        },
+        {
+          id: 'aztec-pins', group: 'aztec', name: 'Ethereum settlement', description: 'Chain, rollup and Fee Juice portal match the pinned values.', impact: nodeImpact,
+          state: fromMetric(pins), detail: pins?.status === 'live' ? 'Ethereum chain {chain}, matches' : 'Not compared', params: { chain: facts.l1ChainId },
+        },
+        {
+          id: 'aztec-contracts', group: 'aztec', name: 'Our contracts on Alpha', description: 'Deployments recorded in deployments/aztec-mainnet.json.', impact: 'Features that need our own contracts stay unavailable.',
+          state: fromMetric(contracts), detail: contracts?.value ? '{count} recorded' : contracts?.status === 'not-deployed' ? 'None deployed yet' : 'Not read', params: contracts?.value ? { count: String(contracts.value) } : undefined,
+        },
+      ],
+    };
   } catch {
-    return [{ id: 'aztec-node', group: 'aztec', name: 'Aztec Alpha node', description: 'The node answers and runs the network this build is pinned to.', state: 'outage', detail: 'No answer' }];
+    return {
+      facts,
+      components: [{ id: 'aztec-node', group: 'aztec', name: 'Aztec Alpha node', description: 'The node answers and runs the network this build is pinned to.', impact: nodeImpact, state: 'outage', detail: 'No answer' }],
+    };
   }
 }
 
@@ -223,8 +289,9 @@ async function history(ids: string[], now: number): Promise<Record<string, (DayC
       if (err || !h) return;
       const d = new Date(days[i]).toISOString().slice(0, 10);
       for (const id of ids) {
-        const o = Number(h[`${id}:operational`] || 0), g = Number(h[`${id}:degraded`] || 0), x = Number(h[`${id}:outage`] || 0);
-        if (o + g + x > 0) out[id][i] = { d, operational: o, degraded: g, outage: x };
+        const n = (st: string) => Number(h[`${id}:${st}`] || 0);
+        const c: DayCount = { d, operational: n('operational'), limited: n('limited'), degraded: n('degraded'), outage: n('outage') };
+        if (c.operational + c.limited + c.degraded + c.outage > 0) out[id][i] = c;
       }
     });
   } catch { /* no history: the bars show "no data" */ }
@@ -232,32 +299,23 @@ async function history(ids: string[], now: number): Promise<Record<string, (DayC
 }
 
 async function maintenance(components: StatusComponent[]): Promise<StatusSummary['maintenance']> {
-  const mode = String(process.env.MAINTENANCE_MODE ?? '').trim().toLowerCase();
-  if (mode === 'on') return { on: true, reason: 'manual' };
   const critical = components.some((c) => c.critical && c.state === 'outage');
-  if (mode === 'off') return { on: false, reason: null };
   const prev = await safeRedisGet('status:critical:prev');
   await safeRedisSet('status:critical:prev', critical ? '1' : '0', 'EX', 300);
-  return critical && prev === '1' ? { on: true, reason: 'critical' } : { on: false, reason: null };
+  return maintenanceDecision(process.env.MAINTENANCE_MODE, critical, prev === '1');
 }
 
-async function compute(): Promise<StatusSummary> {
-  const now = Date.now();
+export async function computeStatus(now = Date.now()): Promise<StatusSummary> {
   const [db, mig, redis, msg, pay, az] = await Promise.all([database(), migrations(), cache(), messaging(), payments(), aztec(now)]);
-  const components: StatusComponent[] = [
-    { id: 'web', group: 'app', name: 'Web app', description: 'ledgerchat.org answers.', state: 'operational', detail: 'Up {minutes} min', params: { minutes: Math.round(process.uptime() / 60) } },
-    signIn(), zkpassport(), db, mig, redis, msg, push(),
-    ...az, pay,
-  ];
-  const measured = components.filter((c) => c.state !== 'info');
-  const overall = measured.some((c) => c.state === 'outage') ? 'outage' : measured.some((c) => c.state === 'degraded') ? 'degraded' : 'operational';
+  const components: StatusComponent[] = [web(), signIn(), zkpassport(), db, mig, redis, msg, push(), ...az.components, pay];
   const [maint] = await Promise.all([maintenance(components), record(components, now)]);
   return {
     checkedAt: new Date(now).toISOString(),
-    overall,
+    overall: overallOf(components.map((c) => c.state)),
     maintenance: maint,
-    build: { commit: (process.env.RAILWAY_GIT_COMMIT_SHA || '').slice(0, 12) || null },
+    build: { commit: (process.env.RAILWAY_GIT_COMMIT_SHA || '').slice(0, 12) || null, uptimeMinutes: Math.round(process.uptime() / 60) },
     components,
+    aztec: az.facts,
     history: await history(components.map((c) => c.id), now),
   };
 }
@@ -268,7 +326,7 @@ let inFlight: Promise<StatusSummary> | null = null;
 export function statusSummary(): Promise<StatusSummary> {
   if (cached && Date.now() - cached.at < CACHE_MS) return Promise.resolve(cached.value);
   if (!inFlight) {
-    inFlight = compute()
+    inFlight = computeStatus()
       .then((value) => { cached = { at: Date.now(), value }; return value; })
       .finally(() => { inFlight = null; });
   }

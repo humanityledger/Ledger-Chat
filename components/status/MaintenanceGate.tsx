@@ -40,7 +40,7 @@ export function MaintenanceGate() {
   return (
     <div role="alertdialog" aria-modal="true" aria-labelledby="hl-maint-title"
       style={{ position: 'fixed', inset: 0, zIndex: 2147483000, display: 'grid', placeItems: 'center', padding: 24, background: 'rgba(247,248,250,0.86)', WebkitBackdropFilter: 'blur(14px)', backdropFilter: 'blur(14px)' }}>
-      <div style={{ maxWidth: 440, width: '100%', textAlign: 'center', padding: '30px 26px', borderRadius: 28, background: '#fff', boxShadow: 'inset 0 0 0 1px rgba(176,122,30,0.2), 0 30px 80px -40px rgba(16,24,40,0.45)' }}>
+      <div style={{ boxSizing: 'border-box', maxWidth: 440, width: '100%', textAlign: 'center', padding: '30px 26px', borderRadius: 28, background: '#fff', boxShadow: 'inset 0 0 0 1px rgba(176,122,30,0.2), 0 30px 80px -40px rgba(16,24,40,0.45)' }}>
         <span aria-hidden="true" style={{ display: 'inline-block', width: 14, height: 14, borderRadius: '50%', background: '#ef4444', boxShadow: '0 0 0 6px rgba(239,68,68,0.15)' }} />
         <h2 id="hl-maint-title" style={{ margin: '16px 0 8px', fontSize: 22, fontWeight: 650, color: '#15171c' }}>{t('Ledger Chat is under maintenance')}</h2>
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: '#5f6673' }}>
