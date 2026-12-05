@@ -69,8 +69,16 @@ export function maskWallet(w: string): string {
  */
 export function verifiedDisplayName(firstname: string | null | undefined, lastname: string | null | undefined): string | null {
   const clean = (v: string | null | undefined) => String(v ?? '').replace(/[<]+/g, ' ').replace(/\s+/g, ' ').trim();
-  const given = clean(firstname).split(' ')[0] || '';
-  const surname = clean(lastname);
+  let given = clean(firstname).split(' ')[0] || '';
+  let surname = clean(lastname);
+  // 5 Dec 2026: an identity card whose name field holds only the surnames (lib/personhood/verify.ts,
+  // withEmptyGivenName): the first surname is shown with the initial of the next ("Gonzalez D."), so the
+  // account still gets its gold tick instead of asking for a scan that can never add a given name.
+  if (!given && surname) {
+    const parts = surname.split(' ');
+    given = parts[0];
+    surname = parts.slice(1).join(' ');
+  }
   if (!given || given.length > 40) return null;
   const titled = given
     .toLocaleLowerCase('en-US')

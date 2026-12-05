@@ -5852,5 +5852,7 @@
  "Ethereum chain {chain}, matches": "Ethereum-Chain {chain}, stimmt überein",
  "Not compared": "Nicht verglichen",
  "{count} recorded": "{count} erfasst",
- "Node {node}, same rollup as this build ({pinned})": "Knoten {node}, gleiches Rollup wie dieser Build ({pinned})"
+ "Node {node}, same rollup as this build ({pinned})": "Knoten {node}, gleiches Rollup wie dieser Build ({pinned})",
+ "Verifier ready": "Verifizierer bereit",
+ "Loading the verifier": "Verifizierer wird geladen"
 }
