@@ -5852,5 +5852,7 @@
  "Ethereum chain {chain}, matches": "以太坊链 {chain}，一致",
  "Not compared": "未比较",
  "{count} recorded": "已记录 {count} 个",
- "Node {node}, same rollup as this build ({pinned})": "节点 {node}，与此构建相同的 rollup（{pinned}）"
+ "Node {node}, same rollup as this build ({pinned})": "节点 {node}，与此构建相同的 rollup（{pinned}）",
+ "Verifier ready": "验证器已就绪",
+ "Loading the verifier": "正在加载验证器"
 }

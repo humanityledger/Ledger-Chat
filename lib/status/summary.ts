@@ -15,7 +15,6 @@
  * otherwise only a critical component (database, migrations, sign-in configuration) down in two checks
  * in a row. Aztec, XMTP or ZKPassport problems turn their bars red but never close the chat.
  */
-import { createRequire } from 'node:module';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { prisma } from '@/lib/prisma';
@@ -26,6 +25,8 @@ import { readCounters } from '@/lib/ops/counters';
 import { alphaAlerts } from '@/lib/ops/alerts';
 import { PAYMENT_STAGES } from '@/lib/aztec/wallet/payment-report';
 import { AZTEC_NETWORKS } from '@/lib/aztec/sequencer/networks';
+import { loadZkPassportSdk } from '@/lib/personhood/verify';
+import { applyPersonhoodQuery, personhoodDomain, personhoodRequired } from '@/lib/personhood/config';
 import { maintenanceDecision, overallOf, type DayCount, type Overall, type State } from './logic';
 
 export type { State, DayCount } from './logic';
@@ -144,14 +145,40 @@ function signIn(): StatusComponent {
   };
 }
 
-let sdkLoaded: boolean | undefined;
-function zkpassport(): StatusComponent {
+/**
+ * 5 Dec 2026: this check used a loader of its own, which failed in production and reported
+ * "could not be loaded" while real verifications answered 200. It now runs the verification's own
+ * code path: the same loader (loadZkPassportSdk) and the same query builder, without a proof.
+ */
+let sdkCheck: { at: number; ok: boolean; error?: string } | undefined;
+let sdkPending: Promise<void> | null = null;
+/** Loading the SDK takes from 1 to about 20 s on a cold server; it runs in the background. */
+function startSdkCheck(): void {
+  if (sdkPending) return;
+  sdkPending = (async () => {
+    // require() of the SDK is synchronous: let this answer leave first, then load.
+    await new Promise((r) => setTimeout(r, 0));
+    try {
+      const mod = await withTimeout(loadZkPassportSdk(), 90_000);
+      const zk = new mod.ZKPassport(personhoodDomain());
+      applyPersonhoodQuery(zk.createQuery(), null, 'hlp1-status-check').done();
+      sdkCheck = { at: Date.now(), ok: true };
+    } catch (e) {
+      sdkCheck = { at: Date.now(), ok: false, error: String((e as Error)?.message || e).slice(0, 160) };
+      console.error('[status] ZKPassport verifier check failed:', sdkCheck.error);
+    } finally {
+      sdkPending = null;
+    }
+  })();
+}
+
+async function zkpassport(): Promise<StatusComponent> {
   const base = { id: 'zkpassport', group: 'app' as const, name: 'ZKPassport verification', description: 'Checks the proof made on your phone from your document.', impact: 'New verifications and sign ins with ZKPassport fail. Open sessions are not affected.' };
-  if (['off', '0', 'false'].includes(String(process.env.PERSONHOOD_REQUIRED ?? '').trim().toLowerCase())) return { ...base, state: 'limited', detail: 'Switched off by the operator' };
-  if (sdkLoaded === undefined) {
-    try { createRequire(join(process.cwd(), 'package.json'))('@zkpassport/sdk'); sdkLoaded = true; } catch { sdkLoaded = false; }
-  }
-  return sdkLoaded ? { ...base, state: 'operational', detail: 'Verifier loaded' } : { ...base, state: 'outage', detail: 'Verifier could not be loaded' };
+  if (!personhoodRequired()) return { ...base, state: 'limited', detail: 'Switched off by the operator' };
+  // A success is kept; a failure is checked again after a minute.
+  if (!sdkCheck || (!sdkCheck.ok && Date.now() - sdkCheck.at > 60_000)) startSdkCheck();
+  if (!sdkCheck) return { ...base, state: 'info', detail: 'Loading the verifier' };
+  return sdkCheck.ok ? { ...base, state: 'operational', detail: 'Verifier ready' } : { ...base, state: 'outage', detail: 'Verifier could not be loaded' };
 }
 
 function push(): StatusComponent {
@@ -308,7 +335,9 @@ async function maintenance(components: StatusComponent[]): Promise<StatusSummary
 
 export async function computeStatus(now = Date.now()): Promise<StatusSummary> {
   const [db, mig, redis, msg, pay, az] = await Promise.all([database(), migrations(), cache(), messaging(), payments(), aztec(now)]);
-  const components: StatusComponent[] = [web(), signIn(), zkpassport(), db, mig, redis, msg, push(), ...az.components, pay];
+  // After the timed checks, so loading the SDK never inflates a measured latency.
+  const zkp = await zkpassport();
+  const components: StatusComponent[] = [web(), signIn(), zkp, db, mig, redis, msg, push(), ...az.components, pay];
   const [maint] = await Promise.all([maintenance(components), record(components, now)]);
   return {
     checkedAt: new Date(now).toISOString(),
