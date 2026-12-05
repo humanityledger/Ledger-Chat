@@ -38,6 +38,26 @@ export async function loadZkPassportSdk(): Promise<any> {
   return nodeModule.createRequire(`${process.cwd()}/package.json`)('@zkpassport/sdk');
 }
 
+/**
+ * 5 Dec 2026: three verifications failed on 4 Dec with "Firstname does not match the disclosed firstname"
+ * (Railway logs). The document was an identity card whose machine-readable zone has 30 characters for
+ * the name: long surnames fill it and the given name is cut off, so the chip itself holds no given name.
+ * The ZKPassport app then reports the first name as "", while @zkpassport/sdk 0.22.0, finding no given
+ * name in the proof, compares the first name with the whole name field instead (the surname) and fails.
+ * Every other check passed. For that one case the SDK is given the value it derives from the proof itself
+ * (the surname), so nothing the browser says is trusted more: if the proof does hold a given name, the
+ * comparison still fails. The person is then known by surname and birth date only (firstname "").
+ */
+export function withEmptyGivenName(queryResult: any): { queryResult: any; emptyGiven: boolean } {
+  const first = disclosed(queryResult, 'firstname');
+  const last = disclosed(queryResult, 'lastname');
+  const node = queryResult?.firstname?.disclose;
+  if (typeof first === 'string' && first.trim() === '' && typeof last === 'string' && last.trim() && node && typeof node === 'object') {
+    return { queryResult: { ...queryResult, firstname: { ...queryResult.firstname, disclose: { ...node, result: last } } }, emptyGiven: true };
+  }
+  return { queryResult, emptyGiven: false };
+}
+
 function errText(e: unknown): string {
   return String((e as Error)?.message || e || 'unknown error').replace(/\s+/g, ' ').slice(0, 200);
 }
@@ -64,7 +84,7 @@ export async function checkPersonhoodProof(input: {
     const args = {
       proofs: input.proofs,
       originalQuery: query,
-      queryResult: input.queryResult,
+      queryResult: withEmptyGivenName(input.queryResult).queryResult,
       scope: PERSONHOOD_SCOPE,
       devMode,
       // The local verifier writes its proving files; the app's home folder is read-only in the container.
@@ -80,7 +100,14 @@ export async function checkPersonhoodProof(input: {
       console.error('[personhood] local verify() threw, trying the ZKPassport verifier:', errText(e));
       out = await zk.verify({ ...args, verifierMode: 'api' });
     }
-    if (!out?.verified || out?.queryResultErrors) return { ok: false, code: 'NOT_VERIFIED' };
+    if (!out?.verified || out?.queryResultErrors) {
+      // Which checks failed, never the values (the SDK's own log line may hold them).
+      const failed = out?.queryResultErrors && typeof out.queryResultErrors === 'object'
+        ? Object.entries(out.queryResultErrors).map(([k, v]) => `${k}.${Object.keys((v as object) ?? {}).join('+')}`).join(', ')
+        : '';
+      console.error('[personhood] proof not verified' + (failed ? ': ' + failed : ''));
+      return { ok: false, code: 'NOT_VERIFIED', ...(failed ? { detail: failed } : {}) };
+    }
     uid = String(typeof out.uniqueIdentifier === 'string' ? out.uniqueIdentifier : out.uniqueIdentifier?.toString?.() ?? '');
     if (!uid) return { ok: false, code: 'NO_IDENTIFIER' };
     const type = Number(out.uniqueIdentifierType ?? NON_SALTED);

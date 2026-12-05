@@ -10,7 +10,9 @@ describe('verified name and gold tick (29 Nov 2026)', () => {
     expect(verifiedDisplayName('jean-luc', 'picard')).toBe('Jean-Luc P.');
     expect(verifiedDisplayName('MARÍA', 'ÁLVAREZ GÓMEZ')).toBe('María Á.');
     expect(verifiedDisplayName('ANNE<<', '')).toBe('Anne');
-    expect(verifiedDisplayName('', 'X')).toBeNull();
+    expect(verifiedDisplayName('', 'X')).toBe('X');
+    expect(verifiedDisplayName('', 'GONZALEZ DEL VALLE MENENDEZ')).toBe('Gonzalez D.');
+    expect(verifiedDisplayName('', '')).toBeNull();
   });
 
   it('the server sets it from the proof and nothing can overwrite it', () => {

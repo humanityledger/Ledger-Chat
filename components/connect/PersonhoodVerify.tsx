@@ -223,12 +223,17 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
       } catch { /* storage unavailable: the desktop QR flow does not need it */ }
     }
     const collected: unknown[] = [];
+    // 5 Dec 2026: the result can arrive twice (the bridge replays it after the app returns). The second POST
+    // found the request already used and could show "expired" over a verification that had passed.
+    let sent = false;
     setUrl(String(req.url));
     setPhase(resumeKp ? 'generating' : 'waiting');
     req.onRequestReceived?.(() => mine === attempt.current && setPhase('received'));
     req.onGeneratingProof?.(() => mine === attempt.current && setPhase('generating'));
     req.onProofGenerated?.((p: unknown) => { collected.push(p); });
     const finish = (r: { proofs?: unknown[]; result?: unknown }) => {
+      if (sent) return;
+      sent = true;
       const proofs = Array.isArray(r?.proofs) && r.proofs.length ? r.proofs : collected;
       try { localStorage.removeItem(RESUME_KEY); } catch { /* fine */ }
       void submit(ch, proofs, r?.result, mine);
