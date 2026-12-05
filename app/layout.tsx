@@ -14,6 +14,7 @@ import { Inter, IBM_Plex_Mono, Instrument_Serif } from 'next/font/google'
 
 import './globals.css'
 import './glassmorphism.css'
+import './liquid-glass.css'
 
 import './smooth-scroll.css'
 
@@ -25,6 +26,8 @@ import { ClientLayout } from "@/components/layout/ClientLayout";
 import { CookieProvider } from "@/components/privacy/CookieContext";
 
 import { ErrorSuppressor } from "@/components/ui/ErrorSuppressor";
+
+import LiquidGlassFx from "@/components/ui/LiquidGlassFx";
 
 import { ReactNode } from "react";
 
@@ -611,6 +614,8 @@ document.addEventListener('focusout',off,true);
                     <CookieProvider>
 
                       <ErrorSuppressor />
+
+                      <LiquidGlassFx />
 
                       {children}
 

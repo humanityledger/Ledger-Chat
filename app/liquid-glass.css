@@ -1,0 +1,145 @@
+/* ============================================================================
+   app/liquid-glass.css — Ledger Chat liquid glass, the live layer (5 Dec 2026)
+
+   Builds on the five Liquid Porcelain materials (app/glassmorphism.css) with the behaviour of
+   bilalgursen/liquid-glass (MIT), without its WebGL: a chat shows hundreds of controls and a page
+   gets about sixteen WebGL contexts. Driven by components/ui/LiquidGlassFx.tsx, one listener for
+   the whole page.
+
+     1 springs      linear() spring curves, cubic-bezier where linear() is missing
+     2 gel          a held control presses in; on release it springs back past rest and settles
+     3 light        a specular highlight that follows the pointer, and the finger while pressed
+     4 switches     a glass knob that stretches while held and glides on a spring
+     5 lens         real refraction of the backdrop on the small floating orbs (Chromium, mouse)
+     6 wallet       the private wallet's controls on the same glass
+     7 quiet        reduced motion, reduced transparency, forced colours
+
+   Frame budget (120 Hz = 8.3 ms): everything animated here is transform (the `scale` property) or
+   opacity. The light repaints only the one control under the pointer, at most once per frame. No
+   backdrop-filter is added to anything that scrolls; no will-change is left on at rest.
+   ============================================================================ */
+
+/* 1. SPRINGS ---------------------------------------------------------------- */
+:root {
+  --lg-ease-press: cubic-bezier(0.3, 0.7, 0.4, 1);
+  --lg-spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --lg-spring-glide: cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    /* Damped springs, sampled (stiffness ≈ 380, damping ≈ 22 and ≈ 30). */
+    --lg-spring-bounce: linear(0, 0.063 2.2%, 0.25 4.6%, 0.537 7.6%, 0.877 11.4%, 1.05 14.5%, 1.13 17.6%, 1.149 20.2%, 1.13 23.3%, 1.04 30.3%, 0.993 36.4%, 0.981 41.2%, 0.989 48.5%, 1.003 58.9%, 1.002 70%, 1);
+    --lg-spring-glide: linear(0, 0.083 2.9%, 0.31 6.5%, 0.613 10.6%, 0.86 15.1%, 1.002 19.6%, 1.058 24%, 1.064 28%, 1.042 33.6%, 1.006 42.5%, 0.994 50.5%, 0.997 64%, 1);
+  }
+}
+
+/* Interactive glass: the controls that answer touch (the same list as LiquidGlassFx LENS_SELECTOR). */
+html[data-lg-fx] :is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem),
+html[data-lg-fx] .lg-lens {
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+/* The light needs a box to sit in; controls already placed by a utility keep their placement. */
+html[data-lg-fx] :is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem):not(.absolute):not(.fixed):not(.sticky),
+html[data-lg-fx] .lg-lens:not(.absolute):not(.fixed):not(.sticky) {
+  position: relative;
+}
+
+/* 2. GEL ------------------------------------------------------------------- */
+@keyframes lg-press { from { scale: 1; } to { scale: 0.955; } }
+@keyframes lg-release { from { scale: 0.955; } to { scale: 1; } }
+html[data-lg-fx] [data-lg-press] { animation: lg-press 120ms var(--lg-ease-press) both; }
+html[data-lg-fx] [data-lg-release] { animation: lg-release 560ms var(--lg-spring-bounce) both; }
+/* Wide controls press in less, so their edges move about as far as a small button's. */
+html[data-lg-fx] :is(.lg-lens-wide)[data-lg-press] { animation-name: lg-press-wide; }
+html[data-lg-fx] :is(.lg-lens-wide)[data-lg-release] { animation-name: lg-release-wide; }
+@keyframes lg-press-wide { from { scale: 1; } to { scale: 0.985; } }
+@keyframes lg-release-wide { from { scale: 0.985; } to { scale: 1; } }
+
+/* 3. LIGHT ----------------------------------------------------------------- */
+html[data-lg-fx] :is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem)::after,
+html[data-lg-fx] .lg-lens::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(var(--lg-r, 120px) circle at var(--lg-x, 50%) var(--lg-y, -20%), rgba(255, 255, 255, var(--lg-spec, 0.62)), rgba(255, 255, 255, 0) 60%);
+  opacity: 0;
+  transition: opacity 360ms ease;
+}
+/* Dark glass takes less light, so the white text on it keeps its contrast. */
+html[data-lg-fx] :is(.lg-ink, .lg-smoke, .lg-swipe-gem, .lg-lens-dark) { --lg-spec: 0.2; }
+html[data-lg-fx] [data-lg-lit]::after { opacity: 1; transition-duration: 140ms; }
+html[data-lg-fx] [data-lg-lit="press"] { --lg-spec: 0.8; }
+html[data-lg-fx] :is(.lg-ink, .lg-smoke, .lg-swipe-gem, .lg-lens-dark)[data-lg-lit="press"] { --lg-spec: 0.3; }
+
+/* 4. SWITCHES -------------------------------------------------------------- */
+[role="switch"]:is(.lg-ink, .lg-recessed) {
+  transition: background-color 260ms ease, box-shadow 260ms ease, opacity 200ms ease;
+}
+[role="switch"]:is(.lg-ink, .lg-recessed) > span {
+  background: radial-gradient(120% 120% at 50% 18%, #ffffff 0%, #ffffff 45%, #eef1f5 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 1px rgba(16, 24, 40, 0.08),
+    0 0 0 0.5px rgba(16, 24, 40, 0.10),
+    0 3px 8px -1px rgba(16, 24, 40, 0.28) !important;
+  transition-property: transform !important;
+  transition-duration: 460ms !important;
+  transition-timing-function: var(--lg-spring-glide) !important;
+  transform-origin: left center;
+}
+[role="switch"][aria-checked="true"]:is(.lg-ink, .lg-recessed) > span { transform-origin: right center; }
+/* Held: the knob stretches like a drop toward where it will go. */
+html[data-lg-fx] [role="switch"][data-lg-press]:is(.lg-ink, .lg-recessed) > span {
+  --tw-scale-x: 1.24;
+  transition-duration: 180ms !important;
+}
+[role="switch"].lg-recessed {
+  background: rgba(118, 122, 132, 0.16);
+  box-shadow: inset 0 1px 2px rgba(16, 24, 40, 0.10), inset 0 0 0 0.5px rgba(16, 24, 40, 0.06);
+}
+
+/* 5. LENS ------------------------------------------------------------------ */
+/* Chromium with a mouse only: WebKit drops the whole backdrop-filter when it holds a url(), Firefox
+   draws no SVG filter there, and phones keep their battery. Orbs are small and never scroll. */
+@supports (backdrop-filter: url(#lg-refract)) and (not (-webkit-touch-callout: none)) and (not (-moz-appearance: none)) {
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-transparency: no-preference) {
+    html[data-lg-fx] .lg-orb,
+    html[data-lg-fx] .lg-orb.lg-refract {
+      -webkit-backdrop-filter: blur(16px) saturate(195%) brightness(1.04) url(#lg-refract);
+      backdrop-filter: blur(16px) saturate(195%) brightness(1.04) url(#lg-refract);
+    }
+  }
+}
+
+/* 6. WALLET ---------------------------------------------------------------- */
+/* Segmented control: the selected segment is a glass capsule that glides (WalletUI Segmented). */
+.lg-seg-thumb {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: linear-gradient(160deg, #ffffff, #fbfbfc);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 1px 2px rgba(16, 24, 40, 0.08), 0 0 0 0.5px rgba(16, 24, 40, 0.07), 0 6px 14px -8px rgba(16, 24, 40, 0.22);
+}
+.lg-seg-thumb-gold { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 1px 2px rgba(16, 24, 40, 0.08), 0 0 0 0.5px rgba(16, 24, 40, 0.07), inset 0 -2px 0 #e7b84a; }
+
+/* 7. QUIET ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  html[data-lg-fx] [data-lg-press],
+  html[data-lg-fx] [data-lg-release] { animation: none; }
+  [role="switch"]:is(.lg-ink, .lg-recessed) > span { transition-duration: 0ms !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-lg-fx] :is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem)::after,
+  html[data-lg-fx] .lg-lens::after { display: none; }
+}
+@media (forced-colors: active) {
+  html[data-lg-fx] :is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem)::after,
+  html[data-lg-fx] .lg-lens::after { display: none; }
+  [role="switch"]:is(.lg-ink, .lg-recessed) { border: 1px solid ButtonText; }
+  [role="switch"]:is(.lg-ink, .lg-recessed) > span { background: ButtonText !important; }
+}

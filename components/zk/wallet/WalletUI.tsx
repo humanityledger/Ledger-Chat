@@ -26,7 +26,7 @@
 
 import { TokenLogo, hasUsdcMark } from '@/components/tokens/TokenLogo';
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Check, Copy, Eye, EyeOff, X } from 'lucide-react';
 import { cleanAmount } from './walletLogic';
 import { useT } from '@/lib/i18n/client';
@@ -184,7 +184,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       aria-pressed={pressed}
-      className={`shrink-0 rounded-full flex items-center justify-center transition-colors hover:bg-[#f2f4f7] active:bg-[#e9ecf0] disabled:opacity-40 ${FOCUS}`}
+      className={`lg-pill shrink-0 rounded-full flex items-center justify-center disabled:opacity-40 ${FOCUS}`}
       style={{ width: size, height: size, color: INK }}
     >
       {children}
@@ -224,8 +224,8 @@ export function ActionTile({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`group h-[76px] rounded-2xl flex flex-col items-center justify-center gap-1.5 transition-[background-color,transform] duration-150 active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100 ${FOCUS} ${
-        primary ? 'bg-[#15171c] text-white hover:bg-[#262932]' : 'bg-[#f7f8fa] text-[#15171c] hover:bg-[#eef0f3] border border-[#eceef2]'
+      className={`group h-[76px] rounded-2xl flex flex-col items-center justify-center gap-1.5 transition-colors duration-150 disabled:opacity-40 ${FOCUS} ${
+        primary ? 'lg-lens lg-lens-dark bg-[#15171c] text-white hover:bg-[#262932] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_10px_24px_-14px_rgba(13,15,20,0.7)]' : 'lg-tile text-[#15171c]'
       }`}
     >
       <span
@@ -260,7 +260,7 @@ export function PrimaryButton({
       onClick={onClick}
       disabled={disabled || busy}
       aria-busy={busy || undefined}
-      className={`w-full min-h-[56px] px-5 rounded-[18px] text-[16px] font-semibold tracking-[-0.01em] flex items-center justify-center gap-2 transition-[background-color,transform] active:scale-[0.99] disabled:bg-[#f1f2f4] disabled:text-[#8a909c] disabled:active:scale-100 ${FOCUS} ${
+      className={`lg-lens lg-lens-wide lg-lens-dark w-full min-h-[56px] px-5 rounded-[18px] text-[16px] font-semibold tracking-[-0.01em] flex items-center justify-center gap-2 transition-colors disabled:bg-[#f1f2f4] disabled:text-[#8a909c] ${FOCUS} ${
         tone === 'danger' ? 'bg-[#b42318] hover:bg-[#962018] text-white' : `bg-[#0d0f14] hover:bg-[#2a2d34] text-white ${pieceClass.primary}`
       }`}
     >
@@ -276,7 +276,7 @@ export function SecondaryButton({ children, onClick, disabled }: { children: Rea
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`w-full min-h-[56px] px-5 rounded-[18px] text-[16px] font-semibold bg-[#f4f5f7] hover:bg-[#eceef1] disabled:opacity-40 ${FOCUS}`}
+      className={`lg-pill lg-lens-wide w-full min-h-[56px] px-5 rounded-[18px] text-[16px] font-semibold disabled:opacity-40 ${FOCUS}`}
       style={{ color: INK }}
     >
       {children}
@@ -292,7 +292,7 @@ export function TextButton({ children, onClick, disabled, label }: { children: R
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className={`min-h-[40px] px-3 -mr-2 rounded-full text-[14px] font-semibold hover:bg-[#f2f4f7] disabled:opacity-40 ${FOCUS}`}
+      className={`lg-lens min-h-[40px] px-3 -mr-2 rounded-full text-[14px] font-semibold hover:bg-[#f2f4f7] disabled:opacity-40 ${FOCUS}`}
       style={{ color: INK }}
     >
       {children}
@@ -356,6 +356,9 @@ export function Segmented<T extends string>({
 }) {
   const tr = useT();
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
+  // 5 Dec 2026: the selected segment is a glass capsule that glides on a spring (app/liquid-glass.css).
+  const thumbId = `lg-seg-${useId()}`;
+  const still = useReducedMotion();
   const move = (i: number) => {
     const n = (i + options.length) % options.length;
     onChange(options[n].value);
@@ -380,13 +383,21 @@ export function Segmented<T extends string>({
               if (e.key === 'ArrowRight') move(i + 1);
               if (e.key === 'ArrowLeft') move(i - 1);
             }}
-            className={`flex-1 min-w-0 min-h-[40px] px-1.5 sm:px-3 rounded-xl text-[13.5px] sm:text-[14px] font-semibold whitespace-nowrap tracking-[-0.005em] flex items-center justify-center gap-1.5 transition-[background-color,color,box-shadow] duration-150 ${FOCUS} ${
-              on ? `bg-white text-[#15171c] ${pieceClass.segOn}` : 'text-[#5b606b] hover:text-[#15171c]'
+            className={`relative flex-1 min-w-0 min-h-[40px] px-1.5 sm:px-3 rounded-xl text-[13.5px] sm:text-[14px] font-semibold whitespace-nowrap tracking-[-0.005em] flex items-center justify-center gap-1.5 transition-colors duration-150 ${FOCUS} ${
+              on ? 'text-[#15171c]' : 'text-[#5b606b] hover:text-[#15171c]'
             }`}
           >
-            {tr(o.label)}
+            {on && (
+              <motion.span
+                layoutId={thumbId}
+                className="lg-seg-thumb lg-seg-thumb-gold"
+                transition={still ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 38, mass: 0.8 }}
+                aria-hidden="true"
+              />
+            )}
+            <span className="relative z-[1] min-w-0 truncate">{tr(o.label)}</span>
             {o.badge ? (
-              <span className={`min-w-[20px] h-5 px-1.5 rounded-full text-[12px] font-semibold tabular-nums flex items-center justify-center ${on ? 'bg-[#15171c] text-white' : 'bg-white text-[#15171c]'}`}>
+              <span className={`relative z-[1] min-w-[20px] h-5 px-1.5 rounded-full text-[12px] font-semibold tabular-nums flex items-center justify-center ${on ? 'bg-[#15171c] text-white' : 'bg-white text-[#15171c]'}`}>
                 {o.badge > 99 ? '99+' : o.badge}
               </span>
             ) : null}
@@ -699,7 +710,7 @@ export function Sheet({
   }, []);
   return (
     <motion.div className="absolute inset-0 z-20 flex flex-col justify-end" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <button type="button" aria-label={tr("Close")} tabIndex={-1} className="absolute inset-0 bg-[#0d0f14]/20" onClick={onClose} />
+      <button type="button" aria-label={tr("Close")} tabIndex={-1} className="lg-scrim absolute inset-0" onClick={onClose} />
       <motion.div
         ref={panel}
         role="dialog"
@@ -709,7 +720,7 @@ export function Sheet({
         initial={{ y: 48 }}
         animate={{ y: 0 }}
         exit={{ y: 48 }}
-        transition={{ duration: 0.18, ease: [0.22, 0.8, 0.24, 1] }}
+        transition={{ type: 'spring', stiffness: 460, damping: 40, mass: 0.9 }}
         className={`${materialClass} max-h-[92%] flex flex-col rounded-t-[32px] shadow-[0_-12px_40px_rgba(16,24,40,0.12)] outline-none`}
       >
         <MaterialGuilloche />
