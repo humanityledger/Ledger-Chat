@@ -5854,5 +5854,8 @@
  "{count} recorded": "{count} записано",
  "Node {node}, same rollup as this build ({pinned})": "Узел {node}, тот же роллап, что у этой сборки ({pinned})",
  "Verifier ready": "Верификатор готов",
- "Loading the verifier": "Загрузка верификатора"
+ "Loading the verifier": "Загрузка верификатора",
+ "This person does not accept group invites.": "Этот человек не принимает приглашения в группы.",
+ "This person accepts group invites only from their contacts.": "Этот человек принимает приглашения в группы только от своих контактов.",
+ "Could not check this person's group privacy. Try again.": "Не удалось проверить настройки групп этого человека. Попробуйте ещё раз."
 }

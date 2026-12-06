@@ -1,3 +1,4 @@
+import { safeRedisDel } from '@/lib/redis';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { Prisma } from '@prisma/client';
@@ -86,6 +87,12 @@ export async function POST(req: NextRequest) {
       update: updateData,
       create: { ...(updateData as Prisma.UserCreateInput), walletAddress: address },
     });
+
+    // A privacy choice about the photo or the info changes what others are served now, not in two
+    // minutes: drop the cached public profile that carries the old choice (lib/privacy/visibility.ts).
+    if (key === 'privacy_profile_photo' || key === 'privacy_bio' || key === 'privacy_group_invites') {
+      await safeRedisDel(`profile:pub:${address.toLowerCase()}`).catch(() => {});
+    }
 
     return NextResponse.json({ success: true, applied: { key, value } });
   } catch (e) {

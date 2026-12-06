@@ -5854,5 +5854,8 @@
  "{count} recorded": "{count} registrados",
  "Node {node}, same rollup as this build ({pinned})": "Nodo {node}, mismo rollup que esta versión ({pinned})",
  "Verifier ready": "Verificador listo",
- "Loading the verifier": "Cargando el verificador"
+ "Loading the verifier": "Cargando el verificador",
+ "This person does not accept group invites.": "Esta persona no acepta invitaciones a grupos.",
+ "This person accepts group invites only from their contacts.": "Esta persona solo acepta invitaciones a grupos de sus contactos.",
+ "Could not check this person's group privacy. Try again.": "No se pudo comprobar la privacidad de grupos de esta persona. Inténtalo de nuevo."
 }

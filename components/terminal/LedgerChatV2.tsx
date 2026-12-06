@@ -81,8 +81,6 @@ import { parseArticle } from '@/lib/chat/article';
 
 import { useLedgerSettings } from '@/lib/hooks/useLedgerSettings';
 import { pxeEngine } from '@/lib/wallet/SettingsEnginePXE';
-// The legacy settings panel is fetched only if it is ever opened.
-const LedgerChatSettings = dynamic(() => import('./LedgerChatSettings').then(m => ({ default: m.LedgerChatSettings })), { ssr: false });
 import { useSettingsEffect, playMessageSound, playKeyboardClick, getChatBgStyle } from '@/lib/hooks/useSettingsEffect';
 import '@/app/ledger-chat-settings.css';
 import { VirtualizedMessageList } from '@/components/chat/VirtualizedMessageList';
@@ -782,6 +780,15 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const [saveContactName, setSaveContactName] = useState('');
   const [showContactInfo, setShowContactInfo] = useState(false);
   const [showFullSettings, setShowFullSettings] = useState(false);
+  // /chat?settings=1 opens Settings: where /settings now leads (6 Dec 2026, one settings screen).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('settings') !== '1') return;
+    params.delete('settings');
+    const rest = params.toString();
+    window.history.replaceState({}, '', window.location.pathname + (rest ? `?${rest}` : '') + window.location.hash);
+    setShowFullSettings(true);
+  }, []);
 
   const loadContacts = useCallback(() => {
     if (address) {
@@ -1012,7 +1019,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
   // Telegram-style features
   const [showProfile, setShowProfile] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
   // Ledger Studio opens on its own page (/studio). The full-screen overlay it used to open in
   // could end up under the chat's own layers and showed nothing; a page cannot.
   const openStudio = useCallback((prompt?: string) => {
@@ -1486,7 +1492,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   useBackLayer(showPollCreator, () => setShowPollCreator(false), compactLayout);
   useBackLayer(showCallSettings, () => setShowCallSettings(false), compactLayout);
   useBackLayer(showE2EE, () => setShowE2EE(false), compactLayout);
-  useBackLayer(showSettings, () => setShowSettings(false), compactLayout);
   useBackLayer(showProfile, () => setShowProfile(false), compactLayout);
 
   // [ARCH-FIX] Deterministic PeerID derivation — mirrors the logic in PeerJS initialization.
@@ -8468,14 +8473,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       )}
       {/* FULL SCREEN MODALS */}
       <AnimatePresence>
-        {showSettings && (
-          <LedgerChatSettings 
-            onClose={() => setShowSettings(false)} 
-            address={effectiveAddress} 
-          />
-        )}
-        
-        
+        {/* Settings open in LedgerSettingsFull below (6 Dec 2026: the old LedgerChatSettings
+            screen, which nothing opened any more, is gone with its switches that did nothing). */}
       {showVault && (
           <LedgerChatVaultManager onClose={() => setShowVault(false)} />
         )}

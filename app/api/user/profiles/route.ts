@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma, prismaRead } from '@/lib/prisma';
 import * as redisModule from '@/lib/redis';
+import { audiencesFrom, cachedAudiences, type Audiences } from '@/lib/privacy/visibility';
+import { applyProfilePrivacy } from '@/lib/privacy/visibility-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,6 +45,8 @@ export async function POST(req: NextRequest) {
 
   try {
     const profiles: Record<string, { displayName: string | null; avatarUrl: string | null }> = {};
+    // The owner's photo choice travels in the cache beside the profile (no database read per request).
+    const known = new Map<string, Audiences>();
     const missing: string[] = [];
     const cacheKeys = addresses.map((addr) => `profile:pub:${addr}`);
     const cachedValues = await batchGetProfiles(cacheKeys);
@@ -57,6 +61,8 @@ export async function POST(req: NextRequest) {
               displayName: parsed.displayName || parsed.chatName || null,
               avatarUrl: parsed.avatarUrl || null,
             };
+            const aud = cachedAudiences(parsed.aud);
+            if (aud) known.set(addr, aud);
             return;
           }
         } catch {}
@@ -68,7 +74,7 @@ export async function POST(req: NextRequest) {
       const dbRead = prismaRead ?? prisma;
       const users = await dbRead.user.findMany({
         where: { walletAddress: { in: missing } },
-        select: { walletAddress: true, displayName: true, chatName: true, avatarUrl: true },
+        select: { walletAddress: true, displayName: true, chatName: true, avatarUrl: true, extendedSettings: true },
         take: MAX,
       });
       const toCache: Array<{ key: string; value: string; ttlSec: number }> = [];
@@ -76,16 +82,20 @@ export async function POST(req: NextRequest) {
         const a = (u.walletAddress || '').toLowerCase();
         if (!a) continue;
         profiles[a] = { displayName: u.displayName || u.chatName || null, avatarUrl: u.avatarUrl || null };
+        const aud = audiencesFrom(u.extendedSettings);
+        known.set(a, aud);
         toCache.push({
           key: `profile:pub:${a}`,
-          value: JSON.stringify({ walletAddress: a, displayName: u.displayName, chatName: u.chatName, avatarUrl: u.avatarUrl }),
+          value: JSON.stringify({ walletAddress: a, displayName: u.displayName, chatName: u.chatName, avatarUrl: u.avatarUrl, aud }),
           ttlSec: PROFILE_CACHE_TTL_S,
         });
       }
       await batchSetProfiles(toCache);
     }
 
-    return NextResponse.json({ profiles }, { headers: { 'Cache-Control': 'private, max-age=60' } });
+    // Settings → Privacy → Profile photo, for this viewer (lib/privacy/visibility.ts).
+    const visible = await applyProfilePrivacy(profiles, sessionAddress, known);
+    return NextResponse.json({ profiles: visible }, { headers: { 'Cache-Control': 'private, max-age=60' } });
   } catch {
     return NextResponse.json({ error: 'Profiles are not available right now' }, { status: 503 });
   }

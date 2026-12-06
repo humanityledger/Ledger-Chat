@@ -9,20 +9,12 @@ const ENUMS: Record<string, (v: unknown) => boolean> = {
   font_family: v => CHAT_FONTS.some(f => f.id === v) || v === 'space-mono' || v === 'satoshi',
   default_token: v => PUBLIC_TIP_TOKENS.some(t => t.symbol === v),
   text_size: v => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 4,
+  language: v => v === '' || v === 'en' || v === 'es' || v === 'de' || v === 'ru' || v === 'zh',
 };
 
 /** Long enough for a downscaled avatar data URL; the route caps the body at 50 KB anyway. */
 const MAX_AVATAR_CHARS = 48_000;
 const MAX_STRING_CHARS = 4_096;
-
-function safeRpcUrl(v: string): string | null {
-  try {
-    const u = new URL(v);
-    const local = u.hostname === 'localhost' || u.hostname === '127.0.0.1';
-    if (u.protocol === 'https:' || (u.protocol === 'http:' && local)) return v.slice(0, 512);
-  } catch {}
-  return null;
-}
 
 /**
  * Keep only known settings whose value has the same type as the default.
@@ -42,10 +34,7 @@ export function sanitizeSyncedSettings(input: unknown): Record<string, string | 
     } else if (typeof v === 'boolean') {
       out[k] = v;
     } else if (typeof v === 'string') {
-      if (k === 'custom_rpc_url') {
-        if (v === '') out[k] = '';
-        else { const ok = safeRpcUrl(v); if (ok) out[k] = ok; }
-      } else if (k === 'avatar_url') {
+      if (k === 'avatar_url') {
         if (v.length <= MAX_AVATAR_CHARS && (v === '' || v.startsWith('data:image/') || v.startsWith('https://') || (v.startsWith('/') && !v.startsWith('//')))) out[k] = v;
       } else {
         out[k] = v.slice(0, MAX_STRING_CHARS);
