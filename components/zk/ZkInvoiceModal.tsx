@@ -17,6 +17,8 @@ import {
   Calendar,
   Lock
 } from 'lucide-react';
+import { isPrivateFeeUnavailable } from '@/lib/aztec/private-fees';
+import { PublicFeeConsent } from '@/components/zk/wallet/PublicFeeConsent';
 import {
   createShieldedInvoice,
   markInvoicePaid,
@@ -175,24 +177,30 @@ export function ZkInvoiceModal({
     onClose();
   };
 
-  const handlePayInvoice = async () => {
+  // A-9: the acknowledgement of the payment that stopped because private fees were unusable.
+  const [feeAsk, setFeeAsk] = useState<{ ack: typeof ack } | null>(null);
+  const handlePayInvoice = async (publicFeePayerConfirmed: boolean = false) => {
+    if (publicFeePayerConfirmed !== true) publicFeePayerConfirmed = false; // never an event object
+    const useAck = publicFeePayerConfirmed && feeAsk ? feeAsk.ack : ack;
     if (!existingInvoice || payingRef.current || !privateRail.ok || !payeeAztec.address || !peerInboxId) return;
-    if (AZTEC_WALLET_CONFIG.network === 'mainnet' && !acked(ack)) return;
+    if (AZTEC_WALLET_CONFIG.network === 'mainnet' && !acked(useAck)) return;
     payingRef.current = true;
     setIsPaying(true);
     setPayError(null);
+    setFeeAsk(null);
     try {
       setProofStep('Making the proof on this device');
       setProvingSince(Date.now());
       // Same checks as a chat payment: pinned payee, fresh G7, acknowledgement and cap on Alpha.
       const { sendDirectPrivatePayment } = await import('@/lib/payments/direct-private');
-      const { txHash } = await sendDirectPrivatePayment({ token: tokenKey, amount: String(existingInvoice.totalAmount), dmPeerInboxId: peerInboxId, selfInboxId: selfInboxId ?? '', ack });
+      const { txHash } = await sendDirectPrivatePayment({ token: tokenKey, amount: String(existingInvoice.totalAmount), dmPeerInboxId: peerInboxId, selfInboxId: selfInboxId ?? '', ack: useAck, publicFeePayerConfirmed });
       setProofStep('Payment included on Aztec');
       settle(txHash, 'aztec');
     } catch (err: any) {
       // A failed Aztec transaction changes nothing: no funds left the wallet.
       console.error('[Invoice] private payment failed:', err?.message || err);
-      setPayError(__t("{humanError} Nothing was sent. You can try again or pay on Ethereum.", { humanError: humanError(err) }));
+      if (isPrivateFeeUnavailable(err)) setFeeAsk({ ack: useAck });
+      else setPayError(__t("{humanError} Nothing was sent. You can try again or pay on Ethereum.", { humanError: humanError(err) }));
     } finally {
       payingRef.current = false;
       setIsPaying(false);
@@ -317,7 +325,7 @@ export function ZkInvoiceModal({
                 )}
                 {AZTEC_WALLET_CONFIG.network === 'mainnet' && privateRail.ok && <AlphaRiskAck kind="payment" value={ack} onChange={setAck} disabled={isPaying} />}
                 <button
-                  onClick={handlePayInvoice}
+                  onClick={() => { void handlePayInvoice(false); }}
                   disabled={isPaying || !privateRail.ok || (AZTEC_WALLET_CONFIG.network === 'mainnet' && !acked(ack))}
                   className="w-full min-h-[44px] py-3.5 bg-[#15171c] text-white text-[14px] font-semibold rounded-2xl hover:bg-[#000000] transition flex items-center justify-center gap-2 shadow-sm disabled:opacity-40"
                 >
@@ -327,6 +335,7 @@ export function ZkInvoiceModal({
                 {AZTEC_WALLET_CONFIG.network === 'testnet' && privateRail.ok && (
                   <p className="text-[12.5px] text-gray-500">{__t("The private rail uses Aztec test network tokens, which have no value.")}</p>
                 )}
+                {feeAsk && <PublicFeeConsent busy={isPaying} onConfirm={() => { void handlePayInvoice(true); }} onCancel={() => setFeeAsk(null)} />}
                 {payError && <p role="alert" className="text-[13px] text-[#d93036]">{payError}</p>}
 
                 <button

@@ -151,3 +151,9 @@ export function feeFallbackDecision(p: {
   if (p.privateFeeReady) return 'private';
   return p.publicFeePayerConfirmed ? 'public' : 'stop';
 }
+
+/** True for the stop above, whatever realm or bundle the error crossed (checks the code, not the class). */
+export function isPrivateFeeUnavailable(e: unknown): boolean {
+  const x = e as { code?: unknown; name?: unknown } | null;
+  return !!x && (x.code === PRIVATE_FEE_UNAVAILABLE || x.name === 'PrivateFeeUnavailableError');
+}

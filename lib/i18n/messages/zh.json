@@ -5877,5 +5877,8 @@
  "Renew my Aztec credential": "续期我的 Aztec 凭证",
  "Your credential belongs to another private wallet key. Scan with ZKPassport, then come back within 15 minutes to move it here.": "你的凭证属于另一个私密钱包密钥。请用 ZKPassport 扫描，然后在 15 分钟内回来，把它移到这里。",
  "This credential was revoked. Write to support if you think it is a mistake.": "此凭证已被撤销。如果你认为有误，请联系支持团队。",
- "Your credential is already published for another private wallet key, and it cannot move: one person could then act twice in the same app. Open the private wallet you used before.": "你的凭证已为另一个私密钱包密钥发布，无法移动：否则同一个人可能在同一应用中操作两次。请打开你之前使用的私密钱包。"
+ "Your credential is already published for another private wallet key, and it cannot move: one person could then act twice in the same app. Open the private wallet you used before.": "你的凭证已为另一个私密钱包密钥发布，无法移动：否则同一个人可能在同一应用中操作两次。请打开你之前使用的私密钱包。",
+ "Private fees could not be used for this payment": "此笔付款无法使用私密手续费",
+ "Nothing was sent. If you continue, your own account pays the network fee in Fee Juice and appears on chain as the public fee payer. Nothing else about this transaction changes.": "未发送任何内容。如果继续，将由你自己的账户以 Fee Juice 支付网络手续费，并在链上显示为公开的手续费支付方。此笔交易的其他内容不变。",
+ "Pay the fee from my account": "从我的账户支付手续费"
 }

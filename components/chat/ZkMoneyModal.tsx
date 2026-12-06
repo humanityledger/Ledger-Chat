@@ -15,6 +15,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { singleFlight } from '@/lib/aztec/single-flight';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check } from 'lucide-react';
+import { isPrivateFeeUnavailable } from '@/lib/aztec/private-fees';
+import { PublicFeeConsent } from '@/components/zk/wallet/PublicFeeConsent';
 import { ZkWalletPanel } from '@/components/zk/ZkWalletPanel';
 import { getPrivateWallet, humanError, type WalletSnapshot } from '@/lib/aztec/wallet/client';
 import { AZTEC_WALLET_CONFIG, NO_PRIVATE_TOKENS_MESSAGE, networkLabel, tokenConfig, type TokenConfig, type TokenKey } from '@/lib/aztec/wallet/config';
@@ -190,7 +192,8 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
   const paused = valueMode && valueMode.mode !== 'open' ? (valueMode.unconfirmed ? VALUE_MODE_UNCONFIRMED_MESSAGE : EXITS_ONLY_MESSAGE) : null;
   // What the payment reveals and what its fee can be, before confirming (lib/payments/disclosure.ts).
   const disclosure = paymentDisclosure({ network: AZTEC_WALLET_CONFIG.network, peerName: peerName || '', fee: feeJuice ? { balance: feeJuice.balance, minForTx: feeJuice.minForTx, plan: feeJuice.plan } : undefined });
-  const blocked = !!disclosure.feeProblem || !!paused || !!recipientIssue || !!lowBalance || !payee?.address || !payee.verified || !fingerprint || !confirmedFingerprint || (ALPHA && !acked(ack));
+  const blockedFor = (a: typeof ack) => !!disclosure.feeProblem || !!paused || !!recipientIssue || !!lowBalance || !payee?.address || !payee.verified || !fingerprint || !confirmedFingerprint || (ALPHA && !acked(a));
+  const blocked = blockedFor(ack);
   // Why the button is off, in one sentence, with the action that fixes it when there is one.
   const blocker = payBlocker({
     who: peerName || 'This person',
@@ -203,18 +206,25 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
     acked: acked(ack),
   });
   const once = useRef(singleFlight()).current; // 4.19: a double tap never pays twice
-  const send = () => once(async () => {
-    if (busy || blocked) return;
+  // A-9: the acknowledgement of the payment that stopped because private fees were unusable, kept so
+  // the same payment can be sent again once the person confirms paying the fee from their account.
+  const [feeAsk, setFeeAsk] = useState<{ ack: typeof ack } | null>(null);
+  const send = (publicFeePayerConfirmed = false) => once(async () => {
+    if (publicFeePayerConfirmed !== true) publicFeePayerConfirmed = false; // never an event object
+    const useAck = publicFeePayerConfirmed && feeAsk ? feeAsk.ack : ack;
+    if (busy || blockedFor(useAck)) return;
     setBusy(true);
     setError(null);
+    setFeeAsk(null);
     setStartedAt(Date.now());
     try {
       const { sendDirectPrivatePayment } = await import('@/lib/payments/direct-private');
-      const { txHash } = await sendDirectPrivatePayment({ token, amount, dmPeerInboxId, selfInboxId, ack });
+      const { txHash } = await sendDirectPrivatePayment({ token, amount, dmPeerInboxId, selfInboxId, ack: useAck, publicFeePayerConfirmed });
       onPaid(txHash, token);
       onClose();
     } catch (e) {
-      setError(tr("{humanError} Nothing was sent unless your wallet activity shows the transaction.", { humanError: humanError(e) }));
+      if (isPrivateFeeUnavailable(e)) setFeeAsk({ ack: useAck });
+      else setError(tr("{humanError} Nothing was sent unless your wallet activity shows the transaction.", { humanError: humanError(e) }));
     } finally {
       setBusy(false);
       setAck(NO_ACK);
@@ -308,9 +318,10 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
       {blocker && !busy && saysBlocker(blocker) && (
         <p role="status" data-testid="pay-blocker" data-kind={blocker.kind} className="text-[13px] text-[#4a505c] leading-snug">{tr(blocker.text, blocker.vars)}</p>
       )}
-      <button type="button" className="w-full min-h-[44px] rounded-full bg-[#15171c] lg-ink text-white text-[14.5px] font-semibold disabled:opacity-50" disabled={busy || blocked || !amount} onClick={send}>
+      <button type="button" className="w-full min-h-[44px] rounded-full bg-[#15171c] lg-ink text-white text-[14.5px] font-semibold disabled:opacity-50" disabled={busy || blocked || !amount} onClick={() => { void send(false); }}>
         {busy ? tr("Proving on this device…") : tr("Send privately")}
       </button>
+      {feeAsk && <PublicFeeConsent busy={busy} onConfirm={() => { void send(true); }} onCancel={() => setFeeAsk(null)} />}
       {error && <p className="text-[13px] text-[#7a2e12] bg-[#fdf0eb] border border-[#f5d3c4] rounded-xl px-3 py-2" role="alert">{error}</p>}
       <button type="button" className="w-full min-h-[44px] text-[13.5px] text-[#4a505c]" disabled={busy} onClick={onClose}>{tr("Cancel")}</button>
     </div>
