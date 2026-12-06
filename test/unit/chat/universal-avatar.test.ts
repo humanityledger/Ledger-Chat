@@ -13,7 +13,6 @@ describe('one avatar everywhere', () => {
       'components/chat/LedgerChatCallHistory.tsx', 'components/chat/LedgerChatProfile.tsx', 'components/chat/ContactInfoPanel.tsx',
       'components/chat/LedgerSettingsFull.tsx', 'components/chat/call/CallScreens.tsx', 'components/communities/CommunityReader.tsx',
       'components/zk/wallet/WalletUI.tsx', 'components/chat/LedgerChatUserSearch.tsx', 'components/chat/ContactRequestsPanel.tsx',
-      'components/terminal/LedgerChatSettings.tsx',
     ]) expect(read(f)).toMatch(/<UserAvatar /);
     // No more initials-on-a-colour for a wallet address in these screens.
     expect(read('components/chat/LedgerSettingsFull.tsx')).not.toMatch(/myAddress\.slice\(2, 4\)\.toUpperCase\(\)/);

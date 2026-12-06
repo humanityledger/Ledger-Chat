@@ -35,7 +35,9 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
 
   const isValidEthAddress = (addr: string) => /^0x[a-fA-F0-9]{40}$/.test(addr);
 
-  const handleAddMember = useCallback(() => {
+  const [checking, setChecking] = useState(false);
+
+  const handleAddMember = useCallback(async () => {
     const addr = memberInput.trim().toLowerCase();
     if (!isValidEthAddress(addr) && !isValidEthAddress(memberInput.trim())) {
       toast.error(t("Invalid Ethereum address format."));
@@ -53,9 +55,31 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
       toast.error(t("Maximum group size is 100 members."));
       return;
     }
+    // Settings → Privacy → Groups of that person: Everybody, My contacts or Nobody (6 Dec 2026).
+    // The server answers for this caller only (app/api/user/privacy/invite).
+    setChecking(true);
+    try {
+      const r = await fetch(`/api/user/privacy/invite?address=${encodeURIComponent(addr)}`, { credentials: 'include', cache: 'no-store' });
+      if (r.ok) {
+        const j = await r.json();
+        if (j?.allowed === false) {
+          toast.error(j.audience === 'nobody' ? t("This person does not accept group invites.") : t("This person accepts group invites only from their contacts."));
+          return;
+        }
+      } else {
+        // Unknown means no: never add someone whose choice could not be read.
+        toast.error(t("Could not check this person's group privacy. Try again."));
+        return;
+      }
+    } catch {
+      toast.error(t("Could not check this person's group privacy. Try again."));
+      return;
+    } finally {
+      setChecking(false);
+    }
     setMembers(prev => [...prev, memberInput.trim()]);
     setMemberInput('');
-  }, [memberInput, members, myAddress]);
+  }, [memberInput, members, myAddress, t]);
 
   const handleRemoveMember = (addr: string) => {
     setMembers(prev => prev.filter(m => m !== addr));
@@ -236,13 +260,15 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
                       placeholder="0x..."
                       value={memberInput}
                       onChange={e => setMemberInput(e.target.value)}
-                      onKeyDown={e => e.key === 'Enter' && handleAddMember()}
+                      onKeyDown={e => { if (e.key === 'Enter' && !checking) void handleAddMember(); }}
                       className="flex-1 px-4 py-3.5 bg-white rounded-2xl border border-black/[0.08] text-[13px] tabular-nums text-[#15171c] outline-none focus:ring-2 focus:ring-black/20 transition-all placeholder:text-[#c0c5cf]"
                     />
                     <button
                       type="button"
                       onClick={handleAddMember}
-                      className="px-5 py-3 bg-[#15171c] lg-ink text-white text-[13px] font-semibold rounded-2xl hover:bg-black transition-colors shrink-0"
+                      disabled={checking}
+                      aria-busy={checking || undefined}
+                      className="px-5 py-3 bg-[#15171c] lg-ink text-white text-[13px] font-semibold rounded-2xl hover:bg-black transition-colors shrink-0 disabled:opacity-60"
                     >
                       {t("Add")}
                     </button>

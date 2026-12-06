@@ -19,7 +19,7 @@ const SOUND_CACHE: Record<string, HTMLAudioElement> = {};
 // rest stay in the encrypted settings sync and never leave as plain values.
 const SERVER_SETTING_KEYS = new Set<string>([
   'privacy_last_seen', 'privacy_profile_photo', 'privacy_bio', 'privacy_group_invites',
-  'show_read_receipts', 'language', 'theme', 'currency', 'allow_analytics', 'stealthy_mode',
+  'show_read_receipts', 'currency', 'stealthy_mode',
 ]);
 
 function getAudio(src: string): HTMLAudioElement {
@@ -43,8 +43,6 @@ export function useSettingsEffect(
     (window as any).__ledger_bubble_style = s.bubble_style || 'default';
     (window as any).__ledger_notification_sound = s.notification_sound;
     (window as any).__ledger_tone_translator = s.tone_translator;
-    (window as any).__ledger_ghost_reply = s.ghost_auto_reply;
-    (window as any).__ledger_ghost_reply_text = s.ghost_auto_reply_text || 'I am unavailable right now.';
     (window as any).__ledger_mechanical_keyboard = s.mechanical_keyboard;
   }, [settings]);
 
@@ -105,12 +103,9 @@ export function useSettingsEffect(
       );
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // LANGUAGE — set html lang attribute
-    // ─────────────────────────────────────────────────────────────
-    if (!prev || prev.language !== settings.language) {
-      document.documentElement.lang = settings.language || 'en';
-    }
+    // LANGUAGE: <html lang> is set by the root layout from the locale the page is rendered in
+    // (app/layout.tsx). It used to be overwritten here with the setting, whose default was 'en',
+    // so a screen reader read a Spanish chat with English pronunciation (6 Dec 2026).
 
     // ─────────────────────────────────────────────────────────────
     // NOTIFICATION SOUND — play toggle-on sound on change
@@ -142,25 +137,6 @@ export function useSettingsEffect(
     }
 
     // ─────────────────────────────────────────────────────────────
-    // MEV PROTECTION — store for transaction layer
-    // ─────────────────────────────────────────────────────────────
-    if (!prev || prev.mev_protection !== settings.mev_protection) {
-      localStorage.setItem('ledger_mev_protection', String(settings.mev_protection));
-      (window as any).__ledger_mev_protection = settings.mev_protection;
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // CUSTOM RPC URL — store for chain interactions
-    // ─────────────────────────────────────────────────────────────
-    if (!prev || prev.custom_rpc_url !== settings.custom_rpc_url) {
-      if (settings.custom_rpc_url) {
-        localStorage.setItem('ledger_custom_rpc', settings.custom_rpc_url);
-      } else {
-        localStorage.removeItem('ledger_custom_rpc');
-      }
-    }
-
-    // ─────────────────────────────────────────────────────────────
     // AUTO-DELETE TIMER — store for message pruning logic
     // ─────────────────────────────────────────────────────────────
     if (!prev || prev.auto_delete_timer !== settings.auto_delete_timer) {
@@ -173,13 +149,6 @@ export function useSettingsEffect(
     if (!prev || prev.burn_on_read !== settings.burn_on_read) {
       localStorage.setItem('ledger_burn_on_read', String(settings.burn_on_read));
       localStorage.setItem('ledger_burn_seconds', String(settings.burn_on_read_seconds || 10));
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // ONION HOPS — store for P2P routing layer
-    // ─────────────────────────────────────────────────────────────
-    if (!prev || prev.onion_hops !== settings.onion_hops) {
-      localStorage.setItem('ledger_onion_hops', String(settings.onion_hops));
     }
 
     // ─────────────────────────────────────────────────────────────

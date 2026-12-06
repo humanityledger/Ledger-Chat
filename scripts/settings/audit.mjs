@@ -39,8 +39,6 @@ export const PLUMBING = new Set([
 /** Settings screens. `opener` is a pattern that must exist somewhere for the screen to be reachable. */
 export const SURFACES = {
   'components/chat/LedgerSettingsFull.tsx': { name: 'Settings (chat)', opener: /setShowFullSettings\(true\)/ },
-  'components/terminal/LedgerChatSettings.tsx': { name: 'Old chat settings', opener: /setShowSettings\(true\)/ },
-  'components/terminal/TerminalSettingsPanel.tsx': { name: '/settings and the global modal', opener: /<TerminalSettingsPanel\b/ },
   'components/zk/ZkSettingsPanel.tsx': { name: 'Private wallet settings', opener: /<ZkSettingsPanel\b/ },
   'components/studio/StudioSettings.tsx': { name: 'Studio settings', opener: /<StudioSettings\b/ },
   'components/studio/code/CodeSettings.tsx': { name: 'Studio code settings', opener: /<CodeSettings\b/ },

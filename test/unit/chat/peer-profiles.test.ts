@@ -100,10 +100,10 @@ describe('peer profiles', () => {
     expect(ua).toMatch(/subscribePeerProfile\(addr, sync\)/);
     expect(ua).toMatch(/requestPeerProfile\(addr\)/);
     expect(ua).not.toMatch(/api\/user\/search/);
-    const settings = readFileSync('components/terminal/LedgerChatSettings.tsx', 'utf8');
-    const edit = settings.slice(settings.indexOf('const handleAvatarChange'), settings.indexOf('const handleSave'));
-    expect(edit).toMatch(/downscaleAvatar\(file\)/);
-    expect(edit).toMatch(/pushPublicProfile\(/);
+    // The settings screen (the old LedgerChatSettings went on 6 Dec 2026; LedgerSettingsFull does the same).
+    const settings = readFileSync('components/chat/LedgerSettingsFull.tsx', 'utf8');
+    expect(settings).toMatch(/const handleAvatarChange[\s\S]{0,600}downscaleAvatar\(file\)/);
+    expect(settings).toMatch(/const publishProfile = useCallback\(async [\s\S]{0,200}pushPublicProfile\(myAddress, patch\)/);
   });
 
   it('the batch route needs a session and checks its input', async () => {
