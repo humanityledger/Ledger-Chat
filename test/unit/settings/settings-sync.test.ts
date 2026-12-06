@@ -11,7 +11,7 @@ const read = (p: string) => readFileSync(path.join(root, p), 'utf8');
 /** Every key the settings screens write with updateSetting/updateBatch. */
 function keysWrittenByUi(): string[] {
   const dir = 'components/chat/settings';
-  const files = ['components/chat/LedgerSettingsFull.tsx', 'components/terminal/LedgerChatSettings.tsx',
+  const files = ['components/chat/LedgerSettingsFull.tsx',
     ...readdirSync(path.join(root, dir)).filter(f => f.endsWith('.tsx')).map(f => `${dir}/${f}`)];
   const keys = new Set<string>();
   for (const f of files) {
@@ -45,10 +45,15 @@ describe('settings: every switch is wired end to end', () => {
     expect(sanitizeSyncedSettings(['default_token'])).toEqual({});
   });
 
-  it('keeps https and local RPC URLs and clears to empty', () => {
-    expect(sanitizeSyncedSettings({ custom_rpc_url: 'https://eth.example.org' }).custom_rpc_url).toBe('https://eth.example.org');
-    expect(sanitizeSyncedSettings({ custom_rpc_url: 'http://localhost:8545' }).custom_rpc_url).toBe('http://localhost:8545');
-    expect(sanitizeSyncedSettings({ custom_rpc_url: '' }).custom_rpc_url).toBe('');
+  it('retired settings no longer travel (6 Dec 2026: nothing read them)', () => {
+    expect(sanitizeSyncedSettings({ custom_rpc_url: 'https://eth.example.org', onion_hops: 3, tor_routing: true, theme: 'brutalist' })).toEqual({});
+  });
+
+  it('language is one the app ships, or empty for never chosen', () => {
+    expect(DEFAULT_PXE_SETTINGS.language).toBe('');
+    expect(sanitizeSyncedSettings({ language: 'es' })).toEqual({ language: 'es' });
+    expect(sanitizeSyncedSettings({ language: '' })).toEqual({ language: '' });
+    expect(sanitizeSyncedSettings({ language: 'fr' })).toEqual({});
   });
 });
 

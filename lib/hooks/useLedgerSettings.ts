@@ -1,8 +1,8 @@
 'use client';
 /**
  * Subscribes a component to the settings engine (lib/wallet/SettingsEnginePXE.ts).
- * Lives here, not in the old components/terminal/LedgerChatSettings.tsx, so the
- * settings screen and the chat never pull that legacy UI into their bundles.
+ * Lives here, outside any screen, so the settings screen and the chat share it without
+ * pulling each other into their bundles (the old LedgerChatSettings screen is gone, 6 Dec 2026).
  */
 import { useEffect, useState } from 'react';
 import { pxeEngine, DEFAULT_PXE_SETTINGS, type LedgerProtocolSettings } from '@/lib/wallet/SettingsEnginePXE';
