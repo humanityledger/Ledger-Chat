@@ -111,3 +111,43 @@ export function privateFeeChoice(p: {
 export function maxFeeOf(g: { daGas: bigint; l2Gas: bigint }, perGas: { feePerDaGas: bigint; feePerL2Gas: bigint }, teardown = { daGas: 0n, l2Gas: 0n }): bigint {
   return (g.daGas + teardown.daGas) * perGas.feePerDaGas + (g.l2Gas + teardown.l2Gas) * perGas.feePerL2Gas;
 }
+
+/* ---------------------------------------------------------------- PRIVATE-FEE-FALLBACK (A-9) */
+
+export const PRIVATE_FEE_UNAVAILABLE = 'PRIVATE_FEE_UNAVAILABLE';
+export const PRIVATE_FEE_UNAVAILABLE_MESSAGE =
+  'Private fees are on, but this payment cannot pay its fee privately. Nothing was sent. To send it anyway, confirm that your own account pays the fee in Fee Juice and appears on chain as the public fee payer.';
+/** How long a confirmation to pay as the public fee payer lasts: one payment, started right after it. */
+export const PUBLIC_FEE_CONSENT_MS = 120_000;
+
+/** Thrown before any proof when private fees are on and cannot be used, and nobody confirmed the public fee payer. */
+export class PrivateFeeUnavailableError extends Error {
+  readonly code = PRIVATE_FEE_UNAVAILABLE;
+  /** Why private fees could not be used (kept for the activity log; never shown as the reason to pay publicly). */
+  readonly why: string;
+  constructor(why: string) {
+    super(PRIVATE_FEE_UNAVAILABLE_MESSAGE);
+    this.name = 'PrivateFeeUnavailableError';
+    this.why = why;
+  }
+}
+
+/**
+ * PRIVATE-FEE-FALLBACK: who pays the network fee of the next transaction.
+ *   - The build does not offer private fees: the account's own Fee Juice, as disclosed before every
+ *     payment (FEE-PAYER).
+ *   - Private fees are offered and usable for this transaction: the shared PrivateFPC.
+ *   - Private fees are offered but unusable (the contract did not load, the node runs another
+ *     version, no private Fee Juice covers the fee, an estimate failed): the account's own Fee Juice
+ *     only if the person confirmed it for this payment; otherwise stop before any proof. A
+ *     configuration failure never turns into a public fee payer with only a console warning.
+ */
+export function feeFallbackDecision(p: {
+  privateFeesOffered: boolean;
+  privateFeeReady: boolean;
+  publicFeePayerConfirmed: boolean;
+}): 'private' | 'public' | 'stop' {
+  if (!p.privateFeesOffered) return 'public';
+  if (p.privateFeeReady) return 'private';
+  return p.publicFeePayerConfirmed ? 'public' : 'stop';
+}
