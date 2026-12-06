@@ -50,7 +50,7 @@ import { AddThisDevice } from "@/components/connect/AddThisDevice";
 import { PhoneLinkScreen } from "@/components/link/PhoneLinkScreen";
 import { inviteFrom } from "@/lib/g8/deviceKey";
 
-import { saveLocalIdentity, takePendingIdentity } from "@/lib/personhood/identity-local";
+import { pendingShortName, saveLocalIdentity, takePendingIdentity } from "@/lib/personhood/identity-local";
 import { humanGateEnabled } from "@/lib/g8/humanGateClient";
 import { HumanGateCard } from "@/components/connect/HumanGateCard";
 
@@ -1013,7 +1013,7 @@ export default function ConnectPage() {
   }, [loadPasskeyMods]);
 
   /** The passkey gave the account root: sign in, claim the ZKPassport identity, enter. */
-  const finishSignIn = useCallback(async (prf: Uint8Array, afterSession?: () => Promise<void>): Promise<boolean> => {
+  const finishSignIn = useCallback(async (prf: Uint8Array, afterSession?: () => Promise<void>, credentialId?: string): Promise<boolean> => {
     const { g8 } = await loadPasskeyMods();
     const account = await g8.accountFromPrf(prf);
     const res = await g8.siweWithAccount(account, {
@@ -1033,6 +1033,9 @@ export default function ConnectPage() {
       sessionStorage.setItem("system_wallet_addr", res.address);
       localStorage.setItem("system_wallet_addr", res.address);
       g8.markPasskeySession(res.address);
+      // Which passkey opens this account here: later signatures (chat, private wallet) ask for it alone,
+      // so on a phone two people share, the other person's passkey is never offered (6 Dec 2026).
+      if (credentialId) g8.rememberPasskeyCredential(res.address, credentialId);
       clearDisconnectGuard();
     } catch { /* storage unavailable */ }
     if (afterSession) await afterSession().catch(() => {});
@@ -1076,20 +1079,25 @@ export default function ConnectPage() {
       if (!api || pkAvailable.current === false) { toast.error(t("This browser cannot use passkeys here. Use a wallet instead.")); return; }
       const rpId = pk.passkeyRpId(window.location.hostname);
       let prf: Uint8Array;
+      let credentialId = "";
       if (pendingCred.current) {
-        prf = await g8.unlockPasskeyAccount(api, rpId, [pendingCred.current]);
+        ({ root: prf, credentialId } = await g8.unlockPasskeyAccountWithId(api, rpId, [pendingCred.current]));
         pendingCred.current = null;
         setSecondTouch(false);
       } else if (mode === "create") {
-        const c = await g8.createPasskeyCredential(api, rpId, "Ledger Chat");
+        // Named after the person ("Ledger Chat · Ana G."): two people on one phone tell their passkeys apart.
+        const c = await g8.createPasskeyCredential(api, rpId, g8.passkeyLabelFor(pendingShortName()));
         if (!c.prf) {
           pendingCred.current = c.rawId;
           setSecondTouch(true);
           return;
         }
         prf = c.prf;
+        credentialId = c.credentialId;
       } else {
-        prf = await g8.unlockPasskeyAccount(api, rpId);
+        // A returning person whose passkey is known on this device: only that passkey is offered.
+        const want = expectedAccount.current;
+        ({ root: prf, credentialId } = await g8.unlockPasskeyAccountWithId(api, rpId, want ? g8.knownPasskeysFor(want) : undefined));
       }
       // A returning person: the passkey must open the account this person already has. Another
       // passkey of this site would open a second, empty account; add this device instead.
@@ -1098,10 +1106,14 @@ export default function ConnectPage() {
         setNoPasskeyHere(true);
         return;
       }
-      await finishSignIn(prf);
+      await finishSignIn(prf, undefined, credentialId || undefined);
     } catch (e: unknown) {
       const m = String((e as { message?: string; name?: string })?.name || (e as { message?: string })?.message || "");
       const msg = String((e as { message?: string })?.message || "");
+      // A remembered passkey that did not answer (deleted from the keychain): the next try offers them all.
+      if (mode === "signin" && expectedAccount.current && !pendingCred.current) {
+        try { (pkMods.current?.g8 ?? (await loadPasskeyMods()).g8).forgetPasskeyCredentials(expectedAccount.current); } catch { /* storage unavailable */ }
+      }
       if (mode === "signin" && !pendingCred.current && /NotAllowed|Abort|CANCELLED|NO_PRF/.test(m + " " + msg)) {
         // No passkey of this account on this device (or Face ID closed): offer to add the device.
         setNoPasskeyHere(true);

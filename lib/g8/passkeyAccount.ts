@@ -18,7 +18,8 @@
 import { privateKeyToAccount, type PrivateKeyAccount } from 'viem/accounts';
 import { FR_MODULUS } from '@/lib/g8/constants';
 import type { WebAuthnApi } from '@/lib/aztec/wallet/passkey';
-import { b64u, isDeviceRecord, localDeviceRecord, saveLocalDeviceRecord, unwrapRoot, type DeviceRecord } from '@/lib/g8/deviceKey';
+import { b64u, fromB64u, isDeviceRecord, localDeviceRecord, saveLocalDeviceRecord, unwrapRoot, type DeviceRecord } from '@/lib/g8/deviceKey';
+import { forgetPasskeyCredentials, passkeyCredentialsFor, rememberPasskeyCredential } from '@/lib/g8/passkeySession';
 
 export const PASSKEY_ACCOUNT_SCHEME = 'hl/g8/passkey-account/v1';
 const SECP256K1_N = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
@@ -154,13 +155,56 @@ async function deviceRecordFor(credentialId: string): Promise<DeviceRecord | nul
  * for a passkey added on this device to an account created on another one, the root it wraps.
  */
 export async function unlockPasskeyAccount(api: WebAuthnApi, rpId: string, only?: ArrayBuffer[]): Promise<Uint8Array> {
+  return (await unlockPasskeyAccountWithId(api, rpId, only)).root;
+}
+
+/** unlockPasskeyAccount, with the id of the passkey that answered (to remember which passkey opens which account). */
+export async function unlockPasskeyAccountWithId(api: WebAuthnApi, rpId: string, only?: ArrayBuffer[]): Promise<{ root: Uint8Array; credentialId: string }> {
   const { prf, credentialId } = await unlockPasskeyPrf(api, rpId, only);
   const rec = await deviceRecordFor(credentialId);
-  if (!rec) return prf;
+  if (!rec) return { root: prf, credentialId };
   let root: Uint8Array;
   try { root = await unwrapRoot(prf, rec); } catch { throw new Error('DEVICE_RECORD'); }
   if ((await accountFromPrf(root)).address.toLowerCase() !== rec.wallet) throw new Error('DEVICE_RECORD');
-  return root;
+  return { root, credentialId };
+}
+
+/** The remembered passkeys of this account on this device, as WebAuthn allowCredentials ids, or undefined. */
+export function knownPasskeysFor(address: string | null | undefined): ArrayBuffer[] | undefined {
+  const ids = passkeyCredentialsFor(address);
+  if (!ids.length) return undefined;
+  try { return ids.map((id) => buf(fromB64u(id))); } catch { return undefined; }
+}
+
+/**
+ * The root of this account, from its own passkey (6 Dec 2026). With the passkey that opened the account
+ * remembered on this device, only that one is asked for: on a phone shared by two people the other
+ * person's passkey is never offered. Without one, any passkey of the site is offered (as before) and the
+ * one that opens this account is remembered. A remembered passkey that no longer answers (deleted from
+ * the keychain) is forgotten, so the next tap offers the full list instead of failing again.
+ */
+export async function unlockPasskeyFor(api: WebAuthnApi, rpId: string, address: string): Promise<Uint8Array> {
+  const want = address.toLowerCase();
+  const only = knownPasskeysFor(want);
+  let got: { root: Uint8Array; credentialId: string };
+  try {
+    got = await unlockPasskeyAccountWithId(api, rpId, only);
+  } catch (e) {
+    if (only) forgetPasskeyCredentials(want);
+    throw e;
+  }
+  if ((await accountFromPrf(got.root)).address.toLowerCase() !== want) {
+    got.root.fill(0);
+    throw new Error('That passkey belongs to a different Ledger Chat account.');
+  }
+  rememberPasskeyCredential(want, got.credentialId);
+  return got.root;
+}
+
+/** The name the phone shows in its passkey list: "Ledger Chat · Ana G." tells two people's passkeys apart. */
+export function passkeyLabelFor(name: string | null | undefined): string {
+  const n = String(name ?? '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  return n ? `Ledger Chat · ${n}` : 'Ledger Chat';
 }
 
 export interface SiweDeps {
@@ -200,7 +244,7 @@ export function xmtpSignerFor(account: PrivateKeyAccount) {
 
 /* ── session marker: which wallet signs with a passkey (no key, only the address) ── */
 // In lib/g8/passkeySession.ts (no dependencies), re-exported here for existing callers.
-export { markPasskeySession, hasPasskeySession, isPasskeySession, activePasskeyAccount, isFundingWallet } from './passkeySession';
+export { markPasskeySession, hasPasskeySession, isPasskeySession, activePasskeyAccount, isFundingWallet, rememberPasskeyCredential, passkeyCredentialsFor, forgetPasskeyCredentials } from './passkeySession';
 
 /** Signs one message for a passkey session: one biometric check, key derived, used, dropped. */
 /**
@@ -216,8 +260,7 @@ export async function signTypedDataWithPasskey(
   const { browserWebAuthn, passkeyRpId } = await import('@/lib/aztec/wallet/passkey');
   const api = browserWebAuthn();
   if (!api) throw new Error('This browser cannot use passkeys here.');
-  const account = await accountFromPrf(await unlockPasskeyAccount(api, passkeyRpId(window.location.hostname)));
-  if (account.address.toLowerCase() !== address.toLowerCase()) throw new Error('That passkey belongs to a different Ledger Chat account.');
+  const account = await accountFromPrf(await unlockPasskeyFor(api, passkeyRpId(window.location.hostname), address));
   return account.signTypedData({ domain: td.domain, types: td.types, primaryType: td.primaryType, message: td.message } as any);
 }
 
@@ -225,7 +268,6 @@ export async function signWithPasskey(address: string, message: string | Uint8Ar
   const { browserWebAuthn, passkeyRpId } = await import('@/lib/aztec/wallet/passkey');
   const api = browserWebAuthn();
   if (!api) throw new Error('This browser cannot use passkeys here.');
-  const account = await accountFromPrf(await unlockPasskeyAccount(api, passkeyRpId(window.location.hostname)));
-  if (account.address.toLowerCase() !== address.toLowerCase()) throw new Error('That passkey belongs to a different Ledger Chat account.');
+  const account = await accountFromPrf(await unlockPasskeyFor(api, passkeyRpId(window.location.hostname), address));
   return account.signMessage({ message: typeof message === 'string' ? message : { raw: message } });
 }

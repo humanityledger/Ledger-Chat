@@ -5,7 +5,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useWalletStore } from '@/lib/store/wallet-store';
 import { getAddress } from 'viem';
 import { getSelfLink } from '@/lib/link/channel';
-import { isFundingWallet } from '@/lib/g8/passkeySession';
+import { activePasskeyAccount, isFundingWallet } from '@/lib/g8/passkeySession';
 
 /**
  * [Cryptographic HANDSHAKE] Account Bridge — Hardware-Bound Persistence Edition
@@ -94,6 +94,10 @@ export function useSystemAccount() {
     const wagmiAccount = useAccount();
     const storeAddress = useWalletStore(s => s.address);
     const storePrivateKey = useWalletStore(s => s.privateKey);
+    // A passkey account signed in now (ZKPassport + Face ID) that is not the local wallet kept on this
+    // device: the local wallet belongs to someone else who used this phone before and signed out.
+    const passkeyAccountNow = typeof window !== 'undefined' ? activePasskeyAccount() : null;
+    const otherAccountsWallet = !!passkeyAccountNow && !!storeAddress && storeAddress.toLowerCase() !== passkeyAccountNow;
     const storePasswordHash = useWalletStore(s => s.passwordHash);
     const storeEncryptedVault = useWalletStore(s => s.encryptedVault);
     const autoUnlockVault = useWalletStore(s => s.autoUnlockVault);
@@ -152,7 +156,9 @@ export function useSystemAccount() {
             }
 
             // === Step 1: Hardware-Bound Auto-Unlock (Revolut-style) ===
-            if (!autoUnlockRan.current && storePasswordHash && storeEncryptedVault && !storePrivateKey) {
+            // Not over another person's passkey session: on a phone two people share, the first one's
+            // local wallet must not open (and become "the account") while the second one is signed in.
+            if (!autoUnlockRan.current && storePasswordHash && storeEncryptedVault && !storePrivateKey && !otherAccountsWallet) {
                 autoUnlockRan.current = true;
                 try {
                     const unlocked = await autoUnlockVault();
@@ -327,7 +333,8 @@ export function useSystemAccount() {
     //  Priority 2: Local system wallet (privateKey live in memory) 
     // Only reached when there is NO active external wallet connection.
     // This fires after autoUnlockVault() succeeds — zero user friction.
-    if (storeAddress && storePrivateKey) {
+    // Never another person's wallet over the passkey account signed in now (6 Dec 2026, shared phone).
+    if (storeAddress && storePrivateKey && !otherAccountsWallet) {
         return {
             address: storeAddress as `0x${string}`,
             isConnected: true,
@@ -350,7 +357,7 @@ export function useSystemAccount() {
     // privateKey is not in memory — read-only portfolio display until auto-unlock completes.
     // Only reached when there is NO active external Wagmi/WalletConnect connection.
 
-    const sessionRestoredAddr = sessionAddress || storeAddress;
+    const sessionRestoredAddr = sessionAddress || (otherAccountsWallet ? null : storeAddress);
     if (sessionRestoredAddr && isSessionUnlocked) {
         return {
             address: sessionRestoredAddr as `0x${string}`,

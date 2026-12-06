@@ -132,11 +132,11 @@ export function DeviceKeyApprover({ wallet }: { wallet?: string | null }) {
       ]);
       const api = browserWebAuthn();
       if (!api) throw new Error(tr('This browser cannot use passkeys here.'));
-      const root = await g8.unlockPasskeyAccount(api, passkeyRpId(window.location.hostname));
-      if ((await g8.accountFromPrf(root)).address.toLowerCase() !== me) {
-        root.fill(0);
-        throw new Error(tr('That passkey belongs to a different Ledger Chat account.'));
-      }
+      // Only this account's own passkey is asked for when this device knows it (a phone two people share).
+      const root = await g8.unlockPasskeyFor(api, passkeyRpId(window.location.hostname), me).catch((e: unknown) => {
+        if (/different Ledger Chat account/.test(String((e as Error)?.message || ''))) throw new Error(tr('That passkey belongs to a different Ledger Chat account.'));
+        throw e;
+      });
       const card = await loadLocalIdentity(me).catch(() => null);
       const extra = card ? new TextEncoder().encode(JSON.stringify({
         firstname: card.firstname, lastname: card.lastname, birthdate: card.birthdate, nationality: card.nationality, verifiedAt: card.verifiedAt,
