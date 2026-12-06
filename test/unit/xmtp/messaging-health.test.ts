@@ -53,6 +53,57 @@ describe('Messaging status: what this device can check by itself (2 Dec 2026)', 
     expect(text).not.toMatch(/0x[0-9a-f]{8,}/i);
     expect(text).not.toMatch(/abcdef1234567890|i-1|i-2/);
   });
+  it('sync stuck but the network answers without this client: messaging here is stuck, Restart offered', async () => {
+    const asked: string[][] = [];
+    const r = await runMessagingHealth(deps({
+      selfAddress: A(9),
+      canMessage: async (a) => { asked.push(a); return new Map(a.map((x) => [x.toLowerCase(), true])); },
+    }, { conversations: { sync: () => new Promise(() => {}) } }));
+    const net = r.checks.find((c) => c.key === 'network')!;
+    expect(net.verdict).toBe('fail');
+    expect(net.action).toBe('restart');
+    expect(net.text).toMatch(/answers, but messaging on this device is stuck/);
+    expect(asked[0]).toEqual([A(9)]); // the probe asks only for the person's own address
+    expect(r.checks.find((c) => c.key === 'contacts')?.verdict).toBe('ok'); // contacts still checked
+  });
+  it('sync and the probe both silent: the network is out of reach from here, contacts not waited for again', async () => {
+    let contactCalls = 0;
+    const t0 = Date.now();
+    const r = await runMessagingHealth(deps({
+      selfAddress: A(9),
+      contacts: async () => { contactCalls++; return [A(1)]; },
+      canMessage: () => new Promise(() => {}),
+    }, { conversations: { sync: () => new Promise(() => {}) } }));
+    const net = r.checks.find((c) => c.key === 'network')!;
+    expect(net.text).toMatch(/cannot be reached from this device: it did not answer within \{seconds\} s/);
+    expect(net.action).toBeUndefined();
+    expect(r.checks.some((c) => c.key === 'contacts')).toBe(false);
+    expect(contactCalls).toBe(0);
+    expect(Date.now() - t0).toBeLessThan(5 * 200 + 500); // devices, sync, probe: no extra waits
+  });
+  it('a sync that fails says why (redacted), instead of blaming a timeout', async () => {
+    const r = await runMessagingHealth(deps({}, { conversations: { sync: async () => { throw new Error('Database is locked by 0x' + 'ab'.repeat(20)); } } }));
+    const net = r.checks.find((c) => c.key === 'network')!;
+    expect(net.text).toBe('Syncing with the XMTP network failed on this device: {reason}');
+    expect(String(net.vars?.reason)).toMatch(/Database is locked/);
+    expect(String(net.vars?.reason)).not.toMatch(/abab/);
+    expect(net.action).toBe('restart');
+  });
+  it('two clients open in this tab: says so first and offers Restart', async () => {
+    const r = await runMessagingHealth(deps({ openClients: 2 }));
+    expect(r.summary.key).toBe('client');
+    expect(r.summary.verdict).toBe('fail');
+    expect(r.summary.action).toBe('restart');
+    expect(r.accountCode).toBe('ABCDEF12');
+  });
+  it('the panel passes the own address and the open-client count, and offers Restart messaging', () => {
+    const panel = read('components/chat/settings/MessagingStatusPanel.tsx');
+    expect(panel).toContain('openClients: x.openClientCount(),');
+    expect(panel).toContain("selfAddress: String((x.peekActiveXmtpClient() as any)?.accountIdentifier?.identifier ?? '') || null,");
+    expect(panel).toContain("report?.checks.some((c) => c.action === 'restart')");
+    expect(panel).toContain("x.reportDelivery('messaging_restarted'");
+    expect(read('app/api/chat/delivery-report/route.ts')).toContain("'messaging_restarted'");
+  });
   it('is in Settings, reads only this tab, and every line is translated', () => {
     expect(read('components/chat/LedgerSettingsFull.tsx')).toMatch(/modal === 'messaging_status' && <MessagingStatusPanel/);
     const src = read('lib/xmtp/health.ts') + read('components/chat/settings/MessagingStatusPanel.tsx');

@@ -3,7 +3,8 @@ import { vi } from 'vitest';
 /**
  * One XMTP client per account per tab (26 November 2026). Every Client.create starts a worker on
  * the same database file; a second one appeared when two callers raced, and when the 20 s start-up
- * watchdog gave up on a creation that kept running and the retry started another.
+ * watchdog gave up on a creation that kept running and the retry started another. And (6 Dec 2026)
+ * when the chat started again in the same tab: destroyXMTPClient forgot the client without closing it.
  */
 const creates: Array<{ resolve: (c: unknown) => void; reject: (e: unknown) => void }> = [];
 const createSpy = vi.fn(() => new Promise((resolve, reject) => { creates.push({ resolve, reject }); }));
@@ -76,6 +77,27 @@ describe('getXMTPClient: one client per account per tab', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('destroying the client closes it, so the next start never runs two clients on one database', async () => {
+    const { getXMTPClient, destroyXMTPClient, openClientCount } = await import('@/lib/xmtp/client');
+    const p1 = getXMTPClient(signer);
+    await new Promise((r) => setTimeout(r, 10));
+    expect(createSpy).toHaveBeenCalledTimes(1);
+    const first = fakeClient(6);
+    creates[0].resolve(first);
+    expect(await p1).toBe(first);
+    expect(openClientCount()).toBe(1);
+    destroyXMTPClient(ADDR);
+    expect(first.close).toHaveBeenCalledTimes(1);
+    expect(openClientCount()).toBe(0);
+    const p2 = getXMTPClient(signer);
+    await new Promise((r) => setTimeout(r, 10));
+    expect(createSpy).toHaveBeenCalledTimes(2);
+    const second = fakeClient(7);
+    creates[1].resolve(second);
+    expect(await p2).toBe(second);
+    expect(openClientCount()).toBe(1);
   });
 
   it('after sign-out, a creation still running is closed, not adopted', async () => {

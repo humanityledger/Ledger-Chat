@@ -112,12 +112,24 @@ export async function checkInstallationActive(client: any): Promise<boolean | nu
 export function reconnectThisDevice(address: string): void {
   const a = address.toLowerCase();
   try { localStorage.setItem(DB_GEN_KEY(a), String(dbGeneration(a) + 1)); } catch { /* storage blocked */ }
-  const c: any = clientRegistry.get(a);
-  destroyXMTPClient(a);
-  try { c?.close?.(); } catch { /* already closed */ }
+  destroyXMTPClient(a); // closes the old client: its worker lets go of the old database
   messagingHealth.installationRevoked = false;
 }
 const markStream = (state: typeof messagingHealth.stream) => { messagingHealth.stream = state; messagingHealth.streamSince = Date.now(); };
+
+/**
+ * Clients this tab opened and has not closed (6 Dec 2026). Each one runs a worker on the account's
+ * database; two at once block each other, and every sync then waits until it times out (the
+ * XMTP browser SDK's one-client-per-database limitation, lib/xmtp/tab-presence.ts). A client taken
+ * out of the registry used to stay open, so starting the chat again in the same tab (an account
+ * that seemed to disconnect for a moment, a computer linked again) opened a second one.
+ */
+const liveClients = new Set<unknown>();
+export const openClientCount = (): number => liveClients.size;
+function closeClient(c: unknown): void {
+  liveClients.delete(c);
+  try { (c as any)?.close?.(); } catch { /* already closed */ }
+}
 
 /** The XMTP client this tab is running, if any (one account per tab). */
 export function peekActiveXmtpClient(): Client | null {
@@ -566,11 +578,12 @@ async function createXMTPClient(address: string, wagmiSigner: XmtpWalletSigner, 
           if (pendingCreates.get(address) === started) pendingCreates.delete(address);
           if ((clientGeneration.get(address) ?? 0) !== gen) {
             // Signed out while it was starting: this client must not keep the database open.
-            try { (c as any)?.close?.(); } catch { /* already closed */ }
+            closeClient(c);
             return;
           }
           // Finished after its caller gave up: registered, so the next call reuses it.
-          if (!clientRegistry.has(address)) clientRegistry.set(address, c);
+          if (!clientRegistry.has(address)) { clientRegistry.set(address, c); liveClients.add(c); }
+          else if (clientRegistry.get(address) !== c) closeClient(c); // never a second open client
         },
         () => { if (pendingCreates.get(address) === started) pendingCreates.delete(address); },
       );
@@ -611,6 +624,7 @@ async function createXMTPClient(address: string, wagmiSigner: XmtpWalletSigner, 
   // Only a kind that registered successfully is remembered.
   rememberKind((signer as any).type === 'SCW' ? { type: 'SCW', chainId: Number((signer as any).getChainId()) } : { type: 'EOA' });
   clientRegistry.set(address, client);
+  liveClients.add(client);
   diag('client_ready', { env: XMTP_ENV, inbox: short((client as any).inboxId), installation: short((client as any).installationId) });
 
   // Warm up the inboxId → address cache in the background
@@ -697,6 +711,7 @@ export const xmtpEnvName = (): string => String(XMTP_ENV);
 /** Remove a client from the registry (call on wallet disconnect) */
 export function destroyXMTPClient(address: string): void {
   const lower = address.toLowerCase();
+  const running = clientRegistry.get(lower);
   // A start-up still running is not adopted after sign-out (see createOnce).
   clientGeneration.set(lower, (clientGeneration.get(lower) ?? 0) + 1);
   pendingCreates.delete(lower);
@@ -704,6 +719,8 @@ export function destroyXMTPClient(address: string): void {
   dmOpenInFlight.clear();
   clearDmHealth();
   clientRegistry.delete(lower);
+  // Closed, not only forgotten: its worker must let go of the database before another client opens it.
+  if (running) closeClient(running);
   const key = dbKeyCache.get(address.toLowerCase());
   if (key) key.fill(0);
   dbKeyCache.delete(address.toLowerCase());

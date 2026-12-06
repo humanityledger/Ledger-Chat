@@ -11,6 +11,11 @@
  *   5. whether the live stream of new messages is open;
  *   6. how many of the person's contacts can receive messages on XMTP.
  *
+ * When the sync fails (6 Dec 2026), it asks the network once more without this device's client
+ * (canMessage for the person's own address), so the report says which side is stuck: the network
+ * from this device, or messaging on this device (then "Restart messaging"). It also counts the
+ * clients this tab has open: two on one database block each other.
+ *
  * Privacy: nothing is sent to our server. The report has no address, no full inbox or installation
  * id, no contact and no message: counts, times, booleans and an 8-character code that only means
  * something to the person comparing their own two screens.
@@ -18,7 +23,16 @@
 
 export type Verdict = 'ok' | 'warn' | 'fail';
 
-export interface HealthCheck { key: string; verdict: Verdict; text: string; vars?: Record<string, string | number> }
+import { redactXmtpError } from './syncErrors';
+
+export interface HealthCheck {
+  key: string;
+  verdict: Verdict;
+  text: string;
+  vars?: Record<string, string | number>;
+  /** What the panel offers for this check: restart messaging here (same installation, no signature). */
+  action?: 'restart';
+}
 
 export interface HealthReport {
   at: number;
@@ -41,15 +55,22 @@ export interface HealthDeps {
   contacts: () => Promise<string[]>;
   /** XMTP Client.canMessage for a batch of addresses. */
   canMessage: (addresses: string[]) => Promise<Map<string, boolean>>;
+  /** The account's own address: lets the check ask the network without this device's client. */
+  selfAddress?: string | null;
+  /** XMTP clients this tab has open (lib/xmtp/client.ts openClientCount). */
+  openClients?: number;
   now?: () => number;
   timeoutMs?: number;
 }
 
 const short = (v: unknown) => (typeof v === 'string' && v.length >= 8 ? v.replace(/^0x/, '').slice(0, 8).toUpperCase() : null);
 
+const TIMEOUT = 'HEALTH_TIMEOUT';
+const isTimeout = (e: unknown) => (e as Error)?.message === TIMEOUT;
+
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   return new Promise((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error('timeout')), ms);
+    const t = setTimeout(() => reject(new Error(TIMEOUT)), ms);
     p.then((v) => { clearTimeout(t); resolve(v); }, (e) => { clearTimeout(t); reject(e); });
   });
 }
@@ -67,7 +88,11 @@ export async function runMessagingHealth(d: HealthDeps): Promise<HealthReport> {
       : { key: 'client', verdict: 'fail', text: 'Encrypted messaging has not started on this device yet. Open Chats and approve the signature your wallet asks for.' });
     return finish(checks, null, d.env, now());
   }
-  checks.push({ key: 'client', verdict: 'ok', text: 'Encrypted messaging is running on this device.' });
+  if ((d.openClients ?? 1) > 1) {
+    checks.push({ key: 'client', verdict: 'fail', action: 'restart', text: 'Messaging was started more than once on this device, and the copies block each other: nothing syncs. Tap Restart messaging.' });
+  } else {
+    checks.push({ key: 'client', verdict: 'ok', text: 'Encrypted messaging is running on this device.' });
+  }
   const accountCode = short(c.inboxId);
 
   // 2–3. The account and its devices.
@@ -89,14 +114,31 @@ export async function runMessagingHealth(d: HealthDeps): Promise<HealthReport> {
 
   // 4. The network answers?
   const t0 = now();
+  let networkUnreachable = false;
   try {
     await withTimeout(Promise.resolve(c.conversations?.sync?.()), ms);
     const took = now() - t0;
     checks.push(took > 5_000
       ? { key: 'network', verdict: 'warn', text: 'The XMTP network answers, slowly ({seconds} s).', vars: { seconds: Math.round(took / 1000) } }
       : { key: 'network', verdict: 'ok', text: 'The XMTP network answers ({ms} ms).', vars: { ms: took } });
-  } catch {
-    checks.push({ key: 'network', verdict: 'fail', text: 'The XMTP network did not answer within {seconds} s. Messages cannot go out or come in from this device now.', vars: { seconds: Math.round(ms / 1000) } });
+  } catch (e) {
+    const seconds = Math.round(ms / 1000);
+    const reason = redactXmtpError(e);
+    // Which side is stuck? Ask the network once more, without this device's client.
+    const self = typeof d.selfAddress === 'string' && /^0x[0-9a-fA-F]{40}$/.test(d.selfAddress) ? d.selfAddress : null;
+    const networkAnswers = self ? await withTimeout(d.canMessage([self]), ms).then(() => true, () => false) : null;
+    if (networkAnswers === true) {
+      checks.push({ key: 'network', verdict: 'fail', action: 'restart', text: 'The XMTP network answers, but messaging on this device is stuck and does not sync. Tap Restart messaging: your messages and this device stay as they are.' });
+    } else if (networkAnswers === false) {
+      networkUnreachable = true;
+      checks.push(isTimeout(e)
+        ? { key: 'network', verdict: 'fail', text: 'The XMTP network cannot be reached from this device: it did not answer within {seconds} s. Check the internet connection, a VPN or a firewall, then Check again.', vars: { seconds } }
+        : { key: 'network', verdict: 'fail', text: 'The XMTP network cannot be reached from this device: {reason}. Check the internet connection, a VPN or a firewall, then Check again.', vars: { reason } });
+    } else {
+      checks.push(isTimeout(e)
+        ? { key: 'network', verdict: 'fail', text: 'The XMTP network did not answer within {seconds} s. Messages cannot go out or come in from this device now.', vars: { seconds } }
+        : { key: 'network', verdict: 'fail', action: 'restart', text: 'Syncing with the XMTP network failed on this device: {reason}', vars: { reason } });
+    }
   }
 
   // 5. Live stream.
@@ -108,7 +150,9 @@ export async function runMessagingHealth(d: HealthDeps): Promise<HealthReport> {
     checks.push({ key: 'stream', verdict: 'warn', text: 'The live stream of new messages is reconnecting; messages arrive on the next periodic check.' });
   }
 
-  // 6. Contacts reachable on XMTP.
+  // 6. Contacts reachable on XMTP (not asked again when the network is out of reach: one more wait,
+  // the same answer).
+  if (networkUnreachable) return finish(checks, accountCode, d.env, now());
   try {
     const list = (await withTimeout(d.contacts(), ms)).filter((a) => /^0x[0-9a-fA-F]{40}$/.test(a)).slice(0, 200);
     if (list.length) {
