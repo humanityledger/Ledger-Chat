@@ -106,6 +106,8 @@ export interface LedgerProtocolSettings {
   // ───────────────────────────────────
   /** Your name */
   displayName: string;
+  /** Your @handle as set in onboarding or mirrored from your public profile (chatName) */
+  username: string;
   /** Your info */
   bio: string;
   /** Your photo (data URL or an uploaded path) */
@@ -174,6 +176,7 @@ export const DEFAULT_PXE_SETTINGS: LedgerProtocolSettings = {
   smart_macros: true,
   // Profile
   displayName: '',
+  username: '',
   bio: '',
   avatar_url: '',
   zk_handle: '',

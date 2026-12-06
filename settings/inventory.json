@@ -1,8 +1,8 @@
 {
   "generated": "2026-12-06",
-  "total": 40,
+  "total": 41,
   "counts": {
-    "works": 40
+    "works": 41
   },
   "surfaces": [
     {
@@ -742,6 +742,68 @@
         "lib/personhood/store.ts",
         "lib/store/useSettingsStore.ts",
         "lib/zk/zkIdentity.ts"
+      ],
+      "registry": {
+        "kind": "effect",
+        "value": "components/terminal/LedgerChatV2.tsx"
+      }
+    },
+    {
+      "key": "username",
+      "default": "''",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        }
+      ],
+      "effects": [
+        "app/api/auth/complete-signup/route.ts",
+        "app/api/auth/passkey/generate-options/route.ts",
+        "app/api/call/token/route.ts",
+        "app/api/calls/ice/route.ts",
+        "app/api/chat/username/link/route.ts",
+        "app/api/chat/username/lookup/route.ts",
+        "app/api/chat/username/route.ts",
+        "app/api/chat/users/search/route.ts",
+        "app/api/gamification/leaderboard/route.ts",
+        "app/api/internal/moonpay/sign/route.ts",
+        "app/api/notifications/discord/route.ts",
+        "app/api/user/profile/route.ts",
+        "app/api/user/register/route.ts",
+        "app/trust/page.tsx",
+        "components/chat/ContactRequestsPanel.tsx",
+        "components/chat/LedgerChatOnboarding.tsx",
+        "components/chat/LedgerChatUserSearch.tsx",
+        "components/chat/profile/HumanIdCard.tsx",
+        "components/chat/profile/ProfileShare.tsx",
+        "components/communities/MemberSheet.tsx",
+        "components/landing/site/Phones.tsx",
+        "components/onboarding/OnboardingFlow.tsx",
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/activities/values.ts",
+        "lib/auth/wallet-links.ts",
+        "lib/auth/wc-sign-request.ts",
+        "lib/aztec/node-relay.ts",
+        "lib/aztec/wallet/node-choice.ts",
+        "lib/calls/ice.ts",
+        "lib/chat/useUsername.ts",
+        "lib/chat/usernameRouteGuard.ts",
+        "lib/chat/usernames.ts",
+        "lib/docs/pages/changelog.ts",
+        "lib/docs/pages/guide.ts",
+        "lib/docs/pages/security.ts",
+        "lib/landing/chapters.ts",
+        "lib/landing/content.ts",
+        "lib/relay/client.ts",
+        "lib/relay/relays.ts",
+        "lib/security/publicFetch.ts",
+        "lib/security/webhookTarget.ts",
+        "lib/services/PrivyRelayerService.ts",
+        "lib/stats/live.ts",
+        "lib/xmtp/backend.ts",
+        "lib/zk/zkMoney.ts"
       ],
       "registry": {
         "kind": "effect",

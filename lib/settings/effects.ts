@@ -67,6 +67,7 @@ export const SETTING_EFFECTS: Partial<Record<keyof LedgerProtocolSettings, Setti
 
   // Profile
   displayName: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'Your name in the chat and on your devices.' },
+  username: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'Your @handle: set in onboarding, filled from your public profile (chatName) when a device has none.' },
   bio: { effect: 'lib/chat/profileSync.ts', what: 'Your info, published to your public profile.' },
   avatar_url: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'Your photo in the chat and on your devices.' },
   zk_handle: { effect: 'lib/wallet/SettingsEnginePXE.ts', what: 'Your private-wallet tag, restored on every device (zkTag_<account>).' },

@@ -38,6 +38,21 @@ describe('settings effects registry', () => {
   });
 });
 
+describe('nothing writes a setting the schema does not have', () => {
+  it('updateSetting, updateBatch and pxeEngine.mutate only use synced keys', () => {
+    const files = ['components/chat/LedgerSettingsFull.tsx', 'components/chat/LedgerChatOnboarding.tsx', 'components/terminal/LedgerChatV2.tsx', 'components/i18n/LanguagePicker.tsx'];
+    const unknown: string[] = [];
+    for (const f of files) {
+      const src = read(f);
+      for (const m of src.matchAll(/(?:updateSetting|pxeEngine\.mutate\([^,]+,)\s*\(?\s*'(\w+)'/g)) if (!(m[1] in DEFAULT_PXE_SETTINGS)) unknown.push(`${f}: ${m[1]}`);
+      for (const b of src.matchAll(/updateBatch\(\s*\{([^}]*)\}/g)) {
+        for (const k of b[1].matchAll(/(?:^|[,{\s])(\w+)\s*:/g)) if (!(k[1] in DEFAULT_PXE_SETTINGS)) unknown.push(`${f}: ${k[1]}`);
+      }
+    }
+    expect(unknown).toEqual([]);
+  });
+});
+
 describe('retired settings and the old screen are gone', () => {
   it('the old chat settings screen is deleted and nothing opens it', () => {
     expect(fs.existsSync('components/terminal/LedgerChatSettings.tsx')).toBe(false);
