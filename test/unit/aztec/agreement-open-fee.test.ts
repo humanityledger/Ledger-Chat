@@ -30,7 +30,8 @@ describe('direct agreement creation', () => {
   });
 
   it('the current classes are the closed-alpha ones, one each', () => {
-    // Closed alpha, wave 1 (OD-2, OD-7): class ids from print-class-ids, run 44288052113.
+    // Closed alpha, wave 1 (OD-2, OD-7), after the 6 December 2026 review: class ids computed by CI
+    // Vitest from the committed artifacts (run 47645255663); 18 November classes superseded.
     expect(ids.escrow).toEqual(['0x279d857a64b883b16116630336e1ec123dc803f2ee5477d3ba6755b04a76964f']);
     expect(ids.streams).toEqual(['0x0e171e5187af0944698412525be619cad53fc7f412b6dd69ee8959aede127d20']);
   });

@@ -139,7 +139,8 @@
       "keyed": false,
       "status": "not-deployed",
       "tracksCurrentArtifact": true,
-      "note": "verify_and_claim takes the member with an authwit (H-1), the scope is H(msg_sender, app_scope) (SEC-I10), two grace slots for replaced roots (SEC-I11), an empty sanction root refused (L-1), constructor checks (R-2). Run 47645255663 computed it from the artifacts the \"Aztec contracts\" workflow recompiled with Aztec 6.0.0 on 6 December 2026 (commit 53ff80f; TXE in run 47644077716). Not deployed: a testnet end-to-end run records its address."
+      "artifactSha256": "c7ee0a7adfd7e649fec4274f5cada83a273a2005b2e4f387f4e6f041ff256e04",
+      "note": "verify_and_claim takes the member with an authwit (H-1), the scope is H(msg_sender, app_scope) (SEC-I10), two grace slots for replaced roots (SEC-I11), an empty sanction root refused (L-1), constructor checks (R-2). Computed by getContractClassFromArtifact in CI Vitest from the artifacts the \"Aztec contracts\" workflow recompiled with Aztec 6.0.0 on 6 December 2026 (commit 53ff80f; TXE in run 47644077716): run 47645255663 printed it in the registry assertion, which failed only because this file still held the previous class. artifactSha256 matches lib/aztec/artifact-pins.ts. Not deployed: a testnet end-to-end run records its address."
     },
     {
       "name": "PrivateEscrow v3 (keyed, end-to-end run)",
@@ -223,7 +224,8 @@
       "keyed": false,
       "status": "not-deployed",
       "tracksCurrentArtifact": true,
-      "note": "Same alpha limits as the class it supersedes (FEE_BPS 0, MAX_AMOUNT 100_000_000, OD-2, OD-7), plus: claim and escrow_view select the note by depositor too (M-3); the depositor's own refund copy is delivered unconstrained. Run 47645255663 computed it from the artifacts the \"Aztec contracts\" workflow recompiled with Aztec 6.0.0 on 6 December 2026 (commit 53ff80f; TXE in run 47644077716). Not deployed; closedAlpha.classes in aztec-mainnet.json names it."
+      "artifactSha256": "ff3da38868e80bb9b39c589c78f42986269ac74ff8536fca11b8d0e2bf16f8a0",
+      "note": "Same alpha limits as the class it supersedes (FEE_BPS 0, MAX_AMOUNT 100_000_000, OD-2, OD-7), plus: claim and escrow_view select the note by depositor too (M-3); the depositor's own refund copy is delivered unconstrained. Computed by getContractClassFromArtifact in CI Vitest from the artifacts the \"Aztec contracts\" workflow recompiled with Aztec 6.0.0 on 6 December 2026 (commit 53ff80f; TXE in run 47644077716): run 47645255663 printed it in the registry assertion, which failed only because this file still held the previous class. artifactSha256 matches lib/aztec/artifact-pins.ts. Not deployed; closedAlpha.classes in aztec-mainnet.json names it."
     },
     {
       "name": "PaymentStream fee baseline, zero treasury (superseded, never deployed)",
@@ -283,7 +285,8 @@
       "keyed": false,
       "status": "not-deployed",
       "tracksCurrentArtifact": true,
-      "note": "Same alpha limits as the class it supersedes (FEE_BPS 0, MAX_AMOUNT 100_000_000, OD-2, OD-7), plus: withdraw and stream_view select the note by sender too (M-3); notes the prover delivers to itself are unconstrained. Run 47645255663 computed it from the artifacts the \"Aztec contracts\" workflow recompiled with Aztec 6.0.0 on 6 December 2026 (commit 53ff80f; TXE in run 47644077716). Not deployed; closedAlpha.classes in aztec-mainnet.json names it."
+      "artifactSha256": "6f1fbb6b20e2bcfe50e7b90b3b80babb65fd83809ebd978d3811db40ba1add81",
+      "note": "Same alpha limits as the class it supersedes (FEE_BPS 0, MAX_AMOUNT 100_000_000, OD-2, OD-7), plus: withdraw and stream_view select the note by sender too (M-3); notes the prover delivers to itself are unconstrained. Computed by getContractClassFromArtifact in CI Vitest from the artifacts the \"Aztec contracts\" workflow recompiled with Aztec 6.0.0 on 6 December 2026 (commit 53ff80f; TXE in run 47644077716): run 47645255663 printed it in the registry assertion, which failed only because this file still held the previous class. artifactSha256 matches lib/aztec/artifact-pins.ts. Not deployed; closedAlpha.classes in aztec-mainnet.json names it."
     }
   ],
   "e2eRuns": [

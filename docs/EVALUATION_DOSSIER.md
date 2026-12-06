@@ -428,11 +428,11 @@ Each value is copied from its source; [`docs/readme/FACTS.md`](../docs/readme/FA
 
 | Anchor | Value | Source |
 |---|---|---|
-| Artifact SHA-256, PrivateEscrow (aztec-nr) | `d470b9812bbd446a89ab6f3c27c8986a7c448dd169cee3ca936056a3b9db2ad3` | `lib/aztec/artifact-pins.ts` |
-| Artifact SHA-256, IdentityCredential (aztec-nr) | `8f870085c801cefeba60b1966142eebce5c9744b7a0143df5dbbea0ca3fc2011` | `lib/aztec/artifact-pins.ts` |
-| Artifact SHA-256, PaymentStream (aztec-nr) | `9713832a65af92c5bc9f37635e78b00b5e92fc9e287515883d599b28cbee87db` | `lib/aztec/artifact-pins.ts` |
-| Class ID, `PrivateEscrow` (keyed, current) | `0x1fc9702de2946be7308126990f4cf3b8a3fbe9a4c53dc072d9ccb95bf9f04b5e` | `docs/AZTEC_TESTNET_DEPLOYMENTS.md` |
-| Class ID, `PaymentStream` (keyed, current) | `0x1fd6afbe0bffe6a7cb675927dedc0aed886a46bf7c6d58edc32854af073701f2` | `docs/AZTEC_TESTNET_DEPLOYMENTS.md` |
+| Artifact SHA-256, PrivateEscrow (aztec-nr) | `ff3da38868e80bb9b39c589c78f42986269ac74ff8536fca11b8d0e2bf16f8a0` | `lib/aztec/artifact-pins.ts` |
+| Artifact SHA-256, IdentityCredential (aztec-nr) | `c7ee0a7adfd7e649fec4274f5cada83a273a2005b2e4f387f4e6f041ff256e04` | `lib/aztec/artifact-pins.ts` |
+| Artifact SHA-256, PaymentStream (aztec-nr) | `6f1fbb6b20e2bcfe50e7b90b3b80babb65fd83809ebd978d3811db40ba1add81` | `lib/aztec/artifact-pins.ts` |
+| Class ID, `PrivateEscrow` (keyed v3, testnet end-to-end run, reference) | `0x1fc9702de2946be7308126990f4cf3b8a3fbe9a4c53dc072d9ccb95bf9f04b5e` | `docs/AZTEC_TESTNET_DEPLOYMENTS.md` |
+| Class ID, `PaymentStream` (keyed v4, testnet end-to-end run, reference) | `0x1fd6afbe0bffe6a7cb675927dedc0aed886a46bf7c6d58edc32854af073701f2` | `docs/AZTEC_TESTNET_DEPLOYMENTS.md` |
 | Class ID, `IdentityCredential` (current, not deployed) | `0x098739f8f9e36b85194938ac33d038fb941f91017613f559422a2a31d6ee3846` (6 December 2026 review; the deployed testnet instance is the previous class `0x1be813182640bfe08c2dea56bc3f96a7192b380a8dadc8210fc27ae0867e6c06`) | `deployments/aztec-testnet.json` |
 | Class ID, HLC (standard `Token`) | `0x067df4ddda0b0872ef604f47f3681d5e8c0de98280ac6b79963851c055ba91e0` | `deployments/aztec-mainnet.json` |
 | HLC, active | `0x1f49571a48699da4e70e1b7dbc5afcea5bb712f7b2cfaf432353e694851e24e5`, block 28992 | `deployments/aztec-mainnet.json` |
