@@ -1,0 +1,1546 @@
+{
+  "generated": "2026-12-06",
+  "total": 90,
+  "counts": {
+    "dead-schema": 24,
+    "works": 48,
+    "dead-surface": 16,
+    "inert-shown": 2
+  },
+  "surfaces": [
+    {
+      "file": "components/chat/LedgerSettingsFull.tsx",
+      "name": "Settings (chat)",
+      "reachable": true
+    },
+    {
+      "file": "components/terminal/LedgerChatSettings.tsx",
+      "name": "Old chat settings",
+      "reachable": false
+    },
+    {
+      "file": "components/terminal/TerminalSettingsPanel.tsx",
+      "name": "/settings and the global modal",
+      "reachable": true
+    },
+    {
+      "file": "components/zk/ZkSettingsPanel.tsx",
+      "name": "Private wallet settings",
+      "reachable": false
+    },
+    {
+      "file": "components/studio/StudioSettings.tsx",
+      "name": "Studio settings",
+      "reachable": true
+    },
+    {
+      "file": "components/studio/code/CodeSettings.tsx",
+      "name": "Studio code settings",
+      "reachable": true
+    }
+  ],
+  "rows": [
+    {
+      "key": "securityNotifs",
+      "default": "true",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "twoStep",
+      "default": "false",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "passkeys",
+      "default": "false",
+      "status": "works",
+      "surfaces": [],
+      "effects": [
+        "app/api/aztec/passkeys/route.ts",
+        "components/connect/AddThisDevice.tsx",
+        "components/landing/ConnectPage.tsx",
+        "components/link/DeviceKeyApprover.tsx",
+        "components/zk/wallet/PasskeyCard.tsx",
+        "components/zk/wallet/SecurityCenter.tsx",
+        "lib/aztec/wallet/client.ts",
+        "lib/aztec/wallet/passkey-store.ts",
+        "lib/aztec/wallet/passkey.ts",
+        "lib/docs/pages/developers.ts",
+        "lib/docs/pages/getting-started.ts",
+        "lib/docs/pages/ledger-chat.ts",
+        "lib/docs/pages/protocol.ts",
+        "lib/docs/pages/security.ts",
+        "lib/g8/passkeyAccount.ts",
+        "lib/security/crypto-formats.ts",
+        "lib/security/post-quantum.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "lastSeenPublic",
+      "default": "true",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "profilePublic",
+      "default": "true",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "aboutPublic",
+      "default": "true",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "groupsPublic",
+      "default": "true",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "statusPublic",
+      "default": "true",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "allowCameraEffects",
+      "default": "true",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "appLock",
+      "default": "false",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "silenceUnknown",
+      "default": "false",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "protectIP",
+      "default": "true",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "disableLinkPreviews",
+      "default": "false",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "saveToPhotos",
+      "default": "false",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "stickerSuggestions",
+      "default": "true",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "voiceTranscripts",
+      "default": "false",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "archiveKeep",
+      "default": "false",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "animations",
+      "default": "true",
+      "status": "works",
+      "surfaces": [],
+      "effects": [
+        "app/globals-compiled.css",
+        "app/globals.css",
+        "components/chat/ChatLottie.tsx",
+        "components/immersive/Immersive.module.css",
+        "components/landing/immersive/Immersive.module.css",
+        "components/ui/RemoteLottie.tsx",
+        "lib/docs/pages/brand.ts",
+        "lib/settings-validation.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "inAppNotifs",
+      "default": "true",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "showPreview",
+      "default": "true",
+      "status": "works",
+      "surfaces": [],
+      "effects": [
+        "components/chat/ExpressionPicker.tsx"
+      ],
+      "registry": null
+    },
+    {
+      "key": "msgNotifs",
+      "default": "true",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "groupNotifs",
+      "default": "true",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "useLessData",
+      "default": "false",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "e2eBackup",
+      "default": "false",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "notifications_private",
+      "default": "true",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "components/terminal/LedgerChatV2.tsx"
+      ],
+      "registry": null
+    },
+    {
+      "key": "notifications_groups",
+      "default": "true",
+      "status": "dead-surface",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "notifications_workspaces",
+      "default": "false",
+      "status": "dead-surface",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "badge_count",
+      "default": "true",
+      "status": "dead-surface",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "notification_sound",
+      "default": "true",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "components/chat/LedgerChatOnboarding.tsx",
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "sound_pack",
+      "default": "'minimal'",
+      "status": "dead-surface",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "mechanical_keyboard",
+      "default": "false",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "haptics_intensity",
+      "default": "1",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "passcode_enabled",
+      "default": "false",
+      "status": "dead-surface",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "privacy_last_seen",
+      "default": "'contacts'",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "app/api/user/privacy/route.ts",
+        "app/api/user/settings/apply/route.ts",
+        "components/chat/LedgerChatOnboarding.tsx",
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "privacy_profile_photo",
+      "default": "'contacts'",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "app/api/user/privacy/route.ts",
+        "app/api/user/settings/apply/route.ts",
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "privacy_bio",
+      "default": "'everybody'",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "app/api/user/privacy/route.ts",
+        "app/api/user/settings/apply/route.ts",
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "privacy_group_invites",
+      "default": "'contacts'",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "app/api/user/privacy/route.ts",
+        "app/api/user/settings/apply/route.ts",
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "webrtc_ip_masking",
+      "default": "true",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "show_read_receipts",
+      "default": "true",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "app/api/user/privacy/route.ts",
+        "app/api/user/settings/apply/route.ts",
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "biometric_lock",
+      "default": "false",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/auth/pin-lock.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "onion_hops",
+      "default": "3",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "auto_delete_timer",
+      "default": "'off'",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "burn_on_read",
+      "default": "false",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "burn_on_read_seconds",
+      "default": "10",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "auto_download_wifi",
+      "default": "true",
+      "status": "dead-surface",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "auto_download_cellular",
+      "default": "false",
+      "status": "dead-surface",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "save_photos",
+      "default": "true",
+      "status": "dead-surface",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "data_saver_calls",
+      "default": "false",
+      "status": "dead-surface",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "allow_analytics",
+      "default": "false",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "app/api/user/settings/apply/route.ts",
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "theme",
+      "default": "'brutalist'",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "app/api/forum/user/preferences/route.ts",
+        "app/api/internal/moonpay/sign/route.ts",
+        "app/api/powered-by/route.ts",
+        "app/api/user/profile/route.ts",
+        "app/api/user/settings/apply/route.ts",
+        "app/api/user/settings/route.ts",
+        "app/api/wallet/moonpay/sign/route.ts",
+        "app/communities/page.tsx",
+        "app/globals-compiled.css",
+        "app/globals.css",
+        "app/ledger-chat-settings.css",
+        "app/ledger-tokens.css",
+        "components/AppContext.tsx",
+        "components/activities/LiveActivityLayer.tsx",
+        "components/activities/activities.module.css",
+        "components/beta/BetaGateView.tsx",
+        "components/chat/AgreementCard.tsx",
+        "components/chat/ExpressionPicker.tsx",
+        "components/chat/MessageBubble.tsx",
+        "components/chat/OpenElsewhere.tsx",
+        "components/chat/ThemePickerSheet.tsx",
+        "components/chat/WallpaperPickerSheet.tsx",
+        "components/dashboard/DashboardApp.tsx",
+        "components/landing/HumanityLedgerTweetFeed.tsx",
+        "components/landing/MobileLanding.tsx",
+        "components/landing/v2/Landing.module.css",
+        "components/landing/v2/Landing.tsx",
+        "components/landing/v2/Launch.module.css",
+        "components/landing/v2/LaunchSections.tsx",
+        "components/landing/v2/phoneScreens.tsx",
+        "components/layout/ThemeApplier.tsx",
+        "components/protocol/ProtocolDashboard.tsx",
+        "components/shared/HLLogo.tsx",
+        "components/shared/LedgerChatLogo.tsx",
+        "components/shared/UniversalEliteWallpaper.tsx",
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/chat/bubbleStyles.ts",
+        "lib/chat/themes.ts",
+        "lib/chat/wallpapers.ts",
+        "lib/docs/pages/changelog.ts",
+        "lib/docs/pages/guide.ts",
+        "lib/hooks/useSettingsEffect.ts",
+        "lib/settings-validation.ts",
+        "lib/store/ui-store.ts",
+        "lib/store/useSettingsStore.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "ui_density",
+      "default": "'compact'",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "app/ledger-chat-settings.css",
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "text_size",
+      "default": "2",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        }
+      ],
+      "effects": [
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "bubble_style",
+      "default": "'default'",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/chat/bubbleStyles.ts",
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "accent_color",
+      "default": "'#1c7aff'",
+      "status": "works",
+      "surfaces": [],
+      "effects": [
+        "components/terminal/LedgerChatV2.tsx"
+      ],
+      "registry": null
+    },
+    {
+      "key": "chat_background",
+      "default": "'default'",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "app/ledger-chat-settings.css",
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "chat_theme",
+      "default": "'default'",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        }
+      ],
+      "effects": [
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/chat/themes.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "nft_border_enabled",
+      "default": "false",
+      "status": "dead-surface",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "watermark_enabled",
+      "default": "false",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "app/ledger-chat-settings.css",
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "language",
+      "default": "'en'",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/studio/StudioSettings.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "app/api/forum/user/preferences/route.ts",
+        "app/api/internal/moonpay/sign/route.ts",
+        "app/api/user/profile/route.ts",
+        "app/api/user/settings/apply/route.ts",
+        "app/api/user/settings/route.ts",
+        "app/api/wallet/pass/google/route.ts",
+        "app/hl-immersive.css",
+        "app/layout.tsx",
+        "components/beta/BetaGateView.module.css",
+        "components/beta/BetaGateView.tsx",
+        "components/chat/CreateGroupModal.tsx",
+        "components/chat/OpenElsewhere.tsx",
+        "components/chat/article/ArticleEditor.tsx",
+        "components/chat/paymentCardUi.tsx",
+        "components/chat/sheets/HumanSheet.module.css",
+        "components/connect/ConnectView.module.css",
+        "components/dashboard/dashboard.module.css",
+        "components/docs/v2/Docs.module.css",
+        "components/docs/v2/DocsLayout.tsx",
+        "components/docs/v2/SearchDialog.tsx",
+        "components/docs/v2/route.tsx",
+        "components/g8/HumanVerificationCenter.tsx",
+        "components/i18n/LanguagePicker.tsx",
+        "components/landing/site/Architecture.tsx",
+        "components/landing/site/SiteLanding.tsx",
+        "components/settings/Medallion.tsx",
+        "components/studio/ArtifactPanel.tsx",
+        "components/studio/LedgerStudio.tsx",
+        "components/studio/StudioMarkdown.tsx",
+        "components/studio/useStudio.ts",
+        "components/zk/wallet/WalletUI.tsx",
+        "lib/academic-integrity-engine.ts",
+        "lib/aztec/sequencer/types.ts",
+        "lib/docs/i18n-server.ts",
+        "lib/docs/i18n.ts",
+        "lib/docs/pages/changelog.ts",
+        "lib/docs/pages/getting-started.ts",
+        "lib/docs/pages/guide.ts",
+        "lib/docs/pages/ledger-chat.ts",
+        "lib/docs/pages/legal.ts",
+        "lib/docs/registry.ts",
+        "lib/docs/searchIndex.ts",
+        "lib/hooks/useSettingsEffect.ts",
+        "lib/i18n/LanguageContext.tsx",
+        "lib/i18n/client.tsx",
+        "lib/i18n/deep.ts",
+        "lib/i18n/dictionaries.ts",
+        "lib/i18n/locales.ts",
+        "lib/i18n/runtime.ts",
+        "lib/i18n/server.ts",
+        "lib/landing/chapters.ts",
+        "lib/news-service.ts",
+        "lib/privacy/defaults.ts",
+        "lib/security/signInLimit.ts",
+        "lib/settings-validation.ts",
+        "lib/store/ui-store.ts",
+        "lib/store/useSettingsStore.ts",
+        "lib/studio/artifacts.ts",
+        "lib/studio/groq.ts",
+        "lib/studio/i18n.ts",
+        "lib/studio/prompt.ts",
+        "lib/studio/protocol.ts",
+        "lib/translations.ts",
+        "hooks/useSystemTranslation.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "time_format",
+      "default": "'24h'",
+      "status": "dead-surface",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "date_format",
+      "default": "'DD/MM/YYYY'",
+      "status": "dead-surface",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "displayName",
+      "default": "''",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        },
+        {
+          "file": "components/terminal/TerminalSettingsPanel.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/zk/ZkSettingsPanel.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "app/api/admin/seed-forum/route.ts",
+        "app/api/chat/contacts/request/[action]/route.ts",
+        "app/api/chat/contacts/request/route.ts",
+        "app/api/chat/stories/[id]/views/route.ts",
+        "app/api/chat/username/lookup/route.ts",
+        "app/api/chat/users/search/route.ts",
+        "app/api/forum/admin/queue/route.ts",
+        "app/api/forum/search/route.ts",
+        "app/api/forum/settings/route.ts",
+        "app/api/forum/topics/[id]/route.ts",
+        "app/api/forum/topics/route.ts",
+        "app/api/forum/user/[address]/route.ts",
+        "app/api/forum/user/[address]/settings/route.ts",
+        "app/api/forum/user/[address]/summary/route.ts",
+        "app/api/forum/user/preferences/route.ts",
+        "app/api/forum/users/leaderboard/route.ts",
+        "app/api/personhood/challenge/route.ts",
+        "app/api/personhood/claim/route.ts",
+        "app/api/personhood/status/route.ts",
+        "app/api/user/export/route.ts",
+        "app/api/user/nuke/route.ts",
+        "app/api/user/profile/route.ts",
+        "app/api/user/profiles/route.ts",
+        "app/api/user/register/route.ts",
+        "app/api/user/search/route.ts",
+        "components/chat/ChatDetailsPanel.tsx",
+        "components/chat/ContactInfoPanel.tsx",
+        "components/chat/LedgerChatCallHistory.tsx",
+        "components/chat/LedgerChatOnboarding.tsx",
+        "components/chat/LedgerChatProfile.tsx",
+        "components/chat/LedgerChatUserSearch.tsx",
+        "components/chat/MessageBubble.tsx",
+        "components/chat/StickerPicker.tsx",
+        "components/chat/SwipeableConversationRow.tsx",
+        "components/chat/VirtualizedMessageList.tsx",
+        "components/onboarding/OnboardingFlow.tsx",
+        "components/personhood/IdentityCard.tsx",
+        "components/terminal/LedgerChatV2.tsx",
+        "components/zk/ZkWalletPanel.tsx",
+        "components/zk/wallet/WalletSheets.tsx",
+        "lib/aztec/wallet/passkey.ts",
+        "lib/chat/peerProfiles.ts",
+        "lib/chat/profileSync.ts",
+        "lib/communities/member-names.ts",
+        "lib/g8/passkeyAccount.ts",
+        "lib/leaderboard-service.ts",
+        "lib/personhood/identity-local.ts",
+        "lib/personhood/store.ts",
+        "lib/store/useSettingsStore.ts",
+        "lib/zk/zkIdentity.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "username",
+      "default": "''",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "app/api/auth/complete-signup/route.ts",
+        "app/api/auth/passkey/generate-options/route.ts",
+        "app/api/call/token/route.ts",
+        "app/api/calls/ice/route.ts",
+        "app/api/chat/username/link/route.ts",
+        "app/api/chat/username/lookup/route.ts",
+        "app/api/chat/username/route.ts",
+        "app/api/chat/users/search/route.ts",
+        "app/api/gamification/leaderboard/route.ts",
+        "app/api/internal/moonpay/sign/route.ts",
+        "app/api/notifications/discord/route.ts",
+        "app/api/user/profile/route.ts",
+        "app/api/user/register/route.ts",
+        "app/trust/page.tsx",
+        "components/chat/ContactRequestsPanel.tsx",
+        "components/chat/LedgerChatOnboarding.tsx",
+        "components/chat/LedgerChatUserSearch.tsx",
+        "components/chat/profile/HumanIdCard.tsx",
+        "components/chat/profile/ProfileShare.tsx",
+        "components/communities/MemberSheet.tsx",
+        "components/landing/site/Phones.tsx",
+        "components/onboarding/OnboardingFlow.tsx",
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/activities/values.ts",
+        "lib/auth/wallet-links.ts",
+        "lib/auth/wc-sign-request.ts",
+        "lib/aztec/node-relay.ts",
+        "lib/aztec/wallet/node-choice.ts",
+        "lib/calls/ice.ts",
+        "lib/chat/useUsername.ts",
+        "lib/chat/usernameRouteGuard.ts",
+        "lib/chat/usernames.ts",
+        "lib/docs/pages/changelog.ts",
+        "lib/docs/pages/guide.ts",
+        "lib/docs/pages/security.ts",
+        "lib/landing/chapters.ts",
+        "lib/landing/content.ts",
+        "lib/relay/client.ts",
+        "lib/relay/relays.ts",
+        "lib/security/publicFetch.ts",
+        "lib/security/webhookTarget.ts",
+        "lib/services/PrivyRelayerService.ts",
+        "lib/stats/live.ts",
+        "lib/xmtp/backend.ts",
+        "lib/zk/zkMoney.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "bio",
+      "default": "''",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "app/api/admin/seed-forum/route.ts",
+        "app/api/forum/settings/route.ts",
+        "app/api/forum/topics/[id]/route.ts",
+        "app/api/forum/topics/route.ts",
+        "app/api/forum/user/[address]/route.ts",
+        "app/api/forum/user/[address]/settings/route.ts",
+        "app/api/forum/user/[address]/summary/route.ts",
+        "app/api/forum/user/preferences/route.ts",
+        "app/api/user/export/route.ts",
+        "app/api/user/profile/route.ts",
+        "app/api/user/register/route.ts",
+        "app/api/user/search/route.ts",
+        "components/chat/ContactInfoPanel.tsx",
+        "components/chat/LedgerChatOnboarding.tsx",
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/chat/profileSync.ts",
+        "lib/docs/pages/guide.ts",
+        "lib/hooks/useSettingsEffect.ts",
+        "lib/store/useSettingsStore.ts",
+        "lib/zk/zkIdentity.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "avatar_url",
+      "default": "''",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "app/api/notifications/discord/route.ts",
+        "components/chat/LedgerChatOnboarding.tsx",
+        "components/terminal/LedgerChatV2.tsx"
+      ],
+      "registry": null
+    },
+    {
+      "key": "tone_translator",
+      "default": "false",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "ghost_auto_reply",
+      "default": "false",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "ghost_auto_reply_text",
+      "default": "'I am currently away. I will reply as soon as possible.'",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "ticker_widgets",
+      "default": "true",
+      "status": "dead-surface",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "contract_scanner",
+      "default": "true",
+      "status": "dead-surface",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "smart_macros",
+      "default": "true",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "components/terminal/LedgerChatV2.tsx"
+      ],
+      "registry": null
+    },
+    {
+      "key": "show_attestation_badge",
+      "default": "true",
+      "status": "dead-surface",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "gas_preset",
+      "default": "'STANDARD'",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "mev_protection",
+      "default": "false",
+      "status": "works",
+      "surfaces": [],
+      "effects": [
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "tor_routing",
+      "default": "false",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "custom_rpc_url",
+      "default": "''",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "workspaces_json",
+      "default": "JSON.stringify(['Main Operations'])",
+      "status": "dead-surface",
+      "surfaces": [
+        {
+          "file": "components/terminal/LedgerChatSettings.tsx",
+          "reachable": false
+        }
+      ],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "anti_screenshot",
+      "default": "false",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        }
+      ],
+      "effects": [
+        "components/terminal/LedgerChatV2.tsx"
+      ],
+      "registry": null
+    },
+    {
+      "key": "do_not_disturb",
+      "default": "false",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        }
+      ],
+      "effects": [
+        "components/terminal/LedgerChatV2.tsx"
+      ],
+      "registry": null
+    },
+    {
+      "key": "g8_privacy_shield",
+      "default": "false",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        }
+      ],
+      "effects": [
+        "components/terminal/LedgerChatV2.tsx"
+      ],
+      "registry": null
+    },
+    {
+      "key": "hide_notification_content",
+      "default": "true",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        }
+      ],
+      "effects": [
+        "lib/privacy/defaults.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "enter_to_send",
+      "default": "true",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        }
+      ],
+      "effects": [
+        "components/terminal/LedgerChatV2.tsx"
+      ],
+      "registry": null
+    },
+    {
+      "key": "typing_indicators",
+      "default": "true",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        }
+      ],
+      "effects": [
+        "components/terminal/LedgerChatV2.tsx"
+      ],
+      "registry": null
+    },
+    {
+      "key": "font_family",
+      "default": "'inter'",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        }
+      ],
+      "effects": [
+        "app/ledger-chat-settings.css",
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/hooks/useSettingsEffect.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "payments_enabled",
+      "default": "true",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        },
+        {
+          "file": "components/terminal/TerminalSettingsPanel.tsx",
+          "reachable": true
+        }
+      ],
+      "effects": [
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/store/useSettingsStore.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "default_token",
+      "default": "'ETH'",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        }
+      ],
+      "effects": [
+        "components/chat/settings/PublicTipTokenPicker.tsx",
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/payments/publicTipTokens.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "last_synced_at",
+      "default": "0",
+      "status": "dead-schema",
+      "surfaces": [],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "schema_version",
+      "default": "4",
+      "status": "works",
+      "surfaces": [],
+      "effects": [
+        "lib/docs/pages/zkpassport.ts"
+      ],
+      "registry": null
+    },
+    {
+      "key": "sticker_effects",
+      "default": "false",
+      "status": "inert-shown",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        }
+      ],
+      "effects": [],
+      "registry": null
+    },
+    {
+      "key": "zk_handle",
+      "default": "''",
+      "status": "inert-shown",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        }
+      ],
+      "effects": [],
+      "registry": null
+    }
+  ]
+}
