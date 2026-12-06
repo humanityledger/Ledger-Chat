@@ -41,7 +41,8 @@ describe('technical checks the beta never skips', () => {
   });
   it('exits-only stops new payments without a deploy, before the beta check', () => {
     const client = read('lib/aztec/wallet/client.ts');
-    expect(client).toMatch(/async send\(key: TokenKey, amount: string, to: string\) \{\n    await assertNewValueAllowed\(\);\n    await assertCusdcBetaAllows\(key\);/);
+    // A-9: the public-fee option is read first (no await, no work); exits-only is still the first check.
+    expect(client).toMatch(/async send\(key: TokenKey, amount: string, to: string, opts\?: PublicFeeOption\) \{\n    const publicFee = publicFeeConfirmedBy\(opts\); \/\/ A-9: for this call only\n    await assertNewValueAllowed\(\);\n    await assertCusdcBetaAllows\(key\);/);
     expect(read('lib/aztec/value-mode.ts')).toMatch(/AZTEC_VALUE_MODE on the server, read at every new value action/);
   });
   it('the build refuses a cUSDC slot that is not the planned address', () => {

@@ -159,7 +159,7 @@ export function SendFlow({
     if (!applyRequest(text)) setTo(text);
   };
 
-  // A-9: private fees on but unusable for this payment; nothing was sent. Ask before paying publicly.
+  // A-9: the build offers fee privacy but this payment could not use it; nothing was sent. Ask before paying publicly.
   const [feeAsk, setFeeAsk] = useState(false);
   const submit = async (publicFeePayerConfirmed: boolean = false) => {
     if (publicFeePayerConfirmed !== true) publicFeePayerConfirmed = false; // never an event object
@@ -507,7 +507,7 @@ export function ShieldFlow({ mode, onDone }: { mode: 'shield' | 'unshield'; onDo
     }
   }, [amount, amountErr, decimals, max]);
 
-  // A-9: private fees on but unusable for this transaction; nothing was sent. Ask before paying publicly.
+  // A-9: the build offers fee privacy but this transaction could not use it; nothing was sent. Ask before paying publicly.
   const [feeAsk, setFeeAsk] = useState(false);
   // The card answers for the transaction that stopped: any change to it takes the card away.
   useEffect(() => { setFeeAsk(false); }, [amount, token, mode]);

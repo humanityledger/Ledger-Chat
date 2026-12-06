@@ -69,8 +69,10 @@ describe('before a payment', () => {
 describe('wiring in the wallet', () => {
   const src = fs.readFileSync('lib/aztec/wallet/client.ts', 'utf8');
   it('shield, send and a payment out to someone else ask the beta first', () => {
-    expect(src).toMatch(/async shield\(key: TokenKey, amount: string\) \{\n    await assertNewValueAllowed\(\);\n    await assertCusdcBetaAllows\(key\);/);
-    expect(src).toMatch(/async send\(key: TokenKey, amount: string, to: string\) \{\n    await assertNewValueAllowed\(\);\n    await assertCusdcBetaAllows\(key\);/);
+    // A-9: the public-fee option is read first (no await, no work), then the beta is asked.
+    const feeLine = '    const publicFee = publicFeeConfirmedBy\\(opts\\); \\/\\/ A-9: for this call only\\n';
+    expect(src).toMatch(new RegExp('async shield\\(key: TokenKey, amount: string, opts\\?: PublicFeeOption\\) \\{\\n' + feeLine + '    await assertNewValueAllowed\\(\\);\\n    await assertCusdcBetaAllows\\(key\\);'));
+    expect(src).toMatch(new RegExp('async send\\(key: TokenKey, amount: string, to: string, opts\\?: PublicFeeOption\\) \\{\\n' + feeLine + '    await assertNewValueAllowed\\(\\);\\n    await assertCusdcBetaAllows\\(key\\);'));
     expect(src).toMatch(/if \(!\(target\.equals\?\.\(this\.me\) \?\? target === this\.me\)\) \{ await assertNewValueAllowed\(\); await assertCusdcBetaAllows\(key\); \}/);
   });
   it('every refresh reads the beta before loading tokens', () => {

@@ -302,7 +302,9 @@ describe('redeem → visibility → payment capability', () => {
     expect(balanceProblem('abc', t, { privateUnits: 0n, publicUnits: 0n })).toBeNull();
     const modal = untranslated(fs.readFileSync('components/chat/ZkMoneyModal.tsx', 'utf8'));
     // Send stays blocked while paused, for a recipient problem or a low balance (other checks may join).
-    const blockedLine = modal.match(/const blocked = [^\n]*;/)?.[0] ?? '';
+    // A-9: one rule for the button and for the resend after the public-fee card.
+    expect(modal).toContain('const blocked = blockedFor(ack);');
+    const blockedLine = modal.match(/const blockedFor = [^\n]*;/)?.[0] ?? '';
     for (const cond of ['!!paused', '!!recipientIssue', '!!lowBalance']) expect(blockedLine).toContain(cond);
     expect(blockedLine).not.toMatch(/&&\s*!!(paused|recipientIssue|lowBalance)/);
     expect(modal).toMatch(/token === 'CUSDC' && betaApplies\(\)/);
