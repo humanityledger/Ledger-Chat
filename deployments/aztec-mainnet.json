@@ -24,8 +24,8 @@
     "$distributorComment": "Who distributes HLC to testers (MiCA art. 4(1)(a); preliminary legal note, A.2; decision D-3). null: nobody can create invitation codes, redeem them or issue HLC (lib/alpha/rules.mjs). Stefan fills it in a PR of his own once counsel decides: { kind: 'company', legalName, taxId, registry } or { kind: 'natural-person', legalNote: { ref, signedBy, signedOn } }.",
     "distributor": null,
     "classes": [
-      "0x165090de7e22e636ed3c392069f26895eca9600c5355d5766265b84d59c6f143",
-      "0x0f2ba459de8636b73e86365de0d9a8d775b3b82bc47f39333dd17deeef6fc1e3"
+      "0x279d857a64b883b16116630336e1ec123dc803f2ee5477d3ba6755b04a76964f",
+      "0x0e171e5187af0944698412525be619cad53fc7f412b6dd69ee8959aede127d20"
     ]
   },
   "$cusdcBetaComment": "Closed technical beta of private cUSDC payments, at most 100 members (docs/beta/CUSDC_BETA.md, lib/beta/cusdc-beta.ts). A separate path from CUSDC_GATES, which stay unmet. A wallet sees cUSDC only when enabled is true, before until, plannedTokens cUSDC has verifiedOnChain true, a cUSDC cap is configured, and it is an active member who confirmed the current notice. Stefan changes enabled and until in a PR.",

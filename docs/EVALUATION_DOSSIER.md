@@ -433,7 +433,7 @@ Each value is copied from its source; [`docs/readme/FACTS.md`](../docs/readme/FA
 | Artifact SHA-256, PaymentStream (aztec-nr) | `9713832a65af92c5bc9f37635e78b00b5e92fc9e287515883d599b28cbee87db` | `lib/aztec/artifact-pins.ts` |
 | Class ID, `PrivateEscrow` (keyed, current) | `0x1fc9702de2946be7308126990f4cf3b8a3fbe9a4c53dc072d9ccb95bf9f04b5e` | `docs/AZTEC_TESTNET_DEPLOYMENTS.md` |
 | Class ID, `PaymentStream` (keyed, current) | `0x1fd6afbe0bffe6a7cb675927dedc0aed886a46bf7c6d58edc32854af073701f2` | `docs/AZTEC_TESTNET_DEPLOYMENTS.md` |
-| Class ID, `IdentityCredential` (current) | `0x1be813182640bfe08c2dea56bc3f96a7192b380a8dadc8210fc27ae0867e6c06` | `docs/AZTEC_TESTNET_DEPLOYMENTS.md` |
+| Class ID, `IdentityCredential` (current, not deployed) | `0x098739f8f9e36b85194938ac33d038fb941f91017613f559422a2a31d6ee3846` (6 December 2026 review; the deployed testnet instance is the previous class `0x1be813182640bfe08c2dea56bc3f96a7192b380a8dadc8210fc27ae0867e6c06`) | `deployments/aztec-testnet.json` |
 | Class ID, HLC (standard `Token`) | `0x067df4ddda0b0872ef604f47f3681d5e8c0de98280ac6b79963851c055ba91e0` | `deployments/aztec-mainnet.json` |
 | HLC, active | `0x1f49571a48699da4e70e1b7dbc5afcea5bb712f7b2cfaf432353e694851e24e5`, block 28992 | `deployments/aztec-mainnet.json` |
 | HLC, retired | `0x2cd0f3775d129210ecf2165e338e1b6b708f2243ac1b30feb0ac49875366e55d`, block 24544 | `deployments/aztec-mainnet.json` |
