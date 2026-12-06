@@ -126,9 +126,20 @@
       "holdsPrivateBalance": false,
       "keyed": false,
       "status": "reference",
-      "tracksCurrentArtifact": true,
+      "tracksCurrentArtifact": false,
       "deployedOn": "2026-11-05",
-      "note": "Class with the root grace period (SEC-I8) and two-step issuer rotation (SEC-I9). Run 42023143254: deployed with a placeholder root (block 19525, tx 0x0ca97aeb5b781274820b35e41c92c36bd02ac6d8ded9149c673ba82df1635e2f); the issuer published a real depth-32 root (19528); a member claimed in scope 1 (19530); the issuer replaced the root (19532) and a claim against the replaced root landed within the grace period (19534); the issuer proposed (19535) and the new issuer accepted (19537); the previous issuer was then refused."
+      "note": "Class with the root grace period (SEC-I8) and two-step issuer rotation (SEC-I9). Run 42023143254: deployed with a placeholder root (block 19525, tx 0x0ca97aeb5b781274820b35e41c92c36bd02ac6d8ded9149c673ba82df1635e2f); the issuer published a real depth-32 root (19528); a member claimed in scope 1 (19530); the issuer replaced the root (19532) and a claim against the replaced root landed within the grace period (19534); the issuer proposed (19535) and the new issuer accepted (19537); the previous issuer was then refused. Superseded as the current artifact on 6 December 2026 by the security review (H-1, SEC-I10, SEC-I11, L-1, R-2): this deployed instance stays as history."
+    },
+    {
+      "name": "IdentityCredential v4, security review of 6 December 2026 (not deployed)",
+      "address": null,
+      "classId": "0x098739f8f9e36b85194938ac33d038fb941f91017613f559422a2a31d6ee3846",
+      "artifact": "contracts/aztec/identity/target/identity_credential-IdentityCredential.json",
+      "holdsPrivateBalance": false,
+      "keyed": false,
+      "status": "not-deployed",
+      "tracksCurrentArtifact": true,
+      "note": "verify_and_claim takes the member with an authwit (H-1), the scope is H(msg_sender, app_scope) (SEC-I10), two grace slots for replaced roots (SEC-I11), an empty sanction root refused (L-1), constructor checks (R-2). Run 47645255663 computed it from the artifacts the \"Aztec contracts\" workflow recompiled with Aztec 6.0.0 on 6 December 2026 (commit 53ff80f; TXE in run 47644077716). Not deployed: a testnet end-to-end run records its address."
     },
     {
       "name": "PrivateEscrow v3 (keyed, end-to-end run)",
@@ -176,7 +187,7 @@
       "status": "not-deployed",
       "tracksCurrentArtifact": false,
       "note": "Superseded on 17 November 2026. This class was compiled when TREASURY in the source was AztecAddress { inner: 0 }; the client refuses it. Never deployed, no address. Kept as history; it is not a current class.",
-      "supersededBy": "0x165090de7e22e636ed3c392069f26895eca9600c5355d5766265b84d59c6f143"
+      "supersededBy": "0x279d857a64b883b16116630336e1ec123dc803f2ee5477d3ba6755b04a76964f"
     },
     {
       "name": "PrivateEscrow with the designated treasury and the 16 November fee baseline (superseded, never deployed)",
@@ -188,7 +199,7 @@
       "status": "not-deployed",
       "tracksCurrentArtifact": false,
       "note": "Superseded on 18 November 2026 by the closed-alpha class (operator decisions OD-2 and OD-7: no protocol fee, at most 100 HLC). Never deployed, no address. Kept as history; it is not a current class.",
-      "supersededBy": "0x165090de7e22e636ed3c392069f26895eca9600c5355d5766265b84d59c6f143"
+      "supersededBy": "0x279d857a64b883b16116630336e1ec123dc803f2ee5477d3ba6755b04a76964f"
     },
     {
       "name": "PrivateEscrow, closed alpha wave 1: no protocol fee, at most 100 HLC (not deployed)",
@@ -198,9 +209,21 @@
       "holdsPrivateBalance": true,
       "keyed": false,
       "status": "not-deployed",
+      "tracksCurrentArtifact": false,
+      "note": "Class of the artifact the \"Aztec contracts\" workflow compiled with Aztec 6.0.0 (run 44287098692, committed on the branch by CI) from the source with FEE_BPS 0, MIN_FEE 0 and MAX_AMOUNT 100_000_000 (OD-2, OD-7, signed by Stefan Antonio Cirisanu on 18 November 2026). TREASURY in the source is the designated 0x177395a38df8c95a572d3e7591240312b2fddbaf14d294d9e1443f3b0d55faed; with no fee it receives nothing. Computed with getContractClassFromArtifact by scripts/aztec/print-class-ids.mjs in workflow run 44288052113. TXE in contracts/aztec/escrow (run 44287098692): 24 tests passed. No instance and no address. Nothing was sent on Alpha. There is no external audit. Superseded on 6 December 2026 by the class after the security review, before any deployment.",
+      "artifactSha256": "d470b9812bbd446a89ab6f3c27c8986a7c448dd169cee3ca936056a3b9db2ad3",
+      "supersededBy": "0x279d857a64b883b16116630336e1ec123dc803f2ee5477d3ba6755b04a76964f"
+    },
+    {
+      "name": "PrivateEscrow, closed alpha wave 1 after the 6 December 2026 review: no protocol fee, at most 100 HLC (not deployed)",
+      "address": null,
+      "classId": "0x279d857a64b883b16116630336e1ec123dc803f2ee5477d3ba6755b04a76964f",
+      "artifact": "contracts/aztec/escrow/target/private_escrow-PrivateEscrow.json",
+      "holdsPrivateBalance": true,
+      "keyed": false,
+      "status": "not-deployed",
       "tracksCurrentArtifact": true,
-      "note": "Class of the artifact the \"Aztec contracts\" workflow compiled with Aztec 6.0.0 (run 44287098692, committed on the branch by CI) from the source with FEE_BPS 0, MIN_FEE 0 and MAX_AMOUNT 100_000_000 (OD-2, OD-7, signed by Stefan Antonio Cirisanu on 18 November 2026). TREASURY in the source is the designated 0x177395a38df8c95a572d3e7591240312b2fddbaf14d294d9e1443f3b0d55faed; with no fee it receives nothing. Computed with getContractClassFromArtifact by scripts/aztec/print-class-ids.mjs in workflow run 44288052113. TXE in contracts/aztec/escrow (run 44287098692): 24 tests passed. No instance and no address. Nothing was sent on Alpha. There is no external audit.",
-      "artifactSha256": "d470b9812bbd446a89ab6f3c27c8986a7c448dd169cee3ca936056a3b9db2ad3"
+      "note": "Same alpha limits as the class it supersedes (FEE_BPS 0, MAX_AMOUNT 100_000_000, OD-2, OD-7), plus: claim and escrow_view select the note by depositor too (M-3); the depositor's own refund copy is delivered unconstrained. Run 47645255663 computed it from the artifacts the \"Aztec contracts\" workflow recompiled with Aztec 6.0.0 on 6 December 2026 (commit 53ff80f; TXE in run 47644077716). Not deployed; closedAlpha.classes in aztec-mainnet.json names it."
     },
     {
       "name": "PaymentStream fee baseline, zero treasury (superseded, never deployed)",
@@ -212,7 +235,7 @@
       "status": "not-deployed",
       "tracksCurrentArtifact": false,
       "note": "Superseded on 17 November 2026. This class was compiled when TREASURY in the source was AztecAddress { inner: 0 }; the client refuses it. Never deployed, no address. Kept as history; it is not a current class.",
-      "supersededBy": "0x0f2ba459de8636b73e86365de0d9a8d775b3b82bc47f39333dd17deeef6fc1e3"
+      "supersededBy": "0x0e171e5187af0944698412525be619cad53fc7f412b6dd69ee8959aede127d20"
     },
     {
       "name": "PaymentStream with the designated treasury, before IA-01 (superseded, never deployed)",
@@ -224,7 +247,7 @@
       "status": "not-deployed",
       "tracksCurrentArtifact": false,
       "note": "Superseded on 18 November 2026 by the internal audit fix IA-01 (a cancel never fails because of the fee; docs/audit/INTERNAL_AUDIT_2026-11-18.md). Never deployed, no address. Kept as history; it is not a current class.",
-      "supersededBy": "0x0f2ba459de8636b73e86365de0d9a8d775b3b82bc47f39333dd17deeef6fc1e3"
+      "supersededBy": "0x0e171e5187af0944698412525be619cad53fc7f412b6dd69ee8959aede127d20"
     },
     {
       "name": "PaymentStream with the designated treasury and IA-01 cancel fee (superseded, never deployed)",
@@ -236,7 +259,7 @@
       "status": "not-deployed",
       "tracksCurrentArtifact": false,
       "note": "Superseded on 18 November 2026 by the closed-alpha class (operator decisions OD-2 and OD-7: no protocol fee, at most 100 HLC). Never deployed, no address. Kept as history; it is not a current class.",
-      "supersededBy": "0x0f2ba459de8636b73e86365de0d9a8d775b3b82bc47f39333dd17deeef6fc1e3"
+      "supersededBy": "0x0e171e5187af0944698412525be619cad53fc7f412b6dd69ee8959aede127d20"
     },
     {
       "name": "PaymentStream, closed alpha wave 1: no protocol fee, at most 100 HLC (not deployed)",
@@ -246,9 +269,21 @@
       "holdsPrivateBalance": true,
       "keyed": false,
       "status": "not-deployed",
+      "tracksCurrentArtifact": false,
+      "note": "Class of the artifact the \"Aztec contracts\" workflow compiled with Aztec 6.0.0 (run 44287098692, committed on the branch by CI) from the source with FEE_BPS 0, STREAM_MIN_FEE 0 and MAX_AMOUNT 100_000_000 (OD-2, OD-7, signed by Stefan Antonio Cirisanu on 18 November 2026), with IA-01's cancel_fee (which pays 0 at a zero schedule). Computed with getContractClassFromArtifact by scripts/aztec/print-class-ids.mjs in workflow run 44288052113. TXE in contracts/aztec/streams (Security review run 44288737213, job 134748091139): 35 tests passed. No instance and no address. Nothing was sent on Alpha. There is no external audit. Superseded on 6 December 2026 by the class after the security review, before any deployment.",
+      "artifactSha256": "9713832a65af92c5bc9f37635e78b00b5e92fc9e287515883d599b28cbee87db",
+      "supersededBy": "0x0e171e5187af0944698412525be619cad53fc7f412b6dd69ee8959aede127d20"
+    },
+    {
+      "name": "PaymentStream, closed alpha wave 1 after the 6 December 2026 review: no protocol fee, at most 100 HLC (not deployed)",
+      "address": null,
+      "classId": "0x0e171e5187af0944698412525be619cad53fc7f412b6dd69ee8959aede127d20",
+      "artifact": "contracts/aztec/streams/target/payment_stream-PaymentStream.json",
+      "holdsPrivateBalance": true,
+      "keyed": false,
+      "status": "not-deployed",
       "tracksCurrentArtifact": true,
-      "note": "Class of the artifact the \"Aztec contracts\" workflow compiled with Aztec 6.0.0 (run 44287098692, committed on the branch by CI) from the source with FEE_BPS 0, STREAM_MIN_FEE 0 and MAX_AMOUNT 100_000_000 (OD-2, OD-7, signed by Stefan Antonio Cirisanu on 18 November 2026), with IA-01's cancel_fee (which pays 0 at a zero schedule). Computed with getContractClassFromArtifact by scripts/aztec/print-class-ids.mjs in workflow run 44288052113. TXE in contracts/aztec/streams (Security review run 44288737213, job 134748091139): 35 tests passed. No instance and no address. Nothing was sent on Alpha. There is no external audit.",
-      "artifactSha256": "9713832a65af92c5bc9f37635e78b00b5e92fc9e287515883d599b28cbee87db"
+      "note": "Same alpha limits as the class it supersedes (FEE_BPS 0, MAX_AMOUNT 100_000_000, OD-2, OD-7), plus: withdraw and stream_view select the note by sender too (M-3); notes the prover delivers to itself are unconstrained. Run 47645255663 computed it from the artifacts the \"Aztec contracts\" workflow recompiled with Aztec 6.0.0 on 6 December 2026 (commit 53ff80f; TXE in run 47644077716). Not deployed; closedAlpha.classes in aztec-mainnet.json names it."
     }
   ],
   "e2eRuns": [
