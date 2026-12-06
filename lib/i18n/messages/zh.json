@@ -5863,5 +5863,9 @@
  "Open your private wallet first, then try again.": "请先打开你的私人钱包,然后重试。",
  "Scan with ZKPassport once more to prepare it.": "请再用 ZKPassport 扫描一次以完成准备。",
  "The path from the server did not match your credential. Nothing was used.": "服务器给出的路径与你的凭证不符。未使用任何内容。",
- "Could not prepare it. Try again later.": "无法准备。请稍后重试。"
+ "Could not prepare it. Try again later.": "无法准备。请稍后重试。",
+ "Call duration": "通话时长",
+ "Calling": "正在呼叫",
+ "Incoming video call from {peerName}": "来自 {peerName} 的视频来电",
+ "Incoming voice call from {peerName}": "来自 {peerName} 的语音来电"
 }

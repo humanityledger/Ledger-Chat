@@ -5863,5 +5863,9 @@
  "Open your private wallet first, then try again.": "Сначала откройте приватный кошелёк, затем попробуйте снова.",
  "Scan with ZKPassport once more to prepare it.": "Отсканируйте документ в ZKPassport ещё раз, чтобы подготовить их.",
  "The path from the server did not match your credential. Nothing was used.": "Путь от сервера не совпал с вашими учётными данными. Ничего не использовано.",
- "Could not prepare it. Try again later.": "Не удалось подготовить. Попробуйте позже."
+ "Could not prepare it. Try again later.": "Не удалось подготовить. Попробуйте позже.",
+ "Call duration": "Длительность звонка",
+ "Calling": "Вызов",
+ "Incoming video call from {peerName}": "Входящий видеозвонок от {peerName}",
+ "Incoming voice call from {peerName}": "Входящий голосовой звонок от {peerName}"
 }

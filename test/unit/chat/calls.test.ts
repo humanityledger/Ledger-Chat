@@ -266,7 +266,8 @@ describe('call screen and chat', () => {
     expect(chat).toMatch(/connection\.metadata\?\.kind === 'screen'[\s\S]{0,200}const fromCall = !!current && \(connection\.peer === current\.peer \|\| connection\.peer === callRemoteIdRef\.current\);\s*if \(\(callStateRef\.current === 'active' \|\| callStateRef\.current === 'connecting'\) && fromCall\)/);
     expect(chat).toMatch(/livePeer\.call\(activeConnectionRef\.current\?\.peer \|\| main\.peer, stream, \{ metadata: \{ kind: 'screen' \}/);
     expect(chat).toMatch(/const performEndCall = useCallback\(\(\) => \{\s*stopRingtone\(\);\s*stopScreenShareRef\.current\(\);/);
-    expect(screens).toMatch(/\{onScreenShare && \(/); // voice calls too
+    // Voice calls too: the share row of the in-call "More" sheet does not depend on the call type.
+    expect(chat).toMatch(/\.\.\.\(canShareScreen && !isMobile \? \[\{ key: 'share'/);
   });
 
   it('does not re-render the chat every frame or every second during a call', () => {

@@ -10045,7 +10045,17 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           isVideo={callTypeRef.current === 'video'}
           onDecline={declineCall}
           onAnswer={answerCall}
-          onMessage={() => { declineCall(); }}
+          // Decline, then open that person's chat with the composer ready, as "Send message" during
+          // a call does: the button promised a reply and used to only decline (6 Dec 2026).
+          onMessage={() => {
+            const caller = callPeerAddrRef.current;
+            void declineCall();
+            if (caller && /^0x[0-9a-f]{40}$/i.test(caller)) {
+              if (caller.toLowerCase() !== activePeerRef.current?.toLowerCase()) setActivePeer(caller);
+              setSidebarTab('chats'); setShowList(false);
+              setTimeout(() => (inputRef.current as any)?.focus?.(), 250);
+            }
+          }}
         />,
         document.body
       ) as React.ReactNode) : null}
