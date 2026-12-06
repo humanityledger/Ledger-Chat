@@ -73,3 +73,12 @@ Batching or avoiding nested calls is the next lever, after the delivery change i
    escrow and streams e2e, then clear the pending entries.
 2. Time a full client proof (kernel included) on a mid-range phone for `deposit` before and after, so the
    gain is stated in seconds, not only gates.
+
+## Provisional entries (6 December 2026)
+
+The fixes of the security review of 6 December 2026 (docs/audit/SECURITY_REVIEW_2026-12-06.md) change
+four private functions in a session without Barretenberg: `IdentityCredential.verify_and_claim`
+(authwit check when an application calls it), `PrivateEscrow.claim` and `PaymentStream.withdraw` (note
+selection by sender) and `PortalToken.withdraw_private` (one more 32-byte word hashed in the message).
+They are listed under `"provisional"` in `deployments/aztec-gate-budget.json`: the workflow reports
+their new size instead of failing, and the next `--write-budget` records it and removes the entry.

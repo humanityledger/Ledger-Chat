@@ -9,7 +9,7 @@ import { mintToPrivateContent, withdrawContent } from '@/lib/portal/receivers';
 
 const v = JSON.parse(readFileSync('test/vectors/portal-content.json', 'utf8')) as {
   mints: { amount: string; content: string }[];
-  withdraws: { recipient: string; amount: string; caller: string; content: string }[];
+  withdraws: { recipient: string; amount: string; caller: string; unwrap: boolean; content: string }[];
 };
 
 describe('portal message contents match the differential vectors', () => {
@@ -17,8 +17,9 @@ describe('portal message contents match the differential vectors', () => {
     expect(v.mints.length).toBeGreaterThan(20);
     for (const m of v.mints) expect(await mintToPrivateContent(BigInt(m.amount))).toBe(m.content);
   });
-  it('withdraw(recipient, amount, caller)', async () => {
+  it('withdraw(recipient, amount, caller, unwrap)', async () => {
     expect(v.withdraws.length).toBeGreaterThan(10);
-    for (const w of v.withdraws) expect(await withdrawContent(w.recipient, BigInt(w.amount), w.caller)).toBe(w.content);
+    expect(v.withdraws.some((w) => w.unwrap) && v.withdraws.some((w) => !w.unwrap)).toBe(true);
+    for (const w of v.withdraws) expect(await withdrawContent(w.recipient, BigInt(w.amount), w.unwrap, w.caller)).toBe(w.content);
   });
 });

@@ -19,16 +19,17 @@ contract DifferentialTest is Test {
         address[12] memory r = PortalVectors.withdrawRecipients();
         uint256[12] memory a = PortalVectors.withdrawAmounts();
         address[12] memory c = PortalVectors.withdrawCallers();
+        bool[12] memory u = PortalVectors.withdrawUnwraps();
         bytes32[12] memory w = PortalVectors.withdrawContents();
-        for (uint256 i; i < r.length; ++i) assertEq(AztecMessaging.withdrawContent(r[i], a[i], c[i]), w[i]);
+        for (uint256 i; i < r.length; ++i) assertEq(AztecMessaging.withdrawContent(r[i], a[i], c[i], u[i]), w[i]);
     }
 
     /// The encoding is the ABI one: selector, then 32-byte words, truncated sha256 in a field.
-    function testFuzz_withdraw_content_is_the_abi_encoding(address r, uint256 amount, address c) public pure {
-        bytes memory data = abi.encodeWithSignature("withdraw(address,uint256,address)", r, amount, c);
-        assertEq(data.length, 100);
+    function testFuzz_withdraw_content_is_the_abi_encoding(address r, uint256 amount, address c, bool unwrap) public pure {
+        bytes memory data = abi.encodeWithSignature("withdraw(address,uint256,address,bool)", r, amount, c, unwrap);
+        assertEq(data.length, 132);
         bytes32 h = sha256(data);
-        assertEq(AztecMessaging.withdrawContent(r, amount, c), bytes32(uint256(h) >> 8));
+        assertEq(AztecMessaging.withdrawContent(r, amount, c, unwrap), bytes32(uint256(h) >> 8));
     }
 
     function testFuzz_sha256ToField_is_a_field_element(bytes memory data) public pure {

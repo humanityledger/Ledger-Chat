@@ -9,7 +9,8 @@
 // UltraHonk gate count. The client proves a private function inside the kernel, so these sizes are what a
 // phone pays for the app part of a transaction; the kernel circuits come on top and are Aztec's.
 //
-// Budget: deployments/aztec-gate-budget.json, { "<Contract>.<function>": gates }. --check fails when a
+// Budget: deployments/aztec-gate-budget.json, { "<Contract>.<function>": gates } plus an optional
+// "provisional": { id: reason } list (reported, not failed, until measured). --check fails when a
 // circuit grows past its budget by more than 1 %; it never fails because a circuit got smaller.
 // Needs @aztec/bb.js (the repository's own, or one installed at $BBJS_DIR).
 import fs from 'node:fs';
@@ -62,13 +63,21 @@ console.log('|---|---|---:|---:|---:|---|');
 for (const r of rows.sort((a, b) => b.gates - a.gates)) {
   const b = budget.circuits?.[r.id];
   const delta = b ? ((r.gates - b) / b) * 100 : null;
-  const mark = b == null ? 'new' : delta > 1 ? `over by ${delta.toFixed(1)} %` : delta < -1 ? `${delta.toFixed(1)} %` : 'ok';
-  if (b != null && delta > 1) over.push(`${r.id}: ${r.gates} gates, budget ${b}`);
+  // A function whose source changed in a commit that could not measure it (no Barretenberg in
+  // that session) is listed under "provisional" with the reason: it is reported, not failed,
+  // until the next --write-budget records its measured size and drops it from the list.
+  const provisional = budget.provisional?.[r.id] != null;
+  const mark = b == null ? 'new' : delta > 1 ? (provisional ? `provisional, ${delta.toFixed(1)} % over the old size` : `over by ${delta.toFixed(1)} %`) : delta < -1 ? `${delta.toFixed(1)} %` : 'ok';
+  if (b != null && delta > 1 && !provisional) over.push(`${r.id}: ${r.gates} gates, budget ${b}`);
   console.log(`| \`${r.id}\` | ${r.kind} | ${r.opcodes ?? '—'} | ${r.gates.toLocaleString('en')} | ${b ? b.toLocaleString('en') : '—'} | ${mark} |`);
 }
 if (write) {
   const next = { ...budget, circuits: { ...(budget.circuits ?? {}) } };
   for (const r of rows) next.circuits[r.id] = r.gates;
+  if (next.provisional) {
+    next.provisional = Object.fromEntries(Object.entries(next.provisional).filter(([id]) => !rows.some((r) => r.id === id)));
+    if (Object.keys(next.provisional).length === 0) delete next.provisional;
+  }
   next.circuits = Object.fromEntries(Object.entries(next.circuits).sort(([a], [b]) => a.localeCompare(b)));
   fs.writeFileSync(BUDGET, JSON.stringify(next, null, 2) + '\n');
   console.error(`budget written: ${rows.length} circuits`);

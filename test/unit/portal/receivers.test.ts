@@ -80,13 +80,17 @@ describe('portal client', () => {
     expect(keccak256(new Uint8Array())).toBe('0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470');
     expect(keccak256(enc.encode('transfer(address,uint256)')).slice(0, 10)).toBe('0xa9059cbb');
     expect(keccak256(enc.encode('mint_to_private(uint256)')).slice(0, 10)).toBe('0x8b3af5e8');
-    expect(keccak256(enc.encode('withdraw(address,uint256,address)')).slice(0, 10)).toBe('0x69328dec');
+    expect(keccak256(enc.encode('withdraw(address,uint256,address,bool)')).slice(0, 10)).toBe('0x12eeff7e');
   });
 
   it('message contents match the vectors pinned in Solidity and Noir', async () => {
     expect(await mintToPrivateContent(25000000n)).toBe('0x00e90eec23412b6f89fb744d00d81c1153b7be8eed3b116fc650df4da1b2b8c3');
-    expect(await withdrawContent('0x000000000000000000000000000000000000beef', 4000n)).toBe(
-      '0x0082b27f9b81bbea08119e9875dab341b46c3899d243dd4871fcd53f4c70dc74',
+    expect(await withdrawContent('0x000000000000000000000000000000000000beef', 4000n, false)).toBe(
+      '0x0092a3b3337e00c17622e765a6eecfd5aee631c10ad490eb7ba7f88b0586029a',
+    );
+    // Security review L-5: the unwrap flag is part of the message.
+    expect(await withdrawContent('0x000000000000000000000000000000000000beef', 4000n, true)).toBe(
+      '0x00172564cf91daf99ae892b183af5c9a1b608f13973dbd7c28e38cf92d76641e',
     );
   });
 
@@ -138,7 +142,8 @@ describe('portal client', () => {
     const master = await derivePortalMaster(ROOT);
     await fails(deriveReceiver(master, -1, crypto));
     await fails(deriveReceiver(master, 64, crypto));
-    await fails(withdrawContent('0x1234', 1n));
+    await fails(withdrawContent('0x1234', 1n, false));
+    await fails(withdrawContent('0x' + 'dd'.repeat(20), 1n, undefined as unknown as boolean));
   });
 
   it('plans claims by secret hash, after a random delay, never twice', async () => {

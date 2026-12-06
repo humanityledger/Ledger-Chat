@@ -77,7 +77,7 @@ Every hash and figure in [`docs/EVALUATION_DOSSIER.md`](../EVALUATION_DOSSIER.md
 | `hl/passkey-unlock/v1` | [`lib/aztec/wallet/passkey.ts`](../../lib/aztec/wallet/passkey.ts) | 41 |
 | `MAX_PASSKEYS = 10` | [`lib/aztec/wallet/passkey.ts`](../../lib/aztec/wallet/passkey.ts) | 43 |
 | `8b3af5e8 (mint_to_private(uint256))` | [`lib/portal/receivers.ts`](../../lib/portal/receivers.ts) | 159 |
-| `69328dec (withdraw(address,uint256,address))` | [`lib/portal/receivers.ts`](../../lib/portal/receivers.ts) | 160 |
+| `12eeff7e (withdraw(address,uint256,address,bool))` | [`lib/portal/receivers.ts`](../../lib/portal/receivers.ts) | 160 |
 | `keccak256(abi.encode(secretHash, rescueSigner))` | [`contracts/portal/HLReceiver.sol`](../../contracts/portal/HLReceiver.sol) | 145 |
 | `TIMELOCK = 2 days` | [`contracts/portal/HLPortal.sol`](../../contracts/portal/HLPortal.sol) | 63 |
 | `MAX_WITHDRAW_PAUSE = 3 days` | [`contracts/portal/HLPortal.sol`](../../contracts/portal/HLPortal.sol) | 64 |

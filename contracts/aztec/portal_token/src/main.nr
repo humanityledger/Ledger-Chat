@@ -17,7 +17,7 @@
 //   transfer_in_private  the standard private transfer, same signature and authwit rule as the
 //                     Aztec token, so the wallet and the agreement contracts can move it.
 //   withdraw_private  burns a private balance and sends the L2->L1 message
-//                     withdraw(recipient, amount, caller_on_l1) to the portal. NOTE: an L2->L1
+//                     withdraw(recipient, amount, caller_on_l1, unwrap) to the portal. NOTE: an L2->L1
 //                     message is public: the L1 recipient and the amount are visible, attached to
 //                     the transaction that burned them (docs/PORTAL.md §3).
 //
@@ -79,6 +79,8 @@ pub contract PortalToken {
 
     /// Burns `amount` from `from` and asks the portal to pay `recipient` on Ethereum. With
     /// `caller_on_l1` zero, anyone may execute the withdrawal on L1; otherwise only that address.
+    /// `unwrap` (WETH only: pay ETH instead) is part of the message, so whoever executes it cannot
+    /// change it (security review L-5, 6 December 2026).
     #[authorize_once("from", "authwit_nonce")]
     #[external("private")]
     fn withdraw_private(
@@ -86,6 +88,7 @@ pub contract PortalToken {
         recipient: EthAddress,
         amount: u128,
         caller_on_l1: EthAddress,
+        unwrap: bool,
         authwit_nonce: Field,
     ) {
         assert(amount > 0, "PortalToken: zero amount");
@@ -94,7 +97,7 @@ pub contract PortalToken {
         let portal = self.storage.portal.read();
         self.context.message_portal(
             portal,
-            crate::content::withdraw_content(recipient.to_field(), amount, caller_on_l1.to_field()),
+            crate::content::withdraw_content(recipient.to_field(), amount, caller_on_l1.to_field(), unwrap),
         );
     }
 

@@ -13,5 +13,11 @@
     "PrivateEscrow.refund": 13252,
     "TestToken.mint_to_private": 25877,
     "TestToken.transfer_in_private": 102757
+  },
+  "provisional": {
+    "IdentityCredential.verify_and_claim": "changed by the security review of 6 December 2026 in a session without Barretenberg; measured by the next run of the \"Aztec contracts\" workflow, then recorded with --write-budget",
+    "PrivateEscrow.claim": "changed by the security review of 6 December 2026 in a session without Barretenberg; measured by the next run of the \"Aztec contracts\" workflow, then recorded with --write-budget",
+    "PaymentStream.withdraw": "changed by the security review of 6 December 2026 in a session without Barretenberg; measured by the next run of the \"Aztec contracts\" workflow, then recorded with --write-budget",
+    "PortalToken.withdraw_private": "changed by the security review of 6 December 2026 in a session without Barretenberg; measured by the next run of the \"Aztec contracts\" workflow, then recorded with --write-budget"
   }
 }

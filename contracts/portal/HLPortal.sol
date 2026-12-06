@@ -109,6 +109,8 @@ contract HLPortal is ReentrancyGuard {
     event DepositsPaused(address by);
     event DepositsUnpaused(address by);
     event WithdrawalsPaused(uint64 until, address by);
+    /// A withdrawal proven with unwrap went to a recipient that refuses ETH: paid as WETH (L-5).
+    event EthRefusedPaidAsWeth(address indexed recipient, uint256 amount);
     event AdminQueued(address indexed admin, uint64 eta);
     event AdminChanged(address indexed admin);
     event GuardianQueued(address indexed guardian, uint64 eta);
@@ -136,7 +138,6 @@ contract HLPortal is ReentrancyGuard {
     error InvalidSecretHash();
     error ZeroAmount();
     error NotLocked();
-    error EthTransferFailed();
     error UnexpectedEth();
 
     modifier onlyAdmin() {
@@ -217,7 +218,10 @@ contract HLPortal is ReentrancyGuard {
 
     /**
      * Pays out a withdrawal proven by the Aztec Outbox. Anyone can call it unless the Aztec side
-     * bound the withdrawal to a caller (withCaller). For WETH, `unwrap` pays ETH instead.
+     * bound the withdrawal to a caller (withCaller). For WETH, `unwrap` pays ETH instead. `unwrap`
+     * is part of the proven message (security review L-5, 6 December 2026): it must be the value the
+     * Aztec side chose, so an executor cannot switch the recipient between ETH and WETH. For the
+     * other assets it changes nothing but the message, and the wallet sends false.
      */
     function withdraw(address token, address recipient, uint256 amount, bool withCaller, bool unwrap, OutboxProof calldata proof)
         external
@@ -229,7 +233,7 @@ contract HLPortal is ReentrancyGuard {
         bytes32 l2Token = assets[token].l2Token;
         if (l2Token == bytes32(0)) revert AssetNotEnabled();
         address caller = withCaller ? msg.sender : address(0);
-        _consume(l2Token, AztecMessaging.withdrawContent(recipient, amount, caller), proof);
+        _consume(l2Token, AztecMessaging.withdrawContent(recipient, amount, caller, unwrap), proof);
         // I1: a withdrawal can never exceed what was deposited.
         if (totalLocked[token] < amount) revert NotLocked();
         totalLocked[token] -= amount;
@@ -239,7 +243,14 @@ contract HLPortal is ReentrancyGuard {
             // Slither arbitrary-send-eth: the recipient is fixed by the Outbox-proven message.
             // slither-disable-next-line arbitrary-send-eth
             (bool ok,) = recipient.call{value: amount}("");
-            if (!ok) revert EthTransferFailed();
+            if (!ok) {
+                // L-5: unwrap is now part of the proven message, so a recipient that refuses ETH could
+                // otherwise never be paid. It gets the same amount as WETH instead; nobody else can
+                // trigger this, only the recipient's own refusal.
+                weth.deposit{value: amount}();
+                IERC20(token).safeTransfer(recipient, amount);
+                emit EthRefusedPaidAsWeth(recipient, amount);
+            }
         } else {
             IERC20(token).safeTransfer(recipient, amount);
         }

@@ -35,6 +35,7 @@ import { poseidon2WithSeparator } from './poseidon';
 import { checkAgreementPolicy, type PolicyInput } from './agreement-policy';
 import { computeKeyedInstance, type KeyedContract, type loadKeyedArtifact } from './keyed-deploy';
 import { postThenFund } from './agreement-order';
+import { takesParam } from './abi-shape';
 import {
   verifyAgreementInvite,
   currentClassIds,
@@ -368,13 +369,18 @@ const unwrap = <T>(r: any): T => (r && typeof r === 'object' && 'result' in r &&
 export async function confirmAgreement(me: Party, accepted: Extract<Accepted, { ok: true }>): Promise<string[]> {
   const inv = accepted.invite;
   if (inv.type === 'hl.escrow_invite') {
-    const view = unwrap<EscrowView>(
-      await accepted.contract.methods.escrow_view(me.address, Fr.fromString(inv.escrowId)).simulate({ from: me.address }),
-    );
+    // M-3: the depositor named in the invitation, when the artifact in use takes it (lib/aztec/abi-shape.ts).
+    const id = Fr.fromString(inv.escrowId);
+    const call = takesParam(accepted.contract.artifact, 'escrow_view', 'sender')
+      ? accepted.contract.methods.escrow_view(me.address, id, AztecAddress.fromStringUnsafe(inv.sender))
+      : accepted.contract.methods.escrow_view(me.address, id);
+    const view = unwrap<EscrowView>(await call.simulate({ from: me.address }));
     return escrowMismatches(view, inv, await claimSecretHash(Fr.fromString(inv.claimSecret)));
   }
-  const view = unwrap<StreamView>(
-    await accepted.contract.methods.stream_view(me.address, Fr.fromString(inv.streamSalt)).simulate({ from: me.address }),
-  );
+  const salt = Fr.fromString(inv.streamSalt);
+  const call = takesParam(accepted.contract.artifact, 'stream_view', 'sender')
+    ? accepted.contract.methods.stream_view(me.address, salt, AztecAddress.fromStringUnsafe(inv.sender))
+    : accepted.contract.methods.stream_view(me.address, salt);
+  const view = unwrap<StreamView>(await call.simulate({ from: me.address }));
   return streamMismatches(view, inv);
 }

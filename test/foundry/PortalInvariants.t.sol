@@ -138,7 +138,7 @@ contract PortalHandler is Test {
         address recipient = actors[to % 4];
         address caller = bind ? actors[(to + 1) % 4] : address(0);
         uint256 leaf = nextLeaf++;
-        outbox.prove(l2, version, address(portal), block.chainid, AztecMessaging.withdrawContent(recipient, amount, caller), 0, leaf);
+        outbox.prove(l2, version, address(portal), block.chainid, AztecMessaging.withdrawContent(recipient, amount, caller, false), 0, leaf);
         proven.push(Proven(recipient, amount, caller, leaf, false));
     }
 

@@ -46,9 +46,10 @@ describe('designated treasury', () => {
   });
 
   it('the committed artifacts carry the designated treasury, and any source ahead of them is pinned', () => {
-    // 6 Dec 2026: escrow and streams may be held for recompile for the delivery change
-    // (docs/circuits/GATES.md); the hold is pinned by sha256 and blocks their deploy (deploy gate below).
-    for (const p of pending as Array<{ contract: string; reason: string }>) expect(p.reason).toContain('onchain_unconstrained');
+    // 6 Dec 2026: contracts may be held for recompile for the delivery change (docs/circuits/GATES.md)
+    // and for the fixes of the security review of the same day; each hold is pinned by sha256, says why,
+    // and blocks the deploy (deploy gate below).
+    for (const p of pending as Array<{ contract: string; reason: string }>) expect(p.reason).toMatch(/onchain_unconstrained|Security review of 6 December 2026/);
     const artifacts = ['contracts/aztec/escrow/target/private_escrow-PrivateEscrow.json', 'contracts/aztec/streams/target/payment_stream-PaymentStream.json'];
     for (const a of artifacts) {
       const raw = read(a);

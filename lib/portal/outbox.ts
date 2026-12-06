@@ -108,7 +108,7 @@ export async function recordWithdrawal(p: {
   rollupVersion: bigint;
 }): Promise<PendingWithdrawal> {
   // The wallet never binds a caller: anyone can pay step 2 (zero address in the message).
-  const content = await withdrawContent(p.recipient, p.amount);
+  const content = await withdrawContent(p.recipient, p.amount, p.unwrap);
   const leaf = await l2ToL1Leaf({ l2Token: p.l2Token, rollupVersion: p.rollupVersion, portal: p.portal, chainId: p.chainId, content });
   return {
     txHash: p.txHash,

@@ -56,7 +56,9 @@ unconstrained fn contents_match_the_portal() {
     // The same vectors as test/unit/portal/receivers.test.ts and the Solidity side
     // (sha256ToField of abi.encodeWithSignature(...)).
     assert(mint_to_private_content(25000000) == 0x00e90eec23412b6f89fb744d00d81c1153b7be8eed3b116fc650df4da1b2b8c3);
-    assert(withdraw_content(0xbeef, 4000, 0) == 0x0082b27f9b81bbea08119e9875dab341b46c3899d243dd4871fcd53f4c70dc74);
+    assert(withdraw_content(0xbeef, 4000, 0, false) == 0x0092a3b3337e00c17622e765a6eecfd5aee631c10ad490eb7ba7f88b0586029a);
+    // L-5: the unwrap flag changes the message.
+    assert(withdraw_content(0xbeef, 4000, 0, true) == 0x00172564cf91daf99ae892b183af5c9a1b608f13973dbd7c28e38cf92d76641e);
 }
 
 #[test]
@@ -123,7 +125,7 @@ unconstrained fn withdraw_burns_the_private_balance() {
     s.env.call_private(s.alice, PortalToken::at(s.token).claim_private(s.alice, AMOUNT, SECRET, index));
     s.env.call_private(
         s.alice,
-        PortalToken::at(s.token).withdraw_private(s.alice, EthAddress::from_field(0xbeef), 4000, EthAddress::zero(), 0),
+        PortalToken::at(s.token).withdraw_private(s.alice, EthAddress::from_field(0xbeef), 4000, EthAddress::zero(), false, 0),
     );
     assert(balance(s, s.alice) == AMOUNT - 4000);
 }
@@ -135,7 +137,7 @@ unconstrained fn withdraw_more_than_the_balance_fails() {
     s.env.call_private(s.alice, PortalToken::at(s.token).claim_private(s.alice, AMOUNT, SECRET, index));
     s.env.call_private(
         s.alice,
-        PortalToken::at(s.token).withdraw_private(s.alice, EthAddress::from_field(0xbeef), AMOUNT + 1, EthAddress::zero(), 0),
+        PortalToken::at(s.token).withdraw_private(s.alice, EthAddress::from_field(0xbeef), AMOUNT + 1, EthAddress::zero(), false, 0),
     );
 }
 
@@ -146,7 +148,7 @@ unconstrained fn withdraw_from_someone_else_needs_their_authwit() {
     s.env.call_private(s.alice, PortalToken::at(s.token).claim_private(s.alice, AMOUNT, SECRET, index));
     s.env.call_private(
         s.bob,
-        PortalToken::at(s.token).withdraw_private(s.alice, EthAddress::from_field(0xbeef), 1000, EthAddress::zero(), 7),
+        PortalToken::at(s.token).withdraw_private(s.alice, EthAddress::from_field(0xbeef), 1000, EthAddress::zero(), false, 7),
     );
 }
 
@@ -175,7 +177,7 @@ unconstrained fn a_zero_withdrawal_fails() {
     s.env.call_private(s.alice, PortalToken::at(s.token).claim_private(s.alice, AMOUNT, SECRET, index));
     s.env.call_private(
         s.alice,
-        PortalToken::at(s.token).withdraw_private(s.alice, EthAddress::from_field(0xbeef), 0, EthAddress::zero(), 0),
+        PortalToken::at(s.token).withdraw_private(s.alice, EthAddress::from_field(0xbeef), 0, EthAddress::zero(), false, 0),
     );
 }
 
@@ -186,7 +188,7 @@ unconstrained fn a_withdrawal_to_the_zero_address_fails() {
     s.env.call_private(s.alice, PortalToken::at(s.token).claim_private(s.alice, AMOUNT, SECRET, index));
     s.env.call_private(
         s.alice,
-        PortalToken::at(s.token).withdraw_private(s.alice, EthAddress::zero(), 4000, EthAddress::zero(), 0),
+        PortalToken::at(s.token).withdraw_private(s.alice, EthAddress::zero(), 4000, EthAddress::zero(), false, 0),
     );
 }
 
@@ -217,17 +219,17 @@ unconstrained fn contents_match_the_differential_vectors() {
     assert(mint_to_private_content(69454222909868590743543493037334764883) == 0x0026f6e34dce1a3da673e791c034a81e7063b306f10c2e553c417b92c22e0b8f);
     assert(mint_to_private_content(313108221877019165887762429598145210895) == 0x00f4648ff24bbfdab31122fcfcdac407a0f6c403a476a11ef6b3a1b3d887605b);
     assert(mint_to_private_content(205547466903821374014347946099693188471) == 0x005d2975108a79ebaa9e2c8dd7bfbf200c848dbbb1c266131e5e64f8c3054830);
-    assert(withdraw_content(0x0000000000000000000000000000000000000001, 1, 0x0000000000000000000000000000000000000000) == 0x001edff65da11c3716f927ef8b8a3a991dd455d91edd1e21f9f4e0201f5783d8);
-    assert(withdraw_content(0x000000000000000000000000000000000000beef, 18446744073709551616, 0x8af20e32f1846308cfb9eead7d63e1f78a41e5d3) == 0x0015312bf2a5e89a9f7ccb8a4dbf60f42c24442450c89fc01e35f4d8fcc3f783);
-    assert(withdraw_content(0xffffffffffffffffffffffffffffffffffffffff, 232010063158344654441537643122233501307, 0x9effde5ca72b21be4d092949f7784d2c40a630f2) == 0x00f27f57dc882a1ede80be4041955769df088b83376e1b2f80240dc447acc329);
-    assert(withdraw_content(0x1af9b5fb1695eec6827df7dec0bc5ac96c064eaf, 69454222909868590743543493037334764883, 0x0000000000000000000000000000000000000000) == 0x0042beab68ebd0c4f115c6bd78006a310ec868b4a8bf753f0010af15ed20c609);
-    assert(withdraw_content(0xea78f65d034ca516ccb383f18b26d430adc9e7f6, 25000000, 0x4f80595b5886845a3d3d2d72fa7cb171dace5ddc) == 0x00823aab12f399136f56d809276f4c4bc4fd3001ef989e9156c05ba0e98aa0ea);
-    assert(withdraw_content(0x8af20e32f1846308cfb9eead7d63e1f78a41e5d3, 91292752136937963495536274395479254141, 0xa1de5dfd281703d3b8a234fee5e2be0ec5cb79fb) == 0x0016ddbc15edcbb10d5d96b546578b53fb3da6005f830ae492f25ad1ce1ff134);
-    assert(withdraw_content(0x9effde5ca72b21be4d092949f7784d2c40a630f2, 96070967117436753709798918186675865739, 0x0000000000000000000000000000000000000000) == 0x006cf9d7388ee7325b852125e61bf0aae64c1089296f88b36100e42bd0cb5b41);
-    assert(withdraw_content(0x285afe7b7c9c0bf42b0fd5f15a0bb830f9ad3c1a, 2, 0x25922cba48b9bdc5ccf9631b344c2ab1fe498d1b) == 0x0043acc0c56daada1c60405f58b411654ad996d679ab846dadc36138308f10d6);
-    assert(withdraw_content(0x4f80595b5886845a3d3d2d72fa7cb171dace5ddc, 340282366920938463463374607431768211454, 0x0000000000000000000000000000000000000001) == 0x0047a51e5482ff8912b7cd4a4cdac7bddc2c1446a8e6a75271e0f70edac3eab6);
-    assert(withdraw_content(0xa1de5dfd281703d3b8a234fee5e2be0ec5cb79fb, 289672811720838593166832941865406925590, 0x0000000000000000000000000000000000000000) == 0x001b3cbb17c00f904d5817e374c80e05eb74494bd8639cee9cc6b3ae15369f22);
-    assert(withdraw_content(0x9a83d0fa3a230c9947c1a870936dd8ad9e5a2fb6, 313108221877019165887762429598145210895, 0xffffffffffffffffffffffffffffffffffffffff) == 0x0088b41f7e1e8fc9bc89ba8fdda51e99dd82470676fc52fd468ea37051e030a2);
-    assert(withdraw_content(0x25922cba48b9bdc5ccf9631b344c2ab1fe498d1b, 1000000000000000000, 0x1af9b5fb1695eec6827df7dec0bc5ac96c064eaf) == 0x00461eb085b6579214120e88b41f9a4cdc403da6e998fc447e3d7a21113be1d6);
+    assert(withdraw_content(0x0000000000000000000000000000000000000001, 1, 0x0000000000000000000000000000000000000000, false) == 0x00cc6bc35ee3152b03911d37a3567f677d49738f742d8eb910daddbee74b2037);
+    assert(withdraw_content(0x000000000000000000000000000000000000beef, 18446744073709551616, 0x8af20e32f1846308cfb9eead7d63e1f78a41e5d3, true) == 0x004f6fd81cc61b22c397b6f67a6e31270ce16d4b198cb7608bd4fe89d2318a10);
+    assert(withdraw_content(0xffffffffffffffffffffffffffffffffffffffff, 232010063158344654441537643122233501307, 0x9effde5ca72b21be4d092949f7784d2c40a630f2, false) == 0x0008d35c24a9b32aeb16594a2642b20f7131622f02cd642b85a0b3c4fd97a7f3);
+    assert(withdraw_content(0x1af9b5fb1695eec6827df7dec0bc5ac96c064eaf, 69454222909868590743543493037334764883, 0x0000000000000000000000000000000000000000, true) == 0x0079f96ca60abc54c160b78274d83fbcd288f490eb3395b1d26235e0c02821c3);
+    assert(withdraw_content(0xea78f65d034ca516ccb383f18b26d430adc9e7f6, 25000000, 0x4f80595b5886845a3d3d2d72fa7cb171dace5ddc, false) == 0x00917a1779460009423ea51850952484efdc18606813b0cdabadb08391aef39e);
+    assert(withdraw_content(0x8af20e32f1846308cfb9eead7d63e1f78a41e5d3, 91292752136937963495536274395479254141, 0xa1de5dfd281703d3b8a234fee5e2be0ec5cb79fb, true) == 0x009f93319e6f03338932eb4a27bfb512cb38b6d07882d2ae21614ee5571f9cee);
+    assert(withdraw_content(0x9effde5ca72b21be4d092949f7784d2c40a630f2, 96070967117436753709798918186675865739, 0x0000000000000000000000000000000000000000, false) == 0x0017a1b9d3572971ce35b624de5651f0b468edf4c67dff238c4599377bc4168d);
+    assert(withdraw_content(0x285afe7b7c9c0bf42b0fd5f15a0bb830f9ad3c1a, 2, 0x25922cba48b9bdc5ccf9631b344c2ab1fe498d1b, true) == 0x0041efb341a83a6cd794b9ade747c7bd31c372b0eaf436b9b0cce86527ed4e4c);
+    assert(withdraw_content(0x4f80595b5886845a3d3d2d72fa7cb171dace5ddc, 340282366920938463463374607431768211454, 0x0000000000000000000000000000000000000001, false) == 0x00a9098f8f2819facc38791b898308d6d3978ae8cc8b84eee107db18efaf8bc2);
+    assert(withdraw_content(0xa1de5dfd281703d3b8a234fee5e2be0ec5cb79fb, 289672811720838593166832941865406925590, 0x0000000000000000000000000000000000000000, true) == 0x008eb6d5d3114f7b7d9aad0df497b7a2aba8e9c2fada914b90b4ef3fdc2339ce);
+    assert(withdraw_content(0x9a83d0fa3a230c9947c1a870936dd8ad9e5a2fb6, 313108221877019165887762429598145210895, 0xffffffffffffffffffffffffffffffffffffffff, false) == 0x00c039f8c96701787d3a6938fcc1b2c369e2955a5843fb1dbc5f7949483b1f67);
+    assert(withdraw_content(0x25922cba48b9bdc5ccf9631b344c2ab1fe498d1b, 1000000000000000000, 0x1af9b5fb1695eec6827df7dec0bc5ac96c064eaf, true) == 0x00844c734be20efe643a63757e92441b52bd19b509b63c63e1618a4d9bb5f811);
 }
 // END GENERATED VECTORS

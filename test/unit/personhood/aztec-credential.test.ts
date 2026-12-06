@@ -28,7 +28,7 @@ describe('sanctions screening', () => {
     const verify = code('app/api/personhood/verify/route.ts');
     expect(verify).toContain("await recordScreening(dKey, disclosed(body.queryResult, 'nationality'));");
     const issue = code('lib/personhood/credential.ts');
-    expect(issue).toContain("if (!(await isScreened(w))) return { ok: false, code: 'NOT_SCREENED' };");
+    expect(issue).toContain("if (!screening.current) return { ok: false, code: 'NOT_SCREENED' };");
     expect(issue).toContain('jurisdiction: JURISDICTION_SCREENED }');
     const schema = readFileSync('prisma/schema.prisma', 'utf8');
     const model = schema.slice(schema.indexOf('model PersonhoodScreening'), schema.indexOf('}', schema.indexOf('model PersonhoodScreening')));
@@ -65,5 +65,6 @@ describe('member side, with the real Poseidon2', () => {
     expect(client).toContain("return { ok: false, code: 'PATH_MISMATCH' }");
     expect(code('components/personhood/IdentitySettingsPanel.tsx')).toContain('<AztecCredentialCard />');
     expect(code('app/api/personhood/credential/path/route.ts')).toContain('credentialPath(me)');
+    expect(client).toContain("path?.error === 'NOT_IN_TREE_YET'");
   });
 });

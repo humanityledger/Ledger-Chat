@@ -263,7 +263,7 @@ async function main() {
     { from: sender, authWitnesses: [w2.witness] });
   check('sender private balance is 55 after both deposits', (await balA()) === 55_000_000n);
   // escrow_view: the terms as the contract stored them, for each party.
-  const ev = async (c: any, owner: AztecAddress, id: Fr) => view<EscrowView>(c.methods.escrow_view(owner, id), owner);
+  const ev = async (c: any, owner: AztecAddress, id: Fr) => view<EscrowView>(c.methods.escrow_view(owner, id, sender), owner);
   const rv1 = await ev(escrow.b, recipient, idClaim);
   check('escrow_view: the recipient reads the stored amount, deadline and claim hash',
     rv1.found && !rv1.settled && big(rv1.note.amount) === 25_000_000n && big(rv1.note.claim_secret_hash) === claimHash.toBigInt(),
@@ -273,9 +273,9 @@ async function main() {
   const early = await refused(escrow.a.methods.refund(idRefund), { from: sender, additionalScopes: [escrow.addr] });
   check('escrow 2: refund before the deadline is refused', early.includes('deadline not reached'), early);
 
-  await sendAndWait('escrow 1: claim by the recipient', escrow.b.methods.claim(idClaim, claimSecret), { from: recipient, additionalScopes: [escrow.addr] });
+  await sendAndWait('escrow 1: claim by the recipient', escrow.b.methods.claim(idClaim, sender, claimSecret), { from: recipient, additionalScopes: [escrow.addr] });
   check('recipient private balance is 25 after the claim', (await balB()) === 25_000_000n);
-  const again = await refused(escrow.b.methods.claim(idClaim, claimSecret), { from: recipient, additionalScopes: [escrow.addr] });
+  const again = await refused(escrow.b.methods.claim(idClaim, sender, claimSecret), { from: recipient, additionalScopes: [escrow.addr] });
   check('escrow 1: a second claim is refused', again.includes('escrow not found'), again);
   const lateRefund = await refused(escrow.a.methods.refund(idClaim), { from: sender, additionalScopes: [escrow.addr] });
   check('escrow 1: a refund before its deadline is refused', lateRefund.includes('deadline not reached'), lateRefund);
@@ -299,13 +299,13 @@ async function main() {
     stream.a.methods.create_stream(recipient, 5_000_000n, 1n, BigInt(nowSec() - 60), streamSalt2, w4.nonce),
     { from: sender, authWitnesses: [w4.witness] });
   check('sender private balance is 30 after stream 2', (await balA()) === 30_000_000n);
-  const tooMuch = await refused(stream.b.methods.withdraw(streamSalt, 20_000_000n), { from: recipient, additionalScopes: [stream.addr] });
+  const tooMuch = await refused(stream.b.methods.withdraw(streamSalt, sender, 20_000_000n), { from: recipient, additionalScopes: [stream.addr] });
   check('stream: withdrawing the whole total early is refused', tooMuch.includes('insufficient accrued balance'), tooMuch);
-  await sendAndWait('stream: withdraw 5 (within accrual)', stream.b.methods.withdraw(streamSalt, 5_000_000n), { from: recipient, additionalScopes: [stream.addr] });
+  await sendAndWait('stream: withdraw 5 (within accrual)', stream.b.methods.withdraw(streamSalt, sender, 5_000_000n), { from: recipient, additionalScopes: [stream.addr] });
   check('recipient private balance is 30 after the withdrawal', (await balB()) === 30_000_000n);
   // stream_view (SEC-S13): the sender now holds copies at index 0 and 1 and
   // the view returns the live one.
-  const sw = async (c: any, owner: AztecAddress) => view<StreamView>(c.methods.stream_view(owner, streamSalt), owner);
+  const sw = async (c: any, owner: AztecAddress) => view<StreamView>(c.methods.stream_view(owner, streamSalt, sender), owner);
   const sView = await sw(stream.a, sender);
   check('stream_view: the sender sees the live state (index 1, 5 withdrawn), not its stale copy',
     sView.found && sView.live && big(sView.note.index) === 1n && big(sView.note.withdrawn) === 5_000_000n,
@@ -321,7 +321,7 @@ async function main() {
   }
   // AZ-12: the right claim secret, after the deadline, so the refusal can
   // only come from the deadline check.
-  const lateClaim = await refused(escrow.b.methods.claim(idRefund, claimSecret2), { from: recipient, additionalScopes: [escrow.addr] });
+  const lateClaim = await refused(escrow.b.methods.claim(idRefund, sender, claimSecret2), { from: recipient, additionalScopes: [escrow.addr] });
   check('escrow 2: a claim with the right secret after the deadline is refused by the deadline', lateClaim.includes('escrow expired'), lateClaim);
   await sendAndWait('escrow 2: refund to the sender after the deadline', escrow.a.methods.refund(idRefund), { from: sender, additionalScopes: [escrow.addr] });
   check('sender private balance is 40 after the refund', (await balA()) === 40_000_000n);
@@ -335,7 +335,7 @@ async function main() {
   check('stream cancel: the sender gets the unaccrued rest back', sAfter > 40_000_000n, `sender ${sAfter}`);
   // Stream 2 still funds the contract, so these two can only be stopped by
   // the shared state nullifier (SEC-S12). They are sent, so the node decides.
-  const afterCancel = await rejectedOnSend(stream.b.methods.withdraw(streamSalt, 1n), { from: recipient, additionalScopes: [stream.addr] });
+  const afterCancel = await rejectedOnSend(stream.b.methods.withdraw(streamSalt, sender, 1n), { from: recipient, additionalScopes: [stream.addr] });
   check('stream: a withdrawal after the cancel is rejected (state nullifier)', !afterCancel.startsWith('included'), afterCancel);
   const staleCancel = await rejectedOnSend(stream.a.methods.cancel(streamSalt), { from: sender, additionalScopes: [stream.addr] });
   // Rejected either by the state nullifier or, if stream 2 holds less than the
@@ -440,12 +440,12 @@ async function main() {
       await sleep(20_000);
     }
     check('agreement: the stored escrow note confirms every field of the invitation', mismatches.length === 0, mismatches.join(', ') || 'all fields match');
-    const stored = await view<EscrowView>(acc.contract.methods.escrow_view(recipient, Fr.fromString(acc.invite.escrowId)), recipient);
+    const stored = await view<EscrowView>(acc.contract.methods.escrow_view(recipient, Fr.fromString(acc.invite.escrowId), AztecAddress.fromStringUnsafe(acc.invite.sender)), recipient);
     const lie = escrowMismatches(stored, { ...acc.invite, amount: '30000000' }, await poseidon2WithSeparator([Fr.fromString(acc.invite.claimSecret)], DOM_SEP__CLAIM_SECRET));
     check('agreement: an invitation that overstates the amount is caught by the stored note', lie.length === 1 && lie[0] === 'amount', lie.join(', '));
     const before = await balB();
     await sendAndWait('agreement: the recipient claims with the secret from the invitation',
-      acc.contract.methods.claim(Fr.fromString(acc.invite.escrowId), Fr.fromString(acc.invite.claimSecret)),
+      acc.contract.methods.claim(Fr.fromString(acc.invite.escrowId), AztecAddress.fromStringUnsafe(acc.invite.sender), Fr.fromString(acc.invite.claimSecret)),
       { from: recipient, additionalScopes: [AztecAddress.fromStringUnsafe(acc.invite.instanceAddress)] });
     check('agreement: the recipient received 3', (await balB()) - before === 3_000_000n);
   }

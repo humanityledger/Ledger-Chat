@@ -232,23 +232,30 @@ pub contract PrivateEscrow {
     }
 
     /// The recipient claims before the deadline by revealing the claim secret.
+    ///
+    /// The note is selected by escrow id and depositor (security review M-3, 6 December 2026):
+    /// the deposit nullifier is per depositor, so a second account could deposit a decoy under the
+    /// same escrow id, and selecting by id alone could pop the decoy every time and leave the real
+    /// escrow unclaimable until its deadline. One depositor cannot deposit twice under one id, so
+    /// (escrow id, depositor) names exactly one note.
     #[external("private")]
-    fn claim(escrow_id: Field, claim_secret: Field) {
+    fn claim(escrow_id: Field, sender: AztecAddress, claim_secret: Field) {
         let claimer = self.msg_sender();
         let anchor_ts = self.context.get_anchor_block_header().timestamp() as u64;
+        let secret_hash = poseidon2_hash_with_separator([claim_secret], DOM_SEP__CLAIM_SECRET);
 
         let notes = self.storage.claims.at(claimer).pop_notes(
             NoteGetterOptions::new()
                 .select(EscrowNote::properties().escrow_id, Comparator.EQ, escrow_id)
+                .select(EscrowNote::properties().sender, Comparator.EQ, sender)
                 .set_limit(1),
         );
         assert(notes.len() == 1, "PrivateEscrow: escrow not found");
         let note = notes.get(0);
 
-        assert(
-            poseidon2_hash_with_separator([claim_secret], DOM_SEP__CLAIM_SECRET) == note.claim_secret_hash,
-            "PrivateEscrow: invalid claim secret",
-        );
+        // The note getter already constrains the selection; the asserts state the rule where it is read.
+        assert(note.sender == sender, "PrivateEscrow: not this depositor's escrow");
+        assert(secret_hash == note.claim_secret_hash, "PrivateEscrow: invalid claim secret");
 
         // Included before the deadline: the anchor is in the past, and the
         // transaction expires no later than the deadline.
@@ -335,10 +342,15 @@ pub contract PrivateEscrow {
     /// client, it does not authorise anything. Asking the node whether the
     /// settlement nullifier exists tells the node which nullifier this client
     /// is interested in, as any note sync does.
+    /// `sender` is the depositor named in the invitation (M-3): a note from anyone else under
+    /// the same id is not this escrow.
     #[external("utility")]
-    unconstrained fn escrow_view(owner: AztecAddress, escrow_id: Field) -> EscrowView {
+    unconstrained fn escrow_view(owner: AztecAddress, escrow_id: Field, sender: AztecAddress) -> EscrowView {
         let claims = self.storage.claims.at(owner).view_notes(
-            NoteViewerOptions::new().select(EscrowNote::properties().escrow_id, Comparator.EQ, escrow_id).set_limit(1),
+            NoteViewerOptions::new()
+                .select(EscrowNote::properties().escrow_id, Comparator.EQ, escrow_id)
+                .select(EscrowNote::properties().sender, Comparator.EQ, sender)
+                .set_limit(1),
         );
         let notes = if claims.len() > 0 {
             claims
@@ -346,6 +358,7 @@ pub contract PrivateEscrow {
             self.storage.refunds.at(owner).view_notes(
                 NoteViewerOptions::new()
                     .select(EscrowNote::properties().escrow_id, Comparator.EQ, escrow_id)
+                    .select(EscrowNote::properties().sender, Comparator.EQ, sender)
                     .set_limit(1),
             )
         };
