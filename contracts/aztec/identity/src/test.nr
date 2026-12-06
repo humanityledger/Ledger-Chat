@@ -3,7 +3,11 @@
 
 use crate::IdentityCredential;
 use aztec::{
-    protocol::{address::AztecAddress, hash::poseidon2_hash_with_separator, traits::ToField},
+    context::calls::PrivateCall,
+    protocol::{
+        abis::function_selector::FunctionSelector, address::AztecAddress, hash::poseidon2_hash_with_separator,
+        traits::ToField,
+    },
     test::helpers::{authwit::add_private_authwit_from_call, test_environment::TestEnvironment},
 };
 
@@ -300,12 +304,17 @@ unconstrained fn a_null_jurisdiction_fails() {
 
 // ─── Security review, 6 December 2026 ────────────────────────────────────────
 
-/// Member and application are contract accounts: the member signs authentication witnesses.
+/// The member is a contract account, so it can sign authentication witnesses. The application is
+/// a contract (../test_identity_app) that the member calls: H-1 is for an application contract
+/// claiming inside the member's own transaction. The witness is checked by the member's account
+/// contract, whose signing key note is only readable in a transaction the member proves, so a
+/// transaction sent by any other account cannot use it (the first version of these tests sent it
+/// from the application and failed with "Failed to get a note").
 unconstrained fn setup_with_app() -> (Setup, AztecAddress) {
     let mut env = TestEnvironment::new();
     let issuer = env.create_light_account();
     let user = env.create_contract_account();
-    let app = env.create_contract_account();
+    let app = env.deploy("../test_identity_app/@test_identity_app/TestIdentityApp").without_initializer();
     let expiry = env.last_block_timestamp() + ONE_YEAR;
     let root = credential_root(user, SPAIN, expiry);
     let credential = env.deploy("IdentityCredential").with_public_initializer(
@@ -315,14 +324,39 @@ unconstrained fn setup_with_app() -> (Setup, AztecAddress) {
     (Setup { env, credential, issuer, user, root, expiry }, app)
 }
 
+/// The member's transaction: member -> application -> IdentityCredential.verify_and_claim(member, ...).
 unconstrained fn app_claim(s: Setup, app: AztecAddress, app_scope: Field, nonce: Field, with_authwit: bool) {
-    let call = IdentityCredential::at(s.credential).verify_and_claim(
-        s.user, app_scope, s.root, SECRET, SPAIN, s.expiry, SALT, 0, [0; 32], sanction_list(250), nonce,
+    let list = sanction_list(250);
+    let verify = IdentityCredential::at(s.credential).verify_and_claim(
+        s.user, app_scope, s.root, SECRET, SPAIN, s.expiry, SALT, 0, [0; 32], list, nonce,
     );
     if with_authwit {
-        add_private_authwit_from_call(s.env, s.user, app, call);
+        // The member authorises the application, as caller, for exactly these arguments.
+        add_private_authwit_from_call(s.env, s.user, app, verify);
     }
-    let _ = s.env.call_private(app, call);
+    let mut args: [Field; 58] = [0; 58];
+    args[0] = s.credential.to_field();
+    args[1] = s.user.to_field();
+    args[2] = app_scope;
+    args[3] = s.root;
+    args[4] = SECRET;
+    args[5] = SPAIN as Field;
+    args[6] = s.expiry as Field;
+    args[7] = SALT;
+    args[8] = 0;
+    for i in 0..16 {
+        args[41 + i] = list[i];
+    }
+    args[57] = nonce;
+    let call: PrivateCall<9, 58, ()> = PrivateCall::new(
+        app,
+        FunctionSelector::from_signature(
+            "claim_for((Field),(Field),Field,Field,Field,u32,u64,Field,u32,[Field;32],[Field;16],Field)",
+        ),
+        "claim_for",
+        args,
+    );
+    let _ = s.env.call_private(s.user, call);
 }
 
 // H-1: an application proves "one verified human" for the member, with the member's witness.
