@@ -1,0 +1,4 @@
+{
+  "note": "Ratchet for node scripts/settings/audit.mjs --check: each number may only go down. Lower it in the PR that fixes a key.",
+  "max": { "inert-shown": 2, "dead-surface": 16, "dead-schema": 24 }
+}
