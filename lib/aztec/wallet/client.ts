@@ -53,7 +53,8 @@ import {
   privateFeeChoice,
   feeFallbackDecision,
   PrivateFeeUnavailableError,
-  PUBLIC_FEE_CONSENT_MS,
+  publicFeeConfirmedBy,
+  type PublicFeeOption,
   savePrivateDeposits,
   versionMatches,
   type PrivateFeeDeposit,
@@ -884,23 +885,6 @@ class PrivateWallet {
     return this.privateFpc !== null;
   }
 
-  /** Until when the person confirmed paying the next transaction's fee from their own Fee Juice (A-9). */
-  private publicFeeConsentUntil = 0;
-
-  /**
-   * The person confirmed, for the next payment, that their own account pays the fee and appears on
-   * chain as the public fee payer. Used once, and only within PUBLIC_FEE_CONSENT_MS.
-   */
-  confirmPublicFeePayerOnce(): void {
-    this.publicFeeConsentUntil = Date.now() + PUBLIC_FEE_CONSENT_MS;
-  }
-
-  private takePublicFeeConsent(): boolean {
-    const ok = Date.now() < this.publicFeeConsentUntil;
-    this.publicFeeConsentUntil = 0;
-    return ok;
-  }
-
   /** Registers the canonical PrivateFPC (no transaction) when the build has it on and the node runs its Aztec version. */
   private async enablePrivateFees() {
     this.privateFpc = null;
@@ -1571,24 +1555,27 @@ class PrivateWallet {
   /* --------------------------------------------------------------- actions */
 
   /** Moves tokens from the public balance into private notes. */
-  async shield(key: TokenKey, amount: string) {
+  async shield(key: TokenKey, amount: string, opts?: PublicFeeOption) {
+    const publicFee = publicFeeConfirmedBy(opts); // A-9: for this call only
     await assertNewValueAllowed();
     await assertCusdcBetaAllows(key);
     const units = parseUnits(amount, tokenConfig(key).decimals);
-    return this.run('shield', key, units, undefined, (c) => TOKEN_CALLS[this.dialectOf(key)].shield(c, this.me, units));
+    return this.run('shield', key, units, undefined, (c) => TOKEN_CALLS[this.dialectOf(key)].shield(c, this.me, units), undefined, publicFee);
   }
 
   /** Moves tokens from private notes back to the public balance of an Aztec address (yours by default). */
-  async unshield(key: TokenKey, amount: string, to?: string) {
+  async unshield(key: TokenKey, amount: string, to?: string, opts?: PublicFeeOption) {
+    const publicFee = publicFeeConfirmedBy(opts); // A-9: for this call only
     const units = parseUnits(amount, tokenConfig(key).decimals);
     const target = to ? await this.validAddress(to) : this.me;
     // To your own public balance is an exit; to anyone else it is a payment.
     if (!(target.equals?.(this.me) ?? target === this.me)) { await assertNewValueAllowed(); await assertCusdcBetaAllows(key); }
-    return this.run('unshield', key, units, to?.toLowerCase(), (c) => TOKEN_CALLS[this.dialectOf(key)].unshield(c, this.me, target, units));
+    return this.run('unshield', key, units, to?.toLowerCase(), (c) => TOKEN_CALLS[this.dialectOf(key)].unshield(c, this.me, target, units), undefined, publicFee);
   }
 
   /** Sends a private payment. Only the recipient can see the amount and the sender. */
-  async send(key: TokenKey, amount: string, to: string) {
+  async send(key: TokenKey, amount: string, to: string, opts?: PublicFeeOption) {
+    const publicFee = publicFeeConfirmedBy(opts); // A-9: for this call only
     await assertNewValueAllowed();
     await assertCusdcBetaAllows(key);
     const units = parseUnits(amount, tokenConfig(key).decimals);
@@ -1597,7 +1584,7 @@ class PrivateWallet {
     if (own) throw new Error(own);
     const target = await this.validAddress(to);
     if (target.equals?.(this.me)) throw new Error('That is your own address.');
-    return this.run('send', key, units, to.trim().toLowerCase(), (c) => TOKEN_CALLS[this.dialectOf(key)].send(c, this.me, target, units));
+    return this.run('send', key, units, to.trim().toLowerCase(), (c) => TOKEN_CALLS[this.dialectOf(key)].send(c, this.me, target, units), undefined, publicFee);
   }
 
   /** Format check, then a check that the address is a point on the curve, so a typo cannot burn funds. */
@@ -1698,6 +1685,8 @@ class PrivateWallet {
     counterparty: string | undefined,
     build: (contract: any) => any,
     from?: any,
+    /** A-9: the person confirmed paying this transaction's fee as the public fee payer. Only send, shield and unshield pass it. */
+    publicFeePayerConfirmed = false,
   ) {
     if (this.snapshot.phase !== 'ready') throw new Error('The private wallet is not open yet.');
     // 4.19: one token transaction at a time from this tab, whatever surface started it. Two in parallel
@@ -1705,7 +1694,7 @@ class PrivateWallet {
     if (this.tokenTxInFlight) throw new Error('Another private transaction is still being proven on this device. Wait for it to finish.');
     this.tokenTxInFlight = true;
     try {
-      return await this.runLocked(kind, key, units, counterparty, build, from);
+      return await this.runLocked(kind, key, units, counterparty, build, from, publicFeePayerConfirmed === true);
     } finally {
       this.tokenTxInFlight = false;
     }
@@ -1733,7 +1722,8 @@ class PrivateWallet {
     units: bigint,
     counterparty: string | undefined,
     build: (contract: any) => any,
-    from?: any,
+    from: any,
+    publicFeePayerConfirmed: boolean,
   ) {
     const contract = this.tokens.get(key);
     if (!contract) throw new Error(`${tokenConfig(key).symbol} is not available in your wallet right now. Tap Sync, then try again. Nothing was sent.`);
@@ -1769,7 +1759,7 @@ class PrivateWallet {
     const feeDecision = feeFallbackDecision({
       privateFeesOffered: PRIVATE_FEES_BUILD_ON && AZTEC_WALLET_CONFIG.network === 'mainnet',
       privateFeeReady: privateFee !== null,
-      publicFeePayerConfirmed: this.takePublicFeeConsent(),
+      publicFeePayerConfirmed,
     });
     if (feeDecision === 'stop') {
       const err = new PrivateFeeUnavailableError(privateFeeWhy);

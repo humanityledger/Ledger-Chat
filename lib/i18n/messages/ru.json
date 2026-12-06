@@ -5879,6 +5879,7 @@
  "This credential was revoked. Write to support if you think it is a mistake.": "Это удостоверение отозвано. Напишите в поддержку, если считаете это ошибкой.",
  "Your credential is already published for another private wallet key, and it cannot move: one person could then act twice in the same app. Open the private wallet you used before.": "Ваше удостоверение уже опубликовано для другого ключа приватного кошелька и не может быть перенесено: иначе один человек мог бы действовать дважды в одном приложении. Откройте приватный кошелёк, которым вы пользовались раньше.",
  "Private fees could not be used for this payment": "Для этого платежа не удалось использовать приватную комиссию",
+ "Private fees could not be used for this transaction": "Для этой транзакции не удалось использовать приватную комиссию",
  "Nothing was sent. If you continue, your own account pays the network fee in Fee Juice and appears on chain as the public fee payer. Nothing else about this transaction changes.": "Ничего не отправлено. Если вы продолжите, ваш собственный аккаунт оплатит сетевую комиссию в Fee Juice и будет виден в блокчейне как публичный плательщик комиссии. Больше в этой транзакции ничего не меняется.",
  "Pay the fee from my account": "Оплатить комиссию с моего аккаунта"
 }

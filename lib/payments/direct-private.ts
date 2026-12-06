@@ -18,6 +18,7 @@ import { feeNetworkFromL1ChainId, type FeeNetwork } from '../aztec/fees';
 import { parseUnits } from '../aztec/wallet/amounts';
 import { AZTEC_WALLET_CONFIG, explorerTxUrl, networkLabel, tokenConfig, type TokenKey } from '../aztec/wallet/config';
 import type { RiskAcknowledgement } from '../aztec/chat-agreements';
+import type { PublicFeeOption } from '../aztec/private-fees';
 
 export interface DirectPolicyInput {
   network: FeeNetwork;
@@ -64,9 +65,8 @@ export interface DirectPaymentDeps {
   nodeInfo(): Promise<{ l1ChainId: number | bigint | string }>;
   /** Pinned address and fresh G7 status (verifiedPeerBinding). */
   binding(dmPeerInboxId: string, selfInboxId: string): Promise<{ address?: string; verified: boolean }>;
-  send(token: TokenKey, amount: string, to: string): Promise<any>;
-  /** PrivateWallet.confirmPublicFeePayerOnce: used once, by the next send. */
-  confirmPublicFeePayerOnce?(): void;
+  /** PrivateWallet.send; opts.publicFeePayerConfirmed applies to this send only (A-9). */
+  send(token: TokenKey, amount: string, to: string, opts: PublicFeeOption): Promise<any>;
   config?: Pick<typeof AZTEC_WALLET_CONFIG, 'network' | 'alphaEnabled' | 'agreementCaps'>;
   tokenOf?: (key: TokenKey) => { address: string; decimals: number };
 }
@@ -77,8 +77,7 @@ async function defaultDeps(): Promise<DirectPaymentDeps> {
     nodeInfo: () => getPrivateWallet().agreementContext().node.getNodeInfo(),
     // On Alpha the proof must name the wallet's network (peer-binding.ts scheme v2).
     binding: async (peer, self) => pb.verifiedPeerBinding(pb.localStoragePeerBindingStore(), peer, self, await pb.sdkBindingCrypto(), getPrivateWallet().bindingContext()),
-    send: (t, a, to) => getPrivateWallet().send(t, a, to),
-    confirmPublicFeePayerOnce: () => getPrivateWallet().confirmPublicFeePayerOnce(),
+    send: (t, a, to, opts) => getPrivateWallet().send(t, a, to, opts),
   };
 }
 
@@ -111,9 +110,8 @@ export async function sendDirectPrivatePayment(r: DirectPaymentRequest, deps?: D
     acknowledgedPublicFeePayer: r.ack?.publicFeePayer === true,
   });
   if (!pol.ok) throw new Error(sentence(pol.reasons[0]));
-  // Only now, after every check, so the confirmation cannot be used by any other transaction.
-  if (r.publicFeePayerConfirmed) d.confirmPublicFeePayerOnce?.();
-  const receipt = await d.send(r.token, r.amount, binding.address);
+  // The confirmation travels with this send only; a literal true, never any other value (A-9).
+  const receipt = await d.send(r.token, r.amount, binding.address, { publicFeePayerConfirmed: r.publicFeePayerConfirmed === true });
   const txHash = String(receipt?.txHash?.toString?.() ?? receipt?.txHash ?? '');
   // Never report a payment without a hash the peer can check.
   if (!/^0x[0-9a-fA-F]{64}$/.test(txHash)) throw new Error('The payment has no transaction hash. Check your wallet activity before trying again.');

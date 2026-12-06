@@ -31,7 +31,8 @@ describe('sendDirectPrivatePayment', () => {
   it('sends to the pinned address on Alpha with G7, acknowledgement and cap', async () => {
     const { d, sent } = deps();
     expect(await sendDirectPrivatePayment(req, d)).toEqual({ txHash: HASH, payee: PEER });
-    expect(sent).toEqual([['USDC', '5', PEER]]);
+    // A normal payment carries an explicit "no" to the public fee payer (A-9).
+    expect(sent).toEqual([['USDC', '5', PEER, { publicFeePayerConfirmed: false }]]);
   });
 
   it('refuses on Alpha without a verified G7 binding, before sending', async () => {

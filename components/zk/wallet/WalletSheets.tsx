@@ -169,8 +169,7 @@ export function SendFlow({
     setRun({ startedAt: Date.now(), amount, symbol, to });
     onStepChange?.('running');
     try {
-      if (publicFeePayerConfirmed) wallet.confirmPublicFeePayerOnce();
-      const receipt: any = await wallet.send(token, amount, to);
+      const receipt: any = await wallet.send(token, amount, to, { publicFeePayerConfirmed });
       const hash = String(receipt?.txHash ?? '');
       setRun((r) => (r ? { ...r, txHash: hash || r.txHash, done: true } : r));
       onPaymentSent?.({ txHash: hash, token });
@@ -510,16 +509,18 @@ export function ShieldFlow({ mode, onDone }: { mode: 'shield' | 'unshield'; onDo
 
   // A-9: private fees on but unusable for this transaction; nothing was sent. Ask before paying publicly.
   const [feeAsk, setFeeAsk] = useState(false);
+  // The card answers for the transaction that stopped: any change to it takes the card away.
+  useEffect(() => { setFeeAsk(false); }, [amount, token, mode]);
   const run = async (publicFeePayerConfirmed: boolean) => {
+    if (publicFeePayerConfirmed !== true) publicFeePayerConfirmed = false; // never an event object
     if (!wallet || amountErr || !amount) return;
     setBusy(true);
     setError(null);
     setFeeAsk(false);
     const id = toast.loading(tr("Making the proof on this device. This can take up to a minute."));
     try {
-      if (publicFeePayerConfirmed) wallet.confirmPublicFeePayerOnce();
-      if (mode === 'shield') await wallet.shield(token, amount);
-      else await wallet.unshield(token, amount);
+      if (mode === 'shield') await wallet.shield(token, amount, { publicFeePayerConfirmed });
+      else await wallet.unshield(token, amount, undefined, { publicFeePayerConfirmed });
       toast.success(mode === 'shield' ? tr("Shielded. The amount is now private.") : tr("Unshielded to your public balance."), { id });
       onDone();
     } catch (err) {
@@ -571,7 +572,7 @@ export function ShieldFlow({ mode, onDone }: { mode: 'shield' | 'unshield'; onDo
         autoFocus
       />
       {error && <Notice tone="bad">{error}</Notice>}
-      {feeAsk && <PublicFeeConsent busy={busy} onConfirm={() => { void run(true); }} onCancel={() => setFeeAsk(false)} />}
+      {feeAsk && <PublicFeeConsent subject="transaction" busy={busy} onConfirm={() => { void run(true); }} onCancel={() => setFeeAsk(false)} />}
       <PrimaryButton type="submit" busy={busy} disabled={!amount || !!amountErr || max === 0n}>
         {mode === 'shield' ? tr("Shield") : tr("Unshield")}
       </PrimaryButton>

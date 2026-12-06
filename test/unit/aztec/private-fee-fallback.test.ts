@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import {
   PRIVATE_FEE_UNAVAILABLE,
   PRIVATE_FEE_UNAVAILABLE_MESSAGE,
-  PUBLIC_FEE_CONSENT_MS,
+  publicFeeConfirmedBy,
   PrivateFeeUnavailableError,
   feeFallbackDecision,
 } from '@/lib/aztec/private-fees';
@@ -37,7 +37,11 @@ describe('who pays the fee', () => {
     expect(e.message).toContain('Nothing was sent');
     expect(e.message).toContain('public fee payer');
     expect(e.why).toBe('the node runs another version');
-    expect(PUBLIC_FEE_CONSENT_MS).toBeLessThanOrEqual(120_000);
+    // Only a literal true confirms (the option travels with one call; the wallet keeps no consent).
+    expect(publicFeeConfirmedBy({ publicFeePayerConfirmed: true })).toBe(true);
+    for (const o of [undefined, null, {}, { publicFeePayerConfirmed: false }, { publicFeePayerConfirmed: 'true' as any }, { publicFeePayerConfirmed: { type: 'click' } as any }]) {
+      expect(publicFeeConfirmedBy(o as any)).toBe(false);
+    }
   });
 });
 
@@ -68,8 +72,18 @@ describe('the wallet send path', () => {
     expect(path).toContain('privateFeeWhy = String((e as Error)?.message ?? e);');
   });
 
-  it('the confirmation is one-shot and short-lived', () => {
-    expect(src).toMatch(/confirmPublicFeePayerOnce\(\): void \{\s*this\.publicFeeConsentUntil = Date\.now\(\) \+ PUBLIC_FEE_CONSENT_MS;/);
-    expect(src).toMatch(/private takePublicFeeConsent\(\): boolean \{\s*const ok = Date\.now\(\) < this\.publicFeeConsentUntil;\s*this\.publicFeeConsentUntil = 0;/);
+  it('the confirmation is an argument of one call, never state the wallet keeps', () => {
+    // A wallet-wide window let a confirmation survive a call that failed early (another transaction
+    // proving, network check, token not loaded) and reach the next send, shield, unshield, issue or faucet.
+    expect(src).not.toMatch(/publicFeeConsentUntil|confirmPublicFeePayerOnce|takePublicFeeConsent/);
+    for (const m of ['send(key: TokenKey, amount: string, to: string, opts?: PublicFeeOption)', 'shield(key: TokenKey, amount: string, opts?: PublicFeeOption)', 'unshield(key: TokenKey, amount: string, to?: string, opts?: PublicFeeOption)']) {
+      expect(src, m).toContain(`async ${m} {\n    const publicFee = publicFeeConfirmedBy(opts); // A-9: for this call only`);
+    }
+    // Read before any await, passed down to the one decision that uses it.
+    expect(src.match(/, undefined, publicFee\);/g)?.length).toBe(3);
+    expect(src).toContain('return await this.runLocked(kind, key, units, counterparty, build, from, publicFeePayerConfirmed === true);');
+    expect(path).toMatch(/publicFeePayerConfirmed,\n\s*\}\);/);
+    // Issuing and the faucet never pass a confirmation.
+    for (const k of ['issue', 'faucet']) expect(src).not.toMatch(new RegExp(`this\\.run\\('${k}'[^\\n]*publicFee`));
   });
 });
