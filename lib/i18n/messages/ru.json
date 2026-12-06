@@ -2501,6 +2501,9 @@
  "Play voice message": "Воспроизвести голосовое сообщение",
  "Playback speed": "Скорость воспроизведения",
  "Please add at least 1 member.": "Добавьте хотя бы 1 участника.",
+ "This person does not accept group invites.": "Этот человек не принимает приглашения в группы.",
+ "This person accepts group invites only from their contacts.": "Этот человек принимает приглашения в группы только от своих контактов.",
+ "Could not check this person's group privacy. Try again.": "Не удалось проверить настройки групп этого человека. Попробуйте ещё раз.",
  "Please allow camera permissions.": "Разрешите доступ к камере.",
  "Please do not disclose publicly until we have had 90 days to fix it.": "Пожалуйста, не раскрывайте это публично, пока у нас не будет 90 дней на исправление.",
  "Please enter a group name.": "Введите название группы.",
@@ -5854,8 +5857,5 @@
  "{count} recorded": "{count} записано",
  "Node {node}, same rollup as this build ({pinned})": "Узел {node}, тот же роллап, что у этой сборки ({pinned})",
  "Verifier ready": "Верификатор готов",
- "Loading the verifier": "Загрузка верификатора",
- "This person does not accept group invites.": "Этот человек не принимает приглашения в группы.",
- "This person accepts group invites only from their contacts.": "Этот человек принимает приглашения в группы только от своих контактов.",
- "Could not check this person's group privacy. Try again.": "Не удалось проверить настройки групп этого человека. Попробуйте ещё раз."
+ "Loading the verifier": "Загрузка верификатора"
 }

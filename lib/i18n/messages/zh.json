@@ -2724,6 +2724,9 @@
  "Play voice message": "播放语音消息",
  "Playback speed": "播放速度",
  "Please add at least 1 member.": "请至少添加 1 名成员。",
+ "This person does not accept group invites.": "此人不接受群组邀请。",
+ "This person accepts group invites only from their contacts.": "此人只接受其联系人的群组邀请。",
+ "Could not check this person's group privacy. Try again.": "无法检查此人的群组隐私设置。请重试。",
  "Please allow camera permissions.": "请允许摄像头权限。",
  "Please do not disclose publicly until we have had 90 days to fix it.": "在我们有 90 天时间修复之前，请不要公开披露。",
  "Please enter a group name.": "请输入群组名称。",
@@ -5854,8 +5857,5 @@
  "{count} recorded": "已记录 {count} 个",
  "Node {node}, same rollup as this build ({pinned})": "节点 {node}，与此构建相同的 rollup（{pinned}）",
  "Verifier ready": "验证器已就绪",
- "Loading the verifier": "正在加载验证器",
- "This person does not accept group invites.": "此人不接受群组邀请。",
- "This person accepts group invites only from their contacts.": "此人只接受其联系人的群组邀请。",
- "Could not check this person's group privacy. Try again.": "无法检查此人的群组隐私设置。请重试。"
+ "Loading the verifier": "正在加载验证器"
 }
