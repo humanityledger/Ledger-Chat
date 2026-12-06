@@ -15,7 +15,11 @@ describe('abi shape', () => {
     expect(takesParam(a, 'claim', 'sender')).toBe(true);
     expect(takesParam(a, 'claim', 'unwrap')).toBe(false);
     expect(takesParam(a, 'refund', 'sender')).toBe(false);
-    for (const bad of [null, undefined, {}, { functions: 'x' }, 7]) expect(takesParam(bad, 'claim', 'sender')).toBe(false);
+    for (const bad of [null, undefined, {}, { functions: 'x' }, 7, { functions: [{ name: 'claim', abi: { parameters: 'x' } }] }]) expect(takesParam(bad, 'claim', 'sender')).toBe(false);
+    // The raw JSON that aztec compile writes keeps the parameters under abi.
+    const raw = { functions: [{ name: 'claim', abi: { parameters: [{ name: 'inputs' }, { name: 'escrow_id' }, { name: 'sender' }] } }] };
+    expect(takesParam(raw, 'claim', 'sender')).toBe(true);
+    expect(takesParam(raw, 'claim', 'unwrap')).toBe(false);
   });
 
   it('a committed artifact either already has the new argument or its source is pinned as pending', () => {
@@ -28,6 +32,8 @@ describe('abi shape', () => {
     for (const [a, src, fn, param] of cases) {
       if (!takesParam(artifact(a), fn, param)) expect(pending, src).toContain(src);
     }
+    // Nothing pending since the recompile of 6 December 2026: every committed artifact has the new argument.
+    if (pending.length === 0) for (const [a, , fn, param] of cases) expect(takesParam(artifact(a), fn, param), `${a} ${fn}(${param})`).toBe(true);
   });
 
   it('agreement calls and portal withdrawals are built for the artifact in hand', () => {
