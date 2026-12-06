@@ -210,6 +210,9 @@ export interface LedgerChatProps {
 // The article editor (with KaTeX) loads only when someone writes an article.
 const ArticleEditor = React.lazy(() => import('@/components/chat/article/ArticleEditor'));
 
+/** Signal-style quick reactions. The emoji are the content being picked (user content, not chrome). */
+const QUICK_EMOJIS = ['❤️', '👍', '👎', '😂', '😮', '😢', '🙏'];
+
 function Avatar({ address, isMe = false, size = 44 }: { address: string; isMe?: boolean; size?: number }) {
   // One avatar everywhere (components/chat/UserAvatar.tsx): your photo on you, a contact's photo,
   // else the 10 × 10 mosaic of the address.
@@ -349,16 +352,16 @@ export const formatMessagePreview = (content: string): string => {
     try {
       const inv = parseInvoicePayload(cleanContent);
       if (inv && inv.totalAmount) {
-        return `📄 Invoice: ${inv.totalAmount} ${inv.token || 'USDC'}`;
+        return `Invoice: ${inv.totalAmount} ${inv.token || 'USDC'}`;
       }
     } catch {
       // fallback
     }
-    return '📄 Invoice';
+    return 'Invoice';
   }
-  if (cleanContent.startsWith('__ZK_TIP__')) return '💸 Private tip sent';
-  if (cleanContent.startsWith('__ZK_STREAM__')) return '🔁 Payment stream';
-  if (cleanContent.startsWith('__ZK_MONEY_PAYMENT__')) return '💰 Private payment';
+  if (cleanContent.startsWith('__ZK_TIP__')) return 'Private tip sent';
+  if (cleanContent.startsWith('__ZK_STREAM__')) return 'Payment stream';
+  if (cleanContent.startsWith('__ZK_MONEY_PAYMENT__')) return 'Private payment';
   if (cleanContent.startsWith('__ZK_ESCROW__')) return 'Escrow (legacy message)';
   if (cleanContent.startsWith('__REACT__')) return '';
   if (cleanContent.startsWith('__EDIT__')) return 'Message updated';
@@ -10572,7 +10575,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                >
                  {/* Signal Quick Reactions Bar */}
                  <div className="flex items-center justify-between px-2 py-1.5 mb-1 lg-recessed rounded-xl border border-black/[0.04]">
-                   {['❤️', '👍', '👎', '😂', '😮', '😢', '🙏'].map(emoji => (
+                   {QUICK_EMOJIS.map(emoji => (
                      <button
                        key={emoji}
                        type="button"

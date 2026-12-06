@@ -14,6 +14,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { singleFlight } from '@/lib/aztec/single-flight';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Check } from 'lucide-react';
 import { ZkWalletPanel } from '@/components/zk/ZkWalletPanel';
 import { getPrivateWallet, humanError, type WalletSnapshot } from '@/lib/aztec/wallet/client';
 import { AZTEC_WALLET_CONFIG, NO_PRIVATE_TOKENS_MESSAGE, networkLabel, tokenConfig, type TokenConfig, type TokenKey } from '@/lib/aztec/wallet/config';
@@ -252,7 +253,7 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-medium text-[#4a505c]">{tr("Recipient Aztec Address")}</span>
             <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${payee.verified ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}`}>
-              {payee.verified ? tr("✓ Verified (G7)") : tr("Not verified: payment blocked")}
+              {payee.verified ? <span className="inline-flex items-center gap-1"><Check className="w-3 h-3" aria-hidden="true" />{tr("Verified (G7)")}</span> : tr("Not verified: payment blocked")}
             </span>
           </div>
           <div className="flex items-center justify-between font-mono text-[11px] text-[#15171c] lg-card rounded-lg px-2.5 py-1.5">
