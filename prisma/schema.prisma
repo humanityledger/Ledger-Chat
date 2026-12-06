@@ -449,8 +449,9 @@ model PersonhoodDocument {
 /// lib/personhood/screening.ts): present only when the document's nationality was outside the
 /// sanctioned floor at verification. The nationality itself is never stored.
 model PersonhoodScreening {
-  docKey     String   @id // 64 hex, same derivation as PersonhoodBinding.docKey
-  screenedAt DateTime @default(now())
+  docKey      String   @id // 64 hex, same derivation as PersonhoodBinding.docKey
+  screenedAt  DateTime @default(now()) // last passing scan of this document
+  listVersion Int      @default(1) // SCREENING_LIST_VERSION it was checked against (lib/personhood/screening.ts)
 }
 
 /// Phase A of the Aztec human credential (docs/AZTEC_HUMAN_CREDENTIAL.md). Leaf index = id - 1.
@@ -459,9 +460,23 @@ model HumanCredential {
   wallet       String   @unique // lowercase, the account verified with ZKPassport
   commitment   String   @unique // 0x + 64 hex, H([member, secret]) from the device
   salt         String   // 0x + 64 hex, chosen by the issuer
-  expiry       Int      // unix seconds
+  expiry       BigInt   // unix seconds (64-bit: a 32-bit column fails from January 2037)
   jurisdiction Int      @default(1000) // 1000 = screened by the issuer, nationality not disclosed (lib/personhood/screening.ts)
   createdAt    DateTime @default(now())
+  revokedAt    DateTime? // set by the operator: the leaf leaves the next published tree
+  publishedAt  DateTime? // first time this account's leaf was in a published tree; moving it to another commitment is refused after
+}
+
+/// A credential tree the operator built (scripts/credential-root.ts). Paths are served from it, so a
+/// path always leads to a root the operator has seen, and says whether that root is published.
+model CredentialSnapshot {
+  id          Int       @id @default(autoincrement())
+  root        String    @unique // 0x + 64 hex
+  leafCount   Int
+  leaves      Json // [[index, "0x…leaf"], ...]
+  createdAt   DateTime  @default(now())
+  publishedAt DateTime? // when the issuer's update_root for this root was recorded
+  publishTx   String?
 }
 
 /// A passkey added on another device to an account created elsewhere (lib/g8/deviceKey.ts, 29 Nov 2026):

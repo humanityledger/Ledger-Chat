@@ -317,7 +317,7 @@ export const whitepaper: DocPage = {
     },
     {
       t: "p",
-      text: "For the Aztec human credential, the server also compares the disclosed nationality once with the four countries the `IdentityCredential` contract refuses (North Korea, Iran, Syria and Cuba). It keeps only a row with `docKey` and the time of the check, never the nationality. A credential leaf carries jurisdiction 1000, which means \"screened\".",
+      text: "For the Aztec human credential, the server also compares the disclosed nationality, at every scan, with the four countries the `IdentityCredential` contract refuses (North Korea, Iran, Syria and Cuba). It keeps only a row with `docKey`, the time of the last passing scan and the version of the list, never the nationality. A credential leaf carries jurisdiction 1000, which means \"screened\", and lasts 90 days.",
     },
     {
       t: "p",

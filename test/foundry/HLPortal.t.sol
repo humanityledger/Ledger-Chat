@@ -222,7 +222,7 @@ contract HLPortalTest is PortalBase {
         vm.deal(alice, 10 ether);
         vm.prank(alice);
         portal.depositEthToAztecPrivate{value: 10 ether}(SECRET_HASH);
-        HLPortal.OutboxProof memory p1 = prove(L2_WETH, bob, 3 ether, address(0), 1);
+        HLPortal.OutboxProof memory p1 = prove(L2_WETH, bob, 3 ether, address(0), true, 1);
         portal.withdraw(address(weth), bob, 3 ether, false, true, p1);
         assertEq(bob.balance, 3 ether);
         HLPortal.OutboxProof memory p2 = prove(L2_WETH, bob, 2 ether, address(0), 2);
@@ -230,9 +230,31 @@ contract HLPortalTest is PortalBase {
         assertEq(weth.balanceOf(bob), 2 ether);
         // unwrap on a token that is not WETH pays the token.
         _deposit(10 ether);
-        HLPortal.OutboxProof memory p3 = prove(L2_DAI, bob, 1 ether, address(0), 3);
+        HLPortal.OutboxProof memory p3 = prove(L2_DAI, bob, 1 ether, address(0), true, 3);
         portal.withdraw(address(dai), bob, 1 ether, false, true, p3);
         assertEq(dai.balanceOf(bob), 1 ether);
+    }
+
+    /// Security review L-5 (6 Dec 2026): the unwrap flag is part of the proven message, so whoever
+    /// executes an unbound withdrawal cannot switch the recipient between ETH and WETH.
+    function test_the_executor_cannot_choose_eth_or_weth() public {
+        vm.deal(alice, 10 ether);
+        vm.prank(alice);
+        portal.depositEthToAztecPrivate{value: 10 ether}(SECRET_HASH);
+        HLPortal.OutboxProof memory asWeth = prove(L2_WETH, bob, 2 ether, address(0), false, 1);
+        vm.prank(stranger);
+        vm.expectRevert(bytes("Outbox: not in tree"));
+        portal.withdraw(address(weth), bob, 2 ether, false, true, asWeth);
+        HLPortal.OutboxProof memory asEth = prove(L2_WETH, bob, 3 ether, address(0), true, 2);
+        vm.prank(stranger);
+        vm.expectRevert(bytes("Outbox: not in tree"));
+        portal.withdraw(address(weth), bob, 3 ether, false, false, asEth);
+        vm.prank(stranger);
+        portal.withdraw(address(weth), bob, 2 ether, false, false, asWeth);
+        vm.prank(stranger);
+        portal.withdraw(address(weth), bob, 3 ether, false, true, asEth);
+        assertEq(weth.balanceOf(bob), 2 ether);
+        assertEq(bob.balance, 3 ether);
     }
 
     function test_eth_to_a_refusing_recipient_reverts_and_leaves_the_message() public {
@@ -240,12 +262,26 @@ contract HLPortalTest is PortalBase {
         vm.deal(alice, 10 ether);
         vm.prank(alice);
         portal.depositEthToAztecPrivate{value: 10 ether}(SECRET_HASH);
-        HLPortal.OutboxProof memory p = prove(L2_WETH, address(r), 1 ether, address(0), 1);
-        vm.expectRevert(HLPortal.EthTransferFailed.selector);
+        HLPortal.OutboxProof memory p = prove(L2_WETH, address(r), 1 ether, address(0), true, 1);
+        // The message asks for ETH, the recipient refuses it: it is paid the same amount as WETH
+        // (L-5: the executor cannot change the flag, so this is the only way it is not stuck).
+        vm.recordLogs();
         portal.withdraw(address(weth), address(r), 1 ether, false, true, p);
-        // The message was not consumed: it can still be paid as WETH.
-        portal.withdraw(address(weth), address(r), 1 ether, false, false, p);
         assertEq(weth.balanceOf(address(r)), 1 ether);
+        assertEq(address(r).balance, 0);
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        bool seen;
+        for (uint256 i; i < logs.length; ++i) {
+            if (
+                logs[i].emitter == address(portal) && logs[i].topics.length == 2
+                    && logs[i].topics[0] == keccak256("EthRefusedPaidAsWeth(address,uint256)")
+                    && logs[i].topics[1] == bytes32(uint256(uint160(address(r))))
+            ) seen = abi.decode(logs[i].data, (uint256)) == 1 ether;
+        }
+        assertTrue(seen);
+        // The message is consumed: it cannot be paid twice.
+        vm.expectRevert(bytes("Outbox: already consumed"));
+        portal.withdraw(address(weth), address(r), 1 ether, false, true, p);
     }
 
     /* ------------------------------------------------- restrictions (I4, I5) */

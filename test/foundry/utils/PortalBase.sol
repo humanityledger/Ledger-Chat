@@ -70,12 +70,20 @@ abstract contract PortalBase is Test {
         dai.approve(address(portal), amount);
     }
 
-    /// Registers a withdrawal message as proven in the mock Outbox and returns its proof.
+    /// Registers a withdrawal message (unwrap = false) as proven in the mock Outbox and returns its proof.
     function prove(bytes32 l2, address recipient, uint256 amount, address caller, uint256 leaf)
         internal
         returns (HLPortal.OutboxProof memory p)
     {
-        outbox.prove(l2, VERSION, address(portal), block.chainid, AztecMessaging.withdrawContent(recipient, amount, caller), 0, leaf);
+        return prove(l2, recipient, amount, caller, false, leaf);
+    }
+
+    /// The same with the unwrap flag the Aztec side chose (part of the message since L-5, 6 Dec 2026).
+    function prove(bytes32 l2, address recipient, uint256 amount, address caller, bool unwrap, uint256 leaf)
+        internal
+        returns (HLPortal.OutboxProof memory p)
+    {
+        outbox.prove(l2, VERSION, address(portal), block.chainid, AztecMessaging.withdrawContent(recipient, amount, caller, unwrap), 0, leaf);
         p = HLPortal.OutboxProof({epoch: 0, numCheckpointsInEpoch: 1, leafIndex: leaf, path: new bytes32[](0)});
     }
 }

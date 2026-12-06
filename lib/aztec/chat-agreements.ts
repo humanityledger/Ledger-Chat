@@ -29,6 +29,7 @@ import { localStoragePeerBindingStore, networkTagOf, sdkBindingCrypto, valueBind
 import { authorizedMainnetRecord, checkAgreementContext } from './agreement-policy';
 import { AZTEC_NETWORKS } from './sequencer/networks';
 import { streamStart, streamTerms } from './stream-terms';
+import { takesParam } from './abi-shape';
 
 type Kind = 'escrow' | 'streams';
 
@@ -272,7 +273,7 @@ async function ensureRegistered(inv: AgreementInvite) {
   await ctx.wallet.registerContract(instance, L.artifacts[kind], secretKey);
   const peer = ctx.me.toString().toLowerCase() === inv.sender.toLowerCase() ? inv.recipient : inv.sender;
   await ctx.wallet.registerSender?.(L.addresses.AztecAddress.fromStringUnsafe(peer), 'agreement peer');
-  return { ctx, L, contract: L.contracts.Contract.at(instance.address, L.artifacts[kind], ctx.wallet) as any, address: instance.address };
+  return { ctx, L, artifact: L.artifacts[kind], contract: L.contracts.Contract.at(instance.address, L.artifacts[kind], ctx.wallet) as any, address: instance.address };
 }
 
 const unwrap = <T>(r: any): T => (r && typeof r === 'object' && 'result' in r && !('found' in r) ? r.result : r) as T;
@@ -284,13 +285,22 @@ export type AgreementStatus =
 
 /** What the contract holds for this agreement, as this wallet sees it. */
 export async function agreementStatus(inv: AgreementInvite): Promise<AgreementStatus> {
-  const { ctx, L, contract } = await ensureRegistered(inv);
+  const { ctx, L, contract, artifact } = await ensureRegistered(inv);
   const role = ctx.me.toString().toLowerCase() === inv.sender.toLowerCase() ? 'sender' : 'recipient';
   if (inv.type === 'hl.escrow_invite') {
-    const v = unwrap<EscrowView>(await contract.methods.escrow_view(ctx.me, L.fields.Fr.fromString(inv.escrowId)).simulate({ from: ctx.me }));
+    // The depositor named in the invitation (security review M-3): a note from anyone else under the same id is not this escrow.
+    const id = L.fields.Fr.fromString(inv.escrowId);
+    const call = takesParam(artifact, 'escrow_view', 'sender')
+      ? contract.methods.escrow_view(ctx.me, id, L.addresses.AztecAddress.fromStringUnsafe(inv.sender))
+      : contract.methods.escrow_view(ctx.me, id);
+    const v = unwrap<EscrowView>(await call.simulate({ from: ctx.me }));
     return { kind: 'escrow', role, found: !!v.found, settled: !!v.settled, deadline: inv.deadline, amount: BigInt(inv.amount) };
   }
-  const v = unwrap<StreamView>(await contract.methods.stream_view(ctx.me, L.fields.Fr.fromString(inv.streamSalt)).simulate({ from: ctx.me }));
+  const salt = L.fields.Fr.fromString(inv.streamSalt);
+  const view = takesParam(artifact, 'stream_view', 'sender')
+    ? contract.methods.stream_view(ctx.me, salt, L.addresses.AztecAddress.fromStringUnsafe(inv.sender))
+    : contract.methods.stream_view(ctx.me, salt);
+  const v = unwrap<StreamView>(await view.simulate({ from: ctx.me }));
   return {
     kind: 'stream',
     role,
@@ -306,17 +316,19 @@ export type AgreementAction = 'claim' | 'refund' | 'withdraw' | 'cancel';
 
 /** Sends one settlement transaction and waits for it. `amount` (base units) is for withdraw only. */
 export async function actOnAgreement(inv: AgreementInvite, action: AgreementAction, amount?: bigint): Promise<string | undefined> {
-  const { ctx, L, contract, address } = await ensureRegistered(inv);
+  const { ctx, L, contract, address, artifact } = await ensureRegistered(inv);
   let call: any;
+  const sender = L.addresses.AztecAddress.fromStringUnsafe(inv.sender);
   if (inv.type === 'hl.escrow_invite') {
     const id = L.fields.Fr.fromString(inv.escrowId);
-    if (action === 'claim') call = contract.methods.claim(id, L.fields.Fr.fromString(inv.claimSecret));
+    const secret = L.fields.Fr.fromString(inv.claimSecret);
+    if (action === 'claim') call = takesParam(artifact, 'claim', 'sender') ? contract.methods.claim(id, sender, secret) : contract.methods.claim(id, secret);
     else if (action === 'refund') call = contract.methods.refund(id);
   } else {
     const salt = L.fields.Fr.fromString(inv.streamSalt);
     if (action === 'withdraw') {
       if (!amount || amount <= 0n) throw new Error('Nothing to withdraw yet.');
-      call = contract.methods.withdraw(salt, amount);
+      call = takesParam(artifact, 'withdraw', 'sender') ? contract.methods.withdraw(salt, sender, amount) : contract.methods.withdraw(salt, amount);
     } else if (action === 'cancel') call = contract.methods.cancel(salt);
   }
   if (!call) throw new Error('That action does not apply to this agreement.');

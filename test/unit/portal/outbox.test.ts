@@ -37,7 +37,7 @@ describe('Outbox leaf', () => {
 
   it('a recorded withdrawal never binds a caller (anyone may pay step 2)', async () => {
     const r = await recordWithdrawal({ txHash: '0x' + '01'.repeat(32), symbol: 'USDC', l1Token: '0x' + 'aa'.repeat(20), l2Token, recipient: '0x' + 'dd'.repeat(20), amount: 5n, unwrap: false, portal, chainId: 1, rollupVersion: 3n });
-    const content2 = await withdrawContent('0x' + 'dd'.repeat(20), 5n);
+    const content2 = await withdrawContent('0x' + 'dd'.repeat(20), 5n, false);
     expect(r.leaf).toBe(await l2ToL1Leaf({ l2Token, rollupVersion: 3n, portal, chainId: 1, content: content2 }));
     expect(r.amount).toBe('5');
   });

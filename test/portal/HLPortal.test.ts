@@ -27,8 +27,9 @@ const coder = ethers.AbiCoder.defaultAbiCoder();
 const sha256ToField = (data: string) => "0x00" + ethers.sha256(data).slice(2, 64);
 const mintToPrivateContent = (amount: bigint) =>
   sha256ToField(ethers.concat([ethers.id("mint_to_private(uint256)").slice(0, 10), coder.encode(["uint256"], [amount])]));
-const withdrawContent = (recipient: string, amount: bigint, caller: string) =>
-  sha256ToField(ethers.concat([ethers.id("withdraw(address,uint256,address)").slice(0, 10), coder.encode(["address", "uint256", "address"], [recipient, amount, caller])]));
+// Security review L-5 (6 Dec 2026): the unwrap flag is part of the withdrawal message.
+const withdrawContent = (recipient: string, amount: bigint, caller: string, unwrap = false) =>
+  sha256ToField(ethers.concat([ethers.id("withdraw(address,uint256,address,bool)").slice(0, 10), coder.encode(["address", "uint256", "address", "bool"], [recipient, amount, caller, unwrap])]));
 const big = (b: Buffer) => BigInt("0x" + b.toString("hex"));
 function derive(rootHex: string, index: number) {
   const master = Buffer.from(hkdfSync("sha256", Buffer.from(rootHex.slice(2), "hex"), "humanity-ledger/portal", "hl/portal/v1/master", 64));
@@ -97,7 +98,10 @@ describe("HLPortal", function () {
     // contracts/aztec/portal_token/src/test.nr and test/unit/portal/receivers.test.ts pin the same values.
     expect(mintToPrivateContent(25000000n)).to.equal("0x00e90eec23412b6f89fb744d00d81c1153b7be8eed3b116fc650df4da1b2b8c3");
     expect(withdrawContent("0x000000000000000000000000000000000000beef", 4000n, ethers.ZeroAddress)).to.equal(
-      "0x0082b27f9b81bbea08119e9875dab341b46c3899d243dd4871fcd53f4c70dc74",
+      "0x0092a3b3337e00c17622e765a6eecfd5aee631c10ad490eb7ba7f88b0586029a",
+    );
+    expect(withdrawContent("0x000000000000000000000000000000000000beef", 4000n, ethers.ZeroAddress, true)).to.equal(
+      "0x00172564cf91daf99ae892b183af5c9a1b608f13973dbd7c28e38cf92d76641e",
     );
   });
 
@@ -321,7 +325,7 @@ describe("HLPortal", function () {
       const f = await deploy();
       const { portal, weth, alice, bob, keeper, guardian } = f;
       await portal.connect(alice).depositEthToAztecPrivate(SECRET_HASH, { value: E("1") });
-      await proveWithdrawal(f, L2_WETH, bob.address, E("1"), ethers.ZeroAddress, 5n, 0n);
+      await proveWithdrawal(f, L2_WETH, bob.address, E("1"), ethers.ZeroAddress, 5n, 0n, true);
       await portal.connect(guardian).pauseWithdrawals(DAY);
       await expect(portal.connect(keeper).withdraw(await weth.getAddress(), bob.address, E("1"), false, true, { epoch: 5n, numCheckpointsInEpoch: 1n, leafIndex: 0n, path: [] })).to.be.revertedWithCustomError(portal, "WithdrawalsPausedError");
       await time.increase(DAY);
@@ -337,9 +341,9 @@ describe("HLPortal", function () {
   });
 });
 
-async function proveWithdrawal(f: any, l2Token: string, recipient: string, amount: bigint, caller: string, epoch: bigint, leafIndex: bigint) {
+async function proveWithdrawal(f: any, l2Token: string, recipient: string, amount: bigint, caller: string, epoch: bigint, leafIndex: bigint, unwrap = false) {
   const { chainId } = await ethers.provider.getNetwork();
-  await f.outbox.prove(l2Token, VERSION, await f.portal.getAddress(), chainId, withdrawContent(recipient, amount, caller), epoch, leafIndex);
+  await f.outbox.prove(l2Token, VERSION, await f.portal.getAddress(), chainId, withdrawContent(recipient, amount, caller, unwrap), epoch, leafIndex);
 }
 
 describe("HLReceiver (receiver addresses)", function () {

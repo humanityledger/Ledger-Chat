@@ -104,7 +104,7 @@ unconstrained fn claim(s: Setup, escrow_id: Field, secret: Field) {
     s.env.call_private_opts(
         s.recipient,
         CallPrivateOptions::new().with_additional_scopes([s.escrow]),
-        PrivateEscrow::at(s.escrow).claim(escrow_id, secret),
+        PrivateEscrow::at(s.escrow).claim(escrow_id, s.sender, secret),
     );
 }
 
@@ -228,7 +228,7 @@ unconstrained fn deposit_without_authwit_fails() {
 unconstrained fn view(s: Setup, owner: AztecAddress, escrow_id: Field) -> crate::PrivateEscrow::EscrowView {
     s.env.execute_utility_opts(
         ExecuteUtilityOptions::new().with_from(owner),
-        PrivateEscrow::at(s.escrow).escrow_view(owner, escrow_id),
+        PrivateEscrow::at(s.escrow).escrow_view(owner, escrow_id, s.sender),
     )
 }
 
@@ -450,4 +450,37 @@ unconstrained fn zero_escrow_id_fails() {
 unconstrained fn refund_of_an_unknown_escrow_fails() {
     let s = setup();
     refund(s, 99);
+}
+
+// Security review M-3 (6 December 2026): a second account deposits a decoy under the same escrow
+// id, first, with another claim secret. The recipient still claims the real escrow, because the
+// note is selected by depositor and claim-secret hash, and the view shows the real one.
+#[test]
+unconstrained fn a_decoy_under_the_same_id_does_not_shadow_the_real_escrow() {
+    let mut s = setup();
+    let decoy = s.env.create_contract_account();
+    mint(s.env, s.token, decoy, MINTED);
+    let deadline = s.env.last_block_timestamp() + LOCK;
+    add_private_authwit_from_call(s.env, decoy, s.escrow, transfer_call(s.token, decoy, s.escrow, 1, 77));
+    let decoy_hash = poseidon2_hash_with_separator([CLAIM_SECRET + 1], DOM_SEP__CLAIM_SECRET);
+    s.env.call_private(decoy, PrivateEscrow::at(s.escrow).deposit(s.recipient, 1, deadline, decoy_hash, 5, 77));
+    let _ = deposit(s, 5, 78);
+    let v = view(s, s.recipient, 5);
+    assert(v.found);
+    assert(v.note.sender == s.sender);
+    assert(v.note.amount == AMOUNT);
+    claim(s, 5, CLAIM_SECRET);
+    assert(balance(s.env, s.token, s.recipient) == NET);
+}
+
+#[test(should_fail_with = "escrow not found")]
+unconstrained fn a_claim_naming_another_depositor_finds_nothing() {
+    let mut s = setup();
+    let other = s.env.create_contract_account();
+    let _ = deposit(s, 6, 79);
+    s.env.call_private_opts(
+        s.recipient,
+        CallPrivateOptions::new().with_additional_scopes([s.escrow]),
+        PrivateEscrow::at(s.escrow).claim(6, other, CLAIM_SECRET),
+    );
 }

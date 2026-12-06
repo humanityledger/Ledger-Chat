@@ -406,10 +406,13 @@ function WithdrawForm({ assets, ready, l1Name, ownAddresses, evm }: { assets: Po
       // Read before burning: a withdrawal that the wallet could not finish is never started.
       const { rollupVersion } = await portalMessaging(publicClient as any, cfg);
       const value = parseUnits(amount, asset.decimals);
-      const { txHash } = await getPrivateWallet().portalWithdraw(asset.l2, to, value);
+      // The unwrap flag is part of the Aztec message (security review L-5): what the wallet sends
+      // here is what step 2 must execute, so the same value goes into the record.
+      const unwrap = !!asset.native;
+      const { txHash } = await getPrivateWallet().portalWithdraw(asset.l2, to, value, unwrap);
       const record = await recordWithdrawal({
         txHash, symbol: asset.symbol, l1Token: asset.l1, l2Token: asset.l2, recipient: to, amount: value,
-        unwrap: !!asset.native, portal: cfg.portal, chainId: cfg.l1ChainId, rollupVersion,
+        unwrap, portal: cfg.portal, chainId: cfg.l1ChainId, rollupVersion,
       });
       saveWithdrawals(evm, String(cfg.l1ChainId), [...loadWithdrawals(evm, String(cfg.l1ChainId)), record]);
       window.dispatchEvent(new Event('hl-portal-withdrawals'));

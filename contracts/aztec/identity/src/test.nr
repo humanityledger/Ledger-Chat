@@ -4,7 +4,7 @@
 use crate::IdentityCredential;
 use aztec::{
     protocol::{address::AztecAddress, hash::poseidon2_hash_with_separator, traits::ToField},
-    test::helpers::test_environment::TestEnvironment,
+    test::helpers::{authwit::add_private_authwit_from_call, test_environment::TestEnvironment},
 };
 
 // Same separators as the contract.
@@ -12,6 +12,7 @@ global DOM_SEP__IDENTITY_COMMITMENT: u32 = 120938471;
 global DOM_SEP__IDENTITY_LEAF: u32 = 238471092;
 global DOM_SEP__MERKLE_NODE: u32 = 349582103;
 global DOM_SEP__SANCTION_LIST: u32 = 461728390;
+global DOM_SEP__IDENTITY_SCOPE: u32 = 120938473;
 
 global SECRET: Field = 0x5ec2e7;
 global SALT: Field = 0x5a17;
@@ -64,10 +65,12 @@ unconstrained fn setup(jurisdiction: u32, extra_sanction: Field) -> Setup {
     Setup { env, credential, issuer, user, root, expiry }
 }
 
+/// The member's own account claims (authwit_nonce 0); the scope is H(member, app_scope).
 unconstrained fn claim(s: Setup, scope: Field, jurisdiction: u32, expiry: u64, list: [Field; 16]) {
     let _ = s.env.call_private(
         s.user,
         IdentityCredential::at(s.credential).verify_and_claim(
+            s.user,
             scope,
             s.root,
             SECRET,
@@ -77,6 +80,7 @@ unconstrained fn claim(s: Setup, scope: Field, jurisdiction: u32, expiry: u64, l
             0,
             [0; 32],
             list,
+            0,
         ),
     );
 }
@@ -207,7 +211,7 @@ unconstrained fn wrong_secret_is_not_a_member() {
     let _ = s.env.call_private(
         s.user,
         IdentityCredential::at(s.credential).verify_and_claim(
-            1, s.root, SECRET + 1, SPAIN, s.expiry, SALT, 0, [0; 32], sanction_list(250),
+            s.user, 1, s.root, SECRET + 1, SPAIN, s.expiry, SALT, 0, [0; 32], sanction_list(250), 0,
         ),
     );
 }
@@ -292,4 +296,128 @@ unconstrained fn fixed_sanction_floor_rejects_cu() {
 unconstrained fn a_null_jurisdiction_fails() {
     let s = setup(0, 250);
     claim(s, 1, 0, s.expiry, sanction_list(250));
+}
+
+// ─── Security review, 6 December 2026 ────────────────────────────────────────
+
+/// Member and application are contract accounts: the member signs authentication witnesses.
+unconstrained fn setup_with_app() -> (Setup, AztecAddress) {
+    let mut env = TestEnvironment::new();
+    let issuer = env.create_light_account();
+    let user = env.create_contract_account();
+    let app = env.create_contract_account();
+    let expiry = env.last_block_timestamp() + ONE_YEAR;
+    let root = credential_root(user, SPAIN, expiry);
+    let credential = env.deploy("IdentityCredential").with_public_initializer(
+        issuer,
+        IdentityCredential::interface().constructor(root, sanction_root(sanction_list(250)), issuer),
+    );
+    (Setup { env, credential, issuer, user, root, expiry }, app)
+}
+
+unconstrained fn app_claim(s: Setup, app: AztecAddress, app_scope: Field, nonce: Field, with_authwit: bool) {
+    let call = IdentityCredential::at(s.credential).verify_and_claim(
+        s.user, app_scope, s.root, SECRET, SPAIN, s.expiry, SALT, 0, [0; 32], sanction_list(250), nonce,
+    );
+    if with_authwit {
+        add_private_authwit_from_call(s.env, s.user, app, call);
+    }
+    let _ = s.env.call_private(app, call);
+}
+
+// H-1: an application proves "one verified human" for the member, with the member's witness.
+#[test]
+unconstrained fn an_application_claims_for_the_member_with_its_authwit() {
+    let (s, app) = setup_with_app();
+    app_claim(s, app, 5, 1, true);
+    // The member's own claim with the same app_scope is a different scope (bound to the caller).
+    claim(s, 5, SPAIN, s.expiry, sanction_list(250));
+}
+
+#[test(should_fail)]
+unconstrained fn an_application_cannot_claim_without_the_members_authwit() {
+    let (s, app) = setup_with_app();
+    app_claim(s, app, 5, 1, false);
+}
+
+// One human, once, in the application's scope: a second witness does not open the scope again.
+#[test(should_fail)]
+unconstrained fn an_application_scope_is_claimed_once() {
+    let (s, app) = setup_with_app();
+    app_claim(s, app, 5, 1, true);
+    app_claim(s, app, 5, 2, true);
+}
+
+#[test]
+unconstrained fn the_scope_is_bound_to_the_caller() {
+    let (s, app) = setup_with_app();
+    let expected = poseidon2_hash_with_separator([app.to_field(), 5], DOM_SEP__IDENTITY_SCOPE);
+    let got = s.env.execute_utility(IdentityCredential::at(s.credential).scope_of(app, 5));
+    assert(got == expected);
+    assert(got != poseidon2_hash_with_separator([s.user.to_field(), 5], DOM_SEP__IDENTITY_SCOPE));
+}
+
+// R-2
+#[test(should_fail_with = "zero issuer")]
+unconstrained fn the_constructor_refuses_a_zero_issuer() {
+    let mut env = TestEnvironment::new();
+    let deployer = env.create_light_account();
+    let _ = env.deploy("IdentityCredential").with_public_initializer(
+        deployer,
+        IdentityCredential::interface().constructor(0, sanction_root(sanction_list(250)), AztecAddress::zero()),
+    );
+}
+
+#[test(should_fail_with = "empty sanction root rejected")]
+unconstrained fn the_constructor_refuses_an_empty_sanction_root() {
+    let mut env = TestEnvironment::new();
+    let issuer = env.create_light_account();
+    let _ = env.deploy("IdentityCredential").with_public_initializer(
+        issuer,
+        IdentityCredential::interface().constructor(0, 0, issuer),
+    );
+}
+
+// L-1
+#[test(should_fail_with = "empty sanction root rejected")]
+unconstrained fn the_issuer_cannot_set_an_empty_sanction_root() {
+    let s = setup(SPAIN, 250);
+    s.env.call_public(s.issuer, IdentityCredential::at(s.credential).update_sanction_root(0));
+}
+
+// L-2 / SEC-I11: two quick updates keep both replaced roots within their grace periods.
+#[test]
+unconstrained fn a_claim_against_the_root_before_two_quick_updates_still_lands() {
+    let s = setup(SPAIN, 250);
+    s.env.call_public(s.issuer, IdentityCredential::at(s.credential).update_root(0x123));
+    s.env.call_public(s.issuer, IdentityCredential::at(s.credential).update_root(0x456));
+    claim(s, 1, SPAIN, s.expiry, sanction_list(250));
+}
+
+#[test(should_fail_with = "two roots still in their grace period")]
+unconstrained fn a_third_update_inside_both_grace_periods_is_refused() {
+    let s = setup(SPAIN, 250);
+    s.env.call_public(s.issuer, IdentityCredential::at(s.credential).update_root(0x123));
+    s.env.call_public(s.issuer, IdentityCredential::at(s.credential).update_root(0x456));
+    s.env.call_public(s.issuer, IdentityCredential::at(s.credential).update_root(0x789));
+}
+
+#[test]
+unconstrained fn a_third_update_goes_through_after_a_revocation() {
+    let s = setup(SPAIN, 250);
+    s.env.call_public(s.issuer, IdentityCredential::at(s.credential).update_root(0x123));
+    s.env.call_public(s.issuer, IdentityCredential::at(s.credential).update_root(0x456));
+    s.env.call_public(s.issuer, IdentityCredential::at(s.credential).revoke_previous_root());
+    s.env.call_public(s.issuer, IdentityCredential::at(s.credential).update_root(s.root));
+    claim(s, 1, SPAIN, s.expiry, sanction_list(250));
+}
+
+#[test]
+unconstrained fn a_third_update_goes_through_once_the_grace_periods_are_over() {
+    let s = setup(SPAIN, 250);
+    s.env.call_public(s.issuer, IdentityCredential::at(s.credential).update_root(0x123));
+    s.env.call_public(s.issuer, IdentityCredential::at(s.credential).update_root(0x456));
+    s.env.mine_block_at(s.env.last_block_timestamp() + 3601);
+    s.env.call_public(s.issuer, IdentityCredential::at(s.credential).update_root(s.root));
+    claim(s, 1, SPAIN, s.expiry, sanction_list(250));
 }

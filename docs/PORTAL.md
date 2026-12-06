@@ -28,7 +28,7 @@ Decision: the Aztec token and the bridge are one contract, with private balances
 
 ## 3. Withdrawal
 
-1. On Aztec, `PortalToken.withdraw_private(from, recipient, amount, callerOnL1, nonce)` burns the private balance and emits the L2->L1 message `sha256ToField(withdraw(recipient, amount, caller))`.
+1. On Aztec, `PortalToken.withdraw_private(from, recipient, amount, callerOnL1, unwrap, nonce)` burns the private balance and emits the L2->L1 message `sha256ToField(withdraw(recipient, amount, caller, unwrap))`. The unwrap flag is in the message since the security review of 6 December 2026 (L-5): whoever executes step 2 cannot switch the recipient between ETH and WETH. A recipient that refuses ETH is paid the same amount as WETH.
 2. On Ethereum, after Aztec proves that epoch, anyone calls `HLPortal.withdraw(...)` with the Outbox proof. Only the bound caller can call it if `callerOnL1` is set.
 
 **Privacy of a withdrawal.** The L2->L1 message is a public output of the Aztec transaction, and that transaction's fee is paid from the person's account (until Module 3). So a withdrawal links the account to the L1 recipient and the amount. The wallet says so and asks for an explicit acknowledgement before withdrawing. A private fee payer (Module 3) removes the account from the transaction; the recipient and amount stay public by nature.

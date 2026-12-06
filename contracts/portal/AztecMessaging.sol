@@ -41,9 +41,16 @@ library AztecMessaging {
         return sha256ToField(abi.encodeWithSignature("mint_to_private(uint256)", amount));
     }
 
-    /// Content of a withdrawal message, as the Aztec token builds it in withdraw_private.
-    function withdrawContent(address recipient, uint256 amount, address callerOnL1) internal pure returns (bytes32) {
-        return sha256ToField(abi.encodeWithSignature("withdraw(address,uint256,address)", recipient, amount, callerOnL1));
+    /// Content of a withdrawal message, as the Aztec token builds it in withdraw_private. `unwrap`
+    /// is part of it (security review L-5, 6 December 2026): the executor cannot choose ETH or WETH.
+    function withdrawContent(address recipient, uint256 amount, address callerOnL1, bool unwrap)
+        internal
+        pure
+        returns (bytes32)
+    {
+        return sha256ToField(
+            abi.encodeWithSignature("withdraw(address,uint256,address,bool)", recipient, amount, callerOnL1, unwrap)
+        );
     }
 }
 

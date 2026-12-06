@@ -310,8 +310,12 @@ pub contract PaymentStream {
     }
 
     /// Withdraw accrued tokens from the recipient's active stream.
+    ///
+    /// The note is selected by salt and sender (security review M-3, 6 December 2026): the
+    /// creation nullifier is per sender, so a second account could open a decoy stream under the
+    /// same salt; selecting by salt alone could keep popping the decoy.
     #[external("private")]
-    fn withdraw(salt: Field, amount: u128) {
+    fn withdraw(salt: Field, sender: AztecAddress, amount: u128) {
         let recipient = self.msg_sender();
         let anchor_ts = self.context.get_anchor_block_header().timestamp() as u64;
 
@@ -321,11 +325,13 @@ pub contract PaymentStream {
         let notes = self.storage.stream_notes.at(recipient).pop_notes(
             NoteGetterOptions::new()
                 .select(StreamNote::properties().salt, Comparator.EQ, salt)
+                .select(StreamNote::properties().sender, Comparator.EQ, sender)
                 .set_limit(1),
         );
         assert(notes.len() > 0, "PaymentStream: no active stream note found");
 
         let note = notes.get_unchecked(0);
+        // The note getter constrains the selection, so note.sender == sender here.
 
         // SEC-S12: one state nullifier per stream state, also emitted by
         // cancel. After a cancel at this state, this withdrawal cannot land.
@@ -488,10 +494,14 @@ pub contract PaymentStream {
     /// `live == false`. Never proven: it informs the client and authorises
     /// nothing. The nullifier checks tell the node which nullifiers this
     /// client is interested in, as any note sync does.
+    /// `sender` is the sender named in the invitation (M-3).
     #[external("utility")]
-    unconstrained fn stream_view(owner: AztecAddress, salt: Field) -> StreamView {
+    unconstrained fn stream_view(owner: AztecAddress, salt: Field, sender: AztecAddress) -> StreamView {
         let own = self.storage.stream_notes.at(owner).view_notes(
-            NoteViewerOptions::new().select(StreamNote::properties().salt, Comparator.EQ, salt).set_limit(1),
+            NoteViewerOptions::new()
+                .select(StreamNote::properties().salt, Comparator.EQ, salt)
+                .select(StreamNote::properties().sender, Comparator.EQ, sender)
+                .set_limit(1),
         );
         let notes = if own.len() > 0 {
             own
@@ -499,6 +509,7 @@ pub contract PaymentStream {
             self.storage.sender_copies.at(owner).view_notes(
                 NoteViewerOptions::new()
                     .select(StreamNote::properties().salt, Comparator.EQ, salt)
+                    .select(StreamNote::properties().sender, Comparator.EQ, sender)
                     .sort(StreamNote::properties().index, SortOrder.DESC),
             )
         };

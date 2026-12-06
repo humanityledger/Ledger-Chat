@@ -91,7 +91,7 @@ unconstrained fn withdraw(s: Setup, salt: Field, amount: u128) {
     s.env.call_private_opts(
         s.recipient,
         CallPrivateOptions::new().with_additional_scopes([s.streams]),
-        PaymentStream::at(s.streams).withdraw(salt, amount),
+        PaymentStream::at(s.streams).withdraw(salt, s.sender, amount),
     );
 }
 
@@ -182,7 +182,7 @@ unconstrained fn only_the_recipient_can_withdraw() {
     s.env.call_private_opts(
         s.sender,
         CallPrivateOptions::new().with_additional_scopes([s.streams]),
-        PaymentStream::at(s.streams).withdraw(1, 10),
+        PaymentStream::at(s.streams).withdraw(1, s.sender, 10),
     );
 }
 
@@ -217,7 +217,7 @@ unconstrained fn a_huge_rate_does_not_lock_the_stream() {
     env.call_private_opts(
         recipient,
         CallPrivateOptions::new().with_additional_scopes([streams]),
-        PaymentStream::at(streams).withdraw(7, 200000),
+        PaymentStream::at(streams).withdraw(7, sender, 200000),
     );
     assert(balance(env, token, recipient) == 200000);
     assert(balance(env, token, streams) == MAX_AMOUNT - 200000);
@@ -371,7 +371,7 @@ unconstrained fn a_cancel_from_a_stale_copy_fails_with_funds_left() {
 unconstrained fn view(s: Setup, owner: AztecAddress, salt: Field) -> crate::PaymentStream::StreamView {
     s.env.execute_utility_opts(
         ExecuteUtilityOptions::new().with_from(owner),
-        PaymentStream::at(s.streams).stream_view(owner, salt),
+        PaymentStream::at(s.streams).stream_view(owner, salt, s.sender),
     )
 }
 
@@ -509,13 +509,13 @@ unconstrained fn the_alpha_maximum_streams_in_full_without_fee() {
     env.call_private_opts(
         recipient,
         CallPrivateOptions::new().with_additional_scopes([streams]),
-        PaymentStream::at(streams).withdraw(61, slice),
+        PaymentStream::at(streams).withdraw(61, sender, slice),
     );
     assert(balance(env, token, recipient) == slice);
     env.call_private_opts(
         recipient,
         CallPrivateOptions::new().with_additional_scopes([streams]),
-        PaymentStream::at(streams).withdraw(61, MAX_AMOUNT - slice),
+        PaymentStream::at(streams).withdraw(61, sender, MAX_AMOUNT - slice),
     );
     assert(balance(env, token, recipient) == MAX_AMOUNT);
     assert(balance(env, token, streams) == 0);
@@ -616,4 +616,20 @@ unconstrained fn a_dust_withdrawal_is_paid_without_fee() {
     s.env.mine_block_at(start + 40);
     withdraw(s, 1, 1);
     assert(balance(s.env, s.token, s.recipient) == 1);
+}
+
+// Security review M-3 (6 December 2026): a second account opens a decoy stream under the same
+// salt, first. The recipient still withdraws from the real stream, selected by its sender.
+#[test]
+unconstrained fn a_decoy_under_the_same_salt_does_not_shadow_the_real_stream() {
+    let mut s = setup();
+    let decoy = s.env.create_contract_account();
+    mint(s.env, s.token, decoy, MINTED);
+    let start = s.env.last_block_timestamp();
+    add_private_authwit_from_call(s.env, decoy, s.streams, transfer_call(s.token, decoy, s.streams, 1, 88));
+    s.env.call_private(decoy, PaymentStream::at(s.streams).create_stream(s.recipient, 1, 1, start, 9, 88));
+    let real_start = open(s, 9, 89);
+    s.env.mine_block_at(real_start + 30);
+    withdraw(s, 9, 20);
+    assert(balance(s.env, s.token, s.recipient) == 20);
 }

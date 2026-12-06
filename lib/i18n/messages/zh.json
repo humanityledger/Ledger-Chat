@@ -5867,5 +5867,12 @@
  "Call duration": "通话时长",
  "Calling": "正在呼叫",
  "Incoming video call from {peerName}": "来自 {peerName} 的视频来电",
- "Incoming voice call from {peerName}": "来自 {peerName} 的语音来电"
+ "Incoming voice call from {peerName}": "来自 {peerName} 的语音来电",
+ "Waiting for the next credential tree.": "正在等待下一棵凭证树。",
+ "In the next credential tree, not published on Aztec yet.": "已在下一棵凭证树中，尚未在 Aztec 上发布。",
+ "In the credential tree published on Aztec.": "已在 Aztec 上发布的凭证树中。",
+ "Renew my Aztec credential": "续期我的 Aztec 凭证",
+ "Your credential belongs to another private wallet key. Scan with ZKPassport, then come back within 15 minutes to move it here.": "你的凭证属于另一个私密钱包密钥。请用 ZKPassport 扫描，然后在 15 分钟内回来，把它移到这里。",
+ "This credential was revoked. Write to support if you think it is a mistake.": "此凭证已被撤销。如果你认为有误，请联系支持团队。",
+ "Your credential is already published for another private wallet key, and it cannot move: one person could then act twice in the same app. Open the private wallet you used before.": "你的凭证已为另一个私密钱包密钥发布，无法移动：否则同一个人可能在同一应用中操作两次。请打开你之前使用的私密钱包。"
 }

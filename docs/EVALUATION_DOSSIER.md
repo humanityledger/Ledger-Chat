@@ -445,7 +445,7 @@ Each value is copied from its source; [`docs/readme/FACTS.md`](../docs/readme/FA
 | G7 network tag | `aztec:<l1ChainId>:<rollupVersion>` | `lib/aztec/peer-binding.ts` |
 | Passkey wrap scheme | `hl/passkey-unlock/v1` | `lib/aztec/wallet/passkey.ts` |
 | Portal deposit content | `sha256ToField(mint_to_private(uint256))`, selector `0x8b3af5e8` | `lib/portal/receivers.ts`, `contracts/portal/AztecMessaging.sol` |
-| Portal withdrawal content | `sha256ToField(withdraw(address,uint256,address))`, selector `0x69328dec` | `lib/portal/receivers.ts`, `contracts/portal/AztecMessaging.sol` |
+| Portal withdrawal content | `sha256ToField(withdraw(address,uint256,address,bool))`, selector `0x12eeff7e` (unwrap flag bound since 6 Dec 2026) | `lib/portal/receivers.ts`, `contracts/portal/AztecMessaging.sol` |
 | Receiver address salt | `keccak256(abi.encode(secretHash, rescueSigner))` | `contracts/portal/HLReceiver.sol` |
 | Local store key version | `hl/xmtp-db/v1` | `lib/xmtp/db-key.ts` |
 

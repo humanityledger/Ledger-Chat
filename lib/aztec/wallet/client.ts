@@ -1301,14 +1301,21 @@ class PrivateWallet {
    * message (recipient, amount) is PUBLIC and attached to this transaction; with the fee paid from
    * this account it links the account to the recipient (docs/PORTAL.md §3, until private fees).
    */
-  async portalWithdraw(l2Token: string, recipient: string, amount: bigint, callerOnL1?: string) {
+  async portalWithdraw(l2Token: string, recipient: string, amount: bigint, unwrap: boolean, callerOnL1?: string) {
     if (!/^0x[0-9a-fA-F]{40}$/.test(recipient)) throw new Error('Enter an Ethereum address.');
     if (amount <= 0n) throw new Error('Enter an amount.');
     const sdk = this.sdk!;
     const caller = callerOnL1 && /^0x[0-9a-fA-F]{40}$/.test(callerOnL1) ? callerOnL1 : '0x' + '0'.repeat(40);
     // EthAddress is the Noir struct { inner: Field }; the ABI encoder takes it as such.
     const eth = (a: string) => ({ inner: new sdk.Fr(BigInt(a)) });
-    return this.runPortal(l2Token, (c) => c.methods.withdraw_private(this.me, eth(recipient), amount, eth(caller), new sdk.Fr(0)));
+    // unwrap (WETH paid as ETH) is part of the message (security review L-5): step 2 must use the same value.
+    // A token artifact from before that change would send a message the current portal cannot pay, so a
+    // withdrawal through it is refused before anything is burned (fail closed).
+    const { takesParam } = await import('../abi-shape');
+    if (!takesParam(await this.portalArtifact(), 'withdraw_private', 'unwrap')) {
+      throw new Error('Withdrawals are off in this build: its portal token predates the current withdrawal message.');
+    }
+    return this.runPortal(l2Token, (c) => c.methods.withdraw_private(this.me, eth(recipient), amount, eth(caller), unwrap === true, new sdk.Fr(0)));
   }
 
   /**
@@ -1347,7 +1354,7 @@ class PrivateWallet {
 
   /**
    * Phase A of the Aztec human credential (lib/aztec/credential-client.ts): this account's member value
-   * (its Aztec address, which verify_and_claim hashes as msg_sender) and a secret derived from the open
+   * (its Aztec address, which verify_and_claim hashes as its member argument) and a secret derived from the open
    * account's own keys, the same on every device that opens it. Neither leaves the device; only the
    * commitment built from them is sent.
    */

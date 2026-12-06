@@ -157,7 +157,7 @@ export async function sha256ToField(data: Uint8Array): Promise<string> {
 }
 
 const SEL_MINT_TO_PRIVATE = hexToBytes('8b3af5e8'); // mint_to_private(uint256)
-const SEL_WITHDRAW = hexToBytes('69328dec'); // withdraw(address,uint256,address)
+const SEL_WITHDRAW = hexToBytes('12eeff7e'); // withdraw(address,uint256,address,bool)
 
 function u256(x: bigint): Uint8Array {
   if (x < 0n || x >= 1n << 256n) throw new Error('Out of uint256 range.');
@@ -177,13 +177,19 @@ export async function mintToPrivateContent(amount: bigint): Promise<string> {
   return sha256ToField(b);
 }
 
-/** Content of a withdrawal message (L2 -> L1). `callerOnL1` = zero address lets anyone execute it. */
-export async function withdrawContent(recipient: string, amount: bigint, callerOnL1 = '0x' + '0'.repeat(40)): Promise<string> {
-  const b = new Uint8Array(100);
+/**
+ * Content of a withdrawal message (L2 -> L1). `callerOnL1` = zero address lets anyone execute it.
+ * `unwrap` (WETH paid as ETH) is part of the message since the security review of 6 December 2026
+ * (L-5), so whoever executes the withdrawal cannot change it; there is no default on purpose.
+ */
+export async function withdrawContent(recipient: string, amount: bigint, unwrap: boolean, callerOnL1 = '0x' + '0'.repeat(40)): Promise<string> {
+  if (typeof unwrap !== 'boolean') throw new Error('unwrap must be true or false.');
+  const b = new Uint8Array(132);
   b.set(SEL_WITHDRAW, 0);
   b.set(addr32(recipient), 4);
   b.set(u256(amount), 36);
   b.set(addr32(callerOnL1), 68);
+  b[131] = unwrap ? 1 : 0;
   return sha256ToField(b);
 }
 
