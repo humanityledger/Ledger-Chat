@@ -107,7 +107,7 @@ function Preview({ theme, bubbleStyle, wallpaper }: { theme: ChatTheme; bubbleSt
       </div>
       <div className="hidden md:flex flex-col items-start max-w-[78%] mt-1">
         <div className={`${recv} ${pad}`}>
-          <p className="text-[14.5px] leading-[1.45]">{tr("Perfect, see you tonight 🎉")}</p>
+          <p className="text-[14.5px] leading-[1.45]">{tr("Perfect, see you tonight")}</p>
         </div>
         <div className="msg-meta flex items-center gap-1.5 mt-1 px-1">
           <span className="msg-time text-[12px] tabular-nums text-[#a3a9b4]">09:43</span>
@@ -203,7 +203,7 @@ function BubbleTile({ id, label, description, theme, wallpaper, selected, onSele
         aria-hidden="true"
       >
         <span className={`${bubbleClasses(id, false)} self-start px-2.5 py-1 text-[11.5px] leading-tight`}>{tr("Hey there")}</span>
-        <span className={`${bubbleClasses(id, true)} self-end px-2.5 py-1 text-[11.5px] leading-tight`}>{tr("Hi! 👋")}</span>
+        <span className={`${bubbleClasses(id, true)} self-end px-2.5 py-1 text-[11.5px] leading-tight`}>{tr("Hi!")}</span>
         {selected && <SelectedDot />}
       </span>
       <span className="block mt-1.5 px-0.5 text-[12.5px] font-semibold text-[#15171c] truncate">{label}</span>
