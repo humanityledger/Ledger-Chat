@@ -5854,5 +5854,9 @@
  "{count} recorded": "{count} registrados",
  "Node {node}, same rollup as this build ({pinned})": "Nodo {node}, mismo rollup que esta versión ({pinned})",
  "Verifier ready": "Verificador listo",
- "Loading the verifier": "Cargando el verificador"
+ "Loading the verifier": "Cargando el verificador",
+ "Call duration": "Duración de la llamada",
+ "Calling": "Llamando",
+ "Incoming video call from {peerName}": "Videollamada entrante de {peerName}",
+ "Incoming voice call from {peerName}": "Llamada de voz entrante de {peerName}"
 }

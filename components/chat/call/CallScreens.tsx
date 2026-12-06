@@ -1,32 +1,27 @@
 'use client';
 
 import React from 'react';
-import {
-  Lock,
-  MessageSquare,
-  Mic,
-  MicOff,
-  MonitorUp,
-  Phone,
-  PhoneOff,
-  SwitchCamera,
-  Video,
-  VideoOff,
-} from 'lucide-react';
+import { Lock, MessageSquare, Phone, PhoneOff, Video } from 'lucide-react';
 import s from './CallScreens.module.css';
 import { formatCallDuration } from '@/lib/calls/format';
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { UserAvatar, isWalletAddress } from '@/components/chat/UserAvatar';
+import { LedgerChatIcon } from '@/components/shared/LedgerChatLogo';
 
 export { formatCallDuration };
 
 /**
- * Call screens for Ledger Chat.
+ * Call screens for Ledger Chat: ringing (incoming and outgoing) and the voice stage (6 Dec 2026).
  *
- * Presentational only: every action is a callback, so the call logic in
- * LedgerChatV2 stays where it is. Icons come from lucide; nothing here is a
- * hand drawn SVG.
+ * Still porcelain. One composition for the three moments of a call: the kind of call in a glass
+ * capsule at the top, the person in the middle on a glass base tinted with their own colour, and
+ * the keys at the bottom, the same keys as the in-call dock (CallChrome). Nothing loops: no
+ * breathing halo, no ripples, no dots that fill in turn. What moves is real: the clock, and during
+ * a voice call the picture, by the other person's voice.
+ *
+ * Presentational only: every action is a callback, so the call logic in LedgerChatV2 stays where
+ * it is. Icons come from lucide.
  */
 
 const shorten = (a?: string | null) => (a ? `${a.slice(0, 6)}…${a.slice(-4)}` : '');
@@ -74,7 +69,7 @@ export function CallAvatar({
   );
 }
 
-/** The hue of a person's tint, for the soft halo behind their picture. */
+/** The hue of a person's tint, for the glass base behind their picture. */
 function hueOf(address?: string | null) {
   const hex = (address || '').replace(/^0x/i, '').slice(0, 6);
   return hex ? parseInt(hex, 16) % 360 : 250;
@@ -86,16 +81,17 @@ function Elapsed() {
   return <CallClock startedAt={startedAt} />;
 }
 
-function Top({ label, isVideo, dark }: { label: string; isVideo: boolean; dark?: boolean }) {
+/** The capsule at the top: the app, and whether this is a voice or a video call. */
+function Capsule({ isVideo, dark }: { isVideo: boolean; dark?: boolean }) {
   const tr = useT();
   const Icon = isVideo ? Video : Phone;
   return (
-    <div className={`${s.top} ${dark ? s.topDark : ''}`}>
-      <span className={s.brand}>
-        {tr("{0}Ledger Chat", { 0: <span className={s.brandMark} aria-hidden="true" /> })}</span>
-      <span className={s.kind}>
-        <Icon size={14} strokeWidth={2.1} aria-hidden="true" />
-        {label}
+    <div className={`${s.capsule} ${dark ? s.capsuleDark : ''}`}>
+      <span className={s.capsuleBrand}>{tr("{0}Ledger Chat", { 0: <LedgerChatIcon size={18} /> })}</span>
+      <span className={s.capsuleRule} aria-hidden="true" />
+      <span className={s.capsuleKind}>
+        <Icon size={13} strokeWidth={2.2} aria-hidden="true" />
+        {isVideo ? tr("Video call") : tr("Voice call")}
       </span>
     </div>
   );
@@ -105,47 +101,95 @@ function Secure({ dark }: { dark?: boolean }) {
   const tr = useT();
   return (
     <p className={`${s.secure} ${dark ? s.secureDark : ''}`}>
-      <Lock size={12} strokeWidth={2.25} aria-hidden="true" />
+      <Lock size={11} strokeWidth={2.4} aria-hidden="true" />
       {tr("Encrypted in transit, device to device (DTLS-SRTP)")}
     </p>
   );
 }
 
-function Who({
+type Tone = 'wait' | 'live' | 'warn';
+
+/**
+ * The person: picture on its glass base, name with the gold tick, short address, and one status
+ * line. `status` is words only (announced politely); `clock` sits beside it as a timer, which
+ * screen readers do not read out every second.
+ */
+function Person({
   peerName,
   peerAddress,
   photo,
   status,
-  live,
+  tone,
+  clock,
   dark,
+  pulseRef,
 }: {
   peerName: string;
   peerAddress?: string | null;
   photo?: string | null;
   status: React.ReactNode;
-  live?: boolean;
+  tone: Tone;
+  clock?: React.ReactNode;
   dark?: boolean;
+  pulseRef?: React.Ref<HTMLDivElement>;
 }) {
+  const tr = useT();
   return (
-    <div className={s.centre}>
-      <div className={s.avatarWrap} style={{ ['--hue' as any]: hueOf(peerAddress) }}>
-        <span className={s.halo} aria-hidden="true" />
-        <span className={s.ring} aria-hidden="true" />
-        <span className={s.ring} aria-hidden="true" />
-        <span className={s.ring} aria-hidden="true" />
-        <CallAvatar name={peerName} address={peerAddress} photo={photo} />
+    <div className={`${s.person} ${dark ? s.personDark : ''}`}>
+      <div className={s.base} style={{ ['--hue' as any]: hueOf(peerAddress) }}>
+        <span className={s.lens} aria-hidden="true" />
+        <div ref={pulseRef} className={s.voice}>
+          <CallAvatar name={peerName} address={peerAddress} photo={photo} />
+        </div>
       </div>
       <div className={s.identity}>
-        <p className={`${s.name} ${dark ? s.nameDark : ''}`} title={peerName}><span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25em', maxWidth: '100%' }}><span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{peerName}</span><GoldTickFor address={peerAddress} size={22} /></span></p>
-        {peerAddress && peerName !== peerAddress && (
-          <p className={`${s.address} ${dark ? s.addressDark : ''}`}>{shorten(peerAddress)}</p>
-        )}
-        <p className={`${s.status} ${dark ? s.statusDark : ''}`} role="status" aria-live="polite">
-          <span className={`${s.dot} ${live ? s.dotLive : s.dotWait}`} aria-hidden="true" />
-          {/* One text run: the gap of the row is only between the dot and the words. */}
-          <span>{status}</span>
-        </p>
+        <p className={s.name} title={peerName}><span className={s.nameRow}><span className={s.nameText}>{peerName}</span><GoldTickFor address={peerAddress} size={22} /></span></p>
+        {peerAddress && peerName !== peerAddress && <p className={s.address}>{shorten(peerAddress)}</p>}
+        <div className={`${s.status} ${tone === 'warn' ? s.statusWarn : ''}`}>
+          <span className={`${s.dot} ${tone === 'live' ? s.dotLive : tone === 'warn' ? s.dotWarn : s.dotWait}`} aria-hidden="true" />
+          <span role="status" aria-live="polite">{status}</span>
+          {clock != null && (
+            <>
+              <span className={s.sep} aria-hidden="true">·</span>
+              <span className={s.mono} role="timer" aria-label={tr("Call duration")}>{clock}</span>
+            </>
+          )}
+        </div>
       </div>
+    </div>
+  );
+}
+
+/** A round key with its label under it, the same key as the in-call dock. */
+function Key({
+  kind,
+  label,
+  ariaLabel,
+  onClick,
+  disabled,
+  dark,
+  children,
+  keyRef,
+}: {
+  kind: 'answer' | 'decline' | 'glass';
+  label: string;
+  ariaLabel: string;
+  onClick: () => void;
+  disabled?: boolean;
+  dark?: boolean;
+  children: React.ReactNode;
+  keyRef?: React.Ref<HTMLButtonElement>;
+}) {
+  const cls = kind === 'answer' ? s.keyAnswer : kind === 'decline' ? s.keyDecline : s.keyGlass;
+  // lg-lens: the liquid glass light follows the pointer and the finger (app/liquid-glass.css);
+  // on coloured keys and over the camera it is the softer, dark-glass light.
+  const lens = kind === 'glass' && !dark ? 'lg-lens' : 'lg-lens lg-lens-dark';
+  return (
+    <div className={`${s.action} ${dark ? s.actionDark : ''}`}>
+      <button ref={keyRef} type="button" className={`${s.key} ${cls} ${lens}`} onClick={onClick} disabled={disabled} aria-label={ariaLabel}>
+        {children}
+      </button>
+      <span aria-hidden="true">{label}</span>
     </div>
   );
 }
@@ -175,7 +219,6 @@ export function IncomingCallScreen({
     setBusy(true);
     fn();
   };
-  // Keyboard: Escape declines (desktop).
   const answerRef = React.useRef<HTMLButtonElement>(null);
   // Keyboard users land on Answer (Enter answers); on touch screens nothing is focused, so no ring.
   React.useEffect(() => {
@@ -186,51 +229,43 @@ export function IncomingCallScreen({
       className={s.backdrop}
       role="dialog"
       aria-modal="true"
-      aria-label={tr("Incoming {value} call from {peerName}", { value: isVideo ? 'video' : 'voice', peerName })}
+      aria-label={isVideo ? tr("Incoming video call from {peerName}", { peerName }) : tr("Incoming voice call from {peerName}", { peerName })}
+      // Keyboard: Escape declines (desktop).
       onKeyDown={(e) => {
         if (e.key === 'Escape') { e.preventDefault(); once(onDecline)(); }
       }}
     >
       <div className={s.screen} data-kind="incoming">
-        <Top label={isVideo ? tr("Video call") : tr("Voice call")} isVideo={isVideo} />
+        <Capsule isVideo={isVideo} />
 
-        <Who
+        <Person
           peerName={peerName}
           peerAddress={peerAddress}
           photo={photo}
-          status={<>{isVideo ? tr("Incoming video call") : tr("Incoming voice call")}<span className={s.ellipsis} aria-hidden="true" /></>}
+          tone={busy ? 'live' : 'wait'}
+          status={busy ? tr("Connecting") : isVideo ? tr("Incoming video call") : tr("Incoming voice call")}
         />
 
         <div className={s.bottom}>
           <div className={s.actions}>
-            <div className={s.action}>
-              <button type="button" className={`${s.round} ${s.decline}`} onClick={once(onDecline)} disabled={busy} aria-label={tr("Decline")}>
-                <PhoneOff size={27} strokeWidth={2} aria-hidden="true" />
-              </button>
-              <span>{tr("Decline")}</span>
-            </div>
+            <Key kind="decline" label={tr("Decline")} ariaLabel={tr("Decline")} onClick={once(onDecline)} disabled={busy}>
+              <PhoneOff size={28} strokeWidth={2} aria-hidden="true" />
+            </Key>
             {onMessage && (
-              <div className={s.action}>
-                <button type="button" className={`${s.round} ${s.secondary}`} onClick={once(onMessage)} disabled={busy} aria-label={tr("Decline and reply with a message")}>
-                  <MessageSquare size={21} strokeWidth={1.9} aria-hidden="true" />
-                </button>
-                <span>{tr("Message")}</span>
-              </div>
+              <Key kind="glass" label={tr("Message")} ariaLabel={tr("Decline and reply with a message")} onClick={once(onMessage)} disabled={busy}>
+                <MessageSquare size={23} strokeWidth={1.9} aria-hidden="true" />
+              </Key>
             )}
-            <div className={s.action}>
-              <button
-                ref={answerRef}
-                type="button"
-                className={`${s.round} ${s.accept}`}
-                onClick={once(onAnswer)}
-                disabled={busy}
-                aria-label={isVideo ? tr("Answer with video") : tr("Answer")}
-              >
-                <span className={s.acceptPulse} aria-hidden="true" />
-                {isVideo ? <Video size={27} strokeWidth={2} aria-hidden="true" /> : <Phone size={27} strokeWidth={2} aria-hidden="true" />}
-              </button>
-              <span>{busy ? tr("Connecting") : tr("Answer")}</span>
-            </div>
+            <Key
+              kind="answer"
+              keyRef={answerRef}
+              label={busy ? tr("Connecting") : tr("Answer")}
+              ariaLabel={isVideo ? tr("Answer with video") : tr("Answer")}
+              onClick={once(onAnswer)}
+              disabled={busy}
+            >
+              {isVideo ? <Video size={28} strokeWidth={2} aria-hidden="true" /> : <Phone size={28} strokeWidth={2} aria-hidden="true" />}
+            </Key>
           </div>
           <Secure />
         </div>
@@ -260,13 +295,14 @@ export function OutgoingCallScreen({
   // keeps the light screen.
   const camera = isVideo && !!preview && preview.getVideoTracks().some((t) => t.readyState === 'live');
   const [cancelled, setCancelled] = React.useState(false);
+  const cancel = () => { if (cancelled) return; setCancelled(true); onCancel(); };
   return (
     <div
       className={`${s.backdrop} ${camera ? s.backdropDark : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label={tr("Calling {peerName}", { peerName })}
-      onKeyDown={(e) => { if (e.key === 'Escape' && !cancelled) { e.preventDefault(); setCancelled(true); onCancel(); } }}
+      onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); cancel(); } }}
     >
       <div className={`${s.screen} ${camera ? s.screenCamera : ''}`} data-kind="outgoing">
         {camera && (
@@ -282,30 +318,23 @@ export function OutgoingCallScreen({
             <span className={s.veil} aria-hidden="true" />
           </>
         )}
-        <Top label={isVideo ? tr("Video call") : tr("Voice call")} isVideo={isVideo} dark={camera} />
+        <Capsule isVideo={isVideo} dark={camera} />
 
-        <Who
+        <Person
           peerName={peerName}
           peerAddress={peerAddress}
           photo={photo}
           dark={camera}
-          status={<>{tr("Calling{0}{1}{2}", { 0: <span className={s.ellipsis} aria-hidden="true" />, 1: <span className={s.sep} aria-hidden="true">·</span>, 2: <span className={s.mono}><Elapsed /></span> })}</>}
+          tone="wait"
+          status={tr("Calling")}
+          clock={<Elapsed />}
         />
 
         <div className={s.bottom}>
           <div className={s.actions}>
-            <div className={`${s.action} ${camera ? s.actionDark : ''}`}>
-              <button
-                type="button"
-                className={`${s.round} ${s.decline}`}
-                onClick={() => { if (cancelled) return; setCancelled(true); onCancel(); }}
-                disabled={cancelled}
-                aria-label={tr("Cancel call")}
-              >
-                <PhoneOff size={27} strokeWidth={2} aria-hidden="true" />
-              </button>
-              <span>{tr("Cancel")}</span>
-            </div>
+            <Key kind="decline" dark={camera} label={tr("Cancel")} ariaLabel={tr("Cancel call")} onClick={cancel} disabled={cancelled}>
+              <PhoneOff size={28} strokeWidth={2} aria-hidden="true" />
+            </Key>
           </div>
           <Secure dark={camera} />
         </div>
@@ -314,7 +343,6 @@ export function OutgoingCallScreen({
   );
 }
 
-/** The light background of an audio call in progress. */
 /**
  * The call's running time. It ticks on its own, so the chat around it does not re-render every
  * second during a call (it used to: the whole chat, once a second, for the length of the call).
@@ -399,103 +427,24 @@ export function AudioCallStage({
   const tr = useT();
   const pulse = React.useRef<HTMLDivElement>(null);
   useVoicePulse(levelStream, connected, pulse);
+  const tone: Tone = !connected ? 'wait' : poorConnection || reconnecting ? 'warn' : 'live';
   return (
-    <div className={`${s.stage} ${connected ? s.still : ''}`}>
-      <div className={s.avatarWrap} style={{ ['--hue' as any]: hueOf(peerAddress) }}>
-        <span className={s.halo} aria-hidden="true" />
-        <span className={s.ring} aria-hidden="true" />
-        <span className={s.ring} aria-hidden="true" />
-        <span className={s.ring} aria-hidden="true" />
-        <div ref={pulse} style={{ transition: 'transform 90ms linear', willChange: 'transform' }}>
-          <CallAvatar name={peerName} address={peerAddress} photo={photo} />
-        </div>
-      </div>
-      <div className={s.identity}>
-        <p className={s.name} title={peerName}><span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25em', maxWidth: '100%' }}><span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{peerName}</span><GoldTickFor address={peerAddress} size={22} /></span></p>
-        {peerAddress && peerName !== peerAddress && <p className={s.address}>{shorten(peerAddress)}</p>}
-        <p className={`${s.status} ${poorConnection || reconnecting ? s.statusWarn : ''}`} role="status" aria-live="polite">
-          <span className={`${s.dot} ${connected ? (poorConnection || reconnecting ? s.dotWarn : s.dotLive) : s.dotWait}`} aria-hidden="true" />
-          <span>{!connected
-            ? <>{tr("Connecting{0}", { 0: <span className={s.ellipsis} aria-hidden="true" /> })}</>
-            : reconnecting
-              ? <>{tr("Reconnecting{0}", { 0: <span className={s.ellipsis} aria-hidden="true" /> })}</>
-              : poorConnection
-                ? tr("Weak connection")
-                : <span className={s.mono}>{durationLabel ?? <CallClock startedAt={startedAt} />}</span>}</span>
-        </p>
-      </div>
-    </div>
-  );
-}
-
-export function CallControls({
-  tone,
-  isVideo,
-  micMuted,
-  cameraOff,
-  screenSharing,
-  onSwitchCamera,
-  onScreenShare,
-  onToggleCamera,
-  onToggleMic,
-  onEnd,
-}: {
-  tone: 'light' | 'dark';
-  isVideo: boolean;
-  micMuted: boolean;
-  cameraOff?: boolean;
-  screenSharing?: boolean;
-  onSwitchCamera?: () => void;
-  onScreenShare?: () => void;
-  onToggleCamera?: () => void;
-  onToggleMic: () => void;
-  onEnd: () => void;
-}) {
-  const tr = useT();
-  return (
-    <div className={`${s.controls} ${tone === 'light' ? s.controlsLight : s.controlsDark}`} role="toolbar" aria-label={tr("Call controls")}>
-      {isVideo && onSwitchCamera && !cameraOff && (
-        <button type="button" className={s.control} onClick={onSwitchCamera} aria-label={tr("Switch camera")} title={tr("Switch camera")}>
-          <SwitchCamera size={21} strokeWidth={1.9} />
-        </button>
-      )}
-      {onScreenShare && (
-        <button
-          type="button"
-          className={`${s.control} ${screenSharing ? s.controlOn : ''}`}
-          onClick={onScreenShare}
-          aria-pressed={!!screenSharing}
-          aria-label={screenSharing ? tr("Stop sharing your screen") : tr("Share your screen")}
-          title={screenSharing ? tr("Stop sharing") : tr("Share screen")}
-        >
-          <MonitorUp size={21} strokeWidth={1.9} />
-        </button>
-      )}
-      {onToggleCamera && (
-        <button
-          type="button"
-          className={`${s.control} ${cameraOff ? s.controlOn : ''}`}
-          onClick={onToggleCamera}
-          aria-pressed={!!cameraOff}
-          aria-label={cameraOff ? tr("Turn camera on") : tr("Turn camera off")}
-          title={cameraOff ? tr("Turn camera on") : tr("Turn camera off")}
-        >
-          {cameraOff ? <VideoOff size={21} strokeWidth={1.9} /> : <Video size={21} strokeWidth={1.9} />}
-        </button>
-      )}
-      <button
-        type="button"
-        className={`${s.control} ${micMuted ? s.controlOn : ''}`}
-        onClick={onToggleMic}
-        aria-pressed={micMuted}
-        aria-label={micMuted ? tr("Unmute") : tr("Mute")}
-        title={micMuted ? tr("Unmute") : tr("Mute")}
-      >
-        {micMuted ? <MicOff size={21} strokeWidth={1.9} /> : <Mic size={21} strokeWidth={1.9} />}
-      </button>
-      <button type="button" className={s.controlEnd} onClick={onEnd} aria-label={tr("End call")} title={tr("End call")}>
-        <PhoneOff size={22} strokeWidth={2} />
-      </button>
+    <div className={s.stage}>
+      <Person
+        peerName={peerName}
+        peerAddress={peerAddress}
+        photo={photo}
+        tone={tone}
+        pulseRef={pulse}
+        status={!connected
+          ? tr("Connecting")
+          : reconnecting
+            ? tr("Reconnecting")
+            : poorConnection
+              ? tr("Weak connection")
+              : tr("Connected")}
+        clock={connected ? (durationLabel ?? <CallClock startedAt={startedAt} />) : undefined}
+      />
     </div>
   );
 }

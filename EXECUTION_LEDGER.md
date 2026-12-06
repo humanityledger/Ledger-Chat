@@ -172,3 +172,10 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Hooks cleaned: Manage (views, rows, wide view), Analytics (proposal count and insight), ZkCommunityTreasury (draft-proposal button), middleware (app frame CSP), env inventory and .env.example (COMMUNITY_APPS_*, OPENAI_BASE_URL, NEXT_PUBLIC_GOVERNANCE_CONTRACT_ADDRESS), CODEOWNERS, CI hardening step, run-all-tests, traceability, EAF blocks of the fortification/lazarus/property suites, 37 unused i18n keys x4, living docs (SECURITY, CONTRIBUTING, STATUS, PROTOCOL_SPEC P6 retired, OBSERVABILITY, ROUTES, RUN-LOCAL, TESTING…). Dated reports keep their text; three carry a "retired" note.
 - Retired at the edge (410): /api/chat/communities/[id]/apps(/**) and /proposals. Test: test/unit/communities/no-apps-no-governance.test.ts.
 - Database untouched here: CommunityApp, CommunityAppEntry, MarketProposal, ProposalVote are dropped only in the A3 PR, after an export and Stefan's yes.
+
+## 6 Dec 2026 — call screens, still porcelain (claude/call-screen-redesign)
+- Incoming, outgoing and the voice stage rebuilt on the liquid glass materials: glass capsule with the official Dialogue icon, the person on a glass base tinted with their hue, the in-call dock's keys (pointer light via lg-lens), crystal card over a glass scrim on wide screens.
+- Nothing loops any more: removed breathing halo, three ripples, filling dots, beacon dot and pulsing Answer key (all `infinite`). Only the clock and, in voice calls, the picture by the other person's voice move; reduced motion stops that too.
+- Screen readers: the dialog names the kind of call in the reader's language ("Incoming video call from {peerName}", no English word in a slot); the clock is a role=timer beside the polite status, no longer announced every second.
+- "Message" on an incoming call now declines and opens that person's chat with the composer focused (it only declined). Unused CallControls removed; its screen-share assertion moved to the "More" sheet row.
+- es/de/ru/zh for the 4 new texts. Test: test/unit/chat/call-screens-still.test.ts. Codecs, bitrate, ringtone and call logic untouched.
