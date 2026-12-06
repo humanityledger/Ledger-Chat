@@ -41,6 +41,9 @@ export function MessagingStatusPanel({ onClose }: { onClose: () => void }) {
           return Array.isArray(d?.peers) ? d.peers.map((p: unknown) => String(p)) : [];
         },
         canMessage: (a) => x.canMessageMany(a),
+        // Lets the check ask the network without this device's client, and see a second open client.
+        selfAddress: String((x.peekActiveXmtpClient() as any)?.accountIdentifier?.identifier ?? '') || null,
+        openClients: x.openClientCount(),
       });
       setReport(r);
     } catch {
@@ -103,6 +106,26 @@ export function MessagingStatusPanel({ onClose }: { onClose: () => void }) {
           className="w-full h-12 mb-3 rounded-xl bg-[#cf222e] text-white text-[15px] font-semibold"
         >
           {t('Reconnect this device')}
+        </button>
+      )}
+
+      {report?.checks.some((c) => c.action === 'restart') && (
+        <button
+          type="button"
+          data-testid="restart-messaging"
+          onClick={async () => {
+            // Same installation and database, no signature: closes every client of this tab and
+            // starts messaging again with the page.
+            const x = await import('@/lib/xmtp/client');
+            const c: any = x.peekActiveXmtpClient();
+            const address = String(c?.accountIdentifier?.identifier ?? '');
+            x.reportDelivery('messaging_restarted', new Error('restart requested'));
+            if (address) x.destroyXMTPClient(address);
+            setTimeout(() => window.location.reload(), 300);
+          }}
+          className="w-full h-12 mb-3 rounded-xl bg-[#15171c] text-white text-[15px] font-semibold"
+        >
+          {t('Restart messaging')}
         </button>
       )}
 
