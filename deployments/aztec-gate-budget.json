@@ -1,0 +1,17 @@
+{
+  "$comment": "Gate budget per circuit (scripts/aztec/circuit-gates.mjs). Sizes measured with Barretenberg from the compiled artifacts: Chonk statistics for private functions, UltraHonk gates for programs. CI fails when a circuit grows more than 1 % past its budget. Lower an entry when a circuit gets smaller (--write-budget); raise one only with a reason in the commit.",
+  "circuits": {
+    "IdentityCredential.verify_and_claim": 9535,
+    "PaymentStream.cancel": 14927,
+    "PaymentStream.create_stream": 79266,
+    "PaymentStream.withdraw": 88601,
+    "PortalToken.claim_private": 51972,
+    "PortalToken.transfer_in_private": 102939,
+    "PortalToken.withdraw_private": 89338,
+    "PrivateEscrow.claim": 13364,
+    "PrivateEscrow.deposit": 71256,
+    "PrivateEscrow.refund": 13252,
+    "TestToken.mint_to_private": 25877,
+    "TestToken.transfer_in_private": 102757
+  }
+}

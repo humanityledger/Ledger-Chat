@@ -24,6 +24,8 @@ export const DEPTH = 32;
 export const DOM_SEP__IDENTITY_COMMITMENT = 120938471;
 export const DOM_SEP__IDENTITY_LEAF = 238471092;
 export const DOM_SEP__MERKLE_NODE = 349582103;
+/** Client only: the member's secret from its private wallet keys (lib/aztec/credential-client.ts). Not used by the contract. */
+export const DOM_SEP__IDENTITY_SECRET = 120938472;
 
 /** poseidon2 with a domain separator, over field elements as bigints. */
 export type Hash = (inputs: bigint[], separator: number) => Promise<bigint>;

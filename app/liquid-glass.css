@@ -49,9 +49,9 @@ html[data-lg-fx] .lg-lens {
   isolation: isolate;
   -webkit-tap-highlight-color: transparent;
 }
-/* The light needs a box to sit in; controls already placed by a utility keep their placement. */
-html[data-lg-fx] :is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem):not(.absolute):not(.fixed):not(.sticky),
-html[data-lg-fx] .lg-lens:not(.absolute):not(.fixed):not(.sticky) {
+/* The light needs a box to sit in. Zero specificity (:where): any rule that places the control
+   (a utility, a CSS module, a page's own stylesheet) keeps its placement; only static ones change. */
+:where(html[data-lg-fx] :is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem), html[data-lg-fx] .lg-lens) {
   position: relative;
 }
 
@@ -62,6 +62,11 @@ html[data-lg-fx] .lg-lens:not(.absolute):not(.fixed):not(.sticky) {
 @keyframes lg-press { from { scale: var(--lg-from, 1); } to { scale: var(--lg-depth, 0.955); } }
 @keyframes lg-release { from { scale: var(--lg-from, 0.955); } to { scale: 1; } }
 html[data-lg-fx] .lg-lens-wide { --lg-depth: 0.982; }
+/* Rows inside a grouped card take the light but do not move (as in iOS Settings). */
+html[data-lg-fx] .lg-lens-flat { --lg-depth: 1; }
+/* While the live layer runs, the gel is the only press: a static :active scale would jump ahead of it. */
+html[data-lg-fx] :is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem):active,
+html[data-lg-fx] .lg-lens:active { scale: none; }
 html[data-lg-fx] [data-lg-press] { animation: lg-press 150ms var(--lg-ease-press) both; }
 html[data-lg-fx] [data-lg-release] { animation: lg-release var(--lg-dur-bounce) var(--lg-spring-bounce) both; }
 
@@ -93,7 +98,8 @@ html[data-lg-fx] .lg-lens::after {
 /* Custom properties on the control itself, read by its ::after: no specificity race with the rule above. */
 html[data-lg-fx] [data-lg-lit] { --lg-o: 1; --lg-o-ms: 140ms; }
 html[data-lg-fx] [data-lg-lit="press"] { --lg-spec: 1; --lg-shade: 0.075; }
-html[data-lg-fx] :is(.lg-ink, .lg-smoke, .lg-swipe-gem, .lg-lens-dark)[data-lg-lit="press"] { --lg-spec: 0.3; --lg-shade: 0; }
+html[data-lg-fx] :is(.lg-ink, .lg-smoke, .lg-swipe-gem, .lg-lens-dark)[data-lg-lit="press"],
+html[data-lg-fx] .lg-lens-dark [data-lg-lit="press"] { --lg-spec: 0.3; --lg-shade: 0; }
 
 /* 4. SWITCHES -----------------------------------------------------------------
    The knob is a drop of glass: it stretches about its centre while held (so nothing jumps when it

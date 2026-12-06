@@ -445,6 +445,14 @@ model PersonhoodDocument {
   @@index([wallet])
 }
 
+/// Sanctions screening of a verified document for the Aztec human credential (6 Dec 2026,
+/// lib/personhood/screening.ts): present only when the document's nationality was outside the
+/// sanctioned floor at verification. The nationality itself is never stored.
+model PersonhoodScreening {
+  docKey     String   @id // 64 hex, same derivation as PersonhoodBinding.docKey
+  screenedAt DateTime @default(now())
+}
+
 /// Phase A of the Aztec human credential (docs/AZTEC_HUMAN_CREDENTIAL.md). Leaf index = id - 1.
 model HumanCredential {
   id           Int      @id @default(autoincrement())
@@ -452,7 +460,7 @@ model HumanCredential {
   commitment   String   @unique // 0x + 64 hex, H([member, secret]) from the device
   salt         String   // 0x + 64 hex, chosen by the issuer
   expiry       Int      // unix seconds
-  jurisdiction Int      @default(0) // 0 = not disclosed
+  jurisdiction Int      @default(1000) // 1000 = screened by the issuer, nationality not disclosed (lib/personhood/screening.ts)
   createdAt    DateTime @default(now())
 }
 

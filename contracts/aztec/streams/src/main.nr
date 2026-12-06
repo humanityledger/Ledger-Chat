@@ -303,8 +303,10 @@ pub contract PaymentStream {
 
         self.storage.stream_notes.at(recipient).insert(note)
             .deliver(MessageDelivery::onchain_constrained());
+        // The sender's own copy, delivered by the sender who proves this transaction: unconstrained
+        // encryption is enough and saves the proving cost (docs/circuits/GATES.md). Still onchain.
         self.storage.sender_copies.at(sender).insert(note)
-            .deliver(MessageDelivery::onchain_constrained());
+            .deliver(MessageDelivery::onchain_unconstrained());
     }
 
     /// Withdraw accrued tokens from the recipient's active stream.
@@ -365,8 +367,11 @@ pub contract PaymentStream {
                 salt: note.salt,
                 index: note.index + 1,
             };
+            // The recipient is the caller here: its next state is a note to itself (unconstrained is
+            // enough). The sender's copy is delivered by someone else, so it stays constrained: the
+            // sender needs it to cancel (SEC-S13).
             self.storage.stream_notes.at(recipient).insert(updated_note)
-                .deliver(MessageDelivery::onchain_constrained());
+                .deliver(MessageDelivery::onchain_unconstrained());
             self.storage.sender_copies.at(note.sender).insert(updated_note)
                 .deliver(MessageDelivery::onchain_constrained());
         }

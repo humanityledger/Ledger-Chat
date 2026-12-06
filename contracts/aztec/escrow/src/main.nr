@@ -223,8 +223,12 @@ pub contract PrivateEscrow {
         );
 
         let note = EscrowNote { escrow_id, sender, recipient, amount, deadline, claim_secret_hash };
+        // The recipient cannot trust the depositor to send a readable note: constrained delivery.
         self.storage.claims.at(recipient).insert(note).deliver(MessageDelivery::onchain_constrained());
-        self.storage.refunds.at(sender).insert(note).deliver(MessageDelivery::onchain_constrained());
+        // The refund copy goes to the depositor, who is the one proving this transaction and has every
+        // reason to deliver it correctly to itself: constrained encryption would only add proving cost
+        // (about 29,000 gates, docs/circuits/GATES.md). Still onchain, so a restored wallet finds it.
+        self.storage.refunds.at(sender).insert(note).deliver(MessageDelivery::onchain_unconstrained());
     }
 
     /// The recipient claims before the deadline by revealing the claim secret.

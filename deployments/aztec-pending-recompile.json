@@ -1,4 +1,19 @@
 {
   "$comment": "Sources that are deliberately ahead of their committed artifact. Checked by scripts/aztec/check-artifact-sources.mjs on every PR. The app deploys and recognises the ARTIFACT (class IDs in deployments/aztec-testnet.json), not this source. To clear an entry: let the 'Aztec contracts' workflow recompile, record the new class IDs (old ones tracksCurrentArtifact=false), run the testnet e2e, then delete the entry.",
-  "pending": []
+  "pending": [
+    {
+      "contract": "PrivateEscrow",
+      "source": "contracts/aztec/escrow/src/main.nr",
+      "sha256": "14784782a296a5d5a7573b540638eaf01ac70dead51fa5104ca85e78bcdb619b",
+      "since": "2026-12-06",
+      "reason": "Notes a caller delivers to itself switched to MessageDelivery::onchain_unconstrained (Aztec's guidance: the sender is the one incentivised to deliver them; notes to anyone else stay constrained). Saves about 29,000 gates per self-note in the client proof. Needs aztec compile and aztec test inside the crate (workflow \"Aztec contracts\" prints the new sizes against deployments/aztec-gate-budget.json), then the new class id recorded with the old one set tracksCurrentArtifact=false. Not deployed on Alpha: no external audit."
+    },
+    {
+      "contract": "PaymentStream",
+      "source": "contracts/aztec/streams/src/main.nr",
+      "sha256": "783d61c8f377da0d3d4814d4141f859c30aca4067283d4151e05c850792206b6",
+      "since": "2026-12-06",
+      "reason": "Notes a caller delivers to itself switched to MessageDelivery::onchain_unconstrained (Aztec's guidance: the sender is the one incentivised to deliver them; notes to anyone else stay constrained). Saves about 29,000 gates per self-note in the client proof. Needs aztec compile and aztec test inside the crate (workflow \"Aztec contracts\" prints the new sizes against deployments/aztec-gate-budget.json), then the new class id recorded with the old one set tracksCurrentArtifact=false. Not deployed on Alpha: no external audit."
+    }
+  ]
 }

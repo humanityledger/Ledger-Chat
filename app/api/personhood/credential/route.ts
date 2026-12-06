@@ -13,7 +13,7 @@ import { credentialFor, issueCredential } from '@/lib/personhood/credential';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const NO_STORE = { 'Cache-Control': 'no-store' };
-const STATUS = { NOT_VERIFIED: 403, BAD_COMMITMENT: 400, COMMITMENT_TAKEN: 409 } as const;
+const STATUS = { NOT_VERIFIED: 403, NOT_SCREENED: 403, BAD_COMMITMENT: 400, COMMITMENT_TAKEN: 409 } as const;
 
 export async function GET(req: NextRequest) {
   const me = await resolveVerifiedCaller(req);

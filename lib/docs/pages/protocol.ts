@@ -317,6 +317,10 @@ export const whitepaper: DocPage = {
     },
     {
       t: "p",
+      text: "For the Aztec human credential, the server also compares the disclosed nationality once with the four countries the `IdentityCredential` contract refuses (North Korea, Iran, Syria and Cuba). It keeps only a row with `docKey` and the time of the check, never the nationality. A credential leaf carries jurisdiction 1000, which means \"screened\".",
+    },
+    {
+      t: "p",
       text: "Two documents that spell the holder's name differently can still give one person two accounts, and two different people with the same name and date of birth collide: the second is refused and needs a manual path that does not exist yet.",
     },
     { t: "h3", text: "2.3 Adding a device", id: "add-device" },

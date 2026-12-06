@@ -1,6 +1,6 @@
 # Aztec human credential: one verified human, provable on Aztec
 
-Status: 4 December 2026. Phase A in code, not deployed. Phases B and C are design.
+Status: 6 December 2026. Phase A in code end to end on the app side, not deployed. Phases B and C are design.
 
 ## Why
 
@@ -29,7 +29,12 @@ and without linking them across scopes.
 2. The device computes `commitment = H([member, secret], DOM_SEP__IDENTITY_COMMITMENT)` and sends only
    the commitment to `POST /api/personhood/credential`. The secret never leaves the device.
 3. The server keeps one `HumanCredential` row per account: commitment, issuer salt, expiry (one year),
-   jurisdiction 0 (not disclosed: the server keeps no nationality). Leaf index = id − 1.
+   jurisdiction 1000 ("screened"). Leaf index = id − 1.
+   The contract rejects jurisdiction 0, so a leaf with 0 could never be claimed (bug fixed on
+   6 Dec 2026). At verification the server checks the disclosed nationality once against the same floor
+   the contract enforces (PRK, IRN, SYR, CUB) and keeps only a `PersonhoodScreening` row: the document
+   key and a timestamp, never the nationality. No screening row → `NOT_SCREENED` (403); the person
+   verifies again once.
 4. The operator runs `npx tsx scripts/credential-root.ts`, which builds the tree with the contract's
    hashes and prints the root, then publishes it with `update_root` from the issuer account.
 5. The member proves membership with `verify_and_claim` in a private function of any app.
@@ -37,10 +42,16 @@ and without linking them across scopes.
 Trust in Phase A: we still decide who gets a leaf. What becomes trustless is the use: membership,
 expiry and one action per scope are proven on the device and enforced by Aztec.
 
-Still to build for Phase A to run end to end:
-- the client step that derives `member`/`secret` from the account and calls the endpoint;
-- a path endpoint (or a published tree) so a member can fetch its 32 siblings;
-- a scheduled root publication with the issuer key held outside the web server;
+Built on 6 Dec 2026:
+- client step: `lib/aztec/credential-client.ts` derives `secret = H([wallet salt, signing key],
+  DOM_SEP__IDENTITY_SECRET)` and `member` = the Aztec address, sends only the commitment, then fetches
+  its path and checks it against its own leaf before trusting the root (`PATH_MISMATCH` otherwise);
+- path endpoint: `GET /api/personhood/credential/path` (caller only, rate limited) returns leaf index,
+  32 siblings, root, salt, expiry and jurisdiction;
+- Settings → Identity shows the "Aztec credential" card once the person is verified.
+
+Still to do for Phase A to run on the network:
+- a scheduled root publication with the issuer key held outside the web server (manual today, by rule);
 - deployment of IdentityCredential on Alpha after audit (same rule as every contract: `audit: null` today).
 
 ## Phase B — no issuer secret

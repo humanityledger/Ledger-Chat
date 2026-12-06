@@ -2,7 +2,7 @@ name: G8 admission circuit
 
 on:
   pull_request:
-    paths: ['circuits/g8_admission/**', 'lib/g8/**', '.github/workflows/g8-circuit.yml']
+    paths: ['circuits/g8_admission/**', 'lib/g8/**', '.github/workflows/g8-circuit.yml', 'scripts/aztec/circuit-gates.mjs', 'deployments/aztec-gate-budget.json']
   push:
     branches: [main]
     paths: ['circuits/g8_admission/**', 'lib/g8/**']
@@ -33,6 +33,12 @@ jobs:
           "$NARGO" test
           "$NARGO" compile
           sha256sum target/g8_admission.json | tee target/g8_admission.sha256
+      - name: Circuit size against the budget
+        run: |
+          set -euo pipefail
+          BB=$(node -p "require('./package-lock.json').packages['node_modules/@aztec/bb.js'].version")
+          npm install --prefix /tmp/bbjs --no-save --no-audit --no-fund "@aztec/bb.js@$BB" >/dev/null
+          BBJS_DIR=/tmp/bbjs node scripts/aztec/circuit-gates.mjs --check circuits/g8_admission/target/g8_admission.json | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: g8_admission
