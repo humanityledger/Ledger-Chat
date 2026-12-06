@@ -117,8 +117,19 @@ export function maxFeeOf(g: { daGas: bigint; l2Gas: bigint }, perGas: { feePerDa
 export const PRIVATE_FEE_UNAVAILABLE = 'PRIVATE_FEE_UNAVAILABLE';
 export const PRIVATE_FEE_UNAVAILABLE_MESSAGE =
   'Private fees are on, but this payment cannot pay its fee privately. Nothing was sent. To send it anyway, confirm that your own account pays the fee in Fee Juice and appears on chain as the public fee payer.';
-/** How long a confirmation to pay as the public fee payer lasts: one payment, started right after it. */
-export const PUBLIC_FEE_CONSENT_MS = 120_000;
+/**
+ * Options of one wallet transaction (A-9). The confirmation to pay as the public fee payer is an
+ * argument of the exact call the person confirmed, never state kept by the wallet: it cannot outlive
+ * that call, survive a call that failed early, or reach any other transaction.
+ */
+export interface PublicFeeOption {
+  publicFeePayerConfirmed?: boolean;
+}
+
+/** Only a literal true confirms; a click event, a string or anything else does not. */
+export function publicFeeConfirmedBy(o?: PublicFeeOption | null): boolean {
+  return o?.publicFeePayerConfirmed === true;
+}
 
 /** Thrown before any proof when private fees are on and cannot be used, and nobody confirmed the public fee payer. */
 export class PrivateFeeUnavailableError extends Error {

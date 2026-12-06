@@ -209,6 +209,9 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
   // A-9: the acknowledgement of the payment that stopped because private fees were unusable, kept so
   // the same payment can be sent again once the person confirms paying the fee from their account.
   const [feeAsk, setFeeAsk] = useState<{ ack: typeof ack } | null>(null);
+  // The card answers for the payment that stopped: a new amount, token or chat takes it away, so the
+  // kept acknowledgement can never send a different payment.
+  useEffect(() => { setFeeAsk(null); }, [amount, token, dmPeerInboxId, selfInboxId]);
   const send = (publicFeePayerConfirmed = false) => once(async () => {
     if (publicFeePayerConfirmed !== true) publicFeePayerConfirmed = false; // never an event object
     const useAck = publicFeePayerConfirmed && feeAsk ? feeAsk.ack : ack;

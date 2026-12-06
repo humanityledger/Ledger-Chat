@@ -2,8 +2,9 @@
  * A-9 follow-up (6 December 2026): the "Pay the fee from my account" button. When private fees are on
  * and a payment cannot use them, the wallet stops (PrivateFeeUnavailableError). The four payment
  * surfaces then show PublicFeeConsent, and only its button sends the same payment again with the
- * person's confirmation. The confirmation is applied after every check, right before the send, and a
- * click event can never be mistaken for it.
+ * person's confirmation. The confirmation is an argument of that one send (PublicFeeOption), never
+ * state the wallet keeps, and a click event can never be mistaken for it. Independent review (A-13):
+ * a wallet-wide window let a confirmation outlive a call that failed early and reach another one.
  */
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
@@ -21,8 +22,7 @@ function deps(o: { verified?: boolean } = {}) {
   const d: DirectPaymentDeps = {
     nodeInfo: async () => { calls.push('nodeInfo'); return { l1ChainId: 1 }; },
     binding: async () => { calls.push('binding'); return { address: PEER, verified: o.verified ?? true }; },
-    confirmPublicFeePayerOnce: () => { calls.push('confirm'); },
-    send: async () => { calls.push('send'); return { txHash: HASH }; },
+    send: async (_t, _a, _to, opts) => { calls.push(opts?.publicFeePayerConfirmed === true ? 'send+publicFee' : 'send'); return { txHash: HASH }; },
     config: { network: 'mainnet', alphaEnabled: true, agreementCaps: { [TOKEN]: 100n * 10n ** 6n } },
     tokenOf: () => ({ address: TOKEN, decimals: 6 }),
   };
@@ -30,23 +30,37 @@ function deps(o: { verified?: boolean } = {}) {
 }
 
 describe('direct payment with the public-fee confirmation', () => {
-  it('without the confirmation nothing confirms', async () => {
+  it('without the confirmation the send carries none', async () => {
     const { d, calls } = deps();
     await sendDirectPrivatePayment(req, d);
     expect(calls).toEqual(['nodeInfo', 'binding', 'send']);
   });
 
-  it('with it, the confirmation is applied after every check and right before the send', async () => {
+  it('with it, the confirmation travels with this send only, after every check', async () => {
     const { d, calls } = deps();
     await sendDirectPrivatePayment({ ...req, publicFeePayerConfirmed: true }, d);
-    expect(calls).toEqual(['nodeInfo', 'binding', 'confirm', 'send']);
+    expect(calls).toEqual(['nodeInfo', 'binding', 'send+publicFee']);
+    // The next payment, without it, carries none: nothing was kept.
+    await sendDirectPrivatePayment(req, d);
+    expect(calls.slice(-1)).toEqual(['send']);
   });
 
-  it('a payment refused by a check never leaves a confirmation behind for another transaction', async () => {
-    const { d, calls } = deps({ verified: false });
-    await expect(sendDirectPrivatePayment({ ...req, publicFeePayerConfirmed: true }, d)).rejects.toThrow();
-    expect(calls).not.toContain('confirm');
-    expect(calls).not.toContain('send');
+  it('only a literal true confirms', async () => {
+    for (const v of ['true', 1, { type: 'click' }]) {
+      const { d, calls } = deps();
+      await sendDirectPrivatePayment({ ...req, publicFeePayerConfirmed: v as any }, d);
+      expect(calls.slice(-1), String(v)).toEqual(['send']);
+    }
+  });
+
+  it('a payment refused by a check sends nothing, and the next one carries no confirmation', async () => {
+    const refused = deps({ verified: false });
+    await expect(sendDirectPrivatePayment({ ...req, publicFeePayerConfirmed: true }, refused.d)).rejects.toThrow();
+    expect(refused.calls).not.toContain('send');
+    expect(refused.calls).not.toContain('send+publicFee');
+    const next = deps();
+    await sendDirectPrivatePayment(req, next.d);
+    expect(next.calls.slice(-1)).toEqual(['send']);
   });
 
   it('recognises the stop by its code, across bundles', () => {
@@ -86,9 +100,32 @@ describe('the four payment surfaces', () => {
     }
   });
 
-  it('the wallet applies the confirmation only when asked, right before the transaction', () => {
+  it('the wallet sheets pass the confirmation as an argument of the one call', () => {
     const sheets = fs.readFileSync('components/zk/wallet/WalletSheets.tsx', 'utf8');
-    expect(sheets.match(/if \(publicFeePayerConfirmed\) wallet\.confirmPublicFeePayerOnce\(\);/g)?.length).toBe(2);
+    expect(sheets).toContain('await wallet.send(token, amount, to, { publicFeePayerConfirmed });');
+    expect(sheets).toContain("if (mode === 'shield') await wallet.shield(token, amount, { publicFeePayerConfirmed });");
+    expect(sheets).toContain('else await wallet.unshield(token, amount, undefined, { publicFeePayerConfirmed });');
+    expect(sheets).toContain('const run = async (publicFeePayerConfirmed: boolean) => {\n    if (publicFeePayerConfirmed !== true) publicFeePayerConfirmed = false; // never an event object');
+    for (const f of ['components/zk/wallet/WalletSheets.tsx', 'components/chat/ZkMoneyModal.tsx', 'components/zk/ZkInvoiceModal.tsx', 'lib/payments/direct-private.ts']) {
+      expect(fs.readFileSync(f, 'utf8'), f).not.toContain('confirmPublicFeePayerOnce');
+    }
+  });
+
+  it('editing the stopped payment takes the card away, so a kept acknowledgement never sends another payment', () => {
+    const sheets = fs.readFileSync('components/zk/wallet/WalletSheets.tsx', 'utf8');
+    expect(sheets).toContain('useEffect(() => { setFeeAsk(false); }, [amount, token, mode]);');
+    // SendFlow replaces the whole form with the card, so nothing can be edited while it shows.
+    expect(sheets).toMatch(/if \(feeAsk && !run\) \{\n\s*return \(\n\s*<PublicFeeConsent/);
+    const money = fs.readFileSync('components/chat/ZkMoneyModal.tsx', 'utf8');
+    expect(money).toContain('useEffect(() => { setFeeAsk(null); }, [amount, token, dmPeerInboxId, selfInboxId]);');
+  });
+
+  it('the card is announced: focus moves to Cancel, ids are unique per card', () => {
+    const card = fs.readFileSync('components/zk/wallet/PublicFeeConsent.tsx', 'utf8');
+    expect(card).toContain('useEffect(() => { cancelRef.current?.focus(); }, []);');
+    expect(card).toContain('<button ref={cancelRef} type="button" onClick={onCancel}');
+    expect(card).toContain('aria-labelledby={`${id}-title`}');
+    expect(card).not.toContain('id="public-fee-consent-title"');
   });
 
   it('the card says nothing was sent and what continuing means, in every language', () => {
@@ -98,6 +135,7 @@ describe('the four payment surfaces', () => {
       const m = JSON.parse(fs.readFileSync(`lib/i18n/messages/${l}.json`, 'utf8'));
       expect(m['Pay the fee from my account'], l).toBeTruthy();
       expect(m['Private fees could not be used for this payment'], l).toBeTruthy();
+      expect(m['Private fees could not be used for this transaction'], l).toBeTruthy();
     }
   });
 });
