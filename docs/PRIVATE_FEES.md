@@ -11,12 +11,14 @@ On Aztec Alpha every transaction names its fee payer publicly. Today that payer 
 ## Safety in the code (`lib/aztec/private-fees.ts`, `lib/aztec/wallet/client.ts`)
 
 - The address is only valid for one Aztec version. Nothing is registered, deposited or paid unless the node reports exactly the version in the package's `canonical-deployment.json` (6.0.0). Registration uses `assertCanonical`.
-- The contract keeps the whole maximum fee (no refund). Gas settings come from the package's `estimateGasSettings` with a client-side ceiling (`PRIVATE_FEE_MAX_COST`, 5 Fee Juice). The balance, or one ready deposit on its own, must cover that maximum. Otherwise the payment is paid from the account's own Fee Juice as before.
+- The contract keeps the whole maximum fee (no refund). Gas settings come from the package's `estimateGasSettings` with a client-side ceiling (`PRIVATE_FEE_MAX_COST`, 5 Fee Juice). The balance, or one ready deposit on its own, must cover that maximum.
+- **No silent fallback (A-9, PRIVATE-FEE-FALLBACK, 6 December 2026).** When the build offers private fees and a payment cannot use them (the contract did not load, the node runs another version, no private balance or deposit covers the fee, an estimate failed), the wallet stops before any proof with `PrivateFeeUnavailableError` ("Nothing was sent…"). It pays from the account's own Fee Juice, as the public fee payer, only after `confirmPublicFeePayerOnce()`, which lasts for one payment started within two minutes (`feeFallbackDecision`, `test/unit/aztec/private-fee-fallback.test.ts`).
 - Bridge salts are derived from the wallet signature, never random, so the deposit material can be found again.
 - Account creation still needs the account's own Fee Juice. Only payments after it use private fees.
 
 ## Before switching it on in production
 
-1. Merge with CI green (typecheck, unit tests `test/unit/aztec/private-fees.test.ts`, build with the package).
-2. On a preview build with the variable on, with one account that already exists: add the smallest deposit the form accepts with the private option, wait until it is ready, then send a 0.01 private payment. Check on AztecScan that the transaction's fee payer is the PrivateFPC address (`canonical-deployment.json`), not the account. Send a second payment and check that it pays from the private balance.
-3. Record both hashes in `deployments/aztec-mainnet.json`, then set the variable in production.
+1. Merge with CI green (typecheck, unit tests `test/unit/aztec/private-fees.test.ts` and `private-fee-fallback.test.ts`, build with the package).
+2. The payment surfaces (`components/zk/wallet/WalletSheets.tsx`, `lib/payments/direct-private.ts`) show `PrivateFeeUnavailableError` with a button that calls `confirmPublicFeePayerOnce()` and retries. Until then a payment that cannot pay privately stops with the message, which is safe but a dead end: do not switch the variable on before that button exists.
+3. On a preview build with the variable on, with one account that already exists: add the smallest deposit the form accepts with the private option, wait until it is ready, then send a 0.01 private payment. Check on AztecScan that the transaction's fee payer is the PrivateFPC address (`canonical-deployment.json`), not the account. Send a second payment and check that it pays from the private balance.
+4. Record both hashes in `deployments/aztec-mainnet.json`, then set the variable in production.

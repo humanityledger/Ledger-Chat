@@ -51,6 +51,9 @@ import {
   loadPrivateDeposits,
   nextPrivateSaltIndex,
   privateFeeChoice,
+  feeFallbackDecision,
+  PrivateFeeUnavailableError,
+  PUBLIC_FEE_CONSENT_MS,
   savePrivateDeposits,
   versionMatches,
   type PrivateFeeDeposit,
@@ -879,6 +882,23 @@ class PrivateWallet {
   /** True when this wallet can pay network fees through the shared PrivateFPC (lib/aztec/private-fees.ts). */
   privateFeesAvailable(): boolean {
     return this.privateFpc !== null;
+  }
+
+  /** Until when the person confirmed paying the next transaction's fee from their own Fee Juice (A-9). */
+  private publicFeeConsentUntil = 0;
+
+  /**
+   * The person confirmed, for the next payment, that their own account pays the fee and appears on
+   * chain as the public fee payer. Used once, and only within PUBLIC_FEE_CONSENT_MS.
+   */
+  confirmPublicFeePayerOnce(): void {
+    this.publicFeeConsentUntil = Date.now() + PUBLIC_FEE_CONSENT_MS;
+  }
+
+  private takePublicFeeConsent(): boolean {
+    const ok = Date.now() < this.publicFeeConsentUntil;
+    this.publicFeeConsentUntil = 0;
+    return ok;
   }
 
   /** Registers the canonical PrivateFPC (no transaction) when the build has it on and the node runs its Aztec version. */
@@ -1737,11 +1757,26 @@ class PrivateWallet {
     // not this account. Any problem keeps the previous behaviour below.
     const interaction = build(contract);
     let privateFee: PrivateFee = null;
+    let privateFeeWhy = this.privateFpc ? 'no private Fee Juice covers this fee' : 'the PrivateFPC did not load on this device';
     if (this.privateFpc) {
       privateFee = await this.privateFeeFor(interaction, from ?? this.me).catch((e) => {
-        console.warn('[aztec] private fee not used:', (e as Error)?.message);
+        privateFeeWhy = String((e as Error)?.message ?? e);
         return null;
       });
+    }
+    // PRIVATE-FEE-FALLBACK (A-9): with private fees on, a payment that cannot use them stops here,
+    // before any proof, unless the person confirmed paying as the public fee payer for it.
+    const feeDecision = feeFallbackDecision({
+      privateFeesOffered: PRIVATE_FEES_BUILD_ON && AZTEC_WALLET_CONFIG.network === 'mainnet',
+      privateFeeReady: privateFee !== null,
+      publicFeePayerConfirmed: this.takePublicFeeConsent(),
+    });
+    if (feeDecision === 'stop') {
+      const err = new PrivateFeeUnavailableError(privateFeeWhy);
+      upsertActivity(this.me.toString(), { id, kind, status: 'failed', error: err.message, createdAt: Date.now() });
+      this.set({ activity: await this.loadActivity().catch(() => this.snapshot.activity) });
+      reportPayment('failed', { kind, network: AZTEC_WALLET_CONFIG.network, reason: 'fee' });
+      throw err;
     }
     try {
       if (!privateFee) ({ fee, consumes } = await this.resolveFee({ estimated: true }));
