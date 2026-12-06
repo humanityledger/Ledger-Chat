@@ -308,7 +308,9 @@ export async function executeWithdrawal(
       hex(w.recipient),
       w.amount,
       w.withCaller,
-      w.unwrap && !!w.asset.native,
+      // Exactly the value the Aztec side put in the message (security review L-5): anything else
+      // fails the Outbox proof. For a non-WETH asset the portal ignores it beyond the message.
+      w.unwrap,
       { epoch: w.proof.epoch, numCheckpointsInEpoch: w.proof.numCheckpointsInEpoch, leafIndex: w.proof.leafIndex, path: w.proof.path.map(b32) },
     ],
   });

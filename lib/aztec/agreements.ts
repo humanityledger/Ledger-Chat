@@ -253,7 +253,7 @@ export async function openStream(
 }
 
 export type Accepted =
-  | { ok: true; invite: AgreementInvite; kind: KeyedContract; contract: AnyInteraction }
+  | { ok: true; invite: AgreementInvite; kind: KeyedContract; contract: AnyInteraction; artifact: unknown }
   | { ok: false; reason: string };
 
 /**
@@ -287,7 +287,7 @@ export async function acceptInvite(
   });
   await recipient.wallet.registerContract(instance, artifact, Fr.fromString(inv.contractSecret));
   await recipient.wallet.registerSender?.(AztecAddress.fromStringUnsafe(inv.sender), 'agreement peer');
-  return { ok: true, invite: inv, kind, contract: Contract.at(instance.address, artifact, recipient.wallet) };
+  return { ok: true, invite: inv, kind, artifact, contract: Contract.at(instance.address, artifact, recipient.wallet) };
 }
 
 // ─── Confirming an agreement against the contract's own notes ─────────────────
@@ -371,14 +371,14 @@ export async function confirmAgreement(me: Party, accepted: Extract<Accepted, { 
   if (inv.type === 'hl.escrow_invite') {
     // M-3: the depositor named in the invitation, when the artifact in use takes it (lib/aztec/abi-shape.ts).
     const id = Fr.fromString(inv.escrowId);
-    const call = takesParam(accepted.contract.artifact, 'escrow_view', 'sender')
+    const call = takesParam(accepted.artifact, 'escrow_view', 'sender')
       ? accepted.contract.methods.escrow_view(me.address, id, AztecAddress.fromStringUnsafe(inv.sender))
       : accepted.contract.methods.escrow_view(me.address, id);
     const view = unwrap<EscrowView>(await call.simulate({ from: me.address }));
     return escrowMismatches(view, inv, await claimSecretHash(Fr.fromString(inv.claimSecret)));
   }
   const salt = Fr.fromString(inv.streamSalt);
-  const call = takesParam(accepted.contract.artifact, 'stream_view', 'sender')
+  const call = takesParam(accepted.artifact, 'stream_view', 'sender')
     ? accepted.contract.methods.stream_view(me.address, salt, AztecAddress.fromStringUnsafe(inv.sender))
     : accepted.contract.methods.stream_view(me.address, salt);
   const view = unwrap<StreamView>(await call.simulate({ from: me.address }));

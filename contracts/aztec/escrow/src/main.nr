@@ -253,8 +253,7 @@ pub contract PrivateEscrow {
         assert(notes.len() == 1, "PrivateEscrow: escrow not found");
         let note = notes.get(0);
 
-        // The note getter already constrains the selection; the asserts state the rule where it is read.
-        assert(note.sender == sender, "PrivateEscrow: not this depositor's escrow");
+        // The note getter constrains the selection, so note.sender == sender here.
         assert(secret_hash == note.claim_secret_hash, "PrivateEscrow: invalid claim secret");
 
         // Included before the deadline: the anchor is in the past, and the

@@ -376,7 +376,8 @@ async function main() {
   await wb.registerContract((await node.getContract(idAddr))!, idArtifact);
   const idA: any = Contract.at(idAddr, idArtifact, wa);
   const idB: any = Contract.at(idAddr, idArtifact, wb);
-  const claimArgs = (scope: number) => [new Fr(scope), realRoot, idSecret, SPAIN, expiry, idSalt, memberPath.leafIndex, memberPath.siblings.map((x) => new Fr(x)), list];
+  // Security review H-1: the member is an argument (authorize_once); claiming for itself, nonce 0.
+  const claimArgs = (scope: number) => [recipient, new Fr(scope), realRoot, idSecret, SPAIN, expiry, idSalt, memberPath.leafIndex, memberPath.siblings.map((x) => new Fr(x)), list, Fr.ZERO];
   const beforeRoot = await refused(idB.methods.verify_and_claim(...claimArgs(1)), { from: recipient });
   check('identity: no claim against the placeholder root', beforeRoot !== 'accepted', beforeRoot);
   await sendAndWait('identity: the issuer publishes the real root', idA.methods.update_root(realRoot), { from: sender });

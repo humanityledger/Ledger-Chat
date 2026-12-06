@@ -63,7 +63,10 @@ Built on 6 Dec 2026:
   32 siblings, root, salt, expiry, jurisdiction and `published`, from the stored tree; 409
   `NOT_IN_TREE_YET` until the next tree includes the leaf;
 - a person whose Aztec account changed (new commitment) moves the credential after a fresh ZKPassport
-  scan, within 15 minutes of it; the old leaf leaves the next tree (review L-6);
+  scan, within 15 minutes of it, but only while the credential was never in a published tree
+  (review L-6). Claims are nullified per member, so after a publication a new member could claim
+  the same scopes again (SEC-I2): the move is then refused with `COMMITMENT_LOCKED` (409). A
+  per-person nullifier is Phase B;
 - the operator can revoke a credential: `--revoke <wallet>`;
 - Settings → Identity shows the "Aztec credential" card once the person is verified.
 

@@ -47,13 +47,14 @@ const fake = {
     create: async ({ data }: any) => {
       if (mem.failCreate) throw mem.failCreate;
       if (mem.credentials.some((c) => c.wallet === data.wallet || c.commitment === data.commitment)) throw { code: 'P2002' };
-      const row = { id: nextId++, revokedAt: null, ...data };
+      const row = { id: nextId++, revokedAt: null, publishedAt: null, ...data };
       mem.credentials.push(row);
       return { ...row };
     },
     update: async ({ where, data }: any) => {
-      const r = mem.credentials.find((c) => c.wallet === where.wallet);
-      Object.assign(r!, data);
+      const r = mem.credentials.find((c) => matches(c, where));
+      if (!r) throw { code: 'P2025' };
+      Object.assign(r, data);
       return { ...r };
     },
     updateMany: async ({ where, data }: any) => {
@@ -75,11 +76,20 @@ const fake = {
       rs.forEach((r) => Object.assign(r, data));
       return { count: rs.length };
     },
-    findFirst: async ({ where }: any) => [...mem.snapshots].filter((s) => matches(s, where)).sort((a, b) => b.id - a.id)[0] ?? null,
+    findFirst: async ({ where, select }: any) => {
+      const r = [...mem.snapshots].filter((s) => matches(s, where)).sort((a, b) => b.id - a.id)[0];
+      return r ? pick(r, select) : null;
+    },
+    findUnique: async ({ where, select }: any) => {
+      const r = mem.snapshots.find((s) => matches(s, where));
+      return r ? pick(r, select) : null;
+    },
   },
 };
 
-vi.mock('@/lib/prisma', () => ({ prisma: fake }));
+// The factory reads the fake through globalThis, so it never touches a variable before it exists.
+(globalThis as any).__credentialFake = fake;
+vi.mock('@/lib/prisma', () => ({ prisma: new Proxy({}, { get: (_t, k) => (globalThis as any).__credentialFake[k] }) }));
 
 const { issueCredential, createSnapshot, markPublished, credentialPath, revokeCredential, CREDENTIAL_TTL_S, REBIND_WINDOW_S } = await import('@/lib/personhood/credential');
 const { recordScreening, SCREENING_LIST_VERSION } = await import('@/lib/personhood/screening');
@@ -143,6 +153,18 @@ describe('issuance (M-1, L-3, L-6)', () => {
     expect(moved.ok && moved.terms.commitment).toBe(C2);
     expect(moved.ok && moved.terms.leafIndex).toBe(0);
     expect(mem.credentials).toHaveLength(1);
+  });
+
+  it('a credential that was in a published tree never moves to another commitment (SEC-I2)', async () => {
+    await verified(W, 'd1');
+    await issueCredential(W, C1, T0);
+    const snap = await createSnapshot(T0);
+    expect(await markPublished(snap.root, '0x' + '3'.repeat(64))).toBe(true);
+    expect(mem.credentials[0].publishedAt).not.toBeNull();
+    // Even right after a fresh scan: the old member may already have claimed scopes.
+    await recordScreening('d1', 'ESP', new Date(T0 + 1000));
+    expect(await issueCredential(W, C2, T0 + 2000)).toEqual({ ok: false, code: 'COMMITMENT_LOCKED' });
+    expect(mem.credentials[0].commitment).toBe(C1);
   });
 
   it('a database error is UNAVAILABLE, never COMMITMENT_TAKEN; a revoked credential stays revoked', async () => {

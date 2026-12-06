@@ -1312,12 +1312,10 @@ class PrivateWallet {
     // A token artifact from before that change would send a message the current portal cannot pay, so a
     // withdrawal through it is refused before anything is burned (fail closed).
     const { takesParam } = await import('../abi-shape');
-    return this.runPortal(l2Token, (c) => {
-      if (!takesParam(c.artifact, 'withdraw_private', 'unwrap')) {
-        throw new Error('Withdrawals are off in this build: its portal token predates the current withdrawal message.');
-      }
-      return c.methods.withdraw_private(this.me, eth(recipient), amount, eth(caller), unwrap === true, new sdk.Fr(0));
-    });
+    if (!takesParam(await this.portalArtifact(), 'withdraw_private', 'unwrap')) {
+      throw new Error('Withdrawals are off in this build: its portal token predates the current withdrawal message.');
+    }
+    return this.runPortal(l2Token, (c) => c.methods.withdraw_private(this.me, eth(recipient), amount, eth(caller), unwrap === true, new sdk.Fr(0)));
   }
 
   /**

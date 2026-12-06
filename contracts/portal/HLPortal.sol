@@ -247,6 +247,8 @@ contract HLPortal is ReentrancyGuard {
                 // L-5: unwrap is now part of the proven message, so a recipient that refuses ETH could
                 // otherwise never be paid. It gets the same amount as WETH instead; nobody else can
                 // trigger this, only the recipient's own refusal.
+                // Slither arbitrary-send-eth: the destination is the immutable WETH set at deployment.
+                // slither-disable-next-line arbitrary-send-eth
                 weth.deposit{value: amount}();
                 IERC20(token).safeTransfer(recipient, amount);
                 emit EthRefusedPaidAsWeth(recipient, amount);

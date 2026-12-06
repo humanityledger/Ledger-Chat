@@ -5873,5 +5873,6 @@
  "In the credential tree published on Aztec.": "En el árbol de credenciales publicado en Aztec.",
  "Renew my Aztec credential": "Renovar mi credencial en Aztec",
  "Your credential belongs to another private wallet key. Scan with ZKPassport, then come back within 15 minutes to move it here.": "Tu credencial pertenece a otra clave de la cartera privada. Escanea con ZKPassport y vuelve en menos de 15 minutos para traerla aquí.",
- "This credential was revoked. Write to support if you think it is a mistake.": "Esta credencial fue revocada. Escribe a soporte si crees que es un error."
+ "This credential was revoked. Write to support if you think it is a mistake.": "Esta credencial fue revocada. Escribe a soporte si crees que es un error.",
+ "Your credential is already published for another private wallet key, and it cannot move: one person could then act twice in the same app. Open the private wallet you used before.": "Tu credencial ya está publicada para otra clave de la cartera privada y no se puede mover: una misma persona podría actuar dos veces en la misma app. Abre la cartera privada que usaste antes."
 }

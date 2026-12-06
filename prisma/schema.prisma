@@ -464,6 +464,7 @@ model HumanCredential {
   jurisdiction Int      @default(1000) // 1000 = screened by the issuer, nationality not disclosed (lib/personhood/screening.ts)
   createdAt    DateTime @default(now())
   revokedAt    DateTime? // set by the operator: the leaf leaves the next published tree
+  publishedAt  DateTime? // first time this account's leaf was in a published tree; moving it to another commitment is refused after
 }
 
 /// A credential tree the operator built (scripts/credential-root.ts). Paths are served from it, so a

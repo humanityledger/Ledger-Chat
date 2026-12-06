@@ -33,8 +33,8 @@ describe('abi shape', () => {
   it('agreement calls and portal withdrawals are built for the artifact in hand', () => {
     const chat = code('lib/aztec/chat-agreements.ts');
     for (const fn of ['escrow_view', 'stream_view', 'claim', 'withdraw']) expect(chat).toContain(`takesParam(artifact, '${fn}', 'sender')`);
-    expect(code('lib/aztec/agreements.ts')).toContain("takesParam(accepted.contract.artifact, 'escrow_view', 'sender')");
+    expect(code('lib/aztec/agreements.ts')).toContain("takesParam(accepted.artifact, 'escrow_view', 'sender')");
     // A portal token without the unwrap argument would send a message the portal cannot pay: refused.
-    expect(code('lib/aztec/wallet/client.ts')).toContain("if (!takesParam(c.artifact, 'withdraw_private', 'unwrap'))");
+    expect(code('lib/aztec/wallet/client.ts')).toContain("if (!takesParam(await this.portalArtifact(), 'withdraw_private', 'unwrap'))");
   });
 });

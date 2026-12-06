@@ -265,11 +265,23 @@ contract HLPortalTest is PortalBase {
         HLPortal.OutboxProof memory p = prove(L2_WETH, address(r), 1 ether, address(0), true, 1);
         // The message asks for ETH, the recipient refuses it: it is paid the same amount as WETH
         // (L-5: the executor cannot change the flag, so this is the only way it is not stuck).
-        vm.expectEmit(true, false, false, true, address(portal));
-        emit HLPortal.EthRefusedPaidAsWeth(address(r), 1 ether);
+        vm.recordLogs();
         portal.withdraw(address(weth), address(r), 1 ether, false, true, p);
         assertEq(weth.balanceOf(address(r)), 1 ether);
         assertEq(address(r).balance, 0);
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        bool seen;
+        for (uint256 i; i < logs.length; ++i) {
+            if (
+                logs[i].emitter == address(portal) && logs[i].topics.length == 2
+                    && logs[i].topics[0] == keccak256("EthRefusedPaidAsWeth(address,uint256)")
+                    && logs[i].topics[1] == bytes32(uint256(uint160(address(r))))
+            ) seen = abi.decode(logs[i].data, (uint256)) == 1 ether;
+        }
+        assertTrue(seen);
+        // The message is consumed: it cannot be paid twice.
+        vm.expectRevert(bytes("Outbox: already consumed"));
+        portal.withdraw(address(weth), address(r), 1 ether, false, true, p);
     }
 
     /* ------------------------------------------------- restrictions (I4, I5) */

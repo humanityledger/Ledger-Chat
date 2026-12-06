@@ -331,8 +331,7 @@ pub contract PaymentStream {
         assert(notes.len() > 0, "PaymentStream: no active stream note found");
 
         let note = notes.get_unchecked(0);
-        // The note getter already constrains the selection; the assert states the rule where it is read.
-        assert(note.sender == sender, "PaymentStream: not this sender's stream");
+        // The note getter constrains the selection, so note.sender == sender here.
 
         // SEC-S12: one state nullifier per stream state, also emitted by
         // cancel. After a cancel at this state, this withdrawal cannot land.

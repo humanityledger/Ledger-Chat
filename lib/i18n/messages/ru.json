@@ -5873,5 +5873,6 @@
  "In the credential tree published on Aztec.": "В дереве удостоверений, опубликованном в Aztec.",
  "Renew my Aztec credential": "Продлить моё удостоверение Aztec",
  "Your credential belongs to another private wallet key. Scan with ZKPassport, then come back within 15 minutes to move it here.": "Ваше удостоверение привязано к другому ключу приватного кошелька. Отсканируйте документ в ZKPassport и вернитесь в течение 15 минут, чтобы перенести его сюда.",
- "This credential was revoked. Write to support if you think it is a mistake.": "Это удостоверение отозвано. Напишите в поддержку, если считаете это ошибкой."
+ "This credential was revoked. Write to support if you think it is a mistake.": "Это удостоверение отозвано. Напишите в поддержку, если считаете это ошибкой.",
+ "Your credential is already published for another private wallet key, and it cannot move: one person could then act twice in the same app. Open the private wallet you used before.": "Ваше удостоверение уже опубликовано для другого ключа приватного кошелька и не может быть перенесено: иначе один человек мог бы действовать дважды в одном приложении. Откройте приватный кошелёк, которым вы пользовались раньше."
 }

@@ -5873,5 +5873,6 @@
  "In the credential tree published on Aztec.": "Im auf Aztec veröffentlichten Nachweisbaum.",
  "Renew my Aztec credential": "Meinen Aztec-Nachweis erneuern",
  "Your credential belongs to another private wallet key. Scan with ZKPassport, then come back within 15 minutes to move it here.": "Dein Nachweis gehört zu einem anderen Schlüssel der privaten Wallet. Scanne mit ZKPassport und komm innerhalb von 15 Minuten zurück, um ihn hierher zu verschieben.",
- "This credential was revoked. Write to support if you think it is a mistake.": "Dieser Nachweis wurde widerrufen. Schreib dem Support, wenn du das für einen Fehler hältst."
+ "This credential was revoked. Write to support if you think it is a mistake.": "Dieser Nachweis wurde widerrufen. Schreib dem Support, wenn du das für einen Fehler hältst.",
+ "Your credential is already published for another private wallet key, and it cannot move: one person could then act twice in the same app. Open the private wallet you used before.": "Dein Nachweis ist bereits für einen anderen Schlüssel der privaten Wallet veröffentlicht und kann nicht verschoben werden: Sonst könnte eine Person in derselben App zweimal handeln. Öffne die private Wallet, die du vorher benutzt hast."
 }

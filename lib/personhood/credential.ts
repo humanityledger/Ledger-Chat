@@ -23,7 +23,10 @@
  *        request from every row.
  *   R-1  a path says whether its root is published on Aztec or still waiting.
  *   L-6  a member whose commitment changed (new Aztec account) moves its credential after a fresh
- *        ZKPassport scan; the old leaf leaves the tree at the next publication.
+ *        ZKPassport scan, but only while the credential has never been in a published tree. Claims
+ *        are nullified per member, so a new member would reopen every scope the old one used and
+ *        let one person act twice (SEC-I2): after the first publication the move is refused
+ *        (COMMITMENT_LOCKED). A per-person nullifier is Phase B.
  */
 import { randomBytes } from 'node:crypto';
 import { prisma } from '@/lib/prisma';
@@ -80,7 +83,7 @@ export async function credentialFor(wallet: string): Promise<CredentialTerms | n
   return row && !row.revokedAt ? terms(row) : null;
 }
 
-export type IssueCode = 'NOT_VERIFIED' | 'NOT_SCREENED' | 'BAD_COMMITMENT' | 'COMMITMENT_TAKEN' | 'REVOKED' | 'UNAVAILABLE';
+export type IssueCode = 'NOT_VERIFIED' | 'NOT_SCREENED' | 'BAD_COMMITMENT' | 'COMMITMENT_TAKEN' | 'COMMITMENT_LOCKED' | 'REVOKED' | 'UNAVAILABLE';
 export type IssueResult = { ok: true; terms: CredentialTerms } | { ok: false; code: IssueCode };
 
 const isUniqueViolation = (e: unknown) => (e as { code?: string })?.code === 'P2002';
@@ -103,15 +106,24 @@ export async function issueCredential(wallet: string, commitmentHex: unknown, no
     if (existing?.revokedAt) return { ok: false, code: 'REVOKED' };
 
     if (existing && existing.commitment !== toHex(c)) {
-      // L-6: the same verified person, a new Aztec account. Only right after a fresh scan of the
-      // document, so a stolen session alone cannot move someone's credential.
+      // L-6: the same verified person, a new Aztec account. Never once the leaf was published: the
+      // old member may already have claimed scopes that a new member would claim again (SEC-I2).
+      if (existing.publishedAt) return { ok: false, code: 'COMMITMENT_LOCKED' };
+      // Only right after a fresh scan of the document, so a stolen session alone cannot move it.
       const fresh = screening.lastAt && nowS - Math.floor(screening.lastAt.getTime() / 1000) <= REBIND_WINDOW_S;
       if (!fresh) return { ok: false, code: 'COMMITMENT_TAKEN' };
-      const row = await db.humanCredential.update({
-        where: { wallet: w },
-        data: { commitment: toHex(c), salt: toHex(randomField()), expiry: BigInt(nowS + CREDENTIAL_TTL_S), jurisdiction: JURISDICTION_SCREENED },
-      });
-      return { ok: true, terms: terms(row) };
+      try {
+        const row = await db.humanCredential.update({
+          where: { wallet: w, publishedAt: null },
+          data: { commitment: toHex(c), salt: toHex(randomField()), expiry: BigInt(nowS + CREDENTIAL_TTL_S), jurisdiction: JURISDICTION_SCREENED },
+        });
+        return { ok: true, terms: terms(row) };
+      } catch (e) {
+        // P2002: the commitment is another row's. P2025: published meanwhile. Either way, not moved.
+        const code = (e as { code?: string })?.code;
+        if (code === 'P2025') return { ok: false, code: 'COMMITMENT_LOCKED' };
+        return { ok: false, code: isUniqueViolation(e) ? 'COMMITMENT_TAKEN' : 'UNAVAILABLE' };
+      }
     }
 
     if (existing) {
@@ -191,10 +203,20 @@ export async function createSnapshot(now = Date.now()): Promise<{ id: number; ro
   return { id: row.id, root, leafCount: leaves.length };
 }
 
-/** Records that the issuer published `root` with update_root (scripts/credential-root.ts --published). */
+/**
+ * Records that the issuer published `root` with update_root (scripts/credential-root.ts --published),
+ * and marks every credential in that tree as published: from then on it cannot move to another
+ * commitment (L-6, SEC-I2).
+ */
 export async function markPublished(root: string, tx: string, now = new Date()): Promise<boolean> {
   const r = await db.credentialSnapshot.updateMany({ where: { root: root.toLowerCase(), publishedAt: null }, data: { publishedAt: now, publishTx: tx } });
-  return r.count > 0;
+  if (r.count === 0) return false;
+  const snap = await db.credentialSnapshot.findUnique({ where: { root: root.toLowerCase() }, select: { leaves: true } });
+  const ids = ((snap?.leaves ?? []) as SnapshotLeaf[]).map(([i]) => i + 1);
+  for (let k = 0; k < ids.length; k += 5000) {
+    await db.humanCredential.updateMany({ where: { id: { in: ids.slice(k, k + 5000) }, publishedAt: null }, data: { publishedAt: now } });
+  }
+  return true;
 }
 
 export type CredentialPath = {
@@ -212,12 +234,15 @@ export type PathResult = { ok: true; path: CredentialPath } | { ok: false; code:
 /** Trees by root, built once per process: a snapshot never changes, and its root names its leaves. */
 const trees = new Map<string, Promise<{ tree: any; has: Map<number, string> }>>();
 
-function treeOf(snap: { root: string; leaves: SnapshotLeaf[] }) {
+/** The leaves are read from the database only when this process has not built that tree yet. */
+function treeOf(snap: { id: number; root: string }) {
   let t = trees.get(snap.root);
   if (!t) {
     t = (async () => {
       const { CredentialTree, aztecPoseidon2 } = await import('@/lib/aztec/credential-tree');
-      const has = new Map<number, string>(snap.leaves.map(([i, l]) => [i, l.toLowerCase()]));
+      const row = await db.credentialSnapshot.findUnique({ where: { id: snap.id }, select: { leaves: true } });
+      const leaves = (row?.leaves ?? []) as SnapshotLeaf[];
+      const has = new Map<number, string>(leaves.map(([i, l]) => [i, l.toLowerCase()]));
       return { tree: await CredentialTree.build(await aztecPoseidon2(), new Map([...has].map(([i, l]) => [i, BigInt(l)]))), has };
     })();
     t.catch(() => trees.delete(snap.root));
@@ -239,12 +264,13 @@ export async function credentialPath(wallet: string): Promise<PathResult> {
   const leaf = toHex(
     await credentialLeaf(await aztecPoseidon2(), { commitment: BigInt(mine.commitment), jurisdiction: mine.jurisdiction, expiry: BigInt(mine.expiry), salt: BigInt(mine.salt) }),
   );
+  const head = { id: true, root: true, publishedAt: true };
   const candidates: any[] = [
-    await db.credentialSnapshot.findFirst({ where: { publishedAt: { not: null } }, orderBy: { id: 'desc' } }),
-    await db.credentialSnapshot.findFirst({ orderBy: { id: 'desc' } }),
+    await db.credentialSnapshot.findFirst({ where: { publishedAt: { not: null } }, orderBy: { id: 'desc' }, select: head }),
+    await db.credentialSnapshot.findFirst({ orderBy: { id: 'desc' }, select: head }),
   ].filter(Boolean);
   for (const snap of candidates) {
-    const { tree, has } = await treeOf({ root: snap.root, leaves: snap.leaves as SnapshotLeaf[] });
+    const { tree, has } = await treeOf({ id: snap.id, root: snap.root });
     if (has.get(mine.leafIndex) !== leaf) continue;
     const p = tree.path(mine.leafIndex);
     return {

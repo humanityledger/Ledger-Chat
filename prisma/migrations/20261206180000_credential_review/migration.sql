@@ -5,6 +5,8 @@
 -- L-4 / R-1: credential trees are stored by the operator, and paths are served from them.
 ALTER TABLE "HumanCredential" ALTER COLUMN "expiry" TYPE BIGINT;
 ALTER TABLE "HumanCredential" ADD COLUMN IF NOT EXISTS "revokedAt" TIMESTAMP(3);
+-- L-6: a credential can move to a new commitment only before it was first published (SEC-I2).
+ALTER TABLE "HumanCredential" ADD COLUMN IF NOT EXISTS "publishedAt" TIMESTAMP(3);
 ALTER TABLE "PersonhoodScreening" ADD COLUMN IF NOT EXISTS "listVersion" INTEGER NOT NULL DEFAULT 1;
 
 CREATE TABLE IF NOT EXISTS "CredentialSnapshot" (

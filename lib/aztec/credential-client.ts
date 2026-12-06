@@ -18,11 +18,11 @@ import { CredentialTree, aztecPoseidon2, credentialLeaf, identityCommitment, roo
  * `inTree` false: the issuer accepted the commitment, and the leaf will be in the next tree it builds.
  */
 export type PreparedCredential = { leafIndex: number; root: string | null; expiry: number; inTree: boolean; published: boolean };
-export type PrepareCode = 'WALLET_CLOSED' | 'NOT_SCREENED' | 'NOT_VERIFIED' | 'COMMITMENT_TAKEN' | 'REVOKED' | 'PATH_MISMATCH' | 'FAILED';
+export type PrepareCode = 'WALLET_CLOSED' | 'NOT_SCREENED' | 'NOT_VERIFIED' | 'COMMITMENT_TAKEN' | 'COMMITMENT_LOCKED' | 'REVOKED' | 'PATH_MISMATCH' | 'FAILED';
 export type PrepareResult = { ok: true; credential: PreparedCredential } | { ok: false; code: PrepareCode };
 
 const hex = (v: bigint) => '0x' + v.toString(16).padStart(64, '0');
-const KNOWN: PrepareCode[] = ['NOT_SCREENED', 'NOT_VERIFIED', 'COMMITMENT_TAKEN', 'REVOKED'];
+const KNOWN: PrepareCode[] = ['NOT_SCREENED', 'NOT_VERIFIED', 'COMMITMENT_TAKEN', 'COMMITMENT_LOCKED', 'REVOKED'];
 
 export async function prepareAztecCredential(): Promise<PrepareResult> {
   const { getPrivateWallet } = await import('./wallet/client');
