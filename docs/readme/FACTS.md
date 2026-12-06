@@ -9,6 +9,7 @@ Every hash and figure in [`docs/EVALUATION_DOSSIER.md`](../EVALUATION_DOSSIER.md
 | `0x0011f6280a12986235040a6f0b760fb834af833983060679169c95867337ee1a` | [`deployments/aztec-mainnet.json`](../../deployments/aztec-mainnet.json) | 14 |
 | `0x01c7e18f1751ea94e3d63aad2d0b7221642ad299454f769103f0d32364ce549b` | [`deployments/aztec-mainnet.json`](../../deployments/aztec-mainnet.json) | 49 |
 | `0x067df4ddda0b0872ef604f47f3681d5e8c0de98280ac6b79963851c055ba91e0` | [`deployments/aztec-mainnet.json`](../../deployments/aztec-mainnet.json) | 33 |
+| `0x098739f8f9e36b85194938ac33d038fb941f91017613f559422a2a31d6ee3846` | [`deployments/aztec-testnet.json`](../../deployments/aztec-testnet.json) | 136 |
 | `0x0a333fc0b698454e51f28d8ee18dcf3174a21605479a40a67568d4295c6fcc94` | [`deployments/aztec-mainnet.json`](../../deployments/aztec-mainnet.json) | 93 |
 | `0x0c1fc3f9c3d5f7fad2fcd8508122b711cfe48564253fc095271661a849e58102` | [`deployments/aztec-mainnet.json`](../../deployments/aztec-mainnet.json) | 13 |
 | `0x0dfc7146b9f807432d06bccf43d3cea88e849455f8f62372ea2b93d41be29136` | [`deployments/aztec-mainnet.json`](../../deployments/aztec-mainnet.json) | 52 |
@@ -30,9 +31,9 @@ Every hash and figure in [`docs/EVALUATION_DOSSIER.md`](../EVALUATION_DOSSIER.md
 | `0x2ff0939914ff64bd3f7979926dbe8cf3332bc2fee55928bf3cc9ca802568ea9f` | [`lib/aztec/standards-token.ts`](../../lib/aztec/standards-token.ts) | 17 |
 | `0x30112e52178143b74cf6037d047bbba924f4b0db8aab587a340aacfc6ecb4f38` | [`deployments/aztec-mainnet.json`](../../deployments/aztec-mainnet.json) | 89 |
 | `0x8bb89e6c377f28e055e5d7ff8f5809ddaa60585e63783ab416796d598d022cbd` | [`deployments/aztec-mainnet.json`](../../deployments/aztec-mainnet.json) | 138 |
-| `d470b9812bbd446a89ab6f3c27c8986a7c448dd169cee3ca936056a3b9db2ad3` | [`lib/aztec/artifact-pins.ts`](../../lib/aztec/artifact-pins.ts) | 21 |
-| `8f870085c801cefeba60b1966142eebce5c9744b7a0143df5dbbea0ca3fc2011` | [`lib/aztec/artifact-pins.ts`](../../lib/aztec/artifact-pins.ts) | 28 |
-| `9713832a65af92c5bc9f37635e78b00b5e92fc9e287515883d599b28cbee87db` | [`lib/aztec/artifact-pins.ts`](../../lib/aztec/artifact-pins.ts) | 42 |
+| `ff3da38868e80bb9b39c589c78f42986269ac74ff8536fca11b8d0e2bf16f8a0` | [`lib/aztec/artifact-pins.ts`](../../lib/aztec/artifact-pins.ts) | 21 |
+| `c7ee0a7adfd7e649fec4274f5cada83a273a2005b2e4f387f4e6f041ff256e04` | [`lib/aztec/artifact-pins.ts`](../../lib/aztec/artifact-pins.ts) | 28 |
+| `6f1fbb6b20e2bcfe50e7b90b3b80babb65fd83809ebd978d3811db40ba1add81` | [`lib/aztec/artifact-pins.ts`](../../lib/aztec/artifact-pins.ts) | 42 |
 
 ## Figures and identifiers
 
