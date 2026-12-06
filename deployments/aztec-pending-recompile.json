@@ -1,40 +1,4 @@
 {
   "$comment": "Sources that are deliberately ahead of their committed artifact. Checked by scripts/aztec/check-artifact-sources.mjs on every PR. The app deploys and recognises the ARTIFACT (class IDs in deployments/aztec-testnet.json), not this source. To clear an entry: let the 'Aztec contracts' workflow recompile, record the new class IDs (old ones tracksCurrentArtifact=false), run the testnet e2e, then delete the entry.",
-  "pending": [
-    {
-      "contract": "PrivateEscrow",
-      "source": "contracts/aztec/escrow/src/main.nr",
-      "sha256": "e7e76380429e84539a4f814bde96877529447ff2feb3f3b944d551f9ff35395f",
-      "since": "2026-12-06",
-      "reason": "Security review of 6 December 2026 (docs/audit/SECURITY_REVIEW_2026-12-06.md): M-3, claim and escrow_view select the note by depositor, so a decoy deposited under the same escrow id from another account cannot shadow the real escrow; plus, since the same day, notes a caller delivers to itself use MessageDelivery::onchain_unconstrained (about 29,000 gates less each). The client builds calls for the artifact in hand (lib/aztec/abi-shape.ts). Needs aztec compile and aztec test in the crate (workflow \"Aztec contracts\" also measures the gates), then the new class id recorded with the old one set tracksCurrentArtifact=false. Not deployed on Alpha: no external audit."
-    },
-    {
-      "contract": "PaymentStream",
-      "source": "contracts/aztec/streams/src/main.nr",
-      "sha256": "915404cec30b6b63b3ca63acfbda19c1cdf1a47f7c4dd3a5c50c9a2d47491573",
-      "since": "2026-12-06",
-      "reason": "Security review of 6 December 2026 (docs/audit/SECURITY_REVIEW_2026-12-06.md): M-3, withdraw and stream_view select the note by sender, so a decoy stream under the same salt from another account cannot shadow the real one; plus, since the same day, notes a caller delivers to itself use MessageDelivery::onchain_unconstrained. The client builds calls for the artifact in hand (lib/aztec/abi-shape.ts). Needs aztec compile and aztec test, then the new class id recorded. Not deployed on Alpha: no external audit."
-    },
-    {
-      "contract": "IdentityCredential",
-      "source": "contracts/aztec/identity/src/main.nr",
-      "sha256": "8dede2ebe0df6b239a6d60eb85c256a11a1646ceeebe857cb858c0859db280d0",
-      "since": "2026-12-06",
-      "reason": "Security review of 6 December 2026 (docs/audit/SECURITY_REVIEW_2026-12-06.md): H-1 (member as argument with authwit, scope bound to the calling application: SEC-I10), L-1 (empty sanction root refused), L-2 (two grace slots: SEC-I11), R-2 (constructor checks). Needs aztec compile and aztec test (TXE tests added for each), then the new class id recorded. Not deployed on Alpha: no external audit."
-    },
-    {
-      "contract": "PortalToken",
-      "source": "contracts/aztec/portal_token/src/main.nr",
-      "sha256": "ff5841bef9f4c04c5ec245e79590cf5d168ae3f0ffbbb2481132bf3aeb353d70",
-      "since": "2026-12-06",
-      "reason": "Security review of 6 December 2026 (docs/audit/SECURITY_REVIEW_2026-12-06.md): L-5, withdraw_private takes the unwrap flag and puts it in the L2->L1 message withdraw(address,uint256,address,bool), matching contracts/portal/HLPortal.sol. The wallet refuses a withdrawal through an artifact without it. Needs aztec compile and aztec test. Not deployed anywhere."
-    },
-    {
-      "contract": "PortalToken",
-      "source": "contracts/aztec/portal_token/src/content.nr",
-      "sha256": "f4829f227f747c660c6a0548955fcee5788855e5e6d6bf9930e71b9061df1858",
-      "since": "2026-12-06",
-      "reason": "Security review of 6 December 2026 (docs/audit/SECURITY_REVIEW_2026-12-06.md): L-5, withdraw_content hashes withdraw(address,uint256,address,bool) (selector 12eeff7e), as AztecMessaging.withdrawContent; differential vectors regenerated (scripts/security/portal-vectors.mjs). Needs aztec compile and aztec test. Not deployed anywhere."
-    }
-  ]
+  "pending": []
 }
