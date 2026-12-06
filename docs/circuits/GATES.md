@@ -14,16 +14,17 @@ circuits come on top of these numbers and are the same for every app.
 |---|---:|---:|
 | `PortalToken.transfer_in_private` | 34,319 | 102,939 |
 | `TestToken.transfer_in_private` | 34,504 | 102,757 |
-| `PortalToken.withdraw_private` | 30,642 | 89,338 |
-| `PaymentStream.withdraw` | 14,781 | 88,601 |
-| `PaymentStream.create_stream` | 10,383 | 79,266 |
-| `PrivateEscrow.deposit` | 10,410 | 71,256 |
+| `PortalToken.withdraw_private` | 30,664 | 93,331 |
+| `PaymentStream.withdraw` | 12,137 | 54,994 |
 | `PortalToken.claim_private` | 8,792 | 51,972 |
+| `PaymentStream.create_stream` | 7,515 | 46,102 |
+| `PrivateEscrow.deposit` | 7,542 | 42,120 |
 | `TestToken.mint_to_private` | 5,379 | 25,877 |
 | `PaymentStream.cancel` | 4,128 | 14,927 |
-| `PrivateEscrow.claim` | 3,697 | 13,364 |
+| `PrivateEscrow.claim` | 4,275 | 14,122 |
 | `PrivateEscrow.refund` | 3,645 | 13,252 |
-| `IdentityCredential.verify_and_claim` | 1,673 | 9,535 |
+| `IdentityCredential.verify_and_claim` | 1,817 | 10,149 |
+| `TestIdentityApp.claim_for` | 1,052 | 6,621 |
 
 `deployments/aztec-gate-budget.json` records these numbers. The "Aztec contracts" workflow measures every
 fresh compile against it and fails when a circuit grows more than 1 %; the G8 workflow does the same for
@@ -33,13 +34,13 @@ fresh compile against it and fails when a circuit grows more than 1 %; the G8 wo
 
 **1. Constrained note delivery is the largest single cost.** `PrivateEscrow.claim` and `refund` read and
 nullify one note and cost about 13,000 gates. `deposit` does the same checks plus two notes delivered with
-`MessageDelivery::onchain_constrained()` and costs 71,256. That puts one constrained delivery at about
-29,000 gates (an estimate from these differences, not a separate measurement). Constrained encryption is
+`MessageDelivery::onchain_constrained()` cost 71,256 before 6 December. That put one constrained delivery at about
+29,000 gates (an estimate from the differences, confirmed by the measurement below). Constrained encryption is
 what lets a recipient trust a note that someone else delivered. A note the prover delivers to itself does
 not need it: Aztec's own guidance is to use `onchain_unconstrained` (or `offchain`) when the sender is the
 one incentivised to deliver correctly.
 
-**Applied on 6 December 2026** (source ahead of artifact, `deployments/aztec-pending-recompile.json`):
+**Applied on 6 December 2026, compiled and measured in CI the same day** (branch `claude/a1-close-audit-fixes`):
 
 | Function | Note | Before | After |
 |---|---|---|---|
@@ -49,9 +50,14 @@ one incentivised to deliver correctly.
 | `PaymentStream.withdraw` | sender's copy (delivered by the recipient) | constrained | constrained (unchanged) |
 | all | notes to anyone other than the prover | constrained | constrained (unchanged) |
 
-Expected, if the estimate holds: `deposit` about 42,000 gates (−41 %), `create_stream` about 50,000,
-`withdraw` about 60,000. The workflow prints the real numbers on the first compile; record them here and
-lower the budget with `--write-budget`.
+Measured: `deposit` 71,256 → 42,120 (−40.9 %), `create_stream` 79,266 → 46,102 (−41.8 %), `withdraw`
+88,601 → 54,994 (−37.9 %). The estimate held.
+
+The security review of the same day added constraints elsewhere, recorded in the budget with these reasons:
+`IdentityCredential.verify_and_claim` 9,535 → 10,149 (+6.4 %: the member's authwit check and the scope bound
+to the caller, H-1 and SEC-I10), `PrivateEscrow.claim` 13,364 → 14,122 (+5.7 %: the note selected by
+depositor too, M-3) and `PortalToken.withdraw_private` 89,338 → 93,331 (+4.5 %: the `unwrap` flag in the
+L2→L1 message, L-5). Each is the cost of a fix, not of a regression.
 
 **2. The credential tree is not the bottleneck.** `verify_and_claim` checks a depth-32 Merkle path, the
 sanctions root, expiry and a scoped nullifier in 9,535 gates. Cutting the tree to depth 24 would save eight

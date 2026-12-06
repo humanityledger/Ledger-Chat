@@ -9,7 +9,11 @@
  * declares it, the old way otherwise. Nothing here guesses from versions or dates.
  */
 export function takesParam(artifact: unknown, fn: string, param: string): boolean {
-  const fns = (artifact as { functions?: Array<{ name?: string; parameters?: Array<{ name?: string }> }> })?.functions;
+  type Fn = { name?: string; parameters?: Array<{ name?: string }>; abi?: { parameters?: Array<{ name?: string }> } };
+  const fns = (artifact as { functions?: Fn[] })?.functions;
   const f = Array.isArray(fns) ? fns.find((x) => x?.name === fn) : undefined;
-  return !!f?.parameters?.some((p) => p?.name === param);
+  // A loaded artifact (loadContractArtifact) lists `parameters`; the raw JSON that `aztec compile`
+  // writes keeps them in `abi.parameters`. Either is read; anything else is false (fail closed).
+  const params = Array.isArray(f?.parameters) ? f.parameters : Array.isArray(f?.abi?.parameters) ? f.abi.parameters : [];
+  return params.some((p) => p?.name === param);
 }
