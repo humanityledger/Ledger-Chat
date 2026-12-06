@@ -42,7 +42,9 @@ describe('measured status only', () => {
       const src = fs.readFileSync(f, 'utf8');
       expect(stripComments(src)).not.toMatch(/uptime|99\.9|SLA|guarantee/i);
     }
-    expect(fs.readFileSync('app/status/page.tsx', 'utf8')).toMatch(/at most one report of each kind per minute per page/);
+    // The /status page of 5 Dec 2026 (#424): every bar is a measurement and the raw data is public.
+    expect(fs.readFileSync('app/status/page.tsx', 'utf8')).toMatch(/Every bar comes from a measurement \(lib\/status\/summary\.ts\)/);
+    expect(fs.readFileSync('components/status/StatusBoard.tsx', 'utf8')).toMatch(/<a href="\/api\/status\/summary">/);
   });
   it('the alert workflow fails on any alert and writes nothing', () => {
     const wf = fs.readFileSync('.github/workflows/alpha-alerts.yml', 'utf8');
