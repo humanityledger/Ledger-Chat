@@ -111,3 +111,20 @@ export function displayName(id: Pick<LocalIdentity, 'firstname' | 'lastname'>): 
 let pending: Omit<LocalIdentity, 'wallet'> | null = null;
 export function setPendingIdentity(id: Omit<LocalIdentity, 'wallet'> | null): void { pending = id; }
 export function takePendingIdentity(): Omit<LocalIdentity, 'wallet'> | null { const p = pending; pending = null; return p; }
+
+/**
+ * The short name of the person waiting to open an account ("Ana G.", the same one the gold tick shows
+ * to everyone), for the name of the passkey made now: on a phone two people share, the phone's passkey
+ * list then tells their passkeys apart instead of showing "Ledger Chat" twice (6 Dec 2026).
+ */
+export function pendingShortName(): string | null {
+  if (!pending) return null;
+  const clean = (v: string) => String(v || '').replace(/[<]+/g, ' ').replace(/\s+/g, ' ').trim();
+  let given = clean(pending.firstname).split(' ')[0] || '';
+  let surname = clean(pending.lastname);
+  if (!given && surname) { const parts = surname.split(' '); given = parts[0]; surname = parts.slice(1).join(' '); }
+  if (!given || given.length > 40) return null;
+  const tc = (x: string) => x.toLowerCase().replace(/(^|[-'’])(\p{L})/gu, (_m, a: string, b: string) => a + b.toUpperCase());
+  const initial = surname ? Array.from(surname)[0].toUpperCase() + '.' : '';
+  return `${tc(given)}${initial ? ' ' + initial : ''}`;
+}
