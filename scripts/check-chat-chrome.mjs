@@ -21,7 +21,6 @@ const SCOPE = [
   'components/chat',
   'components/studio',
   'components/terminal/LedgerChatV2.tsx',
-  'components/terminal/LedgerChatSettings.tsx',
   'components/activities',
   'components/auth/TuringShieldGate.tsx',
 ];

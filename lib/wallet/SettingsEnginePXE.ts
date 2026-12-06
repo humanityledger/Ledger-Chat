@@ -5,7 +5,7 @@ import { chatTextPx } from '@/lib/chat/textSize';
 import { sanitizeSyncedSettings } from '@/lib/settings/sanitize';
 
 /**
- * в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
+ * ══════════════════════════════════════════════════════════════════════════════════
  *  Ledger Settings Engine
  *
  *  Architecture:
@@ -14,16 +14,18 @@ import { sanitizeSyncedSettings } from '@/lib/settings/sanitize';
  *    3. pxeEngine             — Singleton instance (import this into React components)
  *
  *  Every field in LedgerProtocolSettings maps to:
- *    a) A UI toggle/selector in LedgerChatSettings.tsx
- *    b) A runtime behaviour gate in LedgerChat.tsx
+ *    a) A control in the settings screen (components/chat/LedgerSettingsFull.tsx)
+ *    b) A runtime effect, named per key in lib/settings/effects.ts (checked by
+ *       scripts/settings/audit.mjs and test/unit/settings/settings-effects.test.ts)
  *    c) An encrypted blob in the secure vault (key: pxe_settings_<address>)
  *
  *  Data flow:
  *    UI mutate -> pxeEngine.mutate() -> optimistic cache update -> broadcast() ->
  *    React re-render -> async re-encryption -> vault.setItem()
- * в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
+ * ══════════════════════════════════════════════════════════════════════════════════
  */
 import { DEFAULT_PXE_SETTINGS, type LedgerProtocolSettings } from '@/lib/settings/schema';
+import { LOCALES } from '@/lib/i18n/locales';
 import { userEvents } from '@/lib/events/client';
 import { LIVE_FALLBACK_MS } from '@/lib/events/config';
 
@@ -32,15 +34,15 @@ export const SettingsEngine_REFRESH_MIN_MS = 30_000;
 export { DEFAULT_PXE_SETTINGS };
 export type { LedgerProtocolSettings };
 
-// в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+// ───────────────────────────────────────────────────────────────────────────
 //  SECTION 3: REACTIVE SUBSCRIPTION TYPE
-// в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+// ───────────────────────────────────────────────────────────────────────────
 
 type PXESubscriber = (settings: LedgerProtocolSettings) => void;
 
-// в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+// ───────────────────────────────────────────────────────────────────────────
 //  SECTION 4: SETTINGS ENGINE CLASS
-// в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+// ───────────────────────────────────────────────────────────────────────────
 
 const addrKey = (address: string): string => {
   const raw = (address || '').trim().toLowerCase();
@@ -76,7 +78,8 @@ function syncOwnProfileMirrors(accepted: Record<string, unknown>, accountKey?: s
 }
 
 function syncRemoteLocale(nextLang: unknown): void {
-  if (typeof nextLang !== 'string' || !nextLang) return;
+  // '' means never chosen; anything that is not a language the app ships is ignored.
+  if (typeof nextLang !== 'string' || !(LOCALES as readonly string[]).includes(nextLang)) return;
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   try {
     const cur = localStorage.getItem('hl_locale') || document.documentElement?.lang || 'en';
@@ -194,7 +197,9 @@ class SettingsEnginePXE {
       this.broadcast(k, migrated);
       if (serverNewer || pending) {
         syncOwnProfileMirrors(migrated as unknown as Record<string, unknown>, k);
-        if (typeof (pending as any)?.language === 'string' || serverNewer) syncRemoteLocale(migrated.language);
+        // Only a language another device really chose; a newer server copy alone carries the old
+        // default and must not switch this device's language (6 Dec 2026).
+        if (typeof (pending as any)?.language === 'string') syncRemoteLocale(migrated.language);
       }
       Object.entries(migrated).forEach(([field, v]) => this.applyDOMSideEffects(field as keyof LedgerProtocolSettings, v));
 
@@ -541,19 +546,15 @@ class SettingsEnginePXE {
     });
   }
 
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  // ─────────────────────────────────────────────────────────────────────
   //  PRIVATE: applyDOMSideEffects — instant DOM mutations for critical keys
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  // ─────────────────────────────────────────────────────────────────────
 
   private applyDOMSideEffects(key: keyof LedgerProtocolSettings, value: any): void {
     if (typeof document === 'undefined') return;
     const html = document.documentElement;
 
     switch (key) {
-      case 'theme':
-        html.setAttribute('data-ledger-theme', value);
-        html.setAttribute('data-theme', value === 'neon_void' ? 'dark' : 'light');
-        break;
       case 'accent_color':
         html.style.setProperty('--ledger-accent', value);
         break;
@@ -585,25 +586,21 @@ class SettingsEnginePXE {
     }
   }
 
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  // ─────────────────────────────────────────────────────────────────────
   //  PRIVATE: migrateSchema — forward-compatible schema upgrades
-  // в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+  // ─────────────────────────────────────────────────────────────────────
 
   private migrateSchema(parsed: Partial<LedgerProtocolSettings>): LedgerProtocolSettings {
     // Merge with defaults so any new fields added in schema v3 are populated
     const migrated: LedgerProtocolSettings = { ...DEFAULT_PXE_SETTINGS, ...parsed };
 
-    // Schema v1 в†’ v2: rename privacy_last_seen legacy values
+    // Schema v1 → v2: rename privacy_last_seen legacy values
     if ((migrated as any).privacy_last_seen === 'all') {
       migrated.privacy_last_seen = 'everybody';
     }
 
-    // Schema v2 в†’ v3: populate new AI Ghost Mode defaults if missing
-    if (!migrated.ghost_auto_reply_text) {
-      migrated.ghost_auto_reply_text = DEFAULT_PXE_SETTINGS.ghost_auto_reply_text;
-    }
 
-    // Schema v3 в†’ v4. Two settings start being enforced with this version:
+    // Schema v3 → v4. Two settings start being enforced with this version:
     //  - Last seen: until now the server ignored it, so every contact saw
     //    your presence whatever it said. The old default 'nobody' was never
     //    applied; keep people visible to their contacts, as before, instead
@@ -624,9 +621,9 @@ class SettingsEnginePXE {
   }
 }
 
-// в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+// ───────────────────────────────────────────────────────────────────────────
 //  SECTION 5: SINGLETON EXPORT
-// в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+// ───────────────────────────────────────────────────────────────────────────
 
 /**
  * The global PXE Settings Engine singleton.
@@ -634,7 +631,7 @@ class SettingsEnginePXE {
  *
  * Usage:
  *   const s = pxeEngine.get(address);
- *   await pxeEngine.mutate(address, 'theme', 'neon_void');
+ *   await pxeEngine.mutate(address, 'text_size', 3);
  *   const unsub = pxeEngine.subscribe(address, callback);
  */
 export const pxeEngine = new SettingsEnginePXE();

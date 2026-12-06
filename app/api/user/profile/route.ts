@@ -6,6 +6,16 @@ import { bindingForWallet } from '@/lib/personhood/store';
 import { validateSecureRequest } from '@/lib/security/premium-security';
 import { safeRedisGet, safeRedisSet } from '@/lib/redis';
 import { isR2Enabled, parseAvatarDataUrl, putAvatarObject } from '@/lib/storage/chat-attachment-store';
+import { audiencesFrom, cachedAudiences, type Audiences } from '@/lib/privacy/visibility';
+import { applyProfilePrivacy } from '@/lib/privacy/visibility-server';
+
+/** Someone else's profile as this viewer may see it (Settings → Privacy: photo, info). */
+async function forViewer(owner: string, viewer: string | null, profile: Record<string, any>, aud: Audiences | null) {
+  const pub = { ...profile };
+  delete pub.aud;
+  const out = await applyProfilePrivacy({ [owner]: pub }, viewer, aud ? new Map([[owner, aud]]) : new Map());
+  return out[owner];
+}
 
 const PROFILE_CACHE_TTL_S = 120;
 function publicProfileKey(addr: string) {
@@ -51,6 +61,7 @@ export async function GET(req: NextRequest) {
 
     const addrLower = walletAddress.trim().toLowerCase();
     const isOwner = validation.valid && validation.userId?.toLowerCase() === addrLower;
+    const viewer = validation.valid && validation.userId ? validation.userId.toLowerCase() : null;
 
     if (!isOwner) {
       const cached = await safeRedisGet(publicProfileKey(addrLower));
@@ -58,7 +69,7 @@ export async function GET(req: NextRequest) {
         try {
           const parsed = JSON.parse(cached);
           if (parsed && typeof parsed === 'object') {
-            return NextResponse.json({ success: true, data: parsed }, { headers: { 'Cache-Control': 'private, max-age=60' } });
+            return NextResponse.json({ success: true, data: await forViewer(addrLower, viewer, parsed, cachedAudiences(parsed.aud)) }, { headers: { 'Cache-Control': 'private, max-age=60' } });
           }
         } catch {}
       }
@@ -72,7 +83,7 @@ export async function GET(req: NextRequest) {
         select: { 
           id: true, walletAddress: true, displayName: true, chatName: true, avatarUrl: true, bio: true, isPro: true, tier: true,
           theme: true, currency: true, language: true, displayUnit: true, gasPreset: true, mevProtection: true, stealthMode: true,
-          creditsBalance: true, humanityScore: true
+          creditsBalance: true, humanityScore: true, extendedSettings: true
         }
       });
     } catch {
@@ -94,6 +105,10 @@ export async function GET(req: NextRequest) {
     if (vb?.displayName) user = { ...user, displayName: vb.displayName };
     if (vb) user = { ...user, verified: true };
 
+    // The owner's privacy choices, kept beside the public profile in the cache; never sent as such.
+    const aud = audiencesFrom(user.extendedSettings);
+    delete user.extendedSettings;
+
     // Strip private fields if not owner
     if (!isOwner) {
         delete user.id;
@@ -108,10 +123,11 @@ export async function GET(req: NextRequest) {
         delete user.gasPreset;
         delete user.mevProtection;
         delete user.stealthMode;
-        await safeRedisSet(publicProfileKey(addrLower), JSON.stringify(user), 'EX', PROFILE_CACHE_TTL_S);
+        await safeRedisSet(publicProfileKey(addrLower), JSON.stringify({ ...user, aud }), 'EX', PROFILE_CACHE_TTL_S);
+        return NextResponse.json({ success: true, data: await forViewer(addrLower, viewer, user, aud) }, { headers: { 'Cache-Control': 'private, max-age=60' } });
     }
 
-    return NextResponse.json({ success: true, data: user }, !isOwner ? { headers: { 'Cache-Control': 'private, max-age=60' } } : undefined);
+    return NextResponse.json({ success: true, data: user });
   } catch (error: any) {
     console.warn('[API] GET User Profile Error (fallback):', error?.message || error);
     return NextResponse.json({ success: true, data: { walletAddress: null, tier: 'basic' } });
