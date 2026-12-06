@@ -88,14 +88,17 @@ describe('the wallet screen keeps its promises', () => {
   });
   it('every action calls the wallet, and Send asks for a review first', () => {
     const sheets = fs.readFileSync('components/zk/wallet/WalletSheets.tsx', 'utf8');
-    expect(sheets).toMatch(/await wallet\.send\(token, amount, to\)/);
-    expect(sheets).toMatch(/await wallet\.shield\(token, amount\)/);
-    expect(sheets).toMatch(/await wallet\.unshield\(token, amount\)/);
+    // A-9 (6 Dec 2026): the public-fee confirmation travels with the one call (PublicFeeOption).
+    expect(sheets).toMatch(/await wallet\.send\(token, amount, to, \{ publicFeePayerConfirmed \}\)/);
+    expect(sheets).toMatch(/await wallet\.shield\(token, amount, \{ publicFeePayerConfirmed \}\)/);
+    expect(sheets).toMatch(/await wallet\.unshield\(token, amount, undefined, \{ publicFeePayerConfirmed \}\)/);
     expect(sheets).toMatch(/await wallet\.addSender\(sender\)/);
     expect(sheets).toContain('Check the address. A payment cannot be reversed.');
     const review = sheets.indexOf("if (step === 'review')");
     expect(sheets.indexOf('await wallet.send(')).toBeLessThan(review);
-    expect(sheets.slice(review)).toMatch(/onClick=\{submit\}/);
+    // Send is a literal false: a click event can never count as the public-fee confirmation.
+    expect(sheets.slice(review)).toContain('onClick={() => { void submit(false); }}');
+    expect(sheets).not.toMatch(/onClick=\{submit\}/);
   });
   it('the sheet is a modal dialog that Escape closes', () => {
     const ui = fs.readFileSync('components/zk/wallet/WalletUI.tsx', 'utf8');

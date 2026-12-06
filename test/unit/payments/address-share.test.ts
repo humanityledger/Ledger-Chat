@@ -55,7 +55,9 @@ describe('wiring', () => {
     expect(z).toMatch(/data-testid="ask-address"/);
     expect(z).toMatch(/window\.addEventListener\(PEER_BINDING_EVENT, on\)/);
     // Every safety check stays: G7 verified payee, fingerprint, the Alpha acknowledgement.
-    expect(z).toMatch(/!payee\?\.address \|\| !payee\.verified \|\| !fingerprint \|\| !confirmedFingerprint \|\| \(ALPHA && !acked\(ack\)\)/);
+    // A-9: one rule for the button and for the resend after the public-fee card (blockedFor).
+    expect(z).toMatch(/!payee\?\.address \|\| !payee\.verified \|\| !fingerprint \|\| !confirmedFingerprint \|\| \(ALPHA && !acked\(a\)\)/);
+    expect(z).toContain('const blocked = blockedFor(ack);');
   });
   it('request: cUSDC first, the requester shares their address before the request', () => {
     const r = read('components/chat/PaymentRequestComposer.tsx');
