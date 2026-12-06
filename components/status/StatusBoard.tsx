@@ -5,6 +5,7 @@
  * (lib/status/summary.ts); a day without measurements is grey, a feature that is off is yellow.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useT } from '@/lib/i18n/client';
 import { availability, dayState, incidents, type DayCount } from '@/lib/status/logic';
 import type { StatusComponent, StatusSummary } from '@/lib/status/summary';
@@ -241,8 +242,8 @@ export function StatusBoard({ initial = null }: { initial?: StatusSummary | null
         <p>{t('Messages delivered through XMTP are end-to-end encrypted and your private balance lives on Aztec: an outage of our servers cannot read or move them.')}</p>
         <p className={s.links}>
           <a href="/api/status/summary">{t('Raw data (JSON)')}</a>
-          <a href="/protocol">{t('Protocol metrics')}</a>
-          <a href="/docs/audits">{t('Audits and open findings')}</a>
+          <Link href="/protocol">{t('Protocol metrics')}</Link>
+          <Link href="/docs/audits">{t('Audits and open findings')}</Link>
           <a href="https://docs.aztec.network/networks" target="_blank" rel="noopener noreferrer">{t('Aztec network versions')}</a>
         </p>
       </section>
