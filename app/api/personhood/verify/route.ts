@@ -17,7 +17,8 @@
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
-import { PERSONHOOD_NONCE_COOKIE } from '@/lib/personhood/config';
+import { disclosed, PERSONHOOD_NONCE_COOKIE } from '@/lib/personhood/config';
+import { recordScreening } from '@/lib/personhood/screening';
 import { checkPersonhoodProof } from '@/lib/personhood/verify';
 import { docKey, normalizeBirthdate, normalizeNameTokens, personhoodSecret, personKey, verifiedDisplayName } from '@/lib/personhood/keys';
 import { applyPersonhoodPass } from '@/lib/personhood/pass';
@@ -71,6 +72,9 @@ export async function POST(req: NextRequest) {
   if (!birth || !names) return fail(400, 'MISSING_DATA');
   const dKey = docKey(secret, check.uniqueIdentifier);
   const pKey = personKey(secret, names, birth);
+  // Aztec credential (lib/personhood/screening.ts): only whether the nationality is outside the sanctioned
+  // floor is recorded, by document fingerprint; the nationality itself is not kept. Never blocks sign-in.
+  await recordScreening(dKey, disclosed(body.queryResult, 'nationality'));
   // The only piece of the document kept: given name + surname initial, for the gold tick (29 Nov 2026).
   const shown = verifiedDisplayName(check.firstname, check.lastname);
 

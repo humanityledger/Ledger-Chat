@@ -5854,5 +5854,14 @@
  "{count} recorded": "{count} erfasst",
  "Node {node}, same rollup as this build ({pinned})": "Knoten {node}, gleiches Rollup wie dieser Build ({pinned})",
  "Verifier ready": "Verifizierer bereit",
- "Loading the verifier": "Verifizierer wird geladen"
+ "Loading the verifier": "Verifizierer wird geladen",
+ "Aztec credential": "Aztec-Nachweis",
+ "Prove on Aztec that you are one verified person, without saying who. The secret stays in your private wallet; Ledger Chat only receives a commitment.": "Beweise auf Aztec, dass du eine verifizierte Person bist, ohne zu sagen, wer. Das Geheimnis bleibt in deiner privaten Wallet; Ledger Chat erhält nur ein Commitment.",
+ "Prepare my Aztec credential": "Meinen Aztec-Nachweis vorbereiten",
+ "Prepared: position {index}, valid until {date}.": "Vorbereitet: Position {index}, gültig bis {date}.",
+ "It can be used once the IdentityCredential contract is live on Aztec Alpha, after its audit, and the root that includes you is published.": "Nutzbar, sobald der IdentityCredential-Vertrag nach seinem Audit auf Aztec Alpha live ist und die Wurzel veröffentlicht wurde, die dich enthält.",
+ "Open your private wallet first, then try again.": "Öffne zuerst deine private Wallet und versuche es dann erneut.",
+ "Scan with ZKPassport once more to prepare it.": "Scanne noch einmal mit ZKPassport, um ihn vorzubereiten.",
+ "The path from the server did not match your credential. Nothing was used.": "Der Pfad vom Server passte nicht zu deinem Nachweis. Es wurde nichts verwendet.",
+ "Could not prepare it. Try again later.": "Konnte nicht vorbereitet werden. Versuche es später erneut."
 }

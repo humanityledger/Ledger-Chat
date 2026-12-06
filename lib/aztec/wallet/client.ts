@@ -1343,6 +1343,23 @@ class PrivateWallet {
     };
   }
 
+  /* ---------------------------------------------------- human credential */
+
+  /**
+   * Phase A of the Aztec human credential (lib/aztec/credential-client.ts): this account's member value
+   * (its Aztec address, which verify_and_claim hashes as msg_sender) and a secret derived from the open
+   * account's own keys, the same on every device that opens it. Neither leaves the device; only the
+   * commitment built from them is sent.
+   */
+  async identityCredentialInputs(): Promise<{ member: bigint; secret: bigint }> {
+    if (this.snapshot.phase !== 'ready' || !this.snapshot.aztecAddress || !this.signingKey || !this.salt || !this.sdk) throw new Error('Open your private wallet first.');
+    const { aztecPoseidon2, DOM_SEP__IDENTITY_SECRET } = await import('../credential-tree');
+    const h = await aztecPoseidon2();
+    const fr = BigInt(this.sdk.Fr.MODULUS);
+    const secret = await h([BigInt(this.salt.toBigInt()), BigInt(this.signingKey.toBigInt()) % fr], DOM_SEP__IDENTITY_SECRET);
+    return { member: BigInt(this.snapshot.aztecAddress), secret };
+  }
+
   /* -------------------------------------------------------------- passkeys */
 
   /**

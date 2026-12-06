@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useT } from '@/lib/i18n/client';
 import { clearLocalIdentity } from '@/lib/personhood/identity-local';
 import { IdentityCard } from './IdentityCard';
+import { AztecCredentialCard } from './AztecCredentialCard';
 import { usePersonhoodIdentity } from './useIdentity';
 
 export function IdentitySummary({ wallet }: { wallet: string }) {
@@ -35,6 +36,7 @@ export function IdentitySettingsPanel({ wallet }: { wallet: string }) {
           ) : name ? (
             <p className="text-center text-[13.5px] text-[#5a606c]">{t('Everyone sees you as {name}, with the gold tick.', { name })}</p>
           ) : null}
+          <AztecCredentialCard />
         </>
       ) : (
         <div className="lg-group rounded-[20px] p-5 space-y-3">

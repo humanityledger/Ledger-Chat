@@ -5854,5 +5854,14 @@
  "{count} recorded": "已记录 {count} 个",
  "Node {node}, same rollup as this build ({pinned})": "节点 {node}，与此构建相同的 rollup（{pinned}）",
  "Verifier ready": "验证器已就绪",
- "Loading the verifier": "正在加载验证器"
+ "Loading the verifier": "正在加载验证器",
+ "Aztec credential": "Aztec 凭证",
+ "Prove on Aztec that you are one verified person, without saying who. The secret stays in your private wallet; Ledger Chat only receives a commitment.": "在 Aztec 上证明你是一位经过验证的真人,而不透露你是谁。秘密保留在你的私人钱包中;Ledger Chat 只收到一个承诺值。",
+ "Prepare my Aztec credential": "准备我的 Aztec 凭证",
+ "Prepared: position {index}, valid until {date}.": "已准备:位置 {index},有效期至 {date}。",
+ "It can be used once the IdentityCredential contract is live on Aztec Alpha, after its audit, and the root that includes you is published.": "待 IdentityCredential 合约在审计后于 Aztec Alpha 上线,并发布包含你的根之后,即可使用。",
+ "Open your private wallet first, then try again.": "请先打开你的私人钱包,然后重试。",
+ "Scan with ZKPassport once more to prepare it.": "请再用 ZKPassport 扫描一次以完成准备。",
+ "The path from the server did not match your credential. Nothing was used.": "服务器给出的路径与你的凭证不符。未使用任何内容。",
+ "Could not prepare it. Try again later.": "无法准备。请稍后重试。"
 }
