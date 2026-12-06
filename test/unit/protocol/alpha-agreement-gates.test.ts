@@ -45,17 +45,25 @@ describe('designated treasury', () => {
     }
   });
 
-  it('nothing is held for recompile, and the committed artifacts carry the designated treasury, not zero', () => {
-    expect(pending).toEqual([]);
+  it('the committed artifacts carry the designated treasury, and any source ahead of them is pinned', () => {
+    // 6 Dec 2026: escrow and streams may be held for recompile for the delivery change
+    // (docs/circuits/GATES.md); the hold is pinned by sha256 and blocks their deploy (deploy gate below).
+    for (const p of pending as Array<{ contract: string; reason: string }>) expect(p.reason).toContain('onchain_unconstrained');
     const artifacts = ['contracts/aztec/escrow/target/private_escrow-PrivateEscrow.json', 'contracts/aztec/streams/target/payment_stream-PaymentStream.json'];
     for (const a of artifacts) {
       const raw = read(a);
       expect(raw, a).toContain(DESIGNATED.slice(2));
       expect(raw, a).not.toContain('global TREASURY: AztecAddress = AztecAddress { inner: 0 }');
-      // The artifact was built from the source on disk.
+      // The artifact was built from the source on disk, or the source is pinned as pending.
       const files = Object.values(JSON.parse(raw).file_map ?? {}) as Array<{ path: string; source: string }>;
       const main = files.find((f) => f.path.endsWith('src/main.nr'));
-      expect(main && createHash('sha256').update(main.source).digest('hex'), a).toBe(createHash('sha256').update(read(a.replace(/target\/.*$/, 'src/main.nr'))).digest('hex'));
+      const srcPath = a.replace(/target\/.*$/, 'src/main.nr');
+      const disk = createHash('sha256').update(read(srcPath)).digest('hex');
+      const pin = (pending as Array<{ source: string; sha256: string }>).find((p) => p.source === srcPath);
+      if (pin) expect(pin.sha256, srcPath).toBe(disk);
+      else expect(main && createHash('sha256').update(main.source).digest('hex'), a).toBe(disk);
+      // The source keeps the designated treasury too.
+      expect(read(srcPath)).toContain(DESIGNATED.slice(2));
     }
   });
 });

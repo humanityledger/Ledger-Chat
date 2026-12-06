@@ -16,12 +16,17 @@ on:
       - 'contracts/aztec/**'
       # Adding or lifting a pending-recompile hold changes which artifacts this job commits.
       - 'deployments/aztec-pending-recompile.json'
+      - 'deployments/aztec-gate-budget.json'
+      - 'scripts/aztec/circuit-gates.mjs'
       - '.github/workflows/aztec-contracts.yml'
   pull_request:
     branches: [main]
     paths:
       - 'contracts/aztec/**'
       - 'deployments/aztec-pending-recompile.json'
+      - 'deployments/aztec-gate-budget.json'
+      - 'scripts/aztec/circuit-gates.mjs'
+      - '.github/workflows/aztec-contracts.yml'
 
 permissions:
   contents: write
@@ -61,6 +66,15 @@ jobs:
             (cd "$dir" && rm -rf target && aztec compile && ls -la target)
             echo "::endgroup::"
           done
+
+      - name: Circuit sizes against the budget
+        # Every private function of the fresh compile, measured with Barretenberg (Chonk statistics),
+        # against deployments/aztec-gate-budget.json. Fails when a circuit grows more than 1 % past it.
+        run: |
+          set -euo pipefail
+          BB=$(node -p "require('./package-lock.json').packages['node_modules/@aztec/bb.js'].version")
+          npm install --prefix /tmp/bbjs --no-save --no-audit --no-fund "@aztec/bb.js@$BB" >/dev/null
+          BBJS_DIR=/tmp/bbjs node scripts/aztec/circuit-gates.mjs --check contracts/aztec/*/target/*.json | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Committed artifacts vs fresh compile
         run: |
