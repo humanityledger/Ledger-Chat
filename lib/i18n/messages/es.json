@@ -5877,5 +5877,8 @@
  "Renew my Aztec credential": "Renovar mi credencial en Aztec",
  "Your credential belongs to another private wallet key. Scan with ZKPassport, then come back within 15 minutes to move it here.": "Tu credencial pertenece a otra clave de la cartera privada. Escanea con ZKPassport y vuelve en menos de 15 minutos para traerla aquí.",
  "This credential was revoked. Write to support if you think it is a mistake.": "Esta credencial fue revocada. Escribe a soporte si crees que es un error.",
- "Your credential is already published for another private wallet key, and it cannot move: one person could then act twice in the same app. Open the private wallet you used before.": "Tu credencial ya está publicada para otra clave de la cartera privada y no se puede mover: una misma persona podría actuar dos veces en la misma app. Abre la cartera privada que usaste antes."
+ "Your credential is already published for another private wallet key, and it cannot move: one person could then act twice in the same app. Open the private wallet you used before.": "Tu credencial ya está publicada para otra clave de la cartera privada y no se puede mover: una misma persona podría actuar dos veces en la misma app. Abre la cartera privada que usaste antes.",
+ "Private fees could not be used for this payment": "No se pudieron usar comisiones privadas para este pago",
+ "Nothing was sent. If you continue, your own account pays the network fee in Fee Juice and appears on chain as the public fee payer. Nothing else about this transaction changes.": "No se ha enviado nada. Si continúas, tu propia cuenta paga la comisión de red en Fee Juice y aparece en la cadena como pagador público de la comisión. Nada más cambia en esta transacción.",
+ "Pay the fee from my account": "Pagar la comisión desde mi cuenta"
 }

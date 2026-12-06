@@ -27,6 +27,8 @@ import { AZTEC_WALLET_CONFIG, explorerTxUrl, networkLabel, type TokenKey } from 
 import { formatUnits, parseUnits } from '@/lib/aztec/wallet/amounts';
 import { amountProblem, effectiveToken, recipientProblem } from './walletLogic';
 import { useT } from '@/lib/i18n/client';
+import { isPrivateFeeUnavailable } from '@/lib/aztec/private-fees';
+import { PublicFeeConsent } from './PublicFeeConsent';
 import { ReceiveIdentityCard } from './WalletCard';
 import { emitWalletBurst } from './WalletParticles';
 import { usePersonhoodIdentity } from '@/components/personhood/useIdentity';
@@ -157,22 +159,43 @@ export function SendFlow({
     if (!applyRequest(text)) setTo(text);
   };
 
-  const submit = async () => {
+  // A-9: private fees on but unusable for this payment; nothing was sent. Ask before paying publicly.
+  const [feeAsk, setFeeAsk] = useState(false);
+  const submit = async (publicFeePayerConfirmed: boolean = false) => {
+    if (publicFeePayerConfirmed !== true) publicFeePayerConfirmed = false; // never an event object
     if (!wallet || !canReview) return;
     setBusy(true);
+    setFeeAsk(false);
     setRun({ startedAt: Date.now(), amount, symbol, to });
     onStepChange?.('running');
     try {
+      if (publicFeePayerConfirmed) wallet.confirmPublicFeePayerOnce();
       const receipt: any = await wallet.send(token, amount, to);
       const hash = String(receipt?.txHash ?? '');
       setRun((r) => (r ? { ...r, txHash: hash || r.txHash, done: true } : r));
       onPaymentSent?.({ txHash: hash, token });
     } catch (err) {
-      setRun((r) => (r ? { ...r, error: humanError(err) } : r));
+      if (isPrivateFeeUnavailable(err)) {
+        setRun(null);
+        setFeeAsk(true);
+        setStep('review');
+      } else {
+        setRun((r) => (r ? { ...r, error: humanError(err) } : r));
+      }
     } finally {
       setBusy(false);
     }
   };
+
+  if (feeAsk && !run) {
+    return (
+      <PublicFeeConsent
+        busy={busy}
+        onConfirm={() => { void submit(true); }}
+        onCancel={() => setFeeAsk(false)}
+      />
+    );
+  }
 
   if (run) {
     return (
@@ -241,7 +264,7 @@ export function SendFlow({
         <Notice tone="warn">{tr("Check the address. A payment cannot be reversed.")}</Notice>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
           <SecondaryButton onClick={() => setStep('details')}>{tr("Edit")}</SecondaryButton>
-          <PrimaryButton onClick={submit} busy={busy}>
+          <PrimaryButton onClick={() => { void submit(false); }} busy={busy}>
             {tr("Send privately")}
           </PrimaryButton>
         </div>
@@ -485,24 +508,36 @@ export function ShieldFlow({ mode, onDone }: { mode: 'shield' | 'unshield'; onDo
     }
   }, [amount, amountErr, decimals, max]);
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  // A-9: private fees on but unusable for this transaction; nothing was sent. Ask before paying publicly.
+  const [feeAsk, setFeeAsk] = useState(false);
+  const run = async (publicFeePayerConfirmed: boolean) => {
     if (!wallet || amountErr || !amount) return;
     setBusy(true);
     setError(null);
+    setFeeAsk(false);
     const id = toast.loading(tr("Making the proof on this device. This can take up to a minute."));
     try {
+      if (publicFeePayerConfirmed) wallet.confirmPublicFeePayerOnce();
       if (mode === 'shield') await wallet.shield(token, amount);
       else await wallet.unshield(token, amount);
       toast.success(mode === 'shield' ? tr("Shielded. The amount is now private.") : tr("Unshielded to your public balance."), { id });
       onDone();
     } catch (err) {
-      const m = humanError(err);
-      setError(tr(m));
-      toast.error(tr(m), { id });
+      if (isPrivateFeeUnavailable(err)) {
+        toast.dismiss(id);
+        setFeeAsk(true);
+      } else {
+        const m = humanError(err);
+        setError(tr(m));
+        toast.error(tr(m), { id });
+      }
     } finally {
       setBusy(false);
     }
+  };
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void run(false);
   };
 
   const from = mode === 'shield' ? { label: tr("Public balance"), units: publicUnits, icon: <LockOpen size={16} strokeWidth={2} aria-hidden="true" /> } : { label: tr("Private balance"), units: privateUnits, icon: <Lock size={16} strokeWidth={2} aria-hidden="true" /> };
@@ -536,6 +571,7 @@ export function ShieldFlow({ mode, onDone }: { mode: 'shield' | 'unshield'; onDo
         autoFocus
       />
       {error && <Notice tone="bad">{error}</Notice>}
+      {feeAsk && <PublicFeeConsent busy={busy} onConfirm={() => { void run(true); }} onCancel={() => setFeeAsk(false)} />}
       <PrimaryButton type="submit" busy={busy} disabled={!amount || !!amountErr || max === 0n}>
         {mode === 'shield' ? tr("Shield") : tr("Unshield")}
       </PrimaryButton>

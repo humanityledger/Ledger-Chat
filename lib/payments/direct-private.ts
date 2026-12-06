@@ -53,6 +53,11 @@ export interface DirectPaymentRequest {
   dmPeerInboxId: string;
   selfInboxId: string;
   ack?: RiskAcknowledgement;
+  /**
+   * A-9: the person confirmed, after PrivateFeeUnavailableError, that their own account pays this
+   * payment's fee as the public fee payer. Applied after every check, right before the send.
+   */
+  publicFeePayerConfirmed?: boolean;
 }
 
 export interface DirectPaymentDeps {
@@ -60,6 +65,8 @@ export interface DirectPaymentDeps {
   /** Pinned address and fresh G7 status (verifiedPeerBinding). */
   binding(dmPeerInboxId: string, selfInboxId: string): Promise<{ address?: string; verified: boolean }>;
   send(token: TokenKey, amount: string, to: string): Promise<any>;
+  /** PrivateWallet.confirmPublicFeePayerOnce: used once, by the next send. */
+  confirmPublicFeePayerOnce?(): void;
   config?: Pick<typeof AZTEC_WALLET_CONFIG, 'network' | 'alphaEnabled' | 'agreementCaps'>;
   tokenOf?: (key: TokenKey) => { address: string; decimals: number };
 }
@@ -71,6 +78,7 @@ async function defaultDeps(): Promise<DirectPaymentDeps> {
     // On Alpha the proof must name the wallet's network (peer-binding.ts scheme v2).
     binding: async (peer, self) => pb.verifiedPeerBinding(pb.localStoragePeerBindingStore(), peer, self, await pb.sdkBindingCrypto(), getPrivateWallet().bindingContext()),
     send: (t, a, to) => getPrivateWallet().send(t, a, to),
+    confirmPublicFeePayerOnce: () => getPrivateWallet().confirmPublicFeePayerOnce(),
   };
 }
 
@@ -103,6 +111,8 @@ export async function sendDirectPrivatePayment(r: DirectPaymentRequest, deps?: D
     acknowledgedPublicFeePayer: r.ack?.publicFeePayer === true,
   });
   if (!pol.ok) throw new Error(sentence(pol.reasons[0]));
+  // Only now, after every check, so the confirmation cannot be used by any other transaction.
+  if (r.publicFeePayerConfirmed) d.confirmPublicFeePayerOnce?.();
   const receipt = await d.send(r.token, r.amount, binding.address);
   const txHash = String(receipt?.txHash?.toString?.() ?? receipt?.txHash ?? '');
   // Never report a payment without a hash the peer can check.
