@@ -16,6 +16,7 @@ import { DEPOSIT_GAS_BUDGET, DepositError, ERC20_ABI, MAX_DEPOSIT, type DepositE
 import { DEPOSIT_STEP_TEXT, DEPOSIT_TEXT } from '@/lib/aztec/oxide/texts';
 import type { OxideWallet } from '@/lib/aztec/oxide/wallet';
 import { AmountInput, KV, Notice, PrimaryButton, SecondaryButton, TextButton, shortHex } from '@/components/zk/wallet/WalletUI';
+import { OxideTxLink } from './OxideTxLink';
 
 const MAINNET = 1;
 
