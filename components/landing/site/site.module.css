@@ -645,3 +645,9 @@
 .nodeGold .nodeBox { fill: #fffaf0; stroke: #d9b45e; stroke-width: 1.4; }
 .nodeGold .nodeName { fill: #7a5512; }
 .edgeGold { stroke: #c9962e; stroke-width: 1.6; stroke-dasharray: 4 5; }
+
+/* ── Security banner (lib/security/bn254-banner.ts; off unless NEXT_PUBLIC_BN254_BANNER=on) ── */
+
+.securityBanner { background: #fff8eb; border-bottom: 1px solid #f2dcae; color: #6b4a00; font-size: 14px; line-height: 1.45; }
+.securityBanner p { margin: 0; padding: 10px 0; }
+.securityBanner a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }

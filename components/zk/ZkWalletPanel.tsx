@@ -43,6 +43,7 @@ import { FEE_PRIVACY } from '@/lib/landing/content';
 import { PasskeyCard, PasskeyOpen } from './wallet/PasskeyCard';
 import { ReceiversCard } from './wallet/ReceiversCard';
 import { SecurityCenter } from './wallet/SecurityCenter';
+import { SecurityNotice } from './wallet/SecurityNotice';
 import { useAztecWallet } from '@/lib/aztec/wallet/useAztecWallet';
 import { AztecFeeBadge } from '@/components/zk/AztecFeeBadge';
 import { NemiDexPanel } from '@/components/zk/NemiDexPanel';
@@ -290,6 +291,8 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
           ) : (
             <>
               {/* How it works on Aztec Alpha: above the balances once open, under the open card before. */}
+              {/* A security notice, once per device until dismissed (lib/security/wallet-notice.ts). */}
+              {view === 'overview' && ready && <SecurityNotice />}
               {view === 'overview' && ready && <AlphaInfoBox />}
               {!ready && state.phase === 'needs-fee-juice' ? (
                 // Same card and status rows as opening the wallet (WalletCreation), at the Fee Juice step.

@@ -26,6 +26,7 @@ import { AmbientField } from './AmbientField';
 import { ScrollMotion } from './ScrollMotion';
 import { IdentityShowcase } from './IdentityShowcase';
 import { GoldSeal } from '@/components/personhood/IdentityCard';
+import { Bn254Banner } from './Bn254Banner';
 import s from './site.module.css';
 import m from './immersive.module.css';
 import { getT } from '@/lib/i18n/server';
@@ -72,6 +73,8 @@ export async function SiteLanding() {
       <AmbientField />
       <ScrollMotion />
       <SiteHeader />
+      {/* Off unless the operator sets NEXT_PUBLIC_BN254_BANNER=on (lib/security/bn254-banner.ts). */}
+      <Bn254Banner t={__t} />
 
       <main id="main">
         {/* Hero */}

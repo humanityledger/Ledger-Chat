@@ -256,7 +256,7 @@ export const whitepaper: DocPage = {
   title: "The Humanity Ledger platform paper",
   summary: "A technical description of the platform: its design goals, each subsystem, the threat model and the open problems.",
   keywords: ["whitepaper", "paper", "yellow paper", "technical", "specification", "design", "threat model", "research", "zkpassport", "passkey", "personhood"],
-  updated: "2026-11-29",
+  updated: "2026-12-07",
   blocks: [
     {
       t: "hint",
@@ -318,6 +318,10 @@ export const whitepaper: DocPage = {
     {
       t: "p",
       text: "For the Aztec human credential, the server also compares the disclosed nationality, at every scan, with the four countries the `IdentityCredential` contract refuses (North Korea, Iran, Syria and Cuba). It keeps only a row with `docKey`, the time of the last passing scan and the version of the list, never the nationality. A credential leaf carries jurisdiction 1000, which means \"screened\", and lasts 90 days.",
+    },
+    {
+      t: "p",
+      text: "The credential, and the rule of one person per account, are only as strong as ZKPassport's proof. That proof is made over BN254, which the Ethereum Foundation advised on 6 December 2026 to treat as insecure: a forged proof could create a verified account, or a credential, for a person who does not exist. What we do about it is on the [BN254 notice](/docs/bn254).",
     },
     {
       t: "p",

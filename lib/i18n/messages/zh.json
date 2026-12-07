@@ -5896,5 +5896,7 @@
  "Security notice: BN254": "安全通告：BN254",
  "The Ethereum Foundation advised that the BN254 curve be treated as insecure. Your messages do not rely on it; private payments on Aztec and ZKPassport verification do. Nothing is down because of it.": "以太坊基金会建议将 BN254 曲线视为不安全。你的消息不依赖它；Aztec 上的私密支付和 ZKPassport 验证依赖它。没有任何服务因此中断。",
  "What it means for you": "对你意味着什么",
- "New verifications are paused for a while as a safety measure. Accounts that are already verified are not affected. Try again later.": "出于安全考虑，新的验证暂时暂停。已经验证的账户不受影响。请稍后再试。"
+ "New verifications are paused for a while as a safety measure. Accounts that are already verified are not affected. Try again later.": "出于安全考虑，新的验证暂时暂停。已经验证的账户不受影响。请稍后再试。",
+ "Security notice about BN254": "关于 BN254 的安全通知",
+ "What it means for your payments": "这对你的付款意味着什么"
 }

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'fs';
 import path from 'path';
 import { PQ_LAYERS, PQ_PHASES, PQ_FORBIDDEN_CLAIMS } from '@/lib/security/post-quantum';
+import { oxideIsLive } from '@/lib/security/bn254';
 import { postQuantum } from '@/lib/docs/pages/post-quantum';
 import { NAV, DOCS_SLUGS } from '@/lib/docs/registry';
 
@@ -32,6 +33,16 @@ describe('post-quantum inventory', () => {
     // Ethereum L1 lists BN254 among its precompiles; the Ethereum Foundation states L1 is not at risk.
     for (const l of PQ_LAYERS.filter((x) => /BN254/.test(x.primitives) && x.id !== 'ethereum')) {
       expect(l.status, l.id).toBe('classical-weakened');
+    }
+  });
+  it('no mitigation says Ledger Chat uses Oxide until the registry records a live first operation', () => {
+    const withMitigation = PQ_LAYERS.filter((l) => l.mitigation);
+    expect(withMitigation.map((l) => l.id)).toContain('aztec-proofs');
+    if (!oxideIsLive()) {
+      for (const l of withMitigation) {
+        expect(l.mitigation, l.id).not.toMatch(/\b(is used|are used|used for|now uses|uses oxide|protected by)\b/i);
+      }
+      expect(PQ_LAYERS.find((l) => l.id === 'aztec-proofs')!.mitigation).toMatch(/does not use it yet/);
     }
   });
   it('the onion layer stays without traffic while it is classical', () => {
