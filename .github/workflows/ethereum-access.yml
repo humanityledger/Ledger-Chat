@@ -57,7 +57,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --legacy-peer-deps
-      - run: npx prisma migrate deploy
+      # The tables straight from the schema: the migrations do not apply to an empty database (two of them create User).
+      - run: npx prisma db push --skip-generate
       - name: Production build (Aztec Alpha)
         run: npm run build
       - name: Playwright (Chromium)
