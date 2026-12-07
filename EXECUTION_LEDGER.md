@@ -12,6 +12,11 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 07-Dic-E (Claude, operator's request): deposits into Oxide from the private wallet, and a pilot for named accounts | claude/oxide-deposit
+  - lib/aztec/oxide/deposit.ts, OxideDeposit.tsx: DAI from an Ethereum wallet straight to Oxide's portal; at most 5 DAI; recoverable on any device. pipeline.ts now spends deposits too. `sendZero`: a real transfer of zero, pilot only.
+  - NEXT_PUBLIC_OXIDE=pilot with OXIDE_PILOT_ACCOUNTS (server). Off in production: the registry stays `evaluating` in this branch.
+  - Evidence: see the pull request. Not done: a real deposit, a real spend of one, withdrawals to Ethereum.
+  - Before it, the same day: #460 (fee links for unverified wallet accounts) and #461 (an account is created with a deposit that arrived). The operator moved 4.55 cUSDC from the old wallet account to the verified one.
 - [~] SESSION 07-Dic-D (Claude, operator's request): temporary access with an Ethereum wallet, without ZKPassport | claude/ethereum-wallet-access
   - lib/access/ethereum-wallet.ts: until 31 Dec 2026, /connect offers "Enter with an Ethereum wallet" and an unverified account opens /wallet, its own private wallet, and nothing else. The chat, communities, settings and other APIs still need the ZKPassport pass. It closes by itself.
   - /wallet also lets a cUSDC beta member confirm the notice (only /beta did, and it needs ZKPassport). No change to who is a member, caps, gates or `enabled`.

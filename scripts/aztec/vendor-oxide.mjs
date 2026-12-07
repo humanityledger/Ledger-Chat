@@ -26,7 +26,7 @@ const SRC = 'vendor/oxide/yarn-project';
 const FILES = {
   'oxide-client': ['archive_ref', 'capsules', 'chain_data_source', 'errors', 'node_read_memo', 'produce_tx_effects_hints', 'signer_registration', 'token_operations_collector', 'token_registration', 'types'],
   'oxide-lib': ['da_extractors', 'hash', 'oxide_constants.gen', 'token_immutables', 'tx_effect_hint', 'types'],
-  'oxide-lib-tee': ['account_address', 'content_hash', 'da_extractors', 'grumpkin_schnorr_signature', 'hash', 'migration_signature', 'oxide_constants.gen', 'tx_effect_hint', 'types'],
+  'oxide-lib-tee': ['account_address', 'content_hash', 'da_extractors', 'deposit_message_hashing', 'grumpkin_schnorr_signature', 'hash', 'migration_signature', 'oxide_constants.gen', 'recipient_commitment', 'tx_effect_hint', 'types'],
 };
 
 /** What is removed, and why. `from` must occur exactly once; everything up to and including `to` goes, and `put` takes its place. */

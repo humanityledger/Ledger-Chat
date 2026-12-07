@@ -26,7 +26,7 @@
  */
 
 import { AZTEC_WALLET_CONFIG, FAUCET_AMOUNT, assertNetworkAllowed, isWalletConfigured, networkLabel, tokenConfig, walletTypedData, type TokenKey } from './config';
-import { deriveAccountKeys, deriveFeeJuiceClaimSecrets, type WalletTypedData } from './keys';
+import { deriveAccountKeys, deriveFeeJuiceClaimSecrets, deriveOxideDepositSalts, type WalletTypedData } from './keys';
 import { isValidAztecAddress } from '../grumpkin';
 import { parseUnits } from './amounts';
 import { issueCap, recordedAdmin } from '../token-issuer';
@@ -63,6 +63,8 @@ import { networkChangeProblem, pinnedArtifactJson } from './integrity-guards';
 import { IVSK_POP_ENABLED, answerChallenge, popContext, type IvskChallenge } from '../ivsk-challenge';
 import { ivskFromSecret } from '../ivsk-sdk';
 import { oxideAvailability } from '../oxide/flag';
+import { DEPOSIT_SALTS } from '../oxide/deposit';
+import { askOxidePilot } from '../oxide/pilot';
 import type { OxideHost } from '../oxide/wallet';
 import { BINDING_SCHEME_V2, bindingStatement, networkTagOf, sdkBindingCrypto, valueBindingContext, verifyAddressProof, type AddressProof, type BindingNetworkContext } from '../peer-binding';
 import {
@@ -265,6 +267,7 @@ class PrivateWallet {
   private salt: any = null;
   /** What an Oxide spend needs (lib/aztec/oxide/pipeline.ts SpendKeys); kept only when Oxide is switched on. */
   private oxideKeys: OxideHost['keys'] | null = null;
+  private oxideSalts: readonly bigint[] = [];
   /** "aztec:<l1ChainId>:<rollupVersion>" of the node, for G7 proofs (peer-binding.ts scheme v2). */
   private networkTag: string | undefined;
   /** Portal master secret P (lib/portal/receivers.ts), derived from the signature at connect. */
@@ -350,6 +353,7 @@ class PrivateWallet {
     this.signingKey = null;
     this.ivsk = null;
     this.oxideKeys = null;
+    this.oxideSalts = [];
     this.salt = null;
     this.claimSecrets = [];
     this.tokens.clear();
@@ -547,8 +551,10 @@ class PrivateWallet {
       this.ivsk = IVSK_POP_ENABLED() ? await ivskFromSecret(new Fr(keys.secret)) : null;
       // Oxide (off unless lib/aztec/oxide/flag.ts allows it): the account's public keys and the one key a
       // spend shows to the enclave. Never the secret or the signing key.
-      if (AZTEC_WALLET_CONFIG.network === 'mainnet' && oxideAvailability().ok) {
+      const oxide = oxideAvailability();
+      if (AZTEC_WALLET_CONFIG.network === 'mainnet' && oxide.ok && (!oxide.pilot || (await askOxidePilot(evm)))) {
         const { deriveKeys } = await import('@aztec-labs/aztec.js/keys');
+        this.oxideSalts = await deriveOxideDepositSalts(signature, DEPOSIT_SALTS, Fr.MODULUS);
         this.oxideKeys = {
           completeAddress: await manager.getCompleteAddress(),
           masterNullifierHidingKey: (await deriveKeys(new Fr(keys.secret))).masterNullifierHidingSecretKey,
@@ -1972,6 +1978,8 @@ class PrivateWallet {
       me: this.me,
       keys: this.oxideKeys,
       pins: a.pins,
+      pilot: a.pilot,
+      depositSalts: this.oxideSalts,
       privateFeesOffered: PRIVATE_FEES_BUILD_ON,
       assertCanSend: async () => {
         await assertNewValueAllowed();

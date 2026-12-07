@@ -7,7 +7,9 @@
 > It stays off until Stefan switches it on: `NEXT_PUBLIC_OXIDE` is empty and
 > `deployments/aztec-mainnet.json` → `oxide.stage` is `evaluating`. What the app may say about Oxide is
 > generated from that entry (`lib/security/bn254.ts`, `/docs/bn254`).
-> Not included: deposits and withdrawals. They are made at zk.money.
+> Deposits from Ethereum go straight to Oxide's portal (`deposit.ts`, at most 5 DAI while this is a test).
+> Not included: withdrawals to Ethereum.
+> `NEXT_PUBLIC_OXIDE=pilot` opens all of it only to the accounts in `OXIDE_PILOT_ACCOUNTS` (server only).
 > The values below were read from the sources named next to them on 7 December 2026. Oxide is moving
 > fast: read them again before using any of them.
 
@@ -71,7 +73,7 @@ and `vendor/oxide/yarn-project/oxide-lib-tee/src/types.ts`; Oxide `docs/sdk/inde
 
 ## 4. How it would come into our code
 
-- The SDK is **not on npm**, so the part that a transfer needs is vendored: `vendor/oxide/` (28 files) and
+- The SDK is **not on npm**, so the part that a transfer needs is vendored: `vendor/oxide/` (30 files) and
   Oxide's compiled token (`lib/aztec/artifacts/oxide-token-6.0.0.json`), from zkmoney-public `d3b7ea0`.
   `scripts/aztec/vendor-oxide.mjs` makes them again from a checkout and `--check` compares them with
   `VENDORED.json` (commit, hash of each file, our changes). See `docs/SUPPLY_CHAIN.md`.
@@ -94,6 +96,8 @@ and `vendor/oxide/yarn-project/oxide-lib-tee/src/types.ts`; Oxide `docs/sdk/inde
 | `token.ts`, `token-class.ts` | The token's contract, balance | Its class and address, computed and equal to the pins |
 | `pipeline.ts` | One transfer on one block: simulate, enclave, rehearse, prove, submit. Stops if the notes are not exactly this payment or change after the enclave signed | Live, up to the node's "valid" (§5); `submit` only in tests |
 | `journal.ts`, `send.ts`, `split.ts` | One payment is never sent twice; nothing is proved before the second check | Adversarial tests |
+| `deposit.ts`, `OxideDeposit.tsx` | DAI from an Ethereum wallet into the portal. The portal is simulated first and its message must be the one our token looks for; exact approval; pinned values, freeze, limits and a live enclave checked before; salts from the wallet's signature, so another device finds the deposit | Oxide's Noir test values; the real portal, simulated (live check). No real deposit yet |
+| `pilot.ts`, `/api/oxide/pilot` | Who sees Oxide in the pilot | Tests |
 | `zero-payment.ts` | The payment of zero of the live check, for tests only; it cannot send | — |
 | `wallet.ts`, `texts.ts`, `OxideCard.tsx` | Balance, sending and payments on their way, with the wallet's own rules (limits, one at a time, exits-only, public fee consent) | Tests; the screen has not been used with funds |
 | `pins.ts`, `flag.ts`, `consent.ts`, `receive.ts`, `components/zk/wallet/oxide/` | Pins, the closed gate, the consent text and the visible second check | Tests; es, ru, de and zh are machine translations, not reviewed by a native speaker |
@@ -111,7 +115,8 @@ checks every signature, and that Aztec already knows the enclave's registration,
    first time that notes are spent, that the key of §2 is sent, and that `submit` runs for real.
 2. Answers B3 and B4 from Aztec Labs, and a review by someone outside (B8).
 3. A native speaker's review of the translations.
-4. Deposits and withdrawals inside the app. Not planned for the first version.
+4. Withdrawals to Ethereum inside the app. Until then, money put into Oxide here stays on Aztec, which is why a
+   deposit is limited to 5 DAI.
 
 ## 5. Evidence
 
@@ -204,19 +209,20 @@ npx tsx scripts/aztec/oxide-enclave-check.ts
 If it is red, change nothing and keep the report: a new enclave release changes the PCR0, and then the
 pins must be read and reviewed again.
 
-**Step 2. The first payment, in a build that nobody else uses.** Not in production: the switch shows the
-card to everyone with a private wallet there.
+**Step 2. The pilot, in production, for your own accounts only.**
 
-1. In a branch that is not merged: `oxide.stage` → `"spike"` and `oxide.pins.verifiedOnChain` → `true`.
-   `npm run build` with `NEXT_PUBLIC_OXIDE=on` and the same `NEXT_PUBLIC_AZTEC_*` values as production.
-2. Two private wallets of yours, separate from your main one. The first needs Fee Juice: the live check
-   calculated a maximum fee of about 2.24 Fee Juice for one transfer that day, and prices change.
-3. Send a small amount of DAI at zk.money to the first wallet's Aztec address. In Ledger Chat, open the
-   private wallet → Oxide. The balance must appear. If it was sent by another account, paste that address
-   and press "Find payments from this address".
-4. Send 1 OXDAI to the second wallet. Expected: the consent, "checking" the enclave, the proof, "on its
-   way", then confirmed. In the second wallet, add the first one's address: the money must appear.
-5. Take it back out at zk.money, to see the whole way out.
+1. Merge the pull request that sets `oxide.stage` to `"spike"` and `oxide.pins.verifiedOnChain` to `true`.
+2. In Railway: `NEXT_PUBLIC_OXIDE=pilot` and `OXIDE_PILOT_ACCOUNTS=0xFIRST,0xSECOND` (the Ethereum addresses of the two
+   accounts). The first is read when the site is built, so it needs a new deployment.
+3. Open the private wallet with the first account: the Oxide card appears. With any other account it must not.
+4. **Zero first.** Paste the second account's Aztec address as the recipient and press "Send a test of 0 DAI". It is a
+   real transaction and costs only Fee Juice. Wait for "Confirmed". If this fails, stop: no DAI has moved.
+5. **1 DAI.** "Add DAI from Ethereum", amount 1. The Ethereum wallet asks twice (approve, deposit). It appears in the
+   balance when it reaches Aztec.
+6. Send 0.5 to the second account, and find it there (add the first account's Aztec address under the recipient).
+
+If a deposit does not appear: do not make another one. Press Refresh, or open the same account on another
+device: it is searched on Ethereum from the account's own signature.
 
 No key goes into the repository or to an agent.
 

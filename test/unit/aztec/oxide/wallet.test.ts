@@ -32,7 +32,7 @@ function setup(over: Partial<OxideHost> = {}, receipt: () => any = () => ({ isMi
     };
   }) as any;
   const host: OxideHost = {
-    wallet: {}, node: { getTxReceipt: async () => receipt() }, me: ME, keys: {} as any, pins: oxidePins()!, privateFeesOffered: false,
+    wallet: {}, node: { getTxReceipt: async () => receipt() }, me: ME, keys: {} as any, pins: oxidePins()!, depositSalts: [1n, 2n], pilot: false, privateFeesOffered: false,
     assertCanSend: async () => {}, validAddress: async (v) => address(v), limitProblem: () => null, feeBalance: async () => 1n, exclusive: (fn) => fn(), ...over,
   };
   return { w: new OxideWallet(host, { readContract: async () => { throw new Error('unused'); } } as any, storage, make), made, submit, journal: storageJournal(storage, ME.toString()) };
@@ -92,6 +92,13 @@ describe('OxideWallet', () => {
     const old = Date.now() - TX_LIFETIME_MS - 1;
     await s.journal.put({ id: 'a', state: 'sending', parts: ['1'], txHash: HASH, committedAt: old, updatedAt: old });
     expect((await s.w.payments())[0].state).toBe('failed');
+  });
+  it('a transfer of zero goes the whole way, and only in the pilot', async () => {
+    await expect(setup().w.sendZero({ to: THEM })).rejects.toThrow(/pilot/);
+    const s = setup({ pilot: true });
+    expect((await s.w.sendZero({ to: THEM })).kind).toBe('sent');
+    expect(s.made).toEqual([{ to: THEM, parts: [0n] }]);
+    await expect(setup({ pilot: true, assertCanSend: async () => { throw new Error('exits only'); } }).w.sendZero({ to: THEM })).rejects.toThrow('exits only');
   });
   it('a token that could not be checked is checked again next time', async () => {
     const s = setup();

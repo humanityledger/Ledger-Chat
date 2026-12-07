@@ -8,10 +8,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
-import { createPublicClient, http, keccak256, parseAbi } from 'viem';
+import { createPublicClient, encodeAbiParameters, http, keccak256, parseAbi, toHex } from 'viem';
 import { mainnet } from 'viem/chains';
 import { AZTEC_NETWORKS } from '@/lib/aztec/sequencer/networks';
 import { TEE_REGISTRY_ABI, viemChainReads } from '@/lib/aztec/oxide/chain';
+import { DEPOSIT_GAS_BUDGET, PORTAL_ABI, assertPortal, depositCommitment, depositMessageHash } from '@/lib/aztec/oxide/deposit';
 import { connectEnclave } from '@/lib/aztec/oxide/enclave';
 import { TEE_HEADER, frame, httpFleet } from '@/lib/aztec/oxide/fleet';
 import { oxidePins } from '@/lib/aztec/oxide/pins';
@@ -68,6 +69,32 @@ describe.skipIf(!LIVE)('Oxide, live', () => {
     expect(list(preflight, 'access-control-allow-headers')).toEqual(expect.arrayContaining(['content-type', TEE_HEADER]));
     for (const r of [preflight, answer]) expect(['*', origin]).toContain(r.headers.get('access-control-allow-origin'));
   }, 60_000);
+
+  it('a deposit on the real portal, simulated with DAI that does not exist: the message is ours, and its gas', async () => {
+    // eth_call with balances changed for that call only (state overrides): no account, no DAI, nothing sent.
+    const [{ Fr }, { AztecAddress }] = await Promise.all([import('@aztec-labs/aztec.js/fields'), import('@aztec-labs/aztec.js/addresses')]);
+    const payer = `0x${Buffer.from(crypto.getRandomValues(new Uint8Array(20))).toString('hex')}` as const;
+    const me = await AztecAddress.random();
+    const salt = Fr.random();
+    const amount = 10n ** 18n;
+    await assertPortal(l1 as any, asset, pins, amount);
+    // DAI keeps balances in slot 2 and allowances in slot 3.
+    const slot = (key: `0x${string}`, base: `0x${string}`) => keccak256(encodeAbiParameters([{ type: 'address' }, { type: 'bytes32' }], [key, base]));
+    const n = (x: bigint) => toHex(x, { size: 32 });
+    const stateOverride = [
+      { address: payer, balance: 10n ** 18n },
+      { address: asset.underlying, stateDiff: [{ slot: slot(payer, n(2n)), value: n(amount) }, { slot: slot(asset.l1Portal, slot(payer, n(3n))), value: n(amount) }] },
+    ];
+    const call = { address: asset.l1Portal, abi: PORTAL_ABI, functionName: 'deposit', args: [await depositCommitment(salt.toBigInt(), me), amount], account: payer, stateOverride } as const;
+    const { result: [key, index, credited] } = await l1.simulateContract(call);
+    const gas = await l1.estimateContractGas(call);
+    const expected = await depositMessageHash(asset, pins, { salt, recipient: me, amount, leafIndex: index });
+    report.deposit = { key, index, credited, matches: expected.toString() === key, depositGas: gas };
+    save();
+    expect(credited).toBe(amount);
+    expect(expected.toString()).toBe(key);
+    expect(gas).toBeLessThan(DEPOSIT_GAS_BUDGET - 50_000n);
+  }, 120_000);
 
   it('a payment of zero: simulated, signed by a live enclave, rehearsed, proved and accepted as valid', async () => {
     const [{ EmbeddedWallet }, { createAztecNodeClient }] = await Promise.all([import('@aztec-labs/wallets/embedded'), import('@aztec-labs/aztec.js/node')]);

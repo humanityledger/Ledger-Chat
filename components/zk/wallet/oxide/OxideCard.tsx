@@ -15,6 +15,7 @@ import { formatUnits } from '@/lib/aztec/wallet/amounts';
 import { isPrivateFeeUnavailable } from '@/lib/aztec/private-fees';
 import { EnclaveError } from '@/lib/aztec/oxide/enclave';
 import { hasConsented, recordConsent } from '@/lib/aztec/oxide/consent';
+import type { DepositEntry } from '@/lib/aztec/oxide/deposit';
 import type { JournalEntry } from '@/lib/aztec/oxide/journal';
 import { SendError, type SendStep } from '@/lib/aztec/oxide/send';
 import { CARD_TEXT, STEP_TEXT } from '@/lib/aztec/oxide/texts';
@@ -23,6 +24,7 @@ import { amountProblem, recipientProblem } from '@/components/zk/wallet/walletLo
 import { PublicFeeConsent } from '@/components/zk/wallet/PublicFeeConsent';
 import { AmountInput, Card, CardHead, Figure, KV, Notice, PrimaryButton, TextButton, shortHex } from '@/components/zk/wallet/WalletUI';
 import { OxideConsent } from './OxideConsent';
+import { OxideDeposit, OxideDepositButton } from './OxideDeposit';
 import { OxideSecondCheck } from './OxideSecondCheck';
 
 type Run = { step: SendStep } | { error: unknown } | { sent: true } | null;
@@ -47,19 +49,24 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
   const [balance, setBalance] = useState<bigint | null>(null);
   const [unread, setUnread] = useState(false);
   const [payments, setPayments] = useState<JournalEntry[]>([]);
+  const [deposits, setDeposits] = useState<DepositEntry[]>([]);
+  const [adding, setAdding] = useState(false);
   const [amount, setAmount] = useState('');
   const [to, setTo] = useState('');
   const [consented, setConsented] = useState(true);
-  const [askConsent, setAskConsent] = useState(false);
-  const [askFee, setAskFee] = useState(false);
+  const [askConsent, setAskConsent] = useState<'send' | 'zero' | 'deposit' | null>(null);
+  const [askFee, setAskFee] = useState<'send' | 'zero' | null>(null);
   const [run, setRun] = useState<Run>(null);
   const [added, setAdded] = useState<string | null>(null);
   const busy = !!run && 'step' in run;
 
   const refresh = useCallback(async () => {
     if (!oxide) return;
+    // Deposits first: one that arrived is in the balance read after it.
+    const [d] = await Promise.allSettled([oxide.deposits()]);
     const [b, p] = await Promise.allSettled([oxide.balance(), oxide.payments()]);
-    setUnread(b.status === 'rejected' || p.status === 'rejected');
+    setUnread(b.status === 'rejected' || p.status === 'rejected' || d.status === 'rejected');
+    if (d.status === 'fulfilled') setDeposits(d.value);
     if (b.status === 'fulfilled') setBalance(b.value);
     if (p.status === 'fulfilled') setPayments(p.value);
   }, [oxide]);
@@ -68,16 +75,18 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
     setConsented(hasConsented(storage()));
     setBalance(null);
     setPayments([]);
+    setDeposits([]);
     void refresh();
   }, [refresh]);
 
   // While a payment is on its way it is looked up again, until Aztec has put it on Ethereum.
   const onItsWay = payments.some((p) => p.state === 'sending' || p.state === 'sent');
+  const moving = onItsWay || deposits.some((d) => d.state !== 'stored');
   useEffect(() => {
-    if (!onItsWay) return;
+    if (!moving) return;
     const timer = setInterval(() => void refresh(), 20_000);
     return () => clearInterval(timer);
-  }, [onItsWay, refresh]);
+  }, [moving, refresh]);
 
   if (!oxide) return null;
   const { asset } = oxide;
@@ -86,17 +95,19 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
   const toErr = recipientProblem(to, state.aztecAddress);
   const canSend = !!amount && !!to && !amountErr && !toErr && !!balance && !busy && !onItsWay;
 
-  const send = async (publicFeePayerConfirmed: boolean) => {
-    setAskFee(false);
+  const send = async (what: 'send' | 'zero', publicFeePayerConfirmed: boolean) => {
+    setAskFee(null);
     setRun({ step: 'simulate' });
     try {
-      await oxide.send({ to, amount, publicFeePayerConfirmed, onStep: (step) => setRun({ step }) });
+      const req = { to, publicFeePayerConfirmed, onStep: (step: SendStep) => setRun({ step }) };
+      if (what === 'zero') await oxide.sendZero(req);
+      else await oxide.send({ ...req, amount });
       setRun({ sent: true });
-      setAmount('');
+      if (what === 'send') setAmount('');
     } catch (e) {
       if (isPrivateFeeUnavailable(e)) {
         setRun(null);
-        setAskFee(true);
+        setAskFee(what);
       } else {
         setRun({ error: e });
       }
@@ -104,7 +115,8 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
       void refresh();
     }
   };
-  const start = () => (consented ? void send(false) : setAskConsent(true));
+  const go = (what: 'send' | 'zero' | 'deposit') => (what === 'deposit' ? setAdding(true) : void send(what, false));
+  const start = (what: 'send' | 'zero' | 'deposit') => (consented ? go(what) : setAskConsent(what));
 
   const failed = run && 'error' in run ? run.error : null;
   const enclave = failed instanceof SendError && failed.cause instanceof EnclaveError ? failed.cause : null;
@@ -121,16 +133,21 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
             onAccept={() => {
               recordConsent(storage());
               setConsented(true);
-              setAskConsent(false);
-              void send(false);
+              setAskConsent(null);
+              go(askConsent);
             }}
-            onDecline={() => setAskConsent(false)}
+            onDecline={() => setAskConsent(null)}
           />
         ) : askFee ? (
-          <PublicFeeConsent onConfirm={() => void send(true)} onCancel={() => setAskFee(false)} />
+          <PublicFeeConsent onConfirm={() => void send(askFee, true)} onCancel={() => setAskFee(null)} />
         ) : (
           <>
-            {balance === 0n && <Notice>{t(CARD_TEXT.empty)}</Notice>}
+            {balance === 0n && !adding && deposits.every((d) => d.state === 'stored') && <Notice>{t(CARD_TEXT.empty)}</Notice>}
+            {l1 && adding ? (
+              <OxideDeposit oxide={oxide} l1={l1} balance={balance} deposits={deposits} disabled={busy} onDone={refresh} onClose={() => setAdding(false)} />
+            ) : (
+              <OxideDepositButton onClick={() => start('deposit')} disabled={busy} />
+            )}
             {!!balance && (
               <AmountInput value={amount} onChange={setAmount} symbol={asset.symbol} decimals={asset.decimals} available={hidden ? '••••' : text(balance)} onMax={() => setAmount(formatUnits(balance, asset.decimals, asset.decimals).replace(/,/g, ''))} invalid={amountErr ? t(amountErr) : null} />
             )}
@@ -154,14 +171,20 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
             {run && 'step' in run ? (
               run.step === 'sign' ? <OxideSecondCheck state={{ kind: 'checking' }} onRetry={() => {}} /> : <p role="status" className="text-[14px]" data-testid="oxide-step">{t(STEP_TEXT[run.step])}</p>
             ) : enclave ? (
-              <OxideSecondCheck state={{ kind: 'failed', reason: enclave.reason }} onRetry={start} />
+              <OxideSecondCheck state={{ kind: 'failed', reason: enclave.reason }} onRetry={() => start(balance ? 'send' : 'zero')} />
             ) : failed ? (
               <Notice tone="bad">{t(failed instanceof SendError ? failed.message : humanError(failed))}</Notice>
             ) : run ? (
               <Notice>{t(CARD_TEXT.sent)}</Notice>
             ) : null}
             {added === to && added && <Notice>{t(CARD_TEXT.added)}</Notice>}
-            {!!balance && <PrimaryButton onClick={start} disabled={!canSend} busy={busy}>{t('Send')}</PrimaryButton>}
+            {!!balance && <PrimaryButton onClick={() => start('send')} disabled={!canSend} busy={busy}>{t('Send')}</PrimaryButton>}
+            {oxide.pilot && (
+              <div className="space-y-1">
+                <TextButton onClick={() => start('zero')} disabled={!to || !!toErr || busy || onItsWay}>{t(CARD_TEXT.zero)}</TextButton>
+                <p className="text-[13px] leading-snug text-[#5b606b]">{t(CARD_TEXT.zeroHint)}</p>
+              </div>
+            )}
             <TextButton
               disabled={busy || !to || !!toErr}
               onClick={() => void getPrivateWallet().addSender(to).then(() => { setAdded(to); return refresh(); }).catch((e) => setRun({ error: e }))}
@@ -183,6 +206,7 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
             </ul>
           </div>
         )}
+        {oxide.pilot && <p className="text-[13px] leading-snug text-[#5b606b]">{t(CARD_TEXT.pilot)}</p>}
         <p className="text-[13px] leading-snug text-[#5b606b]">{t(CARD_TEXT.notice)}</p>
       </div>
     </Card>

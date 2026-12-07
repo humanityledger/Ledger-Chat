@@ -124,6 +124,19 @@ export async function deriveAccountKeys(signatureHex: string, frModulus: bigint,
 }
 
 /**
+ * Salts of deposits into Oxide (lib/aztec/oxide/deposit.ts), indexes [0, count). Deterministic like the claim secrets
+ * below: a deposit can only be spent with its salt, so it must come back from the same signature on any device.
+ */
+export async function deriveOxideDepositSalts(signatureHex: string, count: number, frModulus: bigint): Promise<bigint[]> {
+  const sig = hexToBytes(signatureHex);
+  if (sig.length < 64) throw new Error('Invalid signature.');
+  const out: bigint[] = [];
+  for (let i = 0; i < count; i++) out.push(await fieldElement(sig, `hl/aztec/v1/oxide-deposit/${i}`, frModulus));
+  sig.fill(0);
+  return out;
+}
+
+/**
  * Claim secrets for Fee Juice deposits, indexes [0, count). Deterministic, so
  * a deposit's secret can be recovered on any device from the same signature.
  */

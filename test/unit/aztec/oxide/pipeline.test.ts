@@ -12,6 +12,7 @@ import { Contract } from '@aztec-labs/aztec.js/contracts';
 import { Fr, Fq } from '@aztec-labs/aztec.js/fields';
 import { L1_TO_L2_MSG_TREE_HEIGHT } from '@aztec-labs/constants';
 import { SiblingPath } from '@aztec-labs/foundation/trees';
+import { CompleteAddress } from '@aztec-labs/stdlib/contract';
 import { Gas, GasFees } from '@aztec-labs/stdlib/gas';
 import { BlockHeader, GlobalVariables } from '@aztec-labs/stdlib/tx';
 import { EnclaveError, type Fleet } from '@/lib/aztec/oxide/enclave';
@@ -19,7 +20,8 @@ import { foundationPoseidon2, type OperationCommitments, type Poseidon2 } from '
 import { oxidePins } from '@/lib/aztec/oxide/pins';
 import { PXE_METHODS, PipelineError, WALLET_METHODS, assertIsThisPayment, createOxidePipeline, sameCommitments, type PipelineContext } from '@/lib/aztec/oxide/pipeline';
 import { loadOxideTokenArtifact } from '@/lib/aztec/oxide/token';
-import { ACCOUNTING_EFFECT_IDENTIFIER, INSERTION_EFFECT_TYPE, WITHDRAWAL_EFFECT_TYPE } from '@/vendor/oxide/oxide-lib-tee/oxide_constants.gen';
+import { depositMessageHash } from '@/lib/aztec/oxide/deposit';
+import { ACCOUNTING_EFFECT_IDENTIFIER, DEPOSIT_EFFECT_TYPE, INSERTION_EFFECT_TYPE, WITHDRAWAL_EFFECT_TYPE } from '@/vendor/oxide/oxide-lib-tee/oxide_constants.gen';
 import { TokenOperationSchema } from '@/vendor/oxide/oxide-lib-tee/types';
 import { enclaveDouble, signAnswerJson } from './double';
 
@@ -36,18 +38,20 @@ const zeroPayment = () => [insertion(me, 0n, 11n), insertion(them, 0n, 12n)];
 
 let artifact: any;
 let hash: Poseidon2;
+let completeAddress: CompleteAddress;
 beforeAll(async () => {
-  [artifact, hash] = await Promise.all([loadOxideTokenArtifact(), foundationPoseidon2()]);
+  [artifact, hash, completeAddress] = await Promise.all([loadOxideTokenArtifact(), foundationPoseidon2(), CompleteAddress.random()]);
 }, 120_000);
 
 /** A wallet that simulates to given effects, per pass, and an enclave that signs what it is asked. */
-function setup(o: { effects?: any[][]; proved?: any[]; version?: number; registered?: boolean; sign?: (c: OperationCommitments) => OperationCommitments } = {}) {
+function setup(o: { effects?: any[][]; proved?: any[]; version?: number; registered?: boolean; leaf?: bigint; sign?: (c: OperationCommitments) => OperationCommitments } = {}) {
   const d = enclaveDouble();
   const log: string[] = [];
   const payloads: any[] = [];
   const passes = o.effects ?? [zeroPayment(), zeroPayment()];
   const publicInputs = { constants: { anchorBlockHeader: header(o.version) } };
   let asked: any;
+  let witnesses = 0;
   let commitments: OperationCommitments | null = null;
   const wallet: any = {
     pxe: {
@@ -61,7 +65,8 @@ function setup(o: { effects?: any[][]; proved?: any[]; version?: number; registe
     getMaxTxGasLimits: async () => new Gas(1_000_000, 1_000_000),
   };
   const node: any = {
-    getL1ToL2MessageMembershipWitness: async () => (o.registered === false ? undefined : [7n, SiblingPath.random(L1_TO_L2_MSG_TREE_HEIGHT)]),
+    // The first question is about the enclave's registration; with a deposit, the next is about its message.
+    getL1ToL2MessageMembershipWitness: async () => (o.registered === false ? undefined : [witnesses++ === 0 || o.leaf === undefined ? 7n : o.leaf, SiblingPath.random(L1_TO_L2_MSG_TREE_HEIGHT)]),
     sendTx: async () => void log.push('submit'),
   };
   const fleet: Fleet = {
@@ -70,12 +75,12 @@ function setup(o: { effects?: any[][]; proved?: any[]; version?: number; registe
   };
   const ctx: PipelineContext = {
     wallet, node, me, asset, pins, fleet, contract: Contract.at(token, artifact, wallet),
-    keys: { completeAddress: null, masterNullifierHidingKey: Fq.random() },
+    keys: { completeAddress, masterNullifierHidingKey: Fq.random() },
     connect: async () => d.pinned, feeBalance: async () => 5n,
   };
   const p = createOxidePipeline(ctx, them);
   const simulate = async () => { const s = await p.simulate([0n]); commitments = s.commitments; return s; };
-  return { p, simulate, log, payloads, asked: () => asked };
+  return { p, simulate, log, payloads, asked: () => asked, commit: (c: OperationCommitments) => { commitments = c; } };
 }
 
 describe('the steps', () => {
@@ -152,7 +157,32 @@ describe('what stops a payment before it leaves', () => {
     expect(() => assertIsThisPayment({ ...ok, createdNotes: [note(me, 2n), note(them, 7n)] }, me, them, 7n)).toThrow(PipelineError);
     expect(() => assertIsThisPayment({ ...ok, createdNotes: [note(me, 4n), note(them, 7n)] }, me, them, 7n)).toThrow(PipelineError);
     expect(() => assertIsThisPayment({ ...ok, nullifiedNotes: [note(them, 10n)] }, me, them, 7n)).toThrow(/another account/);
-    expect(() => assertIsThisPayment({ ...ok, deposits: [{}] }, me, them, 7n)).toThrow(/more than a transfer/);
+    expect(() => assertIsThisPayment({ ...ok, withdrawals: [{}] }, me, them, 7n)).toThrow(/more than a transfer/);
+    // A deposit of ours adds to what is spent; one of another account, or one that does not add up, stops it.
+    const dep = (recipient: AztecAddress, amount: bigint) => ({ recipient, amount });
+    const fromDeposit = { ...base, nullifiedNotes: [], deposits: [dep(me, 10n)], createdNotes: [note(me, 3n), note(them, 7n)] };
+    expect(() => assertIsThisPayment(fromDeposit, me, them, 7n)).not.toThrow();
+    expect(() => assertIsThisPayment({ ...fromDeposit, deposits: [dep(them, 10n)] }, me, them, 7n)).toThrow(/another account/);
+    expect(() => assertIsThisPayment({ ...fromDeposit, deposits: [dep(me, 9n)] }, me, them, 7n)).toThrow(/do not add up/);
+  });
+  it('a payment from a deposit: the enclave gets its message, its key and its place, and must bind to its nullifier', async () => {
+    const salt = new Fr(777n);
+    const leafIndex = 1025n;
+    const amount = 10n;
+    const messageHash = await depositMessageHash(asset, pins, { salt, recipient: me, amount, leafIndex });
+    const deposit = (hash = messageHash) => ({ contractAddress: token, data: [new Fr(ACCOUNTING_EFFECT_IDENTIFIER), new Fr(DEPOSIT_EFFECT_TYPE), me.toField(), new Fr(amount), salt, new Fr(leafIndex), hash] });
+    const effects = (hash?: Fr) => [deposit(hash), insertion(me, 3n, 11n), insertion(them, 7n, 12n)];
+    const s = setup({ effects: [effects(), effects()], proved: effects(), leaf: leafIndex });
+    const sim = await s.p.simulate([7n]);
+    s.commit(sim.commitments);
+    expect(sim.commitments.requiredNullifiers).toHaveLength(1);
+    const signed = await s.p.sign(sim);
+    const op = await TokenOperationSchema.parseAsync(s.asked().params);
+    expect(op.spentNotes).toEqual([]);
+    expect(op.deposits.map((d) => [d.recipient.toString(), d.amount, d.messageLeafIndex, d.sharedSecretSalt.toBigInt()])).toEqual([[me.toString(), amount, leafIndex, 777n]]);
+    expect((await s.p.prove(signed, await s.p.rehearse(signed))).txHash).toBe(HASH);
+    // Another message than the one our portal sends for it: stopped before the enclave is asked.
+    await expect(setup({ effects: [effects(new Fr(5n))] }).p.simulate([7n])).rejects.toThrow(/another bridge/);
   });
   it('any difference in what was signed', async () => {
     const c = (await setup().simulate()).commitments;

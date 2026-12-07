@@ -178,6 +178,15 @@
       ]
     },
     {
+      "path": "vendor/oxide/oxide-lib-tee/deposit_message_hashing.ts",
+      "sha256": "a250a25505133cad93bb84430b981654fdee54b632da1cb82ae23b640f4b20ba",
+      "upstream": "vendor/oxide/yarn-project/oxide-lib-tee/src/deposit_message_hashing.ts",
+      "upstreamSha256": "fbcd99f24aa9a79c0728716b7b2fc530e38b5d0c336c0c6ffe9ecc75dd03e45f",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
       "path": "vendor/oxide/oxide-lib-tee/grumpkin_schnorr_signature.ts",
       "sha256": "6b72b68f30930d70e1927ab1da223afb4fb1712d3f7b5b04d45b7ef8bf1415f7",
       "upstream": "vendor/oxide/yarn-project/oxide-lib-tee/src/grumpkin_schnorr_signature.ts",
@@ -209,6 +218,15 @@
       "sha256": "404de7fe2b446a9a5687d9bc96041cdb3519ce39e82e2e8acd56b75fd87fdfac",
       "upstream": "vendor/oxide/yarn-project/oxide-lib-tee/src/oxide_constants.gen.ts",
       "upstreamSha256": "a3a7096c6bd86afc4270330834955e681f77636a45a9044d1fbcd10b7c4df36f",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-lib-tee/recipient_commitment.ts",
+      "sha256": "2031cafe6dc35c831035dfb828e04dd11565791ce447c8e2cd34beafe6d9f926",
+      "upstream": "vendor/oxide/yarn-project/oxide-lib-tee/src/recipient_commitment.ts",
+      "upstreamSha256": "e730a49bafe2cd33aa4815deb3517c2439a4afd9b2f31e71e0af20b856a2997d",
       "changes": [
         "import paths"
       ]

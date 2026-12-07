@@ -21,6 +21,7 @@
  */
 import type { OxideAsset, OxidePins } from './pins';
 import type { GasLimits, OxidePipeline } from './send';
+import { depositMessageHash } from './deposit';
 import { EnclaveError, enclaveSign, type Fleet, type PinnedEnclave } from './enclave';
 import { foundationPoseidon2, type OperationCommitments, type SignAnswer } from './operation';
 
@@ -94,17 +95,17 @@ export function sameCommitments(a: OperationCommitments, b: OperationCommitments
 
 /**
  * The collected notes are exactly this payment: the recipient gets the amount, everything else comes back
- * to this account, only this account's notes are spent, and nothing leaves Aztec.
+ * to this account, only this account's notes and deposits are spent, and nothing leaves Aztec.
  */
 export function assertIsThisPayment(
-  c: { nullifiedNotes: { owner: any; amount: any }[]; createdNotes: { owner: any; amount: bigint }[]; withdrawals: unknown[]; deposits: unknown[] },
+  c: { nullifiedNotes: { owner: any; amount: any }[]; createdNotes: { owner: any; amount: bigint }[]; withdrawals: unknown[]; deposits: { recipient: any; amount: bigint }[] },
   me: any,
   to: any,
   amount: bigint,
 ): void {
-  if (c.withdrawals.length || c.deposits.length) throw new PipelineError('The payment would do more than a transfer.');
-  if (c.nullifiedNotes.some((n) => !n.owner.equals(me))) throw new PipelineError('The payment would spend notes of another account.');
-  const spent = sum(c.nullifiedNotes.map((n) => BigInt(n.amount.toBigInt?.() ?? n.amount)));
+  if (c.withdrawals.length) throw new PipelineError('The payment would do more than a transfer.');
+  if (c.nullifiedNotes.some((n) => !n.owner.equals(me)) || c.deposits.some((d) => !d.recipient.equals(me))) throw new PipelineError('The payment would spend notes of another account.');
+  const spent = sum(c.nullifiedNotes.map((n) => BigInt(n.amount.toBigInt?.() ?? n.amount))) + sum(c.deposits.map((d) => d.amount));
   const toThem = sum(c.createdNotes.filter((n) => n.owner.equals(to)).map((n) => n.amount));
   const back = sum(c.createdNotes.filter((n) => n.owner.equals(me)).map((n) => n.amount));
   if (c.createdNotes.some((n) => !n.owner.equals(to) && !n.owner.equals(me)) || toThem !== amount || spent !== toThem + back) {
@@ -116,14 +117,24 @@ export function assertIsThisPayment(
 export async function commitmentsOf(collected: any, anchorHash: any, ctx: Pick<PipelineContext, 'asset' | 'pins' | 'keys' | 'contract'>): Promise<OperationCommitments> {
   const { computeNoteNullifier, computeSiloedNoteHash } = await import('../../../vendor/oxide/oxide-lib-tee/hash');
   const token = ctx.contract.address;
+  // A spent deposit is nullified too, and the enclave binds its signatures to it, after the notes (its signer.ts).
+  const depositNullifiers = await Promise.all(
+    collected.deposits.map(async (d: any) => {
+      const { computeSiloedDepositMessageNullifier } = await import('../../../vendor/oxide/oxide-lib-tee/deposit_message_hashing');
+      const messageHash = await depositMessageHash(ctx.asset, ctx.pins, { salt: d.sharedSecretSalt, recipient: d.recipient, amount: d.amount, leafIndex: d.inboxIndex });
+      if (!messageHash.equals(d.messageHash)) throw new PipelineError('The payment would spend a deposit of another bridge.');
+      return (await computeSiloedDepositMessageNullifier(token, messageHash, ctx.keys.masterNullifierHidingKey)).toBigInt();
+    }),
+  );
   return {
     anchorBlockHash: anchorHash.toFr().toBigInt(),
     l2Token: ctx.asset.l2Token,
     l1Portal: ctx.asset.l1Portal,
     teeRegistry: ctx.pins.teeRegistry,
-    requiredNullifiers: await Promise.all(
-      collected.nullifiedNotes.map(async (n: any) => (await computeNoteNullifier(n.provenNoteHash, token, ctx.keys.masterNullifierHidingKey)).toBigInt()),
-    ),
+    requiredNullifiers: [
+      ...(await Promise.all(collected.nullifiedNotes.map(async (n: any) => (await computeNoteNullifier(n.provenNoteHash, token, ctx.keys.masterNullifierHidingKey)).toBigInt()))),
+      ...depositNullifiers,
+    ],
     siloedNoteHashes: await Promise.all(collected.createdNotes.map(async (n: any) => (await computeSiloedNoteHash({ ...n, l2Token: token })).toBigInt())),
     withdrawalMessageHashes: [],
   };
@@ -197,6 +208,7 @@ export function createOxidePipeline(ctx: PipelineContext, to: any): OxidePipelin
         anchorBlockHeader: sim.anchor,
         collected: sim.collected,
         resolveSpendMetadata: async (n) => ({ creationTxHash: n.creationTxHash, ownerAddressPreimage: ctx.keys.completeAddress, masterNullifierHidingKey: ctx.keys.masterNullifierHidingKey }),
+        resolveDepositSpendMetadata: async () => ({ ownerAddressPreimage: ctx.keys.completeAddress, masterNullifierHidingKey: ctx.keys.masterNullifierHidingKey }),
       });
       const answer = await enclaveSign(enclave, ctx.fleet, { operationJson: jsonStringify(operation), commitments: sim.commitments, hash: await foundationPoseidon2() });
 
