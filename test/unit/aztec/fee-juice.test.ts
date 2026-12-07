@@ -86,6 +86,28 @@ describe('feePlan with the maximum fee of Alpha', () => {
     expect(feePlan({ ...base, claims: [{ claim: small, ready: true }, { claim: big, ready: true }] })).toEqual({ kind: 'claim', claim: big });
   });
 
+  it('when none covers the budget, the largest deposit that arrived is the one to try (7 Dec 2026: 16, 17 and 18 against 22)', async () => {
+    const { largestReadyClaim, suggestedDeposit } = await import('@/lib/aztec/fee-juice');
+    const claims = [16n, 18n, 17n].map((n) => ({ claim: withAmount(n * AZTEC), ready: true }));
+    expect(feePlan({ ...base, minBalance: 22n * AZTEC, claims }).kind).toBe('top-up');
+    expect(largestReadyClaim([...claims, { claim: withAmount(50n * AZTEC), ready: false }])).toEqual(claims[1].claim);
+    expect(largestReadyClaim([])).toBeUndefined();
+    // What a fee link asks for leaves room for the fees to rise.
+    expect(suggestedDeposit(16n * AZTEC)).toBe('24');
+    expect(suggestedDeposit(0n)).toBeNull();
+  });
+
+  it('a deposit that arrived is tried, not left waiting for a larger one', async () => {
+    const fs = await import('node:fs');
+    const c = fs.readFileSync('lib/aztec/wallet/client.ts', 'utf8');
+    const poll = c.slice(c.indexOf('private pollClaims()'), c.indexOf('private stopPoll()'));
+    expect(poll).toMatch(/state\.plan === 'top-up' && largestReadyClaim\(state\.claims\)/);
+    expect(poll).toContain('await this.finishSetup();');
+    // One creation at a time, whoever starts it: the poll, or the person's button.
+    expect(c).toMatch(/this\.settingUp \?\?= /);
+    expect(fs.readFileSync('components/zk/ZkBridgePortal.tsx', 'utf8')).toContain('createAccountNow()');
+  });
+
   it('balance and a deposit add up in the same transaction', () => {
     const small = withAmount(10n * AZTEC);
     expect(feePlan({ ...base, feeJuiceBalance: 20n * AZTEC, claims: [{ claim: small, ready: true }] })).toEqual({ kind: 'claim', claim: small });

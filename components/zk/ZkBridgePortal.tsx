@@ -155,13 +155,15 @@ export function FeeJuiceStation({ userAddress }: { userAddress: string }) {
   // A deposit is claimed whole by one transaction, which must cover its maximum fee: below this, the
   // account cannot be created with it (lib/aztec/fee-juice.ts budgetFeeFor, for estimated gas limits). AZTEC and Fee Juice are 1:1.
   const minDeposit = fj?.minForTx && fj.minForTx > 0n ? fj.minForTx : 0n;
+  // Deposits that arrived: the account can be tried with the largest, so no more AZTEC is asked for before that.
+  const arrived = state.phase === 'needs-fee-juice' ? (fj?.claims ?? []).filter((c) => c.ready).length : 0;
   const minWhole = minDeposit > 0n ? ((minDeposit + 10n ** 18n - 1n) / 10n ** 18n).toString() : null;
   const tooSmall = units !== null && minDeposit > 0n && state.phase === 'needs-fee-juice' && units < minDeposit;
   const wrongChain = isConnected && chainId !== MAINNET_CHAIN_ID;
   // The minimum is the natural first amount: written in for the person, still editable.
   useEffect(() => {
-    if (minWhole && state.phase === 'needs-fee-juice') setAmount((a) => (a.trim() ? a : minWhole));
-  }, [minWhole, state.phase]);
+    if (minWhole && state.phase === 'needs-fee-juice' && !arrived) setAmount((a) => (a.trim() ? a : minWhole));
+  }, [minWhole, state.phase, arrived]);
   const { open: openWalletModal } = useAppKit();
   const { disconnect } = useDisconnect();
   const busy = step !== null && step !== 'deposited';
@@ -240,6 +242,19 @@ export function FeeJuiceStation({ userAddress }: { userAddress: string }) {
     <div className="p-5 space-y-4">
       {state.phase === 'needs-fee-juice' && (
         <div className="rounded-xl border border-[#FFD6D6] bg-[#FFF4F4] px-4 py-3 text-[13.5px] leading-relaxed text-[#B42318]">{state.step}</div>
+      )}
+
+      {arrived > 0 && (
+        <div className="rounded-2xl border border-[#b7e4c9] bg-[#e9f7ef] px-4 py-3 space-y-2.5" data-testid="create-with-deposit">
+          <p className="text-[14px] leading-relaxed text-[#0f5132]">{t("Your AZTEC has arrived on Aztec. Create your account with it: do not deposit more before trying.")}</p>
+          <button
+            type="button"
+            onClick={() => void getPrivateWallet().createAccountNow().catch((e) => toast.error(t(humanError(e))))}
+            className="w-full min-h-[44px] rounded-2xl bg-[#15171C] text-white text-[14px] font-semibold"
+          >
+            {t("Create my account now")}
+          </button>
+        </div>
       )}
 
       <dl className="grid grid-cols-2 gap-3">
