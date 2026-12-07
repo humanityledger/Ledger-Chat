@@ -5887,5 +5887,14 @@
  "Private fees could not be used for this payment": "Private Gebühren konnten für diese Zahlung nicht verwendet werden",
  "Private fees could not be used for this transaction": "Private Gebühren konnten für diese Transaktion nicht verwendet werden",
  "Nothing was sent. If you continue, your own account pays the network fee in Fee Juice and appears on chain as the public fee payer. Nothing else about this transaction changes.": "Es wurde nichts gesendet. Wenn du fortfährst, zahlt dein eigenes Konto die Netzwerkgebühr in Fee Juice und erscheint on-chain als öffentlicher Gebührenzahler. Sonst ändert sich an dieser Transaktion nichts.",
- "Pay the fee from my account": "Gebühr von meinem Konto zahlen"
+ "Pay the fee from my account": "Gebühr von meinem Konto zahlen",
+ "BN254 notice": "BN254-Hinweis",
+ "Proofs (BN254)": "Beweise (BN254)",
+ "Proof + Oxide enclave": "Beweis + Oxide-Enclave",
+ "Weakened": "Geschwächt",
+ "Notices": "Hinweise",
+ "Security notice: BN254": "Sicherheitshinweis: BN254",
+ "The Ethereum Foundation advised that the BN254 curve be treated as insecure. Your messages do not rely on it; private payments on Aztec and ZKPassport verification do. Nothing is down because of it.": "Die Ethereum Foundation empfiehlt, die Kurve BN254 als unsicher zu behandeln. Ihre Nachrichten hängen nicht davon ab; private Zahlungen auf Aztec und die Verifizierung mit ZKPassport schon. Deshalb ist nichts ausgefallen.",
+ "What it means for you": "Was es für Sie bedeutet",
+ "New verifications are paused for a while as a safety measure. Accounts that are already verified are not affected. Try again later.": "Neue Verifizierungen sind vorübergehend aus Sicherheitsgründen angehalten. Bereits verifizierte Konten sind nicht betroffen. Versuchen Sie es später erneut."
 }

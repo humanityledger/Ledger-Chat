@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { useT } from '@/lib/i18n/client';
 import { availability, dayState, incidents, type DayCount } from '@/lib/status/logic';
 import type { StatusComponent, StatusSummary } from '@/lib/status/summary';
+import { STATUS_NOTICES } from '@/lib/status/notices';
 import s from './status.module.css';
 
 const REFRESH_MS = 15_000;
@@ -174,6 +175,21 @@ export function StatusBoard({ initial = null }: { initial?: StatusSummary | null
           </div>
         )}
       </section>
+
+      {STATUS_NOTICES.length > 0 && (
+        <section className={s.group} aria-labelledby="grp-notices" data-testid="status-notices">
+          <div className={s.groupHead}><h2 id="grp-notices" className={s.groupTitle}>{t('Notices')}</h2></div>
+          <ul className={`${s.panel} ${s.notices}`}>
+            {STATUS_NOTICES.map((n) => (
+              <li key={n.id} className={s.notice}>
+                <span className={s.incDay}>{fmtDay(n.date)}</span>
+                <p className={s.noticeTitle}>{t(n.title)}</p>
+                <p className={s.noticeText}>{t(n.text)} <Link href={n.href}>{t(n.linkLabel)}</Link></p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {data && (
         <section className={s.stats} aria-label={t('Summary')}>

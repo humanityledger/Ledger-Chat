@@ -20,6 +20,15 @@
 
 **Status (11 November):** one contract of ours is on Aztec Alpha, the operator's token HLC (below); no escrow or stream is. Production runs on Alpha since #41 (until then the Dockerfile declared no `ARG`, so every build used the test network defaults). The private wallet's storage bug (#43) and its dead ends are fixed in code. **14 November:** the first real end-to-end run is recorded (R1 below: first private payment from Ledger Chat, L2 block 29012). The wallet refuses a node that settles on Ethereum mainnet (`assertNetworkAllowed`) unless the build carries **both** `NEXT_PUBLIC_AZTEC_NETWORK=alpha` and `NEXT_PUBLIC_AZTEC_ALPHA_ENABLED=true`.
 
+## Note, 7 December 2026: BN254
+
+The Ethereum Foundation advised on 6 December 2026 that BN254 be treated as insecure, including against classical attackers ([post](https://blog.ethereum.org/2026/12/06/bn254-security-warning)). Aztec's proofs, and therefore its Outbox, rest on BN254. Two consequences here:
+
+- **A new gate for the Ethereum portal, separate from the audit.** HLPortal on Ethereum mainnet is offered by the app only when `deployments/aztec-mainnet.json` records `portalProofGuard`: a second, independent check of each withdrawal (the Oxide pattern: a proof and a hardware enclave that must both agree) or a proof system that does not rely on BN254. Enforced by `portalAllowedOnChain` in `lib/portal/config.ts` (`test/unit/portal/bn254-gate.test.ts`). It is `null`, so a mainnet portal build gets no portal.
+- **The closed cUSDC beta** moves real value through human.tech's Shield bridge, which relies on Aztec's proofs and not on Oxide. The options for Stefan are in `docs/beta/BN254_DECISION_2026-12.md`.
+
+What we say in public is generated from `lib/security/bn254.ts` (`/docs/bn254`).
+
 ## Note, 24 November 2026
 
 Unchanged in this document's gates since 12 November, with two additions elsewhere:

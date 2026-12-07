@@ -6,11 +6,17 @@ export const securityModel: DocPage = {
   label: "Security model",
   summary: "What Ledger Chat protects you from, what it does not, and what you can do yourself.",
   keywords: ["security", "threat model", "safety", "protect", "hack", "breach", "attack", "risk", "trust"],
-  updated: "2026-12-03",
+  updated: "2026-12-07",
   blocks: [
     {
       t: "p",
       text: "No product protects against everything. This page explains, in plain terms, which risks Ledger Chat is designed to handle and which ones remain your responsibility or are still open.",
+    },
+    {
+      t: "hint",
+      tone: "warning",
+      title: "BN254 warning, 6 December 2026",
+      text: "Some protections below rest on proofs over BN254, which the Ethereum Foundation advised to treat as insecure: one person behind many accounts (ZKPassport proofs) and private payments on Aztec. Your messages do not. See the [BN254 notice](/docs/bn254).",
     },
     { t: "h2", text: "What we protect against" },
     {

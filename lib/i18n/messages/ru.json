@@ -5887,5 +5887,14 @@
  "Private fees could not be used for this payment": "Для этого платежа не удалось использовать приватную комиссию",
  "Private fees could not be used for this transaction": "Для этой транзакции не удалось использовать приватную комиссию",
  "Nothing was sent. If you continue, your own account pays the network fee in Fee Juice and appears on chain as the public fee payer. Nothing else about this transaction changes.": "Ничего не отправлено. Если вы продолжите, ваш собственный аккаунт оплатит сетевую комиссию в Fee Juice и будет виден в блокчейне как публичный плательщик комиссии. Больше в этой транзакции ничего не меняется.",
- "Pay the fee from my account": "Оплатить комиссию с моего аккаунта"
+ "Pay the fee from my account": "Оплатить комиссию с моего аккаунта",
+ "BN254 notice": "Уведомление о BN254",
+ "Proofs (BN254)": "Доказательства (BN254)",
+ "Proof + Oxide enclave": "Доказательство + анклав Oxide",
+ "Weakened": "Ослаблены",
+ "Notices": "Уведомления",
+ "Security notice: BN254": "Уведомление о безопасности: BN254",
+ "The Ethereum Foundation advised that the BN254 curve be treated as insecure. Your messages do not rely on it; private payments on Aztec and ZKPassport verification do. Nothing is down because of it.": "Ethereum Foundation рекомендовал считать кривую BN254 небезопасной. Ваши сообщения от неё не зависят; приватные платежи в Aztec и проверка через ZKPassport — зависят. Из-за этого ничего не перестало работать.",
+ "What it means for you": "Что это значит для вас",
+ "New verifications are paused for a while as a safety measure. Accounts that are already verified are not affected. Try again later.": "Новые подтверждения временно приостановлены в целях безопасности. Уже подтверждённые аккаунты это не затрагивает. Попробуйте позже."
 }

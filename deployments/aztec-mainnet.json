@@ -96,6 +96,14 @@
       "verifiedOnChain": true
     }
   ],
+  "$oxideComment": "Oxide (Aztec Labs, open-sourced 6 Dec 2026): a 2-of-2 between Aztec's proof and an AWS Nitro enclave for funds bridged through it. stage: evaluating | spike | staged | live. Ledger Chat may say that funds go through Oxide only when enabled is true, stage is live and firstOperation holds a real transaction ({ tx, block }); lib/security/bn254.ts reads this entry and test/unit/security/bn254.test.ts enforces it. Only Stefan changes enabled, stage and firstOperation, in a pull request. Integration notes: docs/aztec/OXIDE_INTEGRATION.md.",
+  "oxide": {
+    "enabled": false,
+    "stage": "evaluating",
+    "firstOperation": null
+  },
+  "$portalProofGuardComment": "BN254 gate (7 Dec 2026, lib/portal/config.ts portalAllowedOnChain): HLPortal on Ethereum mainnet is offered only when this records a second, independent check of each withdrawal ({ kind: second-check, ref }) or a proof system that does not rely on BN254 ({ kind: post-bn254-proofs, ref }). ref names the document or PR that shows it. In addition to the external audit, never instead of it. Only Stefan sets it, in a pull request.",
+  "portalProofGuard": null,
   "firstPrivatePayment": {
     "$comment": "R1: the first private payment from Ledger Chat on Aztec Alpha, 14 November 2026, from the operator's account to a second account of the operator. Blocks are filled in from the preflight; nothing guessed.",
     "date": "2026-11-14",

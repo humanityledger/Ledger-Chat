@@ -14,6 +14,7 @@ const STATUS_TEXT: Record<PqStatus, string> = {
   symmetric: "Symmetric, wide margin against a quantum computer",
   "classical-harvestable": "Classical, open to harvest now, decrypt later",
   "classical-forgery": "Classical, forgeable once a quantum computer exists",
+  "classical-weakened": "Classical, over BN254, which the Ethereum Foundation advised on 6 December 2026 to treat as insecure",
 };
 
 /** The layer map, shared with /docs/diagrams-security. Green: hybrid. Red: open to harvest now, decrypt later. */
@@ -73,6 +74,12 @@ export const postQuantum: DocPage = {
     {
       t: "hint",
       tone: "warning",
+      title: "BN254 warning, 6 December 2026",
+      text: "The Ethereum Foundation advised that BN254 be treated as insecure, including against attackers without a quantum computer. Two layers below rely on it: Aztec's proofs and ZKPassport's proofs. Your messages do not. What it means for you, layer by layer: [BN254 notice](/docs/bn254).",
+    },
+    {
+      t: "hint",
+      tone: "warning",
       title: "What this page does not claim",
       text: "Ledger Chat does not yet protect every layer against a quantum computer, and no project built on Ethereum does today. Parts of it already use hybrid post-quantum key exchange; the rest moves with Aztec, Ethereum and XMTP, on the dates below.",
     },
@@ -112,7 +119,7 @@ export const postQuantum: DocPage = {
     },
     {
       t: "ul",
-      items: PQ_LAYERS.map((l) => `**${l.layer}.** ${l.today}`),
+      items: PQ_LAYERS.map((l) => `**${l.layer}.** ${l.today}${l.mitigation ? ` ${l.mitigation}` : ""}`),
     },
     { t: "h3", text: "Evidence", id: "evidence" },
     {
@@ -130,6 +137,7 @@ export const postQuantum: DocPage = {
     {
       t: "ol",
       items: [
+        "**Proofs over BN254.** Since 6 December 2026 the Ethereum Foundation treats BN254 as insecure against classical attackers too, so a forged Aztec or ZKPassport proof is a nearer risk than any quantum one. See the [BN254 notice](/docs/bn254).",
         "**Private payment notes.** Notes posted to Aztec today could be read later by an adversary who also knows the recipient's address. Ledger Chat never publishes addresses, which withholds one of the two inputs for most payments; a Fee Juice deposit from Ethereum is the exception, because it names the address in public.",
         "**MLS key updates after a Welcome.** XMTP documents that its post-quantum protection covers the Welcome message; later key updates within a conversation use X25519.",
         "**The hop from Cloudflare to our servers,** which we have not yet observed and therefore treat as classical.",

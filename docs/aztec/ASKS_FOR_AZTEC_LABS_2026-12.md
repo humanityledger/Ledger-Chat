@@ -63,3 +63,18 @@ Introductions to auditors with aztec-nr experience, and any grant or review prog
 ## 7. A joint testnet run of the credential
 
 A run of `IdentityCredential` on testnet (B-2): issuance, snapshot, `update_root` signed by the issuer, and `verify_and_claim` from the account and from an application with an authwit. Timings would be measured on an iPhone and a mid-range Android, with transaction hashes recorded in `docs/AZTEC_HUMAN_CREDENTIAL.md`. It would be a public-good demonstration that any Aztec app could reuse (B-5).
+
+## 8. BN254 (added 7 December 2026)
+
+The Ethereum Foundation advised on 6 December 2026 that BN254 be treated as insecure, including against classical attackers ([post](https://blog.ethereum.org/2026/12/06/bn254-security-warning)). Two of our layers rely on it: Aztec's proofs (the private wallet) and ZKPassport's proofs (one verified account per person, `lib/personhood/verify.ts`). What we tell people is generated from `lib/security/bn254.ts` and published at `/docs/bn254`. Our questions:
+
+| # | Question | Code | What we do today |
+|---|---|---|---|
+| B1 | What is ZKPassport's plan for its UltraHonk proofs over BN254, and on what timeline? | `lib/personhood/verify.ts`, `lib/personhood/config.ts` | Verify every proof on our server with `@zkpassport/sdk`; the inventory marks the layer as weakened. |
+| B2 | Will ZKPassport offer an independent check an app can verify next to the proof (a device or enclave attestation)? | `app/api/personhood/verify/route.ts` | None beyond the proof, the face match and the single-use nonce. |
+| B3 | Which repository, commit and pins are the official Oxide release (TeeRegistry, approved PCR0, fleet endpoint, portal and token per asset)? Integrators vendor it from `aztec-labs-eng/zkmoney-public`. | `docs/aztec/OXIDE_INTEGRATION.md` | Not used; `oxide.stage` is `evaluating` in `deployments/aztec-mainnet.json`. |
+| B4 | The enclave receives each spender's master nullifier hiding key (`tee-enclave/src/signer.ts`). Does that let it recognise the spender's nullifiers in other tokens or apps, and is an app-siloed key enough? | `docs/aztec/OXIDE_INTEGRATION.md` §2 | We tell people the enclave sees who sends, who receives and how much. |
+| B5 | Can another app register tokens with Oxide or run its own enclave fleet, and is there a process for it? What are the per-note limits? | — | — |
+| B6 | Is Grumpkin, which our note encryption uses, affected by the BN254 warning? | `lib/security/post-quantum.ts` (`aztec-notes`) | Marked "not mentioned by the warning". |
+| B7 | Is there guidance for people holding assets on Aztec that do not go through Oxide? | `/docs/bn254` §6 | We link to Aztec's guidance once published, and ask no one to move funds. |
+| B8 | Would you review our Oxide integration before we switch it on? | `claude/oxide-spike` (planned) | — |

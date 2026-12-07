@@ -103,6 +103,54 @@ chat header and Settings. Usernames (`/api/chat/username` PUT) require a verifie
 | `PERSONHOOD_REQUIRED` | Default on. `off` is the emergency switch (for example, ZKPassport unavailable) |
 | `PERSONHOOD_DOMAIN` | Default `ledgerchat.org`. The one domain every proof is scoped to |
 | `PERSONHOOD_DEV_MODE` | `on` accepts mock proofs outside production only |
+| `PERSONHOOD_DAILY_NEW_MAX` | Most new people who may verify per UTC day. Empty: no limit. `0` pauses new verifications during an incident; people already verified always pass (`lib/personhood/new-count.ts`, 7 Dec 2026) |
+
+## BN254 (7 December 2026)
+
+ZKPassport proofs are UltraHonk over BN254. On 6 December 2026 the Ethereum Foundation advised that
+BN254 be treated as insecure, including against classical attackers
+([post](https://blog.ethereum.org/2026/12/06/bn254-security-warning)). What a forged proof could do here,
+and what it could not:
+
+- **Could:** open a second verified account (a new `docKey` and `personKey`), or claim a document that
+  has never been used on Ledger Chat, so that its real holder is later refused with `DOCUMENT_TAKEN`.
+- **Could not:** open an existing account, read its messages or move its funds. Those need the
+  account's passkey (P-256), which the warning does not concern. A document already bound to an
+  account stays bound to it: `bindPerson` refuses it for any other wallet.
+
+What runs today (`lib/personhood/new-count.ts`, `app/api/personhood/verify/route.ts`):
+
+- **Count.** Each new person (no binding for the document or the person, and no binding for the
+  signed-in wallet) adds one to `ph:new:<UTC day>` in Redis, kept 16 days. Nothing else is written:
+  no wallet, fingerprint, name or date.
+- **Alert.** `/api/status/alpha` reports `personhood.newToday` and `personhood.mean14`, and raises
+  `personhood_spike` when today reaches 20 and exceeds 5 times the mean of the previous 14 days. The
+  "Alpha alerts" workflow turns any alert into an error.
+- **Brake.** `PERSONHOOD_DAILY_NEW_MAX` (Railway) caps new people per UTC day; `0` pauses them. The
+  check runs after the proof is verified and before the request is marked or the account bound, so a
+  paused verification leaves nothing behind. People already verified always pass. The app says
+  "New verifications are paused for a while as a safety measure" (`NEW_PAUSED`, HTTP 429).
+
+### Re-verification, designed but not built
+
+When ZKPassport offers proofs that do not rely on BN254 (or an independent check an app can verify
+next to the proof), every verified account scans again and keeps its account:
+
+1. A new field on `PersonhoodBinding`, `proofSystem` (`ultrahonk-bn254` for every existing row), and
+   on each new binding the system of the proof that created it.
+2. A signed-in account with a `ultrahonk-bn254` binding is offered "Verify again": the same
+   `/api/personhood/challenge` and `/verify` flow with the new proof system. The result must give the
+   **same** `docKey` (same document) or the same `personKey` (another document of the same person,
+   §"Any device"), and the request is bound to the signed-in wallet, so a forged old proof can never
+   move a binding: re-verification needs the account's passkey session.
+3. On success the binding's `proofSystem` is updated; nothing else changes (name, tick, account).
+4. A binding whose real holder never re-verifies within a period the operator sets loses the gold
+   tick, not the account. A document claimed by a forged proof is released only through that
+   re-verification by its real holder or a manual review, never automatically.
+5. Until then the inventory marks the layer as weakened (`lib/security/post-quantum.ts`, `identity`)
+   and `/docs/bn254` says so.
+
+Questions to Aztec Labs, who own ZKPassport: `docs/aztec/ASKS_FOR_AZTEC_LABS_2026-12.md` §8.
 
 ## Limits, stated plainly
 

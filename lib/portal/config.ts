@@ -11,6 +11,8 @@
  * NEXT_PUBLIC_HL_PORTAL_TOKEN_ARTIFACT     URL of the compiled PortalToken artifact (served by the app)
  * NEXT_PUBLIC_HL_PORTAL_DEPLOY_BLOCK       first L1 block to scan for deposits
  */
+import registry from '../../deployments/aztec-mainnet.json';
+
 export interface PortalAsset {
   symbol: string;
   /** ERC-20 on L1 (WETH for ETH). */
@@ -109,8 +111,30 @@ export function parsePortalConfig(env: Record<string, string | undefined>, aztec
   };
 }
 
+/**
+ * BN254 gate (7 Dec 2026). HLPortal releases funds on Ethereum against Aztec's Outbox, which rests on
+ * proofs over BN254, and the Ethereum Foundation advised on 6 December 2026 that BN254 be treated as
+ * insecure. A portal on Ethereum mainnet is therefore offered only when deployments/aztec-mainnet.json
+ * records `portalProofGuard`: a second, independent check of each withdrawal (the Oxide pattern, a proof
+ * and a hardware enclave that must both agree) or a proof system that does not rely on BN254. This is
+ * separate from, and in addition to, the external audit (docs/MAINNET_READINESS.md). Sepolia is not gated.
+ */
+export type PortalProofGuard = { kind: 'second-check' | 'post-bn254-proofs'; ref: string } | null;
+
+export function portalProofGuard(reg: unknown = registry): PortalProofGuard {
+  const g = (reg as { portalProofGuard?: { kind?: unknown; ref?: unknown } | null } | null)?.portalProofGuard;
+  if (!g || (g.kind !== 'second-check' && g.kind !== 'post-bn254-proofs') || typeof g.ref !== 'string' || g.ref.trim().length < 8) return null;
+  return { kind: g.kind, ref: g.ref };
+}
+
+export function portalAllowedOnChain(cfg: PortalConfig | null, guard: PortalProofGuard = portalProofGuard()): PortalConfig | null {
+  if (!cfg) return null;
+  if (cfg.l1ChainId === 1 && !guard) return null;
+  return cfg;
+}
+
 /** This build's portal, or null when it is not deployed for this build (the default). */
-export const PORTAL_CONFIG: PortalConfig | null = parsePortalConfig({
+export const PORTAL_CONFIG: PortalConfig | null = portalAllowedOnChain(parsePortalConfig({
   NEXT_PUBLIC_HL_PORTAL: process.env.NEXT_PUBLIC_HL_PORTAL,
   NEXT_PUBLIC_HL_RECEIVER_FACTORY: process.env.NEXT_PUBLIC_HL_RECEIVER_FACTORY,
   NEXT_PUBLIC_HL_RECEIVER_IMPLEMENTATION: process.env.NEXT_PUBLIC_HL_RECEIVER_IMPLEMENTATION,
@@ -118,4 +142,4 @@ export const PORTAL_CONFIG: PortalConfig | null = parsePortalConfig({
   NEXT_PUBLIC_HL_PORTAL_ASSETS: process.env.NEXT_PUBLIC_HL_PORTAL_ASSETS,
   NEXT_PUBLIC_HL_PORTAL_TOKEN_ARTIFACT: process.env.NEXT_PUBLIC_HL_PORTAL_TOKEN_ARTIFACT,
   NEXT_PUBLIC_HL_PORTAL_DEPLOY_BLOCK: process.env.NEXT_PUBLIC_HL_PORTAL_DEPLOY_BLOCK,
-}, process.env.NEXT_PUBLIC_AZTEC_NETWORK === 'alpha' ? 'mainnet' : 'testnet');
+}, process.env.NEXT_PUBLIC_AZTEC_NETWORK === 'alpha' ? 'mainnet' : 'testnet'));

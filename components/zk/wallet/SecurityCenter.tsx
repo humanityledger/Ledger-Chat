@@ -16,6 +16,7 @@ import { currentValueMode, type ValueMode } from '@/lib/aztec/value-mode';
 import { Card, CardHead, INK, INK_2, INK_3, OK } from './WalletUI';
 import { usePasskeyRecords } from './PasskeyCard';
 import { useT } from '@/lib/i18n/client';
+import { oxideIsLive } from '@/lib/security/bn254';
 
 type Tone = 'ok' | 'warn' | 'neutral';
 
@@ -93,6 +94,16 @@ export function SecurityCenter({ address, alpha, linkedComputer }: { address: st
           title={t("Network fee")}
           value={t("Paid publicly")}
           detail="Your account pays each fee in Fee Juice, which the network can see. Private fee payment comes next."
+        />
+        <Row
+          tone="warn"
+          title={t("Proofs (BN254)")}
+          value={oxideIsLive() ? t("Proof + Oxide enclave") : t("Weakened")}
+          detail={
+            oxideIsLive()
+              ? "Aztec's proofs use BN254, which the Ethereum Foundation advised on 6 December 2026 to treat as insecure. Assets that Oxide supports also need its hardware enclave to agree. Details: ledgerchat.org/docs/bn254"
+              : "Aztec's proofs use BN254, which the Ethereum Foundation advised on 6 December 2026 to treat as insecure. Ledger Chat does not use Oxide, Aztec Labs' second check by a hardware enclave, yet. What it means for you: ledgerchat.org/docs/bn254"
+          }
         />
         <Row
           tone="warn"

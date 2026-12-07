@@ -25,7 +25,13 @@ export type PqStatus =
   /** Elliptic curves or RSA, open to harvest now, decrypt later. */
   | 'classical-harvestable'
   /** Elliptic-curve signatures or proofs: forgeable only once a quantum computer exists. */
-  | 'classical-forgery';
+  | 'classical-forgery'
+  /**
+   * Proofs over BN254 (7 Dec 2026). The Ethereum Foundation advised on 6 December 2026 that BN254 be
+   * treated as insecure, including against classical attackers: forgery may not need a quantum
+   * computer. What this means for each layer: lib/security/bn254.ts and /docs/bn254.
+   */
+  | 'classical-weakened';
 
 export type Owner = 'Ledger Chat' | 'Cloudflare' | 'XMTP' | 'Aztec' | 'Ethereum' | 'ZKPassport and browsers';
 
@@ -39,9 +45,14 @@ export interface PqLayer {
   today: string;
   /** How it was checked, so anyone can repeat it. */
   verified: string;
+  /**
+   * A second line of defence that exists for this layer, and whether Ledger Chat uses it. It may say
+   * that Ledger Chat uses it only when the registry records it as live (test/unit/security/bn254.test.ts).
+   */
+  mitigation?: string;
 }
 
-export const PQ_INVENTORY_DATE = '2026-12-03';
+export const PQ_INVENTORY_DATE = '2026-12-07';
 
 export const PQ_LAYERS: PqLayer[] = [
   {
@@ -88,11 +99,13 @@ export const PQ_LAYERS: PqLayer[] = [
     id: 'aztec-proofs',
     layer: 'Private payments: proofs, addresses and account keys',
     primitives: 'CHONK and UltraHonk over BN254, Grumpkin and Schnorr account keys',
-    status: 'classical-forgery',
+    status: 'classical-weakened',
     owner: 'Aztec',
     today:
-      'Proofs and account keys on Aztec rely on elliptic curves. Aztec plans to choose a post-quantum signature in March 2027, encryption in July 2027 and a proving system in November 2027, and to finish its migration by the end of 2030.',
-    verified: 'Aztec, Post-Quantum Aztec (15 October 2026).',
+      'Proofs and account keys on Aztec rely on elliptic curves, and its proofs are made over BN254. On 6 December 2026 the Ethereum Foundation advised that BN254 be treated as insecure, including against attackers without a quantum computer. Aztec plans to choose a post-quantum signature in March 2027, encryption in July 2027 and a proving system in November 2027, and to finish its migration by the end of 2030.',
+    verified: 'Aztec, Post-Quantum Aztec (15 October 2026). Ethereum Foundation, A security warning about the BN254 curve (6 December 2026).',
+    mitigation:
+      'Oxide, open-sourced by Aztec Labs on 6 December 2026, adds a second check by a hardware enclave for funds bridged through it: the proof and the enclave must both agree. Ledger Chat does not use it yet.',
   },
   {
     id: 'ethereum',
@@ -101,18 +114,18 @@ export const PQ_LAYERS: PqLayer[] = [
     status: 'classical-forgery',
     owner: 'Ethereum',
     today:
-      'Wallet signatures and Ethereum itself are classical. The Ethereum Foundation targets post-quantum protection of the core protocol by 2029.',
+      'Wallet signatures and Ethereum itself are classical. The Ethereum Foundation targets post-quantum protection of the core protocol by 2029. Its BN254 warning of 6 December 2026 states that Ethereum L1 is not at risk and that ETH and tokens in ordinary wallets need no action.',
     verified: 'The post-quantum roadmap on ethereum.org and pq.ethereum.org.',
   },
   {
     id: 'identity',
     layer: 'ZKPassport and passkeys',
     primitives: 'UltraHonk proofs over BN254, document chip signatures, WebAuthn P-256',
-    status: 'classical-forgery',
+    status: 'classical-weakened',
     owner: 'ZKPassport and browsers',
     today:
-      'A ZKPassport proof reveals nothing that a quantum computer could later decrypt, but a future attacker could forge one. Passkeys sign with P-256 and move to post-quantum keys when browsers and authenticators do.',
-    verified: 'ZKPassport proofs are UltraHonk over BN254; passkeys sign with P-256 under WebAuthn Level 3.',
+      'A ZKPassport proof reveals nothing that a quantum computer could later decrypt. Its proofs are made over BN254, which the Ethereum Foundation advised on 6 December 2026 to treat as insecure, including against attackers without a quantum computer: a forged proof could open a second verified account. Passkeys sign with P-256, which the warning does not concern, and move to post-quantum keys when browsers and authenticators do.',
+    verified: 'ZKPassport proofs are UltraHonk over BN254; passkeys sign with P-256 under WebAuthn Level 3. Ethereum Foundation, A security warning about the BN254 curve (6 December 2026).',
   },
   {
     id: 'server',
@@ -155,6 +168,17 @@ export const PQ_PHASES: PqPhase[] = [
       'Hybrid post-quantum key exchange verified on the connection to ledgerchat.org (X25519MLKEM768).',
       'X-Wing (ML-KEM-768 + X25519) confirmed in the XMTP version we ship, protecting the secrets of every conversation.',
       'Every public page, document and comment brought in line with this inventory. A test in CI refuses any claim that overstates our quantum protection.',
+    ],
+  },
+  {
+    id: 'bn254',
+    title: 'BN254 response',
+    when: 'From 6 December 2026',
+    state: 'in progress',
+    items: [
+      'The layers whose proofs rely on BN254 are marked as weakened in this inventory, and the BN254 notice explains, layer by layer, what the warning means for you.',
+      'Oxide, the open-source protection Aztec Labs published on 6 December 2026, is being studied for the private wallet. Ledger Chat does not use it yet, and the BN254 notice will say when that changes.',
+      'Verified accounts rely on ZKPassport proofs over BN254. New verifications are counted every day and can be paused during an incident; a way for every account to verify again is being prepared for when ZKPassport offers proofs that do not rely on BN254.',
     ],
   },
   {

@@ -23,6 +23,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-07",
+    title: "7 December 2026",
+    date: "2026-12-07",
+    changes: [
+      { kind: "security", text: "The Ethereum Foundation advised on 6 December 2026 that the BN254 curve be treated as insecure. A new [BN254 notice](/docs/bn254) explains, layer by layer, what it means for Ledger Chat: your messages never relied on BN254; private payments on Aztec and the ZKPassport proofs behind verified accounts do. The [post-quantum plan](/docs/post-quantum) now marks those proofs as weakened, and the notice says where we stand with Oxide, the protection Aztec Labs open-sourced the same day." },
+    ],
+  },
+  {
     id: "2026-12-04",
     title: "4 December 2026",
     date: "2026-12-04",
