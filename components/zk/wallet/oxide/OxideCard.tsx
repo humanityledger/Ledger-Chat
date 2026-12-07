@@ -19,13 +19,15 @@ import { hasConsented, recordConsent } from '@/lib/aztec/oxide/consent';
 import type { DepositEntry } from '@/lib/aztec/oxide/deposit';
 import type { JournalEntry } from '@/lib/aztec/oxide/journal';
 import { SendError, type SendStep } from '@/lib/aztec/oxide/send';
-import { CARD_TEXT, STEP_TEXT } from '@/lib/aztec/oxide/texts';
+import { CARD_TEXT, EXIT_TEXT, STEP_TEXT } from '@/lib/aztec/oxide/texts';
 import { OxideWallet } from '@/lib/aztec/oxide/wallet';
+import type { OxideExit } from '@/lib/aztec/oxide/withdraw';
 import { amountProblem, recipientProblem } from '@/components/zk/wallet/walletLogic';
 import { PublicFeeConsent } from '@/components/zk/wallet/PublicFeeConsent';
-import { AmountInput, Card, CardHead, Figure, KV, Notice, PrimaryButton, TextButton, shortHex } from '@/components/zk/wallet/WalletUI';
+import { AmountInput, Card, CardHead, Figure, KV, Notice, PrimaryButton, SecondaryButton, TextButton, shortHex } from '@/components/zk/wallet/WalletUI';
 import { OxideConsent } from './OxideConsent';
 import { OxideDeposit, OxideDepositButton } from './OxideDeposit';
+import { OxideExitForm, OxideExitList } from './OxideExit';
 import { OxideSecondCheck } from './OxideSecondCheck';
 import { OxideTxLink } from './OxideTxLink';
 
@@ -52,11 +54,13 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
   const [unread, setUnread] = useState(false);
   const [payments, setPayments] = useState<JournalEntry[]>([]);
   const [deposits, setDeposits] = useState<DepositEntry[]>([]);
+  const [exits, setExits] = useState<OxideExit[]>([]);
   const [adding, setAdding] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [amount, setAmount] = useState('');
   const [to, setTo] = useState('');
   const [consented, setConsented] = useState(true);
-  const [askConsent, setAskConsent] = useState<'send' | 'zero' | 'deposit' | null>(null);
+  const [askConsent, setAskConsent] = useState<'send' | 'zero' | 'deposit' | 'exit' | null>(null);
   const [askFee, setAskFee] = useState<'send' | 'zero' | null>(null);
   const [run, setRun] = useState<Run>(null);
   const [added, setAdded] = useState<string | null>(null);
@@ -67,7 +71,9 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
     // Deposits first: one that arrived is in the balance read after it.
     const [d] = await Promise.allSettled([oxide.deposits()]);
     const [b, p] = await Promise.allSettled([oxide.balance(), oxide.payments()]);
-    setUnread(b.status === 'rejected' || p.status === 'rejected' || d.status === 'rejected');
+    const [x] = await Promise.allSettled([oxide.exits()]);
+    setUnread([b, p, d, x].some((r) => r.status === 'rejected') || (x.status === 'fulfilled' && x.value.incomplete));
+    if (x.status === 'fulfilled') setExits(x.value.exits);
     if (d.status === 'fulfilled') setDeposits(d.value);
     if (b.status === 'fulfilled') setBalance(b.value);
     if (p.status === 'fulfilled') setPayments(p.value);
@@ -78,6 +84,7 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
     setBalance(null);
     setPayments([]);
     setDeposits([]);
+    setExits([]);
     void refresh();
   }, [refresh]);
 
@@ -89,6 +96,13 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
     const timer = setInterval(() => void refresh(), 20_000);
     return () => clearInterval(timer);
   }, [moving, refresh]);
+  // A withdrawal waits for Aztec's proof on Ethereum, which takes long: a slower look.
+  const proving = exits.some((x) => x.state === 'waiting');
+  useEffect(() => {
+    if (!proving) return;
+    const timer = setInterval(() => void refresh(), 120_000);
+    return () => clearInterval(timer);
+  }, [proving, refresh]);
 
   if (!oxide) return null;
   const { asset } = oxide;
@@ -117,8 +131,8 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
       void refresh();
     }
   };
-  const go = (what: 'send' | 'zero' | 'deposit') => (what === 'deposit' ? setAdding(true) : void send(what, false));
-  const start = (what: 'send' | 'zero' | 'deposit') => (consented ? go(what) : setAskConsent(what));
+  const go = (what: 'send' | 'zero' | 'deposit' | 'exit') => (what === 'deposit' ? setAdding(true) : what === 'exit' ? setLeaving(true) : void send(what, false));
+  const start = (what: 'send' | 'zero' | 'deposit' | 'exit') => (consented ? go(what) : setAskConsent(what));
 
   const failed = run && 'error' in run ? run.error : null;
   const enclave = failed instanceof SendError && failed.cause instanceof EnclaveError ? failed.cause : null;
@@ -150,6 +164,11 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
             ) : (
               <OxideDepositButton onClick={() => start('deposit')} disabled={busy} />
             )}
+            {balance && leaving ? (
+              <OxideExitForm oxide={oxide} balance={balance} hidden={hidden} disabled={busy || onItsWay} onDone={refresh} onClose={() => setLeaving(false)} />
+            ) : balance ? (
+              <SecondaryButton onClick={() => start('exit')} disabled={busy}>{t(EXIT_TEXT.open)}</SecondaryButton>
+            ) : null}
             {!!balance && (
               <AmountInput value={amount} onChange={setAmount} symbol={asset.symbol} decimals={asset.decimals} availableLabel={t('Available')} available={hidden ? '••••' : text(balance)} onMax={() => setAmount(formatUnits(balance, asset.decimals, asset.decimals).replace(/,/g, ''))} invalid={amountErr ? t(amountErr) : null} />
             )}
@@ -196,13 +215,14 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
           </>
         )}
 
+        {exits.length > 0 && <OxideExitList oxide={oxide} exits={exits} hidden={hidden} disabled={busy} onDone={refresh} />}
         {payments.length > 0 && (
           <div>
             <p className="text-[14px] font-medium text-[#5b606b]">{t(CARD_TEXT.recent)}</p>
             <ul>
               {payments.slice(0, 5).map((p) => (
                 <li key={p.id}>
-                  <KV k={p.to ? shortHex(p.to) : asset.symbol} hint={t(stateText(p))} v={<Figure text={text(p.parts.reduce((a, x) => a + BigInt(x), 0n))} hidden={hidden} />} />
+                  <KV k={p.exit ? t(EXIT_TEXT.exitPayment) : p.to ? shortHex(p.to) : asset.symbol} hint={t(stateText(p))} v={<Figure text={text(p.parts.reduce((a, x) => a + BigInt(x), 0n))} hidden={hidden} />} />
                   {(p.state === 'sent' || p.state === 'mined') && <OxideTxLink hash={p.txHash} href={p.txHash && explorerTxUrl(p.txHash)} />}
                 </li>
               ))}

@@ -1,6 +1,6 @@
 /**
- * lib/aztec/oxide/wallet.ts — Oxide for the open private wallet: balance, sending, and what is still on its
- * way. lib/aztec/wallet/client.ts hands over what it needs (OxideHost) only when lib/aztec/oxide/flag.ts
+ * lib/aztec/oxide/wallet.ts — Oxide for the open private wallet: balance, sending, deposits, withdrawals, and what is
+ * still on its way. lib/aztec/wallet/client.ts hands over what it needs (OxideHost) only when lib/aztec/oxide/flag.ts
  * allows Oxide, and only the keys that a spend needs.
  */
 import type { PublicClient } from 'viem';
@@ -11,12 +11,13 @@ import { depositStore, findDeposits, isOpen, runOxideDeposit, SENT_MS, storeDepo
 import { connectEnclave } from './enclave';
 import { httpFleet } from './fleet';
 import { isCommitted, storageJournal, type JournalEntry, type JournalStore } from './journal';
-import { createOxidePipeline, type SpendKeys } from './pipeline';
+import { createOxidePipeline, type ExitOrder, type SpendKeys } from './pipeline';
 import type { OxideAsset, OxidePins } from './pins';
 import { runOxideSend, settleCommitted, type SendOutcome, type SendStep } from './send';
 import { planTransfers } from './split';
 import { oxideBalance, registerOxideToken } from './token';
 import { PENDING_MESSAGE } from './wallet-messages';
+import { EXIT_MESSAGES, exitFee, exitOrder, findExits, finishExit, type ExitStep, type OxideExit } from './withdraw';
 
 /** What the open wallet lends to Oxide. */
 export interface OxideHost {
@@ -33,6 +34,8 @@ export interface OxideHost {
   privateFeesOffered: boolean;
   /** The node is still the network the wallet opened on, and new value is allowed (exits-only mode). */
   assertCanSend: () => Promise<void>;
+  /** The same, without asking whether new value is allowed: the way out stays open in exits-only mode. */
+  assertCanExit: () => Promise<void>;
   /** Checks a recipient's address and returns it; throws in words. */
   validAddress: (value: string) => Promise<any>;
   /** The person's own limits (receive-only, per payment); null when the payment is within them. */
@@ -175,6 +178,45 @@ export class OxideWallet {
     const to = await host.validAddress(req.to);
     if (to.equals(host.me)) throw new Error('That is your own address.');
     await host.assertCanSend();
+    return this.run(req, parts, to, { to: to.toString(), symbol: asset.symbol });
+  }
+
+  /* ── Withdrawals to Ethereum (withdraw.ts) ── */
+
+  /** What Oxide takes from each withdrawal, in base units, read from its contract. */
+  exitFee(): Promise<bigint> {
+    return exitFee(this.l1 as unknown as DepositL1, this.asset);
+  }
+
+  /** The first step: spends the amount on Aztec for an Ethereum address. The last one is `finishExit`, when Ethereum has the proof. */
+  async exit(req: OxidePaymentRequest): Promise<SendOutcome> {
+    const { host, asset } = this;
+    const units = parseUnits(req.amount, asset.decimals);
+    const limit = host.limitProblem(asset.symbol, asset.decimals, units);
+    if (limit) throw new Error(limit);
+    const order = await exitOrder(asset, req.to);
+    await host.assertCanExit();
+    await exitFee(this.l1 as unknown as DepositL1, asset, units);
+    if (units > asset.maxNoteAmount) throw new Error(EXIT_MESSAGES.cap);
+    return this.run(req, [units], host.me, { to: req.to, symbol: asset.symbol, exit: true }, order);
+  }
+
+  /** This account's withdrawals, from Aztec and Ethereum alone: any device that opens the account finds them. */
+  async exits(): Promise<{ exits: OxideExit[]; incomplete: boolean }> {
+    const { host, asset } = this;
+    return findExits({ l1: this.l1 as unknown as DepositL1, node: host.node, wallet: host.wallet, me: host.me, asset, pins: host.pins, contract: await this.token() });
+  }
+
+  /** The last step, paid with the gas of any Ethereum wallet. The money goes to the address fixed in the first step. */
+  async finishExit(exit: OxideExit, wallet: DepositWallet, onStep?: (s: ExitStep, l1TxHash?: string) => void): Promise<`0x${string}`> {
+    const { host, asset } = this;
+    await host.assertCanExit();
+    const fleet = httpFleet(host.pins.enclaveUrl);
+    return finishExit({ l1: this.l1 as unknown as DepositL1, node: host.node, asset, pins: host.pins, fleet, wallet, onStep, connect: () => connectEnclave({ pins: host.pins, fleet, chain: viemChainReads(this.l1) }) }, exit);
+  }
+
+  private async run(req: Omit<OxidePaymentRequest, 'amount'>, parts: bigint[], to: any, about: Pick<JournalEntry, 'to' | 'symbol' | 'exit'>, order?: ExitOrder): Promise<SendOutcome> {
+    const { host, asset } = this;
     // Oxide payments pay their fee from this account's own Fee Juice, in public.
     if (feeFallbackDecision({ privateFeesOffered: host.privateFeesOffered, privateFeeReady: false, publicFeePayerConfirmed: req.publicFeePayerConfirmed === true }) === 'stop') {
       throw new PrivateFeeUnavailableError('Oxide payments pay their fee from your own Fee Juice');
@@ -190,9 +232,10 @@ export class OxideWallet {
           feeBalance: host.feeBalance,
         },
         to,
+        order,
       );
       const id = `ox-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
-      return runOxideSend(id, parts, pipeline, this.journal, Date.now, req.onStep, { to: to.toString(), symbol: asset.symbol });
+      return runOxideSend(id, parts, pipeline, this.journal, Date.now, req.onStep, about);
     });
   }
 }

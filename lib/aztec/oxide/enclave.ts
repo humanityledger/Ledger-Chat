@@ -156,8 +156,9 @@ export function signRequestJson(req: Pick<SignRequest, 'operationJson' | 'commit
   return `{"method":"signTokenOperation","params":${req.operationJson},"link":${JSON.stringify({ l1Portal, l2Token, teeRegistry })}}`;
 }
 
-export async function enclaveSign(enclave: PinnedEnclave, fleet: Fleet, req: SignRequest, timeoutMs = 180_000): Promise<SignAnswer> {
-  const sealed = await sealRequest(enclave.encKey, utf8(signRequestJson(req)));
+/** One request sealed to the enclave we checked, and its own verdict. What it answers is for the caller to check. */
+export async function enclaveCall(enclave: PinnedEnclave, fleet: Fleet, requestJson: string, timeoutMs = 180_000): Promise<unknown> {
+  const sealed = await sealRequest(enclave.encKey, utf8(requestJson));
   let sealedAnswer: Uint8Array;
   try {
     sealedAnswer = await withTimeout(fleet.call(enclave.tee, sealed.wire), timeoutMs);
@@ -172,10 +173,15 @@ export async function enclaveSign(enclave: PinnedEnclave, fleet: Fleet, req: Sig
   }
   // Sealed, so this really is the enclave's verdict and not the host's.
   if (env?.ok === false) throw new EnclaveError('refused', typeof env.error === 'string' ? env.error.slice(0, 500) : undefined);
+  if (env?.ok !== true) throw new EnclaveError('answer', 'The answer says neither yes nor no.');
+  return env.result;
+}
+
+export async function enclaveSign(enclave: PinnedEnclave, fleet: Fleet, req: SignRequest, timeoutMs?: number): Promise<SignAnswer> {
+  const result = await enclaveCall(enclave, fleet, signRequestJson(req), timeoutMs);
   let answer: SignAnswer;
   try {
-    if (env?.ok !== true) throw new OperationError('The answer says neither yes nor no.');
-    answer = parseSignAnswer(env.result);
+    answer = parseSignAnswer(result);
   } catch (e) {
     throw new EnclaveError('answer', (e as Error)?.message);
   }

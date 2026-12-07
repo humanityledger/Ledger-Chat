@@ -18,6 +18,8 @@ export interface OxideAsset {
   underlying: `0x${string}`;
   l1Portal: `0x${string}`;
   l2Token: `0x${string}`;
+  /** Oxide's PlainWithdrawalExecutor for this portal: it pays a withdrawal to a person's address, less its own fee. */
+  withdrawalExecutor: `0x${string}`;
   decimals: number;
   /** Largest amount one note may carry, in base units. */
   maxNoteAmount: bigint;
@@ -44,10 +46,10 @@ function asset(a: unknown): OxideAsset | null {
   if (typeof x.symbol !== 'string' || !/^[A-Z0-9]{2,12}$/.test(x.symbol)) return null;
   if (typeof x.name !== 'string' || !/^[\x20-\x7e]{1,31}$/.test(x.name)) return null;
   if (typeof x.label !== 'string' || !/Oxide/.test(x.label) || /Ledger Chat/i.test(x.label)) return null;
-  if (!addr20(x.underlying) || !addr20(x.l1Portal) || !field32(x.l2Token)) return null;
+  if (!addr20(x.underlying) || !addr20(x.l1Portal) || !field32(x.l2Token) || !addr20(x.withdrawalExecutor)) return null;
   if (!Number.isInteger(x.decimals) || (x.decimals as number) < 0 || (x.decimals as number) > 36) return null;
   if (typeof x.maxNoteAmount !== 'string' || !/^[1-9]\d{0,77}$/.test(x.maxNoteAmount)) return null;
-  return { symbol: x.symbol, name: x.name, label: x.label, underlying: x.underlying, l1Portal: x.l1Portal, l2Token: x.l2Token, decimals: x.decimals as number, maxNoteAmount: BigInt(x.maxNoteAmount) };
+  return { symbol: x.symbol, name: x.name, label: x.label, underlying: x.underlying, l1Portal: x.l1Portal, l2Token: x.l2Token, withdrawalExecutor: x.withdrawalExecutor, decimals: x.decimals as number, maxNoteAmount: BigInt(x.maxNoteAmount) };
 }
 
 export function oxidePins(reg: unknown = registry): OxidePins | null {

@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
-import { createPublicClient, encodeAbiParameters, http, keccak256, parseAbi, toHex } from 'viem';
+import { createPublicClient, decodeFunctionData, encodeAbiParameters, http, keccak256, parseAbi, recoverAddress, toHex } from 'viem';
 import { mainnet } from 'viem/chains';
 import { AZTEC_NETWORKS } from '@/lib/aztec/sequencer/networks';
 import { TEE_REGISTRY_ABI, viemChainReads } from '@/lib/aztec/oxide/chain';
@@ -16,7 +16,10 @@ import { DEPOSIT_GAS_BUDGET, PORTAL_ABI, assertPortal, depositCommitment, deposi
 import { connectEnclave } from '@/lib/aztec/oxide/enclave';
 import { TEE_HEADER, frame, httpFleet } from '@/lib/aztec/oxide/fleet';
 import { oxidePins } from '@/lib/aztec/oxide/pins';
-import { zeroPayment } from '@/lib/aztec/oxide/zero-payment';
+import { zeroExit, zeroPayment } from '@/lib/aztec/oxide/zero-payment';
+import { EnclaveError, enclaveCall } from '@/lib/aztec/oxide/enclave';
+import { EXIT_ABI, exitDigest, exitEvidence, exitFee } from '@/lib/aztec/oxide/withdraw';
+import { portalDomain } from '@/lib/aztec/oxide/pipeline';
 
 const LIVE = process.env.OXIDE_LIVE === '1';
 const NODE_URL = process.env.AZTEC_MAINNET_NODE_URL || AZTEC_NETWORKS.mainnet.publicNodeRpc;
@@ -96,15 +99,75 @@ describe.skipIf(!LIVE)('Oxide, live', () => {
     expect(gas).toBeLessThan(DEPOSIT_GAS_BUDGET - 50_000n);
   }, 120_000);
 
+  it('the last step of a withdrawal, with one that Ethereum has already paid: our evidence is right and the enclave reads it', async () => {
+    const fee = await exitFee(l1 as any, asset, 10n ** 18n);
+    const { createAztecNodeClient } = await import('@aztec-labs/aztec.js/node');
+    const node: any = createAztecNodeClient(NODE_URL, { maxBatchSize: 3 });
+    const event = parseAbi(['event WithdrawalOrRefund(uint8 indexed flow, bytes32 indexed nullifier, address indexed executor, uint256 executionAmount)'])[0];
+    // A recent public withdrawal that went straight to the portal. Nothing about its owner is kept in the report.
+    let args: any;
+    for (let to = await l1.getBlockNumber(), i = 0; !args && i < 60; i++, to -= 1000n) {
+      for (const log of (await l1.getLogs({ address: asset.l1Portal, event, args: { flow: 0 }, fromBlock: to - 999n, toBlock: to })).reverse()) {
+        const tx = await l1.getTransaction({ hash: log.transactionHash });
+        if (tx.to?.toLowerCase() !== asset.l1Portal.toLowerCase()) continue;
+        try { args = decodeFunctionData({ abi: EXIT_ABI, data: tx.input }).args?.[0]; break; } catch { /* another function */ }
+      }
+    }
+    expect(args, 'no recent withdrawal to compare with').toBeTruthy();
+    const [{ computeWithdrawMessageHash, computeWithdrawalId }, { ZERO_K1_NOTE_SIGNATURE }, { Fr }, { EthAddress }] = await Promise.all([
+      import('@/vendor/oxide/oxide-lib/hash'), import('@/vendor/oxide/oxide-lib/types'), import('@aztec-labs/aztec.js/fields'), import('@aztec-labs/foundation/eth-address'),
+    ]);
+    const c = args.content;
+    const messageHash = computeWithdrawMessageHash(await portalDomain(asset, pins), { executor: EthAddress.fromString(c.executor), userPayloadHash: Fr.fromHexString(c.userPayloadHash), amount: c.amount, proverTip: c.proverTip, randomness: new Fr(c.randomness) });
+    // The Aztec transaction that started it: the one in that epoch that sent this message.
+    let started: any;
+    for (const cp of await node.getCheckpointsData({ epoch: Number(args.epochNumber) })) {
+      for (let n = Number(cp.startBlock); !started && n < Number(cp.startBlock) + cp.blockCount; n++) {
+        const block = await node.getBlock(n, { includeTransactions: true });
+        for (const effect of block?.body?.txEffects ?? []) {
+          const at = effect.l2ToL1Msgs.findIndex((m: any) => m.equals(messageHash));
+          if (at >= 0) started = { txHash: effect.txHash, messageIndexInTx: at };
+        }
+      }
+      if (started) break;
+    }
+    expect(started, 'the Aztec transaction of that withdrawal').toBeTruthy();
+    const e = await exitEvidence({ node, asset, pins }, { ...started, messageHash, finalizationData: { withdrawalSignature: ZERO_K1_NOTE_SIGNATURE } });
+    const id = computeWithdrawalId(started.txHash, messageHash).toString() as `0x${string}`;
+    expect(id).toBe(args.withdrawalId);
+    expect([e.epochNumber, e.leafIndex]).toEqual([args.epochNumber, args.leafIndex]);
+    // The signature that Ethereum accepted, over the digest we compute, is of an enclave in the registry.
+    const rollup = await l1.readContract({ address: asset.l1Portal, abi: parseAbi(['function ROLLUP() view returns (address)']), functionName: 'ROLLUP' });
+    const archiveAt = (n: bigint) => l1.readContract({ address: rollup, abi: parseAbi(['function archiveAt(uint256) view returns (bytes32)']), functionName: 'archiveAt', args: [n] });
+    expect(await archiveAt(e.checkpointNumber)).toBe(e.archiveRoot);
+    const signer = await recoverAddress({ hash: exitDigest({ teeRegistry: pins.teeRegistry, archiveRoot: await archiveAt(args.checkpointNumber), id, messageHash: messageHash.toString() as `0x${string}` }), signature: args.teeSignature });
+    expect(await l1.readContract({ address: pins.teeRegistry, abi: TEE_REGISTRY_ABI, functionName: 'isTeeRegistered', args: [signer] })).toBe(true);
+    // A live enclave reads our request and gets as far as the owner's signature, which is the one thing we do not have here.
+    const fleet = httpFleet(pins.enclaveUrl);
+    const refused = await enclaveCall(await connectEnclave({ pins, fleet, chain: viemChainReads(l1) }), fleet, e.requestJson).then(() => null, (x) => x as EnclaveError);
+    report.exit = { feeDai: Number(fee) / 1e18, epoch: e.epochNumber, checkpoint: e.checkpointNumber, requestBytes: e.requestJson.length, enclaveSaid: refused?.detail ?? null };
+    save();
+    expect(refused?.reason).toBe('refused');
+    expect(refused?.detail).toMatch(/Signature verification failed for withdrawal/);
+  }, 600_000);
+
   it('a payment of zero: simulated, signed by a live enclave, rehearsed, proved and accepted as valid', async () => {
     const [{ EmbeddedWallet }, { createAztecNodeClient }] = await Promise.all([import('@aztec-labs/wallets/embedded'), import('@aztec-labs/aztec.js/node')]);
     const node: any = createAztecNodeClient(NODE_URL, { maxBatchSize: 3 });
     const wallet = await EmbeddedWallet.create(node, { ephemeral: true, pxe: { proverEnabled: true } });
-    const { report: r } = await zeroPayment({ wallet, node, l1, pins }, (x) => { report.zeroPayment = x; save(); });
+    const { report: r, ctx } = await zeroPayment({ wallet, node, l1, pins }, (x) => { report.zeroPayment = x; save(); });
     expect(r.balance).toBe('0');
     // The pipeline has verified both signatures against the registered key and our own digests.
     expect([r.notes, r.signaturesVerified]).toEqual([2, 2]);
     expect(r.txHash).toMatch(/^0x[0-9a-f]{64}$/);
     expect(r.nodeVerdict?.result, JSON.stringify(r.nodeVerdict)).toBe('valid');
+
+    // The same with a withdrawal of zero: the message to Ethereum is signed too, and its recovery data is in the transaction.
+    const x = await zeroExit(ctx);
+    report.zeroExit = x;
+    save();
+    expect(x.signatures).toEqual([1, 1]);
+    expect(x.messages).toBe(1);
+    expect(x.nodeVerdict).toBe('valid');
   }, 1_500_000);
 });

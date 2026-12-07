@@ -119,6 +119,7 @@
           "underlying": "0x6b175474e89094c44da98b954eedeac495271d0f",
           "l1Portal": "0xCB99C58Fe81Ae6b2cB4835e46F7b703745879042",
           "l2Token": "0x11d2bed21a36289fd6f6a6af93a546b5be7115caf957f0f700f42d56e25fe0a3",
+          "withdrawalExecutor": "0x7c8c2147d1bb8b83e0a0501097372de170ee702a",
           "decimals": 18,
           "maxNoteAmount": "5166000000000000000000"
         }

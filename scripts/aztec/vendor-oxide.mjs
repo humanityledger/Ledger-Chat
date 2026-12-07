@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
  * scripts/aztec/vendor-oxide.mjs — copies into vendor/oxide the part of Oxide's official client that a
- * transfer needs, and the OxideToken artifact.
+ * transfer and a withdrawal need, and the OxideToken artifact.
  *
  *   node scripts/aztec/vendor-oxide.mjs <path to a zkmoney-public checkout>
  *   node scripts/aztec/vendor-oxide.mjs --check          # no checkout: the files equal VENDORED.json
  *
  * Source: github.com/aztec-labs-eng/zkmoney-public at COMMIT. Each file is copied as it is, with two
- * mechanical changes: import paths point inside vendor/oxide, and the cuts listed in CUTS (refunds,
- * withdrawals and the parts we have our own code for) are removed. vendor/oxide/VENDORED.json records the
+ * mechanical changes: import paths point inside vendor/oxide, and the cuts listed in CUTS (refunds
+ * and the parts we have our own code for) are removed. vendor/oxide/VENDORED.json records the
  * upstream path and SHA-256 of every file, and the SHA-256 of what we keep. Running it again on the same
  * commit must change nothing.
  */
@@ -24,18 +24,13 @@ const ARTIFACT_OUT = 'lib/aztec/artifacts/oxide-token-6.0.0.json';
 const SRC = 'vendor/oxide/yarn-project';
 
 const FILES = {
-  'oxide-client': ['archive_ref', 'capsules', 'chain_data_source', 'errors', 'node_read_memo', 'produce_tx_effects_hints', 'signer_registration', 'token_operations_collector', 'token_registration', 'types'],
-  'oxide-lib': ['da_extractors', 'hash', 'oxide_constants.gen', 'token_immutables', 'tx_effect_hint', 'types'],
+  'oxide-client': ['archive_ref', 'capsules', 'chain_data_source', 'errors', 'node_read_memo', 'produce_tx_effects_hints', 'signer_registration', 'token_operations_collector', 'token_registration', 'types', 'withdrawal_in_tx', 'withdrawal_recovery'],
+  'oxide-lib': ['content_hash', 'da_extractors', 'field_bytes', 'hash', 'oxide_constants.gen', 'token_immutables', 'tx_effect_hint', 'types', 'withdrawal_finalization_data', 'withdrawal_recovery_data'],
   'oxide-lib-tee': ['account_address', 'content_hash', 'da_extractors', 'deposit_message_hashing', 'grumpkin_schnorr_signature', 'hash', 'migration_signature', 'oxide_constants.gen', 'recipient_commitment', 'tx_effect_hint', 'types'],
 };
 
 /** What is removed, and why. `from` must occur exactly once; everything up to and including `to` goes, and `put` takes its place. */
 const CUTS = {
-  'oxide-client/capsules': [
-    { why: 'withdrawals are not offered', from: "import { type WithdrawalRecoveryData, chunkRecoveryData }", to: "withdrawal_recovery_data.js';\n" },
-    { why: 'withdrawals are not offered', from: 'const RECOVERY_CHUNKS_CAPSULE_SLOT', to: ';\n' },
-    { why: 'withdrawals are not offered', from: "/**\n * Builds the capsules of the recovery chunks", to: 'new Capsule(contractAddress, baseSlot.add(new Fr(1 + i)), element)),\n  ];\n}\n\n' },
-  ],
   'oxide-client/token_registration': [
     { why: 'we never publish the token', from: "import { BatchCall, Contract } from", to: "contracts';\n", put: "import { Contract } from '@aztec-labs/aztec.js/contracts';\n" },
     { why: 'Ethereum side: the values are pinned instead', from: "import type { OxidePortalContract }", to: "l1-contracts';\n" },

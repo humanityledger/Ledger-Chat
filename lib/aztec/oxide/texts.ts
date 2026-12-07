@@ -7,6 +7,7 @@ import { DEPOSIT_MESSAGES, type DepositStep } from './deposit';
 import { ENCLAVE_MESSAGES } from './enclave';
 import type { SendStep } from './send';
 import { PENDING_MESSAGE } from './wallet-messages';
+import { EXIT_MESSAGES, type ExitStep } from './withdraw';
 
 export const STEP_TEXT: Record<SendStep, string> = {
   simulate: 'Preparing the payment…',
@@ -46,7 +47,7 @@ export const CARD_TEXT = {
   confirmed: 'Confirmed',
   notSent: 'Not sent',
   notice: 'Early: use small amounts. No independent firm has audited this integration.',
-  pilot: 'Pilot: only a few test accounts see this. At most 5 DAI, and no way out to Ethereum from here yet.',
+  pilot: 'Pilot: only a few test accounts see this. At most 5 DAI. Moving money back to Ethereum is new here: try a small amount first.',
   zero: 'Send a test of 0 DAI',
   zeroHint: 'A real transaction to the recipient above, with no money in it. It costs only the network fee.',
 } as const;
@@ -61,7 +62,7 @@ export const DEPOSIT_TEXT = {
   to: 'To this private wallet',
   gas: 'Ethereum gas, at most about',
   gasHint: 'For both steps. You usually pay less.',
-  ack: 'I understand that the deposit is public on Ethereum (my address and the amount), that this is a test with at most 5 DAI, and that Ledger Chat cannot send this money back to Ethereum yet.',
+  ack: 'I understand that the deposit is public on Ethereum (my address and the amount), that this is a test with at most 5 DAI, and that moving it back to Ethereum takes two steps, a fee to Oxide and a working Oxide enclave.',
   button: 'Add to my private wallet',
   tooMuch: 'At most 5 DAI in total while this is a test',
   noDai: 'Your Ethereum wallet does not hold that much DAI',
@@ -81,7 +82,36 @@ export const DEPOSIT_STEP_TEXT: Record<DepositStep, string> = {
   depositing: 'Waiting for the deposit on Ethereum. Do not make another one…',
 };
 
+export const EXIT_TEXT = {
+  open: 'Move DAI to Ethereum',
+  intro: 'From this private wallet to your Ethereum wallet, in two steps. First a private payment on Aztec. Then, when Aztec has proved it on Ethereum, you finish it here with your Ethereum wallet. The wait can be an hour or more.',
+  to: 'To your Ethereum wallet',
+  fee: 'Fee taken by Oxide',
+  receive: 'You receive',
+  gasHint: 'The last step also costs Ethereum gas. Ledger Chat charges nothing.',
+  ack: 'I understand that the amount and my Ethereum address become public on Ethereum, that the first step cannot be undone, and that the last one needs a working Oxide enclave.',
+  button: 'Start the withdrawal',
+  small: 'The amount must be more than the fee',
+  started: 'The first step is sent. When Aztec has proved it on Ethereum, finish it here.',
+  list: 'Withdrawals to Ethereum',
+  waiting: "Waiting for Aztec's proof on Ethereum",
+  ready: 'Ready: one step left',
+  paid: 'Paid on Ethereum',
+  finish: 'Finish on Ethereum',
+  exitPayment: 'To Ethereum',
+} as const;
+
+export const EXIT_STEP_TEXT: Record<ExitStep, string> = {
+  prepare: 'Reading the proof from Aztec…',
+  sign: 'Second check by a hardware enclave…',
+  confirm: 'Confirm the last step in your Ethereum wallet…',
+  paying: 'Waiting for Ethereum to pay you…',
+};
+
 export const ALL_TEXTS: readonly string[] = [
+  ...Object.values(EXIT_TEXT),
+  ...Object.values(EXIT_STEP_TEXT),
+  ...Object.values(EXIT_MESSAGES),
   ...Object.values(STEP_TEXT),
   ...SEND_MESSAGES,
   ...Object.values(CARD_TEXT),

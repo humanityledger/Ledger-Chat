@@ -5,7 +5,7 @@
  * Two throwaway accounts, never deployed and never funded. One "pays" the other an amount of zero, which
  * Oxide's token allows: the wallet's own pipeline simulates it on Aztec, a live enclave signs its two notes,
  * the signed transaction is rehearsed and proved, and the node is asked whether the proved transaction is
- * valid (fee aside). It is never sent: there is no call to submit here.
+ * valid (fee aside). It is never sent: there is no call to submit here. `zeroExit` does the same with a withdrawal of zero.
  */
 import type { PublicClient } from 'viem';
 import { deriveAccountKeys } from '../wallet/keys';
@@ -16,6 +16,7 @@ import { httpFleet } from './fleet';
 import { createOxidePipeline, type PipelineContext } from './pipeline';
 import type { OxidePins } from './pins';
 import { oxideBalance, registerOxideToken } from './token';
+import { exitOrder } from './withdraw';
 
 export interface ZeroPaymentReport {
   ms: Record<string, number>;
@@ -90,4 +91,36 @@ export async function zeroPayment(
   report.nodeVerdict = { result: verdict.result, ...(verdict.reason ? { reason: verdict.reason } : {}) };
   onProgress(report);
   return { report, ctx };
+}
+
+export interface ZeroExitReport {
+  ms: number;
+  /** Signatures over the change note and over the message to Ethereum, checked against our own digests. */
+  signatures: [notes: number, withdrawals: number];
+  messages: number;
+  privateLogs: number;
+  txHash: string;
+  nodeVerdict: string;
+  submitted: false;
+}
+
+/** A withdrawal of zero for an address nobody has, up to the node's verdict. Ethereum would never pay it: zero is below the fee. */
+export async function zeroExit(ctx: PipelineContext): Promise<ZeroExitReport> {
+  const from = Date.now();
+  const recipient = `0x${bytesToHex(crypto.getRandomValues(new Uint8Array(20)))}`;
+  const p = createOxidePipeline(ctx, ctx.me, await exitOrder(ctx.asset, recipient));
+  const signed = await p.sign(await p.simulate([0n]));
+  const { proven, txHash } = await p.prove(signed, await p.rehearse(signed));
+  const tx = (proven as any).tx;
+  const verdict: any = await ctx.node.isValidTx(tx, { isSimulation: false, skipFeeEnforcement: true });
+  const data = tx.data.getNonEmptyL2ToL1Msgs?.() ?? [];
+  return {
+    ms: Date.now() - from,
+    signatures: [signed.answer.signatures.length, signed.answer.withdrawalSignatures.length],
+    messages: data.length,
+    privateLogs: tx.data.getNonEmptyPrivateLogs?.().length ?? 0,
+    txHash,
+    nodeVerdict: verdict.result + (verdict.reason ? `: ${JSON.stringify(verdict.reason)}` : ''),
+    submitted: false,
+  };
 }

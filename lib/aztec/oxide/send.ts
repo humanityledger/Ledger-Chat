@@ -66,7 +66,7 @@ export async function runOxideSend<Sim, Signed, Proven>(
   now: () => number = Date.now,
   onStep: (step: SendStep) => void = () => {},
   /** Kept with the journal entry, for the list the person sees. */
-  about: Pick<JournalEntry, 'to' | 'symbol'> = {},
+  about: Pick<JournalEntry, 'to' | 'symbol' | 'exit'> = {},
 ): Promise<SendOutcome> {
   if (running.has(id)) throw new SendError('This payment is already being sent.', 'journal');
   running.add(id);
@@ -84,7 +84,7 @@ async function run<Sim, Signed, Proven>(
   journal: JournalStore,
   now: () => number,
   onStep: (step: SendStep) => void,
-  about: Pick<JournalEntry, 'to' | 'symbol'>,
+  about: Pick<JournalEntry, 'to' | 'symbol' | 'exit'>,
 ): Promise<SendOutcome> {
   let existing: JournalEntry | null;
   try {

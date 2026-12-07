@@ -30,6 +30,8 @@ export interface JournalEntry {
   /** Who it pays and in which asset, for the list the person sees. On this device only. */
   to?: string;
   symbol?: string;
+  /** A withdrawal: `to` is an Ethereum address (withdraw.ts). */
+  exit?: true;
   txHash?: string;
   /** When "sending" was written: the expiry counts from here, whatever is updated later. */
   committedAt?: number;
