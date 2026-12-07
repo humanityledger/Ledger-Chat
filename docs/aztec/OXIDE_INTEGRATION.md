@@ -134,7 +134,12 @@ It does not show: spending notes, paying the fee, a transaction in a block, or a
 That run was in Node. The workflow's second job, "Oxide in Chromium", does the same in a browser with a
 production build: the private wallet's own storage, simulator and prover, the browser's own requests to the
 enclaves, and then the wallet's Oxide card with a balance read from Aztec (`components/chat/e2e/OxideHarness.tsx`,
-only in test builds). Its result is on the page of each run.
+only in test builds).
+
+[Run 47823975671](https://github.com/humanityledger/Ledger-Chat/actions/runs/47823975671) at `6f61e8a8`, 7 December
+2026, both jobs green. In Chromium: both notes signed by `0x04ffc6ad…625e` and checked on the page, proved in
+49.5 s on the CI machine without cross-origin isolation, `isValidTx` **valid** (fee check skipped), nothing sent, the
+card showing the balance of zero that it read. CORS: the enclaves allow any origin and our header.
 
 ### Values read on 7 December 2026 (verify again before use)
 
