@@ -1,5 +1,6 @@
 /**
- * lib/aztec/oxide/pipeline.ts — one Oxide transfer on Aztec, as the steps that send.ts runs in order.
+ * lib/aztec/oxide/pipeline.ts — one Oxide transfer, or one withdrawal (withdraw.ts), on Aztec, as the steps that send.ts
+ * runs in order.
  *
  *   simulate  the transfer with a random seed, to learn which notes it spends and creates;
  *   sign      an enclave we have checked signs exactly those notes (enclave.ts, operation.ts);
@@ -58,6 +59,12 @@ export class PipelineError extends Error {
   }
 }
 
+/** A withdrawal instead of a transfer: who Oxide's portal pays on Ethereum, and what it is told (withdraw.ts). */
+export interface ExitOrder {
+  executor: any;
+  userPayload: Buffer;
+}
+
 interface Simulated {
   to: any;
   amount: bigint;
@@ -113,6 +120,39 @@ export function assertIsThisPayment(
   }
 }
 
+/**
+ * The collected notes are exactly this withdrawal: one message to Ethereum with our executor, payload and amount, no tip,
+ * and everything else comes back to this account.
+ */
+export function assertIsThisExit(
+  c: { nullifiedNotes: { owner: any; amount: any }[]; createdNotes: { owner: any; amount: bigint }[]; withdrawals: any[]; deposits: { recipient: any; amount: bigint }[] },
+  me: any,
+  amount: bigint,
+  executor: any,
+  userPayloadHash: any,
+): void {
+  const w = c.withdrawals[0];
+  if (c.withdrawals.length !== 1 || !w.executor.equals(executor) || !w.userPayloadHash.equals(userPayloadHash) || w.amount !== amount || w.proverTip !== 0n) throw new PipelineError('The withdrawal is not the one that was asked for.');
+  if ([...c.nullifiedNotes, ...c.createdNotes].some((n) => !n.owner.equals(me)) || c.deposits.some((d) => !d.recipient.equals(me))) throw new PipelineError('The withdrawal would touch notes of another account.');
+  const spent = sum(c.nullifiedNotes.map((n) => BigInt(n.amount.toBigInt?.() ?? n.amount))) + sum(c.deposits.map((d) => d.amount));
+  if (spent !== amount + sum(c.createdNotes.map((n) => n.amount))) throw new PipelineError('The notes of the withdrawal do not add up.');
+}
+
+/** This token and its portal, as Oxide's own code names them. */
+export async function portalDomain(asset: OxideAsset, pins: Pick<OxidePins, 'teeRegistry' | 'l1ChainId' | 'rollupVersion'>): Promise<any> {
+  const [{ EthAddress }, { AztecAddress }] = await Promise.all([import('@aztec-labs/foundation/eth-address'), import('@aztec-labs/aztec.js/addresses')]);
+  return {
+    l1Portal: EthAddress.fromString(asset.l1Portal), l2Token: AztecAddress.fromStringUnsafe(asset.l2Token), teeRegistry: EthAddress.fromString(pins.teeRegistry),
+    l1ChainId: BigInt(pins.l1ChainId), rollupVersion: BigInt(pins.rollupVersion),
+  };
+}
+
+async function exitMessageHashes(withdrawals: any[], ctx: Pick<PipelineContext, 'asset' | 'pins'>): Promise<bigint[]> {
+  if (!withdrawals.length) return [];
+  const [{ computeWithdrawMessageHash }, domain] = await Promise.all([import('../../../vendor/oxide/oxide-lib/hash'), portalDomain(ctx.asset, ctx.pins)]);
+  return withdrawals.map((w) => computeWithdrawMessageHash(domain, w).toBigInt());
+}
+
 /** What the enclave must sign, computed here from the notes of our own simulation. */
 export async function commitmentsOf(collected: any, anchorHash: any, ctx: Pick<PipelineContext, 'asset' | 'pins' | 'keys' | 'contract'>): Promise<OperationCommitments> {
   const { computeNoteNullifier, computeSiloedNoteHash } = await import('../../../vendor/oxide/oxide-lib-tee/hash');
@@ -136,11 +176,11 @@ export async function commitmentsOf(collected: any, anchorHash: any, ctx: Pick<P
       ...depositNullifiers,
     ],
     siloedNoteHashes: await Promise.all(collected.createdNotes.map(async (n: any) => (await computeSiloedNoteHash({ ...n, l2Token: token })).toBigInt())),
-    withdrawalMessageHashes: [],
+    withdrawalMessageHashes: await exitMessageHashes(collected.withdrawals ?? [], ctx),
   };
 }
 
-async function readEffects(effects: any[], publicInputs: any, ctx: PipelineContext, to: any, amount: bigint) {
+async function readEffects(effects: any[], publicInputs: any, ctx: PipelineContext, to: any, amount: bigint, exit?: ExitOrder) {
   const { collectAccountingEffects } = await import('../../../vendor/oxide/oxide-client/token_operations_collector');
   const anchor = publicInputs.constants.anchorBlockHeader;
   const g = anchor.globalVariables;
@@ -148,7 +188,10 @@ async function readEffects(effects: any[], publicInputs: any, ctx: PipelineConte
     throw new PipelineError('The Aztec node follows another network.');
   }
   const collected = collectAccountingEffects(ctx.contract.address, effects);
-  assertIsThisPayment(collected, ctx.me, to, amount);
+  if (exit) {
+    const { getUserPayloadHash } = await import('../../../vendor/oxide/oxide-lib/content_hash');
+    assertIsThisExit(collected, ctx.me, amount, exit.executor, getUserPayloadHash(exit.userPayload));
+  } else assertIsThisPayment(collected, ctx.me, to, amount);
   const anchorHash = await anchor.hash();
   return { anchor, anchorHash, collected, commitments: await commitmentsOf(collected, anchorHash, ctx) };
 }
@@ -160,7 +203,22 @@ async function simulateHere(ctx: PipelineContext, payload: any) {
   return { result, feeOptions };
 }
 
-export function createOxidePipeline(ctx: PipelineContext, to: any): OxidePipeline<Simulated, Signed, Proven> {
+/**
+ * What a withdrawal writes for its owner, encrypted, on Aztec: all that its last step on Ethereum needs. Before the enclave
+ * signs, the randomness and the signature are zero; both have fixed widths, so nothing changes size afterwards.
+ */
+async function recoveryCapsules(ctx: PipelineContext, exit: ExitOrder, amount: bigint, signed?: { randomness: any; signature: any }): Promise<any[]> {
+  const [{ Fr }, caps, { ZERO_K1_NOTE_SIGNATURE }] = await Promise.all([
+    import('@aztec-labs/aztec.js/fields'),
+    import('../../../vendor/oxide/oxide-client/capsules'),
+    import('../../../vendor/oxide/oxide-lib/types'),
+  ]);
+  const finalizationData = { executor: exit.executor, amount, proverTip: 0n, randomness: signed?.randomness ?? Fr.ZERO, withdrawalSignature: signed?.signature ?? ZERO_K1_NOTE_SIGNATURE, userPayload: exit.userPayload };
+  return caps.buildRecoveryChunkCapsules(ctx.contract.address, [{ finalizationData, memo: Buffer.alloc(0) }]);
+}
+
+/** A transfer to `to` or, with `exit`, a withdrawal to Ethereum. */
+export function createOxidePipeline(ctx: PipelineContext, to: any, exit?: ExitOrder): OxidePipeline<Simulated, Signed, Proven> {
   return {
     async simulate(parts) {
       const [{ BatchCall }, { Fr }, caps] = await Promise.all([
@@ -169,12 +227,21 @@ export function createOxidePipeline(ctx: PipelineContext, to: any): OxidePipelin
         import('../../../vendor/oxide/oxide-client/capsules'),
       ]);
       const amount = sum(parts);
+      const seed = caps.buildSeedCapsule(ctx.contract.address);
+      if (exit) {
+        if (parts.length !== 1) throw new PipelineError('A withdrawal goes in one part.');
+        const { getUserPayloadHash } = await import('../../../vendor/oxide/oxide-lib/content_hash');
+        const calls = [ctx.contract.methods.withdraw(ctx.me, exit.executor, getUserPayloadHash(exit.userPayload), amount, 0n, Fr.ZERO)];
+        await ctx.wallet.pxe.sync();
+        const payload = await new BatchCall(ctx.wallet, calls).request({ capsules: [seed, ...(await recoveryCapsules(ctx, exit, amount))] });
+        const { result } = await simulateHere(ctx, payload);
+        return { to, amount, calls, seed, ...(await readEffects(result.offchainEffects, result.publicInputs, ctx, to, amount, exit)) };
+      }
       const transfer = ctx.contract.artifact.functions.find((f: any) => f.name === 'transfer');
       const metaLen = transfer?.parameters.find((p: any) => p.name === 'meta')?.type?.length;
       if (!Number.isInteger(metaLen)) throw new PipelineError('The token artifact has no transfer we know.');
       const meta = Array.from({ length: metaLen }, () => Fr.ZERO);
       const calls = parts.map((p) => ctx.contract.methods.transfer(ctx.me, to, p, meta, Fr.ZERO));
-      const seed = caps.buildSeedCapsule(ctx.contract.address);
       await ctx.wallet.pxe.sync();
       const payload = await new BatchCall(ctx.wallet, calls).request({ capsules: [seed] });
       const { result } = await simulateHere(ctx, payload);
@@ -213,20 +280,22 @@ export function createOxidePipeline(ctx: PipelineContext, to: any): OxidePipelin
       const answer = await enclaveSign(enclave, ctx.fleet, { operationJson: jsonStringify(operation), commitments: sim.commitments, hash: await foundationPoseidon2() });
 
       // The final transaction: the same calls and seed, the signatures, and publish_da with what was signed.
-      const signatures = answer.signatures.map((s) => {
+      const halves = (s: Uint8Array) => {
         const half = (i: number) => new Fr(BigInt(`0x${Buffer.from(s.subarray(i * 16, i * 16 + 16)).toString('hex')}`));
         return { rHi: half(0), rLo: half(1), sHi: half(2), sLo: half(3) };
-      });
+      };
+      const signatures = answer.signatures.map(halves);
+      const withdrawalSignatures = answer.withdrawalSignatures.map(halves);
       const fields = (xs: bigint[]) => xs.map((x) => new Fr(x));
       const publishDa = ctx.contract.methods.publish_da().with({
         capsules: caps.buildPublishDaCapsules(
           ctx.contract.address,
           {
             signatures,
-            withdrawalSignatures: [],
+            withdrawalSignatures,
             requiredNullifiers: fields(answer.requiredNullifiers),
             teeNotes: fields(answer.teeNotes),
-            withdrawalMessageHashes: [],
+            withdrawalMessageHashes: fields(answer.withdrawalMessageHashes),
             publicKey,
             registrationLeafIndex: enclave.registrationLeafIndex,
           },
@@ -234,7 +303,11 @@ export function createOxidePipeline(ctx: PipelineContext, to: any): OxidePipelin
         ),
       });
       const payload = await new BatchCall(ctx.wallet, [...sim.calls, publishDa]).request({
-        capsules: [sim.seed, caps.buildStrictModeCapsule(ctx.contract.address), ...(await caps.buildNoteSignatureCapsules(ctx.contract.address, sim.collected, signatures))],
+        capsules: [
+          sim.seed,
+          ...(exit ? await recoveryCapsules(ctx, exit, sim.amount, { randomness: sim.collected.withdrawals[0].randomness, signature: withdrawalSignatures[0] }) : []),
+          caps.buildStrictModeCapsule(ctx.contract.address), ...(await caps.buildNoteSignatureCapsules(ctx.contract.address, sim.collected, signatures)),
+        ],
       });
       return { sim, enclave, answer, payload };
     },
@@ -242,7 +315,7 @@ export function createOxidePipeline(ctx: PipelineContext, to: any): OxidePipelin
     async rehearse({ sim, payload }) {
       const { getGasLimits } = await import('@aztec-labs/wallet-sdk/base-wallet');
       const { result, feeOptions } = await simulateHere(ctx, payload);
-      const again = await readEffects(result.offchainEffects, result.publicInputs, ctx, sim.to, sim.amount);
+      const again = await readEffects(result.offchainEffects, result.publicInputs, ctx, sim.to, sim.amount, exit);
       if (!sameCommitments(again.commitments, sim.commitments)) throw new PipelineError('The payment changed after the enclave signed it.');
       const { gasLimits, teardownGasLimits } = getGasLimits(result.gasUsed, await ctx.wallet.getMaxTxGasLimits(), 0.25);
       const maxFeesPerGas = feeOptions.gasSettings.maxFeesPerGas;
@@ -256,7 +329,7 @@ export function createOxidePipeline(ctx: PipelineContext, to: any): OxidePipelin
       const feeOptions = await w.completeFeeOptions({ from: ctx.me, feePayer: payload.feePayer, gasSettings });
       const request = await w.createTxExecutionRequestFromPayloadAndFee(payload, ctx.me, feeOptions);
       const proven = await w.pxe.proveTx(request, { scopes: w.scopesFrom(ctx.me, []), senderForTags: w.senderForTagsFrom(ctx.me) });
-      const final = await readEffects(proven.getOffchainEffects(), proven.publicInputs, ctx, sim.to, sim.amount);
+      const final = await readEffects(proven.getOffchainEffects(), proven.publicInputs, ctx, sim.to, sim.amount, exit);
       if (!sameCommitments(final.commitments, sim.commitments)) throw new PipelineError('The proved payment is not the one the enclave signed.');
       const tx = await proven.toTx();
       return { proven: { tx }, txHash: tx.getTxHash().toString() };

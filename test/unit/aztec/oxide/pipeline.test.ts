@@ -18,9 +18,13 @@ import { BlockHeader, GlobalVariables } from '@aztec-labs/stdlib/tx';
 import { EnclaveError, type Fleet } from '@/lib/aztec/oxide/enclave';
 import { foundationPoseidon2, type OperationCommitments, type Poseidon2 } from '@/lib/aztec/oxide/operation';
 import { oxidePins } from '@/lib/aztec/oxide/pins';
-import { PXE_METHODS, PipelineError, WALLET_METHODS, assertIsThisPayment, createOxidePipeline, sameCommitments, type PipelineContext } from '@/lib/aztec/oxide/pipeline';
+import { PXE_METHODS, PipelineError, WALLET_METHODS, assertIsThisPayment, createOxidePipeline, portalDomain, sameCommitments, type ExitOrder, type PipelineContext } from '@/lib/aztec/oxide/pipeline';
 import { loadOxideTokenArtifact } from '@/lib/aztec/oxide/token';
 import { depositMessageHash } from '@/lib/aztec/oxide/deposit';
+import { exitOrder } from '@/lib/aztec/oxide/withdraw';
+import { assembleRecoveryData } from '@/vendor/oxide/oxide-lib/withdrawal_recovery_data';
+import { computeWithdrawMessageHash } from '@/vendor/oxide/oxide-lib/hash';
+import { getUserPayloadHash } from '@/vendor/oxide/oxide-lib/content_hash';
 import { ACCOUNTING_EFFECT_IDENTIFIER, DEPOSIT_EFFECT_TYPE, INSERTION_EFFECT_TYPE, WITHDRAWAL_EFFECT_TYPE } from '@/vendor/oxide/oxide-lib-tee/oxide_constants.gen';
 import { TokenOperationSchema } from '@/vendor/oxide/oxide-lib-tee/types';
 import { enclaveDouble, signAnswerJson } from './double';
@@ -44,7 +48,7 @@ beforeAll(async () => {
 }, 120_000);
 
 /** A wallet that simulates to given effects, per pass, and an enclave that signs what it is asked. */
-function setup(o: { effects?: any[][]; proved?: any[]; version?: number; registered?: boolean; leaf?: bigint; sign?: (c: OperationCommitments) => OperationCommitments } = {}) {
+function setup(o: { effects?: any[][]; proved?: any[]; version?: number; registered?: boolean; leaf?: bigint; sign?: (c: OperationCommitments) => OperationCommitments; exit?: ExitOrder } = {}) {
   const d = enclaveDouble();
   const log: string[] = [];
   const payloads: any[] = [];
@@ -78,8 +82,8 @@ function setup(o: { effects?: any[][]; proved?: any[]; version?: number; registe
     keys: { completeAddress, masterNullifierHidingKey: Fq.random() },
     connect: async () => d.pinned, feeBalance: async () => 5n,
   };
-  const p = createOxidePipeline(ctx, them);
-  const simulate = async () => { const s = await p.simulate([0n]); commitments = s.commitments; return s; };
+  const p = createOxidePipeline(ctx, them, o.exit);
+  const simulate = async (amount = 0n) => { const s = await p.simulate([amount]); commitments = s.commitments; return s; };
   return { p, simulate, log, payloads, asked: () => asked, commit: (c: OperationCommitments) => { commitments = c; } };
 }
 
@@ -119,6 +123,45 @@ describe('the steps', () => {
     // Seed, strict mode, one signature per note, and the four of publish_da.
     expect(last.capsules).toHaveLength(1 + 1 + 2 + 4);
     expect(last.capsules.map((c: any) => c.toString())).toContain(first.capsules[0].toString());
+  });
+});
+
+describe('a withdrawal', () => {
+  const recipient = `0x${'ab'.repeat(20)}`;
+  const effect = (order: ExitOrder, over: { amount?: bigint; tip?: bigint; payload?: Fr; randomness?: bigint } = {}) => ({
+    contractAddress: token,
+    data: [new Fr(ACCOUNTING_EFFECT_IDENTIFIER), new Fr(WITHDRAWAL_EFFECT_TYPE), order.executor.toField(), over.payload ?? getUserPayloadHash(order.userPayload), new Fr(over.amount ?? 0n), new Fr(over.tip ?? 0n), new Fr(over.randomness ?? 77n)],
+  });
+  it('asks the enclave for our message, and writes what the last step needs with its signature', async () => {
+    const exit = await exitOrder(asset, recipient);
+    const effects = [insertion(me, 0n, 11n), effect(exit)];
+    const s = setup({ exit, effects: [effects, effects], proved: effects });
+    const sim = await s.simulate();
+    const message = computeWithdrawMessageHash(await portalDomain(asset, pins), { executor: exit.executor, userPayloadHash: getUserPayloadHash(exit.userPayload), amount: 0n, proverTip: 0n, randomness: new Fr(77n) });
+    expect(sim.commitments.withdrawalMessageHashes).toEqual([message.toBigInt()]);
+    const signed = await s.p.sign(sim);
+    const asked = await TokenOperationSchema.parseAsync(s.asked().params);
+    expect(asked.withdrawals.map((w) => [w.executor.toString(), w.amount, w.proverTip])).toEqual([[asset.withdrawalExecutor, 0n, 0n]]);
+    const r = await s.p.rehearse(signed);
+    await s.p.prove(signed, r);
+    const [first, last] = s.payloads;
+    expect(first.calls.map((c: any) => c.name)).toEqual(['withdraw']);
+    expect(last.calls.map((c: any) => c.name)).toEqual(['withdraw', 'publish_da']);
+    // The recovery chunks of both passes: the same size, and the signed one opens to our order and the enclave's signature.
+    const chunks = (p: any) => p.capsules.filter((c: any) => c.data.length === 10).map((c: any) => c.data);
+    expect(chunks(first).length).toBe(chunks(last).length);
+    const [data] = assembleRecoveryData(chunks(last));
+    expect(data.finalizationData.userPayload.equals(exit.userPayload)).toBe(true);
+    expect(data.finalizationData.randomness.toBigInt()).toBe(77n);
+    const k = data.finalizationData.withdrawalSignature;
+    expect(Buffer.concat([k.rHi, k.rLo, k.sHi, k.sLo].map((f) => f.toBuffer().subarray(16))).equals(Buffer.from(signed.answer.withdrawalSignatures[0]))).toBe(true);
+  });
+  it('is refused when the simulation pays another address or amount, adds a tip, or takes from the change', async () => {
+    const exit = await exitOrder(asset, recipient);
+    const other = await exitOrder(asset, `0x${'cd'.repeat(20)}`);
+    for (const effects of [[insertion(me, 0n, 11n), effect(other)], [insertion(me, 0n, 11n), effect(exit, { amount: 1n })], [insertion(me, 0n, 11n), effect(exit, { tip: 1n })], [insertion(them, 0n, 11n), effect(exit)], [insertion(me, 0n, 11n)], [insertion(me, 0n, 11n), effect(exit), effect(exit, { randomness: 78n })]]) {
+      await expect(setup({ exit, effects: [effects, effects] }).simulate()).rejects.toBeInstanceOf(PipelineError);
+    }
   });
 });
 

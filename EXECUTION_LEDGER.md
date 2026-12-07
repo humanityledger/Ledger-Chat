@@ -12,6 +12,9 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 07-Dic-G (Claude, operator's request): withdrawals from Oxide to Ethereum | claude/oxide-exit
+  - lib/aztec/oxide/withdraw.ts, OxideExit.tsx, pipeline.ts (`ExitOrder`): two steps, found again from the chain on any device, only to the connected wallet, open in exits-only mode. New pin `withdrawalExecutor`. Pilot only, as the rest of the card.
+  - Evidence: see the pull request. Not done: a real withdrawal, an outside review.
 - [~] SESSION 07-Dic-F (Claude, operator's request): Oxide pilot, first operations and transaction links | claude/oxide-payment-links
   - #462 and #463 merged; NEXT_PUBLIC_OXIDE=pilot for the operator's two accounts. On 7 Dec 2026 the operator saw on screen: a transfer of 0, a deposit of 0.58 DAI arrived, 0.2 sent and confirmed, and 0.2 in the other account. Hashes not recorded yet, so `firstOperation` stays null.
   - The card links each payment (Aztecscan) and deposit (Etherscan); the deposit form empties after a deposit (it showed "does not hold that much DAI" beside a deposit that had arrived).

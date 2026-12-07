@@ -1986,6 +1986,10 @@ class PrivateWallet {
         await this.assertSameNetwork();
         await this.assertNodeStillPinned();
       },
+      assertCanExit: async () => {
+        await this.assertSameNetwork();
+        await this.assertNodeStillPinned();
+      },
       validAddress: (value) => this.validAddress(value),
       limitProblem: (symbol, decimals, units) => personalLimitProblem({ key: symbol, symbol, decimals }, units),
       feeBalance: async () => (await this.refreshFeeJuice()).balance,

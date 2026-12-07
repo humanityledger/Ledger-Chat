@@ -17,13 +17,17 @@ const address = (hex: string) => ({ toString: () => hex, equals: (o: any) => o.t
 const ME = address(`0x${'11'.repeat(32)}`);
 const THEM = `0x${'22'.repeat(32)}`;
 
+const PINNED = oxidePins()!.assets[0];
+const ETHEREUM: Record<string, unknown> = { PORTAL: PINNED.l1Portal, ASSET: PINNED.underlying, FEE: 10n ** 17n, $frozen: false, TX_AMOUNT_CAP: 5000n * 10n ** 18n };
+let readContract = async (a: any): Promise<any> => ETHEREUM[a.functionName];
+
 function setup(over: Partial<OxideHost> = {}, receipt: () => any = () => ({ isMined: () => false, isDropped: () => false, status: 'pending' })) {
   const data = new Map<string, string>();
   const storage = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
-  const made: { to: string; parts?: bigint[] }[] = [];
+  const made: { to: string; parts?: bigint[]; exit?: string }[] = [];
   const submit = vi.fn(async () => {});
-  const make = ((_ctx: unknown, to: any): OxidePipeline<any, any, any> => {
-    const m: { to: string; parts?: bigint[] } = { to: to.toString() };
+  const make = ((_ctx: unknown, to: any, order?: any): OxidePipeline<any, any, any> => {
+    const m: { to: string; parts?: bigint[]; exit?: string } = { to: to.toString(), ...(order ? { exit: order.userPayload.toString('hex') } : {}) };
     made.push(m);
     return {
       simulate: async (parts) => { m.parts = parts; return {}; }, sign: async () => ({}),
@@ -33,9 +37,9 @@ function setup(over: Partial<OxideHost> = {}, receipt: () => any = () => ({ isMi
   }) as any;
   const host: OxideHost = {
     wallet: {}, node: { getTxReceipt: async () => receipt() }, me: ME, keys: {} as any, pins: oxidePins()!, depositSalts: [1n, 2n], pilot: false, privateFeesOffered: false,
-    assertCanSend: async () => {}, validAddress: async (v) => address(v), limitProblem: () => null, feeBalance: async () => 1n, exclusive: (fn) => fn(), ...over,
+    assertCanSend: async () => {}, assertCanExit: async () => {}, validAddress: async (v) => address(v), limitProblem: () => null, feeBalance: async () => 1n, exclusive: (fn) => fn(), ...over,
   };
-  return { w: new OxideWallet(host, { readContract: async () => { throw new Error('unused'); } } as any, storage, make), made, submit, journal: storageJournal(storage, ME.toString()) };
+  return { w: new OxideWallet(host, { readContract } as any, storage, make), made, submit, journal: storageJournal(storage, ME.toString()) };
 }
 
 beforeEach(() => vi.mocked(registerOxideToken).mockReset().mockResolvedValue({} as any));
@@ -99,6 +103,28 @@ describe('OxideWallet', () => {
     expect((await s.w.sendZero({ to: THEM })).kind).toBe('sent');
     expect(s.made).toEqual([{ to: THEM, parts: [0n] }]);
     await expect(setup({ pilot: true, assertCanSend: async () => { throw new Error('exits only'); } }).w.sendZero({ to: THEM })).rejects.toThrow('exits only');
+  });
+  it('a withdrawal pays the Ethereum address it was given, in one part, also when no new value is allowed', async () => {
+    const to = `0x${'ab'.repeat(20)}`;
+    const s = setup({ assertCanSend: async () => { throw new Error('exits only'); } });
+    expect(await s.w.exit({ to, amount: '0.3' })).toEqual({ kind: 'sent', txHash: HASH });
+    expect(s.made).toEqual([{ to: ME.toString(), parts: [3n * 10n ** 17n], exit: 'ab'.repeat(20).padStart(64, '0') + '0'.repeat(64) }]);
+    expect(await s.journal.list()).toMatchObject([{ state: 'sent', to, symbol: 'OXDAI', exit: true }]);
+    await expect(s.w.exit({ to, amount: '0.3' })).rejects.toThrow(PENDING_MESSAGE);
+  });
+  it('a withdrawal that Ethereum could not pay is refused before Aztec sees it', async () => {
+    const s = setup();
+    for (const [to, amount] of [[`0x${'ab'.repeat(20)}`, '0.1'], [`0x${'ab'.repeat(20)}`, '5001'], [`0x${'0'.repeat(40)}`, '1'], [PINNED.l1Portal, '1'], [THEM, '1']]) {
+      await expect(s.w.exit({ to, amount }), `${to} ${amount}`).rejects.toThrow(/Nothing was moved\./);
+    }
+    for (const off of [{ $frozen: true }, { PORTAL: PINNED.underlying }, { ASSET: PINNED.l1Portal }]) {
+      const before = readContract;
+      const changed: Record<string, unknown> = { ...ETHEREUM, ...off };
+      readContract = async (a) => changed[a.functionName];
+      await expect(setup().w.exit({ to: `0x${'ab'.repeat(20)}`, amount: '1' })).rejects.toThrow(/Nothing was moved\./);
+      readContract = before;
+    }
+    expect(s.made).toEqual([]);
   });
   it('a token that could not be checked is checked again next time', async () => {
     const s = setup();

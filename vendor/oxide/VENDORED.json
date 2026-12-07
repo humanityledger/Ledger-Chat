@@ -13,12 +13,11 @@
     },
     {
       "path": "vendor/oxide/oxide-client/capsules.ts",
-      "sha256": "bdc4733934c9299dcdf103ea1995a42b47977294c8ba072f85fdad9ae76f300e",
+      "sha256": "f458433d773cf56ce68c2ad3dfa4580cf4a4bff89f466ad7295f54ebb9dcdab0",
       "upstream": "vendor/oxide/yarn-project/oxide-client/src/capsules.ts",
       "upstreamSha256": "4534a7b28f314df39d6956e09fb07f685322f08b28a6cf328705b28d65133c32",
       "changes": [
-        "import paths",
-        "withdrawals are not offered"
+        "import paths"
       ]
     },
     {
@@ -97,10 +96,46 @@
       ]
     },
     {
+      "path": "vendor/oxide/oxide-client/withdrawal_in_tx.ts",
+      "sha256": "b5cca1131908b49d844c9105ee384ebb45e76c7c6337f295c9a02babcf6102ae",
+      "upstream": "vendor/oxide/yarn-project/oxide-client/src/withdrawal_in_tx.ts",
+      "upstreamSha256": "90cd5f667c65d0ecdec49f16d3905decc30457328735cea0544e7a1bf53cdfd8",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-client/withdrawal_recovery.ts",
+      "sha256": "fbb60c370c8c114201b4ecb6260ba9483d83fb7ff13c3715ae7fda6f48c4a909",
+      "upstream": "vendor/oxide/yarn-project/oxide-client/src/withdrawal_recovery.ts",
+      "upstreamSha256": "2a63eed4f15883fa7956a98ce7123f866dc3d813c0990b3722427f32dc943d14",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-lib/content_hash.ts",
+      "sha256": "58e6817b80a5984937b07a51682be55a877c13bc6ff042a6adb8431bbca70da6",
+      "upstream": "vendor/oxide/yarn-project/oxide-lib/src/content_hash.ts",
+      "upstreamSha256": "73ace37ba48da2fadab29774bd75ba48ba72e8651703e37796eb4551fd64117c",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
       "path": "vendor/oxide/oxide-lib/da_extractors.ts",
       "sha256": "31880febf1b9dbcff87e9019ed620e8e885675e45da802eadd6cd94f738e2df6",
       "upstream": "vendor/oxide/yarn-project/oxide-lib/src/da_extractors.ts",
       "upstreamSha256": "2c1e7d55a14970ff1aa875ec4d7f77e7f1b5ea4b90be78842f04cbd15c700c50",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-lib/field_bytes.ts",
+      "sha256": "92eae700d68bacb5f747fe904592ba80b18a3a6c4eb3b9e55f2e872e4ea2fa18",
+      "upstream": "vendor/oxide/yarn-project/oxide-lib/src/field_bytes.ts",
+      "upstreamSha256": "c368be9cff4706c3e475a435e7a33cd04baa1188da3029aa170d7b1ca8728598",
       "changes": [
         "import paths"
       ]
@@ -146,6 +181,24 @@
       "sha256": "01f7ebb48688b0fc6f896f89d16fffb93ed2b0bfdede51fad316086b36ac898f",
       "upstream": "vendor/oxide/yarn-project/oxide-lib/src/types.ts",
       "upstreamSha256": "89542a39d3884c8dc05e4d498dce475521c0d56fc968e9b23dc48b7b9cdf4136",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-lib/withdrawal_finalization_data.ts",
+      "sha256": "87f2b5e0302f2ba857c75a1411a49bb94affc5edbf98a2fcd07902a04dac1ef6",
+      "upstream": "vendor/oxide/yarn-project/oxide-lib/src/withdrawal_finalization_data.ts",
+      "upstreamSha256": "23cb4b45fc541274bab04a7a90308bc8e23434100238051126660ada6314fd66",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-lib/withdrawal_recovery_data.ts",
+      "sha256": "239fa9e6c331d1df3fbd10af5203a5491dedcb5ba162c5835a20f5cd7ea25a8e",
+      "upstream": "vendor/oxide/yarn-project/oxide-lib/src/withdrawal_recovery_data.ts",
+      "upstreamSha256": "b75a80ec26e590085e9476e0d1326f0031fd17edc0bbcb839b2d6a24c411ee67",
       "changes": [
         "import paths"
       ]

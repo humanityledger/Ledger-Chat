@@ -8,7 +8,7 @@
 > `deployments/aztec-mainnet.json` → `oxide.stage` is `spike`, which opens it to the pilot only. What the app may say about Oxide is
 > generated from that entry (`lib/security/bn254.ts`, `/docs/bn254`).
 > Deposits from Ethereum go straight to Oxide's portal (`deposit.ts`, at most 5 DAI while this is a test).
-> Not included: withdrawals to Ethereum.
+> Withdrawals to Ethereum (`withdraw.ts`) are written and have not been used with real money yet (§10).
 > `NEXT_PUBLIC_OXIDE=pilot` opens all of it only to the accounts in `OXIDE_PILOT_ACCOUNTS` (server only).
 > The values below were read from the sources named next to them on 7 December 2026. Oxide is moving
 > fast: read them again before using any of them.
@@ -97,6 +97,7 @@ and `vendor/oxide/yarn-project/oxide-lib-tee/src/types.ts`; Oxide `docs/sdk/inde
 | `pipeline.ts` | One transfer on one block: simulate, enclave, rehearse, prove, submit. Stops if the notes are not exactly this payment or change after the enclave signed | Live, up to the node's "valid" (§5); `submit` only in tests |
 | `journal.ts`, `send.ts`, `split.ts` | One payment is never sent twice; nothing is proved before the second check | Adversarial tests |
 | `deposit.ts`, `OxideDeposit.tsx` | DAI from an Ethereum wallet into the portal. The portal is simulated first and its message must be the one our token looks for; exact approval; pinned values, freeze, limits and a live enclave checked before; salts from the wallet's signature, so another device finds the deposit | Oxide's Noir test values; the real portal, simulated (live check). No real deposit yet |
+| `withdraw.ts`, `OxideExit.tsx` | DAI back to the person's Ethereum wallet, in two steps (§10). The message, the payee, the fee and the enclave's signature are checked here before each step; withdrawals are found again from the chain alone | Oxide's TypeScript and Noir test values; the live check (§10). No real withdrawal yet |
 | `pilot.ts`, `/api/oxide/pilot` | Who sees Oxide in the pilot | Tests |
 | `zero-payment.ts` | The payment of zero of the live check, for tests only; it cannot send | — |
 | `wallet.ts`, `texts.ts`, `OxideCard.tsx` | Balance, sending and payments on their way, with the wallet's own rules (limits, one at a time, exits-only, public fee consent) | Tests; the screen has not been used with funds |
@@ -115,8 +116,7 @@ checks every signature, and that Aztec already knows the enclave's registration,
    first time that notes are spent, that the key of §2 is sent, and that `submit` runs for real.
 2. Answers B3 and B4 from Aztec Labs, and a review by someone outside (B8).
 3. A native speaker's review of the translations.
-4. Withdrawals to Ethereum inside the app. Until then, money put into Oxide here stays on Aztec, which is why a
-   deposit is limited to 5 DAI.
+4. A first real withdrawal to Ethereum (§10). Until it has worked, a deposit stays limited to 5 DAI.
 
 ## 5. Evidence
 
@@ -236,3 +236,31 @@ again, remove the variable and build. The card disappears for everyone, people w
 the money stays in their Aztec account, but Ledger Chat is then no way to reach it. Once anyone holds OXDAI
 here, prefer pausing new value on the server (`AZTEC_VALUE_MODE`, which stops every new Aztec payment, not only
 these) and keep the card.
+
+## 10. Withdrawals to Ethereum
+
+**Step 1, on Aztec.** A private transaction spends the amount, keeps the change in this account and sends one message to the
+portal: the executor, the hash of (recipient, tip), the amount and a random value. The enclave signs that message as it signs
+notes. The pipeline refuses it unless there is exactly one message, for our order, and the notes add up. The same
+transaction writes, encrypted to the account itself, all that step 2 needs (Oxide's `WithdrawalRecoveryChunk` event), so
+another device finds it.
+
+**The wait.** The portal only pays from blocks that Aztec has proved on Ethereum. We offer no tip to provers, so it takes as
+long as the network's normal proofs.
+
+**Step 2, on Ethereum.** Any wallet may send it and pays the gas. An enclave that passes our whole check signs that the message is in the
+proved chain. We accept only its own signature, over the digest the portal computes. The call is simulated first. The portal pays Oxide's
+`PlainWithdrawalExecutor` (pinned as `withdrawalExecutor`), which takes its fee (0.1 DAI, read from the contract each time)
+and sends the rest to the address of step 1. `$isWithdrawalSpent` makes a second payment impossible.
+
+**What can go wrong.** After step 1 the money depends on step 2: if Oxide had no live enclave with the approved code, it would wait.
+Frozen portals are refused before step 1. The recipient is the connected wallet, never a typed address. Withdrawals stay
+possible when Ledger Chat accepts no new value (exits-only mode).
+
+**What the live check shows** (`test/live/oxide-enclave.live.test.ts`): a withdrawal of zero is signed by a live enclave,
+proved and found valid by a node (not sent); and for a withdrawal of someone else that Ethereum has already paid, our code rebuilds
+the same id, epoch and leaf, the signature that Ethereum accepted is of a registered enclave over our digest, and a live enclave
+reads our request up to the owner's signature, which we do not have. It does not show a real withdrawal of ours.
+
+**First real one, for Stefan.** "Move DAI to Ethereum" with 0.2 DAI: 0.1 is Oxide's fee, 0.1 comes back. When the list says
+"Ready", "Finish on Ethereum".
