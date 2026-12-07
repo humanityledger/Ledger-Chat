@@ -29,8 +29,9 @@ describe('switched off', () => {
     expect([oxideMode('on'), oxideMode('pilot')]).toEqual(['on', 'pilot']);
     expect(fs.readFileSync('.env.example', 'utf8')).toMatch(/^NEXT_PUBLIC_OXIDE=$/m);
   });
-  it('the registry has Oxide as a pilot, disabled for everyone else and without a first operation', () => {
-    expect(oxideRecord()).toEqual({ enabled: false, stage: 'spike', firstOperation: null });
+  it('the registry has Oxide as a pilot, disabled for everyone else, with the first operation that Aztec mined', () => {
+    expect(oxideRecord()).toEqual({ enabled: false, stage: 'spike', firstOperation: { tx: '0x133648265c5b9ec280fb3716af42644a040ee526eee72e318ce806d6a146b25f', block: 82317 } });
+    // A recorded operation opens nothing and lets nobody say that Oxide is live.
     expect(oxideAvailability('on')).toEqual({ ok: false, reason: 'stage' });
     expect(oxideAvailability(undefined)).toEqual({ ok: false, reason: 'flag-off' });
     expect(oxideAvailability('pilot')).toMatchObject({ ok: true, pilot: true });

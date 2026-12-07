@@ -100,7 +100,7 @@
   "oxide": {
     "enabled": false,
     "stage": "spike",
-    "firstOperation": null,
+    "firstOperation": { "tx": "0x133648265c5b9ec280fb3716af42644a040ee526eee72e318ce806d6a146b25f", "block": 82317 },
     "$pinsComment": "Oxide values for lib/aztec/oxide/pins.ts (spike behind NEXT_PUBLIC_OXIDE, off). Read on readOn from the sources named; verifiedOnChain stays false until scripts/aztec/oxide-preflight.mjs reads them on Ethereum and Aztec and a person records the result. Nothing uses them while it is false.",
     "pins": {
       "readOn": "2026-12-07",

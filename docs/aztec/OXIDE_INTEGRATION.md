@@ -1,11 +1,8 @@
 # Oxide in the private wallet (F2, 7 December 2026)
 
-> **Status: integrated, tested, and switched off.** The private wallet can show an Oxide balance and send
-> DAI through Oxide (`lib/aztec/oxide/`, `components/zk/wallet/oxide/`). On 7 December 2026 a live Oxide
-> enclave signed an operation made by this code, the proof was made, and an Aztec Alpha node found the
-> transaction valid (§5). The amount was zero and **it was not sent: no payment has been made yet.**
-> It stays off until Stefan switches it on: `NEXT_PUBLIC_OXIDE` is empty and
-> `deployments/aztec-mainnet.json` → `oxide.stage` is `spike`, which opens it to the pilot only. What the app may say about Oxide is
+> **Status: a pilot for two accounts of our own.** On 7 December 2026 they used Oxide with real money: a transfer of 0, a deposit of
+> 0.58 DAI and a private payment of 0.2 DAI (§5). For everyone else it is off: `NEXT_PUBLIC_OXIDE=pilot` and
+> `deployments/aztec-mainnet.json` → `oxide.stage` is `spike`. What the app may say about Oxide is
 > generated from that entry (`lib/security/bn254.ts`, `/docs/bn254`).
 > Deposits from Ethereum go straight to Oxide's portal (`deposit.ts`, at most 5 DAI while this is a test).
 > Withdrawals to Ethereum (`withdraw.ts`) are written and have not been used with real money yet (§10).
@@ -84,7 +81,7 @@ and `vendor/oxide/yarn-project/oxide-lib-tee/src/types.ts`; Oxide `docs/sdk/inde
   that license"). Both files are kept. The Oxide repository itself has no top-level LICENSE at
   `e270827`; question B3 asks Aztec Labs to confirm it.
 
-### What is written (`lib/aztec/oxide/`, switched off)
+### What is written (`lib/aztec/oxide/`, pilot only)
 
 | File | What it does | Checked against |
 | --- | --- | --- |
@@ -94,13 +91,13 @@ and `vendor/oxide/yarn-project/oxide-lib-tee/src/types.ts`; Oxide `docs/sdk/inde
 | `operation.ts` | The message the enclave signs, per note and per withdrawal; every signature must verify | The digest that Oxide's TypeScript and Noir tests pin |
 | `enclave.ts`, `chain.ts`, `enclave-keys.ts` | Attestation → `PCR0_HASH()` → registered keys, then the signed answer | `TeeRegistry` ABI as verified on Etherscan |
 | `token.ts`, `token-class.ts` | The token's contract, balance | Its class and address, computed and equal to the pins |
-| `pipeline.ts` | One transfer on one block: simulate, enclave, rehearse, prove, submit. Stops if the notes are not exactly this payment or change after the enclave signed | Live, up to the node's "valid" (§5); `submit` only in tests |
+| `pipeline.ts` | One transfer on one block: simulate, enclave, rehearse, prove, submit. Stops if the notes are not exactly this payment or change after the enclave signed | Live (§5): two real transactions |
 | `journal.ts`, `send.ts`, `split.ts` | One payment is never sent twice; nothing is proved before the second check | Adversarial tests |
-| `deposit.ts`, `OxideDeposit.tsx` | DAI from an Ethereum wallet into the portal. The portal is simulated first and its message must be the one our token looks for; exact approval; pinned values, freeze, limits and a live enclave checked before; salts from the wallet's signature, so another device finds the deposit | Oxide's Noir test values; the real portal, simulated (live check). No real deposit yet |
+| `deposit.ts`, `OxideDeposit.tsx` | DAI from an Ethereum wallet into the portal. The portal is simulated first and its message must be the one our token looks for; exact approval; pinned values, freeze, limits and a live enclave checked before; salts from the wallet's signature, so another device finds the deposit | Oxide's Noir test values; the real portal, simulated (live check); one real deposit (§5) |
 | `withdraw.ts`, `OxideExit.tsx` | DAI back to the person's Ethereum wallet, in two steps (§10). The message, the payee, the fee and the enclave's signature are checked here before each step; withdrawals are found again from the chain alone | Oxide's TypeScript and Noir test values; the live check (§10). No real withdrawal yet |
 | `pilot.ts`, `/api/oxide/pilot` | Who sees Oxide in the pilot | Tests |
 | `zero-payment.ts` | The payment of zero of the live check, for tests only; it cannot send | — |
-| `wallet.ts`, `texts.ts`, `OxideCard.tsx` | Balance, sending and payments on their way, with the wallet's own rules (limits, one at a time, exits-only, public fee consent) | Tests; the screen has not been used with funds |
+| `wallet.ts`, `texts.ts`, `OxideCard.tsx` | Balance, sending and payments on their way, with the wallet's own rules (limits, one at a time, exits-only, public fee consent) | Tests; used with real funds in the pilot (§5) |
 | `pins.ts`, `flag.ts`, `consent.ts`, `receive.ts`, `components/zk/wallet/oxide/` | Pins, the closed gate, the consent text and the visible second check | Tests; es, ru, de and zh are machine translations, not reviewed by a native speaker |
 
 Two checks we add to what Oxide's client does in TypeScript: it trusts the registry and does not read the
@@ -112,8 +109,7 @@ checks every signature, and that Aztec already knows the enclave's registration,
 
 ### What is missing
 
-1. **A first real payment** (§9, step 2). It needs an account and funds from Stefan (BN-H4). It is the
-   first time that notes are spent, that the key of §2 is sent, and that `submit` runs for real.
+1. The exact enclave and release that signed the first payments were not written down; the wallet checked them at the time (§4).
 2. Answers B3 and B4 from Aztec Labs, and a review by someone outside (B8).
 3. A native speaker's review of the translations.
 4. A first real withdrawal to Ethereum (§10). Until it has worked, a deposit stays limited to 5 DAI.
@@ -145,6 +141,19 @@ only in test builds).
 2026, both jobs green. In Chromium: both notes signed by `0x04ffc6ad…625e` and checked on the page, proved in
 49.5 s on the CI machine without cross-origin isolation, `isValidTx` **valid** (fee check skipped), nothing sent, the
 card showing the balance of zero that it read. CORS: the enclaves allow any origin and our header.
+
+### The first real operations, 7 December 2026
+
+Made by Stefan in production, from the private wallet. Read afterwards on the public explorers.
+
+| What | Where | Result |
+| --- | --- | --- |
+| Transfer of 0 | [Aztec `0x2ff76e17…07ac`](https://aztecscan.xyz/tx-effects/0x2ff76e174df16c34064d6ce3eb67e885fad05590e2b267bc561a2c7c861607ac) | Mined in block 82,308 at 16:27:23 UTC, fee 1.887 AZTEC |
+| Deposit of 0.5821 DAI | Ethereum, at 16:32:59 UTC. The hash is not here because it names the person's address | Succeeded, 139,164 gas; in the private balance minutes later |
+| **Payment of 0.2 DAI**, spending that deposit | [Aztec `0x13364826…b25f`](https://aztecscan.xyz/tx-effects/0x133648265c5b9ec280fb3716af42644a040ee526eee72e318ce806d6a146b25f) | Mined in block 82,317 at 16:38:11 UTC, fee 1.526 AZTEC. The other account found 0.2 |
+
+An explorer shows that a private transaction was mined, not who paid whom or how much: the amounts above are what both accounts
+showed on screen. `oxide.firstOperation` is the payment. Not shown by any of this: a withdrawal to Ethereum (§10).
 
 ### Values read on 7 December 2026 (verify again before use)
 
