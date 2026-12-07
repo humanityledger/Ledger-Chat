@@ -8,6 +8,8 @@
  * valid (fee aside). It is never sent: there is no call to submit here.
  */
 import type { PublicClient } from 'viem';
+import { deriveAccountKeys } from '../wallet/keys';
+import { bytesToHex } from './bytes';
 import { viemChainReads } from './chain';
 import { connectEnclave } from './enclave';
 import { httpFleet } from './fleet';
@@ -52,9 +54,14 @@ export async function zeroPayment(
   if (Number(info.rollupVersion) !== pins.rollupVersion) throw new Error('This node is on another Aztec network.');
   report.nodeVersion = info.nodeVersion;
 
-  const secret = Fr.random();
-  const payer: any = await timed('accounts', () => wallet.createSchnorrInitializerlessAccount(secret, Fr.random(), Fq.random()));
-  const payee: any = await wallet.createSchnorrInitializerlessAccount(Fr.random(), Fr.random(), Fq.random());
+  // Each account's keys come from a signature, as in the private wallet; here it is random and thrown away.
+  const account = async () => {
+    const signature = `0x${bytesToHex(crypto.getRandomValues(new Uint8Array(65)))}`;
+    const k = await deriveAccountKeys(signature, Fr.MODULUS, Fq.MODULUS);
+    return { secret: new Fr(k.secret), manager: (await wallet.createSchnorrInitializerlessAccount(new Fr(k.secret), new Fr(k.salt), new Fq(k.signingKey))) as any };
+  };
+  const { secret, manager: payer } = await timed('accounts', account);
+  const { manager: payee } = await account();
   const contract = await timed('token', () => registerOxideToken(wallet, node, asset, pins));
   report.balance = (await timed('balance', () => oxideBalance(contract, payer.address))).toString();
 

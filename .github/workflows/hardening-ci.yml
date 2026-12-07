@@ -164,13 +164,17 @@ jobs:
           echo "Scanning for prohibited strings in production code paths..."
           FORBIDDEN_FOUND=0
 
+          # One line of Oxide's official client, vendored unchanged (vendor/oxide/VENDORED.json): the random seed
+          # of the notes it creates. Real randomness, not a simulated value. Any other line still blocks.
+          OXIDE_SEED='./vendor/oxide/oxide-client/capsules.ts:27:  return new Capsule(contractAddress, SEED_CAPSULE_SLOT, [Fr.random()]);'
+
           # Exclude: test files, docs, node_modules, .git, scripts/endurance (expected mock data)
           for pattern in "Fr\.random()" "simulatedNullifier" "simulatedCommitment" "mockWorkerProof" "UltraHonk-v1-proof-verified"; do
             MATCHES=$(grep -rn "$pattern" \
               --include="*.ts" --include="*.tsx" --include="*.js" --include="*.mjs" \
               --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=test \
               --exclude-dir=docs --exclude-dir=scripts \
-              . 2>/dev/null || true)
+              . 2>/dev/null | grep -vF "$OXIDE_SEED" || true)
             if [ -n "$MATCHES" ]; then
               echo "FORBIDDEN PATTERN '$pattern' found in production code:"
               echo "$MATCHES"
