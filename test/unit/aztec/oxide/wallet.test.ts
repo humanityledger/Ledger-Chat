@@ -3,10 +3,13 @@
  * payment starts while an earlier one may still be mined.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AztecAddress } from '@aztec-labs/aztec.js/addresses';
+import { Fr } from '@aztec-labs/aztec.js/fields';
 vi.mock('@/lib/aztec/oxide/token', () => ({ registerOxideToken: vi.fn(async () => ({})), oxideBalance: async () => 42n }));
 import { registerOxideToken } from '@/lib/aztec/oxide/token';
 import { isPrivateFeeUnavailable } from '@/lib/aztec/private-fees';
 import { TX_LIFETIME_MS, storageJournal } from '@/lib/aztec/oxide/journal';
+import { SENT_MS, depositStore } from '@/lib/aztec/oxide/deposit';
 import { oxidePins } from '@/lib/aztec/oxide/pins';
 import type { OxidePipeline } from '@/lib/aztec/oxide/send';
 import { OxideWallet, type OxideHost } from '@/lib/aztec/oxide/wallet';
@@ -39,7 +42,7 @@ function setup(over: Partial<OxideHost> = {}, receipt: () => any = () => ({ isMi
     wallet: {}, node: { getTxReceipt: async () => receipt() }, me: ME, keys: {} as any, pins: oxidePins()!, depositSalts: [1n, 2n], pilot: false, privateFeesOffered: false,
     assertCanSend: async () => {}, assertCanExit: async () => {}, validAddress: async (v) => address(v), limitProblem: () => null, feeBalance: async () => 1n, exclusive: (fn) => fn(), ...over,
   };
-  return { w: new OxideWallet(host, { readContract } as any, storage, make), made, submit, journal: storageJournal(storage, ME.toString()) };
+  return { w: new OxideWallet(host, { readContract } as any, storage, make), made, submit, journal: storageJournal(storage, ME.toString()), depositedOf: (account: string) => depositStore(storage, account) };
 }
 
 beforeEach(() => vi.mocked(registerOxideToken).mockReset().mockResolvedValue({} as any));
@@ -125,6 +128,13 @@ describe('OxideWallet', () => {
       readContract = before;
     }
     expect(s.made).toEqual([]);
+  });
+  it('a deposit is not given up when Ethereum refuses the search for it', async () => {
+    const s = setup({ me: AztecAddress.fromFieldUnsafe(new Fr(101n)) });
+    const store = s.depositedOf(new Fr(101n).toString());
+    store.put({ id: 'd', index: 0, amount: '1', state: 'sent', l1TxHash: HASH, updatedAt: Date.now() - SENT_MS - 1 });
+    await expect(s.w.deposits()).rejects.toBeTruthy();
+    expect(store.list()).toMatchObject([{ id: 'd', state: 'sent' }]);
   });
   it('a token that could not be checked is checked again next time', async () => {
     const s = setup();

@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
-import { createPublicClient, decodeFunctionData, encodeAbiParameters, http, keccak256, parseAbi, recoverAddress, toHex } from 'viem';
+import { createPublicClient, decodeFunctionData, encodeAbiParameters, http, keccak256, parseAbi, recoverAddress, toFunctionSelector, toHex } from 'viem';
 import { mainnet } from 'viem/chains';
 import { AZTEC_NETWORKS } from '@/lib/aztec/sequencer/networks';
 import { TEE_REGISTRY_ABI, viemChainReads } from '@/lib/aztec/oxide/chain';
@@ -104,15 +104,30 @@ describe.skipIf(!LIVE)('Oxide, live', () => {
     const { createAztecNodeClient } = await import('@aztec-labs/aztec.js/node');
     const node: any = createAztecNodeClient(NODE_URL, { maxBatchSize: 3 });
     const event = parseAbi(['event WithdrawalOrRefund(uint8 indexed flow, bytes32 indexed nullifier, address indexed executor, uint256 executionAmount)'])[0];
-    // A recent public withdrawal that went straight to the portal. Nothing about its owner is kept in the report.
+    // A recent public withdrawal. Nothing about its owner is kept in the report. Relayers call the portal through other
+    // contracts, so the call is found inside the transaction by its selector and the id in the portal's event.
+    const selector = toFunctionSelector(EXIT_ABI.find((x) => x.name === 'withdraw')!).slice(2);
+    const seen = { windows: 0, events: 0 };
     let args: any;
-    for (let to = await l1.getBlockNumber(), i = 0; !args && i < 60; i++, to -= 1000n) {
-      for (const log of (await l1.getLogs({ address: asset.l1Portal, event, args: { flow: 0 }, fromBlock: to - 999n, toBlock: to })).reverse()) {
-        const tx = await l1.getTransaction({ hash: log.transactionHash });
-        if (tx.to?.toLowerCase() !== asset.l1Portal.toLowerCase()) continue;
-        try { args = decodeFunctionData({ abi: EXIT_ABI, data: tx.input }).args?.[0]; break; } catch { /* another function */ }
+    for (let to = await l1.getBlockNumber(), i = 0; !args && i < 9; i++, to -= 1000n) {
+      // The public server only keeps recent logs.
+      const logs = await l1.getLogs({ address: asset.l1Portal, event, args: { flow: 0 }, fromBlock: to - 999n, toBlock: to }).catch(() => null);
+      if (!logs) break;
+      seen.windows++;
+      seen.events += logs.length;
+      for (const log of logs.reverse()) {
+        const { input } = await l1.getTransaction({ hash: log.transactionHash });
+        for (let at = input.indexOf(selector); !args && at >= 0; at = input.indexOf(selector, at + 1)) {
+          try {
+            const a: any = decodeFunctionData({ abi: EXIT_ABI, data: `0x${input.slice(at)}` }).args?.[0];
+            if (a?.withdrawalId === log.args.nullifier) args = a;
+          } catch { /* the same four bytes by chance */ }
+        }
+        if (args) break;
       }
     }
+    report.exitSearch = seen;
+    save();
     expect(args, 'no recent withdrawal to compare with').toBeTruthy();
     const [{ computeWithdrawMessageHash, computeWithdrawalId }, { ZERO_K1_NOTE_SIGNATURE }, { Fr }, { EthAddress }] = await Promise.all([
       import('@/vendor/oxide/oxide-lib/hash'), import('@/vendor/oxide/oxide-lib/types'), import('@aztec-labs/aztec.js/fields'), import('@aztec-labs/foundation/eth-address'),
