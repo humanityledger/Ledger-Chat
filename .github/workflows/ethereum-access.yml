@@ -1,0 +1,76 @@
+# Entering with an Ethereum wallet, without ZKPassport (lib/access/ethereum-wallet.ts), in Chromium: a throwaway key,
+# a database made for the run, and the real Aztec Alpha node. No funds, no secrets, nothing is sent.
+
+name: Ethereum access
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'lib/access/**'
+      - 'components/wallet-access/**'
+      - 'components/connect/ConnectView.tsx'
+      - 'components/landing/ConnectPage.tsx'
+      - 'app/wallet/**'
+      - 'middleware.ts'
+      - 'scripts/ui/ethereum-access.mjs'
+      - '.github/workflows/ethereum-access.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ethereum-access-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  access:
+    name: Ethereum access in Chromium
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: access
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/access
+      DATABASE_URL_UNPOOLED: postgresql://postgres:postgres@localhost:5432/access
+      JWT_SECRET: test_secret_key_minimum_32_characters_long_for_ci
+      ENCLAVE_PIN_PEPPER: test_pepper_secret_minimum_32_chars
+      ENCLAVE_PIN_SECRET: test_pin_secret_minimum_32_chars
+      NEXT_PUBLIC_APP_URL: http://localhost:3100
+      NEXT_PUBLIC_AZTEC_NETWORK: alpha
+      NEXT_PUBLIC_AZTEC_ALPHA_ENABLED: 'true'
+      # The public cUSDC address of deployments/aztec-mainnet.json, and a small cap for this test server only.
+      NEXT_PUBLIC_AZTEC_TOKENS: '{"CUSDC":{"address":"0x30112e52178143b74cf6037d047bbba924f4b0db8aab587a340aacfc6ecb4f38","symbol":"cUSDC","decimals":6}}'
+      NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS: '{"0x30112e52178143b74cf6037d047bbba924f4b0db8aab587a340aacfc6ecb4f38":"5000000"}'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npx prisma migrate deploy
+      - name: Production build (Aztec Alpha)
+        run: npm run build
+      - name: Playwright (Chromium)
+        run: npm install --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Sign in with a wallet, open /wallet and the private wallet
+        run: |
+          npx next start -p 3100 > next.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3100/ >/dev/null && break; sleep 2; done
+          node scripts/ui/ethereum-access.mjs http://localhost:3100 ethereum-access || { tail -60 next.log; exit 1; }
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ethereum-access
+          path: |
+            ethereum-access
+            next.log
