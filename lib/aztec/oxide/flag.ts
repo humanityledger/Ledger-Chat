@@ -4,9 +4,9 @@
  * All of these, or nothing:
  *   - NEXT_PUBLIC_OXIDE is "on", or "pilot": only for the accounts that the server names (pilot.ts). Anything else is
  *     off, and off is the default; fixed at build time;
- *   - deployments/aztec-mainnet.json → oxide.stage is spike, staged or live;
+ *   - deployments/aztec-mainnet.json → oxide.stage is staged or live, or spike for the pilot only;
  *   - oxide.pins parse and are verifiedOnChain.
- * In the spike stage only the operator's own build turns the flag on. What the app may *say* about
+ * What the app may *say* about
  * Oxide is decided elsewhere (lib/security/bn254.ts → oxideIsLive), from the same registry.
  */
 import registry from '../../../deployments/aztec-mainnet.json';
@@ -23,7 +23,8 @@ export function oxideAvailability(flag: string | undefined = process.env.NEXT_PU
   const mode = oxideMode(flag);
   if (mode === 'off') return { ok: false, reason: 'flag-off' };
   const rec = oxideRecord(reg);
-  if (rec.stage === 'evaluating') return { ok: false, reason: 'stage' };
+  // The spike stage is the pilot's: "on" opens nothing to everyone before the registry says staged or live.
+  if (rec.stage === 'evaluating' || (rec.stage === 'spike' && mode !== 'pilot')) return { ok: false, reason: 'stage' };
   const pins = oxidePins(reg);
   if (!pins) return { ok: false, reason: 'pins-missing' };
   if (!pins.verifiedOnChain) return { ok: false, reason: 'pins-unverified' };

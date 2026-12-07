@@ -28,18 +28,22 @@ describe('switched off', () => {
     expect([oxideMode('on'), oxideMode('pilot')]).toEqual(['on', 'pilot']);
     expect(fs.readFileSync('.env.example', 'utf8')).toMatch(/^NEXT_PUBLIC_OXIDE=$/m);
   });
-  it('the registry keeps Oxide evaluating, disabled and without a first operation', () => {
-    expect(oxideRecord()).toEqual({ enabled: false, stage: 'evaluating', firstOperation: null });
+  it('the registry has Oxide as a pilot, disabled for everyone else and without a first operation', () => {
+    expect(oxideRecord()).toEqual({ enabled: false, stage: 'spike', firstOperation: null });
+    expect(oxideAvailability('on')).toEqual({ ok: false, reason: 'stage' });
+    expect(oxideAvailability(undefined)).toEqual({ ok: false, reason: 'flag-off' });
+    expect(oxideAvailability('pilot')).toMatchObject({ ok: true, pilot: true });
     expect(oxideIsLive()).toBe(false);
   });
   it('even with the flag on, it stays closed until the stage moves and the pins are verified on chain', () => {
-    expect(oxideAvailability('on', reg)).toEqual({ ok: false, reason: 'stage' });
-    expect(oxideAvailability('on', withOxide({ stage: 'spike' }))).toEqual({ ok: false, reason: 'pins-unverified' });
-    expect(oxideAvailability('on', withOxide({ stage: 'spike' }, { teeRegistry: 'nope' }))).toEqual({ ok: false, reason: 'pins-missing' });
+    for (const mode of ['on', 'pilot']) expect(oxideAvailability(mode, withOxide({ stage: 'evaluating' }))).toEqual({ ok: false, reason: 'stage' });
+    expect(oxideAvailability('pilot', withOxide({ stage: 'spike' }, { verifiedOnChain: false }))).toEqual({ ok: false, reason: 'pins-unverified' });
+    expect(oxideAvailability('pilot', withOxide({ stage: 'spike' }, { teeRegistry: 'nope' }))).toEqual({ ok: false, reason: 'pins-missing' });
     expect(oxideAvailability(undefined, withOxide({ stage: 'live' }, { verifiedOnChain: true }))).toEqual({ ok: false, reason: 'flag-off' });
-    expect(oxideAvailability('on', withOxide({ stage: 'spike' }, { verifiedOnChain: true }))).toMatchObject({ ok: true, pilot: false });
+    // In the pilot's stage, "on" opens nothing: only "pilot" does.
+    expect(oxideAvailability('on', withOxide({ stage: 'spike' }, { verifiedOnChain: true }))).toEqual({ ok: false, reason: 'stage' });
+    expect(oxideAvailability('on', withOxide({ stage: 'staged' }, { verifiedOnChain: true }))).toMatchObject({ ok: true, pilot: false });
     expect(oxideAvailability('pilot', withOxide({ stage: 'spike' }, { verifiedOnChain: true }))).toMatchObject({ ok: true, pilot: true });
-    expect(oxideAvailability('pilot', reg)).toEqual({ ok: false, reason: 'stage' });
   });
 });
 
@@ -48,7 +52,7 @@ describe('pins', () => {
   it('match the network we pin and the reconnaissance', () => {
     expect(p.l1ChainId).toBe(reg.network.l1ChainId);
     expect(p.rollupVersion).toBe(reg.network.rollupVersion);
-    expect(p.verifiedOnChain).toBe(false);
+    expect(p.verifiedOnChain).toBe(true); // recorded by the operator: OXIDE_INTEGRATION.md section 5
     expect(p.releasePcr0).toMatch(/^4d28e5b1/);
     expect(fs.readFileSync('docs/aztec/OXIDE_INTEGRATION.md', 'utf8')).toContain(p.releasePcr0);
     expect(p.teeRegistry.toLowerCase()).toBe('0x8b705c3519169f29850d156574ec377b686bd9cd');

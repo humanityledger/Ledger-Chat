@@ -99,13 +99,13 @@
   "$oxideComment": "Oxide (Aztec Labs, open-sourced 6 Dec 2026): a 2-of-2 between Aztec's proof and an AWS Nitro enclave for funds bridged through it. stage: evaluating | spike | staged | live. Ledger Chat may say that funds go through Oxide only when enabled is true, stage is live and firstOperation holds a real transaction ({ tx, block }); lib/security/bn254.ts reads this entry and test/unit/security/bn254.test.ts enforces it. Only Stefan changes enabled, stage and firstOperation, in a pull request. Integration notes: docs/aztec/OXIDE_INTEGRATION.md.",
   "oxide": {
     "enabled": false,
-    "stage": "evaluating",
+    "stage": "spike",
     "firstOperation": null,
     "$pinsComment": "Oxide values for lib/aztec/oxide/pins.ts (spike behind NEXT_PUBLIC_OXIDE, off). Read on readOn from the sources named; verifiedOnChain stays false until scripts/aztec/oxide-preflight.mjs reads them on Ethereum and Aztec and a person records the result. Nothing uses them while it is false.",
     "pins": {
       "readOn": "2026-12-07",
-      "verifiedOnChain": false,
-      "source": "Bridges manifest https://v6-prod.oxide.zk.money/v6/v6-prod/bridges/current.json (updatedAt 2026-11-25), read in a browser: every value below equals it. TeeRegistry PCR0_HASH() and ROLLUP_VERSION() read on Etherscan the same day: equal to keccak256(releasePcr0) and rollupVersion. Evidence: docs/aztec/OXIDE_INTEGRATION.md section 5.",
+      "verifiedOnChain": true,
+      "source": "Bridges manifest https://v6-prod.oxide.zk.money/v6/v6-prod/bridges/current.json (updatedAt 2026-11-25), read in a browser: every value below equals it. TeeRegistry PCR0_HASH() and ROLLUP_VERSION() read on Etherscan the same day: equal to keccak256(releasePcr0) and rollupVersion. The same values, the portal and a live enclave read by the Oxide live check, run 47852835306 of 7 December 2026. Evidence: docs/aztec/OXIDE_INTEGRATION.md section 5.",
       "l1ChainId": 1,
       "rollupVersion": 2070860440,
       "teeRegistry": "0x8b705C3519169F29850D156574ec377B686bd9CD",

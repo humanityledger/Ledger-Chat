@@ -5,7 +5,7 @@
 > enclave signed an operation made by this code, the proof was made, and an Aztec Alpha node found the
 > transaction valid (§5). The amount was zero and **it was not sent: no payment has been made yet.**
 > It stays off until Stefan switches it on: `NEXT_PUBLIC_OXIDE` is empty and
-> `deployments/aztec-mainnet.json` → `oxide.stage` is `evaluating`. What the app may say about Oxide is
+> `deployments/aztec-mainnet.json` → `oxide.stage` is `spike`, which opens it to the pilot only. What the app may say about Oxide is
 > generated from that entry (`lib/security/bn254.ts`, `/docs/bn254`).
 > Deposits from Ethereum go straight to Oxide's portal (`deposit.ts`, at most 5 DAI while this is a test).
 > Not included: withdrawals to Ethereum.
@@ -162,8 +162,9 @@ card showing the balance of zero that it read. CORS: the enclaves allow any orig
 | Rollup version | `2070860440` | Oxide `docs/supported-assets.md`; equals ours |
 | DAI cap | 5,166 DAI per transaction and per note | Oxide `docs/supported-assets.md` |
 
-`oxide.pins.verifiedOnChain` stays `false` until a person records the result: the live check above read all
-of it on Ethereum and from a live enclave.
+`oxide.pins.verifiedOnChain` is `true` since the pilot: [run 47852835306](https://github.com/humanityledger/Ledger-Chat/actions/runs/47852835306)
+read the registry's code hash, the portal's values and a live enclave on 7 December 2026, and simulated a deposit on the
+real portal (its message is the one our token looks for; 149,874 gas).
 
 Reproducing the enclave image: zkmoney-public `scripts/build-enclave.sh` (Linux x86_64, Docker buildx,
 `nitro-cli` 1.5.0 and its v1.5.0 blobs) prints PCR0–2 to compare with the release values. We have not
