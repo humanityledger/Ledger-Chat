@@ -12,6 +12,8 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 07-Dic-H (Claude, operator's request): the first real Oxide payment, recorded | claude/oxide-first-operation
+  - `oxide.firstOperation` = Aztec block 82,317; the public text on /docs/bn254 says so in five languages. `enabled` and `stage` do not change. Announcement drafted: docs/outreach/2026-12-07-bn254/x-post-first-oxide-payment.md. #465 and #466 merged.
 - [~] SESSION 07-Dic-G (Claude, operator's request): withdrawals from Oxide to Ethereum | claude/oxide-exit
   - lib/aztec/oxide/withdraw.ts, OxideExit.tsx, pipeline.ts (`ExitOrder`): two steps, found again from the chain on any device, only to the connected wallet, open in exits-only mode. New pin `withdrawalExecutor`. Pilot only, as the rest of the card.
   - Evidence: see the pull request. Not done: a real withdrawal, an outside review.
