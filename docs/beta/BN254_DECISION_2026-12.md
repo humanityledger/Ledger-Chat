@@ -79,6 +79,14 @@ Sent from the Ledger Chat account in the beta's channel, and by email to members
 > y puedes seguir moviendo tus propios fondos. Te avisaremos antes de reabrirlos.
 > https://ledgerchat.org/docs/bn254
 
+## Prepared changes
+
+- **A, B, C1:** no pull request. A changes nothing; B and C1 are Railway variables
+  (`NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS` then redeploy; `AZTEC_VALUE_MODE=exits-only`, no redeploy).
+- **C2:** branch `claude/bn254-cusdc-pause`, one commit on top of this work: `cusdcBeta.enabled`
+  `false`, the tests that pin the recorded state, and the status line of `CUSDC_BETA.md`. Open it as
+  a pull request only if C2 is the choice; merging it deploys the pause.
+
 ## After the decision
 
 1. Record it here (date, option, who) and in `EXECUTION_LEDGER.md`.
