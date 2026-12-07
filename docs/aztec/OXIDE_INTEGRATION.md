@@ -1,10 +1,12 @@
-# Oxide in the private wallet: reconnaissance (F2.0, 7 December 2026)
+# Oxide in the private wallet: reconnaissance and spike (F2, 7 December 2026)
 
-> **Status: reading only. Nothing of Oxide is in Ledger Chat's code or build.**
-> `deployments/aztec-mainnet.json` → `oxide.stage` is `evaluating`. What the app may say about Oxide is
-> generated from that entry (`lib/security/bn254.ts`, `/docs/bn254`); this file changes none of it.
+> **Status: switched off, and not a payment path yet.** `lib/aztec/oxide/` holds our checks of an Oxide
+> enclave and the rules for sending. Nothing in the app imports it, `NEXT_PUBLIC_OXIDE` is empty, and no
+> operation has been signed by a live enclave for us. `deployments/aztec-mainnet.json` → `oxide.stage` is
+> `evaluating`; what the app may say about Oxide is generated from that entry (`lib/security/bn254.ts`,
+> `/docs/bn254`). What exists and what is missing: §4.
 > Every value below was read from the sources named next to it on 7 December 2026. Read them again
-> before using any of them: Oxide is moving fast and some values come from a third party.
+> before using any of them: Oxide is moving fast.
 
 ## 1. What Oxide is (from its own documentation)
 
@@ -22,11 +24,13 @@ Source: `github.com/aztec-labs-eng/oxide` at `e270827` (public; `docs/guide`, `d
   attestation at most one hour old. Registration sends an L1→L2 message that every spend proves.
 - `OxidePortal` has no owner. Anyone can freeze it when Aztec's registry names another canonical
   rollup; after a freeze, three refund flows return tokens with Honk proofs against the frozen archive.
-- Mainnet bridges (`v6-prod`, rollup version `2070860440`, the one we pin): WETH, DAI, WBTC, AZTEC,
-  sUSDS and steakUSDC, each with a per-transaction cap (DAI: 5,166) and a deposit bucket. **USDC and USDT
-  are not bridged**; zk.money swaps them to DAI before depositing. The addresses are published in the
-  bridges manifest `https://v6-prod.oxide.zk.money/v6/v6-prod/bridges/current.json` (not reachable
-  from our build environment on 7 Dec; read it from a browser).
+- Mainnet bridges (`v6-prod`, rollup version `2070860440`, the one we pin). Oxide's
+  `docs/supported-assets.md` lists WETH, DAI, WBTC, AZTEC, sUSDS and steakUSDC; the live manifest
+  `https://v6-prod.oxide.zk.money/v6/v6-prod/bridges/current.json` (updated 25 November 2026) holds only
+  **DAI, sUSDS and steakUSDC**. The cap (DAI: 5,166) applies to each portal operation and, on Aztec, to
+  each transfer and each note, change included. **USDC and USDT are not bridged**; zk.money swaps them
+  to DAI before depositing.
+- `portalOwner` in the manifest owns the factory that deploys portals, not a portal's funds.
 
 ## 2. What the enclave sees (decides the consent text)
 
@@ -65,24 +69,37 @@ and `vendor/oxide/yarn-project/oxide-lib-tee/src/types.ts`; Oxide `docs/sdk/inde
   under `vendor/oxide`.
 - `fleet_signer.js` and `sign_migration.js` do not import the generated Noir bindings, so the signer
   can be vendored without the Noir build. `submit` (`l2_operations.js`) needs `OxideTokenContract`.
-- Licence: the zk.money repository is MIT with a NOTICE; Oxide's Solidity sources carry
-  `SPDX-License-Identifier: Apache-2.0`; the Oxide repository has no top-level LICENSE file at
-  `e270827`. Question B3 asks Aztec Labs for the licence of the TypeScript packages before we vendor.
-- Plan, behind `NEXT_PUBLIC_OXIDE=off` (not created yet):
-  1. `vendor/oxide/` with `VENDORED.md` (origin commit, file hashes, our changes), kept in
-     `test/unit/security/supply-chain-pins.test.ts`.
-  2. `lib/aztec/oxide/pins.ts`: portal, L2 token, `TeeRegistry`, enclave URL and rollup version per
-     asset, read from the bridges manifest and recorded in `deployments/aztec-mainnet.json` → `oxide`
-     with `readOn` and `verifiedOnChain: false` until the read-only preflight confirms them.
-  3. `FleetSigner.connect` as published: attestation → address → `TeeRegistry` registration → key
-     match. We add our own check that `PCR0_HASH()` read on-chain equals the release PCR0 below.
-  4. A send journal (simulate → sign → prove → send) so a reload never sends twice; amounts above
-     `max_note_amount` refused or split in one transaction.
-  5. UI: the asset is named "DAI · Oxide bridge (zk.money)", a visible "second check by a hardware
-     enclave" step, and "The Oxide enclave did not answer. Nothing was sent." on failure. Never a silent
-     fallback to a path without the enclave.
-  6. Tests: wrong PCR0, unregistered key, enclave down, signature over another operation, double send
-     after reload, amount over the cap.
+- Licence: zkmoney-public is MIT, and its NOTICE covers `vendor/oxide` ("files with an SPDX header keep
+  that license"; the Solidity sources carry Apache-2.0). The Oxide repository itself still has no
+  top-level LICENSE at `e270827`. So anything vendored comes from zkmoney-public, and question B3 asks
+  Aztec Labs to confirm it. Nothing is vendored today, apart from one test fixture (named in its file).
+
+### What is written (`lib/aztec/oxide/`, switched off)
+
+| File | What it does | Checked against |
+| --- | --- | --- |
+| `cbor.ts`, `x509.ts`, `nitro.ts` | Our own check of the AWS Nitro document: pinned root, chain, ES384, PCR0, keys | A real attestation from an Oxide enclave (28 May 2026) |
+| `hpke.ts`, `transport.ts` | Seals a request to the enclave's key and opens its answer | RFC 9180 vector A.3.1 |
+| `fleet.ts` | Oxide's HTTP framing and envelopes; an unsealed "answer" is never the enclave's | Oxide's client code; a double in tests, not a live enclave |
+| `operation.ts` | The message the enclave signs, per note and per withdrawal; every signature must verify | The digest that Oxide's TypeScript and Noir tests pin |
+| `enclave.ts`, `chain.ts`, `enclave-keys.ts` | Attestation → `PCR0_HASH()` → registered keys, then the signed answer | `TeeRegistry` ABI as verified on Etherscan |
+| `journal.ts`, `send.ts`, `split.ts` | One payment is never sent twice; nothing is proved before the second check | Adversarial tests |
+| `pins.ts`, `flag.ts`, `consent.ts`, `receive.ts`, `components/zk/wallet/oxide/` | Pins, the closed gate, the consent text and the visible second check | Tests; the texts are English until it is switched on |
+
+Two checks we add to what Oxide's client does in TypeScript: it trusts the registry and does not read the
+Nitro document, and it leaves the enclave's signatures for the contract to verify. We check both first.
+
+### What is missing before a first payment
+
+1. **The pipeline** (`OxidePipeline` in `send.ts`): simulate with the seed capsule, collect the offchain
+   effects, build the `TokenOperation`, add the signature capsules, prove `[transfer, publish_da]`. In
+   Oxide this is `l2_operations.ts`, `token_operations_collector.ts`, `capsules.ts` and the chain data
+   source, plus the `OxideToken` artifact (`noir-projects/pinned-noir-artifacts.tar.gz`). To vendor from
+   zkmoney-public with `VENDORED.md` (commit, hash of each file, our changes) and an entry in
+   `docs/SUPPLY_CHAIN.md`.
+2. **The wallet step** that uses it: the asset in the list, the send sheet, balances.
+3. **A live run** (§9), which needs an account and funds from Stefan (BN-H4).
+4. Answers B3 and B4 from Aztec Labs.
 
 ## 5. Values read on 7 December 2026 (verify again before use)
 
@@ -91,10 +108,18 @@ and `vendor/oxide/yarn-project/oxide-lib-tee/src/types.ts`; Oxide `docs/sdk/inde
 | Oxide repository | `github.com/aztec-labs-eng/oxide`, HEAD `e270827` | `git ls-remote` |
 | zk.money vendored Oxide | commit `dab3d38be` (enclave code equal to release `3b5e1f7c8`) | zkmoney-public `README.md` |
 | Release PCR0 | `4d28e5b10f51d67b1383f1cf738b567fe9e19efa6043d8470a5dad299d2e30c9e76e7493c0df7bb5e9c2cc2156348b73` | zkmoney-public `README.md` |
-| `TeeRegistry` | `0x8b705C3519169F29850D156574ec377B686bd9CD`, Keccak-256 of PCR0 equals its `PCR0_HASH()` (claimed; not read on-chain by us) | zkmoney-public `README.md` |
-| Enclave fleet | `https://flt-v6.v6-prod.oxide.zk.money/rpc` | third party (xochi-fi/pxe-bridge#84, 2 Nov 2026); use the manifest's `enclaveUrl` |
+| `TeeRegistry` | `0x8b705C3519169F29850D156574ec377B686bd9CD` | bridges manifest; source verified on Etherscan |
+| `TeeRegistry.PCR0_HASH()` | `0xf8c74ed4c30d08100cf653c802123b07a6880f3e2601e23d6bfd498d9db0423a`, **equal to keccak256 of the release PCR0** (computed by us) | read on Etherscan, 7 Dec 2026 |
+| `TeeRegistry.ROLLUP_VERSION()` | `2070860440` | read on Etherscan, 7 Dec 2026 |
+| `TEE_CERT_MANAGER`, `TEE_NITRO_VALIDATOR` | `0xe3DDDf3D…f5dd86`, `0x13114c5C…8039DF`, equal to the manifest | read on Etherscan, 7 Dec 2026 |
+| Enclave fleet | `https://flt-v6.v6-prod.oxide.zk.money/rpc` | bridges manifest |
+| DAI portal, L2 token | `0xCB99C58Fe81Ae6b2cB4835e46F7b703745879042`, `0x11d2bed21a36289fd6f6a6af93a546b5be7115caf957f0f700f42d56e25fe0a3` | bridges manifest |
 | Rollup version | `2070860440` | Oxide `docs/supported-assets.md`; equals ours |
 | DAI cap | 5,166 DAI per transaction and per note | Oxide `docs/supported-assets.md` |
+
+`oxide.pins.verifiedOnChain` stays `false`: Etherscan is one reader, the portal's code and a live
+enclave's registration have not been read yet, and a person records the result. The two commands of §9
+do it.
 
 Reproducing the enclave image: zkmoney-public `scripts/build-enclave.sh` (Linux x86_64, Docker buildx,
 `nitro-cli` 1.5.0 and its v1.5.0 blobs) prints PCR0–2 to compare with the release values. We have not
@@ -122,6 +147,33 @@ Adjust after Aztec Labs answers B4.
 
 ## 8. Next step and who decides
 
-Stage stays `evaluating` until Aztec Labs answers B3 (licence, official pins) and B4 (what the enclave
-sees). Then, with Stefan's approval: a spike branch `claude/oxide-spike` (§4, flag off), one minimal
-transfer from an operator account funded by Stefan (BN-H4), and only then `stage: spike`.
+`stage` stays `evaluating` until one operation of ours has been signed by a live enclave. Only Stefan
+changes `stage`, `enabled`, `firstOperation` and `verifiedOnChain`, in a pull request.
+
+## 9. Runbook for Stefan
+
+**Step 1. No account, no funds, two minutes.** From the repository, with any Ethereum mainnet RPC:
+
+```
+# PowerShell
+$env:ETH_RPC_URL="https://your-ethereum-rpc"
+node scripts/aztec/oxide-preflight.mjs
+npx tsx scripts/aztec/oxide-enclave-check.ts
+```
+
+The first reads the pins on Ethereum. The second asks a live enclave for its attestation and runs our
+whole check on it. Both print JSON and must end with `"allPass": true` and `"ok": true`. Then run the
+first again with the `tee` address that the second printed: `isTeeRegistered` must pass. Paste the three
+reports here and set `verifiedOnChain: true` in a pull request. If either fails, change nothing and keep
+the report: a new enclave release changes the PCR0, and then the pins must be read and reviewed again.
+
+**Step 2. The first operation (BN-H4), once the pipeline of §4 exists.** A separate account, not your
+main one: a Ledger Chat private wallet with Fee Juice for a few transactions and a small amount of DAI
+bridged through zk.money (it arrives as OXDAI). Then one minimal transfer between two accounts of yours,
+from a build with `NEXT_PUBLIC_OXIDE=on` that nobody else uses. Use our own Aztec node if possible: an
+integrator reports that a public node stalled the wallet for minutes. No key goes into the repository
+or to an agent.
+
+**Step 3. Record it.** Transaction hash, block, the enclave's address and the PCR0 read that day, here;
+`stage: spike` in the registry. Only then the reply to Aztec Labs' announcement
+(`docs/outreach/2026-12-07-bn254/reply-joe-andrews.md`).

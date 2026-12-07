@@ -100,7 +100,29 @@
   "oxide": {
     "enabled": false,
     "stage": "evaluating",
-    "firstOperation": null
+    "firstOperation": null,
+    "$pinsComment": "Oxide values for lib/aztec/oxide/pins.ts (spike behind NEXT_PUBLIC_OXIDE, off). Read on readOn from the sources named; verifiedOnChain stays false until scripts/aztec/oxide-preflight.mjs reads them on Ethereum and Aztec and a person records the result. Nothing uses them while it is false.",
+    "pins": {
+      "readOn": "2026-12-07",
+      "verifiedOnChain": false,
+      "source": "Bridges manifest https://v6-prod.oxide.zk.money/v6/v6-prod/bridges/current.json (updatedAt 2026-11-25), read in a browser: every value below equals it. TeeRegistry PCR0_HASH() and ROLLUP_VERSION() read on Etherscan the same day: equal to keccak256(releasePcr0) and rollupVersion. Evidence: docs/aztec/OXIDE_INTEGRATION.md section 5.",
+      "l1ChainId": 1,
+      "rollupVersion": 2070860440,
+      "teeRegistry": "0x8b705C3519169F29850D156574ec377B686bd9CD",
+      "releasePcr0": "4d28e5b10f51d67b1383f1cf738b567fe9e19efa6043d8470a5dad299d2e30c9e76e7493c0df7bb5e9c2cc2156348b73",
+      "enclaveUrl": "https://flt-v6.v6-prod.oxide.zk.money/rpc",
+      "assets": [
+        {
+          "symbol": "OXDAI",
+          "label": "DAI · Oxide bridge (zk.money)",
+          "underlying": "0x6b175474e89094c44da98b954eedeac495271d0f",
+          "l1Portal": "0xCB99C58Fe81Ae6b2cB4835e46F7b703745879042",
+          "l2Token": "0x11d2bed21a36289fd6f6a6af93a546b5be7115caf957f0f700f42d56e25fe0a3",
+          "decimals": 18,
+          "maxNoteAmount": "5166000000000000000000"
+        }
+      ]
+    }
   },
   "$portalProofGuardComment": "BN254 gate (7 Dec 2026, lib/portal/config.ts portalAllowedOnChain): HLPortal on Ethereum mainnet is offered only when this records a second, independent check of each withdrawal ({ kind: second-check, ref }) or a proof system that does not rely on BN254 ({ kind: post-bn254-proofs, ref }). ref names the document or PR that shows it. In addition to the external audit, never instead of it. Only Stefan sets it, in a pull request.",
   "portalProofGuard": null,

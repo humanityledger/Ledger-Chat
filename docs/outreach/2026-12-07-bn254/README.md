@@ -10,6 +10,7 @@
 | `x-thread.md` | Thread A on X (EN, ES) | The PR with `/docs/bn254` is merged and the page loads on ledgerchat.org |
 | `x-quote-vitalik.md` | One quote-post of Vitalik's post, as context | Same as thread A; optional, Stefan's call |
 | `reply-joe-andrews.md` | Reply to Aztec Labs' Oxide announcement | Only after a first transfer signed by a live enclave (`oxide.stage` = `spike`) |
+| `x-post-enclave-check.md` | One post: our check of an Oxide enclave is open source, switched off | After the pull request of `claude/oxide-spike` is merged |
 | `aztec-forum-post.md` | Post on the Aztec forum | With thread A |
 | `message-zac.md` | Direct message to Zac (Aztec) | Today; it asks for help, it announces nothing |
 | `../../beta/BN254_DECISION_2026-12.md` | Notice to cUSDC beta members | After Stefan picks an option |

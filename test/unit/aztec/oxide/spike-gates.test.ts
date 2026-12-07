@@ -1,0 +1,125 @@
+/**
+ * The Oxide spike stays switched off and fails closed (prompt F2): flag, registry stage, pins,
+ * consent, the wallet's words, and no path into the app outside its own folders.
+ */
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import registry from '../../../../deployments/aztec-mainnet.json';
+import { oxideAvailability, oxideFlagOn } from '@/lib/aztec/oxide/flag';
+import { oxidePins } from '@/lib/aztec/oxide/pins';
+import { CONSENT_STORAGE_KEY, CONSENT_VERSION, OXIDE_CONSENT, hasConsented, recordConsent } from '@/lib/aztec/oxide/consent';
+import { canReceiveOxide, sendersToRegister } from '@/lib/aztec/oxide/receive';
+import { oxideRecord, oxideIsLive } from '@/lib/security/bn254';
+import { OxideSecondCheck } from '@/components/zk/wallet/oxide/OxideSecondCheck';
+import { OxideConsent } from '@/components/zk/wallet/oxide/OxideConsent';
+
+const reg = JSON.parse(JSON.stringify(registry));
+const withOxide = (o: Record<string, unknown>, pins: Record<string, unknown> = {}) => ({
+  ...reg,
+  oxide: { ...reg.oxide, ...o, pins: { ...reg.oxide.pins, ...pins } },
+});
+
+describe('switched off', () => {
+  it('the flag is on only for exactly "on", and .env.example leaves it empty', () => {
+    for (const v of [undefined, '', 'off', 'ON', 'true', '1']) expect(oxideFlagOn(v)).toBe(false);
+    expect(oxideFlagOn('on')).toBe(true);
+    expect(fs.readFileSync('.env.example', 'utf8')).toMatch(/^NEXT_PUBLIC_OXIDE=$/m);
+  });
+  it('the registry keeps Oxide evaluating, disabled and without a first operation', () => {
+    expect(oxideRecord()).toEqual({ enabled: false, stage: 'evaluating', firstOperation: null });
+    expect(oxideIsLive()).toBe(false);
+  });
+  it('even with the flag on, it stays closed until the stage moves and the pins are verified on chain', () => {
+    expect(oxideAvailability('on', reg)).toEqual({ ok: false, reason: 'stage' });
+    expect(oxideAvailability('on', withOxide({ stage: 'spike' }))).toEqual({ ok: false, reason: 'pins-unverified' });
+    expect(oxideAvailability('on', withOxide({ stage: 'spike' }, { teeRegistry: 'nope' }))).toEqual({ ok: false, reason: 'pins-missing' });
+    expect(oxideAvailability(undefined, withOxide({ stage: 'live' }, { verifiedOnChain: true }))).toEqual({ ok: false, reason: 'flag-off' });
+    expect(oxideAvailability('on', withOxide({ stage: 'spike' }, { verifiedOnChain: true })).ok).toBe(true);
+  });
+});
+
+describe('pins', () => {
+  const p = oxidePins()!;
+  it('match the network we pin and the reconnaissance', () => {
+    expect(p.l1ChainId).toBe(reg.network.l1ChainId);
+    expect(p.rollupVersion).toBe(reg.network.rollupVersion);
+    expect(p.verifiedOnChain).toBe(false);
+    expect(p.releasePcr0).toMatch(/^4d28e5b1/);
+    expect(fs.readFileSync('docs/aztec/OXIDE_INTEGRATION.md', 'utf8')).toContain(p.releasePcr0);
+    expect(p.teeRegistry.toLowerCase()).toBe('0x8b705c3519169f29850d156574ec377b686bd9cd');
+  });
+  it('name the asset as the bridge it is, never as Ledger Chat\'s', () => {
+    expect(p.assets.map((a) => a.label)).toEqual(['DAI · Oxide bridge (zk.money)']);
+    expect(p.assets[0].maxNoteAmount).toBe(5166n * 10n ** 18n);
+  });
+  it('are refused whole when any value is off', () => {
+    const bad = (pins: Record<string, unknown>) => oxidePins(withOxide({}, pins));
+    expect(bad({ rollupVersion: 1 })).toBeNull();
+    expect(bad({ l1ChainId: 11155111 })).toBeNull();
+    expect(bad({ releasePcr0: 'abc' })).toBeNull();
+    expect(bad({ enclaveUrl: 'http://insecure.example/rpc' })).toBeNull();
+    expect(bad({ assets: [{ ...reg.oxide.pins.assets[0], label: 'Ledger Chat Dollar' }] })).toBeNull();
+    expect(bad({ assets: [{ ...reg.oxide.pins.assets[0], maxNoteAmount: '0' }] })).toBeNull();
+    expect(bad({ assets: [] })).toBeNull();
+  });
+});
+
+describe('consent and receiving', () => {
+  it('says what the enclave sees, once per device', () => {
+    expect(OXIDE_CONSENT.body).toMatch(/sees who sends, who receives and how much/);
+    expect(OXIDE_CONSENT.body).toMatch(/Withdrawals need a live enclave/);
+    expect(OXIDE_CONSENT.body).not.toMatch(/fully private|cannot see|never sees/i);
+    const data = new Map<string, string>();
+    const s = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
+    expect(hasConsented(s)).toBe(false);
+    expect(recordConsent(s)).toBe(true);
+    expect(data.get(CONSENT_STORAGE_KEY)).toBe(CONSENT_VERSION);
+    expect(hasConsented(s)).toBe(true);
+    data.set(CONSENT_STORAGE_KEY, 'oxide-consent-v0');
+    expect(hasConsented(s)).toBe(false);
+    expect(hasConsented(null)).toBe(false);
+  });
+  it('only stock Schnorr accounts receive; senders are registered once', () => {
+    expect(canReceiveOxide('schnorr')).toBe(true);
+    expect(canReceiveOxide('other')).toBe(false);
+    const a = '0x' + '1'.repeat(64);
+    const b = '0x' + '2'.repeat(64);
+    expect(sendersToRegister([a, b, a.toUpperCase().replace('0X', '0x'), 'junk'], [b])).toEqual([a]);
+  });
+});
+
+describe('the wallet\'s words', () => {
+  it('a failed second check says nothing was sent and offers to try again', () => {
+    const html = renderToStaticMarkup(React.createElement(OxideSecondCheck, { state: { kind: 'failed', reason: 'down' }, onRetry: () => {} }));
+    expect(html).toContain('The Oxide enclave did not answer. Nothing was sent.');
+    expect(html).toContain('Try again');
+    expect(renderToStaticMarkup(React.createElement(OxideSecondCheck, { state: { kind: 'checking' }, onRetry: () => {} }))).toContain('Second check by a hardware enclave');
+  });
+  it('the consent links to the explanation and has a way out', () => {
+    const html = renderToStaticMarkup(React.createElement(OxideConsent, { onAccept: () => {}, onDecline: () => {} }));
+    expect(html).toContain('href="/docs/bn254"');
+    expect(html).toContain('Not now');
+    expect(html).toContain('Continue');
+  });
+});
+
+describe('no path into the app yet', () => {
+  it('nothing outside lib/aztec/oxide, its components and tests imports the spike', () => {
+    const hits: string[] = [];
+    const walk = (dir: string) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (['node_modules', '.next', '.git', 'archive'].includes(e.name)) continue;
+        const f = path.join(dir, e.name);
+        if (e.isDirectory()) walk(f);
+        else if (/\.(ts|tsx)$/.test(e.name) && /lib\/aztec\/oxide\//.test(fs.readFileSync(f, 'utf8'))) hits.push(f);
+      }
+    };
+    for (const d of ['app', 'components', 'lib', 'hooks']) if (fs.existsSync(d)) walk(d);
+    const outside = hits.filter((f) => !f.startsWith(path.join('lib', 'aztec', 'oxide')) && !f.startsWith(path.join('components', 'zk', 'wallet', 'oxide')));
+    expect(outside).toEqual([]);
+    // Reads every source file once: seconds on a cold disk.
+  }, 60_000);
+});
