@@ -100,8 +100,8 @@ describe('cUSDC for everyone', () => {
     expect(PRIVATE_ASSET.symbol).toBe('cUSDC');
     expect(CUSDC_GATES.every((g) => g.met === false)).toBe(true);
     expect(cusdcReady()).toBe(false);
-    // Option C2 of docs/beta/BN254_DECISION_2026-12.md: the closed beta is paused (members are in exits).
-    expect((record as { cusdcBeta: { enabled: boolean } }).cusdcBeta.enabled).toBe(false);
+    // The closed beta is active, but the public switch stays off.
+    expect((record as { cusdcBeta: { enabled: boolean } }).cusdcBeta.enabled).toBe(true);
   });
   it('replaces HLC in the token list and turns the closed beta off', () => {
     const cfg = fs.readFileSync('lib/aztec/wallet/config.ts', 'utf8');

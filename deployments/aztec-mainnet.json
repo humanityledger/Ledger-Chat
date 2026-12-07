@@ -34,7 +34,7 @@
     "enabled": false
   },
   "cusdcBeta": {
-    "enabled": false,
+    "enabled": true,
     "until": "2027-02-23T23:59:59Z",
     "maxTesters": 100
   },
