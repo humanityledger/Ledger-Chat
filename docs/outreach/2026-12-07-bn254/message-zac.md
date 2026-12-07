@@ -6,7 +6,7 @@ Short, concrete, asks for help, announces nothing. Send from Stefan's own accoun
 
 Hi Zac, thanks again for the support. After the EF's BN254 warning we published an honest breakdown
 of what it means for Ledger Chat (messages never relied on BN254; payments and ZKPassport proofs do):
-ledgerchat.org/docs/bn254
+ledgerchat.org/docs/bn254?utm_source=aztec&utm_campaign=bn254
 
 We want to be among the first apps after zk.money to adopt Oxide, and to document the integration in
 the open so other teams can follow. We already read the SDK and the enclave code

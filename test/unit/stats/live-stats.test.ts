@@ -9,6 +9,8 @@ vi.mock('@/lib/redis', () => ({
   safeRedisGet: async () => null,
   safeRedisSet: async () => {},
 }));
+// Campaign counts (lib/stats/campaign-count.ts) go to Redis; none are sent in these tests.
+vi.mock('@/lib/redis/client', () => ({ redisClient: { incr: async () => 1, expire: async () => 1, mget: async () => [] } }));
 vi.mock('@/lib/security/rateLimiter', () => ({ checkRateLimit: async () => ({ allowed: true }), getClientIP: () => '203.0.113.7' }));
 vi.mock('@/lib/prisma', () => ({
   prisma: {
@@ -59,7 +61,9 @@ describe('live map numbers', () => {
     const fs = await import('node:fs');
     const src = fs.readFileSync('lib/stats/useVisitBeacon.ts', 'utf8').replace(/\/\*[^]*?\*\//g, '');
     expect(src).not.toMatch(/setItem|document\.cookie|getRandomValues/);
-    expect(src).toMatch(/JSON\.stringify\(\{ tz \}\)/);
+    // The time zone, plus a campaign from the closed list when the page came from one of our links.
+    expect(src).toMatch(/JSON\.stringify\(\{ tz, \.\.\.campaign \}\)/);
+    expect(src).toMatch(/campaignFields\(window\.location\.search, window\.location\.pathname\)/);
     const route = fs.readFileSync('app/api/stats/visit/route.ts', 'utf8');
     expect(route).not.toMatch(/getRedisClient|createHash/);
   });

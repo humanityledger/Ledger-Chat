@@ -27,11 +27,19 @@
 
 ## Measuring
 
-Our server keeps no campaign data and the visit beacon does not run on `/docs` pages, so we do not add
-UTM tracking on our side (deliberate: the visit counter stores a day, a time zone and a number, and
-nothing else, `app/api/stats/visit/route.ts`). What to read instead, for 7 days after posting:
+Every link carries `?utm_source=<x|forum|aztec>&utm_campaign=bn254`. Our server counts, per UTC day, a
+number per campaign, source and kind of page (`lib/stats/campaign.ts`, `lib/stats/campaign-count.ts`,
+through `POST /api/stats/visit`). Nothing is stored in the browser and nothing personal is written:
+no id, IP, user agent or referrer, and only values on a closed list are counted. Documentation pages
+report a campaign arrival without counting on the live map.
 
+What to read for 7 days after posting (a goal to measure, not a promise):
+
+- `/api/status/alpha` → `campaigns.bn254`: arrivals in the last 7 days by source (`x`, `forum`,
+  `aztec`) and by kind of page (`docs`, `landing`, `connect`, `chat`).
+- `/api/status/alpha` → `personhood.newToday` and `mean14`: new verified people per day (the
+  `personhood_spike` alert would also catch a forged-proof wave).
 - X analytics: impressions and link clicks per post.
-- Railway HTTP logs of `humanity-ledger`: requests to `/docs/bn254` and `/connect` per day.
-- `/api/status/alpha` → `personhood.newToday` and `mean14`: new verified people per day (and the
-  `personhood_spike` alert, which would also catch a forged-proof wave).
+
+Going from `/docs/bn254` to `/connect` is not followed person by person: the campaign is not carried
+from page to page, because that would need storage in the browser. Compare the daily totals instead.
