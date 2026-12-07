@@ -102,6 +102,8 @@
     "stage": "evaluating",
     "firstOperation": null
   },
+  "$portalProofGuardComment": "BN254 gate (7 Dec 2026, lib/portal/config.ts portalAllowedOnChain): HLPortal on Ethereum mainnet is offered only when this records a second, independent check of each withdrawal ({ kind: second-check, ref }) or a proof system that does not rely on BN254 ({ kind: post-bn254-proofs, ref }). ref names the document or PR that shows it. In addition to the external audit, never instead of it. Only Stefan sets it, in a pull request.",
+  "portalProofGuard": null,
   "firstPrivatePayment": {
     "$comment": "R1: the first private payment from Ledger Chat on Aztec Alpha, 14 November 2026, from the operator's account to a second account of the operator. Blocks are filled in from the preflight; nothing guessed.",
     "date": "2026-11-14",
