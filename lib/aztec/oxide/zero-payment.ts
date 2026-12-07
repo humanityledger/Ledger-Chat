@@ -1,0 +1,86 @@
+/**
+ * lib/aztec/oxide/zero-payment.ts — a payment of zero with the real services, for tests only: in Node
+ * (test/live/oxide-enclave.live.test.ts) and in a browser (components/chat/e2e/OxideHarness.tsx).
+ *
+ * Two throwaway accounts, never deployed and never funded. One "pays" the other an amount of zero, which
+ * Oxide's token allows: the wallet's own pipeline simulates it on Aztec, a live enclave signs its two notes,
+ * the signed transaction is rehearsed and proved, and the node is asked whether the proved transaction is
+ * valid (fee aside). It is never sent: there is no call to submit here.
+ */
+import type { PublicClient } from 'viem';
+import { viemChainReads } from './chain';
+import { connectEnclave } from './enclave';
+import { httpFleet } from './fleet';
+import { createOxidePipeline, type PipelineContext } from './pipeline';
+import type { OxidePins } from './pins';
+import { oxideBalance, registerOxideToken } from './token';
+
+export interface ZeroPaymentReport {
+  ms: Record<string, number>;
+  nodeVersion?: string;
+  balance?: string;
+  anchorBlock?: number;
+  notes?: number;
+  tee?: string;
+  /** Signatures checked on this device against the registered key and our own digests. */
+  signaturesVerified?: number;
+  gas?: { daGas: number; l2Gas: number };
+  maxFee?: string;
+  txHash?: string;
+  proved?: boolean;
+  nodeVerdict?: { result: string; reason?: unknown };
+  submitted: false;
+}
+
+export async function zeroPayment(
+  o: { wallet: any; node: any; l1: Pick<PublicClient, 'readContract'>; pins: OxidePins },
+  onProgress: (r: ZeroPaymentReport) => void = () => {},
+): Promise<{ report: ZeroPaymentReport; ctx: PipelineContext }> {
+  const { wallet, node, l1, pins } = o;
+  const asset = pins.assets[0];
+  const report: ZeroPaymentReport = { ms: {}, submitted: false };
+  const timed = async <T>(step: string, f: () => Promise<T>): Promise<T> => {
+    const t = Date.now();
+    const r = await f();
+    report.ms[step] = Date.now() - t;
+    onProgress(report);
+    return r;
+  };
+  const [{ Fr, Fq }, { deriveKeys }] = await Promise.all([import('@aztec-labs/aztec.js/fields'), import('@aztec-labs/aztec.js/keys')]);
+
+  const info: any = await node.getNodeInfo();
+  if (Number(info.rollupVersion) !== pins.rollupVersion) throw new Error('This node is on another Aztec network.');
+  report.nodeVersion = info.nodeVersion;
+
+  const secret = Fr.random();
+  const payer: any = await timed('accounts', () => wallet.createSchnorrInitializerlessAccount(secret, Fr.random(), Fq.random()));
+  const payee: any = await wallet.createSchnorrInitializerlessAccount(Fr.random(), Fr.random(), Fq.random());
+  const contract = await timed('token', () => registerOxideToken(wallet, node, asset, pins));
+  report.balance = (await timed('balance', () => oxideBalance(contract, payer.address))).toString();
+
+  const fleet = httpFleet(pins.enclaveUrl);
+  const ctx: PipelineContext = {
+    wallet, node, me: payer.address, contract, asset, pins, fleet,
+    keys: { completeAddress: await payer.getCompleteAddress(), masterNullifierHidingKey: (await deriveKeys(secret)).masterNullifierHidingSecretKey },
+    connect: () => connectEnclave({ pins, fleet, chain: viemChainReads(l1) }),
+    feeBalance: async () => 0n,
+  };
+  const p = createOxidePipeline(ctx, payee.address);
+
+  const sim = await timed('simulate', () => p.simulate([0n]));
+  report.notes = sim.commitments.siloedNoteHashes.length;
+  report.anchorBlock = Number(sim.anchor.globalVariables.blockNumber);
+  const signed = await timed('sign', () => p.sign(sim));
+  report.tee = signed.enclave.tee;
+  report.signaturesVerified = signed.answer.signatures.length;
+  const rehearsal = await timed('rehearse', () => p.rehearse(signed));
+  report.gas = rehearsal.gas;
+  report.maxFee = rehearsal.maxFee.toString();
+  const { proven, txHash } = await timed('prove', () => p.prove(signed, rehearsal));
+  report.proved = true;
+  report.txHash = txHash;
+  const verdict: any = await timed('validate', () => node.isValidTx((proven as any).tx, { isSimulation: false, skipFeeEnforcement: true }));
+  report.nodeVerdict = { result: verdict.result, ...(verdict.reason ? { reason: verdict.reason } : {}) };
+  onProgress(report);
+  return { report, ctx };
+}

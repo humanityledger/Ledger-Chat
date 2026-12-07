@@ -27,6 +27,9 @@ export interface JournalEntry {
   state: JournalState;
   /** Amount parts, base units as decimal strings (lib/aztec/oxide/split.ts). */
   parts: string[];
+  /** Who it pays and in which asset, for the list the person sees. On this device only. */
+  to?: string;
+  symbol?: string;
   txHash?: string;
   /** When "sending" was written: the expiry counts from here, whatever is updated later. */
   committedAt?: number;
@@ -47,7 +50,11 @@ export class JournalError extends Error {
 export interface JournalStore {
   get(id: string): Promise<JournalEntry | null>;
   put(entry: JournalEntry): Promise<void>;
+  /** Every payment, newest first. */
+  list(): Promise<JournalEntry[]>;
 }
+
+const newestFirst = (xs: JournalEntry[]) => [...xs].sort((a, b) => b.updatedAt - a.updatedAt);
 
 export function memoryJournal(): JournalStore & { entries: Map<string, JournalEntry> } {
   const entries = new Map<string, JournalEntry>();
@@ -55,6 +62,7 @@ export function memoryJournal(): JournalStore & { entries: Map<string, JournalEn
     entries,
     get: async (id) => (entries.has(id) ? { ...entries.get(id)! } : null),
     put: async (e) => void entries.set(e.id, { ...e }),
+    list: async () => newestFirst([...entries.values()]),
   };
 }
 
@@ -97,6 +105,10 @@ export function storageJournal(storage: Pick<Storage, 'getItem' | 'setItem'>, ac
       all.set(e.id, e);
       storage.setItem(key, JSON.stringify(Object.fromEntries(all)));
     },
+    list: async () => newestFirst([...read().entries()].map(([id, e]) => {
+      if (!wellFormed(e, id)) throw new JournalError();
+      return e;
+    })),
   };
 }
 

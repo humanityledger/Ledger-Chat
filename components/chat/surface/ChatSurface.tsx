@@ -23,6 +23,8 @@ const SettingsHarness = E2E ? dynamic(() => import('@/components/chat/e2e/Settin
 const PaymentsHarness = E2E ? dynamic(() => import('@/components/chat/e2e/PaymentsHarness'), { ssr: false }) : null;
 // /chat?e2e=r8: R8 between two real browsers on the test network (scripts/ui/r8-two-browser.mjs).
 const R8Harness = E2E ? dynamic(() => import('@/components/chat/e2e/R8Harness'), { ssr: false }) : null;
+// /chat?e2e=oxide: a payment of zero through Oxide with a live enclave (scripts/ui/oxide-browser.mjs).
+const OxideHarness = E2E ? dynamic(() => import('@/components/chat/e2e/OxideHarness'), { ssr: false }) : null;
 // Decided during render, not in an effect: TuringShieldGate's effect would run first and send a
 // visitor without a session to /connect before an effect here could switch.
 const harnessName = () => (E2E && typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('e2e') : null);
@@ -57,6 +59,7 @@ export function ChatSurface({ visible, onRequestVisible }: { visible: boolean; o
   if (SettingsHarness && harnessOn()) return <SettingsHarness />;
   if (PaymentsHarness && harnessName() === 'payments') return <PaymentsHarness />;
   if (R8Harness && harnessName() === 'r8') return <R8Harness />;
+  if (OxideHarness && harnessName() === 'oxide') return <OxideHarness />;
   return (
     <TuringShieldGate>
       {/* Only the chat on screen follows the keyboard; hidden, it must not resize other pages. */}

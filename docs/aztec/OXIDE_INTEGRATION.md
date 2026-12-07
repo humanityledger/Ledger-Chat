@@ -1,12 +1,15 @@
-# Oxide in the private wallet: reconnaissance and spike (F2, 7 December 2026)
+# Oxide in the private wallet (F2, 7 December 2026)
 
-> **Status: switched off, and not a payment path yet.** `lib/aztec/oxide/` holds our checks of an Oxide
-> enclave and the rules for sending. Nothing in the app imports it, `NEXT_PUBLIC_OXIDE` is empty, and no
-> operation has been signed by a live enclave for us. `deployments/aztec-mainnet.json` → `oxide.stage` is
-> `evaluating`; what the app may say about Oxide is generated from that entry (`lib/security/bn254.ts`,
-> `/docs/bn254`). What exists and what is missing: §4.
-> Every value below was read from the sources named next to it on 7 December 2026. Read them again
-> before using any of them: Oxide is moving fast.
+> **Status: integrated, tested, and switched off.** The private wallet can show an Oxide balance and send
+> DAI through Oxide (`lib/aztec/oxide/`, `components/zk/wallet/oxide/`). On 7 December 2026 a live Oxide
+> enclave signed an operation made by this code, the proof was made, and an Aztec Alpha node found the
+> transaction valid (§5). The amount was zero and **it was not sent: no payment has been made yet.**
+> It stays off until Stefan switches it on: `NEXT_PUBLIC_OXIDE` is empty and
+> `deployments/aztec-mainnet.json` → `oxide.stage` is `evaluating`. What the app may say about Oxide is
+> generated from that entry (`lib/security/bn254.ts`, `/docs/bn254`).
+> Not included: deposits and withdrawals. They are made at zk.money.
+> The values below were read from the sources named next to them on 7 December 2026. Oxide is moving
+> fast: read them again before using any of them.
 
 ## 1. What Oxide is (from its own documentation)
 
@@ -47,9 +50,13 @@ and `vendor/oxide/yarn-project/oxide-lib-tee/src/types.ts`; Oxide `docs/sdk/inde
   nullifier hiding key it could recognise the sender's nullifiers. This matches L2BEAT's note that the
   enclave "reads the operations it handles". The description "attests validity without learning what
   the operation contains" holds for the host and the router around the enclave, not for the enclave.
+- **That key is not limited to one token.** Each app's key derives from the master key and the app's public
+  address (`computeAppNullifierHidingKey(master, app)`), so whoever holds it could recognise which of the
+  account's private notes were spent in other tokens too. It cannot spend them. A payment of zero spends
+  no note and does not send the key.
 - Consequence for Ledger Chat: payments in an Oxide token are **not** private from the enclave
-  operator. The consent text in §6 says so. Whether the master nullifier hiding key exposes notes of
-  other tokens or apps is question B4 for Aztec Labs (`docs/aztec/ASKS_FOR_AZTEC_LABS_2026-12.md` §8).
+  operator. The consent text (§6) says both things. Question B4 asks Aztec Labs whether a key for one
+  token could be enough (`docs/aztec/ASKS_FOR_AZTEC_LABS_2026-12.md` §8).
 
 ## 3. Does it fit our accounts?
 
@@ -59,20 +66,21 @@ and `vendor/oxide/yarn-project/oxide-lib-tee/src/types.ts`; Oxide `docs/sdk/inde
   secret key, salt and signing key, which our wallet derives on the device.
 - Fees: `submit` pays from the sender's own Fee Juice unless a payment method is given, which matches
   our rule (fees in Fee Juice, no sponsored payer on Alpha).
-- Verdict: **compatible on paper.** To be proven by the spike (F2.5): one zero or minimal transfer
-  with a real enclave signature from one of our accounts.
+- Verdict: **compatible**, shown by the live check (§5) with a Schnorr account of the same kind, not
+  deployed and without funds. A payment that spends notes has not been tried.
 
 ## 4. How it would come into our code
 
-- The SDK is **not on npm**. It is used from the Oxide monorepo (`./bootstrap.sh` builds circuits,
-  contracts and packages with the Aztec 6.0.0 toolchain). zk.money vendors about 1,050 files of it
-  under `vendor/oxide`.
-- `fleet_signer.js` and `sign_migration.js` do not import the generated Noir bindings, so the signer
-  can be vendored without the Noir build. `submit` (`l2_operations.js`) needs `OxideTokenContract`.
+- The SDK is **not on npm**, so the part that a transfer needs is vendored: `vendor/oxide/` (28 files) and
+  Oxide's compiled token (`lib/aztec/artifacts/oxide-token-6.0.0.json`), from zkmoney-public `d3b7ea0`.
+  `scripts/aztec/vendor-oxide.mjs` makes them again from a checkout and `--check` compares them with
+  `VENDORED.json` (commit, hash of each file, our changes). See `docs/SUPPLY_CHAIN.md`.
+- The token needs no trust in that file: its class id is computed from the code, and the address of the
+  token from the class and its constants (portal, registry, name, decimals, cap). Both must equal our
+  pins (`token.ts`), or nothing is registered.
 - Licence: zkmoney-public is MIT, and its NOTICE covers `vendor/oxide` ("files with an SPDX header keep
-  that license"; the Solidity sources carry Apache-2.0). The Oxide repository itself still has no
-  top-level LICENSE at `e270827`. So anything vendored comes from zkmoney-public, and question B3 asks
-  Aztec Labs to confirm it. Nothing is vendored today, apart from one test fixture (named in its file).
+  that license"). Both files are kept. The Oxide repository itself has no top-level LICENSE at
+  `e270827`; question B3 asks Aztec Labs to confirm it.
 
 ### What is written (`lib/aztec/oxide/`, switched off)
 
@@ -80,28 +88,55 @@ and `vendor/oxide/yarn-project/oxide-lib-tee/src/types.ts`; Oxide `docs/sdk/inde
 | --- | --- | --- |
 | `cbor.ts`, `x509.ts`, `nitro.ts` | Our own check of the AWS Nitro document: pinned root, chain, ES384, PCR0, keys | A real attestation from an Oxide enclave (28 May 2026) |
 | `hpke.ts`, `transport.ts` | Seals a request to the enclave's key and opens its answer | RFC 9180 vector A.3.1 |
-| `fleet.ts` | Oxide's HTTP framing and envelopes; an unsealed "answer" is never the enclave's | Oxide's client code; a double in tests, not a live enclave |
+| `fleet.ts` | Oxide's HTTP framing and envelopes; an unsealed "answer" is never the enclave's | A live enclave (§5) |
 | `operation.ts` | The message the enclave signs, per note and per withdrawal; every signature must verify | The digest that Oxide's TypeScript and Noir tests pin |
 | `enclave.ts`, `chain.ts`, `enclave-keys.ts` | Attestation → `PCR0_HASH()` → registered keys, then the signed answer | `TeeRegistry` ABI as verified on Etherscan |
+| `token.ts`, `token-class.ts` | The token's contract, balance | Its class and address, computed and equal to the pins |
+| `pipeline.ts` | One transfer on one block: simulate, enclave, rehearse, prove, submit. Stops if the notes are not exactly this payment or change after the enclave signed | Live, up to the node's "valid" (§5); `submit` only in tests |
 | `journal.ts`, `send.ts`, `split.ts` | One payment is never sent twice; nothing is proved before the second check | Adversarial tests |
-| `pins.ts`, `flag.ts`, `consent.ts`, `receive.ts`, `components/zk/wallet/oxide/` | Pins, the closed gate, the consent text and the visible second check | Tests; the texts are English until it is switched on |
+| `zero-payment.ts` | The payment of zero of the live check, for tests only; it cannot send | — |
+| `wallet.ts`, `texts.ts`, `OxideCard.tsx` | Balance, sending and payments on their way, with the wallet's own rules (limits, one at a time, exits-only, public fee consent) | Tests; the screen has not been used with funds |
+| `pins.ts`, `flag.ts`, `consent.ts`, `receive.ts`, `components/zk/wallet/oxide/` | Pins, the closed gate, the consent text and the visible second check | Tests; es, ru, de and zh are machine translations, not reviewed by a native speaker |
 
 Two checks we add to what Oxide's client does in TypeScript: it trusts the registry and does not read the
 Nitro document, and it leaves the enclave's signatures for the contract to verify. We check both first.
 
-### What is missing before a first payment
+Why the signatures are checked on the device: **the token does not check the enclave's signature when a
+payment is sent.** The recipient's wallet does, and drops a note whose signature is wrong. So the pipeline
+checks every signature, and that Aztec already knows the enclave's registration, before it proves.
 
-1. **The pipeline** (`OxidePipeline` in `send.ts`): simulate with the seed capsule, collect the offchain
-   effects, build the `TokenOperation`, add the signature capsules, prove `[transfer, publish_da]`. In
-   Oxide this is `l2_operations.ts`, `token_operations_collector.ts`, `capsules.ts` and the chain data
-   source, plus the `OxideToken` artifact (`noir-projects/pinned-noir-artifacts.tar.gz`). To vendor from
-   zkmoney-public with `VENDORED.md` (commit, hash of each file, our changes) and an entry in
-   `docs/SUPPLY_CHAIN.md`.
-2. **The wallet step** that uses it: the asset in the list, the send sheet, balances.
-3. **A live run** (§9), which needs an account and funds from Stefan (BN-H4).
-4. Answers B3 and B4 from Aztec Labs.
+### What is missing
 
-## 5. Values read on 7 December 2026 (verify again before use)
+1. **A first real payment** (§9, step 2). It needs an account and funds from Stefan (BN-H4). It is the
+   first time that notes are spent, that the key of §2 is sent, and that `submit` runs for real.
+2. Answers B3 and B4 from Aztec Labs, and a review by someone outside (B8).
+3. A native speaker's review of the translations.
+4. Deposits and withdrawals inside the app. Not planned for the first version.
+
+## 5. Evidence
+
+### The live check of 7 December 2026
+
+[Run 47817339171](https://github.com/humanityledger/Ledger-Chat/actions/runs/47817339171) of
+`.github/workflows/oxide-live.yml` at commit `4c143699`, 12:16 UTC, three tests of three. It uses
+throwaway accounts, no secrets and no funds, and repeats every Tuesday.
+
+| Step | Result |
+| --- | --- |
+| Ethereum, block 26578280 | `PCR0_HASH()` equals keccak256 of our pin; the DAI portal names our token, our registry, DAI and our rollup version |
+| A live enclave, `0xcb88d07f…bec6` | Its Nitro document, code, keys and registration pass our whole check |
+| A transfer of zero OXDAI | Simulated on block 82103 of Aztec Alpha, its two notes signed by the live enclave `0x04ffc6ad…625e`, both signatures checked, rehearsed, proved in 10.7 s on the CI machine |
+| The Aztec node (6.1.0) | `isValidTx`: **valid**, with the fee check skipped |
+| Sent | **No** |
+
+It does not show: spending notes, paying the fee, a transaction in a block, or a recipient seeing the money.
+
+That run was in Node. The workflow's second job, "Oxide in Chromium", does the same in a browser with a
+production build: the private wallet's own storage, simulator and prover, the browser's own requests to the
+enclaves, and then the wallet's Oxide card with a balance read from Aztec (`components/chat/e2e/OxideHarness.tsx`,
+only in test builds). Its result is on the page of each run.
+
+### Values read on 7 December 2026 (verify again before use)
 
 | Value | Read | Source |
 | --- | --- | --- |
@@ -117,21 +152,21 @@ Nitro document, and it leaves the enclave's signatures for the contract to verif
 | Rollup version | `2070860440` | Oxide `docs/supported-assets.md`; equals ours |
 | DAI cap | 5,166 DAI per transaction and per note | Oxide `docs/supported-assets.md` |
 
-`oxide.pins.verifiedOnChain` stays `false`: Etherscan is one reader, the portal's code and a live
-enclave's registration have not been read yet, and a person records the result. The two commands of §9
-do it.
+`oxide.pins.verifiedOnChain` stays `false` until a person records the result: the live check above read all
+of it on Ethereum and from a live enclave.
 
 Reproducing the enclave image: zkmoney-public `scripts/build-enclave.sh` (Linux x86_64, Docker buildx,
 `nitro-cli` 1.5.0 and its v1.5.0 blobs) prints PCR0–2 to compare with the release values. We have not
 run it.
 
-## 6. Consent text (draft, shown once per device before the first Oxide payment)
+## 6. Consent text (version 2, shown once per device before the first Oxide payment)
 
-> Payments in DAI through Oxide are checked twice: by Aztec's proof and by a hardware enclave (AWS
-> Nitro) run by zk.money and Aztec Labs. Both must agree before funds can leave the bridge. The enclave
-> sees who sends, who receives and how much, and the key that marks your spent notes for this token.
-> Its operators' servers see only encrypted data. Withdrawals need a live enclave. [Learn more]
-> [Continue]
+> Payments in DAI through Oxide are checked twice: by Aztec’s proof and by a hardware enclave (AWS Nitro)
+> run by zk.money and Aztec Labs. Both must agree before funds can leave the bridge. The enclave sees who
+> sends, who receives and how much. It also receives a key of your account that cannot spend your money,
+> but could show which of your private notes were spent, in this and in other tokens. The servers around
+> the enclave see only encrypted data. Taking funds out of Oxide needs a live enclave.
+> [Learn more] [Continue] [Not now]
 
 Adjust after Aztec Labs answers B4.
 
@@ -145,14 +180,14 @@ Adjust after Aztec Labs answers B4.
   so our escrows and streams could not hold Oxide tokens as they are.
 - **No USDC.** Dollars through Oxide are DAI, sUSDS or steakUSDC, not cUSDC.
 
-## 8. Next step and who decides
+## 8. Who decides
 
-`stage` stays `evaluating` until one operation of ours has been signed by a live enclave. Only Stefan
-changes `stage`, `enabled`, `firstOperation` and `verifiedOnChain`, in a pull request.
+Only Stefan changes `stage`, `enabled`, `firstOperation` and `verifiedOnChain`, in a pull request.
 
 ## 9. Runbook for Stefan
 
-**Step 1. No account, no funds, two minutes.** From the repository, with any Ethereum mainnet RPC:
+**Step 1. Look at the live check.** GitHub → Actions → "Oxide live check" → Run workflow. It must be green;
+the report is on the run's page. To run only the reading part on your computer:
 
 ```
 # PowerShell
@@ -161,19 +196,31 @@ node scripts/aztec/oxide-preflight.mjs
 npx tsx scripts/aztec/oxide-enclave-check.ts
 ```
 
-The first reads the pins on Ethereum. The second asks a live enclave for its attestation and runs our
-whole check on it. Both print JSON and must end with `"allPass": true` and `"ok": true`. Then run the
-first again with the `tee` address that the second printed: `isTeeRegistered` must pass. Paste the three
-reports here and set `verifiedOnChain: true` in a pull request. If either fails, change nothing and keep
-the report: a new enclave release changes the PCR0, and then the pins must be read and reviewed again.
+If it is red, change nothing and keep the report: a new enclave release changes the PCR0, and then the
+pins must be read and reviewed again.
 
-**Step 2. The first operation (BN-H4), once the pipeline of §4 exists.** A separate account, not your
-main one: a Ledger Chat private wallet with Fee Juice for a few transactions and a small amount of DAI
-bridged through zk.money (it arrives as OXDAI). Then one minimal transfer between two accounts of yours,
-from a build with `NEXT_PUBLIC_OXIDE=on` that nobody else uses. Use our own Aztec node if possible: an
-integrator reports that a public node stalled the wallet for minutes. No key goes into the repository
-or to an agent.
+**Step 2. The first payment, in a build that nobody else uses.** Not in production: the switch shows the
+card to everyone with a private wallet there.
 
-**Step 3. Record it.** Transaction hash, block, the enclave's address and the PCR0 read that day, here;
-`stage: spike` in the registry. Only then the reply to Aztec Labs' announcement
-(`docs/outreach/2026-12-07-bn254/reply-joe-andrews.md`).
+1. In a branch that is not merged: `oxide.stage` → `"spike"` and `oxide.pins.verifiedOnChain` → `true`.
+   `npm run build` with `NEXT_PUBLIC_OXIDE=on` and the same `NEXT_PUBLIC_AZTEC_*` values as production.
+2. Two private wallets of yours, separate from your main one. The first needs Fee Juice: the live check
+   calculated a maximum fee of about 2.24 Fee Juice for one transfer that day, and prices change.
+3. Send a small amount of DAI at zk.money to the first wallet's Aztec address. In Ledger Chat, open the
+   private wallet → Oxide. The balance must appear. If it was sent by another account, paste that address
+   and press "Find payments from this address".
+4. Send 1 OXDAI to the second wallet. Expected: the consent, "checking" the enclave, the proof, "on its
+   way", then confirmed. In the second wallet, add the first one's address: the money must appear.
+5. Take it back out at zk.money, to see the whole way out.
+
+No key goes into the repository or to an agent.
+
+**Step 3. Record it.** Transaction hash, block, the enclave's address and the PCR0 read that day, here and
+in the registry (`stage: spike`, `firstOperation`, `verifiedOnChain: true`). Only then the reply to Aztec
+Labs' announcement (`docs/outreach/2026-12-07-bn254/reply-joe-andrews.md`).
+
+**Step 4. Switch it on for everyone.** `NEXT_PUBLIC_OXIDE=on` in Railway and a new build. To switch it off
+again, remove the variable and build. The card disappears for everyone, people with a balance included:
+the money stays in their Aztec account, but Ledger Chat is then no way to reach it. Once anyone holds OXDAI
+here, prefer pausing new value on the server (`AZTEC_VALUE_MODE`, which stops every new Aztec payment, not only
+these) and keep the card.

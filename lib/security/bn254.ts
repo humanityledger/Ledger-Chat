@@ -121,7 +121,7 @@ export function publicOxideStage(rec: OxideRecord = oxideRecord()): OxideStage {
 }
 
 export const OXIDE_STAGE_TEXT: Record<OxideStage, string> = {
-  evaluating: 'Ledger Chat does not use Oxide yet. We are studying its open-source code to bring it to the private wallet, and this page will say when that changes.',
+  evaluating: 'Ledger Chat does not use Oxide yet: no funds go through it. The code for the private wallet is written, tested with a live enclave and switched off. This page will say when that changes.',
   spike: 'Ledger Chat is integrating Oxide into the private wallet. It is switched off: no funds go through Oxide yet.',
   staged: 'Oxide is being switched on in the private wallet in stages, first for testers. Not every payment goes through it yet.',
   live: 'In the private wallet, the assets that Oxide supports go through it: the proof and the enclave must both agree before funds leave the bridge.',

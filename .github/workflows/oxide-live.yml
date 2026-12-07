@@ -12,7 +12,10 @@ on:
     paths:
       - 'lib/aztec/oxide/**'
       - 'vendor/oxide/**'
+      - 'components/zk/wallet/oxide/**'
+      - 'components/chat/e2e/OxideHarness.tsx'
       - 'test/live/oxide-enclave.live.test.ts'
+      - 'scripts/ui/oxide-browser.mjs'
       - '.github/workflows/oxide-live.yml'
 
 permissions:
@@ -49,3 +52,39 @@ jobs:
           name: oxide-live-report
           path: oxide-live-report.json
           if-no-files-found: ignore
+
+  browser:
+    name: Oxide in Chromium
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    env:
+      JWT_SECRET: test_secret_key_minimum_32_characters_long_for_ci
+      ENCLAVE_PIN_PEPPER: test_pepper_secret_minimum_32_chars
+      ENCLAVE_PIN_SECRET: test_pin_secret_minimum_32_chars
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - name: Production build (test harness on, Aztec Alpha)
+        run: npm run build
+        env:
+          NEXT_PUBLIC_E2E_HARNESS: '1'
+          NEXT_PUBLIC_AZTEC_NETWORK: mainnet
+          NEXT_PUBLIC_AZTEC_ALPHA_ENABLED: 'true'
+      - name: Playwright (Chromium)
+        run: npm install --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Zero-amount payment in the browser, signed by a live enclave, proved, not sent
+        run: |
+          npx next start -p 3100 > next.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3100/ >/dev/null && break; sleep 2; done
+          node scripts/ui/oxide-browser.mjs http://localhost:3100 oxide-browser
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: oxide-browser
+          path: |
+            oxide-browser
+            next.log

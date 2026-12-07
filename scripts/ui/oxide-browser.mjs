@@ -1,0 +1,74 @@
+// scripts/ui/oxide-browser.mjs: Oxide in Chromium, with a live enclave and no funds.
+//   node scripts/ui/oxide-browser.mjs <baseUrl> <outDir>
+// Needs a build with NEXT_PUBLIC_E2E_HARNESS=1 and NEXT_PUBLIC_AZTEC_NETWORK=mainnet (it serves
+// /chat?e2e=oxide, components/chat/e2e/OxideHarness.tsx). The page makes a payment of zero, has it signed by a
+// live enclave, proves it and asks the Aztec node whether it is valid. Nothing is sent. Then OxideCard must
+// show a balance read from Aztec.
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const base = process.argv[2] || 'http://localhost:3100';
+const out = process.argv[3] || 'oxide-browser';
+fs.mkdirSync(out, { recursive: true });
+
+const steps = [];
+let failed = false;
+const check = (name, ok, detail = '') => {
+  steps.push({ name, ok, detail });
+  if (!ok) failed = true;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`);
+};
+
+const browser = await chromium.launch();
+let state = null;
+try {
+  const page = await (await browser.newContext({ viewport: { width: 520, height: 900 } })).newPage();
+  const errors = [];
+  const toEnclave = [];
+  const sent = [];
+  page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
+  page.on('console', (m) => m.type() === 'error' && console.log(`  console: ${m.text().slice(0, 240)}`));
+  page.on('request', (r) => {
+    if (r.url().includes('oxide.zk.money') && r.method() === 'POST') toEnclave.push(r.url());
+    if (/_sendTx"/.test(r.postData() || '')) sent.push(r.url());
+  });
+  await page.goto(`${base}/chat?e2e=oxide`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await page.waitForSelector('[data-testid="oxide-harness"]', { timeout: 60000 });
+  const end = Date.now() + 15 * 60_000;
+  let shown = '';
+  while (Date.now() < end) {
+    state = await page.evaluate(() => window.__oxide ?? null);
+    const now = Object.keys(state?.report?.ms ?? {}).join(' ');
+    if (now !== shown) console.log(`  ${(shown = now)}`);
+    if (state?.done) break;
+    await page.waitForTimeout(1000);
+  }
+  const r = state?.report ?? {};
+  check('the page finished', state?.done === true && !state.error, state?.error ?? '');
+  check('a live enclave signed both notes, checked in the browser', r.notes === 2 && r.signaturesVerified === 2, r.tee);
+  check('the proof was made in the browser', r.proved === true, `${r.ms?.prove} ms, cross-origin isolated: ${state?.isolated}`);
+  check('the Aztec node finds the transaction valid', r.nodeVerdict?.result === 'valid', JSON.stringify(r.nodeVerdict));
+  check('the browser spoke to the enclaves itself', toEnclave.length >= 2, `${toEnclave.length} requests`);
+  check('nothing was sent to Aztec', sent.length === 0, `${sent.length}`);
+
+  const card = page.getByTestId('oxide-card');
+  await card.waitFor({ timeout: 30000 });
+  await card.getByText('Nothing here yet.', { exact: false }).waitFor({ timeout: 120000 });
+  check('the card shows the balance read from Aztec', true);
+  check('with nothing to spend there is no Send button', (await card.getByRole('button', { name: 'Send', exact: true }).count()) === 0);
+  await page.screenshot({ path: path.join(out, 'oxide-card.png'), fullPage: true });
+  check('no page errors', errors.length === 0, errors.join(' | '));
+} catch (e) {
+  check('flow completed', false, String(e?.message || e).slice(0, 300));
+} finally {
+  await browser.close();
+}
+
+fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ steps, state }, null, 2));
+console.log(JSON.stringify(state, null, 2));
+if (failed) {
+  console.error('oxide in a browser: FAILED');
+  process.exit(1);
+}
+console.log(`oxide in a browser: ${steps.length} checks passed`);

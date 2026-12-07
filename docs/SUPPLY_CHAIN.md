@@ -76,6 +76,15 @@ git commit -m "chore: update SBOM for release"
 - `npm audit` must report 0 vulnerabilities on the `main` branch.
 - Critical cryptographic dependencies (`@noir-lang/*`, `@aztec-labs/*`, `@xmtp/*`) use exact version pins.
 
+### Vendored code: Oxide
+
+`vendor/oxide/` (28 files) and `lib/aztec/artifacts/oxide-token-6.0.0.json` come from
+`aztec-labs-eng/zkmoney-public` at `d3b7ea0`, because Oxide is not on npm. `vendor/oxide/VENDORED.json` records
+the commit, the hash of each file and each change of ours; `LICENSE` and `NOTICE` are kept.
+`node scripts/aztec/vendor-oxide.mjs --check` compares the files with that record, and the same script with a
+checkout makes them again. `test/unit/aztec/oxide/token.test.ts` computes the class and the address of the
+token from the artifact and compares them with the pins. Oxide is switched off (`NEXT_PUBLIC_OXIDE`).
+
 ---
 
 ## 4. Vulnerability Disclosure for Dependencies

@@ -123,6 +123,10 @@ ARG NEXT_PUBLIC_AZTEC_SPONSORED_FPC
 ARG NEXT_PUBLIC_AZTEC_PRIVATE_FEES
 # G7 v3 draft, viewing-key possession check (docs/aztec/G7_V3_IVSK_POSSESSION.md): off unless "on".
 ARG NEXT_PUBLIC_G7_IVSK_POP
+# Oxide (lib/aztec/oxide/flag.ts): off unless "on", and then only if deployments/aztec-mainnet.json allows it.
+ARG NEXT_PUBLIC_OXIDE
+# The notice on the landing page about the BN254 advisory: (lib/security/bn254-banner.ts): off unless "on".
+ARG NEXT_PUBLIC_BN254_BANNER
 ARG NEXT_PUBLIC_AZTEC_FAUCET
 # Portal and receiver addresses (docs/PORTAL.md). Empty: the wallet says the portal is not deployed.
 ARG NEXT_PUBLIC_HL_PORTAL

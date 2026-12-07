@@ -65,11 +65,13 @@ export async function runOxideSend<Sim, Signed, Proven>(
   journal: JournalStore,
   now: () => number = Date.now,
   onStep: (step: SendStep) => void = () => {},
+  /** Kept with the journal entry, for the list the person sees. */
+  about: Pick<JournalEntry, 'to' | 'symbol'> = {},
 ): Promise<SendOutcome> {
   if (running.has(id)) throw new SendError('This payment is already being sent.', 'journal');
   running.add(id);
   try {
-    return await run(id, parts, pipeline, journal, now, onStep);
+    return await run(id, parts, pipeline, journal, now, onStep, about);
   } finally {
     running.delete(id);
   }
@@ -82,6 +84,7 @@ async function run<Sim, Signed, Proven>(
   journal: JournalStore,
   now: () => number,
   onStep: (step: SendStep) => void,
+  about: Pick<JournalEntry, 'to' | 'symbol'>,
 ): Promise<SendOutcome> {
   let existing: JournalEntry | null;
   try {
@@ -91,7 +94,7 @@ async function run<Sim, Signed, Proven>(
   }
   if (isCommitted(existing)) return { kind: 'already-committed', txHash: existing.txHash, state: existing.state };
   if (existing?.state === 'failed') throw new SendError('This payment already failed. Start a new one.', 'journal');
-  const base = { id, parts: parts.map(String) };
+  const base = { ...about, id, parts: parts.map(String) };
   /** Every write before submitting must succeed: a payment that cannot be recorded is not made. */
   const record = async (e: Pick<JournalEntry, 'state'> & Partial<JournalEntry>) => {
     try {

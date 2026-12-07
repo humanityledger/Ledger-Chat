@@ -62,6 +62,8 @@ import {
 import { networkChangeProblem, pinnedArtifactJson } from './integrity-guards';
 import { IVSK_POP_ENABLED, answerChallenge, popContext, type IvskChallenge } from '../ivsk-challenge';
 import { ivskFromSecret } from '../ivsk-sdk';
+import { oxideAvailability } from '../oxide/flag';
+import type { OxideHost } from '../oxide/wallet';
 import { BINDING_SCHEME_V2, bindingStatement, networkTagOf, sdkBindingCrypto, valueBindingContext, verifyAddressProof, type AddressProof, type BindingNetworkContext } from '../peer-binding';
 import {
   assertNodeFeeJuiceMatchesPins,
@@ -259,6 +261,8 @@ class PrivateWallet {
   private signingKey: any = null;
   private ivsk: bigint | null = null;
   private salt: any = null;
+  /** What an Oxide spend needs (lib/aztec/oxide/pipeline.ts SpendKeys); kept only when Oxide is switched on. */
+  private oxideKeys: OxideHost['keys'] | null = null;
   /** "aztec:<l1ChainId>:<rollupVersion>" of the node, for G7 proofs (peer-binding.ts scheme v2). */
   private networkTag: string | undefined;
   /** Portal master secret P (lib/portal/receivers.ts), derived from the signature at connect. */
@@ -343,6 +347,7 @@ class PrivateWallet {
     this.manager = null;
     this.signingKey = null;
     this.ivsk = null;
+    this.oxideKeys = null;
     this.salt = null;
     this.claimSecrets = [];
     this.tokens.clear();
@@ -538,6 +543,15 @@ class PrivateWallet {
       this.salt = new Fr(keys.salt);
       // G7 v3 draft (lib/aztec/ivsk-challenge.ts): kept only when the flag is on, like the signing key.
       this.ivsk = IVSK_POP_ENABLED() ? await ivskFromSecret(new Fr(keys.secret)) : null;
+      // Oxide (off unless lib/aztec/oxide/flag.ts allows it): the account's public keys and the one key a
+      // spend shows to the enclave. Never the secret or the signing key.
+      if (AZTEC_WALLET_CONFIG.network === 'mainnet' && oxideAvailability().ok) {
+        const { deriveKeys } = await import('@aztec-labs/aztec.js/keys');
+        this.oxideKeys = {
+          completeAddress: await manager.getCompleteAddress(),
+          masterNullifierHidingKey: (await deriveKeys(new Fr(keys.secret))).masterNullifierHidingSecretKey,
+        };
+      }
       this.set({ aztecAddress: this.me.toString() });
 
       this.set({ step: AZTEC_WALLET_CONFIG.network === 'mainnet' ? 'Loading tokens' : 'Loading the test tokens' });
@@ -1912,6 +1926,45 @@ class PrivateWallet {
       },
       /** Re-reads balances and activity after an agreement transaction. */
       refresh: () => this.refresh(),
+    };
+  }
+
+  /**
+   * What Oxide needs from the open wallet (lib/aztec/oxide/wallet.ts), or null while Oxide is switched off
+   * or the wallet is not ready. The same rules as any payment: one at a time, the node still pinned, no new
+   * value in exits-only mode, the person's own limits.
+   */
+  oxideHost(): OxideHost | null {
+    const a = oxideAvailability();
+    if (!a.ok || !this.oxideKeys || this.snapshot.phase !== 'ready' || !this.wallet || !this.me || !this.sdk) return null;
+    return {
+      wallet: this.wallet,
+      node: this.node,
+      me: this.me,
+      keys: this.oxideKeys,
+      pins: a.pins,
+      privateFeesOffered: PRIVATE_FEES_BUILD_ON,
+      assertCanSend: async () => {
+        await assertNewValueAllowed();
+        await this.assertSameNetwork();
+        await this.assertNodeStillPinned();
+      },
+      validAddress: (value) => this.validAddress(value),
+      limitProblem: (symbol, decimals, units) => personalLimitProblem({ key: symbol, symbol, decimals }, units),
+      feeBalance: async () => (await this.refreshFeeJuice()).balance,
+      exclusive: async (fn) => {
+        if (this.tokenTxInFlight) throw new Error('Another private transaction is still being proven on this device. Wait for it to finish.');
+        this.tokenTxInFlight = true;
+        this.inflight++;
+        this.set({});
+        try {
+          return await fn();
+        } finally {
+          this.tokenTxInFlight = false;
+          this.inflight--;
+          this.set({});
+        }
+      },
     };
   }
 

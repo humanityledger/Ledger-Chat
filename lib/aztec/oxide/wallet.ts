@@ -1,0 +1,120 @@
+/**
+ * lib/aztec/oxide/wallet.ts — Oxide for the open private wallet: balance, sending, and what is still on its
+ * way. lib/aztec/wallet/client.ts hands over what it needs (OxideHost) only when lib/aztec/oxide/flag.ts
+ * allows Oxide, and only the keys that a spend needs.
+ */
+import type { PublicClient } from 'viem';
+import { PrivateFeeUnavailableError, feeFallbackDecision } from '../private-fees';
+import { parseUnits } from '../wallet/amounts';
+import { viemChainReads } from './chain';
+import { connectEnclave } from './enclave';
+import { httpFleet } from './fleet';
+import { isCommitted, storageJournal, type JournalEntry, type JournalStore } from './journal';
+import { createOxidePipeline, type SpendKeys } from './pipeline';
+import type { OxideAsset, OxidePins } from './pins';
+import { runOxideSend, settleCommitted, type SendOutcome, type SendStep } from './send';
+import { planTransfers } from './split';
+import { oxideBalance, registerOxideToken } from './token';
+import { PENDING_MESSAGE } from './wallet-messages';
+
+/** What the open wallet lends to Oxide. */
+export interface OxideHost {
+  wallet: any;
+  node: any;
+  me: any;
+  keys: SpendKeys;
+  pins: OxidePins;
+  /** True when this build offers private fees: a public fee then needs the person's yes (A-9). */
+  privateFeesOffered: boolean;
+  /** The node is still the network the wallet opened on, and new value is allowed (exits-only mode). */
+  assertCanSend: () => Promise<void>;
+  /** Checks a recipient's address and returns it; throws in words. */
+  validAddress: (value: string) => Promise<any>;
+  /** The person's own limits (receive-only, per payment); null when the payment is within them. */
+  limitProblem: (symbol: string, decimals: number, units: bigint) => string | null;
+  feeBalance: () => Promise<bigint>;
+  /** Runs alone: one private transaction at a time on this device. */
+  exclusive: <T>(fn: () => Promise<T>) => Promise<T>;
+}
+
+export interface OxidePaymentRequest {
+  to: string;
+  amount: string;
+  publicFeePayerConfirmed?: boolean;
+  onStep?: (step: SendStep) => void;
+}
+
+export class OxideWallet {
+  readonly asset: OxideAsset;
+  private contract: Promise<any> | null = null;
+  private readonly journal: JournalStore;
+
+  constructor(
+    private readonly host: OxideHost,
+    private readonly l1: Pick<PublicClient, 'readContract'>,
+    storage: Pick<Storage, 'getItem' | 'setItem'>,
+    private readonly make: typeof createOxidePipeline = createOxidePipeline,
+  ) {
+    this.asset = host.pins.assets[0];
+    this.journal = storageJournal(storage, host.me.toString());
+  }
+
+  /** The token's contract, checked and registered once; a failure is tried again next time. */
+  private token(): Promise<any> {
+    this.contract ??= registerOxideToken(this.host.wallet, this.host.node, this.asset, this.host.pins).catch((e) => {
+      this.contract = null;
+      throw e;
+    });
+    return this.contract;
+  }
+
+  async balance(): Promise<bigint> {
+    return oxideBalance(await this.token(), this.host.me);
+  }
+
+  /** Payments made on this device, newest first. Those on their way are looked up on Aztec first. */
+  async payments(): Promise<JournalEntry[]> {
+    for (const e of await this.journal.list()) {
+      if (isCommitted(e) && e.state !== 'mined') await settleCommitted(e, (h) => this.lookup(h), this.journal);
+    }
+    return this.journal.list();
+  }
+
+  private async lookup(txHash: string): Promise<'mined' | 'pending' | 'unknown'> {
+    const { TxHash } = await import('@aztec-labs/aztec.js/tx');
+    const r: any = await this.host.node.getTxReceipt(TxHash.fromString(txHash));
+    if (r.isDropped()) return 'unknown';
+    // "proposed" can still be undone before its block reaches Ethereum, so it counts as on its way.
+    return r.isMined() && String(r.status) !== 'proposed' ? 'mined' : 'pending';
+  }
+
+  async send(req: OxidePaymentRequest): Promise<SendOutcome> {
+    const { host, asset } = this;
+    const units = parseUnits(req.amount, asset.decimals);
+    const parts = planTransfers(units, asset.maxNoteAmount);
+    const limit = host.limitProblem(asset.symbol, asset.decimals, units);
+    if (limit) throw new Error(limit);
+    const to = await host.validAddress(req.to);
+    if (to.equals(host.me)) throw new Error('That is your own address.');
+    await host.assertCanSend();
+    // Oxide payments pay their fee from this account's own Fee Juice, in public.
+    if (feeFallbackDecision({ privateFeesOffered: host.privateFeesOffered, privateFeeReady: false, publicFeePayerConfirmed: req.publicFeePayerConfirmed === true }) === 'stop') {
+      throw new PrivateFeeUnavailableError('Oxide payments pay their fee from your own Fee Juice');
+    }
+    return host.exclusive(async () => {
+      if ((await this.payments()).some((e) => isCommitted(e) && e.state !== 'mined')) throw new Error(PENDING_MESSAGE);
+      const fleet = httpFleet(host.pins.enclaveUrl);
+      const pipeline = this.make(
+        {
+          wallet: host.wallet, node: host.node, me: host.me, keys: host.keys, pins: host.pins, asset, fleet,
+          contract: await this.token(),
+          connect: () => connectEnclave({ pins: host.pins, fleet, chain: viemChainReads(this.l1) }),
+          feeBalance: host.feeBalance,
+        },
+        to,
+      );
+      const id = `ox-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
+      return runOxideSend(id, parts, pipeline, this.journal, Date.now, req.onStep, { to: to.toString(), symbol: asset.symbol });
+    });
+  }
+}
