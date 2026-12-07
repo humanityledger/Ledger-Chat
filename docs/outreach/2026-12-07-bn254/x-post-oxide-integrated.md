@@ -34,11 +34,11 @@ github.com/humanityledger/Ledger-Chat/actions/runs/47823975671
 
 ## ES
 
-Oxide ya está integrado en la billetera privada de Ledger Chat.
+Hemos integrado Oxide en la billetera privada de Ledger Chat.
 
-Hoy un enclave real firmó nuestra transacción de test, un navegador generó la prueba y un nodo de Aztec mainnet la dio por válida.
+Hoy un enclave real firmó una transacción de test, un navegador generó su prueba y un nodo de Aztec mainnet la dio por válida.
 
-Importe cero, sin enviar, aún apagado. Siguiente: el primer pago real.
+Importe cero, sin enviar, aún apagado. Falta el primer pago real.
 
 ledgerchat.org/docs/bn254?utm_source=x&utm_campaign=bn254
 
