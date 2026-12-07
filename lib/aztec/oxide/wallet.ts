@@ -141,17 +141,19 @@ export class OxideWallet {
   async deposits(): Promise<DepositEntry[]> {
     const ctx = this.depositContext();
     const now = Date.now();
+    let refused: unknown = null;
     if (!this.searched || this.deposited.list().some((e) => e.state === 'sent')) {
-      await findDeposits(ctx);
-      this.searched = true;
+      // A server that keeps no old logs refuses the search. The deposits this device knows go on all the same.
+      await findDeposits(ctx).then(() => { this.searched = true; }, (e) => { refused = e ?? new Error('search'); });
     }
     for (const e of this.deposited.list()) {
-      if (e.state === 'sent' && now - e.updatedAt > SENT_MS) this.deposited.put({ ...e, state: 'failed', updatedAt: now });
+      if (!refused && e.state === 'sent' && now - e.updatedAt > SENT_MS) this.deposited.put({ ...e, state: 'failed', updatedAt: now });
       if ((e.state !== 'mined' && e.state !== 'stored') || this.told.has(e.id)) continue;
       if ((await storeDeposit(await this.token(), this.host.node, this.host.me, this.host.depositSalts, e)) !== 'stored') continue;
       this.told.add(e.id);
       if (e.state === 'mined') this.deposited.put({ ...e, state: 'stored' });
     }
+    if (refused) throw refused;
     return this.deposited.list().filter((e) => e.state !== 'failed' && (e.state !== 'started' || isOpen(e, now)));
   }
 
