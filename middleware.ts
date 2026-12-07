@@ -38,6 +38,7 @@ import { isRetiredApiRoute, retiredPageTarget } from './lib/security/retiredRout
 import { isSessionPayload } from './lib/security/sessionClaims';
 import { isPersonhoodAppPage, isPersonhoodOpenPath, personhoodRequired, personhoodVerifyUrl, PERSONHOOD_PASS_COOKIE } from './lib/personhood/config';
 import { verifyPersonhoodPass } from './lib/personhood/pass';
+import { ETHEREUM_WALLET_PAGE, isEthereumAccessPath } from './lib/access/ethereum-wallet';
 import { BoundedEdgeRateLimiter, buildCgnatClientKey, checkUpstashEdgeLimit } from './lib/security/edgeRateLimit';
 import { edgeCountry, isGeoExemptPath, resolveRestrictedCountries } from './lib/security/geoPolicy';
 
@@ -604,6 +605,8 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
     }
     const signInUrl = new URL('/connect', req.url);
     signInUrl.searchParams.set('redirect', pathname);
+    // /wallet is the page of the accounts that sign in with an Ethereum wallet (lib/access/ethereum-wallet.ts).
+    if (pathname === ETHEREUM_WALLET_PAGE && isEthereumAccessPath(pathname)) signInUrl.searchParams.set('wallet', '1');
     // Use 303 See Other to force the browser to change POST/PUT to GET
     // This fixes the HTTP 405 Method Not Allowed error when NextAuth or Server Actions
     // hit an unauthenticated route and get redirected to a Page.

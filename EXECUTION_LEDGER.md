@@ -12,6 +12,11 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 07-Dic-D (Claude, operator's request): temporary access with an Ethereum wallet, without ZKPassport | claude/ethereum-wallet-access
+  - lib/access/ethereum-wallet.ts: until 31 Dec 2026, /connect offers "Enter with an Ethereum wallet" and an unverified account opens /wallet, its own private wallet, and nothing else. The chat, communities, settings and other APIs still need the ZKPassport pass. It closes by itself.
+  - /wallet also lets a cUSDC beta member confirm the notice (only /beta did, and it needs ZKPassport). No change to who is a member, caps, gates or `enabled`.
+  - Key derivation for Aztec Alpha is the one of 10 Nov 2026 (a2f9ef4a): same words, same keys, now pinned by test/unit/access/ethereum-wallet.test.ts.
+  - Evidence (Windows): scoped tsc clean; Vitest test/unit 3604 passed, 12 skipped, the same 5 Windows failures as before. Browser test: .github/workflows/ethereum-access.yml, see its run.
 - [~] SESSION 07-Dic-C (Claude): Oxide in the private wallet, integrated and switched off | claude/oxide-card (PR open, not merged by the agent)
   - On main before this: #454 merged the wip commit of claude/oxide-wallet (4c143699: official Oxide client vendored, the Aztec pipeline, the live check). Nothing in the app imported it.
   - New: lib/aztec/oxide/wallet.ts and OxideCard (balance, send, payments on their way) connected to lib/aztec/wallet/client.ts and ZkWalletPanel behind `oxideAvailability()`; texts in es, ru, de, zh (machine translations, no native review); consent text v2 (the enclave receives the account's master nullifier hiding key, which is not limited to one token).

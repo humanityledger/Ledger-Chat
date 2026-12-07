@@ -46,6 +46,7 @@ import { ConnectView, type ConnectStage, type WalletOption } from "@/components/
 import { passkeyAccountsEnabled } from "@/lib/g8/passkeyAccount";
 import { personhoodVerifyUrl } from "@/lib/personhood/config";
 import PersonhoodVerify from "@/components/connect/PersonhoodVerify";
+import { afterEthereumSignIn, ethereumAccessOpen } from "@/lib/access/ethereum-wallet";
 import { AddThisDevice } from "@/components/connect/AddThisDevice";
 import { PhoneLinkScreen } from "@/components/link/PhoneLinkScreen";
 import { inviteFrom } from "@/lib/g8/deviceKey";
@@ -158,6 +159,11 @@ function explicitReturnPath(): string | null {
   return path && !path.startsWith("/terminal") && path !== "/portfolio" ? path : null;
 }
 
+/** /connect?wallet=1: sign-in with an Ethereum wallet. */
+function inWalletMode(): boolean {
+  try { return new URLSearchParams(window.location.search).get("wallet") === "1"; } catch { return false; }
+}
+
 /**
  * After sign-in: an explicit return path wins; otherwise a beta member goes to /chat and someone
  * who can still join goes to /beta (lib/beta/landing.ts). One navigation, no bounce.
@@ -172,6 +178,12 @@ async function goAfterSignIn(): Promise<void> {
   const ph = await fetch("/api/personhood/status", { credentials: "include", cache: "no-store" })
     .then((r) => (r.ok ? r.json() : null))
     .catch(() => null) as { required?: boolean; verified?: boolean } | null;
+  // /connect?wallet=1 while the Ethereum access is open: an unverified account opens its private wallet only.
+  const walletPage = afterEthereumSignIn({ walletMode: inWalletMode(), personhood: ph });
+  if (walletPage) {
+    window.location.replace(walletPage);
+    return;
+  }
   window.location.replace(ph && ph.required !== false && ph.verified === false ? personhoodVerifyUrl(target) : target);
 }
 
@@ -261,7 +273,7 @@ export default function ConnectPage() {
   // 29 Nov 2026: sign-in is ZKPassport. A browser wallet that wagmi reconnects on its own (MetaMask
   // remembered from before) must not flash "connect / sign in your wallet" or ask for a signature.
   // Wallet stages and the SIWE signature exist only on /connect?wallet=1 (accounts made with a wallet).
-  const legacyWalletMode = mounted && (() => { try { return new URLSearchParams(window.location.search).get("wallet") === "1"; } catch { return false; } })();
+  const legacyWalletMode = mounted && inWalletMode();
   const effectiveIsConnected = legacyWalletMode && isConnected && !readDisconnectGuard();
 
   /* ── Wallet connection errors ─────────────────────────────────────────── */
@@ -1221,6 +1233,7 @@ export default function ConnectPage() {
           ) : undefined}
         />}
         showLegacyWallets={legacyWalletMode}
+        ethereumAccess={ethereumAccessOpen()}
       />
 
       {linkScanner ? (

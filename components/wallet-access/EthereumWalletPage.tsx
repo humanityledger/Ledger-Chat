@@ -1,0 +1,159 @@
+'use client';
+
+/**
+ * /wallet: the private wallet of an account that signed in with an Ethereum wallet and has not verified with
+ * ZKPassport (lib/access/ethereum-wallet.ts). Only that: the chat and the rest of the app stay behind ZKPassport,
+ * which middleware.ts decides, not this page.
+ *
+ * The account is the server's session, never the wallet that happens to be connected: ZkWalletPanel refuses to
+ * open when the two differ, so a person cannot open the wrong private wallet by mistake.
+ */
+import React, { useCallback, useEffect, useState } from 'react';
+import { useAccount } from 'wagmi';
+import { useAppKit } from '@reown/appkit/react';
+import { ZkWalletPanel } from '@/components/zk/ZkWalletPanel';
+import { getPrivateWallet } from '@/lib/aztec/wallet/client';
+import { Notice, PrimaryButton, TextButton, shortHex } from '@/components/zk/wallet/WalletUI';
+import { useSystemSignOut } from '@/hooks/useSystemSignOut';
+import { invalidateCusdcBeta } from '@/lib/beta/cusdc-beta-client';
+import { personhoodVerifyUrl } from '@/lib/personhood/config';
+import { isPasskeySession } from '@/lib/g8/passkeySession';
+import { useT } from '@/lib/i18n/client';
+import { betaStep, type BetaStatus } from './betaStep';
+
+type Account = { address: string; verified: boolean };
+
+const getJson = async <T,>(url: string): Promise<T | null> => {
+  try {
+    const r = await fetch(url, { credentials: 'include', cache: 'no-store' });
+    return r.ok ? ((await r.json()) as T) : null;
+  } catch {
+    return null;
+  }
+};
+
+export default function EthereumWalletPage() {
+  const t = useT();
+  const { address: connected, isConnected, status } = useAccount();
+  const { open: openModal } = useAppKit();
+  const { nuclearDisconnect } = useSystemSignOut();
+  const [account, setAccount] = useState<Account | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [beta, setBeta] = useState<BetaStatus | null>(null);
+  const [agreed, setAgreed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [noticeError, setNoticeError] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+
+  const load = useCallback(async () => {
+    setFailed(false);
+    const p = await getJson<{ wallet?: string; verified?: boolean }>('/api/personhood/status');
+    if (!p?.wallet) { setFailed(true); return; }
+    setAccount({ address: p.wallet, verified: p.verified === true });
+    setBeta(await getJson<BetaStatus>('/api/beta/cusdc/status'));
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+
+  const confirmNotice = async () => {
+    if (!beta || !agreed || busy) return;
+    setBusy(true);
+    setNoticeError(false);
+    try {
+      const r = await fetch('/api/beta/cusdc/status', {
+        method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ notice: true, noticeVersion: beta.notice.version }),
+      });
+      if (!r.ok) throw new Error(String(r.status));
+      invalidateCusdcBeta();
+      setBeta(await getJson<BetaStatus>('/api/beta/cusdc/status'));
+      // An open wallet lists cUSDC at once, not at its next refresh.
+      const w = getPrivateWallet();
+      if (w.state.phase === 'ready') await w.refresh().catch(() => {});
+    } catch {
+      setNoticeError(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!account) {
+    return (
+      <main className="min-h-[100dvh] bg-white flex items-center justify-center p-6 text-[#15171c]">
+        {failed ? (
+          <div className="max-w-[420px] space-y-3">
+            <Notice tone="warn">{t('Your session could not be read. Try again, or sign in again.')}</Notice>
+            <PrimaryButton onClick={() => void load()}>{t('Try again')}</PrimaryButton>
+            <a href="/connect?wallet=1" className="block text-center text-[15px] underline">{t('Sign in again')}</a>
+          </div>
+        ) : (
+          <p role="status">{t('Loading your account')}</p>
+        )}
+      </main>
+    );
+  }
+
+  const step = betaStep(beta);
+  // A passkey account signs with its passkey: it needs no Ethereum wallet here.
+  const needsWallet = !isPasskeySession(account.address) && !isConnected && status === 'disconnected';
+  const otherWallet = isConnected && !!connected && connected.toLowerCase() !== account.address.toLowerCase() && !isPasskeySession(account.address);
+
+  return (
+    <main className="h-[100dvh] bg-[#f7f8fa] text-[#15171c] flex justify-center" data-testid="ethereum-wallet-page">
+      <div className="w-full max-w-[560px] h-full flex flex-col bg-white">
+        <header className="flex-none max-h-[55dvh] overflow-y-auto px-5 pt-[max(16px,env(safe-area-inset-top))] pb-3 border-b border-[#e4e7ec] space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <p className="min-w-0 text-[14px]">
+              <span className="font-mono">{shortHex(account.address)}</span>
+              <span className="ml-2 text-[#5b606b]">{account.verified ? t('Verified') : t('Not verified')}</span>
+            </p>
+            <TextButton disabled={leaving} onClick={() => { setLeaving(true); void nuclearDisconnect(); }}>{t('Sign out')}</TextButton>
+          </div>
+          {!account.verified && (
+            <p className="text-[14px] leading-snug text-[#3d424b]">
+              {t('You entered with an Ethereum wallet, without verifying. Only your private wallet opens here.')}{' '}
+              <a href={personhoodVerifyUrl('')} className="underline">{t('Verify with ZKPassport to use the chat')}</a>
+            </p>
+          )}
+          {needsWallet && (
+            <Notice>
+              <span className="block mb-2">{t('Connect the Ethereum wallet you signed in with.')}</span>
+              <PrimaryButton onClick={() => void openModal()}>{t('Connect wallet')}</PrimaryButton>
+            </Notice>
+          )}
+          {otherWallet && (
+            <Notice tone="warn">{t('Your wallet is on another account. Choose {account} in it.', { account: shortHex(account.address) })}</Notice>
+          )}
+          {step === 'confirm' && beta && (
+            <section className="space-y-2" aria-label={t('cUSDC beta notice')}>
+              <p className="text-[14px] font-medium">{t('To send your cUSDC, confirm this notice once.')}</p>
+              <ul className="list-disc pl-5 space-y-1 text-[13px] leading-snug text-[#3d424b]">
+                {beta.notice.text.map((line) => <li key={line}>{line}</li>)}
+              </ul>
+              <label className="flex items-start gap-2 text-[14px]">
+                <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1" />
+                <span>{t('I have read and understood this notice.')}</span>
+              </label>
+              {noticeError && <Notice tone="bad">{t('The notice could not be saved. Try again.')}</Notice>}
+              <PrimaryButton onClick={() => void confirmNotice()} disabled={!agreed} busy={busy}>{t('Confirm')}</PrimaryButton>
+            </section>
+          )}
+          {step === 'not-member' && (
+            <Notice>{t('cUSDC is not listed because this account is not in the cUSDC beta. If it holds cUSDC, the money is still there: write to Ledger Chat with this account’s address.')}</Notice>
+          )}
+          {step === 'exits' && <Notice tone="warn">{t('New cUSDC payments are closed for this account. Its balance stays visible.')}</Notice>}
+          {step === 'unknown' && (
+            <Notice tone="warn" action={<TextButton onClick={() => void load()}>{t('Try again')}</TextButton>}>
+              {t('The cUSDC status could not be read, so cUSDC may not be listed. Nothing is lost.')}
+            </Notice>
+          )}
+          <p className="text-[13px] leading-snug text-[#5b606b]">
+            {t('A payment from someone is missing? Open Receive and add the Aztec address it came from.')}
+          </p>
+        </header>
+        <div className="flex-1 min-h-0">
+          <ZkWalletPanel address={account.address} onClose={() => { window.location.assign('/'); }} />
+        </div>
+      </div>
+    </main>
+  );
+}

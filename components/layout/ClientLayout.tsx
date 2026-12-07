@@ -37,7 +37,8 @@ const LinkedGate = dynamic(
 // /chat handles its own auth — wrapping them with LinkedGate causes
 // redirect loops and blank screen bugs.
 // 
-const PUBLIC_PREFIXES = ['/privacy', '/terms', '/connect', '/chat', '/studio'];
+// /wallet: the middleware already asked for a session; LinkedGate would send its accounts back to /connect.
+const PUBLIC_PREFIXES = ['/privacy', '/terms', '/connect', '/chat', '/studio', '/wallet'];
 
 // 
 // Routes that must NOT get the legacy black Downhead footer

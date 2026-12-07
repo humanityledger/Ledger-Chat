@@ -8,6 +8,8 @@
  * of the person (lib/personhood/keys.ts), never the document data. See docs/PERSONHOOD.md.
  */
 
+import { isEthereumAccessPath } from '../access/ethereum-wallet';
+
 /** The ZKPassport scope. Changing it changes every unique identifier: never edit it in place. */
 export const PERSONHOOD_SCOPE = 'ledgerchat-person-v1';
 
@@ -66,7 +68,9 @@ const OPEN_PREFIXES = [
   '/api/ping',
 ];
 
-export function isPersonhoodOpenPath(pathname: string): boolean {
+export function isPersonhoodOpenPath(pathname: string, now: number = Date.now()): boolean {
+  // Until its end date: the private wallet of an account that signed in with an Ethereum wallet.
+  if (isEthereumAccessPath(pathname, now)) return true;
   return OPEN_PREFIXES.some((p) => {
     const base = p.replace(/\/$/, '');
     return pathname === base || pathname.startsWith(base + '/');
