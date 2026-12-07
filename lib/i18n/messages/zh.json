@@ -5887,5 +5887,13 @@
  "Private fees could not be used for this payment": "此笔付款无法使用私密手续费",
  "Private fees could not be used for this transaction": "此笔交易无法使用私密手续费",
  "Nothing was sent. If you continue, your own account pays the network fee in Fee Juice and appears on chain as the public fee payer. Nothing else about this transaction changes.": "未发送任何内容。如果继续，将由你自己的账户以 Fee Juice 支付网络手续费，并在链上显示为公开的手续费支付方。此笔交易的其他内容不变。",
- "Pay the fee from my account": "从我的账户支付手续费"
+ "Pay the fee from my account": "从我的账户支付手续费",
+ "BN254 notice": "BN254 通告",
+ "Proofs (BN254)": "证明（BN254）",
+ "Proof + Oxide enclave": "证明 + Oxide 飞地",
+ "Weakened": "已削弱",
+ "Notices": "通告",
+ "Security notice: BN254": "安全通告：BN254",
+ "The Ethereum Foundation advised that the BN254 curve be treated as insecure. Your messages do not rely on it; private payments on Aztec and ZKPassport verification do. Nothing is down because of it.": "以太坊基金会建议将 BN254 曲线视为不安全。你的消息不依赖它；Aztec 上的私密支付和 ZKPassport 验证依赖它。没有任何服务因此中断。",
+ "What it means for you": "对你意味着什么"
 }

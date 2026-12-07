@@ -18,6 +18,7 @@ import { zkpassportPage } from "./pages/zkpassport";
 import { diagramsSystem, diagramsMessaging, diagramsPayments, diagramsSecurity } from "./pages/diagrams";
 import { securityModel, dataInventory, audits, bugBounty } from "./pages/security";
 import { postQuantum } from "./pages/post-quantum";
+import { bn254 } from "./pages/bn254";
 import { developers } from "./pages/developers";
 import { about, blog, contact, status, BLOG_POSTS } from "./pages/company";
 import { brand } from "./pages/brand";
@@ -31,7 +32,7 @@ export const NAV: NavGroup[] = [
   { title: "Ledger Chat", pages: [guide, messaging, routing, communities, calls, payments, devices] },
   { title: "Protocol", pages: [architecture, ecosystem, cryptography, zeroKnowledge, zkpassportPage, zkHistory, whitepaper] },
   { title: "Diagrams", pages: [diagramsSystem, diagramsMessaging, diagramsPayments, diagramsSecurity] },
-  { title: "Security", pages: [securityModel, dataInventory, postQuantum, audits, bugBounty] },
+  { title: "Security", pages: [securityModel, dataInventory, postQuantum, bn254, audits, bugBounty] },
   { title: "Developers", pages: [developers] },
   { title: "Company", pages: [about, brand, blog, changelog, status, contact] },
   { title: "Legal", pages: [legalNotice, terms, privacy, communityGuidelines, cookies, contentPolicy, disclaimer] },

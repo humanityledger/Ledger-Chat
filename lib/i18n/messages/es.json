@@ -5887,5 +5887,13 @@
  "Private fees could not be used for this payment": "No se pudieron usar comisiones privadas para este pago",
  "Private fees could not be used for this transaction": "No se pudieron usar comisiones privadas para esta transacción",
  "Nothing was sent. If you continue, your own account pays the network fee in Fee Juice and appears on chain as the public fee payer. Nothing else about this transaction changes.": "No se ha enviado nada. Si continúas, tu propia cuenta paga la comisión de red en Fee Juice y aparece en la cadena como pagador público de la comisión. Nada más cambia en esta transacción.",
- "Pay the fee from my account": "Pagar la comisión desde mi cuenta"
+ "Pay the fee from my account": "Pagar la comisión desde mi cuenta",
+ "BN254 notice": "Aviso sobre BN254",
+ "Proofs (BN254)": "Pruebas (BN254)",
+ "Proof + Oxide enclave": "Prueba + enclave de Oxide",
+ "Weakened": "Debilitadas",
+ "Notices": "Avisos",
+ "Security notice: BN254": "Aviso de seguridad: BN254",
+ "The Ethereum Foundation advised that the BN254 curve be treated as insecure. Your messages do not rely on it; private payments on Aztec and ZKPassport verification do. Nothing is down because of it.": "La Ethereum Foundation recomendó tratar la curva BN254 como insegura. Tus mensajes no dependen de ella; los pagos privados en Aztec y la verificación con ZKPassport sí. Nada ha dejado de funcionar por ello.",
+ "What it means for you": "Qué significa para ti"
 }

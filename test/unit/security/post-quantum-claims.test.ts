@@ -28,6 +28,12 @@ describe('post-quantum inventory', () => {
       expect(PQ_LAYERS.find((l) => l.id === id)!.status.startsWith('classical')).toBe(true);
     }
   });
+  it('since the BN254 warning (6 Dec 2026), no layer that relies on BN254 is "forgeable only once a quantum computer exists"', () => {
+    // Ethereum L1 lists BN254 among its precompiles; the Ethereum Foundation states L1 is not at risk.
+    for (const l of PQ_LAYERS.filter((x) => /BN254/.test(x.primitives) && x.id !== 'ethereum')) {
+      expect(l.status, l.id).toBe('classical-weakened');
+    }
+  });
   it('the onion layer stays without traffic while it is classical', () => {
     const callers = ['components/terminal/LedgerChatV2.tsx'].map(read).join('\n');
     expect(callers).not.toMatch(/sendViaOnion\(/);

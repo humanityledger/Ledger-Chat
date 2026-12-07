@@ -40,7 +40,20 @@ const CLAIMS = [
   /100% real\b/i,
   /mls rfc 9420 completo|complete (rfc 9420 )?mls implementation/i,
   /cierra(da)? la brecha al 100/i,
+  // BN254 and Oxide (7 Dec 2026, lib/security/bn254.ts, docs/plan prompt BN254): nobody endorses Ledger
+  // Chat, funds are never described as "protected by Oxide", and AZTEC is never talked about as a price.
+  // What may be said about Oxide is generated from deployments/aztec-mainnet.json (oxide), never written by hand.
+  /(vitalik|buterin|ethereum foundation|aztec labs)[^.\n]{0,60}\b(endorses?|endorsed|backs|backed|recommends?|recommended|respalda\w*|recomienda\w*)\b[^.\n]{0,20}\b(ledger chat|humanity ledger)\b/i,
+  /\b(ledger chat|humanity ledger)\b[^.\n]{0,30}\b(endorsed|backed|recommended|respaldad[oa]|recomendad[oa])\s+(by|por)\s+(vitalik|buterin|the ethereum foundation|la ethereum foundation|aztec labs)/i,
+  /protected by oxide|oxide[- ]protected|protegid[oa]s? (por|con) oxide/i,
+  /\b(price|pump|moon|100x|precio)\b[^.\n]{0,40}\baztec\b/i,
 ];
+
+/**
+ * "2-of-2" in the interface (components/, app/): the phrase belongs to Oxide, which Ledger Chat does not
+ * use yet. /docs/bn254 explains it from lib/security/bn254.ts; the app itself must not show it.
+ */
+const UI_ONLY_CLAIMS = [/\b2[- ]of[- ]2\b/i];
 
 const BRAND_WORDS = ['Legendary', 'Dark Forest', 'Quantum Onboarding', 'Syndicate', 'Void'];
 
@@ -70,6 +83,8 @@ function isCommentLine(line) {
 function scanClaims(file) {
   const rel = relative(root, file).replace(/\\/g, '/');
   if (rel.startsWith('docs/zk/')) return;
+  // The execution prompts quote forbidden claims in order to forbid them (e.g. docs/plan/prompts/01-landing.md).
+  if (rel.startsWith('docs/plan/prompts/')) return;
   const isCode = /\.(ts|tsx)$/.test(file);
   const lines = readFileSync(file, 'utf8').split('\n');
   lines.forEach((line, i) => {
@@ -88,6 +103,11 @@ const docFiles = [join(root, 'README.md'), ...walk(join(root, 'docs'), ['.md'])]
 for (const f of [...codeFiles, ...docFiles]) scanClaims(f);
 
 for (const f of ['components', 'app'].flatMap((d) => walk(join(root, d), ['.ts', '.tsx']))) {
+  const rel = relative(root, f).replace(/\\/g, '/');
+  readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
+    if (isCommentLine(line)) return;
+    for (const re of UI_ONLY_CLAIMS) if (re.test(line)) findings.push(`${rel}:${i + 1}  claim ${re}  ${line.trim().slice(0, 120)}`);
+  });
   const content = readFileSync(f, 'utf8')
     .split('\n')
     .filter((line) => !isCommentLine(line))
