@@ -6,8 +6,8 @@ transfer from a Ledger Chat account was signed by a live enclave with the PCR0 c
 
 ## EN (226 characters)
 
-We are integrating Oxide into Ledger Chat's private wallet, behind a switch, starting with a first transfer signed by a live enclave. What the enclave sees, and what it does not, is written down here: ledgerchat.org/docs/bn254
+We are integrating Oxide into Ledger Chat's private wallet, behind a switch, starting with a first transfer signed by a live enclave. What the enclave sees, and what it does not, is written down here: ledgerchat.org/docs/bn254?utm_source=x&utm_campaign=bn254
 
 ## ES
 
-Estamos integrando Oxide en la billetera privada de Ledger Chat, detrás de un interruptor, empezando por una primera transferencia firmada por un enclave real. Qué ve el enclave, y qué no, está escrito aquí: ledgerchat.org/docs/bn254
+Estamos integrando Oxide en la billetera privada de Ledger Chat, detrás de un interruptor, empezando por una primera transferencia firmada por un enclave real. Qué ve el enclave, y qué no, está escrito aquí: ledgerchat.org/docs/bn254?utm_source=x&utm_campaign=bn254

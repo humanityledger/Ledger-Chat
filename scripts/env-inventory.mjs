@@ -27,6 +27,7 @@ const PURPOSE = {
   PERSONHOOD_REQUIRED: 'G8 Level 2: every account must pass ZKPassport (default on). off is the emergency switch that lets signed-in people into the app without it.',
   PERSONHOOD_DOMAIN: 'G8 Level 2: the one domain every ZKPassport proof is scoped to (default ledgerchat.org). Changing it gives every document a new identifier.',
   PERSONHOOD_DEV_MODE: 'G8 Level 2: on accepts ZKPassport mock proofs, and only when NODE_ENV is not production.',
+  NEXT_PUBLIC_BN254_BANNER: 'Landing banner about the BN254 warning (components/landing/site/Bn254Banner.tsx). Only "on" shows it; anything else keeps it off. Fixed at build time: redeploy after changing it. The operator decides (BN-H6).',
   PERSONHOOD_DAILY_NEW_MAX: 'Most new people who may verify with ZKPassport per UTC day (lib/personhood/new-count.ts). Empty: no limit. 0 pauses new verifications during an incident (BN254 warning, 6 Dec 2026); people already verified always pass.',
   NEXT_PUBLIC_AZTEC_NETWORK: 'Aztec network of this build: "alpha" (Aztec Alpha, Ethereum mainnet, real funds) or empty for the test network. Read at build time.',
   NEXT_PUBLIC_AZTEC_ALPHA_ENABLED: 'Must be "true" together with NEXT_PUBLIC_AZTEC_NETWORK=alpha, or the wallet refuses a node that settles on Ethereum mainnet.',

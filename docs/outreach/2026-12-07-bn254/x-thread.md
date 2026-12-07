@@ -32,7 +32,7 @@ We now count new verifications daily, can pause them in an incident, and publish
 Nothing in this asks you to move funds. Ledger Chat will never contact you asking for your passkey or a payment to "protect" your account.
 
 Full breakdown, in 5 languages:
-ledgerchat.org/docs/bn254
+ledgerchat.org/docs/bn254?utm_source=x&utm_campaign=bn254
 
 ## ES
 
@@ -60,4 +60,4 @@ Ahora contamos cada día las verificaciones nuevas, podemos pausarlas ante un in
 Nada de esto te pide mover fondos. Ledger Chat nunca te escribirá pidiendo tu passkey ni un pago para "proteger" tu cuenta.
 
 Todo el detalle, en 5 idiomas:
-ledgerchat.org/docs/bn254
+ledgerchat.org/docs/bn254?utm_source=x&utm_campaign=bn254

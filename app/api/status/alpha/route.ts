@@ -13,6 +13,7 @@ import { safeRedisGet, safeRedisSet } from '@/lib/redis/client';
 import { AZTEC_NETWORKS } from '@/lib/aztec/sequencer/networks';
 import { rolloutPercent } from '@/lib/flags/rollout';
 import { dailyNewMax, newVerificationCounts, SPIKE, verificationSpike } from '@/lib/personhood/new-count';
+import { campaignTotals } from '@/lib/stats/campaign-count';
 
 export const dynamic = 'force-dynamic';
 
@@ -64,6 +65,8 @@ export async function GET() {
   const spike = verificationSpike(await newVerificationCounts(15, new Date(now)));
   const newMax = dailyNewMax();
   if (spike.spike) alerts.push({ key: 'personhood_spike', detail: `${spike.today} new verifications today against a 14-day mean of ${spike.mean14}` });
+  // Arrivals from our outreach links over 7 days, by source and kind of page (lib/stats/campaign.ts).
+  const bn254Campaign = await campaignTotals('bn254', 7, new Date(now));
   return NextResponse.json(
     {
       measuredAt: new Date(now).toISOString(),
@@ -86,6 +89,7 @@ export async function GET() {
       },
       node: { blockNumber: block, secondsSinceNewBlock: stalled },
       personhood: { newToday: spike.today, mean14: spike.mean14, spikeRule: SPIKE, dailyNewMax: newMax, newPaused: newMax === 0 },
+      campaigns: { bn254: bn254Campaign },
       thresholds: ALERT_THRESHOLDS,
       alerts,
     },

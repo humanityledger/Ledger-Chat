@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { NAV, headingId } from '@/lib/docs/registry';
 import { BLOG_POSTS } from '@/lib/docs/pages/company';
-import { ENGLISH_ONLY_NOTE, ENGLISH_ONLY_SLUGS, ENGLISH_PREVAILS_NOTE, NOTE_TITLE, docTexts, translatePage, translatorFrom } from '@/lib/docs/i18n';
+import { ENGLISH_ONLY_NOTE, ENGLISH_ONLY_SLUGS, ENGLISH_PREVAILS_NOTE, NOTE_TITLE, UNREVIEWED_NOTE, UNREVIEWED_TRANSLATIONS, docTexts, translatePage, translatorFrom } from '@/lib/docs/i18n';
 import { layoutDiagram, textWidth, wrap } from '@/lib/docs/diagram';
 
 const LANGS = ['es', 'ru', 'de', 'zh'] as const;
@@ -37,7 +37,7 @@ function allTexts(): Set<string> {
   }
   add('Blog');
   for (const p of BLOG_POSTS) docTexts(p.page, 'Blog').forEach(add);
-  [ENGLISH_ONLY_NOTE, ENGLISH_PREVAILS_NOTE, NOTE_TITLE].forEach(add);
+  [ENGLISH_ONLY_NOTE, ENGLISH_PREVAILS_NOTE, UNREVIEWED_NOTE, NOTE_TITLE].forEach(add);
   figureTexts().forEach(add);
   return keys;
 }
@@ -83,6 +83,10 @@ describe('documentation dictionaries', () => {
             expect(shown.blocks[0]).toMatchObject({ t: 'hint', text: dict[ENGLISH_ONLY_NOTE] });
           }
           for (const b of p.blocks) if (b.t === 'diagram') expect(() => layoutDiagram(b.code, tr)).not.toThrow();
+          // An AI-written translation says so until a native speaker has reviewed it.
+          const marked = translatePage(p, tr, l).blocks[0];
+          if (UNREVIEWED_TRANSLATIONS[p.slug]?.includes(l)) expect(marked).toMatchObject({ t: 'hint', text: dict[UNREVIEWED_NOTE] });
+          else if (!ENGLISH_ONLY_SLUGS.has(p.slug)) expect(marked).not.toMatchObject({ text: dict[UNREVIEWED_NOTE] });
         }
       }
     });

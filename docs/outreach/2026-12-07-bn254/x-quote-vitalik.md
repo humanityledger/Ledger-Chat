@@ -13,7 +13,7 @@ What the BN254 warning means for Ledger Chat, an app on Aztec:
 • private payments and ZKPassport proofs do
 • we're studying Oxide, the bridge with the 2-of-2 described here
 
-Layer by layer: ledgerchat.org/docs/bn254
+Layer by layer: ledgerchat.org/docs/bn254?utm_source=x&utm_campaign=bn254
 
 ## ES
 
@@ -23,7 +23,7 @@ Qué significa el aviso sobre BN254 para Ledger Chat, una app sobre Aztec:
 • los pagos privados y las pruebas de ZKPassport sí
 • estamos estudiando Oxide, el puente con el 2-de-2 que se describe aquí
 
-Capa por capa: ledgerchat.org/docs/bn254
+Capa por capa: ledgerchat.org/docs/bn254?utm_source=x&utm_campaign=bn254
 
 ## Do not
 

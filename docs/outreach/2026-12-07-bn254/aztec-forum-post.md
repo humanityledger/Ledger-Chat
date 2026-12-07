@@ -5,7 +5,7 @@
 Ledger Chat is a messenger with private payments on Aztec (ledgerchat.org). After the Ethereum
 Foundation's [BN254 warning](https://blog.ethereum.org/2026/12/06/bn254-security-warning) we
 re-examined our defence in depth, as the post asks, and published the result:
-[ledgerchat.org/docs/bn254](https://ledgerchat.org/docs/bn254). It is generated from our code, so it
+[ledgerchat.org/docs/bn254](https://ledgerchat.org/docs/bn254?utm_source=forum&utm_campaign=bn254). It is generated from our code, so it
 cannot say more than the code does.
 
 ## Where we stand

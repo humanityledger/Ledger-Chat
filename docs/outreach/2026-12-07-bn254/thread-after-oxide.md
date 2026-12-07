@@ -13,7 +13,7 @@ Ledger Chat's private wallet now uses Oxide for {assets}: a payment leaves the b
 What the enclave sees: who sends, who receives and how much. Its operators' servers see only encrypted data. We show this before your first Oxide payment.
 
 3/
-Messages never relied on BN254. Details and limits: ledgerchat.org/docs/bn254
+Messages never relied on BN254. Details and limits: ledgerchat.org/docs/bn254?utm_source=x&utm_campaign=bn254
 
 ## ES
 
@@ -24,4 +24,4 @@ La billetera privada de Ledger Chat ya usa Oxide para {assets}: un pago solo sal
 Qué ve el enclave: quién envía, quién recibe y cuánto. Los servidores de sus operadores solo ven datos cifrados. Lo mostramos antes de tu primer pago con Oxide.
 
 3/
-Los mensajes nunca dependieron de BN254. Detalles y límites: ledgerchat.org/docs/bn254
+Los mensajes nunca dependieron de BN254. Detalles y límites: ledgerchat.org/docs/bn254?utm_source=x&utm_campaign=bn254

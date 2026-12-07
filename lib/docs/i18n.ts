@@ -31,6 +31,17 @@ export const ENGLISH_ONLY_NOTE = 'This page is published in English only. The En
 export const ENGLISH_PREVAILS_NOTE = 'This page is a translation for your convenience. If it differs from the English version, the English version applies.';
 export const NOTE_TITLE = 'Language';
 
+/**
+ * Pages whose translation was written with AI help and has not been read by a native speaker yet,
+ * per language. Those pages open with UNREVIEWED_NOTE in that language. Remove a language from
+ * the list when a native speaker has reviewed the page (and say so in the changelog).
+ */
+export const UNREVIEWED_TRANSLATIONS: Readonly<Record<string, readonly string[]>> = {
+  bn254: ['es', 'ru', 'de', 'zh'],
+};
+export const UNREVIEWED_NOTE =
+  'This translation was written with AI help and has not yet been reviewed by a native speaker. If it differs from the English version, the English version applies.';
+
 /** Texts that show the page title, summary and group, plus every visible text of the blocks. */
 export function docTexts(page: DocPage, group?: string): string[] {
   const out: string[] = [page.label, page.summary];
@@ -121,8 +132,11 @@ function translateBlock(b: Block, tr: Tr): Block {
   }
 }
 
-/** The page as a reader in this language sees it. English (`tr` absent) returns it unchanged. */
-export function translatePage(page: DocPage, tr: Tr | null): DocPage {
+/**
+ * The page as a reader in this language sees it. English (`tr` absent) returns it unchanged.
+ * With `locale`, a page whose translation in that language is not reviewed yet opens with a note.
+ */
+export function translatePage(page: DocPage, tr: Tr | null, locale?: string): DocPage {
   if (!tr) return page;
   const head = { ...page, label: tr(page.label), title: page.title ? tr(page.title) : page.title, summary: tr(page.summary) };
   if (ENGLISH_ONLY_SLUGS.has(page.slug)) {
@@ -132,6 +146,8 @@ export function translatePage(page: DocPage, tr: Tr | null): DocPage {
   const blocks = page.blocks.map((b) => translateBlock(b, tr));
   if (ENGLISH_PREVAILS_SLUGS.has(page.slug)) {
     blocks.unshift({ t: 'hint', tone: 'info', title: tr(NOTE_TITLE), text: tr(ENGLISH_PREVAILS_NOTE) });
+  } else if (locale && UNREVIEWED_TRANSLATIONS[page.slug]?.includes(locale)) {
+    blocks.unshift({ t: 'hint', tone: 'info', title: tr(NOTE_TITLE), text: tr(UNREVIEWED_NOTE) });
   }
   return { ...head, blocks };
 }

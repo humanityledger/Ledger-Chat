@@ -6,6 +6,7 @@ import { findByHref, neighbours, tocFor, type TocItem } from "@/lib/docs/registr
 import { EXTERNAL_LINKS } from "@/lib/constants/links";
 import { LEGAL_ENTITY } from "@/lib/constants/legalEntity";
 import { DocsHeader } from "./DocsHeader";
+import { CampaignBeacon } from "./CampaignBeacon";
 import { DocsNav } from "./DocsNav";
 import { Toc } from "./Toc";
 import { Blocks } from "./Blocks";
@@ -110,7 +111,7 @@ export async function DocsLayout({ current, page: original, group, before, after
   const locale = await getServerLocale();
   // The page in the reader's language (lib/docs/i18n.ts); interface texts fall back to t().
   const tr = await docsTranslator();
-  const page = translatePage(original, tr);
+  const page = translatePage(original, tr, locale);
   const label = (text: string) => (tr && tr(text) !== text ? tr(text) : t(text));
   const entry = findByHref(current);
   const groupName = group ?? entry?.group ?? "Documentation";
@@ -121,6 +122,7 @@ export async function DocsLayout({ current, page: original, group, before, after
   return (
     <div className={s.root} data-docs-root>
       <AmbientField />
+      <CampaignBeacon />
       <DocsHeader current={current} />
 
       <div className={s.body}>
