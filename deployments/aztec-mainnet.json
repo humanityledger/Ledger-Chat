@@ -114,6 +114,7 @@
       "assets": [
         {
           "symbol": "OXDAI",
+          "name": "Oxide DAI",
           "label": "DAI · Oxide bridge (zk.money)",
           "underlying": "0x6b175474e89094c44da98b954eedeac495271d0f",
           "l1Portal": "0xCB99C58Fe81Ae6b2cB4835e46F7b703745879042",

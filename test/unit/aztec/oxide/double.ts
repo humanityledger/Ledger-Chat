@@ -32,7 +32,7 @@ export function enclaveDouble() {
   const encSk = p256.utils.randomPrivateKey();
   const encPk = p256.getPublicKey(encSk, false);
   const keys: EnclaveKeys = { pubKeyX: signPk.slice(1, 33), pubKeyY: signPk.slice(33), encPubKeyX: encPk.slice(1, 33), encPubKeyY: encPk.slice(33) };
-  const pinned: PinnedEnclave = { tee: teeAddress(keys), keys, encKey: encPk, attestedAt: new Date('2026-12-07T12:00:00Z'), moduleId: 'test' };
+  const pinned: PinnedEnclave = { tee: teeAddress(keys), keys, encKey: encPk, attestedAt: new Date('2026-12-07T12:00:00Z'), moduleId: 'test', registrationLeafIndex: 7n };
   /** Opens a sealed request, hands its JSON to `answer` and seals what it returns. */
   const respond = async (wire: Uint8Array, answer: (request: any) => unknown): Promise<Uint8Array> => {
     const r = setupBaseR(wire.subarray(0, 65), encSk);

@@ -11,6 +11,8 @@ import registry from '../../../deployments/aztec-mainnet.json';
 
 export interface OxideAsset {
   symbol: string;
+  /** The token's own name. With the symbol and the values below it fixes the token's address (token.ts). */
+  name: string;
   /** How the wallet names it: never presented as Ledger Chat's own. */
   label: string;
   underlying: `0x${string}`;
@@ -40,11 +42,12 @@ function asset(a: unknown): OxideAsset | null {
   if (!a || typeof a !== 'object') return null;
   const x = a as Record<string, unknown>;
   if (typeof x.symbol !== 'string' || !/^[A-Z0-9]{2,12}$/.test(x.symbol)) return null;
+  if (typeof x.name !== 'string' || !/^[\x20-\x7e]{1,31}$/.test(x.name)) return null;
   if (typeof x.label !== 'string' || !/Oxide/.test(x.label) || /Ledger Chat/i.test(x.label)) return null;
   if (!addr20(x.underlying) || !addr20(x.l1Portal) || !field32(x.l2Token)) return null;
   if (!Number.isInteger(x.decimals) || (x.decimals as number) < 0 || (x.decimals as number) > 36) return null;
   if (typeof x.maxNoteAmount !== 'string' || !/^[1-9]\d{0,77}$/.test(x.maxNoteAmount)) return null;
-  return { symbol: x.symbol, label: x.label, underlying: x.underlying, l1Portal: x.l1Portal, l2Token: x.l2Token, decimals: x.decimals as number, maxNoteAmount: BigInt(x.maxNoteAmount) };
+  return { symbol: x.symbol, name: x.name, label: x.label, underlying: x.underlying, l1Portal: x.l1Portal, l2Token: x.l2Token, decimals: x.decimals as number, maxNoteAmount: BigInt(x.maxNoteAmount) };
 }
 
 export function oxidePins(reg: unknown = registry): OxidePins | null {

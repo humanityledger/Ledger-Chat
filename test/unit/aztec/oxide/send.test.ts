@@ -4,18 +4,21 @@
  * reload. Amounts above a note's cap go in one transaction or not at all.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { SendError, runOxideSend, settleCommitted, type OxidePipeline } from '@/lib/aztec/oxide/send';
+import { SendError, runOxideSend, settleCommitted, type OxidePipeline, type Rehearsal } from '@/lib/aztec/oxide/send';
 import { JournalError, TX_LIFETIME_MS, memoryJournal, storageJournal } from '@/lib/aztec/oxide/journal';
 import { AmountError, MAX_PARTS_PER_TX, planTransfers } from '@/lib/aztec/oxide/split';
 import { EnclaveError } from '@/lib/aztec/oxide/enclave';
 
 const HASH = '0x' + 'ab'.repeat(32);
 
+const rehearsal = (over: Partial<Rehearsal> = {}): Rehearsal => ({ gas: { daGas: 1000, l2Gas: 2000 }, gasSettings: {}, maxFee: 10n, feeBalance: 10n, ...over });
+
 function pipeline(over: Partial<OxidePipeline<string, string, string>> = {}) {
   const calls: string[] = [];
   const p: OxidePipeline<string, string, string> = {
-    simulate: vi.fn(async () => { calls.push('simulate'); return { sim: 'sim', gas: { daGas: 1000, l2Gas: 2000 } }; }),
+    simulate: vi.fn(async () => { calls.push('simulate'); return 'sim'; }),
     sign: vi.fn(async () => { calls.push('sign'); return 'signed'; }),
+    rehearse: vi.fn(async () => { calls.push('rehearse'); return rehearsal(); }),
     prove: vi.fn(async () => { calls.push('prove'); return { proven: 'proven', txHash: HASH }; }),
     submit: vi.fn(async () => { calls.push('submit'); }),
     ...over,
@@ -24,21 +27,31 @@ function pipeline(over: Partial<OxidePipeline<string, string, string>> = {}) {
 }
 
 describe('runOxideSend', () => {
-  it('runs simulate, sign, prove, submit in that order and records each step', async () => {
+  it('runs simulate, sign, rehearse, prove, submit in that order, says so and records it', async () => {
     const j = memoryJournal();
     const { p, calls } = pipeline();
-    expect(await runOxideSend('op1', [5n], p, j)).toEqual({ kind: 'sent', txHash: HASH });
-    expect(calls).toEqual(['simulate', 'sign', 'prove', 'submit']);
+    const steps: string[] = [];
+    expect(await runOxideSend('op1', [5n], p, j, Date.now, (x) => steps.push(x))).toEqual({ kind: 'sent', txHash: HASH });
+    expect(calls).toEqual(['simulate', 'sign', 'rehearse', 'prove', 'submit']);
+    expect(steps).toEqual(calls);
     expect(j.entries.get('op1')).toMatchObject({ state: 'sent', txHash: HASH, parts: ['5'] });
   });
-  it('refuses without gas from the simulation, before the enclave is asked', async () => {
-    const j = memoryJournal();
-    const { p, calls } = pipeline({ simulate: async () => ({ sim: 's', gas: null }) });
-    await expect(runOxideSend('op2', [5n], p, j)).rejects.toMatchObject({ step: 'gas' });
-    expect(calls).toEqual([]);
-    expect(j.entries.get('op2')?.state).toBe('failed');
-    const { p: p2 } = pipeline({ simulate: async () => ({ sim: 's', gas: { daGas: 0, l2Gas: 5 } }) });
-    await expect(runOxideSend('op2b', [5n], p2, memoryJournal())).rejects.toMatchObject({ step: 'gas' });
+  it('refuses without gas, without the fee, or when the signed payment fails its rehearsal, before proving', async () => {
+    const cases: [Partial<OxidePipeline<string, string, string>>, string, RegExp][] = [
+      [{ rehearse: async () => rehearsal({ gas: { daGas: 0, l2Gas: 5 } }) }, 'rehearse', /gas limits\. Nothing was sent\.$/],
+      [{ rehearse: async () => rehearsal({ maxFee: 11n }) }, 'fee', /Not enough Fee Juice.*Nothing was sent\.$/],
+      [{ rehearse: async () => { throw new Error('assert'); } }, 'rehearse', /rehearsal\. Nothing was sent\.$/],
+      [{ simulate: async () => { throw new Error('Assertion failed: Balance too low'); } }, 'simulate', /does not cover this amount\. Nothing was sent\.$/],
+    ];
+    for (const [i, [over, step, message]] of cases.entries()) {
+      const j = memoryJournal();
+      const { p, calls } = pipeline(over);
+      const e = await runOxideSend(`op2-${i}`, [5n], p, j).catch((x) => x);
+      expect(e.step, String(i)).toBe(step);
+      expect(e.message).toMatch(message);
+      expect(calls).not.toContain('prove');
+      expect(j.entries.get(`op2-${i}`)?.state).toBe('failed');
+    }
   });
   it('when the enclave refuses, nothing is proved or sent, and the person reads why', async () => {
     const j = memoryJournal();

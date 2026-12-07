@@ -1,0 +1,51 @@
+# Oxide against Ethereum, Aztec Alpha and a live enclave, with throwaway accounts and an amount of zero.
+# Nothing is submitted and no value moves (test/live/oxide-enclave.live.test.ts). No secrets.
+
+name: Oxide live check
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 5 * * 2'
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'lib/aztec/oxide/**'
+      - 'vendor/oxide/**'
+      - 'test/live/oxide-enclave.live.test.ts'
+      - '.github/workflows/oxide-live.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oxide-live
+  cancel-in-progress: true
+
+jobs:
+  oxide:
+    name: Oxide live check
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --include=dev --ignore-scripts
+      - name: Zero-amount payment, signed by a live enclave, proved, not sent
+        env:
+          OXIDE_LIVE: '1'
+        run: npx vitest run test/live/oxide-enclave.live.test.ts --retry=0
+      - name: Report
+        if: always()
+        run: |
+          { echo '### Oxide live check'; echo '```json'; cat oxide-live-report.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+          cat oxide-live-report.json || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: oxide-live-report
+          path: oxide-live-report.json
+          if-no-files-found: ignore

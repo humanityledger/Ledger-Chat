@@ -58,6 +58,8 @@ export interface ChainReads {
   pcr0Hash(teeRegistry: `0x${string}`): Promise<string>;
   /** TeeRegistry.$teeKeys(tee): four bytes32, all zero when not registered. */
   registeredKeys(teeRegistry: `0x${string}`, tee: `0x${string}`): Promise<[string, string, string, string]>;
+  /** TeeRegistry.$registrationMessages(tee).index: where Aztec holds the message that registered it. */
+  registrationIndex(teeRegistry: `0x${string}`, tee: `0x${string}`): Promise<bigint>;
 }
 
 export interface PinnedEnclave {
@@ -66,6 +68,8 @@ export interface PinnedEnclave {
   encKey: Uint8Array;
   attestedAt: Date;
   moduleId: string;
+  /** Goes into the transaction: a recipient's wallet drops notes whose signer it cannot find there. */
+  registrationLeafIndex: bigint;
 }
 
 export interface ConnectOptions {
@@ -119,9 +123,13 @@ export async function connectEnclave(o: ConnectOptions): Promise<PinnedEnclave> 
   }
   let onchainPcr0: string;
   let reg: [string, string, string, string];
+  let registrationLeafIndex: bigint;
   const tee = teeAddress(keys);
   try {
-    [onchainPcr0, reg] = await withTimeout(Promise.all([o.chain.pcr0Hash(o.pins.teeRegistry), o.chain.registeredKeys(o.pins.teeRegistry, tee)]), ms);
+    [onchainPcr0, reg, registrationLeafIndex] = await withTimeout(
+      Promise.all([o.chain.pcr0Hash(o.pins.teeRegistry), o.chain.registeredKeys(o.pins.teeRegistry, tee), o.chain.registrationIndex(o.pins.teeRegistry, tee)]),
+      ms,
+    );
   } catch (e) {
     throw new EnclaveError('down', `Ethereum read failed: ${(e as Error)?.message}`);
   }
@@ -129,7 +137,7 @@ export async function connectEnclave(o: ConnectOptions): Promise<PinnedEnclave> 
   if (reg.every(isZero)) throw new EnclaveError('not-registered');
   const want = [keys.pubKeyX, keys.pubKeyY, keys.encPubKeyX, keys.encPubKeyY];
   if (!reg.every((h, i) => /^0x[0-9a-fA-F]{64}$/.test(h) && equalBytes(hexToBytes(h), want[i]))) throw new EnclaveError('keys-mismatch');
-  return { tee, keys, encKey: encPublicKey(keys), attestedAt: checked.timestamp, moduleId: checked.moduleId };
+  return { tee, keys, encKey: encPublicKey(keys), attestedAt: checked.timestamp, moduleId: checked.moduleId, registrationLeafIndex };
 }
 
 export interface SignRequest {
