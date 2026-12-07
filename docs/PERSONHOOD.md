@@ -14,7 +14,7 @@ can use the app. This replaces the document-free Level 2 of `docs/protocol/G8_ZK
 
 > **Temporary, until 31 December 2026 (`lib/access/ethereum-wallet.ts`).** `/connect` also offers "Enter with an
 > Ethereum wallet". The account signs in (EIP-4361) without ZKPassport and opens `/wallet`: its own private wallet
-> and nothing else. It exists so that accounts made with a wallet before ZKPassport can reach their money. The
+> and nothing else, apart from `/fees`, which is public signed out too. It exists so that accounts made with a wallet before ZKPassport can reach their money. The
 > chat, the communities, the settings and every other protected page and API still need the ZKPassport pass, and the
 > cUSDC beta rules, caps, country rules and exits-only mode are the same. After the date it closes by itself.
 

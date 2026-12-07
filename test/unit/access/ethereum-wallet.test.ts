@@ -26,9 +26,9 @@ describe('the rule', () => {
     expect(ethereumAccessOpen(DURING, 'soon')).toBe(false);
     expect(END - Date.parse('2026-12-07T00:00:00Z')).toBeLessThan(40 * 86_400_000);
   });
-  it('opens two exact paths, not what hangs from them', () => {
-    for (const p of ['/wallet', '/wallet/', '/api/aztec/node', '/api/aztec/node/']) expect(isEthereumAccessPath(p, DURING), p).toBe(true);
-    for (const p of ['/', '/chat', '/wallets', '/wallet/x', '/api/aztec/nodes', '/api/aztec/node/x', '/api/aztec/passkeys', '/settings', '/api/chat/messages', '/beta']) {
+  it('opens three exact paths, not what hangs from them', () => {
+    for (const p of ['/wallet', '/wallet/', '/api/aztec/node', '/api/aztec/node/', '/fees']) expect(isEthereumAccessPath(p, DURING), p).toBe(true);
+    for (const p of ['/', '/chat', '/wallets', '/wallet/x', '/fees/x', '/api/aztec/nodes', '/api/aztec/node/x', '/api/aztec/passkeys', '/settings', '/api/chat/messages', '/beta']) {
       expect(isEthereumAccessPath(p, DURING), p).toBe(false);
       expect(isPersonhoodOpenPath(p, DURING), p).toBe(false);
     }
@@ -72,6 +72,11 @@ describe('the middleware, with a signed session', () => {
   it('an unverified account opens /wallet and its node relay', async () => {
     expect((await ask('/wallet')).next).toBe('1');
     expect((await ask('/api/aztec/node', { method: 'POST' })).next).toBe('1');
+  });
+  it('it can pay the fees of another account at /fees, as anyone signed out can', async () => {
+    const link = `/fees?to=0x${'1'.repeat(64)}&h=0x${'2'.repeat(64)}`;
+    expect((await ask(link)).next).toBe('1');
+    expect((await ask(link, { signedIn: false })).next).toBe('1');
   });
   it('and nothing else: the chat, the communities, the settings and the APIs still ask for ZKPassport', async () => {
     for (const p of ['/chat', '/communities', '/settings', '/beta', '/dashboard']) {
