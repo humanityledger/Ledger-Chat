@@ -15,6 +15,7 @@ import { canReceiveOxide, sendersToRegister } from '@/lib/aztec/oxide/receive';
 import { oxideRecord, oxideIsLive } from '@/lib/security/bn254';
 import { OxideSecondCheck } from '@/components/zk/wallet/oxide/OxideSecondCheck';
 import { OxideConsent } from '@/components/zk/wallet/oxide/OxideConsent';
+import { OxideTxLink } from '@/components/zk/wallet/oxide/OxideTxLink';
 
 const reg = JSON.parse(JSON.stringify(registry));
 const withOxide = (o: Record<string, unknown>, pins: Record<string, unknown> = {}) => ({
@@ -133,6 +134,14 @@ describe('the one way in', () => {
     for (const f of ['components/chat/e2e/OxideHarness.tsx', 'lib/aztec/oxide/zero-payment.ts']) expect(fs.readFileSync(f, 'utf8')).not.toMatch(/\.(submit|sendTx|send)\(/);
     // Reads every source file once: seconds on a cold disk.
   }, 60_000);
+  it('a payment links to its transaction, and only with a whole hash', () => {
+    const hash = `0x${'ab'.repeat(32)}`;
+    const html = renderToStaticMarkup(React.createElement(OxideTxLink, { hash, href: `https://aztecscan.xyz/tx-effects/${hash}` }));
+    expect(html).toContain(`href="https://aztecscan.xyz/tx-effects/${hash}"`);
+    expect(html).toContain('noopener noreferrer');
+    for (const props of [{}, { hash }, { hash: '0x12', href: 'https://aztecscan.xyz/' }]) expect(renderToStaticMarkup(React.createElement(OxideTxLink, props))).toBe('');
+  });
+
   it('the panel renders the card, and the wallet keeps the key and lends it, only when Oxide is allowed', () => {
     const panel = fs.readFileSync('components/zk/ZkWalletPanel.tsx', 'utf8');
     expect(panel).toMatch(/const OXIDE_ON = AZTEC_WALLET_CONFIG\.network === 'mainnet' && oxideAvailability\(\)\.ok;/);

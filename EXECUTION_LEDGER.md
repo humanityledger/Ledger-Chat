@@ -12,6 +12,9 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 07-Dic-F (Claude, operator's request): Oxide pilot, first operations and transaction links | claude/oxide-payment-links
+  - #462 and #463 merged; NEXT_PUBLIC_OXIDE=pilot for the operator's two accounts. On 7 Dec 2026 the operator saw on screen: a transfer of 0, a deposit of 0.58 DAI arrived, 0.2 sent and confirmed, and 0.2 in the other account. Hashes not recorded yet, so `firstOperation` stays null.
+  - The card links each payment (Aztecscan) and deposit (Etherscan); the deposit form empties after a deposit (it showed "does not hold that much DAI" beside a deposit that had arrived).
 - [~] SESSION 07-Dic-E (Claude, operator's request): deposits into Oxide from the private wallet, and a pilot for named accounts | claude/oxide-deposit
   - lib/aztec/oxide/deposit.ts, OxideDeposit.tsx: DAI from an Ethereum wallet straight to Oxide's portal; at most 5 DAI; recoverable on any device. pipeline.ts now spends deposits too. `sendZero`: a real transfer of zero, pilot only.
   - NEXT_PUBLIC_OXIDE=pilot with OXIDE_PILOT_ACCOUNTS (server). Off in production: the registry stays `evaluating` in this branch.

@@ -12,6 +12,7 @@ import { useT } from '@/lib/i18n/client';
 import { useAztecWallet } from '@/lib/aztec/wallet/useAztecWallet';
 import { getPrivateWallet, humanError } from '@/lib/aztec/wallet/client';
 import { formatUnits } from '@/lib/aztec/wallet/amounts';
+import { explorerTxUrl } from '@/lib/aztec/wallet/config';
 import { isPrivateFeeUnavailable } from '@/lib/aztec/private-fees';
 import { EnclaveError } from '@/lib/aztec/oxide/enclave';
 import { hasConsented, recordConsent } from '@/lib/aztec/oxide/consent';
@@ -26,6 +27,7 @@ import { AmountInput, Card, CardHead, Figure, KV, Notice, PrimaryButton, TextBut
 import { OxideConsent } from './OxideConsent';
 import { OxideDeposit, OxideDepositButton } from './OxideDeposit';
 import { OxideSecondCheck } from './OxideSecondCheck';
+import { OxideTxLink } from './OxideTxLink';
 
 type Run = { step: SendStep } | { error: unknown } | { sent: true } | null;
 
@@ -149,7 +151,7 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
               <OxideDepositButton onClick={() => start('deposit')} disabled={busy} />
             )}
             {!!balance && (
-              <AmountInput value={amount} onChange={setAmount} symbol={asset.symbol} decimals={asset.decimals} available={hidden ? '••••' : text(balance)} onMax={() => setAmount(formatUnits(balance, asset.decimals, asset.decimals).replace(/,/g, ''))} invalid={amountErr ? t(amountErr) : null} />
+              <AmountInput value={amount} onChange={setAmount} symbol={asset.symbol} decimals={asset.decimals} availableLabel={t('Available')} available={hidden ? '••••' : text(balance)} onMax={() => setAmount(formatUnits(balance, asset.decimals, asset.decimals).replace(/,/g, ''))} invalid={amountErr ? t(amountErr) : null} />
             )}
             <div>
               <label htmlFor={`${id}-to`} className="block text-[14px] font-medium text-[#5b606b]">{t('Recipient')}</label>
@@ -201,6 +203,7 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
               {payments.slice(0, 5).map((p) => (
                 <li key={p.id}>
                   <KV k={p.to ? shortHex(p.to) : asset.symbol} hint={t(stateText(p))} v={<Figure text={text(p.parts.reduce((a, x) => a + BigInt(x), 0n))} hidden={hidden} />} />
+                  {(p.state === 'sent' || p.state === 'mined') && <OxideTxLink hash={p.txHash} href={p.txHash && explorerTxUrl(p.txHash)} />}
                 </li>
               ))}
             </ul>

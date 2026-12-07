@@ -85,6 +85,7 @@ export function OxideDeposit({ oxide, l1, balance, deposits, disabled, onDone, o
       });
       setDone(true);
       setAck(false);
+      setAmount(''); // that DAI has left the wallet: the same amount would read as an error
     } catch (e) {
       console.warn('[oxide] deposit stopped:', (e as Error)?.message, (e as { cause?: unknown })?.cause);
       setError(e);
@@ -111,7 +112,7 @@ export function OxideDeposit({ oxide, l1, balance, deposits, disabled, onDone, o
         <>
           <KV k={t(DEPOSIT_TEXT.from)} v={<span className="font-mono text-[13px]">{shortHex(address)}</span>} />
           <KV k={t(DEPOSIT_TEXT.to)} v={<span className="font-mono text-[13px]">{shortHex(oxide.account)}</span>} />
-          <AmountInput value={amount} onChange={setAmount} symbol="DAI" decimals={asset.decimals} available={held ? formatUnits(held.dai, asset.decimals, 2) : '…'} onMax={() => { const most = held && held.dai < room ? held.dai : room; if (most > 0n) setAmount(formatUnits(most, asset.decimals, asset.decimals).replace(/,/g, '')); }} invalid={problem ? t(problem) : null} />
+          <AmountInput value={amount} onChange={setAmount} symbol="DAI" decimals={asset.decimals} availableLabel={t('Available')} available={held ? formatUnits(held.dai, asset.decimals, 2) : '…'} onMax={() => { const most = held && held.dai < room ? held.dai : room; if (most > 0n) setAmount(formatUnits(most, asset.decimals, asset.decimals).replace(/,/g, '')); }} invalid={problem ? t(problem) : null} />
           <KV k={t(DEPOSIT_TEXT.gas)} hint={t(DEPOSIT_TEXT.gasHint)} v={held ? `${formatUnits(held.gas, 18, 6)} ETH` : '…'} />
           <label className="flex items-start gap-2 text-[13px] leading-snug text-[#3d424b]">
             <input type="checkbox" className="mt-0.5" checked={ack} disabled={busy} onChange={(e) => setAck(e.target.checked)} />
@@ -123,9 +124,7 @@ export function OxideDeposit({ oxide, l1, balance, deposits, disabled, onDone, o
       )}
 
       {step && <p role="status" className="text-[14px]" data-testid="oxide-deposit-step">{t(DEPOSIT_STEP_TEXT[step])}</p>}
-      {hash && (
-        <a href={`https://etherscan.io/tx/${hash}`} target="_blank" rel="noopener noreferrer" className="block font-mono text-[13px] underline">{shortHex(hash)}</a>
-      )}
+      {hash && !done && <OxideTxLink hash={hash} href={`https://etherscan.io/tx/${hash}`} />}
       {done && <Notice>{t(DEPOSIT_TEXT.done)}</Notice>}
       {error ? <Notice tone="bad">{t(error instanceof DepositError ? error.message : humanError(error))}</Notice> : null}
       {deposits.length > 0 && (
@@ -133,6 +132,7 @@ export function OxideDeposit({ oxide, l1, balance, deposits, disabled, onDone, o
           {deposits.slice(0, 5).map((d) => (
             <li key={d.id}>
               <KV k={t(d.state === 'stored' ? DEPOSIT_TEXT.arrived : d.state === 'mined' ? DEPOSIT_TEXT.crossing : DEPOSIT_TEXT.confirming)} v={`${formatUnits(BigInt(d.amount), asset.decimals, 2)} DAI`} />
+              <OxideTxLink hash={d.l1TxHash} href={`https://etherscan.io/tx/${d.l1TxHash}`} />
             </li>
           ))}
         </ul>
