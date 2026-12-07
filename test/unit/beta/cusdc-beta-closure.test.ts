@@ -10,8 +10,8 @@ const read = (p: string) => fs.readFileSync(p, 'utf8');
 const record = JSON.parse(read('deployments/aztec-mainnet.json'));
 
 describe('the switch', () => {
-  it('ships on, for at most 100 people, with an end date', () => {
-    expect(record.cusdcBeta).toEqual({ enabled: true, until: '2027-02-23T23:59:59Z', maxTesters: 100 });
+  it('is paused after the BN254 warning (option C2), keeping its limit of 100 and its end date', () => {
+    expect(record.cusdcBeta).toEqual({ enabled: false, until: '2027-02-23T23:59:59Z', maxTesters: 100 });
     expect(MAX_BETA_TESTERS).toBe(100);
     // The program is open (enabled + until in the future + verified + cap), so it no longer refuses:
     const cusdc = recordedCusdc(record);
