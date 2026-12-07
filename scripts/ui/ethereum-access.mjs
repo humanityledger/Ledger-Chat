@@ -136,6 +136,15 @@ try {
   await fee.waitFor({ timeout: 300000 });
   await page.screenshot({ path: path.join(out, '4-private-wallet.png') });
   const td = signed.typed.at(-1);
+
+  // The fee link of another account, opened by this unverified one: it must reach the payment, with this wallet ready.
+  const to = `0x${'0'.repeat(62)}0a`;
+  await page.goto(`${base}/fees?to=${to}&h=0x${'0'.repeat(62)}0b`, { waitUntil: 'domcontentloaded' });
+  await page.getByRole('heading', { name: "Pay a contact's network fees" }).waitFor({ timeout: 60000 });
+  await page.getByRole('button', { name: /^Pay 10 AZTEC of fees/ }).waitFor({ timeout: 60000 });
+  await page.waitForTimeout(4000); // the page gates run 1.5 s after load: it must still be here after them
+  check('it can open a fee link and pay for another account', new URL(page.url()).pathname === '/fees' && (await page.getByText(to).count()) === 1, page.url().slice(0, 60));
+  await page.screenshot({ path: path.join(out, '5-fees.png') });
   check('the private wallet opens with MetaMask, on Aztec Alpha, up to the Fee Juice step', signed.typed.length === 1 && td?.message?.network === 'Aztec Alpha (Ethereum mainnet). Real funds.', `${signed.typed.length} signature`);
   check('nothing was sent to Aztec or Ethereum', sent.length === 0, String(sent.length));
   check('no page errors', errors.length === 0, errors.join(' | '));

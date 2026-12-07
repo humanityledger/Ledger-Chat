@@ -16,8 +16,12 @@
 export const ETHEREUM_ACCESS_UNTIL = '2026-12-31T23:59:59Z';
 export const ETHEREUM_WALLET_PAGE = '/wallet';
 
-/** The page, and the relay its wallet uses when the browser cannot reach the Aztec node (lib/aztec/node-relay.ts). */
-const PATHS = [ETHEREUM_WALLET_PAGE, '/api/aztec/node'];
+/**
+ * The page; the relay its wallet uses when the browser cannot reach the Aztec node (lib/aztec/node-relay.ts); and
+ * /fees, where an Ethereum wallet pays the network fees of an Aztec account. /fees is public signed out, so signing
+ * in without verifying must not close it.
+ */
+const PATHS = [ETHEREUM_WALLET_PAGE, '/api/aztec/node', '/fees'];
 
 export function ethereumAccessOpen(now: number = Date.now(), until: string = ETHEREUM_ACCESS_UNTIL): boolean {
   const end = Date.parse(until);
