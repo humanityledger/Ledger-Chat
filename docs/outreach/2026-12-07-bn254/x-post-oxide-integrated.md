@@ -38,7 +38,7 @@ Hemos integrado Oxide en la billetera privada de Ledger Chat.
 
 Hoy un enclave real firmó una transacción de test, un navegador generó su prueba y un nodo de Aztec mainnet la dio por válida.
 
-Importe cero, sin enviar, aún apagado. Falta el primer pago real.
+Importe cero, sin enviar y apagado. Falta el primer pago real.
 
 ledgerchat.org/docs/bn254?utm_source=x&utm_campaign=bn254
 
