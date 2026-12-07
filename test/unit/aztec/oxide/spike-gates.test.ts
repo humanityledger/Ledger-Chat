@@ -1,6 +1,6 @@
 /**
- * The Oxide spike stays switched off and fails closed (prompt F2): flag, registry stage, pins,
- * consent, the wallet's words, and no path into the app outside its own folders.
+ * Oxide stays switched off and fails closed (prompt F2): flag, registry stage, pins, consent, the wallet's
+ * words, and one way into the app.
  */
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
@@ -70,7 +70,9 @@ describe('pins', () => {
 describe('consent and receiving', () => {
   it('says what the enclave sees, once per device', () => {
     expect(OXIDE_CONSENT.body).toMatch(/sees who sends, who receives and how much/);
-    expect(OXIDE_CONSENT.body).toMatch(/Withdrawals need a live enclave/);
+    expect(OXIDE_CONSENT.body).toMatch(/Taking funds out of Oxide needs a live enclave/);
+    // The key it receives is the account's master key, not one for this token (vendor/oxide hash.ts).
+    expect(OXIDE_CONSENT.body).toMatch(/cannot spend your money, but could show which of your private notes were spent, in this and in other tokens/);
     expect(OXIDE_CONSENT.body).not.toMatch(/fully private|cannot see|never sees/i);
     const data = new Map<string, string>();
     const s = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
@@ -78,7 +80,7 @@ describe('consent and receiving', () => {
     expect(recordConsent(s)).toBe(true);
     expect(data.get(CONSENT_STORAGE_KEY)).toBe(CONSENT_VERSION);
     expect(hasConsented(s)).toBe(true);
-    data.set(CONSENT_STORAGE_KEY, 'oxide-consent-v0');
+    data.set(CONSENT_STORAGE_KEY, 'oxide-consent-v1');
     expect(hasConsented(s)).toBe(false);
     expect(hasConsented(null)).toBe(false);
   });
@@ -106,20 +108,35 @@ describe('the wallet\'s words', () => {
   });
 });
 
-describe('no path into the app yet', () => {
-  it('nothing outside lib/aztec/oxide, its components and tests imports the spike', () => {
+describe('the one way in', () => {
+  it('only the private wallet reaches Oxide, behind oxideAvailability, and the card loads on demand', () => {
     const hits: string[] = [];
     const walk = (dir: string) => {
       for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
         if (['node_modules', '.next', '.git', 'archive'].includes(e.name)) continue;
         const f = path.join(dir, e.name);
         if (e.isDirectory()) walk(f);
-        else if (/\.(ts|tsx)$/.test(e.name) && /lib\/aztec\/oxide\//.test(fs.readFileSync(f, 'utf8'))) hits.push(f);
+        else if (/\.(ts|tsx)$/.test(e.name) && /from '[^']*aztec\/oxide\/|from '\.\.\/oxide\/|wallet\/oxide\/|vendor\/oxide/.test(fs.readFileSync(f, 'utf8'))) hits.push(f.split(path.sep).join('/'));
       }
     };
     for (const d of ['app', 'components', 'lib', 'hooks']) if (fs.existsSync(d)) walk(d);
-    const outside = hits.filter((f) => !f.startsWith(path.join('lib', 'aztec', 'oxide')) && !f.startsWith(path.join('components', 'zk', 'wallet', 'oxide')));
-    expect(outside).toEqual([]);
+    const outside = hits.filter((f) => !f.startsWith('lib/aztec/oxide/') && !f.startsWith('components/zk/wallet/oxide/'));
+    expect(outside.sort()).toEqual(['components/chat/e2e/OxideHarness.tsx', 'components/zk/ZkWalletPanel.tsx', 'lib/aztec/wallet/client.ts']);
+    // The harness exists only in test builds (NEXT_PUBLIC_E2E_HARNESS=1), and has no way to send.
+    expect(fs.readFileSync('components/chat/surface/ChatSurface.tsx', 'utf8')).toMatch(/const OxideHarness = E2E \? dynamic\(/);
+    for (const f of ['components/chat/e2e/OxideHarness.tsx', 'lib/aztec/oxide/zero-payment.ts']) expect(fs.readFileSync(f, 'utf8')).not.toMatch(/\.(submit|sendTx|send)\(/);
     // Reads every source file once: seconds on a cold disk.
   }, 60_000);
+  it('the panel renders the card, and the wallet keeps the key and lends it, only when Oxide is allowed', () => {
+    const panel = fs.readFileSync('components/zk/ZkWalletPanel.tsx', 'utf8');
+    expect(panel).toMatch(/const OXIDE_ON = AZTEC_WALLET_CONFIG\.network === 'mainnet' && oxideAvailability\(\)\.ok;/);
+    expect(panel).toMatch(/const OxideCard = dynamic\(/);
+    expect(panel.match(/<OxideCard/g)).toHaveLength(1);
+    expect(panel).toContain('{OXIDE_ON && ready && <OxideCard');
+    const client = fs.readFileSync('lib/aztec/wallet/client.ts', 'utf8');
+    expect(client).toMatch(/if \(AZTEC_WALLET_CONFIG\.network === 'mainnet' && oxideAvailability\(\)\.ok\) \{[^}]*\{[^}]*\}[^}]*this\.oxideKeys = \{/);
+    expect(client).toMatch(/const a = oxideAvailability\(\);\s*if \(!a\.ok \|\| !this\.oxideKeys/);
+    // Closing the wallet forgets it, like the signing key.
+    expect(client).toMatch(/this\.ivsk = null;\s*this\.oxideKeys = null;/);
+  });
 });

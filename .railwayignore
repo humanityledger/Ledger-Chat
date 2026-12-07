@@ -86,9 +86,6 @@ tsconfig.tsbuildinfo
 # Audit reports (documentation, not runtime)
 audits/
 
-# Vendor (not imported by any runtime module)
-vendor/
-
 # Foundry / Aderyn / Forge config (smart-contract tooling, not Next.js runtime)
 foundry.toml
 aderyn.toml

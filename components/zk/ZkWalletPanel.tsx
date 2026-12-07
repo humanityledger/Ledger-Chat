@@ -70,9 +70,13 @@ import { WalletParticles, centreOf, emitWalletBurst } from '@/components/zk/wall
 import { usePersonhoodIdentity } from '@/components/personhood/useIdentity';
 import { displayName } from '@/lib/personhood/identity-local';
 import { HLC_TOKEN_META, isTestToken, TEST_TOKEN_NOTE } from '@/lib/payments/assets';
+import { oxideAvailability } from '@/lib/aztec/oxide/flag';
 import { distributionDecision, type ClosedAlphaEntry } from '@/lib/alpha/gate';
 import mainnetRecord from '../../deployments/aztec-mainnet.json';
 
+// Oxide: nothing of it is loaded or shown unless lib/aztec/oxide/flag.ts allows it.
+const OXIDE_ON = AZTEC_WALLET_CONFIG.network === 'mainnet' && oxideAvailability().ok;
+const OxideCard = dynamic(() => import('@/components/zk/wallet/oxide/OxideCard'), { ssr: false });
 // Fee Juice (Aztec Alpha only): wagmi-heavy, so loaded on demand.
 const FeeJuiceStation = dynamic(() => import('@/components/zk/ZkBridgePortal').then((m) => m.FeeJuiceStation), { ssr: false });
 const EthereumHoldings = dynamic(() => import('@/components/zk/ZkBridgePortal').then((m) => m.EthereumHoldings), { ssr: false });
@@ -400,6 +404,8 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
                     {linkedComputer && <KV k="Signing" v="Approved on your phone" />}
                     <KV k="Security" hint={tr("Passkeys, address checks, audit status")} v={<TextButton onClick={() => setView('security')}>{tr("Review")}</TextButton>} />
                   </Section>
+
+                  {OXIDE_ON && ready && <OxideCard hidden={hidden} />}
 
                   <ReceiversCard address={address} ready={ready} />
 

@@ -89,7 +89,7 @@ describe('runOxideSend', () => {
   });
   it('a payment that cannot be recorded is not made', async () => {
     const { p, calls } = pipeline();
-    const unreadable = { get: async () => { throw new JournalError(); }, put: async () => {} };
+    const unreadable = { get: async () => { throw new JournalError(); }, put: async () => {}, list: async () => [] };
     await expect(runOxideSend('op8', [5n], p, unreadable)).rejects.toThrow(/cannot be read\. Nothing was sent\.$/);
     expect(calls).toEqual([]);
     const full = memoryJournal();

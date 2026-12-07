@@ -205,3 +205,6 @@ docs/beta/100_BETA_INVITE_CODES.md
 _sync_tmp/
 public/landing/*Claude.html
 public/landing/*Claude_files/
+
+# Written by test/live/oxide-enclave.live.test.ts
+oxide-live-report.json
