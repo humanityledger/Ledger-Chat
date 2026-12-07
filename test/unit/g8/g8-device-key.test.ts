@@ -61,7 +61,8 @@ describe('device key: moving the account root to a new passkey', () => {
 
   it('wiring: iOS gets one more tap, a returning person adds the device, the server sees only public data', () => {
     const page = code('components/landing/ConnectPage.tsx');
-    expect(page).toContain('g8.createPasskeyCredential(api, rpId, "Ledger Chat")');
+    // Named after the person since #448, so a shared phone's passkey list tells two people apart.
+    expect(page).toContain('g8.createPasskeyCredential(api, rpId, g8.passkeyLabelFor(pendingShortName()))');
     expect(page).toContain('setSecondTouch(true)');
     expect(page).toContain('setNoPasskeyHere(true)');
     expect(page).toContain('<AddThisDevice');
