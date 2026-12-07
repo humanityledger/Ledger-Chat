@@ -91,14 +91,14 @@ const blocks: Block[] = [
   },
   {
     t: "p",
-    text: "What we are preparing, and not yet live:",
+    text: "What we do about it:",
   },
   {
     t: "ul",
     items: [
-      "A daily count of new verifications, so that an unusual rise is seen at once. It records numbers only, never names, dates or document details.",
-      "A switch that pauses new verifications during an incident, without touching accounts that are already verified.",
-      "A way for every verified account to verify again, keeping the same account, once ZKPassport offers proofs that do not rely on BN254.",
+      "We count new verifications every day and compare each day with the two weeks before, so that an unusual rise is seen at once. Only numbers are kept, never names, dates or document details.",
+      "During an incident we can pause new verifications at once. Accounts that are already verified keep working.",
+      "We are preparing a way for every verified account to verify again, keeping the same account, once ZKPassport offers proofs that do not rely on BN254.",
     ],
   },
   {

@@ -178,7 +178,7 @@ export const PQ_PHASES: PqPhase[] = [
     items: [
       'The layers whose proofs rely on BN254 are marked as weakened in this inventory, and the BN254 notice explains, layer by layer, what the warning means for you.',
       'Oxide, the open-source protection Aztec Labs published on 6 December 2026, is being studied for the private wallet. Ledger Chat does not use it yet, and the BN254 notice will say when that changes.',
-      'For verified accounts, which rely on ZKPassport proofs over BN254, we are preparing a daily count of new verifications, a switch to pause them during an incident, and a way for every account to verify again once ZKPassport offers proofs that do not rely on BN254.',
+      'Verified accounts rely on ZKPassport proofs over BN254. New verifications are counted every day and can be paused during an incident; a way for every account to verify again is being prepared for when ZKPassport offers proofs that do not rely on BN254.',
     ],
   },
   {

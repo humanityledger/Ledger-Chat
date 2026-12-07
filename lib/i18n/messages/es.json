@@ -5895,5 +5895,6 @@
  "Notices": "Avisos",
  "Security notice: BN254": "Aviso de seguridad: BN254",
  "The Ethereum Foundation advised that the BN254 curve be treated as insecure. Your messages do not rely on it; private payments on Aztec and ZKPassport verification do. Nothing is down because of it.": "La Ethereum Foundation recomendó tratar la curva BN254 como insegura. Tus mensajes no dependen de ella; los pagos privados en Aztec y la verificación con ZKPassport sí. Nada ha dejado de funcionar por ello.",
- "What it means for you": "Qué significa para ti"
+ "What it means for you": "Qué significa para ti",
+ "New verifications are paused for a while as a safety measure. Accounts that are already verified are not affected. Try again later.": "Las verificaciones nuevas están en pausa durante un tiempo como medida de seguridad. Las cuentas ya verificadas no se ven afectadas. Inténtalo más tarde."
 }

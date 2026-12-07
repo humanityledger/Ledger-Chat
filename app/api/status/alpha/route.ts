@@ -12,6 +12,7 @@ import { PAYMENT_REASONS, PAYMENT_STAGES } from '@/lib/aztec/wallet/payment-repo
 import { safeRedisGet, safeRedisSet } from '@/lib/redis/client';
 import { AZTEC_NETWORKS } from '@/lib/aztec/sequencer/networks';
 import { rolloutPercent } from '@/lib/flags/rollout';
+import { dailyNewMax, newVerificationCounts, SPIKE, verificationSpike } from '@/lib/personhood/new-count';
 
 export const dynamic = 'force-dynamic';
 
@@ -59,6 +60,10 @@ export async function GET() {
   ]);
   const stalled = await stalledSeconds(block, now);
   const alerts = alphaAlerts({ payments, delivery, nodeStalledSeconds: stalled });
+  // New ZKPassport verifications per UTC day (7 Dec 2026, BN254 warning): counts only, no person.
+  const spike = verificationSpike(await newVerificationCounts(15, new Date(now)));
+  const newMax = dailyNewMax();
+  if (spike.spike) alerts.push({ key: 'personhood_spike', detail: `${spike.today} new verifications today against a 14-day mean of ${spike.mean14}` });
   return NextResponse.json(
     {
       measuredAt: new Date(now).toISOString(),
@@ -80,6 +85,7 @@ export async function GET() {
         eventsSse: process.env.EVENTS_SSE_DISABLED === '1' ? 0 : rolloutPercent(process.env.NEXT_PUBLIC_EVENTS_SSE),
       },
       node: { blockNumber: block, secondsSinceNewBlock: stalled },
+      personhood: { newToday: spike.today, mean14: spike.mean14, spikeRule: SPIKE, dailyNewMax: newMax, newPaused: newMax === 0 },
       thresholds: ALERT_THRESHOLDS,
       alerts,
     },

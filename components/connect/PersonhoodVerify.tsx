@@ -339,6 +339,8 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
       case 'BRIDGE': return t('The connection with the ZKPassport app was lost. Start again.');
       case 'BUSY': return t('Many people are verifying right now. Wait a minute and start again.');
       case 'RATE_LIMITED': return t('Too many attempts. Try again in a few minutes.');
+      // 7 Dec 2026: new verifications paused during an incident (PERSONHOOD_DAILY_NEW_MAX, lib/personhood/new-count.ts).
+      case 'NEW_PAUSED': return t('New verifications are paused for a while as a safety measure. Accounts that are already verified are not affected. Try again later.');
       case 'WRONG_ACCOUNT':
       case 'WRONG_REQUEST':
       case 'NOT_VERIFIED':

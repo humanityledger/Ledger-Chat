@@ -2960,7 +2960,6 @@
  "**From 6 December 2026.** Status: in progress.": "**自 2026 年 12 月 6 日起。** 状态：进行中。",
  "The layers whose proofs rely on BN254 are marked as weakened in this inventory, and the BN254 notice explains, layer by layer, what the warning means for you.": "证明依赖 BN254 的各层在本清单中被标记为已削弱，BN254 通告逐层说明该警告对你意味着什么。",
  "Oxide, the open-source protection Aztec Labs published on 6 December 2026, is being studied for the private wallet. Ledger Chat does not use it yet, and the BN254 notice will say when that changes.": "我们正在为私密钱包研究 Aztec Labs 于 2026 年 12 月 6 日发布的开源保护机制 Oxide。Ledger Chat 尚未使用它，情况变化时 BN254 通告会说明。",
- "For verified accounts, which rely on ZKPassport proofs over BN254, we are preparing a daily count of new verifications, a switch to pause them during an incident, and a way for every account to verify again once ZKPassport offers proofs that do not rely on BN254.": "对于依赖基于 BN254 的 ZKPassport 证明的已验证账户，我们正在准备：每日统计新增验证数量、在事件期间暂停新验证的开关，以及在 ZKPassport 提供不依赖 BN254 的证明后让每个账户重新验证的方式。",
  "BN254 notice": "BN254 通告",
  "What the Ethereum Foundation's BN254 warning of 6 December 2026 means for your messages, your private payments and your verified account, layer by layer.": "逐层说明以太坊基金会 2026 年 12 月 6 日关于 BN254 的警告对你的消息、私密支付和已验证账户意味着什么。",
  "The BN254 warning: what it means for Ledger Chat": "BN254 警告：它对 Ledger Chat 意味着什么",
@@ -3002,10 +3001,6 @@
  "**HLC** is a test token with no monetary value.": "**HLC** 是没有货币价值的测试代币。",
  "5. Your verified account": "5. 你的已验证账户",
  "Ledger Chat gives each person one verified account through [ZKPassport](/docs/zkpassport). The proof that the ZKPassport app makes from your passport or identity card is made over BN254. If such proofs can be forged, someone could open a second verified account with a gold tick, or claim a document that has not been used on Ledger Chat yet. A forged proof does not open your account or your messages: those need your passkey, which uses P-256.": "Ledger Chat 通过 [ZKPassport](/docs/zkpassport) 为每个人提供一个已验证账户。ZKPassport 应用根据你的护照或身份证生成的证明基于 BN254。如果此类证明可以被伪造，有人可能开出第二个带金色勾标的已验证账户，或认领一份尚未在 Ledger Chat 上使用过的证件。伪造的证明无法打开你的账户或你的消息：那需要你的通行密钥，它使用 P-256。",
- "What we are preparing, and not yet live:": "我们正在准备、尚未上线的措施：",
- "A daily count of new verifications, so that an unusual rise is seen at once. It records numbers only, never names, dates or document details.": "每日统计新增验证数量，以便立即发现异常增长。只记录数字，绝不记录姓名、日期或证件信息。",
- "A switch that pauses new verifications during an incident, without touching accounts that are already verified.": "一个在事件期间暂停新验证的开关，不影响已经验证的账户。",
- "A way for every verified account to verify again, keeping the same account, once ZKPassport offers proofs that do not rely on BN254.": "在 ZKPassport 提供不依赖 BN254 的证明后，让每个已验证账户重新验证并保留同一账户的方式。",
  "ZKPassport belongs to Aztec Labs. Our questions to them about BN254 are public in our repository, in `docs/aztec/ASKS_FOR_AZTEC_LABS_2026-12.md`.": "ZKPassport 属于 Aztec Labs。我们就 BN254 向他们提出的问题公开在我们的代码库中：`docs/aztec/ASKS_FOR_AZTEC_LABS_2026-12.md`。",
  "6. What you need to do": "6. 你需要做什么",
  "For your messages: nothing.": "对于你的消息：无需任何操作。",
@@ -3021,5 +3016,10 @@
  "[Crypto Briefing: Aztec open sources Oxide (7 December 2026)](https://cryptobriefing.com/aztec-open-sources-oxide-privacy-protocol/)": "[Crypto Briefing：Aztec 开源 Oxide（2026 年 12 月 7 日）](https://cryptobriefing.com/aztec-open-sources-oxide-privacy-protocol/)",
  "[Our post-quantum plan](/docs/post-quantum)": "[我们的后量子计划](/docs/post-quantum)",
  "[How ZKPassport works in Ledger Chat](/docs/zkpassport)": "[ZKPassport 在 Ledger Chat 中如何运作](/docs/zkpassport)",
- "**Security.** The Ethereum Foundation advised on 6 December 2026 that the BN254 curve be treated as insecure. A new [BN254 notice](/docs/bn254) explains, layer by layer, what it means for Ledger Chat: your messages never relied on BN254; private payments on Aztec and the ZKPassport proofs behind verified accounts do. The [post-quantum plan](/docs/post-quantum) now marks those proofs as weakened, and the notice says where we stand with Oxide, the protection Aztec Labs open-sourced the same day.": "**安全。** 以太坊基金会于 2026 年 12 月 6 日建议将 BN254 曲线视为不安全。新的 [BN254 通告](/docs/bn254) 逐层说明这对 Ledger Chat 意味着什么：你的消息从未依赖 BN254；Aztec 上的私密支付以及已验证账户背后的 ZKPassport 证明则依赖它。[后量子计划](/docs/post-quantum) 现已将这些证明标记为已削弱，通告也说明了我们在 Oxide 方面的进展——Oxide 是 Aztec Labs 同日开源的保护机制。"
+ "**Security.** The Ethereum Foundation advised on 6 December 2026 that the BN254 curve be treated as insecure. A new [BN254 notice](/docs/bn254) explains, layer by layer, what it means for Ledger Chat: your messages never relied on BN254; private payments on Aztec and the ZKPassport proofs behind verified accounts do. The [post-quantum plan](/docs/post-quantum) now marks those proofs as weakened, and the notice says where we stand with Oxide, the protection Aztec Labs open-sourced the same day.": "**安全。** 以太坊基金会于 2026 年 12 月 6 日建议将 BN254 曲线视为不安全。新的 [BN254 通告](/docs/bn254) 逐层说明这对 Ledger Chat 意味着什么：你的消息从未依赖 BN254；Aztec 上的私密支付以及已验证账户背后的 ZKPassport 证明则依赖它。[后量子计划](/docs/post-quantum) 现已将这些证明标记为已削弱，通告也说明了我们在 Oxide 方面的进展——Oxide 是 Aztec Labs 同日开源的保护机制。",
+ "Verified accounts rely on ZKPassport proofs over BN254. New verifications are counted every day and can be paused during an incident; a way for every account to verify again is being prepared for when ZKPassport offers proofs that do not rely on BN254.": "已验证账户依赖基于 BN254 的 ZKPassport 证明。新的验证每天都会计数，并可在事件期间暂停；我们正在准备一种方式，待 ZKPassport 提供不依赖 BN254 的证明后，让每个账户重新验证。",
+ "What we do about it:": "我们的应对措施：",
+ "We count new verifications every day and compare each day with the two weeks before, so that an unusual rise is seen at once. Only numbers are kept, never names, dates or document details.": "我们每天统计新增验证数量，并将每天与此前两周进行比较，以便立即发现异常增长。只保存数字，绝不保存姓名、日期或证件信息。",
+ "During an incident we can pause new verifications at once. Accounts that are already verified keep working.": "发生事件时，我们可以立即暂停新的验证。已经验证的账户照常可用。",
+ "We are preparing a way for every verified account to verify again, keeping the same account, once ZKPassport offers proofs that do not rely on BN254.": "我们正在准备一种方式，待 ZKPassport 提供不依赖 BN254 的证明后，让每个已验证账户重新验证并保留同一账户。"
 }

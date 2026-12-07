@@ -15,7 +15,8 @@ export const ALERT_THRESHOLDS = {
   nodeStalledSeconds: 600,
 } as const;
 
-export type AlertKey = 'payment_failures' | 'delivery_failures' | 'node_stalled' | 'node_unreachable';
+/** personhood_spike: new ZKPassport verifications far above the 14-day mean (lib/personhood/new-count.ts, 7 Dec 2026). */
+export type AlertKey = 'payment_failures' | 'delivery_failures' | 'node_stalled' | 'node_unreachable' | 'personhood_spike';
 export interface Alert { key: AlertKey; detail: string }
 
 export interface AlertInput {

@@ -91,6 +91,17 @@ An account contract that verifies the WebAuthn assertion (secp256r1 over authent
 hash of clientDataJSON) so the signing key never leaves the authenticator (docs/ACCOUNT_MODEL.md §4).
 Combined with Phases A–B: an Aztec account opened with Face ID that belongs to one verified human.
 
+## BN254 (7 December 2026)
+
+The credential is issued from a ZKPassport verification, and both the ZKPassport proof and Aztec's
+own proofs are made over BN254, which the Ethereum Foundation advised on 6 December 2026 to treat as
+insecure, including against classical attackers
+([post](https://blog.ethereum.org/2026/12/06/bn254-security-warning)). The credential therefore
+inherits the security of the ZKPassport proof behind it: "one verified human" is only as strong as
+that proof. Until ZKPassport offers proofs that do not rely on BN254, any public description of the
+credential links to `/docs/bn254`, and the re-verification designed in `docs/PERSONHOOD.md`
+(§BN254) applies to it too: a re-verified binding re-issues its credential.
+
 ## What must be true before we present it
 
 - External audit report published (began 25 November 2026).
@@ -99,6 +110,7 @@ Combined with Phases A–B: an Aztec account opened with Face ID that belongs to
 - Privacy policy describing ZKPassport processing (done 4 Dec 2026 in `lib/docs/pages/legal.ts`,
   pending lawyer review).
 - The two-browser payment test on Alpha (R8).
+- A public answer on BN254 for ZKPassport proofs (`docs/aztec/ASKS_FOR_AZTEC_LABS_2026-12.md` §8, B1–B2).
 
 ## Operator
 

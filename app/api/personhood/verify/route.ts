@@ -7,6 +7,8 @@
  *        Only for a document this account holds (its first or one linked later): a name and birth
  *        date match alone can be another person (store.ts).
  *   409 { code: DOCUMENT_TAKEN | PERSON_TAKEN | WALLET_TAKEN, otherWallet? }  one person, one account
+ *   429 { code: NEW_PAUSED }  new verifications are paused or over today's limit (PERSONHOOD_DAILY_NEW_MAX,
+ *        lib/personhood/new-count.ts); a person who is already verified always passes
  *   400 { code: ... }  the proof failed a check (lib/personhood/verify.ts)
  *
  * Order: the request belongs to this browser (HttpOnly cookie) -> burn the nonce (one attempt) ->
@@ -22,7 +24,8 @@ import { recordScreening } from '@/lib/personhood/screening';
 import { checkPersonhoodProof } from '@/lib/personhood/verify';
 import { docKey, normalizeBirthdate, normalizeNameTokens, personhoodSecret, personKey, verifiedDisplayName } from '@/lib/personhood/keys';
 import { applyPersonhoodPass } from '@/lib/personhood/pass';
-import { bindingFor, bindPerson, consumeChallenge, markVerified } from '@/lib/personhood/store';
+import { bindingFor, bindingForWallet, bindPerson, consumeChallenge, markVerified } from '@/lib/personhood/store';
+import { countNewVerification, dailyNewMax, newVerificationAllowed, newVerificationCounts } from '@/lib/personhood/new-count';
 import { signInLimited } from '@/lib/security/signInLimit';
 import { acquireVerifySlot } from '@/lib/personhood/verifyQueue';
 
@@ -78,15 +81,26 @@ export async function POST(req: NextRequest) {
   // The only piece of the document kept: given name + surname initial, for the gold tick (29 Nov 2026).
   const shown = verifiedDisplayName(check.firstname, check.lastname);
 
+  // 7 Dec 2026 (BN254 warning, lib/security/bn254.ts): a new person is counted per day, and during an
+  // incident the operator can stop new people with PERSONHOOD_DAILY_NEW_MAX. Someone already verified
+  // (this document or this person, or this signed-in account) always passes.
+  const existing = await bindingFor(dKey, pKey);
+  const isNew = !existing && !(wallet && (await bindingForWallet(wallet)));
+  if (isNew) {
+    const max = dailyNewMax();
+    if (max !== null && !newVerificationAllowed((await newVerificationCounts(1))[0], max)) return fail(429, 'NEW_PAUSED');
+  }
+
   if (!wallet) {
     // Signed out: keep the fingerprints on the request; the account opened next in this browser claims them.
     await markVerified(nonce, dKey, pKey, shown);
-    const existing = await bindingFor(dKey, pKey);
+    if (isNew) await countNewVerification();
     return NextResponse.json({ verified: true, pending: true, returning: !!existing, ...(existing && existing.docMatch ? { account: existing.wallet.toLowerCase() } : {}) }, { headers: NO_STORE });
   }
 
   const outcome = await bindPerson(wallet, dKey, pKey, shown);
   if (!outcome.ok) return fail(409, outcome.code, outcome.otherWallet ? { otherWallet: outcome.otherWallet } : {});
+  if (isNew && !outcome.already) await countNewVerification();
   const res = NextResponse.json({ verified: true, already: outcome.already }, { headers: NO_STORE });
   await applyPersonhoodPass(res, wallet, true);
   res.cookies.delete(PERSONHOOD_NONCE_COOKIE);
