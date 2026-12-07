@@ -122,7 +122,7 @@ export function publicOxideStage(rec: OxideRecord = oxideRecord()): OxideStage {
 
 export const OXIDE_STAGE_TEXT: Record<OxideStage, string> = {
   evaluating: 'Ledger Chat does not use Oxide yet: no funds go through it. The code for the private wallet is written, tested with a live enclave and switched off. This page will say when that changes.',
-  spike: 'Oxide is in the private wallet as a pilot, open only to test accounts of our own team, with a few dollars. It is switched off for everyone else: no one else’s funds go through Oxide. On 7 December 2026 the first real payment went through it, 0.2 DAI between two of those accounts.',
+  spike: 'Oxide is in the private wallet as a pilot, open only to test accounts of our own team, with a few dollars. It is switched off for everyone else: no one else’s funds go through Oxide. On 7 December 2026 the first real money went the whole way: a deposit from Ethereum, a private payment of 0.2 DAI between two of those accounts, and a withdrawal back to Ethereum.',
   staged: 'Oxide is being switched on in the private wallet in stages, first for testers. Not every payment goes through it yet.',
   live: 'In the private wallet, the assets that Oxide supports go through it: the proof and the enclave must both agree before funds leave the bridge.',
 };

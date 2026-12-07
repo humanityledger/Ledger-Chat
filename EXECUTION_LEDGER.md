@@ -12,6 +12,8 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 07-Dic-I (Claude, operator's request): the full Oxide cycle, recorded | claude/oxide-full-cycle
+  - The operator withdrew 0.2 DAI from the private wallet: Aztec block 82,366, paid on Ethereum in block 26,580,071 (0.1 received, 0.1 Oxide's fee). #465, #466 and #467 merged. Public text on /docs/bn254 updated; final post in docs/outreach/2026-12-07-bn254/x-post-full-cycle.md, not published by the agent.
 - [~] SESSION 07-Dic-H (Claude, operator's request): the first real Oxide payment, recorded | claude/oxide-first-operation
   - `oxide.firstOperation` = Aztec block 82,317; the public text on /docs/bn254 says so in five languages. `enabled` and `stage` do not change. Announcement drafted: docs/outreach/2026-12-07-bn254/x-post-first-oxide-payment.md. #465 and #466 merged.
 - [~] SESSION 07-Dic-G (Claude, operator's request): withdrawals from Oxide to Ethereum | claude/oxide-exit
