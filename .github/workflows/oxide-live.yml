@@ -72,7 +72,7 @@ jobs:
         run: npm run build
         env:
           NEXT_PUBLIC_E2E_HARNESS: '1'
-          NEXT_PUBLIC_AZTEC_NETWORK: mainnet
+          NEXT_PUBLIC_AZTEC_NETWORK: alpha
           NEXT_PUBLIC_AZTEC_ALPHA_ENABLED: 'true'
       - name: Playwright (Chromium)
         run: npm install --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium

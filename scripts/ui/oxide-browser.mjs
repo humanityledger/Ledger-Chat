@@ -1,6 +1,6 @@
 // scripts/ui/oxide-browser.mjs: Oxide in Chromium, with a live enclave and no funds.
 //   node scripts/ui/oxide-browser.mjs <baseUrl> <outDir>
-// Needs a build with NEXT_PUBLIC_E2E_HARNESS=1 and NEXT_PUBLIC_AZTEC_NETWORK=mainnet (it serves
+// Needs a build with NEXT_PUBLIC_E2E_HARNESS=1 and NEXT_PUBLIC_AZTEC_NETWORK=alpha (it serves
 // /chat?e2e=oxide, components/chat/e2e/OxideHarness.tsx). The page makes a payment of zero, has it signed by a
 // live enclave, proves it and asks the Aztec node whether it is valid. Nothing is sent. Then OxideCard must
 // show a balance read from Aztec.
