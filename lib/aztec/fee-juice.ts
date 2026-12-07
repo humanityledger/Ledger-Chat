@@ -211,6 +211,24 @@ export function feePlan(p: FeePlanInput): FeePlan {
   return { kind: 'bridge' };
 }
 
+/** The largest deposit that can be claimed now, or undefined: the one worth trying when none covers the budget. */
+export function largestReadyClaim(claims: FeePlanInput['claims']): FeeJuiceClaim | undefined {
+  const amount = (c: FeeJuiceClaim) => {
+    try { return BigInt(c.claimAmount); } catch { return 0n; }
+  };
+  return claims.filter((c) => c.ready).map((c) => c.claim).reduce<FeeJuiceClaim | undefined>((best, c) => (!best || amount(c) > amount(best) ? c : best), undefined);
+}
+
+/**
+ * What a fee link asks for: the budget of a transaction now, plus half, in whole AZTEC. Fees move while a deposit
+ * crosses from Ethereum: on 7 Dec 2026 the budget rose from 16 to 22 AZTEC in half an hour.
+ */
+export function suggestedDeposit(minForTx: bigint | undefined): string | null {
+  if (!minForTx || minForTx <= 0n) return null;
+  const one = 10n ** 18n;
+  return (((minForTx * 3n) / 2n + one - 1n) / one).toString();
+}
+
 /**
  * Fee Juice a transaction must be able to cover on Alpha: its maximum fee, with the node's current
  * minimum fees doubled for headroom (fees move between blocks). L2 gas limit = the protocol maximum

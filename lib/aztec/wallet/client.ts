@@ -71,6 +71,8 @@ import {
   agreementFeeCheck,
   bridgeFeeJuice as bridgeOnL1,
   feePlan,
+  largestReadyClaim,
+  suggestedDeposit,
   budgetFeeFor,
   gasLimitsFromSimulation,
   loadClaims,
@@ -613,12 +615,13 @@ class PrivateWallet {
       const state = await this.refreshFeeJuice();
       // Some Fee Juice, but less than the budget: creation runs with estimated gas limits, which
       // usually need far less. The node refuses it if they are not covered, and nothing is lost.
-      const readyClaim = state.plan === 'top-up' ? state.claims.find((c) => c.ready)?.claim : undefined;
-      if (state.plan === 'top-up' && state.balance > 0n) {
-        fee = undefined;
-      } else if (readyClaim) {
+      // The largest deposit that arrived adds to the balance in the same transaction.
+      const readyClaim = state.plan === 'top-up' ? largestReadyClaim(state.claims) : undefined;
+      if (readyClaim) {
         fee = { paymentMethod: this.claimMethod(readyClaim) };
         consumed = readyClaim;
+      } else if (state.plan === 'top-up' && state.balance > 0n) {
+        fee = undefined;
       } else if (state.plan !== 'claim') {
         this.set({
           phase: 'needs-fee-juice',
@@ -645,17 +648,17 @@ class PrivateWallet {
     // Account creation with estimated gas limits, like transfers: the account's own Fee Juice then
     // only has to cover the estimated maximum. If the estimate fails, the defaults are kept.
     const deployGas = await this.estimatedGasSettings(deploy, sdk.NO_FROM, fee);
-    // Paid from Fee Juice already in the account (no claim): the exact maximum of this deployment,
-    // checked before the proof, as for every other transaction (runLocked).
-    if (!consumed && fee === undefined && deployGas) {
+    // The exact maximum of this deployment, checked before the proof, as for every other transaction
+    // (runLocked), against the account's Fee Juice plus the deposit it claims.
+    if ((consumed || fee === undefined) && deployGas) {
       const maxFees = await this.maxFeesPerGas();
       if (maxFees) {
         deployGas.maxFeesPerGas = maxFees;
         const need = maxFeeOf(deployGas.gasLimits, maxFees);
-        const have = this.snapshot.feeJuice?.balance ?? 0n;
+        const have = (this.snapshot.feeJuice?.balance ?? 0n) + (consumed ? BigInt(consumed.claimAmount) : 0n);
         if (need > have) {
           upsertActivity(this.me.toString(), { id, kind: 'deploy', status: 'failed', error: feeShortMessage(need, have), createdAt: Date.now() });
-          this.set({ phase: 'needs-fee-juice', step: `Creating your private account may cost up to ${fmtAztec(need)} AZTEC of Fee Juice right now, and this account has ${fmtAztecExact(have)}. Only the gas used is charged. Add at least ${fmtAztec(need - have)} AZTEC. You can already receive payments at your address.` });
+          this.set({ phase: 'needs-fee-juice', step: `Creating your private account may cost up to ${fmtAztec(need)} AZTEC of Fee Juice right now, and one deposit covers ${fmtAztecExact(have)}. Only the gas used is charged. Network fees go up and down: try again later, or add at least ${fmtAztec(need)} AZTEC in one deposit. You can already receive payments at your address.` });
           return false;
         }
       }
@@ -1008,9 +1011,9 @@ class PrivateWallet {
     // usually costs far less, so it is tried with the account's own balance. The node still refuses
     // it if the balance cannot cover the estimated maximum, and the error says so.
     if (opts?.estimated && state.plan === 'top-up') {
-      if (state.balance > 0n) return { fee: undefined };
-      const ready = state.claims.find((c) => c.ready)?.claim;
+      const ready = largestReadyClaim(state.claims);
       if (ready) return { fee: { paymentMethod: this.claimMethod(ready) }, consumes: ready };
+      if (state.balance > 0n) return { fee: undefined };
     }
     throw new Error(
       state.plan === 'wait-claim'
@@ -1067,7 +1070,7 @@ class PrivateWallet {
     saveClaims(me, mergeClaims(loadClaims(me), fresh));
     const state = await this.refreshFeeJuice();
     // A deposit found for an account still waiting: finish setup as soon as it can be claimed.
-    if (this.snapshot.phase === 'needs-fee-juice' && (state.plan === 'claim' || state.plan === 'wait-claim')) this.pollClaims();
+    if (this.snapshot.phase === 'needs-fee-juice' && (state.plan === 'claim' || state.plan === 'wait-claim' || largestReadyClaim(state.claims))) this.pollClaims();
     return fresh.length;
   }
 
@@ -1084,7 +1087,34 @@ class PrivateWallet {
     const u = new URL('/fees', origin);
     u.searchParams.set('to', this.me.toString());
     u.searchParams.set('h', secretHash);
+    const ask = suggestedDeposit(this.snapshot.feeJuice?.minForTx);
+    if (ask) u.searchParams.set('a', ask);
     return u.toString();
+  }
+
+  private settingUp: Promise<boolean> | null = null;
+  private finishSetup(): Promise<boolean> {
+    this.settingUp ??= (async () => {
+      if (!(await this.deployAccount())) return false;
+      this.set({ phase: 'ready', step: undefined });
+      await this.refreshQuietly();
+      return true;
+    })().finally(() => { this.settingUp = null; });
+    return this.settingUp;
+  }
+
+  /** The person's own try at creating the account with a deposit that arrived. False when it does not cover the fee now. */
+  async createAccountNow(): Promise<boolean> {
+    if (this.snapshot.phase !== 'needs-fee-juice') return false;
+    this.stopPoll();
+    await this.assertNodeStillPinned();
+    try {
+      return await this.finishSetup();
+    } catch (err) {
+      // Still waiting, with its deposits: the same button tries again.
+      this.set({ phase: 'needs-fee-juice', step: humanError(err) });
+      return false;
+    }
   }
 
   /** While a deposit is on its way, checks every 15 s and finishes setup when it can be claimed. */
@@ -1095,12 +1125,11 @@ class PrivateWallet {
       if (Date.now() - started > 45 * 60 * 1000 || !this.me) return this.stopPoll();
       try {
         const state = await this.refreshFeeJuice();
-        if (state.plan === 'claim' && this.snapshot.phase === 'needs-fee-juice') {
+        // 'top-up' with a deposit that arrived: the budget rose while it crossed, and creating the account usually
+        // needs far less. Tried once; deployAccount says what is missing if it does not cover it.
+        if (this.snapshot.phase === 'needs-fee-juice' && (state.plan === 'claim' || (state.plan === 'top-up' && largestReadyClaim(state.claims)))) {
           this.stopPoll();
-          if (await this.deployAccount()) {
-            this.set({ phase: 'ready', step: undefined });
-            await this.refreshQuietly();
-          }
+          await this.finishSetup();
         } else if (state.plan !== 'wait-claim') {
           this.stopPoll();
         }

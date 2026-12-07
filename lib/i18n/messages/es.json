@@ -5963,5 +5963,7 @@
  "Your session could not be read. Try again, or sign in again.": "No se pudo leer tu sesión. Inténtalo de nuevo o vuelve a entrar.",
  "Your wallet is on another account. Choose {account} in it.": "Tu wallet está en otra cuenta. Elige {account} en ella.",
  "cUSDC beta notice": "Aviso de la beta de cUSDC",
- "cUSDC is not listed because this account is not in the cUSDC beta. If it holds cUSDC, the money is still there: write to Ledger Chat with this account’s address.": "cUSDC no aparece porque esta cuenta no está en la beta de cUSDC. Si tiene cUSDC, el dinero sigue ahí: escribe a Ledger Chat con la dirección de esta cuenta."
+ "cUSDC is not listed because this account is not in the cUSDC beta. If it holds cUSDC, the money is still there: write to Ledger Chat with this account’s address.": "cUSDC no aparece porque esta cuenta no está en la beta de cUSDC. Si tiene cUSDC, el dinero sigue ahí: escribe a Ledger Chat con la dirección de esta cuenta.",
+ "Your AZTEC has arrived on Aztec. Create your account with it: do not deposit more before trying.": "Tus AZTEC han llegado a Aztec. Crea tu cuenta con ellos: no deposites más antes de intentarlo.",
+ "Create my account now": "Crear mi cuenta ahora"
 }
