@@ -105,7 +105,7 @@
     "pins": {
       "readOn": "2026-12-07",
       "verifiedOnChain": true,
-      "source": "Bridges manifest https://v6-prod.oxide.zk.money/v6/v6-prod/bridges/current.json (updatedAt 2026-11-25), read in a browser: every value below equals it. TeeRegistry PCR0_HASH() and ROLLUP_VERSION() read on Etherscan the same day: equal to keccak256(releasePcr0) and rollupVersion. The same values, the portal and a live enclave read by the "Oxide live check" run 47852835306 of 7 December 2026. Evidence: docs/aztec/OXIDE_INTEGRATION.md section 5.",
+      "source": "Bridges manifest https://v6-prod.oxide.zk.money/v6/v6-prod/bridges/current.json (updatedAt 2026-11-25), read in a browser: every value below equals it. TeeRegistry PCR0_HASH() and ROLLUP_VERSION() read on Etherscan the same day: equal to keccak256(releasePcr0) and rollupVersion. The same values, the portal and a live enclave read by the Oxide live check, run 47852835306 of 7 December 2026. Evidence: docs/aztec/OXIDE_INTEGRATION.md section 5.",
       "l1ChainId": 1,
       "rollupVersion": 2070860440,
       "teeRegistry": "0x8b705C3519169F29850D156574ec377B686bd9CD",
