@@ -60,7 +60,7 @@ export default function OxideHarness() {
       out.report = report;
 
       const host: OxideHost = {
-        wallet, node, me: ctx.me, keys: ctx.keys, pins, privateFeesOffered: false,
+        wallet, node, me: ctx.me, keys: ctx.keys, pins, depositSalts: [7n], pilot: true, privateFeesOffered: false,
         assertCanSend: async () => { throw new Error('This test page never sends.'); },
         validAddress: async () => { throw new Error('This test page never sends.'); },
         limitProblem: () => null, feeBalance: async () => 0n, exclusive: (fn) => fn(),

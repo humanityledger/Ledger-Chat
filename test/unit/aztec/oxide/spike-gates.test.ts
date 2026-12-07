@@ -8,7 +8,7 @@ import path from 'node:path';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import registry from '../../../../deployments/aztec-mainnet.json';
-import { oxideAvailability, oxideFlagOn } from '@/lib/aztec/oxide/flag';
+import { oxideAvailability, oxideMode } from '@/lib/aztec/oxide/flag';
 import { oxidePins } from '@/lib/aztec/oxide/pins';
 import { CONSENT_STORAGE_KEY, CONSENT_VERSION, OXIDE_CONSENT, hasConsented, recordConsent } from '@/lib/aztec/oxide/consent';
 import { canReceiveOxide, sendersToRegister } from '@/lib/aztec/oxide/receive';
@@ -23,9 +23,9 @@ const withOxide = (o: Record<string, unknown>, pins: Record<string, unknown> = {
 });
 
 describe('switched off', () => {
-  it('the flag is on only for exactly "on", and .env.example leaves it empty', () => {
-    for (const v of [undefined, '', 'off', 'ON', 'true', '1']) expect(oxideFlagOn(v)).toBe(false);
-    expect(oxideFlagOn('on')).toBe(true);
+  it('the flag opens it only for exactly "on" or "pilot", and .env.example leaves it empty', () => {
+    for (const v of [undefined, '', 'off', 'ON', 'Pilot', 'true', '1']) expect(oxideMode(v)).toBe('off');
+    expect([oxideMode('on'), oxideMode('pilot')]).toEqual(['on', 'pilot']);
     expect(fs.readFileSync('.env.example', 'utf8')).toMatch(/^NEXT_PUBLIC_OXIDE=$/m);
   });
   it('the registry keeps Oxide evaluating, disabled and without a first operation', () => {
@@ -37,7 +37,9 @@ describe('switched off', () => {
     expect(oxideAvailability('on', withOxide({ stage: 'spike' }))).toEqual({ ok: false, reason: 'pins-unverified' });
     expect(oxideAvailability('on', withOxide({ stage: 'spike' }, { teeRegistry: 'nope' }))).toEqual({ ok: false, reason: 'pins-missing' });
     expect(oxideAvailability(undefined, withOxide({ stage: 'live' }, { verifiedOnChain: true }))).toEqual({ ok: false, reason: 'flag-off' });
-    expect(oxideAvailability('on', withOxide({ stage: 'spike' }, { verifiedOnChain: true })).ok).toBe(true);
+    expect(oxideAvailability('on', withOxide({ stage: 'spike' }, { verifiedOnChain: true }))).toMatchObject({ ok: true, pilot: false });
+    expect(oxideAvailability('pilot', withOxide({ stage: 'spike' }, { verifiedOnChain: true }))).toMatchObject({ ok: true, pilot: true });
+    expect(oxideAvailability('pilot', reg)).toEqual({ ok: false, reason: 'stage' });
   });
 });
 
@@ -121,7 +123,7 @@ describe('the one way in', () => {
     };
     for (const d of ['app', 'components', 'lib', 'hooks']) if (fs.existsSync(d)) walk(d);
     const outside = hits.filter((f) => !f.startsWith('lib/aztec/oxide/') && !f.startsWith('components/zk/wallet/oxide/'));
-    expect(outside.sort()).toEqual(['components/chat/e2e/OxideHarness.tsx', 'components/zk/ZkWalletPanel.tsx', 'lib/aztec/wallet/client.ts']);
+    expect(outside.sort()).toEqual(['app/api/oxide/pilot/route.ts', 'components/chat/e2e/OxideHarness.tsx', 'components/zk/ZkWalletPanel.tsx', 'lib/aztec/wallet/client.ts']);
     // The harness exists only in test builds (NEXT_PUBLIC_E2E_HARNESS=1), and has no way to send.
     expect(fs.readFileSync('components/chat/surface/ChatSurface.tsx', 'utf8')).toMatch(/const OxideHarness = E2E \? dynamic\(/);
     for (const f of ['components/chat/e2e/OxideHarness.tsx', 'lib/aztec/oxide/zero-payment.ts']) expect(fs.readFileSync(f, 'utf8')).not.toMatch(/\.(submit|sendTx|send)\(/);
@@ -134,9 +136,9 @@ describe('the one way in', () => {
     expect(panel.match(/<OxideCard/g)).toHaveLength(1);
     expect(panel).toContain('{OXIDE_ON && ready && <OxideCard');
     const client = fs.readFileSync('lib/aztec/wallet/client.ts', 'utf8');
-    expect(client).toMatch(/if \(AZTEC_WALLET_CONFIG\.network === 'mainnet' && oxideAvailability\(\)\.ok\) \{[^}]*\{[^}]*\}[^}]*this\.oxideKeys = \{/);
+    expect(client).toMatch(/const oxide = oxideAvailability\(\);\s*if \(AZTEC_WALLET_CONFIG\.network === 'mainnet' && oxide\.ok && \(!oxide\.pilot \|\| \(await askOxidePilot\(evm\)\)\)\) \{[^}]*\{[^}]*\}[^}]*this\.oxideKeys = \{/);
     expect(client).toMatch(/const a = oxideAvailability\(\);\s*if \(!a\.ok \|\| !this\.oxideKeys/);
     // Closing the wallet forgets it, like the signing key.
-    expect(client).toMatch(/this\.ivsk = null;\s*this\.oxideKeys = null;/);
+    expect(client).toMatch(/this\.ivsk = null;\s*this\.oxideKeys = null;\s*this\.oxideSalts = \[\];/);
   });
 });

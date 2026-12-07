@@ -26,8 +26,8 @@ describe('the rule', () => {
     expect(ethereumAccessOpen(DURING, 'soon')).toBe(false);
     expect(END - Date.parse('2026-12-07T00:00:00Z')).toBeLessThan(40 * 86_400_000);
   });
-  it('opens three exact paths, not what hangs from them', () => {
-    for (const p of ['/wallet', '/wallet/', '/api/aztec/node', '/api/aztec/node/', '/fees']) expect(isEthereumAccessPath(p, DURING), p).toBe(true);
+  it('opens four exact paths, not what hangs from them', () => {
+    for (const p of ['/wallet', '/wallet/', '/api/aztec/node', '/api/aztec/node/', '/api/oxide/pilot', '/fees']) expect(isEthereumAccessPath(p, DURING), p).toBe(true);
     for (const p of ['/', '/chat', '/wallets', '/wallet/x', '/fees/x', '/api/aztec/nodes', '/api/aztec/node/x', '/api/aztec/passkeys', '/settings', '/api/chat/messages', '/beta']) {
       expect(isEthereumAccessPath(p, DURING), p).toBe(false);
       expect(isPersonhoodOpenPath(p, DURING), p).toBe(false);

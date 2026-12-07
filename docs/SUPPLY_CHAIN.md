@@ -78,7 +78,7 @@ git commit -m "chore: update SBOM for release"
 
 ### Vendored code: Oxide
 
-`vendor/oxide/` (28 files) and `lib/aztec/artifacts/oxide-token-6.0.0.json` come from
+`vendor/oxide/` (30 files) and `lib/aztec/artifacts/oxide-token-6.0.0.json` come from
 `aztec-labs-eng/zkmoney-public` at `d3b7ea0`, because Oxide is not on npm. `vendor/oxide/VENDORED.json` records
 the commit, the hash of each file and each change of ours; `LICENSE` and `NOTICE` are kept.
 `node scripts/aztec/vendor-oxide.mjs --check` compares the files with that record, and the same script with a

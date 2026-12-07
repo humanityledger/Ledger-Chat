@@ -19,9 +19,9 @@ export const ETHEREUM_WALLET_PAGE = '/wallet';
 /**
  * The page; the relay its wallet uses when the browser cannot reach the Aztec node (lib/aztec/node-relay.ts); and
  * /fees, where an Ethereum wallet pays the network fees of an Aztec account. /fees is public signed out, so signing
- * in without verifying must not close it.
+ * in without verifying must not close it. /api/oxide/pilot answers one yes or no about the caller's own account.
  */
-const PATHS = [ETHEREUM_WALLET_PAGE, '/api/aztec/node', '/fees'];
+const PATHS = [ETHEREUM_WALLET_PAGE, '/api/aztec/node', '/api/oxide/pilot', '/fees'];
 
 export function ethereumAccessOpen(now: number = Date.now(), until: string = ETHEREUM_ACCESS_UNTIL): boolean {
   const end = Date.parse(until);

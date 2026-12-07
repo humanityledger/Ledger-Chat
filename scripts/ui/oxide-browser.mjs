@@ -58,6 +58,15 @@ try {
   check('the card shows the balance read from Aztec', true);
   check('with nothing to spend there is no Send button', (await card.getByRole('button', { name: 'Send', exact: true }).count()) === 0);
   await page.screenshot({ path: path.join(out, 'oxide-card.png'), fullPage: true });
+
+  // The way in from Ethereum: the consent first, then the form, which asks for an Ethereum wallet.
+  check('the card read its deposits on Ethereum without an error', (await card.getByText('could not be read', { exact: false }).count()) === 0);
+  await card.getByRole('button', { name: 'Add DAI from Ethereum' }).click();
+  await card.getByRole('button', { name: 'Continue', exact: true }).click();
+  const form = card.getByTestId('oxide-deposit');
+  await form.waitFor({ timeout: 10000 });
+  check('the deposit form opens after the consent, and asks for a wallet', (await form.getByRole('button', { name: 'Connect an Ethereum wallet' }).count()) === 1);
+  await page.screenshot({ path: path.join(out, 'oxide-deposit.png'), fullPage: true });
   check('no page errors', errors.length === 0, errors.join(' | '));
 } catch (e) {
   check('flow completed', false, String(e?.message || e).slice(0, 300));

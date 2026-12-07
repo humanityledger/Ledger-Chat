@@ -7,6 +7,7 @@ import type { PublicClient } from 'viem';
 import { PrivateFeeUnavailableError, feeFallbackDecision } from '../private-fees';
 import { parseUnits } from '../wallet/amounts';
 import { viemChainReads } from './chain';
+import { depositStore, findDeposits, isOpen, runOxideDeposit, SENT_MS, storeDeposit, type DepositEntry, type DepositL1, type DepositStep, type DepositStore, type DepositWallet } from './deposit';
 import { connectEnclave } from './enclave';
 import { httpFleet } from './fleet';
 import { isCommitted, storageJournal, type JournalEntry, type JournalStore } from './journal';
@@ -24,6 +25,10 @@ export interface OxideHost {
   me: any;
   keys: SpendKeys;
   pins: OxidePins;
+  /** Salts of this account's deposits (keys.ts deriveOxideDepositSalts). */
+  depositSalts: readonly bigint[];
+  /** Only the accounts that the server names see Oxide. */
+  pilot: boolean;
   /** True when this build offers private fees: a public fee then needs the person's yes (A-9). */
   privateFeesOffered: boolean;
   /** The node is still the network the wallet opened on, and new value is allowed (exits-only mode). */
@@ -48,15 +53,27 @@ export class OxideWallet {
   readonly asset: OxideAsset;
   private contract: Promise<any> | null = null;
   private readonly journal: JournalStore;
+  private readonly deposited: DepositStore;
+  private told = new Set<string>();
+  private searched = false;
 
   constructor(
     private readonly host: OxideHost,
-    private readonly l1: Pick<PublicClient, 'readContract'>,
+    private readonly l1: PublicClient,
     storage: Pick<Storage, 'getItem' | 'setItem'>,
     private readonly make: typeof createOxidePipeline = createOxidePipeline,
   ) {
     this.asset = host.pins.assets[0];
     this.journal = storageJournal(storage, host.me.toString());
+    this.deposited = depositStore(storage, host.me.toString());
+  }
+
+  /** This account's Aztec address. */
+  get account(): string {
+    return this.host.me.toString();
+  }
+  get pilot(): boolean {
+    return this.host.pilot;
   }
 
   /** The token's contract, checked and registered once; a failure is tried again next time. */
@@ -88,12 +105,73 @@ export class OxideWallet {
     return r.isMined() && String(r.status) !== 'proposed' ? 'mined' : 'pending';
   }
 
+  /* ── Deposits from Ethereum (deposit.ts) ── */
+
+  private depositContext() {
+    const { host, asset } = this;
+    return { l1: this.l1 as unknown as DepositL1, asset, pins: host.pins, me: host.me, salts: host.depositSalts, store: this.deposited };
+  }
+
+  /**
+   * Puts DAI from the person's Ethereum wallet into Oxide, for this account. Resolves when Ethereum has it; it is in the
+   * balance once Aztec has it too, which `deposits()` follows.
+   */
+  async deposit(req: { amount: string; wallet: DepositWallet; onStep?: (s: DepositStep, l1TxHash?: string) => void }): Promise<DepositEntry> {
+    const { host } = this;
+    const units = parseUnits(req.amount, this.asset.decimals);
+    await host.assertCanSend();
+    return host.exclusive(async () => {
+      // The token on Aztec is checked before any money moves towards it.
+      const balance = await this.balance();
+      return runOxideDeposit(
+        { ...this.depositContext(), wallet: req.wallet, balance, onStep: req.onStep, checkEnclave: () => connectEnclave({ pins: host.pins, fleet: httpFleet(host.pins.enclaveUrl), chain: viemChainReads(this.l1) }) },
+        units,
+      );
+    });
+  }
+
+  /**
+   * This account's deposits, newest first, moved forward as far as Ethereum and Aztec allow. The first call in a page
+   * also looks for deposits that this device does not know, and tells the private node about every one again: its
+   * store may have been deleted since.
+   */
+  async deposits(): Promise<DepositEntry[]> {
+    const ctx = this.depositContext();
+    const now = Date.now();
+    if (!this.searched || this.deposited.list().some((e) => e.state === 'sent')) {
+      await findDeposits(ctx);
+      this.searched = true;
+    }
+    for (const e of this.deposited.list()) {
+      if (e.state === 'sent' && now - e.updatedAt > SENT_MS) this.deposited.put({ ...e, state: 'failed', updatedAt: now });
+      if ((e.state !== 'mined' && e.state !== 'stored') || this.told.has(e.id)) continue;
+      if ((await storeDeposit(await this.token(), this.host.node, this.host.me, this.host.depositSalts, e)) !== 'stored') continue;
+      this.told.add(e.id);
+      if (e.state === 'mined') this.deposited.put({ ...e, state: 'stored' });
+    }
+    return this.deposited.list().filter((e) => e.state !== 'failed' && (e.state !== 'started' || isOpen(e, now)));
+  }
+
+  /**
+   * A transfer of zero, sent for real: the enclave, the proof, the fee and the block, with no DAI. For the pilot only,
+   * to see the whole path work before any money goes into it.
+   */
+  async sendZero(req: Omit<OxidePaymentRequest, 'amount'>): Promise<SendOutcome> {
+    if (!this.host.pilot) throw new Error('This test is only for the pilot.');
+    return this.pay(req, [0n]);
+  }
+
   async send(req: OxidePaymentRequest): Promise<SendOutcome> {
     const { host, asset } = this;
     const units = parseUnits(req.amount, asset.decimals);
     const parts = planTransfers(units, asset.maxNoteAmount);
     const limit = host.limitProblem(asset.symbol, asset.decimals, units);
     if (limit) throw new Error(limit);
+    return this.pay(req, parts);
+  }
+
+  private async pay(req: Omit<OxidePaymentRequest, 'amount'>, parts: bigint[]): Promise<SendOutcome> {
+    const { host, asset } = this;
     const to = await host.validAddress(req.to);
     if (to.equals(host.me)) throw new Error('That is your own address.');
     await host.assertCanSend();
