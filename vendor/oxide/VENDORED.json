@@ -1,0 +1,261 @@
+{
+  "repository": "https://github.com/aztec-labs-eng/zkmoney-public",
+  "commit": "d3b7ea04361084e7112c195f3fdb63f83b689430",
+  "files": [
+    {
+      "path": "vendor/oxide/oxide-client/archive_ref.ts",
+      "sha256": "fdd1853729b0ed7086ed902f72709230f258cc099ffc145f2f512fe9fc09df79",
+      "upstream": "vendor/oxide/yarn-project/oxide-client/src/archive_ref.ts",
+      "upstreamSha256": "44e5139a99aa65c5b9a145deebc0cb4869aaece22160365e40d1ac37ea1e9774",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-client/capsules.ts",
+      "sha256": "bdc4733934c9299dcdf103ea1995a42b47977294c8ba072f85fdad9ae76f300e",
+      "upstream": "vendor/oxide/yarn-project/oxide-client/src/capsules.ts",
+      "upstreamSha256": "4534a7b28f314df39d6956e09fb07f685322f08b28a6cf328705b28d65133c32",
+      "changes": [
+        "import paths",
+        "withdrawals are not offered"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-client/chain_data_source.ts",
+      "sha256": "11a6c2854158b339c1c9a5344b4b299bf827796b88a498f5416c83bf12d36b9a",
+      "upstream": "vendor/oxide/yarn-project/oxide-client/src/chain_data_source.ts",
+      "upstreamSha256": "e86dec2df104c2d972b6198bb6388e68955f4cf69e04132bc11d83b35942a5f5",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-client/errors.ts",
+      "sha256": "675e3626855116fdb3da9283d03e5fe50322eba780bd1b0a9c715912e58d40cb",
+      "upstream": "vendor/oxide/yarn-project/oxide-client/src/errors.ts",
+      "upstreamSha256": "d72d6e44bb85b38e9da0f8df85407feb9dccfb4db3905c195c1384ada08f980a",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-client/node_read_memo.ts",
+      "sha256": "fe44c42bc8803a52c8d3ffba382f14e712235e6884b93bb76501625244fdf1e7",
+      "upstream": "vendor/oxide/yarn-project/oxide-client/src/node_read_memo.ts",
+      "upstreamSha256": "a9fec84147a4b9460e37f4eb8c24e11a83e36ca7ddadd6059fe69b53058be1a5",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-client/produce_tx_effects_hints.ts",
+      "sha256": "4b81424096fbe92ca5883d93315438d638371a3ca8725eaa5ae23e04c6f73056",
+      "upstream": "vendor/oxide/yarn-project/oxide-client/src/produce_tx_effects_hints.ts",
+      "upstreamSha256": "48c2377890d23b94ad60d9d83f0a21c1c0fe369815caddad12e7b87b3893d81e",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-client/signer_registration.ts",
+      "sha256": "5ad048948bf39f750a3c1a7fb5393dcfea15e98c84f4940f87f1f44e98a76f38",
+      "upstream": "vendor/oxide/yarn-project/oxide-client/src/signer_registration.ts",
+      "upstreamSha256": "1d17f8cc3026c3bdfe212230f21dcebd8e6d8b6e3d86b9bca094b38b2dd1f9fa",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-client/token_operations_collector.ts",
+      "sha256": "06970793f262f343484a1dc607b0cdc2b7abfe8e9c72985887022c1f8cbcc7a5",
+      "upstream": "vendor/oxide/yarn-project/oxide-client/src/token_operations_collector.ts",
+      "upstreamSha256": "e3571f9f139d1b203aca914b5c6433593575257839c59f294be2a1d497a0ba0a",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-client/token_registration.ts",
+      "sha256": "334474d5802b3e7a883ac5dea1cd61aca3ba89ee77b4f2c11efda0cf441fffa7",
+      "upstream": "vendor/oxide/yarn-project/oxide-client/src/token_registration.ts",
+      "upstreamSha256": "7c6f407c67867d5b38f812b79bb292dbfb8d504b66f67619c385afd55a8f5cea",
+      "changes": [
+        "import paths",
+        "we never publish the token",
+        "Ethereum side: the values are pinned instead"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-client/types.ts",
+      "sha256": "1e1bef8e0ae8f66d3b87ec1ec8b8f36d5db1216e0f612b1aafe543b3540eb8ae",
+      "upstream": "vendor/oxide/yarn-project/oxide-client/src/types.ts",
+      "upstreamSha256": "77202d052ec3153021b345da4649b8268188865d53a56e92b43efa70afe6b418",
+      "changes": [
+        "import paths",
+        "Ethereum side, not used by a transfer"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-lib/da_extractors.ts",
+      "sha256": "31880febf1b9dbcff87e9019ed620e8e885675e45da802eadd6cd94f738e2df6",
+      "upstream": "vendor/oxide/yarn-project/oxide-lib/src/da_extractors.ts",
+      "upstreamSha256": "2c1e7d55a14970ff1aa875ec4d7f77e7f1b5ea4b90be78842f04cbd15c700c50",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-lib/hash.ts",
+      "sha256": "d202a2831c2257155548c8cb7da637250e5c6bd0ceb82bda9362a31cbe296959",
+      "upstream": "vendor/oxide/yarn-project/oxide-lib/src/hash.ts",
+      "upstreamSha256": "a0d9340b610ad13a91fc5e5e3f2577542e14e4d0150e5ec96448b97b62e16c02",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-lib/oxide_constants.gen.ts",
+      "sha256": "8426f8047db5bed5dccdba0b475ac8bf45d07697d3976037157f031254a90980",
+      "upstream": "vendor/oxide/yarn-project/oxide-lib/src/oxide_constants.gen.ts",
+      "upstreamSha256": "f6306d3ed8286864946a017dc7e94aa269ed108efa57e8f681268b6e08999ba3",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-lib/token_immutables.ts",
+      "sha256": "efc921de7d58a1ae003ca4b56b94b212ba8e5d5367814da5a4eaf1772f6a6f74",
+      "upstream": "vendor/oxide/yarn-project/oxide-lib/src/token_immutables.ts",
+      "upstreamSha256": "ccaa7e55b6a2e79713b0d83de15d830ad41c2afed588745cde421b299168ad8d",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-lib/tx_effect_hint.ts",
+      "sha256": "735ad47355c543d2c159af6e090a4c1b57668baadef24bae1c4972e334ef87df",
+      "upstream": "vendor/oxide/yarn-project/oxide-lib/src/tx_effect_hint.ts",
+      "upstreamSha256": "38ddae9abb50f3663991a3563387d4e4b6a4c93c08bf0dbb05aacd47a0093dc6",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-lib/types.ts",
+      "sha256": "01f7ebb48688b0fc6f896f89d16fffb93ed2b0bfdede51fad316086b36ac898f",
+      "upstream": "vendor/oxide/yarn-project/oxide-lib/src/types.ts",
+      "upstreamSha256": "89542a39d3884c8dc05e4d498dce475521c0d56fc968e9b23dc48b7b9cdf4136",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-lib-tee/account_address.ts",
+      "sha256": "2e0b1f75b3ac3853816448a27165d95ffab86171e358a790bd487a52475e2524",
+      "upstream": "vendor/oxide/yarn-project/oxide-lib-tee/src/account_address.ts",
+      "upstreamSha256": "d0689136b35674d0c19ad51852394f63e3572383f6d8d5328bf9fc9eceec07f1",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-lib-tee/content_hash.ts",
+      "sha256": "87c0bdaedc5f3a7f6a6b5cace7f169d5ef1c25d6cab5b5a829c1917e2e5b069c",
+      "upstream": "vendor/oxide/yarn-project/oxide-lib-tee/src/content_hash.ts",
+      "upstreamSha256": "b361c09379656de2bf41d0fbddb5b9a47ac2b50c6296e982e2f99bc631049ff7",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-lib-tee/da_extractors.ts",
+      "sha256": "bf6160c43d3a870a278be77664d62b6160f231e1cbfdfcbc1839e779bfcdd27f",
+      "upstream": "vendor/oxide/yarn-project/oxide-lib-tee/src/da_extractors.ts",
+      "upstreamSha256": "2c255f0ec6b672bae6bd74ecbcf820cfe32f2e3b1f57707f0d89336859904ac1",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-lib-tee/grumpkin_schnorr_signature.ts",
+      "sha256": "6b72b68f30930d70e1927ab1da223afb4fb1712d3f7b5b04d45b7ef8bf1415f7",
+      "upstream": "vendor/oxide/yarn-project/oxide-lib-tee/src/grumpkin_schnorr_signature.ts",
+      "upstreamSha256": "fa47d321906cbe49aa4f27413b9a5a9eae538d360cdacc1ee3d170f3c7e310d8",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-lib-tee/hash.ts",
+      "sha256": "f60300545ebd27fd6ec0fd84dd6e7a6ac27d29cada6bed5a84d543c042695bac",
+      "upstream": "vendor/oxide/yarn-project/oxide-lib-tee/src/hash.ts",
+      "upstreamSha256": "2035cecc8ec286cb979a129c3ef7923c8a5ddec624b52b42a3381bce331d1aa4",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-lib-tee/migration_signature.ts",
+      "sha256": "4739d62e9134f0ed2f8d78e1438f34cee5f92e4c53070fd9a5363c77f0c3a870",
+      "upstream": "vendor/oxide/yarn-project/oxide-lib-tee/src/migration_signature.ts",
+      "upstreamSha256": "6cd07d964780d92fdb15de77aaaa11732a541df39bbfa36f0562260d71c2f100",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-lib-tee/oxide_constants.gen.ts",
+      "sha256": "404de7fe2b446a9a5687d9bc96041cdb3519ce39e82e2e8acd56b75fd87fdfac",
+      "upstream": "vendor/oxide/yarn-project/oxide-lib-tee/src/oxide_constants.gen.ts",
+      "upstreamSha256": "a3a7096c6bd86afc4270330834955e681f77636a45a9044d1fbcd10b7c4df36f",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-lib-tee/tx_effect_hint.ts",
+      "sha256": "13d311d4fd0790632da2965adfbf7fcbd1149ee1304b20a7967e26391e22f32e",
+      "upstream": "vendor/oxide/yarn-project/oxide-lib-tee/src/tx_effect_hint.ts",
+      "upstreamSha256": "a395aefd49742ce5a4126baac5ebec23846a8263aeb837d2dae87edd1789f723",
+      "changes": [
+        "import paths"
+      ]
+    },
+    {
+      "path": "vendor/oxide/oxide-lib-tee/types.ts",
+      "sha256": "d2369a8726da63cfe9ca98cf2642a4f37dbfb66d42bd0a04edec9fa3c2adfd70",
+      "upstream": "vendor/oxide/yarn-project/oxide-lib-tee/src/types.ts",
+      "upstreamSha256": "8fb1abcbd0830a688a7a662e55a6bb387e748adf5633092f62d9f5497f153a7f",
+      "changes": [
+        "import paths",
+        "our own sealing: lib/aztec/oxide/hpke.ts",
+        "our own enclave handle: lib/aztec/oxide/enclave.ts"
+      ]
+    },
+    {
+      "path": "vendor/oxide/LICENSE",
+      "sha256": "8efeb2b97f05d5b5136ebdeb0a00e0421bf4f699cc23a56372bdf61f894191ed",
+      "upstream": "LICENSE",
+      "upstreamSha256": "8efeb2b97f05d5b5136ebdeb0a00e0421bf4f699cc23a56372bdf61f894191ed",
+      "changes": []
+    },
+    {
+      "path": "vendor/oxide/NOTICE",
+      "sha256": "107de17d682a78a9fe3812c0137a8319aae0804a32b7030fa114d8539adb78bb",
+      "upstream": "NOTICE",
+      "upstreamSha256": "107de17d682a78a9fe3812c0137a8319aae0804a32b7030fa114d8539adb78bb",
+      "changes": []
+    },
+    {
+      "path": "lib/aztec/artifacts/oxide-token-6.0.0.json",
+      "sha256": "7248e6dcde9b3612322b5604ddfa4a7029cab381878d13a9782cd73bd4bceaa6",
+      "upstream": "vendor/oxide/noir-projects/pinned-noir-artifacts.tar.gz › oxide_token_contract-OxideToken.json",
+      "upstreamSha256": "ce98df16a81804ad4352554aee3c5055f87c98c6d82ba21a6572e06e55c361b9",
+      "classId": "0x27df40f914de0e4368b39b4d02821d42573dfe703502c3e7a44f5254345f3949",
+      "changes": [
+        "debugging data removed"
+      ]
+    }
+  ]
+}

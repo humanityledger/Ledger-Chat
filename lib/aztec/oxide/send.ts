@@ -1,13 +1,11 @@
 /**
- * lib/aztec/oxide/send.ts — one Oxide payment: simulate → second check by the enclave → prove → send,
- * with the journal (lib/aztec/oxide/journal.ts) written at every step (prompt F2.2).
+ * lib/aztec/oxide/send.ts — one Oxide payment: simulate → second check by the enclave → rehearse → prove →
+ * send, with the journal (lib/aztec/oxide/journal.ts) written at every step (prompt F2.2).
  *
- * The Aztec and Oxide specifics (simulating with Oxide's seed capsule, collecting offchain effects,
- * building the TokenOperation, proving `[transfer, publish_da]`) are behind `OxidePipeline`, which the
- * wallet implements once the OxideToken artifact is in the build. This file holds the rules that must
- * not depend on that:
- *   - gas comes from the simulation, explicitly; no simulation gas, no payment;
- *   - nothing is proved before the enclave's signature has been checked (lib/aztec/oxide/enclave.ts);
+ * What each step does on Aztec is in pipeline.ts. This file holds the rules that must not depend on it:
+ *   - nothing is proved before the enclave's signatures have been checked (lib/aztec/oxide/enclave.ts) and
+ *     the final transaction has been rehearsed with them;
+ *   - gas comes from that rehearsal, explicitly, and the account must hold the most it can cost;
  *   - the hash is written before submitting; a committed entry is never run again;
  *   - one payment runs once at a time: a second tap while it runs is refused;
  *   - without a readable and writable journal there is no payment;
@@ -21,13 +19,27 @@ export interface GasLimits {
   l2Gas: number;
 }
 
+export interface Rehearsal {
+  gas: GasLimits;
+  /** The gas settings to prove with (Aztec objects), matching `gas`. */
+  gasSettings: unknown;
+  /** The most the network can charge for it, and what the account holds, in Fee Juice base units. */
+  maxFee: bigint;
+  feeBalance: bigint;
+}
+
 export interface OxidePipeline<Sim, Signed, Proven> {
-  simulate(parts: bigint[]): Promise<{ sim: Sim; gas: GasLimits | null }>;
+  simulate(parts: bigint[]): Promise<Sim>;
   /** The enclave's second check; throws EnclaveError when it does not pass. */
   sign(sim: Sim): Promise<Signed>;
-  prove(signed: Signed, gas: GasLimits): Promise<{ proven: Proven; txHash: string }>;
+  /** Simulates the final transaction, with the enclave's signatures in it. */
+  rehearse(signed: Signed): Promise<Rehearsal>;
+  prove(signed: Signed, rehearsal: Rehearsal): Promise<{ proven: Proven; txHash: string }>;
   submit(proven: Proven): Promise<void>;
 }
+
+/** What the wallet shows while a payment runs. */
+export type SendStep = 'simulate' | 'sign' | 'rehearse' | 'prove' | 'submit';
 
 export type SendOutcome =
   | { kind: 'sent'; txHash: string }
@@ -35,13 +47,13 @@ export type SendOutcome =
   | { kind: 'already-committed'; txHash: string; state: JournalEntry['state'] };
 
 export class SendError extends Error {
-  constructor(message: string, readonly step: 'journal' | 'simulate' | 'gas' | 'sign' | 'prove' | 'submit', readonly cause?: unknown) {
+  constructor(message: string, readonly step: 'journal' | 'fee' | SendStep, readonly cause?: unknown) {
     super(message);
     this.name = 'SendError';
   }
 }
 
-const validGas = (g: GasLimits | null): g is GasLimits =>
+const validGas = (g: GasLimits | null | undefined): g is GasLimits =>
   !!g && Number.isSafeInteger(g.daGas) && Number.isSafeInteger(g.l2Gas) && g.daGas > 0 && g.l2Gas > 0;
 
 const running = new Set<string>();
@@ -52,11 +64,12 @@ export async function runOxideSend<Sim, Signed, Proven>(
   pipeline: OxidePipeline<Sim, Signed, Proven>,
   journal: JournalStore,
   now: () => number = Date.now,
+  onStep: (step: SendStep) => void = () => {},
 ): Promise<SendOutcome> {
   if (running.has(id)) throw new SendError('This payment is already being sent.', 'journal');
   running.add(id);
   try {
-    return await run(id, parts, pipeline, journal, now);
+    return await run(id, parts, pipeline, journal, now, onStep);
   } finally {
     running.delete(id);
   }
@@ -68,6 +81,7 @@ async function run<Sim, Signed, Proven>(
   pipeline: OxidePipeline<Sim, Signed, Proven>,
   journal: JournalStore,
   now: () => number,
+  onStep: (step: SendStep) => void,
 ): Promise<SendOutcome> {
   let existing: JournalEntry | null;
   try {
@@ -93,16 +107,16 @@ async function run<Sim, Signed, Proven>(
   };
 
   let sim: Sim;
-  let gas: GasLimits | null;
+  onStep('simulate');
   try {
-    ({ sim, gas } = await pipeline.simulate(parts));
+    sim = await pipeline.simulate(parts);
   } catch (e) {
-    return fail('simulate', 'The payment could not be simulated.', e);
+    return fail('simulate', /balance too low/i.test(String((e as Error)?.message)) ? 'Your Oxide balance does not cover this amount.' : 'The payment could not be simulated.', e);
   }
-  if (!validGas(gas)) return fail('gas', 'The simulation did not give gas limits.');
   await record({ state: 'simulated' });
 
   let signed: Signed;
+  onStep('sign');
   try {
     signed = await pipeline.sign(sim);
   } catch (e) {
@@ -110,10 +124,21 @@ async function run<Sim, Signed, Proven>(
   }
   await record({ state: 'signed' });
 
+  let rehearsal: Rehearsal;
+  onStep('rehearse');
+  try {
+    rehearsal = await pipeline.rehearse(signed);
+  } catch (e) {
+    return fail('rehearse', 'The signed payment did not pass its rehearsal.', e);
+  }
+  if (!validGas(rehearsal?.gas)) return fail('rehearse', 'The rehearsal did not give gas limits.');
+  if (rehearsal.maxFee > rehearsal.feeBalance) return fail('fee', 'Not enough Fee Juice for the network fee.');
+
   let proven: Proven;
   let txHash: string;
+  onStep('prove');
   try {
-    ({ proven, txHash } = await pipeline.prove(signed, gas));
+    ({ proven, txHash } = await pipeline.prove(signed, rehearsal));
   } catch (e) {
     return fail('prove', 'The payment could not be proved.', e);
   }
@@ -123,6 +148,7 @@ async function run<Sim, Signed, Proven>(
   // Written before submitting: from here on, a reload only looks the hash up.
   const committedAt = now();
   await record({ state: 'sending', txHash, committedAt });
+  onStep('submit');
   try {
     await pipeline.submit(proven);
   } catch (e) {

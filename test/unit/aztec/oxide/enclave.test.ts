@@ -28,6 +28,7 @@ const chainOk = (over: Partial<{ pcr0: string; keys: [string, string, string, st
       asked.push(tee);
       return over.keys ?? [hex(keys.pubKeyX), hex(keys.pubKeyY), hex(keys.encPubKeyX), hex(keys.encPubKeyY)];
     },
+    registrationIndex: async () => 42n,
   };
 };
 const failure = async (p: Promise<unknown>) => {
@@ -46,6 +47,7 @@ describe('connectEnclave', () => {
     expect(e.tee).toBe(teeAddress(keys));
     expect(chain.asked).toEqual([teeAddress(keys)]);
     expect(e.encKey.length).toBe(65);
+    expect(e.registrationLeafIndex).toBe(42n);
     expect(e.attestedAt.getTime()).toBe(fx.timestampMs);
   });
   it('refuses when PCR0_HASH on Ethereum is another release', async () => {
