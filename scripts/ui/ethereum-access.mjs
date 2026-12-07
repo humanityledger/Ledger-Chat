@@ -27,15 +27,17 @@ const check = (name, ok, detail = '') => {
 const account = privateKeyToAccount(generatePrivateKey());
 const asked = [];
 const signed = { messages: [], typed: [] };
+// Like MetaMask: no account until the person approves the connection.
+let granted = false;
 async function walletRequest({ method, params = [] }) {
   asked.push(method);
   switch (method) {
     case 'eth_chainId': return '0x1';
     case 'net_version': return '1';
-    case 'eth_accounts':
-    case 'eth_requestAccounts': return [account.address];
-    case 'wallet_requestPermissions':
-    case 'wallet_getPermissions': return [{ parentCapability: 'eth_accounts', caveats: [{ type: 'restrictReturnedAccounts', value: [account.address] }] }];
+    case 'eth_accounts': return granted ? [account.address] : [];
+    case 'eth_requestAccounts': granted = true; return [account.address];
+    case 'wallet_requestPermissions': granted = true; // falls through
+    case 'wallet_getPermissions': return !granted ? [] : [{ parentCapability: 'eth_accounts', caveats: [{ type: 'restrictReturnedAccounts', value: [account.address] }] }];
     case 'wallet_revokePermissions':
     case 'wallet_switchEthereumChain': return null;
     case 'personal_sign': {
