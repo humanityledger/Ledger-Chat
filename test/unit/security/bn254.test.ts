@@ -80,7 +80,7 @@ describe('Oxide: said only when it is true', () => {
     expect(sec).toMatch(/oxideIsLive\(\)/);
   });
   it('the enclave is described with its limits, not as private', () => {
-    expect(page).toMatch(/L2BEAT reports that it reads the operations it checks/);
+    expect(page).toMatch(/it sees who sends, who receives and how much/);
     expect(page).toMatch(/need a live enclave to sign them/);
   });
 });
