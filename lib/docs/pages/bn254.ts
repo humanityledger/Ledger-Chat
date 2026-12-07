@@ -76,7 +76,7 @@ const blocks: Block[] = [
   {
     t: "ul",
     items: [
-      "The enclave is run by zk.money and Aztec Labs. Its code shows that it sees who sends, who receives and how much in each operation it checks; the servers around it see only encrypted data.",
+      "The enclave is run by zk.money and Aztec Labs. Its code shows that it sees who sends, who receives and how much in each operation it checks; the servers around it see only encrypted data. It also receives a key of the sender’s account. That key cannot spend money, but it could show which of the account’s private notes were spent, in this and in other tokens.",
       "Withdrawals through Oxide need a live enclave to sign them. Anyone can register an enclave that runs the approved image; according to L2BEAT, the registered signers today belong to Aztec Labs.",
       "Oxide covers the assets that go through its bridge. Other assets on Aztec rely on Aztec's proofs alone.",
       "**Closed cUSDC beta.** cUSDC is issued by human.tech through its Shield bridge, not through Oxide, and it relies on Aztec's proofs.",

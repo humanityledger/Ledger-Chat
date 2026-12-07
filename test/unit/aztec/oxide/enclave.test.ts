@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { base64ToBytes, bytesToBase64, bytesToHex, hexToBytes } from '@/lib/aztec/oxide/bytes';
 import { keysFromHex, pcr0Hash, teeAddress } from '@/lib/aztec/oxide/enclave-keys';
-import { ENCLAVE_MESSAGES, EnclaveError, connectEnclave, enclaveSign, signRequestJson, type ChainReads, type Fleet } from '@/lib/aztec/oxide/enclave';
+import { ENCLAVE_MESSAGES, EnclaveError, connectAnyEnclave, connectEnclave, enclaveSign, signRequestJson, type ChainReads, type Fleet } from '@/lib/aztec/oxide/enclave';
 import { frame, httpFleet, unframe } from '@/lib/aztec/oxide/fleet';
 import { foundationPoseidon2, type OperationCommitments, type Poseidon2 } from '@/lib/aztec/oxide/operation';
 import { enclaveDouble, signAnswerJson } from './double';
@@ -49,6 +49,17 @@ describe('connectEnclave', () => {
     expect(e.encKey.length).toBe(65);
     expect(e.registrationLeafIndex).toBe(42n);
     expect(e.attestedAt.getTime()).toBe(fx.timestampMs);
+  });
+  it('asks for another enclave when one fails, checks each one whole, and stops after three', async () => {
+    let n = 0;
+    const flaky: Fleet = { ...fleetOk, getAttestation: async () => { if (++n < 3) throw new Error('502'); return fleetOk.getAttestation(); } };
+    const chain = chainOk();
+    expect((await connectAnyEnclave({ pins, fleet: flaky, chain, now: today })).tee).toBe(teeAddress(keys));
+    expect([n, chain.asked.length]).toEqual([3, 1]);
+    n = 0;
+    const bad: Fleet = { ...fleetOk, getAttestation: async () => { n++; return fleetOk.getAttestation(); } };
+    expect(await failure(connectAnyEnclave({ pins, fleet: bad, chain: chainOk({ pcr0: '0x' + '11'.repeat(32) }), now: today }))).toBe('pcr0-onchain');
+    expect(n).toBe(3);
   });
   it('refuses when PCR0_HASH on Ethereum is another release', async () => {
     expect(await failure(connectEnclave({ pins, fleet: fleetOk, chain: chainOk({ pcr0: '0x' + '11'.repeat(32) }), now: today }))).toBe('pcr0-onchain');

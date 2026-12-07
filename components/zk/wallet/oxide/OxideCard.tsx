@@ -67,7 +67,7 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
   const busy = !!run && 'step' in run;
 
   const refresh = useCallback(async () => {
-    if (!oxide) return;
+    if (!oxide || oxide.running) return;
     // Deposits first: one that arrived is in the balance read after it.
     const [d] = await Promise.allSettled([oxide.deposits()]);
     const [b, p] = await Promise.allSettled([oxide.balance(), oxide.payments()]);
@@ -222,7 +222,7 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
             <ul>
               {payments.slice(0, 5).map((p) => (
                 <li key={p.id}>
-                  <KV k={p.exit ? t(EXIT_TEXT.exitPayment) : p.to ? shortHex(p.to) : asset.symbol} hint={t(stateText(p))} v={<Figure text={text(p.parts.reduce((a, x) => a + BigInt(x), 0n))} hidden={hidden} />} />
+                  <KV k={p.exit ? t(EXIT_TEXT.exitPayment) : p.to ? shortHex(p.to) : asset.symbol} hint={t(stateText(p))} v={p.parts.length ? <Figure text={text(p.parts.reduce((a, x) => a + BigInt(x), 0n))} hidden={hidden} /> : '—'} />
                   {(p.state === 'sent' || p.state === 'mined') && <OxideTxLink hash={p.txHash} href={p.txHash && explorerTxUrl(p.txHash)} />}
                 </li>
               ))}

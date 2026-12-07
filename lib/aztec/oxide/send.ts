@@ -163,29 +163,40 @@ async function run<Sim, Signed, Proven>(
   return { kind: 'sent', txHash };
 }
 
+/** What the node says about a hash. final: its block is proved on Ethereum. mined: in a block that could still be undone. */
+export type Lookup = 'final' | 'mined' | 'pending' | 'unknown';
+
 /**
  * After a reload: what to do with a committed entry, given what the node says about its hash. "failed"
  * is the only answer after which the wallet may offer to pay again.
  */
 export async function settleCommitted(
   entry: JournalEntry,
-  lookup: (txHash: string) => Promise<'mined' | 'pending' | 'unknown'>,
+  lookup: (txHash: string) => Promise<Lookup>,
   journal: JournalStore,
   now: () => number = Date.now,
 ): Promise<'mined' | 'pending' | 'failed'> {
   if (!isCommitted(entry)) throw new SendError('This payment was never sent, so there is nothing to look up.', 'journal');
-  if (entry.state === 'mined') return 'mined';
-  let seen: 'mined' | 'pending' | 'unknown';
+  if (entry.state === 'mined' && entry.final) return 'mined';
+  let seen: Lookup;
   try {
     seen = await lookup(entry.txHash);
   } catch {
-    return 'pending';
+    return entry.state === 'mined' ? 'mined' : 'pending';
   }
-  if (seen === 'mined') {
-    await journal.put({ ...entry, state: 'mined', updatedAt: now() });
+  if (seen === 'mined' || seen === 'final') {
+    if (seen === 'final' || entry.state !== 'mined') await journal.put({ ...entry, state: 'mined', ...(seen === 'final' ? { final: true as const } : {}), updatedAt: entry.state === 'mined' ? entry.updatedAt : now() });
     return 'mined';
   }
-  if (seen === 'pending' || now() - (entry.committedAt ?? entry.updatedAt) <= TX_LIFETIME_MS) return 'pending';
+  const expired = now() - (entry.committedAt ?? entry.updatedAt) > TX_LIFETIME_MS;
+  if (entry.state === 'mined') {
+    // Its block was undone before it was proved. The transaction can still be mined again, so it is on its way once more.
+    // An old one that this node no longer knows stays as it was: a node that forgets proves nothing.
+    if (expired && seen === 'unknown') return 'mined';
+    await journal.put({ ...entry, state: 'sent', updatedAt: now() });
+    return 'pending';
+  }
+  if (seen === 'pending' || !expired) return 'pending';
   await journal.put({ ...entry, state: 'failed', error: 'The network did not include this transaction before it expired.', updatedAt: now() });
   return 'failed';
 }

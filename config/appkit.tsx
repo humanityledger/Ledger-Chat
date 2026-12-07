@@ -3,6 +3,7 @@
 import { CreateConnectorFn, WagmiProvider } from 'wagmi';
 import { AppKitNetwork, mainnet, base, arbitrum, polygon, optimism, bsc, linea, avalanche, zksync } from "@reown/appkit/networks";
 import { WagmiAdapter } from '@reown/appkit-adapter-wagmi';
+import { MAINNET_RPCS } from './mainnet-rpcs';
 import { cookieToInitialState, createStorage, cookieStorage } from 'wagmi';
 import { createAppKit } from '@reown/appkit/react';
 import { createSIWEConfig, formatMessage } from '@reown/appkit-siwe';
@@ -40,8 +41,8 @@ const dedicatedMainnet = {
     ...mainnet,
     rpcUrls: {
         ...mainnet.rpcUrls,
-        default: { http: [process.env.NEXT_PUBLIC_ETH_RPC_URL || 'https://cloudflare-eth.com'] },
-        public: { http: [process.env.NEXT_PUBLIC_ETH_RPC_URL || 'https://cloudflare-eth.com'] }
+        default: { http: [...MAINNET_RPCS] },
+        public: { http: [...MAINNET_RPCS] }
     }
 };
 

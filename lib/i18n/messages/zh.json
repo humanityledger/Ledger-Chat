@@ -5971,6 +5971,8 @@
  "Add DAI from Ethereum": "从以太坊添加 DAI",
  "Pilot: only a few test accounts see this. At most 5 DAI. Moving money back to Ethereum is new here: try a small amount first.": "试点：只有少数测试账户能看到。最多 5 DAI。把钱转回 Ethereum 是这里的新功能：请先用小额试试。",
  "I understand that the deposit is public on Ethereum (my address and the amount), that this is a test with at most 5 DAI, and that moving it back to Ethereum takes two steps, a fee to Oxide and a working Oxide enclave.": "我明白：这笔存款在 Ethereum 上是公开的（我的地址和金额）；这是最多 5 DAI 的测试；转回 Ethereum 需要两个步骤、付给 Oxide 的费用，以及正常运行的 Oxide 飞地。",
+ "Your Ethereum wallet did not say whether it sent the deposit. Do not make another one yet: look at your Ethereum wallet, and if it was sent it appears here.": "你的 Ethereum 钱包没有说明是否已发送这笔存款。请先不要再存：查看你的 Ethereum 钱包，如果已发送，它会出现在这里。",
+ "Your Ethereum wallet did not say whether it sent the last step. Wait a few minutes and refresh: it can only be paid once.": "你的 Ethereum 钱包没有说明是否已发送最后一步。请等几分钟后刷新：它只能支付一次。",
  "Move DAI to Ethereum": "把 DAI 转到 Ethereum",
  "From this private wallet to your Ethereum wallet, in two steps. First a private payment on Aztec. Then, when Aztec has proved it on Ethereum, you finish it here with your Ethereum wallet. The wait can be an hour or more.": "从这个私密钱包到你的 Ethereum 钱包，分两步。先在 Aztec 上进行一笔私密付款。等 Aztec 在 Ethereum 上完成证明后，你在这里用 Ethereum 钱包完成最后一步。等待时间可能为一小时或更久。",
  "To your Ethereum wallet": "到你的 Ethereum 钱包",

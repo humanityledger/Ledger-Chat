@@ -5,8 +5,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AztecAddress } from '@aztec-labs/aztec.js/addresses';
 import { Fr } from '@aztec-labs/aztec.js/fields';
-vi.mock('@/lib/aztec/oxide/token', () => ({ registerOxideToken: vi.fn(async () => ({})), oxideBalance: async () => 42n }));
-import { registerOxideToken } from '@/lib/aztec/oxide/token';
+vi.mock('@/lib/aztec/oxide/token', () => ({ registerOxideToken: vi.fn(async () => ({})), oxideBalance: vi.fn(async () => 42n) }));
+import { oxideBalance, registerOxideToken } from '@/lib/aztec/oxide/token';
 import { isPrivateFeeUnavailable } from '@/lib/aztec/private-fees';
 import { TX_LIFETIME_MS, storageJournal } from '@/lib/aztec/oxide/journal';
 import { SENT_MS, depositStore } from '@/lib/aztec/oxide/deposit';
@@ -135,6 +135,23 @@ describe('OxideWallet', () => {
     store.put({ id: 'd', index: 0, amount: '1', state: 'sent', l1TxHash: HASH, updatedAt: Date.now() - SENT_MS - 1 });
     await expect(s.w.deposits()).rejects.toBeTruthy();
     expect(store.list()).toMatchObject([{ id: 'd', state: 'sent' }]);
+  });
+  it('nothing on the screen reads while a payment runs, and a payment waits for a read that had begun', async () => {
+    let endRead!: () => void;
+    const order: string[] = [];
+    vi.mocked(oxideBalance).mockImplementationOnce(async () => { await new Promise<void>((r) => { endRead = r; }); order.push('read'); return 5n; });
+    const s = setup();
+    const reading = s.w.balance();
+    await vi.waitFor(() => expect(endRead).toBeTypeOf('function'));
+    const sending = s.w.send({ to: THEM, amount: '1', onStep: (x) => order.push(x) });
+    await vi.waitFor(() => expect(s.w.running).toBe(true));
+    for (const read of [s.w.balance(), s.w.deposits(), s.w.exits()]) await expect(read).rejects.toThrow(/running/);
+    expect(order).toEqual([]);
+    endRead();
+    expect(await reading).toBe(5n);
+    await sending;
+    expect(order.slice(0, 2)).toEqual(['read', 'simulate']);
+    expect(s.w.running).toBe(false);
   });
   it('a token that could not be checked is checked again next time', async () => {
     const s = setup();

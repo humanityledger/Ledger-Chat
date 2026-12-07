@@ -140,6 +140,21 @@ export async function connectEnclave(o: ConnectOptions): Promise<PinnedEnclave> 
   return { tee, keys, encKey: encPublicKey(keys), attestedAt: checked.timestamp, moduleId: checked.moduleId, registrationLeafIndex };
 }
 
+/**
+ * The fleet answers with one of its enclaves. One that is down, or so new that Ethereum does not have it yet, is no reason to
+ * stop: another is asked for, and each must pass the whole check on its own. The last reason is the one the person reads.
+ */
+export async function connectAnyEnclave(o: ConnectOptions, tries = 3, budgetMs = 45_000): Promise<PinnedEnclave> {
+  const from = Date.now();
+  for (let i = 1; ; i++) {
+    try {
+      return await connectEnclave(o);
+    } catch (e) {
+      if (i >= tries || Date.now() - from > budgetMs) throw e;
+    }
+  }
+}
+
 export interface SignRequest {
   /** Oxide's TokenOperation as JSON text, built by the wallet from its simulation. */
   operationJson: string;

@@ -5,6 +5,7 @@ import { useDisconnect } from 'wagmi';
 import { signOut } from 'next-auth/react';
 import { useWalletStore } from '@/lib/store/wallet-store';
 import { useUIStore } from '@/lib/store/ui-store';
+import { JOURNAL_PREFIX, pendingAfterSignOut } from '@/lib/aztec/oxide/journal';
 
 /**
  * [Cryptographic SYSTEM LOGOUT]
@@ -103,6 +104,13 @@ export function useSystemSignOut() {
                     if (lower.startsWith('ledger_cleared_')) return;   // "Clear chat" records
                     if (lower.startsWith('hl_deleted_msg_')) return;   // "Delete for me" per-message
                     if (lower === 'hl_revoked_msg_global') return;     // "Delete for everyone" revocations
+
+                    // A private payment still on its way: only its public hash stays, so that signing in again
+                    // cannot pay it twice (lib/aztec/oxide/journal.ts). Who and how much is deleted.
+                    if (lower.startsWith(JOURNAL_PREFIX)) {
+                        const pending = pendingAfterSignOut(localStorage.getItem(key));
+                        if (pending) { localStorage.setItem(key, pending); return; }
+                    }
 
                     // Nuke EVERYTHING else. If clearing browsing history works, this will mimic it precisely.
                     localStorage.removeItem(key);

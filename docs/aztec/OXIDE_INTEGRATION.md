@@ -272,3 +272,33 @@ possible when Ledger Chat accepts no new value (exits-only mode).
 proved and found valid by a node (not sent); and for a withdrawal of someone else that Ethereum has already paid, our code rebuilds
 the same id, epoch and leaf, the signature that Ethereum accepted is of a registered enclave over our digest, and a live enclave
 reads our request up to the owner's signature, which we do not have. A real withdrawal of ours is in §5.
+
+## 11. Our own review of 7 December 2026, before asking anyone else
+
+Done by the same author as most of the code, so it does not replace an outside review. Nothing found let someone take another
+person's money. What was found and changed, each with a test:
+
+| Found | What could happen | Now |
+| --- | --- | --- |
+| The card kept reading balances while a payment ran, which moves the private node to a newer block | The payment stopped with "Nothing was sent", more often with a deposit or withdrawal on its way | The card does not read meanwhile, and a payment first waits for reads that had begun |
+| Sign-out deleted the record of payments still on their way | After signing in again, the same payment could be made twice | Sign-out keeps only their public hash and times, until they settle or expire |
+| "Confirmed" was final when a block reached Ethereum, before its proof | If Aztec undid that block, the payment still said "Confirmed" | It is looked up until its block is proved |
+| A wallet that lost its answer after sending a deposit was told "your DAI is still in your wallet" | A false sentence, and a second deposit | "Your wallet did not say whether it sent it", the deposit is searched for, and another one waits |
+| A deposit in an Ethereum block that is undone kept its old place in the queue | "On its way" for ever, and no new deposits on that device | It is matched with its new place |
+| One deposit that could not be stored held back the others | A balance that looked too low | Each one on its own |
+| One enclave was asked; if it was down, the payment stopped | Failed payments when one enclave of several restarts | Up to three, each checked whole |
+| The browser's only backup server for Ethereum (cloudflare-eth.com) refuses every request | Without Reown's server, no deposits or withdrawals | Two that answer (`config/mainnet-rpcs.ts`) |
+| The public page did not name the account key that the enclave receives (the consent did) | People could think that it sees one payment only | /docs/bn254 says it |
+| The live check ran once a week | Oxide could change its enclaves and we would learn it days later | Every day |
+
+**Still open, before more people use it**
+
+1. An outside review of `lib/aztec/oxide/`.
+2. An Ethereum server of our own. Reown's and the two free ones promise nothing and have limits we do not control.
+3. A way out that does not depend on the pilot's list: if an account leaves the list, or the flag goes off, its card disappears with
+   its money behind it. The money is not lost (its keys and Oxide's contracts still work), but this app would not show it.
+4. A payment that the network drops blocks the next one for up to 25 hours, because until then Aztec could still mine it.
+5. A new Aztec version with another rollup, or a new Oxide release with another enclave code, needs a new build of ours before
+   money can move again.
+6. After a sign-out, payments received from someone who is not a chat contact appear again only when their address is added again.
+7. No load test. On 7 December the server answered 6,896 requests in six hours with no 5xx error, which says little about many people.

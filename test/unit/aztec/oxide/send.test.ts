@@ -5,7 +5,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { SendError, runOxideSend, settleCommitted, type OxidePipeline, type Rehearsal } from '@/lib/aztec/oxide/send';
-import { JournalError, TX_LIFETIME_MS, memoryJournal, storageJournal } from '@/lib/aztec/oxide/journal';
+import { JOURNAL_PREFIX, JournalError, TX_LIFETIME_MS, memoryJournal, pendingAfterSignOut, storageJournal } from '@/lib/aztec/oxide/journal';
 import { AmountError, MAX_PARTS_PER_TX, planTransfers } from '@/lib/aztec/oxide/split';
 import { EnclaveError } from '@/lib/aztec/oxide/enclave';
 
@@ -136,6 +136,19 @@ describe('settleCommitted', () => {
   it('a mined payment stays mined, even when a node has forgotten it', async () => {
     expect(await settleCommitted({ ...entry, state: 'mined' }, async () => 'unknown', memoryJournal(), () => 10 * TX_LIFETIME_MS)).toBe('mined');
   });
+  it('a block undone before its proof puts the payment back on its way; a proved one is never asked about again', async () => {
+    for (const seen of ['pending', 'unknown'] as const) {
+      const j = memoryJournal();
+      expect(await settleCommitted({ ...entry, state: 'mined' }, async () => seen, j, () => 2_000)).toBe('pending');
+      expect(j.entries.get('x')).toMatchObject({ state: 'sent', txHash: HASH, committedAt: 1_000 });
+    }
+    const j = memoryJournal();
+    expect(await settleCommitted({ ...entry, state: 'mined' }, async () => { throw new Error('offline'); }, j)).toBe('mined');
+    expect(j.entries.size).toBe(0);
+    expect(await settleCommitted({ ...entry, state: 'mined' }, async () => 'final', j)).toBe('mined');
+    expect(j.entries.get('x')).toMatchObject({ state: 'mined', final: true, updatedAt: 1_000 });
+    expect(await settleCommitted({ ...entry, state: 'mined', final: true }, async () => { throw new Error('asked'); }, j)).toBe('mined');
+  });
 });
 
 describe('storageJournal', () => {
@@ -154,6 +167,24 @@ describe('storageJournal', () => {
       expect(calls).toEqual([]);
       expect(data.get('hl.oxide.journal.0xabc')).toBe(bad);
     }
+  });
+});
+
+describe('sign-out', () => {
+  it('leaves only the public hash of payments still on their way, so they cannot be paid twice', async () => {
+    const data = new Map<string, string>();
+    const j = storageJournal({ getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v) }, '0xAB');
+    const base = { parts: ['5'], to: '0xsecret', symbol: 'OXDAI', txHash: HASH, updatedAt: 1_000 };
+    await j.put({ ...base, id: 'way', state: 'sent', committedAt: 900 });
+    for (const state of ['mined', 'failed', 'signed'] as const) await j.put({ ...base, id: state, state });
+    const key = [...data.keys()][0];
+    expect(key.startsWith(JOURNAL_PREFIX)).toBe(true);
+    const kept = pendingAfterSignOut(data.get(key)!, 2_000)!;
+    expect(JSON.parse(kept)).toEqual({ way: { id: 'way', state: 'sent', parts: [], txHash: HASH, committedAt: 900, updatedAt: 1_000 } });
+    data.set(key, kept);
+    expect(await j.list()).toMatchObject([{ id: 'way', state: 'sent', parts: [] }]);
+    expect(pendingAfterSignOut(kept, 901 + TX_LIFETIME_MS)).toBeNull();
+    for (const bad of [null, '', 'x', '[]', 'null', '{"a":1}']) expect(pendingAfterSignOut(bad), String(bad)).toBeNull();
   });
 });
 

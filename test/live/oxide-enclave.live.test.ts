@@ -12,7 +12,8 @@ import { createPublicClient, decodeFunctionData, encodeAbiParameters, http, kecc
 import { mainnet } from 'viem/chains';
 import { AZTEC_NETWORKS } from '@/lib/aztec/sequencer/networks';
 import { TEE_REGISTRY_ABI, viemChainReads } from '@/lib/aztec/oxide/chain';
-import { DEPOSIT_GAS_BUDGET, PORTAL_ABI, assertPortal, depositCommitment, depositMessageHash } from '@/lib/aztec/oxide/deposit';
+import { MAINNET_RPCS } from '@/config/mainnet-rpcs';
+import { DEPOSITS_FROM_BLOCK, DEPOSIT_GAS_BUDGET, PORTAL_ABI, assertPortal, depositCommitment, depositMessageHash } from '@/lib/aztec/oxide/deposit';
 import { connectEnclave } from '@/lib/aztec/oxide/enclave';
 import { TEE_HEADER, frame, httpFleet } from '@/lib/aztec/oxide/fleet';
 import { oxidePins } from '@/lib/aztec/oxide/pins';
@@ -98,6 +99,19 @@ describe.skipIf(!LIVE)('Oxide, live', () => {
     expect(expected.toString()).toBe(key);
     expect(gas).toBeLessThan(DEPOSIT_GAS_BUDGET - 50_000n);
   }, 120_000);
+
+  it('the servers the browser falls back to answer, and one of them still has our oldest deposits', async () => {
+    const answers = await Promise.all(MAINNET_RPCS.map(async (url) => {
+      const c = createPublicClient({ chain: mainnet, transport: http(url) });
+      const block = await c.getBlockNumber().catch(() => null);
+      const logs = await c.getLogs({ address: asset.l1Portal, fromBlock: DEPOSITS_FROM_BLOCK, toBlock: DEPOSITS_FROM_BLOCK + 1600n }).catch(() => null);
+      return { host: new URL(url).host, up: block !== null, oldLogs: logs?.length ?? null };
+    }));
+    report.ethereumServers = answers;
+    save();
+    expect(answers.some((a) => a.up), JSON.stringify(answers)).toBe(true);
+    expect(answers.some((a) => (a.oldLogs ?? 0) > 0), JSON.stringify(answers)).toBe(true);
+  }, 60_000);
 
   it('the last step of a withdrawal, with one that Ethereum has already paid: our evidence is right and the enclave reads it', async () => {
     const fee = await exitFee(l1 as any, asset, 10n ** 18n);

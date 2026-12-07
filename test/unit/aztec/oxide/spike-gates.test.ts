@@ -129,7 +129,10 @@ describe('the one way in', () => {
     };
     for (const d of ['app', 'components', 'lib', 'hooks']) if (fs.existsSync(d)) walk(d);
     const outside = hits.filter((f) => !f.startsWith('lib/aztec/oxide/') && !f.startsWith('components/zk/wallet/oxide/'));
-    expect(outside.sort()).toEqual(['app/api/oxide/pilot/route.ts', 'components/chat/e2e/OxideHarness.tsx', 'components/zk/ZkWalletPanel.tsx', 'lib/aztec/wallet/client.ts']);
+    expect(outside.sort()).toEqual(['app/api/oxide/pilot/route.ts', 'components/chat/e2e/OxideHarness.tsx', 'components/zk/ZkWalletPanel.tsx', 'hooks/useSystemSignOut.ts', 'lib/aztec/wallet/client.ts']);
+    // Sign-out only trims the journal. It reaches nothing else of Oxide.
+    expect(fs.readFileSync('hooks/useSystemSignOut.ts', 'utf8').match(/aztec\/oxide\/[a-z-]+/g)).toEqual(expect.arrayContaining(['aztec/oxide/journal']));
+    expect(fs.readFileSync('hooks/useSystemSignOut.ts', 'utf8')).not.toMatch(/aztec\/oxide\/(?!journal)/);
     // The harness exists only in test builds (NEXT_PUBLIC_E2E_HARNESS=1), and has no way to send.
     expect(fs.readFileSync('components/chat/surface/ChatSurface.tsx', 'utf8')).toMatch(/const OxideHarness = E2E \? dynamic\(/);
     for (const f of ['components/chat/e2e/OxideHarness.tsx', 'lib/aztec/oxide/zero-payment.ts']) expect(fs.readFileSync(f, 'utf8')).not.toMatch(/\.(submit|sendTx|send)\(/);

@@ -13,7 +13,7 @@
  *   - the approval is for the exact amount, never unlimited;
  *   - the Ethereum hash is written down as soon as there is one, and no other deposit starts while one is open.
  *
- * Ledger Chat cannot take money out of Oxide to Ethereum yet. MAX_DEPOSIT keeps this small until it can.
+ * The way back is withdraw.ts. MAX_DEPOSIT keeps this small until someone outside has reviewed both.
  */
 import type { OxideAsset, OxidePins } from './pins';
 
@@ -74,6 +74,7 @@ export const DEPOSIT_MESSAGES = {
   simulate: 'Ethereum would refuse this deposit. Your DAI is still in your Ethereum wallet.',
   record: 'This device could not record the deposit, so it was not made. Your DAI is still in your Ethereum wallet.',
   open: 'A deposit is still on its way. Wait until it arrives before making another.',
+  unsure: 'Your Ethereum wallet did not say whether it sent the deposit. Do not make another one yet: look at your Ethereum wallet, and if it was sent it appears here.',
   reverted: 'Ethereum refused the deposit. Your DAI is still in your Ethereum wallet.',
   unconfirmed: 'The deposit was sent, and Ethereum has not confirmed it yet. Do not make another one: it is looked up here.',
 } as const;
@@ -219,8 +220,13 @@ export interface DepositContext {
 const STARTED_MS = 15 * 60_000;
 /** A deposit that Ethereum has not mined in a day, and whose event is nowhere, is given up. If it appears, it is found. */
 export const SENT_MS = 24 * 3_600_000;
+/** A server a little behind may not show a new deposit yet: only after this is a missing one taken as undone. */
+const UNDONE_MS = 10 * 60_000;
 export const isOpen = (e: DepositEntry, now = Date.now()) => e.state === 'sent' || e.state === 'mined' || (e.state === 'started' && now - e.updatedAt < STARTED_MS);
-const declined = (e: any): boolean => !!e && (e.code === 4001 || e.name === 'UserRejectedRequestError' || /user (rejected|denied)/i.test(String(e.shortMessage ?? e.message ?? '')) || declined(e.cause));
+export const declined = (e: any): boolean => !!e && (e.code === 4001 || e.name === 'UserRejectedRequestError' || /user (rejected|denied)/i.test(String(e.shortMessage ?? e.message ?? '')) || declined(e.cause));
+/** viem's errors for a transaction that was never broadcast. Any other error leaves it open: phones often lose the answer after sending. */
+const NEVER_SENT = new Set(['InsufficientFundsError', 'ExecutionRevertedError', 'EstimateGasExecutionError', 'IntrinsicGasTooLowError', 'IntrinsicGasTooHighError', 'FeeCapTooHighError', 'FeeCapTooLowError', 'TipAboveFeeCapError', 'ChainMismatchError', 'AccountNotFoundError', 'ChainDisconnectedError', 'UnauthorizedProviderError']);
+export const neverSent = (e: any): boolean => !!e && (NEVER_SENT.has(e.name) || neverSent(e.cause));
 const running = new Set<string>();
 
 /** One deposit, until Ethereum has confirmed it. What follows on Aztec is `storeDeposit`. */
@@ -312,6 +318,8 @@ async function run(ctx: DepositContext, amount: bigint): Promise<DepositEntry> {
   try {
     hash = await wallet.writeContract({ ...call, gas });
   } catch (e) {
+    // Without a clear no, the entry stays "started": it blocks another deposit for a while and is searched for on Ethereum.
+    if (!declined(e) && !neverSent(e)) throw new DepositError('unsure', e);
     store.put({ ...entry, state: 'failed', updatedAt: now() });
     throw new DepositError(declined(e) ? 'rejected' : 'simulate', e);
   }
@@ -356,6 +364,10 @@ export async function findDeposits(ctx: Pick<DepositContext, 'l1' | 'asset' | 'p
   const event = PORTAL_ABI.find((x) => x.type === 'event')!;
   const logs = await portalLogs(ctx.l1 as any, { address: ctx.asset.l1Portal, event, args: { recipientCommitment: commitments }, fromBlock: DEPOSITS_FROM_BLOCK });
   const known = ctx.store.list();
+  // Ethereum can undo its last blocks. A deposit recorded from a block that is gone comes back with another place in the
+  // queue, so its record is matched again instead of waiting for ever for a message that does not exist.
+  const onChain = new Set(logs.map((l) => BigInt(l.args?.key ?? 0)));
+  const undone = (e: DepositEntry) => e.state === 'mined' && !onChain.has(BigInt(e.messageHash!)) && (ctx.now ?? Date.now)() - e.updatedAt > UNDONE_MS;
   let found = 0;
   for (const log of logs) {
     const a = log.args ?? {};
@@ -366,11 +378,15 @@ export async function findDeposits(ctx: Pick<DepositContext, 'l1' | 'asset' | 'p
     const hash = await depositMessageHash(ctx.asset, ctx.pins, { salt: new Fr(ctx.salts[index]), recipient: ctx.me, amount, leafIndex });
     if (hash.toBigInt() !== BigInt(a.key)) continue;
     if (known.some((e) => e.messageHash && BigInt(e.messageHash) === BigInt(a.key))) continue;
-    const open = known.find((e) => (e.state === 'sent' || e.state === 'started' || e.state === 'failed') && !e.messageHash && (same(e.l1TxHash, log.transactionHash) || (e.index === index && BigInt(e.amount) === amount)));
+    const open = known.find((e) => (((e.state === 'sent' || e.state === 'started' || e.state === 'failed') && !e.messageHash) || undone(e)) && (same(e.l1TxHash, log.transactionHash) || (e.index === index && BigInt(e.amount) === amount)));
     const entry: DepositEntry = { id: open?.id ?? `oxd-${leafIndex}`, index, amount: amount.toString(), state: 'mined', l1TxHash: log.transactionHash, leafIndex: leafIndex.toString(), messageHash: String(a.key), updatedAt: (ctx.now ?? Date.now)() };
     ctx.store.put(entry);
     if (open) known.splice(known.indexOf(open), 1);
     found++;
+  }
+  for (const e of known.filter(undone)) {
+    const { leafIndex: _gone, messageHash: _too, ...rest } = e;
+    ctx.store.put({ ...rest, state: 'sent', updatedAt: (ctx.now ?? Date.now)() });
   }
   return found;
 }

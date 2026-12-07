@@ -6,7 +6,7 @@ name: Oxide live check
 on:
   workflow_dispatch:
   schedule:
-    - cron: '41 5 * * 2'
+    - cron: '41 5 * * *' # every day: Oxide can change its enclaves or close its bridge without telling us
   push:
     branches: ['claude/**']
     paths:

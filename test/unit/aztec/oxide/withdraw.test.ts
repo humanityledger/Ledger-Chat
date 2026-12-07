@@ -148,7 +148,7 @@ describe('the last step', () => {
     const stops: [Parameters<typeof setup>[0], keyof typeof EXIT_MESSAGES, number][] = [
       [{ chainId: 10 }, 'chain', 0], [{ paid: [true] }, 'paid', 0], [{ status: 'checkpointed', paid: [false] }, 'waiting', 0],
       [{ simulate: () => { throw new Error('revert'); }, paid: [false] }, 'simulate', 0], [{ simulate: () => { throw new Error('revert'); }, paid: [false, false, true] }, 'paid', 0],
-      [{ eth: 1n }, 'eth', 0], [{ write: () => { throw Object.assign(new Error('no'), { code: 4001 }); } }, 'rejected', 1],
+      [{ eth: 1n }, 'eth', 0], [{ write: () => { throw Object.assign(new Error('no'), { code: 4001 }); } }, 'rejected', 1], [{ write: () => { throw new Error('connection closed'); } }, 'unsure', 1],
       [{ receipt: { status: 'reverted' }, paid: [false] }, 'reverted', 1],
     ];
     for (const [o, reason, sends] of stops) {

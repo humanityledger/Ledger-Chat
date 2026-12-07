@@ -20,7 +20,7 @@
 import { sha256 } from '@noble/hashes/sha2';
 import { encodeAbiParameters, recoverAddress } from 'viem';
 import { bytesToHex, concatBytes, hexToBytes } from './bytes';
-import { same, type DepositL1, type DepositWallet } from './deposit';
+import { declined, neverSent, same, type DepositL1, type DepositWallet } from './deposit';
 import { EnclaveError, enclaveCall, type Fleet, type PinnedEnclave } from './enclave';
 import { enclaveSignatureValid } from './operation';
 import type { OxideAsset, OxidePins } from './pins';
@@ -76,6 +76,7 @@ export const EXIT_MESSAGES = {
   eth: 'Your Ethereum wallet needs a little more ETH for the gas. Your withdrawal is waiting.',
   rejected: 'You declined it in your Ethereum wallet. Your withdrawal is waiting.',
   reverted: 'Ethereum did not accept the last step. Your withdrawal is still waiting: try again later.',
+  unsure: 'Your Ethereum wallet did not say whether it sent the last step. Wait a few minutes and refresh: it can only be paid once.',
   unconfirmed: 'The last step was sent, and Ethereum has not confirmed it yet. Wait before trying again.',
 } as const;
 
@@ -264,8 +265,6 @@ export async function finishExit(ctx: FinishContext, exit: OxideExit): Promise<H
   }
 }
 
-const declined = (e: any): boolean => !!e && (e.code === 4001 || e.name === 'UserRejectedRequestError' || /user (rejected|denied)/i.test(String(e.shortMessage ?? e.message ?? '')) || declined(e.cause));
-
 async function finish(ctx: FinishContext, exit: OxideExit): Promise<Hex> {
   const { l1, wallet, asset, pins } = ctx;
   const step = ctx.onStep ?? (() => {});
@@ -304,7 +303,7 @@ async function finish(ctx: FinishContext, exit: OxideExit): Promise<Hex> {
   try {
     hash = await wallet.writeContract({ ...call, gas });
   } catch (e) {
-    throw new ExitError(declined(e) ? 'rejected' : 'simulate', e);
+    throw new ExitError(declined(e) ? 'rejected' : neverSent(e) ? 'simulate' : 'unsure', e);
   }
   step('paying', hash);
   let receipt: any;

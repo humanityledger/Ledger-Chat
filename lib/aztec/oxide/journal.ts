@@ -35,6 +35,8 @@ export interface JournalEntry {
   txHash?: string;
   /** When "sending" was written: the expiry counts from here, whatever is updated later. */
   committedAt?: number;
+  /** Aztec has proved its block on Ethereum. Until then a block can still be undone, so a mined payment is looked up again. */
+  final?: true;
   error?: string;
   updatedAt: number;
 }
@@ -81,7 +83,7 @@ function wellFormed(e: unknown, id: string): e is JournalEntry {
 
 /** localStorage-backed journal, one key per wallet account. Throws JournalError when it is corrupt. */
 export function storageJournal(storage: Pick<Storage, 'getItem' | 'setItem'>, account: string): JournalStore {
-  const key = `hl.oxide.journal.${account.toLowerCase()}`;
+  const key = `${JOURNAL_PREFIX}${account.toLowerCase()}`;
   const read = (): Map<string, unknown> => {
     let v: unknown;
     try {
@@ -112,6 +114,28 @@ export function storageJournal(storage: Pick<Storage, 'getItem' | 'setItem'>, ac
       return e;
     })),
   };
+}
+
+export const JOURNAL_PREFIX = 'hl.oxide.journal.';
+
+/**
+ * What sign-out leaves of a journal: only payments still on their way, and of those only the public hash and the times.
+ * Without it, signing in again would forget them and allow the same payment twice. Who was paid, how much, and everything
+ * already settled is deleted. Null: delete the whole record.
+ */
+export function pendingAfterSignOut(raw: string | null, now = Date.now()): string | null {
+  let all: [string, unknown][];
+  try {
+    all = Object.entries(JSON.parse(raw ?? '{}') ?? {});
+  } catch {
+    return null;
+  }
+  const kept = all.flatMap(([id, e]) =>
+    wellFormed(e, id) && isCommitted(e) && e.state !== 'mined' && now - (e.committedAt ?? e.updatedAt) <= TX_LIFETIME_MS
+      ? [[id, { id, state: e.state, parts: [], txHash: e.txHash, committedAt: e.committedAt ?? e.updatedAt, updatedAt: e.updatedAt }] as const]
+      : [],
+  );
+  return kept.length ? JSON.stringify(Object.fromEntries(kept)) : null;
 }
 
 /** An entry that must not run again: only its hash may be looked up. */
