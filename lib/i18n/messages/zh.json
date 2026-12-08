@@ -6043,5 +6043,15 @@
  "A deposit is still on its way. Wait until it arrives before making another.": "仍有一笔存款在途中。请等它到达后再存。",
  "Ethereum refused the deposit. Your DAI is still in your Ethereum wallet.": "以太坊拒绝了该存款。你的 DAI 仍在以太坊钱包中。",
  "The deposit was sent, and Ethereum has not confirmed it yet. Do not make another one: it is looked up here.": "存款已发送，以太坊尚未确认。请不要重复存入：这里会查询其状态。",
- "Your earlier deposits could not be looked up on Ethereum, which is also how a deposit is found again. Nothing was moved.": "无法在以太坊上查询你之前的存款，而这也是找回存款的方式。没有移动任何资金。"
+ "Your earlier deposits could not be looked up on Ethereum, which is also how a deposit is found again. Nothing was moved.": "无法在以太坊上查询你之前的存款，而这也是找回存款的方式。没有移动任何资金。",
+ "Create a passkey on this device": "在此设备上创建通行密钥",
+ "Your account is already open on another phone or computer? Show its code in Settings → Linked devices, scan it here and confirm there. Same account, same balances.": "你的账户已在另一部手机或电脑上打开？在那里的 设置 → 已关联设备 中显示代码，在这里扫描，然后在那里确认。同一个账户，同样的余额。",
+ "Point your phone camera at it, or open ledgerchat.org/connect on the phone and tap \"Create a passkey on this device\".": "用手机相机对准它，或在手机上打开 ledgerchat.org/connect 并点按“在此设备上创建通行密钥”。",
+ "Use Ledger Chat on another phone": "在另一部手机上使用 Ledger Chat",
+ "Only scan it with your own phone. Nothing leaves this phone until you check the pairing code and confirm with your passkey, and Ledger Chat never sees your key.": "只用你自己的手机扫描。在你核对配对码并用通行密钥确认之前，任何内容都不会离开这部手机，Ledger Chat 也永远看不到你的密钥。",
+ "Scan the code from your other device": "扫描你另一台设备上的代码",
+ "On your other phone or computer: Settings → Linked devices → Show the code.": "在你的另一部手机或电脑上：设置 → 已关联设备 → 显示代码。",
+ "You scanned the code from your other device. Create a passkey here with Face ID, then confirm once on that device. Same account, same address, same balances.": "你已扫描另一台设备上的代码。请在这里用 Face ID 创建通行密钥，然后在那台设备上确认一次。同一个账户、同一个地址、同样的余额。",
+ "Your other device now shows a request. Check that it shows this code, then confirm with your passkey there.": "你的另一台设备现在显示一个请求。确认它显示的是这个代码，然后在那里用通行密钥确认。",
+ "This device gets its own passkey. It opens the same account, verified with ZKPassport, and keeps working when your other device is off.": "此设备将拥有自己的通行密钥。它打开同一个经 ZKPassport 验证的账户，另一台设备关机时也能继续使用。"
 }

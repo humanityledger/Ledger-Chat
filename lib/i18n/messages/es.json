@@ -6043,5 +6043,15 @@
  "A deposit is still on its way. Wait until it arrives before making another.": "Aún hay un depósito en camino. Espera a que llegue antes de hacer otro.",
  "Ethereum refused the deposit. Your DAI is still in your Ethereum wallet.": "Ethereum ha rechazado el depósito. Tus DAI siguen en tu wallet de Ethereum.",
  "The deposit was sent, and Ethereum has not confirmed it yet. Do not make another one: it is looked up here.": "El depósito se ha enviado y Ethereum aún no lo ha confirmado. No hagas otro: se consulta aquí.",
- "Your earlier deposits could not be looked up on Ethereum, which is also how a deposit is found again. Nothing was moved.": "No se han podido buscar tus depósitos anteriores en Ethereum, que es también como se recupera un depósito. No se ha movido nada."
+ "Your earlier deposits could not be looked up on Ethereum, which is also how a deposit is found again. Nothing was moved.": "No se han podido buscar tus depósitos anteriores en Ethereum, que es también como se recupera un depósito. No se ha movido nada.",
+ "Create a passkey on this device": "Crear una passkey en este dispositivo",
+ "Your account is already open on another phone or computer? Show its code in Settings → Linked devices, scan it here and confirm there. Same account, same balances.": "¿Tu cuenta ya está abierta en otro móvil u ordenador? Muestra su código en Ajustes → Dispositivos vinculados, escanéalo aquí y confirma allí. Misma cuenta, mismos saldos.",
+ "Point your phone camera at it, or open ledgerchat.org/connect on the phone and tap \"Create a passkey on this device\".": "Apunta con la cámara del móvil, o abre ledgerchat.org/connect en el móvil y toca \"Crear una passkey en este dispositivo\".",
+ "Use Ledger Chat on another phone": "Usa Ledger Chat en otro móvil",
+ "Only scan it with your own phone. Nothing leaves this phone until you check the pairing code and confirm with your passkey, and Ledger Chat never sees your key.": "Escanéalo solo con tu propio móvil. Nada sale de este móvil hasta que compruebes el código de emparejamiento y confirmes con tu passkey, y Ledger Chat nunca ve tu clave.",
+ "Scan the code from your other device": "Escanear el código de tu otro dispositivo",
+ "On your other phone or computer: Settings → Linked devices → Show the code.": "En tu otro móvil u ordenador: Ajustes → Dispositivos vinculados → Mostrar el código.",
+ "You scanned the code from your other device. Create a passkey here with Face ID, then confirm once on that device. Same account, same address, same balances.": "Has escaneado el código de tu otro dispositivo. Crea aquí una passkey con Face ID y confirma una vez en ese dispositivo. Misma cuenta, misma dirección, mismos saldos.",
+ "Your other device now shows a request. Check that it shows this code, then confirm with your passkey there.": "Tu otro dispositivo muestra ahora una solicitud. Comprueba que aparece este código y confirma allí con tu passkey.",
+ "This device gets its own passkey. It opens the same account, verified with ZKPassport, and keeps working when your other device is off.": "Este dispositivo tendrá su propia passkey. Abre la misma cuenta, verificada con ZKPassport, y sigue funcionando con tu otro dispositivo apagado."
 }

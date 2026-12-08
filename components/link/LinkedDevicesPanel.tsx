@@ -10,6 +10,8 @@
  * No wallet anywhere: the computer asks the phone, with Face ID, for the signatures it needs.
  * On the computer that holds the account (its own passkey): "Use Ledger Chat on your phone", a code the
  * phone scans to open the same account with its own passkey (components/link/PhoneLinkQr.tsx).
+ * On a phone that holds the account (8 Dec 2026): the same code, for another phone, so a person moving from
+ * an old phone adds the new one ("Create a passkey on this device" on /connect) without a computer.
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -120,7 +122,11 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
             <span>{t('The computer opens this same account, verified with ZKPassport. Your keys stay on this phone, which approves with Face ID.')}</span>
           </p>
         </section>
-      ) : (
+      ) : null}
+      {primary && isPhone && isPasskeySession(address ?? null) ? (
+        <div className="mt-4"><PhoneLinkQr onPhone /></div>
+      ) : null}
+      {holdsHere || primary ? null : (
         <section className="rounded-[24px] border border-[#eceef2] bg-[#f6f7f9] p-5">
           <p className="text-[16px] font-semibold text-[#0b0d12]">{t('This computer is linked to your phone')}</p>
           <p className="mt-1 text-[14px] leading-[1.5] text-[#4a505c]">{t('Your account and its keys live on your phone. When this computer needs a signature, your phone asks you for Face ID.')}</p>

@@ -236,7 +236,7 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
           <span className={s.badge} aria-hidden="true">{invite ? <Smartphone size={28} strokeWidth={1.9} /> : <KeyRound size={28} strokeWidth={1.9} />}</span>
           <h2 className={s.cardTitle}>{invite ? t('Open your account on this phone') : t('Your passkey is on another device')}</h2>
           <p className={s.muted}>{invite
-            ? t('You scanned the code from your computer. Create a passkey on this phone with Face ID, then confirm once on your computer. Same account, same address, same balances.')
+            ? t('You scanned the code from your other device. Create a passkey here with Face ID, then confirm once on that device. Same account, same address, same balances.')
             : t('Your identity is confirmed, but the passkey that opens your account was created on another device, such as your computer. Create a passkey on this device with Face ID, then confirm it once on that device. Your account, address and balances stay the same.')}</p>
           <button type="button" className={s.primary} disabled={busy} onClick={() => void create()}>
             <Fingerprint size={17} strokeWidth={1.9} aria-hidden="true" />{t('Create a passkey with Face ID')}
@@ -260,9 +260,9 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
       ) : phase.k === 'waiting' ? (
         <>
           <span className={s.badge} aria-hidden="true"><Laptop size={28} strokeWidth={1.9} /></span>
-          <h2 className={s.cardTitle}>{invite ? t('Confirm on your computer') : t('Confirm on your other device')}</h2>
+          <h2 className={s.cardTitle}>{t('Confirm on your other device')}</h2>
           <p className={s.muted}>{invite
-            ? t('Your computer now shows a request. Check that it shows this code, then confirm with your passkey there.')
+            ? t('Your other device now shows a request. Check that it shows this code, then confirm with your passkey there.')
             : t('On the device where you created your passkey (your computer, say), open ledgerchat.org and sign in. A request appears there: check that it shows this code, then confirm with that device\'s passkey.')}</p>
           <div style={codeStyle} aria-label={t('Pairing code')}>{phase.code}</div>
           <p className={s.muted}><span className={s.spinner} aria-hidden="true" style={{ width: 12, height: 12, verticalAlign: '-1px', marginRight: 8, display: 'inline-block' }} />{t('Waiting for your other device… {minutes} min left', { minutes: Math.max(1, Math.ceil((phase.until - now) / 60_000)) })}</p>

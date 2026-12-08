@@ -12,6 +12,10 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 08-Dic-A (Claude, operator's request): "Create a passkey on this device" under ZKPassport on /connect | claude/connect-add-device-passkey
+  - A person whose account is open on an old phone could not get a passkey on a new one without a computer: the invite code (Settings → Linked devices) was only shown on computers, and /connect offered the scanner only lower down, as "Scan the code from your computer".
+  - Now: the option sits right under the ZKPassport step on every device and opens the same scanner and invite flow (AddThisDevice, invite mode). A phone that holds the account with its passkey also shows the code (PhoneLinkQr onPhone). No server change: /api/auth/device-key/invite never checked the device type. Texts in es, ru, de, zh (machine translations, no native review).
+  - Evidence: syntax check of the changed files with tsc 7 (no node_modules in the agent's Linux checkout); the new assertions in test/unit/g8/g8-device-key.test.ts checked by hand against the code. Not run: Vitest, scoped tsc with types, a real phone-to-phone pairing.
 - [~] SESSION 07-Dic-I (Claude, operator's request): the full Oxide cycle, recorded | claude/oxide-full-cycle
   - The operator withdrew 0.2 DAI from the private wallet: Aztec block 82,366, paid on Ethereum in block 26,580,071 (0.1 received, 0.1 Oxide's fee). #465, #466 and #467 merged. Public text on /docs/bn254 updated; final post in docs/outreach/2026-12-07-bn254/x-post-full-cycle.md, not published by the agent.
 - [~] SESSION 07-Dic-H (Claude, operator's request): the first real Oxide payment, recorded | claude/oxide-first-operation
