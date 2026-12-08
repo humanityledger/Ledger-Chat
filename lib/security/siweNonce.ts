@@ -13,6 +13,7 @@
  */
 
 import { createHmac, timingSafeEqual } from 'crypto';
+import { backupSiteOpen, isBackupHost } from '../auth/site-domains';
 
 function key(): Buffer {
   const secret = process.env.JWT_SECRET;
@@ -100,6 +101,9 @@ export function resolveSiweDomainForVerification(messageDomain: string, hostHead
   if (cleanMsg === cleanExpected || KNOWN_VALID_DOMAINS.has(cleanMsg)) {
     return rawMsgDomain; // Use message's exact representation (with/without port) so siwe validation matches
   }
+
+  // The second domain, only while the operator has opened the app on it (lib/auth/site-domains.ts).
+  if (backupSiteOpen() && isBackupHost(cleanMsg)) return rawMsgDomain;
 
   // Development fallback for localhost / 127.0.0.1
   if (process.env.NODE_ENV !== 'production') {

@@ -94,6 +94,8 @@ export interface ConnectViewProps {
   chatFirst?: boolean;
   /** Safari made the passkey and needs one more tap to open it. */
   secondTouch?: boolean;
+  /** This page is on the second domain (lib/auth/site-domains.ts): the backup passkey opens the account, no document. */
+  backupSite?: boolean;
   /** G8 HumanGate card (NEXT_PUBLIC_HUMAN_GATE), shown in place of the choices until it passes. */
   humanGate?: React.ReactNode;
   /** The ZKPassport step, shown in /connect for a signed-in account that has not verified (29 Nov 2026). */
@@ -333,6 +335,11 @@ function Choose(p: ConnectViewProps) {
               </div>
               <div className={s.divider}>{t("or")}</div>
             </>
+          ) : null}
+          {p.backupSite ? (
+            <div className={s.options}>
+              <Option icon={KeyRound} name={t("Open my account with its backup passkey")} hint={t("The one you created in Settings → Linked devices on ledgerchat.org. Same account, same balances.")} onClick={() => p.onPasskey?.('signin')} disabled={p.passkeyBusy} />
+            </div>
           ) : null}
           {p.verifyPanel}
           {p.onAddDevice ? (

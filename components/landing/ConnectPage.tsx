@@ -48,6 +48,7 @@ import { personhoodVerifyUrl } from "@/lib/personhood/config";
 import PersonhoodVerify from "@/components/connect/PersonhoodVerify";
 import { ethereumAccessOpen } from "@/lib/access/ethereum-wallet";
 import { chatWithoutDocument, documentNeededFor } from "@/lib/access/chat-without-document";
+import { isBackupHost } from "@/lib/auth/site-domains";
 import { AddThisDevice } from "@/components/connect/AddThisDevice";
 import { PhoneLinkScreen } from "@/components/link/PhoneLinkScreen";
 import { inviteFrom } from "@/lib/g8/deviceKey";
@@ -1213,6 +1214,7 @@ export default function ConnectPage() {
         passkeyBusy={passkeyBusy}
         chatFirst={chatWithoutDocument()}
         secondTouch={secondTouch}
+        backupSite={typeof window !== "undefined" && isBackupHost(window.location.hostname)}
         humanGate={<HumanGateCard onPassed={() => setGatePassed(true)} />}
         verifyPanel={<PersonhoodVerify
           embedded
