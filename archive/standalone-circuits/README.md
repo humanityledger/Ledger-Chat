@@ -21,7 +21,7 @@ Path A of Aztec is how Ledger Chat moves value: aztec-nr contracts, state as not
 
 ## Known issues, and where the same concern lives now
 
-Retiring the circuits closes these findings as findings about code the product could reach. **It does not certify the aztec-nr contracts.** Those have their own internal review (`docs/zk/AZTEC_CONTRACTS_REVIEW.md`, AZ-01 to AZ-23) and have no external audit yet; one begins on 25 November 2026.
+Retiring the circuits closes these findings as findings about code the product could reach. **It does not certify the aztec-nr contracts.** Those have their own internal review (`docs/zk/AZTEC_CONTRACTS_REVIEW.md`, AZ-01 to AZ-23) and have no external audit yet.
 
 | ID | Severity | Issue in these circuits | In the aztec-nr contracts (`contracts/aztec/`) |
 |---|---|---|---|

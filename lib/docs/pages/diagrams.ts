@@ -463,7 +463,7 @@ export const diagramsPayments: DocPage = {
     {
       t: "hint",
       tone: "warning",
-      text: "Private payments run on Aztec Alpha with a cap per payment, in cUSDC for members of a closed beta. The contracts have had an internal security review; an external audit began on 25 November 2026 and its report is not yet published.",
+      text: "Private payments run on Aztec Alpha with a cap per payment, in cUSDC for members of a closed beta. The contracts have had an internal security review, not an external audit.",
     },
     { t: "h2", text: "From a wallet you connect", id: "public" },
     d(`sequenceDiagram

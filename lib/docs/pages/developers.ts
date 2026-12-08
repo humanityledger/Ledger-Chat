@@ -26,7 +26,7 @@ export const developers: DocPage = {
     {
       t: "status",
       items: [
-        { label: "External audit", state: "development", text: "Begins on 25 November 2026. No report yet." },
+        { label: "External audit", state: "unavailable", text: "None yet, and no auditor is engaged." },
         { label: "Penetration test", state: "unavailable", text: "Not carried out yet." },
         { label: "Direct messages", state: "available", text: "XMTP with MLS, encrypted in the browser." },
         { label: "Fallback relay", state: "partial", text: "Stores readable messages when XMTP delivery fails. Labelled in the interface." },

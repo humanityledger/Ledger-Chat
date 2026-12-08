@@ -80,7 +80,7 @@ Ledger Chat, where it stands:
 ✓ encrypted messages (XMTP, MLS)
 ✓ private payments in a closed cUSDC beta on Aztec Alpha
 ✓ proofs made in the browser
-… external audit began 25 Nov, report pending
+… no external audit yet
 … escrow and streams on testnet only
 
 https://github.com/humanityledger/humanity-ledger

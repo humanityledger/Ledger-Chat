@@ -104,7 +104,7 @@ credential links to `/docs/bn254`, and the re-verification designed in `docs/PER
 
 ## What must be true before we present it
 
-- External audit report published (began 25 November 2026).
+- External audit report published (not started; no auditor is engaged).
 - Phase A run end to end on the test network, with numbers: proving time on an iPhone and a mid-range
   Android, transaction fee, root publication cost.
 - Privacy policy describing ZKPassport processing (done 4 Dec 2026 in `lib/docs/pages/legal.ts`,

@@ -2,7 +2,7 @@
 
 Start at [`START_HERE.md`](START_HERE.md) for the current state, the scope by priority and the known issues.
 
-**An external audit begins on 25 November 2026; none has been completed.** `deployments/aztec-mainnet.json` keeps `"audit": null` until a report exists. This file lists what a reviewer receives. It is a preparation, not a claim. D-4 and D-5 are deliverables proposed in `docs/NLNET_DRAFT.md`: the proposal was submitted on 14 November 2026 and is under review; nothing has been awarded.
+**No external audit or external review of Ledger Chat exists, and no auditor is engaged (8 December 2026).** `deployments/aztec-mainnet.json` keeps `"audit": null` until a report exists. This file lists what a reviewer receives. It is a preparation, not a claim. D-4 and D-5 are deliverables proposed in `docs/NLNET_DRAFT.md`: the proposal was submitted on 14 November 2026 and is under review; nothing has been awarded.
 
 ## Scope proposed
 

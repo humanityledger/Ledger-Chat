@@ -58,7 +58,7 @@ The date, the breaking changes, and whether there will be a migration period for
 
 ## 6. Auditors and programmes
 
-Introductions to auditors with aztec-nr experience, and any grant or review programme for ecosystem apps. Our external audit began on 25 November 2026; there is no report yet.
+We have no external audit and no auditor engaged. We ask for an introduction to auditors with aztec-nr experience, and whether there is a grant or review programme for ecosystem apps. The scope, artifacts, tests and known issues are ready in `docs/audit/EXTERNAL_REVIEW_PACKAGE.md`.
 
 ## 7. A joint testnet run of the credential
 

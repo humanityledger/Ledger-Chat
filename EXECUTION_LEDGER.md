@@ -12,6 +12,11 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 08-Dic-C (Claude, operator's request): the claim that an external audit had begun is withdrawn everywhere an agent may edit | claude/audit-truth-pass
+  - The operator confirmed on 8 Dec 2026 that the project still needs an external audit. README, SECURITY, /docs in five languages, /api/security/integrity, reviewer docs, launch drafts and both launch pictures now say there is none and no auditor is engaged. `audit` stays null.
+  - Guard: scripts/check-forbidden-copy.mjs refuses the claim and now also reads SECURITY.md, audits/README.md, launch/ and the picture sources. social-preview.png has an editable source.
+  - Not applied (OD-8): two sentences in lib/docs/pages/legal.ts, proposed in docs/legal/PROPOSAL_2026-12-08_AUDIT.md. Draft for the forum: docs/aztec-listing/FORUM_UPDATE.md.
+  - Evidence: check-forbidden-copy passes, and fails on the old text (24 findings). Vitest, tsc and build: see the pull request's CI. es, ru, de, zh are machine translations.
 - [~] SESSION 08-Dic-B (Claude, operator's request): the Ethereum wallet access opens the whole app, without the verified seal | claude/ethereum-wallet-full-access
   - Until ETHEREUM_ACCESS_UNTIL (31 Dec 2026) the middleware does not ask for the ZKPassport pass (`personhoodEnforced()` in lib/personhood/config.ts); after the sign-in the account goes where everyone goes, not to /wallet; usernames are open to it too. The gold tick still comes only from a PersonhoodBinding. The server cannot tell a wallet from a passkey account, so this holds for every unverified account.
   - Unchanged: cUSDC beta and caps, country rules, adding a device and linking a computer (still verified only). After the date everything closes by itself; unverified @usernames can be freed with scripts/release-unverified-usernames.mjs.

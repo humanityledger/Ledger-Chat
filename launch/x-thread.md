@@ -72,7 +72,7 @@ The contracts compile and run their tests in CI with the official toolchain.
 What it is not, yet:
 
 • a closed beta: ≤100 invited members, cUSDC, capped per payment
-• external audit began 25 Nov, no report yet
+• no external audit yet
 • every payment recorded so far was between accounts we run
 • not affiliated with Aztec Labs or XMTP Labs
 ```

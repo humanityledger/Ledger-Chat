@@ -9,8 +9,8 @@
  * Two groups:
  * - CLAIMS: phrases that state something false about the project (audits,
  *   production circuits, own MLS, quantum resistance, "100% real"). Searched,
- *   case-insensitive, in components/, app/, lib/ (TS/TSX), README.md and docs/
- *   (Markdown), except docs/zk/ (the plan quotes these claims to correct them),
+ *   case-insensitive, in components/, app/, lib/ (TS/TSX), README.md, SECURITY.md,
+ *   audits/README.md, docs/, launch/ (Markdown) and assets/launch/ (image sources), except docs/zk/ (the plan quotes these claims to correct them),
  *   docs/inventory/ and archived folders. Comment lines in code are skipped:
  *   they are not user-facing.
  * - BRAND_WORDS: retired product words, searched as quoted strings in
@@ -34,6 +34,12 @@ const CLAIMS = [
   /audited circuits/i,
   /audited on aztec/i,
   /contratos (l1 )?(propios )?auditados/i,
+  // No external audit has started (deployments/aztec-mainnet.json, audit: null; corrected on 8 Dec 2026).
+  // Remove these only in the pull request that records a signed engagement with a named auditor.
+  /\b(external |independent )?(audit|review)\b[^.\n]{0,30}\b(began|begins|started|starts)\b (on )?\d/i,
+  /\baudit (is )?(underway|under way|in progress)\b/i,
+  /auditor[ií]a (externa )?en curso/i,
+  /auditor[ií]a externa[^.\n]{0,30}\b(comenz[oó]|empez[oó]|empieza)/i,
   /closes? (the )?proving gap/i,
   /closing gap vs nyx/i,
   /superiority over nyx|superioridad (frente a|sobre) nyx/i,
@@ -59,6 +65,14 @@ const BRAND_WORDS = ['Legendary', 'Dark Forest', 'Quantum Onboarding', 'Syndicat
 
 const SKIP_DIRS = new Set(['node_modules', '.next', '.git', '_to_delete', 'archive', 'legacy', 'inventory']);
 const root = process.cwd();
+
+/**
+ * Binding legal text is changed only by Stefan with counsel (CLAUDE.md, OD-8). These files still say that a
+ * review began on 25 November 2026; the correction is proposed in docs/legal/PROPOSAL_2026-12-08_AUDIT.md.
+ * Remove the exception when it is applied.
+ */
+const AUDIT_START_PENDING_COUNSEL = new Set(['lib/docs/pages/legal.ts', 'docs/LEGAL_PROPOSAL_2026-11-29.md', 'docs/LEGAL_REVIEW_25NOV.md', 'docs/legal/PROPOSAL_2026-12-08_AUDIT.md']);
+const isAuditStart = (re) => /began\|begins|empez/.test(re.source);
 
 function walk(dir, exts, files = []) {
   if (!existsSync(dir)) return files;
@@ -93,13 +107,19 @@ function scanClaims(file) {
     // The retraction register quotes withdrawn claims on purpose.
     if (/\bRETRACTED\b/.test(line)) return;
     for (const re of CLAIMS) {
+      if (isAuditStart(re) && AUDIT_START_PENDING_COUNSEL.has(rel)) continue;
       if (re.test(line)) findings.push(`${rel}:${i + 1}  claim ${re}  ${line.trim().slice(0, 120)}`);
     }
   });
 }
 
 const codeFiles = ['components', 'app', 'lib'].flatMap((d) => walk(join(root, d), ['.ts', '.tsx']));
-const docFiles = [join(root, 'README.md'), ...walk(join(root, 'docs'), ['.md'])].filter(existsSync);
+const docFiles = [
+  ...['README.md', 'SECURITY.md', 'audits/README.md'].map((f) => join(root, f)),
+  ...walk(join(root, 'docs'), ['.md']),
+  ...walk(join(root, 'launch'), ['.md']),
+  ...walk(join(root, 'assets', 'launch'), ['.md', '.svg', '.html']),
+].filter(existsSync);
 for (const f of [...codeFiles, ...docFiles]) scanClaims(f);
 
 for (const f of ['components', 'app'].flatMap((d) => walk(join(root, d), ['.ts', '.tsx']))) {

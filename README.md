@@ -17,7 +17,7 @@ Messages travel over XMTP (MLS, RFC 9420). Payments are proved on your device an
 </div>
 
 > [!IMPORTANT]
-> **Status on 26 November 2026.** Private payments run only in a **closed technical beta** on Aztec Alpha: at most 100 invited members, in cUSDC, with a cap per payment and never more than 100 cUSDC, until 23 February 2027. An **external audit began on 25 November 2026; there is no report yet**, so nothing here is externally audited. Aztec Alpha carries real value and is early software. Humanity Ledger is not affiliated with, endorsed by or audited by Aztec Labs, the Aztec Foundation, XMTP Labs or human.tech.
+> **Status on 8 December 2026.** Private payments run only in a **closed technical beta** on Aztec Alpha: at most 100 invited members, in cUSDC, with a cap per payment and never more than 100 cUSDC, until 23 February 2027. **There is no external audit, and no auditor is engaged**, so nothing here is externally audited. Aztec Alpha carries real value and is early software. Humanity Ledger is not affiliated with, endorsed by or audited by Aztec Labs, the Aztec Foundation, XMTP Labs or human.tech.
 
 ## Why it matters
 
@@ -90,7 +90,7 @@ The aztec-nr contracts compile and run their TXE tests in CI with the official A
 | Voice and video calls, encrypted attachments | Live |
 | Escrow and payment streams (aztec-nr) | Testnet only; refused on Alpha until an audit exists |
 | Ethereum portal and receiver addresses | Written and tested in CI; deployed nowhere |
-| External audit | Began 25 Nov 2026; no report yet |
+| External audit | None yet; no auditor is engaged |
 
 Full table with evidence: [`docs/EVALUATION_DOSSIER.md` §1](docs/EVALUATION_DOSSIER.md#1-status-as-of-25-november-2026). Daily changes: [`docs/STATUS.md`](docs/STATUS.md).
 

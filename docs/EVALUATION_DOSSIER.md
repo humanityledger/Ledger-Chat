@@ -4,7 +4,7 @@
 
 End-to-end encrypted messaging over XMTP (MLS, RFC 9420), with private payments on Aztec, in one conversation. Built by Humanity Ledger.
 
-`Early access · closed cUSDC beta on Aztec Alpha, capped per payment · external audit begins 25 November 2026, no report yet · status as of 25 November 2026`
+`Early access · closed cUSDC beta on Aztec Alpha, capped per payment · no external audit yet · status as of 25 November 2026`
 
 <p align="center">
   <img src="../docs/readme/first-payment-record.jpg" width="900" alt="The first private payment from Ledger Chat on Aztec Alpha: L2 block 29,012, HLC deployed in block 28,992, confirmed by preflight run 43583640304">
@@ -14,7 +14,7 @@ This file is an evaluation dossier. It is written so that an engineer can decide
 
 **Read this first.**
 
-* No external audit has been completed. An external audit begins on 25 November 2026; until its report is published (in full, linked from [`/docs/audits`](https://ledgerchat.org/docs/audits)), nothing here is externally audited. On Aztec Alpha, payments from the app are capped per payment.
+* There is no external audit, and no auditor is engaged. Until a report is published (in full, linked from [`/docs/audits`](https://ledgerchat.org/docs/audits)), nothing here is externally audited. On Aztec Alpha, payments from the app are capped per payment.
 * Aztec Alpha carries real value and is, in Aztec's own words as recorded in [`deployments/aztec-mainnet.json`](../deployments/aztec-mainnet.json), live but early, with critical bugs expected.
 * Every private payment on Alpha recorded in this repository went between accounts operated by the operator: four in HLC (14 November 2026) and the first in cUSDC between two beta member accounts (23 November 2026, L2 block 46420, [`docs/beta/FIRST_CUSDC_TRANSFER.md`](../docs/beta/FIRST_CUSDC_TRANSFER.md)). A payment between two different people is still R8.
 * Ledger Chat pays no network fees for anyone: each account pays its own, with Fee Juice it bridges or that a contact pays through a fee link. `/api/aztec/sponsor` answers 410. The account that pays a fee, and its Fee Juice balance, are public; the sender, recipient and amount of a private transfer are not.
@@ -82,7 +82,7 @@ This file is an evaluation dossier. It is written so that an engineer can decide
 | Privacy by default, backup, own node, limits | Client | Since 24 Nov 2026: notification previews hidden by default; encrypted chat history file (PBKDF2 600k, AES-256-GCM) bound to its wallet; your own Aztec node with the same identity checks and no relay; receive-only and per-payment limits checked in `wallet.send`; on-device CSV report and receipts | [`docs/roadmap/ALIGNMENT_100.md`](../docs/roadmap/ALIGNMENT_100.md), [`/docs/data-inventory`](../lib/docs/pages/security.ts) |
 | CI gate | GitHub Actions | Since 24 Nov 2026 the four required checks (TypeScript & Lint, Unit Tests (Vitest), Contract Tests (Hardhat), Foundry) run and pass on `main`: the lockfile gained `@alejoamiras/private-fee-juice`, so `npm ci` works; nineteen stale tests now check the code; a vault invariant allows tokens sent to it outside deposits. Merges need all four green | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), [`.github/workflows/system-core.yml`](../.github/workflows/system-core.yml) |
 | L1 contracts (Solidity) | None | Tests in CI only (Hardhat, including `HLPortal` and the receiver factory), not deployed | `npm run test:contracts` |
-| External audit | — | Begins 25 Nov 2026; no report yet. `audit` stays `null` until a report exists | `audit: null` in [`deployments/aztec-mainnet.json`](../deployments/aztec-mainnet.json) |
+| External audit | — | None yet; no auditor is engaged. `audit` stays `null` until a report exists | `audit: null` in [`deployments/aztec-mainnet.json`](../deployments/aztec-mainnet.json) |
 
 ---
 
@@ -475,7 +475,7 @@ The TXE counts are read from the log of the "Aztec contracts" run named in the t
 
 ## 12. Explicit non-claims
 
-1. **No external audit completed.** One begins on 25 November 2026; no report yet. Payments on Alpha are capped. No claim of audited security is made. The protocol fee contracts are not deployed, and are refused on Alpha until an audit exists.
+1. **No external audit.** No auditor is engaged. Payments on Alpha are capped. No claim of audited security is made. The protocol fee contracts are not deployed, and are refused on Alpha until an audit exists.
 2. **Not adoption.** Every private payment on Alpha recorded here, in HLC and in cUSDC, went between accounts operated by the operator.
 3. **HLC is not money.** It is issued by the operator, uncapped and unbacked, and no longer listed on Alpha.
 4. **Post-quantum protection for key exchange only.** The connection to ledgerchat.org (X25519MLKEM768) and XMTP Welcome messages (X-Wing) are hybrid; BN254, secp256k1, Grumpkin and Curve25519 elsewhere are classical (/docs/post-quantum).
@@ -598,7 +598,7 @@ In order, from [`docs/MAINNET_READINESS.md`](../docs/MAINNET_READINESS.md):
 | R4 | Onboarding for accounts with no Fee Juice: **done without sponsorship**. Gas estimation lowered the Fee Juice an account must hold from about 42 to about 15 AZTEC; a contact can pay it through a fee link (run once, section 3). Ledger Chat sponsors no fee, by product decision (15 Nov 2026) |
 | R5 | A dollar-denominated token: **in a closed technical beta** since 23 November 2026: cUSDC for at most 100 invited people until 23 February 2027. First transfer between two member accounts (both the operator's) on 23 November 2026, L2 block 46420. Offering it to everyone waits on the nine `CUSDC_GATES`, all unmet |
 | R6 | Escrow and streams on Alpha: **closed alpha, wave 1, decided 18 Nov 2026** (`docs/alpha/OPERATOR_DECISIONS.md`): at most 20 testers, HLC only, no protocol fee, at most 100 HLC per agreement, unaudited by written decision (OD-10). Classes recompiled in CI. Not deployed: the invitation gate, monitoring and a testnet rehearsal come first, and Stefan signs each deployment |
-| R7 | External audit: **begins 25 November 2026**, no report yet |
+| R7 | External audit: **not started**, no auditor is engaged |
 | R8 | G7 and a payment between two different people: **open**. The full path has run between accounts of the operator, in HLC and in cUSDC |
 | M3 | Private fee payment, so a payment, a claim or a withdrawal no longer names the account as fee payer: **written, off by default** since 24 Nov 2026, through the shared PrivateFPC recommended by the Aztec documentation (npm `@alejoamiras/private-fee-juice`, no operator), switch `NEXT_PUBLIC_AZTEC_PRIVATE_FEES=on`. Not tried on Alpha yet ([`docs/PRIVATE_FEES.md`](../docs/PRIVATE_FEES.md)). Never an FPC of ours, which would make us a custodian. Ledger Chat still sponsors no fee |
 | M2 | Ethereum portal and receiver addresses: **written and tested, not deployed**. The wallet's own L1 payout step is done (25 Nov 2026) and the test-network deployment is one workflow. Before mainnet: R7, a two-account run on Sepolia, a multisig admin |

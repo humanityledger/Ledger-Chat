@@ -9,7 +9,7 @@ Everything here is either a real capture of the product or a diagram drawn from 
 | `payment-progress.gif` | 342×565, 86 KB, 6 s loop | The wallet's payment card through its real stages (fee check, proof on this device, sent to Aztec, settled). Cropped from `docs/readme/payment-card.jpg`, captured on Aztec Alpha on 14 Nov 2026; the amount line (a test token) is removed | README hero; X reply under tweet 4 |
 | `payment-progress-strip.jpg` | 1026×570 | The same three stages side by side | X and LinkedIn image posts |
 | `architecture.svg` / `architecture.png` | 1200×680 / 2400×1360 | Device (wallet, encrypted store, G7, PXE) → XMTP for messages, → Aztec Alpha for payments → Ethereum; the server's limited role | README "How it works"; X tweet 3; LinkedIn |
-| `social-preview.png` | 1280×640 | Name, one-line description, status, repository URL, settled payment card | GitHub social preview; link card on X and LinkedIn |
+| `social-preview.png` (source: `social-preview.html`, `social-preview-card.png`) | 1280×640 | Name, one-line description, status, repository URL, settled payment card | GitHub social preview; link card on X and LinkedIn |
 
 **Set the social preview (one minute, biggest effect on link cards):** GitHub → repository Settings → General → Social preview → Edit → Upload `assets/launch/social-preview.png`.
 

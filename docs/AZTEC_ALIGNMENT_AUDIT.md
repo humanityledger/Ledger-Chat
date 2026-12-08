@@ -2,7 +2,7 @@
 
 Internal review of how Ledger Chat uses Aztec 6.0.0 "Tierra" (Alpha V6), against the official migration notes (6.0.0, 6.0.0-rc.3, 6.0.0-rc.1, 5.2.0 at `docs.aztec.network/developers/docs/resources/migration_notes`) and the patterns of aztec-nr v6.0.0. Written by the engineering assistant for the operator. **It is not an external audit and Aztec Labs has not reviewed it.**
 
-**Scope rule.** An external audit began on 25 November 2026. Any change under `contracts/aztec/` changes class IDs and moves the code away from what the auditors are reading. So this branch changes **no contract and no wallet code**: every correction below that touches either is queued for after the report, with its exact form. Documentation was corrected where it disagreed with the code ([`TRUTH_AUDIT.md`](TRUTH_AUDIT.md)).
+**Scope rule.** No external audit has started (corrected on 8 December 2026). Any change under `contracts/aztec/` changes class IDs and moves the code away from the version prepared for review. So this branch changes **no contract and no wallet code**: every correction below that touches either is queued, with its exact form. Documentation was corrected where it disagreed with the code ([`TRUTH_AUDIT.md`](TRUTH_AUDIT.md)).
 
 ## 1. What is aligned (checked, with the line)
 

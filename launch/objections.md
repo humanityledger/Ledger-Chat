@@ -5,7 +5,7 @@ Answer fast, agree with what is true, link the file that proves it. Never argue 
 **1. "Unaudited code with real money? No thanks."**
 
 ```
-Fair. That's why payments run only in a closed beta: invited members, a cap per payment, never more than 100 cUSDC, and a switch that stops new payments without a deploy. An external audit began 25 Nov; the report will be published in full. Details: https://github.com/humanityledger/humanity-ledger/blob/main/docs/TRUST.md
+Fair. That's why payments run only in a closed beta: invited members, a cap per payment, never more than 100 cUSDC, and a switch that stops new payments without a deploy. There is no external audit yet; when there is a report, it will be published in full. Details: https://github.com/humanityledger/humanity-ledger/blob/main/docs/TRUST.md
 ```
 
 **2. "Is there a token? What's the catch?"**

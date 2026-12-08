@@ -69,7 +69,7 @@ Agreements hold token notes owned by the contract, so each agreement gets its ow
 
 ## 8. Where we are not yet aligned
 
-From [`AZTEC_ALIGNMENT_AUDIT.md`](AZTEC_ALIGNMENT_AUDIT.md). None of these is changed while the external audit reads the code; each has its exact correction there.
+From [`AZTEC_ALIGNMENT_AUDIT.md`](AZTEC_ALIGNMENT_AUDIT.md). None of these is changed before an external audit is arranged, so that the class IDs stay stable; each has its exact correction there.
 
 * **A-01.** Escrow and streams call the token by raw selector instead of a typed interface.
 * **A-02.** Agreements cannot use cUSDC, because the AIP-20 Token has no `transfer_in_private`; its `transfer_private_to_private` has the same shape and could be supported.
