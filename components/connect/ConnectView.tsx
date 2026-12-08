@@ -100,6 +100,12 @@ export interface ConnectViewProps {
   ethereumAccess?: boolean;
   /** Phone: open the account that is open on the computer, by scanning its code (components/link/PhoneLinkScanner). */
   onScanComputer?: () => void;
+  /**
+   * "Create a passkey on this device" (8 Dec 2026), right under the ZKPassport step: the account is open on
+   * another phone or computer, which shows a code in Settings → Linked devices; scanning it here creates this
+   * device's own passkey for the same account (components/connect/AddThisDevice.tsx, invite mode).
+   */
+  onAddDevice?: () => void;
 }
 
 /**
@@ -316,6 +322,17 @@ function Choose(p: ConnectViewProps) {
           {/* 29 Nov 2026: sign-in is ZKPassport. The QR comes first; one Face ID touch at the end opens
               (or creates) the account whose keys protect the chats (components/connect/PersonhoodVerify). */}
           {p.verifyPanel}
+          {p.onAddDevice ? (
+            <div className={s.options}>
+              <Option
+                icon={KeyRound}
+                name={t("Create a passkey on this device")}
+                hint={t("Your account is already open on another phone or computer? Show its code in Settings → Linked devices, scan it here and confirm there. Same account, same balances.")}
+                onClick={p.onAddDevice}
+                disabled={p.passkeyBusy}
+              />
+            </div>
+          ) : null}
           {/* Wallet sign-in is gone from /connect (29 Nov 2026). /connect?wallet=1 still opens it for
               accounts made before ZKPassport, so nobody loses access to their chats or balances. */}
           {p.showLegacyWallets ? (

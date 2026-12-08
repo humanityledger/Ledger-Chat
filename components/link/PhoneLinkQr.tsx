@@ -39,7 +39,8 @@ const GUILLOCHE = (() => {
   return out;
 })();
 
-export function PhoneLinkQr() {
+/** onPhone (8 Dec 2026): shown on a phone that holds the account, to add another phone (LinkedDevicesPanel). */
+export function PhoneLinkQr({ onPhone = false }: { onPhone?: boolean } = {}) {
   const t = useT();
   const [st, setSt] = useState<State>({ k: 'idle' });
   const [now, setNow] = useState(() => Date.now());
@@ -114,12 +115,12 @@ export function PhoneLinkQr() {
       <div className={s.layer}>
         <div className={s.head}>
           <span className={s.headIcons} aria-hidden="true">
-            <span className={`${s.dev} ${s.devDark}`}><Laptop size={19} /></span>
+            <span className={`${s.dev} ${s.devDark}`}>{onPhone ? <Smartphone size={19} /> : <Laptop size={19} />}</span>
             <span className={s.wire} />
             <span className={s.dev}><Smartphone size={19} /></span>
           </span>
           <span className={s.headText}>
-            <b>{t('Use Ledger Chat on your phone')}</b>
+            <b>{onPhone ? t('Use Ledger Chat on another phone') : t('Use Ledger Chat on your phone')}</b>
             <span>{t('Same account, verified with ZKPassport, with its own Face ID.')}</span>
           </span>
         </div>
@@ -128,7 +129,7 @@ export function PhoneLinkQr() {
           <>
             <ol className={s.steps}>
               <li><span>1</span><span>{t('Show the code here.')}</span></li>
-              <li><span>2</span><span>{t('Point your phone camera at it, or open ledgerchat.org/connect on the phone and tap "Scan the code from your computer".')}</span></li>
+              <li><span>2</span><span>{t('Point your phone camera at it, or open ledgerchat.org/connect on the phone and tap "Create a passkey on this device".')}</span></li>
               <li><span>3</span><span>{t('Create a passkey with Face ID on the phone, then confirm here with your passkey.')}</span></li>
             </ol>
             {st.k === 'error' ? <p className="mt-3 rounded-2xl bg-[#fff4f2] px-4 py-3 text-[13px] text-[#8a2a17]">{st.message}</p> : null}
@@ -184,7 +185,9 @@ export function PhoneLinkQr() {
 
         <p className={s.note}>
           <ShieldCheck size={15} className="mt-[1px] shrink-0" aria-hidden="true" />
-          <span>{t('Only scan it with your own phone. Nothing leaves this computer until you check the pairing code and confirm with your passkey, and Ledger Chat never sees your key.')}</span>
+          <span>{onPhone
+            ? t('Only scan it with your own phone. Nothing leaves this phone until you check the pairing code and confirm with your passkey, and Ledger Chat never sees your key.')
+            : t('Only scan it with your own phone. Nothing leaves this computer until you check the pairing code and confirm with your passkey, and Ledger Chat never sees your key.')}</span>
         </p>
       </div>
     </section>

@@ -1195,7 +1195,9 @@ export default function ConnectPage() {
         onOtherWallets={openAppKitSafe}
         showOtherWallets={!isMobile}
         onPhone={handlePhone}
-        onScanComputer={isMobile && passkeyAccountsEnabled() ? () => setLinkScanner(true) : undefined}
+        // 8 Dec 2026: "Create a passkey on this device" sits under ZKPassport on every device and replaces the
+        // phone-only "Scan the code from your computer" lower down (same scanner, same invite flow).
+        onAddDevice={passkeyAccountsEnabled() ? () => setLinkScanner(true) : undefined}
         onBack={handleBack}
         onRetry={handleRetry}
         onDisconnect={handleDisconnect}

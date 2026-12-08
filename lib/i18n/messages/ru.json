@@ -6043,5 +6043,15 @@
  "A deposit is still on its way. Wait until it arrives before making another.": "Одно внесение ещё в пути. Дождитесь его, прежде чем делать новое.",
  "Ethereum refused the deposit. Your DAI is still in your Ethereum wallet.": "Ethereum отклонил внесение. Ваши DAI остались в кошельке Ethereum.",
  "The deposit was sent, and Ethereum has not confirmed it yet. Do not make another one: it is looked up here.": "Внесение отправлено, Ethereum ещё не подтвердил его. Не делайте новое: статус проверяется здесь.",
- "Your earlier deposits could not be looked up on Ethereum, which is also how a deposit is found again. Nothing was moved.": "Не удалось найти ваши прежние внесения в Ethereum, а так же внесение находят снова. Ничего не перемещено."
+ "Your earlier deposits could not be looked up on Ethereum, which is also how a deposit is found again. Nothing was moved.": "Не удалось найти ваши прежние внесения в Ethereum, а так же внесение находят снова. Ничего не перемещено.",
+ "Create a passkey on this device": "Создать ключ доступа на этом устройстве",
+ "Your account is already open on another phone or computer? Show its code in Settings → Linked devices, scan it here and confirm there. Same account, same balances.": "Ваш аккаунт уже открыт на другом телефоне или компьютере? Покажите там код в Настройки → Связанные устройства, отсканируйте его здесь и подтвердите там. Тот же аккаунт, те же балансы.",
+ "Point your phone camera at it, or open ledgerchat.org/connect on the phone and tap \"Create a passkey on this device\".": "Наведите на него камеру телефона или откройте ledgerchat.org/connect на телефоне и нажмите «Создать ключ доступа на этом устройстве».",
+ "Use Ledger Chat on another phone": "Используйте Ledger Chat на другом телефоне",
+ "Only scan it with your own phone. Nothing leaves this phone until you check the pairing code and confirm with your passkey, and Ledger Chat never sees your key.": "Сканируйте только своим телефоном. Ничего не покидает этот телефон, пока вы не проверите код сопряжения и не подтвердите ключом доступа, и Ledger Chat никогда не видит ваш ключ.",
+ "Scan the code from your other device": "Сканировать код с другого устройства",
+ "On your other phone or computer: Settings → Linked devices → Show the code.": "На другом телефоне или компьютере: Настройки → Связанные устройства → Показать код.",
+ "You scanned the code from your other device. Create a passkey here with Face ID, then confirm once on that device. Same account, same address, same balances.": "Вы отсканировали код с другого устройства. Создайте здесь ключ доступа с Face ID и один раз подтвердите на том устройстве. Тот же аккаунт, тот же адрес, те же балансы.",
+ "Your other device now shows a request. Check that it shows this code, then confirm with your passkey there.": "На другом устройстве появился запрос. Убедитесь, что в нём этот код, и подтвердите там ключом доступа.",
+ "This device gets its own passkey. It opens the same account, verified with ZKPassport, and keeps working when your other device is off.": "Это устройство получит собственный ключ доступа. Он открывает тот же аккаунт, подтверждённый ZKPassport, и работает, даже когда другое устройство выключено."
 }

@@ -112,4 +112,12 @@ describe('link a phone from the computer (QR, 29 Nov 2026)', () => {
     expect(code('components/connect/ConnectView.tsx')).toContain('p.onScanComputer');
     expect(code('components/link/DeviceKeyApprover.tsx')).toContain("current.req.via === 'invite'");
   });
+  it('wiring (8 Dec 2026): "Create a passkey on this device" under ZKPassport; a phone that holds the account shows the code too', () => {
+    const view = code('components/connect/ConnectView.tsx');
+    expect(view).toContain('name={t("Create a passkey on this device")}');
+    expect(view.indexOf('{p.verifyPanel}')).toBeLessThan(view.indexOf('p.onAddDevice ? ('));
+    expect(code('components/landing/ConnectPage.tsx')).toContain('onAddDevice={passkeyAccountsEnabled() ? () => setLinkScanner(true) : undefined}');
+    expect(code('components/link/LinkedDevicesPanel.tsx')).toContain('primary && isPhone && isPasskeySession(address ?? null)');
+    expect(code('components/link/LinkedDevicesPanel.tsx')).toContain('<PhoneLinkQr onPhone />');
+  });
 });

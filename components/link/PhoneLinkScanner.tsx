@@ -112,7 +112,7 @@ export function PhoneLinkScanner({ isOpen, onClose, onInvite }: { isOpen: boolea
 
   if (!isOpen || !mounted) return null;
   return createPortal(
-    <div className={s.scan} role="dialog" aria-modal="true" aria-label={t('Scan the code from your computer')}>
+    <div className={s.scan} role="dialog" aria-modal="true" aria-label={t('Scan the code from your other device')}>
       <video ref={videoRef} className={s.video} playsInline muted autoPlay />
       <canvas ref={canvasRef} style={{ display: 'none' }} />
       {/* Dim everything but the window. */}
@@ -132,8 +132,8 @@ export function PhoneLinkScanner({ isOpen, onClose, onInvite }: { isOpen: boolea
         </div>
       ) : (
         <div className={s.hint}>
-          <b>{t('Scan the code from your computer')}</b>
-          <span>{t('On your computer: Settings → Linked devices → Show the code.')}</span>
+          <b>{t('Scan the code from your other device')}</b>
+          <span>{t('On your other phone or computer: Settings → Linked devices → Show the code.')}</span>
           {found ? <span className={s.pill}><Check size={14} aria-hidden="true" />{t('Code found')}</span>
             : bad ? <span className={`${s.pill} ${s.pillBad}`}>{t('This is not a Ledger Chat link code')}</span> : null}
         </div>
