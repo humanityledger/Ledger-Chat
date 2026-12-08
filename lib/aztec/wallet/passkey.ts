@@ -37,6 +37,7 @@
  * without an authenticator.
  */
 import { z } from 'zod';
+import { backupDomain, isBackupHost } from '../../auth/site-domains';
 
 export const PASSKEY_SCHEME = 'hl/passkey-unlock/v1';
 /** Most records accepted per account and network (enrolled authenticators). */
@@ -81,11 +82,14 @@ export interface WebAuthnApi {
  * registrable domain, so a passkey enrolled on www.ledgerchat.org also opens the wallet on
  * ledgerchat.org (and no other site can ever ask for it: browsers only allow an rpId that is the
  * page's own domain or a parent of it). Anywhere else (a self-hosted copy, localhost) it is the
- * page's host.
+ * page's host. On the second domain for backup passkeys (lib/auth/site-domains.ts, unset by default) it
+ * is that domain, also from its www. name.
  */
 export function passkeyRpId(hostname: string): string {
   const h = hostname.toLowerCase();
-  return h === 'ledgerchat.org' || h.endsWith('.ledgerchat.org') ? 'ledgerchat.org' : h;
+  if (h === 'ledgerchat.org' || h.endsWith('.ledgerchat.org')) return 'ledgerchat.org';
+  const backup = backupDomain();
+  return backup && isBackupHost(h, backup) ? backup : h;
 }
 
 export function browserWebAuthn(): WebAuthnApi | null {

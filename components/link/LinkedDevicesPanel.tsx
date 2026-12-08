@@ -22,6 +22,8 @@ import { useT } from '@/lib/i18n/client';
 import { LinkComputerScanner } from '@/components/link/LinkComputerScanner';
 import { PhoneLinkQr } from '@/components/link/PhoneLinkQr';
 import { isPasskeySession } from '@/lib/g8/passkeyAccount';
+import { BackupPasskeyCard } from '@/components/link/BackupPasskeyCard';
+import { backupDomain, isBackupHost } from '@/lib/auth/site-domains';
 
 interface Device { id: string; label: string; createdAt: number; lastSeenAt: number; expiresAt: number; current: boolean }
 
@@ -85,6 +87,8 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
   const primary = data?.primary ?? true;
   // A computer that holds the account itself (signed in with its own passkey) adds phones.
   const holdsHere = primary && !isPhone && isPasskeySession(address ?? null);
+  // A second passkey on another domain (docs/design/BACKUP_DOMAIN.md): only if this build names one, and not from it.
+  const backup = typeof window !== 'undefined' && !isBackupHost(window.location.hostname) ? backupDomain() : null;
   const short = address ? `${address.slice(0, 6)}…${address.slice(-4)}` : '';
 
   return (
@@ -126,6 +130,7 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
       {primary && isPhone && isPasskeySession(address ?? null) ? (
         <div className="mt-4"><PhoneLinkQr onPhone /></div>
       ) : null}
+      {backup && data?.primary && address && isPasskeySession(address) ? <BackupPasskeyCard key={address} address={address} domain={backup} /> : null}
       {holdsHere || primary ? null : (
         <section className="rounded-[24px] border border-[#eceef2] bg-[#f6f7f9] p-5">
           <p className="text-[16px] font-semibold text-[#0b0d12]">{t('This computer is linked to your phone')}</p>

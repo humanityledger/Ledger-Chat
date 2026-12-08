@@ -6058,5 +6058,18 @@
  "Opens all of Ledger Chat until 31 December, without verifying. Your account shows no verified seal. This way in is temporary.": "在 12 月 31 日之前无需验证即可使用完整的 Ledger Chat。你的账户不显示已验证标记。此登录方式为临时方式。",
  "Temporary, until 31 December: all of Ledger Chat, without the verified seal": "临时，至 12 月 31 日：完整的 Ledger Chat，不显示已验证标记",
  "You entered with an Ethereum wallet, without verifying. Until 31 December you can use all of Ledger Chat, without the verified seal.": "你使用以太坊钱包进入，未经验证。在 12 月 31 日之前，你可以使用完整的 Ledger Chat，但不显示已验证标记。",
- "Open the chat": "打开聊天"
+ "Open the chat": "打开聊天",
+ "Backup passkey": "备用通行密钥",
+ "Your backup passkey is ready": "您的备用通行密钥已就绪",
+ "It was tested and opens this account. Your current passkey keeps working as before.": "已通过测试，可以打开此账户。您当前的通行密钥照常可用。",
+ "A second passkey for this same account, tied to {domain}. If ledgerchat.org ever stops working, it is the key that can open your account there, with the same address and balances. Messages kept only in this browser do not move with it.": "同一账户的第二个通行密钥，绑定到 {domain}。如果 ledgerchat.org 停止运行，它可以在那里打开您的账户，地址和余额不变。仅保存在此浏览器中的消息不会随之转移。",
+ "That took too long, so nothing was saved. Start again.": "用时过长，未保存任何内容。请重新开始。",
+ "This account already has the most passkeys it can have.": "此账户的通行密钥数量已达上限。",
+ "The backup passkey could not be saved, so it does not open your account yet. Try again.": "备用通行密钥未能保存，因此还不能打开您的账户。请重试。",
+ "This browser cannot create a passkey for a second domain. Try an up-to-date Chrome or Safari.": "此浏览器无法为第二个域名创建通行密钥。请尝试最新版 Chrome 或 Safari。",
+ "1 of 3: confirm with your current passkey": "第 1 步，共 3 步：用当前通行密钥确认",
+ "2 of 3: create the backup passkey": "第 2 步，共 3 步：创建备用通行密钥",
+ "3 of 3: test it and finish": "第 3 步，共 3 步：测试并完成",
+ "Open my account with its backup passkey": "用备用通行密钥打开我的账户",
+ "The one you created in Settings → Linked devices on ledgerchat.org. Same account, same balances.": "您在 ledgerchat.org 的“设置 → 已关联的设备”中创建的那个。账户和余额不变。"
 }

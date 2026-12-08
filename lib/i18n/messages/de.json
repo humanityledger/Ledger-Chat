@@ -6058,5 +6058,18 @@
  "Opens all of Ledger Chat until 31 December, without verifying. Your account shows no verified seal. This way in is temporary.": "Öffnet ganz Ledger Chat bis zum 31. Dezember, ohne Verifizierung. Dein Konto zeigt kein Verifiziert-Siegel. Dieser Zugang ist vorübergehend.",
  "Temporary, until 31 December: all of Ledger Chat, without the verified seal": "Vorübergehend, bis zum 31. Dezember: ganz Ledger Chat, ohne Verifiziert-Siegel",
  "You entered with an Ethereum wallet, without verifying. Until 31 December you can use all of Ledger Chat, without the verified seal.": "Du bist mit einer Ethereum-Wallet eingetreten, ohne Verifizierung. Bis zum 31. Dezember kannst du ganz Ledger Chat nutzen, ohne Verifiziert-Siegel.",
- "Open the chat": "Chat öffnen"
+ "Open the chat": "Chat öffnen",
+ "Backup passkey": "Ersatz-Passkey",
+ "Your backup passkey is ready": "Dein Ersatz-Passkey ist bereit",
+ "It was tested and opens this account. Your current passkey keeps working as before.": "Er wurde getestet und öffnet dieses Konto. Dein aktueller Passkey funktioniert weiter wie bisher.",
+ "A second passkey for this same account, tied to {domain}. If ledgerchat.org ever stops working, it is the key that can open your account there, with the same address and balances. Messages kept only in this browser do not move with it.": "Ein zweiter Passkey für dasselbe Konto, gebunden an {domain}. Falls ledgerchat.org einmal nicht mehr funktioniert, kann er dein Konto dort öffnen, mit derselben Adresse und denselben Guthaben. Nachrichten, die nur in diesem Browser gespeichert sind, ziehen nicht mit um.",
+ "That took too long, so nothing was saved. Start again.": "Das hat zu lange gedauert, daher wurde nichts gespeichert. Beginne von vorn.",
+ "This account already has the most passkeys it can have.": "Dieses Konto hat bereits die Höchstzahl an Passkeys.",
+ "The backup passkey could not be saved, so it does not open your account yet. Try again.": "Der Ersatz-Passkey konnte nicht gespeichert werden und öffnet dein Konto daher noch nicht. Versuche es erneut.",
+ "This browser cannot create a passkey for a second domain. Try an up-to-date Chrome or Safari.": "Dieser Browser kann keinen Passkey für eine zweite Domain erstellen. Versuche es mit einem aktuellen Chrome oder Safari.",
+ "1 of 3: confirm with your current passkey": "1 von 3: mit deinem aktuellen Passkey bestätigen",
+ "2 of 3: create the backup passkey": "2 von 3: Ersatz-Passkey erstellen",
+ "3 of 3: test it and finish": "3 von 3: testen und abschließen",
+ "Open my account with its backup passkey": "Mein Konto mit seinem Ersatz-Passkey öffnen",
+ "The one you created in Settings → Linked devices on ledgerchat.org. Same account, same balances.": "Der, den du auf ledgerchat.org unter Einstellungen → Verknüpfte Geräte erstellt hast. Dasselbe Konto, dieselben Guthaben."
 }
