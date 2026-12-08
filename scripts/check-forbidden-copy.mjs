@@ -61,6 +61,13 @@ const CLAIMS = [
  */
 const UI_ONLY_CLAIMS = [/\b2[- ]of[- ]2\b/i];
 
+/**
+ * Names that a reader could take for a product of Ledger SAS, the hardware wallet company, which has no
+ * connection to Ledger Chat (lib/brand/notice.ts). In components/, app/ and lib/. The notice itself says
+ * "Ledger hardware wallets" and "Ledger SAS" to deny the connection, and neither is matched here.
+ */
+const CONFUSABLE_NAMES = [/\bLedger (wallets?|pay|live|nano|flex|stax|tokens?|coin|card|vault|recover|enterprise)\b/i];
+
 const BRAND_WORDS = ['Legendary', 'Dark Forest', 'Quantum Onboarding', 'Syndicate', 'Void'];
 
 const SKIP_DIRS = new Set(['node_modules', '.next', '.git', '_to_delete', 'archive', 'legacy', 'inventory']);
@@ -121,6 +128,13 @@ const docFiles = [
   ...walk(join(root, 'assets', 'launch'), ['.md', '.svg', '.html']),
 ].filter(existsSync);
 for (const f of [...codeFiles, ...docFiles]) scanClaims(f);
+for (const f of codeFiles) {
+  const rel = relative(root, f).replace(/\\/g, '/');
+  readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
+    if (isCommentLine(line)) return;
+    for (const re of CONFUSABLE_NAMES) if (re.test(line)) findings.push(`${rel}:${i + 1}  confusable name ${re}  ${line.trim().slice(0, 120)}`);
+  });
+}
 
 for (const f of ['components', 'app'].flatMap((d) => walk(join(root, d), ['.ts', '.tsx']))) {
   const rel = relative(root, f).replace(/\\/g, '/');

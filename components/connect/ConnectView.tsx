@@ -28,6 +28,7 @@ import s from "./ConnectView.module.css";
 import { safeNativeWalletLink, safeWalletHref } from "@/lib/auth/wallet-links";
 import { openMobileWalletApp, detectConnectedMobileWallet, METAMASK_DAPP_URL, metamaskOpenHref, phonePlatform, type PhonePlatform } from "@/lib/wallet/mobileWallet";
 import { useT } from '@/lib/i18n/client';
+import { INDEPENDENCE_NOTICE } from '@/lib/brand/notice';
 
 /**
  * ConnectView — the presentational half of /connect.
@@ -300,6 +301,7 @@ function EthereumEntry(p: ConnectViewProps) {
         )}
       </div>
       <p className={s.legal}>{t("By continuing you confirm you are at least 16 years old and agree to the{value}{0}, the {1} and the{value2}{2}.", { value: " ", 0: <Link href="/docs/terms">{t("Terms of Service")}</Link>, 1: <Link href="/docs/community-guidelines">{t("Community Guidelines")}</Link>, value2: " ", 2: <Link href="/docs/privacy">{t("Privacy Policy")}</Link> })}</p>
+      <p className={s.legal} data-testid="independence-notice">{t(INDEPENDENCE_NOTICE)}</p>
     </>
   );
 }
@@ -394,6 +396,7 @@ function Choose(p: ConnectViewProps) {
       </div>
 
       <p className={s.legal}>{t("By continuing you confirm you are at least 16 years old and agree to the{value}{0}, the {1} and the{value2}{2}.", { value: " ", 0: <Link href="/docs/terms">{t("Terms of Service")}</Link>, 1: <Link href="/docs/community-guidelines">{t("Community Guidelines")}</Link>, value2: " ", 2: <Link href="/docs/privacy">{t("Privacy Policy")}</Link> })}</p>
+      <p className={s.legal} data-testid="independence-notice">{t(INDEPENDENCE_NOTICE)}</p>
     </>
   );
 }

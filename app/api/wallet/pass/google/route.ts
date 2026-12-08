@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
               cardTitle: {
                 defaultValue: {
                   language: 'en',
-                  value: 'Ledger Card',
+                  value: 'Ledger Chat card',
                 },
               },
               subheader: {

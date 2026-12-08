@@ -8,6 +8,7 @@ Ledger Chat is early software running on Aztec Alpha, a network that carries rea
 | Value at risk | Closed cUSDC beta only: invited members, per-payment cap, hard maximum of 100 cUSDC per payment on Alpha (`ALPHA_MAX_AMOUNT`), exits-only switch that stops new payments without a deploy. |
 | Deployed contracts of ours on Alpha | The HLC test token (no monetary value). Escrow, streams, the Ethereum portal and any fee contract are **not deployed**. |
 | Affiliation | Not affiliated with, endorsed by or audited by Aztec Labs, the Aztec Foundation, XMTP Labs or human.tech. |
+| Not Ledger hardware wallets | Ledger Chat is an independent open-source project. It is not affiliated with, endorsed by or connected to Ledger SAS or Ledger hardware wallets. We will never ask for your recovery phrase. |
 
 ## Report a vulnerability
 

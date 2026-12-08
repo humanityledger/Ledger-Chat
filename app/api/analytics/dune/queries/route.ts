@@ -108,11 +108,11 @@ ORDER BY utc_hour ASC
     },
     {
         id:          'wallet-repeat-ledgers',
-        title:       'Repeat Ledger Wallets (Smart Money)',
+        title:       'Repeat wallets (Smart Money)',
         category:    'wallets',
         description: 'Identifies wallets that appear multiple times in ledger-grade transactions. High-repeat wallets = sovereign smart money.',
         sql: `
--- Humanity Ledger  System Dune Query: Repeat Ledger Wallets
+-- Humanity Ledger  System Dune Query: Repeat wallets
 SELECT
     from_address,
     COUNT(*)                              AS tx_count,

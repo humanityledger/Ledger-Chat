@@ -1891,8 +1891,6 @@
  "Ledger Relays": "Ledger Relay 中继",
  "Ledger Studio": "Ledger Studio",
  "Ledger Studio is closed": "Ledger Studio 已关闭",
- "Ledger assistant": "Ledger 助手",
- "Ledger identity not yet synchronized. Connect your wallet or keep this browser open while the desktop terminal finishes the handshake.": "Ledger 身份尚未同步。请连接你的钱包，或保持此浏览器打开，直到桌面终端完成握手。",
  "Ledger {0}": "Ledger {0}",
  "LedgerChat": "LedgerChat",
  "Legal": "法律",
@@ -6058,5 +6056,10 @@
  "Opens all of Ledger Chat until 31 December, without verifying. Your account shows no verified seal. This way in is temporary.": "在 12 月 31 日之前无需验证即可使用完整的 Ledger Chat。你的账户不显示已验证标记。此登录方式为临时方式。",
  "Temporary, until 31 December: all of Ledger Chat, without the verified seal": "临时，至 12 月 31 日：完整的 Ledger Chat，不显示已验证标记",
  "You entered with an Ethereum wallet, without verifying. Until 31 December you can use all of Ledger Chat, without the verified seal.": "你使用以太坊钱包进入，未经验证。在 12 月 31 日之前，你可以使用完整的 Ledger Chat，但不显示已验证标记。",
- "Open the chat": "打开聊天"
+ "Open the chat": "打开聊天",
+ "Ledger Chat is an independent open-source project. It is not affiliated with, endorsed by or connected to Ledger SAS or Ledger hardware wallets. We will never ask for your recovery phrase.": "Ledger Chat 是独立的开源项目，与 Ledger SAS 及 Ledger 硬件钱包没有任何隶属、认可或关联关系。我们绝不会索要您的恢复短语。",
+ "Is Ledger Chat made by the company behind Ledger hardware wallets?": "Ledger Chat 是由 Ledger 硬件钱包的公司开发的吗？",
+ "No. Ledger Chat is an independent open-source project by Humanity Ledger, with no connection to Ledger SAS or its products. We will never ask for your recovery phrase. If someone does in our name, do not answer, and tell us.": "不是。Ledger Chat 是 Humanity Ledger 的独立开源项目，与 Ledger SAS 及其产品没有关联。我们绝不会索要您的恢复短语。如果有人以我们的名义索要，请不要回复，并告知我们。",
+ "Ledger Chat assistant": "Ledger Chat 助手",
+ "Your identity is not synchronized yet. Connect your wallet or keep this browser open while the desktop terminal finishes the handshake.": "您的身份尚未同步。请连接钱包，或在电脑完成连接期间保持此浏览器打开。"
 }

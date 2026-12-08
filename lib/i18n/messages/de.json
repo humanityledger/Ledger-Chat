@@ -1864,8 +1864,6 @@
  "Ledger Relays": "Ledger Relays",
  "Ledger Studio": "Ledger Studio",
  "Ledger Studio is closed": "Ledger Studio ist geschlossen",
- "Ledger assistant": "Ledger-Assistent",
- "Ledger identity not yet synchronized. Connect your wallet or keep this browser open while the desktop terminal finishes the handshake.": "Ledger-Identität noch nicht synchronisiert. Verbinden Sie Ihre Wallet oder lassen Sie diesen Browser geöffnet, während das Desktop-Terminal den Handshake abschließt.",
  "Ledger {0}": "Ledger {0}",
  "LedgerChat": "LedgerChat",
  "Legal": "Rechtliches",
@@ -6058,5 +6056,10 @@
  "Opens all of Ledger Chat until 31 December, without verifying. Your account shows no verified seal. This way in is temporary.": "Öffnet ganz Ledger Chat bis zum 31. Dezember, ohne Verifizierung. Dein Konto zeigt kein Verifiziert-Siegel. Dieser Zugang ist vorübergehend.",
  "Temporary, until 31 December: all of Ledger Chat, without the verified seal": "Vorübergehend, bis zum 31. Dezember: ganz Ledger Chat, ohne Verifiziert-Siegel",
  "You entered with an Ethereum wallet, without verifying. Until 31 December you can use all of Ledger Chat, without the verified seal.": "Du bist mit einer Ethereum-Wallet eingetreten, ohne Verifizierung. Bis zum 31. Dezember kannst du ganz Ledger Chat nutzen, ohne Verifiziert-Siegel.",
- "Open the chat": "Chat öffnen"
+ "Open the chat": "Chat öffnen",
+ "Ledger Chat is an independent open-source project. It is not affiliated with, endorsed by or connected to Ledger SAS or Ledger hardware wallets. We will never ask for your recovery phrase.": "Ledger Chat ist ein unabhängiges Open-Source-Projekt. Es ist nicht mit Ledger SAS oder den Hardware-Wallets von Ledger verbunden und wird von ihnen nicht unterstützt. Wir fragen dich niemals nach deiner Wiederherstellungsphrase.",
+ "Is Ledger Chat made by the company behind Ledger hardware wallets?": "Stammt Ledger Chat von dem Unternehmen hinter den Hardware-Wallets von Ledger?",
+ "No. Ledger Chat is an independent open-source project by Humanity Ledger, with no connection to Ledger SAS or its products. We will never ask for your recovery phrase. If someone does in our name, do not answer, and tell us.": "Nein. Ledger Chat ist ein unabhängiges Open-Source-Projekt von Humanity Ledger, ohne Verbindung zu Ledger SAS oder deren Produkten. Wir fragen dich niemals nach deiner Wiederherstellungsphrase. Falls jemand das in unserem Namen tut, antworte nicht und gib uns Bescheid.",
+ "Ledger Chat assistant": "Ledger-Chat-Assistent",
+ "Your identity is not synchronized yet. Connect your wallet or keep this browser open while the desktop terminal finishes the handshake.": "Deine Identität ist noch nicht synchronisiert. Verbinde deine Wallet oder lass diesen Browser geöffnet, während der Computer die Verbindung abschließt."
 }

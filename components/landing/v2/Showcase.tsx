@@ -443,7 +443,7 @@ function IslandContent({ id }: { id: string }) {
             MO
           </span>
           <span className={s.icText}>
-            <span className={s.icKicker}>Ledger video</span>
+            <span className={s.icKicker}>Ledger Chat video</span>
             <span className={s.icName}>Maya Okafor</span>
           </span>
           <span className={`${s.icBtn} ${s.icDecline}`}>
