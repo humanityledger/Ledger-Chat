@@ -4,7 +4,7 @@ Written on 9 December 2026. Built and off by default. It changes the operator de
 
 ## Why
 
-Between 1 and 8 December 2026, counting distinct network addresses in the Railway request log, 13 started the ZKPassport step, 4 finished it and 8 used the chat. The numbers are small and include the operator's own devices, but the step where most people leave is the document. A temporary exception lets any signed-in account use the app until 31 December. This is what can follow it.
+The document is the step of sign-up where most people leave, and it comes before they have seen the chat. A temporary exception lets any signed-in account use the app until 31 December. This is what can follow it.
 
 ## What changes with `NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT=on`
 
