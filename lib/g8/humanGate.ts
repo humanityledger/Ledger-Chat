@@ -20,6 +20,7 @@
  */
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'crypto';
 import { analyzeOrbit, analyzeRhythm, leadingZeroBits, pathParams, type HumanGateMode, HG_MIN_DURATION_MS } from '@/lib/g8/humanGateMath';
+import { chatWithoutDocument } from '@/lib/access/chat-without-document';
 
 export const HUMAN_GATE_TTL_SEC = 180;
 export const HUMAN_GATE_RECEIPT_TTL_SEC = 300;
@@ -154,7 +155,8 @@ export function humanGateBuilt(v: string | undefined = process.env.NEXT_PUBLIC_H
  */
 export function humanGateRequiredFor(body: unknown, built = humanGateBuilt()): boolean {
   if (!built) return false;
-  return process.env.HUMAN_GATE_REQUIRED === '1' || (body as { humanGateRequired?: unknown })?.humanGateRequired === true;
+  // Without the document this check is what stands between a script and a new account: never optional then.
+  return chatWithoutDocument() || process.env.HUMAN_GATE_REQUIRED === '1' || (body as { humanGateRequired?: unknown })?.humanGateRequired === true;
 }
 
 /**

@@ -47,6 +47,7 @@ import { passkeyAccountsEnabled } from "@/lib/g8/passkeyAccount";
 import { personhoodVerifyUrl } from "@/lib/personhood/config";
 import PersonhoodVerify from "@/components/connect/PersonhoodVerify";
 import { ethereumAccessOpen } from "@/lib/access/ethereum-wallet";
+import { chatWithoutDocument, documentNeededFor } from "@/lib/access/chat-without-document";
 import { isBackupHost } from "@/lib/auth/site-domains";
 import { AddThisDevice } from "@/components/connect/AddThisDevice";
 import { PhoneLinkScreen } from "@/components/link/PhoneLinkScreen";
@@ -181,7 +182,7 @@ async function goAfterSignIn(): Promise<void> {
     .catch(() => null) as { required?: boolean; verified?: boolean } | null;
   // 8 Dec 2026: while the Ethereum wallet access is open, an unverified account goes where everyone goes and
   // uses the whole app, without the verified seal (lib/access/ethereum-wallet.ts).
-  const mustVerify = !!ph && ph.required !== false && ph.verified === false && !ethereumAccessOpen();
+  const mustVerify = !!ph && ph.required !== false && ph.verified === false && !ethereumAccessOpen() && documentNeededFor(target.split(/[?#]/)[0]);
   window.location.replace(mustVerify ? personhoodVerifyUrl(target) : target);
 }
 
@@ -1126,6 +1127,8 @@ export default function ConnectPage() {
       }
       if (mode === "signin" && !pendingCred.current && /NotAllowed|Abort|CANCELLED|NO_PRF/.test(m + " " + msg)) {
         // No passkey of this account on this device (or Face ID closed): offer to add the device.
+        // Opened from the first screen (chat first), no document was scanned and that offer is not on screen.
+        if (chatWithoutDocument() && !expectedAccount.current) { toast.error(t("No passkey was used. If your account is open on another device, choose \"Create a passkey on this device\".")); return; }
         setNoPasskeyHere(true);
         return;
       }
@@ -1209,6 +1212,8 @@ export default function ConnectPage() {
         onLinkDevice={() => setShowMobileScanner(true)}
         onPasskey={passkeyAccountsEnabled() ? (m) => void handlePasskey(m) : undefined}
         passkeyBusy={passkeyBusy}
+        chatFirst={chatWithoutDocument()}
+        secondTouch={secondTouch}
         backupSite={typeof window !== "undefined" && isBackupHost(window.location.hostname)}
         humanGate={<HumanGateCard onPassed={() => setGatePassed(true)} />}
         verifyPanel={<PersonhoodVerify

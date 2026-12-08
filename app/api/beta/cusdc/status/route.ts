@@ -17,6 +17,9 @@ import { confirmBetaNotice, memberState, remainingPlaces } from '@/lib/beta/cusd
 import type { MemberState } from '@/lib/beta/cusdc-beta';
 import { prismaBetaStore } from '@/lib/beta/cusdc-beta-prisma';
 import { applyBetaPass } from '@/lib/beta/pass';
+import { chatWithoutDocument, visibilityWithoutDocument } from '@/lib/access/chat-without-document';
+import { personhoodEnforced } from '@/lib/personhood/config';
+import { bindingForWallet } from '@/lib/personhood/store';
 import { requestState, type RequestState } from '@/lib/beta/cusdc-beta-request';
 import { hasReservedInvite, prismaRequestStore } from '@/lib/beta/cusdc-beta-request-prisma';
 import record from '../../../../../deployments/aztec-mainnet.json';
@@ -74,7 +77,12 @@ export async function GET(req: NextRequest) {
     // Fail-closed: no database answer means no access.
     return NextResponse.json({ error: 'The beta status is not available right now.' }, { status: 503, headers: NO_STORE });
   }
-  const access = cusdcBetaDecision({ ...input, member });
+  // Chatting without a document (off by default) never lets an account send cUSDC without it. The wallet asks
+  // here before every payment, so this is the check that counts. No database answer: not verified.
+  const needsDocument = chatWithoutDocument() && personhoodEnforced() && !(await bindingForWallet(w).catch(() => null));
+  const decision = cusdcBetaDecision({ ...input, member });
+  const access = needsDocument && decision.ok ? { ok: false as const, reasons: ['Verify with ZKPassport to send cUSDC.'] } : decision;
+  const visibility = cusdcBetaVisibility({ ...input, member });
   const capacity = betaCapacity(input.entry);
   const res = NextResponse.json(
     {
@@ -90,7 +98,7 @@ export async function GET(req: NextRequest) {
       access: access.ok,
       accessReasons: access.ok ? [] : access.reasons,
       // send | exits | hidden: a revoked member or a paused beta keeps the balance visible (exits).
-      visibility: cusdcBetaVisibility({ ...input, member }),
+      visibility: needsDocument ? visibilityWithoutDocument(visibility) : visibility,
       capacity,
       remaining: remainingPlaces(capacity, members),
       notice: { version: BETA_NOTICE_VERSION, text: BETA_NOTICE },

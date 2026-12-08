@@ -27,6 +27,7 @@ const PURPOSE = {
   NEXT_PUBLIC_PASSKEY_BACKUP_DOMAIN: 'Second domain, owned by the operator, for backup passkeys (docs/design/BACKUP_DOMAIN.md), such as example.org. Empty: off. Fixed at build time. Once a person has a backup passkey, never change it: their passkey works only on that domain.',
   BACKUP_SITE: 'Server only. "on" opens the app on NEXT_PUBLIC_PASSKEY_BACKUP_DOMAIN, for an emergency (docs/design/BACKUP_DOMAIN.md). Anything else: that domain only publishes /.well-known/webauthn.',
   PERSONHOOD_REQUIRED: 'G8 Level 2: every account must pass ZKPassport (default on). off is the emergency switch that lets signed-in people into the app without it.',
+  NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT: '"on" lets people chat with a passkey and no document; sending cUSDC and joining a payments beta still need ZKPassport. Works only with NEXT_PUBLIC_HUMAN_GATE=1. Off by default; fixed at build time. First change the texts listed in docs/design/CHAT_WITHOUT_DOCUMENT.md.',
   PERSONHOOD_DOMAIN: 'G8 Level 2: the one domain every ZKPassport proof is scoped to (default ledgerchat.org). Changing it gives every document a new identifier.',
   PERSONHOOD_DEV_MODE: 'G8 Level 2: on accepts ZKPassport mock proofs, and only when NODE_ENV is not production.',
   NEXT_PUBLIC_OXIDE: 'Oxide in the private wallet (lib/aztec/oxide/flag.ts). "on" allows it for everyone and "pilot" for OXIDE_PILOT_ACCOUNTS only; both need oxide.stage past evaluating and oxide.pins verified on chain in deployments/aztec-mainnet.json. Off by default; fixed at build time. Stefan decides (BN-H5).',
