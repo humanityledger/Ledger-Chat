@@ -21,7 +21,7 @@ vi.mock('@/lib/aztec/sequencer/l1', () => ({
   readSequencerRewards: vi.fn(async () => '0'),
 }));
 
-import { AZTEC_NETWORKS, attesterStatusName, checkNetworkDrift, resolveNetworkId } from '@/lib/aztec/sequencer/networks';
+import { AZTEC_NETWORKS, attesterStatusName, checkNetworkDrift, resolveNetworkId, unreviewedDrift } from '@/lib/aztec/sequencer/networks';
 import { buildAlerts, buildOverview, loadSequencerConfig, summarizeBlock, V6_CANONICAL_AT_MS } from '@/lib/aztec/sequencer/client';
 import { aztecRpc, AztecRpcError, resetBreakers } from '@/lib/aztec/sequencer/rpc';
 
@@ -110,6 +110,14 @@ describe('networks', () => {
     expect(checkNetworkDrift(AZTEC_NETWORKS.mainnet, NODE_INFO)).toEqual([]);
     const d = checkNetworkDrift(AZTEC_NETWORKS.mainnet, { ...NODE_INFO, nodeVersion: '5.2.0', rollupVersion: 1 });
     expect(d.map(x => x.field).sort()).toEqual(['nodeVersion', 'rollupVersion']);
+  });
+  it('accepts only a reviewed node version, and never another rollup, chain or address', () => {
+    const left = (over: object) => unreviewedDrift(checkNetworkDrift(AZTEC_NETWORKS.mainnet, { ...NODE_INFO, ...over })).map(x => x.field);
+    expect(left({ nodeVersion: '6.1.0' })).toEqual([]);
+    expect(left({ nodeVersion: '6.2.0' })).toEqual(['nodeVersion']);
+    expect(left({ nodeVersion: '6.1.0', rollupVersion: 1 })).toEqual(['rollupVersion']);
+    expect(left({ nodeVersion: '6.1.0', l1ChainId: 5 })).toEqual(['l1ChainId']);
+    expect(left({ nodeVersion: '6.1.0', l1ContractAddresses: { rollupAddress: A1 } })).toEqual(['rollupAddress']);
   });
 });
 
