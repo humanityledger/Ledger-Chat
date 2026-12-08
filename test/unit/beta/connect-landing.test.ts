@@ -50,7 +50,9 @@ describe('wiring', () => {
     expect(page).not.toMatch(/returnPathFromQuery/);
     // One navigation: the beta landing, or /verify first for an account that has not passed ZKPassport (G8 Level 2).
     expect(page).toMatch(/const target = landingAfterSignIn\(explicit, status\);/);
-    expect(page).toMatch(/window\.location\.replace\(ph && ph\.required !== false && ph\.verified === false \? personhoodVerifyUrl\(target\) : target\)/);
+    // 8 Dec 2026: not while the temporary Ethereum wallet access is open (lib/access/ethereum-wallet.ts).
+    expect(page).toMatch(/const mustVerify = !!ph && ph\.required !== false && ph\.verified === false && !ethereumAccessOpen\(\);/);
+    expect(page).toMatch(/window\.location\.replace\(mustVerify \? personhoodVerifyUrl\(target\) : target\)/);
     expect(page.match(/void goAfterSignIn\(\);/g)?.length).toBeGreaterThanOrEqual(5);
   });
   it('/beta sends a member straight to the chat and keeps the gate pieces', () => {
