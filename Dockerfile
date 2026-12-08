@@ -183,6 +183,8 @@ ARG NEXT_PUBLIC_ZK_MODE
 # HUMAN_GATE_REQUIRED to take effect: without it the page cannot show the check (lib/g8/humanGate.ts).
 ARG NEXT_PUBLIC_HUMAN_GATE
 ARG NEXT_PUBLIC_PASSKEY_ACCOUNTS
+# Second domain for backup passkeys (lib/auth/site-domains.ts). Empty: the feature does not exist in the build.
+ARG NEXT_PUBLIC_PASSKEY_BACKUP_DOMAIN
 ARG NEXT_PUBLIC_L2_RAILS
 # Nemi link and the ZKPassport verifier address (lib/aztec/zkpassport.ts), read by the client bundle.
 ARG NEXT_PUBLIC_NEMI_URL
