@@ -12,6 +12,11 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 08-Dic-B (Claude, operator's request): the Ethereum wallet access opens the whole app, without the verified seal | claude/ethereum-wallet-full-access
+  - Until ETHEREUM_ACCESS_UNTIL (31 Dec 2026) the middleware does not ask for the ZKPassport pass (`personhoodEnforced()` in lib/personhood/config.ts); after the sign-in the account goes where everyone goes, not to /wallet; usernames are open to it too. The gold tick still comes only from a PersonhoodBinding. The server cannot tell a wallet from a passkey account, so this holds for every unverified account.
+  - Unchanged: cUSDC beta and caps, country rules, adding a device and linking a computer (still verified only). After the date everything closes by itself; unverified @usernames can be freed with scripts/release-unverified-usernames.mjs.
+  - Texts: /connect kicker drops "only" while open; claims register, docs (getting started, security) and the wallet page say so. es, ru, de, zh machine translations.
+  - Evidence: tsc 7 syntax check of the changed files, JSON dictionaries parse, translation coverage of the new t() texts checked by script. Not run: Vitest (test/unit/access/ethereum-wallet.test.ts, test/unit/personhood/personhood.test.ts updated), typed tsc, next build.
 - [~] SESSION 08-Dic-A (Claude, operator's request): "Create a passkey on this device" under ZKPassport on /connect | claude/connect-add-device-passkey
   - A person whose account is open on an old phone could not get a passkey on a new one without a computer: the invite code (Settings → Linked devices) was only shown on computers, and /connect offered the scanner only lower down, as "Scan the code from your computer".
   - Now: the option sits right under the ZKPassport step on every device and opens the same scanner and invite flow (AddThisDevice, invite mode). A phone that holds the account with its passkey also shows the code (PhoneLinkQr onPhone). No server change: /api/auth/device-key/invite never checked the device type. Texts in es, ru, de, zh (machine translations, no native review).

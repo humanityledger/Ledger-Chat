@@ -169,7 +169,7 @@ describe('wiring', () => {
   it('the middleware gates app pages and protected routes', () => {
     const mw = read('middleware.ts');
     expect(mw).toContain('isPersonhoodAppPage(pathname)');
-    expect(mw).toMatch(/personhoodRequired\(\) && !isPersonhoodOpenPath\(pathname\) && !\(await personhoodPassOk\(req, sessionAddress\)\)/);
+    expect(mw).toMatch(/personhoodEnforced\(\) && !isPersonhoodOpenPath\(pathname\) && !\(await personhoodPassOk\(req, sessionAddress\)\)/);
     expect(mw).toContain("code: 'PERSONHOOD_REQUIRED'");
   });
 

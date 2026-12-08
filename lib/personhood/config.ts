@@ -8,7 +8,7 @@
  * of the person (lib/personhood/keys.ts), never the document data. See docs/PERSONHOOD.md.
  */
 
-import { isEthereumAccessPath } from '../access/ethereum-wallet';
+import { ethereumAccessOpen, isEthereumAccessPath } from '../access/ethereum-wallet';
 
 /** The ZKPassport scope. Changing it changes every unique identifier: never edit it in place. */
 export const PERSONHOOD_SCOPE = 'ledgerchat-person-v1';
@@ -35,6 +35,15 @@ export const PERSONHOOD_NONCE_COOKIE = 'hl_ph_nonce';
 export function personhoodRequired(v: string | undefined = process.env.PERSONHOOD_REQUIRED): boolean {
   const s = String(v ?? '').trim().toLowerCase();
   return !(s === 'off' || s === '0' || s === 'false');
+}
+
+/**
+ * Whether an account must have passed ZKPassport to use the app right now. Off with the emergency switch, and
+ * (8 Dec 2026) while the temporary Ethereum wallet access is open (lib/access/ethereum-wallet.ts): until then an
+ * account that has not verified uses the whole app, without the verified seal.
+ */
+export function personhoodEnforced(now: number = Date.now(), v: string | undefined = process.env.PERSONHOOD_REQUIRED): boolean {
+  return personhoodRequired(v) && !ethereumAccessOpen(now);
 }
 
 /**

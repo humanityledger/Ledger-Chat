@@ -6,10 +6,18 @@
  * /connect offers "Enter with an Ethereum wallet" and the signed-in account opens /wallet: its own private
  * wallet, and nothing else.
  *
- * What does not change: the chat, the communities, the settings and every other protected page and API still
- * need ZKPassport (middleware.ts); who may hold or send cUSDC (lib/beta), the caps, the country rules and the
- * exits-only mode. After the date the pages behave as before it, with no release: an unverified account is
- * sent to the ZKPassport step. Money stays in the person's Aztec account either way.
+ * Operator decision of 8 December 2026: until the same date, an account that signed in with its Ethereum wallet
+ * uses all of Ledger Chat (the chat, the communities, the settings, a username), without the verified seal: the
+ * gold tick comes only from a ZKPassport binding (PersonhoodBinding), which such an account does not have. The
+ * middleware does not ask for the ZKPassport pass while the access is open (lib/personhood/config.ts
+ * personhoodEnforced). The server cannot tell an Ethereum wallet from a passkey account, so this holds for every
+ * signed-in account that has not verified.
+ *
+ * What does not change: who may hold or send cUSDC (lib/beta), the caps, the country rules and the exits-only
+ * mode; adding a device or linking a computer still needs ZKPassport (they need a passkey account). After the
+ * date the pages behave as before it, with no release: an unverified account is sent to the ZKPassport step,
+ * and its @username can be freed (scripts/release-unverified-usernames.mjs). Money stays in the person's Aztec
+ * account either way.
  *
  * Shared by the middleware (edge), /connect and /wallet, so it imports nothing.
  */
@@ -34,15 +42,3 @@ export function isEthereumAccessPath(pathname: string, now: number = Date.now())
   return PATHS.includes(p) && ethereumAccessOpen(now);
 }
 
-/**
- * Where a sign-in on /connect?wallet=1 goes instead of the usual place, or null for the usual place.
- * A verified account, or a server that does not ask for ZKPassport, goes where everyone goes.
- */
-export function afterEthereumSignIn(
-  i: { walletMode: boolean; personhood: { required?: boolean; verified?: boolean } | null },
-  now: number = Date.now(),
-): string | null {
-  if (!i.walletMode || !ethereumAccessOpen(now)) return null;
-  if (i.personhood?.verified === true || i.personhood?.required === false) return null;
-  return ETHEREUM_WALLET_PAGE;
-}

@@ -6053,5 +6053,10 @@
  "On your other phone or computer: Settings → Linked devices → Show the code.": "En tu otro móvil u ordenador: Ajustes → Dispositivos vinculados → Mostrar el código.",
  "You scanned the code from your other device. Create a passkey here with Face ID, then confirm once on that device. Same account, same address, same balances.": "Has escaneado el código de tu otro dispositivo. Crea aquí una passkey con Face ID y confirma una vez en ese dispositivo. Misma cuenta, misma dirección, mismos saldos.",
  "Your other device now shows a request. Check that it shows this code, then confirm with your passkey there.": "Tu otro dispositivo muestra ahora una solicitud. Comprueba que aparece este código y confirma allí con tu passkey.",
- "This device gets its own passkey. It opens the same account, verified with ZKPassport, and keeps working when your other device is off.": "Este dispositivo tendrá su propia passkey. Abre la misma cuenta, verificada con ZKPassport, y sigue funcionando con tu otro dispositivo apagado."
+ "This device gets its own passkey. It opens the same account, verified with ZKPassport, and keeps working when your other device is off.": "Este dispositivo tendrá su propia passkey. Abre la misma cuenta, verificada con ZKPassport, y sigue funcionando con tu otro dispositivo apagado.",
+ "Verified humans · ZKPassport": "Humanos verificados · ZKPassport",
+ "Opens all of Ledger Chat until 31 December, without verifying. Your account shows no verified seal. This way in is temporary.": "Abre todo Ledger Chat hasta el 31 de diciembre, sin verificar. Tu cuenta no muestra el sello de verificada. Esta forma de entrar es temporal.",
+ "Temporary, until 31 December: all of Ledger Chat, without the verified seal": "Temporal, hasta el 31 de diciembre: todo Ledger Chat, sin el sello de verificada",
+ "You entered with an Ethereum wallet, without verifying. Until 31 December you can use all of Ledger Chat, without the verified seal.": "Has entrado con una wallet de Ethereum, sin verificar. Hasta el 31 de diciembre puedes usar todo Ledger Chat, sin el sello de verificada.",
+ "Open the chat": "Abrir el chat"
 }

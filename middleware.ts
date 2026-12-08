@@ -36,7 +36,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { jwtVerify } from 'jose/jwt/verify';
 import { isRetiredApiRoute, retiredPageTarget } from './lib/security/retiredRoutes';
 import { isSessionPayload } from './lib/security/sessionClaims';
-import { isPersonhoodAppPage, isPersonhoodOpenPath, personhoodRequired, personhoodVerifyUrl, PERSONHOOD_PASS_COOKIE } from './lib/personhood/config';
+import { isPersonhoodAppPage, isPersonhoodOpenPath, personhoodEnforced, personhoodVerifyUrl, PERSONHOOD_PASS_COOKIE } from './lib/personhood/config';
 import { verifyPersonhoodPass } from './lib/personhood/pass';
 import { ETHEREUM_WALLET_PAGE, isEthereumAccessPath } from './lib/access/ethereum-wallet';
 import { BoundedEdgeRateLimiter, buildCgnatClientKey, checkUpstashEdgeLimit } from './lib/security/edgeRateLimit';
@@ -556,7 +556,7 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
   // 2. Allow all public paths through immediately.
   // A-016: ALWAYS strip client-injected identity headers — even on public paths.
   // Public app pages (/chat is open signed out) still need ZKPassport once someone is signed in.
-  if (personhoodRequired() && isPersonhoodAppPage(pathname) && !isPersonhoodOpenPath(pathname)) {
+  if (personhoodEnforced() && isPersonhoodAppPage(pathname) && !isPersonhoodOpenPath(pathname)) {
     if (earlySession === undefined) earlySession = await extractSessionAddress(req);
     if (earlySession && !(await personhoodPassOk(req, earlySession))) return personhoodBlock(req, pathname);
   }
@@ -614,8 +614,9 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
   }
 
   // G8 Level 2: every protected page and API needs the ZKPassport pass, except verifying itself,
-  // signing in and signing out (lib/personhood/config.ts).
-  if (personhoodRequired() && !isPersonhoodOpenPath(pathname) && !(await personhoodPassOk(req, sessionAddress))) {
+  // signing in and signing out (lib/personhood/config.ts). Not while the temporary Ethereum wallet access
+  // is open (8 Dec 2026, lib/access/ethereum-wallet.ts): then an unverified account uses the whole app.
+  if (personhoodEnforced() && !isPersonhoodOpenPath(pathname) && !(await personhoodPassOk(req, sessionAddress))) {
     return personhoodBlock(req, pathname);
   }
 
