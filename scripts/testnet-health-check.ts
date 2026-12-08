@@ -12,7 +12,7 @@
  * Exit code 0 when every check passes, 1 otherwise, 2 when the node cannot be
  * reached at all.
  */
-import { AZTEC_NETWORKS, checkNetworkDrift } from '../lib/aztec/sequencer/networks';
+import { AZTEC_NETWORKS, checkNetworkDrift, unreviewedDrift } from '../lib/aztec/sequencer/networks';
 import { aztecRpc } from '../lib/aztec/sequencer/rpc';
 
 const net = AZTEC_NETWORKS.testnet;
@@ -54,7 +54,7 @@ async function main() {
   });
   check(
     'matches lib/aztec/sequencer/networks.ts',
-    drift.length === 0,
+    unreviewedDrift(drift).length === 0,
     drift.map((d) => `${d.field}: expected ${d.expected}, got ${d.actual}`).join('; '),
   );
 

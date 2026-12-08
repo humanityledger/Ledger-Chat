@@ -53,6 +53,19 @@ export interface AztecNetworkConfig {
 export const AZTEC_NODE_VERSION = '6.0.0';
 export const AZTEC_DOCKER_IMAGE = 'azteclabs/aztec:6.0.0';
 
+/**
+ * Node software versions accepted on the pinned rollups by the preflight and the testnet health check.
+ * The client is built for 6.0.0. 6.1.0: the public Alpha and testnet nodes report it on the same L1
+ * chain, rollup version and rollup address. A version that is not listed fails both checks until
+ * someone reviews it and adds it here.
+ */
+export const REVIEWED_NODE_VERSIONS: readonly string[] = [AZTEC_NODE_VERSION, '6.1.0'];
+
+/** The drift a person must look at: everything except a node version in REVIEWED_NODE_VERSIONS. */
+export function unreviewedDrift<T extends { field: string; actual: string }>(drift: readonly T[]): T[] {
+  return drift.filter((d) => !(d.field === 'nodeVersion' && REVIEWED_NODE_VERSIONS.includes(d.actual)));
+}
+
 export const AZTEC_NETWORKS: Record<AztecNetworkId, AztecNetworkConfig> = {
   mainnet: {
     id: 'mainnet',

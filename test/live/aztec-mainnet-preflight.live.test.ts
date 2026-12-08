@@ -19,7 +19,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { AZTEC_NETWORKS } from '@/lib/aztec/sequencer/networks';
+import { AZTEC_NETWORKS, unreviewedDrift } from '@/lib/aztec/sequencer/networks';
 import { identifyNode, SPONSORED_FPC } from '@/lib/aztec/fees';
 
 const LIVE = process.env.AZTEC_MAINNET_PREFLIGHT === '1';
@@ -45,7 +45,8 @@ describe.skipIf(!LIVE)(`Aztec Alpha mainnet preflight (${NODE_URL})`, () => {
     const id = identifyNode(info);
     report.push(`node ${info.nodeVersion}, L1 chain ${info.l1ChainId}, rollup version ${info.rollupVersion}; drift: ${id.drift.length ? JSON.stringify(id.drift) : 'none'}`);
     expect(id.network).toBe('mainnet');
-    expect(id.drift).toEqual([]);
+    // A reviewed node version on the same rollup is accepted; any other difference fails.
+    expect(unreviewedDrift(id.drift)).toEqual([]);
   }, 60_000);
 
   it('has no sponsored fee payer at the testnet address', async () => {
