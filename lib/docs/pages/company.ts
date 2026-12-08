@@ -24,7 +24,7 @@ export const about: DocPage = {
       strongFirst: true,
       rows: [
         ["Ledger Chat", "Direct messages encrypted with MLS through XMTP, communities, voice and video calls, and public payments from a wallet you connect.", "Early access, in the browser."],
-        ["Private payments wallet", "Private balances on Aztec: shield, send, receive by QR code and unshield, with proofs made on your device.", "Aztec Alpha, which settles on Ethereum mainnet, with a cap per payment. No external audit yet; one began on 25 November 2026."],
+        ["Private payments wallet", "Private balances on Aztec: shield, send, receive by QR code and unshield, with proofs made on your device.", "Aztec Alpha, which settles on Ethereum mainnet, with a cap per payment. No external audit yet."],
         ["Documentation", "How every part works, what it can see, and which security findings are still open.", "[Read it](/docs/overview)."],
       ],
     },

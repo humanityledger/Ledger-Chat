@@ -51,6 +51,25 @@ describe('copy audit: BN254 and Oxide', () => {
     });
   }
 
+  // No external audit has started (8 Dec 2026): nothing may say that one began, in any public text or picture source.
+  const auditStarted = [
+    'An external audit began on 25 November 2026.',
+    '| External audit | Began 25 Nov 2026; no report yet |',
+    'Closed beta, audit underway.',
+    'Una auditoría externa empezó el 25 de noviembre.',
+    'Beta cerrada, auditoría en curso.',
+  ];
+  for (const text of auditStarted) {
+    it(`refuses: ${text}`, () => {
+      for (const file of ['README.md', 'SECURITY.md', 'docs/post.md', 'launch/x.md', 'assets/launch/card.html']) {
+        expect(scan({ [file]: `${text}\n` }), file).toBe(1);
+      }
+    });
+  }
+  it('allows saying that there is no external audit', () => {
+    expect(scan({ 'README.md': 'There is no external audit, and no auditor is engaged.\n' })).toBe(0);
+  });
+
   it('"2-of-2" is refused in the interface but allowed in documentation', () => {
     expect(scan({ 'components/X.tsx': 'export const A = () => <p>2-of-2 protection</p>;\n' })).toBe(1);
     expect(scan({ 'docs/x.md': 'Oxide is a 2-of-2 between the proof and an enclave.\n' })).toBe(0);

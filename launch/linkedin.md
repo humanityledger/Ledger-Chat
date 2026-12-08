@@ -19,7 +19,7 @@ How it works, in three steps:
 
 Where it stands, plainly:
 • private payments run in a closed technical beta on Aztec Alpha, in cUSDC, for at most 100 invited people, with a cap per payment
-• an external audit began on 25 November; the report will be published in full
+• there is no external audit yet; when there is a report, it will be published in full
 • every payment recorded so far was between accounts I run
 • Humanity Ledger is not affiliated with Aztec Labs or XMTP Labs
 
@@ -45,7 +45,7 @@ Ledger Chat is now open source: end-to-end encrypted messaging (XMTP, MLS) with 
 
 On chain, a payment shows that it happened and its fee. Not the amount, not the people.
 
-Status: closed cUSDC beta on Aztec Alpha, capped per payment. External audit began 25 November, report pending. Not affiliated with Aztec Labs or XMTP Labs.
+Status: closed cUSDC beta on Aztec Alpha, capped per payment. No external audit yet. Not affiliated with Aztec Labs or XMTP Labs.
 
 Code and every claim with its source: link in the first comment. A star on the repository helps other engineers find it.
 ```
@@ -53,7 +53,7 @@ Code and every claim with its source: link in the first comment. A star on the r
 ## Short (English)
 
 ```
-Ledger Chat is open source: encrypted messages and private payments in one conversation, built on XMTP and Aztec. Closed beta, audit underway. Code in the first comment.
+Ledger Chat is open source: encrypted messages and private payments in one conversation, built on XMTP and Aztec. Closed beta, no external audit yet. Code in the first comment.
 ```
 
 ## Larga (español)
@@ -70,7 +70,7 @@ Cómo funciona:
 
 Dónde está, sin adornos:
 • los pagos privados funcionan en una beta técnica cerrada en Aztec Alpha, en cUSDC, para un máximo de 100 personas invitadas y con tope por pago
-• una auditoría externa empezó el 25 de noviembre; el informe se publicará completo
+• todavía no hay auditoría externa; cuando haya un informe, se publicará completo
 • todos los pagos registrados hasta hoy fueron entre cuentas que gestiono yo
 • Humanity Ledger no está afiliado a Aztec Labs ni a XMTP Labs
 
@@ -80,5 +80,5 @@ Si quieres que los pagos privados dentro de la mensajería existan, lo más úti
 ## Corta (español)
 
 ```
-Ledger Chat ya es código abierto: mensajes cifrados y pagos privados en la misma conversación, sobre XMTP y Aztec. Beta cerrada, auditoría en curso. Código en el primer comentario.
+Ledger Chat ya es código abierto: mensajes cifrados y pagos privados en la misma conversación, sobre XMTP y Aztec. Beta cerrada, todavía sin auditoría externa. Código en el primer comentario.
 ```

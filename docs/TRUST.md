@@ -8,7 +8,7 @@ State on 26 November 2026. Each line points to the file that makes it true. If t
 |---|---|
 | Messaging | Live. While the beta runs, the chat opens only for invited members. Direct messages are end-to-end encrypted by XMTP (MLS, RFC 9420). We use XMTP's browser SDK 5.2.0; we do not implement MLS ourselves. |
 | Private payments | A closed technical beta on Aztec Alpha, in cUSDC, for at most 100 invited members, from 23 Nov 2026 to 23 Feb 2027 ([`beta/CUSDC_BETA.md`](beta/CUSDC_BETA.md)). It is not a public launch. |
-| External audit | Began 25 Nov 2026. No report yet. When it exists it will be published in full from [`/docs/audits`](https://ledgerchat.org/docs/audits), and `audit` in [`deployments/aztec-mainnet.json`](../deployments/aztec-mainnet.json) will point to it. Until then nothing here is externally audited. |
+| External audit | None yet, and no auditor is engaged. When a report exists it will be published in full from [`/docs/audits`](https://ledgerchat.org/docs/audits), and `audit` in [`deployments/aztec-mainnet.json`](../deployments/aztec-mainnet.json) will point to it. Until then nothing here is externally audited. |
 | Network | Aztec 6.0.0 "Tierra" (Alpha V6), which settles on Ethereum mainnet and carries real value. Aztec describes Alpha as early, with critical bugs expected. |
 | Who runs it | Stefan Antonio Cirisanu, Humanity Ledger. Not affiliated with, endorsed by or audited by Aztec Labs, the Aztec Foundation, XMTP Labs or human.tech. |
 

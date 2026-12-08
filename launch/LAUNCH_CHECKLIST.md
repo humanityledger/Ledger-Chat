@@ -22,7 +22,7 @@ Branch `launch/1000-stars`. Every phase of both launch briefs (the seven-phase l
 | 6 Launch | `launch/x-thread.md`, `launch/x-variants.md`, `launch/linkedin.md`, `launch/sequence.md`, `launch/objections.md` | Ready to paste; every X post under 280 characters |
 | 7 | `launch/LAUNCH_CHECKLIST.md` | This file |
 
-No file under `contracts/aztec/` and no wallet code changed: an external audit began on 25 November 2026, and contract changes would move class IDs away from the audited code.
+No file under `contracts/aztec/` and no wallet code changed: contract changes would move class IDs away from the version prepared for an external audit, which has not started.
 
 ## 2. Before T0
 

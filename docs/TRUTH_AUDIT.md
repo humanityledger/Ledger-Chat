@@ -6,7 +6,7 @@ Every public claim in `README.md`, `SECURITY.md`, `docs/QUICKSTART.md`, `docs/RU
 
 | Fact | Source |
 |---|---|
-| External audit began 25 Nov 2026, no report; `audit` is `null` | `deployments/aztec-mainnet.json`, `docs/audit/START_HERE.md` |
+| No external audit, no auditor engaged (corrected 8 Dec 2026); `audit` is `null` | `deployments/aztec-mainnet.json`, `docs/audit/START_HERE.md` |
 | Closed cUSDC beta: at most 100 members, single-use codes, 23 Nov 2026 to 23 Feb 2027 | `lib/beta/cusdc-beta.ts` (lines 14 and 75), `docs/beta/CUSDC_BETA.md` |
 | No direct payment on Alpha above 100 cUSDC (`ALPHA_MAX_AMOUNT`, 100,000,000 base units) | `lib/protocol/fees.ts` line 139 |
 | Network: Aztec 6.0.0 "Tierra" (Alpha V6), settles on Ethereum mainnet | `deployments/aztec-mainnet.json` (`network`) |
@@ -20,8 +20,8 @@ Two invitation programmes exist and are not the same thing: the **closed alpha**
 
 | ID | Where | What it said | What is true | Action |
 |---|---|---|---|---|
-| T-01 | `docs/STATUS.md` line 11 | "An external audit begins today." | A relative date goes stale the next day. | Now "began on 25 November 2026". **Fixed.** |
-| T-02 | `audits/README.md` line 3 | State on 13 Nov 2026, no mention of the audit that began | Audit began 25 Nov 2026, no report | Header updated to 26 Nov 2026. **Fixed.** |
+| T-01 | `docs/STATUS.md` line 11 | "An external audit begins today." | A relative date goes stale the next day. | Changed to a fixed date, which was also wrong: no audit had started. RETRACTED on 8 Dec 2026. |
+| T-02 | `audits/README.md` line 3 | State on 13 Nov 2026, no mention of the audit that began | The claim that an audit had started was wrong | RETRACTED on 8 Dec 2026: no auditor is engaged. |
 | T-03 | `SECURITY.md` §3, §4, invariant 5, two threat rows, RISK-03/04/06 | VK state machine in `lib/aztec/verifier.ts`, `test/vk_hash_mismatch.test.ts`, `circuits/CONSTRAINT_COMPLETENESS.md`, 14-day VK timelock | None of those files exist since the standalone circuits were retired to `archive/standalone-circuits/` on 25 Nov 2026; the VK registry was never deployed | `SECURITY.md` rewritten around the product as it is. **Fixed.** |
 | T-04 | `SECURITY.md` threat matrix | TURN relay "masks peer IP addresses" | Relay is forced only when "Hide my IP address" is on (`components/terminal/LedgerChatV2.tsx` line 2337) | Stated as an option. **Fixed.** |
 | T-05 | `SECURITY.md` §6 | "EDGE MIDDLEWARE (Vercel Edge)" | Deployed on Railway (`railway.toml`) | Hosting claim removed. **Fixed.** |

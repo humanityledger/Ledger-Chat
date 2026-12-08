@@ -22,7 +22,7 @@ A messaging app where private conversations and communities are end-to-end encry
 ## What is not shipped, on purpose
 
 - **No community treasury contract** is deployed on Alpha or on the test network. The treasury panel says so and shows no balance. A community can draft a treasury proposal and vote on it; nothing is paid from it.
-- **Our contracts have no external audit report yet.** An external review started on 25 November 2026. `deployments/aztec-mainnet.json` keeps `"audit": null` until a signed report is committed, and the Alpha gate for agreements stays closed.
+- **Our contracts have no external audit, and no auditor is engaged yet.** `deployments/aztec-mainnet.json` keeps `"audit": null` until a signed report is committed, and the Alpha gate for agreements stays closed.
 - **cUSDC in agreements** waits for A-02: the AIP-20 token has `transfer_private_to_private`, not `transfer_in_private`, so escrows and payment streams cannot hold it until a reviewed contract update.
 - **Identity credentials** such as ZKPassport are described as an interface only (`lib/aztec/zkpassport.ts`); no verifier is configured and none is trusted.
 - **Private swaps** are not built into Ledger Chat. The wallet links to Nemi, a separate exchange listed in Aztec's ecosystem directory, and reads balances again when the person comes back.

@@ -46,7 +46,7 @@ export const securityModel: DocPage = {
         "**The fee payer of a private payment.** Your account pays each network fee publicly, so its transactions can be linked to each other, although amounts and recipients stay private. Paying the fee through a shared private fee contract is written and off by default.",
         "**Losing every device and your passkey.** Nobody can open the account again, and because each person may hold only one account, a new one is refused. A recovery path for this case does not exist yet.",
         "**A future quantum computer.** The connection to our site and the secrets of every conversation are already agreed with hybrid post-quantum key exchange; payments, proofs and signatures remain classical and move with Aztec and Ethereum. See [Post-quantum plan](/docs/post-quantum).",
-        "**Code without an audit.** An external audit began on 25 November 2026. Until its report is published on the [audits page](/docs/audits), none of our code or contracts has an external audit.",
+        "**Code without an audit.** None of our code or contracts has an external audit, and no auditor is engaged yet. When a report exists, it will be published in full on the [audits page](/docs/audits).",
       ],
     },
     { t: "h2", text: "What no messenger can protect against" },
@@ -85,7 +85,7 @@ export const audits: DocPage = {
     {
       t: "status",
       items: [
-        { label: "External audit", state: "development", text: "Began on 25 November 2026. No report yet: until it is published here, nothing is externally audited." },
+        { label: "External audit", state: "unavailable", text: "None yet, and no auditor is engaged. Until a report is published here, nothing is externally audited." },
         { label: "Application penetration test", state: "unavailable", text: "Not carried out yet." },
         { label: "Internal code review", state: "available", text: "October 2026, the private wallet and portal in November 2026, the chat and test suite on 24 November 2026, and identity, sign in and device linking from 26 to 29 November 2026. Results below." },
       ],
@@ -185,7 +185,7 @@ export const audits: DocPage = {
         ["Dependencies", "Some third party packages have published advisories.", "Being upgraded in order of severity."],
         ["Public fee payer", "Each private transaction names the account that pays its fee.", "Payment through the shared PrivateFPC is written and off by default; not tried on Aztec Alpha yet."],
         ["Passkeys on real devices", "Passkey unlock is tested against a simulated authenticator only.", "To be tested on iPhone, Android, Windows and a security key."],
-        ["Contracts not audited", "Escrow, streams, the identity contract and the Ethereum portal have no external audit.", "The external audit began on 25 November 2026. Escrow, streams and the portal stay off Aztec Alpha and Ethereum until there is a recorded deployment after review."],
+        ["Contracts not audited", "Escrow, streams, the identity contract and the Ethereum portal have no external audit.", "There is no external audit yet. Escrow, streams and the portal stay off Aztec Alpha and Ethereum until there is a recorded deployment after review."],
         ["Second account with a differently spelled document", "Two documents that spell a name differently can still give one person two accounts.", "Open. The same names and date of birth are caught."],
         ["Same name and date of birth", "A second, different person with the same full name and date of birth is refused.", "Open. A manual path is not built yet."],
         ["No recovery after losing every device and passkey", "The account cannot be opened again, and ZKPassport refuses a new one for the same person.", "Open."],

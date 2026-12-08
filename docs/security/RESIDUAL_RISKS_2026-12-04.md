@@ -2,7 +2,7 @@
 
 This register replaces the RISK table in `docs/AUDIT_DOSSIER.md`, which is kept as it was written on 31 October 2026.
 
-Every state below rests on evidence that can be re-run. **CLOSED** means the risk no longer applies to code that ships, not that it was audited: `"audit"` stays `null` (`deployments/aztec-mainnet.json`) until the external report started on 25 November 2026 is published.
+Every state below rests on evidence that can be re-run. **CLOSED** means the risk no longer applies to code that ships, not that it was audited: `"audit"` stays `null` (`deployments/aztec-mainnet.json`) until an external audit is done and its report published; none has started.
 
 | ID | Risk | State | Evidence or plan |
 |---|---|---|---|

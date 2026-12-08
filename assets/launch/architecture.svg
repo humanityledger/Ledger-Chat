@@ -83,5 +83,5 @@
   <!-- Footer -->
   <line x1="40" y1="590" x2="1160" y2="590" stroke="#e5e7eb"/>
   <text x="40" y="620" font-size="14" fill="#111827"><tspan font-weight="700">Never leaves the device:</tspan> private keys, message plaintext, payment amount and recipient.</text>
-  <text x="40" y="646" font-size="14" fill="#4b5563">Closed cUSDC beta on Aztec Alpha, capped per payment. External audit began 25 Nov 2026, no report yet. Not affiliated with Aztec Labs or XMTP Labs.</text>
+  <text x="40" y="646" font-size="14" fill="#4b5563">Closed cUSDC beta on Aztec Alpha, capped per payment. No external audit yet. Not affiliated with Aztec Labs or XMTP Labs.</text>
 </svg>

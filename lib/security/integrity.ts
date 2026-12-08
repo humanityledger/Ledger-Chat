@@ -62,7 +62,7 @@ export const INTEGRITY_MANIFEST: IntegrityManifest = Object.freeze({
   policy: {
     clientProving: 'Every private transaction is proved on the user device by the PXE in the browser',
     witnessEgress: 'Private inputs and spending keys never leave the device',
-    externalAudit: 'No external audit report yet; one begins on 25 November 2026',
+    externalAudit: 'No external audit report yet; no auditor is engaged',
   },
 });
 
