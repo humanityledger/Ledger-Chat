@@ -6058,5 +6058,11 @@
  "Opens all of Ledger Chat until 31 December, without verifying. Your account shows no verified seal. This way in is temporary.": "Abre todo Ledger Chat hasta el 31 de diciembre, sin verificar. Tu cuenta no muestra el sello de verificada. Esta forma de entrar es temporal.",
  "Temporary, until 31 December: all of Ledger Chat, without the verified seal": "Temporal, hasta el 31 de diciembre: todo Ledger Chat, sin el sello de verificada",
  "You entered with an Ethereum wallet, without verifying. Until 31 December you can use all of Ledger Chat, without the verified seal.": "Has entrado con una wallet de Ethereum, sin verificar. Hasta el 31 de diciembre puedes usar todo Ledger Chat, sin el sello de verificada.",
- "Open the chat": "Abrir el chat"
+ "Open the chat": "Abrir el chat",
+ "Start chatting now. Verify with ZKPassport when you want private payments and the verified seal.": "Empieza a chatear ya. Verifícate con ZKPassport cuando quieras pagos privados y el sello de verificación.",
+ "I am new: create my account": "Soy nuevo: crear mi cuenta",
+ "With Face ID, your fingerprint or your screen lock. No phone number and no document.": "Con Face ID, tu huella o el bloqueo de pantalla. Sin número de teléfono ni documento.",
+ "I have an account: open it": "Ya tengo cuenta: abrirla",
+ "With the passkey you created before.": "Con la passkey que creaste antes.",
+ "No passkey was used. If your account is open on another device, choose \"Create a passkey on this device\".": "No se ha usado ninguna passkey. Si tu cuenta está abierta en otro dispositivo, elige «Crear una passkey en este dispositivo»."
 }

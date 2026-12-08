@@ -19,6 +19,7 @@ import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { canonicalUsername, newLinkToken, usernameProblem, usernameSuggestions, USERNAME_PROBLEM_TEXT } from '@/lib/chat/usernames';
 import { guardUsernameStore } from '@/lib/chat/usernameRouteGuard';
 import { personhoodEnforced } from '@/lib/personhood/config';
+import { chatWithoutDocument } from '@/lib/access/chat-without-document';
 import { bindingForWallet } from '@/lib/personhood/store';
 
 export const dynamic = 'force-dynamic';
@@ -53,7 +54,7 @@ async function handlePUT(req: NextRequest) {
   // 29 Nov 2026: usernames belong to people verified with ZKPassport (one person, one account). Until the
   // temporary Ethereum wallet access closes (8 Dec 2026), an unverified account may choose one too; after it,
   // scripts/release-unverified-usernames.mjs can free them.
-  if (personhoodEnforced() && !(await bindingForWallet(who))) {
+  if (!chatWithoutDocument() && personhoodEnforced() && !(await bindingForWallet(who))) {
     return NextResponse.json({ error: 'Verify with ZKPassport to choose a username.', code: 'VERIFY_FIRST' }, { status: 403 });
   }
   const rl = await checkRateLimit(who, { max: 10, windowSec: 3600, prefix: 'rl:username-set' });

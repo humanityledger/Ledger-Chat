@@ -9,6 +9,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { callerSession } from '@/lib/auth/linkedSession';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { personhoodRequired } from '@/lib/personhood/config';
+import { chatWithoutDocument } from '@/lib/access/chat-without-document';
 import { bindingForWallet } from '@/lib/personhood/store';
 import { INVITE_TTL_SEC, inviteStatus, openInvite } from '@/lib/auth/deviceKeyRelay';
 
@@ -21,7 +22,7 @@ export async function POST(req: NextRequest) {
   if (!caller) return NextResponse.json({ code: 'NO_SESSION' }, { status: 401, headers: NO_STORE });
   if (caller.deviceId) return NextResponse.json({ code: 'LINKED_DEVICE' }, { status: 403, headers: NO_STORE });
   // One person, one account: only an account verified with ZKPassport adds devices.
-  if (personhoodRequired() && !(await bindingForWallet(caller.wallet))) {
+  if (!chatWithoutDocument() && personhoodRequired() && !(await bindingForWallet(caller.wallet))) {
     return NextResponse.json({ code: 'VERIFY_FIRST' }, { status: 403, headers: NO_STORE });
   }
   const rl = await checkRateLimit(caller.wallet, { max: 20, windowSec: 600, prefix: 'rl:devkey-invite' });

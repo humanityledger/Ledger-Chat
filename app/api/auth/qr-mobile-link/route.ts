@@ -5,6 +5,7 @@ import { QR_TTL_SEC, QR_UUID_RE, qrClaimKey, qrEphKey, qrSessionKey, readKey, se
 import { callerSession } from '@/lib/auth/linkedSession';
 import { DEVICE_ID_RE } from '@/lib/auth/linkedDevices';
 import { personhoodRequired } from '@/lib/personhood/config';
+import { chatWithoutDocument } from '@/lib/access/chat-without-document';
 import { bindingForWallet } from '@/lib/personhood/store';
 
 export const dynamic = 'force-dynamic';
@@ -41,7 +42,7 @@ export async function POST(req: NextRequest) {
     }
     const wallet = caller.wallet;
     // One person, one account (29 Nov 2026): only an account verified with ZKPassport links a computer.
-    if (personhoodRequired() && !(await bindingForWallet(wallet))) {
+    if (!chatWithoutDocument() && personhoodRequired() && !(await bindingForWallet(wallet))) {
       return NextResponse.json({ error: 'Verify with ZKPassport on this phone first, then scan the code again.', code: 'VERIFY_FIRST' }, { status: 403 });
     }
 

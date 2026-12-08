@@ -6058,5 +6058,11 @@
  "Opens all of Ledger Chat until 31 December, without verifying. Your account shows no verified seal. This way in is temporary.": "在 12 月 31 日之前无需验证即可使用完整的 Ledger Chat。你的账户不显示已验证标记。此登录方式为临时方式。",
  "Temporary, until 31 December: all of Ledger Chat, without the verified seal": "临时，至 12 月 31 日：完整的 Ledger Chat，不显示已验证标记",
  "You entered with an Ethereum wallet, without verifying. Until 31 December you can use all of Ledger Chat, without the verified seal.": "你使用以太坊钱包进入，未经验证。在 12 月 31 日之前，你可以使用完整的 Ledger Chat，但不显示已验证标记。",
- "Open the chat": "打开聊天"
+ "Open the chat": "打开聊天",
+ "Start chatting now. Verify with ZKPassport when you want private payments and the verified seal.": "现在就开始聊天。需要私密支付和认证标志时，再用 ZKPassport 验证。",
+ "I am new: create my account": "我是新用户：创建账户",
+ "With Face ID, your fingerprint or your screen lock. No phone number and no document.": "使用面容 ID、指纹或屏幕锁定。无需电话号码和证件。",
+ "I have an account: open it": "我已有账户：打开",
+ "With the passkey you created before.": "使用您之前创建的通行密钥。",
+ "No passkey was used. If your account is open on another device, choose \"Create a passkey on this device\".": "未使用任何通行密钥。如果您的账户已在其他设备上打开，请选择“在此设备上创建通行密钥”。"
 }

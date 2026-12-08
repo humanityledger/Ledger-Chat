@@ -90,6 +90,10 @@ export interface ConnectViewProps {
   /** G8 passkey account (NEXT_PUBLIC_PASSKEY_ACCOUNTS): sign in or create, no wallet. */
   onPasskey?: (mode: 'signin' | 'create') => void;
   passkeyBusy?: boolean;
+  /** Chat first, document later (lib/access/chat-without-document.ts, off by default). */
+  chatFirst?: boolean;
+  /** Safari made the passkey and needs one more tap to open it. */
+  secondTouch?: boolean;
   /** G8 HumanGate card (NEXT_PUBLIC_HUMAN_GATE), shown in place of the choices until it passes. */
   humanGate?: React.ReactNode;
   /** The ZKPassport step, shown in /connect for a signed-in account that has not verified (29 Nov 2026). */
@@ -309,9 +313,9 @@ function Choose(p: ConnectViewProps) {
   if (p.ethereumAccess && p.showLegacyWallets) return <EthereumEntry {...p} />;
   return (
     <>
-      <p className={s.kicker}><span className={s.kickerSeal} aria-hidden="true"><GoldSeal size={20} /></span>{p.ethereumAccess ? t("Verified humans · ZKPassport") : t("Verified humans only · ZKPassport")}</p>
+      <p className={s.kicker}><span className={s.kickerSeal} aria-hidden="true"><GoldSeal size={20} /></span>{p.ethereumAccess || p.chatFirst ? t("Verified humans · ZKPassport") : t("Verified humans only · ZKPassport")}</p>
       <h1 className={s.title}>{t("Sign in to Ledger Chat")}</h1>
-      <p className={s.subtitle}>{t("Create or open your account, then verify with ZKPassport: one person, one account.")}</p>
+      <p className={s.subtitle}>{p.chatFirst ? t("Start chatting now. Verify with ZKPassport when you want private payments and the verified seal.") : t("Create or open your account, then verify with ZKPassport: one person, one account.")}</p>
 
       {p.onPasskey ? null : <PersonhoodGuide />}
 
@@ -321,6 +325,15 @@ function Choose(p: ConnectViewProps) {
               then /verify asks for the ZKPassport proof. Wallets stay only for older accounts. */}
           {/* 29 Nov 2026: sign-in is ZKPassport. The QR comes first; one Face ID touch at the end opens
               (or creates) the account whose keys protect the chats (components/connect/PersonhoodVerify). */}
+          {p.chatFirst ? (
+            <>
+              <div className={s.options} data-testid="chat-first">
+                <Option icon={KeyRound} name={p.secondTouch ? t("One more touch: confirm with Face ID") : t("I am new: create my account")} hint={t("With Face ID, your fingerprint or your screen lock. No phone number and no document.")} onClick={() => p.onPasskey?.('create')} disabled={p.passkeyBusy} />
+                {p.secondTouch ? null : <Option icon={KeyRound} name={t("I have an account: open it")} hint={t("With the passkey you created before.")} onClick={() => p.onPasskey?.('signin')} disabled={p.passkeyBusy} />}
+              </div>
+              <div className={s.divider}>{t("or")}</div>
+            </>
+          ) : null}
           {p.verifyPanel}
           {p.onAddDevice ? (
             <div className={s.options}>

@@ -39,6 +39,7 @@ import { isSessionPayload } from './lib/security/sessionClaims';
 import { isPersonhoodAppPage, isPersonhoodOpenPath, personhoodEnforced, personhoodVerifyUrl, PERSONHOOD_PASS_COOKIE } from './lib/personhood/config';
 import { verifyPersonhoodPass } from './lib/personhood/pass';
 import { ETHEREUM_WALLET_PAGE, isEthereumAccessPath } from './lib/access/ethereum-wallet';
+import { documentNeededFor } from './lib/access/chat-without-document';
 import { BoundedEdgeRateLimiter, buildCgnatClientKey, checkUpstashEdgeLimit } from './lib/security/edgeRateLimit';
 import { edgeCountry, isGeoExemptPath, resolveRestrictedCountries } from './lib/security/geoPolicy';
 
@@ -556,7 +557,8 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
   // 2. Allow all public paths through immediately.
   // A-016: ALWAYS strip client-injected identity headers — even on public paths.
   // Public app pages (/chat is open signed out) still need ZKPassport once someone is signed in.
-  if (personhoodEnforced() && isPersonhoodAppPage(pathname) && !isPersonhoodOpenPath(pathname)) {
+  // documentNeededFor is always true unless the operator lets people chat without it (off by default).
+  if (documentNeededFor(pathname) && personhoodEnforced() && isPersonhoodAppPage(pathname) && !isPersonhoodOpenPath(pathname)) {
     if (earlySession === undefined) earlySession = await extractSessionAddress(req);
     if (earlySession && !(await personhoodPassOk(req, earlySession))) return personhoodBlock(req, pathname);
   }
@@ -616,7 +618,7 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
   // G8 Level 2: every protected page and API needs the ZKPassport pass, except verifying itself,
   // signing in and signing out (lib/personhood/config.ts). Not while the temporary Ethereum wallet access
   // is open (8 Dec 2026, lib/access/ethereum-wallet.ts): then an unverified account uses the whole app.
-  if (personhoodEnforced() && !isPersonhoodOpenPath(pathname) && !(await personhoodPassOk(req, sessionAddress))) {
+  if (documentNeededFor(pathname) && personhoodEnforced() && !isPersonhoodOpenPath(pathname) && !(await personhoodPassOk(req, sessionAddress))) {
     return personhoodBlock(req, pathname);
   }
 

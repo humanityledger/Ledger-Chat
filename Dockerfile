@@ -182,6 +182,8 @@ ARG NEXT_PUBLIC_ZK_MODE
 # G8 feature flags (default off). NEXT_PUBLIC_HUMAN_GATE must be built in for the server's
 # HUMAN_GATE_REQUIRED to take effect: without it the page cannot show the check (lib/g8/humanGate.ts).
 ARG NEXT_PUBLIC_HUMAN_GATE
+# Chat first, document later (lib/access/chat-without-document.ts): off unless "on", and only with the human gate.
+ARG NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT
 ARG NEXT_PUBLIC_PASSKEY_ACCOUNTS
 ARG NEXT_PUBLIC_L2_RAILS
 # Nemi link and the ZKPassport verifier address (lib/aztec/zkpassport.ts), read by the client bundle.
