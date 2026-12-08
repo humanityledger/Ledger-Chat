@@ -12,6 +12,12 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 09-Dic-A (Claude, operator's request): backup passkeys on a second domain, the independence notice, and chat first with the document later | claude/backup-passkey-domain, claude/independent-project-notice, claude/chat-without-document (three pull requests, not merged by the agent)
+  - Backup passkeys: NEXT_PUBLIC_PASSKEY_BACKUP_DOMAIN and BACKUP_SITE, both empty. The account root is wrapped with the device record format that already existed; no existing passkey changes. docs/design/BACKUP_DOMAIN.md.
+  - Independence notice: the same words on both sign-in screens, in the landing questions, README and SECURITY, in five languages. The copy guard refuses confusable product names. Visible as soon as it is deployed. No binding legal text changed (OD-8).
+  - Chat first: NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT, empty. Sending cUSDC and joining a beta still need ZKPassport, checked on the server. It changes the decision of 28 Nov 2026, so Stefan switches it on, after the texts in docs/design/CHAT_WITHOUT_DOCUMENT.md.
+  - Evidence: backup-passkey-domain at dc541c2, in GitHub Actions: typecheck, lint and Vitest green (459 files passed, 5 skipped). Chromium 158 with a virtual authenticator: an account made on ledgerchat.org opened on a second domain with the same address (viem and zod replaced by stand-ins). The other two branches: see their pull requests.
+  - Not done: no real phone, no real second domain, no real funds. es, ru, de, zh are machine translations. npm audit fails on main too (high findings in dependencies), so those checks are red in every branch.
 - [~] SESSION 08-Dic-C (Claude, operator's request): the claim that an external audit had begun is withdrawn everywhere an agent may edit | claude/audit-truth-pass
   - The operator confirmed on 8 Dec 2026 that the project still needs an external audit. README, SECURITY, /docs in five languages, /api/security/integrity, reviewer docs, launch drafts and both launch pictures now say there is none and no auditor is engaged. `audit` stays null.
   - Guard: scripts/check-forbidden-copy.mjs refuses the claim and now also reads SECURITY.md, audits/README.md, launch/ and the picture sources. social-preview.png has an editable source.

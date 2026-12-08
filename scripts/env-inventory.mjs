@@ -24,6 +24,8 @@ const SKIP = new Set(['node_modules', '.next', '.git', 'archive', 'legacy']);
 const PURPOSE = {
   NEXT_PUBLIC_G7_IVSK_POP: 'G7 v3 draft, proof of possession of the incoming viewing key (docs/aztec/G7_V3_IVSK_POSSESSION.md). Leave unset: off until reviewed.',
   PERSONHOOD_ID_SECRET: 'G8 Level 2 (ZKPassport): HMAC key, at least 32 random characters, for the document and person fingerprints that keep one account per person. Server only, secret. Never rotate it in place: every fingerprint would change.',
+  NEXT_PUBLIC_PASSKEY_BACKUP_DOMAIN: 'Second domain, owned by the operator, for backup passkeys (docs/design/BACKUP_DOMAIN.md), such as example.org. Empty: off. Fixed at build time. Once a person has a backup passkey, never change it: their passkey works only on that domain.',
+  BACKUP_SITE: 'Server only. "on" opens the app on NEXT_PUBLIC_PASSKEY_BACKUP_DOMAIN, for an emergency (docs/design/BACKUP_DOMAIN.md). Anything else: that domain only publishes /.well-known/webauthn.',
   PERSONHOOD_REQUIRED: 'G8 Level 2: every account must pass ZKPassport (default on). off is the emergency switch that lets signed-in people into the app without it.',
   PERSONHOOD_DOMAIN: 'G8 Level 2: the one domain every ZKPassport proof is scoped to (default ledgerchat.org). Changing it gives every document a new identifier.',
   PERSONHOOD_DEV_MODE: 'G8 Level 2: on accepts ZKPassport mock proofs, and only when NODE_ENV is not production.',

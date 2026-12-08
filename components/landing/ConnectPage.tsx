@@ -47,6 +47,7 @@ import { passkeyAccountsEnabled } from "@/lib/g8/passkeyAccount";
 import { personhoodVerifyUrl } from "@/lib/personhood/config";
 import PersonhoodVerify from "@/components/connect/PersonhoodVerify";
 import { ethereumAccessOpen } from "@/lib/access/ethereum-wallet";
+import { isBackupHost } from "@/lib/auth/site-domains";
 import { AddThisDevice } from "@/components/connect/AddThisDevice";
 import { PhoneLinkScreen } from "@/components/link/PhoneLinkScreen";
 import { inviteFrom } from "@/lib/g8/deviceKey";
@@ -1208,6 +1209,7 @@ export default function ConnectPage() {
         onLinkDevice={() => setShowMobileScanner(true)}
         onPasskey={passkeyAccountsEnabled() ? (m) => void handlePasskey(m) : undefined}
         passkeyBusy={passkeyBusy}
+        backupSite={typeof window !== "undefined" && isBackupHost(window.location.hostname)}
         humanGate={<HumanGateCard onPassed={() => setGatePassed(true)} />}
         verifyPanel={<PersonhoodVerify
           embedded

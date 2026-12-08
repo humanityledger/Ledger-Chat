@@ -41,6 +41,7 @@ import { verifyPersonhoodPass } from './lib/personhood/pass';
 import { ETHEREUM_WALLET_PAGE, isEthereumAccessPath } from './lib/access/ethereum-wallet';
 import { BoundedEdgeRateLimiter, buildCgnatClientKey, checkUpstashEdgeLimit } from './lib/security/edgeRateLimit';
 import { edgeCountry, isGeoExemptPath, resolveRestrictedCountries } from './lib/security/geoPolicy';
+import { backupDomain, backupSiteOpen, isBackupHost, onPrimary, relatedOrigins, WEBAUTHN_WELL_KNOWN } from './lib/auth/site-domains';
 
 import { isPhoneRequest, LANDING_ACCEPT_CH, LANDING_TREE_HEADER, LANDING_VARY } from './lib/landing/device';
 
@@ -406,6 +407,19 @@ function limitPing(req: NextRequest): NextResponse | null {
 export async function middleware(req: NextRequest): Promise<NextResponse> {
   const { pathname } = req.nextUrl;
   let earlySession: string | null | undefined;
+
+  // The second domain for backup passkeys (lib/auth/site-domains.ts). Unset by default: nothing here runs.
+  // It publishes the sites that may ask for its passkeys, and nothing else until BACKUP_SITE=on. The Host
+  // header only ever narrows what is served; a false one gains nothing.
+  if (isBackupHost(req.headers.get('host'), backupDomain())) {
+    if (pathname === WEBAUTHN_WELL_KNOWN) {
+      return NextResponse.json({ origins: relatedOrigins() }, { headers: { 'Cache-Control': 'public, max-age=300' } });
+    }
+    if (!backupSiteOpen()) {
+      if (pathname.startsWith('/api/')) return NextResponse.json({ error: 'Not found.' }, { status: 404 });
+      return NextResponse.redirect(onPrimary(pathname, req.nextUrl.search), 307);
+    }
+  }
 
   // Live latency probe. It stays in front of the session check on purpose:
   // verifying a JWT here would add server time that is not the network, and
