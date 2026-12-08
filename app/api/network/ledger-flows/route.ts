@@ -47,7 +47,7 @@ const CITY_POOL = [
   'Dubai', 'Zurich', 'Frankfurt', 'Paris', 'Seoul', 'Sydney',
   'Toronto', 'Chicago', 'Amsterdam', 'Geneva', 'Abu Dhabi',
 ];
-const TYPE_POOL = ['OTC Desk', 'Exchange', 'Ledger Wallet', 'Sovereign', 'Dark Pool'];
+const TYPE_POOL = ['OTC Desk', 'Exchange', 'Self-custody wallet', 'Sovereign', 'Dark Pool'];
 
 function hashStr(s: string): number {
   let h = 5381;
@@ -161,7 +161,7 @@ export async function GET() {
       const fromEntity = resolveEntity(watchedAddr);
       const toEntity   = recipientAddr !== 'unknown'
         ? resolveEntity(recipientAddr)
-        : { name: 'Unknown', city: 'Undisclosed', type: 'Ledger Wallet' };
+        : { name: 'Unknown', city: 'Undisclosed', type: 'Self-custody wallet' };
 
       // Confirmations
       const blockHeight: number | null = tx.status?.block_height ?? null;

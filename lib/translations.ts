@@ -93,7 +93,7 @@ export const translations = {
         'growth.card4_desc': 'Best Web3 Wallet 2025.',
 
         // Lottie Stack
-        'lottie.wallet.title': 'Humanity Ledger Wallet',
+        'lottie.wallet.title': 'Ledger Chat private wallet',
         'lottie.wallet.desc': 'Non-custodial, biometric-secured vault for your digital assets.',
         'lottie.prediction.title': 'Prediction Markets',
         'lottie.prediction.desc': 'Attest on future outcomes with zero knowledge privacy.',

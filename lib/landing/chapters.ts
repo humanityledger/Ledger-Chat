@@ -8,6 +8,7 @@
  * user counts, throughput figures and dates.
  */
 import { EXTERNAL_LINKS } from '@/lib/constants/links';
+import { INDEPENDENCE_QUESTION } from '@/lib/brand/notice';
 import { FAQ as ALL_FAQ, DEVICES as ALL_DEVICES, FEE_PRIVACY } from '@/lib/landing/content';
 import type { ClaimId, ClaimLabel } from '@/lib/landing/claims';
 import { COMMUNITY_MLS_ON, labelOf } from '@/lib/landing/claims';
@@ -305,6 +306,7 @@ const KEEP = [
 export const FAQ = [
   ...ALL_FAQ.filter((f) => KEEP.includes(f.q)),
   { q: 'How large can a file be?', a: 'Up to 32 GB. The file is encrypted on your device in 16 MiB pieces, and our server stores only those encrypted pieces. Large files need file storage to be switched on for the server you use.' },
+  INDEPENDENCE_QUESTION,
 ];
 export const DEVICES = ALL_DEVICES;
 

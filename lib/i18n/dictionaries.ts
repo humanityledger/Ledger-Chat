@@ -18,7 +18,7 @@ const en = {
     settings: 'Settings',
     functions: 'Features',
     developer: 'Developers',
-    human_card: 'Ledger Card',
+    human_card: 'Ledger Chat card',
     support: 'Support',
     network: 'Network',
     vip: 'VIP MEMBER',
@@ -92,7 +92,7 @@ const en = {
             title: "BTC Flow Visualization",
             category: "Visualization",
             description: "Global flow of Bitcoin across networks and players.",
-            detailedInfo: "Visualize how Bitcoin moves between miners, exchanges, and private ledger wallets using interactive Sankey and flow diagrams. Understand the velocity of the network at a glance.",
+            detailedInfo: "Visualize how Bitcoin moves between miners, exchanges, and private wallets using interactive Sankey and flow diagrams. Understand the velocity of the network at a glance.",
             benefits: ["Interactive Sankey diagrams", "Node-based movement mapping", "Exchange inflow/outflow balance", "Miner distribution tracking"]
           },
           {
@@ -160,7 +160,7 @@ const en = {
       watchlist: 'Watch List',
       watchlistDesc: 'Your private high-value analytics list. Track specific addresses of interest and receive targeted updates whenever these specific entities initiate any movement on the blockchain.',
       flowChart: 'Network Graph',
-      flowChartDesc: 'Visual mapping of the BTC ecosystem. See the complex web of interactions between ledger wallets and major global exchanges to understand the path liquidity is taking across the entire grid.',
+      flowChartDesc: 'Visual mapping of the BTC ecosystem. See the complex web of interactions between wallets and major global exchanges to understand the path liquidity is taking across the entire grid.',
       satoshi: 'Satoshi Detector',
       satoshiDesc: 'The ultimate "Black Swan" event monitor. This tool scans for movements from wallets dormant for 8 years (Satoshi Era). When these ancient ledgers wake up, it usually signals the end of a cycle.',
       cascada: 'Cascade Liquidations',
@@ -272,7 +272,7 @@ const en = {
       title: 'Backed By'
   },
   cards: {
-    title: 'The Ledger Card',
+    title: 'The Ledger Chat card',
     subtitle: 'Spend your crypto instantly, anywhere.',
     designBtn: 'Design Your Card',
     features: {
@@ -283,10 +283,10 @@ const en = {
   },
   nfc: {
     title: 'Tap to Pair',
-    subtitle: 'Turn your Ledger Card into a hardware key.',
+    subtitle: 'Turn your Ledger Chat card into a hardware key.',
     start: 'Start Pairing',
     scanning: 'Scanning...',
-    instruction: 'Hold your Ledger Card against the back of your device.',
+    instruction: 'Hold your Ledger Chat card against the back of your device.',
     success: 'Paired',
   },
   vault: {
@@ -343,7 +343,7 @@ const en = {
   },
   vip: {
       heroTitle: 'Elite Analytics',
-      heroSubtitle: 'Advanced analytical tools to track ledger wallets, predict on-chain liquidations, and measure token unlock pressure. Raw data presented without distractions.',
+      heroSubtitle: 'Advanced analytical tools to track wallets, predict on-chain liquidations, and measure token unlock pressure. Raw data presented without distractions.',
       stats: {
           activeLedgers: 'Active Mega Ledgers',
           tps: 'Current TPS (Active)',

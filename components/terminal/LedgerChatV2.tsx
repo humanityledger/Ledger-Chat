@@ -4973,7 +4973,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             setInitError(tr("Humanity Ledger module failed to load. Please check your network connection and reload the terminal."));
           } else if (errorMsg.includes('No active wallet') || errorMsg.includes('connector') || errorMsg.includes('signMessage') || errorMsg.toLowerCase().includes('unknown signer')) {
             if (isSystemHandshake) {
-               setInitError(tr("Ledger identity not yet synchronized. Connect your wallet or keep this browser open while the desktop terminal finishes the handshake."));
+               setInitError(tr("Your identity is not synchronized yet. Connect your wallet or keep this browser open while the desktop terminal finishes the handshake."));
             } else {
                setInitError(tr("Active wallet connection lost or not detected. Connect your wallet app directly to this browser to proceed."));
             }

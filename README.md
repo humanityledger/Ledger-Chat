@@ -19,6 +19,9 @@ Messages travel over XMTP (MLS, RFC 9420). Payments are proved on your device an
 > [!IMPORTANT]
 > **Status on 8 December 2026.** Private payments run only in a **closed technical beta** on Aztec Alpha: at most 100 invited members, in cUSDC, with a cap per payment and never more than 100 cUSDC, until 23 February 2027. **There is no external audit, and no auditor is engaged**, so nothing here is externally audited. Aztec Alpha carries real value and is early software. Humanity Ledger is not affiliated with, endorsed by or audited by Aztec Labs, the Aztec Foundation, XMTP Labs or human.tech.
 
+> [!NOTE]
+> Ledger Chat is an independent open-source project. It is not affiliated with, endorsed by or connected to Ledger SAS or Ledger hardware wallets. We will never ask for your recovery phrase.
+
 ## Why it matters
 
 * **Pay where you agreed.** Request and send money inside the conversation, without copying an address into another app.

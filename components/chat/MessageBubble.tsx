@@ -1056,7 +1056,7 @@ export const MessageBubble = React.memo(({
               </div>
             ) : msg.senderInboxId === '__bot__' ? (
               <div className={`${CARD} p-3.5 max-w-[340px]`}>
-                <CardLabel icon={<Bot size={13} strokeWidth={2} />}>{tr("Ledger assistant")}</CardLabel>
+                <CardLabel icon={<Bot size={13} strokeWidth={2} />}>{tr("Ledger Chat assistant")}</CardLabel>
                 <div className="text-[15px] text-[#15171c] whitespace-pre-wrap [overflow-wrap:anywhere] mt-2 leading-relaxed">
                   {content.replace(/^🤖 /, '').split('\n').map((line: string, i: number) => (
                     <p key={i} className={line.startsWith('**') ? 'font-semibold' : ''}>
