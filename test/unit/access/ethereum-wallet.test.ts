@@ -1,13 +1,14 @@
 /**
- * Temporary access with an Ethereum wallet (lib/access/ethereum-wallet.ts): an unverified account reaches its
- * private wallet and nothing else, until the end date, and the same wallet opens the same private account.
+ * Temporary access with an Ethereum wallet (lib/access/ethereum-wallet.ts): until the end date an unverified
+ * account uses the whole app, without the verified seal (8 Dec 2026; before it, only its private wallet), and the
+ * same wallet opens the same private account.
  */
 import fs from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SignJWT } from 'jose';
 import { NextRequest } from 'next/server';
-import { ETHEREUM_ACCESS_UNTIL, afterEthereumSignIn, ethereumAccessOpen, isEthereumAccessPath } from '@/lib/access/ethereum-wallet';
-import { isPersonhoodOpenPath } from '@/lib/personhood/config';
+import { ETHEREUM_ACCESS_UNTIL, ethereumAccessOpen, isEthereumAccessPath } from '@/lib/access/ethereum-wallet';
+import { isPersonhoodOpenPath, personhoodEnforced } from '@/lib/personhood/config';
 import { signPersonhoodPass } from '@/lib/personhood/pass';
 import { deriveAccountKeys, WALLET_TYPED_DATA_ALPHA } from '@/lib/aztec/wallet/keys';
 import { betaStep, type BetaStatus } from '@/components/wallet-access/betaStep';
@@ -35,14 +36,10 @@ describe('the rule', () => {
     expect(isPersonhoodOpenPath('/wallet', DURING)).toBe(true);
     expect(isPersonhoodOpenPath('/wallet', AFTER)).toBe(false);
   });
-  it('after the signature: the private wallet for an unverified account, the usual place for everyone else', () => {
-    const go = (walletMode: boolean, personhood: any, now = DURING) => afterEthereumSignIn({ walletMode, personhood }, now);
-    expect(go(true, { required: true, verified: false })).toBe('/wallet');
-    expect(go(true, null)).toBe('/wallet');
-    expect(go(true, { required: true, verified: true })).toBeNull();
-    expect(go(true, { required: false, verified: false })).toBeNull();
-    expect(go(false, { required: true, verified: false })).toBeNull();
-    expect(go(true, { required: true, verified: false }, AFTER)).toBeNull();
+  it('8 Dec 2026: while it is open nobody is asked for ZKPassport to use the app; after it, everyone is again', () => {
+    expect(personhoodEnforced(DURING, '')).toBe(false);
+    expect(personhoodEnforced(AFTER, '')).toBe(true);
+    expect(personhoodEnforced(AFTER, 'off')).toBe(false);
   });
 });
 
@@ -78,13 +75,12 @@ describe('the middleware, with a signed session', () => {
     expect((await ask(link)).next).toBe('1');
     expect((await ask(link, { signedIn: false })).next).toBe('1');
   });
-  it('and nothing else: the chat, the communities, the settings and the APIs still ask for ZKPassport', async () => {
-    for (const p of ['/chat', '/communities', '/settings', '/beta', '/dashboard']) {
+  it('8 Dec 2026: the whole app too, the chat, the communities, the settings and the APIs, without the pass', async () => {
+    for (const p of ['/chat', '/communities', '/settings']) {
       const r = await ask(p);
-      expect([p, r.status, r.next]).toEqual([p, 303, null]);
-      expect(r.to).toContain('/connect?verify=1');
+      expect([p, r.to.includes('verify=1'), r.status === 403]).toEqual([p, false, false]);
     }
-    for (const p of ['/api/aztec/passkeys', '/api/beta/cusdc/member', '/api/chat/messages', '/api/wallet/payment-report']) expect([p, (await ask(p)).status]).toEqual([p, 403]);
+    for (const p of ['/api/chat/messages', '/api/wallet/payment-report']) expect([p, (await ask(p)).status === 403]).toEqual([p, false]);
     expect((await ask('/chat', { verified: true })).next).toBe('1');
   });
   it('signed out, /wallet asks for the Ethereum wallet, and the relay for a session', async () => {
@@ -100,6 +96,8 @@ describe('the middleware, with a signed session', () => {
   it('after the end date an unverified account is sent to ZKPassport again', async () => {
     vi.setSystemTime(AFTER);
     expect((await ask('/wallet')).to).toContain('/connect?verify=1');
+    for (const p of ['/chat', '/communities', '/settings']) expect([p, (await ask(p)).to.includes('/connect?verify=1')]).toEqual([p, true]);
+    expect((await ask('/api/chat/messages')).status).toBe(403);
     expect((await ask('/api/aztec/node', { method: 'POST' })).status).toBe(403);
     expect((await ask('/wallet', { verified: true })).next).toBe('1');
   });
@@ -137,6 +135,12 @@ describe('/connect and /wallet', () => {
     expect(v).toContain('if (p.ethereumAccess && p.showLegacyWallets) return <EthereumEntry {...p} />;');
     expect(v).toMatch(/\{p\.ethereumAccess \? \(\s*<Option icon=\{Wallet\} name=\{t\("Enter with an Ethereum wallet"\)\}/);
     expect(read('components/landing/ConnectPage.tsx')).toContain('ethereumAccess={ethereumAccessOpen()}');
+  });
+  it('8 Dec 2026: after signing in, an unverified account goes where everyone goes while the access is open', () => {
+    expect(read('components/landing/ConnectPage.tsx')).toContain('ph.verified === false && !ethereumAccessOpen()');
+    expect(read('app/api/chat/username/route.ts')).toContain('personhoodEnforced() && !(await bindingForWallet(who))');
+    // Adding a device or linking a computer still needs a verified account.
+    for (const f of ['app/api/auth/device-key/invite/route.ts', 'app/api/auth/link/route.ts', 'app/api/auth/qr-mobile-link/route.ts']) expect(read(f)).toContain('personhoodRequired() && !(await bindingForWallet(');
   });
   it('the account is the session\'s, never the connected wallet\'s', () => {
     const p = read('components/wallet-access/EthereumWalletPage.tsx');

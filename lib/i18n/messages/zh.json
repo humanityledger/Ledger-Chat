@@ -6053,5 +6053,10 @@
  "On your other phone or computer: Settings → Linked devices → Show the code.": "在你的另一部手机或电脑上：设置 → 已关联设备 → 显示代码。",
  "You scanned the code from your other device. Create a passkey here with Face ID, then confirm once on that device. Same account, same address, same balances.": "你已扫描另一台设备上的代码。请在这里用 Face ID 创建通行密钥，然后在那台设备上确认一次。同一个账户、同一个地址、同样的余额。",
  "Your other device now shows a request. Check that it shows this code, then confirm with your passkey there.": "你的另一台设备现在显示一个请求。确认它显示的是这个代码，然后在那里用通行密钥确认。",
- "This device gets its own passkey. It opens the same account, verified with ZKPassport, and keeps working when your other device is off.": "此设备将拥有自己的通行密钥。它打开同一个经 ZKPassport 验证的账户，另一台设备关机时也能继续使用。"
+ "This device gets its own passkey. It opens the same account, verified with ZKPassport, and keeps working when your other device is off.": "此设备将拥有自己的通行密钥。它打开同一个经 ZKPassport 验证的账户，另一台设备关机时也能继续使用。",
+ "Verified humans · ZKPassport": "已验证的真人 · ZKPassport",
+ "Opens all of Ledger Chat until 31 December, without verifying. Your account shows no verified seal. This way in is temporary.": "在 12 月 31 日之前无需验证即可使用完整的 Ledger Chat。你的账户不显示已验证标记。此登录方式为临时方式。",
+ "Temporary, until 31 December: all of Ledger Chat, without the verified seal": "临时，至 12 月 31 日：完整的 Ledger Chat，不显示已验证标记",
+ "You entered with an Ethereum wallet, without verifying. Until 31 December you can use all of Ledger Chat, without the verified seal.": "你使用以太坊钱包进入，未经验证。在 12 月 31 日之前，你可以使用完整的 Ledger Chat，但不显示已验证标记。",
+ "Open the chat": "打开聊天"
 }

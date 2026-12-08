@@ -6053,5 +6053,10 @@
  "On your other phone or computer: Settings → Linked devices → Show the code.": "На другом телефоне или компьютере: Настройки → Связанные устройства → Показать код.",
  "You scanned the code from your other device. Create a passkey here with Face ID, then confirm once on that device. Same account, same address, same balances.": "Вы отсканировали код с другого устройства. Создайте здесь ключ доступа с Face ID и один раз подтвердите на том устройстве. Тот же аккаунт, тот же адрес, те же балансы.",
  "Your other device now shows a request. Check that it shows this code, then confirm with your passkey there.": "На другом устройстве появился запрос. Убедитесь, что в нём этот код, и подтвердите там ключом доступа.",
- "This device gets its own passkey. It opens the same account, verified with ZKPassport, and keeps working when your other device is off.": "Это устройство получит собственный ключ доступа. Он открывает тот же аккаунт, подтверждённый ZKPassport, и работает, даже когда другое устройство выключено."
+ "This device gets its own passkey. It opens the same account, verified with ZKPassport, and keeps working when your other device is off.": "Это устройство получит собственный ключ доступа. Он открывает тот же аккаунт, подтверждённый ZKPassport, и работает, даже когда другое устройство выключено.",
+ "Verified humans · ZKPassport": "Подтверждённые люди · ZKPassport",
+ "Opens all of Ledger Chat until 31 December, without verifying. Your account shows no verified seal. This way in is temporary.": "Открывает весь Ledger Chat до 31 декабря, без подтверждения. У вашего аккаунта нет отметки о подтверждении. Этот способ входа временный.",
+ "Temporary, until 31 December: all of Ledger Chat, without the verified seal": "Временно, до 31 декабря: весь Ledger Chat, без отметки о подтверждении",
+ "You entered with an Ethereum wallet, without verifying. Until 31 December you can use all of Ledger Chat, without the verified seal.": "Вы вошли через кошелёк Ethereum, без подтверждения. До 31 декабря вы можете пользоваться всем Ledger Chat, без отметки о подтверждении.",
+ "Open the chat": "Открыть чат"
 }

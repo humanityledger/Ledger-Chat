@@ -17,6 +17,7 @@ import { Notice, PrimaryButton, TextButton, shortHex } from '@/components/zk/wal
 import { useSystemSignOut } from '@/hooks/useSystemSignOut';
 import { invalidateCusdcBeta } from '@/lib/beta/cusdc-beta-client';
 import { personhoodVerifyUrl } from '@/lib/personhood/config';
+import { ethereumAccessOpen } from '@/lib/access/ethereum-wallet';
 import { isPasskeySession } from '@/lib/g8/passkeySession';
 import { useT } from '@/lib/i18n/client';
 import { betaStep, type BetaStatus } from './betaStep';
@@ -110,8 +111,11 @@ export default function EthereumWalletPage() {
           </div>
           {!account.verified && (
             <p className="text-[14px] leading-snug text-[#3d424b]">
-              {t('You entered with an Ethereum wallet, without verifying. Only your private wallet opens here.')}{' '}
-              <a href={personhoodVerifyUrl('')} className="underline">{t('Verify with ZKPassport to use the chat')}</a>
+              {ethereumAccessOpen()
+                ? <>{t('You entered with an Ethereum wallet, without verifying. Until 31 December you can use all of Ledger Chat, without the verified seal.')}{' '}
+                    <a href="/chat" className="underline">{t('Open the chat')}</a></>
+                : <>{t('You entered with an Ethereum wallet, without verifying. Only your private wallet opens here.')}{' '}
+                    <a href={personhoodVerifyUrl('')} className="underline">{t('Verify with ZKPassport to use the chat')}</a></>}
             </p>
           )}
           {needsWallet && (

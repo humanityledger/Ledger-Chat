@@ -6053,5 +6053,10 @@
  "On your other phone or computer: Settings → Linked devices → Show the code.": "Auf deinem anderen Handy oder Computer: Einstellungen → Verknüpfte Geräte → Code anzeigen.",
  "You scanned the code from your other device. Create a passkey here with Face ID, then confirm once on that device. Same account, same address, same balances.": "Du hast den Code von deinem anderen Gerät gescannt. Erstelle hier einen Passkey mit Face ID und bestätige einmal auf diesem Gerät. Gleiches Konto, gleiche Adresse, gleiches Guthaben.",
  "Your other device now shows a request. Check that it shows this code, then confirm with your passkey there.": "Dein anderes Gerät zeigt jetzt eine Anfrage. Prüfe, dass sie diesen Code zeigt, und bestätige dort mit deinem Passkey.",
- "This device gets its own passkey. It opens the same account, verified with ZKPassport, and keeps working when your other device is off.": "Dieses Gerät bekommt einen eigenen Passkey. Es öffnet dasselbe Konto, mit ZKPassport verifiziert, und funktioniert weiter, wenn dein anderes Gerät aus ist."
+ "This device gets its own passkey. It opens the same account, verified with ZKPassport, and keeps working when your other device is off.": "Dieses Gerät bekommt einen eigenen Passkey. Es öffnet dasselbe Konto, mit ZKPassport verifiziert, und funktioniert weiter, wenn dein anderes Gerät aus ist.",
+ "Verified humans · ZKPassport": "Verifizierte Menschen · ZKPassport",
+ "Opens all of Ledger Chat until 31 December, without verifying. Your account shows no verified seal. This way in is temporary.": "Öffnet ganz Ledger Chat bis zum 31. Dezember, ohne Verifizierung. Dein Konto zeigt kein Verifiziert-Siegel. Dieser Zugang ist vorübergehend.",
+ "Temporary, until 31 December: all of Ledger Chat, without the verified seal": "Vorübergehend, bis zum 31. Dezember: ganz Ledger Chat, ohne Verifiziert-Siegel",
+ "You entered with an Ethereum wallet, without verifying. Until 31 December you can use all of Ledger Chat, without the verified seal.": "Du bist mit einer Ethereum-Wallet eingetreten, ohne Verifizierung. Bis zum 31. Dezember kannst du ganz Ledger Chat nutzen, ohne Verifiziert-Siegel.",
+ "Open the chat": "Chat öffnen"
 }

@@ -288,7 +288,7 @@ function EthereumEntry(p: ConnectViewProps) {
         {t("Sign in with ZKPassport")}
       </a>
       <h1 className={s.title}>{t("Enter with your Ethereum wallet")}</h1>
-      <p className={s.subtitle}>{t("Opens your private wallet only, without verifying. The chat still needs ZKPassport. This way in is temporary.")}</p>
+      <p className={s.subtitle}>{t("Opens all of Ledger Chat until 31 December, without verifying. Your account shows no verified seal. This way in is temporary.")}</p>
       <p className={s.zkHint}>{t("Use the same wallet account as before: your private wallet is made from its signature.")}</p>
       {p.isMobile && p.externalMobile ? <p className={s.zkHint}>{t("On a phone, the simplest way is the browser inside your wallet app: open ledgerchat.org/wallet there.")}</p> : null}
       <div className={s.options}>
@@ -309,7 +309,7 @@ function Choose(p: ConnectViewProps) {
   if (p.ethereumAccess && p.showLegacyWallets) return <EthereumEntry {...p} />;
   return (
     <>
-      <p className={s.kicker}><span className={s.kickerSeal} aria-hidden="true"><GoldSeal size={20} /></span>{t("Verified humans only · ZKPassport")}</p>
+      <p className={s.kicker}><span className={s.kickerSeal} aria-hidden="true"><GoldSeal size={20} /></span>{p.ethereumAccess ? t("Verified humans · ZKPassport") : t("Verified humans only · ZKPassport")}</p>
       <h1 className={s.title}>{t("Sign in to Ledger Chat")}</h1>
       <p className={s.subtitle}>{t("Create or open your account, then verify with ZKPassport: one person, one account.")}</p>
 
@@ -389,7 +389,7 @@ function Choose(p: ConnectViewProps) {
         )}
         {/* Temporary (lib/access/ethereum-wallet.ts): a page load, so the wallet mode starts from a clean state. */}
         {p.ethereumAccess ? (
-          <Option icon={Wallet} name={t("Enter with an Ethereum wallet")} hint={t("Temporary, without verifying: opens your private wallet only")} onClick={() => window.location.assign("/connect?wallet=1")} />
+          <Option icon={Wallet} name={t("Enter with an Ethereum wallet")} hint={t("Temporary, until 31 December: all of Ledger Chat, without the verified seal")} onClick={() => window.location.assign("/connect?wallet=1")} />
         ) : null}
       </div>
 

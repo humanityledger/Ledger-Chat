@@ -17,6 +17,7 @@ import { cusdcReady } from '@/lib/payments/assets';
 import { CUSDC_PUBLIC } from '@/lib/aztec/wallet/config';
 import { r2ConfigFromEnv } from '@/lib/storage/r2';
 import { personhoodRequired } from '@/lib/personhood/config';
+import { ethereumAccessOpen } from '@/lib/access/ethereum-wallet';
 import { legacyReadOnlyOn } from '@/lib/communities/legacy';
 
 export type ClaimLabel = 'Live' | 'Closed alpha' | 'Not enabled yet' | 'In design';
@@ -78,9 +79,11 @@ export const CLAIMS = [
     topic: 'One person, one account',
     // Live while the gate is on (PERSONHOOD_REQUIRED, default on); the emergency switch turns the label too.
     label: personhoodRequired() ? 'Live' : 'Not enabled yet',
-    may: 'Every account passes ZKPassport once: a proof from the chip of a passport or ID card with a live face match, made on the phone. Ledger Chat keeps two keyed fingerprints to refuse a second account, never the document.',
-    mustNot: 'That Ledger Chat checks documents itself, stores them, or that two accounts are impossible in every case.',
-    evidence: ['lib/personhood/config.ts', 'app/api/personhood/verify/route.ts', 'docs/PERSONHOOD.md'],
+    may: 'Every account passes ZKPassport once: a proof from the chip of a passport or ID card with a live face match, made on the phone. Ledger Chat keeps two keyed fingerprints to refuse a second account, never the document.'
+      // 8 Dec 2026: the temporary Ethereum wallet access opens the whole app without it (lib/access/ethereum-wallet.ts).
+      + (ethereumAccessOpen() ? ' Until 31 December 2026, an account that signs in with an Ethereum wallet uses the app without it and shows no verified seal.' : ''),
+    mustNot: 'That Ledger Chat checks documents itself, stores them, or that two accounts are impossible in every case.' + (ethereumAccessOpen() ? ' That every account in the app is verified, or "verified humans only", while the Ethereum wallet access is open.' : ''),
+    evidence: ['lib/personhood/config.ts', 'app/api/personhood/verify/route.ts', 'docs/PERSONHOOD.md', 'lib/access/ethereum-wallet.ts'],
     switch: { name: 'PERSONHOOD_REQUIRED', on: personhoodRequired() },
   },
   {
