@@ -1,7 +1,9 @@
 'use client';
 
 /**
- * Moment 1: the hero conversation, on the display of a phone in a hand (PhotoMockup). Messages arrive, then a payment. For the two people it reads
+ * Moment 1: the hero conversation, live on the display of an iPhone 18 Pro render (PhotoMockup,
+ * lib/landing/devices.ts), which grows a little as the page scrolls (ScrollMotion, data-zoom).
+ * Messages arrive, then a payment. For the two people it reads
  * as words and an amount; for everyone else, as MLS ciphertext and a verified proof. Both layers
  * are always rendered in the same grid cell, so switching never moves the layout.
  *
@@ -57,7 +59,8 @@ export function HeroConversation({ thread }: { thread: Thread }) {
   const { people, messages, payment, after, observer, views } = thread;
   return (
     <div className={s.heroMock}>
-    <PhotoMockup id="hand-front" size="hero" priority>
+    <div data-zoom="">
+    <PhotoMockup id="iphone-18-pro" size="device" priority>
     <DeviceScreen>
     <figure className={s.conv} data-view={view} aria-label={t("A conversation in Ledger Chat with a private payment")}>
       <div className={s.convHead}>
@@ -119,6 +122,7 @@ export function HeroConversation({ thread }: { thread: Thread }) {
     </figure>
     </DeviceScreen>
     </PhotoMockup>
+    </div>
 
       <div className={`${s.seg} ${s.segOut}`} role="group" aria-label={t("Who is looking")}>
         <button type="button" className={s.segBtn} aria-pressed={view === 'inside'} onClick={() => pick('inside')}>{views.inside}</button>

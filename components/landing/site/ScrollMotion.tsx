@@ -2,7 +2,9 @@
 /**
  * Scroll motion for the landing (29 Nov 2026). Server-rendered sections carry data-reveal; once a
  * section enters the screen it gets data-in and eases into place (site.module.css). Photos carry
- * data-parallax and drift a little against the scroll. The hidden starting state applies only after
+ * data-parallax and drift a little against the scroll; on wide screens the hero phone (data-zoom)
+ * grows by up to 12 % over the first screen of scroll, from its bottom edge so it never covers the
+ * switch below it, drawn from its large render so it stays sharp. The hidden starting state applies only after
  * this island sets data-motion on the page, so without JavaScript everything is simply there.
  * One observer, one scroll read per animation frame, transform and opacity only.
  */
@@ -19,10 +21,15 @@ export function ScrollMotion() {
     site.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => io.observe(el));
 
     const par = Array.from(site.querySelectorAll<HTMLElement>('[data-parallax]'));
+    const zoom = Array.from(site.querySelectorAll<HTMLElement>('[data-zoom]'));
     let raf = 0;
     const read = () => {
       raf = 0;
       const vh = window.innerHeight || 800;
+      // 0 at the top of the page, 1 after 85 % of a screen of scroll, eased at both ends.
+      const z = Math.min(1, Math.max(0, window.scrollY / (vh * 0.85)));
+      const e = z * z * (3 - 2 * z);
+      for (const el of zoom) el.style.setProperty('--z', (1 + 0.12 * e).toFixed(4));
       for (const el of par) {
         const r = el.getBoundingClientRect();
         if (r.bottom < -200 || r.top > vh + 200) continue;

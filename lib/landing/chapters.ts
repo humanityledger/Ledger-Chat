@@ -59,6 +59,29 @@ export const HERO_THREAD = {
   views: { inside: 'The two of them', outside: 'Everyone else' },
 } as const;
 
+/* ── iPhone Duo: the fold follows the scroll (components/landing/site/DuoFold.tsx) ──────── */
+
+/**
+ * Each sentence matches the code (docs/design/IPHONE_DUO.md): from 900 px the chat shows the list
+ * and the conversation side by side, the list ending at the middle of the screen, which on iPhone
+ * Duo's inner display (951 px) is the fold; the call view follows a laptop pose only where Safari
+ * reports the fold (Viewport Segments, a feature flag in Safari 27.1).
+ */
+export const DUO = {
+  eyebrow: 'iPhone Duo',
+  title: 'Open it, and the conversation opens with it.',
+  body: 'Closed, Ledger Chat is the app you use with one hand. Open iPhone Duo and the inner display shows your chats and the conversation side by side, split where the screen folds.',
+  postures: [
+    { id: 'closed', label: 'Closed', title: 'Your chats, in one hand', body: 'The outer display shows the list, as on any iPhone.' },
+    { id: 'half', label: 'Half open', title: 'Like a book', body: 'Your chats on the left page, the conversation on the right, each on its own side of the fold.' },
+    { id: 'open', label: 'Open', title: 'One wide screen', body: 'Laid flat, the inner display keeps both side by side, with room for the whole conversation.' },
+  ],
+  angle: 'Fold angle',
+  still: 'iPhone Duo half open, with Ledger Chat on the inner display: the chat list on the left half and a conversation with a private payment on the right.',
+  note: 'On a call, fold it like a laptop: where Safari reports the fold (the Viewport Segments feature flag in Safari 27.1), the picture moves to the upper half and the controls to the lower half. Everything else works without it.',
+  credit: 'Device renders made with freeiphonemockup.com. iPhone is a trademark of Apple Inc.',
+} as const;
+
 /* ── Features, one row each, with a screen ───────────────────────────── */
 
 export type Screen = 'profile' | 'chats' | 'call' | 'pay' | 'file' | 'timer';
@@ -402,5 +425,5 @@ export const ECOSYSTEM = {
 
 /** All prose of the page, for the banned-items test. */
 export const ALL_COPY = [
-  HERO, HERO_THREAD, FEATURES_ROWS, WHY, HOW, PAYMENT, ZK, MESSAGES, VISIBILITY, ARCHITECTURE, RELAY, OPEN, NEXT, FAQ, DEVICES, CLOSING, ECOSYSTEM, IDENTITY,
+  HERO, HERO_THREAD, DUO, FEATURES_ROWS, WHY, HOW, PAYMENT, ZK, MESSAGES, VISIBILITY, ARCHITECTURE, RELAY, OPEN, NEXT, FAQ, DEVICES, CLOSING, ECOSYSTEM, IDENTITY,
 ];
