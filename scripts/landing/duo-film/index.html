@@ -12,17 +12,11 @@
     background:
       radial-gradient(70% 60% at 68% 46%, rgba(240, 242, 246, 1) 0%, rgba(240, 242, 246, 0) 70%),
       radial-gradient(50% 50% at 12% 92%, rgba(246, 244, 239, 1) 0%, rgba(246, 244, 239, 0) 70%), #fbfbfa; }
-  #dev { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
-  #fold { position: absolute; left: 0; top: 0; }
-  .plate { position: absolute; visibility: hidden; }
-  .plate > img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-  .scr { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
-  .scr canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-  .sweep { position: absolute; inset: 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; mix-blend-mode: screen;
-    background: linear-gradient(105deg, rgba(255,255,255,0) 38%, rgba(255,255,255,0.55) 48%, rgba(255,255,255,0) 58%); background-size: 300% 100%; opacity: 0; }
+  .dev { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .dev canvas { position: absolute; left: 0; top: 0; }
 
   .cap { position: absolute; opacity: 0; will-change: transform, opacity; }
-  .cap .eye { font-family: 'Inter', sans-serif; font-size: 17px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #727a88; margin-bottom: 22px; }
+  .cap .eye { font-size: 17px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #727a88; margin-bottom: 22px; }
   .cap .t { font-family: 'Inter Display', 'Inter', sans-serif; font-size: 62px; line-height: 1.06; font-weight: 600; letter-spacing: -0.028em; color: #15171c; }
   .cap .b { margin-top: 24px; font-size: 25px; line-height: 1.5; font-weight: 400; letter-spacing: -0.008em; color: #3d424b; }
   .cap .b em { font-style: normal; color: #15171c; font-weight: 500; }
@@ -31,6 +25,12 @@
   .bottom .t { font-size: 46px; }
   .bottom .b { margin: 14px auto 0; max-width: 1180px; font-size: 23px; }
   .bottom .eye { margin-bottom: 14px; }
+  /* Words over the phone: a white card, as the site shows information. */
+  .card { left: 96px; bottom: 92px; width: 590px; padding: 34px 38px 36px; border-radius: 28px; background: rgba(255, 255, 255, 0.97);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 0 0 1px rgba(16, 24, 40, 0.06), 0 30px 60px -28px rgba(16, 24, 40, 0.28), 0 10px 24px -14px rgba(16, 24, 40, 0.16); }
+  .card .eye { margin-bottom: 14px; font-size: 15px; }
+  .card .t { font-size: 40px; }
+  .card .b { margin-top: 14px; font-size: 21px; }
 
   #end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; }
   #end img { width: 132px; height: 132px; }
@@ -46,17 +46,21 @@
 <body>
 <div id="bg"></div>
 <div id="mark"><img src="assets/mark.svg" alt=""><span>Ledger Chat</span></div>
-<div id="dev">
-  <canvas id="fold" width="10" height="10"></canvas>
-  <div class="plate" id="pClosed"><img id="iClosed" alt=""><div class="scr" id="sClosed"><canvas id="cCover"></canvas></div><div class="sweep" id="sweep"></div></div>
-  <div class="plate" id="pOpen"><img id="iOpen" alt=""><div class="scr" id="sOpen"><canvas id="cInner"></canvas></div></div>
-  <div class="plate" id="pLap"><img id="iLap" alt=""><div class="scr" id="sLapA"><canvas id="cLapA"></canvas></div><div class="scr" id="sLapB"><canvas id="cLapB"></canvas></div></div>
-</div>
+<div class="dev" id="devFold"><canvas id="fold" width="10" height="10"></canvas></div>
+<div class="dev" id="devClosed"></div>
+<div class="dev" id="devOpen"></div>
+<div class="dev" id="devLapFold"><canvas id="lapfold" width="10" height="10"></canvas></div>
+<div class="dev" id="devLap"></div>
 
 <div class="cap left" id="c1"><div class="eye">Ledger Chat on iPhone Duo</div><div class="t">Closed, it is the app you use with one hand.</div><div class="b">The outer display shows your chats, as on any iPhone.</div></div>
 <div class="cap left" id="c2"><div class="eye">Half open</div><div class="t">Like a book.</div><div class="b">Your chats on the left page, the conversation on the right, each on its own side of the fold.</div></div>
 <div class="cap bottom" id="c3"><div class="eye">From 900 px wide</div><div class="t">The list ends where the screen folds.</div><div class="b">Ledger Chat splits the window at its middle: on the inner display of iPhone Duo, that is the fold.</div></div>
-<div class="cap bottom" id="c4"><div class="eye">In the conversation</div><div class="t">Messages and payments, side by side.</div><div class="b">Messages are end-to-end encrypted with MLS. A private payment on Aztec hides the amount and the recipient; the account that pays the network fee is public.</div></div>
+<div class="cap bottom" id="c4"><div class="eye">End-to-end encrypted</div><div class="t">Every message, end-to-end encrypted.</div><div class="b">Direct and group messages are encrypted with MLS, the IETF standard for secure group messaging.</div></div>
+<div class="cap card" id="w1"><div class="eye">Private wallet</div><div class="t">A private wallet, beside the chat.</div><div class="b">Your private balance on Aztec, read on this device. Send, receive, shield and unshield from one row of keys.</div></div>
+<div class="cap card" id="w2"><div class="eye">Send privately</div><div class="t">The review says what is public.</div><div class="b">The amount and the recipient stay private. On Aztec Alpha the network fee is paid in Fee Juice by your account, in public.</div></div>
+<div class="cap card" id="w3"><div class="eye">Proven on this device</div><div class="t">The proof is made here.</div><div class="b">Your keys and the amount never leave the phone. The ring follows the payment through its real stages, to a block on Aztec.</div></div>
+<div class="cap card" id="w4"><div class="eye">Activity</div><div class="t">Every payment, in one list.</div><div class="b">Sent, received and in progress, grouped by day. When money arrives, it gathers into the card.</div></div>
+<div class="cap card" id="w5"><div class="eye">Receive</div><div class="t">Get paid with a code.</div><div class="b">Your Aztec address in a QR code, framed by your verified name. The name is shown here, not inside the code.</div></div>
 <div class="cap left" id="c5"><div class="eye">On a call</div><div class="t">Fold it like a laptop.</div><div class="b">The picture moves to the upper half and the controls to the lower half, where Safari reports the fold <em>(the Viewport Segments feature flag in Safari 27.1)</em>.</div></div>
 
 <div id="end"><img src="assets/mark.svg" alt=""><div class="name">Ledger Chat</div><div class="line">Private messages, calls and payments.</div><div class="url">ledgerchat.org</div></div>
@@ -72,337 +76,420 @@ const EOUT = (t) => 1 - Math.pow(1 - t, 3);
 const ESOFT = (t) => ss(ss(t));
 const seg = (t, a, b, e = ss) => e(clamp((t - a) / (b - a)));
 const env = (t, a, b, c, d, ei = ss, eo = ss) => (t < a || t > d ? 0 : t < b ? ei(clamp((t - a) / (b - a))) : t <= c ? 1 : 1 - eo(clamp((t - c) / (d - c))));
-
-// ── homography: the rectangle w x h onto a quad (tl, tr, br, bl) ─────────────
-function solve(A, b) { const n = b.length; for (let i = 0; i < n; i++) { let p = i; for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r; [A[i], A[p]] = [A[p], A[i]]; [b[i], b[p]] = [b[p], b[i]]; for (let r = i + 1; r < n; r++) { const f = A[r][i] / A[i][i]; for (let c = i; c < n; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; } } const x = new Array(n); for (let i = n - 1; i >= 0; i--) { let s = b[i]; for (let c = i + 1; c < n; c++) s -= A[i][c] * x[c]; x[i] = s / A[i][i]; } return x; }
-function homography(w, h, q) {
-  const src = [[0, 0], [w, 0], [w, h], [0, h]], dst = [q.tl, q.tr, q.br, q.bl];
-  const A = [], b = [];
-  for (let i = 0; i < 4; i++) { const [x, y] = src[i], [u, v] = dst[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); }
-  const s = solve(A, b);
-  return [[s[0], s[1], s[2]], [s[3], s[4], s[5]], [s[6], s[7], 1]];
+const img = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function inv3(m) {
+  const [a, b, c] = m[0], [d, e, f] = m[1], [g, h, i] = m[2];
+  const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g, det = a * A + b * B + c * C;
+  return [[A / det, -(b * i - c * h) / det, (b * f - c * e) / det], [B / det, (a * i - c * g) / det, -(a * f - c * d) / det], [C / det, -(a * h - b * g) / det, (a * e - b * d) / det]];
 }
-// The generator fills the display with the picture ("cover"): where the display is a little wider
-// than the picture, the picture's top and bottom fall just outside it. The quad is grown to match.
-function coverQuad(q, aspect) {
-  const L = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-  const wq = (Math.hypot(q.tr[0] - q.tl[0], q.tr[1] - q.tl[1]) + Math.hypot(q.br[0] - q.bl[0], q.br[1] - q.bl[1])) / 2;
-  const hq = (Math.hypot(q.bl[0] - q.tl[0], q.bl[1] - q.tl[1]) + Math.hypot(q.br[0] - q.tr[0], q.br[1] - q.tr[1])) / 2;
-  const r = wq / aspect / hq;
-  if (r <= 1) return q;
-  const e = (r - 1) / 2;
-  return { tl: L(q.tl, q.bl, -e), bl: L(q.bl, q.tl, -e), tr: L(q.tr, q.br, -e), br: L(q.br, q.tr, -e) };
-}
-const m3d = (H) => `matrix3d(${[H[0][0], H[1][0], 0, H[2][0], H[0][1], H[1][1], 0, H[2][1], 0, 0, 1, 0, H[0][2], H[1][2], 0, H[2][2]].join(',')})`;
-const apply = (H, x, y) => { const w = H[2][0] * x + H[2][1] * y + H[2][2]; return [(H[0][0] * x + H[0][1] * y + H[0][2]) / w, (H[1][0] * x + H[1][1] * y + H[1][2]) / w]; };
+const applyH = (H, x, y) => { const w = H[2][0] * x + H[2][1] * y + H[2][2]; return [(H[0][0] * x + H[0][1] * y + H[0][2]) / w, (H[1][0] * x + H[1][1] * y + H[1][2]) / w]; };
 
-// ── assets ───────────────────────────────────────────────────────────────────
-let G, NF;
-const blobs = new Map(), bmps = new Map();
-async function bitmap(a) {
-  if (bmps.has(a)) { const b = bmps.get(a); bmps.delete(a); bmps.set(a, b); return b; }
-  if (!blobs.has(a)) blobs.set(a, await fetch(`assets/fold/${String(a).padStart(3, '0')}.webp`).then((r) => r.blob()));
-  const b = await createImageBitmap(blobs.get(a));
-  bmps.set(a, b);
-  while (bmps.size > 8) { const k = bmps.keys().next().value; bmps.get(k).close(); bmps.delete(k); }
+/* ── The screen on a plate, in WebGL ─────────────────────────────────────────
+ * on screen = black plate + (white plate − black plate) × picture, the picture sampled through the
+ * calibrated homography of the flat part of the display the pixel lies on (calib.py). This is the render's
+ * own light: the glass, its edge and its reflections stay as the generator drew them; nothing sticks out. */
+const VS = `#version 300 es
+in vec2 p; out vec2 uv; void main() { uv = p * 0.5 + 0.5; uv.y = 1.0 - uv.y; gl_Position = vec4(p, 0.0, 1.0); }`;
+const FS = `#version 300 es
+precision highp float;
+uniform sampler2D uScreen, uB, uW;
+uniform mat3 uInvA, uInvB;
+uniform vec2 uTex, uSize, uRangeA;
+uniform int uTwo;
+in vec2 uv; out vec4 o;
+void main() {
+  vec2 px = uv * uSize;
+  vec3 qa = uInvA * vec3(px, 1.0); vec2 ta = qa.xy / qa.z;
+  vec3 qb = uInvB * vec3(px, 1.0); vec2 tb = qb.xy / qb.z;
+  vec2 dxa = dFdx(ta), dya = dFdy(ta), dxb = dFdx(tb), dyb = dFdy(tb);
+  bool useA = uTwo == 0 || (ta.x >= uRangeA.x - 1.0 && ta.x <= uRangeA.y + 1.0);
+  vec2 t = useA ? ta : tb;
+  vec3 s = textureGrad(uScreen, t / uTex, (useA ? dxa : dxb) / uTex, (useA ? dya : dyb) / uTex).rgb;
+  vec4 B = texture(uB, uv); vec4 W = texture(uW, uv);
+  vec3 D = clamp(W.rgb - B.rgb, 0.0, 1.0);
+  o = vec4((B.rgb + D * s) * B.a, B.a);
+}`;
+class Plate {
+  constructor(name, host) {
+    this.name = name;
+    const p = G.plates[name], S = G.surfaces[name];
+    const [x, y, w, h] = p.crop;
+    this.crop = p.crop; this.box = p.box;
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    cv.style.left = x + 'px'; cv.style.top = y + 'px';
+    host.appendChild(cv); this.cv = cv;
+    const gl = (this.gl = cv.getContext('webgl2', { premultipliedAlpha: true, alpha: true, antialias: false, preserveDrawingBuffer: true }));
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    this.aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+    const u = (n) => gl.getUniformLocation(pr, n);
+    const mat = (H) => { const m = inv3(H); return new Float32Array([m[0][0], m[1][0], m[2][0], m[0][1], m[1][1], m[2][1], m[0][2], m[1][2], m[2][2]]); };
+    gl.uniformMatrix3fv(u('uInvA'), false, mat(S[0].H));
+    gl.uniformMatrix3fv(u('uInvB'), false, mat((S[1] || S[0]).H));
+    gl.uniform1i(u('uTwo'), S.length > 1 ? 1 : 0);
+    gl.uniform2f(u('uRangeA'), S[0].u[0], S[0].u[1]);
+    gl.uniform2f(u('uTex'), S[0].tex[0], S[0].tex[1]);
+    gl.uniform2f(u('uSize'), w, h);
+    gl.uniform1i(u('uScreen'), 0); gl.uniform1i(u('uB'), 1); gl.uniform1i(u('uW'), 2);
+    this.tScreen = this.tex(0, null);
+  }
+  tex(unit, image) {
+    const gl = this.gl; const t = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, unit === 0 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    if (unit === 0 && this.aniso) gl.texParameterf(gl.TEXTURE_2D, this.aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    if (image) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    return t;
+  }
+  async load() {
+    const [b, w] = await Promise.all([img(`assets/${this.name}_black.png`), img(`assets/${this.name}_white.png`)]);
+    this.tB = this.tex(1, b); this.tW = this.tex(2, w);
+  }
+  draw(screen) {
+    const gl = this.gl;
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tScreen);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, screen);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.viewport(0, 0, this.cv.width, this.cv.height);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+}
+
+/* ── assets ───────────────────────────────────────────────────────────────── */
+let G, coverImg, innerImg, jonasImg;
+const plates = {}, tex = {};
+const bitmaps = new Map();
+async function frameBitmap(dir, a) {
+  const key = dir + a;
+  if (bitmaps.has(key)) { const b = bitmaps.get(key); bitmaps.delete(key); bitmaps.set(key, b); return b; }
+  const b = await createImageBitmap(await fetch(`assets/${dir}/${String(a).padStart(3, '0')}.webp`).then((r) => r.blob()));
+  bitmaps.set(key, b);
+  while (bitmaps.size > 12) { const k = bitmaps.keys().next().value; bitmaps.get(k).close(); bitmaps.delete(k); }
   return b;
 }
-const img = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
-
-// Screen sources (the app screens on the renders) and their canvases.
-const SC = 0.75;
-let coverImg, innerImg;
-const cover = { cv: null, ctx: null, w: 1398, h: 2034 };
-const inner = { cv: null, ctx: null, w: 2670, h: 1878 };
-const lap = { w: 1873, h: 1331 }; // each half of the inner display in laptop pose: 669 x 475.5 points, at 2.8 pixels a point
-
-function setupPlate(id, key, scrIds) {
-  const p = G.plates[key];
-  if (!p) return null;
-  const el = $(id);
-  const [x, y, w, h] = p.crop;
-  Object.assign(el.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
-  el.querySelector('img').src = `assets/${key}_plate.webp`;
-  for (const sid of scrIds) { const s = $(sid); const u = `url(assets/${key}_mask.png)`; s.style.webkitMaskImage = u; s.style.maskImage = u; }
-  return p;
+const walletFrames = new Map();
+async function walletFrame(k) {
+  if (walletFrames.has(k)) return walletFrames.get(k);
+  const b = await createImageBitmap(await fetch(`assets/wallet/${String(k).padStart(5, '0')}.jpg`).then((r) => r.blob()));
+  walletFrames.set(k, b);
+  for (const key of [...walletFrames.keys()]) if (key < k - 2 || key > k + 2) { walletFrames.get(key).close(); walletFrames.delete(key); }
+  return b;
 }
+const canvas2d = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return { cv: c, c: c.getContext('2d') }; };
 
 window.ready = (async () => {
   G = await fetch('assets/geometry.json').then((r) => r.json());
-  NF = G.angles.length;
-  for (const id of ['dev', 'fold']) { $(id).style.width = G.W + 'px'; $(id).style.height = G.H + 'px'; }
-  $('fold').width = G.W; $('fold').height = G.H;
-  [coverImg, innerImg] = await Promise.all([img('assets/screens/duo-cover.png'), img('assets/screens/duo-inner.png')]);
-  // closed plate (cover display) and open plate (inner display)
-  const pc = setupPlate('pClosed', 'closed', ['sClosed']);
-  const po = setupPlate('pOpen', 'open', ['sOpen']);
-  const pl = setupPlate('pLap', 'laptop', ['sLapA', 'sLapB']);
-  const sw = $('sweep'); const um = 'url(assets/closed_plate.webp)'; sw.style.webkitMaskImage = um; sw.style.maskImage = um;
-  cover.cv = $('cCover'); cover.cv.width = Math.round(cover.w * SC); cover.cv.height = Math.round(cover.h * SC); cover.ctx = cover.cv.getContext('2d');
-  inner.cv = $('cInner'); inner.cv.width = Math.round(inner.w * SC); inner.cv.height = Math.round(inner.h * SC); inner.ctx = inner.cv.getContext('2d');
-  cover.H = homography(cover.cv.width, cover.cv.height, coverQuad(pc.quads['0'], cover.w / cover.h));
-  inner.H = homography(inner.cv.width, inner.cv.height, coverQuad(po.quads['0'], inner.w / inner.h));
-  cover.cv.style.transform = m3d(cover.H);
-  inner.cv.style.transform = m3d(inner.H);
-  if (pl && pl.quads['0'] && pl.quads['1']) {
-    for (const [cid, qk] of [['cLapA', '0'], ['cLapB', '1']]) {
-      const c = $(cid); c.width = Math.round(lap.w * SC); c.height = Math.round(lap.h * SC);
-      const H = homography(c.width, c.height, pl.quads[qk]); c.style.transform = m3d(H); lap[cid] = { cv: c, ctx: c.getContext('2d'), H };
-    }
-  }
+  for (const id of ['devFold', 'devLapFold', 'devClosed', 'devOpen', 'devLap']) { $(id).style.width = G.W + 'px'; $(id).style.height = G.H + 'px'; }
+  $('fold').width = G.W; $('fold').height = G.H; $('lapfold').width = G.W; $('lapfold').height = G.H;
+  [coverImg, innerImg, jonasImg] = await Promise.all([img('assets/screens/duo-cover.png'), img('assets/screens/duo-inner.png'), img('assets/screens/jonas.png')]);
+  tex.cover = canvas2d(1398, 2034);
+  tex.inner = canvas2d(2670, 1878);
+  tex.call = canvas2d(2670, 1878);
+  tex.callUp = canvas2d(1873, 2663);
+  plates.closed = new Plate('closed', $('devClosed'));
+  plates.open = new Plate('open', $('devOpen'));
+  plates.laptop = new Plate('laptop', $('devLap'));
+  await Promise.all(Object.values(plates).map((p) => p.load()));
   await document.fonts.ready;
   await Promise.all([...document.images].map((im) => (im.complete ? 0 : im.decode().catch(() => {}))));
   return true;
 })();
 
-// ── the screens, drawn at time t ──────────────────────────────────────────────
-function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-
+/* ── the screens ───────────────────────────────────────────────────────────── */
 function drawCover(t) {
-  const c = cover.ctx, k = SC;
-  c.setTransform(k, 0, 0, k, 0, 0);
+  const c = tex.cover.c;
+  c.setTransform(1, 0, 0, 1, 0, 0);
   c.drawImage(coverImg, 0, 0);
-  // a tap on Jonas's row
   const tap = env(t, 6.9, 7.15, 7.5, 8.1);
   if (tap > 0) {
-    c.fillStyle = `rgba(21,23,28,${0.06 * tap})`;
-    c.fillRect(0, 846, cover.w, 162);
+    c.fillStyle = `rgba(21,23,28,${0.06 * tap})`; c.fillRect(0, 846, 1398, 162);
     const r = lerp(30, 520, seg(t, 6.9, 7.9, EOUT));
-    c.fillStyle = `rgba(21,23,28,${0.08 * (1 - seg(t, 7.2, 8.1))})`;
-    c.beginPath(); c.arc(420, 927, r, 0, Math.PI * 2); c.fill();
+    c.fillStyle = `rgba(21,23,28,${0.08 * (1 - seg(t, 7.2, 8.1))})`; c.beginPath(); c.arc(420, 927, r, 0, Math.PI * 2); c.fill();
   }
-  // the display wakes
   const off = 1 - seg(t, 2.1, 2.9, ESOFT);
-  if (off > 0) { c.fillStyle = `rgba(0,0,0,${off})`; c.fillRect(0, 0, cover.w, cover.h); }
+  if (off > 0) { c.fillStyle = `rgba(0,0,0,${off})`; c.fillRect(0, 0, 1398, 2034); }
 }
 
-// The conversation on the inner display: a new message typed and sent while the phone lies open.
+// The conversation: a message typed and sent while the phone lies open.
 const CONV = { top: 240, bottom: 1605, x0: 1345, x1: 2670, bg: '#fbfbfa' };
-const MSG = 'Deposit received. Thanks, Jonas.';
-function drawInner(t) {
-  const c = inner.ctx, k = SC;
-  c.setTransform(k, 0, 0, k, 0, 0);
+const MSG = 'Sending the second part now.';
+const TYPE0 = 27.2, TYPE1 = 29.2, SEND = 29.7;
+function drawInnerChat(c, t) {
+  c.setTransform(1, 0, 0, 1, 0, 0);
   c.drawImage(innerImg, 0, 0);
-  // Back from the call, the screen is the one on the renders again, so the fold closes without a jump.
-  if (t > 40) return;
-  // typing in the message field (x 1530.., y 1795)
-  const T0 = 27.2, T1 = 29.4, SEND = 29.9;
-  const n = Math.floor(MSG.length * seg(t, T0, T1, (x) => x));
-  if (t >= T0 - 0.3 && t < SEND) {
+  const n = Math.floor(MSG.length * seg(t, TYPE0, TYPE1, (x) => x));
+  if (t >= TYPE0 - 0.3 && t < SEND) {
     c.fillStyle = '#f9f9f8'; c.fillRect(1560, 1752, 640, 86);
     c.font = '400 41px Inter'; c.fillStyle = '#15171c'; c.textBaseline = 'middle';
     c.fillText(MSG.slice(0, n), 1573, 1796);
-    if (Math.floor(t * 2.2) % 2 === 0 || t < T1) { const w = c.measureText(MSG.slice(0, n)).width; c.fillStyle = '#2f6fec'; c.fillRect(1576 + w, 1772, 3, 48); }
+    if (Math.floor(t * 2.2) % 2 === 0 || t < TYPE1) { const w = c.measureText(MSG.slice(0, n)).width; c.fillStyle = '#2f6fec'; c.fillRect(1576 + w, 1772, 3, 48); }
   }
-  // sent: the conversation moves up and the bubble arrives at the bottom, right, dark
   const up = seg(t, SEND, SEND + 0.55, EOUT);
   if (t >= SEND) {
     const H = 196 * up;
-    const region = { x: CONV.x0, y: CONV.top, w: CONV.x1 - CONV.x0, h: CONV.bottom - CONV.top };
-    c.save();
-    c.beginPath(); c.rect(region.x, region.y, region.w, region.h); c.clip();
-    c.fillStyle = CONV.bg; c.fillRect(region.x, region.y, region.w, region.h);
-    c.drawImage(innerImg, region.x, region.y, region.w, region.h, region.x, region.y - H, region.w, region.h);
-    // the new bubble, like "Contract signed…" (dark, right aligned)
+    c.save(); c.beginPath(); c.rect(CONV.x0, CONV.top, CONV.x1 - CONV.x0, CONV.bottom - CONV.top); c.clip();
+    c.fillStyle = CONV.bg; c.fillRect(CONV.x0, CONV.top, CONV.x1 - CONV.x0, CONV.bottom - CONV.top);
+    c.drawImage(innerImg, CONV.x0, CONV.top, CONV.x1 - CONV.x0, CONV.bottom - CONV.top, CONV.x0, CONV.top - H, CONV.x1 - CONV.x0, CONV.bottom - CONV.top);
     c.font = '400 41px Inter';
     const tw = c.measureText(MSG).width;
-    const bw = tw + 2 * 42, bh = 112, bx = 2624 - bw, by = 1605 - 196 + 40 + (1 - up) * 60;
+    const bw = tw + 84, bh = 112, bx = 2624 - bw, by = 1605 - 196 + 40 + (1 - up) * 60;
     c.globalAlpha = up;
     c.fillStyle = '#313337'; roundRect(c, bx, by, bw, bh, 56); c.fill();
     c.fillStyle = '#ffffff'; c.textBaseline = 'middle'; c.fillText(MSG, bx + 42, by + bh / 2 + 1);
-    c.font = '400 30px Inter'; c.fillStyle = '#727a88'; c.textAlign = 'right'; c.fillText('9:42', 2548, by + bh + 26); c.textAlign = 'left';
+    c.font = '400 30px Inter'; c.fillStyle = '#727a88'; c.textAlign = 'right'; c.fillText('9:41', 2548, by + bh + 26); c.textAlign = 'left';
     c.strokeStyle = '#2f6fec'; c.lineWidth = 3.5; c.lineCap = 'round';
     c.beginPath(); c.moveTo(2560, by + bh + 27); c.lineTo(2570, by + bh + 36); c.lineTo(2588, by + bh + 16); c.stroke();
     c.beginPath(); c.moveTo(2576, by + bh + 31); c.lineTo(2581, by + bh + 36); c.lineTo(2599, by + bh + 16); c.stroke();
-    c.globalAlpha = 1;
-    c.restore();
+    c.globalAlpha = 1; c.restore();
   }
-  // the list's line: where the fold is
   const fl = env(t, 20.6, 21.6, 25.0, 26.0);
   if (fl > 0) {
-    const x = inner.w / 2;
+    const x = 1335;
     const g = c.createLinearGradient(x - 26, 0, x + 26, 0);
-    g.addColorStop(0, 'rgba(47,111,236,0)'); g.addColorStop(0.5, `rgba(47,111,236,${0.20 * fl})`); g.addColorStop(1, 'rgba(47,111,236,0)');
-    c.fillStyle = g; c.fillRect(x - 26, 0, 52, inner.h);
-    c.fillStyle = `rgba(47,111,236,${0.9 * fl})`; c.fillRect(x - 2, 0, 4, inner.h);
-    const sp = ((t - 20.6) / 1.9) % 1;
-    const sy = sp * (inner.h + 400) - 200;
+    g.addColorStop(0, 'rgba(47,111,236,0)'); g.addColorStop(0.5, `rgba(47,111,236,${0.2 * fl})`); g.addColorStop(1, 'rgba(47,111,236,0)');
+    c.fillStyle = g; c.fillRect(x - 26, 0, 52, 1878);
+    c.fillStyle = `rgba(47,111,236,${0.9 * fl})`; c.fillRect(x - 2, 0, 4, 1878);
+    const sy = (((t - 20.6) / 1.9) % 1) * 2278 - 200;
     const gs = c.createLinearGradient(0, sy - 200, 0, sy + 200);
     gs.addColorStop(0, 'rgba(255,255,255,0)'); gs.addColorStop(0.5, `rgba(255,255,255,${0.95 * fl})`); gs.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = gs; c.fillRect(x - 2, sy - 200, 4, 400);
   }
 }
+window.exportChat = async () => { await window.ready; drawInnerChat(tex.inner.c, 31.9); return tex.inner.cv.toDataURL('image/png'); };
 
-// A call laid out for the laptop pose: the picture on the upright half, the controls on the half lying flat.
-function drawLap(t) {
-  if (!lap.cLapA) return;
-  const tm = 12 + Math.max(0, t - 32.2);
-  const mm = String(Math.floor(tm / 60)).padStart(2, '0'), s2 = String(Math.floor(tm % 60)).padStart(2, '0');
-  const W = lap.w, h = lap.h;
-  { // upper half: the picture (Jonas's avatar, as when the camera is off)
-    const c = lap.cLapA.ctx; c.setTransform(SC, 0, 0, SC, 0, 0);
-    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2a2d34'); g.addColorStop(1, '#16181c');
-    c.fillStyle = g; c.fillRect(0, 0, W, h);
-    const pulse = 0.5 + 0.5 * Math.sin(t * 2.2);
-    c.fillStyle = `rgba(255,255,255,${0.035 + 0.02 * pulse})`; c.beginPath(); c.arc(W / 2, h * 0.43, 330 + 16 * pulse, 0, Math.PI * 2); c.fill();
-    c.fillStyle = 'rgba(255,255,255,0.05)'; c.beginPath(); c.arc(W / 2, h * 0.43, 262, 0, Math.PI * 2); c.fill();
-    c.save(); roundRect(c, W / 2 - 200, h * 0.43 - 200, 400, 400, 100); c.clip();
-    c.imageSmoothingEnabled = false; c.drawImage(innerImg, 1385, 99, 110, 110, W / 2 - 200, h * 0.43 - 200, 400, 400); c.imageSmoothingEnabled = true; c.restore();
-    c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-    c.fillStyle = '#fff'; c.font = '600 84px Inter'; c.fillText('Jonas', W / 2, h * 0.43 + 330);
-    c.font = '500 50px Inter'; c.fillStyle = 'rgba(255,255,255,0.7)'; c.fillText(`Encrypted call · ${mm}:${s2}`, W / 2, h * 0.43 + 410);
-    // the reader's own picture, small, in the corner
-    c.fillStyle = '#3a3e46'; roundRect(c, W - 420, 90, 330, 420, 48); c.fill();
-    c.save(); roundRect(c, W - 340, 215, 170, 170, 44); c.clip(); c.imageSmoothingEnabled = false; c.drawImage(coverImg, 56, 180, 104, 104, W - 340, 215, 170, 170); c.imageSmoothingEnabled = true; c.restore();
-    c.textAlign = 'left';
+/* A call in laptop pose: the app's call screen (dark, Encrypted · direct, the picture, the round keys in a
+ * dock), split as app/glassmorphism.css lays it out when Safari reports the fold: the picture on the
+ * upright half, the controls on the half lying flat. Drawn upright (669 x 951 pt at 2.8 px), then turned
+ * into the display's texture (calibration: on this pose the texture's x axis points up). */
+const CALL0 = 12;
+const P = 2.8;
+const GLYPHS = 'Z:T71I:7Z1T:';
+let MUTE = [0, 0];
+function drawCallUpright(c, tCall, muted) {
+  const W = 669 * P, H = 951 * P, half = H / 2;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.fillStyle = '#0f1115'; c.fillRect(0, 0, W, H);
+  const g = c.createRadialGradient(W / 2, 250 * P, 10, W / 2, 250 * P, 360 * P);
+  g.addColorStop(0, '#1b1f25'); g.addColorStop(1, '#0f1115'); c.fillStyle = g; c.fillRect(0, 0, W, half);
+  c.font = `500 ${11 * P}px "JetBrains Mono", "DejaVu Sans Mono", monospace`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (let gy = 0; gy < 22; gy++) for (let gx = 0; gx < 26; gx++) {
+    const x = (gx + 0.5) * (W / 26), y = (gy + 0.5) * (half / 22);
+    const d = Math.hypot(x - W / 2, y - 250 * P) / (300 * P);
+    const a = Math.max(0, 0.16 - d * 0.14) * (0.6 + 0.4 * Math.sin(gx * 1.7 + gy * 0.9 + tCall * 0.8));
+    if (a < 0.015) continue;
+    c.fillStyle = `rgba(214,220,230,${a})`; c.fillText(GLYPHS[(gx * 7 + gy * 3) % GLYPHS.length], x, y);
   }
-  { // lower half: the controls
-    const c = lap.cLapB.ctx; c.setTransform(SC, 0, 0, SC, 0, 0);
-    c.fillStyle = '#fbfbfa'; c.fillRect(0, 0, W, h);
-    c.fillStyle = '#e6e8ec'; c.fillRect(W / 2 - 90, 40, 180, 12);
-    c.textAlign = 'center';
-    c.fillStyle = '#15171c'; c.font = '600 70px Inter'; c.fillText('Jonas', W / 2, 220);
-    c.fillStyle = '#727a88'; c.font = '400 46px Inter'; c.fillText(`Encrypted · device to device · ${mm}:${s2}`, W / 2, 296);
-    const btn = ['Mute', 'Camera', 'Speaker', 'End'];
-    const bw = 230, gap = 120, x0 = W / 2 - (btn.length * bw + (btn.length - 1) * gap) / 2, y = 470;
-    btn.forEach((label, i) => {
-      const x = x0 + i * (bw + gap), cx = x + bw / 2, cy = y + bw / 2;
-      const on = label === 'Mute' ? env(t, 36.4, 36.7, 39.6, 39.9) : 0;
-      const end = label === 'End';
-      c.fillStyle = end ? '#e5484d' : on ? '#15171c' : '#eef0f3';
-      c.beginPath(); c.arc(cx, cy, bw / 2, 0, Math.PI * 2); c.fill();
-      c.strokeStyle = end || on ? '#ffffff' : '#15171c'; c.lineWidth = 11; c.lineCap = 'round'; c.lineJoin = 'round';
-      c.beginPath();
-      if (label === 'Mute') { roundRect(c, cx - 28, cy - 60, 56, 84, 28); c.moveTo(cx - 52, cy + 2); c.quadraticCurveTo(cx - 52, cy + 56, cx, cy + 56); c.quadraticCurveTo(cx + 52, cy + 56, cx + 52, cy + 2); c.moveTo(cx, cy + 56); c.lineTo(cx, cy + 76); if (on) { c.moveTo(cx - 66, cy - 66); c.lineTo(cx + 66, cy + 66); } }
-      if (label === 'Camera') { roundRect(c, cx - 66, cy - 38, 90, 76, 18); c.moveTo(cx + 28, cy - 10); c.lineTo(cx + 66, cy - 32); c.lineTo(cx + 66, cy + 32); c.lineTo(cx + 28, cy + 10); }
-      if (label === 'Speaker') { c.moveTo(cx - 58, cy - 20); c.lineTo(cx - 32, cy - 20); c.lineTo(cx - 2, cy - 52); c.lineTo(cx - 2, cy + 52); c.lineTo(cx - 32, cy + 20); c.lineTo(cx - 58, cy + 20); c.closePath(); c.moveTo(cx + 24, cy - 28); c.quadraticCurveTo(cx + 46, cy, cx + 24, cy + 28); c.moveTo(cx + 40, cy - 52); c.quadraticCurveTo(cx + 80, cy, cx + 40, cy + 52); }
-      if (end) { c.moveTo(cx - 64, cy + 12); c.quadraticCurveTo(cx, cy - 44, cx + 64, cy + 12); }
-      c.stroke();
-      c.fillStyle = '#3d424b'; c.font = '500 44px Inter'; c.fillText(on ? 'Muted' : label, cx, y + bw + 74);
-    });
-    c.textAlign = 'left';
-  }
+  const speak = 0.5 + 0.5 * Math.sin(tCall * 5.1) * Math.sin(tCall * 1.7 + 1);
+  for (const [r, a] of [[78, 0.10], [64, 0.16]]) { c.fillStyle = `rgba(52,168,104,${a * (0.6 + 0.6 * speak)})`; c.beginPath(); c.arc(W / 2, 250 * P, (r + 6 * speak) * P, 0, Math.PI * 2); c.fill(); }
+  c.save(); c.beginPath(); c.arc(W / 2, 250 * P, 52 * P, 0, Math.PI * 2); c.clip();
+  c.fillStyle = '#efe6ea'; c.fillRect(W / 2 - 52 * P, 198 * P, 104 * P, 104 * P);
+  c.imageSmoothingEnabled = false; c.drawImage(jonasImg, 10, 10, 124, 124, W / 2 - 44 * P, 206 * P, 88 * P, 88 * P); c.imageSmoothingEnabled = true; c.restore();
+  c.fillStyle = '#fff'; c.font = `700 ${30 * P}px Inter`; c.fillText('Jonas', W / 2, 350 * P);
+  c.fillStyle = 'rgba(255,255,255,0.62)'; c.font = `400 ${16 * P}px Inter`; c.fillText('Speaking', W / 2, 382 * P);
+  const mm = String(Math.floor(tCall / 60)).padStart(2, '0'), s2 = String(Math.floor(tCall % 60)).padStart(2, '0');
+  c.font = `500 ${13.5 * P}px Inter`; const pill = 'Encrypted · direct'; const pw = c.measureText(pill).width + 44 * P;
+  const px = W / 2 - (pw + 56 * P) / 2, py = 40 * P;
+  c.fillStyle = 'rgba(255,255,255,0.08)'; roundRect(c, px, py - 15 * P, pw, 30 * P, 15 * P); c.fill();
+  c.strokeStyle = '#3fbf7f'; c.lineWidth = 1.8 * P; c.lineJoin = 'round';
+  roundRect(c, px + 13 * P, py - 2 * P, 11 * P, 9 * P, 2 * P); c.stroke(); c.beginPath(); c.arc(px + 18.5 * P, py - 2 * P, 3.6 * P, Math.PI, 0); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,0.88)'; c.textAlign = 'left'; c.fillText(pill, px + 32 * P, py + 1);
+  c.font = `500 ${13.5 * P}px "JetBrains Mono", "DejaVu Sans Mono", monospace`; c.fillStyle = 'rgba(255,255,255,0.7)'; c.fillText(`${mm}:${s2}`, px + pw + 12 * P, py + 1);
+  c.textAlign = 'center';
+  c.fillStyle = '#1d2026'; roundRect(c, W - 106 * P, 70 * P, 88 * P, 118 * P, 16 * P); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,0.06)'; c.lineWidth = 1 * P; c.stroke();
+  c.fillStyle = 'rgba(255,255,255,0.78)'; c.font = `500 ${12 * P}px Inter`; c.fillText('You', W - 62 * P, 176 * P);
+  // the half lying flat: the dock
+  const dockW = 330 * P, dockH = 76 * P, dx = W / 2 - dockW / 2, dy = half + 150 * P;
+  c.fillStyle = '#1b1e24'; roundRect(c, dx, dy, dockW, dockH, 38 * P); c.fill();
+  ['mic', 'video', 'speaker', 'wallet', 'end'].forEach((k, i) => {
+    const cx = dx + 37 * P + i * 64 * P, cy = dy + dockH / 2, r = 26 * P;
+    const on = k === 'speaker' || (k === 'mic' && muted);
+    c.fillStyle = k === 'end' ? '#e5484d' : on ? '#ffffff' : '#2a2e35'; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = k === 'end' || !on ? '#ffffff' : '#15171c'; c.lineWidth = 2 * P; c.lineCap = 'round'; c.lineJoin = 'round';
+    const s = P;
+    c.beginPath();
+    if (k === 'mic') { roundRect(c, cx - 3.5 * s, cy - 9 * s, 7 * s, 12 * s, 3.5 * s); c.moveTo(cx - 7 * s, cy - 1 * s); c.quadraticCurveTo(cx - 7 * s, cy + 7 * s, cx, cy + 7 * s); c.quadraticCurveTo(cx + 7 * s, cy + 7 * s, cx + 7 * s, cy - 1 * s); c.moveTo(cx, cy + 7 * s); c.lineTo(cx, cy + 10 * s); if (muted) { c.moveTo(cx - 9 * s, cy - 9 * s); c.lineTo(cx + 9 * s, cy + 9 * s); } }
+    if (k === 'video') { roundRect(c, cx - 9 * s, cy - 6 * s, 12 * s, 12 * s, 2.5 * s); c.moveTo(cx + 3 * s, cy - 1.5 * s); c.lineTo(cx + 9 * s, cy - 5 * s); c.lineTo(cx + 9 * s, cy + 5 * s); c.lineTo(cx + 3 * s, cy + 1.5 * s); }
+    if (k === 'speaker') { c.moveTo(cx - 8 * s, cy - 3 * s); c.lineTo(cx - 4 * s, cy - 3 * s); c.lineTo(cx + 1 * s, cy - 8 * s); c.lineTo(cx + 1 * s, cy + 8 * s); c.lineTo(cx - 4 * s, cy + 3 * s); c.lineTo(cx - 8 * s, cy + 3 * s); c.closePath(); c.moveTo(cx + 4.5 * s, cy - 4 * s); c.quadraticCurveTo(cx + 7.5 * s, cy, cx + 4.5 * s, cy + 4 * s); }
+    if (k === 'wallet') { roundRect(c, cx - 9 * s, cy - 7 * s, 18 * s, 14 * s, 2.5 * s); c.moveTo(cx - 9 * s, cy - 2.5 * s); c.lineTo(cx + 9 * s, cy - 2.5 * s); }
+    if (k === 'end') { c.moveTo(cx - 9 * s, cy + 2 * s); c.quadraticCurveTo(cx, cy - 6 * s, cx + 9 * s, cy + 2 * s); }
+    c.stroke();
+  });
+  c.fillStyle = 'rgba(255,255,255,0.5)'; roundRect(c, W / 2 - 67 * P, H - 9 * P, 134 * P, 5 * P, 2.5 * P); c.fill();
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic';
 }
+function drawCall(tCall, muted) {
+  drawCallUpright(tex.callUp.c, tCall, muted);
+  const c = tex.call.c;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#0f1115'; c.fillRect(0, 0, 2670, 1878);
+  // visual (X, Y) → texture (u, v) = (2670 − Y·k, X·k): the display's top is the texture's right edge.
+  const kx = 1878 / 1873, ky = 2670 / 2663;
+  c.setTransform(0, kx, -ky, 0, 2670, 0);
+  c.drawImage(tex.callUp.cv, 0, 0);
+  c.setTransform(1, 0, 0, 1, 0, 0);
+}
+window.exportCall = async (tCall) => { await window.ready; drawCall(tCall, false); return tex.call.cv.toDataURL('image/png'); };
 
-// ── the camera ───────────────────────────────────────────────────────────────
-// Keys: [t, cx, cy, fit width, fit height, zoom]. The phone (its box at the current angle) is fitted
-// into fit width x fit height, times zoom, and its middle put on (cx, cy).
+/* ── timeline ──────────────────────────────────────────────────────────────── */
+const WALLET0 = 32.0, WALLET1 = 92.0;            // the wallet minute (assets/wallet, filmed by walletfilm)
+const MATCH0 = 92.0, LAP0 = 93.4, LAPUP = 97.4;   // book → laptop: a quarter turn and a dissolve, then up to 105°
+const LAPDN = 104.5, LAPBACK = 107.5, MATCH1 = 108.6;
+const CLOSE0 = 108.6, CLOSE1 = 114.6;
+window.DURATION = 120;
+
+function foldAngle(t) {
+  if (t < 8.4) return 0;
+  if (t < 17.4) return 180 * EIO((t - 8.4) / 9.0);
+  if (t < CLOSE0) return 180;
+  if (t < CLOSE1) return 180 * (1 - EIO((t - CLOSE0) / (CLOSE1 - CLOSE0)));
+  return 0;
+}
+function lapAngle(t) {
+  if (t < LAP0) return 180;
+  if (t < LAPUP) return 180 - 75 * EIO((t - LAP0) / (LAPUP - LAP0));
+  if (t < LAPDN) return 105;
+  if (t < LAPBACK) return 105 + 75 * EIO((t - LAPDN) / (LAPBACK - LAPDN));
+  return 180;
+}
 const PATH = [
   [0, 1270, 540, 900, 820, 1.0], [6.4, 1270, 540, 900, 820, 1.04], [8.3, 1270, 540, 900, 820, 1.04],
   [13.0, 1240, 520, 1120, 820, 1.0], [17.6, 960, 462, 1300, 700, 1.0],
-  [20.4, 960, 458, 1300, 700, 1.0], [25.6, 960, 466, 1300, 700, 1.03],
-  [27.0, 960, 458, 1300, 700, 1.0], [31.2, 960, 458, 1300, 700, 1.0],
-  [45.6, 960, 466, 1300, 700, 1.0], [52.0, 960, 500, 900, 760, 1.0], [55.6, 960, 500, 900, 760, 0.96],
+  [20.4, 960, 458, 1300, 700, 1.0], [25.6, 960, 466, 1300, 700, 1.03], [27.0, 960, 458, 1300, 700, 1.0],
+  [31.6, 960, 458, 1300, 700, 1.0],
+  [33.4, 1130, 520, 1560, 900, 1.0], [37.0, 1130, 520, 1560, 900, 1.0], [39.2, 965, 540, 1560, 900, 1.3],
+  [61.5, 965, 540, 1560, 900, 1.3], [63.6, 1130, 520, 1560, 900, 1.0], [66.0, 1130, 520, 1560, 900, 1.0],
+  [68.6, 965, 540, 1560, 900, 1.3], [83.0, 965, 540, 1560, 900, 1.3], [85.6, 1130, 520, 1560, 900, 1.0],
+  [91.0, 1100, 520, 1440, 860, 0.98], [MATCH1, 960, 500, 1100, 780, 1.0], [CLOSE1, 960, 500, 900, 760, 1.0], [120, 960, 500, 900, 760, 0.96],
 ];
 function keys(t) {
   let i = 0; while (i < PATH.length - 2 && t >= PATH[i + 1][0]) i++;
   const a = PATH[i], b = PATH[i + 1], u = EIO(clamp((t - a[0]) / (b[0] - a[0])));
   return a.slice(1).map((v, k) => lerp(v, b[k + 1], u));
 }
-// The fold angle over the film.
-function foldAngle(t) {
-  if (t < 8.4) return 0;
-  if (t < 17.4) return 180 * EIO((t - 8.4) / 9.0);
-  if (t < 45.6) return 180;
-  if (t < 52.4) return 180 * (1 - EIO((t - 45.6) / 6.8));
-  return 0;
-}
-function boxAt(f) {
+function boxAt(boxes, f) {
   const a0 = Math.floor(f), a1 = Math.min(180, a0 + 1), u = f - a0;
-  const A = G.boxes[a0] || G.boxes[String(a0)], B = G.boxes[a1] || A;
+  const A = boxes[a0] ?? boxes[String(a0)], B = boxes[a1] ?? boxes[String(a1)] ?? A;
   return A.map((v, k) => v + (B[k] - v) * u);
 }
-function stageFor(f, t) {
-  const [cx, cy, fw, fh, z] = keys(t);
-  const b = boxAt(f);
+function place(b, cx, cy, fw, fh, z) {
   const bw = (b[2] - b[0]) * G.W, bh = (b[3] - b[1]) * G.H;
   const k = Math.min(fw / bw, fh / bh) * z;
-  return { k, x: cx - ((b[0] + b[2]) / 2) * G.W * k, y: cy - ((b[1] + b[3]) / 2) * G.H * k, cx, cy };
+  return { k, x: cx - ((b[0] + b[2]) / 2) * G.W * k, y: cy - ((b[1] + b[3]) / 2) * G.H * k };
 }
+// A transform for a .dev element: placed (st), then turned by deg about the screen point (px, py).
+function setT(id, st, op, deg = 0, px = 0, py = 0) {
+  const e = $(id);
+  const turn = deg ? `translate(${px}px, ${py}px) rotate(${deg}deg) translate(${-px}px, ${-py}px) ` : '';
+  e.style.transform = `${turn}translate(${st.x}px, ${st.y}px) scale(${st.k})`;
+  e.style.opacity = op; e.style.visibility = op > 0.001 ? 'visible' : 'hidden';
+}
+async function drawFrames(canvasId, dir, f, crops, cache) {
+  const lo = Math.floor(f + 1e-6), hi = Math.min(180, Math.ceil(f - 1e-6)), mix = hi > lo ? f - lo : 0;
+  const key = `${dir}:${lo}:${hi}:${mix.toFixed(4)}`;
+  if (cache.key === key) return;
+  const a = await frameBitmap(dir, lo), b = hi > lo ? await frameBitmap(dir, hi) : null;
+  const ctx = $(canvasId).getContext('2d');
+  ctx.clearRect(0, 0, G.W, G.H); ctx.imageSmoothingQuality = 'high';
+  const put = (bm, i) => { const [x, y, w, h] = crops[i] ?? crops[String(i)]; ctx.drawImage(bm, x, y, w, h); };
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = b ? 1 - mix : 1; put(a, lo);
+  if (b && mix > 0.0005) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = mix; put(b, hi); }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  cache.key = key;
+}
+const foldCache = {}, lapCache = {};
+const mid = (st, b) => [st.x + ((b[0] + b[2]) / 2) * G.W * st.k, st.y + ((b[1] + b[3]) / 2) * G.H * st.k];
 
-// ── one frame ────────────────────────────────────────────────────────────────
-let lastKey = '';
 window.render = async (t) => {
   await window.ready;
   const f = foldAngle(t);
-  let st = stageFor(f, t);
-  // the camera moves in on the message being typed, then back
-  const zin = env(t, 26.2, 27.4, 30.6, 31.8, EIO, EIO);
-  if (zin > 0 && G.plates.open) {
-    const p = G.plates.open;
-    const [ux, uy] = apply(inner.H, 2150 * SC, 1560 * SC);
-    const sx = p.crop[0] + ux, sy = p.crop[1] + uy;
-    const kz = st.k * 1.55;
-    st = { ...st, k: lerp(st.k, kz, zin), x: lerp(st.x, 1060 - sx * kz, zin), y: lerp(st.y, 440 - sy * kz, zin) };
+  const [cx, cy, fw, fh, z] = keys(t);
+  let st = place(boxAt(G.boxes, f), cx, cy, fw, fh, z);
+  const zin = env(t, 26.2, 27.4, 30.6, 31.6, EIO, EIO);
+  if (zin > 0) {
+    const S = G.surfaces.open[0], [ux, uy] = applyH(S.H, 2150, 1560), p = G.plates.open.crop;
+    const sx = p[0] + ux, sy = p[1] + uy, kz = st.k * 1.55;
+    st = { k: lerp(st.k, kz, zin), x: lerp(st.x, 1060 - sx * kz, zin), y: lerp(st.y, 440 - sy * kz, zin) };
   }
-  // the phone comes in, leaves for the laptop pose, comes back, and leaves at the end
-  let op = seg(t, 0.2, 1.8, EOUT), sc = lerp(0.965, 1, seg(t, 0.2, 2.2, EOUT)), dy = (1 - seg(t, 0.2, 2.2, EOUT)) * 28;
-  const lapIn = env(t, 31.6, 32.8, 43.8, 45.0, EIO, EIO);
-  op *= 1 - lapIn; sc *= lerp(1, 0.97, lapIn);
-  op *= 1 - seg(t, 53.4, 54.6, ESOFT); sc *= lerp(1, 0.97, seg(t, 53.4, 54.8, EIO));
-  const dev = $('dev'); const k = st.k * sc;
-  if (!G.plates.laptop) { /* no laptop plate: the open phone stays */ }
-  // laptop pose: its own plate, placed with its own box
-  if (G.plates.laptop && lapIn > 0) {
-    const pl = G.plates.laptop, lb = pl.box;
-    const kl = Math.min(940 / ((lb[2] - lb[0]) * G.W), 780 / ((lb[3] - lb[1]) * G.H)) * lerp(0.97, 1.02, seg(t, 32.0, 44.0, (x) => x));
-    const lx = 1250 - ((lb[0] + lb[2]) / 2) * G.W * kl, ly = 530 - ((lb[1] + lb[3]) / 2) * G.H * kl + (1 - seg(t, 31.6, 33.0, EOUT)) * 20;
-    dev.style.transform = `translate(${lx}px, ${ly}px) scale(${kl})`;
-    dev.style.opacity = lapIn;
-  } else {
-    dev.style.transform = `translate(${st.x + (1 - sc) * (st.cx - st.x)}px, ${st.y + (1 - sc) * (st.cy - st.y) + dy}px) scale(${k})`;
-    dev.style.opacity = op;
-  }
-  // which picture of the phone: live plates when it is held still, rendered frames while it folds
-  const lapOn = G.plates.laptop && lapIn > 0;
-  const closedLive = !lapOn && t < 8.5;
-  const openLive = !lapOn && t >= 17.3 && t < 45.7;
+  let op = seg(t, 0.2, 1.8, EOUT), sc = lerp(0.965, 1, seg(t, 0.2, 2.2, EOUT));
+  const dy = (1 - seg(t, 0.2, 2.2, EOUT)) * 28;
+  op *= 1 - seg(t, 115.0, 116.2, ESOFT); sc *= lerp(1, 0.97, seg(t, 115.0, 116.4, EIO));
+  const stS = { k: st.k * sc, x: cx - (cx - st.x) * sc, y: cy - (cy - st.y) * sc + dy };
+
+  const inLap = t >= MATCH0 && t < MATCH1;
+  // Book ⇄ laptop is a dip through the background: the laptop pose is filmed from another camera, so
+  // the two silhouettes never coincide and a cross-dissolve would show two outlines at once.
+  const MID0 = (MATCH0 + LAP0) / 2, MID1 = (LAPBACK + MATCH1) / 2;
+  const bookOut = t < MATCH0 ? 1 : t < MID0 ? 1 - seg(t, MATCH0, MID0, ESOFT) : 0;
+  const lapIn = !inLap ? 0 : t < LAP0 ? seg(t, MID0, LAP0, ESOFT) : t < LAPBACK ? 1 : 1 - seg(t, LAPBACK, MID1, ESOFT);
+  const foldBack = t < LAPBACK ? 1 : seg(t, MID1, MATCH1, ESOFT);
   let cOp = 0, oOp = 0, fOp = 0;
-  if (lapOn) { /* only the laptop plate */ }
-  else if (t < 8.3) cOp = 1;
+  if (t < 8.3) cOp = 1;
   else if (t < 8.5) { fOp = 1; cOp = 1 - seg(t, 8.3, 8.5); }
   else if (t < 17.3) fOp = 1;
   else if (t < 17.6) { fOp = 1; oOp = seg(t, 17.3, 17.6); }
-  else if (t < 45.6) oOp = 1;
-  else if (t < 45.8) { fOp = 1; oOp = 1 - seg(t, 45.6, 45.8); }
-  else fOp = 1;
-  const show = (id, o) => { const e = $(id); e.style.opacity = o; e.style.visibility = o > 0 ? 'visible' : 'hidden'; };
-  show('pClosed', closedLive ? cOp : 0); show('pOpen', openLive ? oOp : 0); show('pLap', lapOn ? 1 : 0);
-  const cv = $('fold'); cv.style.opacity = fOp; cv.style.visibility = fOp > 0 && !lapOn ? 'visible' : 'hidden';
-  if (fOp > 0 && !lapOn) {
-    const lo = Math.floor(f + 1e-6), hi = Math.min(180, Math.ceil(f - 1e-6)), mix = hi > lo ? f - lo : 0;
-    const key = `${lo}:${hi}:${mix.toFixed(4)}`;
-    if (key !== lastKey) {
-      const a = await bitmap(lo), b = hi > lo ? await bitmap(hi) : null;
-      const ctx = cv.getContext('2d');
-      ctx.clearRect(0, 0, G.W, G.H); ctx.imageSmoothingQuality = 'high';
-      const put = (bm, i) => { const [x, y, w, h] = G.crops[i]; ctx.drawImage(bm, x, y, w, h); };
-      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = b ? 1 - mix : 1; put(a, lo);
-      if (b && mix > 0.0005) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = mix; put(b, hi); }
-      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-      lastKey = key;
-    }
+  else if (t < LAPBACK) oOp = 1;
+  else fOp = 1; // back from the laptop: the rendered frames, which the fold closes with
+
+  const bookBox = G.plates.open.box;
+  const [bx, by] = mid(stS, bookBox);
+  setT('devClosed', stS, op * cOp);
+  setT('devOpen', stS, op * oOp * bookOut);
+  setT('devFold', stS, op * fOp * foldBack);
+  if (inLap) {
+    const la = lapAngle(t);
+    const lb = boxAt(G.lapboxes, la);
+    const bookW = (bookBox[2] - bookBox[0]) * G.W * stS.k;
+    const hold = seg(t, LAP0, LAPUP + 0.6, EIO) * (1 - seg(t, LAPDN - 0.4, LAPBACK, EIO));
+    const lcx = 1250, lcy = 545; // after a dip there is no position to carry over
+    // While turning, its height (the book's width once turned) matches the book; held, it fits 940 x 780.
+    const turning = place(lb, lcx, lcy, 99999, 900, 1), held = place(lb, lcx, lcy, 940, 780, 1);
+    const lst = { k: lerp(turning.k, held.k, hold), x: 0, y: 0 };
+    lst.x = lcx - ((lb[0] + lb[2]) / 2) * G.W * lst.k; lst.y = lcy - ((lb[1] + lb[3]) / 2) * G.H * lst.k;
+    const lrot = 0;
+    const isHeld = t >= LAPUP && t < LAPDN;
+    setT('devLapFold', lst, isHeld ? 0 : op * lapIn, lrot, lcx, lcy);
+    setT('devLap', lst, isHeld ? op : 0, lrot, lcx, lcy);
+    if (!isHeld) await drawFrames('lapfold', 'lapfold', la, G.lapcrops, lapCache);
+    else { drawCall(CALL0 + (t - LAPUP), env(t, 100.4, 100.5, 102.6, 102.7) > 0.5); plates.laptop.draw(tex.call.cv); }
+  } else { setT('devLapFold', stS, 0); setT('devLap', stS, 0); }
+
+  if (fOp > 0 && foldBack > 0) await drawFrames('fold', 'fold', f, G.crops, foldCache);
+  if (cOp > 0) { drawCover(t); plates.closed.draw(tex.cover.cv); }
+  if (oOp > 0 && bookOut > 0) {
+    if (t >= WALLET0) {
+      const k = Math.min(1799, Math.max(0, Math.round((t - WALLET0) * 30)));
+      const fr = await walletFrame(k);
+      tex.inner.c.setTransform(1, 0, 0, 1, 0, 0);
+      tex.inner.c.drawImage(fr, 0, 0, 2670, 1878);
+    } else drawInnerChat(tex.inner.c, t);
+    plates.open.draw(tex.inner.cv);
   }
-  if (closedLive) drawCover(t);
-  if (openLive) drawInner(t);
-  if (lapOn) drawLap(t);
-  // a light passes over the closed phone as it wakes
-  $('sweep').style.opacity = env(t, 1.0, 1.5, 2.6, 3.4);
-  $('sweep').style.backgroundPosition = `${lerp(100, 0, seg(t, 1.0, 3.4, ESOFT))}% 0`;
-  // captions
+
   const cap = (id, a, b, c, d, dy0 = 18) => { const o = env(t, a, b, c, d); const el = $(id); el.style.opacity = o; const base = el.classList.contains('left') ? 'translateY(-50%) ' : ''; el.style.transform = `${base}translateY(${(1 - o) * dy0 * (t < b ? 1 : -0.6)}px)`; };
   cap('c1', 0.9, 2.0, 6.3, 7.1);
   cap('c2', 10.4, 11.6, 15.0, 15.8);
   cap('c3', 19.4, 20.5, 25.2, 26.0);
   cap('c4', 27.6, 28.7, 31.0, 31.7);
-  cap('c5', 32.6, 33.8, 43.4, 44.3);
-  $('mark').style.opacity = env(t, 0.6, 1.6, 52.6, 53.4) * 0.9;
-  const e = seg(t, 54.6, 56.0, EOUT);
+  cap('w1', 33.6, 34.6, 37.4, 38.2);
+  cap('w2', 43.6, 44.6, 47.0, 47.8);
+  cap('w3', 48.8, 49.8, 60.8, 61.6);
+  cap('w4', 68.8, 69.8, 75.4, 76.2);
+  cap('w5', 77.6, 78.6, 83.0, 83.8);
+  cap('c5', 96.0, 97.2, 103.6, 104.4);
+  $('mark').style.opacity = env(t, 0.6, 1.6, 114.4, 115.2) * 0.9;
+  const e = seg(t, 116.0, 117.4, EOUT);
   $('end').style.opacity = e; $('end').style.transform = `translateY(${(1 - e) * 18}px)`;
-  $('credit').style.opacity = seg(t, 55.4, 56.6);
+  $('credit').style.opacity = seg(t, 116.8, 118.0);
   return true;
 };
-window.DURATION = 60;
 </script>
 </body>
 </html>

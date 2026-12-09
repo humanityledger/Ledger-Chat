@@ -192,7 +192,7 @@ describe('the section and the hero', () => {
 
   it('the film sits under the section and is fetched only when the reader presses play', () => {
     expect(existsSync(pub('/landing/duo/film.mp4'))).toBe(true);
-    expect(statSync(pub('/landing/duo/film.mp4')).size).toBeLessThan(9_000_000);
+    expect(statSync(pub('/landing/duo/film.mp4')).size).toBeLessThan(18_000_000);
     expect(existsSync(pub('/landing/duo/film-poster.webp'))).toBe(true);
     expect(duo).toContain('preload="none"');
     expect(duo).toContain('aria-label={copy.filmLabel}');

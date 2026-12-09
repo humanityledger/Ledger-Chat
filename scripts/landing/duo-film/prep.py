@@ -1,13 +1,4 @@
-"""scripts/landing/duo-film/prep.py: the assets of the iPhone Duo film (9 December 2026).
-
-  python3 scripts/landing/duo-film/prep.py FRAMES_DIR [--plates-only]
-  python3 scripts/landing/duo-film/render.py film     # then: out/ledger-chat-iphone-duo.mp4
-
-FRAMES_DIR holds what the capture in the browser returned (docs/design/IPHONE_DUO.md, "The film"):
-the fold frames dNNN.webp + .json and the plates pNAME_white / pNAME_black (.webp + .json) for the
-closed phone, the open phone and the laptop pose.
-
-Film assets from the captured renders.
+"""Film assets from the captured renders.
 
 Fold frames (dNNN.webp + .json, one per degree) are put back on one stage exactly as
 scripts/landing/devices.py does it, at FS times the capture scale, and each is saved cropped to the
@@ -19,19 +10,17 @@ import numpy as np
 import cv2
 from PIL import Image
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(HERE))
+import os as _os
+HERE_ = _os.path.dirname(_os.path.abspath(__file__))
+REPO_ = _os.path.abspath(_os.path.join(HERE_, '../../..'))
+FRAMES_ = _os.environ.get('DUO_FRAMES', '/tmp/duo-frames')  # captures from the mockup generator (unpack.py)
+sys.path.insert(0, _os.path.join(REPO_, 'scripts/landing'))
 import devices as D  # noqa: E402
-import shutil  # noqa: E402
 
-FR = sys.argv[1]
-OUT = os.path.join(HERE, 'assets')
+FR = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else FRAMES_
+OUT = _os.path.join(HERE_, 'assets')
 FS = 0.8
 os.makedirs(f'{OUT}/fold', exist_ok=True)
-os.makedirs(f'{OUT}/screens', exist_ok=True)
-for f in ('duo-inner.png', 'duo-cover.png'):
-    shutil.copy(os.path.join(D.SRC, f), f'{OUT}/screens/{f}')
-shutil.copy(os.path.join(D.ROOT, 'public/brand/ledger-chat/logo/ledger-chat-mark.svg'), f'{OUT}/mark.svg')
 
 
 def meta_of(p):
@@ -43,6 +32,11 @@ for p in sorted(glob.glob(f'{FR}/d[0-9][0-9][0-9].json')):
     m = meta_of(p)
     fold[int(m['a'])] = (p[:-5] + '.webp', m)
 angles = sorted(fold)
+# The laptop pose, filmed on its own: high view, rolled a quarter turn, from flat (180) up to 105.
+lapd = {}
+for p in sorted(glob.glob(f'{FR}/l[0-9][0-9][0-9].json')):
+    m = meta_of(p)
+    lapd[int(m['a'])] = (p[:-5] + '.webp', m)
 plates = {}
 for p in sorted(glob.glob(f'{FR}/p*.json')):
     plates[os.path.basename(p)[1:-5]] = (p[:-5] + '.webp', meta_of(p))
@@ -51,9 +45,9 @@ print(len(angles), 'fold frames,', len(plates), 'plates')
 # The stage: the union of every fold frame (and plate) on the generator's canvas.
 X0 = Y0 = np.inf
 X1 = Y1 = -np.inf
-for path, meta in list(fold.values()) + list(plates.values()):
-    if meta.get('own_stage'):
-        continue
+for name, (path, meta) in list(fold.items()) + list(plates.items()) + [(f'lap{a}', v) for a, v in lapd.items()]:
+    if str(name).endswith('_calib') or str(name).startswith('laptop180'):
+        continue  # the same poses as the plates, or poses filmed on their own: not part of the stage
     im = D.load_frame(path)
     sx, sy, ox, oy = D.placement(meta, im)
     x0, y0, x1, y1 = D.alpha_box(im[..., 3], 0.004)
@@ -81,7 +75,18 @@ def straight(w):
 
 
 boxes, crops = {}, {}
+lapboxes, lapcrops = {}, {}
+os.makedirs(f'{OUT}/lapfold', exist_ok=True)
 if '--plates-only' not in sys.argv:
+    for a in sorted(lapd):
+        out, al = straight(on_stage(*lapd[a]))
+        x0, y0, x1, y1 = D.alpha_box(al, 0.5)
+        lapboxes[a] = [round(v, 5) for v in (x0 / W, y0 / H, x1 / W, y1 / H)]
+        cx0, cy0, cx1, cy1 = D.alpha_box(out[..., 3], 0)
+        cx0, cy0, cx1, cy1 = max(0, cx0 - 1), max(0, cy0 - 1), min(W, cx1 + 1), min(H, cy1 + 1)
+        lapcrops[a] = [cx0, cy0, cx1 - cx0, cy1 - cy0]
+        Image.fromarray(np.ascontiguousarray(out[cy0:cy1, cx0:cx1])).save(f'{OUT}/lapfold/{a:03d}.webp', 'WEBP', quality=94, method=4, alpha_quality=96)
+    print('laptop frames', len(lapd))
     for a in angles:
         out, al = straight(on_stage(*fold[a]))
         x0, y0, x1, y1 = D.alpha_box(al, 0.5)
@@ -94,6 +99,7 @@ if '--plates-only' not in sys.argv:
 else:
     old = json.load(open(f'{OUT}/geometry.json'))
     boxes, crops = {int(k): v for k, v in old['boxes'].items()}, {int(k): v for k, v in old['crops'].items()}
+    lapboxes, lapcrops = {int(k): v for k, v in old.get('lapboxes', {}).items()}, {int(k): v for k, v in old.get('lapcrops', {}).items()}
 
 geo_plates = {}
 
@@ -139,7 +145,7 @@ for name in plates:
     base, _, color = name.rpartition('_')
     pairs.setdefault(base, {})[color] = plates[name]
 for base, pc in pairs.items():
-    if 'white' not in pc or 'black' not in pc:
+    if 'white' not in pc or 'black' not in pc or base.endswith('_calib'):
         continue
     ww = on_stage(*pc['white'])
     wb = on_stage(*pc['black'])
@@ -153,6 +159,9 @@ for base, pc in pairs.items():
     # The black-screen plate is the phone body the screen is drawn over (its display is black).
     body, _ = straight(wb)
     Image.fromarray(np.ascontiguousarray(body[cy0:cy1, cx0:cx1])).save(f'{OUT}/{base}_plate.webp', 'WEBP', quality=95, method=4, alpha_quality=96)
+    # Both plates, exact, for the screen model: on screen = black + (white - black) x picture.
+    Image.fromarray(np.ascontiguousarray(body[cy0:cy1, cx0:cx1])).save(f'{OUT}/{base}_black.png')
+    Image.fromarray(np.ascontiguousarray(out[cy0:cy1, cx0:cx1])).save(f'{OUT}/{base}_white.png')
     m8 = (mask * 255).astype(np.uint8)
     Image.fromarray(np.ascontiguousarray(m8[cy0:cy1, cx0:cx1])).save(f'{OUT}/{base}_mask.png')
     info = {'crop': [cx0, cy0, cx1 - cx0, cy1 - cy0], 'box': [x0 / W, y0 / H, x1 / W, y1 / H], 'quads': {}}
@@ -178,5 +187,6 @@ for base, pc in pairs.items():
     geo_plates[base] = info
 
 json.dump({'W': W, 'H': H, 'FS': FS, 'angles': angles, 'boxes': {str(k): v for k, v in boxes.items()},
+           'lapboxes': {str(k): v for k, v in lapboxes.items()}, 'lapcrops': {str(k): v for k, v in lapcrops.items()},
            'crops': {str(k): v for k, v in crops.items()}, 'plates': geo_plates}, open(f'{OUT}/geometry.json', 'w'))
 print('geometry written')

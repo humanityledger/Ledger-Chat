@@ -1,0 +1,1 @@
+module.exports = { useRouter: () => ({ push() {}, replace() {}, back() {}, refresh() {}, prefetch() {} }), usePathname: () => '/chat', useSearchParams: () => new URLSearchParams(''), redirect() {}, notFound() {} };
