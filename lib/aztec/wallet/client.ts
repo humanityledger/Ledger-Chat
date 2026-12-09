@@ -39,7 +39,7 @@ import { recordTiming } from '@/lib/perf/proof-timings';
 import { valueActionsRunning } from '../single-flight';
 import { walletNodeClientOptions, isTransientNodeError } from './node-fetch';
 import { BUSY_ELSEWHERE_MESSAGE, HANDED_OFF_MESSAGE, IDLE_CLOSED_MESSAGE, IDLE_CLOSE_MS, PAUSED_MESSAGE, createTabHandoff, isStoreBusyError } from './tab-handoff';
-import { assertNewValueAllowed, EXITS_ONLY_MESSAGE, VALUE_MODE_UNCONFIRMED_MESSAGE } from '../value-mode';
+import { assertNewValueAllowed, EXITS_ONLY_MESSAGE, STALE_BUILD_MESSAGE, VALUE_MODE_UNCONFIRMED_MESSAGE } from '../value-mode';
 import { assertCusdcBetaAllows, refreshCusdcBeta } from '../../beta/cusdc-beta-client';
 import { TOKEN_CALLS, emitsPrivateTransferEvents, type TokenDialect } from '../token-dialect';
 import {
@@ -2212,7 +2212,7 @@ export function humanError(err: any): string {
   if (msg === RECEIVE_ONLY_MESSAGE || /^Above your limit of /.test(msg)) return msg;
   if (msg === HANDED_OFF_MESSAGE || msg === BUSY_ELSEWHERE_MESSAGE || msg === PAUSED_MESSAGE || msg === IDLE_CLOSED_MESSAGE) return msg;
   if (/user (rejected|denied)|rejected the request|denied message signature/i.test(msg)) return 'You declined the signature in your wallet.';
-  if (msg === EXITS_ONLY_MESSAGE || msg === VALUE_MODE_UNCONFIRMED_MESSAGE || msg === UNCONFIRMED_MESSAGE) return msg;
+  if (msg === EXITS_ONLY_MESSAGE || msg === VALUE_MODE_UNCONFIRMED_MESSAGE || msg === STALE_BUILD_MESSAGE || msg === UNCONFIRMED_MESSAGE) return msg;
   // Encrypted store (lib/aztec/wallet/store.ts): the wallet did not open; nothing was read or sent.
   // Each store holds an origin-wide lock on its OPFS pool while open: another tab or window has this wallet open.
   if (/SqlitePoolBusyError|is already in use by another store instance/i.test(msg)) return 'Your private wallet is already open in another Ledger Chat tab or window. Close it there, then open the wallet here again. Nothing was sent.';

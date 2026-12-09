@@ -2194,6 +2194,8 @@
  "New payments": "Neue Zahlungen",
  "New poll": "Neue Umfrage",
  "New private payments and agreements are paused. You can still claim, refund, cancel or withdraw open agreements.": "Neue private Zahlungen und Vereinbarungen sind pausiert. Offene Vereinbarungen können Sie weiterhin einlösen, erstatten, stornieren oder auszahlen.",
+ "This page runs an older version of Ledger Chat, so nothing was sent. Reload the page to make new payments. Claims, refunds and withdrawals still work.": "Diese Seite verwendet eine ältere Version von Ledger Chat, daher wurde nichts gesendet. Laden Sie die Seite neu, um neue Zahlungen zu machen. Einlösen, Rückerstattungen und Auszahlungen funktionieren weiterhin.",
+ "Reload needed": "Neu laden erforderlich",
  "New receiver address": "Neue Empfangsadresse",
  "New status": "Neuer Status",
  "New version deployed. Tap below to reload.": "Neue Version bereitgestellt. Tippen Sie unten, um neu zu laden.",

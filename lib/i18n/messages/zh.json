@@ -2227,6 +2227,8 @@
  "New payments": "新付款",
  "New poll": "新建投票",
  "New private payments and agreements are paused. You can still claim, refund, cancel or withdraw open agreements.": "新的私密付款和协议已暂停。你仍可以领取、退款、取消或撤回进行中的协议。",
+ "This page runs an older version of Ledger Chat, so nothing was sent. Reload the page to make new payments. Claims, refunds and withdrawals still work.": "此页面运行的是旧版 Ledger Chat，因此没有发送任何内容。请重新加载页面以进行新的付款。领取、退款和提款仍可正常使用。",
+ "Reload needed": "需要重新加载",
  "New receiver address": "新的接收地址",
  "New status": "新动态",
  "New version deployed. Tap below to reload.": "新版本已部署。点按下方以重新加载。",

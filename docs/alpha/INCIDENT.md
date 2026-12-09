@@ -14,6 +14,7 @@ The contracts have no external audit (OD-10).
 
 1. **Close the entrance.**
    - **Fastest (Stefan, Railway):** set `AZTEC_VALUE_MODE=exits-only` on the web service. Every new value action (send, issue, opening or accepting an agreement) asks the server first (`lib/aztec/value-mode.ts`) and is refused from the next attempt, with no deploy needed.
+   - **Bug in our own code, fix deployed:** set `AZTEC_MIN_CLIENT_BUILD=current` on the web service. Tabs opened before the fix stop starting new value and ask for a reload; their exits still work (`lib/aztec/value-mode.ts`, build floor).
    - **Then:** set `closedAlpha.enabled: false` in `deployments/aztec-mainnet.json`, in a PR Stefan merges.
    - Settling existing agreements stays possible. `actOnAgreement` (claim, refund, withdraw, cancel) does not ask the value mode, and the classes have no admin and no pause, so nothing can freeze them.
 2. **Tell the testers.**

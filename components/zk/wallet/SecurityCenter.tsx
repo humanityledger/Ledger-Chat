@@ -44,7 +44,7 @@ function Row({ tone, title, value, detail }: { tone: Tone; title: string; value:
 export function SecurityCenter({ address, alpha, linkedComputer }: { address: string; alpha: boolean; linkedComputer?: boolean }) {
   const t = useT();
   const { records } = usePasskeyRecords(address);
-  const [mode, setMode] = useState<{ mode: ValueMode; unconfirmed?: boolean } | null>(null);
+  const [mode, setMode] = useState<{ mode: ValueMode; unconfirmed?: boolean; stale?: boolean } | null>(null);
   useEffect(() => {
     let live = true;
     currentValueMode().then((m) => live && setMode(m), () => live && setMode({ mode: 'exits-only', unconfirmed: true }));
@@ -82,9 +82,11 @@ export function SecurityCenter({ address, alpha, linkedComputer }: { address: st
         <Row
           tone={mode === null ? 'neutral' : mode.mode === 'open' ? 'ok' : 'warn'}
           title={t("New payments")}
-          value={mode === null ? '…' : mode.mode === 'open' ? t("Allowed") : mode.unconfirmed ? t("Not confirmed") : t("Paused")}
+          value={mode === null ? '…' : mode.mode === 'open' ? t("Allowed") : mode.stale ? t("Reload needed") : mode.unconfirmed ? t("Not confirmed") : t("Paused")}
           detail={
-            mode?.mode === 'exits-only'
+            mode?.stale
+              ? 'This page runs an older version of Ledger Chat. Reload it to make new payments. Claims, refunds and withdrawals still work.'
+              : mode?.mode === 'exits-only'
               ? 'Nothing new can go in right now. Claims, refunds and withdrawals of your own money still work.'
               : 'Checked again immediately before every new payment. If the check fails, nothing is sent.'
           }
