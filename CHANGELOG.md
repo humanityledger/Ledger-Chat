@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### The iPhone Duo film, two minutes with an original score (9 December 2026)
+
+- Landing: the two-minute film under the iPhone Duo section now has sound, an original score cut to
+  its sections (scripts/landing/duo-film/score.py, no third-party audio); the video stream is
+  unchanged. The caption and its es, de, ru and zh translations say it has music. Still
+  `preload="none"`.
+
 ### Beta gate on /chat, Payments history, cUSDC wording, sharper landing photos (23 November 2026)
 
 - While the closed beta is on, /chat opens only for members: a signed pass cookie (lib/beta/pass.ts)
