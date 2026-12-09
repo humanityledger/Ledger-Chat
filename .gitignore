@@ -208,3 +208,6 @@ public/landing/*Claude_files/
 
 # Written by test/live/oxide-enclave.live.test.ts
 oxide-live-report.json
+
+# Python bytecode (scripts/landing/*.py)
+__pycache__/
