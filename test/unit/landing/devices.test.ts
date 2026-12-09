@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEVICES, DUO_FOLD, duoFrameUrl, duoStillUrl } from '@/lib/landing/devices';
-import { boxAt, decodeBudget, fetchEveryFrame, fitScale, foldAngle, framesAround, glide, loadOrder, postureOf, stageScale, type Box } from '@/lib/landing/duoFold';
+import { boxAt, decodeBudget, decodeScale, fetchEveryFrame, fetchLanes, fitScale, foldAngle, memoryCap, nearestFrame, glide, loadOrder, postureOf, stageScale, type Box } from '@/lib/landing/duoFold';
 import { classifyDevice, isFoldableOpen } from '@/lib/layout/mobileViewport';
 import { DUO } from '@/lib/landing/chapters';
 
@@ -134,17 +134,48 @@ describe('the fold follows the scroll', () => {
     expect(decodeBudget(DUO_FOLD.sizes.s.w, DUO_FOLD.sizes.s.h)).toBeGreaterThan(decodeBudget(DUO_FOLD.sizes.l.w, DUO_FOLD.sizes.l.h));
     expect(decodeBudget(100, 100)).toBe(60);
     expect(decodeBudget(8000, 8000)).toBe(12);
+    // Half the memory on iOS and on small devices.
+    expect(decodeBudget(1600, 1423, 120e6)).toBeLessThan(decodeBudget(1600, 1423));
+    expect(memoryCap({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X)' })).toBe(120e6);
+    expect(memoryCap({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', maxTouchPoints: 5 })).toBe(120e6);
+    expect(memoryCap({ userAgent: 'Mozilla/5.0 (Linux; Android 15)', deviceMemory: 4 })).toBe(120e6);
+    expect(memoryCap({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', maxTouchPoints: 0, deviceMemory: 8 })).toBe(240e6);
+    expect(memoryCap(undefined)).toBe(240e6);
   });
 
-  it('crossfades two frames while the page moves, and draws one alone at rest', () => {
+  it('fetches a few frames at once', () => {
+    expect(fetchLanes(true)).toBe(6);
+    expect(fetchLanes(false)).toBe(3);
+  });
+
+  it('shows one render, the nearest, never a blend of two', () => {
     const have = () => true;
-    expect(framesAround(10.25, 91, have, true)).toEqual({ lo: 10, hi: 11, mix: 0.25 });
-    expect(framesAround(10.25, 91, have, false)).toEqual({ lo: 10, hi: 10, mix: 0 });
-    expect(framesAround(10.75, 91, have, false)).toEqual({ lo: 11, hi: 11, mix: 0 });
-    // Every other frame only: the neighbours two apart.
+    expect(nearestFrame(10.25, 91, have)).toBe(10);
+    expect(nearestFrame(10.75, 91, have)).toBe(11);
+    expect(nearestFrame(-3, 91, have)).toBe(0);
+    expect(nearestFrame(200, 181, have)).toBe(180);
+    // Every other frame only: the nearer neighbour; on a tie, the one the fold turns towards.
     const even = (i: number) => i % 2 === 0;
-    expect(framesAround(11, 91, even, true)).toEqual({ lo: 10, hi: 12, mix: 0.5 });
-    expect(framesAround(180, 181, have, true)).toEqual({ lo: 180, hi: 180, mix: 0 });
+    expect(nearestFrame(11.2, 91, even)).toBe(12);
+    expect(nearestFrame(11, 91, even, 1)).toBe(12);
+    expect(nearestFrame(11, 91, even, -1)).toBe(10);
+    // Only the coarse frames so far: the nearest of them, however far.
+    const coarse = (i: number) => i % 30 === 0;
+    expect(nearestFrame(100, 181, coarse)).toBe(90);
+    expect(nearestFrame(106, 181, coarse)).toBe(120);
+    expect(nearestFrame(50, 181, () => false)).toBe(-1);
+  });
+
+  it('decodes the frames no larger than the stage shows them', () => {
+    const boxes = DUO_FOLD.boxes as readonly Box[];
+    const { l } = DUO_FOLD.sizes;
+    const phone = decodeScale(boxes, 780, 1200, l.w, l.h);
+    const desktop = decodeScale(boxes, 2200, 1400, l.w, l.h);
+    expect(phone).toBeGreaterThan(0);
+    expect(phone).toBeLessThanOrEqual(1);
+    expect(desktop).toBeGreaterThanOrEqual(phone);
+    // Never smaller than the largest scale the stage uses.
+    for (let i = 0; i < boxes.length; i += 15) expect(phone).toBeGreaterThanOrEqual(Math.min(1, stageScale(i, boxes, 780, 1200, l.w, l.h)));
   });
 
   it('keeps the phone on the stage at every angle, larger when closed on a tall screen', () => {
@@ -181,7 +212,10 @@ describe('the section and the hero', () => {
 
   it('listens to scroll passively, decodes a bounded number of frames and frees them', () => {
     expect(duo).toContain("window.addEventListener('scroll', onScroll, { passive: true });");
-    expect(duo).toContain('bitmaps.size > decodeBudget(w, h)');
+    expect(duo).toContain('bitmaps.size > decodeBudget(w, h, cap)');
+    // One render on the canvas, never two blended.
+    expect(duo).not.toContain("'lighter'");
+    expect(css).not.toMatch(/\.duo(Still|Canvas) \{[^}]*transition/);
     // Each file holds only the phone, put back on the stage from its crop; no shadow anywhere.
     expect(duo).toContain('DUO_FOLD.crops[size]');
     expect(duo).not.toMatch(/shadow(Blur|Color|Offset)/);
