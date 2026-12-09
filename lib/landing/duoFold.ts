@@ -21,8 +21,8 @@ export function postureOf(angle: number): PostureId {
 }
 
 /**
- * Frame indices from coarse to fine: both ends first, then every 30th, 10th, 4th and 2nd frame
- * (every 4 degrees: the crossfade hides the step), then, on a fast connection only, the rest.
+ * Frame indices from coarse to fine: both ends first, then every 30th, 10th, 4th and 2nd frame,
+ * then, on a fast connection only, the rest. Until a frame arrives its nearest neighbour stands in.
  * Each index appears once.
  */
 export function loadOrder(n: number, all = true): number[] {
@@ -48,22 +48,44 @@ export function fetchEveryFrame(conn: { saveData?: boolean; effectiveType?: stri
 }
 
 /**
- * The two fetched frames around a fractional frame index `f` (`have(i)` says whether frame i is
- * there), and how far `f` lies between them. Looks at most `reach` frames to each side. When the
- * page is at rest, the nearest of the two is returned alone, so a still page never shows a
- * double image.
+ * The frame to show for a fractional frame index `f`: the nearest one that `have(i)` says is there,
+ * or -1 if none is. One render, never a blend of two: a crossfade of two renders a few degrees
+ * apart shows two phones (9 December 2026), and with one render every degree the steps are finer
+ * than the eye follows. On a tie the frame in the direction of travel (`dir`) wins.
  */
-export function framesAround(f: number, n: number, have: (i: number) => boolean, moving: boolean, reach = 4): { lo: number; hi: number; mix: number } {
-  let lo = Math.max(0, Math.min(n - 1, Math.floor(f)));
-  while (lo > 0 && !have(lo) && Math.floor(f) - lo < reach) lo--;
-  let hi = Math.max(0, Math.min(n - 1, Math.ceil(f)));
-  while (hi < n - 1 && !have(hi) && hi - Math.ceil(f) < reach) hi++;
-  if (hi === lo) return { lo, hi, mix: 0 };
-  if (!moving) {
-    const near = f - lo < hi - f ? lo : hi;
-    return { lo: near, hi: near, mix: 0 };
+export function nearestFrame(f: number, n: number, have: (i: number) => boolean, dir = 0): number {
+  if (n <= 0) return -1;
+  const x = Math.max(0, Math.min(n - 1, f));
+  let best = -1;
+  let bestD = Infinity;
+  const c = Math.round(x);
+  for (let d = 0; d < n; d++) {
+    for (const i of d === 0 ? [c] : [c - d, c + d]) {
+      if (i < 0 || i >= n || !have(i)) continue;
+      const di = Math.abs(i - x);
+      if (di < bestD - 1e-9 || (Math.abs(di - bestD) <= 1e-9 && dir !== 0 && Math.sign(i - best) === Math.sign(dir))) {
+        best = i;
+        bestD = di;
+      }
+    }
+    // Every frame further out is at least d + 0.5 away.
+    if (best >= 0 && bestD < d + 0.5) break;
   }
-  return { lo, hi, mix: Math.min(1, Math.max(0, (f - lo) / (hi - lo))) };
+  return best;
+}
+
+/**
+ * The resolution to decode the frames at (decoded pixels per frame pixel, at most 1): the largest
+ * scale at which the stage ever shows the phone, plus a little, so a frame is never enlarged after
+ * decoding and never decoded far larger than it is drawn. On a phone screen this keeps the decoded
+ * frames (and the memory they hold) at the size of the stage.
+ */
+export function decodeScale(boxes: readonly Box[], W: number, H: number, fw: number, fh: number): number {
+  const n = boxes.length;
+  let need = 0;
+  for (let i = 0; i < n; i += Math.max(1, Math.floor(n / 36))) need = Math.max(need, stageScale(i, boxes, W, H, fw, fh));
+  need = Math.max(need, stageScale(n - 1, boxes, W, H, fw, fh));
+  return Math.min(1, need * 1.08);
 }
 
 /** The phone in a frame, without its shadow: left, top, right, bottom, as fractions of the frame. */
@@ -115,10 +137,28 @@ export function glide(shown: number, target: number, dt: number, tau = 0.09): nu
 }
 
 /**
- * How many decoded frames to keep: about 240 MB of pixels, never fewer than 12 (two degrees of
- * slack around the fold on screen) nor more than 60.
+ * How many decoded frames to keep: about `cap` bytes of pixels (240 MB, or 120 MB on iPhone, iPad
+ * and devices with little memory: see `memoryCap`), never fewer than 12 (two degrees of slack around
+ * the fold on screen) nor more than 60.
  */
-export function decodeBudget(w: number, h: number): number {
+export function decodeBudget(w: number, h: number, cap = 240e6): number {
   const bytes = Math.max(1, w * h * 4);
-  return Math.max(12, Math.min(60, Math.floor(240e6 / bytes)));
+  return Math.max(12, Math.min(60, Math.floor(cap / bytes)));
+}
+
+/**
+ * The pixel memory the section may hold: half on iOS and iPadOS (WebKit ends a tab that holds too
+ * many decoded images) and on devices that report 4 GB or less.
+ */
+export function memoryCap(nav: { userAgent?: string; maxTouchPoints?: number; deviceMemory?: number } | undefined): number {
+  if (!nav) return 240e6;
+  const ua = nav.userAgent ?? '';
+  const ios = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && (nav.maxTouchPoints ?? 0) > 1);
+  const small = typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 4;
+  return ios || small ? 120e6 : 240e6;
+}
+
+/** How many frames to fetch at once: six on a good link (HTTP/2 carries them together), three on a slow one. */
+export function fetchLanes(all: boolean): number {
+  return all ? 6 : 3;
 }

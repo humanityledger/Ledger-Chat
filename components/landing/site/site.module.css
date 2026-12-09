@@ -678,10 +678,11 @@
 .duoPostures li > span:last-child { font-size: 15px; line-height: 1.5; color: var(--ink-2); }
 .duoLabel { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
 .duoAngle { display: none; margin: 22px 0 0; font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.duoStage { position: relative; width: 100%; aspect-ratio: var(--duo-ar); }
+.duoStage { position: relative; width: 100%; aspect-ratio: var(--duo-ar); contain: layout paint; }
 .duoStill, .duoCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.duoStill { object-fit: contain; transition: opacity 0.24s var(--ease); }
-.duoCanvas { opacity: 0; transition: opacity 0.24s var(--ease); }
+/* The still gives way to the canvas at once: a fade between them showed two phones (9 Dec 2026). */
+.duoStill { object-fit: contain; }
+.duoCanvas { opacity: 0; }
 .duoAfter { padding-bottom: clamp(56px, 8vw, 96px); }
 .duoFilm { margin: 0 0 clamp(28px, 4vw, 44px); display: grid; gap: 12px; }
 .duoVideo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 18px; background: #f6f7f9; box-shadow: inset 0 0 0 1px var(--line); }
@@ -720,5 +721,5 @@
   .duo[data-ready='true'] .duoStage { height: auto; min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .duoPostures li, .duoStill, .duoCanvas { transition: none; }
+  .duoPostures li { transition: none; }
 }

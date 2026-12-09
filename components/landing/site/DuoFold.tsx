@@ -8,18 +8,20 @@
  *
  * The section pins for a few screens of scroll and the fold angle follows it: held closed, opened,
  * held open. The fold on screen eases towards the one the scroll asks for (glide), so a jump of the
- * wheel still turns the phone through every render in between. While it moves, the frame for any
- * angle is a crossfade of the two renders around it ('lighter' adds premultiplied colours, so the
- * blend is exact); once it rests, the nearest render is drawn alone, so a still page never shows a
- * double image.
+ * wheel still turns the phone through every render in between. Each frame on screen is one render,
+ * the nearest to the angle, never a blend of two: a blend of renders a few degrees apart showed two
+ * phones while the frames were still arriving (9 December 2026). The canvas is drawn only when the
+ * render changes, with the cheaper smoothing while the page moves and the best once it rests.
  * The phone is kept in the middle of the stage and as large as the stage allows at every angle
  * (DUO_FOLD.boxes, stageScale): on a phone screen the closed phone fills the height and the open
  * one the width.
  *
- * Frames are fetched only when the section comes near, both ends first and then finer and finer
- * (lib/landing/duoFold.ts, loadOrder); on a slow link or with Data Saver, every other frame only.
- * The decoded frames kept are bounded by their size (decodeBudget). One passive scroll listener,
- * one draw per animation frame.
+ * Frames are fetched only when the section comes near, six at a time (three on a slow link), both
+ * ends first and then finer and finer (lib/landing/duoFold.ts, loadOrder, fetchLanes); on a slow
+ * link or with Data Saver, every other frame only. Each is decoded at the size the stage shows it
+ * (decodeScale), so a phone holds stage-sized frames, not 1600 px ones. The decoded frames kept are
+ * bounded by their size (decodeBudget), at half the memory on iOS and small devices (memoryCap).
+ * One passive scroll listener, at most one draw per animation frame.
  *
  * Without JavaScript, and with reduced motion, nothing is pinned: the section shows the half-open
  * render and the three postures as a list.
@@ -27,7 +29,7 @@
 import React from 'react';
 import s from './site.module.css';
 import { DUO_FOLD, duoFrameUrl, duoStillUrl } from '@/lib/landing/devices';
-import { boxAt, decodeBudget, fetchEveryFrame, foldAngle, framesAround, glide, loadOrder, postureOf, stageScale, type PostureId } from '@/lib/landing/duoFold';
+import { boxAt, decodeBudget, decodeScale, fetchEveryFrame, fetchLanes, foldAngle, glide, loadOrder, memoryCap, nearestFrame, postureOf, stageScale, type PostureId } from '@/lib/landing/duoFold';
 
 interface Copy {
   eyebrow: string;
@@ -78,6 +80,9 @@ export function DuoFold({ copy }: { copy: Copy }) {
     let drawn = -1;
     let drawnMoving = false;
     let moving = false;
+    // Decoded pixels per frame pixel (decodeScale), and the pixel memory allowed (memoryCap).
+    let res = 1;
+    const cap = memoryCap(navigator as Navigator & { deviceMemory?: number });
     let rest = 0;
     let raf = 0;
     let started = false;
@@ -93,83 +98,72 @@ export function DuoFold({ copy }: { copy: Copy }) {
         cv.height = h;
         drawn = -1;
       }
-      // The large frames when the stage needs them (a wide screen, or a tall phone screen).
-      if (!started) size = w > 1000 || h > 900 ? 'l' : 's';
+      // The large frames only when the stage shows the phone larger than the small ones hold.
+      const { l, s: sm } = DUO_FOLD.sizes;
+      if (!started) size = decodeScale(DUO_FOLD.boxes, w, h, l.w, l.h) * l.w > sm.w ? 'l' : 's';
+      const fs = DUO_FOLD.sizes[size];
+      res = decodeScale(DUO_FOLD.boxes, w, h, fs.w, fs.h);
     };
 
     const decode = (i: number) => {
       const b = blobs[i];
       if (i < 0 || i >= N || !b || bitmaps.has(i) || pending.has(i)) return;
       pending.add(i);
-      createImageBitmap(b).then((bmp) => {
+      // Decoded at the size the stage shows it; a browser without resize options decodes it whole.
+      const [, , cw, ch] = DUO_FOLD.crops[size][i];
+      const opts: ImageBitmapOptions | undefined = res < 0.98
+        ? { resizeWidth: Math.max(1, Math.round(cw * res)), resizeHeight: Math.max(1, Math.round(ch * res)), resizeQuality: 'high' }
+        : undefined;
+      (opts ? createImageBitmap(b, opts).catch(() => createImageBitmap(b)) : createImageBitmap(b)).then((bmp) => {
         pending.delete(i);
         if (!alive) { bmp.close(); return; }
         bitmaps.set(i, bmp);
-        // Keep the decoded frames nearest to the current angle.
-        const { w, h } = DUO_FOLD.sizes[size];
-        while (bitmaps.size > decodeBudget(w, h)) {
+        // Keep the decoded frames nearest to the current angle, counted at the size they decoded to.
+        const { width: w, height: h } = bmp;
+        while (bitmaps.size > decodeBudget(w, h, cap)) {
           const f = angle / DUO_FOLD.step;
           let far = -1;
           for (const k of bitmaps.keys()) if (far < 0 || Math.abs(k - f) > Math.abs(far - f)) far = k;
           bitmaps.get(far)?.close();
           bitmaps.delete(far);
         }
-        drawn = -1;
-        schedule();
+        // Redraw only if this frame is nearer the angle than the one on screen.
+        const f = angle / DUO_FOLD.step;
+        if (drawn < 0 || Math.abs(i - f) < Math.abs(drawn - f)) {
+          drawn = -1;
+          schedule();
+        }
       }, () => pending.delete(i));
     };
 
     const draw = () => {
       const f = angle / DUO_FOLD.step;
-      const near = framesAround(f, N, (i) => !!blobs[i], moving);
       const ahead = target >= angle ? 1 : -1;
-      for (const i of [near.lo, near.hi, near.lo - ahead, near.hi + ahead, near.hi + 2 * ahead, near.hi + 3 * ahead, near.hi + 5 * ahead]) decode(i);
-      if (Math.abs(drawn - f) < 0.002 && drawnMoving === moving) return;
-      let ia = near.lo;
-      let a = bitmaps.get(ia);
-      let b = near.hi !== near.lo ? bitmaps.get(near.hi) : undefined;
-      let mix = near.mix;
-      let at = near.lo + (near.hi - near.lo) * mix;
-      if (!a || (near.hi !== near.lo && !b)) {
-        // Not decoded yet: the nearest decoded frame, alone, until the right ones are ready.
-        let best = -1;
-        for (const k of bitmaps.keys()) if (best < 0 || Math.abs(k - f) < Math.abs(best - f)) best = k;
-        if (best < 0) return;
-        ia = best;
-        a = bitmaps.get(best);
-        b = undefined;
-        mix = 0;
-        at = best;
-      }
+      // The nearest fetched frame, and the ones the fold is turning towards, decoded ahead.
+      const want = nearestFrame(f, N, (i) => !!blobs[i], ahead);
+      if (want < 0) return;
+      for (const i of [want, want + ahead, want - ahead, want + 2 * ahead, want + 3 * ahead, want + 5 * ahead]) decode(i);
+      // On screen: that frame once decoded; until then the nearest decoded one, alone.
+      const idx = bitmaps.has(want) ? want : nearestFrame(f, N, (i) => bitmaps.has(i), ahead);
+      const a = idx >= 0 ? bitmaps.get(idx) : undefined;
       if (!a) return;
+      if (idx === drawn && drawnMoving === moving) return;
       const W = cv.width;
       const H = cv.height;
       const { w: fw, h: fh } = DUO_FOLD.sizes[size];
       const crops = DUO_FOLD.crops[size];
-      const k = stageScale(at, DUO_FOLD.boxes, W, H, fw, fh);
-      // The phone's middle (interpolated between renders) on the middle of the stage.
-      const b0 = boxAt(at, DUO_FOLD.boxes);
+      const k = stageScale(idx, DUO_FOLD.boxes, W, H, fw, fh);
+      // The phone's middle in that render on the middle of the stage.
+      const b0 = boxAt(idx, DUO_FOLD.boxes);
       const dx = W / 2 - ((b0[0] + b0[2]) / 2) * fw * k;
       const dy = H / 2 - ((b0[1] + b0[3]) / 2) * fh * k;
       // Each file holds only the phone: put it back where its crop sits on the stage.
-      const put = (bmp: ImageBitmap, i: number) => {
-        const [x, y, w, h] = crops[i];
-        ctx.drawImage(bmp, dx + x * k, dy + y * k, w * k, h * k);
-      };
+      const [x, y, w, h] = crops[idx];
       ctx.clearRect(0, 0, W, H);
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = b ? 1 - mix : 1;
-      put(a, ia);
-      if (b && mix > 0.001) {
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = mix;
-        put(b, near.hi);
-      }
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
-      drawn = b || near.hi === near.lo ? f : -1;
+      ctx.imageSmoothingQuality = moving ? 'medium' : 'high';
+      ctx.drawImage(a, dx + x * k, dy + y * k, w * k, h * k);
+      drawn = idx;
       drawnMoving = moving;
       if (!shown) {
         shown = true;
@@ -217,17 +211,25 @@ export function DuoFold({ copy }: { copy: Copy }) {
       if (started) return;
       started = true;
       const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-      for (const i of loadOrder(N, fetchEveryFrame(conn))) {
-        if (!alive) return;
-        try {
-          const res = await fetch(duoFrameUrl(size, DUO_FOLD.first + i * DUO_FOLD.step), { credentials: 'omit' });
-          if (!res.ok) continue;
-          blobs[i] = await res.blob();
-          if (Math.abs(i - angle / DUO_FOLD.step) < 4 || bitmaps.size === 0) schedule();
-        } catch {
-          /* a missing frame is bridged by its neighbours */
+      const all = fetchEveryFrame(conn);
+      const order = loadOrder(N, all);
+      let next = 0;
+      // A few lanes take the frames in order, so the coarse ones still arrive first.
+      const lane = async () => {
+        while (alive && next < order.length) {
+          const i = order[next++];
+          try {
+            const r = await fetch(duoFrameUrl(size, DUO_FOLD.first + i * DUO_FOLD.step), { credentials: 'omit' });
+            if (!r.ok) continue;
+            blobs[i] = await r.blob();
+            const f = angle / DUO_FOLD.step;
+            if (drawn < 0 || Math.abs(i - f) < Math.abs(drawn - f)) schedule();
+          } catch {
+            /* a missing frame is bridged by its neighbours */
+          }
         }
-      }
+      };
+      await Promise.all(Array.from({ length: fetchLanes(all) }, lane));
     };
 
     // Pinned layout first (data-ready), then measure.

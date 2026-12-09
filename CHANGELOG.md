@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### iPhone Duo: no double phone while scrolling, smoother on every device (9 December 2026)
+
+- The fold shows one render at a time, the nearest to the angle, instead of a blend of two: while
+  frames were still arriving, two renders up to nine degrees apart were blended and the phone
+  showed twice. The still picture gives way to the canvas at once instead of fading into it.
+- The canvas is drawn only when the render changes; frames are fetched six at a time (three on a
+  slow link) and decoded at the size the stage shows them, and iOS and small devices keep half the
+  decoded frames (lib/landing/duoFold.ts: nearestFrame, decodeScale, memoryCap, fetchLanes).
+
 ### The iPhone Duo film, two minutes with an original score (9 December 2026)
 
 - Landing: the two-minute film under the iPhone Duo section now has sound, an original score cut to
