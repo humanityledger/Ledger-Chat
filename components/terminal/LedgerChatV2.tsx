@@ -130,6 +130,8 @@ import { parsePaymentMessage } from '@/lib/payments/payment-message';
 import { AZTEC_WALLET_CONFIG, networkLabel } from '@/lib/aztec/wallet/config';
 import { AlphaNetworkBanner } from '@/components/zk/AlphaNetworkBanner';
 import { SyncStatusStrip } from '@/components/chat/SyncStatusStrip';
+import { SharedTextBanner } from '@/components/chat/SharedTextBanner';
+import { mergeIntoDraft } from '@/lib/chat/share-target';
 import { RevokedDeviceBanner } from '@/components/chat/RevokedDeviceBanner';
 import { attachmentPreview, isAttachmentMessage, parseAttachmentMessage } from '@/lib/chat/remote-attachment';
 import { formatBytes, parseLargeFileMessage } from '@/lib/chat/large-file';
@@ -8853,6 +8855,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               {/* Offline, back online, or a new device bringing its chats (2 Dec 2026). */}
               <RevokedDeviceBanner address={address} />
               <SyncStatusStrip />
+              {/* Text another app shared into Ledger Chat: pick the chat (9 Dec 2026). */}
+              <SharedTextBanner place="list" />
               {conversations.length > 0 && archivedPeers.size > 0 && (
                 <button
                   onClick={() => setShowArchived(!showArchived)}
@@ -9840,6 +9844,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                       </button>
                     </div>
                   )}
+                  {/* Text another app shared: added to this message only when the person asks; never sent by itself. */}
+                  <SharedTextBanner place="composer" onInsert={(text) => setInputText((cur) => mergeIntoDraft(cur, text))} />
                   {/* ── Main input row ── */}
                   <div
                     className="lg-composer-row flex items-end gap-2.5 px-3 pt-2 w-full relative z-40 md:px-6 md:pt-3"

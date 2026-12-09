@@ -28,6 +28,11 @@ const VERSION = 'hl-2026-12-03-logo';
 const SHELL_CACHE = `${VERSION}-shell`;
 const STATIC_CACHE = `${VERSION}-static`;
 const SHELL = ['/manifest.json', '/favicon.ico', '/icon-192.png', '/icon-512.png', '/apple-icon.png', '/boot-mark.webp'];
+// Web Share Target (9 Dec 2026): must match lib/chat/share-target.ts. Kept outside VERSION so an
+// update of this worker between a share and the chat opening does not lose it.
+const SHARE_CACHE = 'hl-share';
+const SHARE_KEY = '/__share/pending';
+const SHARE_PATH = '/share-target';
 const ICON = '/icon-192.png';
 const BADGE = '/favicon-32x32.png';
 
@@ -67,7 +72,7 @@ self.addEventListener('activate', (event) => {
     // Navigation Preload: the page request starts while this worker boots (Chrome, Safari 15.4+).
     Promise.resolve(self.registration.navigationPreload && self.registration.navigationPreload.enable()).catch(() => {})
       .then(() => caches.keys())
-      .then((keys) => Promise.all(keys.filter((k) => !k.startsWith(VERSION)).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => !k.startsWith(VERSION) && k !== SHARE_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -87,8 +92,31 @@ self.addEventListener('message', (event) => {
   }
 });
 
+// ── Web Share Target ────────────────────────────────────────────────────────
+// Another app shared a title, text or link (manifest share_target, POST multipart). They are read here
+// and kept on this device until the person adds them to a message or discards them; the page opens
+// /chat?shared=1. The shared words are never sent to our server. Only text fields are kept, each cut to
+// 8,000 characters; files are not accepted.
+async function receiveShare(req) {
+  try {
+    const form = await req.formData();
+    const pick = (k) => { const v = form.get(k); return typeof v === 'string' ? v.slice(0, 8000) : ''; };
+    const payload = { title: pick('title'), text: pick('text'), url: pick('url'), at: Date.now() };
+    const cache = await caches.open(SHARE_CACHE);
+    await cache.put(SHARE_KEY, new Response(JSON.stringify(payload), { headers: { 'content-type': 'application/json' } }));
+  } catch {
+    // Nothing kept: the chat opens without a shared text.
+  }
+  return Response.redirect(new URL('/chat?shared=1', self.location.origin).href, 303);
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
+  if (req.method === 'POST') {
+    const target = new URL(req.url);
+    if (target.origin === self.location.origin && target.pathname === SHARE_PATH) event.respondWith(receiveShare(req));
+    return;
+  }
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;

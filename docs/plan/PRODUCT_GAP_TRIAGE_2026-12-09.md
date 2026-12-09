@@ -40,7 +40,7 @@ Estado: **Hecho**, **Parcial** (existe en código, apagado o sin probar de verda
 | 12 | Pentest de frontend y pagos | Falta | C | — |
 | 13 | DoS en el cliente | Parcial. Límites de RAM medidos, LRU acotados, frameBudget | A | Medir en móvil de gama baja (B) |
 | 14 | Límites y caps que no se puedan saltar | Hecho en servidor y en bytecode (OD-2). Gate de beta comprobado en servidor antes de cada pago | E | — |
-| 15 | Fees y PrivateFPC | Parcial. Escrito, apagado, sin fallback silencioso (A-9) | B+C | Prueba en preview con fondos (`docs/PRIVATE_FEES.md` §3) y revisión externa |
+| 15 | Fees y PrivateFPC | Parcial. Escrito, apagado, sin fallback silencioso (A-9; el registro de riesgos ya lo marca cerrado en código) | B+C | Prueba en preview con fondos (`docs/PRIVATE_FEES.md` §3) y revisión externa |
 
 ## 2. Pruebas con usuarios reales
 
@@ -86,7 +86,7 @@ Estado: **Hecho**, **Parcial** (existe en código, apagado o sin probar de verda
 | 43 | Apps firmadas y verificadas | Falta | C | Con 41–42 |
 | 44 | Deep links y universal links | Parcial. `/connect#link=…` y enlace a MetaMask; sin `apple-app-site-association` ni `assetlinks.json` | C | Solo tienen sentido con 41–42 |
 | 45 | Notificaciones nativas | Falta | C | Con 41–42 y M5 de XMTP |
-| 46 | Compartir del sistema | Falta | A | Web Share Target en el manifest de la PWA |
+| 46 | Compartir del sistema | **Hecho hoy.** Ledger Chat aparece en el menú Compartir de la PWA instalada; el service worker guarda lo compartido en el dispositivo y nunca llega al servidor; nada se envía solo | E | Probar en Android con la PWA instalada (B). iOS no soporta share targets en PWAs |
 | 47 | Hardware wallets | Parcial. El inicio de sesión acepta cualquier wallet EVM, también por MetaMask + Ledger; las claves de Aztec se derivan en el navegador | D | Aztec no tiene soporte de hardware wallet. No prometerlo |
 | 48 | Desktop nativo | Falta (`docs/electron/security.md`, sin app) | E | La PWA instalable cubre el caso |
 
@@ -113,7 +113,7 @@ Estado: **Hecho**, **Parcial** (existe en código, apagado o sin probar de verda
 |---|---|---|---|---|
 | 61 | Miles de usuarios concurrentes | Parcial. 1 réplica; CPU media 0,005 vCPU (27 nov) | B | Réplicas ≥2, `DATABASE_URL_UNPOOLED` (pendiente desde el 27 nov) |
 | 62 | Monitoreo y alertas | Parcial. `/api/status/alpha`, alertas `personhood_spike`, workflows diarios | B | Conectar las alertas a un canal que alguien lea |
-| 63 | Backups y DR | Falta documentado | B | Backups de Postgres en Railway y un restore ensayado |
+| 63 | Backups y DR | Parcial. Procedimiento mensual en `docs/ops/alerts.md` (copias de Railway, restaurar aparte, anotar en `docs/ops/restore-log.md`); nunca ensayado | B | Primer ensayo de restauración |
 | 64 | Plan de respuesta a incidentes | Hecho, con partes de diseño. `docs/INCIDENT_RESPONSE.md`, `docs/alpha/INCIDENT.md`, `AZTEC_VALUE_MODE` | E | Ampliado hoy con el suelo de versión |
 | 65 | Rate limiting y anti-abuso | Hecho. `lib/security/rateLimiter.ts`, `getClientIP`; ya no quedan lecturas directas de `x-forwarded-for` fuera del helper y del middleware | E | — |
 | 66 | Escalar señalización de llamadas | Parcial. Ledger Relay propio (helm, docker) | B | Desplegar con réplicas |
@@ -211,6 +211,19 @@ Estado: **Hecho**, **Parcial** (existe en código, apagado o sin probar de verda
 - Tests: `test/unit/aztec/value-mode.test.ts` (19) y `value-mode-route.test.ts` (5).
 
 **Uso en un incidente.** Despliega el arreglo y pon `AZTEC_MIN_CLIENT_BUILD=current`. Cuando ya no haga falta, vacía la variable.
+
+## Segunda pasada (9 dic, noche): lo que no se puede integrar «perfectamente» aquí
+
+| Punto | Por qué no en esta sesión |
+|---|---|
+| 24, 32, 53. Recepción de cUSDC | El token de aztec-standards no emite evento privado de transferencia. Hay que leer las notas del PXE por transacción, y la API de Aztec 6.0.0 no está instalada en este entorno, así que no se puede comprobar. Marcar una solicitud como pagada sin verificarlo sería peor que dejarla en «announced» |
+| XMTP M3 (cliente SDK 8) | El paquete `@xmtp/browser-sdk` 8 no está instalado y aquí no hay red. Además es release candidate y necesita el staging de M1 en marcha |
+| 10, 68. `npm audit` | Necesita red para regenerar `package-lock.json` (`docs/ops/alerts.md`) |
+| 9. Digest de la imagen Docker | Necesita acceso al registro |
+| 37. Archivos grandes por trozos | Cambia el formato cifrado de los adjuntos (registro de formatos y revisión criptográfica), no solo la subida |
+| 57. Lighthouse | Necesita un build y un navegador |
+| Comprobación del nombre del propietario (CI-RED) | Salta en archivos donde el nombre está a propósito (LICENSE-MIT, TRADEMARKS, CLAUDE.md, los contratos compilados). Ampliar la lista de excepciones de un control de privacidad es decisión de Stefan |
+| 59, 60, 88, 89. Tutoriales y documentación de usuario | Trabajo de producto y redacción, no un hueco técnico. Mejor después de la prueba de onboarding (23) |
 
 ## Orden coherente a partir de aquí
 

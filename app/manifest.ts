@@ -13,6 +13,14 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: '#FFFFFF',
     theme_color: '#FFFFFF',
     categories: ['finance', 'security', 'productivity', 'utilities'],
+    // Ledger Chat in the system share sheet (9 Dec 2026). The service worker reads the share on the
+    // device (public/sw.js); the words never reach the server (lib/chat/share-target.ts).
+    share_target: {
+      action: '/share-target',
+      method: 'POST',
+      enctype: 'multipart/form-data',
+      params: { title: 'title', text: 'text', url: 'url' },
+    },
     icons: [
       { src: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
