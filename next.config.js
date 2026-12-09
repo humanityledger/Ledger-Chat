@@ -1,6 +1,12 @@
 const path = require('path');
 const isExtension = process.env.EXT_BUILD === 'true';
 
+// Build floor (lib/aztec/value-mode.ts, 9 Dec 2026): one epoch per `next build`, inlined below as
+// NEXT_PUBLIC_BUILD_EPOCH into the client and the server. It lives in the environment so that build
+// workers that load this file again inherit the same value instead of taking their own Date.now().
+// Never set HL_BUILD_EPOCH by hand: a fixed value would make every later build look old.
+if (!/^\d{13}$/.test(process.env.HL_BUILD_EPOCH || '')) process.env.HL_BUILD_EPOCH = String(Date.now());
+
 // ─────────────────────────────────────────────────────────────────────────────
 // [CRITICAL WINDOWS FIX] EPERM guard — must run BEFORE any webpack/glob code.
 // Only applicable on Windows platform where junction points cause EPERM.
@@ -519,6 +525,10 @@ const nextConfig = {
         // lib/xmtp/v8/load.ts at build time: with the switch off, SDK 8 and its WebAssembly are never bundled.
         NEXT_PUBLIC_XMTP_SELF_HOSTED: process.env.NEXT_PUBLIC_XMTP_SELF_HOSTED === 'true' ? 'true' : 'false',
         NEXT_PUBLIC_XMTP_BACKEND_URL: process.env.NEXT_PUBLIC_XMTP_BACKEND_URL || '',
+
+        // When this build was made (see the top of this file). The server's AZTEC_MIN_CLIENT_BUILD
+        // compares open tabs against it before any new value moves.
+        NEXT_PUBLIC_BUILD_EPOCH: process.env.HL_BUILD_EPOCH,
     },
 
     // NOTE: CSP is handled exclusively by middleware.ts (per-request, nonce-based).

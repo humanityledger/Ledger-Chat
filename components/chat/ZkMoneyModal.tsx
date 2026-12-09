@@ -35,7 +35,7 @@ import { paymentDisclosure } from '@/lib/payments/disclosure';
 import { useAddressFingerprint } from './useAddressFingerprint';
 import { useValueMode } from '@/lib/aztec/useValueMode';
 import { effectiveToken } from '@/components/zk/wallet/walletLogic';
-import { EXITS_ONLY_MESSAGE, VALUE_MODE_UNCONFIRMED_MESSAGE } from '@/lib/aztec/value-mode';
+import { pausedMessage } from '@/lib/aztec/value-mode';
 import { useT } from '@/lib/i18n/client';
 import { TokenSelectMark } from '@/components/tokens/TokenLogo';
 
@@ -192,7 +192,7 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
 
   // G7 on every network; the fingerprint check is an extra out-of-band confirmation, never a substitute.
   const valueMode = useValueMode();
-  const paused = valueMode && valueMode.mode !== 'open' ? (valueMode.unconfirmed ? VALUE_MODE_UNCONFIRMED_MESSAGE : EXITS_ONLY_MESSAGE) : null;
+  const paused = pausedMessage(valueMode);
   // What the payment reveals and what its fee can be, before confirming (lib/payments/disclosure.ts).
   const disclosure = paymentDisclosure({ network: AZTEC_WALLET_CONFIG.network, peerName: peerName || '', fee: feeJuice ? { balance: feeJuice.balance, minForTx: feeJuice.minForTx, plan: feeJuice.plan } : undefined });
   const blockedFor = (a: typeof ack) => !!disclosure.feeProblem || !!paused || !!recipientIssue || !!lowBalance || !payee?.address || !payee.verified || !fingerprint || !confirmedFingerprint || (ALPHA && !acked(a));

@@ -28,7 +28,7 @@ import { ProvingStatus } from './ProvingStatus';
 import { STREAM_START_SLACK, streamTerms } from '@/lib/aztec/stream-terms';
 import { formatUnits, parseUnits } from '@/lib/aztec/wallet/amounts';
 import { useValueMode } from '@/lib/aztec/useValueMode';
-import { EXITS_ONLY_MESSAGE, VALUE_MODE_UNCONFIRMED_MESSAGE } from '@/lib/aztec/value-mode';
+import { pausedMessage } from '@/lib/aztec/value-mode';
 import { ALPHA_MAX_AMOUNT, TREASURY_ADDRESS_SET, contractQuote } from '@/lib/protocol/fees';
 import { deployRefusal } from '@/lib/protocol/agreement-gate';
 import mainnetRecord from '@/deployments/aztec-mainnet.json';
@@ -100,7 +100,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
     ? NO_PRIVATE_TOKENS_MESSAGE
     : !AGREEMENT_TOKENS.length
       ? NO_AGREEMENT_TOKENS_MESSAGE
-      : valueMode && valueMode.mode !== 'open' ? (valueMode.unconfirmed ? VALUE_MODE_UNCONFIRMED_MESSAGE : EXITS_ONLY_MESSAGE) : null;
+      : pausedMessage(valueMode);
   const [bindingRev, setBindingRev] = useState(0);
   useEffect(() => {
     const on = () => setBindingRev((n) => n + 1);
