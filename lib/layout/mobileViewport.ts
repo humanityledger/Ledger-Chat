@@ -15,15 +15,33 @@ import { useSyncExternalStore } from 'react';
 
 export type HlDevice = 'phone' | 'tablet' | 'desktop';
 
-/** Same rule as the inline script in app/layout.tsx (keep them in step). */
+/**
+ * Same rule as the inline script in app/layout.tsx (keep them in step).
+ *
+ * The inner display of a book-style foldable held open in landscape is not a phone (9 December
+ * 2026, docs/design/IPHONE_DUO.md): on iPhone Duo it is 669 x 951 and Safari lays pages out 951 px
+ * wide, so the chat can put the list and the conversation on either side of the fold. It is told
+ * apart by a short side of 600–699 px (phones are under 450, iPads from 744), a long side of at
+ * least 900 and a layout no wider than the screen (a phone in desktop-site mode lays out 980 px on
+ * a screen 852 px long, and stays a phone).
+ */
+export function isFoldableOpen(input: { screenWidth: number; screenHeight: number; viewportWidth: number; touch: boolean }): boolean {
+  const shortSide = Math.min(input.screenWidth, input.screenHeight);
+  const longSide = Math.max(input.screenWidth, input.screenHeight);
+  return input.touch && shortSide >= 600 && shortSide < 700 && longSide >= 900 && input.viewportWidth >= 900 && input.viewportWidth <= longSide + 60;
+}
+
 export function classifyDevice(input: {
   screenWidth: number;
   screenHeight: number;
   coarse: boolean;
   touchUa: boolean;
+  /** The layout width (window.innerWidth); without it, a foldable counts as a phone. */
+  viewportWidth?: number;
 }): HlDevice {
   const shortSide = Math.min(input.screenWidth, input.screenHeight);
   const touch = input.coarse || input.touchUa;
+  if (input.viewportWidth !== undefined && isFoldableOpen({ ...input, viewportWidth: input.viewportWidth, touch })) return 'tablet';
   if ((touch && shortSide < 768) || (input.coarse && input.screenWidth < 1024)) return 'phone';
   return touch ? 'tablet' : 'desktop';
 }
@@ -38,6 +56,7 @@ export function detectDevice(): HlDevice {
     screenHeight: window.screen?.height ?? window.innerHeight,
     coarse: !!window.matchMedia?.('(pointer: coarse)').matches,
     touchUa: /iPhone|iPad|iPod|Android/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1),
+    viewportWidth: window.innerWidth,
   });
 }
 

@@ -347,13 +347,16 @@ export default async function RootLayout({
             the time. The cap is also released when the focused field is removed from the page (a sheet closes on
             Send), when a touch never lands focus in a field, when the keyboard closes and when the tab is
             hidden, so pinch zoom can never stay locked. data-hl-device (phone | tablet | desktop) comes
-            from the physical screen, so a phone never gets the tablet or desktop layout. Next.js rewrites the tag on navigation, so it is put back whenever it changes. */}
+            from the physical screen, so a phone never gets the tablet or desktop layout. The one exception is
+            the inner display of a book-style foldable held open in landscape (iPhone Duo: 669 x 951, laid out
+            951 px wide): a short side of 600–699 px, a long side of at least 900 and a layout as wide as the
+            screen, never wider (lib/layout/mobileViewport.ts, docs/design/IPHONE_DUO.md). Next.js rewrites the tag on navigation, so it is put back whenever it changes. */}
         <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: `(function(){try{
 var ua=navigator.userAgent||'';var mobile=/iPhone|iPad|iPod|Android/i.test(ua);
 var named=/MetaMaskMobile|TrustWallet|Trust\\/|CoinbaseWallet|CoinbaseBrowser|Rainbow|OKApp|Phantom|imToken|TokenPocket|BitKeep|Bitget|Zerion|BinanceWeb3|Rabby|SafePal|Uniswap/i.test(ua);
 var ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
 var de=document.documentElement;
-var dev=function(){try{var sw=Math.min(screen.width,screen.height);var coarse=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches);var d=((coarse||mobile||ios)&&sw<768)||(coarse&&screen.width<1024)?'phone':(coarse||mobile||ios)?'tablet':'desktop';if(de.getAttribute('data-hl-device')!==d)de.setAttribute('data-hl-device',d)}catch(e){}};
+var dev=function(){try{var sw=Math.min(screen.width,screen.height);var lw=Math.max(screen.width,screen.height);var coarse=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches);var fold=(coarse||mobile||ios)&&sw>=600&&sw<700&&lw>=900&&innerWidth>=900&&innerWidth<=lw+60;var d=fold?'tablet':((coarse||mobile||ios)&&sw<768)||(coarse&&screen.width<1024)?'phone':(coarse||mobile||ios)?'tablet':'desktop';if(de.getAttribute('data-hl-device')!==d)de.setAttribute('data-hl-device',d)}catch(e){}};
 dev();window.addEventListener('resize',dev,{passive:true});window.addEventListener('orientationchange',dev);
 if(!mobile&&!ios)return;
 var wallet=!!(named||(window.ethereum&&!ios));

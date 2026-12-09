@@ -25,6 +25,7 @@ import { GlyphIcon } from './Glyphs';
 import { AmbientField } from './AmbientField';
 import { ScrollMotion } from './ScrollMotion';
 import { IdentityShowcase } from './IdentityShowcase';
+import { DuoFold } from './DuoFold';
 import { GoldSeal } from '@/components/personhood/IdentityCard';
 import { Bn254Banner } from './Bn254Banner';
 import s from './site.module.css';
@@ -114,6 +115,9 @@ export async function SiteLanding() {
             </p>
           </div>
         </section>
+
+        {/* iPhone Duo: the fold follows the scroll (lib/landing/chapters.ts DUO) */}
+        <DuoFold copy={K.DUO} />
 
         {/* Features, one row each */}
         <section id="features" className={s.section} aria-label={__t("Features")}>

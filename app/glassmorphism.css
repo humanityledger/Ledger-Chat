@@ -15,6 +15,7 @@
    --------------------------------------------------------------------------- */
 html[data-hl-device="phone"] .hidden.md\:flex,
 html[data-hl-device="phone"] .hidden.lg\:flex,
+html[data-hl-device="phone"] .hidden.min-\[900px\]\:flex,
 html[data-hl-device="phone"] .hidden.md\:block,
 html[data-hl-device="phone"] .hidden.lg\:block,
 html[data-hl-device="phone"] .hidden.md\:grid,
@@ -23,11 +24,43 @@ html[data-hl-device="phone"] [data-hl-rail] {
   display: none !important;
 }
 html[data-hl-device="phone"] .flex.md\:hidden:not(.hidden),
-html[data-hl-device="phone"] .flex.lg\:hidden:not(.hidden) { display: flex !important; }
+html[data-hl-device="phone"] .flex.lg\:hidden:not(.hidden),
+html[data-hl-device="phone"] .flex.min-\[900px\]\:hidden:not(.hidden) { display: flex !important; }
 html[data-hl-device="phone"] .inline-flex.md\:hidden:not(.hidden),
 html[data-hl-device="phone"] .inline-flex.lg\:hidden:not(.hidden) { display: inline-flex !important; }
 html[data-hl-device="phone"] .md\:hidden:not(.hidden):not(.flex):not(.inline-flex):not(.grid):not(.inline-block),
 html[data-hl-device="phone"] .lg\:hidden:not(.hidden):not(.flex):not(.inline-flex):not(.grid):not(.inline-block) { display: block !important; }
+
+/* ---------------------------------------------------------------------------
+   1b. FOLDABLES (iPhone Duo and others; docs/design/IPHONE_DUO.md, 9 December 2026)
+   The inner display of a book-style foldable is not a phone (app/layout.tsx, lib/layout/
+   mobileViewport.ts): opened in landscape it is 951 px wide on iPhone Duo, and the chat shows the
+   list and the conversation side by side, the list ending at the middle, where the screen folds
+   (LedgerChatV2, TWO_PANES_FROM). Where the browser reports the fold (Viewport Segments: a feature
+   flag in Safari 27.1), these follow it exactly. Doubled attributes so they win over the Tailwind
+   width utilities on the same elements.
+   --------------------------------------------------------------------------- */
+@media (horizontal-viewport-segments: 2) and (min-width: 900px) {
+  /* Book pose, where the two panes show: the list ends where the left segment ends (the rail is
+     76 px wide). Narrower foldables and phones keep one pane, at full width. */
+  html:not([data-hl-device="phone"]) [data-hl-list-col][data-hl-list-col] {
+    flex: none;
+    width: calc(env(viewport-segment-right 0 0, 50vw) - 76px);
+  }
+}
+@media (vertical-viewport-segments: 2) {
+  /* Laptop pose, on a call: the picture on the upright half, the controls on the half lying flat. */
+  [data-hl-call-stage][data-hl-call-stage] {
+    bottom: auto;
+    height: env(viewport-segment-height 0 0, 50%);
+  }
+  [data-hl-call-dock][data-hl-call-dock] {
+    top: env(viewport-segment-top 0 1, 50%);
+    bottom: 0;
+    align-items: center;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  }
+}
 
 /* Side panels never sit beside the conversation on a phone: they cover the screen. */
 html[data-hl-device="phone"] [data-hl-side-panel] {

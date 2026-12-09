@@ -6080,5 +6080,19 @@
  "2 of 3: create the backup passkey": "2 из 3: создайте резервный ключ доступа",
  "3 of 3: test it and finish": "3 из 3: проверьте его и завершите",
  "Open my account with its backup passkey": "Открыть мою учётную запись резервным ключом доступа",
- "The one you created in Settings → Linked devices on ledgerchat.org. Same account, same balances.": "Тот, который вы создали на ledgerchat.org в разделе «Настройки → Привязанные устройства». Та же учётная запись, тот же баланс."
+ "The one you created in Settings → Linked devices on ledgerchat.org. Same account, same balances.": "Тот, который вы создали на ledgerchat.org в разделе «Настройки → Привязанные устройства». Та же учётная запись, тот же баланс.",
+ "iPhone Duo": "iPhone Duo",
+ "Open it, and the conversation opens with it.": "Раскройте его — и разговор раскроется вместе с ним.",
+ "Closed, Ledger Chat is the app you use with one hand. Open iPhone Duo and the inner display shows your chats and the conversation side by side, split where the screen folds.": "В сложенном виде Ledger Chat — приложение, которым удобно пользоваться одной рукой. Разложите iPhone Duo, и внутренний экран покажет ваши чаты и разговор рядом, с границей точно по линии сгиба.",
+ "Your chats, in one hand": "Ваши чаты — в одной руке",
+ "The outer display shows the list, as on any iPhone.": "Внешний экран показывает список, как на любом iPhone.",
+ "Half open": "Наполовину раскрыт",
+ "Like a book": "Как книга",
+ "Your chats on the left page, the conversation on the right, each on its own side of the fold.": "Чаты на левой странице, разговор на правой, каждый по свою сторону сгиба.",
+ "One wide screen": "Один широкий экран",
+ "Laid flat, the inner display keeps both side by side, with room for the whole conversation.": "В полностью разложенном виде внутренний экран держит оба рядом, и разговору хватает места.",
+ "Fold angle": "Угол раскрытия",
+ "iPhone Duo half open, with Ledger Chat on the inner display: the chat list on the left half and a conversation with a private payment on the right.": "iPhone Duo наполовину раскрыт, на внутреннем экране Ledger Chat: слева список чатов, справа разговор с приватным платежом.",
+ "On a call, fold it like a laptop: where Safari reports the fold (the Viewport Segments feature flag in Safari 27.1), the picture moves to the upper half and the controls to the lower half. Everything else works without it.": "Во время звонка сложите его как ноутбук: там, где Safari сообщает о сгибе (экспериментальная функция Viewport Segments в Safari 27.1), изображение переходит на верхнюю половину, а кнопки — на нижнюю. Всё остальное работает и без неё.",
+ "Device renders made with freeiphonemockup.com. iPhone is a trademark of Apple Inc.": "Изображения устройств созданы в freeiphonemockup.com. iPhone — товарный знак Apple Inc."
 }

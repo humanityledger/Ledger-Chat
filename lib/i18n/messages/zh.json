@@ -6080,5 +6080,19 @@
  "2 of 3: create the backup passkey": "第 2 步，共 3 步：创建备用通行密钥",
  "3 of 3: test it and finish": "第 3 步，共 3 步：测试并完成",
  "Open my account with its backup passkey": "用备用通行密钥打开我的账户",
- "The one you created in Settings → Linked devices on ledgerchat.org. Same account, same balances.": "您在 ledgerchat.org 的“设置 → 已关联的设备”中创建的那个。账户和余额不变。"
+ "The one you created in Settings → Linked devices on ledgerchat.org. Same account, same balances.": "您在 ledgerchat.org 的“设置 → 已关联的设备”中创建的那个。账户和余额不变。",
+ "iPhone Duo": "iPhone Duo",
+ "Open it, and the conversation opens with it.": "打开它，对话也随之展开。",
+ "Closed, Ledger Chat is the app you use with one hand. Open iPhone Duo and the inner display shows your chats and the conversation side by side, split where the screen folds.": "合上时，Ledger Chat 是一只手就能用的应用。展开 iPhone Duo，内屏会并排显示你的聊天列表和对话，分界线正好落在屏幕折叠处。",
+ "Your chats, in one hand": "你的聊天，一手掌握",
+ "The outer display shows the list, as on any iPhone.": "外屏显示聊天列表，和任何一台 iPhone 一样。",
+ "Half open": "半开",
+ "Like a book": "像一本书",
+ "Your chats on the left page, the conversation on the right, each on its own side of the fold.": "左页是你的聊天列表，右页是对话，各在折痕的一侧。",
+ "One wide screen": "一整块宽屏",
+ "Laid flat, the inner display keeps both side by side, with room for the whole conversation.": "完全展开后，内屏依然并排显示两者，整段对话一览无余。",
+ "Fold angle": "展开角度",
+ "iPhone Duo half open, with Ledger Chat on the inner display: the chat list on the left half and a conversation with a private payment on the right.": "半开的 iPhone Duo，内屏上是 Ledger Chat：左半边是聊天列表，右半边是一段带有私密付款的对话。",
+ "On a call, fold it like a laptop: where Safari reports the fold (the Viewport Segments feature flag in Safari 27.1), the picture moves to the upper half and the controls to the lower half. Everything else works without it.": "通话时，像笔记本电脑一样折起它：在 Safari 能报告折痕的情况下（Safari 27.1 中的实验性功能 Viewport Segments），画面移到上半屏，控制按钮移到下半屏。其他一切无需它也能正常使用。",
+ "Device renders made with freeiphonemockup.com. iPhone is a trademark of Apple Inc.": "设备渲染图使用 freeiphonemockup.com 制作。iPhone 是 Apple Inc. 的商标。"
 }
