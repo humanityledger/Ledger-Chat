@@ -196,8 +196,8 @@ describe('the section and the hero', () => {
     expect(existsSync(pub('/landing/duo/film-poster.webp'))).toBe(true);
     expect(duo).toContain('preload="none"');
     expect(duo).toContain('aria-label={copy.filmLabel}');
-    // The film has no sound, and the caption says so.
-    expect(DUO.film).toMatch(/no sound/);
+    // The film carries an original score (scripts/landing/duo-film/score.py), and the caption says so.
+    expect(DUO.film).toMatch(/original score/);
   });
 
   it('the hero shows the iPhone 18 Pro render, growing from its bottom edge on wide screens only', () => {
