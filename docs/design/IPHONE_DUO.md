@@ -1,6 +1,6 @@
 # iPhone Duo and the device renders of the landing
 
-Written on 9 December 2026. Three changes: the hero shows Ledger Chat on an iPhone 18 Pro render that grows a little as the page scrolls; a new section after the hero opens an iPhone Duo as the page scrolls; and the chat itself is laid out for a foldable.
+Written on 9 December 2026 (updated the same day: one render every degree, no shadow, and a film). Three changes: the hero shows Ledger Chat on an iPhone 18 Pro render that grows a little as the page scrolls; a new section after the hero opens an iPhone Duo as the page scrolls; and the chat itself is laid out for a foldable.
 
 ## The phone
 
@@ -33,8 +33,9 @@ Two rules made this possible:
 ## The landing
 
 - **Hero:** the conversation is drawn on the display of an iPhone 18 Pro render (Black, 3/4 view), through a mask taken from the render itself, so the render's own Dynamic Island and frame stay in front of the app. On screens from 981 px the phone grows by up to 12 % over the first screen of scroll, from its bottom edge, so it never covers the switch below it. `PhotoMockup` takes the render like a photo (`lib/landing/devices.ts`), with a large copy for the zoom.
-- **iPhone Duo section** (`components/landing/site/DuoFold.tsx`, copy in `lib/landing/chapters.ts`, `DUO`): the section pins for three screens of scroll and the fold follows it, closed for the first tenth, open for the last sixth. 91 renders, one every 2 degrees; while the page moves the angle is a crossfade of the two renders around it, at rest the nearest render alone. The phone stays in the middle of the stage, large when closed on a tall phone screen and fitted to the width when open. Frames load only when the section comes near, the two ends first; with Data Saver or on a 2G or 3G link, every other frame only. At most 24 are decoded at a time. Without JavaScript or with reduced motion nothing is pinned: the half-open render, with a description, and the three postures as a list.
-- **What it costs:** 5.7 MB of frames at 1600 px wide (the large stage) or 2.8 MB at 900 px, fetched only on the way to the section; half that on a slow link.
+- **iPhone Duo section** (`components/landing/site/DuoFold.tsx`, copy in `lib/landing/chapters.ts`, `DUO`): the section pins for three screens of scroll and the fold follows it, closed for the first tenth, open for the last sixth. 181 renders, one every degree, without a shadow; each file is cropped to the phone and put back on the stage from its crop (`DUO_FOLD.crops`). The fold on screen eases towards the one the scroll asks for (`glide`, 90 ms), so a jump of the wheel still turns the phone through every render in between; while it moves the angle is a crossfade of the two renders around it, at rest the nearest render alone. The phone stays in the middle of the stage, large when closed on a tall phone screen and fitted to the width when open. Frames load only when the section comes near, the two ends first, then every 30th, 10th, 4th, 2nd degree and the rest; with Data Saver or on a 2G or 3G link, every other degree only. The decoded frames kept are bounded to about 240 MB of pixels (`decodeBudget`). Without JavaScript or with reduced motion nothing is pinned: the half-open render, with a description, and the three postures as a list.
+- **What it costs:** the frames of one size, fetched only on the way to the section (the large ones at 1600 px on a wide screen, the small ones at 900 px elsewhere; sizes checked by `test/unit/landing/devices.test.ts`); half that on a slow link.
+- **The film:** under the section, one minute without sound (`public/landing/duo/film.mp4`, 1920 x 1080), made from the same renders: closed, opened like a book, a message typed beside a private payment, and the call laid out in laptop pose. `preload="none"`: nothing is fetched until the reader presses play. Its captions say only what the section says. How it is made: below, "The film".
 - **The copy says only what the code does:** two panes split at the fold, and the call layout in laptop pose only where Safari reports the fold, which the section says next to it.
 
 ## Renders
@@ -44,10 +45,19 @@ Made on freeiphonemockup.com, whose terms allow commercial use of its PNG output
 To make them again (for example after a new app screen in `scripts/landing/devices-src/screens.html`):
 
 1. Render the two app screens (`duo-inner.png`, `duo-cover.png`) from `screens.html` and commit them: the capture script loads them from `main` on GitHub.
-2. Open https://freeiphonemockup.com/ in a desktop browser, open the console, paste `scripts/landing/devices-capture.js` and leave the window at one size until `devices-capture.json` downloads (about five minutes).
+2. Open https://freeiphonemockup.com/ in a desktop browser, open the console, paste `scripts/landing/devices-capture.js` and leave the window at one size, in front, until `devices-capture.json` downloads (about six minutes; a hidden window draws nothing).
 3. `python3 scripts/landing/devices.py --capture devices-capture.json` writes `public/landing/devices`, `public/landing/duo` and `lib/landing/devices.ts`, and puts the two iPhone 18 Pro renders in `scripts/landing/devices-src` (they are enough to rebuild the hero with `--hero-only`).
 
 The generator crops every export to the phone's outline, so the crop moves from frame to frame. The capture script records the crop of every export (the export camera's view offset) and `devices.py` puts each frame back on the generator's canvas from it: the frames line up exactly, without image registration.
+
+## The film
+
+One minute, 1920 x 1080 at 30 frames a second, no sound: `public/landing/duo/film.mp4` (H.264, CRF 25, for the page) from a master at CRF 17 (for X). Sources in `scripts/landing/duo-film/`.
+
+- **What it shows:** the closed phone wakes and a chat is tapped; it opens like a book (the 181 fold renders); the line where the list ends lights up on the fold; a message is typed and sent beside the private payment; the phone is folded like a laptop on a call (picture above, controls below); it closes, and the end card names ledgerchat.org. The captions use the section's own sentences, and the laptop caption says the layout needs the Viewport Segments flag.
+- **How it is drawn:** `index.html` draws any moment of the film (`render(t)`); `render.py` films it in Chromium, ten seconds per file, and joins the files. The fold uses the same frames as the section. Where the phone is held still, a picture of the phone with a black screen (a "plate") is shown, and the app screen is drawn on its display through the display's mask and a perspective transform, so the screen can move (the tap, the typed message, the call).
+- **Plates:** six more exports in the generator, each with a pure white and a pure black screen: closed (front view, roll 0, fold 0, cover display), open (front, roll 0, fold 180, inner display) and laptop (high view, roll 90, fold 105, inner display). `prep.py` takes the display mask from the difference of the two, the display's corners from the mask, and splits the laptop display at the fold.
+- **Not shown as real:** the call is drawn for the film (Jonas's avatar, as when the camera is off); the typed message is drawn in the app's style. Both match what the chat does; neither is a screen recording.
 
 ## Not done
 

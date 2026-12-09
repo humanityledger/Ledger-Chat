@@ -2,7 +2,7 @@
  * scripts/landing/devices-capture.js: captures the device renders of the landing (9 December 2026).
  *
  * Paste into the browser console on https://freeiphonemockup.com/ (desktop browser, window left at
- * one size for the whole run) and wait for "devices-capture.json" to download, about five minutes.
+ * one size for the whole run) and wait for "devices-capture.json" to download, about six minutes.
  * Then, from the repository root:
  *   python3 scripts/landing/devices.py --capture ~/Downloads/devices-capture.json
  *
@@ -10,7 +10,7 @@
  *   - iPhone 18 Pro, Black, 3/4 view, 4096 px: once with a pure white screen, once with a pure black
  *     one (the difference is the display mask of the hero);
  *   - iPhone Duo, Night Sky, front view, the app's inner and cover screens from this repository
- *     (scripts/landing/devices-src/duo-inner.png, duo-cover.png), fold angle 0 to 180 every 2 degrees.
+ *     (scripts/landing/devices-src/duo-inner.png, duo-cover.png), fold angle 0 to 180 every degree.
  *
  * The generator crops each export to the phone's outline, so the crop moves from frame to frame. The
  * script records where each crop sits on the generator's canvas: the export camera is a fresh
@@ -22,7 +22,7 @@
  */
 (async () => {
   const SCREENS = 'https://raw.githubusercontent.com/humanityledger/ledger-chat/main/scripts/landing/devices-src/';
-  const T = 3.4;
+  const T = 4;
   const Q = 0.9;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const $ = (sel) => document.querySelector(sel);
@@ -106,7 +106,7 @@
   }
   $('[data-preset="front"]').click();
   await sleep(800);
-  for (let a = 0; a <= 180; a += 2) {
+  for (let a = 0; a <= 180; a++) {
     setHinge(a);
     await sleep(200);
     const e = await exportOne();

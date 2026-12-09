@@ -101,3 +101,24 @@ export function stageScale(at: number, boxes: readonly Box[], W: number, H: numb
   const e = t * t * (3 - 2 * t);
   return Math.min(closed + (open - closed) * e, fitScale(boxAt(at, boxes), W, H, fw, fh, fill));
 }
+
+/**
+ * The fold shown on screen eases towards the fold the scroll asks for, so a jump of the wheel or a
+ * flick on a touch screen still turns the phone through every render in between instead of
+ * skipping. `dt` in seconds; a time constant of 90 ms, and the angle lands exactly once it is
+ * within a twentieth of a degree.
+ */
+export function glide(shown: number, target: number, dt: number, tau = 0.09): number {
+  const d = target - shown;
+  if (Math.abs(d) < 0.05 || !(dt > 0)) return target;
+  return shown + d * (1 - Math.exp(-Math.min(dt, 0.1) / tau));
+}
+
+/**
+ * How many decoded frames to keep: about 240 MB of pixels, never fewer than 12 (two degrees of
+ * slack around the fold on screen) nor more than 60.
+ */
+export function decodeBudget(w: number, h: number): number {
+  const bytes = Math.max(1, w * h * 4);
+  return Math.max(12, Math.min(60, Math.floor(240e6 / bytes)));
+}
