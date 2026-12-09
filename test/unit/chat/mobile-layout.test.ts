@@ -55,7 +55,8 @@ describe('chat on a phone', () => {
 
   it('the list beside the rail takes the remaining width, not the full width (nothing cut at the right)', () => {
     const chat = read('components/terminal/LedgerChatV2.tsx');
-    expect(chat).toContain('w-full md:w-auto md:flex-1 md:min-w-0 lg:flex-none lg:w-96');
+    // 9 Dec 2026: two panes from 900 px (iPhone Duo's inner display, docs/design/IPHONE_DUO.md); up to 1023 px the list ends at the middle.
+    expect(chat).toContain('w-full md:w-auto md:flex-1 md:min-w-0 min-[900px]:flex-none min-[900px]:w-[calc(50vw-76px)] lg:w-96');
     expect(chat).not.toMatch(/ w-full lg:w-96 flex-col border-r/);
   });
 
@@ -98,6 +99,9 @@ describe('phones: zoom, one pane, and Back', () => {
     const css = read('app/glassmorphism.css');
     expect(css).toMatch(/html\[data-hl-device="phone"\] \.hidden\.md\\:flex/);
     expect(css).toMatch(/html\[data-hl-device="phone"\] \.hidden\.lg\\:flex/);
+    // 9 Dec 2026: the columns switch at 900 px; the guard covers that variant too, and keeps Back.
+    expect(css).toContain('html[data-hl-device="phone"] .hidden.min-\\[900px\\]\\:flex');
+    expect(css).toContain('html[data-hl-device="phone"] .flex.min-\\[900px\\]\\:hidden:not(.hidden)');
     expect(css).toContain('html[data-hl-device="phone"] [data-hl-rail]');
     expect(read('components/terminal/LedgerChatV2.tsx')).toContain('data-hl-rail className="lg-bar hidden md:flex w-[76px]');
   });

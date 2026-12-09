@@ -220,6 +220,17 @@ function Avatar({ address, isMe = false, size = 44 }: { address: string; isMe?: 
 }
 
 const shortAddr = (addr: string) => formatAddress(addr);
+
+/**
+ * Width from which the chat list and the conversation sit side by side (1024 px until 9 December
+ * 2026). From 900 to 1023 px the list ends at the middle of the window, which on the inner display
+ * of iPhone Duo (951 px) is the fold; from 1024 px it is 384 px wide, as before. A phone
+ * (html[data-hl-device="phone"], app/glassmorphism.css) keeps one pane whatever width it reports.
+ * docs/design/IPHONE_DUO.md.
+ */
+const TWO_PANES_FROM = 900;
+const twoPanesNow = () =>
+  typeof window !== 'undefined' && window.innerWidth >= TWO_PANES_FROM && document.documentElement.getAttribute('data-hl-device') !== 'phone';
 /**
  * Typing signals are real XMTP messages: each one is published, stored by the network and by both
  * devices. One every 5 s (was 3 s) is 40 % fewer of them while someone types; the receiver keeps
@@ -8489,7 +8500,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             onAddContact={(addr) => {
               loadContacts();
               setActivePeer(addr);
-              if (isMobile || window.innerWidth < 1024) setShowList(false);
+              if (isMobile || !twoPanesNow()) setShowList(false);
             }}
           />
         )}
@@ -8597,7 +8608,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       </nav>
 
       {/*  Sidebar: Conversation List — fixed width on desktop, full screen on mobile when no chat is active  */}
-      <div className={`${sidebarTab === 'communities' ? (activeCommunity ? 'hidden lg:flex' : 'flex') : (showList ? 'flex' : 'hidden lg:flex')} w-full md:w-auto md:flex-1 md:min-w-0 lg:flex-none lg:w-96 flex-col border-r border-black/[0.06] bg-transparent shrink-0 h-full overflow-hidden`} data-hl-list-col="">
+      <div className={`${sidebarTab === 'communities' ? (activeCommunity ? 'hidden min-[900px]:flex' : 'flex') : (showList ? 'flex' : 'hidden min-[900px]:flex')} w-full md:w-auto md:flex-1 md:min-w-0 min-[900px]:flex-none min-[900px]:w-[calc(50vw-76px)] lg:w-96 flex-col border-r border-black/[0.06] bg-transparent shrink-0 h-full overflow-hidden`} data-hl-list-col="">
 
         {/* ── Sidebar Header ── */}
         <div className="lg-bar relative z-20 px-4 py-3 md:px-5 md:pt-5 md:pb-3 flex flex-col gap-3 md:gap-4" style={{ paddingTop: 'max(12px, env(safe-area-inset-top, 12px))' }}>
@@ -9105,7 +9116,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       </div>
 
       {/*  Chat Area  */}
-      <div className={`${sidebarTab === 'communities' ? (activeCommunity ? 'flex' : 'hidden lg:flex') : (!showList ? 'flex' : 'hidden lg:flex')} relative flex-1 flex-col w-full h-full min-w-0 min-h-0 overflow-hidden`}>
+      <div className={`${sidebarTab === 'communities' ? (activeCommunity ? 'flex' : 'hidden min-[900px]:flex') : (!showList ? 'flex' : 'hidden min-[900px]:flex')} relative flex-1 flex-col w-full h-full min-w-0 min-h-0 overflow-hidden`}>
         {privateNotesOpen && address && (
           <PrivateNotesView wallet={address} locked={isLocked} variant={compactLayout ? 'screen' : 'pane'} onClose={() => setPrivateNotesOpen(false)} />
         )}
@@ -9180,7 +9191,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           <div className="relative flex flex-col flex-1 min-h-0 min-w-0">
             <div className="lg-bar h-[72px] pl-2 pr-3 md:pl-5 md:pr-5 flex items-center justify-between gap-2 shrink-0 z-30 relative">
               <div className="flex items-center gap-1 min-w-0">
-                <button type="button" onClick={() => setShowList(true)} className="icon-btn lg:hidden w-9 h-9 rounded-full hover:bg-[#f2f4f7] flex items-center justify-center text-[#15171c]" aria-label={tr("Back to chats")}>
+                <button type="button" onClick={() => setShowList(true)} className="icon-btn min-[900px]:hidden w-9 h-9 rounded-full hover:bg-[#f2f4f7] flex items-center justify-center text-[#15171c]" aria-label={tr("Back to chats")}>
                   <ChevronLeft size={22} strokeWidth={1.9} />
                 </button>
                 <button type="button" onClick={openContactInfo} className="flex items-center gap-3 min-w-0 rounded-xl px-1.5 py-1 hover:bg-[#f2f4f7] transition-colors text-left" aria-label={tr("Contact info for {getDisplayName}", { getDisplayName: getDisplayName(activePeer!) })}>
@@ -10096,7 +10107,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
             {/* Background: the other person's video (or, swapped, your own), or their name and picture
                 for a voice call. A tap on a video shows or hides the call's chrome. */}
-            <div className="absolute inset-0" onClick={remoteVideoOn ? callChrome.toggle : undefined}>
+            <div className="absolute inset-0" data-hl-call-stage="" onClick={remoteVideoOn ? callChrome.toggle : undefined}>
               {remoteVideoOn ? (
                 callViewsSwapped ? (
                   <video
@@ -10244,7 +10255,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             <FloatingReactions items={callReactions} />
 
             {/* The dock */}
-            <div className="absolute bottom-0 inset-x-0 z-[46] flex justify-center pointer-events-none" style={{ paddingBottom: 'max(32px, env(safe-area-inset-bottom, 32px))' }}>
+            <div className="absolute bottom-0 inset-x-0 z-[46] flex justify-center pointer-events-none" data-hl-call-dock="" style={{ paddingBottom: 'max(32px, env(safe-area-inset-bottom, 32px))' }}>
               <div className="pointer-events-auto">
                 <CallDock
                   tone={remoteVideoOn ? 'dark' : 'light'}
