@@ -11,15 +11,16 @@ IPHONE_DUO.md, "Renders"):
   own Dynamic Island and edges stay in front of the app.
 
   iPhone Duo, Night Sky, front view, with the app's inner and cover screens
-  (scripts/landing/devices-src/duo-inner.png, duo-cover.png), one export every 2 degrees from
-  closed (0) to open (180). Each export is cropped by the generator to the phone's own outline, so
+  (scripts/landing/devices-src/duo-inner.png, duo-cover.png), one export every degree (or every
+  2 degrees) from closed (0) to open (180). Each export is cropped by the generator to the phone's own outline, so
   the capture script also records where that crop sits on the generator's canvas (the camera's
   view offset, `vo`). Every frame is placed back on that canvas from `vo`: the frames line up
   exactly, without any image registration.
 
 Writes:
   public/landing/devices/iphone-18-pro.webp, iphone-18-pro-2x.webp, iphone-18-pro-mask.png
-  public/landing/duo/l/NNN.webp, public/landing/duo/s/NNN.webp   (NNN = fold angle)
+  public/landing/duo/l/NNN.webp, public/landing/duo/s/NNN.webp   (NNN = fold angle; cropped to the phone)
+  public/landing/duo/still-l.webp, still-s.webp                  (the whole stage at DUO_STILL degrees)
   lib/landing/devices.ts
 
 Requirements: python3, numpy, opencv-python, Pillow (with WebP). Run from the repository root:
@@ -147,20 +148,28 @@ def build_hero():
 
 # ── iPhone Duo: the fold ─────────────────────────────────────────────────────
 
-def load_frames(d):
+def frame_list(d):
+    """The captured fold frames in folder d: {angle: (webp path, meta)}, their angles and the step.
+    Only the metadata is read here: the images are opened one at a time, so 181 frames of 2,300 px
+    need no more memory than one."""
     frames = {}
     for p in sorted(glob.glob(os.path.join(d, 'd[0-9][0-9][0-9].json'))):
         meta = json.load(open(p))
-        im = np.asarray(Image.open(p[:-5] + '.webp').convert('RGBA')).astype(np.float32) / 255
-        frames[int(meta['a'])] = (im, meta)
-    angles = list(range(0, 181, 2))
+        frames[int(meta['a'])] = (p[:-5] + '.webp', meta)
+    have = sorted(frames)
+    step = 1 if len(have) > 91 else 2
+    angles = list(range(0, 181, step))
     missing = [a for a in angles if a not in frames]
     if missing:
         sys.exit(f'missing fold frames: {missing}')
-    canvases = {tuple(m['vo'][:2]) for _, m in frames.values()}
+    canvases = {tuple(frames[a][1]['vo'][:2]) for a in angles}
     if len(canvases) != 1:
         sys.exit(f'the frames come from canvases of different sizes {canvases}: capture them again without resizing the window')
-    return frames, angles
+    return frames, angles, step
+
+
+def load_frame(path):
+    return np.asarray(Image.open(path).convert('RGBA')).astype(np.float32) / 255
 
 
 def placement(meta, im):
@@ -172,49 +181,71 @@ def placement(meta, im):
     return sx, sy, vx * T, vy * T
 
 
+def alpha_box(a, threshold=0):
+    """Left, top, right, bottom (exclusive) of the pixels whose alpha is above `threshold`."""
+    cols, rows = np.nonzero(a.max(0) > threshold)[0], np.nonzero(a.max(1) > threshold)[0]
+    return int(cols.min()), int(rows.min()), int(cols.max()) + 1, int(rows.max()) + 1
+
+
 def build_duo(frames_dir):
-    frames, angles = load_frames(frames_dir)
+    frames, angles, step = frame_list(frames_dir)
     # The union of every frame's phone, on the canvas.
     X0 = Y0 = np.inf
     X1 = Y1 = -np.inf
     for a in angles:
-        im, meta = frames[a]
+        path, meta = frames[a]
+        im = load_frame(path)
         sx, sy, ox, oy = placement(meta, im)
-        ys, xs = np.nonzero(im[..., 3] > 0.004)
-        X0, Y0 = min(X0, ox + xs.min() * sx), min(Y0, oy + ys.min() * sy)
-        X1, Y1 = max(X1, ox + (xs.max() + 1) * sx), max(Y1, oy + (ys.max() + 1) * sy)
+        x0, y0, x1, y1 = alpha_box(im[..., 3], 0.004)
+        X0, Y0 = min(X0, ox + x0 * sx), min(Y0, oy + y0 * sy)
+        X1, Y1 = max(X1, ox + x1 * sx), max(Y1, oy + y1 * sy)
     hgt = Y1 - Y0
-    # Room for the shadow on every side: it falls down and spreads sideways.
-    padX, padTop, padBot = 0.07 * hgt, 0.02 * hgt, 0.085 * hgt
-    X0, X1, Y0, Y1 = X0 - padX, X1 + padX, Y0 - padTop, Y1 + padBot
+    # No shadow: a hair of room on every side, so no phone ever touches the stage's edge.
+    pad = 0.012 * hgt
+    X0, X1, Y0, Y1 = X0 - pad, X1 + pad, Y0 - pad, Y1 + pad
     RW, RH = int(np.ceil(X1 - X0)), int(np.ceil(Y1 - Y0))
-    print('fold stage', RW, 'x', RH, 'px')
+    print('fold stage', RW, 'x', RH, 'px,', len(angles), 'frames, one every', step, 'degree(s)')
 
     sizes = {d: (w, int(round(RH * w / RW))) for d, w in DUO_SIZES.items()}
     for d in sizes:
         os.makedirs(f'{OUT_DUO}/{d}', exist_ok=True)
+        for old in glob.glob(f'{OUT_DUO}/{d}/[0-9][0-9][0-9].webp'):
+            os.remove(old)
     boxes = []
+    crops = {d: [] for d in sizes}
     for a in angles:
-        im, meta = frames[a]
+        path, meta = frames[a]
+        im = load_frame(path)
         sx, sy, ox, oy = placement(meta, im)
         # Pixel centres: frame pixel u covers [u, u+1) * sx on the canvas.
         Mx = np.float32([[sx, 0, ox - X0 + 0.5 * sx - 0.5], [0, sy, oy - Y0 + 0.5 * sy - 0.5]])
         pre = np.dstack([im[..., :3] * im[..., 3:4], im[..., 3]])  # premultiplied: no dark fringes
+        del im
         w = cv2.warpAffine(pre, Mx, (RW, RH), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+        del pre
         al = np.clip(w[..., 3], 0, 1)
         rgb = np.where(al[..., None] > 1e-4, w[..., :3] / np.maximum(al, 1e-4)[..., None], 0) * 255
-        sh = soft_shadow(al, hgt / 100, [(4.0, 3.2, 0.15), (1.0, 0.8, 0.12)])
-        out = over_shadow(rgb, al, sh)
-        # Where the phone is in the frame (its shadow left out), so the page can keep it centred and
-        # as large as the stage allows at every angle.
-        cols, rows = np.nonzero(al.max(0) > 0.5)[0], np.nonzero(al.max(1) > 0.5)[0]
-        boxes.append([round(float(v), 4) for v in (cols.min() / RW, rows.min() / RH, (cols.max() + 1) / RW, (rows.max() + 1) / RH)])
+        out = np.dstack([rgb, al * 255]).clip(0, 255).astype(np.uint8)
+        del w, rgb
+        # Where the phone is in the frame, so the page can keep it centred and as large as the stage
+        # allows at every angle.
+        x0, y0, x1, y1 = alpha_box(al, 0.5)
+        boxes.append([round(v, 5) for v in (x0 / RW, y0 / RH, x1 / RW, y1 / RH)])
+        full = Image.fromarray(out)
         for d, (dw, dh) in sizes.items():
-            small = np.asarray(Image.fromarray(out).resize((dw, dh), Image.LANCZOS))
-            webp(f'{OUT_DUO}/{d}/{a:03d}.webp', small, 78 if d == 'l' else 76, 80)
+            small = np.asarray(full.resize((dw, dh), Image.LANCZOS))
+            if a == DUO_STILL:
+                # The picture before the frames arrive (and without JavaScript): the whole stage.
+                webp(f'{OUT_DUO}/still-{d}.webp', small, 82, 88)
+            # Each frame is cropped to the phone, so a frame costs only the pixels of the phone; the
+            # page puts it back on the stage from its crop.
+            cx0, cy0, cx1, cy1 = alpha_box(small[..., 3], 0)
+            cx0, cy0, cx1, cy1 = max(0, cx0 - 1), max(0, cy0 - 1), min(dw, cx1 + 1), min(dh, cy1 + 1)
+            crops[d].append([cx0, cy0, cx1 - cx0, cy1 - cy0])
+            webp(f'{OUT_DUO}/{d}/{a:03d}.webp', np.ascontiguousarray(small[cy0:cy1, cx0:cx1]), 74 if d == 'l' else 72, 70)
         if a % 30 == 0:
             print('  frame', a)
-    return {'sizes': sizes, 'boxes': boxes}
+    return {'sizes': sizes, 'boxes': boxes, 'crops': crops, 'step': step, 'count': len(angles)}
 
 
 # ── lib/landing/devices.ts ───────────────────────────────────────────────────
@@ -226,21 +257,31 @@ def write_ts(hero, duo):
         duo_block = old[start:]
     else:
         (lw, lh), (sw, sh) = duo['sizes']['l'], duo['sizes']['s']
-        duo_block = f"""/** The iPhone Duo fold: one frame every 2 degrees from closed (0) to open (180), at two widths. */
+        crop = lambda d: ', '.join('[' + ', '.join(map(str, c)) + ']' for c in duo['crops'][d])
+        every = 'every degree' if duo['step'] == 1 else f"every {duo['step']} degrees"
+        duo_block = f"""/** The iPhone Duo fold: one frame {every} from closed (0) to open (180), at two widths, no shadow. */
 export const DUO_FOLD = {{
   first: 0,
   last: 180,
-  step: 2,
-  count: 91,
+  step: {duo['step']},
+  count: {duo['count']},
   dir: '/landing/duo',
   sizes: {{ l: {{ w: {lw}, h: {lh} }}, s: {{ w: {sw}, h: {sh} }} }},
   /** Shown before the frames arrive, without JavaScript and with reduced motion: half open. */
   still: {DUO_STILL},
-  /** The phone in each frame, without its shadow: left, top, right, bottom, as fractions of the frame. */
+  /** The phone in each frame: left, top, right, bottom, as fractions of the stage. */
   boxes: [{', '.join('[' + ', '.join(map(str, b)) + ']' for b in duo['boxes'])}],
+  /** Each frame file is cropped to the phone: where it sits on the stage, x, y, width, height in that size's pixels. */
+  crops: {{
+    l: [{crop('l')}],
+    s: [{crop('s')}],
+  }},
 }} as const;
 
 export const duoFrameUrl = (size: 'l' | 's', angle: number) => `${{DUO_FOLD.dir}}/${{size}}/${{String(angle).padStart(3, '0')}}.webp`;
+
+/** The whole stage at the still angle, for the picture shown before the frames (and without JavaScript). */
+export const duoStillUrl = (size: 'l' | 's') => `${{DUO_FOLD.dir}}/still-${{size}}.webp`;
 """
     head = f"""/**
  * Renders of phones on their own, for the landing (9 December 2026). Generated by

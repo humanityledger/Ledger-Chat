@@ -6,8 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { DEVICES, DUO_FOLD, duoFrameUrl } from '@/lib/landing/devices';
-import { boxAt, fetchEveryFrame, fitScale, foldAngle, framesAround, loadOrder, postureOf, stageScale, type Box } from '@/lib/landing/duoFold';
+import { DEVICES, DUO_FOLD, duoFrameUrl, duoStillUrl } from '@/lib/landing/devices';
+import { boxAt, decodeBudget, fetchEveryFrame, fitScale, foldAngle, framesAround, glide, loadOrder, postureOf, stageScale, type Box } from '@/lib/landing/duoFold';
 import { classifyDevice, isFoldableOpen } from '@/lib/layout/mobileViewport';
 import { DUO } from '@/lib/landing/chapters';
 
@@ -27,21 +27,38 @@ describe('the renders on disk', () => {
     expect(d.matrix).toMatch(/^matrix3d\((-?[\d.e-]+,){15}-?[\d.e-]+\)$/);
   });
 
-  it('one fold frame every 2 degrees from 0 to 180, at both widths, none of them heavy', () => {
+  it('one fold frame every degree from 0 to 180, at both widths, each cropped to the phone', () => {
+    expect(DUO_FOLD.step).toBe(1);
     expect(DUO_FOLD.count).toBe((DUO_FOLD.last - DUO_FOLD.first) / DUO_FOLD.step + 1);
+    expect(DUO_FOLD.count).toBe(181);
     expect(DUO_FOLD.boxes).toHaveLength(DUO_FOLD.count);
-    let total = 0;
-    for (let a = DUO_FOLD.first; a <= DUO_FOLD.last; a += DUO_FOLD.step) {
+    const total = { l: 0, s: 0 };
+    for (let i = 0; i < DUO_FOLD.count; i++) {
+      const a = DUO_FOLD.first + i * DUO_FOLD.step;
       for (const size of ['l', 's'] as const) {
         const f = pub(duoFrameUrl(size, a));
         expect(existsSync(f), f).toBe(true);
         const bytes = statSync(f).size;
-        expect(bytes, f).toBeLessThan(160_000);
-        if (size === 'l') total += bytes;
+        expect(bytes, f).toBeLessThan(size === 'l' ? 110_000 : 55_000);
+        total[size] += bytes;
+        // The crop lies on the stage and holds the phone's box.
+        const [x, y, w, h] = DUO_FOLD.crops[size][i];
+        const { w: sw, h: sh } = DUO_FOLD.sizes[size];
+        expect(x).toBeGreaterThanOrEqual(0);
+        expect(y).toBeGreaterThanOrEqual(0);
+        expect(x + w).toBeLessThanOrEqual(sw);
+        expect(y + h).toBeLessThanOrEqual(sh);
+        const b = DUO_FOLD.boxes[i];
+        expect(x).toBeLessThanOrEqual(b[0] * sw + 1);
+        expect(y).toBeLessThanOrEqual(b[1] * sh + 1);
+        expect(x + w).toBeGreaterThanOrEqual(b[2] * sw - 1);
+        expect(y + h).toBeGreaterThanOrEqual(b[3] * sh - 1);
       }
     }
-    expect(total).toBeLessThan(7_000_000);
-    expect(existsSync(pub(duoFrameUrl('s', DUO_FOLD.still)))).toBe(true);
+    // What the section fetches at most: the large frames on a wide screen, the small ones elsewhere.
+    expect(total.l).toBeLessThan(11_000_000);
+    expect(total.s).toBeLessThan(5_500_000);
+    for (const size of ['l', 's'] as const) expect(existsSync(pub(duoStillUrl(size))), size).toBe(true);
   });
 
   it('every box lies inside its frame, and the phone is wider open than closed', () => {
@@ -82,18 +99,41 @@ describe('the fold follows the scroll', () => {
   });
 
   it('fetches both ends first, then finer, each frame once; every other frame on a slow link', () => {
-    const all = loadOrder(91);
-    expect(all.slice(0, 2)).toEqual([0, 90]);
-    expect([...all].sort((a, b) => a - b)).toEqual(Array.from({ length: 91 }, (_, i) => i));
-    const slow = loadOrder(91, false);
+    const all = loadOrder(181);
+    expect(all.slice(0, 2)).toEqual([0, 180]);
+    expect([...all].sort((a, b) => a - b)).toEqual(Array.from({ length: 181 }, (_, i) => i));
+    const slow = loadOrder(181, false);
     expect(new Set(slow).size).toBe(slow.length);
     expect(slow.every((i) => i % 2 === 0)).toBe(true);
-    expect(slow).toHaveLength(46);
+    expect(slow).toHaveLength(91);
     expect(fetchEveryFrame(undefined)).toBe(true);
     expect(fetchEveryFrame({ effectiveType: '4g' })).toBe(true);
     expect(fetchEveryFrame({ saveData: true, effectiveType: '4g' })).toBe(false);
     expect(fetchEveryFrame({ effectiveType: '3g' })).toBe(false);
     expect(fetchEveryFrame({ effectiveType: 'slow-2g' })).toBe(false);
+  });
+
+  it('glides to the angle the scroll asks for, and lands on it', () => {
+    let a = 0;
+    const seen: number[] = [];
+    for (let i = 0; i < 120 && a !== 90; i++) {
+      a = glide(a, 90, 1 / 60);
+      seen.push(a);
+    }
+    expect(a).toBe(90);
+    // Through every degree in between, not in one jump.
+    expect(seen[0]).toBeLessThan(20);
+    for (let i = 1; i < seen.length; i++) expect(seen[i]).toBeGreaterThanOrEqual(seen[i - 1]);
+    expect(glide(10, 10.04, 1 / 60)).toBe(10.04);
+    expect(glide(10, 50, 0)).toBe(50);
+    expect(glide(50, 10, 1 / 60)).toBeLessThan(50);
+  });
+
+  it('keeps as many decoded frames as about 240 MB of pixels allow', () => {
+    expect(decodeBudget(DUO_FOLD.sizes.l.w, DUO_FOLD.sizes.l.h)).toBeGreaterThanOrEqual(12);
+    expect(decodeBudget(DUO_FOLD.sizes.s.w, DUO_FOLD.sizes.s.h)).toBeGreaterThan(decodeBudget(DUO_FOLD.sizes.l.w, DUO_FOLD.sizes.l.h));
+    expect(decodeBudget(100, 100)).toBe(60);
+    expect(decodeBudget(8000, 8000)).toBe(12);
   });
 
   it('crossfades two frames while the page moves, and draws one alone at rest', () => {
@@ -104,14 +144,14 @@ describe('the fold follows the scroll', () => {
     // Every other frame only: the neighbours two apart.
     const even = (i: number) => i % 2 === 0;
     expect(framesAround(11, 91, even, true)).toEqual({ lo: 10, hi: 12, mix: 0.5 });
-    expect(framesAround(90, 91, have, true)).toEqual({ lo: 90, hi: 90, mix: 0 });
+    expect(framesAround(180, 181, have, true)).toEqual({ lo: 180, hi: 180, mix: 0 });
   });
 
   it('keeps the phone on the stage at every angle, larger when closed on a tall screen', () => {
     const boxes = DUO_FOLD.boxes as readonly Box[];
     const { w: fw, h: fh } = DUO_FOLD.sizes.l;
     for (const [W, H] of [[780, 1100], [1400, 1100], [900, 520]]) {
-      for (let at = 0; at <= 90; at += 0.5) {
+      for (let at = 0; at <= DUO_FOLD.count - 1; at += 0.5) {
         const k = stageScale(at, boxes, W, H, fw, fh);
         expect(k).toBeLessThanOrEqual(fitScale(boxAt(at, boxes), W, H, fw, fh, 0.88) + 1e-9);
         const b = boxAt(at, boxes);
@@ -120,7 +160,7 @@ describe('the fold follows the scroll', () => {
       }
     }
     // A phone held upright: the closed phone is drawn larger than the open one.
-    expect(stageScale(0, boxes, 780, 1100, fw, fh)).toBeGreaterThan(1.3 * stageScale(90, boxes, 780, 1100, fw, fh));
+    expect(stageScale(0, boxes, 780, 1100, fw, fh)).toBeGreaterThan(1.3 * stageScale(DUO_FOLD.count - 1, boxes, 780, 1100, fw, fh));
   });
 });
 
@@ -141,9 +181,23 @@ describe('the section and the hero', () => {
 
   it('listens to scroll passively, decodes a bounded number of frames and frees them', () => {
     expect(duo).toContain("window.addEventListener('scroll', onScroll, { passive: true });");
-    expect(duo).toMatch(/const MAX_DECODED = 24;/);
+    expect(duo).toContain('bitmaps.size > decodeBudget(w, h)');
+    // Each file holds only the phone, put back on the stage from its crop; no shadow anywhere.
+    expect(duo).toContain('DUO_FOLD.crops[size]');
+    expect(duo).not.toMatch(/shadow(Blur|Color|Offset)/);
+    expect(css).not.toMatch(/\.duo(Stage|Canvas|Still)[^{]*\{[^}]*(box-shadow|drop-shadow)/);
     expect(duo).toMatch(/for \(const b of bitmaps\.values\(\)\) b\.close\(\);/);
     expect(duo).toContain("credentials: 'omit'");
+  });
+
+  it('the film sits under the section and is fetched only when the reader presses play', () => {
+    expect(existsSync(pub('/landing/duo/film.mp4'))).toBe(true);
+    expect(statSync(pub('/landing/duo/film.mp4')).size).toBeLessThan(9_000_000);
+    expect(existsSync(pub('/landing/duo/film-poster.webp'))).toBe(true);
+    expect(duo).toContain('preload="none"');
+    expect(duo).toContain('aria-label={copy.filmLabel}');
+    // The film has no sound, and the caption says so.
+    expect(DUO.film).toMatch(/no sound/);
   });
 
   it('the hero shows the iPhone 18 Pro render, growing from its bottom edge on wide screens only', () => {

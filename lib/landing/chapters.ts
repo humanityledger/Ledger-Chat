@@ -80,6 +80,8 @@ export const DUO = {
   still: 'iPhone Duo half open, with Ledger Chat on the inner display: the chat list on the left half and a conversation with a private payment on the right.',
   note: 'On a call, fold it like a laptop: where Safari reports the fold (the Viewport Segments feature flag in Safari 27.1), the picture moves to the upper half and the controls to the lower half. Everything else works without it.',
   credit: 'Device renders made with freeiphonemockup.com. iPhone is a trademark of Apple Inc.',
+  film: 'Ledger Chat on iPhone Duo, in one minute: closed in one hand, opened like a book, and folded like a laptop on a call. The film has no sound.',
+  filmLabel: 'Film: Ledger Chat on iPhone Duo',
 } as const;
 
 /* ── Features, one row each, with a screen ───────────────────────────── */
