@@ -132,6 +132,9 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
   const token = effectiveToken(chosen, tokens, balances ?? [], 'private', (tokens[0]?.key ?? 'CUSDC') as TokenKey);
   const [amount, setAmount] = useState(prefill?.amount ?? '');
   const [ack, setAck] = useState(NO_ACK);
+  // E-412: a payment naming this request is already in the chat; paying again needs a deliberate yes.
+  const [confirmedUnpaid, setConfirmedUnpaid] = useState(false);
+  const needsUnpaidConfirm = !!prefill?.maybePaidElsewhere && !confirmedUnpaid;
   const [confirmedFingerprint, setConfirmedFingerprint] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -215,7 +218,7 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
   const send = (publicFeePayerConfirmed = false) => once(async () => {
     if (publicFeePayerConfirmed !== true) publicFeePayerConfirmed = false; // never an event object
     const useAck = publicFeePayerConfirmed && feeAsk ? feeAsk.ack : ack;
-    if (busy || blockedFor(useAck)) return;
+    if (busy || blockedFor(useAck) || needsUnpaidConfirm) return;
     setBusy(true);
     setError(null);
     setFeeAsk(null);
@@ -307,6 +310,15 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
         {tr("Amount")}
         <input className={`${field} mt-1`} inputMode="decimal" autoComplete="off" placeholder="0.00" value={amount} disabled={busy || !!prefill} onChange={(e) => setAmount(e.target.value.replace(',', '.'))} />
       </label>
+      {prefill?.maybePaidElsewhere && (
+        <div role="status" data-testid="maybe-paid-elsewhere" className="rounded-xl bg-[#fff8eb] border border-[#f1dfb6] px-3 py-2 text-[13px] text-[#6b4a12]">
+          <p>{tr("This chat already has a payment for this request, maybe from another of your devices. Check it before paying again.")}</p>
+          <label className="mt-2 flex items-start gap-2">
+            <input type="checkbox" className="mt-0.5" checked={confirmedUnpaid} disabled={busy} onChange={(e) => setConfirmedUnpaid(e.target.checked)} />
+            <span>{tr("I checked: it is not paid yet")}</span>
+          </label>
+        </div>
+      )}
       <PaymentDisclosure d={disclosure} />
       <ProvingMemoryNote />
       {ALPHA && <AlphaRiskAck kind="payment" value={ack} onChange={setAck} disabled={busy} />}
@@ -321,7 +333,7 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
       {blocker && !busy && saysBlocker(blocker) && (
         <p role="status" data-testid="pay-blocker" data-kind={blocker.kind} className="text-[13px] text-[#4a505c] leading-snug">{tr(blocker.text, blocker.vars)}</p>
       )}
-      <button type="button" className="w-full min-h-[44px] rounded-full bg-[#15171c] lg-ink text-white text-[14.5px] font-semibold disabled:opacity-50" disabled={busy || blocked || !amount} onClick={() => { void send(false); }}>
+      <button type="button" className="w-full min-h-[44px] rounded-full bg-[#15171c] lg-ink text-white text-[14.5px] font-semibold disabled:opacity-50" disabled={busy || blocked || !amount || needsUnpaidConfirm} onClick={() => { void send(false); }}>
         {busy ? tr("Proving on this device…") : tr("Send privately")}
       </button>
       {feeAsk && <PublicFeeConsent busy={busy} onConfirm={() => { void send(true); }} onCancel={() => setFeeAsk(null)} />}

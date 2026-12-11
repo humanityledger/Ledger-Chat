@@ -21,11 +21,6 @@
   }
 }
 
-/* TYPING INDICATOR — smooth wave animation for the 3-dot bubble */
-@keyframes typingBounce {
-  0%, 100% { transform: translateY(0); opacity: 0.5; }
-  50% { transform: translateY(-5px); opacity: 1; }
-}
 
 /* STICKER POP — spring-scale animation for emoji stickers in Ledger Chat */
 /* [FIX] This keyframe was missing from globals.css (only existed in compiled output).
@@ -327,8 +322,6 @@ body:has([data-site="public"]) {
   }
 
 
-
-
   /* Light mode (default) */
   html:not(.dark) {
     color-scheme: light;
@@ -625,12 +618,6 @@ body,
   background: #cbd5e1;
 }
  
- /* Respect user preference: disable animations when reduced-motion is requested */
- @media (prefers-reduced-motion: reduce) {
-   .animate-prism-shift {
-     animation: none !important;
-   }
- }
 
 /* Hide scrollbar while maintaining functionality */
 .no-scrollbar::-webkit-scrollbar,
@@ -669,7 +656,6 @@ body,
   .backdrop-blur-sm,
   .backdrop-blur-md,
   .glass-vault,
-  .glass-premium,
   .glass-system {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -889,46 +875,8 @@ html.hide-balances [data-balance]:active {
     -webkit-backdrop-filter: blur(12px);
   }
   
-  /* Pearlescent Shimmer Animation */
-  @keyframes pearl-shimmer {
-    0%, 100% {
-      background-position: 0% 50%;
-      opacity: 0;
-    }
-    50% {
-      background-position: 100% 50%;
-      opacity: 1;
-    }
-  }
-  
-  .pearl-shimmer {
-    position: relative;
-    overflow: hidden;
-  }
-  
-  .pearl-shimmer::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 200%;
-    height: 100%;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.1),
-      transparent
-    );
-    animation: pearl-shimmer 2s ease-in-out infinite;
-  }
   
   /* Premium Glassmorphism Effects */
-  .glass-premium {
-    background: var(--glass-bg);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    border: 1px solid var(--glass-border);
-  }
   
   .glass-card {
     background: rgba(17, 17, 17, 0.7);
@@ -1119,62 +1067,14 @@ html.forum-light-mode {
 
 /* === AZTEC Enterprise AESTHETICS & EFFECTS === */
 
-.bg-noise {
-  position: relative;
-}
-.bg-noise::before {
-  content: "";
-  position: absolute;
-  inset: -150%;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacty='0.05'/%3E%3C/svg%3E");
-  opacity: 0.04;
-  /* PERF: Replaced continuous animation with a static position.
-     The noise-shift animation was translating a 300%x300% element every 800ms
-     causing a full repaint every step. Static noise is visually equivalent
-     at opacity 0.04 and costs zero CPU. */
-  z-index: 50;
-  mix-blend-mode: overlay;
-}
-
 /* Only restore noise animation when user has NOT requested reduced motion
    AND the device is plugged in (detected via .perf-high class on body). */
-@media (prefers-reduced-motion: no-preference) {
-  body.perf-high .bg-noise::before {
-    animation: noise-shift 8s steps(10) infinite;
-  }
-}
-
-@keyframes noise-shift {
-  0%, 100% { transform: translate(0, 0); }
-  10% { transform: translate(-5%, -5%); }
-  20% { transform: translate(-10%, 5%); }
-  30% { transform: translate(5%, -10%); }
-  40% { transform: translate(-5%, 15%); }
-  50% { transform: translate(-10%, 5%); }
-  60% { transform: translate(15%, 0); }
-  70% { transform: translate(0, 15%); }
-  80% { transform: translate(3%, 35%); }
-  90% { transform: translate(-10%, 10%); }
-}
 
 .custom-cursor-none {
   cursor: none !important;
 }
 .custom-cursor-none * {
   cursor: none !important;
-}
-
-
-@keyframes blob {
-  0% { transform: translate(0px, 0px) scale(1); }
-  33% { transform: translate(30px, -50px) scale(1.1); }
-  66% { transform: translate(-20px, 20px) scale(0.9); }
-  100% { transform: translate(0px, 0px) scale(1); }
-}
-
-.animate-blob {
-  animation: blob 10s infinite;
 }
 
 .animation-delay-2000 {
@@ -1188,64 +1088,10 @@ html.forum-light-mode {
 /* =============================================
    LIQUID PRISM BACKGROUND  Static Color Shift
    ============================================= */
-@keyframes prism-shift {
-  0%   { filter: hue-rotate(0deg)   saturate(2)   brightness(1.1); }
-  25%  { filter: hue-rotate(40deg)  saturate(2.4) brightness(1.25); }
-  50%  { filter: hue-rotate(80deg)  saturate(2.6) brightness(1.15); }
-  75%  { filter: hue-rotate(-40deg) saturate(2.4) brightness(1.2); }
-  100% { filter: hue-rotate(0deg)   saturate(2)   brightness(1.1); }
-}
-
-@keyframes liquid {
-  0% { transform: translate(-10%, -10%) rotate(0deg) scale(1.1); }
-  33% { transform: translate(10%, 10%) rotate(120deg) scale(1.3); }
-  66% { transform: translate(-5%, 15%) rotate(240deg) scale(0.9); }
-  100% { transform: translate(-10%, -10%) rotate(360deg) scale(1.1); }
-}
-
-.animate-liquid {
-  animation: liquid 20s infinite linear;
-}
-
-.animate-prism-shift {
-  animation: prism-shift 30s linear infinite !important;
-  /* NO CSS TRANSFORMS TO PREVENT WOBBLE */
-  transform: none !important;
-  will-change: filter !important;
-  
-  /* Universal Premium Sizing & Blur */
-  width: 160vw !important;
-  height: 160vh !important;
-  left: -30vw !important;
-  top: -30vh !important;
-  filter: blur(80px) saturate(2) brightness(1.1) !important;
-}
 
 /* =============================================
    AZTEC PATTERN & PIXEL DEFORMATION
    ============================================= */
-
-.bg-aztec-pattern {
-  background-image: 
-    linear-gradient(45deg, currentcolor 25%, transparent 25%, transparent 75%, currentcolor 75%, currentcolor),
-    linear-gradient(45deg, currentcolor 25%, transparent 25%, transparent 75%, currentcolor 75%, currentcolor);
-  background-size: 20px 20px;
-  background-position: 0 0, 10px 10px;
-  opacity: 0.05;
-}
-
-@keyframes pixel-deform {
-  0%   { filter: hue-rotate(0deg) saturate(1.5) contrast(1.2) drop-shadow(4px 4px 0 rgba(255,0,255,0.2)); transform: scale(1.0) skewX(0deg); }
-  25%  { filter: hue-rotate(90deg) saturate(2.5) contrast(1.4) drop-shadow(-4px -4px 0 rgba(0,255,255,0.2)); transform: scale(1.02) skewX(1deg); }
-  50%  { filter: hue-rotate(180deg) saturate(1) contrast(1.8) drop-shadow(4px -4px 0 rgba(255,255,0,0.2)); transform: scale(0.98) skewX(-1deg); }
-  75%  { filter: hue-rotate(270deg) saturate(2) contrast(1) drop-shadow(-4px 4px 0 rgba(255,0,0,0.2)); transform: scale(1.03) skewX(0.5deg); }
-  100% { filter: hue-rotate(360deg) saturate(1.5) contrast(1.2) drop-shadow(4px 4px 0 rgba(255,0,255,0.2)); transform: scale(1.0) skewX(0deg); }
-}
-
-.animate-pixel-deform {
-  animation: pixel-deform 8s steps(5) infinite !important;
-  will-change: filter, transform !important;
-}
 
 /* ============================================================
    RESPONSIVE LAYOUT  NO ZOOM HACK
@@ -1285,9 +1131,6 @@ html.forum-light-mode {
 
 /* Reduce blur on mobile for GPU budget */
 @media (max-width: 767px) {
-  .animate-prism-shift {
-    filter: blur(30px) saturate(1.8) brightness(1.05) !important;
-  }
   /* Disable content-visibility on mobile  causes layout jumps */
   .optimize-visibility {
     content-visibility: visible;
@@ -1295,18 +1138,8 @@ html.forum-light-mode {
 }
 
 /* Tablet: medium breakpoint adjustments */
-@media (min-width: 768px) and (max-width: 1279px) {
-  .animate-prism-shift {
-    filter: blur(60px) saturate(2) brightness(1.1) !important;
-  }
-}
 
 /* PC: full resolution */
-@media (min-width: 1280px) {
-  .animate-prism-shift {
-    filter: blur(80px) saturate(2) brightness(1.1) !important;
-  }
-}
 
 /* Global Application Zoom (Excluding Landing) - REMOVED for Absolute Scaling Perfection */
 @media (min-width: 1024px) {
@@ -1345,9 +1178,6 @@ html.forum-light-mode {
     .bg-slate-950\/80 { background-color: rgba(5, 5, 5, 0.8) !important; }
     
     /* Disable costly animations on active layout items */
-    .animate-blob, .animate-liquid, .animate-prism-shift {
-      animation: none !important;
-    }
   }
 }
 
@@ -1367,14 +1197,6 @@ html.forum-light-mode {
 }
 
 /* animate-float  gentle vertical oscillation for HLLogo in CTA */
-@keyframes float {
-  0%,  100% { transform: translate3d(0,  0px, 0); }
-  50%        { transform: translate3d(0, -12px, 0); }
-}
-.animate-float {
-  animation: float 6s ease-in-out infinite;
-  will-change: transform;
-}
 
 /* ============================================================
    SECTION FUSION SYSTEM  240Hz GPU-composited blend zones
@@ -1901,7 +1723,6 @@ img, a, canvas, svg {
 }
 
 
-
 * {
   -webkit-hyphens: none;
   -moz-hyphens: none;
@@ -2127,11 +1948,6 @@ html.hl-kb-open [data-chat-root] {
 
 /* The 160vw blurred prism animates forever: only on mains power / plenty of battery
    (body.perf-high, ClientLayout) and never with reduced motion. */
-.animate-prism-shift { will-change: auto !important; }
-body:not(.perf-high) .animate-prism-shift { animation-play-state: paused !important; }
-@media (prefers-reduced-motion: reduce) {
-  .animate-prism-shift, .animate-pixel-deform { animation: none !important; }
-}
 
 /* iOS / iPadOS WebKit: cap modal backdrop blurs (each one re-renders everything beneath it). */
 @supports (-webkit-touch-callout: none) {

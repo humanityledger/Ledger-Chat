@@ -509,7 +509,7 @@ function StickerTile({ sticker, onSend }: { sticker: PremiumSticker; onSend: (co
       onBlur={() => setLive(false)}
       onClick={() => onSend(sticker.code)}
       aria-label={t("Send {label} sticker", { label: sticker.label })}
-      className="flex items-center justify-center p-1.5 rounded-2xl hover:bg-[#f2f4f7] active:scale-95 transition-all duration-150 select-none"
+      className="flex items-center justify-center p-1.5 rounded-2xl hover:bg-[#f2f4f7] active:scale-95 transition duration-150 select-none"
     >
       <StickerArt sticker={sticker} size={84} live={live} />
     </button>

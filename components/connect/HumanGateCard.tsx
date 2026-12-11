@@ -168,6 +168,9 @@ export function HumanGateCard({ onPassed }: { onPassed: () => void }) {
         ctx.setLineDash([per * Math.min(1, k), per]);
         rrect(2.5, 2.5, BOARD - 5, BOARD - 5, 22); ctx.stroke(); ctx.setLineDash([]);
       }
+      // Passed: the green wave crosses the board in under 1 s; after that the picture is final, so
+      // the loop stops instead of redrawing the same frame 60 times a second.
+      if (phase === 'passed' && r && now - r.success > 1200) return;
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);

@@ -263,7 +263,7 @@ export function QrScanner({ className, mode = 'scan', onScanSuccess, projectValu
                         <BrandedQr value={projectData.linkUrl} title={t("Link QR code")} style={{ width: 244 }} />
                     </div>
                 ) : (
-                    <button onClick={generateQr} className="px-6 py-3 bg-black text-white font-semibold text-[12.5px] rounded-xl active:scale-95 transition-all">
+                    <button onClick={generateQr} className="px-6 py-3 bg-black text-white font-semibold text-[12.5px] rounded-xl active:scale-95 transition">
                         {t("Generate Link QR")}
                     </button>
                 )}
@@ -295,10 +295,10 @@ export function QrScanner({ className, mode = 'scan', onScanSuccess, projectValu
                         </div>
                         <div className="w-full space-y-3">
                             <button onClick={startCamera}
-                                className="w-full py-4 rounded-2xl bg-black text-white tabular-nums text-[12.5px] font-semibold shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-3">
+                                className="w-full py-4 rounded-2xl bg-black text-white tabular-nums text-[12.5px] font-semibold shadow-lg active:scale-[0.98] transition flex items-center justify-center gap-3">
                                 <Camera size={16} />{" "}{t("Activate Camera")}
                             </button>
-                            <label className="w-full py-4 rounded-2xl bg-black/5 border border-black/10 text-black tabular-nums text-[12.5px] font-semibold shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-3 cursor-pointer hover:bg-black/10">
+                            <label className="w-full py-4 rounded-2xl bg-black/5 border border-black/10 text-black tabular-nums text-[12.5px] font-semibold shadow-sm active:scale-[0.98] transition flex items-center justify-center gap-3 cursor-pointer hover:bg-black/10">
                                 <Camera size={16} />{" "}{t("Upload QR Image")}
                                 <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
                             </label>
@@ -345,7 +345,7 @@ export function QrScanner({ className, mode = 'scan', onScanSuccess, projectValu
                             {t("Point at the QR code on your PC screen")}
                         </p>
                         <div className="w-full space-y-3 pt-2">
-                            <label className="w-full py-3 rounded-xl bg-black/5 border border-black/10 text-black tabular-nums text-[12px] font-semibold shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer hover:bg-black/10">
+                            <label className="w-full py-3 rounded-xl bg-black/5 border border-black/10 text-black tabular-nums text-[12px] font-semibold shadow-sm active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer hover:bg-black/10">
                                 <Camera size={14} />{" "}{t("Upload QR Image")}
                                 <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
                             </label>
@@ -389,7 +389,7 @@ export function QrScanner({ className, mode = 'scan', onScanSuccess, projectValu
                                 className="w-full py-4 rounded-xl bg-black text-white text-[12px] font-semibold hover:bg-black/80 transition-colors">
                                 {t("Try Again")}
                             </button>
-                            <label className="w-full py-4 rounded-xl bg-black/5 border border-black/10 text-black tabular-nums text-[12px] font-semibold shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer hover:bg-black/10">
+                            <label className="w-full py-4 rounded-xl bg-black/5 border border-black/10 text-black tabular-nums text-[12px] font-semibold shadow-sm active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer hover:bg-black/10">
                                 <Camera size={14} />{" "}{t("Upload QR Image")}
                                 <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
                             </label>

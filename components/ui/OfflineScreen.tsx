@@ -69,11 +69,14 @@ export function OfflineScreen() {
             </motion.div>
 
             {/* Scan line effect */}
+            {/* Scan line: a full-height transparent track slides by its own height (transform, not `top`). */}
             <motion.div
-                className="absolute left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#d4ff28]/20 to-transparent pointer-events-none"
-                animate={{ top: ["0%", "100%"] }}
+                className="absolute inset-x-0 top-0 h-full pointer-events-none"
+                animate={{ y: ["0%", "100%"] }}
                 transition={{ repeat: Infinity, duration: 4, ease: "linear" }}
-            />
+            >
+                <div className="h-[1px] bg-gradient-to-r from-transparent via-[#d4ff28]/20 to-transparent" />
+            </motion.div>
         </motion.div>
     );
 }

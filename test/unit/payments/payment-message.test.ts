@@ -1,7 +1,7 @@
 /** Structured payment messages: strict parsing, no amount in a payment, and cards that trust only the wallet. */
 import fs from 'node:fs';
 import {
-  MAX_MEMO, buildPaymentMessage, buildPaymentRequest, newMessageId, parsePaymentMessage, parsePaymentRequest, paymentCardState, requestCardState,
+  MAX_MEMO, REQUEST_EXPIRY_GRACE_MS, buildPaymentMessage, buildPaymentRequest, newMessageId, parsePaymentMessage, parsePaymentRequest, paymentCardState, requestCardState,
 } from '@/lib/payments/payment-message';
 import { paidRequestIds, rememberPaidRequest } from '@/lib/payments/paid-requests';
 import { agreementMessageKind, agreementPreview, isAgreementMessage } from '@/lib/aztec/agreement-message';
@@ -57,7 +57,10 @@ describe('payment request', () => {
     const req = parsePaymentRequest(buildPaymentRequest({ network: 'mainnet', token: TOKEN, amount: 5n, validForMs: 60_000, now: 0, id: 'req_12345678' }))!;
     expect(requestCardState(req, { network: 'mainnet', now: 1000, paidRequestIds: new Set() })).toEqual({ kind: 'open' });
     expect(requestCardState(req, { network: 'mainnet', now: 1000, paidRequestIds: new Set(['req_12345678']) })).toEqual({ kind: 'paid' });
-    expect(requestCardState(req, { network: 'mainnet', now: 60_000, paidRequestIds: new Set() })).toEqual({ kind: 'expired' });
+    // E-115: a few minutes of grace for a clock that runs ahead of the requester's.
+    expect(requestCardState(req, { network: 'mainnet', now: 60_000, paidRequestIds: new Set() })).toEqual({ kind: 'open' });
+    expect(requestCardState(req, { network: 'mainnet', now: 60_000 + REQUEST_EXPIRY_GRACE_MS - 1, paidRequestIds: new Set() })).toEqual({ kind: 'open' });
+    expect(requestCardState(req, { network: 'mainnet', now: 60_000 + REQUEST_EXPIRY_GRACE_MS, paidRequestIds: new Set() })).toEqual({ kind: 'expired' });
     expect(requestCardState(req, { network: 'testnet', now: 1000, paidRequestIds: new Set() })).toEqual({ kind: 'wrongNetwork' });
   });
 });

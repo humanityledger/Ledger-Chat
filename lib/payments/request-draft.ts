@@ -38,6 +38,24 @@ export interface PayPrefill {
   requestId: string;
   token: 'USDC' | 'DAI' | 'ETH' | 'CUSDC';
   amount: string;
+  /**
+   * E-412: a payment naming this request is already in the chat history (paid from another device,
+   * whose local record this device does not have). The form asks to confirm before paying again.
+   */
+  maybePaidElsewhere?: boolean;
+}
+
+/**
+ * E-412: whether any payment message in these chat contents names the request. A request id is
+ * random per request, so a match means it was paid, from this or another device. A hint only: the
+ * settlement itself is still decided by the wallet (lib/payments/paid-requests.ts).
+ */
+export function requestNamedInHistory(contents: Iterable<unknown>, requestId: string, parse: (c: unknown) => { requestId?: string } | null): boolean {
+  for (const c of contents) {
+    const m = parse(c);
+    if (m && m.requestId === requestId) return true;
+  }
+  return false;
 }
 
 export const PAY_REQUEST_EVENT = 'hl:pay-request';
@@ -47,5 +65,6 @@ export function isPayPrefill(v: unknown): v is PayPrefill {
   return !!p
     && typeof p.requestId === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(p.requestId)
     && (p.token === 'USDC' || p.token === 'DAI' || p.token === 'ETH' || p.token === 'CUSDC')
-    && typeof p.amount === 'string' && /^[0-9]+(\.[0-9]+)?$/.test(p.amount);
+    && typeof p.amount === 'string' && /^[0-9]+(\.[0-9]+)?$/.test(p.amount)
+    && (p.maybePaidElsewhere === undefined || typeof p.maybePaidElsewhere === 'boolean');
 }

@@ -183,10 +183,17 @@ export function paymentCardState(
 
 export type RequestCardState = { kind: 'open' } | { kind: 'expired' } | { kind: 'paid' } | { kind: 'wrongNetwork' };
 
+/**
+ * E-115: the expiry is compared with this device's clock, which can be a few minutes off from the
+ * requester's. A request stays payable for this long past its stated end so a fast clock does not
+ * close it early; the card still shows the stated date.
+ */
+export const REQUEST_EXPIRY_GRACE_MS = 5 * 60_000;
+
 /** A request is paid once a payment message in the same chat names it. Expired requests cannot be paid. */
 export function requestCardState(req: PaymentRequestMessage, p: { network: PaymentNetwork; now: number; paidRequestIds: ReadonlySet<string> }): RequestCardState {
   if (req.network !== p.network) return { kind: 'wrongNetwork' };
   if (p.paidRequestIds.has(req.id)) return { kind: 'paid' };
-  if (p.now >= Date.parse(req.expiresAt)) return { kind: 'expired' };
+  if (p.now >= Date.parse(req.expiresAt) + REQUEST_EXPIRY_GRACE_MS) return { kind: 'expired' };
   return { kind: 'open' };
 }
