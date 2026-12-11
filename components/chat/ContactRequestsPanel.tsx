@@ -20,6 +20,7 @@ import { UserAvatar } from '@/components/chat/UserAvatar';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { acceptRequest, dismissRequest, listQuarantined, QUARANTINE_EVENT } from '@/lib/g8/quarantine';
 import s from './sheets/HumanSheet.module.css';
+import { useSheetMotion } from '@/lib/ui/sheet-motion';
 
 interface ContactRequest {
   id: string;
@@ -156,17 +157,16 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
   };
 
   const total = requests.length + held.length;
+  // Rises from the bottom on phones, settles in on wider screens; exits the same way (lib/ui/sheet-motion.ts).
+  const motionProps = useSheetMotion();
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={s.scrim} onClick={onClose}>
+    <motion.div {...motionProps.scrim} className={s.scrim} onClick={onClose}>
       <motion.div
         role="dialog"
         aria-modal="true"
         aria-labelledby="cr-title"
-        initial={{ y: 24, opacity: 0.6 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 24, opacity: 0 }}
-        transition={{ type: 'spring', stiffness: 380, damping: 34 }}
+        {...motionProps.sheet}
         onClick={e => e.stopPropagation()}
         className={s.sheet}
       >

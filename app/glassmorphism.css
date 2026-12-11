@@ -212,7 +212,19 @@ html[data-hl-device="phone"] body,
   background: rgba(244, 246, 250, 0.42);
   -webkit-backdrop-filter: blur(10px) saturate(140%);
   backdrop-filter: blur(10px) saturate(140%);
+  animation: lg-scrim-in 200ms ease-out backwards;
 }
+/* Every sheet opened over a scrim arrives the same way (11 Dec 2026): from the bottom edge on phones,
+   settling in from 98 % on wider screens. The translate and scale properties and opacity only, on the iOS sheet curve. Sheets
+   animated by framer-motion are siblings of their scrim, not children, so they are not affected; and
+   "backwards" fill leaves no style behind once the animation ends, so a framer exit still fades. */
+.lg-scrim > .lg-sheet[role="dialog"], .lg-scrim > [role="dialog"] > .lg-sheet { animation: lg-sheet-up 340ms cubic-bezier(0.32, 0.72, 0, 1) backwards; }
+@media (min-width: 640px) {
+  .lg-scrim > .lg-sheet[role="dialog"], .lg-scrim > [role="dialog"] > .lg-sheet { animation-name: lg-sheet-in; animation-duration: 240ms; }
+}
+@keyframes lg-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lg-sheet-up { from { translate: 0 100%; } to { translate: none; } }
+@keyframes lg-sheet-in { from { opacity: 0; translate: 0 8px; scale: 0.98; } to { opacity: 1; translate: none; scale: none; } }
 
 /* Static glass: cards, tiles, grouped rows, pills (no backdrop-filter: cheap, any count). */
 .lg-card,
@@ -250,19 +262,17 @@ html[data-hl-device="phone"] body,
 }
 
 /* Live indicators */
-.lg-sync-dot {
-  width: 10px; height: 10px; border-radius: 999px;
-  background: #0a7a55;
-  box-shadow: 0 0 0 0 rgba(10, 122, 85, 0.35);
-  animation: lg-pulse 1.6s ease-out infinite;
+/* The pulse is a ring behind the dot that grows and fades: transform and opacity only, so it never
+   repaints (it animated box-shadow, a repaint on every frame for as long as the dot was shown). */
+.lg-sync-dot, .lg-rec-dot { position: relative; isolation: isolate; width: 10px; height: 10px; border-radius: 999px; }
+.lg-sync-dot { background: #0a7a55; }
+.lg-rec-dot { background: #e5484d; }
+.lg-sync-dot::after, .lg-rec-dot::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
 }
-.lg-rec-dot {
-  width: 10px; height: 10px; border-radius: 999px;
-  background: #e5484d;
-  animation: lg-pulse-red 1.2s ease-out infinite;
-}
-@keyframes lg-pulse { 0% { box-shadow: 0 0 0 0 rgba(10, 122, 85, 0.35); } 100% { box-shadow: 0 0 0 10px rgba(10, 122, 85, 0); } }
-@keyframes lg-pulse-red { 0% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.4); } 100% { box-shadow: 0 0 0 10px rgba(229, 72, 77, 0); } }
+.lg-sync-dot::after { background: rgba(10, 122, 85, 0.35); animation: lg-pulse 1.6s ease-out infinite; }
+.lg-rec-dot::after { background: rgba(229, 72, 77, 0.4); animation: lg-pulse 1.2s ease-out infinite; }
+@keyframes lg-pulse { 0% { scale: 1; opacity: 1; } 100% { scale: 3; opacity: 0; } }
 .hl-verified-check { filter: drop-shadow(0 0.5px 0 rgba(255, 255, 255, 0.6)); transition: filter 160ms ease; }
 .hl-verified-check:hover { filter: drop-shadow(0 0 3px rgba(18, 121, 192, 0.35)); }
 
@@ -384,7 +394,8 @@ html[data-hl-device="phone"] [data-hl-list-col] .overflow-y-auto .overflow-y-aut
   .lg-smoke { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(20, 22, 28, 0.78); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lg-sync-dot, .lg-rec-dot { animation: none; }
+  .lg-sync-dot::after, .lg-rec-dot::after { animation: none; opacity: 0; }
+  .lg-scrim, .lg-scrim > .lg-sheet[role="dialog"], .lg-scrim > [role="dialog"] > .lg-sheet { animation: none; }
   .lg-orb, .lg-pill, .lg-tile, .lg-swipe-gem, .lg-smoke { transition: none; }
   .lg-orb:active, .lg-pill:active, .lg-tile:active, .lg-swipe-gem:active, .lg-smoke:active { scale: none; }
 }

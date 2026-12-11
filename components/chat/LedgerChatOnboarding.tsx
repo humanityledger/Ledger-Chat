@@ -155,9 +155,10 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
   const totalSteps = pinLockEnabled() ? 5 : 4;
 
   const fadeVariants: any = {
-    initial: { opacity: 0, filter: 'blur(10px)', y: 20 },
-    animate: { opacity: 1, filter: 'blur(0px)', y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } },
-    exit: { opacity: 0, filter: 'blur(10px)', y: -20, transition: { duration: 0.3, ease: [0.7, 0, 0.84, 0] } }
+    // Opacity and position only (11 Dec 2026): an animated blur repainted the whole step on every frame.
+    initial: { opacity: 0, y: 16 },
+    animate: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] } },
+    exit: { opacity: 0, y: -12, transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] } }
   };
 
   return (
@@ -170,9 +171,10 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
             <div key={i} className="flex-1 h-1 bg-black/5 rounded-full overflow-hidden">
               <motion.div
                 initial={false}
-                animate={{ width: i + 1 <= step ? '100%' : '0%' }}
-                transition={{ duration: 0.5, ease: "easeInOut" }}
-                className={`h-full ${i + 1 === step ? 'bg-[#15171c]' : 'bg-black/80'}`}
+                animate={{ scaleX: i + 1 <= step ? 1 : 0 }}
+                transition={{ duration: 0.4, ease: "easeInOut" }}
+                style={{ transformOrigin: '0 50%' }}
+                className={`h-full w-full ${i + 1 === step ? 'bg-[#15171c]' : 'bg-black/80'}`}
               />
             </div>
           ))}
@@ -194,7 +196,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                 <motion.div 
                   initial={{ scale: 0.8, rotate: -10 }} 
                   animate={{ scale: 1, rotate: 0 }} 
-                  transition={{ type: 'spring', damping: 20, stiffness: 200 }}
+                  transition={{ type: 'spring', damping: 28, stiffness: 260 }}
                   className="w-24 h-24 bg-gradient-to-tr from-black to-gray-800 rounded-3xl flex items-center justify-center mb-8 shadow-2xl shadow-black/10"
                 >
                   <Shield size={40} className="text-[#15171c]" />
@@ -435,7 +437,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                 <motion.div
                   initial={{ scale: 0, rotate: -45 }}
                   animate={{ scale: 1, rotate: 0 }}
-                  transition={{ type: 'spring', damping: 15, stiffness: 200, delay: 0.1 }}
+                  transition={{ type: 'spring', damping: 28, stiffness: 260, delay: 0.1 }}
                   className="w-24 h-24 rounded-full bg-gradient-to-tr from-[#15171c] to-[#20bd5a] flex items-center justify-center mb-6 shadow-2xl shadow-black/5"
                 >
                   <Check size={40} className="text-white" strokeWidth={3} />

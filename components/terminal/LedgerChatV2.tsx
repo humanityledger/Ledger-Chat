@@ -2,7 +2,7 @@
 import { WalletGlyph } from '@/components/chat/WalletGlyph';
 import { RowLock, RowTicks } from '@/components/chat/ChatRowMeta';
 import { BUSY_HEARTBEAT_MS, BUSY_TTL_MS, CALL_TABS_CHANNEL, busyElsewhere, isAnswerDial, readCallTabsMessage, ringMayPlay, stopsRingHere } from '@/lib/calls/ring-guard';
-import { BellIcon, CallsIcon, ChatsIcon, CommunitiesIcon, ContactsIcon, NewGroupIcon, PaymentsIcon, PlusIcon, SettingsIcon, StatusIcon } from '@/components/chat/icons/LedgerIcons';
+import { BellIcon, CallsIcon, ChatsIcon, CommunitiesIcon, ContactsIcon, PaymentsIcon, PlusIcon, SettingsIcon, StatusIcon } from '@/components/chat/icons/LedgerIcons';
 import { pinLockEnabled } from '@/lib/auth/pin-lock';
 import { walletAddressFromQr } from '@/lib/chat/wallet-qr';
 import { BootMark } from '@/components/layout/BootMark';
@@ -98,7 +98,6 @@ import { useT } from '@/lib/i18n/client';
 // in memory when the chat opens (the emoji picker and QR scanner alone are several hundred KB).
 const QrScanner = dynamic(() => import('@/components/terminal/QrScanner').then(m => m.QrScanner), { ssr: false });
 const LedgerSettingsFull = dynamic(() => import('@/components/chat/LedgerSettingsFull').then(m => m.LedgerSettingsFull), { ssr: false });
-const CreateGroupModal = dynamic(() => import('../chat/CreateGroupModal').then(m => m.CreateGroupModal), { ssr: false });
 const LedgerChatProfile = dynamic(() => import('@/components/chat/LedgerChatProfile').then(m => m.LedgerChatProfile), { ssr: false });
 const LedgerChatVaultManager = dynamic(() => import('@/components/chat/LedgerChatVaultManager').then(m => m.LedgerChatVaultManager), { ssr: false });
 const ProfileSharePanel = dynamic(() => import('@/components/chat/profile/ProfileShare').then(m => m.ProfileSharePanel), { ssr: false });
@@ -1044,7 +1043,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
   const [showUserSearch, setShowUserSearch] = useState(false);
   const [showContactRequests, setShowContactRequests] = useState(false);
-  const [showCreateGroup, setShowCreateGroup] = useState(false);
   const [pendingRequestCount, setPendingRequestCount] = useState(0);
   const [lightboxImg, setLightboxImg] = useState<string | null>(null);
   const [blockedPeers, setBlockedPeers] = useState<Set<string>>(new Set());
@@ -1499,7 +1497,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   useBackLayer(showBurnSheet, () => setShowBurnSheet(false), compactLayout);
   useBackLayer(showScheduleSheet, () => setShowScheduleSheet(false), compactLayout);
   useBackLayer(showMeetingSheet, () => setShowMeetingSheet(false), compactLayout);
-  useBackLayer(showCreateGroup, () => setShowCreateGroup(false), compactLayout);
   useBackLayer(showSearch, () => setShowSearch(false), compactLayout);
   useBackLayer(showAppDrawer, () => setShowAppDrawer(false), compactLayout);
   useBackLayer(showUserSearch, () => setShowUserSearch(false), compactLayout);
@@ -8516,10 +8513,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               setShowContactInfo(false);
               setShowClearConfirm(true);
             }}
-            onAddToGroup={() => {
-              setShowContactInfo(false);
-              setShowCreateGroup(true);
-            }}
             groups={[]}
             peerAddress={activePeer}
             peerName={getDisplayName(activePeer)}
@@ -8633,9 +8626,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     </span>
                   )}
                 </button>
-                <button type="button" onClick={() => setShowCreateGroup(true)} className="w-10 h-10 rounded-xl lg-card hover:bg-[#f7f8fa] flex items-center justify-center text-[#15171c] transition-colors" title={tr("New group")} aria-label={tr("New group")}>
-                  <NewGroupIcon size={18} />
-                </button>
                 <button type="button" onClick={() => document.getElementById('ledger-new-chat-input')?.focus()} className="w-10 h-10 rounded-xl bg-[#15171c] lg-ink hover:bg-[#2b2f38] flex items-center justify-center text-white transition-colors" title={tr("New chat")} aria-label={tr("New chat")}>
                   <PlusIcon size={18} weight={2} />
                 </button>
@@ -8712,7 +8702,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     >
                       {[
                         { label: tr("New chat"), icon: <SquarePen size={16} strokeWidth={1.75} />, onClick: () => document.getElementById('ledger-new-chat-input')?.focus() },
-                        { label: tr("New group"), icon: <Users size={16} strokeWidth={1.75} />, onClick: () => setShowCreateGroup(true) },
                         { label: tr("My QR code or link"), icon: <QrCode size={16} strokeWidth={1.75} />, onClick: () => { setMyCodeView('share'); setShowMyQR(true); } },
                         { label: tr("Scan a code"), icon: <ScanQrCode size={16} strokeWidth={1.75} />, onClick: () => setShowScanner(true) },
                         { label: AZTEC_WALLET_CONFIG.network === 'mainnet' ? 'Private wallet' : 'Private wallet (testnet)', icon: <Lock size={16} strokeWidth={1.75} />, onClick: () => setShowZkWallet(true) },
@@ -10021,14 +10010,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     <Plus size={16} strokeWidth={2} />
                     {tr("New chat")}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowCreateGroup(true)}
-                    className="inline-flex items-center gap-2 h-10 px-4 lg-pill text-[#15171c] rounded-full text-[14px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5200ff]"
-                  >
-                    <Users size={16} strokeWidth={1.8} />
-                    {tr("New group")}
-                  </button>
                 </div>
                 <dl className="mt-10 border-t border-[#e4e7ec] text-[13px]">
                   {[
@@ -11293,8 +11274,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       )}
 
       {/* Contact Requests Panel */}
-      {showContactRequests && isMounted && address && typeof document !== 'undefined' && createPortal(
+      {isMounted && typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {showContactRequests && address && (
         <ContactRequestsPanel
+          key="contact-requests"
           myAddress={address}
           onClose={() => {
             setShowContactRequests(false);
@@ -11314,7 +11298,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             // [FIX 3] Open the conversation
             handleStartConversationWithPeer(peer);
           }}
-        />,
+        />
+          )}
+        </AnimatePresence>,
         document.body
       )}
 
@@ -11343,27 +11329,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           isOpen={showShortcutsModal}
           onClose={() => setShowShortcutsModal(false)}
         />
-      )}
-
-      {showCreateGroup && createPortal(
-        <CreateGroupModal
-          client={client}
-          myAddress={address}
-          onClose={() => setShowCreateGroup(false)}
-          onGroupCreated={(groupId, groupName) => {
-            const gid = groupId.toLowerCase();
-            standaloneGroupIdsRef.current.add(gid);
-            if (groupName) {
-              setProfileNames(prev => {
-                const next = { ...prev, [gid]: groupName };
-                idleStorage.set('ledger_profile_names', () => JSON.stringify(next));
-                return next;
-              });
-            }
-            handleStartConversationWithPeer(groupId);
-          }}
-        />,
-        document.body
       )}
 
       {/* ── Appearance studio (theme, wallpaper, bubbles) ──────────────────── */}

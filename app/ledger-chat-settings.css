@@ -157,7 +157,9 @@
     color-mix(in oklab, var(--lc-accent, #15171c) 55%, #0c4a6e),
     var(--lc-accent, #15171c));
   background-size: 300% 100%;
-  animation: bs-aurora 9s ease-in-out infinite;
+  /* A still gradient (11 Dec 2026): animating background-position on every sent bubble repainted
+     each one for ever, which made long chats stutter while scrolling on phones. */
+  background-position: 30% 50%;
 }
 .bs-aurora.msg-bubble-recv {
   border-bottom-left-radius: 6px;
