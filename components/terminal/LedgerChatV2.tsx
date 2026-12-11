@@ -124,7 +124,8 @@ const ZkStreamManager = dynamic(() => import('@/components/zk/ZkStreamManager').
 const ZkInvoiceModal = dynamic(() => import('@/components/zk/ZkInvoiceModal').then(m => m.ZkInvoiceModal), { ssr: false });
 import { encodeStreamPayload, type ZkPaymentStream } from '@/lib/zk/zkStreaming';
 import { agreementMessageKind, agreementPreview, isAgreementMessage } from '@/lib/aztec/agreement-message';
-import { PAY_REQUEST_EVENT, isPayPrefill, type PayPrefill } from '@/lib/payments/request-draft';
+import { PAY_REQUEST_EVENT, isPayPrefill, requestNamedInHistory, type PayPrefill } from '@/lib/payments/request-draft';
+import { parsePaymentMessage } from '@/lib/payments/payment-message';
 import { AZTEC_WALLET_CONFIG, networkLabel } from '@/lib/aztec/wallet/config';
 import { AlphaNetworkBanner } from '@/components/zk/AlphaNetworkBanner';
 import { SyncStatusStrip } from '@/components/chat/SyncStatusStrip';
@@ -1133,7 +1134,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     const onPay = (e: Event) => {
       const detail = (e as CustomEvent).detail;
       if (!isPayPrefill(detail)) return;
-      setPayPrefill(detail);
+      // E-412: this device has no record of paying it, but the chat history (synced from the other
+      // devices) may already hold a payment that names it; the form then asks before paying again.
+      const maybePaidElsewhere = requestNamedInHistory(messagesRef.current.map((m) => m?.content), detail.requestId, parsePaymentMessage);
+      setPayPrefill({ ...detail, maybePaidElsewhere });
       setShowZkModal(true);
     };
     window.addEventListener(PAY_REQUEST_EVENT, onPay);
