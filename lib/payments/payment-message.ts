@@ -154,13 +154,15 @@ export type PaymentCardState =
   | { kind: 'confirmed'; amount?: string }
   | { kind: 'failed'; error?: string }
   | { kind: 'received'; amount?: string }
+  /** Receiver side: the node says the transaction is in a block, but no received note names it (cUSDC emits no event, A-06). */
+  | { kind: 'included' }
   | { kind: 'awaiting'; walletOpen: boolean }
   | { kind: 'wrongNetwork' };
 
 /** What the card says, from the message and this device's own wallet history only. */
 export function paymentCardState(
   msg: PaymentMessage,
-  p: { isMe: boolean; network: PaymentNetwork; walletOpen: boolean; activity: { kind: string; txHash?: string; status: string; amount?: string; error?: string }[] },
+  p: { isMe: boolean; network: PaymentNetwork; walletOpen: boolean; activity: { kind: string; txHash?: string; status: string; amount?: string; error?: string }[]; included?: boolean },
 ): PaymentCardState {
   if (msg.network !== p.network) return { kind: 'wrongNetwork' };
   const tx = msg.txHash.toLowerCase();
@@ -175,6 +177,7 @@ export function paymentCardState(
   }
   const received = mine.find((a) => a.kind === 'receive' && a.status === 'settled');
   if (received) return { kind: 'received', amount: received.amount };
+  if (p.included) return { kind: 'included' };
   return { kind: 'awaiting', walletOpen: p.walletOpen };
 }
 

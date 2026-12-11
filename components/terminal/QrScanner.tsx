@@ -48,7 +48,17 @@ export function QrScanner({ className, mode = 'scan', onScanSuccess, projectValu
     }, [stopCamera]);
 
     const handleDecode = async (decodedText: string) => {
-        let extractedText = decodedText.trim();
+        // An Aztec payment request (aztec:0x…?network=…&token=…) or a bare Aztec address goes to the
+        // caller unchanged. Its `token` parameter names the token to pay in; it is not a device-link
+        // token, so it must never reach /api/bridge/generate (that sent "USDC" there and failed).
+        const raw = decodedText.trim();
+        if (onScanSuccess && (/^aztec:/i.test(raw) || /^0x[0-9a-fA-F]{64}$/.test(raw))) {
+            await stopCamera();
+            onScanSuccess(raw);
+            return;
+        }
+
+        let extractedText = raw;
         let isBridgeToken = false;
         
         try {
