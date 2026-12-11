@@ -2660,6 +2660,8 @@
  "Payment from your Ethereum wallet. You sign it in your wallet.": "从你的 Ethereum 钱包付款。你需要在钱包中签名。",
  "Payment not sent": "付款未发送",
  "Payment received": "已收到付款",
+ "This chat already has a payment for this request, maybe from another of your devices. Check it before paying again.": "此聊天中已有针对该请求的付款，可能来自你的另一台设备。再次付款前请先核对。",
+ "I checked: it is not paid yet": "我已核对：尚未付款",
  "Payment included": "付款已上链",
  "Included": "已上链",
  "The network included it. This token does not tell your wallet which payment a note came from: your balance and activity show what arrived.": "网络已收录这笔交易。该代币不会告诉你的钱包每笔金额来自哪次付款：你的余额和动态会显示到账情况。",

@@ -2558,6 +2558,8 @@
  "Payment confirmed on Ethereum": "Pago confirmado en Ethereum",
  "Payment from your Ethereum wallet. You sign it in your wallet.": "Pago desde tu cartera de Ethereum. Lo firmas en tu cartera.",
  "Payment received": "Pago recibido",
+ "This chat already has a payment for this request, maybe from another of your devices. Check it before paying again.": "Este chat ya tiene un pago para esta solicitud, quizá desde otro de tus dispositivos. Compruébalo antes de volver a pagar.",
+ "I checked: it is not paid yet": "Lo he comprobado: aún no está pagada",
  "Payment included": "Pago incluido",
  "Included": "Incluido",
  "The network included it. This token does not tell your wallet which payment a note came from: your balance and activity show what arrived.": "La red lo incluyó. Este token no le dice a tu wallet de qué pago viene cada importe: tu saldo y tu actividad muestran lo que llegó.",

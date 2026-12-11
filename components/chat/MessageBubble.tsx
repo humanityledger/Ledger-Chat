@@ -793,8 +793,8 @@ export const MessageBubble = React.memo(({
     e.stopPropagation();
     if (!replyMsg?.id) return;
     revealMessage(replyMsg.id, (el) => {
-      el.classList.add('ring-2', 'ring-[#15171c]/15', 'rounded-2xl', 'transition-all', 'duration-300');
-      setTimeout(() => el.classList.remove('ring-2', 'ring-[#15171c]/15', 'rounded-2xl', 'transition-all', 'duration-300'), 1500);
+      el.classList.add('ring-2', 'ring-[#15171c]/15', 'rounded-2xl', 'transition', 'duration-300');
+      setTimeout(() => el.classList.remove('ring-2', 'ring-[#15171c]/15', 'rounded-2xl', 'transition', 'duration-300'), 1500);
     });
   };
 

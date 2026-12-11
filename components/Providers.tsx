@@ -9,6 +9,7 @@ import ClientWeb3Provider from '@/components/ClientWeb3Provider';
 
 import { SessionProvider } from "next-auth/react";
 import { WalletConnectionBridge } from "@/components/providers/WalletConnectionBridge";
+import { MotionConfig } from "framer-motion";
 
 export default function Providers({ children, initialState, cookies }: { children: React.ReactNode, initialState?: State, cookies?: string | null }) {
     return (
@@ -19,7 +20,9 @@ export default function Providers({ children, initialState, cookies }: { childre
                         <LanguageProvider>
                             {/* Only Ledger Chat ships: no market websocket (it opened a Binance stream for every visitor), World ID or BSV providers. */}
                             <WalletConnectionBridge />
-                            {children}
+                            {/* Every framer-motion animation follows the system's Reduce Motion setting:
+                                movement (transform, layout) is skipped and fades stay. */}
+                            <MotionConfig reducedMotion="user">{children}</MotionConfig>
                         </LanguageProvider>
                     </SettingsProvider>
                 </ClientWeb3Provider>

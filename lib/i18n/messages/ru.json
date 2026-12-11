@@ -2454,6 +2454,8 @@
  "Payment confirmed on Ethereum": "Платёж подтверждён в Ethereum",
  "Payment from your Ethereum wallet. You sign it in your wallet.": "Платёж с вашего кошелька Ethereum. Вы подписываете его в кошельке.",
  "Payment received": "Платёж получен",
+ "This chat already has a payment for this request, maybe from another of your devices. Check it before paying again.": "В этом чате уже есть платёж по этому запросу, возможно, с другого вашего устройства. Проверьте, прежде чем платить снова.",
+ "I checked: it is not paid yet": "Я проверил(а): ещё не оплачено",
  "Payment included": "Платёж включён",
  "Included": "Включён",
  "The network included it. This token does not tell your wallet which payment a note came from: your balance and activity show what arrived.": "Сеть включила его. Этот токен не сообщает кошельку, от какого платежа пришли средства: что поступило, видно в балансе и истории.",

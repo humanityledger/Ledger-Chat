@@ -180,7 +180,7 @@ export function LedgerChatUserSearch({ myAddress, onClose, onAddContact }: Ledge
               value={query}
               onChange={e => setQuery(e.target.value)}
               placeholder={t("@username or 0x address...")}
-              className="w-full bg-white border-2 border-[#15171c] focus:border-[#15171c] rounded-2xl py-3.5 pl-11 pr-4 text-[16px] font-semibold text-black outline-none transition-all shadow-sm placeholder:font-normal placeholder:text-black/35"
+              className="w-full bg-white border-2 border-[#15171c] focus:border-[#15171c] rounded-2xl py-3.5 pl-11 pr-4 text-[16px] font-semibold text-black outline-none transition shadow-sm placeholder:font-normal placeholder:text-black/35"
             />
             {query.length > 0 && (
               <button
@@ -258,7 +258,7 @@ export function LedgerChatUserSearch({ myAddress, onClose, onAddContact }: Ledge
                   return (
                     <div
                       key={user.address}
-                      className="flex items-center justify-between p-4 rounded-2xl border border-black/[0.06] hover:border-[#15171c] hover:bg-[#eff1f4] transition-all group"
+                      className="flex items-center justify-between p-4 rounded-2xl border border-black/[0.06] hover:border-[#15171c] hover:bg-[#eff1f4] transition group"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <UserAvatar address={user.address} photo={user.avatarUrl || user.avatar || undefined} size={44} />

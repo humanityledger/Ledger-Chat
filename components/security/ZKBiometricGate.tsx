@@ -175,9 +175,13 @@ export function ZKBiometricGate({ onSuccess, uuid }: ZKBiometricGateProps) {
                    <div className="absolute inset-6 border-2 border-dashed border-white/50 rounded-lg" style={{ boxShadow: "0 0 0 9999px rgba(0,0,0,0.5)" }} />
                    
                    {/* Scanning Bar */}
-                   <motion.div className="absolute left-6 right-6 h-[2px] bg-emerald-400 shadow-[0_0_15px_#34d399] z-20"
-                     animate={{ top: ["10%", "90%", "10%"] }}
-                     transition={{ duration: 2.5, repeat: Infinity, ease: "linear" }} />
+                   {/* A transparent track 80% tall slides by its own height: the bar on its top edge
+                       travels 10% → 90% → 10% with a transform (animating `top` relaid out every frame). */}
+                   <motion.div className="absolute left-6 right-6 top-[10%] h-[80%] pointer-events-none z-20"
+                     animate={{ y: ["0%", "100%", "0%"] }}
+                     transition={{ duration: 2.5, repeat: Infinity, ease: "linear" }}>
+                     <div className="h-[2px] bg-emerald-400 shadow-[0_0_15px_#34d399]" />
+                   </motion.div>
 
                    {documentCaptured && (
                      <div className="absolute inset-0 bg-emerald-500/20 flex items-center justify-center backdrop-blur-sm">

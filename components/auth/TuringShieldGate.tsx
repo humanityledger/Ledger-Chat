@@ -710,8 +710,10 @@ export function TuringShieldGate({
             {setupStep < 3 && (
               <div className="h-1 bg-black/[0.05] w-full">
                 <motion.div
-                  className="h-full bg-[#15171c] rounded-full"
-                  animate={{ width: `${stepProgress}%` }}
+                  className="h-full w-full bg-[#15171c] rounded-full"
+                  style={{ originX: 0 }}
+                  initial={false}
+                  animate={{ scaleX: stepProgress / 100 }}
                   transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                 />
               </div>
@@ -1010,8 +1012,10 @@ export function TuringShieldGate({
                   className="h-[3px] bg-black/[0.04] w-full"
                 >
                   <motion.div
-                    className="h-full bg-[#15171c] rounded-full"
-                    animate={{ width: `${verifyProgress}%` }}
+                    className="h-full w-full bg-[#15171c] rounded-full"
+                    style={{ originX: 0 }}
+                    initial={false}
+                    animate={{ scaleX: verifyProgress / 100 }}
                     transition={{ duration: 0.3, ease: 'linear' }}
                   />
                 </motion.div>

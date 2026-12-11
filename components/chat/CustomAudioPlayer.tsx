@@ -234,7 +234,7 @@ export const CustomAudioPlayer = ({ src: rawSrc, isMe }: { src: string, isMe: bo
           type="button"
           onClick={togglePlay}
           aria-label={isPlaying ? t("Pause voice message") : t("Play voice message")}
-          className="icon-btn w-9 h-9 rounded-full bg-[#15171c] lg-ink hover:bg-[#2b2f38] text-white flex items-center justify-center shrink-0 transition-all active:scale-95"
+          className="icon-btn w-9 h-9 rounded-full bg-[#15171c] lg-ink hover:bg-[#2b2f38] text-white flex items-center justify-center shrink-0 transition active:scale-95"
         >
           {isPlaying ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" className="ml-0.5" />}
         </button>
