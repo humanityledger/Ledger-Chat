@@ -26,6 +26,7 @@ import {
 } from '@/lib/beta/gate';
 import s from './BetaGateView.module.css';
 import { BetaRequestForm } from './BetaRequestForm';
+import { BetaPlaceRequest } from './BetaPlaceRequest';
 import { useT } from '@/lib/i18n/client';
 import { passName, passNumber } from '@/lib/beta/pass-name';
 
@@ -184,7 +185,13 @@ export default function BetaGateView() {
   } else if (step === 'done') {
     body = <Granted onOpen={() => router.push('/chat')} />;
   } else if (asking && (stage === 'signedOut' || stage === 'join')) {
-    body = <BetaRequestForm wallet={status?.wallet} primaryClass={primary} quietClass={quiet} onBack={() => setAsking(false)} />;
+    body = (
+      <>
+        {/* Signed in: one-tap request for a place (POST /api/beta/cusdc/request); the e-mail form stays for everyone. */}
+        {stage === 'join' && <BetaPlaceRequest primaryClass={primary} />}
+        <BetaRequestForm wallet={status?.wallet} primaryClass={primary} quietClass={quiet} onBack={() => setAsking(false)} />
+      </>
+    );
   } else if (stage === 'signedOut') {
     body = (
       <Panel title={t("Connect your wallet")} text={t("The beta is tied to the Ethereum wallet you sign in with. Your invitation is not used until you unlock.")} headingRef={heading}>
