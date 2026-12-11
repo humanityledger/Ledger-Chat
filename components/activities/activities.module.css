@@ -111,11 +111,17 @@
 .auraDanger { --aura: var(--danger); }
 .auraViolet { --aura: var(--violet); }
 .auraNeutral { --aura: transparent; }
-/* A live call or a recording breathes: the aura swells and settles every 2.6 s. */
-.breathe { animation: breathe 2.6s ease-in-out infinite; }
+/* A live call or a recording breathes every 2.6 s: a wash of the aura colour inside the island
+   rises and settles. Only opacity changes, on its own layer; the aura shadow stays still, so
+   nothing is repainted per frame while the island morphs (it used to animate box-shadow, a full
+   repaint of a blurred shadow on every frame). */
+.breathe .sheen {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--aura) 26%, transparent), rgba(255, 255, 255, 0) 62%);
+  animation: breathe 2.6s ease-in-out infinite;
+}
 @keyframes breathe {
-  0%, 100% { box-shadow: var(--sh-island), 0 10px 28px -14px color-mix(in srgb, var(--aura) 45%, transparent), inset 0 0 0 0.5px var(--island-edge); }
-  50% { box-shadow: var(--sh-island), 0 12px 40px -8px color-mix(in srgb, var(--aura) 85%, transparent), inset 0 0 0 0.5px var(--island-edge); }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
 }
 .compact {
   display: flex;
@@ -491,7 +497,7 @@
 .spin { animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .spin, .breathe, .wavePulse .waveBar, .dotRinging::after, .avatarRinging::after { animation: none; }
+  .spin, .breathe .sheen, .wavePulse .waveBar, .dotRinging::after, .avatarRinging::after { animation: none; }
   .avatarRinging::after { opacity: 0; }
   .ringArc, .ringArcLive, .waveBar, .island { transition: none; }
 }

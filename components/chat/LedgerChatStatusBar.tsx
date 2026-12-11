@@ -209,7 +209,7 @@ export function LedgerChatStatusBar({ address, contacts }: LedgerChatStatusBarPr
                   <button
                     key={e}
                     onClick={() => setSelectedEmoji(e)}
-                    className={`text-[24px] w-10 h-10 flex items-center justify-center rounded-xl transition-all ${selectedEmoji === e ? 'bg-black scale-110 shadow-lg' : 'bg-black/5 hover:bg-black/10'}`}
+                    className={`text-[24px] w-10 h-10 flex items-center justify-center rounded-xl transition ${selectedEmoji === e ? 'bg-black scale-110 shadow-lg' : 'bg-black/5 hover:bg-black/10'}`}
                   >
                     {t(e)}
                   </button>

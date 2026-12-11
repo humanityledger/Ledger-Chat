@@ -105,8 +105,8 @@ describe('the site tree stays light', () => {
     const css = read(`${SITE}/site.module.css`);
     expect(css).toMatch(/prefers-reduced-motion: reduce/);
     for (const m of css.matchAll(/@keyframes [a-z-]+ \{([^@]*?)\}\s*\}/g)) {
-      // The hero's entrance also clears a short blur (hero-in), off with reduced motion.
-      for (const p of m[1].matchAll(/([a-z-]+)\s*:/g)) expect(['opacity', 'transform', 'filter']).toContain(p[1]);
+      // No blur either: the hero's entrance (hero-in) moves and fades only.
+      for (const p of m[1].matchAll(/([a-z-]+)\s*:/g)) expect(['opacity', 'transform']).toContain(p[1]);
     }
     expect(css).not.toMatch(/scroll-behavior:\s*smooth/);
   });

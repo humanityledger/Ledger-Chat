@@ -10376,7 +10376,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     <button
                       type="button"
                       onClick={() => { setShowCallSettings(false); endCall(); }}
-                      className="w-[calc(100%-24px)] mx-3 mt-3 py-3 bg-[#e5484d] hover:brightness-105 text-white text-[15px] font-medium rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+                      className="w-[calc(100%-24px)] mx-3 mt-3 py-3 bg-[#e5484d] hover:brightness-105 text-white text-[15px] font-medium rounded-2xl flex items-center justify-center gap-2 transition active:scale-[0.98]"
                     >
                       <PhoneOff size={17} strokeWidth={2} />{" "}{tr("End call")}
                     </button>
@@ -10900,7 +10900,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                <button type="button" onClick={() => setShowClearConfirm(false)} className="px-4 py-2.5 rounded-xl lg-recessed hover:bg-[#e4e7ec] text-[15px] font-medium text-[#15171c] transition-colors">
                  {tr("Cancel")}
                </button>
-               <button type="button" onClick={executeClearChat} className="px-4 py-2.5 rounded-xl bg-[#e5484d] hover:brightness-105 text-white text-[15px] font-medium transition-all">
+               <button type="button" onClick={executeClearChat} className="px-4 py-2.5 rounded-xl bg-[#e5484d] hover:brightness-105 text-white text-[15px] font-medium transition">
                  {tr("Clear chat")}
                </button>
              </div>

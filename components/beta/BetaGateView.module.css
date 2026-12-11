@@ -175,8 +175,8 @@ input:focus-visible + .check { outline: 2px solid var(--ink); outline-offset: 2p
 .grantedInner { width: 62px; height: 62px; border-radius: 999px; background: #fff; display: grid; place-items: center; }
 .successCheck { stroke-dasharray: 30; stroke-dashoffset: 30; animation: draw 0.45s 0.15s ease-out forwards; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
-.redirectBar { display: block; height: 100%; width: 0; background: var(--ink); animation: fill 2.4s linear forwards; }
-@keyframes fill { to { width: 100%; } }
+.redirectBar { display: block; height: 100%; width: 100%; background: var(--ink); transform-origin: 0 50%; scale: 0 1; animation: fill 2.4s linear forwards; }
+@keyframes fill { to { scale: 1 1; } }
 
 /* The request form (components/beta/BetaRequestForm.tsx). */
 .glassSoft { background: #fff; border: 1px solid var(--line-strong); }
@@ -188,6 +188,6 @@ input:focus-visible + .check { outline: 2px solid var(--ink); outline-offset: 2p
 @media (prefers-reduced-motion: reduce) {
   .step, .qStep, .successCheck, .redirectBar { animation: none; }
   .successCheck { stroke-dashoffset: 0; }
-  .redirectBar { width: 100%; }
+  .redirectBar { scale: 1 1; }
   .primary, .secondary, .codeInput, .chip { transition: none; }
 }
