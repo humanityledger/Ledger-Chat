@@ -13,10 +13,13 @@ can use the app. This replaces the document-free Level 2 of `docs/protocol/G8_ZK
    page then shows the verified identity card and an "Enter Ledger Chat" button.
 
 > **Temporary, until 31 December 2026 (`lib/access/ethereum-wallet.ts`).** `/connect` also offers "Enter with an
-> Ethereum wallet". The account signs in (EIP-4361) without ZKPassport and opens `/wallet`: its own private wallet
-> and nothing else, apart from `/fees`, which is public signed out too. It exists so that accounts made with a wallet before ZKPassport can reach their money. The
-> chat, the communities, the settings and every other protected page and API still need the ZKPassport pass, and the
-> cUSDC beta rules, caps, country rules and exits-only mode are the same. After the date it closes by itself.
+> Ethereum wallet". The account signs in (EIP-4361) without ZKPassport. It exists so that accounts made with a wallet
+> before ZKPassport can reach their money. Operator decision of 8 December 2026: until the same date, such an account
+> uses all of Ledger Chat (chat, communities, settings, a username) without the verified seal, because the middleware
+> does not ask for the ZKPassport pass while this access is open (`lib/personhood/config.ts`, `personhoodEnforced`).
+> The cUSDC beta rules, caps, country rules and exits-only mode are the same, and adding a device or linking a computer
+> still needs ZKPassport. After the date an unverified account is sent to the ZKPassport step and its @username can be
+> freed; the money stays in the person's Aztec account.
 
 `/connect` is the only sign-in page: a passkey account (create or sign in), or the phone link. Wallet
 sign-in is no longer offered; `/connect?wallet=1` still opens it for accounts made before ZKPassport,

@@ -41,6 +41,7 @@ export function paymentCardWords(state: PaymentCardState, isMe: boolean): { titl
     case 'confirmed': return { title: 'Payment confirmed', detail: 'Included by the network. The amount stays private.', tone: 'ok', pill: 'Confirmed' };
     case 'failed': return { title: 'Payment failed', detail: 'Nothing moved. You can try again.', tone: 'bad', pill: 'Failed' };
     case 'received': return { title: 'Payment received', detail: 'Your wallet found it. The amount stays private.', tone: 'ok', pill: 'Received' };
+    case 'included': return { title: 'Payment included', detail: 'The network included it. This token does not tell your wallet which payment a note came from: your balance and activity show what arrived.', tone: 'ok', pill: 'Included' };
     case 'awaiting':
       return state.walletOpen
         ? { title: 'Private payment', detail: 'Your wallet has not found it yet. It appears after a sync.', tone: 'wait', pill: 'Waiting' }
@@ -55,14 +56,29 @@ export const PaymentCard = React.memo(function PaymentCard({ raw, isMe }: { raw:
   const msg = useMemo(() => parsePaymentMessage(raw), [raw]);
   const wallet = useWallet();
   const [checking, setChecking] = useState(false);
+  // Receiver side (A-06): whether the node has the transaction in a block, asked once per card.
+  const [included, setIncluded] = useState(false);
 
   useEffect(() => {
     if (msg?.requestId) rememberPaidRequest(msg.requestId, msg.txHash, undefined, isMe ? 'me' : 'peer');
   }, [msg?.requestId, msg?.txHash, isMe]);
 
-  if (!msg) return null;
   const walletOpen = wallet?.phase === 'ready';
-  const state = paymentCardState(msg, { isMe, network: AZTEC_WALLET_CONFIG.network, walletOpen, activity: wallet?.activity ?? [] });
+  useEffect(() => {
+    if (!msg || isMe || !walletOpen || included) return;
+    let live = true;
+    getPrivateWallet().txIncluded(msg.txHash).then((yes) => { if (live && yes) setIncluded(true); }, () => undefined);
+    return () => { live = false; };
+  }, [msg, isMe, walletOpen, included]);
+
+  // E-401: the payer's Aztec address travels in the message; register it so this wallet finds the note.
+  useEffect(() => {
+    if (!msg?.sender || isMe || !walletOpen) return;
+    getPrivateWallet().ensureSender(msg.sender).catch(() => undefined);
+  }, [msg?.sender, isMe, walletOpen]);
+
+  if (!msg) return null;
+  const state = paymentCardState(msg, { isMe, network: AZTEC_WALLET_CONFIG.network, walletOpen, activity: wallet?.activity ?? [], included });
   const words = paymentCardWords(state, isMe);
   const amount = 'amount' in state && state.amount ? state.amount : undefined;
   const decimals = decimalsOf(msg.token.address);
@@ -75,6 +91,7 @@ export const PaymentCard = React.memo(function PaymentCard({ raw, isMe }: { raw:
     setChecking(true);
     try {
       await getPrivateWallet().refresh();
+      if (msg && (await getPrivateWallet().txIncluded(msg.txHash).catch(() => null))) setIncluded(true);
     } catch {
       /* the card keeps saying it is waiting */
     } finally {

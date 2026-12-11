@@ -25,12 +25,12 @@
  * bundle or the first page load.
  */
 
-import { AZTEC_WALLET_CONFIG, FAUCET_AMOUNT, assertNetworkAllowed, isWalletConfigured, networkLabel, tokenConfig, walletTypedData, type TokenKey } from './config';
+import { AZTEC_WALLET_CONFIG, FAUCET_AMOUNT, TOKEN_ORDER, assertNetworkAllowed, isWalletConfigured, networkLabel, tokenConfig, walletTypedData, type TokenKey } from './config';
 import { deriveAccountKeys, deriveFeeJuiceClaimSecrets, deriveOxideDepositSalts, type WalletTypedData } from './keys';
 import { isValidAztecAddress } from '../grumpkin';
 import { parseUnits } from './amounts';
 import { issueCap, recordedAdmin } from '../token-issuer';
-import { loadLocalActivity, mergeActivity, upsertActivity, type Activity, type ActivityKind } from './history';
+import { loadBalanceBaseline, loadLocalActivity, mergeActivity, pendingOutcome, saveBalanceBaseline, trackNoteReceipts, upsertActivity, type Activity, type ActivityKind } from './history';
 import { paymentReason, reportPayment } from './payment-report';
 import { assertFeeChoice, identifyNode } from '../fees';
 import { walletNodeRoute } from './node-choice';
@@ -171,6 +171,8 @@ interface Sdk {
   SponsoredFPCContract: any;
   TokenContract: any;
   EmbeddedWallet: any;
+  /** Optional so a build without the tx module still opens; reconcilePending then does nothing. */
+  TxHash?: any;
 }
 
 async function loadSdk(): Promise<Sdk> {
@@ -190,6 +192,7 @@ async function loadSdk(): Promise<Sdk> {
     import('@aztec-labs/aztec.js/messaging'),
     import('@aztec-labs/aztec.js/crypto'),
   ]);
+  const tx = await import('@aztec-labs/aztec.js/tx').catch(() => null);
   return {
     Fr: (fields as any).Fr,
     Fq: (fields as any).Fq,
@@ -207,6 +210,7 @@ async function loadSdk(): Promise<Sdk> {
     SponsoredFPCContract: (fpc as any).SponsoredFPCContract,
     TokenContract: (token as any).TokenContract,
     EmbeddedWallet: (wallets as any).EmbeddedWallet,
+    TxHash: (tx as any)?.TxHash,
   };
 }
 
@@ -244,7 +248,7 @@ export function decodePaymentRequest(raw: string): { address: string; token?: To
   const amount = params.get('amount') ?? undefined;
   return {
     address: m[1].toLowerCase(),
-    token: token && ['USDC', 'DAI', 'ETH'].includes(token) ? token : undefined,
+    token: token && (TOKEN_ORDER as readonly string[]).includes(token) ? token : undefined,
     amount: amount && /^\d+(\.\d+)?$/.test(amount) ? amount : undefined,
   };
 }
@@ -1548,7 +1552,56 @@ class PrivateWallet {
         publicUnits: BigInt(unwrap(pub)),
       });
     }
+    await this.reconcilePending().catch(() => undefined);
+    this.recordNoteReceipts(balances);
     this.set({ balances, activity: await this.loadActivity(), error: tokenIssues.length ? tokenIssuesMessage(tokenIssues) : undefined });
+  }
+
+  /**
+   * A-06: cUSDC (aztec-standards) emits no private event for the recipient, so an incoming payment
+   * reached the balance but never the activity list. trackNoteReceipts (history.ts) compares this
+   * read with the last one kept on this device and records a rise this device did not cause as one
+   * "receive" entry, labelled as detected from the balance (no sender and no transaction hash: the
+   * wallet does not know them). Its own operations, in-flight ones and sync gaps are handled there.
+   */
+  private recordNoteReceipts(balances: TokenBalance[]): void {
+    try {
+      const me = this.me.toString();
+      const { receipts, baseline } = trackNoteReceipts({
+        base: loadBalanceBaseline(me),
+        balances,
+        activity: loadLocalActivity(me),
+        emitsEvents: (key) => this.tokens.has(key) && emitsPrivateTransferEvents(this.dialectOf(key)),
+      });
+      for (const r of receipts) upsertActivity(me, r);
+      saveBalanceBaseline(me, baseline);
+    } catch {
+      // Receipt detection is a convenience: a failure here must never block the balance read.
+    }
+  }
+
+  /**
+   * A transaction sent but not confirmed within ten minutes stayed "Waiting for the network" for ever
+   * when its token emits no event to settle it (cUSDC). On every read, while nothing is being sent
+   * from this tab, ask the node: mined and executed becomes settled; mined but reverted, or dropped
+   * for more than DROP_GRACE_MS, becomes failed with the reason. A node that cannot answer changes nothing.
+   */
+  private async reconcilePending(): Promise<void> {
+    const TxHash = this.sdk?.TxHash;
+    if (!TxHash || !this.node || this.inflight > 0) return;
+    const me = this.me.toString();
+    const now = Date.now();
+    for (const a of loadLocalActivity(me)) {
+      if (a.status !== 'pending' || !a.txHash) continue;
+      let r: any;
+      try {
+        r = await this.node.getTxReceipt(TxHash.fromString(a.txHash));
+      } catch {
+        continue;
+      }
+      const next = pendingOutcome(r, now - (a.createdAt ?? now));
+      if (next) upsertActivity(me, { ...a, ...next });
+    }
   }
 
   private async loadActivity(): Promise<Activity[]> {
@@ -1599,6 +1652,22 @@ class PrivateWallet {
       }
     }
     return mergeActivity(local, fromEvents);
+  }
+
+  /**
+   * Whether the node has this transaction in a block that executed, or null when it cannot tell
+   * (wallet closed, no node, bad hash). Used by the receiver's payment card for tokens that emit no
+   * private event (A-06), so a payment that arrived is not shown as "not found yet" for ever.
+   */
+  async txIncluded(txHash: string): Promise<boolean | null> {
+    const TxHash = this.sdk?.TxHash;
+    if (!TxHash || !this.node || !/^0x[0-9a-fA-F]{64}$/.test(txHash ?? '')) return null;
+    try {
+      const r = await this.node.getTxReceipt(TxHash.fromString(txHash));
+      return pendingOutcome(r, 0)?.status === 'settled';
+    } catch {
+      return null;
+    }
   }
 
   /* --------------------------------------------------------------- actions */
@@ -1719,6 +1788,33 @@ class PrivateWallet {
       } catch { /* the next refresh tries again */ }
     }
     return added;
+  }
+
+  /**
+   * E-401: a payment message carries the payer's Aztec address (`sender`, lib/payments/payment-message.ts)
+   * so the recipient's wallet can find the note even when the chat never pinned that contact. It was
+   * parsed and then ignored. Registers it once per tab and queues one coalesced refresh; returns true
+   * when the address was new. Registering a sender only widens which incoming notes are looked for:
+   * it trusts nothing and pays nobody.
+   */
+  async ensureSender(aztecAddress: string): Promise<boolean> {
+    if (!this.wallet || !this.sdk || !this.me || !isAztecAddress(aztecAddress ?? '')) return false;
+    const a = aztecAddress.trim().toLowerCase();
+    if (a === this.me.toString().toLowerCase() || this.registeredPeers.has(a)) return false;
+    await this.wallet.registerSender(this.sdk.AztecAddress.fromStringUnsafe(a), `payer-${a.slice(2, 10)}`);
+    this.registeredPeers.add(a);
+    this.queueRefresh();
+    return true;
+  }
+
+  /** Many payment cards can register senders at once: one refresh for all of them. */
+  private refreshTimer: ReturnType<typeof setTimeout> | null = null;
+  private queueRefresh(delayMs = 1500): void {
+    if (this.refreshTimer) return;
+    this.refreshTimer = setTimeout(() => {
+      this.refreshTimer = null;
+      void this.refreshQuietly();
+    }, delayMs);
   }
 
   async addSender(aztecAddress: string) {

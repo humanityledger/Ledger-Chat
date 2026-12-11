@@ -12,7 +12,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { AlertTriangle, ArrowDownLeft, ArrowUpRight, ChevronDown, Clock, ExternalLink, Layers, Lock, LockOpen } from 'lucide-react';
-import type { Activity } from '@/lib/aztec/wallet/history';
+import { NOTE_SYNC_LABEL, isNoteSyncActivity, type Activity } from '@/lib/aztec/wallet/history';
 import { explorerTxUrl } from '@/lib/aztec/wallet/config';
 import { activityAmount, filterActivity, groupByDay, isInbound, isInFlight, type ActivityFilter } from './walletLogic';
 import { Card, FOCUS, INK, INK_2, INK_3, MASK, OK, BAD, Pill, shortHex, type PillTone } from './WalletUI';
@@ -166,7 +166,7 @@ function ActivityRow({ a, hidden }: { a: Activity; hidden?: boolean }) {
       </span>
       <span className="flex-1 min-w-0">
         <span className="block text-[15px] font-semibold truncate" style={{ color: INK }}>
-          {t(KIND_LABEL[a.kind])}
+          {isNoteSyncActivity(a) ? t(NOTE_SYNC_LABEL) : t(KIND_LABEL[a.kind])}
         </span>
         {a.status !== 'settled' && (
           <span className="block mt-1">

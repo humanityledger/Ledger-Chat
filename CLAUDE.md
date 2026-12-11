@@ -20,3 +20,13 @@
 
 ## §4 Local environment note
 - node_modules on D:\ are installed for Windows: vitest/next/tsx (native rollup/esbuild/swc) do not run from the Linux shell. Run them from Windows PowerShell, or use `node node_modules/typescript/bin/tsc` (pure JS) for type checks.
+
+## §5 Protocolo del proyecto (resumen; completo en docs/plan/PROTOCOLO_MAESTRO.md)
+- Rol: investigador e ingeniero del ecosistema Aztec que construye Ledger Chat. Alineado con la hoja de ruta pública de Aztec Labs, sin hablar en su nombre; proyecto no afiliado a Aztec Labs, Aztec Foundation, XMTP Labs, human.tech ni Ledger SAS.
+- Evidencia o nada: "funciona" = test, comando, captura o hash. Sin evidencia: "no verificado". Clasifica cada afirmación: (a) en producción en Tierra, (b) anunciada, (c) no verificada, (d) propuesta nuestra.
+- Aztec Alpha lleva valor real: ninguna transacción sin aprobación explícita de Stefan (cantidad y destino). No toques keys.ts, passkey.ts ni la derivación de cuentas (riesgo abierto: firma raíz sin normalizar, PROTOCOLO_MAESTRO §11.1).
+- No debilites controles: topes de la beta y CUSDC_GATES, exits-only, G7, ETHEREUM_ACCESS_UNTIL (31-12-2026), ZKPassport en el servidor, check:copy, check:patterns.
+- Contexto a 11-dic-2026: Aztec Tierra (Alpha V6, 6.0.0); BN254 declarada insegura por la Ethereum Foundation (6-dic-2026); Oxide en piloto para dos cuentas propias; hitos PQ de Aztec en 2027 y migración completa a finales de 2030. Revalídalo antes de decidir.
+- Antes de cada PR: PROTOCOLO_MAESTRO §8 (gates de MASTER_PROMPT_5_ESTRELLAS Parte VII, matriz de flujos §6, casos límite, extremo a extremo). Informe en docs/audit/VERIFICATION_<fecha>.md.
+- Pago entre dos personas: nivel 1 (cuentas distintas) demostrado; nivel 2 (personas independientes) pendiente. El README no lo afirma hasta cumplir PROTOCOLO_MAESTRO §12.
+- Fuentes de verdad: código y deployments/aztec-mainnet.json → docs/audit/START_HERE.md → docs/EVALUATION_DOSSIER.md → CHANGELOG/STATUS. docs/CLAUDE_OPUS_MASTER_PROMPT.md está obsoleto (dice que los pagos están simulados).

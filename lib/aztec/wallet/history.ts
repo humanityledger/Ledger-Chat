@@ -107,6 +107,139 @@ export function detectNoteReceipts(
   return out;
 }
 
+/**
+ * The private balances seen at the last read, kept on this device so a payment that arrived while
+ * the app was closed is still detected at the next open. `accounted` lists the ids of this
+ * device's own shields and test-token operations already subtracted once.
+ */
+export interface BalanceBaseline {
+  balances: Record<string, string>;
+  accounted: string[];
+  /**
+   * The private balance before a fall this device did not cause, per token, and when it was seen.
+   * A fall like that is the PXE still syncing after a reopen, or the same account spending on
+   * another device. While it lasts, a rise back up to it is a recovery, not money received.
+   */
+  floors?: Record<string, { units: string; at: number }>;
+}
+
+/** An unexplained fall older than this is taken as real (spent on another device). */
+export const FLOOR_TTL_MS = 30 * 60_000;
+
+const OWN_IN: ReadonlyArray<ActivityKind> = ['shield', 'faucet', 'issue'];
+const OWN_OUT: ReadonlyArray<ActivityKind> = ['send', 'unshield'];
+
+/**
+ * One balance read, start to finish: which rises are money received, and the baseline to keep.
+ * Pure, so every case is tested directly (test/unit/payments/receive-activity-and-scan.test.ts).
+ *
+ *  - This device's own operations explain changes: shields, test tokens and issues add to the
+ *    private balance; sends and unshields take from it. Each is applied once (its id goes into
+ *    `accounted`) and only once it has settled.
+ *  - A token with one of those operations still proving or pending is skipped and keeps its old
+ *    baseline, so a half-finished operation is never read as a payment.
+ *  - A fall nothing explains sets a floor; a later rise counts as received only above it. A floor
+ *    older than FLOOR_TTL_MS is dropped.
+ *  - The first read of a token only records it.
+ */
+export function trackNoteReceipts(input: {
+  base: BalanceBaseline | null;
+  balances: ReadonlyArray<{ key: TokenKey; privateUnits: bigint }>;
+  activity: ReadonlyArray<Activity>;
+  emitsEvents: (key: TokenKey) => boolean;
+  now?: number;
+}): { receipts: Activity[]; baseline: BalanceBaseline } {
+  const now = input.now ?? Date.now();
+  const base = input.base;
+  const balances: Record<string, string> = { ...(base?.balances ?? {}) };
+  const floors: Record<string, { units: string; at: number }> = {};
+  for (const [k, f] of Object.entries(base?.floors ?? {})) if (now - f.at < FLOOR_TTL_MS) floors[k] = f;
+  const accounted = new Set(base?.accounted ?? []);
+  const receipts: Activity[] = [];
+
+  for (const b of input.balances) {
+    const own = input.activity.filter((a) => a.token === b.key && (OWN_IN.includes(a.kind) || OWN_OUT.includes(a.kind)));
+    if (own.some((a) => a.status === 'proving' || a.status === 'pending')) continue; // keeps its old baseline
+    let explained = 0n;
+    for (const a of own) {
+      if (a.status !== 'settled' || accounted.has(a.id)) continue;
+      accounted.add(a.id);
+      const units = a.amount ? BigInt(a.amount) : 0n;
+      explained += OWN_IN.includes(a.kind) ? units : -units;
+    }
+    const cur = b.privateUnits;
+    const prevText = balances[b.key];
+    balances[b.key] = cur.toString();
+    if (prevText === undefined || input.emitsEvents(b.key)) continue;
+    const expectedNow = BigInt(prevText) + explained;
+    const floor = floors[b.key] ? BigInt(floors[b.key].units) + explained : undefined;
+    if (cur < expectedNow) {
+      // Nothing this device did explains the fall: remember the higher of the old floor and the expected balance.
+      const keep = floor !== undefined && floor > expectedNow ? floor : expectedNow;
+      floors[b.key] = { units: keep.toString(), at: floor !== undefined ? floors[b.key].at : now };
+      continue;
+    }
+    const from = floor !== undefined && floor > expectedNow ? floor : expectedNow;
+    if (floor !== undefined) {
+      if (cur >= floor) delete floors[b.key];
+      else floors[b.key] = { units: floor.toString(), at: floors[b.key].at };
+    }
+    const rise = cur - from;
+    if (rise > 0n) {
+      receipts.push({ id: `note-sync:${b.key}:${now}`, kind: 'receive', token: b.key, amount: rise.toString(), status: 'settled', createdAt: now });
+    }
+  }
+  return {
+    receipts,
+    baseline: { balances, accounted: [...accounted].slice(-MAX * 2), ...(Object.keys(floors).length ? { floors } : {}) },
+  };
+}
+
+const BASELINE_KEY = (aztecAddress: string) => `hl_aztec_balance_baseline_v1_${aztecAddress.toLowerCase()}`;
+
+export function loadBalanceBaseline(aztecAddress: string): BalanceBaseline | null {
+  try {
+    const raw = window.localStorage.getItem(BASELINE_KEY(aztecAddress));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as BalanceBaseline;
+    return parsed && parsed.balances && typeof parsed.balances === 'object' && Array.isArray(parsed.accounted) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveBalanceBaseline(aztecAddress: string, baseline: BalanceBaseline) {
+  try {
+    window.localStorage.setItem(BASELINE_KEY(aztecAddress), JSON.stringify({ ...baseline, accounted: baseline.accounted.slice(-MAX * 2) }));
+  } catch {
+    // Storage full or blocked: detection resumes from the next successful read.
+  }
+}
+
+/** A transaction the node reports dropped is shown as failed only after this long (another node may still hold it). */
+export const DROP_GRACE_MS = 30 * 60_000;
+
+/**
+ * What an entry still "Waiting for the network" becomes, given the node's receipt for it, or null
+ * to leave it as it is. `ageMs` is how long ago the entry was last updated.
+ */
+export function pendingOutcome(
+  receipt: { isMined?: () => boolean; isDropped?: () => boolean; hasExecutionSucceeded?: () => boolean; blockNumber?: unknown; error?: string } | null | undefined,
+  ageMs: number,
+): Partial<Activity> | null {
+  if (!receipt) return null;
+  if (receipt.isMined?.()) {
+    if (receipt.hasExecutionSucceeded?.() !== false) {
+      return { status: 'settled', blockNumber: Number(receipt.blockNumber ?? 0) || undefined, error: undefined };
+    }
+    return { status: 'failed', error: 'The network included this transaction but it reverted. Check your balance before trying again.' };
+  }
+  if (receipt.isDropped?.() && ageMs > DROP_GRACE_MS) {
+    return { status: 'failed', error: 'The network dropped this transaction. Check your balance; if it did not change, you can send it again.' };
+  }
+  return null;
+}
+
 /** The label the activity list shows for an entry made by detectNoteReceipts. */
 export const NOTE_SYNC_LABEL = 'Received (detected from your private balance)';
 export function isNoteSyncActivity(a: Pick<Activity, 'id'>): boolean {
