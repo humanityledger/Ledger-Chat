@@ -447,7 +447,8 @@ const RETIRED_PAGES: Record<string, string> = {
   'zero-knowledge': '/docs/zero-knowledge', whitepaper: '/docs/whitepaper', blog: '/docs/blog', changelog: '/docs/changelog',
   company: '/docs/about', contact: '/docs/contact', support: '/docs/contact',
   developers: '/docs/developers', developer: '/docs/developers', 'api-docs': '/docs/developers',
-  faq: '/docs/overview', 'how-it-works': '/docs/overview',
+  // how-it-works is served again since 11 Dec 2026 (app/how-it-works): the landing's explanations.
+  faq: '/docs/overview',
 };
 
 /** Where a retired page path should go, or null when the path is still served. */

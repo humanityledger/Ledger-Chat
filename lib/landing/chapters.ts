@@ -17,7 +17,7 @@ const REPO = EXTERNAL_LINKS.github.repo;
 
 export const NAV = [
   { href: '#features', label: 'Features' },
-  { href: '#how', label: 'How it works' },
+  { href: '/how-it-works', label: 'How it works' },
   { href: '/security', label: 'Security' },
   { href: '/trust', label: 'Trust' },
   { href: '/docs/overview', label: 'Docs' },
@@ -31,7 +31,7 @@ export const HERO = {
   title: 'Speak freely. Pay privately.',
   line: 'Message, call and send money in the same conversation. Ledger Chat encrypts on your device, so only the people you talk to can read what you write or see what you pay.',
   primary: { label: 'Open Ledger Chat', href: '/chat' },
-  secondary: { label: 'How it works', href: '#how' },
+  secondary: { label: 'How it works', href: '/how-it-works' },
   points: ['No phone number', 'End-to-end encrypted messages', 'Works on every device'],
 } as const;
 
