@@ -103,6 +103,12 @@ export function HistoryBackupSheet({ onClose, account }: { onClose: () => void; 
         <button type="button" className={SECONDARY} onClick={onClose}>{t("Cancel")}</button>
       </div>
       <p className="mt-4 text-[12.5px] leading-relaxed text-[#5b606b]">{t("Keys and sessions are never in the file. Restoring adds messages; it never deletes any.")}</p>
+      {/* GDPR art. 20: what the server holds about this account (GET /api/user/export, signed session). */}
+      <div className="mt-5 border-t border-[#eef0f3] pt-4" data-testid="server-data-export">
+        <p className="text-[14px] font-semibold text-[#15171c]">{t("What our server holds about you")}</p>
+        <p className="mt-1 text-[12.5px] leading-relaxed text-[#5b606b]">{t("Your profile, community memberships, public community posts and contact list, as a JSON file. Private messages are not on our server.")}</p>
+        <a href="/api/user/export" download className={`${SECONDARY} mt-3 flex items-center justify-center`}>{t("Download my server data")}</a>
+      </div>
     </div>
   );
 }
