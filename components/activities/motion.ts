@@ -32,9 +32,11 @@ export function useMotionPreset(): MotionPreset {
         morph: SPRING_MORPH,
         throw: SPRING_THROW,
         appear: {
-          initial: { opacity: 0, scale: 0.9, filter: 'blur(4px)' },
-          animate: { opacity: 1, scale: 1, filter: 'blur(0px)' },
-          exit: { opacity: 0, scale: 0.92, filter: 'blur(4px)' },
+          // Opacity and scale only: both run on the compositor. An animated blur filter repainted the
+          // capsule on every frame of the spring and dropped frames on phones (11 Dec 2026).
+          initial: { opacity: 0, scale: 0.9 },
+          animate: { opacity: 1, scale: 1 },
+          exit: { opacity: 0, scale: 0.92 },
           transition: SPRING_MORPH,
         },
       };

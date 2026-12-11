@@ -347,10 +347,21 @@
 }
 .titleWrap { white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
 .subtitleWrap { overflow-wrap: anywhere; line-height: 1.4; }
-.avatarRinging { animation: avatarRing 1.4s cubic-bezier(0.2, 0.7, 0.3, 1) infinite; }
+/* The ring of an incoming call: a disc behind the avatar that grows and fades. Transform and opacity
+   only, so it stays on the compositor for the whole ring (it animated box-shadow, a repaint every frame). */
+.avatarRinging { position: relative; isolation: isolate; }
+.avatarRinging::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.55);
+  animation: avatarRing 1.4s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+}
 @keyframes avatarRing {
-  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
-  100% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.55); opacity: 0; }
 }
 
 /* The stack: every live activity, one row each. */
@@ -480,7 +491,8 @@
 .spin { animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .spin, .breathe, .wavePulse .waveBar, .dotRinging::after, .avatarRinging { animation: none; }
+  .spin, .breathe, .wavePulse .waveBar, .dotRinging::after, .avatarRinging::after { animation: none; }
+  .avatarRinging::after { opacity: 0; }
   .ringArc, .ringArcLive, .waveBar, .island { transition: none; }
 }
 
