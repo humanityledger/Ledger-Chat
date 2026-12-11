@@ -18,7 +18,7 @@ type GateState = 'INTRO' | 'AUTH' | 'APP';
 // visitors since #242) and the informational pages were missing (23/11/2026).
 const PUBLIC_PAGES = [
     '/', '/connect', '/terms', '/privacy', '/chat', '/studio', '/docs',
-    '/beta', '/alpha', '/u', '/status', '/protocol', '/record', '/brief', '/security', '/trust', '/legal', '/dashboard',
+    '/beta', '/alpha', '/u', '/status', '/protocol', '/record', '/brief', '/security', '/trust', '/how-it-works', '/legal', '/dashboard',
     // Opened in a wallet app's own browser, where nobody is signed in (middleware.ts, 3 Dec 2026).
     '/fees',
     // Not public: middleware.ts asks for a session. The page reads the account from that session itself.

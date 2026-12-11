@@ -32,6 +32,16 @@ import s from './site.module.css';
 import m from './immersive.module.css';
 import { getT } from '@/lib/i18n/server';
 
+/** Questions shown on the brief landing; the rest are on /how-it-works. */
+const BRIEF_QUESTIONS = 5;
+
+/** The three doors from the brief landing to the details. */
+const BRIEF_DOORS = [
+  { title: 'How it works', text: 'Encryption, the private payment and what each party sees, in plain words.', cta: 'See how it works', href: '/how-it-works' },
+  { title: 'Security', text: 'The threat model, the limits we know of and how to report a problem.', cta: 'Read the security page', href: '/security' },
+  { title: 'Open source', text: 'The code, the tests and the evidence for every claim are public.', cta: 'Open the code', href: 'https://github.com/humanityledger/humanity-ledger' },
+] as const;
+
 const Info = () => (
   <svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M8 7v4M8 5h.01" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
 );
@@ -57,7 +67,14 @@ function Section({ id, tone, children }: { id: string; tone?: 'wash' | 'ink'; ch
   );
 }
 
-export async function SiteLanding() {
+/**
+ * `brief` (ledgerchat.org, 11 Dec 2026): what Ledger Chat is in one screen and a few short rows, as
+ * Rainbow does it: hero, the phone, the features, sign-up, a three-card door to the details, five
+ * questions, the closing. `deep` (/how-it-works): every explanation that was on the landing before,
+ * unchanged, with all the questions. Same components, same copy, same claims.
+ */
+export async function SiteLanding({ part = 'brief' }: { part?: 'brief' | 'deep' } = {}) {
+  const brief = part === 'brief';
   const __t = await getT();
   // Every text of the page in the reader's language, including what is printed without t() and
   // what the client islands receive as props (lib/i18n/deep.ts).
@@ -78,6 +95,7 @@ export async function SiteLanding() {
       <Bn254Banner t={__t} />
 
       <main id="main">
+        {brief ? (<>
         {/* Hero */}
         <section className={s.hero} aria-labelledby="hero-title">
           <div className={s.wrap}>
@@ -190,6 +208,29 @@ export async function SiteLanding() {
           <p className={s.honest}><Info />{K.IDENTITY.limit}</p>
         </Section>
 
+        {/* The door to the details: three short cards (brief only). */}
+        <Section id="inside" tone="wash">
+          <Head id="inside" eyebrow={__t("Inside Ledger Chat")} title={__t("Private by design, open to check")} center />
+          <ul className={s.why} style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            {BRIEF_DOORS.map((d) => (
+              <li key={d.href} className={s.whyCard}>
+                <h3>{__t(d.title)}</h3>
+                <p>{__t(d.text)}</p>
+                <a className={s.textLink} href={d.href}>{__t(d.cta)}<Arrow /></a>
+              </li>
+            ))}
+          </ul>
+        </Section>
+        </>) : (
+          <section className={s.hero} aria-labelledby="hero-title">
+            <div className={s.wrap}>
+              <h1 className={s.h1} id="hero-title">{__t("How Ledger Chat works")}</h1>
+              <p className={s.lede}>{__t("Everything behind the conversation: what is encrypted, what is proved on your device, what our server can see, and how to check it yourself.")}</p>
+            </div>
+          </section>
+        )}
+
+        {!brief && (<>
         {/* Why */}
         <Section id="why" tone="wash">
           <Head id="why" title={__t(K.WHY.title)} body={__t(K.WHY.body)} center />
@@ -390,17 +431,22 @@ export async function SiteLanding() {
           </p>
         </Section>
 
+        </>)}
+
         {/* Questions */}
         <Section id="questions">
           <Head id="questions" title={__t("Questions")} center />
           <div className={s.faq}>
-            {K.FAQ.map((f) => (
+            {(brief ? K.FAQ.slice(0, BRIEF_QUESTIONS) : K.FAQ).map((f) => (
               <details key={f.q} className={s.faqItem}>
                 <summary>{f.q}</summary>
                 <p>{f.a}</p>
               </details>
             ))}
           </div>
+          {brief && K.FAQ.length > BRIEF_QUESTIONS ? (
+            <p className={s.ecoFoot}><a className={s.textLink} href="/how-it-works#questions">{__t("All questions")}<Arrow /></a></p>
+          ) : null}
         </Section>
 
         {/* Every screen */}
