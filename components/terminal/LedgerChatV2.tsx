@@ -101,6 +101,7 @@ const LedgerSettingsFull = dynamic(() => import('@/components/chat/LedgerSetting
 const LedgerChatProfile = dynamic(() => import('@/components/chat/LedgerChatProfile').then(m => m.LedgerChatProfile), { ssr: false });
 const LedgerChatVaultManager = dynamic(() => import('@/components/chat/LedgerChatVaultManager').then(m => m.LedgerChatVaultManager), { ssr: false });
 const ProfileSharePanel = dynamic(() => import('@/components/chat/profile/ProfileShare').then(m => m.ProfileSharePanel), { ssr: false });
+const WalletAddressPanel = dynamic(() => import('@/components/chat/profile/ProfileShare').then(m => m.WalletAddressPanel), { ssr: false });
 const UsernameEditor = dynamic(() => import('@/components/chat/profile/ProfileShare').then(m => m.UsernameEditor), { ssr: false });
 const LedgerChatUserSearch = dynamic(() => import('@/components/chat/LedgerChatUserSearch').then(m => m.LedgerChatUserSearch), { ssr: false });
 const ContactRequestsPanel = dynamic(() => import('@/components/chat/ContactRequestsPanel').then(m => m.ContactRequestsPanel), { ssr: false });
@@ -10486,34 +10487,38 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
       {(showMyQR && isMounted && typeof document !== 'undefined')
         ? createPortal(
-        <div className="fixed inset-0 z-[200000] lg-canvas flex flex-col items-center justify-center p-6 animate-in fade-in duration-200">
-           <div className="w-full max-w-sm">
-               <div className="flex justify-between items-center mb-6">
-                   <h3 className="text-[19px] font-semibold tracking-[-0.015em] text-[#15171c]">{myCodeView === 'username' ? tr("Username") : tr("Share")}</h3>
-                   <button type="button" onClick={() => { setShowMyQR(false); setMyCodeView('share'); }} aria-label={tr("Close")} className="icon-btn w-10 h-10 flex items-center justify-center hover:bg-[#eff1f4] rounded-full transition-colors text-[#15171c]">
+        // Share (12 Dec 2026): top-aligned and scrollable on phones, centred on wider screens; the
+        // choice between the username code and the wallet address is a segmented control at the top.
+        <div role="dialog" aria-modal="true" aria-labelledby="share-title" className="fixed inset-0 z-[200000] lg-canvas overflow-y-auto overscroll-contain animate-in fade-in duration-200">
+           <div className="min-h-full w-full max-w-[360px] mx-auto flex flex-col justify-start sm:justify-center px-5 pt-[max(16px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))]">
+               <div className="flex justify-between items-center h-12 mb-3">
+                   <h3 id="share-title" className="text-[20px] font-semibold tracking-[-0.015em] text-[#15171c]">{myCodeView === 'username' ? tr("Username") : tr("Share")}</h3>
+                   <button type="button" onClick={() => { setShowMyQR(false); setMyCodeView('share'); }} aria-label={tr("Close")} className="icon-btn w-10 h-10 -mr-2 flex items-center justify-center hover:bg-[#eff1f4] rounded-full transition-colors text-[#15171c]">
                      <X size={18} strokeWidth={1.9} />
                    </button>
                </div>
+               {myCodeView !== 'username' && (
+                 <div role="tablist" aria-label={tr("Share")} className="mb-5 grid grid-cols-2 p-1 rounded-xl bg-[#eef0f3]">
+                   {([['share', tr("Username code")], ['address', tr("Wallet address")]] as const).map(([view, label]) => (
+                     <button
+                       key={view}
+                       type="button"
+                       role="tab"
+                       aria-selected={myCodeView === view}
+                       onClick={() => setMyCodeView(view)}
+                       className={`h-9 rounded-[10px] text-[13.5px] font-semibold transition-colors ${myCodeView === view ? 'bg-white text-[#15171c] shadow-[0_1px_2px_rgba(16,24,40,0.08)]' : 'text-[#5b606b] hover:text-[#15171c]'}`}
+                     >
+                       {label}
+                     </button>
+                   ))}
+                 </div>
+               )}
                {myCodeView === 'username' ? (
                  <UsernameEditor onDone={() => setMyCodeView('share')} />
                ) : myCodeView === 'address' ? (
-                 <QrScanner
-                   mode="project"
-                   projectValue={address}
-                   projectTitle={chatName || "Your wallet address"}
-                   projectDescription="This code shows your wallet address. Your username code below does not."
-                 />
+                 <WalletAddressPanel address={(address || '').toLowerCase()} />
                ) : (
                  <ProfileSharePanel address={(address || '').toLowerCase()} onEditUsername={() => setMyCodeView('username')} />
-               )}
-               {myCodeView !== 'username' && (
-                 <button
-                   type="button"
-                   onClick={() => setMyCodeView(v => (v === 'address' ? 'share' : 'address'))}
-                   className="icon-btn mt-4 mx-auto block h-10 px-4 rounded-full text-[14px] font-semibold text-[#15171c] hover:bg-[#eff1f4]"
-                 >
-                   {myCodeView === 'address' ? tr("Show my username code") : tr("Show my wallet address instead")}
-                 </button>
                )}
            </div>
         </div>,

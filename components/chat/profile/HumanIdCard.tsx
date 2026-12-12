@@ -1,75 +1,73 @@
 'use client';
 
 /**
- * HumanIdCard: your QR code or link as a human identifier (Settings → QR code or link).
- * The card takes the colour you chose; the code inside stays dark on white so it always scans.
- * A gentle tilt and a holographic sheen follow the pointer; both stop with "reduce motion".
+ * HumanIdCard: your QR code as a business-grade credential (Settings → QR code or link, and the
+ * Share screen in the chat). Redesigned 12 Dec 2026: a white card with a hairline border, the
+ * brand and what the code is at the top, the code in its own frame, the @username (with the gold
+ * tick when verified) and a footer. The colour you choose is the accent band at the top; the code
+ * itself always stays dark on white so it scans everywhere.
+ *
+ * The card prints nothing of the wallet address unless it is the wallet address card: the
+ * username code exists precisely so the address stays private (it used to print 4+4 characters
+ * of the address in the footer).
  */
-import React, { useCallback, useRef } from 'react';
+import React from 'react';
 import { Copy } from 'lucide-react';
 import { BrandedQr } from './BrandedQr';
-import { VerifiedName } from '@/components/personhood/GoldTick';
+import { GoldTickFor, VerifiedName } from '@/components/personhood/GoldTick';
 import { t as tr } from '@/lib/i18n/client';
 import s from './HumanIdCard.module.css';
 
-export function HumanIdCard({ address, link, handle, card, text, onCopyHandle }: {
+export function HumanIdCard({ address, link, handle, card, kind = 'username', onCopyHandle }: {
   address: string;
+  /** What the code encodes: the profile link, or the wallet address on the address card. */
   link: string;
+  /** The @username without "@", or the shortened address on the address card. */
   handle: string;
-  /** Card colour and text colour from QR_COLORS (lib/chat/usernames.ts). */
+  /** Accent colour from QR_COLORS (lib/chat/usernames.ts): the band at the top. */
   card: string;
-  text: string;
+  /** Text colour on the accent; kept for the saved image and the colour picker. */
+  text?: string;
+  kind?: 'username' | 'address';
   onCopyHandle: () => void;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const light = text.toLowerCase() !== '#ffffff';
-
-  const move = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    const el = ref.current;
-    if (!el || (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)) return;
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width;
-    const y = (e.clientY - r.top) / r.height;
-    el.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
-    el.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
-    el.style.setProperty('--ry', `${((x - 0.5) * 10).toFixed(2)}deg`);
-    el.style.setProperty('--rx', `${((0.5 - y) * 8).toFixed(2)}deg`);
-  }, []);
-
-  const leave = useCallback(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.setProperty('--rx', '0deg');
-    el.style.setProperty('--ry', '0deg');
-    el.style.setProperty('--mx', '50%');
-    el.style.setProperty('--my', '30%');
-  }, []);
-
+  const isAddress = kind === 'address';
+  const shown = isAddress ? handle : `@${handle}`;
   return (
-    <div className={`${s.stage} ${light ? s.light : ''}`}>
-      <div ref={ref} className={s.card} style={{ background: card, color: text }} onPointerMove={move} onPointerLeave={leave}>
-        <div className={s.top}>
-          <span className={s.eyebrow}>{tr('Ledger Chat · Human ID')}</span>
+    <figure className={s.card} style={{ '--accent': card } as React.CSSProperties} data-kind={kind}>
+      <div className={s.band} aria-hidden="true" />
+      <div className={s.head}>
+        <span className={s.brand}>
           <span className={s.mark} aria-hidden="true" />
-        </div>
-        <div className={s.frame}>
-          <div className={s.qr}>
-            <BrandedQr value={link} title={tr('QR code for @{handle}', { handle })} />
-          </div>
-        </div>
-        <div className={s.identity}>
-          <VerifiedName address={address} fallback="" tickSize={15} className={s.name} />
-          <button type="button" onClick={onCopyHandle} className={s.handle} aria-label={tr('Copy username @{handle}', { handle })}>
-            <Copy size={15} strokeWidth={2} aria-hidden="true" />
-            <span className={s.handleText}>@{handle}</span>
-          </button>
-        </div>
-        <div className={s.micro} aria-hidden="true">
-          <span className={s.chip} />
-          <span>ledgerchat.org</span>
-          <span>{address ? `${address.slice(2, 6)}·${address.slice(-4)}` : ''}</span>
-        </div>
+          Ledger Chat
+        </span>
+        <span className={s.label}>{isAddress ? tr('Wallet address') : tr('Personal code')}</span>
       </div>
-    </div>
+
+      <div className={s.qr}>
+        <BrandedQr value={link} title={isAddress ? tr('Wallet address') : tr('QR code for @{handle}', { handle })} />
+      </div>
+
+      <figcaption className={s.identity}>
+        <span className={s.handleRow}>
+          <span className={`${s.handle} ${isAddress ? s.mono : ''}`}>{shown}</span>
+          <GoldTickFor address={address} size={17} />
+          <button
+            type="button"
+            onClick={onCopyHandle}
+            className={s.copy}
+            aria-label={isAddress ? tr('Copy wallet address') : tr('Copy username @{handle}', { handle })}
+          >
+            <Copy size={15} strokeWidth={1.9} aria-hidden="true" />
+          </button>
+        </span>
+        <VerifiedName address={address} fallback="" tickSize={0} className={s.name} />
+      </figcaption>
+
+      <div className={s.foot}>
+        <span>ledgerchat.org</span>
+        <span>{isAddress ? tr('Ethereum wallet') : tr('Scan to start a chat')}</span>
+      </div>
+    </figure>
   );
 }
