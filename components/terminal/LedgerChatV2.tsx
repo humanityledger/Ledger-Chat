@@ -1,7 +1,7 @@
 "use client";
 import { WalletGlyph } from '@/components/chat/WalletGlyph';
 import { RowLock, RowTicks } from '@/components/chat/ChatRowMeta';
-import { BUSY_HEARTBEAT_MS, BUSY_TTL_MS, CALL_TABS_CHANNEL, busyElsewhere, isAnswerDial, readCallTabsMessage, ringMayPlay, stopsRingHere } from '@/lib/calls/ring-guard';
+import { BUSY_HEARTBEAT_MS, BUSY_TTL_MS, CALL_TABS_CHANNEL, busyElsewhere, fromCalledPeer, isAnswerDial, readCallTabsMessage, ringMayPlay, stopsRingHere } from '@/lib/calls/ring-guard';
 import { BellIcon, CallsIcon, ChatsIcon, CommunitiesIcon, ContactsIcon, PaymentsIcon, PlusIcon, SettingsIcon, StatusIcon } from '@/components/chat/icons/LedgerIcons';
 import { pinLockEnabled } from '@/lib/auth/pin-lock';
 import { walletAddressFromQr } from '@/lib/chat/wallet-qr';
@@ -3039,8 +3039,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         } else if (
           (callStateRef.current === 'calling' || callStateRef.current === 'connecting')
           && localStreamRef.current
+          && fromCalledPeer(connection.peer, remotePeerIdRef.current || (callPeerAddrRef.current ? derivePeerId(callPeerAddrRef.current) : ''))
         ) {
-          // Caller gets a reverse-dial from receiver — answer immediately
+          // A dial from the person we are calling (or, on the answering side, the caller whose offer we
+          // answered), and only from them — answer immediately.
           connection.answer(localStreamRef.current!, CALL_SDP);
           setActiveConnection(connection);
           setCallState('active');
