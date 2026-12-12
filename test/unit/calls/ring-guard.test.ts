@@ -1,6 +1,6 @@
 /** 20 Nov 2026: a ring that went on after the call was answered, and rang again during the call. */
 import fs from 'node:fs';
-import { busyElsewhere, isAnswerDial, readCallTabsMessage, ringMayPlay, stopsRingHere } from '@/lib/calls/ring-guard';
+import { busyElsewhere, fromCalledPeer, isAnswerDial, readCallTabsMessage, ringMayPlay, stopsRingHere } from '@/lib/calls/ring-guard';
 
 const A = '0x' + '1'.repeat(40);
 const B = '0x' + '2'.repeat(40);
@@ -56,5 +56,23 @@ describe('wiring in the chat', () => {
     const start = v2.slice(v2.indexOf('const startRingtone = useCallback'), v2.indexOf('const playRing = () =>'));
     expect(start).toMatch(/clearInterval\(ringtoneRef\.current\)/);
     expect(start).toMatch(/ringtoneCtxRef\.current\.close\(\)/);
+  });
+});
+
+describe('while calling, only the person called is answered (12 Dec 2026)', () => {
+  const called = 'hl-1111111111111111';
+  it('accepts the called peer and its re-registered id', () => {
+    expect(fromCalledPeer(called, called)).toBe(true);
+    expect(fromCalledPeer(`${called}-r2`, called)).toBe(true);
+  });
+  it('refuses anyone else, a look-alike id, or a call with no one being called', () => {
+    expect(fromCalledPeer('hl-2222222222222222', called)).toBe(false);
+    expect(fromCalledPeer(`${called}x`, called)).toBe(false);
+    expect(fromCalledPeer(called, '')).toBe(false);
+    expect(fromCalledPeer(undefined, called)).toBe(false);
+  });
+  it('the chat checks it before answering a dial while calling or connecting', () => {
+    const chat = fs.readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');
+    expect(chat).toMatch(/&& localStreamRef\.current\s+&& fromCalledPeer\(connection\.peer, remotePeerIdRef\.current \|\| \(callPeerAddrRef\.current \? derivePeerId\(callPeerAddrRef\.current\) : ''\)\)\s+\) \{/);
   });
 });

@@ -49,6 +49,18 @@ export function isAnswerDial(meta: unknown): boolean {
   return !!meta && (meta as { kind?: unknown }).kind === 'answer';
 }
 
+/**
+ * Whether an incoming PeerJS connection comes from the person we are calling (12 Dec 2026).
+ * Peer ids are derived from the account address; after a re-registration PeerJS adds a suffix
+ * ("<id>-r<n>"). While we are calling, only that person's dial may be answered: any other dial
+ * used to be answered too, which connected our microphone and camera to whoever called us at
+ * that moment while the screen still showed the person we had called.
+ */
+export function fromCalledPeer(fromId: unknown, calledId: string | null | undefined): boolean {
+  if (typeof fromId !== 'string' || !fromId || !calledId) return false;
+  return fromId === calledId || fromId.startsWith(`${calledId}-r`);
+}
+
 /** Whether another window of this browser is in a call with `peer` right now. */
 export function busyElsewhere(busy: Map<string, number>, peer: string | null | undefined, now = Date.now()): boolean {
   const p = lc(peer);
