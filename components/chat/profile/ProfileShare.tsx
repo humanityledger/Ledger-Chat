@@ -7,7 +7,8 @@
  *   ProfileHeaderCard   the card at the top of Settings: photo, name, @username, QR button
  *   ProfilePanel        Settings → Profile: name, username (copy, change, delete), QR code or link
  *   UsernameEditor      choose or change the username; a name someone else holds cannot be saved
- *   ProfileSharePanel   the QR code on a coloured card, Save as image, Color, the link, Reset
+ *   ProfileSharePanel   the QR code as a credential card: Share, Copy link, Save image, Color, the link, Reset
+ *   WalletAddressPanel  the wallet address as the same card
  *
  * Usernames and links: lib/chat/usernames.ts, /api/chat/username. The QR code encodes the
  * profile link (a random token), never the wallet address or the username.
@@ -17,7 +18,7 @@ import { toast } from 'sonner';
 import { loadQrLogo } from './BrandedQr';
 import { HumanIdCard } from './HumanIdCard';
 import { drawBrandedQr } from '@/lib/chat/brandedQr';
-import { AtSign, Check, ChevronRight, Copy, Download, LoaderCircle, MoreHorizontal, Palette, Pencil, QrCode, Trash2, User } from 'lucide-react';
+import { AtSign, Check, ChevronRight, Copy, Download, Info, Link2, LoaderCircle, MoreHorizontal, Palette, Pencil, QrCode, RotateCcw, Share2, Trash2, User } from 'lucide-react';
 import { PeerAvatar } from '@/components/chat/ui/kit';
 import { QR_COLORS, USERNAME_MAX, USERNAME_PROBLEM_TEXT, canonicalUsername, qrColor, usernameProblem, type QrColorId } from '@/lib/chat/usernames';
 import { UsernameError, useUsername, usernameAvailable } from '@/lib/chat/useUsername';
@@ -415,11 +416,20 @@ export function UsernameEditor({ onDone }: { onDone: () => void }) {
 
 const colorKey = (a: string) => `hl.qr.color.${a.toLowerCase()}`;
 
-/** The coloured card as a PNG, drawn on a canvas: the same layout as on screen. */
+/** Keeps the start and the end of a long link on one line: ledgerchat.org/u#PlSLqZ…lXnKeQ */
+function middleTruncate(link: string): string {
+  const bare = link.replace(/^https?:\/\//, '');
+  const cut = bare.indexOf('#');
+  const token = cut < 0 ? '' : bare.slice(cut + 1);
+  if (token.length <= 12) return bare;
+  return `${bare.slice(0, cut + 1)}${token.slice(0, 6)}…${token.slice(-6)}`;
+}
+
+/** The card as a PNG, drawn on a canvas in the same corporate layout as on screen. */
 async function qrCardPng(link: string, handle: string, colorId: QrColorId): Promise<Blob> {
   const logo = await loadQrLogo();
   const c = qrColor(colorId);
-  const W = 1080, H = 1260, pad = 120, qrBox = W - pad * 2;
+  const W = 1080, H = 1400, side = 72, qrBox = W - side * 2 - 48;
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -433,19 +443,74 @@ async function qrCardPng(link: string, handle: string, colorId: QrColorId): Prom
     ctx.arcTo(x, y, x + w, y, r);
     ctx.closePath();
   };
-  ctx.fillStyle = c.card;
+  const font = (weight: number, px: number) => `${weight} ${px}px Inter, "Segoe UI", system-ui, sans-serif`;
+  // Surface and hairline.
+  ctx.fillStyle = '#FFFFFF';
   round(0, 0, W, H, 72);
   ctx.fill();
-  drawBrandedQr(ctx, link, pad, pad, qrBox, logo, 48);
-  ctx.fillStyle = c.text;
-  ctx.font = '600 56px Inter, "Segoe UI", system-ui, sans-serif';
+  ctx.save();
+  round(0, 0, W, H, 72);
+  ctx.clip();
+  ctx.fillStyle = c.card;
+  ctx.fillRect(0, 0, W, 18);
+  ctx.restore();
+  ctx.strokeStyle = '#E4E7EC';
+  ctx.lineWidth = 3;
+  round(1.5, 1.5, W - 3, H - 3, 71);
+  ctx.stroke();
+  // Header: brand on the left, what the code is on the right.
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = INK;
+  ctx.font = font(600, 40);
+  ctx.textAlign = 'left';
+  ctx.fillText('Ledger Chat', side, 104);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = INK_2;
+  ctx.font = font(600, 30);
+  ctx.fillText(tr('Personal code').toUpperCase(), W - side, 104);
+  // The code in its frame.
+  const qy = 168;
+  ctx.strokeStyle = '#EEF0F3';
+  ctx.lineWidth = 3;
+  round(side, qy, W - side * 2, qrBox + 48, 44);
+  ctx.stroke();
+  drawBrandedQr(ctx, link, side + 24, qy + 24, qrBox, logo, 28);
+  // Identity and footer.
   ctx.textAlign = 'center';
-  ctx.fillText(`@${handle}`, W / 2, pad + qrBox + 116);
-  ctx.font = '500 34px Inter, "Segoe UI", system-ui, sans-serif';
-  ctx.globalAlpha = 0.78;
-  ctx.fillText('Ledger Chat', W / 2, pad + qrBox + 172);
-  ctx.globalAlpha = 1;
+  ctx.fillStyle = INK;
+  ctx.font = font(650, 60);
+  ctx.fillText(`@${handle}`, W / 2, qy + qrBox + 48 + 92);
+  ctx.strokeStyle = '#F0F1F4';
+  ctx.beginPath();
+  ctx.moveTo(0, H - 120);
+  ctx.lineTo(W, H - 120);
+  ctx.stroke();
+  ctx.font = font(600, 32);
+  ctx.fillStyle = INK_2;
+  ctx.textAlign = 'left';
+  ctx.fillText('ledgerchat.org', side, H - 60);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = INK_3;
+  ctx.font = font(500, 32);
+  ctx.fillText(tr('Scan to start a chat'), W - side, H - 60);
   return await new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('png'))), 'image/png'));
+}
+
+/** One of the four equal actions under the card. */
+function ShareAction({ icon, label, onClick, disabled, pressed }: { icon: React.ReactNode; label: string; onClick: () => void; disabled?: boolean; pressed?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-pressed={pressed}
+      className={`h-[64px] rounded-2xl bg-white border flex flex-col items-center justify-center gap-1.5 text-[12.5px] font-medium transition-colors disabled:opacity-50 ${pressed ? 'border-[#15171c]' : 'border-[#e4e7ec] hover:bg-[#f7f8fa]'} ${FOCUS}`}
+      style={{ color: INK }}
+    >
+      <span aria-hidden="true">{icon}</span>
+      {label}
+    </button>
+  );
 }
 
 export function ProfileSharePanel({ address, onEditUsername }: { address: string; onEditUsername: () => void }) {
@@ -465,7 +530,6 @@ export function ProfileSharePanel({ address, onEditUsername }: { address: string
   }, [address]);
   const pick = (id: QrColorId) => {
     setColorId(id);
-    setColorOpen(false);
     try {
       localStorage.setItem(colorKey(address), id);
     } catch {
@@ -475,11 +539,11 @@ export function ProfileSharePanel({ address, onEditUsername }: { address: string
   const c = qrColor(colorId);
 
   if (!u.loaded) {
-    return <div className="h-[420px] rounded-3xl lg-card animate-pulse motion-reduce:animate-none" aria-busy="true" aria-label={tr("Loading your QR code")} />;
+    return <div className="h-[460px] w-full max-w-[320px] mx-auto rounded-3xl bg-white border border-[#e4e7ec] animate-pulse motion-reduce:animate-none" aria-busy="true" aria-label={tr("Loading your QR code")} />;
   }
   if (u.error && !u.username) {
     return (
-      <div className="lg-card rounded-2xl p-6 text-center" role="alert">
+      <div className="bg-white border border-[#e4e7ec] rounded-2xl p-6 text-center" role="alert">
         <div className="mx-auto w-14 h-14 rounded-2xl bg-[#fff1f0] grid place-items-center">
           <QrCode size={24} strokeWidth={1.8} style={{ color: '#B42318' }} aria-hidden="true" />
         </div>
@@ -493,8 +557,8 @@ export function ProfileSharePanel({ address, onEditUsername }: { address: string
   }
   if (!u.username || !u.link) {
     return (
-      <div className="lg-card rounded-2xl p-6 text-center">
-        <div className="mx-auto w-14 h-14 rounded-2xl lg-recessed grid place-items-center">
+      <div className="bg-white border border-[#e4e7ec] rounded-2xl p-6 text-center">
+        <div className="mx-auto w-14 h-14 rounded-2xl bg-[#f2f4f7] grid place-items-center">
           <QrCode size={24} strokeWidth={1.8} style={{ color: INK }} aria-hidden="true" />
         </div>
         <p className="mt-4 text-[17px] font-semibold" style={{ color: INK }}>{tr("Choose a username first")}</p>
@@ -511,52 +575,51 @@ export function ProfileSharePanel({ address, onEditUsername }: { address: string
   const link = u.link;
   const handle = u.username;
 
+  const share = async () => {
+    // The system share sheet where there is one (phones); otherwise the link is copied.
+    const nav = typeof navigator !== 'undefined' ? (navigator as Navigator & { share?: (d: ShareData) => Promise<void> }) : null;
+    if (nav?.share) {
+      try {
+        await nav.share({ title: 'Ledger Chat', text: `@${handle}`, url: link });
+        return;
+      } catch (e) {
+        if ((e as Error)?.name === 'AbortError') return;
+      }
+    }
+    await copy(link, 'Link');
+  };
+
+  const save = async () => {
+    setBusy(true);
+    try {
+      const blob = await qrCardPng(link, handle, colorId);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ledger-chat-${handle}.png`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } catch {
+      toast.error(tr("Could not save the image. Try again."));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
-    <div className="flex flex-col items-center">
-      {/* The card as a human identifier (components/chat/profile/HumanIdCard.tsx). */}
+    <div className="w-full flex flex-col">
+      {/* The card as a credential (components/chat/profile/HumanIdCard.tsx). */}
       <HumanIdCard address={address} link={link} handle={handle} card={c.card} text={c.text} onCopyHandle={() => copy(`@${handle}`, 'Username')} />
 
-      <div className="mt-4 flex gap-2.5">
-        <button
-          type="button"
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              const blob = await qrCardPng(link, handle, colorId);
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = `ledger-chat-${handle}.png`;
-              a.click();
-              setTimeout(() => URL.revokeObjectURL(url), 2000);
-            } catch {
-              toast.error(tr("Could not save the image. Try again."));
-            } finally {
-              setBusy(false);
-            }
-          }}
-          className={`w-[76px] h-[60px] rounded-2xl lg-card hover:bg-[#f7f8fa] flex flex-col items-center justify-center gap-1 text-[12.5px] font-medium disabled:opacity-50 ${FOCUS}`}
-          style={{ color: INK }}
-        >
-          <Download size={17} strokeWidth={1.9} aria-hidden="true" />
-          {tr("Save")}
-        </button>
-        <button
-          type="button"
-          onClick={() => setColorOpen((o) => !o)}
-          aria-haspopup="true"
-          aria-expanded={colorOpen}
-          className={`w-[76px] h-[60px] rounded-2xl bg-white border ${colorOpen ? 'border-[#15171c] lg-recessed' : 'border-[#e6e8ec] hover:bg-[#f7f8fa]'} flex flex-col items-center justify-center gap-1 text-[12.5px] font-medium transition-colors ${FOCUS}`}
-          style={{ color: INK }}
-        >
-          <Palette size={17} strokeWidth={1.9} aria-hidden="true" />
-          {tr("Color")}
-        </button>
+      <div className="mt-4 grid grid-cols-4 gap-2 w-full max-w-[320px] mx-auto">
+        <ShareAction icon={<Share2 size={18} strokeWidth={1.9} />} label={tr("Share")} onClick={() => void share()} />
+        <ShareAction icon={<Link2 size={18} strokeWidth={1.9} />} label={tr("Copy link")} onClick={() => void copy(link, 'Link')} />
+        <ShareAction icon={<Download size={18} strokeWidth={1.9} />} label={tr("Save image")} onClick={() => void save()} disabled={busy} />
+        <ShareAction icon={<Palette size={18} strokeWidth={1.9} />} label={tr("Color")} onClick={() => setColorOpen((o) => !o)} pressed={colorOpen} />
       </div>
 
       {colorOpen && (
-        <div role="radiogroup" aria-label={tr("QR code colour")} className="mt-3 w-full max-w-[280px] lg-card rounded-2xl shadow-[0_4px_20px_-4px_rgba(16,24,40,0.12)] p-3 grid grid-cols-4 gap-2.5 transition-all">
+        <div role="radiogroup" aria-label={tr("QR code colour")} className="mt-3 w-full max-w-[320px] mx-auto bg-white border border-[#e4e7ec] rounded-2xl px-3 py-3 flex justify-between">
           {QR_COLORS.map((k) => (
             <button
               key={k.id}
@@ -566,62 +629,97 @@ export function ProfileSharePanel({ address, onEditUsername }: { address: string
               aria-label={tr(k.name)}
               title={tr(k.name)}
               onClick={() => pick(k.id)}
-              className={`icon-btn w-10 h-10 rounded-full mx-auto grid place-items-center ring-offset-2 ${k.id === colorId ? 'ring-2 ring-[#15171c]' : 'ring-1 ring-black/10 hover:scale-105'} transition-all ${FOCUS}`}
+              className={`icon-btn w-8 h-8 rounded-full grid place-items-center ring-offset-2 ${k.id === colorId ? 'ring-2 ring-[#15171c]' : 'ring-1 ring-black/10'} ${FOCUS}`}
               style={{ background: k.card }}
             >
-              {k.id === colorId && <Check size={16} strokeWidth={2.4} style={{ color: k.text }} aria-hidden="true" />}
+              {k.id === colorId && <Check size={14} strokeWidth={2.6} style={{ color: k.text }} aria-hidden="true" />}
             </button>
           ))}
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={() => copy(link, 'Link')}
-        className={`mt-5 w-full flex items-start gap-3 text-left lg-card rounded-2xl hover:bg-[#f7f8fa] px-4 py-3.5 ${FOCUS}`}
-        aria-label={tr("Copy your link")}
-      >
-        <Copy size={17} strokeWidth={1.8} className="mt-0.5 shrink-0" style={{ color: INK }} aria-hidden="true" />
-        <span className="min-w-0 text-[14px] leading-snug break-all font-mono" style={{ color: INK }}>{link}</span>
-      </button>
+      <div className="mt-5 w-full max-w-[320px] mx-auto">
+        <p className="px-1 text-[11px] font-semibold tracking-[0.08em] uppercase" style={{ color: INK_3 }}>{tr("Your link")}</p>
+        <div className="mt-1.5 flex items-center gap-2 bg-white border border-[#e4e7ec] rounded-2xl pl-4 pr-1.5 h-[52px]">
+          <span className="flex-1 min-w-0 truncate text-[13.5px] font-mono" style={{ color: INK }} title={link}>{middleTruncate(link)}</span>
+          <button type="button" onClick={() => void copy(link, 'Link')} aria-label={tr("Copy your link")} className={`icon-btn w-10 h-10 shrink-0 grid place-items-center rounded-xl hover:bg-[#f2f4f7] ${FOCUS}`}>
+            <Copy size={16} strokeWidth={1.9} style={{ color: INK }} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
 
-      <p className="mt-3 px-2 text-center text-[12.5px] leading-relaxed" style={{ color: INK_3 }}>
-        {tr("Share your QR code and link only with people you trust. Anyone who has them sees your username and can start a chat with you.")}
+      <p className="mt-3 w-full max-w-[320px] mx-auto flex gap-2 px-1 text-[12.5px] leading-relaxed" style={{ color: INK_3 }}>
+        <Info size={14} strokeWidth={2} className="mt-[3px] shrink-0" aria-hidden="true" />
+        <span>{tr("Share your QR code and link only with people you trust. Anyone who has them sees your username and can start a chat with you.")}</span>
       </p>
 
-      {confirmReset ? (
-        <div className="mt-3 w-full lg-card rounded-2xl p-4" role="group" aria-label={tr("Reset your link?")}>
-          <p className="text-[14px] leading-snug" style={{ color: INK }}>
-            {tr("Reset your QR code and link? The ones you shared stop working. Your username stays the same.")}
-          </p>
-          <div className="mt-3 flex justify-end gap-2">
-            <button type="button" onClick={() => setConfirmReset(false)} className={`icon-btn h-10 px-4 rounded-full text-[14px] font-semibold hover:bg-[#f2f4f7] ${FOCUS}`} style={{ color: INK }}>{tr("Cancel")}</button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={async () => {
-                setBusy(true);
-                try {
-                  await u.resetLink();
-                  toast.success(tr("New QR code and link ready"));
-                } catch (e) {
-                  toast.error(tr((e as Error).message));
-                } finally {
-                  setBusy(false);
-                  setConfirmReset(false);
-                }
-              }}
-              className={`icon-btn h-10 px-4 rounded-full text-[14px] font-semibold text-white bg-[#15171c] lg-ink hover:bg-[#262932] disabled:opacity-40 ${FOCUS}`}
-            >
-              {tr("Reset")}
-            </button>
+      <div className="mt-4 w-full max-w-[320px] mx-auto">
+        {confirmReset ? (
+          <div className="bg-white border border-[#e4e7ec] rounded-2xl p-4" role="group" aria-label={tr("Reset your link?")}>
+            <p className="text-[14px] leading-snug" style={{ color: INK }}>
+              {tr("Reset your QR code and link? The ones you shared stop working. Your username stays the same.")}
+            </p>
+            <div className="mt-3 flex justify-end gap-2">
+              <button type="button" onClick={() => setConfirmReset(false)} className={`icon-btn h-10 px-4 rounded-full text-[14px] font-semibold hover:bg-[#f2f4f7] ${FOCUS}`} style={{ color: INK }}>{tr("Cancel")}</button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  try {
+                    await u.resetLink();
+                    toast.success(tr("New QR code and link ready"));
+                  } catch (e) {
+                    toast.error(tr((e as Error).message));
+                  } finally {
+                    setBusy(false);
+                    setConfirmReset(false);
+                  }
+                }}
+                className={`icon-btn h-10 px-4 rounded-full text-[14px] font-semibold text-white bg-[#15171c] lg-ink hover:bg-[#262932] disabled:opacity-40 ${FOCUS}`}
+              >
+                {tr("Reset")}
+              </button>
+            </div>
           </div>
-        </div>
-      ) : (
-        <button type="button" onClick={() => setConfirmReset(true)} className={`icon-btn mt-2 h-10 px-4 rounded-full text-[14px] font-semibold text-[#2754d6] hover:bg-[#eef3ff] ${FOCUS}`}>
-          {tr("Reset")}
-        </button>
-      )}
+        ) : (
+          <button
+            type="button"
+            onClick={() => setConfirmReset(true)}
+            className={`w-full flex items-center gap-3 text-left bg-white border border-[#e4e7ec] rounded-2xl hover:bg-[#f7f8fa] px-4 py-3 ${FOCUS}`}
+          >
+            <RotateCcw size={17} strokeWidth={1.9} className="shrink-0" style={{ color: INK }} aria-hidden="true" />
+            <span className="min-w-0">
+              <span className="block text-[14.5px] font-medium" style={{ color: INK }}>{tr("Reset QR code and link")}</span>
+              <span className="block text-[12.5px]" style={{ color: INK_3 }}>{tr("Codes and links you already shared stop working.")}</span>
+            </span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** The wallet address as the same card, for people who need the address itself (a wallet app). */
+export function WalletAddressPanel({ address }: { address: string }) {
+  const tr = useT();
+  const [colorId, setColorId] = useState<QrColorId>('ink');
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem(colorKey(address));
+      if (v && QR_COLORS.some((c) => c.id === v)) setColorId(v as QrColorId);
+    } catch {
+      /* default colour */
+    }
+  }, [address]);
+  if (!address) return null;
+  return (
+    <div className="w-full flex flex-col">
+      <HumanIdCard address={address} link={address} handle={shortAddr(address)} card={qrColor(colorId).card} kind="address" onCopyHandle={() => copy(address, 'Wallet address')} />
+      <p className="mt-4 w-full max-w-[320px] mx-auto flex gap-2 px-1 text-[12.5px] leading-relaxed" style={{ color: INK_3 }}>
+        <Info size={14} strokeWidth={2} className="mt-[3px] shrink-0" aria-hidden="true" />
+        <span>{tr("This code shows your wallet address. Your username code does not.")}</span>
+      </p>
     </div>
   );
 }
