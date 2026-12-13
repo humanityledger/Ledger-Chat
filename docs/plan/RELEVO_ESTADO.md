@@ -61,6 +61,8 @@ Estados: PENDIENTE · EN CURSO (cuenta N) · HECHA · PROPUESTA · PENDIENTE DE 
 
 <!-- Cada decisión con su propuesta y su evidencia (prompt 12, §10). -->
 
+- Decidido (13-dic-2026): solo ledgerchat.org y sus subdominios; NEXT_PUBLIC_PASSKEY_BACKUP_DOMAIN se queda vacío.
+
 ## Bitácora
 
 | Fecha | Cuenta | Evento | Commit |
