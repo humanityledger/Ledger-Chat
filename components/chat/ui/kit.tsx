@@ -52,15 +52,16 @@ export function PeerAvatar({ address, name, photo, size = 44 }: { address?: stri
 
 /** A quiet heading above a group of rows. */
 export function SectionLabel({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <p className={`px-4 pt-4 pb-1.5 text-[13px] font-medium text-[#727a88] ${className}`}>{children}</p>;
+  // ld-label (docs/design/NORMA.md §3): 12/16, semibold, upper case, text-3 (5.9:1 on white).
+  return <p className={`ld-label px-4 pt-4 pb-2 ${className}`}>{children}</p>;
 }
 
 export function EmptyState({ icon, title, text, action }: { icon?: React.ReactNode; title: string; text?: string; action?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center text-center px-8 py-14">
-      {icon && <span className="w-12 h-12 rounded-full lg-tile text-[#4a505c] flex items-center justify-center mb-4" aria-hidden="true">{icon}</span>}
-      <p className="text-[15.5px] font-medium text-[#15171c]">{title}</p>
-      {text && <p className="text-[14px] text-[#727a88] mt-1 leading-relaxed max-w-[280px]">{text}</p>}
+      {icon && <span className="w-14 h-14 rounded-full lg-tile text-[#4a505c] flex items-center justify-center mb-4" aria-hidden="true">{icon}</span>}
+      <p className="ld-title">{title}</p>
+      {text && <p className="ld-meta mt-1 max-w-[300px]">{text}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
@@ -97,7 +98,8 @@ export function IconButton({ label, children, className = '', ...rest }: React.B
       aria-label={label}
       title={label}
       {...rest}
-      className={`icon-btn w-9 h-9 rounded-full flex items-center justify-center text-[#15171c] hover:bg-black/[0.05] active:scale-95 transition shrink-0 ${className}`}
+      // 44 x 44: the touch size of the design standard (NORMA §3).
+      className={`icon-btn w-11 h-11 rounded-full flex items-center justify-center text-[#15171c] hover:bg-black/[0.05] active:scale-95 transition shrink-0 ${className}`}
     >
       {children}
     </button>
@@ -107,14 +109,14 @@ export function IconButton({ label, children, className = '', ...rest }: React.B
 export function SearchField({ value, onChange, placeholder, autoFocus }: { value: string; onChange: (v: string) => void; placeholder: string; autoFocus?: boolean }) {
   return (
     <label className="flex items-center gap-2 h-10 lg-recessed rounded-full px-4">
-      <Search size={16} strokeWidth={1.9} className="text-[#a3a9b4] shrink-0" aria-hidden="true" />
+      <Search size={16} strokeWidth={1.9} className="text-[#5b606b] shrink-0" aria-hidden="true" />
       <input
         autoFocus={autoFocus}
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="flex-1 min-w-0 bg-transparent text-[15px] outline-none text-[#15171c] placeholder:text-[#a3a9b4]"
+        className="flex-1 min-w-0 bg-transparent text-[15px] outline-none text-[#15171c] placeholder:text-[#5b606b]"
       />
     </label>
   );
@@ -176,7 +178,7 @@ export function Sheet({
             <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3">
               <div className="min-w-0">
                 <h2 id={id} className="text-[17px] font-semibold tracking-[-0.01em] text-[#15171c] inline-flex items-center gap-1.5 max-w-full"><span className="truncate">{title}</span>{titleAddon}</h2>
-                {subtitle && <p className="text-[14px] text-[#727a88] mt-0.5">{subtitle}</p>}
+                {subtitle && <p className="ld-meta mt-0.5">{subtitle}</p>}
               </div>
               <IconButton label={t("Close")} onClick={onClose} className="-mr-1.5 -mt-1">
                 <X size={18} strokeWidth={1.9} />
