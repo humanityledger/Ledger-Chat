@@ -52,7 +52,8 @@ export function hashes() {
   return out;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Run as a script (any OS path separator), not when imported by the test.
+if (process.argv[1] && /protected-surfaces\.mjs$/.test(process.argv[1])) {
   const h = hashes();
   if (process.argv.includes('--write')) {
     writeFileSync('test/unit/design/protected-surfaces.json', JSON.stringify(h, null, 2) + '\n');
