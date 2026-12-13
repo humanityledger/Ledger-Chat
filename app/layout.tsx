@@ -13,6 +13,8 @@ import { Inter, IBM_Plex_Mono, Instrument_Serif } from 'next/font/google'
 // globals.css already runs through Tailwind via postcss.config.js.
 
 import './globals.css'
+// Ledger Chat design standard (tokens, ld-* components, motion): docs/design/NORMA.md.
+import './ledger-ds.css'
 import './glassmorphism.css'
 import './liquid-glass.css'
 
