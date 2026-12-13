@@ -6,6 +6,15 @@ The dashboard shows what Ledger Chat can show about one account: private balance
 
 `/dashboard?example=1` shows a made-up account with 1,400 records, so the page can be seen with a history. It says "Example data" above every section and is never mixed with a real wallet (section 4).
 
+## 0. Fourth version of the look (13 December 2026)
+
+Same data, sources and rules as below; only the layout and the look change (`components/dashboard/dashboard.module.css`, `test/unit/dashboard/layout-v4.test.ts`):
+
+- **Header card** with a gold band: eyebrow (network or "Example"), the title, the account, the tools as pill buttons, and the live line as the card's last row.
+- **Overview as a grid**: the private balance large (with the USDC mark for USDC and cUSDC) beside a card of account facts (Fee Juice, history on this device); a row of four figures (payments, on its way, counterparties, active days); then full-width cards for the 90 days, the latest records and the totals; how the page was computed and the audit note as a footer line.
+- **Every section is a card** with its title and its source chip inside, in every view. Rows have status chips; the chart has a legend with the counts.
+- Phones: one column; the figures in two columns; the account facts after the cards.
+
 ## 1. The way in
 
 `components/dashboard/Gate.tsx`. One screen per situation, each with one title, one sentence and one main action.

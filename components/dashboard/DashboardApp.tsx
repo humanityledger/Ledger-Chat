@@ -378,34 +378,37 @@ export function DashboardApp() {
     <div className={s.dash}>
       <div className={s.wrap}>
         <header className={s.head}>
-          <h1 className={s.h1}>{t('Dashboard')}</h1>
-          <p className={s.account}>
-            {example ? (
-              t('Example account with made-up data')
-            ) : (
-              <>
-                {t('Ledger Chat account')} <code>{short(account, 6)}</code> · {mainnet ? t('Aztec Alpha') : t('Aztec test network')}
-              </>
-            )}
-          </p>
+          <div className={s.headMain}>
+            <p className={s.eyebrow}>{example ? t('Example') : mainnet ? t('Aztec Alpha') : t('Aztec test network')}</p>
+            <h1 className={s.h1}>{t('Dashboard')}</h1>
+            <p className={s.account}>
+              {example ? (
+                t('Example account with made-up data')
+              ) : (
+                <>
+                  {t('Ledger Chat account')} <code>{short(account, 6)}</code>
+                </>
+              )}
+            </p>
+          </div>
           <div className={s.headTools}>
-            <a className={s.textBtn} href="/status">{t('Status')}</a>
-            <button type="button" className={s.textBtn} onClick={toggleHidden} aria-pressed={hidden}>
+            <a className={s.pill} href="/status">{t('Status')}</a>
+            <button type="button" className={s.pill} onClick={toggleHidden} aria-pressed={hidden}>
               {hidden ? t('Show amounts') : t('Hide amounts')}
             </button>
             {!example ? (
               <>
-                <button type="button" className={s.textBtn} onClick={refreshAll}>
+                <button type="button" className={s.pill} onClick={refreshAll}>
                   {t('Refresh')}
                 </button>
-                <button type="button" className={s.textBtn} onClick={() => void closeWallet()}>
+                <button type="button" className={s.pill} onClick={() => void closeWallet()}>
                   {t('Close wallet')}
                 </button>
               </>
             ) : null}
           </div>
+          <LiveLine mode={mode} node={node} notes={notes} fee={fee} mainnet={mainnet} busy={state.busy} />
         </header>
-        <LiveLine mode={mode} node={node} notes={notes} fee={fee} mainnet={mainnet} busy={state.busy} />
         {notices}
 
         {!model ? (

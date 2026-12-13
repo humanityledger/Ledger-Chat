@@ -20,6 +20,7 @@ import { DAYS, NO_FILTER, filterEvents, type DashAlert, type DashEvent, type Das
 import { readMessagingStats, type MessagingStats } from '@/lib/dashboard/messaging';
 import { ageText, type LiveState } from '@/lib/dashboard/live';
 import { CopyButton, Empty, H2, KIND, SOURCE, STATUS, amountText, short } from './parts';
+import { TokenLogo, hasUsdcMark } from '@/components/tokens/TokenLogo';
 
 export interface NetStatus {
   nodeVersion?: string;
@@ -109,7 +110,10 @@ function Chart({ model }: { model: DashModel }) {
       </div>
       <div className={s.chartAxis}>
         <span>{new Date(model.days[0].day).toLocaleDateString()}</span>
-        <span>{t('In above the line, out below')}</span>
+        <span className={s.legend}>
+          <span className={s.keyIn}>{t('{n} in', { n: totalIn })}</span>
+          <span className={s.keyOut}>{t('{n} out', { n: totalOut })}</span>
+        </span>
         <span>{t('Today')}</span>
       </div>
     </>
@@ -141,115 +145,58 @@ export function Overview({
   const verified = model.counterparties.filter((c) => c.verified).length;
   const fjEnough = fj && fj.minForTx > 0n ? fj.balance >= fj.minForTx : undefined;
   const hide = (v: bigint, d: number) => (hidden ? '••••' : formatUnits(v, d));
+  const [lead, ...rest] = state.balances;
 
   return (
-    <div className={s.split}>
-      <div className={s.stack}>
-        {attention.length || (state.phase === 'needs-fee-juice' && state.step) ? (
-          <section aria-labelledby="ov-att">
-            <H2 id="ov-att">{t('Needs your attention')}</H2>
-            <ul className={s.attention}>
-              {attention.map((a) => (
-                <li key={a.id} data-l={a.level}>
-                  {t(a.text, a.vars)}
-                </li>
-              ))}
-              {state.phase === 'needs-fee-juice' && state.step ? <li>{t(state.step)}</li> : null}
-            </ul>
-          </section>
-        ) : null}
-
-        <section aria-labelledby="ov-bal">
-          <H2 id="ov-bal" src={['proof']}>
-            {t('Private balances')}
-          </H2>
-          {state.balances.length ? (
-            <div className={s.balances}>
-              {state.balances.map((b) => (
-                <div key={b.key} className={s.balance}>
-                  <span className={s.balanceToken}>{b.symbol}</span>
-                  <span className={s.balanceValue}>{hide(b.privateUnits, b.decimals)}</span>
-                  {b.publicUnits > 0n ? <span className={s.balancePublic}>{t('{amount} public, visible to anyone', { amount: hide(b.publicUnits, b.decimals) })}</span> : null}
-                </div>
-              ))}
-            </div>
-          ) : (
-            <Empty>{t('No token is set up on this network yet.')}</Empty>
-          )}
+    <div className={s.overview}>
+      {attention.length || (state.phase === 'needs-fee-juice' && state.step) ? (
+        <section aria-labelledby="ov-att" className={s.alertCard}>
+          <H2 id="ov-att">{t('Needs your attention')}</H2>
+          <ul className={s.attention}>
+            {attention.map((a) => (
+              <li key={a.id} data-l={a.level}>
+                {t(a.text, a.vars)}
+              </li>
+            ))}
+            {state.phase === 'needs-fee-juice' && state.step ? <li>{t(state.step)}</li> : null}
+          </ul>
         </section>
+      ) : null}
 
-        <section aria-labelledby="ov-days">
-          <H2 id="ov-days" src={['local']}>
-            {t('Last {days} days', { days: DAYS })}
-          </H2>
-          <Chart model={model} />
-        </section>
-
-        <section aria-labelledby="ov-latest">
-          <H2
-            id="ov-latest"
-            src={['local']}
-            aside={
-              model.events.length ? (
-                <button type="button" className={s.textBtn} onClick={onAll}>
-                  {t('All activity')}
-                </button>
-              ) : undefined
-            }
-          >
-            {t('Latest')}
-          </H2>
-          {model.events.length ? (
-            <div>
-              {model.events.slice(0, 8).map((e) => (
-                <EventRow key={e.id} e={e} hidden={hidden} now={now} onSelect={onOpen} />
-              ))}
+      {/* The private balance carries the page: the first token large, the others under it. */}
+      <section aria-labelledby="ov-bal" className={s.hero}>
+        <H2 id="ov-bal" src={['proof']}>
+          {t('Private balances')}
+        </H2>
+        {lead ? (
+          <>
+            <div className={s.heroLead}>
+              {hasUsdcMark(lead.symbol) ? <TokenLogo symbol={lead.symbol} size={44} /> : null}
+              <span className={s.heroValue}>{hide(lead.privateUnits, lead.decimals)}</span>
+              <span className={s.heroSymbol}>{lead.symbol}</span>
             </div>
-          ) : (
-            <Empty title={t('No activity yet')}>
-              {t('Payments you send or receive with this wallet appear here as soon as your device finds them.')}{' '}
-              <Link href="/chat">{t('Open Ledger Chat')}</Link>
-            </Empty>
-          )}
-        </section>
+            {lead.publicUnits > 0n ? <p className={s.balancePublic}>{t('{amount} public, visible to anyone', { amount: hide(lead.publicUnits, lead.decimals) })}</p> : null}
+            {rest.length ? (
+              <div className={s.balances}>
+                {rest.map((b) => (
+                  <div key={b.key} className={s.balance}>
+                    <span className={s.balanceToken}>
+                      {hasUsdcMark(b.symbol) ? <TokenLogo symbol={b.symbol} size={24} /> : null}
+                      {b.symbol}
+                    </span>
+                    <span className={s.balanceValue}>{hide(b.privateUnits, b.decimals)}</span>
+                    {b.publicUnits > 0n ? <span className={s.balancePublic}>{t('{amount} public, visible to anyone', { amount: hide(b.publicUnits, b.decimals) })}</span> : null}
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </>
+        ) : (
+          <Empty>{t('No token is set up on this network yet.')}</Empty>
+        )}
+      </section>
 
-        {model.totals.length ? (
-          <section aria-labelledby="ov-totals">
-            <H2 id="ov-totals" src={['local', 'proof']}>
-              {t('Totals per token')}
-            </H2>
-            <div className={s.scrollX}>
-              <table className={s.table}>
-                <thead>
-                  <tr>
-                    <th scope="col">{t('Token')}</th>
-                    <th scope="col" className={s.num}>{t('Received')}</th>
-                    <th scope="col" className={s.num}>{t('Sent')}</th>
-                    <th scope="col" className={s.num}>{t('Made private')}</th>
-                    <th scope="col" className={s.num}>{t('Made public')}</th>
-                    <th scope="col" className={s.num}>{t('Records')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {model.totals.map((x) => (
-                    <tr key={x.token}>
-                      <td>{x.symbol}</td>
-                      {[x.received, x.sent, x.shielded, x.unshielded].map((v, i) => (
-                        <td key={i} className={s.num}>
-                          {hide(v, x.decimals)}
-                        </td>
-                      ))}
-                      <td className={s.num}>{x.count}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        ) : null}
-      </div>
-
-      <aside aria-label={t('Summary')}>
+      <aside aria-label={t('Summary')} className={s.side}>
         <Fact
           label={t('Fee Juice')}
           value={!mainnet ? t('Sponsored') : fj ? FJ(fj.balance, hidden) : '—'}
@@ -265,21 +212,115 @@ export function Overview({
                     : t('What one transaction needs is not known yet.')
           }
         />
-        <Fact label={t('Payments')} value={sent + received} sub={t('{sent} sent, {received} received', { sent, received })} />
-        <Fact label={t('On its way')} value={model.inFlight} sub={model.stuck ? t('{n} for more than ten minutes', { n: model.stuck }) : model.inFlight ? t('None for more than ten minutes') : t('Nothing being proven or sent')} />
-        <Fact label={t('Counterparties')} value={model.counterparties.length} sub={t('{n} with an address proven in a chat', { n: verified })} />
         <Fact
           label={t('History on this device')}
           value={model.first ? t('Since {date}', { date: new Date(model.first).toLocaleDateString() }) : '—'}
           sub={t('{n} days with activity', { n: model.activeDays })}
         />
+      </aside>
+
+      <div className={s.kpis} role="list" aria-label={t('Summary')}>
+        <Kpi label={t('Payments')} value={sent + received} sub={t('{sent} sent, {received} received', { sent, received })} />
+        <Kpi label={t('On its way')} value={model.inFlight} sub={model.stuck ? t('{n} for more than ten minutes', { n: model.stuck }) : model.inFlight ? t('None for more than ten minutes') : t('Nothing being proven or sent')} alert={model.stuck > 0} />
+        <Kpi label={t('Counterparties')} value={model.counterparties.length} sub={t('{n} with an address proven in a chat', { n: verified })} />
+        <Kpi label={t('Active days')} value={model.activeDays} sub={t('In the last {days} days', { days: DAYS })} />
+      </div>
+
+      <section aria-labelledby="ov-days" className={s.wide}>
+        <H2 id="ov-days" src={['local']}>
+          {t('Last {days} days', { days: DAYS })}
+        </H2>
+        <Chart model={model} />
+      </section>
+
+      <section aria-labelledby="ov-latest" className={s.wide}>
+        <H2
+          id="ov-latest"
+          src={['local']}
+          aside={
+            model.events.length ? (
+              <button type="button" className={s.textBtn} onClick={onAll}>
+                {t('All activity')}
+              </button>
+            ) : undefined
+          }
+        >
+          {t('Latest')}
+        </H2>
+        {model.events.length ? (
+          <div>
+            {model.events.slice(0, 8).map((e) => (
+              <EventRow key={e.id} e={e} hidden={hidden} now={now} onSelect={onOpen} />
+            ))}
+          </div>
+        ) : (
+          <Empty title={t('No activity yet')}>
+            {t('Payments you send or receive with this wallet appear here as soon as your device finds them.')}{' '}
+            <Link href="/chat">{t('Open Ledger Chat')}</Link>
+          </Empty>
+        )}
+      </section>
+
+      {model.totals.length ? (
+        <section aria-labelledby="ov-totals" className={s.wide}>
+          <H2 id="ov-totals" src={['local', 'proof']}>
+            {t('Totals per token')}
+          </H2>
+          <div className={s.scrollX}>
+            <table className={s.table}>
+              <thead>
+                <tr>
+                  <th scope="col">{t('Token')}</th>
+                  <th scope="col" className={s.num}>{t('Received')}</th>
+                  <th scope="col" className={s.num}>{t('Sent')}</th>
+                  <th scope="col" className={s.num}>{t('Made private')}</th>
+                  <th scope="col" className={s.num}>{t('Made public')}</th>
+                  <th scope="col" className={s.num}>{t('Records')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {model.totals.map((x) => (
+                  <tr key={x.token}>
+                    <td>
+                      <span className={s.tokenCell}>
+                        {hasUsdcMark(x.symbol) ? <TokenLogo symbol={x.symbol} size={20} /> : null}
+                        {x.symbol}
+                      </span>
+                    </td>
+                    {[x.received, x.sent, x.shielded, x.unshielded].map((v, i) => (
+                      <td key={i} className={s.num}>
+                        {hide(v, x.decimals)}
+                      </td>
+                    ))}
+                    <td className={s.num}>{x.count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
+
+      {/* How the page was made and what it does not claim, under everything else. */}
+      <footer className={s.meta}>
         <Fact label={t('Computed')} value={model.computedInMs < 1 ? t('under 1 ms') : t('{ms} ms', { ms: model.computedInMs })} sub={worker ? t('On this device, in a background worker') : t('On this device, in the page')} />
         {info.map((a) => (
           <p key={a.id} className={s.note}>
             {t(a.text, a.vars)}
           </p>
         ))}
-      </aside>
+      </footer>
+    </div>
+  );
+}
+
+/** One figure of the summary row: what it counts, the number, one line of context. */
+function Kpi({ label, value, sub, alert }: { label: string; value: React.ReactNode; sub?: React.ReactNode; alert?: boolean }) {
+  return (
+    <div className={s.kpi} role="listitem" data-alert={alert ? 'true' : undefined}>
+      <span className={s.kpiLabel}>{label}</span>
+      <span className={s.kpiValue}>{value}</span>
+      {sub ? <span className={s.kpiSub}>{sub}</span> : null}
     </div>
   );
 }
