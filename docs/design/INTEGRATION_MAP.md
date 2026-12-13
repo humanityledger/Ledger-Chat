@@ -1,122 +1,375 @@
 # Mapa de integración de los diseños de Ledger Chat
 
-13 de diciembre de 2026. Cada diseño del lienzo «Ledger Chat» (Claude Design) y el componente o la ruta del repositorio que sustituye o amplía. Lo genera el catálogo de 300 diseños; la norma está en `docs/design/NORMA.md` y los componentes base en `components/ledger-ds`.
+13 de diciembre de 2026. Cada diseño del lienzo «Ledger Chat» (Claude Design) y el componente o la ruta del repositorio que sustituye o amplía. Cubre los 300 diseños del catálogo; la norma está en `docs/design/NORMA.md` y los componentes base en `components/ledger-ds`.
 
-Estados de integración: **Diseñado** (en el lienzo, sin código), **Base lista** (usa `components/ledger-ds`), **Integrado** (en producción con tests). Hoy ninguno está integrado: este documento es el plan.
+Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/design/VERIFICACION_2026-12-13.md`). Estados: **Diseñado** (en el lienzo, sin código), **Base lista** (usa `components/ledger-ds`), **Integrado** (en producción con tests). Ninguno está integrado todavía: este documento es el plan. «nueva» = no hay componente; necesita diseño de datos y de API antes que UI.
 
-| N.º | Diseño | Formato | Componente o ruta | Estado |
-|---|---|---|---|---|
-| 001 | Bienvenida sin asistencia | Móvil | `components/onboarding/OnboardingFlow.tsx` | Diseñado |
-| 002 | Recuperar la cuenta | Móvil | `components/connect/ConnectView.tsx` | Diseñado |
-| 003 | Persona verificada sin pasaporte | Móvil | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
-| 004 | Entrar en Ledger Chat | Escritorio | `components/connect/ConnectView.tsx` | Diseñado |
-| 007 | Prueba humana del mosaico | Móvil | `components/connect/HumanGateCard.tsx` | Diseñado |
-| 009 | Acceso a la beta | Escritorio | `components/beta/BetaGateView.tsx` | Diseñado |
-| 011 | Abierto en otra pestaña | Escritorio | `components/chat/OpenElsewhere.tsx` | Diseñado |
-| 012 | Dispositivo desconectado | Móvil | `components/chat/RevokedDeviceBanner.tsx` | Diseñado |
-| 013 | Mantenimiento | Escritorio | `components/status/MaintenanceGate.tsx` | Diseñado |
-| 024 | Dispositivos enlazados | Móvil | `components/link/LinkedDevicesPanel.tsx` | Diseñado |
-| 025 | Mensajes sin conexión | Móvil | `components/chat/SyncStatusStrip.tsx` | Diseñado |
-| 026 | Cambio de red de mensajes | Móvil | `lib/xmtp/backend.ts (pantalla nueva)` | Diseñado |
-| 027 | Nuevo dispositivo: escanear | Móvil | `components/link/PhoneLinkScanner.tsx` | Diseñado |
-| 028 | Aprobar un dispositivo nuevo | Móvil | `components/link/DeviceKeyApprover.tsx` | Diseñado |
-| 030 | Sincronización del primer arranque | Escritorio | nueva | Diseñado |
-| 031 | Copia de seguridad del historial | Móvil | `components/chat/settings/HistoryBackupSheet.tsx` | Diseñado |
-| 040 | Historias en la lista de chats | Móvil | `components/terminal/LedgerChatV2.tsx` | Diseñado |
-| 041 | Lista de chats en escritorio | Escritorio | `components/terminal/LedgerChatV2.tsx` | Diseñado |
-| 042 | Filtros: no leídos, grupos, comunidades | Móvil | `components/terminal/LedgerChatV2.tsx` | Diseñado |
-| 043 | Acciones al deslizar | Móvil | `components/chat/SwipeableConversationRow.tsx` | Diseñado |
-| 044 | Chats archivados | Móvil | `components/terminal/LedgerChatV2.tsx` | Diseñado |
-| 045 | Búsqueda global | Escritorio | `components/chat/LedgerChatSearchModal.tsx` | Diseñado |
-| 047 | Primer uso: lista vacía | Móvil | `components/chat/ErrorState.tsx` | Diseñado |
-| 048 | Novedades | Móvil | `components/chat/LedgerUpdatesTab.tsx` | Diseñado |
-| 049 | Escáner universal | Móvil | `components/scan/UniversalScanModal.tsx` | Diseñado |
-| 059 | Archivo grande reanudable | Móvil | `components/chat/LargeFileBubble.tsx` | Diseñado |
-| 060 | Archivos y enlaces del chat | Móvil | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
-| 061 | Conversación en escritorio, tres columnas | Escritorio | `components/terminal/LedgerChatV2.tsx` | Diseñado |
-| 062 | Conversación uno a uno | Móvil | `components/chat/MessageBubble.tsx` + `components/chat/ChatSurface.tsx` | Diseñado |
-| 063 | Hoja de adjuntos | Móvil | `components/terminal/LedgerChatV2.tsx (composer)` | Diseñado |
-| 064 | Menú de un mensaje | Móvil | `components/chat/ui/ContextMenu.tsx` | Diseñado |
-| 065 | Emoji, stickers y reacciones | Móvil | `components/chat/ExpressionPicker.tsx` | Diseñado |
-| 066 | Nota de voz | Móvil | `components/chat/CustomAudioPlayer.tsx` | Diseñado |
-| 067 | Visor de fotos y vídeos | Móvil | nueva | Diseñado |
-| 068 | Reenviar a… | Móvil | nueva | Diseñado |
-| 069 | Mensajes guardados | Móvil | `components/chat/SavedMessagesModal.tsx` | Diseñado |
-| 070 | Programar un mensaje | Móvil | `components/chat/ScheduleMessageSheet.tsx` | Diseñado |
-| 071 | Mensajes temporales del chat | Móvil | `components/chat/BurnTimerSheet.tsx` | Diseñado |
-| 072 | Números de seguridad | Móvil | `components/chat/EncryptionInfoSheet.tsx` | Diseñado |
-| 073 | Información del contacto | Móvil | `components/chat/ContactInfoPanel.tsx` | Diseñado |
-| 074 | Búsqueda dentro del chat | Móvil | `components/chat/InChatSearch.tsx` | Diseñado |
-| 075 | Notas privadas | Móvil | `components/chat/PrivateNotesView.tsx` | Diseñado |
-| 093 | Atajos de teclado | Escritorio | `components/chat/KeyboardShortcutsModal.tsx` | Diseñado |
-| 117 | Comunidad con temas | Móvil | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
-| 118 | Mis comunidades | Móvil | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
-| 119 | Crear una comunidad | Móvil | `components/communities/CreateCommunitySheet.tsx` | Diseñado |
-| 120 | Ajustes de la comunidad | Móvil | `components/communities/CommunityManage.tsx` | Diseñado |
-| 121 | Miembros y roles | Móvil | `components/communities/MemberSheet.tsx` | Diseñado |
-| 122 | Solicitudes de entrada | Móvil | `components/communities/CommunityManage.tsx` | Diseñado |
-| 123 | Moderación | Móvil | `components/communities/CommunityManage.tsx` | Diseñado |
-| 124 | Mensajes de un tema | Móvil | `components/communities/CommunityReader.tsx` | Diseñado |
-| 147 | Ver una historia | Móvil | `components/chat/status/StoryViewer.tsx` | Diseñado |
-| 148 | Crear una historia | Móvil | nueva | Diseñado |
-| 149 | Quién ve tu historia | Móvil | nueva | Diseñado |
-| 150 | Vistas de tu historia | Móvil | nueva | Diseñado |
-| 151 | Respuesta a una historia | Móvil | `components/chat/status/StoryViewer.tsx` | Diseñado |
-| 159 | Diagnóstico de llamada | Móvil | `components/chat/call/CallScreens.tsx` + `components/chat/LiveLatency.tsx` | Diseñado |
-| 160 | Historial de llamadas | Móvil | `components/chat/LedgerChatCallHistory.tsx` | Diseñado |
-| 161 | Llamada entrante | Móvil | `components/chat/call/CallScreens.tsx` | Diseñado |
-| 162 | Videollamada | Móvil | `components/chat/call/CallScreens.tsx` | Diseñado |
-| 163 | Llamada de grupo | Móvil | `components/chat/call/CallScreens.tsx` | Diseñado |
-| 164 | Llamada que no conecta | Móvil | `components/chat/call/CallScreens.tsx` | Diseñado |
-| 165 | Ajustes de llamadas | Móvil | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 166 | Programar una llamada | Móvil | `components/chat/ScheduleMeetingSheet.tsx` | Diseñado |
-| 182 | Bandeja de solicitudes | Móvil | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
-| 183 | Detalle de una solicitud | Móvil | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
-| 184 | Añadir un contacto | Móvil | `components/chat/LedgerChatUserSearch.tsx` | Diseñado |
-| 185 | Código de contacto | Móvil | `components/chat/profile/ProfileShare.tsx` | Diseñado |
-| 186 | Primer chat tras aceptar | Móvil | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
-| 187 | Solicitudes filtradas | Móvil | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
-| 199 | Ajustes | Móvil | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 200 | Cuenta y perfil | Móvil | `components/chat/LedgerChatProfile.tsx` | Diseñado |
-| 201 | Nombre de usuario y enlace | Móvil | `components/chat/LedgerChatProfile.tsx` | Diseñado |
-| 202 | Seguridad | Móvil | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 203 | Almacenamiento y datos | Móvil | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 204 | Idioma | Móvil | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 205 | Chats y mensajes temporales | Móvil | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 206 | Bloqueados | Móvil | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 207 | Privacidad granular | Móvil | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 208 | Notificaciones | Móvil | `app/settings/notifications` | Diseñado |
-| 209 | Ledger Relay propio | Móvil | `components/chat/settings/NodeChoiceSheet.tsx` | Diseñado |
-| 225 | Tema | Móvil | `components/chat/ThemePickerSheet.tsx` | Diseñado |
-| 226 | Tamaño del texto | Móvil | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 227 | Fondo de los chats | Móvil | `components/chat/WallpaperPickerSheet.tsx` | Diseñado |
-| 228 | Burbujas y densidad | Móvil | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 229 | Icono de la app | Móvil | nueva (iOS/Android nativo) | Diseñado |
-| 230 | Tema oscuro, vista | Móvil | `components/chat/ThemePickerSheet.tsx` | Diseñado |
-| 236 | Wallet en escritorio | Escritorio | `components/zk/wallet/WalletUI.tsx` | Diseñado |
-| 237 | Inicio de la wallet | Móvil | `components/zk/wallet/WalletUI.tsx` | Diseñado |
-| 238 | Crear la wallet privada | Móvil | `components/zk/WalletCreation.tsx` | Diseñado |
-| 239 | Enviar un pago en un chat | Móvil | `components/chat/ZkMoneyModal.tsx` | Diseñado |
-| 240 | Revisar antes de enviar | Móvil | `components/chat/PaymentDisclosure.tsx` | Diseñado |
-| 241 | Enviando: prueba en curso | Móvil | `components/chat/ProvingStatus.tsx` | Diseñado |
-| 242 | Pago enviado | Móvil | `components/chat/ZkMoneyModal.tsx` | Diseñado |
-| 243 | Pago fallido: no se envió nada | Móvil | `components/chat/ZkMoneyModal.tsx` | Diseñado |
-| 244 | Solicitar un pago | Móvil | `components/chat/PaymentRequestComposer.tsx` | Diseñado |
-| 245 | Tarjeta de pago en el chat | Móvil | `components/chat/PaymentCard.tsx` | Diseñado |
-| 246 | Tarjeta de solicitud en el chat | Móvil | `components/chat/PaymentRequestCard.tsx` | Diseñado |
-| 247 | Recibir | Móvil | `components/zk/wallet/ReceiversCard.tsx` | Diseñado |
-| 248 | Actividad de pagos | Escritorio | `components/settings/PaymentHistory.tsx` | Diseñado |
-| 249 | Detalle de un pago | Móvil | `components/zk/wallet/WalletActivity.tsx` | Diseñado |
-| 256 | Depositar desde Ethereum | Escritorio | `components/zk/wallet/oxide/OxideDeposit.tsx` | Diseñado |
-| 258 | Comisión pública: consentimiento | Móvil | `components/zk/wallet/PublicFeeConsent.tsx` | Diseñado |
-| 260 | Centro de seguridad de la wallet | Móvil | `components/zk/wallet/SecurityCenter.tsx` | Diseñado |
-| 261 | Límites de la beta | Móvil | `components/beta/PaymentsAvailability.tsx` | Diseñado |
-| 262 | Pagos nuevos en pausa | Móvil | `components/zk/PrivateWalletStatus.tsx` | Diseñado |
-| 264 | Saldo privado y saldo público | Móvil | `components/zk/wallet/WalletUI.tsx` | Diseñado |
-| 281 | Estado del servicio | Móvil | `components/status/StatusBoard.tsx` | Diseñado |
-| 282 | Ayuda y reporte de problemas | Móvil | nueva | Diseñado |
+### Entrada y cuenta
 
-109 de 300 diseñados. Los 191 restantes están en el catálogo del lienzo y se añaden aquí cuando se dibujan.
+| N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
+|---|---|---|---|---|---|
+| 001 | Bienvenida sin asistencia | Móvil | `Main.dc.html` | `components/onboarding/OnboardingFlow.tsx` | Diseñado |
+| 002 | Recuperar la cuenta | Móvil | `Recuperar.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
+| 003 | Persona verificada sin pasaporte | Móvil | `Verificacion.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
+| 004 | Entrar en Ledger Chat | Escritorio | `Connect.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
+| 005 | Entrar con una wallet de Ethereum | Móvil | `D005.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
+| 006 | Firma rechazada en la wallet | Móvil | `D006.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
+| 007 | Prueba humana del mosaico | Móvil | `Mosaico.dc.html` | `components/connect/HumanGateCard.tsx` | Diseñado |
+| 008 | Mosaico no superado | Móvil | `D008.dc.html` | `components/connect/HumanGateCard.tsx` | Diseñado |
+| 009 | Acceso a la beta | Escritorio | `BetaAcceso.dc.html` | `components/beta/BetaGateView.tsx` | Diseñado |
+| 010 | Solicitud de beta enviada | Móvil | `D010.dc.html` | `components/beta/BetaRequestForm.tsx` | Diseñado |
+| 011 | Abierto en otra pestaña | Escritorio | `OtraPestana.dc.html` | `components/chat/OpenElsewhere.tsx` | Diseñado |
+| 012 | Dispositivo desconectado | Móvil | `Revocado.dc.html` | `components/chat/RevokedDeviceBanner.tsx` | Diseñado |
+| 013 | Mantenimiento | Escritorio | `Mantenimiento.dc.html` | `components/status/MaintenanceGate.tsx` | Diseñado |
+| 014 | Recuperación: llave no encontrada | Móvil | `D014.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
+| 015 | Recuperación completada | Móvil | `D015.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
+| 016 | Avales: pedir un aval | Móvil | `D016.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
+| 017 | Avales: dar un aval | Móvil | `D017.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
+| 018 | Cuenta veterana: comprobando | Móvil | `D018.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
+| 019 | Verificación completada | Móvil | `D019.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
+| 020 | Borrar la cuenta: confirmación | Móvil | `D020.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 021 | Aceptar los términos de la beta | Móvil | `D021.dc.html` | `components/beta/BetaRequestForm.tsx` | Diseñado |
+| 022 | Elegir idioma al empezar | Móvil | `D022.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 023 | Sesión caducada | Móvil | `D023.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
+
+### Dispositivos y sincronización
+
+| N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
+|---|---|---|---|---|---|
+| 024 | Dispositivos enlazados | Móvil | `Dispositivos.dc.html` | `components/link/LinkedDevicesPanel.tsx` | Diseñado |
+| 025 | Mensajes sin conexión | Móvil | `Bandeja.dc.html` | `components/chat/SyncStatusStrip.tsx` | Diseñado |
+| 026 | Cambio de red de mensajes | Móvil | `Migracion.dc.html` | `lib/xmtp/backend.ts (pantalla nueva)` | Diseñado |
+| 027 | Nuevo dispositivo: escanear | Móvil | `EnlazarEscanear.dc.html` | `components/link/PhoneLinkScanner.tsx` | Diseñado |
+| 028 | Aprobar un dispositivo nuevo | Móvil | `EnlazarAprobar.dc.html` | `components/link/DeviceKeyApprover.tsx` | Diseñado |
+| 029 | Enlace caducado | Móvil | `D029.dc.html` | `components/link/PhoneLinkScanner.tsx` | Diseñado |
+| 030 | Sincronización del primer arranque | Escritorio | `SyncInicial.dc.html` | nueva | Diseñado |
+| 031 | Copia de seguridad del historial | Móvil | `CopiaHistorial.dc.html` | `components/chat/settings/HistoryBackupSheet.tsx` | Diseñado |
+| 032 | Restaurar una copia | Móvil | `D032.dc.html` | `components/chat/settings/HistoryBackupSheet.tsx` | Diseñado |
+| 033 | Desconectar un dispositivo: confirmación | Móvil | `D033.dc.html` | `components/link/LinkedDevicesPanel.tsx` | Diseñado |
+| 034 | Cambio de red: contacto ya migrado | Móvil | `D034.dc.html` | `components/chat/SyncStatusStrip.tsx` | Diseñado |
+| 035 | Cambio de red: aviso en la lista de chats | Móvil | `D035.dc.html` | `components/chat/SyncStatusStrip.tsx` | Diseñado |
+| 036 | Conflicto: mensaje enviado desde otro dispositivo | Móvil | `D036.dc.html` | `components/chat/SyncStatusStrip.tsx` | Diseñado |
+| 037 | Dispositivo nuevo detectado | Móvil | `D037.dc.html` | `components/link/LinkedDeviceApprover.tsx` | Diseñado |
+| 038 | Límite de 10 dispositivos | Móvil | `D038.dc.html` | `components/link/LinkedDevicesPanel.tsx` | Diseñado |
+| 039 | Qué se trae a un dispositivo nuevo | Móvil | `D039.dc.html` | `components/link/LinkedDevicesPanel.tsx` | Diseñado |
+
+### Lista de chats y navegación
+
+| N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
+|---|---|---|---|---|---|
+| 040 | Historias en la lista de chats | Móvil | `HistoriasLista.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
+| 041 | Lista de chats en escritorio | Escritorio | `EscritorioLista.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
+| 042 | Filtros: no leídos, grupos, comunidades | Móvil | `ChatsFiltros.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
+| 043 | Acciones al deslizar | Móvil | `ChatsDeslizar.dc.html` | `components/chat/SwipeableConversationRow.tsx` | Diseñado |
+| 044 | Chats archivados | Móvil | `ChatsArchivados.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
+| 045 | Búsqueda global | Escritorio | `BusquedaGlobal.dc.html` | `components/chat/LedgerChatSearchModal.tsx` | Diseñado |
+| 046 | Búsqueda sin resultados | Móvil | `D046.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
+| 047 | Primer uso: lista vacía | Móvil | `ChatsVacio.dc.html` | `components/chat/ErrorState.tsx` | Diseñado |
+| 048 | Novedades | Móvil | `Novedades.dc.html` | `components/chat/LedgerUpdatesTab.tsx` | Diseñado |
+| 049 | Escáner universal | Móvil | `Escaner.dc.html` | `components/scan/UniversalScanModal.tsx` | Diseñado |
+| 050 | Escáner: código no reconocido | Móvil | `D050.dc.html` | `components/scan/UniversalScanModal.tsx` | Diseñado |
+| 051 | Permiso de cámara denegado | Móvil | `D051.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
+| 052 | Carpetas de chats | Móvil | `D052.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
+| 053 | Chats silenciados | Móvil | `D053.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
+| 054 | Nuevo chat | Móvil | `D054.dc.html` | `components/chat/LedgerChatUserSearch.tsx` | Diseñado |
+| 055 | Cargando la lista | Móvil | `D055.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
+| 056 | Selección múltiple en la lista | Móvil | `D056.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
+| 057 | Chats fijados | Móvil | `D057.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
+| 058 | Barra de navegación inferior | Móvil | `D058.dc.html` | `components/chat/CrystalNavBar.tsx` | Diseñado |
+
+### Conversación
+
+| N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
+|---|---|---|---|---|---|
+| 059 | Archivo grande reanudable | Móvil | `ArchivoGrande.dc.html` | `components/chat/LargeFileBubble.tsx` | Diseñado |
+| 060 | Archivos y enlaces del chat | Móvil | `ArchivosChat.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
+| 061 | Conversación en escritorio, tres columnas | Escritorio | `ConversacionEscritorio.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
+| 062 | Conversación uno a uno | Móvil | `Conversacion.dc.html` | `components/chat/MessageBubble.tsx` + `components/chat/surface/ChatSurface.tsx` | Diseñado |
+| 063 | Hoja de adjuntos | Móvil | `Adjuntos.dc.html` | `components/terminal/LedgerChatV2.tsx (composer)` | Diseñado |
+| 064 | Menú de un mensaje | Móvil | `MenuMensaje.dc.html` | `components/chat/ui/ContextMenu.tsx` | Diseñado |
+| 065 | Emoji, stickers y reacciones | Móvil | `Expresiones.dc.html` | `components/chat/ExpressionPicker.tsx` | Diseñado |
+| 066 | Nota de voz | Móvil | `NotaVoz.dc.html` | `components/chat/CustomAudioPlayer.tsx` | Diseñado |
+| 067 | Visor de fotos y vídeos | Móvil | `VisorMedia.dc.html` | `components/chat/RemoteAttachmentBubble.tsx` (visor dentro) | Diseñado |
+| 068 | Reenviar a… | Móvil | `Reenviar.dc.html` | `components/chat/MessageBubble.tsx` (acción de reenviar) | Diseñado |
+| 069 | Mensajes guardados | Móvil | `Guardados.dc.html` | `components/chat/SavedMessagesModal.tsx` | Diseñado |
+| 070 | Programar un mensaje | Móvil | `ProgramarMensaje.dc.html` | `components/chat/ScheduleMessageSheet.tsx` | Diseñado |
+| 071 | Mensajes temporales del chat | Móvil | `Temporales.dc.html` | `components/chat/BurnTimerSheet.tsx` | Diseñado |
+| 072 | Números de seguridad | Móvil | `NumerosSeguridad.dc.html` | `components/chat/EncryptionInfoSheet.tsx` | Diseñado |
+| 073 | Información del contacto | Móvil | `InfoContacto.dc.html` | `components/chat/ContactInfoPanel.tsx` | Diseñado |
+| 074 | Búsqueda dentro del chat | Móvil | `BuscarEnChat.dc.html` | `components/chat/InChatSearch.tsx` | Diseñado |
+| 075 | Notas privadas | Móvil | `NotasPrivadas.dc.html` | `components/chat/PrivateNotesView.tsx` | Diseñado |
+| 076 | Borrar para todos: confirmación | Móvil | `D076.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 077 | Mensaje editado y borrado | Móvil | `D077.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 078 | Selección múltiple | Móvil | `D078.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 079 | Mensaje fijado | Móvil | `D079.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 080 | Respuesta citada | Móvil | `D080.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 081 | Hilo de respuestas | Móvil | `D081.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 082 | Mensaje que no se pudo descifrar | Móvil | `D082.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 083 | El contacto cambió de dispositivo | Móvil | `D083.dc.html` | `components/chat/ContactInfoPanel.tsx` | Diseñado |
+| 084 | Adjunto que falló | Móvil | `D084.dc.html` | `components/chat/RemoteAttachmentBubble.tsx` | Diseñado |
+| 085 | Permiso de micrófono denegado | Móvil | `D085.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 086 | Cámara para enviar una foto | Móvil | `D086.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 087 | Editar una foto antes de enviar | Móvil | `D087.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 088 | Visor de PDF | Móvil | `D088.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 089 | Mensajes programados | Móvil | `D089.dc.html` | `components/chat/ScheduleMessageSheet.tsx` | Diseñado |
+| 090 | Denunciar un mensaje | Móvil | `D090.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 091 | Chat con alguien sin verificar | Móvil | `D091.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 092 | Cargando mensajes antiguos | Móvil | `D092.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 093 | Atajos de teclado | Escritorio | `Atajos.dc.html` | `components/chat/KeyboardShortcutsModal.tsx` | Diseñado |
+| 094 | Artículo: editor | Escritorio | `D094.dc.html` | `components/chat/article/ArticleView.tsx` | Diseñado |
+| 095 | Artículo: lectura | Escritorio | `D095.dc.html` | `components/chat/article/ArticleView.tsx` | Diseñado |
+| 096 | Enlace con vista previa desactivada | Móvil | `D096.dc.html` | `components/chat/LedgerLinkPreview.tsx` | Diseñado |
+| 097 | Copiar el enlace de un mensaje | Móvil | `D097.dc.html` | `components/chat/LedgerLinkPreview.tsx` | Diseñado |
+| 098 | Información de entrega de un mensaje | Móvil | `D098.dc.html` | `components/chat/DeliveryDebugPanel.tsx` | Diseñado |
+| 099 | Compartir un contacto | Móvil | `D099.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 100 | Programar una reunión desde el chat | Móvil | `D100.dc.html` | `components/chat/ScheduleMeetingSheet.tsx` | Diseñado |
+| 101 | Sticker en el chat | Móvil | `D101.dc.html` | `components/chat/ExpressionPicker.tsx` | Diseñado |
+| 102 | Vídeo dentro del chat | Móvil | `D102.dc.html` | `components/chat/InlineVideo.tsx` | Diseñado |
+| 103 | Escribiendo y presencia | Móvil | `D103.dc.html` | `components/chat/TypingIndicator.tsx` | Diseñado |
+
+### Grupos
+
+| N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
+|---|---|---|---|---|---|
+| 104 | Crear un grupo: miembros | Móvil | `D104.dc.html` | `components/chat/CreateGroupModal.tsx` | Diseñado |
+| 105 | Crear un grupo: nombre y ajustes | Móvil | `D105.dc.html` | `components/chat/CreateGroupModal.tsx` | Diseñado |
+| 106 | Detalles del grupo | Móvil | `D106.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
+| 107 | Conversación de grupo | Escritorio | `D107.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
+| 108 | Añadir personas al grupo | Móvil | `D108.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
+| 109 | Permisos del grupo | Móvil | `D109.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
+| 110 | Enlace de invitación del grupo | Móvil | `D110.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
+| 111 | Salir del grupo: confirmación | Móvil | `D111.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
+| 112 | Te han quitado del grupo | Móvil | `D112.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
+| 113 | Grupo lleno | Móvil | `D113.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
+| 114 | Administradores del grupo | Móvil | `D114.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
+| 115 | Mensajes temporales del grupo | Móvil | `D115.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
+| 116 | Silenciar un grupo | Móvil | `D116.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
+
+### Comunidades
+
+| N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
+|---|---|---|---|---|---|
+| 117 | Comunidad con temas | Móvil | `Comunidad.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
+| 118 | Mis comunidades | Móvil | `Comunidades.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
+| 119 | Crear una comunidad | Móvil | `ComunidadCrear.dc.html` | `components/communities/CreateCommunitySheet.tsx` | Diseñado |
+| 120 | Ajustes de la comunidad | Móvil | `ComunidadAjustes.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
+| 121 | Miembros y roles | Móvil | `ComunidadMiembros.dc.html` | `components/communities/MemberSheet.tsx` | Diseñado |
+| 122 | Solicitudes de entrada | Móvil | `ComunidadSolicitudes.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
+| 123 | Moderación | Móvil | `ComunidadModeracion.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
+| 124 | Mensajes de un tema | Móvil | `ComunidadTema.dc.html` | `components/communities/CommunityReader.tsx` | Diseñado |
+| 125 | Comunidad en escritorio | Escritorio | `D125.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
+| 126 | Unirse con una invitación | Escritorio | `D126.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
+| 127 | Publicaciones de un canal | Escritorio | `D127.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
+| 128 | Perfil de un miembro | Móvil | `D128.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
+| 129 | Estadísticas para la administración | Escritorio | `D129.dc.html` | `components/chat/CommunityAnalytics.tsx` | Diseñado |
+| 130 | Crear un tema | Móvil | `D130.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
+| 131 | Crear una comunidad: primeros temas | Móvil | `D131.dc.html` | `components/communities/CreateCommunitySheet.tsx` | Diseñado |
+| 132 | Archivos de la comunidad | Móvil | `D132.dc.html` | `components/communities/CommunityMediaSheet.tsx` | Diseñado |
+| 133 | Invitación caducada | Móvil | `D133.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
+| 134 | Solicitud de entrada enviada | Móvil | `D134.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
+| 135 | Normas de la comunidad | Móvil | `D135.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
+| 136 | Expulsar a un miembro: confirmación | Móvil | `D136.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
+| 137 | Modo lento activo | Móvil | `D137.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
+| 138 | Comunidad antigua en solo lectura | Móvil | `D138.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
+| 139 | Transferir la propiedad | Móvil | `D139.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
+| 140 | Encuesta en un tema | Móvil | `D140.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
+| 141 | Moderación: denuncias resueltas | Móvil | `D141.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
+| 142 | Invitaciones a comunidades recibidas | Móvil | `D142.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
+| 143 | Permisos de un rol | Móvil | `D143.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
+| 144 | Tema archivado | Móvil | `D144.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
+| 145 | Anuncio fijado | Móvil | `D145.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
+| 146 | Silenciar una comunidad | Móvil | `D146.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
+
+### Historias
+
+| N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
+|---|---|---|---|---|---|
+| 147 | Ver una historia | Móvil | `HistoriaVisor.dc.html` | `components/chat/status/StoryViewer.tsx` | Diseñado |
+| 148 | Crear una historia | Móvil | `HistoriaCrear.dc.html` | nueva | Diseñado |
+| 149 | Quién ve tu historia | Móvil | `HistoriaAudiencia.dc.html` | nueva | Diseñado |
+| 150 | Vistas de tu historia | Móvil | `HistoriaVistas.dc.html` | nueva | Diseñado |
+| 151 | Respuesta a una historia | Móvil | `HistoriaResponder.dc.html` | `components/chat/status/StoryViewer.tsx` | Diseñado |
+| 152 | Crear una historia con foto | Móvil | `D152.dc.html` | `app/api/chat/stories` (UI nueva) | Diseñado |
+| 153 | Historia caducada | Móvil | `D153.dc.html` | `app/api/chat/stories` (UI nueva) | Diseñado |
+| 154 | Historias archivadas | Móvil | `D154.dc.html` | `app/api/chat/stories` (UI nueva) | Diseñado |
+| 155 | Lista de quién puede ver | Móvil | `D155.dc.html` | `app/api/chat/stories` (UI nueva) | Diseñado |
+| 156 | Silenciar las historias de alguien | Móvil | `D156.dc.html` | `app/api/chat/stories` (UI nueva) | Diseñado |
+| 157 | Historias en escritorio | Escritorio | `D157.dc.html` | `components/chat/status/StoryViewer.tsx` | Diseñado |
+| 158 | Respuestas a tu historia | Móvil | `D158.dc.html` | `app/api/chat/stories` (UI nueva) | Diseñado |
+
+### Llamadas
+
+| N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
+|---|---|---|---|---|---|
+| 159 | Diagnóstico de llamada | Móvil | `Llamada.dc.html` | `components/chat/call/CallScreens.tsx` + `components/chat/LiveLatency.tsx` | Diseñado |
+| 160 | Historial de llamadas | Móvil | `LlamadasHistorial.dc.html` | `components/chat/LedgerChatCallHistory.tsx` | Diseñado |
+| 161 | Llamada entrante | Móvil | `LlamadaEntrante.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
+| 162 | Videollamada | Móvil | `Videollamada.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
+| 163 | Llamada de grupo | Móvil | `LlamadaGrupo.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
+| 164 | Llamada que no conecta | Móvil | `LlamadaFallida.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
+| 165 | Ajustes de llamadas | Móvil | `LlamadasAjustes.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 166 | Programar una llamada | Móvil | `LlamadaProgramar.dc.html` | `components/chat/ScheduleMeetingSheet.tsx` | Diseñado |
+| 167 | Llamando | Móvil | `D167.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
+| 168 | Llamada minimizada | Móvil | `D168.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
+| 169 | Tarjeta de reunión en el chat | Móvil | `D169.dc.html` | `components/chat/MeetingCard.tsx` | Diseñado |
+| 170 | Videollamada en escritorio | Escritorio | `D170.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
+| 171 | Compartir pantalla | Escritorio | `D171.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
+| 172 | Llamada de grupo en escritorio | Escritorio | `D172.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
+| 173 | Sala de espera de una reunión | Escritorio | `D173.dc.html` | `components/chat/MeetingCard.tsx` | Diseñado |
+| 174 | Permisos de cámara y micrófono | Móvil | `D174.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
+| 175 | Llamada en espera | Móvil | `D175.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
+| 176 | Calidad baja | Móvil | `D176.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
+| 177 | Llamada terminada: resumen | Móvil | `D177.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
+| 178 | Unirse a una llamada por enlace | Escritorio | `D178.dc.html` | `components/chat/MeetingCard.tsx` | Diseñado |
+| 179 | Rechazar con un mensaje | Móvil | `D179.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
+| 180 | Ajustes de vídeo | Móvil | `D180.dc.html` | `components/chat/LedgerCallsTab.tsx` | Diseñado |
+| 181 | Relay lento durante la llamada | Móvil | `D181.dc.html` | `components/chat/LedgerCallsTab.tsx` | Diseñado |
+
+### Contactos y solicitudes
+
+| N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
+|---|---|---|---|---|---|
+| 182 | Bandeja de solicitudes | Móvil | `Solicitudes.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
+| 183 | Detalle de una solicitud | Móvil | `SolicitudDetalle.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
+| 184 | Añadir un contacto | Móvil | `SolicitudEnviar.dc.html` | `components/chat/LedgerChatUserSearch.tsx` | Diseñado |
+| 185 | Código de contacto | Móvil | `ContactoQR.dc.html` | `components/chat/profile/ProfileShare.tsx` | Diseñado |
+| 186 | Primer chat tras aceptar | Móvil | `SolicitudAceptada.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
+| 187 | Solicitudes filtradas | Móvil | `SolicitudesFiltradas.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
+| 188 | Lista de contactos | Móvil | `D188.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
+| 189 | Solicitud enviada, pendiente | Móvil | `D189.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
+| 190 | Solicitud rechazada | Móvil | `D190.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
+| 191 | Perfil público web | Escritorio | `D191.dc.html` | `components/chat/profile/ProfileShare.tsx` | Diseñado |
+| 192 | Compartir tu perfil | Móvil | `D192.dc.html` | `components/chat/profile/ProfileShare.tsx` | Diseñado |
+| 193 | Editar un contacto | Móvil | `D193.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
+| 194 | Bloquear: confirmación | Móvil | `D194.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
+| 195 | Denunciar una cuenta | Móvil | `D195.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
+| 196 | Contactos en común | Móvil | `D196.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
+| 197 | Por qué no importamos tu agenda | Móvil | `D197.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
+| 198 | Invitar a quien no usa Ledger Chat | Móvil | `D198.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
+
+### Ajustes
+
+| N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
+|---|---|---|---|---|---|
+| 199 | Ajustes | Móvil | `Ajustes.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 200 | Cuenta y perfil | Móvil | `AjustesCuenta.dc.html` | `components/chat/LedgerChatProfile.tsx` | Diseñado |
+| 201 | Nombre de usuario y enlace | Móvil | `AjustesUsuario.dc.html` | `components/chat/LedgerChatProfile.tsx` | Diseñado |
+| 202 | Seguridad | Móvil | `AjustesSeguridad.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 203 | Almacenamiento y datos | Móvil | `AjustesAlmacenamiento.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 204 | Idioma | Móvil | `AjustesIdioma.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 205 | Chats y mensajes temporales | Móvil | `AjustesChats.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 206 | Bloqueados | Móvil | `AjustesBloqueados.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 207 | Privacidad granular | Móvil | `Privacidad.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 208 | Notificaciones | Móvil | `Notificaciones.dc.html` | `app/settings/notifications` | Diseñado |
+| 209 | Ledger Relay propio | Móvil | `Relay.dc.html` | `components/chat/settings/NodeChoiceSheet.tsx` | Diseñado |
+| 210 | Ajustes en escritorio | Escritorio | `D210.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 211 | Diagnóstico de mensajería | Móvil | `D211.dc.html` | `components/chat/settings/MessagingStatusPanel.tsx` | Diseñado |
+| 212 | Últimos accesos | Móvil | `D212.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 213 | Añadir una llave de acceso | Móvil | `D213.dc.html` | `components/link/BackupPasskeyCard.tsx` | Diseñado |
+| 214 | Bloqueo de la app | Móvil | `D214.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 215 | Liberar espacio | Móvil | `D215.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 216 | Exportar un chat | Móvil | `D216.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 217 | Excepciones de notificaciones | Móvil | `D217.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 218 | Nodo de Aztec | Móvil | `D218.dc.html` | `components/chat/settings/NodeChoiceSheet.tsx` | Diseñado |
+| 219 | Cookies y consentimiento | Escritorio | `D219.dc.html` | `components/privacy/CookieContext.tsx` | Diseñado |
+| 220 | Lo que ve nuestro servidor | Móvil | `D220.dc.html` | `components/privacy/DisclosurePanel.tsx` | Diseñado |
+| 221 | Accesibilidad | Móvil | `D221.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 222 | Uso de datos | Móvil | `D222.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 223 | Sobre Ledger Chat | Móvil | `D223.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 224 | Licencias de código abierto | Móvil | `D224.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+
+### Apariencia
+
+| N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
+|---|---|---|---|---|---|
+| 225 | Tema | Móvil | `Apariencia.dc.html` | `components/chat/ThemePickerSheet.tsx` | Diseñado |
+| 226 | Tamaño del texto | Móvil | `AparienciaTexto.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 227 | Fondo de los chats | Móvil | `AparienciaFondo.dc.html` | `components/chat/WallpaperPickerSheet.tsx` | Diseñado |
+| 228 | Burbujas y densidad | Móvil | `AparienciaDensidad.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 229 | Icono de la app | Móvil | `AparienciaIcono.dc.html` | nueva (iOS/Android nativo) | Diseñado |
+| 230 | Tema oscuro, vista | Móvil | `AparienciaOscuro.dc.html` | `components/chat/ThemePickerSheet.tsx` | Diseñado |
+| 231 | Tema oscuro en escritorio | Escritorio | `D231.dc.html` | `components/chat/ThemePickerSheet.tsx` | Diseñado |
+| 232 | Más contraste | Móvil | `D232.dc.html` | `components/chat/ThemePickerSheet.tsx` | Diseñado |
+| 233 | Texto al 200 % | Móvil | `D233.dc.html` | `components/chat/ThemePickerSheet.tsx` | Diseñado |
+| 234 | Emoji del sistema o de la app | Móvil | `D234.dc.html` | `components/chat/ThemePickerSheet.tsx` | Diseñado |
+| 235 | Tamaño del texto en escritorio | Escritorio | `D235.dc.html` | `components/chat/ThemePickerSheet.tsx` | Diseñado |
+
+### Wallet y pagos
+
+| N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
+|---|---|---|---|---|---|
+| 236 | Wallet en escritorio | Escritorio | `WalletEscritorio.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
+| 237 | Inicio de la wallet | Móvil | `WalletInicio.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
+| 238 | Crear la wallet privada | Móvil | `WalletCrear.dc.html` | `components/zk/WalletCreation.tsx` | Diseñado |
+| 239 | Enviar un pago en un chat | Móvil | `PagoEnviar.dc.html` | `components/chat/ZkMoneyModal.tsx` | Diseñado |
+| 240 | Revisar antes de enviar | Móvil | `PagoRevisar.dc.html` | `components/chat/PaymentDisclosure.tsx` | Diseñado |
+| 241 | Enviando: prueba en curso | Móvil | `PagoProbando.dc.html` | `components/chat/ProvingStatus.tsx` | Diseñado |
+| 242 | Pago enviado | Móvil | `PagoEnviado.dc.html` | `components/chat/ZkMoneyModal.tsx` | Diseñado |
+| 243 | Pago fallido: no se envió nada | Móvil | `PagoFallido.dc.html` | `components/chat/ZkMoneyModal.tsx` | Diseñado |
+| 244 | Solicitar un pago | Móvil | `PagoSolicitar.dc.html` | `components/chat/PaymentRequestComposer.tsx` | Diseñado |
+| 245 | Tarjeta de pago en el chat | Móvil | `PagoTarjeta.dc.html` | `components/chat/PaymentCard.tsx` | Diseñado |
+| 246 | Tarjeta de solicitud en el chat | Móvil | `PagoSolicitudTarjeta.dc.html` | `components/chat/PaymentRequestCard.tsx` | Diseñado |
+| 247 | Recibir | Móvil | `WalletRecibir.dc.html` | `components/zk/wallet/ReceiversCard.tsx` | Diseñado |
+| 248 | Actividad de pagos | Escritorio | `WalletActividad.dc.html` | `components/settings/PaymentHistory.tsx` | Diseñado |
+| 249 | Detalle de un pago | Móvil | `PagoDetalle.dc.html` | `components/zk/wallet/WalletActivity.tsx` | Diseñado |
+| 250 | Crear un acuerdo | Móvil | `D250.dc.html` | `components/chat/AgreementCard.tsx` | Diseñado |
+| 251 | Acuerdo en el chat | Móvil | `D251.dc.html` | `components/chat/AgreementCard.tsx` | Diseñado |
+| 252 | Reclamar un acuerdo | Móvil | `D252.dc.html` | `components/chat/AgreementCard.tsx` | Diseñado |
+| 253 | Reembolsar un acuerdo | Móvil | `D253.dc.html` | `components/chat/AgreementCard.tsx` | Diseñado |
+| 254 | Pago por tiempo | Móvil | `D254.dc.html` | `components/chat/AgreementCard.tsx` | Diseñado |
+| 255 | Pago por tiempo en curso | Escritorio | `D255.dc.html` | `components/chat/AgreementCard.tsx` | Diseñado |
+| 256 | Depositar desde Ethereum | Escritorio | `WalletDepositar.dc.html` | `components/zk/wallet/oxide/OxideDeposit.tsx` | Diseñado |
+| 257 | Retirar a Ethereum | Móvil | `D257.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
+| 258 | Comisión pública: consentimiento | Móvil | `ComisionPublica.dc.html` | `components/zk/wallet/PublicFeeConsent.tsx` | Diseñado |
+| 259 | Comisión: enlace para que paguen | Móvil | `D259.dc.html` | `components/zk/wallet/PublicFeeConsent.tsx` | Diseñado |
+| 260 | Centro de seguridad de la wallet | Móvil | `WalletSeguridad.dc.html` | `components/zk/wallet/SecurityCenter.tsx` | Diseñado |
+| 261 | Límites de la beta | Móvil | `WalletLimites.dc.html` | `components/beta/PaymentsAvailability.tsx` | Diseñado |
+| 262 | Pagos nuevos en pausa | Móvil | `PagosPausa.dc.html` | `components/zk/PrivateWalletStatus.tsx` | Diseñado |
+| 263 | Recarga necesaria para pagar | Móvil | `D263.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
+| 264 | Saldo privado y saldo público | Móvil | `WalletSaldos.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
+| 265 | Mover a tu saldo público | Móvil | `D265.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
+| 266 | Activos disponibles | Móvil | `D266.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
+| 267 | WalletConnect: conectar | Móvil | `D267.dc.html` | `components/walletconnect/SessionRequestModal.tsx` | Diseñado |
+| 268 | WalletConnect: firmar | Móvil | `D268.dc.html` | `components/walletconnect/SessionRequestModal.tsx` | Diseñado |
+| 269 | WalletConnect: sesiones activas | Móvil | `D269.dc.html` | `components/walletconnect/SessionRequestModal.tsx` | Diseñado |
+| 270 | Wallet de Ethereum conectada | Escritorio | `D270.dc.html` | `components/walletconnect/SessionRequestModal.tsx` | Diseñado |
+| 271 | Factura privada | Móvil | `D271.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
+| 272 | Propina en una comunidad | Móvil | `D272.dc.html` | `components/chat/SendTipModal.tsx` | Diseñado |
+| 273 | Tesorería de la comunidad | Escritorio | `D273.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
+| 274 | Pagos en el chat: privacidad | Móvil | `D274.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
+| 275 | Historial exportado | Móvil | `D275.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
+| 276 | Tokens de prueba de la beta | Móvil | `D276.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
+| 277 | Comprobante privado de un pago | Móvil | `D277.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
+| 278 | Pago recibido: aviso | Móvil | `D278.dc.html` | `components/chat/IncomingPaymentNotifier.tsx` | Diseñado |
+| 279 | Pagar a alguien sin wallet | Móvil | `D279.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
+| 280 | Acuerdo vencido | Móvil | `D280.dc.html` | `components/chat/AgreementCard.tsx` | Diseñado |
+
+### Sistema, estado y ayuda
+
+| N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
+|---|---|---|---|---|---|
+| 281 | Estado del servicio | Móvil | `Estado.dc.html` | `components/status/StatusBoard.tsx` | Diseñado |
+| 282 | Ayuda y reporte de problemas | Móvil | `Ayuda.dc.html` | nueva | Diseñado |
+| 283 | Estado del servicio en la web | Escritorio | `D283.dc.html` | `components/status/StatusBoard.tsx` | Diseñado |
+| 284 | Incidente: detalle | Móvil | `D284.dc.html` | `components/status/StatusBoard.tsx` | Diseñado |
+| 285 | Sin conexión en toda la app | Móvil | `D285.dc.html` | `components/chat/SyncStatusStrip.tsx` | Diseñado |
+| 286 | Error inesperado | Móvil | `D286.dc.html` | `app/error.tsx` + `app/global-error.tsx` | Diseñado |
+| 287 | Aviso de actualización | Móvil | `D287.dc.html` | `components/chat/LedgerUpdatesTab.tsx` | Diseñado |
+| 288 | Artículo de ayuda | Móvil | `D288.dc.html` | nueva | Diseñado |
+| 289 | Problema enviado | Móvil | `D289.dc.html` | nueva | Diseñado |
+| 290 | Notificación del sistema: mensaje | Móvil | `D290.dc.html` | nueva | Diseñado |
+| 291 | Notificación del sistema: llamada | Móvil | `D291.dc.html` | nueva | Diseñado |
+| 292 | Aviso dentro de la app | Móvil | `D292.dc.html` | nueva | Diseñado |
+| 293 | Instalar la app | Móvil | `D293.dc.html` | nueva | Diseñado |
+| 294 | Navegador no compatible | Escritorio | `D294.dc.html` | nueva | Diseñado |
+| 295 | Riesgos de la beta | Móvil | `D295.dc.html` | `components/chat/AlphaRiskAck.tsx` | Diseñado |
+| 296 | Red de Aztec lenta | Móvil | `D296.dc.html` | `components/status/StatusBoard.tsx` | Diseñado |
+| 297 | Página no encontrada | Escritorio | `D297.dc.html` | `app/not-found.tsx` | Diseñado |
+| 298 | Navegación privada detectada | Móvil | `D298.dc.html` | nueva | Diseñado |
+| 299 | Sin espacio en el dispositivo | Móvil | `D299.dc.html` | nueva | Diseñado |
+| 300 | Reloj del dispositivo desajustado | Móvil | `D300.dc.html` | nueva | Diseñado |
+
+285 diseños tienen ya un componente o ruta donde integrarse; 15 son pantallas nuevas.
 
 ## Orden de integración
 

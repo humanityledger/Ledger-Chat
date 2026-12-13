@@ -1,0 +1,2673 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-13T19:36:13Z"
+  },
+  "title": "Ledger Chat: 15 modelos de UI pendientes",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 260,
+      "w": 390,
+      "h": 844,
+      "title": "001 · Bienvenida sin asistencia",
+      "is_interactive": true
+    },
+    "Migracion.dc.html": {
+      "x": 470,
+      "y": 260,
+      "w": 390,
+      "h": 844,
+      "title": "026 · Cambio de red de mensajes"
+    },
+    "Recuperar.dc.html": {
+      "x": 940,
+      "y": 260,
+      "w": 390,
+      "h": 844,
+      "title": "002 · Recuperar la cuenta"
+    },
+    "Dispositivos.dc.html": {
+      "x": 1410,
+      "y": 260,
+      "w": 390,
+      "h": 844,
+      "title": "024 · Dispositivos enlazados"
+    },
+    "Bandeja.dc.html": {
+      "x": 1880,
+      "y": 260,
+      "w": 390,
+      "h": 844,
+      "title": "025 · Mensajes sin conexión"
+    },
+    "ArchivoGrande.dc.html": {
+      "x": 0,
+      "y": 1524,
+      "w": 390,
+      "h": 844,
+      "title": "059 · Archivo grande reanudable"
+    },
+    "ArchivosChat.dc.html": {
+      "x": 470,
+      "y": 1524,
+      "w": 390,
+      "h": 844,
+      "title": "060 · Archivos y enlaces del chat",
+      "is_interactive": true
+    },
+    "Comunidad.dc.html": {
+      "x": 940,
+      "y": 1524,
+      "w": 390,
+      "h": 844,
+      "title": "117 · Comunidad con temas"
+    },
+    "Notificaciones.dc.html": {
+      "x": 1410,
+      "y": 1524,
+      "w": 390,
+      "h": 844,
+      "title": "208 · Notificaciones",
+      "is_interactive": true
+    },
+    "Llamada.dc.html": {
+      "x": 1880,
+      "y": 1524,
+      "w": 390,
+      "h": 844,
+      "title": "159 · Diagnóstico de llamada"
+    },
+    "Privacidad.dc.html": {
+      "x": 0,
+      "y": 2788,
+      "w": 390,
+      "h": 844,
+      "title": "207 · Privacidad granular",
+      "is_interactive": true
+    },
+    "Verificacion.dc.html": {
+      "x": 470,
+      "y": 2788,
+      "w": 390,
+      "h": 844,
+      "title": "003 · Persona verificada sin pasaporte"
+    },
+    "Estado.dc.html": {
+      "x": 940,
+      "y": 2788,
+      "w": 390,
+      "h": 844,
+      "title": "281 · Estado del servicio"
+    },
+    "Ayuda.dc.html": {
+      "x": 1410,
+      "y": 2788,
+      "w": 390,
+      "h": 844,
+      "title": "282 · Ayuda y reporte de problemas",
+      "is_interactive": true
+    },
+    "Relay.dc.html": {
+      "x": 1880,
+      "y": 2788,
+      "w": 390,
+      "h": 844,
+      "title": "209 · Ledger Relay propio",
+      "is_interactive": true
+    },
+    "Ajustes.dc.html": {
+      "x": 0,
+      "y": 4052,
+      "w": 390,
+      "h": 844,
+      "title": "199 · Ajustes"
+    },
+    "AjustesCuenta.dc.html": {
+      "x": 470,
+      "y": 4052,
+      "w": 390,
+      "h": 844,
+      "title": "200 · Cuenta y perfil"
+    },
+    "AjustesUsuario.dc.html": {
+      "x": 940,
+      "y": 4052,
+      "w": 390,
+      "h": 844,
+      "title": "201 · Nombre de usuario y enlace"
+    },
+    "AjustesSeguridad.dc.html": {
+      "x": 1410,
+      "y": 4052,
+      "w": 390,
+      "h": 844,
+      "title": "202 · Seguridad"
+    },
+    "AjustesAlmacenamiento.dc.html": {
+      "x": 1880,
+      "y": 4052,
+      "w": 390,
+      "h": 844,
+      "title": "203 · Almacenamiento y datos"
+    },
+    "AjustesIdioma.dc.html": {
+      "x": 2350,
+      "y": 4052,
+      "w": 390,
+      "h": 844,
+      "title": "204 · Idioma"
+    },
+    "AjustesChats.dc.html": {
+      "x": 2820,
+      "y": 4052,
+      "w": 390,
+      "h": 844,
+      "title": "205 · Chats y mensajes temporales"
+    },
+    "AjustesBloqueados.dc.html": {
+      "x": 3290,
+      "y": 4052,
+      "w": 390,
+      "h": 844,
+      "title": "206 · Bloqueados"
+    },
+    "HistoriasLista.dc.html": {
+      "x": 0,
+      "y": 5316,
+      "w": 390,
+      "h": 844,
+      "title": "040 · Historias en la lista de chats"
+    },
+    "HistoriaVisor.dc.html": {
+      "x": 470,
+      "y": 5316,
+      "w": 390,
+      "h": 844,
+      "title": "147 · Ver una historia"
+    },
+    "HistoriaCrear.dc.html": {
+      "x": 940,
+      "y": 5316,
+      "w": 390,
+      "h": 844,
+      "title": "148 · Crear una historia"
+    },
+    "HistoriaAudiencia.dc.html": {
+      "x": 1410,
+      "y": 5316,
+      "w": 390,
+      "h": 844,
+      "title": "149 · Quién ve tu historia"
+    },
+    "HistoriaVistas.dc.html": {
+      "x": 1880,
+      "y": 5316,
+      "w": 390,
+      "h": 844,
+      "title": "150 · Vistas de tu historia"
+    },
+    "HistoriaResponder.dc.html": {
+      "x": 2350,
+      "y": 5316,
+      "w": 390,
+      "h": 844,
+      "title": "151 · Respuesta a una historia"
+    },
+    "Comunidades.dc.html": {
+      "x": 0,
+      "y": 6580,
+      "w": 390,
+      "h": 844,
+      "title": "118 · Mis comunidades"
+    },
+    "ComunidadCrear.dc.html": {
+      "x": 470,
+      "y": 6580,
+      "w": 390,
+      "h": 844,
+      "title": "119 · Crear una comunidad"
+    },
+    "ComunidadAjustes.dc.html": {
+      "x": 940,
+      "y": 6580,
+      "w": 390,
+      "h": 844,
+      "title": "120 · Ajustes de la comunidad"
+    },
+    "ComunidadMiembros.dc.html": {
+      "x": 1410,
+      "y": 6580,
+      "w": 390,
+      "h": 844,
+      "title": "121 · Miembros y roles"
+    },
+    "ComunidadSolicitudes.dc.html": {
+      "x": 1880,
+      "y": 6580,
+      "w": 390,
+      "h": 844,
+      "title": "122 · Solicitudes de entrada"
+    },
+    "ComunidadModeracion.dc.html": {
+      "x": 2350,
+      "y": 6580,
+      "w": 390,
+      "h": 844,
+      "title": "123 · Moderación"
+    },
+    "ComunidadTema.dc.html": {
+      "x": 2820,
+      "y": 6580,
+      "w": 390,
+      "h": 844,
+      "title": "124 · Mensajes de un tema"
+    },
+    "LlamadasHistorial.dc.html": {
+      "x": 0,
+      "y": 7844,
+      "w": 390,
+      "h": 844,
+      "title": "160 · Historial de llamadas"
+    },
+    "LlamadaEntrante.dc.html": {
+      "x": 470,
+      "y": 7844,
+      "w": 390,
+      "h": 844,
+      "title": "161 · Llamada entrante"
+    },
+    "Videollamada.dc.html": {
+      "x": 940,
+      "y": 7844,
+      "w": 390,
+      "h": 844,
+      "title": "162 · Videollamada"
+    },
+    "LlamadaGrupo.dc.html": {
+      "x": 1410,
+      "y": 7844,
+      "w": 390,
+      "h": 844,
+      "title": "163 · Llamada de grupo"
+    },
+    "LlamadaFallida.dc.html": {
+      "x": 1880,
+      "y": 7844,
+      "w": 390,
+      "h": 844,
+      "title": "164 · Llamada que no conecta"
+    },
+    "LlamadasAjustes.dc.html": {
+      "x": 2350,
+      "y": 7844,
+      "w": 390,
+      "h": 844,
+      "title": "165 · Ajustes de llamadas"
+    },
+    "LlamadaProgramar.dc.html": {
+      "x": 2820,
+      "y": 7844,
+      "w": 390,
+      "h": 844,
+      "title": "166 · Programar una llamada"
+    },
+    "Solicitudes.dc.html": {
+      "x": 0,
+      "y": 9108,
+      "w": 390,
+      "h": 844,
+      "title": "182 · Bandeja de solicitudes"
+    },
+    "SolicitudDetalle.dc.html": {
+      "x": 470,
+      "y": 9108,
+      "w": 390,
+      "h": 844,
+      "title": "183 · Detalle de una solicitud"
+    },
+    "SolicitudEnviar.dc.html": {
+      "x": 940,
+      "y": 9108,
+      "w": 390,
+      "h": 844,
+      "title": "184 · Añadir un contacto"
+    },
+    "ContactoQR.dc.html": {
+      "x": 1410,
+      "y": 9108,
+      "w": 390,
+      "h": 844,
+      "title": "185 · Código de contacto"
+    },
+    "SolicitudAceptada.dc.html": {
+      "x": 1880,
+      "y": 9108,
+      "w": 390,
+      "h": 844,
+      "title": "186 · Primer chat tras aceptar"
+    },
+    "SolicitudesFiltradas.dc.html": {
+      "x": 2350,
+      "y": 9108,
+      "w": 390,
+      "h": 844,
+      "title": "187 · Solicitudes filtradas"
+    },
+    "Apariencia.dc.html": {
+      "x": 0,
+      "y": 10372,
+      "w": 390,
+      "h": 844,
+      "title": "225 · Tema",
+      "is_interactive": true
+    },
+    "AparienciaTexto.dc.html": {
+      "x": 470,
+      "y": 10372,
+      "w": 390,
+      "h": 844,
+      "title": "226 · Tamaño del texto",
+      "is_interactive": true
+    },
+    "AparienciaFondo.dc.html": {
+      "x": 940,
+      "y": 10372,
+      "w": 390,
+      "h": 844,
+      "title": "227 · Fondo de los chats"
+    },
+    "AparienciaDensidad.dc.html": {
+      "x": 1410,
+      "y": 10372,
+      "w": 390,
+      "h": 844,
+      "title": "228 · Burbujas y densidad"
+    },
+    "AparienciaIcono.dc.html": {
+      "x": 1880,
+      "y": 10372,
+      "w": 390,
+      "h": 844,
+      "title": "229 · Icono de la app"
+    },
+    "AparienciaOscuro.dc.html": {
+      "x": 2350,
+      "y": 10372,
+      "w": 390,
+      "h": 844,
+      "title": "230 · Tema oscuro, vista"
+    },
+    "ConversacionEscritorio.dc.html": {
+      "x": 0,
+      "y": 11636,
+      "w": 1440,
+      "h": 900,
+      "title": "061 · Conversación en escritorio, tres columnas",
+      "expand": "fill"
+    },
+    "Conversacion.dc.html": {
+      "x": 1520,
+      "y": 11636,
+      "w": 390,
+      "h": 844,
+      "title": "062 · Conversación uno a uno"
+    },
+    "Adjuntos.dc.html": {
+      "x": 1990,
+      "y": 11636,
+      "w": 390,
+      "h": 844,
+      "title": "063 · Hoja de adjuntos"
+    },
+    "MenuMensaje.dc.html": {
+      "x": 2460,
+      "y": 11636,
+      "w": 390,
+      "h": 844,
+      "title": "064 · Menú de un mensaje"
+    },
+    "Expresiones.dc.html": {
+      "x": 2930,
+      "y": 11636,
+      "w": 390,
+      "h": 844,
+      "title": "065 · Emoji, stickers y reacciones"
+    },
+    "NotaVoz.dc.html": {
+      "x": 3400,
+      "y": 11636,
+      "w": 390,
+      "h": 844,
+      "title": "066 · Nota de voz"
+    },
+    "VisorMedia.dc.html": {
+      "x": 3870,
+      "y": 11636,
+      "w": 390,
+      "h": 844,
+      "title": "067 · Visor de fotos y vídeos"
+    },
+    "Reenviar.dc.html": {
+      "x": 4340,
+      "y": 11636,
+      "w": 390,
+      "h": 844,
+      "title": "068 · Reenviar a…"
+    },
+    "Guardados.dc.html": {
+      "x": 4810,
+      "y": 11636,
+      "w": 390,
+      "h": 844,
+      "title": "069 · Mensajes guardados"
+    },
+    "ProgramarMensaje.dc.html": {
+      "x": 5280,
+      "y": 11636,
+      "w": 390,
+      "h": 844,
+      "title": "070 · Programar un mensaje"
+    },
+    "Temporales.dc.html": {
+      "x": 5750,
+      "y": 11636,
+      "w": 390,
+      "h": 844,
+      "title": "071 · Mensajes temporales del chat"
+    },
+    "NumerosSeguridad.dc.html": {
+      "x": 6220,
+      "y": 11636,
+      "w": 390,
+      "h": 844,
+      "title": "072 · Números de seguridad"
+    },
+    "InfoContacto.dc.html": {
+      "x": 6690,
+      "y": 11636,
+      "w": 390,
+      "h": 844,
+      "title": "073 · Información del contacto"
+    },
+    "BuscarEnChat.dc.html": {
+      "x": 7160,
+      "y": 11636,
+      "w": 390,
+      "h": 844,
+      "title": "074 · Búsqueda dentro del chat"
+    },
+    "NotasPrivadas.dc.html": {
+      "x": 7630,
+      "y": 11636,
+      "w": 390,
+      "h": 844,
+      "title": "075 · Notas privadas"
+    },
+    "Catalogo.dc.html": {
+      "x": 4200,
+      "y": 260,
+      "w": 1440,
+      "h": 6200,
+      "title": "Catálogo de los 300 diseños",
+      "expand": "fill"
+    },
+    "Connect.dc.html": {
+      "x": 0,
+      "y": 12956,
+      "w": 1440,
+      "h": 900,
+      "title": "004 · Entrar en Ledger Chat",
+      "expand": "fill"
+    },
+    "Mosaico.dc.html": {
+      "x": 1520,
+      "y": 12956,
+      "w": 390,
+      "h": 844,
+      "title": "007 · Prueba humana del mosaico",
+      "is_interactive": true
+    },
+    "BetaAcceso.dc.html": {
+      "x": 1990,
+      "y": 12956,
+      "w": 1440,
+      "h": 900,
+      "title": "009 · Acceso a la beta",
+      "expand": "fill"
+    },
+    "OtraPestana.dc.html": {
+      "x": 3510,
+      "y": 12956,
+      "w": 1440,
+      "h": 900,
+      "title": "011 · Abierto en otra pestaña",
+      "expand": "fill"
+    },
+    "Revocado.dc.html": {
+      "x": 5030,
+      "y": 12956,
+      "w": 390,
+      "h": 844,
+      "title": "012 · Dispositivo desconectado"
+    },
+    "Mantenimiento.dc.html": {
+      "x": 5500,
+      "y": 12956,
+      "w": 1440,
+      "h": 900,
+      "title": "013 · Mantenimiento",
+      "expand": "fill"
+    },
+    "EnlazarEscanear.dc.html": {
+      "x": 7020,
+      "y": 12956,
+      "w": 390,
+      "h": 844,
+      "title": "027 · Nuevo dispositivo: escanear"
+    },
+    "EnlazarAprobar.dc.html": {
+      "x": 7490,
+      "y": 12956,
+      "w": 390,
+      "h": 844,
+      "title": "028 · Aprobar un dispositivo nuevo"
+    },
+    "SyncInicial.dc.html": {
+      "x": 7960,
+      "y": 12956,
+      "w": 1440,
+      "h": 900,
+      "title": "030 · Sincronización del primer arranque",
+      "expand": "fill"
+    },
+    "CopiaHistorial.dc.html": {
+      "x": 9480,
+      "y": 12956,
+      "w": 390,
+      "h": 844,
+      "title": "031 · Copia de seguridad del historial"
+    },
+    "EscritorioLista.dc.html": {
+      "x": 9950,
+      "y": 12956,
+      "w": 1440,
+      "h": 900,
+      "title": "041 · Lista de chats en escritorio",
+      "expand": "fill"
+    },
+    "ChatsFiltros.dc.html": {
+      "x": 11470,
+      "y": 12956,
+      "w": 390,
+      "h": 844,
+      "title": "042 · Filtros: no leídos, grupos, comunidades"
+    },
+    "ChatsDeslizar.dc.html": {
+      "x": 11940,
+      "y": 12956,
+      "w": 390,
+      "h": 844,
+      "title": "043 · Acciones al deslizar"
+    },
+    "ChatsArchivados.dc.html": {
+      "x": 12410,
+      "y": 12956,
+      "w": 390,
+      "h": 844,
+      "title": "044 · Chats archivados"
+    },
+    "BusquedaGlobal.dc.html": {
+      "x": 12880,
+      "y": 12956,
+      "w": 1440,
+      "h": 900,
+      "title": "045 · Búsqueda global",
+      "expand": "fill"
+    },
+    "ChatsVacio.dc.html": {
+      "x": 14400,
+      "y": 12956,
+      "w": 390,
+      "h": 844,
+      "title": "047 · Primer uso: lista vacía"
+    },
+    "Novedades.dc.html": {
+      "x": 14870,
+      "y": 12956,
+      "w": 390,
+      "h": 844,
+      "title": "048 · Novedades"
+    },
+    "Escaner.dc.html": {
+      "x": 15340,
+      "y": 12956,
+      "w": 390,
+      "h": 844,
+      "title": "049 · Escáner universal"
+    },
+    "Atajos.dc.html": {
+      "x": 15810,
+      "y": 12956,
+      "w": 1440,
+      "h": 900,
+      "title": "093 · Atajos de teclado",
+      "expand": "fill"
+    },
+    "Movimiento.dc.html": {
+      "x": 5720,
+      "y": 260,
+      "w": 390,
+      "h": 844,
+      "title": "Sistema de movimiento",
+      "is_interactive": true
+    },
+    "WalletEscritorio.dc.html": {
+      "x": 0,
+      "y": 14276,
+      "w": 1440,
+      "h": 900,
+      "title": "236 · Wallet en escritorio",
+      "expand": "fill"
+    },
+    "WalletInicio.dc.html": {
+      "x": 1520,
+      "y": 14276,
+      "w": 390,
+      "h": 844,
+      "title": "237 · Inicio de la wallet"
+    },
+    "WalletCrear.dc.html": {
+      "x": 1990,
+      "y": 14276,
+      "w": 390,
+      "h": 844,
+      "title": "238 · Crear la wallet privada"
+    },
+    "PagoEnviar.dc.html": {
+      "x": 2460,
+      "y": 14276,
+      "w": 390,
+      "h": 844,
+      "title": "239 · Enviar un pago en un chat"
+    },
+    "PagoRevisar.dc.html": {
+      "x": 2930,
+      "y": 14276,
+      "w": 390,
+      "h": 844,
+      "title": "240 · Revisar antes de enviar"
+    },
+    "PagoProbando.dc.html": {
+      "x": 3400,
+      "y": 14276,
+      "w": 390,
+      "h": 844,
+      "title": "241 · Enviando: prueba en curso"
+    },
+    "PagoEnviado.dc.html": {
+      "x": 3870,
+      "y": 14276,
+      "w": 390,
+      "h": 844,
+      "title": "242 · Pago enviado"
+    },
+    "PagoFallido.dc.html": {
+      "x": 4340,
+      "y": 14276,
+      "w": 390,
+      "h": 844,
+      "title": "243 · Pago fallido: no se envió nada"
+    },
+    "PagoSolicitar.dc.html": {
+      "x": 4810,
+      "y": 14276,
+      "w": 390,
+      "h": 844,
+      "title": "244 · Solicitar un pago"
+    },
+    "PagoTarjeta.dc.html": {
+      "x": 5280,
+      "y": 14276,
+      "w": 390,
+      "h": 844,
+      "title": "245 · Tarjeta de pago en el chat"
+    },
+    "PagoSolicitudTarjeta.dc.html": {
+      "x": 5750,
+      "y": 14276,
+      "w": 390,
+      "h": 844,
+      "title": "246 · Tarjeta de solicitud en el chat"
+    },
+    "WalletRecibir.dc.html": {
+      "x": 6220,
+      "y": 14276,
+      "w": 390,
+      "h": 844,
+      "title": "247 · Recibir"
+    },
+    "WalletActividad.dc.html": {
+      "x": 6690,
+      "y": 14276,
+      "w": 1440,
+      "h": 900,
+      "title": "248 · Actividad de pagos",
+      "expand": "fill"
+    },
+    "PagoDetalle.dc.html": {
+      "x": 8210,
+      "y": 14276,
+      "w": 390,
+      "h": 844,
+      "title": "249 · Detalle de un pago"
+    },
+    "ComisionPublica.dc.html": {
+      "x": 8680,
+      "y": 14276,
+      "w": 390,
+      "h": 844,
+      "title": "258 · Comisión pública: consentimiento"
+    },
+    "WalletSeguridad.dc.html": {
+      "x": 9150,
+      "y": 14276,
+      "w": 390,
+      "h": 844,
+      "title": "260 · Centro de seguridad de la wallet"
+    },
+    "WalletLimites.dc.html": {
+      "x": 9620,
+      "y": 14276,
+      "w": 390,
+      "h": 844,
+      "title": "261 · Límites de la beta"
+    },
+    "PagosPausa.dc.html": {
+      "x": 10090,
+      "y": 14276,
+      "w": 390,
+      "h": 844,
+      "title": "262 · Pagos nuevos en pausa"
+    },
+    "WalletSaldos.dc.html": {
+      "x": 10560,
+      "y": 14276,
+      "w": 390,
+      "h": 844,
+      "title": "264 · Saldo privado y saldo público"
+    },
+    "WalletDepositar.dc.html": {
+      "x": 11030,
+      "y": 14276,
+      "w": 1440,
+      "h": 900,
+      "title": "256 · Depositar desde Ethereum",
+      "expand": "fill"
+    },
+    "D005.dc.html": {
+      "x": 0,
+      "y": 15596,
+      "w": 390,
+      "h": 844,
+      "title": "005 · Entrar con una wallet de Ethereum"
+    },
+    "D006.dc.html": {
+      "x": 470,
+      "y": 15596,
+      "w": 390,
+      "h": 844,
+      "title": "006 · Firma rechazada en la wallet"
+    },
+    "D008.dc.html": {
+      "x": 940,
+      "y": 15596,
+      "w": 390,
+      "h": 844,
+      "title": "008 · Mosaico no superado"
+    },
+    "D010.dc.html": {
+      "x": 1410,
+      "y": 15596,
+      "w": 390,
+      "h": 844,
+      "title": "010 · Solicitud de beta enviada"
+    },
+    "D014.dc.html": {
+      "x": 1880,
+      "y": 15596,
+      "w": 390,
+      "h": 844,
+      "title": "014 · Recuperación: llave no encontrada"
+    },
+    "D015.dc.html": {
+      "x": 2350,
+      "y": 15596,
+      "w": 390,
+      "h": 844,
+      "title": "015 · Recuperación completada"
+    },
+    "D016.dc.html": {
+      "x": 2820,
+      "y": 15596,
+      "w": 390,
+      "h": 844,
+      "title": "016 · Avales: pedir un aval"
+    },
+    "D017.dc.html": {
+      "x": 3290,
+      "y": 15596,
+      "w": 390,
+      "h": 844,
+      "title": "017 · Avales: dar un aval"
+    },
+    "D018.dc.html": {
+      "x": 3760,
+      "y": 15596,
+      "w": 390,
+      "h": 844,
+      "title": "018 · Cuenta veterana: comprobando"
+    },
+    "D019.dc.html": {
+      "x": 4230,
+      "y": 15596,
+      "w": 390,
+      "h": 844,
+      "title": "019 · Verificación completada"
+    },
+    "D020.dc.html": {
+      "x": 4700,
+      "y": 15596,
+      "w": 390,
+      "h": 844,
+      "title": "020 · Borrar la cuenta: confirmación"
+    },
+    "D021.dc.html": {
+      "x": 5170,
+      "y": 15596,
+      "w": 390,
+      "h": 844,
+      "title": "021 · Aceptar los términos de la beta"
+    },
+    "D022.dc.html": {
+      "x": 5640,
+      "y": 15596,
+      "w": 390,
+      "h": 844,
+      "title": "022 · Elegir idioma al empezar"
+    },
+    "D023.dc.html": {
+      "x": 6110,
+      "y": 15596,
+      "w": 390,
+      "h": 844,
+      "title": "023 · Sesión caducada"
+    },
+    "D029.dc.html": {
+      "x": 0,
+      "y": 16916,
+      "w": 390,
+      "h": 844,
+      "title": "029 · Enlace caducado"
+    },
+    "D032.dc.html": {
+      "x": 470,
+      "y": 16916,
+      "w": 390,
+      "h": 844,
+      "title": "032 · Restaurar una copia"
+    },
+    "D033.dc.html": {
+      "x": 940,
+      "y": 16916,
+      "w": 390,
+      "h": 844,
+      "title": "033 · Desconectar un dispositivo: confirmación"
+    },
+    "D034.dc.html": {
+      "x": 1410,
+      "y": 16916,
+      "w": 390,
+      "h": 844,
+      "title": "034 · Cambio de red: contacto ya migrado"
+    },
+    "D035.dc.html": {
+      "x": 1880,
+      "y": 16916,
+      "w": 390,
+      "h": 844,
+      "title": "035 · Cambio de red: aviso en la lista de chats"
+    },
+    "D036.dc.html": {
+      "x": 2350,
+      "y": 16916,
+      "w": 390,
+      "h": 844,
+      "title": "036 · Conflicto: mensaje enviado desde otro dispositivo"
+    },
+    "D037.dc.html": {
+      "x": 2820,
+      "y": 16916,
+      "w": 390,
+      "h": 844,
+      "title": "037 · Dispositivo nuevo detectado"
+    },
+    "D038.dc.html": {
+      "x": 3290,
+      "y": 16916,
+      "w": 390,
+      "h": 844,
+      "title": "038 · Límite de 10 dispositivos"
+    },
+    "D039.dc.html": {
+      "x": 3760,
+      "y": 16916,
+      "w": 390,
+      "h": 844,
+      "title": "039 · Qué se trae a un dispositivo nuevo"
+    },
+    "D046.dc.html": {
+      "x": 0,
+      "y": 18236,
+      "w": 390,
+      "h": 844,
+      "title": "046 · Búsqueda sin resultados"
+    },
+    "D050.dc.html": {
+      "x": 470,
+      "y": 18236,
+      "w": 390,
+      "h": 844,
+      "title": "050 · Escáner: código no reconocido"
+    },
+    "D051.dc.html": {
+      "x": 940,
+      "y": 18236,
+      "w": 390,
+      "h": 844,
+      "title": "051 · Permiso de cámara denegado"
+    },
+    "D052.dc.html": {
+      "x": 1410,
+      "y": 18236,
+      "w": 390,
+      "h": 844,
+      "title": "052 · Carpetas de chats"
+    },
+    "D053.dc.html": {
+      "x": 1880,
+      "y": 18236,
+      "w": 390,
+      "h": 844,
+      "title": "053 · Chats silenciados"
+    },
+    "D054.dc.html": {
+      "x": 2350,
+      "y": 18236,
+      "w": 390,
+      "h": 844,
+      "title": "054 · Nuevo chat"
+    },
+    "D055.dc.html": {
+      "x": 2820,
+      "y": 18236,
+      "w": 390,
+      "h": 844,
+      "title": "055 · Cargando la lista"
+    },
+    "D056.dc.html": {
+      "x": 3290,
+      "y": 18236,
+      "w": 390,
+      "h": 844,
+      "title": "056 · Selección múltiple en la lista"
+    },
+    "D057.dc.html": {
+      "x": 3760,
+      "y": 18236,
+      "w": 390,
+      "h": 844,
+      "title": "057 · Chats fijados"
+    },
+    "D058.dc.html": {
+      "x": 4230,
+      "y": 18236,
+      "w": 390,
+      "h": 844,
+      "title": "058 · Barra de navegación inferior"
+    },
+    "D076.dc.html": {
+      "x": 0,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "076 · Borrar para todos: confirmación"
+    },
+    "D077.dc.html": {
+      "x": 470,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "077 · Mensaje editado y borrado"
+    },
+    "D078.dc.html": {
+      "x": 940,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "078 · Selección múltiple"
+    },
+    "D079.dc.html": {
+      "x": 1410,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "079 · Mensaje fijado"
+    },
+    "D080.dc.html": {
+      "x": 1880,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "080 · Respuesta citada"
+    },
+    "D081.dc.html": {
+      "x": 2350,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "081 · Hilo de respuestas"
+    },
+    "D082.dc.html": {
+      "x": 2820,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "082 · Mensaje que no se pudo descifrar"
+    },
+    "D083.dc.html": {
+      "x": 3290,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "083 · El contacto cambió de dispositivo"
+    },
+    "D084.dc.html": {
+      "x": 3760,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "084 · Adjunto que falló"
+    },
+    "D085.dc.html": {
+      "x": 4230,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "085 · Permiso de micrófono denegado"
+    },
+    "D086.dc.html": {
+      "x": 4700,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "086 · Cámara para enviar una foto"
+    },
+    "D087.dc.html": {
+      "x": 5170,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "087 · Editar una foto antes de enviar"
+    },
+    "D088.dc.html": {
+      "x": 5640,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "088 · Visor de PDF"
+    },
+    "D089.dc.html": {
+      "x": 6110,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "089 · Mensajes programados"
+    },
+    "D090.dc.html": {
+      "x": 6580,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "090 · Denunciar un mensaje"
+    },
+    "D091.dc.html": {
+      "x": 7050,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "091 · Chat con alguien sin verificar"
+    },
+    "D092.dc.html": {
+      "x": 7520,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "092 · Cargando mensajes antiguos"
+    },
+    "D094.dc.html": {
+      "x": 7990,
+      "y": 19556,
+      "w": 1440,
+      "h": 900,
+      "title": "094 · Artículo: editor",
+      "expand": "fill"
+    },
+    "D095.dc.html": {
+      "x": 9510,
+      "y": 19556,
+      "w": 1440,
+      "h": 900,
+      "title": "095 · Artículo: lectura",
+      "expand": "fill"
+    },
+    "D096.dc.html": {
+      "x": 11030,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "096 · Enlace con vista previa desactivada"
+    },
+    "D097.dc.html": {
+      "x": 11500,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "097 · Copiar el enlace de un mensaje"
+    },
+    "D098.dc.html": {
+      "x": 11970,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "098 · Información de entrega de un mensaje"
+    },
+    "D099.dc.html": {
+      "x": 12440,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "099 · Compartir un contacto"
+    },
+    "D100.dc.html": {
+      "x": 12910,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "100 · Programar una reunión desde el chat"
+    },
+    "D101.dc.html": {
+      "x": 13380,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "101 · Sticker en el chat"
+    },
+    "D102.dc.html": {
+      "x": 13850,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "102 · Vídeo dentro del chat"
+    },
+    "D103.dc.html": {
+      "x": 14320,
+      "y": 19556,
+      "w": 390,
+      "h": 844,
+      "title": "103 · Escribiendo y presencia"
+    },
+    "D104.dc.html": {
+      "x": 0,
+      "y": 20876,
+      "w": 390,
+      "h": 844,
+      "title": "104 · Crear un grupo: miembros"
+    },
+    "D105.dc.html": {
+      "x": 470,
+      "y": 20876,
+      "w": 390,
+      "h": 844,
+      "title": "105 · Crear un grupo: nombre y ajustes"
+    },
+    "D106.dc.html": {
+      "x": 940,
+      "y": 20876,
+      "w": 390,
+      "h": 844,
+      "title": "106 · Detalles del grupo"
+    },
+    "D107.dc.html": {
+      "x": 1410,
+      "y": 20876,
+      "w": 1440,
+      "h": 900,
+      "title": "107 · Conversación de grupo",
+      "expand": "fill"
+    },
+    "D108.dc.html": {
+      "x": 2930,
+      "y": 20876,
+      "w": 390,
+      "h": 844,
+      "title": "108 · Añadir personas al grupo"
+    },
+    "D109.dc.html": {
+      "x": 3400,
+      "y": 20876,
+      "w": 390,
+      "h": 844,
+      "title": "109 · Permisos del grupo"
+    },
+    "D110.dc.html": {
+      "x": 3870,
+      "y": 20876,
+      "w": 390,
+      "h": 844,
+      "title": "110 · Enlace de invitación del grupo"
+    },
+    "D111.dc.html": {
+      "x": 4340,
+      "y": 20876,
+      "w": 390,
+      "h": 844,
+      "title": "111 · Salir del grupo: confirmación"
+    },
+    "D112.dc.html": {
+      "x": 4810,
+      "y": 20876,
+      "w": 390,
+      "h": 844,
+      "title": "112 · Te han quitado del grupo"
+    },
+    "D113.dc.html": {
+      "x": 5280,
+      "y": 20876,
+      "w": 390,
+      "h": 844,
+      "title": "113 · Grupo lleno"
+    },
+    "D114.dc.html": {
+      "x": 5750,
+      "y": 20876,
+      "w": 390,
+      "h": 844,
+      "title": "114 · Administradores del grupo"
+    },
+    "D115.dc.html": {
+      "x": 6220,
+      "y": 20876,
+      "w": 390,
+      "h": 844,
+      "title": "115 · Mensajes temporales del grupo"
+    },
+    "D116.dc.html": {
+      "x": 6690,
+      "y": 20876,
+      "w": 390,
+      "h": 844,
+      "title": "116 · Silenciar un grupo"
+    },
+    "D125.dc.html": {
+      "x": 0,
+      "y": 22196,
+      "w": 1440,
+      "h": 900,
+      "title": "125 · Comunidad en escritorio",
+      "expand": "fill"
+    },
+    "D126.dc.html": {
+      "x": 1520,
+      "y": 22196,
+      "w": 1440,
+      "h": 900,
+      "title": "126 · Unirse con una invitación",
+      "expand": "fill"
+    },
+    "D127.dc.html": {
+      "x": 3040,
+      "y": 22196,
+      "w": 1440,
+      "h": 900,
+      "title": "127 · Publicaciones de un canal",
+      "expand": "fill"
+    },
+    "D128.dc.html": {
+      "x": 4560,
+      "y": 22196,
+      "w": 390,
+      "h": 844,
+      "title": "128 · Perfil de un miembro"
+    },
+    "D129.dc.html": {
+      "x": 5030,
+      "y": 22196,
+      "w": 1440,
+      "h": 900,
+      "title": "129 · Estadísticas para la administración",
+      "expand": "fill"
+    },
+    "D130.dc.html": {
+      "x": 6550,
+      "y": 22196,
+      "w": 390,
+      "h": 844,
+      "title": "130 · Crear un tema"
+    },
+    "D131.dc.html": {
+      "x": 7020,
+      "y": 22196,
+      "w": 390,
+      "h": 844,
+      "title": "131 · Crear una comunidad: primeros temas"
+    },
+    "D132.dc.html": {
+      "x": 7490,
+      "y": 22196,
+      "w": 390,
+      "h": 844,
+      "title": "132 · Archivos de la comunidad"
+    },
+    "D133.dc.html": {
+      "x": 7960,
+      "y": 22196,
+      "w": 390,
+      "h": 844,
+      "title": "133 · Invitación caducada"
+    },
+    "D134.dc.html": {
+      "x": 8430,
+      "y": 22196,
+      "w": 390,
+      "h": 844,
+      "title": "134 · Solicitud de entrada enviada"
+    },
+    "D135.dc.html": {
+      "x": 8900,
+      "y": 22196,
+      "w": 390,
+      "h": 844,
+      "title": "135 · Normas de la comunidad"
+    },
+    "D136.dc.html": {
+      "x": 9370,
+      "y": 22196,
+      "w": 390,
+      "h": 844,
+      "title": "136 · Expulsar a un miembro: confirmación"
+    },
+    "D137.dc.html": {
+      "x": 9840,
+      "y": 22196,
+      "w": 390,
+      "h": 844,
+      "title": "137 · Modo lento activo"
+    },
+    "D138.dc.html": {
+      "x": 10310,
+      "y": 22196,
+      "w": 390,
+      "h": 844,
+      "title": "138 · Comunidad antigua en solo lectura"
+    },
+    "D139.dc.html": {
+      "x": 10780,
+      "y": 22196,
+      "w": 390,
+      "h": 844,
+      "title": "139 · Transferir la propiedad"
+    },
+    "D140.dc.html": {
+      "x": 11250,
+      "y": 22196,
+      "w": 390,
+      "h": 844,
+      "title": "140 · Encuesta en un tema"
+    },
+    "D141.dc.html": {
+      "x": 11720,
+      "y": 22196,
+      "w": 390,
+      "h": 844,
+      "title": "141 · Moderación: denuncias resueltas"
+    },
+    "D142.dc.html": {
+      "x": 12190,
+      "y": 22196,
+      "w": 390,
+      "h": 844,
+      "title": "142 · Invitaciones a comunidades recibidas"
+    },
+    "D143.dc.html": {
+      "x": 12660,
+      "y": 22196,
+      "w": 390,
+      "h": 844,
+      "title": "143 · Permisos de un rol"
+    },
+    "D144.dc.html": {
+      "x": 13130,
+      "y": 22196,
+      "w": 390,
+      "h": 844,
+      "title": "144 · Tema archivado"
+    },
+    "D145.dc.html": {
+      "x": 13600,
+      "y": 22196,
+      "w": 390,
+      "h": 844,
+      "title": "145 · Anuncio fijado"
+    },
+    "D146.dc.html": {
+      "x": 14070,
+      "y": 22196,
+      "w": 390,
+      "h": 844,
+      "title": "146 · Silenciar una comunidad"
+    },
+    "D152.dc.html": {
+      "x": 0,
+      "y": 23516,
+      "w": 390,
+      "h": 844,
+      "title": "152 · Crear una historia con foto"
+    },
+    "D153.dc.html": {
+      "x": 470,
+      "y": 23516,
+      "w": 390,
+      "h": 844,
+      "title": "153 · Historia caducada"
+    },
+    "D154.dc.html": {
+      "x": 940,
+      "y": 23516,
+      "w": 390,
+      "h": 844,
+      "title": "154 · Historias archivadas"
+    },
+    "D155.dc.html": {
+      "x": 1410,
+      "y": 23516,
+      "w": 390,
+      "h": 844,
+      "title": "155 · Lista de quién puede ver"
+    },
+    "D156.dc.html": {
+      "x": 1880,
+      "y": 23516,
+      "w": 390,
+      "h": 844,
+      "title": "156 · Silenciar las historias de alguien"
+    },
+    "D157.dc.html": {
+      "x": 2350,
+      "y": 23516,
+      "w": 1440,
+      "h": 900,
+      "title": "157 · Historias en escritorio",
+      "expand": "fill"
+    },
+    "D158.dc.html": {
+      "x": 3870,
+      "y": 23516,
+      "w": 390,
+      "h": 844,
+      "title": "158 · Respuestas a tu historia"
+    },
+    "D167.dc.html": {
+      "x": 0,
+      "y": 24836,
+      "w": 390,
+      "h": 844,
+      "title": "167 · Llamando"
+    },
+    "D168.dc.html": {
+      "x": 470,
+      "y": 24836,
+      "w": 390,
+      "h": 844,
+      "title": "168 · Llamada minimizada"
+    },
+    "D169.dc.html": {
+      "x": 940,
+      "y": 24836,
+      "w": 390,
+      "h": 844,
+      "title": "169 · Tarjeta de reunión en el chat"
+    },
+    "D170.dc.html": {
+      "x": 1410,
+      "y": 24836,
+      "w": 1440,
+      "h": 900,
+      "title": "170 · Videollamada en escritorio",
+      "expand": "fill"
+    },
+    "D171.dc.html": {
+      "x": 2930,
+      "y": 24836,
+      "w": 1440,
+      "h": 900,
+      "title": "171 · Compartir pantalla",
+      "expand": "fill"
+    },
+    "D172.dc.html": {
+      "x": 4450,
+      "y": 24836,
+      "w": 1440,
+      "h": 900,
+      "title": "172 · Llamada de grupo en escritorio",
+      "expand": "fill"
+    },
+    "D173.dc.html": {
+      "x": 5970,
+      "y": 24836,
+      "w": 1440,
+      "h": 900,
+      "title": "173 · Sala de espera de una reunión",
+      "expand": "fill"
+    },
+    "D174.dc.html": {
+      "x": 7490,
+      "y": 24836,
+      "w": 390,
+      "h": 844,
+      "title": "174 · Permisos de cámara y micrófono"
+    },
+    "D175.dc.html": {
+      "x": 7960,
+      "y": 24836,
+      "w": 390,
+      "h": 844,
+      "title": "175 · Llamada en espera"
+    },
+    "D176.dc.html": {
+      "x": 8430,
+      "y": 24836,
+      "w": 390,
+      "h": 844,
+      "title": "176 · Calidad baja"
+    },
+    "D177.dc.html": {
+      "x": 8900,
+      "y": 24836,
+      "w": 390,
+      "h": 844,
+      "title": "177 · Llamada terminada: resumen"
+    },
+    "D178.dc.html": {
+      "x": 9370,
+      "y": 24836,
+      "w": 1440,
+      "h": 900,
+      "title": "178 · Unirse a una llamada por enlace",
+      "expand": "fill"
+    },
+    "D179.dc.html": {
+      "x": 10890,
+      "y": 24836,
+      "w": 390,
+      "h": 844,
+      "title": "179 · Rechazar con un mensaje"
+    },
+    "D180.dc.html": {
+      "x": 11360,
+      "y": 24836,
+      "w": 390,
+      "h": 844,
+      "title": "180 · Ajustes de vídeo"
+    },
+    "D181.dc.html": {
+      "x": 11830,
+      "y": 24836,
+      "w": 390,
+      "h": 844,
+      "title": "181 · Relay lento durante la llamada"
+    },
+    "D188.dc.html": {
+      "x": 0,
+      "y": 26156,
+      "w": 390,
+      "h": 844,
+      "title": "188 · Lista de contactos"
+    },
+    "D189.dc.html": {
+      "x": 470,
+      "y": 26156,
+      "w": 390,
+      "h": 844,
+      "title": "189 · Solicitud enviada, pendiente"
+    },
+    "D190.dc.html": {
+      "x": 940,
+      "y": 26156,
+      "w": 390,
+      "h": 844,
+      "title": "190 · Solicitud rechazada"
+    },
+    "D191.dc.html": {
+      "x": 1410,
+      "y": 26156,
+      "w": 1440,
+      "h": 900,
+      "title": "191 · Perfil público web",
+      "expand": "fill"
+    },
+    "D192.dc.html": {
+      "x": 2930,
+      "y": 26156,
+      "w": 390,
+      "h": 844,
+      "title": "192 · Compartir tu perfil"
+    },
+    "D193.dc.html": {
+      "x": 3400,
+      "y": 26156,
+      "w": 390,
+      "h": 844,
+      "title": "193 · Editar un contacto"
+    },
+    "D194.dc.html": {
+      "x": 3870,
+      "y": 26156,
+      "w": 390,
+      "h": 844,
+      "title": "194 · Bloquear: confirmación"
+    },
+    "D195.dc.html": {
+      "x": 4340,
+      "y": 26156,
+      "w": 390,
+      "h": 844,
+      "title": "195 · Denunciar una cuenta"
+    },
+    "D196.dc.html": {
+      "x": 4810,
+      "y": 26156,
+      "w": 390,
+      "h": 844,
+      "title": "196 · Contactos en común"
+    },
+    "D197.dc.html": {
+      "x": 5280,
+      "y": 26156,
+      "w": 390,
+      "h": 844,
+      "title": "197 · Por qué no importamos tu agenda"
+    },
+    "D198.dc.html": {
+      "x": 5750,
+      "y": 26156,
+      "w": 390,
+      "h": 844,
+      "title": "198 · Invitar a quien no usa Ledger Chat"
+    },
+    "D210.dc.html": {
+      "x": 0,
+      "y": 27476,
+      "w": 1440,
+      "h": 900,
+      "title": "210 · Ajustes en escritorio",
+      "expand": "fill"
+    },
+    "D211.dc.html": {
+      "x": 1520,
+      "y": 27476,
+      "w": 390,
+      "h": 844,
+      "title": "211 · Diagnóstico de mensajería"
+    },
+    "D212.dc.html": {
+      "x": 1990,
+      "y": 27476,
+      "w": 390,
+      "h": 844,
+      "title": "212 · Últimos accesos"
+    },
+    "D213.dc.html": {
+      "x": 2460,
+      "y": 27476,
+      "w": 390,
+      "h": 844,
+      "title": "213 · Añadir una llave de acceso"
+    },
+    "D214.dc.html": {
+      "x": 2930,
+      "y": 27476,
+      "w": 390,
+      "h": 844,
+      "title": "214 · Bloqueo de la app"
+    },
+    "D215.dc.html": {
+      "x": 3400,
+      "y": 27476,
+      "w": 390,
+      "h": 844,
+      "title": "215 · Liberar espacio"
+    },
+    "D216.dc.html": {
+      "x": 3870,
+      "y": 27476,
+      "w": 390,
+      "h": 844,
+      "title": "216 · Exportar un chat"
+    },
+    "D217.dc.html": {
+      "x": 4340,
+      "y": 27476,
+      "w": 390,
+      "h": 844,
+      "title": "217 · Excepciones de notificaciones"
+    },
+    "D218.dc.html": {
+      "x": 4810,
+      "y": 27476,
+      "w": 390,
+      "h": 844,
+      "title": "218 · Nodo de Aztec"
+    },
+    "D219.dc.html": {
+      "x": 5280,
+      "y": 27476,
+      "w": 1440,
+      "h": 900,
+      "title": "219 · Cookies y consentimiento",
+      "expand": "fill"
+    },
+    "D220.dc.html": {
+      "x": 6800,
+      "y": 27476,
+      "w": 390,
+      "h": 844,
+      "title": "220 · Lo que ve nuestro servidor"
+    },
+    "D221.dc.html": {
+      "x": 7270,
+      "y": 27476,
+      "w": 390,
+      "h": 844,
+      "title": "221 · Accesibilidad"
+    },
+    "D222.dc.html": {
+      "x": 7740,
+      "y": 27476,
+      "w": 390,
+      "h": 844,
+      "title": "222 · Uso de datos"
+    },
+    "D223.dc.html": {
+      "x": 8210,
+      "y": 27476,
+      "w": 390,
+      "h": 844,
+      "title": "223 · Sobre Ledger Chat"
+    },
+    "D224.dc.html": {
+      "x": 8680,
+      "y": 27476,
+      "w": 390,
+      "h": 844,
+      "title": "224 · Licencias de código abierto"
+    },
+    "D231.dc.html": {
+      "x": 0,
+      "y": 28796,
+      "w": 1440,
+      "h": 900,
+      "title": "231 · Tema oscuro en escritorio",
+      "expand": "fill"
+    },
+    "D232.dc.html": {
+      "x": 1520,
+      "y": 28796,
+      "w": 390,
+      "h": 844,
+      "title": "232 · Más contraste"
+    },
+    "D233.dc.html": {
+      "x": 1990,
+      "y": 28796,
+      "w": 390,
+      "h": 844,
+      "title": "233 · Texto al 200 %"
+    },
+    "D234.dc.html": {
+      "x": 2460,
+      "y": 28796,
+      "w": 390,
+      "h": 844,
+      "title": "234 · Emoji del sistema o de la app"
+    },
+    "D235.dc.html": {
+      "x": 2930,
+      "y": 28796,
+      "w": 1440,
+      "h": 900,
+      "title": "235 · Tamaño del texto en escritorio",
+      "expand": "fill"
+    },
+    "D250.dc.html": {
+      "x": 0,
+      "y": 30116,
+      "w": 390,
+      "h": 844,
+      "title": "250 · Crear un acuerdo"
+    },
+    "D251.dc.html": {
+      "x": 470,
+      "y": 30116,
+      "w": 390,
+      "h": 844,
+      "title": "251 · Acuerdo en el chat"
+    },
+    "D252.dc.html": {
+      "x": 940,
+      "y": 30116,
+      "w": 390,
+      "h": 844,
+      "title": "252 · Reclamar un acuerdo"
+    },
+    "D253.dc.html": {
+      "x": 1410,
+      "y": 30116,
+      "w": 390,
+      "h": 844,
+      "title": "253 · Reembolsar un acuerdo"
+    },
+    "D254.dc.html": {
+      "x": 1880,
+      "y": 30116,
+      "w": 390,
+      "h": 844,
+      "title": "254 · Pago por tiempo"
+    },
+    "D255.dc.html": {
+      "x": 2350,
+      "y": 30116,
+      "w": 1440,
+      "h": 900,
+      "title": "255 · Pago por tiempo en curso",
+      "expand": "fill"
+    },
+    "D257.dc.html": {
+      "x": 3870,
+      "y": 30116,
+      "w": 390,
+      "h": 844,
+      "title": "257 · Retirar a Ethereum"
+    },
+    "D259.dc.html": {
+      "x": 4340,
+      "y": 30116,
+      "w": 390,
+      "h": 844,
+      "title": "259 · Comisión: enlace para que paguen"
+    },
+    "D263.dc.html": {
+      "x": 4810,
+      "y": 30116,
+      "w": 390,
+      "h": 844,
+      "title": "263 · Recarga necesaria para pagar"
+    },
+    "D265.dc.html": {
+      "x": 5280,
+      "y": 30116,
+      "w": 390,
+      "h": 844,
+      "title": "265 · Mover a tu saldo público"
+    },
+    "D266.dc.html": {
+      "x": 5750,
+      "y": 30116,
+      "w": 390,
+      "h": 844,
+      "title": "266 · Activos disponibles"
+    },
+    "D267.dc.html": {
+      "x": 6220,
+      "y": 30116,
+      "w": 390,
+      "h": 844,
+      "title": "267 · WalletConnect: conectar"
+    },
+    "D268.dc.html": {
+      "x": 6690,
+      "y": 30116,
+      "w": 390,
+      "h": 844,
+      "title": "268 · WalletConnect: firmar"
+    },
+    "D269.dc.html": {
+      "x": 7160,
+      "y": 30116,
+      "w": 390,
+      "h": 844,
+      "title": "269 · WalletConnect: sesiones activas"
+    },
+    "D270.dc.html": {
+      "x": 7630,
+      "y": 30116,
+      "w": 1440,
+      "h": 900,
+      "title": "270 · Wallet de Ethereum conectada",
+      "expand": "fill"
+    },
+    "D271.dc.html": {
+      "x": 9150,
+      "y": 30116,
+      "w": 390,
+      "h": 844,
+      "title": "271 · Factura privada"
+    },
+    "D272.dc.html": {
+      "x": 9620,
+      "y": 30116,
+      "w": 390,
+      "h": 844,
+      "title": "272 · Propina en una comunidad"
+    },
+    "D273.dc.html": {
+      "x": 10090,
+      "y": 30116,
+      "w": 1440,
+      "h": 900,
+      "title": "273 · Tesorería de la comunidad",
+      "expand": "fill"
+    },
+    "D274.dc.html": {
+      "x": 11610,
+      "y": 30116,
+      "w": 390,
+      "h": 844,
+      "title": "274 · Pagos en el chat: privacidad"
+    },
+    "D275.dc.html": {
+      "x": 12080,
+      "y": 30116,
+      "w": 390,
+      "h": 844,
+      "title": "275 · Historial exportado"
+    },
+    "D276.dc.html": {
+      "x": 12550,
+      "y": 30116,
+      "w": 390,
+      "h": 844,
+      "title": "276 · Tokens de prueba de la beta"
+    },
+    "D277.dc.html": {
+      "x": 13020,
+      "y": 30116,
+      "w": 390,
+      "h": 844,
+      "title": "277 · Comprobante privado de un pago"
+    },
+    "D278.dc.html": {
+      "x": 13490,
+      "y": 30116,
+      "w": 390,
+      "h": 844,
+      "title": "278 · Pago recibido: aviso"
+    },
+    "D279.dc.html": {
+      "x": 13960,
+      "y": 30116,
+      "w": 390,
+      "h": 844,
+      "title": "279 · Pagar a alguien sin wallet"
+    },
+    "D280.dc.html": {
+      "x": 14430,
+      "y": 30116,
+      "w": 390,
+      "h": 844,
+      "title": "280 · Acuerdo vencido"
+    },
+    "D283.dc.html": {
+      "x": 0,
+      "y": 31436,
+      "w": 1440,
+      "h": 900,
+      "title": "283 · Estado del servicio en la web",
+      "expand": "fill"
+    },
+    "D284.dc.html": {
+      "x": 1520,
+      "y": 31436,
+      "w": 390,
+      "h": 844,
+      "title": "284 · Incidente: detalle"
+    },
+    "D285.dc.html": {
+      "x": 1990,
+      "y": 31436,
+      "w": 390,
+      "h": 844,
+      "title": "285 · Sin conexión en toda la app"
+    },
+    "D286.dc.html": {
+      "x": 2460,
+      "y": 31436,
+      "w": 390,
+      "h": 844,
+      "title": "286 · Error inesperado"
+    },
+    "D287.dc.html": {
+      "x": 2930,
+      "y": 31436,
+      "w": 390,
+      "h": 844,
+      "title": "287 · Aviso de actualización"
+    },
+    "D288.dc.html": {
+      "x": 3400,
+      "y": 31436,
+      "w": 390,
+      "h": 844,
+      "title": "288 · Artículo de ayuda"
+    },
+    "D289.dc.html": {
+      "x": 3870,
+      "y": 31436,
+      "w": 390,
+      "h": 844,
+      "title": "289 · Problema enviado"
+    },
+    "D290.dc.html": {
+      "x": 4340,
+      "y": 31436,
+      "w": 390,
+      "h": 844,
+      "title": "290 · Notificación del sistema: mensaje"
+    },
+    "D291.dc.html": {
+      "x": 4810,
+      "y": 31436,
+      "w": 390,
+      "h": 844,
+      "title": "291 · Notificación del sistema: llamada"
+    },
+    "D292.dc.html": {
+      "x": 5280,
+      "y": 31436,
+      "w": 390,
+      "h": 844,
+      "title": "292 · Aviso dentro de la app"
+    },
+    "D293.dc.html": {
+      "x": 5750,
+      "y": 31436,
+      "w": 390,
+      "h": 844,
+      "title": "293 · Instalar la app"
+    },
+    "D294.dc.html": {
+      "x": 6220,
+      "y": 31436,
+      "w": 1440,
+      "h": 900,
+      "title": "294 · Navegador no compatible",
+      "expand": "fill"
+    },
+    "D295.dc.html": {
+      "x": 7740,
+      "y": 31436,
+      "w": 390,
+      "h": 844,
+      "title": "295 · Riesgos de la beta"
+    },
+    "D296.dc.html": {
+      "x": 8210,
+      "y": 31436,
+      "w": 390,
+      "h": 844,
+      "title": "296 · Red de Aztec lenta"
+    },
+    "D297.dc.html": {
+      "x": 8680,
+      "y": 31436,
+      "w": 1440,
+      "h": 900,
+      "title": "297 · Página no encontrada",
+      "expand": "fill"
+    },
+    "D298.dc.html": {
+      "x": 10200,
+      "y": 31436,
+      "w": 390,
+      "h": 844,
+      "title": "298 · Navegación privada detectada"
+    },
+    "D299.dc.html": {
+      "x": 10670,
+      "y": 31436,
+      "w": 390,
+      "h": 844,
+      "title": "299 · Sin espacio en el dispositivo"
+    },
+    "D300.dc.html": {
+      "x": 11140,
+      "y": 31436,
+      "w": 390,
+      "h": 844,
+      "title": "300 · Reloj del dispositivo desajustado"
+    }
+  },
+  "order": [
+    "Catalogo.dc.html",
+    "Movimiento.dc.html",
+    "Main.dc.html",
+    "Migracion.dc.html",
+    "Recuperar.dc.html",
+    "Dispositivos.dc.html",
+    "Bandeja.dc.html",
+    "ArchivoGrande.dc.html",
+    "ArchivosChat.dc.html",
+    "Comunidad.dc.html",
+    "Notificaciones.dc.html",
+    "Llamada.dc.html",
+    "Privacidad.dc.html",
+    "Verificacion.dc.html",
+    "Estado.dc.html",
+    "Ayuda.dc.html",
+    "Relay.dc.html",
+    "Ajustes.dc.html",
+    "AjustesCuenta.dc.html",
+    "AjustesUsuario.dc.html",
+    "AjustesSeguridad.dc.html",
+    "AjustesAlmacenamiento.dc.html",
+    "AjustesIdioma.dc.html",
+    "AjustesChats.dc.html",
+    "AjustesBloqueados.dc.html",
+    "HistoriasLista.dc.html",
+    "HistoriaVisor.dc.html",
+    "HistoriaCrear.dc.html",
+    "HistoriaAudiencia.dc.html",
+    "HistoriaVistas.dc.html",
+    "HistoriaResponder.dc.html",
+    "Comunidades.dc.html",
+    "ComunidadCrear.dc.html",
+    "ComunidadAjustes.dc.html",
+    "ComunidadMiembros.dc.html",
+    "ComunidadSolicitudes.dc.html",
+    "ComunidadModeracion.dc.html",
+    "ComunidadTema.dc.html",
+    "LlamadasHistorial.dc.html",
+    "LlamadaEntrante.dc.html",
+    "Videollamada.dc.html",
+    "LlamadaGrupo.dc.html",
+    "LlamadaFallida.dc.html",
+    "LlamadasAjustes.dc.html",
+    "LlamadaProgramar.dc.html",
+    "Solicitudes.dc.html",
+    "SolicitudDetalle.dc.html",
+    "SolicitudEnviar.dc.html",
+    "ContactoQR.dc.html",
+    "SolicitudAceptada.dc.html",
+    "SolicitudesFiltradas.dc.html",
+    "Apariencia.dc.html",
+    "AparienciaTexto.dc.html",
+    "AparienciaFondo.dc.html",
+    "AparienciaDensidad.dc.html",
+    "AparienciaIcono.dc.html",
+    "AparienciaOscuro.dc.html",
+    "ConversacionEscritorio.dc.html",
+    "Conversacion.dc.html",
+    "Adjuntos.dc.html",
+    "MenuMensaje.dc.html",
+    "Expresiones.dc.html",
+    "NotaVoz.dc.html",
+    "VisorMedia.dc.html",
+    "Reenviar.dc.html",
+    "Guardados.dc.html",
+    "ProgramarMensaje.dc.html",
+    "Temporales.dc.html",
+    "NumerosSeguridad.dc.html",
+    "InfoContacto.dc.html",
+    "BuscarEnChat.dc.html",
+    "NotasPrivadas.dc.html",
+    "Connect.dc.html",
+    "Mosaico.dc.html",
+    "BetaAcceso.dc.html",
+    "OtraPestana.dc.html",
+    "Revocado.dc.html",
+    "Mantenimiento.dc.html",
+    "EnlazarEscanear.dc.html",
+    "EnlazarAprobar.dc.html",
+    "SyncInicial.dc.html",
+    "CopiaHistorial.dc.html",
+    "EscritorioLista.dc.html",
+    "ChatsFiltros.dc.html",
+    "ChatsDeslizar.dc.html",
+    "ChatsArchivados.dc.html",
+    "BusquedaGlobal.dc.html",
+    "ChatsVacio.dc.html",
+    "Novedades.dc.html",
+    "Escaner.dc.html",
+    "Atajos.dc.html",
+    "WalletEscritorio.dc.html",
+    "WalletInicio.dc.html",
+    "WalletCrear.dc.html",
+    "PagoEnviar.dc.html",
+    "PagoRevisar.dc.html",
+    "PagoProbando.dc.html",
+    "PagoEnviado.dc.html",
+    "PagoFallido.dc.html",
+    "PagoSolicitar.dc.html",
+    "PagoTarjeta.dc.html",
+    "PagoSolicitudTarjeta.dc.html",
+    "WalletRecibir.dc.html",
+    "WalletActividad.dc.html",
+    "PagoDetalle.dc.html",
+    "ComisionPublica.dc.html",
+    "WalletSeguridad.dc.html",
+    "WalletLimites.dc.html",
+    "PagosPausa.dc.html",
+    "WalletSaldos.dc.html",
+    "WalletDepositar.dc.html",
+    "D005.dc.html",
+    "D006.dc.html",
+    "D008.dc.html",
+    "D010.dc.html",
+    "D014.dc.html",
+    "D015.dc.html",
+    "D016.dc.html",
+    "D017.dc.html",
+    "D018.dc.html",
+    "D019.dc.html",
+    "D020.dc.html",
+    "D021.dc.html",
+    "D022.dc.html",
+    "D023.dc.html",
+    "D029.dc.html",
+    "D032.dc.html",
+    "D033.dc.html",
+    "D034.dc.html",
+    "D035.dc.html",
+    "D036.dc.html",
+    "D037.dc.html",
+    "D038.dc.html",
+    "D039.dc.html",
+    "D046.dc.html",
+    "D050.dc.html",
+    "D051.dc.html",
+    "D052.dc.html",
+    "D053.dc.html",
+    "D054.dc.html",
+    "D055.dc.html",
+    "D056.dc.html",
+    "D057.dc.html",
+    "D058.dc.html",
+    "D076.dc.html",
+    "D077.dc.html",
+    "D078.dc.html",
+    "D079.dc.html",
+    "D080.dc.html",
+    "D081.dc.html",
+    "D082.dc.html",
+    "D083.dc.html",
+    "D084.dc.html",
+    "D085.dc.html",
+    "D086.dc.html",
+    "D087.dc.html",
+    "D088.dc.html",
+    "D089.dc.html",
+    "D090.dc.html",
+    "D091.dc.html",
+    "D092.dc.html",
+    "D094.dc.html",
+    "D095.dc.html",
+    "D096.dc.html",
+    "D097.dc.html",
+    "D098.dc.html",
+    "D099.dc.html",
+    "D100.dc.html",
+    "D101.dc.html",
+    "D102.dc.html",
+    "D103.dc.html",
+    "D104.dc.html",
+    "D105.dc.html",
+    "D106.dc.html",
+    "D107.dc.html",
+    "D108.dc.html",
+    "D109.dc.html",
+    "D110.dc.html",
+    "D111.dc.html",
+    "D112.dc.html",
+    "D113.dc.html",
+    "D114.dc.html",
+    "D115.dc.html",
+    "D116.dc.html",
+    "D125.dc.html",
+    "D126.dc.html",
+    "D127.dc.html",
+    "D128.dc.html",
+    "D129.dc.html",
+    "D130.dc.html",
+    "D131.dc.html",
+    "D132.dc.html",
+    "D133.dc.html",
+    "D134.dc.html",
+    "D135.dc.html",
+    "D136.dc.html",
+    "D137.dc.html",
+    "D138.dc.html",
+    "D139.dc.html",
+    "D140.dc.html",
+    "D141.dc.html",
+    "D142.dc.html",
+    "D143.dc.html",
+    "D144.dc.html",
+    "D145.dc.html",
+    "D146.dc.html",
+    "D152.dc.html",
+    "D153.dc.html",
+    "D154.dc.html",
+    "D155.dc.html",
+    "D156.dc.html",
+    "D157.dc.html",
+    "D158.dc.html",
+    "D167.dc.html",
+    "D168.dc.html",
+    "D169.dc.html",
+    "D170.dc.html",
+    "D171.dc.html",
+    "D172.dc.html",
+    "D173.dc.html",
+    "D174.dc.html",
+    "D175.dc.html",
+    "D176.dc.html",
+    "D177.dc.html",
+    "D178.dc.html",
+    "D179.dc.html",
+    "D180.dc.html",
+    "D181.dc.html",
+    "D188.dc.html",
+    "D189.dc.html",
+    "D190.dc.html",
+    "D191.dc.html",
+    "D192.dc.html",
+    "D193.dc.html",
+    "D194.dc.html",
+    "D195.dc.html",
+    "D196.dc.html",
+    "D197.dc.html",
+    "D198.dc.html",
+    "D210.dc.html",
+    "D211.dc.html",
+    "D212.dc.html",
+    "D213.dc.html",
+    "D214.dc.html",
+    "D215.dc.html",
+    "D216.dc.html",
+    "D217.dc.html",
+    "D218.dc.html",
+    "D219.dc.html",
+    "D220.dc.html",
+    "D221.dc.html",
+    "D222.dc.html",
+    "D223.dc.html",
+    "D224.dc.html",
+    "D231.dc.html",
+    "D232.dc.html",
+    "D233.dc.html",
+    "D234.dc.html",
+    "D235.dc.html",
+    "D250.dc.html",
+    "D251.dc.html",
+    "D252.dc.html",
+    "D253.dc.html",
+    "D254.dc.html",
+    "D255.dc.html",
+    "D257.dc.html",
+    "D259.dc.html",
+    "D263.dc.html",
+    "D265.dc.html",
+    "D266.dc.html",
+    "D267.dc.html",
+    "D268.dc.html",
+    "D269.dc.html",
+    "D270.dc.html",
+    "D271.dc.html",
+    "D272.dc.html",
+    "D273.dc.html",
+    "D274.dc.html",
+    "D275.dc.html",
+    "D276.dc.html",
+    "D277.dc.html",
+    "D278.dc.html",
+    "D279.dc.html",
+    "D280.dc.html",
+    "D283.dc.html",
+    "D284.dc.html",
+    "D285.dc.html",
+    "D286.dc.html",
+    "D287.dc.html",
+    "D288.dc.html",
+    "D289.dc.html",
+    "D290.dc.html",
+    "D291.dc.html",
+    "D292.dc.html",
+    "D293.dc.html",
+    "D294.dc.html",
+    "D295.dc.html",
+    "D296.dc.html",
+    "D297.dc.html",
+    "D298.dc.html",
+    "D299.dc.html",
+    "D300.dc.html"
+  ],
+  "notes": {
+    "row1": {
+      "x": 0,
+      "y": 0,
+      "text": "Entrada y continuidad",
+      "kind": "title1",
+      "maxW": 2270
+    },
+    "row2": {
+      "x": 0,
+      "y": 1264,
+      "text": "Mensajería y comunidad",
+      "kind": "title1",
+      "maxW": 2270
+    },
+    "row3": {
+      "x": 0,
+      "y": 2528,
+      "text": "Confianza y operación",
+      "kind": "title1",
+      "maxW": 2270
+    },
+    "norma": {
+      "x": 2350,
+      "y": 260,
+      "w": 420,
+      "text": "Norma aplicada a todas las pantallas: cabecera de 64 px, tarjetas de radio 16, filas de 56 px, un botón principal de 48 px abajo, estados con icono y palabra (nunca un punto de color), oro solo en el logo y la verificación humana, nada animado, datos que faltan como [PLACEHOLDER].",
+      "fill": "gray",
+      "size": "m"
+    },
+    "ajustes": {
+      "x": 0,
+      "y": 3792,
+      "text": "Ajustes",
+      "kind": "title1",
+      "maxW": 3680
+    },
+    "historias": {
+      "x": 0,
+      "y": 5056,
+      "text": "Historias",
+      "kind": "title1",
+      "maxW": 2740
+    },
+    "comunidades": {
+      "x": 0,
+      "y": 6320,
+      "text": "Comunidades",
+      "kind": "title1",
+      "maxW": 3210
+    },
+    "llamadas": {
+      "x": 0,
+      "y": 7584,
+      "text": "Llamadas",
+      "kind": "title1",
+      "maxW": 3210
+    },
+    "solicitudes": {
+      "x": 0,
+      "y": 8848,
+      "text": "Solicitudes de contacto",
+      "kind": "title1",
+      "maxW": 2740
+    },
+    "apariencia": {
+      "x": 0,
+      "y": 10112,
+      "text": "Apariencia",
+      "kind": "title1",
+      "maxW": 2740
+    },
+    "conversacion": {
+      "x": 0,
+      "y": 11376,
+      "text": "Conversación",
+      "kind": "title1",
+      "maxW": 8020
+    },
+    "entrada": {
+      "x": 0,
+      "y": 12696,
+      "text": "Entrada, dispositivos y navegación",
+      "kind": "title1",
+      "maxW": 17250
+    },
+    "movimiento": {
+      "x": 5720,
+      "y": 1180,
+      "w": 390,
+      "text": "Movimiento: solo como respuesta a lo que hace la persona. Enviar 180 ms (sube 10 px), reacción 200 ms, hoja 200 ms, fondo y avisos 160 ms, pulsar un botón 120 ms. Nada en bucle; con «reducir movimiento» no se anima nada.",
+      "fill": "gray",
+      "size": "m"
+    },
+    "wallet": {
+      "x": 0,
+      "y": 14016,
+      "text": "Wallet y pagos",
+      "kind": "title1",
+      "maxW": 12470
+    },
+    "r_entradaycuenta": {
+      "x": 0,
+      "y": 15336,
+      "text": "Entrada y cuenta · más",
+      "kind": "title1",
+      "maxW": 6500
+    },
+    "r_dispositivosysincronización": {
+      "x": 0,
+      "y": 16656,
+      "text": "Dispositivos y sincronización · más",
+      "kind": "title1",
+      "maxW": 4150
+    },
+    "r_listadechatsynavegación": {
+      "x": 0,
+      "y": 17976,
+      "text": "Lista de chats y navegación · más",
+      "kind": "title1",
+      "maxW": 4620
+    },
+    "r_conversación": {
+      "x": 0,
+      "y": 19296,
+      "text": "Conversación · más",
+      "kind": "title1",
+      "maxW": 14710
+    },
+    "r_grupos": {
+      "x": 0,
+      "y": 20616,
+      "text": "Grupos · más",
+      "kind": "title1",
+      "maxW": 7080
+    },
+    "r_comunidades": {
+      "x": 0,
+      "y": 21936,
+      "text": "Comunidades · más",
+      "kind": "title1",
+      "maxW": 14460
+    },
+    "r_historias": {
+      "x": 0,
+      "y": 23256,
+      "text": "Historias · más",
+      "kind": "title1",
+      "maxW": 4260
+    },
+    "r_llamadas": {
+      "x": 0,
+      "y": 24576,
+      "text": "Llamadas · más",
+      "kind": "title1",
+      "maxW": 12220
+    },
+    "r_contactosysolicitudes": {
+      "x": 0,
+      "y": 25896,
+      "text": "Contactos y solicitudes · más",
+      "kind": "title1",
+      "maxW": 6140
+    },
+    "r_ajustes": {
+      "x": 0,
+      "y": 27216,
+      "text": "Ajustes · más",
+      "kind": "title1",
+      "maxW": 9070
+    },
+    "r_apariencia": {
+      "x": 0,
+      "y": 28536,
+      "text": "Apariencia · más",
+      "kind": "title1",
+      "maxW": 4370
+    },
+    "r_walletypagos": {
+      "x": 0,
+      "y": 29856,
+      "text": "Wallet y pagos · más",
+      "kind": "title1",
+      "maxW": 14820
+    },
+    "r_sistemaestadoyayuda": {
+      "x": 0,
+      "y": 31176,
+      "text": "Sistema, estado y ayuda · más",
+      "kind": "title1",
+      "maxW": 11530
+    }
+  },
+  "designSystems": []
+}
