@@ -96,6 +96,12 @@ export function groupByDay(items: Activity[], now = Date.now()): Array<{ day: st
 
 
 /** "12.5 HLC" for an activity entry, or '' when it moved no token. */
+/** The symbol an activity moved, for its token mark (USDC and cUSDC show the USDC logo). */
+export function activitySymbol(a: Activity): string | null {
+  if (!a.token) return null;
+  return AZTEC_WALLET_CONFIG.tokens.find((x) => x.key === a.token)?.symbol ?? a.token;
+}
+
 export function activityAmount(a: Activity): string {
   if (!a.amount || !a.token) return '';
   const t = AZTEC_WALLET_CONFIG.tokens.find((x) => x.key === a.token);

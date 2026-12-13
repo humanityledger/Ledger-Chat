@@ -14,7 +14,8 @@ import React, { useMemo, useState } from 'react';
 import { AlertTriangle, ArrowDownLeft, ArrowUpRight, ChevronDown, Clock, ExternalLink, Layers, Lock, LockOpen } from 'lucide-react';
 import { NOTE_SYNC_LABEL, isNoteSyncActivity, type Activity } from '@/lib/aztec/wallet/history';
 import { explorerTxUrl } from '@/lib/aztec/wallet/config';
-import { activityAmount, filterActivity, groupByDay, isInbound, isInFlight, type ActivityFilter } from './walletLogic';
+import { activityAmount, activitySymbol, filterActivity, groupByDay, isInbound, isInFlight, type ActivityFilter } from './walletLogic';
+import { TokenLogo, hasUsdcMark } from '@/components/tokens/TokenLogo';
 import { Card, FOCUS, INK, INK_2, INK_3, MASK, OK, BAD, Pill, shortHex, type PillTone } from './WalletUI';
 import { pieceClass } from './WalletCard';
 import { useT } from '@/lib/i18n/client';
@@ -153,16 +154,23 @@ function KindIcon({ a }: { a: Activity }) {
 function ActivityRow({ a, hidden }: { a: Activity; hidden?: boolean }) {
   const t = useT();
   const amount = activityAmount(a);
+  const sym = activitySymbol(a);
   const plus = isInbound(a);
   const time = new Date(a.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const reason = (a.status === 'failed' || a.status === 'pending') && a.error ? a.error : null;
   return (
     <li className="px-5 py-3 flex items-start gap-3 border-t border-[#f2f4f7] first:border-t-0">
       <span
-        className={`mt-0.5 w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${plus && a.status === 'settled' ? pieceClass.goldIcon : pieceClass.inkIcon}`}
+        className={`relative mt-0.5 w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${plus && a.status === 'settled' ? pieceClass.goldIcon : pieceClass.inkIcon}`}
         style={{ color: plus && a.status === 'settled' ? '#7a5512' : INK }}
       >
         <KindIcon a={a} />
+        {/* The token it moved, as a small mark on the corner (USDC and cUSDC: the USDC logo). */}
+        {hasUsdcMark(sym) && (
+          <span className="absolute -right-1.5 -bottom-1 w-5 h-5 rounded-full bg-white grid place-items-center" data-activity-token={sym}>
+            <TokenLogo symbol={sym!} size={17} bare />
+          </span>
+        )}
       </span>
       <span className="flex-1 min-w-0">
         <span className="block text-[15px] font-semibold truncate" style={{ color: INK }}>

@@ -30,6 +30,7 @@ import { withdrawProblem } from '@/lib/portal/withdraw';
 import { parseUnits, formatUnits } from '@/lib/aztec/wallet/amounts';
 import { AddressBox, Card, CardHead, FOCUS, INK, INK_2, INK_3, KV, Notice, OK, Pill, PrimaryButton, Segmented, TextButton, shortHex } from './WalletUI';
 import { useT } from '@/lib/i18n/client';
+import { TokenLogo, hasUsdcMark } from '@/components/tokens/TokenLogo';
 
 const COUNT_KEY = (evm: string) => `hl.portal.receivers.${evm.toLowerCase()}`;
 const SEEN_KEY = (evm: string) => `hl.portal.seen.${evm.toLowerCase()}`;
@@ -315,6 +316,7 @@ function PortalCard({ address, ready }: { address: string; ready: boolean }) {
                   const key = `${d.token}:${d.index}`;
                   return (
                     <li key={key} className="flex items-center gap-3 py-3 border-t border-[#eef0f3] first:border-t-0">
+                      {a && hasUsdcMark(a.symbol) && <TokenLogo symbol={a.symbol} size={32} />}
                       <span className="flex-1 min-w-0">
                         <span className="block text-[15px] font-semibold tabular-nums" style={{ color: INK }}>
                           {a ? `${formatUnits(d.amount, a.decimals, 6)} ${a.symbol}` : tr("Unknown asset")}
@@ -329,6 +331,7 @@ function PortalCard({ address, ready }: { address: string; ready: boolean }) {
                   const a = assetOf(d.token);
                   return (
                     <li key={`${d.token}:${d.index}`} className="flex items-center gap-3 py-3 border-t border-[#eef0f3] first:border-t-0">
+                      {a && hasUsdcMark(a.symbol) && <TokenLogo symbol={a.symbol} size={32} />}
                       <span className="flex-1 min-w-0">
                         <span className="block text-[15px] font-semibold tabular-nums" style={{ color: INK }}>
                           {a ? `${formatUnits(d.amount, a.decimals, 6)} ${a.symbol}` : tr("Unknown asset")}
@@ -470,10 +473,11 @@ function WithdrawForm({ assets, ready, l1Name, ownAddresses, evm }: { assets: Po
             role="radio"
             aria-checked={a.symbol === asset.symbol}
             onClick={() => setAsset(a)}
-            className={`h-10 px-4 rounded-full text-[14px] font-semibold border ${FOCUS} ${
+            className={`h-10 ${hasUsdcMark(a.symbol) ? 'pl-1.5' : 'pl-4'} pr-4 rounded-full text-[14px] font-semibold border inline-flex items-center gap-2 ${FOCUS} ${
               a.symbol === asset.symbol ? 'bg-[#15171c] text-white border-[#15171c]' : 'bg-white text-[#15171c] border-[#e4e7ec] hover:bg-[#f7f8fa]'
             }`}
           >
+            {hasUsdcMark(a.symbol) && <TokenLogo symbol={a.symbol} size={28} />}
             {a.symbol}
           </button>
         ))}
@@ -490,7 +494,10 @@ function WithdrawForm({ assets, ready, l1Name, ownAddresses, evm }: { assets: Po
             className="flex-1 min-w-0 bg-transparent text-[22px] font-semibold tabular-nums focus:outline-none"
             style={{ color: INK }}
           />
-          <span className="text-[15px] font-semibold" style={{ color: INK_3 }}>{asset.symbol}</span>
+          <span className="inline-flex items-center gap-1.5 text-[15px] font-semibold" style={{ color: INK_3 }}>
+            {hasUsdcMark(asset.symbol) && <TokenLogo symbol={asset.symbol} size={22} />}
+            {asset.symbol}
+          </span>
         </span>
       </label>
       <label className="block">
