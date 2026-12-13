@@ -168,6 +168,7 @@ import { coldContactDecision, quarantinePeer, setAdmittedPeers } from '@/lib/g8/
 import { compareChats, newerLastAt, orderChats } from '@/lib/chat/chat-order';
 import { isPasskeySession, signWithPasskey } from '@/lib/g8/passkeyAccount';
 import { IdentityWelcome } from '@/components/personhood/IdentityWelcome';
+import { EthereumAccessNotice } from '@/components/personhood/EthereumAccessNotice';
 import { GoldTick } from '@/components/personhood/GoldTick';
 import { prefetchVerifiedNames, useVerifiedNamesVersion, verifiedNameOf } from '@/lib/personhood/verified-names';
 
@@ -11074,6 +11075,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
        {/* First entry after ZKPassport: welcome with the verified identity card (components/personhood). */}
        <IdentityWelcome wallet={address} />
+
+       {/* R6: the last days of entering without ZKPassport (lib/access/ethereum-wallet.ts), for unverified accounts. */}
+       <EthereumAccessNotice wallet={address} />
 
        {/* Incoming private payments found by the wallet (lib/payments/incoming.ts): a notice with the amount in the app, none outside it. */}
        <IncomingPaymentNotifier muted={!!(ledgerSettings as any)?.do_not_disturb || (ledgerSettings as any)?.notifications_private === false} hideContent={hidesNotificationContent(ledgerSettings as any)} />

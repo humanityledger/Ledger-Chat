@@ -36,6 +36,31 @@ export function ethereumAccessOpen(now: number = Date.now(), until: string = ETH
   return Number.isFinite(end) && now <= end;
 }
 
+/**
+ * 13 Dec 2026 (R6, PROTOCOLO_MAESTRO §10): the chat warns an unverified account during the last days of the
+ * access, because the only notice was on /wallet and an account that uses the chat never opens it
+ * (components/personhood/EthereumAccessNotice.tsx).
+ */
+export const ETHEREUM_ACCESS_NOTICE_DAYS = 14;
+const DAY_MS = 86_400_000;
+
+/** Whole days left before the access closes (1 on its last day), or 0 once it is closed or the date is broken. */
+export function ethereumAccessDaysLeft(now: number = Date.now(), until: string = ETHEREUM_ACCESS_UNTIL): number {
+  const end = Date.parse(until);
+  if (!Number.isFinite(end) || now > end) return 0;
+  return Math.max(1, Math.ceil((end - now) / DAY_MS));
+}
+
+/** Whether the access is open and ends within `days` days. */
+export function ethereumAccessClosingSoon(
+  now: number = Date.now(),
+  until: string = ETHEREUM_ACCESS_UNTIL,
+  days: number = ETHEREUM_ACCESS_NOTICE_DAYS,
+): boolean {
+  const left = ethereumAccessDaysLeft(now, until);
+  return left > 0 && left <= days;
+}
+
 /** What a signed-in account that has not verified may reach while the access is open. Exact paths only. */
 export function isEthereumAccessPath(pathname: string, now: number = Date.now()): boolean {
   const p = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;

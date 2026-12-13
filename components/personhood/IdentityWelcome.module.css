@@ -9,6 +9,8 @@
 .points svg { flex: none; margin-top: 2px; color: #0b0d12; }
 .primary { width: 100%; min-height: 50px; border-radius: 999px; border: 0; background: #0b0d12; color: #fff; font-size: 16px; font-weight: 620; cursor: pointer; }
 .primary:focus-visible { outline: 2px solid #0b0d12; outline-offset: 3px; }
+.secondary { width: 100%; min-height: 46px; margin-top: 8px; border-radius: 999px; border: 0; background: transparent; color: #4a505c; font-size: 15px; font-weight: 560; cursor: pointer; }
+.secondary:focus-visible { outline: 2px solid #0b0d12; outline-offset: 3px; }
 @media (max-width: 640px) {
   .sheet { left: 0; right: 0; top: auto; bottom: 0; width: 100%; transform: none; border-radius: 28px 28px 0 0; padding-bottom: max(22px, env(safe-area-inset-bottom)); animation: hl-w-up 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
 }

@@ -6140,5 +6140,8 @@
  "On a call, fold it like a laptop: where Safari reports the fold (the Viewport Segments feature flag in Safari 27.1), the picture moves to the upper half and the controls to the lower half. Everything else works without it.": "Bei einem Anruf wie einen Laptop falten: Wo Safari den Falz meldet (die experimentelle Funktion „Viewport Segments“ in Safari 27.1), wandert das Bild in die obere Hälfte und die Bedienelemente in die untere. Alles andere funktioniert auch ohne.",
  "Device renders made with freeiphonemockup.com. iPhone is a trademark of Apple Inc.": "Geräte-Renderings erstellt mit freeiphonemockup.com. iPhone ist eine Marke von Apple Inc.",
  "Ledger Chat on iPhone Duo, in two minutes: closed in one hand, opened like a book, a private payment from the wallet, and folded like a laptop on a call. The music is an original score made for the film.": "Ledger Chat auf dem iPhone Duo, in zwei Minuten: zugeklappt in einer Hand, aufgeklappt wie ein Buch, eine private Zahlung aus der Wallet und gefaltet wie ein Laptop bei einem Anruf. Die Musik ist eine eigens für den Film komponierte Originalmusik.",
- "Film: Ledger Chat on iPhone Duo": "Film: Ledger Chat auf dem iPhone Duo"
+ "Film: Ledger Chat on iPhone Duo": "Film: Ledger Chat auf dem iPhone Duo",
+ "Your account is not verified": "Ihr Konto ist nicht verifiziert",
+ "Entering without verifying ends on 31 December": "Der Zugang ohne Verifizierung endet am 31. Dezember",
+ "From 1 January, the chat and your private wallet open only after verifying with ZKPassport. Your balance does not move: it stays in your Aztec account.": "Ab dem 1. Januar öffnen sich der Chat und Ihre private Wallet nur nach der Verifizierung mit ZKPassport. Ihr Guthaben bleibt unverändert in Ihrem Aztec-Konto."
 }
