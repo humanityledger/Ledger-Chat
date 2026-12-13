@@ -4,7 +4,7 @@
 
 ## Siguiente paso exacto
 
-Cuenta 1: ritual de arranque (prompt 12, §6), marcador inicial (§2), pista B (R6) en el agente principal, y pistas A y D en subagentes (§4).
+Cuenta 1 (sigue): pista A, M3 — cliente `@xmtp/browser-sdk` 8.0.0 detrás de `NEXT_PUBLIC_XMTP_SELF_HOSTED`, en un módulo nuevo `lib/xmtp/v8/` sin tocar `lib/xmtp/client.ts` (camino 5.2.0). Antes: leer la guía de xmtp.org «Browser SDK upgrade guide» y revalidar versiones. En paralelo, pista D: `npm audit` (30 high al instalar el 13-dic) y las 5 supresiones `@ts-nocheck`.
 
 ## Cuenta activa
 
@@ -19,23 +19,23 @@ Cuenta 1: ritual de arranque (prompt 12, §6), marcador inicial (§2), pista B (
 |---|---|---|---|---|
 | CI de `main` | no medido | | | |
 | Tests en rojo en `main` | no medido | | | |
-| `npm audit` high/critical | no medido (rojo según ledger 09-dic) | | | |
+| `npm audit` high/critical | 30 high, 8 moderate (`npm ci` en Windows, 13-dic) | | | |
 | `@ts-nocheck` (archivos) | 5 | | | |
 | `@ts-ignore` | 16 | | | |
 | `prisma as any` | 256 | | | |
 | `ignoreBuild*` | 2 | | | |
-| Fase XMTP | M1 desplegado, M2 en código (24-nov) | | | |
+| Fase XMTP | M1 responde (dominio y certificado OK, rc4), M2 en código | | | |
 | Flujos §6 con evidencia | no medido | | | |
-| R6 | pendiente | | | |
+| R6 | pendiente | aviso en el chat hecho; decisión del 1-ene pendiente | | |
 
 ## Tareas
 
 | ID | Pista | Tarea | Cuenta | Estado | Rama / commit | Verificado con |
 |---|---|---|---|---|---|---|
-| B1 | B | R6: inventario de cuentas solo-wallet con saldo (solo lectura) | 1 | PENDIENTE | | |
-| B2 | B | R6: aviso en la app y test de la fecha | 1 | PENDIENTE | | |
-| B3 | B | R6: plan de migración a passkey (propuesta) | 1 | PENDIENTE | | |
-| A1 | A | M1: health, GetConfiguration, imagen por digest | 1 | PENDIENTE | | |
+| B1 | B | R6: inventario de cuentas solo-wallet con saldo (solo lectura) | 1 | BLOQUEADA | 5318dfa | Imposible por diseño: el servidor no ve saldos privados (docs/design/R6_CIERRE_ENTRADA_ETHEREUM.md §1) |
+| B2 | B | R6: aviso en la app y test de la fecha | 1 | HECHA | cb10b82 | `npx vitest run test/unit/access test/unit/i18n/coverage.test.ts` 31/31; rojo sin el cambio; check:copy y check:patterns |
+| B3 | B | R6: plan para el 1-ene (propuesta) | 1 | PROPUESTA | 5318dfa | docs/design/R6_CIERRE_ENTRADA_ETHEREUM.md; recomienda opción B (/wallet solo salidas) |
+| A1 | A | M1: health, GetConfiguration, imagen por digest | 1 | EN CURSO (cuenta 1) | | Railway: dominio verificado, certificado válido, «backend ready to serve» desde 24-nov; falta pasar de rc4 a rc5 (Stefan) |
 | A2 | A | M3: cliente SDK 8 detrás del flag | 1–2 | PENDIENTE | | |
 | A3 | A | Comparativa de host de producción (propuesta) | 1 | PENDIENTE | | |
 | A4 | A | M3 en staging: dos instalaciones y 1.000 mensajes | 2 | PENDIENTE | | |
@@ -62,12 +62,16 @@ Estados: PENDIENTE · EN CURSO (cuenta N) · HECHA · PROPUESTA · PENDIENTE DE 
 <!-- Cada decisión con su propuesta y su evidencia (prompt 12, §10). -->
 
 - Decidido (13-dic-2026): solo ledgerchat.org y sus subdominios; NEXT_PUBLIC_PASSKEY_BACKUP_DOMAIN se queda vacío.
+- R6, 1-ene-2027: elegir A, B, C o D (docs/design/R6_CIERRE_ENTRADA_ETHEREUM.md §3). Recomendada B.
+- XMTP staging: aprobar pasar `xmtp-backend-staging` de `8.0.0-rc4` a `8.0.0-rc5` (recomendada por xmtp.org a 13-dic-2026). Solo staging; ningún usuario.
 
 ## Bitácora
 
 | Fecha | Cuenta | Evento | Commit |
 |---|---|---|---|
-| 13-dic-2026 | — | Relevo preparado: prompt 12 y este archivo | |
+| 13-dic-2026 | — | Relevo preparado: prompt 12 y este archivo | 6522c80 |
+| 13-dic-2026 | 1 | Inicio cuenta 1 sobre b26c3f0 (rama claude/relevo-3-cuentas). Tests en Linux: Vitest funciona; tsc da 579 errores, todos del cliente Prisma sin generar (binaries.prisma.sh bloqueado en este entorno) | b5ca49f |
+| 13-dic-2026 | 1 | B2 hecha, B1 bloqueada por diseño, B3 propuesta, A1 verificada en Railway | cb10b82, 5318dfa |
 
 ## Estado final
 
