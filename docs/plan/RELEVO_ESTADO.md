@@ -4,7 +4,7 @@
 
 ## Siguiente paso exacto
 
-Cuenta 1 (sigue): pista A, M3 — cliente `@xmtp/browser-sdk` 8.0.0 detrás de `NEXT_PUBLIC_XMTP_SELF_HOSTED`, en un módulo nuevo `lib/xmtp/v8/` sin tocar `lib/xmtp/client.ts` (camino 5.2.0). Antes: leer la guía de xmtp.org «Browser SDK upgrade guide» y revalidar versiones. En paralelo, pista D: `npm audit` (30 high al instalar el 13-dic) y las 5 supresiones `@ts-nocheck`.
+Pista A, M3 — segunda parte. `lib/xmtp/v8/` ya tiene firmante, credenciales, errores y opciones del cliente (commit «feat(xmtp): base del cliente SDK 8»). Falta: (1) un cargador `lib/xmtp/v8/load.ts` con `import('@xmtp/browser-sdk-v8')` dinámico SOLO cuando `xmtpNetwork().kind === 'self-hosted'`, y comprobar que `next build` sigue pasando con el flag apagado (WebAssembly y workers del SDK); (2) createDm, envío y stream de mensajes con `onConnectionStateChange`; (3) prueba con dos instalaciones contra `https://xmtp.ledgerchat.org` (staging, rc5) con dos cuentas de prueba. Revalidar antes en xmtp.org la guía «Browser SDK upgrade guide». En paralelo, pista D: `npm audit` (30 high).
 
 ## Cuenta activa
 
@@ -24,7 +24,7 @@ Cuenta 1 (sigue): pista A, M3 — cliente `@xmtp/browser-sdk` 8.0.0 detrás de `
 | `@ts-ignore` | 16 | | | |
 | `prisma as any` | 256 | | | |
 | `ignoreBuild*` | 2 | | | |
-| Fase XMTP | M1 responde (dominio y certificado OK, rc4), M2 en código | M1 en rc5; M3 sin empezar | | |
+| Fase XMTP | M1 responde (dominio y certificado OK, rc4), M2 en código | M1 en rc5; M3 base hecha, sin conectar al chat | | |
 | Flujos §6 con evidencia | no medido | | | |
 | R6 | pendiente | aviso en el chat y opción B hechos | | |
 
@@ -36,7 +36,7 @@ Cuenta 1 (sigue): pista A, M3 — cliente `@xmtp/browser-sdk` 8.0.0 detrás de `
 | B2 | B | R6: aviso en la app y test de la fecha | 1 | HECHA | cb10b82 | `npx vitest run test/unit/access test/unit/i18n/coverage.test.ts` 31/31; rojo sin el cambio; check:copy y check:patterns |
 | B3 | B | R6: opción B (/wallet abierta para sacar el dinero tras el 31-dic) | 1 | HECHA | ver git log «R6 opcion B» | Decidido por Stefan el 13-dic; vitest access/i18n/beta/landing 37 archivos, 326 tests |
 | A1 | A | M1: health, GetConfiguration, imagen por digest | 1 | EN CURSO (cuenta 1) | | 13-dic: backup `antes-rc5-2026-12-13` y paso a rc5 (despliegue d705f2ce, «backend ready to serve»). Falta grpc-health-probe externo y digest |
-| A2 | A | M3: cliente SDK 8 detrás del flag | 1–2 | PENDIENTE | | |
+| A2 | A | M3: cliente SDK 8 detrás del flag | 1–2 | EN CURSO (cuenta 1) | ver git log «base del cliente SDK 8» | `npx vitest run test/unit/xmtp` 19 archivos, 147 tests; tsc de lib/xmtp/v8 contra los tipos reales del SDK 8: 0 errores |
 | A3 | A | Comparativa de host de producción (propuesta) | 1 | PENDIENTE | | |
 | A4 | A | M3 en staging: dos instalaciones y 1.000 mensajes | 2 | PENDIENTE | | |
 | A5 | A | M4: identidad, usernames, G7 en inbox nuevos | 2 | PENDIENTE | | |
@@ -73,6 +73,7 @@ Estados: PENDIENTE · EN CURSO (cuenta N) · HECHA · PROPUESTA · PENDIENTE DE 
 | 13-dic-2026 | — | Relevo preparado: prompt 12 y este archivo | 6522c80 |
 | 13-dic-2026 | 1 | Inicio cuenta 1 sobre b26c3f0 (rama claude/relevo-3-cuentas). Tests en Linux: Vitest funciona; tsc da 579 errores, todos del cliente Prisma sin generar (binaries.prisma.sh bloqueado en este entorno) | b5ca49f |
 | 13-dic-2026 | 1 | B2 hecha, B1 bloqueada por diseño, B3 propuesta, A1 verificada en Railway | cb10b82, 5318dfa |
+| 13-dic-2026 | 1 | M3 empezado: SDK 8 como alias y lib/xmtp/v8 con tests; e2e Ethereum access adaptado al flujo vigente | |
 | 13-dic-2026 | 1 | Stefan autoriza. Staging XMTP a rc5 con backup previo; R6 opción B implementada; arreglado un test que ya fallaba en main (connect-landing) | |
 
 ## Estado final
