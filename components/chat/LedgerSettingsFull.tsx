@@ -886,8 +886,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
       ref={rootRef}
       data-testid="settings-root"
       data-layout={phone ? 'phone' : wide ? 'two-panes' : 'one-pane'}
-      className={`${phone ? 'fixed inset-0 z-[1000] w-screen h-[100dvh]' : 'absolute inset-0 z-[200] md:rounded-[28px] lg:rounded-[32px] md:border md:border-black/[0.08] md:shadow-[0_24px_70px_-16px_rgba(16,24,40,0.22),0_0_0_1px_rgba(16,24,40,0.06)]'} flex flex-col overflow-hidden`}
-      style={{ background: 'var(--ld-canvas)' }}
+      className={`${phone ? 'fixed inset-0 z-[1000] w-screen h-[100dvh]' : 'absolute inset-0 z-[200] md:rounded-[28px] lg:rounded-[32px] md:border md:border-black/[0.08] md:shadow-[0_24px_70px_-16px_rgba(16,24,40,0.22),0_0_0_1px_rgba(16,24,40,0.06)]'} lg-canvas flex flex-col overflow-hidden`}
     >
       {/* ── Header (ld-header, design 199): Back as a 44 px icon, the title on the left. On a phone
           inside a section the same header names the section and goes back to the list. ── */}

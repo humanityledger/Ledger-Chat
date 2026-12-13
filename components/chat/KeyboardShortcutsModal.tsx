@@ -52,8 +52,8 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="ld-shortcuts-title"
-        className="w-full max-w-[560px] flex flex-col overflow-hidden max-h-[85vh]"
-        style={{ background: 'var(--ld-canvas)', borderRadius: 16, border: '1px solid var(--ld-line)', boxShadow: '0 24px 70px -16px rgba(16,24,40,0.22)' }}
+        className="lg-sheet w-full max-w-[560px] flex flex-col overflow-hidden max-h-[85vh]"
+        style={{ borderRadius: 20 }}
         onClick={e => e.stopPropagation()}
       >
         <div className="ld-header" style={{ padding: '0 8px 0 20px' }}>

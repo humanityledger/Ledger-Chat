@@ -18,7 +18,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   const dev = process.env.NODE_ENV !== 'production';
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: 'var(--ld-canvas)' }}>
+    <div className="ld-page min-h-screen flex flex-col">
       <main className="flex-1 flex items-start md:items-center justify-center px-4 pt-8 pb-4">
         <div className="w-full max-w-[440px] text-center">
           <span
