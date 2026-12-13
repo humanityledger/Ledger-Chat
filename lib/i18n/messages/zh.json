@@ -6155,5 +6155,8 @@
  "Your private wallet only, without the chat": "仅限你的私人钱包，不含聊天",
  "Help and service status": "帮助与服务状态",
  "The link may be mistyped, or the invitation may have expired.": "链接可能有误，或者邀请已过期。",
- "Code for support": "提供给支持团队的代码"
+ "Code for support": "提供给支持团队的代码",
+ "On a Mac, Ctrl is ⌘.": "在 Mac 上，Ctrl 即 ⌘。",
+ "Navigation and search": "导航与搜索",
+ "Slash commands": "斜杠命令"
 }

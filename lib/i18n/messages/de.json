@@ -6155,5 +6155,8 @@
  "Your private wallet only, without the chat": "Nur Ihre private Wallet, ohne den Chat",
  "Help and service status": "Hilfe und Dienststatus",
  "The link may be mistyped, or the invitation may have expired.": "Vielleicht ist der Link falsch geschrieben oder die Einladung ist abgelaufen.",
- "Code for support": "Code für den Support"
+ "Code for support": "Code für den Support",
+ "On a Mac, Ctrl is ⌘.": "Auf dem Mac ist Ctrl ⌘.",
+ "Navigation and search": "Navigieren und suchen",
+ "Slash commands": "Befehle mit Schrägstrich"
 }

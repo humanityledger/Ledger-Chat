@@ -6155,5 +6155,8 @@
  "Your private wallet only, without the chat": "Только ваш приватный кошелёк, без чата",
  "Help and service status": "Помощь и состояние сервиса",
  "The link may be mistyped, or the invitation may have expired.": "Возможно, ссылка набрана с ошибкой или срок приглашения истёк.",
- "Code for support": "Код для поддержки"
+ "Code for support": "Код для поддержки",
+ "On a Mac, Ctrl is ⌘.": "На Mac вместо Ctrl используйте ⌘.",
+ "Navigation and search": "Навигация и поиск",
+ "Slash commands": "Команды через косую черту"
 }
