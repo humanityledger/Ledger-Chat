@@ -3,8 +3,10 @@
 // Needs a production build for Aztec Alpha and a database (.github/workflows/ethereum-access.yml). The browser gets a
 // MetaMask-like provider backed by an Ethereum key made here for this run: no extension, no funds, nothing sent.
 //
-// Flow: /connect -> "Enter with an Ethereum wallet" -> MetaMask -> the sign-in message -> /wallet, not verified ->
-// the chat still refuses -> back to /wallet -> confirm the cUSDC notice -> open the private wallet on Aztec Alpha.
+// Flow (since 8 Dec 2026, chat open until 31 Dec): /connect offers "Enter with an Ethereum wallet" -> /wallet signed out ->
+// /connect?wallet=1&redirect=/wallet -> MetaMask -> the sign-in message -> /wallet, not verified -> the chat opens without
+// asking for ZKPassport while the access is open -> back to /wallet -> confirm the cUSDC notice -> open the private wallet.
+// 13 Dec 2026: updated from the pre-8-Dec flow (landing on /wallet, chat refused), which failed on every branch.
 // A new account has no Fee Juice, so the wallet stops at that step: its keys, storage and node connection worked.
 import { chromium } from 'playwright';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
@@ -92,8 +94,9 @@ try {
   await entry.waitFor({ timeout: 60000 });
   await page.screenshot({ path: path.join(out, '1-connect.png') });
   check('/connect offers the Ethereum wallet and asks the wallet for nothing yet', signed.messages.length === 0);
-  await entry.click();
-  await page.waitForURL(/\/connect\?wallet=1/, { timeout: 30000 });
+  // The entry itself now lands where everyone lands; the private wallet is reached through /wallet.
+  await page.goto(`${base}/wallet`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await page.waitForURL(/\/connect\?.*wallet=1/, { timeout: 30000 });
   await page.getByRole('heading', { name: 'Enter with your Ethereum wallet' }).waitFor({ timeout: 30000 });
   await page.screenshot({ path: path.join(out, '2-wallets.png') });
   await page.getByRole('button', { name: /^MetaMask/ }).click();
@@ -107,18 +110,16 @@ try {
   check('it shows the account of the session', (await wallet.innerText()).toLowerCase().includes(account.address.slice(0, 8).toLowerCase()));
 
   const chat = await ctx.request.get(`${base}/chat`, { maxRedirects: 0 });
-  check('the chat still needs ZKPassport', chat.status() === 303 && /\/connect\?verify=1/.test(chat.headers().location || ''), `${chat.status()} ${chat.headers().location}`);
+  check('while the access is open the chat does not ask for ZKPassport', !/verify=1/.test(chat.headers().location || ''), `${chat.status()} ${chat.headers().location}`);
   const api = await ctx.request.get(`${base}/api/aztec/passkeys?network=mainnet`, { maxRedirects: 0 });
-  check('so do the APIs', api.status() === 403, String(api.status()));
+  check('nor do the APIs', api.status() !== 403, String(api.status()));
 
   await page.goto(`${base}/chat`, { waitUntil: 'domcontentloaded' });
-  const back = page.getByTestId('open-private-wallet');
-  await back.waitFor({ timeout: 60000 });
-  await page.screenshot({ path: path.join(out, '3-verify.png') });
-  await back.click();
+  await page.screenshot({ path: path.join(out, '3-chat.png') });
+  await page.goto(`${base}/wallet`, { waitUntil: 'domcontentloaded' });
   await page.waitForURL((u) => u.pathname === '/wallet', { timeout: 30000 });
   await wallet.waitFor({ timeout: 60000 });
-  check('the verification step leads back to the private wallet', true);
+  check('the private wallet opens again from the chat', true);
 
   const box = wallet.getByRole('checkbox');
   await box.waitFor({ timeout: 30000 });
