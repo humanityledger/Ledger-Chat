@@ -1,7 +1,7 @@
 # R6 — Cierre de la entrada sin verificar el 31-12-2026
 
-Estado: propuesta para Stefan. 13-dic-2026, cuenta 1 del relevo (`docs/plan/prompts/12-relevo-3-cuentas.md`, pista B).
-Nada de este documento cambia la fecha ni las reglas: eso lo decide Stefan.
+Estado: **decidido**. Stefan Antonio Cirisanu eligió la opción B el 13-dic-2026. Implementada en la rama `claude/relevo-3-cuentas` (commit «R6 opcion B»), pendiente de revisión y fusión.
+La fecha no cambia.
 
 ## 1. Qué pasa hoy y qué pasa el 1 de enero
 
@@ -35,11 +35,12 @@ Dos hechos que condicionan el plan:
 | **C. Aplazar la fecha** | Mover `ETHEREUM_ACCESS_UNTIL` | Más margen | Solo retrasa el problema; contradice «una persona, una cuenta» |
 | **D. Herramienta de salida independiente** | Página o script de código abierto que deriva las mismas claves con la misma firma y solo permite retirar | Independiente de Ledger Chat; útil también ante una caída | Código que toca claves: auditoría propia y riesgo de phishing con imitaciones |
 
-**Recomendación:** B, con un texto que diga la verdad y la fecha. Si eliges B, la siguiente cuenta la implementa detrás de tu aprobación:
+**Elegida:** B. Implementado así:
 
-- `isEthereumAccessPath` añade una ventana de salidas tras la fecha;
-- `ZkWalletPanel` fuerza `exits`;
-- los tests del middleware cubren antes y después de la fecha, más el caso de `/chat` cerrado.
+- `isEthereumAccessPath`: tras la fecha deja solo `/wallet` y `/api/aztec/node` (`ethereumExitsOnly`);
+- `/connect`: la entrada con wallet de Ethereum sigue, con el texto «Saca tu dinero con tu wallet de Ethereum», y lleva a `/wallet`;
+- cUSDC: sin cambios, lo sigue decidiendo el servidor (`lib/beta`); no hace falta forzar `exits` en `ZkWalletPanel`, porque la cuenta sin verificar no está en la beta;
+- tests del middleware antes y después de la fecha: `/wallet` y el relay abiertos; `/chat`, `/communities`, `/settings`, `/beta`, `/api/chat/*` y `/api/oxide/pilot` cerrados.
 
 ## 4. Lo que no se ha hecho y por qué
 
