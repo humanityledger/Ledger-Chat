@@ -12,6 +12,13 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 14-Dic (Claude, operator's request: integrate the 300 designs, keep the wallet and the gold ID card, then "keep the liquid glass and make it perfect") | claude/ds-wave-1, PR #502
+  - Protected: test/unit/design/protected-surfaces.test.ts hashes 33 files of the private wallet and the gold ID card; app/ledger-ds.css may only hold ld-* rules.
+  - Liquid glass kept: app/glassmorphism.css gives the ld-* pieces the glass materials (frost headers and bars, crystal sheets, static glass cards and icon tiles, obsidian primary), with the iOS, no-blur, reduced-transparency and reduced-motion fallbacks; test/unit/design/liquid-glass-ds.test.ts.
+  - Integrated: Settings (199, every section through Row/Group/Toggle), 404 (297), route error (286, digest as support code), keyboard shortcuts (093); Contact requests and New group sheet on the standard in glass (182/186 base). Map statuses updated.
+  - scripts/design/preview: one screen bundled with esbuild and shot in Chromium next to its board (next dev of the whole app is killed for memory in this sandbox).
+  - Evidence: Vitest chat, settings, ledger-ds, design, i18n, ui, landing, g8, personhood: only the 8 failures that main has here (Prisma engine, timezone). next lint on changed files: 0 errors. check-forbidden-copy and forbidden-patterns pass. Not run here: tsc of the whole project, next build, WebKit, a signed-in session.
+  - Next: chat list rows and filters (040-057) and conversation (059-103) inside the existing glass chrome; Status (281); Appearance (225-235). Wallet (236-280) stays protected.
 - [~] SESSION 13-Dic-C (Claude, operator's request: check the translations after #500) | claude/i18n-check-fixes
   - Every text #500 passes to t() (9) is in es, ru, de and zh, none left in English; the four dictionaries parse with no duplicate key, no empty value and no lost or invented placeholder (only the English plural `{value}` is dropped, as before).
   - Fixed: LdSheet's scrim label was Spanish in every language ("Cerrar"); it is now t('Close'). ru "Discard what was shared" meant "reject what was received"; ru "Shared from another app" and two de sentences reworded.

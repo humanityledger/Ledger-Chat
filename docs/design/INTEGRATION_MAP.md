@@ -2,7 +2,11 @@
 
 13 de diciembre de 2026. Cada diseño del lienzo «Ledger Chat» (Claude Design) y el componente o la ruta del repositorio que sustituye o amplía. Cubre los 300 diseños del catálogo; la norma está en `docs/design/NORMA.md` y los componentes base en `components/ledger-ds`.
 
-Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/design/VERIFICACION_2026-12-13.md`). Estados: **Diseñado** (en el lienzo, sin código), **Base lista** (usa `components/ledger-ds`), **Integrado** (en producción con tests). Ninguno está integrado todavía: este documento es el plan. «nueva» = no hay componente; necesita diseño de datos y de API antes que UI.
+**14 de diciembre de 2026, decisiones de Stefan:** (1) la wallet privada, con sus animaciones, y el ID card dorado de persona verificada no cambian (`test/unit/design/protected-surfaces.test.ts`); (2) se mantiene el **liquid glass**: los diseños dan la estructura de cada pantalla y las piezas `ld-*` llevan los materiales de cristal de `app/glassmorphism.css` (`test/unit/design/liquid-glass-ds.test.ts`). El dock flotante (Chats | Llamadas | Historias + orbe de Comunidades) y el compositor de cristal se quedan; el 058 no sustituye al dock.
+
+Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se toca su aspecto), **Bloqueado por decisión** (005/006 entrar con wallet, 104/105 crear grupo desde el chat, 159/181 cifra de latencia).
+
+Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/design/VERIFICACION_2026-12-13.md`). Estados: **Diseñado** (en el lienzo, sin código), **Base lista** (usa `components/ledger-ds`), **Integrado** (en producción con tests). Integrados el 14 dic: 093, 199 (y todas las secciones de Ajustes con las piezas ld-*), 286, 297. Base lista: la hoja compartida de Solicitudes y Nuevo grupo (182, 183, 186, 187). «nueva» = no hay componente; necesita diseño de datos y de API antes que UI.
 
 ### Entrada y cuenta
 
@@ -12,8 +16,8 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 002 | Recuperar la cuenta | Móvil | `Recuperar.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
 | 003 | Persona verificada sin pasaporte | Móvil | `Verificacion.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
 | 004 | Entrar en Ledger Chat | Escritorio | `Connect.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
-| 005 | Entrar con una wallet de Ethereum | Móvil | `D005.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
-| 006 | Firma rechazada en la wallet | Móvil | `D006.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
+| 005 | Entrar con una wallet de Ethereum | Móvil | `D005.dc.html` | `components/connect/ConnectView.tsx` | Bloqueado por decisión |
+| 006 | Firma rechazada en la wallet | Móvil | `D006.dc.html` | `components/connect/ConnectView.tsx` | Bloqueado por decisión |
 | 007 | Prueba humana del mosaico | Móvil | `Mosaico.dc.html` | `components/connect/HumanGateCard.tsx` | Diseñado |
 | 008 | Mosaico no superado | Móvil | `D008.dc.html` | `components/connect/HumanGateCard.tsx` | Diseñado |
 | 009 | Acceso a la beta | Escritorio | `BetaAcceso.dc.html` | `components/beta/BetaGateView.tsx` | Diseñado |
@@ -115,7 +119,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 090 | Denunciar un mensaje | Móvil | `D090.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
 | 091 | Chat con alguien sin verificar | Móvil | `D091.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
 | 092 | Cargando mensajes antiguos | Móvil | `D092.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
-| 093 | Atajos de teclado | Escritorio | `Atajos.dc.html` | `components/chat/KeyboardShortcutsModal.tsx` | Diseñado |
+| 093 | Atajos de teclado | Escritorio | `Atajos.dc.html` | `components/chat/KeyboardShortcutsModal.tsx` | Integrado |
 | 094 | Artículo: editor | Escritorio | `D094.dc.html` | `components/chat/article/ArticleView.tsx` | Diseñado |
 | 095 | Artículo: lectura | Escritorio | `D095.dc.html` | `components/chat/article/ArticleView.tsx` | Diseñado |
 | 096 | Enlace con vista previa desactivada | Móvil | `D096.dc.html` | `components/chat/LedgerLinkPreview.tsx` | Diseñado |
@@ -131,8 +135,8 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
-| 104 | Crear un grupo: miembros | Móvil | `D104.dc.html` | `components/chat/CreateGroupModal.tsx` | Diseñado |
-| 105 | Crear un grupo: nombre y ajustes | Móvil | `D105.dc.html` | `components/chat/CreateGroupModal.tsx` | Diseñado |
+| 104 | Crear un grupo: miembros | Móvil | `D104.dc.html` | `components/chat/CreateGroupModal.tsx` | Bloqueado por decisión |
+| 105 | Crear un grupo: nombre y ajustes | Móvil | `D105.dc.html` | `components/chat/CreateGroupModal.tsx` | Bloqueado por decisión |
 | 106 | Detalles del grupo | Móvil | `D106.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
 | 107 | Conversación de grupo | Escritorio | `D107.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
 | 108 | Añadir personas al grupo | Móvil | `D108.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
@@ -201,7 +205,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
-| 159 | Diagnóstico de llamada | Móvil | `Llamada.dc.html` | `components/chat/call/CallScreens.tsx` + `components/chat/LiveLatency.tsx` | Diseñado |
+| 159 | Diagnóstico de llamada | Móvil | `Llamada.dc.html` | `components/chat/call/CallScreens.tsx` + `components/chat/LiveLatency.tsx` | Bloqueado por decisión |
 | 160 | Historial de llamadas | Móvil | `LlamadasHistorial.dc.html` | `components/chat/LedgerChatCallHistory.tsx` | Diseñado |
 | 161 | Llamada entrante | Móvil | `LlamadaEntrante.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
 | 162 | Videollamada | Móvil | `Videollamada.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
@@ -223,18 +227,18 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 178 | Unirse a una llamada por enlace | Escritorio | `D178.dc.html` | `components/chat/MeetingCard.tsx` | Diseñado |
 | 179 | Rechazar con un mensaje | Móvil | `D179.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
 | 180 | Ajustes de vídeo | Móvil | `D180.dc.html` | `components/chat/LedgerCallsTab.tsx` | Diseñado |
-| 181 | Relay lento durante la llamada | Móvil | `D181.dc.html` | `components/chat/LedgerCallsTab.tsx` | Diseñado |
+| 181 | Relay lento durante la llamada | Móvil | `D181.dc.html` | `components/chat/LedgerCallsTab.tsx` | Bloqueado por decisión |
 
 ### Contactos y solicitudes
 
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
-| 182 | Bandeja de solicitudes | Móvil | `Solicitudes.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
-| 183 | Detalle de una solicitud | Móvil | `SolicitudDetalle.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
+| 182 | Bandeja de solicitudes | Móvil | `Solicitudes.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Base lista |
+| 183 | Detalle de una solicitud | Móvil | `SolicitudDetalle.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Base lista |
 | 184 | Añadir un contacto | Móvil | `SolicitudEnviar.dc.html` | `components/chat/LedgerChatUserSearch.tsx` | Diseñado |
 | 185 | Código de contacto | Móvil | `ContactoQR.dc.html` | `components/chat/profile/ProfileShare.tsx` | Diseñado |
-| 186 | Primer chat tras aceptar | Móvil | `SolicitudAceptada.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
-| 187 | Solicitudes filtradas | Móvil | `SolicitudesFiltradas.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
+| 186 | Primer chat tras aceptar | Móvil | `SolicitudAceptada.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Base lista |
+| 187 | Solicitudes filtradas | Móvil | `SolicitudesFiltradas.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Base lista |
 | 188 | Lista de contactos | Móvil | `D188.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
 | 189 | Solicitud enviada, pendiente | Móvil | `D189.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
 | 190 | Solicitud rechazada | Móvil | `D190.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
@@ -251,7 +255,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
-| 199 | Ajustes | Móvil | `Ajustes.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 199 | Ajustes | Móvil | `Ajustes.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado |
 | 200 | Cuenta y perfil | Móvil | `AjustesCuenta.dc.html` | `components/chat/LedgerChatProfile.tsx` | Diseñado |
 | 201 | Nombre de usuario y enlace | Móvil | `AjustesUsuario.dc.html` | `components/chat/LedgerChatProfile.tsx` | Diseñado |
 | 202 | Seguridad | Móvil | `AjustesSeguridad.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
@@ -298,51 +302,51 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
-| 236 | Wallet en escritorio | Escritorio | `WalletEscritorio.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
-| 237 | Inicio de la wallet | Móvil | `WalletInicio.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
-| 238 | Crear la wallet privada | Móvil | `WalletCrear.dc.html` | `components/zk/WalletCreation.tsx` | Diseñado |
-| 239 | Enviar un pago en un chat | Móvil | `PagoEnviar.dc.html` | `components/chat/ZkMoneyModal.tsx` | Diseñado |
-| 240 | Revisar antes de enviar | Móvil | `PagoRevisar.dc.html` | `components/chat/PaymentDisclosure.tsx` | Diseñado |
-| 241 | Enviando: prueba en curso | Móvil | `PagoProbando.dc.html` | `components/chat/ProvingStatus.tsx` | Diseñado |
-| 242 | Pago enviado | Móvil | `PagoEnviado.dc.html` | `components/chat/ZkMoneyModal.tsx` | Diseñado |
-| 243 | Pago fallido: no se envió nada | Móvil | `PagoFallido.dc.html` | `components/chat/ZkMoneyModal.tsx` | Diseñado |
-| 244 | Solicitar un pago | Móvil | `PagoSolicitar.dc.html` | `components/chat/PaymentRequestComposer.tsx` | Diseñado |
-| 245 | Tarjeta de pago en el chat | Móvil | `PagoTarjeta.dc.html` | `components/chat/PaymentCard.tsx` | Diseñado |
-| 246 | Tarjeta de solicitud en el chat | Móvil | `PagoSolicitudTarjeta.dc.html` | `components/chat/PaymentRequestCard.tsx` | Diseñado |
-| 247 | Recibir | Móvil | `WalletRecibir.dc.html` | `components/zk/wallet/ReceiversCard.tsx` | Diseñado |
-| 248 | Actividad de pagos | Escritorio | `WalletActividad.dc.html` | `components/settings/PaymentHistory.tsx` | Diseñado |
-| 249 | Detalle de un pago | Móvil | `PagoDetalle.dc.html` | `components/zk/wallet/WalletActivity.tsx` | Diseñado |
-| 250 | Crear un acuerdo | Móvil | `D250.dc.html` | `components/chat/AgreementCard.tsx` | Diseñado |
-| 251 | Acuerdo en el chat | Móvil | `D251.dc.html` | `components/chat/AgreementCard.tsx` | Diseñado |
-| 252 | Reclamar un acuerdo | Móvil | `D252.dc.html` | `components/chat/AgreementCard.tsx` | Diseñado |
-| 253 | Reembolsar un acuerdo | Móvil | `D253.dc.html` | `components/chat/AgreementCard.tsx` | Diseñado |
-| 254 | Pago por tiempo | Móvil | `D254.dc.html` | `components/chat/AgreementCard.tsx` | Diseñado |
-| 255 | Pago por tiempo en curso | Escritorio | `D255.dc.html` | `components/chat/AgreementCard.tsx` | Diseñado |
-| 256 | Depositar desde Ethereum | Escritorio | `WalletDepositar.dc.html` | `components/zk/wallet/oxide/OxideDeposit.tsx` | Diseñado |
-| 257 | Retirar a Ethereum | Móvil | `D257.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
-| 258 | Comisión pública: consentimiento | Móvil | `ComisionPublica.dc.html` | `components/zk/wallet/PublicFeeConsent.tsx` | Diseñado |
-| 259 | Comisión: enlace para que paguen | Móvil | `D259.dc.html` | `components/zk/wallet/PublicFeeConsent.tsx` | Diseñado |
-| 260 | Centro de seguridad de la wallet | Móvil | `WalletSeguridad.dc.html` | `components/zk/wallet/SecurityCenter.tsx` | Diseñado |
-| 261 | Límites de la beta | Móvil | `WalletLimites.dc.html` | `components/beta/PaymentsAvailability.tsx` | Diseñado |
-| 262 | Pagos nuevos en pausa | Móvil | `PagosPausa.dc.html` | `components/zk/PrivateWalletStatus.tsx` | Diseñado |
-| 263 | Recarga necesaria para pagar | Móvil | `D263.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
-| 264 | Saldo privado y saldo público | Móvil | `WalletSaldos.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
-| 265 | Mover a tu saldo público | Móvil | `D265.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
-| 266 | Activos disponibles | Móvil | `D266.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
-| 267 | WalletConnect: conectar | Móvil | `D267.dc.html` | `components/walletconnect/SessionRequestModal.tsx` | Diseñado |
-| 268 | WalletConnect: firmar | Móvil | `D268.dc.html` | `components/walletconnect/SessionRequestModal.tsx` | Diseñado |
-| 269 | WalletConnect: sesiones activas | Móvil | `D269.dc.html` | `components/walletconnect/SessionRequestModal.tsx` | Diseñado |
-| 270 | Wallet de Ethereum conectada | Escritorio | `D270.dc.html` | `components/walletconnect/SessionRequestModal.tsx` | Diseñado |
-| 271 | Factura privada | Móvil | `D271.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
-| 272 | Propina en una comunidad | Móvil | `D272.dc.html` | `components/chat/SendTipModal.tsx` | Diseñado |
-| 273 | Tesorería de la comunidad | Escritorio | `D273.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
-| 274 | Pagos en el chat: privacidad | Móvil | `D274.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
-| 275 | Historial exportado | Móvil | `D275.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
-| 276 | Tokens de prueba de la beta | Móvil | `D276.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
-| 277 | Comprobante privado de un pago | Móvil | `D277.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
-| 278 | Pago recibido: aviso | Móvil | `D278.dc.html` | `components/chat/IncomingPaymentNotifier.tsx` | Diseñado |
-| 279 | Pagar a alguien sin wallet | Móvil | `D279.dc.html` | `components/zk/wallet/WalletUI.tsx` | Diseñado |
-| 280 | Acuerdo vencido | Móvil | `D280.dc.html` | `components/chat/AgreementCard.tsx` | Diseñado |
+| 236 | Wallet en escritorio | Escritorio | `WalletEscritorio.dc.html` | `components/zk/wallet/WalletUI.tsx` | Protegido |
+| 237 | Inicio de la wallet | Móvil | `WalletInicio.dc.html` | `components/zk/wallet/WalletUI.tsx` | Protegido |
+| 238 | Crear la wallet privada | Móvil | `WalletCrear.dc.html` | `components/zk/WalletCreation.tsx` | Protegido |
+| 239 | Enviar un pago en un chat | Móvil | `PagoEnviar.dc.html` | `components/chat/ZkMoneyModal.tsx` | Protegido |
+| 240 | Revisar antes de enviar | Móvil | `PagoRevisar.dc.html` | `components/chat/PaymentDisclosure.tsx` | Protegido |
+| 241 | Enviando: prueba en curso | Móvil | `PagoProbando.dc.html` | `components/chat/ProvingStatus.tsx` | Protegido |
+| 242 | Pago enviado | Móvil | `PagoEnviado.dc.html` | `components/chat/ZkMoneyModal.tsx` | Protegido |
+| 243 | Pago fallido: no se envió nada | Móvil | `PagoFallido.dc.html` | `components/chat/ZkMoneyModal.tsx` | Protegido |
+| 244 | Solicitar un pago | Móvil | `PagoSolicitar.dc.html` | `components/chat/PaymentRequestComposer.tsx` | Protegido |
+| 245 | Tarjeta de pago en el chat | Móvil | `PagoTarjeta.dc.html` | `components/chat/PaymentCard.tsx` | Protegido |
+| 246 | Tarjeta de solicitud en el chat | Móvil | `PagoSolicitudTarjeta.dc.html` | `components/chat/PaymentRequestCard.tsx` | Protegido |
+| 247 | Recibir | Móvil | `WalletRecibir.dc.html` | `components/zk/wallet/ReceiversCard.tsx` | Protegido |
+| 248 | Actividad de pagos | Escritorio | `WalletActividad.dc.html` | `components/settings/PaymentHistory.tsx` | Protegido |
+| 249 | Detalle de un pago | Móvil | `PagoDetalle.dc.html` | `components/zk/wallet/WalletActivity.tsx` | Protegido |
+| 250 | Crear un acuerdo | Móvil | `D250.dc.html` | `components/chat/AgreementCard.tsx` | Protegido |
+| 251 | Acuerdo en el chat | Móvil | `D251.dc.html` | `components/chat/AgreementCard.tsx` | Protegido |
+| 252 | Reclamar un acuerdo | Móvil | `D252.dc.html` | `components/chat/AgreementCard.tsx` | Protegido |
+| 253 | Reembolsar un acuerdo | Móvil | `D253.dc.html` | `components/chat/AgreementCard.tsx` | Protegido |
+| 254 | Pago por tiempo | Móvil | `D254.dc.html` | `components/chat/AgreementCard.tsx` | Protegido |
+| 255 | Pago por tiempo en curso | Escritorio | `D255.dc.html` | `components/chat/AgreementCard.tsx` | Protegido |
+| 256 | Depositar desde Ethereum | Escritorio | `WalletDepositar.dc.html` | `components/zk/wallet/oxide/OxideDeposit.tsx` | Protegido |
+| 257 | Retirar a Ethereum | Móvil | `D257.dc.html` | `components/zk/wallet/WalletUI.tsx` | Protegido |
+| 258 | Comisión pública: consentimiento | Móvil | `ComisionPublica.dc.html` | `components/zk/wallet/PublicFeeConsent.tsx` | Protegido |
+| 259 | Comisión: enlace para que paguen | Móvil | `D259.dc.html` | `components/zk/wallet/PublicFeeConsent.tsx` | Protegido |
+| 260 | Centro de seguridad de la wallet | Móvil | `WalletSeguridad.dc.html` | `components/zk/wallet/SecurityCenter.tsx` | Protegido |
+| 261 | Límites de la beta | Móvil | `WalletLimites.dc.html` | `components/beta/PaymentsAvailability.tsx` | Protegido |
+| 262 | Pagos nuevos en pausa | Móvil | `PagosPausa.dc.html` | `components/zk/PrivateWalletStatus.tsx` | Protegido |
+| 263 | Recarga necesaria para pagar | Móvil | `D263.dc.html` | `components/zk/wallet/WalletUI.tsx` | Protegido |
+| 264 | Saldo privado y saldo público | Móvil | `WalletSaldos.dc.html` | `components/zk/wallet/WalletUI.tsx` | Protegido |
+| 265 | Mover a tu saldo público | Móvil | `D265.dc.html` | `components/zk/wallet/WalletUI.tsx` | Protegido |
+| 266 | Activos disponibles | Móvil | `D266.dc.html` | `components/zk/wallet/WalletUI.tsx` | Protegido |
+| 267 | WalletConnect: conectar | Móvil | `D267.dc.html` | `components/walletconnect/SessionRequestModal.tsx` | Protegido |
+| 268 | WalletConnect: firmar | Móvil | `D268.dc.html` | `components/walletconnect/SessionRequestModal.tsx` | Protegido |
+| 269 | WalletConnect: sesiones activas | Móvil | `D269.dc.html` | `components/walletconnect/SessionRequestModal.tsx` | Protegido |
+| 270 | Wallet de Ethereum conectada | Escritorio | `D270.dc.html` | `components/walletconnect/SessionRequestModal.tsx` | Protegido |
+| 271 | Factura privada | Móvil | `D271.dc.html` | `components/zk/wallet/WalletUI.tsx` | Protegido |
+| 272 | Propina en una comunidad | Móvil | `D272.dc.html` | `components/chat/SendTipModal.tsx` | Protegido |
+| 273 | Tesorería de la comunidad | Escritorio | `D273.dc.html` | `components/zk/wallet/WalletUI.tsx` | Protegido |
+| 274 | Pagos en el chat: privacidad | Móvil | `D274.dc.html` | `components/zk/wallet/WalletUI.tsx` | Protegido |
+| 275 | Historial exportado | Móvil | `D275.dc.html` | `components/zk/wallet/WalletUI.tsx` | Protegido |
+| 276 | Tokens de prueba de la beta | Móvil | `D276.dc.html` | `components/zk/wallet/WalletUI.tsx` | Protegido |
+| 277 | Comprobante privado de un pago | Móvil | `D277.dc.html` | `components/zk/wallet/WalletUI.tsx` | Protegido |
+| 278 | Pago recibido: aviso | Móvil | `D278.dc.html` | `components/chat/IncomingPaymentNotifier.tsx` | Protegido |
+| 279 | Pagar a alguien sin wallet | Móvil | `D279.dc.html` | `components/zk/wallet/WalletUI.tsx` | Protegido |
+| 280 | Acuerdo vencido | Móvil | `D280.dc.html` | `components/chat/AgreementCard.tsx` | Protegido |
 
 ### Sistema, estado y ayuda
 
@@ -353,7 +357,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 283 | Estado del servicio en la web | Escritorio | `D283.dc.html` | `components/status/StatusBoard.tsx` | Diseñado |
 | 284 | Incidente: detalle | Móvil | `D284.dc.html` | `components/status/StatusBoard.tsx` | Diseñado |
 | 285 | Sin conexión en toda la app | Móvil | `D285.dc.html` | `components/chat/SyncStatusStrip.tsx` | Diseñado |
-| 286 | Error inesperado | Móvil | `D286.dc.html` | `app/error.tsx` + `app/global-error.tsx` | Diseñado |
+| 286 | Error inesperado | Móvil | `D286.dc.html` | `app/error.tsx` + `app/global-error.tsx` | Integrado |
 | 287 | Aviso de actualización | Móvil | `D287.dc.html` | `components/chat/LedgerUpdatesTab.tsx` | Diseñado |
 | 288 | Artículo de ayuda | Móvil | `D288.dc.html` | nueva | Diseñado |
 | 289 | Problema enviado | Móvil | `D289.dc.html` | nueva | Diseñado |
@@ -364,7 +368,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 294 | Navegador no compatible | Escritorio | `D294.dc.html` | nueva | Diseñado |
 | 295 | Riesgos de la beta | Móvil | `D295.dc.html` | `components/chat/AlphaRiskAck.tsx` | Diseñado |
 | 296 | Red de Aztec lenta | Móvil | `D296.dc.html` | `components/status/StatusBoard.tsx` | Diseñado |
-| 297 | Página no encontrada | Escritorio | `D297.dc.html` | `app/not-found.tsx` | Diseñado |
+| 297 | Página no encontrada | Escritorio | `D297.dc.html` | `app/not-found.tsx` | Integrado |
 | 298 | Navegación privada detectada | Móvil | `D298.dc.html` | nueva | Diseñado |
 | 299 | Sin espacio en el dispositivo | Móvil | `D299.dc.html` | nueva | Diseñado |
 | 300 | Reloj del dispositivo desajustado | Móvil | `D300.dc.html` | nueva | Diseñado |
