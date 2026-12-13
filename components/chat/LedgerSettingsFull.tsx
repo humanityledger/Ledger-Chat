@@ -954,7 +954,9 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                     </>
                   );
                   return item.href ? (
-                    <a key={item.id} href={item.href} data-settings-item={item.id} className="ld-row hover:bg-[var(--ld-canvas)]">{body}</a>
+                    // A link to another page, not a section: data-settings-link, so the WebKit section check
+                    // (scripts/ui/settings-webkit.mjs) only opens sections that show inside Settings.
+                    <a key={item.id} href={item.href} data-settings-link={item.id} className="ld-row hover:bg-[var(--ld-canvas)]">{body}</a>
                   ) : (
                     <button
                       key={item.id}
