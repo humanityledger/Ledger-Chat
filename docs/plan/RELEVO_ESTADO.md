@@ -18,8 +18,8 @@ Rama `claude/xmtp-m3-v8` (sale de `claude/relevo-3-cuentas`): M3 tiene cargador 
 | Indicador | Inicio relevo (13-dic, b26c3f0, git grep) | Cuenta 1 fin | Cuenta 2 fin | Cuenta 3 fin |
 |---|---|---|---|---|
 | CI de `main` | no medido | | | |
-| Tests en rojo en `main` | no medido | | | |
-| `npm audit` high/critical | 30 high, 8 moderate (`npm ci` en Windows, 13-dic) | | | |
+| Tests en rojo en `main` | no medido | 9 archivos (5 por Prisma sin generar en Linux; 4 previos: chaos/fault-injection, pxe_boundary_security, chat/scheduled, security/env-example, chat/peer-profiles) sobre 478; 4274 tests en verde | | |
+| `npm audit` high/critical | 30 high, 8 moderate (`npm ci` en Windows, 13-dic) | 0 high, 6 moderate (todas de `css-what` 6.x vía RainbowKit y cheerio; arreglo solo con salto mayor a 8.x) | | |
 | `@ts-nocheck` (archivos) | 5 | | | |
 | `@ts-ignore` | 16 | | | |
 | `prisma as any` | 256 | | | |
@@ -42,7 +42,7 @@ Rama `claude/xmtp-m3-v8` (sale de `claude/relevo-3-cuentas`): M3 tiene cargador 
 | A5 | A | M4: identidad, usernames, G7 en inbox nuevos | 2 | PENDIENTE | | |
 | A6 | A | M5: adjuntos, push, llamadas, pagos, comunidades | 3 | PENDIENTE | | |
 | R0 | — | Fila «R0: migración de XMTP» en PROTOCOLO_MAESTRO §10 (propuesta) | 1 | PENDIENTE | | |
-| D1 | D | `main` en verde: tests y `npm audit` | 1 | PENDIENTE | | |
+| D1 | D | `main` en verde: tests y `npm audit` | 1 | EN CURSO (cuenta 1) | rama `claude/deps-audit` | `npm audit`: 37 → 6 (0 high). Suite completa igual antes y después: 464 archivos verdes, los mismos 9 rojos |
 | D2 | D | Supresiones: ts-nocheck, ts-ignore, prisma as any, ignoreBuild | 1–2 | PENDIENTE | | |
 | C1 | C | Prompt 09 y §2.12: casos abiertos | 2 | PENDIENTE | | |
 | E1 | E | R2: análisis BN254 por flujo | 2 | PENDIENTE | | |
@@ -73,6 +73,7 @@ Estados: PENDIENTE · EN CURSO (cuenta N) · HECHA · PROPUESTA · PENDIENTE DE 
 | 13-dic-2026 | — | Relevo preparado: prompt 12 y este archivo | 6522c80 |
 | 13-dic-2026 | 1 | Inicio cuenta 1 sobre b26c3f0 (rama claude/relevo-3-cuentas). Tests en Linux: Vitest funciona; tsc da 579 errores, todos del cliente Prisma sin generar (binaries.prisma.sh bloqueado en este entorno) | b5ca49f |
 | 13-dic-2026 | 1 | B2 hecha, B1 bloqueada por diseño, B3 propuesta, A1 verificada en Railway | cb10b82, 5318dfa |
+| 13-dic-2026 | 1 | Pista D: `ws` 8.23.2, `minimatch` 11.0.13 y `glob` 14.0.9 (parches de la misma versión mayor); 29 altas → 0, sin regresiones | |
 | 13-dic-2026 | 1 | M3: cargador y DM en rama `claude/xmtp-m3-v8`; webpack confirma que con el flag apagado no entra el SDK 8; riesgo R9 (42 MB de WebAssembly) | |
 | 13-dic-2026 | 1 | M3 empezado: SDK 8 como alias y lib/xmtp/v8 con tests; e2e Ethereum access adaptado al flujo vigente | |
 | 13-dic-2026 | 1 | Stefan autoriza. Staging XMTP a rc5 con backup previo; R6 opción B implementada; arreglado un test que ya fallaba en main (connect-landing) | |
