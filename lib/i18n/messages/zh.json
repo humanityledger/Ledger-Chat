@@ -6143,7 +6143,7 @@
  "Film: Ledger Chat on iPhone Duo": "影片：iPhone Duo 上的 Ledger Chat",
  "Your account is not verified": "你的账户尚未验证",
  "Entering without verifying ends on 31 December": "未验证即可进入的方式将于 12 月 31 日结束",
- "From 1 January, the chat and your private wallet open only after verifying with ZKPassport. Your balance does not move: it stays in your Aztec account.": "自 1 月 1 日起，聊天和你的私人钱包只有在通过 ZKPassport 验证后才能打开。你的余额不会被转移：它仍在你的 Aztec 账户中。",
+ "From 1 January, the chat opens only after verifying with ZKPassport. Your private wallet still opens so you can take your money out: your balance stays in your Aztec account.": "自 1 月 1 日起，聊天只有在通过 ZKPassport 验证后才能打开。你的私人钱包仍可打开，以便取出你的资金：你的余额仍在你的 Aztec 账户中。",
  "Take out your money with your Ethereum wallet": "用你的以太坊钱包取出你的资金",
  "Entering without verifying ended on 31 December. Your private wallet still opens, only so you can take out what is yours. The chat needs ZKPassport.": "未验证即可进入的方式已于 12 月 31 日结束。你的私人钱包仍可打开，但仅用于取出属于你的资金。聊天需要 ZKPassport。",
  "Your private wallet only, without the chat": "仅限你的私人钱包，不含聊天"
