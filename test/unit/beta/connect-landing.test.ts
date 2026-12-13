@@ -51,7 +51,8 @@ describe('wiring', () => {
     // One navigation: the beta landing, or /verify first for an account that has not passed ZKPassport (G8 Level 2).
     expect(page).toMatch(/const target = landingAfterSignIn\(explicit, status\);/);
     // 8 Dec 2026: not while the temporary Ethereum wallet access is open (lib/access/ethereum-wallet.ts).
-    expect(page).toMatch(/const mustVerify = !!ph && ph\.required !== false && ph\.verified === false && !ethereumAccessOpen\(\);/);
+    // R6, option B (13 Dec 2026): after it, an unverified account that came for its private wallet still lands there.
+    expect(page).toMatch(/const mustVerify = !!ph && ph\.required !== false && ph\.verified === false && !ethereumAccessOpen\(\) && !isEthereumAccessPath\(targetPath\) && documentNeededFor\(targetPath\);/);
     expect(page).toMatch(/window\.location\.replace\(mustVerify \? personhoodVerifyUrl\(target\) : target\)/);
     expect(page.match(/void goAfterSignIn\(\);/g)?.length).toBeGreaterThanOrEqual(5);
   });

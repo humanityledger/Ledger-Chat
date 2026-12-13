@@ -61,9 +61,23 @@ export function ethereumAccessClosingSoon(
   return left > 0 && left <= days;
 }
 
-/** What a signed-in account that has not verified may reach while the access is open. Exact paths only. */
+/**
+ * R6, option B (decision of Stefan Antonio Cirisanu, 13 Dec 2026, docs/design/R6_CIERRE_ENTRADA_ETHEREUM.md): after the
+ * date, an account that has not verified still opens its own private wallet and the node relay it needs, and nothing
+ * else, so nobody loses the way to their money. The chat, the communities, /fees and every other API stay closed until
+ * ZKPassport. What the wallet may do with cUSDC is still decided by the server (lib/beta), as before the date.
+ */
+const EXIT_PATHS = [ETHEREUM_WALLET_PAGE, '/api/aztec/node'];
+
+/** After the date the Ethereum entry stays, only to take one's money out of the private wallet. */
+export function ethereumExitsOnly(now: number = Date.now(), until: string = ETHEREUM_ACCESS_UNTIL): boolean {
+  return Number.isFinite(Date.parse(until)) && !ethereumAccessOpen(now, until);
+}
+
+/** What a signed-in account that has not verified may reach: everything in PATHS while the access is open, only EXIT_PATHS after it. Exact paths only. */
 export function isEthereumAccessPath(pathname: string, now: number = Date.now()): boolean {
   const p = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
-  return PATHS.includes(p) && ethereumAccessOpen(now);
+  if (ethereumAccessOpen(now)) return PATHS.includes(p);
+  return ethereumExitsOnly(now) && EXIT_PATHS.includes(p);
 }
 

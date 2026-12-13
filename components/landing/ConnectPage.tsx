@@ -46,7 +46,7 @@ import { ConnectView, type ConnectStage, type WalletOption } from "@/components/
 import { passkeyAccountsEnabled } from "@/lib/g8/passkeyAccount";
 import { personhoodVerifyUrl } from "@/lib/personhood/config";
 import PersonhoodVerify from "@/components/connect/PersonhoodVerify";
-import { ethereumAccessOpen } from "@/lib/access/ethereum-wallet";
+import { ethereumAccessOpen, ethereumExitsOnly, isEthereumAccessPath } from "@/lib/access/ethereum-wallet";
 import { chatWithoutDocument, documentNeededFor } from "@/lib/access/chat-without-document";
 import { isBackupHost } from "@/lib/auth/site-domains";
 import { AddThisDevice } from "@/components/connect/AddThisDevice";
@@ -182,7 +182,9 @@ async function goAfterSignIn(): Promise<void> {
     .catch(() => null) as { required?: boolean; verified?: boolean } | null;
   // 8 Dec 2026: while the Ethereum wallet access is open, an unverified account goes where everyone goes and
   // uses the whole app, without the verified seal (lib/access/ethereum-wallet.ts).
-  const mustVerify = !!ph && ph.required !== false && ph.verified === false && !ethereumAccessOpen() && documentNeededFor(target.split(/[?#]/)[0]);
+  // R6, option B (13 Dec 2026): after the date, an unverified account that came for its private wallet still opens it.
+  const targetPath = target.split(/[?#]/)[0];
+  const mustVerify = !!ph && ph.required !== false && ph.verified === false && !ethereumAccessOpen() && !isEthereumAccessPath(targetPath) && documentNeededFor(targetPath);
   window.location.replace(mustVerify ? personhoodVerifyUrl(target) : target);
 }
 
@@ -1240,6 +1242,7 @@ export default function ConnectPage() {
         />}
         showLegacyWallets={legacyWalletMode}
         ethereumAccess={ethereumAccessOpen()}
+        ethereumExits={ethereumExitsOnly()}
       />
 
       {linkScanner ? (
