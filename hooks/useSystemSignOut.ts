@@ -5,6 +5,7 @@ import { useDisconnect } from 'wagmi';
 import { signOut } from 'next-auth/react';
 import { useWalletStore } from '@/lib/store/wallet-store';
 import { useUIStore } from '@/lib/store/ui-store';
+import { isWalletRecordKey } from '@/lib/aztec/wallet/history';
 
 /**
  * [Cryptographic SYSTEM LOGOUT]
@@ -103,6 +104,11 @@ export function useSystemSignOut() {
                     if (lower.startsWith('ledger_cleared_')) return;   // "Clear chat" records
                     if (lower.startsWith('hl_deleted_msg_')) return;   // "Delete for me" per-message
                     if (lower === 'hl_revoked_msg_global') return;     // "Delete for everyone" revocations
+
+                    // 13 Dec 2026: the private wallet's own record (Activity, the balance baseline that
+                    // detects payments received while signed out, paid requests). cUSDC emits no private
+                    // event, so this record cannot be rebuilt: removing it erased those transfers for good.
+                    if (isWalletRecordKey(key)) return;
 
                     // Nuke EVERYTHING else. If clearing browsing history works, this will mimic it precisely.
                     localStorage.removeItem(key);
