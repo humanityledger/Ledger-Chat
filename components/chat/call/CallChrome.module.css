@@ -75,12 +75,16 @@
 
 /* ── "More": reactions and the rest of the actions ── */
 .scrim { position: absolute; inset: 0; z-index: 44; }
+/* Centred with margins, not transform: framer-motion writes its own transform for the entrance (y, scale)
+   and replaced translateX(-50%), so the sheet started at the middle of the call and ran off its right
+   edge (13 Dec 2026, Chrome at 620 px). test/unit/ui/motion-centering.test.ts keeps it from coming back. */
 .more {
   position: absolute;
-  left: 50%;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
   z-index: 45;
-  width: min(92vw, 400px);
-  transform: translateX(-50%);
+  width: min(400px, calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
   display: flex;
   flex-direction: column;
   gap: 10px;
