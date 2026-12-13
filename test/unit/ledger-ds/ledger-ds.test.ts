@@ -71,7 +71,7 @@ describe('components', () => {
   });
   it('icon-only buttons have a label', () => {
     expect(tsx).toMatch(/className="ld-icon-btn" aria-label=\{backLabel\}/);
-    expect(tsx).toMatch(/className="ld-scrim" aria-label="Cerrar"/);
+    expect(tsx).toMatch(/className="ld-scrim" aria-label=\{t\('Close'\)\}/);
     expect(tsx).toMatch(/role="switch"[^>]*aria-label=\{label\}/);
   });
   it('a status is an icon and a word, and danger is never the primary button', () => {
