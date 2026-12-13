@@ -105,6 +105,8 @@ export interface ConnectViewProps {
   showLegacyWallets?: boolean;
   /** Until its end date, an Ethereum wallet opens its own private wallet without ZKPassport (lib/access/ethereum-wallet.ts). */
   ethereumAccess?: boolean;
+  /** R6, option B: after 31 Dec 2026 the Ethereum entry only opens the private wallet, to take money out. */
+  ethereumExits?: boolean;
   /** Phone: open the account that is open on the computer, by scanning its code (components/link/PhoneLinkScanner). */
   onScanComputer?: () => void;
   /**
@@ -285,17 +287,20 @@ function PersonhoodGuide() {
   );
 }
 
-/** /connect?wallet=1 while the Ethereum access is open (lib/access/ethereum-wallet.ts). */
+/** /connect?wallet=1: while the Ethereum access is open, and after it only for the private wallet (lib/access/ethereum-wallet.ts). */
 function EthereumEntry(p: ConnectViewProps) {
   const t = useT();
+  const exits = !p.ethereumAccess && !!p.ethereumExits;
   return (
     <>
       <a href="/connect" className={s.back}>
         <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
         {t("Sign in with ZKPassport")}
       </a>
-      <h1 className={s.title}>{t("Enter with your Ethereum wallet")}</h1>
-      <p className={s.subtitle}>{t("Opens all of Ledger Chat until 31 December, without verifying. Your account shows no verified seal. This way in is temporary.")}</p>
+      <h1 className={s.title}>{exits ? t("Take out your money with your Ethereum wallet") : t("Enter with your Ethereum wallet")}</h1>
+      <p className={s.subtitle}>{exits
+        ? t("Entering without verifying ended on 31 December. Your private wallet still opens, only so you can take out what is yours. The chat needs ZKPassport.")
+        : t("Opens all of Ledger Chat until 31 December, without verifying. Your account shows no verified seal. This way in is temporary.")}</p>
       <p className={s.zkHint}>{t("Use the same wallet account as before: your private wallet is made from its signature.")}</p>
       {p.isMobile && p.externalMobile ? <p className={s.zkHint}>{t("On a phone, the simplest way is the browser inside your wallet app: open ledgerchat.org/wallet there.")}</p> : null}
       <div className={s.options}>
@@ -314,7 +319,7 @@ function EthereumEntry(p: ConnectViewProps) {
 
 function Choose(p: ConnectViewProps) {
   const t = useT();
-  if (p.ethereumAccess && p.showLegacyWallets) return <EthereumEntry {...p} />;
+  if ((p.ethereumAccess || p.ethereumExits) && p.showLegacyWallets) return <EthereumEntry {...p} />;
   return (
     <>
       <p className={s.kicker}><span className={s.kickerSeal} aria-hidden="true"><GoldSeal size={20} /></span>{p.ethereumAccess || p.chatFirst ? t("Verified humans · ZKPassport") : t("Verified humans only · ZKPassport")}</p>
@@ -397,7 +402,7 @@ function Choose(p: ConnectViewProps) {
         </>
       )}
 
-      {!p.isMobile || p.onScanComputer || p.ethereumAccess ? <div className={s.divider}>{t("or")}</div> : null}
+      {!p.isMobile || p.onScanComputer || p.ethereumAccess || p.ethereumExits ? <div className={s.divider}>{t("or")}</div> : null}
 
       <div className={s.options}>
         {/* On a phone the account starts here, with ZKPassport; computers are linked afterwards from
@@ -412,6 +417,8 @@ function Choose(p: ConnectViewProps) {
         {/* Temporary (lib/access/ethereum-wallet.ts): a page load, so the wallet mode starts from a clean state. */}
         {p.ethereumAccess ? (
           <Option icon={Wallet} name={t("Enter with an Ethereum wallet")} hint={t("Temporary, until 31 December: all of Ledger Chat, without the verified seal")} onClick={() => window.location.assign("/connect?wallet=1")} />
+        ) : p.ethereumExits ? (
+          <Option icon={Wallet} name={t("Take out your money with your Ethereum wallet")} hint={t("Your private wallet only, without the chat")} onClick={() => window.location.assign("/connect?wallet=1&redirect=%2Fwallet")} />
         ) : null}
       </div>
 
@@ -674,7 +681,7 @@ export function ConnectView(props: ConnectViewProps) {
   const body =
     stage === "human_check" && props.humanGate ? props.humanGate :
     stage === "verify" && props.verifyPanel ? (
-      props.ethereumAccess ? (
+      props.ethereumAccess || props.ethereumExits ? (
         <>
           {props.verifyPanel}
           {/* Someone who entered with an Ethereum wallet and came back here (lib/access/ethereum-wallet.ts). */}

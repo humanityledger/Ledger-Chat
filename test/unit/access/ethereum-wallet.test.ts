@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SignJWT } from 'jose';
 import { NextRequest } from 'next/server';
-import { ETHEREUM_ACCESS_UNTIL, ethereumAccessOpen, isEthereumAccessPath } from '@/lib/access/ethereum-wallet';
+import { ETHEREUM_ACCESS_UNTIL, ethereumAccessOpen, ethereumExitsOnly, isEthereumAccessPath } from '@/lib/access/ethereum-wallet';
 import { isPersonhoodOpenPath, personhoodEnforced } from '@/lib/personhood/config';
 import { signPersonhoodPass } from '@/lib/personhood/pass';
 import { deriveAccountKeys, WALLET_TYPED_DATA_ALPHA } from '@/lib/aztec/wallet/keys';
@@ -34,7 +34,16 @@ describe('the rule', () => {
       expect(isPersonhoodOpenPath(p, DURING), p).toBe(false);
     }
     expect(isPersonhoodOpenPath('/wallet', DURING)).toBe(true);
-    expect(isPersonhoodOpenPath('/wallet', AFTER)).toBe(false);
+    // R6, option B (13 Dec 2026): after the date only the private wallet and its node relay stay open, to take money out.
+    expect(isPersonhoodOpenPath('/wallet', AFTER)).toBe(true);
+    expect(isEthereumAccessPath('/api/aztec/node', AFTER)).toBe(true);
+    for (const p of ['/fees', '/api/oxide/pilot', '/chat', '/wallet/x', '/api/chat/messages']) expect(isEthereumAccessPath(p, AFTER), p).toBe(false);
+  });
+  it('R6, option B: after the date the Ethereum entry stays only for the wallet; a broken date opens nothing', () => {
+    expect(ethereumExitsOnly(DURING)).toBe(false);
+    expect(ethereumExitsOnly(AFTER)).toBe(true);
+    expect(ethereumExitsOnly(AFTER, 'soon')).toBe(false);
+    expect(isEthereumAccessPath('/wallet', AFTER + 365 * 86_400_000)).toBe(true);
   });
   it('8 Dec 2026: while it is open nobody is asked for ZKPassport to use the app; after it, everyone is again', () => {
     expect(personhoodEnforced(DURING, '')).toBe(false);
@@ -93,13 +102,17 @@ describe('the middleware, with a signed session', () => {
   it('the country rules come first', async () => {
     expect((await ask('/wallet', { country: 'KP' })).status).toBe(451);
   });
-  it('after the end date an unverified account is sent to ZKPassport again', async () => {
+  it('after the end date an unverified account is sent to ZKPassport again, except to its own private wallet (R6, option B)', async () => {
     vi.setSystemTime(AFTER);
-    expect((await ask('/wallet')).to).toContain('/connect?verify=1');
-    for (const p of ['/chat', '/communities', '/settings']) expect([p, (await ask(p)).to.includes('/connect?verify=1')]).toEqual([p, true]);
+    expect((await ask('/wallet')).next).toBe('1');
+    expect((await ask('/api/aztec/node', { method: 'POST' })).next).toBe('1');
+    for (const p of ['/chat', '/communities', '/settings', '/beta']) expect([p, (await ask(p)).to.includes('/connect?verify=1')]).toEqual([p, true]);
     expect((await ask('/api/chat/messages')).status).toBe(403);
-    expect((await ask('/api/aztec/node', { method: 'POST' })).status).toBe(403);
+    expect((await ask('/api/oxide/pilot')).status).toBe(403);
     expect((await ask('/wallet', { verified: true })).next).toBe('1');
+    // Signed out, /wallet still offers the Ethereum entry.
+    const u = new URL((await ask('/wallet', { signedIn: false })).to);
+    expect([u.pathname, u.searchParams.get('wallet'), u.searchParams.get('redirect')]).toEqual(['/connect', '1', '/wallet']);
   });
 });
 
@@ -132,7 +145,11 @@ describe('/connect and /wallet', () => {
   const read = (p: string) => fs.readFileSync(p, 'utf8');
   it('the entry is shown only while the access is open', () => {
     const v = read('components/connect/ConnectView.tsx');
-    expect(v).toContain('if (p.ethereumAccess && p.showLegacyWallets) return <EthereumEntry {...p} />;');
+    expect(v).toContain('if ((p.ethereumAccess || p.ethereumExits) && p.showLegacyWallets) return <EthereumEntry {...p} />;');
+    // R6, option B: after the date the option names what it does now and lands on /wallet.
+    expect(v).toContain('window.location.assign("/connect?wallet=1&redirect=%2Fwallet")');
+    expect(read('components/landing/ConnectPage.tsx')).toContain('ethereumExits={ethereumExitsOnly()}');
+    expect(read('components/landing/ConnectPage.tsx')).toContain('!isEthereumAccessPath(targetPath) && documentNeededFor(targetPath)');
     expect(v).toMatch(/\{p\.ethereumAccess \? \(\s*<Option icon=\{Wallet\} name=\{t\("Enter with an Ethereum wallet"\)\}/);
     expect(read('components/landing/ConnectPage.tsx')).toContain('ethereumAccess={ethereumAccessOpen()}');
   });

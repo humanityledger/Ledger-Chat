@@ -6143,5 +6143,8 @@
  "Film: Ledger Chat on iPhone Duo": "Film: Ledger Chat auf dem iPhone Duo",
  "Your account is not verified": "Ihr Konto ist nicht verifiziert",
  "Entering without verifying ends on 31 December": "Der Zugang ohne Verifizierung endet am 31. Dezember",
- "From 1 January, the chat and your private wallet open only after verifying with ZKPassport. Your balance does not move: it stays in your Aztec account.": "Ab dem 1. Januar öffnen sich der Chat und Ihre private Wallet nur nach der Verifizierung mit ZKPassport. Ihr Guthaben bleibt unverändert in Ihrem Aztec-Konto."
+ "From 1 January, the chat and your private wallet open only after verifying with ZKPassport. Your balance does not move: it stays in your Aztec account.": "Ab dem 1. Januar öffnen sich der Chat und Ihre private Wallet nur nach der Verifizierung mit ZKPassport. Ihr Guthaben bleibt unverändert in Ihrem Aztec-Konto.",
+ "Take out your money with your Ethereum wallet": "Holen Sie Ihr Geld mit Ihrer Ethereum-Wallet heraus",
+ "Entering without verifying ended on 31 December. Your private wallet still opens, only so you can take out what is yours. The chat needs ZKPassport.": "Der Zugang ohne Verifizierung endete am 31. Dezember. Ihre private Wallet öffnet sich weiterhin, nur damit Sie herausholen können, was Ihnen gehört. Der Chat erfordert ZKPassport.",
+ "Your private wallet only, without the chat": "Nur Ihre private Wallet, ohne den Chat"
 }
