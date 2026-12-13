@@ -10,8 +10,8 @@
  *  - while "chat without document" is off, because with it on the chat stays open after the date;
  *  - once a day per account on this device ("Later").
  *
- * It changes no rule: the date, the middleware and the money stay as they are. The balance stays in the
- * person's Aztec account whatever they do.
+ * It changes no rule. After the date the private wallet still opens to take money out (R6, option B,
+ * lib/access/ethereum-wallet.ts); the balance stays in the person's Aztec account whatever they do.
  */
 import React, { useEffect, useState } from 'react';
 import { useT } from '@/lib/i18n/client';
@@ -80,7 +80,7 @@ export function EthereumAccessNotice({ wallet }: { wallet: string | null | undef
         <p className={s.eyebrow}>{t('Your account is not verified')}</p>
         <h2 id="hl-eth-access-title" className={s.title}>{t('Entering without verifying ends on 31 December')}</h2>
         <p className={s.lead}>
-          {t('From 1 January, the chat and your private wallet open only after verifying with ZKPassport. Your balance does not move: it stays in your Aztec account.')}
+          {t('From 1 January, the chat opens only after verifying with ZKPassport. Your private wallet still opens so you can take your money out: your balance stays in your Aztec account.')}
         </p>
         <button type="button" className={s.primary} onClick={verify} autoFocus>
           {t('Verify with ZKPassport')}

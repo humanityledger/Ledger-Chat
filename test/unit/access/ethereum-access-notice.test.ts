@@ -75,7 +75,8 @@ describe('the notice in the chat', () => {
     expect(noticeDay(Date.parse('2026-12-21T00:00:00Z'))).toBe('2026-12-21');
     expect(n).toContain("const SEEN_KEY = 'hl.eth-access-notice.v1:';");
   });
-  it('says what is true: the balance stays in the Aztec account', () => {
-    expect(n).toContain('Your balance does not move: it stays in your Aztec account.');
+  it('says what is true after R6 option B: the chat closes, the wallet still opens to take money out', () => {
+    expect(n).toContain('From 1 January, the chat opens only after verifying with ZKPassport.');
+    expect(n).toContain('Your private wallet still opens so you can take your money out: your balance stays in your Aztec account.');
   });
 });
