@@ -12,6 +12,10 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 13-Dic-C (Claude, operator's request: check the translations after #500) | claude/i18n-check-fixes
+  - Every text #500 passes to t() (9) is in es, ru, de and zh, none left in English; the four dictionaries parse with no duplicate key, no empty value and no lost or invented placeholder (only the English plural `{value}` is dropped, as before).
+  - Fixed: LdSheet's scrim label was Spanish in every language ("Cerrar"); it is now t('Close'). ru "Discard what was shared" meant "reject what was received"; ru "Shared from another app" and two de sentences reworded.
+  - Evidence (stand-in Vitest): ledger-ds 14/14, i18n coverage 6/6, dashboard-coverage 6/6, rsc-boundary 1/1; check-forbidden-copy passes. i18n.test, public-coverage and docs-coverage do not load here (react and JSON imports), on main too.
 - [~] SESSION 13-Dic-B (Claude, operator's request: the strongest check of the 300 designs, fix everything, ready for a PR) | claude/value-path-build-floor, fourth commit
   - The 300 designs are finished on the canvas, now titled "Ledger Chat: 300 diseños". Their source is in docs/design/canvas: a Python generator (gen/), the layout (canvas.json) and a check (verify/). Boards are rebuilt with build.py into docs/design/canvas/boards, which is not committed.
   - Check: every board in Chromium at its size and smaller, with reduced motion; interactive boards run with a stand-in of the canvas runtime and every control clicked. It covers structure, names and roles, touch size (32 px or more), text of 12 px or more, AA contrast against what is painted behind, overflow, clipping, overlap, cut button labels, looping motion, status dots, gold outside verification, forbidden claims, duplicates and the canvas layout. First pass: 519 findings on 134 boards. Final: 0 unexplained; 58 reviewed by hand as intended (allow.json). Fixes and the remaining placeholders are in docs/design/VERIFICACION_2026-12-13.md.

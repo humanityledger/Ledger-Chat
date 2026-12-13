@@ -15,6 +15,7 @@
  *   - motion only in answer to the person (ld-m-* classes, app/ledger-ds.css), off with reduced motion.
  */
 import React, { useEffect, useId, useRef } from 'react';
+import { useT } from '@/lib/i18n/client';
 
 type Children = { children?: React.ReactNode };
 const cx = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(' ');
@@ -201,6 +202,7 @@ export function LdSegmented<T extends string>({ label, options, value, onChange 
 // ── Sheet and toast ───────────────────────────────────────────────────────
 /** A bottom sheet. Escape and the scrim close it; focus moves into it when it opens. */
 export function LdSheet({ open, title, onClose, children }: Children & { open: boolean; title: string; onClose: () => void }) {
+  const t = useT();
   const id = useId();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -213,7 +215,7 @@ export function LdSheet({ open, title, onClose, children }: Children & { open: b
   if (!open) return null;
   return (
     <>
-      <button type="button" className="ld-scrim" aria-label="Cerrar" onClick={onClose} />
+      <button type="button" className="ld-scrim" aria-label={t('Close')} onClick={onClose} />
       <div ref={ref} className="ld-sheet" role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1}>
         <div className="ld-sheet__handle" aria-hidden="true" />
         <h2 id={id} className="ld-title" style={{ margin: '8px 0 12px' }}>{title}</h2>
