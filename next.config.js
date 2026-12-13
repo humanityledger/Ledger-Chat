@@ -515,6 +515,10 @@ const nextConfig = {
         // XMTP Network: MUST be 'production' so all wallets on the live app share the same network.
         // Default to 'production' so Railway builds work without an explicit env var.
         NEXT_PUBLIC_XMTP_ENV: process.env.NEXT_PUBLIC_XMTP_ENV || 'production',
+        // Our own XMTP backend (docs/xmtp/SELF_HOSTED_MIGRATION.md, M3). Always defined, so webpack folds
+        // lib/xmtp/v8/load.ts at build time: with the switch off, SDK 8 and its WebAssembly are never bundled.
+        NEXT_PUBLIC_XMTP_SELF_HOSTED: process.env.NEXT_PUBLIC_XMTP_SELF_HOSTED === 'true' ? 'true' : 'false',
+        NEXT_PUBLIC_XMTP_BACKEND_URL: process.env.NEXT_PUBLIC_XMTP_BACKEND_URL || '',
     },
 
     // NOTE: CSP is handled exclusively by middleware.ts (per-request, nonce-based).
