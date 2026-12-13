@@ -6152,5 +6152,8 @@
  "From 1 January, the chat opens only after verifying with ZKPassport. Your private wallet still opens so you can take your money out: your balance stays in your Aztec account.": "Ab dem 1. Januar öffnet sich der Chat nur nach der Verifizierung mit ZKPassport. Ihre private Wallet öffnet sich weiterhin, damit Sie Ihr Geld herausholen können: Ihr Guthaben bleibt in Ihrem Aztec-Konto.",
  "Take out your money with your Ethereum wallet": "Holen Sie Ihr Geld mit Ihrer Ethereum-Wallet heraus",
  "Entering without verifying ended on 31 December. Your private wallet still opens, only so you can take out what is yours. The chat needs ZKPassport.": "Der Zugang ohne Verifizierung endete am 31. Dezember. Ihre private Wallet öffnet sich weiterhin, nur damit Sie herausholen können, was Ihnen gehört. Der Chat erfordert ZKPassport.",
- "Your private wallet only, without the chat": "Nur Ihre private Wallet, ohne den Chat"
+ "Your private wallet only, without the chat": "Nur Ihre private Wallet, ohne den Chat",
+ "Help and service status": "Hilfe und Dienststatus",
+ "The link may be mistyped, or the invitation may have expired.": "Vielleicht ist der Link falsch geschrieben oder die Einladung ist abgelaufen.",
+ "Code for support": "Code für den Support"
 }

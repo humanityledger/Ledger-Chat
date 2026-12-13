@@ -51,24 +51,26 @@ export function ProfileHeaderCard({ address, name, photo, onOpenProfile, onOpenS
   const tr = useT();
   const { username, loaded } = useUsername(!!address);
   return (
-    <div className="lg-card rounded-2xl flex items-center gap-3 pl-3 pr-2.5 py-3">
+    // Design 199: the person at the top of Settings, a plain card (ld-card): photo, verified name with
+    // the gold tick, @username; the QR code stays one tap away on the right.
+    <div className="ld-card flex items-center gap-2 pl-4 pr-2 py-3">
       <button type="button" onClick={onOpenProfile} className={`flex-1 min-w-0 flex items-center gap-3.5 text-left rounded-xl ${FOCUS}`} aria-label={tr("Open your profile")}>
         <PeerAvatar address={address} name={name} photo={photo} size={56} />
         <span className="min-w-0">
-          <VerifiedName address={address} fallback={name} tickSize={17} className="text-[17px] font-semibold tracking-[-0.01em]" />
-          <span className="block text-[13.5px] truncate" style={{ color: INK_2 }}>
-            {!loaded ? ' ' : username ? `@${username}` : tr("Choose a username")}
+          <VerifiedName address={address} fallback={name} tickSize={17} className="ld-title" />
+          <span className="block ld-meta truncate">
+            {!loaded ? ' ' : username ? `@${username}` : tr("Choose a username")}
           </span>
-          <span className="block text-[12.5px] tabular-nums" style={{ color: INK_3 }}>{shortAddr(address)}</span>
+          <span className="block ld-small tabular-nums">{shortAddr(address)}</span>
         </span>
       </button>
       <button
         type="button"
         onClick={onOpenShare}
         aria-label={tr("Your QR code and link")}
-        className={`w-11 h-11 shrink-0 rounded-full lg-tile hover:bg-[#e9ecf1] grid place-items-center ${FOCUS}`}
+        className={`ld-icon-btn shrink-0 hover:bg-[var(--ld-subtle)] ${FOCUS}`}
       >
-        <QrCode size={19} strokeWidth={1.9} style={{ color: INK }} aria-hidden="true" />
+        <QrCode size={20} strokeWidth={1.9} style={{ color: 'var(--ld-ink)' }} aria-hidden="true" />
       </button>
     </div>
   );
@@ -79,7 +81,7 @@ export function ProfileHeaderCard({ address, name, photo, onOpenProfile, onOpenS
 function Group({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) {
   return (
     <div>
-      <div className="lg-card rounded-2xl overflow-hidden">{children}</div>
+      <div className="ld-card">{children}</div>
       {footer && <p className="text-[12.5px] leading-relaxed px-1.5 mt-2" style={{ color: INK_3 }}>{footer}</p>}
     </div>
   );

@@ -18,11 +18,12 @@ import {
   Fingerprint, Zap, RefreshCw, AlertTriangle, Smartphone, Monitor,
   QrCode, Link, Unlink, Sun, Sliders, HardDrive, Archive, Clock,
   Mic, Video, WifiOff, BellOff, EyeOff, FileText, Star, Hash,
-  ChevronDown, Info, Send, ArrowDownToLine, ArrowUpFromLine, Cpu, ChevronLeft
+  ChevronDown, Info, Send, ArrowDownToLine, ArrowUpFromLine, Cpu, ChevronLeft, BadgeCheck, HelpCircle
 } from 'lucide-react';
 import { IdentitySettingsPanel, IdentitySummary } from '@/components/personhood/IdentitySettingsPanel';
 import { GoldTick } from '@/components/personhood/GoldTick';
-import { Medallion, SettingsGlyph, type SettingsGlyphName } from '@/components/settings/Medallion';
+import { type SettingsGlyphName as MedallionGlyph } from '@/components/settings/Medallion';
+type SettingsGlyphName = MedallionGlyph | 'help';
 import { useVerifiedName } from '@/lib/personhood/verified-names';
 import { useAccount, useBalance, useDisconnect, useSignMessage } from 'wagmi';
 import { toast } from 'sonner';
@@ -85,13 +86,11 @@ const Toggle = ({ value, onChange, disabled = false, label }: { value: boolean; 
       e.stopPropagation();
       onChange?.(!value);
     }}
-    // icon-btn: exempt from the 44 px minimum height for buttons on mobile (globals.css), which
-    // stretched the switch into an oval; the whole row is the touch target.
-    className={`icon-btn relative w-[46px] h-[28px] rounded-full transition-colors duration-200 shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2754d6] ${
-      disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'
-    } ${value ? 'lg-ink' : 'lg-recessed'}`}
+    // The design standard's switch (ld-switch, docs/design/NORMA.md §4). icon-btn: exempt from the
+    // 44 px minimum height for buttons on mobile (globals.css); the whole row is the touch target.
+    className={`icon-btn ld-switch ${disabled ? 'opacity-40 cursor-not-allowed' : ''}`}
   >
-    <span className={`icon-btn absolute top-[3px] left-[3px] w-[22px] h-[22px] bg-white rounded-full shadow-[0_2px_6px_rgba(16,24,40,0.22),inset_0_1px_0_#fff] transition-transform duration-200 ${value ? 'translate-x-[18px]' : 'translate-x-0'}`} />
+    <span className="icon-btn ld-switch__knob" aria-hidden="true" />
   </button>
 );
 
@@ -121,31 +120,32 @@ const Row = ({
           onTap();
         }
       }}
-      className={`w-full flex items-center justify-between gap-3 py-3 border-b border-[#f0f1f4] last:border-0 text-left transition-colors select-none ${
-        disabled ? 'opacity-40 cursor-not-allowed' : (onTap || hasToggle) ? 'lg-lens lg-lens-flat hover:bg-[#f7f8fa] active:bg-[#f2f4f7] cursor-pointer' : 'cursor-default'
+      // ld-row (docs/design/NORMA.md §4): 56 px minimum, hairline between rows, a 40 px icon tile.
+      style={{ paddingLeft: 0, paddingRight: 0 }}
+      className={`ld-row select-none ${
+        disabled ? 'opacity-40 cursor-not-allowed' : (onTap || hasToggle) ? 'hover:opacity-90 active:opacity-80 cursor-pointer' : 'cursor-default'
       }`}
     >
       {icon && (
-        // The identity card's medallion (components/settings/Medallion.tsx), 29 Nov 2026.
-        <Medallion tone={danger ? 'danger' : 'ink'} size={36}>
+        <span className="ld-row__icon" aria-hidden="true" style={{ color: danger ? 'var(--ld-danger)' : 'var(--ld-ink)' }}>
           {icon}
-        </Medallion>
+        </span>
       )}
-      <div className="flex-1 min-w-0 pr-2">
-        <p className={`text-[15px] font-medium leading-tight ${danger ? 'text-[#d93036]' : 'text-[#15171c]'}`}>{label}</p>
-        {sublabel && <p className="text-[13px] text-[#727a88] mt-0.5 leading-snug">{sublabel}</p>}
+      <div className="ld-row__text pr-2">
+        <p className="ld-body" style={{ fontWeight: 500, color: danger ? 'var(--ld-danger)' : 'var(--ld-ink)' }}>{label}</p>
+        {sublabel && <p className="ld-small" style={{ marginTop: 1 }}>{sublabel}</p>}
       </div>
       <div className="flex items-center gap-2 shrink-0">
         {badge && (
-          <span className="bg-[#e5484d] text-white text-[12.5px] font-semibold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
+          <span className="bg-[var(--ld-ink)] text-white text-[12.5px] font-semibold px-1.5 py-0.5 rounded-full min-w-[20px] text-center tabular-nums">
             {badge}
           </span>
         )}
-        {value && <span className="text-[14px] text-[#727a88] font-normal max-w-[160px] truncate">{value}</span>}
+        {value && <span className="ld-meta max-w-[160px] truncate">{value}</span>}
         {hasToggle ? (
           <Toggle value={toggle} onChange={onToggle} disabled={disabled} label={label} />
         ) : onTap ? (
-          <ChevronRight size={16} className="text-[#c9ced6]" />
+          <ChevronRight size={18} strokeWidth={2} style={{ color: 'var(--ld-text-3)' }} aria-hidden="true" />
         ) : null}
       </div>
     </div>
@@ -157,54 +157,44 @@ const Row = ({
 const Group = ({ title, footer, children }: {
   title?: string; footer?: string; children: React.ReactNode;
 }) => (
-  <div className="mb-6">
+  <div className="mb-5">
     {title && (
-      <p className="text-[13px] font-medium text-[#727a88] px-1 mb-1.5">
+      <p className="ld-label px-1 mb-2">
         {title}
       </p>
     )}
-    <div className="lg-card rounded-2xl overflow-hidden px-4">
+    {/* px-4: the card keeps its inner margin for the pickers and notes that sit between rows;
+        Row drops its own side padding to match (one 16 px margin either way). */}
+    <div className="ld-card px-4">
       {children}
     </div>
     {footer && (
-      <p className="text-[12.5px] text-[#727a88] px-1 mt-2 leading-relaxed">{footer}</p>
+      <p className="ld-small px-1 mt-2">{footer}</p>
     )}
   </div>
 );
 
-// Settings sections, in the card style of the chat (rounded white cards on #f4f5f7, quiet
-// sentence-case labels). Each sublabel names what is really inside the section.
-const SETTINGS_SECTIONS = [
+// Settings sections as design 199 draws them (docs/design/INTEGRATION_MAP.md): plain cards of rows
+// with a 40 px icon tile, no group labels. Every section the app had is still here (NORMA §1.6):
+// the titles stay as keys and for screen readers. "Help and service status" opens /status.
+type SettingsItem = { id: string; label: string; sublabel?: string; glyph: SettingsGlyphName; href?: string };
+const SETTINGS_SECTIONS: { title: string; items: SettingsItem[] }[] = [
   {
     title: 'Account',
     items: [
       { id: 'profile', label: 'Profile and devices', sublabel: 'Name, photo, username, linked devices', glyph: 'profile' as SettingsGlyphName },
       { id: 'identity', label: 'Verified identity', sublabel: 'ZKPassport: one person, one account', glyph: 'identity' as SettingsGlyphName },
+      { id: 'security', label: 'Security', sublabel: pinLockEnabled() ? 'PIN lock, encryption, IP hiding' : 'Encryption, IP hiding', glyph: 'security' as SettingsGlyphName },
+      { id: 'privacy', label: 'Privacy', sublabel: 'Last seen, read receipts, disappearing messages', glyph: 'privacy' as SettingsGlyphName },
+      { id: 'help', label: 'Help and service status', glyph: 'help' as SettingsGlyphName, href: '/status' },
     ],
   },
   {
     title: 'Messages',
     items: [
-      { id: 'notifications', label: 'Notifications', sublabel: 'Sounds, vibration, alerts', glyph: 'notifications' as SettingsGlyphName },
       { id: 'chat', label: 'Chat appearance', sublabel: 'Theme, wallpaper, text size, bubbles', glyph: 'chat' as SettingsGlyphName },
-    ],
-  },
-  {
-    title: 'Privacy and security',
-    items: [
-      { id: 'privacy', label: 'Privacy', sublabel: 'Last seen, read receipts, disappearing messages', glyph: 'privacy' as SettingsGlyphName },
-      { id: 'security', label: 'Security', sublabel: pinLockEnabled() ? 'PIN lock, encryption, IP hiding' : 'Encryption, IP hiding', glyph: 'security' as SettingsGlyphName },
-    ],
-  },
-  {
-    title: 'Calls',
-    items: [
+      { id: 'notifications', label: 'Notifications', sublabel: 'Sounds, vibration, alerts', glyph: 'notifications' as SettingsGlyphName },
       { id: 'calls', label: 'Calls', sublabel: 'Hide my IP address, vibration', glyph: 'calls' as SettingsGlyphName },
-    ],
-  },
-  {
-    title: 'Storage',
-    items: [
       { id: 'storage', label: 'Storage and data', sublabel: 'Cache, media, settings export', glyph: 'storage' as SettingsGlyphName },
     ],
   },
@@ -215,6 +205,12 @@ const SETTINGS_SECTIONS = [
     ],
   },
 ];
+
+/** The line icon for each section, on the ld-row icon tile. Gold only for the verified identity. */
+const SECTION_ICON: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number; style?: React.CSSProperties; 'aria-hidden'?: boolean }>> = {
+  profile: User, identity: BadgeCheck, security: Lock, privacy: Shield, help: HelpCircle,
+  chat: Palette, notifications: Bell, calls: Phone, storage: Database, payments: Wallet,
+};
 
 // Profile screens opened from the card at the top of Settings (not listed as sections).
 const PROFILE_TABS: Record<string, string> = { profile: 'Profile', username: 'Username', share: 'QR code or link' };
@@ -890,19 +886,35 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
       ref={rootRef}
       data-testid="settings-root"
       data-layout={phone ? 'phone' : wide ? 'two-panes' : 'one-pane'}
-      className={`${phone ? 'fixed inset-0 z-[1000] w-screen h-[100dvh]' : 'absolute inset-0 z-[200] md:rounded-[28px] lg:rounded-[32px] md:border md:border-black/[0.08] md:shadow-[0_24px_70px_-16px_rgba(16,24,40,0.22),0_0_0_1px_rgba(16,24,40,0.06)]'} lg-canvas flex flex-col overflow-hidden`}
+      className={`${phone ? 'fixed inset-0 z-[1000] w-screen h-[100dvh]' : 'absolute inset-0 z-[200] md:rounded-[28px] lg:rounded-[32px] md:border md:border-black/[0.08] md:shadow-[0_24px_70px_-16px_rgba(16,24,40,0.22),0_0_0_1px_rgba(16,24,40,0.06)]'} flex flex-col overflow-hidden`}
+      style={{ background: 'var(--ld-canvas)' }}
     >
-      {/* ── Header ── */}
+      {/* ── Header (ld-header, design 199): Back as a 44 px icon, the title on the left. On a phone
+          inside a section the same header names the section and goes back to the list. ── */}
       <div
-        className="lg-bar relative z-10 shrink-0 flex items-center justify-between px-4"
-        style={{ paddingTop: 'max(12px, env(safe-area-inset-top, 12px))', paddingBottom: '12px' }}
+        className="ld-header relative z-10"
+        style={{ height: 'auto', minHeight: 64, paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
-        <button type="button" onClick={onClose} className="flex items-center gap-1 text-[#15171c] font-medium text-[16px]">
-          <ArrowLeft size={20} className="text-[#15171c]" />
-          {tr("Back")}
+        <button
+          type="button"
+          onClick={!wide && activeTab !== 'home' ? () => setActiveTab('home') : onClose}
+          className="ld-icon-btn"
+          aria-label={!wide && activeTab !== 'home' ? tr("Settings") : tr("Back")}
+        >
+          <ChevronLeft size={22} strokeWidth={2} aria-hidden="true" />
         </button>
-        <span className="text-[17px] font-semibold text-[#15171c]">{tr("Settings")}</span>
-        <div className="w-16" />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <h1
+            className="ld-title outline-none"
+            style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+            ref={!wide && activeTab !== 'home' ? (el) => { sectionTitleRef.current = el; } : undefined}
+            tabIndex={-1}
+          >
+            {!wide && activeTab !== 'home'
+              ? (tr(PROFILE_TABS[activeTab]) || tr(SETTINGS_SECTIONS.flatMap(s => s.items).find(i => i.id === activeTab)?.label) || activeTab)
+              : tr("Settings")}
+          </h1>
+        </div>
       </div>
 
       {/* ── Section Navigation: iOS grouped list when no section selected ── */}
@@ -913,7 +925,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
           display class that a global rule could override (see app/globals.css, nav centering). */}
       {(wide || activeTab === 'home') && (
       <nav aria-label={tr("Settings sections")} className={`flex flex-col overflow-y-auto overscroll-contain ${wide ? 'w-[340px] lg:w-[360px] shrink-0 border-r border-black/[0.06] bg-transparent' : 'w-full'}`} style={{ paddingBottom: 'env(safe-area-inset-bottom)', alignItems: 'stretch' }}>
-          <div className="max-w-2xl mx-auto w-full px-4 py-5 pb-16 space-y-5">
+          <div className="max-w-2xl mx-auto w-full px-4 py-4 pb-16 space-y-3">
             {/* You, as Signal shows it at the top of Settings: photo, name, @username, QR code. */}
             <ProfileHeaderCard
               address={walletAddrForDevices}
@@ -927,56 +939,44 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
             {/* The closed beta: active once an invitation was redeemed on /beta, with the day. */}
             <BetaMembership />
             {SETTINGS_SECTIONS.map(section => (
-              <div key={section.title}>
-                <p className="text-[13px] font-medium text-[#727a88] px-1 mb-1.5">{tr(section.title)}</p>
-                <div className="lg-group rounded-[20px] overflow-hidden divide-y divide-black/[0.05]">
-                  {section.items.map((item, idx) => (
+              <div key={section.title} role="group" aria-label={tr(section.title)} className="ld-card">
+                {section.items.map((item) => {
+                  const Icon = SECTION_ICON[item.glyph] ?? ChevronRight;
+                  const body = (
+                    <>
+                      <span className="ld-row__icon" aria-hidden="true">
+                        <Icon size={20} strokeWidth={1.9} style={{ color: item.glyph === 'identity' ? 'var(--ld-gold)' : 'var(--ld-ink)' }} aria-hidden={true} />
+                      </span>
+                      <span className="ld-row__text">
+                        <span className="ld-body" style={{ display: 'block', fontWeight: 500 }}>{tr(item.label)}</span>
+                        {item.sublabel && <span className="ld-small" style={{ display: 'block', marginTop: 1 }}>{tr(item.sublabel)}</span>}
+                      </span>
+                      <ChevronRight size={18} strokeWidth={2} style={{ color: 'var(--ld-text-3)', flex: 'none' }} aria-hidden="true" />
+                    </>
+                  );
+                  return item.href ? (
+                    <a key={item.id} href={item.href} data-settings-item={item.id} className="ld-row hover:bg-[var(--ld-canvas)]">{body}</a>
+                  ) : (
                     <button
                       key={item.id}
                       type="button"
                       onClick={() => setActiveTab(item.id)}
                       data-settings-item={item.id}
                       aria-current={activeTab === item.id ? 'page' : undefined}
-                      className={`w-full flex items-center gap-3.5 px-4 py-3.5 text-left transition-colors ${activeTab === item.id ? 'lg-active-capsule' : 'hover:bg-black/[0.03]'} ${
-                        idx < section.items.length - 1 ? 'border-b border-[#f0f1f4]' : ''
-                      }`}
+                      className={`ld-row ${activeTab === item.id ? 'bg-[var(--ld-subtle)]' : 'hover:bg-[var(--ld-canvas)]'}`}
                     >
-                      <Medallion tone={item.glyph === 'identity' ? 'gold' : 'ink'} size={42}>
-                        <SettingsGlyph name={item.glyph} size={22} />
-                      </Medallion>
-                      <div className="flex-1 min-w-0 pr-3">
-                        <p className="text-[15px] font-medium text-[#15171c] leading-tight">{tr(item.label)}</p>
-                        {item.sublabel && <p className="text-[12.5px] text-[#727a88] mt-1 leading-snug">{tr(item.sublabel)}</p>}
-                      </div>
-                      <ChevronRight size={16} className="text-[#c9ced6] shrink-0" />
+                      {body}
                     </button>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
             ))}
+            <p className="ld-small text-center pt-2">Ledger Chat · Humanity Ledger</p>
           </div>
       </nav>
       )}
 
       <div className={`${!wide && activeTab === 'home' ? 'hidden' : 'flex'} flex-1 flex-col min-w-0 min-h-0`}>
-      {/* ── Section sub-header breadcrumb (phones: the list is not beside it) ── */}
-      {!wide && activeTab !== 'home' && (
-        <div className="lg-bar relative z-10 shrink-0 flex items-center gap-2 px-4 py-2.5">
-          <button
-            type="button"
-            onClick={() => setActiveTab('home')}
-            className="flex items-center gap-1 text-[#15171c] font-medium text-[14px] hover:opacity-70 transition-opacity"
-          >
-            <ChevronLeft size={18} />
-            {tr("Settings")}
-          </button>
-          <span className="text-[#c9ced6]">/</span>
-          <span className="text-[14px] text-[#727a88] font-medium outline-none" ref={!wide ? (el) => { sectionTitleRef.current = el; } : undefined} tabIndex={-1}>
-            {tr(PROFILE_TABS[activeTab]) || tr( SETTINGS_SECTIONS.flatMap(s => s.items).find(i => i.id === activeTab)?.label) || activeTab}
-          </span>
-        </div>
-      )}
-
       {/* ── Content (shown when a section is selected) ── */}
       {activeTab !== 'home' && (
       <div data-testid="settings-content" className="flex-1 overflow-y-auto overscroll-contain" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
