@@ -8792,7 +8792,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   onClick={() => setChatFilter(id)}
                   className={`icon-btn h-8 px-3 rounded-full text-[13px] transition-colors ${chatFilter === id ? 'bg-[#15171c] lg-ink text-white font-semibold' : 'lg-card text-[#15171c] font-medium hover:bg-[#f7f8fa]'}`}
                 >
-                  {label}
+                  {tr(label)}
                 </button>
               ))}
             </div>
