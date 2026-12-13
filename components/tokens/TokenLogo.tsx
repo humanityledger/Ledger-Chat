@@ -6,8 +6,10 @@
  * mark with a small lock: the same dollar, kept private. USDC itself shows the mark alone. Other
  * tokens keep the flat mark of the wallet (TokenMark in components/zk/wallet/WalletUI.tsx).
  *
- * The picture is served at 128, 256 and 512 px (public/tokens), so it stays sharp at any size and
- * pixel density. It is decorative: the symbol is always written next to it.
+ * The picture is served at 64, 128, 256 and 512 px as lossless WebP (public/tokens), with a PNG
+ * fallback for browsers without WebP, so it stays sharp at any size and pixel density on iPhone,
+ * Android and desktop (13 Dec 2026: regenerated from the 1280 px master). It is decorative: the
+ * symbol is always written next to it.
  */
 
 import React from 'react';
@@ -36,17 +38,24 @@ export function TokenLogo({ symbol, size = 28, className = '', bare = false }: {
       className={`relative inline-flex shrink-0 select-none ${className}`}
       style={{ width: size, height: size }}
     >
-      <img
-        src="/tokens/usdc-256.webp"
-        srcSet="/tokens/usdc-128.webp 128w, /tokens/usdc-256.webp 256w, /tokens/usdc-512.webp 512w"
-        sizes={`${size}px`}
-        width={size}
-        height={size}
-        alt=""
-        draggable={false}
-        decoding="async"
-        style={{ width: size, height: size, borderRadius: '50%', display: 'block' }}
-      />
+      <picture style={{ display: 'block', width: size, height: size }}>
+        <source
+          type="image/webp"
+          srcSet="/tokens/usdc-64.webp 64w, /tokens/usdc-128.webp 128w, /tokens/usdc-256.webp 256w, /tokens/usdc-512.webp 512w"
+          sizes={`${size}px`}
+        />
+        <img
+          src="/tokens/usdc-256.png"
+          srcSet="/tokens/usdc-256.png 256w, /tokens/usdc-512.png 512w"
+          sizes={`${size}px`}
+          width={size}
+          height={size}
+          alt=""
+          draggable={false}
+          decoding="async"
+          style={{ width: size, height: size, borderRadius: '50%', display: 'block' }}
+        />
+      </picture>
       {lock && (
         <span
           className="absolute inline-flex items-center justify-center rounded-full"
