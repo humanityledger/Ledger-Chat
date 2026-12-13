@@ -29,7 +29,38 @@ export interface Activity {
 }
 
 const KEY = (aztecAddress: string) => `hl_aztec_activity_v1_${aztecAddress.toLowerCase()}`;
-const MAX = 200;
+
+/**
+ * 13 Dec 2026: transfers vanished from Activity after a while. Two causes, both fixed here:
+ *  1. Sign-out (hooks/useSystemSignOut.ts) removed every localStorage key it did not know, and these
+ *     were not on its list. cUSDC emits no private event (A-06), so its sends and receipts can only be
+ *     rebuilt from this record: once removed they were gone for good. The baseline went with them, so a
+ *     payment that arrived while signed out was never detected. isWalletRecordKey lists what to keep.
+ *  2. The list was cut to 200 entries in insertion order. It now keeps MAX_ACTIVITY entries, newest by
+ *     date first, and gives up failed attempts before any settled payment.
+ */
+export const MAX_ACTIVITY = 2000;
+
+/** Ids of this device's own operations already subtracted from the baseline (the same 400 as before). */
+const MAX_ACCOUNTED = 400;
+
+/** Wallet records kept on this device across sign-out: no keys, no secrets, only what the wallet did. */
+export const WALLET_RECORD_PREFIXES = ['hl_aztec_activity_v1_', 'hl_aztec_balance_baseline_v1_', 'hl.payments.paidrequests.'] as const;
+
+export function isWalletRecordKey(key: string): boolean {
+  const k = String(key || '').toLowerCase();
+  return WALLET_RECORD_PREFIXES.some((p) => k.startsWith(p));
+}
+
+/** At most `max` entries: newest first by date; failed ones go before anything else is dropped. */
+export function trimActivity(items: ReadonlyArray<Activity>, max: number = MAX_ACTIVITY): Activity[] {
+  const sorted = [...items].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+  if (sorted.length <= max) return sorted;
+  const keep = sorted.filter((a) => a.status !== 'failed');
+  if (keep.length >= max) return keep.slice(0, max);
+  const failed = sorted.filter((a) => a.status === 'failed').slice(0, max - keep.length);
+  return [...keep, ...failed].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+}
 
 export function loadLocalActivity(aztecAddress: string): Activity[] {
   try {
@@ -42,7 +73,7 @@ export function loadLocalActivity(aztecAddress: string): Activity[] {
 
 export function saveLocalActivity(aztecAddress: string, items: Activity[]) {
   try {
-    window.localStorage.setItem(KEY(aztecAddress), JSON.stringify(items.slice(0, MAX)));
+    window.localStorage.setItem(KEY(aztecAddress), JSON.stringify(trimActivity(items)));
   } catch {
     // Storage full or blocked: history is a convenience, never a source of truth.
   }
@@ -191,7 +222,7 @@ export function trackNoteReceipts(input: {
   }
   return {
     receipts,
-    baseline: { balances, accounted: [...accounted].slice(-MAX * 2), ...(Object.keys(floors).length ? { floors } : {}) },
+    baseline: { balances, accounted: [...accounted].slice(-MAX_ACCOUNTED), ...(Object.keys(floors).length ? { floors } : {}) },
   };
 }
 
@@ -210,7 +241,7 @@ export function loadBalanceBaseline(aztecAddress: string): BalanceBaseline | nul
 
 export function saveBalanceBaseline(aztecAddress: string, baseline: BalanceBaseline) {
   try {
-    window.localStorage.setItem(BASELINE_KEY(aztecAddress), JSON.stringify({ ...baseline, accounted: baseline.accounted.slice(-MAX * 2) }));
+    window.localStorage.setItem(BASELINE_KEY(aztecAddress), JSON.stringify({ ...baseline, accounted: baseline.accounted.slice(-MAX_ACCOUNTED) }));
   } catch {
     // Storage full or blocked: detection resumes from the next successful read.
   }
