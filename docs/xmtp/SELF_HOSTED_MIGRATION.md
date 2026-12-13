@@ -1,6 +1,6 @@
 # Moving Ledger Chat to its own XMTP backend
 
-Status: 13 December 2026. M1 staging answers: `xmtp.ledgerchat.org` verified on Railway with a valid certificate and the CNAME propagated; the backend logs "backend ready to serve" since 24 Nov 14:26 UTC (Railway, read-only check). Still `8.0.0-rc4`, while xmtp.org now recommends SDK 8.0.0 and backend `8.0.0-rc5`: moving staging to rc5 is the next M1 step and needs Stefan's go (the service shares the project with production). M2 in code. M3 not started. No user is on our backend. Previous status (24 Nov 2026): M0 decided, M1 deployed waiting for DNS and JWKS, M2 in code.
+Status: 13 December 2026. M1 staging answers: `xmtp.ledgerchat.org` verified on Railway with a valid certificate and the CNAME propagated; the backend logs "backend ready to serve" since 24 Nov 14:26 UTC (Railway, read-only check). Moved to backend `8.0.0-rc5` on 13 Dec 2026 with Stefan's go, after a manual Postgres backup (deployment `d705f2ce`, "backend ready to serve"); xmtp.org recommends SDK 8.0.0 with it. Remaining for M1: `grpc-health-probe` and `GetConfiguration` from outside, and the image pinned by digest. M2 in code. M3 not started. No user is on our backend. Previous status (24 Nov 2026): M0 decided, M1 deployed waiting for DNS and JWKS, M2 in code.
 
 ## 1. Why
 
