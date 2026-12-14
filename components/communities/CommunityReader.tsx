@@ -38,7 +38,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { isControlContent, isControlMessage } from '@/lib/xmtp/message-kind';
+import { isControlContent, isControlMessage as isXmtpControlMessage } from '@/lib/xmtp/message-kind';
 import { toast } from 'sonner';
 import { ArrowDown, AtSign, BarChart3, BookOpen, Copy, CornerUpRight, Forward, Images, MessageCircle, Mic, Paperclip, Pin, Search, SmilePlus, Square, Users, Wallet, X } from 'lucide-react';
 import { QUICK_REACTIONS, encodeReaction, encodeReply, encodeUnreact, plainSnippet, searchPosts, tallyReactions, unwrap } from '@/lib/communities/interactions';
@@ -683,7 +683,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
           for await (const m of iterator) {
             if (cancelled || ac.signal.aborted || openGroup.current !== mlsGroup) break;
             if (!m) continue;
-            if (isControlMessage(m)) continue;
+            if (isXmtpControlMessage(m)) continue;
 
             const msgConvId = String((m as any).conversationId || (m as any).groupId || (m as any).conversation?.id || mlsGroup).toLowerCase();
             if (msgConvId !== mlsGroup.toLowerCase()) continue;
