@@ -529,3 +529,18 @@
 @supports (-webkit-touch-callout: none) {
   .capsule { -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); }
 }
+
+/* Status icon beside the words (replaces the coloured dot, NORMA §4). */
+.statusIcon { display: inline-flex; align-items: center; flex: none; }
+
+/* Decline with a message (design 179): the ledger-ds surface over the ringing screen. */
+.replies {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--ld-canvas, #f7f8fa);
+  color: var(--ld-ink, #15171c);
+  text-align: left;
+}
+.repliesBody { flex: 1; overflow-y: auto; touch-action: pan-y; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
