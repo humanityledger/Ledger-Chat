@@ -4,7 +4,9 @@
 
 **14 de diciembre de 2026, decisiones de Stefan:** (1) la wallet privada, con sus animaciones, y el ID card dorado de persona verificada no cambian (`test/unit/design/protected-surfaces.test.ts`); (2) se mantiene el **liquid glass**: los diseños dan la estructura de cada pantalla y las piezas `ld-*` llevan los materiales de cristal de `app/glassmorphism.css` (`test/unit/design/liquid-glass-ds.test.ts`). El dock flotante (Chats | Llamadas | Historias + orbe de Comunidades) y el compositor de cristal se quedan; el 058 no sustituye al dock.
 
-Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se toca su aspecto), **Bloqueado por decisión** (005/006 entrar con wallet, 104/105 crear grupo desde el chat, 159/181 cifra de latencia).
+Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se toca su aspecto), **Bloqueado por decisión** (005/006 entrar con wallet, 058 barra inferior: se queda el dock, 104/105 crear grupo desde el chat, 159/181 cifra de latencia).
+
+**14 de diciembre de 2026, verificación contra el código:** qué falta exactamente para cada pantalla pendiente, con su evidencia, en `docs/design/PENDIENTE_2026-12-14.md`.
 
 Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/design/VERIFICACION_2026-12-13.md`). Estados: **Diseñado** (en el lienzo, sin código), **Base lista** (usa `components/ledger-ds`), **Integrado** (en producción con tests). Integrados el 14 dic: 093, 117, 118, 160, 199 (y todas las secciones de Ajustes con las piezas ld-*), 286, 297. Pasada de legibilidad en todas las pantallas no protegidas (grises a 4,5:1 o más, nada por debajo de 12 px). Base lista: la hoja compartida de Solicitudes y Nuevo grupo (182, 183, 186, 187). «nueva» = no hay componente; necesita diseño de datos y de API antes que UI.
 
@@ -31,7 +33,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 017 | Avales: dar un aval | Móvil | `D017.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
 | 018 | Cuenta veterana: comprobando | Móvil | `D018.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
 | 019 | Verificación completada | Móvil | `D019.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
-| 020 | Borrar la cuenta: confirmación | Móvil | `D020.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 020 | Borrar la cuenta: confirmación | Móvil | `D020.dc.html` | nueva (borrar la cuenta en el servidor); «Delete all data» de `components/chat/LedgerSettingsFull.tsx` solo borra este dispositivo | Diseñado |
 | 021 | Aceptar los términos de la beta | Móvil | `D021.dc.html` | `components/beta/BetaRequestForm.tsx` | Diseñado |
 | 022 | Elegir idioma al empezar | Móvil | `D022.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 023 | Sesión caducada | Móvil | `D023.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
@@ -79,7 +81,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 055 | Cargando la lista | Móvil | `D055.dc.html` | `components/chat/list/ChatListChrome.tsx` (ChatListLoading) | Integrado |
 | 056 | Selección múltiple en la lista | Móvil | `D056.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
 | 057 | Chats fijados | Móvil | `D057.dc.html` | `components/chat/list/ChatListChrome.tsx` (ChatListSection; sin límite de fijados, la app no lo tiene) | Integrado |
-| 058 | Barra de navegación inferior | Móvil | `D058.dc.html` | `components/chat/CrystalNavBar.tsx` | Diseñado |
+| 058 | Barra de navegación inferior | Móvil | `D058.dc.html` | `components/chat/CrystalNavBar.tsx` | Bloqueado por decisión |
 
 ### Conversación
 
@@ -189,17 +191,17 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
 | 147 | Ver una historia | Móvil | `HistoriaVisor.dc.html` | `components/chat/status/StoryViewer.tsx` | Diseñado |
-| 148 | Crear una historia | Móvil | `HistoriaCrear.dc.html` | nueva | Diseñado |
-| 149 | Quién ve tu historia | Móvil | `HistoriaAudiencia.dc.html` | nueva | Diseñado |
-| 150 | Vistas de tu historia | Móvil | `HistoriaVistas.dc.html` | nueva | Diseñado |
+| 148 | Crear una historia | Móvil | `HistoriaCrear.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
+| 149 | Quién ve tu historia | Móvil | `HistoriaAudiencia.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
+| 150 | Vistas de tu historia | Móvil | `HistoriaVistas.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
 | 151 | Respuesta a una historia | Móvil | `HistoriaResponder.dc.html` | `components/chat/status/StoryViewer.tsx` | Diseñado |
-| 152 | Crear una historia con foto | Móvil | `D152.dc.html` | `app/api/chat/stories` (UI nueva) | Diseñado |
-| 153 | Historia caducada | Móvil | `D153.dc.html` | `app/api/chat/stories` (UI nueva) | Diseñado |
-| 154 | Historias archivadas | Móvil | `D154.dc.html` | `app/api/chat/stories` (UI nueva) | Diseñado |
-| 155 | Lista de quién puede ver | Móvil | `D155.dc.html` | `app/api/chat/stories` (UI nueva) | Diseñado |
-| 156 | Silenciar las historias de alguien | Móvil | `D156.dc.html` | `app/api/chat/stories` (UI nueva) | Diseñado |
+| 152 | Crear una historia con foto | Móvil | `D152.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
+| 153 | Historia caducada | Móvil | `D153.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
+| 154 | Historias archivadas | Móvil | `D154.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
+| 155 | Lista de quién puede ver | Móvil | `D155.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
+| 156 | Silenciar las historias de alguien | Móvil | `D156.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
 | 157 | Historias en escritorio | Escritorio | `D157.dc.html` | `components/chat/status/StoryViewer.tsx` | Diseñado |
-| 158 | Respuestas a tu historia | Móvil | `D158.dc.html` | `app/api/chat/stories` (UI nueva) | Diseñado |
+| 158 | Respuestas a tu historia | Móvil | `D158.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
 
 ### Llamadas
 
@@ -358,13 +360,13 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 284 | Incidente: detalle | Móvil | `D284.dc.html` | `components/status/StatusBoard.tsx` | Diseñado |
 | 285 | Sin conexión en toda la app | Móvil | `D285.dc.html` | `components/chat/SyncStatusStrip.tsx` | Integrado |
 | 286 | Error inesperado | Móvil | `D286.dc.html` | `app/error.tsx` + `app/global-error.tsx` | Integrado |
-| 287 | Aviso de actualización | Móvil | `D287.dc.html` | `components/chat/LedgerUpdatesTab.tsx` | Diseñado |
+| 287 | Aviso de actualización | Móvil | `D287.dc.html` | `public/sw.js` (aviso de versión nueva) | Diseñado |
 | 288 | Artículo de ayuda | Móvil | `D288.dc.html` | nueva | Diseñado |
 | 289 | Problema enviado | Móvil | `D289.dc.html` | nueva | Diseñado |
-| 290 | Notificación del sistema: mensaje | Móvil | `D290.dc.html` | nueva | Diseñado |
+| 290 | Notificación del sistema: mensaje | Móvil | `D290.dc.html` | `public/sw.js` (notificaciones push) | Diseñado |
 | 291 | Notificación del sistema: llamada | Móvil | `D291.dc.html` | nueva | Diseñado |
 | 292 | Aviso dentro de la app | Móvil | `D292.dc.html` | nueva | Diseñado |
-| 293 | Instalar la app | Móvil | `D293.dc.html` | nueva | Diseñado |
+| 293 | Instalar la app | Móvil | `D293.dc.html` | `components/mobile/PWAInstallBanner.tsx` | Diseñado |
 | 294 | Navegador no compatible | Escritorio | `D294.dc.html` | `components/system/DeviceChecks.tsx` + `lib/system/deviceChecks.ts` | Integrado |
 | 295 | Riesgos de la beta | Móvil | `D295.dc.html` | `components/chat/AlphaRiskAck.tsx` | Diseñado |
 | 296 | Red de Aztec lenta | Móvil | `D296.dc.html` | `components/status/StatusBoard.tsx` | Diseñado |

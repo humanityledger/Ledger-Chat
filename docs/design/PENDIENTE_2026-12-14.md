@@ -1,0 +1,373 @@
+# Lo que falta para integrar los 300 diseños
+
+14 de diciembre de 2026. Verificado contra `main` en 4d607f2 (el mapa de integración y el código de ese commit). Cada afirmación lleva su evidencia en el código; lo que no se encontró se dice como «no se ha encontrado», no como «no existe en ningún sitio».
+
+## Resumen
+
+| Estado | Pantallas |
+|---|---|
+| Integrado | 40 |
+| Protegido (wallet e ID card, no se tocan) | 45 |
+| **Solo diseño**: la función existe; falta aplicar la estructura del tablero | 140 |
+| **Falta una parte**: la función existe pero le falta una pieza concreta | 9 |
+| **Función nueva**: no existe; necesita datos, API o protocolo antes que pantalla | 51 |
+| **Decisión de Stefan**: choca con una decisión vigente o le falta un dato que solo decide el operador | 8 |
+| **Bloqueado por decisión** | 7 |
+| **Total** | 300 |
+
+## Errores que tenía el estado anterior
+
+1. **Historias (148–150, 152–156, 158) no son «función nueva».** Las historias existen: texto, foto o vídeo de hasta 30 s durante 24 h, con audiencia por contactos y lista de vistas (`components/chat/LedgerUpdatesTab.tsx`, `app/api/chat/stories`). Seis se pueden integrar ya; faltan de verdad responder (151, 158), archivar (154) y silenciar (156).
+2. **Las historias no van cifradas de extremo a extremo.** Se guardan en nuestro servidor (el propio código lo dice en `LedgerUpdatesTab`). El tablero 040 decía que se cifraban como los mensajes: corregido.
+3. **020 Borrar la cuenta no existe.** «Delete all data» solo borra este dispositivo y cierra sesión; no borra nada del servidor. No es una comparación de estilos: es una función nueva.
+4. **Verificación sin pasaporte (003, 016, 017, 018).** No hay avales ni verificación por correo antiguo, y la puerta actual exige ZKPassport (`PERSONHOOD_REQUIRED`). Antes de integrar hace falta decidir si existe otra vía.
+5. **058 Barra inferior** estaba como «Diseñado» aunque la decisión es mantener el dock: ahora «Bloqueado por decisión».
+6. **287, 290 y 293 apuntaban mal.** El aviso de versión nueva está en `public/sw.js` (no en `LedgerUpdatesTab`, que son las Historias); las notificaciones push existen en `public/sw.js`; instalar la app existe en `components/mobile/PWAInstallBanner.tsx`.
+7. **075 Notas privadas:** la nota del estado anterior tenía razón: se sincronizan cifradas entre tus dispositivos. Corregidos también los tableros 039 y 075, que decían lo contrario.
+
+## Textos de los diseños corregidos hoy
+
+Se contrastaron las 173 explicaciones de los tableros pendientes con el código. Estas 20 decían algo que el código no hace, y ya están corregidas en el lienzo y en `docs/design/canvas/gen`:
+
+| Diseño | Decía | Ahora |
+|---|---|---|
+| 007 | Solo se envía una prueba, no tus toques | El recorrido se envía al servidor para comprobarlo; no lo guardamos |
+| 009 | Los mensajes están abiertos a quien entre con Ethereum | Hasta el 31-12-2026 también se entra con Ethereum, sin la marca de verificada |
+| 019 | No guardamos cómo te verificaste | No guardamos el documento ni su número |
+| 023 | [PLAZO DE SESIÓN] sin uso | 7 días |
+| 039, 075 | Las notas nunca salen del dispositivo | Llegan cifradas a tus otros dispositivos |
+| 040 | Las historias se cifran como los mensajes | Se guardan en nuestro servidor, sin cifrado de extremo a extremo |
+| 041 | Ctrl + N para un chat nuevo | Ctrl + / para ver los atajos |
+| 060 | Vistas previas desactivadas | Las pide nuestro servidor, así la web no ve tu IP |
+| 065 | Los GIF vienen de GIPHY, que ve lo que buscas | La búsqueda pasa por nuestro servidor |
+| 096 | Puedes activarlas en Privacidad | [FUNCIÓN PROPUESTA]: ese ajuste no existe |
+| 102 | El vídeo no se descarga hasta que lo tocas | Se descifra en tu dispositivo |
+| 122 | El nuevo miembro no ve los mensajes anteriores | Recibe las publicaciones anteriores cifradas para él |
+| 150 | Quien desactiva confirmaciones no aparece en vistas | Solo tú ves quién la ha visto |
+| 152 | La foto se publica sin ubicación ni datos de cámara | Se guarda en el servidor, cifrada en reposo, 24 h |
+| 185 | Quien escanea queda añadido al momento | Abre tu perfil y puede enviarte una solicitud |
+| 187 | Apartadas por cuentas nuevas, sin verificar o denunciadas | Primeros mensajes retenidos por el escudo de privacidad |
+| 187 | Se borran solas pasados [PLAZO] | Solo están guardadas en este dispositivo |
+| 190 | Podrás pedir otra pasado [PLAZO] | Sin plazo (no existe) |
+| 209 | La app comprueba la huella del relay | [FUNCIÓN PROPUESTA] |
+| 221 | Todo se puede usar con lector y teclado | Si algo no funciona, cuéntanoslo |
+
+Datos resueltos desde el código: 059 tamaño máximo 32 GB en partes de 16 MB (`lib/chat/large-file.ts`); 064 se edita durante 24 h (`EDIT_WINDOW_MS`); 023 sesión de 7 días.
+
+## Decisiones que necesita Stefan
+
+| Tema | Pantallas | Qué hay que decidir |
+|---|---|---|
+| Verificación sin pasaporte | 003, 016, 017, 018 | ¿Existe otra vía además de ZKPassport? Si no, retirar los diseños. |
+| Términos de la beta | 021 | Versión firmada (`ALPHA_TERMS_VERSION`, OD-8, con abogado). |
+| Tope de miembros de un grupo | 113 | No hay tope en el código: fijar uno o retirar la pantalla. |
+| Comunidades antiguas | 138 | Fecha de borrado de las de solo lectura. |
+| Conservación de la IP | 207, 220 | Cuánto tiempo y publicarlo. |
+| Fin de la beta de pagos | 009 | [FECHA DE FIN DE LA BETA]. |
+| Cambio de red de mensajes | 026, 035 | [FECHA DE CIERRE] de la red actual. |
+
+## Datos que siguen pendientes
+
+[MÁXIMO DE MIEMBROS] (010, sale de `cusdcBeta.maxTesters`), [QUÉ MÁS SE BORRA EN EL SERVIDOR] (020, cuando exista la función), [TAMAÑO MÁXIMO] de archivos en comunidades (120, no se ha encontrado en el código), [PLAZO DE RESPUESTA] (195, 282, 289), [VERSIÓN] (199, 211, 223: `package.json` dice 1.0.0), [VERSIÓN MÍNIMA] de navegadores (294), [MINUTOS] (296, del estado de la red), [HORA DE INICIO] y [HORA DE FIN] (013). Los de contenido de ejemplo ([LUGAR], [CÓDIGO], [CONTINÚA EL ARTÍCULO]) no bloquean nada.
+
+## Evidencia de las 40 integradas
+
+Las 40 tienen commit que las nombra. Hay que reforzar el test de dos grupos: 093 (Atajos), que no tiene test propio, y 285, 286 y 297, que no tienen test de pantalla. Las capturas no se guardan en el repositorio (las genera `scripts/ui/screenshots.mjs`), así que desde aquí no se pueden comprobar.
+
+## Pantalla por pantalla
+
+
+### Entrada y cuenta
+
+| N.º | Pantalla | Qué es | Qué falta exactamente |
+|---|---|---|---|
+| 001 | Bienvenida sin asistencia | Solo diseño | Existe `OnboardingFlow` (pasos con `step`). Usa aún el verde `#25D366` en los puntos de paso: pasarlo a la tinta de la norma. |
+| 002 | Recuperar la cuenta | Solo diseño | Recuperar con passkey o con otro dispositivo: modelo vigente de `docs/design/ACCOUNT_RECOVERY_PASSKEY.md`. |
+| 003 | Persona verificada sin pasaporte | Decisión | Contradice la puerta actual: toda cuenta se verifica con ZKPassport (`PERSONHOOD_REQUIRED`). No existen avales ni verificación por correo antiguo. Decidir si se ofrece otra vía o retirar el diseño. |
+| 004 | Entrar en Ledger Chat | Solo diseño | Entrada con passkey existente. |
+| 005 | Entrar con una wallet de Ethereum | Bloqueado | Bloqueado por decisión. |
+| 006 | Firma rechazada en la wallet | Bloqueado | Bloqueado por decisión. |
+| 007 | Prueba humana del mosaico | Solo diseño | Existe la prueba del mosaico (`HumanGateCard`, `lib/g8/humanGate.ts`). Texto del tablero corregido: el recorrido sí se envía al servidor para comprobarlo. |
+| 008 | Mosaico no superado | Solo diseño | `HumanGateCard` tiene la fase `failed`. |
+| 009 | Acceso a la beta | Solo diseño | `BetaGateView`. Texto corregido: hasta el 31-12-2026 se entra también con wallet de Ethereum (`lib/access/ethereum-wallet.ts`). Falta el dato [FECHA DE FIN DE LA BETA]. |
+| 010 | Solicitud de beta enviada | Solo diseño | `BetaRequestForm`. [MÁXIMO DE MIEMBROS] sale de la configuración `cusdcBeta.maxTesters`. |
+| 014 | Recuperación: llave no encontrada | Solo diseño | Caso `NotAllowedError` de WebAuthn al no hallar la passkey. |
+| 015 | Recuperación completada | Solo diseño | Pantalla final del flujo de recuperación. |
+| 016 | Avales: pedir un aval | Decisión | No existe función de avales (ninguna ruta ni modelo). Misma decisión que 003. |
+| 017 | Avales: dar un aval | Decisión | No existe función de avales. Misma decisión que 003. |
+| 018 | Cuenta veterana: comprobando | Decisión | No existe comprobación de cuenta veterana. Misma decisión que 003. |
+| 019 | Verificación completada | Solo diseño | `HumanVerificationCenter`. Texto corregido: se guarda que verificaste, no el documento ni su número. |
+| 020 | Borrar la cuenta: confirmación | Función nueva | No existe borrar la cuenta en el servidor. «Delete all data» solo borra este dispositivo y cierra sesión. Hace falta una ruta que borre nombre de usuario, perfil, contactos y solicitudes, y fijar [QUÉ MÁS SE BORRA EN EL SERVIDOR]. |
+| 021 | Aceptar los términos de la beta | Decisión | Necesita [VERSIÓN DE LOS TÉRMINOS]: `ALPHA_TERMS_VERSION` está vacía hasta que haya términos firmados (OD-8, abogado + Stefan). |
+| 022 | Elegir idioma al empezar | Solo diseño | Selector de idioma existente (`LOCALE_NAMES`, cookie `hl_locale`). |
+| 023 | Sesión caducada | Solo diseño | Dato resuelto en el tablero: la sesión dura 7 días (`maxAge: 604800`). |
+
+### Dispositivos y sincronización
+
+| N.º | Pantalla | Qué es | Qué falta exactamente |
+|---|---|---|---|
+| 024 | Dispositivos enlazados | Solo diseño | `LinkedDevicesPanel` con `lastSeenAt` y `expiresAt`. |
+| 026 | Cambio de red de mensajes | Función nueva | El cambio de red existe como plan (`lib/xmtp/backend.ts`, `docs/xmtp/SELF_HOSTED_MIGRATION.md`), sin pantalla ni [FECHA DE CIERRE]. |
+| 027 | Nuevo dispositivo: escanear | Solo diseño | `PhoneLinkScanner`. |
+| 028 | Aprobar un dispositivo nuevo | Solo diseño | `DeviceKeyApprover` / `LinkedDeviceApprover`. |
+| 029 | Enlace caducado | Falta una parte | No se ha encontrado en el código que los códigos de enlace duren 2 minutos: comprobar la duración real antes de publicar ese texto. |
+| 030 | Sincronización del primer arranque | Falta una parte | La sincronización existe (`lib/xmtp/client.ts`, `lib/sync`); falta una pantalla de progreso del primer arranque. |
+| 031 | Copia de seguridad del historial | Solo diseño | `HistoryBackupSheet`: archivo cifrado con frase, sin claves, nada se sube. |
+| 032 | Restaurar una copia | Solo diseño | Restaurar desde `HistoryBackupSheet` (añade lo que falta). |
+| 034 | Cambio de red: contacto ya migrado | Función nueva | No hay aviso de «contacto ya migrado»: depende del cambio de red (026). |
+| 035 | Cambio de red: aviso en la lista de chats | Función nueva | No hay aviso de migración en la lista: depende del cambio de red (026). |
+| 036 | Conflicto: mensaje enviado desde otro dispositivo | Función nueva | No hay marca de «enviado desde otro dispositivo tuyo» en los mensajes. |
+| 037 | Dispositivo nuevo detectado | Solo diseño | `LinkedDeviceApprover`. |
+| 038 | Límite de 10 dispositivos | Solo diseño | El límite de 10 instalaciones es de XMTP (`lib/xmtp/client.ts`, «10/10 installations»). |
+| 039 | Qué se trae a un dispositivo nuevo | Solo diseño | Texto corregido: las notas privadas se sincronizan cifradas entre tus dispositivos (`lib/sync/runtime.ts`). |
+
+### Lista de chats
+
+| N.º | Pantalla | Qué es | Qué falta exactamente |
+|---|---|---|---|
+| 040 | Historias en la lista de chats | Falta una parte | Las historias existen (`LedgerUpdatesTab`); falta la fila de historias encima de la lista. Texto corregido: no van cifradas de extremo a extremo. |
+| 041 | Lista de chats en escritorio | Solo diseño | Texto corregido: no existe Ctrl + N; los atajos son Ctrl + K y Ctrl + /. |
+| 043 | Acciones al deslizar | Falta una parte | `SwipeableConversationRow` existe; no se ha encontrado el «deshacer en 4 segundos» que dice el tablero. |
+| 044 | Chats archivados | Solo diseño | Archivados en `LedgerChatV2` (`archivedPeers`, `showArchived`). |
+| 045 | Búsqueda global | Solo diseño | `LedgerChatSearchModal`. |
+| 046 | Búsqueda sin resultados | Solo diseño | Estado sin resultados de la búsqueda. |
+| 048 | Novedades (registro de cambios de la app; no es la pestaña de Historias, `LedgerUpdatesTab`) | Función nueva | No hay registro de cambios de la app (Novedades). `LedgerUpdatesTab` son las Historias. |
+| 049 | Escáner universal | Solo diseño | `UniversalScanModal`. |
+| 050 | Escáner: código no reconocido | Solo diseño | `UniversalScanModal`. |
+| 051 | Permiso de cámara denegado | Solo diseño | Permiso de cámara denegado (`NotAllowedError`). |
+| 052 | Carpetas de chats | Función nueva | No existen carpetas de chats. |
+| 053 | Chats silenciados | Solo diseño | Silenciar existe (`ChatListRow`, `ChatDetailsPanel`). |
+| 054 | Nuevo chat | Solo diseño | `LedgerChatUserSearch`. |
+| 056 | Selección múltiple en la lista | Función nueva | No hay selección múltiple en la lista de chats (sí en la conversación, 078). |
+| 058 | Barra de navegación inferior | Bloqueado | Bloqueado por decisión. |
+
+### Conversación
+
+| N.º | Pantalla | Qué es | Qué falta exactamente |
+|---|---|---|---|
+| 059 | Archivo grande reanudable | Solo diseño | `LargeFileBubble` + `lib/chat/large-file.ts`: hasta 32 GB en partes de 16 MB, cada parte reintenta sola. Dato resuelto en el tablero. No hay botón de reanudar manual. |
+| 060 | Archivos y enlaces del chat | Función nueva | No existe la pestaña de archivos y enlaces del chat (sí `CommunityMediaSheet` en comunidades). Texto corregido: las vistas previas las pide el servidor. |
+| 061 | Conversación en escritorio, tres columnas | Solo diseño | Tres columnas en escritorio sobre `LedgerChatV2` + `ChatDetailsPanel`. |
+| 064 | Menú de un mensaje | Solo diseño | `ContextMenu`. Dato resuelto: se edita durante 24 h (`EDIT_WINDOW_MS`). |
+| 065 | Emoji, stickers y reacciones | Solo diseño | `ExpressionPicker`. Texto corregido: la búsqueda de GIF pasa por nuestro servidor (Tenor si hay clave, si no una lista fija). |
+| 066 | Nota de voz | Solo diseño | `CustomAudioPlayer` + grabación. |
+| 067 | Visor de fotos y vídeos | Solo diseño | Visor dentro de `RemoteAttachmentBubble` y `MessageBubble`. |
+| 075 | Notas privadas | Solo diseño | `PrivateNotesView`. Texto corregido: se sincroniza cifrado con tus otros dispositivos. |
+| 077 | Mensaje editado y borrado | Función nueva | «Editado» hecho. Falta el aviso «X borró este mensaje»: hoy el mensaje revocado desaparece sin dejar rastro. |
+| 081 | Hilo de respuestas | Función nueva | No existen hilos de respuestas. |
+| 083 | El contacto cambió de dispositivo | Función nueva | No hay aviso de cambio de números de seguridad cuando el contacto cambia de dispositivo. |
+| 084 | Adjunto que falló | Función nueva | No hay reintento de un adjunto que falló al subir (sí reintentos automáticos en archivos por partes). |
+| 085 | Permiso de micrófono denegado | Solo diseño | Permiso de micrófono denegado. |
+| 086 | Cámara para enviar una foto | Solo diseño | La captura con cámara existe en `LedgerChatV2` y `PrivateNotesView`. |
+| 087 | Editar una foto antes de enviar | Función nueva | No existe editor de fotos (recortar, girar, tapar). |
+| 088 | Visor de PDF | Falta una parte | Los PDF se envían y descargan (`RemoteAttachmentBubble`); falta el visor dentro de la app. |
+| 091 | Chat con alguien sin verificar | Función nueva | Hasta el 31-12-2026 hay cuentas sin marca de verificación (entrada con Ethereum); falta la edad de la cuenta, que la app no guarda. |
+| 092 | Cargando mensajes antiguos | Función nueva | La lista de mensajes no pagina: `onLoadMore` no carga mensajes antiguos. |
+| 094 | Artículo: editor | Solo diseño | `ArticleView`. |
+| 095 | Artículo: lectura | Solo diseño | `ArticleView`. |
+| 096 | Enlace con vista previa desactivada | Función nueva | No existe el ajuste para desactivar vistas previas. Tablero marcado como [FUNCIÓN PROPUESTA]. |
+| 097 | Copiar el enlace de un mensaje | Función nueva | No existe enlace a un mensaje concreto. |
+| 099 | Compartir un contacto | Función nueva | No existe compartir un contacto como tarjeta en el chat. |
+| 100 | Programar una reunión desde el chat | Solo diseño | `ScheduleMeetingSheet`. |
+| 101 | Sticker en el chat | Solo diseño | Stickers en `ExpressionPicker` y escenas en `StickerSceneHost`. |
+| 102 | Vídeo dentro del chat | Solo diseño | `InlineVideo`. Texto corregido: el vídeo no se descarga «solo al tocarlo» (`preload="metadata"`). |
+| 103 | Escribiendo y presencia | Solo diseño | `TypingIndicator`; ajustes `typing_indicators` y última conexión en `lib/settings/schema.ts`. |
+
+### Grupos
+
+| N.º | Pantalla | Qué es | Qué falta exactamente |
+|---|---|---|---|
+| 104 | Crear un grupo: miembros | Bloqueado | Bloqueado por decisión. |
+| 105 | Crear un grupo: nombre y ajustes | Bloqueado | Bloqueado por decisión. |
+| 106 | Detalles del grupo | Solo diseño | `ChatDetailsPanel`. |
+| 107 | Conversación de grupo | Solo diseño | Conversación de grupo sobre `LedgerChatV2`. |
+| 108 | Añadir personas al grupo | Solo diseño | `addMembers` en `lib/xmtp/groups.ts`. |
+| 109 | Permisos del grupo | Función nueva | No hay permisos de grupo configurables en el código. |
+| 110 | Enlace de invitación del grupo | Función nueva | No hay enlace de invitación para grupos (sí para comunidades). |
+| 112 | Te han quitado del grupo | Solo diseño | Estado de miembro quitado en `lib/xmtp/groups.ts`. Sin botones de llamada. |
+| 113 | Grupo lleno | Decisión | No hay tope de miembros de grupo en el código: decidir [MÁXIMO DE MIEMBROS DE GRUPO] o retirar la pantalla. |
+| 114 | Administradores del grupo | Función nueva | Administradores existen en comunidades (`lib/communities/mls.ts`), no en grupos. |
+| 115 | Mensajes temporales del grupo | Solo diseño | `BurnTimerSheet` aplicado al grupo. |
+| 116 | Silenciar un grupo | Solo diseño | Silenciar existe. |
+
+### Comunidades
+
+| N.º | Pantalla | Qué es | Qué falta exactamente |
+|---|---|---|---|
+| 119 | Crear una comunidad | Solo diseño | `CreateCommunitySheet`. |
+| 120 | Ajustes de la comunidad | Solo diseño | `CommunityManage` y `lib/communities/settings.ts`. Falta el dato [TAMAÑO MÁXIMO] de archivos en comunidades. |
+| 121 | Miembros y roles | Solo diseño | `MemberSheet` + `lib/communities/roles.ts`. |
+| 122 | Solicitudes de entrada | Solo diseño | Solicitudes de entrada (`lib/communities/join-requests.ts`). Texto corregido: el miembro nuevo recibe las publicaciones anteriores (`mls-history-backfill.ts`). |
+| 123 | Moderación | Falta una parte | Hay denuncia de mensajes (090); falta la cola de moderación de la comunidad. |
+| 124 | Mensajes de un tema | Solo diseño | `CommunityReader`. El código los llama canales; el diseño, temas: unificar el nombre. |
+| 125 | Comunidad en escritorio | Solo diseño | `LedgerCommunitiesTab` en escritorio. |
+| 126 | Unirse con una invitación | Solo diseño | Invitaciones (`app/join/[code]`, `app/api/chat/communities/join`). |
+| 127 | Publicaciones de un canal | Solo diseño | Publicaciones (`PostBody`, `CommunityReader`). |
+| 128 | Perfil de un miembro | Solo diseño | `MemberSheet`. |
+| 129 | Estadísticas para la administración | Solo diseño | `CommunityAnalytics` + `lib/communities/analytics.ts`. |
+| 130 | Crear un tema | Solo diseño | Crear canal existe en `CommunityManage` y `lib/communities/mls.ts`. |
+| 131 | Crear una comunidad: primeros temas | Solo diseño | `CreateCommunitySheet`. |
+| 132 | Archivos de la comunidad | Solo diseño | `CommunityMediaSheet`. |
+| 133 | Invitación caducada | Solo diseño | Caducidad de invitaciones en `app/api/chat/communities/join`. |
+| 134 | Solicitud de entrada enviada | Solo diseño | Solicitud enviada (`join-requests.ts`). |
+| 135 | Normas de la comunidad | Función nueva | No existen normas de la comunidad. |
+| 137 | Modo lento activo | Solo diseño | Modo lento (`lib/communities/settings.ts`). |
+| 138 | Comunidad antigua en solo lectura | Decisión | Comunidades antiguas en solo lectura existen (`lib/communities/legacy.ts`); falta decidir la fecha de borrado. |
+| 139 | Transferir la propiedad | Función nueva | No existe transferir la propiedad. |
+| 140 | Encuesta en un tema | Solo diseño | Encuestas (`PostBody`). |
+| 141 | Moderación: denuncias resueltas | Función nueva | No hay historial de denuncias resueltas. |
+| 142 | Invitaciones a comunidades recibidas | Función nueva | No hay bandeja de invitaciones a comunidades recibidas. |
+| 143 | Permisos de un rol | Solo diseño | Roles en `lib/communities/roles.ts` y `settings.ts`. |
+| 144 | Tema archivado | Función nueva | No existe archivar un canal. |
+| 145 | Anuncio fijado | Solo diseño | Barra de fijados (`lib/communities/daily.ts`). |
+| 146 | Silenciar una comunidad | Función nueva | No existe silenciar una comunidad entera. |
+
+### Historias
+
+| N.º | Pantalla | Qué es | Qué falta exactamente |
+|---|---|---|---|
+| 147 | Ver una historia | Solo diseño | `StoryViewer`. |
+| 148 | Crear una historia | Solo diseño | Las historias existen: texto, foto o vídeo de 30 s, 24 h (`LedgerUpdatesTab`, `app/api/chat/stories`). El mapa decía «nueva». |
+| 149 | Quién ve tu historia | Solo diseño | Audiencia por contactos (`normalizeAudience` en la API). |
+| 150 | Vistas de tu historia | Solo diseño | Vistas (`/api/chat/stories/[id]/views`). Texto corregido: no se ha encontrado relación con las confirmaciones de lectura. |
+| 151 | Respuesta a una historia | Función nueva | No existe responder a una historia. |
+| 152 | Crear una historia con foto | Solo diseño | Historia con foto (`app/api/chat/stories/media`). Texto corregido: no se ha encontrado borrado de metadatos; la foto se guarda cifrada en reposo. |
+| 153 | Historia caducada | Solo diseño | Caducidad a las 24 h. |
+| 154 | Historias archivadas | Función nueva | No existe archivo de historias. |
+| 155 | Lista de quién puede ver | Solo diseño | Lista de quién puede ver = audiencia de la API. |
+| 156 | Silenciar las historias de alguien | Función nueva | No existe silenciar las historias de alguien. |
+| 157 | Historias en escritorio | Solo diseño | `StoryViewer` en escritorio. |
+| 158 | Respuestas a tu historia | Función nueva | Depende de responder a historias (151). |
+
+### Llamadas
+
+| N.º | Pantalla | Qué es | Qué falta exactamente |
+|---|---|---|---|
+| 159 | Diagnóstico de llamada | Bloqueado | Bloqueado por decisión. |
+| 161 | Llamada entrante | Solo diseño | `CallScreens` (entrante). |
+| 162 | Videollamada | Solo diseño | `CallScreens` (vídeo). |
+| 163 | Llamada de grupo | Solo diseño | Salas de llamada de grupo (`app/api/call/room`). |
+| 164 | Llamada que no conecta | Solo diseño | `CallScreens` (no conecta). |
+| 165 | Ajustes de llamadas | Solo diseño | Llamadas solo por relay (`lib/settings/schema.ts`). |
+| 166 | Programar una llamada | Solo diseño | `ScheduleMeetingSheet`. |
+| 167 | Llamando | Solo diseño | `CallScreens` (saliente). |
+| 168 | Llamada minimizada | Solo diseño | Minimizar en `LedgerChatV2`. |
+| 169 | Tarjeta de reunión en el chat | Solo diseño | `MeetingCard`. |
+| 170 | Videollamada en escritorio | Solo diseño | `CallScreens`. |
+| 171 | Compartir pantalla | Solo diseño | Compartir pantalla (`getDisplayMedia`). |
+| 172 | Llamada de grupo en escritorio | Solo diseño | Salas de grupo. |
+| 173 | Sala de espera de una reunión | Función nueva | No existe sala de espera. |
+| 174 | Permisos de cámara y micrófono | Solo diseño | Permisos denegados. |
+| 175 | Llamada en espera | Función nueva | No existe llamada en espera. |
+| 176 | Calidad baja | Solo diseño | `CallScreens` (mala conexión), sin cifra de latencia. |
+| 177 | Llamada terminada: resumen | Solo diseño | Duración en el historial de llamadas. |
+| 178 | Unirse a una llamada por enlace | Función nueva | No existe unirse a una llamada por enlace. |
+| 179 | Rechazar con un mensaje | Función nueva | No existe rechazar con un mensaje. |
+| 180 | Ajustes de vídeo | Solo diseño | Elegir cámara y micrófono (`enumerateDevices`). |
+| 181 | Relay lento durante la llamada | Bloqueado | Bloqueado por decisión. |
+
+### Contactos y solicitudes
+
+| N.º | Pantalla | Qué es | Qué falta exactamente |
+|---|---|---|---|
+| 182 | Bandeja de solicitudes | Base lista | Base lista: cerrar sobre la hoja común (`ContactRequestsPanel`). |
+| 183 | Detalle de una solicitud | Base lista | Base lista: cerrar sobre la hoja común. |
+| 184 | Añadir un contacto | Solo diseño | `LedgerChatUserSearch`. |
+| 185 | Código de contacto | Solo diseño | `ProfileShare`. Texto corregido: escanear el código abre el perfil y se envía una solicitud; no añade al momento. |
+| 186 | Primer chat tras aceptar | Base lista | Base lista: cerrar sobre la hoja común. |
+| 187 | Solicitudes filtradas | Base lista | Base lista. Texto corregido: son los primeros mensajes que retiene el escudo de privacidad (`lib/g8/quarantine.ts`), guardados solo en este dispositivo. |
+| 188 | Lista de contactos | Solo diseño | Contactos (`ChatContact`). |
+| 189 | Solicitud enviada, pendiente | Solo diseño | Solicitud pendiente. |
+| 190 | Solicitud rechazada | Solo diseño | Texto corregido: no hay plazo para volver a pedir; solo un límite de frecuencia. |
+| 191 | Perfil público web | Solo diseño | Perfil público en `app/u`. |
+| 192 | Compartir tu perfil | Solo diseño | `ProfileShare`. |
+| 193 | Editar un contacto | Falta una parte | Hay nombres en contactos y búsqueda; falta comprobar que el nombre propio de un contacto se guarda solo en tu lado. |
+| 195 | Denunciar una cuenta | Función nueva | Denunciar una cuenta: la ruta antigua está retirada (`lib/security/retiredRoutes.ts`); hay que hacerla de nuevo. |
+| 196 | Contactos en común | Función nueva | No existen contactos en común. |
+| 197 | Por qué no importamos tu agenda | Solo diseño | Cierto: no se importa la agenda. |
+| 198 | Invitar a quien no usa Ledger Chat | Solo diseño | Compartir texto con otra app. |
+
+### Ajustes
+
+| N.º | Pantalla | Qué es | Qué falta exactamente |
+|---|---|---|---|
+| 200 | Cuenta y perfil | Solo diseño | `LedgerChatProfile`. |
+| 201 | Nombre de usuario y enlace | Solo diseño | `app/api/chat/username` (cambiar el nombre). |
+| 202 | Seguridad | Solo diseño | `SecurityCenter`. |
+| 203 | Almacenamiento y datos | Solo diseño | Almacenamiento. |
+| 204 | Idioma | Solo diseño | Idioma (es, ru, de, zh). |
+| 205 | Chats y mensajes temporales | Solo diseño | Mensajes temporales. |
+| 206 | Bloqueados | Solo diseño | Bloqueados. |
+| 207 | Privacidad granular | Decisión | Ajustes de privacidad existen; falta decidir y publicar el [PLAZO] de conservación de la IP. |
+| 208 | Notificaciones | Solo diseño | `app/settings/notifications`. |
+| 209 | Ledger Relay propio | Solo diseño | Relay propio. Texto de la huella marcado como [FUNCIÓN PROPUESTA]: no se ha encontrado comprobación por huella. |
+| 210 | Ajustes en escritorio | Solo diseño | `LedgerSettingsFull` en escritorio. |
+| 211 | Diagnóstico de mensajería | Solo diseño | `MessagingStatusPanel`. |
+| 212 | Últimos accesos | Solo diseño | Accesos por dispositivo (`lastSeenAt`). |
+| 213 | Añadir una llave de acceso | Solo diseño | `BackupPasskeyCard`. |
+| 214 | Bloqueo de la app | Función nueva | No existe bloqueo de la app con cara o huella. |
+| 215 | Liberar espacio | Solo diseño | Borrar caché («Cleared {count} cached items»). |
+| 216 | Exportar un chat | Función nueva | No existe exportar un solo chat (sí la copia completa del historial). |
+| 217 | Excepciones de notificaciones | Función nueva | No existen excepciones de notificaciones por chat. |
+| 218 | Nodo de Aztec | Solo diseño | `NodeChoiceSheet` (nodo propio). |
+| 219 | Cookies y consentimiento | Solo diseño | `CookieContext`. |
+| 220 | Lo que ve nuestro servidor | Solo diseño | `DisclosurePanel`. Falta el [PLAZO] de la IP (207). |
+| 221 | Accesibilidad | Falta una parte | Reducir movimiento sigue al sistema; más contraste y subtítulos de notas de voz no existen. Texto corregido. |
+| 222 | Uso de datos | Función nueva | No existe el contador de uso de datos. |
+| 223 | Sobre Ledger Chat | Solo diseño | Falta un número de versión real: `package.json` dice 1.0.0. |
+| 224 | Licencias de código abierto | Función nueva | No hay página de licencias generada desde las dependencias. |
+
+### Apariencia
+
+| N.º | Pantalla | Qué es | Qué falta exactamente |
+|---|---|---|---|
+| 225 | Tema | Solo diseño | `ThemePickerSheet`. |
+| 226 | Tamaño del texto | Solo diseño | `text_size` en `lib/settings/schema.ts`. |
+| 227 | Fondo de los chats | Solo diseño | `WallpaperPickerSheet`. |
+| 228 | Burbujas y densidad | Solo diseño | Densidad y burbujas. |
+| 229 | Icono de la app | Función nueva | Necesita app nativa. |
+| 230 | Tema oscuro, vista | Solo diseño | Tema oscuro (`data-chat-theme="dark"`). |
+| 231 | Tema oscuro en escritorio | Solo diseño | Tema oscuro en escritorio. |
+| 232 | Más contraste | Función nueva | No existe el modo de más contraste. |
+| 233 | Texto al 200 % | Solo diseño | Texto al 200 % con `text_size`. |
+| 234 | Emoji del sistema o de la app | Función nueva | No existen emoji propios. Tablero marcado [FUNCIÓN PROPUESTA]. |
+| 235 | Tamaño del texto en escritorio | Solo diseño | Tamaño del texto en escritorio. |
+
+### Wallet y pagos
+
+Nada pendiente (protegidas o integradas).
+
+### Sistema
+
+| N.º | Pantalla | Qué es | Qué falta exactamente |
+|---|---|---|---|
+| 281 | Estado del servicio | Solo diseño | `StatusBoard`. |
+| 282 | Ayuda y reporte de problemas | Función nueva | No existe enviar un problema con datos técnicos. |
+| 283 | Estado del servicio en la web | Solo diseño | `StatusBoard` en la web. |
+| 284 | Incidente: detalle | Solo diseño | Detalle de incidente en `StatusBoard`. |
+| 287 | Aviso de actualización | Solo diseño | Aviso de versión nueva en `public/sw.js` («New version deployed»). El mapa apuntaba a `LedgerUpdatesTab`, que son las Historias. |
+| 288 | Artículo de ayuda | Función nueva | No hay artículos de ayuda dentro de la app. |
+| 289 | Problema enviado | Función nueva | Depende de 282. |
+| 290 | Notificación del sistema: mensaje | Solo diseño | Notificaciones push en `public/sw.js`. El mapa decía «nueva». |
+| 291 | Notificación del sistema: llamada | Falta una parte | Hay avisos de llamada en la app (`components/activities`); falta la notificación del sistema de llamada entrante. |
+| 292 | Aviso dentro de la app | Función nueva | No existe el aviso dentro de la app de un mensaje de otro chat. |
+| 293 | Instalar la app | Solo diseño | `PWAInstallBanner`. El mapa decía «nueva». |
+| 295 | Riesgos de la beta | Solo diseño | `AlphaRiskAck`. |
+| 296 | Red de Aztec lenta | Solo diseño | `StatusBoard`. |
+| 298 | Navegación privada detectada | Función nueva | No se detecta la navegación privada. |
+
+## Orden recomendado
+
+1. **Solo diseño** primero, por áreas y sobre los mismos harness que ya se usan (`components/chat/e2e`), con su captura y su test, como las 40 integradas.
+2. **Falta una parte**: cada una es una tarea pequeña con su test.
+3. **Función nueva** solo con su diseño de datos y API aprobado; muchas tocan privacidad (denuncias, contactos en común, exportar un chat) y deben pasar por PROTOCOLO_MAESTRO §8.
+4. Las **decisiones** no se integran hasta que Stefan decida.
+5. La wallet y el ID card siguen protegidos.
+
+## Cómo se ha verificado
+
+- Estado y destinos: `docs/design/INTEGRATION_MAP.md` en `main` (4d607f2). Se comprobó que existe cada ruta del mapa.
+- Funciones: búsqueda en `app`, `components` y `lib` de cada función que pinta un diseño, revisando a mano los casos dudosos (por ejemplo, el «mosaico» es la prueba humana G8 y no solo el avatar).
+- Afirmaciones: las 173 explicaciones de los tableros pendientes, contrastadas una a una con el código. Se corrigieron 20.
+- Lienzo regenerado y verificado con `docs/design/canvas/verify/run.py`: 0 hallazgos sin explicar.
+- No verificado: que las 40 integradas se vean bien en producción (no hay capturas en el repositorio) ni nada que dependa del servidor desplegado.

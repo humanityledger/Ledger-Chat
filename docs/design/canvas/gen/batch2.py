@@ -28,7 +28,7 @@ page('ArchivoGrande.dc.html', 'Archivo grande reanudable', f'''<div class="scr">
       <div style="margin-top: 12px; display: flex; gap: 8px"><button type="button" class="bs" style="flex: 1">Descargar</button><button type="button" class="bs" style="flex: 1">Solo con wifi</button></div>
     </div>
     <div style="flex: 1"></div>
-    <div class="note">{svg(P['lock'], '#475061', 16, '2')}<span>Cada parte se cifra en tu teléfono antes de salir. El almacenamiento solo guarda partes cifradas. Hasta [TAMAÑO MÁXIMO] por archivo.</span></div>
+    <div class="note">{svg(P['lock'], '#475061', 16, '2')}<span>Cada parte se cifra en tu teléfono antes de salir. El almacenamiento solo guarda partes cifradas. Hasta 32 GB por archivo, en partes de 16 MB.</span></div>
   </div>
   {COMPOSER}
 </div>''')
@@ -60,7 +60,7 @@ page('ArchivosChat.dc.html', 'Archivos y enlaces del chat', f'''<div class="scr"
     </sc-if>
     <sc-if value="{{{{isLinks}}}}" hint-placeholder-val="{{{{false}}}}">
       <div class="card">{lrow('catastro.gob.es', 'Pablo · 10 dic')}{lrow('ledgerchat.org/docs', 'Tú · 6 dic')}</div>
-      <div class="note">{svg(P['shield'], '#475061', 16, '2')}<span>Las vistas previas de enlaces están desactivadas: cargarlas daría tu IP a esas webs.</span></div>
+      <div class="note">{svg(P['shield'], '#475061', 16, '2')}<span>Las vistas previas las pide nuestro servidor, así esas webs no ven tu IP.</span></div>
     </sc-if>
     <div style="flex: 1"></div>
     <div class="note">{svg(P['lock'], '#475061', 16, '2')}<span style="flex: 1">Guardado cifrado en este dispositivo · 1,7 GB</span><a href="#" class="lk" style="flex: none; min-height: 32px; padding: 0 6px; margin: -6px -6px -6px 0">Liberar</a></div>

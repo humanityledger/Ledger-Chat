@@ -20,7 +20,7 @@ screen('HistoriasLista.dc.html', 'Historias en la lista de chats', f'<header cla
       <div style="display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none">{story_item('LR', 'Tu historia', add=True)}{story_item('SR', 'Sara')}{story_item('MV', 'Marc')}{story_item('BM', 'Builders')}{story_item('IA', 'Irene', seen=True)}</div>
     </div>
     {card(chat_row('SR', 'Sara Ruiz', 'Te paso el borrador esta noche', '21:40', 2) + chat_row('EA', 'Estudio Arce', 'Nuria: planos-finales.zip', '20:12') + chat_row('BM', 'Builders Madrid', 'Lena: ¿alguien va al hackathon?', '20:51', 24) + chat_row('MV', 'Marc Vidal', 'Perfecto, nos vemos', 'Ayer'))}
-    {note('lock', 'Las historias se cifran igual que los mensajes y desaparecen a las 24 horas.')}''')
+    {note('lock', 'Las historias se guardan en nuestro servidor y no van cifradas de extremo a extremo. Desaparecen a las 24 horas.')}''')
 
 # 25 Visor de historia
 screen('HistoriaVisor.dc.html', 'Visor de historia', '', f'''
@@ -65,7 +65,7 @@ screen('HistoriaVistas.dc.html', 'Vistas de tu historia', header('Tu historia', 
     <div class="card pad" style="display: flex; gap: 14px; align-items: center"><div style="width: 64px; height: 96px; flex: none; border-radius: 10px; background: #3d424b; display: flex; align-items: center; justify-content: center; padding: 6px; box-sizing: border-box"><span aria-hidden="true" style="display: flex; flex-direction: column; gap: 4px; width: 100%"><span style="height: 4px; border-radius: 2px; background: rgba(255,255,255,0.7)"></span><span style="height: 4px; width: 70%; border-radius: 2px; background: rgba(255,255,255,0.7)"></span></span></div><div class="mx"><p class="t1s">«Domingo de lectura»</p><p class="t2">Vista por 14 personas</p><p class="t2" style="margin-top: 2px">Solo tú ves esta lista.</p></div></div>
     {sec('Vistas · 14')}
     {card(row(av('SR'), 'Sara Ruiz', 'Hace 12 min', right=svg(P['heart'], '#b42318', 18, '2', 'Le ha gustado'), href=None) + row(av('MV'), 'Marc Vidal', 'Hace 40 min', right='', href=None) + row(av('IA'), 'Irene Alonso', 'Hace 1 h', right='', href=None) + row(None, 'Ver las 11 restantes', href='#'))}
-    {note('eye', 'Si alguien tiene desactivadas las confirmaciones de lectura, no aparece en la lista.')}''',
+    {note('eye', 'Solo tú ves quién ha visto tu historia.')}''',
        f'<div class="bar" style="display: flex; gap: 8px"><button type="button" class="bs" style="flex: 1; height: 48px">Guardar</button><button type="button" class="bs bd" style="flex: 1; height: 48px">Borrar historia</button></div>')
 
 # 29 Respuesta a una historia en el chat

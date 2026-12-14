@@ -124,7 +124,7 @@ page('Relay.dc.html', 'Ledger Relay propio', f'''<div class="scr">
     <p class="sec">Añadir el tuyo</p>
     <div class="card pad" style="display: flex; flex-direction: column; gap: 12px">
       <div><label for="url" class="lab">Dirección</label><input id="url" class="fld" placeholder="relay.tudominio.org"></div>
-      <div><label for="fp" class="lab">Huella</label><input id="fp" class="fld" placeholder="La muestra tu relay al arrancar"><p class="t3" style="margin-top: 6px">Con la huella, la app comprueba que habla con tu relay y no con otro.</p></div>
+      <div><label for="fp" class="lab">Huella</label><input id="fp" class="fld" placeholder="La muestra tu relay al arrancar"><p class="t3" style="margin-top: 6px">[FUNCIÓN PROPUESTA] Con la huella, la app comprobaría que habla con tu relay y no con otro.</p></div>
     </div>
     <div style="flex: 1"></div>
     <p class="help" style="margin: 0"><a href="#" style="font-weight: 600">Cómo montar un Ledger Relay</a></p>

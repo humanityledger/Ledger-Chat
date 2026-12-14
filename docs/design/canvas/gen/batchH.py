@@ -29,7 +29,7 @@ page('Mosaico.dc.html', 'Prueba humana del mosaico', f'''<div class="scr">
     <div role="group" aria-label="Mosaico de 100 cuadrados" style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px">
       <sc-for list="{{{{cells}}}}" as="c" hint-placeholder-count="100"><button type="button" aria-label="{{{{c.label}}}}" aria-pressed="{{{{c.on}}}}" onClick="{{{{c.tap}}}}" style="aspect-ratio: 1 / 1; border: {{{{c.ring}}}}; border-radius: 6px; background: {{{{c.bg}}}}; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center"><span style="width: 45%; height: 45%; border-radius: {{{{c.shape}}}}; background: {{{{c.fg}}}}"></span></button></sc-for>
     </div>
-    {note('lock', 'La prueba se resuelve en tu teléfono. Solo se envía una prueba de que la has superado, no tus toques.')}
+    {note('lock', 'Tu teléfono envía el recorrido del dedo para que nuestro servidor lo compruebe. No usamos servicios externos y no lo guardamos.')}
   </div>
   <div class="bar"><button type="button" class="bp" aria-disabled="{{{{ctaDisabled}}}}" style="opacity: {{{{ctaOpacity}}}}">Continuar</button><button type="button" class="bt" style="width: 100%; margin-top: 4px" onClick="{{{{reset}}}}">Otro mosaico</button></div>
 </div>''', script='''  constructor(p) { super(p); this.state = { on: {} }; }
@@ -62,7 +62,7 @@ page('Mosaico.dc.html', 'Prueba humana del mosaico', f'''<div class="scr">
 web('BetaAcceso.dc.html', 'Acceso a la beta', f'''
   <div class="card" style="padding: 32px; display: flex; flex-direction: column; gap: 16px">
     <h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 600">Ledger Chat está en beta cerrada</h1>
-    <p class="t2" style="font-size: 15px; line-height: 22px">Los mensajes están abiertos a quien entre con una wallet de Ethereum. Los pagos son solo para personas invitadas, con límites, hasta el [FECHA DE FIN DE LA BETA].</p>
+    <p class="t2" style="font-size: 15px; line-height: 22px">Hasta el 31 de diciembre de 2026 también se puede entrar con una wallet de Ethereum, sin la marca de persona verificada. Los pagos son solo para personas invitadas, con límites, hasta el [FECHA DE FIN DE LA BETA].</p>
     {card(row(None, 'Mensajes y llamadas', right=status('ok', 'Abierto'), href=None) + row(None, 'Comunidades', right=status('ok', 'Abierto'), href=None) + row(None, 'Pagos privados', right=status('warn', 'Con invitación'), href=None))}
     <div><label for="code" class="lab">Código de invitación</label><input id="code" class="fld" placeholder="Pégalo aquí"></div>
     <button type="button" class="bp">Entrar en la beta de pagos</button>
@@ -152,7 +152,7 @@ desktop('EscritorioLista.dc.html', 'Lista de chats en escritorio', rail() + f'''
     <div style="display: flex; flex-direction: column; gap: 2px">{dlist_rows()}</div>
   </section>
   <main style="flex: 999 1 480px; display: flex; align-items: center; justify-content: center; padding: 48px">
-    <div style="max-width: 420px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px">{LOGO.replace('width="32" height="32"', 'width="64" height="64"')}<p class="ttl" style="margin-top: 8px">Elige un chat</p><p class="t2" style="font-size: 15px; line-height: 22px">Tus mensajes se descifran en este ordenador. Atajos: Ctrl + K para buscar, Ctrl + N para un chat nuevo.</p><a href="Atajos.dc.html" class="lk" style="font-size: 14px">Ver todos los atajos</a></div>
+    <div style="max-width: 420px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px">{LOGO.replace('width="32" height="32"', 'width="64" height="64"')}<p class="ttl" style="margin-top: 8px">Elige un chat</p><p class="t2" style="font-size: 15px; line-height: 22px">Tus mensajes se descifran en este ordenador. Atajos: Ctrl + K para buscar, Ctrl + / para ver todos.</p><a href="Atajos.dc.html" class="lk" style="font-size: 14px">Ver todos los atajos</a></div>
   </main>''')
 
 # Filtros
