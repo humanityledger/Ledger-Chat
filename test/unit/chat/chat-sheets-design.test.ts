@@ -87,8 +87,9 @@ describe('076 delete for everyone asks first', () => {
   const v2 = read('components/terminal/LedgerChatV2.tsx');
   it('the menu item only opens the question; the revoke runs on confirm', () => {
     expect(v2).toContain('if (contextMenu?.id) { setConfirmRevokeId(contextMenu.id); setContextMenu(null); }');
-    const dlg = v2.slice(v2.indexOf('<ConfirmDialog'), v2.indexOf('<ConfirmDialog') + 1200);
-    expect(dlg).toContain('executeSend(`__REVOKE__${id}`);');
+    const at = v2.indexOf('open={!!confirmRevokeId}');
+    expect(at).toBeGreaterThan(0);
+    expect(v2.slice(at, at + 1200)).toContain('executeSend(`__REVOKE__${id}`);');
     expect(v2.match(/executeSend\(`__REVOKE__\$\{contextMenu\.id\}`\)/g)).toBeNull();
   });
   it('the dialog starts on Cancel and closes with Escape', () => {
