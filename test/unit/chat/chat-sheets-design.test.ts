@@ -190,3 +190,15 @@ describe('111 leave group and delete chat ask first', () => {
     expect(dlg).toContain('if (g?.leave) await (g as any).leave();');
   });
 });
+
+describe('089 scheduled messages', () => {
+  const v2 = read('components/terminal/LedgerChatV2.tsx');
+  it('the composer links to every scheduled message; the time is translated', () => {
+    expect(v2).toContain('{tr("See all {count}", { count: mine.length })}');
+    expect(v2).not.toContain('{tr(describeSendTime(m.sendAt))}');
+    expect(v2).toContain('items={scheduledForPeer(scheduledList, activePeer)}');
+  });
+  it('the note matches lib/chat/scheduled: sent from this device', () => {
+    expect(read('components/chat/ScheduledMessagesSheet.tsx')).toContain('They are sent from this device at that time, not from a server.');
+  });
+});

@@ -6,6 +6,8 @@ import { ConversationHeader } from '@/components/chat/conversation/ConversationH
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 import { ReportMessageSheet } from '@/components/chat/ReportMessageSheet';
 import { ForwardSheet } from '@/components/chat/ForwardSheet';
+import { ScheduledMessagesSheet } from '@/components/chat/ScheduledMessagesSheet';
+import { whenLabel } from '@/components/chat/ScheduleMessageSheet';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
 import { BUSY_HEARTBEAT_MS, BUSY_TTL_MS, CALL_TABS_CHANNEL, busyElsewhere, fromCalledPeer, isAnswerDial, readCallTabsMessage, ringMayPlay, stopsRingHere } from '@/lib/calls/ring-guard';
 import { CallsIcon, ChatsIcon, CommunitiesIcon, ContactsIcon, PaymentsIcon, SettingsIcon, StatusIcon } from '@/components/chat/icons/LedgerIcons';
@@ -758,6 +760,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // Blocking from contact info asks first (design 194).
   const [confirmBlockPeer, setConfirmBlockPeer] = useState<string | null>(null);
   // Delete chat and Leave group from the list ask first (design 111).
+  // Every message scheduled in this chat (design 089).
+  const [showScheduledList, setShowScheduledList] = useState(false);
   const [listConfirm, setListConfirm] = useState<{ kind: 'delete' | 'leave'; peer: string } | null>(null);
   const [savedMessages, setSavedMessages] = useState<{ id: string; content: string; savedAt: number }[]>([]);
   const [showSavedModal, setShowSavedModal] = useState(false);
@@ -9544,13 +9548,17 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                       <div key={m.id} className="flex items-center justify-between gap-2 min-h-9">
                         <span className="flex items-center gap-2 min-w-0 text-[13.5px] text-[#15171c]">
                           <CalendarClock size={15} strokeWidth={1.9} className="text-[#475061] shrink-0" aria-hidden="true" />
-                          <span className="shrink-0 font-medium">{tr(describeSendTime(m.sendAt))}</span>
+                          <span className="shrink-0 font-medium">{(() => { const w = whenLabel(m.sendAt, tr); return w.charAt(0).toUpperCase() + w.slice(1); })()}</span>
                           <span className="truncate text-[#5b606b]">{formatMessagePreview(m.content)}</span>
                         </span>
                         <button type="button" onClick={() => removeScheduled(address, m.id)} className="icon-btn px-3 h-8 rounded-full text-[13px] font-medium text-[#475061] hover:bg-[#eff1f4] shrink-0" aria-label={tr("Cancel the message scheduled for {describeSendTime}", { describeSendTime: describeSendTime(m.sendAt) })}>{tr("Cancel")}</button>
                       </div>
                     ))}
-                    {mine.length > 3 && <p className="text-[12.5px] text-[#5b606b] pb-1.5">{tr("And {value} more", { value: mine.length - 3 })}</p>}
+                    {mine.length > 3 && (
+                      <button type="button" onClick={() => setShowScheduledList(true)} className="self-start min-h-[36px] text-[13px] font-semibold text-[#15171c] underline underline-offset-2 decoration-[#d0d4db]">
+                        {tr("See all {count}", { count: mine.length })}
+                      </button>
+                    )}
                   </div>
                 );
               })()}
@@ -10792,6 +10800,14 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
            void reportMessage(r.id, r.content, reason, reported);
            if (alsoBlock && reported) blockPeer(reported);
          }}
+       />
+
+       <ScheduledMessagesSheet
+         open={showScheduledList && !!activePeer}
+         items={scheduledForPeer(scheduledList, activePeer)}
+         preview={formatMessagePreview}
+         onCancel={(id) => { if (address) removeScheduled(address, id); toast.success(tr("Scheduled message cancelled")); }}
+         onClose={() => setShowScheduledList(false)}
        />
 
        <ConfirmDialog

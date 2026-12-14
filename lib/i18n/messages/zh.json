@@ -6264,5 +6264,10 @@
  "Leave {name}?": "要退出 {name} 吗？",
  "Delete this chat?": "要删除这个聊天吗？",
  "You stop receiving its messages. To come back, someone who can add members has to add you again.": "你将不再收到该群的消息。要回来，需要有添加成员权限的人再次把你加进来。",
- "The chat and its messages are removed from your devices. The other person keeps their copy. If they write again, the chat comes back.": "聊天及其消息会从你的设备上移除。对方仍保留自己的副本。如果对方再次发消息，聊天会重新出现。"
+ "The chat and its messages are removed from your devices. The other person keeps their copy. If they write again, the chat comes back.": "聊天及其消息会从你的设备上移除。对方仍保留自己的副本。如果对方再次发消息，聊天会重新出现。",
+ "In this chat": "在此聊天中",
+ "Nothing scheduled in this chat.": "此聊天中没有定时消息。",
+ "Cancel the message for {when}": "取消{when}的消息",
+ "They are sent from this device at that time, not from a server. If Ledger Chat is closed then, they go the next time you open it.": "它们会在那个时间从此设备发送，而不是从服务器。如果届时 Ledger Chat 未打开，会在你下次打开时发送。",
+ "See all {count}": "查看全部 {count} 条"
 }

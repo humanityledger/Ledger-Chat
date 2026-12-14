@@ -6264,5 +6264,10 @@
  "Leave {name}?": "¿Salir de {name}?",
  "Delete this chat?": "¿Eliminar este chat?",
  "You stop receiving its messages. To come back, someone who can add members has to add you again.": "Dejas de recibir sus mensajes. Para volver, alguien que pueda añadir miembros tiene que añadirte otra vez.",
- "The chat and its messages are removed from your devices. The other person keeps their copy. If they write again, the chat comes back.": "El chat y sus mensajes se quitan de tus dispositivos. La otra persona conserva su copia. Si vuelve a escribir, el chat vuelve."
+ "The chat and its messages are removed from your devices. The other person keeps their copy. If they write again, the chat comes back.": "El chat y sus mensajes se quitan de tus dispositivos. La otra persona conserva su copia. Si vuelve a escribir, el chat vuelve.",
+ "In this chat": "En este chat",
+ "Nothing scheduled in this chat.": "No hay nada programado en este chat.",
+ "Cancel the message for {when}": "Cancelar el mensaje de {when}",
+ "They are sent from this device at that time, not from a server. If Ledger Chat is closed then, they go the next time you open it.": "Se envían desde este dispositivo a esa hora, no desde un servidor. Si Ledger Chat está cerrado entonces, salen la próxima vez que lo abras.",
+ "See all {count}": "Ver los {count}"
 }
