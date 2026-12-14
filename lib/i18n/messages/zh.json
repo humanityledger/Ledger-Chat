@@ -6454,5 +6454,10 @@
  "On a computer. Shift+Enter makes a new line.": "在电脑上。Shift + Enter 换行。",
  "For support": "供支持人员查看",
  "This report has no messages, contacts or addresses. You can read all of it before you send it.": "此报告不包含消息、联系人或地址。发送前你可以完整阅读。",
- "{value} {unit} used on this device": "此设备已使用 {value} {unit}"
+ "{value} {unit} used on this device": "此设备已使用 {value} {unit}",
+ "Aztec is in alpha": "Aztec 处于 Alpha 阶段",
+ "It can have serious bugs.": "可能存在严重缺陷。",
+ "No external audit yet": "尚无外部审计",
+ "Public fee": "公开手续费",
+ "Use amounts you can afford to lose while the beta lasts.": "测试期间，请只使用你能承受损失的金额。"
 }

@@ -6454,5 +6454,10 @@
  "On a computer. Shift+Enter makes a new line.": "En el ordenador. Mayús + Intro hace un salto de línea.",
  "For support": "Para soporte",
  "This report has no messages, contacts or addresses. You can read all of it before you send it.": "Este informe no incluye mensajes, contactos ni direcciones. Puedes leerlo entero antes de enviarlo.",
- "{value} {unit} used on this device": "{value} {unit} usados en este dispositivo"
+ "{value} {unit} used on this device": "{value} {unit} usados en este dispositivo",
+ "Aztec is in alpha": "Aztec está en fase alfa",
+ "It can have serious bugs.": "Puede tener fallos graves.",
+ "No external audit yet": "Sin auditoría externa todavía",
+ "Public fee": "Comisión pública",
+ "Use amounts you can afford to lose while the beta lasts.": "Usa importes que puedas permitirte perder mientras dure la beta."
 }

@@ -6454,5 +6454,10 @@
  "On a computer. Shift+Enter makes a new line.": "На компьютере. Shift + Enter — новая строка.",
  "For support": "Для поддержки",
  "This report has no messages, contacts or addresses. You can read all of it before you send it.": "В этом отчёте нет сообщений, контактов и адресов. Перед отправкой его можно прочитать целиком.",
- "{value} {unit} used on this device": "На этом устройстве занято {value} {unit}"
+ "{value} {unit} used on this device": "На этом устройстве занято {value} {unit}",
+ "Aztec is in alpha": "Aztec в альфа-версии",
+ "It can have serious bugs.": "Возможны серьёзные ошибки.",
+ "No external audit yet": "Внешнего аудита пока нет",
+ "Public fee": "Публичная комиссия",
+ "Use amounts you can afford to lose while the beta lasts.": "Пока идёт бета-тест, используйте суммы, потерю которых вы можете себе позволить."
 }

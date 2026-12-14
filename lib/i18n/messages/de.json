@@ -6454,5 +6454,10 @@
  "On a computer. Shift+Enter makes a new line.": "Am Computer. Umschalt + Eingabe beginnt eine neue Zeile.",
  "For support": "Für den Support",
  "This report has no messages, contacts or addresses. You can read all of it before you send it.": "Dieser Bericht enthält keine Nachrichten, Kontakte oder Adressen. Du kannst ihn vollständig lesen, bevor du ihn sendest.",
- "{value} {unit} used on this device": "{value} {unit} auf diesem Gerät belegt"
+ "{value} {unit} used on this device": "{value} {unit} auf diesem Gerät belegt",
+ "Aztec is in alpha": "Aztec ist in der Alpha-Phase",
+ "It can have serious bugs.": "Es kann schwere Fehler haben.",
+ "No external audit yet": "Noch kein externes Audit",
+ "Public fee": "Öffentliche Gebühr",
+ "Use amounts you can afford to lose while the beta lasts.": "Verwende während der Beta nur Beträge, deren Verlust du verkraften kannst."
 }
