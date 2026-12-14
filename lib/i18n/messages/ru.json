@@ -6473,5 +6473,21 @@
  "What is removed": "Что удаляется",
  "Your message database, private wallet, contacts and settings are kept. Ledger Chat reloads when it finishes.": "База сообщений, приватный кошелёк, контакты и настройки сохраняются. По завершении Ledger Chat перезагрузится.",
  "Clear": "Очистить",
- "Only the copies kept in this browser are removed. Your messages are not touched.": "Удаляются только копии в этом браузере. Ваши сообщения не затрагиваются."
+ "Only the copies kept in this browser are removed. Your messages are not touched.": "Удаляются только копии в этом браузере. Ваши сообщения не затрагиваются.",
+ "Receives alerts": "Получает уведомления",
+ "Alerts arrive even when Ledger Chat is closed.": "Уведомления приходят, даже когда Ledger Chat закрыт.",
+ "Turn them on to get alerts while Ledger Chat is closed.": "Включите, чтобы получать уведомления, когда Ledger Chat закрыт.",
+ "Turn on": "Включить",
+ "This browser shows alerts only while Ledger Chat is open.": "Этот браузер показывает уведомления, только пока Ledger Chat открыт.",
+ "Allow": "Разрешить",
+ "While open": "Пока открыт",
+ "Not supported": "Не поддерживается",
+ "On iPhone and iPad, alerts arrive with Ledger Chat closed only after you add it to the Home Screen.": "На iPhone и iPad уведомления при закрытом Ledger Chat приходят, только если добавить его на экран «Домой».",
+ "What the alert shows": "Что видно в уведомлении",
+ "With Ledger Chat closed, the text passes through our server and your browser's push service to reach this device.": "Когда Ledger Chat закрыт, текст проходит через наш сервер и push-сервис вашего браузера, чтобы попасть на это устройство.",
+ "The alert says only “New message”: not who wrote it or what.": "Уведомление сообщает только «Новое сообщение»: ни кто написал, ни что.",
+ "The text of the message": "Текст сообщения",
+ "Are we still on for Thursday?": "В четверг всё в силе?",
+ "Only “New message”": "Только «Новое сообщение»",
+ "More settings": "Другие настройки"
 }

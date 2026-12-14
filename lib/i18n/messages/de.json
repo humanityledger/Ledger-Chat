@@ -6473,5 +6473,21 @@
  "What is removed": "Was entfernt wird",
  "Your message database, private wallet, contacts and settings are kept. Ledger Chat reloads when it finishes.": "Nachrichtendatenbank, private Wallet, Kontakte und Einstellungen bleiben erhalten. Ledger Chat lädt danach neu.",
  "Clear": "Leeren",
- "Only the copies kept in this browser are removed. Your messages are not touched.": "Nur die in diesem Browser gespeicherten Kopien werden entfernt. Deine Nachrichten bleiben unberührt."
+ "Only the copies kept in this browser are removed. Your messages are not touched.": "Nur die in diesem Browser gespeicherten Kopien werden entfernt. Deine Nachrichten bleiben unberührt.",
+ "Receives alerts": "Erhält Mitteilungen",
+ "Alerts arrive even when Ledger Chat is closed.": "Mitteilungen kommen auch an, wenn Ledger Chat geschlossen ist.",
+ "Turn them on to get alerts while Ledger Chat is closed.": "Schalte sie ein, um Mitteilungen bei geschlossenem Ledger Chat zu erhalten.",
+ "Turn on": "Einschalten",
+ "This browser shows alerts only while Ledger Chat is open.": "Dieser Browser zeigt Mitteilungen nur, solange Ledger Chat geöffnet ist.",
+ "Allow": "Erlauben",
+ "While open": "Solange geöffnet",
+ "Not supported": "Nicht unterstützt",
+ "On iPhone and iPad, alerts arrive with Ledger Chat closed only after you add it to the Home Screen.": "Auf iPhone und iPad kommen Mitteilungen bei geschlossenem Ledger Chat nur an, wenn du es zum Home-Bildschirm hinzufügst.",
+ "What the alert shows": "Was die Mitteilung zeigt",
+ "With Ledger Chat closed, the text passes through our server and your browser's push service to reach this device.": "Bei geschlossenem Ledger Chat läuft der Text über unseren Server und den Push-Dienst deines Browsers, um dieses Gerät zu erreichen.",
+ "The alert says only “New message”: not who wrote it or what.": "Die Mitteilung sagt nur „Neue Nachricht“: nicht, wer geschrieben hat oder was.",
+ "The text of the message": "Den Text der Nachricht",
+ "Are we still on for Thursday?": "Bleibt es bei Donnerstag?",
+ "Only “New message”": "Nur „Neue Nachricht“",
+ "More settings": "Weitere Einstellungen"
 }

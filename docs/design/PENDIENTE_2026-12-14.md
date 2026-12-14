@@ -314,7 +314,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 205 | Chats y mensajes temporales | Solo diseño | Mensajes temporales. |
 | 206 | Bloqueados | Solo diseño | Bloqueados. |
 | 207 | Privacidad granular | Decisión | Ajustes de privacidad existen; falta decidir y publicar el [PLAZO] de conservación de la IP. |
-| 208 | Notificaciones | Solo diseño | `app/settings/notifications`. |
+| 208 | Notificaciones | **Integrado** (ola 24) | Ajustes › Notificaciones con la estructura del tablero: este dispositivo con icono y palabra y su única acción (`lib/push/pushStatus.ts`), «Qué se ve en el aviso» como grupo de radio sobre `hide_notification_content`, y los interruptores. La página `app/settings/notifications` (ajustes que no se guardaban y una promesa falsa de cifrado) redirige a Ajustes. Corregido de paso: el aviso push enviaba el texto del mensaje a nuestro servidor aunque las vistas previas estuvieran desactivadas (`pushRelayText`). Omitido (no existe): prueba de aviso, hora del último aviso, «solo el nombre», horas de silencio, excepciones (217). `test/unit/settings/notifications-board-208.test.ts`, `test/unit/privacy/push-relay-text.test.ts`. |
 | 209 | Ledger Relay propio | Solo diseño | Relay propio. Texto de la huella marcado como [FUNCIÓN PROPUESTA]: no se ha encontrado comprobación por huella. |
 | 210 | Ajustes en escritorio | Solo diseño | `LedgerSettingsFull` en escritorio. |
 | 211 | Diagnóstico de mensajería | Solo diseño | `MessagingStatusPanel`. |
@@ -363,7 +363,7 @@ Nada pendiente (protegidas o integradas).
 | 287 | Aviso de actualización | Solo diseño | Aviso de versión nueva en `public/sw.js` («New version deployed»). El mapa apuntaba a `LedgerUpdatesTab`, que son las Historias. |
 | 288 | Artículo de ayuda | Función nueva | No hay artículos de ayuda dentro de la app. |
 | 289 | Problema enviado | Función nueva | Depende de 282. |
-| 290 | Notificación del sistema: mensaje | Solo diseño | Notificaciones push en `public/sw.js`. El mapa decía «nueva». |
+| 290 | Notificación del sistema: mensaje | Solo diseño | Notificaciones push en `public/sw.js`. El mapa decía «nueva». Ola 24: el push ya no lleva el texto si las vistas previas están desactivadas, ni sale con No molestar, chat silenciado o avisos desactivados (`pushRelayText`); falta la pantalla. |
 | 291 | Notificación del sistema: llamada | Falta una parte | Hay avisos de llamada en la app (`components/activities`); falta la notificación del sistema de llamada entrante. |
 | 292 | Aviso dentro de la app | Función nueva | No existe el aviso dentro de la app de un mensaje de otro chat. |
 | 293 | Instalar la app | Solo diseño | `PWAInstallBanner`. El mapa decía «nueva». |

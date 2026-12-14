@@ -270,7 +270,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 205 | Chats y mensajes temporales | Móvil | `AjustesChats.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado (sin «Guardar fotos en la galería» ni «Exportar un chat»: no existen; el 216 es función nueva) |
 | 206 | Bloqueados | Móvil | `AjustesBloqueados.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado (sin «Bloquear a alguien» desde aquí: se bloquea desde la información del chat) |
 | 207 | Privacidad granular | Móvil | `Privacidad.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 208 | Notificaciones | Móvil | `Notificaciones.dc.html` | `app/settings/notifications` | Diseñado |
+| 208 | Notificaciones | Móvil | `Notificaciones.dc.html` | `app/settings/notifications` | Integrado (ola 24, en `components/chat/LedgerSettingsFull.tsx` › Notificaciones; `app/settings/notifications` era una página cuyos ajustes no se guardaban: ahora lleva a Ajustes. Sin prueba de aviso, hora del último aviso, «solo el nombre», horas de silencio ni excepciones: no existen) |
 | 209 | Ledger Relay propio | Móvil | `Relay.dc.html` | `components/chat/settings/NodeChoiceSheet.tsx` | Diseñado |
 | 210 | Ajustes en escritorio | Escritorio | `D210.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 211 | Diagnóstico de mensajería | Móvil | `D211.dc.html` | `components/chat/settings/MessagingStatusPanel.tsx` | Integrado (sin fila de versión: la versión en marcha está en Acerca de, 223) |
