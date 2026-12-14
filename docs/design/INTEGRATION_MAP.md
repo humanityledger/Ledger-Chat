@@ -75,8 +75,8 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 047 | Primer uso: lista vacía | Móvil | `ChatsVacio.dc.html` | `components/chat/list/ChatListChrome.tsx` (ChatListInboxEmpty) | Integrado |
 | 048 | Novedades (registro de cambios de la app; no es la pestaña de Historias, `LedgerUpdatesTab`) | Móvil | `Novedades.dc.html` | nueva | Diseñado |
 | 049 | Escáner universal | Móvil | `Escaner.dc.html` | `components/scan/UniversalScanModal.tsx` | Diseñado |
-| 050 | Escáner: código no reconocido | Móvil | `D050.dc.html` | `components/scan/UniversalScanModal.tsx` | Diseñado |
-| 051 | Permiso de cámara denegado | Móvil | `D051.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
+| 050 | Escáner: código no reconocido | Móvil | `D050.dc.html` | `components/scan/UniversalScanModal.tsx` | Integrado |
+| 051 | Permiso de cámara denegado | Móvil | `D051.dc.html` | `components/scan/UniversalScanModal.tsx` | Integrado |
 | 052 | Carpetas de chats | Móvil | `D052.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
 | 053 | Chats silenciados | Móvil | `D053.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
 | 054 | Nuevo chat | Móvil | `D054.dc.html` | `components/chat/LedgerChatUserSearch.tsx` | Diseñado |

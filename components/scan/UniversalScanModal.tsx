@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { X, Shield, Camera, Upload, Loader2, CheckCircle } from 'lucide-react';
+import { X, Shield, Camera, CameraOff, Upload, Loader2, CheckCircle, ScanLine as ScanIcon } from 'lucide-react';
+import { toast } from 'sonner';
 import jsQR from 'jsqr';
 import { useSecureCamera } from '@/hooks/useSecureCamera';
 import { useSystemAccount } from '@/hooks/useSystemAccount';
@@ -14,6 +15,7 @@ import { completeSessionHandshake, previewLink } from '@/lib/scan/sessionHandsha
 import { useSignMessage, useAccount } from 'wagmi';
 import { useT } from '@/lib/i18n/client';
 import { LinkComputerScanner } from '@/components/link/LinkComputerScanner';
+import { LdButton, LdCard, LdNote } from '@/components/ledger-ds';
 
 const VIEWFINDER_SIZE = 240;
 
@@ -114,6 +116,9 @@ function UniversalScanModalInner({
   const [status, setStatus] = useState<'idle' | 'scanning' | 'pin_required' | 'verifying_pin' | 'success' | 'error'>('idle');
   const [errMsg, setErrMsg] = useState('');
   const [needsWallet, setNeedsWallet] = useState(false);
+  /** Which board the error shows: 050 an unrecognised code (with its content), 051 the camera refused. */
+  const [errKind, setErrKind] = useState<'other' | 'unknown' | 'camera'>('other');
+  const [unknownRaw, setUnknownRaw] = useState('');
   const [successLabel, setSuccessLabel] = useState('Done');
   const [tab, setTab] = useState<'camera' | 'file'>('camera');
   const [fileLoading, setFileLoading] = useState(false);
@@ -210,6 +215,8 @@ function UniversalScanModalInner({
           setErrMsg(
             tr("This code is not supported yet. Try a desktop session QR, wallet address, product label URL, or GS1 Digital Link.")
           );
+          setErrKind('unknown');
+          setUnknownRaw(decodedText);
           setStatus('error');
           hasScannedRef.current = false;
           return;
@@ -343,6 +350,7 @@ function UniversalScanModalInner({
   useEffect(() => {
     if (camError && tab === 'camera') {
       setErrMsg(tr(camError));
+      setErrKind('camera');
       setStatus('error');
     }
   }, [camError, tab]);
@@ -477,7 +485,43 @@ function UniversalScanModalInner({
                   <p className="text-[12px] font-black uppercase tracking-widest text-[#050505]">{successLabel}</p>
                 </div>
               )}
-              {status === 'error' && (
+              {status === 'error' && !needsWallet && errKind !== 'other' && (
+                // Designs 050 and 051 (14 Dec 2026): what happened, what we did not do, and two ways on.
+                <div className="absolute inset-0 flex flex-col bg-[var(--ld-canvas)] z-30 p-5 text-center gap-3 overflow-y-auto" data-testid={errKind === 'unknown' ? 'scan-unknown' : 'scan-camera-denied'}>
+                  <span className={`mx-auto mt-4 w-16 h-16 rounded-full flex items-center justify-center ${errKind === 'unknown' ? 'bg-[#fdf1e8] text-[var(--ld-warn)]' : 'bg-[var(--ld-subtle)] text-[var(--ld-ink)]'}`} aria-hidden="true">
+                    {errKind === 'unknown' ? <ScanIcon size={26} strokeWidth={1.9} /> : <CameraOff size={26} strokeWidth={1.9} />}
+                  </span>
+                  <h2 className="ld-display">{errKind === 'unknown' ? tr("We don't recognise this code") : tr("Ledger Chat can't use the camera")}</h2>
+                  <p className="ld-body" style={{ color: 'var(--ld-text-2)' }}>
+                    {errKind === 'unknown'
+                      ? tr("It is not a Ledger Chat contact, device or session code. We did not open it.")
+                      : errMsg}
+                  </p>
+                  {errKind === 'unknown' ? (
+                    <LdCard padded style={{ textAlign: 'left' }}>
+                      <p className="ld-small">{tr("Code content")}</p>
+                      <p className="ld-body [overflow-wrap:anywhere]" style={{ marginTop: 2 }}>{unknownRaw.length > 300 ? `${unknownRaw.slice(0, 300)}…` : unknownRaw}</p>
+                    </LdCard>
+                  ) : (
+                    <LdNote icon="check">{tr("The image is read on this device and is not stored.")}</LdNote>
+                  )}
+                  <div className="mt-auto flex gap-2 pt-3">
+                    <div style={{ flex: 1 }}>
+                      {errKind === 'unknown' ? (
+                        <LdButton variant="secondary" onClick={() => { void navigator.clipboard?.writeText(unknownRaw).then(() => toast.success(tr("Copied")), () => toast.error(tr("Could not copy"))); }}>{tr("Copy")}</LdButton>
+                      ) : (
+                        <LdButton variant="secondary" onClick={() => { setErrMsg(''); setErrKind('other'); setStatus('idle'); setTab('file'); }}>{tr("Choose an image")}</LdButton>
+                      )}
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <LdButton onClick={() => { hasScannedRef.current = false; firstFrameRef.current = false; setErrMsg(''); setErrKind('other'); setUnknownRaw(''); if (tab === 'file') setStatus('idle'); else initScanner(); }}>
+                        {errKind === 'unknown' ? tr("Scan another") : tr("Try again")}
+                      </LdButton>
+                    </div>
+                  </div>
+                </div>
+              )}
+              {status === 'error' && (needsWallet || errKind === 'other') && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-white z-30 p-6 text-center gap-3">
                   <Shield className="text-red-500 mx-auto" size={28} />
                   <p className="text-[12px] font-black uppercase tracking-widest text-red-600 leading-relaxed">{errMsg}</p>
@@ -521,6 +565,7 @@ function UniversalScanModalInner({
                           hasScannedRef.current = false;
                           firstFrameRef.current = false;
                           setErrMsg('');
+                          setErrKind('other');
                           setNeedsWallet(false);
                           initScanner();
                         }}
