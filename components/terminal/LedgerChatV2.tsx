@@ -36,6 +36,7 @@ import { classifyStreamConversation, isGroupConversation, isXmtpConversationId, 
 import { hasSyncGroupName } from '@/lib/sync/xmtpSyncChannel';
 import { expiredMutes, muteEnd, type MuteChoice } from '@/lib/chat/mute';
 import { MuteSheet } from '@/components/chat/MuteSheet';
+import { PermissionSheet, type PermissionAsk } from '@/components/chat/PermissionSheet';
 import { isCommunityGroup, isLegacyCommunityGroupName } from '@/lib/communities/group-marker';
 import { encodeDraft, inputAfterRemoteDraft } from '@/lib/chat/draft-sync';
 import { syncCommunitiesMlsMembership } from '@/lib/communities/mls';
@@ -1272,6 +1273,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const chatTheme = findChatTheme(chatThemeId);
   const [pinnedPeers, setPinnedPeers] = useState<Set<string>>(new Set());
   const [mutedPeers, setMutedPeers] = useState<Set<string>>(new Set());
+  // Microphone or camera refused by the browser (designs 085 and 174).
+  const [permissionAsk, setPermissionAsk] = useState<PermissionAsk | null>(null);
+  const lastCallAskRef = useRef<{ type: 'audio' | 'video'; peer: string } | null>(null);
 
   // Per-conversation wallpaper: peerAddress.toLowerCase() -> CSS background value
   const [convWallpapers, setConvWallpapers] = useState<Record<string, string>>(() => {
@@ -3757,6 +3761,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // Android WebViews will strip the transient user-activation token.
   const startCall = async (type: 'audio' | 'video', targetPeerOverride?: string) => {
     const targetPeer = targetPeerOverride || activePeer;
+    lastCallAskRef.current = targetPeer ? { type, peer: targetPeer } : null;
     if (!targetPeer) return;
     if (blockedPeersRef.current.has(targetPeer.toLowerCase())) {
       toast.error(tr("You blocked this contact. Unblock to call."));
@@ -3876,7 +3881,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       isCallerRef.current = false;
       const errName = e?.name || '';
       if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
-        toast.error(tr("Microphone or camera access is blocked. Allow it in your browser settings, or open this page in your normal browser instead of an in-app one."), { duration: 6000 });
+        // Design 174: a sheet that says where to allow it, with Try again (and Audio only for video).
+        setPermissionAsk({ kind: 'call', video: type === 'video' });
       } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
         toast.error(tr("No microphone or camera was found"));
       } else if (errName === 'NotReadableError' || errName === 'TrackStartError') {
@@ -4693,7 +4699,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       recordingTimerRef.current = setInterval(() => setRecordingSeconds(s => s + 1), 1000);
     } catch (err) {
       console.warn('[Voice] Microphone access denied or unavailable:', err);
-      toast.error(tr("Microphone access is blocked or unavailable. Check browser settings."));
+      // Design 085: refused by the browser → the sheet that says where to allow it.
+      if ((err as any)?.name === 'NotAllowedError' || (err as any)?.name === 'PermissionDeniedError') setPermissionAsk({ kind: 'voice' });
+      else toast.error(tr("Microphone access is blocked or unavailable. Check browser settings."));
     }
   // [BUG FIX] Added 'address' to dependency array — was causing stale closure where
   // audio messages were sent with null/undefined address after wallet reconnect
@@ -11446,6 +11454,21 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         chatName={muteSheetPeer ? getDisplayName(muteSheetPeer) : ''}
         onMute={muteFor}
         onClose={() => setMuteSheetPeer(null)}
+      />
+
+      <PermissionSheet
+        ask={permissionAsk}
+        onClose={() => setPermissionAsk(null)}
+        onRetry={() => {
+          const a = permissionAsk;
+          setPermissionAsk(null);
+          if (a?.kind === 'voice') void startRecording();
+          else if (lastCallAskRef.current) void startCall(lastCallAskRef.current.type, lastCallAskRef.current.peer);
+        }}
+        onAudioOnly={() => {
+          setPermissionAsk(null);
+          if (lastCallAskRef.current) void startCall('audio', lastCallAskRef.current.peer);
+        }}
       />
 
       {/* Contact Requests Panel */}

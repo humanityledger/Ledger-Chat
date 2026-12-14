@@ -115,7 +115,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 082 | Mensaje que no se pudo descifrar | Móvil | `D082.dc.html` | `components/chat/MessageBubble.tsx` | Integrado |
 | 083 | El contacto cambió de dispositivo | Móvil | `D083.dc.html` | `components/chat/ContactInfoPanel.tsx` | Diseñado |
 | 084 | Adjunto que falló | Móvil | `D084.dc.html` | `components/chat/RemoteAttachmentBubble.tsx` | Diseñado |
-| 085 | Permiso de micrófono denegado | Móvil | `D085.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 085 | Permiso de micrófono denegado | Móvil | `D085.dc.html` | `components/chat/PermissionSheet.tsx` | Integrado |
 | 086 | Cámara para enviar una foto | Móvil | `D086.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
 | 087 | Editar una foto antes de enviar | Móvil | `D087.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
 | 088 | Visor de PDF | Móvil | `D088.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
@@ -224,7 +224,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 171 | Compartir pantalla | Escritorio | `D171.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
 | 172 | Llamada de grupo en escritorio | Escritorio | `D172.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
 | 173 | Sala de espera de una reunión | Escritorio | `D173.dc.html` | `components/chat/MeetingCard.tsx` | Diseñado |
-| 174 | Permisos de cámara y micrófono | Móvil | `D174.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
+| 174 | Permisos de cámara y micrófono | Móvil | `D174.dc.html` | `components/chat/PermissionSheet.tsx` | Integrado |
 | 175 | Llamada en espera | Móvil | `D175.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
 | 176 | Calidad baja | Móvil | `D176.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
 | 177 | Llamada terminada: resumen | Móvil | `D177.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
