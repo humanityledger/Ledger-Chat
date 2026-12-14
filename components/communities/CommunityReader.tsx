@@ -38,6 +38,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { isControlContent, isControlMessage } from '@/lib/xmtp/message-kind';
 import { toast } from 'sonner';
 import { ArrowDown, AtSign, BarChart3, BookOpen, Copy, CornerUpRight, Forward, Images, MessageCircle, Mic, Paperclip, Pin, Search, SmilePlus, Square, Users, Wallet, X } from 'lucide-react';
 import { QUICK_REACTIONS, encodeReaction, encodeReply, encodeUnreact, plainSnippet, searchPosts, tallyReactions, unwrap } from '@/lib/communities/interactions';
@@ -682,13 +683,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
           for await (const m of iterator) {
             if (cancelled || ac.signal.aborted || openGroup.current !== mlsGroup) break;
             if (!m) continue;
-            const tId = String((m as any).contentType?.typeId || '');
-            if (
-              (m as any).kind === 1 ||
-              (m as any).kind === 'membership_change' ||
-              tId === 'group_updated' ||
-              tId === 'group_membership_change'
-            ) continue;
+            if (isControlMessage(m)) continue;
 
             const msgConvId = String((m as any).conversationId || (m as any).groupId || (m as any).conversation?.id || mlsGroup).toLowerCase();
             if (msgConvId !== mlsGroup.toLowerCase()) continue;
@@ -702,7 +697,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                   : typeof (m as any).fallback === 'string'
                     ? (m as any).fallback
                     : '';
-            if (!content || content.includes('initiatedByInboxId') || content.includes('addedInboxes') || content.includes('removedInboxes')) continue;
+            if (!content || isControlContent(content)) continue;
 
             const id = String((m as any).id || '');
             if (!id) continue;
