@@ -1,7 +1,8 @@
 'use client';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { PeerAvatar, SectionLabel, EmptyState, PrimaryButton, SecondaryButton, IconButton, Sheet, shortAddr } from './ui/kit';
+import { PeerAvatar, SectionLabel, EmptyState, PrimaryButton, SecondaryButton, IconButton, Sheet, SearchField, shortAddr } from './ui/kit';
+import { LdRadioGroup, LdSegmented } from '@/components/ledger-ds';
 import { loadStatusMedia, parseStatusMedia, STATUS_VIDEO_MAX_SECONDS, StatusMediaError, uploadStatusMedia } from '@/lib/chat/status-media';
 import { t, useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
@@ -111,13 +112,14 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [picked, setPicked] = useState<Set<string> | null>(null); // null = all contacts
+  const [audienceQuery, setAudienceQuery] = useState('');
   const [viewing, setViewing] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
   const resetComposer = () => {
-    setComposer(false); setDraft(''); setMode('text'); setFile(null); setPreview(null); setPicked(null);
+    setComposer(false); setDraft(''); setMode('text'); setFile(null); setPreview(null); setPicked(null); setAudienceQuery('');
   };
 
   const pickFile = (f: File | undefined) => {
@@ -315,6 +317,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
           isMine
           sendViewReceipts={sendViewReceipts}
           onClose={() => { setViewingMine(false); load(); }}
+          onDelete={(id) => void remove(id)}
         />
       )}
 
@@ -331,19 +334,14 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
         }
       >
         <div className="px-5 pb-4">
-          <div role="tablist" aria-label={t("Status type")} className="flex gap-2 mb-3">
-            {([['text', 'Text'], ['image', 'Photo'], ['video', 'Video']] as const).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={mode === id}
-                onClick={() => { setMode(id); setFile(null); setPreview(null); }}
-                className={`icon-btn h-8 px-3 rounded-full text-[13px] font-medium border transition-colors ${mode === id ? 'bg-[#15171c] lg-ink border-[#15171c] text-white' : 'lg-pill border-transparent text-[#15171c]'}`}
-              >
-                {label}
-              </button>
-            ))}
+          {/* Designs 148 and 152: the kind of story, one segmented control. */}
+          <div className="mb-3">
+            <LdSegmented
+              label={t("Status type")}
+              value={mode}
+              onChange={(id) => { setMode(id); setFile(null); setPreview(null); }}
+              options={[{ value: 'text', label: t("Text") }, { value: 'image', label: t("Photo") }, { value: 'video', label: t("Video") }]}
+            />
           </div>
           {mode !== 'text' ? (
             <>
@@ -376,37 +374,48 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
           <p className="text-[12.5px] text-[#5b606b] text-right tabular-nums mt-1">{draft.length} / {MAX}</p>
           </>)}
 
-          <fieldset className="mt-4">
-            <legend className="text-[13px] font-semibold text-[#15171c] mb-2">{t("Who can see it")}</legend>
-            <label className="flex items-center gap-2 py-1 text-[14px] text-[#15171c]">
-              <input type="radio" name="status-audience" checked={picked === null} onChange={() => setPicked(null)} />
-              {t("All my contacts who saved me")}
-            </label>
-            <label className="flex items-center gap-2 py-1 text-[14px] text-[#15171c]">
-              <input type="radio" name="status-audience" checked={picked !== null} onChange={() => setPicked(new Set())} disabled={contacts.length === 0} />
-              {t("Only some contacts")}
-            </label>
+          {/* Designs 149 and 155: who sees it, and the list you choose, searchable. */}
+          <div className="mt-4 flex flex-col gap-2" data-testid="story-audience">
+            <p className="ld-label">{t("Who can see it")}</p>
+            <LdRadioGroup
+              label={t("Who can see it")}
+              value={picked === null ? 'all' : 'some'}
+              onChange={(v) => { if (v === 'all') setPicked(null); else if (contacts.length > 0) setPicked(prev => prev ?? new Set()); }}
+              options={[
+                { value: 'all', label: t("My contacts"), hint: t("Everyone who saved you as a contact") },
+                { value: 'some', label: t("Only share with…"), hint: picked !== null ? t("{count} chosen", { count: picked.size }) : contacts.length === 0 ? t("You have no contacts yet") : t("A list you choose") },
+              ]}
+            />
             {picked !== null && (
-              <ul className="mt-1 max-h-40 overflow-y-auto rounded-xl border border-[#e4e7ec]">
-                {contacts.map(c => {
-                  const a = c.peerAddress.toLowerCase();
-                  return (
-                    <li key={a}>
-                      <label className="flex items-center gap-2 px-3 py-2 text-[14px] text-[#15171c]">
-                        <input
-                          type="checkbox"
-                          checked={picked.has(a)}
-                          onChange={e => setPicked(prev => { const n = new Set(prev || []); if (e.target.checked) n.add(a); else n.delete(a); return n; })}
-                        />
-                        <span className="truncate">{nameOf(c.peerAddress)}</span><GoldTickFor address={c.peerAddress} size={14} />
-                      </label>
-                    </li>
-                  );
-                })}
-              </ul>
+              <>
+                <SearchField value={audienceQuery} onChange={setAudienceQuery} placeholder={t("Search contacts")} />
+                <ul className="ld-card max-h-56 overflow-y-auto list-none m-0 p-0" aria-label={t("Only share with…")}>
+                  {contacts
+                    .filter(c => { const q = audienceQuery.trim().toLowerCase(); return !q || nameOf(c.peerAddress).toLowerCase().includes(q) || c.peerAddress.toLowerCase().includes(q); })
+                    .map(c => {
+                      const a = c.peerAddress.toLowerCase();
+                      const on = picked.has(a);
+                      return (
+                        <li key={a}>
+                          <button
+                            type="button"
+                            role="checkbox"
+                            aria-checked={on}
+                            className="ld-row"
+                            onClick={() => setPicked(prev => { const n = new Set(prev || []); if (on) n.delete(a); else n.add(a); return n; })}
+                          >
+                            <span className="ld-row__icon"><PeerAvatar address={c.peerAddress} name={nameOf(c.peerAddress)} size={36} /></span>
+                            <span className="ld-row__text"><span className="ld-body flex items-center gap-1 min-w-0" style={{ fontWeight: 500 }}><span className="truncate">{nameOf(c.peerAddress)}</span><GoldTickFor address={c.peerAddress} size={14} /></span></span>
+                            <span className="ld-radio" data-checked={on} aria-hidden="true" />
+                          </button>
+                        </li>
+                      );
+                    })}
+                </ul>
+              </>
             )}
-            <p className="text-[12.5px] text-[#5b606b] mt-1">{t("Only people who saved you as a contact can ever see your status.")}</p>
-          </fieldset>
+            <p className="ld-small">{t("Only people who saved you as a contact can ever see your status.")}</p>
+          </div>
 
           <p className="mt-3 flex items-start gap-2 text-[13.5px] text-[#4a505c] leading-relaxed">
             {t("{0}Status is stored on our server and is not end-to-end encrypted. Photos and videos are encrypted at rest, but the server holds their key.", { 0: <span className="mt-[2px] shrink-0 text-[#5b606b]">{G.info}</span> })}</p>

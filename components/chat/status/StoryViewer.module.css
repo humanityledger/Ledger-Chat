@@ -160,6 +160,16 @@
 .closeDark { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid #e3e5ea; background: #fff; color: #3d424b; cursor: pointer; }
 .empty { padding: 26px 22px 30px; text-align: center; font-size: 14px; color: #6b717d; }
 
+/* Designs 147 and 150 (14 Dec 2026) */
+.replyWrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.footNote { margin: 0; font-size: 12.5px; line-height: 1.4; color: rgba(255, 255, 255, 0.82); text-align: center; }
+.viewersMeta { margin: -4px 22px 6px; font-size: 13px; line-height: 1.45; color: #5b606b; }
+.viewersActions { padding: 8px 22px 18px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #eceef2; }
+.actionRow { display: flex; gap: 8px; }
+.actionRow > * { flex: 1; }
+.btnSecondary { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #e4e7ec; background: #fff; color: #15171c; font-size: 15px; font-weight: 600; cursor: pointer; }
+.btnDanger { color: #b42318; border-color: #f1c9c5; }
+
 @media (prefers-reduced-motion: reduce) {
   .barFill { transition: none !important; }
 }
