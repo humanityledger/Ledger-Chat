@@ -6178,5 +6178,12 @@
  "Share your username or your code so people can write to you, or search for someone.": "Поделитесь именем пользователя или своим кодом, чтобы вам могли написать, или найдите кого-нибудь.",
  "Search for someone": "Найти человека",
  "Show my code": "Показать мой код",
- "{name} is typing": "{name} печатает"
+ "{name} is typing": "{name} печатает",
+ "today at {time}": "сегодня в {time}",
+ "tomorrow at {time}": "завтра в {time}",
+ "{date} at {time}": "{date} в {time}",
+ "Schedule for {when}": "Запланировать на {when}",
+ "When to send": "Когда отправить",
+ "Choose day and time": "Выбрать день и время",
+ "5 seconds": "5 секунд"
 }
