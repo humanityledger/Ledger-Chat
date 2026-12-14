@@ -6296,5 +6296,16 @@
  "This looks like a recovery phrase": "Похоже на фразу восстановления",
  "Whoever has these words controls your money. Nobody legitimate, including Ledger Chat, ever asks for them. Send it only if you are completely sure.": "Тот, у кого эти слова, управляет вашими деньгами. Никто честный, включая Ledger Chat, никогда их не просит. Отправляйте, только если вы полностью уверены.",
  "This looks like a private key": "Похоже на приватный ключ",
- "Whoever has this key controls the wallet. Nobody legitimate, including Ledger Chat, ever asks for it. Send it only if you are completely sure.": "Тот, у кого этот ключ, управляет кошельком. Никто честный, включая Ledger Chat, никогда его не просит. Отправляйте, только если вы полностью уверены."
+ "Whoever has this key controls the wallet. Nobody legitimate, including Ledger Chat, ever asks for it. Send it only if you are completely sure.": "Тот, у кого этот ключ, управляет кошельком. Никто честный, включая Ledger Chat, никогда его не просит. Отправляйте, только если вы полностью уверены.",
+ "1 earlier message": "1 более раннее сообщение",
+ "{count} earlier messages": "Более ранних сообщений: {count}",
+ "1 public community": "1 открытое сообщество",
+ "{count} public communities": "Открытых сообществ: {count}",
+ "1 active status": "1 активный статус",
+ "{count} active statuses": "Активных статусов: {count}",
+ "Exported 1 entry.": "Экспортирована 1 запись.",
+ "Exported {count} entries.": "Экспортировано записей: {count}.",
+ "Wrong PIN. 1 attempt left.": "Неверный PIN. Осталась 1 попытка.",
+ "Wrong PIN. {remaining} attempts left.": "Неверный PIN. Осталось попыток: {remaining}.",
+ "You deleted this message": "Вы удалили это сообщение"
 }

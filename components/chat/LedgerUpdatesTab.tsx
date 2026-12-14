@@ -231,7 +231,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
           <button type="button" onClick={() => (mine.length ? setViewingMine(true) : setComposer(true))} className="flex-1 min-w-0 text-left">
             <span className="flex items-center gap-1 text-[15.5px] font-medium text-[#15171c]">{t("My status")}<GoldTickFor address={myAddress} size={15} /></span>
             <span className="block text-[13.5px] text-[#5b606b]">
-              {mine.length === 0 ? t("Share a text, photo or short video for 24 hours") : t("{length} active {value}", { length: mine.length, value: mine.length === 1 ? 'status' : 'statuses' })}
+              {mine.length === 0 ? t("Share a text, photo or short video for 24 hours") : (mine.length === 1 ? t("1 active status") : t("{count} active statuses", { count: mine.length }))}
             </span>
           </button>
         </div>

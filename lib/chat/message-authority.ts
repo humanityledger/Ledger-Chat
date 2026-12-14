@@ -25,14 +25,15 @@ export function withinEditWindow(target: { sentAtNs?: unknown }, now = Date.now(
   return t !== null && now - t <= EDIT_WINDOW_MS;
 }
 
-type Target = RevocableTarget & { sentAtNs?: unknown };
+type Target = RevocableTarget & { sentAtNs?: unknown; content?: unknown };
 
 /** A deletion for everyone counts only from the message's own author. */
 export function mayRevoke(target: Target | undefined, senderInboxId: string | undefined): boolean {
   return verifyRevoke(target, senderInboxId) === 'honour';
 }
 
-/** An edit counts only from the message's own author, within the edit window. */
+/** An edit counts only from the message's own author, within the edit window, and never on a deleted message (design 077). */
 export function mayEdit(target: Target | undefined, senderInboxId: string | undefined, now = Date.now()): boolean {
+  if (target && target.content === '__REVOKED__') return false;
   return mayRevoke(target, senderInboxId) && !!target && withinEditWindow(target, now);
 }

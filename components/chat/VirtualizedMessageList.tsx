@@ -4,6 +4,19 @@ import { REVEAL_MESSAGE_EVENT } from '@/lib/chat/reveal-message';
 import { renderKey } from '@/lib/chat/optimistic-send';
 import { PeerTypingLottie } from '@/components/chat/ChatLottie';
 import { useT } from '@/lib/i18n/client';
+import { isTombstone } from '@/lib/chat/revoked-tombstone';
+
+/** Design 077: where a message deleted for everyone was. No words, no menu, no reactions. */
+function RevokedLine({ mine }: { mine: boolean }) {
+  const tr = useT();
+  return (
+    <div className={`flex ${mine ? 'justify-end' : 'justify-start'}`} data-testid="revoked-message">
+      <p className="max-w-[80%] px-3.5 py-2 rounded-2xl border border-[#e4e7ec] text-[13px] italic text-[#5b606b] bg-white/60">
+        {mine ? tr("You deleted this message") : tr("This message was deleted")}
+      </p>
+    </div>
+  );
+}
 
 interface VirtualizedMessageListProps {
   messages: any[];
@@ -246,9 +259,9 @@ export const VirtualizedMessageList: React.FC<VirtualizedMessageListProps> = ({
           <button
             type="button"
             onClick={showOlder}
-            className="min-h-[44px] px-4 text-[12px] font-medium text-[#727A88] hover:text-[#15171C] transition-colors duration-150 ease-out"
+            className="min-h-[44px] px-4 text-[13px] font-medium text-[#475061] hover:text-[#15171C] transition-colors duration-150 ease-out"
           >
-            {tr("{hiddenCount} earlier {value}", { hiddenCount, value: hiddenCount === 1 ? 'message' : 'messages' })}
+            {hiddenCount === 1 ? tr("1 earlier message") : tr("{count} earlier messages", { count: hiddenCount })}
           </button>
         </div>
       )}
@@ -259,7 +272,12 @@ export const VirtualizedMessageList: React.FC<VirtualizedMessageListProps> = ({
           <div className="text-xs text-[#5b606b] font-medium">{tr("Loading previous messages…")}</div>
         </div>
       )}
-      {visible.map((msg: any) => (
+      {visible.map((msg: any) => (isTombstone(msg) ? (
+        <RevokedLine
+          key={renderKey(msg)}
+          mine={(msg.senderInboxId && clientInboxIdLower ? String(msg.senderInboxId).toLowerCase() === clientInboxIdLower : String(msg.senderAddress || '').toLowerCase() === myAddressLower)}
+        />
+      ) : (
         <MemoizedMessageRow
           // Stable from the optimistic insert to the confirmed copy (renderKey): never remounts on send.
           key={renderKey(msg)}
@@ -270,7 +288,7 @@ export const VirtualizedMessageList: React.FC<VirtualizedMessageListProps> = ({
           enter={shouldEnter(msg)}
           renderVersion={renderVersion}
         />
-      ))}
+      )))}
 
       {/* Typing indicator inside the scroll flow to avoid compressing list height */}
       {isTyping && (
@@ -283,7 +301,6 @@ export const VirtualizedMessageList: React.FC<VirtualizedMessageListProps> = ({
       {/* Sending micro-status inside the scroll flow */}
       {isSending && (
         <div className="flex self-end items-center gap-1.5 mt-1 mr-2 text-[12px] text-[#5b606b]" role="status">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#727a88]" aria-hidden="true" />
           <span>{tr("Sending")}</span>
         </div>
       )}
