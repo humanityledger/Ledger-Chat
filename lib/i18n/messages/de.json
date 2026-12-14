@@ -6202,5 +6202,7 @@
  "Kind of result": "Art des Ergebnisses",
  "Nothing found for “{query}”.": "Nichts gefunden für „{query}“.",
  "Them": "Die andere Person",
- "The search runs on this device. Nothing you type here leaves it.": "Die Suche läuft auf diesem Gerät. Nichts, was du hier tippst, verlässt es."
+ "The search runs on this device. Nothing you type here leaves it.": "Die Suche läuft auf diesem Gerät. Nichts, was du hier tippst, verlässt es.",
+ "Delete for everyone?": "Für alle löschen?",
+ "The message disappears from the other devices in this chat when they next connect. If someone already read or copied it, that cannot be undone.": "Die Nachricht verschwindet von den anderen Geräten in diesem Chat, sobald sie sich wieder verbinden. Wenn jemand sie schon gelesen oder kopiert hat, lässt sich das nicht rückgängig machen."
 }

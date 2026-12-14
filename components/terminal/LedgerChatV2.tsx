@@ -3,6 +3,7 @@ import { WalletGlyph } from '@/components/chat/WalletGlyph';
 import { ChatListRow, formatRowTime } from '@/components/chat/list/ChatListRow';
 import { ChatListFilters, ChatListFilterEmpty, ChatListInboxEmpty, ChatListLoading, ChatListSection } from '@/components/chat/list/ChatListChrome';
 import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
+import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
 import { BUSY_HEARTBEAT_MS, BUSY_TTL_MS, CALL_TABS_CHANNEL, busyElsewhere, fromCalledPeer, isAnswerDial, readCallTabsMessage, ringMayPlay, stopsRingHere } from '@/lib/calls/ring-guard';
 import { CallsIcon, ChatsIcon, CommunitiesIcon, ContactsIcon, PaymentsIcon, SettingsIcon, StatusIcon } from '@/components/chat/icons/LedgerIcons';
@@ -748,6 +749,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const [threadParentId, setThreadParentId] = useState<string | null>(null);
   
   // Mattermost-grade Saved Messages & Shortcuts
+  // Delete for everyone waits for a yes (design 076).
+  const [confirmRevokeId, setConfirmRevokeId] = useState<string | null>(null);
   const [savedMessages, setSavedMessages] = useState<{ id: string; content: string; savedAt: number }[]>([]);
   const [showSavedModal, setShowSavedModal] = useState(false);
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
@@ -10571,14 +10574,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                  {/* Delete for everyone – sends __REVOKE__, persisted globally */}
                  {mine && (
                    <button role="menuitem" type="button" onClick={() => {
-                     if (contextMenu?.id) {
-                       markRevoked(contextMenu.id);
-                       setMessages(prev => prev.filter(m => m.id !== contextMenu.id));
-                       chatDB.deleteMessages([contextMenu.id]).catch(() => {});
-                       executeSend(`__REVOKE__${contextMenu.id}`);
-                       setContextMenu(null);
-                       toast.success(tr("Message deleted for everyone"));
-                     }
+                     // Cannot be undone, so it asks first (design 076).
+                     if (contextMenu?.id) { setConfirmRevokeId(contextMenu.id); setContextMenu(null); }
                    }} className={`${item} text-[#d93036]`}>
                      <Trash2 size={16} strokeWidth={1.8} /> <span className="flex flex-col"><span>{tr("Delete for everyone")}</span><span className="text-[12px] text-[#8a1f23]">{tr("Removed from all Ledger Chat clients")}</span></span>
                    </button>
@@ -10759,6 +10756,24 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
        ) : null}
 
        {/* Clear chat confirmation */}
+       <ConfirmDialog
+         open={!!confirmRevokeId}
+         title={tr("Delete for everyone?")}
+         text={tr("The message disappears from the other devices in this chat when they next connect. If someone already read or copied it, that cannot be undone.")}
+         confirmLabel={tr("Delete for everyone")}
+         onCancel={() => setConfirmRevokeId(null)}
+         onConfirm={() => {
+           const id = confirmRevokeId;
+           setConfirmRevokeId(null);
+           if (!id) return;
+           markRevoked(id);
+           setMessages(prev => prev.filter(m => m.id !== id));
+           chatDB.deleteMessages([id]).catch(() => {});
+           executeSend(`__REVOKE__${id}`);
+           toast.success(tr("Message deleted for everyone"));
+         }}
+       />
+
        {showClearConfirm && typeof document !== 'undefined' ? createPortal(
          <div className="lg-scrim fixed inset-0 flex items-center justify-center p-6 animate-in fade-in duration-150" style={{ zIndex: 200000 }} onClick={() => setShowClearConfirm(false)}>
            <div role="alertdialog" aria-modal="true" aria-labelledby="clear-title" aria-describedby="clear-text" className="w-full max-w-sm lg-sheet rounded-3xl p-6" onClick={e => e.stopPropagation()}>

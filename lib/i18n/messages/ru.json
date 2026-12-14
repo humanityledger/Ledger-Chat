@@ -6202,5 +6202,7 @@
  "Kind of result": "Тип результата",
  "Nothing found for “{query}”.": "По запросу «{query}» ничего не найдено.",
  "Them": "Собеседник",
- "The search runs on this device. Nothing you type here leaves it.": "Поиск выполняется на этом устройстве. Ничего из того, что вы вводите, не покидает его."
+ "The search runs on this device. Nothing you type here leaves it.": "Поиск выполняется на этом устройстве. Ничего из того, что вы вводите, не покидает его.",
+ "Delete for everyone?": "Удалить у всех?",
+ "The message disappears from the other devices in this chat when they next connect. If someone already read or copied it, that cannot be undone.": "Сообщение исчезнет с остальных устройств в этом чате, когда они снова подключатся. Если кто-то уже прочитал или скопировал его, это не отменить."
 }
