@@ -6169,5 +6169,7 @@
  "Soft": "Sanft",
  "Vivid": "Lebhaft",
  "Scenes": "Szenen",
- "Warm": "Warm"
+ "Warm": "Warm",
+ "{count} contact": "{count} Kontakt",
+ "{count} contacts": "{count} Kontakte"
 }
