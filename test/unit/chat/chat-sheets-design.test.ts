@@ -142,3 +142,13 @@ describe('079 pinned banner and 082 unreadable message', () => {
     expect(b).toContain('data-testid="unreadable-message"');
   });
 });
+
+describe('098 message details', () => {
+  it('shows sent time and the current state, never invented delivery or read times', () => {
+    const v2 = read('components/terminal/LedgerChatV2.tsx');
+    expect(v2).toContain("status: (m as any)?.status,");
+    expect(v2).toContain("msgDetails.status === 'delivered' || msgDetails.status === 'read'");
+    expect(v2).toContain('tr("Read shows only while read receipts are on.")');
+    expect(v2).not.toMatch(/deliveredAt|readAt/);
+  });
+});

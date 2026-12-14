@@ -6225,5 +6225,9 @@
  "Forwarded to {count} chats": "已转发到 {count} 个聊天",
  "Go to the pinned message": "跳转到置顶消息",
  "This message could not be shown": "无法显示这条消息",
- "This device could not read it. You can ask them to send it again.": "此设备无法读取。你可以请对方重新发送。"
+ "This device could not read it. You can ask them to send it again.": "此设备无法读取。你可以请对方重新发送。",
+ "Delivery": "送达",
+ "Delivered": "已送达",
+ "Yes": "是",
+ "Read shows only while read receipts are on.": "只有开启已读回执时才会显示“已读”。"
 }

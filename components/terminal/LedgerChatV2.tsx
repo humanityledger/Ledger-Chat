@@ -10509,7 +10509,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                      sender: m?.senderAddress || (m as any)?.sender || (m as any)?.from || (m as any)?.authorAddress || address || 'Unknown', 
                      sentAt: m?.sentAtNs || m?.sentAt || m?.sent || Date.now(), 
                      conversationId: m?.conversationId || (activePeer ? `dm-${activePeer.toLowerCase()}` : 'Unknown'),
-                     content: lastMessageOf(contextMenu.content)
+                     content: lastMessageOf(contextMenu.content),
+                     status: (m as any)?.status,
+                     mine: !!client?.inboxId && String(m?.senderInboxId || '').toLowerCase() === String(client.inboxId).toLowerCase(),
                    });
                    setContextMenu(null);
                  }} className={item}>
@@ -10626,13 +10628,33 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                  <X size={16} strokeWidth={2} />
                </button>
              </div>
+             {/* Design 098: the message, then where it is. Only what this device knows: the send time
+                 and the latest state, no invented delivery or read times. */}
+             {msgDetails.content ? <div className="ld-card px-4 py-3 mb-3"><p className="ld-body line-clamp-3 break-words">{formatMessagePreview(msgDetails.content)}</p></div> : null}
+             <ul className="ld-card mb-3 [&>li+li]:border-t [&>li+li]:border-[#eceef2]" aria-label={tr("Delivery")}>
+               <li className="flex items-center justify-between px-4 min-h-[48px]">
+                 <span className="ld-body">{tr("Sent")}</span>
+                 <span className="text-[13px] tabular-nums text-[#15171c]">{msgDetails.sentAt ? new Date(Number(msgDetails.sentAt) || msgDetails.sentAt).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : tr("Unknown")}</span>
+               </li>
+               {msgDetails.mine && (
+                 <li className="flex items-center justify-between px-4 min-h-[48px]">
+                   <span className="ld-body">{tr("Delivered")}</span>
+                   {msgDetails.status === 'delivered' || msgDetails.status === 'read'
+                     ? <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0a7a55]"><Check size={14} strokeWidth={2.4} aria-hidden="true" />{tr("Yes")}</span>
+                     : <span className="text-[13px] text-[#5b606b]">{tr("Not yet")}</span>}
+                 </li>
+               )}
+               {msgDetails.mine && (
+                 <li className="flex items-center justify-between px-4 min-h-[48px]">
+                   <span className="ld-body">{tr("Read")}</span>
+                   {msgDetails.status === 'read' && (window as any).__ledger_read_receipts !== false
+                     ? <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0a7a55]"><Check size={14} strokeWidth={2.4} aria-hidden="true" />{tr("Yes")}</span>
+                     : <span className="text-[13px] text-[#5b606b]">{tr("Not yet")}</span>}
+                 </li>
+               )}
+             </ul>
+             {msgDetails.mine && <p className="ld-small mb-4">{tr("Read shows only while read receipts are on.")}</p>}
              <dl className="text-[13.5px] text-[#3b404a] space-y-3">
-               <div className="flex flex-col gap-0.5">
-                 <dt className="text-[12px] font-semibold uppercase tracking-wider text-[#5b606b]">{tr("Sent timestamp")}</dt>
-                 <dd className="font-medium text-[#15171c]">
-                   {msgDetails.sentAt ? new Date(Number(msgDetails.sentAt) || msgDetails.sentAt).toLocaleString() : tr("Unknown")}
-                 </dd>
-               </div>
                <div className="flex flex-col gap-0.5">
                  <dt className="text-[12px] font-semibold uppercase tracking-wider text-[#5b606b]">{tr("From")}</dt>
                  <dd className="font-mono text-[12px] break-all lg-recessed p-2 rounded-xl border border-[#e4e7ec] text-[#15171c]">
