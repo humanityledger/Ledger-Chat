@@ -4186,6 +4186,7 @@
  "You shared your Aztec address": "你分享了你的 Aztec 地址",
  "You type an amount": "你输入金额",
  "You were invited to this private group. Only people with this link can join.": "你被邀请加入此私密群组。只有拥有此链接的人才能加入。",
+ "You were removed from this group. You no longer receive new messages; the earlier ones stay here.": "你已被移出此群组。你不会再收到新消息；之前的消息仍保留在这里。",
  "You will stop seeing the posts of {name}. To come back you need a new invite if it is private.": "你将不再看到 {name} 的帖子。如果它是私密的，回来需要新的邀请。",
  "You're in.": "你已加入。",
  "You're now connected with {nickname}!": "你已与 {nickname} 建立联系！",

@@ -58,6 +58,7 @@ import { every } from '@/lib/perf/clock';
 import { idleStorage } from '@/lib/perf/idle-storage';
 import { contentText } from '@/lib/chat/normalizeContent';
 import { isControlContent, isControlMessage } from '@/lib/xmtp/message-kind';
+import { isGroupActiveFor } from '@/lib/xmtp/groups';
 import { createChatMessageRecord } from '@/lib/chat/messageRecord';
 import { frameBudget } from '@/lib/perf/scheduler';
 import { sendBurnSeconds } from '@/lib/chat/autoDelete';
@@ -1273,6 +1274,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const chatTheme = findChatTheme(chatThemeId);
   const [pinnedPeers, setPinnedPeers] = useState<Set<string>>(new Set());
   const [mutedPeers, setMutedPeers] = useState<Set<string>>(new Set());
+  // Design 112: the open group no longer counts this device as a member (removed by an admin).
+  const [removedFromGroup, setRemovedFromGroup] = useState<string | null>(null);
   // Microphone or camera refused by the browser (designs 085 and 174).
   const [permissionAsk, setPermissionAsk] = useState<PermissionAsk | null>(null);
   const lastCallAskRef = useRef<{ type: 'audio' | 'video'; peer: string } | null>(null);
@@ -1436,6 +1439,16 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     const iv = setInterval(sweep, 60_000);
     return () => clearInterval(iv);
   }, [address, mutedPeers, applyMute]);
+  // Design 112: when a group opens, ask XMTP whether this device is still a member. Only a clear
+  // "no" changes the screen; an unknown answer leaves the composer as it is.
+  useEffect(() => {
+    setRemovedFromGroup(null);
+    const id = activePeer && isXmtpConversationId(activePeer) ? activePeer.toLowerCase() : null;
+    if (!id || !client) return;
+    let alive = true;
+    void isGroupActiveFor(client as any, activePeer as string).then((active) => { if (alive && active === false) setRemovedFromGroup(id); });
+    return () => { alive = false; };
+  }, [activePeer, client]);
   const lastTypingTimeRef = useRef<number>(0);
   const [isLocked, setIsLocked] = useState(false); // Inactivity lock
   const [showSearch, setShowSearch] = useState(false); // search bar toggle
@@ -9733,7 +9746,16 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 <input type="file" ref={cameraRef} className="hidden" accept="image/*,video/*" capture="environment" onChange={handleFileUpload} />
                 {/* Gallery picker — opens photo library on iOS/Android */}
                 <input type="file" ref={galleryRef} className="hidden" accept="image/*,video/*" onChange={handleFileUpload} />
-                <form onSubmit={handleSend} className="flex flex-col w-full relative">
+                {removedFromGroup && activePeer && removedFromGroup === activePeer.toLowerCase() ? (
+                  <div className="flex flex-col gap-2 px-1 pb-1" data-testid="removed-from-group">
+                    <div className="ld-note"><span style={{ flex: 'none', marginTop: 2 }}><Users size={16} aria-hidden="true" /></span><span>{tr("You were removed from this group. You no longer receive new messages; the earlier ones stay here.")}</span></div>
+                    <div className="flex gap-2">
+                      <button type="button" className="ld-btn ld-btn--secondary ld-btn--danger" style={{ flex: 1 }} onClick={() => setListConfirm({ kind: 'delete', peer: activePeer })}>{tr("Delete chat")}</button>
+                      <button type="button" className="ld-btn ld-btn--secondary" style={{ flex: 1 }} onClick={() => toggleArchive(activePeer)}>{tr("Archive")}</button>
+                    </div>
+                  </div>
+                ) : null}
+                <form onSubmit={handleSend} className="flex flex-col w-full relative" style={removedFromGroup && activePeer && removedFromGroup === activePeer.toLowerCase() ? { display: 'none' } : undefined}>
                   {/* ── App Drawer (WhatsApp-style icon grid) ── */}
                   <AnimatePresence>
                   {showAppDrawer && (

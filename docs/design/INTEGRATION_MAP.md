@@ -147,7 +147,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 109 | Permisos del grupo | Móvil | `D109.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
 | 110 | Enlace de invitación del grupo | Móvil | `D110.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
 | 111 | Salir del grupo: confirmación | Móvil | `D111.dc.html` | `components/chat/ui/ConfirmDialog.tsx` (menú de la lista) | Integrado |
-| 112 | Te han quitado del grupo | Móvil | `D112.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
+| 112 | Te han quitado del grupo | Móvil | `D112.dc.html` | `components/terminal/LedgerChatV2.tsx` + `lib/xmtp/groups.ts` (isGroupActiveFor) | Integrado |
 | 113 | Grupo lleno | Móvil | `D113.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
 | 114 | Administradores del grupo | Móvil | `D114.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
 | 115 | Mensajes temporales del grupo | Móvil | `D115.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Integrado (el temporizador es tuyo, para tus mensajes en el grupo: no es del grupo entero) |
