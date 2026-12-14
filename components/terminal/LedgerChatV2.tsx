@@ -9339,7 +9339,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     isLoadingMore={false}
                     onLoadMore={() => {}}
                     isTyping={peerStatus.isTyping || (!!activePeer && typingPeers.has(activePeer.toLowerCase()))}
-                    typingLabel={`${getDisplayName(activePeer!)} is typing`}
+                    typingLabel={tr("{name} is typing", { name: getDisplayName(activePeer!) })}
                     renderMessage={(msg, isMe, enter) => {
                       const sentTime = typeof msg.sentAtNs === 'number' ? new Date(msg.sentAtNs) : (msg.sent || msg.sentAt || new Date());
                       const dateStr = new Date(sentTime).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
@@ -9378,6 +9378,16 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                                 if (typeof navigator !== 'undefined' && 'vibrate' in navigator && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) navigator.vibrate(8);
                               } catch {}
                             }
+                          }}
+                          replySender={(id) => {
+                            // Who wrote the quoted message (design 080), from the messages this chat holds.
+                            const q = filteredMsgs.find(m => String(m.id) === id);
+                            if (!q) return null;
+                            const qInbox = String((q as any).senderInboxId || '').toLowerCase();
+                            if (qInbox && qInbox === String(client?.inboxId || '').toLowerCase()) return { name: '', isMe: true };
+                            if (!isXmtpConversationId(activePeer)) return { name: getDisplayName(activePeer!), isMe: false };
+                            const w = qInbox ? groupSenderAddrs[qInbox] : undefined;
+                            return w ? { name: verifiedNameOf(w) || resolveContactName(address || '', w) || shortAddr(w), isMe: false } : null;
                           }}
                           onOpenLightbox={(url) => setLightboxImg(url)}
                           formatMessagePreview={formatMessagePreview}

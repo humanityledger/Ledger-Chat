@@ -14,6 +14,8 @@
  * scripts/ui/screenshots.mjs captures them at 390×844, 412×915 and 1440×900, light and dark.
  */
 import React, { useMemo, useState } from 'react';
+// The bubble styles (.bs-*): LedgerChatV2 imports them, and the harness does not mount it.
+import '@/app/ledger-chat-settings.css';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { MessageBubble } from '@/components/chat/MessageBubble';
 import SwipeableConversationRow from '@/components/chat/SwipeableConversationRow';
@@ -155,6 +157,10 @@ function Conversation() {
               onOpenLightbox={() => undefined}
               formatMessagePreview={(c: string) => c}
               senderAddress={isMe ? HARNESS_ME : FIXTURE_PEER.peerAddress}
+              replySender={(id: string) => {
+                const q = FIXTURE_MESSAGES.find(x => x.id === id);
+                return q ? { name: FIXTURE_PEER.displayLabel, isMe: q.senderInboxId === HARNESS_INBOX_ME } : null;
+              }}
             />
           );
         })}

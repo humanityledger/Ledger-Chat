@@ -6177,5 +6177,6 @@
  "You have no chats yet": "Du hast noch keine Chats",
  "Share your username or your code so people can write to you, or search for someone.": "Teile deinen Benutzernamen oder deinen Code, damit man dir schreiben kann, oder suche jemanden.",
  "Search for someone": "Jemanden suchen",
- "Show my code": "Meinen Code zeigen"
+ "Show my code": "Meinen Code zeigen",
+ "{name} is typing": "{name} schreibt"
 }
