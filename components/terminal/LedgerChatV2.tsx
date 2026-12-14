@@ -757,6 +757,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const [reporting, setReporting] = useState<{ id: string; content: string } | null>(null);
   // Blocking from contact info asks first (design 194).
   const [confirmBlockPeer, setConfirmBlockPeer] = useState<string | null>(null);
+  // Delete chat and Leave group from the list ask first (design 111).
+  const [listConfirm, setListConfirm] = useState<{ kind: 'delete' | 'leave'; peer: string } | null>(null);
   const [savedMessages, setSavedMessages] = useState<{ id: string; content: string; savedAt: number }[]>([]);
   const [showSavedModal, setShowSavedModal] = useState(false);
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
@@ -10793,6 +10795,33 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
        />
 
        <ConfirmDialog
+         open={!!listConfirm}
+         title={listConfirm?.kind === 'leave'
+           ? tr("Leave {name}?", { name: listConfirm ? (resolveContactName(effectiveAddress, listConfirm.peer) || shortAddr(listConfirm.peer)) : '' })
+           : tr("Delete this chat?")}
+         text={listConfirm?.kind === 'leave'
+           ? tr("You stop receiving its messages. To come back, someone who can add members has to add you again.")
+           : tr("The chat and its messages are removed from your devices. The other person keeps their copy. If they write again, the chat comes back.")}
+         confirmLabel={listConfirm?.kind === 'leave' ? tr("Leave group") : tr("Delete chat")}
+         onCancel={() => setListConfirm(null)}
+         onConfirm={async () => {
+           const c = listConfirm;
+           setListConfirm(null);
+           if (!c) return;
+           if (c.kind === 'delete') { deleteConversation(c.peer); return; }
+           try {
+             const xc = getOpenXmtpClient(address || '');
+             if (xc) {
+               const groups = await (xc.conversations as any).listGroups?.() ?? [];
+               const g: any = (groups as any[]).find((g: any) => g.id === c.peer || g.topic === c.peer);
+               if (g?.leave) await (g as any).leave();
+             }
+           } catch {}
+           deleteConversation(c.peer);
+         }}
+       />
+
+       <ConfirmDialog
          open={!!confirmBlockPeer}
          title={tr("Block {name}?", { name: confirmBlockPeer ? getDisplayName(confirmBlockPeer) : '' })}
          text={tr("Their messages and calls will no longer reach you, on all your devices. They are not told. You can unblock them from the chat at any time.")}
@@ -10875,7 +10904,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
              <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); setActivePeer(p); setShowClearConfirm(true); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2f4f7] text-[14.5px] text-[#e5484d] text-left">
                <Trash2 size={16} strokeWidth={1.8} />{" "}{tr("Clear chat")}
              </button>
-             <button role="menuitem" type="button" onClick={() => deleteConversation(sidebarMenu.peer)} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2f4f7] text-[14.5px] text-[#d93036] text-left">
+             <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); setListConfirm({ kind: 'delete', peer: p }); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2f4f7] text-[14.5px] text-[#d93036] text-left">
                <Trash2 size={16} strokeWidth={1.8} />{" "}{tr("Delete chat")}
              </button>
              {/* Group-specific actions: shown when peerAddress is not a plain ETH address (i.e. it is a group/community topic id) */}
@@ -10883,7 +10912,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); try { navigator.clipboard.writeText(resolveContactName(effectiveAddress, p) || shortAddr(p)); } catch {} }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2f4f7] text-[14.5px] text-[#15171c] text-left">
                  <Copy size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Copy name")}
                </button>
-               <button role="menuitem" type="button" onClick={async () => { const p = sidebarMenu.peer; setSidebarMenu(null); try { const client = getOpenXmtpClient(address || ''); if (client) { const groups = await (client.conversations as any).listGroups?.() ?? []; const g: any = (groups as any[]).find((g: any) => g.id === p || g.topic === p); if (g?.leave) await (g as any).leave(); } deleteConversation(p); } catch { deleteConversation(p); } }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2f4f7] text-[14.5px] text-[#d93036] text-left">
+               <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); setListConfirm({ kind: 'leave', peer: p }); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2f4f7] text-[14.5px] text-[#d93036] text-left">
                  <LogOut size={16} strokeWidth={1.8} />{" "}{tr("Leave group")}
                </button>
                <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); deleteConversation(p); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2f4f7] text-[14.5px] text-[#d93036] text-left">
