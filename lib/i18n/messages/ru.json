@@ -6159,5 +6159,9 @@
  "On a Mac, Ctrl is ⌘.": "На Mac вместо Ctrl используйте ⌘.",
  "Navigation and search": "Навигация и поиск",
  "Slash commands": "Команды через косую черту",
- "Unread": "Непрочитанные"
+ "Unread": "Непрочитанные",
+ "This week": "На этой неделе",
+ "Earlier": "Ранее",
+ "Yesterday": "Вчера",
+ "No missed calls": "Нет пропущенных звонков"
 }
