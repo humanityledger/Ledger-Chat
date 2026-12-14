@@ -6272,5 +6272,9 @@
  "See all {count}": "Alle {count} ansehen",
  "Select": "Auswählen",
  "Selected messages": "Ausgewählte Nachrichten",
- "Stop selecting": "Auswahl beenden"
+ "Stop selecting": "Auswahl beenden",
+ "Unlink this computer?": "Diesen Computer trennen?",
+ "Unlink {label}?": "{label} trennen?",
+ "This computer is signed out at once and its chats close here. You can link it again by scanning the code with your phone.": "Dieser Computer wird sofort abgemeldet und seine Chats schließen sich hier. Du kannst ihn wieder verbinden, indem du den Code mit dem Handy scannst.",
+ "That device is signed out at once. To use it again, scan the code from it with your phone.": "Dieses Gerät wird sofort abgemeldet. Um es wieder zu nutzen, scanne seinen Code mit dem Handy."
 }

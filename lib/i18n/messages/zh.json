@@ -6272,5 +6272,9 @@
  "See all {count}": "查看全部 {count} 条",
  "Select": "选择",
  "Selected messages": "已选消息",
- "Stop selecting": "取消选择"
+ "Stop selecting": "取消选择",
+ "Unlink this computer?": "要解除此电脑的关联吗？",
+ "Unlink {label}?": "要解除 {label} 的关联吗？",
+ "This computer is signed out at once and its chats close here. You can link it again by scanning the code with your phone.": "此电脑会立即退出，这里的聊天会关闭。你可以用手机扫码重新关联。",
+ "That device is signed out at once. To use it again, scan the code from it with your phone.": "该设备会立即退出。要再次使用，请用手机扫描它显示的二维码。"
 }
