@@ -116,7 +116,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 081 | Hilo de respuestas | Móvil | `D081.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
 | 082 | Mensaje que no se pudo descifrar | Móvil | `D082.dc.html` | `components/chat/MessageBubble.tsx` | Integrado |
 | 083 | El contacto cambió de dispositivo | Móvil | `D083.dc.html` | `components/chat/ContactInfoPanel.tsx` | Diseñado |
-| 084 | Adjunto que falló | Móvil | `D084.dc.html` | `components/chat/RemoteAttachmentBubble.tsx` | Diseñado |
+| 084 | Adjunto que falló | Móvil | `D084.dc.html` | `components/chat/RemoteAttachmentBubble.tsx` | Integrado |
 | 085 | Permiso de micrófono denegado | Móvil | `D085.dc.html` | `components/chat/PermissionSheet.tsx` | Integrado |
 | 086 | Cámara para enviar una foto | Móvil | `D086.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
 | 087 | Editar una foto antes de enviar | Móvil | `D087.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
@@ -243,7 +243,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 183 | Detalle de una solicitud | Móvil | `SolicitudDetalle.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Integrado (sin comunidades en común ni antigüedad de la cuenta: el código no los tiene) |
 | 184 | Añadir un contacto | Móvil | `SolicitudEnviar.dc.html` | `components/chat/LedgerChatUserSearch.tsx` | Diseñado |
 | 185 | Código de contacto | Móvil | `ContactoQR.dc.html` | `components/chat/profile/ProfileShare.tsx` | Diseñado |
-| 186 | Primer chat tras aceptar | Móvil | `SolicitudAceptada.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Base lista |
+| 186 | Primer chat tras aceptar | Móvil | `SolicitudAceptada.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Integrado |
 | 187 | Solicitudes filtradas | Móvil | `SolicitudesFiltradas.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Integrado |
 | 188 | Lista de contactos | Móvil | `D188.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
 | 189 | Solicitud enviada, pendiente | Móvil | `D189.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Integrado (sin «Retirar la solicitud»: no hay API) |
