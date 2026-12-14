@@ -6225,5 +6225,9 @@
  "Forwarded to {count} chats": "Reenviado a {count} chats",
  "Go to the pinned message": "Ir al mensaje fijado",
  "This message could not be shown": "No se pudo mostrar este mensaje",
- "This device could not read it. You can ask them to send it again.": "Este dispositivo no pudo leerlo. Puedes pedir que te lo reenvíen."
+ "This device could not read it. You can ask them to send it again.": "Este dispositivo no pudo leerlo. Puedes pedir que te lo reenvíen.",
+ "Delivery": "Entrega",
+ "Delivered": "Entregado",
+ "Yes": "Sí",
+ "Read shows only while read receipts are on.": "«Leído» solo aparece mientras las confirmaciones de lectura estén activadas."
 }

@@ -6225,5 +6225,9 @@
  "Forwarded to {count} chats": "Переслано в {count} чата(ов)",
  "Go to the pinned message": "Перейти к закреплённому сообщению",
  "This message could not be shown": "Не удалось показать это сообщение",
- "This device could not read it. You can ask them to send it again.": "Это устройство не смогло его прочитать. Можно попросить отправить ещё раз."
+ "This device could not read it. You can ask them to send it again.": "Это устройство не смогло его прочитать. Можно попросить отправить ещё раз.",
+ "Delivery": "Доставка",
+ "Delivered": "Доставлено",
+ "Yes": "Да",
+ "Read shows only while read receipts are on.": "«Прочитано» видно, только пока включены отчёты о прочтении."
 }
