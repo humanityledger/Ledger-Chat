@@ -6239,5 +6239,21 @@
  "Tap to change the timer": "Нажмите, чтобы изменить таймер",
  "Voice or video, at a set time": "Голос или видео в назначенное время",
  "Write now, send later": "Напишите сейчас, отправьте позже",
- "Write the note in the field first": "Сначала напишите заметку в поле"
+ "Write the note in the field first": "Сначала напишите заметку в поле",
+ "Web Crypto (encryption)": "Web Crypto (шифрование)",
+ "IndexedDB (storage on the device)": "IndexedDB (хранение на устройстве)",
+ "WebAssembly (the message client and the wallet)": "WebAssembly (клиент сообщений и кошелёк)",
+ "BigInt (numbers for keys and amounts)": "BigInt (числа для ключей и сумм)",
+ "This browser cannot run Ledger Chat": "Этот браузер не может запустить Ledger Chat",
+ "Ledger Chat encrypts on your device and needs these browser features, which this browser does not offer:": "Ledger Chat шифрует на вашем устройстве, и ему нужны эти функции браузера, которых здесь нет:",
+ "A current version of Chrome, Edge, Brave, Safari or Firefox has all of them.": "Актуальные версии Chrome, Edge, Brave, Safari и Firefox поддерживают их все.",
+ "The time on this device is wrong": "На этом устройстве неверное время",
+ "It is {n} minutes behind. Encrypted messages, identity checks and payment proofs carry times, and some of them fail with the wrong time.": "Отстаёт на {n} мин. Зашифрованные сообщения, проверки личности и доказательства платежей содержат время, и некоторые из них не проходят при неверном времени.",
+ "It is {n} minutes ahead. Encrypted messages, identity checks and payment proofs carry times, and some of them fail with the wrong time.": "Спешит на {n} мин. Зашифрованные сообщения, проверки личности и доказательства платежей содержат время, и некоторые из них не проходят при неверном времени.",
+ "Turn on “Set time automatically” in the system settings.": "Включите «Устанавливать время автоматически» в настройках системы.",
+ "I have fixed it": "Я исправил(а)",
+ "This device is almost full": "Устройство почти заполнено",
+ "{free} left for Ledger Chat in this browser. Your messages, files and keys are kept on the device; when it is full, new files may not be saved.": "Для Ledger Chat в этом браузере осталось {free}. Сообщения, файлы и ключи хранятся на устройстве; когда место кончится, новые файлы могут не сохраниться.",
+ "Free space on the device, or remove downloaded files in Settings › Storage and data.": "Освободите место на устройстве или удалите скачанные файлы в «Настройки › Хранилище и данные».",
+ "Got it": "Понятно"
 }
