@@ -6260,5 +6260,9 @@
  "Their messages and calls will no longer reach you, on all your devices. They are not told. You can unblock them from the chat at any time.": "Сообщения и звонки этого человека больше не будут доходить до вас ни на одном вашем устройстве. Ему об этом не сообщается. Разблокировать можно в чате в любой момент.",
  "Remove {name}?": "Удалить {name}?",
  "They leave the community and can no longer read new posts once the encrypted channel is updated. What they already read stays with them.": "Человек покинет сообщество и не сможет читать новые публикации после обновления зашифрованного канала. Уже прочитанное останется у него.",
- "They leave the community and no longer see new posts. What they already read stays with them.": "Человек покинет сообщество и больше не увидит новых публикаций. Уже прочитанное останется у него."
+ "They leave the community and no longer see new posts. What they already read stays with them.": "Человек покинет сообщество и больше не увидит новых публикаций. Уже прочитанное останется у него.",
+ "Leave {name}?": "Выйти из {name}?",
+ "Delete this chat?": "Удалить этот чат?",
+ "You stop receiving its messages. To come back, someone who can add members has to add you again.": "Вы перестанете получать сообщения группы. Чтобы вернуться, вас должен снова добавить тот, кто может добавлять участников.",
+ "The chat and its messages are removed from your devices. The other person keeps their copy. If they write again, the chat comes back.": "Чат и его сообщения удаляются с ваших устройств. У собеседника остаётся своя копия. Если он снова напишет, чат вернётся."
 }

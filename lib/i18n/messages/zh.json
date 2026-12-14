@@ -6260,5 +6260,9 @@
  "Their messages and calls will no longer reach you, on all your devices. They are not told. You can unblock them from the chat at any time.": "对方的消息和通话将不会再到达你的任何设备，对方不会收到通知。你可以随时在聊天中解除屏蔽。",
  "Remove {name}?": "要移除 {name} 吗？",
  "They leave the community and can no longer read new posts once the encrypted channel is updated. What they already read stays with them.": "对方会离开社区，加密频道更新后将无法阅读新帖子。已读过的内容仍会留在对方那里。",
- "They leave the community and no longer see new posts. What they already read stays with them.": "对方会离开社区，不再看到新帖子。已读过的内容仍会留在对方那里。"
+ "They leave the community and no longer see new posts. What they already read stays with them.": "对方会离开社区，不再看到新帖子。已读过的内容仍会留在对方那里。",
+ "Leave {name}?": "要退出 {name} 吗？",
+ "Delete this chat?": "要删除这个聊天吗？",
+ "You stop receiving its messages. To come back, someone who can add members has to add you again.": "你将不再收到该群的消息。要回来，需要有添加成员权限的人再次把你加进来。",
+ "The chat and its messages are removed from your devices. The other person keeps their copy. If they write again, the chat comes back.": "聊天及其消息会从你的设备上移除。对方仍保留自己的副本。如果对方再次发消息，聊天会重新出现。"
 }
