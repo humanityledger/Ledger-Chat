@@ -62,7 +62,7 @@ export function MemberSheet({ people, address, me, nameFor, onClose, onMessage, 
   const name = verifiedPerson.name || nameFor?.(a)?.trim() || row?.name?.trim() || short(a);
   const isMe = a === me.toLowerCase();
   const [busy, setBusy] = useState(false);
-  // Removing someone asks first, in the app's dialog (design 136; it was window.confirm).
+  // Removing someone asks first, in the app's own dialog (design 136; before, a native browser prompt).
   const [askRemove, setAskRemove] = useState(false);
   const joined = row?.joinedAt ? new Date(row.joinedAt) : null;
 
