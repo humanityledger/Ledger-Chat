@@ -390,6 +390,7 @@ route,methods,is_public,auth_mechanism,tables,file_path
 "/api/test-log","POST",true,"none","none","app/api/test-log/route.ts"
 "/api/token-logo","GET",true,"none","none","app/api/token-logo/route.ts"
 "/api/transactions","GET|POST",false,"getSession","blockchainTransaction","app/api/transactions/route.ts"
+"/api/user/account","DELETE",false,"requireWallet","see lib/account/deletion.ts PLAN","app/api/user/account/route.ts"
 "/api/user/api-keys","GET|POST|DELETE",true,"none","user;apiKey","app/api/user/api-keys/route.ts"
 "/api/user/card","GET|POST",false,"getSession","none","app/api/user/card/route.ts"
 "/api/user/export","GET",false,"requireWallet","user;communityMember;communityPost;chatContact","app/api/user/export/route.ts"

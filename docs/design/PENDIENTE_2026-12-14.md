@@ -6,11 +6,11 @@
 
 | Estado | Pantallas |
 |---|---|
-| Integrado | 42 |
+| Integrado | 43 |
 | Protegido (wallet e ID card, no se tocan) | 45 |
 | **Solo diseño**: la función existe; falta aplicar la estructura del tablero | 140 |
 | **Falta una parte**: la función existe pero le falta una pieza concreta | 10 |
-| **Función nueva**: no existe; necesita datos, API o protocolo antes que pantalla | 48 |
+| **Función nueva**: no existe; necesita datos, API o protocolo antes que pantalla | 47 |
 | **Decisión de Stefan**: choca con una decisión vigente o le falta un dato que solo decide el operador | 8 |
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
@@ -110,7 +110,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 017 | Avales: dar un aval | Decisión | No existe función de avales. Misma decisión que 003. |
 | 018 | Cuenta veterana: comprobando | Decisión | No existe comprobación de cuenta veterana. Misma decisión que 003. |
 | 019 | Verificación completada | Solo diseño | `HumanVerificationCenter`. Texto corregido: se guarda que verificaste, no el documento ni su número. |
-| 020 | Borrar la cuenta: confirmación | Función nueva | No existe borrar la cuenta en el servidor. «Delete all data» solo borra este dispositivo y cierra sesión. Hace falta una ruta que borre nombre de usuario, perfil, contactos y solicitudes, y fijar [QUÉ MÁS SE BORRA EN EL SERVIDOR]. |
+| 020 | Borrar la cuenta: confirmación | **Integrado** (tiendas, B1) | `DELETE /api/user/account` borra en una transacción lo que guarda el servidor (`lib/account/deletion.ts`, un paso por tabla con su motivo); hoja en Ajustes › Perfil y dispositivos y en Seguridad; página pública `/account/delete`. Test: `test/unit/account/account-deletion.test.ts`. Sin captura. |
 | 021 | Aceptar los términos de la beta | Decisión | Necesita [VERSIÓN DE LOS TÉRMINOS]: `ALPHA_TERMS_VERSION` está vacía hasta que haya términos firmados (OD-8, abogado + Stefan). |
 | 022 | Elegir idioma al empezar | Solo diseño | Selector de idioma existente (`LOCALE_NAMES`, cookie `hl_locale`). |
 | 023 | Sesión caducada | Solo diseño | Dato resuelto en el tablero: la sesión dura 7 días (`maxAge: 604800`). |

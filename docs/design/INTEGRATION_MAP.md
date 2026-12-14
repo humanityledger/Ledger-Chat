@@ -35,7 +35,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 017 | Avales: dar un aval | Móvil | `D017.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
 | 018 | Cuenta veterana: comprobando | Móvil | `D018.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
 | 019 | Verificación completada | Móvil | `D019.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
-| 020 | Borrar la cuenta: confirmación | Móvil | `D020.dc.html` | nueva (borrar la cuenta en el servidor); «Delete all data» de `components/chat/LedgerSettingsFull.tsx` solo borra este dispositivo | Diseñado |
+| 020 | Borrar la cuenta: confirmación | Móvil | `D020.dc.html` | `components/settings/DeleteAccountSheet.tsx`, `app/api/user/account/route.ts`, `lib/account/deletion.ts`, `app/account/delete/page.tsx` | Integrado |
 | 021 | Aceptar los términos de la beta | Móvil | `D021.dc.html` | `components/beta/BetaRequestForm.tsx` | Diseñado |
 | 022 | Elegir idioma al empezar | Móvil | `D022.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 023 | Sesión caducada | Móvil | `D023.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |

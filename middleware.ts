@@ -72,6 +72,7 @@ const PUBLIC_PATHS = new Set([
   '/company',
   '/privacy',
   '/terms',
+  '/account/delete', // Delete your account: Google Play requires a web page anyone can open; it asks for sign-in itself
   '/whitepaper',
   '/security/audits',
   '/network/status',

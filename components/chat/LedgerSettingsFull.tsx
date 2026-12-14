@@ -12,7 +12,7 @@ import { HumanVerificationCenter } from '@/components/g8/HumanVerificationCenter
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowLeft, Lock, Shield, ShieldAlert, Eye, Bell, Database, Palette, Key, Trash2, X,
+  ArrowLeft, Lock, Shield, ShieldAlert, Eye, Bell, Database, Palette, Key, Trash2, UserX, X,
   ChevronRight, User, Wallet, Copy, Check, LogOut, Camera, Phone,
   MessageSquare, Volume2, Vibrate, Moon, Globe, Download, ShieldCheck,
   Fingerprint, Zap, RefreshCw, AlertTriangle, Smartphone, Monitor,
@@ -39,6 +39,7 @@ import { PaymentHistory } from '@/components/settings/PaymentHistory';
 import { PRIVATE_ASSET } from '@/lib/payments/private-asset';
 import { chatTextPx, textSizeLabel, DEFAULT_TEXT_SIZE_LEVEL } from '@/lib/chat/textSize';
 import { useSystemSignOut } from '@/hooks/useSystemSignOut';
+import { DeleteAccountSheet } from '@/components/settings/DeleteAccountSheet';
 import { exportableLocalStorage } from '@/lib/settings/exportSafety';
 import { wipeLocalChatData } from '@/lib/settings/localWipe';
 import { loadBlockList } from '@/lib/chat/blockList';
@@ -871,6 +872,13 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   danger
                   onTap={() => setModal('nuke')}
                 />
+                <Row
+                  icon={<UserX size={18} />}
+                  label={tr("Delete account")}
+                  sublabel={tr("Delete your account and its data on our servers")}
+                  danger
+                  onTap={() => setModal('deleteAccount')}
+                />
               </Group>
     </>
   );
@@ -1272,6 +1280,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               <Group title={tr("Danger zone")} footer={tr("These actions are permanent and cannot be undone.")}>
                 <Row icon={<RefreshCw size={18} />} label={tr("Clear all caches")} onTap={() => setModal('clearCache')} />
                 <Row icon={<Trash2 size={18} />} label={tr("Delete all data")} danger onTap={() => setModal('nuke')} />
+                <Row icon={<UserX size={18} />} label={tr("Delete account")} danger onTap={() => setModal('deleteAccount')} />
               </Group>
             </>
           )}
@@ -1753,6 +1762,18 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                     {tr("Cancel")}
                   </button>
                 </div>
+              )}
+
+              {/* ── Delete account (design 020): the server first, then this device ── */}
+              {modal === 'deleteAccount' && (
+                <DeleteAccountSheet
+                  onClose={() => setModal(null)}
+                  onDeleted={async () => {
+                    await wipeLocalChatData(myAddress).catch(() => {});
+                    toast.success(tr("Your account was deleted."));
+                    await nuclearDisconnect().catch(() => {});
+                  }}
+                />
               )}
 
               {/* ── Nuke ── */}

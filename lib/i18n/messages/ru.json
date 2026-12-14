@@ -6308,5 +6308,20 @@
  "Wrong PIN. 1 attempt left.": "Неверный PIN. Осталась 1 попытка.",
  "Wrong PIN. {remaining} attempts left.": "Неверный PIN. Осталось попыток: {remaining}.",
  "You deleted this message": "Вы удалили это сообщение",
- "{name} deleted this message": "{name}: сообщение удалено"
+ "{name} deleted this message": "{name}: сообщение удалено",
+ "Delete account": "Удалить аккаунт",
+ "Delete my account": "Удалить мой аккаунт",
+ "Delete your Ledger Chat account": "Удаление аккаунта Ledger Chat",
+ "Delete your account and its data on our servers": "Удалить аккаунт и его данные на наших серверах",
+ "A community you own passes to its longest-serving admin or member. If you are alone in it, it is deleted.": "Ваше сообщество перейдёт к самому давнему администратору или участнику. Если вы в нём один, оно будет удалено.",
+ "If you cannot sign in, write to {email} from the address or account you want deleted.": "Если вы не можете войти, напишите на {email} с адреса или аккаунта, который нужно удалить.",
+ "In the app: Settings › Profile and devices › Delete account. Here: sign in to Ledger Chat in this browser, then come back to this page.": "В приложении: Настройки › Профиль и устройства › Удалить аккаунт. Здесь: войдите в Ledger Chat в этом браузере и вернитесь на эту страницу.",
+ "Move any funds out of your private wallet first. We also delete the key backups that let another device open it.": "Сначала выведите средства из приватного кошелька. Мы также удалим резервные копии ключа, позволяющие открыть его на другом устройстве.",
+ "Sign in again to delete your account.": "Войдите снова, чтобы удалить аккаунт.",
+ "The Privacy Policy says what we delete and what we keep.": "В политике конфиденциальности сказано, что мы удаляем и что сохраняем.",
+ "We cannot delete messages already on other people's devices or on the XMTP network, or transactions on a blockchain.": "Мы не можем удалить сообщения, которые уже есть на устройствах других людей или в сети XMTP, а также транзакции в блокчейне.",
+ "We delete your profile, settings, contacts, the people you blocked, your stories, your community posts, the messages our server holds for you and your key backups.": "Мы удалим ваш профиль, настройки, контакты, список заблокированных, ваши истории, публикации в сообществах, сообщения, которые хранит для вас наш сервер, и резервные копии ключа.",
+ "We keep two keyed fingerprints of your passport check, so the same person cannot open a second account. They hold no name or document number.": "Мы сохраняем два ключевых отпечатка проверки паспорта, чтобы один и тот же человек не мог открыть второй аккаунт. В них нет имени и номера документа.",
+ "Your account could not be deleted. Nothing was changed. Try again.": "Не удалось удалить аккаунт. Ничего не изменилось. Попробуйте ещё раз.",
+ "Your account was deleted.": "Ваш аккаунт удалён."
 }
