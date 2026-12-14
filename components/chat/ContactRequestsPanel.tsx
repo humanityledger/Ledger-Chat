@@ -19,16 +19,19 @@
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Check, Clock, Copy, Filter, Lock, Send, Shield, UserPlus, XCircle } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Check, Clock, Copy, Filter, Lock, Send, Shield, UserPlus, X, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { useT } from '@/lib/i18n/client';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { acceptRequest, dismissRequest, listQuarantined, QUARANTINE_EVENT } from '@/lib/g8/quarantine';
 import { inviteText, requestAge, sentState, type SentState } from '@/lib/chat/contact-requests';
-import { Sheet, EmptyState } from './ui/kit';
+import { EmptyState } from './ui/kit';
+import s from './sheets/HumanSheet.module.css';
+import { useSheetMotion } from '@/lib/ui/sheet-motion';
 import { ConfirmDialog } from './ui/ConfirmDialog';
-import { LdBar, LdButton, LdCard, LdNote, LdRow, LdSection, LdSegmented, LdStatus } from '@/components/ledger-ds';
+import { LdBar, LdButton, LdCard, LdHeader, LdNote, LdRow, LdSection, LdSegmented, LdStatus } from '@/components/ledger-ds';
 
 interface ContactRequest {
   id: string;
@@ -62,6 +65,40 @@ type View =
   | { kind: 'address-book' };
 
 const short = (a: string) => (a.length > 14 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a);
+
+/**
+ * One sheet for every view, so moving between the inbox and a request keeps the same surface. It
+ * rises with the shared sheet motion (lib/ui/sheet-motion.ts) and leaves with it: the chat keeps
+ * this panel inside AnimatePresence.
+ */
+function Shell({ title, subtitle, onBack, onClose, footer, overlay, children }: {
+  title: string;
+  subtitle?: string;
+  onBack?: () => void;
+  onClose: () => void;
+  footer?: React.ReactNode;
+  overlay?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const t = useT();
+  const motionProps = useSheetMotion();
+  return (
+    <motion.div {...motionProps.scrim} className={s.scrim} onClick={onClose}>
+      <motion.div role="dialog" aria-modal="true" aria-label={title} {...motionProps.sheet} onClick={e => e.stopPropagation()} className={s.sheet}>
+        <LdHeader
+          title={title}
+          subtitle={subtitle}
+          onBack={onBack}
+          backLabel={t('Back')}
+          right={<button type="button" className="ld-icon-btn" onClick={onClose} aria-label={t('Close')}><X size={18} /></button>}
+        />
+        <div className={s.body}>{children}</div>
+        {footer}
+      </motion.div>
+      {overlay ? <div onClick={e => e.stopPropagation()}>{overlay}</div> : null}
+    </motion.div>
+  );
+}
 
 export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: ContactRequestsPanelProps) {
   const t = useT();
@@ -191,9 +228,9 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
     const r = view.req;
     const processing = processingIds.has(r.id);
     return (
-      <Sheet
-        open
+      <Shell
         onClose={onClose}
+        onBack={back}
         title={t('Request')}
         footer={
           <LdBar
@@ -202,8 +239,7 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
           />
         }
       >
-        <div className="px-5 pb-4 flex flex-col gap-3" data-testid="request-detail">
-          <LdButton variant="text" onClick={back}>{t('Back')}</LdButton>
+        <div className="flex flex-col gap-3" data-testid="request-detail">
           <LdCard padded>
             <div className="flex flex-col items-center text-center gap-1">
               {avatar(r.user.address, r.user.avatarUrl, 72)}
@@ -217,7 +253,7 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
             <LdRow title={t('Request sent')} trailing={<span className="ld-meta">{age(r.createdAt)}</span>} />
           </LdCard>
         </div>
-      </Sheet>
+      </Shell>
     );
   }
 
@@ -225,9 +261,9 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
   if (view.kind === 'held') {
     const p = view.peer;
     return (
-      <Sheet
-        open
+      <Shell
         onClose={onClose}
+        onBack={back}
         title={t('Request')}
         footer={
           <LdBar
@@ -237,8 +273,7 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
           />
         }
       >
-        <div className="px-5 pb-4 flex flex-col gap-3" data-testid="held-detail">
-          <LdButton variant="text" onClick={back}>{t('Back')}</LdButton>
+        <div className="flex flex-col gap-3" data-testid="held-detail">
           <LdCard padded>
             <div className="flex flex-col items-center text-center gap-1">
               {avatar(p, null, 72)}
@@ -248,40 +283,39 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
           </LdCard>
           <LdNote icon="pause">{t('Held by your privacy shield: it did not ring or notify you.')}</LdNote>
         </div>
-      </Sheet>
+      </Shell>
     );
   }
 
   // ── Requests you sent (189, 190) ───────────────────────────────────────
   if (view.kind === 'sent-one') {
     const r = view.req;
-    const s = sentState(r.status);
+    const st = sentState(r.status);
     return (
-      <Sheet
-        open
+      <Shell
         onClose={onClose}
-        title={s === 'not-accepted' ? t('Not accepted') : t('Request sent')}
+        onBack={() => setView({ kind: 'sent' })}
+        title={st === 'not-accepted' ? t('Not accepted') : t('Request sent')}
         subtitle={t('To {name}', { name: r.user.nickname })}
         footer={<LdBar primary={<LdButton onClick={() => setView({ kind: 'sent' })}>{t('Back')}</LdButton>} />}
       >
-        <div data-testid={`sent-${s}`}>
-          {s === 'not-accepted' ? (
+        <div data-testid={`sent-${st}`}>
+          {st === 'not-accepted' ? (
             <EmptyState icon={<XCircle size={22} />} title={t('They did not accept your request')} text={t('We do not tell you whether they declined it or deleted it.')} />
-          ) : s === 'accepted' ? (
+          ) : st === 'accepted' ? (
             <EmptyState icon={<Check size={22} />} title={t('Accepted')} text={t('You can write to {name} from your chats.', { name: r.user.nickname })} />
           ) : (
             <EmptyState icon={<Clock size={22} />} title={t('Waiting for an answer')} text={t('{name} sees your request when they open Ledger Chat. You will not know whether they saw it until they accept.', { name: r.user.nickname })} />
           )}
         </div>
-      </Sheet>
+      </Shell>
     );
   }
 
   if (view.kind === 'sent') {
     return (
-      <Sheet open onClose={onClose} title={t('Requests you sent')}>
-        <div className="px-5 pb-4 flex flex-col gap-3" data-testid="sent-list">
-          <LdButton variant="text" onClick={back}>{t('Back')}</LdButton>
+      <Shell onClose={onClose} onBack={back} title={t('Requests you sent')}>
+        <div className="flex flex-col gap-3" data-testid="sent-list">
           {sent === null ? (
             <p className="ld-meta text-center py-6" role="status">{t('Loading')}</p>
           ) : sent.length === 0 ? (
@@ -300,16 +334,15 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
             </LdCard>
           )}
         </div>
-      </Sheet>
+      </Shell>
     );
   }
 
   // ── Invite someone (198) ───────────────────────────────────────────────
   if (view.kind === 'invite') {
     return (
-      <Sheet open onClose={onClose} title={t('Invite someone')}>
-        <div className="px-5 pb-4 flex flex-col gap-3" data-testid="invite">
-          <LdButton variant="text" onClick={back}>{t('Back')}</LdButton>
+      <Shell onClose={onClose} onBack={back} title={t('Invite someone')}>
+        <div className="flex flex-col gap-3" data-testid="invite">
           <LdCard padded>
             <p className="ld-body" style={{ fontWeight: 600 }}>{t('Join Ledger Chat')}</p>
             <p className="ld-meta mt-1 [overflow-wrap:anywhere]">{invite}</p>
@@ -320,16 +353,15 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
           </LdCard>
           <LdNote icon="check">{t('We do not know who you invite: the text goes through the app you choose.')}</LdNote>
         </div>
-      </Sheet>
+      </Shell>
     );
   }
 
   // ── Your address book (197) ────────────────────────────────────────────
   if (view.kind === 'address-book') {
     return (
-      <Sheet open onClose={onClose} title={t('Your contacts')}>
-        <div className="px-5 pb-4 flex flex-col gap-3" data-testid="address-book">
-          <LdButton variant="text" onClick={back}>{t('Back')}</LdButton>
+      <Shell onClose={onClose} onBack={back} title={t('Your contacts')}>
+        <div className="flex flex-col gap-3" data-testid="address-book">
           <EmptyState icon={<Shield size={22} />} title={t('We do not read your contacts')} text={t("Ledger Chat does not upload your phone's contacts. Nobody learns who you know, not even us.")} />
           <LdCard padded>
             <p className="ld-body" style={{ fontWeight: 600 }}>{t('How to find your people')}</p>
@@ -340,7 +372,7 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
             </ul>
           </LdCard>
         </div>
-      </Sheet>
+      </Shell>
     );
   }
 
@@ -354,17 +386,25 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
   );
 
   return (
-    <>
-      <Sheet
-        open
+      <Shell
         onClose={onClose}
         title={t('Requests')}
         subtitle={t('People who are not your contacts yet')}
         footer={tab === 'filtered' && held.length > 0
           ? <LdBar primary={<LdButton onClick={() => setConfirmAll(true)}>{t('Delete all {n}', { n: held.length })}</LdButton>} />
           : undefined}
+        overlay={
+          <ConfirmDialog
+            open={confirmAll}
+            title={t('Delete all {n}', { n: held.length })}
+            text={t('They leave Requests without being accepted, on all your devices. Nobody is told.')}
+            confirmLabel={t('Delete')}
+            onConfirm={dismissAllHeld}
+            onCancel={() => setConfirmAll(false)}
+          />
+        }
       >
-        <div className="px-5 pb-4 flex flex-col gap-3" data-testid="requests-inbox">
+        <div className="flex flex-col gap-3" data-testid="requests-inbox">
           <LdSegmented
             label={t('Requests')}
             value={tab}
@@ -382,13 +422,13 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
               <EmptyState icon={<UserPlus size={22} />} title={t('No pending requests')} text={t('When someone adds you with your QR code, your link or your @username, their request appears here.')} />
             ) : (
               <LdCard>
-                {requests.map(r => (
+                {requests.map(req => (
                   <LdRow
-                    key={r.id}
-                    leading={avatar(r.user.address, r.user.avatarUrl)}
-                    title={<span className="flex items-center gap-1 min-w-0"><span className="truncate">{r.user.nickname}</span><GoldTickFor address={r.user.address} size={14} /></span>}
-                    subtitle={<>{verifiedStatus(r.user.isVerified)}{r.createdAt ? <span className="ld-small"> · {age(r.createdAt)}</span> : null}</>}
-                    onClick={() => setView({ kind: 'request', req: r })}
+                    key={req.id}
+                    leading={avatar(req.user.address, req.user.avatarUrl)}
+                    title={<span className="flex items-center gap-1 min-w-0"><span className="truncate">{req.user.nickname}</span><GoldTickFor address={req.user.address} size={14} /></span>}
+                    subtitle={<>{verifiedStatus(req.user.isVerified)}{req.createdAt ? <span className="ld-small"> · {age(req.createdAt)}</span> : null}</>}
+                    onClick={() => setView({ kind: 'request', req })}
                   />
                 ))}
               </LdCard>
@@ -418,15 +458,6 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
 
           {more}
         </div>
-      </Sheet>
-      <ConfirmDialog
-        open={confirmAll}
-        title={t('Delete all {n}', { n: held.length })}
-        text={t('They leave Requests without being accepted, on all your devices. Nobody is told.')}
-        confirmLabel={t('Delete')}
-        onConfirm={dismissAllHeld}
-        onCancel={() => setConfirmAll(false)}
-      />
-    </>
+      </Shell>
   );
 }
