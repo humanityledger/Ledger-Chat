@@ -6448,5 +6448,8 @@
  "It is not a Ledger Chat contact, device or session code. We did not open it.": "No es un código de contacto, dispositivo ni sesión de Ledger Chat. No lo hemos abierto.",
  "Code content": "Contenido del código",
  "The image is read on this device and is not stored.": "La imagen se lee en este dispositivo y no se guarda.",
- "Choose an image": "Elegir una imagen"
+ "Choose an image": "Elegir una imagen",
+ "Disappearing messages for new chats": "Mensajes temporales para chats nuevos",
+ "A chat's own timer wins over this one. Someone can still take a screenshot before a message disappears.": "Si un chat tiene su propio temporizador, manda ese. Alguien puede hacer una captura antes de que el mensaje desaparezca.",
+ "On a computer. Shift+Enter makes a new line.": "En el ordenador. Mayús + Intro hace un salto de línea."
 }

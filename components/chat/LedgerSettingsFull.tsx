@@ -1310,6 +1310,32 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
           ════════════════════════════════════════════════════════════════════ */}
           {activeTab === 'chat' && (
             <>
+              {/* Design 205 (14 Dec 2026): the default timer for new chats, chosen in place. The same
+                  AUTO_DELETE_OPTIONS the sender enforces (lib/chat/autoDelete.ts sendBurnSeconds). */}
+              <Group title={tr("Disappearing messages for new chats")} footer={tr("A chat's own timer wins over this one. Someone can still take a screenshot before a message disappears.")}>
+                <div role="radiogroup" aria-label={tr("Disappearing messages for new chats")} data-testid="chats-default-timer">
+                  {AUTO_DELETE_OPTIONS.map(opt => {
+                    const on = (settings.auto_delete_timer || 'off') === opt;
+                    return (
+                      <button
+                        key={opt}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => { if (!on) updateSetting('auto_delete_timer', opt); }}
+                        className="ld-row w-full text-left"
+                        style={{ paddingLeft: 0, paddingRight: 0 }}
+                      >
+                        <span className="ld-row__text">
+                          <span className="ld-body" style={{ fontWeight: on ? 600 : 500 }}>{opt === 'off' ? tr("Off") : tr(opt)}</span>
+                        </span>
+                        {on && <Check size={18} aria-hidden="true" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </Group>
+
               <Group title={tr("Appearance and themes")}>
                 <LanguagePicker account={myAddress} />
                 <Row
@@ -1355,7 +1381,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                 <Row
                   icon={<Send size={18} />}
                   label={tr("Enter to send")}
-                  sublabel={tr("Press Enter to send, Shift+Enter for newline")}
+                  sublabel={tr("On a computer. Shift+Enter makes a new line.")}
                   toggle={settings.enter_to_send !== false}
                   onToggle={v => updateSetting('enter_to_send', v)}
                 />
