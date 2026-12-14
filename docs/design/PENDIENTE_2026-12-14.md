@@ -15,6 +15,8 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 14-dic, ola 24:** integradas 201, 208 y 215 (Ajustes). El push de un mensaje ya no lleva su texto a nuestro servidor salvo que la persona active las vistas previas (`pushRelayText`). Recuento según el mapa: 88 integradas.
+
 **Actualización 14-dic, ola 9:** integradas 014, 050, 051, 182, 183, 187, 189, 190, 197 y 198. Quedan 53 integradas, 45 protegidas y 202 por integrar (193 diseñadas, 2 con base lista, 7 bloqueadas). El mapa (`INTEGRATION_MAP.md`) manda.
 
 ## Errores que tenía el estado anterior
