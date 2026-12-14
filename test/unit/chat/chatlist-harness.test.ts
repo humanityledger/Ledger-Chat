@@ -133,8 +133,8 @@ describe('sheets over the conversation (069–075)', () => {
   it('every sheet the harness can open is shot by CI', () => {
     const h = read('components/chat/e2e/ChatSheetsHarness.tsx');
     const shots = read('scripts/ui/screenshots.mjs');
-    const names = (h.match(/HARNESS_SHEETS = \[([^\]]+)\]/)?.[1] || '').match(/'[a-z]+'/g) || [];
-    expect(names.length).toBe(10);
+    const names = (h.match(/HARNESS_SHEETS = \[([^\]]+)\]/)?.[1] || '').match(/'[a-z-]+'/g) || [];
+    expect(names.length).toBe(14);
     for (const n of names) expect(shots).toContain(n);
     expect(h).not.toMatch(/@xmtp|fetch\(/);
   });
