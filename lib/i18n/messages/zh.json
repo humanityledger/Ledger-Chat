@@ -6171,5 +6171,6 @@
  "Scenes": "场景",
  "Warm": "暖色",
  "{count} contact": "{count} 位联系人",
- "{count} contacts": "{count} 位联系人"
+ "{count} contacts": "{count} 位联系人",
+ "The other tab will pause.": "另一个标签页将暂停。"
 }
