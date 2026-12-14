@@ -46,7 +46,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
-| 024 | Dispositivos enlazados | Móvil | `Dispositivos.dc.html` | `components/link/LinkedDevicesPanel.tsx` | Diseñado |
+| 024 | Dispositivos enlazados | Móvil | `Dispositivos.dc.html` | `components/link/LinkedDevicesPanel.tsx` | Integrado |
 | 025 | Mensajes sin conexión | Móvil | `Bandeja.dc.html` | `components/chat/SyncStatusStrip.tsx` | Integrado |
 | 026 | Cambio de red de mensajes | Móvil | `Migracion.dc.html` | `lib/xmtp/backend.ts (pantalla nueva)` | Diseñado |
 | 027 | Nuevo dispositivo: escanear | Móvil | `EnlazarEscanear.dc.html` | `components/link/PhoneLinkScanner.tsx` | Diseñado |
