@@ -39,7 +39,7 @@ import { PaymentsAvailability } from '@/components/beta/PaymentsAvailability';
 import { BetaMembership } from '@/components/beta/BetaMembership';
 import { PaymentHistory } from '@/components/settings/PaymentHistory';
 import { PRIVATE_ASSET } from '@/lib/payments/private-asset';
-import { chatTextPx, textSizeLabel, DEFAULT_TEXT_SIZE_LEVEL } from '@/lib/chat/textSize';
+import { chatTextPx, textSizeLevel, textSizeName, TEXT_SIZE_NAMES, TEXT_SIZE_PX, DEFAULT_TEXT_SIZE_LEVEL } from '@/lib/chat/textSize';
 import { useSystemSignOut } from '@/hooks/useSystemSignOut';
 import { DeleteAccountSheet } from '@/components/settings/DeleteAccountSheet';
 import { exportableLocalStorage } from '@/lib/settings/exportSafety';
@@ -1332,8 +1332,8 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                 />
                 <Row
                   icon={<Sliders size={18} />}
-                  label={tr("Font size")}
-                  value={textSizeLabel(settings.text_size ?? DEFAULT_TEXT_SIZE_LEVEL)}
+                  label={tr("Text size")}
+                  value={tr(textSizeName(settings.text_size ?? DEFAULT_TEXT_SIZE_LEVEL))}
                   onTap={() => setModal('font_size')}
                 />
                 <Row
@@ -1713,30 +1713,46 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               )}
 
               {/* ── Font Size ── */}
-              {modal === 'font_size' && (
-                <div className="px-6 pb-6">
-                  <h3 className="text-[20px] font-semibold text-[#15171c] mb-5">{tr("Font size")}</h3>
-                  <div className="lg-card rounded-2xl p-4 mb-5">
-                    <p style={{ fontSize: `${chatTextPx(settings.text_size ?? DEFAULT_TEXT_SIZE_LEVEL)}px` }} className="text-[#15171c] text-center">
-                      {tr("Preview text at this size")}
-                    </p>
+              {modal === 'font_size' && (() => {
+                // Design 226 (14 Dec 2026): two bubbles at the chosen size, five stops, the size in words and px.
+                const level = textSizeLevel(settings.text_size ?? DEFAULT_TEXT_SIZE_LEVEL);
+                const px = chatTextPx(level);
+                const names = TEXT_SIZE_NAMES;
+                return (
+                  <div className="px-5 pb-5 flex flex-col gap-3" data-testid="text-size">
+                    <h3 className="ld-title">{tr("Text size")}</h3>
+                    <div className="ld-card ld-card--pad flex flex-col gap-2" aria-hidden="true">
+                      <p className="self-start rounded-2xl bg-[var(--ld-subtle)] px-3 py-2 text-[#15171c]" style={{ fontSize: `${px}px` }}>{tr("Is Thursday at 10 good for you?")}</p>
+                      <p className="self-end rounded-2xl bg-[#15171c] px-3 py-2 text-white" style={{ fontSize: `${px}px` }}>{tr("Yes, perfect. I'll bring the plans.")}</p>
+                    </div>
+                    <div className="ld-card ld-card--pad">
+                      <div className="flex items-center gap-3">
+                        <span className="text-[12px] font-semibold text-[#15171c]" aria-hidden="true">A</span>
+                        <div role="radiogroup" aria-label={tr("Text size")} className="relative flex flex-1 items-center justify-between">
+                          <span className="absolute left-2 right-2 top-1/2 h-px bg-[var(--ld-line)]" aria-hidden="true" />
+                          {TEXT_SIZE_PX.map((v, i) => (
+                            <button
+                              key={v}
+                              type="button"
+                              role="radio"
+                              aria-checked={i === level}
+                              aria-label={`${tr(names[i])} · ${v} px`}
+                              onClick={() => updateSetting('text_size', i)}
+                              className="relative z-[1] flex h-11 w-11 items-center justify-center"
+                            >
+                              <span className={`block rounded-full ${i === level ? 'h-5 w-5 bg-[#15171c]' : i < level ? 'h-2.5 w-2.5 bg-[#15171c]' : 'h-2.5 w-2.5 bg-[#c9ced6]'}`} />
+                            </button>
+                          ))}
+                        </div>
+                        <span className="text-[20px] font-semibold text-[#15171c]" aria-hidden="true">A</span>
+                      </div>
+                      <p className="ld-meta text-center mt-1 tabular-nums" role="status">{tr(names[level])} · {px} px</p>
+                    </div>
+                    <div className="ld-note"><span style={{ flex: 'none', marginTop: 2 }}><FileText size={16} aria-hidden="true" /></span><span>{tr("Changes the size of the text in your chats.")}</span></div>
+                    <button type="button" onClick={() => setModal(null)} className="ld-btn ld-btn--primary">{tr("Done")}</button>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-[12px] text-[#5b606b] font-semibold">A</span>
-                    <input
-                      type="range"
-                      min={0}
-                      max={4}
-                      step={1}
-                      value={settings.text_size ?? DEFAULT_TEXT_SIZE_LEVEL}
-                      onChange={e => updateSetting('text_size', parseInt(e.target.value))}
-                      className="flex-1 accent-[#15171c]"
-                    />
-                    <span className="text-[18px] text-[#5b606b] font-semibold">A</span>
-                  </div>
-                  <button type="button" onClick={() => setModal(null)} className="w-full mt-5 py-4 bg-[#15171c] lg-ink rounded-2xl text-white font-semibold text-[16px]">{tr("Done")}</button>
-                </div>
-              )}
+                );
+              })()}
 
               {/* ── Font Family ── */}
               {modal === 'font_family' && (
