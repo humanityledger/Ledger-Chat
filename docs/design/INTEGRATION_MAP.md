@@ -264,9 +264,9 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 201 | Nombre de usuario y enlace | Móvil | `AjustesUsuario.dc.html` | `components/chat/LedgerChatProfile.tsx` | Diseñado |
 | 202 | Seguridad | Móvil | `AjustesSeguridad.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 203 | Almacenamiento y datos | Móvil | `AjustesAlmacenamiento.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 204 | Idioma | Móvil | `AjustesIdioma.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 204 | Idioma | Móvil | `AjustesIdioma.dc.html` | `components/i18n/LanguagePicker.tsx` | Integrado |
 | 205 | Chats y mensajes temporales | Móvil | `AjustesChats.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 206 | Bloqueados | Móvil | `AjustesBloqueados.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 206 | Bloqueados | Móvil | `AjustesBloqueados.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado (sin «Bloquear a alguien» desde aquí: se bloquea desde la información del chat) |
 | 207 | Privacidad granular | Móvil | `Privacidad.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 208 | Notificaciones | Móvil | `Notificaciones.dc.html` | `app/settings/notifications` | Diseñado |
 | 209 | Ledger Relay propio | Móvil | `Relay.dc.html` | `components/chat/settings/NodeChoiceSheet.tsx` | Diseñado |
@@ -283,7 +283,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 220 | Lo que ve nuestro servidor | Móvil | `D220.dc.html` | `components/privacy/DisclosurePanel.tsx` | Diseñado |
 | 221 | Accesibilidad | Móvil | `D221.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 222 | Uso de datos | Móvil | `D222.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 223 | Sobre Ledger Chat | Móvil | `D223.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 223 | Sobre Ledger Chat | Móvil | `D223.dc.html` | `components/chat/settings/AboutPanel.tsx` | Integrado (versión = compilación y commit en marcha) |
 | 224 | Licencias de código abierto | Móvil | `D224.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 
 ### Apariencia

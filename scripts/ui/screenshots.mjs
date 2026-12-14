@@ -205,7 +205,7 @@ for (const scheme of ['light', 'dark']) {
 }
 
 // Every Settings section from the settings harness (?e2e=settings), phone size, for 199–224.
-const SETTINGS_SECTIONS = ['profile', 'identity', 'security', 'privacy', 'help', 'chat', 'notifications', 'calls', 'storage', 'payments'];
+const SETTINGS_SECTIONS = ['profile', 'identity', 'security', 'privacy', 'help', 'chat', 'notifications', 'calls', 'storage', 'payments', 'about'];
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
   for (const id of SETTINGS_SECTIONS) {
