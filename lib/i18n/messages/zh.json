@@ -6461,5 +6461,8 @@
  "Public fee": "公开手续费",
  "Use amounts you can afford to lose while the beta lasts.": "测试期间，请只使用你能承受损失的金额。",
  "{count} of {max}": "{count}/{max}",
- "You have reached {max} linked computers. Linking another signs out the one linked longest ago; to choose which, unlink one first.": "已关联 {max} 台电脑，达到上限。再关联一台会让最早关联的那台退出登录；如想自己选择，请先取消关联一台。"
+ "You have reached {max} linked computers. Linking another signs out the one linked longest ago; to choose which, unlink one first.": "已关联 {max} 台电脑，达到上限。再关联一台会让最早关联的那台退出登录；如想自己选择，请先取消关联一台。",
+ "The default theme of Ledger Chat.": "Ledger Chat 的默认主题。",
+ "Optional. It changes only how you see Ledger Chat.": "可选。只改变你自己看到的 Ledger Chat。",
+ "Dark themes keep the same minimum contrast as the light ones: 4.5:1 for text.": "深色主题与浅色主题保持相同的最低对比度：文字为 4.5:1。"
 }

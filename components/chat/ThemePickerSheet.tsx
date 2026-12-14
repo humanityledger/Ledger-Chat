@@ -9,12 +9,16 @@
  * Opened from Settings → Chat appearance (all chats) and from a conversation (where the wallpaper
  * can be set for that chat only). A centred dialog on desktop, a bottom sheet on phones. Every
  * choice applies at once.
+ *
+ * Designs 225 (theme) and 231 (dark theme on desktop), 14 Dec 2026: ld title, meta and close
+ * button, an ink ring and a 24 px check on the chosen tile, a line that says what the chosen theme
+ * is, and a note under the dark themes. Nothing moves on hover.
  */
 
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
-import { Check, CheckCheck, X } from "lucide-react";
-import { CHAT_THEMES, CHAT_THEME_GROUPS, chatThemeVars, findChatTheme, type ChatTheme } from "@/lib/chat/themes";
+import { Check, CheckCheck, Moon, X } from "lucide-react";
+import { CHAT_THEMES, CHAT_THEME_GROUPS, DARK_THEMES_NOTE, chatThemeHint, chatThemeVars, findChatTheme, type ChatTheme } from "@/lib/chat/themes";
 import { BUBBLE_STYLES, bubbleClasses } from "@/lib/chat/bubbleStyles";
 import { WALLPAPERS, WALLPAPER_GROUPS, canvasCss, resolveWallpaper, type Wallpaper } from "@/lib/chat/wallpapers";
 import { useT } from '@/lib/i18n/client';
@@ -109,14 +113,15 @@ function Preview({ theme, bubbleStyle, wallpaper }: { theme: ChatTheme; bubbleSt
 
 /* ── Tiles ──────────────────────────────────────────────────────────────── */
 
-const RING_ON = "shadow-[0_0_0_2px_#15171c]";
-const RING_OFF = "shadow-[0_0_0_1px_#e4e7ec] hover:shadow-[0_0_0_1px_#c2c7d0]";
+// The chosen tile: an ink ring (design 225). The others: a hairline, the same on hover.
+const RING_ON = "shadow-[0_0_0_2px_var(--ld-ink)]";
+const RING_OFF = "shadow-[0_0_0_1px_var(--ld-line)]";
 const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15171c]";
 
 function SelectedDot() {
   return (
-    <span className="icon-btn absolute top-1.5 right-1.5 w-[18px] h-[18px] rounded-full bg-[#15171c] ring-2 ring-white flex items-center justify-center" aria-hidden="true">
-      <Check size={10} strokeWidth={3.2} className="text-white" />
+    <span className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full ring-2 ring-white flex items-center justify-center" style={{ background: 'var(--ld-ink)' }} aria-hidden="true" data-testid="appearance-chosen">
+      <Check size={14} strokeWidth={3} className="text-white" />
     </span>
   );
 }
@@ -140,10 +145,10 @@ function ThemeTile({ theme, selected, onSelect }: { theme: ChatTheme; selected: 
       >
         <span className="absolute left-[9%] top-[16%] h-[18%] w-[52%] rounded-full" style={{ backgroundColor: theme.received, boxShadow: `inset 0 0 0 1px ${theme.border}` }} />
         <span className="absolute left-[9%] top-[40%] h-[18%] w-[34%] rounded-full" style={{ backgroundColor: theme.received, boxShadow: `inset 0 0 0 1px ${theme.border}` }} />
-        <span className="absolute right-[9%] bottom-[14%] h-[20%] w-[48%] rounded-full transition-transform duration-200 group-hover:-translate-y-0.5" style={{ backgroundColor: theme.accent }} />
+        <span className="absolute right-[9%] bottom-[14%] h-[20%] w-[48%] rounded-full" style={{ backgroundColor: theme.accent }} />
         {selected && <SelectedDot />}
       </span>
-      <span className="block mt-1.5 px-0.5 text-[12.5px] font-medium text-[#15171c] truncate">{tr(theme.label)}</span>
+      <span className="ld-small block mt-1.5 px-0.5 truncate" style={{ color: 'var(--ld-ink)', fontWeight: selected ? 600 : 500 }}>{tr(theme.label)}</span>
     </button>
   );
 }
@@ -204,9 +209,9 @@ function BubbleTile({ id, label, description, theme, wallpaper, selected, onSele
 
 function SectionTitle({ id, children, count }: { id: string; children: React.ReactNode; count?: number }) {
   return (
-    <h3 id={id} className="flex items-baseline gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#5b606b] mb-2.5">
+    <h3 id={id} className="ld-label flex items-baseline gap-2 mb-2.5">
       {children}
-      {typeof count === "number" && <span className="font-medium normal-case tracking-normal text-[#5b606b]">{count}</span>}
+      {typeof count === "number" && <span className="font-medium normal-case tracking-normal">{count}</span>}
     </h3>
   );
 }
@@ -311,15 +316,15 @@ export function ThemePickerSheet({
               <div className="flex-1 min-h-0 flex flex-col">
                 <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
                   <div className="min-w-0">
-                    <h2 id={titleId} className="text-[18px] font-semibold text-[#15171c] leading-tight">{tr("Appearance")}</h2>
-                    <p className="text-[12.5px] text-[#5b606b] mt-0.5 truncate">
+                    <h2 id={titleId} className="ld-title">{tr("Appearance")}</h2>
+                    <p className="ld-meta truncate" style={{ marginTop: 2 }}>
                       {tab === "wallpaper" && wallpaperScope ? tr("Wallpaper for: {wallpaperScope}", { wallpaperScope }) : tr("Changes apply right away.")}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={onClose}
-                    className={`icon-btn w-9 h-9 rounded-full lg-orb flex items-center justify-center text-[#475061] transition ${FOCUS}`}
+                    className={`ld-icon-btn ${FOCUS}`}
                     aria-label={tr("Close")}
                   >
                     <X size={17} strokeWidth={2} />
@@ -343,7 +348,7 @@ export function ThemePickerSheet({
                         {tab === t.id && <motion.span layoutId="appearance-tab" className="lg-dock-capsule absolute inset-0 rounded-full" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
                         <span className="relative" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
                           <span>{tr(t.label)}</span>
-                          <span aria-label={tr("{count} options", { count: t.count })} style={{ fontSize: 11.5, fontWeight: 600, lineHeight: '18px', minWidth: 22, padding: '0 6px', borderRadius: 999, background: tab === t.id ? '#eef0f3' : 'rgba(255,255,255,0.7)', color: '#727a88', fontVariantNumeric: 'tabular-nums', textAlign: 'center' }}>{t.count}</span>
+                          <span aria-label={tr("{count} options", { count: t.count })} style={{ fontSize: 12, fontWeight: 600, lineHeight: '18px', minWidth: 22, padding: '0 6px', borderRadius: 999, background: tab === t.id ? '#eef0f3' : 'rgba(255,255,255,0.7)', color: 'var(--ld-text-3)', fontVariantNumeric: 'tabular-nums', textAlign: 'center' }}>{t.count}</span>
                         </span>
                       </button>
                     ))}
@@ -352,16 +357,30 @@ export function ThemePickerSheet({
 
                 <div className="flex-1 min-h-0 overflow-y-auto px-5 pt-1 pb-6 overscroll-contain">
                   {tab === "theme" && (
-                    <div role="radiogroup" aria-label={tr("Colour theme")} onKeyDown={onThemeKeys} className="flex flex-col gap-6">
-                      {themesByGroup.map(([group, items]) => (
-                        <section key={group} aria-labelledby={`${titleId}-t-${group}`}>
-                          <SectionTitle id={`${titleId}-t-${group}`} count={items.length}>{tr(group)}</SectionTitle>
-                          <div className="grid grid-cols-3 gap-2.5">
-                            {items.map(t => <ThemeTile key={t.id} theme={t} selected={t.id === theme.id} onSelect={() => onSelectTheme(t)} />)}
-                          </div>
-                        </section>
-                      ))}
-                    </div>
+                    <>
+                      {/* Design 225: what the chosen theme is, in words. */}
+                      <p className="ld-meta mb-4" role="status" data-testid="theme-hint">
+                        <span style={{ color: 'var(--ld-ink)', fontWeight: 600 }}>{tr(theme.label)}</span>
+                        {" · "}{tr(chatThemeHint(theme))}
+                      </p>
+                      <div role="radiogroup" aria-label={tr("Colour theme")} onKeyDown={onThemeKeys} className="flex flex-col gap-6">
+                        {themesByGroup.map(([group, items]) => (
+                          <section key={group} aria-labelledby={`${titleId}-t-${group}`}>
+                            <SectionTitle id={`${titleId}-t-${group}`} count={items.length}>{tr(group)}</SectionTitle>
+                            <div className="grid grid-cols-3 gap-2.5">
+                              {items.map(t => <ThemeTile key={t.id} theme={t} selected={t.id === theme.id} onSelect={() => onSelectTheme(t)} />)}
+                            </div>
+                            {/* Design 231: the dark themes are optional and keep the same contrast floor. */}
+                            {group === "Dark" && (
+                              <div className="ld-note mt-3" data-testid="dark-themes-note">
+                                <span style={{ flex: 'none', marginTop: 2 }}><Moon size={16} aria-hidden="true" /></span>
+                                <span>{tr(DARK_THEMES_NOTE)}</span>
+                              </div>
+                            )}
+                          </section>
+                        ))}
+                      </div>
+                    </>
                   )}
 
                   {tab === "wallpaper" && showWallpaper && (

@@ -6461,5 +6461,8 @@
  "Public fee": "Comisión pública",
  "Use amounts you can afford to lose while the beta lasts.": "Usa importes que puedas permitirte perder mientras dure la beta.",
  "{count} of {max}": "{count} de {max}",
- "You have reached {max} linked computers. Linking another signs out the one linked longest ago; to choose which, unlink one first.": "Has llegado a {max} ordenadores enlazados. Si enlazas otro, se cierra la sesión del que lleva más tiempo enlazado; para elegir cuál, desconecta uno antes."
+ "You have reached {max} linked computers. Linking another signs out the one linked longest ago; to choose which, unlink one first.": "Has llegado a {max} ordenadores enlazados. Si enlazas otro, se cierra la sesión del que lleva más tiempo enlazado; para elegir cuál, desconecta uno antes.",
+ "The default theme of Ledger Chat.": "El tema por defecto de Ledger Chat.",
+ "Optional. It changes only how you see Ledger Chat.": "Opcional. Solo cambia cómo ves tú Ledger Chat.",
+ "Dark themes keep the same minimum contrast as the light ones: 4.5:1 for text.": "Los temas oscuros mantienen el mismo contraste mínimo que los claros: 4,5:1 para el texto."
 }
