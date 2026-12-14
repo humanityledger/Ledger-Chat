@@ -73,6 +73,7 @@ const PUBLIC_PATHS = new Set([
   '/privacy',
   '/terms',
   '/account/delete', // Delete your account: Google Play requires a web page anyone can open; it asks for sign-in itself
+  '/child-safety', // Child safety standards: Google Play requires a public page that loads without signing in
   '/whitepaper',
   '/security/audits',
   '/network/status',

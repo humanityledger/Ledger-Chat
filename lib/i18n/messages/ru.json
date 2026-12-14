@@ -6323,5 +6323,11 @@
  "We delete your profile, settings, contacts, the people you blocked, your stories, your community posts, the messages our server holds for you and your key backups.": "Мы удалим ваш профиль, настройки, контакты, список заблокированных, ваши истории, публикации в сообществах, сообщения, которые хранит для вас наш сервер, и резервные копии ключа.",
  "We keep two keyed fingerprints of your passport check, so the same person cannot open a second account. They hold no name or document number.": "Мы сохраняем два ключевых отпечатка проверки паспорта, чтобы один и тот же человек не мог открыть второй аккаунт. В них нет имени и номера документа.",
  "Your account could not be deleted. Nothing was changed. Try again.": "Не удалось удалить аккаунт. Ничего не изменилось. Попробуйте ещё раз.",
- "Your account was deleted.": "Ваш аккаунт удалён."
+ "Your account was deleted.": "Ваш аккаунт удалён.",
+ "Report account": "Пожаловаться на аккаунт",
+ "A child is at risk or is sexualised": "Ребёнок в опасности или его сексуализируют",
+ "Tell us what is wrong with this account": "Расскажите, что не так с этим аккаунтом",
+ "Reported account": "Аккаунт, на который вы жалуетесь",
+ "We send moderation this account's address and the reason. No messages are sent. The chat stays end to end encrypted.": "Мы отправим модерации адрес этого аккаунта и причину. Сообщения не отправляются. Чат остаётся со сквозным шифрованием.",
+ "This report is escalated for review straight away. If a child is in danger now, call your local emergency number.": "Эта жалоба сразу передаётся на проверку. Если ребёнку угрожает опасность прямо сейчас, позвоните в местную экстренную службу."
 }

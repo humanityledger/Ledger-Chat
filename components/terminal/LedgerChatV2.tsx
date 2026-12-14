@@ -761,6 +761,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const [confirmRevokeId, setConfirmRevokeId] = useState<string | null>(null);
   // The message being reported (design 090).
   const [reporting, setReporting] = useState<{ id: string; content: string } | null>(null);
+  /** Design 195: the account being reported from Contact info (App Store 1.2). */
+  const [reportingAccount, setReportingAccount] = useState<string | null>(null);
   // Blocking from contact info asks first (design 194).
   const [confirmBlockPeer, setConfirmBlockPeer] = useState<string | null>(null);
   // Delete chat and Leave group from the list ask first (design 111).
@@ -1868,6 +1870,21 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messageHash: msgHash, timestamp: Date.now(), reason, reportedAddress }),
+      });
+      if (!r.ok) throw new Error(String(r.status));
+      toast.success(tr("Reported. Thank you."));
+    } catch {
+      toast.error(tr("The report did not go through. Try again in a moment."));
+    }
+  };
+
+  const reportAccount = async (address: string, reason: string) => {
+    try {
+      const r = await fetch('/api/moderation/report', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'account', reportedAddress: address, timestamp: Date.now(), reason }),
       });
       if (!r.ok) throw new Error(String(r.status));
       toast.success(tr("Reported. Thank you."));
@@ -8576,6 +8593,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             onVideoCall={() => { setShowContactInfo(false); handleStartCall('video', activePeer); }}
             onSearch={() => { setShowContactInfo(false); setShowSearch(true); }}
             onBlock={() => setConfirmBlockPeer(activePeer)}
+            onReport={/^0x[0-9a-f]{40}$/i.test(activePeer || '') ? () => setReportingAccount(activePeer) : undefined}
             isMuted={mutedPeers.has(activePeer.toLowerCase())}
             onToggleMute={() => toggleMute(activePeer)}
             client={client}
@@ -9935,6 +9953,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               onPay={() => setShowZkModal(true)}
               onToggleMute={() => toggleMute(activePeer)}
               onBlock={() => setConfirmBlockPeer(activePeer)}
+            onReport={/^0x[0-9a-f]{40}$/i.test(activePeer || '') ? () => setReportingAccount(activePeer) : undefined}
               onClearChat={() => setShowClearConfirm(true)}
             />
           )}
@@ -10859,6 +10878,20 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
            const reported = activePeer && /^0x[0-9a-f]{40}$/i.test(activePeer) ? activePeer : undefined;
            void reportMessage(r.id, r.content, reason, reported);
            if (alsoBlock && reported) blockPeer(reported);
+         }}
+       />
+
+       <ReportMessageSheet
+         open={!!reportingAccount}
+         target="account"
+         preview={reportingAccount ? getDisplayName(reportingAccount) : ''}
+         onClose={() => setReportingAccount(null)}
+         onReport={(reason, alsoBlock) => {
+           const who = reportingAccount;
+           setReportingAccount(null);
+           if (!who) return;
+           void reportAccount(who, reason);
+           if (alsoBlock) blockPeer(who);
          }}
        />
 

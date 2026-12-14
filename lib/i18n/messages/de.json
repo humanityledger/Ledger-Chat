@@ -6323,5 +6323,11 @@
  "We delete your profile, settings, contacts, the people you blocked, your stories, your community posts, the messages our server holds for you and your key backups.": "Wir löschen dein Profil, deine Einstellungen, Kontakte, die Personen, die du blockiert hast, deine Storys, deine Community-Beiträge, die Nachrichten, die unser Server für dich hält, und deine Schlüsselsicherungen.",
  "We keep two keyed fingerprints of your passport check, so the same person cannot open a second account. They hold no name or document number.": "Wir behalten zwei verschlüsselte Fingerabdrücke deiner Passprüfung, damit dieselbe Person kein zweites Konto eröffnen kann. Sie enthalten weder Namen noch Dokumentnummer.",
  "Your account could not be deleted. Nothing was changed. Try again.": "Dein Konto konnte nicht gelöscht werden. Es wurde nichts geändert. Versuch es noch einmal.",
- "Your account was deleted.": "Dein Konto wurde gelöscht."
+ "Your account was deleted.": "Dein Konto wurde gelöscht.",
+ "Report account": "Konto melden",
+ "A child is at risk or is sexualised": "Ein Kind ist in Gefahr oder wird sexualisiert",
+ "Tell us what is wrong with this account": "Sag uns, was mit diesem Konto nicht stimmt",
+ "Reported account": "Gemeldetes Konto",
+ "We send moderation this account's address and the reason. No messages are sent. The chat stays end to end encrypted.": "Wir senden der Moderation die Adresse dieses Kontos und den Grund. Es werden keine Nachrichten gesendet. Der Chat bleibt Ende-zu-Ende-verschlüsselt.",
+ "This report is escalated for review straight away. If a child is in danger now, call your local emergency number.": "Diese Meldung wird sofort zur Prüfung weitergeleitet. Ist ein Kind gerade in Gefahr, ruf deine örtliche Notrufnummer an."
 }

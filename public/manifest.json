@@ -1,7 +1,7 @@
 {
   "name": "Ledger Chat",
   "short_name": "Ledger Chat",
-  "description": "Sovereign, End-to-End Encrypted Messaging & Zero-Knowledge Protocol.",
+  "description": "Encrypted messages and private payments in one conversation.",
   "start_url": "/chat",
   "display": "standalone",
   "background_color": "#FFFFFF",

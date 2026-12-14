@@ -250,7 +250,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 192 | Compartir tu perfil | Móvil | `D192.dc.html` | `components/chat/profile/ProfileShare.tsx` | Diseñado |
 | 193 | Editar un contacto | Móvil | `D193.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
 | 194 | Bloquear: confirmación | Móvil | `D194.dc.html` | `components/chat/ui/ConfirmDialog.tsx` (info del contacto) | Integrado |
-| 195 | Denunciar una cuenta | Móvil | `D195.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
+| 195 | Denunciar una cuenta | Móvil | `D195.dc.html` | `components/chat/ContactInfoPanel.tsx` › `components/chat/ReportMessageSheet.tsx` (modo cuenta), `app/api/moderation/report/route.ts` | Base lista |
 | 196 | Contactos en común | Móvil | `D196.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
 | 197 | Por qué no importamos tu agenda | Móvil | `D197.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
 | 198 | Invitar a quien no usa Ledger Chat | Móvil | `D198.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |

@@ -6,7 +6,8 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Ledger Chat',
     short_name: 'Ledger Chat',
-    description: 'Enterprise Privacy Infrastructure & Decentralised Identity on the Aztec Network.',
+    // One description everywhere (store listings included), the README's own line (CLAUDE.md §1).
+    description: 'Encrypted messages and private payments in one conversation.',
     start_url: '/chat',
     display: 'standalone',
     orientation: 'portrait',
