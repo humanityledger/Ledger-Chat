@@ -4,6 +4,7 @@ import { ChatListRow, formatRowTime } from '@/components/chat/list/ChatListRow';
 import { ChatListFilters, ChatListFilterEmpty, ChatListInboxEmpty, ChatListLoading, ChatListSection } from '@/components/chat/list/ChatListChrome';
 import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
+import { ReportMessageSheet } from '@/components/chat/ReportMessageSheet';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
 import { BUSY_HEARTBEAT_MS, BUSY_TTL_MS, CALL_TABS_CHANNEL, busyElsewhere, fromCalledPeer, isAnswerDial, readCallTabsMessage, ringMayPlay, stopsRingHere } from '@/lib/calls/ring-guard';
 import { CallsIcon, ChatsIcon, CommunitiesIcon, ContactsIcon, PaymentsIcon, SettingsIcon, StatusIcon } from '@/components/chat/icons/LedgerIcons';
@@ -751,6 +752,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // Mattermost-grade Saved Messages & Shortcuts
   // Delete for everyone waits for a yes (design 076).
   const [confirmRevokeId, setConfirmRevokeId] = useState<string | null>(null);
+  // The message being reported (design 090).
+  const [reporting, setReporting] = useState<{ id: string; content: string } | null>(null);
   const [savedMessages, setSavedMessages] = useState<{ id: string; content: string; savedAt: number }[]>([]);
   const [showSavedModal, setShowSavedModal] = useState(false);
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
@@ -1827,22 +1830,23 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     toast.success(wasBlocked ? tr("Unblocked") : tr("Blocked. Their messages and calls will no longer reach you."));
   };
 
-  const reportMessage = async (msgId: string, content: string) => {
+  // Report (design 090): a SHA-256 fingerprint and the reason go to moderation, never the text.
+  const reportMessage = async (msgId: string, content: string, reason: string, reportedAddress?: string) => {
     setMessages(prev => prev.filter(m => m.id !== msgId));
     setContextMenu(null);
-    toast.success(tr("Reported. Thank you."));
-    
     try {
       const msgHash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(content))))
         .map(b => b.toString(16).padStart(2, '0')).join('');
-      
-      await fetch('/api/moderation/report', {
+      const r = await fetch('/api/moderation/report', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messageHash: msgHash, timestamp: new Date() })
+        body: JSON.stringify({ messageHash: msgHash, timestamp: Date.now(), reason, reportedAddress }),
       });
-    } catch (e) {
-      console.error("Report failed", e);
+      if (!r.ok) throw new Error(String(r.status));
+      toast.success(tr("Reported. Thank you."));
+    } catch {
+      toast.error(tr("The report did not go through. Try again in a moment."));
     }
   };
 
@@ -10533,6 +10537,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                      <Pencil size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Edit")}
                    </button>
                  )}
+                 {!mine && (
+                   <button role="menuitem" type="button" onClick={() => { setReporting({ id: contextMenu.id, content: contextMenu.content }); setContextMenu(null); }} className={`${item} text-[#d93036]`}>
+                     <Flag size={16} strokeWidth={1.8} />{" "}{tr("Report")}
+                   </button>
+                 )}
                  <div className="h-px bg-[#eceef2] my-1 mx-2" />
                  {/* Delete for me – persists via deleted-messages.ts */}
                  <button role="menuitem" type="button" onClick={() => {
@@ -10756,6 +10765,20 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
        ) : null}
 
        {/* Clear chat confirmation */}
+       <ReportMessageSheet
+         open={!!reporting}
+         preview={reporting ? formatMessagePreview(reporting.content) : ''}
+         onClose={() => setReporting(null)}
+         onReport={(reason, alsoBlock) => {
+           const r = reporting;
+           setReporting(null);
+           if (!r) return;
+           const reported = activePeer && /^0x[0-9a-f]{40}$/i.test(activePeer) ? activePeer : undefined;
+           void reportMessage(r.id, r.content, reason, reported);
+           if (alsoBlock && reported) blockPeer(reported);
+         }}
+       />
+
        <ConfirmDialog
          open={!!confirmRevokeId}
          title={tr("Delete for everyone?")}

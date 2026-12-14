@@ -6204,5 +6204,15 @@
  "Them": "Собеседник",
  "The search runs on this device. Nothing you type here leaves it.": "Поиск выполняется на этом устройстве. Ничего из того, что вы вводите, не покидает его.",
  "Delete for everyone?": "Удалить у всех?",
- "The message disappears from the other devices in this chat when they next connect. If someone already read or copied it, that cannot be undone.": "Сообщение исчезнет с остальных устройств в этом чате, когда они снова подключатся. Если кто-то уже прочитал или скопировал его, это не отменить."
+ "The message disappears from the other devices in this chat when they next connect. If someone already read or copied it, that cannot be undone.": "Сообщение исчезнет с остальных устройств в этом чате, когда они снова подключатся. Если кто-то уже прочитал или скопировал его, это не отменить.",
+ "Tell us what is wrong with this message": "Расскажите, что не так с этим сообщением",
+ "Report and block": "Пожаловаться и заблокировать",
+ "Only report": "Только пожаловаться",
+ "Reported message": "Сообщение, на которое вы жалуетесь",
+ "Spam or scam": "Спам или мошенничество",
+ "Harassment or threats": "Травля или угрозы",
+ "Unwanted sexual content": "Нежелательный сексуальный контент",
+ "Something else": "Другое",
+ "We send moderation a fingerprint of this message and the reason, not its text. The chat stays end to end encrypted.": "Мы отправляем модерации отпечаток этого сообщения и причину, но не его текст. Чат остаётся со сквозным шифрованием.",
+ "The report did not go through. Try again in a moment.": "Жалоба не отправилась. Попробуйте ещё раз чуть позже."
 }

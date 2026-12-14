@@ -13,9 +13,11 @@ import { ScheduleMessageSheet } from '@/components/chat/ScheduleMessageSheet';
 import { InChatSearch } from '@/components/chat/InChatSearch';
 import { PrivateNotesView } from '@/components/chat/PrivateNotesView';
 import { ContactInfoPanel } from '@/components/chat/ContactInfoPanel';
+import { ReportMessageSheet } from '@/components/chat/ReportMessageSheet';
+import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 import { FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
 
-export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact'] as const;
+export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke'] as const;
 export type HarnessSheet = (typeof HARNESS_SHEETS)[number];
 
 export function isHarnessSheet(v: string | null): v is HarnessSheet {
@@ -72,6 +74,10 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
       return <InChatSearchWithQuery />;
     case 'notes':
       return <PrivateNotesView wallet={HARNESS_ME} onClose={noop} />;
+    case 'report':
+      return <ReportMessageSheet open preview={plain[0]?.content ?? ''} onReport={noop} onClose={noop} />;
+    case 'revoke':
+      return <ConfirmDialog open title="Delete for everyone?" text="The message disappears from the other devices in this chat when they next connect. If someone already read or copied it, that cannot be undone." confirmLabel="Delete for everyone" onConfirm={noop} onCancel={noop} />;
     case 'contact':
       return (
         <ContactInfoPanel
