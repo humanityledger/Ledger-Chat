@@ -273,7 +273,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 208 | Notificaciones | Móvil | `Notificaciones.dc.html` | `app/settings/notifications` | Diseñado |
 | 209 | Ledger Relay propio | Móvil | `Relay.dc.html` | `components/chat/settings/NodeChoiceSheet.tsx` | Diseñado |
 | 210 | Ajustes en escritorio | Escritorio | `D210.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 211 | Diagnóstico de mensajería | Móvil | `D211.dc.html` | `components/chat/settings/MessagingStatusPanel.tsx` | Diseñado |
+| 211 | Diagnóstico de mensajería | Móvil | `D211.dc.html` | `components/chat/settings/MessagingStatusPanel.tsx` | Integrado (sin fila de versión: la versión en marcha está en Acerca de, 223) |
 | 212 | Últimos accesos | Móvil | `D212.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 213 | Añadir una llave de acceso | Móvil | `D213.dc.html` | `components/link/BackupPasskeyCard.tsx` | Diseñado |
 | 214 | Bloqueo de la app | Móvil | `D214.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |

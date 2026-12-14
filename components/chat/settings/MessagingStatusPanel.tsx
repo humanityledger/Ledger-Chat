@@ -5,7 +5,7 @@
  * "Copy report" gives a text without addresses, ids, contacts or messages, to send to support.
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, AlertTriangle, XCircle, Copy, RefreshCw } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, XCircle, Copy, RefreshCw, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { useT } from '@/lib/i18n/client';
 import { copyText } from '@/lib/ui/copyText';
@@ -61,29 +61,34 @@ export function MessagingStatusPanel({ onClose }: { onClose: () => void }) {
     else toast.error(t('Could not copy. Select the text and copy it by hand.'));
   };
 
+  // Design 211 (14 Dec 2026): the board structure. Each check is a row with its icon and its words
+  // (never a colour alone), the account code in a card, and what the report holds before Copy.
   return (
-    <div className="px-6 pb-6" data-testid="messaging-status">
-      <h3 className="text-[20px] font-semibold text-[#15171c] mb-1">{t('Messaging status')}</h3>
-      <p className="text-[13px] text-[#5b606b] leading-snug mb-4">{t('Checks on this device whether messages can go out, come in and reach your other devices. Nothing is sent to our server.')}</p>
+    <div className="px-5 pb-5 flex flex-col gap-3" data-testid="messaging-status">
+      <div>
+        <h3 className="ld-title">{t('Messaging status')}</h3>
+        <p className="ld-meta" style={{ marginTop: 2 }}>{t('For support')}</p>
+      </div>
+      <p className="ld-small">{t('Checks on this device whether messages can go out, come in and reach your other devices. Nothing is sent to our server.')}</p>
 
       {report && (
-        <div className="rounded-2xl border border-[#e4e7ec] bg-[#f7f8fa] px-4 py-3 mb-4">
-          <p className="text-[12px] uppercase tracking-wide text-[#5b606b]">{t('Messaging account code')}</p>
-          <p className="text-[24px] font-semibold tabular-nums tracking-[0.12em] text-[#15171c]" data-testid="account-code">{report.accountCode ?? '—'}</p>
-          <p className="text-[12.5px] text-[#5b606b] leading-snug">{t('Open this screen on your phone and on your computer: the code must be the same. If it is different, each device is signed in with a different wallet and nothing can sync between them.')}</p>
+        <div className="ld-card ld-card--pad">
+          <p className="ld-meta">{t('Messaging account code')}</p>
+          <p className="tabular-nums" style={{ fontSize: 24, fontWeight: 600, letterSpacing: '0.12em', color: 'var(--ld-ink)' }} data-testid="account-code">{report.accountCode ?? '—'}</p>
+          <p className="ld-small">{t('Open this screen on your phone and on your computer: the code must be the same. If it is different, each device is signed in with a different wallet and nothing can sync between them.')}</p>
         </div>
       )}
 
-      {busy && !report && <p className="text-[14px] text-[#5b606b]" role="status">{t('Checking…')}</p>}
+      {busy && !report && <p className="ld-meta" role="status">{t('Checking…')}</p>}
 
       {report && (
-        <ul className="flex flex-col gap-2.5 mb-5" aria-live="polite">
+        <ul className="ld-card list-none m-0 p-0" aria-live="polite" data-testid="messaging-checks">
           {report.checks.map((c) => {
             const { Icon, color } = ICON[c.verdict];
             return (
-              <li key={c.key} className="flex items-start gap-2.5">
-                <Icon size={18} color={color} aria-hidden="true" className="mt-[2px] shrink-0" />
-                <span className="text-[14px] text-[#15171c] leading-snug">{t(c.text, c.vars)}</span>
+              <li key={c.key} className="ld-row" style={{ alignItems: 'flex-start' }}>
+                <span className="ld-row__icon" aria-hidden="true"><Icon size={18} color={color} /></span>
+                <span className="ld-row__text"><span className="ld-body">{t(c.text, c.vars)}</span></span>
               </li>
             );
           })}
@@ -103,7 +108,7 @@ export function MessagingStatusPanel({ onClose }: { onClose: () => void }) {
             x.reconnectThisDevice(address);
             setTimeout(() => window.location.reload(), 300);
           }}
-          className="w-full h-12 mb-3 rounded-xl bg-[#cf222e] text-white text-[15px] font-semibold"
+          className="ld-btn ld-btn--danger"
         >
           {t('Reconnect this device')}
         </button>
@@ -123,20 +128,25 @@ export function MessagingStatusPanel({ onClose }: { onClose: () => void }) {
             if (address) x.destroyXMTPClient(address);
             setTimeout(() => window.location.reload(), 300);
           }}
-          className="w-full h-12 mb-3 rounded-xl bg-[#15171c] text-white text-[15px] font-semibold"
+          className="ld-btn ld-btn--primary"
         >
           {t('Restart messaging')}
         </button>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => void run()} disabled={busy} className="inline-flex items-center gap-2 h-11 px-4 rounded-xl bg-[#15171c] text-white text-[14px] font-semibold disabled:opacity-60">
+      <div className="ld-note">
+        <span style={{ flex: 'none', marginTop: 2 }}><ShieldCheck size={16} aria-hidden="true" /></span>
+        <span>{t('This report has no messages, contacts or addresses. You can read all of it before you send it.')}</span>
+      </div>
+
+      <button type="button" onClick={() => void copy()} disabled={!report} className="ld-btn ld-btn--primary">
+        <Copy size={16} aria-hidden="true" /> {t('Copy report')}
+      </button>
+      <div className="flex gap-2">
+        <button type="button" onClick={() => void run()} disabled={busy} className="ld-btn ld-btn--secondary">
           <RefreshCw size={16} aria-hidden="true" /> {busy ? t('Checking…') : t('Check again')}
         </button>
-        <button type="button" onClick={() => void copy()} disabled={!report} className="inline-flex items-center gap-2 h-11 px-4 rounded-xl border-2 border-[#d4d8de] text-[#15171c] text-[14px] font-semibold disabled:opacity-60">
-          <Copy size={16} aria-hidden="true" /> {t('Copy report')}
-        </button>
-        <button type="button" onClick={onClose} className="h-11 px-4 rounded-xl text-[#3c4350] text-[14px] font-semibold">{t('Close')}</button>
+        <button type="button" onClick={onClose} className="ld-btn ld-btn--text">{t('Close')}</button>
       </div>
     </div>
   );
