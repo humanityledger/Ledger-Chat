@@ -64,6 +64,7 @@ export const SETTING_EFFECTS: Partial<Record<keyof LedgerProtocolSettings, Setti
   enter_to_send: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'Enter sends; Shift+Enter makes a new line.' },
   tone_translator: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'Softens strong language before sending.' },
   smart_macros: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'Typing /add sends your wallet address.' },
+  scam_shield: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'Scam warnings in chats and the check before sending a recovery phrase or private key, on this device.' },
 
   // Profile
   displayName: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'Your name in the chat and on your devices.' },
