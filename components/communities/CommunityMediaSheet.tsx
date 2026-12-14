@@ -6,7 +6,7 @@
  * a phone (safe areas respected), a side sheet on a computer. Esc closes; arrows move in the viewer.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, BarChart3, ChevronLeft, ChevronRight, Download, ExternalLink, FileText, Image as ImageIcon, Link2, Mic, Music2, Play, Search, Sticker, X } from 'lucide-react';
+import { ArrowLeft, BarChart3, ChevronLeft, ChevronRight, Download, ExternalLink, FileText, Image as ImageIcon, Link2, Mic, Music2, Play, Search, ShieldCheck, Sticker, X } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';
 import { MEDIA_TABS, buildMediaIndex, searchMedia, tallyVotes, type IndexInput, type MediaItem, type MediaTab } from '@/lib/communities/media-index';
@@ -162,6 +162,30 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
               {(items as Extract<MediaItem, { tab: 'gifs' }>[]).map((it) => (
                 <span key={it.id} className="relative aspect-square bg-[#eef0f3] overflow-hidden"><img src={it.url} alt="" loading="lazy" referrerPolicy="no-referrer" className="absolute inset-0 w-full h-full object-cover" /></span>
               ))}
+            </div>
+          ) : tab === 'files' ? (
+            // Design 132 (14 Dec 2026): files as rows of one card, then how they reach this device.
+            <div className="p-3 flex flex-col gap-3">
+              <ul className="ld-card list-none m-0 p-0" data-testid="community-files">
+                {(items as Extract<MediaItem, { tab: 'files' }>[]).map((it) => (
+                  <li key={`files:${it.id}`} className="ld-row">
+                    <span className="ld-row__icon" aria-hidden="true"><FileText size={18} /></span>
+                    <span className="ld-row__text">
+                      <span className="ld-body block truncate" style={{ fontWeight: 500 }}>{it.name}</span>
+                      <span className="ld-small block tabular-nums">{[size(it.size), day(it.at)].filter(Boolean).join(' · ')}</span>
+                    </span>
+                    {it.att && (
+                      <button type="button" onClick={() => void download(it.att!)} className="ld-icon-btn" aria-label={t('Download {name}', { name: it.name })}>
+                        <Download size={18} aria-hidden="true" />
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <div className="ld-note">
+                <span style={{ flex: 'none', marginTop: 2 }}><ShieldCheck size={16} aria-hidden="true" /></span>
+                <span>{t('Files download encrypted and are decrypted on your device.')}</span>
+              </div>
             </div>
           ) : (
             <ul className="list-none m-0 p-3 space-y-2">

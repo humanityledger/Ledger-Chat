@@ -6513,5 +6513,7 @@
  "The video is stored on our server, encrypted at rest, and stops being available after 24 hours.": "Видео хранится на нашем сервере в зашифрованном виде и перестаёт быть доступным через 24 часа.",
  "This story is no longer here": "Этой истории больше нет",
  "Stories last 24 hours. You can share a new one at any time.": "Истории живут 24 часа. Вы можете поделиться новой в любое время.",
- "Stories last 24 hours. {name} can share a new one at any time.": "Истории живут 24 часа. {name} может поделиться новой в любое время."
+ "Stories last 24 hours. {name} can share a new one at any time.": "Истории живут 24 часа. {name} может поделиться новой в любое время.",
+ "Files download encrypted and are decrypted on your device.": "Файлы загружаются в зашифрованном виде и расшифровываются на вашем устройстве.",
+ "Download {name}": "Скачать {name}"
 }
