@@ -177,7 +177,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 134 | Solicitud de entrada enviada | Móvil | `D134.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
 | 135 | Normas de la comunidad | Móvil | `D135.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
 | 136 | Expulsar a un miembro: confirmación | Móvil | `D136.dc.html` | `components/chat/ui/ConfirmDialog.tsx` en `CommunityManage` y `MemberSheet` | Integrado |
-| 137 | Modo lento activo | Móvil | `D137.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
+| 137 | Modo lento activo | Móvil | `D137.dc.html` | `components/communities/CommunityReader.tsx` | Integrado |
 | 138 | Comunidad antigua en solo lectura | Móvil | `D138.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
 | 139 | Transferir la propiedad | Móvil | `D139.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
 | 140 | Encuesta en un tema | Móvil | `D140.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |

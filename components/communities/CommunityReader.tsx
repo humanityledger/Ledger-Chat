@@ -53,7 +53,7 @@ import { addMissingMembers, mlsGroupOf, postToGroup, readGroupPosts, syncAllComm
 import { createCommunityGroup, requestHistory, restoreChannelGroup, sendHistoryCapsule } from '@/lib/communities/mls';
 import { markWaitingHere } from '@/lib/communities/waiting-here';
 import { absorbHistory } from '@/lib/communities/mls-history-backfill';
-import { checkPost, effectivePermissions, encodePin, isPrivileged, mayPinFor, pinnedIds, rankIn, spamIds, type CommunityPermissions, type PostKind, type Rank } from '@/lib/communities/settings';
+import { checkPost, effectivePermissions, formatWait, slowModeLeft, encodePin, isPrivileged, mayPinFor, pinnedIds, rankIn, spamIds, type CommunityPermissions, type PostKind, type Rank } from '@/lib/communities/settings';
 import { followSuccessor, recreateOnMls } from '@/lib/communities/recreate';
 import { resolveInboxIdToAddress, streamGroupCreations } from '@/lib/xmtp/client';
 import { reportSyncCode } from '@/lib/sync/telemetry-report';
@@ -993,6 +993,21 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     if (answer.outside && !outsideReported.current) { outsideReported.current = true; reportSyncCode('join_outside'); }
   }, [awaitingAccess, answer.outside]);
   const mayWrite = !mlsGroup || !communityLoaded || checkPost(rules, myRank, 'text', '', null).ok;
+  // Design 137: while slow mode makes this person wait, the wait counts down under the composer
+  // and in it. The clock ticks only while there is something to count.
+  const [slowNow, setSlowNow] = useState(() => Date.now());
+  const slowLeft = mlsGroup ? slowModeLeft(rules, myRank, lastOwnPostAt, slowNow) : 0;
+  useEffect(() => {
+    if (!mlsGroup || !(rules.slowModeSeconds > 0) || !lastOwnPostAt) return;
+    setSlowNow(Date.now());
+    if (slowModeLeft(rules, myRank, lastOwnPostAt, Date.now()) <= 0) return;
+    const iv = setInterval(() => {
+      const n = Date.now();
+      setSlowNow(n);
+      if (slowModeLeft(rules, myRank, lastOwnPostAt, n) <= 0) clearInterval(iv);
+    }, 1000);
+    return () => clearInterval(iv);
+  }, [mlsGroup, rules, myRank, lastOwnPostAt]);
   // Spam filter: on every member's app, posts it catches are hidden (never for privileged people).
   const spam = useMemo(() => (mlsGroup && rules.antiSpam ? spamIds(posts.filter((p) => !p.state).map((p) => ({ id: p.id, content: postText(p), authorAddress: p.authorAddress, createdAt: time(p) })), (a) => rankIn(roleInfo, a)) : new Set<string>()), [mlsGroup, rules.antiSpam, posts, roleInfo]);
 
@@ -1698,6 +1713,9 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
             <p className="mb-2 text-[16px] leading-snug" style={{ color: INK_SOFT }} role="note">{tr("Only the owner, admins and moderators can post in this community.")}</p>
           )}
           {mlsGroup && rules.slowModeSeconds > 0 && !isPrivileged(myRank) && (
+            slowLeft > 0 ? (
+              <p className="mb-2 text-[15px] leading-snug text-center tabular-nums" style={{ color: INK_SOFT }} role="status" data-testid="slow-mode-wait">{tr("Slow mode: you can post again in {time}", { time: formatWait(slowLeft) })}</p>
+            ) :
             <p className="mb-2 text-[15px] leading-snug" style={{ color: INK_SOFT }}>{tr("Slow mode: one post every {time}.", { time: rules.slowModeSeconds >= 3600 ? tr('1 hour') : rules.slowModeSeconds >= 60 ? tr('{n} min', { n: rules.slowModeSeconds / 60 }) : tr('{n} s', { n: rules.slowModeSeconds }) })}</p>
           )}
           <div className="relative">
@@ -1734,7 +1752,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
             aria-controls={`mention-list-${communityId}`}
             aria-autocomplete="list"
             aria-activedescendant={mention && mentionList.length ? `mention-${communityId}-${mentionRow}` : undefined}
-            placeholder={tr("Write your message here")}
+            placeholder={slowLeft > 0 ? tr("Wait {time}", { time: formatWait(slowLeft) }) : tr("Write your message here")}
             className="lg-composer w-full rounded-[24px] outline-none px-5 py-3 text-[18px] leading-relaxed resize-none placeholder:text-[#5b606b]"
             style={{ color: INK }}
           />
