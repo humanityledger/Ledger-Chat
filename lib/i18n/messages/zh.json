@@ -6239,5 +6239,21 @@
  "Tap to change the timer": "点按以更改时长",
  "Voice or video, at a set time": "语音或视频，在约定时间",
  "Write now, send later": "现在写，稍后发",
- "Write the note in the field first": "先在输入框写好笔记"
+ "Write the note in the field first": "先在输入框写好笔记",
+ "Web Crypto (encryption)": "Web Crypto（加密）",
+ "IndexedDB (storage on the device)": "IndexedDB（设备上的存储）",
+ "WebAssembly (the message client and the wallet)": "WebAssembly（消息客户端和钱包）",
+ "BigInt (numbers for keys and amounts)": "BigInt（用于密钥和金额的数字）",
+ "This browser cannot run Ledger Chat": "此浏览器无法运行 Ledger Chat",
+ "Ledger Chat encrypts on your device and needs these browser features, which this browser does not offer:": "Ledger Chat 在你的设备上加密，需要以下浏览器功能，而此浏览器没有：",
+ "A current version of Chrome, Edge, Brave, Safari or Firefox has all of them.": "最新版的 Chrome、Edge、Brave、Safari 或 Firefox 都具备这些功能。",
+ "The time on this device is wrong": "此设备的时间不正确",
+ "It is {n} minutes behind. Encrypted messages, identity checks and payment proofs carry times, and some of them fail with the wrong time.": "慢了 {n} 分钟。加密消息、身份验证和付款证明都带有时间，时间不对时其中一些会失败。",
+ "It is {n} minutes ahead. Encrypted messages, identity checks and payment proofs carry times, and some of them fail with the wrong time.": "快了 {n} 分钟。加密消息、身份验证和付款证明都带有时间，时间不对时其中一些会失败。",
+ "Turn on “Set time automatically” in the system settings.": "在系统设置中开启“自动设置时间”。",
+ "I have fixed it": "我已改好",
+ "This device is almost full": "此设备空间快满了",
+ "{free} left for Ledger Chat in this browser. Your messages, files and keys are kept on the device; when it is full, new files may not be saved.": "此浏览器中 Ledger Chat 还剩 {free}。你的消息、文件和密钥都保存在设备上；空间用完后，新文件可能无法保存。",
+ "Free space on the device, or remove downloaded files in Settings › Storage and data.": "请释放设备空间，或在“设置 › 存储和数据”中删除已下载的文件。",
+ "Got it": "知道了"
 }

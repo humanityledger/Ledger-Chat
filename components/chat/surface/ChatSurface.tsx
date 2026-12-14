@@ -6,6 +6,7 @@ import { ChatEngineProvider } from '@/context/ChatEngineProvider';
 import { KeyboardViewport } from '@/components/layout/KeyboardViewport';
 import { BootMark } from '@/components/layout/BootMark';
 import { useEffect, useState } from 'react';
+import { DeviceChecks } from '@/components/system/DeviceChecks';
 
 // /chat?debug=delivery shows this browser's delivery events (lib/xmtp/diag.ts), for a report.
 const DeliveryDebugPanel = dynamic(() => import('@/components/chat/DeliveryDebugPanel'), { ssr: false });
@@ -65,6 +66,8 @@ export function ChatSurface({ visible, onRequestVisible }: { visible: boolean; o
   if (OxideHarness && harnessName() === 'oxide') return <OxideHarness />;
   if (ChatListHarness && (harnessName() === 'chatlist' || harnessName() === 'conversation')) return <ChatListHarness view={harnessName() as 'chatlist' | 'conversation'} />;
   return (
+    // Browser features, clock and storage (designs 294, 299, 300): components/system/DeviceChecks.
+    <DeviceChecks active={visible}>
     <TuringShieldGate>
       {/* Only the chat on screen follows the keyboard; hidden, it must not resize other pages. */}
       {visible && <KeyboardViewport />}
@@ -85,5 +88,6 @@ export function ChatSurface({ visible, onRequestVisible }: { visible: boolean; o
         </div>
       </ChatEngineProvider>
     </TuringShieldGate>
+    </DeviceChecks>
   );
 }
