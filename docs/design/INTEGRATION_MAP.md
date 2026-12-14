@@ -372,7 +372,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 292 | Aviso dentro de la app | Móvil | `D292.dc.html` | nueva | Diseñado |
 | 293 | Instalar la app | Móvil | `D293.dc.html` | `components/mobile/PWAInstallBanner.tsx` | Integrado |
 | 294 | Navegador no compatible | Escritorio | `D294.dc.html` | `components/system/DeviceChecks.tsx` + `lib/system/deviceChecks.ts` | Integrado |
-| 295 | Riesgos de la beta | Móvil | `D295.dc.html` | `components/chat/AlphaRiskAck.tsx` | Diseñado |
+| 295 | Riesgos de la beta | Móvil | `D295.dc.html` | `components/chat/AlphaRiskAck.tsx` | Integrado (sin «Tú guardas las claves»: hay recuperación con passkey y con otro dispositivo, así que esa frase no es cierta) |
 | 296 | Red de Aztec lenta | Móvil | `D296.dc.html` | `components/status/StatusBoard.tsx` | Diseñado |
 | 297 | Página no encontrada | Escritorio | `D297.dc.html` | `app/not-found.tsx` | Integrado |
 | 298 | Navegación privada detectada | Móvil | `D298.dc.html` | nueva | Diseñado |
