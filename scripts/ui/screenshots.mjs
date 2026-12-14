@@ -182,6 +182,28 @@ for (const scheme of ['light', 'dark']) {
   }
 }
 
+// The sheets over a conversation (components/chat/e2e/ChatSheetsHarness.tsx), phone size, light and dark.
+const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact'];
+for (const scheme of ['light', 'dark']) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: scheme, reducedMotion: 'reduce' });
+  for (const sheet of HARNESS_SHEETS) {
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
+    try {
+      await page.goto(`${base}/chat?e2e=conversation&sheet=${sheet}`, { waitUntil: 'networkidle', timeout: 60000 });
+      await page.waitForSelector('[data-harness-ready]', { timeout: 15000 }).catch(() => errors.push('harness not mounted'));
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: path.join(out, `harness-sheet-${sheet}-390x844-${scheme}.png`) });
+    } catch (e) {
+      errors.push('goto: ' + String(e.message).slice(0, 160));
+    }
+    report.push({ page: `harness-sheet-${sheet}`, viewport: `390x844-${scheme}`, finalUrl: page.url(), errors });
+    await page.close();
+  }
+  await ctx.close();
+}
+
 // The same surfaces in each language (hl_locale cookie, lib/i18n/locales.ts), above the fold.
 const host = new URL(base).hostname;
 for (const locale of ['es', 'ru', 'de', 'zh']) {
