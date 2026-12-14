@@ -6,6 +6,8 @@
 
 Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se toca su aspecto), **Bloqueado por decisión** (005/006 entrar con wallet, 058 barra inferior: se queda el dock, 104/105 crear grupo desde el chat, 159/181 cifra de latencia).
 
+**14 de diciembre de 2026, ola 25 (apariencia):** integradas 225, 231 y 235 (87 integradas en el mapa). 228 no tiene efecto visible (`ui_density` no llega a ninguna burbuja) y 230 es la conversación real en tema oscuro: quedan en «Diseñado». Ver `PENDIENTE_2026-12-14.md`.
+
 **14 de diciembre de 2026, olas 9 a 15 (PR #521 a #528):** integradas 014, 050, 051, 085, 112, 115, 116, 126, 133, 137, 147, 150, 155, 161, 167, 174, 179, 182, 183, 187, 189, 190, 197, 198, 204, 206 y 223. Corregido: 045/046 son función nueva (no hay búsqueda global) y 007/008 necesitan decisión (otra prueba humana).
 
 **14 de diciembre de 2026, ola 8 (primera parte):** 077 y 092 integradas; ver `docs/design/PENDIENTE_2026-12-14.md` § Integradas en la ola 8.
@@ -292,17 +294,17 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
-| 225 | Tema | Móvil | `Apariencia.dc.html` | `components/chat/ThemePickerSheet.tsx` | Diseñado |
+| 225 | Tema | Móvil | `Apariencia.dc.html` | `components/chat/ThemePickerSheet.tsx`, `lib/chat/themes.ts` (`chatThemeHint`). Se conservan los 40 temas en vez de Claro/Oscuro/Sistema (NORMA §1.6). Sin «Sistema», «Reducir movimiento» (sigue al sistema, sin interruptor) ni «Más contraste» (232): no existen; «Icono de la app» es 229 | Integrado |
 | 226 | Tamaño del texto | Móvil | `AparienciaTexto.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado |
 | 227 | Fondo de los chats | Móvil | `AparienciaFondo.dc.html` | `components/chat/WallpaperPickerSheet.tsx` | Integrado (sin «Usar una foto tuya» ni «Mismo fondo en todos los chats»: no existen) |
 | 228 | Burbujas y densidad | Móvil | `AparienciaDensidad.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 229 | Icono de la app | Móvil | `AparienciaIcono.dc.html` | nueva (iOS/Android nativo) | Diseñado |
 | 230 | Tema oscuro, vista | Móvil | `AparienciaOscuro.dc.html` | `components/chat/ThemePickerSheet.tsx` | Diseñado |
-| 231 | Tema oscuro en escritorio | Escritorio | `D231.dc.html` | `components/chat/ThemePickerSheet.tsx` | Diseñado |
+| 231 | Tema oscuro en escritorio | Escritorio | `D231.dc.html` | `components/chat/ThemePickerSheet.tsx` (diálogo centrado con vista previa; nota bajo los temas oscuros, respaldada por `test/unit/chat/theme-contrast.test.ts`). Sin «Sistema»: no existe | Integrado |
 | 232 | Más contraste | Móvil | `D232.dc.html` | `components/chat/ThemePickerSheet.tsx` | Diseñado |
 | 233 | Texto al 200 % | Móvil | `D233.dc.html` | `components/chat/ThemePickerSheet.tsx` | Diseñado |
 | 234 | Emoji del sistema o de la app | Móvil | `D234.dc.html` | `components/chat/ThemePickerSheet.tsx` | Diseñado |
-| 235 | Tamaño del texto en escritorio | Escritorio | `D235.dc.html` | `components/chat/ThemePickerSheet.tsx` | Diseñado |
+| 235 | Tamaño del texto en escritorio | Escritorio | `D235.dc.html` | `components/chat/LedgerSettingsFull.tsx` (hoja de 226 con cinco tamaños, no cuatro; nota de Ctrl + / Ctrl − solo desde `md`). El mapa apuntaba a `ThemePickerSheet` | Integrado |
 
 ### Wallet y pagos
 

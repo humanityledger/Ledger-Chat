@@ -12,6 +12,11 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 14-Dic-W25 (Claude, scheduled run: one wave of PROMPT_INTEGRACION_TOTAL) | claude/wave-25-appearance
+  - Integrated: 225 Theme and 231 dark theme on desktop (ThemePickerSheet: ld pieces, 44 px close, ink ring and 24 px check, a line saying what the chosen theme is, a note under the dark themes backed by theme-contrast.test.ts), 235 text size on desktop (Ctrl/⌘ zoom note from md).
+  - Not integrated: 228 (ui_density sets --ledger-message-padding but no bubble uses .ledger-message-bubble; now «Falta una parte»), 230 (the real conversation in a dark theme: needs a capture review), 233. Board options that do not exist were left out: System theme, Reduce motion switch, More contrast (232), app icon (229).
+  - Evidence (standalone vitest 2 in /tmp/vt): theme-board-225-231 8/8, text-size-desktop-235 3/3, text-size-board, theme-contrast, appearance, i18n coverage, design, settings-sync pass. Same 8 files fail identically on origin/main (bubble-meta, ledger-ds known statuses, settings-effects, pxe-sync, and four that need react/@xmtp not installed here). Changed TS/TSX parse with TypeScript 5; lib/chat/themes.ts passes tsc --strict; check-forbidden-copy and forbidden-patterns pass.
+  - Not run: full tsc --noEmit, next build, UI shots (no node_modules for the app here).
 - [~] SESSION 14-Dic-I (Claude, operator: "sigue… manda todos los PR… no acabes hasta que esté todo integrado") | PRs #522-#528
   - #522: main did not compile after #520 (CommunityReader imported isControlMessage twice, TS2300) and lint failed on DeleteAccountPage (<a> to /docs/privacy). Both fixed; merged.
   - Waves: #523 calls 161/167 (icon status, no dot) and 179 (decline with a message), call settings texts translated; #524 /join 126/133 (claims the code does not back removed) and slow-mode wait 137; #525 stories 147/150/155; #526 mute for 8 h / 1 week / always 116 (muteuntil:<peer>, swept each minute) and 115 (group timer is yours); #527 settings 204/206/223 (About shows the running build and commit); #528 permission sheet 085/174 and removed-from-group 112 (isGroupActiveFor after a sync).

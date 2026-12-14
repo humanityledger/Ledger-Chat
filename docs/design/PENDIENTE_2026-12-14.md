@@ -15,6 +15,8 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 14-dic, ola 25 (apariencia):** integradas 225, 231 y 235. 228 pasa a «Falta una parte» (la densidad no tiene efecto visible) y 230 queda pendiente de captura. El mapa manda.
+
 **Actualización 14-dic, ola 9:** integradas 014, 050, 051, 182, 183, 187, 189, 190, 197 y 198. Quedan 53 integradas, 45 protegidas y 202 por integrar (193 diseñadas, 2 con base lista, 7 bloqueadas). El mapa (`INTEGRATION_MAP.md`) manda.
 
 ## Errores que tenía el estado anterior
@@ -336,17 +338,17 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 
 | N.º | Pantalla | Qué es | Qué falta exactamente |
 |---|---|---|---|
-| 225 | Tema | Solo diseño | `ThemePickerSheet`. |
+| 225 | Tema | **Integrado** (ola 25) | `ThemePickerSheet` con piezas ld, anillo de tinta y marca de 24 px en el elegido, y una línea que dice qué es el tema elegido (`chatThemeHint`). Se quedan los 40 temas. Sin «Sistema», «Reducir movimiento» ni «Más contraste»: no existen. |
 | 226 | Tamaño del texto | Solo diseño | `text_size` en `lib/settings/schema.ts`. |
 | 227 | Fondo de los chats | Solo diseño | `WallpaperPickerSheet`. |
-| 228 | Burbujas y densidad | Solo diseño | Densidad y burbujas. |
+| 228 | Burbujas y densidad | Falta una parte | Ola 25: `ui_density` existe en `schema.ts` y pone `--ledger-message-padding`, pero ninguna burbuja usa `.ledger-message-bubble`, así que no cambia nada visible. Tampoco existen «Agrupar mensajes seguidos», «Mostrar la hora en cada mensaje» ni «Fotos de perfil en grupos» como ajustes. |
 | 229 | Icono de la app | Función nueva | Necesita app nativa. |
-| 230 | Tema oscuro, vista | Solo diseño | Tema oscuro (`data-chat-theme="dark"`). |
-| 231 | Tema oscuro en escritorio | Solo diseño | Tema oscuro en escritorio. |
+| 230 | Tema oscuro, vista | Solo diseño | Tema oscuro (`data-chat-theme="dark"`). Ola 25: no se integró; es la conversación real en un tema oscuro (`LedgerChatV2`) y necesita revisión con captura, no un cambio de estructura. |
+| 231 | Tema oscuro en escritorio | **Integrado** (ola 25) | Diálogo centrado con vista previa (ya existía) y nota bajo los temas oscuros: mismo contraste mínimo, 4,5:1 para el texto (lo comprueba `theme-contrast.test.ts`). Sin «Sistema». |
 | 232 | Más contraste | Función nueva | No existe el modo de más contraste. |
 | 233 | Texto al 200 % | Solo diseño | Texto al 200 % con `text_size`. |
 | 234 | Emoji del sistema o de la app | Función nueva | No existen emoji propios. Tablero marcado [FUNCIÓN PROPUESTA]. |
-| 235 | Tamaño del texto en escritorio | Solo diseño | Tamaño del texto en escritorio. |
+| 235 | Tamaño del texto en escritorio | **Integrado** (ola 25) | La hoja de 226 en escritorio, con la nota de Ctrl + / Ctrl − (⌘ en Mac) solo desde `md`. Cinco tamaños, no los cuatro del tablero (NORMA §1.6). |
 
 ### Wallet y pagos
 
