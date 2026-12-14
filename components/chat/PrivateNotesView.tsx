@@ -2,7 +2,8 @@
 
 /**
  * Private Notes — the pinned chat with yourself (lib/chat/private-notes.ts).
- * Notes, checklist items, photos, voice and files, encrypted on this device only. No network.
+ * Notes, checklist items, photos, voice and files, encrypted on this device and synced only to your own
+ * devices over the end to end encrypted device-sync channel (lib/sync/runtime.ts). No server can read them.
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';

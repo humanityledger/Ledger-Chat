@@ -3,7 +3,7 @@ import { BoundedLRU } from '@/lib/core/BoundedLRU';
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Phone, Video, Search, ChevronRight, X, Lock, Bell, Image as ImageIcon,
+  Phone, Video, Search, ChevronLeft, ChevronRight, X, Lock, Bell, Image as ImageIcon,
   Star, Palette, Clock, KeyRound, Download, Trash2, Ban, Copy, Check, Wallet, Link as LinkIcon,
 } from 'lucide-react';
 import { EncryptionInfoSheet } from './EncryptionInfoSheet';
@@ -484,10 +484,12 @@ interface ContactInfoPanelProps {
   isMuted?: boolean;
   onToggleMute?: () => void;
   client?: any;
+  /** Opens the private payment to this person (design 073). Absent when payments are off. */
+  onPay?: () => void;
 }
 
 export const ContactInfoPanel: React.FC<ContactInfoPanelProps> = ({
-  peerAddress, peerName, myAddress, messages = [], onClose, onVoiceCall, onVideoCall, onSearch, onBlock, onClearChat, isMuted, onToggleMute, client,
+  peerAddress, peerName, myAddress, messages = [], onClose, onVoiceCall, onVideoCall, onSearch, onBlock, onClearChat, isMuted, onToggleMute, client, onPay,
 }) => {
   const tr = useT();
   const profile = usePeerProfile(peerAddress);
@@ -500,6 +502,7 @@ export const ContactInfoPanel: React.FC<ContactInfoPanelProps> = ({
     { label: tr("Audio"), icon: <Phone size={20} strokeWidth={1.75} aria-hidden="true" />, onClick: onVoiceCall },
     { label: tr("Video"), icon: <Video size={20} strokeWidth={1.75} aria-hidden="true" />, onClick: onVideoCall },
     { label: tr("Search"), icon: <Search size={20} strokeWidth={1.75} aria-hidden="true" />, onClick: onSearch },
+    ...(onPay ? [{ label: tr("Pay"), icon: <Wallet size={20} strokeWidth={1.75} aria-hidden="true" />, onClick: onPay }] : []),
   ];
 
   return (
@@ -519,8 +522,9 @@ export const ContactInfoPanel: React.FC<ContactInfoPanelProps> = ({
           : 'lg-canvas lg-drawer fixed inset-y-0 right-0 z-[250001] w-[400px] max-w-[100vw] flex flex-col'}
       >
         <div className="lg-bar sticky top-0 z-10 min-h-[60px] pt-[max(8px,env(safe-area-inset-top))] pb-1 flex items-center gap-2 px-2 shrink-0">
-          <button type="button" onClick={onClose} aria-label={tr("Close")} className="w-11 h-11 min-w-[44px] flex items-center justify-center rounded-full text-[#15171c] hover:bg-black/[0.05] active:scale-95 transition">
-            <X size={22} strokeWidth={1.75} />
+          {/* Phones: a full screen, so back; wide screens: a drawer, so close. */}
+          <button type="button" onClick={onClose} aria-label={compact ? tr("Back") : tr("Close")} className="w-11 h-11 min-w-[44px] flex items-center justify-center rounded-full text-[#15171c] hover:bg-black/[0.05] active:scale-95 transition">
+            {compact ? <ChevronLeft size={24} strokeWidth={1.9} /> : <X size={22} strokeWidth={1.75} />}
           </button>
           <h2 className="text-[16px] font-semibold text-[#15171c]">{tr("Contact info")}</h2>
         </div>
@@ -535,11 +539,11 @@ export const ContactInfoPanel: React.FC<ContactInfoPanelProps> = ({
                 <GoldTick size={13} />{tr("Identity verified with ZKPassport")}
               </p>
             ) : null}
-            <div className="mt-5 grid grid-cols-3 gap-2 w-full max-w-[300px]">
+            <div className={`mt-5 grid ${quick.length === 4 ? 'grid-cols-4 max-w-[380px]' : 'grid-cols-3 max-w-[300px]'} gap-2 w-full`}>
               {quick.map((q) => (
                 <button key={q.label} type="button" onClick={q.onClick} className="lg-tile h-[68px] rounded-2xl text-[#15171c] flex flex-col items-center justify-center gap-1.5 active:scale-[0.97] transition">
                   {q.icon}
-                  <span className="text-[12.5px] font-semibold leading-none">{tr(q.label)}</span>
+                  <span className="text-[12.5px] font-semibold leading-none">{q.label}</span>
                 </button>
               ))}
             </div>

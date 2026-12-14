@@ -8536,6 +8536,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             isMuted={mutedPeers.has(activePeer.toLowerCase())}
             onToggleMute={() => toggleMute(activePeer)}
             client={client}
+            onPay={ledgerSettings?.payments_enabled !== false ? () => { setShowContactInfo(false); setShowZkModal(true); } : undefined}
           />
         )}
       </AnimatePresence>
