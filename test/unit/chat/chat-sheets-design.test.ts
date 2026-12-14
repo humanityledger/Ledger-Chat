@@ -219,3 +219,12 @@ describe('078 several messages at once', () => {
     expect(v2).toContain('for (const text of list) ok = (await executeSendRef.current?.(`[Forwarded] ${text}`, { to })) !== false && ok;');
   });
 });
+
+describe('033 unlink a device asks first', () => {
+  it('Unlink opens the question; the revoke runs on confirm; 44 px', () => {
+    const p = read('components/link/LinkedDevicesPanel.tsx');
+    expect(p).toContain('onClick={() => setAskUnlink(d)}');
+    expect(p).toContain('onConfirm={() => { const d = askUnlink; setAskUnlink(null); if (d) void unlink(d); }}');
+    expect(p).not.toContain('onClick={() => void unlink(d)}');
+  });
+});

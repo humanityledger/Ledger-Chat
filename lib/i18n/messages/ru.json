@@ -6272,5 +6272,9 @@
  "See all {count}": "Показать все ({count})",
  "Select": "Выбрать",
  "Selected messages": "Выбранные сообщения",
- "Stop selecting": "Отменить выбор"
+ "Stop selecting": "Отменить выбор",
+ "Unlink this computer?": "Отвязать этот компьютер?",
+ "Unlink {label}?": "Отвязать {label}?",
+ "This computer is signed out at once and its chats close here. You can link it again by scanning the code with your phone.": "Этот компьютер сразу выйдет из аккаунта, чаты здесь закроются. Привязать его снова можно, отсканировав код телефоном.",
+ "That device is signed out at once. To use it again, scan the code from it with your phone.": "Это устройство сразу выйдет из аккаунта. Чтобы снова им пользоваться, отсканируйте его код телефоном."
 }

@@ -24,6 +24,7 @@ import { PhoneLinkQr } from '@/components/link/PhoneLinkQr';
 import { isPasskeySession } from '@/lib/g8/passkeyAccount';
 import { BackupPasskeyCard } from '@/components/link/BackupPasskeyCard';
 import { backupDomain, isBackupHost } from '@/lib/auth/site-domains';
+import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 
 interface Device { id: string; label: string; createdAt: number; lastSeenAt: number; expiresAt: number; current: boolean }
 
@@ -45,6 +46,8 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
   const [error, setError] = useState<string | null>(null);
   const [scan, setScan] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  // Unlinking signs that device out at once, so it asks first (design 033).
+  const [askUnlink, setAskUnlink] = useState<Device | null>(null);
   const [isPhone, setIsPhone] = useState(true);
 
   useEffect(() => {
@@ -93,6 +96,16 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
 
   return (
     <div className="px-6 pb-6">
+      <ConfirmDialog
+        open={!!askUnlink}
+        title={askUnlink?.current ? t('Unlink this computer?') : t('Unlink {label}?', { label: askUnlink?.label ?? '' })}
+        text={askUnlink?.current
+          ? t('This computer is signed out at once and its chats close here. You can link it again by scanning the code with your phone.')
+          : t('That device is signed out at once. To use it again, scan the code from it with your phone.')}
+        confirmLabel={t('Unlink')}
+        onCancel={() => setAskUnlink(null)}
+        onConfirm={() => { const d = askUnlink; setAskUnlink(null); if (d) void unlink(d); }}
+      />
       <div className="mb-4 flex items-center justify-between">
         <h3 className="text-[20px] font-semibold tracking-[-0.01em] text-[#0b0d12]">{t('Linked devices')}</h3>
         <button type="button" onClick={onClose} aria-label={t('Close')} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f2f4f7]">
@@ -176,7 +189,7 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
                   <p className="text-[12px] text-[#5b606b]">{t('Linked {when} · active {when2}', { when: when(d.createdAt), when2: when(d.lastSeenAt) })}</p>
                 </div>
                 {(primary || d.current) && (
-                  <button type="button" onClick={() => void unlink(d)} disabled={busyId === d.id} className="h-9 rounded-xl px-3 text-[13px] font-medium text-[#d93036] hover:bg-[#fdf2f2] disabled:opacity-50">
+                  <button type="button" onClick={() => setAskUnlink(d)} disabled={busyId === d.id} className="min-h-[44px] rounded-xl px-3 text-[13px] font-medium text-[#d93036] hover:bg-[#fdf2f2] disabled:opacity-50">
                     {busyId === d.id ? <Loader2 size={14} className="animate-spin" /> : d.current ? t('Unlink this computer') : t('Unlink')}
                   </button>
                 )}
