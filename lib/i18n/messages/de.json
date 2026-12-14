@@ -6307,5 +6307,6 @@
  "Exported {count} entries.": "{count} Einträge exportiert.",
  "Wrong PIN. 1 attempt left.": "Falsche PIN. Noch 1 Versuch.",
  "Wrong PIN. {remaining} attempts left.": "Falsche PIN. Noch {remaining} Versuche.",
- "You deleted this message": "Sie haben diese Nachricht gelöscht"
+ "You deleted this message": "Sie haben diese Nachricht gelöscht",
+ "{name} deleted this message": "{name} hat diese Nachricht gelöscht"
 }

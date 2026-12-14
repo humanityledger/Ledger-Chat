@@ -6307,5 +6307,6 @@
  "Exported {count} entries.": "Экспортировано записей: {count}.",
  "Wrong PIN. 1 attempt left.": "Неверный PIN. Осталась 1 попытка.",
  "Wrong PIN. {remaining} attempts left.": "Неверный PIN. Осталось попыток: {remaining}.",
- "You deleted this message": "Вы удалили это сообщение"
+ "You deleted this message": "Вы удалили это сообщение",
+ "{name} deleted this message": "{name}: сообщение удалено"
 }

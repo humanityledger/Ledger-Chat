@@ -166,7 +166,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 066 | Nota de voz | Solo diseño | `CustomAudioPlayer` + grabación. |
 | 067 | Visor de fotos y vídeos | Solo diseño | Visor dentro de `RemoteAttachmentBubble` y `MessageBubble`. |
 | 075 | Notas privadas | Solo diseño | `PrivateNotesView`. Texto corregido: se sincroniza cifrado con tus otros dispositivos. |
-| 077 | Mensaje editado y borrado | **Integrado** (ola 8) | El mensaje borrado para todos deja una línea («Borraste este mensaje» / «Este mensaje se borró») en el historial, en la consulta periódica y en directo; sin texto, archivos ni reacciones, y no se puede editar. |
+| 077 | Mensaje editado y borrado | **Integrado** (ola 8) | El mensaje borrado para todos deja una línea como en el tablero («Sara borró este mensaje», «Borraste este mensaje»; «Este mensaje se borró» si no se conoce el nombre) en el historial, en la consulta periódica y en directo; sin texto, archivos ni reacciones, y no se puede editar. |
 | 081 | Hilo de respuestas | Función nueva | No existen hilos de respuestas. |
 | 083 | El contacto cambió de dispositivo | Función nueva | No hay aviso de cambio de números de seguridad cuando el contacto cambia de dispositivo. |
 | 084 | Adjunto que falló | Función nueva | No hay reintento de un adjunto que falló al subir (sí reintentos automáticos en archivos por partes). |

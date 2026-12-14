@@ -6307,5 +6307,6 @@
  "Exported {count} entries.": "已导出 {count} 条记录。",
  "Wrong PIN. 1 attempt left.": "PIN 错误。还剩 1 次机会。",
  "Wrong PIN. {remaining} attempts left.": "PIN 错误。还剩 {remaining} 次机会。",
- "You deleted this message": "你删除了这条消息"
+ "You deleted this message": "你删除了这条消息",
+ "{name} deleted this message": "{name} 删除了这条消息"
 }
