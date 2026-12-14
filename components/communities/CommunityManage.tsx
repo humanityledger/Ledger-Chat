@@ -44,6 +44,7 @@ import {
 import { resolveInboxIdToAddress } from '@/lib/xmtp/client';
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
+import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 
 const CommunityAnalytics = React.lazy(() => import('@/components/chat/CommunityAnalytics'));
 
@@ -642,6 +643,8 @@ function Members({ base, f, headers, me, nameFor, rank, owner, mls, onChanged }:
   const [ok, setOk] = useState('');
   const [add, setAdd] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
+  // Removing someone asks first (design 136).
+  const [removing, setRemoving] = useState<{ address: string; name: string } | null>(null);
   const isAdmin = rank === 'OWNER' || rank === 'ADMIN';
 
   const refresh = useCallback(async () => {
@@ -683,6 +686,20 @@ function Members({ base, f, headers, me, nameFor, rank, owner, mls, onChanged }:
 
   return (
     <>
+      <ConfirmDialog
+        open={!!removing}
+        title={t('Remove {name}?', { name: removing?.name ?? '' })}
+        text={mls
+          ? t('They leave the community and can no longer read new posts once the encrypted channel is updated. What they already read stays with them.')
+          : t('They leave the community and no longer see new posts. What they already read stays with them.')}
+        confirmLabel={t('Remove')}
+        onCancel={() => setRemoving(null)}
+        onConfirm={() => {
+          const r = removing;
+          setRemoving(null);
+          if (r) call('DELETE', { walletAddress: r.address }, r.address, 'The member was not removed. Try again.', mls ? 'Removed. They can no longer read new posts once the encrypted channel is updated.' : 'Removed.');
+        }}
+      />
       {error && <p role="alert" className="rounded-2xl border border-[#9b1c16] bg-[#fdf3f2] px-4 py-3 text-[18px]" style={{ color: DANGER }}>{error}</p>}
       {ok && <p role="status" className="rounded-2xl lg-card px-4 py-3 text-[18px]" style={{ color: INK }}>{ok}</p>}
 
@@ -743,7 +760,7 @@ function Members({ base, f, headers, me, nameFor, rank, owner, mls, onChanged }:
                       ))}
                       {canRemove && (
                         <button type="button" disabled={busy === a} className={secondary} style={{ color: DANGER, borderColor: DANGER }}
-                          onClick={() => call('DELETE', { walletAddress: a }, a, 'The member was not removed. Try again.', mls ? 'Removed. They can no longer read new posts once the encrypted channel is updated.' : 'Removed.')}>
+                          onClick={() => setRemoving({ address: a, name: nameFor?.(a) || short(a) })}>
                           {t("Remove")}
                         </button>
                       )}
