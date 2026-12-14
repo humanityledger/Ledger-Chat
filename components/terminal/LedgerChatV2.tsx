@@ -54,6 +54,7 @@ import { BoundedLRU } from '@/lib/core/BoundedLRU';
 import { every } from '@/lib/perf/clock';
 import { idleStorage } from '@/lib/perf/idle-storage';
 import { contentText } from '@/lib/chat/normalizeContent';
+import { isControlContent, isControlMessage } from '@/lib/xmtp/message-kind';
 import { createChatMessageRecord } from '@/lib/chat/messageRecord';
 import { frameBudget } from '@/lib/perf/scheduler';
 import { sendBurnSeconds } from '@/lib/chat/autoDelete';
@@ -5531,7 +5532,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 const surviving = ge.messages.filter((m: any) => {
                   const rawC = contentText(m);
                   if (!m?.id || isHidden(gid, String(m.id))) return false;
-                  if (rawC.includes('initiatedByInboxId') || rawC.includes('addedInboxes') || rawC.includes('groupUpdated') || rawC.includes('group is inactive')) return false;
+                  if (isControlMessage(m)) return false;
                   if (isSystemSignal(rawC)) return false;
                   const msgMs = toMs(m.sentAtNs ?? m.sentAt ?? m.sent);
                   return decideIncoming({
@@ -5585,7 +5586,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               } else if (ge.lastMessage) {
                 const m = ge.lastMessage;
                 const rawC = contentText(m);
-                if (m.id && !isHidden(gid, String(m.id)) && !isSystemSignal(rawC) && !rawC.includes('initiatedByInboxId') && !rawC.includes('addedInboxes')) {
+                if (m.id && !isHidden(gid, String(m.id)) && !isSystemSignal(rawC) && !isControlMessage(m)) {
                   const msgMs = toMs(m.sentAtNs ?? m.sentAt ?? m.sent);
                   const okClear = cutMs === 0 || survivesClear(msgMs, cutMs) || isRescuedMessage(gid, String(m.id), [effectiveAddress, address]);
                   const curConv = conversationsRef.current.find(c => c.peerAddress.toLowerCase() === gid);
@@ -5778,7 +5779,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                         if (m.deliveryStatus === 2 || m.deliveryStatus === 'failed') return false;
                         if (isHidden(peerNowAtStart, String(m.id))) return false;
                         const cStr = contentText(m);
-                        if (cStr.includes('initiatedByInboxId') || cStr.includes('addedInboxes') || cStr.includes('removedInboxes') || cStr.includes('groupUpdated') || cStr.includes('group is inactive')) return false;
+                        if (isControlMessage(m)) return false;
                         if (clearCutPoll > 0 && !survivesClear(m.sentAtNs ?? m.sentAt ?? m.sent, clearCutPoll) && !isRescuedMessage(peerNowAtStart, String(m.id), [effectiveAddress, address])) {
                           return false;
                         }
@@ -5984,7 +5985,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             const cutMs = Math.max(delAt, clearAt);
             const surviving = rawMsgs.filter((m: any) => {
               const txt = contentText(m);
-              if (!m?.id || isHidden(pLower, String(m.id)) || isSystemSignal(txt) || txt.includes('initiatedByInboxId')) return false;
+              if (!m?.id || isHidden(pLower, String(m.id)) || isSystemSignal(txt) || isControlMessage(m)) return false;
               const msgMs = toMs(m.sentAtNs ?? m.sentAt ?? m.sent);
               return decideIncoming({
                 blocked: false,
@@ -6094,19 +6095,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               const selfInboxLower = selfInboxId.toLowerCase();
               const senderInboxLower = String(msg.senderInboxId ?? '').toLowerCase();
               const _rawContentStr = contentText(msg);
-              if (
-                msg.kind === 'membership_change' ||
-                msg.kind === 'group_updated' ||
-                msg.kind === 1 ||
-                // B3 (SDK upgrade): newer SDKs may only expose the content type id, as lib/xmtp/client.ts already checks.
-                ['group_membership_change', 'group_updated'].includes(String(msg.contentType?.typeId ?? '').toLowerCase()) ||
-                _rawContentStr.includes('initiatedByInboxId') ||
-                _rawContentStr.includes('addedInboxes') ||
-                _rawContentStr.includes('removedInboxes') ||
-                _rawContentStr.includes('metadataFieldChanges') ||
-                _rawContentStr.includes('group is inactive') ||
-                _rawContentStr.includes('groupUpdated')
-              ) continue;
+              // One test for control messages (lib/xmtp/message-kind.ts), by kind, content type or payload.
+              if (isControlMessage(msg) || isControlContent(_rawContentStr)) continue;
               const fromPeer = senderInboxLower !== selfInboxLower;
               const content = contentText(msg);
               const sentAtNs = nsToDate(msg.sentAtNs ?? msg.sentAt).getTime();
@@ -7298,7 +7288,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         } catch (e) { console.warn('[Offline Queue] Failed to fetch pending messages:', e); }
         
         const rawMappedMsgs = raw
-          .filter((m: any) => { const _str = contentText(m); return !(_str.includes('initiatedByInboxId') || _str.includes('addedInboxes') || _str.includes('groupUpdated') || _str.includes('group is inactive')); })
+          .filter((m: any) => !isControlMessage(m))
           .map((m: any) => {
             const content = contentText(m, m.fallback || 'Encrypted Data');
             return {
@@ -9360,6 +9350,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     return false;
                   }
 
+                  // XMTP control payloads (group updated, members added) are never a bubble, even when
+                  // a cached copy holds them as text: that is the raw JSON that showed as sent by you.
+                  if (isControlMessage(m)) return false;
                   const c = typeof m.content === 'string' ? m.content : '';
                   // Call signals stay hidden; the call-log bubbles built from them show.
                   if (c.startsWith('__CALL_') && !c.startsWith(CALL_LOG_PREFIX)) return false;

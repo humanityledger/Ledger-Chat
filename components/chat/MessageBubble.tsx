@@ -875,6 +875,10 @@ export const MessageBubble = React.memo(({
     || isGroupCall || isMissedCall || (isGif && gifUrl) || isPremium || (isAudio && audioSrc) || (isLocation && locationCoords)
     || isMedia || attachment || msg.senderInboxId === '__bot__' || isCodeBlock);
   const metaInside = isPlainText && !msg.viaServer && !isBurning && !msg.failed;
+  // A call card already shows its time, and it is rebuilt on this device from the call signals
+  // (lib/chat/callLog.ts), not a message the other person received: a second time and a tick
+  // under it repeated the hour and claimed a delivery state it does not have (14 Dec 2026).
+  const metaHidden = isCallLog && !msg.viaServer && !isBurning && !msg.failed;
   const quoted = replyMsg ? (replySender?.(replyMsg.id) ?? null) : null;
 
   return (
@@ -1184,7 +1188,7 @@ export const MessageBubble = React.memo(({
           </div>
 
           {/* Time and delivery */}
-          {!metaInside && <div className={`msg-meta flex items-center gap-1.5 mt-1 px-1 ${isMe ? 'justify-end' : 'justify-start'}`}>
+          {!metaInside && !metaHidden && <div className={`msg-meta flex items-center gap-1.5 mt-1 px-1 ${isMe ? 'justify-end' : 'justify-start'}`}>
             {msg.viaServer && (
               <span className="inline-flex items-center gap-1 text-[12px] text-[#9a6a12]" title={tr("This message went through our server because an encrypted connection was not available. Our server could read it.")}>
                 <LockOpen size={11} strokeWidth={2} aria-hidden="true" />{" "}{tr("Not end to end encrypted")}
