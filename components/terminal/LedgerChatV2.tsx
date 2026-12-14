@@ -138,6 +138,8 @@ import { AZTEC_WALLET_CONFIG, networkLabel } from '@/lib/aztec/wallet/config';
 import { AlphaNetworkBanner } from '@/components/zk/AlphaNetworkBanner';
 import { SyncStatusStrip } from '@/components/chat/SyncStatusStrip';
 import { SharedTextBanner } from '@/components/chat/SharedTextBanner';
+import { ScamShieldBanner } from '@/components/chat/safety/ScamShieldBanner';
+import { detectSecret, loadWordlist, SECRET_TEXT, type SecretKind } from '@/lib/safety/secret-guard';
 import { mergeIntoDraft } from '@/lib/chat/share-target';
 import { RevokedDeviceBanner } from '@/components/chat/RevokedDeviceBanner';
 import { attachmentPreview, isAttachmentMessage, parseAttachmentMessage } from '@/lib/chat/remote-attachment';
@@ -1029,6 +1031,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // ── [FASE 16: Rate Limiting Anti-Spam] ───────────────────────────────
   // Prevents spam abuse: max 5 messages per 10 seconds (App Store Guideline 1.2)
   const rateLimitRef = useRef<{ timestamps: number[] }>({ timestamps: [] });
+  // Guardián de secretos (lib/safety/secret-guard.ts): asks once before a recovery phrase or a private key goes out.
+  const [secretGuard, setSecretGuard] = useState<SecretKind | null>(null);
+  const secretOkRef = useRef(false);
+  const wordlistRef = useRef<ReadonlySet<string> | null>(null);
+  useEffect(() => { let live = true; loadWordlist().then((l) => { if (live) wordlistRef.current = l; }); return () => { live = false; }; }, []);
   const RATE_LIMIT_MAX = 5;
   const RATE_LIMIT_WINDOW_MS = 10_000;
   const [showList, setShowList] = useState(true);
@@ -8241,6 +8248,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       runComposerCommand(typedCommand.id, typedCommand.amount);
       return;
     }
+    // Guardián de secretos: checked here, on this device; a confirmed send passes once.
+    if (!secretOkRef.current && ledgerSettings?.scam_shield !== false) {
+      const secret = detectSecret(inputText, wordlistRef.current);
+      if (secret) { setSecretGuard(secret); return; }
+    }
+    secretOkRef.current = false;
     // ── [FASE 16: Rate-Limit Guard] ──────────────────────────────────────
     const now = Date.now();
     const rl = rateLimitRef.current;
@@ -9299,6 +9312,14 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   </button>
                 </div>
                     <RequestBanner owner={effectiveAddress || address} peer={activePeer} onBlock={() => activePeer && blockPeer(activePeer)} />
+                    <ScamShieldBanner
+                      enabled={ledgerSettings?.scam_shield !== false}
+                      owner={effectiveAddress || address}
+                      peer={activePeer}
+                      messages={messages}
+                      myInboxId={client?.inboxId}
+                      onBlock={() => activePeer && blockPeer(activePeer)}
+                    />
                   </>
                 );
                 // Filter messages for the current active conversation only
@@ -10881,6 +10902,15 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
          preview={formatMessagePreview}
          onCancel={(id) => { if (address) removeScheduled(address, id); toast.success(tr("Scheduled message cancelled")); }}
          onClose={() => setShowScheduledList(false)}
+       />
+
+       <ConfirmDialog
+         open={!!secretGuard}
+         title={secretGuard ? tr(SECRET_TEXT[secretGuard].title) : ''}
+         text={secretGuard ? tr(SECRET_TEXT[secretGuard].body) : ''}
+         confirmLabel={tr("Send anyway")}
+         onCancel={() => setSecretGuard(null)}
+         onConfirm={() => { secretOkRef.current = true; setSecretGuard(null); handleSend({ preventDefault() {} } as React.FormEvent); }}
        />
 
        <ConfirmDialog
