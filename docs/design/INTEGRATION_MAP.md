@@ -192,15 +192,15 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
-| 147 | Ver una historia | Móvil | `HistoriaVisor.dc.html` | `components/chat/status/StoryViewer.tsx` | Diseñado |
+| 147 | Ver una historia | Móvil | `HistoriaVisor.dc.html` | `components/chat/status/StoryViewer.tsx` | Integrado |
 | 148 | Crear una historia | Móvil | `HistoriaCrear.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
 | 149 | Quién ve tu historia | Móvil | `HistoriaAudiencia.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
-| 150 | Vistas de tu historia | Móvil | `HistoriaVistas.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
+| 150 | Vistas de tu historia | Móvil | `HistoriaVistas.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Integrado |
 | 151 | Respuesta a una historia | Móvil | `HistoriaResponder.dc.html` | `components/chat/status/StoryViewer.tsx` | Diseñado |
 | 152 | Crear una historia con foto | Móvil | `D152.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
 | 153 | Historia caducada | Móvil | `D153.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
 | 154 | Historias archivadas | Móvil | `D154.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
-| 155 | Lista de quién puede ver | Móvil | `D155.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
+| 155 | Lista de quién puede ver | Móvil | `D155.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Integrado |
 | 156 | Silenciar las historias de alguien | Móvil | `D156.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
 | 157 | Historias en escritorio | Escritorio | `D157.dc.html` | `components/chat/status/StoryViewer.tsx` | Diseñado |
 | 158 | Respuestas a tu historia | Móvil | `D158.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |

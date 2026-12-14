@@ -26,6 +26,14 @@ export interface ViewerStory {
 }
 
 const PHOTO_MS = 5000;
+/** Same as TTL_MS in app/api/chat/stories/route.ts. */
+const STORY_TTL_MS = 24 * 60 * 60 * 1000;
+
+/** Whole hours left before a story expires, at least 1 while it is still shown. */
+export function hoursLeft(createdAt: string | number, now = Date.now()): number {
+  const left = new Date(createdAt).getTime() + STORY_TTL_MS - now;
+  return Number.isFinite(left) ? Math.max(1, Math.ceil(left / 3_600_000)) : 1;
+}
 
 /* In-house glyphs, like the rest of Status (no icon library). */
 const Cross = ({ size = 20 }: { size?: number }) => (
@@ -75,7 +83,7 @@ function Media({ story, onDuration, paused }: { story: ViewerStory; onDuration: 
     : <img src={src} alt={t('Status photo')} className={s.media} />;
 }
 
-export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onClose, onReply, onSeen }: {
+export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onClose, onReply, onSeen, onDelete }: {
   stories: ViewerStory[];
   authorName: string;
   isMine: boolean;
@@ -84,6 +92,8 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
   onClose: () => void;
   onReply?: () => void;
   onSeen?: (storyId: string) => void;
+  /** Your own story: delete it for everyone (DELETE /api/chat/stories). */
+  onDelete?: (storyId: string) => void;
 }) {
   const t = useT();
   const [index, setIndex] = useState(0);
@@ -92,6 +102,7 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
   const [durationMs, setDurationMs] = useState(PHOTO_MS);
   const [viewers, setViewers] = useState<ViewerRow[] | null>(null);
   const [viewersOpen, setViewersOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const recorded = useRef<Set<string>>(new Set());
   const story = stories[index];
   const paused = held || viewersOpen;
@@ -147,6 +158,7 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
   const openViewers = async () => {
     if (!story) return;
     setViewersOpen(true);
+    setConfirmDelete(false);
     setViewers(null);
     try {
       const res = await fetch(`/api/chat/stories/${encodeURIComponent(story.id)}/views`, { credentials: 'include', cache: 'no-store' });
@@ -198,10 +210,14 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
             {typeof count === 'number' ? t('{n} views', { n: count }) : t('Views')}
           </button>
         ) : onReply ? (
-          <button type="button" className={s.pill} onClick={() => { onClose(); onReply(); }}>
-            <ReplyGlyph />
-            {t('Reply in chat')}
-          </button>
+          <div className={s.replyWrap}>
+            <button type="button" className={s.pill} onClick={() => { onClose(); onReply(); }}>
+              <ReplyGlyph />
+              {t('Reply in chat')}
+            </button>
+            {/* Design 147: where the reply goes, said before it is written. */}
+            <p className={s.footNote}>{t('Your reply goes to your private chat with {name}.', { name: authorName })}</p>
+          </div>
         ) : null}
       </div>
 
@@ -211,6 +227,8 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
             <h2 className={s.viewersTitle}>{viewers ? t('Viewed by {n}', { n: viewers.length }) : t('Viewed by')}</h2>
             <button type="button" className={s.closeDark} onClick={() => setViewersOpen(false)} aria-label={t('Close')}><Cross size={18} /></button>
           </div>
+          {/* Design 150: when it was published and how long it stays. */}
+          <p className={s.viewersMeta}>{t('Published {ago} · {h} h left', { ago: since(story.createdAt, t), h: hoursLeft(story.createdAt) })}</p>
           <p className={s.viewersNote}>{t('Only you see this list. People who turned read receipts off are not counted. Status is stored on our server, so the server sees who viewed it too.')}</p>
           {viewers === null ? (
             <p className={s.empty}>{t('Loading')}</p>
@@ -227,6 +245,21 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
               ))}
             </ul>
           )}
+          {onDelete ? (
+            <div className={s.viewersActions} data-testid="story-delete">
+              {confirmDelete ? (
+                <>
+                  <p className={s.viewersNote} role="alert">{t('Delete this story? It disappears for everyone who can see it.')}</p>
+                  <div className={s.actionRow}>
+                    <button type="button" className={s.btnSecondary} onClick={() => setConfirmDelete(false)}>{t('Cancel')}</button>
+                    <button type="button" className={`${s.btnSecondary} ${s.btnDanger}`} onClick={() => { onDelete(story.id); onClose(); }}>{t('Delete story')}</button>
+                  </div>
+                </>
+              ) : (
+                <button type="button" className={`${s.btnSecondary} ${s.btnDanger}`} onClick={() => setConfirmDelete(true)}>{t('Delete story')}</button>
+              )}
+            </div>
+          ) : null}
         </div>
       )}
     </div>
