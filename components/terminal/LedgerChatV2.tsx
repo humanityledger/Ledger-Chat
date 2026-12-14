@@ -1276,6 +1276,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const [mutedPeers, setMutedPeers] = useState<Set<string>>(new Set());
   // Design 112: the open group no longer counts this device as a member (removed by an admin).
   const [removedFromGroup, setRemovedFromGroup] = useState<string | null>(null);
+  // Design 186: the person whose request you just accepted, for one card in their chat.
+  const [justAccepted, setJustAccepted] = useState<string | null>(null);
   // Microphone or camera refused by the browser (designs 085 and 174).
   const [permissionAsk, setPermissionAsk] = useState<PermissionAsk | null>(null);
   const lastCallAskRef = useRef<{ type: 'audio' | 'video'; peer: string } | null>(null);
@@ -9536,6 +9538,17 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                             setMessages(prev => prev.filter(m => m.id !== failedMsg.id));
                             void executeSend(String(failedMsg.content ?? ''));
                           }}
+                          // Design 084: a message that was not sent never left this device; Delete drops it.
+                          onDiscard={(failedMsg) => {
+                            setMessages(prev => prev.filter(m => m.id !== failedMsg.id));
+                            // Offline sends are also parked in the outbox: Delete must not let it go out later.
+                            try {
+                              const outboxKey = `ledger_outbox_${String(address || '').toLowerCase()}`;
+                              const box: Array<{ peer: string; content: string }> = JSON.parse(localStorage.getItem(outboxKey) || '[]');
+                              const i = box.findIndex(e => e.peer === activePeer && e.content === String(failedMsg.content ?? ''));
+                              if (i !== -1) { box.splice(i, 1); localStorage.setItem(outboxKey, JSON.stringify(box)); }
+                            } catch {}
+                          }}
                           bubbleStyle={bubbleStyle}
                           // The DM's peer inbox, resolved from the conversation's members:
                           // an Aztec address is pinned only from that inbox.
@@ -9746,6 +9759,14 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 <input type="file" ref={cameraRef} className="hidden" accept="image/*,video/*" capture="environment" onChange={handleFileUpload} />
                 {/* Gallery picker — opens photo library on iOS/Android */}
                 <input type="file" ref={galleryRef} className="hidden" accept="image/*,video/*" onChange={handleFileUpload} />
+                {justAccepted && activePeer && justAccepted === activePeer.toLowerCase() ? (
+                  <div className="ld-card ld-card--pad flex flex-col items-center text-center gap-1.5 mx-1 mb-2" data-testid="just-accepted">
+                    <div className="w-full flex justify-end -mb-6"><button type="button" className="ld-icon-btn" aria-label={tr("Close")} onClick={() => setJustAccepted(null)}><X size={16} /></button></div>
+                    <p className="ld-title">{tr("You accepted {name}", { name: getDisplayName(activePeer) })}</p>
+                    <p className="ld-meta">{tr("Now they can write to you and call you. To check it is them, compare your safety numbers.")}</p>
+                    <button type="button" className="ld-btn ld-btn--secondary ld-btn--compact mt-1" style={{ width: 'auto' }} onClick={() => { setJustAccepted(null); setShowEncryptionInfo(true); }}>{tr("Compare numbers")}</button>
+                  </div>
+                ) : null}
                 {removedFromGroup && activePeer && removedFromGroup === activePeer.toLowerCase() ? (
                   <div className="flex flex-col gap-2 px-1 pb-1" data-testid="removed-from-group">
                     <div className="ld-note"><span style={{ flex: 'none', marginTop: 2 }}><Users size={16} aria-hidden="true" /></span><span>{tr("You were removed from this group. You no longer receive new messages; the earlier ones stay here.")}</span></div>
@@ -11517,6 +11538,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             loadContacts();
             // [FIX 3] Open the conversation
             handleStartConversationWithPeer(peer);
+            setJustAccepted(peer.toLowerCase());
           }}
         />
           )}

@@ -8,6 +8,7 @@ import { claimAutoPlay, requestStickerScene } from './StickerSceneHost';
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, useAnimation, PanInfo, AnimatePresence } from 'framer-motion';
 import {
+  XCircle,
   Forward, MapPin, Clock, Phone, PhoneMissed, PhoneIncoming, PhoneOutgoing, Video, Check, CheckCheck, Lock, LockOpen, ExternalLink,
   Heart, Waves, FileText, BarChart3, Wallet, Bot, Download, MessagesSquare, Users, Info, Flame, Plus,
 } from 'lucide-react';
@@ -116,6 +117,8 @@ export interface MessageProps {
   onEditMsg?: (id: string, currentContent: string) => void;
   /** Send a message that failed again. Shown as "Retry" next to "Not sent". */
   onRetry?: (msg: any) => void;
+  /** Design 084: drop a message that was not sent (it never left this device). */
+  onDiscard?: (msg: any) => void;
   /**
    * Who wrote the message this one quotes (design 080): the chat looks the id up in the messages it
    * holds. Null when that message is not loaded: the quote then says "Reply", as before.
@@ -619,6 +622,16 @@ const TapbackPicker = React.memo(({ isMe, onReact, onClose }: {
 });
 TapbackPicker.displayName = 'TapbackPicker';
 
+/**
+ * The reason a send failed, as the send path wrote it ("Not sent. Could not reach the encrypted
+ * group…"): a whole translated sentence. Null when there is none, and then "Not sent" stands alone.
+ */
+export function failedReason(error: unknown): string | null {
+  if (typeof error !== 'string') return null;
+  const r = error.replace(/^Message delivery failed via XMTP: /, '').trim();
+  return /^Not sent\.\s+\S/.test(r) && r.length <= 200 ? r : null;
+}
+
 // ─── Message ─────────────────────────────────────────────────────────────────
 /**
  * Status ticks of our own message, WhatsApp-style: clock = sending (or scheduled), one grey tick =
@@ -651,7 +664,7 @@ MessageTicks.displayName = 'MessageTicks';
 export const MessageBubble = React.memo(({
   msg, isMe, showDate, dateStr, fontFamily, fontSizePx, bubbleStyle = 'default',
   clientInboxId, onReply, onReact, onContextMenu, onOpenLightbox,
-  formatMessagePreview, onVotePoll, onJoinGroupCall, dmPeerInboxId, senderLabel, senderAddress, recordMembers, enter = false, onRetry, replySender,
+  formatMessagePreview, onVotePoll, onJoinGroupCall, dmPeerInboxId, senderLabel, senderAddress, recordMembers, enter = false, onRetry, onDiscard, replySender,
 }: MessageProps) => {
   const tr = useT();
   const controls = useAnimation();
@@ -1207,22 +1220,32 @@ export const MessageBubble = React.memo(({
               {new Date(sentTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </span>
             {isMe && !msg.failed && <MessageTicks status={msg.status} readReceipts={readReceipts} />}
-            {isMe && msg.failed && (
-              <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#d93036]" role="status" title={typeof msg.error === 'string' ? msg.error.replace(/^Message delivery failed via XMTP: /, '') : undefined}>
-                {tr("Not sent")}
+            {isMe && msg.failed && !failedReason(msg.error) && (
+              <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[#b42318]" role="status">
+                <XCircle size={13} strokeWidth={2} aria-hidden="true" />{tr("Not sent")}
+              </span>
+            )}
+          </div>}
+          {/* Design 084 (14 Dec 2026): what happened, that nothing was delivered, and two ways on. */}
+          {isMe && msg.failed && !metaInside && (onRetry || onDiscard) && (
+            <div className="flex flex-col items-end gap-1.5 mt-1 px-1" data-testid="send-failed">
+              <span className={`text-[12.5px] leading-snug text-right max-w-[300px] ${failedReason(msg.error) ? 'text-[#b42318] font-medium' : 'text-[#475061]'}`} role={failedReason(msg.error) ? 'status' : undefined}>
+                {failedReason(msg.error) ? tr(failedReason(msg.error) as string) : tr("Nothing was delivered.")}
+              </span>
+              <span className="flex gap-2">
+                {onDiscard && (
+                  <button type="button" onClick={(e) => { e.stopPropagation(); onDiscard(msg); }} className="ld-btn ld-btn--secondary ld-btn--compact" style={{ width: 'auto' }}>
+                    {tr("Delete")}
+                  </button>
+                )}
                 {onRetry && (
-                  <button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); onRetry(msg); }}
-                    className="min-h-[28px] px-2 -my-1 rounded-full text-[#15171c] font-semibold underline underline-offset-2 decoration-[#d0d4db] active:bg-[#f1f2f4]"
-                    aria-label={tr("Send this message again")}
-                  >
+                  <button type="button" onClick={(e) => { e.stopPropagation(); onRetry(msg); }} className="ld-btn ld-btn--primary" style={{ width: 'auto', minHeight: 36, padding: '0 16px' }} aria-label={tr("Send this message again")}>
                     {tr("Retry")}
                   </button>
                 )}
               </span>
-            )}
-          </div>}
+            </div>
+          )}
         </motion.div>
       </div>
     </React.Fragment>
