@@ -37,6 +37,7 @@ export const SETTING_EFFECTS: Partial<Record<keyof LedgerProtocolSettings, Setti
   privacy_bio: { effect: 'lib/privacy/visibility.ts', what: 'Who is served your info by /api/user/profile.' },
   privacy_group_invites: { effect: 'lib/privacy/visibility.ts', what: 'Who may add you to a group (/api/user/privacy/invite, checked by CreateGroupModal).' },
   show_read_receipts: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'Sends read and view receipts to the people you talk to.' },
+  scam_shield: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'Warns on this device when a chat follows a scam script, and asks before a recovery phrase or private key is sent.' },
   typing_indicators: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'Sends and shows "typing…".' },
   webrtc_ip_masking: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'Calls go through the relay only (iceTransportPolicy relay): the other person never sees your IP address.' },
   anti_screenshot: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'Covers the conversation whenever the window loses focus or is hidden (app switcher, another window on top).' },
