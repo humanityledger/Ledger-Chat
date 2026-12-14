@@ -4032,6 +4032,7 @@
  "You shared your Aztec address": "Compartiste tu dirección de Aztec",
  "You type an amount": "Escribes un importe",
  "You were invited to this private group. Only people with this link can join.": "Te han invitado a este grupo privado. Solo quien tenga este enlace puede unirse.",
+ "You were removed from this group. You no longer receive new messages; the earlier ones stay here.": "Te han quitado del grupo. Ya no recibes mensajes nuevos; los anteriores siguen aquí.",
  "You will stop seeing the posts of {name}. To come back you need a new invite if it is private.": "Dejarás de ver las publicaciones de {name}. Para volver necesitarás una invitación nueva si es privada.",
  "You're in.": "Ya estás dentro.",
  "You're now connected with {nickname}!": "¡Ya estás conectado con {nickname}!",
