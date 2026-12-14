@@ -17,6 +17,8 @@ import React, { useMemo, useState } from 'react';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { MessageBubble } from '@/components/chat/MessageBubble';
 import SwipeableConversationRow from '@/components/chat/SwipeableConversationRow';
+import { canvasStyle, canvasTone, chatThemeStyle } from '@/components/chat/ThemePickerSheet';
+import { DEFAULT_CHAT_THEME_ID, findChatTheme } from '@/lib/chat/themes';
 import { ChatListRow, formatRowTime } from '@/components/chat/list/ChatListRow';
 import { ChatListFilterEmpty, ChatListFilters, ChatListInboxEmpty, ChatListLoading, ChatListSection, type ChatFilter } from '@/components/chat/list/ChatListChrome';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
@@ -105,6 +107,8 @@ function ChatList({ empty, loading, activePeer, onOpen }: { empty: boolean; load
   );
 }
 
+const THEME = findChatTheme(DEFAULT_CHAT_THEME_ID);
+
 function Conversation() {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
@@ -130,7 +134,7 @@ function Conversation() {
         onToggleMenu={() => setMenuOpen(v => !v)}
       />
       {/* The same container as LedgerChatV2's thread (default theme, recessed glass). */}
-      <div data-chat-theme="default" className="ledger-chat-container flex-1 overflow-hidden flex flex-col min-h-0 relative lg-recessed">
+      <div data-chat-theme={THEME.id} className="ledger-chat-container flex-1 overflow-hidden flex flex-col min-h-0 relative lg-recessed" data-wallpaper-tone={canvasTone(THEME, null)} style={{ ...chatThemeStyle(THEME), ...canvasStyle(THEME, null) }}>
       <div className="flex-1 overflow-y-auto px-3 md:px-8 py-4 flex flex-col gap-1.5" role="log" aria-label="Messages">
         {FIXTURE_MESSAGES.map(m => {
           const isMe = m.senderInboxId === HARNESS_INBOX_ME;
