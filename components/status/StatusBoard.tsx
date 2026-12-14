@@ -6,6 +6,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { CheckCircle2, AlertTriangle, XCircle, Wrench, Info } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 import { availability, dayState, incidents, type DayCount } from '@/lib/status/logic';
 import type { StatusComponent, StatusSummary } from '@/lib/status/summary';
@@ -48,6 +49,15 @@ function detailText(c: StatusComponent, t: T) {
   return c.detail === '{value}' ? String(c.params?.value ?? '') : t(c.detail, c.params as Record<string, string | number> | undefined);
 }
 
+/** Design 281/283 (14 Dec 2026, NORMA §5): a state is an icon and a word, never a dot, and nothing pulses. */
+const STATE_ICON: Record<string, typeof CheckCircle2> = {
+  operational: CheckCircle2, limited: AlertTriangle, degraded: AlertTriangle, outage: XCircle, maintenance: Wrench, info: Info,
+};
+function StateIcon({ state, size = 18 }: { state: string; size?: number }) {
+  const Icon = STATE_ICON[state] ?? Info;
+  return <Icon size={size} aria-hidden="true" className={`${s.stateIcon} ${s[`ic_${state}`] ?? ''}`} />;
+}
+
 function Bars({ days, t }: { days: (DayCount | null)[]; t: T }) {
   return (
     <div className={s.bars} role="img" aria-label={t('Last 90 days')}>
@@ -66,7 +76,7 @@ function Row({ c, days, t }: { c: StatusComponent; days: (DayCount | null)[]; t:
       <details className={s.rowDetails}>
         <summary className={s.rowHead}>
           <div className={s.rowName}>
-            <span className={`${s.dot} ${s[`dot_${c.state}`]}`} aria-hidden="true" />
+            <StateIcon state={c.state} />
             <div className={s.rowTitle}>
               <p className={s.name}>
                 {t(c.name)}
@@ -163,14 +173,14 @@ export function StatusBoard({ initial = null }: { initial?: StatusSummary | null
       </header>
 
       <section className={`${s.overall} ${kind ? s[`overall_${kind}`] : ''}`} aria-live="polite" data-testid="status-overall" data-kind={kind ?? 'loading'}>
-        <span className={s.pulse} aria-hidden="true" />
+        <StateIcon state={kind ?? 'info'} size={24} />
         <div className={s.overallText}>
           <p className={s.overallTitle}>{kind ? t(OVERALL[kind].title) : failed ? t('The status could not be read.') : t('Checking…')}</p>
           {kind && <p className={s.overallLine}>{t(OVERALL[kind].line)}</p>}
         </div>
         {data && (
           <div className={s.meta}>
-            <span><span className={s.live} aria-hidden="true" />{t('Checked {seconds} s ago', { seconds: ago ?? 0 })}</span>
+            <span>{t('Checked {seconds} s ago', { seconds: ago ?? 0 })}</span>
             {data.build.commit && <span className={s.mono}>{t('Version {commit}', { commit: data.build.commit })}</span>}
           </div>
         )}
@@ -230,7 +240,7 @@ export function StatusBoard({ initial = null }: { initial?: StatusSummary | null
               <ul className={s.incidents}>
                 {recent.map((i) => (
                   <li key={`${i.day}-${i.id}`}>
-                    <span className={`${s.dot} ${s[`dot_${i.state}`]}`} aria-hidden="true" />
+                    <StateIcon state={i.state} size={16} />
                     <span className={s.incDay}>{fmtDay(i.day)}</span>
                     <span className={s.incName}>{nameOf(i.id)}</span>
                     <span className={`${s.pill} ${s[`pill_${i.state}`]}`}>{t(STATE_LABEL[i.state])}</span>
