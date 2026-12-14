@@ -124,7 +124,7 @@ export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose
             <div className="flex flex-col items-center pt-1 pb-5">
               <WalletGlyph address={seed} size={84} />
               <h2 className="mt-3 text-[22px] font-semibold text-[#15171c]">{t('New community')}</h2>
-              <p className="text-[14px] text-[#727a88] text-center mt-1 max-w-[320px]">{t('Posts are end-to-end encrypted. Only members can read them; our server never stores them.')}</p>
+              <p className="text-[14px] text-[#5b606b] text-center mt-1 max-w-[320px]">{t('Posts are end-to-end encrypted. Only members can read them; our server never stores them.')}</p>
             </div>
             <label className="block text-[13px] font-semibold text-[#3d424b] mb-1.5" htmlFor="cc-name">{t('Name')}</label>
             <input id="cc-name" autoFocus value={name} maxLength={MAX_NAME} onChange={(e) => setName(e.target.value)} placeholder={t('e.g. Madrid builders')} className={field} />
@@ -162,7 +162,7 @@ export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose
           <div className="px-6 pb-2 flex flex-col items-center text-center">
             <span className="w-14 h-14 rounded-full bg-[#e6f6ec] text-[#15803d] grid place-items-center mb-3"><Check size={28} strokeWidth={2.4} /></span>
             <h2 className="text-[22px] font-semibold text-[#15171c]">{t('{name} is ready', { name })}</h2>
-            <p className="text-[14px] text-[#727a88] mt-1 mb-4">{t('Invite people with this link or QR code. You are the owner.')}</p>
+            <p className="text-[14px] text-[#5b606b] mt-1 mb-4">{t('Invite people with this link or QR code. You are the owner.')}</p>
             {link && (
               <>
                 <div className="p-3 rounded-3xl lg-sheet border"><BrandedQr value={link} title={t('Invite QR code')} style={{ width: 188, height: 188 }} /></div>

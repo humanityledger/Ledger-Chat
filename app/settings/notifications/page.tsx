@@ -226,7 +226,7 @@ export default function NotificationSettingsPage() {
           {t("Save Preferences")}
         </button>
 
-        <p className="text-[11px] text-black/25 text-center pb-8">
+        <p className="text-[12px] text-black/25 text-center pb-8">
           {t("Notification preferences are stored locally on your device.")}
         </p>
       </div>

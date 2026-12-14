@@ -408,7 +408,7 @@ function UniversalScanModalInner({
               <button
                 type="button"
                 onClick={() => setTab('camera')}
-                className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all ${
+                className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-[12px] font-black uppercase tracking-widest border transition-all ${
                   tab === 'camera' ? 'bg-[#050505] text-white border-[#050505]' : 'bg-white text-black/40 border-black/10'
                 }`}
               >
@@ -417,7 +417,7 @@ function UniversalScanModalInner({
               <button
                 type="button"
                 onClick={() => setTab('file')}
-                className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all ${
+                className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-[12px] font-black uppercase tracking-widest border transition-all ${
                   tab === 'file' ? 'bg-[#050505] text-white border-[#050505]' : 'bg-white text-black/40 border-black/10'
                 }`}
               >
@@ -438,7 +438,7 @@ function UniversalScanModalInner({
                   <p role="note" className="text-[12px] text-[#9a2a1a] bg-[#fff1ee] border border-[#f6c9bf] rounded-xl px-3 py-2 text-center max-w-[280px] leading-relaxed">
                     {tr("It will be able to read and send your messages. Only link it if you opened ledgerchat.org yourself on a computer in front of you. Never scan a code someone sent you.")}
                   </p>
-                  <p className="text-[11px] text-black/50 text-center max-w-[260px] leading-relaxed">
+                  <p className="text-[12px] text-black/50 text-center max-w-[260px] leading-relaxed">
                     {tr("Your wallet stays on this phone. You can unlink the computer at any time in Settings → Linked devices.")}
                   </p>
                   <button
@@ -466,7 +466,7 @@ function UniversalScanModalInner({
               {status === 'verifying_pin' && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/95 z-30 gap-3">
                   <Loader2 className="animate-spin text-black" size={28} />
-                  <p className="text-[10px] font-black uppercase tracking-widest text-black/60">
+                  <p className="text-[12px] font-black uppercase tracking-widest text-black/60">
                     {tr("Linking…")}
                   </p>
                 </div>
@@ -474,13 +474,13 @@ function UniversalScanModalInner({
               {status === 'success' && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/95 z-30 gap-2">
                   <CheckCircle className="text-[#050505]" size={40} />
-                  <p className="text-[11px] font-black uppercase tracking-widest text-[#050505]">{successLabel}</p>
+                  <p className="text-[12px] font-black uppercase tracking-widest text-[#050505]">{successLabel}</p>
                 </div>
               )}
               {status === 'error' && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-white z-30 p-6 text-center gap-3">
                   <Shield className="text-red-500 mx-auto" size={28} />
-                  <p className="text-[11px] font-black uppercase tracking-widest text-red-600 leading-relaxed">{errMsg}</p>
+                  <p className="text-[12px] font-black uppercase tracking-widest text-red-600 leading-relaxed">{errMsg}</p>
                   {needsWallet ? (
                     <>
                       <button
@@ -512,7 +512,7 @@ function UniversalScanModalInner({
                     </>
                   ) : (
                     <>
-                      <a href="/privacy#qr-sync" className="text-[10px] underline text-black/50">
+                      <a href="/privacy#qr-sync" className="text-[12px] underline text-black/50">
                         {tr("What codes are supported?")}
                       </a>
                       <button
@@ -542,7 +542,7 @@ function UniversalScanModalInner({
                   {status === 'idle' && (
                     <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 z-10">
                       <Loader2 className="animate-spin text-white mb-2" size={28} />
-                      <span className="text-[10px] font-black uppercase tracking-widest text-white/90">
+                      <span className="text-[12px] font-black uppercase tracking-widest text-white/90">
                         {tr("Starting camera…")}
                       </span>
                     </div>
@@ -551,7 +551,7 @@ function UniversalScanModalInner({
               )}
               {tab === 'file' && (
                 <div className="flex flex-col items-center justify-center flex-1 p-6 gap-4">
-                  <label className="cursor-pointer flex items-center gap-2 px-6 py-3 bg-[#050505] text-white text-[10px] font-black uppercase rounded-xl hover:bg-black/90 transition-colors">
+                  <label className="cursor-pointer flex items-center gap-2 px-6 py-3 bg-[#050505] text-white text-[12px] font-black uppercase rounded-xl hover:bg-black/90 transition-colors">
                     {fileLoading ? <Loader2 className="animate-spin" size={13} /> : <Upload size={13} />}
                     {tr("Select image")}
                     <input type="file" accept="image/*" className="sr-only" onChange={handleFileChange} disabled={fileLoading} />
@@ -560,7 +560,7 @@ function UniversalScanModalInner({
               )}
             </div>
 
-            <p className="mt-5 text-[11px] text-center text-black/50 font-medium max-w-[280px] leading-relaxed">{hint}</p>
+            <p className="mt-5 text-[12px] text-center text-black/50 font-medium max-w-[280px] leading-relaxed">{hint}</p>
           </div>
         </motion.div>
       )}

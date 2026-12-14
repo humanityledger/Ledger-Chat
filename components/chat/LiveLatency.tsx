@@ -55,7 +55,7 @@ export function LiveLatency({ className = '' }: { className?: string }) {
           />
         ))}
       </span>
-      <span className="text-[10px] font-semibold tabular-nums leading-none" style={{ color: ink }}>
+      <span className="text-[12px] font-semibold tabular-nums leading-none" style={{ color: ink }}>
         {sample.ms == null ? '–' : sample.ms}
       </span>
     </span>

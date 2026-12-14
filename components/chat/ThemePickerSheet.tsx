@@ -93,7 +93,7 @@ function Preview({ theme, bubbleStyle, wallpaper }: { theme: ChatTheme; bubbleSt
           <p className="text-[14.5px] leading-[1.45]">{tr("Did the transfer land?")}</p>
         </div>
         <div className="msg-meta flex items-center gap-1.5 mt-1 px-1">
-          <span className="msg-time text-[12px] tabular-nums text-[#a3a9b4]">09:41</span>
+          <span className="msg-time text-[12px] tabular-nums text-[#5b606b]">09:41</span>
         </div>
       </div>
       <div className="flex flex-col items-end self-end max-w-[78%] mt-1">
@@ -101,7 +101,7 @@ function Preview({ theme, bubbleStyle, wallpaper }: { theme: ChatTheme; bubbleSt
           <p className="text-[14.5px] leading-[1.45]">{tr("Yes, a minute ago. Thank you!")}</p>
         </div>
         <div className="msg-meta flex items-center gap-1.5 mt-1 px-1">
-          <span className="msg-time text-[12px] tabular-nums text-[#a3a9b4]">09:42</span>
+          <span className="msg-time text-[12px] tabular-nums text-[#5b606b]">09:42</span>
           <span className="msg-read text-[#15171c]"><CheckCheck size={14} strokeWidth={2} /></span>
         </div>
       </div>
@@ -110,7 +110,7 @@ function Preview({ theme, bubbleStyle, wallpaper }: { theme: ChatTheme; bubbleSt
           <p className="text-[14.5px] leading-[1.45]">{tr("Perfect, see you tonight")}</p>
         </div>
         <div className="msg-meta flex items-center gap-1.5 mt-1 px-1">
-          <span className="msg-time text-[12px] tabular-nums text-[#a3a9b4]">09:43</span>
+          <span className="msg-time text-[12px] tabular-nums text-[#5b606b]">09:43</span>
         </div>
       </div>
     </div>
@@ -202,21 +202,21 @@ function BubbleTile({ id, label, description, theme, wallpaper, selected, onSele
         style={{ ...chatThemeStyle(theme), ...canvasStyle(theme, wallpaper) }}
         aria-hidden="true"
       >
-        <span className={`${bubbleClasses(id, false)} self-start px-2.5 py-1 text-[11.5px] leading-tight`}>{tr("Hey there")}</span>
-        <span className={`${bubbleClasses(id, true)} self-end px-2.5 py-1 text-[11.5px] leading-tight`}>{tr("Hi!")}</span>
+        <span className={`${bubbleClasses(id, false)} self-start px-2.5 py-1 text-[12px] leading-tight`}>{tr("Hey there")}</span>
+        <span className={`${bubbleClasses(id, true)} self-end px-2.5 py-1 text-[12px] leading-tight`}>{tr("Hi!")}</span>
         {selected && <SelectedDot />}
       </span>
       <span className="block mt-1.5 px-0.5 text-[12.5px] font-semibold text-[#15171c] truncate">{label}</span>
-      <span className="block px-0.5 text-[11.5px] text-[#727a88] leading-snug line-clamp-2">{description}</span>
+      <span className="block px-0.5 text-[12px] text-[#5b606b] leading-snug line-clamp-2">{description}</span>
     </button>
   );
 }
 
 function SectionTitle({ id, children, count }: { id: string; children: React.ReactNode; count?: number }) {
   return (
-    <h3 id={id} className="flex items-baseline gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#727a88] mb-2.5">
+    <h3 id={id} className="flex items-baseline gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#5b606b] mb-2.5">
       {children}
-      {typeof count === "number" && <span className="font-medium normal-case tracking-normal text-[#a3a9b4]">{count}</span>}
+      {typeof count === "number" && <span className="font-medium normal-case tracking-normal text-[#5b606b]">{count}</span>}
     </h3>
   );
 }
@@ -322,7 +322,7 @@ export function ThemePickerSheet({
                 <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
                   <div className="min-w-0">
                     <h2 id={titleId} className="text-[18px] font-semibold text-[#15171c] leading-tight">{tr("Appearance")}</h2>
-                    <p className="text-[12.5px] text-[#727a88] mt-0.5 truncate">
+                    <p className="text-[12.5px] text-[#5b606b] mt-0.5 truncate">
                       {tab === "wallpaper" && wallpaperScope ? tr("Wallpaper for: {wallpaperScope}", { wallpaperScope }) : tr("Changes apply right away.")}
                     </p>
                   </div>
@@ -384,7 +384,7 @@ export function ThemePickerSheet({
                           </div>
                         </section>
                       ))}
-                      <p className="text-[12px] text-[#727a88] leading-relaxed">
+                      <p className="text-[12px] text-[#5b606b] leading-relaxed">
                         {tr("Drawn on your device; nothing is downloaded. On dark wallpapers the time under each message turns light so it stays readable.")}
                       </p>
                     </div>

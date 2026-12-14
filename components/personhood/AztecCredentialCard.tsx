@@ -74,7 +74,7 @@ export function AztecCredentialCard() {
           {tree === 'pending' ? <p className="text-[13.5px] text-[#5a606c]">{t('Waiting for the next credential tree.')}</p> : null}
           {tree === 'built' ? <p className="text-[13.5px] text-[#5a606c]">{t('In the next credential tree, not published on Aztec yet.')}</p> : null}
           {tree === 'published' ? <p className="text-[13.5px] text-[#5a606c]">{t('In the credential tree published on Aztec.')}</p> : null}
-          <p className="text-[13px] leading-relaxed text-[#727a88]">{t('It can be used once the IdentityCredential contract is live on Aztec Alpha, after its audit, and the root that includes you is published.')}</p>
+          <p className="text-[13px] leading-relaxed text-[#5b606b]">{t('It can be used once the IdentityCredential contract is live on Aztec Alpha, after its audit, and the root that includes you is published.')}</p>
           {renewable ? button(t('Renew my Aztec credential')) : null}
         </>
       ) : (

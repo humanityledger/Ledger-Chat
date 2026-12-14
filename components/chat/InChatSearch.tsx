@@ -117,7 +117,7 @@ export function InChatSearch({
           exit={{ opacity: 0, y: -10 }}
           transition={{ type: "spring", stiffness: 420, damping: 30 }}
         >
-          <Search size={15} strokeWidth={2} className="text-[#a3a9b4] shrink-0" />
+          <Search size={15} strokeWidth={2} className="text-[#5b606b] shrink-0" />
 
           <input
             ref={inputRef}
@@ -132,7 +132,7 @@ export function InChatSearch({
 
           {/* Result counter */}
           {query.trim() && (
-            <span className="text-[12px] text-[#727a88] tabular-nums shrink-0 min-w-[50px] text-center">
+            <span className="text-[12px] text-[#5b606b] tabular-nums shrink-0 min-w-[50px] text-center">
               {total === 0 ? t("No results") : `${currentIdx + 1} / ${total}`}
             </span>
           )}

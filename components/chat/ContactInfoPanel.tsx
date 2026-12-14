@@ -141,10 +141,10 @@ const Row = ({
     </span>
     <span className="flex-1 min-w-0">
       <span className={`block ${compact ? 'text-[14px]' : 'text-[15px]'} font-medium leading-tight ${danger ? 'text-[#B42318]' : 'text-[#15171c]'}`}>{label}</span>
-      {sublabel && <span className="block text-[12px] text-[#727a88] mt-0.5 leading-snug">{sublabel}</span>}
+      {sublabel && <span className="block text-[12px] text-[#5b606b] mt-0.5 leading-snug">{sublabel}</span>}
     </span>
     <span className="flex items-center gap-2 shrink-0">
-      {value && <span className="text-[13.5px] text-[#727a88] tabular-nums">{value}</span>}
+      {value && <span className="text-[13.5px] text-[#5b606b] tabular-nums">{value}</span>}
       {toggle !== undefined ? <Toggle value={toggle} /> : onTap && !danger ? <ChevronRight size={16} strokeWidth={1.75} className="text-[#c9ced6]" aria-hidden="true" /> : null}
     </span>
   </button>
@@ -154,12 +154,12 @@ const Row = ({
 const Group = ({ title, footer, variant, children }: { title?: string; footer?: string; variant: 'drawer' | 'column'; children: React.ReactNode }) => (
   <section aria-label={title} className={variant === 'column' ? '' : 'mb-5'}>
     {title && (
-      <h4 className={variant === 'column' ? 'mb-0.5 text-[13px] font-semibold text-[#15171c]' : 'text-[12.5px] font-semibold text-[#727a88] px-1 mb-1.5'}>
+      <h4 className={variant === 'column' ? 'mb-0.5 text-[13px] font-semibold text-[#15171c]' : 'text-[12.5px] font-semibold text-[#5b606b] px-1 mb-1.5'}>
         {title}
       </h4>
     )}
     <div className={variant === 'column' ? 'flex flex-col' : 'lg-group rounded-[18px] overflow-hidden px-4'}>{children}</div>
-    {footer && <p className="text-[12px] text-[#727a88] px-1 mt-2 leading-relaxed">{footer}</p>}
+    {footer && <p className="text-[12px] text-[#5b606b] px-1 mt-2 leading-relaxed">{footer}</p>}
   </section>
 );
 
@@ -388,7 +388,7 @@ export function ContactInfoSections({
         {modal === 'disappearing' && (
           <Modal title={tr("Disappearing messages")} onClose={() => setModal(null)}>
             <div className="flex flex-col gap-2.5">
-              <p className="text-[13px] text-[#727a88] mb-1 leading-relaxed">
+              <p className="text-[13px] text-[#5b606b] mb-1 leading-relaxed">
                 {tr("New messages in this chat disappear for both of you after the time you choose. Messages already sent are not affected.")}
               </p>
               {(['off', '24h', '7d', '90d'] as const).map((opt) => (
@@ -416,14 +416,14 @@ export function ContactInfoSections({
                 <ImageIcon size={26} strokeWidth={1.75} aria-hidden="true" />
               </span>
               <p className="text-[14px] text-[#15171c] font-medium">{shared.files ? tr("{files} shared in this chat", { files: shared.files }) : tr("Nothing shared yet")}</p>
-              <p className="text-[13px] text-[#727a88] leading-relaxed">{tr("Photos, files and GIFs in the messages loaded on this device.")}</p>
+              <p className="text-[13px] text-[#5b606b] leading-relaxed">{tr("Photos, files and GIFs in the messages loaded on this device.")}</p>
             </div>
           </Modal>
         )}
 
         {modal === 'wallpaper' && (
           <Modal title={tr("Chat wallpaper")} onClose={() => setModal(null)}>
-            <p className="text-[13px] text-[#727a88] mb-3 leading-relaxed">{tr("Choose a background for your chat with {displayName}.", { displayName })}</p>
+            <p className="text-[13px] text-[#5b606b] mb-3 leading-relaxed">{tr("Choose a background for your chat with {displayName}.", { displayName })}</p>
             <div className="grid grid-cols-3 gap-2.5 max-h-[340px] overflow-y-auto pr-1">
               {WALLPAPER_OPTIONS.map((opt) => (
                 <button
@@ -445,7 +445,7 @@ export function ContactInfoSections({
                 >
                   <div className="w-full h-14" style={opt.preview} />
                   <div className="bg-white px-1.5 py-1 text-center">
-                    <span className="text-[11px] font-medium text-[#15171c] truncate block">{tr(opt.label)}</span>
+                    <span className="text-[12px] font-medium text-[#15171c] truncate block">{tr(opt.label)}</span>
                   </div>
                 </button>
               ))}
@@ -529,7 +529,7 @@ export const ContactInfoPanel: React.FC<ContactInfoPanelProps> = ({
           <div className="pt-7 pb-6 px-4 flex flex-col items-center mb-2">
             <div className="mb-4 flex items-center justify-center leading-none"><UserAvatar address={peerAddress} photo={profile?.avatarUrl} size={112} /></div>
             <h1 className="text-[22px] font-semibold tracking-[-0.01em] text-[#15171c] text-center inline-flex items-center justify-center gap-1.5 max-w-full"><span className="truncate">{displayName}</span>{verifiedPerson.verified ? <GoldTick size={22} /> : null}</h1>
-            {displayName !== shortAddr(peerAddress) && <p className="text-[14px] text-[#727a88] font-mono tabular-nums mt-1">{shortAddr(peerAddress)}</p>}
+            {displayName !== shortAddr(peerAddress) && <p className="text-[14px] text-[#5b606b] font-mono tabular-nums mt-1">{shortAddr(peerAddress)}</p>}
             {verifiedPerson.verified ? (
               <p className="mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-semibold text-[#6e470c] bg-gradient-to-b from-[#fff8e6] to-[#f6e7bf] ring-1 ring-[#e2c67f]">
                 <GoldTick size={13} />{tr("Identity verified with ZKPassport")}

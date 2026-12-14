@@ -43,7 +43,7 @@ function StatusBody({ story, compact = false }: { story: Story; compact?: boolea
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [story.contentUrl]);
   if (story.mediaType === 'text') return <span className="block text-[14.5px] text-[#15171c] whitespace-pre-wrap break-words">{story.contentUrl}</span>;
-  if (!media || failed) return <span className="block text-[13.5px] text-[#727a88]">{t("This {value} is not available.", { value: story.mediaType === 'video' ? 'video' : 'photo' })}</span>;
+  if (!media || failed) return <span className="block text-[13.5px] text-[#5b606b]">{t("This {value} is not available.", { value: story.mediaType === 'video' ? 'video' : 'photo' })}</span>;
   if (!src) return <span className={`block rounded-xl lg-card ${compact ? 'h-24 w-24' : 'h-48 w-full'}`} aria-label={t("Loading")} />;
   const cls = `block rounded-xl lg-card object-cover ${compact ? 'h-24 w-24' : 'max-h-[60vh] w-full object-contain'}`;
   return story.mediaType === 'video'
@@ -229,7 +229,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
           </span>
           <button type="button" onClick={() => (mine.length ? setViewingMine(true) : setComposer(true))} className="flex-1 min-w-0 text-left">
             <span className="flex items-center gap-1 text-[15.5px] font-medium text-[#15171c]">{t("My status")}<GoldTickFor address={myAddress} size={15} /></span>
-            <span className="block text-[13.5px] text-[#727a88]">
+            <span className="block text-[13.5px] text-[#5b606b]">
               {mine.length === 0 ? t("Share a text, photo or short video for 24 hours") : t("{length} active {value}", { length: mine.length, value: mine.length === 1 ? 'status' : 'statuses' })}
             </span>
           </button>
@@ -240,7 +240,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
               <li key={s.id} className="flex items-start gap-2 py-2 border-t border-[#eceef2] first:border-t-0">
                 <span className="flex-1 min-w-0">
                   <StatusBody story={s} compact />
-                  <span className="block text-[12.5px] text-[#a3a9b4] mt-0.5">
+                  <span className="block text-[12.5px] text-[#5b606b] mt-0.5">
                     {ago(s.createdAt)} · {s.audienceSize ? `${s.audienceSize} ${s.audienceSize === 1 ? 'contact' : 'contacts'}` : t("All my contacts")}
                     {typeof s.viewCount === 'number' && (
                       <button type="button" onClick={() => setViewingMine(true)} className="ml-1 font-medium text-[#3d424b] underline-offset-2 hover:underline">
@@ -249,7 +249,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
                     )}
                   </span>
                 </span>
-                <IconButton label={t("Delete status")} onClick={() => remove(s.id)} className="text-[#727a88] hover:text-[#FF3B30]">
+                <IconButton label={t("Delete status")} onClick={() => remove(s.id)} className="text-[#5b606b] hover:text-[#FF3B30]">
                   {G.trash}
                 </IconButton>
               </li>
@@ -260,7 +260,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
 
       <SectionLabel>{t("Recent")}</SectionLabel>
       {loading ? (
-        <p className="px-4 py-6 text-[14px] text-[#a3a9b4]">{t("Loading")}</p>
+        <p className="px-4 py-6 text-[14px] text-[#5b606b]">{t("Loading")}</p>
       ) : Object.keys(byAuthor).length === 0 ? (
         <EmptyState
           icon={G.ring}
@@ -282,12 +282,12 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
                 <span className="flex-1 min-w-0">
                   <span className="flex items-baseline justify-between gap-2">
                     <span className="flex items-center gap-1 min-w-0 text-[15.5px] font-medium text-[#15171c]"><span className="truncate">{nameOf(author)}</span><GoldTickFor address={author} size={15} /></span>
-                    <span className="text-[12.5px] text-[#a3a9b4] shrink-0">{ago(list[0].createdAt)}</span>
+                    <span className="text-[12.5px] text-[#5b606b] shrink-0">{ago(list[0].createdAt)}</span>
                   </span>
                   <span className="block text-[14px] text-[#4a505c] mt-0.5 line-clamp-2">
                     {list[0].mediaType === 'text' ? list[0].contentUrl : list[0].mediaType === 'video' ? t("Video") : t("Photo")}
                   </span>
-                  {list.length > 1 && <span className="block text-[12.5px] text-[#a3a9b4] mt-0.5">{t("and {value} more", { value: list.length - 1 })}</span>}
+                  {list.length > 1 && <span className="block text-[12.5px] text-[#5b606b] mt-0.5">{t("and {value} more", { value: list.length - 1 })}</span>}
                 </span>
               </button>
             </li>
@@ -361,7 +361,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
               <button type="button" onClick={() => fileRef.current?.click()} className="mt-2 h-10 w-full rounded-xl lg-card text-[14px] font-medium text-[#15171c]">
                 {file ? t("Choose another") : mode === 'image' ? t("Choose a photo") : t("Choose a video (up to {STATUS_VIDEO_MAX_SECONDS} s)", { STATUS_VIDEO_MAX_SECONDS })}
               </button>
-              <p className="text-[12.5px] text-[#a3a9b4] mt-1">{t("Up to 20 MB.")}</p>
+              <p className="text-[12.5px] text-[#5b606b] mt-1">{t("Up to 20 MB.")}</p>
             </>
           ) : (<>
           <textarea
@@ -370,9 +370,9 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
             onChange={e => setDraft(e.target.value.slice(0, MAX))}
             placeholder={t("What would you like to share?")}
             rows={5}
-            className="w-full text-[15.5px] text-[#15171c] placeholder:text-[#a3a9b4] resize-none outline-none border border-[#d9dde3] rounded-xl p-3 focus:border-[#15171c] focus:ring-2 focus:ring-[#15171c]/10"
+            className="w-full text-[15.5px] text-[#15171c] placeholder:text-[#5b606b] resize-none outline-none border border-[#d9dde3] rounded-xl p-3 focus:border-[#15171c] focus:ring-2 focus:ring-[#15171c]/10"
           />
-          <p className="text-[12.5px] text-[#a3a9b4] text-right tabular-nums mt-1">{draft.length} / {MAX}</p>
+          <p className="text-[12.5px] text-[#5b606b] text-right tabular-nums mt-1">{draft.length} / {MAX}</p>
           </>)}
 
           <fieldset className="mt-4">
@@ -404,11 +404,11 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
                 })}
               </ul>
             )}
-            <p className="text-[12.5px] text-[#a3a9b4] mt-1">{t("Only people who saved you as a contact can ever see your status.")}</p>
+            <p className="text-[12.5px] text-[#5b606b] mt-1">{t("Only people who saved you as a contact can ever see your status.")}</p>
           </fieldset>
 
           <p className="mt-3 flex items-start gap-2 text-[13.5px] text-[#4a505c] leading-relaxed">
-            {t("{0}Status is stored on our server and is not end-to-end encrypted. Photos and videos are encrypted at rest, but the server holds their key.", { 0: <span className="mt-[2px] shrink-0 text-[#727a88]">{G.info}</span> })}</p>
+            {t("{0}Status is stored on our server and is not end-to-end encrypted. Photos and videos are encrypted at rest, but the server holds their key.", { 0: <span className="mt-[2px] shrink-0 text-[#5b606b]">{G.info}</span> })}</p>
         </div>
       </Sheet>
     </div>

@@ -97,7 +97,7 @@ export function PaymentRequestComposer({ peerName, initialAmount, dmPeerInboxId,
         onClick={(e) => e.stopPropagation()}
       >
         <h2 className="text-[17px] font-semibold text-[#15171c]">{tr("Request a payment")}</h2>
-        <p className="text-[13px] text-[#727a88] leading-snug">
+        <p className="text-[13px] text-[#5b606b] leading-snug">
           {tr("{value} can pay it privately on {networkLabel}. The payment goes to the address verified in this chat.", { value: peerName || tr("This person"), networkLabel: tr(networkLabel()) })}</p>
         <label className="block text-[13px] text-[#4a505c]">
           {tr("Token")}

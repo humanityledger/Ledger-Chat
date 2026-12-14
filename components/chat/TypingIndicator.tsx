@@ -51,7 +51,7 @@ export function TypingIndicator({ names = [], accentColor = "#a3a9b4" }: TypingI
         ))}
       </div>
       {names.length > 0 && (
-        <span className="text-[11px] text-[#a3a9b4] font-medium pb-1 select-none">
+        <span className="text-[12px] text-[#5b606b] font-medium pb-1 select-none">
           {label}
         </span>
       )}

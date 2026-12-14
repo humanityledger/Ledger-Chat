@@ -170,7 +170,7 @@ export function DeviceKeyApprover({ wallet }: { wallet?: string | null }) {
           ? tr('{device} scanned the code on this screen and asks to open your account. Confirm only if it is your phone and it shows this code:', { device: current.req.label })
           : tr('{device} passed ZKPassport as you and asks to open your account. Confirm only if you are holding it now and it shows this code:', { device: current.req.label })}</p>
         <div className="mt-4 text-center font-mono text-[28px] font-semibold tracking-[0.14em] text-[#15171c] bg-[#f4f5f8] border border-[#e6e8ee] rounded-2xl py-3">{current.code}</div>
-        <p className="mt-3 text-[12px] text-[#727a88]">{tr('Whoever has that device will open your account, your messages and your balances. Different code, or not you? Tap Not me.')}</p>
+        <p className="mt-3 text-[12px] text-[#5b606b]">{tr('Whoever has that device will open your account, your messages and your balances. Different code, or not you? Tap Not me.')}</p>
         <div className="mt-5 flex gap-2">
           <button type="button" onClick={deny} disabled={busy} className="flex-1 h-11 rounded-xl border border-[#e4e7ec] text-[14px] hover:bg-[#f2f4f7]">{tr('Not me')}</button>
           <button type="button" onClick={approve} disabled={busy} className="flex-1 h-11 rounded-xl bg-[#15171c] text-white text-[14px] font-medium flex items-center justify-center gap-2">

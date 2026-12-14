@@ -641,7 +641,7 @@ export function ProfileSharePanel({ address, onEditUsername }: { address: string
       )}
 
       <div className="mt-5 w-full max-w-[320px] mx-auto">
-        <p className="px-1 text-[11px] font-semibold tracking-[0.08em] uppercase" style={{ color: INK_3 }}>{tr("Your link")}</p>
+        <p className="px-1 text-[12px] font-semibold tracking-[0.08em] uppercase" style={{ color: INK_3 }}>{tr("Your link")}</p>
         <div className="mt-1.5 flex items-center gap-2 bg-white border border-[#e4e7ec] rounded-2xl pl-4 pr-1.5 h-[52px]">
           <span className="flex-1 min-w-0 truncate text-[13.5px] font-mono" style={{ color: INK }} title={link}>{middleTruncate(link)}</span>
           <button type="button" onClick={() => void copy(link, 'Link')} aria-label={tr("Copy your link")} className={`icon-btn w-10 h-10 shrink-0 grid place-items-center rounded-xl hover:bg-[#f2f4f7] ${FOCUS}`}>

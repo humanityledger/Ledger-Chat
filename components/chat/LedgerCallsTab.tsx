@@ -156,7 +156,7 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myA
                       </span>
                       <span className="flex-1 min-w-0">
                         <span className="block text-[15.5px] font-medium text-[#15171c] truncate">{m.invite.title}</span>
-                        <span className="block mt-0.5 text-[13.5px] text-[#727a88] truncate">
+                        <span className="block mt-0.5 text-[13.5px] text-[#5b606b] truncate">
                           {nameOf(m.peer)}<GoldTickFor address={m.peer} size={12} className="ml-1" />, {t(describeMeetingTime(m.invite))}
                         </span>
                       </span>
@@ -166,7 +166,7 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myA
                         {t("Join")}
                       </button>
                     ) : (
-                      <span className="text-[13px] text-[#a3a9b4] shrink-0">{t(describeCountdown(m.invite))}</span>
+                      <span className="text-[13px] text-[#5b606b] shrink-0">{t(describeCountdown(m.invite))}</span>
                     )}
                   </div>
                 </li>
@@ -294,7 +294,7 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myA
                   <PeerAvatar address={c.peerAddress} name={c.name} size={42} />
                   <span className="flex-1 min-w-0">
                     <span className="flex items-center gap-1 text-[15px] font-medium text-[#15171c] min-w-0"><span className="truncate">{nameOf(c.peerAddress, c.name)}</span><GoldTickFor address={c.peerAddress} size={15} /></span>
-                    <span className="block text-[13px] text-[#727a88] truncate tabular-nums">{shortAddr(c.peerAddress)}</span>
+                    <span className="block text-[13px] text-[#5b606b] truncate tabular-nums">{shortAddr(c.peerAddress)}</span>
                   </span>
                   {pickFor === 'schedule' && onScheduleCall ? (
                     <PrimaryButton onClick={() => { onScheduleCall(c.peerAddress); setShowNewCall(false); }} className="h-9 px-4 text-[13.5px]">
@@ -311,7 +311,7 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myA
                     <Video size={18} strokeWidth={1.8} />
                   </IconButton>
                   <IconButton label={fav ? t("Remove from favourites") : t("Add to favourites")} onClick={() => toggleFavorite(c.peerAddress)} aria-pressed={fav}>
-                    <Star size={18} strokeWidth={1.8} className={fav ? 'fill-[#15171c]' : 'text-[#a3a9b4]'} />
+                    <Star size={18} strokeWidth={1.8} className={fav ? 'fill-[#15171c]' : 'text-[#5b606b]'} />
                   </IconButton>
                   </>)}
                 </li>

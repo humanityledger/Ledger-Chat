@@ -37,7 +37,7 @@ export function BetaMembership() {
       </span>
       <span className="flex-1 min-w-0">
         <span className="block text-[15px] font-semibold text-[#15171c]">{t(v.title)}</span>
-        <span className="block text-[12.5px] leading-snug text-[#727a88] mt-0.5">{t(v.sub, { date })}</span>
+        <span className="block text-[12.5px] leading-snug text-[#5b606b] mt-0.5">{t(v.sub, { date })}</span>
       </span>
       {active ? (
         <span className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold bg-[#e8f6ee] text-[#0f6b3a] border border-[#bfe6cf]">{t("Active")}</span>

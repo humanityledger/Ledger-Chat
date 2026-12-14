@@ -47,18 +47,18 @@ export function WCScannerModal({ onClose }: Props) {
                         <Link2 size={20} />
                     </div>
                     <h2 className="text-lg font-black font-aztec-mono uppercase tracking-widest text-black">Connect dApp</h2>
-                    <p className="text-[10px] text-black/50 font-mono tracking-widest mt-1 uppercase px-4">Paste a WalletConnect URI to bridge your System Wallet.</p>
+                    <p className="text-[12px] text-black/50 font-mono tracking-widest mt-1 uppercase px-4">Paste a WalletConnect URI to bridge your System Wallet.</p>
                 </div>
 
                 <div className="p-6 space-y-4">
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-black/60 tracking-widest ml-1">WalletConnect URI</label>
+                        <label className="text-[12px] font-black uppercase text-black/60 tracking-widest ml-1">WalletConnect URI</label>
                         <textarea 
                             value={uri}
                             onChange={(e) => setUri(e.target.value)}
                             placeholder="wc:..."
                             rows={4}
-                            className="w-full bg-black/5 border border-black/10 rounded-xl p-4 text-[11px] font-mono text-black focus:outline-none focus:border-black/30 focus:ring-1 focus:ring-black/30 transition-all resize-none break-all"
+                            className="w-full bg-black/5 border border-black/10 rounded-xl p-4 text-[12px] font-mono text-black focus:outline-none focus:border-black/30 focus:ring-1 focus:ring-black/30 transition-all resize-none break-all"
                         />
                     </div>
                 </div>
@@ -67,7 +67,7 @@ export function WCScannerModal({ onClose }: Props) {
                     <button 
                         onClick={handleConnect}
                         disabled={isConnecting || uri.length < 10}
-                        className="flex-1 py-3.5 rounded-xl font-aztec-mono text-[11px] font-black uppercase tracking-widest bg-black text-white hover:bg-black/80 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        className="flex-1 py-3.5 rounded-xl font-aztec-mono text-[12px] font-black uppercase tracking-widest bg-black text-white hover:bg-black/80 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                     >
                         {isConnecting ? 'Bridging...' : <><Scan size={14} /> Establish Link</>}
                     </button>

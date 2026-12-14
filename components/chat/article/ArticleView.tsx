@@ -116,7 +116,7 @@ export function Block({ b }: { b: ArticleBlock }) {
     case 'code':
       return (
         <div className="rounded-2xl bg-[#0f1117] text-[#e6e8ee] overflow-hidden">
-          <div className="flex items-center justify-between px-4 h-9 text-[11.5px] uppercase tracking-[.08em] text-[#8b93a7] border-b border-white/[0.06]">
+          <div className="flex items-center justify-between px-4 h-9 text-[12px] uppercase tracking-[.08em] text-[#8b93a7] border-b border-white/[0.06]">
             <span>{b.lang}</span>
           </div>
           <pre className="px-4 py-3.5 overflow-x-auto text-[13.5px] leading-[1.65] font-mono"><code>{b.code}</code></pre>

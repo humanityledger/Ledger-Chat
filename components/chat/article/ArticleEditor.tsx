@@ -572,7 +572,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose }: { draftKey:
                     {doc.blocks.map((b, i) => (
                       <div key={b.id} className="group relative rounded-[18px] -mx-3 px-3 py-2 hover:bg-[#fcfcfd] focus-within:bg-[#fcfcfd]">
                         <div className="flex items-center justify-between gap-2 mb-1 min-h-[28px]">
-                          <span className="text-[11px] font-semibold uppercase tracking-[.08em] text-[#98a2b3]">{t(BLOCKS.find((x) => x.type === b.type)?.label ?? 'Text')}</span>
+                          <span className="text-[12px] font-semibold uppercase tracking-[.08em] text-[#98a2b3]">{t(BLOCKS.find((x) => x.type === b.type)?.label ?? 'Text')}</span>
                           {renderControls(b, i)}
                         </div>
                         {renderBlock(b, i)}
