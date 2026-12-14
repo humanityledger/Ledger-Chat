@@ -267,7 +267,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 202 | Seguridad | Móvil | `AjustesSeguridad.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 203 | Almacenamiento y datos | Móvil | `AjustesAlmacenamiento.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 204 | Idioma | Móvil | `AjustesIdioma.dc.html` | `components/i18n/LanguagePicker.tsx` | Integrado |
-| 205 | Chats y mensajes temporales | Móvil | `AjustesChats.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 205 | Chats y mensajes temporales | Móvil | `AjustesChats.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado (sin «Guardar fotos en la galería» ni «Exportar un chat»: no existen; el 216 es función nueva) |
 | 206 | Bloqueados | Móvil | `AjustesBloqueados.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado (sin «Bloquear a alguien» desde aquí: se bloquea desde la información del chat) |
 | 207 | Privacidad granular | Móvil | `Privacidad.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 208 | Notificaciones | Móvil | `Notificaciones.dc.html` | `app/settings/notifications` | Diseñado |
