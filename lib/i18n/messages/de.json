@@ -6229,5 +6229,15 @@
  "Delivery": "Zustellung",
  "Delivered": "Zugestellt",
  "Yes": "Ja",
- "Read shows only while read receipts are on.": "„Gelesen“ erscheint nur, solange Lesebestätigungen an sind."
+ "Read shows only while read receipts are on.": "„Gelesen“ erscheint nur, solange Lesebestätigungen an sind.",
+ "Amount and recipient hidden, {network}": "Betrag und Empfänger verborgen, {network}",
+ "Disappearing: {time}": "Selbstlöschend: {time}",
+ "Escrow or payment stream, {network}": "Treuhand oder Zahlungsstrom, {network}",
+ "Everything is encrypted on this device before it leaves. Photos up to 20 MB are sent without their location or camera data.": "Alles wird auf diesem Gerät verschlüsselt, bevor es rausgeht. Fotos bis 20 MB gehen ohne Standort und Kameradaten.",
+ "Headings, tables, formulas, columns": "Überschriften, Tabellen, Formeln, Spalten",
+ "Take a photo or video": "Foto oder Video aufnehmen",
+ "Tap to change the timer": "Tippen, um die Zeit zu ändern",
+ "Voice or video, at a set time": "Sprache oder Video, zu einer festen Zeit",
+ "Write now, send later": "Jetzt schreiben, später senden",
+ "Write the note in the field first": "Schreib die Notiz zuerst ins Feld"
 }

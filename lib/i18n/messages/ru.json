@@ -6229,5 +6229,15 @@
  "Delivery": "Доставка",
  "Delivered": "Доставлено",
  "Yes": "Да",
- "Read shows only while read receipts are on.": "«Прочитано» видно, только пока включены отчёты о прочтении."
+ "Read shows only while read receipts are on.": "«Прочитано» видно, только пока включены отчёты о прочтении.",
+ "Amount and recipient hidden, {network}": "Сумма и получатель скрыты, {network}",
+ "Disappearing: {time}": "Исчезающие: {time}",
+ "Escrow or payment stream, {network}": "Эскроу или поток платежей, {network}",
+ "Everything is encrypted on this device before it leaves. Photos up to 20 MB are sent without their location or camera data.": "Всё шифруется на этом устройстве до отправки. Фото до 20 МБ отправляются без геолокации и данных камеры.",
+ "Headings, tables, formulas, columns": "Заголовки, таблицы, формулы, колонки",
+ "Take a photo or video": "Сделать фото или видео",
+ "Tap to change the timer": "Нажмите, чтобы изменить таймер",
+ "Voice or video, at a set time": "Голос или видео в назначенное время",
+ "Write now, send later": "Напишите сейчас, отправьте позже",
+ "Write the note in the field first": "Сначала напишите заметку в поле"
 }

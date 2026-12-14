@@ -152,3 +152,17 @@ describe('098 message details', () => {
     expect(v2).not.toMatch(/deliveredAt|readAt/);
   });
 });
+
+describe('063 attach', () => {
+  const v2 = read('components/terminal/LedgerChatV2.tsx');
+  const drawer = v2.slice(v2.indexOf('const allItems: Item[] = ['), v2.indexOf('const items = allItems.filter('));
+  it('every line of the drawer is translated', () => {
+    expect(drawer).not.toMatch(/sublabel: '|sublabel: `/);
+    expect(drawer).not.toContain('`Disappearing after');
+  });
+  it('a grid of tiles, four to a row, and a true note about photos', () => {
+    expect(v2).toContain('<div className="grid grid-cols-4 gap-y-1">');
+    expect(v2).toContain('Photos up to 20 MB are sent without their location or camera data.');
+    expect(read('lib/chat/send-attachment.ts')).toMatch(/Photos up to 20 MB are re-encoded first/);
+  });
+});

@@ -9621,7 +9621,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 20 }}
                         transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                        className="absolute bottom-[68px] left-2 w-[300px] lg-sheet rounded-[24px] z-50 p-1.5 overflow-hidden max-h-[70vh] overflow-y-auto"
+                        className="absolute bottom-[68px] left-2 w-[min(calc(100vw-16px),380px)] lg-sheet rounded-[24px] z-50 p-1.5 overflow-hidden max-h-[70vh] overflow-y-auto"
                         role="menu"
                         aria-label={tr("Attach")}
                       >
@@ -9632,30 +9632,34 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                           const hasDraft = inputText.trim().length > 0;
                           type Item = { id: string; group: 'Share' | 'Plan' | 'Pay' | 'Privacy'; icon: React.ReactNode; label: string; sublabel?: string; onClick: () => void; disabled?: boolean };
                           const allItems: Item[] = [
-                            { id: 'camera', group: 'Share', icon: <Camera size={19} strokeWidth={1.8} />, label: tr("Camera"), sublabel: 'Take a photo or video', onClick: () => { cameraRef.current?.click(); setShowAppDrawer(false); } },
-                            { id: 'gallery', group: 'Share', icon: <ImageIcon size={19} strokeWidth={1.8} />, label: tr("Photos and videos"), sublabel: 'Choose from your library', onClick: () => { galleryRef.current?.click(); setShowAppDrawer(false); } },
-                            { id: 'attach', group: 'Share', icon: <FileText size={19} strokeWidth={1.8} />, label: tr("File"), sublabel: 'Any file up to 32 GB, encrypted here', onClick: () => { fileRef.current?.click(); setShowAppDrawer(false); } },
-                            { id: 'record-note', group: 'Share', icon: <Lock size={19} strokeWidth={1.8} />, label: tr("Seal this note"), sublabel: hasDraft ? 'A record of the text you wrote' : 'Write the note in the field first', disabled: !hasDraft, onClick: () => { void sealDraftAsRecord(); } },
-                            { id: 'record-file', group: 'Share', icon: <Lock size={19} strokeWidth={1.8} />, label: tr("Sealed file"), sublabel: 'A record of a file, up to 20 MB', onClick: () => { recordFileRef.current?.click(); setShowAppDrawer(false); } },
-                            { id: 'article', group: 'Share', icon: <BookOpen size={19} strokeWidth={1.8} />, label: tr("Article"), sublabel: 'Headings, tables, formulas, columns', onClick: () => { setShowArticleEditor(true); setShowAppDrawer(false); } },
-                            { id: 'poll', group: 'Plan', icon: <ListChecks size={19} strokeWidth={1.8} />, label: tr("Poll"), sublabel: 'Ask a question with options', onClick: () => { setShowPollCreator(true); setShowAppDrawer(false); } },
-                            { id: 'meeting', group: 'Plan', icon: <CalendarPlus size={19} strokeWidth={1.8} />, label: tr("Schedule a call"), sublabel: 'Voice or video, at a set time', onClick: () => { setShowMeetingSheet(true); setShowAppDrawer(false); } },
-                            { id: 'schedule', group: 'Plan', icon: <CalendarClock size={19} strokeWidth={1.8} />, label: tr("Schedule a message"), sublabel: 'Write now, send later', onClick: () => { setShowScheduleSheet(true); setShowAppDrawer(false); } },
+                            { id: 'camera', group: 'Share', icon: <Camera size={19} strokeWidth={1.8} />, label: tr("Camera"), sublabel: tr("Take a photo or video"), onClick: () => { cameraRef.current?.click(); setShowAppDrawer(false); } },
+                            { id: 'gallery', group: 'Share', icon: <ImageIcon size={19} strokeWidth={1.8} />, label: tr("Photos and videos"), sublabel: tr("Choose from your library"), onClick: () => { galleryRef.current?.click(); setShowAppDrawer(false); } },
+                            { id: 'attach', group: 'Share', icon: <FileText size={19} strokeWidth={1.8} />, label: tr("File"), sublabel: tr("Any file up to 32 GB, encrypted here"), onClick: () => { fileRef.current?.click(); setShowAppDrawer(false); } },
+                            { id: 'record-note', group: 'Share', icon: <Lock size={19} strokeWidth={1.8} />, label: tr("Seal this note"), sublabel: hasDraft ? tr("A record of the text you wrote") : tr("Write the note in the field first"), disabled: !hasDraft, onClick: () => { void sealDraftAsRecord(); } },
+                            { id: 'record-file', group: 'Share', icon: <Lock size={19} strokeWidth={1.8} />, label: tr("Sealed file"), sublabel: tr("A record of a file, up to 20 MB"), onClick: () => { recordFileRef.current?.click(); setShowAppDrawer(false); } },
+                            { id: 'article', group: 'Share', icon: <BookOpen size={19} strokeWidth={1.8} />, label: tr("Article"), sublabel: tr("Headings, tables, formulas, columns"), onClick: () => { setShowArticleEditor(true); setShowAppDrawer(false); } },
+                            { id: 'poll', group: 'Plan', icon: <ListChecks size={19} strokeWidth={1.8} />, label: tr("Poll"), sublabel: tr("Ask a question with options"), onClick: () => { setShowPollCreator(true); setShowAppDrawer(false); } },
+                            { id: 'meeting', group: 'Plan', icon: <CalendarPlus size={19} strokeWidth={1.8} />, label: tr("Schedule a call"), sublabel: tr("Voice or video, at a set time"), onClick: () => { setShowMeetingSheet(true); setShowAppDrawer(false); } },
+                            { id: 'schedule', group: 'Plan', icon: <CalendarClock size={19} strokeWidth={1.8} />, label: tr("Schedule a message"), sublabel: tr("Write now, send later"), onClick: () => { setShowScheduleSheet(true); setShowAppDrawer(false); } },
                             ...(peerIsWallet ? [
-                              { id: 'zkmoney', group: 'Pay' as const, icon: <ShieldCheck size={19} strokeWidth={1.8} />, label: tr("Private payment"), sublabel: `Amount and recipient hidden, ${networkLabel()}`, onClick: () => { setShowZkModal(true); setShowAppDrawer(false); } },
-                              { id: 'zkinvoice', group: 'Pay' as const, icon: <Receipt size={19} strokeWidth={1.8} />, label: tr("Request a payment"), sublabel: 'Ask privately in this chat', onClick: () => { setShowRequestComposer(true); setShowAppDrawer(false); } },
-                              { id: 'agreement', group: 'Pay' as const, icon: <Waves size={19} strokeWidth={1.8} />, label: tr("Private agreement"), sublabel: `Escrow or payment stream, ${networkLabel()}`, onClick: () => { setShowAgreementComposer(true); setShowAppDrawer(false); } },
-                              { id: 'payment', group: 'Pay' as const, icon: <CreditCard size={19} strokeWidth={1.8} />, label: tr("Public payment"), sublabel: 'From your Ethereum wallet, visible on chain', onClick: () => { setShowWalletTransfer(true); setShowAppDrawer(false); } },
+                              { id: 'zkmoney', group: 'Pay' as const, icon: <ShieldCheck size={19} strokeWidth={1.8} />, label: tr("Private payment"), sublabel: tr("Amount and recipient hidden, {network}", { network: networkLabel() }), onClick: () => { setShowZkModal(true); setShowAppDrawer(false); } },
+                              { id: 'zkinvoice', group: 'Pay' as const, icon: <Receipt size={19} strokeWidth={1.8} />, label: tr("Request a payment"), sublabel: tr("Ask privately in this chat"), onClick: () => { setShowRequestComposer(true); setShowAppDrawer(false); } },
+                              { id: 'agreement', group: 'Pay' as const, icon: <Waves size={19} strokeWidth={1.8} />, label: tr("Private agreement"), sublabel: tr("Escrow or payment stream, {network}", { network: networkLabel() }), onClick: () => { setShowAgreementComposer(true); setShowAppDrawer(false); } },
+                              { id: 'payment', group: 'Pay' as const, icon: <CreditCard size={19} strokeWidth={1.8} />, label: tr("Public payment"), sublabel: tr("From your Ethereum wallet, visible on chain"), onClick: () => { setShowWalletTransfer(true); setShowAppDrawer(false); } },
                             ] : []),
-                            { id: 'burn', group: 'Privacy', icon: <Timer size={19} strokeWidth={1.8} />, label: burnTimer ? `Disappearing after ${burnTimer >= 60 ? `${Math.floor(burnTimer / 60)}m` : `${burnTimer}s`}` : 'Disappearing messages', sublabel: burnTimer ? 'Tap to change the timer' : 'Messages vanish after they are read', onClick: () => { setShowBurnSheet(true); setShowAppDrawer(false); } },
+                            { id: 'burn', group: 'Privacy', icon: <Timer size={19} strokeWidth={1.8} />, label: burnTimer ? tr("Disappearing: {time}", { time: burnTimer >= 60 ? `${Math.floor(burnTimer / 60)} min` : `${burnTimer} s` }) : tr("Disappearing messages"), sublabel: burnTimer ? tr("Tap to change the timer") : tr("Messages vanish after they are read"), onClick: () => { setShowBurnSheet(true); setShowAppDrawer(false); } },
                           ];
                           const items = allItems.filter(app => (ledgerSettings as any)?.payments_enabled !== false || !PAYMENT_DRAWER_IDS.has(app.id));
                           const groups = (['Share', 'Plan', 'Pay', 'Privacy'] as const).map((g) => ({ g, list: items.filter((i) => i.group === g) })).filter((x) => x.list.length);
+                          const groupLabel = { Share: tr("Share"), Plan: tr("Plan"), Pay: tr("Pay"), Privacy: tr("Privacy") } as const;
+                          // Design 063: tiles in a grid, four to a row, by group; the line under each label
+                          // stays as the button's description. Then what happens to what is sent.
                           return (
                             <div className="flex flex-col">
                               {groups.map(({ g, list }, gi) => (
-                                <div key={g} role="group" aria-label={g} className={gi ? 'mt-1 pt-1 border-t border-[#eef0f3]' : ''}>
-                                  <p className="px-2.5 pt-2 pb-1 text-[12px] font-semibold text-[#5b606b]">{g}</p>
+                                <div key={g} role="group" aria-label={groupLabel[g]} className={gi ? 'mt-1 pt-1 border-t border-[#eef0f3]' : ''}>
+                                  <p className="px-2.5 pt-2 pb-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#5b606b]">{groupLabel[g]}</p>
+                                  <div className="grid grid-cols-4 gap-y-1">
                                   {list.map((app) => (
                                     <button
                                       key={app.id}
@@ -9664,19 +9668,19 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                                       disabled={app.disabled}
                                       aria-disabled={app.disabled || undefined}
                                       role="menuitem"
-                                      className="flex items-center gap-3 h-[52px] px-2.5 w-full hover:bg-[#f2f4f7] active:bg-[#e9ecf0] rounded-xl transition-colors select-none text-left disabled:opacity-50 disabled:hover:bg-transparent disabled:cursor-not-allowed"
+                                      title={app.sublabel}
+                                      className="flex flex-col items-center gap-1.5 px-1 pt-2 pb-1.5 min-h-[84px] w-full hover:bg-[#f2f4f7] active:bg-[#e9ecf0] rounded-xl transition-colors select-none text-center disabled:opacity-50 disabled:hover:bg-transparent disabled:cursor-not-allowed"
                                     >
-                                      <span className={`lg-tile w-9 h-9 rounded-[12px] flex items-center justify-center flex-shrink-0 ${g === 'Pay' ? 'text-[#5200ff]' : 'text-[#15171c]'}`} aria-hidden="true">
+                                      <span className={`lg-tile w-12 h-12 rounded-[14px] flex items-center justify-center flex-shrink-0 ${g === 'Pay' ? 'text-[#5200ff]' : 'text-[#15171c]'}`} aria-hidden="true">
                                         {app.icon}
                                       </span>
-                                      <span className="flex flex-col min-w-0">
-                                        <span className="text-[14.5px] font-medium text-[#15171c] leading-tight">{app.label}</span>
-                                        {app.sublabel && <span className="text-[12.5px] text-[#5b606b] truncate">{app.sublabel}</span>}
-                                      </span>
+                                      <span className="text-[12.5px] font-medium text-[#15171c] leading-tight line-clamp-2">{app.label}</span>
                                     </button>
                                   ))}
+                                  </div>
                                 </div>
                               ))}
+                              <p className="mx-1.5 mt-1.5 mb-1 px-3 py-2.5 rounded-xl lg-recessed text-[12.5px] leading-snug text-[#475061]">{tr("Everything is encrypted on this device before it leaves. Photos up to 20 MB are sent without their location or camera data.")}</p>
                             </div>
                           );
                         })()}
