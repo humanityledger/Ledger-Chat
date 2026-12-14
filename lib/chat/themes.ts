@@ -95,6 +95,23 @@ export function isChatThemeId(id: unknown): id is string {
   return typeof id === 'string' && CHAT_THEMES.some(t => t.id === id);
 }
 
+/**
+ * The line under the theme choice (design 225, 14 Dec 2026): Classic is the default; every other
+ * theme is optional and only changes how this person sees the app (it is never sent to anyone).
+ * The English text is the i18n key.
+ */
+export function chatThemeHint(theme: Pick<ChatTheme, 'id'>): string {
+  return theme.id === DEFAULT_CHAT_THEME_ID
+    ? 'The default theme of Ledger Chat.'
+    : 'Optional. It changes only how you see Ledger Chat.';
+}
+
+/**
+ * Said under the dark themes (design 231). It holds because theme-contrast.test.ts checks every
+ * theme, light or dark, against the same 4.5:1 minimum for text.
+ */
+export const DARK_THEMES_NOTE = 'Dark themes keep the same minimum contrast as the light ones: 4.5:1 for text.';
+
 /** CSS custom properties for a theme, set on the conversation container. */
 export function chatThemeVars(theme: ChatTheme): Record<string, string> {
   return {
