@@ -63,12 +63,12 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 |---|---|---|---|---|---|
 | 040 | Historias en la lista de chats | Móvil | `HistoriasLista.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
 | 041 | Lista de chats en escritorio | Escritorio | `EscritorioLista.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
-| 042 | Filtros: no leídos, grupos, comunidades | Móvil | `ChatsFiltros.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
+| 042 | Filtros: no leídos, grupos, comunidades | Móvil | `ChatsFiltros.dc.html` | `components/chat/list/ChatListChrome.tsx` (ChatListFilters; Pagos se queda, NORMA §1.6) | Integrado |
 | 043 | Acciones al deslizar | Móvil | `ChatsDeslizar.dc.html` | `components/chat/SwipeableConversationRow.tsx` | Diseñado |
 | 044 | Chats archivados | Móvil | `ChatsArchivados.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
 | 045 | Búsqueda global | Escritorio | `BusquedaGlobal.dc.html` | `components/chat/LedgerChatSearchModal.tsx` | Diseñado |
 | 046 | Búsqueda sin resultados | Móvil | `D046.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
-| 047 | Primer uso: lista vacía | Móvil | `ChatsVacio.dc.html` | `components/chat/ErrorState.tsx` | Diseñado |
+| 047 | Primer uso: lista vacía | Móvil | `ChatsVacio.dc.html` | `components/chat/list/ChatListChrome.tsx` (ChatListInboxEmpty) | Integrado |
 | 048 | Novedades (registro de cambios de la app; no es la pestaña de Historias, `LedgerUpdatesTab`) | Móvil | `Novedades.dc.html` | nueva | Diseñado |
 | 049 | Escáner universal | Móvil | `Escaner.dc.html` | `components/scan/UniversalScanModal.tsx` | Diseñado |
 | 050 | Escáner: código no reconocido | Móvil | `D050.dc.html` | `components/scan/UniversalScanModal.tsx` | Diseñado |
@@ -76,9 +76,9 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 052 | Carpetas de chats | Móvil | `D052.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
 | 053 | Chats silenciados | Móvil | `D053.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
 | 054 | Nuevo chat | Móvil | `D054.dc.html` | `components/chat/LedgerChatUserSearch.tsx` | Diseñado |
-| 055 | Cargando la lista | Móvil | `D055.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
+| 055 | Cargando la lista | Móvil | `D055.dc.html` | `components/chat/list/ChatListChrome.tsx` (ChatListLoading) | Integrado |
 | 056 | Selección múltiple en la lista | Móvil | `D056.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
-| 057 | Chats fijados | Móvil | `D057.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
+| 057 | Chats fijados | Móvil | `D057.dc.html` | `components/chat/list/ChatListChrome.tsx` (ChatListSection; sin límite de fijados, la app no lo tiene) | Integrado |
 | 058 | Barra de navegación inferior | Móvil | `D058.dc.html` | `components/chat/CrystalNavBar.tsx` | Diseñado |
 
 ### Conversación
