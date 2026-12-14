@@ -6513,5 +6513,7 @@
  "The video is stored on our server, encrypted at rest, and stops being available after 24 hours.": "视频以静态加密方式存储在我们的服务器上，24 小时后不再可用。",
  "This story is no longer here": "这条动态已不在",
  "Stories last 24 hours. You can share a new one at any time.": "动态保留 24 小时。你可以随时发布新的动态。",
- "Stories last 24 hours. {name} can share a new one at any time.": "动态保留 24 小时。{name} 可以随时发布新的动态。"
+ "Stories last 24 hours. {name} can share a new one at any time.": "动态保留 24 小时。{name} 可以随时发布新的动态。",
+ "Files download encrypted and are decrypted on your device.": "文件以加密形式下载，并在你的设备上解密。",
+ "Download {name}": "下载 {name}"
 }

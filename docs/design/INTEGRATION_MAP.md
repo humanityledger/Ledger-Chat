@@ -177,10 +177,10 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 126 | Unirse con una invitación | Escritorio | `D126.dc.html` | `app/join/[code]/page.tsx` | Integrado |
 | 127 | Publicaciones de un canal | Escritorio | `D127.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
 | 128 | Perfil de un miembro | Móvil | `D128.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
-| 129 | Estadísticas para la administración | Escritorio | `D129.dc.html` | `components/chat/CommunityAnalytics.tsx` | Diseñado |
+| 129 | Estadísticas para la administración | Escritorio | `D129.dc.html` | `components/chat/CommunityAnalytics.tsx` (cifras en tarjetas ld; sin la frase «sin leer ningún mensaje»: en comunidades cifradas las cifras se calculan leyendo los canales en el dispositivo) | Integrado |
 | 130 | Crear un tema | Móvil | `D130.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
 | 131 | Crear una comunidad: primeros temas | Móvil | `D131.dc.html` | `components/communities/CreateCommunitySheet.tsx` | Diseñado |
-| 132 | Archivos de la comunidad | Móvil | `D132.dc.html` | `components/communities/CommunityMediaSheet.tsx` | Diseñado |
+| 132 | Archivos de la comunidad | Móvil | `D132.dc.html` | `components/communities/CommunityMediaSheet.tsx` (sin autor ni tema por archivo: la lista no los guarda; tamaño y fecha) | Integrado |
 | 133 | Invitación caducada | Móvil | `D133.dc.html` | `app/join/[code]/page.tsx` | Integrado |
 | 134 | Solicitud de entrada enviada | Móvil | `D134.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
 | 135 | Normas de la comunidad | Móvil | `D135.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |

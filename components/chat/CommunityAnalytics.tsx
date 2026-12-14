@@ -430,9 +430,10 @@ export default function CommunityAnalytics({ communityId, community: initialComm
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {summary.map((s) => (
-          <div key={s.label} className="rounded-2xl lg-card px-5 py-4">
-            <div className="text-[28px] font-bold tabular-nums tracking-tight leading-none" style={{ color: INK }}>{s.value}</div>
-            <div className="text-[14px] mt-1.5" style={{ color: INK_2 }}>{s.label}</div>
+          // Design 129 (14 Dec 2026): each figure in an ld card, the number first, its label under it.
+          <div key={s.label} className="ld-card ld-card--pad" data-testid="analytics-kpi">
+            <div className="tabular-nums leading-none" style={{ color: INK, fontSize: 28, fontWeight: 600 }}>{s.value}</div>
+            <div className="ld-meta" style={{ marginTop: 6 }}>{s.label}</div>
           </div>
         ))}
       </div>
