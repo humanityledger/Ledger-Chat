@@ -6178,5 +6178,12 @@
  "Share your username or your code so people can write to you, or search for someone.": "Teile deinen Benutzernamen oder deinen Code, damit man dir schreiben kann, oder suche jemanden.",
  "Search for someone": "Jemanden suchen",
  "Show my code": "Meinen Code zeigen",
- "{name} is typing": "{name} schreibt"
+ "{name} is typing": "{name} schreibt",
+ "today at {time}": "heute um {time}",
+ "tomorrow at {time}": "morgen um {time}",
+ "{date} at {time}": "{date} um {time}",
+ "Schedule for {when}": "Planen für {when}",
+ "When to send": "Wann senden",
+ "Choose day and time": "Tag und Uhrzeit wählen",
+ "5 seconds": "5 Sekunden"
 }

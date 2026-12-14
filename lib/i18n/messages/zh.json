@@ -6178,5 +6178,12 @@
  "Share your username or your code so people can write to you, or search for someone.": "分享你的用户名或二维码，让别人给你发消息，或者搜索某人。",
  "Search for someone": "搜索某人",
  "Show my code": "显示我的二维码",
- "{name} is typing": "{name} 正在输入"
+ "{name} is typing": "{name} 正在输入",
+ "today at {time}": "今天 {time}",
+ "tomorrow at {time}": "明天 {time}",
+ "{date} at {time}": "{date} {time}",
+ "Schedule for {when}": "定时到{when}",
+ "When to send": "发送时间",
+ "Choose day and time": "选择日期和时间",
+ "5 seconds": "5 秒"
 }
