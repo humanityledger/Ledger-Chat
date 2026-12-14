@@ -6464,5 +6464,6 @@
  "You have reached {max} linked computers. Linking another signs out the one linked longest ago; to choose which, unlink one first.": "Du hast {max} verknüpfte Computer erreicht. Wenn du einen weiteren verknüpfst, wird der am längsten verknüpfte abgemeldet; um selbst zu wählen, trenne vorher einen.",
  "The default theme of Ledger Chat.": "Das Standarddesign von Ledger Chat.",
  "Optional. It changes only how you see Ledger Chat.": "Optional. Es ändert nur, wie du Ledger Chat siehst.",
- "Dark themes keep the same minimum contrast as the light ones: 4.5:1 for text.": "Dunkle Designs haben denselben Mindestkontrast wie die hellen: 4,5:1 für Text."
+ "Dark themes keep the same minimum contrast as the light ones: 4.5:1 for text.": "Dunkle Designs haben denselben Mindestkontrast wie die hellen: 4,5:1 für Text.",
+ "On a computer you can also enlarge the whole window with Ctrl + and Ctrl − (⌘ + and ⌘ − on a Mac).": "Am Computer kannst du auch das ganze Fenster mit Strg + und Strg − vergrößern (⌘ + und ⌘ − auf dem Mac)."
 }

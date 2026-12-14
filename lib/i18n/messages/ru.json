@@ -6464,5 +6464,6 @@
  "You have reached {max} linked computers. Linking another signs out the one linked longest ago; to choose which, unlink one first.": "Вы достигли предела в {max} связанных компьютеров. Если связать ещё один, выйдет тот, что связан дольше всех; чтобы выбрать самому, сначала отвяжите один.",
  "The default theme of Ledger Chat.": "Тема Ledger Chat по умолчанию.",
  "Optional. It changes only how you see Ledger Chat.": "Необязательно. Меняет только то, как Ledger Chat видите вы.",
- "Dark themes keep the same minimum contrast as the light ones: 4.5:1 for text.": "Тёмные темы сохраняют тот же минимальный контраст, что и светлые: 4,5:1 для текста."
+ "Dark themes keep the same minimum contrast as the light ones: 4.5:1 for text.": "Тёмные темы сохраняют тот же минимальный контраст, что и светлые: 4,5:1 для текста.",
+ "On a computer you can also enlarge the whole window with Ctrl + and Ctrl − (⌘ + and ⌘ − on a Mac).": "На компьютере можно увеличить всё окно сочетаниями Ctrl + и Ctrl − (⌘ + и ⌘ − на Mac)."
 }

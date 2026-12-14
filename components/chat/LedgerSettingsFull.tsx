@@ -1776,6 +1776,10 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                       <p className="ld-meta text-center mt-1 tabular-nums" role="status">{tr(names[level])} · {px} px</p>
                     </div>
                     <div className="ld-note"><span style={{ flex: 'none', marginTop: 2 }}><FileText size={16} aria-hidden="true" /></span><span>{tr("Changes the size of the text in your chats.")}</span></div>
+                    {/* Design 235 (14 Dec 2026): on a computer, the browser's own zoom enlarges the whole window. */}
+                    <div className="hidden md:block" data-testid="text-size-desktop-note">
+                      <div className="ld-note"><span style={{ flex: 'none', marginTop: 2 }}><Monitor size={16} aria-hidden="true" /></span><span>{tr("On a computer you can also enlarge the whole window with Ctrl + and Ctrl − (⌘ + and ⌘ − on a Mac).")}</span></div>
+                    </div>
                     <button type="button" onClick={() => setModal(null)} className="ld-btn ld-btn--primary">{tr("Done")}</button>
                   </div>
                 );
