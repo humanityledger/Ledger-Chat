@@ -1119,7 +1119,9 @@ export const MessageBubble = React.memo(({
                   </div>
                 ) : (
                   <p
-                    className="whitespace-pre-wrap [overflow-wrap:anywhere] leading-[1.45] select-text"
+                    // flow-root: the time floats at the end; when it drops to its own line the
+                    // paragraph must grow around it, or it hangs outside the bubble.
+                    className={`whitespace-pre-wrap [overflow-wrap:anywhere] leading-[1.45] select-text${metaInside ? ' flow-root' : ''}`}
                     style={{ fontSize: `${fontSizePx}px`, fontFamily, WebkitUserSelect: 'text', userSelect: 'text' } as React.CSSProperties}
                   >
                     {isBurned
