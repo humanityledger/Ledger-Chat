@@ -1,7 +1,7 @@
 "use client";
 import { WalletGlyph } from '@/components/chat/WalletGlyph';
-import { ChatListRow, ChatListSectionLabel, formatRowTime } from '@/components/chat/list/ChatListRow';
-import { ChatListFilters, ChatListFilterEmpty, ChatListInboxEmpty } from '@/components/chat/list/ChatListChrome';
+import { ChatListRow, formatRowTime } from '@/components/chat/list/ChatListRow';
+import { ChatListFilters, ChatListFilterEmpty, ChatListInboxEmpty, ChatListLoading, ChatListSection } from '@/components/chat/list/ChatListChrome';
 import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
 import { BUSY_HEARTBEAT_MS, BUSY_TTL_MS, CALL_TABS_CHANNEL, busyElsewhere, fromCalledPeer, isAnswerDial, readCallTabsMessage, ringMayPlay, stopsRingHere } from '@/lib/calls/ring-guard';
@@ -8706,7 +8706,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
           {/* Filters for the chat list */}
           {(sidebarTab === 'chats' || sidebarTab === 'contacts') && conversations.length > 0 && (
-            <ChatListFilters value={chatFilter} onChange={setChatFilter} />
+            <ChatListFilters value={chatFilter} onChange={setChatFilter} unreadChats={conversations.filter(c => (c.unreadCount || 0) > 0 && !archivedPeers.has(c.peerAddress.toLowerCase())).length} />
           )}
         </div>
 
@@ -8790,8 +8790,14 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   <div className="mx-5 md:mx-4 mt-1 h-px bg-black/[0.06]" aria-hidden="true" />
                 </div>
               )}
-              {conversations.length === 0 ? (
-                <ChatListInboxEmpty />
+              {conversations.length === 0 && isInitializing ? (
+                // The message client is still opening: "no chats" would not be true yet (design 055).
+                <ChatListLoading />
+              ) : conversations.length === 0 ? (
+                <ChatListInboxEmpty
+                  onSearch={() => document.getElementById('ledger-new-chat-input')?.focus()}
+                  onShowCode={() => { setMyCodeView('share'); setShowMyQR(true); }}
+                />
               ) : (
             (() => {
               const PAY = ['__PAYMENT__', '__ZK_MONEY_PAYMENT__', '__ZK_INVOICE__', '__ZK_TIP__', '__TIP__', '__ZK_STREAM__'];
@@ -8824,20 +8830,17 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   <ChatListFilterEmpty filter={chatFilter} />
                 );
               }
-              const anyPinned = list.some(c => pinnedPeers.has(c.peerAddress.toLowerCase()));
-              return list.map((conv, i) => {
+              // Pinned chats come first (compareChats): two cards, "Pinned · n" and "Chats" (designs 040, 057).
+              const renderRow = (conv: ConversationMeta) => {
               const isActive = activePeer?.toLowerCase() === conv.peerAddress.toLowerCase();
-              const pinnedHere = pinnedPeers.has(conv.peerAddress.toLowerCase());
-              const sectionLabel = !anyPinned ? null : i === 0 && pinnedHere ? 'Pinned' : (!pinnedHere && (i === 0 || pinnedPeers.has(list[i - 1].peerAddress.toLowerCase()))) ? 'Chats' : null;
               const contactName = resolveContactName(effectiveAddress, conv.peerAddress);
               const verifiedName = verifiedNameOf(conv.peerAddress);
               const displayLabel = verifiedName || contactName || shortAddr(conv.peerAddress);
               const isPinned = pinnedPeers.has(conv.peerAddress.toLowerCase());
               const isMuted = mutedPeers.has(conv.peerAddress.toLowerCase());
               return (
-                <React.Fragment key={conv.peerAddress}>
-                {sectionLabel && <ChatListSectionLabel label={sectionLabel} />}
                 <SwipeableConversationRow
+                  key={conv.peerAddress}
                   peerAddress={conv.peerAddress}
                   displayName={displayLabel}
                   isPinned={isPinned}
@@ -8906,9 +8909,16 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     );
                   })()}
                 </SwipeableConversationRow>
-                </React.Fragment>
               );
-            });
+            };
+            const pinnedRows = list.filter(c => pinnedPeers.has(c.peerAddress.toLowerCase()));
+            const otherRows = list.filter(c => !pinnedPeers.has(c.peerAddress.toLowerCase()));
+            return (
+              <>
+                {pinnedRows.length > 0 && <ChatListSection label="Pinned" count={pinnedRows.length}>{pinnedRows.map(renderRow)}</ChatListSection>}
+                {otherRows.length > 0 && <ChatListSection label={pinnedRows.length > 0 ? 'Chats' : null}>{otherRows.map(renderRow)}</ChatListSection>}
+              </>
+            );
             })()
           )}
             </>

@@ -42,7 +42,7 @@ describe('chat list harness: test builds only', () => {
 describe('LedgerChatV2 draws the same pieces as the harness', () => {
   const v2 = read('components/terminal/LedgerChatV2.tsx');
   const harness = read('components/chat/e2e/ChatListHarness.tsx');
-  it.each(['ChatListRow', 'ChatListSectionLabel', 'ChatListFilters', 'ChatListInboxEmpty', 'ChatListFilterEmpty', 'ChatListDesktopTitle', 'ChatListMobileBar', 'ChatListSearch', 'ConversationHeader'])('%s', (name) => {
+  it.each(['ChatListRow', 'ChatListSection', 'ChatListLoading', 'ChatListFilters', 'ChatListInboxEmpty', 'ChatListFilterEmpty', 'ChatListDesktopTitle', 'ChatListMobileBar', 'ChatListSearch', 'ConversationHeader'])('%s', (name) => {
     expect(v2).toContain(`<${name}`);
     expect(harness).toContain(`<${name}`);
   });
@@ -50,6 +50,7 @@ describe('LedgerChatV2 draws the same pieces as the harness', () => {
     expect(v2).not.toContain('placeholder={tr("Search or start a new chat")}');
     expect(v2).not.toContain('data-testid="verify-button"');
     expect(v2).not.toContain('{tr("Your inbox is empty")}');
+    expect(v2).toMatch(/conversations\.length === 0 && isInitializing \? \(/);
     expect(v2).not.toMatch(/\['payments', 'Payments'\]\] as const\)\.map/);
   });
 });
@@ -87,9 +88,14 @@ describe('the pure pieces', () => {
     expect(row({ timeLabel: null })).not.toContain('09:41');
     expect(row({ preview: null })).not.toContain('Hola');
   });
-  it('a row keeps the virtual list cheap: no backdrop-filter, no heavy shadow', () => {
+  it('a row keeps the virtual list cheap: no backdrop-filter, no heavy shadow; the card is static glass', () => {
     const src = code('components/chat/list/ChatListRow.tsx');
     expect(src).not.toMatch(/backdrop-blur|backdrop-filter|shadow-\[/);
+    expect(code('components/chat/list/ChatListChrome.tsx')).not.toMatch(/backdrop-blur|backdrop-filter/);
+    expect(read('app/glassmorphism.css')).toMatch(/\/\* Static glass: cards and the rows inside them \(no backdrop-filter, any count\)\. \*\/\n\.ld-card \{/);
+  });
+  it('the loading rows do not shimmer (NORMA §5)', () => {
+    expect(code('components/chat/list/ChatListChrome.tsx')).not.toMatch(/animate-pulse|shimmer|animate-\[/);
   });
   it('the time: hours today, day and month before', () => {
     const now = new Date(2026, 11, 14, 12, 0);
@@ -101,7 +107,11 @@ describe('the pure pieces', () => {
     const f = renderToStaticMarkup(React.createElement(ChatListFilters, { value: 'unread', onChange: () => undefined }));
     expect(f).toContain('aria-pressed="true"');
     expect((f.match(/<button/g) || []).length).toBe(4);
-    expect(renderToStaticMarkup(React.createElement(ChatListInboxEmpty))).toContain('Your inbox is empty');
+    const empty = renderToStaticMarkup(React.createElement(ChatListInboxEmpty, { onSearch: () => undefined, onShowCode: () => undefined }));
+    expect(empty).toContain('You have no chats yet');
+    expect(empty).toContain('Search for someone');
+    expect(empty).toContain('Show my code');
+    expect(renderToStaticMarkup(React.createElement(ChatListFilters, { value: 'all', onChange: () => undefined, unreadChats: 3 }))).toMatch(/Unread<span[^>]*> · (<!-- -->)?3<\/span>/);
     expect(renderToStaticMarkup(React.createElement(ChatListFilterEmpty, { filter: 'unread' }))).toContain('You are all caught up.');
   });
   it('the conversation header: Verify keeps its test id, Pay hides when payments are off', () => {

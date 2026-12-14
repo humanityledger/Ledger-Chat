@@ -143,6 +143,7 @@ for (const [vpName, viewport] of VIEWPORTS) {
 const HARNESS = [
   ['harness-chatlist', '/chat?e2e=chatlist'],
   ['harness-chatlist-empty', '/chat?e2e=chatlist&state=empty'],
+  ['harness-chatlist-loading', '/chat?e2e=chatlist&state=loading'],
   ['harness-conversation', '/chat?e2e=conversation'],
 ];
 const HARNESS_VIEWPORTS = [
