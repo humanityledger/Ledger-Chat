@@ -6308,5 +6308,20 @@
  "Wrong PIN. 1 attempt left.": "PIN 错误。还剩 1 次机会。",
  "Wrong PIN. {remaining} attempts left.": "PIN 错误。还剩 {remaining} 次机会。",
  "You deleted this message": "你删除了这条消息",
- "{name} deleted this message": "{name} 删除了这条消息"
+ "{name} deleted this message": "{name} 删除了这条消息",
+ "Delete account": "删除账户",
+ "Delete my account": "删除我的账户",
+ "Delete your Ledger Chat account": "删除你的 Ledger Chat 账户",
+ "Delete your account and its data on our servers": "删除你的账户及其在我们服务器上的数据",
+ "A community you own passes to its longest-serving admin or member. If you are alone in it, it is deleted.": "你拥有的社区会转交给加入最久的管理员或成员。如果社区里只有你一人,它会被删除。",
+ "If you cannot sign in, write to {email} from the address or account you want deleted.": "如果你无法登录,请用你想删除的地址或账户写信到 {email}。",
+ "In the app: Settings › Profile and devices › Delete account. Here: sign in to Ledger Chat in this browser, then come back to this page.": "在应用中:设置 › 个人资料和设备 › 删除账户。在这里:先在此浏览器中登录 Ledger Chat,然后回到此页面。",
+ "Move any funds out of your private wallet first. We also delete the key backups that let another device open it.": "请先把资金转出你的私人钱包。我们也会删除让其他设备打开它的密钥备份。",
+ "Sign in again to delete your account.": "请重新登录以删除你的账户。",
+ "The Privacy Policy says what we delete and what we keep.": "隐私政策说明了我们删除什么、保留什么。",
+ "We cannot delete messages already on other people's devices or on the XMTP network, or transactions on a blockchain.": "我们无法删除已在他人设备上或 XMTP 网络上的消息,也无法删除区块链上的交易。",
+ "We delete your profile, settings, contacts, the people you blocked, your stories, your community posts, the messages our server holds for you and your key backups.": "我们会删除你的个人资料、设置、联系人、你屏蔽的人、你的动态、你在社区的帖子、我们服务器为你保存的消息以及你的密钥备份。",
+ "We keep two keyed fingerprints of your passport check, so the same person cannot open a second account. They hold no name or document number.": "我们保留你护照验证的两个带密钥的指纹,以防同一个人开设第二个账户。其中不含姓名或证件号码。",
+ "Your account could not be deleted. Nothing was changed. Try again.": "无法删除你的账户。没有任何更改。请重试。",
+ "Your account was deleted.": "你的账户已删除。"
 }

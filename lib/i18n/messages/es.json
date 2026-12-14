@@ -6308,5 +6308,20 @@
  "Wrong PIN. 1 attempt left.": "PIN incorrecto. Te queda 1 intento.",
  "Wrong PIN. {remaining} attempts left.": "PIN incorrecto. Te quedan {remaining} intentos.",
  "You deleted this message": "Borraste este mensaje",
- "{name} deleted this message": "{name} borró este mensaje"
+ "{name} deleted this message": "{name} borró este mensaje",
+ "Delete account": "Eliminar la cuenta",
+ "Delete my account": "Eliminar mi cuenta",
+ "Delete your Ledger Chat account": "Eliminar tu cuenta de Ledger Chat",
+ "Delete your account and its data on our servers": "Elimina tu cuenta y sus datos de nuestros servidores",
+ "A community you own passes to its longest-serving admin or member. If you are alone in it, it is deleted.": "Una comunidad que sea tuya pasa al administrador o miembro más antiguo. Si estás solo en ella, se elimina.",
+ "If you cannot sign in, write to {email} from the address or account you want deleted.": "Si no puedes iniciar sesión, escribe a {email} desde la dirección o la cuenta que quieres eliminar.",
+ "In the app: Settings › Profile and devices › Delete account. Here: sign in to Ledger Chat in this browser, then come back to this page.": "En la app: Ajustes › Perfil y dispositivos › Eliminar la cuenta. Aquí: inicia sesión en Ledger Chat en este navegador y vuelve a esta página.",
+ "Move any funds out of your private wallet first. We also delete the key backups that let another device open it.": "Antes, saca los fondos de tu wallet privada. También eliminamos las copias de la clave que permiten abrirla en otro dispositivo.",
+ "Sign in again to delete your account.": "Vuelve a iniciar sesión para eliminar tu cuenta.",
+ "The Privacy Policy says what we delete and what we keep.": "La política de privacidad explica qué eliminamos y qué conservamos.",
+ "We cannot delete messages already on other people's devices or on the XMTP network, or transactions on a blockchain.": "No podemos eliminar los mensajes que ya están en los dispositivos de otras personas o en la red XMTP, ni las transacciones de una blockchain.",
+ "We delete your profile, settings, contacts, the people you blocked, your stories, your community posts, the messages our server holds for you and your key backups.": "Eliminamos tu perfil, tus ajustes, tus contactos, las personas que bloqueaste, tus historias, tus publicaciones en comunidades, los mensajes que nuestro servidor guarda para ti y tus copias de la clave.",
+ "We keep two keyed fingerprints of your passport check, so the same person cannot open a second account. They hold no name or document number.": "Conservamos dos huellas cifradas con clave de tu verificación del pasaporte, para que la misma persona no pueda abrir una segunda cuenta. No contienen tu nombre ni el número del documento.",
+ "Your account could not be deleted. Nothing was changed. Try again.": "No se pudo eliminar tu cuenta. No se ha cambiado nada. Inténtalo de nuevo.",
+ "Your account was deleted.": "Tu cuenta se ha eliminado."
 }

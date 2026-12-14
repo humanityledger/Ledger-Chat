@@ -73,6 +73,8 @@ const OPEN_PREFIXES = [
   '/api/g8/humangate/',
   '/api/beta/cusdc/status',
   '/api/user/nuke', // deleting one's own account never waits for a verification
+  '/api/user/account', // DELETE: the same, for the route that replaced it (design 020)
+  '/account/delete', // its public page (Google Play's web link for account deletion)
   '/api/health',
   '/api/ping',
 ];
