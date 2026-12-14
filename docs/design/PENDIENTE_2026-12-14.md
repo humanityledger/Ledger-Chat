@@ -9,8 +9,8 @@
 | Integrado | 43 |
 | Protegido (wallet e ID card, no se tocan) | 45 |
 | **Solo diseño**: la función existe; falta aplicar la estructura del tablero | 140 |
-| **Falta una parte**: la función existe pero le falta una pieza concreta | 10 |
-| **Función nueva**: no existe; necesita datos, API o protocolo antes que pantalla | 47 |
+| **Falta una parte**: la función existe pero le falta una pieza concreta | 11 |
+| **Función nueva**: no existe; necesita datos, API o protocolo antes que pantalla | 46 |
 | **Decisión de Stefan**: choca con una decisión vigente o le falta un dato que solo decide el operador | 8 |
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
@@ -295,7 +295,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 191 | Perfil público web | Solo diseño | Perfil público en `app/u`. |
 | 192 | Compartir tu perfil | Solo diseño | `ProfileShare`. |
 | 193 | Editar un contacto | Falta una parte | Hay nombres en contactos y búsqueda; falta comprobar que el nombre propio de un contacto se guarda solo en tu lado. |
-| 195 | Denunciar una cuenta | Función nueva | Denunciar una cuenta: la ruta antigua está retirada (`lib/security/retiredRoutes.ts`); hay que hacerla de nuevo. |
+| 195 | Denunciar una cuenta | Falta una parte (tiendas, B3) | Hecho: Información del contacto › Denunciar la cuenta, con bloquear a la vez (`ReportMessageSheet` en modo cuenta, `kind: "account"` en `/api/moderation/report`, una denuncia por persona). Falta del tablero: los motivos «Se hace pasar por otra persona» y «Estafa o inversión falsa», el campo de detalles (necesita una columna nueva) y el plazo de respuesta, que decide Stefan (D6). |
 | 196 | Contactos en común | Función nueva | No existen contactos en común. |
 | 197 | Por qué no importamos tu agenda | Solo diseño | Cierto: no se importa la agenda. |
 | 198 | Invitar a quien no usa Ledger Chat | Solo diseño | Compartir texto con otra app. |

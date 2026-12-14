@@ -22,7 +22,7 @@ describe('routes retired on 22 November 2026', () => {
       '/api/bridge/generate', '/api/chat/communities', '/api/calls/ice', '/api/user/profiles', '/api/push/subscribe',
       '/api/alpha/redeem', '/api/aztec/value-mode', '/api/wallet/payment-report', '/api/market/ticker',
       // An outside caller may use these; an owner decides (D-7).
-      '/api/network/ledger/watch', '/api/payments/webhook', '/api/golden-ticket/claim', '/api/geo', '/api/siwe/session',
+      '/api/network/ledger/watch', '/api/payments/webhook', '/api/geo', '/api/siwe/session',
     ]) {
       expect(isRetiredApiRoute(p), p).toBe(false);
     }

@@ -34,6 +34,7 @@ export function ChatDetailsPanel({
   onPay,
   onToggleMute,
   onBlock,
+  onReport,
   onClearChat,
 }: {
   peerAddress: string;
@@ -47,6 +48,7 @@ export function ChatDetailsPanel({
   onPay: () => void;
   onToggleMute: () => void;
   onBlock: () => void;
+  onReport?: () => void;
   onClearChat?: () => void;
 }) {
   const t = useT();
@@ -176,6 +178,7 @@ export function ChatDetailsPanel({
         isMuted={isMuted}
         onToggleMute={onToggleMute}
         onBlock={onBlock}
+        onReport={onReport}
         onClearChat={onClearChat}
         client={client}
       />

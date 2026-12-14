@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Phone, Video, Search, ChevronLeft, ChevronRight, X, Lock, Bell, Image as ImageIcon,
-  Star, Palette, Clock, KeyRound, Download, Trash2, Ban, Copy, Check, Wallet, Link as LinkIcon,
+  Star, Palette, Clock, KeyRound, Download, Trash2, Ban, Flag, Copy, Check, Wallet, Link as LinkIcon,
 } from 'lucide-react';
 import { EncryptionInfoSheet } from './EncryptionInfoSheet';
 import { wasVerified } from '@/lib/chat/verified-contacts';
@@ -208,6 +208,8 @@ export interface ContactInfoSectionsProps {
   messages?: any[];
   variant: 'drawer' | 'column';
   onBlock: () => void;
+  /** Report this account to moderation (design 195; App Store 1.2). */
+  onReport?: () => void;
   onClearChat?: () => void;
   isMuted?: boolean;
   onToggleMute?: () => void;
@@ -216,7 +218,7 @@ export interface ContactInfoSectionsProps {
 }
 
 export function ContactInfoSections({
-  peerAddress, displayName, myAddress, messages = [], variant, onBlock, onClearChat, isMuted: mutedProp, onToggleMute, client,
+  peerAddress, displayName, myAddress, messages = [], variant, onBlock, onReport, onClearChat, isMuted: mutedProp, onToggleMute, client,
 }: ContactInfoSectionsProps) {
   const tr = useT();
   const key = (peerAddress || '').toLowerCase();
@@ -366,6 +368,7 @@ export function ContactInfoSections({
         <Group title={tr("Actions")} {...g}>
           <Row compact={compact} icon={<Download {...ICON} />} label={tr("Export chat")} sublabel={tr("Save the messages on this device as text")} onTap={exportChat} />
           {onClearChat && <Row compact={compact} icon={<Trash2 {...ICON} />} label={tr("Clear chat")} danger onTap={onClearChat} />}
+          {onReport && <Row compact={compact} icon={<Flag {...ICON} />} label={tr("Report account")} danger onTap={onReport} />}
           <Row compact={compact} icon={<Ban {...ICON} />} label={tr("Block contact")} danger onTap={onBlock} />
         </Group>
       </div>
@@ -478,6 +481,7 @@ interface ContactInfoPanelProps {
   onVideoCall: () => void;
   onSearch: () => void;
   onBlock: () => void;
+  onReport?: () => void;
   onClearChat?: () => void;
   onAddToGroup?: () => void;
   groups?: Array<{ id: string; name: string }>;
@@ -489,7 +493,7 @@ interface ContactInfoPanelProps {
 }
 
 export const ContactInfoPanel: React.FC<ContactInfoPanelProps> = ({
-  peerAddress, peerName, myAddress, messages = [], onClose, onVoiceCall, onVideoCall, onSearch, onBlock, onClearChat, isMuted, onToggleMute, client, onPay,
+  peerAddress, peerName, myAddress, messages = [], onClose, onVoiceCall, onVideoCall, onSearch, onBlock, onReport, onClearChat, isMuted, onToggleMute, client, onPay,
 }) => {
   const tr = useT();
   const profile = usePeerProfile(peerAddress);
@@ -557,6 +561,7 @@ export const ContactInfoPanel: React.FC<ContactInfoPanelProps> = ({
               myAddress={myAddress}
               messages={messages}
               onBlock={onBlock}
+              onReport={onReport}
               onClearChat={onClearChat}
               isMuted={isMuted}
               onToggleMute={onToggleMute}

@@ -47,7 +47,7 @@ To review with the operator. A route is retired by adding it to `lib/security/re
 | `/api/aztec/deploy` | Earlier deploy information; the wallet deploys in the browser |
 | `/api/user/search` | Duplicates `/api/chat/users/search` |
 | `/api/chat/communities/posts` | Earlier community posts route |
-| `/api/golden-ticket/claim` | Earlier product |
+| `/api/golden-ticket/claim` | Earlier product. **Retired 14-dic-2026** (D3, store readiness) |
 | `/api/qds/earn` | Its own comment says "Retired on 23 October 2026", but it is not in `retiredRoutes.ts` |
 | `/api/registry/real-users` | No reference; confirm |
 | `/api/studio/github/callback` | OAuth callback: server-only if Studio is still in use; retire otherwise |

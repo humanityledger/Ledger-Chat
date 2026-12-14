@@ -11,6 +11,10 @@
  * never listed (they are called from outside this repository).
  */
 export const RETIRED_API_ROUTES: readonly string[] = [
+  // Store readiness, 14 Dec 2026 (owner decision D-7 / D3 of docs/plan/PROMPT_TIENDAS_Y_VERIFICACION_TOTAL.md):
+  // nothing in the product calls it; it verified an ETH fee on Optimism and let the caller through when
+  // the RPC did not answer. Selling access for crypto breaks App Store 3.1.1 and the docs ("no token").
+  '/api/golden-ticket/claim',
   // Integrity pass, 4 Dec 2026: live handlers that nothing in this repository calls (no reference in
   // app, components, lib, hooks, public, scripts) and that no schedule calls. Legacy ZK, QD, airdrop
   // and portfolio endpoints from other products; value on Aztec moves only through the wallet.

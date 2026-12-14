@@ -6323,5 +6323,11 @@
  "We delete your profile, settings, contacts, the people you blocked, your stories, your community posts, the messages our server holds for you and your key backups.": "我们会删除你的个人资料、设置、联系人、你屏蔽的人、你的动态、你在社区的帖子、我们服务器为你保存的消息以及你的密钥备份。",
  "We keep two keyed fingerprints of your passport check, so the same person cannot open a second account. They hold no name or document number.": "我们保留你护照验证的两个带密钥的指纹,以防同一个人开设第二个账户。其中不含姓名或证件号码。",
  "Your account could not be deleted. Nothing was changed. Try again.": "无法删除你的账户。没有任何更改。请重试。",
- "Your account was deleted.": "你的账户已删除。"
+ "Your account was deleted.": "你的账户已删除。",
+ "Report account": "举报账户",
+ "A child is at risk or is sexualised": "有儿童处于危险中或被性化",
+ "Tell us what is wrong with this account": "告诉我们这个账户有什么问题",
+ "Reported account": "被举报的账户",
+ "We send moderation this account's address and the reason. No messages are sent. The chat stays end to end encrypted.": "我们会把这个账户的地址和举报原因发给审核团队,不会发送任何消息。聊天仍保持端到端加密。",
+ "This report is escalated for review straight away. If a child is in danger now, call your local emergency number.": "此举报会立即提交审核。如果有儿童正处于危险中,请拨打当地紧急电话。"
 }

@@ -1,37 +1,19 @@
-// Content Moderation & File Security Utilities
-// App Store compliance: Apple Guideline 1.2, Google Play Developer Policy
-
-// ─── Content Moderation ─────────────────────────────────────────────────────
-
-/**
- * Internal violation categories (abstract names only — no raw harmful content stored).
- * These are generic markers that a moderation system would match against.
- */
-const VIOLATION_CATEGORIES = [
-  'violent_extremism_indicator',
-  'csam_indicator',
-  'doxxing_pattern',
-  'coordinated_harassment',
-  'mass_casualty_promotion',
-];
+// Content checks on the sender's device, and file safety helpers.
+//
+// What moderateContent does, and no more: it blocks a message that is one character repeated 2,000
+// times or more (spam), or one that carries more than ten phone numbers (bulk harvesting of
+// personal data). It does not recognise abuse, exploitation or extremism in text: direct messages
+// are end to end encrypted, so no server reads them, and a word list here would only give a false
+// sense of safety. Harmful content is handled by reports and blocks (ReportMessageSheet, Contact info ›
+// Report account, /api/moderation/report, the Escudo antiestafas on the device) and, for what our
+// servers hold, by moderation there. Until 14 Dec 2026 this file matched marker words such as
+// "csam_indicator" and called that App Store compliance; that matched no real message and was removed.
 
 /**
- * Basic pattern checks using abstract string markers.
- * Returns null if content is safe, or a user-facing violation reason if flagged.
- * NOTE: This is a client-side first-pass filter. Server-side moderation should be
- * the authoritative layer for production.
+ * Returns null if the message may be sent, or the reason shown to the sender if it is blocked.
  */
 export function moderateContent(text: string): string | null {
   if (typeof text !== 'string' || !text.trim()) return null;
-
-  const lower = text.toLowerCase();
-
-  // Check for each violation category marker
-  for (const category of VIOLATION_CATEGORIES) {
-    if (lower.includes(category)) {
-      return 'This content violates Ledger Chat community guidelines and has been blocked.';
-    }
-  }
 
   // Check for extremely long repetitive spam (>2000 chars same char)
   if (/(.)\1{1999,}/.test(text)) {
