@@ -68,9 +68,12 @@ export function SyncStatusStrip() {
       aria-live="polite"
       data-testid="sync-status-strip"
       data-kind={line.kind}
-      className={`flex items-start gap-2.5 px-4 py-2.5 border-b text-[13.5px] leading-snug ${warn ? 'bg-[#fdf5e6] border-[#f1dcb0] text-[#7a4d00]' : 'bg-[#f3f5f8] border-[#e3e7ed] text-[#3c4350]'}`}
+      // Designs 025/285: the design standard's warning strip (ld-warn) when offline or partial, a
+      // quiet note on the subtle surface otherwise. Icon and words, never colour alone.
+      className={warn ? 'ld-warn' : 'flex items-start gap-2.5 px-4 py-3 border-b text-[13px] leading-[19px]'}
+      style={warn ? undefined : { background: 'var(--ld-subtle)', borderColor: 'var(--ld-line)', color: 'var(--ld-text-2)' }}
     >
-      <Icon size={16} strokeWidth={1.9} aria-hidden="true" className="mt-[1px] shrink-0" />
+      <Icon size={16} strokeWidth={1.9} aria-hidden="true" className="mt-[2px] shrink-0" />
       <span>{tr(line.text, line.vars)}</span>
     </div>
   );
