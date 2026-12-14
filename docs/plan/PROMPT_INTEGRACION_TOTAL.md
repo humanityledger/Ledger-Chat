@@ -105,11 +105,11 @@ Valen además de `CLAUDE.md` y del PROTOCOLO, palabra por palabra.
 
 | Estado | Pantallas |
 |---|---|
-| Integradas | 40: 011 012 013 025 033 042 047 055 057 062 063 068 069 070 071 072 073 074 076 078 079 080 082 089 090 093 098 111 117 118 136 160 194 199 285 286 294 297 299 300 |
+| Integradas | 42: 011 012 013 025 033 042 047 055 057 062 063 068 069 070 071 072 073 074 076 077 078 079 080 082 089 090 092 093 098 111 117 118 136 160 194 199 285 286 294 297 299 300 (077 y 092 en el PR #516) |
 | Protegidas | 45: 236–280 |
 | Solo diseño (la función existe) | 136, más 4 en «Base lista» (182 183 186 187) |
 | Falta una parte | 10 |
-| Función nueva | 50 |
+| Función nueva | 48 |
 | Decisión de Stefan | 8 |
 | Bloqueadas por decisión | 7 |
 
@@ -256,11 +256,11 @@ Orden recomendado: primero lo que solo necesita diseño (riesgo bajo, mucho impa
 | 221 | Más contraste y subtítulos de notas de voz, o marcarlos `[FUNCIÓN PROPUESTA]` |
 | 291 | Notificación del sistema de llamada entrante |
 
-### Olas 8 a 12: funciones nuevas (50)
+### Olas 8 a 12: funciones nuevas (48)
 
 **Regla:** antes de una línea de UI, escribe la ficha de §7 (datos, API, privacidad, tests, criterio de aceptación) en el PR o en `docs/plan/`. Si toca privacidad, dinero, moderación o datos del servidor, pasa PROTOCOLO §8 completo.
 
-- **Ola 8, núcleo de mensajería:** 092 (paginar mensajes antiguos) · 077 (aviso «X borró este mensaje») · 084 (reintentar un adjunto) · 083 (aviso de cambio de números de seguridad) · 097 (enlace a un mensaje) · 099 (compartir un contacto) · 081 (hilos) · 087 (editor de fotos) · 096 (ajuste de vistas previas)
+- **Ola 8, núcleo de mensajería:** 092 y 077 hechas en el PR #516 · 084 (reintentar un adjunto) · 083 (aviso de cambio de números de seguridad) · 097 (enlace a un mensaje) · 099 (compartir un contacto) · 081 (hilos) · 087 (editor de fotos) · 096 (ajuste de vistas previas)
 - **Ola 9, seguridad y cuenta:** 195 (denunciar una cuenta; la ruta antigua está retirada) · 020 (borrar la cuenta en el servidor) · 196 (contactos en común, solo si respeta la privacidad) · 091 (edad de la cuenta) · resumen de seguridad al entrar en grupos y comunidades de desconocidos (investigación §4, sin número aún)
 - **Ola 10, grupos y comunidades:** 109 (permisos de grupo) · 110 (enlace de invitación de grupo) · 114 (administradores de grupo) · 135 (normas) · 139 (transferir la propiedad) · 141 (denuncias resueltas) · 142 (invitaciones recibidas) · 144 (archivar un canal) · 146 (silenciar una comunidad)
 - **Ola 11, historias, llamadas y lista:** 151 y 158 (responder a una historia y su bandeja) · 154 (archivo) · 156 (silenciar historias) · 173 (sala de espera) · 175 (llamada en espera) · 178 (unirse por enlace) · 179 (rechazar con un mensaje) · 048 (novedades) · 052 (carpetas) · 056 (selección múltiple en la lista)
@@ -272,16 +272,10 @@ Orden recomendado: primero lo que solo necesita diseño (riesgo bajo, mucho impa
 
 Cada ficha es un punto de partida verificado en el código del 14 de diciembre. Lo que pone «verificar» hay que confirmarlo antes de diseñar.
 
-**092 Paginar mensajes antiguos**
-- **Hoy:** `VirtualizedMessageList` recibe `onLoadMore` y `LedgerChatV2` le pasa `isLoadingMore={false}`, sin cargar nada. La red XMTP guarda 60 días.
-- **Hacer:** pedir la página anterior a la conversación de XMTP con un límite y un «antes de» (verificar los nombres exactos de las opciones en el SDK instalado, `lib/xmtp`), fusionarla sin duplicados por `id`, mantener la posición de scroll y mostrar «No hay mensajes anteriores» al llegar al principio.
-- **Tests:** fusión sin duplicados, orden, final de historial y error de red sin perder lo cargado.
-- **Aceptación:** subir en un chat de más de 200 mensajes carga todo lo que está en la red, sin saltos.
-
-**077 «X borró este mensaje»**
-- **Hoy:** `__REVOKE__` oculta el mensaje y no deja rastro.
-- **Hacer:** una línea de sistema en su lugar («Sara borró este mensaje» / «Borraste este mensaje»), sin contenido ni vista previa. Que también la vean tus otros dispositivos.
-- **Tests:** revocar propio y ajeno, revocar algo ya borrado y orden.
+**092 y 077: hechas (PR #516)**
+- **092 estaba mal diagnosticada.** `getMessages` (`lib/xmtp/client.ts`) lee el historial entero de la base local de XMTP y `VirtualizedMessageList` lo muestra por tramos, así que un `onLoadMore` vacío es correcto. No hay que paginar contra la red. Se aplicó el tablero a la primera carga y se corrigió «N mensajes anteriores».
+- **077:** `lib/chat/revoked-tombstone.ts` deja una línea («Sara borró este mensaje» / «Borraste este mensaje») en los tres caminos de `LedgerChatV2`. Los otros dispositivos la ven porque el `__REVOKE__` sigue en el historial de XMTP.
+- **Lección para las fichas que quedan:** antes de tratar algo como función nueva, sigue el dato desde la red hasta la pantalla. Que una prop no haga nada no quiere decir que falte la función.
 
 **195 Denunciar una cuenta**
 - **Hoy:** la ruta antigua figura en `lib/security/retiredRoutes.ts`; existe denunciar un mensaje (090, `ReportMessageSheet`).
@@ -374,7 +368,7 @@ Risks and limits: …
 
 ## 11. Al terminar todas las olas
 
-- Mapa: 40 + 140 + 10 + 50 integradas (las que queden, con su motivo), 45 protegidas, 7 bloqueadas y 8 resueltas según decida Stefan.
+- Mapa: 42 + 140 + 10 + 48 integradas (las que queden, con su motivo), 45 protegidas, 7 bloqueadas y 8 resueltas según decida Stefan.
 - Informe final en `docs/audit/VERIFICATION_<fecha>.md` (PROTOCOLO §8.5), con la matriz de flujos de §6, casos límite, extremo a extremo y lo que depende de firmas humanas (H1–H6).
 - Revisión de traducciones por personas nativas para ru, de y zh antes de anunciar nada.
 - Lighthouse y accesibilidad con lector de pantalla real (VoiceOver y TalkBack) en las pantallas principales.
