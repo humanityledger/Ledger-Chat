@@ -6369,5 +6369,11 @@
  "Sign in from another linked device": "从另一台已关联设备登录",
  "Create a passkey here with Face ID and confirm it there": "在这里用面容 ID 创建通行密钥，然后在那台设备上确认",
  "What to do if you have none": "如果都没有怎么办",
- "Your account opens only with one of its passkeys or from a device where it is open. There is no password we could reset.": "你的账户只能用它的某个通行密钥打开，或在已登录的设备上打开。没有可以让我们重置的密码。"
+ "Your account opens only with one of its passkeys or from a device where it is open. There is no password we could reset.": "你的账户只能用它的某个通行密钥打开，或在已登录的设备上打开。没有可以让我们重置的密码。",
+ "We don't recognise this code": "无法识别此代码",
+ "Ledger Chat can't use the camera": "Ledger Chat 无法使用相机",
+ "It is not a Ledger Chat contact, device or session code. We did not open it.": "这不是 Ledger Chat 的联系人、设备或会话代码。我们没有打开它。",
+ "Code content": "代码内容",
+ "The image is read on this device and is not stored.": "图像在此设备上读取，不会被保存。",
+ "Choose an image": "选择图片"
 }
