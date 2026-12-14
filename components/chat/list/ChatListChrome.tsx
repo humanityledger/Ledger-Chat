@@ -5,6 +5,7 @@
  * same markup that LedgerChatV2 draws.
  */
 import React from 'react';
+import { MessagesSquare } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 
 export type ChatFilter = 'all' | 'unread' | 'groups' | 'payments';
@@ -13,33 +14,99 @@ export const CHAT_FILTERS: ReadonlyArray<readonly [ChatFilter, string]> = [
   ['all', 'All'], ['unread', 'Unread'], ['groups', 'Groups'], ['payments', 'Payments'],
 ] as const;
 
-export function ChatListFilters({ value, onChange }: { value: ChatFilter; onChange: (f: ChatFilter) => void }) {
+/**
+ * Design 042: the chips scroll sideways on one line (never wrap under the search), each 36 px high
+ * inside a 44 px touch row, and Unread says how many chats have something new.
+ */
+export function ChatListFilters({ value, onChange, unreadChats = 0 }: { value: ChatFilter; onChange: (f: ChatFilter) => void; unreadChats?: number }) {
   const tr = useT();
   return (
-    <div role="group" aria-label={tr("Filter chats")} className="flex gap-1.5 flex-wrap">
+    <div role="group" aria-label={tr("Filter chats")} className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 md:-mx-5 md:px-5 py-1" data-chat-filters="">
       {CHAT_FILTERS.map(([id, label]) => (
         <button
           key={id}
           type="button"
           aria-pressed={value === id}
           onClick={() => onChange(id)}
-          className={`icon-btn h-8 px-3 rounded-full text-[13px] transition-colors ${value === id ? 'bg-[#15171c] lg-ink text-white font-semibold' : 'lg-card text-[#15171c] font-medium hover:bg-[#f7f8fa]'}`}
+          className={`icon-btn shrink-0 h-9 px-3.5 rounded-full text-[13px] whitespace-nowrap transition-colors ${value === id ? 'bg-[#15171c] lg-ink text-white font-semibold' : 'lg-card text-[#15171c] font-medium hover:bg-[#f7f8fa]'}`}
         >
           {tr(label)}
+          {id === 'unread' && unreadChats > 0 ? <span className="tabular-nums">{' · '}{unreadChats > 99 ? '99+' : unreadChats}</span> : null}
         </button>
       ))}
     </div>
   );
 }
 
-/** No conversation at all yet. */
-export function ChatListInboxEmpty() {
+/**
+ * A part of the list (design 040/057): an uppercase label with its count and the rows in one card.
+ * The card is static glass (ld-card: no backdrop-filter), so it costs the same for 5 rows or 500.
+ */
+export function ChatListSection({ label, count, children }: { label: 'Pinned' | 'Chats' | null; count?: number; children: React.ReactNode }) {
   const tr = useT();
   return (
-    <div className="flex flex-col flex-1 px-6 py-10" data-chat-list-empty="inbox">
-      <p className="font-[family-name:var(--font-aztec-mono)] text-[12px] text-[#5b606b]">{tr("No conversations yet")}</p>
-      <p className="mt-2 text-[15px] font-semibold tracking-[-0.01em] text-[#15171c]">{tr("Your inbox is empty")}</p>
-      <p className="mt-1 text-[14px] text-[#475061] leading-relaxed max-w-[280px]">{tr("Search for a name or an @username, or paste a wallet address above, to start your first conversation.")}</p>
+    <section className="px-4 md:px-3 pt-3" aria-label={label ? tr(label) : undefined} data-chat-section={label ?? 'all'}>
+      {label && (
+        <p className="ld-label px-1 pb-2">{tr(label)}{typeof count === 'number' ? <span className="tabular-nums">{' · '}{count}</span> : null}</p>
+      )}
+      <div className="ld-card [&>.hl-row+.hl-row]:border-t [&>.hl-row+.hl-row]:border-[#eceef2]" data-chat-card="">
+        {children}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * While this device opens its message client and there is no chat on screen yet (design 055):
+ * grey rows that do not shimmer (NORMA §5), and what is happening in words.
+ */
+export function ChatListLoading() {
+  const tr = useT();
+  return (
+    <div className="px-4 md:px-3 pt-3" role="status" aria-live="polite" data-chat-list-loading="">
+      <div className="ld-card" aria-hidden="true">
+        {Array.from({ length: 6 }, (_, i) => (
+          <div key={i} className={`flex items-center gap-3 px-4 h-[72px] ${i ? 'border-t border-[#eceef2]' : ''}`}>
+            <span className="w-12 h-12 rounded-full bg-[#eceef2] shrink-0" />
+            <span className="flex-1 min-w-0 flex flex-col gap-2">
+              <span className="h-3 w-2/5 rounded-full bg-[#eceef2]" />
+              <span className="h-3 w-3/5 rounded-full bg-[#f2f4f7]" />
+            </span>
+          </div>
+        ))}
+      </div>
+      <p className="ld-small text-center pt-3">{tr("Loading your chats on this device…")}</p>
+    </div>
+  );
+}
+
+/**
+ * No conversation at all yet (design 047): what to do, as two buttons that exist in the app
+ * (the search field and your code), not a paragraph pointing "above".
+ */
+export function ChatListInboxEmpty({ onSearch, onShowCode }: { onSearch?: () => void; onShowCode?: () => void }) {
+  const tr = useT();
+  return (
+    <div className="flex flex-col flex-1 items-center justify-center text-center px-6 py-10" data-chat-list-empty="inbox">
+      <div className="ld-row__icon w-16 h-16 rounded-[18px] mb-4 text-[#15171c]" aria-hidden="true">
+        <MessagesSquare size={28} strokeWidth={1.6} />
+      </div>
+      <h2 className="ld-title">{tr("You have no chats yet")}</h2>
+      <p className="ld-meta mt-1.5 max-w-[300px]">{tr("Share your username or your code so people can write to you, or search for someone.")}</p>
+      {(onSearch || onShowCode) && (
+        <div className="w-full max-w-[320px] mt-6 flex flex-col gap-2">
+          {onSearch && (
+            <button type="button" onClick={onSearch} className="h-12 rounded-xl bg-[#15171c] lg-ink text-white text-[15px] font-semibold hover:bg-[#2b2f38] transition-colors">
+              {tr("Search for someone")}
+            </button>
+          )}
+          {onShowCode && (
+            <button type="button" onClick={onShowCode} className="h-11 rounded-xl lg-card text-[#15171c] text-[15px] font-semibold hover:bg-[#f7f8fa] transition-colors">
+              {tr("Show my code")}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -48,7 +115,7 @@ export function ChatListInboxEmpty() {
 export function ChatListFilterEmpty({ filter }: { filter: ChatFilter }) {
   const tr = useT();
   return (
-    <p className="px-6 py-10 text-center text-[14px] text-[#5b606b]" data-chat-list-empty={filter}>
+    <p className="px-6 py-10 text-center text-[14px] text-[#475061]" data-chat-list-empty={filter}>
       {filter === 'unread' ? tr("You are all caught up.") : filter === 'groups' ? tr("No group chats yet.") : filter === 'payments' ? tr("No chats with a recent payment.") : tr("No chats here.")}
     </p>
   );

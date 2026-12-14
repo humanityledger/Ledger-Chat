@@ -58,7 +58,9 @@ export function ChatListRow({
     <button
       onContextMenu={onContextMenu}
       onClick={onClick}
-      className={`w-full md:w-[calc(100%-20px)] md:mx-2.5 text-left px-4 py-3 md:px-3 md:py-2.5 md:rounded-2xl transition-colors ${isActive ? 'bg-[#f1f2f4]' : 'hover:bg-[#f7f8fa]'}`}
+      // Inside the section card (ChatListSection): full width, 72 px, the divider comes from the card.
+      className={`w-full text-left px-4 min-h-[72px] py-3 transition-colors ${isActive ? 'bg-[#f1f2f4]' : 'hover:bg-[#f7f8fa]'}`}
+      aria-current={isActive ? 'true' : undefined}
       data-chat-row=""
     >
       <div className="flex items-center gap-3 w-full">
@@ -84,7 +86,7 @@ export function ChatListRow({
           </div>
           {preview ? (
             <div className="flex items-center justify-between gap-2">
-              <p className="flex items-center gap-1 min-w-0 text-[14px] text-[#5b606b]">
+              <p className="flex items-center gap-1 min-w-0 text-[14px] text-[#475061]">
                 {isDm && <RowLock />}
                 {lastMine && <RowTicks status={lastMine.status} readReceipts={readReceipts} />}
                 <span className="truncate">{preview}</span>
@@ -101,13 +103,5 @@ export function ChatListRow({
         </div>
       </div>
     </button>
-  );
-}
-
-/** "Pinned" / "Chats" over the two parts of the list, when something is pinned. */
-export function ChatListSectionLabel({ label }: { label: 'Pinned' | 'Chats' }) {
-  const tr = useT();
-  return (
-    <p className="px-5 pt-3 pb-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#5b606b]">{tr(label)}</p>
   );
 }

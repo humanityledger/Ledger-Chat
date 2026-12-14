@@ -9,14 +9,16 @@
  * Reachable only in builds with NEXT_PUBLIC_E2E_HARNESS=1:
  *   /chat?e2e=chatlist                 the list, with the filters working
  *   /chat?e2e=chatlist&state=empty     no conversation yet
+ *   /chat?e2e=chatlist&state=loading   the message client is still opening
  *   /chat?e2e=conversation             a conversation with every message kind
  * scripts/ui/screenshots.mjs captures them at 390×844, 412×915 and 1440×900, light and dark.
  */
 import React, { useMemo, useState } from 'react';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { MessageBubble } from '@/components/chat/MessageBubble';
-import { ChatListRow, ChatListSectionLabel, formatRowTime } from '@/components/chat/list/ChatListRow';
-import { ChatListFilterEmpty, ChatListFilters, ChatListInboxEmpty, type ChatFilter } from '@/components/chat/list/ChatListChrome';
+import SwipeableConversationRow from '@/components/chat/SwipeableConversationRow';
+import { ChatListRow, formatRowTime } from '@/components/chat/list/ChatListRow';
+import { ChatListFilterEmpty, ChatListFilters, ChatListInboxEmpty, ChatListLoading, ChatListSection, type ChatFilter } from '@/components/chat/list/ChatListChrome';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
 import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
 import { FIXTURE_CHATS, FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME, type FixtureChat } from './chatFixtures';
@@ -30,7 +32,7 @@ function passes(c: FixtureChat, f: ChatFilter) {
   return true;
 }
 
-function ChatList({ empty, activePeer, onOpen }: { empty: boolean; activePeer: string | null; onOpen: (p: string) => void }) {
+function ChatList({ empty, loading, activePeer, onOpen }: { empty: boolean; loading?: boolean; activePeer: string | null; onOpen: (p: string) => void }) {
   const [filter, setFilter] = useState<ChatFilter>('all');
   const [query, setQuery] = useState('');
   const chats = empty ? [] : FIXTURE_CHATS;
@@ -41,7 +43,6 @@ function ChatList({ empty, activePeer, onOpen }: { empty: boolean; activePeer: s
       .sort((a, b) => Number(b.pinned) - Number(a.pinned)),
     [chats, filter, query],
   );
-  const anyPinned = list.some(c => c.pinned);
   return (
     <div className="flex w-full min-[900px]:w-96 flex-col border-r border-black/[0.06] bg-transparent shrink-0 h-full overflow-hidden" data-hl-list-col="" data-harness="chatlist">
       <div className="lg-bar relative z-20 px-4 py-3 md:px-5 md:pt-5 md:pb-3 flex flex-col gap-3 md:gap-4" style={{ paddingTop: 'max(12px, env(safe-area-inset-top, 12px))' }}>
@@ -60,35 +61,45 @@ function ChatList({ empty, activePeer, onOpen }: { empty: boolean; activePeer: s
           onToggleMore={() => undefined}
         />
         <ChatListSearch value={query} onChange={setQuery} onEnter={() => undefined} />
-        {chats.length > 0 && <ChatListFilters value={filter} onChange={setFilter} />}
+        {chats.length > 0 && <ChatListFilters value={filter} onChange={setFilter} unreadChats={chats.filter(c => c.unread > 0).length} />}
       </div>
       <div className="flex-1 overflow-y-auto flex flex-col bg-transparent">
-        {chats.length === 0 ? <ChatListInboxEmpty /> : list.length === 0 ? <ChatListFilterEmpty filter={filter} /> : list.map((c, i) => {
-          const sectionLabel = !anyPinned ? null : i === 0 && c.pinned ? 'Pinned' as const : (!c.pinned && (i === 0 || list[i - 1].pinned)) ? 'Chats' as const : null;
-          return (
-            <React.Fragment key={c.peerAddress}>
-              {sectionLabel && <ChatListSectionLabel label={sectionLabel} />}
-              <ChatListRow
-                peerAddress={c.peerAddress}
-                displayLabel={c.displayLabel}
-                verified={c.verified}
-                isMuted={c.muted}
-                isPinned={c.pinned}
-                isActive={activePeer === c.peerAddress}
-                online={activePeer === c.peerAddress}
-                timeLabel={c.minutesAgo === null ? null : formatRowTime(Date.now() - c.minutesAgo * 60_000)}
-                preview={c.preview}
-                isDm={c.kind === 'dm'}
-                lastMine={c.lastMine ? { status: c.lastMine } : null}
-                readReceipts
-                unreadCount={c.unread}
-                avatar={<UserAvatar address={c.peerAddress} size={48} />}
-                onContextMenu={(e) => e.preventDefault()}
-                onClick={() => onOpen(c.peerAddress)}
-              />
-            </React.Fragment>
+        {chats.length === 0 && loading ? <ChatListLoading /> : chats.length === 0 ? (
+          <ChatListInboxEmpty onSearch={() => document.getElementById('ledger-new-chat-input')?.focus()} onShowCode={() => undefined} />
+        ) : list.length === 0 ? <ChatListFilterEmpty filter={filter} /> : (() => {
+          // Inside the same swipe wrapper as the app (it draws the dividers and the swipe actions, 043).
+          const renderRow = (c: FixtureChat) => (
+            <SwipeableConversationRow key={c.peerAddress} peerAddress={c.peerAddress} displayName={c.displayLabel} isPinned={c.pinned} isMuted={c.muted}
+              onArchive={() => undefined} onPin={() => undefined} onMute={() => undefined} onMarkAsRead={() => undefined} onDelete={() => undefined}>
+            <ChatListRow
+              peerAddress={c.peerAddress}
+              displayLabel={c.displayLabel}
+              verified={c.verified}
+              isMuted={c.muted}
+              isPinned={c.pinned}
+              isActive={activePeer === c.peerAddress}
+              online={activePeer === c.peerAddress}
+              timeLabel={c.minutesAgo === null ? null : formatRowTime(Date.now() - c.minutesAgo * 60_000)}
+              preview={c.preview}
+              isDm={c.kind === 'dm'}
+              lastMine={c.lastMine ? { status: c.lastMine } : null}
+              readReceipts
+              unreadCount={c.unread}
+              avatar={<UserAvatar address={c.peerAddress} size={48} />}
+              onContextMenu={(e) => e.preventDefault()}
+              onClick={() => onOpen(c.peerAddress)}
+            />
+            </SwipeableConversationRow>
           );
-        })}
+          const pinned = list.filter(c => c.pinned);
+          const others = list.filter(c => !c.pinned);
+          return (
+            <>
+              {pinned.length > 0 && <ChatListSection label="Pinned" count={pinned.length}>{pinned.map(renderRow)}</ChatListSection>}
+              {others.length > 0 && <ChatListSection label={pinned.length > 0 ? 'Chats' : null}>{others.map(renderRow)}</ChatListSection>}
+            </>
+          );
+        })()}
       </div>
     </div>
   );
@@ -151,7 +162,8 @@ function Conversation() {
 
 export default function ChatListHarness({ view }: { view: 'chatlist' | 'conversation' }) {
   const [activePeer, setActivePeer] = useState<string | null>(view === 'conversation' ? FIXTURE_PEER.peerAddress : null);
-  const empty = param('state') === 'empty';
+  const empty = param('state') === 'empty' || param('state') === 'loading';
+  const loading = param('state') === 'loading';
   return (
     <div data-chat-page="true" className="relative flex flex-col w-full h-full flex-1 min-h-0 overflow-hidden bg-white" style={{ height: '100%', minHeight: '100%', flex: '1 1 0%' }}>
       <div data-glyph-anchor className="relative z-[1] flex flex-col w-full h-full flex-1 min-h-0">
@@ -163,7 +175,7 @@ export default function ChatListHarness({ view }: { view: 'chatlist' | 'conversa
             </>
           ) : (
             <>
-              <ChatList empty={empty} activePeer={activePeer} onOpen={setActivePeer} />
+              <ChatList empty={empty} loading={loading} activePeer={activePeer} onOpen={setActivePeer} />
               <div className="hidden min-[900px]:flex flex-1 items-center justify-center text-[15px] text-[#5b606b]">Pick a chat</div>
             </>
           )}
