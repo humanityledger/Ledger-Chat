@@ -6163,5 +6163,7 @@
  "This week": "本周",
  "Earlier": "更早",
  "Yesterday": "昨天",
- "No missed calls": "没有未接来电"
+ "No missed calls": "没有未接来电",
+ "Your communities": "你的社区",
+ "{count} member": "{count} 位成员"
 }

@@ -6163,5 +6163,7 @@
  "This week": "На этой неделе",
  "Earlier": "Ранее",
  "Yesterday": "Вчера",
- "No missed calls": "Нет пропущенных звонков"
+ "No missed calls": "Нет пропущенных звонков",
+ "Your communities": "Ваши сообщества",
+ "{count} member": "{count} участник"
 }
