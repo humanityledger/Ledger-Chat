@@ -1,0 +1,569 @@
+[
+  {
+    "page": "home",
+    "viewport": "desktop",
+    "finalUrl": "http://localhost:3100/",
+    "errors": [
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-NzhmZDU0NjQtMmRkMi00MDQ1LWFlM2EtMGUwMzNhMTI1NzJm' 'wasm-unsafe-eval' htt"
+    ]
+  },
+  {
+    "page": "connect",
+    "viewport": "desktop",
+    "finalUrl": "http://localhost:3100/connect",
+    "errors": [
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-YmI2M2E3MDUtNDNmZS00M2I5LThiNGEtZjNhOWU0YWEzOGNk' 'wasm-unsafe-eval' htt",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "page": "docs",
+    "viewport": "desktop",
+    "finalUrl": "http://localhost:3100/docs/overview",
+    "errors": [
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-OWJjODQ0MDItNTI0My00MmU2LWIzMzUtN2ExNDkxMWEyMWI4' 'wasm-unsafe-eval' htt"
+    ]
+  },
+  {
+    "page": "docs-privacy",
+    "viewport": "desktop",
+    "finalUrl": "http://localhost:3100/docs/privacy",
+    "errors": [
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-NDJjNmQwNzgtZTFjYi00Y2IwLTg0YjEtZDE4M2YxYTljM2E4' 'wasm-unsafe-eval' htt"
+    ]
+  },
+  {
+    "page": "docs-ecosystem",
+    "viewport": "desktop",
+    "finalUrl": "http://localhost:3100/docs/ecosystem",
+    "errors": [
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-MjYwMzNmYTMtMDYyYy00YTU4LWFlNGItOTM1ZDdkYjU4MGM5' 'wasm-unsafe-eval' htt"
+    ]
+  },
+  {
+    "page": "docs-whitepaper",
+    "viewport": "desktop",
+    "finalUrl": "http://localhost:3100/docs/whitepaper",
+    "errors": [
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-OWU1ZDAzMjAtYzNlMy00MGQxLTg1YTctYjY3ODU3MTE4NTk0' 'wasm-unsafe-eval' htt"
+    ]
+  },
+  {
+    "page": "chat",
+    "viewport": "desktop",
+    "finalUrl": "http://localhost:3100/connect?redirect=%2Fchat",
+    "errors": [
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-N2Q4ODczNTMtNzdlMS00ZTgxLWI2NzItMjI5NjE1OTFkMDZj' 'wasm-unsafe-eval' htt",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-NDU5NTY5YzAtNDc5NS00ZTYzLWE4OGEtYjNkY2QzOTk0NGU0' 'wasm-unsafe-eval' htt",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "page": "changelog",
+    "viewport": "desktop",
+    "finalUrl": "http://localhost:3100/docs/changelog",
+    "errors": [
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-MWFmZjFjNmMtNmRlMC00ZjM0LTkyNGEtOGNlNzA3OGMwY2E3' 'wasm-unsafe-eval' htt"
+    ]
+  },
+  {
+    "page": "hub-redirect",
+    "viewport": "desktop",
+    "finalUrl": "http://localhost:3100/connect?redirect=%2Fchat",
+    "errors": [
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-MzQwNTIyMWUtNjVhMy00YzQ5LWIxOWItOGEzNjdiMDEzZGNj' 'wasm-unsafe-eval' htt",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-YTk0MGQwNmItNmZkOC00ODI2LWEzMjktYmZkMTU2ZjQ0MjRm' 'wasm-unsafe-eval' htt",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "page": "dashboard",
+    "viewport": "desktop",
+    "finalUrl": "http://localhost:3100/dashboard",
+    "errors": [
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-ZDllYzcyMzItNWNmOC00YzE4LTljOWQtZjI3ZWI0MjUxYjA3' 'wasm-unsafe-eval' htt"
+    ]
+  },
+  {
+    "page": "dashboard-example",
+    "viewport": "desktop",
+    "finalUrl": "http://localhost:3100/dashboard?example=1",
+    "errors": [
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-YWRlMjg1MzEtMTMxZC00MTJjLWFmMWItZGYxNzEzZDE2MjEw' 'wasm-unsafe-eval' htt"
+    ]
+  },
+  {
+    "page": "home",
+    "viewport": "mobile",
+    "finalUrl": "http://localhost:3100/",
+    "errors": [
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-YWUwMzljYzAtZDRjZC00NjA2LWE4NTAtZWE5YTNlODk3MWY5' 'wasm-unsafe-eval' htt"
+    ]
+  },
+  {
+    "page": "connect",
+    "viewport": "mobile",
+    "finalUrl": "http://localhost:3100/connect",
+    "errors": [
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-ZGRhMGQ1NTUtOTc1Ny00MzMwLWEwZWMtNDg4ZTQzNWY5ZWM0' 'wasm-unsafe-eval' htt",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "page": "docs",
+    "viewport": "mobile",
+    "finalUrl": "http://localhost:3100/docs/overview",
+    "errors": [
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-YTdhY2ExZmYtZTMzNS00NTk3LTljNDYtZmQzNzZjYTFhZWQ3' 'wasm-unsafe-eval' htt"
+    ]
+  },
+  {
+    "page": "docs-privacy",
+    "viewport": "mobile",
+    "finalUrl": "http://localhost:3100/docs/privacy",
+    "errors": [
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-MGZmMmU0YjAtZDA3Yi00ZDFlLWJhMGMtZDJiYTBhYjgzNzgw' 'wasm-unsafe-eval' htt"
+    ]
+  },
+  {
+    "page": "docs-ecosystem",
+    "viewport": "mobile",
+    "finalUrl": "http://localhost:3100/docs/ecosystem",
+    "errors": [
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-NzgxODQyNzUtZGM4OC00MGI0LWE1ODAtYTRjOGE3MGM5NTAw' 'wasm-unsafe-eval' htt"
+    ]
+  },
+  {
+    "page": "docs-whitepaper",
+    "viewport": "mobile",
+    "finalUrl": "http://localhost:3100/docs/whitepaper",
+    "errors": [
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-MmY4ZDAyOWUtYmVlMC00OWZkLWIxNzgtZDA2NGYzNzE2NGM4' 'wasm-unsafe-eval' htt"
+    ]
+  },
+  {
+    "page": "chat",
+    "viewport": "mobile",
+    "finalUrl": "http://localhost:3100/connect?redirect=%2Fchat",
+    "errors": [
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-YWYxZDI4MDgtODNjZS00ZmIxLTgyZGItNTBhNTFlNzZkZmQx' 'wasm-unsafe-eval' htt",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-NWRkOTFmMDUtNWUzYy00MzgwLWJmODMtZGMyMWQzMDhkYTkz' 'wasm-unsafe-eval' htt",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "page": "changelog",
+    "viewport": "mobile",
+    "finalUrl": "http://localhost:3100/docs/changelog",
+    "errors": [
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-NjI2Yzk0MTItNmZhNy00YzhiLThkYjQtYTMyZjU3MGEzYTBm' 'wasm-unsafe-eval' htt"
+    ]
+  },
+  {
+    "page": "hub-redirect",
+    "viewport": "mobile",
+    "finalUrl": "http://localhost:3100/connect?redirect=%2Fchat",
+    "errors": [
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-YTM5ZWU0MjUtYzFhMy00ZjU2LWI4NWItYWRiNWQwNjE1NzVi' 'wasm-unsafe-eval' htt",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-MjdkYjIwNTMtNmVkZC00MzlkLTg5NGEtYWJjNTNmOTM5MDUw' 'wasm-unsafe-eval' htt",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "page": "dashboard",
+    "viewport": "mobile",
+    "finalUrl": "http://localhost:3100/dashboard",
+    "errors": [
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-ZTkxMDBlNWYtZGRmMy00NmYwLThjMjQtM2FlZWFhY2FiMTUy' 'wasm-unsafe-eval' htt"
+    ]
+  },
+  {
+    "page": "dashboard-example",
+    "viewport": "mobile",
+    "finalUrl": "http://localhost:3100/dashboard?example=1",
+    "errors": [
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-MTQzNGZiYmUtYjFlZS00ZDc5LWFjYTEtNTM5NjZiM2U4ZDE3' 'wasm-unsafe-eval' htt"
+    ]
+  },
+  {
+    "page": "harness-chatlist",
+    "viewport": "390x844-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=chatlist",
+    "errors": []
+  },
+  {
+    "page": "harness-chatlist-empty",
+    "viewport": "390x844-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=chatlist&state=empty",
+    "errors": []
+  },
+  {
+    "page": "harness-chatlist-loading",
+    "viewport": "390x844-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=chatlist&state=loading",
+    "errors": []
+  },
+  {
+    "page": "harness-conversation",
+    "viewport": "390x844-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation",
+    "errors": []
+  },
+  {
+    "page": "harness-chatlist",
+    "viewport": "412x915-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=chatlist",
+    "errors": []
+  },
+  {
+    "page": "harness-chatlist-empty",
+    "viewport": "412x915-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=chatlist&state=empty",
+    "errors": []
+  },
+  {
+    "page": "harness-chatlist-loading",
+    "viewport": "412x915-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=chatlist&state=loading",
+    "errors": []
+  },
+  {
+    "page": "harness-conversation",
+    "viewport": "412x915-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation",
+    "errors": []
+  },
+  {
+    "page": "harness-chatlist",
+    "viewport": "1440x900-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=chatlist",
+    "errors": []
+  },
+  {
+    "page": "harness-chatlist-empty",
+    "viewport": "1440x900-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=chatlist&state=empty",
+    "errors": []
+  },
+  {
+    "page": "harness-chatlist-loading",
+    "viewport": "1440x900-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=chatlist&state=loading",
+    "errors": []
+  },
+  {
+    "page": "harness-conversation",
+    "viewport": "1440x900-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation",
+    "errors": []
+  },
+  {
+    "page": "harness-chatlist",
+    "viewport": "390x844-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=chatlist",
+    "errors": []
+  },
+  {
+    "page": "harness-chatlist-empty",
+    "viewport": "390x844-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=chatlist&state=empty",
+    "errors": []
+  },
+  {
+    "page": "harness-chatlist-loading",
+    "viewport": "390x844-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=chatlist&state=loading",
+    "errors": []
+  },
+  {
+    "page": "harness-conversation",
+    "viewport": "390x844-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation",
+    "errors": []
+  },
+  {
+    "page": "harness-chatlist",
+    "viewport": "412x915-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=chatlist",
+    "errors": []
+  },
+  {
+    "page": "harness-chatlist-empty",
+    "viewport": "412x915-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=chatlist&state=empty",
+    "errors": []
+  },
+  {
+    "page": "harness-chatlist-loading",
+    "viewport": "412x915-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=chatlist&state=loading",
+    "errors": []
+  },
+  {
+    "page": "harness-conversation",
+    "viewport": "412x915-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation",
+    "errors": []
+  },
+  {
+    "page": "harness-chatlist",
+    "viewport": "1440x900-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=chatlist",
+    "errors": []
+  },
+  {
+    "page": "harness-chatlist-empty",
+    "viewport": "1440x900-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=chatlist&state=empty",
+    "errors": []
+  },
+  {
+    "page": "harness-chatlist-loading",
+    "viewport": "1440x900-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=chatlist&state=loading",
+    "errors": []
+  },
+  {
+    "page": "harness-conversation",
+    "viewport": "1440x900-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-burn",
+    "viewport": "390x844-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=burn",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-safety",
+    "viewport": "390x844-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=safety",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-saved",
+    "viewport": "390x844-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=saved",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-schedule",
+    "viewport": "390x844-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=schedule",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-search",
+    "viewport": "390x844-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=search",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-notes",
+    "viewport": "390x844-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=notes",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-contact",
+    "viewport": "390x844-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=contact",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-report",
+    "viewport": "390x844-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=report",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-revoke",
+    "viewport": "390x844-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=revoke",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-forward",
+    "viewport": "390x844-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=forward",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-call-incoming",
+    "viewport": "390x844-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=call-incoming",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-call-outgoing",
+    "viewport": "390x844-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=call-outgoing",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-call-live",
+    "viewport": "390x844-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=call-live",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-call-poor",
+    "viewport": "390x844-light",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=call-poor",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-burn",
+    "viewport": "390x844-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=burn",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-safety",
+    "viewport": "390x844-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=safety",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-saved",
+    "viewport": "390x844-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=saved",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-schedule",
+    "viewport": "390x844-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=schedule",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-search",
+    "viewport": "390x844-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=search",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-notes",
+    "viewport": "390x844-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=notes",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-contact",
+    "viewport": "390x844-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=contact",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-report",
+    "viewport": "390x844-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=report",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-revoke",
+    "viewport": "390x844-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=revoke",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-forward",
+    "viewport": "390x844-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=forward",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-call-incoming",
+    "viewport": "390x844-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=call-incoming",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-call-outgoing",
+    "viewport": "390x844-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=call-outgoing",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-call-live",
+    "viewport": "390x844-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=call-live",
+    "errors": []
+  },
+  {
+    "page": "harness-sheet-call-poor",
+    "viewport": "390x844-dark",
+    "finalUrl": "http://localhost:3100/chat?e2e=conversation&sheet=call-poor",
+    "errors": []
+  },
+  {
+    "page": "harness-settings-profile",
+    "viewport": "390x844",
+    "finalUrl": "http://localhost:3100/chat?e2e=settings",
+    "errors": []
+  },
+  {
+    "page": "harness-settings-identity",
+    "viewport": "390x844",
+    "finalUrl": "http://localhost:3100/chat?e2e=settings",
+    "errors": []
+  },
+  {
+    "page": "harness-settings-security",
+    "viewport": "390x844",
+    "finalUrl": "http://localhost:3100/chat?e2e=settings",
+    "errors": []
+  },
+  {
+    "page": "harness-settings-privacy",
+    "viewport": "390x844",
+    "finalUrl": "http://localhost:3100/chat?e2e=settings",
+    "errors": []
+  },
+  {
+    "page": "harness-settings-help",
+    "viewport": "390x844",
+    "finalUrl": "http://localhost:3100/chat?e2e=settings",
+    "errors": [
+      "page.click: Timeout 10000ms exceeded.\nCall log:\n  - waiting for locator('[data-settings-item=\"help\"]')\n"
+    ]
+  },
+  {
+    "page": "harness-settings-chat",
+    "viewport": "390x844",
+    "finalUrl": "http://localhost:3100/chat?e2e=settings",
+    "errors": []
+  },
+  {
+    "page": "harness-settings-notifications",
+    "viewport": "390x844",
+    "finalUrl": "http://localhost:3100/chat?e2e=settings",
+    "errors": []
+  },
+  {
+    "page": "harness-settings-calls",
+    "viewport": "390x844",
+    "finalUrl": "http://localhost:3100/chat?e2e=settings",
+    "errors": []
+  },
+  {
+    "page": "harness-settings-storage",
+    "viewport": "390x844",
+    "finalUrl": "http://localhost:3100/chat?e2e=settings",
+    "errors": []
+  },
+  {
+    "page": "harness-settings-payments",
+    "viewport": "390x844",
+    "finalUrl": "http://localhost:3100/chat?e2e=settings",
+    "errors": []
+  }
+]
