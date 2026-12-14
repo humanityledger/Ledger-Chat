@@ -204,6 +204,28 @@ for (const scheme of ['light', 'dark']) {
   await ctx.close();
 }
 
+// Every Settings section from the settings harness (?e2e=settings), phone size, for 199–224.
+const SETTINGS_SECTIONS = ['profile', 'identity', 'security', 'privacy', 'help', 'chat', 'notifications', 'calls', 'storage', 'payments'];
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+  for (const id of SETTINGS_SECTIONS) {
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
+    try {
+      await page.goto(`${base}/chat?e2e=settings`, { waitUntil: 'networkidle', timeout: 60000 });
+      await page.click(`[data-settings-item="${id}"]`, { timeout: 10000 });
+      await page.waitForTimeout(700);
+      await page.screenshot({ path: path.join(out, `harness-settings-${id}-390x844.png`) });
+    } catch (e) {
+      errors.push(String(e.message).slice(0, 160));
+    }
+    report.push({ page: `harness-settings-${id}`, viewport: '390x844', finalUrl: page.url(), errors });
+    await page.close();
+  }
+  await ctx.close();
+}
+
 // The same surfaces in each language (hl_locale cookie, lib/i18n/locales.ts), above the fold.
 const host = new URL(base).hostname;
 for (const locale of ['es', 'ru', 'de', 'zh']) {
