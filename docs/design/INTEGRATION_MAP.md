@@ -6,6 +6,8 @@
 
 Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se toca su aspecto), **Bloqueado por decisión** (005/006 entrar con wallet, 058 barra inferior: se queda el dock, 104/105 crear grupo desde el chat, 159/181 cifra de latencia).
 
+**14 de diciembre de 2026, olas 9 a 15 (PR #521 a #528):** integradas 014, 050, 051, 085, 112, 115, 116, 126, 133, 137, 147, 150, 155, 161, 167, 174, 179, 182, 183, 187, 189, 190, 197, 198, 204, 206 y 223. Corregido: 045/046 son función nueva (no hay búsqueda global) y 007/008 necesitan decisión (otra prueba humana).
+
 **14 de diciembre de 2026, ola 8 (primera parte):** 077 y 092 integradas; ver `docs/design/PENDIENTE_2026-12-14.md` § Integradas en la ola 8.
 
 **14 de diciembre de 2026, verificación contra el código:** qué falta exactamente para cada pantalla pendiente, con su evidencia, en `docs/design/PENDIENTE_2026-12-14.md`.
@@ -22,8 +24,8 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 004 | Entrar en Ledger Chat | Escritorio | `Connect.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
 | 005 | Entrar con una wallet de Ethereum | Móvil | `D005.dc.html` | `components/connect/ConnectView.tsx` | Bloqueado por decisión |
 | 006 | Firma rechazada en la wallet | Móvil | `D006.dc.html` | `components/connect/ConnectView.tsx` | Bloqueado por decisión |
-| 007 | Prueba humana del mosaico | Móvil | `Mosaico.dc.html` | `components/connect/HumanGateCard.tsx` | Diseñado |
-| 008 | Mosaico no superado | Móvil | `D008.dc.html` | `components/connect/HumanGateCard.tsx` | Diseñado |
+| 007 | Prueba humana del mosaico | Móvil | `Mosaico.dc.html` | `components/connect/HumanGateCard.tsx` | Decisión (el tablero es un mosaico de avatares; `HumanGateCard` es otra prueba: cambiarla no es solo diseño) |
+| 008 | Mosaico no superado | Móvil | `D008.dc.html` | `components/connect/HumanGateCard.tsx` | Decisión (como 007) |
 | 009 | Acceso a la beta | Escritorio | `BetaAcceso.dc.html` | `components/beta/BetaGateView.tsx` | Diseñado |
 | 010 | Solicitud de beta enviada | Móvil | `D010.dc.html` | `components/beta/BetaRequestForm.tsx` | Diseñado |
 | 011 | Abierto en otra pestaña | Escritorio | `OtraPestana.dc.html` | `components/chat/OpenElsewhere.tsx` | Integrado |
@@ -70,8 +72,8 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 042 | Filtros: no leídos, grupos, comunidades | Móvil | `ChatsFiltros.dc.html` | `components/chat/list/ChatListChrome.tsx` (ChatListFilters; Pagos se queda, NORMA §1.6) | Integrado |
 | 043 | Acciones al deslizar | Móvil | `ChatsDeslizar.dc.html` | `components/chat/SwipeableConversationRow.tsx` | Diseñado |
 | 044 | Chats archivados | Móvil | `ChatsArchivados.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
-| 045 | Búsqueda global | Escritorio | `BusquedaGlobal.dc.html` | `components/chat/LedgerChatSearchModal.tsx` | Diseñado |
-| 046 | Búsqueda sin resultados | Móvil | `D046.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
+| 045 | Búsqueda global | Escritorio | `BusquedaGlobal.dc.html` | `components/chat/LedgerChatSearchModal.tsx` | Función nueva (no hay búsqueda global: `LedgerChatSearchModal` no se monta en ningún sitio) |
+| 046 | Búsqueda sin resultados | Móvil | `D046.dc.html` | `components/terminal/LedgerChatV2.tsx` | Función nueva (depende de 045) |
 | 047 | Primer uso: lista vacía | Móvil | `ChatsVacio.dc.html` | `components/chat/list/ChatListChrome.tsx` (ChatListInboxEmpty) | Integrado |
 | 048 | Novedades (registro de cambios de la app; no es la pestaña de Historias, `LedgerUpdatesTab`) | Móvil | `Novedades.dc.html` | nueva | Diseñado |
 | 049 | Escáner universal | Móvil | `Escaner.dc.html` | `components/scan/UniversalScanModal.tsx` | Diseñado |

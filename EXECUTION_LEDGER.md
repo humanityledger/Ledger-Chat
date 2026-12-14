@@ -12,6 +12,13 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 14-Dic-I (Claude, operator: "sigue… manda todos los PR… no acabes hasta que esté todo integrado") | PRs #522-#528
+  - #522: main did not compile after #520 (CommunityReader imported isControlMessage twice, TS2300) and lint failed on DeleteAccountPage (<a> to /docs/privacy). Both fixed; merged.
+  - Waves: #523 calls 161/167 (icon status, no dot) and 179 (decline with a message), call settings texts translated; #524 /join 126/133 (claims the code does not back removed) and slow-mode wait 137; #525 stories 147/150/155; #526 mute for 8 h / 1 week / always 116 (muteuntil:<peer>, swept each minute) and 115 (group timer is yours); #527 settings 204/206/223 (About shows the running build and commit); #528 permission sheet 085/174 and removed-from-group 112 (isGroupActiveFor after a sync).
+  - Map: 70 integrated once #528 merges, 45 protected. Corrected: 045/046 are a new function (LedgerChatSearchModal is mounted nowhere), 007/008 need a decision (the board's avatar mosaic is not HumanGateCard's challenge).
+  - Translations now go in key order (not at the file end), so parallel PRs do not conflict.
+  - Evidence: each PR's new test, its assertions run with tsx here; shimmed tsc over every changed file shows no undefined names, missing exports or duplicate identifiers (the check that would have caught #520). Not run: vitest, tsc, next build (no node_modules; CI is the check, and PRs were merged before CI finished: check main's CI).
+  - Next exact step: watch main's CI after #528; then conversation (059-103), devices (024-039), settings 200-222, appearance 225-235, system 281-298.
 - [~] SESSION 14-Dic-H (Claude, operator: "siguen habiendo muchos errores… integra todos los diseños restantes que puedas") | PR #520 (claude/fix-control-json), claude/ds-wave-9
   - Fixed (#520): a group-updated payload showed in a DM as raw JSON sent by you; six string checks in LedgerChatV2 disagreed and the thread's render filter had none. One test now, lib/xmtp/message-kind.isControlMessage, on every path and in CommunityReader. Call cards no longer repeat the hour and a tick under the card.
   - Integrated (wave 9): 182, 183, 187, 189, 190, 197, 198 (ContactRequestsPanel: tabs New/Filtered, one request, requests you sent, invite, address book; one sheet with the shared motion), 014 (AddThisDevice: passkey not found, same actions), 050, 051 (UniversalScanModal: unrecognised code with its content, camera refused). Map: 53 integrated, 45 protected, 193 designed, 2 base ready, 7 blocked.
