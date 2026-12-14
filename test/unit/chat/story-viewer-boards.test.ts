@@ -5,6 +5,7 @@ import fs from 'node:fs';
 const viewer = fs.readFileSync('components/chat/status/StoryViewer.tsx', 'utf8');
 const tab = fs.readFileSync('components/chat/LedgerUpdatesTab.tsx', 'utf8');
 const api = fs.readFileSync('app/api/chat/stories/route.ts', 'utf8');
+const expiry = fs.readFileSync('lib/chat/story-expiry.ts', 'utf8');
 
 describe('StoryViewer', () => {
   it('says where a reply goes before it is written (147)', () => {
@@ -12,7 +13,8 @@ describe('StoryViewer', () => {
   });
   it('shows when your story was published and the hours left, on the same 24 h as the server (150)', () => {
     expect(api).toMatch(/const TTL_MS = 24 \* 60 \* 60 \* 1000;/);
-    expect(viewer).toMatch(/const STORY_TTL_MS = 24 \* 60 \* 60 \* 1000;/);
+    expect(expiry).toMatch(/const STORY_TTL_MS = 24 \* 60 \* 60 \* 1000;/);
+    expect(viewer).toContain("import { hoursLeft, isExpired } from '@/lib/chat/story-expiry';");
     expect(viewer).toContain("t('Published {ago} · {h} h left'");
   });
   it('deletes your story only after a second tap, through the tab\'s delete', () => {

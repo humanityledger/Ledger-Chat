@@ -25,6 +25,7 @@ const G = {
   trash: <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>,
   info: <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.25" stroke="currentColor" strokeWidth="1.4" /><path d="M8 7.2v4M8 4.9v.1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>,
   ring: <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.6" strokeDasharray="3 2.4" /><circle cx="10" cy="10" r="2.5" fill="currentColor" /></svg>,
+  chev: <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>,
 };
 
 type Mode = 'text' | 'image' | 'video';
@@ -113,13 +114,15 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
   const [preview, setPreview] = useState<string | null>(null);
   const [picked, setPicked] = useState<Set<string> | null>(null); // null = all contacts
   const [audienceQuery, setAudienceQuery] = useState('');
+  // Designs 148 and 149: the composer, and who sees the story as a step of its own.
+  const [step, setStep] = useState<'compose' | 'audience'>('compose');
   const [viewing, setViewing] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
   const resetComposer = () => {
-    setComposer(false); setDraft(''); setMode('text'); setFile(null); setPreview(null); setPicked(null); setAudienceQuery('');
+    setComposer(false); setDraft(''); setMode('text'); setFile(null); setPreview(null); setPicked(null); setAudienceQuery(''); setStep('compose');
   };
 
   const pickFile = (f: File | undefined) => {
@@ -323,17 +326,65 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
 
       <Sheet
         open={composer}
-        onClose={resetComposer}
-        title={t("New status")}
-        subtitle={t("Visible for 24 hours")}
-        footer={
+        onClose={step === 'audience' ? () => setStep('compose') : resetComposer}
+        title={step === 'audience' ? t("Who sees your story") : t("New story")}
+        subtitle={step === 'audience' ? undefined : t("Visible for 24 hours")}
+        footer={step === 'audience' ? (
+          <div className="flex items-center justify-end gap-2">
+            <PrimaryButton onClick={() => setStep('compose')} disabled={picked !== null && picked.size === 0}>{t("Done")}</PrimaryButton>
+          </div>
+        ) : (
           <div className="flex items-center justify-end gap-2">
             <SecondaryButton onClick={resetComposer}>{t("Cancel")}</SecondaryButton>
-            <PrimaryButton onClick={post} disabled={!canPost || posting}>{posting ? t("Posting") : t("Post")}</PrimaryButton>
+            <PrimaryButton onClick={post} disabled={!canPost || posting}>{posting ? t("Posting") : t("Post for 24 hours")}</PrimaryButton>
           </div>
-        }
+        )}
       >
         <div className="px-5 pb-4">
+          {step === 'audience' ? (
+            /* Design 149 (and 155): who sees it, and the list you choose, searchable. The API takes
+               everyone or a list; "except…", replies and screenshot alerts do not exist, so they are not shown. */
+            <div className="flex flex-col gap-2" data-testid="story-audience">
+              <LdRadioGroup
+                label={t("Who can see it")}
+                value={picked === null ? 'all' : 'some'}
+                onChange={(v) => { if (v === 'all') setPicked(null); else if (contacts.length > 0) setPicked(prev => prev ?? new Set()); }}
+                options={[
+                  { value: 'all', label: t("My contacts"), hint: t("Everyone who saved you as a contact") },
+                  { value: 'some', label: t("Only share with…"), hint: picked !== null ? t("{count} chosen", { count: picked.size }) : contacts.length === 0 ? t("You have no contacts yet") : t("A list you choose") },
+                ]}
+              />
+              {picked !== null && (
+                <>
+                  <SearchField value={audienceQuery} onChange={setAudienceQuery} placeholder={t("Search contacts")} />
+                  <ul className="ld-card max-h-56 overflow-y-auto list-none m-0 p-0" aria-label={t("Only share with…")}>
+                    {contacts
+                      .filter(c => { const q = audienceQuery.trim().toLowerCase(); return !q || nameOf(c.peerAddress).toLowerCase().includes(q) || c.peerAddress.toLowerCase().includes(q); })
+                      .map(c => {
+                        const a = c.peerAddress.toLowerCase();
+                        const on = picked.has(a);
+                        return (
+                          <li key={a}>
+                            <button
+                              type="button"
+                              role="checkbox"
+                              aria-checked={on}
+                              className="ld-row"
+                              onClick={() => setPicked(prev => { const n = new Set(prev || []); if (on) n.delete(a); else n.add(a); return n; })}
+                            >
+                              <span className="ld-row__icon"><PeerAvatar address={c.peerAddress} name={nameOf(c.peerAddress)} size={36} /></span>
+                              <span className="ld-row__text"><span className="ld-body flex items-center gap-1 min-w-0" style={{ fontWeight: 500 }}><span className="truncate">{nameOf(c.peerAddress)}</span><GoldTickFor address={c.peerAddress} size={14} /></span></span>
+                              <span className="ld-radio" data-checked={on} aria-hidden="true" />
+                            </button>
+                          </li>
+                        );
+                      })}
+                  </ul>
+                </>
+              )}
+              <p className="ld-small">{t("Only people who saved you as a contact can ever see your status.")}</p>
+            </div>
+          ) : (<>
           {/* Designs 148 and 152: the kind of story, one segmented control. */}
           <div className="mb-3">
             <LdSegmented
@@ -353,14 +404,23 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
                 onChange={e => pickFile(e.target.files?.[0])}
               />
               {preview ? (
-                mode === 'video'
-                  ? <video src={preview} className="w-full max-h-64 rounded-xl border border-[#e4e7ec] object-contain" controls muted playsInline />
-                  : <img src={preview} alt={t("Selected photo")} className="w-full max-h-64 rounded-xl border border-[#e4e7ec] object-contain" />
+                <div className="ld-card mb-2">
+                  {mode === 'video'
+                    ? <video src={preview} className="block w-full max-h-64 object-contain" controls muted playsInline />
+                    : <img src={preview} alt={t("Selected photo")} className="block w-full max-h-64 object-contain" />}
+                </div>
               ) : null}
-              <button type="button" onClick={() => fileRef.current?.click()} className="mt-2 h-10 w-full rounded-xl lg-card text-[14px] font-medium text-[#15171c]">
+              <button type="button" onClick={() => fileRef.current?.click()} className="ld-btn ld-btn--secondary w-full" style={{ minHeight: 44 }}>
                 {file ? t("Choose another") : mode === 'image' ? t("Choose a photo") : t("Choose a video (up to {STATUS_VIDEO_MAX_SECONDS} s)", { STATUS_VIDEO_MAX_SECONDS })}
               </button>
-              <p className="text-[12.5px] text-[#5b606b] mt-1">{t("Up to 20 MB.")}</p>
+              <p className="ld-small mt-1">{t("Up to 20 MB.")}</p>
+              {/* Design 152: where the photo goes and for how long (app/api/chat/stories/media: 24 h, then 404). */}
+              <p className="ld-note mt-3" data-testid="story-media-note">
+                <span className="mt-[2px] shrink-0" aria-hidden="true">{G.info}</span>
+                <span>{mode === 'video'
+                  ? t("The video is stored on our server, encrypted at rest, and stops being available after 24 hours.")
+                  : t("The photo is stored on our server, encrypted at rest, and stops being available after 24 hours.")}</span>
+              </p>
             </>
           ) : (<>
           <textarea
@@ -368,57 +428,29 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
             value={draft}
             onChange={e => setDraft(e.target.value.slice(0, MAX))}
             placeholder={t("What would you like to share?")}
+            aria-label={t("What would you like to share?")}
             rows={5}
-            className="w-full text-[15.5px] text-[#15171c] placeholder:text-[#5b606b] resize-none outline-none border border-[#d9dde3] rounded-xl p-3 focus:border-[#15171c] focus:ring-2 focus:ring-[#15171c]/10"
+            className="ld-body w-full resize-none outline-none rounded-[10px] border p-3 bg-[var(--ld-surface)] border-[var(--ld-control-line)] placeholder:text-[var(--ld-text-3)] focus:border-[var(--ld-ink)]"
           />
-          <p className="text-[12.5px] text-[#5b606b] text-right tabular-nums mt-1">{draft.length} / {MAX}</p>
+          <p className="ld-small text-right tabular-nums mt-1">{draft.length} / {MAX}</p>
           </>)}
 
-          {/* Designs 149 and 155: who sees it, and the list you choose, searchable. */}
-          <div className="mt-4 flex flex-col gap-2" data-testid="story-audience">
-            <p className="ld-label">{t("Who can see it")}</p>
-            <LdRadioGroup
-              label={t("Who can see it")}
-              value={picked === null ? 'all' : 'some'}
-              onChange={(v) => { if (v === 'all') setPicked(null); else if (contacts.length > 0) setPicked(prev => prev ?? new Set()); }}
-              options={[
-                { value: 'all', label: t("My contacts"), hint: t("Everyone who saved you as a contact") },
-                { value: 'some', label: t("Only share with…"), hint: picked !== null ? t("{count} chosen", { count: picked.size }) : contacts.length === 0 ? t("You have no contacts yet") : t("A list you choose") },
-              ]}
-            />
-            {picked !== null && (
-              <>
-                <SearchField value={audienceQuery} onChange={setAudienceQuery} placeholder={t("Search contacts")} />
-                <ul className="ld-card max-h-56 overflow-y-auto list-none m-0 p-0" aria-label={t("Only share with…")}>
-                  {contacts
-                    .filter(c => { const q = audienceQuery.trim().toLowerCase(); return !q || nameOf(c.peerAddress).toLowerCase().includes(q) || c.peerAddress.toLowerCase().includes(q); })
-                    .map(c => {
-                      const a = c.peerAddress.toLowerCase();
-                      const on = picked.has(a);
-                      return (
-                        <li key={a}>
-                          <button
-                            type="button"
-                            role="checkbox"
-                            aria-checked={on}
-                            className="ld-row"
-                            onClick={() => setPicked(prev => { const n = new Set(prev || []); if (on) n.delete(a); else n.add(a); return n; })}
-                          >
-                            <span className="ld-row__icon"><PeerAvatar address={c.peerAddress} name={nameOf(c.peerAddress)} size={36} /></span>
-                            <span className="ld-row__text"><span className="ld-body flex items-center gap-1 min-w-0" style={{ fontWeight: 500 }}><span className="truncate">{nameOf(c.peerAddress)}</span><GoldTickFor address={c.peerAddress} size={14} /></span></span>
-                            <span className="ld-radio" data-checked={on} aria-hidden="true" />
-                          </button>
-                        </li>
-                      );
-                    })}
-                </ul>
-              </>
-            )}
-            <p className="ld-small">{t("Only people who saved you as a contact can ever see your status.")}</p>
+          {/* Design 148: who will see it, one row that opens 149. */}
+          <div className="ld-card mt-4">
+            <button type="button" className="ld-row" onClick={() => setStep('audience')} data-testid="story-audience-row">
+              <span className="ld-row__text">
+                <span className="ld-label block">{t("Who can see it")}</span>
+                <span className="ld-body block truncate" style={{ fontWeight: 500 }}>
+                  {picked === null ? t("My contacts") : t("{count} chosen", { count: picked.size })}
+                </span>
+              </span>
+              <span style={{ color: 'var(--ld-text-3)' }}>{G.chev}</span>
+            </button>
           </div>
 
-          <p className="mt-3 flex items-start gap-2 text-[13.5px] text-[#4a505c] leading-relaxed">
-            {t("{0}Status is stored on our server and is not end-to-end encrypted. Photos and videos are encrypted at rest, but the server holds their key.", { 0: <span className="mt-[2px] shrink-0 text-[#5b606b]">{G.info}</span> })}</p>
+          <p className="ld-note mt-3">
+            {t("{0}Status is stored on our server and is not end-to-end encrypted. Photos and videos are encrypted at rest, but the server holds their key.", { 0: <span className="mt-[2px] shrink-0" aria-hidden="true">{G.info}</span> })}</p>
+          </>)}
         </div>
       </Sheet>
     </div>

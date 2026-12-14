@@ -10,6 +10,7 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { loadStatusMedia, parseStatusMedia } from '@/lib/chat/status-media';
+import { hoursLeft, isExpired } from '@/lib/chat/story-expiry';
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { PeerAvatar } from '@/components/chat/ui/kit';
@@ -26,14 +27,6 @@ export interface ViewerStory {
 }
 
 const PHOTO_MS = 5000;
-/** Same as TTL_MS in app/api/chat/stories/route.ts. */
-const STORY_TTL_MS = 24 * 60 * 60 * 1000;
-
-/** Whole hours left before a story expires, at least 1 while it is still shown. */
-export function hoursLeft(createdAt: string | number, now = Date.now()): number {
-  const left = new Date(createdAt).getTime() + STORY_TTL_MS - now;
-  return Number.isFinite(left) ? Math.max(1, Math.ceil(left / 3_600_000)) : 1;
-}
 
 /* In-house glyphs, like the rest of Status (no icon library). */
 const Cross = ({ size = 20 }: { size?: number }) => (
@@ -41,6 +34,9 @@ const Cross = ({ size = 20 }: { size?: number }) => (
 );
 const EyeGlyph = () => (
   <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M1.8 10S5 4.5 10 4.5 18.2 10 18.2 10 15 15.5 10 15.5 1.8 10 1.8 10z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /><circle cx="10" cy="10" r="2.6" stroke="currentColor" strokeWidth="1.6" /></svg>
+);
+const ClockGlyph = () => (
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.6" /><path d="M12 7.5V12l3 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
 );
 const ReplyGlyph = () => (
   <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 15.5l1.1-3.3A6.5 6.5 0 1 1 7.8 15l-4.3.5z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>
@@ -105,7 +101,9 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
   const [confirmDelete, setConfirmDelete] = useState(false);
   const recorded = useRef<Set<string>>(new Set());
   const story = stories[index];
-  const paused = held || viewersOpen;
+  // Checked on every render: the progress ticks re-render, so a story that runs out while open turns into 153.
+  const expired = story ? isExpired(story.createdAt) : false;
+  const paused = held || viewersOpen || expired;
 
   const next = useCallback(() => {
     setProgress(0);
@@ -198,13 +196,27 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
         onPointerLeave={() => setHeld(false)}
         onPointerCancel={() => setHeld(false)}
       >
-        <Media story={story} paused={paused} onDuration={setDurationMs} />
+        {expired ? (
+          // Design 153: the story is gone; say so and why, with one way out. Nothing is fetched.
+          <div className={s.expired} role="status" data-testid="story-expired">
+            <ClockGlyph />
+            <h2 className={s.expiredTitle}>{t('This story is no longer here')}</h2>
+            <p className={s.expiredText}>
+              {isMine
+                ? t('Stories last 24 hours. You can share a new one at any time.')
+                : t('Stories last 24 hours. {name} can share a new one at any time.', { name: authorName })}
+            </p>
+            <button type="button" className={s.expiredBtn} onClick={onClose}>{t('Close')}</button>
+          </div>
+        ) : (
+          <Media story={story} paused={paused} onDuration={setDurationMs} />
+        )}
         <button type="button" className={s.tapPrev} onClick={prev} aria-label={t('Previous status')} />
         <button type="button" className={s.tapNext} onClick={next} aria-label={t('Next status')} />
       </div>
 
       <div className={s.foot}>
-        {isMine ? (
+        {expired ? null : isMine ? (
           <button type="button" className={s.pill} onClick={openViewers}>
             <EyeGlyph />
             {typeof count === 'number' ? t('{n} views', { n: count }) : t('Views')}

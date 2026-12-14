@@ -6505,5 +6505,13 @@
  "The default theme of Ledger Chat.": "Das Standarddesign von Ledger Chat.",
  "Optional. It changes only how you see Ledger Chat.": "Optional. Es ändert nur, wie du Ledger Chat siehst.",
  "Dark themes keep the same minimum contrast as the light ones: 4.5:1 for text.": "Dunkle Designs haben denselben Mindestkontrast wie die hellen: 4,5:1 für Text.",
- "On a computer you can also enlarge the whole window with Ctrl + and Ctrl − (⌘ + and ⌘ − on a Mac).": "Am Computer kannst du auch das ganze Fenster mit Strg + und Strg − vergrößern (⌘ + und ⌘ − auf dem Mac)."
+ "On a computer you can also enlarge the whole window with Ctrl + and Ctrl − (⌘ + and ⌘ − on a Mac).": "Am Computer kannst du auch das ganze Fenster mit Strg + und Strg − vergrößern (⌘ + und ⌘ − auf dem Mac).",
+ "New story": "Neue Story",
+ "Post for 24 hours": "24 Stunden posten",
+ "Who sees your story": "Wer deine Story sieht",
+ "The photo is stored on our server, encrypted at rest, and stops being available after 24 hours.": "Das Foto wird verschlüsselt auf unserem Server gespeichert und ist nach 24 Stunden nicht mehr verfügbar.",
+ "The video is stored on our server, encrypted at rest, and stops being available after 24 hours.": "Das Video wird verschlüsselt auf unserem Server gespeichert und ist nach 24 Stunden nicht mehr verfügbar.",
+ "This story is no longer here": "Diese Story ist nicht mehr da",
+ "Stories last 24 hours. You can share a new one at any time.": "Storys sind 24 Stunden sichtbar. Du kannst jederzeit eine neue teilen.",
+ "Stories last 24 hours. {name} can share a new one at any time.": "Storys sind 24 Stunden sichtbar. {name} kann jederzeit eine neue teilen."
 }

@@ -6505,5 +6505,13 @@
  "The default theme of Ledger Chat.": "Ledger Chat 的默认主题。",
  "Optional. It changes only how you see Ledger Chat.": "可选。只改变你自己看到的 Ledger Chat。",
  "Dark themes keep the same minimum contrast as the light ones: 4.5:1 for text.": "深色主题与浅色主题保持相同的最低对比度：文字为 4.5:1。",
- "On a computer you can also enlarge the whole window with Ctrl + and Ctrl − (⌘ + and ⌘ − on a Mac).": "在电脑上，你也可以用 Ctrl + 和 Ctrl − 放大整个窗口（Mac 上为 ⌘ + 和 ⌘ −）。"
+ "On a computer you can also enlarge the whole window with Ctrl + and Ctrl − (⌘ + and ⌘ − on a Mac).": "在电脑上，你也可以用 Ctrl + 和 Ctrl − 放大整个窗口（Mac 上为 ⌘ + 和 ⌘ −）。",
+ "New story": "新动态",
+ "Post for 24 hours": "发布 24 小时",
+ "Who sees your story": "谁能看到你的动态",
+ "The photo is stored on our server, encrypted at rest, and stops being available after 24 hours.": "照片以静态加密方式存储在我们的服务器上，24 小时后不再可用。",
+ "The video is stored on our server, encrypted at rest, and stops being available after 24 hours.": "视频以静态加密方式存储在我们的服务器上，24 小时后不再可用。",
+ "This story is no longer here": "这条动态已不在",
+ "Stories last 24 hours. You can share a new one at any time.": "动态保留 24 小时。你可以随时发布新的动态。",
+ "Stories last 24 hours. {name} can share a new one at any time.": "动态保留 24 小时。{name} 可以随时发布新的动态。"
 }

@@ -18,6 +18,8 @@ Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se t
 
 Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/design/VERIFICACION_2026-12-13.md`). Estados: **Diseñado** (en el lienzo, sin código), **Base lista** (usa `components/ledger-ds`), **Integrado** (en producción con tests). Integrados el 14 dic: 093, 117, 118, 160, 199 (y todas las secciones de Ajustes con las piezas ld-*), 286, 297. Pasada de legibilidad en todas las pantallas no protegidas (grises a 4,5:1 o más, nada por debajo de 12 px). Base lista: la hoja compartida de Solicitudes y Nuevo grupo (182, 183, 186, 187). «nueva» = no hay componente; necesita diseño de datos y de API antes que UI.
 
+**14 de diciembre de 2026, ola 26 (historias):** integradas 148, 149, 152 y 153 (95 integradas en el mapa, con la ola 25). 157 (historias en escritorio) no se integró: su «Responder a Sara» es responder a una historia (151, función nueva).
+
 ### Entrada y cuenta
 
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
@@ -199,12 +201,12 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
 | 147 | Ver una historia | Móvil | `HistoriaVisor.dc.html` | `components/chat/status/StoryViewer.tsx` | Integrado |
-| 148 | Crear una historia | Móvil | `HistoriaCrear.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
-| 149 | Quién ve tu historia | Móvil | `HistoriaAudiencia.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
+| 148 | Crear una historia | Móvil | `HistoriaCrear.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` (ola 26: «Nueva historia», una acción principal «Publicar 24 horas» y quién la verá como una fila que abre 149) | Integrado |
+| 149 | Quién ve tu historia | Móvil | `HistoriaAudiencia.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` (ola 26: paso propio en la misma hoja con la audiencia que acepta la API; sin «Mis contactos, salvo…», «Permitir respuestas» ni aviso de capturas: la API no los tiene) | Integrado |
 | 150 | Vistas de tu historia | Móvil | `HistoriaVistas.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Integrado |
 | 151 | Respuesta a una historia | Móvil | `HistoriaResponder.dc.html` | `components/chat/status/StoryViewer.tsx` | Diseñado |
-| 152 | Crear una historia con foto | Móvil | `D152.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
-| 153 | Historia caducada | Móvil | `D153.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
+| 152 | Crear una historia con foto | Móvil | `D152.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` (ola 26: vista previa en ld-card y nota: se guarda en nuestro servidor, cifrada en reposo, y deja de estar disponible a las 24 h) | Integrado |
+| 153 | Historia caducada | Móvil | `D153.dc.html` | `components/chat/status/StoryViewer.tsx`, `lib/chat/story-expiry.ts` (ola 26: el visor muestra «Esta historia ya no está» con Cerrar en vez de cargarla; «Volver al chat» del tablero es Cerrar, porque el visor se abre desde Historias) | Integrado |
 | 154 | Historias archivadas | Móvil | `D154.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
 | 155 | Lista de quién puede ver | Móvil | `D155.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Integrado |
 | 156 | Silenciar las historias de alguien | Móvil | `D156.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |

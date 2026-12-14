@@ -173,3 +173,36 @@
 @media (prefers-reduced-motion: reduce) {
   .barFill { transition: none !important; }
 }
+
+/* Design 153: a story whose 24 hours are over. Above the tap halves, so its button can be pressed. */
+.expired {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 24px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  text-align: center;
+}
+.expiredTitle { margin: 0; font-size: 17px; line-height: 22px; font-weight: 600; }
+.expiredText { margin: 0; font-size: 15px; line-height: 22px; color: rgba(255, 255, 255, 0.8); }
+.expiredBtn {
+  margin-top: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #15171c;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.expiredBtn:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }

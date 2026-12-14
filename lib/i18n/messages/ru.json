@@ -6505,5 +6505,13 @@
  "The default theme of Ledger Chat.": "Тема Ledger Chat по умолчанию.",
  "Optional. It changes only how you see Ledger Chat.": "Необязательно. Меняет только то, как Ledger Chat видите вы.",
  "Dark themes keep the same minimum contrast as the light ones: 4.5:1 for text.": "Тёмные темы сохраняют тот же минимальный контраст, что и светлые: 4,5:1 для текста.",
- "On a computer you can also enlarge the whole window with Ctrl + and Ctrl − (⌘ + and ⌘ − on a Mac).": "На компьютере можно увеличить всё окно сочетаниями Ctrl + и Ctrl − (⌘ + и ⌘ − на Mac)."
+ "On a computer you can also enlarge the whole window with Ctrl + and Ctrl − (⌘ + and ⌘ − on a Mac).": "На компьютере можно увеличить всё окно сочетаниями Ctrl + и Ctrl − (⌘ + и ⌘ − на Mac).",
+ "New story": "Новая история",
+ "Post for 24 hours": "Опубликовать на 24 часа",
+ "Who sees your story": "Кто видит вашу историю",
+ "The photo is stored on our server, encrypted at rest, and stops being available after 24 hours.": "Фото хранится на нашем сервере в зашифрованном виде и перестаёт быть доступным через 24 часа.",
+ "The video is stored on our server, encrypted at rest, and stops being available after 24 hours.": "Видео хранится на нашем сервере в зашифрованном виде и перестаёт быть доступным через 24 часа.",
+ "This story is no longer here": "Этой истории больше нет",
+ "Stories last 24 hours. You can share a new one at any time.": "Истории живут 24 часа. Вы можете поделиться новой в любое время.",
+ "Stories last 24 hours. {name} can share a new one at any time.": "Истории живут 24 часа. {name} может поделиться новой в любое время."
 }
