@@ -31,7 +31,7 @@ export function ChatCredit({ align = 'start', className = '' }: { align?: 'start
         >
           {t("Aztec Network")}
         </a> })}</p>
-      <p className="m-0 inline-flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#475467]">
+      <p className="m-0 inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#475467]">
         <HLLogo size={20} variant="mark" />
         <span>© 2026 {t(LEGAL_ENTITY.tradingName)}</span>
       </p>

@@ -16,7 +16,7 @@ import { AZTEC_WALLET_CONFIG } from '@/lib/aztec/wallet/config';
 import { disclosureFor, feeModeFor, type DisclosureAction } from '@/lib/privacy/disclosure';
 import { useT } from '@/lib/i18n/client';
 
-const EYEBROW = 'flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5b606b]';
+const EYEBROW = 'flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#5b606b]';
 
 function Column({ title, icon, items, muted }: { title: string; icon: React.ReactNode; items: readonly string[]; muted?: boolean }) {
   const tr = useT();

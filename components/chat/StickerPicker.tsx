@@ -475,7 +475,7 @@ export function RenderPremiumSticker({ code, size = '96px', fresh = false }: { c
   const sticker = STICKER_BY_CODE.get(code.trim());
   if (!sticker) {
     return (
-      <div className="inline-flex items-center gap-2 px-3 py-2 rounded-2xl lg-recessed text-[13.5px] text-[#727a88]">
+      <div className="inline-flex items-center gap-2 px-3 py-2 rounded-2xl lg-recessed text-[13.5px] text-[#5b606b]">
         <ImageOff size={15} strokeWidth={1.8} aria-hidden="true" />
         {t("Retired sticker")}
       </div>
@@ -567,7 +567,7 @@ export const StickerPicker = React.memo(({ onSend, onClose }: {
                 aria-selected={active}
                 onClick={() => setActiveGroup(id)}
                 className={`relative flex-1 min-w-0 flex flex-col items-center gap-1 py-2.5 text-[12px] font-medium transition-colors ${
-                  active ? 'text-[#15171c]' : 'text-[#727a88] hover:text-[#15171c]'
+                  active ? 'text-[#15171c]' : 'text-[#5b606b] hover:text-[#15171c]'
                 }`}
               >
                 <Icon size={17} strokeWidth={active ? 2.1 : 1.8} />

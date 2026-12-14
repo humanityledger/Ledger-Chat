@@ -128,7 +128,7 @@ export function PublicTipTokenPicker({
               </span>
               <span className="flex-1 min-w-0">
                 <span className="block text-[15px] font-semibold text-[#15171c] leading-tight">{t.symbol}</span>
-                <span className="block text-[12.5px] text-[#727a88] leading-tight mt-0.5">
+                <span className="block text-[12.5px] text-[#5b606b] leading-tight mt-0.5">
                   {t.name}{bal !== null ? ` · ${tr("Balance {value}", { value: bal })}` : ''}
                 </span>
               </span>

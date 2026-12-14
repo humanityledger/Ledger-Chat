@@ -215,7 +215,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
             <X size={16} />
           </button>
         </div>
-        <p className="text-[13px] text-[#727a88] mt-1 leading-snug">
+        <p className="text-[13px] text-[#5b606b] mt-1 leading-snug">
           {ALPHA
             ? tr("An escrow or a payment stream in its own contract on {networkLabel}. HLC is a test token with no monetary value; the network fee is paid in Fee Juice. {short} The contracts have no external audit.", { networkLabel: networkLabel(), short: FEE_PRIVACY.short })
             : tr("An escrow or a payment stream in its own contract on the Aztec test network. Amounts and parties stay private. Test tokens only, no value. The contracts have no external audit.")}
@@ -244,7 +244,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
               <p className="flex items-center gap-2 text-[13.5px] font-semibold text-[#15171c]">
                 <KeyRound size={14} />{" "}{tr("Aztec addresses")}
               </p>
-              <p className="text-[13px] text-[#727a88] mt-1 leading-snug">
+              <p className="text-[13px] text-[#5b606b] mt-1 leading-snug">
                 {peer
                   ? peerVerified
                     ? tr("{peerName}'s address is saved and verified for this chat: {slice}…{slice2}.", { peerName, slice: peer.slice(0, 10), slice2: peer.slice(-4) })
@@ -266,7 +266,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
                     <Waves size={14} />{" "}{tr("Stream")}
                   </button>
                 </div>
-                <p className="text-[12.5px] text-[#727a88] leading-snug">
+                <p className="text-[12.5px] text-[#5b606b] leading-snug">
                   {kind === 'escrow'
                     ? tr("{peerName} can claim the amount until the deadline; after it, you can take it back.", { peerName })
                     : tr("The amount is paid out second by second over the duration; {peerName} withdraws what has accrued, and you can cancel at any time.", { peerName })}
@@ -314,7 +314,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
                       : tr("Enter an amount above zero.")}
                   </p>
                 )}
-                <p className="text-[12.5px] text-[#727a88] leading-snug">
+                <p className="text-[12.5px] text-[#5b606b] leading-snug">
                   {tr("The amount comes from your private balance. Proving runs on this device and can take a few minutes.")}
                 </p>
                 <ProvingMemoryNote />

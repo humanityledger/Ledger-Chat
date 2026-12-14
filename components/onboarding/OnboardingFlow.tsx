@@ -85,7 +85,7 @@ export function OnboardingFlow({
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <label className="text-[11px] font-black uppercase tracking-widest text-black">Display Name (Optional)</label>
+                  <label className="text-[12px] font-black uppercase tracking-widest text-black">Display Name (Optional)</label>
                   <input 
                     type="text" 
                     value={displayName}
@@ -150,7 +150,7 @@ export function OnboardingFlow({
                 <p className="text-[14px] text-black/60 font-mono leading-relaxed max-w-sm mb-2">
                   Enable notifications to receive messages even when the app is in the background.
                 </p>
-                <p className="text-[11px] text-black/40 font-mono">
+                <p className="text-[12px] text-black/40 font-mono">
                   You can change this anytime in Settings.
                 </p>
               </motion.div>
@@ -177,7 +177,7 @@ export function OnboardingFlow({
               </button>
               <button 
                 onClick={finish}
-                className="w-full py-4 rounded-2xl bg-transparent text-black/40 text-[11px] font-black uppercase tracking-widest hover:text-black transition-colors"
+                className="w-full py-4 rounded-2xl bg-transparent text-black/40 text-[12px] font-black uppercase tracking-widest hover:text-black transition-colors"
               >
                 Skip for now
               </button>

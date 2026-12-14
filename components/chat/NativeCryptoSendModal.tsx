@@ -57,7 +57,7 @@ const TOKEN_ICONS: Record<PublicTipSymbol, React.ReactNode> = {
   ),
   DAI: (
       <div className="icon-btn w-5 h-5 rounded-full bg-[#F5AC37] flex items-center justify-center">
-        <span className="text-white text-[11px] font-semibold">D</span>
+        <span className="text-white text-[12px] font-semibold">D</span>
       </div>
   ),
 };

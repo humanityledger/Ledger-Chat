@@ -234,12 +234,12 @@ const BlockListModal: React.FC<{ onClose: () => void; account: string }> = ({ on
     <div className="px-6 pb-6">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-[20px] font-semibold text-[#15171c]">{tr("Blocked addresses")}</h3>
-        <button type="button" onClick={onClose} aria-label={tr("Close")} className="icon-btn w-8 h-8 rounded-full lg-pill flex items-center justify-center"><X size={16} className="text-[#727a88]" /></button>
+        <button type="button" onClick={onClose} aria-label={tr("Close")} className="icon-btn w-8 h-8 rounded-full lg-pill flex items-center justify-center"><X size={16} className="text-[#5b606b]" /></button>
       </div>
       {blocked === null ? (
-        <p className="text-[14px] text-[#727a88] text-center py-10">{tr("Loading…")}</p>
+        <p className="text-[14px] text-[#5b606b] text-center py-10">{tr("Loading…")}</p>
       ) : blocked.length === 0 ? (
-        <div className="py-12 flex flex-col items-center gap-3 text-[#727a88]">
+        <div className="py-12 flex flex-col items-center gap-3 text-[#5b606b]">
           <Shield size={40} className="opacity-30" />
           <p className="text-[15px] font-medium">{tr("No blocked addresses")}</p>
           <p className="text-[13px] text-center">{tr("Blocked wallets can't message or call you. Block someone from their chat info.")}</p>
@@ -271,7 +271,7 @@ const CustomRpcModalContent: React.FC<{
   return (
     <div className="px-6 pb-6">
       <h3 className="text-[20px] font-semibold text-[#15171c] mb-5">{tr("Custom RPC URL")}</h3>
-      <p className="text-[13px] text-[#727a88] mb-4 leading-relaxed">{tr("Use your own Ethereum RPC provider for transactions and contract interactions.")}</p>
+      <p className="text-[13px] text-[#5b606b] mb-4 leading-relaxed">{tr("Use your own Ethereum RPC provider for transactions and contract interactions.")}</p>
       <input
         type="url"
         value={rpcVal}
@@ -284,7 +284,7 @@ const CustomRpcModalContent: React.FC<{
         <button
           type="button"
           onClick={() => { setRpcVal(''); onSave(''); onClose(); toast.success(tr("Restored default RPC")); }}
-          className="flex-1 py-4 border border-[#e4e7ec] rounded-2xl text-[#727a88] font-semibold text-[15px]"
+          className="flex-1 py-4 border border-[#e4e7ec] rounded-2xl text-[#5b606b] font-semibold text-[15px]"
         >
           {tr("Reset to Default")}
         </button>
@@ -330,7 +330,7 @@ const NukeModalContent: React.FC<{
           <p className="text-[13px] text-[#d93036] font-semibold">{tr("This cannot be undone")}</p>
         </div>
       </div>
-      <p className="text-[14px] text-[#727a88] mb-5 leading-relaxed">
+      <p className="text-[14px] text-[#5b606b] mb-5 leading-relaxed">
         {tr("Erases what Ledger Chat keeps on this device: cached messages, contacts, blocked list, notes, saved files and settings, and signs you out. Your messages stay in your encrypted inbox and come back when you sign in again. Your wallet and funds are not touched.")}
       </p>
       <p className="text-[13px] text-[#3C3C43] mb-2 font-semibold">{tr("Type {0} to confirm:", { 0: <span className="font-semibold text-red-600">{tr("DELETE")}</span> })}</p>
@@ -353,7 +353,7 @@ const NukeModalContent: React.FC<{
       >
         {working ? tr("Deleting…") : tr("Delete everything")}
       </button>
-      <button type="button" onClick={onClose} className="w-full py-3 mt-2 text-[#727a88] font-semibold text-[16px]">
+      <button type="button" onClick={onClose} className="w-full py-3 mt-2 text-[#5b606b] font-semibold text-[16px]">
         {tr("Cancel")}
       </button>
     </div>
@@ -718,7 +718,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                       <span className="text-[20px] font-semibold text-[#15171c]">
                         {displayName || tr("Add display name")}
                       </span>
-                      <span className="text-[12px] text-[#727a88] opacity-0 group-hover:opacity-100 transition-opacity font-semibold">{tr("Edit")}</span>
+                      <span className="text-[12px] text-[#5b606b] opacity-0 group-hover:opacity-100 transition-opacity font-semibold">{tr("Edit")}</span>
                     </button>
                   )}
 
@@ -730,7 +730,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                         value={bio}
                         onChange={e => setBio(e.target.value)}
                         rows={2}
-                        className="flex-1 text-center text-[14px] text-[#727a88] lg-card rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-black/30 resize-none"
+                        className="flex-1 text-center text-[14px] text-[#5b606b] lg-card rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-black/30 resize-none"
                         placeholder={tr("About / bio")}
                         maxLength={100}
                       />
@@ -739,9 +739,9 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                       </button>
                     </div>
                   ) : (
-                    <button type="button" onClick={() => setEditingBio(true)} className="text-[14px] text-[#727a88] group flex items-center gap-1">
+                    <button type="button" onClick={() => setEditingBio(true)} className="text-[14px] text-[#5b606b] group flex items-center gap-1">
                       {bio || tr("Add a bio")}
-                      <span className="text-[12.5px] text-[#727a88] opacity-0 group-hover:opacity-100 transition-opacity font-semibold">{tr("Edit")}</span>
+                      <span className="text-[12.5px] text-[#5b606b] opacity-0 group-hover:opacity-100 transition-opacity font-semibold">{tr("Edit")}</span>
                     </button>
                   )}
 
@@ -751,9 +751,9 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                     onClick={copyAddress}
                     className="flex items-center gap-2 lg-card rounded-xl px-4 py-2 hover:bg-[#e4e7ec] transition-colors"
                   >
-                    <Wallet size={13} className="text-[#727a88]" />
-                    <span className="text-[12px] tabular-nums text-[#727a88]">{shortAddr(myAddress)}</span>
-                    {copied ? <Check size={13} className="text-[#15171c]" /> : <Copy size={13} className="text-[#727a88]" />}
+                    <Wallet size={13} className="text-[#5b606b]" />
+                    <span className="text-[12px] tabular-nums text-[#5b606b]">{shortAddr(myAddress)}</span>
+                    {copied ? <Check size={13} className="text-[#15171c]" /> : <Copy size={13} className="text-[#5b606b]" />}
                   </button>
 
                   {/* ETH balance */}
@@ -763,7 +763,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                       <span className="text-[13px] font-semibold text-[#15171c]">
                         {parseFloat(balance.formatted).toFixed(4)} {balance.symbol}
                       </span>
-                      <span className="text-[12.5px] text-[#727a88]">{tr("on {value}", { value: chain?.name || tr("Ethereum") })}</span>
+                      <span className="text-[12.5px] text-[#5b606b]">{tr("on {value}", { value: chain?.name || tr("Ethereum") })}</span>
                     </div>
                   )}
                 </div>
@@ -1094,7 +1094,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                 <div className="px-4 py-3 flex items-center justify-between">
                   <div>
                     <p className="text-[15px] font-semibold text-[#15171c]">{tr("Background notifications")}</p>
-                    <p className="text-[12px] text-[#727a88] mt-0.5">
+                    <p className="text-[12px] text-[#5b606b] mt-0.5">
                       {!push.isSupported
                         ? tr("Not supported in this browser")
                         : push.permission === 'denied'
@@ -1106,7 +1106,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                     push.isSubscribed ? (
                       <div className="flex items-center gap-2">
                         <span className="text-[13px] text-[#15171c] font-semibold">{tr("On")}</span>
-                        <button onClick={push.unsubscribe} className="text-[12px] text-[#727a88] underline">{tr("Off")}</button>
+                        <button onClick={push.unsubscribe} className="text-[12px] text-[#5b606b] underline">{tr("Off")}</button>
                       </div>
                     ) : (
                       <button
@@ -1385,15 +1385,15 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                 const count = storageUsage?.localCount ?? 0;
                 return (
                   <div className="lg-card rounded-2xl p-5 mb-6" aria-busy={!storageUsage}>
-                    <p className="text-[12px] text-[#727a88] font-semibold mb-3">{tr("Local storage used")}</p>
+                    <p className="text-[12px] text-[#5b606b] font-semibold mb-3">{tr("Local storage used")}</p>
                     <div className="flex items-end gap-2 mb-3">
                       <p className="text-[40px] font-semibold text-[#15171c] leading-none tabular-nums">{storageUsage ? shown.value : '…'}</p>
-                      <p className="text-[16px] font-semibold text-[#727a88] mb-1">{tr(shown.unit)}</p>
+                      <p className="text-[16px] font-semibold text-[#5b606b] mb-1">{tr(shown.unit)}</p>
                     </div>
                     <div className="w-full bg-[#e4e7ec] rounded-full h-2">
                       <div className="bg-[#15171c] h-2 rounded-full transition-all" style={{ width: `${Math.max(pct, storageUsage ? 1 : 0)}%` }} />
                     </div>
-                    <p className="text-[12px] text-[#727a88] mt-2">{tr("Everything this site keeps in this browser, as the browser counts it.")}</p>
+                    <p className="text-[12px] text-[#5b606b] mt-2">{tr("Everything this site keeps in this browser, as the browser counts it.")}</p>
                     {storageUsage && (() => {
                       const opfs = storageUsage.opfsFiles.reduce((a, f) => a + f.bytes, 0);
                       const d = storageUsage.details;
@@ -1409,12 +1409,12 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                             <div key={r.label} className="flex items-start justify-between gap-3 py-2.5 border-b border-[#f0f1f4] last:border-0">
                               <div className="min-w-0">
                                 <p className="text-[13.5px] font-medium text-[#15171c]">{r.label}</p>
-                                <p className="text-[12px] text-[#727a88] leading-snug">{r.hint}</p>
+                                <p className="text-[12px] text-[#5b606b] leading-snug">{r.hint}</p>
                               </div>
                               <p className="text-[13.5px] font-semibold text-[#15171c] tabular-nums shrink-0">{f.value} {tr(f.unit)}</p>
                             </div>
                           ); })}
-                          {!d && <p className="text-[12px] text-[#727a88] pt-2">{tr("This browser does not report the split by kind; the total above is exact.")}</p>}
+                          {!d && <p className="text-[12px] text-[#5b606b] pt-2">{tr("This browser does not report the split by kind; the total above is exact.")}</p>}
                         </div>
                       );
                     })()}
@@ -1637,7 +1637,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="text-[20px] font-semibold text-[#15171c]">{tr("How your chats are protected")}</h3>
                     <button type="button" onClick={() => setModal(null)} aria-label={tr("Close")} className="icon-btn w-8 h-8 rounded-full lg-pill flex items-center justify-center shrink-0">
-                      <X size={16} className="text-[#727a88]" />
+                      <X size={16} className="text-[#5b606b]" />
                     </button>
                   </div>
                   {[
@@ -1684,7 +1684,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-[12px] text-[#727a88] font-semibold">A</span>
+                    <span className="text-[12px] text-[#5b606b] font-semibold">A</span>
                     <input
                       type="range"
                       min={0}
@@ -1694,7 +1694,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                       onChange={e => updateSetting('text_size', parseInt(e.target.value))}
                       className="flex-1 accent-[#15171c]"
                     />
-                    <span className="text-[18px] text-[#727a88] font-semibold">A</span>
+                    <span className="text-[18px] text-[#5b606b] font-semibold">A</span>
                   </div>
                   <button type="button" onClick={() => setModal(null)} className="w-full mt-5 py-4 bg-[#15171c] lg-ink rounded-2xl text-white font-semibold text-[16px]">{tr("Done")}</button>
                 </div>
@@ -1704,7 +1704,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               {modal === 'font_family' && (
                 <div className="px-6 pb-6">
                   <h3 className="text-[20px] font-semibold text-[#15171c] mb-2">{tr("Font family")}</h3>
-                  <p className="text-[13px] text-[#727a88] mb-5">{tr("Change the typeface used across all chat messages and transcripts.")}</p>
+                  <p className="text-[13px] text-[#5b606b] mb-5">{tr("Change the typeface used across all chat messages and transcripts.")}</p>
                   {CHAT_FONTS.map(font => {
                     const isSel = resolveChatFont(settings.font_family).id === font.id;
                     return (
@@ -1722,7 +1722,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                       >
                         <div className="text-left">
                           <p className="font-semibold text-[15px]" style={{ fontFamily: font.stack, letterSpacing: font.letterSpacing }}>{tr(font.label)}</p>
-                          <p className={`text-[12px] mt-0.5 ${isSel ? 'text-white/70' : 'text-[#727a88]'}`}>{tr(font.desc)}</p>
+                          <p className={`text-[12px] mt-0.5 ${isSel ? 'text-white/70' : 'text-[#5b606b]'}`}>{tr(font.desc)}</p>
                         </div>
                         {isSel && <Check size={18} />}
                       </button>
@@ -1738,11 +1738,11 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               {modal === 'clearCache' && (
                 <div className="px-6 pb-6">
                   <h3 className="text-[20px] font-semibold text-[#15171c] mb-2">{tr("Clear cache")}</h3>
-                  <p className="text-[14px] text-[#727a88] mb-6 leading-relaxed">{tr("Removes the offline app files, the prover parameters (downloaded again on your next private payment), cached images and the local copy of messages (they come back from your encrypted inbox). Your message database, private wallet, contacts and settings are kept.")}</p>
+                  <p className="text-[14px] text-[#5b606b] mb-6 leading-relaxed">{tr("Removes the offline app files, the prover parameters (downloaded again on your next private payment), cached images and the local copy of messages (they come back from your encrypted inbox). Your message database, private wallet, contacts and settings are kept.")}</p>
                   <button type="button" onClick={purgeCache} className="w-full py-4 bg-[#e5484d] rounded-2xl text-white font-semibold text-[16px]">
                     {tr("Clear Cache")}
                   </button>
-                  <button type="button" onClick={() => setModal(null)} className="w-full py-3 mt-2 text-[#727a88] font-semibold text-[16px]">
+                  <button type="button" onClick={() => setModal(null)} className="w-full py-3 mt-2 text-[#5b606b] font-semibold text-[16px]">
                     {tr("Cancel")}
                   </button>
                 </div>
@@ -1760,7 +1760,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               {modal === 'signout' && (
                 <div className="px-6 pb-6">
                   <h3 className="text-[20px] font-semibold text-[#15171c] mb-2">{tr("Sign out?")}</h3>
-                  <p className="text-[14px] text-[#727a88] mb-6 leading-relaxed">
+                  <p className="text-[14px] text-[#5b606b] mb-6 leading-relaxed">
                     {tr("This ends your session on this device and disconnects your wallet. Your chats stay in your encrypted inbox; sign in again with the same wallet to see them.")}
                   </p>
                   <button
@@ -1771,7 +1771,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   >
                     {signingOut ? tr("Signing out…") : tr("Sign out")}
                   </button>
-                  <button type="button" disabled={signingOut} onClick={() => setModal(null)} className="w-full py-3 mt-2 text-[#727a88] font-semibold text-[16px]">
+                  <button type="button" disabled={signingOut} onClick={() => setModal(null)} className="w-full py-3 mt-2 text-[#5b606b] font-semibold text-[16px]">
                     {tr("Cancel")}
                   </button>
                 </div>
@@ -1789,16 +1789,16 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   <div className="px-6 pb-6">
                     <div className="flex items-center justify-between mb-4">
                       <h3 className="text-[20px] font-semibold text-[#15171c]">{tr("Manage media")}</h3>
-                      <button type="button" onClick={() => setModal(null)} className="icon-btn w-8 h-8 rounded-full lg-pill flex items-center justify-center"><X size={16} className="text-[#727a88]" /></button>
+                      <button type="button" onClick={() => setModal(null)} className="icon-btn w-8 h-8 rounded-full lg-pill flex items-center justify-center"><X size={16} className="text-[#5b606b]" /></button>
                     </div>
                     <div className="lg-card rounded-2xl p-5 mb-5">
-                      <p className="text-[13px] text-[#727a88] mb-1">{tr("Cached media storage")}</p>
-                      <p className="text-[28px] font-semibold text-[#15171c]">{mb} <span className="text-[16px] font-medium text-[#727a88]">{tr("MB")}</span></p>
-                      <p className="text-[12px] text-[#727a88] mt-1">{(mediaCount === 1 ? tr("1 media item") : tr("{mediaCount} media items", { mediaCount }))}</p>
+                      <p className="text-[13px] text-[#5b606b] mb-1">{tr("Cached media storage")}</p>
+                      <p className="text-[28px] font-semibold text-[#15171c]">{mb} <span className="text-[16px] font-medium text-[#5b606b]">{tr("MB")}</span></p>
+                      <p className="text-[12px] text-[#5b606b] mt-1">{(mediaCount === 1 ? tr("1 media item") : tr("{mediaCount} media items", { mediaCount }))}</p>
                       <div className="mt-3 h-2 bg-[#e4e7ec] rounded-full overflow-hidden"><div className="h-full bg-[#15171c] rounded-full" style={{ width: `${Math.min((parseFloat(mb) / 10) * 100, 100)}%` }} /></div>
                     </div>
                     <button type="button" onClick={() => { const n = purgeCachedMedia(); toast.success(n === 1 ? tr("Cleared 1 cached item") : tr("Cleared {count} cached items", { count: n })); setStorageTick(t => t + 1); setModal(null); }} className="w-full py-4 bg-[#e5484d] rounded-2xl text-white font-semibold text-[16px] mb-2">{tr("Clear media cache")}</button>
-                    <button type="button" onClick={() => setModal(null)} className="w-full py-3 text-[#727a88] font-semibold text-[16px]">{tr("Cancel")}</button>
+                    <button type="button" onClick={() => setModal(null)} className="w-full py-3 text-[#5b606b] font-semibold text-[16px]">{tr("Cancel")}</button>
                   </div>
                 );
               })()}

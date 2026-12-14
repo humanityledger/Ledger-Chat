@@ -109,7 +109,7 @@ export function ScheduleMeetingSheet({
           <PrimaryButton onClick={submit} disabled={busy} className="w-full">
             {busy ? t("Sending") : t("Send invitation")}
           </PrimaryButton>
-          <p className="text-[12.5px] leading-relaxed text-[#727a88]">
+          <p className="text-[12.5px] leading-relaxed text-[#5b606b]">
             {t("Sent as an encrypted message. You both get a Join button ten minutes before, and can add the call to your calendar.")}
           </p>
         </div>
@@ -137,7 +137,7 @@ export function ScheduleMeetingSheet({
             <input id="meet-time" type="time" step={300} className={field} value={time} onChange={(e) => setTime(e.target.value)} />
           </div>
         </div>
-        {tz && <p className="-mt-2 text-[12.5px] text-[#727a88]">{t("Your time zone: {replace}. {peerName} sees it in theirs.", { replace: tz.replace(/_/g, ' '), peerName })}</p>}
+        {tz && <p className="-mt-2 text-[12.5px] text-[#5b606b]">{t("Your time zone: {replace}. {peerName} sees it in theirs.", { replace: tz.replace(/_/g, ' '), peerName })}</p>}
 
         <div>
           <label htmlFor="meet-duration" className={label}>
@@ -173,7 +173,7 @@ export function ScheduleMeetingSheet({
         </fieldset>
 
         <div>
-          <label htmlFor="meet-note" className={label}>{t("Note {0}", { 0: <span className="font-normal text-[#a3a9b4]">{t("(optional)")}</span> })}
+          <label htmlFor="meet-note" className={label}>{t("Note {0}", { 0: <span className="font-normal text-[#5b606b]">{t("(optional)")}</span> })}
           </label>
           <textarea
             id="meet-note"

@@ -87,7 +87,7 @@ export function EncryptionInfoSheet({
         <p className="text-[14px] text-[#4a505c] leading-relaxed mb-4">{tr("Messages in this chat are end to end encrypted. Nobody outside it, including Humanity Ledger, can read them.")}</p>
         {rows.map(([icon, t, d]) => (
           <div key={t} className="flex gap-3 py-3 border-t border-[#eceef2]">
-            <span className="text-[#727a88] mt-0.5">{icon}</span>
+            <span className="text-[#5b606b] mt-0.5">{icon}</span>
             <div><p className="text-[14px] font-semibold text-[#15171c]">{t}</p><p className="text-[13px] text-[#4a505c] leading-relaxed">{d}</p></div>
           </div>
         ))}
@@ -121,14 +121,14 @@ export function EncryptionInfoSheet({
           )}
         </div>
         <div className="flex gap-3 py-3 border-t border-[#eceef2]">
-          <ShieldAlert size={16} className="text-[#727a88] mt-0.5 shrink-0" />
+          <ShieldAlert size={16} className="text-[#5b606b] mt-0.5 shrink-0" />
           <div>
             <p className="text-[14px] font-semibold text-[#15171c]">{tr("Server fallback")}</p>
             <p className="text-[13px] text-[#4a505c] leading-relaxed">{tr("If the network cannot deliver a message over XMTP, it can go through our server instead. Those messages are not end to end encrypted and carry a mark in the chat.{value}", { value: serverCount > 0 ? tr(" {serverCount} message{value} in this chat went that way.", { serverCount, value: serverCount === 1 ? '' : 's' }) : tr(" None in this chat so far.") })}
             </p>
           </div>
         </div>
-        <p className="text-[12px] text-[#727a88] leading-relaxed pt-2">{tr("Your account is your wallet. Metadata such as when you are online may be visible to the network.")}</p>
+        <p className="text-[12px] text-[#5b606b] leading-relaxed pt-2">{tr("Your account is your wallet. Metadata such as when you are online may be visible to the network.")}</p>
       </div>
     </div>
     </BodyPortal>

@@ -504,7 +504,7 @@ export default function CommunityAnalytics({ communityId, community: initialComm
           <div className="flex flex-wrap items-center gap-2">
             <label className="relative flex-1 min-w-[220px]">
               <span className="sr-only">{t('Search members')}</span>
-              <Search size={17} aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#727a88]" />
+              <Search size={17} aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5b606b]" />
               <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('Search by wallet or role')}
                 className="w-full min-h-[44px] rounded-xl border border-[#d0d5dd] pl-10 pr-3 text-[15px] outline-none focus:border-[#15171c]" style={{ color: INK }} />
             </label>

@@ -61,7 +61,7 @@ export function SharedTextBanner({ place, onInsert }: { place: 'list' | 'compose
             {t('Add to this message')}
           </button>
         ) : (
-          <p className="mt-1 text-[12.5px] text-[#727a88]">{t('Open the chat you want to send it to. Nothing is sent until you press Send.')}</p>
+          <p className="mt-1 text-[12.5px] text-[#5b606b]">{t('Open the chat you want to send it to. Nothing is sent until you press Send.')}</p>
         )}
       </div>
       <button

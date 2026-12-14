@@ -268,7 +268,7 @@ export const CustomAudioPlayer = ({ src: rawSrc, isMe }: { src: string, isMe: bo
             })}
           </div>
           
-          <div className="flex items-center justify-between text-[12px] tabular-nums text-[#727a88] leading-none px-0.5">
+          <div className="flex items-center justify-between text-[12px] tabular-nums text-[#5b606b] leading-none px-0.5">
             <span>{isPlaying ? formatTime(progress) : formatTime(duration)}</span>
             {duration > 0 && <span>{formatTime(duration)}</span>}
           </div>
@@ -286,7 +286,7 @@ export const CustomAudioPlayer = ({ src: rawSrc, isMe }: { src: string, isMe: bo
       </div>
 
       {unplayable && (
-        <p className="flex items-center gap-2 px-0.5 text-[12.5px] text-[#727a88]">{t("This browser cannot play this recording.{0}", { 0: <a href={src} download="voice-message" className="inline-flex items-center gap-1 font-medium text-[#15171c] underline underline-offset-2">
+        <p className="flex items-center gap-2 px-0.5 text-[12.5px] text-[#5b606b]">{t("This browser cannot play this recording.{0}", { 0: <a href={src} download="voice-message" className="inline-flex items-center gap-1 font-medium text-[#15171c] underline underline-offset-2">
             <Download size={13} strokeWidth={2} aria-hidden="true" />{" "}{t("Save it")}
           </a> })}
         </p>

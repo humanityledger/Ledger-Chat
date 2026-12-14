@@ -26,7 +26,7 @@ const ROLE_TONE: Record<CommunityRole, string> = {
 
 export function RoleBadge({ role }: { role: CommunityRole }) {
   const t = useT();
-  return <span className={`icon-btn inline-flex items-center gap-1 h-6 px-2 rounded-full text-[11.5px] font-semibold ${ROLE_TONE[role]}`}>{role !== 'MEMBER' && <ShieldCheck size={12} aria-hidden="true" />}{t(ROLE_LABEL[role])}</span>;
+  return <span className={`icon-btn inline-flex items-center gap-1 h-6 px-2 rounded-full text-[12px] font-semibold ${ROLE_TONE[role]}`}>{role !== 'MEMBER' && <ShieldCheck size={12} aria-hidden="true" />}{t(ROLE_LABEL[role])}</span>;
 }
 
 /** Loads the member list (members only; the server answers 404 to anyone else). */
@@ -98,16 +98,16 @@ export function MemberSheet({ people, address, me, nameFor, onClose, onMessage, 
         <div className="flex flex-col items-center px-6 pt-3 pb-5 text-center">
           <UserAvatar address={a} size={96} />
           <h2 className="mt-3 text-[21px] font-semibold text-[#15171c] leading-tight break-words max-w-full inline-flex items-center justify-center gap-1.5 flex-wrap">{name}{isMe ? ` (${t('You')})` : ''}<GoldTickFor address={a} size={20} /></h2>
-          <p className="text-[13px] text-[#727a88] font-mono mt-0.5">{short(a)}</p>
+          <p className="text-[13px] text-[#5b606b] font-mono mt-0.5">{short(a)}</p>
           <div className="flex items-center gap-2 mt-2.5 flex-wrap justify-center">
             {role && <RoleBadge role={role} />}
             {/* 29 Nov 2026: identity verified with ZKPassport (the gold tick), replacing the older green badge. */}
             {verifiedPerson.verified && (
-              <span className="icon-btn inline-flex items-center gap-1 h-6 px-2 rounded-full text-[11.5px] font-semibold text-[#6e470c] bg-[#fbf1d6] ring-1 ring-[#e2c67f]">
+              <span className="icon-btn inline-flex items-center gap-1 h-6 px-2 rounded-full text-[12px] font-semibold text-[#6e470c] bg-[#fbf1d6] ring-1 ring-[#e2c67f]">
                 <GoldTick size={12} />{t('Identity verified with ZKPassport')}
               </span>
             )}
-            {joined && !Number.isNaN(joined.getTime()) && <span className="text-[12.5px] text-[#727a88]">{t('Joined {date}', { date: joined.toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' }) })}</span>}
+            {joined && !Number.isNaN(joined.getTime()) && <span className="text-[12.5px] text-[#5b606b]">{t('Joined {date}', { date: joined.toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' }) })}</span>}
           </div>
         </div>
         {!isMe && (
@@ -120,7 +120,7 @@ export function MemberSheet({ people, address, me, nameFor, onClose, onMessage, 
         )}
         {!isMe && (canActOn(myRole, role, 'promote') || canActOn(myRole, role, 'removeMember')) && (
           <div className="mx-5 mt-4 rounded-2xl border border-[#e6e8ec] p-3">
-            <p className="text-[12px] font-semibold text-[#727a88] mb-2">{t('Admin actions')}</p>
+            <p className="text-[12px] font-semibold text-[#5b606b] mb-2">{t('Admin actions')}</p>
             {canActOn(myRole, role, 'promote') && (
               <div className="flex flex-wrap gap-1.5 mb-2">
                 {assignableRoles(myRole).map((r) => (
@@ -136,7 +136,7 @@ export function MemberSheet({ people, address, me, nameFor, onClose, onMessage, 
           </div>
         )}
         {!isMe && (
-          <button type="button" onClick={() => void report()} className="mx-5 mt-3 w-[calc(100%-40px)] min-h-[44px] rounded-xl text-[14px] font-medium text-[#727a88] hover:bg-black/[0.04] inline-flex items-center justify-center gap-2"><Flag size={16} />{t('Report')}</button>
+          <button type="button" onClick={() => void report()} className="mx-5 mt-3 w-[calc(100%-40px)] min-h-[44px] rounded-xl text-[14px] font-medium text-[#5b606b] hover:bg-black/[0.04] inline-flex items-center justify-center gap-2"><Flag size={16} />{t('Report')}</button>
         )}
       </div>
     </div>
@@ -178,9 +178,9 @@ export function MembersPanel({ people, me, nameFor, onOpen, onClose }: {
         <header className="border-b border-[#e6e8ec] pt-[max(8px,env(safe-area-inset-top))]">
           <div className="flex items-center gap-1 px-2 h-14">
             <button type="button" onClick={onClose} className="w-11 h-11 grid place-items-center rounded-full hover:bg-[#f2f3f5]" aria-label={t('Back')}><ArrowLeft size={20} /></button>
-            <p className="text-[16px] font-semibold text-[#15171c]">{t('Members')} <span className="text-[#727a88] font-normal tabular-nums">{people.members.length}</span></p>
+            <p className="text-[16px] font-semibold text-[#15171c]">{t('Members')} <span className="text-[#5b606b] font-normal tabular-nums">{people.members.length}</span></p>
           </div>
-          <label className="flex items-center gap-2 mx-3 mb-2 h-10 px-3 rounded-xl bg-[#f2f3f5] text-[#727a88]">
+          <label className="flex items-center gap-2 mx-3 mb-2 h-10 px-3 rounded-xl bg-[#f2f3f5] text-[#5b606b]">
             <Search size={16} aria-hidden="true" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search members')} className="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-[#15171c] placeholder:text-[#8a919c]" />
           </label>
@@ -204,13 +204,13 @@ export function MembersPanel({ people, me, nameFor, onOpen, onClose }: {
                 <UserAvatar address={m.a} size={42} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1 text-[15px] font-medium text-[#15171c] min-w-0"><span className="truncate">{m.n}{m.a === me.toLowerCase() ? ` (${t('You')})` : ''}</span><GoldTickFor address={m.a} size={15} /></span>
-                  <span className="block text-[12.5px] text-[#727a88] font-mono">{short(m.a)}</span>
+                  <span className="block text-[12.5px] text-[#5b606b] font-mono">{short(m.a)}</span>
                 </span>
                 {m.r !== 'MEMBER' && <RoleBadge role={m.r} />}
               </button>
             </li>
           ))}
-          {rows.length === 0 && <li className="px-6 py-12 text-center text-[14px] text-[#727a88]">{t('No members match.')}</li>}
+          {rows.length === 0 && <li className="px-6 py-12 text-center text-[14px] text-[#5b606b]">{t('No members match.')}</li>}
         </ul>
       </div>
     </div>

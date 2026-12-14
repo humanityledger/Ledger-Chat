@@ -243,7 +243,7 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
   return (
     <div className="h-full overflow-y-auto overscroll-contain bg-white p-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-4" role="dialog" aria-label={tr("Private payment")}>
       <h2 className="text-[17px] font-semibold text-[#15171c]">{tr("Private payment")}</h2>
-      <p className="text-[13px] text-[#727a88] leading-snug">
+      <p className="text-[13px] text-[#5b606b] leading-snug">
         {payee === null
           ? tr("Checking the saved address…")
           : !payee.address
@@ -268,18 +268,18 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
         <div className="rounded-xl border border-[#e4e7ec] bg-[#f9fafb] p-3 space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-medium text-[#4a505c]">{tr("Recipient Aztec Address")}</span>
-            <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${payee.verified ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}`}>
+            <span className={`text-[12px] font-semibold px-2 py-0.5 rounded-full ${payee.verified ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}`}>
               {payee.verified ? <span className="inline-flex items-center gap-1"><Check className="w-3 h-3" aria-hidden="true" />{tr("Verified (G7)")}</span> : tr("Not verified: payment blocked")}
             </span>
           </div>
-          <div className="flex items-center justify-between font-mono text-[11px] text-[#15171c] lg-card rounded-lg px-2.5 py-1.5">
+          <div className="flex items-center justify-between font-mono text-[12px] text-[#15171c] lg-card rounded-lg px-2.5 py-1.5">
             <span className="truncate mr-2">{payee.address.slice(0, 14)}…{payee.address.slice(-10)}</span>
             {fingerprint && (
               <span className="font-bold px-1.5 py-0.5 rounded bg-gray-100 text-gray-800 flex-shrink-0" title={tr("Address fingerprint (SHA-256)")}>{tr("FP: {fingerprint}", { fingerprint })}
               </span>
             )}
           </div>
-          <p className="text-[11px] text-[#727a88] leading-tight">{tr("Verification confirms control of the signing key. For large amounts, always confirm this fingerprint directly with {who}.", { who })}</p>
+          <p className="text-[12px] text-[#5b606b] leading-tight">{tr("Verification confirms control of the signing key. For large amounts, always confirm this fingerprint directly with {who}.", { who })}</p>
           <label className="flex items-start gap-2 pt-1 cursor-pointer select-none">
             <input
               type="checkbox"
@@ -288,7 +288,7 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
               onChange={(e) => setConfirmedFingerprint(e.target.checked)}
               disabled={busy}
             />
-            <span className="text-[11.5px] text-[#4a505c]">{tr("I confirm the recipient fingerprint ({fingerprint}) matches {who}", { fingerprint, who })}
+            <span className="text-[12px] text-[#4a505c]">{tr("I confirm the recipient fingerprint ({fingerprint}) matches {who}", { fingerprint, who })}
             </span>
           </label>
         </div>

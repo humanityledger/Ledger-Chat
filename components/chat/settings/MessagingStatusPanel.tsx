@@ -64,17 +64,17 @@ export function MessagingStatusPanel({ onClose }: { onClose: () => void }) {
   return (
     <div className="px-6 pb-6" data-testid="messaging-status">
       <h3 className="text-[20px] font-semibold text-[#15171c] mb-1">{t('Messaging status')}</h3>
-      <p className="text-[13px] text-[#727a88] leading-snug mb-4">{t('Checks on this device whether messages can go out, come in and reach your other devices. Nothing is sent to our server.')}</p>
+      <p className="text-[13px] text-[#5b606b] leading-snug mb-4">{t('Checks on this device whether messages can go out, come in and reach your other devices. Nothing is sent to our server.')}</p>
 
       {report && (
         <div className="rounded-2xl border border-[#e4e7ec] bg-[#f7f8fa] px-4 py-3 mb-4">
-          <p className="text-[12px] uppercase tracking-wide text-[#727a88]">{t('Messaging account code')}</p>
+          <p className="text-[12px] uppercase tracking-wide text-[#5b606b]">{t('Messaging account code')}</p>
           <p className="text-[24px] font-semibold tabular-nums tracking-[0.12em] text-[#15171c]" data-testid="account-code">{report.accountCode ?? '—'}</p>
-          <p className="text-[12.5px] text-[#727a88] leading-snug">{t('Open this screen on your phone and on your computer: the code must be the same. If it is different, each device is signed in with a different wallet and nothing can sync between them.')}</p>
+          <p className="text-[12.5px] text-[#5b606b] leading-snug">{t('Open this screen on your phone and on your computer: the code must be the same. If it is different, each device is signed in with a different wallet and nothing can sync between them.')}</p>
         </div>
       )}
 
-      {busy && !report && <p className="text-[14px] text-[#727a88]" role="status">{t('Checking…')}</p>}
+      {busy && !report && <p className="text-[14px] text-[#5b606b]" role="status">{t('Checking…')}</p>}
 
       {report && (
         <ul className="flex flex-col gap-2.5 mb-5" aria-live="polite">

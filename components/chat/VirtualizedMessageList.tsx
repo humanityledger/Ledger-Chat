@@ -273,7 +273,7 @@ export const VirtualizedMessageList: React.FC<VirtualizedMessageListProps> = ({
 
       {/* Sending micro-status inside the scroll flow */}
       {isSending && (
-        <div className="flex self-end items-center gap-1.5 mt-1 mr-2 text-[12px] text-[#727a88]" role="status">
+        <div className="flex self-end items-center gap-1.5 mt-1 mr-2 text-[12px] text-[#5b606b]" role="status">
           <span className="w-1.5 h-1.5 rounded-full bg-[#727a88]" aria-hidden="true" />
           <span>{tr("Sending")}</span>
         </div>

@@ -29,7 +29,7 @@ export type ExpressionTab = 'emoji' | 'sticker' | 'gif';
 interface Gif { id: string; url: string; preview: string; width: number; height: number; title: string }
 
 function Spinner() {
-  return <div className="flex-1 flex items-center justify-center py-10"><Loader2 size={20} className="animate-spin text-[#a3a9b4]" /></div>;
+  return <div className="flex-1 flex items-center justify-center py-10"><Loader2 size={20} className="animate-spin text-[#5b606b]" /></div>;
 }
 
 export function ExpressionPicker({
@@ -375,7 +375,7 @@ function StickerTab({ onSend }: { onSend: (c: string) => void }) {
             <span className="w-2 h-2 rounded-full" style={{ backgroundColor: pack.accent }} aria-hidden="true" />
             {pack.name}
           </p>
-          <p className="text-[12px] text-[#727a88] leading-snug mt-0.5">{tr(pack.description)}</p>
+          <p className="text-[12px] text-[#5b606b] leading-snug mt-0.5">{tr(pack.description)}</p>
         </div>
         <div className="grid grid-cols-4 gap-3">
           {pack.stickers.map((s) => (
@@ -443,13 +443,13 @@ function GifTab({ onSend }: { onSend: (c: string) => void }) {
     <>
       <div className="px-3.5 pb-3 shrink-0">
         <div className="relative">
-          <Search size={16} strokeWidth={1.9} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#a3a9b4]" aria-hidden="true" />
+          <Search size={16} strokeWidth={1.9} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5b606b]" aria-hidden="true" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={tr("Search GIPHY")}
             aria-label={tr("Search GIFs")}
-            className="icon-btn w-full h-10 rounded-full lg-recessed pl-10 pr-4 text-[15px] text-[#15171c] outline-none placeholder:text-[#a3a9b4] focus:bg-white focus:ring-2 focus:ring-[#15171c]/10"
+            className="icon-btn w-full h-10 rounded-full lg-recessed pl-10 pr-4 text-[15px] text-[#15171c] outline-none placeholder:text-[#5b606b] focus:bg-white focus:ring-2 focus:ring-[#15171c]/10"
           />
         </div>
       </div>
@@ -460,14 +460,14 @@ function GifTab({ onSend }: { onSend: (c: string) => void }) {
           if ((state === 'ready' || (state === 'error' && items.length > 0)) && el.scrollTop + el.clientHeight > el.scrollHeight - 200) { setState('loading'); load(q, next); }
         }}
       >
-        {state === 'off' && <p className="text-center text-[13.5px] text-[#727a88] py-10 px-6">{tr("GIFs are not switched on for this server yet.")}</p>}
+        {state === 'off' && <p className="text-center text-[13.5px] text-[#5b606b] py-10 px-6">{tr("GIFs are not switched on for this server yet.")}</p>}
         {state === 'error' && items.length === 0 && (
           <div className="flex flex-col items-center gap-3 py-10">
-            <p className="text-center text-[13.5px] text-[#727a88]">{tr("GIFs could not be loaded.")}</p>
+            <p className="text-center text-[13.5px] text-[#5b606b]">{tr("GIFs could not be loaded.")}</p>
             <button type="button" onClick={() => load(q, 0)} className="icon-btn lg-pill h-9 px-4 rounded-full text-[13.5px] font-medium text-[#15171c]">{tr("Try again")}</button>
           </div>
         )}
-        {state === 'empty' && <p className="text-center text-[13.5px] text-[#727a88] py-10">{tr("No GIFs for “{q}”.", { q })}</p>}
+        {state === 'empty' && <p className="text-center text-[13.5px] text-[#5b606b] py-10">{tr("No GIFs for “{q}”.", { q })}</p>}
         {items.length > 0 && (
           <div className="grid grid-cols-2 gap-2.5 items-start">
             {cols.map((col, ci) => (
@@ -491,7 +491,7 @@ function GifTab({ onSend }: { onSend: (c: string) => void }) {
         )}
         {state === 'loading' && <Spinner />}
       </div>
-      <div className="icon-btn pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-3 h-6 rounded-full lg-smoke text-white text-[10.5px] font-semibold tracking-[0.06em] flex items-center">
+      <div className="icon-btn pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-3 h-6 rounded-full lg-smoke text-white text-[12px] font-semibold tracking-[0.06em] flex items-center">
         {tr("POWERED BY GIPHY")}
       </div>
     </>

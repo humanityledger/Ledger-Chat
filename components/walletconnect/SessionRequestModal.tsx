@@ -124,7 +124,7 @@ export function SessionRequestModal() {
                         <h2 className="text-sm font-black font-aztec-mono uppercase tracking-widest text-black">
                             {isTx ? 'Transaction Request' : 'Signature Request'}
                         </h2>
-                        <p className="text-[10px] text-black/50 font-mono tracking-widest mt-0.5 uppercase">
+                        <p className="text-[12px] text-black/50 font-mono tracking-widest mt-0.5 uppercase">
                             Chain: {chainId}
                         </p>
                     </div>
@@ -133,22 +133,22 @@ export function SessionRequestModal() {
                 <div className="p-6 space-y-5">
                     {/* Method badge */}
                     <div className="flex flex-col gap-2">
-                        <span className="text-[10px] font-black uppercase text-black/40 tracking-widest">Requested Method</span>
-                        <div className="flex items-center gap-2 px-3 py-2 bg-emerald-500/10 text-emerald-700 rounded-lg border border-emerald-500/20 font-mono text-[11px] font-bold uppercase tracking-widest">
+                        <span className="text-[12px] font-black uppercase text-black/40 tracking-widest">Requested Method</span>
+                        <div className="flex items-center gap-2 px-3 py-2 bg-emerald-500/10 text-emerald-700 rounded-lg border border-emerald-500/20 font-mono text-[12px] font-bold uppercase tracking-widest">
                             <Code size={14} /> {methodRequest.method}
                         </div>
                     </div>
 
                     {/* Payload preview */}
                     <div className="flex flex-col gap-2">
-                        <span className="text-[10px] font-black uppercase text-black/40 tracking-widest">Payload</span>
-                        <pre className="p-4 bg-white text-[#FFFFFF] rounded-xl font-mono text-[10px] break-all max-h-[160px] overflow-y-auto border border-black/20 shadow-inner whitespace-pre-wrap">
+                        <span className="text-[12px] font-black uppercase text-black/40 tracking-widest">Payload</span>
+                        <pre className="p-4 bg-white text-[#FFFFFF] rounded-xl font-mono text-[12px] break-all max-h-[160px] overflow-y-auto border border-black/20 shadow-inner whitespace-pre-wrap">
                             {JSON.stringify(methodRequest.params, null, 2)}
                         </pre>
                     </div>
 
                     {!privateKey && isSign && (
-                        <div className="text-[10px] font-black text-red-500 uppercase tracking-widest border border-red-200 bg-red-50 rounded-xl px-4 py-3">
+                        <div className="text-[12px] font-black text-red-500 uppercase tracking-widest border border-red-200 bg-red-50 rounded-xl px-4 py-3">
                              System key not unlocked  unlock your wallet to sign.
                         </div>
                     )}
@@ -159,14 +159,14 @@ export function SessionRequestModal() {
                     <button
                         onClick={handleReject}
                         disabled={isProcessing}
-                        className="flex-1 py-3.5 rounded-xl font-aztec-mono text-[11px] font-black uppercase tracking-widest bg-white border border-black/10 text-black hover:bg-black/5 transition-all"
+                        className="flex-1 py-3.5 rounded-xl font-aztec-mono text-[12px] font-black uppercase tracking-widest bg-white border border-black/10 text-black hover:bg-black/5 transition-all"
                     >
                         Decline
                     </button>
                     <button
                         onClick={handleApprove}
                         disabled={isProcessing || (!privateKey && isSign)}
-                        className="flex-1 py-3.5 flex items-center justify-center gap-2 rounded-xl font-aztec-mono text-[11px] font-black uppercase tracking-widest bg-black text-white hover:bg-black/80 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="flex-1 py-3.5 flex items-center justify-center gap-2 rounded-xl font-aztec-mono text-[12px] font-black uppercase tracking-widest bg-black text-white hover:bg-black/80 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                         {isProcessing ? 'Signing...' : <><Shield size={14} /> Sign & Respond</>}
                     </button>

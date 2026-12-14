@@ -60,16 +60,16 @@ export function SessionProposalModal() {
                         )}
                     </div>
                     <h2 className="text-xl font-black font-aztec-mono uppercase tracking-widest text-black">{proposer.metadata.name}</h2>
-                    <p className="text-[10px] text-black/50 font-mono tracking-widest mt-1 uppercase truncate px-4">{proposer.metadata.url}</p>
+                    <p className="text-[12px] text-black/50 font-mono tracking-widest mt-1 uppercase truncate px-4">{proposer.metadata.url}</p>
                 </div>
 
                 <div className="p-6 space-y-6">
                     <div className="space-y-3">
                         <div className="flex items-center gap-2">
                             <ShieldAlert size={14} className="text-amber-500" />
-                            <span className="text-[10px] font-black uppercase text-black/60 tracking-widest">Requested Permissions</span>
+                            <span className="text-[12px] font-black uppercase text-black/60 tracking-widest">Requested Permissions</span>
                         </div>
-                        <ul className="space-y-2 text-[11px] font-mono text-black/80 bg-amber-500/5 p-4 rounded-xl border border-amber-500/20">
+                        <ul className="space-y-2 text-[12px] font-mono text-black/80 bg-amber-500/5 p-4 rounded-xl border border-amber-500/20">
                             <li className="flex items-center gap-2"><Check size={12} className="text-emerald-500"/> View Wallet Balance & Activity</li>
                             <li className="flex items-center gap-2"><Check size={12} className="text-emerald-500"/> Send Request for Transactions</li>
                             <li className="flex items-center gap-2"><Check size={12} className="text-emerald-500"/> Request Cryptographic Signatures</li>
@@ -77,15 +77,15 @@ export function SessionProposalModal() {
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-black/60 tracking-widest">Connect with System Identity</label>
+                        <label className="text-[12px] font-black uppercase text-black/60 tracking-widest">Connect with System Identity</label>
                         <div className="p-3 border border-black/10 rounded-xl bg-black/5 flex items-center justify-between">
                             {address ? (
                                 <div className="flex flex-col">
-                                    <span className="text-[11px] font-black font-mono text-black">{address.slice(0, 10)}...{address.slice(-8)}</span>
+                                    <span className="text-[12px] font-black font-mono text-black">{address.slice(0, 10)}...{address.slice(-8)}</span>
                                     <span className="text-[9px] font-mono text-emerald-600 uppercase tracking-widest">Ready to Connect</span>
                                 </div>
                             ) : (
-                                <div className="flex items-center gap-2 text-red-500 font-mono text-[11px] uppercase tracking-widest font-black">
+                                <div className="flex items-center gap-2 text-red-500 font-mono text-[12px] uppercase tracking-widest font-black">
                                     <AlertTriangle size={14} /> Identity Locked
                                 </div>
                             )}
@@ -97,14 +97,14 @@ export function SessionProposalModal() {
                     <button 
                         onClick={handleReject}
                         disabled={isProcessing}
-                        className="flex-1 py-3.5 rounded-xl font-aztec-mono text-[11px] font-black uppercase tracking-widest bg-white border border-black/10 text-black hover:bg-black/5 transition-all"
+                        className="flex-1 py-3.5 rounded-xl font-aztec-mono text-[12px] font-black uppercase tracking-widest bg-white border border-black/10 text-black hover:bg-black/5 transition-all"
                     >
                         Decline
                     </button>
                     <button 
                         onClick={handleApprove}
                         disabled={isProcessing || !address}
-                        className="flex-1 py-3.5 rounded-xl font-aztec-mono text-[11px] font-black uppercase tracking-widest bg-black text-white hover:bg-black/80 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex-1 py-3.5 rounded-xl font-aztec-mono text-[12px] font-black uppercase tracking-widest bg-black text-white hover:bg-black/80 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {isProcessing ? 'Connecting...' : 'Approve'}
                     </button>

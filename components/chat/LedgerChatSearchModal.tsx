@@ -170,7 +170,7 @@ export function LedgerChatSearchModal({
               >
                 {/* Sender avatar */}
                 <div
-                  className="w-9 h-9 flex items-center justify-center text-[11px] font-black text-white shrink-0 mt-0.5"
+                  className="w-9 h-9 flex items-center justify-center text-[12px] font-black text-white shrink-0 mt-0.5"
                   style={{ borderRadius: AVATAR_RADIUS, background: isSelf ? '#2754d6' : `hsl(${parseInt(msg.senderInboxId.slice(0, 6) || '0', 16) % 360},65%,45%)` }}
                 >
                   {isSelf ? 'Me' : msg.senderInboxId.slice(0, 2).toUpperCase()}
@@ -181,7 +181,7 @@ export function LedgerChatSearchModal({
                     <span className="text-[13px] font-black text-black">
                       {isSelf ? 'You' : getDisplayName(msg.senderInboxId)}
                     </span>
-                    <span className="text-[11px] text-black/40 font-mono shrink-0">
+                    <span className="text-[12px] text-black/40 font-mono shrink-0">
                       {formatTime(msg.sentAtNs)}
                     </span>
                   </div>

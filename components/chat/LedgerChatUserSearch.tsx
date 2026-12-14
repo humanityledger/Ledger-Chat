@@ -238,7 +238,7 @@ export function LedgerChatUserSearch({ myAddress, onClose, onAddContact }: Ledge
                 exit={{ opacity: 0 }}
                 className="h-full flex flex-col items-center justify-center gap-3 p-8 text-center"
               >
-                <UserX size={28} strokeWidth={1.75} className="text-[#a3a9b4]" aria-hidden="true" />
+                <UserX size={28} strokeWidth={1.75} className="text-[#5b606b]" aria-hidden="true" />
                 <p className="text-[14px] font-medium text-black/50">{t("No users found for \"{0}\"", { 0: <strong>{query}</strong> })}</p>
                 <p className="text-[12px] text-black/30">{t("Try searching by wallet address (0x...) or exact username.")}</p>
               </motion.div>
@@ -272,7 +272,7 @@ export function LedgerChatUserSearch({ myAddress, onClose, onAddContact }: Ledge
                             {user.username ? (
                               <span className="text-[12.5px] text-[#5b606b] truncate">@{user.username}{user.exact ? t(" · exact match") : ''}</span>
                             ) : (
-                              <span className="text-[12.5px] text-[#8a8f98] tabular-nums">{user.address.slice(0, 6)}…{user.address.slice(-4)}</span>
+                              <span className="text-[12.5px] text-[#5b606b] tabular-nums">{user.address.slice(0, 6)}…{user.address.slice(-4)}</span>
                             )}
                             {user.country && user.country !== 'Unknown' && (
                               <span className="flex items-center gap-0.5 text-[12.5px] text-black/40">

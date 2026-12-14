@@ -294,7 +294,7 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
               <div className="group relative max-w-[86%] sm:max-w-[72%]">
                 <div className="lg-bubble-out rounded-[20px] rounded-br-[6px] px-3.5 py-2.5">
                   {(n.pinned || n.starred) && (
-                    <p className="mb-1 flex items-center gap-1.5 text-[11.5px] font-semibold text-[#5b606b]">
+                    <p className="mb-1 flex items-center gap-1.5 text-[12px] font-semibold text-[#5b606b]">
                       {n.pinned && <><Pin size={12} /> {tr('Pinned')}</>}
                       {n.starred && <><Star size={12} className="fill-current" /> {tr('Starred')}</>}
                     </p>
@@ -322,7 +322,7 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
                         : <React.Fragment key={i}>{part.text}</React.Fragment>)}
                     </p>
                   )}
-                  <p className="mt-1 text-right text-[11px] tabular-nums text-[#5b606b]">{fmtTime(n.createdAt)}</p>
+                  <p className="mt-1 text-right text-[12px] tabular-nums text-[#5b606b]">{fmtTime(n.createdAt)}</p>
                 </div>
                 <div className="lg-pill mt-1 ml-auto w-max flex items-center gap-0.5 rounded-full p-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                   <button type="button" onClick={() => void patch(n, { pinned: !n.pinned })} aria-label={n.pinned ? tr('Unpin') : tr('Pin')} className="w-8 h-8 rounded-full flex items-center justify-center text-[#4a505c] hover:bg-black/[0.06]"><Pin size={14} /></button>

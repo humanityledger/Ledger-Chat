@@ -60,7 +60,7 @@ function amountText(units: bigint, token: string, symbol: string) {
 
 function Label({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <span className="flex items-center gap-2 text-[13px] text-[#727a88]">
+    <span className="flex items-center gap-2 text-[13px] text-[#5b606b]">
       <span className="icon-btn w-6 h-6 rounded-full lg-tile text-[#15171c] flex items-center justify-center" aria-hidden="true">{icon}</span>
       {children}
     </span>
@@ -242,7 +242,7 @@ function InviteCard({ raw, isMe, dmPeerInboxId, senderInboxId, selfInboxId }: Ag
   const once = useRef(singleFlight()).current; // 4.19: one accept or settlement action at a time per card
 
   if (!summary) {
-    return <div className={`${CARD} p-4 max-w-[300px] text-[13.5px] text-[#727a88]`}>{tr("This agreement message is not valid and was ignored.")}</div>;
+    return <div className={`${CARD} p-4 max-w-[300px] text-[13.5px] text-[#5b606b]`}>{tr("This agreement message is not valid and was ignored.")}</div>;
   }
 
   const isEscrow = summary.kind === 'escrow';
@@ -357,7 +357,7 @@ function InviteCard({ raw, isMe, dmPeerInboxId, senderInboxId, selfInboxId }: Ag
       </Label>
       <p className="text-[22px] font-semibold tracking-[-0.02em] tabular-nums text-[#15171c] mt-2.5">{amount}</p>
       {!isEscrow && summary.rate !== undefined && decimalsOf(summary.token) !== null && (
-        <p className="text-[13px] text-[#727a88] mt-0.5">
+        <p className="text-[13px] text-[#5b606b] mt-0.5">
           {tr("{formatUnits} {tokenSymbol} per second", { formatUnits: formatUnits(summary.rate, decimalsOf(summary.token)!), tokenSymbol: summary.tokenSymbol })}</p>
       )}
       <p className="text-[13.5px] text-[#4a505c] mt-2 leading-snug">{line}</p>
@@ -393,7 +393,7 @@ function InviteCard({ raw, isMe, dmPeerInboxId, senderInboxId, selfInboxId }: Ag
       {actions && !busy && <div className="mt-3 flex gap-2">{actions}</div>}
       {/* Claim, refund, withdraw and cancel prove on this device; accepting does not. */}
       {actions && !busy && (accepted || role === 'sender') && <div className="mt-2"><ProvingMemoryNote /></div>}
-      <p className="mt-3 text-[11.5px] text-[#9aa0ab]">
+      <p className="mt-3 text-[12px] text-[#9aa0ab]">
         {tr("{value} · contract{value2}{short}", { value: AZTEC_WALLET_CONFIG.network === 'mainnet' ? tr("{networkLabel} · real funds, not audited", { networkLabel: networkLabel() }) : tr("Aztec test network · test tokens with no value"), value2: ' ', short: short(summary.instanceAddress) })}
       </p>
     </div>

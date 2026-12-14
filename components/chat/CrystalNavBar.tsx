@@ -62,7 +62,7 @@ const TABS: { id: NavTab; label: string; Icon: (p: IconP) => React.ReactElement 
 ];
 
 const Badge = ({ n }: { n: number }) => (
-  <span className="lg-badge absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full text-white text-[10.5px] font-semibold tabular-nums flex items-center justify-center leading-none">
+  <span className="lg-badge absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full text-white text-[12px] font-semibold tabular-nums flex items-center justify-center leading-none">
     {n > 99 ? '99+' : n}
   </span>
 );
