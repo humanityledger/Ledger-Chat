@@ -26,11 +26,16 @@ interface BurnTimerSheetProps {
   currentTimer: number | null;
   onSelect: (seconds: number | null) => void;
   onClose: () => void;
+  /**
+   * Design 115: in a group the timer applies to the messages you send there (the setting is yours,
+   * not the group's), and the sheet says so.
+   */
+  isGroup?: boolean;
 }
 
 const key = (v: number | null) => (v === null ? 'off' : String(v));
 
-export function BurnTimerSheet({ isOpen, currentTimer, onSelect, onClose }: BurnTimerSheetProps) {
+export function BurnTimerSheet({ isOpen, currentTimer, onSelect, onClose, isGroup = false }: BurnTimerSheetProps) {
   const t = useT();
   const [picked, setPicked] = useState<string>(key(currentTimer));
   useEffect(() => { if (isOpen) setPicked(key(currentTimer)); }, [isOpen, currentTimer]);
@@ -46,7 +51,7 @@ export function BurnTimerSheet({ isOpen, currentTimer, onSelect, onClose }: Burn
       open={isOpen}
       onClose={onClose}
       title={t("Disappearing messages")}
-      subtitle={t("Messages auto-delete after being read")}
+      subtitle={isGroup ? t("Your new messages in this group") : t("Messages auto-delete after being read")}
       footer={<PrimaryButton onClick={save} className="w-full">{t("Save")}</PrimaryButton>}
     >
       <div className="px-5 pb-4 flex flex-col gap-3" data-testid="burn-timer-sheet">
