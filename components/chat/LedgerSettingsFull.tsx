@@ -31,6 +31,7 @@ import { useAccount, useBalance, useDisconnect, useSignMessage } from 'wagmi';
 import { toast } from 'sonner';
 import { useLedgerSettings } from '@/lib/hooks/useLedgerSettings';
 import { usePushNotifications } from '@/lib/push/usePushNotifications';
+import { PUSH_DEVICE_COPY, isAppleMobile, needsHomeScreenForPush, pushDeviceState } from '@/lib/push/pushStatus';
 import { completeSessionHandshake } from '@/lib/scan/sessionHandshake';
 
 import { ZkPrivacyScore } from '@/components/zk/ZkPrivacyScore';
@@ -1109,61 +1110,86 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
           {/* ════════════════════════════════════════════════════════════════════
               NOTIFICATIONS TAB
           ════════════════════════════════════════════════════════════════════ */}
-          {activeTab === 'notifications' && (
+          {activeTab === 'notifications' && (() => {
+            // Design 208 (14 Dec 2026): this device's state as an icon and a word with its one action,
+            // what the alert shows, then the switches. Not integrated (none exists): a test alert, the
+            // time of the last alert, "only the name", quiet hours and exceptions per chat (217).
+            const permission = typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : null;
+            const state = pushDeviceState({ pushSupported: push.isSupported, subscribed: push.isSubscribed, permission });
+            const copy = PUSH_DEVICE_COPY[state];
+            const StateIcon = copy.tone === 'ok' ? Check : copy.tone === 'danger' ? Ban : BellOff;
+            const standalone = typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
+            const homeScreen = needsHomeScreenForPush(state, isAppleMobile(navigator.userAgent, navigator.maxTouchPoints || 0), !!standalone);
+            const showText = !hidesNotificationContent(settings);
+            const act = async () => {
+              if (copy.action === 'unsubscribe') { await push.unsubscribe(); return; }
+              if (copy.action === 'allow') { await requestNotificationPermission(); return; }
+              if (copy.action === 'subscribe') {
+                const ok = await push.subscribe();
+                if (ok) toast.success(tr("Notifications enabled"));
+                else toast.error(tr("Could not enable notifications"));
+              }
+            };
+            return (
             <>
-              {/* Permission banner */}
-              {typeof window !== 'undefined' && 'Notification' in window && Notification.permission !== 'granted' && (
-                <div className="bg-amber-50 border border-amber-200 rounded-[14px] p-4 mb-5 flex items-start gap-3">
-                  <AlertTriangle size={17} className="text-amber-600 shrink-0 mt-0.5" />
-                  <div className="flex-1">
-                    <p className="text-[14px] font-semibold text-amber-900">{tr("Notifications disabled")}</p>
-                    <p className="text-[12px] text-amber-700 mt-0.5">{tr("Enable to never miss a message.")}</p>
+              <div className="ld-card ld-card--pad mb-5" data-testid="push-device">
+                <div className="flex items-center gap-3">
+                  <div className="flex-1 min-w-0">
+                    <p className="ld-body" style={{ fontWeight: 600 }}>{tr("This device")}</p>
+                    <span className={`ld-status ld-status--${copy.tone}`} role="status">
+                      <StateIcon size={16} strokeWidth={2.2} aria-hidden="true" />{tr(copy.word)}
+                    </span>
                   </div>
-                  <button type="button" onClick={requestNotificationPermission} className="bg-amber-600 text-white text-[12px] font-semibold px-3 py-1.5 rounded-xl shrink-0">
-                    {tr("Enable")}
-                  </button>
+                  {copy.action && copy.actionLabel && (
+                    <button
+                      type="button"
+                      onClick={() => void act()}
+                      disabled={push.isLoading}
+                      className="ld-btn ld-btn--secondary ld-btn--compact"
+                      style={{ minHeight: 44 }}
+                    >
+                      {push.isLoading ? tr("Enabling") : tr(copy.actionLabel)}
+                    </button>
+                  )}
                 </div>
-              )}
+                <p className="ld-meta mt-2">{tr(copy.text)}</p>
+                {homeScreen && <p className="ld-small mt-1">{tr("On iPhone and iPad, alerts arrive with Ledger Chat closed only after you add it to the Home Screen.")}</p>}
+              </div>
 
-              <Group title={tr("Push notifications")}>
-                <div className="px-4 py-3 flex items-center justify-between">
-                  <div>
-                    <p className="text-[15px] font-semibold text-[#15171c]">{tr("Background notifications")}</p>
-                    <p className="text-[12px] text-[#5b606b] mt-0.5">
-                      {!push.isSupported
-                        ? tr("Not supported in this browser")
-                        : push.permission === 'denied'
-                        ? tr("Blocked in your browser. Allow them in the site settings.")
-                        : tr("Get notified even when the app is closed")}
-                    </p>
-                  </div>
-                  {push.isSupported && push.permission !== 'denied' && (
-                    push.isSubscribed ? (
-                      <div className="flex items-center gap-2">
-                        <span className="text-[13px] text-[#15171c] font-semibold">{tr("On")}</span>
-                        <button onClick={push.unsubscribe} className="text-[12px] text-[#5b606b] underline">{tr("Off")}</button>
-                      </div>
-                    ) : (
+              <Group
+                title={tr("What the alert shows")}
+                footer={showText
+                  ? tr("With Ledger Chat closed, the text passes through our server and your browser's push service to reach this device.")
+                  : tr("The alert says only “New message”: not who wrote it or what.")}
+              >
+                <div role="radiogroup" aria-label={tr("What the alert shows")} data-testid="alert-preview">
+                  {([
+                    { id: 'text', label: tr("The text of the message"), sample: tr("Are we still on for Thursday?") },
+                    { id: 'none', label: tr("Only “New message”"), sample: tr("New message") },
+                  ] as const).map(o => {
+                    const on = (o.id === 'text') === showText;
+                    return (
                       <button
-                        onClick={async () => {
-                          const ok = await push.subscribe();
-                          if (ok) toast.success(tr("Notifications enabled"));
-                          else toast.error(tr("Could not enable notifications"));
-                        }}
-                        disabled={push.isLoading}
-                        className="px-4 py-2 bg-[#15171c] lg-ink hover:bg-black text-white text-[13px] font-semibold rounded-xl disabled:opacity-50 transition-colors"
+                        key={o.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => { if (!on) updateSetting('hide_notification_content', o.id !== 'text'); }}
+                        className="ld-row w-full text-left"
+                        style={{ paddingLeft: 0, paddingRight: 0 }}
                       >
-                        {push.isLoading ? tr("Enabling") : tr("Enable")}
+                        <span className="ld-radio" data-checked={on ? 'true' : 'false'} aria-hidden="true" />
+                        <span className="ld-row__text">
+                          <span className="ld-body block" style={{ fontWeight: on ? 600 : 500 }}>{o.label}</span>
+                          <span className="ld-small block">{o.sample}</span>
+                        </span>
                       </button>
-                    )
-                  )}
-                  {push.permission === 'denied' && (
-                    <span className="text-[12px] text-[#d93036] font-semibold">{tr("Blocked")}</span>
-                  )}
+                    );
+                  })}
                 </div>
               </Group>
 
-              <Group title={tr("Messages")}>
+              <Group title={tr("More settings")}>
                 <Row
                   icon={<MessageSquare size={18} />}
                   label={tr("Message notifications")}
@@ -1171,9 +1197,13 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   toggle={settings.notifications_private !== false}
                   onToggle={v => updateSetting('notifications_private', v)}
                 />
-              </Group>
-
-              <Group title={tr("Sounds and vibration")}>
+                <Row
+                  icon={<Moon size={18} />}
+                  label={tr("Do not disturb")}
+                  sublabel={tr("No message alerts or banners. Calls still ring.")}
+                  toggle={!!settings.do_not_disturb}
+                  onToggle={v => updateSetting('do_not_disturb', v)}
+                />
                 <Row
                   icon={<Volume2 size={18} />}
                   label={tr("Message sound")}
@@ -1187,25 +1217,9 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   onToggle={v => updateSetting('haptics_intensity', v ? 2 : 0)}
                 />
               </Group>
-
-              <Group title={tr("Display")}>
-                <Row
-                  icon={<Eye size={18} />}
-                  label={tr("Show preview in notifications")}
-                  sublabel={tr("Off by default: alerts say only “New message”, not the text or who sent it")}
-                  toggle={settings.notifications_private !== false && !hidesNotificationContent(settings as any)}
-                  onToggle={v => updateSetting('hide_notification_content' as any, !v)}
-                />
-                <Row
-                  icon={<Moon size={18} />}
-                  label={tr("Do not disturb")}
-                  sublabel={tr("No message alerts or banners. Calls still ring.")}
-                  toggle={!!(settings as any).do_not_disturb}
-                  onToggle={v => updateSetting('do_not_disturb' as any, v)}
-                />
-              </Group>
             </>
-          )}
+            );
+          })()}
 
           {/* ════════════════════════════════════════════════════════════════════
               SECURITY TAB
@@ -1489,7 +1503,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
 
               <Group title={tr("Manage")} footer={tr("Clearing cache removes temporary data only. Your conversations are stored via XMTP and are safe.")}>
                 <Row icon={<RefreshCw size={18} />} label={tr("Clear cache")} sublabel={tr("Remove temporary files")} onTap={() => setModal('clearCache')} />
-                <Row icon={<HardDrive size={18} />} label={tr("Manage media")} sublabel={tr("Photos, videos, and files")} onTap={() => setModal('manage_media')} />
+                <Row icon={<HardDrive size={18} />} label={tr("Manage media")} sublabel={tr("Cached photos and previews")} onTap={() => setModal('manage_media')} />
               </Group>
 
               <Group>
@@ -1816,18 +1830,48 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               {modal === 'history_backup' && <HistoryBackupSheet account={myAddress || address} onClose={() => setModal(null)} />}
               {modal === 'aztec_node' && <NodeChoiceSheet onClose={() => setModal(null)} />}
               {modal === 'payments_settings' && <PaymentsSettingsSheet onClose={() => setModal(null)} />}
-              {modal === 'clearCache' && (
-                <div className="px-6 pb-6">
-                  <h3 className="text-[20px] font-semibold text-[#15171c] mb-2">{tr("Clear cache")}</h3>
-                  <p className="text-[14px] text-[#5b606b] mb-6 leading-relaxed">{tr("Removes the offline app files, the prover parameters (downloaded again on your next private payment), cached images and the local copy of messages (they come back from your encrypted inbox). Your message database, private wallet, contacts and settings are kept.")}</p>
-                  <button type="button" onClick={purgeCache} className="w-full py-4 bg-[#e5484d] rounded-2xl text-white font-semibold text-[16px]">
-                    {tr("Clear Cache")}
-                  </button>
-                  <button type="button" onClick={() => setModal(null)} className="w-full py-3 mt-2 text-[#5b606b] font-semibold text-[16px]">
-                    {tr("Cancel")}
-                  </button>
-                </div>
-              )}
+              {modal === 'clearCache' && (() => {
+                // Design 215 (14 Dec 2026): what goes and what stays, then one action. The board lists
+                // space per chat; the app does not measure files per chat, so it lists what this button
+                // really removes (purgeCache above), with sizes only where the browser reports them.
+                const d = storageUsage?.details;
+                const total = storageUsage?.originBytes != null ? formatBytes(storageUsage.originBytes) : null;
+                const offline = d ? formatBytes(d.caches + d.serviceWorker) : null;
+                const media = storageUsage ? formatBytes(storageUsage.mediaBytes) : null;
+                const removed: { label: string; hint: string; size: { value: string; unit: string } | null }[] = [
+                  { label: tr("Offline app files"), hint: tr("The app downloads them again on your next visit."), size: offline },
+                  { label: tr("Prover parameters"), hint: tr("Downloaded again on your next private payment."), size: null },
+                  { label: tr("Cached photos and previews"), hint: tr("Copies kept in this browser."), size: media },
+                  { label: tr("Local copy of messages"), hint: tr("They come back from your encrypted inbox."), size: null },
+                ];
+                return (
+                  <div className="px-5 pb-5 flex flex-col gap-3" data-testid="free-space">
+                    <div>
+                      <h3 className="ld-title">{tr("Clear cache")}</h3>
+                      {total && <p className="ld-meta mt-1 tabular-nums">{tr("{value} {unit} on this device", { value: total.value, unit: tr(total.unit) })}</p>}
+                    </div>
+                    <p className="ld-label">{tr("What is removed")}</p>
+                    <ul className="ld-card list-none m-0 p-0">
+                      {removed.map(r => (
+                        <li key={r.label} className="ld-row" style={{ alignItems: 'flex-start' }}>
+                          <span className="ld-row__text">
+                            <span className="ld-body block" style={{ fontWeight: 500 }}>{r.label}</span>
+                            <span className="ld-small block">{r.hint}</span>
+                          </span>
+                          {r.size && <span className="ld-meta tabular-nums shrink-0">{r.size.value} {tr(r.size.unit)}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="ld-note"><span style={{ flex: 'none', marginTop: 2 }}><Check size={16} aria-hidden="true" /></span><span>{tr("Your message database, private wallet, contacts and settings are kept. Ledger Chat reloads when it finishes.")}</span></div>
+                    <button type="button" onClick={purgeCache} className="ld-btn ld-btn--secondary ld-btn--danger w-full" style={{ height: 48 }}>
+                      <RefreshCw size={16} aria-hidden="true" />{tr("Clear cache")}
+                    </button>
+                    <button type="button" onClick={() => setModal(null)} className="ld-btn ld-btn--text w-full">
+                      {tr("Cancel")}
+                    </button>
+                  </div>
+                );
+              })()}
 
               {/* ── Delete account (design 020): the server first, then this device ── */}
               {modal === 'deleteAccount' && (
@@ -1876,22 +1920,38 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
 
               {/* ── Manage Media ── */}
               {modal === 'manage_media' && (() => {
-                const totalBytes = storageUsage?.mediaBytes ?? 0; const mediaCount = storageUsage?.mediaCount ?? 0;
-                const mb = (totalBytes / (1024 * 1024)).toFixed(2);
+                // Design 215 (14 Dec 2026): the size on this device, one row per kind with its own action,
+                // and what stays. Only photos and previews cached as data in this browser are measured
+                // here (lib/storage/usage.ts), so that is the one row; there is no split per chat.
+                const media = formatBytes(storageUsage?.mediaBytes ?? 0); const mediaCount = storageUsage?.mediaCount ?? 0;
                 return (
-                  <div className="px-6 pb-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-[20px] font-semibold text-[#15171c]">{tr("Manage media")}</h3>
-                      <button type="button" onClick={() => setModal(null)} className="icon-btn w-8 h-8 rounded-full lg-pill flex items-center justify-center"><X size={16} className="text-[#5b606b]" /></button>
+                  <div className="px-5 pb-5 flex flex-col gap-3" data-testid="manage-media">
+                    <div className="flex items-start gap-2">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="ld-title">{tr("Manage media")}</h3>
+                        <p className="ld-meta mt-1 tabular-nums" aria-busy={!storageUsage}>{storageUsage ? tr("{value} {unit} on this device", { value: media.value, unit: tr(media.unit) }) : tr("Checking…")}</p>
+                      </div>
+                      <button type="button" onClick={() => setModal(null)} className="ld-icon-btn" aria-label={tr("Close")}><X size={20} aria-hidden="true" /></button>
                     </div>
-                    <div className="lg-card rounded-2xl p-5 mb-5">
-                      <p className="text-[13px] text-[#5b606b] mb-1">{tr("Cached media storage")}</p>
-                      <p className="text-[28px] font-semibold text-[#15171c]">{mb} <span className="text-[16px] font-medium text-[#5b606b]">{tr("MB")}</span></p>
-                      <p className="text-[12px] text-[#5b606b] mt-1">{(mediaCount === 1 ? tr("1 media item") : tr("{mediaCount} media items", { mediaCount }))}</p>
-                      <div className="mt-3 h-2 bg-[#e4e7ec] rounded-full overflow-hidden"><div className="h-full bg-[#15171c] rounded-full" style={{ width: `${Math.min((parseFloat(mb) / 10) * 100, 100)}%` }} /></div>
+                    <div className="ld-card">
+                      <div className="ld-row">
+                        <span className="ld-row__icon" aria-hidden="true"><HardDrive size={18} /></span>
+                        <span className="ld-row__text">
+                          <span className="ld-body block" style={{ fontWeight: 500 }}>{tr("Cached photos and previews")}</span>
+                          <span className="ld-small block tabular-nums">{mediaCount === 1 ? tr("1 media item") : tr("{mediaCount} media items", { mediaCount })} · {media.value} {tr(media.unit)}</span>
+                        </span>
+                        <button
+                          type="button"
+                          disabled={mediaCount === 0}
+                          onClick={() => { const n = purgeCachedMedia(); toast.success(n === 1 ? tr("Cleared 1 cached item") : tr("Cleared {count} cached items", { count: n })); setStorageTick(t => t + 1); setModal(null); }}
+                          className="ld-btn ld-btn--secondary ld-btn--compact ld-btn--danger"
+                          style={{ minHeight: 44 }}
+                          aria-label={tr("Clear media cache")}
+                        >{tr("Clear")}</button>
+                      </div>
                     </div>
-                    <button type="button" onClick={() => { const n = purgeCachedMedia(); toast.success(n === 1 ? tr("Cleared 1 cached item") : tr("Cleared {count} cached items", { count: n })); setStorageTick(t => t + 1); setModal(null); }} className="w-full py-4 bg-[#e5484d] rounded-2xl text-white font-semibold text-[16px] mb-2">{tr("Clear media cache")}</button>
-                    <button type="button" onClick={() => setModal(null)} className="w-full py-3 text-[#5b606b] font-semibold text-[16px]">{tr("Cancel")}</button>
+                    <div className="ld-note"><span style={{ flex: 'none', marginTop: 2 }}><Info size={16} aria-hidden="true" /></span><span>{tr("Only the copies kept in this browser are removed. Your messages are not touched.")}</span></div>
+                    <button type="button" onClick={() => setModal(null)} className="ld-btn ld-btn--text w-full">{tr("Cancel")}</button>
                   </div>
                 );
               })()}

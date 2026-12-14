@@ -6,6 +6,8 @@
 
 Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se toca su aspecto), **Bloqueado por decisión** (005/006 entrar con wallet, 058 barra inferior: se queda el dock, 104/105 crear grupo desde el chat, 159/181 cifra de latencia).
 
+**14 de diciembre de 2026, ola 24 (Ajustes):** integradas 201 (nombre de usuario), 208 (notificaciones) y 215 (liberar espacio). Corregido de paso: el aviso push llevaba el texto del mensaje a nuestro servidor aunque las vistas previas estuvieran desactivadas. Recuento del mapa: 88 integradas, 155 diseñadas, 1 con base lista, 45 protegidas, 7 bloqueadas, 2 por decisión y 2 función nueva.
+
 **14 de diciembre de 2026, olas 9 a 15 (PR #521 a #528):** integradas 014, 050, 051, 085, 112, 115, 116, 126, 133, 137, 147, 150, 155, 161, 167, 174, 179, 182, 183, 187, 189, 190, 197, 198, 204, 206 y 223. Corregido: 045/046 son función nueva (no hay búsqueda global) y 007/008 necesitan decisión (otra prueba humana).
 
 **14 de diciembre de 2026, ola 8 (primera parte):** 077 y 092 integradas; ver `docs/design/PENDIENTE_2026-12-14.md` § Integradas en la ola 8.
@@ -263,21 +265,21 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 |---|---|---|---|---|---|
 | 199 | Ajustes | Móvil | `Ajustes.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado |
 | 200 | Cuenta y perfil | Móvil | `AjustesCuenta.dc.html` | `components/chat/LedgerChatProfile.tsx` | Diseñado |
-| 201 | Nombre de usuario y enlace | Móvil | `AjustesUsuario.dc.html` | `components/chat/LedgerChatProfile.tsx` | Diseñado |
+| 201 | Nombre de usuario y enlace | Móvil | `AjustesUsuario.dc.html` | `components/chat/profile/ProfileShare.tsx` (`UsernameEditor`) | Integrado |
 | 202 | Seguridad | Móvil | `AjustesSeguridad.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 203 | Almacenamiento y datos | Móvil | `AjustesAlmacenamiento.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado (por tipo de almacenamiento del navegador, no por vídeos o fotos; sin descarga automática ni ahorro de datos en llamadas: no existen) |
 | 204 | Idioma | Móvil | `AjustesIdioma.dc.html` | `components/i18n/LanguagePicker.tsx` | Integrado |
 | 205 | Chats y mensajes temporales | Móvil | `AjustesChats.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado (sin «Guardar fotos en la galería» ni «Exportar un chat»: no existen; el 216 es función nueva) |
 | 206 | Bloqueados | Móvil | `AjustesBloqueados.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado (sin «Bloquear a alguien» desde aquí: se bloquea desde la información del chat) |
 | 207 | Privacidad granular | Móvil | `Privacidad.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 208 | Notificaciones | Móvil | `Notificaciones.dc.html` | `app/settings/notifications` | Diseñado |
+| 208 | Notificaciones | Móvil | `Notificaciones.dc.html` | `components/chat/LedgerSettingsFull.tsx` (Notificaciones; `app/settings/notifications` redirige ahí) | Integrado |
 | 209 | Ledger Relay propio | Móvil | `Relay.dc.html` | `components/chat/settings/NodeChoiceSheet.tsx` | Diseñado |
 | 210 | Ajustes en escritorio | Escritorio | `D210.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 211 | Diagnóstico de mensajería | Móvil | `D211.dc.html` | `components/chat/settings/MessagingStatusPanel.tsx` | Integrado (sin fila de versión: la versión en marcha está en Acerca de, 223) |
 | 212 | Últimos accesos | Móvil | `D212.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 213 | Añadir una llave de acceso | Móvil | `D213.dc.html` | `components/link/BackupPasskeyCard.tsx` | Diseñado |
 | 214 | Bloqueo de la app | Móvil | `D214.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 215 | Liberar espacio | Móvil | `D215.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 215 | Liberar espacio | Móvil | `D215.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado |
 | 216 | Exportar un chat | Móvil | `D216.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 217 | Excepciones de notificaciones | Móvil | `D217.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 218 | Nodo de Aztec | Móvil | `D218.dc.html` | `components/chat/settings/NodeChoiceSheet.tsx` | Diseñado |

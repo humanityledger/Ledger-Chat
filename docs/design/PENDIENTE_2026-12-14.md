@@ -15,6 +15,8 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 14-dic, ola 24:** integradas 201, 208 y 215 (Ajustes). El push de un mensaje ya no lleva su texto a nuestro servidor salvo que la persona active las vistas previas (`pushRelayText`). Recuento según el mapa: 88 integradas.
+
 **Actualización 14-dic, ola 9:** integradas 014, 050, 051, 182, 183, 187, 189, 190, 197 y 198. Quedan 53 integradas, 45 protegidas y 202 por integrar (193 diseñadas, 2 con base lista, 7 bloqueadas). El mapa (`INTEGRATION_MAP.md`) manda.
 
 ## Errores que tenía el estado anterior
@@ -307,21 +309,21 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | N.º | Pantalla | Qué es | Qué falta exactamente |
 |---|---|---|---|
 | 200 | Cuenta y perfil | Solo diseño | `LedgerChatProfile`. |
-| 201 | Nombre de usuario y enlace | Solo diseño | `app/api/chat/username` (cambiar el nombre). |
+| 201 | Nombre de usuario y enlace | **Integrado** (ola 24) | `UsernameEditor` con la estructura del tablero: el nombre en una tarjeta ld con su estado como icono y palabra (sin animación), las reglas reales (de 3 a 32 caracteres), qué pasa al cambiarlo y una acción principal. Corregido: «@x is taken» y «@x is available» se quedaban en inglés, y 8 textos de error del nombre no tenían traducción. El tablero dice que el enlace es `ledgerchat.org/@nombre` y que deja de funcionar al cambiar el nombre: en el código el enlace lleva un token aleatorio y sigue funcionando (`PUT /api/chat/username` solo cambia el nombre). Copiar enlace y QR siguen en Compartir (192). `test/unit/settings/username-board-201.test.ts`. |
 | 202 | Seguridad | Solo diseño | `SecurityCenter`. |
 | 203 | Almacenamiento y datos | Solo diseño | Almacenamiento. |
 | 204 | Idioma | Solo diseño | Idioma (es, ru, de, zh). |
 | 205 | Chats y mensajes temporales | Solo diseño | Mensajes temporales. |
 | 206 | Bloqueados | Solo diseño | Bloqueados. |
 | 207 | Privacidad granular | Decisión | Ajustes de privacidad existen; falta decidir y publicar el [PLAZO] de conservación de la IP. |
-| 208 | Notificaciones | Solo diseño | `app/settings/notifications`. |
+| 208 | Notificaciones | **Integrado** (ola 24) | Ajustes › Notificaciones con la estructura del tablero: este dispositivo con icono y palabra y su única acción (`lib/push/pushStatus.ts`), «Qué se ve en el aviso» como grupo de radio sobre `hide_notification_content`, y los interruptores. La página `app/settings/notifications` (ajustes que no se guardaban y una promesa falsa de cifrado) redirige a Ajustes. Corregido de paso: el aviso push enviaba el texto del mensaje a nuestro servidor aunque las vistas previas estuvieran desactivadas (`pushRelayText`). Omitido (no existe): prueba de aviso, hora del último aviso, «solo el nombre», horas de silencio, excepciones (217). `test/unit/settings/notifications-board-208.test.ts`, `test/unit/privacy/push-relay-text.test.ts`. |
 | 209 | Ledger Relay propio | Solo diseño | Relay propio. Texto de la huella marcado como [FUNCIÓN PROPUESTA]: no se ha encontrado comprobación por huella. |
 | 210 | Ajustes en escritorio | Solo diseño | `LedgerSettingsFull` en escritorio. |
 | 211 | Diagnóstico de mensajería | Solo diseño | `MessagingStatusPanel`. |
 | 212 | Últimos accesos | Solo diseño | Accesos por dispositivo (`lastSeenAt`). |
 | 213 | Añadir una llave de acceso | Solo diseño | `BackupPasskeyCard`. |
 | 214 | Bloqueo de la app | Falta una parte | Existe el bloqueo con PIN al abrir el chat (`biometric_lock`, «Ask for your PIN before the chat opens»); falta hacerlo con cara o huella (passkey). |
-| 215 | Liberar espacio | Solo diseño | Borrar caché («Cleared {count} cached items»). |
+| 215 | Liberar espacio | **Integrado** (ola 24) | Hojas «Clear cache» y «Manage media» con la estructura del tablero: qué se borra (filas ld-row con tamaño cuando el navegador lo da), qué se conserva y una acción de peligro que no es la principal. Omitido: el reparto por chat del tablero (no se mide). `test/unit/settings/free-space-board-215.test.ts`. |
 | 216 | Exportar un chat | Función nueva | No existe exportar un solo chat (sí la copia completa del historial). |
 | 217 | Excepciones de notificaciones | Función nueva | No existen excepciones de notificaciones por chat. |
 | 218 | Nodo de Aztec | Solo diseño | `NodeChoiceSheet` (nodo propio). |
@@ -363,7 +365,7 @@ Nada pendiente (protegidas o integradas).
 | 287 | Aviso de actualización | Solo diseño | Aviso de versión nueva en `public/sw.js` («New version deployed»). El mapa apuntaba a `LedgerUpdatesTab`, que son las Historias. |
 | 288 | Artículo de ayuda | Función nueva | No hay artículos de ayuda dentro de la app. |
 | 289 | Problema enviado | Función nueva | Depende de 282. |
-| 290 | Notificación del sistema: mensaje | Solo diseño | Notificaciones push en `public/sw.js`. El mapa decía «nueva». |
+| 290 | Notificación del sistema: mensaje | Solo diseño | Notificaciones push en `public/sw.js`. El mapa decía «nueva». Ola 24: el push ya no lleva el texto si las vistas previas están desactivadas, ni sale con No molestar, chat silenciado o avisos desactivados (`pushRelayText`); falta la pantalla. |
 | 291 | Notificación del sistema: llamada | Falta una parte | Hay avisos de llamada en la app (`components/activities`); falta la notificación del sistema de llamada entrante. |
 | 292 | Aviso dentro de la app | Función nueva | No existe el aviso dentro de la app de un mensaje de otro chat. |
 | 293 | Instalar la app | Solo diseño | `PWAInstallBanner`. El mapa decía «nueva». |

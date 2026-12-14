@@ -18,9 +18,9 @@ import { toast } from 'sonner';
 import { loadQrLogo } from './BrandedQr';
 import { HumanIdCard } from './HumanIdCard';
 import { drawBrandedQr } from '@/lib/chat/brandedQr';
-import { AtSign, Check, ChevronRight, Copy, Download, Info, Link2, LoaderCircle, MoreHorizontal, Palette, Pencil, QrCode, RotateCcw, Share2, Trash2, User } from 'lucide-react';
+import { AlertCircle, AtSign, Check, ChevronRight, Copy, Download, Info, Link2, LoaderCircle, MoreHorizontal, Palette, Pencil, QrCode, RotateCcw, Search, Share2, Trash2, User } from 'lucide-react';
 import { PeerAvatar } from '@/components/chat/ui/kit';
-import { QR_COLORS, USERNAME_MAX, USERNAME_PROBLEM_TEXT, canonicalUsername, qrColor, usernameProblem, type QrColorId } from '@/lib/chat/usernames';
+import { QR_COLORS, USERNAME_MAX, USERNAME_MIN, USERNAME_PROBLEM_TEXT, canonicalUsername, qrColor, usernameProblem, type QrColorId } from '@/lib/chat/usernames';
 import { UsernameError, useUsername, usernameAvailable } from '@/lib/chat/useUsername';
 import { t as tr, useT } from '@/lib/i18n/client';
 import { copyText } from '@/lib/ui/copyText';
@@ -332,27 +332,37 @@ export function UsernameEditor({ onDone }: { onDone: () => void }) {
     }
   };
 
-  const status =
+  // Each line is translated where it is made: "@name is taken" carries the name, so it cannot be
+  // looked up afterwards as a fixed key (it used to stay in English).
+  const status: { tone: 'danger' | 'ok' | 'muted'; text: string } | null =
     touched && problem
-      ? { tone: 'bad', text: USERNAME_PROBLEM_TEXT[problem] }
+      ? { tone: 'danger', text: tr(USERNAME_PROBLEM_TEXT[problem]) }
       : serverError
-        ? { tone: 'bad', text: serverError }
+        ? { tone: 'danger', text: serverError }
         : availability === 'taken'
-          ? { tone: 'bad', text: `@${canonical} is taken. Usernames are unique: choose another one.` }
+          ? { tone: 'danger', text: tr("@{name} is taken. Usernames are unique: choose another one.", { name: canonical }) }
           : availability === 'free'
-            ? { tone: 'ok', text: `@${canonical} is available.` }
+            ? { tone: 'ok', text: tr("@{name} is available.", { name: canonical }) }
             : availability === 'checking'
-              ? { tone: 'quiet', text: tr("Checking…") }
+              ? { tone: 'muted', text: tr("Checking…") }
               : availability === 'unknown'
-                ? { tone: 'quiet', text: tr("Could not check right now. Saving will tell you.") }
+                ? { tone: 'muted', text: tr("Could not check right now. Saving will tell you.") }
                 : null;
+  const StatusIcon = status?.tone === 'danger' ? AlertCircle : status?.tone === 'ok' ? Check : availability === 'checking' ? Search : Info;
 
+  // Design 201 (14 Dec 2026): the name in an ld card with its state as an icon and a word, the rules,
+  // what changing it does, then Save. The board shows the name inside the profile link and says the
+  // old link no longer works; in the code the link carries a random token, not the name, so changing
+  // the name keeps the link and the QR code (app/api/chat/username PUT updates only the name).
   return (
-    <div className="space-y-4">
-      <div>
-        <label htmlFor={inputId} className="block text-[13px] font-medium px-1 mb-1.5" style={{ color: INK_3 }}>{tr("Username")}</label>
-        <div className={`flex items-center h-14 px-4 rounded-2xl bg-white border-2 ${status?.tone === 'bad' ? 'border-[#d92d20]' : status?.tone === 'ok' ? 'border-[#0a7a55]' : 'border-[#e4e7ec] focus-within:border-[#15171c]'}`}>
-          <span className="text-[17px] font-semibold mr-0.5" style={{ color: INK_3 }} aria-hidden="true">@</span>
+    <div className="flex flex-col gap-3" data-testid="username-editor">
+      <div className="ld-card ld-card--pad">
+        <label htmlFor={inputId} className="ld-label block mb-2">{tr("Username")}</label>
+        <div
+          className="flex items-center h-12 px-3 rounded-[10px] border bg-[var(--ld-surface)]"
+          style={{ borderColor: status?.tone === 'danger' ? 'var(--ld-danger)' : status?.tone === 'ok' ? 'var(--ld-ok)' : 'var(--ld-control-line)' }}
+        >
+          <span className="ld-body mr-0.5" style={{ fontWeight: 600, color: 'var(--ld-text-3)' }} aria-hidden="true">@</span>
           <input
             id={inputId}
             value={value}
@@ -370,20 +380,23 @@ export function UsernameEditor({ onDone }: { onDone: () => void }) {
             spellCheck={false}
             maxLength={USERNAME_MAX + 1}
             aria-describedby={`${inputId}-status ${inputId}-help`}
-            aria-invalid={status?.tone === 'bad' || undefined}
+            aria-invalid={status?.tone === 'danger' || undefined}
             className="flex-1 min-w-0 bg-transparent text-[17px] font-medium focus:outline-none"
-            style={{ color: INK }}
+            style={{ color: 'var(--ld-ink)' }}
           />
-          {availability === 'checking' && <LoaderCircle size={17} className="animate-spin motion-reduce:animate-none" style={{ color: INK_3 }} aria-hidden="true" />}
-          {availability === 'free' && !problem && <Check size={18} strokeWidth={2.2} style={{ color: '#0a7a55' }} aria-hidden="true" />}
         </div>
-        <p id={`${inputId}-status`} role="status" aria-live="polite" className="min-h-[20px] mt-1.5 px-1 text-[13px]" style={{ color: status?.tone === 'bad' ? '#b42318' : status?.tone === 'ok' ? '#0a7a55' : INK_3 }}>
-          {tr(status?.text) ?? ''}
+        <p id={`${inputId}-status`} role="status" aria-live="polite" className="min-h-[20px] mt-2">
+          {status && (
+            <span className={`ld-status ld-status--${status.tone}`} style={{ alignItems: 'flex-start' }}>
+              <StatusIcon size={16} strokeWidth={2.2} aria-hidden="true" style={{ flex: 'none', marginTop: 1 }} />
+              <span>{status.text}</span>
+            </span>
+          )}
         </p>
         {suggestions.length > 0 && (
-          <div className="mt-1 flex flex-wrap gap-2 px-1" aria-label={tr("Free usernames")}>
+          <div className="mt-2 flex flex-wrap gap-2" aria-label={tr("Free usernames")}>
             {suggestions.map((s) => (
-              <button key={s} type="button" onClick={() => { setValue(s); setSuggestions([]); setTouched(true); }} className={`icon-btn h-9 px-3.5 rounded-full lg-pill hover:bg-[#f7f8fa] text-[14px] font-medium ${FOCUS}`} style={{ color: INK }}>
+              <button key={s} type="button" onClick={() => { setValue(s); setSuggestions([]); setTouched(true); }} className="ld-btn ld-btn--secondary ld-btn--compact" style={{ minHeight: 44 }}>
                 @{s}
               </button>
             ))}
@@ -391,25 +404,34 @@ export function UsernameEditor({ onDone }: { onDone: () => void }) {
         )}
       </div>
 
-      <ul id={`${inputId}-help`} className="space-y-1.5 px-1 text-[13px] leading-snug" style={{ color: INK_2 }}>
-        <li>{tr("Unique in the world: nobody else can save the same username.")}</li>
-        <li>{tr("Letters a to z, numbers and \"_\", starting with a letter. You can end it with a dot and numbers, like name.01.")}</li>
-        <li>{tr("People find you by your exact username. Nobody can search for it by its first letters.")}</li>
-      </ul>
-
-      <div className="grid grid-cols-[auto_1fr] gap-2">
-        <button type="button" onClick={onDone} disabled={busy} className={`min-h-[52px] px-5 rounded-2xl lg-card hover:bg-[#f2f4f7] text-[16px] font-semibold disabled:opacity-40 ${FOCUS}`} style={{ color: INK }}>
-          {tr("Cancel")}
-        </button>
-        <button
-          type="button"
-          onClick={() => void save()}
-          disabled={busy || !!problem || unchanged || availability === 'taken' || availability === 'checking'}
-          className={`min-h-[52px] rounded-2xl bg-[#15171c] lg-ink hover:bg-[#262932] text-white text-[16px] font-semibold disabled:bg-[#e4e7ec] disabled:text-[#5b606b] ${FOCUS}`}
-        >
-          {busy ? tr("Saving…") : tr("Save")}
-        </button>
+      <div className="ld-note">
+        <span style={{ flex: 'none', marginTop: 2 }}><Info size={16} aria-hidden="true" /></span>
+        <ul id={`${inputId}-help`} className="m-0 p-0 list-none flex flex-col gap-1">
+          <li>{tr("From {min} to {max} characters.", { min: USERNAME_MIN, max: USERNAME_MAX })}</li>
+          <li>{tr("Letters a to z, numbers and \"_\", starting with a letter. You can end it with a dot and numbers, like name.01.")}</li>
+          <li>{tr("Unique in the world: nobody else can save the same username.")}</li>
+          <li>{tr("People find you by your exact username. Nobody can search for it by its first letters.")}</li>
+        </ul>
       </div>
+
+      {u.username && (
+        <div className="ld-note">
+          <span style={{ flex: 'none', marginTop: 2 }}><Link2 size={16} aria-hidden="true" /></span>
+          <span>{tr("If you change it, your link and QR code keep working: they do not carry your username. @{name} becomes free for someone else. Your chats do not change.", { name: u.username })}</span>
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={() => void save()}
+        disabled={busy || !!problem || unchanged || availability === 'taken' || availability === 'checking'}
+        className="ld-btn ld-btn--primary"
+      >
+        {busy ? tr("Saving…") : tr("Save")}
+      </button>
+      <button type="button" onClick={onDone} disabled={busy} className="ld-btn ld-btn--text w-full">
+        {tr("Cancel")}
+      </button>
     </div>
   );
 }
