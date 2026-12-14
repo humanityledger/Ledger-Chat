@@ -150,8 +150,8 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 112 | Te han quitado del grupo | Móvil | `D112.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
 | 113 | Grupo lleno | Móvil | `D113.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
 | 114 | Administradores del grupo | Móvil | `D114.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
-| 115 | Mensajes temporales del grupo | Móvil | `D115.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
-| 116 | Silenciar un grupo | Móvil | `D116.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
+| 115 | Mensajes temporales del grupo | Móvil | `D115.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Integrado (el temporizador es tuyo, para tus mensajes en el grupo: no es del grupo entero) |
+| 116 | Silenciar un grupo | Móvil | `D116.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Integrado |
 
 ### Comunidades
 

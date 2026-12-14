@@ -34,6 +34,8 @@ import { OTHER_TAB_NOTICE, PAUSED_TAB_PATH, watchTabLease } from '@/lib/xmtp/tab
 import { getXMTPClient, peerRegistration, sendMessage, getMessages, destroyXMTPClient, nsToDate, discoverNewPeers, scanDmsForActivity, scanGroupsForActivity, forgetResolvedPeer, streamMessages, streamGroupCreations, streamDmCreations, resolveSenderAddress, extractPeerAddress, revokeXMTPInstallations, syncOfflineQueue, installPublishFlushListeners, flushPendingPublishes, recentDmMessages, recentDmMessagesFull, getOpenXmtpClient } from '@/lib/xmtp/client';
 import { classifyStreamConversation, isGroupConversation, isXmtpConversationId, loadCachedCommunityGroupIds, saveCachedCommunityGroupIds } from '@/lib/xmtp/group-routing';
 import { hasSyncGroupName } from '@/lib/sync/xmtpSyncChannel';
+import { expiredMutes, muteEnd, type MuteChoice } from '@/lib/chat/mute';
+import { MuteSheet } from '@/components/chat/MuteSheet';
 import { isCommunityGroup, isLegacyCommunityGroupName } from '@/lib/communities/group-marker';
 import { encodeDraft, inputAfterRemoteDraft } from '@/lib/chat/draft-sync';
 import { syncCommunitiesMlsMembership } from '@/lib/communities/mls';
@@ -1386,17 +1388,50 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     setShowContactInfo(true);
   };
 
-  const toggleMute = useCallback((peer: string) => {
+  // Mute for a while (design 116): `muted:<peer>` stays the flag every reader checks, and
+  // `muteuntil:<peer>` holds the end, if there is one (lib/chat/mute.ts).
+  const [muteSheetPeer, setMuteSheetPeer] = useState<string | null>(null);
+  const applyMute = useCallback((peer: string, on: boolean, until: number | null = null) => {
     const key = peer.toLowerCase();
-    const on = !mutedPeers.has(key);
     setMutedPeers(prev => { const next = new Set(prev); if (on) next.add(key); else next.delete(key); return next; });
     if (address && getDeviceStore(address)) {
-      setSynced(address, { [`muted:${key}`]: on ? true : null });
+      setSynced(address, { [`muted:${key}`]: on ? true : null, [`muteuntil:${key}`]: on && until ? until : null });
     } else {
-      try { if (on) localStorage.setItem(`ledger_muted_${key}`, '1'); else localStorage.removeItem(`ledger_muted_${key}`); } catch {}
+      try {
+        if (on) localStorage.setItem(`ledger_muted_${key}`, '1'); else localStorage.removeItem(`ledger_muted_${key}`);
+        if (on && until) localStorage.setItem(`ledger_muteuntil_${key}`, String(until)); else localStorage.removeItem(`ledger_muteuntil_${key}`);
+      } catch {}
     }
-    toast.success(on ? tr("Muted") : tr("Unmuted"));
-  }, [address, mutedPeers]);
+  }, [address]);
+  const toggleMute = useCallback((peer: string) => {
+    const key = peer.toLowerCase();
+    if (mutedPeers.has(key)) {
+      applyMute(key, false);
+      toast.success(tr("Unmuted"));
+    } else {
+      setMuteSheetPeer(key);
+    }
+  }, [mutedPeers, applyMute]);
+  const muteFor = useCallback((choice: MuteChoice) => {
+    const key = muteSheetPeer;
+    setMuteSheetPeer(null);
+    if (!key) return;
+    applyMute(key, true, muteEnd(choice));
+    toast.success(tr("Muted"));
+  }, [muteSheetPeer, applyMute]);
+  // A mute with an end is lifted when the end passes: checked now and once a minute.
+  useEffect(() => {
+    if (mutedPeers.size === 0) return;
+    const me = address ? address.toLowerCase() : '';
+    const untilOf = (p: string): unknown => {
+      if (me && getDeviceStore(me)) return getSynced(me, `muteuntil:${p}`);
+      try { const v = localStorage.getItem(`ledger_muteuntil_${p}`); return v ? Number(v) : undefined; } catch { return undefined; }
+    };
+    const sweep = () => { for (const p of expiredMutes(mutedPeers, untilOf)) applyMute(p, false); };
+    sweep();
+    const iv = setInterval(sweep, 60_000);
+    return () => clearInterval(iv);
+  }, [address, mutedPeers, applyMute]);
   const lastTypingTimeRef = useRef<number>(0);
   const [isLocked, setIsLocked] = useState(false); // Inactivity lock
   const [showSearch, setShowSearch] = useState(false); // search bar toggle
@@ -11347,6 +11382,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           <BurnTimerSheet
             isOpen={showBurnSheet}
             currentTimer={burnTimer}
+            isGroup={!!activePeer && isXmtpConversationId(activePeer)}
             onClose={() => setShowBurnSheet(false)}
             onSelect={(sec) => {
               setBurnTimer(sec);
@@ -11404,6 +11440,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         })(),
         document.body
       )}
+
+      <MuteSheet
+        open={!!muteSheetPeer}
+        chatName={muteSheetPeer ? getDisplayName(muteSheetPeer) : ''}
+        onMute={muteFor}
+        onClose={() => setMuteSheetPeer(null)}
+      />
 
       {/* Contact Requests Panel */}
       {isMounted && typeof document !== 'undefined' && createPortal(
