@@ -28,8 +28,8 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 004 | Entrar en Ledger Chat | Escritorio | `Connect.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
 | 005 | Entrar con una wallet de Ethereum | Móvil | `D005.dc.html` | `components/connect/ConnectView.tsx` | Bloqueado por decisión |
 | 006 | Firma rechazada en la wallet | Móvil | `D006.dc.html` | `components/connect/ConnectView.tsx` | Bloqueado por decisión |
-| 007 | Prueba humana del mosaico | Móvil | `Mosaico.dc.html` | `components/connect/HumanGateCard.tsx` | Decisión (el tablero es un mosaico de avatares; `HumanGateCard` es otra prueba: cambiarla no es solo diseño) |
-| 008 | Mosaico no superado | Móvil | `D008.dc.html` | `components/connect/HumanGateCard.tsx` | Decisión (como 007) |
+| 007 | Prueba humana del mosaico | Móvil | `Mosaico.dc.html` | `components/connect/HumanGateCard.tsx` (pendiente de decisión de Stefan: el tablero es un mosaico de avatares; `HumanGateCard` es otra prueba: cambiarla no es solo diseño) | Diseñado |
+| 008 | Mosaico no superado | Móvil | `D008.dc.html` | `components/connect/HumanGateCard.tsx` (pendiente de decisión de Stefan: como 007) | Diseñado |
 | 009 | Acceso a la beta | Escritorio | `BetaAcceso.dc.html` | `components/beta/BetaGateView.tsx` | Diseñado |
 | 010 | Solicitud de beta enviada | Móvil | `D010.dc.html` | `components/beta/BetaRequestForm.tsx` | Diseñado |
 | 011 | Abierto en otra pestaña | Escritorio | `OtraPestana.dc.html` | `components/chat/OpenElsewhere.tsx` | Integrado |
@@ -64,7 +64,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 035 | Cambio de red: aviso en la lista de chats | Móvil | `D035.dc.html` | `components/chat/SyncStatusStrip.tsx` | Diseñado |
 | 036 | Conflicto: mensaje enviado desde otro dispositivo | Móvil | `D036.dc.html` | `components/chat/SyncStatusStrip.tsx` | Diseñado |
 | 037 | Dispositivo nuevo detectado | Móvil | `D037.dc.html` | `components/link/LinkedDeviceApprover.tsx` | Diseñado |
-| 038 | Límite de 10 dispositivos | Móvil | `D038.dc.html` | `components/link/LinkedDevicesPanel.tsx` | Integrado (límite real: 5 ordenadores enlazados, MAX_DEVICES; al enlazar otro se cierra el más antiguo. Las 10 instalaciones de XMTP son otro límite) |
+| 038 | Límite de 10 dispositivos | Móvil | `D038.dc.html` | `components/link/LinkedDevicesPanel.tsx` (límite real: 5 ordenadores enlazados, MAX_DEVICES; al enlazar otro se cierra el más antiguo. Las 10 instalaciones de XMTP son otro límite) | Integrado |
 | 039 | Qué se trae a un dispositivo nuevo | Móvil | `D039.dc.html` | `components/link/LinkedDevicesPanel.tsx` | Diseñado |
 
 ### Lista de chats y navegación
@@ -76,8 +76,8 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 042 | Filtros: no leídos, grupos, comunidades | Móvil | `ChatsFiltros.dc.html` | `components/chat/list/ChatListChrome.tsx` (ChatListFilters; Pagos se queda, NORMA §1.6) | Integrado |
 | 043 | Acciones al deslizar | Móvil | `ChatsDeslizar.dc.html` | `components/chat/SwipeableConversationRow.tsx` | Diseñado |
 | 044 | Chats archivados | Móvil | `ChatsArchivados.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
-| 045 | Búsqueda global | Escritorio | `BusquedaGlobal.dc.html` | `components/chat/LedgerChatSearchModal.tsx` | Función nueva (no hay búsqueda global: `LedgerChatSearchModal` no se monta en ningún sitio) |
-| 046 | Búsqueda sin resultados | Móvil | `D046.dc.html` | `components/terminal/LedgerChatV2.tsx` | Función nueva (depende de 045) |
+| 045 | Búsqueda global | Escritorio | `BusquedaGlobal.dc.html` | `components/chat/LedgerChatSearchModal.tsx` (función nueva: no hay búsqueda global; `LedgerChatSearchModal` no se monta en ningún sitio) | Diseñado |
+| 046 | Búsqueda sin resultados | Móvil | `D046.dc.html` | `components/terminal/LedgerChatV2.tsx` (función nueva: depende de 045) | Diseñado |
 | 047 | Primer uso: lista vacía | Móvil | `ChatsVacio.dc.html` | `components/chat/list/ChatListChrome.tsx` (ChatListInboxEmpty) | Integrado |
 | 048 | Novedades (registro de cambios de la app; no es la pestaña de Historias, `LedgerUpdatesTab`) | Móvil | `Novedades.dc.html` | nueva | Diseñado |
 | 049 | Escáner universal | Móvil | `Escaner.dc.html` | `components/scan/UniversalScanModal.tsx` | Diseñado |
@@ -136,7 +136,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 097 | Copiar el enlace de un mensaje | Móvil | `D097.dc.html` | `components/chat/LedgerLinkPreview.tsx` | Diseñado |
 | 098 | Información de entrega de un mensaje | Móvil | `D098.dc.html` | `components/terminal/LedgerChatV2.tsx` (detalles del mensaje) | Integrado |
 | 099 | Compartir un contacto | Móvil | `D099.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
-| 100 | Programar una reunión desde el chat | Móvil | `D100.dc.html` | `components/chat/ScheduleMeetingSheet.tsx` | Integrado (sin «Avisar 10 min antes» como opción: el botón Unirme ya se abre 10 min antes) |
+| 100 | Programar una reunión desde el chat | Móvil | `D100.dc.html` | `components/chat/ScheduleMeetingSheet.tsx` (sin «Avisar 10 min antes» como opción: el botón Unirme ya se abre 10 min antes) | Integrado |
 | 101 | Sticker en el chat | Móvil | `D101.dc.html` | `components/chat/ExpressionPicker.tsx` | Diseñado |
 | 102 | Vídeo dentro del chat | Móvil | `D102.dc.html` | `components/chat/InlineVideo.tsx` | Diseñado |
 | 103 | Escribiendo y presencia | Móvil | `D103.dc.html` | `components/chat/TypingIndicator.tsx` | Diseñado |
@@ -156,7 +156,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 112 | Te han quitado del grupo | Móvil | `D112.dc.html` | `components/terminal/LedgerChatV2.tsx` + `lib/xmtp/groups.ts` (isGroupActiveFor) | Integrado |
 | 113 | Grupo lleno | Móvil | `D113.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
 | 114 | Administradores del grupo | Móvil | `D114.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
-| 115 | Mensajes temporales del grupo | Móvil | `D115.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Integrado (el temporizador es tuyo, para tus mensajes en el grupo: no es del grupo entero) |
+| 115 | Mensajes temporales del grupo | Móvil | `D115.dc.html` | `components/chat/ChatDetailsPanel.tsx` (el temporizador es tuyo, para tus mensajes en el grupo: no es del grupo entero) | Integrado |
 | 116 | Silenciar un grupo | Móvil | `D116.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Integrado |
 
 ### Comunidades
@@ -225,7 +225,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 166 | Programar una llamada | Móvil | `LlamadaProgramar.dc.html` | `components/chat/ScheduleMeetingSheet.tsx` | Diseñado |
 | 167 | Llamando | Móvil | `D167.dc.html` | `components/chat/call/CallScreens.tsx` | Integrado |
 | 168 | Llamada minimizada | Móvil | `D168.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
-| 169 | Tarjeta de reunión en el chat | Móvil | `D169.dc.html` | `components/chat/MeetingCard.tsx` | Integrado (sin «No podré» ni «Mensaje»: no existen; Unirme en tinta, sin verde) |
+| 169 | Tarjeta de reunión en el chat | Móvil | `D169.dc.html` | `components/chat/MeetingCard.tsx` (sin «No podré» ni «Mensaje»: no existen; Unirme en tinta, sin verde) | Integrado |
 | 170 | Videollamada en escritorio | Escritorio | `D170.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
 | 171 | Compartir pantalla | Escritorio | `D171.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
 | 172 | Llamada de grupo en escritorio | Escritorio | `D172.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
@@ -244,13 +244,13 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
 | 182 | Bandeja de solicitudes | Móvil | `Solicitudes.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Integrado |
-| 183 | Detalle de una solicitud | Móvil | `SolicitudDetalle.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Integrado (sin comunidades en común ni antigüedad de la cuenta: el código no los tiene) |
+| 183 | Detalle de una solicitud | Móvil | `SolicitudDetalle.dc.html` | `components/chat/ContactRequestsPanel.tsx` (sin comunidades en común ni antigüedad de la cuenta: el código no los tiene) | Integrado |
 | 184 | Añadir un contacto | Móvil | `SolicitudEnviar.dc.html` | `components/chat/LedgerChatUserSearch.tsx` | Diseñado |
 | 185 | Código de contacto | Móvil | `ContactoQR.dc.html` | `components/chat/profile/ProfileShare.tsx` | Diseñado |
 | 186 | Primer chat tras aceptar | Móvil | `SolicitudAceptada.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Integrado |
 | 187 | Solicitudes filtradas | Móvil | `SolicitudesFiltradas.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Integrado |
 | 188 | Lista de contactos | Móvil | `D188.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
-| 189 | Solicitud enviada, pendiente | Móvil | `D189.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Integrado (sin «Retirar la solicitud»: no hay API) |
+| 189 | Solicitud enviada, pendiente | Móvil | `D189.dc.html` | `components/chat/ContactRequestsPanel.tsx` (sin «Retirar la solicitud»: no hay API) | Integrado |
 | 190 | Solicitud rechazada | Móvil | `D190.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Integrado |
 | 191 | Perfil público web | Escritorio | `D191.dc.html` | `components/chat/profile/ProfileShare.tsx` | Diseñado |
 | 192 | Compartir tu perfil | Móvil | `D192.dc.html` | `components/chat/profile/ProfileShare.tsx` | Diseñado |
@@ -259,7 +259,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 195 | Denunciar una cuenta | Móvil | `D195.dc.html` | `components/chat/ContactInfoPanel.tsx` › `components/chat/ReportMessageSheet.tsx` (modo cuenta), `app/api/moderation/report/route.ts` | Base lista |
 | 196 | Contactos en común | Móvil | `D196.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
 | 197 | Por qué no importamos tu agenda | Móvil | `D197.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Integrado |
-| 198 | Invitar a quien no usa Ledger Chat | Móvil | `D198.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Integrado (el texto lleva solo el sitio, nunca tu enlace privado) |
+| 198 | Invitar a quien no usa Ledger Chat | Móvil | `D198.dc.html` | `components/chat/ContactRequestsPanel.tsx` (el texto lleva solo el sitio, nunca tu enlace privado) | Integrado |
 
 ### Ajustes
 
@@ -269,15 +269,15 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 200 | Cuenta y perfil | Móvil | `AjustesCuenta.dc.html` | `components/chat/LedgerChatProfile.tsx` | Diseñado |
 | 201 | Nombre de usuario y enlace | Móvil | `AjustesUsuario.dc.html` | `components/chat/profile/ProfileShare.tsx` (`UsernameEditor`) | Integrado |
 | 202 | Seguridad | Móvil | `AjustesSeguridad.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 203 | Almacenamiento y datos | Móvil | `AjustesAlmacenamiento.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado (por tipo de almacenamiento del navegador, no por vídeos o fotos; sin descarga automática ni ahorro de datos en llamadas: no existen) |
+| 203 | Almacenamiento y datos | Móvil | `AjustesAlmacenamiento.dc.html` | `components/chat/LedgerSettingsFull.tsx` (por tipo de almacenamiento del navegador, no por vídeos o fotos; sin descarga automática ni ahorro de datos en llamadas: no existen) | Integrado |
 | 204 | Idioma | Móvil | `AjustesIdioma.dc.html` | `components/i18n/LanguagePicker.tsx` | Integrado |
-| 205 | Chats y mensajes temporales | Móvil | `AjustesChats.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado (sin «Guardar fotos en la galería» ni «Exportar un chat»: no existen; el 216 es función nueva) |
-| 206 | Bloqueados | Móvil | `AjustesBloqueados.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado (sin «Bloquear a alguien» desde aquí: se bloquea desde la información del chat) |
+| 205 | Chats y mensajes temporales | Móvil | `AjustesChats.dc.html` | `components/chat/LedgerSettingsFull.tsx` (sin «Guardar fotos en la galería» ni «Exportar un chat»: no existen; el 216 es función nueva) | Integrado |
+| 206 | Bloqueados | Móvil | `AjustesBloqueados.dc.html` | `components/chat/LedgerSettingsFull.tsx` (sin «Bloquear a alguien» desde aquí: se bloquea desde la información del chat) | Integrado |
 | 207 | Privacidad granular | Móvil | `Privacidad.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 208 | Notificaciones | Móvil | `Notificaciones.dc.html` | `components/chat/LedgerSettingsFull.tsx` (Notificaciones; `app/settings/notifications` redirige ahí) | Integrado |
 | 209 | Ledger Relay propio | Móvil | `Relay.dc.html` | `components/chat/settings/NodeChoiceSheet.tsx` | Diseñado |
 | 210 | Ajustes en escritorio | Escritorio | `D210.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 211 | Diagnóstico de mensajería | Móvil | `D211.dc.html` | `components/chat/settings/MessagingStatusPanel.tsx` | Integrado (sin fila de versión: la versión en marcha está en Acerca de, 223) |
+| 211 | Diagnóstico de mensajería | Móvil | `D211.dc.html` | `components/chat/settings/MessagingStatusPanel.tsx` (sin fila de versión: la versión en marcha está en Acerca de, 223) | Integrado |
 | 212 | Últimos accesos | Móvil | `D212.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 213 | Añadir una llave de acceso | Móvil | `D213.dc.html` | `components/link/BackupPasskeyCard.tsx` | Diseñado |
 | 214 | Bloqueo de la app | Móvil | `D214.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
@@ -289,7 +289,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 220 | Lo que ve nuestro servidor | Móvil | `D220.dc.html` | `components/privacy/DisclosurePanel.tsx` | Diseñado |
 | 221 | Accesibilidad | Móvil | `D221.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 222 | Uso de datos | Móvil | `D222.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 223 | Sobre Ledger Chat | Móvil | `D223.dc.html` | `components/chat/settings/AboutPanel.tsx` | Integrado (versión = compilación y commit en marcha) |
+| 223 | Sobre Ledger Chat | Móvil | `D223.dc.html` | `components/chat/settings/AboutPanel.tsx` (versión = compilación y commit en marcha) | Integrado |
 | 224 | Licencias de código abierto | Móvil | `D224.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 
 ### Apariencia
@@ -298,7 +298,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 |---|---|---|---|---|---|
 | 225 | Tema | Móvil | `Apariencia.dc.html` | `components/chat/ThemePickerSheet.tsx`, `lib/chat/themes.ts` (`chatThemeHint`). Se conservan los 40 temas en vez de Claro/Oscuro/Sistema (NORMA §1.6). Sin «Sistema», «Reducir movimiento» (sigue al sistema, sin interruptor) ni «Más contraste» (232): no existen; «Icono de la app» es 229 | Integrado |
 | 226 | Tamaño del texto | Móvil | `AparienciaTexto.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado |
-| 227 | Fondo de los chats | Móvil | `AparienciaFondo.dc.html` | `components/chat/WallpaperPickerSheet.tsx` | Integrado (sin «Usar una foto tuya» ni «Mismo fondo en todos los chats»: no existen) |
+| 227 | Fondo de los chats | Móvil | `AparienciaFondo.dc.html` | `components/chat/WallpaperPickerSheet.tsx` (sin «Usar una foto tuya» ni «Mismo fondo en todos los chats»: no existen) | Integrado |
 | 228 | Burbujas y densidad | Móvil | `AparienciaDensidad.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 229 | Icono de la app | Móvil | `AparienciaIcono.dc.html` | nueva (iOS/Android nativo) | Diseñado |
 | 230 | Tema oscuro, vista | Móvil | `AparienciaOscuro.dc.html` | `components/chat/ThemePickerSheet.tsx` | Diseñado |
@@ -362,9 +362,9 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
-| 281 | Estado del servicio | Móvil | `Estado.dc.html` | `components/status/StatusBoard.tsx` | Integrado (estado con icono y palabra, sin puntos ni pulso) |
+| 281 | Estado del servicio | Móvil | `Estado.dc.html` | `components/status/StatusBoard.tsx` (estado con icono y palabra, sin puntos ni pulso) | Integrado |
 | 282 | Ayuda y reporte de problemas | Móvil | `Ayuda.dc.html` | nueva | Diseñado |
-| 283 | Estado del servicio en la web | Escritorio | `D283.dc.html` | `components/status/StatusBoard.tsx` | Integrado (estado con icono y palabra, sin puntos ni pulso) |
+| 283 | Estado del servicio en la web | Escritorio | `D283.dc.html` | `components/status/StatusBoard.tsx` (estado con icono y palabra, sin puntos ni pulso) | Integrado |
 | 284 | Incidente: detalle | Móvil | `D284.dc.html` | `components/status/StatusBoard.tsx` | Diseñado |
 | 285 | Sin conexión en toda la app | Móvil | `D285.dc.html` | `components/chat/SyncStatusStrip.tsx` | Integrado |
 | 286 | Error inesperado | Móvil | `D286.dc.html` | `app/error.tsx` + `app/global-error.tsx` | Integrado |
@@ -376,7 +376,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 292 | Aviso dentro de la app | Móvil | `D292.dc.html` | nueva | Diseñado |
 | 293 | Instalar la app | Móvil | `D293.dc.html` | `components/mobile/PWAInstallBanner.tsx` | Integrado |
 | 294 | Navegador no compatible | Escritorio | `D294.dc.html` | `components/system/DeviceChecks.tsx` + `lib/system/deviceChecks.ts` | Integrado |
-| 295 | Riesgos de la beta | Móvil | `D295.dc.html` | `components/chat/AlphaRiskAck.tsx` | Integrado (sin «Tú guardas las claves»: hay recuperación con passkey y con otro dispositivo, así que esa frase no es cierta) |
+| 295 | Riesgos de la beta | Móvil | `D295.dc.html` | `components/chat/AlphaRiskAck.tsx` (sin «Tú guardas las claves»: hay recuperación con passkey y con otro dispositivo, así que esa frase no es cierta) | Integrado |
 | 296 | Red de Aztec lenta | Móvil | `D296.dc.html` | `components/status/StatusBoard.tsx` | Diseñado |
 | 297 | Página no encontrada | Escritorio | `D297.dc.html` | `app/not-found.tsx` | Integrado |
 | 298 | Navegación privada detectada | Móvil | `D298.dc.html` | nueva | Diseñado |

@@ -45,7 +45,10 @@ describe('XMTP control messages across SDK versions', () => {
       expect(src, f).toContain('isControlKindOrType(');
       expect(src, f).not.toMatch(/typeId === 'group_membership_change'/);
     }
+    // Since 597a9d15 the chat screen asks the same recognizer instead of listing the type ids.
     const chat = fs.readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');
-    for (const id of CONTROL_TYPE_IDS) expect(chat).toContain(`'${id}'`);
+    expect(chat).toContain("from '@/lib/xmtp/message-kind'");
+    expect(chat).toContain('isControlMessage(');
+    for (const id of CONTROL_TYPE_IDS) expect(chat).not.toMatch(new RegExp(`typeId === '${id}'`));
   });
 });
