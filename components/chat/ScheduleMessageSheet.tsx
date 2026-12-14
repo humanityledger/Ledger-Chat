@@ -49,7 +49,7 @@ const toLocalInput = (d: Date) =>
   `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
 /** "today at 20:00", "tomorrow at 9:00", "Mon 21 Dec at 9:00", in the reader's language. */
-function whenLabel(t: number, tr: ReturnType<typeof useT>, now = Date.now()): string {
+export function whenLabel(t: number, tr: ReturnType<typeof useT>, now = Date.now()): string {
   const d = new Date(t);
   const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const day = (x: number) => { const y = new Date(x); y.setHours(0, 0, 0, 0); return y.getTime(); };
