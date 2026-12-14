@@ -21,6 +21,9 @@ describe('time, edited and ticks inside a text bubble (062, 077)', () => {
     expect(inside).not.toMatch(/text-white\/|text-\[#/);
     expect(inside).toContain('<MessageTicks status={msg.status} readReceipts={readReceipts} inBubble />');
   });
+  it('the paragraph contains the floating time (flow-root), so it never hangs outside the bubble', () => {
+    expect(bubble).toContain("select-text${metaInside ? ' flow-root' : ''}");
+  });
   it('text stays 12 px or more', () => {
     expect(bubble).not.toMatch(/msg-inmeta[^"`]*text-\[(1[01]|[0-9])(\.\d+)?px\]/);
   });

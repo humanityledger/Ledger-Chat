@@ -90,17 +90,17 @@ function Preview({ theme, bubbleStyle, wallpaper }: { theme: ChatTheme; bubbleSt
       </div>
       <div className="flex flex-col items-start max-w-[78%]">
         <div className={`${recv} ${pad}`}>
-          <p className="text-[14.5px] leading-[1.45]">{tr("Did the transfer land?")}<span className="msg-inmeta float-right inline-flex items-center gap-1 ml-3 mt-1.5 -mb-0.5 translate-y-[3px] text-[12px] leading-none tabular-nums opacity-[0.72]">09:41</span></p>
+          <p className="text-[14.5px] leading-[1.45] flow-root">{tr("Did the transfer land?")}<span className="msg-inmeta float-right inline-flex items-center gap-1 ml-3 mt-1.5 -mb-0.5 translate-y-[3px] text-[12px] leading-none tabular-nums opacity-[0.72]">09:41</span></p>
         </div>
       </div>
       <div className="flex flex-col items-end self-end max-w-[78%] mt-1">
         <div className={`${sent} ${pad}`}>
-          <p className="text-[14.5px] leading-[1.45]">{tr("Yes, a minute ago. Thank you!")}<span className="msg-inmeta float-right inline-flex items-center gap-1 ml-3 mt-1.5 -mb-0.5 translate-y-[3px] text-[12px] leading-none tabular-nums opacity-[0.72]">09:42<span className="msg-tick msg-read inline-flex text-[#5ee0b0]"><CheckCheck size={14} strokeWidth={2} /></span></span></p>
+          <p className="text-[14.5px] leading-[1.45] flow-root">{tr("Yes, a minute ago. Thank you!")}<span className="msg-inmeta float-right inline-flex items-center gap-1 ml-3 mt-1.5 -mb-0.5 translate-y-[3px] text-[12px] leading-none tabular-nums opacity-[0.72]">09:42<span className="msg-tick msg-read inline-flex text-[#5ee0b0]"><CheckCheck size={14} strokeWidth={2} /></span></span></p>
         </div>
       </div>
       <div className="hidden md:flex flex-col items-start max-w-[78%] mt-1">
         <div className={`${recv} ${pad}`}>
-          <p className="text-[14.5px] leading-[1.45]">{tr("Perfect, see you tonight")}<span className="msg-inmeta float-right inline-flex items-center gap-1 ml-3 mt-1.5 -mb-0.5 translate-y-[3px] text-[12px] leading-none tabular-nums opacity-[0.72]">09:43</span></p>
+          <p className="text-[14.5px] leading-[1.45] flow-root">{tr("Perfect, see you tonight")}<span className="msg-inmeta float-right inline-flex items-center gap-1 ml-3 mt-1.5 -mb-0.5 translate-y-[3px] text-[12px] leading-none tabular-nums opacity-[0.72]">09:43</span></p>
         </div>
       </div>
     </div>
