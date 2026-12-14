@@ -8,10 +8,12 @@ import { PaymentsSettingsSheet } from '@/components/chat/settings/PaymentsSettin
 import { PublicTipTokenPicker } from '@/components/chat/settings/PublicTipTokenPicker';
 import { MemoryDiagnostics } from '@/components/chat/settings/MemoryDiagnostics';
 import { MessagingStatusPanel } from '@/components/chat/settings/MessagingStatusPanel';
+import { AboutPanel } from '@/components/chat/settings/AboutPanel';
 import { HumanVerificationCenter } from '@/components/g8/HumanVerificationCenter';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
+  Ban,
   ArrowLeft, Lock, Shield, ShieldAlert, Eye, Bell, Database, Palette, Key, Trash2, UserX, X,
   ChevronRight, User, Wallet, Copy, Check, LogOut, Camera, Phone,
   MessageSquare, Volume2, Vibrate, Moon, Globe, Download, ShieldCheck,
@@ -21,9 +23,9 @@ import {
   ChevronDown, Info, Send, ArrowDownToLine, ArrowUpFromLine, Cpu, ChevronLeft, BadgeCheck, HelpCircle
 } from 'lucide-react';
 import { IdentitySettingsPanel, IdentitySummary } from '@/components/personhood/IdentitySettingsPanel';
-import { GoldTick } from '@/components/personhood/GoldTick';
+import { GoldTick, GoldTickFor } from '@/components/personhood/GoldTick';
 import { type SettingsGlyphName as MedallionGlyph } from '@/components/settings/Medallion';
-type SettingsGlyphName = MedallionGlyph | 'help';
+type SettingsGlyphName = MedallionGlyph | 'help' | 'about';
 import { useVerifiedName } from '@/lib/personhood/verified-names';
 import { useAccount, useBalance, useDisconnect, useSignMessage } from 'wagmi';
 import { toast } from 'sonner';
@@ -205,11 +207,18 @@ const SETTINGS_SECTIONS: { title: string; items: SettingsItem[] }[] = [
       { id: 'payments', label: 'Payments', sublabel: 'Aztec private wallet (Alpha), payment options', glyph: 'payments' as SettingsGlyphName },
     ],
   },
+  {
+    title: 'About',
+    items: [
+      // Design 223: the build that is running, terms, privacy, source, licences and the audit as it is.
+      { id: 'about', label: 'About Ledger Chat', sublabel: 'Version, terms, source code', glyph: 'about' as SettingsGlyphName },
+    ],
+  },
 ];
 
 /** The line icon for each section, on the ld-row icon tile. Gold only for the verified identity. */
 const SECTION_ICON: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number; style?: React.CSSProperties; 'aria-hidden'?: boolean }>> = {
-  profile: User, identity: BadgeCheck, security: Lock, privacy: Shield, help: HelpCircle,
+  profile: User, identity: BadgeCheck, security: Lock, privacy: Shield, help: HelpCircle, about: Info,
   chat: Palette, notifications: Bell, calls: Phone, storage: Database, payments: Wallet,
 };
 
@@ -231,30 +240,41 @@ const BlockListModal: React.FC<{ onClose: () => void; account: string }> = ({ on
     // Same four layers as blocking: vault, device sync, XMTP consent, server.
     applyPeerBlock(addr, false, { account }).then(() => toast.success(tr("Unblocked"))).catch(() => toast.error(tr("Could not unblock. Try again.")));
   };
+  // Design 206 (14 Dec 2026): one row per blocked account, Unblock beside it, and what blocking does.
   return (
-    <div className="px-6 pb-6">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-[20px] font-semibold text-[#15171c]">{tr("Blocked addresses")}</h3>
-        <button type="button" onClick={onClose} aria-label={tr("Close")} className="icon-btn w-8 h-8 rounded-full lg-pill flex items-center justify-center"><X size={16} className="text-[#5b606b]" /></button>
+    <div className="px-5 pb-5 flex flex-col gap-3" data-testid="blocked-list">
+      <div className="flex items-center justify-between">
+        <h3 className="ld-title">{tr("Blocked")}</h3>
+        <button type="button" onClick={onClose} aria-label={tr("Close")} className="ld-icon-btn"><X size={18} /></button>
       </div>
       {blocked === null ? (
-        <p className="text-[14px] text-[#5b606b] text-center py-10">{tr("Loading…")}</p>
+        <p className="ld-meta text-center py-8" role="status">{tr("Loading…")}</p>
       ) : blocked.length === 0 ? (
-        <div className="py-12 flex flex-col items-center gap-3 text-[#5b606b]">
-          <Shield size={40} className="opacity-30" />
-          <p className="text-[15px] font-medium">{tr("No blocked addresses")}</p>
-          <p className="text-[13px] text-center">{tr("Blocked wallets can't message or call you. Block someone from their chat info.")}</p>
+        <div className="py-8 flex flex-col items-center gap-2 text-center">
+          <Shield size={32} className="text-[var(--ld-text-3)]" aria-hidden="true" />
+          <p className="ld-title">{tr("No blocked addresses")}</p>
+          <p className="ld-meta max-w-[300px]">{tr("Block someone from their chat info.")}</p>
         </div>
       ) : (
-        <div className="max-h-[320px] overflow-y-auto">
+        <ul className="ld-card list-none m-0 p-0 max-h-[360px] overflow-y-auto">
           {blocked.map(addr => (
-            <div key={addr} className="flex items-center justify-between lg-card rounded-2xl px-4 py-3 mb-2">
-              <p className="text-[14px] font-semibold text-[#15171c] tabular-nums" title={addr}>{addr.length > 16 ? `${addr.slice(0, 8)}…${addr.slice(-6)}` : addr}</p>
-              <button type="button" onClick={() => unblock(addr)} className="text-[13px] text-[#15171c] font-semibold px-3 py-1.5 rounded-xl hover:bg-black/5">{tr("Unblock")}</button>
-            </div>
+            <li key={addr} className="ld-row">
+              <span className="ld-row__icon"><UserAvatar address={addr} size={40} /></span>
+              <span className="ld-row__text">
+                <span className="ld-body flex items-center gap-1 min-w-0" style={{ fontWeight: 500 }} title={addr}>
+                  <span className="truncate tabular-nums">{addr.length > 16 ? `${addr.slice(0, 6)}…${addr.slice(-4)}` : addr}</span>
+                  <GoldTickFor address={addr} size={14} />
+                </span>
+              </span>
+              <button type="button" onClick={() => unblock(addr)} className="ld-btn ld-btn--secondary ld-btn--compact" style={{ width: 'auto' }}>{tr("Unblock")}</button>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
+      <div className="ld-note">
+        <span style={{ flex: 'none', marginTop: 2 }}><Ban size={16} aria-hidden="true" /></span>
+        <span>{tr("People you block cannot write to you or call you. They are not told.")}</span>
+      </div>
     </div>
   );
 };
@@ -1460,6 +1480,8 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
           )}
 
           {/* PAYMENTS TAB (Including Native zk.money Aztec Private Payments) */}
+          {activeTab === 'about' && <AboutPanel />}
+
           {activeTab === 'payments' && (
             <div className="space-y-6">
               {/* Real private wallet: balances, Fee Juice and local storage, read on this device only. */}
