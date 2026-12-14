@@ -116,6 +116,11 @@ export interface MessageProps {
   onEditMsg?: (id: string, currentContent: string) => void;
   /** Send a message that failed again. Shown as "Retry" next to "Not sent". */
   onRetry?: (msg: any) => void;
+  /**
+   * Who wrote the message this one quotes (design 080): the chat looks the id up in the messages it
+   * holds. Null when that message is not loaded: the quote then says "Reply", as before.
+   */
+  replySender?: (replyId: string) => { name: string; isMe: boolean } | null;
   onJoinGroupCall?: (roomId: string, password: string) => void;
   /** The other person's XMTP inbox when this is a direct conversation; agreements need it. */
   dmPeerInboxId?: string;
@@ -621,7 +626,7 @@ TapbackPicker.displayName = 'TapbackPicker';
  * green needs read receipts on, like WhatsApp). All glyphs sit in one fixed 18x14 box and cross-fade
  * (opacity + colour, 120 ms), so a status change never moves the time or the bubble's width.
  */
-const MessageTicks = React.memo(({ status, readReceipts }: { status?: string; readReceipts: boolean }) => {
+const MessageTicks = React.memo(({ status, readReceipts, inBubble = false }: { status?: string; readReceipts: boolean; inBubble?: boolean }) => {
   const tr = useT();
   const pending = status === 'sending' || status === 'scheduled';
   const two = status === 'delivered' || status === 'read';
@@ -629,7 +634,8 @@ const MessageTicks = React.memo(({ status, readReceipts }: { status?: string; re
   const layer = 'absolute inset-0 flex items-center justify-center transition-opacity duration-[120ms] ease-out';
   return (
     <span
-      className={`msg-tick relative inline-block w-[18px] h-[14px] shrink-0 align-middle transition-colors duration-[120ms] ease-out ${read ? 'msg-read text-[#13a87a]' : 'text-[#5b606b]'}`}
+      // Inside a sent bubble the ticks take the bubble's text colour (any theme); read stays green.
+      className={`msg-tick relative inline-block w-[18px] h-[14px] shrink-0 align-middle transition-colors duration-[120ms] ease-out ${read ? (inBubble ? 'msg-read text-[#5ee0b0]' : 'msg-read text-[#13a87a]') : inBubble ? 'text-current' : 'text-[#5b606b]'}`}
       role="img"
       aria-label={tr(sendStatusLabel(status, { readReceipts }))}
       title={tr(sendStatusLabel(status, { readReceipts }))}
@@ -645,7 +651,7 @@ MessageTicks.displayName = 'MessageTicks';
 export const MessageBubble = React.memo(({
   msg, isMe, showDate, dateStr, fontFamily, fontSizePx, bubbleStyle = 'default',
   clientInboxId, onReply, onReact, onContextMenu, onOpenLightbox,
-  formatMessagePreview, onVotePoll, onJoinGroupCall, dmPeerInboxId, senderLabel, senderAddress, recordMembers, enter = false, onRetry,
+  formatMessagePreview, onVotePoll, onJoinGroupCall, dmPeerInboxId, senderLabel, senderAddress, recordMembers, enter = false, onRetry, replySender,
 }: MessageProps) => {
   const tr = useT();
   const controls = useAnimation();
@@ -857,6 +863,16 @@ export const MessageBubble = React.memo(({
   const fileExt = attachment ? (attachment.name.split('.').pop()?.toLowerCase() || '') : '';
   const isVideoFile = attachment ? (attachment.mime.startsWith('video/') || ['mp4', 'mov', 'webm', 'ogg'].includes(fileExt)) : false;
   const isImageFile = attachment ? (attachment.mime.startsWith('image/') || ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(fileExt)) : false;
+
+  // A plain text bubble carries its time, "edited" and the ticks inside, bottom right (designs 062,
+  // 077). Cards, media and code keep them under the bubble, and so does any message with something
+  // to warn about (not end to end, disappearing, not sent), which needs the room.
+  const isPlainText = !(isAgreement || meeting || remoteAttachment || largeFile || recordMessage || isSticker || isArticle || isPoll
+    || isZkPayment || isZkEscrow || isZkTip || isZkStream || isZkInvoice || isPayment || isTip || isCallLog || isCallOffer
+    || isGroupCall || isMissedCall || (isGif && gifUrl) || isPremium || (isAudio && audioSrc) || (isLocation && locationCoords)
+    || isMedia || attachment || msg.senderInboxId === '__bot__' || isCodeBlock);
+  const metaInside = isPlainText && !msg.viaServer && !isBurning && !msg.failed;
+  const quoted = replyMsg ? (replySender?.(replyMsg.id) ?? null) : null;
 
   return (
     <React.Fragment>
@@ -1083,7 +1099,7 @@ export const MessageBubble = React.memo(({
                   >
                     <span className={`w-[3px] rounded-full shrink-0 ${isMe ? 'bg-white/60' : 'bg-[#15171c]'}`} aria-hidden="true" />
                     <span className="flex flex-col min-w-0">
-                      <span className={`text-[12.5px] font-medium ${isMe ? 'text-white/85' : 'text-[#15171c]'}`}>{tr("Reply")}</span>
+                      <span className={`text-[12.5px] font-semibold truncate ${isMe ? 'text-white/85' : 'text-[#15171c]'}`}>{quoted ? (quoted.isMe ? tr("You") : quoted.name) : tr("Reply")}</span>
                       <span className={`text-[13px] truncate ${isMe ? 'text-white/70' : 'text-[#5b606b]'}`}>{formatMessagePreview(replyMsg.content)}</span>
                     </span>
                   </button>
@@ -1109,8 +1125,17 @@ export const MessageBubble = React.memo(({
                     {isBurned
                       ? <span className={`italic ${isMe ? 'text-white/60' : 'text-[#5b606b]'}`}>{tr("This message was deleted")}</span>
                       : content}
-                    {msg.edited && !isBurned && (
-                      <span className={`text-[12px] ml-1.5 ${isMe ? 'text-white/55' : 'text-[#5b606b]'}`}>{tr("edited")}</span>
+                    {msg.edited && !isBurned && !metaInside && (
+                      <span className={`text-[12px] ml-1.5 ${isMe ? 'text-white/75' : 'text-[#5b606b]'}`}>{tr("edited")}</span>
+                    )}
+                    {metaInside && (
+                      // Floats to the bottom right of the last line; the empty span keeps room for it
+                      // so a long last line wraps instead of running under the time.
+                      <span className={`msg-inmeta float-right inline-flex items-center gap-1 ml-3 mt-1.5 -mb-0.5 translate-y-[3px] text-[12px] leading-none tabular-nums select-none opacity-[0.72]`}>
+                        {msg.edited && !isBurned && <span>{tr("edited")}{' · '}</span>}
+                        <time dateTime={new Date(sentTime).toISOString()}>{new Date(sentTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
+                        {isMe && <MessageTicks status={msg.status} readReceipts={readReceipts} inBubble />}
+                      </span>
                     )}
                   </p>
                 )}
@@ -1147,7 +1172,7 @@ export const MessageBubble = React.memo(({
           </div>
 
           {/* Time and delivery */}
-          <div className={`msg-meta flex items-center gap-1.5 mt-1 px-1 ${isMe ? 'justify-end' : 'justify-start'}`}>
+          {!metaInside && <div className={`msg-meta flex items-center gap-1.5 mt-1 px-1 ${isMe ? 'justify-end' : 'justify-start'}`}>
             {msg.viaServer && (
               <span className="inline-flex items-center gap-1 text-[12px] text-[#9a6a12]" title={tr("This message went through our server because an encrypted connection was not available. Our server could read it.")}>
                 <LockOpen size={11} strokeWidth={2} aria-hidden="true" />{" "}{tr("Not end to end encrypted")}
@@ -1181,7 +1206,7 @@ export const MessageBubble = React.memo(({
                 )}
               </span>
             )}
-          </div>
+          </div>}
         </motion.div>
       </div>
     </React.Fragment>
