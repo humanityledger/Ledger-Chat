@@ -49,7 +49,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 030 | Sincronización del primer arranque | Escritorio | `SyncInicial.dc.html` | nueva | Diseñado |
 | 031 | Copia de seguridad del historial | Móvil | `CopiaHistorial.dc.html` | `components/chat/settings/HistoryBackupSheet.tsx` | Diseñado |
 | 032 | Restaurar una copia | Móvil | `D032.dc.html` | `components/chat/settings/HistoryBackupSheet.tsx` | Diseñado |
-| 033 | Desconectar un dispositivo: confirmación | Móvil | `D033.dc.html` | `components/link/LinkedDevicesPanel.tsx` | Diseñado |
+| 033 | Desconectar un dispositivo: confirmación | Móvil | `D033.dc.html` | `components/chat/ui/ConfirmDialog.tsx` en `LinkedDevicesPanel` | Integrado |
 | 034 | Cambio de red: contacto ya migrado | Móvil | `D034.dc.html` | `components/chat/SyncStatusStrip.tsx` | Diseñado |
 | 035 | Cambio de red: aviso en la lista de chats | Móvil | `D035.dc.html` | `components/chat/SyncStatusStrip.tsx` | Diseñado |
 | 036 | Conflicto: mensaje enviado desde otro dispositivo | Móvil | `D036.dc.html` | `components/chat/SyncStatusStrip.tsx` | Diseñado |
@@ -104,7 +104,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 075 | Notas privadas | Móvil | `NotasPrivadas.dc.html` | `components/chat/PrivateNotesView.tsx` | Diseñado |
 | 076 | Borrar para todos: confirmación | Móvil | `D076.dc.html` | `components/chat/ui/ConfirmDialog.tsx` (desde el menú del mensaje) | Integrado |
 | 077 | Mensaje editado y borrado | Móvil | `D077.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
-| 078 | Selección múltiple | Móvil | `D078.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 078 | Selección múltiple | Móvil | `D078.dc.html` | `components/terminal/LedgerChatV2.tsx` (selección) + `VirtualizedMessageList` (renderVersion) | Integrado |
 | 079 | Mensaje fijado | Móvil | `D079.dc.html` | `components/chat/MessageBubble.tsx` | Integrado |
 | 080 | Respuesta citada | Móvil | `D080.dc.html` | `components/chat/MessageBubble.tsx` | Integrado |
 | 081 | Hilo de respuestas | Móvil | `D081.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
@@ -115,7 +115,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 086 | Cámara para enviar una foto | Móvil | `D086.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
 | 087 | Editar una foto antes de enviar | Móvil | `D087.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
 | 088 | Visor de PDF | Móvil | `D088.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
-| 089 | Mensajes programados | Móvil | `D089.dc.html` | `components/chat/ScheduleMessageSheet.tsx` | Diseñado |
+| 089 | Mensajes programados | Móvil | `D089.dc.html` | `components/chat/ScheduledMessagesSheet.tsx` | Integrado |
 | 090 | Denunciar un mensaje | Móvil | `D090.dc.html` | `components/chat/ReportMessageSheet.tsx` | Integrado |
 | 091 | Chat con alguien sin verificar | Móvil | `D091.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
 | 092 | Cargando mensajes antiguos | Móvil | `D092.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
