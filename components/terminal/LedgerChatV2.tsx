@@ -10011,6 +10011,16 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               setTimeout(() => (inputRef.current as any)?.focus?.(), 250);
             }
           }}
+          // Design 179: one of the short replies goes to the caller's chat, then the call is declined.
+          onQuickReply={(text) => {
+            const caller = callPeerAddrRef.current;
+            void declineCall();
+            if (caller && /^0x[0-9a-f]{40}$/i.test(caller)) {
+              void executeSendRef.current?.(text, { to: caller }).then((ok) => {
+                if (ok) toast.success(tr("Reply sent"));
+              });
+            }
+          }}
         />,
         document.body
       ) as React.ReactNode) : null}
@@ -10323,16 +10333,16 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                       onClick: () => { setShowCallSettings(false); setShowE2EE(true); },
                       right: <ChevronRight size={16} strokeWidth={1.8} className="text-[#5b606b]" /> })}
                     {row({ icon: <Wifi size={17} strokeWidth={1.8} />, title: tr("Network"),
-                      text: networkQuality === 'poor' ? 'Weak connection, trying to recover' : 'Connection is stable',
+                      text: networkQuality === 'poor' ? tr("Weak connection, trying to recover") : tr("Connection is stable"),
                       right: callRoute.rttMs !== null ? <span className="text-[13px] text-[#5b606b] tabular-nums">{tr("{rttMs} ms", { rttMs: callRoute.rttMs })}</span> : undefined })}
                     {row({ icon: <Globe size={17} strokeWidth={1.8} />, title: tr("Route"),
                       text: callRoute.kind === 'relay'
-                        ? 'Through a relay server. Your IP address stays hidden and the media is still encrypted.'
+                        ? tr("Through a relay server. Your IP address stays hidden and the media is still encrypted.")
                         : callRoute.kind === 'direct'
-                          ? 'Direct between your devices. Your IP address is visible to the other person.'
-                          : 'Checking the connection' })}
+                          ? tr("Direct between your devices. Your IP address is visible to the other person.")
+                          : tr("Checking the connection") })}
                     {row({ icon: <Phone size={17} strokeWidth={1.8} />, title: tr("With"),
-                      text: `${callPeer ? getDisplayName(callPeer) : 'Unknown'}${callPeer ? ' (' + callPeer.slice(0, 6) + '…' + callPeer.slice(-4) + ')' : ''}` })}
+                      text: `${callPeer ? getDisplayName(callPeer) : tr("Unknown")}${callPeer ? ' (' + callPeer.slice(0, 6) + '…' + callPeer.slice(-4) + ')' : ''}` })}
 
                     <button
                       type="button"

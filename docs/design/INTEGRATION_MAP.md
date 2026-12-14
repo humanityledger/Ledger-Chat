@@ -211,13 +211,13 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 |---|---|---|---|---|---|
 | 159 | Diagnóstico de llamada | Móvil | `Llamada.dc.html` | `components/chat/call/CallScreens.tsx` + `components/chat/LiveLatency.tsx` | Bloqueado por decisión |
 | 160 | Historial de llamadas | Móvil | `LlamadasHistorial.dc.html` | `components/chat/LedgerChatCallHistory.tsx` | Integrado |
-| 161 | Llamada entrante | Móvil | `LlamadaEntrante.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
+| 161 | Llamada entrante | Móvil | `LlamadaEntrante.dc.html` | `components/chat/call/CallScreens.tsx` | Integrado |
 | 162 | Videollamada | Móvil | `Videollamada.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
 | 163 | Llamada de grupo | Móvil | `LlamadaGrupo.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
 | 164 | Llamada que no conecta | Móvil | `LlamadaFallida.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
 | 165 | Ajustes de llamadas | Móvil | `LlamadasAjustes.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 166 | Programar una llamada | Móvil | `LlamadaProgramar.dc.html` | `components/chat/ScheduleMeetingSheet.tsx` | Diseñado |
-| 167 | Llamando | Móvil | `D167.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
+| 167 | Llamando | Móvil | `D167.dc.html` | `components/chat/call/CallScreens.tsx` | Integrado |
 | 168 | Llamada minimizada | Móvil | `D168.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
 | 169 | Tarjeta de reunión en el chat | Móvil | `D169.dc.html` | `components/chat/MeetingCard.tsx` | Diseñado |
 | 170 | Videollamada en escritorio | Escritorio | `D170.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
@@ -229,7 +229,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 176 | Calidad baja | Móvil | `D176.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
 | 177 | Llamada terminada: resumen | Móvil | `D177.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
 | 178 | Unirse a una llamada por enlace | Escritorio | `D178.dc.html` | `components/chat/MeetingCard.tsx` | Diseñado |
-| 179 | Rechazar con un mensaje | Móvil | `D179.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
+| 179 | Rechazar con un mensaje | Móvil | `D179.dc.html` | `components/chat/call/CallScreens.tsx` | Integrado |
 | 180 | Ajustes de vídeo | Móvil | `D180.dc.html` | `components/chat/LedgerCallsTab.tsx` | Diseñado |
 | 181 | Relay lento durante la llamada | Móvil | `D181.dc.html` | `components/chat/LedgerCallsTab.tsx` | Bloqueado por decisión |
 
