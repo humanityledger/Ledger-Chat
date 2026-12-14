@@ -87,7 +87,7 @@ import { notificationEngine } from '@/lib/wallet/NotificationEngine';
 import { Search, Phone as PhoneIcon, Clock as ClockIcon } from 'lucide-react';
 // Rarely shown: fetched on first use, not parsed with /chat.
 const EncryptionInfoSheet = dynamic(() => import('@/components/chat/EncryptionInfoSheet').then(m => ({ default: m.EncryptionInfoSheet })), { ssr: false });
-import { hidesNotificationContent, messageNotification } from '@/lib/privacy/defaults';
+import { hidesNotificationContent, messageNotification, pushRelayText } from '@/lib/privacy/defaults';
 import { mayEdit, mayRevoke, sentAtMs, withinEditWindow } from '@/lib/chat/message-authority';
 import { wasVerified } from '@/lib/chat/verified-contacts';
 import { parseArticle } from '@/lib/chat/article';
@@ -6904,7 +6904,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
               // Push notification when tab is hidden
               if (fromPeer && mappedMsg.senderInboxId !== (client as any)?.inboxId) {
-                if (msgConvPeer) { const body = mappedContent || content; push.notifyIfHidden(msgConvPeer, typeof body === 'string' && body.includes('__ARTICLE__::') ? formatMessagePreview(body) : body); }
+                if (msgConvPeer) {
+                  // Same rules as the alert on this device, and no text unless previews are on (pushRelayText).
+                  const body = mappedContent || content;
+                  const chatMuted = (() => { try { return !!localStorage.getItem('ledger_muted_' + String(msgConvPeer).toLowerCase()); } catch { return false; } })();
+                  const relay = pushRelayText(ledgerSettings, chatMuted, typeof body === 'string' && body.includes('__ARTICLE__::') ? formatMessagePreview(body) : String(body ?? ''));
+                  if (relay.send) push.notifyIfHidden(msgConvPeer, relay.body);
+                }
               }
 
               // The message is put in the chat's list under this peer key; it is on screen when the
