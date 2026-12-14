@@ -6202,5 +6202,7 @@
  "Kind of result": "结果类型",
  "Nothing found for “{query}”.": "没有找到“{query}”。",
  "Them": "对方",
- "The search runs on this device. Nothing you type here leaves it.": "搜索在此设备上进行。你在这里输入的内容不会离开设备。"
+ "The search runs on this device. Nothing you type here leaves it.": "搜索在此设备上进行。你在这里输入的内容不会离开设备。",
+ "Delete for everyone?": "要为所有人删除吗？",
+ "The message disappears from the other devices in this chat when they next connect. If someone already read or copied it, that cannot be undone.": "其他设备下次联网时，这条消息会从本聊天中消失。如果有人已经读过或复制了它，这无法撤销。"
 }
