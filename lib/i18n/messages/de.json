@@ -6296,5 +6296,16 @@
  "This looks like a recovery phrase": "Das sieht aus wie eine Wiederherstellungsphrase",
  "Whoever has these words controls your money. Nobody legitimate, including Ledger Chat, ever asks for them. Send it only if you are completely sure.": "Wer diese Wörter hat, kontrolliert Ihr Geld. Niemand Seriöses, auch nicht Ledger Chat, fragt je danach. Senden Sie es nur, wenn Sie ganz sicher sind.",
  "This looks like a private key": "Das sieht aus wie ein privater Schlüssel",
- "Whoever has this key controls the wallet. Nobody legitimate, including Ledger Chat, ever asks for it. Send it only if you are completely sure.": "Wer diesen Schlüssel hat, kontrolliert die Wallet. Niemand Seriöses, auch nicht Ledger Chat, fragt je danach. Senden Sie ihn nur, wenn Sie ganz sicher sind."
+ "Whoever has this key controls the wallet. Nobody legitimate, including Ledger Chat, ever asks for it. Send it only if you are completely sure.": "Wer diesen Schlüssel hat, kontrolliert die Wallet. Niemand Seriöses, auch nicht Ledger Chat, fragt je danach. Senden Sie ihn nur, wenn Sie ganz sicher sind.",
+ "1 earlier message": "1 frühere Nachricht",
+ "{count} earlier messages": "{count} frühere Nachrichten",
+ "1 public community": "1 öffentliche Community",
+ "{count} public communities": "{count} öffentliche Communitys",
+ "1 active status": "1 aktiver Status",
+ "{count} active statuses": "{count} aktive Status",
+ "Exported 1 entry.": "1 Eintrag exportiert.",
+ "Exported {count} entries.": "{count} Einträge exportiert.",
+ "Wrong PIN. 1 attempt left.": "Falsche PIN. Noch 1 Versuch.",
+ "Wrong PIN. {remaining} attempts left.": "Falsche PIN. Noch {remaining} Versuche.",
+ "You deleted this message": "Sie haben diese Nachricht gelöscht"
 }

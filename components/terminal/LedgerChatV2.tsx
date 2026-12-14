@@ -138,6 +138,7 @@ import { AZTEC_WALLET_CONFIG, networkLabel } from '@/lib/aztec/wallet/config';
 import { AlphaNetworkBanner } from '@/components/zk/AlphaNetworkBanner';
 import { SyncStatusStrip } from '@/components/chat/SyncStatusStrip';
 import { SharedTextBanner } from '@/components/chat/SharedTextBanner';
+import { isTombstone, REVOKED_MARK, tombstoneOf } from '@/lib/chat/revoked-tombstone';
 import { ScamShieldBanner } from '@/components/chat/safety/ScamShieldBanner';
 import { detectSecret, loadWordlist, SECRET_TEXT, type SecretKind } from '@/lib/safety/secret-guard';
 import { mergeIntoDraft } from '@/lib/chat/share-target';
@@ -290,6 +291,7 @@ const carriesSecret = (content: unknown): boolean => {
 
 export const formatMessagePreview = (content: string): string => {
   if (typeof content !== 'string') return 'Message';
+  if (content === REVOKED_MARK) return 'This message was deleted';
   if (isSystemSignal(content)) return '';
   let cleanContent = content;
   let isBurn = false;
@@ -437,7 +439,7 @@ function attachVideo(el: HTMLVideoElement | null, stream: MediaStream | null) {
   el.muted = true;
   if (stream && el.paused) el.play().catch(() => {});
 }
-import { Archive, ArchiveRestore, ChevronUp, ChevronDown, MessageSquare, Plus, ArrowUp, WifiOff, Pin, Check, ScanQrCode, Camera, FileText, Sticker, ListChecks, CreditCard, Receipt, Waves, Navigation, Timer, Info, LoaderCircle, Minimize2, Mail, ShieldCheck, Reply, Forward, Pencil, Flag, MessagesSquare, Globe } from 'lucide-react';
+import { Archive, ArchiveRestore, ChevronUp, ChevronDown, MessageSquare, Plus, ArrowUp, WifiOff, Pin, Check, ScanQrCode, Camera, FileText, Sticker, ListChecks, CreditCard, Receipt, Waves, Navigation, Timer, Info, Minimize2, Mail, ShieldCheck, Reply, Forward, Pencil, Flag, MessagesSquare, Globe } from 'lucide-react';
 import { MonitorUp, SwitchCamera } from 'lucide-react';
 import { Sparkles as StudioIcon, SquarePen, Palette, BellOff, Keyboard, CalendarClock, CalendarPlus, CircleDot, CheckCheck, PinOff, QrCode, AtSign, BookOpen } from 'lucide-react';
 import { MEETING_JOIN_EVENT, MEETINGS_EVENT, loadMeetings, meetingPreview, parseMeeting, rememberMeeting, upcomingMeetings, type StoredMeeting } from '@/lib/chat/meeting';
@@ -5772,9 +5774,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                       if (!hasSignalUpdates) return list;
                       return list.reduce<any[]>((acc, msg) => {
                         if (pollRevokes.has(msg.id)) {
-                          changedPrev = true;
+                          if (!isTombstone(msg)) changedPrev = true;
+                          acc.push(isTombstone(msg) ? msg : tombstoneOf(msg));
                           return acc;
                         }
+                        if (isTombstone(msg)) { acc.push(msg); return acc; } // no edit, read mark or reaction on a deleted message
                         let nextMsg = msg;
                         const ec = pollEdits.get(msg.id);
                         if (ec !== undefined && msg.content !== ec) {
@@ -6524,7 +6528,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               if (inMemTarget) {
                 if (mayRevoke(inMemTarget, msg.senderInboxId)) {
                   markRevoked(revokeId);
-                  setMessages(prev => prev.filter(m => m.id !== revokeId));
+                  setMessages(prev => prev.map(m => (m.id === revokeId ? tombstoneOf(m) : m)));
                   chatDB.deleteMessages([revokeId]).catch(() => {});
                 }
               } else {
@@ -7452,9 +7456,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         if (!document.hidden) publishReadRef.current(activePeer);
 
         // Apply metadata to actual messages
-        const processedMsgs = mappedMsgs.filter(m => !revokedIds.has(m.id) && !isHidden(activePeer, m.id) && (!m.burnAtNs || m.burnAtNs > Date.now()));
+        // Design 077: a message deleted for everyone stays as one line, without its words (lib/chat/revoked-tombstone.ts).
+        const processedMsgs = mappedMsgs.map(m => (revokedIds.has(m.id) ? tombstoneOf(m) : m)).filter(m => !isHidden(activePeer, m.id) && (!m.burnAtNs || m.burnAtNs > Date.now()));
         const editedHistMsgs: any[] = [];
         for (const m of processedMsgs) {
+          if (isTombstone(m)) continue; // a deleted message takes no edit, reaction or receipt
           if (historicalEdits[m.id] !== undefined && m.content !== historicalEdits[m.id]) {
             m.content = historicalEdits[m.id];
             m.edited = true;
@@ -9359,9 +9365,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     return (
                       <>
                       {encryptionNotice}
-                      <div className="flex-1 flex flex-col items-center justify-center gap-3 p-6 text-[#5b606b]" role="status">
-                        <LoaderCircle size={22} strokeWidth={2} className="animate-spin" aria-hidden="true" />
-                        <p className="text-[14px]">{tr("Loading messages")}</p>
+                      {/* Design 092: one quiet line and the shape of the first messages, no spinner. */}
+                      <div className="flex-1 flex flex-col gap-2 px-4 pt-4" role="status" aria-live="polite" data-testid="messages-loading">
+                        <p className="self-center text-[13px] text-[#5b606b]">{tr("Loading messages")}</p>
+                        <div aria-hidden="true" className="self-start w-[62%] h-[52px] rounded-[16px_16px_16px_6px] bg-[#eceef2]" />
+                        <div aria-hidden="true" className="self-end w-[48%] h-[38px] rounded-[16px_16px_6px_16px] bg-[#e4e7ec]" />
                       </div>
                       </>
                     );

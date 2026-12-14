@@ -6,6 +6,8 @@
 
 Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se toca su aspecto), **Bloqueado por decisión** (005/006 entrar con wallet, 058 barra inferior: se queda el dock, 104/105 crear grupo desde el chat, 159/181 cifra de latencia).
 
+**14 de diciembre de 2026, ola 8 (primera parte):** 077 y 092 integradas; ver `docs/design/PENDIENTE_2026-12-14.md` § Integradas en la ola 8.
+
 **14 de diciembre de 2026, verificación contra el código:** qué falta exactamente para cada pantalla pendiente, con su evidencia, en `docs/design/PENDIENTE_2026-12-14.md`.
 
 Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/design/VERIFICACION_2026-12-13.md`). Estados: **Diseñado** (en el lienzo, sin código), **Base lista** (usa `components/ledger-ds`), **Integrado** (en producción con tests). Integrados el 14 dic: 093, 117, 118, 160, 199 (y todas las secciones de Ajustes con las piezas ld-*), 286, 297. Pasada de legibilidad en todas las pantallas no protegidas (grises a 4,5:1 o más, nada por debajo de 12 px). Base lista: la hoja compartida de Solicitudes y Nuevo grupo (182, 183, 186, 187). «nueva» = no hay componente; necesita diseño de datos y de API antes que UI.
@@ -105,7 +107,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 074 | Búsqueda dentro del chat | Móvil | `BuscarEnChat.dc.html` | `components/chat/InChatSearch.tsx` | Integrado |
 | 075 | Notas privadas | Móvil | `NotasPrivadas.dc.html` | `components/chat/PrivateNotesView.tsx` | Diseñado |
 | 076 | Borrar para todos: confirmación | Móvil | `D076.dc.html` | `components/chat/ui/ConfirmDialog.tsx` (desde el menú del mensaje) | Integrado |
-| 077 | Mensaje editado y borrado | Móvil | `D077.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 077 | Mensaje editado y borrado | Móvil | `D077.dc.html` | `components/chat/MessageBubble.tsx` (editado), `components/chat/VirtualizedMessageList.tsx` + `lib/chat/revoked-tombstone.ts` (borrado) | Integrado |
 | 078 | Selección múltiple | Móvil | `D078.dc.html` | `components/terminal/LedgerChatV2.tsx` (selección) + `VirtualizedMessageList` (renderVersion) | Integrado |
 | 079 | Mensaje fijado | Móvil | `D079.dc.html` | `components/chat/MessageBubble.tsx` | Integrado |
 | 080 | Respuesta citada | Móvil | `D080.dc.html` | `components/chat/MessageBubble.tsx` | Integrado |
@@ -120,7 +122,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 089 | Mensajes programados | Móvil | `D089.dc.html` | `components/chat/ScheduledMessagesSheet.tsx` | Integrado |
 | 090 | Denunciar un mensaje | Móvil | `D090.dc.html` | `components/chat/ReportMessageSheet.tsx` | Integrado |
 | 091 | Chat con alguien sin verificar | Móvil | `D091.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
-| 092 | Cargando mensajes antiguos | Móvil | `D092.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 092 | Cargando mensajes antiguos | Móvil | `D092.dc.html` | `components/terminal/LedgerChatV2.tsx` (primera carga), `components/chat/VirtualizedMessageList.tsx` («N mensajes anteriores») | Integrado |
 | 093 | Atajos de teclado | Escritorio | `Atajos.dc.html` | `components/chat/KeyboardShortcutsModal.tsx` | Integrado |
 | 094 | Artículo: editor | Escritorio | `D094.dc.html` | `components/chat/article/ArticleView.tsx` | Diseñado |
 | 095 | Artículo: lectura | Escritorio | `D095.dc.html` | `components/chat/article/ArticleView.tsx` | Diseñado |

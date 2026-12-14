@@ -6,11 +6,11 @@
 
 | Estado | Pantallas |
 |---|---|
-| Integrado | 40 |
+| Integrado | 42 |
 | Protegido (wallet e ID card, no se tocan) | 45 |
 | **Solo diseño**: la función existe; falta aplicar la estructura del tablero | 140 |
 | **Falta una parte**: la función existe pero le falta una pieza concreta | 10 |
-| **Función nueva**: no existe; necesita datos, API o protocolo antes que pantalla | 50 |
+| **Función nueva**: no existe; necesita datos, API o protocolo antes que pantalla | 48 |
 | **Decisión de Stefan**: choca con una decisión vigente o le falta un dato que solo decide el operador | 8 |
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
@@ -73,6 +73,15 @@ Datos resueltos desde el código: 059 tamaño máximo 32 GB en partes de 16 MB (
 ## Evidencia de las 40 integradas
 
 Las 40 tienen commit que las nombra. Hay que reforzar el test de dos grupos: 093 (Atajos), que no tiene test propio, y 285, 286 y 297, que no tienen test de pantalla. Las capturas no se guardan en el repositorio (las genera `scripts/ui/screenshots.mjs`), así que desde aquí no se pueden comprobar.
+
+## Integradas en la ola 8
+
+| Pantalla | Qué se hizo | Evidencia |
+|---|---|---|
+| 077 | `lib/chat/revoked-tombstone.ts`: el mensaje borrado se sustituye por una línea que solo guarda id, chat, autor y hora. Se aplica en los tres caminos de `LedgerChatV2` (historial, consulta periódica, directo). `mayEdit` rechaza editar un mensaje borrado. La lista de chats muestra «Este mensaje se borró». El original sigue fuera de IndexedDB, como antes. | `test/unit/chat/revoked-and-plurals.test.ts` |
+| 092 | Primera carga del chat con la estructura del tablero; botón «N mensajes anteriores» con frase completa y texto `#475061` a 13 px. | El mismo test |
+
+Corregido de paso: cinco frases que metían palabras inglesas dentro de una traducción (`{value}` = "message"/"messages", y lo mismo en comunidades, historias, exportar pagos y el PIN), y el punto gris de «Enviando» (la norma no admite puntos de estado). 12 frases nuevas en es, ru, de y zh. Sin capturas: en este entorno no hay `node_modules` ni navegador; las genera `scripts/ui/screenshots.mjs`.
 
 ## Añadido el mismo día: Escudo antiestafas
 
@@ -157,7 +166,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 066 | Nota de voz | Solo diseño | `CustomAudioPlayer` + grabación. |
 | 067 | Visor de fotos y vídeos | Solo diseño | Visor dentro de `RemoteAttachmentBubble` y `MessageBubble`. |
 | 075 | Notas privadas | Solo diseño | `PrivateNotesView`. Texto corregido: se sincroniza cifrado con tus otros dispositivos. |
-| 077 | Mensaje editado y borrado | Función nueva | «Editado» hecho. Falta el aviso «X borró este mensaje»: hoy el mensaje revocado desaparece sin dejar rastro. |
+| 077 | Mensaje editado y borrado | **Integrado** (ola 8) | El mensaje borrado para todos deja una línea («Borraste este mensaje» / «Este mensaje se borró») en el historial, en la consulta periódica y en directo; sin texto, archivos ni reacciones, y no se puede editar. |
 | 081 | Hilo de respuestas | Función nueva | No existen hilos de respuestas. |
 | 083 | El contacto cambió de dispositivo | Función nueva | No hay aviso de cambio de números de seguridad cuando el contacto cambia de dispositivo. |
 | 084 | Adjunto que falló | Función nueva | No hay reintento de un adjunto que falló al subir (sí reintentos automáticos en archivos por partes). |
@@ -166,7 +175,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 087 | Editar una foto antes de enviar | Función nueva | No existe editor de fotos (recortar, girar, tapar). |
 | 088 | Visor de PDF | Falta una parte | Los PDF se envían y descargan (`RemoteAttachmentBubble`); falta el visor dentro de la app. |
 | 091 | Chat con alguien sin verificar | Función nueva | Hasta el 31-12-2026 hay cuentas sin marca de verificación (entrada con Ethereum); falta la edad de la cuenta, que la app no guarda. |
-| 092 | Cargando mensajes antiguos | Función nueva | La lista de mensajes no pagina: `onLoadMore` no carga mensajes antiguos. |
+| 092 | Cargando mensajes antiguos | **Integrado** (ola 8) | Diagnóstico corregido: no era función nueva. `getMessages` lee todo el historial de la base local de XMTP y la lista lo muestra por tramos, así que `onLoadMore` vacío es correcto. Se aplicó el tablero a la primera carga (una línea y dos burbujas quietas, sin spinner) y se corrigió «N mensajes anteriores» (frase entera traducida, contraste 4,5:1). |
 | 094 | Artículo: editor | Solo diseño | `ArticleView`. |
 | 095 | Artículo: lectura | Solo diseño | `ArticleView`. |
 | 096 | Enlace con vista previa desactivada | Función nueva | No existe el ajuste para desactivar vistas previas. Tablero marcado como [FUNCIÓN PROPUESTA]. |
@@ -362,7 +371,7 @@ Nada pendiente (protegidas o integradas).
 
 ## Orden recomendado
 
-1. **Solo diseño** primero, por áreas y sobre los mismos harness que ya se usan (`components/chat/e2e`), con su captura y su test, como las 40 integradas.
+1. **Solo diseño** primero, por áreas y sobre los mismos harness que ya se usan (`components/chat/e2e`), con su captura y su test, como las integradas.
 2. **Falta una parte**: cada una es una tarea pequeña con su test.
 3. **Función nueva** solo con su diseño de datos y API aprobado; muchas tocan privacidad (denuncias, contactos en común, exportar un chat) y deben pasar por PROTOCOLO_MAESTRO §8.
 4. Las **decisiones** no se integran hasta que Stefan decida.

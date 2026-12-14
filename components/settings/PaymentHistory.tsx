@@ -38,7 +38,7 @@ export function PaymentHistory() {
     link.download = `ledger-chat-private-payments-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast.success(t("Exported {length} {value}.", { length: items.length, value: items.length === 1 ? 'entry' : 'entries' }));
+    toast.success(items.length === 1 ? t("Exported 1 entry.") : t("Exported {count} entries.", { count: items.length }));
   };
 
   return (

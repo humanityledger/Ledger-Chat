@@ -276,7 +276,7 @@ export const LedgerCommunitiesTab: React.FC<LedgerCommunitiesTabProps> = ({ myAd
         )
       ) : (
         <>
-          <SectionLabel>{t("{length} public {value}", { length: visiblePublic.length, value: visiblePublic.length === 1 ? 'community' : 'communities' })}</SectionLabel>
+          <SectionLabel>{visiblePublic.length === 1 ? t("1 public community") : t("{count} public communities", { count: visiblePublic.length })}</SectionLabel>
           {visiblePublic.length === 0 ? (
             <EmptyState
               title={q ? t("No matches") : t("No public communities yet")}

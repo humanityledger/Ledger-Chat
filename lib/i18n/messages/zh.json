@@ -6296,5 +6296,16 @@
  "This looks like a recovery phrase": "这看起来像是恢复短语",
  "Whoever has these words controls your money. Nobody legitimate, including Ledger Chat, ever asks for them. Send it only if you are completely sure.": "拥有这些单词的人就能控制你的钱。任何正当的人，包括 Ledger Chat，都不会向你索要。只有在你完全确定时才发送。",
  "This looks like a private key": "这看起来像是私钥",
- "Whoever has this key controls the wallet. Nobody legitimate, including Ledger Chat, ever asks for it. Send it only if you are completely sure.": "拥有此私钥的人就能控制该钱包。任何正当的人，包括 Ledger Chat，都不会向你索要。只有在你完全确定时才发送。"
+ "Whoever has this key controls the wallet. Nobody legitimate, including Ledger Chat, ever asks for it. Send it only if you are completely sure.": "拥有此私钥的人就能控制该钱包。任何正当的人，包括 Ledger Chat，都不会向你索要。只有在你完全确定时才发送。",
+ "1 earlier message": "1 条更早的消息",
+ "{count} earlier messages": "{count} 条更早的消息",
+ "1 public community": "1 个公开社区",
+ "{count} public communities": "{count} 个公开社区",
+ "1 active status": "1 条进行中的动态",
+ "{count} active statuses": "{count} 条进行中的动态",
+ "Exported 1 entry.": "已导出 1 条记录。",
+ "Exported {count} entries.": "已导出 {count} 条记录。",
+ "Wrong PIN. 1 attempt left.": "PIN 错误。还剩 1 次机会。",
+ "Wrong PIN. {remaining} attempts left.": "PIN 错误。还剩 {remaining} 次机会。",
+ "You deleted this message": "你删除了这条消息"
 }
