@@ -6361,5 +6361,13 @@
  "Filtered": "Filtradas",
  "With the privacy shield on, first messages from people you don't know wait here. They don't ring or notify you until you accept.": "Con el escudo de privacidad activado, los primeros mensajes de quien no conoces esperan aquí. No suenan ni te avisan hasta que aceptas.",
  "Nothing filtered": "Nada filtrado",
- "They leave Requests without being accepted, on all your devices. Nobody is told.": "Salen de Solicitudes sin aceptarse, en todos tus dispositivos. No se avisa a nadie."
+ "They leave Requests without being accepted, on all your devices. Nobody is told.": "Salen de Solicitudes sin aceptarse, en todos tus dispositivos. No se avisa a nadie.",
+ "We could not find your passkey": "No encontramos tu llave de acceso",
+ "This device has no Ledger Chat passkey of your account. You may have created it on another device or in another Apple or Google account.": "Este dispositivo no tiene ninguna llave de acceso de tu cuenta de Ledger Chat. Puede que la crearas en otro dispositivo o en otra cuenta de Apple o Google.",
+ "Try another Apple or Google account": "Probar con otra cuenta de Apple o Google",
+ "Or a password manager": "O un gestor de contraseñas",
+ "Sign in from another linked device": "Entrar desde otro dispositivo enlazado",
+ "Create a passkey here with Face ID and confirm it there": "Crea aquí una llave con Face ID y confírmala allí",
+ "What to do if you have none": "Qué hacer si no tienes ninguno",
+ "Your account opens only with one of its passkeys or from a device where it is open. There is no password we could reset.": "Tu cuenta solo se abre con una de sus llaves de acceso o desde un dispositivo donde esté abierta. No hay contraseña que podamos restablecer."
 }

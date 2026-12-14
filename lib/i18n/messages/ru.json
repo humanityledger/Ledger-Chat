@@ -6361,5 +6361,13 @@
  "Filtered": "Отфильтрованные",
  "With the privacy shield on, first messages from people you don't know wait here. They don't ring or notify you until you accept.": "Когда щит приватности включён, первые сообщения от незнакомых ждут здесь. Они не звонят и не уведомляют, пока вы не примете.",
  "Nothing filtered": "Ничего не отфильтровано",
- "They leave Requests without being accepted, on all your devices. Nobody is told.": "Они уйдут из запросов без принятия на всех ваших устройствах. Никто не получит уведомления."
+ "They leave Requests without being accepted, on all your devices. Nobody is told.": "Они уйдут из запросов без принятия на всех ваших устройствах. Никто не получит уведомления.",
+ "We could not find your passkey": "Мы не нашли ваш ключ доступа",
+ "This device has no Ledger Chat passkey of your account. You may have created it on another device or in another Apple or Google account.": "На этом устройстве нет ключа доступа вашего аккаунта Ledger Chat. Возможно, вы создали его на другом устройстве или в другом аккаунте Apple или Google.",
+ "Try another Apple or Google account": "Попробовать другой аккаунт Apple или Google",
+ "Or a password manager": "Или менеджер паролей",
+ "Sign in from another linked device": "Войти с другого связанного устройства",
+ "Create a passkey here with Face ID and confirm it there": "Создайте здесь ключ с Face ID и подтвердите его там",
+ "What to do if you have none": "Что делать, если его нет",
+ "Your account opens only with one of its passkeys or from a device where it is open. There is no password we could reset.": "Аккаунт открывается только одним из его ключей доступа или с устройства, где он уже открыт. Пароля, который мы могли бы сбросить, нет."
 }
