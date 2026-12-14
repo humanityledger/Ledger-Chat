@@ -265,7 +265,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 200 | Cuenta y perfil | Móvil | `AjustesCuenta.dc.html` | `components/chat/LedgerChatProfile.tsx` | Diseñado |
 | 201 | Nombre de usuario y enlace | Móvil | `AjustesUsuario.dc.html` | `components/chat/LedgerChatProfile.tsx` | Diseñado |
 | 202 | Seguridad | Móvil | `AjustesSeguridad.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 203 | Almacenamiento y datos | Móvil | `AjustesAlmacenamiento.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 203 | Almacenamiento y datos | Móvil | `AjustesAlmacenamiento.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado (por tipo de almacenamiento del navegador, no por vídeos o fotos; sin descarga automática ni ahorro de datos en llamadas: no existen) |
 | 204 | Idioma | Móvil | `AjustesIdioma.dc.html` | `components/i18n/LanguagePicker.tsx` | Integrado |
 | 205 | Chats y mensajes temporales | Móvil | `AjustesChats.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado (sin «Guardar fotos en la galería» ni «Exportar un chat»: no existen; el 216 es función nueva) |
 | 206 | Bloqueados | Móvil | `AjustesBloqueados.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado (sin «Bloquear a alguien» desde aquí: se bloquea desde la información del chat) |

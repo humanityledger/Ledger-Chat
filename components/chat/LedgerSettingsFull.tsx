@@ -1446,16 +1446,17 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                 const pct = storageUsage?.originBytes != null && storageUsage.quotaBytes ? Math.min(100, (storageUsage.originBytes / storageUsage.quotaBytes) * 100) : 0;
                 const count = storageUsage?.localCount ?? 0;
                 return (
-                  <div className="lg-card rounded-2xl p-5 mb-6" aria-busy={!storageUsage}>
-                    <p className="text-[12px] text-[#5b606b] font-semibold mb-3">{tr("Local storage used")}</p>
+                  <div className="ld-card ld-card--pad mb-6" aria-busy={!storageUsage} data-testid="storage-summary">
+                    {/* Design 203 (14 Dec 2026): the total on this device first, then each kind as a row. */}
+                    <p className="ld-meta mb-2">{tr("On this device")}</p>
                     <div className="flex items-end gap-2 mb-3">
-                      <p className="text-[40px] font-semibold text-[#15171c] leading-none tabular-nums">{storageUsage ? shown.value : '…'}</p>
-                      <p className="text-[16px] font-semibold text-[#5b606b] mb-1">{tr(shown.unit)}</p>
+                      <p className="leading-none tabular-nums" style={{ fontSize: 36, fontWeight: 600, color: 'var(--ld-ink)' }}>{storageUsage ? shown.value : '…'}</p>
+                      <p className="ld-meta mb-1" style={{ fontSize: 16, fontWeight: 600 }}>{tr(shown.unit)}</p>
                     </div>
-                    <div className="w-full bg-[#e4e7ec] rounded-full h-2">
-                      <div className="bg-[#15171c] h-2 rounded-full transition-all" style={{ width: `${Math.max(pct, storageUsage ? 1 : 0)}%` }} />
+                    <div className="w-full rounded-full h-2" style={{ background: 'var(--ld-line)' }} role="img" aria-label={tr("{value} {unit} used on this device", { value: shown.value, unit: tr(shown.unit) })}>
+                      <div className="h-2 rounded-full" style={{ background: 'var(--ld-ink)', width: `${Math.max(pct, storageUsage ? 1 : 0)}%` }} />
                     </div>
-                    <p className="text-[12px] text-[#5b606b] mt-2">{tr("Everything this site keeps in this browser, as the browser counts it.")}</p>
+                    <p className="ld-small mt-2">{tr("Everything this site keeps in this browser, as the browser counts it.")}</p>
                     {storageUsage && (() => {
                       const opfs = storageUsage.opfsFiles.reduce((a, f) => a + f.bytes, 0);
                       const d = storageUsage.details;
@@ -1466,18 +1467,18 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                         { label: tr("Settings and lists"), bytes: storageUsage.localBytes, hint: tr("{count} Ledger Chat items.", { count }) },
                       ].filter(r => r.bytes > 0 || r.label === tr("Settings and lists"));
                       return (
-                        <div className="mt-4 border-t border-[#f0f1f4]">
+                        <ul className="mt-3 list-none m-0 p-0" data-testid="storage-kinds">
                           {rows.map(r => { const f = formatBytes(r.bytes); return (
-                            <div key={r.label} className="flex items-start justify-between gap-3 py-2.5 border-b border-[#f0f1f4] last:border-0">
-                              <div className="min-w-0">
-                                <p className="text-[13.5px] font-medium text-[#15171c]">{r.label}</p>
-                                <p className="text-[12px] text-[#5b606b] leading-snug">{r.hint}</p>
-                              </div>
-                              <p className="text-[13.5px] font-semibold text-[#15171c] tabular-nums shrink-0">{f.value} {tr(f.unit)}</p>
-                            </div>
+                            <li key={r.label} className="ld-row" style={{ paddingLeft: 0, paddingRight: 0, alignItems: 'flex-start' }}>
+                              <span className="ld-row__text">
+                                <span className="ld-body" style={{ fontWeight: 500 }}>{r.label}</span>
+                                <span className="ld-small">{r.hint}</span>
+                              </span>
+                              <span className="ld-body tabular-nums shrink-0" style={{ fontWeight: 600 }}>{f.value} {tr(f.unit)}</span>
+                            </li>
                           ); })}
-                          {!d && <p className="text-[12px] text-[#5b606b] pt-2">{tr("This browser does not report the split by kind; the total above is exact.")}</p>}
-                        </div>
+                          {!d && <li className="ld-small pt-2">{tr("This browser does not report the split by kind; the total above is exact.")}</li>}
+                        </ul>
                       );
                     })()}
                   </div>
