@@ -6461,5 +6461,17 @@
  "Public fee": "Öffentliche Gebühr",
  "Use amounts you can afford to lose while the beta lasts.": "Verwende während der Beta nur Beträge, deren Verlust du verkraften kannst.",
  "{count} of {max}": "{count} von {max}",
- "You have reached {max} linked computers. Linking another signs out the one linked longest ago; to choose which, unlink one first.": "Du hast {max} verknüpfte Computer erreicht. Wenn du einen weiteren verknüpfst, wird der am längsten verknüpfte abgemeldet; um selbst zu wählen, trenne vorher einen."
+ "You have reached {max} linked computers. Linking another signs out the one linked longest ago; to choose which, unlink one first.": "Du hast {max} verknüpfte Computer erreicht. Wenn du einen weiteren verknüpfst, wird der am längsten verknüpfte abgemeldet; um selbst zu wählen, trenne vorher einen.",
+ "Prover parameters": "Prover-Parameter",
+ "The app downloads them again on your next visit.": "Die App lädt sie bei deinem nächsten Besuch erneut herunter.",
+ "Downloaded again on your next private payment.": "Werden bei deiner nächsten privaten Zahlung erneut heruntergeladen.",
+ "Cached photos and previews": "Zwischengespeicherte Fotos und Vorschauen",
+ "Copies kept in this browser.": "Kopien, die in diesem Browser gespeichert sind.",
+ "Local copy of messages": "Lokale Kopie der Nachrichten",
+ "They come back from your encrypted inbox.": "Sie kommen aus deinem verschlüsselten Posteingang zurück.",
+ "{value} {unit} on this device": "{value} {unit} auf diesem Gerät",
+ "What is removed": "Was entfernt wird",
+ "Your message database, private wallet, contacts and settings are kept. Ledger Chat reloads when it finishes.": "Nachrichtendatenbank, private Wallet, Kontakte und Einstellungen bleiben erhalten. Ledger Chat lädt danach neu.",
+ "Clear": "Leeren",
+ "Only the copies kept in this browser are removed. Your messages are not touched.": "Nur die in diesem Browser gespeicherten Kopien werden entfernt. Deine Nachrichten bleiben unberührt."
 }

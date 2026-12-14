@@ -6461,5 +6461,17 @@
  "Public fee": "公开手续费",
  "Use amounts you can afford to lose while the beta lasts.": "测试期间，请只使用你能承受损失的金额。",
  "{count} of {max}": "{count}/{max}",
- "You have reached {max} linked computers. Linking another signs out the one linked longest ago; to choose which, unlink one first.": "已关联 {max} 台电脑，达到上限。再关联一台会让最早关联的那台退出登录；如想自己选择，请先取消关联一台。"
+ "You have reached {max} linked computers. Linking another signs out the one linked longest ago; to choose which, unlink one first.": "已关联 {max} 台电脑，达到上限。再关联一台会让最早关联的那台退出登录；如想自己选择，请先取消关联一台。",
+ "Prover parameters": "证明器参数",
+ "The app downloads them again on your next visit.": "下次访问时应用会重新下载它们。",
+ "Downloaded again on your next private payment.": "下次私密付款时会重新下载。",
+ "Cached photos and previews": "缓存的照片和预览",
+ "Copies kept in this browser.": "保存在此浏览器中的副本。",
+ "Local copy of messages": "消息的本地副本",
+ "They come back from your encrypted inbox.": "它们会从你的加密收件箱恢复。",
+ "{value} {unit} on this device": "此设备上 {value} {unit}",
+ "What is removed": "会删除的内容",
+ "Your message database, private wallet, contacts and settings are kept. Ledger Chat reloads when it finishes.": "消息数据库、私密钱包、联系人和设置都会保留。完成后 Ledger Chat 会重新加载。",
+ "Clear": "清除",
+ "Only the copies kept in this browser are removed. Your messages are not touched.": "只删除保存在此浏览器中的副本，不会动你的消息。"
 }

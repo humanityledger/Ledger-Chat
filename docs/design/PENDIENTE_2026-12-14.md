@@ -321,7 +321,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 212 | Últimos accesos | Solo diseño | Accesos por dispositivo (`lastSeenAt`). |
 | 213 | Añadir una llave de acceso | Solo diseño | `BackupPasskeyCard`. |
 | 214 | Bloqueo de la app | Falta una parte | Existe el bloqueo con PIN al abrir el chat (`biometric_lock`, «Ask for your PIN before the chat opens»); falta hacerlo con cara o huella (passkey). |
-| 215 | Liberar espacio | Solo diseño | Borrar caché («Cleared {count} cached items»). |
+| 215 | Liberar espacio | **Integrado** (ola 24) | Hojas «Clear cache» y «Manage media» con la estructura del tablero: qué se borra (filas ld-row con tamaño cuando el navegador lo da), qué se conserva y una acción de peligro que no es la principal. Omitido: el reparto por chat del tablero (no se mide). `test/unit/settings/free-space-board-215.test.ts`. |
 | 216 | Exportar un chat | Función nueva | No existe exportar un solo chat (sí la copia completa del historial). |
 | 217 | Excepciones de notificaciones | Función nueva | No existen excepciones de notificaciones por chat. |
 | 218 | Nodo de Aztec | Solo diseño | `NodeChoiceSheet` (nodo propio). |

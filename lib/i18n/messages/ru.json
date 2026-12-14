@@ -6461,5 +6461,17 @@
  "Public fee": "Публичная комиссия",
  "Use amounts you can afford to lose while the beta lasts.": "Пока идёт бета-тест, используйте суммы, потерю которых вы можете себе позволить.",
  "{count} of {max}": "{count} из {max}",
- "You have reached {max} linked computers. Linking another signs out the one linked longest ago; to choose which, unlink one first.": "Вы достигли предела в {max} связанных компьютеров. Если связать ещё один, выйдет тот, что связан дольше всех; чтобы выбрать самому, сначала отвяжите один."
+ "You have reached {max} linked computers. Linking another signs out the one linked longest ago; to choose which, unlink one first.": "Вы достигли предела в {max} связанных компьютеров. Если связать ещё один, выйдет тот, что связан дольше всех; чтобы выбрать самому, сначала отвяжите один.",
+ "Prover parameters": "Параметры прувера",
+ "The app downloads them again on your next visit.": "Приложение снова загрузит их при следующем посещении.",
+ "Downloaded again on your next private payment.": "Загрузятся снова при следующем приватном платеже.",
+ "Cached photos and previews": "Сохранённые фото и превью",
+ "Copies kept in this browser.": "Копии, хранящиеся в этом браузере.",
+ "Local copy of messages": "Локальная копия сообщений",
+ "They come back from your encrypted inbox.": "Они вернутся из вашего зашифрованного ящика.",
+ "{value} {unit} on this device": "{value} {unit} на этом устройстве",
+ "What is removed": "Что удаляется",
+ "Your message database, private wallet, contacts and settings are kept. Ledger Chat reloads when it finishes.": "База сообщений, приватный кошелёк, контакты и настройки сохраняются. По завершении Ledger Chat перезагрузится.",
+ "Clear": "Очистить",
+ "Only the copies kept in this browser are removed. Your messages are not touched.": "Удаляются только копии в этом браузере. Ваши сообщения не затрагиваются."
 }

@@ -277,7 +277,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 212 | Últimos accesos | Móvil | `D212.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 213 | Añadir una llave de acceso | Móvil | `D213.dc.html` | `components/link/BackupPasskeyCard.tsx` | Diseñado |
 | 214 | Bloqueo de la app | Móvil | `D214.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 215 | Liberar espacio | Móvil | `D215.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 215 | Liberar espacio | Móvil | `D215.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado (ola 24; sin reparto por chat: el código no mide archivos por chat) |
 | 216 | Exportar un chat | Móvil | `D216.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 217 | Excepciones de notificaciones | Móvil | `D217.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 218 | Nodo de Aztec | Móvil | `D218.dc.html` | `components/chat/settings/NodeChoiceSheet.tsx` | Diseñado |

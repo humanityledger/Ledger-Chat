@@ -1489,7 +1489,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
 
               <Group title={tr("Manage")} footer={tr("Clearing cache removes temporary data only. Your conversations are stored via XMTP and are safe.")}>
                 <Row icon={<RefreshCw size={18} />} label={tr("Clear cache")} sublabel={tr("Remove temporary files")} onTap={() => setModal('clearCache')} />
-                <Row icon={<HardDrive size={18} />} label={tr("Manage media")} sublabel={tr("Photos, videos, and files")} onTap={() => setModal('manage_media')} />
+                <Row icon={<HardDrive size={18} />} label={tr("Manage media")} sublabel={tr("Cached photos and previews")} onTap={() => setModal('manage_media')} />
               </Group>
 
               <Group>
@@ -1816,18 +1816,48 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               {modal === 'history_backup' && <HistoryBackupSheet account={myAddress || address} onClose={() => setModal(null)} />}
               {modal === 'aztec_node' && <NodeChoiceSheet onClose={() => setModal(null)} />}
               {modal === 'payments_settings' && <PaymentsSettingsSheet onClose={() => setModal(null)} />}
-              {modal === 'clearCache' && (
-                <div className="px-6 pb-6">
-                  <h3 className="text-[20px] font-semibold text-[#15171c] mb-2">{tr("Clear cache")}</h3>
-                  <p className="text-[14px] text-[#5b606b] mb-6 leading-relaxed">{tr("Removes the offline app files, the prover parameters (downloaded again on your next private payment), cached images and the local copy of messages (they come back from your encrypted inbox). Your message database, private wallet, contacts and settings are kept.")}</p>
-                  <button type="button" onClick={purgeCache} className="w-full py-4 bg-[#e5484d] rounded-2xl text-white font-semibold text-[16px]">
-                    {tr("Clear Cache")}
-                  </button>
-                  <button type="button" onClick={() => setModal(null)} className="w-full py-3 mt-2 text-[#5b606b] font-semibold text-[16px]">
-                    {tr("Cancel")}
-                  </button>
-                </div>
-              )}
+              {modal === 'clearCache' && (() => {
+                // Design 215 (14 Dec 2026): what goes and what stays, then one action. The board lists
+                // space per chat; the app does not measure files per chat, so it lists what this button
+                // really removes (purgeCache above), with sizes only where the browser reports them.
+                const d = storageUsage?.details;
+                const total = storageUsage?.originBytes != null ? formatBytes(storageUsage.originBytes) : null;
+                const offline = d ? formatBytes(d.caches + d.serviceWorker) : null;
+                const media = storageUsage ? formatBytes(storageUsage.mediaBytes) : null;
+                const removed: { label: string; hint: string; size: { value: string; unit: string } | null }[] = [
+                  { label: tr("Offline app files"), hint: tr("The app downloads them again on your next visit."), size: offline },
+                  { label: tr("Prover parameters"), hint: tr("Downloaded again on your next private payment."), size: null },
+                  { label: tr("Cached photos and previews"), hint: tr("Copies kept in this browser."), size: media },
+                  { label: tr("Local copy of messages"), hint: tr("They come back from your encrypted inbox."), size: null },
+                ];
+                return (
+                  <div className="px-5 pb-5 flex flex-col gap-3" data-testid="free-space">
+                    <div>
+                      <h3 className="ld-title">{tr("Clear cache")}</h3>
+                      {total && <p className="ld-meta mt-1 tabular-nums">{tr("{value} {unit} on this device", { value: total.value, unit: tr(total.unit) })}</p>}
+                    </div>
+                    <p className="ld-label">{tr("What is removed")}</p>
+                    <ul className="ld-card list-none m-0 p-0">
+                      {removed.map(r => (
+                        <li key={r.label} className="ld-row" style={{ alignItems: 'flex-start' }}>
+                          <span className="ld-row__text">
+                            <span className="ld-body block" style={{ fontWeight: 500 }}>{r.label}</span>
+                            <span className="ld-small block">{r.hint}</span>
+                          </span>
+                          {r.size && <span className="ld-meta tabular-nums shrink-0">{r.size.value} {tr(r.size.unit)}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="ld-note"><span style={{ flex: 'none', marginTop: 2 }}><Check size={16} aria-hidden="true" /></span><span>{tr("Your message database, private wallet, contacts and settings are kept. Ledger Chat reloads when it finishes.")}</span></div>
+                    <button type="button" onClick={purgeCache} className="ld-btn ld-btn--secondary ld-btn--danger w-full" style={{ height: 48 }}>
+                      <RefreshCw size={16} aria-hidden="true" />{tr("Clear cache")}
+                    </button>
+                    <button type="button" onClick={() => setModal(null)} className="ld-btn ld-btn--text w-full">
+                      {tr("Cancel")}
+                    </button>
+                  </div>
+                );
+              })()}
 
               {/* ── Delete account (design 020): the server first, then this device ── */}
               {modal === 'deleteAccount' && (
@@ -1876,22 +1906,38 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
 
               {/* ── Manage Media ── */}
               {modal === 'manage_media' && (() => {
-                const totalBytes = storageUsage?.mediaBytes ?? 0; const mediaCount = storageUsage?.mediaCount ?? 0;
-                const mb = (totalBytes / (1024 * 1024)).toFixed(2);
+                // Design 215 (14 Dec 2026): the size on this device, one row per kind with its own action,
+                // and what stays. Only photos and previews cached as data in this browser are measured
+                // here (lib/storage/usage.ts), so that is the one row; there is no split per chat.
+                const media = formatBytes(storageUsage?.mediaBytes ?? 0); const mediaCount = storageUsage?.mediaCount ?? 0;
                 return (
-                  <div className="px-6 pb-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-[20px] font-semibold text-[#15171c]">{tr("Manage media")}</h3>
-                      <button type="button" onClick={() => setModal(null)} className="icon-btn w-8 h-8 rounded-full lg-pill flex items-center justify-center"><X size={16} className="text-[#5b606b]" /></button>
+                  <div className="px-5 pb-5 flex flex-col gap-3" data-testid="manage-media">
+                    <div className="flex items-start gap-2">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="ld-title">{tr("Manage media")}</h3>
+                        <p className="ld-meta mt-1 tabular-nums" aria-busy={!storageUsage}>{storageUsage ? tr("{value} {unit} on this device", { value: media.value, unit: tr(media.unit) }) : tr("Checking…")}</p>
+                      </div>
+                      <button type="button" onClick={() => setModal(null)} className="ld-icon-btn" aria-label={tr("Close")}><X size={20} aria-hidden="true" /></button>
                     </div>
-                    <div className="lg-card rounded-2xl p-5 mb-5">
-                      <p className="text-[13px] text-[#5b606b] mb-1">{tr("Cached media storage")}</p>
-                      <p className="text-[28px] font-semibold text-[#15171c]">{mb} <span className="text-[16px] font-medium text-[#5b606b]">{tr("MB")}</span></p>
-                      <p className="text-[12px] text-[#5b606b] mt-1">{(mediaCount === 1 ? tr("1 media item") : tr("{mediaCount} media items", { mediaCount }))}</p>
-                      <div className="mt-3 h-2 bg-[#e4e7ec] rounded-full overflow-hidden"><div className="h-full bg-[#15171c] rounded-full" style={{ width: `${Math.min((parseFloat(mb) / 10) * 100, 100)}%` }} /></div>
+                    <div className="ld-card">
+                      <div className="ld-row">
+                        <span className="ld-row__icon" aria-hidden="true"><HardDrive size={18} /></span>
+                        <span className="ld-row__text">
+                          <span className="ld-body block" style={{ fontWeight: 500 }}>{tr("Cached photos and previews")}</span>
+                          <span className="ld-small block tabular-nums">{mediaCount === 1 ? tr("1 media item") : tr("{mediaCount} media items", { mediaCount })} · {media.value} {tr(media.unit)}</span>
+                        </span>
+                        <button
+                          type="button"
+                          disabled={mediaCount === 0}
+                          onClick={() => { const n = purgeCachedMedia(); toast.success(n === 1 ? tr("Cleared 1 cached item") : tr("Cleared {count} cached items", { count: n })); setStorageTick(t => t + 1); setModal(null); }}
+                          className="ld-btn ld-btn--secondary ld-btn--compact ld-btn--danger"
+                          style={{ minHeight: 44 }}
+                          aria-label={tr("Clear media cache")}
+                        >{tr("Clear")}</button>
+                      </div>
                     </div>
-                    <button type="button" onClick={() => { const n = purgeCachedMedia(); toast.success(n === 1 ? tr("Cleared 1 cached item") : tr("Cleared {count} cached items", { count: n })); setStorageTick(t => t + 1); setModal(null); }} className="w-full py-4 bg-[#e5484d] rounded-2xl text-white font-semibold text-[16px] mb-2">{tr("Clear media cache")}</button>
-                    <button type="button" onClick={() => setModal(null)} className="w-full py-3 text-[#5b606b] font-semibold text-[16px]">{tr("Cancel")}</button>
+                    <div className="ld-note"><span style={{ flex: 'none', marginTop: 2 }}><Info size={16} aria-hidden="true" /></span><span>{tr("Only the copies kept in this browser are removed. Your messages are not touched.")}</span></div>
+                    <button type="button" onClick={() => setModal(null)} className="ld-btn ld-btn--text w-full">{tr("Cancel")}</button>
                   </div>
                 );
               })()}
