@@ -75,18 +75,16 @@ export function WallpaperPickerSheet({
             </div>
 
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#f2f4f7]">
-              <div>
-                <h2 className="text-[20px] font-bold text-[#15171c] leading-none">
-                  {t("Chat Wallpaper")}
-                </h2>
-                <p className="text-[13px] text-[#5b606b] mt-1">{t("For your chat with {peerDisplayName}", { peerDisplayName })}
-                </p>
+            {/* Design 227 (14 Dec 2026): the board structure — title, whose chat, swatches as one choice. */}
+            <div className="flex items-center justify-between px-5 py-3">
+              <div className="min-w-0">
+                <h2 className="ld-title">{t("Chat Wallpaper")}</h2>
+                <p className="ld-meta" style={{ marginTop: 2 }}>{t("For your chat with {peerDisplayName}", { peerDisplayName })}</p>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="icon-btn w-9 h-9 rounded-full lg-tile flex items-center justify-center text-[#475061] hover:bg-[#e4e7ec] transition-colors"
+                className="ld-icon-btn"
                 aria-label={t("Close")}
               >
                 <X size={18} strokeWidth={2} />
@@ -94,18 +92,20 @@ export function WallpaperPickerSheet({
             </div>
 
             {/* Grid */}
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 p-5 pb-12">
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 px-5 pt-2 pb-12" role="radiogroup" aria-label={t("Chat Wallpaper")} data-testid="wallpaper-grid">
               {WALLPAPER_OPTIONS.map((opt) => {
                 const isActive = opt.id === currentWallpaperId;
                 return (
                   <motion.button
                     key={opt.id}
                     type="button"
-                    whileTap={{ scale: 0.94 }}
+                    role="radio"
+                    aria-checked={isActive}
+                    aria-label={t(opt.label)}
+                    whileTap={{ scale: 0.97 }}
                     onClick={() => { onSelect(opt); onClose(); }}
-                    className={`relative rounded-2xl overflow-hidden border-2 transition-all ${
-                      isActive ? "border-[#15171c] shadow-lg" : "border-transparent"
-                    }`}
+                    className="relative rounded-2xl overflow-hidden border-2"
+                    style={{ borderColor: isActive ? 'var(--ld-ink)' : 'var(--ld-line)' }}
                   >
                     {/* Swatch */}
                     <div
@@ -113,15 +113,15 @@ export function WallpaperPickerSheet({
                       style={opt.preview}
                     />
                     {/* Label */}
-                    <div className="bg-white px-2 py-1.5 text-center">
-                      <span className="text-[12px] font-medium text-[#15171c] leading-none">
+                    <div className="px-2 py-1.5 text-center" style={{ background: 'var(--ld-surface, #fff)' }}>
+                      <span className="ld-small" style={{ color: 'var(--ld-ink)', fontWeight: isActive ? 600 : 500 }}>
                         {t(opt.label)}
                       </span>
                     </div>
                     {/* Active check */}
                     {isActive && (
-                      <div className="icon-btn absolute top-2 right-2 w-5 h-5 rounded-full bg-[#15171c] flex items-center justify-center">
-                        <Check size={11} strokeWidth={3} className="text-white" />
+                      <div className="absolute top-2 right-2 w-6 h-6 rounded-full flex items-center justify-center" style={{ background: 'var(--ld-ink)' }} aria-hidden="true">
+                        <Check size={14} strokeWidth={3} className="text-white" />
                       </div>
                     )}
                   </motion.button>
