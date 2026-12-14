@@ -6489,5 +6489,17 @@
  "The text of the message": "消息的文字",
  "Are we still on for Thursday?": "周四的安排还照旧吗？",
  "Only “New message”": "仅“新消息”",
- "More settings": "更多设置"
+ "More settings": "更多设置",
+ "@{name} is taken. Usernames are unique: choose another one.": "@{name} 已被占用。用户名是唯一的：请另选一个。",
+ "@{name} is available.": "@{name} 可用。",
+ "From {min} to {max} characters.": "{min} 到 {max} 个字符。",
+ "If you change it, your link and QR code keep working: they do not carry your username. @{name} becomes free for someone else. Your chats do not change.": "更改后，你的链接和二维码仍然有效：它们不包含你的用户名。@{name} 将可被他人使用。你的聊天不会改变。",
+ "At least 3 characters.": "至少 3 个字符。",
+ "At most 32 characters.": "最多 32 个字符。",
+ "Start with a letter.": "以字母开头。",
+ "Use only letters a to z, numbers and \"_\". Add a dot only before a number at the end, like name.01.": "只能使用字母 a 到 z、数字和“_”。点号只能放在末尾数字之前，如 name.01。",
+ "This name is reserved.": "此名称已被保留。",
+ "This username is taken. Choose another one.": "此用户名已被占用。请另选一个。",
+ "Verify with ZKPassport to choose a username.": "请先用 ZKPassport 验证，才能选择用户名。",
+ "Too many changes. Try again in an hour.": "更改次数过多。请一小时后再试。"
 }

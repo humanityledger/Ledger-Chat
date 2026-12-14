@@ -6489,5 +6489,17 @@
  "The text of the message": "Den Text der Nachricht",
  "Are we still on for Thursday?": "Bleibt es bei Donnerstag?",
  "Only “New message”": "Nur „Neue Nachricht“",
- "More settings": "Weitere Einstellungen"
+ "More settings": "Weitere Einstellungen",
+ "@{name} is taken. Usernames are unique: choose another one.": "@{name} ist vergeben. Benutzernamen sind einmalig: wähle einen anderen.",
+ "@{name} is available.": "@{name} ist frei.",
+ "From {min} to {max} characters.": "{min} bis {max} Zeichen.",
+ "If you change it, your link and QR code keep working: they do not carry your username. @{name} becomes free for someone else. Your chats do not change.": "Wenn du ihn änderst, funktionieren dein Link und dein QR-Code weiter: Sie enthalten deinen Benutzernamen nicht. @{name} wird für andere frei. Deine Chats ändern sich nicht.",
+ "At least 3 characters.": "Mindestens 3 Zeichen.",
+ "At most 32 characters.": "Höchstens 32 Zeichen.",
+ "Start with a letter.": "Beginne mit einem Buchstaben.",
+ "Use only letters a to z, numbers and \"_\". Add a dot only before a number at the end, like name.01.": "Verwende nur Buchstaben a bis z, Zahlen und „_“. Ein Punkt nur vor einer Zahl am Ende, wie name.01.",
+ "This name is reserved.": "Dieser Name ist reserviert.",
+ "This username is taken. Choose another one.": "Dieser Benutzername ist vergeben. Wähle einen anderen.",
+ "Verify with ZKPassport to choose a username.": "Verifiziere dich mit ZKPassport, um einen Benutzernamen zu wählen.",
+ "Too many changes. Try again in an hour.": "Zu viele Änderungen. Versuche es in einer Stunde erneut."
 }

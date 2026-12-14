@@ -263,7 +263,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 |---|---|---|---|---|---|
 | 199 | Ajustes | Móvil | `Ajustes.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado |
 | 200 | Cuenta y perfil | Móvil | `AjustesCuenta.dc.html` | `components/chat/LedgerChatProfile.tsx` | Diseñado |
-| 201 | Nombre de usuario y enlace | Móvil | `AjustesUsuario.dc.html` | `components/chat/LedgerChatProfile.tsx` | Diseñado |
+| 201 | Nombre de usuario y enlace | Móvil | `AjustesUsuario.dc.html` | `components/chat/LedgerChatProfile.tsx` | Integrado (ola 24, `UsernameEditor` en `components/chat/profile/ProfileShare.tsx`; el enlace lleva un token, no el nombre: cambiar el nombre no rompe el enlace, al revés de lo que dice el tablero) |
 | 202 | Seguridad | Móvil | `AjustesSeguridad.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 203 | Almacenamiento y datos | Móvil | `AjustesAlmacenamiento.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado (por tipo de almacenamiento del navegador, no por vídeos o fotos; sin descarga automática ni ahorro de datos en llamadas: no existen) |
 | 204 | Idioma | Móvil | `AjustesIdioma.dc.html` | `components/i18n/LanguagePicker.tsx` | Integrado |

@@ -307,7 +307,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | N.º | Pantalla | Qué es | Qué falta exactamente |
 |---|---|---|---|
 | 200 | Cuenta y perfil | Solo diseño | `LedgerChatProfile`. |
-| 201 | Nombre de usuario y enlace | Solo diseño | `app/api/chat/username` (cambiar el nombre). |
+| 201 | Nombre de usuario y enlace | **Integrado** (ola 24) | `UsernameEditor` con la estructura del tablero: el nombre en una tarjeta ld con su estado como icono y palabra (sin animación), las reglas reales (de 3 a 32 caracteres), qué pasa al cambiarlo y una acción principal. Corregido: «@x is taken» y «@x is available» se quedaban en inglés, y 8 textos de error del nombre no tenían traducción. El tablero dice que el enlace es `ledgerchat.org/@nombre` y que deja de funcionar al cambiar el nombre: en el código el enlace lleva un token aleatorio y sigue funcionando (`PUT /api/chat/username` solo cambia el nombre). Copiar enlace y QR siguen en Compartir (192). `test/unit/settings/username-board-201.test.ts`. |
 | 202 | Seguridad | Solo diseño | `SecurityCenter`. |
 | 203 | Almacenamiento y datos | Solo diseño | Almacenamiento. |
 | 204 | Idioma | Solo diseño | Idioma (es, ru, de, zh). |
