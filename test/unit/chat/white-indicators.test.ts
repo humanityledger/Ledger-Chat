@@ -16,8 +16,9 @@ describe('chat row ticks', () => {
 describe('wiring', () => {
   const v2 = fs.readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');
   it('the lock is gated on a direct-message peer', () => {
-    expect(v2).toMatch(/rowIsDm && <RowLock \/>/);
-    expect(v2).toMatch(/const rowIsDm = \/\^0x\[0-9a-f\]\{40\}\$\/i\.test\(conv\.peerAddress\)/);
+    // The row is components/chat/list/ChatListRow.tsx since the harness (14 Dec 2026).
+    expect(fs.readFileSync('components/chat/list/ChatListRow.tsx', 'utf8')).toMatch(/isDm && <RowLock \/>/);
+    expect(v2).toMatch(/isDm=\{\/\^0x\[0-9a-f\]\{40\}\$\/i\.test\(conv\.peerAddress\)\}/);
   });
   it('ticks need the last message to be yours', () => {
     expect(v2).toMatch(/lastMine = myInbox && m\.senderInboxId\?\.toLowerCase\(\) === myInbox/);

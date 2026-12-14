@@ -1,0 +1,174 @@
+'use client';
+/**
+ * Test-only: the Chats list and a conversation, mounted from the same pure pieces that
+ * LedgerChatV2 draws (ChatListRow, ChatListChrome, ChatListHeader, ConversationHeader,
+ * MessageBubble), with fixtures and no network, wallet or XMTP client. It exists because
+ * LedgerChatV2 (11k lines) cannot be mounted alone and `next dev` of the whole app runs out of
+ * memory in an 8 GB sandbox, so the design pass (040–103) had nothing to compare against.
+ *
+ * Reachable only in builds with NEXT_PUBLIC_E2E_HARNESS=1:
+ *   /chat?e2e=chatlist                 the list, with the filters working
+ *   /chat?e2e=chatlist&state=empty     no conversation yet
+ *   /chat?e2e=conversation             a conversation with every message kind
+ * scripts/ui/screenshots.mjs captures them at 390×844, 412×915 and 1440×900, light and dark.
+ */
+import React, { useMemo, useState } from 'react';
+import { UserAvatar } from '@/components/chat/UserAvatar';
+import { MessageBubble } from '@/components/chat/MessageBubble';
+import { ChatListRow, ChatListSectionLabel, formatRowTime } from '@/components/chat/list/ChatListRow';
+import { ChatListFilterEmpty, ChatListFilters, ChatListInboxEmpty, type ChatFilter } from '@/components/chat/list/ChatListChrome';
+import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
+import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
+import { FIXTURE_CHATS, FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME, type FixtureChat } from './chatFixtures';
+
+const param = (k: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null);
+
+function passes(c: FixtureChat, f: ChatFilter) {
+  if (f === 'unread') return c.unread > 0;
+  if (f === 'groups') return c.kind !== 'dm';
+  if (f === 'payments') return /payment/i.test(c.preview || '');
+  return true;
+}
+
+function ChatList({ empty, activePeer, onOpen }: { empty: boolean; activePeer: string | null; onOpen: (p: string) => void }) {
+  const [filter, setFilter] = useState<ChatFilter>('all');
+  const [query, setQuery] = useState('');
+  const chats = empty ? [] : FIXTURE_CHATS;
+  const list = useMemo(
+    () => chats
+      .filter(c => passes(c, filter))
+      .filter(c => !query.trim() || c.displayLabel.toLowerCase().includes(query.trim().toLowerCase()))
+      .sort((a, b) => Number(b.pinned) - Number(a.pinned)),
+    [chats, filter, query],
+  );
+  const anyPinned = list.some(c => c.pinned);
+  return (
+    <div className="flex w-full min-[900px]:w-96 flex-col border-r border-black/[0.06] bg-transparent shrink-0 h-full overflow-hidden" data-hl-list-col="" data-harness="chatlist">
+      <div className="lg-bar relative z-20 px-4 py-3 md:px-5 md:pt-5 md:pb-3 flex flex-col gap-3 md:gap-4" style={{ paddingTop: 'max(12px, env(safe-area-inset-top, 12px))' }}>
+        <ChatListDesktopTitle title="Chats" showActions pendingRequestCount={3} onRequests={() => undefined} onNewChat={() => document.getElementById('ledger-new-chat-input')?.focus()} />
+        <ChatListMobileBar
+          avatar={<UserAvatar address={HARNESS_ME} isMe size={36} />}
+          name="Harness"
+          verified={false}
+          subtitle="0x0000…00e2"
+          pendingRequestCount={3}
+          moreOpen={false}
+          menu={null}
+          onProfile={() => undefined}
+          onStudio={() => undefined}
+          onRequests={() => undefined}
+          onToggleMore={() => undefined}
+        />
+        <ChatListSearch value={query} onChange={setQuery} onEnter={() => undefined} />
+        {chats.length > 0 && <ChatListFilters value={filter} onChange={setFilter} />}
+      </div>
+      <div className="flex-1 overflow-y-auto flex flex-col bg-transparent">
+        {chats.length === 0 ? <ChatListInboxEmpty /> : list.length === 0 ? <ChatListFilterEmpty filter={filter} /> : list.map((c, i) => {
+          const sectionLabel = !anyPinned ? null : i === 0 && c.pinned ? 'Pinned' as const : (!c.pinned && (i === 0 || list[i - 1].pinned)) ? 'Chats' as const : null;
+          return (
+            <React.Fragment key={c.peerAddress}>
+              {sectionLabel && <ChatListSectionLabel label={sectionLabel} />}
+              <ChatListRow
+                peerAddress={c.peerAddress}
+                displayLabel={c.displayLabel}
+                verified={c.verified}
+                isMuted={c.muted}
+                isPinned={c.pinned}
+                isActive={activePeer === c.peerAddress}
+                online={activePeer === c.peerAddress}
+                timeLabel={c.minutesAgo === null ? null : formatRowTime(Date.now() - c.minutesAgo * 60_000)}
+                preview={c.preview}
+                isDm={c.kind === 'dm'}
+                lastMine={c.lastMine ? { status: c.lastMine } : null}
+                readReceipts
+                unreadCount={c.unread}
+                avatar={<UserAvatar address={c.peerAddress} size={48} />}
+                onContextMenu={(e) => e.preventDefault()}
+                onClick={() => onOpen(c.peerAddress)}
+              />
+            </React.Fragment>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Conversation() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  return (
+    <div className="relative flex flex-col flex-1 min-h-0 min-w-0" data-harness="conversation">
+      <ConversationHeader
+        displayName={FIXTURE_PEER.displayLabel}
+        avatar={<UserAvatar address={FIXTURE_PEER.peerAddress} size={42} />}
+        verified={FIXTURE_PEER.verified}
+        online
+        typing={false}
+        idle=""
+        disappearing={false}
+        secret={false}
+        verifiedE2E
+        pay={{ title: 'Private payment', onPay: () => undefined }}
+        menuOpen={menuOpen}
+        menu={null}
+        onBack={() => undefined}
+        onOpenContactInfo={() => undefined}
+        onVerify={() => undefined}
+        onVoiceCall={() => undefined}
+        onVideoCall={() => undefined}
+        onToggleMenu={() => setMenuOpen(v => !v)}
+      />
+      {/* The same container as LedgerChatV2's thread (default theme, recessed glass). */}
+      <div data-chat-theme="default" className="ledger-chat-container flex-1 overflow-hidden flex flex-col min-h-0 relative lg-recessed">
+      <div className="flex-1 overflow-y-auto px-3 md:px-8 py-4 flex flex-col gap-1.5" role="log" aria-label="Messages">
+        {FIXTURE_MESSAGES.map(m => {
+          const isMe = m.senderInboxId === HARNESS_INBOX_ME;
+          return (
+            <MessageBubble
+              key={m.id}
+              msg={m}
+              isMe={isMe}
+              showDate={false}
+              dateStr=""
+              isSecretChat={false}
+              fontFamily="inherit"
+              fontSizePx={15}
+              clientInboxId={HARNESS_INBOX_ME}
+              onReply={() => undefined}
+              onReact={() => undefined}
+              onContextMenu={() => undefined}
+              onOpenLightbox={() => undefined}
+              formatMessagePreview={(c: string) => c}
+              senderAddress={isMe ? HARNESS_ME : FIXTURE_PEER.peerAddress}
+            />
+          );
+        })}
+      </div>
+      </div>
+    </div>
+  );
+}
+
+export default function ChatListHarness({ view }: { view: 'chatlist' | 'conversation' }) {
+  const [activePeer, setActivePeer] = useState<string | null>(view === 'conversation' ? FIXTURE_PEER.peerAddress : null);
+  const empty = param('state') === 'empty';
+  return (
+    <div data-chat-page="true" className="relative flex flex-col w-full h-full flex-1 min-h-0 overflow-hidden bg-white" style={{ height: '100%', minHeight: '100%', flex: '1 1 0%' }}>
+      <div data-glyph-anchor className="relative z-[1] flex flex-col w-full h-full flex-1 min-h-0">
+        <div className="flex flex-row flex-1 min-h-0 w-full h-full overflow-hidden" data-harness-ready="true">
+          {view === 'conversation' ? (
+            <>
+              <div className="hidden min-[900px]:flex"><ChatList empty={false} activePeer={activePeer} onOpen={setActivePeer} /></div>
+              <Conversation />
+            </>
+          ) : (
+            <>
+              <ChatList empty={empty} activePeer={activePeer} onOpen={setActivePeer} />
+              <div className="hidden min-[900px]:flex flex-1 items-center justify-center text-[15px] text-[#5b606b]">Pick a chat</div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

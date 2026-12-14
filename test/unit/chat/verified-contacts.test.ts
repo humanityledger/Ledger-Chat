@@ -23,7 +23,9 @@ describe('verify a contact', () => {
   });
   it('every chat has a Verify button that opens the safety number', () => {
     const chat = fs.readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');
-    expect(chat).toMatch(/data-testid="verify-button"/);
+    // The button lives in the conversation header (ConversationHeader), which LedgerChatV2 mounts.
+    expect(fs.readFileSync('components/chat/conversation/ConversationHeader.tsx', 'utf8')).toMatch(/data-testid="verify-button"/);
+    expect(chat).toMatch(/onVerify=\{\(\) => setShowEncryptionInfo\(true\)\}/);
     expect(fs.readFileSync('components/chat/EncryptionInfoSheet.tsx', 'utf8')).toMatch(/markVerified\(peerAddress, code\)/);
   });
 });

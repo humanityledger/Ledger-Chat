@@ -37,6 +37,9 @@ jobs:
         run: npm run build
         env:
           NEXT_PUBLIC_ZK_MODE: testnet
+          # Serves the fixture harnesses (/chat?e2e=chatlist, /chat?e2e=conversation) for the shots.
+          # Test builds only; production never sets it (Dockerfile has no such ARG).
+          NEXT_PUBLIC_E2E_HARNESS: '1'
           JWT_SECRET: test_secret_key_minimum_32_characters_long_for_ci
           ENCLAVE_PIN_PEPPER: test_pepper_secret_minimum_32_chars
           ENCLAVE_PIN_SECRET: test_pin_secret_minimum_32_chars

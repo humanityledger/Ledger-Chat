@@ -69,7 +69,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 045 | Búsqueda global | Escritorio | `BusquedaGlobal.dc.html` | `components/chat/LedgerChatSearchModal.tsx` | Diseñado |
 | 046 | Búsqueda sin resultados | Móvil | `D046.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
 | 047 | Primer uso: lista vacía | Móvil | `ChatsVacio.dc.html` | `components/chat/ErrorState.tsx` | Diseñado |
-| 048 | Novedades | Móvil | `Novedades.dc.html` | `components/chat/LedgerUpdatesTab.tsx` | Diseñado |
+| 048 | Novedades (registro de cambios de la app; no es la pestaña de Historias, `LedgerUpdatesTab`) | Móvil | `Novedades.dc.html` | nueva | Diseñado |
 | 049 | Escáner universal | Móvil | `Escaner.dc.html` | `components/scan/UniversalScanModal.tsx` | Diseñado |
 | 050 | Escáner: código no reconocido | Móvil | `D050.dc.html` | `components/scan/UniversalScanModal.tsx` | Diseñado |
 | 051 | Permiso de cámara denegado | Móvil | `D051.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
