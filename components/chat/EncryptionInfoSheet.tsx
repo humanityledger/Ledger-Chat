@@ -130,7 +130,7 @@ export function EncryptionInfoSheet({
         {rows.map(([icon, t, d]) => (
           <div key={t} className="flex gap-3 py-3 border-t border-[#eceef2]">
             <span className="text-[#5b606b] mt-0.5">{icon}</span>
-            <div><p className="text-[14px] font-semibold text-[#15171c]">{t}</p><p className="text-[13px] text-[#4a505c] leading-relaxed">{d}</p></div>
+            <div className="min-w-0"><p className="text-[14px] font-semibold text-[#15171c]">{t}</p><p className="text-[13px] text-[#4a505c] leading-relaxed [overflow-wrap:anywhere]">{d}</p></div>
           </div>
         ))}
         <div className="flex gap-3 py-3 border-t border-[#eceef2]">

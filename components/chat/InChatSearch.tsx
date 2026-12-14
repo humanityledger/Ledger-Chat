@@ -159,7 +159,7 @@ export function InChatSearch({ open, messages, onClose, onNavigate, peerName }: 
           data-testid="in-chat-search"
         >
           <div className="lg-bar flex items-center gap-1 px-2 py-1.5">
-            <div className="flex-1 min-w-0 flex items-center gap-2 h-10 px-3 rounded-full lg-recessed">
+            <div className="flex-1 min-w-0 flex items-center gap-2 h-10 px-3 rounded-full lg-recessed focus-within:ring-2 focus-within:ring-[#15171c]">
               <Search size={15} strokeWidth={2} className="text-[#5b606b] shrink-0" aria-hidden="true" />
               <input
                 ref={inputRef}
@@ -168,7 +168,7 @@ export function InChatSearch({ open, messages, onClose, onNavigate, peerName }: 
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
-                className="flex-1 bg-transparent text-[15px] text-[#15171c] placeholder:text-[#5b606b] outline-none min-w-0"
+                className="flex-1 bg-transparent text-[15px] text-[#15171c] placeholder:text-[#5b606b] outline-none focus:outline-none focus-visible:outline-none min-w-0 [&::-webkit-search-cancel-button]:appearance-none"
                 aria-label={t("Search messages")}
               />
               {query.trim() && (
