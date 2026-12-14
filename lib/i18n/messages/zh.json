@@ -6229,5 +6229,15 @@
  "Delivery": "送达",
  "Delivered": "已送达",
  "Yes": "是",
- "Read shows only while read receipts are on.": "只有开启已读回执时才会显示“已读”。"
+ "Read shows only while read receipts are on.": "只有开启已读回执时才会显示“已读”。",
+ "Amount and recipient hidden, {network}": "金额和收款人隐藏，{network}",
+ "Disappearing: {time}": "阅后即焚：{time}",
+ "Escrow or payment stream, {network}": "托管或流式付款，{network}",
+ "Everything is encrypted on this device before it leaves. Photos up to 20 MB are sent without their location or camera data.": "所有内容在离开此设备前都会加密。20 MB 以内的照片发送时会去掉位置和相机信息。",
+ "Headings, tables, formulas, columns": "标题、表格、公式、分栏",
+ "Take a photo or video": "拍照或录像",
+ "Tap to change the timer": "点按以更改时长",
+ "Voice or video, at a set time": "语音或视频，在约定时间",
+ "Write now, send later": "现在写，稍后发",
+ "Write the note in the field first": "先在输入框写好笔记"
 }
