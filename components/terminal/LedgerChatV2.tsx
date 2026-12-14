@@ -9403,6 +9403,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     isTyping={peerStatus.isTyping || (!!activePeer && typingPeers.has(activePeer.toLowerCase()))}
                     typingLabel={tr("{name} is typing", { name: getDisplayName(activePeer!) })}
                     renderVersion={selection ? `sel:${[...selection].sort().join(',')}` : ''}
+                    senderName={(msg) => {
+                      // Design 077: "Sara deleted this message". In a group, only a sender whose wallet is known gets a name.
+                      if (!activePeer) return undefined;
+                      if (!isXmtpConversationId(activePeer)) return getDisplayName(activePeer);
+                      const wallet = groupSenderAddrs[String(msg.senderInboxId || '').toLowerCase()];
+                      return wallet ? getDisplayName(wallet) : undefined;
+                    }}
                     renderMessage={(msg, isMe, enter) => {
                       const sentTime = typeof msg.sentAtNs === 'number' ? new Date(msg.sentAtNs) : (msg.sent || msg.sentAt || new Date());
                       const dateStr = new Date(sentTime).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });

@@ -5,14 +5,16 @@ import { renderKey } from '@/lib/chat/optimistic-send';
 import { PeerTypingLottie } from '@/components/chat/ChatLottie';
 import { useT } from '@/lib/i18n/client';
 import { isTombstone } from '@/lib/chat/revoked-tombstone';
+import { Trash2 } from 'lucide-react';
 
 /** Design 077: where a message deleted for everyone was. No words, no menu, no reactions. */
-function RevokedLine({ mine }: { mine: boolean }) {
+function RevokedLine({ mine, name }: { mine: boolean; name?: string }) {
   const tr = useT();
   return (
     <div className={`flex ${mine ? 'justify-end' : 'justify-start'}`} data-testid="revoked-message">
-      <p className="max-w-[80%] px-3.5 py-2 rounded-2xl border border-[#e4e7ec] text-[13px] italic text-[#5b606b] bg-white/60">
-        {mine ? tr("You deleted this message") : tr("This message was deleted")}
+      <p className="max-w-[80%] flex items-center gap-1.5 px-3 py-2 rounded-2xl border border-dashed border-[#c9ced6] text-[14px] text-[#5b606b]">
+        <Trash2 size={14} strokeWidth={2} aria-hidden="true" className="shrink-0" />
+        {mine ? tr("You deleted this message") : name ? tr("{name} deleted this message", { name }) : tr("This message was deleted")}
       </p>
     </div>
   );
@@ -37,6 +39,8 @@ interface VirtualizedMessageListProps {
    * messages, design 078). Rows are memoised on the message; this makes them draw again.
    */
   renderVersion?: string;
+  /** Who sent a message, for the line a deleted message leaves (design 077). */
+  senderName?: (msg: any) => string | undefined;
 }
 
 /**
@@ -111,6 +115,7 @@ export const VirtualizedMessageList: React.FC<VirtualizedMessageListProps> = ({
   clientInboxId,
   renderMessage,
   renderVersion,
+  senderName,
   onLoadMore,
   isLoadingMore,
   isTyping,
@@ -276,6 +281,7 @@ export const VirtualizedMessageList: React.FC<VirtualizedMessageListProps> = ({
         <RevokedLine
           key={renderKey(msg)}
           mine={(msg.senderInboxId && clientInboxIdLower ? String(msg.senderInboxId).toLowerCase() === clientInboxIdLower : String(msg.senderAddress || '').toLowerCase() === myAddressLower)}
+          name={senderName?.(msg)}
         />
       ) : (
         <MemoizedMessageRow

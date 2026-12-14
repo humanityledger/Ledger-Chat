@@ -56,6 +56,10 @@ describe('a message deleted for everyone', () => {
     expect(list).toMatch(/isTombstone\(msg\) \? \(\s*<RevokedLine/);
     expect(list).toMatch(/tr\("You deleted this message"\)/);
     expect(list).toMatch(/tr\("This message was deleted"\)/);
+    expect(list).toMatch(/tr\("\{name\} deleted this message", \{ name \}\)/);
+    expect(list).toMatch(/border-dashed border-\[#c9ced6\]/); // the board: dashed edge, bin icon, no italics
+    expect(list).toMatch(/<Trash2 size=\{14\}/);
+    expect(v2).toMatch(/senderName=\{\(msg\) => \{/);
   });
 });
 
@@ -76,7 +80,7 @@ describe('plurals are whole translated sentences', () => {
   });
   it('every new sentence is in the four dictionaries', () => {
     const keys = ['1 earlier message', '{count} earlier messages', '1 public community', '{count} public communities', '1 active status', '{count} active statuses',
-      'Exported 1 entry.', 'Exported {count} entries.', 'Wrong PIN. 1 attempt left.', 'Wrong PIN. {remaining} attempts left.', 'You deleted this message', 'This message was deleted'];
+      'Exported 1 entry.', 'Exported {count} entries.', 'Wrong PIN. 1 attempt left.', 'Wrong PIN. {remaining} attempts left.', 'You deleted this message', 'This message was deleted', '{name} deleted this message'];
     for (const l of ['es', 'ru', 'de', 'zh']) {
       const d = JSON.parse(readFileSync(`lib/i18n/messages/${l}.json`, 'utf8'));
       for (const k of keys) {
