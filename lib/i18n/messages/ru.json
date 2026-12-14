@@ -6255,5 +6255,7 @@
  "This device is almost full": "Устройство почти заполнено",
  "{free} left for Ledger Chat in this browser. Your messages, files and keys are kept on the device; when it is full, new files may not be saved.": "Для Ledger Chat в этом браузере осталось {free}. Сообщения, файлы и ключи хранятся на устройстве; когда место кончится, новые файлы могут не сохраниться.",
  "Free space on the device, or remove downloaded files in Settings › Storage and data.": "Освободите место на устройстве или удалите скачанные файлы в «Настройки › Хранилище и данные».",
- "Got it": "Понятно"
+ "Got it": "Понятно",
+ "Block {name}?": "Заблокировать {name}?",
+ "Their messages and calls will no longer reach you, on all your devices. They are not told. You can unblock them from the chat at any time.": "Сообщения и звонки этого человека больше не будут доходить до вас ни на одном вашем устройстве. Ему об этом не сообщается. Разблокировать можно в чате в любой момент."
 }

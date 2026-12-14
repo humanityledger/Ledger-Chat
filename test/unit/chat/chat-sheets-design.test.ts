@@ -166,3 +166,16 @@ describe('063 attach', () => {
     expect(read('lib/chat/send-attachment.ts')).toMatch(/Photos up to 20 MB are re-encoded first/);
   });
 });
+
+describe('194 block asks first', () => {
+  it('contact info opens the question; blockPeer runs on confirm', () => {
+    const v2 = read('components/terminal/LedgerChatV2.tsx');
+    expect((v2.match(/onBlock=\{\(\) => setConfirmBlockPeer\(activePeer\)\}/g) || []).length).toBe(2);
+    expect(v2).toContain('onConfirm={() => { const p = confirmBlockPeer; setConfirmBlockPeer(null); if (p) blockPeer(p); }}');
+  });
+  it('the words match what blocking does: local, synced, consent denied, nobody told', () => {
+    const lib = read('lib/chat/blockActions.ts');
+    expect(lib).toContain("setPeerConsent(");
+    expect(lib).toContain("setSynced(");
+  });
+});

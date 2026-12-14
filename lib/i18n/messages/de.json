@@ -6255,5 +6255,7 @@
  "This device is almost full": "Dieses Gerät ist fast voll",
  "{free} left for Ledger Chat in this browser. Your messages, files and keys are kept on the device; when it is full, new files may not be saved.": "Für Ledger Chat sind in diesem Browser noch {free} frei. Deine Nachrichten, Dateien und Schlüssel liegen auf dem Gerät; ist es voll, werden neue Dateien vielleicht nicht gespeichert.",
  "Free space on the device, or remove downloaded files in Settings › Storage and data.": "Schaffe Platz auf dem Gerät oder lösche geladene Dateien unter Einstellungen › Speicher und Daten.",
- "Got it": "Verstanden"
+ "Got it": "Verstanden",
+ "Block {name}?": "{name} blockieren?",
+ "Their messages and calls will no longer reach you, on all your devices. They are not told. You can unblock them from the chat at any time.": "Nachrichten und Anrufe dieser Person erreichen dich auf keinem deiner Geräte mehr. Sie wird nicht benachrichtigt. Du kannst die Blockierung im Chat jederzeit aufheben."
 }
