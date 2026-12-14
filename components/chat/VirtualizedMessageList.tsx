@@ -248,7 +248,7 @@ export const VirtualizedMessageList: React.FC<VirtualizedMessageListProps> = ({
       {header && hiddenCount === 0 ? <div className="shrink-0 -mt-2 mb-1">{header}</div> : null}
       {isLoadingMore && (
         <div className="h-10 w-full flex items-center justify-center shrink-0" role="status">
-          <div className="text-xs text-black/40 font-medium">{tr("Loading previous messages…")}</div>
+          <div className="text-xs text-[#5b606b] font-medium">{tr("Loading previous messages…")}</div>
         </div>
       )}
       {visible.map((msg: any) => (

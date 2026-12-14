@@ -38,7 +38,7 @@ export function WCScannerModal({ onClose }: Props) {
     return (
         <div className="fixed inset-0 z-[100000] bg-black/60 backdrop-blur-md flex items-center justify-center p-4">
             <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-black/10 overflow-hidden relative">
-                <button onClick={onClose} className="absolute top-4 right-4 text-black/40 hover:text-black transition-colors z-10 bg-black/5 p-1.5 rounded-full">
+                <button onClick={onClose} className="absolute top-4 right-4 text-[#5b606b] hover:text-black transition-colors z-10 bg-black/5 p-1.5 rounded-full">
                     <X size={18} />
                 </button>
                 
@@ -47,7 +47,7 @@ export function WCScannerModal({ onClose }: Props) {
                         <Link2 size={20} />
                     </div>
                     <h2 className="text-lg font-black font-aztec-mono uppercase tracking-widest text-black">Connect dApp</h2>
-                    <p className="text-[12px] text-black/50 font-mono tracking-widest mt-1 uppercase px-4">Paste a WalletConnect URI to bridge your System Wallet.</p>
+                    <p className="text-[12px] text-[#5b606b] font-mono tracking-widest mt-1 uppercase px-4">Paste a WalletConnect URI to bridge your System Wallet.</p>
                 </div>
 
                 <div className="p-6 space-y-4">

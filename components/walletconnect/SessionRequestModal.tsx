@@ -124,7 +124,7 @@ export function SessionRequestModal() {
                         <h2 className="text-sm font-black font-aztec-mono uppercase tracking-widest text-black">
                             {isTx ? 'Transaction Request' : 'Signature Request'}
                         </h2>
-                        <p className="text-[12px] text-black/50 font-mono tracking-widest mt-0.5 uppercase">
+                        <p className="text-[12px] text-[#5b606b] font-mono tracking-widest mt-0.5 uppercase">
                             Chain: {chainId}
                         </p>
                     </div>
@@ -133,7 +133,7 @@ export function SessionRequestModal() {
                 <div className="p-6 space-y-5">
                     {/* Method badge */}
                     <div className="flex flex-col gap-2">
-                        <span className="text-[12px] font-black uppercase text-black/40 tracking-widest">Requested Method</span>
+                        <span className="text-[12px] font-black uppercase text-[#5b606b] tracking-widest">Requested Method</span>
                         <div className="flex items-center gap-2 px-3 py-2 bg-emerald-500/10 text-emerald-700 rounded-lg border border-emerald-500/20 font-mono text-[12px] font-bold uppercase tracking-widest">
                             <Code size={14} /> {methodRequest.method}
                         </div>
@@ -141,7 +141,7 @@ export function SessionRequestModal() {
 
                     {/* Payload preview */}
                     <div className="flex flex-col gap-2">
-                        <span className="text-[12px] font-black uppercase text-black/40 tracking-widest">Payload</span>
+                        <span className="text-[12px] font-black uppercase text-[#5b606b] tracking-widest">Payload</span>
                         <pre className="p-4 bg-white text-[#FFFFFF] rounded-xl font-mono text-[12px] break-all max-h-[160px] overflow-y-auto border border-black/20 shadow-inner whitespace-pre-wrap">
                             {JSON.stringify(methodRequest.params, null, 2)}
                         </pre>

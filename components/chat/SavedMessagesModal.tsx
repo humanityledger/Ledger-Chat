@@ -53,7 +53,7 @@ export const SavedMessagesModal: React.FC<SavedMessagesModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="icon-btn w-8 h-8 flex items-center justify-center rounded-full hover:bg-black/5 text-black/50 transition-colors"
+            className="icon-btn w-8 h-8 flex items-center justify-center rounded-full hover:bg-black/5 text-[#5b606b] transition-colors"
           >
             <X size={18} />
           </button>
