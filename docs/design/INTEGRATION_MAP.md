@@ -358,9 +358,9 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
-| 281 | Estado del servicio | Móvil | `Estado.dc.html` | `components/status/StatusBoard.tsx` | Diseñado |
+| 281 | Estado del servicio | Móvil | `Estado.dc.html` | `components/status/StatusBoard.tsx` | Integrado (estado con icono y palabra, sin puntos ni pulso) |
 | 282 | Ayuda y reporte de problemas | Móvil | `Ayuda.dc.html` | nueva | Diseñado |
-| 283 | Estado del servicio en la web | Escritorio | `D283.dc.html` | `components/status/StatusBoard.tsx` | Diseñado |
+| 283 | Estado del servicio en la web | Escritorio | `D283.dc.html` | `components/status/StatusBoard.tsx` | Integrado (estado con icono y palabra, sin puntos ni pulso) |
 | 284 | Incidente: detalle | Móvil | `D284.dc.html` | `components/status/StatusBoard.tsx` | Diseñado |
 | 285 | Sin conexión en toda la app | Móvil | `D285.dc.html` | `components/chat/SyncStatusStrip.tsx` | Integrado |
 | 286 | Error inesperado | Móvil | `D286.dc.html` | `app/error.tsx` + `app/global-error.tsx` | Integrado |
