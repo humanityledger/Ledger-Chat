@@ -98,3 +98,21 @@ describe('076 delete for everyone asks first', () => {
     expect(d).toContain('role="alertdialog"');
   });
 });
+
+describe('090 report a message', () => {
+  const v2 = read('components/terminal/LedgerChatV2.tsx');
+  it('the menu offers Report on messages from others, and the sheet sends the reason', () => {
+    expect(v2).toMatch(/\{!mine && \(\s*<button role="menuitem" type="button" onClick=\{\(\) => \{ setReporting\(/);
+    expect(v2).toContain('void reportMessage(r.id, r.content, reason, reported);');
+    expect(v2).toContain("body: JSON.stringify({ messageHash: msgHash, timestamp: Date.now(), reason, reportedAddress }),");
+  });
+  it('says the truth about what is sent: a fingerprint, not the text', () => {
+    const sheet = read('components/chat/ReportMessageSheet.tsx');
+    expect(sheet).toContain('a fingerprint of this message and the reason, not its text');
+    expect(v2).toContain("crypto.subtle.digest('SHA-256'");
+  });
+  it('a failed report says so instead of thanking', () => {
+    expect(v2).toContain('if (!r.ok) throw new Error(String(r.status));');
+    expect(v2).toContain('tr("The report did not go through. Try again in a moment.")');
+  });
+});

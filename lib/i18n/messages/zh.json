@@ -6204,5 +6204,15 @@
  "Them": "对方",
  "The search runs on this device. Nothing you type here leaves it.": "搜索在此设备上进行。你在这里输入的内容不会离开设备。",
  "Delete for everyone?": "要为所有人删除吗？",
- "The message disappears from the other devices in this chat when they next connect. If someone already read or copied it, that cannot be undone.": "其他设备下次联网时，这条消息会从本聊天中消失。如果有人已经读过或复制了它，这无法撤销。"
+ "The message disappears from the other devices in this chat when they next connect. If someone already read or copied it, that cannot be undone.": "其他设备下次联网时，这条消息会从本聊天中消失。如果有人已经读过或复制了它，这无法撤销。",
+ "Tell us what is wrong with this message": "告诉我们这条消息有什么问题",
+ "Report and block": "举报并屏蔽",
+ "Only report": "仅举报",
+ "Reported message": "被举报的消息",
+ "Spam or scam": "垃圾信息或诈骗",
+ "Harassment or threats": "骚扰或威胁",
+ "Unwanted sexual content": "不受欢迎的色情内容",
+ "Something else": "其他",
+ "We send moderation a fingerprint of this message and the reason, not its text. The chat stays end to end encrypted.": "我们只把这条消息的指纹和原因发给审核，不发送内容。聊天仍保持端到端加密。",
+ "The report did not go through. Try again in a moment.": "举报未能发送，请稍后再试。"
 }

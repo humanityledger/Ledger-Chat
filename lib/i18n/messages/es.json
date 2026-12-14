@@ -6204,5 +6204,15 @@
  "Them": "La otra persona",
  "The search runs on this device. Nothing you type here leaves it.": "La búsqueda se hace en este dispositivo. Nada de lo que escribes aquí sale de él.",
  "Delete for everyone?": "¿Borrar para todos?",
- "The message disappears from the other devices in this chat when they next connect. If someone already read or copied it, that cannot be undone.": "El mensaje desaparece de los demás dispositivos de este chat cuando vuelvan a conectarse. Si alguien ya lo leyó o lo copió, eso no se puede deshacer."
+ "The message disappears from the other devices in this chat when they next connect. If someone already read or copied it, that cannot be undone.": "El mensaje desaparece de los demás dispositivos de este chat cuando vuelvan a conectarse. Si alguien ya lo leyó o lo copió, eso no se puede deshacer.",
+ "Tell us what is wrong with this message": "Dinos qué pasa con este mensaje",
+ "Report and block": "Denunciar y bloquear",
+ "Only report": "Solo denunciar",
+ "Reported message": "Mensaje denunciado",
+ "Spam or scam": "Spam o estafa",
+ "Harassment or threats": "Acoso o amenazas",
+ "Unwanted sexual content": "Contenido sexual no deseado",
+ "Something else": "Otra cosa",
+ "We send moderation a fingerprint of this message and the reason, not its text. The chat stays end to end encrypted.": "Enviamos a moderación una huella de este mensaje y el motivo, no su texto. El chat sigue cifrado de extremo a extremo.",
+ "The report did not go through. Try again in a moment.": "La denuncia no se envió. Inténtalo de nuevo en un momento."
 }
