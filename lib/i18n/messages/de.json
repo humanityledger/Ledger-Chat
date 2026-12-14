@@ -6222,5 +6222,8 @@
  "No chat matches.": "Kein Chat passt.",
  "It arrives marked as forwarded. It does not say which chat it came from.": "Sie kommt als weitergeleitet markiert an. Aus welchem Chat, steht nicht dabei.",
  "{name} is locked. Open it and unlock it first.": "{name} ist gesperrt. Öffne und entsperre den Chat zuerst.",
- "Forwarded to {count} chats": "An {count} Chats weitergeleitet"
+ "Forwarded to {count} chats": "An {count} Chats weitergeleitet",
+ "Go to the pinned message": "Zur angehefteten Nachricht",
+ "This message could not be shown": "Diese Nachricht konnte nicht angezeigt werden",
+ "This device could not read it. You can ask them to send it again.": "Dieses Gerät konnte sie nicht lesen. Du kannst darum bitten, sie noch einmal zu senden."
 }

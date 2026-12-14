@@ -6222,5 +6222,8 @@
  "No chat matches.": "没有匹配的聊天。",
  "It arrives marked as forwarded. It does not say which chat it came from.": "它会标为“已转发”，不会显示来自哪个聊天。",
  "{name} is locked. Open it and unlock it first.": "{name} 已上锁。请先打开并解锁。",
- "Forwarded to {count} chats": "已转发到 {count} 个聊天"
+ "Forwarded to {count} chats": "已转发到 {count} 个聊天",
+ "Go to the pinned message": "跳转到置顶消息",
+ "This message could not be shown": "无法显示这条消息",
+ "This device could not read it. You can ask them to send it again.": "此设备无法读取。你可以请对方重新发送。"
 }

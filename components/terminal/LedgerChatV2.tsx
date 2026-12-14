@@ -9212,9 +9212,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
             {/* Phase 3: Pinned Message Banner */}
             {pinnedMessageId && (
-              <div className="lg-bar pl-4 pr-2 h-12 flex items-center gap-3 cursor-pointer transition-colors z-20 shrink-0 relative" onClick={() => {
-                revealMessage(pinnedMessageId);
-              }}>
+              // Design 079: a button to the message (keyboard and screen readers too) and Unpin beside it.
+              <div className="lg-bar pl-2 pr-1 h-14 flex items-center gap-1 z-20 shrink-0 relative" data-pinned-banner="">
+                <button type="button" onClick={() => revealMessage(pinnedMessageId)} className="flex-1 min-w-0 h-12 flex items-center gap-3 px-2 rounded-xl text-left hover:bg-[#f2f4f7] transition-colors" aria-label={tr("Go to the pinned message")}>
                 <Pin size={16} strokeWidth={1.9} className="text-[#475061] shrink-0" aria-hidden="true" />
                 <div className="flex-1 min-w-0 flex flex-col">
                   <span className="text-[12px] font-medium text-[#5b606b]">{tr("Pinned message")}</span>
@@ -9222,6 +9222,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     {formatMessagePreview(messages.find(m => m.id === pinnedMessageId)?.content?.replace(/__REPLY__[a-zA-Z0-9_-]+__::/, '') || 'Message')}
                   </span>
                 </div>
+                <ChevronRight size={16} strokeWidth={1.9} className="text-[#5b606b] shrink-0" aria-hidden="true" />
+                </button>
                 <button
                   type="button"
                   onClick={(e) => {
@@ -9232,7 +9234,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     if (address && activePeer) { try { setSynced(address, { [`pinmsg:${activePeer.toLowerCase()}`]: null }); } catch {} }
                     executeSend(`__UNPIN__${oldPin}`);
                   }}
-                  className="icon-btn w-8 h-8 rounded-full hover:bg-[#eff1f4] flex items-center justify-center text-[#475061] transition-colors"
+                  className="icon-btn w-11 h-11 rounded-full hover:bg-[#eff1f4] flex items-center justify-center text-[#475061] transition-colors"
                   aria-label={tr("Unpin message")}
                 >
                   <X size={16} strokeWidth={1.9} />
