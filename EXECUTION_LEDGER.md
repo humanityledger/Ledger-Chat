@@ -12,6 +12,9 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 14-Dic-B (Claude, operator: "sigue de forma coherente con todo") | PR #503 (merged), claude/ds-wave-3 PR #504
+  - Calls history (160): All/Missed, by day in glass cards, times in the app language. Communities (117/118): glass card rows at the standard sizes, labels translated. Legibility pass: 73 files, greys to #5b606b, nothing under 12 px (wallet and ID card excluded). Theme group titles and Stories times translated.
+  - Next: chat list rows and conversation (040-103) inside the glass chrome, which needs a signed-in harness to compare (scripts/design/preview cannot mount LedgerChatV2); Contacts (184-198); System (281-300).
 - [~] SESSION 14-Dic (Claude, operator's request: integrate the 300 designs, keep the wallet and the gold ID card, then "keep the liquid glass and make it perfect") | claude/ds-wave-1, PR #502
   - Protected: test/unit/design/protected-surfaces.test.ts hashes 33 files of the private wallet and the gold ID card; app/ledger-ds.css may only hold ld-* rules.
   - Liquid glass kept: app/glassmorphism.css gives the ld-* pieces the glass materials (frost headers and bars, crystal sheets, static glass cards and icon tiles, obsidian primary), with the iOS, no-blur, reduced-transparency and reduced-motion fallbacks; test/unit/design/liquid-glass-ds.test.ts.
