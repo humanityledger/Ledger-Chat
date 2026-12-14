@@ -762,6 +762,14 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // Delete chat and Leave group from the list ask first (design 111).
   // Every message scheduled in this chat (design 089).
   const [showScheduledList, setShowScheduledList] = useState(false);
+  // Several messages at once (design 078): ids selected, null when not selecting.
+  const [selection, setSelection] = useState<Set<string> | null>(null);
+  const [forwardMany, setForwardMany] = useState<string[] | null>(null);
+  const toggleSelected = (id: string) => setSelection(prev => {
+    const next = new Set(prev ?? []);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
   const [listConfirm, setListConfirm] = useState<{ kind: 'delete' | 'leave'; peer: string } | null>(null);
   const [savedMessages, setSavedMessages] = useState<{ id: string; content: string; savedAt: number }[]>([]);
   const [showSavedModal, setShowSavedModal] = useState(false);
@@ -9365,6 +9373,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     onLoadMore={() => {}}
                     isTyping={peerStatus.isTyping || (!!activePeer && typingPeers.has(activePeer.toLowerCase()))}
                     typingLabel={tr("{name} is typing", { name: getDisplayName(activePeer!) })}
+                    renderVersion={selection ? `sel:${[...selection].sort().join(',')}` : ''}
                     renderMessage={(msg, isMe, enter) => {
                       const sentTime = typeof msg.sentAtNs === 'number' ? new Date(msg.sentAtNs) : (msg.sent || msg.sentAt || new Date());
                       const dateStr = new Date(sentTime).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
@@ -9376,7 +9385,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                             : (senderInboxLower ? `${senderInboxLower.slice(0, 6)}…${senderInboxLower.slice(-4)}` : undefined))
                         : undefined;
                       
-                      return (
+                      const bubble = (
                         <MessageBubble
                           key={renderKey(msg)}
                           msg={msg}
@@ -9430,6 +9439,18 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                           dmPeerInboxId={activePeerInboxIdRef.current || undefined}
                           recordMembers={address && activePeer ? [address, activePeer] : undefined}
                         />
+                      );
+                      if (!selection) return bubble;
+                      const id = String(msg.id);
+                      const on = selection.has(id);
+                      // Design 078: a tap marks the message; nothing inside the bubble opens while selecting.
+                      return (
+                        <div key={renderKey(msg)} role="checkbox" aria-checked={on} tabIndex={0} className="flex items-center gap-2 cursor-pointer" data-selectable=""
+                          onClickCapture={(e) => { e.preventDefault(); e.stopPropagation(); toggleSelected(id); }}
+                          onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleSelected(id); } }}>
+                          <span aria-hidden="true" className={`ml-2 w-6 h-6 rounded-full shrink-0 flex items-center justify-center ${on ? 'bg-[#15171c] text-white' : 'border-2 border-[#5b606b] bg-white'}`}>{on ? <Check size={14} strokeWidth={2.6} /> : null}</span>
+                          <div className="flex-1 min-w-0 pointer-events-none">{bubble}</div>
+                        </div>
                       );
                     }}
                   />
@@ -10550,6 +10571,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                  }} className={item}>
                    <Pin size={16} strokeWidth={1.8} className="text-[#4a505c]" /> {pinnedMessageId === contextMenu.id ? tr("Unpin message") : tr("Pin message")}
                  </button>
+                 <button role="menuitem" type="button" onClick={() => { setSelection(new Set([String(contextMenu.id)])); setContextMenu(null); }} className={item}>
+                   <ListChecks size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Select")}
+                 </button>
                  <button role="menuitem" type="button" onClick={() => { toggleSaveMessage(contextMenu.id, contextMenu.content); setContextMenu(null); }} className={item}>
                    <Bookmark size={16} strokeWidth={1.8} className="text-[#4a505c]" /> {savedMessages.some(m => m.id === contextMenu.id) ? tr("Remove saved") : tr("Save message")}
                  </button>
@@ -10799,6 +10823,55 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
            const reported = activePeer && /^0x[0-9a-f]{40}$/i.test(activePeer) ? activePeer : undefined;
            void reportMessage(r.id, r.content, reason, reported);
            if (alsoBlock && reported) blockPeer(reported);
+         }}
+       />
+
+       {selection && activePeer && (() => {
+         const chosen = messages.filter(m => selection.has(String(m.id)) && typeof m.content === 'string');
+         const texts = chosen.map(m => formatMessagePreview(m.content as string));
+         const act = 'flex flex-col items-center justify-center gap-1 min-h-[56px] flex-1 rounded-xl text-[12.5px] font-medium text-[#15171c] hover:bg-[#f2f4f7] disabled:opacity-40';
+         return (
+           <>
+             <div className="lg-bar fixed top-0 inset-x-0 z-[90000] h-[64px] pt-[env(safe-area-inset-top)] px-2 flex items-center gap-2" role="toolbar" aria-label={tr("Selected messages")}>
+               <button type="button" onClick={() => setSelection(null)} className="icon-btn w-11 h-11 rounded-full flex items-center justify-center hover:bg-[#f2f4f7]" aria-label={tr("Stop selecting")}><X size={20} strokeWidth={1.9} /></button>
+               <span className="text-[17px] font-semibold text-[#15171c]" aria-live="polite">{selection.size === 1 ? tr("1 message") : tr("{count} messages", { count: selection.size })}</span>
+             </div>
+             <div className="lg-bar fixed bottom-0 inset-x-0 z-[90000] px-3 pt-2 pb-[max(10px,env(safe-area-inset-bottom))] flex gap-1">
+               <button type="button" className={act} disabled={!chosen.length} onClick={() => { setForwardMany(texts); }}><Forward size={18} strokeWidth={1.8} aria-hidden="true" />{tr("Forward")}</button>
+               <button type="button" className={act} disabled={!chosen.length} onClick={() => { try { navigator.clipboard.writeText(texts.join('\n')); toast.success(tr("Copied")); } catch {} setSelection(null); }}><Copy size={18} strokeWidth={1.8} aria-hidden="true" />{tr("Copy")}</button>
+               <button type="button" className={act} disabled={!chosen.length} onClick={() => { for (const m of chosen) { if (!savedMessages.some(x => x.id === m.id)) toggleSaveMessage(String(m.id), m.content as string); } toast.success(tr("Saved")); setSelection(null); }}><Bookmark size={18} strokeWidth={1.8} aria-hidden="true" />{tr("Save")}</button>
+             </div>
+           </>
+         );
+       })()}
+
+       <ForwardSheet
+         open={!!forwardMany}
+         preview={forwardMany ? (forwardMany.length === 1 ? forwardMany[0] : tr("{count} messages", { count: forwardMany.length })) : ''}
+         targets={conversations.map(conv => ({
+           id: conv.peerAddress,
+           name: getDisplayName(conv.peerAddress),
+           subtitle: `${conv.peerAddress.slice(0, 6)}…${conv.peerAddress.slice(-4)}`,
+           verified: typeof verifiedNameOf(conv.peerAddress) === 'string',
+           avatar: <Avatar address={conv.peerAddress} />,
+         }))}
+         onClose={() => setForwardMany(null)}
+         onSend={async (ids) => {
+           const list = forwardMany ?? [];
+           setForwardMany(null);
+           setSelection(null);
+           let sent = 0;
+           for (const to of ids) {
+             if (typeof window !== 'undefined' && localStorage.getItem('ledger_locked_' + to.toLowerCase())) {
+               toast.error(tr("{name} is locked. Open it and unlock it first.", { name: getDisplayName(to) }));
+               continue;
+             }
+             // One forwarded message per selected message, in order.
+             let ok = true;
+             for (const text of list) ok = (await executeSendRef.current?.(`[Forwarded] ${text}`, { to })) !== false && ok;
+             if (ok) sent++;
+           }
+           if (sent > 0) toast.success(sent === 1 ? tr("Forwarded to {getDisplayName}", { getDisplayName: getDisplayName(ids[0]) }) : tr("Forwarded to {count} chats", { count: sent }));
          }}
        />
 

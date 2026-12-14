@@ -6269,5 +6269,8 @@
  "Nothing scheduled in this chat.": "此聊天中没有定时消息。",
  "Cancel the message for {when}": "取消{when}的消息",
  "They are sent from this device at that time, not from a server. If Ledger Chat is closed then, they go the next time you open it.": "它们会在那个时间从此设备发送，而不是从服务器。如果届时 Ledger Chat 未打开，会在你下次打开时发送。",
- "See all {count}": "查看全部 {count} 条"
+ "See all {count}": "查看全部 {count} 条",
+ "Select": "选择",
+ "Selected messages": "已选消息",
+ "Stop selecting": "取消选择"
 }

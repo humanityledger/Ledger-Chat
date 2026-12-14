@@ -19,6 +19,11 @@ interface VirtualizedMessageListProps {
   isSending?: boolean;
   /** Shown above the first message, inside the scrolling list (the encryption notice). */
   header?: React.ReactNode;
+  /**
+   * Changes when something outside the message changes how every row draws (selecting several
+   * messages, design 078). Rows are memoised on the message; this makes them draw again.
+   */
+  renderVersion?: string;
 }
 
 /**
@@ -56,6 +61,7 @@ const MemoizedMessageRow = React.memo(({
   clientInboxIdLower: string;
   renderMessage: (msg: any, isMe: boolean, enter: boolean) => React.ReactNode;
   enter: boolean;
+  renderVersion?: string;
 }) => {
   const tr = useT();
   const senderLower = (msg.senderInboxId ?? '').toLowerCase();
@@ -72,6 +78,7 @@ const MemoizedMessageRow = React.memo(({
     </div>
   );
 }, (prev, next) =>
+  prev.renderVersion === next.renderVersion &&
   prev.enter === next.enter &&
   prev.msg.id === next.msg.id &&
   prev.msg.content === next.msg.content &&
@@ -90,6 +97,7 @@ export const VirtualizedMessageList: React.FC<VirtualizedMessageListProps> = ({
   myAddress,
   clientInboxId,
   renderMessage,
+  renderVersion,
   onLoadMore,
   isLoadingMore,
   isTyping,
@@ -260,6 +268,7 @@ export const VirtualizedMessageList: React.FC<VirtualizedMessageListProps> = ({
           clientInboxIdLower={clientInboxIdLower}
           renderMessage={renderMessage}
           enter={shouldEnter(msg)}
+          renderVersion={renderVersion}
         />
       ))}
 

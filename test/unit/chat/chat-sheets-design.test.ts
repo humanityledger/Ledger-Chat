@@ -202,3 +202,20 @@ describe('089 scheduled messages', () => {
     expect(read('components/chat/ScheduledMessagesSheet.tsx')).toContain('They are sent from this device at that time, not from a server.');
   });
 });
+
+describe('078 several messages at once', () => {
+  const v2 = read('components/terminal/LedgerChatV2.tsx');
+  it('Select in the message menu starts it; a tap marks a message, nothing inside it opens', () => {
+    expect(v2).toContain('setSelection(new Set([String(contextMenu.id)]));');
+    expect(v2).toContain('onClickCapture={(e) => { e.preventDefault(); e.stopPropagation(); toggleSelected(id); }}');
+    expect(v2).toContain('role="checkbox" aria-checked={on}');
+  });
+  it('rows draw again when the selection changes (they are memoised on the message)', () => {
+    const list = read('components/chat/VirtualizedMessageList.tsx');
+    expect(list).toContain('prev.renderVersion === next.renderVersion &&');
+    expect(v2).toContain("renderVersion={selection ? `sel:${[...selection].sort().join(',')}` : ''}");
+  });
+  it('forwarding several sends one forwarded message per selected message, with { to }', () => {
+    expect(v2).toContain('for (const text of list) ok = (await executeSendRef.current?.(`[Forwarded] ${text}`, { to })) !== false && ok;');
+  });
+});
