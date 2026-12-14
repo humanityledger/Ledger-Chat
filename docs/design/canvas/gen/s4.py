@@ -41,7 +41,7 @@ M(220, ('Lo que ve nuestro servidor', 'Lista completa'), SEC('Nunca', True), C(R
   SEC('Sí'), C(RST('Tu nombre de usuario', 'warn', 'Sí'), RST('Cuándo te conectas', 'warn', 'Sí'), RST('Tu IP, para frenar abusos', 'warn', '[PLAZO]'), RST('Solicitudes de contacto y quién las envía', 'warn', 'Sí')),
   N('file', 'Esta lista sale del código. Si cambia, lo verás aquí y en Novedades.'))
 M(221, ('Accesibilidad', None), C(R('text', 'Tamaño del texto', 'Normal', href='AparienciaTexto.dc.html'), T('Más contraste', None, False), T('Reducir movimiento', 'Sigue también el ajuste del sistema', False), T('Subtítulos en notas de voz', '[FUNCIÓN PROPUESTA]', False)),
-  N('help', 'Todo se puede usar con lector de pantalla y con teclado. Si algo no funciona, cuéntanoslo en Ayuda.'))
+  N('help', 'Si algo no funciona con lector de pantalla o con teclado, cuéntanoslo en Ayuda.'))
 M(222, ('Uso de datos', 'Este mes'), C(RS('Mensajes', '42 MB'), RS('Archivos y fotos', '1,1 GB'), RS('Llamadas', '380 MB'), RS('Wallet', '12 MB')), C(T('Ahorro de datos', 'Menos calidad en llamadas, sin descargas automáticas', False)), N('lock', 'Las cifras se cuentan en este dispositivo y no se envían.'))
 M(223, ('Sobre Ledger Chat', None), f'<div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 0">{LOGO.replace("width=\"32\" height=\"32\"", "width=\"72\" height=\"72\"")}<p class="t1s" style="font-size: 17px">Ledger Chat</p><p class="t3">[VERSIÓN] · de Humanity Ledger</p></div>',
   C(R('file', 'Términos'), R('shield', 'Privacidad'), R('code', 'Código fuente', 'github.com/humanityledger'), R('file', 'Licencias de código abierto', href='D224.dc.html'), R('alert', 'Auditoría externa', 'Todavía no hay ninguna', right='', href=None)))

@@ -41,7 +41,7 @@ screen('ContactoQR.dc.html', 'Código de contacto', header('Código de contacto'
       {av('LR', 56)}<div style="text-align: center"><p class="t1s">Lucía Romero</p><p class="t3">@lucia.romero</p></div>
       <div style="padding: 12px; border: 1px solid #e4e7ec; border-radius: 16px">{QR.replace('width="120" height="120"', 'width="196" height="196"')}</div>
     </div>
-    {note('users', 'Quien lo escanee en persona queda añadido al momento, sin pasar por Solicitudes.')}''',
+    {note('users', 'Quien lo escanee abre tu perfil y puede enviarte una solicitud.')}''',
        '<div class="bar" style="display: flex; gap: 8px"><button type="button" class="bs" style="flex: 1; height: 48px">Restablecer código</button><button type="button" class="bp" style="flex: 1">Compartir</button></div>')
 
 # 48 Solicitud aceptada: primer chat
@@ -54,7 +54,7 @@ screen('SolicitudAceptada.dc.html', 'Primer chat tras aceptar', header('Óscar M
 # 49 Solicitudes filtradas
 screen('SolicitudesFiltradas.dc.html', 'Solicitudes filtradas', header('Solicitudes', 'Gente que aún no es tu contacto'), f'''
     {seg(['Nuevas · 3', 'Filtradas · 12'], 1)}
-    {note('filter', 'Las hemos apartado porque las cuentas son nuevas, no están verificadas o muchas personas las han denunciado. No recibes avisos de ellas.')}
+    {note('filter', 'Con el escudo de privacidad activado, los primeros mensajes de quien no conoces esperan aquí. No suenan ni te avisan hasta que aceptas.')}
     {card(request('PG', 'Promo Global', 'Hoy', status('danger', 'Denunciada por 31 personas'), '[Contenido oculto]') + request('X4', '@crypto_x4', 'Ayer', status('muted', 'Cuenta de 1 día · sin verificar'), '«Oportunidad única, escríbeme…»') + request('ML', '@m.lopez', 'Mar', status('muted', 'Sin verificar'), '«Hola, nos conocimos en el evento…»'))}
-    <p class="t3" style="text-align: center">Se borran solas pasados [PLAZO].</p>''', bar('Borrar las 12', secondary='Ajustes'))
+    <p class="t3" style="text-align: center">Solo están guardadas en este dispositivo.</p>''', bar('Borrar las 12', secondary='Ajustes'))
 print('E ok')

@@ -49,7 +49,7 @@ def req(ini, name, who):
 
 screen('ComunidadSolicitudes.dc.html', 'Solicitudes de entrada', header('Solicitudes de entrada', 'Builders Madrid · 5'), f'''
     {card(req('OM', 'Óscar Méndez', 'Persona verificada · invitado por Hugo Gil') + req('JP', '@jpastor', 'Sin verificar · llegó por el enlace público') + req('CF', 'Clara Fuentes', 'Persona verificada · en 2 comunidades contigo'))}
-    {note('users', 'Al aceptar, la persona ve los mensajes desde ese momento, no los anteriores.')}''',
+    {note('users', 'Al aceptar, la persona entra en la comunidad y recibe las publicaciones anteriores cifradas para ella.')}''',
        '<div class="bar" style="display: flex; gap: 8px"><button type="button" class="bs" style="flex: 1; height: 48px">Rechazar las 5</button><button type="button" class="bp" style="flex: 1">Aceptar verificadas</button></div>')
 
 # 35 Moderación

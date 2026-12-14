@@ -85,7 +85,7 @@ page('MenuMensaje.dc.html', 'Menú de un mensaje', f'''<div class="scr"><div sty
   <div role="dialog" aria-label="Acciones del mensaje" style="position: absolute; left: 16px; right: 16px; top: 96px; display: flex; flex-direction: column; gap: 8px">
     <div style="align-self: flex-end; display: flex; gap: 2px; padding: 4px; border-radius: 26px; background: #ffffff; box-shadow: 0 1px 2px rgba(16,24,40,0.08)">{REACT}</div>
     <div style="{OUT}; max-width: 78%">Sí, el jueves a las 10 me va bien.{meta('10:42', True, 'read')}</div>
-    <div class="card" style="align-self: flex-end; width: 250px">{MENU_ITEMS}<p class="t3" style="padding: 10px 16px; border-top: 1px solid #eceef2">Puedes editar durante [PLAZO DE EDICIÓN].</p></div>
+    <div class="card" style="align-self: flex-end; width: 250px">{MENU_ITEMS}<p class="t3" style="padding: 10px 16px; border-top: 1px solid #eceef2">Puedes editarlo durante 24 horas.</p></div>
   </div></div></div>''')
 
 # ── Emoji, stickers y GIF
@@ -96,7 +96,7 @@ PANEL = f'''<div style="flex: none; background: #ffffff; border-top: 1px solid #
     {searchbox('es', 'Buscar emoji')}
     <p class="sec" style="margin: 0">Recientes y todos</p>
     <div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px">{EGRID}</div>
-    <p class="t3">Usa los emoji de tu sistema. Los stickers son de Ledger Chat; los GIF vienen de GIPHY, que ve lo que buscas.</p>
+    <p class="t3">Usa los emoji de tu sistema. Los stickers son de Ledger Chat. Lo que buscas en GIF pasa por nuestro servidor.</p>
   </div>'''
 page('Expresiones.dc.html', 'Emoji, stickers y GIF', f'''<div class="scr">
   {chat_header('Sara Ruiz', 'Persona verificada')}
@@ -202,7 +202,7 @@ def nitem(text, done):
     style = 'text-decoration: line-through; color: #5b606b' if done else ''
     return f'<button type="button" role="checkbox" aria-checked="{"true" if done else "false"}" class="ch" style="border-top: 1px solid #eceef2; min-height: 48px">{box}<span class="mx" style="font-size: 15px; {style}">{text}</span></button>'
 screen('NotasPrivadas.dc.html', 'Notas privadas', header('Notas privadas', 'Solo en este dispositivo'), f'''
-    {note('lock', 'Nada de lo que guardas aquí sale de tu teléfono: ni a nuestros servidores ni a la red.')}
+    {note('lock', 'Se cifra en este dispositivo y solo llega a tus otros dispositivos. Nadie más puede leerlo, tampoco nosotros.')}
     <div class="card pad"><p class="t3">Hoy, 08:12</p><p class="t1" style="margin-top: 4px; font-weight: 400">Preguntar a Sara por la cláusula de penalización antes del jueves.</p></div>
     <div class="card"><p class="sec" style="margin: 0; padding: 14px 16px 6px">Lista de la obra</p>{nitem('Pedir presupuesto de pintura', True)}{nitem('Revisar planos-finales.zip', False)}{nitem('Confirmar fecha con el estudio', False)}</div>
     <div class="card pad" style="display: flex; gap: 10px; align-items: center">{svg(P['mic'], '#475061', 18)}<span class="mx t2">Nota de voz · 0:38</span><span class="t3">Ayer</span></div>''', composer('Escribe una nota', 'send'))
