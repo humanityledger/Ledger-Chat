@@ -73,9 +73,11 @@ export function EncryptionInfoSheet({
 
   if (!open) return null;
   const rows: [React.ReactNode, string, string][] = [
-    [<MessageSquare key="m" size={16} />, 'Messages', 'XMTP with MLS (RFC 9420). Cipher suite MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519. Only you and ' + peerName + ' hold the keys.'],
-    [<Phone key="p" size={16} />, 'Calls', 'WebRTC with DTLS SRTP, encrypted between your devices. With IP masking on, media goes through a relay but stays encrypted.'],
+    [<MessageSquare key="m" size={16} />, tr("Messages"), tr("XMTP with MLS (RFC 9420). Cipher suite MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519. Only you and {peerName} hold the keys.", { peerName })],
+    [<Phone key="p" size={16} />, tr("Calls"), tr("WebRTC with DTLS SRTP, encrypted between your devices. With IP masking on, media goes through a relay but stays encrypted.")],
   ];
+  // Design 072: the number first, in groups of five, four to a row, so two people can read it aloud.
+  const groups = (code.replace(/\s+/g, '').match(/.{1,5}/g) || []);
   return (
     <BodyPortal>
     <div className="lg-scrim fixed inset-0 z-[260500] flex items-end sm:items-center justify-center sm:p-3" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
@@ -85,16 +87,21 @@ export function EncryptionInfoSheet({
           <button type="button" onClick={onClose} aria-label={tr("Close")} className="w-11 h-11 -mr-2 rounded-full flex items-center justify-center hover:bg-black/[0.05]"><span className="icon-btn lg-tile w-8 h-8 rounded-full flex items-center justify-center"><X size={16} className="text-[#4a505c]" /></span></button>
         </div>
         <p className="text-[14px] text-[#4a505c] leading-relaxed mb-4">{tr("Messages in this chat are end to end encrypted. Nobody outside it, including Humanity Ledger, can read them.")}</p>
-        {rows.map(([icon, t, d]) => (
-          <div key={t} className="flex gap-3 py-3 border-t border-[#eceef2]">
-            <span className="text-[#5b606b] mt-0.5">{icon}</span>
-            <div><p className="text-[14px] font-semibold text-[#15171c]">{t}</p><p className="text-[13px] text-[#4a505c] leading-relaxed">{d}</p></div>
-          </div>
-        ))}
-        <div className="py-3 border-t border-[#eceef2]">
+        <div className="pb-3">
           <p className="text-[14px] font-semibold text-[#15171c]">{tr("Safety number")}</p>
           <p className="text-[13px] text-[#4a505c] leading-relaxed mb-2">{tr("Derived from both inboxes and every device on them. Compare it with {peerName} in person or on a call. If it matches, nobody has added a device to either side. It changes whenever one of you adds or removes a device.", { peerName })}</p>
-          <p className="font-mono text-[15px] tracking-wide text-[#15171c] lg-recessed rounded-xl p-3 break-words leading-7" data-testid="safety-number">{code || (unavailable ? tr("Not available until both devices are online on XMTP.") : '...')}</p>
+          <div className="ld-card px-4 py-3.5" data-testid="safety-number" aria-label={code ? tr("Safety number {code}", { code: groups.join(' ') }) : undefined}>
+            {code ? (
+              <div className="grid grid-cols-4 gap-x-3 gap-y-1.5 font-mono text-[17px] font-semibold tracking-[0.06em] tabular-nums text-[#15171c]" aria-hidden="true">
+                {groups.map((g, i) => <span key={i}>{g}</span>)}
+              </div>
+            ) : (
+              <p className="ld-meta">{unavailable ? tr("Not available until both devices are online on XMTP.") : tr("Working out the number…")}</p>
+            )}
+          </div>
+          {vstate === 'verified' && code && (
+            <p className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0a7a55]"><ShieldCheck size={15} aria-hidden="true" />{tr("It matches: verified on this device")}</p>
+          )}
           {code && (
             <button type="button" onClick={() => { navigator.clipboard?.writeText(code); toast.success(tr("Safety number copied")); }} className="mt-2 text-[13px] font-semibold text-[#15171c] inline-flex items-center gap-1.5"><Copy size={14} />{" "}{tr("Copy")}</button>
           )}
@@ -120,6 +127,12 @@ export function EncryptionInfoSheet({
             </div>
           )}
         </div>
+        {rows.map(([icon, t, d]) => (
+          <div key={t} className="flex gap-3 py-3 border-t border-[#eceef2]">
+            <span className="text-[#5b606b] mt-0.5">{icon}</span>
+            <div><p className="text-[14px] font-semibold text-[#15171c]">{t}</p><p className="text-[13px] text-[#4a505c] leading-relaxed">{d}</p></div>
+          </div>
+        ))}
         <div className="flex gap-3 py-3 border-t border-[#eceef2]">
           <ShieldAlert size={16} className="text-[#5b606b] mt-0.5 shrink-0" />
           <div>

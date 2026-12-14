@@ -6185,5 +6185,18 @@
  "Schedule for {when}": "定时到{when}",
  "When to send": "发送时间",
  "Choose day and time": "选择日期和时间",
- "5 seconds": "5 秒"
+ "5 seconds": "5 秒",
+ "XMTP with MLS (RFC 9420). Cipher suite MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519. Only you and {peerName} hold the keys.": "XMTP 搭配 MLS（RFC 9420）。加密套件 MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519。只有你和 {peerName} 持有密钥。",
+ "WebRTC with DTLS SRTP, encrypted between your devices. With IP masking on, media goes through a relay but stays encrypted.": "WebRTC 搭配 DTLS-SRTP，在你们的设备之间加密。开启 IP 隐藏后，音视频经过中继，但仍保持加密。",
+ "Safety number {code}": "安全码 {code}",
+ "Working out the number…": "正在计算安全码…",
+ "It matches: verified on this device": "一致：已在此设备上验证",
+ "1 message": "1 条消息",
+ "{count} messages": "{count} 条消息",
+ "Search saved messages": "搜索已保存的消息",
+ "Hold a message, or right-click it, and choose Save message to keep it here.": "长按或右键点击一条消息，选择“保存消息”即可保存在这里。",
+ "No saved message matches.": "没有匹配的已保存消息。",
+ "Saved messages stay on your devices. They travel between them end to end encrypted, never through a server that can read them.": "已保存的消息只留在你的设备上。它们在设备之间端到端加密传输，从不经过能读取它们的服务器。",
+ "Go to the message": "跳转到消息",
+ "Remove from saved": "从已保存中移除"
 }

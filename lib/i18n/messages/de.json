@@ -6185,5 +6185,18 @@
  "Schedule for {when}": "Planen für {when}",
  "When to send": "Wann senden",
  "Choose day and time": "Tag und Uhrzeit wählen",
- "5 seconds": "5 Sekunden"
+ "5 seconds": "5 Sekunden",
+ "XMTP with MLS (RFC 9420). Cipher suite MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519. Only you and {peerName} hold the keys.": "XMTP mit MLS (RFC 9420). Cipher-Suite MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519. Nur du und {peerName} habt die Schlüssel.",
+ "WebRTC with DTLS SRTP, encrypted between your devices. With IP masking on, media goes through a relay but stays encrypted.": "WebRTC mit DTLS-SRTP, verschlüsselt zwischen euren Geräten. Mit IP-Maskierung laufen Ton und Bild über ein Relay, bleiben aber verschlüsselt.",
+ "Safety number {code}": "Sicherheitsnummer {code}",
+ "Working out the number…": "Nummer wird berechnet…",
+ "It matches: verified on this device": "Stimmt überein: auf diesem Gerät bestätigt",
+ "1 message": "1 Nachricht",
+ "{count} messages": "{count} Nachrichten",
+ "Search saved messages": "Gespeicherte durchsuchen",
+ "Hold a message, or right-click it, and choose Save message to keep it here.": "Halte eine Nachricht gedrückt oder klicke sie mit rechts an und wähle Nachricht speichern, um sie hier zu behalten.",
+ "No saved message matches.": "Keine gespeicherte Nachricht passt.",
+ "Saved messages stay on your devices. They travel between them end to end encrypted, never through a server that can read them.": "Gespeicherte Nachrichten bleiben auf deinen Geräten. Zwischen ihnen reisen sie Ende-zu-Ende-verschlüsselt, nie über einen Server, der sie lesen kann.",
+ "Go to the message": "Zur Nachricht",
+ "Remove from saved": "Aus Gespeicherten entfernen"
 }
