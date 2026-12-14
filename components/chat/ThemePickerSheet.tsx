@@ -365,7 +365,7 @@ export function ThemePickerSheet({
                     <div role="radiogroup" aria-label={tr("Colour theme")} onKeyDown={onThemeKeys} className="flex flex-col gap-6">
                       {themesByGroup.map(([group, items]) => (
                         <section key={group} aria-labelledby={`${titleId}-t-${group}`}>
-                          <SectionTitle id={`${titleId}-t-${group}`} count={items.length}>{group}</SectionTitle>
+                          <SectionTitle id={`${titleId}-t-${group}`} count={items.length}>{tr(group)}</SectionTitle>
                           <div className="grid grid-cols-3 gap-2.5">
                             {items.map(t => <ThemeTile key={t.id} theme={t} selected={t.id === theme.id} onSelect={() => onSelectTheme(t)} />)}
                           </div>
@@ -378,7 +378,7 @@ export function ThemePickerSheet({
                     <div role="radiogroup" aria-label={tr("Wallpaper")} onKeyDown={onWallKeys} className="flex flex-col gap-6">
                       {wallsByGroup.map(([group, items]) => (
                         <section key={group} aria-labelledby={`${titleId}-w-${group}`}>
-                          <SectionTitle id={`${titleId}-w-${group}`} count={items.length}>{group}</SectionTitle>
+                          <SectionTitle id={`${titleId}-w-${group}`} count={items.length}>{tr(group)}</SectionTitle>
                           <div className="grid grid-cols-3 gap-2.5">
                             {items.map(w => <WallpaperTile key={w.id} wallpaper={w} theme={theme} selected={w.id === wallpaper.id} onSelect={() => onSelectWallpaper?.(w)} />)}
                           </div>
