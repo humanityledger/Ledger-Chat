@@ -88,27 +88,27 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 059 | Archivo grande reanudable | Móvil | `ArchivoGrande.dc.html` | `components/chat/LargeFileBubble.tsx` | Diseñado |
 | 060 | Archivos y enlaces del chat | Móvil | `ArchivosChat.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
 | 061 | Conversación en escritorio, tres columnas | Escritorio | `ConversacionEscritorio.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
-| 062 | Conversación uno a uno | Móvil | `Conversacion.dc.html` | `components/chat/MessageBubble.tsx` + `components/chat/surface/ChatSurface.tsx` | Diseñado |
-| 063 | Hoja de adjuntos | Móvil | `Adjuntos.dc.html` | `components/terminal/LedgerChatV2.tsx (composer)` | Diseñado |
+| 062 | Conversación uno a uno | Móvil | `Conversacion.dc.html` | `components/chat/MessageBubble.tsx` + `components/chat/surface/ChatSurface.tsx` | Integrado |
+| 063 | Hoja de adjuntos | Móvil | `Adjuntos.dc.html` | `components/terminal/LedgerChatV2.tsx (composer)` | Integrado |
 | 064 | Menú de un mensaje | Móvil | `MenuMensaje.dc.html` | `components/chat/ui/ContextMenu.tsx` | Diseñado |
 | 065 | Emoji, stickers y reacciones | Móvil | `Expresiones.dc.html` | `components/chat/ExpressionPicker.tsx` | Diseñado |
 | 066 | Nota de voz | Móvil | `NotaVoz.dc.html` | `components/chat/CustomAudioPlayer.tsx` | Diseñado |
 | 067 | Visor de fotos y vídeos | Móvil | `VisorMedia.dc.html` | `components/chat/RemoteAttachmentBubble.tsx` (visor dentro) | Diseñado |
-| 068 | Reenviar a… | Móvil | `Reenviar.dc.html` | `components/chat/MessageBubble.tsx` (acción de reenviar) | Diseñado |
-| 069 | Mensajes guardados | Móvil | `Guardados.dc.html` | `components/chat/SavedMessagesModal.tsx` | Diseñado |
-| 070 | Programar un mensaje | Móvil | `ProgramarMensaje.dc.html` | `components/chat/ScheduleMessageSheet.tsx` | Diseñado |
-| 071 | Mensajes temporales del chat | Móvil | `Temporales.dc.html` | `components/chat/BurnTimerSheet.tsx` | Diseñado |
-| 072 | Números de seguridad | Móvil | `NumerosSeguridad.dc.html` | `components/chat/EncryptionInfoSheet.tsx` | Diseñado |
-| 073 | Información del contacto | Móvil | `InfoContacto.dc.html` | `components/chat/ContactInfoPanel.tsx` | Diseñado |
-| 074 | Búsqueda dentro del chat | Móvil | `BuscarEnChat.dc.html` | `components/chat/InChatSearch.tsx` | Diseñado |
+| 068 | Reenviar a… | Móvil | `Reenviar.dc.html` | `components/chat/ForwardSheet.tsx` | Integrado |
+| 069 | Mensajes guardados | Móvil | `Guardados.dc.html` | `components/chat/SavedMessagesModal.tsx` | Integrado |
+| 070 | Programar un mensaje | Móvil | `ProgramarMensaje.dc.html` | `components/chat/ScheduleMessageSheet.tsx` | Integrado |
+| 071 | Mensajes temporales del chat | Móvil | `Temporales.dc.html` | `components/chat/BurnTimerSheet.tsx` | Integrado |
+| 072 | Números de seguridad | Móvil | `NumerosSeguridad.dc.html` | `components/chat/EncryptionInfoSheet.tsx` | Integrado |
+| 073 | Información del contacto | Móvil | `InfoContacto.dc.html` | `components/chat/ContactInfoPanel.tsx` | Integrado |
+| 074 | Búsqueda dentro del chat | Móvil | `BuscarEnChat.dc.html` | `components/chat/InChatSearch.tsx` | Integrado |
 | 075 | Notas privadas | Móvil | `NotasPrivadas.dc.html` | `components/chat/PrivateNotesView.tsx` | Diseñado |
-| 076 | Borrar para todos: confirmación | Móvil | `D076.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 076 | Borrar para todos: confirmación | Móvil | `D076.dc.html` | `components/chat/ui/ConfirmDialog.tsx` (desde el menú del mensaje) | Integrado |
 | 077 | Mensaje editado y borrado | Móvil | `D077.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
 | 078 | Selección múltiple | Móvil | `D078.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
-| 079 | Mensaje fijado | Móvil | `D079.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
-| 080 | Respuesta citada | Móvil | `D080.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 079 | Mensaje fijado | Móvil | `D079.dc.html` | `components/chat/MessageBubble.tsx` | Integrado |
+| 080 | Respuesta citada | Móvil | `D080.dc.html` | `components/chat/MessageBubble.tsx` | Integrado |
 | 081 | Hilo de respuestas | Móvil | `D081.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
-| 082 | Mensaje que no se pudo descifrar | Móvil | `D082.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 082 | Mensaje que no se pudo descifrar | Móvil | `D082.dc.html` | `components/chat/MessageBubble.tsx` | Integrado |
 | 083 | El contacto cambió de dispositivo | Móvil | `D083.dc.html` | `components/chat/ContactInfoPanel.tsx` | Diseñado |
 | 084 | Adjunto que falló | Móvil | `D084.dc.html` | `components/chat/RemoteAttachmentBubble.tsx` | Diseñado |
 | 085 | Permiso de micrófono denegado | Móvil | `D085.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
@@ -116,7 +116,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 087 | Editar una foto antes de enviar | Móvil | `D087.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
 | 088 | Visor de PDF | Móvil | `D088.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
 | 089 | Mensajes programados | Móvil | `D089.dc.html` | `components/chat/ScheduleMessageSheet.tsx` | Diseñado |
-| 090 | Denunciar un mensaje | Móvil | `D090.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 090 | Denunciar un mensaje | Móvil | `D090.dc.html` | `components/chat/ReportMessageSheet.tsx` | Integrado |
 | 091 | Chat con alguien sin verificar | Móvil | `D091.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
 | 092 | Cargando mensajes antiguos | Móvil | `D092.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
 | 093 | Atajos de teclado | Escritorio | `Atajos.dc.html` | `components/chat/KeyboardShortcutsModal.tsx` | Integrado |
@@ -124,7 +124,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 095 | Artículo: lectura | Escritorio | `D095.dc.html` | `components/chat/article/ArticleView.tsx` | Diseñado |
 | 096 | Enlace con vista previa desactivada | Móvil | `D096.dc.html` | `components/chat/LedgerLinkPreview.tsx` | Diseñado |
 | 097 | Copiar el enlace de un mensaje | Móvil | `D097.dc.html` | `components/chat/LedgerLinkPreview.tsx` | Diseñado |
-| 098 | Información de entrega de un mensaje | Móvil | `D098.dc.html` | `components/chat/DeliveryDebugPanel.tsx` | Diseñado |
+| 098 | Información de entrega de un mensaje | Móvil | `D098.dc.html` | `components/terminal/LedgerChatV2.tsx` (detalles del mensaje) | Integrado |
 | 099 | Compartir un contacto | Móvil | `D099.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
 | 100 | Programar una reunión desde el chat | Móvil | `D100.dc.html` | `components/chat/ScheduleMeetingSheet.tsx` | Diseñado |
 | 101 | Sticker en el chat | Móvil | `D101.dc.html` | `components/chat/ExpressionPicker.tsx` | Diseñado |
@@ -142,7 +142,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 108 | Añadir personas al grupo | Móvil | `D108.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
 | 109 | Permisos del grupo | Móvil | `D109.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
 | 110 | Enlace de invitación del grupo | Móvil | `D110.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
-| 111 | Salir del grupo: confirmación | Móvil | `D111.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
+| 111 | Salir del grupo: confirmación | Móvil | `D111.dc.html` | `components/chat/ui/ConfirmDialog.tsx` (menú de la lista) | Integrado |
 | 112 | Te han quitado del grupo | Móvil | `D112.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
 | 113 | Grupo lleno | Móvil | `D113.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
 | 114 | Administradores del grupo | Móvil | `D114.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
@@ -172,7 +172,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 133 | Invitación caducada | Móvil | `D133.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
 | 134 | Solicitud de entrada enviada | Móvil | `D134.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
 | 135 | Normas de la comunidad | Móvil | `D135.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
-| 136 | Expulsar a un miembro: confirmación | Móvil | `D136.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
+| 136 | Expulsar a un miembro: confirmación | Móvil | `D136.dc.html` | `components/chat/ui/ConfirmDialog.tsx` en `CommunityManage` y `MemberSheet` | Integrado |
 | 137 | Modo lento activo | Móvil | `D137.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
 | 138 | Comunidad antigua en solo lectura | Móvil | `D138.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
 | 139 | Transferir la propiedad | Móvil | `D139.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
@@ -245,7 +245,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 191 | Perfil público web | Escritorio | `D191.dc.html` | `components/chat/profile/ProfileShare.tsx` | Diseñado |
 | 192 | Compartir tu perfil | Móvil | `D192.dc.html` | `components/chat/profile/ProfileShare.tsx` | Diseñado |
 | 193 | Editar un contacto | Móvil | `D193.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
-| 194 | Bloquear: confirmación | Móvil | `D194.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
+| 194 | Bloquear: confirmación | Móvil | `D194.dc.html` | `components/chat/ui/ConfirmDialog.tsx` (info del contacto) | Integrado |
 | 195 | Denunciar una cuenta | Móvil | `D195.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
 | 196 | Contactos en común | Móvil | `D196.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
 | 197 | Por qué no importamos tu agenda | Móvil | `D197.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
@@ -365,13 +365,13 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 291 | Notificación del sistema: llamada | Móvil | `D291.dc.html` | nueva | Diseñado |
 | 292 | Aviso dentro de la app | Móvil | `D292.dc.html` | nueva | Diseñado |
 | 293 | Instalar la app | Móvil | `D293.dc.html` | nueva | Diseñado |
-| 294 | Navegador no compatible | Escritorio | `D294.dc.html` | nueva | Diseñado |
+| 294 | Navegador no compatible | Escritorio | `D294.dc.html` | `components/system/DeviceChecks.tsx` + `lib/system/deviceChecks.ts` | Integrado |
 | 295 | Riesgos de la beta | Móvil | `D295.dc.html` | `components/chat/AlphaRiskAck.tsx` | Diseñado |
 | 296 | Red de Aztec lenta | Móvil | `D296.dc.html` | `components/status/StatusBoard.tsx` | Diseñado |
 | 297 | Página no encontrada | Escritorio | `D297.dc.html` | `app/not-found.tsx` | Integrado |
 | 298 | Navegación privada detectada | Móvil | `D298.dc.html` | nueva | Diseñado |
-| 299 | Sin espacio en el dispositivo | Móvil | `D299.dc.html` | nueva | Diseñado |
-| 300 | Reloj del dispositivo desajustado | Móvil | `D300.dc.html` | nueva | Diseñado |
+| 299 | Sin espacio en el dispositivo | Móvil | `D299.dc.html` | `components/system/DeviceChecks.tsx` + `lib/system/deviceChecks.ts` | Integrado |
+| 300 | Reloj del dispositivo desajustado | Móvil | `D300.dc.html` | `components/system/DeviceChecks.tsx` + `lib/system/deviceChecks.ts` | Integrado |
 
 285 diseños tienen ya un componente o ruta donde integrarse; 15 son pantallas nuevas.
 
