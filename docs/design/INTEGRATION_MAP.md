@@ -132,7 +132,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 097 | Copiar el enlace de un mensaje | Móvil | `D097.dc.html` | `components/chat/LedgerLinkPreview.tsx` | Diseñado |
 | 098 | Información de entrega de un mensaje | Móvil | `D098.dc.html` | `components/terminal/LedgerChatV2.tsx` (detalles del mensaje) | Integrado |
 | 099 | Compartir un contacto | Móvil | `D099.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
-| 100 | Programar una reunión desde el chat | Móvil | `D100.dc.html` | `components/chat/ScheduleMeetingSheet.tsx` | Diseñado |
+| 100 | Programar una reunión desde el chat | Móvil | `D100.dc.html` | `components/chat/ScheduleMeetingSheet.tsx` | Integrado (sin «Avisar 10 min antes» como opción: el botón Unirme ya se abre 10 min antes) |
 | 101 | Sticker en el chat | Móvil | `D101.dc.html` | `components/chat/ExpressionPicker.tsx` | Diseñado |
 | 102 | Vídeo dentro del chat | Móvil | `D102.dc.html` | `components/chat/InlineVideo.tsx` | Diseñado |
 | 103 | Escribiendo y presencia | Móvil | `D103.dc.html` | `components/chat/TypingIndicator.tsx` | Diseñado |
@@ -221,7 +221,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 166 | Programar una llamada | Móvil | `LlamadaProgramar.dc.html` | `components/chat/ScheduleMeetingSheet.tsx` | Diseñado |
 | 167 | Llamando | Móvil | `D167.dc.html` | `components/chat/call/CallScreens.tsx` | Integrado |
 | 168 | Llamada minimizada | Móvil | `D168.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
-| 169 | Tarjeta de reunión en el chat | Móvil | `D169.dc.html` | `components/chat/MeetingCard.tsx` | Diseñado |
+| 169 | Tarjeta de reunión en el chat | Móvil | `D169.dc.html` | `components/chat/MeetingCard.tsx` | Integrado (sin «No podré» ni «Mensaje»: no existen; Unirme en tinta, sin verde) |
 | 170 | Videollamada en escritorio | Escritorio | `D170.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
 | 171 | Compartir pantalla | Escritorio | `D171.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
 | 172 | Llamada de grupo en escritorio | Escritorio | `D172.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Phone, Video } from 'lucide-react';
+import { Phone, Video, ShieldCheck } from 'lucide-react';
 import { Sheet, PrimaryButton } from './ui/kit';
 import { MAX_NOTE, MAX_TITLE, encodeMeeting, newMeetingId, type MeetingKind } from '@/lib/chat/meeting';
 import { useT } from '@/lib/i18n/client';
@@ -106,12 +106,14 @@ export function ScheduleMeetingSheet({
               {error}
             </p>
           )}
+          {/* Design 100 (14 Dec 2026): what happens to the invitation, said before the button. */}
+          <div className="ld-note" data-testid="meeting-note">
+            <span style={{ flex: 'none', marginTop: 2 }}><ShieldCheck size={16} aria-hidden="true" /></span>
+            <span>{t("Sent as an encrypted message. You both get a Join button ten minutes before, and can add the call to your calendar.")}</span>
+          </div>
           <PrimaryButton onClick={submit} disabled={busy} className="w-full">
             {busy ? t("Sending") : t("Send invitation")}
           </PrimaryButton>
-          <p className="text-[12.5px] leading-relaxed text-[#5b606b]">
-            {t("Sent as an encrypted message. You both get a Join button ten minutes before, and can add the call to your calendar.")}
-          </p>
         </div>
       }
     >

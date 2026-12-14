@@ -66,8 +66,9 @@ export function MeetingCard({ invite, isMe, peerName }: { invite: MeetingInvite;
       </div>
       <div className={`px-3 py-2.5 flex items-center gap-2 ${isMe ? 'bg-[#1f2128]' : 'lg-recessed border-t border-[#eceef2]'}`}>
         <span
-          className={`flex-1 text-[12.5px] font-medium tabular-nums ${
-            phase === 'live' || phase === 'joinable' ? 'text-[#12a150]' : isMe ? 'text-[#b9bdc6]' : 'text-[#5b606b]'
+          // Design 169 (14 Dec 2026): the countdown is words, in ink; when it can be joined it is bolder, not green.
+          className={`flex-1 text-[12.5px] tabular-nums ${canJoin ? 'font-semibold' : 'font-medium'} ${
+            canJoin ? (isMe ? 'text-white' : 'text-[#15171c]') : isMe ? 'text-[#b9bdc6]' : 'text-[#5b606b]'
           }`}
           aria-live="polite"
         >
@@ -90,9 +91,10 @@ export function MeetingCard({ invite, isMe, peerName }: { invite: MeetingInvite;
             onClick={join}
             disabled={!canJoin}
             title={canJoin ? tr("Join the call") : tr("Join opens ten minutes before the start")}
+            data-testid="meeting-join"
             className={`icon-btn h-9 px-4 rounded-full text-[13.5px] font-semibold transition-colors ${
               canJoin
-                ? 'bg-[#12a150] text-white hover:bg-[#0f8a44]'
+                ? isMe ? 'bg-white text-[#15171c]' : 'bg-[#15171c] lg-ink text-white'
                 : isMe
                   ? 'bg-white/10 text-[#8b909a] cursor-not-allowed'
                   : 'bg-[#eceef2] text-[#5b606b] cursor-not-allowed'
