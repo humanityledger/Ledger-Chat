@@ -6255,5 +6255,7 @@
  "This device is almost full": "此设备空间快满了",
  "{free} left for Ledger Chat in this browser. Your messages, files and keys are kept on the device; when it is full, new files may not be saved.": "此浏览器中 Ledger Chat 还剩 {free}。你的消息、文件和密钥都保存在设备上；空间用完后，新文件可能无法保存。",
  "Free space on the device, or remove downloaded files in Settings › Storage and data.": "请释放设备空间，或在“设置 › 存储和数据”中删除已下载的文件。",
- "Got it": "知道了"
+ "Got it": "知道了",
+ "Block {name}?": "要屏蔽 {name} 吗？",
+ "Their messages and calls will no longer reach you, on all your devices. They are not told. You can unblock them from the chat at any time.": "对方的消息和通话将不会再到达你的任何设备，对方不会收到通知。你可以随时在聊天中解除屏蔽。"
 }

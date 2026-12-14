@@ -755,6 +755,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const [confirmRevokeId, setConfirmRevokeId] = useState<string | null>(null);
   // The message being reported (design 090).
   const [reporting, setReporting] = useState<{ id: string; content: string } | null>(null);
+  // Blocking from contact info asks first (design 194).
+  const [confirmBlockPeer, setConfirmBlockPeer] = useState<string | null>(null);
   const [savedMessages, setSavedMessages] = useState<{ id: string; content: string; savedAt: number }[]>([]);
   const [showSavedModal, setShowSavedModal] = useState(false);
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
@@ -8540,7 +8542,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             onVoiceCall={() => { setShowContactInfo(false); handleStartCall('audio', activePeer); }}
             onVideoCall={() => { setShowContactInfo(false); handleStartCall('video', activePeer); }}
             onSearch={() => { setShowContactInfo(false); setShowSearch(true); }}
-            onBlock={() => blockPeer(activePeer)}
+            onBlock={() => setConfirmBlockPeer(activePeer)}
             isMuted={mutedPeers.has(activePeer.toLowerCase())}
             onToggleMute={() => toggleMute(activePeer)}
             client={client}
@@ -9865,7 +9867,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               onCall={(type) => handleStartCall(type)}
               onPay={() => setShowZkModal(true)}
               onToggleMute={() => toggleMute(activePeer)}
-              onBlock={() => blockPeer(activePeer)}
+              onBlock={() => setConfirmBlockPeer(activePeer)}
               onClearChat={() => setShowClearConfirm(true)}
             />
           )}
@@ -10788,6 +10790,15 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
            void reportMessage(r.id, r.content, reason, reported);
            if (alsoBlock && reported) blockPeer(reported);
          }}
+       />
+
+       <ConfirmDialog
+         open={!!confirmBlockPeer}
+         title={tr("Block {name}?", { name: confirmBlockPeer ? getDisplayName(confirmBlockPeer) : '' })}
+         text={tr("Their messages and calls will no longer reach you, on all your devices. They are not told. You can unblock them from the chat at any time.")}
+         confirmLabel={tr("Block")}
+         onCancel={() => setConfirmBlockPeer(null)}
+         onConfirm={() => { const p = confirmBlockPeer; setConfirmBlockPeer(null); if (p) blockPeer(p); }}
        />
 
        <ConfirmDialog
