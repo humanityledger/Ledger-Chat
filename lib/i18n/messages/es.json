@@ -6185,5 +6185,18 @@
  "Schedule for {when}": "Programar para {when}",
  "When to send": "Cuándo enviarlo",
  "Choose day and time": "Elegir día y hora",
- "5 seconds": "5 segundos"
+ "5 seconds": "5 segundos",
+ "XMTP with MLS (RFC 9420). Cipher suite MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519. Only you and {peerName} hold the keys.": "XMTP con MLS (RFC 9420). Suite de cifrado MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519. Solo tú y {peerName} tenéis las claves.",
+ "WebRTC with DTLS SRTP, encrypted between your devices. With IP masking on, media goes through a relay but stays encrypted.": "WebRTC con DTLS-SRTP, cifrado entre vuestros dispositivos. Con la ocultación de IP activada, el audio y el vídeo pasan por un relé, pero siguen cifrados.",
+ "Safety number {code}": "Número de seguridad {code}",
+ "Working out the number…": "Calculando el número…",
+ "It matches: verified on this device": "Coinciden: comprobado en este dispositivo",
+ "1 message": "1 mensaje",
+ "{count} messages": "{count} mensajes",
+ "Search saved messages": "Buscar en guardados",
+ "Hold a message, or right-click it, and choose Save message to keep it here.": "Mantén pulsado un mensaje, o haz clic derecho, y elige Guardar mensaje para tenerlo aquí.",
+ "No saved message matches.": "Ningún mensaje guardado coincide.",
+ "Saved messages stay on your devices. They travel between them end to end encrypted, never through a server that can read them.": "Los guardados se quedan en tus dispositivos. Viajan entre ellos cifrados de extremo a extremo, nunca por un servidor que pueda leerlos.",
+ "Go to the message": "Ir al mensaje",
+ "Remove from saved": "Quitar de guardados"
 }

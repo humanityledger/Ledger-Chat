@@ -6185,5 +6185,18 @@
  "Schedule for {when}": "Запланировать на {when}",
  "When to send": "Когда отправить",
  "Choose day and time": "Выбрать день и время",
- "5 seconds": "5 секунд"
+ "5 seconds": "5 секунд",
+ "XMTP with MLS (RFC 9420). Cipher suite MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519. Only you and {peerName} hold the keys.": "XMTP с MLS (RFC 9420). Набор шифров MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519. Ключи есть только у вас и у {peerName}.",
+ "WebRTC with DTLS SRTP, encrypted between your devices. With IP masking on, media goes through a relay but stays encrypted.": "WebRTC с DTLS-SRTP, шифрование между вашими устройствами. При скрытии IP медиа идёт через ретранслятор, но остаётся зашифрованным.",
+ "Safety number {code}": "Код безопасности {code}",
+ "Working out the number…": "Вычисляем код…",
+ "It matches: verified on this device": "Совпадает: проверено на этом устройстве",
+ "1 message": "1 сообщение",
+ "{count} messages": "Сообщений: {count}",
+ "Search saved messages": "Поиск по сохранённым",
+ "Hold a message, or right-click it, and choose Save message to keep it here.": "Удерживайте сообщение или нажмите правой кнопкой и выберите «Сохранить сообщение», чтобы оно появилось здесь.",
+ "No saved message matches.": "Ничего не найдено среди сохранённых.",
+ "Saved messages stay on your devices. They travel between them end to end encrypted, never through a server that can read them.": "Сохранённые сообщения остаются на ваших устройствах. Между ними они передаются со сквозным шифрованием, никогда через сервер, который мог бы их прочитать.",
+ "Go to the message": "Перейти к сообщению",
+ "Remove from saved": "Убрать из сохранённых"
 }
