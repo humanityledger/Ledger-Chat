@@ -11,6 +11,8 @@ import { ConversationHeader } from '@/components/chat/conversation/ConversationH
 import { FIXTURE_CHATS, FIXTURE_MESSAGES } from '@/components/chat/e2e/chatFixtures';
 
 const read = (p: string) => fs.readFileSync(p, 'utf8');
+/** The code without its comments (a comment may name what the code avoids). */
+const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
 const row = (over: Partial<ChatListRowProps> = {}) => renderToStaticMarkup(React.createElement(ChatListRow, {
   peerAddress: '0x1111111111111111111111111111111111111111', displayLabel: 'Ana G.', verified: false, isMuted: false,
   isPinned: false, isActive: false, online: false, timeLabel: '09:41', preview: 'Hola', isDm: true, lastMine: null,
@@ -86,7 +88,7 @@ describe('the pure pieces', () => {
     expect(row({ preview: null })).not.toContain('Hola');
   });
   it('a row keeps the virtual list cheap: no backdrop-filter, no heavy shadow', () => {
-    const src = read('components/chat/list/ChatListRow.tsx');
+    const src = code('components/chat/list/ChatListRow.tsx');
     expect(src).not.toMatch(/backdrop-blur|backdrop-filter|shadow-\[/);
   });
   it('the time: hours today, day and month before', () => {
