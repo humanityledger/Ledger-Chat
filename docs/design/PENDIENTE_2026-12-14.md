@@ -9,8 +9,8 @@
 | Integrado | 40 |
 | Protegido (wallet e ID card, no se tocan) | 45 |
 | **Solo diseño**: la función existe; falta aplicar la estructura del tablero | 140 |
-| **Falta una parte**: la función existe pero le falta una pieza concreta | 9 |
-| **Función nueva**: no existe; necesita datos, API o protocolo antes que pantalla | 51 |
+| **Falta una parte**: la función existe pero le falta una pieza concreta | 10 |
+| **Función nueva**: no existe; necesita datos, API o protocolo antes que pantalla | 50 |
 | **Decisión de Stefan**: choca con una decisión vigente o le falta un dato que solo decide el operador | 8 |
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
@@ -73,6 +73,10 @@ Datos resueltos desde el código: 059 tamaño máximo 32 GB en partes de 16 MB (
 ## Evidencia de las 40 integradas
 
 Las 40 tienen commit que las nombra. Hay que reforzar el test de dos grupos: 093 (Atajos), que no tiene test propio, y 285, 286 y 297, que no tienen test de pantalla. Las capturas no se guardan en el repositorio (las genera `scripts/ui/screenshots.mjs`), así que desde aquí no se pueden comprobar.
+
+## Añadido el mismo día: Escudo antiestafas
+
+No era una de las 300 pantallas. Es la función que la investigación (`docs/research/INVESTIGACION_2026-12-14.md`) señaló como la de más impacto: avisar en el dispositivo cuando un chat sigue el guion de una estafa, y preguntar antes de enviar una frase de recuperación o una clave privada. Código en `lib/safety`, `components/chat/safety/ScamShieldBanner.tsx` y `handleSend`; ajuste en Privacidad.
 
 ## Pantalla por pantalla
 
@@ -305,7 +309,7 @@ Las 40 tienen commit que las nombra. Hay que reforzar el test de dos grupos: 093
 | 211 | Diagnóstico de mensajería | Solo diseño | `MessagingStatusPanel`. |
 | 212 | Últimos accesos | Solo diseño | Accesos por dispositivo (`lastSeenAt`). |
 | 213 | Añadir una llave de acceso | Solo diseño | `BackupPasskeyCard`. |
-| 214 | Bloqueo de la app | Función nueva | No existe bloqueo de la app con cara o huella. |
+| 214 | Bloqueo de la app | Falta una parte | Existe el bloqueo con PIN al abrir el chat (`biometric_lock`, «Ask for your PIN before the chat opens»); falta hacerlo con cara o huella (passkey). |
 | 215 | Liberar espacio | Solo diseño | Borrar caché («Cleared {count} cached items»). |
 | 216 | Exportar un chat | Función nueva | No existe exportar un solo chat (sí la copia completa del historial). |
 | 217 | Excepciones de notificaciones | Función nueva | No existen excepciones de notificaciones por chat. |

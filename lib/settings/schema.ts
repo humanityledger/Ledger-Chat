@@ -49,6 +49,8 @@ export interface LedgerProtocolSettings {
   anti_screenshot?: boolean;
   /** A stranger's first message waits in Requests (no ring, no notification) */
   g8_privacy_shield?: boolean;
+  /** Escudo antiestafas: warn on this device when a chat looks like a known scam, and ask before a recovery phrase or private key is sent (lib/safety) */
+  scam_shield?: boolean;
   /** Ask for your PIN before the chat opens, when a PIN is set */
   biometric_lock: boolean;
   // ───────────────────────────────────
@@ -153,6 +155,7 @@ export const DEFAULT_PXE_SETTINGS: LedgerProtocolSettings = {
   typing_indicators: true,
   anti_screenshot: false,
   g8_privacy_shield: false,
+  scam_shield: true,
   biometric_lock: false,
   // Disappearing messages
   auto_delete_timer: 'off',

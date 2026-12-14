@@ -12,7 +12,7 @@ import { HumanVerificationCenter } from '@/components/g8/HumanVerificationCenter
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowLeft, Lock, Shield, Eye, Bell, Database, Palette, Key, Trash2, X,
+  ArrowLeft, Lock, Shield, ShieldAlert, Eye, Bell, Database, Palette, Key, Trash2, X,
   ChevronRight, User, Wallet, Copy, Check, LogOut, Camera, Phone,
   MessageSquare, Volume2, Vibrate, Moon, Globe, Download, ShieldCheck,
   Fingerprint, Zap, RefreshCw, AlertTriangle, Smartphone, Monitor,
@@ -1050,6 +1050,13 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   sublabel={tr("Show when you're typing")}
                   toggle={settings.typing_indicators !== false}
                   onToggle={v => updateSetting('typing_indicators', v)}
+                />
+                <Row
+                  icon={<ShieldAlert size={18} />}
+                  label={tr("Scam shield")}
+                  sublabel={tr("Warns you on this device when a chat looks like a known scam. Nothing is sent anywhere.")}
+                  toggle={settings.scam_shield !== false}
+                  onToggle={v => updateSetting('scam_shield', v)}
                 />
                 <Row
                   icon={<Shield size={18} />}
