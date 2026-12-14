@@ -16,11 +16,12 @@ import { ContactInfoPanel } from '@/components/chat/ContactInfoPanel';
 import { ReportMessageSheet } from '@/components/chat/ReportMessageSheet';
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 import { ForwardSheet } from '@/components/chat/ForwardSheet';
+import { AudioCallStage, IncomingCallScreen, OutgoingCallScreen } from '@/components/chat/call/CallScreens';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { FIXTURE_CHATS } from './chatFixtures';
 import { FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
 
-export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward'] as const;
+export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor'] as const;
 export type HarnessSheet = (typeof HARNESS_SHEETS)[number];
 
 export function isHarnessSheet(v: string | null): v is HarnessSheet {
@@ -81,6 +82,14 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
       return <ReportMessageSheet open preview={plain[0]?.content ?? ''} onReport={noop} onClose={noop} />;
     case 'revoke':
       return <ConfirmDialog open title="Delete for everyone?" text="The message disappears from the other devices in this chat when they next connect. If someone already read or copied it, that cannot be undone." confirmLabel="Delete for everyone" onConfirm={noop} onCancel={noop} />;
+    case 'call-incoming':
+      return <div className="fixed inset-0 z-50"><IncomingCallScreen peerName={FIXTURE_PEER.displayLabel} peerAddress={FIXTURE_PEER.peerAddress} isVideo={false} onDecline={noop} onAnswer={noop} onMessage={noop} /></div>;
+    case 'call-outgoing':
+      return <div className="fixed inset-0 z-50"><OutgoingCallScreen peerName={FIXTURE_PEER.displayLabel} peerAddress={FIXTURE_PEER.peerAddress} isVideo={false} onCancel={noop} /></div>;
+    case 'call-live':
+      return <div className="fixed inset-0 z-50 bg-white"><AudioCallStage peerName={FIXTURE_PEER.displayLabel} peerAddress={FIXTURE_PEER.peerAddress} connected startedAt={Date.now() - 83_000} /></div>;
+    case 'call-poor':
+      return <div className="fixed inset-0 z-50 bg-white"><AudioCallStage peerName={FIXTURE_PEER.displayLabel} peerAddress={FIXTURE_PEER.peerAddress} connected startedAt={Date.now() - 83_000} poorConnection /></div>;
     case 'forward':
       return (
         <ForwardSheet
