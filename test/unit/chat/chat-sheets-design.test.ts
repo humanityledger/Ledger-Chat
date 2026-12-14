@@ -1,0 +1,84 @@
+/**
+ * Design pass over the conversation sheets (14 Dec 2026): 069 saved, 070 schedule, 071 disappearing,
+ * 072 safety number, 074 search in the chat.
+ */
+import fs from 'node:fs';
+import { quickTime } from '@/components/chat/ScheduleMessageSheet';
+import { searchable } from '@/components/chat/InChatSearch';
+import { savedText } from '@/components/chat/SavedMessagesModal';
+import { TIMER_OPTIONS } from '@/components/chat/BurnTimerSheet';
+
+const read = (p: string) => fs.readFileSync(p, 'utf8');
+
+describe('070 schedule', () => {
+  it('next Monday at 9:00, a week later on a Monday', () => {
+    const wed = new Date(2026, 11, 16, 15, 0).getTime();
+    const mon = quickTime('monday', wed);
+    expect(mon.getDay()).toBe(1);
+    expect(mon.getDate()).toBe(21);
+    expect(mon.getHours()).toBe(9);
+    const monday = new Date(2026, 11, 21, 8, 0).getTime();
+    expect(quickTime('monday', monday).getDate()).toBe(28);
+  });
+  it('tonight moves to tomorrow after 20:00', () => {
+    const late = new Date(2026, 11, 16, 21, 0).getTime();
+    expect(quickTime('tonight', late).getDate()).toBe(17);
+    const early = new Date(2026, 11, 16, 10, 0).getTime();
+    expect(quickTime('tonight', early).getDate()).toBe(16);
+  });
+  it('the button says when, in the reader language; the old English mix is gone', () => {
+    const src = read('components/chat/ScheduleMessageSheet.tsx');
+    expect(src).toContain('tr("Schedule for {when}", { when: whenLabel(at, tr) })');
+    expect(src).not.toContain('describeSendTime(parsed).toLowerCase()');
+  });
+});
+
+describe('071 disappearing messages', () => {
+  it('keeps all eight durations and applies on Save', () => {
+    expect(TIMER_OPTIONS.map(o => o.value)).toEqual([null, 5, 10, 30, 60, 300, 3600, 86400]);
+    const src = read('components/chat/BurnTimerSheet.tsx');
+    expect(src).toContain('footer={<PrimaryButton onClick={save} className="w-full">{t("Save")}</PrimaryButton>}');
+    expect(src).not.toContain('@ts-nocheck');
+  });
+});
+
+describe('069 saved messages', () => {
+  it('shows the text without internal prefixes', () => {
+    expect(savedText('__REPLY__m1__SNIPPET__x__::Hola')).toBe('Hola');
+    expect(savedText('__URGENT__::Ya')).toBe('Ya');
+  });
+  it('actions are always visible and 44 px; the note says synced between your devices', () => {
+    const src = read('components/chat/SavedMessagesModal.tsx');
+    expect(src).not.toContain('opacity-0 group-hover:opacity-100');
+    expect((src.match(/icon-btn w-11 h-11/g) || []).length).toBe(2);
+    expect(src).not.toContain('locally on this device');
+    expect(src).toContain('They travel between them end to end encrypted');
+  });
+});
+
+describe('072 safety number', () => {
+  it('in groups of five, the Messages and Calls rows translated', () => {
+    const src = read('components/chat/EncryptionInfoSheet.tsx');
+    expect(src).toContain("code.replace(/\\s+/g, '').match(/.{1,5}/g)");
+    expect(src).toContain('grid grid-cols-4');
+    expect(src).toContain('tr("Messages")');
+    expect(src).not.toContain("'Only you and ' + peerName");
+    expect(src.indexOf('data-testid="safety-number"')).toBeLessThan(src.indexOf('{rows.map('));
+  });
+});
+
+describe('074 search in the chat', () => {
+  it('searches what people see: file names, reply text; never encoded data or internal markers', () => {
+    expect(searchable('[ATTACHMENT:application/pdf]data:application/pdf;base64,JVBERi0=|contrato-v3.pdf')).toEqual({ text: 'contrato-v3.pdf', kind: 'files' });
+    expect(searchable('__REPLY__m1__SNIPPET__a__::Lo he leído')).toEqual({ text: 'Lo he leído', kind: 'messages' });
+    expect(searchable('mira https://ledgerchat.org')).toEqual({ text: 'mira https://ledgerchat.org', kind: 'links' });
+    expect(searchable('__AUDIO__data:audio/webm;base64,GkXfow==')).toBeNull();
+    expect(searchable('__PAYMENT__::{}')).toBeNull();
+  });
+  it('the jump buttons are 44 px and the note is there', () => {
+    const src = read('components/chat/InChatSearch.tsx');
+    expect((src.match(/icon-btn w-11 h-11/g) || []).length).toBe(3);
+    expect(src).toContain('t("The search runs on this device. Nothing you type here leaves it.")');
+    expect(src).not.toMatch(/fetch\(|@xmtp/);
+  });
+});

@@ -13,7 +13,7 @@ import { ScheduleMessageSheet } from '@/components/chat/ScheduleMessageSheet';
 import { InChatSearch } from '@/components/chat/InChatSearch';
 import { PrivateNotesView } from '@/components/chat/PrivateNotesView';
 import { ContactInfoPanel } from '@/components/chat/ContactInfoPanel';
-import { FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_ME } from './chatFixtures';
+import { FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
 
 export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact'] as const;
 export type HarnessSheet = (typeof HARNESS_SHEETS)[number];
@@ -23,6 +23,31 @@ export function isHarnessSheet(v: string | null): v is HarnessSheet {
 }
 
 const noop = () => undefined;
+
+/** The search with a query typed, so the shot shows results (as in design 074). */
+function InChatSearchWithQuery() {
+  React.useEffect(() => {
+    const t = setTimeout(() => {
+      const el = document.querySelector<HTMLInputElement>('[data-testid="in-chat-search"] input[type="search"]');
+      if (!el) return;
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+      set?.call(el, 'contrat');
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }, 300);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div className="fixed left-0 right-0 top-[72px] z-40">
+      <InChatSearch
+        open
+        peerName={FIXTURE_PEER.displayLabel}
+        messages={FIXTURE_MESSAGES.map(m => ({ id: m.id, content: m.content, sentAt: Number(BigInt(m.sentAtNs) / BigInt(1_000_000)), mine: m.senderInboxId === HARNESS_INBOX_ME }))}
+        onClose={noop}
+        onNavigate={noop}
+      />
+    </div>
+  );
+}
 const plain = FIXTURE_MESSAGES.filter(m => !m.content.startsWith('__') && !m.content.startsWith('['));
 
 export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
@@ -44,7 +69,7 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
     case 'schedule':
       return <ScheduleMessageSheet isOpen onSchedule={noop} onClose={noop} />;
     case 'search':
-      return <InChatSearch open messages={plain.map(m => ({ id: m.id, content: m.content, sentAt: Number(BigInt(m.sentAtNs) / BigInt(1_000_000)) }))} onClose={noop} onNavigate={noop} />;
+      return <InChatSearchWithQuery />;
     case 'notes':
       return <PrivateNotesView wallet={HARNESS_ME} onClose={noop} />;
     case 'contact':

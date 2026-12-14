@@ -6198,5 +6198,9 @@
  "No saved message matches.": "Keine gespeicherte Nachricht passt.",
  "Saved messages stay on your devices. They travel between them end to end encrypted, never through a server that can read them.": "Gespeicherte Nachrichten bleiben auf deinen Geräten. Zwischen ihnen reisen sie Ende-zu-Ende-verschlüsselt, nie über einen Server, der sie lesen kann.",
  "Go to the message": "Zur Nachricht",
- "Remove from saved": "Aus Gespeicherten entfernen"
+ "Remove from saved": "Aus Gespeicherten entfernen",
+ "Kind of result": "Art des Ergebnisses",
+ "Nothing found for “{query}”.": "Nichts gefunden für „{query}“.",
+ "Them": "Die andere Person",
+ "The search runs on this device. Nothing you type here leaves it.": "Die Suche läuft auf diesem Gerät. Nichts, was du hier tippst, verlässt es."
 }

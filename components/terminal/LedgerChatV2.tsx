@@ -9188,7 +9188,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               return (
                 <InChatSearch
                   open={showSearch}
-                  messages={allMsgs.map(m => ({ id: m.id, content: typeof m.content === 'string' ? m.content : '' }))}
+                  messages={allMsgs.map(m => ({
+                    id: m.id,
+                    content: typeof m.content === 'string' ? m.content : '',
+                    sentAt: typeof m.sentAtNs === 'number' ? m.sentAtNs : undefined,
+                    mine: !!client?.inboxId && String(m.senderInboxId || '').toLowerCase() === String(client.inboxId).toLowerCase(),
+                  }))}
+                  peerName={getDisplayName(activePeer)}
                   onClose={() => { setShowSearch(false); setSearchQuery(''); }}
                   onNavigate={(msgId) => revealMessage(msgId)}
                 />
