@@ -116,3 +116,15 @@ describe('090 report a message', () => {
     expect(v2).toContain('tr("The report did not go through. Try again in a moment.")');
   });
 });
+
+describe('068 forward', () => {
+  const v2 = read('components/terminal/LedgerChatV2.tsx');
+  it('sends to one or several chats with { to }, without switching the open chat', () => {
+    expect(v2).toContain("if (await executeSendRef.current?.(`[Forwarded] ${content}`, { to })) sent++;");
+    expect(v2).not.toContain('setTimeout(() => { executeSendRef.current?.(`[Forwarded] ${content}`); setActivePeer(currentPeer); }, 300);');
+  });
+  it('the note is true: the copy carries no source chat', () => {
+    expect(v2).toContain('`[Forwarded] ${content}`');
+    expect(read('components/chat/ForwardSheet.tsx')).toContain('It does not say which chat it came from.');
+  });
+});

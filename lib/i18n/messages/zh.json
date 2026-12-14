@@ -6214,5 +6214,13 @@
  "Unwanted sexual content": "不受欢迎的色情内容",
  "Something else": "其他",
  "We send moderation a fingerprint of this message and the reason, not its text. The chat stays end to end encrypted.": "我们只把这条消息的指纹和原因发给审核，不发送内容。聊天仍保持端到端加密。",
- "The report did not go through. Try again in a moment.": "举报未能发送，请稍后再试。"
+ "The report did not go through. Try again in a moment.": "举报未能发送，请稍后再试。",
+ "1 chosen": "已选 1 个",
+ "{count} chosen": "已选 {count} 个",
+ "Send to {count} chats": "发送到 {count} 个聊天",
+ "Search chats": "搜索聊天",
+ "No chat matches.": "没有匹配的聊天。",
+ "It arrives marked as forwarded. It does not say which chat it came from.": "它会标为“已转发”，不会显示来自哪个聊天。",
+ "{name} is locked. Open it and unlock it first.": "{name} 已上锁。请先打开并解锁。",
+ "Forwarded to {count} chats": "已转发到 {count} 个聊天"
 }

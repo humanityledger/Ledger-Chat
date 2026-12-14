@@ -6214,5 +6214,13 @@
  "Unwanted sexual content": "Нежелательный сексуальный контент",
  "Something else": "Другое",
  "We send moderation a fingerprint of this message and the reason, not its text. The chat stays end to end encrypted.": "Мы отправляем модерации отпечаток этого сообщения и причину, но не его текст. Чат остаётся со сквозным шифрованием.",
- "The report did not go through. Try again in a moment.": "Жалоба не отправилась. Попробуйте ещё раз чуть позже."
+ "The report did not go through. Try again in a moment.": "Жалоба не отправилась. Попробуйте ещё раз чуть позже.",
+ "1 chosen": "Выбран 1",
+ "{count} chosen": "Выбрано: {count}",
+ "Send to {count} chats": "Отправить в {count} чата(ов)",
+ "Search chats": "Поиск чатов",
+ "No chat matches.": "Нет подходящих чатов.",
+ "It arrives marked as forwarded. It does not say which chat it came from.": "Сообщение придёт с пометкой «Переслано». Из какого чата — не указывается.",
+ "{name} is locked. Open it and unlock it first.": "Чат {name} заблокирован. Сначала откройте и разблокируйте его.",
+ "Forwarded to {count} chats": "Переслано в {count} чата(ов)"
 }

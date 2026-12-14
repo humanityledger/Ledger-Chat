@@ -5,6 +5,7 @@ import { ChatListFilters, ChatListFilterEmpty, ChatListInboxEmpty, ChatListLoadi
 import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 import { ReportMessageSheet } from '@/components/chat/ReportMessageSheet';
+import { ForwardSheet } from '@/components/chat/ForwardSheet';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
 import { BUSY_HEARTBEAT_MS, BUSY_TTL_MS, CALL_TABS_CHANNEL, busyElsewhere, fromCalledPeer, isAnswerDial, readCallTabsMessage, ringMayPlay, stopsRingHere } from '@/lib/calls/ring-guard';
 import { CallsIcon, ChatsIcon, CommunitiesIcon, ContactsIcon, PaymentsIcon, SettingsIcon, StatusIcon } from '@/components/chat/icons/LedgerIcons';
@@ -10662,51 +10663,33 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
          document.body
        ) : null}
 
-        {/* Forward a message */}
-        {forwardMsg && (
-          <div className="lg-scrim fixed inset-0 z-[300] flex items-end sm:items-center justify-center sm:p-4" onClick={() => setForwardMsg(null)}>
-            <div role="dialog" aria-modal="true" aria-labelledby="forward-title" className="w-full sm:max-w-md lg-sheet rounded-t-3xl sm:rounded-3xl p-5 animate-in slide-in-from-bottom-4 duration-300" onClick={e => e.stopPropagation()}>
-              <div className="flex items-center justify-between mb-3">
-                <h3 id="forward-title" className="text-[17px] font-semibold tracking-[-0.01em] text-[#15171c]">{tr("Forward to")}</h3>
-                <button type="button" onClick={() => setForwardMsg(null)} aria-label={tr("Close")} className="icon-btn w-9 h-9 flex items-center justify-center rounded-full hover:bg-[#eff1f4] text-[#15171c]">
-                  <X size={18} strokeWidth={1.9} />
-                </button>
-              </div>
-              <div className="lg-recessed rounded-xl border border-[#eceef2] px-3.5 py-2.5 mb-3">
-                <p className="text-[14px] text-[#4a505c] truncate">{forwardMsg.content ? formatMessagePreview(forwardMsg.content) : tr("Message")}</p>
-              </div>
-              <div className="flex flex-col gap-0.5 max-h-72 overflow-y-auto -mx-1">
-                {conversations.map(conv => (
-                  <button type="button" key={conv.peerAddress} onClick={() => {
-                    if (typeof window !== 'undefined' && localStorage.getItem('ledger_locked_' + conv.peerAddress.toLowerCase())) {
-                      toast.error(tr("That chat is locked. Open it and unlock it first."));
-                      return;
-                    }
-                    const content = forwardMsg.content ? formatMessagePreview(forwardMsg.content) : 'Message';
-                    const currentPeer = activePeer;
-                    setActivePeer(conv.peerAddress);
-                    setTimeout(() => { executeSendRef.current?.(`[Forwarded] ${content}`); setActivePeer(currentPeer); }, 300);
-                    setForwardMsg(null);
-                    toast.success(tr("Forwarded to {getDisplayName}", { getDisplayName: getDisplayName(conv.peerAddress) }));
-                  }} className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-[#f7f8fa] text-left">
-                    <Avatar address={conv.peerAddress} />
-                    <span className="min-w-0">
-                      <span className="flex items-center gap-1 text-[15px] font-medium text-[#15171c] min-w-0"><span className="truncate">{getDisplayName(conv.peerAddress)}</span>{typeof verifiedNameOf(conv.peerAddress) === 'string' ? <GoldTick size={15} /> : null}</span>
-                      <span className="block text-[13px] text-[#5b606b] truncate tabular-nums">{conv.peerAddress.slice(0, 6)}…{conv.peerAddress.slice(-4)}</span>
-                    </span>
-                  </button>
-                ))}
-                {conversations.length === 0 && (
-                  <div className="flex flex-col items-center justify-center py-10 px-6 text-center">
-                    <MessageSquare size={24} strokeWidth={1.6} className="text-[#5b606b] mb-3" aria-hidden="true" />
-                    <p className="text-[15px] font-medium text-[#15171c] mb-1">{tr("No conversations yet")}</p>
-                    <p className="text-[14px] text-[#5b606b] leading-relaxed">{tr("Start a conversation first, then you can forward messages to it.")}</p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
+        {/* Forward a message (design 068): one or several chats, sent with { to }, no chat switching. */}
+        <ForwardSheet
+          open={!!forwardMsg}
+          preview={forwardMsg?.content ? formatMessagePreview(forwardMsg.content) : ''}
+          targets={conversations.map(conv => ({
+            id: conv.peerAddress,
+            name: getDisplayName(conv.peerAddress),
+            subtitle: `${conv.peerAddress.slice(0, 6)}…${conv.peerAddress.slice(-4)}`,
+            verified: typeof verifiedNameOf(conv.peerAddress) === 'string',
+            avatar: <Avatar address={conv.peerAddress} />,
+          }))}
+          onClose={() => setForwardMsg(null)}
+          onSend={async (ids) => {
+            const content = forwardMsg?.content ? formatMessagePreview(forwardMsg.content) : 'Message';
+            setForwardMsg(null);
+            let sent = 0;
+            for (const to of ids) {
+              if (typeof window !== 'undefined' && localStorage.getItem('ledger_locked_' + to.toLowerCase())) {
+                toast.error(tr("{name} is locked. Open it and unlock it first.", { name: getDisplayName(to) }));
+                continue;
+              }
+              if (await executeSendRef.current?.(`[Forwarded] ${content}`, { to })) sent++;
+            }
+            if (sent === 1 && ids.length === 1) toast.success(tr("Forwarded to {getDisplayName}", { getDisplayName: getDisplayName(ids[0]) }));
+            else if (sent > 0) toast.success(tr("Forwarded to {count} chats", { count: sent }));
+          }}
+        />
 
         {/* Profile Popover Overlay — fixed + portal so it escapes overflow:hidden containers */}
        <AnimatePresence>

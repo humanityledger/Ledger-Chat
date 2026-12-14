@@ -6214,5 +6214,13 @@
  "Unwanted sexual content": "Contenido sexual no deseado",
  "Something else": "Otra cosa",
  "We send moderation a fingerprint of this message and the reason, not its text. The chat stays end to end encrypted.": "Enviamos a moderación una huella de este mensaje y el motivo, no su texto. El chat sigue cifrado de extremo a extremo.",
- "The report did not go through. Try again in a moment.": "La denuncia no se envió. Inténtalo de nuevo en un momento."
+ "The report did not go through. Try again in a moment.": "La denuncia no se envió. Inténtalo de nuevo en un momento.",
+ "1 chosen": "1 elegido",
+ "{count} chosen": "{count} elegidos",
+ "Send to {count} chats": "Enviar a {count} chats",
+ "Search chats": "Buscar chats",
+ "No chat matches.": "Ningún chat coincide.",
+ "It arrives marked as forwarded. It does not say which chat it came from.": "Llega marcado como reenviado. No dice de qué chat viene.",
+ "{name} is locked. Open it and unlock it first.": "{name} está bloqueado con PIN. Ábrelo y desbloquéalo primero.",
+ "Forwarded to {count} chats": "Reenviado a {count} chats"
 }
