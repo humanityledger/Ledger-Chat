@@ -867,7 +867,10 @@ export const MessageBubble = React.memo(({
   // A plain text bubble carries its time, "edited" and the ticks inside, bottom right (designs 062,
   // 077). Cards, media and code keep them under the bubble, and so does any message with something
   // to warn about (not end to end, disappearing, not sent), which needs the room.
-  const isPlainText = !(isAgreement || meeting || remoteAttachment || largeFile || recordMessage || isSticker || isArticle || isPoll
+  // Design 082: no text and no fallback means this device could not read the message; say so as a
+  // notice, not as a bubble that looks like something the person wrote.
+  const unreadable = typeof msg.content !== 'string' && !msg.fallback;
+  const isPlainText = !unreadable && !(isAgreement || meeting || remoteAttachment || largeFile || recordMessage || isSticker || isArticle || isPoll
     || isZkPayment || isZkEscrow || isZkTip || isZkStream || isZkInvoice || isPayment || isTip || isCallLog || isCallOffer
     || isGroupCall || isMissedCall || (isGif && gifUrl) || isPremium || (isAudio && audioSrc) || (isLocation && locationCoords)
     || isMedia || attachment || msg.senderInboxId === '__bot__' || isCodeBlock);
@@ -950,7 +953,14 @@ export const MessageBubble = React.memo(({
               )}
             </AnimatePresence>
 
-            {isAgreement ? (
+            {unreadable ? (
+              <div className={`${CARD} px-4 py-3 max-w-[320px]`} role="note" data-testid="unreadable-message">
+                <p className="flex items-center gap-2 text-[14px] font-semibold text-[#15171c]">
+                  <LockOpen size={14} strokeWidth={2} className="text-[#c0362c] shrink-0" aria-hidden="true" />{tr("This message could not be shown")}
+                </p>
+                <p className="text-[13px] text-[#475061] leading-snug mt-1">{tr("This device could not read it. You can ask them to send it again.")}</p>
+              </div>
+            ) : isAgreement ? (
               <AgreementCard raw={content} isMe={isMe} dmPeerInboxId={dmPeerInboxId} senderInboxId={msg.senderInboxId} selfInboxId={clientInboxId} />
             ) : meeting ? (
               <MeetingCard invite={meeting} isMe={isMe} />

@@ -6222,5 +6222,8 @@
  "No chat matches.": "Нет подходящих чатов.",
  "It arrives marked as forwarded. It does not say which chat it came from.": "Сообщение придёт с пометкой «Переслано». Из какого чата — не указывается.",
  "{name} is locked. Open it and unlock it first.": "Чат {name} заблокирован. Сначала откройте и разблокируйте его.",
- "Forwarded to {count} chats": "Переслано в {count} чата(ов)"
+ "Forwarded to {count} chats": "Переслано в {count} чата(ов)",
+ "Go to the pinned message": "Перейти к закреплённому сообщению",
+ "This message could not be shown": "Не удалось показать это сообщение",
+ "This device could not read it. You can ask them to send it again.": "Это устройство не смогло его прочитать. Можно попросить отправить ещё раз."
 }

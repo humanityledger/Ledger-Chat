@@ -128,3 +128,17 @@ describe('068 forward', () => {
     expect(read('components/chat/ForwardSheet.tsx')).toContain('It does not say which chat it came from.');
   });
 });
+
+describe('079 pinned banner and 082 unreadable message', () => {
+  it('the pinned banner is a button with a 44 px Unpin', () => {
+    const v2 = read('components/terminal/LedgerChatV2.tsx');
+    expect(v2).toContain('<button type="button" onClick={() => revealMessage(pinnedMessageId)}');
+    expect(v2).not.toContain('cursor-pointer transition-colors z-20 shrink-0 relative" onClick={() => {');
+  });
+  it('a message this device cannot read is a notice, not a bubble', () => {
+    const b = read('components/chat/MessageBubble.tsx');
+    expect(b).toContain("const unreadable = typeof msg.content !== 'string' && !msg.fallback;");
+    expect(b).toContain('const isPlainText = !unreadable && !(isAgreement');
+    expect(b).toContain('data-testid="unreadable-message"');
+  });
+});

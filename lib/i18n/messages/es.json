@@ -6222,5 +6222,8 @@
  "No chat matches.": "Ningún chat coincide.",
  "It arrives marked as forwarded. It does not say which chat it came from.": "Llega marcado como reenviado. No dice de qué chat viene.",
  "{name} is locked. Open it and unlock it first.": "{name} está bloqueado con PIN. Ábrelo y desbloquéalo primero.",
- "Forwarded to {count} chats": "Reenviado a {count} chats"
+ "Forwarded to {count} chats": "Reenviado a {count} chats",
+ "Go to the pinned message": "Ir al mensaje fijado",
+ "This message could not be shown": "No se pudo mostrar este mensaje",
+ "This device could not read it. You can ask them to send it again.": "Este dispositivo no pudo leerlo. Puedes pedir que te lo reenvíen."
 }
