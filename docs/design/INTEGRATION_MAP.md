@@ -166,14 +166,14 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 123 | Moderación | Móvil | `ComunidadModeracion.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
 | 124 | Mensajes de un tema | Móvil | `ComunidadTema.dc.html` | `components/communities/CommunityReader.tsx` | Diseñado |
 | 125 | Comunidad en escritorio | Escritorio | `D125.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
-| 126 | Unirse con una invitación | Escritorio | `D126.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
+| 126 | Unirse con una invitación | Escritorio | `D126.dc.html` | `app/join/[code]/page.tsx` | Integrado |
 | 127 | Publicaciones de un canal | Escritorio | `D127.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
 | 128 | Perfil de un miembro | Móvil | `D128.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
 | 129 | Estadísticas para la administración | Escritorio | `D129.dc.html` | `components/chat/CommunityAnalytics.tsx` | Diseñado |
 | 130 | Crear un tema | Móvil | `D130.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
 | 131 | Crear una comunidad: primeros temas | Móvil | `D131.dc.html` | `components/communities/CreateCommunitySheet.tsx` | Diseñado |
 | 132 | Archivos de la comunidad | Móvil | `D132.dc.html` | `components/communities/CommunityMediaSheet.tsx` | Diseñado |
-| 133 | Invitación caducada | Móvil | `D133.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
+| 133 | Invitación caducada | Móvil | `D133.dc.html` | `app/join/[code]/page.tsx` | Integrado |
 | 134 | Solicitud de entrada enviada | Móvil | `D134.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
 | 135 | Normas de la comunidad | Móvil | `D135.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
 | 136 | Expulsar a un miembro: confirmación | Móvil | `D136.dc.html` | `components/chat/ui/ConfirmDialog.tsx` en `CommunityManage` y `MemberSheet` | Integrado |
