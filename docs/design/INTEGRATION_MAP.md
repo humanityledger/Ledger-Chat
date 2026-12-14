@@ -6,7 +6,7 @@
 
 Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se toca su aspecto), **Bloqueado por decisión** (005/006 entrar con wallet, 104/105 crear grupo desde el chat, 159/181 cifra de latencia).
 
-Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/design/VERIFICACION_2026-12-13.md`). Estados: **Diseñado** (en el lienzo, sin código), **Base lista** (usa `components/ledger-ds`), **Integrado** (en producción con tests). Integrados el 14 dic: 093, 199 (y todas las secciones de Ajustes con las piezas ld-*), 286, 297. Base lista: la hoja compartida de Solicitudes y Nuevo grupo (182, 183, 186, 187). «nueva» = no hay componente; necesita diseño de datos y de API antes que UI.
+Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/design/VERIFICACION_2026-12-13.md`). Estados: **Diseñado** (en el lienzo, sin código), **Base lista** (usa `components/ledger-ds`), **Integrado** (en producción con tests). Integrados el 14 dic: 093, 117, 118, 160, 199 (y todas las secciones de Ajustes con las piezas ld-*), 286, 297. Pasada de legibilidad en todas las pantallas no protegidas (grises a 4,5:1 o más, nada por debajo de 12 px). Base lista: la hoja compartida de Solicitudes y Nuevo grupo (182, 183, 186, 187). «nueva» = no hay componente; necesita diseño de datos y de API antes que UI.
 
 ### Entrada y cuenta
 
@@ -153,8 +153,8 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
-| 117 | Comunidad con temas | Móvil | `Comunidad.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
-| 118 | Mis comunidades | Móvil | `Comunidades.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
+| 117 | Comunidad con temas | Móvil | `Comunidad.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Integrado |
+| 118 | Mis comunidades | Móvil | `Comunidades.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Integrado |
 | 119 | Crear una comunidad | Móvil | `ComunidadCrear.dc.html` | `components/communities/CreateCommunitySheet.tsx` | Diseñado |
 | 120 | Ajustes de la comunidad | Móvil | `ComunidadAjustes.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
 | 121 | Miembros y roles | Móvil | `ComunidadMiembros.dc.html` | `components/communities/MemberSheet.tsx` | Diseñado |
@@ -206,7 +206,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
 | 159 | Diagnóstico de llamada | Móvil | `Llamada.dc.html` | `components/chat/call/CallScreens.tsx` + `components/chat/LiveLatency.tsx` | Bloqueado por decisión |
-| 160 | Historial de llamadas | Móvil | `LlamadasHistorial.dc.html` | `components/chat/LedgerChatCallHistory.tsx` | Diseñado |
+| 160 | Historial de llamadas | Móvil | `LlamadasHistorial.dc.html` | `components/chat/LedgerChatCallHistory.tsx` | Integrado |
 | 161 | Llamada entrante | Móvil | `LlamadaEntrante.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
 | 162 | Videollamada | Móvil | `Videollamada.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
 | 163 | Llamada de grupo | Móvil | `LlamadaGrupo.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
