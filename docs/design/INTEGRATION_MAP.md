@@ -60,7 +60,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 035 | Cambio de red: aviso en la lista de chats | Móvil | `D035.dc.html` | `components/chat/SyncStatusStrip.tsx` | Diseñado |
 | 036 | Conflicto: mensaje enviado desde otro dispositivo | Móvil | `D036.dc.html` | `components/chat/SyncStatusStrip.tsx` | Diseñado |
 | 037 | Dispositivo nuevo detectado | Móvil | `D037.dc.html` | `components/link/LinkedDeviceApprover.tsx` | Diseñado |
-| 038 | Límite de 10 dispositivos | Móvil | `D038.dc.html` | `components/link/LinkedDevicesPanel.tsx` | Diseñado |
+| 038 | Límite de 10 dispositivos | Móvil | `D038.dc.html` | `components/link/LinkedDevicesPanel.tsx` | Integrado (límite real: 5 ordenadores enlazados, MAX_DEVICES; al enlazar otro se cierra el más antiguo. Las 10 instalaciones de XMTP son otro límite) |
 | 039 | Qué se trae a un dispositivo nuevo | Móvil | `D039.dc.html` | `components/link/LinkedDevicesPanel.tsx` | Diseñado |
 
 ### Lista de chats y navegación
