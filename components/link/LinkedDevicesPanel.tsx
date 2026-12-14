@@ -15,7 +15,7 @@
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Laptop, Loader2, QrCode, RefreshCw, ShieldCheck, Smartphone, X } from 'lucide-react';
+import { Info, Laptop, Loader2, QrCode, RefreshCw, ShieldCheck, Smartphone, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { clearSelfLink, removePeer } from '@/lib/link/channel';
 import { useT } from '@/lib/i18n/client';
@@ -39,6 +39,10 @@ function useWhen() {
     return new Date(ts).toLocaleDateString();
   };
 }
+
+/** Design 038 (14 Dec 2026): linked computers per account. Must equal MAX_DEVICES in lib/auth/linkedDevices.ts
+ *  (server only), where linking one more signs out the one linked longest ago. */
+export const LINKED_COMPUTERS_MAX = 5;
 
 export function LinkedDevicesPanel({ address, onClose }: { address?: string | null; onClose: () => void }) {
   const t = useT();
@@ -154,7 +158,7 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
 
       {/* Design 024 (14 Dec 2026): one card of rows, each with a status in words, and what unlinking does. */}
       <div className="mb-2 mt-6 flex items-center justify-between">
-        <p className="ld-label">{primary ? t('Linked computers') : t('Devices')}{data ? ` · ${data.devices.length + (primary ? 1 : 0)}` : ''}</p>
+        <p className="ld-label" data-testid="linked-count">{primary ? t('Linked computers') : t('Devices')}{data ? (primary ? ` · ${t('{count} of {max}', { count: data.devices.length, max: LINKED_COMPUTERS_MAX })}` : ` · ${data.devices.length}`) : ''}</p>
         <button type="button" onClick={() => void load()} aria-label={t('Refresh')} className="ld-icon-btn">
           <RefreshCw size={14} className="text-[#5b606b]" />
         </button>
@@ -198,6 +202,13 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
             );
           })}
         </ul>
+      )}
+
+      {primary && data && data.devices.length >= LINKED_COMPUTERS_MAX && (
+        <div className="ld-note mb-3" role="status" data-testid="linked-limit">
+          <span style={{ flex: 'none', marginTop: 2 }}><Info size={16} aria-hidden="true" /></span>
+          <span>{t('You have reached {max} linked computers. Linking another signs out the one linked longest ago; to choose which, unlink one first.', { max: LINKED_COMPUTERS_MAX })}</span>
+        </div>
       )}
 
       <div className="ld-note">

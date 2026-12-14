@@ -6459,5 +6459,7 @@
  "It can have serious bugs.": "可能存在严重缺陷。",
  "No external audit yet": "尚无外部审计",
  "Public fee": "公开手续费",
- "Use amounts you can afford to lose while the beta lasts.": "测试期间，请只使用你能承受损失的金额。"
+ "Use amounts you can afford to lose while the beta lasts.": "测试期间，请只使用你能承受损失的金额。",
+ "{count} of {max}": "{count}/{max}",
+ "You have reached {max} linked computers. Linking another signs out the one linked longest ago; to choose which, unlink one first.": "已关联 {max} 台电脑，达到上限。再关联一台会让最早关联的那台退出登录；如想自己选择，请先取消关联一台。"
 }

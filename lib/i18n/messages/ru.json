@@ -6459,5 +6459,7 @@
  "It can have serious bugs.": "Возможны серьёзные ошибки.",
  "No external audit yet": "Внешнего аудита пока нет",
  "Public fee": "Публичная комиссия",
- "Use amounts you can afford to lose while the beta lasts.": "Пока идёт бета-тест, используйте суммы, потерю которых вы можете себе позволить."
+ "Use amounts you can afford to lose while the beta lasts.": "Пока идёт бета-тест, используйте суммы, потерю которых вы можете себе позволить.",
+ "{count} of {max}": "{count} из {max}",
+ "You have reached {max} linked computers. Linking another signs out the one linked longest ago; to choose which, unlink one first.": "Вы достигли предела в {max} связанных компьютеров. Если связать ещё один, выйдет тот, что связан дольше всех; чтобы выбрать самому, сначала отвяжите один."
 }

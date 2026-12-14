@@ -6459,5 +6459,7 @@
  "It can have serious bugs.": "Puede tener fallos graves.",
  "No external audit yet": "Sin auditoría externa todavía",
  "Public fee": "Comisión pública",
- "Use amounts you can afford to lose while the beta lasts.": "Usa importes que puedas permitirte perder mientras dure la beta."
+ "Use amounts you can afford to lose while the beta lasts.": "Usa importes que puedas permitirte perder mientras dure la beta.",
+ "{count} of {max}": "{count} de {max}",
+ "You have reached {max} linked computers. Linking another signs out the one linked longest ago; to choose which, unlink one first.": "Has llegado a {max} ordenadores enlazados. Si enlazas otro, se cierra la sesión del que lleva más tiempo enlazado; para elegir cuál, desconecta uno antes."
 }
