@@ -6451,5 +6451,7 @@
  "Choose an image": "Bild auswählen",
  "Disappearing messages for new chats": "Selbstlöschende Nachrichten für neue Chats",
  "A chat's own timer wins over this one. Someone can still take a screenshot before a message disappears.": "Hat ein Chat einen eigenen Timer, gilt dieser. Jemand kann trotzdem einen Screenshot machen, bevor die Nachricht verschwindet.",
- "On a computer. Shift+Enter makes a new line.": "Am Computer. Umschalt + Eingabe beginnt eine neue Zeile."
+ "On a computer. Shift+Enter makes a new line.": "Am Computer. Umschalt + Eingabe beginnt eine neue Zeile.",
+ "For support": "Für den Support",
+ "This report has no messages, contacts or addresses. You can read all of it before you send it.": "Dieser Bericht enthält keine Nachrichten, Kontakte oder Adressen. Du kannst ihn vollständig lesen, bevor du ihn sendest."
 }

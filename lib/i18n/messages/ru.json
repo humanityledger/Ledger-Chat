@@ -6451,5 +6451,7 @@
  "Choose an image": "Выбрать изображение",
  "Disappearing messages for new chats": "Исчезающие сообщения в новых чатах",
  "A chat's own timer wins over this one. Someone can still take a screenshot before a message disappears.": "Если у чата свой таймер, действует он. Собеседник всё равно может сделать снимок экрана до того, как сообщение исчезнет.",
- "On a computer. Shift+Enter makes a new line.": "На компьютере. Shift + Enter — новая строка."
+ "On a computer. Shift+Enter makes a new line.": "На компьютере. Shift + Enter — новая строка.",
+ "For support": "Для поддержки",
+ "This report has no messages, contacts or addresses. You can read all of it before you send it.": "В этом отчёте нет сообщений, контактов и адресов. Перед отправкой его можно прочитать целиком."
 }

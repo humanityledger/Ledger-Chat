@@ -6451,5 +6451,7 @@
  "Choose an image": "选择图片",
  "Disappearing messages for new chats": "新聊天的限时消息",
  "A chat's own timer wins over this one. Someone can still take a screenshot before a message disappears.": "如果某个聊天设置了自己的计时，以该计时为准。消息消失前，对方仍可能截屏。",
- "On a computer. Shift+Enter makes a new line.": "在电脑上。Shift + Enter 换行。"
+ "On a computer. Shift+Enter makes a new line.": "在电脑上。Shift + Enter 换行。",
+ "For support": "供支持人员查看",
+ "This report has no messages, contacts or addresses. You can read all of it before you send it.": "此报告不包含消息、联系人或地址。发送前你可以完整阅读。"
 }
