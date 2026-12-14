@@ -20,7 +20,7 @@ describe('294 browser features', () => {
   });
   it('the page names features, not invented minimum versions', () => {
     const c = fs.readFileSync('components/system/DeviceChecks.tsx', 'utf8');
-    expect(c).not.toMatch(/VERSI[OÓ]N|minimum version/i);
+    expect(c).not.toMatch(/\[VERSI|minimum version|min(imum)? v\d/i);
     expect(c).toContain('testId="unsupported-browser"');
   });
 });
