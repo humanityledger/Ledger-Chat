@@ -21,7 +21,7 @@
 
 **Actualización 14-dic, ola 9:** integradas 014, 050, 051, 182, 183, 187, 189, 190, 197 y 198. Quedan 53 integradas, 45 protegidas y 202 por integrar (193 diseñadas, 2 con base lista, 7 bloqueadas). El mapa (`INTEGRATION_MAP.md`) manda.
 
-**Actualización 14-dic, ola 26 (historias):** integradas 148, 149, 152 y 153. 157 sigue pendiente: su respuesta en línea depende de 151 (función nueva). Recuento según el mapa: 92 integradas sobre `main`.
+**Actualización 14-dic, ola 26 (historias):** integradas 148, 149, 152 y 153. 157 sigue pendiente: su respuesta en línea depende de 151 (función nueva). Recuento según el mapa: 95 integradas, con la ola 25.
 
 ## Errores que tenía el estado anterior
 

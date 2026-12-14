@@ -18,7 +18,7 @@ Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se t
 
 Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/design/VERIFICACION_2026-12-13.md`). Estados: **Diseñado** (en el lienzo, sin código), **Base lista** (usa `components/ledger-ds`), **Integrado** (en producción con tests). Integrados el 14 dic: 093, 117, 118, 160, 199 (y todas las secciones de Ajustes con las piezas ld-*), 286, 297. Pasada de legibilidad en todas las pantallas no protegidas (grises a 4,5:1 o más, nada por debajo de 12 px). Base lista: la hoja compartida de Solicitudes y Nuevo grupo (182, 183, 186, 187). «nueva» = no hay componente; necesita diseño de datos y de API antes que UI.
 
-**14 de diciembre de 2026, ola 26 (historias):** integradas 148, 149, 152 y 153 (92 integradas en el mapa sobre `main`). 157 (historias en escritorio) no se integró: su «Responder a Sara» es responder a una historia (151, función nueva).
+**14 de diciembre de 2026, ola 26 (historias):** integradas 148, 149, 152 y 153 (95 integradas en el mapa, con la ola 25). 157 (historias en escritorio) no se integró: su «Responder a Sara» es responder a una historia (151, función nueva).
 
 ### Entrada y cuenta
 
