@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { PeerAvatar, SectionLabel, EmptyState, PrimaryButton, IconButton, SearchField, Sheet, shortAddr } from './ui/kit';
 import { describeCountdown, describeMeetingTime, meetingPhase, type StoredMeeting } from '@/lib/chat/meeting';
-import { useT } from '@/lib/i18n/client';
+import { useLocale, useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { prefetchVerifiedNames, useVerifiedNamesVersion, verifiedNameOf } from '@/lib/personhood/verified-names';
 import { syncLocal } from '@/lib/sync/syncBridge';
@@ -52,13 +52,23 @@ const formatDuration = (seconds: number) => {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 };
 
-const formatTime = (ts: number) => {
+const startOfToday = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime(); };
+
+/** Design 160: the time today, the weekday this week, the date before; in the app's language. */
+const formatTime = (ts: number, locale: string, yesterday: string) => {
   const d = new Date(ts);
-  const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  if (ts >= startOfToday) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  if (ts >= startOfToday - 86400000) return 'Yesterday';
-  return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  const today = startOfToday();
+  if (ts >= today) return d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+  if (ts >= today - 86400000) return yesterday;
+  if (ts >= today - 6 * 86400000) return d.toLocaleDateString(locale, { weekday: 'short' });
+  return d.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
+};
+
+/** Design 160 groups the history by day: today, the last seven days, earlier. */
+type CallGroup = 'today' | 'week' | 'earlier';
+const groupOf = (ts: number): CallGroup => {
+  const today = startOfToday();
+  return ts >= today ? 'today' : ts >= today - 6 * 86400000 ? 'week' : 'earlier';
 };
 
 const getFavorites = (): string[] => {
@@ -70,6 +80,8 @@ const saveFavorites = (favs: string[]) => {
 
 export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myAddress, contacts, onStartCall, onOpenChat, upcoming = [], onJoinMeeting, onScheduleCall }) => {
   const t = useT();
+  const locale = useLocale();
+  const [show, setShow] = useState<'all' | 'missed'>('all');
   const [showNewCall, setShowNewCall] = useState(false);
   // The contact sheet serves both "New call" and "Schedule a call".
   const [pickFor, setPickFor] = useState<'call' | 'schedule'>('call');
@@ -186,7 +198,16 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myA
         </>
       )}
 
-      <SectionLabel>{t("Recent")}</SectionLabel>
+      {/* Design 160: All or Missed, then the history by day, each day one card of rows. */}
+      {callHistory.length > 0 && (
+        <div className="px-4 pt-3">
+          <div className="ld-segmented" role="tablist" aria-label={t("Calls")}>
+            {([['all', t("All")], ['missed', t("Missed")]] as const).map(([id, label]) => (
+              <button key={id} type="button" role="tab" aria-selected={show === id} className="ld-segmented__item" onClick={() => setShow(id)}>{label}</button>
+            ))}
+          </div>
+        </div>
+      )}
       {callHistory.length === 0 ? (
         <EmptyState
           icon={<Phone size={20} strokeWidth={1.8} />}
@@ -194,52 +215,65 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myA
           text={t("Calls you make and receive will show up here.")}
           action={<PrimaryButton onClick={() => { setPickFor('call'); setShowNewCall(true); }}>{t("Start a call")}</PrimaryButton>}
         />
-      ) : (
-        <ul className="px-2">
-          {callHistory.map(call => {
-            const video = call.type === 'video';
-            const label = call.missed
-              ? (video ? t("Missed video call") : t("Missed call"))
-              : call.direction === 'incoming'
-                ? (video ? t("Incoming video call") : t("Incoming call"))
-                : (video ? t("Outgoing video call") : t("Outgoing call"));
-            const DirIcon = call.missed ? PhoneMissed : call.direction === 'incoming' ? PhoneIncoming : PhoneOutgoing;
-            return (
-              <li key={call.id}>
-                <div className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-[#f7f8fa] transition-colors">
-                  <button type="button" onClick={() => onOpenChat(call.peerAddress)} className="flex items-center gap-3 flex-1 min-w-0 text-left">
-                    <PeerAvatar address={call.peerAddress} name={call.peerName} size={44} />
-                    <span className="flex-1 min-w-0">
-                      <span className={`flex items-center gap-1 text-[15.5px] font-medium min-w-0 ${call.missed ? 'text-[#d93036]' : 'text-[#15171c]'}`}>
-                        <span className="truncate">{nameOf(call.peerAddress, call.peerName)}</span>
-                        <GoldTickFor address={call.peerAddress} size={15} />
-                      </span>
-                      <span className="flex items-center gap-1.5 mt-0.5 text-[13.5px] text-[#727a88] min-w-0">
-                        <DirIcon size={13} strokeWidth={2} className={call.missed ? 'text-[#d93036]' : 'text-[#727a88]'} aria-hidden="true" />
-                        <span className="truncate">
-                          {label}
-                          {call.duration ? <span className="tabular-nums">, {formatDuration(call.duration)}</span> : null}
+      ) : (() => {
+        const shown = show === 'missed' ? callHistory.filter((c) => c.missed) : callHistory;
+        if (shown.length === 0) return <EmptyState icon={<PhoneMissed size={20} strokeWidth={1.8} />} title={t("No missed calls")} />;
+        const groups: [CallGroup, string][] = [['today', t("Today")], ['week', t("This week")], ['earlier', t("Earlier")]];
+        return groups.map(([g, title]) => {
+          const items = shown.filter((c) => groupOf(c.timestamp) === g);
+          if (items.length === 0) return null;
+          return (
+            <section key={g} aria-label={title} className="px-4">
+              <SectionLabel className="!px-1">{title}</SectionLabel>
+              <ul className="ld-card">
+                {items.map(call => {
+                  const video = call.type === 'video';
+                  const label = call.missed
+                    ? (video ? t("Missed video call") : t("Missed call"))
+                    : call.direction === 'incoming'
+                      ? (video ? t("Incoming video call") : t("Incoming call"))
+                      : (video ? t("Outgoing video call") : t("Outgoing call"));
+                  const DirIcon = call.missed ? PhoneMissed : call.direction === 'incoming' ? PhoneIncoming : PhoneOutgoing;
+                  return (
+                    <li key={call.id} className="ld-row" style={{ paddingTop: 8, paddingBottom: 8, paddingRight: 8 }}>
+                      <button type="button" onClick={() => onOpenChat(call.peerAddress)} className="flex items-center gap-3 flex-1 min-w-0 text-left">
+                        <PeerAvatar address={call.peerAddress} name={call.peerName} size={40} />
+                        <span className="flex-1 min-w-0">
+                          <span className="flex items-center gap-1 min-w-0 ld-body" style={{ fontWeight: 500, color: call.missed ? 'var(--ld-danger)' : 'var(--ld-ink)' }}>
+                            <span className="truncate">{nameOf(call.peerAddress, call.peerName)}</span>
+                            <GoldTickFor address={call.peerAddress} size={15} />
+                          </span>
+                          <span className="flex items-center gap-1.5 min-w-0 ld-small" style={{ fontSize: 13, color: call.missed ? 'var(--ld-danger)' : undefined }}>
+                            <DirIcon size={13} strokeWidth={2} aria-hidden="true" />
+                            <span className="truncate">
+                              {label}
+                              {call.duration ? <span className="tabular-nums"> · {formatDuration(call.duration)}</span> : null}
+                            </span>
+                          </span>
                         </span>
-                      </span>
-                    </span>
-                  </button>
-                  <span className="text-[13px] text-[#a3a9b4] tabular-nums shrink-0">{formatTime(call.timestamp)}</span>
-                  <IconButton
-                    label={call.type === 'video' ? t("Video call") : t("Voice call")}
-                    onClick={() => onStartCall(call.peerAddress, call.type)}
-                  >
-                    {call.type === 'video' ? <Video size={18} strokeWidth={1.8} /> : <Phone size={18} strokeWidth={1.8} />}
-                  </IconButton>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                      </button>
+                      <span className="ld-meta tabular-nums shrink-0">{formatTime(call.timestamp, locale, t("Yesterday"))}</span>
+                      <IconButton
+                        label={call.type === 'video' ? t("Video call") : t("Voice call")}
+                        onClick={() => onStartCall(call.peerAddress, call.type)}
+                      >
+                        {call.type === 'video' ? <Video size={18} strokeWidth={1.8} /> : <Phone size={18} strokeWidth={1.8} />}
+                      </IconButton>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        });
+      })()}
 
-      <p className="mt-auto px-4 py-6 flex items-center justify-center gap-1.5 text-[13px] text-[#a3a9b4]">
-        <Lock size={12} strokeWidth={2} aria-hidden="true" />{" "}{t("Calls are encrypted end to end")}
-      </p>
+      <div className="px-4 pt-4 pb-6">
+        <p className="ld-note">
+          <Lock size={14} strokeWidth={2} aria-hidden="true" style={{ flex: 'none', marginTop: 2 }} />
+          <span>{t("Calls are encrypted end to end")}</span>
+        </p>
+      </div>
 
       <Sheet open={showNewCall} onClose={() => setShowNewCall(false)} title={pickFor === 'schedule' ? t("Schedule a call") : t("New call")} subtitle={pickFor === 'schedule' ? t("Choose who to invite") : undefined}>
         <div className="px-4 pb-2">

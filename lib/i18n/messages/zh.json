@@ -6159,5 +6159,9 @@
  "On a Mac, Ctrl is ⌘.": "在 Mac 上，Ctrl 即 ⌘。",
  "Navigation and search": "导航与搜索",
  "Slash commands": "斜杠命令",
- "Unread": "未读"
+ "Unread": "未读",
+ "This week": "本周",
+ "Earlier": "更早",
+ "Yesterday": "昨天",
+ "No missed calls": "没有未接来电"
 }
