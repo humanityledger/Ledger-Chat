@@ -6269,5 +6269,8 @@
  "Nothing scheduled in this chat.": "В этом чате ничего не запланировано.",
  "Cancel the message for {when}": "Отменить сообщение на {when}",
  "They are sent from this device at that time, not from a server. If Ledger Chat is closed then, they go the next time you open it.": "Они отправляются с этого устройства в назначенное время, а не с сервера. Если Ledger Chat будет закрыт, они уйдут при следующем открытии.",
- "See all {count}": "Показать все ({count})"
+ "See all {count}": "Показать все ({count})",
+ "Select": "Выбрать",
+ "Selected messages": "Выбранные сообщения",
+ "Stop selecting": "Отменить выбор"
 }
