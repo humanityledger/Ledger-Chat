@@ -409,7 +409,7 @@ function UniversalScanModalInner({
                 type="button"
                 onClick={() => setTab('camera')}
                 className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-[12px] font-black uppercase tracking-widest border transition-all ${
-                  tab === 'camera' ? 'bg-[#050505] text-white border-[#050505]' : 'bg-white text-black/40 border-black/10'
+                  tab === 'camera' ? 'bg-[#050505] text-white border-[#050505]' : 'bg-white text-[#5b606b] border-black/10'
                 }`}
               >
                 <Camera size={13} />{" "}{tr("Camera")}
@@ -418,7 +418,7 @@ function UniversalScanModalInner({
                 type="button"
                 onClick={() => setTab('file')}
                 className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-[12px] font-black uppercase tracking-widest border transition-all ${
-                  tab === 'file' ? 'bg-[#050505] text-white border-[#050505]' : 'bg-white text-black/40 border-black/10'
+                  tab === 'file' ? 'bg-[#050505] text-white border-[#050505]' : 'bg-white text-[#5b606b] border-black/10'
                 }`}
               >
                 <Upload size={13} />{" "}{tr("Gallery")}
@@ -438,7 +438,7 @@ function UniversalScanModalInner({
                   <p role="note" className="text-[12px] text-[#9a2a1a] bg-[#fff1ee] border border-[#f6c9bf] rounded-xl px-3 py-2 text-center max-w-[280px] leading-relaxed">
                     {tr("It will be able to read and send your messages. Only link it if you opened ledgerchat.org yourself on a computer in front of you. Never scan a code someone sent you.")}
                   </p>
-                  <p className="text-[12px] text-black/50 text-center max-w-[260px] leading-relaxed">
+                  <p className="text-[12px] text-[#5b606b] text-center max-w-[260px] leading-relaxed">
                     {tr("Your wallet stays on this phone. You can unlink the computer at any time in Settings → Linked devices.")}
                   </p>
                   <button
@@ -457,7 +457,7 @@ function UniversalScanModalInner({
                       setStatus('idle');
                       initScanner();
                     }}
-                    className="text-[12px] text-black/50 underline"
+                    className="text-[12px] text-[#5b606b] underline"
                   >
                     {tr("Cancel")}
                   </button>
@@ -508,11 +508,11 @@ function UniversalScanModalInner({
                       >
                         {tr("Connect Wallet")}
                       </button>
-                      <p className="text-[9px] text-black/40">{tr("Connect your wallet to link the session.")}</p>
+                      <p className="text-[9px] text-[#5b606b]">{tr("Connect your wallet to link the session.")}</p>
                     </>
                   ) : (
                     <>
-                      <a href="/privacy#qr-sync" className="text-[12px] underline text-black/50">
+                      <a href="/privacy#qr-sync" className="text-[12px] underline text-[#5b606b]">
                         {tr("What codes are supported?")}
                       </a>
                       <button
@@ -560,7 +560,7 @@ function UniversalScanModalInner({
               )}
             </div>
 
-            <p className="mt-5 text-[12px] text-center text-black/50 font-medium max-w-[280px] leading-relaxed">{hint}</p>
+            <p className="mt-5 text-[12px] text-center text-[#5b606b] font-medium max-w-[280px] leading-relaxed">{hint}</p>
           </div>
         </motion.div>
       )}

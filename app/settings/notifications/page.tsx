@@ -28,7 +28,7 @@ function SettingRow({ label, desc, enabled, onChange }: { label: string; desc?: 
     <div className="flex items-center justify-between py-3.5 border-b border-black/[0.05] last:border-0">
       <div className="flex-1 pr-4">
         <p className="text-[15px] font-medium text-[#1C1C1E]">{label}</p>
-        {desc && <p className="text-[12px] text-black/40 mt-0.5">{desc}</p>}
+        {desc && <p className="text-[12px] text-[#5b606b] mt-0.5">{desc}</p>}
       </div>
       <Toggle enabled={enabled} onChange={onChange} />
     </div>
@@ -104,11 +104,11 @@ export default function NotificationSettingsPage() {
           className="bg-white rounded-3xl p-5 shadow-sm border border-black/[0.06]">
           <div className="flex items-center gap-3 mb-4">
             <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${settings.masterEnabled ? 'bg-[#25D366]/10' : 'bg-black/5'}`}>
-              {settings.masterEnabled ? <Bell size={18} className="text-[#25D366]" /> : <BellOff size={18} className="text-black/30" />}
+              {settings.masterEnabled ? <Bell size={18} className="text-[#25D366]" /> : <BellOff size={18} className="text-[#5b606b]" />}
             </div>
             <div className="flex-1">
               <p className="text-[15px] font-bold text-[#1C1C1E]">{t("Allow Notifications")}</p>
-              <p className="text-[12px] text-black/40">{t("Master switch for all Humanity Ledger notifications")}</p>
+              <p className="text-[12px] text-[#5b606b]">{t("Master switch for all Humanity Ledger notifications")}</p>
             </div>
             <Toggle enabled={settings.masterEnabled} onChange={update('masterEnabled')} />
           </div>
@@ -126,12 +126,12 @@ export default function NotificationSettingsPage() {
           className="bg-white rounded-3xl p-5 shadow-sm border border-black/[0.06]">
           <div className="flex items-center gap-2 mb-4">
             <Moon size={14} className="text-purple-500" />
-            <h2 className="text-[13px] font-black uppercase tracking-widest text-black/40">{t("Do Not Disturb")}</h2>
+            <h2 className="text-[13px] font-black uppercase tracking-widest text-[#5b606b]">{t("Do Not Disturb")}</h2>
           </div>
           <div className="grid grid-cols-2 gap-2">
             {DND_OPTIONS.map(opt => (
               <button key={opt.value} onClick={() => setDnd(opt.value)}
-                className={`py-2.5 px-3 rounded-2xl text-[13px] font-bold transition-all text-left ${dnd === opt.value ? 'bg-[#1C1C1E] text-white' : 'bg-[#F2F2F7] text-black/50 hover:bg-[#E5E5EA]'}`}>
+                className={`py-2.5 px-3 rounded-2xl text-[13px] font-bold transition-all text-left ${dnd === opt.value ? 'bg-[#1C1C1E] text-white' : 'bg-[#F2F2F7] text-[#5b606b] hover:bg-[#E5E5EA]'}`}>
                 {t(opt.label)}
               </button>
             ))}
@@ -148,7 +148,7 @@ export default function NotificationSettingsPage() {
           className="bg-white rounded-3xl px-5 shadow-sm border border-black/[0.06]">
           <div className="flex items-center gap-2 py-4 border-b border-black/5">
             <MessageSquare size={14} className="text-[#25D366]" />
-            <h2 className="text-[13px] font-black uppercase tracking-widest text-black/40">{t("Messages")}</h2>
+            <h2 className="text-[13px] font-black uppercase tracking-widest text-[#5b606b]">{t("Messages")}</h2>
           </div>
           <SettingRow label={t("Direct Messages")} desc={t("New messages in your inbox")} enabled={settings.messages} onChange={update('messages')} />
           <SettingRow label={t("Mentions")} desc={t("When someone @mentions you")} enabled={settings.mentions} onChange={update('mentions')} />
@@ -160,7 +160,7 @@ export default function NotificationSettingsPage() {
           className="bg-white rounded-3xl px-5 shadow-sm border border-black/[0.06]">
           <div className="flex items-center gap-2 py-4 border-b border-black/5">
             <Users size={14} className="text-[#007AFF]" />
-            <h2 className="text-[13px] font-black uppercase tracking-widest text-black/40">{t("Communities")}</h2>
+            <h2 className="text-[13px] font-black uppercase tracking-widest text-[#5b606b]">{t("Communities")}</h2>
           </div>
           <SettingRow label={t("Community Updates")} desc={t("Channel messages in communities you're in")} enabled={settings.communityUpdates} onChange={update('communityUpdates')} />
           <SettingRow label={t("Announcements")} desc={t("Important announcements from admins")} enabled={settings.announcements} onChange={update('announcements')} />
@@ -173,7 +173,7 @@ export default function NotificationSettingsPage() {
           className="bg-white rounded-3xl px-5 shadow-sm border border-black/[0.06]">
           <div className="flex items-center gap-2 py-4 border-b border-black/5">
             <Volume2 size={14} className="text-[#FF9500]" />
-            <h2 className="text-[13px] font-black uppercase tracking-widest text-black/40">{t("Sound & Haptics")}</h2>
+            <h2 className="text-[13px] font-black uppercase tracking-widest text-[#5b606b]">{t("Sound & Haptics")}</h2>
           </div>
           <SettingRow label={t("Sound")} desc={t("Play a sound for notifications")} enabled={settings.soundEnabled} onChange={update('soundEnabled')} />
           <SettingRow label={t("Vibration")} desc={t("Vibrate on notifications (mobile)")} enabled={settings.vibration} onChange={update('vibration')} />
@@ -184,7 +184,7 @@ export default function NotificationSettingsPage() {
               <div className="flex gap-2 flex-wrap">
                 {SOUND_OPTIONS.map(opt => (
                   <button key={opt.value} onClick={() => setSound(opt.value)}
-                    className={`px-4 py-2 rounded-xl text-[13px] font-bold transition-colors ${sound === opt.value ? 'bg-[#25D366] text-white' : 'bg-[#F2F2F7] text-black/50 hover:bg-[#E5E5EA]'}`}>
+                    className={`px-4 py-2 rounded-xl text-[13px] font-bold transition-colors ${sound === opt.value ? 'bg-[#25D366] text-white' : 'bg-[#F2F2F7] text-[#5b606b] hover:bg-[#E5E5EA]'}`}>
                     {t(opt.label)}
                   </button>
                 ))}
@@ -198,7 +198,7 @@ export default function NotificationSettingsPage() {
           className="bg-white rounded-3xl px-5 shadow-sm border border-black/[0.06]">
           <div className="flex items-center gap-2 py-4 border-b border-black/5">
             <Zap size={14} className="text-purple-500" />
-            <h2 className="text-[13px] font-black uppercase tracking-widest text-black/40">{t("Display")}</h2>
+            <h2 className="text-[13px] font-black uppercase tracking-widest text-[#5b606b]">{t("Display")}</h2>
           </div>
           <SettingRow label={t("Show Preview")} desc={t("Show message content in notifications")} enabled={settings.preview} onChange={update('preview')} />
           <SettingRow label={t("Badge Count")} desc={t("Show unread count on app icon")} enabled={settings.badge} onChange={update('badge')} />
@@ -213,7 +213,7 @@ export default function NotificationSettingsPage() {
             <Shield size={16} className="text-[#25D366] shrink-0 mt-0.5" />
             <div>
               <p className="text-[13px] font-bold text-[#25D366] mb-1">{t("Privacy-preserving notifications")}</p>
-              <p className="text-[12px] text-black/50 leading-relaxed">
+              <p className="text-[12px] text-[#5b606b] leading-relaxed">
                 {t("Humanity Ledger pushes notifications without revealing message content to our servers. Only an encrypted signal is sent — your messages stay private end-to-end.")}
               </p>
             </div>
@@ -226,7 +226,7 @@ export default function NotificationSettingsPage() {
           {t("Save Preferences")}
         </button>
 
-        <p className="text-[12px] text-black/25 text-center pb-8">
+        <p className="text-[12px] text-[#5b606b] text-center pb-8">
           {t("Notification preferences are stored locally on your device.")}
         </p>
       </div>

@@ -234,7 +234,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                     <User size={24} />
                   </div>
                   <h2 className="text-3xl font-semibold tracking-tight mb-2">{t("Your Identity")}</h2>
-                  <p className="text-[15px] text-black/50 font-medium">{t("How should the network recognize you?")}</p>
+                  <p className="text-[15px] text-[#5b606b] font-medium">{t("How should the network recognize you?")}</p>
                 </div>
 
                 <div className="flex flex-col items-center mb-8">
@@ -247,8 +247,8 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                       <img src={avatar} alt={t("Avatar")} className="block w-full h-full object-cover object-center" />
                     ) : (
                       <>
-                        <Camera size={28} className="text-black/30 group-hover:text-[#15171c] transition-colors mb-1" />
-                        <span className="text-[12.5px] font-semibold text-black/40 group-hover:text-[#15171c]">{t("Upload")}</span>
+                        <Camera size={28} className="text-[#5b606b] group-hover:text-[#15171c] transition-colors mb-1" />
+                        <span className="text-[12.5px] font-semibold text-[#5b606b] group-hover:text-[#15171c]">{t("Upload")}</span>
                       </>
                     )}
                     <input type="file" ref={fileRef} accept="image/*" className="hidden" onChange={handleFileChange} />
@@ -257,25 +257,25 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
 
                 <div className="space-y-4 mb-8">
                   <div>
-                    <label className="block text-[12px] font-semibold text-black/40 mb-1.5 pl-1">{t("Display Name")}</label>
+                    <label className="block text-[12px] font-semibold text-[#5b606b] mb-1.5 pl-1">{t("Display Name")}</label>
                     <input
                       type="text"
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
                       placeholder={t("Satoshi Nakamoto")}
-                      className="w-full bg-white border border-black/10 focus:border-[#15171c] focus:ring-4 focus:ring-[#15171c]/15 rounded-xl py-3.5 px-4 text-[16px] font-medium text-black outline-none transition-all placeholder:text-black/25 shadow-sm"
+                      className="w-full bg-white border border-black/10 focus:border-[#15171c] focus:ring-4 focus:ring-[#15171c]/15 rounded-xl py-3.5 px-4 text-[16px] font-medium text-black outline-none transition-all placeholder:text-[#5b606b] shadow-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-[12px] font-semibold text-black/40 mb-1.5 pl-1">{t("Username")}</label>
+                    <label className="block text-[12px] font-semibold text-[#5b606b] mb-1.5 pl-1">{t("Username")}</label>
                     <div className="relative">
-                      <AtSign size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-black/30" />
+                      <AtSign size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#5b606b]" />
                       <input
                         type="text"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                         placeholder={t("satoshi")}
-                        className="w-full bg-white border border-black/10 focus:border-[#15171c] focus:ring-4 focus:ring-[#15171c]/15 rounded-xl py-3.5 pl-11 pr-4 text-[16px] font-medium text-black outline-none transition-all placeholder:text-black/25 shadow-sm"
+                        className="w-full bg-white border border-black/10 focus:border-[#15171c] focus:ring-4 focus:ring-[#15171c]/15 rounded-xl py-3.5 pl-11 pr-4 text-[16px] font-medium text-black outline-none transition-all placeholder:text-[#5b606b] shadow-sm"
                       />
                     </div>
                   </div>
@@ -284,7 +284,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                 <button
                   onClick={handleNext}
                   disabled={username.trim().length < 3}
-                  className="w-full py-4 bg-[#15171c] lg-ink hover:bg-[#20bd5a] disabled:bg-black/10 disabled:text-black/40 active:scale-95 rounded-2xl text-white font-semibold text-[16px] flex items-center justify-center gap-2 transition-all shadow-lg shadow-black/5 disabled:shadow-none"
+                  className="w-full py-4 bg-[#15171c] lg-ink hover:bg-[#20bd5a] disabled:bg-black/10 disabled:text-[#5b606b] active:scale-95 rounded-2xl text-white font-semibold text-[16px] flex items-center justify-center gap-2 transition-all shadow-lg shadow-black/5 disabled:shadow-none"
                 >
                   {t("Continue")}{" "}<ChevronRight size={20} />
                 </button>
@@ -306,14 +306,14 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                     <Globe size={24} />
                   </div>
                   <h2 className="text-3xl font-semibold tracking-tight mb-2">{t("About You")}</h2>
-                  <p className="text-[15px] text-black/50 font-medium">{t("Add some context to your profile.")}</p>
+                  <p className="text-[15px] text-[#5b606b] font-medium">{t("Add some context to your profile.")}</p>
                 </div>
 
                 <div className="space-y-6 mb-8">
                   <div>
-                    <label className="block text-[12px] font-semibold text-black/40 mb-1.5 pl-1">{t("Region")}</label>
+                    <label className="block text-[12px] font-semibold text-[#5b606b] mb-1.5 pl-1">{t("Region")}</label>
                     <div className="relative">
-                      <MapPin size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-black/30" />
+                      <MapPin size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#5b606b]" />
                       <select
                         value={country}
                         onChange={(e) => setCountry(e.target.value)}
@@ -321,18 +321,18 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                       >
                         {COUNTRIES.map(c => <option key={c} value={c}>{t(c)}</option>)}
                       </select>
-                      <ChevronRight size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-black/30 rotate-90 pointer-events-none" />
+                      <ChevronRight size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#5b606b] rotate-90 pointer-events-none" />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-[12px] font-semibold text-black/40 mb-1.5 pl-1">{t("Bio")}</label>
+                    <label className="block text-[12px] font-semibold text-[#5b606b] mb-1.5 pl-1">{t("Bio")}</label>
                     <textarea
                       value={bio}
                       onChange={(e) => setBio(e.target.value)}
                       placeholder={t("Building the future of finance...")}
                       rows={4}
-                      className="w-full bg-white border border-black/10 focus:border-[#15171c] focus:ring-4 focus:ring-[#15171c]/15 rounded-xl p-4 text-[16px] font-medium text-black outline-none transition-all resize-none placeholder:text-black/25 shadow-sm"
+                      className="w-full bg-white border border-black/10 focus:border-[#15171c] focus:ring-4 focus:ring-[#15171c]/15 rounded-xl p-4 text-[16px] font-medium text-black outline-none transition-all resize-none placeholder:text-[#5b606b] shadow-sm"
                     />
                   </div>
                 </div>
@@ -361,11 +361,11 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                     <Key size={24} />
                   </div>
                   <h2 className="text-3xl font-semibold tracking-tight mb-2">{t("Vault Security")}</h2>
-                  <p className="text-[15px] text-black/50 font-medium">{t("Protect your keys with an enclave PIN.")}</p>
+                  <p className="text-[15px] text-[#5b606b] font-medium">{t("Protect your keys with an enclave PIN.")}</p>
                 </div>
 
                 <div className="lg-sheet border border-black/5 rounded-3xl p-6 mb-8">
-                  <label className="block text-center text-[12px] font-semibold text-black/40 mb-6">
+                  <label className="block text-center text-[12px] font-semibold text-[#5b606b] mb-6">
                     {t("Create 6-Digit PIN")}
                   </label>
                   
@@ -391,14 +391,14 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                     />
                   </div>
                   
-                  <p className="text-center text-[13px] text-black/40 font-medium">
+                  <p className="text-center text-[13px] text-[#5b606b] font-medium">
                     {t("This PIN locks your local encrypted database.")}
                   </p>
                 </div>
 
                 <div className="space-y-4 mb-8">
                   <div>
-                    <label className="block text-[12px] font-semibold text-black/40 mb-1.5 pl-1">{t("Last Seen Privacy")}</label>
+                    <label className="block text-[12px] font-semibold text-[#5b606b] mb-1.5 pl-1">{t("Last Seen Privacy")}</label>
                     <div className="relative">
                       <select
                         value={privacyLastSeen}
@@ -409,7 +409,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                         <option value="contacts">{t("My Contacts Only")}</option>
                         <option value="nobody">{t("Nobody")}</option>
                       </select>
-                      <ChevronRight size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-black/30 rotate-90 pointer-events-none" />
+                      <ChevronRight size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#5b606b] rotate-90 pointer-events-none" />
                     </div>
                   </div>
                 </div>
@@ -417,7 +417,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                 <button
                   onClick={handleNext}
                   disabled={pin.length !== 6}
-                  className="w-full py-4 bg-[#15171c] lg-ink hover:bg-[#15171c] disabled:bg-black/10 disabled:text-black/40 active:scale-95 rounded-2xl text-white font-semibold text-[16px] flex items-center justify-center gap-2 transition-all shadow-lg shadow-black/5 disabled:shadow-none"
+                  className="w-full py-4 bg-[#15171c] lg-ink hover:bg-[#15171c] disabled:bg-black/10 disabled:text-[#5b606b] active:scale-95 rounded-2xl text-white font-semibold text-[16px] flex items-center justify-center gap-2 transition-all shadow-lg shadow-black/5 disabled:shadow-none"
                 >
                   {t("Secure Account")}{" "}<ChevronRight size={20} />
                 </button>
@@ -444,7 +444,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                 </motion.div>
 
                 <h2 className="text-4xl font-semibold text-black mb-3 tracking-tighter">{t("You're in.")}</h2>
-                <p className="text-[16px] text-black/50 font-medium leading-relaxed mb-10">
+                <p className="text-[16px] text-[#5b606b] font-medium leading-relaxed mb-10">
                   {t("Your encrypted identity is secured and ready for the sovereign network.")}
                 </p>
 
@@ -455,7 +455,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                     </div>
                     <div className="text-left">
                       <p className="text-[15px] font-semibold text-black leading-tight">{t("Enable Notifications")}</p>
-                      <p className="text-[13px] text-black/50 mt-0.5">{t("Alerts for messages & calls")}</p>
+                      <p className="text-[13px] text-[#5b606b] mt-0.5">{t("Alerts for messages & calls")}</p>
                     </div>
                   </div>
                   <button

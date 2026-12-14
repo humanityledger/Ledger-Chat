@@ -89,17 +89,17 @@ export function LedgerChatSearchModal({
       {/* Search Header */}
       <div className="flex items-center gap-2 px-4 py-3 border-b border-black/8 bg-[#f5f5f7] shrink-0">
         <div className="flex-1 flex items-center gap-2 bg-white rounded-xl px-3 py-2 shadow-sm border border-black/5">
-          <Search size={16} className="text-black/30 shrink-0" />
+          <Search size={16} className="text-[#5b606b] shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => { setQuery(e.target.value); setCurrentIndex(0); }}
             placeholder="Search messages..."
-            className="flex-1 bg-transparent text-[14px] font-medium text-black placeholder:text-black/30 focus:outline-none"
+            className="flex-1 bg-transparent text-[14px] font-medium text-black placeholder:text-[#5b606b] focus:outline-none"
           />
           {query && (
-            <button onClick={() => setQuery('')} className="text-black/30 hover:text-black/60 transition-colors">
+            <button onClick={() => setQuery('')} className="text-[#5b606b] hover:text-black/60 transition-colors">
               <X size={14} />
             </button>
           )}
@@ -112,7 +112,7 @@ export function LedgerChatSearchModal({
       {/* Navigation Toolbar */}
       {query.trim().length >= 2 && (
         <div className="flex items-center justify-between px-4 py-2 bg-[#f5f5f7] border-b border-black/5 shrink-0">
-          <span className="text-[12px] font-bold text-black/50">
+          <span className="text-[12px] font-bold text-[#5b606b]">
             {totalMatches === 0 ? 'No results' : `${currentIndex + 1} of ${totalMatches}`}
           </span>
           <div className="flex items-center gap-1">
@@ -137,7 +137,7 @@ export function LedgerChatSearchModal({
       {/* Results */}
       <div className="flex-1 overflow-y-auto">
         {query.trim().length < 2 && (
-          <div className="flex flex-col items-center justify-center h-full gap-4 text-black/30">
+          <div className="flex flex-col items-center justify-center h-full gap-4 text-[#5b606b]">
             <MessageSquare size={48} className="opacity-30" />
             <p className="text-[15px] font-medium text-center">
               Type at least 2 characters<br />to search messages
@@ -146,7 +146,7 @@ export function LedgerChatSearchModal({
         )}
 
         {query.trim().length >= 2 && totalMatches === 0 && (
-          <div className="flex flex-col items-center justify-center h-full gap-4 text-black/30">
+          <div className="flex flex-col items-center justify-center h-full gap-4 text-[#5b606b]">
             <Search size={48} className="opacity-30" />
             <p className="text-[15px] font-medium text-center">
               No messages found for<br />"<strong className="text-black/60">{query}</strong>"
@@ -181,7 +181,7 @@ export function LedgerChatSearchModal({
                     <span className="text-[13px] font-black text-black">
                       {isSelf ? 'You' : getDisplayName(msg.senderInboxId)}
                     </span>
-                    <span className="text-[12px] text-black/40 font-mono shrink-0">
+                    <span className="text-[12px] text-[#5b606b] font-mono shrink-0">
                       {formatTime(msg.sentAtNs)}
                     </span>
                   </div>

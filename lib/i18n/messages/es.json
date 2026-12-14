@@ -6171,5 +6171,6 @@
  "Scenes": "Escenas",
  "Warm": "Cálidos",
  "{count} contact": "{count} contacto",
- "{count} contacts": "{count} contactos"
+ "{count} contacts": "{count} contactos",
+ "The other tab will pause.": "La otra pestaña se quedará en pausa."
 }

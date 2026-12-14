@@ -6171,5 +6171,6 @@
  "Scenes": "Сцены",
  "Warm": "Тёплые",
  "{count} contact": "{count} контакт",
- "{count} contacts": "Контактов: {count}"
+ "{count} contacts": "Контактов: {count}",
+ "The other tab will pause.": "Другая вкладка будет приостановлена."
 }

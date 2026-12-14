@@ -165,10 +165,10 @@ export function LedgerChatUserSearch({ myAddress, onClose, onAddContact }: Ledge
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-xl font-semibold text-black">{t("Find People")}</h2>
-              <p className="text-[12px] text-black/40 mt-0.5">{t("Search by @username or 0x wallet address")}</p>
+              <p className="text-[12px] text-[#5b606b] mt-0.5">{t("Search by @username or 0x wallet address")}</p>
             </div>
             <button onClick={onClose} className="p-2 hover:bg-black/5 rounded-full transition-colors">
-              <X size={20} className="text-black/50" />
+              <X size={20} className="text-[#5b606b]" />
             </button>
           </div>
 
@@ -180,14 +180,14 @@ export function LedgerChatUserSearch({ myAddress, onClose, onAddContact }: Ledge
               value={query}
               onChange={e => setQuery(e.target.value)}
               placeholder={t("@username or 0x address...")}
-              className="w-full bg-white border-2 border-[#15171c] focus:border-[#15171c] rounded-2xl py-3.5 pl-11 pr-4 text-[16px] font-semibold text-black outline-none transition shadow-sm placeholder:font-normal placeholder:text-black/35"
+              className="w-full bg-white border-2 border-[#15171c] focus:border-[#15171c] rounded-2xl py-3.5 pl-11 pr-4 text-[16px] font-semibold text-black outline-none transition shadow-sm placeholder:font-normal placeholder:text-[#5b606b]"
             />
             {query.length > 0 && (
               <button
                 onClick={() => setQuery('')}
                 className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-black/5 transition-colors"
               >
-                <X size={14} className="text-black/40" />
+                <X size={14} className="text-[#5b606b]" />
               </button>
             )}
           </div>
@@ -205,7 +205,7 @@ export function LedgerChatUserSearch({ myAddress, onClose, onAddContact }: Ledge
                 className="h-full flex flex-col items-center justify-center gap-4 text-[#15171c] p-8"
               >
                 <div className="icon-btn w-8 h-8 border-4 border-[#15171c] border-t-[#25D366] rounded-full animate-spin" />
-                <p className="text-[13px] font-semibold text-black/40">{t("Searching network...")}</p>
+                <p className="text-[13px] font-semibold text-[#5b606b]">{t("Searching network...")}</p>
               </motion.div>
             ) : error ? (
               <motion.div
@@ -224,11 +224,11 @@ export function LedgerChatUserSearch({ myAddress, onClose, onAddContact }: Ledge
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="h-full flex flex-col items-center justify-center gap-3 text-black/30 p-8 text-center"
+                className="h-full flex flex-col items-center justify-center gap-3 text-[#5b606b] p-8 text-center"
               >
                 <Search size={44} className="opacity-20" />
                 <p className="text-[14px] font-medium">{t("Type a name or address to search the network.")}</p>
-                <p className="text-[12px] text-black/25">{t("You can search with {0} or paste a wallet address.", { 0: <strong className="font-semibold">{t("@username")}</strong> })}</p>
+                <p className="text-[12px] text-[#5b606b]">{t("You can search with {0} or paste a wallet address.", { 0: <strong className="font-semibold">{t("@username")}</strong> })}</p>
               </motion.div>
             ) : results.length === 0 ? (
               <motion.div
@@ -239,8 +239,8 @@ export function LedgerChatUserSearch({ myAddress, onClose, onAddContact }: Ledge
                 className="h-full flex flex-col items-center justify-center gap-3 p-8 text-center"
               >
                 <UserX size={28} strokeWidth={1.75} className="text-[#5b606b]" aria-hidden="true" />
-                <p className="text-[14px] font-medium text-black/50">{t("No users found for \"{0}\"", { 0: <strong>{query}</strong> })}</p>
-                <p className="text-[12px] text-black/30">{t("Try searching by wallet address (0x...) or exact username.")}</p>
+                <p className="text-[14px] font-medium text-[#5b606b]">{t("No users found for \"{0}\"", { 0: <strong>{query}</strong> })}</p>
+                <p className="text-[12px] text-[#5b606b]">{t("Try searching by wallet address (0x...) or exact username.")}</p>
               </motion.div>
             ) : (
               <motion.div
@@ -275,7 +275,7 @@ export function LedgerChatUserSearch({ myAddress, onClose, onAddContact }: Ledge
                               <span className="text-[12.5px] text-[#5b606b] tabular-nums">{user.address.slice(0, 6)}…{user.address.slice(-4)}</span>
                             )}
                             {user.country && user.country !== 'Unknown' && (
-                              <span className="flex items-center gap-0.5 text-[12.5px] text-black/40">
+                              <span className="flex items-center gap-0.5 text-[12.5px] text-[#5b606b]">
                                 <MapPin size={9} />
                                 {user.country}
                               </span>

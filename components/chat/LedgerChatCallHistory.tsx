@@ -100,7 +100,7 @@ export function LedgerChatCallHistory({
       {/* Body */}
       <div className="flex-1 overflow-y-auto">
         {callHistory.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full gap-4 text-black/30 px-8">
+          <div className="flex flex-col items-center justify-center h-full gap-4 text-[#5b606b] px-8">
             <span className="w-14 h-14 rounded-full lg-tile text-[#5b606b] flex items-center justify-center" aria-hidden="true"><Phone size={22} strokeWidth={1.7} /></span>
             <p className="text-[15px] font-medium text-center">
               No calls yet.<br />Start a call to see it here.
@@ -111,7 +111,7 @@ export function LedgerChatCallHistory({
         {groups.map((group, gi) => (
           <div key={gi}>
             <div className="sticky top-0 px-4 py-2 bg-[#f5f5f7] border-b border-black/5 z-10">
-              <span className="text-[12px] font-black uppercase tracking-widest text-black/40">
+              <span className="text-[12px] font-black uppercase tracking-widest text-[#5b606b]">
                 {group.header}
               </span>
             </div>
@@ -133,7 +133,7 @@ export function LedgerChatCallHistory({
                       <span className={`text-[15px] font-bold truncate ${isMissed ? 'text-red-500' : 'text-black'}`}>
                         {displayName}
                       </span>
-                      <span className="text-[12px] font-mono text-black/30 shrink-0">
+                      <span className="text-[12px] font-mono text-[#5b606b] shrink-0">
                         {formatRelativeTime(call.timestamp)}
                       </span>
                     </div>
@@ -144,15 +144,15 @@ export function LedgerChatCallHistory({
                       ) : isIncoming ? (
                         <PhoneIncoming size={12} className="text-[#30d158] shrink-0" />
                       ) : (
-                        <PhoneOutgoing size={12} className="text-black/40 shrink-0" />
+                        <PhoneOutgoing size={12} className="text-[#5b606b] shrink-0" />
                       )}
                       {/* Call type */}
                       {call.type === 'video' ? (
-                        <Video size={12} className="text-black/40 shrink-0" />
+                        <Video size={12} className="text-[#5b606b] shrink-0" />
                       ) : (
-                        <Phone size={12} className="text-black/40 shrink-0" />
+                        <Phone size={12} className="text-[#5b606b] shrink-0" />
                       )}
-                      <span className={`text-[12px] font-medium ${isMissed ? 'text-red-500' : 'text-black/40'}`}>
+                      <span className={`text-[12px] font-medium ${isMissed ? 'text-red-500' : 'text-[#5b606b]'}`}>
                         {isMissed ? 'Missed' : isIncoming ? 'Incoming' : 'Outgoing'}
                         {call.durationSeconds > 0 && ` · ${formatDuration(call.durationSeconds)}`}
                       </span>
@@ -192,7 +192,7 @@ export function LedgerChatCallHistory({
                   <AddressAvatar address={selectedCall.peerAddress} size={44} />
                   <div>
                     <p className="text-[17px] font-black text-black">{getDisplayName(selectedCall.peerAddress)}</p>
-                    <p className="text-[12px] font-mono text-black/40 mt-0.5">
+                    <p className="text-[12px] font-mono text-[#5b606b] mt-0.5">
                       {selectedCall.peerAddress.slice(0, 10)}...{selectedCall.peerAddress.slice(-6)}
                     </p>
                   </div>

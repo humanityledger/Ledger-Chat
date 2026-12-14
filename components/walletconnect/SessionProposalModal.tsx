@@ -56,11 +56,11 @@ export function SessionProposalModal() {
                         {proposer.metadata.icons && proposer.metadata.icons[0] ? (
                             <img src={proposer.metadata.icons[0]} alt={proposer.metadata.name} className="w-full h-full object-cover" />
                         ) : (
-                            <ShieldAlert size={24} className="text-black/40" />
+                            <ShieldAlert size={24} className="text-[#5b606b]" />
                         )}
                     </div>
                     <h2 className="text-xl font-black font-aztec-mono uppercase tracking-widest text-black">{proposer.metadata.name}</h2>
-                    <p className="text-[12px] text-black/50 font-mono tracking-widest mt-1 uppercase truncate px-4">{proposer.metadata.url}</p>
+                    <p className="text-[12px] text-[#5b606b] font-mono tracking-widest mt-1 uppercase truncate px-4">{proposer.metadata.url}</p>
                 </div>
 
                 <div className="p-6 space-y-6">

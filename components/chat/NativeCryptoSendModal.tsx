@@ -347,7 +347,7 @@ export function NativeCryptoSendModal({
                 value={amount}
                 readOnly={lockAmount}
                 onChange={(e) => setAmount(e.target.value.replace(',', '.'))}
-                className="flex-1 bg-transparent text-[28px] font-semibold tabular-nums text-[#15171C] outline-none placeholder:text-black/20 w-0"
+                className="flex-1 bg-transparent text-[28px] font-semibold tabular-nums text-[#15171C] outline-none placeholder:text-[#5b606b] w-0"
               />
               <span className="text-[16px] font-semibold text-[#475467] shrink-0">{selectedToken.symbol}</span>
             </div>

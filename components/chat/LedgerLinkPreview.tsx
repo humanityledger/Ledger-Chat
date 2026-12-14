@@ -108,7 +108,7 @@ export function LinkPreviewCard({ preview, compact = false, onDismiss }: LinkPre
           onClick={onDismiss}
           className="shrink-0 w-10 flex items-center justify-center hover:bg-black/5 transition-colors"
         >
-          <X size={14} className="text-black/30" />
+          <X size={14} className="text-[#5b606b]" />
         </button>
       )}
     </motion.div>

@@ -12,6 +12,9 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 14-Dic-C (Claude, operator: "sigue con todo hasta acabar") | claude/ds-wave-4 PR #505
+  - components/ledger-ds/SystemPage (011, 013, 297 share it); sync strip (025/285) and signed-out banner (012) on ld-warn / danger; chat list unread count in ink (040); legibility second pass (19 files, 114 classes).
+  - Blocker for 040-103 (chat list, conversation, composer): scripts/design/preview cannot mount LedgerChatV2 (11.4k lines, XMTP client) and `next dev` of the whole app is killed for memory in a 8 GB sandbox. Next step: a `?e2e=chatlist` harness in components/chat/e2e (like SettingsHarness) with fixture conversations, run in CI (settings-webkit.yml pattern), then integrate 040-103 screen by screen inside the existing glass chrome (dock and composer stay, Stefan 14 Dec).
 - [~] SESSION 14-Dic-B (Claude, operator: "sigue de forma coherente con todo") | PR #503 (merged), claude/ds-wave-3 PR #504
   - Calls history (160): All/Missed, by day in glass cards, times in the app language. Communities (117/118): glass card rows at the standard sizes, labels translated. Legibility pass: 73 files, greys to #5b606b, nothing under 12 px (wallet and ID card excluded). Theme group titles and Stories times translated.
   - Next: chat list rows and conversation (040-103) inside the glass chrome, which needs a signed-in harness to compare (scripts/design/preview cannot mount LedgerChatV2); Contacts (184-198); System (281-300).

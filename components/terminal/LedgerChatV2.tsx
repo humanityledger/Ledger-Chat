@@ -8972,7 +8972,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                             {isPinned && <Pin size={12} strokeWidth={2} className="text-[#5b606b] shrink-0 rotate-45" aria-label={tr("Pinned")} />}
                           </div>
                           {conv.lastMessage && (
-                            <span className={`text-[12px] shrink-0 tabular-nums font-medium ${conv.unreadCount && !isMuted ? 'text-[#2456e6]' : 'text-[#5b606b]'}`}>
+                            <span className={`text-[12px] shrink-0 tabular-nums font-medium ${conv.unreadCount && !isMuted ? 'text-[#15171c] font-semibold' : 'text-[#5b606b]'}`}>
                               {(() => {
                                 const t = (conv as any).lastMessageTime;
                                 if (!t) return '';
@@ -9024,7 +9024,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                                 <span className="truncate">{preview}</span>
                               </p>
                               {conv.unreadCount && conv.unreadCount > 0 && !isMuted ? (
-                                <div className="icon-btn min-w-[20px] h-5 bg-[#2456e6] rounded-full flex items-center justify-center px-1.5 shrink-0" aria-label={tr("{unreadCount} unread", { unreadCount: conv.unreadCount })}>
+                                <div className="icon-btn min-w-[20px] h-5 bg-[#15171c] rounded-full flex items-center justify-center px-1.5 shrink-0" aria-label={tr("{unreadCount} unread", { unreadCount: conv.unreadCount })}>
                                   <span className="text-[12px] font-bold text-white tabular-nums">
                                     {conv.unreadCount > 99 ? '99+' : conv.unreadCount}
                                   </span>

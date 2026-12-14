@@ -32,7 +32,7 @@ function getFileIcon(type: string) {
   if (type.startsWith('audio/')) return <Music size={24} className="text-[#30d158]" />;
   if (type.includes('pdf') || type.includes('document')) return <FileText size={24} className="text-[#ff9500]" />;
   if (type.includes('zip') || type.includes('compressed')) return <FileArchive size={24} className="text-[#d93036]" />;
-  return <Folder size={24} className="text-black/40" />;
+  return <Folder size={24} className="text-[#5b606b]" />;
 }
 
 export function LedgerChatVaultManager({ onClose }: VaultManagerProps) {
@@ -130,7 +130,7 @@ export function LedgerChatVaultManager({ onClose }: VaultManagerProps) {
               <Lock size={20} className="text-[#15171c]" />
               {t("Secure Vault")}
             </h2>
-            <p className="text-[13px] font-medium text-black/50 mt-1">
+            <p className="text-[13px] font-medium text-[#5b606b] mt-1">
               {t("{length} encrypted files • {formatBytes} total", { length: files.length, formatBytes: formatBytes(totalSize) })}</p>
           </div>
           <button
@@ -189,10 +189,10 @@ export function LedgerChatVaultManager({ onClose }: VaultManagerProps) {
           {loading ? (
             <div className="h-full flex flex-col items-center justify-center gap-3">
               <div className="icon-btn w-8 h-8 border-4 border-[#15171c] border-t-[#25D366] rounded-full animate-spin" />
-              <p className="text-[13px] tabular-nums text-black/40">{t("Decrypting vault manifest...")}</p>
+              <p className="text-[13px] tabular-nums text-[#5b606b]">{t("Decrypting vault manifest...")}</p>
             </div>
           ) : filteredFiles.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center gap-4 text-black/30">
+            <div className="h-full flex flex-col items-center justify-center gap-4 text-[#5b606b]">
               <Folder size={48} className="opacity-50" />
               <p className="text-[15px] font-medium text-center">{t("No files found in this category.")}</p>
             </div>
@@ -214,9 +214,9 @@ export function LedgerChatVaultManager({ onClose }: VaultManagerProps) {
                     <div className="flex-1 min-w-0">
                       <h4 className="text-[14px] font-semibold text-black truncate">{file.name}</h4>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="text-[12px] tabular-nums text-black/50">{formatBytes(file.size)}</span>
+                        <span className="text-[12px] tabular-nums text-[#5b606b]">{formatBytes(file.size)}</span>
                         <span className="w-1 h-1 rounded-full bg-black/20" />
-                        <span className="text-[12px] text-black/50">
+                        <span className="text-[12px] text-[#5b606b]">
                           {new Date(file.createdAt).toLocaleDateString()}
                         </span>
                         {file.encrypted && (
@@ -242,8 +242,8 @@ export function LedgerChatVaultManager({ onClose }: VaultManagerProps) {
         
         {/* Footer info */}
         <div className="p-4 lg-recessed border-t border-black/5 flex items-center justify-center gap-2">
-            <Lock size={12} className="text-black/40" />
-            <span className="text-[12.5px] tabular-nums font-semibold text-black/40">{t("AES-256-GCM Encrypted Storage")}</span>
+            <Lock size={12} className="text-[#5b606b]" />
+            <span className="text-[12.5px] tabular-nums font-semibold text-[#5b606b]">{t("AES-256-GCM Encrypted Storage")}</span>
         </div>
       </motion.div>
     </motion.div>

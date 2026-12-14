@@ -30,18 +30,19 @@ export function RevokedDeviceBanner({ address }: { address?: string | null }) {
     setTimeout(() => window.location.reload(), 300);
   };
   return (
-    <div role="alert" data-testid="revoked-device-banner" className="flex flex-col gap-2 px-4 py-3 bg-[#fdf3f2] border-b border-[#f3c9c5] text-[#7d1d16]">
+    // Design 012: the danger strip of the design standard, the one action in obsidian ink.
+    <div role="alert" data-testid="revoked-device-banner" className="flex flex-col gap-2 px-4 py-3 border-b" style={{ background: '#fdf3f2', borderColor: 'var(--ld-danger-line)', color: 'var(--ld-danger)' }}>
       <div className="flex items-start gap-2.5">
         <ShieldAlert size={18} aria-hidden="true" className="mt-[1px] shrink-0" />
-        <p className="text-[13.5px] leading-snug">
+        <p className="text-[13px] leading-[19px]">
           {t('This device was signed out of your messaging account by another of your devices. What you send from here does not reach anyone, and your other devices do not see it.')}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2 pl-[28px]">
-        <button type="button" onClick={reconnect} disabled={busy} className="h-10 px-4 rounded-xl bg-[#15171c] text-white text-[13.5px] font-semibold disabled:opacity-60">
+        <button type="button" onClick={reconnect} disabled={busy} className="ld-btn ld-btn--primary disabled:opacity-60" style={{ height: 40, fontSize: 14 }}>
           {busy ? t('Reconnecting…') : t('Reconnect this device')}
         </button>
-        <span className="text-[12.5px] leading-snug text-[#7d1d16]/80">{t('Your wallet asks for one signature. New messages arrive here again; earlier ones stay on your other devices.')}</span>
+        <span className="ld-small" style={{ color: 'var(--ld-danger)' }}>{t('Your wallet asks for one signature. New messages arrive here again; earlier ones stay on your other devices.')}</span>
       </div>
     </div>
   );

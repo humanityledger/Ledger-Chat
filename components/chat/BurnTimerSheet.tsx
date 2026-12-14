@@ -62,14 +62,14 @@ export function BurnTimerSheet({ isOpen, currentTimer, onSelect, onClose }: Burn
                 </div>
                 <div>
                   <p className="text-[16px] font-semibold text-[#15171c]">{t("Disappearing messages")}</p>
-                  <p className="text-[12px] text-black/40 font-medium">{t("Messages auto-delete after being read")}</p>
+                  <p className="text-[12px] text-[#5b606b] font-medium">{t("Messages auto-delete after being read")}</p>
                 </div>
               </div>
               <button
                 onClick={onClose}
                 className="icon-btn w-8 h-8 rounded-full bg-[#F2F2F7] flex items-center justify-center"
               >
-                <X size={16} className="text-black/50" />
+                <X size={16} className="text-[#5b606b]" />
               </button>
             </div>
 
@@ -95,7 +95,7 @@ export function BurnTimerSheet({ isOpen, currentTimer, onSelect, onClose }: Burn
                       )}
                       <span className="text-[15px] font-bold">{t(opt.label)}</span>
                     </div>
-                    <span className={`text-[12px] font-medium ${isActive ? 'text-white/70' : 'text-black/40'}`}>
+                    <span className={`text-[12px] font-medium ${isActive ? 'text-white/70' : 'text-[#5b606b]'}`}>
                       {t(opt.desc)}
                     </span>
                   </button>

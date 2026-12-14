@@ -22,9 +22,9 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 008 | Mosaico no superado | Móvil | `D008.dc.html` | `components/connect/HumanGateCard.tsx` | Diseñado |
 | 009 | Acceso a la beta | Escritorio | `BetaAcceso.dc.html` | `components/beta/BetaGateView.tsx` | Diseñado |
 | 010 | Solicitud de beta enviada | Móvil | `D010.dc.html` | `components/beta/BetaRequestForm.tsx` | Diseñado |
-| 011 | Abierto en otra pestaña | Escritorio | `OtraPestana.dc.html` | `components/chat/OpenElsewhere.tsx` | Diseñado |
-| 012 | Dispositivo desconectado | Móvil | `Revocado.dc.html` | `components/chat/RevokedDeviceBanner.tsx` | Diseñado |
-| 013 | Mantenimiento | Escritorio | `Mantenimiento.dc.html` | `components/status/MaintenanceGate.tsx` | Diseñado |
+| 011 | Abierto en otra pestaña | Escritorio | `OtraPestana.dc.html` | `components/chat/OpenElsewhere.tsx` | Integrado |
+| 012 | Dispositivo desconectado | Móvil | `Revocado.dc.html` | `components/chat/RevokedDeviceBanner.tsx` | Integrado |
+| 013 | Mantenimiento | Escritorio | `Mantenimiento.dc.html` | `components/status/MaintenanceGate.tsx` | Integrado |
 | 014 | Recuperación: llave no encontrada | Móvil | `D014.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
 | 015 | Recuperación completada | Móvil | `D015.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
 | 016 | Avales: pedir un aval | Móvil | `D016.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
@@ -41,7 +41,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
 | 024 | Dispositivos enlazados | Móvil | `Dispositivos.dc.html` | `components/link/LinkedDevicesPanel.tsx` | Diseñado |
-| 025 | Mensajes sin conexión | Móvil | `Bandeja.dc.html` | `components/chat/SyncStatusStrip.tsx` | Diseñado |
+| 025 | Mensajes sin conexión | Móvil | `Bandeja.dc.html` | `components/chat/SyncStatusStrip.tsx` | Integrado |
 | 026 | Cambio de red de mensajes | Móvil | `Migracion.dc.html` | `lib/xmtp/backend.ts (pantalla nueva)` | Diseñado |
 | 027 | Nuevo dispositivo: escanear | Móvil | `EnlazarEscanear.dc.html` | `components/link/PhoneLinkScanner.tsx` | Diseñado |
 | 028 | Aprobar un dispositivo nuevo | Móvil | `EnlazarAprobar.dc.html` | `components/link/DeviceKeyApprover.tsx` | Diseñado |
@@ -356,7 +356,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 282 | Ayuda y reporte de problemas | Móvil | `Ayuda.dc.html` | nueva | Diseñado |
 | 283 | Estado del servicio en la web | Escritorio | `D283.dc.html` | `components/status/StatusBoard.tsx` | Diseñado |
 | 284 | Incidente: detalle | Móvil | `D284.dc.html` | `components/status/StatusBoard.tsx` | Diseñado |
-| 285 | Sin conexión en toda la app | Móvil | `D285.dc.html` | `components/chat/SyncStatusStrip.tsx` | Diseñado |
+| 285 | Sin conexión en toda la app | Móvil | `D285.dc.html` | `components/chat/SyncStatusStrip.tsx` | Integrado |
 | 286 | Error inesperado | Móvil | `D286.dc.html` | `app/error.tsx` + `app/global-error.tsx` | Integrado |
 | 287 | Aviso de actualización | Móvil | `D287.dc.html` | `components/chat/LedgerUpdatesTab.tsx` | Diseñado |
 | 288 | Artículo de ayuda | Móvil | `D288.dc.html` | nueva | Diseñado |
