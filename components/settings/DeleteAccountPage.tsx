@@ -1,6 +1,7 @@
 'use client';
 /** The public page /account/delete (design 020): how to delete an account, and the same sheet as Settings. */
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useT } from '@/lib/i18n/client';
 import { LEGAL_ENTITY } from '@/lib/constants/legalEntity';
 import { DeleteAccountSheet } from '@/components/settings/DeleteAccountSheet';
@@ -23,7 +24,7 @@ export const DeleteAccountPage: React.FC = () => {
             </p>
             <p className="text-[15px] text-[#5b606b] leading-relaxed mb-6">
               {tr("The Privacy Policy says what we delete and what we keep.")}{' '}
-              <a href="/docs/privacy" className="underline text-[#15171c]">{tr("Privacy Policy")}</a>
+              <Link href="/docs/privacy" className="underline text-[#15171c]">{tr("Privacy Policy")}</Link>
             </p>
             {open ? (
               <div className="lg-card rounded-3xl pt-6">
