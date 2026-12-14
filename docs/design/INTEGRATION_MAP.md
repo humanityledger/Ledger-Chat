@@ -16,7 +16,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
-| 001 | Bienvenida sin asistencia | Móvil | `Main.dc.html` | `components/onboarding/OnboardingFlow.tsx` | Diseñado |
+| 001 | Bienvenida sin asistencia | Móvil | `Main.dc.html` | `components/chat/LedgerChatOnboarding.tsx` (OnboardingFlow no se monta en ningún sitio) | Diseñado |
 | 002 | Recuperar la cuenta | Móvil | `Recuperar.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
 | 003 | Persona verificada sin pasaporte | Móvil | `Verificacion.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
 | 004 | Entrar en Ledger Chat | Escritorio | `Connect.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
@@ -29,7 +29,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 011 | Abierto en otra pestaña | Escritorio | `OtraPestana.dc.html` | `components/chat/OpenElsewhere.tsx` | Integrado |
 | 012 | Dispositivo desconectado | Móvil | `Revocado.dc.html` | `components/chat/RevokedDeviceBanner.tsx` | Integrado |
 | 013 | Mantenimiento | Escritorio | `Mantenimiento.dc.html` | `components/status/MaintenanceGate.tsx` | Integrado |
-| 014 | Recuperación: llave no encontrada | Móvil | `D014.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
+| 014 | Recuperación: llave no encontrada | Móvil | `D014.dc.html` | `components/connect/AddThisDevice.tsx` | Integrado |
 | 015 | Recuperación completada | Móvil | `D015.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
 | 016 | Avales: pedir un aval | Móvil | `D016.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
 | 017 | Avales: dar un aval | Móvil | `D017.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |

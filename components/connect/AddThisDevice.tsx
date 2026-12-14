@@ -15,7 +15,8 @@
  * the invite names the account and the computer confirms. The identity card comes along, sealed.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Fingerprint, KeyRound, Laptop, RotateCcw, Smartphone } from 'lucide-react';
+import { Fingerprint, HelpCircle, KeyRound, Laptop, RotateCcw, Smartphone, UserRound } from 'lucide-react';
+import { LdCard, LdNote, LdRow } from '@/components/ledger-ds';
 import { useT } from '@/lib/i18n/client';
 import { saveLocalIdentity } from '@/lib/personhood/identity-local';
 import type { DeviceKeyPair } from '@/lib/g8/deviceKey';
@@ -65,6 +66,7 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
 }) {
   const t = useT();
   const [phase, setPhase] = useState<Phase>({ k: 'intro' });
+  const [help, setHelp] = useState(false);
   const mods = useRef<Mods | null>(null);
   const pair = useRef<DeviceKeyPair | null>(null);
   const cred = useRef<{ rawId: ArrayBuffer; credentialId: string; prf: Uint8Array | null } | null>(null);
@@ -231,7 +233,24 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
 
   return (
     <div className={s.center}>
-      {phase.k === 'intro' ? (
+      {phase.k === 'intro' && !invite ? (
+        // Design 014 (14 Dec 2026): what happened in one line, then the three ways on from here.
+        <div data-testid="passkey-not-found" style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+          <span className={s.badge} aria-hidden="true"><KeyRound size={28} strokeWidth={1.9} /></span>
+          <h2 className={s.cardTitle}>{t('We could not find your passkey')}</h2>
+          <p className={s.muted}>{t('This device has no Ledger Chat passkey of your account. You may have created it on another device or in another Apple or Google account.')}</p>
+          <LdCard style={{ width: '100%', textAlign: 'left' }}>
+            {onRetry ? (
+              <LdRow leading={<UserRound size={18} aria-hidden="true" />} title={t('Try another Apple or Google account')} subtitle={t('Or a password manager')} onClick={busy ? undefined : onRetry} />
+            ) : null}
+            <LdRow leading={<Laptop size={18} aria-hidden="true" />} title={t('Sign in from another linked device')} subtitle={t('Create a passkey here with Face ID and confirm it there')} onClick={busy ? undefined : () => void create()} />
+            <LdRow leading={<HelpCircle size={18} aria-hidden="true" />} title={t('What to do if you have none')} onClick={() => setHelp((v) => !v)} />
+          </LdCard>
+          {help ? (
+            <LdNote icon="alert">{t('Your account opens only with one of its passkeys or from a device where it is open. There is no password we could reset.')}</LdNote>
+          ) : null}
+        </div>
+      ) : phase.k === 'intro' ? (
         <>
           <span className={s.badge} aria-hidden="true">{invite ? <Smartphone size={28} strokeWidth={1.9} /> : <KeyRound size={28} strokeWidth={1.9} />}</span>
           <h2 className={s.cardTitle}>{invite ? t('Open your account on this phone') : t('Your passkey is on another device')}</h2>

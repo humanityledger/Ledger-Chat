@@ -6361,5 +6361,13 @@
  "Filtered": "已过滤",
  "With the privacy shield on, first messages from people you don't know wait here. They don't ring or notify you until you accept.": "开启隐私护盾后，陌生人的第一条消息会在这里等待。在你接受之前，不会响铃或通知你。",
  "Nothing filtered": "没有被过滤的内容",
- "They leave Requests without being accepted, on all your devices. Nobody is told.": "它们会在你所有设备上移出请求，不会被接受。不会通知任何人。"
+ "They leave Requests without being accepted, on all your devices. Nobody is told.": "它们会在你所有设备上移出请求，不会被接受。不会通知任何人。",
+ "We could not find your passkey": "找不到你的通行密钥",
+ "This device has no Ledger Chat passkey of your account. You may have created it on another device or in another Apple or Google account.": "此设备上没有你 Ledger Chat 账户的通行密钥。你可能是在另一台设备或另一个 Apple 或 Google 账户中创建的。",
+ "Try another Apple or Google account": "尝试另一个 Apple 或 Google 账户",
+ "Or a password manager": "或密码管理器",
+ "Sign in from another linked device": "从另一台已关联设备登录",
+ "Create a passkey here with Face ID and confirm it there": "在这里用面容 ID 创建通行密钥，然后在那台设备上确认",
+ "What to do if you have none": "如果都没有怎么办",
+ "Your account opens only with one of its passkeys or from a device where it is open. There is no password we could reset.": "你的账户只能用它的某个通行密钥打开，或在已登录的设备上打开。没有可以让我们重置的密码。"
 }

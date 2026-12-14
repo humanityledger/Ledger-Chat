@@ -6361,5 +6361,13 @@
  "Filtered": "Gefiltert",
  "With the privacy shield on, first messages from people you don't know wait here. They don't ring or notify you until you accept.": "Mit aktivem Privatsphäre-Schild warten erste Nachrichten von Unbekannten hier. Sie klingeln und benachrichtigen nicht, bis du annimmst.",
  "Nothing filtered": "Nichts gefiltert",
- "They leave Requests without being accepted, on all your devices. Nobody is told.": "Sie verschwinden ohne Annahme aus den Anfragen, auf all deinen Geräten. Niemand wird benachrichtigt."
+ "They leave Requests without being accepted, on all your devices. Nobody is told.": "Sie verschwinden ohne Annahme aus den Anfragen, auf all deinen Geräten. Niemand wird benachrichtigt.",
+ "We could not find your passkey": "Wir haben deinen Passkey nicht gefunden",
+ "This device has no Ledger Chat passkey of your account. You may have created it on another device or in another Apple or Google account.": "Dieses Gerät hat keinen Passkey deines Ledger-Chat-Kontos. Vielleicht hast du ihn auf einem anderen Gerät oder in einem anderen Apple- oder Google-Konto erstellt.",
+ "Try another Apple or Google account": "Anderes Apple- oder Google-Konto versuchen",
+ "Or a password manager": "Oder einen Passwortmanager",
+ "Sign in from another linked device": "Über ein anderes verknüpftes Gerät anmelden",
+ "Create a passkey here with Face ID and confirm it there": "Erstelle hier einen Passkey mit Face ID und bestätige ihn dort",
+ "What to do if you have none": "Was tun, wenn du keines hast",
+ "Your account opens only with one of its passkeys or from a device where it is open. There is no password we could reset.": "Dein Konto öffnet sich nur mit einem seiner Passkeys oder von einem Gerät, auf dem es offen ist. Es gibt kein Passwort, das wir zurücksetzen könnten."
 }
