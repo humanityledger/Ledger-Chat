@@ -6169,5 +6169,7 @@
  "Soft": "Мягкие",
  "Vivid": "Яркие",
  "Scenes": "Сцены",
- "Warm": "Тёплые"
+ "Warm": "Тёплые",
+ "{count} contact": "{count} контакт",
+ "{count} contacts": "Контактов: {count}"
 }

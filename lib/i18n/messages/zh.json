@@ -6169,5 +6169,7 @@
  "Soft": "柔和",
  "Vivid": "鲜艳",
  "Scenes": "场景",
- "Warm": "暖色"
+ "Warm": "暖色",
+ "{count} contact": "{count} 位联系人",
+ "{count} contacts": "{count} 位联系人"
 }

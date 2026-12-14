@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { PeerAvatar, SectionLabel, EmptyState, PrimaryButton, SecondaryButton, IconButton, Sheet, shortAddr } from './ui/kit';
 import { loadStatusMedia, parseStatusMedia, STATUS_VIDEO_MAX_SECONDS, StatusMediaError, uploadStatusMedia } from '@/lib/chat/status-media';
-import { useT } from '@/lib/i18n/client';
+import { t, useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { prefetchVerifiedNames, useVerifiedNamesVersion, verifiedNameOf } from '@/lib/personhood/verified-names';
 import { StoryViewer } from './status/StoryViewer';
@@ -83,9 +83,10 @@ const MAX = 700;
 
 const ago = (ts: string | number) => {
   const diff = Date.now() - new Date(ts).getTime();
-  if (diff < 60_000) return 'Just now';
-  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)} min ago`;
-  return `${Math.floor(diff / 3_600_000)} h ago`;
+  // Translated (lib/i18n/messages): it was always English.
+  if (diff < 60_000) return t('Just now');
+  if (diff < 3_600_000) return t('{n} min ago', { n: Math.floor(diff / 60_000) });
+  return t('{n} h ago', { n: Math.floor(diff / 3_600_000) });
 };
 
 export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, myName, contacts, onOpenChat, sendViewReceipts = true }) => {
@@ -241,7 +242,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
                 <span className="flex-1 min-w-0">
                   <StatusBody story={s} compact />
                   <span className="block text-[12.5px] text-[#5b606b] mt-0.5">
-                    {ago(s.createdAt)} · {s.audienceSize ? `${s.audienceSize} ${s.audienceSize === 1 ? 'contact' : 'contacts'}` : t("All my contacts")}
+                    {ago(s.createdAt)} · {s.audienceSize ? t(s.audienceSize === 1 ? '{count} contact' : '{count} contacts', { count: s.audienceSize }) : t("All my contacts")}
                     {typeof s.viewCount === 'number' && (
                       <button type="button" onClick={() => setViewingMine(true)} className="ml-1 font-medium text-[#3d424b] underline-offset-2 hover:underline">
                         · {t("{n} views", { n: s.viewCount })}

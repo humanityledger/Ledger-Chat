@@ -6169,5 +6169,7 @@
  "Soft": "Suaves",
  "Vivid": "Vivos",
  "Scenes": "Escenas",
- "Warm": "Cálidos"
+ "Warm": "Cálidos",
+ "{count} contact": "{count} contacto",
+ "{count} contacts": "{count} contactos"
 }
