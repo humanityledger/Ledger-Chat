@@ -6257,5 +6257,8 @@
  "Free space on the device, or remove downloaded files in Settings › Storage and data.": "Libera espacio en el dispositivo o borra archivos descargados en Ajustes › Almacenamiento y datos.",
  "Got it": "Entendido",
  "Block {name}?": "¿Bloquear a {name}?",
- "Their messages and calls will no longer reach you, on all your devices. They are not told. You can unblock them from the chat at any time.": "Sus mensajes y llamadas dejarán de llegarte, en todos tus dispositivos. No se le avisa. Puedes desbloquearlo desde el chat cuando quieras."
+ "Their messages and calls will no longer reach you, on all your devices. They are not told. You can unblock them from the chat at any time.": "Sus mensajes y llamadas dejarán de llegarte, en todos tus dispositivos. No se le avisa. Puedes desbloquearlo desde el chat cuando quieras.",
+ "Remove {name}?": "¿Expulsar a {name}?",
+ "They leave the community and can no longer read new posts once the encrypted channel is updated. What they already read stays with them.": "Sale de la comunidad y deja de poder leer publicaciones nuevas en cuanto se actualice el canal cifrado. Lo que ya leyó se queda con esa persona.",
+ "They leave the community and no longer see new posts. What they already read stays with them.": "Sale de la comunidad y deja de ver publicaciones nuevas. Lo que ya leyó se queda con esa persona."
 }

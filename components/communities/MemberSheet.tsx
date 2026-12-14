@@ -15,6 +15,7 @@ import { ROLE_LABEL, ROLE_RANK, assignableRoles, canActOn, roleOf, type Communit
 import { saveLocalContact } from '@/lib/wallet/localAddressBook';
 import { GoldTick, GoldTickFor } from '@/components/personhood/GoldTick';
 import { useVerifiedName } from '@/lib/personhood/verified-names';
+import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 
 export interface MemberRow { walletAddress: string; role?: string; joinedAt?: string | number; name?: string | null; /** Ledger Chat's verified flag (User.isZkVerified), from the members API. */ isZkVerified?: boolean }
 export interface CommunityPeople { communityId: string; ownerAddress?: string | null; members: MemberRow[] }
@@ -61,6 +62,8 @@ export function MemberSheet({ people, address, me, nameFor, onClose, onMessage, 
   const name = verifiedPerson.name || nameFor?.(a)?.trim() || row?.name?.trim() || short(a);
   const isMe = a === me.toLowerCase();
   const [busy, setBusy] = useState(false);
+  // Removing someone asks first, in the app's dialog (design 136; it was window.confirm).
+  const [askRemove, setAskRemove] = useState(false);
   const joined = row?.joinedAt ? new Date(row.joinedAt) : null;
 
   useEffect(() => {
@@ -89,6 +92,14 @@ export function MemberSheet({ people, address, me, nameFor, onClose, onMessage, 
   const btn = 'flex flex-col items-center justify-center gap-1 min-h-[64px] rounded-2xl bg-[#f2f3f5] hover:bg-[#e8eaee] text-[#15171c] text-[12.5px] font-medium transition-colors disabled:opacity-40';
   return (
     <BodyPortal>
+    <ConfirmDialog
+      open={askRemove}
+      title={t('Remove {name}?', { name })}
+      text={t('They leave the community and no longer see new posts. What they already read stays with them.')}
+      confirmLabel={t('Remove')}
+      onCancel={() => setAskRemove(false)}
+      onConfirm={() => { setAskRemove(false); void call('DELETE', { walletAddress: a }, t('Member removed')); }}
+    />
     <div className="lg-scrim fixed inset-0 z-[260000] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label={name} onClick={onClose}>
       <div className="w-full sm:max-w-[420px] max-h-[92dvh] overflow-y-auto lg-sheet rounded-t-[28px] sm:rounded-[28px] pb-[max(16px,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
         <div className="flex justify-between items-center px-3 pt-3">
@@ -130,7 +141,7 @@ export function MemberSheet({ people, address, me, nameFor, onClose, onMessage, 
               </div>
             )}
             {canActOn(myRole, role, 'removeMember') && (
-              <button type="button" disabled={busy} onClick={() => { if (window.confirm(t('Remove {name} from this community? They will not see new posts.', { name }))) void call('DELETE', { walletAddress: a }, t('Member removed')); }}
+              <button type="button" disabled={busy} onClick={() => setAskRemove(true)}
                 className="w-full min-h-[44px] rounded-xl text-[14px] font-semibold text-[#d93036] bg-[#fdecec] inline-flex items-center justify-center gap-2 disabled:opacity-60"><UserMinus size={17} />{t('Remove from community')}</button>
             )}
           </div>
