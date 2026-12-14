@@ -19,6 +19,8 @@
 
 **Actualización 14-dic, ola 9:** integradas 014, 050, 051, 182, 183, 187, 189, 190, 197 y 198. Quedan 53 integradas, 45 protegidas y 202 por integrar (193 diseñadas, 2 con base lista, 7 bloqueadas). El mapa (`INTEGRATION_MAP.md`) manda.
 
+**Actualización 14-dic, ola 26 (historias):** integradas 148, 149, 152 y 153. 157 sigue pendiente: su respuesta en línea depende de 151 (función nueva). Recuento según el mapa: 92 integradas sobre `main`.
+
 ## Errores que tenía el estado anterior
 
 1. **Historias (148–150, 152–156, 158) no son «función nueva».** Las historias existen: texto, foto o vídeo de hasta 30 s durante 24 h, con audiencia por contactos y lista de vistas (`components/chat/LedgerUpdatesTab.tsx`, `app/api/chat/stories`). Seis se pueden integrar ya; faltan de verdad responder (151, 158), archivar (154) y silenciar (156).
@@ -244,12 +246,12 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | N.º | Pantalla | Qué es | Qué falta exactamente |
 |---|---|---|---|
 | 147 | Ver una historia | Solo diseño | `StoryViewer`. |
-| 148 | Crear una historia | Solo diseño | Las historias existen: texto, foto o vídeo de 30 s, 24 h (`LedgerUpdatesTab`, `app/api/chat/stories`). El mapa decía «nueva». |
-| 149 | Quién ve tu historia | Solo diseño | Audiencia por contactos (`normalizeAudience` en la API). |
+| 148 | Crear una historia | **Integrado** (ola 26) | Compositor con la estructura del tablero: «Nueva historia», el texto y su contador con tokens ld, quién la verá como una fila que abre 149 y una sola acción principal «Publicar 24 horas». `test/unit/chat/story-boards-148-153.test.ts`. |
+| 149 | Quién ve tu historia | **Integrado** (ola 26) | Paso propio dentro de la hoja (Hecho o Escape vuelven): mis contactos o una lista que eliges, con búsqueda; es lo que acepta `normalizeAudience`. Omitido (no existe en la API): «Mis contactos, salvo…», «Permitir respuestas» y avisar de capturas. |
 | 150 | Vistas de tu historia | Solo diseño | Vistas (`/api/chat/stories/[id]/views`). Texto corregido: no se ha encontrado relación con las confirmaciones de lectura. |
 | 151 | Respuesta a una historia | Función nueva | No existe responder a una historia. |
-| 152 | Crear una historia con foto | Solo diseño | Historia con foto (`app/api/chat/stories/media`). Texto corregido: no se ha encontrado borrado de metadatos; la foto se guarda cifrada en reposo. |
-| 153 | Historia caducada | Solo diseño | Caducidad a las 24 h. |
+| 152 | Crear una historia con foto | **Integrado** (ola 26) | Vista previa en una ld-card y nota: la foto (o el vídeo) se guarda en nuestro servidor, cifrada en reposo, y deja de estar disponible a las 24 horas (`TTL_MS` de `app/api/chat/stories/media`; después responde 404). No se promete borrado de metadatos. |
+| 153 | Historia caducada | **Integrado** (ola 26) | `StoryViewer` con `isExpired` (`lib/chat/story-expiry.ts`): pasadas las 24 h no carga el medio (respondería 404) y muestra «Esta historia ya no está», por qué y Cerrar; sin responder ni vistas. «Volver al chat» del tablero es Cerrar: el visor se abre desde Historias. |
 | 154 | Historias archivadas | Función nueva | No existe archivo de historias. |
 | 155 | Lista de quién puede ver | Solo diseño | Lista de quién puede ver = audiencia de la API. |
 | 156 | Silenciar las historias de alguien | Función nueva | No existe silenciar las historias de alguien. |
