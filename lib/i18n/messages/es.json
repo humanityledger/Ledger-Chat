@@ -6501,5 +6501,9 @@
  "This name is reserved.": "Este nombre está reservado.",
  "This username is taken. Choose another one.": "Este nombre de usuario está ocupado. Elige otro.",
  "Verify with ZKPassport to choose a username.": "Verifícate con ZKPassport para elegir un nombre de usuario.",
- "Too many changes. Try again in an hour.": "Demasiados cambios. Vuelve a intentarlo dentro de una hora."
+ "Too many changes. Try again in an hour.": "Demasiados cambios. Vuelve a intentarlo dentro de una hora.",
+ "The default theme of Ledger Chat.": "El tema por defecto de Ledger Chat.",
+ "Optional. It changes only how you see Ledger Chat.": "Opcional. Solo cambia cómo ves tú Ledger Chat.",
+ "Dark themes keep the same minimum contrast as the light ones: 4.5:1 for text.": "Los temas oscuros mantienen el mismo contraste mínimo que los claros: 4,5:1 para el texto.",
+ "On a computer you can also enlarge the whole window with Ctrl + and Ctrl − (⌘ + and ⌘ − on a Mac).": "En el ordenador también puedes ampliar toda la ventana con Ctrl + y Ctrl − (⌘ + y ⌘ − en un Mac)."
 }
