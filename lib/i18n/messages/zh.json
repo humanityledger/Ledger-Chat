@@ -6198,5 +6198,9 @@
  "No saved message matches.": "没有匹配的已保存消息。",
  "Saved messages stay on your devices. They travel between them end to end encrypted, never through a server that can read them.": "已保存的消息只留在你的设备上。它们在设备之间端到端加密传输，从不经过能读取它们的服务器。",
  "Go to the message": "跳转到消息",
- "Remove from saved": "从已保存中移除"
+ "Remove from saved": "从已保存中移除",
+ "Kind of result": "结果类型",
+ "Nothing found for “{query}”.": "没有找到“{query}”。",
+ "Them": "对方",
+ "The search runs on this device. Nothing you type here leaves it.": "搜索在此设备上进行。你在这里输入的内容不会离开设备。"
 }

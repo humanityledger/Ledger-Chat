@@ -6198,5 +6198,9 @@
  "No saved message matches.": "Ningún mensaje guardado coincide.",
  "Saved messages stay on your devices. They travel between them end to end encrypted, never through a server that can read them.": "Los guardados se quedan en tus dispositivos. Viajan entre ellos cifrados de extremo a extremo, nunca por un servidor que pueda leerlos.",
  "Go to the message": "Ir al mensaje",
- "Remove from saved": "Quitar de guardados"
+ "Remove from saved": "Quitar de guardados",
+ "Kind of result": "Tipo de resultado",
+ "Nothing found for “{query}”.": "No hay nada con «{query}».",
+ "Them": "La otra persona",
+ "The search runs on this device. Nothing you type here leaves it.": "La búsqueda se hace en este dispositivo. Nada de lo que escribes aquí sale de él."
 }

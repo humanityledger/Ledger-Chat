@@ -6198,5 +6198,9 @@
  "No saved message matches.": "Ничего не найдено среди сохранённых.",
  "Saved messages stay on your devices. They travel between them end to end encrypted, never through a server that can read them.": "Сохранённые сообщения остаются на ваших устройствах. Между ними они передаются со сквозным шифрованием, никогда через сервер, который мог бы их прочитать.",
  "Go to the message": "Перейти к сообщению",
- "Remove from saved": "Убрать из сохранённых"
+ "Remove from saved": "Убрать из сохранённых",
+ "Kind of result": "Тип результата",
+ "Nothing found for “{query}”.": "По запросу «{query}» ничего не найдено.",
+ "Them": "Собеседник",
+ "The search runs on this device. Nothing you type here leaves it.": "Поиск выполняется на этом устройстве. Ничего из того, что вы вводите, не покидает его."
 }
