@@ -25,6 +25,9 @@ const PaymentsHarness = E2E ? dynamic(() => import('@/components/chat/e2e/Paymen
 const R8Harness = E2E ? dynamic(() => import('@/components/chat/e2e/R8Harness'), { ssr: false }) : null;
 // /chat?e2e=oxide: a payment of zero through Oxide with a live enclave (scripts/ui/oxide-browser.mjs).
 const OxideHarness = E2E ? dynamic(() => import('@/components/chat/e2e/OxideHarness'), { ssr: false }) : null;
+// /chat?e2e=chatlist and /chat?e2e=conversation: the Chats list and a conversation from fixtures, for
+// the design pass and its screenshots (scripts/ui/screenshots.mjs).
+const ChatListHarness = E2E ? dynamic(() => import('@/components/chat/e2e/ChatListHarness'), { ssr: false }) : null;
 // Decided during render, not in an effect: TuringShieldGate's effect would run first and send a
 // visitor without a session to /connect before an effect here could switch.
 const harnessName = () => (E2E && typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('e2e') : null);
@@ -60,6 +63,7 @@ export function ChatSurface({ visible, onRequestVisible }: { visible: boolean; o
   if (PaymentsHarness && harnessName() === 'payments') return <PaymentsHarness />;
   if (R8Harness && harnessName() === 'r8') return <R8Harness />;
   if (OxideHarness && harnessName() === 'oxide') return <OxideHarness />;
+  if (ChatListHarness && (harnessName() === 'chatlist' || harnessName() === 'conversation')) return <ChatListHarness view={harnessName() as 'chatlist' | 'conversation'} />;
   return (
     <TuringShieldGate>
       {/* Only the chat on screen follows the keyboard; hidden, it must not resize other pages. */}

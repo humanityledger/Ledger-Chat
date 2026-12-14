@@ -28,7 +28,9 @@ describe('gold tick everywhere', () => {
     for (const [file, re] of Object.entries(withTick)) expect(code(file), file).toMatch(re);
     const chat = code('components/terminal/LedgerChatV2.tsx');
     expect(chat).toContain("nameFor={(addr) => verifiedNameOf(addr) || resolveContactName(address || '', addr) || undefined}");
-    expect(chat).toContain("{typeof verifiedNameOf(effectiveAddress) === 'string' ? <GoldTick size={15} /> : null}");
+    // Your own name on phones: ChatListMobileBar draws the tick from the value LedgerChatV2 passes.
+    expect(chat).toContain("verified={typeof verifiedNameOf(effectiveAddress) === 'string'}");
+    expect(code('components/chat/list/ChatListHeader.tsx')).toContain('{p.verified ? <GoldTick size={15} /> : null}');
     expect(chat).toContain("{typeof verifiedNameOf(contact.peerAddress) === 'string' ? <GoldTick size={15} /> : null}");
   });
 

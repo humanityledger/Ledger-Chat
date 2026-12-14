@@ -57,7 +57,9 @@ describe('message entrance', () => {
 describe('presence and ticks without layout shift', () => {
   it('typing… lives in the fixed-height header line, not as a bubble under the list', () => {
     expect(chat).not.toMatch(/<TypingIndicator/);
-    expect(chat).toMatch(/<PresenceLine\s+typing=/);
+    // The header is components/chat/conversation/ConversationHeader.tsx since the harness (14 Dec 2026).
+    expect(read('components/chat/conversation/ConversationHeader.tsx')).toMatch(/<PresenceLine typing=\{p\.typing\}/);
+    expect(chat).toMatch(/<ConversationHeader[\s\S]{0,600}typing=\{peerStatus\.isTyping/);
     expect(read('components/chat/PresenceLine.tsx')).toMatch(/h-\[18px\]/);
   });
 

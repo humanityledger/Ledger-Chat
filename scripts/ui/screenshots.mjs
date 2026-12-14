@@ -137,6 +137,50 @@ for (const [vpName, viewport] of VIEWPORTS) {
   }
   await ctx.close();
 }
+// The chat list and a conversation from fixtures (components/chat/e2e/ChatListHarness.tsx), for the
+// design pass of 040–103. Served only by builds with NEXT_PUBLIC_E2E_HARNESS=1 (ui-shots.yml sets it);
+// elsewhere /chat?e2e=… is the normal chat and these shots show the sign-in.
+const HARNESS = [
+  ['harness-chatlist', '/chat?e2e=chatlist'],
+  ['harness-chatlist-empty', '/chat?e2e=chatlist&state=empty'],
+  ['harness-conversation', '/chat?e2e=conversation'],
+];
+const HARNESS_VIEWPORTS = [
+  ['390x844', { width: 390, height: 844 }],
+  ['412x915', { width: 412, height: 915 }],
+  ['1440x900', { width: 1440, height: 900 }],
+];
+for (const scheme of ['light', 'dark']) {
+  for (const [vpName, viewport] of HARNESS_VIEWPORTS) {
+    const ctx = await browser.newContext({ viewport, deviceScaleFactor: vpName === '1440x900' ? 1 : 2, colorScheme: scheme, reducedMotion: 'reduce' });
+    for (const [name, url] of HARNESS) {
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
+      try {
+        await page.goto(base + url, { waitUntil: 'networkidle', timeout: 60000 });
+        await page.waitForSelector('[data-harness-ready]', { timeout: 15000 }).catch(() => errors.push('harness not mounted'));
+        await page.waitForTimeout(800);
+        await page.screenshot({ path: path.join(out, `${name}-${vpName}-${scheme}.png`) });
+        // The Unread filter on the list (one state of 042).
+        if (name === 'harness-chatlist') {
+          const unread = page.getByRole('button', { name: /^Unread$/ });
+          if (await unread.count()) {
+            await unread.first().click();
+            await page.waitForTimeout(300);
+            await page.screenshot({ path: path.join(out, `${name}-unread-${vpName}-${scheme}.png`) });
+          }
+        }
+      } catch (e) {
+        errors.push('goto: ' + String(e.message).slice(0, 160));
+      }
+      report.push({ page: name, viewport: `${vpName}-${scheme}`, finalUrl: page.url(), errors });
+      await page.close();
+    }
+    await ctx.close();
+  }
+}
+
 // The same surfaces in each language (hl_locale cookie, lib/i18n/locales.ts), above the fold.
 const host = new URL(base).hostname;
 for (const locale of ['es', 'ru', 'de', 'zh']) {
