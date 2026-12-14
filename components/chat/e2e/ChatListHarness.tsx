@@ -11,6 +11,8 @@
  *   /chat?e2e=chatlist&state=empty     no conversation yet
  *   /chat?e2e=chatlist&state=loading   the message client is still opening
  *   /chat?e2e=conversation             a conversation with every message kind
+ *   /chat?e2e=conversation&sheet=<n>   with a sheet open over it (ChatSheetsHarness: burn, safety,
+ *                                      saved, schedule, search, notes, contact)
  * scripts/ui/screenshots.mjs captures them at 390×844, 412×915 and 1440×900, light and dark.
  */
 import React, { useMemo, useState } from 'react';
@@ -25,6 +27,7 @@ import { ChatListRow, formatRowTime } from '@/components/chat/list/ChatListRow';
 import { ChatListFilterEmpty, ChatListFilters, ChatListInboxEmpty, ChatListLoading, ChatListSection, type ChatFilter } from '@/components/chat/list/ChatListChrome';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
 import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
+import { ChatSheetsHarness, isHarnessSheet } from './ChatSheetsHarness';
 import { FIXTURE_CHATS, FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME, type FixtureChat } from './chatFixtures';
 
 const param = (k: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null);
@@ -113,6 +116,7 @@ const THEME = findChatTheme(DEFAULT_CHAT_THEME_ID);
 
 function Conversation() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const sheet = param('sheet');
   return (
     <div className="relative flex flex-col flex-1 min-h-0 min-w-0" data-harness="conversation">
       <ConversationHeader
@@ -166,6 +170,7 @@ function Conversation() {
         })}
       </div>
       </div>
+      {isHarnessSheet(sheet) && <ChatSheetsHarness sheet={sheet} />}
     </div>
   );
 }
