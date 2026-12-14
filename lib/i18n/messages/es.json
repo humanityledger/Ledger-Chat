@@ -6501,5 +6501,13 @@
  "This name is reserved.": "Este nombre está reservado.",
  "This username is taken. Choose another one.": "Este nombre de usuario está ocupado. Elige otro.",
  "Verify with ZKPassport to choose a username.": "Verifícate con ZKPassport para elegir un nombre de usuario.",
- "Too many changes. Try again in an hour.": "Demasiados cambios. Vuelve a intentarlo dentro de una hora."
+ "Too many changes. Try again in an hour.": "Demasiados cambios. Vuelve a intentarlo dentro de una hora.",
+ "New story": "Nueva historia",
+ "Post for 24 hours": "Publicar 24 horas",
+ "Who sees your story": "Quién ve tu historia",
+ "The photo is stored on our server, encrypted at rest, and stops being available after 24 hours.": "La foto se guarda en nuestro servidor, cifrada en reposo, y deja de estar disponible a las 24 horas.",
+ "The video is stored on our server, encrypted at rest, and stops being available after 24 hours.": "El vídeo se guarda en nuestro servidor, cifrado en reposo, y deja de estar disponible a las 24 horas.",
+ "This story is no longer here": "Esta historia ya no está",
+ "Stories last 24 hours. You can share a new one at any time.": "Las historias duran 24 horas. Puedes compartir otra cuando quieras.",
+ "Stories last 24 hours. {name} can share a new one at any time.": "Las historias duran 24 horas. {name} puede compartir otra cuando quiera."
 }

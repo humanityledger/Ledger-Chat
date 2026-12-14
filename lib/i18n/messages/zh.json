@@ -6501,5 +6501,13 @@
  "This name is reserved.": "此名称已被保留。",
  "This username is taken. Choose another one.": "此用户名已被占用。请另选一个。",
  "Verify with ZKPassport to choose a username.": "请先用 ZKPassport 验证，才能选择用户名。",
- "Too many changes. Try again in an hour.": "更改次数过多。请一小时后再试。"
+ "Too many changes. Try again in an hour.": "更改次数过多。请一小时后再试。",
+ "New story": "新动态",
+ "Post for 24 hours": "发布 24 小时",
+ "Who sees your story": "谁能看到你的动态",
+ "The photo is stored on our server, encrypted at rest, and stops being available after 24 hours.": "照片以静态加密方式存储在我们的服务器上，24 小时后不再可用。",
+ "The video is stored on our server, encrypted at rest, and stops being available after 24 hours.": "视频以静态加密方式存储在我们的服务器上，24 小时后不再可用。",
+ "This story is no longer here": "这条动态已不在",
+ "Stories last 24 hours. You can share a new one at any time.": "动态保留 24 小时。你可以随时发布新的动态。",
+ "Stories last 24 hours. {name} can share a new one at any time.": "动态保留 24 小时。{name} 可以随时发布新的动态。"
 }
