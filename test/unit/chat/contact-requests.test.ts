@@ -29,11 +29,16 @@ describe('Contact Requests shows everyone who asked to talk to you', () => {
     expect(route).toContain("prefix: 'rl:contact-req'");
   });
 
-  it('Contact Requests and New Group share the /connect sheet style', () => {
+  // 14 Dec 2026: the shared sheet follows the design standard (designs 182, 186: Inter titles at
+  // 17/22, rows as cards) in the app's liquid glass (crystal sheet, static glass rows).
+  it('Contact Requests and New Group share one sheet style: the design standard in liquid glass', () => {
     expect(panel).toMatch(/import s from '\.\/sheets\/HumanSheet\.module\.css';/);
     const group = read('components/chat/CreateGroupModal.tsx');
     expect(group).toMatch(/import hs from '\.\/sheets\/HumanSheet\.module\.css';/);
     expect(group).not.toMatch(/lg-recessed/);
-    expect(read('components/chat/sheets/HumanSheet.module.css')).toMatch(/font-family: var\(--hl-font-display/);
+    const css = read('components/chat/sheets/HumanSheet.module.css');
+    expect(css).not.toMatch(/font-family: var\(--hl-font-display/);
+    expect(css).toMatch(/\.title \{[^}]*font-size: 17px;[^}]*font-weight: 600;/);
+    expect(css).toMatch(/\.sheet \{[^}]*backdrop-filter: var\(--lg-blur-sheet/);
   });
 });

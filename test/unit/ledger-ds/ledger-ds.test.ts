@@ -94,11 +94,14 @@ describe('components', () => {
 });
 
 describe('the plan', () => {
-  it('maps every drawn design to a component or says it is new, and claims nothing as integrated yet', () => {
+  // 14 Dec 2026: the first screens are integrated; the wallet and the ID card are Protected (they
+  // keep their own design), and designs that contradict a recorded decision are Blocked by decision.
+  it('maps every design to a component, with one of the known statuses, and the wallet protected', () => {
     const map = readFileSync('docs/design/INTEGRATION_MAP.md', 'utf8');
     const rows = map.split('\n').filter((l) => /^\| \d{3} \|/.test(l));
-    expect(rows.length).toBeGreaterThanOrEqual(109);
-    for (const r of rows) expect(r).toMatch(/\| (Diseñado|Base lista|Integrado) \|$/);
-    expect(rows.some((r) => r.endsWith('| Integrado |'))).toBe(false);
+    expect(rows.length).toBe(300);
+    for (const r of rows) expect(r).toMatch(/\| (Diseñado|Base lista|Integrado|Protegido|Bloqueado por decisión) \|$/);
+    for (const r of rows.filter((l) => /^\| 2(3[6-9]|[4-7]\d|80) \|/.test(l))) expect(r).toMatch(/\| Protegido \|$/);
+    for (const n of ['005', '006', '104', '105', '159', '181']) expect(rows.find((r) => r.startsWith(`| ${n} |`))).toMatch(/\| Bloqueado por decisión \|$/);
   });
 });

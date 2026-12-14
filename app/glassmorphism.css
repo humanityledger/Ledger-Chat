@@ -399,3 +399,89 @@ html[data-hl-device="phone"] [data-hl-list-col] .overflow-y-auto .overflow-y-aut
   .lg-orb, .lg-pill, .lg-tile, .lg-swipe-gem, .lg-smoke { transition: none; }
   .lg-orb:active, .lg-pill:active, .lg-tile:active, .lg-swipe-gem:active, .lg-smoke:active { scale: none; }
 }
+
+/* ── Liquid glass for the design standard (14 Dec 2026, Stefan: keep the liquid glass) ──────────────
+   The 300 designs give each screen its structure (docs/design/INTEGRATION_MAP.md); this section gives
+   their ld-* pieces (app/ledger-ds.css, components/ledger-ds) the app's glass materials, so every
+   integrated screen is liquid glass without a second set of classes. Loaded after ledger-ds.css, so
+   these win at equal specificity. Text colours stay the ld tokens (contrast checked in
+   test/unit/chat/glassmorphism-contrast.test.ts on the same materials). */
+.ld-glass-canvas,
+.ld-page {
+  background-color: var(--lg-canvas);
+  background-image:
+    radial-gradient(60% 45% at 12% 0%, rgba(236, 241, 250, 0.55), transparent 70%),
+    radial-gradient(55% 40% at 100% 18%, rgba(250, 244, 236, 0.45), transparent 72%),
+    radial-gradient(70% 50% at 50% 100%, rgba(240, 243, 248, 0.6), transparent 70%);
+  background-attachment: local;
+}
+/* Material 1, frost: headers and bottom bars float over what scrolls under them. */
+.ld-header,
+.ld-bar {
+  background-color: var(--lg-surface-1);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0) 70%);
+  -webkit-backdrop-filter: var(--lg-blur-bar);
+  backdrop-filter: var(--lg-blur-bar);
+  border-bottom-color: transparent;
+  box-shadow: inset 0 -0.5px 0 rgba(16, 24, 40, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.ld-bar { border-top-color: transparent; box-shadow: inset 0 0.5px 0 rgba(16, 24, 40, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+/* Static glass: cards and the rows inside them (no backdrop-filter, any count). */
+.ld-card {
+  border-color: transparent;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(250, 251, 253, 0.9));
+  box-shadow: var(--lg-bevel), var(--lg-hair), 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 18px -10px rgba(16, 24, 40, 0.10);
+}
+.ld-row { border-top-color: rgba(16, 24, 40, 0.06); }
+.ld-row__icon {
+  background: linear-gradient(160deg, #ffffff 0%, #f1f3f7 100%);
+  box-shadow: var(--lg-bevel), 0 0 0 0.5px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+.ld-note { background: var(--lg-recessed); box-shadow: inset 0 1px 2px rgba(16, 24, 40, 0.05), inset 0 0 0 0.5px rgba(16, 24, 40, 0.05); }
+/* Material 4, crystal sheet, over the frosted scrim. */
+.ld-sheet {
+  background-color: var(--lg-sheet);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.06) 40%, rgba(255, 255, 255, 0) 68%, rgba(255, 255, 255, 0.12) 100%);
+  -webkit-backdrop-filter: var(--lg-blur-sheet);
+  backdrop-filter: var(--lg-blur-sheet);
+  box-shadow: var(--lg-caustic), var(--lg-shine-border), var(--lg-float-lg);
+}
+.ld-scrim {
+  background: rgba(244, 246, 250, 0.42);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+}
+/* Material 5, obsidian ink, for the one primary action; the pearl recess for what is off. */
+.ld-btn--primary { background: var(--lg-ink-glass); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 14px -4px rgba(16, 24, 40, 0.35); }
+.ld-btn--secondary {
+  border-color: transparent;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(250, 251, 253, 0.9));
+  box-shadow: var(--lg-bevel), 0 0 0 0.5px rgba(16, 24, 40, 0.12), 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+.ld-switch { background: var(--lg-recessed); box-shadow: inset 0 1px 2px rgba(16, 24, 40, 0.10), inset 0 0 0 0.5px rgba(16, 24, 40, 0.08); }
+.ld-switch[aria-checked="true"] { background: var(--lg-ink-glass); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+.ld-switch__knob { box-shadow: 0 2px 6px rgba(16, 24, 40, 0.22), inset 0 1px 0 #ffffff; }
+.ld-segmented { background: var(--lg-recessed); box-shadow: inset 0 1px 2px rgba(16, 24, 40, 0.06); }
+.ld-segmented__item[aria-selected="true"] { background: linear-gradient(180deg, #ffffff, #f8f9fb); box-shadow: var(--lg-bevel), var(--lg-hair), 0 1px 3px rgba(16, 24, 40, 0.08); }
+.ld-icon-btn { transition: background-color 160ms ease, scale 160ms var(--lg-spring); }
+.ld-icon-btn:hover { background: rgba(16, 24, 40, 0.04); }
+.ld-icon-btn:active { scale: 0.94; }
+.ld-toast { background: var(--lg-ink-glass); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), var(--lg-float); }
+@supports (-webkit-touch-callout: none) {
+  .ld-header, .ld-bar { -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+  .ld-sheet { -webkit-backdrop-filter: blur(24px) saturate(185%); backdrop-filter: blur(24px) saturate(185%); }
+  .ld-scrim { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ld-header, .ld-bar, .ld-sheet { background: #fbfbfa; }
+  .ld-scrim { background: rgba(20, 22, 28, 0.32); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ld-header, .ld-bar, .ld-sheet, .ld-scrim, .ld-toast { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .ld-header, .ld-bar, .ld-sheet { background: #fbfbfa; }
+  .ld-scrim { background: rgba(20, 22, 28, 0.38); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ld-icon-btn { transition: none; }
+  .ld-icon-btn:active { scale: none; }
+}
