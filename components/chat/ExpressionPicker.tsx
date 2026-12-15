@@ -19,7 +19,8 @@ import dynamic from 'next/dynamic';
 import { Loader2, Search } from 'lucide-react';
 // Types only: importing the enums would pull the whole picker (and its emoji data) into the chat
 // bundle; it is loaded with next/dynamic when the picker opens.
-import type { EmojiClickData, EmojiStyle, PickerProps, Theme } from 'emoji-picker-react';
+import type { EmojiClickData, EmojiStyle, Theme } from 'emoji-picker-react';
+import type { PickerProps } from 'emoji-picker-react';
 
 type EmojiCategories = NonNullable<PickerProps['categories']>;
 /** emoji-picker-react's categories, in its own order, with names the reader's language can carry. */
