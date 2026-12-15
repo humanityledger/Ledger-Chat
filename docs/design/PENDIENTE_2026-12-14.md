@@ -179,8 +179,8 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 064 | Menú de un mensaje | Solo diseño | `ContextMenu`. Dato resuelto: se edita durante 24 h (`EDIT_WINDOW_MS`). |
 | 065 | Emoji, stickers y reacciones | Solo diseño | `ExpressionPicker`. Texto corregido: la búsqueda de GIF pasa por nuestro servidor (Tenor si hay clave, si no una lista fija). |
 | 066 | Nota de voz | Solo diseño | `CustomAudioPlayer` + grabación. |
-| 067 | Visor de fotos y vídeos | Solo diseño | Visor dentro de `RemoteAttachmentBubble` y `MessageBubble`. |
-| 075 | Notas privadas | Solo diseño | `PrivateNotesView`. Texto corregido: se sincroniza cifrado con tus otros dispositivos. |
+| 067 | Visor de fotos y vídeos | **Integrado** (ola 38) | `MediaViewer`: quién la envió, el grupo y la hora en la cabecera; Responder y Guardar abajo, con icono y palabra; Escape la cierra. Fuera del tablero: «3 de 14» (no hay galería del chat), Reenviar (hoy reenvía solo el texto «Foto», no la foto), Borrar y Más opciones (siguen en el menú del mensaje) y el pie de foto (no existe). |
+| 075 | Notas privadas | **Integrado** (ola 38) | `PrivateNotesView` con la estructura del tablero (nota de privacidad, notas en tarjetas con la fecha arriba, acciones siempre visibles). La app decía lo contrario que el tablero corregido: «nunca se envían a ningún sitio»; ahora dice que llegan cifradas a tus otros dispositivos. Vaciar decía «en este dispositivo» y se vacían todos los tuyos (`notes_clear`). Subtítulo del tablero corregido: «Solo tú» en vez de «Solo en este dispositivo». |
 | 077 | Mensaje editado y borrado | **Integrado** (ola 8) | El mensaje borrado para todos deja una línea como en el tablero («Sara borró este mensaje», «Borraste este mensaje»; «Este mensaje se borró» si no se conoce el nombre) en el historial, en la consulta periódica y en directo; sin texto, archivos ni reacciones, y no se puede editar. |
 | 081 | Hilo de respuestas | Función nueva | No existen hilos de respuestas. |
 | 083 | El contacto cambió de dispositivo | Función nueva | No hay aviso de cambio de números de seguridad cuando el contacto cambia de dispositivo. |

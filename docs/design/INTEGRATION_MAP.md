@@ -111,7 +111,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 064 | Menú de un mensaje | Móvil | `MenuMensaje.dc.html` | `components/chat/ui/ContextMenu.tsx` | Diseñado |
 | 065 | Emoji, stickers y reacciones | Móvil | `Expresiones.dc.html` | `components/chat/ExpressionPicker.tsx` | Diseñado |
 | 066 | Nota de voz | Móvil | `NotaVoz.dc.html` | `components/chat/CustomAudioPlayer.tsx` | Diseñado |
-| 067 | Visor de fotos y vídeos | Móvil | `VisorMedia.dc.html` | `components/chat/RemoteAttachmentBubble.tsx` (visor dentro) | Diseñado |
+| 067 | Visor de fotos y vídeos | Móvil | `VisorMedia.dc.html` | `components/chat/MediaViewer.tsx` (ola 38: sale del portal de `LedgerChatV2`; pantalla oscura con un `h1` de quién la envió, la línea del grupo y la hora (`lib/chat/media-viewer.ts`), Cerrar de 44 px, Escape, y abajo Responder (cita el mensaje) y Guardar (la descarga de antes), con icono y palabra; sin el zoom animado. Fuera: «3 de 14» (no hay galería del chat), Reenviar (reenviar una foto manda solo el texto «Foto»), Borrar y Más opciones (siguen en el menú del mensaje) y el pie de foto (los mensajes de foto no llevan texto). Los vídeos se reproducen en el chat. Harness `/chat?e2e=conversation&state=viewer`; pendiente de captura) | Integrado |
 | 068 | Reenviar a… | Móvil | `Reenviar.dc.html` | `components/chat/ForwardSheet.tsx` | Integrado |
 | 069 | Mensajes guardados | Móvil | `Guardados.dc.html` | `components/chat/SavedMessagesModal.tsx` | Integrado |
 | 070 | Programar un mensaje | Móvil | `ProgramarMensaje.dc.html` | `components/chat/ScheduleMessageSheet.tsx` | Integrado |

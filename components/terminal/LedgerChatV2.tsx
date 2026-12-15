@@ -15,7 +15,7 @@ import { CallsIcon, ChatsIcon, CommunitiesIcon, ContactsIcon, PaymentsIcon, Sett
 import { pinLockEnabled } from '@/lib/auth/pin-lock';
 import { walletAddressFromQr } from '@/lib/chat/wallet-qr';
 import { BootMark } from '@/components/layout/BootMark';
-import { MapPin, Copy, LogOut, Trash2, UserPlus, Download, Slash, Settings, Clock, Lock, PieChart, Bell, Users, AlertTriangle, ChevronRight, Wifi, Zap, X, Bookmark } from 'lucide-react';
+import { MapPin, Copy, LogOut, Trash2, UserPlus, Slash, Settings, Clock, Lock, PieChart, Bell, Users, AlertTriangle, ChevronRight, Wifi, Zap, X, Bookmark } from 'lucide-react';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { parseValueHandoff, VALUE_HANDOFF_EVENT, type ValueHandoff } from '@/lib/chat/value-handoff';
@@ -80,6 +80,8 @@ import { countRender } from '@/lib/perf/render-count';
 import { useUserEvents } from '@/hooks/useUserEvents';
 import { pacedWhileLive, userEvents } from '@/lib/events/client';
 import { PrivateNotesRow, PrivateNotesView } from '@/components/chat/PrivateNotesView';
+import { MediaViewer } from '@/components/chat/MediaViewer';
+import { viewerHeading } from '@/lib/chat/media-viewer';
 import { CameraIcon, MicIcon, PlusIcon as ComposerPlusIcon, StickerIcon } from '@/components/chat/ComposerIcons';
 import { useCompactLayout } from '@/lib/layout/mobileViewport';
 import { extensionForRecording, pickRecordingMimeType } from '@/lib/chat/recording';
@@ -1093,6 +1095,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const [showContactRequests, setShowContactRequests] = useState(false);
   const [pendingRequestCount, setPendingRequestCount] = useState(0);
   const [lightboxImg, setLightboxImg] = useState<string | null>(null);
+  // Design 067: the message behind the open photo, with who sent it and when, for the viewer's header.
+  const [lightboxFrom, setLightboxFrom] = useState<{ msg: any; title: string; meta: string } | null>(null);
   const [blockedPeers, setBlockedPeers] = useState<Set<string>>(new Set());
   // The stream callback reads this; state alone would be stale inside it.
   const blockedPeersRef = useRef<Set<string>>(new Set());
@@ -9555,7 +9559,24 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                             const w = qInbox ? groupSenderAddrs[qInbox] : undefined;
                             return w ? { name: verifiedNameOf(w) || resolveContactName(address || '', w) || shortAddr(w), isMe: false } : null;
                           }}
-                          onOpenLightbox={(url) => setLightboxImg(url)}
+                          onOpenLightbox={(url) => {
+                            setLightboxImg(url);
+                            const isGroupChat = !!activePeer && isXmtpConversationId(activePeer);
+                            setLightboxFrom({
+                              msg,
+                              ...viewerHeading(
+                                {
+                                  isMe,
+                                  sender: isMe ? null : (senderLabel || (!isGroupChat && activePeer ? getDisplayName(activePeer) : null)),
+                                  chat: activePeer ? getDisplayName(activePeer) : null,
+                                  isGroup: isGroupChat,
+                                  sentAt: msg.sentAtNs ?? msg.sent ?? msg.sentAt,
+                                },
+                                { you: tr("You") },
+                                (d) => d.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
+                              ),
+                            });
+                          }}
                           formatMessagePreview={formatMessagePreview}
                           onVotePoll={(pollId, idx) => executeSend(`__VOTE__${pollId}__::${idx}`)}
                           onEditMsg={(id, current) => setEditingMsg({ id, content: current })}
@@ -10939,47 +10960,20 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         )}
        </AnimatePresence>
 
-       {/* Photo viewer */}
-       {(lightboxImg && typeof document !== 'undefined')
-         ? createPortal(
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={tr("Photo")}
-          className="fixed inset-0 z-[99999] flex items-center justify-center bg-[#0f1115]/95 animate-in fade-in duration-200"
-          onClick={() => setLightboxImg(null)}
-        >
-          <div className="absolute top-0 inset-x-0 flex items-center justify-end gap-2 p-4" style={{ paddingTop: 'max(16px, env(safe-area-inset-top, 16px))' }}>
-            <a
-              href={lightboxImg}
-              download="ledger-chat-photo"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={e => e.stopPropagation()}
-              aria-label={tr("Download")}
-              title={tr("Download")}
-              className="icon-btn lg-smoke w-11 h-11 flex items-center justify-center rounded-full text-white transition"
-            >
-              <Download size={19} strokeWidth={1.9} />
-            </a>
-            <button
-              type="button"
-              aria-label={tr("Close")}
-              title={tr("Close")}
-              className="icon-btn lg-smoke w-11 h-11 flex items-center justify-center rounded-full text-white transition"
-              onClick={(e) => { e.stopPropagation(); setLightboxImg(null); }}
-            >
-              <X size={20} strokeWidth={1.9} />
-            </button>
-          </div>
-          <img
-            src={lightboxImg}
-            alt=""
-            className="max-w-[94vw] max-h-[84vh] object-contain rounded-lg select-none animate-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
-          />
-        </div>,
-        document.body
+       {/* Photo viewer (design 067): who sent it and when, Reply and Save. */}
+       {lightboxImg ? (
+         <MediaViewer
+           url={lightboxImg}
+           title={lightboxFrom?.title || ''}
+           meta={lightboxFrom?.meta}
+           onClose={() => { setLightboxImg(null); setLightboxFrom(null); }}
+           onReply={lightboxFrom?.msg && !selection ? () => {
+             setReplyingTo(lightboxFrom.msg);
+             setLightboxImg(null);
+             setLightboxFrom(null);
+             setTimeout(() => inputRef.current?.focus(), 100);
+           } : undefined}
+         />
        ) : null}
 
        {/* Clear chat confirmation */}
