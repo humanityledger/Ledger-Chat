@@ -140,7 +140,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 099 | Compartir un contacto | Móvil | `D099.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
 | 100 | Programar una reunión desde el chat | Móvil | `D100.dc.html` | `components/chat/ScheduleMeetingSheet.tsx` (sin «Avisar 10 min antes» como opción: el botón Unirme ya se abre 10 min antes) | Integrado |
 | 101 | Sticker en el chat | Móvil | `D101.dc.html` | `components/chat/ExpressionPicker.tsx` | Diseñado |
-| 102 | Vídeo dentro del chat | Móvil | `D102.dc.html` | `components/chat/InlineVideo.tsx` | Diseñado |
+| 102 | Vídeo dentro del chat | Móvil | `D102.dc.html` | `components/chat/InlineVideo.tsx` (también en `RemoteAttachmentBubble`; se queda el reproductor del navegador en lugar del botón de reproducir del tablero, para no cambiar el comportamiento; sin captura: el harness no lleva un vídeo real) | Integrado |
 | 103 | Escribiendo y presencia | Móvil | `D103.dc.html` | `components/chat/PresenceLine.tsx` + `components/chat/VirtualizedMessageList.tsx` (`TypingIndicator.tsx` no se montaba en ningún sitio: retirado; omitida la nota «solo lo ven tus contactos»: el aviso de escribiendo se envía como mensaje `__TYPING__` a la persona del chat, sea o no contacto) | Integrado |
 
 ### Grupos

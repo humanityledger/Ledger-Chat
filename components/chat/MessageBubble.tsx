@@ -1066,7 +1066,7 @@ export const MessageBubble = React.memo(({
                   <button
                     type="button"
                     onClick={saveToVault}
-                    className="icon-btn absolute top-2 right-2 w-8 h-8 flex items-center justify-center bg-white/95 rounded-full text-[#15171c] shadow-sm opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity z-10"
+                    className="icon-btn absolute top-2 right-2 w-9 h-9 flex items-center justify-center bg-white/95 rounded-full text-[#15171c] shadow-sm z-10"
                     aria-label={tr("Save to vault")}
                     title={tr("Save to vault")}
                   >

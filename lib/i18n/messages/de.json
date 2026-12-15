@@ -6521,5 +6521,6 @@
  "Last seen today at {time}": "Zuletzt online heute um {time}",
  "Last seen yesterday at {time}": "Zuletzt online gestern um {time}",
  "Last seen {date}": "Zuletzt online: {date}",
- "Tap for contact info": "Tippen für Kontaktinfo"
+ "Tap for contact info": "Tippen für Kontaktinfo",
+ "Video, {details}": "Video, {details}"
 }

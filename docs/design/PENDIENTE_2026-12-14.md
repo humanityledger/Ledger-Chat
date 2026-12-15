@@ -191,7 +191,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 099 | Compartir un contacto | Función nueva | No existe compartir un contacto como tarjeta en el chat. |
 | 100 | Programar una reunión desde el chat | Solo diseño | `ScheduleMeetingSheet`. |
 | 101 | Sticker en el chat | Solo diseño | Stickers en `ExpressionPicker` y escenas en `StickerSceneHost`. |
-| 102 | Vídeo dentro del chat | Solo diseño | `InlineVideo`. Texto corregido: el vídeo no se descarga «solo al tocarlo» (`preload="metadata"`). |
+| 102 | Vídeo dentro del chat | **Integrado** (ola 31) | `InlineVideo` en los dos sitios que dibujan un vídeo (`MessageBubble` y `RemoteAttachmentBubble`): el reproductor del navegador y debajo una línea con la duración y el tamaño («0:38 · 9.0 MB», `lib/chat/video-meta.ts`); lo que no se sabe se omite. Solo se cargan los metadatos hasta reproducir (`preload="metadata"`). «Guardar en la bóveda» de fotos y vídeos ya no aparece solo al pasar el ratón. `test/unit/chat/video-board-102.test.ts`. |
 | 103 | Escribiendo y presencia | **Integrado** (ola 31) | Como texto y sin animación: «Escribiendo…» bajo el nombre y «Sara está escribiendo…» al final del hilo (`PresenceLine`, `PeerTypingBubble`); fuera la animación Lottie en bucle, el punto verde del avatar y el verde del texto. Corregido: «Online», «typing…» y la última conexión salían en inglés en todos los idiomas (`lib/chat/presence.ts`). `typing_indicators` sigue decidiendo si se envía y se muestra. `test/unit/chat/presence-board-103.test.ts`; harness `/chat?e2e=conversation&state=typing`. |
 
 ### Grupos

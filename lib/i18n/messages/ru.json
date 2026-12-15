@@ -6521,5 +6521,6 @@
  "Last seen today at {time}": "Был(а) в сети сегодня в {time}",
  "Last seen yesterday at {time}": "Был(а) в сети вчера в {time}",
  "Last seen {date}": "Был(а) в сети: {date}",
- "Tap for contact info": "Нажмите, чтобы открыть сведения о контакте"
+ "Tap for contact info": "Нажмите, чтобы открыть сведения о контакте",
+ "Video, {details}": "Видео, {details}"
 }

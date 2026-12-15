@@ -13,6 +13,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Download, FileText, Lock, AlertTriangle } from 'lucide-react';
 
 import { CustomAudioPlayer } from './CustomAudioPlayer';
+import { InlineVideo } from './InlineVideo';
 import { decryptAttachment, type AttachmentMessage, GCM_TAG_BYTES } from '@/lib/chat/remote-attachment';
 import { renderableAs, sniffType, type SniffedType } from '@/lib/chat/file-sniff';
 import { useT } from '@/lib/i18n/client';
@@ -168,7 +169,11 @@ export function RemoteAttachmentBubble({
     );
   }
   if (data.inline && att.kind === 'video') {
-    return <video src={data.url} controls playsInline preload="metadata" className={`max-w-[260px] max-h-[260px] rounded-2xl ${corner} border border-[#e6e8ec] bg-[#15171c] block`} />;
+    return (
+      <div className={`max-w-[260px] rounded-2xl ${corner} overflow-hidden border border-[#e6e8ec]`}>
+        <InlineVideo src={data.url} bytes={att.contentLength} className="max-w-[260px] max-h-[260px] bg-[#15171c] block" />
+      </div>
+    );
   }
 
   // A file, or bytes that are not what the message claimed: download only.

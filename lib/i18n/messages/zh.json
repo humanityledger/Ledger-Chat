@@ -6521,5 +6521,6 @@
  "Last seen today at {time}": "最后上线：今天 {time}",
  "Last seen yesterday at {time}": "最后上线：昨天 {time}",
  "Last seen {date}": "最后上线：{date}",
- "Tap for contact info": "点按查看联系人信息"
+ "Tap for contact info": "点按查看联系人信息",
+ "Video, {details}": "视频，{details}"
 }
