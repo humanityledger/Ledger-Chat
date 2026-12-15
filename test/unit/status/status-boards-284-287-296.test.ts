@@ -101,6 +101,32 @@ describe('status board structure (284, 296)', () => {
   });
 });
 
+describe('update notice (287)', () => {
+  const src = fs.readFileSync('components/ui/GlobalErrorBoundary.tsx', 'utf8');
+  const notice = src.slice(src.indexOf('function UpdateNotice'));
+
+  it('a code chunk that fails to load shows the update notice', () => {
+    expect(src).toContain('if (isChunkError) return <UpdateNotice message={errorMsg} onUpdate={this.handleReset} onSignIn={this.handleGoConnect} />;');
+  });
+
+  it('one h1, the norm pieces, and Update now as the primary action', () => {
+    expect(notice.match(/<h1 /g)).toHaveLength(1);
+    expect(notice).toContain('className="ld-page');
+    expect(notice).toMatch(/onClick=\{onUpdate\} className="ld-btn ld-btn--primary"[^>]*>\s*\{t\('Update now'\)\}/);
+    expect(notice).toMatch(/onClick=\{onSignIn\} className="ld-btn ld-btn--secondary"/);
+    expect(notice).toContain('href="/docs/changelog"');
+  });
+
+  it('every text goes through t() and none promises what the code does not do', () => {
+    for (const k of ['Update Ledger Chat', 'What changed', 'Go to sign in', 'Update now']) expect(notice).toContain(`t('${k}')`);
+    expect(notice).not.toMatch(/t\('[^']*(security fix|nothing is lost|Later)/i);
+  });
+
+  it('the error message is shown only while developing', () => {
+    expect(notice).toMatch(/\{dev && message \?/);
+  });
+});
+
 describe('new texts are in the four dictionaries', () => {
   const keys = [
     '{n} checks that day:',
@@ -108,6 +134,11 @@ describe('new texts are in the four dictionaries', () => {
     'Payments take longer than usual',
     'No new Aztec block for {minutes} min. Private payments wait until blocks are produced again. Messages are not affected.',
     'See the Aztec network status',
+    'Update Ledger Chat',
+    'Part of this page could not be loaded. This usually means a new version was published after you opened it. Updating reloads the page.',
+    'What changed',
+    'Go to sign in',
+    'Update now',
   ];
   for (const l of ['es', 'de', 'ru', 'zh']) {
     it(l, () => {

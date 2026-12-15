@@ -58,6 +58,7 @@ export class GlobalErrorBoundary extends Component<Props, State> {
       const errorMsg = this.state.error?.message || "Unknown module error";
       // Check if this looks like a ChunkLoad error (stale deployment)
       const isChunkError = /chunk|dynamically imported|loading chunk/i.test(errorMsg);
+      if (isChunkError) return <UpdateNotice message={errorMsg} onUpdate={this.handleReset} onSignIn={this.handleGoConnect} />;
 
       return (
         <div
@@ -125,7 +126,7 @@ export class GlobalErrorBoundary extends Component<Props, State> {
                 marginBottom: "8px",
                 textTransform: "uppercase",
               }}>
-                {isChunkError ? t("Update Required") : t("System Error")}
+                {t("System Error")}
               </h1>
 
               <p style={{
@@ -137,9 +138,7 @@ export class GlobalErrorBoundary extends Component<Props, State> {
                 lineHeight: 1.6,
                 marginBottom: "28px",
               }}>
-                {isChunkError
-                  ? t("New version deployed. Tap below to reload.")
-                  : t("Module decoupling error. System state preserved.")}
+                {t("Module decoupling error. System state preserved.")}
               </p>
 
               {/* Buttons */}
@@ -247,4 +246,54 @@ export class GlobalErrorBoundary extends Component<Props, State> {
 
     return this.props.children;
   }
+}
+
+/**
+ * Design 287 (update notice), shown when part of the page's code cannot be loaded: usually a new
+ * version was published after the page was opened. Its two ways on are the ones this boundary always
+ * had: reload (the new version) and the sign in page with this tab's state cleared (the way out of a
+ * reload loop). Left out of the board, because nothing backs them: "includes security fixes",
+ * "nothing is lost" and "Later" (the page cannot go on without the missing code). "What changed"
+ * opens the public changelog. The error text is shown only while developing, as in app/error.tsx.
+ */
+function UpdateNotice({ message, onUpdate, onSignIn }: { message: string; onUpdate: () => void; onSignIn: () => void }) {
+  const dev = process.env.NODE_ENV !== 'production';
+  return (
+    <div className="ld-page min-h-screen flex flex-col" data-testid="update-notice">
+      <main className="flex-1 flex items-start md:items-center justify-center px-4 pt-8 pb-4">
+        <div className="w-full max-w-[440px] text-center">
+          <span
+            className="mx-auto flex items-center justify-center"
+            style={{ width: 64, height: 64, borderRadius: 32, background: 'var(--ld-subtle)', color: 'var(--ld-ink)' }}
+            aria-hidden="true"
+          >
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <path d="M21 4v5h-5" />
+            </svg>
+          </span>
+          <h1 className="ld-display" style={{ marginTop: 16 }}>{t('Update Ledger Chat')}</h1>
+          <p className="ld-meta" style={{ marginTop: 8, fontSize: 15, lineHeight: '22px' }}>
+            {t('Part of this page could not be loaded. This usually means a new version was published after you opened it. Updating reloads the page.')}
+          </p>
+          <a href="/docs/changelog" className="ld-btn ld-btn--text" style={{ marginTop: 8 }}>{t('What changed')}</a>
+          {dev && message ? (
+            <p className="ld-note text-left" style={{ marginTop: 12, fontFamily: 'var(--hl-font-mono)', fontSize: 12, wordBreak: 'break-word' }}>
+              {message.slice(0, 160)}
+            </p>
+          ) : null}
+        </div>
+      </main>
+      <div className="ld-bar" style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))' }}>
+        <div className="flex gap-2 max-w-[440px] mx-auto">
+          <button type="button" onClick={onSignIn} className="ld-btn ld-btn--secondary" style={{ flex: 1, height: 48, fontSize: 15 }}>
+            {t('Go to sign in')}
+          </button>
+          <button type="button" onClick={onUpdate} className="ld-btn ld-btn--primary" style={{ flex: 1 }}>
+            {t('Update now')}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }

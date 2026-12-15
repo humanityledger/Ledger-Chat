@@ -366,7 +366,7 @@ Nada pendiente (protegidas o integradas).
 | 282 | Ayuda y reporte de problemas | Función nueva | No existe enviar un problema con datos técnicos. |
 | 283 | Estado del servicio en la web | Solo diseño | `StatusBoard` en la web. |
 | 284 | Incidente: detalle | **Integrado** (ola 29) | Cada incidencia de `StatusBoard` se abre al tocarla con lo que significa y las comprobaciones de ese día (`incidentChecks`). Fuera del tablero «Actualizaciones» y «Avisarme cuando se resuelva»: no existen. Test: `test/unit/status/status-boards-284-287-296.test.ts`. Sin captura. |
-| 287 | Aviso de actualización | Solo diseño | Aviso de versión nueva en `public/sw.js` («New version deployed»). El mapa apuntaba a `LedgerUpdatesTab`, que son las Historias. |
+| 287 | Aviso de actualización | **Integrado** (ola 29) | El aviso estaba en `components/ui/GlobalErrorBoundary.tsx` («New version deployed»), no en `public/sw.js`, que se actualiza solo. Ahora es `UpdateNotice`, con las piezas ld-*. Fuera del tablero «Incluye arreglos de seguridad», «no se pierde nada» y «Luego». Test: `test/unit/status/status-boards-284-287-296.test.ts`. Sin captura. |
 | 288 | Artículo de ayuda | Función nueva | No hay artículos de ayuda dentro de la app. |
 | 289 | Problema enviado | Función nueva | Depende de 282. |
 | 290 | Notificación del sistema: mensaje | Solo diseño | Notificaciones push en `public/sw.js`. El mapa decía «nueva». Ola 24: el push ya no lleva el texto si las vistas previas están desactivadas, ni sale con No molestar, chat silenciado o avisos desactivados (`pushRelayText`); falta la pantalla. |

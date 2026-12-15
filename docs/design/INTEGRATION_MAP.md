@@ -370,7 +370,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 284 | Incidente: detalle | Móvil | `D284.dc.html` | `components/status/StatusBoard.tsx` (cada incidencia se abre al tocarla: qué significa para ti y las comprobaciones de ese día, cada estado con icono y palabra; `incidentChecks` en `lib/status/logic.ts`. Sin «Actualizaciones» ni «Avisarme cuando se resuelva»: las incidencias salen de las mediciones, nadie las escribe y no hay aviso para ellas) | Integrado |
 | 285 | Sin conexión en toda la app | Móvil | `D285.dc.html` | `components/chat/SyncStatusStrip.tsx` | Integrado |
 | 286 | Error inesperado | Móvil | `D286.dc.html` | `app/error.tsx` + `app/global-error.tsx` | Integrado |
-| 287 | Aviso de actualización | Móvil | `D287.dc.html` | `public/sw.js` (aviso de versión nueva) | Diseñado |
+| 287 | Aviso de actualización | Móvil | `D287.dc.html` | `components/ui/GlobalErrorBoundary.tsx` (`UpdateNotice`: sale cuando no se puede cargar una parte del código, lo normal tras publicar una versión; «Actualizar ahora» recarga y «Qué cambia» abre `/docs/changelog`. Sin «Incluye arreglos de seguridad», «no se pierde nada» ni «Luego»: nada lo respalda y la página no puede seguir sin ese código. `public/sw.js` se actualiza solo, sin aviso) | Integrado |
 | 288 | Artículo de ayuda | Móvil | `D288.dc.html` | nueva | Diseñado |
 | 289 | Problema enviado | Móvil | `D289.dc.html` | nueva | Diseñado |
 | 290 | Notificación del sistema: mensaje | Móvil | `D290.dc.html` | `public/sw.js` (notificaciones push) | Diseñado |
