@@ -28,6 +28,8 @@
 
 **Actualización 14-dic, ola 26 (historias):** integradas 148, 149, 152 y 153. 157 sigue pendiente: su respuesta en línea depende de 151 (función nueva). Recuento según el mapa: 95 integradas, con la ola 25.
 
+**Actualización 15-dic, ola 35 (dispositivos y lista):** integradas 039, 044 y 053. Tablero 039 corregido (notas privadas). No entran en esta ola: 049 (el tablero dice que el escáner reconoce comunidades y pagos, y ninguno de los dos escáneres lo hace: el de la lista de chats está dentro de `LedgerChatV2` sobre `QrScanner` y el del mapa, `UniversalScanModal`, es el de la entrada; hay que decidir cuál es el escáner universal) y 054 (en el código «Nuevo chat» enfoca la búsqueda de la lista; el tablero es una hoja propia con Nuevo grupo, Nueva comunidad y Contactos, que cambia el recorrido). Recuento: 113 filas en «Integrado» según `scripts/design/map-status.py` en esta rama sobre `main`.
+
 **Actualización 15-dic, ola 31 (conversación):** integradas 059, 102 y 103. De 059 quedan fuera «En pausa», «Reanudar» y «Solo con wifi», que no existen. Recuento según el mapa: 110 filas en «Integrado» al unir `main` con las olas 28 a 30.
 
 ## Errores que tenía el estado anterior
@@ -147,7 +149,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 036 | Conflicto: mensaje enviado desde otro dispositivo | Función nueva | No hay marca de «enviado desde otro dispositivo tuyo» en los mensajes. |
 | 037 | Dispositivo nuevo detectado | Solo diseño | `LinkedDeviceApprover`. |
 | 038 | Límite de 10 dispositivos | Solo diseño | El límite de 10 instalaciones es de XMTP (`lib/xmtp/client.ts`, «10/10 installations»). |
-| 039 | Qué se trae a un dispositivo nuevo | Solo diseño | Texto corregido: las notas privadas se sincronizan cifradas entre tus dispositivos (`lib/sync/runtime.ts`). |
+| 039 | Qué se trae a un dispositivo nuevo | **Integrado** (ola 35) | Tarjeta en Dispositivos enlazados (`NewDeviceCarry`, `lib/link/new-device-carry.ts`), cada fila con su código: chats y comunidades (los que falten llegan cuando otro dispositivo tuyo está abierto), mensajes desde el enlace, mensajes anteriores «Con una copia» (con el SDK 5.2 se quedan en los otros dispositivos; la copia 031/032 los trae), notas privadas «Sí, cifradas» y wallet (se abre con el mismo acceso; un ordenador enlazado no guarda llaves). Tablero corregido: decía «Notas privadas: No» junto a una nota que dice que llegan cifradas. Corregido de paso: la rueda que giraba al cargar y al desenlazar es ahora una palabra. `test/unit/chat/devices-list-boards-039-044-053.test.ts`. |
 
 ### Lista de chats
 
@@ -156,7 +158,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 040 | Historias en la lista de chats | Falta una parte | Las historias existen (`LedgerUpdatesTab`); falta la fila de historias encima de la lista. Texto corregido: no van cifradas de extremo a extremo. |
 | 041 | Lista de chats en escritorio | Solo diseño | Texto corregido: no existe Ctrl + N; los atajos son Ctrl + K y Ctrl + /. |
 | 043 | Acciones al deslizar | Falta una parte | `SwipeableConversationRow` existe; no se ha encontrado el «deshacer en 4 segundos» que dice el tablero. |
-| 044 | Chats archivados | Solo diseño | Archivados en `LedgerChatV2` (`archivedPeers`, `showArchived`). |
+| 044 | Chats archivados | **Integrado** (ola 35) | `ArchivedChats` (entrada, cabecera y nota) en `LedgerChatV2`: «Archivados» con el número de chats archivados de la lista, dentro Volver, «Chats archivados» y «3 chats», y la nota de que se quedan aunque llegue un mensaje. Omitido el interruptor «Mantener archivados»: no existe esa opción; solo «Mover a la bandeja de entrada» los saca (`toggleArchive`). Corregido de paso: al deslizar un chat archivado, la acción decía «Archivar» y lo sacaba del archivo; ahora dice «Mover a la bandeja de entrada». Harness `/chat?e2e=chatlist&state=archived`. |
 | 045 | Búsqueda global | Solo diseño | `LedgerChatSearchModal`. |
 | 046 | Búsqueda sin resultados | Solo diseño | Estado sin resultados de la búsqueda. |
 | 048 | Novedades (registro de cambios de la app; no es la pestaña de Historias, `LedgerUpdatesTab`) | Función nueva | No hay registro de cambios de la app (Novedades). `LedgerUpdatesTab` son las Historias. |
@@ -164,7 +166,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 050 | Escáner: código no reconocido | Solo diseño | `UniversalScanModal`. |
 | 051 | Permiso de cámara denegado | Solo diseño | Permiso de cámara denegado (`NotAllowedError`). |
 | 052 | Carpetas de chats | Función nueva | No existen carpetas de chats. |
-| 053 | Chats silenciados | Solo diseño | Silenciar existe (`ChatListRow`, `ChatDetailsPanel`). |
+| 053 | Chats silenciados | **Integrado** (ola 35) | `MutedChatsSheet` desde Ajustes › Notificaciones › Chats silenciados: cada chat con hasta cuándo («Siempre», «Hasta las 8:00», «Hasta mañana, 8:00», «Hasta el lunes…», de `muteuntil`, `lib/chat/muted-list.ts`) y «Activar sonido» visible; un silencio vencido no sale. Mismas claves sincronizadas que la lista (`muted:`/`muteuntil:`), que se entera por el evento de sincronización. Harness `/chat?e2e=conversation&sheet=muted`. |
 | 054 | Nuevo chat | Solo diseño | `LedgerChatUserSearch`. |
 | 056 | Selección múltiple en la lista | Función nueva | No hay selección múltiple en la lista de chats (sí en la conversación, 078). |
 | 058 | Barra de navegación inferior | Bloqueado | Bloqueado por decisión. |
