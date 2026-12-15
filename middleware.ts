@@ -150,6 +150,10 @@ const PUBLIC_PREFIXES = [
   '/api/personhood/verify',    // Same: the request is tied to the browser by an HttpOnly cookie and burnt on first use
   '/api/user/profile',   // Public GET: profile lookup on re-login; PUT is auth-gated by own logic
   '/api/settings',       // Public: settings load/save on first visit
+  // Static files that other systems fetch without a session (15 Dec 2026): security.txt (RFC 9116) and,
+  // for the iPhone app, apple-app-site-association (passkeys and universal links). Without this a
+  // visitor with no session was sent to /connect with a 303 (docs/audit/IOS/ESTADO.md).
+  '/.well-known/',
 ];
 
 export function isPublicPath(pathname: string): boolean {

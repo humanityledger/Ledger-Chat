@@ -71,11 +71,12 @@ export const contact: DocPage = {
   title: "Contact us",
   summary: "The right place for each kind of question, so it reaches the right person.",
   keywords: ["contact", "email", "support", "help", "press", "partnership", "reach", "talk"],
-  updated: "2026-11-13",
+  updated: "2026-12-15",
   blocks: [
     {
       t: "cards",
       items: [
+        { title: "Help with Ledger Chat", text: "Using the app, your account or a device. help@ledgerchat.org", href: "mailto:help@ledgerchat.org", icon: "mail", external: true },
         { title: "General questions", text: "Account help, partnerships and press. humanityledger@icloud.com", href: "mailto:humanityledger@icloud.com", icon: "mail", external: true },
         { title: "Report a bug", text: "Something is not working as it should. Open an issue on GitHub.", href: "https://github.com/humanityledger/Humanity-Ledger/issues", icon: "bug", external: true },
         { title: "Report a vulnerability", text: "A security problem. Please report it privately.", href: "/docs/bug-bounty", icon: "shield" },
