@@ -6522,5 +6522,8 @@
  "Last seen yesterday at {time}": "Última conexión ayer a las {time}",
  "Last seen {date}": "Última conexión: {date}",
  "Tap for contact info": "Toca para ver la información del contacto",
- "Video, {details}": "Vídeo, {details}"
+ "Video, {details}": "Vídeo, {details}",
+ "{size} · downloads in pieces": "{size} · se descarga por partes",
+ "{done} of {total} · {piecesDone} of {pieces} pieces": "{done} de {total} · {piecesDone} de {pieces} partes",
+ "Decrypting on this device": "Descifrando en este dispositivo"
 }

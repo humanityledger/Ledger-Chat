@@ -97,7 +97,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
-| 059 | Archivo grande reanudable | Móvil | `ArchivoGrande.dc.html` | `components/chat/LargeFileBubble.tsx` | Diseñado |
+| 059 | Archivo grande reanudable | Móvil | `ArchivoGrande.dc.html` | `components/chat/LargeFileBubble.tsx` (la tarjeta del archivo recibido; omitidos «En pausa», «Reanudar» y «Solo con wifi»: no existen, cada parte reintenta sola y la subida se sigue en un aviso) | Integrado |
 | 060 | Archivos y enlaces del chat | Móvil | `ArchivosChat.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
 | 061 | Conversación en escritorio, tres columnas | Escritorio | `ConversacionEscritorio.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
 | 062 | Conversación uno a uno | Móvil | `Conversacion.dc.html` | `components/chat/MessageBubble.tsx` + `components/chat/surface/ChatSurface.tsx` | Integrado |

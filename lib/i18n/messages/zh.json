@@ -6522,5 +6522,8 @@
  "Last seen yesterday at {time}": "最后上线：昨天 {time}",
  "Last seen {date}": "最后上线：{date}",
  "Tap for contact info": "点按查看联系人信息",
- "Video, {details}": "视频，{details}"
+ "Video, {details}": "视频，{details}",
+ "{size} · downloads in pieces": "{size} · 分段下载",
+ "{done} of {total} · {piecesDone} of {pieces} pieces": "{done} / {total} · 第 {piecesDone} / {pieces} 段",
+ "Decrypting on this device": "正在此设备上解密"
 }

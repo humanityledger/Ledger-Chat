@@ -166,7 +166,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 
 | N.º | Pantalla | Qué es | Qué falta exactamente |
 |---|---|---|---|
-| 059 | Archivo grande reanudable | Solo diseño | `LargeFileBubble` + `lib/chat/large-file.ts`: hasta 32 GB en partes de 16 MB, cada parte reintenta sola. Dato resuelto en el tablero. No hay botón de reanudar manual. |
+| 059 | Archivo grande reanudable | **Integrado** (ola 31) | `LargeFileBubble` con la estructura del tablero: tarjeta ld con el nombre, «1.2 GB · se descarga por partes», el cifrado como icono y palabra y una acción «Descargar»; al descargar, la barra, «212 MB de 486 MB · 9 de 31 partes» (`lib/chat/large-file-view.ts`), «Descifrando en este dispositivo» y «Cancelar»; guardado y error como icono y palabra. La descarga no cambia. Omitidos «En pausa», «Reanudar» y «Solo con wifi»: no existen (cada parte reintenta sola; la subida se sigue en un aviso). `test/unit/chat/large-file-board-059.test.ts`; harness `/chat?e2e=conversation&state=media`. |
 | 060 | Archivos y enlaces del chat | Función nueva | No existe la pestaña de archivos y enlaces del chat (sí `CommunityMediaSheet` en comunidades). Texto corregido: las vistas previas las pide el servidor. |
 | 061 | Conversación en escritorio, tres columnas | Solo diseño | Tres columnas en escritorio sobre `LedgerChatV2` + `ChatDetailsPanel`. |
 | 064 | Menú de un mensaje | Solo diseño | `ContextMenu`. Dato resuelto: se edita durante 24 h (`EDIT_WINDOW_MS`). |

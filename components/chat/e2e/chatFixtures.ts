@@ -58,3 +58,21 @@ export const FIXTURE_MESSAGES: FixtureMessage[] = [
 ];
 
 export const HARNESS_INBOX_ME = INBOX_ME;
+
+/**
+ * A file sent in encrypted pieces (design 059), in the shape lib/chat/large-file.ts accepts: 1.2 GB
+ * in 77 pieces. The key and the piece names are zeros and point at nothing; the harness never downloads.
+ */
+const LARGE_FILE_BYTES = 1_288_490_189;
+const LARGE_FILE_FIXTURE = JSON.stringify({
+  type: 'hl.largefile', v: 1, kind: 'file', scheme: 'aes-256-gcm-hkdf-sha256-pieces',
+  secret: '0'.repeat(64), salt: '0'.repeat(64), noncePrefix: '0'.repeat(16), pieceBytes: 16 * 1024 * 1024,
+  contentLength: LARGE_FILE_BYTES, mimeType: 'application/zip', filename: 'planos-finales.zip',
+  pieces: Array.from({ length: Math.ceil(LARGE_FILE_BYTES / (16 * 1024 * 1024)) }, (_, i) => `${i.toString(16).padStart(32, '0')}.${'0'.repeat(64)}`),
+});
+
+/** /chat?e2e=conversation&state=media: the thread ends with a large file (059). */
+export const FIXTURE_MEDIA_MESSAGES: FixtureMessage[] = [
+  ...FIXTURE_MESSAGES,
+  { id: 'm9', content: LARGE_FILE_FIXTURE, senderInboxId: INBOX_ANA, sentAtNs: ns(2) },
+];

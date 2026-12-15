@@ -43,6 +43,6 @@ describe('the quote names its author (080)', () => {
     expect(v2).not.toMatch(/__REPLY__\$\{[^}]+\}__SENDER__/);
   });
   it('the typing line is translated', () => {
-    expect(v2).toContain('typingLabel={tr("{name} is typing", { name: getDisplayName(activePeer!) })}');
+    expect(v2).toContain('typingLabel={tr("{name} is typing…", { name: getDisplayName(activePeer!) })}');
   });
 });
