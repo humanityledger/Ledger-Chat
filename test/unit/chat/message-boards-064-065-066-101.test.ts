@@ -65,7 +65,9 @@ describe('message menu on the board (064)', () => {
 
   it('says under Edit how long it can still be edited, through t()', () => {
     expect(menu).toMatch(/withinEditWindow\(targetMsg as any\) && \(\s*<>/);
-    expect(menu).toContain('const left = editTimeLeft(targetMsg as any);');
+    expect(menu).toContain('const left = editTimeLeft(targetMsg);');
+    // No new casts (PROMPT_INTEGRACION_TOTAL §10): the message type already carries sentAtNs.
+    expect(menu).not.toContain('editTimeLeft(targetMsg as any)');
     expect(menu).toContain('data-testid="edit-window-note"');
     expect(menu).toContain('{tr("You can edit it for {time} more.", { time })}');
     expect(menu).toContain('tr("{n} h", { n: left.n })');

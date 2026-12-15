@@ -10739,7 +10739,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                      </button>
                      {(() => {
                        // Design 064: how long it can still be edited (EDIT_WINDOW_MS, 24 h from sending).
-                       const left = editTimeLeft(targetMsg as any);
+                       const left = editTimeLeft(targetMsg);
                        if (!left) return null;
                        const time = left.unit === 'h' ? tr("{n} h", { n: left.n }) : tr("{n} min", { n: left.n });
                        return <p data-testid="edit-window-note" className="px-3.5 pb-1.5 -mt-0.5 text-[12.5px] leading-[17px] text-[var(--ld-text-3)]">{tr("You can edit it for {time} more.", { time })}</p>;
