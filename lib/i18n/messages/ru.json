@@ -6515,5 +6515,7 @@
  "Stories last 24 hours. You can share a new one at any time.": "Истории живут 24 часа. Вы можете поделиться новой в любое время.",
  "Stories last 24 hours. {name} can share a new one at any time.": "Истории живут 24 часа. {name} может поделиться новой в любое время.",
  "Files download encrypted and are decrypted on your device.": "Файлы загружаются в зашифрованном виде и расшифровываются на вашем устройстве.",
- "Download {name}": "Скачать {name}"
+ "Download {name}": "Скачать {name}",
+ "{n} checks that day:": "Проверок в тот день: {n}",
+ "Drawn from that day’s measurements, not written by hand, so there are no updates to follow.": "Составлено по измерениям того дня, а не написано вручную, поэтому обновлений не будет."
 }

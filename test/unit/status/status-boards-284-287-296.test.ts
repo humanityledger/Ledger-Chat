@@ -1,0 +1,67 @@
+/**
+ * Wave 29 (system), 15 Dec 2026: incident detail (284), update notice (287) and Aztec network slow (296).
+ * Behaviour of the pure rules in lib/status/logic.ts, plus the structure the boards ask for: opened by a
+ * tap (never hover), icon and word for every state, and nothing the code does not do.
+ */
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import { incidentChecks, incidents, type DayCount } from '@/lib/status/logic';
+
+const day = (d: string, o: Partial<DayCount> = {}): DayCount => ({ d, operational: 0, limited: 0, degraded: 0, outage: 0, ...o });
+
+describe('incident detail (284): the checks behind an incident', () => {
+  const history = {
+    database: [day('2026-12-10', { operational: 90, degraded: 10 }), null, day('2026-12-12', { operational: 50, outage: 5 })],
+    cache: [day('2026-12-12', { operational: 100 })],
+  };
+
+  it('returns the counts of the incident day, with their total', () => {
+    const [first] = incidents(history);
+    expect(first).toEqual({ day: '2026-12-12', id: 'database', state: 'outage' });
+    expect(incidentChecks(history, first)).toEqual({ total: 55, operational: 50, limited: 0, degraded: 0, outage: 5 });
+  });
+
+  it('is null for a day or a component that is not in the history', () => {
+    expect(incidentChecks(history, { day: '2026-12-11', id: 'database' })).toBeNull();
+    expect(incidentChecks(history, { day: '2026-12-12', id: 'gone' })).toBeNull();
+  });
+
+  it('is null for a day with no checks at all', () => {
+    expect(incidentChecks({ x: [day('2026-12-01')] }, { day: '2026-12-01', id: 'x' })).toBeNull();
+  });
+});
+
+describe('status board structure (284, 296)', () => {
+  const board = fs.readFileSync('components/status/StatusBoard.tsx', 'utf8');
+  const css = fs.readFileSync('components/status/status.module.css', 'utf8');
+
+  it('an incident opens its detail with a real summary button, never on hover', () => {
+    expect(board).toMatch(/<details className=\{s\.incDetails\} data-testid="status-incident">\s*<summary className=\{s\.incHead\}>/);
+    expect(css).toMatch(/\.incHead \{[^}]*min-height: 44px/);
+    expect(css).not.toMatch(/\.inc[A-Za-z]*:hover/);
+  });
+
+  it('the detail shows what was measured, each state with icon and word, and leaves out what does not exist', () => {
+    expect(board).toContain('incidentChecks(history, i)');
+    expect(board).toContain('<StateIcon state={k} size={14} /><span>{t(STATE_LABEL[k])}</span>');
+    expect(board).toContain("t('Drawn from that day’s measurements, not written by hand, so there are no updates to follow.')");
+    expect(board).not.toMatch(/t\('[^']*(Notify me|resolved)/i);
+  });
+
+  it('nothing loops and the chevron respects reduced motion', () => {
+    expect(css).not.toMatch(/animation:[^;]*infinite/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.incChev \{ transition: none; \} \}/);
+  });
+});
+
+describe('new texts are in the four dictionaries', () => {
+  const keys = [
+    '{n} checks that day:',
+  ];
+  for (const l of ['es', 'de', 'ru', 'zh']) {
+    it(l, () => {
+      const d = JSON.parse(fs.readFileSync(`lib/i18n/messages/${l}.json`, 'utf8'));
+      for (const k of keys) expect(typeof d[k] === 'string' && d[k].length > 0, `${l}: ${k}`).toBe(true);
+    });
+  }
+});

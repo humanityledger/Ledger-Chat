@@ -108,8 +108,21 @@
 
 .empty { margin: 0; padding: 18px 20px; font-size: 14px; color: var(--ink-3); }
 .incidents { list-style: none; margin: 0; padding: 6px 0; }
-.incidents li { display: grid; grid-template-columns: auto 130px 1fr auto; align-items: center; gap: 12px; padding: 10px 20px; border-top: 1px solid rgba(16, 24, 40, 0.06); font-size: 14px; }
-.incidents li:first-child { border-top: 0; }
+.incidents > li { border-top: 1px solid rgba(16, 24, 40, 0.06); font-size: 14px; }
+.incidents > li:first-child { border-top: 0; }
+/* Design 284: an incident opens its detail when tapped (a real summary button, 44 px high). */
+.incDetails > summary { list-style: none; cursor: pointer; }
+.incDetails > summary::-webkit-details-marker { display: none; }
+.incHead { display: grid; grid-template-columns: auto 130px 1fr auto auto; align-items: center; gap: 12px; min-height: 44px; padding: 10px 20px; }
+.incHead:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 12px; }
+.incChev { color: #5b606b; transition: transform 0.16s ease-out; }
+.incDetails[open] .incChev { transform: rotate(180deg); }
+.incDetails .impact { margin: 0 20px 14px; }
+.incChecks { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.incChecks li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; }
+.incChecks .stateIcon { margin-top: 0; }
+.incNote { color: var(--ink-3); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .incChev { transition: none; } }
 .incidents .dot { margin-top: 0; }
 .incDay { color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .incName { color: var(--ink); font-weight: 600; }
@@ -144,7 +157,7 @@
   .rowState { align-items: flex-start; text-align: left; max-width: none; margin-left: 22px; }
   .chev { display: none; }
   .meta { align-items: flex-start; }
-  .incidents li { grid-template-columns: auto 1fr auto; }
+  .incHead { grid-template-columns: auto 1fr auto auto; }
   .incDay { grid-column: 2; grid-row: 2; font-size: 12.5px; }
 }
 

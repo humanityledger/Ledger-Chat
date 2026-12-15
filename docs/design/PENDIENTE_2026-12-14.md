@@ -365,7 +365,7 @@ Nada pendiente (protegidas o integradas).
 | 281 | Estado del servicio | Solo diseño | `StatusBoard`. |
 | 282 | Ayuda y reporte de problemas | Función nueva | No existe enviar un problema con datos técnicos. |
 | 283 | Estado del servicio en la web | Solo diseño | `StatusBoard` en la web. |
-| 284 | Incidente: detalle | Solo diseño | Detalle de incidente en `StatusBoard`. |
+| 284 | Incidente: detalle | **Integrado** (ola 29) | Cada incidencia de `StatusBoard` se abre al tocarla con lo que significa y las comprobaciones de ese día (`incidentChecks`). Fuera del tablero «Actualizaciones» y «Avisarme cuando se resuelva»: no existen. Test: `test/unit/status/status-boards-284-287-296.test.ts`. Sin captura. |
 | 287 | Aviso de actualización | Solo diseño | Aviso de versión nueva en `public/sw.js` («New version deployed»). El mapa apuntaba a `LedgerUpdatesTab`, que son las Historias. |
 | 288 | Artículo de ayuda | Función nueva | No hay artículos de ayuda dentro de la app. |
 | 289 | Problema enviado | Función nueva | Depende de 282. |

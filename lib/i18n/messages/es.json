@@ -6515,5 +6515,7 @@
  "Stories last 24 hours. You can share a new one at any time.": "Las historias duran 24 horas. Puedes compartir otra cuando quieras.",
  "Stories last 24 hours. {name} can share a new one at any time.": "Las historias duran 24 horas. {name} puede compartir otra cuando quiera.",
  "Files download encrypted and are decrypted on your device.": "Los archivos se descargan cifrados y se descifran en tu dispositivo.",
- "Download {name}": "Descargar {name}"
+ "Download {name}": "Descargar {name}",
+ "{n} checks that day:": "{n} comprobaciones ese día:",
+ "Drawn from that day’s measurements, not written by hand, so there are no updates to follow.": "Sale de las mediciones de ese día, no lo escribe nadie a mano, así que no hay actualizaciones que seguir."
 }

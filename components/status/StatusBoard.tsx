@@ -8,7 +8,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, AlertTriangle, XCircle, Wrench, Info } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
-import { availability, dayState, incidents, type DayCount } from '@/lib/status/logic';
+import { availability, dayState, incidentChecks, incidents, type DayCount, type Incident } from '@/lib/status/logic';
 import type { StatusComponent, StatusSummary } from '@/lib/status/summary';
 import { STATUS_NOTICES } from '@/lib/status/notices';
 import s from './status.module.css';
@@ -102,6 +102,45 @@ function Row({ c, days, t }: { c: StatusComponent; days: (DayCount | null)[]; t:
         <span>{pct === null ? t('No measurements yet') : t('{pct} % available', { pct })}</span>
         <span>{t('Today')}</span>
       </div>
+    </li>
+  );
+}
+
+const CHECK_STATES = ['operational', 'limited', 'degraded', 'outage'] as const;
+
+/**
+ * Design 284 (incident detail), opened by tapping the incident (never on hover). An incident here is
+ * a day whose measurements were orange or red, so the detail is what was measured that day and what
+ * it means for you. The board's written updates and "Notify me when it is resolved" are left out:
+ * nobody writes incidents by hand and there is no notification for them.
+ */
+function IncidentItem({ i, name, impact, history, t }: { i: Incident; name: string; impact?: string; history: Record<string, (DayCount | null)[]>; t: T }) {
+  const checks = incidentChecks(history, i);
+  return (
+    <li>
+      <details className={s.incDetails} data-testid="status-incident">
+        <summary className={s.incHead}>
+          <StateIcon state={i.state} size={16} />
+          <span className={s.incDay}>{fmtDay(i.day)}</span>
+          <span className={s.incName}>{name}</span>
+          <span className={`${s.pill} ${s[`pill_${i.state}`]}`}>{t(STATE_LABEL[i.state])}</span>
+          <svg className={s.incChev} width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </summary>
+        <div className={s.impact}>
+          {impact ? <p><b>{t('What it means for you:')}</b> {t(impact)}</p> : null}
+          {checks ? (
+            <>
+              <p>{t('{n} checks that day:', { n: checks.total })}</p>
+              <ul className={s.incChecks}>
+                {CHECK_STATES.filter((k) => checks[k] > 0).map((k) => (
+                  <li key={k}><StateIcon state={k} size={14} /><span>{t(STATE_LABEL[k])}</span><span className={s.mono}>{checks[k]}</span></li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+          <p className={s.incNote}>{t('Drawn from that day’s measurements, not written by hand, so there are no updates to follow.')}</p>
+        </div>
+      </details>
     </li>
   );
 }
@@ -239,12 +278,7 @@ export function StatusBoard({ initial = null }: { initial?: StatusSummary | null
             ) : (
               <ul className={s.incidents}>
                 {recent.map((i) => (
-                  <li key={`${i.day}-${i.id}`}>
-                    <StateIcon state={i.state} size={16} />
-                    <span className={s.incDay}>{fmtDay(i.day)}</span>
-                    <span className={s.incName}>{nameOf(i.id)}</span>
-                    <span className={`${s.pill} ${s[`pill_${i.state}`]}`}>{t(STATE_LABEL[i.state])}</span>
-                  </li>
+                  <IncidentItem key={`${i.day}-${i.id}`} i={i} name={nameOf(i.id)} impact={list.find((c) => c.id === i.id)?.impact} history={data.history} t={t} />
                 ))}
               </ul>
             )}

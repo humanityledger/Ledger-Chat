@@ -67,3 +67,15 @@ export function incidents(history: Record<string, (DayCount | null)[]>, max = 12
   }
   return out.sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : RANK[b.state] - RANK[a.state])).slice(0, max);
 }
+
+/**
+ * Design 284 (incident detail): the checks behind one incident, read from the same measured history.
+ * Nobody writes an incident by hand, so there is nothing else to show: no timeline, no updates.
+ * null when that day is not in the history (or was not measured).
+ */
+export function incidentChecks(history: Record<string, (DayCount | null)[]>, inc: Pick<Incident, 'day' | 'id'>): (Omit<DayCount, 'd'> & { total: number }) | null {
+  const d = (history[inc.id] ?? []).find((x) => x?.d === inc.day);
+  if (!d) return null;
+  const total = d.operational + d.limited + d.degraded + d.outage;
+  return total ? { total, operational: d.operational, limited: d.limited, degraded: d.degraded, outage: d.outage } : null;
+}

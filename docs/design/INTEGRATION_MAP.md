@@ -367,7 +367,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 281 | Estado del servicio | Móvil | `Estado.dc.html` | `components/status/StatusBoard.tsx` (estado con icono y palabra, sin puntos ni pulso) | Integrado |
 | 282 | Ayuda y reporte de problemas | Móvil | `Ayuda.dc.html` | nueva | Diseñado |
 | 283 | Estado del servicio en la web | Escritorio | `D283.dc.html` | `components/status/StatusBoard.tsx` (estado con icono y palabra, sin puntos ni pulso) | Integrado |
-| 284 | Incidente: detalle | Móvil | `D284.dc.html` | `components/status/StatusBoard.tsx` | Diseñado |
+| 284 | Incidente: detalle | Móvil | `D284.dc.html` | `components/status/StatusBoard.tsx` (cada incidencia se abre al tocarla: qué significa para ti y las comprobaciones de ese día, cada estado con icono y palabra; `incidentChecks` en `lib/status/logic.ts`. Sin «Actualizaciones» ni «Avisarme cuando se resuelva»: las incidencias salen de las mediciones, nadie las escribe y no hay aviso para ellas) | Integrado |
 | 285 | Sin conexión en toda la app | Móvil | `D285.dc.html` | `components/chat/SyncStatusStrip.tsx` | Integrado |
 | 286 | Error inesperado | Móvil | `D286.dc.html` | `app/error.tsx` + `app/global-error.tsx` | Integrado |
 | 287 | Aviso de actualización | Móvil | `D287.dc.html` | `public/sw.js` (aviso de versión nueva) | Diseñado |
