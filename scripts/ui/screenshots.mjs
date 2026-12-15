@@ -146,6 +146,7 @@ const HARNESS = [
   ['harness-chatlist', '/chat?e2e=chatlist'],
   ['harness-chatlist-empty', '/chat?e2e=chatlist&state=empty'],
   ['harness-chatlist-loading', '/chat?e2e=chatlist&state=loading'],
+  ['harness-chatlist-archived', '/chat?e2e=chatlist&state=archived'],
   ['harness-conversation', '/chat?e2e=conversation'],
   ['harness-conversation-typing', '/chat?e2e=conversation&state=typing'],
   ['harness-conversation-media', '/chat?e2e=conversation&state=media'],

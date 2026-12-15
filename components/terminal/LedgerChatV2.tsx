@@ -2,6 +2,7 @@
 import { WalletGlyph } from '@/components/chat/WalletGlyph';
 import { ChatListRow, formatRowTime } from '@/components/chat/list/ChatListRow';
 import { ChatListFilters, ChatListFilterEmpty, ChatListInboxEmpty, ChatListLoading, ChatListSection } from '@/components/chat/list/ChatListChrome';
+import { ArchivedEntry, ArchivedHeader, ArchivedNote } from '@/components/chat/list/ArchivedChats';
 import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 import { ReportMessageSheet } from '@/components/chat/ReportMessageSheet';
@@ -1133,6 +1134,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // ─── Phase 4: Ecosystem Features ─────────────────────────────────────────────
   const [archivedPeers, setArchivedPeers] = useState<Set<string>>(new Set());
   const [showArchived, setShowArchived] = useState(false); // toggle archived section
+  // Design 044: how many of the chats in the list are archived (an archived peer with no chat here is not counted).
+  const archivedChatCount = useMemo(
+    () => (archivedPeers.size === 0 ? 0 : conversations.filter(c => archivedPeers.has(String(c.peerAddress || '').toLowerCase())).length),
+    [conversations, archivedPeers],
+  );
   const [sidebarMenu, setSidebarMenu] = useState<{ peer: string; x: number; y: number } | null>(null); // right-click on sidebar
   const [editingMsg, setEditingMsg] = useState<{ id: string; content: string } | null>(null); // inline edit state
   const [showClearConfirm, setShowClearConfirm] = useState(false); // clear chat confirmation
@@ -8912,22 +8918,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               <SyncStatusStrip />
               {/* Text another app shared into Ledger Chat: pick the chat (9 Dec 2026). */}
               <SharedTextBanner place="list" />
-              {conversations.length > 0 && archivedPeers.size > 0 && (
-                <button
-                  onClick={() => setShowArchived(!showArchived)}
-                  className="w-full text-left px-4 h-12 border-b border-[#eff1f4] hover:bg-[#f7f8fa] transition-colors flex items-center justify-between"
-                  aria-expanded={showArchived}
-                >
-                  <div className="flex items-center gap-3 text-[#475061]">
-                    <Archive size={17} strokeWidth={1.8} aria-hidden="true" />
-                    <span className="text-[14px] font-medium">{showArchived ? tr("Back to chats") : tr("Archived")}</span>
-                  </div>
-                  <span className="flex items-center gap-1 text-[13px] text-[#5b606b] tabular-nums">
-                    {archivedPeers.size}
-                    <ChevronRight size={16} strokeWidth={1.9} className={`transition-transform ${showArchived ? 'rotate-90' : ''}`} aria-hidden="true" />
-                  </span>
-                </button>
-              )}
+              {/* Design 044: "Archived" and how many; inside, a header with Back and the count. */}
+              {conversations.length > 0 && showArchived ? (
+                <ArchivedHeader count={archivedChatCount} onBack={() => setShowArchived(false)} />
+              ) : conversations.length > 0 && archivedChatCount > 0 ? (
+                <ArchivedEntry count={archivedChatCount} onOpen={() => setShowArchived(true)} />
+              ) : null}
               {!showArchived && chatFilter === 'all' && (
                 <div className="pb-1">
                   <PrivateNotesRow active={privateNotesOpen} onOpen={() => { setPrivateNotesOpen(true); if (!compactLayout) setActivePeer(null); }} />
@@ -8989,6 +8985,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   displayName={displayLabel}
                   isPinned={isPinned}
                   isMuted={isMuted}
+                  isArchived={showArchived}
                   onArchive={() => toggleArchive(conv.peerAddress)}
                   onPin={() => togglePin(conv.peerAddress)}
                   onMute={() => toggleMute(conv.peerAddress)}
@@ -9065,6 +9062,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             );
             })()
           )}
+              {showArchived && conversations.length > 0 && <ArchivedNote />}
             </>
           )}
 
