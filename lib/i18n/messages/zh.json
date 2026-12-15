@@ -6544,5 +6544,20 @@
  "This is not a Ledger Chat archive.": "这不是 Ledger Chat 的存档。",
  "Wrong passphrase or damaged file.": "密码短语错误或文件已损坏。",
  "This archive does not contain a chat history.": "此存档不包含聊天记录。",
- "This archive belongs to another wallet. Sign in with that wallet to restore it.": "此存档属于另一个钱包。请用那个钱包登录后再恢复。"
+ "This archive belongs to another wallet. Sign in with that wallet to restore it.": "此存档属于另一个钱包。请用那个钱包登录后再恢复。",
+ "{n} checks that day:": "当天共 {n} 次检查：",
+ "Drawn from that day’s measurements, not written by hand, so there are no updates to follow.": "这是根据当天的测量得出的，并非人工撰写，因此没有后续更新。",
+ "Aztec network slow": "Aztec 网络缓慢",
+ "Payments take longer than usual": "付款比平时慢",
+ "No new Aztec block for {minutes} min. Private payments wait until blocks are produced again. Messages are not affected.": "Aztec 已有 {minutes} 分钟没有新区块。私密付款会等到重新出块后再处理。消息不受影响。",
+ "See the Aztec network status": "查看 Aztec 网络状态",
+ "Update Ledger Chat": "更新 Ledger Chat",
+ "Part of this page could not be loaded. This usually means a new version was published after you opened it. Updating reloads the page.": "此页面的部分内容无法加载。这通常是因为在你打开页面后发布了新版本。更新会重新加载页面。",
+ "What changed": "更新内容",
+ "Go to sign in": "前往登录",
+ "Update now": "立即更新",
+ "Add a contact": "添加联系人",
+ "Other ways": "其他方式",
+ "Only people whose @username, name or address starts with what you type appear.": "只显示 @用户名、名字或地址以你输入的内容开头的人。",
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "此页面不会显示是谁分享了链接。登录后 Ledger Chat 才会查找。"
 }

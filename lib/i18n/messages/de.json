@@ -6544,5 +6544,20 @@
  "This is not a Ledger Chat archive.": "Das ist kein Ledger-Chat-Archiv.",
  "Wrong passphrase or damaged file.": "Falsche Passphrase oder beschädigte Datei.",
  "This archive does not contain a chat history.": "Dieses Archiv enthält keinen Chatverlauf.",
- "This archive belongs to another wallet. Sign in with that wallet to restore it.": "Dieses Archiv gehört zu einer anderen Wallet. Melde dich mit dieser Wallet an, um es wiederherzustellen."
+ "This archive belongs to another wallet. Sign in with that wallet to restore it.": "Dieses Archiv gehört zu einer anderen Wallet. Melde dich mit dieser Wallet an, um es wiederherzustellen.",
+ "{n} checks that day:": "{n} Prüfungen an diesem Tag:",
+ "Drawn from that day’s measurements, not written by hand, so there are no updates to follow.": "Ergibt sich aus den Messungen dieses Tages und wird nicht von Hand geschrieben, daher gibt es keine Updates zu verfolgen.",
+ "Aztec network slow": "Aztec-Netzwerk langsam",
+ "Payments take longer than usual": "Zahlungen dauern länger als üblich",
+ "No new Aztec block for {minutes} min. Private payments wait until blocks are produced again. Messages are not affected.": "Seit {minutes} Min. kein neuer Aztec-Block. Private Zahlungen warten, bis wieder Blöcke erzeugt werden. Nachrichten sind nicht betroffen.",
+ "See the Aztec network status": "Status des Aztec-Netzwerks ansehen",
+ "Update Ledger Chat": "Ledger Chat aktualisieren",
+ "Part of this page could not be loaded. This usually means a new version was published after you opened it. Updating reloads the page.": "Ein Teil dieser Seite konnte nicht geladen werden. Meist wurde nach dem Öffnen eine neue Version veröffentlicht. Beim Aktualisieren wird die Seite neu geladen.",
+ "What changed": "Was sich geändert hat",
+ "Go to sign in": "Zur Anmeldung",
+ "Update now": "Jetzt aktualisieren",
+ "Add a contact": "Kontakt hinzufügen",
+ "Other ways": "Andere Wege",
+ "Only people whose @username, name or address starts with what you type appear.": "Es erscheinen nur Personen, deren @Nutzername, Name oder Adresse mit deiner Eingabe beginnt.",
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Diese Seite zeigt nicht, wer den Link geteilt hat. Ledger Chat sucht das nach deiner Anmeldung."
 }

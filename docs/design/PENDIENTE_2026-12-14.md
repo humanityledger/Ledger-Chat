@@ -15,13 +15,16 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 15-dic, ola 29 (sistema):** integradas 284, 287 y 296. 290 pasa de «Solo diseño» a «Función nueva»: su «Solo el nombre» no existe y toca la privacidad. Recuento según el mapa: 100 integradas.
+
 **Actualización 14-dic, ola 25 (apariencia):** integradas 225, 231 y 235. 228 pasa a «Falta una parte» (la densidad no tiene efecto visible) y 230 queda pendiente de captura. El mapa manda.
 
 **Actualización 14-dic, ola 24:** integradas 201, 208 y 215 (Ajustes). El push de un mensaje ya no lleva su texto a nuestro servidor salvo que la persona active las vistas previas (`pushRelayText`). Recuento según el mapa: 88 integradas.
 
 **Actualización 14-dic, ola 9:** integradas 014, 050, 051, 182, 183, 187, 189, 190, 197 y 198. Quedan 53 integradas, 45 protegidas y 202 por integrar (193 diseñadas, 2 con base lista, 7 bloqueadas). El mapa (`INTEGRATION_MAP.md`) manda.
 
-**Actualización 15-dic, ola 30 (copia del historial y nodo):** integradas 031, 032 y 218. Recuento según el mapa: 100 integradas, sin contar los PR abiertos de las olas 28 y 29.
+**Actualización 15-dic, ola 30 (copia del historial y nodo):** integradas 031, 032 y 218. Recuento según el mapa: 107 filas en «Integrado» al unir `main` con las olas 28 y 29.
+**Actualización 14-dic, ola 28 (contactos):** integradas 184, 185, 191 y 192. 188 sigue pendiente (pestaña Contactos dentro de `LedgerChatV2`; la edad de la cuenta no existe). Recuento según el mapa: 101 integradas.
 
 **Actualización 14-dic, ola 26 (historias):** integradas 148, 149, 152 y 153. 157 sigue pendiente: su respuesta en línea depende de 151 (función nueva). Recuento según el mapa: 95 integradas, con la ola 25.
 
@@ -295,15 +298,15 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 |---|---|---|---|
 | 182 | Bandeja de solicitudes | Base lista | Base lista: cerrar sobre la hoja común (`ContactRequestsPanel`). |
 | 183 | Detalle de una solicitud | Base lista | Base lista: cerrar sobre la hoja común. |
-| 184 | Añadir un contacto | Solo diseño | `LedgerChatUserSearch`. |
-| 185 | Código de contacto | Solo diseño | `ProfileShare`. Texto corregido: escanear el código abre el perfil y se envía una solicitud; no añade al momento. |
+| 184 | Añadir un contacto | **Integrado** (ola 28) | `LedgerChatUserSearch` con la estructura del tablero: filas de una ld-card, verificación con icono y palabra, «Otras formas» (escáner y tu código). La nota dice lo que hace `/api/chat/users/search` (coincidencia por el principio); se omite «no hay directorio que se pueda recorrer» porque otras rutas listan cuentas. Test: `test/unit/chat/contact-boards-184-185-191-192.test.ts`. Sin captura. |
+| 185 | Código de contacto | **Integrado** (ola 28) | `ProfileSharePanel`: la tarjeta protegida sin cambios; enlace, acciones y restablecer como ld-cards, restablecer con `ConfirmDialog`, carga sin pulso. Se conserva el texto del código («puede abrir un chat contigo»): abrir el enlace inicia el chat y te envía una solicitud. Sin captura. |
 | 186 | Primer chat tras aceptar | Base lista | Base lista: cerrar sobre la hoja común. |
 | 187 | Solicitudes filtradas | Base lista | Base lista. Texto corregido: son los primeros mensajes que retiene el escudo de privacidad (`lib/g8/quarantine.ts`), guardados solo en este dispositivo. |
-| 188 | Lista de contactos | Solo diseño | Contactos (`ChatContact`). |
+| 188 | Lista de contactos | Solo diseño | Pestaña Contactos de `LedgerChatV2` (`sidebarTab === 'contacts'`). «Cuenta de 3 días» necesita la edad de la cuenta (091): omitirlo al integrar. |
 | 189 | Solicitud enviada, pendiente | Solo diseño | Solicitud pendiente. |
 | 190 | Solicitud rechazada | Solo diseño | Texto corregido: no hay plazo para volver a pedir; solo un límite de frecuencia. |
-| 191 | Perfil público web | Solo diseño | Perfil público en `app/u`. |
-| 192 | Compartir tu perfil | Solo diseño | `ProfileShare`. |
+| 191 | Perfil público web | **Integrado** (ola 28) | `app/u/page.tsx` con ld-card y un h1. Omitidos nombre, foto y verificada: la página no consulta al servidor; el chat busca el enlace tras entrar. Sin captura. |
+| 192 | Compartir tu perfil | **Integrado** (ola 28) | Mismo panel que 185. Omitido «Perfil público activado»: no existe ese interruptor (sí restablecer el enlace). Sin captura. |
 | 193 | Editar un contacto | Falta una parte | Hay nombres en contactos y búsqueda; falta comprobar que el nombre propio de un contacto se guarda solo en tu lado. |
 | 195 | Denunciar una cuenta | Falta una parte (tiendas, B3) | Hecho: Información del contacto › Denunciar la cuenta, con bloquear a la vez (`ReportMessageSheet` en modo cuenta, `kind: "account"` en `/api/moderation/report`, una denuncia por persona). Falta del tablero: los motivos «Se hace pasar por otra persona» y «Estafa o inversión falsa», el campo de detalles (necesita una columna nueva) y el plazo de respuesta, que decide Stefan (D6). |
 | 196 | Contactos en común | Función nueva | No existen contactos en común. |
@@ -367,16 +370,16 @@ Nada pendiente (protegidas o integradas).
 | 281 | Estado del servicio | Solo diseño | `StatusBoard`. |
 | 282 | Ayuda y reporte de problemas | Función nueva | No existe enviar un problema con datos técnicos. |
 | 283 | Estado del servicio en la web | Solo diseño | `StatusBoard` en la web. |
-| 284 | Incidente: detalle | Solo diseño | Detalle de incidente en `StatusBoard`. |
-| 287 | Aviso de actualización | Solo diseño | Aviso de versión nueva en `public/sw.js` («New version deployed»). El mapa apuntaba a `LedgerUpdatesTab`, que son las Historias. |
+| 284 | Incidente: detalle | **Integrado** (ola 29) | Cada incidencia de `StatusBoard` se abre al tocarla con lo que significa y las comprobaciones de ese día (`incidentChecks`). Fuera del tablero «Actualizaciones» y «Avisarme cuando se resuelva»: no existen. Test: `test/unit/status/status-boards-284-287-296.test.ts`. Sin captura. |
+| 287 | Aviso de actualización | **Integrado** (ola 29) | El aviso estaba en `components/ui/GlobalErrorBoundary.tsx` («New version deployed»), no en `public/sw.js`, que se actualiza solo. Ahora es `UpdateNotice`, con las piezas ld-*. Fuera del tablero «Incluye arreglos de seguridad», «no se pierde nada» y «Luego». Test: `test/unit/status/status-boards-284-287-296.test.ts`. Sin captura. |
 | 288 | Artículo de ayuda | Función nueva | No hay artículos de ayuda dentro de la app. |
 | 289 | Problema enviado | Función nueva | Depende de 282. |
-| 290 | Notificación del sistema: mensaje | Solo diseño | Notificaciones push en `public/sw.js`. El mapa decía «nueva». Ola 24: el push ya no lleva el texto si las vistas previas están desactivadas, ni sale con No molestar, chat silenciado o avisos desactivados (`pushRelayText`); falta la pantalla. |
+| 290 | Notificación del sistema: mensaje | Función nueva (ola 29) | Notificaciones push en `public/sw.js`. El mapa decía «nueva». Ola 24: el push ya no lleva el texto si las vistas previas están desactivadas, ni sale con No molestar, chat silenciado o avisos desactivados (`pushRelayText`); falta la pantalla. Ola 29: no es solo diseño. El tablero muestra el remitente sin el texto («Solo el nombre»), opción que no existe: hoy el aviso dice «New message» o lleva el texto. Añadirla haría pasar el nombre por nuestro servidor y el servicio push: necesita ficha. |
 | 291 | Notificación del sistema: llamada | Falta una parte | Hay avisos de llamada en la app (`components/activities`); falta la notificación del sistema de llamada entrante. |
 | 292 | Aviso dentro de la app | Función nueva | No existe el aviso dentro de la app de un mensaje de otro chat. |
 | 293 | Instalar la app | Solo diseño | `PWAInstallBanner`. El mapa decía «nueva». |
 | 295 | Riesgos de la beta | Solo diseño | `AlphaRiskAck`. |
-| 296 | Red de Aztec lenta | Solo diseño | `StatusBoard`. |
+| 296 | Red de Aztec lenta | **Integrado** (ola 29) | Tarjeta en `StatusBoard` cuando no llega un bloque nuevo en más de 10 min, con los minutos medidos (`slowBlockMinutes`, misma regla que el servidor con `blockState`). No va en la wallet (protegida). Fuera «[MINUTOS] en confirmar» y «tu pago no se pierde»: no se miden. Test: `test/unit/status/status-boards-284-287-296.test.ts`. Sin captura. |
 | 298 | Navegación privada detectada | Función nueva | No se detecta la navegación privada. |
 
 ## Orden recomendado
