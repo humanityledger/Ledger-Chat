@@ -130,7 +130,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 083 | El contacto cambió de dispositivo | Móvil | `D083.dc.html` | `components/chat/ContactInfoPanel.tsx` | Diseñado |
 | 084 | Adjunto que falló | Móvil | `D084.dc.html` | `components/chat/RemoteAttachmentBubble.tsx` | Integrado |
 | 085 | Permiso de micrófono denegado | Móvil | `D085.dc.html` | `components/chat/PermissionSheet.tsx` | Integrado |
-| 086 | Cámara para enviar una foto | Móvil | `D086.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
+| 086 | Cámara para enviar una foto | Móvil | `D086.dc.html` | `components/terminal/LedgerChatV2.tsx` (`cameraRef`; función nueva desde la ola 38: la cámara es la del sistema, `<input capture>`, y la app no tiene visor, disparador ni cambio de cámara. Ficha `docs/plan/fichas/086-camara-en-la-app.md`, Propuesta. El tablero ya no promete «sin ubicación ni datos de la cámara»: se quitan solo cuando la foto se puede volver a codificar, `lib/chat/compress-image.ts`) | Diseñado |
 | 087 | Editar una foto antes de enviar | Móvil | `D087.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
 | 088 | Visor de PDF | Móvil | `D088.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
 | 089 | Mensajes programados | Móvil | `D089.dc.html` | `components/chat/ScheduledMessagesSheet.tsx` | Integrado |

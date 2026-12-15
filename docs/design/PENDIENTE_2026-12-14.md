@@ -186,7 +186,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 083 | El contacto cambió de dispositivo | Función nueva | No hay aviso de cambio de números de seguridad cuando el contacto cambia de dispositivo. |
 | 084 | Adjunto que falló | Función nueva | No hay reintento de un adjunto que falló al subir (sí reintentos automáticos en archivos por partes). |
 | 085 | Permiso de micrófono denegado | Solo diseño | Permiso de micrófono denegado. |
-| 086 | Cámara para enviar una foto | Solo diseño | La captura con cámara existe en `LedgerChatV2` y `PrivateNotesView`. |
+| 086 | Cámara para enviar una foto | Función nueva | Ola 38: la captura existe, pero es la cámara del sistema (`<input type="file" capture>` en `LedgerChatV2` y `PrivateNotesView`); la pantalla del tablero (visor, disparador, cambiar de cámara, vídeo) no existe en la app. Ficha `docs/plan/fichas/086-camara-en-la-app.md` (Propuesta). «Sin ubicación ni datos de la cámara» no es siempre verdad (`compress-image.ts` los quita solo si puede volver a codificar la foto): tablero corregido. |
 | 087 | Editar una foto antes de enviar | Función nueva | No existe editor de fotos (recortar, girar, tapar). |
 | 088 | Visor de PDF | Falta una parte | Los PDF se envían y descargan (`RemoteAttachmentBubble`); falta el visor dentro de la app. |
 | 091 | Chat con alguien sin verificar | Función nueva | Hasta el 31-12-2026 hay cuentas sin marca de verificación (entrada con Ethereum); falta la edad de la cuenta, que la app no guarda. |
