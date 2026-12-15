@@ -6569,5 +6569,8 @@
  "Add a contact": "Añadir un contacto",
  "Other ways": "Otras formas",
  "Only people whose @username, name or address starts with what you type appear.": "Solo aparece quien tiene un @usuario, un nombre o una dirección que empieza por lo que escribes.",
- "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Esta página no muestra quién compartió el enlace. Ledger Chat lo busca cuando entras."
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Esta página no muestra quién compartió el enlace. Ledger Chat lo busca cuando entras.",
+ "Encrypted on this device and sent only to your other devices. No one else can read it, not even us.": "Se cifra en este dispositivo y solo llega a tus otros dispositivos. Nadie más puede leerlo, tampoco nosotros.",
+ "Loading notes": "Cargando notas",
+ "Every note is deleted on this device and on your other devices. This cannot be undone.": "Se borran todas las notas en este dispositivo y en tus otros dispositivos. No se puede deshacer."
 }

@@ -6569,5 +6569,8 @@
  "Add a contact": "Добавить контакт",
  "Other ways": "Другие способы",
  "Only people whose @username, name or address starts with what you type appear.": "Показываются только те, чьё @имя пользователя, имя или адрес начинается с введённого текста.",
- "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Эта страница не показывает, кто поделился ссылкой. Ledger Chat узнаёт это после входа."
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Эта страница не показывает, кто поделился ссылкой. Ledger Chat узнаёт это после входа.",
+ "Encrypted on this device and sent only to your other devices. No one else can read it, not even us.": "Шифруется на этом устройстве и попадает только на ваши другие устройства. Больше никто не может это прочитать, даже мы.",
+ "Loading notes": "Загрузка заметок",
+ "Every note is deleted on this device and on your other devices. This cannot be undone.": "Все заметки будут удалены на этом и на ваших других устройствах. Это нельзя отменить."
 }
