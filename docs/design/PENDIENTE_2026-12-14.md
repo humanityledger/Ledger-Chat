@@ -29,6 +29,7 @@
 **Actualización 14-dic, ola 26 (historias):** integradas 148, 149, 152 y 153. 157 sigue pendiente: su respuesta en línea depende de 151 (función nueva). Recuento según el mapa: 95 integradas, con la ola 25.
 
 **Actualización 15-dic, ola 31 (conversación):** integradas 059, 102 y 103. De 059 quedan fuera «En pausa», «Reanudar» y «Solo con wifi», que no existen. Recuento según el mapa: 110 filas en «Integrado» al unir `main` con las olas 28 a 30.
+**Actualización 15-dic, ola 32 (entrada I):** integradas 001, 022 y 023. 004 sigue pendiente (decisión de Stefan: /connect contra el tablero, y la wallet como opción de entrada). 023 cambia de veredicto: no hay un plazo fijo de 7 días. Recuento: 113 filas en «Integrado» según `scripts/design/map-status.py`.
 
 ## Errores que tenía el estado anterior
 
@@ -49,7 +50,7 @@ Se contrastaron las 173 explicaciones de los tableros pendientes con el código.
 | 007 | Solo se envía una prueba, no tus toques | El recorrido se envía al servidor para comprobarlo; no lo guardamos |
 | 009 | Los mensajes están abiertos a quien entre con Ethereum | Hasta el 31-12-2026 también se entra con Ethereum, sin la marca de verificada |
 | 019 | No guardamos cómo te verificaste | No guardamos el documento ni su número |
-| 023 | [PLAZO DE SESIÓN] sin uso | 7 días |
+| 023 | [PLAZO DE SESIÓN] sin uso | 7 días; desde la ola 32, sin plazo: la sesión se renueva hasta 30 días desde que entraste (`/api/auth/session-heal`) |
 | 039, 075 | Las notas nunca salen del dispositivo | Llegan cifradas a tus otros dispositivos |
 | 040 | Las historias se cifran como los mensajes | Se guardan en nuestro servidor, sin cifrado de extremo a extremo |
 | 041 | Ctrl + N para un chat nuevo | Ctrl + / para ver los atajos |
@@ -109,10 +110,10 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 
 | N.º | Pantalla | Qué es | Qué falta exactamente |
 |---|---|---|---|
-| 001 | Bienvenida sin asistencia | Solo diseño | Existe `OnboardingFlow` (pasos con `step`). Usa aún el verde `#25D366` en los puntos de paso: pasarlo a la tinta de la norma. |
+| 001 | Bienvenida sin asistencia | **Integrado** (ola 32) | El flujo que se monta es `LedgerChatOnboarding` (`OnboardingFlow` no se monta). Paso 1 con la estructura del tablero: «Paso n de N» en palabras (`lib/onboarding/steps.ts`: sin PIN el último paso es «4 de 4», no «5 de 4»), un `h1`, tres datos en una ld-card y una acción. Fuera el verde heredado `#20bd5a` (botón del paso 2 y círculo final) y el icono que giraba en bucle al guardar; los pasos aparecen en 160 ms. Textos del tablero corregidos: «no podemos leerlos» dice ahora que, con las vistas previas encendidas, su texto pasa por nuestro servidor; fuera «En el paso 3 dejas lista la recuperación» (el paso 3 es el perfil) y «Siempre avisamos antes de enviar dinero». Omitidos los pasos 2 y 3 del tablero (nombre con «Disponible», recuperación): el código no los tiene. `test/unit/onboarding/entry-boards-001-022-023.test.ts`. Sin captura. |
 | 002 | Recuperar la cuenta | Solo diseño | Recuperar con passkey o con otro dispositivo: modelo vigente de `docs/design/ACCOUNT_RECOVERY_PASSKEY.md`. |
 | 003 | Persona verificada sin pasaporte | Decisión | Contradice la puerta actual: toda cuenta se verifica con ZKPassport (`PERSONHOOD_REQUIRED`). No existen avales ni verificación por correo antiguo. Decidir si se ofrece otra vía o retirar el diseño. |
-| 004 | Entrar en Ledger Chat | Solo diseño | Entrada con passkey existente. |
+| 004 | Entrar en Ledger Chat | Solo diseño | Entrada con passkey existente. Ola 32: no integrado. /connect ya es más rico que el tablero (material de ZKPassport fijado por `connect-design.test.ts`) y el tablero pone la wallet de Ethereum al mismo nivel que la llave de acceso, que es lo que decide el bloqueo de 005 y 006. Necesita decisión de Stefan. |
 | 005 | Entrar con una wallet de Ethereum | Bloqueado | Bloqueado por decisión. |
 | 006 | Firma rechazada en la wallet | Bloqueado | Bloqueado por decisión. |
 | 007 | Prueba humana del mosaico | Solo diseño | Existe la prueba del mosaico (`HumanGateCard`, `lib/g8/humanGate.ts`). Texto del tablero corregido: el recorrido sí se envía al servidor para comprobarlo. |
@@ -127,8 +128,8 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 019 | Verificación completada | Solo diseño | `HumanVerificationCenter`. Texto corregido: se guarda que verificaste, no el documento ni su número. |
 | 020 | Borrar la cuenta: confirmación | **Integrado** (tiendas, B1) | `DELETE /api/user/account` borra en una transacción lo que guarda el servidor (`lib/account/deletion.ts`, un paso por tabla con su motivo); hoja en Ajustes › Perfil y dispositivos y en Seguridad; página pública `/account/delete`. Test: `test/unit/account/account-deletion.test.ts`. Sin captura. |
 | 021 | Aceptar los términos de la beta | Decisión | Necesita [VERSIÓN DE LOS TÉRMINOS]: `ALPHA_TERMS_VERSION` está vacía hasta que haya términos firmados (OD-8, abogado + Stefan). |
-| 022 | Elegir idioma al empezar | Solo diseño | Selector de idioma existente (`LOCALE_NAMES`, cookie `hl_locale`). |
-| 023 | Sesión caducada | Solo diseño | Dato resuelto en el tablero: la sesión dura 7 días (`maxAge: 604800`). |
+| 022 | Elegir idioma al empezar | **Integrado** (ola 32) | `LanguagePicker` con la variante `start` en el paso 1 de la bienvenida: la lista se abre en el sitio (una hoja quedaría debajo de la bienvenida), «Puedes cambiarlo luego en Ajustes» y «Traducido por máquina» en ru, de y zh (`lib/i18n/languageHint.ts`; también en Ajustes, junto al nombre en tu idioma). Elegir recarga la página en ese idioma, como en Ajustes. Sin captura. |
+| 023 | Sesión caducada | **Integrado** (ola 32) | Donde se ve de verdad: `PinPrompt`, fase sin sesión (401 de `/api/auth/enclave-pin`). «Volver a iniciar sesión», qué pasó y que los chats siguen en el buzón cifrado, sin teclado (un PIN tecleado solo podía fallar otra vez) y una acción principal a `/connect`; ya no sale en rojo. Veredicto corregido: no hay un plazo fijo de 7 días, la cookie dura 7 días y `/api/auth/session-heal` la renueva hasta 30 días desde que entraste; la frase sale del tablero. Sin captura. |
 
 ### Dispositivos y sincronización
 
