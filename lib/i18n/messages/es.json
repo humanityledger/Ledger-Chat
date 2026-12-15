@@ -6515,5 +6515,9 @@
  "Stories last 24 hours. You can share a new one at any time.": "Las historias duran 24 horas. Puedes compartir otra cuando quieras.",
  "Stories last 24 hours. {name} can share a new one at any time.": "Las historias duran 24 horas. {name} puede compartir otra cuando quiera.",
  "Files download encrypted and are decrypted on your device.": "Los archivos se descargan cifrados y se descifran en tu dispositivo.",
- "Download {name}": "Descargar {name}"
+ "Download {name}": "Descargar {name}",
+ "Add a contact": "Añadir un contacto",
+ "Other ways": "Otras formas",
+ "Only people whose @username, name or address starts with what you type appear.": "Solo aparece quien tiene un @usuario, un nombre o una dirección que empieza por lo que escribes.",
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Esta página no muestra quién compartió el enlace. Ledger Chat lo busca cuando entras."
 }

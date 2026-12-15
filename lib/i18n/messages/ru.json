@@ -6515,5 +6515,9 @@
  "Stories last 24 hours. You can share a new one at any time.": "Истории живут 24 часа. Вы можете поделиться новой в любое время.",
  "Stories last 24 hours. {name} can share a new one at any time.": "Истории живут 24 часа. {name} может поделиться новой в любое время.",
  "Files download encrypted and are decrypted on your device.": "Файлы загружаются в зашифрованном виде и расшифровываются на вашем устройстве.",
- "Download {name}": "Скачать {name}"
+ "Download {name}": "Скачать {name}",
+ "Add a contact": "Добавить контакт",
+ "Other ways": "Другие способы",
+ "Only people whose @username, name or address starts with what you type appear.": "Показываются только те, чьё @имя пользователя, имя или адрес начинается с введённого текста.",
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Эта страница не показывает, кто поделился ссылкой. Ledger Chat узнаёт это после входа."
 }
