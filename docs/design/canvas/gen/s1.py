@@ -27,9 +27,11 @@ M(17, ('Dar un aval', 'Óscar Méndez te lo pide'), CP(f'<div style="display: fl
   bar_html=BAR2('No le conozco', 'Avalar a Óscar'))
 M(18, ('Cuenta veterana', 'Comprobando'), HERO('clock', 'Comprobando en tu teléfono', 'Se verifica la firma del proveedor sobre un correo antiguo tuyo. El contenido y la dirección no salen del dispositivo.', 'subtle'),
   C(RST('Leer el correo elegido', 'ok', 'Hecho'), RST('Comprobar la firma', 'muted', '0:08'), RST('Generar la prueba', 'muted', 'Después')), bar_html=bar('Cancelar'))
-M(19, None, HERO('check', 'Eres persona verificada', 'Aparece la marca junto a tu nombre. Puedes escribir a quien solo acepta personas verificadas.', 'ok', True),
+# 019: no hay ajuste «solo personas verificadas»; el servidor guarda dos huellas con clave para impedir una segunda cuenta,
+# así que no se dice «solo que lo verificaste» (components/g8/HumanVerificationCenter.tsx).
+M(19, None, HERO('check', 'Eres persona verificada', 'Aparece la marca junto a tu nombre.', 'ok', True),
   CP(f'<div style="display: flex; gap: 12px; align-items: center">{av("LR", 48)}<div><p class="t1s">Lucía Romero</p><div style="margin-top: 2px">{status("ok", "Persona verificada")}</div></div></div>'),
-  N('shield', 'No guardamos el documento ni su número, solo que lo verificaste. Una persona, una cuenta.'), bar_html=bar('Hecho'))
+  N('shield', 'No guardamos el documento ni su número. Una persona, una cuenta: el servidor rechaza una segunda cuenta de la misma persona.'), bar_html=bar('Hecho'))
 OVER(20, 'Cuenta', DIALOG('¿Borrar tu cuenta?', 'Se borran tu nombre de usuario y tu perfil de Ledger Chat. [QUÉ MÁS SE BORRA EN EL SERVIDOR]. Los mensajes ya entregados siguen en los dispositivos de los demás.',
      'Cancelar', 'Borrar la cuenta', True, '<div class="note" style="margin-top: 12px"><span>Antes, retira tu saldo: la wallet no se borra, pero sin la cuenta no podrás usarla desde Ledger Chat.</span></div>'))
 M(21, ('Términos de la beta', 'Léelos antes de seguir'), CP('<p class="t1s">Lo importante, en corto</p><ul style="margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 20px; color: #475061"><li>Es una beta: puede haber fallos y perder lo que envíes.</li><li>No custodiamos tu dinero ni tus claves.</li><li>Tolerancia cero al abuso: se puede denunciar y bloquear.</li><li>HLC no tiene valor; los pagos con valor son en cUSDC.</li></ul>'),
