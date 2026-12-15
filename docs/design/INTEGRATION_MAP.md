@@ -4,6 +4,8 @@
 
 **14 de diciembre de 2026, decisiones de Stefan:** (1) la wallet privada, con sus animaciones, y el ID card dorado de persona verificada no cambian (`test/unit/design/protected-surfaces.test.ts`); (2) se mantiene el **liquid glass**: los diseños dan la estructura de cada pantalla y las piezas `ld-*` llevan los materiales de cristal de `app/glassmorphism.css` (`test/unit/design/liquid-glass-ds.test.ts`). El dock flotante (Chats | Llamadas | Historias + orbe de Comunidades) y el compositor de cristal se quedan; el 058 no sustituye al dock.
 
+**15 de diciembre de 2026, ola 38 (medios y notas, ola 39 del plan):** integradas 067 (visor de fotos) y 075 (notas privadas): 112 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`. 086 (cámara) pasa a función nueva: la cámara es la del sistema; ficha `docs/plan/fichas/086-camara-en-la-app.md`. Corregidos de paso dos textos que el código no respaldaba: notas privadas decía «nunca se envían a ningún sitio» (llegan cifradas a tus otros dispositivos) y vaciar las notas decía «en este dispositivo» (se vacían en todos los tuyos).
+
 Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se toca su aspecto), **Bloqueado por decisión** (005/006 entrar con wallet, 058 barra inferior: se queda el dock, 104/105 crear grupo desde el chat, 159/181 cifra de latencia).
 
 **15 de diciembre de 2026, ola 31 (conversación):** integradas 059 (archivo grande recibido), 102 (vídeo dentro del chat) y 103 (escribiendo y presencia): 110 filas en «Integrado» en el mapa al unir `main` con las olas 28 a 30. 103 quita la animación en bucle de «escribiendo» y traduce la línea de presencia, que salía en inglés en todos los idiomas. Ver `PENDIENTE_2026-12-14.md`.
