@@ -18,6 +18,8 @@ Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se t
 
 Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/design/VERIFICACION_2026-12-13.md`). Estados: **Diseñado** (en el lienzo, sin código), **Base lista** (usa `components/ledger-ds`), **Integrado** (en producción con tests). Integrados el 14 dic: 093, 117, 118, 160, 199 (y todas las secciones de Ajustes con las piezas ld-*), 286, 297. Pasada de legibilidad en todas las pantallas no protegidas (grises a 4,5:1 o más, nada por debajo de 12 px). Base lista: la hoja compartida de Solicitudes y Nuevo grupo (182, 183, 186, 187). «nueva» = no hay componente; necesita diseño de datos y de API antes que UI.
 
+**15 de diciembre de 2026, ola 30 (copia del historial y nodo):** integradas 031, 032 y 218 (100 integradas en el mapa, sin contar los PR abiertos de las olas 28 y 29). Los fallos de la copia salían en inglés; ahora se traducen. Tableros 032 y 218 corregidos en `docs/design/canvas/gen`.
+
 **14 de diciembre de 2026, ola 26 (historias):** integradas 148, 149, 152 y 153 (95 integradas en el mapa, con la ola 25). 157 (historias en escritorio) no se integró: su «Responder a Sara» es responder a una historia (151, función nueva).
 
 ### Entrada y cuenta
@@ -59,8 +61,8 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 028 | Aprobar un dispositivo nuevo | Móvil | `EnlazarAprobar.dc.html` | `components/link/DeviceKeyApprover.tsx` | Diseñado |
 | 029 | Enlace caducado | Móvil | `D029.dc.html` | `components/link/PhoneLinkScanner.tsx` | Diseñado |
 | 030 | Sincronización del primer arranque | Escritorio | `SyncInicial.dc.html` | nueva | Diseñado |
-| 031 | Copia de seguridad del historial | Móvil | `CopiaHistorial.dc.html` | `components/chat/settings/HistoryBackupSheet.tsx` | Diseñado |
-| 032 | Restaurar una copia | Móvil | `D032.dc.html` | `components/chat/settings/HistoryBackupSheet.tsx` | Diseñado |
+| 031 | Copia de seguridad del historial | Móvil | `CopiaHistorial.dc.html` | `components/chat/settings/HistoryBackupSheet.tsx`, `lib/backup/messages.ts` (ola 30: la copia es la página, con una acción «Descargar la copia», y restaurar es una fila; los fallos ya se traducen; se queda la descarga RGPD de lo que guarda el servidor) | Integrado |
+| 032 | Restaurar una copia | Móvil | `D032.dc.html` | `components/chat/settings/HistoryBackupSheet.tsx` (ola 30: página propia con Atrás, el archivo elegido con su tamaño, la frase y «Restaurar»; sin la fecha de creación del tablero: va dentro del archivo cifrado; el archivo es `.lcarchive`, no `.lcbak`) | Integrado |
 | 033 | Desconectar un dispositivo: confirmación | Móvil | `D033.dc.html` | `components/chat/ui/ConfirmDialog.tsx` en `LinkedDevicesPanel` | Integrado |
 | 034 | Cambio de red: contacto ya migrado | Móvil | `D034.dc.html` | `components/chat/SyncStatusStrip.tsx` | Diseñado |
 | 035 | Cambio de red: aviso en la lista de chats | Móvil | `D035.dc.html` | `components/chat/SyncStatusStrip.tsx` | Diseñado |
@@ -286,7 +288,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 215 | Liberar espacio | Móvil | `D215.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado |
 | 216 | Exportar un chat | Móvil | `D216.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
 | 217 | Excepciones de notificaciones | Móvil | `D217.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 218 | Nodo de Aztec | Móvil | `D218.dc.html` | `components/chat/settings/NodeChoiceSheet.tsx` | Diseñado |
+| 218 | Nodo de Aztec | Móvil | `D218.dc.html` | `components/chat/settings/NodeChoiceSheet.tsx` (ola 30: nodo público o propio como grupo de radio y una acción; sin «Recomendado» ni «Comprobar y guardar»: el nodo se comprueba al abrir la wallet, no al guardar; tablero corregido) | Integrado |
 | 219 | Cookies y consentimiento | Escritorio | `D219.dc.html` | `components/privacy/CookieContext.tsx` | Diseñado |
 | 220 | Lo que ve nuestro servidor | Móvil | `D220.dc.html` | `components/privacy/DisclosurePanel.tsx` | Diseñado |
 | 221 | Accesibilidad | Móvil | `D221.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |

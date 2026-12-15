@@ -12,6 +12,13 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 15-Dic-W30 (Claude, scheduled run: one wave of PROMPT_INTEGRACION_TOTAL) | claude/wave-30-backup-node
+  - Integrated: 031 chat history backup (the backup is the page, one primary "Download the backup", restore as an ld-row), 032 restore a backup (its own page with Back, the chosen file's name and size, "Restore", never deletes), 218 Aztec node (public or own as an ld radio group, one action that follows the choice). Same behaviour: sealArchive, restoreChatHistory and setChosenNodeUrl are untouched.
+  - Fixed on the way: backup failures and refused node addresses were shown in English (lib/backup/messages.ts; t(problem)); a non-JSON file showed the parser's message.
+  - Not from the boards: 032's creation date (inside the encrypted file) and ".lcbak"; 218's "Recommended", "Check and save" and "that IP never reaches us". Boards 032 and 218 corrected in docs/design/canvas/gen (build + verify/run.py: 0 unexplained).
+  - Open wave PRs #543 and #545: mergeable (blocked only by review), no conflicts; none of their screens repeated.
+  - Evidence (standalone vitest 2 in /tmp/vt, react/sonner/lucide installed there): backup-node-boards-031-032-218 13/13, ledger-ds 14/14, settings-effects 9/9, dockerfile-args 11/11, message-kind 5/5, chatlist-harness 23/23, chat-sheets-design 30/30, i18n (5 files), settings-sync, protected-surfaces, liquid-glass, place-request-and-export pass. check-forbidden-copy and forbidden-patterns pass. tsc --strict on the changed files: no diagnostics in them (the rest are unresolved packages in untouched files).
+  - Not run: full tsc --noEmit, next build, UI shots (no node_modules for the app here; the shots run in the "UI screenshots" workflow).
 - [~] SESSION 14-Dic-W26 (Claude, scheduled run: one wave of PROMPT_INTEGRACION_TOTAL) | claude/wave-26-stories
   - Integrated: 148 story composer ("New story", one primary "Post for 24 hours", who sees it as one ld-row), 149 who sees your story (its own step in the sheet; the audience the API takes), 152 photo or video note (stored on our server, encrypted at rest, unavailable after 24 h: media TTL then 404), 153 expired story (StoryViewer shows "This story is no longer here" and Close instead of loading; lib/chat/story-expiry.ts).
   - Not integrated: 157 (its inline reply is 151, a new function); 149's "except…", allow replies and screenshot alerts (not in the API). PR #540 (with the fixes to map rows 007/008…, dockerfile-args and message-kind) is merged into this branch.
