@@ -94,7 +94,7 @@ export const zkpassportPage: DocPage = {
       t: "hint",
       tone: "info",
       title: "Abstract",
-      text: "Every Ledger Chat account belongs to one verified person. The verification uses [ZKPassport](https://zkpassport.id): the person's phone reads the chip of their passport or national ID card, checks the issuing state's signature, compares their live face with the chip photo, and produces zero-knowledge proofs of only what Ledger Chat asks for. This note describes the cryptography of that protocol from its circuits, the exact query Ledger Chat sends, the checks its server performs, what is stored and where, the attacks the design answers, and the limits that remain.",
+      text: "Every verified Ledger Chat account belongs to one person. The verification uses [ZKPassport](https://zkpassport.id): the person's phone reads the chip of their passport or national ID card, checks the issuing state's signature, compares their live face with the chip photo, and produces zero-knowledge proofs of only what Ledger Chat asks for. This note describes the cryptography of that protocol from its circuits, the exact query Ledger Chat sends, the checks its server performs, what is stored and where, the attacks the design answers, and the limits that remain.",
     },
     {
       t: "hint",
@@ -210,7 +210,7 @@ export const zkpassportPage: DocPage = {
     { t: "h2", text: "8. How Ledger Chat uses it", id: "ledger-chat" },
     {
       t: "p",
-      text: "Every account passes ZKPassport before it can use the app. The request is built in the browser and rebuilt, identically, on the server, from one function that both sides share (`applyPersonhoodQuery`).",
+      text: "An account passes ZKPassport for the verified seal and before it can join a payments beta or send cUSDC. The request is built in the browser and rebuilt, identically, on the server, from one function that both sides share (`applyPersonhoodQuery`).",
     },
     {
       t: "table",

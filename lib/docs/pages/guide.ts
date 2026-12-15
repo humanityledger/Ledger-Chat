@@ -40,7 +40,7 @@ export const guide: DocPage = {
   blocks: [
     {
       t: "p",
-      text: "Ledger Chat is a messenger for verified people. Each account belongs to one real person, proved once with ZKPassport, and is opened with a passkey on your own device. There is no phone number, no email and no password. Messages, calls, articles and payments happen in the same conversation, and what you write is encrypted on your device before it leaves.",
+      text: "Ledger Chat is a messenger for verified people. Every account is opened with a passkey on your own device, and a person who proves once with ZKPassport that they are one real person carries the verified seal. There is no phone number, no email and no password. Messages, calls, articles and payments happen in the same conversation, and what you write is encrypted on your device before it leaves.",
     },
     {
       t: "diagram",

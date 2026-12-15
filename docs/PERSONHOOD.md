@@ -113,6 +113,7 @@ chat header and Settings. Usernames (`/api/chat/username` PUT) require a verifie
 | `PERSONHOOD_DOMAIN` | Default `ledgerchat.org`. The one domain every proof is scoped to |
 | `PERSONHOOD_DEV_MODE` | `on` accepts mock proofs outside production only |
 | `PERSONHOOD_DAILY_NEW_MAX` | Most new people who may verify per UTC day. Empty: no limit. `0` pauses new verifications during an incident; people already verified always pass (`lib/personhood/new-count.ts`, 7 Dec 2026) |
+| `NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT` + `NEXT_PUBLIC_HUMAN_GATE` | Both build-time. With `on` and `1`, a passkey account chats without ZKPassport and the server asks for the human presence check at every sign-in; ZKPassport adds the verified seal and is still needed for a payments beta and cUSDC (`docs/design/CHAT_WITHOUT_DOCUMENT.md`). Turning it on waits for the terms in `docs/legal/PROPOSAL_2026-12-15_PASSKEY_WITHOUT_DOCUMENT.md` (OD-8) and the device checks |
 
 ## BN254 (7 December 2026)
 
