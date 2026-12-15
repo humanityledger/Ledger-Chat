@@ -2,7 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertCircle, Camera, ChevronRight, Check, MapPin, AtSign, User, Shield, Bell, Lock, Fingerprint, Globe, Key } from 'lucide-react';
+import { AlertCircle, Camera, ChevronRight, Check, MapPin, AtSign, User, Shield, Bell, Lock, Globe, Key } from 'lucide-react';
 import { useLedgerSettings } from '@/lib/hooks/useLedgerSettings';
 import { pinLockEnabled } from '@/lib/auth/pin-lock';
 import { useT } from '@/lib/i18n/client';
