@@ -276,7 +276,10 @@ function UpdateNotice({ message, onUpdate, onSignIn }: { message: string; onUpda
           <p className="ld-meta" style={{ marginTop: 8, fontSize: 15, lineHeight: '22px' }}>
             {t('Part of this page could not be loaded. This usually means a new version was published after you opened it. Updating reloads the page.')}
           </p>
-          <a href="/docs/changelog" className="ld-btn ld-btn--text" style={{ marginTop: 8 }}>{t('What changed')}</a>
+          {/* A full page load, not a client-side Link: the old build cannot load the new route's code. */}
+          <button type="button" onClick={() => { window.location.href = '/docs/changelog'; }} className="ld-btn ld-btn--text" style={{ marginTop: 8 }}>
+            {t('What changed')}
+          </button>
           {dev && message ? (
             <p className="ld-note text-left" style={{ marginTop: 12, fontFamily: 'var(--hl-font-mono)', fontSize: 12, wordBreak: 'break-word' }}>
               {message.slice(0, 160)}

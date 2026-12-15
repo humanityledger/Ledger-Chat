@@ -114,7 +114,9 @@ describe('update notice (287)', () => {
     expect(notice).toContain('className="ld-page');
     expect(notice).toMatch(/onClick=\{onUpdate\} className="ld-btn ld-btn--primary"[^>]*>\s*\{t\('Update now'\)\}/);
     expect(notice).toMatch(/onClick=\{onSignIn\} className="ld-btn ld-btn--secondary"/);
-    expect(notice).toContain('href="/docs/changelog"');
+    // A full page load (the stale build cannot load another route's code), and no <a> (next lint).
+    expect(notice).toContain("window.location.href = '/docs/changelog'");
+    expect(notice).not.toMatch(/<a\s/);
   });
 
   it('every text goes through t() and none promises what the code does not do', () => {
