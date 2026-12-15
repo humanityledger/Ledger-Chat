@@ -6526,5 +6526,9 @@
  "Part of this page could not be loaded. This usually means a new version was published after you opened it. Updating reloads the page.": "No se pudo cargar una parte de esta página. Suele pasar cuando se ha publicado una versión nueva después de abrirla. Al actualizar, la página se vuelve a cargar.",
  "What changed": "Qué cambia",
  "Go to sign in": "Ir a iniciar sesión",
- "Update now": "Actualizar ahora"
+ "Update now": "Actualizar ahora",
+ "Add a contact": "Añadir un contacto",
+ "Other ways": "Otras formas",
+ "Only people whose @username, name or address starts with what you type appear.": "Solo aparece quien tiene un @usuario, un nombre o una dirección que empieza por lo que escribes.",
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Esta página no muestra quién compartió el enlace. Ledger Chat lo busca cuando entras."
 }

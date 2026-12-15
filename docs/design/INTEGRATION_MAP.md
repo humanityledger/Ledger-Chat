@@ -6,6 +6,8 @@
 
 Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se toca su aspecto), **Bloqueado por decisión** (005/006 entrar con wallet, 058 barra inferior: se queda el dock, 104/105 crear grupo desde el chat, 159/181 cifra de latencia).
 
+**14 de diciembre de 2026, ola 28 (contactos):** integradas 184, 185, 191 y 192 (101 integradas en el mapa). 188 (lista de contactos) no se integró: la pestaña Contactos vive dentro de `LedgerChatV2` y merece su propia ola, y su «Cuenta de 3 días» necesita la edad de la cuenta, que la app no guarda (091, función nueva).
+
 **14 de diciembre de 2026, ola 25 (apariencia):** integradas 225, 231 y 235 (91 integradas en el mapa). 228 no tiene efecto visible (`ui_density` no llega a ninguna burbuja) y 230 es la conversación real en tema oscuro: quedan en «Diseñado». Ver `PENDIENTE_2026-12-14.md`.
 
 **14 de diciembre de 2026, ola 24 (Ajustes):** integradas 201 (nombre de usuario), 208 (notificaciones) y 215 (liberar espacio). Corregido de paso: el aviso push llevaba el texto del mensaje a nuestro servidor aunque las vistas previas estuvieran desactivadas. Recuento del mapa: 88 integradas, 155 diseñadas, 1 con base lista, 45 protegidas, 7 bloqueadas, 2 por decisión y 2 función nueva.
@@ -249,15 +251,15 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 |---|---|---|---|---|---|
 | 182 | Bandeja de solicitudes | Móvil | `Solicitudes.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Integrado |
 | 183 | Detalle de una solicitud | Móvil | `SolicitudDetalle.dc.html` | `components/chat/ContactRequestsPanel.tsx` (sin comunidades en común ni antigüedad de la cuenta: el código no los tiene) | Integrado |
-| 184 | Añadir un contacto | Móvil | `SolicitudEnviar.dc.html` | `components/chat/LedgerChatUserSearch.tsx` | Diseñado |
-| 185 | Código de contacto | Móvil | `ContactoQR.dc.html` | `components/chat/profile/ProfileShare.tsx` | Diseñado |
+| 184 | Añadir un contacto | Móvil | `SolicitudEnviar.dc.html` | `components/chat/LedgerChatUserSearch.tsx` (resultados como filas de una ld-card, verificación con icono y palabra, «Otras formas» abre el escáner y tu código; sin spinner, sin verde heredado ni insignias de nivel; la nota dice lo que hace la búsqueda: coincidencias por el principio del @usuario, el nombre o la dirección. Omitido «No hay directorio que se pueda recorrer»: hay otras rutas que listan cuentas) | Integrado |
+| 185 | Código de contacto | Móvil | `ContactoQR.dc.html` | `components/chat/profile/ProfileShare.tsx` (`ProfileSharePanel`: la tarjeta protegida sin cambios; enlace, acciones y restablecer en ld-cards; restablecer con `ConfirmDialog`; carga sin pulso. Se mantiene el texto del código: quien tiene el enlace ve tu @usuario y puede abrir un chat contigo) | Integrado |
 | 186 | Primer chat tras aceptar | Móvil | `SolicitudAceptada.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Integrado |
 | 187 | Solicitudes filtradas | Móvil | `SolicitudesFiltradas.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Integrado |
 | 188 | Lista de contactos | Móvil | `D188.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
 | 189 | Solicitud enviada, pendiente | Móvil | `D189.dc.html` | `components/chat/ContactRequestsPanel.tsx` (sin «Retirar la solicitud»: no hay API) | Integrado |
 | 190 | Solicitud rechazada | Móvil | `D190.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Integrado |
-| 191 | Perfil público web | Escritorio | `D191.dc.html` | `components/chat/profile/ProfileShare.tsx` | Diseñado |
-| 192 | Compartir tu perfil | Móvil | `D192.dc.html` | `components/chat/profile/ProfileShare.tsx` | Diseñado |
+| 191 | Perfil público web | Escritorio | `D191.dc.html` | `app/u/page.tsx` (la ruta del mapa no era esta pantalla; estructura del tablero con ld-card y un h1. Omitidos nombre, foto y marca de verificada: la página nunca pregunta al servidor de quién es el enlace, lo hace el chat tras entrar) | Integrado |
+| 192 | Compartir tu perfil | Móvil | `D192.dc.html` | `components/chat/profile/ProfileShare.tsx` (mismo panel que 185: enviar por otra app, copiar enlace, guardar imagen y color como filas. Omitido «Perfil público activado / Si lo quitas»: no existe ese interruptor; lo que hay es restablecer el enlace) | Integrado |
 | 193 | Editar un contacto | Móvil | `D193.dc.html` | `components/chat/ContactRequestsPanel.tsx` | Diseñado |
 | 194 | Bloquear: confirmación | Móvil | `D194.dc.html` | `components/chat/ui/ConfirmDialog.tsx` (info del contacto) | Integrado |
 | 195 | Denunciar una cuenta | Móvil | `D195.dc.html` | `components/chat/ContactInfoPanel.tsx` › `components/chat/ReportMessageSheet.tsx` (modo cuenta), `app/api/moderation/report/route.ts` | Base lista |

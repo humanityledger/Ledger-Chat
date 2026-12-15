@@ -23,6 +23,8 @@
 
 **Actualización 14-dic, ola 9:** integradas 014, 050, 051, 182, 183, 187, 189, 190, 197 y 198. Quedan 53 integradas, 45 protegidas y 202 por integrar (193 diseñadas, 2 con base lista, 7 bloqueadas). El mapa (`INTEGRATION_MAP.md`) manda.
 
+**Actualización 14-dic, ola 28 (contactos):** integradas 184, 185, 191 y 192. 188 sigue pendiente (pestaña Contactos dentro de `LedgerChatV2`; la edad de la cuenta no existe). Recuento según el mapa: 101 integradas.
+
 **Actualización 14-dic, ola 26 (historias):** integradas 148, 149, 152 y 153. 157 sigue pendiente: su respuesta en línea depende de 151 (función nueva). Recuento según el mapa: 95 integradas, con la ola 25.
 
 ## Errores que tenía el estado anterior
@@ -295,15 +297,15 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 |---|---|---|---|
 | 182 | Bandeja de solicitudes | Base lista | Base lista: cerrar sobre la hoja común (`ContactRequestsPanel`). |
 | 183 | Detalle de una solicitud | Base lista | Base lista: cerrar sobre la hoja común. |
-| 184 | Añadir un contacto | Solo diseño | `LedgerChatUserSearch`. |
-| 185 | Código de contacto | Solo diseño | `ProfileShare`. Texto corregido: escanear el código abre el perfil y se envía una solicitud; no añade al momento. |
+| 184 | Añadir un contacto | **Integrado** (ola 28) | `LedgerChatUserSearch` con la estructura del tablero: filas de una ld-card, verificación con icono y palabra, «Otras formas» (escáner y tu código). La nota dice lo que hace `/api/chat/users/search` (coincidencia por el principio); se omite «no hay directorio que se pueda recorrer» porque otras rutas listan cuentas. Test: `test/unit/chat/contact-boards-184-185-191-192.test.ts`. Sin captura. |
+| 185 | Código de contacto | **Integrado** (ola 28) | `ProfileSharePanel`: la tarjeta protegida sin cambios; enlace, acciones y restablecer como ld-cards, restablecer con `ConfirmDialog`, carga sin pulso. Se conserva el texto del código («puede abrir un chat contigo»): abrir el enlace inicia el chat y te envía una solicitud. Sin captura. |
 | 186 | Primer chat tras aceptar | Base lista | Base lista: cerrar sobre la hoja común. |
 | 187 | Solicitudes filtradas | Base lista | Base lista. Texto corregido: son los primeros mensajes que retiene el escudo de privacidad (`lib/g8/quarantine.ts`), guardados solo en este dispositivo. |
-| 188 | Lista de contactos | Solo diseño | Contactos (`ChatContact`). |
+| 188 | Lista de contactos | Solo diseño | Pestaña Contactos de `LedgerChatV2` (`sidebarTab === 'contacts'`). «Cuenta de 3 días» necesita la edad de la cuenta (091): omitirlo al integrar. |
 | 189 | Solicitud enviada, pendiente | Solo diseño | Solicitud pendiente. |
 | 190 | Solicitud rechazada | Solo diseño | Texto corregido: no hay plazo para volver a pedir; solo un límite de frecuencia. |
-| 191 | Perfil público web | Solo diseño | Perfil público en `app/u`. |
-| 192 | Compartir tu perfil | Solo diseño | `ProfileShare`. |
+| 191 | Perfil público web | **Integrado** (ola 28) | `app/u/page.tsx` con ld-card y un h1. Omitidos nombre, foto y verificada: la página no consulta al servidor; el chat busca el enlace tras entrar. Sin captura. |
+| 192 | Compartir tu perfil | **Integrado** (ola 28) | Mismo panel que 185. Omitido «Perfil público activado»: no existe ese interruptor (sí restablecer el enlace). Sin captura. |
 | 193 | Editar un contacto | Falta una parte | Hay nombres en contactos y búsqueda; falta comprobar que el nombre propio de un contacto se guarda solo en tu lado. |
 | 195 | Denunciar una cuenta | Falta una parte (tiendas, B3) | Hecho: Información del contacto › Denunciar la cuenta, con bloquear a la vez (`ReportMessageSheet` en modo cuenta, `kind: "account"` en `/api/moderation/report`, una denuncia por persona). Falta del tablero: los motivos «Se hace pasar por otra persona» y «Estafa o inversión falsa», el campo de detalles (necesita una columna nueva) y el plazo de respuesta, que decide Stefan (D6). |
 | 196 | Contactos en común | Función nueva | No existen contactos en común. |

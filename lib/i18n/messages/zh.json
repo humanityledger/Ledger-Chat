@@ -6526,5 +6526,9 @@
  "Part of this page could not be loaded. This usually means a new version was published after you opened it. Updating reloads the page.": "此页面的部分内容无法加载。这通常是因为在你打开页面后发布了新版本。更新会重新加载页面。",
  "What changed": "更新内容",
  "Go to sign in": "前往登录",
- "Update now": "立即更新"
+ "Update now": "立即更新",
+ "Add a contact": "添加联系人",
+ "Other ways": "其他方式",
+ "Only people whose @username, name or address starts with what you type appear.": "只显示 @用户名、名字或地址以你输入的内容开头的人。",
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "此页面不会显示是谁分享了链接。登录后 Ledger Chat 才会查找。"
 }
