@@ -29,8 +29,9 @@ describe('QR code or link: the card as a corporate credential (12 Dec 2026)', ()
   });
 
   it('offers four equal actions, a one-line link and a clear reset row', () => {
-    expect(panel).toMatch(/grid grid-cols-4 gap-2/);
-    for (const label of ['"Share"', '"Copy link"', '"Save image"', '"Color"']) expect(panel).toContain(`label={tr(${label})}`);
+    // Boards 185 and 192 (14 Dec 2026): the four actions are rows of one ld card, not a 4-column grid.
+    expect(panel).toContain('<div className="ld-card" data-testid="share-actions">');
+    for (const label of ['"Send with another app"', '"Copy link"', '"Save image"', '"QR code colour"']) expect(panel).toContain(`label={tr(${label})}`);
     expect(panel).toMatch(/nav\.share\(\{ title: 'Ledger Chat', text: `@\$\{handle\}`, url: link \}\)/);
     expect(panel).toMatch(/middleTruncate\(link\)/);
     expect(panel).toContain('tr("Reset QR code and link")');
