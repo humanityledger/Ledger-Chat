@@ -6571,5 +6571,7 @@
  "Only people whose @username, name or address starts with what you type appear.": "只显示 @用户名、名字或地址以你输入的内容开头的人。",
  "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "此页面不会显示是谁分享了链接。登录后 Ledger Chat 才会查找。",
  "{n} h": "{n} 小时",
- "You can edit it for {time} more.": "还可以编辑 {time}。"
+ "You can edit it for {time} more.": "还可以编辑 {time}。",
+ "Encrypted on this device before it is sent.": "发送前在此设备上加密。",
+ "Recording": "正在录音"
 }

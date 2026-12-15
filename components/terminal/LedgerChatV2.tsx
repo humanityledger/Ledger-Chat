@@ -9620,11 +9620,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               )}
               {/*  Audio recording indicator  */}
               {isRecording && (
-                <div className="flex items-center gap-2 px-4 pt-3 pb-1" role="status">
-                    <div className="flex items-center gap-2 bg-[#fdeeec] text-[#c0362c] px-3 py-1.5 rounded-full">
-                        <span className="lg-rec-dot" aria-hidden="true" />
-                        <span className="text-[13px] font-medium">{tr("Recording a voice message")}</span>
-                    </div>
+                // Design 066: a word and an icon, nothing that pulses. The recording is encrypted on
+                // this device before it leaves (lib/chat/send-attachment.ts, prepareAttachmentMessage).
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 px-4 pt-3 pb-1" role="status" data-testid="voice-recording-status">
+                    <Mic size={15} strokeWidth={2} className="text-[var(--ld-danger)] shrink-0" aria-hidden="true" />
+                    <span className="text-[13px] font-medium text-[var(--ld-ink)]">{tr("Recording a voice message")}</span>
+                    <span className="text-[12.5px] text-[var(--ld-text-3)]">{tr("Encrypted on this device before it is sent.")}</span>
                 </div>
               )}
               {/* [BUG FIX] Secret Chat Active Banner — clearly visible above input */}
@@ -9924,24 +9925,25 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     <div className={`lg-composer flex-1 min-w-0 flex items-end relative min-h-[46px] max-h-[184px] transition-[border-radius] duration-200 ${inputText.includes('\n') || inputText.length > 42 ? 'rounded-[24px]' : 'rounded-[23px]'}`}>
                       {isRecording ? (
                         <div className="flex-1 flex items-center justify-between pl-4 pr-1.5 h-[44px]">
-                          <div className="flex items-center gap-2" role="status">
-                            <span className="lg-rec-dot" aria-hidden="true" />
-                            <span className="text-[15px] font-medium text-[#c0362c] tabular-nums">
+                          <div className="flex items-center gap-2 min-w-0" role="status">
+                            <Mic size={16} strokeWidth={2} className="text-[var(--ld-danger)] shrink-0" aria-hidden="true" />
+                            <span className="text-[15px] font-medium text-[var(--ld-ink)] truncate">{tr("Recording")}</span>
+                            <span className="text-[15px] text-[var(--ld-text-2)] tabular-nums">
                               {Math.floor(recordingSeconds / 60)}:{(recordingSeconds % 60).toString().padStart(2, '0')}
                             </span>
                           </div>
-                          <div className="flex items-center gap-1">
+                          <div className="flex items-center gap-1 shrink-0">
                             <button
                               type="button"
                               onClick={cancelRecording}
-                              className="icon-btn px-3 h-8 rounded-full text-[14px] font-medium text-[#475061] hover:bg-[#e9ecf0]"
+                              className="icon-btn px-3 h-9 rounded-full text-[14px] font-medium text-[var(--ld-text-2)] hover:bg-[var(--ld-subtle)]"
                             >
                               {tr("Cancel")}
                             </button>
                             <button
                               type="button"
                               onClick={stopRecording}
-                              className="icon-btn w-8 h-8 rounded-full bg-[#15171c] lg-ink flex items-center justify-center text-white active:scale-95"
+                              className="icon-btn w-9 h-9 rounded-full bg-[#15171c] lg-ink flex items-center justify-center text-white active:scale-95"
                               aria-label={tr("Send voice message")}
                             >
                               <ArrowUp size={17} strokeWidth={2.2} />
