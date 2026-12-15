@@ -67,3 +67,34 @@ export function incidents(history: Record<string, (DayCount | null)[]>, max = 12
   }
   return out.sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : RANK[b.state] - RANK[a.state])).slice(0, max);
 }
+
+/**
+ * Design 284 (incident detail): the checks behind one incident, read from the same measured history.
+ * Nobody writes an incident by hand, so there is nothing else to show: no timeline, no updates.
+ * null when that day is not in the history (or was not measured).
+ */
+export function incidentChecks(history: Record<string, (DayCount | null)[]>, inc: Pick<Incident, 'day' | 'id'>): (Omit<DayCount, 'd'> & { total: number }) | null {
+  const d = (history[inc.id] ?? []).find((x) => x?.d === inc.day);
+  if (!d) return null;
+  const total = d.operational + d.limited + d.degraded + d.outage;
+  return total ? { total, operational: d.operational, limited: d.limited, degraded: d.degraded, outage: d.outage } : null;
+}
+
+/** Aztec block production: orange after 10 minutes without a new block, red after 30 (lib/status/summary.ts). */
+export const BLOCKS_SLOW_AFTER_S = 600;
+export const BLOCKS_DOWN_AFTER_S = 1_800;
+
+export function blockState(block: number | null, secondsSinceNewBlock: number | null): State {
+  if (block === null) return 'outage';
+  if (secondsSinceNewBlock === null) return 'operational';
+  return secondsSinceNewBlock > BLOCKS_DOWN_AFTER_S ? 'outage' : secondsSinceNewBlock > BLOCKS_SLOW_AFTER_S ? 'degraded' : 'operational';
+}
+
+/**
+ * Design 296 (Aztec network slow): whole minutes since the last new block when blocks are slow or
+ * stopped, otherwise null. Only a measured, answering node counts: no answer is a different problem.
+ */
+export function slowBlockMinutes(block: number | null | undefined, secondsSinceNewBlock: number | null | undefined): number | null {
+  if (block == null || typeof secondsSinceNewBlock !== 'number' || !Number.isFinite(secondsSinceNewBlock)) return null;
+  return secondsSinceNewBlock > BLOCKS_SLOW_AFTER_S ? Math.floor(secondsSinceNewBlock / 60) : null;
+}

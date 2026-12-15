@@ -8626,6 +8626,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               setActivePeer(addr);
               if (isMobile || !twoPanesNow()) setShowList(false);
             }}
+            onScan={() => { setShowUserSearch(false); setShowScanner(true); }}
+            onShareLink={() => { setShowUserSearch(false); setMyCodeView('share'); setShowMyQR(true); }}
           />
         )}
       </AnimatePresence>
