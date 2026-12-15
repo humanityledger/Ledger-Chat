@@ -6569,5 +6569,9 @@
  "Add a contact": "Kontakt hinzufügen",
  "Other ways": "Andere Wege",
  "Only people whose @username, name or address starts with what you type appear.": "Es erscheinen nur Personen, deren @Nutzername, Name oder Adresse mit deiner Eingabe beginnt.",
- "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Diese Seite zeigt nicht, wer den Link geteilt hat. Ledger Chat sucht das nach deiner Anmeldung."
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Diese Seite zeigt nicht, wer den Link geteilt hat. Ledger Chat sucht das nach deiner Anmeldung.",
+ "Choose a chat": "Wähle einen Chat",
+ "Your messages are decrypted on this device.": "Deine Nachrichten werden auf diesem Gerät entschlüsselt.",
+ "With a chat open, {search} searches in it. {all} shows every shortcut.": "Bei geöffnetem Chat sucht {search} darin. {all} zeigt alle Tastenkürzel.",
+ "See all shortcuts": "Alle Tastenkürzel ansehen"
 }

@@ -6569,5 +6569,9 @@
  "Add a contact": "添加联系人",
  "Other ways": "其他方式",
  "Only people whose @username, name or address starts with what you type appear.": "只显示 @用户名、名字或地址以你输入的内容开头的人。",
- "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "此页面不会显示是谁分享了链接。登录后 Ledger Chat 才会查找。"
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "此页面不会显示是谁分享了链接。登录后 Ledger Chat 才会查找。",
+ "Choose a chat": "选择一个聊天",
+ "Your messages are decrypted on this device.": "你的消息在这台设备上解密。",
+ "With a chat open, {search} searches in it. {all} shows every shortcut.": "打开聊天时，{search} 在其中搜索。{all} 显示所有快捷键。",
+ "See all shortcuts": "查看所有快捷键"
 }

@@ -26,6 +26,7 @@ import { DEFAULT_CHAT_THEME_ID, findChatTheme } from '@/lib/chat/themes';
 import { ChatListRow, formatRowTime } from '@/components/chat/list/ChatListRow';
 import { ChatListFilterEmpty, ChatListFilters, ChatListInboxEmpty, ChatListLoading, ChatListSection, type ChatFilter } from '@/components/chat/list/ChatListChrome';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
+import { ChatPickPane } from '@/components/chat/list/ChatPickPane';
 import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
 import { PeerTypingBubble } from '@/components/chat/PresenceLine';
 import { useT } from '@/lib/i18n/client';
@@ -199,7 +200,10 @@ export default function ChatListHarness({ view }: { view: 'chatlist' | 'conversa
           ) : (
             <>
               <ChatList empty={empty} loading={loading} activePeer={activePeer} onOpen={setActivePeer} />
-              <div className="hidden min-[900px]:flex flex-1 items-center justify-center text-[15px] text-[#5b606b]">Pick a chat</div>
+              {/* The same pane LedgerChatV2 shows on a wide screen with no chat open (design 041). */}
+              <div className="hidden min-[900px]:flex flex-1 min-w-0">
+                <ChatPickPane onNewChat={() => document.getElementById('ledger-new-chat-input')?.focus()} onShowShortcuts={() => undefined} />
+              </div>
             </>
           )}
         </div>

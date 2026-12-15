@@ -64,7 +64,10 @@ describe('chat animations', () => {
   it('the Ledger Chat home and the empty list are quiet panels, without an illustration (21 November 2026)', () => {
     const chat = read('components/terminal/LedgerChatV2.tsx');
     expect(chat).not.toMatch(/<WelcomeLottie \/>/);
-    expect(chat).toContain('No conversation selected');
-    expect(chat).toContain('Start a private conversation');
+    // Design 041 (15 Dec 2026) replaced the specification panel: still no illustration, now ChatPickPane.
+    expect(chat).toContain('<ChatPickPane');
+    const pane = read('components/chat/list/ChatPickPane.tsx');
+    expect(pane).toContain('tr("Choose a chat")');
+    expect(pane).not.toMatch(/Lottie/);
   });
 });

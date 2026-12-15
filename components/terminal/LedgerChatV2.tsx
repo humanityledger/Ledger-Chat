@@ -9,6 +9,7 @@ import { ForwardSheet } from '@/components/chat/ForwardSheet';
 import { ScheduledMessagesSheet } from '@/components/chat/ScheduledMessagesSheet';
 import { whenLabel } from '@/components/chat/ScheduleMessageSheet';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
+import { ChatPickPane } from '@/components/chat/list/ChatPickPane';
 import { isFreshOffer, pendingCallOffer, ringWindowMs } from '@/lib/calls/pending-offer';
 import { BUSY_HEARTBEAT_MS, BUSY_TTL_MS, CALL_TABS_CHANNEL, busyElsewhere, fromCalledPeer, isAnswerDial, readCallTabsMessage, ringMayPlay, stopsRingHere } from '@/lib/calls/ring-guard';
 import { CallsIcon, ChatsIcon, CommunitiesIcon, ContactsIcon, PaymentsIcon, SettingsIcon, StatusIcon } from '@/components/chat/icons/LedgerIcons';
@@ -51,7 +52,6 @@ import { useSettingsStore } from '@/lib/store/useSettingsStore';
 import { useWalletStore } from '@/lib/store/wallet-store';
 import { toast } from 'sonner';
 import { chatTextPx, DEFAULT_TEXT_SIZE_LEVEL } from '@/lib/chat/textSize';
-import { ChatCredit } from '@/components/chat/ChatCredit';
 import { loadBlockList, BLOCK_LIST_EVENT } from '@/lib/chat/blockList';
 import { applyPeerBlock, applySyncedBlocks, hydrateServerBlocks, callPreflight } from '@/lib/chat/blockActions';
 import { resolveChatFont } from '@/lib/chat/fonts';
@@ -10065,42 +10065,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           )}
           </div>
         ) : (
-          <div className="flex-1 flex flex-col lg-canvas relative overflow-y-auto">
-            {/* No conversation open (21 November 2026): a quiet workspace panel, no illustration.
-                What the product does is stated as a short specification, each line true today. */}
-            <div className="flex-1 flex items-center justify-center p-6 md:p-12">
-              <div className="w-full max-w-[520px]">
-                <p className="font-[family-name:var(--font-aztec-mono)] text-[12px] text-[#5b606b]">{tr("No conversation selected")}</p>
-                <h1 className="mt-2 text-[26px] md:text-[30px] leading-[1.15] font-semibold tracking-[-0.025em] text-[#15171c]">{tr("Start a private conversation")}</h1>
-                <p className="mt-3 text-[15px] leading-relaxed text-[#475061] max-w-[440px]">
-                  {tr("Write to a name, an @username or a wallet address. Direct messages are end-to-end encrypted on your device before they leave it.")}
-                </p>
-                <div className="flex flex-wrap gap-2 mt-6">
-                  <button
-                    type="button"
-                    onClick={() => document.getElementById('ledger-new-chat-input')?.focus()}
-                    className="inline-flex items-center gap-2 h-10 px-4 bg-[#15171c] lg-ink text-white rounded-full text-[14px] font-medium hover:bg-[#2b2f38] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5200ff]"
-                  >
-                    <Plus size={16} strokeWidth={2} />
-                    {tr("New chat")}
-                  </button>
-                </div>
-                <dl className="mt-10 border-t border-[#e4e7ec] text-[13px]">
-                  {[
-                    { k: 'Messages', v: 'MLS (RFC 9420) over XMTP' },
-                    { k: 'Calls', v: 'Peer to peer, DTLS-SRTP in transit' },
-                    { k: 'Payments', v: `Private wallet on ${networkLabel()}` },
-                  ].map((row) => (
-                    <div key={row.k} className="grid grid-cols-[112px_minmax(0,1fr)] gap-3 py-2.5 border-b border-[#e4e7ec]">
-                      <dt className="text-[#5b606b]">{row.k}</dt>
-                      <dd className="font-[family-name:var(--font-aztec-mono)] text-[12.5px] text-[#15171c]">{row.v}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            </div>
-            <ChatCredit align="end" className="hidden md:flex absolute bottom-6 right-7 max-w-[340px]" />
-          </div>
+          // No chat open on a wide screen (design 041): the app mark, «Choose a chat» and the shortcuts.
+          <ChatPickPane
+            onNewChat={() => document.getElementById('ledger-new-chat-input')?.focus()}
+            onShowShortcuts={() => setShowShortcutsModal(true)}
+          />
         )}
 
 
