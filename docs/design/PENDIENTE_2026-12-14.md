@@ -28,6 +28,8 @@
 
 **Actualización 14-dic, ola 26 (historias):** integradas 148, 149, 152 y 153. 157 sigue pendiente: su respuesta en línea depende de 151 (función nueva). Recuento según el mapa: 95 integradas, con la ola 25.
 
+**Actualización 15-dic, ola 31 (conversación):** integradas 059, 102 y 103. De 059 quedan fuera «En pausa», «Reanudar» y «Solo con wifi», que no existen. Recuento según el mapa: 110 filas en «Integrado» al unir `main` con las olas 28 a 30.
+
 ## Errores que tenía el estado anterior
 
 1. **Historias (148–150, 152–156, 158) no son «función nueva».** Las historias existen: texto, foto o vídeo de hasta 30 s durante 24 h, con audiencia por contactos y lista de vistas (`components/chat/LedgerUpdatesTab.tsx`, `app/api/chat/stories`). Seis se pueden integrar ya; faltan de verdad responder (151, 158), archivar (154) y silenciar (156).
@@ -171,7 +173,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 
 | N.º | Pantalla | Qué es | Qué falta exactamente |
 |---|---|---|---|
-| 059 | Archivo grande reanudable | Solo diseño | `LargeFileBubble` + `lib/chat/large-file.ts`: hasta 32 GB en partes de 16 MB, cada parte reintenta sola. Dato resuelto en el tablero. No hay botón de reanudar manual. |
+| 059 | Archivo grande reanudable | **Integrado** (ola 31) | `LargeFileBubble` con la estructura del tablero: tarjeta ld con el nombre, «1.2 GB · se descarga por partes», el cifrado como icono y palabra y una acción «Descargar»; al descargar, la barra, «212 MB de 486 MB · 9 de 31 partes» (`lib/chat/large-file-view.ts`), «Descifrando en este dispositivo» y «Cancelar»; guardado y error como icono y palabra. La descarga no cambia. Omitidos «En pausa», «Reanudar» y «Solo con wifi»: no existen (cada parte reintenta sola; la subida se sigue en un aviso). `test/unit/chat/large-file-board-059.test.ts`; harness `/chat?e2e=conversation&state=media`. |
 | 060 | Archivos y enlaces del chat | Función nueva | No existe la pestaña de archivos y enlaces del chat (sí `CommunityMediaSheet` en comunidades). Texto corregido: las vistas previas las pide el servidor. |
 | 061 | Conversación en escritorio, tres columnas | Solo diseño | Tres columnas en escritorio sobre `LedgerChatV2` + `ChatDetailsPanel`. |
 | 064 | Menú de un mensaje | Solo diseño | `ContextMenu`. Dato resuelto: se edita durante 24 h (`EDIT_WINDOW_MS`). |
@@ -196,8 +198,8 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 099 | Compartir un contacto | Función nueva | No existe compartir un contacto como tarjeta en el chat. |
 | 100 | Programar una reunión desde el chat | Solo diseño | `ScheduleMeetingSheet`. |
 | 101 | Sticker en el chat | Solo diseño | Stickers en `ExpressionPicker` y escenas en `StickerSceneHost`. |
-| 102 | Vídeo dentro del chat | Solo diseño | `InlineVideo`. Texto corregido: el vídeo no se descarga «solo al tocarlo» (`preload="metadata"`). |
-| 103 | Escribiendo y presencia | Solo diseño | `TypingIndicator`; ajustes `typing_indicators` y última conexión en `lib/settings/schema.ts`. |
+| 102 | Vídeo dentro del chat | **Integrado** (ola 31) | `InlineVideo` en los dos sitios que dibujan un vídeo (`MessageBubble` y `RemoteAttachmentBubble`): el reproductor del navegador y debajo una línea con la duración y el tamaño («0:38 · 9.0 MB», `lib/chat/video-meta.ts`); lo que no se sabe se omite. Solo se cargan los metadatos hasta reproducir (`preload="metadata"`). «Guardar en la bóveda» de fotos y vídeos ya no aparece solo al pasar el ratón. `test/unit/chat/video-board-102.test.ts`. |
+| 103 | Escribiendo y presencia | **Integrado** (ola 31) | Como texto y sin animación: «Escribiendo…» bajo el nombre y «Sara está escribiendo…» al final del hilo (`PresenceLine`, `PeerTypingBubble`); fuera la animación Lottie en bucle, el punto verde del avatar y el verde del texto. Corregido: «Online», «typing…» y la última conexión salían en inglés en todos los idiomas (`lib/chat/presence.ts`). `typing_indicators` sigue decidiendo si se envía y se muestra. `test/unit/chat/presence-board-103.test.ts`; harness `/chat?e2e=conversation&state=typing`. |
 
 ### Grupos
 

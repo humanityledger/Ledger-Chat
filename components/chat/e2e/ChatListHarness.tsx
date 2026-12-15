@@ -27,8 +27,10 @@ import { ChatListRow, formatRowTime } from '@/components/chat/list/ChatListRow';
 import { ChatListFilterEmpty, ChatListFilters, ChatListInboxEmpty, ChatListLoading, ChatListSection, type ChatFilter } from '@/components/chat/list/ChatListChrome';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
 import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
+import { PeerTypingBubble } from '@/components/chat/PresenceLine';
+import { useT } from '@/lib/i18n/client';
 import { ChatSheetsHarness, isHarnessSheet } from './ChatSheetsHarness';
-import { FIXTURE_CHATS, FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME, type FixtureChat } from './chatFixtures';
+import { FIXTURE_CHATS, FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME, type FixtureChat } from './chatFixtures';
 
 const param = (k: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null);
 
@@ -117,6 +119,11 @@ const THEME = findChatTheme(DEFAULT_CHAT_THEME_ID);
 function Conversation() {
   const [menuOpen, setMenuOpen] = useState(false);
   const sheet = param('sheet');
+  const tr = useT();
+  // &state=typing: the other person is writing (103), in the header and at the end of the thread.
+  const typing = param('state') === 'typing';
+  // &state=media: the thread ends with a file sent in encrypted pieces (059).
+  const messages = param('state') === 'media' ? FIXTURE_MEDIA_MESSAGES : FIXTURE_MESSAGES;
   return (
     <div className="relative flex flex-col flex-1 min-h-0 min-w-0" data-harness="conversation">
       <ConversationHeader
@@ -124,7 +131,7 @@ function Conversation() {
         avatar={<UserAvatar address={FIXTURE_PEER.peerAddress} size={42} />}
         verified={FIXTURE_PEER.verified}
         online
-        typing={false}
+        typing={typing}
         idle=""
         disappearing={false}
         secret={false}
@@ -142,7 +149,7 @@ function Conversation() {
       {/* The same container as LedgerChatV2's thread (default theme, recessed glass). */}
       <div data-chat-theme={THEME.id} className="ledger-chat-container flex-1 overflow-hidden flex flex-col min-h-0 relative lg-recessed" data-wallpaper-tone={canvasTone(THEME, null)} style={{ ...chatThemeStyle(THEME), ...canvasStyle(THEME, null) }}>
       <div className="flex-1 overflow-y-auto px-3 md:px-8 py-4 flex flex-col gap-1.5" role="log" aria-label="Messages">
-        {FIXTURE_MESSAGES.map(m => {
+        {messages.map(m => {
           const isMe = m.senderInboxId === HARNESS_INBOX_ME;
           return (
             <MessageBubble
@@ -162,12 +169,13 @@ function Conversation() {
               formatMessagePreview={(c: string) => c}
               senderAddress={isMe ? HARNESS_ME : FIXTURE_PEER.peerAddress}
               replySender={(id: string) => {
-                const q = FIXTURE_MESSAGES.find(x => x.id === id);
+                const q = messages.find(x => x.id === id);
                 return q ? { name: FIXTURE_PEER.displayLabel, isMe: q.senderInboxId === HARNESS_INBOX_ME } : null;
               }}
             />
           );
         })}
+        {typing && <PeerTypingBubble label={tr("{name} is typing…", { name: FIXTURE_PEER.displayLabel })} />}
       </div>
       </div>
       {isHarnessSheet(sheet) && <ChatSheetsHarness sheet={sheet} />}

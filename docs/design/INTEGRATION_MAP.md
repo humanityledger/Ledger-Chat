@@ -6,6 +6,7 @@
 
 Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se toca su aspecto), **Bloqueado por decisión** (005/006 entrar con wallet, 058 barra inferior: se queda el dock, 104/105 crear grupo desde el chat, 159/181 cifra de latencia).
 
+**15 de diciembre de 2026, ola 31 (conversación):** integradas 059 (archivo grande recibido), 102 (vídeo dentro del chat) y 103 (escribiendo y presencia): 110 filas en «Integrado» en el mapa al unir `main` con las olas 28 a 30. 103 quita la animación en bucle de «escribiendo» y traduce la línea de presencia, que salía en inglés en todos los idiomas. Ver `PENDIENTE_2026-12-14.md`.
 **14 de diciembre de 2026, ola 28 (contactos):** integradas 184, 185, 191 y 192 (101 integradas en el mapa). 188 (lista de contactos) no se integró: la pestaña Contactos vive dentro de `LedgerChatV2` y merece su propia ola, y su «Cuenta de 3 días» necesita la edad de la cuenta, que la app no guarda (091, función nueva).
 
 **14 de diciembre de 2026, ola 25 (apariencia):** integradas 225, 231 y 235 (91 integradas en el mapa). 228 no tiene efecto visible (`ui_density` no llega a ninguna burbuja) y 230 es la conversación real en tema oscuro: quedan en «Diseñado». Ver `PENDIENTE_2026-12-14.md`.
@@ -102,7 +103,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
-| 059 | Archivo grande reanudable | Móvil | `ArchivoGrande.dc.html` | `components/chat/LargeFileBubble.tsx` | Diseñado |
+| 059 | Archivo grande reanudable | Móvil | `ArchivoGrande.dc.html` | `components/chat/LargeFileBubble.tsx` (la tarjeta del archivo recibido; omitidos «En pausa», «Reanudar» y «Solo con wifi»: no existen, cada parte reintenta sola y la subida se sigue en un aviso) | Integrado |
 | 060 | Archivos y enlaces del chat | Móvil | `ArchivosChat.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
 | 061 | Conversación en escritorio, tres columnas | Escritorio | `ConversacionEscritorio.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
 | 062 | Conversación uno a uno | Móvil | `Conversacion.dc.html` | `components/chat/MessageBubble.tsx` + `components/chat/surface/ChatSurface.tsx` | Integrado |
@@ -145,8 +146,8 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 099 | Compartir un contacto | Móvil | `D099.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
 | 100 | Programar una reunión desde el chat | Móvil | `D100.dc.html` | `components/chat/ScheduleMeetingSheet.tsx` (sin «Avisar 10 min antes» como opción: el botón Unirme ya se abre 10 min antes) | Integrado |
 | 101 | Sticker en el chat | Móvil | `D101.dc.html` | `components/chat/ExpressionPicker.tsx` | Diseñado |
-| 102 | Vídeo dentro del chat | Móvil | `D102.dc.html` | `components/chat/InlineVideo.tsx` | Diseñado |
-| 103 | Escribiendo y presencia | Móvil | `D103.dc.html` | `components/chat/TypingIndicator.tsx` | Diseñado |
+| 102 | Vídeo dentro del chat | Móvil | `D102.dc.html` | `components/chat/InlineVideo.tsx` (también en `RemoteAttachmentBubble`; se queda el reproductor del navegador en lugar del botón de reproducir del tablero, para no cambiar el comportamiento; sin captura: el harness no lleva un vídeo real) | Integrado |
+| 103 | Escribiendo y presencia | Móvil | `D103.dc.html` | `components/chat/PresenceLine.tsx` + `components/chat/VirtualizedMessageList.tsx` (`TypingIndicator.tsx` no se montaba en ningún sitio: retirado; omitida la nota «solo lo ven tus contactos»: el aviso de escribiendo se envía como mensaje `__TYPING__` a la persona del chat, sea o no contacto) | Integrado |
 
 ### Grupos
 

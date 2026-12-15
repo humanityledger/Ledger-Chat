@@ -1,10 +1,9 @@
 'use client';
 
 /**
- * components/chat/ChatLottie.tsx — the four chat animations, each in one place.
+ * components/chat/ChatLottie.tsx — the chat animations, each in one place.
  *
  *   NEW_CONVERSATION  public/lottie/new-conversation-chit-chatting.json   an empty conversation, until its first message
- *   PEER_TYPING       public/lottie/peer-typing.json        while the other person is writing
  *   SEND_CONFIRMATION public/lottie/send-confirmation.json  once, when a message is sent (phones: arrow)
  *   SEND_CONFIRMATION_WIDE public/lottie/send-confirmation-plane.json  the same on wide screens (paper plane)
  *                     Both are drawn for the button by scripts/lottie/build-send-confirmation.mjs.
@@ -23,7 +22,6 @@ export const LOTTIE = {
   // A new file name, not the old one: the cat that used to live at new-conversation.json stays in
   // browser and CDN caches for up to a week (Cache-Control in next.config.js, fetch force-cache).
   NEW_CONVERSATION: '/lottie/new-conversation-chit-chatting.json',
-  PEER_TYPING: '/lottie/peer-typing.json',
   SEND_CONFIRMATION: '/lottie/send-confirmation.json',
   SEND_CONFIRMATION_WIDE: '/lottie/send-confirmation-plane.json',
   WELCOME: '/lottie/welcome-notification.json',
@@ -112,12 +110,7 @@ export function NewConversationLottie() {
   return <ChatLottie src={LOTTIE.NEW_CONVERSATION} width={210} height={138} label={tr("A new conversation")} />;
 }
 
-/** The other person is writing. Sized to sit inside a message bubble. */
-export function PeerTypingLottie({ size = 'bubble' }: { size?: 'bubble' | 'inline' }) {
-  // The animation is 128 × 68 and draws its own light grey bubble.
-  const w = size === 'bubble' ? 72 : 30;
-  return <ChatLottie src={LOTTIE.PEER_TYPING} width={w} height={Math.round((w * 68) / 128)} />;
-}
+// "Typing…" is text, not an animation (design 103): components/chat/PresenceLine.tsx.
 
 /**
  * The send confirmation, played once in the send button's own place and shape, with the button's

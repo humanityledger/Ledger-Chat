@@ -9,11 +9,10 @@
  * rendered from it, so a file that lies about its type cannot run here.
  */
 import React from 'react';
-import { Download, FileText, Lock, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Download, FileText, Lock, X } from 'lucide-react';
 import { blobSink, diskSink, formatBytes, receiveLargeFile, type LargeFileMessage } from '@/lib/chat/large-file';
+import { largeFileProgress } from '@/lib/chat/large-file-view';
 import { useT } from '@/lib/i18n/client';
-
-const CARD = 'bg-white border border-[#e4e7ec] rounded-2xl';
 
 export function LargeFileBubble({ file, isMe }: { file: LargeFileMessage; isMe: boolean }) {
   const t = useT();
@@ -21,8 +20,9 @@ export function LargeFileBubble({ file, isMe }: { file: LargeFileMessage; isMe: 
   const [done, setDone] = React.useState(0);
   const [error, setError] = React.useState('');
   const ctrl = React.useRef<AbortController | null>(null);
-  const corner = isMe ? 'rounded-br-md' : 'rounded-bl-md';
-  const pct = file.contentLength ? Math.floor((done / file.contentLength) * 100) : 0;
+  // Design 059: the tail corner of a bubble, on the ld-card's 16 px radius.
+  const corner: React.CSSProperties = isMe ? { borderBottomRightRadius: 6 } : { borderBottomLeftRadius: 6 };
+  const { pct, piecesDone, pieces } = largeFileProgress(file.contentLength, done, file.pieceBytes);
 
   const start = async () => {
     setError('');
@@ -55,39 +55,52 @@ export function LargeFileBubble({ file, isMe }: { file: LargeFileMessage; isMe: 
     }
   };
 
+  // Design 059 (receiving side): the file, its size and that it comes in pieces; while it downloads,
+  // a bar, bytes and pieces, and what is happening as an icon and a word; one labelled action.
   return (
-    <div className={`${CARD} ${corner} w-[300px] max-w-full px-3.5 py-3`}>
+    <div className="ld-card ld-card--pad w-[304px] max-w-full" style={corner} data-large-file={state}>
       <div className="flex items-center gap-3">
-        <span className="w-10 h-10 rounded-xl lg-recessed text-[#15171c] flex items-center justify-center shrink-0" aria-hidden="true">
+        <span className="ld-row__icon" aria-hidden="true">
           <FileText size={18} strokeWidth={1.8} />
         </span>
         <span className="flex flex-col min-w-0 flex-1">
-          <span className="text-[14.5px] font-medium text-[#15171c] truncate" title={file.filename}>{file.filename}</span>
-          <span className="text-[13px] text-[#5b606b] flex items-center gap-1">
-            <Lock size={11} strokeWidth={2} aria-hidden="true" />
-            {formatBytes(file.contentLength)}{t(", end-to-end encrypted")}
+          <span className="ld-body truncate" style={{ fontWeight: 500 }} title={file.filename}>{file.filename}</span>
+          <span className="ld-small tabular-nums">
+            {state === 'loading'
+              ? t("{done} of {total} · {piecesDone} of {pieces} pieces", { done: formatBytes(done), total: formatBytes(file.contentLength), piecesDone, pieces })
+              : t("{size} · downloads in pieces", { size: formatBytes(file.contentLength) })}
           </span>
         </span>
-        {state === 'loading' ? (
-          <button type="button" onClick={() => ctrl.current?.abort()} aria-label={t("Cancel download")} className="icon-btn w-10 h-10 rounded-full flex items-center justify-center text-[#4a505c] hover:bg-[#f2f4f7]">
-            <X size={17} strokeWidth={1.9} />
-          </button>
-        ) : (
-          <button type="button" onClick={() => void start()} aria-label={t("Download {filename}", { filename: file.filename })} className="icon-btn w-10 h-10 rounded-full flex items-center justify-center text-[#15171c] hover:bg-[#f2f4f7]">
-            <Download size={17} strokeWidth={1.9} />
-          </button>
-        )}
       </div>
       {state === 'loading' && (
         <div className="mt-3" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={t("Download progress")}>
-          <div className="h-1 rounded-full bg-[#eef0f3] overflow-hidden">
-            <div className="h-full bg-[#15171c] transition-[width] duration-300" style={{ width: `${pct}%` }} />
+          <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--ld-subtle)' }}>
+            <div className="h-full" style={{ width: `${pct}%`, background: 'var(--ld-ink)' }} />
           </div>
-          <p className="mt-1.5 text-[12px] text-[#5b606b] tabular-nums">{t("Decrypting on this device, {formatBytes} of {formatBytes2}", { formatBytes: formatBytes(done), formatBytes2: formatBytes(file.contentLength) })}</p>
         </div>
       )}
-      {state === 'done' && <p className="mt-2 text-[12px] text-[#0a7a55]">{t("Saved. Every piece was checked before it was decrypted.")}</p>}
-      {state === 'error' && <p className="mt-2 text-[12px] text-[#b42318]" role="alert">{error}</p>}
+      <div className="mt-2.5">
+        {state === 'loading' ? (
+          <span className="ld-status ld-status--muted" role="status"><Lock size={14} strokeWidth={2} aria-hidden="true" />{t("Decrypting on this device")}</span>
+        ) : state === 'done' ? (
+          <span className="ld-status ld-status--ok" role="status" style={{ alignItems: 'flex-start' }}><CheckCircle2 size={14} strokeWidth={2} aria-hidden="true" style={{ marginTop: 2 }} />{t("Saved. Every piece was checked before it was decrypted.")}</span>
+        ) : state === 'error' ? (
+          <span className="ld-status ld-status--danger" role="alert" style={{ alignItems: 'flex-start' }}><AlertTriangle size={14} strokeWidth={2} aria-hidden="true" style={{ marginTop: 2 }} />{error}</span>
+        ) : (
+          <span className="ld-status ld-status--muted"><Lock size={14} strokeWidth={2} aria-hidden="true" />{t("End-to-end encrypted")}</span>
+        )}
+      </div>
+      <div className="mt-3 flex">
+        {state === 'loading' ? (
+          <button type="button" onClick={() => ctrl.current?.abort()} aria-label={t("Cancel download")} className="ld-btn ld-btn--secondary flex-1">
+            <X size={16} strokeWidth={2} aria-hidden="true" />{t("Cancel")}
+          </button>
+        ) : (
+          <button type="button" onClick={() => void start()} aria-label={t("Download {filename}", { filename: file.filename })} className="ld-btn ld-btn--secondary flex-1">
+            <Download size={16} strokeWidth={2} aria-hidden="true" />{t("Download")}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

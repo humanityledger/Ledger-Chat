@@ -9,7 +9,7 @@
 import React from 'react';
 import { ChevronLeft, Flame, MoreVertical, Phone, ShieldCheck, Timer, Video, Wallet } from 'lucide-react';
 import { GoldTick } from '@/components/personhood/GoldTick';
-import { OnlineDot, PresenceLine } from '@/components/chat/PresenceLine';
+import { PresenceLine } from '@/components/chat/PresenceLine';
 import { useT } from '@/lib/i18n/client';
 
 export interface ConversationHeaderProps {
@@ -47,7 +47,6 @@ export function ConversationHeader(p: ConversationHeaderProps) {
         <button type="button" onClick={p.onOpenContactInfo} className="flex items-center gap-3 min-w-0 rounded-xl px-1.5 py-1 hover:bg-[#f2f4f7] transition-colors text-left" aria-label={tr("Contact info for {getDisplayName}", { getDisplayName: p.displayName })}>
           <div className="relative shrink-0 flex items-center justify-center leading-none">
             {p.avatar}
-            <OnlineDot online={p.online} />
           </div>
           <div className="flex flex-col min-w-0">
             <span className="text-[16px] font-semibold tracking-[-0.01em] text-[#15171c] flex items-center gap-1.5 truncate">

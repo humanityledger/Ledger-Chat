@@ -147,6 +147,8 @@ const HARNESS = [
   ['harness-chatlist-empty', '/chat?e2e=chatlist&state=empty'],
   ['harness-chatlist-loading', '/chat?e2e=chatlist&state=loading'],
   ['harness-conversation', '/chat?e2e=conversation'],
+  ['harness-conversation-typing', '/chat?e2e=conversation&state=typing'],
+  ['harness-conversation-media', '/chat?e2e=conversation&state=media'],
 ];
 const HARNESS_VIEWPORTS = [
   ['390x844', { width: 390, height: 844 }],
