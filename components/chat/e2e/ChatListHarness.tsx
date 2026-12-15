@@ -10,7 +10,8 @@
  *   /chat?e2e=chatlist                 the list, with the filters working
  *   /chat?e2e=chatlist&state=empty     no conversation yet
  *   /chat?e2e=chatlist&state=loading   the message client is still opening
- *   /chat?e2e=conversation             a conversation with every message kind
+ *   /chat?e2e=conversation             a conversation with every message kind (and, from 1400 px,
+ *                                      the details column, design 061)
  *   /chat?e2e=conversation&sheet=<n>   with a sheet open over it (ChatSheetsHarness: burn, safety,
  *                                      saved, schedule, search, notes, contact)
  * scripts/ui/screenshots.mjs captures them at 390×844, 412×915 and 1440×900, light and dark.
@@ -27,6 +28,7 @@ import { ChatListRow, formatRowTime } from '@/components/chat/list/ChatListRow';
 import { ChatListFilterEmpty, ChatListFilters, ChatListInboxEmpty, ChatListLoading, ChatListSection, type ChatFilter } from '@/components/chat/list/ChatListChrome';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
 import { ChatPickPane } from '@/components/chat/list/ChatPickPane';
+import { ChatDetailsPanel } from '@/components/chat/ChatDetailsPanel';
 import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
 import { PeerTypingBubble } from '@/components/chat/PresenceLine';
 import { useT } from '@/lib/i18n/client';
@@ -196,6 +198,19 @@ export default function ChatListHarness({ view }: { view: 'chatlist' | 'conversa
             <>
               <div className="hidden min-[900px]:flex"><ChatList empty={false} activePeer={activePeer} onOpen={setActivePeer} /></div>
               <Conversation />
+              {/* The details column, shown from 1400 px as in LedgerChatV2 (design 061). */}
+              <ChatDetailsPanel
+                peerAddress={FIXTURE_PEER.peerAddress}
+                peerName={FIXTURE_PEER.displayLabel}
+                client={null}
+                messages={FIXTURE_MESSAGES}
+                myAddress={HARNESS_ME}
+                isMuted={false}
+                onCall={() => undefined}
+                onPay={() => undefined}
+                onToggleMute={() => undefined}
+                onBlock={() => undefined}
+              />
             </>
           ) : (
             <>
