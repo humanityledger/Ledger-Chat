@@ -62,7 +62,7 @@ page('Mosaico.dc.html', 'Prueba humana del mosaico', f'''<div class="scr">
 web('BetaAcceso.dc.html', 'Acceso a la beta', f'''
   <div class="card" style="padding: 32px; display: flex; flex-direction: column; gap: 16px">
     <h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 600">Ledger Chat está en beta cerrada</h1>
-    <p class="t2" style="font-size: 15px; line-height: 22px">Hasta el 31 de diciembre de 2026 también se puede entrar con una wallet de Ethereum, sin la marca de persona verificada. Los pagos son solo para personas invitadas, con límites, hasta el [FECHA DE FIN DE LA BETA].</p>
+    <p class="t2" style="font-size: 15px; line-height: 22px">Hasta el 31 de diciembre de 2026 también se puede entrar con una wallet de Ethereum, sin la marca de persona verificada. Los pagos privados son solo para personas invitadas, con límites.</p>
     {card(row(None, 'Mensajes y llamadas', right=status('ok', 'Abierto'), href=None) + row(None, 'Comunidades', right=status('ok', 'Abierto'), href=None) + row(None, 'Pagos privados', right=status('warn', 'Con invitación'), href=None))}
     <div><label for="code" class="lab">Código de invitación</label><input id="code" class="fld" placeholder="Pégalo aquí"></div>
     <button type="button" class="bp">Entrar en la beta de pagos</button>

@@ -6569,5 +6569,9 @@
  "Add a contact": "Kontakt hinzufügen",
  "Other ways": "Andere Wege",
  "Only people whose @username, name or address starts with what you type appear.": "Es erscheinen nur Personen, deren @Nutzername, Name oder Adresse mit deiner Eingabe beginnt.",
- "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Diese Seite zeigt nicht, wer den Link geteilt hat. Ledger Chat sucht das nach deiner Anmeldung."
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Diese Seite zeigt nicht, wer den Link geteilt hat. Ledger Chat sucht das nach deiner Anmeldung.",
+ "What needs an invitation": "Wofür eine Einladung nötig ist",
+ "By invitation": "Mit Einladung",
+ "Until {date} you can also sign in with an Ethereum wallet, without the verified-person mark.": "Bis zum {date} kannst du dich auch mit einer Ethereum-Wallet anmelden, ohne das Zeichen für verifizierte Personen.",
+ "Private payments are only for invited people, with limits.": "Private Zahlungen gibt es nur für eingeladene Personen, mit Limits."
 }

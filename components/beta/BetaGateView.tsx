@@ -27,7 +27,10 @@ import {
 import s from './BetaGateView.module.css';
 import { BetaRequestForm } from './BetaRequestForm';
 import { BetaPlaceRequest } from './BetaPlaceRequest';
-import { useT } from '@/lib/i18n/client';
+import { useLocale, useT } from '@/lib/i18n/client';
+import { MAX_BETA_TESTERS } from '@/lib/beta/cusdc-beta';
+import { BETA_ACCESS_ROWS, PAYMENTS_NOTE, ethereumEntryNote, formatAccessDate } from '@/lib/beta/access-summary';
+import { LdStatus } from '@/components/ledger-ds';
 import { passName, passNumber } from '@/lib/beta/pass-name';
 
 const CONNECT = '/connect?redirect=%2Fbeta';
@@ -174,7 +177,7 @@ export default function BetaGateView() {
     if (e.key === 'Enter' && isCompleteCode(blocks)) setStep('notice');
   };
 
-  const capacity = status?.capacity ?? 100;
+  const capacity = status?.capacity ?? MAX_BETA_TESTERS;
   const remaining = typeof status?.remaining === 'number' ? status.remaining : null;
   const joining = stage === 'join' && step !== 'done';
   const current = STEPS.findIndex((x) => x.key === step);
@@ -342,6 +345,8 @@ export default function BetaGateView() {
               <p className={s.lede}>
                 {t("Send and receive cUSDC privately in your chats. Every payment is proven on your device and settled on Aztec Alpha. Access is by invitation from the operator only.")}
               </p>
+              {/* Design 009: what is open and what needs an invitation, before the steps. */}
+              <AccessSummary />
               {joining && <Stepper current={current} />}
             </div>
           )}
@@ -436,6 +441,32 @@ function CapacityPill({ capacity, remaining }: { capacity: number; remaining: nu
       {taken !== null && (
         <span className={s.capacityBar} aria-hidden><span style={{ width: `${Math.max(6, (taken / capacity) * 100)}%` }} /></span>
       )}
+    </div>
+  );
+}
+
+/**
+ * Design 009 (wave 33): messages, calls and communities are open; private payments need an invitation.
+ * The Ethereum sign-in sentence shows only while ETHEREUM_ACCESS_UNTIL has not passed (lib/beta/access-summary.ts).
+ */
+function AccessSummary() {
+  const t = useT();
+  const locale = useLocale();
+  const eth = ethereumEntryNote();
+  return (
+    <div className="mt-6" data-testid="beta-access-summary">
+      <p className="ld-label">{t("What needs an invitation")}</p>
+      <div className="ld-card mt-2">
+        {BETA_ACCESS_ROWS.map((r) => (
+          <div key={r.label} className="ld-row">
+            <span className="ld-row__text ld-body">{t(r.label)}</span>
+            <LdStatus kind={r.kind}>{t(r.state)}</LdStatus>
+          </div>
+        ))}
+      </div>
+      <p className="ld-meta mt-2" data-testid="beta-access-note">
+        {eth ? `${t(eth.key, { date: formatAccessDate(eth.until, locale) })} ` : ''}{t(PAYMENTS_NOTE)}
+      </p>
     </div>
   );
 }
