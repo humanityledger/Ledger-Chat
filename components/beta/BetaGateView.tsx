@@ -29,6 +29,7 @@ import { BetaRequestForm } from './BetaRequestForm';
 import { BetaPlaceRequest } from './BetaPlaceRequest';
 import { useLocale, useT } from '@/lib/i18n/client';
 import { MAX_BETA_TESTERS } from '@/lib/beta/cusdc-beta';
+import { ethereumAccessOpen } from '@/lib/access/ethereum-wallet';
 import { BETA_ACCESS_ROWS, PAYMENTS_NOTE, ethereumEntryNote, formatAccessDate } from '@/lib/beta/access-summary';
 import { LdStatus } from '@/components/ledger-ds';
 import { passName, passNumber } from '@/lib/beta/pass-name';
@@ -192,7 +193,7 @@ export default function BetaGateView() {
       <>
         {/* Signed in: one-tap request for a place (POST /api/beta/cusdc/request); the e-mail form stays for everyone. */}
         {stage === 'join' && <BetaPlaceRequest primaryClass={primary} />}
-        <BetaRequestForm wallet={status?.wallet} primaryClass={primary} quietClass={quiet} onBack={() => setAsking(false)} />
+        <BetaRequestForm wallet={status?.wallet} capacity={capacity} chatsOpen={stage === 'join' && (human?.verified === true || ethereumAccessOpen())} primaryClass={primary} quietClass={quiet} onBack={() => setAsking(false)} />
       </>
     );
   } else if (stage === 'signedOut') {

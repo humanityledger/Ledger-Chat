@@ -9,8 +9,9 @@ M(6, None, HERO('x', 'Firma cancelada', 'No has entrado y no se ha movido nada. 
   C(RS('Wallet', 'MetaMask'), RS('Qué se pidió', 'Firmar un mensaje de entrada')), bar_html='<div class="bar"><button type="button" class="bp">Volver a intentarlo</button><button type="button" class="bt" style="width: 100%; margin-top: 4px">Usar una llave de acceso</button></div>')
 M(8, None, HERO('alert', 'Ese no era el mosaico', 'Pasa a veces. Te damos otro con avatares distintos; no cuenta en tu contra.', 'warn', True),
   N('lock', 'La prueba se hace en tu teléfono. No usamos servicios externos ni guardamos tus toques.'), bar_html=bar('Probar otro mosaico'))
-M(10, None, HERO('check', 'Solicitud enviada', 'Te avisaremos por aquí cuando haya plaza en la beta de pagos. Mientras, puedes usar los mensajes, las llamadas y las comunidades.', 'ok', True),
-  C(RS('Solicitado', 'Hoy, 22:51'), RS('Plazas', 'Hasta [MÁXIMO DE MIEMBROS]')), bar_html=bar('Ir a mis chats'))
+# 010: la respuesta llega por correo; nada avisa dentro de la app (components/beta/BetaRequestForm.tsx). Las plazas salen del servidor.
+M(10, None, HERO('check', 'Solicitud enviada', 'Si hay plaza, te responderemos por correo con tu código de invitación. Mientras, puedes usar los mensajes, las llamadas y las comunidades.', 'ok', True),
+  C(RS('Enviada', 'Hoy, 22:51'), RS('Plazas', 'Hasta [MÁXIMO DE MIEMBROS]')), bar_html=bar('Ir a mis chats'))
 M(14, None, HERO('key', 'No encontramos tu llave de acceso', 'Este teléfono no tiene ninguna passkey de Ledger Chat. Puede que la creases en otra cuenta de Apple o Google.', 'warn', True),
   C(R('user', 'Probar con otra cuenta de Apple o Google'), R('qr', 'Entrar desde otro dispositivo enlazado', href='EnlazarEscanear.dc.html'), R('help', 'Qué hacer si no tienes ninguno', href='Recuperar.dc.html')))
 M(15, None, HERO('check', 'Cuenta recuperada', 'Tus chats se están descargando y descifrando en este teléfono.', 'ok', True),
