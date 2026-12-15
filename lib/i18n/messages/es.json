@@ -6515,5 +6515,15 @@
  "Stories last 24 hours. You can share a new one at any time.": "Las historias duran 24 horas. Puedes compartir otra cuando quieras.",
  "Stories last 24 hours. {name} can share a new one at any time.": "Las historias duran 24 horas. {name} puede compartir otra cuando quiera.",
  "Files download encrypted and are decrypted on your device.": "Los archivos se descargan cifrados y se descifran en tu dispositivo.",
- "Download {name}": "Descargar {name}"
+ "Download {name}": "Descargar {name}",
+ "For the private wallet": "Para la wallet privada",
+ "Public node": "Nodo público",
+ "The default": "El predeterminado",
+ "Your own node": "Uno propio",
+ "Type its address": "Escribe su dirección",
+ "Node address": "Dirección del nodo",
+ "That is not a valid URL.": "Esa no es una URL válida.",
+ "Use https (http only for a node on this computer).": "Usa https (http solo para un nodo en este ordenador).",
+ "Do not put credentials in the URL.": "No pongas credenciales en la URL.",
+ "Remove the query and the fragment.": "Quita la consulta y el fragmento."
 }

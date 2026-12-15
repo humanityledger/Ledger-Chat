@@ -6515,5 +6515,15 @@
  "Stories last 24 hours. You can share a new one at any time.": "Истории живут 24 часа. Вы можете поделиться новой в любое время.",
  "Stories last 24 hours. {name} can share a new one at any time.": "Истории живут 24 часа. {name} может поделиться новой в любое время.",
  "Files download encrypted and are decrypted on your device.": "Файлы загружаются в зашифрованном виде и расшифровываются на вашем устройстве.",
- "Download {name}": "Скачать {name}"
+ "Download {name}": "Скачать {name}",
+ "For the private wallet": "Для приватного кошелька",
+ "Public node": "Публичный узел",
+ "The default": "По умолчанию",
+ "Your own node": "Собственный узел",
+ "Type its address": "Введите его адрес",
+ "Node address": "Адрес узла",
+ "That is not a valid URL.": "Это неверный URL.",
+ "Use https (http only for a node on this computer).": "Используйте https (http — только для узла на этом компьютере).",
+ "Do not put credentials in the URL.": "Не указывайте учётные данные в URL.",
+ "Remove the query and the fragment.": "Уберите строку запроса и фрагмент."
 }

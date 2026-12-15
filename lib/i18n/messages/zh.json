@@ -6515,5 +6515,15 @@
  "Stories last 24 hours. You can share a new one at any time.": "动态保留 24 小时。你可以随时发布新的动态。",
  "Stories last 24 hours. {name} can share a new one at any time.": "动态保留 24 小时。{name} 可以随时发布新的动态。",
  "Files download encrypted and are decrypted on your device.": "文件以加密形式下载，并在你的设备上解密。",
- "Download {name}": "下载 {name}"
+ "Download {name}": "下载 {name}",
+ "For the private wallet": "用于私密钱包",
+ "Public node": "公共节点",
+ "The default": "默认",
+ "Your own node": "你自己的节点",
+ "Type its address": "输入它的地址",
+ "Node address": "节点地址",
+ "That is not a valid URL.": "这不是有效的 URL。",
+ "Use https (http only for a node on this computer).": "请使用 https（http 仅限本机上的节点）。",
+ "Do not put credentials in the URL.": "不要在 URL 中包含凭据。",
+ "Remove the query and the fragment.": "请去掉查询参数和片段。"
 }
