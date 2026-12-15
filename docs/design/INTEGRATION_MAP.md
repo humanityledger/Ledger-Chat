@@ -6,6 +6,7 @@
 
 Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se toca su aspecto), **Bloqueado por decisión** (005/006 entrar con wallet, 058 barra inferior: se queda el dock, 104/105 crear grupo desde el chat, 159/181 cifra de latencia).
 
+**15 de diciembre de 2026, ola 36 (búsqueda y escritorio):** integradas 041 (lista de chats en escritorio, sin chat abierto) y 061 (la tercera columna de la conversación): 112 filas en «Integrado» según `scripts/design/map-status.py` en esta rama sobre `main` (sin las olas 32 a 35, abiertas). 045 y 046 son función nueva: ficha propuesta en `docs/plan/fichas/045-busqueda-local.md`, sin código hasta que Stefan la apruebe.
 **15 de diciembre de 2026, ola 31 (conversación):** integradas 059 (archivo grande recibido), 102 (vídeo dentro del chat) y 103 (escribiendo y presencia): 110 filas en «Integrado» en el mapa al unir `main` con las olas 28 a 30. 103 quita la animación en bucle de «escribiendo» y traduce la línea de presencia, que salía en inglés en todos los idiomas. Ver `PENDIENTE_2026-12-14.md`.
 **14 de diciembre de 2026, ola 28 (contactos):** integradas 184, 185, 191 y 192 (101 integradas en el mapa). 188 (lista de contactos) no se integró: la pestaña Contactos vive dentro de `LedgerChatV2` y merece su propia ola, y su «Cuenta de 3 días» necesita la edad de la cuenta, que la app no guarda (091, función nueva).
 
@@ -80,12 +81,12 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
 | 040 | Historias en la lista de chats | Móvil | `HistoriasLista.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
-| 041 | Lista de chats en escritorio | Escritorio | `EscritorioLista.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
+| 041 | Lista de chats en escritorio | Escritorio | `EscritorioLista.dc.html` | `components/terminal/LedgerChatV2.tsx` + `components/chat/list/ChatPickPane.tsx`, `lib/chat/shortcut-keys.ts` (ola 36: sin chat abierto, la marca de la app, «Elige un chat», dónde se descifran los mensajes y los dos atajos que existen, Ctrl/⌘ K solo con un chat abierto y Ctrl/⌘ /, con «Ver todos los atajos»; se queda «Nuevo chat»; fuera las líneas de especificación en inglés, que decían que las llamadas van «de igual a igual» con el relay activado por defecto; la lista y sus filtros ya estaban integrados (040, 042, 057); harness `/chat?e2e=chatlist` a 1440, pendiente de captura) | Integrado |
 | 042 | Filtros: no leídos, grupos, comunidades | Móvil | `ChatsFiltros.dc.html` | `components/chat/list/ChatListChrome.tsx` (ChatListFilters; Pagos se queda, NORMA §1.6) | Integrado |
 | 043 | Acciones al deslizar | Móvil | `ChatsDeslizar.dc.html` | `components/chat/SwipeableConversationRow.tsx` | Diseñado |
 | 044 | Chats archivados | Móvil | `ChatsArchivados.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
-| 045 | Búsqueda global | Escritorio | `BusquedaGlobal.dc.html` | `components/chat/LedgerChatSearchModal.tsx` (función nueva: no hay búsqueda global; `LedgerChatSearchModal` no se monta en ningún sitio) | Diseñado |
-| 046 | Búsqueda sin resultados | Móvil | `D046.dc.html` | `components/terminal/LedgerChatV2.tsx` (función nueva: depende de 045) | Diseñado |
+| 045 | Búsqueda global | Escritorio | `BusquedaGlobal.dc.html` | `components/chat/LedgerChatSearchModal.tsx` (función nueva: no hay búsqueda global; `LedgerChatSearchModal` no se monta en ningún sitio; ficha en `docs/plan/fichas/045-busqueda-local.md`, ola 36, propuesta pendiente de aprobación de Stefan) | Diseñado |
+| 046 | Búsqueda sin resultados | Móvil | `D046.dc.html` | `components/terminal/LedgerChatV2.tsx` (función nueva: depende de 045; misma ficha, `docs/plan/fichas/045-busqueda-local.md`) | Diseñado |
 | 047 | Primer uso: lista vacía | Móvil | `ChatsVacio.dc.html` | `components/chat/list/ChatListChrome.tsx` (ChatListInboxEmpty) | Integrado |
 | 048 | Novedades (registro de cambios de la app; no es la pestaña de Historias, `LedgerUpdatesTab`) | Móvil | `Novedades.dc.html` | nueva | Diseñado |
 | 049 | Escáner universal | Móvil | `Escaner.dc.html` | `components/scan/UniversalScanModal.tsx` | Diseñado |
@@ -105,7 +106,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 |---|---|---|---|---|---|
 | 059 | Archivo grande reanudable | Móvil | `ArchivoGrande.dc.html` | `components/chat/LargeFileBubble.tsx` (la tarjeta del archivo recibido; omitidos «En pausa», «Reanudar» y «Solo con wifi»: no existen, cada parte reintenta sola y la subida se sigue en un aviso) | Integrado |
 | 060 | Archivos y enlaces del chat | Móvil | `ArchivosChat.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
-| 061 | Conversación en escritorio, tres columnas | Escritorio | `ConversacionEscritorio.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
+| 061 | Conversación en escritorio, tres columnas | Escritorio | `ConversacionEscritorio.dc.html` | `components/terminal/LedgerChatV2.tsx` + `components/chat/ChatDetailsPanel.tsx`, `ContactInfoSections` (ola 36: la tercera columna a 360 desde 1400 px; cabecera del tablero: avatar, nombre como título con la marca dorada, dirección como metadato y «Persona verificada» con icono y palabra; secciones en tarjetas; «Silenciar»/«Activar sonido» traducidos; se queda todo lo que ya tenía (acciones, glifos de seguridad, información del contacto); omitido el @usuario: el perfil que lee la columna no lo trae; harness `/chat?e2e=conversation` a 1440, pendiente de captura) | Integrado |
 | 062 | Conversación uno a uno | Móvil | `Conversacion.dc.html` | `components/chat/MessageBubble.tsx` + `components/chat/surface/ChatSurface.tsx` | Integrado |
 | 063 | Hoja de adjuntos | Móvil | `Adjuntos.dc.html` | `components/terminal/LedgerChatV2.tsx (composer)` | Integrado |
 | 064 | Menú de un mensaje | Móvil | `MenuMensaje.dc.html` | `components/chat/ui/ContextMenu.tsx` | Diseñado |

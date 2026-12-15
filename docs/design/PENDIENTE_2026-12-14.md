@@ -30,6 +30,8 @@
 
 **Actualización 15-dic, ola 31 (conversación):** integradas 059, 102 y 103. De 059 quedan fuera «En pausa», «Reanudar» y «Solo con wifi», que no existen. Recuento según el mapa: 110 filas en «Integrado» al unir `main` con las olas 28 a 30.
 
+**Actualización 15-dic, ola 36 (búsqueda y escritorio):** integradas 041 y 061. 045 y 046 pasan de «Solo diseño» a «Función nueva» (el mapa ya lo decía desde las olas 9 a 15): no hay búsqueda global, y el campo de la lista no filtra. Ficha propuesta en `docs/plan/fichas/045-busqueda-local.md`. Recuento según el mapa: 112 filas en «Integrado» según `scripts/design/map-status.py` en esta rama sobre `main` (sin las olas 32 a 35, abiertas).
+
 ## Errores que tenía el estado anterior
 
 1. **Historias (148–150, 152–156, 158) no son «función nueva».** Las historias existen: texto, foto o vídeo de hasta 30 s durante 24 h, con audiencia por contactos y lista de vistas (`components/chat/LedgerUpdatesTab.tsx`, `app/api/chat/stories`). Seis se pueden integrar ya; faltan de verdad responder (151, 158), archivar (154) y silenciar (156).
@@ -154,11 +156,11 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | N.º | Pantalla | Qué es | Qué falta exactamente |
 |---|---|---|---|
 | 040 | Historias en la lista de chats | Falta una parte | Las historias existen (`LedgerUpdatesTab`); falta la fila de historias encima de la lista. Texto corregido: no van cifradas de extremo a extremo. |
-| 041 | Lista de chats en escritorio | Solo diseño | Texto corregido: no existe Ctrl + N; los atajos son Ctrl + K y Ctrl + /. |
+| 041 | Lista de chats en escritorio | **Integrado** (ola 36) | `ChatPickPane` en `LedgerChatV2` cuando no hay chat abierto: la marca de la app, «Elige un chat», «Tus mensajes se descifran en este dispositivo» y los atajos que existen, con la tecla según el teclado (`lib/chat/shortcut-keys.ts`: ⌘ en Apple, Ctrl en el resto) y «Ver todos los atajos» (abre `KeyboardShortcutsModal`); se queda «Nuevo chat». Texto del tablero ajustado: «Ctrl + K para buscar» pasa a «con un chat abierto, Ctrl + K busca en él», porque sin chat abierto el atajo no hace nada (la búsqueda global es 045). Corregido de paso: las líneas de especificación salían en inglés en todos los idiomas y decían que las llamadas van «de igual a igual», cuando el relay (`webrtc_ip_masking`) está activado por defecto. Harness `/chat?e2e=chatlist` a 1440; pendiente de captura. |
 | 043 | Acciones al deslizar | Falta una parte | `SwipeableConversationRow` existe; no se ha encontrado el «deshacer en 4 segundos» que dice el tablero. |
 | 044 | Chats archivados | Solo diseño | Archivados en `LedgerChatV2` (`archivedPeers`, `showArchived`). |
-| 045 | Búsqueda global | Solo diseño | `LedgerChatSearchModal`. |
-| 046 | Búsqueda sin resultados | Solo diseño | Estado sin resultados de la búsqueda. |
+| 045 | Búsqueda global | Función nueva | (Ola 36: pasa de «Solo diseño» a «Función nueva», como ya decía el mapa.) No hay búsqueda global: el campo de la lista (`ChatListSearch`) no filtra la lista, solo abre un chat por @usuario, enlace o dirección; Ctrl/⌘ K busca en los mensajes cargados del chat abierto (`InChatSearch`) y `LedgerChatSearchModal` no se monta. Ficha propuesta: `docs/plan/fichas/045-busqueda-local.md`. |
+| 046 | Búsqueda sin resultados | Función nueva | (Ola 36: pasa a «Función nueva».) Depende de 045: sin búsqueda no hay estado sin resultados. Misma ficha, `docs/plan/fichas/045-busqueda-local.md`. |
 | 048 | Novedades (registro de cambios de la app; no es la pestaña de Historias, `LedgerUpdatesTab`) | Función nueva | No hay registro de cambios de la app (Novedades). `LedgerUpdatesTab` son las Historias. |
 | 049 | Escáner universal | Solo diseño | `UniversalScanModal`. |
 | 050 | Escáner: código no reconocido | Solo diseño | `UniversalScanModal`. |
@@ -175,7 +177,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 |---|---|---|---|
 | 059 | Archivo grande reanudable | **Integrado** (ola 31) | `LargeFileBubble` con la estructura del tablero: tarjeta ld con el nombre, «1.2 GB · se descarga por partes», el cifrado como icono y palabra y una acción «Descargar»; al descargar, la barra, «212 MB de 486 MB · 9 de 31 partes» (`lib/chat/large-file-view.ts`), «Descifrando en este dispositivo» y «Cancelar»; guardado y error como icono y palabra. La descarga no cambia. Omitidos «En pausa», «Reanudar» y «Solo con wifi»: no existen (cada parte reintenta sola; la subida se sigue en un aviso). `test/unit/chat/large-file-board-059.test.ts`; harness `/chat?e2e=conversation&state=media`. |
 | 060 | Archivos y enlaces del chat | Función nueva | No existe la pestaña de archivos y enlaces del chat (sí `CommunityMediaSheet` en comunidades). Texto corregido: las vistas previas las pide el servidor. |
-| 061 | Conversación en escritorio, tres columnas | Solo diseño | Tres columnas en escritorio sobre `LedgerChatV2` + `ChatDetailsPanel`. |
+| 061 | Conversación en escritorio, tres columnas | **Integrado** (ola 36) | `ChatDetailsPanel` a 360 desde 1400 px (NORMA §2): avatar, nombre como título con la marca dorada, dirección y «Persona verificada» con icono y palabra (`useVerifiedName`, nunca en un grupo); las secciones de `ContactInfoSections` en tarjetas en la columna, la hoja conserva su grupo de cristal. Se queda lo que ya tenía y el tablero no: llamar, vídeo, pagar, silenciar, los glifos de seguridad, fondo, exportar, denunciar. Omitido: el @usuario (el perfil que lee la columna no lo trae) y «Números de seguridad · Coinciden · comprobados el 2 dic» como fila (la columna muestra los glifos; la verificación sigue en «Verificar cifrado»). Corregido de paso: «Silenciar»/«Activar sonido» salían sin traducir. Harness `/chat?e2e=conversation` a 1440 con la columna; pendiente de captura. |
 | 064 | Menú de un mensaje | Solo diseño | `ContextMenu`. Dato resuelto: se edita durante 24 h (`EDIT_WINDOW_MS`). |
 | 065 | Emoji, stickers y reacciones | Solo diseño | `ExpressionPicker`. Texto corregido: la búsqueda de GIF pasa por nuestro servidor (Tenor si hay clave, si no una lista fija). |
 | 066 | Nota de voz | Solo diseño | `CustomAudioPlayer` + grabación. |
