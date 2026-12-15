@@ -6569,5 +6569,7 @@
  "Add a contact": "Kontakt hinzufügen",
  "Other ways": "Andere Wege",
  "Only people whose @username, name or address starts with what you type appear.": "Es erscheinen nur Personen, deren @Nutzername, Name oder Adresse mit deiner Eingabe beginnt.",
- "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Diese Seite zeigt nicht, wer den Link geteilt hat. Ledger Chat sucht das nach deiner Anmeldung."
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Diese Seite zeigt nicht, wer den Link geteilt hat. Ledger Chat sucht das nach deiner Anmeldung.",
+ "{n} h": "{n} Std.",
+ "You can edit it for {time} more.": "Du kannst sie noch {time} lang bearbeiten."
 }

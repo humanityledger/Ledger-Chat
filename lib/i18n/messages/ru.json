@@ -6569,5 +6569,7 @@
  "Add a contact": "Добавить контакт",
  "Other ways": "Другие способы",
  "Only people whose @username, name or address starts with what you type appear.": "Показываются только те, чьё @имя пользователя, имя или адрес начинается с введённого текста.",
- "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Эта страница не показывает, кто поделился ссылкой. Ledger Chat узнаёт это после входа."
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Эта страница не показывает, кто поделился ссылкой. Ledger Chat узнаёт это после входа.",
+ "{n} h": "{n} ч",
+ "You can edit it for {time} more.": "Изменить можно ещё {time}."
 }
