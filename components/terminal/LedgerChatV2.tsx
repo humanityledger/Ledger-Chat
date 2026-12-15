@@ -9,6 +9,7 @@ import { ForwardSheet } from '@/components/chat/ForwardSheet';
 import { ScheduledMessagesSheet } from '@/components/chat/ScheduledMessagesSheet';
 import { whenLabel } from '@/components/chat/ScheduleMessageSheet';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
+import { isFreshOffer, pendingCallOffer, ringWindowMs } from '@/lib/calls/pending-offer';
 import { BUSY_HEARTBEAT_MS, BUSY_TTL_MS, CALL_TABS_CHANNEL, busyElsewhere, fromCalledPeer, isAnswerDial, readCallTabsMessage, ringMayPlay, stopsRingHere } from '@/lib/calls/ring-guard';
 import { CallsIcon, ChatsIcon, CommunitiesIcon, ContactsIcon, PaymentsIcon, SettingsIcon, StatusIcon } from '@/components/chat/icons/LedgerIcons';
 import { pinLockEnabled } from '@/lib/auth/pin-lock';
@@ -5219,6 +5220,81 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     let cancelled = false;
     const selfInboxId = (client as any).inboxId ?? '';
 
+    // An offer that should ring here: from the live stream, or found by the poll when this tab opened
+    // while the other person was still calling (they rang for up to 45 s while Ledger Chat was closed).
+    // One function, so both paths ring the same way and the same offer never rings twice.
+    const ringForOffer = (content: string, msgConvPeer: string, sentAtNs: number, msgId: string | undefined) => {
+      const parts = content.split(':');
+      const callerPeerId = parts[1];
+      const offerCallType: 'audio'|'video' = (parts[2] as any) || 'audio';
+      if (callerPeerId) remotePeerIdRef.current = callerPeerId;
+
+      const callAge = Date.now() - sentAtNs;
+      // The two devices' clocks can differ by seconds or more: an offer stamped slightly in the
+      // future is still fresh. (callAge >= 0 dropped every call from a caller whose clock was
+      // ahead, and the call then rang only through PeerJS, attached to the open chat.)
+      const isFreshCall = isFreshOffer(callAge);
+      const offerId = msgId || `${callerPeerId}-${sentAtNs}`;
+
+      // Prevent historical replay and duplicate ringing storms
+      if (!isFreshCall || processedCallOfferIds.current.has(offerId)) {
+        return;
+      }
+      processedCallOfferIds.current.add(offerId);
+      
+      // Already ringing from the PeerJS connection (it can beat XMTP): the signed offer now says
+      // who is calling, and replaces the hint.
+      if (callStateRef.current === 'ringing' && !isCallerRef.current && /^0x[0-9a-f]{40}$/i.test(String(msgConvPeer))) {
+        setCallPeer(String(msgConvPeer).toLowerCase());
+      }
+      if (callStateRef.current === 'idle' && busyElsewhere(busyPeersRef.current, msgConvPeer)) {
+        return; // another window of this browser already has this call
+      }
+      if (callStateRef.current === 'idle' && /^0x[0-9a-f]{40}$/i.test(String(msgConvPeer)) && g8Hold(String(msgConvPeer).toLowerCase())) {
+        return; // G8 shield: a stranger's call does not ring; it waits in Requests
+      }
+      if (callStateRef.current === 'idle') {
+        // The chat that is open stays open while it rings; answering opens the caller's chat.
+        if (msgConvPeer && msgConvPeer !== 'unknown' && msgConvPeer.toLowerCase() !== activePeerRef.current?.toLowerCase()) {
+          unmarkDeleted(msgConvPeer, [effectiveAddress, address]);
+          if (address) { try { setSynced(address.toLowerCase(), { [`deleted:${msgConvPeer.toLowerCase()}`]: null }); } catch {} }
+          setConversations(prev => {
+            if (!prev.find(c => c.peerAddress.toLowerCase() === msgConvPeer.toLowerCase())) {
+              const newConv = { peerAddress: msgConvPeer, lastMessage: 'Incoming call...', lastAt: new Date() };
+              const next = [newConv, ...prev];
+              persistToLocal(next);
+              return next;
+            }
+            return prev;
+          });
+        }
+        setCallType(offerCallType);
+        callTypeRef.current = offerCallType;
+        setCallPeer((msgConvPeer || '').toLowerCase() || null);
+        isCallerRef.current = false;
+        setCallState('ringing');
+        startRingtone();
+      
+        if (callTimeoutRef.current) clearTimeout(callTimeoutRef.current);
+        callTimeoutRef.current = setTimeout(() => {
+          if (callStateRef.current === 'ringing') {
+            if (address && msgConvPeer) {
+              saveCallRecord(address, {
+                peerAddress: msgConvPeer,
+                type: offerCallType,
+                direction: 'incoming',
+                status: 'missed',
+                durationSeconds: 0,
+              });
+            }
+            if (!announceMissedCallRef.current(msgConvPeer, offerCallType)) toast.error(tr("Missed call."));
+            performEndCallRef.current();
+          }
+        }, ringWindowMs(callAge)); // never longer than the caller still rings (lib/calls/pending-offer.ts)
+      }
+    };
+
+
     // Seed the persistent ref with already-known conversations
     conversations.forEach(c => knownPeersRef.current.add(c.peerAddress.toLowerCase()));
 
@@ -5358,6 +5434,22 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             const delAt = deletedAtMs(pLower, [effectiveAddress, address]);
             const clearAt = clearedAtMs(pLower, [effectiveAddress, address]);
             const cutMs = Math.max(delAt, clearAt);
+
+            // Someone called while Ledger Chat was closed and is still ringing: the stream never sees
+            // that offer (it only delivers what arrives after it opens), so this poll rings for it,
+            // through the same function (lib/calls/pending-offer.ts).
+            if (callStateRef.current === 'idle') {
+              const recent: any[] = entry.messages?.length ? entry.messages : entry.lastMessage ? [entry.lastMessage] : [];
+              const pending = pendingCallOffer(recent.map((m: any) => ({
+                id: String(m?.id ?? ''),
+                content: contentText(m),
+                sentAtMs: toMs(m?.sentAtNs ?? m?.sentAt ?? m?.sent),
+                fromPeer: String(m?.senderInboxId ?? '').toLowerCase() !== myInboxId,
+              })), Date.now());
+              if (pending && pending.sentAtMs > cutMs && !(pending.id && isHidden(pLower, pending.id))) {
+                ringForOffer(pending.content, pLower, pending.sentAtMs, pending.id || undefined);
+              }
+            }
 
             if (!visibleSet.has(pLower)) {
               const surviving = entry.messages
@@ -6695,74 +6787,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
             // Phase 4.5: Intercept CALL_OFFER synchronously to guarantee ringing
             if (typeof content === 'string' && content.startsWith('__CALL_OFFER__:')) {
-              const parts = content.split(':');
-              const callerPeerId = parts[1];
-              const offerCallType: 'audio'|'video' = (parts[2] as any) || 'audio';
-              if (callerPeerId) remotePeerIdRef.current = callerPeerId;
-
-              const callAge = Date.now() - sentAtNs;
-              // The two devices' clocks can differ by seconds or more: an offer stamped slightly in the
-              // future is still fresh. (callAge >= 0 dropped every call from a caller whose clock was
-              // ahead, and the call then rang only through PeerJS, attached to the open chat.)
-              const isFreshCall = callAge > -120000 && callAge < 45000;
-              const offerId = msg.id || `${callerPeerId}-${sentAtNs}`;
-
-              // Prevent historical replay and duplicate ringing storms
-              if (!isFreshCall || processedCallOfferIds.current.has(offerId)) {
-                continue;
-              }
-              processedCallOfferIds.current.add(offerId);
-              
-              // Already ringing from the PeerJS connection (it can beat XMTP): the signed offer now says
-              // who is calling, and replaces the hint.
-              if (callStateRef.current === 'ringing' && !isCallerRef.current && /^0x[0-9a-f]{40}$/i.test(String(msgConvPeer))) {
-                setCallPeer(String(msgConvPeer).toLowerCase());
-              }
-              if (callStateRef.current === 'idle' && busyElsewhere(busyPeersRef.current, msgConvPeer)) {
-                continue; // another window of this browser already has this call
-              }
-              if (callStateRef.current === 'idle' && /^0x[0-9a-f]{40}$/i.test(String(msgConvPeer)) && g8Hold(String(msgConvPeer).toLowerCase())) {
-                continue; // G8 shield: a stranger's call does not ring; it waits in Requests
-              }
-              if (callStateRef.current === 'idle') {
-                // The chat that is open stays open while it rings; answering opens the caller's chat.
-                if (msgConvPeer && msgConvPeer !== 'unknown' && msgConvPeer.toLowerCase() !== activePeerRef.current?.toLowerCase()) {
-                  unmarkDeleted(msgConvPeer, [effectiveAddress, address]);
-                  if (address) { try { setSynced(address.toLowerCase(), { [`deleted:${msgConvPeer.toLowerCase()}`]: null }); } catch {} }
-                  setConversations(prev => {
-                    if (!prev.find(c => c.peerAddress.toLowerCase() === msgConvPeer.toLowerCase())) {
-                      const newConv = { peerAddress: msgConvPeer, lastMessage: 'Incoming call...', lastAt: new Date() };
-                      const next = [newConv, ...prev];
-                      persistToLocal(next);
-                      return next;
-                    }
-                    return prev;
-                  });
-                }
-                setCallType(offerCallType);
-                callTypeRef.current = offerCallType;
-                setCallPeer((msgConvPeer || '').toLowerCase() || null);
-                isCallerRef.current = false;
-                setCallState('ringing');
-                startRingtone();
-                
-                if (callTimeoutRef.current) clearTimeout(callTimeoutRef.current);
-                callTimeoutRef.current = setTimeout(() => {
-                  if (callStateRef.current === 'ringing') {
-                    if (address && msgConvPeer) {
-                      saveCallRecord(address, {
-                        peerAddress: msgConvPeer,
-                        type: offerCallType,
-                        direction: 'incoming',
-                        status: 'missed',
-                        durationSeconds: 0,
-                      });
-                    }
-                    if (!announceMissedCallRef.current(msgConvPeer, offerCallType)) toast.error(tr("Missed call."));
-                    performEndCallRef.current();
-                  }
-                }, 35000);
-              }
+              ringForOffer(content, msgConvPeer, sentAtNs, msg.id);
               continue; // Do not render signal in chat
             }
 
