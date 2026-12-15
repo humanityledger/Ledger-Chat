@@ -6569,5 +6569,9 @@
  "Add a contact": "Kontakt hinzufügen",
  "Other ways": "Andere Wege",
  "Only people whose @username, name or address starts with what you type appear.": "Es erscheinen nur Personen, deren @Nutzername, Name oder Adresse mit deiner Eingabe beginnt.",
- "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Diese Seite zeigt nicht, wer den Link geteilt hat. Ledger Chat sucht das nach deiner Anmeldung."
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Diese Seite zeigt nicht, wer den Link geteilt hat. Ledger Chat sucht das nach deiner Anmeldung.",
+ "If something went wrong": "Wenn etwas schiefgegangen ist",
+ "You have neither": "Du hast keins von beiden",
+ "Nobody can open it for you, not even us. Each person may hold only one account, so a new one is refused too.": "Niemand kann es für dich öffnen, auch wir nicht. Jede Person darf nur ein Konto haben, daher wird auch ein neues abgelehnt.",
+ "How recovery works": "So funktioniert die Wiederherstellung"
 }

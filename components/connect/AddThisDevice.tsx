@@ -246,8 +246,19 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
             <LdRow leading={<Laptop size={18} aria-hidden="true" />} title={t('Sign in from another linked device')} subtitle={t('Create a passkey here with Face ID and confirm it there')} onClick={busy ? undefined : () => void create()} />
             <LdRow leading={<HelpCircle size={18} aria-hidden="true" />} title={t('What to do if you have none')} onClick={() => setHelp((v) => !v)} />
           </LdCard>
+          {/* Design 002 (15 Dec 2026): "If something went wrong", what the code can and cannot do. The
+              board's stolen-phone row is left out: unlinking applies to linked computers only
+              (LinkedDevicesPanel), a phone with its own passkey cannot be signed out from here. */}
           {help ? (
-            <LdNote icon="alert">{t('Your account opens only with one of its passkeys or from a device where it is open. There is no password we could reset.')}</LdNote>
+            <div data-testid="recovery-help" style={{ width: '100%', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <p className="ld-label" style={{ margin: '4px 0 0' }}>{t('If something went wrong')}</p>
+              <LdNote icon="alert">
+                <strong style={{ display: 'block', color: 'var(--ld-ink)', fontWeight: 600 }}>{t('You have neither')}</strong>
+                {t('Your account opens only with one of its passkeys or from a device where it is open. There is no password we could reset.')}{' '}
+                {t('Nobody can open it for you, not even us. Each person may hold only one account, so a new one is refused too.')}
+              </LdNote>
+              <a className="ld-btn ld-btn--text" href="/docs/security-model" target="_blank" rel="noopener noreferrer" style={{ alignSelf: 'flex-start', minHeight: 44 }}>{t('How recovery works')}</a>
+            </div>
           ) : null}
         </div>
       ) : phase.k === 'intro' ? (

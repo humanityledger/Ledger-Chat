@@ -6569,5 +6569,9 @@
  "Add a contact": "Добавить контакт",
  "Other ways": "Другие способы",
  "Only people whose @username, name or address starts with what you type appear.": "Показываются только те, чьё @имя пользователя, имя или адрес начинается с введённого текста.",
- "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Эта страница не показывает, кто поделился ссылкой. Ledger Chat узнаёт это после входа."
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Эта страница не показывает, кто поделился ссылкой. Ledger Chat узнаёт это после входа.",
+ "If something went wrong": "Если что-то пошло не так",
+ "You have neither": "У вас нет ни того, ни другого",
+ "Nobody can open it for you, not even us. Each person may hold only one account, so a new one is refused too.": "Никто не сможет открыть его за вас, даже мы. У каждого человека может быть только один аккаунт, поэтому новый тоже не создать.",
+ "How recovery works": "Как работает восстановление"
 }

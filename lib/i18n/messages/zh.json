@@ -6569,5 +6569,9 @@
  "Add a contact": "添加联系人",
  "Other ways": "其他方式",
  "Only people whose @username, name or address starts with what you type appear.": "只显示 @用户名、名字或地址以你输入的内容开头的人。",
- "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "此页面不会显示是谁分享了链接。登录后 Ledger Chat 才会查找。"
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "此页面不会显示是谁分享了链接。登录后 Ledger Chat 才会查找。",
+ "If something went wrong": "如果出了问题",
+ "You have neither": "两者都没有",
+ "Nobody can open it for you, not even us. Each person may hold only one account, so a new one is refused too.": "没有人能替你打开它，我们也不能。每人只能拥有一个账户，因此也无法新建账户。",
+ "How recovery works": "恢复如何运作"
 }
