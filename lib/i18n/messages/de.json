@@ -6571,5 +6571,14 @@
  "Only people whose @username, name or address starts with what you type appear.": "Es erscheinen nur Personen, deren @Nutzername, Name oder Adresse mit deiner Eingabe beginnt.",
  "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Diese Seite zeigt nicht, wer den Link geteilt hat. Ledger Chat sucht das nach deiner Anmeldung.",
  "Machine translated": "Maschinell übersetzt",
- "You can change it later in Settings.": "Du kannst sie später in den Einstellungen ändern."
+ "You can change it later in Settings.": "Du kannst sie später in den Einstellungen ändern.",
+ "Step {n} of {total}": "Schritt {n} von {total}",
+ "Private messages and payments in one app": "Private Nachrichten und Zahlungen in einer App",
+ "Three things worth knowing before you start.": "Drei Dinge, die du vor dem Start wissen solltest.",
+ "Only the people in the chat read it": "Nur die Personen im Chat lesen mit",
+ "Messages are encrypted on your device and we cannot read them. If you turn on notification previews, their text passes through our server.": "Nachrichten werden auf deinem Gerät verschlüsselt, und wir können sie nicht lesen. Wenn du Vorschauen in Benachrichtigungen einschaltest, läuft deren Text über unseren Server.",
+ "Your account lives on your devices": "Dein Konto lebt auf deinen Geräten",
+ "There is no password we could reset. You can add a backup passkey or another device in Settings → Linked devices.": "Es gibt kein Passwort, das wir zurücksetzen könnten. Unter Einstellungen → Verknüpfte Geräte kannst du einen Ersatz-Passkey oder ein weiteres Gerät hinzufügen.",
+ "It is a beta": "Es ist eine Beta",
+ "Payments have limits during the beta, and the Aztec network is in its alpha.": "Zahlungen sind während der Beta begrenzt, und das Aztec-Netzwerk ist in der Alpha-Phase."
 }

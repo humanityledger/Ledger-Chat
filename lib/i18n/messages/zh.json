@@ -6571,5 +6571,14 @@
  "Only people whose @username, name or address starts with what you type appear.": "只显示 @用户名、名字或地址以你输入的内容开头的人。",
  "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "此页面不会显示是谁分享了链接。登录后 Ledger Chat 才会查找。",
  "Machine translated": "机器翻译",
- "You can change it later in Settings.": "之后可以在设置中更改。"
+ "You can change it later in Settings.": "之后可以在设置中更改。",
+ "Step {n} of {total}": "第 {n} 步，共 {total} 步",
+ "Private messages and payments in one app": "私密消息和付款，集于一个应用",
+ "Three things worth knowing before you start.": "开始之前，有三件事值得了解。",
+ "Only the people in the chat read it": "只有聊天中的人能读到",
+ "Messages are encrypted on your device and we cannot read them. If you turn on notification previews, their text passes through our server.": "消息在你的设备上加密，我们无法读取。如果你开启通知预览，预览文字会经过我们的服务器。",
+ "Your account lives on your devices": "你的账户保存在你的设备上",
+ "There is no password we could reset. You can add a backup passkey or another device in Settings → Linked devices.": "没有可以由我们重置的密码。你可以在 设置 → 已关联的设备 中添加备用通行密钥或其他设备。",
+ "It is a beta": "这是测试版",
+ "Payments have limits during the beta, and the Aztec network is in its alpha.": "测试期间付款有限额，Aztec 网络处于 Alpha 阶段。"
 }
