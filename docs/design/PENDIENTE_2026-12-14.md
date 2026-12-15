@@ -374,7 +374,7 @@ Nada pendiente (protegidas o integradas).
 | 292 | Aviso dentro de la app | Función nueva | No existe el aviso dentro de la app de un mensaje de otro chat. |
 | 293 | Instalar la app | Solo diseño | `PWAInstallBanner`. El mapa decía «nueva». |
 | 295 | Riesgos de la beta | Solo diseño | `AlphaRiskAck`. |
-| 296 | Red de Aztec lenta | Solo diseño | `StatusBoard`. |
+| 296 | Red de Aztec lenta | **Integrado** (ola 29) | Tarjeta en `StatusBoard` cuando no llega un bloque nuevo en más de 10 min, con los minutos medidos (`slowBlockMinutes`, misma regla que el servidor con `blockState`). No va en la wallet (protegida). Fuera «[MINUTOS] en confirmar» y «tu pago no se pierde»: no se miden. Test: `test/unit/status/status-boards-284-287-296.test.ts`. Sin captura. |
 | 298 | Navegación privada detectada | Función nueva | No se detecta la navegación privada. |
 
 ## Orden recomendado

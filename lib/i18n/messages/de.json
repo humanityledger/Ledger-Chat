@@ -6517,5 +6517,9 @@
  "Files download encrypted and are decrypted on your device.": "Dateien werden verschlüsselt heruntergeladen und auf deinem Gerät entschlüsselt.",
  "Download {name}": "{name} herunterladen",
  "{n} checks that day:": "{n} Prüfungen an diesem Tag:",
- "Drawn from that day’s measurements, not written by hand, so there are no updates to follow.": "Ergibt sich aus den Messungen dieses Tages und wird nicht von Hand geschrieben, daher gibt es keine Updates zu verfolgen."
+ "Drawn from that day’s measurements, not written by hand, so there are no updates to follow.": "Ergibt sich aus den Messungen dieses Tages und wird nicht von Hand geschrieben, daher gibt es keine Updates zu verfolgen.",
+ "Aztec network slow": "Aztec-Netzwerk langsam",
+ "Payments take longer than usual": "Zahlungen dauern länger als üblich",
+ "No new Aztec block for {minutes} min. Private payments wait until blocks are produced again. Messages are not affected.": "Seit {minutes} Min. kein neuer Aztec-Block. Private Zahlungen warten, bis wieder Blöcke erzeugt werden. Nachrichten sind nicht betroffen.",
+ "See the Aztec network status": "Status des Aztec-Netzwerks ansehen"
 }

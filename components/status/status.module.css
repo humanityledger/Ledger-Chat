@@ -126,6 +126,16 @@
 .incidents .dot { margin-top: 0; }
 .incDay { color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .incName { color: var(--ink); font-weight: 600; }
+/* Design 296: Aztec blocks slow or stopped (icon and word, nothing moves). */
+.slow { display: flex; gap: 12px; align-items: flex-start; margin-top: 16px; padding: 16px 20px; }
+.slow .stateIcon { margin-top: 3px; }
+.slowText { min-width: 0; flex: 1; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.slowText p { margin: 0; }
+.slowTitle { margin: 0; font-size: 17px; line-height: 22px; font-weight: 600; color: var(--ink); }
+.slowLine { margin: 2px 0 6px !important; color: var(--ink); font-weight: 500; }
+.slowFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px !important; }
+.slowFoot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
 /* Dated security notices (lib/status/notices.ts): information, not an incident. */
 .notices { padding: 4px 0; }
 .notice { display: grid; gap: 4px; padding: 14px 20px; border-top: 1px solid rgba(16, 24, 40, 0.06); font-size: 14px; }

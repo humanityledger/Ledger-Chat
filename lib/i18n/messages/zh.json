@@ -6517,5 +6517,9 @@
  "Files download encrypted and are decrypted on your device.": "文件以加密形式下载，并在你的设备上解密。",
  "Download {name}": "下载 {name}",
  "{n} checks that day:": "当天共 {n} 次检查：",
- "Drawn from that day’s measurements, not written by hand, so there are no updates to follow.": "这是根据当天的测量得出的，并非人工撰写，因此没有后续更新。"
+ "Drawn from that day’s measurements, not written by hand, so there are no updates to follow.": "这是根据当天的测量得出的，并非人工撰写，因此没有后续更新。",
+ "Aztec network slow": "Aztec 网络缓慢",
+ "Payments take longer than usual": "付款比平时慢",
+ "No new Aztec block for {minutes} min. Private payments wait until blocks are produced again. Messages are not affected.": "Aztec 已有 {minutes} 分钟没有新区块。私密付款会等到重新出块后再处理。消息不受影响。",
+ "See the Aztec network status": "查看 Aztec 网络状态"
 }

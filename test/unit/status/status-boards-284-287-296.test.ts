@@ -5,7 +5,15 @@
  */
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
-import { incidentChecks, incidents, type DayCount } from '@/lib/status/logic';
+import {
+  BLOCKS_DOWN_AFTER_S,
+  BLOCKS_SLOW_AFTER_S,
+  blockState,
+  incidentChecks,
+  incidents,
+  slowBlockMinutes,
+  type DayCount,
+} from '@/lib/status/logic';
 
 const day = (d: string, o: Partial<DayCount> = {}): DayCount => ({ d, operational: 0, limited: 0, degraded: 0, outage: 0, ...o });
 
@@ -31,6 +39,35 @@ describe('incident detail (284): the checks behind an incident', () => {
   });
 });
 
+describe('Aztec block production (296): one rule for the server and the card', () => {
+  it('keeps the thresholds of the status page: orange after 10 min, red after 30', () => {
+    expect(BLOCKS_SLOW_AFTER_S).toBe(600);
+    expect(BLOCKS_DOWN_AFTER_S).toBe(1_800);
+    expect(blockState(null, null)).toBe('outage');
+    expect(blockState(10, null)).toBe('operational');
+    expect(blockState(10, 600)).toBe('operational');
+    expect(blockState(10, 601)).toBe('degraded');
+    expect(blockState(10, 1_800)).toBe('degraded');
+    expect(blockState(10, 1_801)).toBe('outage');
+  });
+
+  it('gives whole minutes only while blocks are slow or stopped on an answering node', () => {
+    expect(slowBlockMinutes(10, 600)).toBeNull();
+    expect(slowBlockMinutes(10, 601)).toBe(10);
+    expect(slowBlockMinutes(10, 1_919)).toBe(31);
+    expect(slowBlockMinutes(null, 5_000)).toBeNull();
+    expect(slowBlockMinutes(undefined, 5_000)).toBeNull();
+    expect(slowBlockMinutes(10, null)).toBeNull();
+    expect(slowBlockMinutes(10, Number.NaN)).toBeNull();
+  });
+
+  it('the server summary uses the same rule instead of its own thresholds', () => {
+    const summary = fs.readFileSync('lib/status/summary.ts', 'utf8');
+    expect(summary).toContain('blockState(block, s)');
+    expect(summary).not.toMatch(/s > 1_800 \? 'outage'/);
+  });
+});
+
 describe('status board structure (284, 296)', () => {
   const board = fs.readFileSync('components/status/StatusBoard.tsx', 'utf8');
   const css = fs.readFileSync('components/status/status.module.css', 'utf8');
@@ -48,6 +85,16 @@ describe('status board structure (284, 296)', () => {
     expect(board).not.toMatch(/t\('[^']*(Notify me|resolved)/i);
   });
 
+  it('the slow-network card comes from the measured block age and links to the Aztec group', () => {
+    expect(board).toContain('slowBlockMinutes(az?.block, az?.secondsSinceNewBlock)');
+    expect(board).toMatch(/<StateIcon state=\{blocks\.state\} size=\{20\} \/>/);
+    expect(board).toContain('{t(STATE_LABEL[blocks.state])}');
+    expect(board).toContain('href="#grp-aztec"');
+    expect(board).toContain('id={`grp-${g.key}`}');
+    // The board's "[MINUTES] to confirm" and "your payment is not lost" are not measured.
+    expect(board).not.toMatch(/t\('[^']*(to confirm|is not lost)/);
+  });
+
   it('nothing loops and the chevron respects reduced motion', () => {
     expect(css).not.toMatch(/animation:[^;]*infinite/);
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.incChev \{ transition: none; \} \}/);
@@ -57,6 +104,10 @@ describe('status board structure (284, 296)', () => {
 describe('new texts are in the four dictionaries', () => {
   const keys = [
     '{n} checks that day:',
+    'Aztec network slow',
+    'Payments take longer than usual',
+    'No new Aztec block for {minutes} min. Private payments wait until blocks are produced again. Messages are not affected.',
+    'See the Aztec network status',
   ];
   for (const l of ['es', 'de', 'ru', 'zh']) {
     it(l, () => {

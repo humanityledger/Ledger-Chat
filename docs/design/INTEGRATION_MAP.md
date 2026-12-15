@@ -379,7 +379,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 293 | Instalar la app | Móvil | `D293.dc.html` | `components/mobile/PWAInstallBanner.tsx` | Integrado |
 | 294 | Navegador no compatible | Escritorio | `D294.dc.html` | `components/system/DeviceChecks.tsx` + `lib/system/deviceChecks.ts` | Integrado |
 | 295 | Riesgos de la beta | Móvil | `D295.dc.html` | `components/chat/AlphaRiskAck.tsx` (sin «Tú guardas las claves»: hay recuperación con passkey y con otro dispositivo, así que esa frase no es cierta) | Integrado |
-| 296 | Red de Aztec lenta | Móvil | `D296.dc.html` | `components/status/StatusBoard.tsx` | Diseñado |
+| 296 | Red de Aztec lenta | Móvil | `D296.dc.html` | `components/status/StatusBoard.tsx` (tarjeta arriba de la página de estado cuando no llega un bloque nuevo en más de 10 min, con los minutos medidos y enlace al grupo de Aztec; misma regla que el servidor, `blockState` y `slowBlockMinutes`. No va en la wallet, que está protegida. Sin «[MINUTOS] en confirmar» ni «tu pago no se pierde»: no se mide el tiempo de confirmación) | Integrado |
 | 297 | Página no encontrada | Escritorio | `D297.dc.html` | `app/not-found.tsx` | Integrado |
 | 298 | Navegación privada detectada | Móvil | `D298.dc.html` | nueva | Diseñado |
 | 299 | Sin espacio en el dispositivo | Móvil | `D299.dc.html` | `components/system/DeviceChecks.tsx` + `lib/system/deviceChecks.ts` | Integrado |

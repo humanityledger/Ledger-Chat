@@ -8,7 +8,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, AlertTriangle, XCircle, Wrench, Info } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
-import { availability, dayState, incidentChecks, incidents, type DayCount, type Incident } from '@/lib/status/logic';
+import { availability, dayState, incidentChecks, incidents, slowBlockMinutes, type DayCount, type Incident } from '@/lib/status/logic';
 import type { StatusComponent, StatusSummary } from '@/lib/status/summary';
 import { STATUS_NOTICES } from '@/lib/status/notices';
 import s from './status.module.css';
@@ -202,6 +202,8 @@ export function StatusBoard({ initial = null }: { initial?: StatusSummary | null
   const recent = useMemo(() => (data ? incidents(data.history) : []), [data]);
   const nameOf = (id: string) => t(list.find((c) => c.id === id)?.name ?? id);
   const az = data?.aztec;
+  const slowMin = slowBlockMinutes(az?.block, az?.secondsSinceNewBlock);
+  const blocks = list.find((c) => c.id === 'aztec-blocks');
 
   return (
     <div className={s.page}>
@@ -224,6 +226,23 @@ export function StatusBoard({ initial = null }: { initial?: StatusSummary | null
           </div>
         )}
       </section>
+
+      {/* Design 296 (Aztec network slow): only from the measured block age. The board's "[MINUTES] to
+          confirm" is not measured, so the card says how long since the last block instead. */}
+      {slowMin !== null && blocks && (blocks.state === 'degraded' || blocks.state === 'outage') && (
+        <section className={`${s.panel} ${s.slow}`} aria-labelledby="aztec-slow-title" data-testid="status-aztec-slow">
+          <StateIcon state={blocks.state} size={20} />
+          <div className={s.slowText}>
+            <h2 id="aztec-slow-title" className={s.slowTitle}>{t('Aztec network slow')}</h2>
+            <p className={s.slowLine}>{t('Payments take longer than usual')}</p>
+            <p>{t('No new Aztec block for {minutes} min. Private payments wait until blocks are produced again. Messages are not affected.', { minutes: slowMin })}</p>
+            <p className={s.slowFoot}>
+              <span className={`${s.pill} ${s[`pill_${blocks.state}`]}`}>{t(STATE_LABEL[blocks.state])}</span>
+              <a href="#grp-aztec">{t('See the Aztec network status')}</a>
+            </p>
+          </div>
+        </section>
+      )}
 
       {STATUS_NOTICES.length > 0 && (
         <section className={s.group} aria-labelledby="grp-notices" data-testid="status-notices">

@@ -79,3 +79,22 @@ export function incidentChecks(history: Record<string, (DayCount | null)[]>, inc
   const total = d.operational + d.limited + d.degraded + d.outage;
   return total ? { total, operational: d.operational, limited: d.limited, degraded: d.degraded, outage: d.outage } : null;
 }
+
+/** Aztec block production: orange after 10 minutes without a new block, red after 30 (lib/status/summary.ts). */
+export const BLOCKS_SLOW_AFTER_S = 600;
+export const BLOCKS_DOWN_AFTER_S = 1_800;
+
+export function blockState(block: number | null, secondsSinceNewBlock: number | null): State {
+  if (block === null) return 'outage';
+  if (secondsSinceNewBlock === null) return 'operational';
+  return secondsSinceNewBlock > BLOCKS_DOWN_AFTER_S ? 'outage' : secondsSinceNewBlock > BLOCKS_SLOW_AFTER_S ? 'degraded' : 'operational';
+}
+
+/**
+ * Design 296 (Aztec network slow): whole minutes since the last new block when blocks are slow or
+ * stopped, otherwise null. Only a measured, answering node counts: no answer is a different problem.
+ */
+export function slowBlockMinutes(block: number | null | undefined, secondsSinceNewBlock: number | null | undefined): number | null {
+  if (block == null || typeof secondsSinceNewBlock !== 'number' || !Number.isFinite(secondsSinceNewBlock)) return null;
+  return secondsSinceNewBlock > BLOCKS_SLOW_AFTER_S ? Math.floor(secondsSinceNewBlock / 60) : null;
+}
