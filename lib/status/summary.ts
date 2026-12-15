@@ -27,7 +27,7 @@ import { PAYMENT_STAGES } from '@/lib/aztec/wallet/payment-report';
 import { AZTEC_NETWORKS } from '@/lib/aztec/sequencer/networks';
 import { loadZkPassportSdk } from '@/lib/personhood/verify';
 import { applyPersonhoodQuery, personhoodDomain, personhoodRequired } from '@/lib/personhood/config';
-import { maintenanceDecision, overallOf, type DayCount, type Overall, type State } from './logic';
+import { blockState, maintenanceDecision, overallOf, type DayCount, type Overall, type State } from './logic';
 
 export type { State, DayCount } from './logic';
 export type Group = 'app' | 'aztec';
@@ -257,7 +257,7 @@ async function aztec(now: number): Promise<{ components: StatusComponent[]; fact
     const s = await stalled(block, now);
     Object.assign(facts, parseNodeDetail(node?.detail), { block, secondsSinceNewBlock: s });
     const nodeState = fromMetric(node);
-    const blockState: State = block === null ? 'outage' : s !== null && s > 1_800 ? 'outage' : s !== null && s > 600 ? 'degraded' : 'operational';
+    const blocksNow: State = blockState(block, s);
     const versionNote = facts.nodeVersion && facts.pinnedNodeVersion && facts.nodeVersion !== facts.pinnedNodeVersion;
     return {
       facts,
@@ -272,7 +272,7 @@ async function aztec(now: number): Promise<{ components: StatusComponent[]; fact
         },
         {
           id: 'aztec-blocks', group: 'aztec', name: 'Block production', description: 'New blocks keep arriving on Aztec Alpha.', impact: 'Private payments wait until blocks are produced again.',
-          state: blockState, detail: block === null ? 'No answer' : 'Block {block}, last change {s} s ago', params: block === null ? undefined : { block, s: s ?? 0 },
+          state: blocksNow, detail: block === null ? 'No answer' : 'Block {block}, last change {s} s ago', params: block === null ? undefined : { block, s: s ?? 0 },
         },
         {
           id: 'aztec-pins', group: 'aztec', name: 'Ethereum settlement', description: 'Chain, rollup and Fee Juice portal match the pinned values.', impact: nodeImpact,
