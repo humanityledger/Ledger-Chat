@@ -6573,5 +6573,11 @@
  "If something went wrong": "Wenn etwas schiefgegangen ist",
  "You have neither": "Du hast keins von beiden",
  "Nobody can open it for you, not even us. Each person may hold only one account, so a new one is refused too.": "Niemand kann es für dich öffnen, auch wir nicht. Jede Person darf nur ein Konto haben, daher wird auch ein neues abgelehnt.",
- "How recovery works": "So funktioniert die Wiederherstellung"
+ "How recovery works": "So funktioniert die Wiederherstellung",
+ "Approve a device": "Ein Gerät bestätigen",
+ "Requested just now": "Gerade eben angefragt",
+ "Requested at {time}": "Angefragt um {time}",
+ "Check that it matches": "Prüfe, ob er übereinstimmt",
+ "The same code appears on the other device": "Derselbe Code erscheint auf dem anderen Gerät",
+ "Waiting for your passkey…": "Warte auf deinen Passkey…"
 }

@@ -112,9 +112,9 @@ page('EnlazarEscanear.dc.html', 'Nuevo dispositivo: escanear', f'''<div class="s
 screen('EnlazarAprobar.dc.html', 'Aprobar un dispositivo nuevo', header('Aprobar un dispositivo'), f'''
     <div class="card pad" style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px"><span class="ico" style="width: 56px; height: 56px; border-radius: 16px">{svg(P['laptop'], size=26)}</span><p class="t1s" style="font-size: 17px">MacBook · Safari</p><p class="t3">Pedido ahora mismo</p></div>
     <p class="sec">Comprueba que coincide</p>
-    <div class="card pad" style="text-align: center"><p style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: 0.16em; font-variant-numeric: tabular-nums">482 917</p><p class="t3" style="margin-top: 6px">El mismo número aparece en el otro dispositivo</p></div>
-    {note('alert', 'Al aprobarlo podrá leer tus chats nuevos. Si no lo estás enlazando tú ahora, recházalo.')}''',
-       '<div class="bar" style="display: flex; gap: 8px"><button type="button" class="bs bd" style="flex: 1; height: 48px">Rechazar</button><button type="button" class="bp" style="flex: 1">Aprobar</button></div>')
+    <div class="card pad" style="text-align: center"><p style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: 0.16em; font-variant-numeric: tabular-nums">7KQ2M-X9D4R</p><p class="t3" style="margin-top: 6px">El mismo código aparece en el otro dispositivo</p></div>
+    {note('alert', 'Quien tenga ese dispositivo abrirá tu cuenta, tus mensajes y tus saldos. ¿El código es distinto o no eres tú? Pulsa No soy yo.')}''',
+       '<div class="bar" style="display: flex; flex-direction: column; gap: 8px"><button type="button" class="bp">Confirmar con tu passkey</button><button type="button" class="bs" style="width: 100%; height: 48px">No soy yo</button></div>')
 
 # Sincronización del primer arranque (escritorio)
 def srow(name, pct, word):

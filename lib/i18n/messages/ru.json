@@ -6573,5 +6573,11 @@
  "If something went wrong": "Если что-то пошло не так",
  "You have neither": "У вас нет ни того, ни другого",
  "Nobody can open it for you, not even us. Each person may hold only one account, so a new one is refused too.": "Никто не сможет открыть его за вас, даже мы. У каждого человека может быть только один аккаунт, поэтому новый тоже не создать.",
- "How recovery works": "Как работает восстановление"
+ "How recovery works": "Как работает восстановление",
+ "Approve a device": "Подтвердить устройство",
+ "Requested just now": "Запрошено только что",
+ "Requested at {time}": "Запрошено в {time}",
+ "Check that it matches": "Проверьте, что код совпадает",
+ "The same code appears on the other device": "Тот же код отображается на другом устройстве",
+ "Waiting for your passkey…": "Ожидание ключа доступа…"
 }

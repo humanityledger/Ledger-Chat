@@ -6573,5 +6573,11 @@
  "If something went wrong": "如果出了问题",
  "You have neither": "两者都没有",
  "Nobody can open it for you, not even us. Each person may hold only one account, so a new one is refused too.": "没有人能替你打开它，我们也不能。每人只能拥有一个账户，因此也无法新建账户。",
- "How recovery works": "恢复如何运作"
+ "How recovery works": "恢复如何运作",
+ "Approve a device": "批准设备",
+ "Requested just now": "刚刚请求",
+ "Requested at {time}": "请求于 {time}",
+ "Check that it matches": "确认是否一致",
+ "The same code appears on the other device": "另一台设备上会显示相同的代码",
+ "Waiting for your passkey…": "正在等待你的通行密钥…"
 }
