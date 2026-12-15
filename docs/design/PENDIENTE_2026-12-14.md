@@ -15,6 +15,8 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 15-dic, ola 29 (sistema):** integradas 284, 287 y 296. 290 pasa de «Solo diseño» a «Función nueva»: su «Solo el nombre» no existe y toca la privacidad. Recuento según el mapa: 100 integradas.
+
 **Actualización 14-dic, ola 25 (apariencia):** integradas 225, 231 y 235. 228 pasa a «Falta una parte» (la densidad no tiene efecto visible) y 230 queda pendiente de captura. El mapa manda.
 
 **Actualización 14-dic, ola 24:** integradas 201, 208 y 215 (Ajustes). El push de un mensaje ya no lleva su texto a nuestro servidor salvo que la persona active las vistas previas (`pushRelayText`). Recuento según el mapa: 88 integradas.
@@ -369,7 +371,7 @@ Nada pendiente (protegidas o integradas).
 | 287 | Aviso de actualización | **Integrado** (ola 29) | El aviso estaba en `components/ui/GlobalErrorBoundary.tsx` («New version deployed»), no en `public/sw.js`, que se actualiza solo. Ahora es `UpdateNotice`, con las piezas ld-*. Fuera del tablero «Incluye arreglos de seguridad», «no se pierde nada» y «Luego». Test: `test/unit/status/status-boards-284-287-296.test.ts`. Sin captura. |
 | 288 | Artículo de ayuda | Función nueva | No hay artículos de ayuda dentro de la app. |
 | 289 | Problema enviado | Función nueva | Depende de 282. |
-| 290 | Notificación del sistema: mensaje | Solo diseño | Notificaciones push en `public/sw.js`. El mapa decía «nueva». Ola 24: el push ya no lleva el texto si las vistas previas están desactivadas, ni sale con No molestar, chat silenciado o avisos desactivados (`pushRelayText`); falta la pantalla. |
+| 290 | Notificación del sistema: mensaje | Función nueva (ola 29) | Notificaciones push en `public/sw.js`. El mapa decía «nueva». Ola 24: el push ya no lleva el texto si las vistas previas están desactivadas, ni sale con No molestar, chat silenciado o avisos desactivados (`pushRelayText`); falta la pantalla. Ola 29: no es solo diseño. El tablero muestra el remitente sin el texto («Solo el nombre»), opción que no existe: hoy el aviso dice «New message» o lleva el texto. Añadirla haría pasar el nombre por nuestro servidor y el servicio push: necesita ficha. |
 | 291 | Notificación del sistema: llamada | Falta una parte | Hay avisos de llamada en la app (`components/activities`); falta la notificación del sistema de llamada entrante. |
 | 292 | Aviso dentro de la app | Función nueva | No existe el aviso dentro de la app de un mensaje de otro chat. |
 | 293 | Instalar la app | Solo diseño | `PWAInstallBanner`. El mapa decía «nueva». |

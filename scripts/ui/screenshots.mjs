@@ -18,6 +18,8 @@ const PAGES = [
   ['docs-whitepaper', '/docs/whitepaper'],
   ['chat', '/chat'],
   ['changelog', '/docs/changelog'],
+  // Designs 281, 283, 284 and 296: the live status board (incidents and the Aztec card appear only when measured).
+  ['status', '/status'],
   ['hub-redirect', '/hub'],
   ['dashboard', '/dashboard'],
   ['dashboard-example', '/dashboard?example=1'],

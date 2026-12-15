@@ -18,6 +18,8 @@ Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se t
 
 Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/design/VERIFICACION_2026-12-13.md`). Estados: **Diseñado** (en el lienzo, sin código), **Base lista** (usa `components/ledger-ds`), **Integrado** (en producción con tests). Integrados el 14 dic: 093, 117, 118, 160, 199 (y todas las secciones de Ajustes con las piezas ld-*), 286, 297. Pasada de legibilidad en todas las pantallas no protegidas (grises a 4,5:1 o más, nada por debajo de 12 px). Base lista: la hoja compartida de Solicitudes y Nuevo grupo (182, 183, 186, 187). «nueva» = no hay componente; necesita diseño de datos y de API antes que UI.
 
+**15 de diciembre de 2026, ola 29 (sistema):** integradas 284 (detalle de incidencia), 287 (aviso de actualización) y 296 (red de Aztec lenta): 100 integradas en el mapa de `main` con esta ola. 290 queda en «Diseñado»: su «Solo el nombre» es una función nueva que toca la privacidad.
+
 **14 de diciembre de 2026, ola 26 (historias):** integradas 148, 149, 152 y 153 (95 integradas en el mapa, con la ola 25). 157 (historias en escritorio) no se integró: su «Responder a Sara» es responder a una historia (151, función nueva).
 
 ### Entrada y cuenta
@@ -373,7 +375,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 287 | Aviso de actualización | Móvil | `D287.dc.html` | `components/ui/GlobalErrorBoundary.tsx` (`UpdateNotice`: sale cuando no se puede cargar una parte del código, lo normal tras publicar una versión; «Actualizar ahora» recarga y «Qué cambia» abre `/docs/changelog`. Sin «Incluye arreglos de seguridad», «no se pierde nada» ni «Luego»: nada lo respalda y la página no puede seguir sin ese código. `public/sw.js` se actualiza solo, sin aviso) | Integrado |
 | 288 | Artículo de ayuda | Móvil | `D288.dc.html` | nueva | Diseñado |
 | 289 | Problema enviado | Móvil | `D289.dc.html` | nueva | Diseñado |
-| 290 | Notificación del sistema: mensaje | Móvil | `D290.dc.html` | `public/sw.js` (notificaciones push) | Diseñado |
+| 290 | Notificación del sistema: mensaje | Móvil | `D290.dc.html` | `public/sw.js` (notificaciones push; función nueva: no existe la opción «Solo el nombre» y hoy el aviso nunca lleva el remitente sin el texto; añadirla haría pasar el nombre por nuestro servidor y el servicio push, así que necesita ficha) | Diseñado |
 | 291 | Notificación del sistema: llamada | Móvil | `D291.dc.html` | nueva | Diseñado |
 | 292 | Aviso dentro de la app | Móvil | `D292.dc.html` | nueva | Diseñado |
 | 293 | Instalar la app | Móvil | `D293.dc.html` | `components/mobile/PWAInstallBanner.tsx` | Integrado |
