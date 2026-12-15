@@ -21,7 +21,12 @@ describe('a call rings whatever chat is open', () => {
     expect(chat).toMatch(/connection\.peer === baseId \|\| String\(connection\.peer\)\.startsWith\(`\$\{baseId\}-r`\)/);
   });
   it('accepts an offer from a device whose clock is ahead', () => {
-    expect(chat).toMatch(/const isFreshCall = callAge > -120000 && callAge < 45000;/);
+    // The window lives in lib/calls/pending-offer.ts since 15 Dec 2026 (also used when the chat opens).
+    expect(chat).toMatch(/const isFreshCall = isFreshOffer\(callAge\);/);
+    const po = fs.readFileSync('lib/calls/pending-offer.ts', 'utf8');
+    expect(po).toMatch(/OFFER_FRESH_MS = 45_000/);
+    expect(po).toMatch(/CLOCK_SKEW_MS = 120_000/);
+    expect(po).toMatch(/ageMs > -CLOCK_SKEW_MS && ageMs < OFFER_FRESH_MS/);
     expect(chat).not.toMatch(/callAge >= 0 && callAge < 35000/);
   });
   it('does not switch the open chat while ringing, and opens the caller on answer', () => {

@@ -24,7 +24,7 @@ import { windowCall } from '@/lib/activities/priority';
 import { attachStream, hasLiveVideo, useCallMedia } from '@/lib/activities/call-media';
 import { CORNER_LABEL, cornerByKey, cornerPoint, nearestCorner, windowBox, type Corner, type WindowSize } from '@/lib/activities/geometry';
 import { formatElapsed, spokenDuration } from '@/lib/activities/values';
-import { callPipMode, enterCallPip, exitCallPip, updateCallPip } from './callPip';
+import { callPipMode, enterCallPip, exitCallPip, updateCallPip, updateCallPipState } from './callPip';
 import { setAutoPip } from './mediaSession';
 import { CALL_SURFACE_ID } from './Island';
 import { initials } from './presentations';
@@ -89,21 +89,28 @@ export function CallWindow({ announce }: { announce: (text: string) => void }) {
   const [pipAvailable, setPipAvailable] = useState(false);
   useEffect(() => { setPipAvailable(video && callPipMode() !== null); }, [ready, video]);
 
+  const pipMicMuted = !!call?.state.micMuted;
+  const pipCameraOff = !!call?.state.cameraOff;
   // Both faces, always: the floating window gets the remote video AND our camera (callPip.ts).
   const openPip = useCallback(() => {
     void enterCallPip({
       remote,
       local,
       controls,
+      micMuted: pipMicMuted,
+      cameraOff: pipCameraOff,
+      labels: { mute: t("Mute"), unmute: t("Unmute"), cameraOff: t("Turn camera off"), cameraOn: t("Turn camera on"), end: t("End call") },
       onChange: (on) => {
         setInBrowserPip(on);
         announce(on ? 'The call is in picture in picture, with both cameras' : 'The call is back in the window');
       },
     });
-  }, [remote, local, controls, setInBrowserPip, announce]);
+  }, [remote, local, controls, setInBrowserPip, announce, pipMicMuted, pipCameraOff, t]);
 
   // Keep the floating window on the current streams (camera toggled, remote renegotiated).
   useEffect(() => { if (inBrowserPip) updateCallPip(video ? remote : null, hasLiveVideo(local) ? local : null); }, [inBrowserPip, remote, local, video]);
+  // And on mute and camera: a camera turned off keeps the same stream, so the self view is hidden here.
+  useEffect(() => { if (inBrowserPip) updateCallPipState({ micMuted: pipMicMuted, cameraOff: pipCameraOff }); }, [inBrowserPip, pipMicMuted, pipCameraOff]);
   // The call ended or stopped being a video call: close the floating window with it.
   useEffect(() => { if ((!call || !video) && inBrowserPip) exitCallPip(); }, [call, video, inBrowserPip]);
   useEffect(() => () => exitCallPip(), []);
