@@ -6569,5 +6569,7 @@
  "Add a contact": "Añadir un contacto",
  "Other ways": "Otras formas",
  "Only people whose @username, name or address starts with what you type appear.": "Solo aparece quien tiene un @usuario, un nombre o una dirección que empieza por lo que escribes.",
- "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Esta página no muestra quién compartió el enlace. Ledger Chat lo busca cuando entras."
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Esta página no muestra quién compartió el enlace. Ledger Chat lo busca cuando entras.",
+ "Machine translated": "Traducido por máquina",
+ "You can change it later in Settings.": "Puedes cambiarlo luego en Ajustes."
 }
