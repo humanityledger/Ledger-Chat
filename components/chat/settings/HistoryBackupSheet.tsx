@@ -6,29 +6,46 @@
  *
  * Nothing is uploaded. The file contains the messages and conversations this browser keeps
  * (lib/chat/indexeddb.ts); keys and sessions are not in it. Restoring merges: it never deletes.
+ *
+ * Designs 031 (backup) and 032 (restore), 15 Dec 2026: the backup is the main page, with one action;
+ * restoring is a row that opens its own page (Back returns), which shows the chosen file before the
+ * passphrase. Failures come through lib/backup/messages.ts so they are translated. Not on the board
+ * and kept (NORMA §1.6): the GDPR download of what our server holds. Not from the board: the date
+ * the backup was made (it is inside the encrypted file, unreadable before the passphrase) and the
+ * ".lcbak" name (the file is ".lcarchive").
  */
 
 import React, { useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { Archive, ArchiveRestore, ChevronLeft, ChevronRight, Download, FileUp, Lock, X } from 'lucide-react';
 import { openArchive, passphraseProblem, sealArchive } from '@/lib/backup/encrypted-archive';
+import { backupErrorMessage, backupProblem, type BackupMessage } from '@/lib/backup/messages';
 import { restoreChatHistory, snapshotChatHistory, type ChatHistorySnapshot } from '@/lib/chat/indexeddb';
+import { formatBytes } from '@/lib/storage/usage';
 import { useT } from '@/lib/i18n/client';
 
-const FIELD = 'w-full h-12 rounded-xl border border-[#d0d5dd] px-4 text-[15px] text-[#15171c] outline-none focus:border-[#15171c]';
-const PRIMARY = 'w-full h-12 rounded-xl bg-[#15171c] text-white font-semibold text-[15px] disabled:opacity-50';
-const SECONDARY = 'w-full h-12 rounded-xl border border-[#d0d5dd] bg-white text-[#15171c] font-semibold text-[15px] disabled:opacity-50';
+const FIELD = 'w-full h-12 rounded-[10px] border px-4 text-[15px] outline-none';
+const FIELD_STYLE: React.CSSProperties = { borderColor: 'var(--ld-line)', background: 'var(--ld-surface)', color: 'var(--ld-ink)' };
+const ERROR_STYLE: React.CSSProperties = { color: 'var(--ld-danger)' };
 
-export function HistoryBackupSheet({ onClose, account }: { onClose: () => void; account?: string }) {
+export type HistoryBackupMode = 'export' | 'restore';
+
+export function HistoryBackupSheet({ onClose, account, initialMode = 'export' }: { onClose: () => void; account?: string; initialMode?: HistoryBackupMode }) {
   const t = useT();
-  const [mode, setMode] = useState<'export' | 'restore'>('export');
+  const [mode, setMode] = useState<HistoryBackupMode>(initialMode);
   const [pass, setPass] = useState('');
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<BackupMessage | null>(null);
+  const [file, setFile] = useState<File | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const weak = mode === 'export' && pass ? passphraseProblem(pass) : null;
-  const mismatch = mode === 'export' && confirm && confirm !== pass ? t("The two passphrases differ.") : null;
+  const say = (m: BackupMessage) => t(m.key, m.params);
+  const weak = mode === 'export' && pass ? backupProblem(passphraseProblem(pass)) : null;
+  const mismatch = mode === 'export' && confirm && confirm !== pass ? { key: "The two passphrases differ." } : null;
+  const shown = error || weak || mismatch;
+
+  const go = (next: HistoryBackupMode) => { setMode(next); setError(null); setPass(''); setConfirm(''); };
 
   const doExport = async () => {
     setBusy(true);
@@ -45,15 +62,14 @@ export function HistoryBackupSheet({ onClose, account }: { onClose: () => void; 
       toast.success(t("Exported {length} messages, encrypted", { length: snap.messages.length }));
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("Export failed."));
+      setError(backupErrorMessage(e, "Export failed."));
     } finally {
       setBusy(false);
     }
   };
 
   const doRestore = async () => {
-    const file = fileRef.current?.files?.[0];
-    if (!file) { setError(t("Choose the archive file first.")); return; }
+    if (!file) { setError({ key: "Choose the archive file first." }); return; }
     setBusy(true);
     setError(null);
     try {
@@ -63,51 +79,100 @@ export function HistoryBackupSheet({ onClose, account }: { onClose: () => void; 
       toast.success(t("Restored {messages} messages in {conversations} conversations", { messages: n.messages, conversations: n.conversations }));
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("Restore failed."));
+      setError(backupErrorMessage(e, "Restore failed."));
     } finally {
       setBusy(false);
     }
   };
 
-  return (
-    <div className="px-6 pb-6" data-testid="history-backup">
-      <h3 className="text-[20px] font-semibold text-[#15171c] mb-1">{t("Chat history backup")}</h3>
-      <p className="text-[14px] text-[#5b606b] leading-relaxed mb-4">
-        {t("A file sealed with a passphrase you choose. It never leaves your device unless you move it. We cannot open it, and we cannot recover a forgotten passphrase.")}
-      </p>
-      <div className="grid grid-cols-2 gap-1 rounded-xl lg-recessed p-1 mb-4" role="tablist">
-        {(['export', 'restore'] as const).map((m) => (
-          <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setError(null); }} className={`h-9 rounded-lg text-[14px] font-semibold ${mode === m ? 'bg-white text-[#15171c] shadow-sm' : 'text-[#5b606b]'}`}>
-            {m === 'export' ? t("Export") : t("Restore")}
+  const alert = shown ? <p role="alert" className="ld-meta" style={ERROR_STYLE}>{say(shown)}</p> : null;
+
+  if (mode === 'restore') {
+    const size = file ? formatBytes(file.size) : null;
+    return (
+      <div className="px-5 pb-5 flex flex-col gap-3" data-testid="history-restore">
+        <div className="flex items-start gap-1">
+          <button type="button" onClick={() => go('export')} className="ld-icon-btn" aria-label={t("Back")} style={{ marginLeft: -10 }}>
+            <ChevronLeft size={22} aria-hidden="true" />
           </button>
-        ))}
+          <div className="flex-1 min-w-0 pt-[11px]">
+            <h3 className="ld-title">{t("Restore a backup")}</h3>
+            <p className="ld-meta mt-1">{t("Adds to what you already have")}</p>
+          </div>
+        </div>
+        <input ref={fileRef} type="file" accept=".lcarchive,application/json" className="sr-only" aria-label={t("Archive file")} onChange={(e) => { setFile(e.target.files?.[0] ?? null); setError(null); }} />
+        <div className="ld-card">
+          <button type="button" className="ld-row w-full text-left" onClick={() => fileRef.current?.click()} data-testid="restore-file">
+            <span className="ld-row__icon" aria-hidden="true">{file ? <Archive size={18} /> : <FileUp size={18} />}</span>
+            <span className="ld-row__text">
+              <span className="ld-body block truncate" style={{ fontWeight: 500 }}>{file ? file.name : t("Choose the backup file")}</span>
+              <span className="ld-small block tabular-nums">{size ? `${size.value} ${t(size.unit)}` : t("The .lcarchive file you downloaded")}</span>
+            </span>
+            <span className="ld-meta shrink-0">{file ? t("Change") : null}</span>
+          </button>
+        </div>
+        <div>
+          <label className="ld-label block mb-1.5" htmlFor="hist-pass">{t("Backup passphrase")}</label>
+          <input id="hist-pass" type="password" autoComplete="current-password" placeholder={t("The one you set when you made it")} value={pass} onChange={(e) => setPass(e.target.value)} className={FIELD} style={FIELD_STYLE} />
+        </div>
+        {alert}
+        <div className="ld-note">
+          <span style={{ flex: 'none', marginTop: 2 }}><ArchiveRestore size={16} aria-hidden="true" /></span>
+          <span>{t("Restoring never deletes: it adds the chats and messages in the backup to this device.")}</span>
+        </div>
+        <button type="button" className="ld-btn ld-btn--primary" disabled={busy || !file || !pass} onClick={doRestore}>
+          {busy ? t("Opening…") : t("Restore")}
+        </button>
       </div>
-      {mode === 'restore' && (
-        <input ref={fileRef} type="file" accept=".lcarchive,application/json" className="mb-3 block w-full text-[14px] text-[#3d424b]" aria-label={t("Archive file")} />
-      )}
-      <label className="block text-[12px] font-semibold uppercase tracking-[0.1em] text-[#5b606b] mb-1.5" htmlFor="hist-pass">{t("Passphrase")}</label>
-      <input id="hist-pass" type="password" autoComplete={mode === 'export' ? 'new-password' : 'current-password'} value={pass} onChange={(e) => setPass(e.target.value)} className={FIELD} />
-      {mode === 'export' && (
-        <>
-          <label className="block mt-3 text-[12px] font-semibold uppercase tracking-[0.1em] text-[#5b606b] mb-1.5" htmlFor="hist-pass2">{t("Repeat it")}</label>
-          <input id="hist-pass2" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={FIELD} />
-        </>
-      )}
-      {(weak || mismatch || error) && <p role="alert" className="mt-2 text-[13px] text-[#b42318]">{error || weak || mismatch}</p>}
-      <div className="mt-5 grid gap-2">
-        {mode === 'export' ? (
-          <button type="button" className={PRIMARY} disabled={busy || !!weak || !pass || confirm !== pass} onClick={doExport}>{busy ? t("Encrypting…") : t("Export encrypted file")}</button>
-        ) : (
-          <button type="button" className={PRIMARY} disabled={busy || !pass} onClick={doRestore}>{busy ? t("Opening…") : t("Restore into this device")}</button>
-        )}
-        <button type="button" className={SECONDARY} onClick={onClose}>{t("Cancel")}</button>
+    );
+  }
+
+  return (
+    <div className="px-5 pb-5 flex flex-col gap-3" data-testid="history-backup">
+      <div className="flex items-start gap-2">
+        <div className="flex-1 min-w-0">
+          <h3 className="ld-title">{t("Chat history backup")}</h3>
+          <p className="ld-meta mt-1">{t("A file encrypted with your passphrase")}</p>
+        </div>
+        <button type="button" onClick={onClose} className="ld-icon-btn" aria-label={t("Close")} style={{ marginRight: -10, marginTop: -10 }}>
+          <X size={20} aria-hidden="true" />
+        </button>
       </div>
-      <p className="mt-4 text-[12.5px] leading-relaxed text-[#5b606b]">{t("Keys and sessions are never in the file. Restoring adds messages; it never deletes any.")}</p>
+      <div className="ld-card ld-card--pad flex gap-3 items-start">
+        <span className="ld-row__icon" aria-hidden="true"><Archive size={18} /></span>
+        <p className="ld-meta">{t("It holds the messages and chats this device keeps. It does not include your keys or sessions, and it is not uploaded anywhere.")}</p>
+      </div>
+      <div>
+        <label className="ld-label block mb-1.5" htmlFor="hist-pass">{t("Passphrase for the backup")}</label>
+        <input id="hist-pass" type="password" autoComplete="new-password" value={pass} onChange={(e) => setPass(e.target.value)} className={FIELD} style={FIELD_STYLE} />
+      </div>
+      <div>
+        <label className="ld-label block mb-1.5" htmlFor="hist-pass2">{t("Repeat it")}</label>
+        <input id="hist-pass2" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={FIELD} style={FIELD_STYLE} />
+      </div>
+      {alert}
+      <div className="ld-note">
+        <span style={{ flex: 'none', marginTop: 2 }}><Lock size={16} aria-hidden="true" /></span>
+        <span>{t("Without the passphrase nobody can open the file, not even us. If you forget it, the backup cannot be recovered.")}</span>
+      </div>
+      <div className="ld-card">
+        <button type="button" className="ld-row w-full text-left" onClick={() => go('restore')} data-testid="open-restore">
+          <span className="ld-row__icon" aria-hidden="true"><ArchiveRestore size={18} /></span>
+          <span className="ld-row__text">
+            <span className="ld-body block" style={{ fontWeight: 500 }}>{t("Restore a backup")}</span>
+            <span className="ld-small block">{t("Adds to what you already have; it never deletes anything")}</span>
+          </span>
+          <ChevronRight size={18} aria-hidden="true" style={{ color: 'var(--ld-text-3)', flex: 'none' }} />
+        </button>
+      </div>
+      <button type="button" className="ld-btn ld-btn--primary" disabled={busy || !!weak || !pass || confirm !== pass} onClick={doExport}>
+        {busy ? t("Encrypting…") : <><Download size={16} aria-hidden="true" />{t("Download the backup")}</>}
+      </button>
       {/* GDPR art. 20: what the server holds about this account (GET /api/user/export, signed session). */}
-      <div className="mt-5 border-t border-[#eef0f3] pt-4" data-testid="server-data-export">
-        <p className="text-[14px] font-semibold text-[#15171c]">{t("What our server holds about you")}</p>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-[#5b606b]">{t("Your profile, community memberships, public community posts and contact list, as a JSON file. Private messages are not on our server.")}</p>
-        <a href="/api/user/export" download className={`${SECONDARY} mt-3 flex items-center justify-center`}>{t("Download my server data")}</a>
+      <div className="ld-card ld-card--pad mt-2" data-testid="server-data-export">
+        <p className="ld-body" style={{ fontWeight: 500 }}>{t("What our server holds about you")}</p>
+        <p className="ld-small mt-1">{t("Your profile, community memberships, public community posts and contact list, as a JSON file. Private messages are not on our server.")}</p>
+        <a href="/api/user/export" download className="ld-btn ld-btn--secondary w-full mt-3 no-underline">{t("Download my server data")}</a>
       </div>
     </div>
   );

@@ -18,10 +18,12 @@ import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 import { ForwardSheet } from '@/components/chat/ForwardSheet';
 import { AudioCallStage, IncomingCallScreen, OutgoingCallScreen } from '@/components/chat/call/CallScreens';
 import { UserAvatar } from '@/components/chat/UserAvatar';
+import { HistoryBackupSheet } from '@/components/chat/settings/HistoryBackupSheet';
+import { NodeChoiceSheet } from '@/components/chat/settings/NodeChoiceSheet';
 import { FIXTURE_CHATS } from './chatFixtures';
 import { FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
 
-export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor'] as const;
+export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node'] as const;
 export type HarnessSheet = (typeof HARNESS_SHEETS)[number];
 
 export function isHarnessSheet(v: string | null): v is HarnessSheet {
@@ -51,6 +53,17 @@ function InChatSearchWithQuery() {
         onClose={noop}
         onNavigate={noop}
       />
+    </div>
+  );
+}
+/** The sheet container of Settings (LedgerSettingsFull), without its spring, for the Settings sheets. */
+function SettingsSheetFrame({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="lg-scrim fixed inset-0 z-50 flex items-end justify-center">
+      <div className="w-full max-w-lg lg-sheet rounded-t-[28px] overflow-hidden" style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
+        <div className="flex justify-center pt-3 pb-1"><div className="w-10 h-1 rounded-full bg-[#e4e7ec]" /></div>
+        {children}
+      </div>
     </div>
   );
 }
@@ -90,6 +103,13 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
       return <div className="fixed inset-0 z-50 bg-white"><AudioCallStage peerName={FIXTURE_PEER.displayLabel} peerAddress={FIXTURE_PEER.peerAddress} connected startedAt={Date.now() - 83_000} /></div>;
     case 'call-poor':
       return <div className="fixed inset-0 z-50 bg-white"><AudioCallStage peerName={FIXTURE_PEER.displayLabel} peerAddress={FIXTURE_PEER.peerAddress} connected startedAt={Date.now() - 83_000} poorConnection /></div>;
+    // Settings › Data and backup sheets (designs 031, 032, 218), in the same sheet material as Settings.
+    case 'backup':
+      return <SettingsSheetFrame><HistoryBackupSheet account={HARNESS_ME} onClose={noop} /></SettingsSheetFrame>;
+    case 'restore':
+      return <SettingsSheetFrame><HistoryBackupSheet account={HARNESS_ME} initialMode="restore" onClose={noop} /></SettingsSheetFrame>;
+    case 'aztec-node':
+      return <SettingsSheetFrame><NodeChoiceSheet onClose={noop} /></SettingsSheetFrame>;
     case 'forward':
       return (
         <ForwardSheet

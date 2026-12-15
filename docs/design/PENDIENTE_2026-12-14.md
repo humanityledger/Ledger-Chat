@@ -23,6 +23,7 @@
 
 **Actualización 14-dic, ola 9:** integradas 014, 050, 051, 182, 183, 187, 189, 190, 197 y 198. Quedan 53 integradas, 45 protegidas y 202 por integrar (193 diseñadas, 2 con base lista, 7 bloqueadas). El mapa (`INTEGRATION_MAP.md`) manda.
 
+**Actualización 15-dic, ola 30 (copia del historial y nodo):** integradas 031, 032 y 218. Recuento según el mapa: 107 filas en «Integrado» al unir `main` con las olas 28 y 29.
 **Actualización 14-dic, ola 28 (contactos):** integradas 184, 185, 191 y 192. 188 sigue pendiente (pestaña Contactos dentro de `LedgerChatV2`; la edad de la cuenta no existe). Recuento según el mapa: 101 integradas.
 
 **Actualización 14-dic, ola 26 (historias):** integradas 148, 149, 152 y 153. 157 sigue pendiente: su respuesta en línea depende de 151 (función nueva). Recuento según el mapa: 95 integradas, con la ola 25.
@@ -137,8 +138,8 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 028 | Aprobar un dispositivo nuevo | Solo diseño | `DeviceKeyApprover` / `LinkedDeviceApprover`. |
 | 029 | Enlace caducado | Falta una parte | No se ha encontrado en el código que los códigos de enlace duren 2 minutos: comprobar la duración real antes de publicar ese texto. |
 | 030 | Sincronización del primer arranque | Falta una parte | La sincronización existe (`lib/xmtp/client.ts`, `lib/sync`); falta una pantalla de progreso del primer arranque. |
-| 031 | Copia de seguridad del historial | Solo diseño | `HistoryBackupSheet`: archivo cifrado con frase, sin claves, nada se sube. |
-| 032 | Restaurar una copia | Solo diseño | Restaurar desde `HistoryBackupSheet` (añade lo que falta). |
+| 031 | Copia de seguridad del historial | **Integrado** (ola 30) | `HistoryBackupSheet` con la estructura del tablero: qué contiene y qué no, la frase dos veces, la nota de que sin ella nadie la abre, «Restaurar una copia» como fila y una sola acción «Descargar la copia». Corregido de paso: los fallos (frase corta, frase incorrecta, archivo que no es una copia, copia de otra cuenta) salían en inglés y un archivo que no es JSON mostraba el mensaje del analizador (`lib/backup/messages.ts`). Se queda la descarga de lo que guarda el servidor (RGPD art. 20). `test/unit/settings/backup-node-boards-031-032-218.test.ts`. |
+| 032 | Restaurar una copia | **Integrado** (ola 30) | Página propia dentro de la hoja (Atrás vuelve): el archivo elegido con su nombre y tamaño, la frase y «Restaurar», con la nota de que restaurar nunca borra. Omitido: la fecha de creación (va dentro del archivo cifrado y no se puede leer antes de la frase). El tablero decía `.lcbak`; el archivo es `.lcarchive` (corregido en el generador). |
 | 034 | Cambio de red: contacto ya migrado | Función nueva | No hay aviso de «contacto ya migrado»: depende del cambio de red (026). |
 | 035 | Cambio de red: aviso en la lista de chats | Función nueva | No hay aviso de migración en la lista: depende del cambio de red (026). |
 | 036 | Conflicto: mensaje enviado desde otro dispositivo | Función nueva | No hay marca de «enviado desde otro dispositivo tuyo» en los mensajes. |
@@ -334,7 +335,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 215 | Liberar espacio | **Integrado** (ola 24) | Hojas «Clear cache» y «Manage media» con la estructura del tablero: qué se borra (filas ld-row con tamaño cuando el navegador lo da), qué se conserva y una acción de peligro que no es la principal. Omitido: el reparto por chat del tablero (no se mide). `test/unit/settings/free-space-board-215.test.ts`. |
 | 216 | Exportar un chat | Función nueva | No existe exportar un solo chat (sí la copia completa del historial). |
 | 217 | Excepciones de notificaciones | Función nueva | No existen excepciones de notificaciones por chat. |
-| 218 | Nodo de Aztec | Solo diseño | `NodeChoiceSheet` (nodo propio). |
+| 218 | Nodo de Aztec | **Integrado** (ola 30) | `NodeChoiceSheet`: nodo público o propio como grupo de radio, la dirección solo con «Uno propio», la red y el nodo en uso, qué ve el nodo y una acción que sigue a la elección (`nodeChoiceAction`). El motivo por el que se rechaza una dirección ya se traduce. Tablero corregido: el nodo predeterminado es el público de la red, no «el de Ledger Chat»; no se comprueba al guardar sino al abrir la wallet («Usar este nodo», no «Comprobar y guardar»), y lo que garantiza el código es que un nodo elegido nunca se sustituye por nuestro relay. |
 | 219 | Cookies y consentimiento | Solo diseño | `CookieContext`. |
 | 220 | Lo que ve nuestro servidor | Solo diseño | `DisclosurePanel`. Falta el [PLAZO] de la IP (207). |
 | 221 | Accesibilidad | Falta una parte | Reducir movimiento sigue al sistema; más contraste y subtítulos de notas de voz no existen. Texto corregido. |

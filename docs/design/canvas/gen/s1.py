@@ -41,7 +41,7 @@ M(23, None, HERO('lock', 'Vuelve a entrar', 'Por seguridad, la sesión de este n
 
 # ── Dispositivos y sincronización
 M(29, None, HERO('clock', 'El código ha caducado', 'Los códigos para enlazar duran 2 minutos. Pide uno nuevo en el otro dispositivo.', 'warn', True), bar_html=bar('Escanear otro código'))
-M(32, ('Restaurar una copia', 'Se suma a lo que ya tienes'), CP(f'<div style="display: flex; gap: 12px; align-items: center"><div class="ico">{svg(P["archive"])}</div><div><p class="t1">ledgerchat-copia-13-dic.lcbak</p><p class="t3">1,4 GB · creada el 13 dic</p></div></div>'),
+M(32, ('Restaurar una copia', 'Se suma a lo que ya tienes'), CP(f'<div style="display: flex; gap: 12px; align-items: center"><div class="ico">{svg(P["archive"])}</div><div><p class="t1">ledger-chat-history-2026-12-13.lcarchive</p><p class="t3">1,4 GB</p></div></div>'),
   FIELD('p', 'Frase de la copia', '', 'La que pusiste al crearla'), N('archive', 'Restaurar nunca borra: añade los chats y mensajes que falten en este dispositivo.'), bar_html=bar('Restaurar'))
 OVER(33, 'Dispositivos', DIALOG('¿Desconectar la tableta Android?', 'Dejará de recibir mensajes nuevos al momento. Lo que ya descargó seguirá en ella hasta que lo borres allí.', 'Cancelar', 'Desconectar'))
 CHAT(34, 'Marc Vidal', 'Ya en la red nueva', [day('Hoy'), N('check', 'Marc ya está en la red nueva. Seguís en el mismo chat; el historial anterior se queda en este dispositivo.'), bin_('¿Me oyes ahora por aquí?', '12:02', None)], ini='MV')
