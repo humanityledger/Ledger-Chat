@@ -15,6 +15,8 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 15-dic, ola 34 (recuperación y enlace de dispositivos):** integradas 002, 027 y 028. 015 pasa a «Falta una parte» (va con 030) y 037 a «Función nueva» (nadie avisa de un dispositivo enlazado). Recuento según el mapa: 113 filas en «Integrado» según `scripts/design/map-status.py` sobre `main` a33ca21 (119 con las olas 32 y 33, #553 y #554, fusionadas).
+
 **Actualización 15-dic, ola 29 (sistema):** integradas 284, 287 y 296. 290 pasa de «Solo diseño» a «Función nueva»: su «Solo el nombre» no existe y toca la privacidad. Recuento según el mapa: 100 integradas.
 
 **Actualización 14-dic, ola 25 (apariencia):** integradas 225, 231 y 235. 228 pasa a «Falta una parte» (la densidad no tiene efecto visible) y 230 queda pendiente de captura. El mapa manda.
@@ -110,7 +112,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | N.º | Pantalla | Qué es | Qué falta exactamente |
 |---|---|---|---|
 | 001 | Bienvenida sin asistencia | Solo diseño | Existe `OnboardingFlow` (pasos con `step`). Usa aún el verde `#25D366` en los puntos de paso: pasarlo a la tinta de la norma. |
-| 002 | Recuperar la cuenta | Solo diseño | Recuperar con passkey o con otro dispositivo: modelo vigente de `docs/design/ACCOUNT_RECOVERY_PASSKEY.md`. |
+| 002 | Recuperar la cuenta | **Integrado** (ola 34) | La pantalla que recupera es `AddThisDevice` (la misma de 014): la passkey de otra cuenta de Apple o Google, o crear una aquí y confirmarla en el dispositivo donde la cuenta está abierta. Se añade «Si algo ha ido mal»: «No tienes ninguna de las dos» (nadie puede abrirla, tampoco nosotros; una persona tiene una sola cuenta, así que tampoco se crea otra: `lib/docs/pages/security.ts`, `app/api/personhood/claim`) y «Cómo funciona la recuperación» (`/docs/security-model`). Fuera del tablero: «Te han robado el teléfono, desconéctalo»: desenlazar solo vale para ordenadores enlazados (`LinkedDevicesPanel`); un teléfono con su propia passkey no se puede sacar desde aquí. |
 | 003 | Persona verificada sin pasaporte | Decisión | Contradice la puerta actual: toda cuenta se verifica con ZKPassport (`PERSONHOOD_REQUIRED`). No existen avales ni verificación por correo antiguo. Decidir si se ofrece otra vía o retirar el diseño. |
 | 004 | Entrar en Ledger Chat | Solo diseño | Entrada con passkey existente. |
 | 005 | Entrar con una wallet de Ethereum | Bloqueado | Bloqueado por decisión. |
@@ -120,7 +122,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 009 | Acceso a la beta | Solo diseño | `BetaGateView`. Texto corregido: hasta el 31-12-2026 se entra también con wallet de Ethereum (`lib/access/ethereum-wallet.ts`). Falta el dato [FECHA DE FIN DE LA BETA]. |
 | 010 | Solicitud de beta enviada | Solo diseño | `BetaRequestForm`. [MÁXIMO DE MIEMBROS] sale de la configuración `cusdcBeta.maxTesters`. |
 | 014 | Recuperación: llave no encontrada | Solo diseño | Caso `NotAllowedError` de WebAuthn al no hallar la passkey. |
-| 015 | Recuperación completada | Solo diseño | Pantalla final del flujo de recuperación. |
+| 015 | Recuperación completada | Falta una parte | Vista en la ola 34: tras recuperar (`finishSignIn` en `ConnectPage`), la app entra directa en los chats; no hay pantalla final. El avance «Chats listos · Comunidades 3 de 5 · Wallet lista» necesita la sincronización del primer arranque (030), y «tus chats se están descargando» choca con la ayuda: los mensajes anteriores a un dispositivo pueden no llegar a él (`lib/docs/pages/ledger-chat.ts`). Va con 030. |
 | 016 | Avales: pedir un aval | Decisión | No existe función de avales (ninguna ruta ni modelo). Misma decisión que 003. |
 | 017 | Avales: dar un aval | Decisión | No existe función de avales. Misma decisión que 003. |
 | 018 | Cuenta veterana: comprobando | Decisión | No existe comprobación de cuenta veterana. Misma decisión que 003. |
@@ -136,8 +138,8 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 |---|---|---|---|
 | 024 | Dispositivos enlazados | Solo diseño | `LinkedDevicesPanel` con `lastSeenAt` y `expiresAt`. |
 | 026 | Cambio de red de mensajes | Función nueva | El cambio de red existe como plan (`lib/xmtp/backend.ts`, `docs/xmtp/SELF_HOSTED_MIGRATION.md`), sin pantalla ni [FECHA DE CIERRE]. |
-| 027 | Nuevo dispositivo: escanear | Solo diseño | `PhoneLinkScanner`. |
-| 028 | Aprobar un dispositivo nuevo | Solo diseño | `DeviceKeyApprover` / `LinkedDeviceApprover`. |
+| 027 | Nuevo dispositivo: escanear | **Integrado** (ola 34) | `PhoneLinkScanner`: «Enlazar este dispositivo», dónde está el código (Ajustes → Dispositivos vinculados → Mostrar el código) y qué pasa después (el otro dispositivo pide confirmar y este crea su propia passkey). La ventana de la cámara queda quieta: fuera el barrido en bucle, las esquinas que respiraban, el oro y el verde. «Código encontrado» y «No es un código de enlace» con icono y palabra. Tablero corregido: la ruta de Ajustes y «Face ID, huella o bloqueo de pantalla». |
+| 028 | Aprobar un dispositivo nuevo | **Integrado** (ola 34) | `DeviceKeyApprover` con la estructura del tablero: «Aprobar un dispositivo», el dispositivo y cuándo lo pidió («Pedido ahora mismo» o la hora, `lib/link/request-time.ts`), el código bajo «Comprueba que coincide» y el aviso de lo que da aprobar (cuenta, mensajes y saldos: el tablero decía solo «chats nuevos»). Mismas respuestas: X y «No soy yo» rechazan, «Confirmar con tu passkey» la pide. Corregido de paso: el título de la pestaña ya no parpadea y el botón no gira en bucle. El código es de 10 caracteres (`pairingCode`), no de 6 cifras: tablero corregido. |
 | 029 | Enlace caducado | Falta una parte | No se ha encontrado en el código que los códigos de enlace duren 2 minutos: comprobar la duración real antes de publicar ese texto. |
 | 030 | Sincronización del primer arranque | Falta una parte | La sincronización existe (`lib/xmtp/client.ts`, `lib/sync`); falta una pantalla de progreso del primer arranque. |
 | 031 | Copia de seguridad del historial | **Integrado** (ola 30) | `HistoryBackupSheet` con la estructura del tablero: qué contiene y qué no, la frase dos veces, la nota de que sin ella nadie la abre, «Restaurar una copia» como fila y una sola acción «Descargar la copia». Corregido de paso: los fallos (frase corta, frase incorrecta, archivo que no es una copia, copia de otra cuenta) salían en inglés y un archivo que no es JSON mostraba el mensaje del analizador (`lib/backup/messages.ts`). Se queda la descarga de lo que guarda el servidor (RGPD art. 20). `test/unit/settings/backup-node-boards-031-032-218.test.ts`. |
@@ -145,7 +147,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 034 | Cambio de red: contacto ya migrado | Función nueva | No hay aviso de «contacto ya migrado»: depende del cambio de red (026). |
 | 035 | Cambio de red: aviso en la lista de chats | Función nueva | No hay aviso de migración en la lista: depende del cambio de red (026). |
 | 036 | Conflicto: mensaje enviado desde otro dispositivo | Función nueva | No hay marca de «enviado desde otro dispositivo tuyo» en los mensajes. |
-| 037 | Dispositivo nuevo detectado | Solo diseño | `LinkedDeviceApprover`. |
+| 037 | Dispositivo nuevo detectado | Función nueva | Vista en la ola 34: ningún dispositivo avisa a los demás de que se ha enlazado otro («Fui yo / Desconectarlo»). `LinkedDeviceApprover` es otra cosa: la petición de firma de un ordenador ya enlazado. Necesita ficha (§7): de dónde sale el aviso (servidor o canal de sincronización) y qué ve el servidor. |
 | 038 | Límite de 10 dispositivos | Solo diseño | El límite de 10 instalaciones es de XMTP (`lib/xmtp/client.ts`, «10/10 installations»). |
 | 039 | Qué se trae a un dispositivo nuevo | Solo diseño | Texto corregido: las notas privadas se sincronizan cifradas entre tus dispositivos (`lib/sync/runtime.ts`). |
 
