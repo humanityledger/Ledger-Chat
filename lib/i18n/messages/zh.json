@@ -6579,5 +6579,7 @@
  "Requested at {time}": "请求于 {time}",
  "Check that it matches": "确认是否一致",
  "The same code appears on the other device": "另一台设备上会显示相同的代码",
- "Waiting for your passkey…": "正在等待你的通行密钥…"
+ "Waiting for your passkey…": "正在等待你的通行密钥…",
+ "Link this device": "关联此设备",
+ "Your other device will ask you to confirm, and this device will create its own passkey with Face ID, your fingerprint or your screen lock.": "另一台设备会请你确认，此设备将通过面容 ID、指纹或屏幕锁创建自己的通行密钥。"
 }

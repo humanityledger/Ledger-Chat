@@ -6579,5 +6579,7 @@
  "Requested at {time}": "Angefragt um {time}",
  "Check that it matches": "Prüfe, ob er übereinstimmt",
  "The same code appears on the other device": "Derselbe Code erscheint auf dem anderen Gerät",
- "Waiting for your passkey…": "Warte auf deinen Passkey…"
+ "Waiting for your passkey…": "Warte auf deinen Passkey…",
+ "Link this device": "Dieses Gerät verknüpfen",
+ "Your other device will ask you to confirm, and this device will create its own passkey with Face ID, your fingerprint or your screen lock.": "Dein anderes Gerät bittet dich um Bestätigung, und dieses Gerät erstellt mit Face ID, deinem Fingerabdruck oder der Bildschirmsperre einen eigenen Passkey."
 }

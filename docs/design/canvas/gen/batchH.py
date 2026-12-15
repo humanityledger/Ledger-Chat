@@ -103,9 +103,9 @@ page('EnlazarEscanear.dc.html', 'Nuevo dispositivo: escanear', f'''<div class="s
     <div style="position: relative; width: 260px; height: 260px; border-radius: 24px; background: #2b2f38" role="img" aria-label="Visor de la cámara">
       {''.join(f'<span style="position: absolute; {p}; width: 36px; height: 36px; border-color: #ffffff; border-style: solid; border-width: {b}; border-radius: {r}"></span>' for p, b, r in [('left: 16px; top: 16px', '3px 0 0 3px', '10px 0 0 0'), ('right: 16px; top: 16px', '3px 3px 0 0', '0 10px 0 0'), ('left: 16px; bottom: 16px', '0 0 3px 3px', '0 0 0 10px'), ('right: 16px; bottom: 16px', '0 3px 3px 0', '0 0 10px 0')])}
     </div>
-    <p style="margin: 0; font-size: 15px; line-height: 22px; color: #f2f4f7; text-align: center">En el dispositivo donde ya tienes Ledger Chat, abre Ajustes › Dispositivos › Enlazar y apunta a su código.</p>
+    <p style="margin: 0; font-size: 15px; line-height: 22px; color: #f2f4f7; text-align: center">En tu otro móvil u ordenador: Ajustes › Dispositivos vinculados › Mostrar el código.</p>
   </div>
-  <div class="bar" style="background: #1d2026; border-top-color: #2b2f38"><p style="margin: 0; font-size: 13px; line-height: 19px; color: #c9ced6">El otro dispositivo te pedirá confirmar y este teléfono creará su propia llave de acceso con Face ID o huella.</p></div>
+  <div class="bar" style="background: #1d2026; border-top-color: #2b2f38"><p style="margin: 0; font-size: 13px; line-height: 19px; color: #c9ced6">El otro dispositivo te pedirá confirmar y este creará su propia llave de acceso con Face ID, tu huella o el bloqueo de pantalla.</p></div>
 </div>''')
 
 # Aprobar un dispositivo nuevo

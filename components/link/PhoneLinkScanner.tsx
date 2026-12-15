@@ -9,7 +9,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import jsQR from 'jsqr';
-import { Check, ImageUp, RotateCcw, X } from 'lucide-react';
+import { AlertCircle, Check, ImageUp, RotateCcw, X } from 'lucide-react';
 import { useSecureCamera } from '@/hooks/useSecureCamera';
 import { inviteFrom } from '@/lib/g8/deviceKey';
 import { useT } from '@/lib/i18n/client';
@@ -120,7 +120,6 @@ export function PhoneLinkScanner({ isOpen, onClose, onInvite }: { isOpen: boolea
       <div className={s.win} data-found={found ? 'true' : undefined} aria-hidden="true">
         <i className={s.bracket} data-c="tl" /><i className={s.bracket} data-c="tr" />
         <i className={s.bracket} data-c="bl" /><i className={s.bracket} data-c="br" />
-        <i className={s.sweep} />
       </div>
       <div className={s.topbar}>
         <span className={s.brand}><img src="/logo-mark-tight.png" alt="" />Ledger Chat</span>
@@ -131,14 +130,18 @@ export function PhoneLinkScanner({ isOpen, onClose, onInvite }: { isOpen: boolea
           {t('The camera is not available. Allow camera access for ledgerchat.org in your browser settings, or choose a photo of the code.')}
         </div>
       ) : (
-        <div className={s.hint}>
-          <b>{t('Scan the code from your other device')}</b>
+        // Design 027 (15 Dec 2026): what this screen does, where the code is, and (below) what happens next.
+        <div className={s.hint} data-testid="link-scan-hint">
+          <b>{t('Link this device')}</b>
           <span>{t('On your other phone or computer: Settings → Linked devices → Show the code.')}</span>
-          {found ? <span className={s.pill}><Check size={14} aria-hidden="true" />{t('Code found')}</span>
-            : bad ? <span className={`${s.pill} ${s.pillBad}`}>{t('This is not a Ledger Chat link code')}</span> : null}
+          <span role="status" aria-live="polite">
+            {found ? <span className={s.pill}><Check size={14} aria-hidden="true" />{t('Code found')}</span>
+              : bad ? <span className={`${s.pill} ${s.pillBad}`}><AlertCircle size={14} aria-hidden="true" />{t('This is not a Ledger Chat link code')}</span> : null}
+          </span>
         </div>
       )}
       <div className={s.dock}>
+        <p className={s.dockNote}>{t('Your other device will ask you to confirm, and this device will create its own passkey with Face ID, your fingerprint or your screen lock.')}</p>
         {camError ? <button type="button" onClick={() => void startCamera()}><RotateCcw size={16} aria-hidden="true" />{t('Try the camera again')}</button> : null}
         <button type="button" onClick={() => fileRef.current?.click()}><ImageUp size={16} aria-hidden="true" />{t('Choose a photo of the code')}</button>
       </div>

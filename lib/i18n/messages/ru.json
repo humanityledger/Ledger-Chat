@@ -6579,5 +6579,7 @@
  "Requested at {time}": "Запрошено в {time}",
  "Check that it matches": "Проверьте, что код совпадает",
  "The same code appears on the other device": "Тот же код отображается на другом устройстве",
- "Waiting for your passkey…": "Ожидание ключа доступа…"
+ "Waiting for your passkey…": "Ожидание ключа доступа…",
+ "Link this device": "Привязать это устройство",
+ "Your other device will ask you to confirm, and this device will create its own passkey with Face ID, your fingerprint or your screen lock.": "Другое устройство попросит подтвердить, а это устройство создаст собственный ключ доступа с Face ID, отпечатком пальца или блокировкой экрана."
 }
