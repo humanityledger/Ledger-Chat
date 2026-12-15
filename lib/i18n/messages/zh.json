@@ -6580,5 +6580,6 @@
  "Your account lives on your devices": "你的账户保存在你的设备上",
  "There is no password we could reset. You can add a backup passkey or another device in Settings → Linked devices.": "没有可以由我们重置的密码。你可以在 设置 → 已关联的设备 中添加备用通行密钥或其他设备。",
  "It is a beta": "这是测试版",
- "Payments have limits during the beta, and the Aztec network is in its alpha.": "测试期间付款有限额，Aztec 网络处于 Alpha 阶段。"
+ "Payments have limits during the beta, and the Aztec network is in its alpha.": "测试期间付款有限额，Aztec 网络处于 Alpha 阶段。",
+ "For your security, the session in this browser has ended. Your chats stay in your encrypted inbox.": "为了你的安全，此浏览器中的会话已过期。你的聊天仍在你的加密收件箱中。"
 }

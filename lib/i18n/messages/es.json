@@ -6580,5 +6580,6 @@
  "Your account lives on your devices": "Tu cuenta vive en tus dispositivos",
  "There is no password we could reset. You can add a backup passkey or another device in Settings → Linked devices.": "No hay contraseña que podamos restablecer. Puedes añadir una llave de acceso de reserva u otro dispositivo en Ajustes → Dispositivos vinculados.",
  "It is a beta": "Es una beta",
- "Payments have limits during the beta, and the Aztec network is in its alpha.": "Los pagos tienen límites durante la beta y la red de Aztec está en fase alfa."
+ "Payments have limits during the beta, and the Aztec network is in its alpha.": "Los pagos tienen límites durante la beta y la red de Aztec está en fase alfa.",
+ "For your security, the session in this browser has ended. Your chats stay in your encrypted inbox.": "Por seguridad, la sesión de este navegador ha caducado. Tus chats siguen en tu buzón cifrado."
 }
