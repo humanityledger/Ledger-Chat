@@ -122,6 +122,7 @@
 .incChecks li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; }
 .incChecks .stateIcon { margin-top: 0; }
 .incNote { color: var(--ink-3); font-size: 13px; }
+.impact .incNote { margin-top: 8px; }
 @media (prefers-reduced-motion: reduce) { .incChev { transition: none; } }
 .incidents .dot { margin-top: 0; }
 .incDay { color: var(--ink-3); font-variant-numeric: tabular-nums; }
