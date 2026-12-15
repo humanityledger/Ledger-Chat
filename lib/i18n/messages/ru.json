@@ -6515,5 +6515,11 @@
  "Stories last 24 hours. You can share a new one at any time.": "Истории живут 24 часа. Вы можете поделиться новой в любое время.",
  "Stories last 24 hours. {name} can share a new one at any time.": "Истории живут 24 часа. {name} может поделиться новой в любое время.",
  "Files download encrypted and are decrypted on your device.": "Файлы загружаются в зашифрованном виде и расшифровываются на вашем устройстве.",
- "Download {name}": "Скачать {name}"
+ "Download {name}": "Скачать {name}",
+ "Typing…": "Печатает…",
+ "{name} is typing…": "{name} печатает…",
+ "Last seen today at {time}": "Был(а) в сети сегодня в {time}",
+ "Last seen yesterday at {time}": "Был(а) в сети вчера в {time}",
+ "Last seen {date}": "Был(а) в сети: {date}",
+ "Tap for contact info": "Нажмите, чтобы открыть сведения о контакте"
 }

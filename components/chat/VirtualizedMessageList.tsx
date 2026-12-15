@@ -2,7 +2,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useMemo, useCallback, useState } from 'react';
 import { REVEAL_MESSAGE_EVENT } from '@/lib/chat/reveal-message';
 import { renderKey } from '@/lib/chat/optimistic-send';
-import { PeerTypingLottie } from '@/components/chat/ChatLottie';
+import { PeerTypingBubble } from '@/components/chat/PresenceLine';
 import { useT } from '@/lib/i18n/client';
 import { isTombstone } from '@/lib/chat/revoked-tombstone';
 import { Trash2 } from 'lucide-react';
@@ -297,12 +297,7 @@ export const VirtualizedMessageList: React.FC<VirtualizedMessageListProps> = ({
       )))}
 
       {/* Typing indicator inside the scroll flow to avoid compressing list height */}
-      {isTyping && (
-        <div className="hl-fade-in flex self-start items-start mt-2 ml-1" role="status" aria-label={typingLabel || tr("Typing")} data-testid="peer-typing">
-          {/* The animation draws its own grey bubble with the three dots. */}
-          <PeerTypingLottie />
-        </div>
-      )}
+      {isTyping && <PeerTypingBubble label={typingLabel || tr("Typing…")} />}
 
       {/* Sending micro-status inside the scroll flow */}
       {isSending && (

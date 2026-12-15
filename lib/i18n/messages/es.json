@@ -6515,5 +6515,11 @@
  "Stories last 24 hours. You can share a new one at any time.": "Las historias duran 24 horas. Puedes compartir otra cuando quieras.",
  "Stories last 24 hours. {name} can share a new one at any time.": "Las historias duran 24 horas. {name} puede compartir otra cuando quiera.",
  "Files download encrypted and are decrypted on your device.": "Los archivos se descargan cifrados y se descifran en tu dispositivo.",
- "Download {name}": "Descargar {name}"
+ "Download {name}": "Descargar {name}",
+ "Typing…": "Escribiendo…",
+ "{name} is typing…": "{name} está escribiendo…",
+ "Last seen today at {time}": "Última conexión hoy a las {time}",
+ "Last seen yesterday at {time}": "Última conexión ayer a las {time}",
+ "Last seen {date}": "Última conexión: {date}",
+ "Tap for contact info": "Toca para ver la información del contacto"
 }

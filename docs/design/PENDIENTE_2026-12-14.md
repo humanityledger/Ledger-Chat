@@ -192,7 +192,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 100 | Programar una reunión desde el chat | Solo diseño | `ScheduleMeetingSheet`. |
 | 101 | Sticker en el chat | Solo diseño | Stickers en `ExpressionPicker` y escenas en `StickerSceneHost`. |
 | 102 | Vídeo dentro del chat | Solo diseño | `InlineVideo`. Texto corregido: el vídeo no se descarga «solo al tocarlo» (`preload="metadata"`). |
-| 103 | Escribiendo y presencia | Solo diseño | `TypingIndicator`; ajustes `typing_indicators` y última conexión en `lib/settings/schema.ts`. |
+| 103 | Escribiendo y presencia | **Integrado** (ola 31) | Como texto y sin animación: «Escribiendo…» bajo el nombre y «Sara está escribiendo…» al final del hilo (`PresenceLine`, `PeerTypingBubble`); fuera la animación Lottie en bucle, el punto verde del avatar y el verde del texto. Corregido: «Online», «typing…» y la última conexión salían en inglés en todos los idiomas (`lib/chat/presence.ts`). `typing_indicators` sigue decidiendo si se envía y se muestra. `test/unit/chat/presence-board-103.test.ts`; harness `/chat?e2e=conversation&state=typing`. |
 
 ### Grupos
 

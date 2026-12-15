@@ -1,32 +1,34 @@
 'use client';
-import { PeerTypingLottie } from '@/components/chat/ChatLottie';
 import React from 'react';
+import { presenceKind, presenceText } from '@/lib/chat/presence';
+import { useT } from '@/lib/i18n/client';
 
 /**
- * The status line under a contact's name in the chat header: "typing…", "Online", or a last-seen /
- * fallback text. One line of fixed height that never changes the header's layout; a new text fades
- * in (opacity + 3 px rise, 150 ms, .hl-fade-in). Keyed by the text, so it only animates when the text
- * actually changes, never on an unrelated re-render.
+ * The status line under a contact's name in the chat header (design 103): "Typing…", "Online", or a
+ * last-seen / fallback text, as text only. One line of fixed height that never changes the header's
+ * layout. Nothing animates: the other person's typing is not something this person did (NORMA §7).
  */
 export function PresenceLine({ typing, online, idle }: { typing: boolean; online: boolean; idle: string }) {
-  const text = typing ? 'typing…' : online ? 'Online' : idle;
-  const live = typing || online;
+  const tr = useT();
+  const kind = presenceKind({ typing, online });
+  const text = presenceText({ typing, online, idle }, tr);
   return (
     <span className="relative block h-[18px] leading-[18px] min-w-0" aria-live="polite">
-      <span key={text} className={`hl-fade-in flex items-center gap-1 truncate text-[13px] ${live ? 'font-medium text-[#12804a]' : 'text-[#5b606b]'}`}>
-        {typing ? <PeerTypingLottie size="inline" /> : null}
-        <span className="truncate">{text}</span>
+      <span className={`block truncate text-[13px] text-[#5b606b] ${kind === 'idle' ? '' : 'font-medium'}`} data-presence={kind}>
+        {text}
       </span>
     </span>
   );
 }
 
-/** The green dot on the avatar: always mounted, it scales and fades in and out (150 ms). */
-export function OnlineDot({ online }: { online: boolean }) {
+/**
+ * "Sara is typing…" at the end of the thread (design 103): a quiet bubble with the sentence, no dots
+ * and no animation. It sits inside the scroll flow, so the list keeps its height.
+ */
+export function PeerTypingBubble({ label }: { label: string }) {
   return (
-    <span
-      className={`icon-btn absolute bottom-0 right-0 w-[11px] h-[11px] rounded-full border-2 border-white bg-[#12a150] transition-[opacity,transform] duration-150 ease-out ${online ? 'opacity-100 scale-100' : 'opacity-0 scale-50'}`}
-      aria-hidden="true"
-    />
+    <div className="ld-card self-start mt-2 ml-1" style={{ padding: '10px 14px', borderBottomLeftRadius: 6 }} role="status" data-testid="peer-typing">
+      <span className="ld-meta" style={{ display: 'block', fontStyle: 'italic', color: 'var(--ld-text-3)' }}>{label}</span>
+    </div>
   );
 }

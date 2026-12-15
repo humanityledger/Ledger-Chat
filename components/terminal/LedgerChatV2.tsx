@@ -35,6 +35,7 @@ import { getXMTPClient, peerRegistration, sendMessage, getMessages, destroyXMTPC
 import { classifyStreamConversation, isGroupConversation, isXmtpConversationId, loadCachedCommunityGroupIds, saveCachedCommunityGroupIds } from '@/lib/xmtp/group-routing';
 import { hasSyncGroupName } from '@/lib/sync/xmtpSyncChannel';
 import { expiredMutes, muteEnd, type MuteChoice } from '@/lib/chat/mute';
+import { lastSeenText } from '@/lib/chat/presence';
 import { MuteSheet } from '@/components/chat/MuteSheet';
 import { PermissionSheet, type PermissionAsk } from '@/components/chat/PermissionSheet';
 import { isCommunityGroup, isLegacyCommunityGroupName } from '@/lib/communities/group-marker';
@@ -9191,15 +9192,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               verified={typeof verifiedNameOf(activePeer) === 'string'}
               online={peerStatus.status === 'online'}
               typing={peerStatus.isTyping || (!!activePeer && typingPeers.has(activePeer.toLowerCase()))}
-              idle={peerStatus.lastSeen ? (() => {
-                const d = new Date(peerStatus.lastSeen);
-                const now = new Date();
-                const yest = new Date(now); yest.setDate(yest.getDate() - 1);
-                const t = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                if (d.toDateString() === now.toDateString()) return `Last seen today at ${t}`;
-                if (d.toDateString() === yest.toDateString()) return `Last seen yesterday at ${t}`;
-                return `Last seen ${d.toLocaleDateString([], { day: 'numeric', month: 'short' })}`;
-              })() : /^0x[0-9a-f]{4}/i.test(getDisplayName(activePeer!)) ? 'Tap for contact info' : shortAddr(activePeer!)}
+              idle={(peerStatus.lastSeen ? lastSeenText(peerStatus.lastSeen, new Date(), tr) : null)
+                ?? (/^0x[0-9a-f]{4}/i.test(getDisplayName(activePeer!)) ? tr("Tap for contact info") : shortAddr(activePeer!))}
               disappearing={!!ledgerSettings?.disappearing_messages && ledgerSettings?.disappearing_messages !== 'off'}
               secret={isSecretChat}
               verifiedE2E={!!activePeer && wasVerified(activePeer)}
@@ -9476,7 +9470,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     isLoadingMore={false}
                     onLoadMore={() => {}}
                     isTyping={peerStatus.isTyping || (!!activePeer && typingPeers.has(activePeer.toLowerCase()))}
-                    typingLabel={tr("{name} is typing", { name: getDisplayName(activePeer!) })}
+                    typingLabel={tr("{name} is typing…", { name: getDisplayName(activePeer!) })}
                     renderVersion={selection ? `sel:${[...selection].sort().join(',')}` : ''}
                     senderName={(msg) => {
                       // Design 077: "Sara deleted this message". In a group, only a sender whose wallet is known gets a name.

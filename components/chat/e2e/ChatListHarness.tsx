@@ -27,6 +27,8 @@ import { ChatListRow, formatRowTime } from '@/components/chat/list/ChatListRow';
 import { ChatListFilterEmpty, ChatListFilters, ChatListInboxEmpty, ChatListLoading, ChatListSection, type ChatFilter } from '@/components/chat/list/ChatListChrome';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
 import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
+import { PeerTypingBubble } from '@/components/chat/PresenceLine';
+import { useT } from '@/lib/i18n/client';
 import { ChatSheetsHarness, isHarnessSheet } from './ChatSheetsHarness';
 import { FIXTURE_CHATS, FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME, type FixtureChat } from './chatFixtures';
 
@@ -117,6 +119,9 @@ const THEME = findChatTheme(DEFAULT_CHAT_THEME_ID);
 function Conversation() {
   const [menuOpen, setMenuOpen] = useState(false);
   const sheet = param('sheet');
+  const tr = useT();
+  // &state=typing: the other person is writing (103), in the header and at the end of the thread.
+  const typing = param('state') === 'typing';
   return (
     <div className="relative flex flex-col flex-1 min-h-0 min-w-0" data-harness="conversation">
       <ConversationHeader
@@ -124,7 +129,7 @@ function Conversation() {
         avatar={<UserAvatar address={FIXTURE_PEER.peerAddress} size={42} />}
         verified={FIXTURE_PEER.verified}
         online
-        typing={false}
+        typing={typing}
         idle=""
         disappearing={false}
         secret={false}
@@ -168,6 +173,7 @@ function Conversation() {
             />
           );
         })}
+        {typing && <PeerTypingBubble label={tr("{name} is typing…", { name: FIXTURE_PEER.displayLabel })} />}
       </div>
       </div>
       {isHarnessSheet(sheet) && <ChatSheetsHarness sheet={sheet} />}
