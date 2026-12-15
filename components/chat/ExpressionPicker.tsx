@@ -9,6 +9,9 @@
  *   and most stickers play a full-chat moment when they land (components/chat/StickerSceneHost.tsx).
  * - GIFs: GIPHY through /api/gifs (trending, then search as you type), two-column masonry,
  *   with the "Powered by GIPHY" attribution GIPHY requires; one tap sends it.
+ *
+ * Design 065/101 (wave 37): one line at the foot of the panel says, per tab, where the expressions
+ * come from and what leaves the device (lib/chat/expression-notes.ts).
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -16,8 +19,24 @@ import dynamic from 'next/dynamic';
 import { Loader2, Search } from 'lucide-react';
 // Types only: importing the enums would pull the whole picker (and its emoji data) into the chat
 // bundle; it is loaded with next/dynamic when the picker opens.
-import type { EmojiClickData, EmojiStyle, Theme } from 'emoji-picker-react';
+import type { EmojiClickData, EmojiStyle, PickerProps, Theme } from 'emoji-picker-react';
+
+type EmojiCategories = NonNullable<PickerProps['categories']>;
+/** emoji-picker-react's categories, in its own order, with names the reader's language can carry. */
+const EMOJI_CATEGORIES = [
+  ['suggested', 'Frequently used'],
+  ['smileys_people', 'Smileys and people'],
+  ['animals_nature', 'Animals and nature'],
+  ['food_drink', 'Food and drink'],
+  ['travel_places', 'Travel and places'],
+  ['activities', 'Activities'],
+  ['objects', 'Objects'],
+  ['symbols', 'Symbols'],
+  ['flags', 'Flags'],
+] as const;
 import { STICKER_PACKS, stickerFile, stickerMessage } from '@/lib/chat/stickers';
+import { expressionNote } from '@/lib/chat/expression-notes';
+import { stickerEffectsEnabled } from './StickerSceneHost';
 import { supportedEmojiVersion } from '@/lib/chat/emojiSupport';
 import { useT } from '@/lib/i18n/client';
 import { ScrollRow } from '@/components/shared/ScrollRow';
@@ -46,6 +65,8 @@ export function ExpressionPicker({
 }) {
   const tr = useT();
   const [tab, setTabState] = useState<ExpressionTab>(initialTab);
+  // Read once per opening: whether stickers play their moment on arrival here (off by default).
+  const [stickerFx] = useState(stickerEffectsEnabled);
   // Panes stay mounted once opened: going back to Emojis keeps its scroll and does not load the
   // picker again (it used to remount, with a spinner, on every switch).
   const [mounted, setMounted] = useState<Set<ExpressionTab>>(() => new Set([initialTab]));
@@ -274,6 +295,9 @@ export function ExpressionPicker({
           })}
         </div>
       </div>
+      <p data-testid="expression-note" className="shrink-0 px-4 pt-2 pb-3 border-t border-[var(--ld-divider)] text-[12.5px] leading-[17px] text-[var(--ld-text-3)]">
+        {tr(expressionNote(tab, stickerFx))}
+      </p>
     </div>
   );
 }
@@ -281,6 +305,7 @@ export function ExpressionPicker({
 const TABS = [['emoji', 'Emojis'], ['sticker', 'Stickers'], ['gif', 'GIF']] as const;
 
 function EmojiTab({ onEmoji }: { onEmoji: (e: string) => void }) {
+  const tr = useT();
   // Only emojis this device can draw: newer ones showed as empty boxes (lib/chat/emojiSupport).
   const emojiVersion = useMemo(() => supportedEmojiVersion(), []);
   return (
@@ -295,7 +320,9 @@ function EmojiTab({ onEmoji }: { onEmoji: (e: string) => void }) {
         emojiVersion={emojiVersion}
         // No keyboard popping up over the panel on a phone the moment it opens.
         autoFocusSearch={false}
-        searchPlaceholder="Search emojis"
+        searchPlaceholder={tr("Search emojis")}
+        // The picker's own section names are English; these are the reader's language.
+        categories={EMOJI_CATEGORIES.map(([category, name]) => ({ category, name: tr(name) })) as unknown as EmojiCategories}
         previewConfig={{ showPreview: false }}
         skinTonesDisabled={false}
         style={{
@@ -371,9 +398,8 @@ function StickerTab({ onSend }: { onSend: (c: string) => void }) {
       </ScrollRow>
       <div key={pack.id} className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3.5 pb-3.5">
         <div className="px-1 pt-0.5 pb-3">
-          <p className="text-[13.5px] font-semibold text-[#15171c] flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: pack.accent }} aria-hidden="true" />
-            {pack.name}
+          <p className="text-[13.5px] font-semibold text-[var(--ld-ink)]">
+            {tr(pack.name)}
           </p>
           <p className="text-[12px] text-[#5b606b] leading-snug mt-0.5">{tr(pack.description)}</p>
         </div>

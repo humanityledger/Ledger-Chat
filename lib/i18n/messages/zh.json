@@ -6573,5 +6573,19 @@
  "{n} h": "{n} 小时",
  "You can edit it for {time} more.": "还可以编辑 {time}。",
  "Encrypted on this device before it is sent.": "发送前在此设备上加密。",
- "Recording": "正在录音"
+ "Recording": "正在录音",
+ "Search emojis": "搜索表情",
+ "Frequently used": "常用",
+ "Smileys and people": "笑脸与人物",
+ "Animals and nature": "动物与自然",
+ "Food and drink": "食物与饮料",
+ "Travel and places": "旅行与地点",
+ "Activities": "活动",
+ "Objects": "物品",
+ "Symbols": "符号",
+ "Flags": "旗帜",
+ "These are your system's own emoji.": "这些是你系统自带的表情。",
+ "Stickers are Ledger Chat's own. Some play a short moment across the chat when you tap them. Turn on Sticker effects in Chat appearance to play it when they arrive.": "贴纸由 Ledger Chat 提供。有些贴纸在你点按时会在聊天中短暂播放效果。在“聊天外观”中打开“贴纸效果”，收到时也会播放。",
+ "Stickers are Ledger Chat's own. Some play a short moment across the chat when they arrive and when you tap them.": "贴纸由 Ledger Chat 提供。有些贴纸在收到时和你点按时会在聊天中短暂播放效果。",
+ "What you search for goes through our server to GIPHY. The GIFs load from GIPHY.": "你的搜索内容经由我们的服务器发送给 GIPHY。GIF 从 GIPHY 加载。"
 }

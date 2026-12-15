@@ -6573,5 +6573,19 @@
  "{n} h": "{n} Std.",
  "You can edit it for {time} more.": "Du kannst sie noch {time} lang bearbeiten.",
  "Encrypted on this device before it is sent.": "Wird auf diesem Gerät verschlüsselt, bevor sie gesendet wird.",
- "Recording": "Aufnahme"
+ "Recording": "Aufnahme",
+ "Search emojis": "Emojis suchen",
+ "Frequently used": "Häufig verwendet",
+ "Smileys and people": "Smileys und Personen",
+ "Animals and nature": "Tiere und Natur",
+ "Food and drink": "Essen und Trinken",
+ "Travel and places": "Reisen und Orte",
+ "Activities": "Aktivitäten",
+ "Objects": "Objekte",
+ "Symbols": "Symbole",
+ "Flags": "Flaggen",
+ "These are your system's own emoji.": "Das sind die Emojis deines Systems.",
+ "Stickers are Ledger Chat's own. Some play a short moment across the chat when you tap them. Turn on Sticker effects in Chat appearance to play it when they arrive.": "Die Sticker sind von Ledger Chat. Manche füllen kurz den Chat, wenn du sie antippst. Schalte Sticker-Effekte unter Chat-Darstellung ein, damit das schon beim Eintreffen passiert.",
+ "Stickers are Ledger Chat's own. Some play a short moment across the chat when they arrive and when you tap them.": "Die Sticker sind von Ledger Chat. Manche füllen kurz den Chat, wenn sie eintreffen und wenn du sie antippst.",
+ "What you search for goes through our server to GIPHY. The GIFs load from GIPHY.": "Deine Suche geht über unseren Server an GIPHY. Die GIFs werden von GIPHY geladen."
 }
