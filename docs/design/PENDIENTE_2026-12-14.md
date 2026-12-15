@@ -23,6 +23,8 @@
 
 **Actualización 14-dic, ola 26 (historias):** integradas 148, 149, 152 y 153. 157 sigue pendiente: su respuesta en línea depende de 151 (función nueva). Recuento según el mapa: 95 integradas, con la ola 25.
 
+**Actualización 15-dic, ola 31 (conversación):** integradas 059, 102 y 103. De 059 quedan fuera «En pausa», «Reanudar» y «Solo con wifi», que no existen. Recuento según el mapa: 100 integradas, sin contar los PR abiertos de las olas 28 a 30.
+
 ## Errores que tenía el estado anterior
 
 1. **Historias (148–150, 152–156, 158) no son «función nueva».** Las historias existen: texto, foto o vídeo de hasta 30 s durante 24 h, con audiencia por contactos y lista de vistas (`components/chat/LedgerUpdatesTab.tsx`, `app/api/chat/stories`). Seis se pueden integrar ya; faltan de verdad responder (151, 158), archivar (154) y silenciar (156).

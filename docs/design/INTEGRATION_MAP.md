@@ -6,6 +6,8 @@
 
 Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se toca su aspecto), **Bloqueado por decisión** (005/006 entrar con wallet, 058 barra inferior: se queda el dock, 104/105 crear grupo desde el chat, 159/181 cifra de latencia).
 
+**15 de diciembre de 2026, ola 31 (conversación):** integradas 059 (archivo grande recibido), 102 (vídeo dentro del chat) y 103 (escribiendo y presencia): 100 integradas en el mapa, sin contar los PR abiertos de las olas 28 a 30. 103 quita la animación en bucle de «escribiendo» y traduce la línea de presencia, que salía en inglés en todos los idiomas. Ver `PENDIENTE_2026-12-14.md`.
+
 **14 de diciembre de 2026, ola 25 (apariencia):** integradas 225, 231 y 235 (91 integradas en el mapa). 228 no tiene efecto visible (`ui_density` no llega a ninguna burbuja) y 230 es la conversación real en tema oscuro: quedan en «Diseñado». Ver `PENDIENTE_2026-12-14.md`.
 
 **14 de diciembre de 2026, ola 24 (Ajustes):** integradas 201 (nombre de usuario), 208 (notificaciones) y 215 (liberar espacio). Corregido de paso: el aviso push llevaba el texto del mensaje a nuestro servidor aunque las vistas previas estuvieran desactivadas. Recuento del mapa: 88 integradas, 155 diseñadas, 1 con base lista, 45 protegidas, 7 bloqueadas, 2 por decisión y 2 función nueva.
