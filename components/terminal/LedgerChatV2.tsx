@@ -60,7 +60,8 @@ import { every } from '@/lib/perf/clock';
 import { idleStorage } from '@/lib/perf/idle-storage';
 import { contentText } from '@/lib/chat/normalizeContent';
 import { isControlContent, isControlMessage } from '@/lib/xmtp/message-kind';
-import { isGroupActiveFor } from '@/lib/xmtp/groups';
+import { isGroupActiveFor, readGroupRoster } from '@/lib/xmtp/groups';
+import { groupMembersLine, type GroupRoster, type GroupSummary } from '@/lib/chat/group-roster';
 import { createChatMessageRecord } from '@/lib/chat/messageRecord';
 import { frameBudget } from '@/lib/perf/scheduler';
 import { sendBurnSeconds } from '@/lib/chat/autoDelete';
@@ -1443,6 +1444,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     const iv = setInterval(sweep, 60_000);
     return () => clearInterval(iv);
   }, [address, mutedPeers, applyMute]);
+  // The roster of the open group (lib/chat/group-roster.ts), only while that group is open.
+  const [groupRosterState, setGroupRoster] = useState<{ id: string; roster: GroupRoster } | null>(null);
+  const activeGroupRoster = activePeer && groupRosterState?.id === activePeer.toLowerCase() ? groupRosterState.roster : null;
+  const activeGroup = useMemo<GroupSummary | undefined>(() => (activePeer && isXmtpConversationId(activePeer)
+    ? { roster: activeGroupRoster, membersLine: groupMembersLine(activeGroupRoster, (a) => getDisplayName(a), tr) }
+    : undefined), [activePeer, activeGroupRoster, getDisplayName, tr]);
   // Design 112: when a group opens, ask XMTP whether this device is still a member. Only a clear
   // "no" changes the screen; an unknown answer leaves the composer as it is.
   useEffect(() => {
@@ -1450,7 +1457,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     const id = activePeer && isXmtpConversationId(activePeer) ? activePeer.toLowerCase() : null;
     if (!id || !client) return;
     let alive = true;
-    void isGroupActiveFor(client as any, activePeer as string).then((active) => { if (alive && active === false) setRemovedFromGroup(id); });
+    // Designs 106 and 107: then who is in it, from the member list the sync just brought.
+    void isGroupActiveFor(client as any, activePeer as string).then((active) => {
+      if (alive && active === false) setRemovedFromGroup(id);
+      return readGroupRoster(client as any, id);
+    }).then((roster) => { if (alive && roster) setGroupRoster({ id, roster }); }).catch(() => {});
     return () => { alive = false; };
   }, [activePeer, client]);
   const lastTypingTimeRef = useRef<number>(0);
@@ -8668,6 +8679,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               setShowClearConfirm(true);
             }}
             groups={[]}
+            group={activeGroup}
             peerAddress={activePeer}
             peerName={getDisplayName(activePeer)}
             onClose={() => setShowContactInfo(false)}
@@ -9219,8 +9231,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               verified={typeof verifiedNameOf(activePeer) === 'string'}
               online={peerStatus.status === 'online'}
               typing={peerStatus.isTyping || (!!activePeer && typingPeers.has(activePeer.toLowerCase()))}
-              idle={(peerStatus.lastSeen ? lastSeenText(peerStatus.lastSeen, new Date(), tr) : null)
+              idle={activeGroup
+                // Design 107: a group says who is in it ("Ana G., Jonas K. and you"), never its id.
+                ? activeGroup.membersLine
+                : (peerStatus.lastSeen ? lastSeenText(peerStatus.lastSeen, new Date(), tr) : null)
                 ?? (/^0x[0-9a-f]{4}/i.test(getDisplayName(activePeer!)) ? tr("Tap for contact info") : shortAddr(activePeer!))}
+              group={!!activeGroup}
               disappearing={!!ledgerSettings?.disappearing_messages && ledgerSettings?.disappearing_messages !== 'off'}
               secret={isSecretChat}
               verifiedE2E={!!activePeer && wasVerified(activePeer)}
@@ -10051,6 +10067,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               peerAddress={activePeer}
               peerName={getDisplayName(activePeer)}
               peerInboxId={activePeerInboxIdRef.current}
+              group={activeGroup}
               client={client}
               messages={messages.filter((m: any) => m.conversationId === `dm-${activePeer.toLowerCase()}`)}
               myAddress={effectiveAddress || ''}

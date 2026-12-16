@@ -6569,5 +6569,16 @@
  "Add a contact": "添加联系人",
  "Other ways": "其他方式",
  "Only people whose @username, name or address starts with what you type appear.": "只显示 @用户名、名字或地址以你输入的内容开头的人。",
- "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "此页面不会显示是谁分享了链接。登录后 Ledger Chat 才会查找。"
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "此页面不会显示是谁分享了链接。登录后 Ledger Chat 才会查找。",
+ "Group": "群组",
+ "Group · 1 person": "群组 · 1 人",
+ "Group · {count} people": "群组 · {count} 人",
+ "Only you": "只有你",
+ "{names} and you": "{names}和你",
+ "{names} and {count} more": "{names}等另外 {count} 人",
+ "Group info for {name}": "{name} 的群组信息",
+ "Group info": "群组信息",
+ "Favorite chat": "收藏的聊天",
+ "Shown once the group has synced on this device.": "群组在此设备上同步后显示。",
+ "Messages you send in this group from now on disappear for everyone after the time you choose. Messages already sent are not affected.": "从现在起你在此群组发送的消息会在你选择的时间后对所有人消失。已发送的消息不受影响。"
 }

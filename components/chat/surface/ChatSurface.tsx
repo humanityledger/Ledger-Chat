@@ -29,6 +29,8 @@ const OxideHarness = E2E ? dynamic(() => import('@/components/chat/e2e/OxideHarn
 // /chat?e2e=chatlist and /chat?e2e=conversation: the Chats list and a conversation from fixtures, for
 // the design pass and its screenshots (scripts/ui/screenshots.mjs).
 const ChatListHarness = E2E ? dynamic(() => import('@/components/chat/e2e/ChatListHarness'), { ssr: false }) : null;
+// /chat?e2e=group (&view=info): a group chat and its info sheet from fixtures (designs 106 and 107).
+const GroupHarness = E2E ? dynamic(() => import('@/components/chat/e2e/GroupHarness'), { ssr: false }) : null;
 // Decided during render, not in an effect: TuringShieldGate's effect would run first and send a
 // visitor without a session to /connect before an effect here could switch.
 const harnessName = () => (E2E && typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('e2e') : null);
@@ -65,6 +67,7 @@ export function ChatSurface({ visible, onRequestVisible }: { visible: boolean; o
   if (R8Harness && harnessName() === 'r8') return <R8Harness />;
   if (OxideHarness && harnessName() === 'oxide') return <OxideHarness />;
   if (ChatListHarness && (harnessName() === 'chatlist' || harnessName() === 'conversation')) return <ChatListHarness view={harnessName() as 'chatlist' | 'conversation'} />;
+  if (GroupHarness && harnessName() === 'group') return <GroupHarness />;
   return (
     // Browser features, clock and storage (designs 294, 299, 300): components/system/DeviceChecks.
     <DeviceChecks active={visible}>

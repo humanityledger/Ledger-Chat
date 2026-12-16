@@ -6569,5 +6569,16 @@
  "Add a contact": "Kontakt hinzufügen",
  "Other ways": "Andere Wege",
  "Only people whose @username, name or address starts with what you type appear.": "Es erscheinen nur Personen, deren @Nutzername, Name oder Adresse mit deiner Eingabe beginnt.",
- "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Diese Seite zeigt nicht, wer den Link geteilt hat. Ledger Chat sucht das nach deiner Anmeldung."
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Diese Seite zeigt nicht, wer den Link geteilt hat. Ledger Chat sucht das nach deiner Anmeldung.",
+ "Group": "Gruppe",
+ "Group · 1 person": "Gruppe · 1 Person",
+ "Group · {count} people": "Gruppe · {count} Personen",
+ "Only you": "Nur Sie",
+ "{names} and you": "{names} und Sie",
+ "{names} and {count} more": "{names} und {count} weitere",
+ "Group info for {name}": "Gruppeninfo zu {name}",
+ "Group info": "Gruppeninfo",
+ "Favorite chat": "Favorisierter Chat",
+ "Shown once the group has synced on this device.": "Wird angezeigt, sobald die Gruppe auf diesem Gerät synchronisiert ist.",
+ "Messages you send in this group from now on disappear for everyone after the time you choose. Messages already sent are not affected.": "Nachrichten, die Sie ab jetzt in dieser Gruppe senden, verschwinden nach der gewählten Zeit für alle. Bereits gesendete Nachrichten bleiben unverändert."
 }

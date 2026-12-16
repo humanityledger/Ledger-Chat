@@ -5,6 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { BellOff, Bell, Phone, Video, Wallet } from 'lucide-react';
 import { PeerAvatar, shortAddr } from './ui/kit';
 import { GLYPH_COUNT, safetyGlyphs, type InboxDevices } from '@/lib/chat/safety-glyphs';
+import { groupMetaLine, type GroupSummary } from '@/lib/chat/group-roster';
 import { ContactInfoSections } from './ContactInfoPanel';
 import { ChatCredit } from './ChatCredit';
 import { useT } from '@/lib/i18n/client';
@@ -36,6 +37,7 @@ export function ChatDetailsPanel({
   onBlock,
   onReport,
   onClearChat,
+  group,
 }: {
   peerAddress: string;
   peerName: string;
@@ -50,6 +52,8 @@ export function ChatDetailsPanel({
   onBlock: () => void;
   onReport?: () => void;
   onClearChat?: () => void;
+  /** Design 106: who is in the group. Only for a group chat. */
+  group?: GroupSummary;
 }) {
   const t = useT();
   const selfInboxId: string | undefined = client?.inboxId;
@@ -121,7 +125,7 @@ export function ChatDetailsPanel({
         <PeerAvatar address={peerAddress} name={peerName} size={88} />
         <div className="min-w-0 max-w-full">
           <h3 className="text-[19px] font-bold tracking-[-0.02em] text-[#15171c] inline-flex items-center gap-1.5 max-w-full"><span className="truncate">{peerName}</span><GoldTickFor address={peerAddress} size={19} /></h3>
-          <p className="mt-1 text-[13px] text-[#5b606b] font-mono tabular-nums">{shortAddr(peerAddress)}</p>
+          <p className={`mt-1 text-[13px] text-[#5b606b] ${isGroup ? '' : 'font-mono tabular-nums'}`}>{isGroup ? groupMetaLine(group?.roster, t) : shortAddr(peerAddress)}</p>
         </div>
       </div>
 
@@ -181,6 +185,7 @@ export function ChatDetailsPanel({
         onReport={onReport}
         onClearChat={onClearChat}
         client={client}
+        group={isGroup ? (group ?? { roster: null, membersLine: t("Group") }) : undefined}
       />
 
       <div className="flex-1 min-h-6" />

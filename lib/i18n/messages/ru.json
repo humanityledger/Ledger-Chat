@@ -6569,5 +6569,16 @@
  "Add a contact": "Добавить контакт",
  "Other ways": "Другие способы",
  "Only people whose @username, name or address starts with what you type appear.": "Показываются только те, чьё @имя пользователя, имя или адрес начинается с введённого текста.",
- "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Эта страница не показывает, кто поделился ссылкой. Ledger Chat узнаёт это после входа."
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Эта страница не показывает, кто поделился ссылкой. Ledger Chat узнаёт это после входа.",
+ "Group": "Группа",
+ "Group · 1 person": "Группа · 1 участник",
+ "Group · {count} people": "Группа · участников: {count}",
+ "Only you": "Только вы",
+ "{names} and you": "{names} и вы",
+ "{names} and {count} more": "{names} и ещё {count}",
+ "Group info for {name}": "Сведения о группе {name}",
+ "Group info": "Сведения о группе",
+ "Favorite chat": "Избранный чат",
+ "Shown once the group has synced on this device.": "Появится, когда группа синхронизируется на этом устройстве.",
+ "Messages you send in this group from now on disappear for everyone after the time you choose. Messages already sent are not affected.": "Сообщения, которые вы отправите в эту группу с этого момента, исчезнут у всех через выбранное время. Уже отправленные не изменятся."
 }
