@@ -15,7 +15,7 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
-**Actualización 16-dic, ola 42 (llamadas, olas 46 y 48 del plan):** integradas 162, 165 y 176. 163 y 172 pasan a «Función nueva» (ficha propuesta) y 164 a «Falta una parte»; 168 se queda en «Solo diseño», sin integrar. Recuento: 142 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` c0fa455.
+**Actualización 16-dic, ola 42 (llamadas, olas 46 y 48 del plan):** integradas 162, 165 y 176. 163 y 172 pasan a «Función nueva» (ficha propuesta) y 164 a «Falta una parte»; 168 se queda en «Solo diseño», sin integrar. Recuento: 142 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` 4207f22.
 **Actualización 16-dic, ola 41 (crear una comunidad, ola 42 del plan):** integradas 119, 130, 131 y 134. Los tableros de comunidades dicen «canal» en lugar de «tema», como la app. Recuento: 114 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`.
 **Actualización 16-dic, ola 39 (artículos e historias en escritorio, ola 40 del plan):** integradas 094, 095 y 157. Recuento: 113 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`.
 **Actualización 15-dic, ola 38 (medios y notas, ola 39 del plan):** integradas 067 y 075. 086 cambia de clase a «Función nueva»: la cámara es la del sistema (`<input capture>`) y la app no tiene la pantalla del tablero; ficha en `docs/plan/fichas/086-camara-en-la-app.md`. Recuento: 112 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`.
