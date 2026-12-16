@@ -429,7 +429,7 @@ import { playReceiveSound } from '../../lib/utils/sounds';
 import { MessageBubble } from '../chat/MessageBubble';
 import { PinPrompt } from '@/components/chat/pin/PinPrompt';
 import { IncomingCallScreen, OutgoingCallScreen, AudioCallStage, CallClock } from '@/components/chat/call/CallScreens';
-import { CallDock, CallMoreSheet, SelfView, SelfViewOff, SignalOrb, FloatingReactions, AnimatePresence as CallPresence, useAutoHide, orbClass, chromeClass, hiddenTopClass, type Corner, type FloatingReaction, type MoreRow } from '@/components/chat/call/CallChrome';
+import { CallDock, CallMoreSheet, ScreenShareBar, SelfView, SelfViewOff, SignalOrb, FloatingReactions, AnimatePresence as CallPresence, useAutoHide, orbClass, chromeClass, hiddenTopClass, type Corner, type FloatingReaction, type MoreRow } from '@/components/chat/call/CallChrome';
 import { CALL_REACTION_GAP_MS, callReactionSignal, parseCallReaction } from '@/lib/calls/reactions';
 import { callConstraints, callVideo, CALL_AUDIO, tuneOpusSdp, tuneSenders, loadIceConfig, pickPeerServer } from '@/lib/calls/media';
 import { adoptOptimistic, confirmOptimistic, createSendQueue, failOptimistic, insertOptimistic, newOptimisticId, optimisticMessage, reconcileIncomingBatch, reconcileIncomingMessage, renderKey, strongerStatus } from '@/lib/chat/optimistic-send';
@@ -10233,11 +10233,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   {tr("{value} is sharing their screen", { value: callPeer ? getDisplayName(callPeer) : tr("Your contact") })}</div>
               </div>
             )}
+            {/* Design 171 (wave 46): with whom, what is shared and how to stop, in words. */}
             {isScreenSharing && (
-              <div role="status" className="absolute top-[120px] left-1/2 -translate-x-1/2 z-30 bg-[#15171c] lg-ink text-white text-[13px] font-medium pl-3.5 pr-1.5 py-1.5 rounded-full flex items-center gap-2 shadow-lg">
-                {tr("You are sharing your screen")}
-                <button type="button" onClick={() => stopScreenShareRef.current()} className="bg-white text-[#15171c] rounded-full px-2.5 py-0.5 text-[12px] font-semibold">{tr("Stop")}</button>
-              </div>
+              <ScreenShareBar
+                peerName={callPeer ? getDisplayName(callPeer) : tr("Your contact")}
+                onStop={() => stopScreenShareRef.current()}
+              />
             )}
 
             {/* The small picture: your camera (or, swapped, theirs). Drag it to any corner; tap to swap. */}

@@ -251,9 +251,49 @@
 .barsPoor i:nth-child(-n + 2) { opacity: 1; color: #f5a623; }
 .barsLost i:nth-child(1) { opacity: 1; color: #ff3b30; }
 
+/* Design 171: the bar while you share your screen. Ink glass over the call, 13 px and up, a 36 px button. */
+.shareBar {
+  position: absolute;
+  top: calc(max(16px, env(safe-area-inset-top, 16px)) + 104px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  width: min(calc(100% - 32px), 480px);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 10px 14px;
+  border-radius: 16px;
+  background: rgba(21, 23, 28, 0.92);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 32px -14px rgba(0, 0, 0, 0.6);
+}
+.shareIcon { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.12); }
+.shareText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.shareTitle { font-size: 14px; line-height: 19px; font-weight: 600; overflow-wrap: anywhere; }
+.shareHint { font-size: 12.5px; line-height: 17px; color: rgba(255, 255, 255, 0.78); }
+.shareStop {
+  flex: none;
+  height: 36px;
+  min-width: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: #15171c;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.shareStop:active { transform: scale(0.97); }
+.shareStop:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
 @media (prefers-reduced-motion: reduce) {
   .bubble { animation-duration: 1200ms; }
-  .key, .row, .reaction, .orb, .dock, .chrome { transition: none; }
+  .key, .row, .reaction, .orb, .dock, .chrome, .shareStop { transition: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .dock, .panel, .orb { -webkit-backdrop-filter: none; backdrop-filter: none; }

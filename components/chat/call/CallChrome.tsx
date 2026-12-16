@@ -14,7 +14,7 @@
  */
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Mic, MicOff, MoreHorizontal, PhoneOff, SwitchCamera, Video, VideoOff, Volume2 } from 'lucide-react';
+import { Mic, MicOff, MonitorUp, MoreHorizontal, PhoneOff, SwitchCamera, Video, VideoOff, Volume2 } from 'lucide-react';
 import s from './CallChrome.module.css';
 import { useT } from '@/lib/i18n/client';
 import { CALL_REACTIONS } from '@/lib/calls/reactions';
@@ -276,6 +276,27 @@ export function SelfViewOff() {
     <div className={s.pipOff}>
       <VideoOff size={22} strokeWidth={1.8} aria-hidden="true" />
       <span>{tr("Camera off")}</span>
+    </div>
+  );
+}
+
+/**
+ * Design 171 (wave 46): while you share your screen, the bar says with whom, what is shared and how to
+ * stop, in words. The capture is getDisplayMedia({ video: true, audio: false }) in LedgerChatV2: only
+ * the screen, window or tab picked in the browser's own chooser, never sound. The board's file name and
+ * "notifications are hidden" are left out: the browser does not tell the page the first, and nothing
+ * in the app does the second.
+ */
+export function ScreenShareBar({ peerName, onStop }: { peerName: string; onStop: () => void }) {
+  const tr = useT();
+  return (
+    <div role="status" className={s.shareBar} data-testid="call-sharing-bar">
+      <span className={s.shareIcon} aria-hidden="true"><MonitorUp size={17} strokeWidth={2} /></span>
+      <span className={s.shareText}>
+        <span className={s.shareTitle}>{tr("Sharing your screen with {name}", { name: peerName })}</span>
+        <span className={s.shareHint}>{tr("Only what you chose in the browser is shared, without sound.")}</span>
+      </span>
+      <button type="button" className={s.shareStop} onClick={() => { tapFeedback(); onStop(); }}>{tr("Stop sharing")}</button>
     </div>
   );
 }
