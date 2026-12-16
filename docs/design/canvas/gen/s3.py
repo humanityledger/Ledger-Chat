@@ -192,8 +192,9 @@ web('D191.dc.html', 'Perfil público web', f'''
   {N('eye', 'Esta página solo muestra el nombre, la foto y si es persona verificada. Nada más sale de Ledger Chat.')}''', 440); BUILT.append(191)
 M(192, ('Compartir tu perfil', None), CP(f'<div style="display: flex; gap: 12px; align-items: center">{av("LR", 48)}<div class="mx"><p class="t1s" style="overflow-wrap: anywhere">ledgerchat.org/<wbr>@lucia.romero</p><p class="t3">Enlace público de tu perfil</p></div></div>'),
   C(R('link', 'Copiar el enlace'), R('qr', 'Enseñar mi código', href='ContactoQR.dc.html'), R('send', 'Compartir en otra app')), C(T('Perfil público activado', 'Si lo quitas, el enlace deja de funcionar', True)))
-M(193, ('Editar contacto', 'Sara Ruiz'), FIELD('n', 'Nombre que ves tú', 'Sara (estudio)'), FIELD('note', 'Nota privada', 'Arquitecta del proyecto de la calle Mayor', kind='area'),
-  N('lock', 'El nombre y la nota solo los ves tú. Sara no sabe que los has cambiado.'), bar_html=bar('Guardar'))
+# 193, wave 52: no private note (the app keeps none per contact); the name also syncs, encrypted, to your devices.
+M(193, ('Editar contacto', 'Sara Ruiz'), FIELD('n', 'Nombre que ves tú', 'Sara (estudio)'),
+  N('lock', 'Solo tú ves este nombre. Sara no sabe que lo has cambiado. Se guarda en este dispositivo y se sincroniza, cifrado, con tus otros dispositivos.'), bar_html=bar('Guardar'))
 OVER(194, 'Información', DIALOG('¿Bloquear a @nuevo_8841?', 'No podrá escribirte, llamarte ni ver si estás en línea. No se le avisa. Puedes desbloquearlo en Ajustes › Bloqueados.', 'Cancelar', 'Bloquear', True,
      '<label style="display: flex; gap: 10px; align-items: center; margin-top: 12px; font-size: 14px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #15171c">Denunciar también la cuenta</label>'))
 M(195, ('Denunciar una cuenta', '@crypto_x4'), RG('Motivo', ('Estafa o inversión falsa', None, True), ('Se hace pasar por otra persona', None, False), ('Spam', None, False), ('Otro', None, False)),

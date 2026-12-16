@@ -1138,7 +1138,7 @@ export const MessageBubble = React.memo(({
                 </div>
               </div>
             ) : (
-              <div className={`relative ${textBubble} ${padding} ${isUrgent ? 'ring-2 ring-rose-500 shadow-md' : ''}`}>
+              <div className={`relative ledger-bubble-text ${textBubble} ${padding} ${isUrgent ? 'ring-2 ring-rose-500 shadow-md' : ''}`}>
                 {isUrgent && (
                   <div className={`flex items-center gap-1.5 mb-1.5 font-mono text-[12px] font-bold uppercase tracking-wider ${isMe ? 'text-rose-300' : 'text-rose-600'}`}>
                     <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />

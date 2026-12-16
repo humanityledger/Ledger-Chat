@@ -55,7 +55,7 @@ export const SETTING_EFFECTS: Partial<Record<keyof LedgerProtocolSettings, Setti
   chat_theme: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'Colour theme of the conversation.' },
   chat_background: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'Wallpaper of the conversation.' },
   accent_color: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'Accent colour of the chat.' },
-  ui_density: { effect: 'lib/hooks/useSettingsEffect.ts', what: 'Base spacing of the chat (CSS variable).' },
+  ui_density: { effect: 'lib/wallet/SettingsEnginePXE.ts', what: 'Chat density (design 228): ui-<value> on <html>; "dense" (Compact) tightens the conversation in app/globals.css.' },
   watermark_enabled: { effect: 'lib/hooks/useSettingsEffect.ts', what: 'Faint watermark behind the conversation (CSS variable).' },
   sticker_effects: { effect: 'components/chat/LedgerSettingsFull.tsx', what: 'Full-screen sticker effects; the synced value is applied to the sticker scene (StickerSceneHost).' },
   language: { effect: 'lib/wallet/SettingsEnginePXE.ts', what: 'The language chosen on one device is applied on the others; empty = each device keeps its own.' },

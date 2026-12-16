@@ -90,9 +90,9 @@ def dens(label, sub, pad, gap, sel):
 
 screen('AparienciaDensidad.dc.html', 'Burbujas y densidad', header('Burbujas y densidad'), f'''
     {sec('Densidad', True)}
-    <div class="card" role="radiogroup" aria-label="Densidad">{(dens('Cómoda', 'Por defecto', 22, 8, True) + dens('Compacta', 'Más mensajes a la vista', 16, 4, False)).replace('border-top: 1px solid #eceef2', 'border-top: 0', 1)}</div>
-    {sec('Burbujas')}
-    {card(toggle_row('Agrupar mensajes seguidos', 'Una sola cabecera si escribe la misma persona', True) + toggle_row('Mostrar la hora en cada mensaje', 'Si lo quitas, aparece al tocarlo', True) + toggle_row('Fotos de perfil en grupos', None, True))}''')
+    <div class="card" role="radiogroup" aria-label="Densidad">{(dens('Cómoda', 'Por defecto', 22, 8, True) + dens('Compacta', 'Más mensajes a la vista', 16, 4, False)).replace('border-top: 1px solid #eceef2', 'border-top: 0', 1)}</div>''')
+# 228, wave 52: «Agrupar mensajes seguidos», «Mostrar la hora en cada mensaje» and «Fotos de perfil en grupos»
+# are not settings of the app; the board keeps only the density, which Ajustes › Burbujas y densidad writes.
 
 # 54 Icono de la app
 BACK = 'M27.0 14.5 H51.0 A12 12 0 0 1 63.0 26.5 V40.5 A12 12 0 0 1 51.0 52.5 H39.5 L26.27 62.20 Q24.5 63.5 25.25 61.43 L28.5 52.5 H27.0 A12 12 0 0 1 15.0 40.5 V26.5 A12 12 0 0 1 27.0 14.5 Z'
