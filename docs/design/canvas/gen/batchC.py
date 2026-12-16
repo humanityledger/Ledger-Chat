@@ -15,19 +15,20 @@ screen('Comunidades.dc.html', 'Mis comunidades', TOP('Comunidades', ib('search',
 # 31 Crear comunidad
 screen('ComunidadCrear.dc.html', 'Crear una comunidad', header('Nueva comunidad', 'Paso 1 de 2'), f'''
     <div style="display: flex; gap: 4px" aria-hidden="true"><span style="flex: 1; height: 4px; border-radius: 2px; background: #15171c"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: #e4e7ec"></span></div>
-    <div style="display: flex; align-items: center; gap: 14px; padding: 8px 0"><button type="button" aria-label="Elegir imagen" style="width: 64px; height: 64px; flex: none; border: 1.5px dashed #a3a9b4; border-radius: 16px; background: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer">{svg(P['image'], '#475061', 22)}</button><p class="t2 mx">Imagen opcional. Se cifra igual que los mensajes.</p></div>
+    <div style="display: flex; align-items: center; gap: 14px; padding: 8px 0"><button type="button" aria-label="Elegir imagen" style="width: 64px; height: 64px; flex: none; border: 1.5px dashed #a3a9b4; border-radius: 16px; background: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer">{svg(P['image'], '#475061', 22)}</button><p class="t2 mx">[FUNCIÓN PROPUESTA] Imagen opcional. Hoy la comunidad lleva un mosaico hecho con su nombre.</p></div>
     <div class="card pad" style="display: flex; flex-direction: column; gap: 12px">
       <div><label for="n" class="lab">Nombre</label><input id="n" class="fld" value="Lectores de Vallecas"></div>
       <div><label for="d" class="lab">Descripción</label><textarea id="d" rows="2" class="fld" style="height: auto; padding: 10px 12px; resize: none" placeholder="De qué va, en una o dos frases"></textarea></div>
     </div>
-    {sec('Cómo se entra')}
-    {radios([('Con invitación', 'Solo quien reciba un enlace', True), ('Con aprobación', 'Cualquiera con el enlace pide entrar y la administración decide', False)], 'Cómo se entra')}''', bar('Continuar', 'En el paso 2 eliges los primeros temas.'))
+    {sec('¿Quién puede unirse?')}
+    {radios([('Privada', 'No aparece en ninguna lista. Solo entra quien tenga tu enlace de invitación', True), ('Pública', 'Aparece en Descubrir. Cualquiera con el enlace puede unirse y leer las publicaciones nuevas', False)], '¿Quién puede unirse?')}
+    <div class="note">{svg(P['users'], '#475061', 16, '2')}<span>Para aprobar a cada persona antes de que entre, actívalo después de crearla en Gestionar › Moderación y modo lento.</span></div>''', bar('Continuar', 'Paso 2: el primer canal y un mensaje de bienvenida.'))
 
 # 32 Ajustes de la comunidad
 screen('ComunidadAjustes.dc.html', 'Ajustes de la comunidad', header('Ajustes de la comunidad', 'Builders Madrid · eres administradora'), f'''
     {card(row('edit', 'Nombre, imagen y descripción') + row('users', 'Miembros y roles', '1.284 · 3 en administración', href='ComunidadMiembros.dc.html') + row('user', 'Solicitudes de entrada', '5 pendientes', href='ComunidadSolicitudes.dc.html') + row('flag', 'Moderación', '2 denuncias abiertas', href='ComunidadModeracion.dc.html'))}
     {sec('Permisos de los miembros')}
-    {card(toggle_row('Crear temas', None, False) + toggle_row('Invitar a otras personas', None, True) + toggle_row('Enviar archivos', 'Hasta [TAMAÑO MÁXIMO]', True) + row('timer', 'Modo lento', '1 mensaje cada 30 s en General'))}
+    {card(toggle_row('Crear canales', None, False) + toggle_row('Invitar a otras personas', None, True) + toggle_row('Enviar archivos', 'Hasta [TAMAÑO MÁXIMO]', True) + row('timer', 'Modo lento', '1 mensaje cada 30 s en General'))}
     {card(row('link', 'Enlace de invitación', 'Caduca el 20 dic · 12 usos'))}''')
 
 # 33 Miembros y roles
@@ -67,11 +68,11 @@ screen('ComunidadModeracion.dc.html', 'Moderación', header('Moderación', 'Buil
     {report('UX', '@nuevo_8841', 'insultos · 1 persona', '[Mensaje denunciado, visible solo para moderación]', 'Ayer')}
     {note('flag', 'Solo la moderación ve el mensaje denunciado. Quien denuncia no se muestra a la persona denunciada.')}''')
 
-# 36 Mensajes dentro de un tema
+# 36 Mensajes dentro de un canal
 B_IN = 'align-self: flex-start; max-width: 82%; background: #ffffff; border: 1px solid #e4e7ec; border-radius: 16px 16px 16px 6px; padding: 10px 14px; font-size: 15px; line-height: 22px'
 B_OUT = 'align-self: flex-end; max-width: 82%; background: #15171c; color: #ffffff; border-radius: 16px 16px 6px 16px; padding: 10px 14px; font-size: 15px; line-height: 22px'
 NAME = 'display: block; font-size: 12.5px; line-height: 17px; font-weight: 600; color: #475061; margin-bottom: 2px'
-screen('ComunidadTema.dc.html', 'Mensajes de un tema', header('Noir y contratos', 'Builders Madrid · 214 en el tema', right=ib('more', 'Opciones del tema')), f'''
+screen('ComunidadTema.dc.html', 'Mensajes de un canal', header('Noir y contratos', 'Builders Madrid · 214 en el canal', right=ib('more', 'Opciones del canal')), f'''
     <div class="note" style="background: #ffffff; border: 1px solid #e4e7ec">{svg(P['mega'], '#475061', 16, '2')}<span><strong style="font-weight: 600; color: #15171c">Fijado:</strong> antes de preguntar, mirad la guía de errores frecuentes.</span></div>
     <div style="{B_IN}"><span style="{NAME}">Hugo Gil</span>El error venía del orden de las notas. Si las insertas antes de nullificar, falla la prueba.</div>
     <div style="{B_IN}"><span style="{NAME}">Lena Novak</span>¿Lo añades a la guía?</div>

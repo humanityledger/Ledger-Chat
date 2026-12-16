@@ -77,14 +77,14 @@ page('ArchivosChat.dc.html', 'Archivos y enlaces del chat', f'''<div class="scr"
     };
   }''')
 
-# 08 Comunidad con temas
+# 08 Comunidad con canales
 def topic(icon, name, time, last, unread=None):
     n = f'<span style="min-width: 22px; height: 22px; padding: 0 7px; box-sizing: border-box; border-radius: 11px; background: #15171c; color: #ffffff; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">{unread}</span>' if unread else ''
     return (f'<a href="#" class="row" style="min-height: 64px"><div class="ico">{svg(P[icon])}</div><div class="mx">'
             f'<div style="display: flex; justify-content: space-between; gap: 8px"><span class="t1s ell">{name}</span><span class="t3" style="flex: none">{time}</span></div>'
             f'<div style="display: flex; gap: 8px; align-items: center"><p class="t2 ell mx">{last}</p>{n}</div></div></a>')
 
-page('Comunidad.dc.html', 'Comunidad con temas', f'''<div class="scr">
+page('Comunidad.dc.html', 'Comunidad con canales', f'''<div class="scr">
   {header('Builders Madrid', '1.284 miembros · cifrada', right='<button type="button" class="ib" aria-label="Buscar en la comunidad">' + svg(P['search'], size=20, sw='2') + '</button>')}
   <div style="flex: none; padding: 12px 16px; background: #ffffff; border-bottom: 1px solid #e4e7ec">
     <div class="seg" role="tablist">
@@ -101,9 +101,9 @@ page('Comunidad.dc.html', 'Comunidad con temas', f'''<div class="scr">
       {topic('help', 'Ayuda para empezar', 'Ayer', 'Tú: gracias, ya me funciona')}
       {topic('cal', 'Eventos', 'Lun', 'Silenciado · 112 sin leer')}
     </div>
-    <div class="card"><a href="#" class="row"><div class="ico">{svg(P['archive'])}</div><div class="mx"><p class="t1">Temas archivados · 2</p><p class="t3">Cerrados por la administración, siguen legibles</p></div>{chev}</a></div>
+    <div class="card"><a href="#" class="row"><div class="ico">{svg(P['archive'])}</div><div class="mx"><p class="t1">Canales archivados · 2</p><p class="t3">Cerrados por la administración, siguen legibles</p></div>{chev}</a></div>
   </div>
-  <div class="bar" style="display: flex; gap: 8px"><button type="button" class="bp" style="flex: 1">Nuevo tema</button><button type="button" class="bs" style="height: 48px">Invitar</button></div>
+  <div class="bar" style="display: flex; gap: 8px"><button type="button" class="bp" style="flex: 1">Nuevo canal</button><button type="button" class="bs" style="height: 48px">Invitar</button></div>
 </div>''')
 
 # 09 Notificaciones
