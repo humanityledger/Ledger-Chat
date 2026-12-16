@@ -4,7 +4,7 @@ The 55 already on the canvas carry their file; the rest are filled in waves."""
 DONE = {
     'Main': 'Bienvenida sin asistencia', 'Migracion': 'Cambio de red de mensajes', 'Recuperar': 'Recuperar la cuenta',
     'Dispositivos': 'Dispositivos enlazados', 'Bandeja': 'Mensajes sin conexión', 'ArchivoGrande': 'Archivo grande reanudable',
-    'ArchivosChat': 'Archivos y enlaces del chat', 'Comunidad': 'Comunidad con temas', 'Notificaciones': 'Notificaciones',
+    'ArchivosChat': 'Archivos y enlaces del chat', 'Comunidad': 'Comunidad con canales', 'Notificaciones': 'Notificaciones',
     'Llamada': 'Diagnóstico de llamada', 'Privacidad': 'Privacidad granular', 'Verificacion': 'Persona verificada sin pasaporte',
     'Estado': 'Estado del servicio', 'Ayuda': 'Ayuda y reporte de problemas', 'Relay': 'Ledger Relay propio',
 }
@@ -59,11 +59,11 @@ AREAS = [
         ('Comunidad', 'M'), ('Comunidades', 'M'), ('ComunidadCrear', 'M'), ('ComunidadAjustes', 'M'), ('ComunidadMiembros', 'M'),
         ('ComunidadSolicitudes', 'M'), ('ComunidadModeracion', 'M'), ('ComunidadTema', 'M'),
         ('Comunidad en escritorio', 'E'), ('Unirse con una invitación', 'E'), ('Publicaciones de un canal', 'E'),
-        ('Perfil de un miembro', 'M'), ('Estadísticas para la administración', 'E'), ('Crear un tema', 'M'),
-        ('Crear una comunidad: primeros temas', 'M'), ('Archivos de la comunidad', 'M'), ('Invitación caducada', 'M'),
+        ('Perfil de un miembro', 'M'), ('Estadísticas para la administración', 'E'), ('Crear un canal', 'M'),
+        ('Crear una comunidad: primeros canales', 'M'), ('Archivos de la comunidad', 'M'), ('Invitación caducada', 'M'),
         ('Solicitud de entrada enviada', 'M'), ('Normas de la comunidad', 'M'), ('Expulsar a un miembro: confirmación', 'M'),
         ('Modo lento activo', 'M'), ('Comunidad antigua en solo lectura', 'M'), ('Transferir la propiedad', 'M'),
-        ('Encuesta en un tema', 'M'), ('Moderación: denuncias resueltas', 'M'), ('Invitaciones a comunidades recibidas', 'M'), ('Permisos de un rol', 'M'), ('Tema archivado', 'M'), ('Anuncio fijado', 'M'), ('Silenciar una comunidad', 'M'),
+        ('Encuesta en un canal', 'M'), ('Moderación: denuncias resueltas', 'M'), ('Invitaciones a comunidades recibidas', 'M'), ('Permisos de un rol', 'M'), ('Canal archivado', 'M'), ('Anuncio fijado', 'M'), ('Silenciar una comunidad', 'M'),
     ]),
     ('Historias', [
         ('HistoriasLista', None), ('HistoriaVisor', 'M'), ('HistoriaCrear', 'M'), ('HistoriaAudiencia', 'M'),
@@ -159,7 +159,7 @@ DONE_ALL.update({
     'HistoriaCrear': 'Crear una historia', 'HistoriaAudiencia': 'Quién ve tu historia', 'HistoriaVistas': 'Vistas de tu historia',
     'HistoriaResponder': 'Respuesta a una historia', 'Comunidades': 'Mis comunidades', 'ComunidadCrear': 'Crear una comunidad',
     'ComunidadAjustes': 'Ajustes de la comunidad', 'ComunidadMiembros': 'Miembros y roles', 'ComunidadSolicitudes': 'Solicitudes de entrada',
-    'ComunidadModeracion': 'Moderación', 'ComunidadTema': 'Mensajes de un tema', 'LlamadasHistorial': 'Historial de llamadas',
+    'ComunidadModeracion': 'Moderación', 'ComunidadTema': 'Mensajes de un canal', 'LlamadasHistorial': 'Historial de llamadas',
     'LlamadaEntrante': 'Llamada entrante', 'Videollamada': 'Videollamada', 'LlamadaGrupo': 'Llamada de grupo',
     'LlamadaFallida': 'Llamada que no conecta', 'LlamadasAjustes': 'Ajustes de llamadas', 'LlamadaProgramar': 'Programar una llamada',
     'Solicitudes': 'Bandeja de solicitudes', 'SolicitudDetalle': 'Detalle de una solicitud', 'SolicitudEnviar': 'Añadir un contacto',

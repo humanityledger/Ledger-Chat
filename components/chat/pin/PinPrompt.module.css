@@ -225,6 +225,24 @@
   color: var(--hl-ink);
 }
 
+/* Session ended (design 023): what happened in reading size, then one primary action across the card. */
+.explain {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--hl-ink-2);
+}
+
+.footerStack {
+  align-self: stretch;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.primaryLink {
+  color: var(--ld-on-ink);
+}
+
 .hiddenInput {
   position: absolute;
   opacity: 0;

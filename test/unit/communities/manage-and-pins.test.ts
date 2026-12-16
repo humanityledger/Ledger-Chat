@@ -72,7 +72,7 @@ describe('Manage', () => {
     const src = read('components/chat/LedgerCommunitiesTab.tsx');
     expect(src).toMatch(/<CreateCommunitySheet[\s\S]*getClient=\{\(\) => xmtpClient \?\? getOpenXmtpClient\(myAddress\)\}/);
     const sheet = read('components/communities/CreateCommunitySheet.tsx');
-    for (const s of ['Name', 'Description', 'Who can join?', 'Welcome message', 'Create community', 'Share invite']) expect(sheet).toContain(s);
+    for (const s of ['Name', 'Description', 'Who can join?', 'Welcome message', 'Create «{name}»', 'Share invite']) expect(sheet).toContain(s);
     expect(sheet).toMatch(/await waitForClient\(getClient\)/);
     expect(sheet).toMatch(/mls: true, xmtpGroupId: groupId/);
     expect(src).toMatch(/const id: string \| undefined = d\?\.community\?\.id;[\s\S]*if \(id\) onOpenCommunity\(id\);/);

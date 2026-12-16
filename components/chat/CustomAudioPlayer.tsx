@@ -269,8 +269,9 @@ export const CustomAudioPlayer = ({ src: rawSrc, isMe }: { src: string, isMe: bo
           </div>
           
           <div className="flex items-center justify-between text-[12px] tabular-nums text-[#5b606b] leading-none px-0.5">
+            {/* Design 066: one length while stopped ("0:24"); position and length while playing. */}
             <span>{isPlaying ? formatTime(progress) : formatTime(duration)}</span>
-            {duration > 0 && <span>{formatTime(duration)}</span>}
+            {isPlaying && duration > 0 && <span>{formatTime(duration)}</span>}
           </div>
         </div>
 
@@ -278,10 +279,10 @@ export const CustomAudioPlayer = ({ src: rawSrc, isMe }: { src: string, isMe: bo
         <button
           type="button"
           onClick={togglePlaybackRate}
-          aria-label={t("Playback speed")}
-          className="icon-btn lg-pill px-2 h-6 rounded-full text-[12px] font-semibold tabular-nums text-[#4a505c] shrink-0"
+          aria-label={`${t("Playback speed")}: ${playbackRate}×`}
+          className="icon-btn lg-pill px-2 h-9 min-w-9 rounded-full text-[12px] font-semibold tabular-nums text-[#4a505c] shrink-0"
         >
-          {playbackRate}x
+          {playbackRate}×
         </button>
       </div>
 

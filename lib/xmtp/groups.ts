@@ -26,6 +26,7 @@ import type { Client } from '@xmtp/browser-sdk';
 import { hasSyncGroupName } from '@/lib/sync/xmtpSyncChannel';
 import { isSyncWaitError, redactXmtpError } from './syncErrors';
 import { isControlKindOrType } from './message-kind';
+import { rosterFromMembers, type GroupRoster } from '@/lib/chat/group-roster';
 
 export { isPersistableXmtpGroupId } from './groupId';
 
@@ -765,6 +766,23 @@ export async function isGroupActiveFor(client: Client, groupId: string): Promise
     await runGroupSerial(groupId, () => withTimeout(Promise.resolve(group.sync?.()), 8_000, 'group sync timeout')).catch(() => {});
     const v = await group.isActive();
     return typeof v === 'boolean' ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Designs 106 and 107 (16 Dec 2026): who is in the group, from the member list this device
+ * already holds (no sync here: the caller opens the group after isGroupActiveFor synced it).
+ * null when it cannot tell; the screens then say only "Group".
+ */
+export async function readGroupRoster(client: Client, groupId: string): Promise<GroupRoster | null> {
+  try {
+    const group = await resolveGroupForClient(client, groupId);
+    if (!group || typeof group.members !== 'function') return null;
+    const members = await runGroupSerial(groupId, () => Promise.resolve(group.members()));
+    const roster = rosterFromMembers(members, (client as any)?.inboxId);
+    return roster.count > 0 ? roster : null;
   } catch {
     return null;
   }

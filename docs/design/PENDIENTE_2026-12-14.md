@@ -15,6 +15,11 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 16-dic, ola 41 (crear una comunidad, ola 42 del plan):** integradas 119, 130, 131 y 134. Los tableros de comunidades dicen «canal» en lugar de «tema», como la app. Recuento: 114 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`.
+**Actualización 16-dic, ola 39 (artículos e historias en escritorio, ola 40 del plan):** integradas 094, 095 y 157. Recuento: 113 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`.
+**Actualización 15-dic, ola 38 (medios y notas, ola 39 del plan):** integradas 067 y 075. 086 cambia de clase a «Función nueva»: la cámara es la del sistema (`<input capture>`) y la app no tiene la pantalla del tablero; ficha en `docs/plan/fichas/086-camara-en-la-app.md`. Recuento: 112 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`.
+**Actualización 15-dic, ola 34 (recuperación y enlace de dispositivos):** integradas 002, 027 y 028. 015 pasa a «Falta una parte» (va con 030) y 037 a «Función nueva» (nadie avisa de un dispositivo enlazado). Recuento según el mapa: 113 filas en «Integrado» según `scripts/design/map-status.py` sobre `main` a33ca21 (119 con las olas 32 y 33, #553 y #554, fusionadas).
+
 **Actualización 15-dic, ola 29 (sistema):** integradas 284, 287 y 296. 290 pasa de «Solo diseño» a «Función nueva»: su «Solo el nombre» no existe y toca la privacidad. Recuento según el mapa: 100 integradas.
 
 **Actualización 14-dic, ola 25 (apariencia):** integradas 225, 231 y 235. 228 pasa a «Falta una parte» (la densidad no tiene efecto visible) y 230 queda pendiente de captura. El mapa manda.
@@ -23,12 +28,20 @@
 
 **Actualización 14-dic, ola 9:** integradas 014, 050, 051, 182, 183, 187, 189, 190, 197 y 198. Quedan 53 integradas, 45 protegidas y 202 por integrar (193 diseñadas, 2 con base lista, 7 bloqueadas). El mapa (`INTEGRATION_MAP.md`) manda.
 
+**Actualización 16-dic, ola 40 (grupos, ola 41 del plan):** integradas 106 y 107. 108 pasa de «Solo diseño» a «Función nueva»: no hay pantalla que añada personas a un grupo de chat; solo su ficha. Recuento: 112 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`.
+
 **Actualización 15-dic, ola 30 (copia del historial y nodo):** integradas 031, 032 y 218. Recuento según el mapa: 107 filas en «Integrado» al unir `main` con las olas 28 y 29.
 **Actualización 14-dic, ola 28 (contactos):** integradas 184, 185, 191 y 192. 188 sigue pendiente (pestaña Contactos dentro de `LedgerChatV2`; la edad de la cuenta no existe). Recuento según el mapa: 101 integradas.
 
 **Actualización 14-dic, ola 26 (historias):** integradas 148, 149, 152 y 153. 157 sigue pendiente: su respuesta en línea depende de 151 (función nueva). Recuento según el mapa: 95 integradas, con la ola 25.
 
+**Actualización 15-dic, ola 35 (dispositivos y lista):** integradas 039, 044 y 053. Tablero 039 corregido (notas privadas). No entran en esta ola: 049 (el tablero dice que el escáner reconoce comunidades y pagos, y ninguno de los dos escáneres lo hace: el de la lista de chats está dentro de `LedgerChatV2` sobre `QrScanner` y el del mapa, `UniversalScanModal`, es el de la entrada; hay que decidir cuál es el escáner universal) y 054 (en el código «Nuevo chat» enfoca la búsqueda de la lista; el tablero es una hoja propia con Nuevo grupo, Nueva comunidad y Contactos, que cambia el recorrido). Recuento: 113 filas en «Integrado» según `scripts/design/map-status.py` en esta rama sobre `main`.
+**Actualización 15-dic, ola 33 (verificación y beta):** integradas 009, 010 y 019. 007 y 008 siguen pendientes de decisión de Stefan (el tablero es otra prueba que `HumanGateCard`). Veredictos que cambian: 010 no avisa dentro de la app (la respuesta llega por correo) y 019 no puede decir «solo que lo verificaste» (el servidor guarda dos huellas con clave). Recuento: 113 filas en «Integrado» según `scripts/design/map-status.py` en esta rama (la ola 32 sigue abierta).
 **Actualización 15-dic, ola 31 (conversación):** integradas 059, 102 y 103. De 059 quedan fuera «En pausa», «Reanudar» y «Solo con wifi», que no existen. Recuento según el mapa: 110 filas en «Integrado» al unir `main` con las olas 28 a 30.
+**Actualización 15-dic, ola 37 (un mensaje):** integradas 064, 065, 066 y 101. 066 sin «Pausar» ni «escuchar antes de enviar», que la grabadora no hace. Recuento según el mapa: 114 filas en «Integrado» con esta ola sobre `main` (`scripts/design/map-status.py`).
+**Actualización 15-dic, ola 32 (entrada I):** integradas 001, 022 y 023. 004 sigue pendiente (decisión de Stefan: /connect contra el tablero, y la wallet como opción de entrada). 023 cambia de veredicto: no hay un plazo fijo de 7 días. Recuento: 113 filas en «Integrado» según `scripts/design/map-status.py`.
+
+**Actualización 15-dic, ola 36 (búsqueda y escritorio):** integradas 041 y 061. 045 y 046 pasan de «Solo diseño» a «Función nueva» (el mapa ya lo decía desde las olas 9 a 15): no hay búsqueda global, y el campo de la lista no filtra. Ficha propuesta en `docs/plan/fichas/045-busqueda-local.md`. Recuento según el mapa: 112 filas en «Integrado» según `scripts/design/map-status.py` en esta rama sobre `main` (sin las olas 32 a 35, abiertas).
 
 ## Errores que tenía el estado anterior
 
@@ -49,7 +62,7 @@ Se contrastaron las 173 explicaciones de los tableros pendientes con el código.
 | 007 | Solo se envía una prueba, no tus toques | El recorrido se envía al servidor para comprobarlo; no lo guardamos |
 | 009 | Los mensajes están abiertos a quien entre con Ethereum | Hasta el 31-12-2026 también se entra con Ethereum, sin la marca de verificada |
 | 019 | No guardamos cómo te verificaste | No guardamos el documento ni su número |
-| 023 | [PLAZO DE SESIÓN] sin uso | 7 días |
+| 023 | [PLAZO DE SESIÓN] sin uso | 7 días; desde la ola 32, sin plazo: la sesión se renueva hasta 30 días desde que entraste (`/api/auth/session-heal`) |
 | 039, 075 | Las notas nunca salen del dispositivo | Llegan cifradas a tus otros dispositivos |
 | 040 | Las historias se cifran como los mensajes | Se guardan en nuestro servidor, sin cifrado de extremo a extremo |
 | 041 | Ctrl + N para un chat nuevo | Ctrl + / para ver los atajos |
@@ -109,26 +122,26 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 
 | N.º | Pantalla | Qué es | Qué falta exactamente |
 |---|---|---|---|
-| 001 | Bienvenida sin asistencia | Solo diseño | Existe `OnboardingFlow` (pasos con `step`). Usa aún el verde `#25D366` en los puntos de paso: pasarlo a la tinta de la norma. |
-| 002 | Recuperar la cuenta | Solo diseño | Recuperar con passkey o con otro dispositivo: modelo vigente de `docs/design/ACCOUNT_RECOVERY_PASSKEY.md`. |
+| 001 | Bienvenida sin asistencia | **Integrado** (ola 32) | El flujo que se monta es `LedgerChatOnboarding` (`OnboardingFlow` no se monta). Paso 1 con la estructura del tablero: «Paso n de N» en palabras (`lib/onboarding/steps.ts`: sin PIN el último paso es «4 de 4», no «5 de 4»), un `h1`, tres datos en una ld-card y una acción. Fuera el verde heredado `#20bd5a` (botón del paso 2 y círculo final) y el icono que giraba en bucle al guardar; los pasos aparecen en 160 ms. Textos del tablero corregidos: «no podemos leerlos» dice ahora que, con las vistas previas encendidas, su texto pasa por nuestro servidor; fuera «En el paso 3 dejas lista la recuperación» (el paso 3 es el perfil) y «Siempre avisamos antes de enviar dinero». Omitidos los pasos 2 y 3 del tablero (nombre con «Disponible», recuperación): el código no los tiene. `test/unit/onboarding/entry-boards-001-022-023.test.ts`. Sin captura. |
+| 002 | Recuperar la cuenta | **Integrado** (ola 34) | La pantalla que recupera es `AddThisDevice` (la misma de 014): la passkey de otra cuenta de Apple o Google, o crear una aquí y confirmarla en el dispositivo donde la cuenta está abierta. Se añade «Si algo ha ido mal»: «No tienes ninguna de las dos» (nadie puede abrirla, tampoco nosotros; una persona tiene una sola cuenta, así que tampoco se crea otra: `lib/docs/pages/security.ts`, `app/api/personhood/claim`) y «Cómo funciona la recuperación» (`/docs/security-model`). Fuera del tablero: «Te han robado el teléfono, desconéctalo»: desenlazar solo vale para ordenadores enlazados (`LinkedDevicesPanel`); un teléfono con su propia passkey no se puede sacar desde aquí. |
 | 003 | Persona verificada sin pasaporte | Decisión | Contradice la puerta actual: toda cuenta se verifica con ZKPassport (`PERSONHOOD_REQUIRED`). No existen avales ni verificación por correo antiguo. Decidir si se ofrece otra vía o retirar el diseño. |
-| 004 | Entrar en Ledger Chat | Solo diseño | Entrada con passkey existente. |
+| 004 | Entrar en Ledger Chat | Solo diseño | Entrada con passkey existente. Ola 32: no integrado. /connect ya es más rico que el tablero (material de ZKPassport fijado por `connect-design.test.ts`) y el tablero pone la wallet de Ethereum al mismo nivel que la llave de acceso, que es lo que decide el bloqueo de 005 y 006. Necesita decisión de Stefan. |
 | 005 | Entrar con una wallet de Ethereum | Bloqueado | Bloqueado por decisión. |
 | 006 | Firma rechazada en la wallet | Bloqueado | Bloqueado por decisión. |
 | 007 | Prueba humana del mosaico | Solo diseño | Existe la prueba del mosaico (`HumanGateCard`, `lib/g8/humanGate.ts`). Texto del tablero corregido: el recorrido sí se envía al servidor para comprobarlo. |
 | 008 | Mosaico no superado | Solo diseño | `HumanGateCard` tiene la fase `failed`. |
-| 009 | Acceso a la beta | Solo diseño | `BetaGateView`. Texto corregido: hasta el 31-12-2026 se entra también con wallet de Ethereum (`lib/access/ethereum-wallet.ts`). Falta el dato [FECHA DE FIN DE LA BETA]. |
-| 010 | Solicitud de beta enviada | Solo diseño | `BetaRequestForm`. [MÁXIMO DE MIEMBROS] sale de la configuración `cusdcBeta.maxTesters`. |
+| 009 | Acceso a la beta | **Integrado** (ola 33) | `BetaGateView`: «Qué necesita invitación» con las tres filas del tablero (mensajes y llamadas, comunidades: abierto; pagos privados: con invitación) en ld-card con `LdStatus`, y la frase de la entrada con Ethereum solo hasta `ETHEREUM_ACCESS_UNTIL` (`lib/beta/access-summary.ts`, fecha en el idioma de la página; test con la fecha simulada antes y después de las 23:59:59 UTC del 31-12-2026). [FECHA DE FIN DE LA BETA] no está en el código: no se dice y el tablero ya no la pide. Se quedan el código de cuatro bloques, el aviso técnico y el pase, más ricos que el tablero. Test `test/unit/beta/verification-beta-boards-009-010-019.test.ts`. Sin captura. |
+| 010 | Solicitud de beta enviada | **Integrado** (ola 33) | `BetaRequestForm`, estado enviado: tarjeta con «Enviada · Hoy, hh:mm» y «Plazas · Hasta N»; N es la capacidad que da `/api/beta/cusdc/status` (`betaCapacity`, de `cusdcBeta.maxTesters`, nunca por encima de `MAX_BETA_TESTERS`), también en el paso 1, que decía 100 fijo. «Ir a mis chats» solo si la cuenta puede abrirlos (verificada, o con la entrada de Ethereum abierta). Fuera el círculo dorado (el oro es para la verificación). Omitido «Te avisaremos por aquí»: la respuesta llega por correo; tablero corregido. De paso: títulos, resumen, opciones y errores del servidor salían en inglés en todos los idiomas. Sin captura. |
 | 014 | Recuperación: llave no encontrada | Solo diseño | Caso `NotAllowedError` de WebAuthn al no hallar la passkey. |
-| 015 | Recuperación completada | Solo diseño | Pantalla final del flujo de recuperación. |
+| 015 | Recuperación completada | Falta una parte | Vista en la ola 34: tras recuperar (`finishSignIn` en `ConnectPage`), la app entra directa en los chats; no hay pantalla final. El avance «Chats listos · Comunidades 3 de 5 · Wallet lista» necesita la sincronización del primer arranque (030), y «tus chats se están descargando» choca con la ayuda: los mensajes anteriores a un dispositivo pueden no llegar a él (`lib/docs/pages/ledger-chat.ts`). Va con 030. |
 | 016 | Avales: pedir un aval | Decisión | No existe función de avales (ninguna ruta ni modelo). Misma decisión que 003. |
 | 017 | Avales: dar un aval | Decisión | No existe función de avales. Misma decisión que 003. |
 | 018 | Cuenta veterana: comprobando | Decisión | No existe comprobación de cuenta veterana. Misma decisión que 003. |
-| 019 | Verificación completada | Solo diseño | `HumanVerificationCenter`. Texto corregido: se guarda que verificaste, no el documento ni su número. |
+| 019 | Verificación completada | **Integrado** (ola 33) | Cabecera de `HumanVerificationCenter` (Ajustes › Privacidad) con la estructura del tablero: «Eres persona verificada», «Aparece la marca junto a tu nombre», tu avatar y tu nombre con la marca dorada y la palabra, y la nota «No guardamos el documento ni su número. Una persona, una cuenta: el servidor rechaza una segunda cuenta de la misma persona». Mientras responde el servidor dice «Comprobando tu verificación» (antes decía «no verificada»). Omitidos «Puedes escribir a quien solo acepta personas verificadas» (no hay ese ajuste) y «Hecho»; tablero corregido. La bienvenida tras verificar (`IdentityWelcome`) es del ID card protegido: no se toca. Sin captura. |
 | 020 | Borrar la cuenta: confirmación | **Integrado** (tiendas, B1) | `DELETE /api/user/account` borra en una transacción lo que guarda el servidor (`lib/account/deletion.ts`, un paso por tabla con su motivo); hoja en Ajustes › Perfil y dispositivos y en Seguridad; página pública `/account/delete`. Test: `test/unit/account/account-deletion.test.ts`. Sin captura. |
 | 021 | Aceptar los términos de la beta | Decisión | Necesita [VERSIÓN DE LOS TÉRMINOS]: `ALPHA_TERMS_VERSION` está vacía hasta que haya términos firmados (OD-8, abogado + Stefan). |
-| 022 | Elegir idioma al empezar | Solo diseño | Selector de idioma existente (`LOCALE_NAMES`, cookie `hl_locale`). |
-| 023 | Sesión caducada | Solo diseño | Dato resuelto en el tablero: la sesión dura 7 días (`maxAge: 604800`). |
+| 022 | Elegir idioma al empezar | **Integrado** (ola 32) | `LanguagePicker` con la variante `start` en el paso 1 de la bienvenida: la lista se abre en el sitio (una hoja quedaría debajo de la bienvenida), «Puedes cambiarlo luego en Ajustes» y «Traducido por máquina» en ru, de y zh (`lib/i18n/languageHint.ts`; también en Ajustes, junto al nombre en tu idioma). Elegir recarga la página en ese idioma, como en Ajustes. Sin captura. |
+| 023 | Sesión caducada | **Integrado** (ola 32) | Donde se ve de verdad: `PinPrompt`, fase sin sesión (401 de `/api/auth/enclave-pin`). «Volver a iniciar sesión», qué pasó y que los chats siguen en el buzón cifrado, sin teclado (un PIN tecleado solo podía fallar otra vez) y una acción principal a `/connect`; ya no sale en rojo. Veredicto corregido: no hay un plazo fijo de 7 días, la cookie dura 7 días y `/api/auth/session-heal` la renueva hasta 30 días desde que entraste; la frase sale del tablero. Sin captura. |
 
 ### Dispositivos y sincronización
 
@@ -136,8 +149,8 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 |---|---|---|---|
 | 024 | Dispositivos enlazados | Solo diseño | `LinkedDevicesPanel` con `lastSeenAt` y `expiresAt`. |
 | 026 | Cambio de red de mensajes | Función nueva | El cambio de red existe como plan (`lib/xmtp/backend.ts`, `docs/xmtp/SELF_HOSTED_MIGRATION.md`), sin pantalla ni [FECHA DE CIERRE]. |
-| 027 | Nuevo dispositivo: escanear | Solo diseño | `PhoneLinkScanner`. |
-| 028 | Aprobar un dispositivo nuevo | Solo diseño | `DeviceKeyApprover` / `LinkedDeviceApprover`. |
+| 027 | Nuevo dispositivo: escanear | **Integrado** (ola 34) | `PhoneLinkScanner`: «Enlazar este dispositivo», dónde está el código (Ajustes → Dispositivos vinculados → Mostrar el código) y qué pasa después (el otro dispositivo pide confirmar y este crea su propia passkey). La ventana de la cámara queda quieta: fuera el barrido en bucle, las esquinas que respiraban, el oro y el verde. «Código encontrado» y «No es un código de enlace» con icono y palabra. Tablero corregido: la ruta de Ajustes y «Face ID, huella o bloqueo de pantalla». |
+| 028 | Aprobar un dispositivo nuevo | **Integrado** (ola 34) | `DeviceKeyApprover` con la estructura del tablero: «Aprobar un dispositivo», el dispositivo y cuándo lo pidió («Pedido ahora mismo» o la hora, `lib/link/request-time.ts`), el código bajo «Comprueba que coincide» y el aviso de lo que da aprobar (cuenta, mensajes y saldos: el tablero decía solo «chats nuevos»). Mismas respuestas: X y «No soy yo» rechazan, «Confirmar con tu passkey» la pide. Corregido de paso: el título de la pestaña ya no parpadea y el botón no gira en bucle. El código es de 10 caracteres (`pairingCode`), no de 6 cifras: tablero corregido. |
 | 029 | Enlace caducado | Falta una parte | No se ha encontrado en el código que los códigos de enlace duren 2 minutos: comprobar la duración real antes de publicar ese texto. |
 | 030 | Sincronización del primer arranque | Falta una parte | La sincronización existe (`lib/xmtp/client.ts`, `lib/sync`); falta una pantalla de progreso del primer arranque. |
 | 031 | Copia de seguridad del historial | **Integrado** (ola 30) | `HistoryBackupSheet` con la estructura del tablero: qué contiene y qué no, la frase dos veces, la nota de que sin ella nadie la abre, «Restaurar una copia» como fila y una sola acción «Descargar la copia». Corregido de paso: los fallos (frase corta, frase incorrecta, archivo que no es una copia, copia de otra cuenta) salían en inglés y un archivo que no es JSON mostraba el mensaje del analizador (`lib/backup/messages.ts`). Se queda la descarga de lo que guarda el servidor (RGPD art. 20). `test/unit/settings/backup-node-boards-031-032-218.test.ts`. |
@@ -145,26 +158,26 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 034 | Cambio de red: contacto ya migrado | Función nueva | No hay aviso de «contacto ya migrado»: depende del cambio de red (026). |
 | 035 | Cambio de red: aviso en la lista de chats | Función nueva | No hay aviso de migración en la lista: depende del cambio de red (026). |
 | 036 | Conflicto: mensaje enviado desde otro dispositivo | Función nueva | No hay marca de «enviado desde otro dispositivo tuyo» en los mensajes. |
-| 037 | Dispositivo nuevo detectado | Solo diseño | `LinkedDeviceApprover`. |
+| 037 | Dispositivo nuevo detectado | Función nueva | Vista en la ola 34: ningún dispositivo avisa a los demás de que se ha enlazado otro («Fui yo / Desconectarlo»). `LinkedDeviceApprover` es otra cosa: la petición de firma de un ordenador ya enlazado. Necesita ficha (§7): de dónde sale el aviso (servidor o canal de sincronización) y qué ve el servidor. |
 | 038 | Límite de 10 dispositivos | Solo diseño | El límite de 10 instalaciones es de XMTP (`lib/xmtp/client.ts`, «10/10 installations»). |
-| 039 | Qué se trae a un dispositivo nuevo | Solo diseño | Texto corregido: las notas privadas se sincronizan cifradas entre tus dispositivos (`lib/sync/runtime.ts`). |
+| 039 | Qué se trae a un dispositivo nuevo | **Integrado** (ola 35) | Tarjeta en Dispositivos enlazados (`NewDeviceCarry`, `lib/link/new-device-carry.ts`), cada fila con su código: chats y comunidades (los que falten llegan cuando otro dispositivo tuyo está abierto), mensajes desde el enlace, mensajes anteriores «Con una copia» (con el SDK 5.2 se quedan en los otros dispositivos; la copia 031/032 los trae), notas privadas «Sí, cifradas» y wallet (se abre con el mismo acceso; un ordenador enlazado no guarda llaves). Tablero corregido: decía «Notas privadas: No» junto a una nota que dice que llegan cifradas. Corregido de paso: la rueda que giraba al cargar y al desenlazar es ahora una palabra. `test/unit/chat/devices-list-boards-039-044-053.test.ts`. |
 
 ### Lista de chats
 
 | N.º | Pantalla | Qué es | Qué falta exactamente |
 |---|---|---|---|
 | 040 | Historias en la lista de chats | Falta una parte | Las historias existen (`LedgerUpdatesTab`); falta la fila de historias encima de la lista. Texto corregido: no van cifradas de extremo a extremo. |
-| 041 | Lista de chats en escritorio | Solo diseño | Texto corregido: no existe Ctrl + N; los atajos son Ctrl + K y Ctrl + /. |
+| 041 | Lista de chats en escritorio | **Integrado** (ola 36) | `ChatPickPane` en `LedgerChatV2` cuando no hay chat abierto: la marca de la app, «Elige un chat», «Tus mensajes se descifran en este dispositivo» y los atajos que existen, con la tecla según el teclado (`lib/chat/shortcut-keys.ts`: ⌘ en Apple, Ctrl en el resto) y «Ver todos los atajos» (abre `KeyboardShortcutsModal`); se queda «Nuevo chat». Texto del tablero ajustado: «Ctrl + K para buscar» pasa a «con un chat abierto, Ctrl + K busca en él», porque sin chat abierto el atajo no hace nada (la búsqueda global es 045). Corregido de paso: las líneas de especificación salían en inglés en todos los idiomas y decían que las llamadas van «de igual a igual», cuando el relay (`webrtc_ip_masking`) está activado por defecto. Harness `/chat?e2e=chatlist` a 1440; captura del workflow «UI screenshots» en 03c66a43 revisada (a 1440 claro y oscuro salen iguales, como en las demás olas; a 390 y 412 la pieza no se muestra). |
 | 043 | Acciones al deslizar | Falta una parte | `SwipeableConversationRow` existe; no se ha encontrado el «deshacer en 4 segundos» que dice el tablero. |
-| 044 | Chats archivados | Solo diseño | Archivados en `LedgerChatV2` (`archivedPeers`, `showArchived`). |
-| 045 | Búsqueda global | Solo diseño | `LedgerChatSearchModal`. |
-| 046 | Búsqueda sin resultados | Solo diseño | Estado sin resultados de la búsqueda. |
+| 044 | Chats archivados | **Integrado** (ola 35) | `ArchivedChats` (entrada, cabecera y nota) en `LedgerChatV2`: «Archivados» con el número de chats archivados de la lista, dentro Volver, «Chats archivados» y «3 chats», y la nota de que se quedan aunque llegue un mensaje. Omitido el interruptor «Mantener archivados»: no existe esa opción; solo «Mover a la bandeja de entrada» los saca (`toggleArchive`). Corregido de paso: al deslizar un chat archivado, la acción decía «Archivar» y lo sacaba del archivo; ahora dice «Mover a la bandeja de entrada». Harness `/chat?e2e=chatlist&state=archived`. |
+| 045 | Búsqueda global | Función nueva | (Ola 36: pasa de «Solo diseño» a «Función nueva», como ya decía el mapa.) No hay búsqueda global: el campo de la lista (`ChatListSearch`) no filtra la lista, solo abre un chat por @usuario, enlace o dirección; Ctrl/⌘ K busca en los mensajes cargados del chat abierto (`InChatSearch`) y `LedgerChatSearchModal` no se monta. Ficha propuesta: `docs/plan/fichas/045-busqueda-local.md`. |
+| 046 | Búsqueda sin resultados | Función nueva | (Ola 36: pasa a «Función nueva».) Depende de 045: sin búsqueda no hay estado sin resultados. Misma ficha, `docs/plan/fichas/045-busqueda-local.md`. |
 | 048 | Novedades (registro de cambios de la app; no es la pestaña de Historias, `LedgerUpdatesTab`) | Función nueva | No hay registro de cambios de la app (Novedades). `LedgerUpdatesTab` son las Historias. |
 | 049 | Escáner universal | Solo diseño | `UniversalScanModal`. |
 | 050 | Escáner: código no reconocido | Solo diseño | `UniversalScanModal`. |
 | 051 | Permiso de cámara denegado | Solo diseño | Permiso de cámara denegado (`NotAllowedError`). |
 | 052 | Carpetas de chats | Función nueva | No existen carpetas de chats. |
-| 053 | Chats silenciados | Solo diseño | Silenciar existe (`ChatListRow`, `ChatDetailsPanel`). |
+| 053 | Chats silenciados | **Integrado** (ola 35) | `MutedChatsSheet` desde Ajustes › Notificaciones › Chats silenciados: cada chat con hasta cuándo («Siempre», «Hasta las 8:00», «Hasta mañana, 8:00», «Hasta el lunes…», de `muteuntil`, `lib/chat/muted-list.ts`) y «Activar sonido» visible; un silencio vencido no sale. Mismas claves sincronizadas que la lista (`muted:`/`muteuntil:`), que se entera por el evento de sincronización. Harness `/chat?e2e=conversation&sheet=muted`. |
 | 054 | Nuevo chat | Solo diseño | `LedgerChatUserSearch`. |
 | 056 | Selección múltiple en la lista | Función nueva | No hay selección múltiple en la lista de chats (sí en la conversación, 078). |
 | 058 | Barra de navegación inferior | Bloqueado | Bloqueado por decisión. |
@@ -175,29 +188,29 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 |---|---|---|---|
 | 059 | Archivo grande reanudable | **Integrado** (ola 31) | `LargeFileBubble` con la estructura del tablero: tarjeta ld con el nombre, «1.2 GB · se descarga por partes», el cifrado como icono y palabra y una acción «Descargar»; al descargar, la barra, «212 MB de 486 MB · 9 de 31 partes» (`lib/chat/large-file-view.ts`), «Descifrando en este dispositivo» y «Cancelar»; guardado y error como icono y palabra. La descarga no cambia. Omitidos «En pausa», «Reanudar» y «Solo con wifi»: no existen (cada parte reintenta sola; la subida se sigue en un aviso). `test/unit/chat/large-file-board-059.test.ts`; harness `/chat?e2e=conversation&state=media`. |
 | 060 | Archivos y enlaces del chat | Función nueva | No existe la pestaña de archivos y enlaces del chat (sí `CommunityMediaSheet` en comunidades). Texto corregido: las vistas previas las pide el servidor. |
-| 061 | Conversación en escritorio, tres columnas | Solo diseño | Tres columnas en escritorio sobre `LedgerChatV2` + `ChatDetailsPanel`. |
-| 064 | Menú de un mensaje | Solo diseño | `ContextMenu`. Dato resuelto: se edita durante 24 h (`EDIT_WINDOW_MS`). |
-| 065 | Emoji, stickers y reacciones | Solo diseño | `ExpressionPicker`. Texto corregido: la búsqueda de GIF pasa por nuestro servidor (Tenor si hay clave, si no una lista fija). |
-| 066 | Nota de voz | Solo diseño | `CustomAudioPlayer` + grabación. |
-| 067 | Visor de fotos y vídeos | Solo diseño | Visor dentro de `RemoteAttachmentBubble` y `MessageBubble`. |
-| 075 | Notas privadas | Solo diseño | `PrivateNotesView`. Texto corregido: se sincroniza cifrado con tus otros dispositivos. |
+| 061 | Conversación en escritorio, tres columnas | **Integrado** (ola 36) | `ChatDetailsPanel` a 360 desde 1400 px (NORMA §2): avatar, nombre como título con la marca dorada, dirección y «Persona verificada» con icono y palabra (`useVerifiedName`, nunca en un grupo); las secciones de `ContactInfoSections` en tarjetas en la columna, la hoja conserva su grupo de cristal. Se queda lo que ya tenía y el tablero no: llamar, vídeo, pagar, silenciar, los glifos de seguridad, fondo, exportar, denunciar. Omitido: el @usuario (el perfil que lee la columna no lo trae) y «Números de seguridad · Coinciden · comprobados el 2 dic» como fila (la columna muestra los glifos; la verificación sigue en «Verificar cifrado»). Corregido de paso: «Silenciar»/«Activar sonido» salían sin traducir. Harness `/chat?e2e=conversation` a 1440 con la columna; captura del workflow «UI screenshots» en 03c66a43 revisada (a 1440 claro y oscuro salen iguales, como en las demás olas; a 390 y 412 la pieza no se muestra). |
+| 064 | Menú de un mensaje | **Integrado** (ola 37) | El menú de acciones vive en `LedgerChatV2` (no en `ContextMenu`, que es el de las comunidades). Orden del tablero (Responder, Reenviar, Copiar, Fijar, Guardar, Detalles, Editar, borrar al final) sin perder ninguna acción que ya había; bajo «Editar», «Puedes editarlo durante 23 h más», calculado con `EDIT_WINDOW_MS` y redondeado hacia abajo (`editTimeLeft`). Colores heredados cambiados por los tokens `--ld-*`; reacciones con objetivos de 36 px. Fuera: repetir el mensaje encima del menú. `test/unit/chat/message-boards-064-065-066-101.test.ts`; sin captura (el harness no abre el menú). |
+| 065 | Emoji, stickers y reacciones | **Integrado** (ola 37) | `ExpressionPicker` con la línea del tablero al pie, una por pestaña y fiel al código: emoji del sistema; la búsqueda de GIF va por nuestro servidor a GIPHY y los GIF se cargan desde GIPHY (no es Tenor ni hay lista fija: sin `GIPHY_API_KEY` el panel dice que no están activados). Corregido: «Search emojis» y los nombres de sección salían en inglés. Sin captura. |
+| 066 | Nota de voz | **Integrado** (ola 37) | Grabación con icono de micrófono y «Grabando 0:12», sin el punto rojo que palpitaba, y la nota «Se cifra en este dispositivo antes de enviarse» (`prepareAttachmentMessage`). Fuera «Pausar» y «escucharla antes de enviarla»: la grabadora no tiene pausa y enviar la envía al momento. `CustomAudioPlayer`: una sola duración cuando está parado y «1×» en lugar de «1x», con 36 px. Sin captura. |
+| 067 | Visor de fotos y vídeos | **Integrado** (ola 38) | `MediaViewer`: quién la envió, el grupo y la hora en la cabecera; Responder y Guardar abajo, con icono y palabra; Escape la cierra. Fuera del tablero: «3 de 14» (no hay galería del chat), Reenviar (hoy reenvía solo el texto «Foto», no la foto), Borrar y Más opciones (siguen en el menú del mensaje) y el pie de foto (no existe). |
+| 075 | Notas privadas | **Integrado** (ola 38) | `PrivateNotesView` con la estructura del tablero (nota de privacidad, notas en tarjetas con la fecha arriba, acciones siempre visibles). La app decía lo contrario que el tablero corregido: «nunca se envían a ningún sitio»; ahora dice que llegan cifradas a tus otros dispositivos. Vaciar decía «en este dispositivo» y se vacían todos los tuyos (`notes_clear`). Subtítulo del tablero corregido: «Solo tú» en vez de «Solo en este dispositivo». |
 | 077 | Mensaje editado y borrado | **Integrado** (ola 8) | El mensaje borrado para todos deja una línea como en el tablero («Sara borró este mensaje», «Borraste este mensaje»; «Este mensaje se borró» si no se conoce el nombre) en el historial, en la consulta periódica y en directo; sin texto, archivos ni reacciones, y no se puede editar. |
 | 081 | Hilo de respuestas | Función nueva | No existen hilos de respuestas. |
 | 083 | El contacto cambió de dispositivo | Función nueva | No hay aviso de cambio de números de seguridad cuando el contacto cambia de dispositivo. |
 | 084 | Adjunto que falló | Función nueva | No hay reintento de un adjunto que falló al subir (sí reintentos automáticos en archivos por partes). |
 | 085 | Permiso de micrófono denegado | Solo diseño | Permiso de micrófono denegado. |
-| 086 | Cámara para enviar una foto | Solo diseño | La captura con cámara existe en `LedgerChatV2` y `PrivateNotesView`. |
+| 086 | Cámara para enviar una foto | Función nueva | Ola 38: la captura existe, pero es la cámara del sistema (`<input type="file" capture>` en `LedgerChatV2` y `PrivateNotesView`); la pantalla del tablero (visor, disparador, cambiar de cámara, vídeo) no existe en la app. Ficha `docs/plan/fichas/086-camara-en-la-app.md` (Propuesta). «Sin ubicación ni datos de la cámara» no es siempre verdad (`compress-image.ts` los quita solo si puede volver a codificar la foto): tablero corregido. |
 | 087 | Editar una foto antes de enviar | Función nueva | No existe editor de fotos (recortar, girar, tapar). |
 | 088 | Visor de PDF | Falta una parte | Los PDF se envían y descargan (`RemoteAttachmentBubble`); falta el visor dentro de la app. |
 | 091 | Chat con alguien sin verificar | Función nueva | Hasta el 31-12-2026 hay cuentas sin marca de verificación (entrada con Ethereum); falta la edad de la cuenta, que la app no guarda. |
 | 092 | Cargando mensajes antiguos | **Integrado** (ola 8) | Diagnóstico corregido: no era función nueva. `getMessages` lee todo el historial de la base local de XMTP y la lista lo muestra por tramos, así que `onLoadMore` vacío es correcto. Se aplicó el tablero a la primera carga (una línea y dos burbujas quietas, sin spinner) y se corrigió «N mensajes anteriores» (frase entera traducida, contraste 4,5:1). |
-| 094 | Artículo: editor | Solo diseño | `ArticleView`. |
-| 095 | Artículo: lectura | Solo diseño | `ArticleView`. |
+| 094 | Artículo: editor | **Integrado** (ola 39) | `ArticleEditor`: título como `h1`, nota de quién puede leerlo (sin «cifrado» en un canal que aún publica por el servidor), «Guardar borrador» que guarda al momento, herramientas de bloque siempre visibles y estados con icono y palabra. Fuera del tablero: «Publicar en <canal>» (el editor no conoce el canal; el botón es Enviar). |
+| 095 | Artículo: lectura | **Integrado** (ola 39) | `ArticleReader` + `ArticleView`: un `h1`, la línea de lectura debajo, texto a 17 px en 720 px, piezas `ld-*`; «Fórmula con un error» traducida. Fuera del tablero: comentar en el tema, compartir en un chat desde el lector y el autor con la comunidad (el lector no los recibe); tablero corregido. |
 | 096 | Enlace con vista previa desactivada | Función nueva | No existe el ajuste para desactivar vistas previas. Tablero marcado como [FUNCIÓN PROPUESTA]. |
 | 097 | Copiar el enlace de un mensaje | Función nueva | No existe enlace a un mensaje concreto. |
 | 099 | Compartir un contacto | Función nueva | No existe compartir un contacto como tarjeta en el chat. |
 | 100 | Programar una reunión desde el chat | Solo diseño | `ScheduleMeetingSheet`. |
-| 101 | Sticker en el chat | Solo diseño | Stickers en `ExpressionPicker` y escenas en `StickerSceneHost`. |
+| 101 | Sticker en el chat | **Integrado** (ola 37) | La nota del tablero corregida contra el código: los stickers son de Ledger Chat; algunos llenan el chat un instante al tocarlos, y al llegar solo si «Efectos de stickers» está activado (viene apagado, `StickerSceneHost`). Fuera el punto de color de cada paquete y el nombre del paquete se traduce. `StickerBubble` no cambia. Sin captura. |
 | 102 | Vídeo dentro del chat | **Integrado** (ola 31) | `InlineVideo` en los dos sitios que dibujan un vídeo (`MessageBubble` y `RemoteAttachmentBubble`): el reproductor del navegador y debajo una línea con la duración y el tamaño («0:38 · 9.0 MB», `lib/chat/video-meta.ts`); lo que no se sabe se omite. Solo se cargan los metadatos hasta reproducir (`preload="metadata"`). «Guardar en la bóveda» de fotos y vídeos ya no aparece solo al pasar el ratón. `test/unit/chat/video-board-102.test.ts`. |
 | 103 | Escribiendo y presencia | **Integrado** (ola 31) | Como texto y sin animación: «Escribiendo…» bajo el nombre y «Sara está escribiendo…» al final del hilo (`PresenceLine`, `PeerTypingBubble`); fuera la animación Lottie en bucle, el punto verde del avatar y el verde del texto. Corregido: «Online», «typing…» y la última conexión salían en inglés en todos los idiomas (`lib/chat/presence.ts`). `typing_indicators` sigue decidiendo si se envía y se muestra. `test/unit/chat/presence-board-103.test.ts`; harness `/chat?e2e=conversation&state=typing`. |
 
@@ -207,9 +220,9 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 |---|---|---|---|
 | 104 | Crear un grupo: miembros | Bloqueado | Bloqueado por decisión. |
 | 105 | Crear un grupo: nombre y ajustes | Bloqueado | Bloqueado por decisión. |
-| 106 | Detalles del grupo | Solo diseño | `ChatDetailsPanel`. |
-| 107 | Conversación de grupo | Solo diseño | Conversación de grupo sobre `LedgerChatV2`. |
-| 108 | Añadir personas al grupo | Solo diseño | `addMembers` en `lib/xmtp/groups.ts`. |
+| 106 | Detalles del grupo | **Integrado** (ola 40) | `ContactInfoPanel` y `ChatDetailsPanel` en modo grupo: «Grupo · N personas», tarjeta «Miembros» desde `group.members()`, sin dirección ni número de seguridad. Fuera: invitación (110), permisos (109), administración (114) y salir del grupo (`leaveGroup` sin conectar ni probar). |
+| 107 | Conversación de grupo | **Integrado** (ola 40) | Cabecera en modo grupo (`ConversationHeader`, `group`): quién está bajo el nombre, sin «Verificar»; columna de detalles del grupo a 1440. |
+| 108 | Añadir personas al grupo | Función nueva (ola 40) | `addGroupMember` existe en `lib/xmtp/groups.ts`, pero solo la usan las comunidades: no hay pantalla ni botón para un grupo de chat. Ficha `docs/plan/fichas/108-anadir-personas-al-grupo.md` (Propuesta; necesita decisión: quién puede añadir con `permissions: 0`, y el tope 113). |
 | 109 | Permisos del grupo | Función nueva | No hay permisos de grupo configurables en el código. |
 | 110 | Enlace de invitación del grupo | Función nueva | No hay enlace de invitación para grupos (sí para comunidades). |
 | 112 | Te han quitado del grupo | Solo diseño | Estado de miembro quitado en `lib/xmtp/groups.ts`. Sin botones de llamada. |
@@ -222,31 +235,31 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 
 | N.º | Pantalla | Qué es | Qué falta exactamente |
 |---|---|---|---|
-| 119 | Crear una comunidad | Solo diseño | `CreateCommunitySheet`. |
+| 119 | Crear una comunidad | **Integrado** (ola 41) | `CreateCommunitySheet`, paso 1 de 2: nombre, descripción y quién puede unirse. Fuera: la imagen (la creación no la guarda) y «Con aprobación» al crear (es el ajuste `requireApproval` de Gestionar; la hoja lo dice). |
 | 120 | Ajustes de la comunidad | Solo diseño | `CommunityManage` y `lib/communities/settings.ts`. Falta el dato [TAMAÑO MÁXIMO] de archivos en comunidades. |
 | 121 | Miembros y roles | Solo diseño | `MemberSheet` + `lib/communities/roles.ts`. |
 | 122 | Solicitudes de entrada | Solo diseño | Solicitudes de entrada (`lib/communities/join-requests.ts`). Texto corregido: el miembro nuevo recibe las publicaciones anteriores (`mls-history-backfill.ts`). |
 | 123 | Moderación | Falta una parte | Hay denuncia de mensajes (090); falta la cola de moderación de la comunidad. |
-| 124 | Mensajes de un tema | Solo diseño | `CommunityReader`. El código los llama canales; el diseño, temas: unificar el nombre. |
+| 124 | Mensajes de un canal | Solo diseño | `CommunityReader`. El código los llama canales; el diseño, temas: unificar el nombre. |
 | 125 | Comunidad en escritorio | Solo diseño | `LedgerCommunitiesTab` en escritorio. |
 | 126 | Unirse con una invitación | Solo diseño | Invitaciones (`app/join/[code]`, `app/api/chat/communities/join`). |
 | 127 | Publicaciones de un canal | Solo diseño | Publicaciones (`PostBody`, `CommunityReader`). |
 | 128 | Perfil de un miembro | Solo diseño | `MemberSheet`. |
 | 129 | Estadísticas para la administración | Solo diseño | `CommunityAnalytics` + `lib/communities/analytics.ts`. |
-| 130 | Crear un tema | Solo diseño | Crear canal existe en `CommunityManage` y `lib/communities/mls.ts`. |
-| 131 | Crear una comunidad: primeros temas | Solo diseño | `CreateCommunitySheet`. |
+| 130 | Crear un canal | **Integrado** (ola 41) | Gestionar › Canales (`CommunityManage`): «Nuevo canal», nombre y «Crear el canal»; progreso sin bucle. Fuera: «Para qué es» (ninguna pantalla muestra la descripción) y «Quién escribe» (sin permisos por canal). |
+| 131 | Crear una comunidad: primeros canales | **Integrado** (ola 41) | `CreateCommunitySheet`, paso 2 de 2: #general (el canal que crea el servidor), mensaje de bienvenida y «Crear «nombre»». Fuera: elegir canales sugeridos al crear y «Solo administración» (función propuesta). |
 | 132 | Archivos de la comunidad | Solo diseño | `CommunityMediaSheet`. |
 | 133 | Invitación caducada | Solo diseño | Caducidad de invitaciones en `app/api/chat/communities/join`. |
-| 134 | Solicitud de entrada enviada | Solo diseño | Solicitud enviada (`join-requests.ts`). |
+| 134 | Solicitud de entrada enviada | **Integrado** (ola 41) | `JoinRequestSentSheet` en lugar del aviso, desde la pestaña Comunidades y desde el enlace de invitación. Fuera: «Te avisaremos aquí» (no hay aviso al aprobar) y «Retirar la solicitud» (no hay ruta). |
 | 135 | Normas de la comunidad | Función nueva | No existen normas de la comunidad. |
 | 137 | Modo lento activo | Solo diseño | Modo lento (`lib/communities/settings.ts`). |
 | 138 | Comunidad antigua en solo lectura | Decisión | Comunidades antiguas en solo lectura existen (`lib/communities/legacy.ts`); falta decidir la fecha de borrado. |
 | 139 | Transferir la propiedad | Función nueva | No existe transferir la propiedad. |
-| 140 | Encuesta en un tema | Solo diseño | Encuestas (`PostBody`). |
+| 140 | Encuesta en un canal | Solo diseño | Encuestas (`PostBody`). |
 | 141 | Moderación: denuncias resueltas | Función nueva | No hay historial de denuncias resueltas. |
 | 142 | Invitaciones a comunidades recibidas | Función nueva | No hay bandeja de invitaciones a comunidades recibidas. |
 | 143 | Permisos de un rol | Solo diseño | Roles en `lib/communities/roles.ts` y `settings.ts`. |
-| 144 | Tema archivado | Función nueva | No existe archivar un canal. |
+| 144 | Canal archivado | Función nueva | No existe archivar un canal. |
 | 145 | Anuncio fijado | Solo diseño | Barra de fijados (`lib/communities/daily.ts`). |
 | 146 | Silenciar una comunidad | Función nueva | No existe silenciar una comunidad entera. |
 
@@ -264,7 +277,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 154 | Historias archivadas | Función nueva | No existe archivo de historias. |
 | 155 | Lista de quién puede ver | Solo diseño | Lista de quién puede ver = audiencia de la API. |
 | 156 | Silenciar las historias de alguien | Función nueva | No existe silenciar las historias de alguien. |
-| 157 | Historias en escritorio | Solo diseño | `StoryViewer` en escritorio. |
+| 157 | Historias en escritorio | **Integrado** (ola 39) | `StoryViewer` desde 1024 px: marco de 420 × 760 en el centro, Anterior y Siguiente visibles a los lados, `h1` oculto; sin el degradado azul. «Responder a Sara» es «Responder en el chat» (147); responder a la historia sigue siendo 151 (función nueva). Tablero corregido. |
 | 158 | Respuestas a tu historia | Función nueva | Depende de responder a historias (151). |
 
 ### Llamadas

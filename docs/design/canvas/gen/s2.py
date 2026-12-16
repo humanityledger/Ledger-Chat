@@ -41,7 +41,7 @@ page('D086.dc.html', 'Cámara para enviar una foto', f'''<div class="scr" style=
     <button type="button" aria-label="Hacer la foto" style="width: 76px; height: 76px; border-radius: 38px; border: 4px solid #ffffff; background: transparent; padding: 4px; cursor: pointer"><span style="display: block; width: 100%; height: 100%; border-radius: 50%; background: #ffffff"></span></button>
     <button type="button" aria-label="Grabar vídeo" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: #3d424b; display: flex; align-items: center; justify-content: center; cursor: pointer">{svg(P['video'], '#ffffff', 22)}</button>
   </div>
-  <p style="margin: 0 0 16px; text-align: center; font-size: 12.5px; color: #a3a9b4">La foto se envía sin ubicación ni datos de la cámara.</p>
+  <p style="margin: 0 0 16px; text-align: center; font-size: 12.5px; color: #a3a9b4">La foto se cifra en este dispositivo antes de salir.</p>
 </div>'''); BUILT.append(86)
 page('D087.dc.html', 'Editar una foto antes de enviar', f'''<div class="scr" style="background: #15171c">
   <header class="hdr" style="background: #15171c; border-bottom-color: #2b2f38"><button type="button" class="ib" aria-label="Cerrar">{svg(X, '#ffffff', 20, '2')}</button><h1 class="ttl mx" style="color: #ffffff">Editar</h1></header>
@@ -72,14 +72,14 @@ page('D092.dc.html', 'Cargando mensajes antiguos', f'''<div class="scr">
   </div>
   {composer()}
 </div>'''); BUILT.append(92)
-D(94, 'chats', 'Nuevo artículo', FIELD('t', 'Título', 'Guía de errores frecuentes en Noir'),
+D(94, 'chats', 'Escribir un artículo', FIELD('t', 'Título', 'Guía de errores frecuentes en Noir'),
   '<div class="card pad" style="min-height: 360px"><p class="t3">Cuerpo</p><p class="t1" style="margin-top: 8px; font-weight: 400; line-height: 26px">Cuando insertas notas antes de nullificarlas, la prueba falla porque…</p></div>',
-  N('lock', 'El artículo se cifra igual que un mensaje y solo lo leen los miembros del chat o de la comunidad donde lo publiques.'),
-  '<div style="display: flex; gap: 8px; justify-content: flex-end"><button type="button" class="bs">Guardar borrador</button><button type="button" class="bp" style="width: auto; padding: 0 20px">Publicar en Noir y contratos</button></div>', width=760)
+  N('lock', 'El artículo se cifra de extremo a extremo, igual que un mensaje. Solo lo leen los miembros del chat o de la comunidad donde lo publiques.'),
+  '<div style="display: flex; gap: 8px; justify-content: flex-end"><button type="button" class="bs">Guardar borrador</button><button type="button" class="bp" style="width: auto; padding: 0 20px">Enviar</button></div>', width=760)
 D(95, 'com', 'Guía de errores frecuentes en Noir',
-  '<p class="t3">Hugo Gil · Builders Madrid › Noir y contratos · 8 min de lectura</p>',
+  '<p class="t3">8 min de lectura · 1650 palabras</p>',
   '<div style="font-size: 17px; line-height: 28px; color: #15171c; display: flex; flex-direction: column; gap: 16px"><p style="margin: 0">Cuando insertas notas antes de nullificarlas, el circuito comprueba un estado que todavía no existe y la prueba falla sin un mensaje claro.</p><p style="margin: 0">La solución es ordenar las operaciones: primero se nullifican las notas que se gastan y después se crean las nuevas.</p><p style="margin: 0">[CONTINÚA EL ARTÍCULO]</p></div>',
-  C(R('reply', 'Comentar en el tema', '6 comentarios'), R('send', 'Compartir en un chat')), width=720)
+  C(R('reply', 'Comentar en el tema', '[FUNCIÓN PROPUESTA]'), R('send', 'Compartir en un chat', '[FUNCIÓN PROPUESTA] Hoy se reenvía desde el mensaje')), width=720)
 CHAT(96, 'Sara Ruiz', 'Persona verificada', [day('Hoy'), bout('Mira esto: https://catastro.gob.es/consulta', '10:50'),
      N('shield', '[FUNCIÓN PROPUESTA] Sin vista previa. Hoy las vistas previas siempre se piden a través de nuestro servidor.')])
 OVER(97, 'chat', f'<div class="mFade" role="status" style="position: absolute; left: 16px; right: 16px; bottom: 32px; min-height: 48px; border-radius: 12px; background: #15171c; color: #ffffff; display: flex; align-items: center; gap: 10px; padding: 12px 16px; box-sizing: border-box; font-size: 14px">{svg(P["check"], "#ffffff", 16, "2.2")}<span class="mx">Enlace copiado. Solo lo abre quien ya está en este chat.</span></div>')
@@ -109,8 +109,8 @@ M(104, ('Nuevo grupo', 'Paso 1 de 2 · 2 elegidas'), searchbox('q', 'Buscar cont
   bar_html=bar('Continuar', 'Hasta [MÁXIMO DE MIEMBROS DE GRUPO] personas. Solo puedes añadir contactos.'))
 M(105, ('Nuevo grupo', 'Paso 2 de 2'), '<div style="display: flex; align-items: center; gap: 14px"><button type="button" aria-label="Elegir imagen" style="width: 64px; height: 64px; flex: none; border: 1.5px dashed #a3a9b4; border-radius: 32px; background: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer">' + svg(P['image'], '#475061', 22) + '</button><div class="mx">' + FIELD('n', 'Nombre del grupo', 'Cena de los jueves') + '</div></div>',
   C(T('Mensajes temporales', '1 día', False), T('Solo administración cambia el nombre', None, True)), N('lock', 'El grupo se cifra de extremo a extremo. El nombre y la imagen también.'), bar_html=bar('Crear el grupo'))
-M(106, ('Cena de los jueves', 'Grupo · 4 personas'), C(R('users', 'Miembros', '4 · 1 en administración', href='D114.dc.html'), R('link', 'Enlace de invitación', 'Desactivado', href='D110.dc.html'), R('gear', 'Permisos', href='D109.dc.html'), R('timer', 'Mensajes temporales', 'Desactivados', href='D115.dc.html'), R('file', 'Archivos y enlaces', '6 archivos')),
-  C(T('Silenciar', None, False)), '<button type="button" class="bs bd" style="width: 100%; height: 48px">Salir del grupo</button>')
+M(106, ('Cena de los jueves', 'Grupo · 4 personas'), C(R('users', 'Miembros', '4', href='D114.dc.html'), R('link', 'Enlace de invitación', 'Desactivado', href='D110.dc.html'), R('gear', 'Permisos', href='D109.dc.html'), R('timer', 'Mensajes temporales', 'Desactivados', href='D115.dc.html'), R('file', 'Archivos y enlaces', '6 archivos')),
+  C(T('Silenciar', None, False)), N('users', '[FUNCIÓN PROPUESTA] Enlace de invitación (110), permisos (109), administración (114) y salir del grupo: la app aún no los tiene.'), '<button type="button" class="bs bd" style="width: 100%; height: 48px">Salir del grupo</button>')
 GROUP = [day('Hoy'), bin_('¿Mismo sitio que la semana pasada?', '18:02', 'Marc'), bin_('Por mí sí.', '18:05', 'Irene'), bout('Reservo para 4 a las 21:00.', '18:10'), reactions([('👍', 3)], 'flex-end')]
 DRAW(107, rail() + f'''<section aria-label="Chats" style="flex: 1 1 300px; max-width: 360px; box-sizing: border-box; background: #ffffff; border-right: 1px solid #e4e7ec; padding: 16px 8px"><p class="ttl" style="padding: 0 8px 12px">Chats</p>{chat_row('CJ', 'Cena de los jueves', 'Tú: Reservo para 4 a las 21:00', '18:10')}{chat_row('SR', 'Sara Ruiz', 'Perfecto, gracias.', '10:53')}{chat_row('EA', 'Estudio Arce', 'Nuria: planos-finales.zip', '10:12', 3)}</section>
   <main style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column"><header class="hdr" style="padding: 0 16px">{av('CJ', 40)}<div class="mx" style="margin-left: 10px"><h1 class="ttl">Cena de los jueves</h1><p class="sub">Marc, Irene, Sara y tú</p></div>{ib('phonecall', 'Llamada de grupo')}{ib('users', 'Miembros')}</header>

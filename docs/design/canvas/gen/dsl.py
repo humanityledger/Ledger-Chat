@@ -100,7 +100,7 @@ def OVER(num, behind_title, dialog_html, sheet_mode=False):
 
 
 # community topics have no calls: a search button instead
-CALLS_OVERRIDE = {n: ib('search', 'Buscar en el tema') for n in (137, 140, 144)}
+CALLS_OVERRIDE = {n: ib('search', 'Buscar en el canal') for n in (137, 140, 144)}
 
 
 def CHAT(num, title, sub, items, foot=None, ini='SR', top='', calls=True):

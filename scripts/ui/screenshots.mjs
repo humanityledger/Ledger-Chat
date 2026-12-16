@@ -146,9 +146,11 @@ const HARNESS = [
   ['harness-chatlist', '/chat?e2e=chatlist'],
   ['harness-chatlist-empty', '/chat?e2e=chatlist&state=empty'],
   ['harness-chatlist-loading', '/chat?e2e=chatlist&state=loading'],
+  ['harness-chatlist-archived', '/chat?e2e=chatlist&state=archived'],
   ['harness-conversation', '/chat?e2e=conversation'],
   ['harness-conversation-typing', '/chat?e2e=conversation&state=typing'],
   ['harness-conversation-media', '/chat?e2e=conversation&state=media'],
+  ['harness-conversation-viewer', '/chat?e2e=conversation&state=viewer'],
 ];
 const HARNESS_VIEWPORTS = [
   ['390x844', { width: 390, height: 844 }],
@@ -187,7 +189,7 @@ for (const scheme of ['light', 'dark']) {
 }
 
 // The sheets over a conversation (components/chat/e2e/ChatSheetsHarness.tsx), phone size, light and dark.
-const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node'];
+const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'article', 'article-editor', 'story'];
 for (const scheme of ['light', 'dark']) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: scheme, reducedMotion: 'reduce' });
   for (const sheet of HARNESS_SHEETS) {
@@ -203,6 +205,28 @@ for (const scheme of ['light', 'dark']) {
       errors.push('goto: ' + String(e.message).slice(0, 160));
     }
     report.push({ page: `harness-sheet-${sheet}`, viewport: `390x844-${scheme}`, finalUrl: page.url(), errors });
+    await page.close();
+  }
+  await ctx.close();
+}
+
+// Designs 094, 095 and 157 are desktop boards: the same three sheets at 1440 × 900, light and dark.
+const DESKTOP_SHEETS = ['article', 'article-editor', 'story'];
+for (const scheme of ['light', 'dark']) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, colorScheme: scheme, reducedMotion: 'reduce' });
+  for (const sheet of DESKTOP_SHEETS) {
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
+    try {
+      await page.goto(`${base}/chat?e2e=conversation&sheet=${sheet}`, { waitUntil: 'networkidle', timeout: 60000 });
+      await page.waitForSelector('[data-harness-ready]', { timeout: 15000 }).catch(() => errors.push('harness not mounted'));
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: path.join(out, `harness-sheet-${sheet}-1440x900-${scheme}.png`) });
+    } catch (e) {
+      errors.push('goto: ' + String(e.message).slice(0, 160));
+    }
+    report.push({ page: `harness-sheet-${sheet}`, viewport: `1440x900-${scheme}`, finalUrl: page.url(), errors });
     await page.close();
   }
   await ctx.close();
@@ -228,6 +252,61 @@ const SETTINGS_SECTIONS = ['profile', 'identity', 'security', 'privacy', 'help',
     await page.close();
   }
   await ctx.close();
+}
+
+// A group chat from fixtures (components/chat/e2e/GroupHarness.tsx), designs 106 and 107: the
+// conversation (at 1440 with its details column) and the group's info sheet, light and dark.
+const GROUP_VIEWS = [['harness-group', '/chat?e2e=group'], ['harness-group-info', '/chat?e2e=group&view=info']];
+for (const scheme of ['light', 'dark']) {
+  for (const [vpName, viewport] of HARNESS_VIEWPORTS) {
+    const ctx = await browser.newContext({ viewport, deviceScaleFactor: vpName === '1440x900' ? 1 : 2, colorScheme: scheme, reducedMotion: 'reduce' });
+    for (const [name, url] of GROUP_VIEWS) {
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
+      try {
+        await page.goto(base + url, { waitUntil: 'networkidle', timeout: 60000 });
+        await page.waitForSelector('[data-harness-ready]', { timeout: 15000 }).catch(() => errors.push('harness not mounted'));
+        await page.waitForTimeout(800);
+        await page.screenshot({ path: path.join(out, `${name}-${vpName}-${scheme}.png`) });
+      } catch (e) {
+        errors.push('goto: ' + String(e.message).slice(0, 160));
+      }
+      report.push({ page: name, viewport: `${vpName}-${scheme}`, finalUrl: page.url(), errors });
+      await page.close();
+    }
+    await ctx.close();
+  }
+}
+
+// Creating a community and asking to join one (components/chat/e2e/CommunitiesHarness.tsx),
+// designs 119, 131, 130 and 134, light and dark.
+const COMMUNITY_VIEWS = [
+  ['harness-community-create', '/chat?e2e=communities'],
+  ['harness-community-create-channels', '/chat?e2e=communities&view=create-channels'],
+  ['harness-community-channels', '/chat?e2e=communities&view=channels'],
+  ['harness-community-request-sent', '/chat?e2e=communities&view=request-sent'],
+];
+for (const scheme of ['light', 'dark']) {
+  for (const [vpName, viewport] of HARNESS_VIEWPORTS) {
+    const ctx = await browser.newContext({ viewport, deviceScaleFactor: vpName === '1440x900' ? 1 : 2, colorScheme: scheme, reducedMotion: 'reduce' });
+    for (const [name, url] of COMMUNITY_VIEWS) {
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
+      try {
+        await page.goto(base + url, { waitUntil: 'networkidle', timeout: 60000 });
+        await page.waitForSelector('[data-harness-ready]', { timeout: 15000 }).catch(() => errors.push('harness not mounted'));
+        await page.waitForTimeout(800);
+        await page.screenshot({ path: path.join(out, `${name}-${vpName}-${scheme}.png`) });
+      } catch (e) {
+        errors.push('goto: ' + String(e.message).slice(0, 160));
+      }
+      report.push({ page: name, viewport: `${vpName}-${scheme}`, finalUrl: page.url(), errors });
+      await page.close();
+    }
+    await ctx.close();
+  }
 }
 
 // The same surfaces in each language (hl_locale cookie, lib/i18n/locales.ts), above the fold.
