@@ -6729,5 +6729,7 @@
  "See analytics": "Смотреть статистику",
  "Delete the community": "Удалить сообщество",
  "Member profile": "Профиль участника",
- "Send a private message": "Написать в личные сообщения"
+ "Send a private message": "Написать в личные сообщения",
+ "Yesterday, {time}": "Вчера, {time}",
+ "Message in {channel}": "Сообщение в {channel}"
 }

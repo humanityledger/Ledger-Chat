@@ -6729,5 +6729,7 @@
  "See analytics": "查看统计",
  "Delete the community": "删除社区",
  "Member profile": "成员资料",
- "Send a private message": "发送私信"
+ "Send a private message": "发送私信",
+ "Yesterday, {time}": "昨天 {time}",
+ "Message in {channel}": "在 {channel} 中发消息"
 }

@@ -213,7 +213,8 @@ describe('128: a member’s profile', () => {
 
 describe('harness and texts', () => {
   it('opens Manage, Members and a profile from fixtures, as the owner, without the network', async () => {
-    expect(HARNESS_COMMUNITY_VIEWS).toEqual(['create', 'create-channels', 'channels', 'request-sent', 'manage', 'members', 'member']);
+    // Later waves append their views (wave 44: reader).
+    expect(HARNESS_COMMUNITY_VIEWS).toEqual(expect.arrayContaining(['create', 'create-channels', 'channels', 'request-sent', 'manage', 'members', 'member']));
     expect(harnessCommunityView('members')).toBe('members');
     expect(rankIn(FIXTURE_COMMUNITY, HARNESS_ME)).toBe('OWNER');
     expect(FIXTURE_COMMUNITY.membersCount).toBe(FIXTURE_MEMBERS.length);

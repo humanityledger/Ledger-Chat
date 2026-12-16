@@ -100,8 +100,11 @@ describe('the plan', () => {
     const map = readFileSync('docs/design/INTEGRATION_MAP.md', 'utf8');
     const rows = map.split('\n').filter((l) => /^\| \d{3} \|/.test(l));
     expect(rows.length).toBe(300);
-    for (const r of rows) expect(r).toMatch(/\| (Diseñado|Base lista|Integrado|Protegido|Bloqueado por decisión) \|$/);
+    // The two «Retirado» states are final states of the plan (docs/plan/PROMPT_INTEGRACION_TOTAL.md §1; decisions in docs/plan/DECISIONES_2026-12-16.md).
+    for (const r of rows) expect(r).toMatch(/\| (Diseñado|Base lista|Integrado|Protegido|Bloqueado por decisión|Retirado por decisión|Retirado: fuera de la web) \|$/);
     for (const r of rows.filter((l) => /^\| 2(3[6-9]|[4-7]\d|80) \|/.test(l))) expect(r).toMatch(/\| Protegido \|$/);
-    for (const n of ['005', '006', '104', '105', '159', '181']) expect(rows.find((r) => r.startsWith(`| ${n} |`))).toMatch(/\| Bloqueado por decisión \|$/);
+    // Decided on 16-12-2026 (docs/plan/DECISIONES_2026-12-16.md): retired, except 181, integrated without figures.
+    for (const n of ['005', '006', '104', '105', '159']) expect(rows.find((r) => r.startsWith(`| ${n} |`))).toMatch(/\| Retirado por decisión \|$/);
+    expect(rows.find((r) => r.startsWith('| 181 |'))).not.toMatch(/\| Bloqueado por decisión \|$/);
   });
 });

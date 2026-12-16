@@ -6729,5 +6729,7 @@
  "See analytics": "Statistiken ansehen",
  "Delete the community": "Die Community löschen",
  "Member profile": "Mitgliedsprofil",
- "Send a private message": "Private Nachricht senden"
+ "Send a private message": "Private Nachricht senden",
+ "Yesterday, {time}": "Gestern, {time}",
+ "Message in {channel}": "Nachricht in {channel}"
 }

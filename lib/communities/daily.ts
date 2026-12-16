@@ -16,7 +16,8 @@
 
 export const URL_RE = /\bhttps?:\/\/[^\s<>"'`]+[^\s<>"'`.,;:!?)\]]/gi;
 const CHAIN_RE = /@?0x[0-9a-fA-F]{64}(?![0-9a-fA-F])|@?0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/g;
-const MENTION_RE = /(?<![0-9A-Za-z_])@(0x[0-9a-fA-F]{40})(?![0-9a-fA-F])/g;
+// No lookbehind (older Safari refuses the whole module): the character before @ is matched instead.
+const MENTION_RE = /(?:^|[^0-9A-Za-z_])@(0x[0-9a-fA-F]{40})(?![0-9a-fA-F])/g;
 
 export const ETHERSCAN_TX = (h: string) => `https://etherscan.io/tx/${h}`;
 export const AZTECSCAN_TX = (h: string) => `https://aztecscan.xyz/tx-effects/${h}`;
