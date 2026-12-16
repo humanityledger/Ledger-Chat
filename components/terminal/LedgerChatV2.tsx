@@ -40,6 +40,8 @@ import { hasSyncGroupName } from '@/lib/sync/xmtpSyncChannel';
 import { expiredMutes, muteEnd, type MuteChoice } from '@/lib/chat/mute';
 import { lastSeenText } from '@/lib/chat/presence';
 import { MuteSheet } from '@/components/chat/MuteSheet';
+import { SaveContactSheet } from '@/components/chat/SaveContactSheet';
+import { contactSheetMode } from '@/lib/chat/contact-name';
 import { PermissionSheet, type PermissionAsk } from '@/components/chat/PermissionSheet';
 import { isCommunityGroup, isLegacyCommunityGroupName } from '@/lib/communities/group-marker';
 import { encodeDraft, inputAfterRemoteDraft } from '@/lib/chat/draft-sync';
@@ -9275,7 +9277,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                           { label: tr("Contact info"), icon: <Info size={17} strokeWidth={1.8} />, onClick: openContactInfo },
                           { label: tr("Search in chat"), icon: <Search size={17} strokeWidth={1.8} />, onClick: () => { setShowSearch(true); setSearchQuery(''); setSearchIndex(0); } },
                           { label: tr("Saved messages"), icon: <Bookmark size={17} strokeWidth={1.8} />, onClick: () => setShowSavedModal(true) },
-                          { label: tr("Save contact"), icon: <UserPlus size={17} strokeWidth={1.8} />, onClick: () => { const n = getDisplayName(activePeer!); setSaveContactName(/^0x[0-9a-f]{4}/i.test(n) ? '' : n); setShowSaveContactModal(true); } },
+                          { label: contactSheetMode(address ? resolveContactName(address, activePeer!) : null) === 'edit' ? tr("Edit contact") : tr("Save contact"), icon: <UserPlus size={17} strokeWidth={1.8} />, onClick: () => { const n = (address ? resolveContactName(address, activePeer!) : null) || getDisplayName(activePeer!); setSaveContactName(/^0x[0-9a-f]{4}/i.test(n) ? '' : n); setShowSaveContactModal(true); } },
                         ],
                         [
                           { label: tr("Verify encryption"), icon: <ShieldCheck size={17} strokeWidth={1.8} />, onClick: () => setShowEncryptionInfo(true), state: verifiedE2E ? tr("Verified") : undefined },
@@ -11486,48 +11488,23 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         )}
 
 
-      {/* Save contact */}
+      {/* Save or edit contact (design 193): components/chat/SaveContactSheet.tsx */}
       {showSaveContactModal && activePeer && isMounted && typeof document !== 'undefined' && createPortal(
-        (() => {
-          const save = () => {
-            if (!saveContactName.trim() || !address) return;
-            saveLocalContact(address, { peerAddress: activePeer, name: saveContactName.trim() });
-            toast.success(tr("Saved as {trim}", { trim: saveContactName.trim() }));
+        <SaveContactSheet
+          peerAddress={activePeer}
+          shownName={getDisplayName(activePeer)}
+          savedName={address ? resolveContactName(address, activePeer) : null}
+          verifiedName={verifiedNameOf(activePeer.toLowerCase()) || null}
+          value={saveContactName}
+          onChange={setSaveContactName}
+          onClose={() => setShowSaveContactModal(false)}
+          onSave={(name) => {
+            if (!address) return;
+            saveLocalContact(address, { peerAddress: activePeer, name });
+            toast.success(tr("Saved as {trim}", { trim: name }));
             setShowSaveContactModal(false);
-          };
-          return (
-            <div className="lg-scrim fixed inset-0 z-[300000] flex items-end sm:items-center justify-center sm:p-4" onClick={() => setShowSaveContactModal(false)}>
-              <form
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="save-contact-title"
-                className="lg-sheet rounded-t-3xl sm:rounded-3xl p-5 w-full sm:max-w-sm"
-                onClick={e => e.stopPropagation()}
-                onSubmit={e => { e.preventDefault(); save(); }}
-              >
-                <h3 id="save-contact-title" className="text-[17px] font-semibold tracking-[-0.01em] text-[#15171c]">{tr("Save contact")}</h3>
-                <p className="text-[13px] text-[#5b606b] mt-1 mb-4 break-all tabular-nums">{activePeer}</p>
-                <label className="flex flex-col gap-1.5 mb-5">
-                  <span className="text-[13px] font-medium text-[#4a505c]">{tr("Name")}</span>
-                  <input
-                    autoFocus
-                    type="text"
-                    value={saveContactName}
-                    maxLength={60}
-                    onChange={e => setSaveContactName(e.target.value)}
-                    placeholder={tr("How you want to see this person")}
-                    className="w-full px-3.5 py-2.5 rounded-xl lg-card text-[15px] text-[#15171c] placeholder:text-[#5b606b] focus:outline-none focus:border-[#15171c] focus:ring-2 focus:ring-[#15171c]/10"
-                  />
-                </label>
-                <p className="text-[13px] text-[#5b606b] -mt-3 mb-5">{tr("Only you can see this name. It stays on this device.")}</p>
-                <div className="flex justify-end gap-2">
-                  <button type="button" onClick={() => setShowSaveContactModal(false)} className="px-4 py-2.5 rounded-xl lg-recessed hover:bg-[#e4e7ec] text-[15px] font-medium text-[#15171c] transition-colors">{tr("Cancel")}</button>
-                  <button type="submit" disabled={!saveContactName.trim()} className="px-4 py-2.5 rounded-xl bg-[#15171c] lg-ink hover:bg-[#2b2f38] disabled:bg-[#e4e7ec] disabled:text-[#5b606b] text-white text-[15px] font-medium transition-colors">{tr("Save")}</button>
-                </div>
-              </form>
-            </div>
-          );
-        })(),
+          }}
+        />,
         document.body
       )}
 

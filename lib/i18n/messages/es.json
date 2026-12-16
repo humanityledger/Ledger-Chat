@@ -6942,5 +6942,9 @@
  "Reason (the people affected read it)": "Motivo (lo leen las personas afectadas)",
  "Review mode": "Modo revisión",
  "Call with {name}": "Llamada con {name}",
- "Back to the call": "Volver"
+ "Back to the call": "Volver",
+ "Edit contact": "Editar contacto",
+ "Name you see": "Nombre que ves tú",
+ "Only you see this name. {name} is not told that you changed it. It is kept on this device and synced, encrypted, to your other devices.": "Solo tú ves este nombre. {name} no sabe que lo has cambiado. Se guarda en este dispositivo y se sincroniza, cifrado, con tus otros dispositivos.",
+ "{name} is verified, so Ledger Chat shows the name on their document. The name you save here is not shown.": "La cuenta de {name} está verificada, así que Ledger Chat muestra el nombre de su documento. El nombre que guardes aquí no se muestra."
 }

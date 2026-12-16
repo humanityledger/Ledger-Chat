@@ -6942,5 +6942,9 @@
  "Reason (the people affected read it)": "Причина (её прочитают затронутые люди)",
  "Review mode": "Режим проверки",
  "Call with {name}": "Звонок с {name}",
- "Back to the call": "Вернуться"
+ "Back to the call": "Вернуться",
+ "Edit contact": "Изменить контакт",
+ "Name you see": "Имя, которое видите вы",
+ "Only you see this name. {name} is not told that you changed it. It is kept on this device and synced, encrypted, to your other devices.": "Это имя видите только вы. {name} не узнает, что вы его изменили. Оно хранится на этом устройстве и синхронизируется в зашифрованном виде с другими вашими устройствами.",
+ "{name} is verified, so Ledger Chat shows the name on their document. The name you save here is not shown.": "{name} — проверенный пользователь, поэтому Ledger Chat показывает имя из документа. Имя, которое вы сохраните здесь, не отображается."
 }
