@@ -56,6 +56,7 @@ const groups = [
   { key: 'a3f9c2e1b7d84f60a3f9c2e1b7d84f60a3f9c2e1b7d84f60a3f9c2e1b7d84f60', kind: 'message', reporters: 1, reasons: { harassment: 1 }, reportedAddress: W('b'), communityId: null, evidence: [`You will regret this ${LONG}`], status: 'PENDING', childSafety: false, first: iso(90), last: iso(90) },
 ];
 const communities = [
+  { id: 'cm_raid1', name: 'free xxx 🔞 ' + LONG, description: 'Created by a new account during a wave', isPrivate: false, ownerAddress: W('f'), createdAt: iso(3), communityMls: true, moderationStatus: 'PENDING_REVIEW', moderationReason: 'The name or description needs a look before it appears in Discover.', moderatedAt: iso(3), members: 1, openReports: 2 },
   { id: 'cm_hola', name: 'hola', description: `Public group ${LONG}`, isPrivate: false, ownerAddress: W('c'), createdAt: iso(5000), communityMls: true, moderationStatus: 'ACTIVE', moderationReason: null, moderatedAt: null, members: 37, openReports: 4 },
   { id: 'cm_books', name: 'Lectores de Vallecas', description: 'Books', isPrivate: true, ownerAddress: W('d'), createdAt: iso(9000), communityMls: true, moderationStatus: 'FROZEN', moderationReason: 'Spam links in every channel', moderatedAt: iso(60), members: 6, openReports: 0 },
 ];
@@ -85,6 +86,7 @@ async function mock(page) {
     if (p === '/api/operator/tickets') return json(route, { tickets: tickets.map((t) => ({ ...t, wallet: W('a') })) });
     if (p.startsWith('/api/operator/tickets/')) return json(route, { ticket: thread });
     if (p === '/api/operator/actions') return json(route, { actions });
+    if (p === '/api/operator/switches') return json(route, { reviewAll: false, surgeActive: true, surgeUntil: new Date(now + 45 * 60_000).toISOString() });
     if (p === '/api/auth/link') return json(route, devices);
     return json(route, {}, 200);
   });

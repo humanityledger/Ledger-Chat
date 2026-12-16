@@ -68,7 +68,7 @@ describe('120: the settings of a community', () => {
     expect(manage).toMatch(/if \(!isAdmin \|\| view !== 'rows'\) return;\s+let live = true;\s+f\(`\$\{base\}\/members`/);
     expect(manage).toContain("t('{count} requests to join · Review in Members', { count: pending })");
     // The member list answers requests only to the owner and admins.
-    expect(membersRoute).toMatch(/const manager = String\(community\?\.ownerAddress \|\| ''\)\.toLowerCase\(\) === caller \|\| mine\.role === 'ADMIN';/);
+    expect(membersRoute).toMatch(/const manager = String\(community\?\.ownerAddress \|\| ''\)\.toLowerCase\(\) === caller \|\| mine\?\.role === 'ADMIN';/);
   });
   it('shows slow mode on the Moderation row in the words of its own screen, and nothing when it is off', () => {
     expect(manage).toMatch(/const o = SLOW_MODE_OPTIONS\.find\(\(\[x\]\) => x === s\);\s+if \(s > 0 && o\) v = t\(o\[1\]\);/);

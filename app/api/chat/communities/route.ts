@@ -1,4 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { cleanCommunityText, channelPrice, channelCurrency, channelPosition, MAX_CHANNELS, maySeeJoinCode } from '@/lib/communities/sanitize';
+import { creationLimit } from '@/lib/moderation/raid';
+import { creationCounts, decideFor, checkSurge } from '@/lib/moderation/raidStore';
+import { logAction } from '@/lib/moderation/store';
 import { refuseIfSuspended, refuseIfCommunityLocked } from '@/lib/moderation/gates';
 import { isPersistableXmtpGroupId } from '@/lib/xmtp/groupId';
 import { prisma } from '@/lib/prisma';
@@ -18,7 +22,8 @@ function generateJoinCode() {
 
 const MAX_NAME = 60;
 const MAX_DESCRIPTION = 280;
-const clean = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+// Control, bidi-override and invisible characters out (audit C-07): a name reads as what it is.
+const clean = (v: unknown, max: number) => cleanCommunityText(v, max);
 
 export async function GET(req: NextRequest) {
   try {
@@ -42,13 +47,19 @@ export async function GET(req: NextRequest) {
           take: 50,
         });
 
-        dbCommunities = publicCommunities.map((c: any) => ({
-          ...c,
-          membersCount: c._count?.members || 1,
-          channelsCount: c._count?.channels || 1,
-          isMember: false,
-          postsReadOnly: legacyPostsClosed(c),
-        }));
+        // Strangers get what Discover shows, nothing more (audit C-01, C-02): no encrypted group ids,
+        // no moderation notes, no inline picture (it was sent in every listing).
+        dbCommunities = publicCommunities.map((c: any) => {
+          const { avatarUrl: _a, moderationReason: _r, moderatedAt: _m, channels, ...rest } = c;
+          return {
+            ...rest,
+            channels: (channels || []).map(({ xmtpGroupId: _g, ...ch }: any) => ch),
+            membersCount: c._count?.members || 1,
+            channelsCount: c._count?.channels || 1,
+            isMember: false,
+            postsReadOnly: legacyPostsClosed(c),
+          };
+        });
       } else {
         const memberships = await (prisma as any).communityMember.findMany({
           where: { walletAddress: caller.toLowerCase() },
@@ -75,12 +86,18 @@ export async function GET(req: NextRequest) {
         }).catch(() => []);
 
         dbCommunities = [
-          ...memberships.map((m: any) => ({
-            ...m.community,
-            membersCount: m.community._count?.members || 1,
-            myRole: m.role,
-            postsReadOnly: legacyPostsClosed(m.community),
-          })),
+          ...memberships.map((m: any) => {
+            // The invite code only for whoever may invite (audit C-03): addUsers defaults to off.
+            const role = String(m.community.ownerAddress || '').toLowerCase() === caller.toLowerCase() ? 'OWNER' : m.role;
+            const { joinCode, ...community } = m.community;
+            return {
+              ...community,
+              ...(maySeeJoinCode(role, m.community.permissions?.addUsers) ? { joinCode } : {}),
+              membersCount: m.community._count?.members || 1,
+              myRole: m.role,
+              postsReadOnly: legacyPostsClosed(m.community),
+            };
+          }),
           ...ownedWithoutMembership.map((c: any) => ({
             ...c,
             membersCount: c._count?.members || 1,
@@ -150,6 +167,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Waves of abusive public communities (lib/moderation/raid.ts): a daily limit per person, and a public
+    // community that gives reason for doubt (review switch, surge, new account, words) is created but
+    // waits for review, out of Discover. Private communities are never in Discover.
+    const wantsPublic = body?.isPrivate === false;
+    const limit = creationLimit(await creationCounts(caller), wantsPublic);
+    if (limit) return NextResponse.json(limit, { status: 429 });
+    const face = wantsPublic ? await decideFor(caller, { name, description }) : null;
+    const review = face?.status === 'PENDING_REVIEW'
+      ? { moderationStatus: 'PENDING_REVIEW', moderationReason: face.reasonText, moderatedAt: new Date() }
+      : {};
+
     // Re-creating a legacy community on MLS: only its owner or an admin, once. The old community
     // keeps its posts (read-only) and points to the new one; members choose whether to follow.
     const recreateOf = typeof body?.recreateOf === 'string' && body.recreateOf.length <= 64 ? body.recreateOf : null;
@@ -201,8 +229,13 @@ export async function POST(req: NextRequest) {
                   },
                 }),
             permissions: { create: {} },
+            ...review,
           },
         });
+        if (face?.status === 'PENDING_REVIEW') {
+          void logAction('system:auto', 'community_auto_review', 'community', community.id, face.reasons.join(', ')).catch(() => undefined);
+        }
+        if (wantsPublic) void checkSurge();
         if (recreateOf) {
           // Only set when still empty, so two taps cannot point the old community at two new ones.
           const linked = await (prisma as any).community
@@ -245,7 +278,8 @@ export async function PATCH(req: NextRequest) {
     if (auth.errorResponse) return auth.errorResponse;
     const caller = auth.walletAddress;
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Invalid body' }, { status: 400 });
     const { communityId, action, isPrivate } = body;
     // Frozen or removed by Ledger Chat: nothing changes until the operator lifts it.
     const locked = typeof communityId === 'string' ? await refuseIfCommunityLocked(communityId) : null;
@@ -346,14 +380,19 @@ export async function PATCH(req: NextRequest) {
       }
 
       if (action === 'UPDATE_INFO') {
-        const { name, description, avatarUrl } = body;
-        const updated = await (prisma as any).community.update({
-          where: { id: communityId },
-          data: {
-            ...(clean(name, MAX_NAME) ? { name: clean(name, MAX_NAME) } : {}),
-            ...(description !== undefined ? { description: clean(description, MAX_DESCRIPTION) } : {}),
-          },
-        });
+        const { name, description } = body;
+        const data: Record<string, any> = {
+          ...(clean(name, MAX_NAME) ? { name: clean(name, MAX_NAME) } : {}),
+          ...(description !== undefined ? { description: clean(description, MAX_DESCRIPTION) } : {}),
+        };
+        // A renamed public community passes the same review as a new one (audit C-04: this action
+        // used to skip it, so a raid could rename a reviewed community into anything).
+        const current = await (prisma as any).community.findUnique({ where: { id: communityId }, select: { name: true, description: true, isPrivate: true, ownerAddress: true, moderationStatus: true } });
+        if (current && current.isPrivate === false && current.moderationStatus === 'ACTIVE' && (data.name !== undefined || data.description !== undefined)) {
+          const face = await decideFor(current.ownerAddress, { name: data.name ?? current.name, description: data.description ?? current.description });
+          if (face.status === 'PENDING_REVIEW') Object.assign(data, { moderationStatus: 'PENDING_REVIEW', moderationReason: face.reasonText, moderatedAt: new Date() });
+        }
+        const updated = await (prisma as any).community.update({ where: { id: communityId }, data });
         return NextResponse.json({ ok: true, community: updated });
       }
 
@@ -372,15 +411,22 @@ export async function PATCH(req: NextRequest) {
             { status: 400 },
           );
         }
+        // Audit C-13: a name, a price and a currency that the database can hold, and a ceiling.
+        const channelName = clean(name, 40);
+        const p = channelPrice(price);
+        const cur = channelCurrency(currency);
+        if (!channelName) return NextResponse.json({ error: 'Name required' }, { status: 400 });
+        if (!p.ok || !cur.ok) return NextResponse.json({ error: 'Invalid price or currency' }, { status: 400 });
         const count = await (prisma as any).communityChannel.count({ where: { communityId } });
+        if (count >= MAX_CHANNELS) return NextResponse.json({ error: `A community has at most ${MAX_CHANNELS} channels.`, code: 'CHANNEL_LIMIT' }, { status: 409 });
         const channel = await (prisma as any).communityChannel.create({
           data: {
             communityId,
-            name: clean(name, 40),
+            name: channelName,
             description: description ? clean(description, MAX_DESCRIPTION) : '',
             isPaid: Boolean(isPaid),
-            price: price ? parseFloat(price) : null,
-            currency: currency || null,
+            price: p.value,
+            currency: cur.value,
             position: count,
             ...(mls ? { xmtpGroupId } : {}),
           }
@@ -393,15 +439,22 @@ export async function PATCH(req: NextRequest) {
         if (!channelId || typeof channelId !== 'string') return NextResponse.json({ error: 'Invalid channelId' }, { status: 400 });
         const existing = await (prisma as any).communityChannel.findFirst({ where: { id: channelId, communityId } });
         if (!existing) return NextResponse.json({ error: 'Channel not found' }, { status: 404 });
+        const p = channelPrice(price);
+        const cur = channelCurrency(currency);
+        const pos = position === undefined ? undefined : channelPosition(position);
+        if ((price !== undefined && !p.ok) || (currency !== undefined && !cur.ok) || pos === null) {
+          return NextResponse.json({ error: 'Invalid price, currency or position' }, { status: 400 });
+        }
+        if (name !== undefined && !clean(name, 40)) return NextResponse.json({ error: 'Name required' }, { status: 400 });
         const channel = await (prisma as any).communityChannel.update({
           where: { id: channelId },
           data: {
             ...(name !== undefined && { name: clean(name, 40) }),
             ...(description !== undefined && { description: clean(description, MAX_DESCRIPTION) }),
             ...(isPaid !== undefined && { isPaid: Boolean(isPaid) }),
-            ...(price !== undefined && { price: price === null ? null : parseFloat(price) }),
-            ...(currency !== undefined && { currency }),
-            ...(position !== undefined && { position })
+            ...(price !== undefined && p.ok && { price: p.value }),
+            ...(currency !== undefined && cur.ok && { currency: cur.value }),
+            ...(pos !== undefined && { position: pos })
           }
         });
         return NextResponse.json({ ok: true, channel });
@@ -466,9 +519,20 @@ export async function PATCH(req: NextRequest) {
 
       if (action === 'UPDATE_PRIVACY') {
         const { isPrivate } = body;
+        // Going public puts its face in Discover: the same review as a new public community.
+        let review: Record<string, any> = {};
+        if (isPrivate === false) {
+          const current = await (prisma as any).community.findUnique({ where: { id: communityId }, select: { name: true, description: true, isPrivate: true, ownerAddress: true, moderationStatus: true } });
+          if (current?.isPrivate && current.moderationStatus === 'ACTIVE') {
+            const face = await decideFor(current.ownerAddress, { name: current.name, description: current.description });
+            if (face.status === 'PENDING_REVIEW') review = { moderationStatus: 'PENDING_REVIEW', moderationReason: face.reasonText, moderatedAt: new Date() };
+          }
+        }
+        // Going private: a new invite code, so the one Discover showed to everyone stops working (audit C-05).
+        const rotate = isPrivate === true ? { joinCode: generateJoinCode() + generateJoinCode() } : {};
         const updated = await (prisma as any).community.update({
           where: { id: communityId },
-          data: { isPrivate: Boolean(isPrivate) }
+          data: { isPrivate: Boolean(isPrivate), ...review, ...rotate }
         });
         return NextResponse.json({ ok: true, community: updated });
       }

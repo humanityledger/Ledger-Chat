@@ -16,6 +16,13 @@ export function ModerationBanner({ community, isAdmin = false }: {
   const t = useT();
   const status = normalizeCommunityStatus(community?.moderationStatus);
   if (!community || status === 'ACTIVE') return null;
+  if (status === 'PENDING_REVIEW') {
+    return isAdmin ? (
+      <div data-testid="moderation-banner" data-status="PENDING_REVIEW">
+        <LdNote>{t('Ledger Chat is reviewing this community before it appears in Discover. Members can already use it, and people you invite can join.')}{community.moderationReason ? ` ${t(community.moderationReason)}` : ''}</LdNote>
+      </div>
+    ) : null;
+  }
   if (status === 'HIDDEN') {
     return isAdmin ? (
       <div data-testid="moderation-banner" data-status="HIDDEN">
