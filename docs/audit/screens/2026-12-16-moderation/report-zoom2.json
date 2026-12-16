@@ -37,7 +37,19 @@
     "zoom": 2,
     "dark": false,
     "file": "operator-communities-320-zoom2.png",
-    "problems": []
+    "problems": [
+      "squeezed text 134 px: \"free xxx 🔞 Supercalifragilist\""
+    ]
+  },
+  {
+    "screen": "operator-ask-sheet",
+    "viewport": "320",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-ask-sheet-320-zoom2.png",
+    "problems": [
+      "squeezed text 134 px: \"free xxx 🔞 Supercalifragilist\""
+    ]
   },
   {
     "screen": "operator-suspensions",
@@ -61,7 +73,10 @@
     "zoom": 2,
     "dark": false,
     "file": "settings-linked-devices-320-zoom2.png",
-    "problems": []
+    "problems": [
+      "squeezed text 92 px: \"Export or restore this device'\"",
+      "squeezed text 71 px: \"They stay on your other device\""
+    ]
   },
   {
     "screen": "settings-tip-token",
@@ -69,7 +84,12 @@
     "zoom": 2,
     "dark": false,
     "file": "settings-tip-token-320-zoom2.png",
-    "problems": []
+    "problems": [
+      "squeezed text 72 px: \"ETH, USDC or USDT on Ethereum \"",
+      "squeezed text 66 px: \"A closed beta for invited peop\"",
+      "squeezed text 12 px: \"A local alias. Payments use yo\"",
+      "squeezed text 62 px: \"Show Payment, Tip and private \""
+    ]
   },
   {
     "screen": "support-list",
@@ -109,6 +129,14 @@
     "zoom": 2,
     "dark": false,
     "file": "operator-communities-390-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-ask-sheet",
+    "viewport": "390",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-ask-sheet-390-zoom2.png",
     "problems": []
   },
   {
@@ -184,6 +212,14 @@
     "problems": []
   },
   {
+    "screen": "operator-ask-sheet",
+    "viewport": "412",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-ask-sheet-412-zoom2.png",
+    "problems": []
+  },
+  {
     "screen": "operator-suspensions",
     "viewport": "412",
     "zoom": 2,
@@ -253,6 +289,14 @@
     "zoom": 2,
     "dark": false,
     "file": "operator-communities-768-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-ask-sheet",
+    "viewport": "768",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-ask-sheet-768-zoom2.png",
     "problems": []
   },
   {
@@ -328,6 +372,14 @@
     "problems": []
   },
   {
+    "screen": "operator-ask-sheet",
+    "viewport": "1280",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-ask-sheet-1280-zoom2.png",
+    "problems": []
+  },
+  {
     "screen": "operator-suspensions",
     "viewport": "1280",
     "zoom": 2,
@@ -400,6 +452,14 @@
     "problems": []
   },
   {
+    "screen": "operator-ask-sheet",
+    "viewport": "1366x600",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-ask-sheet-1366x600-zoom2.png",
+    "problems": []
+  },
+  {
     "screen": "operator-suspensions",
     "viewport": "1366x600",
     "zoom": 2,
@@ -469,6 +529,14 @@
     "zoom": 2,
     "dark": false,
     "file": "operator-communities-1920-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-ask-sheet",
+    "viewport": "1920",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-ask-sheet-1920-zoom2.png",
     "problems": []
   },
   {

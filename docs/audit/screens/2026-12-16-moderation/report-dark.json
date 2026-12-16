@@ -40,6 +40,14 @@
     "problems": []
   },
   {
+    "screen": "operator-ask-sheet",
+    "viewport": "320",
+    "zoom": 1,
+    "dark": true,
+    "file": "operator-ask-sheet-320-dark.png",
+    "problems": []
+  },
+  {
     "screen": "operator-suspensions",
     "viewport": "320",
     "zoom": 1,
@@ -61,7 +69,16 @@
     "zoom": 1,
     "dark": true,
     "file": "settings-linked-devices-320-dark.png",
-    "problems": []
+    "problems": [
+      "squeezed text 128 px: \"This phoneHolds your account ·\"",
+      "squeezed text 115 px: \"ASUS ROG laptop 1 · Chrome on \"",
+      "squeezed text 115 px: \"ASUS ROG laptop 2 · Chrome on \"",
+      "squeezed text 115 px: \"ASUS ROG laptop 3 · Chrome on \"",
+      "squeezed text 115 px: \"ASUS ROG laptop 4 · Chrome on \"",
+      "squeezed text 115 px: \"ASUS ROG laptop 5 · Chrome on \"",
+      "squeezed text 123 px: \"Earlier messagesThey stay on y\"",
+      "squeezed text 123 px: \"They stay on your other device\""
+    ]
   },
   {
     "screen": "settings-tip-token",
@@ -69,7 +86,9 @@
     "zoom": 1,
     "dark": true,
     "file": "settings-tip-token-320-dark.png",
-    "problems": []
+    "problems": [
+      "squeezed text 100 px: \"A local alias. Payments use yo\""
+    ]
   },
   {
     "screen": "support-list",
@@ -109,6 +128,14 @@
     "zoom": 1,
     "dark": true,
     "file": "operator-communities-390-dark.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-ask-sheet",
+    "viewport": "390",
+    "zoom": 1,
+    "dark": true,
+    "file": "operator-ask-sheet-390-dark.png",
     "problems": []
   },
   {
@@ -184,6 +211,14 @@
     "problems": []
   },
   {
+    "screen": "operator-ask-sheet",
+    "viewport": "412",
+    "zoom": 1,
+    "dark": true,
+    "file": "operator-ask-sheet-412-dark.png",
+    "problems": []
+  },
+  {
     "screen": "operator-suspensions",
     "viewport": "412",
     "zoom": 1,
@@ -253,6 +288,14 @@
     "zoom": 1,
     "dark": true,
     "file": "operator-communities-768-dark.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-ask-sheet",
+    "viewport": "768",
+    "zoom": 1,
+    "dark": true,
+    "file": "operator-ask-sheet-768-dark.png",
     "problems": []
   },
   {
@@ -328,6 +371,14 @@
     "problems": []
   },
   {
+    "screen": "operator-ask-sheet",
+    "viewport": "1280",
+    "zoom": 1,
+    "dark": true,
+    "file": "operator-ask-sheet-1280-dark.png",
+    "problems": []
+  },
+  {
     "screen": "operator-suspensions",
     "viewport": "1280",
     "zoom": 1,
@@ -400,6 +451,14 @@
     "problems": []
   },
   {
+    "screen": "operator-ask-sheet",
+    "viewport": "1366x600",
+    "zoom": 1,
+    "dark": true,
+    "file": "operator-ask-sheet-1366x600-dark.png",
+    "problems": []
+  },
+  {
     "screen": "operator-suspensions",
     "viewport": "1366x600",
     "zoom": 1,
@@ -469,6 +528,14 @@
     "zoom": 1,
     "dark": true,
     "file": "operator-communities-1920-dark.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-ask-sheet",
+    "viewport": "1920",
+    "zoom": 1,
+    "dark": true,
+    "file": "operator-ask-sheet-1920-dark.png",
     "problems": []
   },
   {

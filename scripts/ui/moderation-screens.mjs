@@ -113,7 +113,11 @@ async function checks(page) {
     // Text squeezed into a narrow column, one word per line (the first redesign's review-mode box at 390 px).
     for (const el of document.querySelectorAll('p, span, h1, h2, h3')) {
       const r = el.getBoundingClientRect();
-      if (r.width && r.width < 140 && (el.textContent || '').trim().length > 40 && !el.closest('[role="tablist"], [role="radiogroup"]')) problems.push(`squeezed text ${Math.round(r.width)} px: "${(el.textContent || '').trim().slice(0, 30)}"`);
+      const cs = getComputedStyle(el);
+      if (cs.textOverflow === 'ellipsis' || cs.whiteSpace === 'nowrap') continue; // cut on one line on purpose
+      const lines = r.height / (parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.3 || 20);
+      // Many lines in a narrow column: what one word per line looks like.
+      if (r.width && r.width < 140 && lines > 6 && (el.textContent || '').trim().length > 40 && !el.closest('[role="tablist"], [role="radiogroup"]')) problems.push(`squeezed text ${Math.round(r.width)} px: "${(el.textContent || '').trim().slice(0, 30)}"`);
     }
     for (const el of document.querySelectorAll('button, a.ld-btn')) {
       const r = el.getBoundingClientRect();
