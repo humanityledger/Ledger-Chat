@@ -24,25 +24,27 @@ screen('ComunidadCrear.dc.html', 'Crear una comunidad', header('Nueva comunidad'
     {radios([('Privada', 'No aparece en ninguna lista. Solo entra quien tenga tu enlace de invitación', True), ('Pública', 'Aparece en Descubrir. Cualquiera con el enlace puede unirse y leer las publicaciones nuevas', False)], '¿Quién puede unirse?')}
     <div class="note">{svg(P['users'], '#475061', 16, '2')}<span>Para aprobar a cada persona antes de que entre, actívalo después de crearla en Gestionar › Moderación y modo lento.</span></div>''', bar('Continuar', 'Paso 2: el primer canal y un mensaje de bienvenida.'))
 
-# 32 Ajustes de la comunidad
-screen('ComunidadAjustes.dc.html', 'Ajustes de la comunidad', header('Ajustes de la comunidad', 'Builders Madrid · eres administradora'), f'''
-    {card(row('edit', 'Nombre, imagen y descripción') + row('users', 'Miembros y roles', '1.284 · 3 en administración', href='ComunidadMiembros.dc.html') + row('user', 'Solicitudes de entrada', '5 pendientes', href='ComunidadSolicitudes.dc.html') + row('flag', 'Moderación', '2 denuncias abiertas', href='ComunidadModeracion.dc.html'))}
-    {sec('Permisos de los miembros')}
-    {card(toggle_row('Crear canales', None, False) + toggle_row('Invitar a otras personas', None, True) + toggle_row('Enviar archivos', 'Hasta [TAMAÑO MÁXIMO]', True) + row('timer', 'Modo lento', '1 mensaje cada 30 s en General'))}
-    {card(row('link', 'Enlace de invitación', 'Caduca el 20 dic · 12 usos'))}''')
+# 32 Ajustes de la comunidad (ola 43: lo que hace Gestionar; lo demás, [FUNCIÓN PROPUESTA])
+screen('ComunidadAjustes.dc.html', 'Ajustes de la comunidad', header('Gestionar', 'Builders Madrid · Tu rol: Administrador'), f'''
+    {card(row('flag', 'Publicaciones fijadas') + row('users', 'Miembros', None, right='<span class="t2" style="flex: 0 1 auto; max-width: 45%; text-align: right">1.284 · 3 en administración</span>' + CHEV, href='ComunidadMiembros.dc.html') + row('link', 'Invitar'))}
+    {sec('Administración')}
+    {card(row('edit', 'Nombre y descripción') + row('chat', 'Canales', None, right='<span class="t2" style="flex: none">4</span>' + CHEV) + row('shield', 'Permisos') + row('timer', 'Moderación y modo lento', None, right='<span class="t2" style="flex: none">30 segundos</span>' + CHEV) + row('lock', 'Privacidad y descubrimiento', None, right='<span class="t2" style="flex: none">Privada</span>' + CHEV) + row('code', 'Estadísticas'))}
+    {card(row('trash', 'Borrar esta comunidad'))}
+    {note('users', '[FUNCIÓN PROPUESTA] Imagen, denuncias abiertas (123), tamaño máximo de archivos y caducidad del enlace: hoy no existen.')}''')
 
 # 33 Miembros y roles
 def member(ini, name, role, you=False):
     r = f'<span class="t3" style="flex: none">{role}</span>' if role else ''
     return row(av(ini), name + (' · tú' if you else ''), None, right=r + CHEV)
 
-screen('ComunidadMiembros.dc.html', 'Miembros y roles', header('Miembros', 'Builders Madrid · 1.284'), f'''
+screen('ComunidadMiembros.dc.html', 'Miembros y roles', header('Miembros', 'Builders Madrid'), f'''
     {searchbox('q', 'Buscar miembros', white=True)}
     {sec('Administración · 3')}
-    {card(member('LR', 'Lucía Romero', 'Propietaria', True) + member('HG', 'Hugo Gil', 'Administrador') + member('LN', 'Lena Novak', 'Moderadora'))}
-    {sec('Miembros')}
-    {card(member('SR', 'Sara Ruiz', '') + member('PB', 'Pablo Blanco', '') + member('NU', 'Nuria Úbeda', 'Silenciada 24 h') + row(None, 'Ver los 1.278 restantes'))}
-    {note('shield', 'Los roles deciden quién modera. Nadie, tampoco la administración, puede leer los chats privados de los miembros.')}''')
+    {card(member('LR', 'Tú', 'Propietario') + member('HG', 'Hugo Gil', 'Administrador') + member('LN', 'Lena Novak', 'Moderador'))}
+    {sec('Miembros · 3')}
+    {card(member('SR', 'Sara Ruiz', 'Miembro') + member('PB', 'Pablo Blanco', 'Miembro') + member('NU', 'Nuria Úbeda', 'Miembro'))}
+    {note('shield', 'Los roles deciden quién modera. Ningún rol, tampoco el de propietario, puede leer los chats privados de los miembros.')}
+    {note('users', '[FUNCIÓN PROPUESTA] Silenciar a un miembro durante 24 h: hoy no existe.')}''')
 
 # 34 Solicitudes de entrada
 def req(ini, name, who):

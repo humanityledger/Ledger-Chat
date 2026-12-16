@@ -286,6 +286,9 @@ const COMMUNITY_VIEWS = [
   ['harness-community-create-channels', '/chat?e2e=communities&view=create-channels'],
   ['harness-community-channels', '/chat?e2e=communities&view=channels'],
   ['harness-community-request-sent', '/chat?e2e=communities&view=request-sent'],
+  ['harness-community-manage', '/chat?e2e=communities&view=manage'],
+  ['harness-community-members', '/chat?e2e=communities&view=members'],
+  ['harness-community-member', '/chat?e2e=communities&view=member'],
 ];
 for (const scheme of ['light', 'dark']) {
   for (const [vpName, viewport] of HARNESS_VIEWPORTS) {

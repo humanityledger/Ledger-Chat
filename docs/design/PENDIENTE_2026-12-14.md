@@ -15,6 +15,7 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 16-dic, ola 43 (gestionar una comunidad, ola 43 del plan):** integradas 120, 121, 128 y 143. 143 queda de solo lectura: los roles son fijos y sus interruptores serían una función nueva. Recuento: 146 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` 9981867.
 **Actualización 16-dic, ola 42 (llamadas, olas 46 y 48 del plan):** integradas 162, 165 y 176. 163 y 172 pasan a «Función nueva» (ficha propuesta) y 164 a «Falta una parte»; 168 se queda en «Solo diseño», sin integrar. Recuento: 142 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` 4207f22.
 **Actualización 16-dic, ola 41 (crear una comunidad, ola 42 del plan):** integradas 119, 130, 131 y 134. Los tableros de comunidades dicen «canal» en lugar de «tema», como la app. Recuento: 114 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`.
 **Actualización 16-dic, ola 39 (artículos e historias en escritorio, ola 40 del plan):** integradas 094, 095 y 157. Recuento: 113 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`.
@@ -237,15 +238,15 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | N.º | Pantalla | Qué es | Qué falta exactamente |
 |---|---|---|---|
 | 119 | Crear una comunidad | **Integrado** (ola 41) | `CreateCommunitySheet`, paso 1 de 2: nombre, descripción y quién puede unirse. Fuera: la imagen (la creación no la guarda) y «Con aprobación» al crear (es el ajuste `requireApproval` de Gestionar; la hoja lo dice). |
-| 120 | Ajustes de la comunidad | Solo diseño | `CommunityManage` y `lib/communities/settings.ts`. Falta el dato [TAMAÑO MÁXIMO] de archivos en comunidades. |
-| 121 | Miembros y roles | Solo diseño | `MemberSheet` + `lib/communities/roles.ts`. |
+| 120 | Ajustes de la comunidad | **Integrado** (ola 43) | `CommunityManage`: filas en grupos («Administración» aparte), tu rol bajo el nombre, personas con rol y solicitudes que esperan en Miembros, modo lento en Moderación. Fuera: la imagen, las denuncias abiertas (123), [TAMAÑO MÁXIMO] de archivos (no existe en el código) y caducidad y usos del enlace de la comunidad. |
+| 121 | Miembros y roles | **Integrado** (ola 43) | Gestionar › Miembros (`CommunityManage`): secciones «Administración» y «Miembros» con su número, búsqueda en el dispositivo y la nota sobre los chats privados. Fuera: silenciar 24 h y la paginación («Ver los N restantes»), que no existen. |
 | 122 | Solicitudes de entrada | Solo diseño | Solicitudes de entrada (`lib/communities/join-requests.ts`). Texto corregido: el miembro nuevo recibe las publicaciones anteriores (`mls-history-backfill.ts`). |
 | 123 | Moderación | Falta una parte | Hay denuncia de mensajes (090); falta la cola de moderación de la comunidad. |
 | 124 | Mensajes de un canal | Solo diseño | `CommunityReader`. El código los llama canales; el diseño, temas: unificar el nombre. |
 | 125 | Comunidad en escritorio | Solo diseño | `LedgerCommunitiesTab` en escritorio. |
 | 126 | Unirse con una invitación | Solo diseño | Invitaciones (`app/join/[code]`, `app/api/chat/communities/join`). |
 | 127 | Publicaciones de un canal | Solo diseño | Publicaciones (`PostBody`, `CommunityReader`). |
-| 128 | Perfil de un miembro | Solo diseño | `MemberSheet`. |
+| 128 | Perfil de un miembro | **Integrado** (ola 43) | `MemberSheet`: título con la comunidad, el rol como fila, «Enviar un mensaje privado» como acción principal con la nota de Solicitudes; Pagar, Añadir y Copiar se quedan. Fuera: @usuario, comunidades en común y silenciar 24 h. |
 | 129 | Estadísticas para la administración | Solo diseño | `CommunityAnalytics` + `lib/communities/analytics.ts`. |
 | 130 | Crear un canal | **Integrado** (ola 41) | Gestionar › Canales (`CommunityManage`): «Nuevo canal», nombre y «Crear el canal»; progreso sin bucle. Fuera: «Para qué es» (ninguna pantalla muestra la descripción) y «Quién escribe» (sin permisos por canal). |
 | 131 | Crear una comunidad: primeros canales | **Integrado** (ola 41) | `CreateCommunitySheet`, paso 2 de 2: #general (el canal que crea el servidor), mensaje de bienvenida y «Crear «nombre»». Fuera: elegir canales sugeridos al crear y «Solo administración» (función propuesta). |
@@ -259,7 +260,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 140 | Encuesta en un canal | Solo diseño | Encuestas (`PostBody`). |
 | 141 | Moderación: denuncias resueltas | Función nueva | No hay historial de denuncias resueltas. |
 | 142 | Invitaciones a comunidades recibidas | Función nueva | No hay bandeja de invitaciones a comunidades recibidas. |
-| 143 | Permisos de un rol | Solo diseño | Roles en `lib/communities/roles.ts` y `settings.ts`. |
+| 143 | Permisos de un rol | **Integrado** (ola 43) | Solo lectura en Gestionar › Miembros: `ROLE_ABILITIES` en `lib/communities/roles.ts`, cada permiso atado a su comprobación del servidor. Fuera: permisos editables por rol y «Guardar» (los roles son fijos; sería función nueva). Corregido: borrar la comunidad era posible para un administrador en `DELETE /api/chat/communities/:id`. |
 | 144 | Canal archivado | Función nueva | No existe archivar un canal. |
 | 145 | Anuncio fijado | Solo diseño | Barra de fijados (`lib/communities/daily.ts`). |
 | 146 | Silenciar una comunidad | Función nueva | No existe silenciar una comunidad entera. |

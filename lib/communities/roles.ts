@@ -39,3 +39,55 @@ export function assignableRoles(actor: CommunityRole | null): CommunityRole[] {
   if (!can(actor, 'promote')) return [];
   return (['ADMIN', 'MODERATOR', 'MEMBER'] as CommunityRole[]).filter((r) => ROLE_RANK[r] < ROLE_RANK[actor!]);
 }
+
+/**
+ * Design 143: what each role can do, in words, for Manage › Members. Roles are fixed: there are no
+ * per-role switches, so this is a reading of the server's own checks, written once
+ * (app/api/chat/communities/route.ts, [id]/route.ts, [id]/members, [id]/invite, [id]/analytics and
+ * lib/communities/settings.ts). `memberSetting` marks what members get only when the community
+ * turns it on in Permissions. test/unit/communities/community-boards-120-121-128-143.test.ts ties
+ * each line to its check.
+ */
+export interface RoleAbility {
+  key: 'postAlways' | 'noSlowMode' | 'pin' | 'remove' | 'admit' | 'roles' | 'settings' | 'info' | 'analytics' | 'delete';
+  label: string;
+  roles: readonly CommunityRole[];
+  memberSetting?: 'pinMessages' | 'changeInfo';
+}
+
+const STAFF: readonly CommunityRole[] = ['OWNER', 'ADMIN', 'MODERATOR'];
+const MANAGERS: readonly CommunityRole[] = ['OWNER', 'ADMIN'];
+
+export const ROLE_ABILITIES: readonly RoleAbility[] = [
+  { key: 'postAlways', label: 'Post and start polls when members cannot', roles: STAFF },
+  { key: 'noSlowMode', label: 'Not held back by slow mode or the spam filter', roles: STAFF },
+  { key: 'pin', label: 'Pin posts for everyone', roles: STAFF, memberSetting: 'pinMessages' },
+  { key: 'remove', label: 'Remove members of a lower role', roles: STAFF },
+  { key: 'admit', label: 'Add members and answer requests to join', roles: MANAGERS },
+  { key: 'roles', label: 'Give roles below their own', roles: MANAGERS },
+  { key: 'settings', label: 'Change permissions, moderation, channels, privacy and the invite link', roles: MANAGERS },
+  { key: 'info', label: 'Change the name and description', roles: MANAGERS, memberSetting: 'changeInfo' },
+  { key: 'analytics', label: 'See analytics', roles: MANAGERS },
+  { key: 'delete', label: 'Delete the community', roles: ['OWNER'] },
+];
+
+/** May this role do it in this community? A member gets a `memberSetting` ability only when it is on. */
+export function roleMay(a: RoleAbility, role: CommunityRole, settings?: { pinMessages?: boolean; changeInfo?: boolean } | null): boolean {
+  if (a.roles.includes(role)) return true;
+  return role === 'MEMBER' && !!a.memberSetting && settings?.[a.memberSetting] === true;
+}
+
+/**
+ * Design 120: how many people hold a role (owner, admins, moderators) in a community answer. The
+ * owner counts once, with or without a member row.
+ */
+export function staffCount(c: { ownerAddress?: string | null; members?: { walletAddress?: string | null; role?: string | null }[] | null } | null | undefined): number {
+  if (!c) return 0;
+  const owner = String(c.ownerAddress || '').toLowerCase();
+  const staff = new Set<string>(owner ? [owner] : []);
+  for (const m of c.members || []) {
+    const a = String(m?.walletAddress || '').toLowerCase();
+    if (a && (m?.role === 'ADMIN' || m?.role === 'MODERATOR')) staff.add(a);
+  }
+  return staff.size;
+}

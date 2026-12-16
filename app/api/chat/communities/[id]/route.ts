@@ -182,11 +182,10 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
     // In-memory DELETE (no-op for seeded communities)
     const mem = getInMemoryCommunityBySlugOrId(communityId);
     if (mem) {
-      const isMemAdmin =
-        mem.ownerAddress?.toLowerCase() === caller ||
-        mem.members.some((m) => m.walletAddress?.toLowerCase() === caller && m.role === 'ADMIN');
-      if (!isMemAdmin)
-        return NextResponse.json({ error: 'Only owner or admin can delete' }, { status: 403 });
+      // Only the owner deletes a community (lib/communities/roles.ts: deleteCommunity), as in
+      // DELETE /api/chat/communities. Admins used to pass here (16 Dec 2026, design 143).
+      if (mem.ownerAddress?.toLowerCase() !== caller)
+        return NextResponse.json({ error: 'Only the owner can delete this community' }, { status: 403 });
       // In-memory communities cannot be permanently deleted (they reseed on restart).
       return NextResponse.json({ ok: true });
     }
@@ -200,12 +199,9 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
 
     if (!community) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
-    const membership = await (prisma as any).communityMember.findFirst({
-      where: { communityId, walletAddress: caller },
-    }).catch(() => null);
-    const isAdmin = community.ownerAddress?.toLowerCase() === caller || membership?.role === 'ADMIN';
-    if (!isAdmin)
-      return NextResponse.json({ error: 'Only owner or admin can delete' }, { status: 403 });
+    // Only the owner: an admin's role does not reach deleting the community for everyone.
+    if (String(community.ownerAddress || '').toLowerCase() !== caller)
+      return NextResponse.json({ error: 'Only the owner can delete this community' }, { status: 403 });
 
     await (prisma as any).community.delete({ where: { id: communityId } });
     return NextResponse.json({ ok: true });
