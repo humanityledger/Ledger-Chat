@@ -38,6 +38,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ModerationBanner } from './ModerationBanner';
 import { isControlContent, isControlMessage as isXmtpControlMessage } from '@/lib/xmtp/message-kind';
 import { toast } from 'sonner';
 import { ArrowDown, AtSign, BarChart3, BookOpen, Copy, CornerUpRight, Forward, Images, MessageCircle, Mic, Paperclip, Pin, Search, SmilePlus, Square, Users, Wallet, X, Settings2 } from 'lucide-react';
@@ -258,6 +259,8 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   const [mlsMember, setMlsMember] = useState<CommunityLike | null>(null);
   // A legacy community: read-only, with the community it was re-created as, if any.
   const [readOnly, setReadOnly] = useState(false);
+  // Ledger Chat's moderation of this community (16 Dec 2026): shown above the posts with the reason.
+  const [moderation, setModeration] = useState<{ id?: string; moderationStatus?: string | null; moderationReason?: string | null } | null>(null);
   const [successorId, setSuccessorId] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   // The community's rules and roles (lib/communities/settings.ts): applied by this app to what it sends
@@ -335,6 +338,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
       setMayPin(mayPinFor(p, rankIn(nextRoleInfo, me)));
       setIsAdmin(isOwnerOrAdmin);
       setReadOnly(c?.postsReadOnly === true);
+      setModeration(c ? { id: c.id, moderationStatus: c.moderationStatus ?? null, moderationReason: c.moderationReason ?? null } : null);
       setSuccessorId(typeof c?.successorId === 'string' && c.successorId ? c.successorId : null);
       setAbout({ description: typeof c?.description === 'string' ? c.description : '', isPrivate: c?.isPrivate !== false });
       const group = mlsGroupOf(c);
@@ -1437,6 +1441,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
         <PollComposer onClose={() => setPollOpen(false)} onSend={(encoded) => { setPollOpen(false); void submit(encoded); }} />
       )}
 
+      {moderation && <div className="shrink-0 px-4 sm:px-6 pt-3"><ModerationBanner community={moderation} isAdmin={isAdmin} /></div>}
       <p className="shrink-0 px-4 sm:px-6 py-3 text-[18px] leading-snug lg-card" style={{ color: INK }} role="note">
         {tr(mlsGroup ? MLS_VISIBILITY_SENTENCE : readOnly ? LEGACY_VISIBILITY_SENTENCE : VISIBILITY_SENTENCE)}
       </p>

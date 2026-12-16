@@ -21,6 +21,8 @@ interface Community {
   myRole?: string;
   /** Legacy community, read-only (lib/communities/legacy.ts). */
   postsReadOnly?: boolean;
+  /** Ledger Chat's moderation (16 Dec 2026): FROZEN and REMOVED are said on the row. */
+  moderationStatus?: string | null;
 }
 
 interface LedgerCommunitiesTabProps {
@@ -83,7 +85,7 @@ function CommunityRow({ c, onOpen, onManage, onLeave, onDelete }: { c: Community
         <span className="flex-1 min-w-0">
           <span className="block ld-body truncate" style={{ fontWeight: 600 }}>{c.name}</span>
           <span className="block ld-meta tabular-nums truncate">
-            {t(members === 1 ? "{count} member" : "{count} members", { count: members.toLocaleString(locale) })} · {c.isPrivate ? t("Private") : t("Public")}{c.myRole === 'ADMIN' ? t(" · You manage it") : c.myRole === 'MODERATOR' ? t(" · You moderate it") : ''}{c.postsReadOnly ? t(" · Read-only") : ''}
+            {t(members === 1 ? "{count} member" : "{count} members", { count: members.toLocaleString(locale) })} · {c.isPrivate ? t("Private") : t("Public")}{c.myRole === 'ADMIN' ? t(" · You manage it") : c.myRole === 'MODERATOR' ? t(" · You moderate it") : ''}{c.postsReadOnly ? t(" · Read-only") : ''}{c.moderationStatus === 'REMOVED' ? t(" · Removed by Ledger Chat") : c.moderationStatus === 'FROZEN' ? t(" · Frozen by Ledger Chat") : ''}
           </span>
           {c.description && (
             <span className="block ld-small truncate">{c.description}</span>

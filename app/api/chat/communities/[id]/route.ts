@@ -86,6 +86,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       // Same answer as a missing community, so ids cannot be probed.
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
     }
+    // Removed by Ledger Chat: only its members still see it (with the reason); to anyone else it is gone.
+    if (community.moderationStatus === 'REMOVED' && !isMember) {
+      return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    }
 
     const postsCount: number = await (prisma as any).communityPost
       .count({ where: { communityId: community.id } })
