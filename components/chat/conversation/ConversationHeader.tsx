@@ -34,6 +34,11 @@ export interface ConversationHeaderProps {
   onVoiceCall: () => void;
   onVideoCall: () => void;
   onToggleMenu: () => void;
+  /**
+   * A group chat (designs 106 and 107): the name opens the group's info, and Verify is not shown,
+   * because the safety number compares two people (lib/chat/verified-contacts.ts).
+   */
+  group?: boolean;
 }
 
 export function ConversationHeader(p: ConversationHeaderProps) {
@@ -44,7 +49,7 @@ export function ConversationHeader(p: ConversationHeaderProps) {
         <button type="button" onClick={p.onBack} className="icon-btn min-[900px]:hidden w-9 h-9 rounded-full hover:bg-[#f2f4f7] flex items-center justify-center text-[#15171c]" aria-label={tr("Back to chats")}>
           <ChevronLeft size={22} strokeWidth={1.9} />
         </button>
-        <button type="button" onClick={p.onOpenContactInfo} className="flex items-center gap-3 min-w-0 rounded-xl px-1.5 py-1 hover:bg-[#f2f4f7] transition-colors text-left" aria-label={tr("Contact info for {getDisplayName}", { getDisplayName: p.displayName })}>
+        <button type="button" onClick={p.onOpenContactInfo} className="flex items-center gap-3 min-w-0 rounded-xl px-1.5 py-1 hover:bg-[#f2f4f7] transition-colors text-left" aria-label={p.group ? tr("Group info for {name}", { name: p.displayName }) : tr("Contact info for {getDisplayName}", { getDisplayName: p.displayName })}>
           <div className="relative shrink-0 flex items-center justify-center leading-none">
             {p.avatar}
           </div>
@@ -67,10 +72,10 @@ export function ConversationHeader(p: ConversationHeaderProps) {
       {/* Voice and video in bordered squares, then Pay; round icons on phones. */}
       <div className="flex items-center gap-0.5 md:gap-2 shrink-0">
         {/* Verify: compare the safety number with this person (lib/chat/verified-contacts.ts). */}
-        <button type="button" onClick={p.onVerify} className="icon-btn h-10 md:h-[42px] px-2.5 md:px-3 rounded-full lg-orb hover:bg-[#f2f4f7] inline-flex items-center gap-1.5 text-[#15171c] text-[13.5px] font-semibold transition-colors" title={tr("Verify encryption")} aria-label={tr("Verify encryption with this person")} data-testid="verify-button">
+        {!p.group && <button type="button" onClick={p.onVerify} className="icon-btn h-10 md:h-[42px] px-2.5 md:px-3 rounded-full lg-orb hover:bg-[#f2f4f7] inline-flex items-center gap-1.5 text-[#15171c] text-[13.5px] font-semibold transition-colors" title={tr("Verify encryption")} aria-label={tr("Verify encryption with this person")} data-testid="verify-button">
           <ShieldCheck size={18} strokeWidth={1.8} className={p.verifiedE2E ? 'text-[#0a7a55]' : ''} />
           <span className="hidden sm:inline">{p.verifiedE2E ? tr("Verified") : tr("Verify")}</span>
-        </button>
+        </button>}
         <button type="button" onClick={p.onVoiceCall} className="icon-btn w-10 h-10 md:w-[42px] md:h-[42px] rounded-full lg-orb hover:bg-[#f2f4f7] flex items-center justify-center text-[#15171c] transition-colors" title={tr("Voice call")} aria-label={tr("Voice call")}>
           <Phone size={19} strokeWidth={1.8} />
         </button>
