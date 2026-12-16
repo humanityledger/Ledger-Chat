@@ -26,6 +26,8 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 
 **14 de diciembre de 2026, ola 26 (historias):** integradas 148, 149, 152 y 153 (95 integradas en el mapa, con la ola 25). 157 (historias en escritorio) no se integró: su «Responder a Sara» es responder a una historia (151, función nueva).
 
+**16 de diciembre de 2026, ola 39 (artículos e historias en escritorio, ola 40 del plan):** integradas 094 (editor de artículos), 095 (lectura de un artículo) y 157 (historias en escritorio): 113 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`. Corregido de paso: el editor decía «cifrado de extremo a extremo» también en un canal de comunidad que todavía publica por nuestro servidor, y cerrar justo después de escribir perdía lo último del borrador.
+
 ### Entrada y cuenta
 
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
@@ -138,8 +140,8 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 091 | Chat con alguien sin verificar | Móvil | `D091.dc.html` | `components/chat/MessageBubble.tsx` | Diseñado |
 | 092 | Cargando mensajes antiguos | Móvil | `D092.dc.html` | `components/terminal/LedgerChatV2.tsx` (primera carga), `components/chat/VirtualizedMessageList.tsx` («N mensajes anteriores») | Integrado |
 | 093 | Atajos de teclado | Escritorio | `Atajos.dc.html` | `components/chat/KeyboardShortcutsModal.tsx` | Integrado |
-| 094 | Artículo: editor | Escritorio | `D094.dc.html` | `components/chat/article/ArticleView.tsx` | Diseñado |
-| 095 | Artículo: lectura | Escritorio | `D095.dc.html` | `components/chat/article/ArticleView.tsx` | Diseñado |
+| 094 | Artículo: editor | Escritorio | `D094.dc.html` | `components/chat/article/ArticleEditor.tsx` (ola 39: el título de la pantalla es su único `h1` y el del artículo en la vista previa, `h2`; nota con candado antes de enviar: «se cifra de extremo a extremo, igual que un mensaje; solo lo leen los miembros del chat o de la comunidad»; en un canal que todavía publica por nuestro servidor dice que no es una conversación privada y la cabecera deja de decir «cifrado de extremo a extremo» (`encrypted`, desde `CommunityReader`); «Guardar borrador» y Cerrar guardan el borrador al momento (antes se perdía lo escrito en los últimos 400 ms); las herramientas de cada bloque y el «+» siempre visibles (antes solo con el ratón encima); «Demasiado largo» y los errores con icono y palabra; botones `ld-btn` e `ld-icon-btn`. Fuera: «Publicar en Noir y contratos» es Enviar (el editor no conoce el nombre del canal); tablero corregido. Harness `/chat?e2e=conversation&sheet=article-editor`; pendiente de captura) | Integrado |
+| 095 | Artículo: lectura | Escritorio | `D095.dc.html` | `components/chat/article/ArticleReader.tsx` + `ArticleView.tsx` (ola 39: un solo `h1` con el título y debajo la línea «8 min de lectura · 1650 palabras»; texto a 17 px dentro de 720 px; Cerrar, Índice y Copiar texto con `ld-icon-btn` y `ld-btn`; pesos hasta 600; «Fórmula con un error» salía en inglés en todos los idiomas y ahora se traduce y la lee el lector de pantalla. Fuera: «Comentar en el tema» y «Compartir en un chat» (el lector no puede; un artículo se reenvía desde su mensaje) y el autor y la comunidad (la tarjeta no los pasa al lector); tablero corregido con [FUNCIÓN PROPUESTA]. Harness `sheet=article`; pendiente de captura) | Integrado |
 | 096 | Enlace con vista previa desactivada | Móvil | `D096.dc.html` | `components/chat/LedgerLinkPreview.tsx` | Diseñado |
 | 097 | Copiar el enlace de un mensaje | Móvil | `D097.dc.html` | `components/chat/LedgerLinkPreview.tsx` | Diseñado |
 | 098 | Información de entrega de un mensaje | Móvil | `D098.dc.html` | `components/terminal/LedgerChatV2.tsx` (detalles del mensaje) | Integrado |
@@ -216,7 +218,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 154 | Historias archivadas | Móvil | `D154.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
 | 155 | Lista de quién puede ver | Móvil | `D155.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Integrado |
 | 156 | Silenciar las historias de alguien | Móvil | `D156.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
-| 157 | Historias en escritorio | Escritorio | `D157.dc.html` | `components/chat/status/StoryViewer.tsx` | Diseñado |
+| 157 | Historias en escritorio | Escritorio | `D157.dc.html` | `components/chat/status/StoryViewer.tsx` (ola 39: desde 1024 px la historia va en un marco de 420 × 760 en el centro de una página oscura, con Anterior y Siguiente visibles de 44 px a los lados (Anterior desactivado en la primera); en el móvil, igual que antes; `h1` para lectores de pantalla; fuera el degradado azul de las historias de texto y el peso 620. «Responder a Sara» del tablero es «Responder en el chat», que abre el chat privado (147): responder a la propia historia es 151, función nueva; tablero corregido. Harness `sheet=story` a 1440 px; pendiente de captura) | Integrado |
 | 158 | Respuestas a tu historia | Móvil | `D158.dc.html` | `components/chat/LedgerUpdatesTab.tsx` + `app/api/chat/stories` | Diseñado |
 
 ### Llamadas

@@ -20,10 +20,14 @@ import { AudioCallStage, IncomingCallScreen, OutgoingCallScreen } from '@/compon
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { HistoryBackupSheet } from '@/components/chat/settings/HistoryBackupSheet';
 import { NodeChoiceSheet } from '@/components/chat/settings/NodeChoiceSheet';
+import ArticleReader from '@/components/chat/article/ArticleReader';
+import ArticleEditor from '@/components/chat/article/ArticleEditor';
+import { StoryViewer } from '@/components/chat/status/StoryViewer';
+import type { Article } from '@/lib/chat/article';
 import { FIXTURE_CHATS } from './chatFixtures';
 import { FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
 
-export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node'] as const;
+export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'article', 'article-editor', 'story'] as const;
 export type HarnessSheet = (typeof HARNESS_SHEETS)[number];
 
 export function isHarnessSheet(v: string | null): v is HarnessSheet {
@@ -68,6 +72,19 @@ function SettingsSheetFrame({ children }: { children: React.ReactNode }) {
   );
 }
 const plain = FIXTURE_MESSAGES.filter(m => !m.content.startsWith('__') && !m.content.startsWith('['));
+
+/** The article of designs 094 and 095, as data (nothing is sent or fetched). */
+const HARNESS_ARTICLE: Article = {
+  v: 1,
+  title: 'Guía de errores frecuentes en Noir',
+  subtitle: '',
+  blocks: [
+    { id: 'p1', type: 'paragraph', text: 'Cuando insertas notas antes de nullificarlas, el circuito comprueba un estado que todavía no existe y la prueba falla sin un mensaje claro.' },
+    { id: 'p2', type: 'paragraph', text: 'La solución es ordenar las operaciones: primero se nullifican las notas que se gastan y después se crean las nuevas.' },
+    { id: 'h1', type: 'heading', level: 2, text: 'Orden de las operaciones' },
+    { id: 'p3', type: 'paragraph', text: 'Escribe primero los nullifiers y después las notas nuevas.' },
+  ],
+};
 
 export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
   switch (sheet) {
@@ -118,6 +135,22 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
           targets={FIXTURE_CHATS.slice(0, 5).map(c => ({ id: c.peerAddress, name: c.displayLabel, subtitle: c.kind === 'dm' ? 'Direct message' : 'Group', verified: c.verified, avatar: <UserAvatar address={c.peerAddress} size={40} /> }))}
           onSend={noop}
           onClose={noop}
+        />
+      );
+    // Designs 094, 095 and 157 (wave 39). The editor opens empty: its draft key is the harness's own.
+    case 'article':
+      return <ArticleReader article={HARNESS_ARTICLE} onClose={noop} />;
+    case 'article-editor':
+      return <ArticleEditor draftKey="e2e-harness" onSend={() => false} onClose={noop} />;
+    case 'story':
+      return (
+        <StoryViewer
+          stories={[{ id: 'e2e-story-1', authorAddress: FIXTURE_PEER.peerAddress, contentUrl: 'Primer día en la obra nueva.', mediaType: 'text', createdAt: Date.now() - 2 * 3_600_000 }]}
+          authorName={FIXTURE_PEER.displayLabel}
+          isMine={false}
+          sendViewReceipts={false}
+          onClose={noop}
+          onReply={noop}
         />
       );
     case 'contact':

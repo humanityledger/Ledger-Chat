@@ -12,7 +12,8 @@
  *   /chat?e2e=chatlist&state=loading   the message client is still opening
  *   /chat?e2e=conversation             a conversation with every message kind
  *   /chat?e2e=conversation&sheet=<n>   with a sheet open over it (ChatSheetsHarness: burn, safety,
- *                                      saved, schedule, search, notes, contact)
+ *                                      saved, schedule, search, notes, contact, …, article,
+ *                                      article-editor, story)
  * scripts/ui/screenshots.mjs captures them at 390×844, 412×915 and 1440×900, light and dark.
  */
 import React, { useMemo, useState } from 'react';

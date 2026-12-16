@@ -187,7 +187,7 @@ for (const scheme of ['light', 'dark']) {
 }
 
 // The sheets over a conversation (components/chat/e2e/ChatSheetsHarness.tsx), phone size, light and dark.
-const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node'];
+const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'article', 'article-editor', 'story'];
 for (const scheme of ['light', 'dark']) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: scheme, reducedMotion: 'reduce' });
   for (const sheet of HARNESS_SHEETS) {
@@ -203,6 +203,28 @@ for (const scheme of ['light', 'dark']) {
       errors.push('goto: ' + String(e.message).slice(0, 160));
     }
     report.push({ page: `harness-sheet-${sheet}`, viewport: `390x844-${scheme}`, finalUrl: page.url(), errors });
+    await page.close();
+  }
+  await ctx.close();
+}
+
+// Designs 094, 095 and 157 are desktop boards: the same three sheets at 1440 × 900, light and dark.
+const DESKTOP_SHEETS = ['article', 'article-editor', 'story'];
+for (const scheme of ['light', 'dark']) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, colorScheme: scheme, reducedMotion: 'reduce' });
+  for (const sheet of DESKTOP_SHEETS) {
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
+    try {
+      await page.goto(`${base}/chat?e2e=conversation&sheet=${sheet}`, { waitUntil: 'networkidle', timeout: 60000 });
+      await page.waitForSelector('[data-harness-ready]', { timeout: 15000 }).catch(() => errors.push('harness not mounted'));
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: path.join(out, `harness-sheet-${sheet}-1440x900-${scheme}.png`) });
+    } catch (e) {
+      errors.push('goto: ' + String(e.message).slice(0, 160));
+    }
+    report.push({ page: `harness-sheet-${sheet}`, viewport: `1440x900-${scheme}`, finalUrl: page.url(), errors });
     await page.close();
   }
   await ctx.close();
