@@ -255,7 +255,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 134 | Solicitud de entrada enviada | **Integrado** (ola 41) | `JoinRequestSentSheet` en lugar del aviso, desde la pestaña Comunidades y desde el enlace de invitación. Fuera: «Te avisaremos aquí» (no hay aviso al aprobar) y «Retirar la solicitud» (no hay ruta). |
 | 135 | Normas de la comunidad | Función nueva | No existen normas de la comunidad. |
 | 137 | Modo lento activo | Solo diseño | Modo lento (`lib/communities/settings.ts`). |
-| 138 | Comunidad antigua en solo lectura | Decisión | Comunidades antiguas en solo lectura existen (`lib/communities/legacy.ts`); falta decidir la fecha de borrado. |
+| 138 | Comunidad antigua en solo lectura | Solo diseño | Decidido (16-12): nada se borra; el tablero sin fecha de borrado. Comunidades antiguas en solo lectura: `lib/communities/legacy.ts`. |
 | 139 | Transferir la propiedad | Función nueva | No existe transferir la propiedad. |
 | 140 | Encuesta en un canal | Solo diseño | Encuestas (`PostBody`). |
 | 141 | Moderación: denuncias resueltas | Función nueva | No hay historial de denuncias resueltas. |
@@ -307,7 +307,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 178 | Unirse a una llamada por enlace | Función nueva | No existe unirse a una llamada por enlace. |
 | 179 | Rechazar con un mensaje | Función nueva | No existe rechazar con un mensaje. |
 | 180 | Ajustes de vídeo | Solo diseño | Elegir cámara y micrófono (`enumerateDevices`). |
-| 181 | Relay lento durante la llamada | Bloqueado | Bloqueado por decisión. |
+| 181 | Relay lento durante la llamada | Solo diseño | Decidido (16-12): sin cifras; «Relay lento» con icono y palabra, como 176. |
 
 ### Contactos y solicitudes
 
@@ -341,7 +341,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 204 | Idioma | Solo diseño | Idioma (es, ru, de, zh). |
 | 205 | Chats y mensajes temporales | Solo diseño | Mensajes temporales. |
 | 206 | Bloqueados | Solo diseño | Bloqueados. |
-| 207 | Privacidad granular | Decisión | Ajustes de privacidad existen; falta decidir y publicar el [PLAZO] de conservación de la IP. |
+| 207 | Privacidad granular | Solo diseño | Decidido (16-12): sin plazo de la IP publicado; el texto dice que aún no está publicado (lo que ya dice la app). |
 | 208 | Notificaciones | **Integrado** (ola 24) | Ajustes › Notificaciones con la estructura del tablero: este dispositivo con icono y palabra y su única acción (`lib/push/pushStatus.ts`), «Qué se ve en el aviso» como grupo de radio sobre `hide_notification_content`, y los interruptores. La página `app/settings/notifications` (ajustes que no se guardaban y una promesa falsa de cifrado) redirige a Ajustes. Corregido de paso: el aviso push enviaba el texto del mensaje a nuestro servidor aunque las vistas previas estuvieran desactivadas (`pushRelayText`). Omitido (no existe): prueba de aviso, hora del último aviso, «solo el nombre», horas de silencio, excepciones (217). `test/unit/settings/notifications-board-208.test.ts`, `test/unit/privacy/push-relay-text.test.ts`. |
 | 209 | Ledger Relay propio | Solo diseño | Relay propio. Texto de la huella marcado como [FUNCIÓN PROPUESTA]: no se ha encontrado comprobación por huella. |
 | 210 | Ajustes en escritorio | Solo diseño | `LedgerSettingsFull` en escritorio. |
