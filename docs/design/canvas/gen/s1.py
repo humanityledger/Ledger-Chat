@@ -45,7 +45,9 @@ M(23, None, HERO('lock', 'Volver a iniciar sesión', 'Por seguridad, la sesión 
   bar_html=bar('Volver a iniciar sesión'))
 
 # ── Dispositivos y sincronización
-M(29, None, HERO('clock', 'El código ha caducado', 'Los códigos para enlazar duran 2 minutos. Pide uno nuevo en el otro dispositivo.', 'warn', True), bar_html=bar('Escanear otro código'))
+# 029 (ola 51): el servidor responde igual a un código caducado, ya usado o inexistente (claimInvite en
+# lib/auth/deviceKeyRelay.ts), así que el título no dice «caducado». Dura 2 minutos (INVITE_TTL_SEC = 120) y sirve una vez.
+M(29, None, HERO('clock', 'Este código ya no sirve', 'Los códigos para enlazar duran dos minutos y sirven una sola vez. Muestra uno nuevo en el otro dispositivo: Ajustes → Dispositivos vinculados → Mostrar el código.', 'warn', True), bar_html=bar('Escanear otro código'))
 M(32, ('Restaurar una copia', 'Se suma a lo que ya tienes'), CP(f'<div style="display: flex; gap: 12px; align-items: center"><div class="ico">{svg(P["archive"])}</div><div><p class="t1">ledger-chat-history-2026-12-13.lcarchive</p><p class="t3">1,4 GB</p></div></div>'),
   FIELD('p', 'Frase de la copia', '', 'La que pusiste al crearla'), N('archive', 'Restaurar nunca borra: añade los chats y mensajes que falten en este dispositivo.'), bar_html=bar('Restaurar'))
 OVER(33, 'Dispositivos', DIALOG('¿Desconectar la tableta Android?', 'Dejará de recibir mensajes nuevos al momento. Lo que ya descargó seguirá en ella hasta que lo borres allí.', 'Cancelar', 'Desconectar'))

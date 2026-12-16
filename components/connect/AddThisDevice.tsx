@@ -15,9 +15,10 @@
  * the invite names the account and the computer confirms. The identity card comes along, sealed.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Fingerprint, HelpCircle, KeyRound, Laptop, RotateCcw, Smartphone, UserRound } from 'lucide-react';
+import { Clock, Fingerprint, HelpCircle, KeyRound, Laptop, RotateCcw, ScanLine, Smartphone, UserRound } from 'lucide-react';
 import { LdCard, LdNote, LdRow } from '@/components/ledger-ds';
 import { useT } from '@/lib/i18n/client';
+import { linkCodeSpent } from '@/lib/link/link-code';
 import { saveLocalIdentity } from '@/lib/personhood/identity-local';
 import type { DeviceKeyPair } from '@/lib/g8/deviceKey';
 import s from './PersonhoodVerify.module.css';
@@ -33,6 +34,8 @@ type Phase =
   | { k: 'sending' }
   | { k: 'waiting'; code: string; until: number }
   | { k: 'opening' }
+  /** Design 029: the code from the other device no longer works (expired, used or unknown). */
+  | { k: 'spent' }
   | { k: 'error'; message: string; resend?: boolean };
 
 const POLL_MS = 2_000;
@@ -53,7 +56,7 @@ const codeStyle: React.CSSProperties = {
   margin: '6px 0 4px',
 };
 
-export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, invite }: {
+export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, invite, onScanAgain }: {
   /** The account this person already has (from /api/personhood/verify), to name the new passkey. */
   expectedWallet?: string | null;
   busy?: boolean;
@@ -63,6 +66,8 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
   onRetry?: () => void;
   /** The code from the computer's screen (lib/g8/deviceKey.ts INVITE_RE), instead of a ZKPassport proof. */
   invite?: string | null;
+  /** The invite no longer works: open the scanner for a new code (design 029). */
+  onScanAgain?: () => void;
 }) {
   const t = useT();
   const [phase, setPhase] = useState<Phase>({ k: 'intro' });
@@ -174,6 +179,9 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
     const body = (await res?.json().catch(() => null)) as { id?: string; wallet?: string; code?: string } | null;
     if (!res?.ok || !body?.id || !body.wallet) {
       const code = body?.code;
+      // Design 029: a spent code gets its own screen, whose way on is a new code (trying again with
+      // the same one can only fail again).
+      if (linkCodeSpent(code, invite)) { setPhase({ k: 'spent' }); return; }
       setPhase({
         k: 'error',
         message: code === 'VERIFY_FIRST' ? t('Your ZKPassport check on this device has expired. Start again from the beginning.')
@@ -299,6 +307,19 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
           {invite ? null : <p className={s.muted}>{t('Signed out on that device? Sign in there again first. Keep this screen open: the request stays open for fifteen minutes.')}</p>}
           <p className={s.muted}>{t('Nothing secret leaves your other device until you confirm there, and Ledger Chat never sees your key.')}</p>
         </>
+      ) : phase.k === 'spent' ? (
+        // Design 029 (16 Dec 2026): what happened, how long a code lasts (LINK_CODE_TTL_SEC, two
+        // minutes, single use: lib/link/link-code.ts), where a new one is, and one action.
+        <div data-testid="link-code-spent" style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+          <span className={s.badge} aria-hidden="true"><Clock size={28} strokeWidth={1.9} /></span>
+          <h2 className={s.cardTitle} role="alert">{t('This code no longer works')}</h2>
+          <p className={s.muted}>{t('Link codes last two minutes and work only once. Show a new one on your other device: Settings → Linked devices → Show the code.')}</p>
+          {onScanAgain ? (
+            <button type="button" className={s.primary} disabled={busy} onClick={onScanAgain}>
+              <ScanLine size={16} strokeWidth={1.9} aria-hidden="true" />{t('Scan another code')}
+            </button>
+          ) : null}
+        </div>
       ) : (
         <>
           <p className={s.error} role="alert">{phase.message}</p>
