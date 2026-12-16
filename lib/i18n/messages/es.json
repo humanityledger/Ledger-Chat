@@ -6861,5 +6861,7 @@
  "lifted": "levantada",
  "{action} {name}?": "¿{action}: {name}?",
  "{count} open reports": "{count} denuncias abiertas",
- "{count} people": "{count} personas"
+ "{count} people": "{count} personas",
+ "Verified people": "Verificados",
+ "Without verification": "Sin verificar"
 }

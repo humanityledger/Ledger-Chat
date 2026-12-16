@@ -194,6 +194,7 @@ import { isPasskeySession, signWithPasskey } from '@/lib/g8/passkeyAccount';
 import { IdentityWelcome } from '@/components/personhood/IdentityWelcome';
 import { EthereumAccessNotice } from '@/components/personhood/EthereumAccessNotice';
 import { GoldTick } from '@/components/personhood/GoldTick';
+import { ContactsList } from '@/components/chat/list/ContactsList';
 import { prefetchVerifiedNames, useVerifiedNamesVersion, verifiedNameOf } from '@/lib/personhood/verified-names';
 
 /** Per-message stream logs cost main-thread time on busy accounts: off unless asked for. */
@@ -9132,36 +9133,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
           {/* ── CONTACTS TAB ── */}
 
+          {/* Design 188: how many, the verified people, then the rest (components/chat/list/ContactsList). */}
           {sidebarTab === 'contacts' && (
-            <div className="flex-1 overflow-y-auto">
-              {localContacts.length === 0 ? (
-                <div className="flex flex-col items-center justify-center h-full p-8 text-center gap-4">
-                  <div className="w-14 h-14 rounded-full lg-tile flex items-center justify-center text-[#5b606b]">
-                    <Users size={24} strokeWidth={1.7} aria-hidden="true" />
-                  </div>
-                  <div>
-                    <p className="text-[16px] font-semibold text-[#15171c] mb-1">{tr("No saved contacts")}</p>
-                    <p className="text-[14px] text-[#5b606b] leading-relaxed max-w-[240px]">{tr("Open a chat and choose Save contact from its menu.")}</p>
-                  </div>
-                </div>
-              ) : localContacts.map((contact) => (
-                <button
-                  key={contact.id}
-                  className="w-full px-4 py-3.5 border-b border-black/[0.04] flex items-center gap-3 hover:bg-[#F9F9F9] transition-colors text-left active:bg-[#F2F2F7]"
-                  onClick={() => { setActiveCommunity(null); setActivePeer(contact.peerAddress); setSidebarTab('chats'); setShowList(false); }}
-                >
-                  <Avatar address={contact.peerAddress} />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[15px] font-semibold text-[#15171c] flex items-center gap-1 min-w-0">
-                      <span className="truncate">{verifiedNameOf(contact.peerAddress) || contact.name}</span>
-                      {typeof verifiedNameOf(contact.peerAddress) === 'string' ? <GoldTick size={15} /> : null}
-                    </p>
-                    <p className="text-[13px] text-[#5b606b] tabular-nums truncate">{shortAddr(contact.peerAddress)}</p>
-                  </div>
-                  <ChevronRight size={16} strokeWidth={1.9} className="text-[#5b606b]" aria-hidden="true" />
-                </button>
-              ))}
-            </div>
+            <ContactsList
+              contacts={localContacts}
+              onOpen={(peer) => { setActiveCommunity(null); setActivePeer(peer); setSidebarTab('chats'); setShowList(false); }}
+            />
           )}
 
         </div>

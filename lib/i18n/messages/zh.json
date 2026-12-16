@@ -6861,5 +6861,7 @@
  "lifted": "已解除",
  "{action} {name}?": "{action}：{name}？",
  "{count} open reports": "{count} 条未处理举报",
- "{count} people": "{count} 人"
+ "{count} people": "{count} 人",
+ "Verified people": "已验证",
+ "Without verification": "未验证"
 }

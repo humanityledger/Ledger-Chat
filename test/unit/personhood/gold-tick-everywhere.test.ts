@@ -31,7 +31,11 @@ describe('gold tick everywhere', () => {
     // Your own name on phones: ChatListMobileBar draws the tick from the value LedgerChatV2 passes.
     expect(chat).toContain("verified={typeof verifiedNameOf(effectiveAddress) === 'string'}");
     expect(code('components/chat/list/ChatListHeader.tsx')).toContain('{p.verified ? <GoldTick size={15} /> : null}');
-    expect(chat).toContain("{typeof verifiedNameOf(contact.peerAddress) === 'string' ? <GoldTick size={15} /> : null}");
+    // The Contacts tab is components/chat/list/ContactsList since design 188 (16 Dec 2026): the verified
+    // part is the people verifiedNameOf names, each with the tick.
+    expect(chat).toMatch(/<ContactsList\s+contacts=\{localContacts\}/);
+    expect(code('components/chat/list/ContactsList.tsx')).toContain('{c.verified ? <GoldTick size={15} /> : null}');
+    expect(code('lib/chat/contacts-list.ts')).toContain("if (typeof v === 'string' && v.trim()) verified.push(");
   });
 
   it('the older green "ZK verified" badges are gone from the people lists', () => {

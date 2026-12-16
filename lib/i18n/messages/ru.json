@@ -6861,5 +6861,7 @@
  "lifted": "снято",
  "{action} {name}?": "{action}: {name}?",
  "{count} open reports": "открытых жалоб: {count}",
- "{count} people": "человек: {count}"
+ "{count} people": "человек: {count}",
+ "Verified people": "Подтверждённые",
+ "Without verification": "Без подтверждения"
 }
