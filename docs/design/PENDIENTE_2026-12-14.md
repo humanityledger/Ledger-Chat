@@ -15,6 +15,7 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 16-dic, ola 42 (llamadas, olas 46 y 48 del plan):** integradas 162, 165 y 176. 163 y 172 pasan a «Función nueva» (ficha propuesta) y 164 a «Falta una parte»; 168 se queda en «Solo diseño», sin integrar. Recuento: 142 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` c0fa455.
 **Actualización 16-dic, ola 41 (crear una comunidad, ola 42 del plan):** integradas 119, 130, 131 y 134. Los tableros de comunidades dicen «canal» en lugar de «tema», como la app. Recuento: 114 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`.
 **Actualización 16-dic, ola 39 (artículos e historias en escritorio, ola 40 del plan):** integradas 094, 095 y 157. Recuento: 113 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`.
 **Actualización 15-dic, ola 38 (medios y notas, ola 39 del plan):** integradas 067 y 075. 086 cambia de clase a «Función nueva»: la cámara es la del sistema (`<input capture>`) y la app no tiene la pantalla del tablero; ficha en `docs/plan/fichas/086-camara-en-la-app.md`. Recuento: 112 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`.
@@ -286,21 +287,21 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 |---|---|---|---|
 | 159 | Diagnóstico de llamada | Bloqueado | Bloqueado por decisión. |
 | 161 | Llamada entrante | Solo diseño | `CallScreens` (entrante). |
-| 162 | Videollamada | Solo diseño | `CallScreens` (vídeo). |
-| 163 | Llamada de grupo | Solo diseño | Salas de llamada de grupo (`app/api/call/room`). |
-| 164 | Llamada que no conecta | Solo diseño | `CallScreens` (no conecta). |
-| 165 | Ajustes de llamadas | Solo diseño | Llamadas solo por relay (`lib/settings/schema.ts`). |
+| 162 | Videollamada | Solo diseño | **Integrado (ola 42)** en la pantalla de llamada de `LedgerChatV2` y `SelfView`. Fuera: Cambiar de cámara y Compartir pantalla en la fila de botones (siguen en la imagen pequeña y en Más; compartir pantalla solo en ordenador). Pendiente de captura: la videollamada no tiene harness. |
+| 163 | Llamada de grupo | Función nueva | No hay llamadas de grupo: `app/api/call/room*` y `/api/call/token` están retiradas (`lib/security/retiredRoutes.ts`, 410) y `GroupCallBubble` dice que no existen. Ficha `docs/plan/fichas/163-llamada-de-grupo.md` (propuesta; va con 172). |
+| 164 | Llamada que no conecta | Falta una parte | Hoy un fallo de conexión es un aviso emergente («The call couldn't connect through this network…») y la llamada se cierra (`connectFailedRef`, `LedgerChatV2`). Falta la pantalla con «Volver a llamar» y «Escribir». El código sabe si se ofreció relay TURN (`ownTurnRef`), no «12 s sin respuesta» ni el nombre del relay. |
+| 165 | Ajustes de llamadas | Solo diseño | **Integrado (ola 42)** en Ajustes › Llamadas. Fuera: «Quién puede llamarte», el nombre del relay, Ahorro de datos y micrófono/sonido como ajustes fijos (solo existen durante la llamada, en Más › Ajustes de llamada). |
 | 166 | Programar una llamada | Solo diseño | `ScheduleMeetingSheet`. |
 | 167 | Llamando | Solo diseño | `CallScreens` (saliente). |
-| 168 | Llamada minimizada | Solo diseño | Minimizar en `LedgerChatV2`. |
+| 168 | Llamada minimizada | Solo diseño | Revisado en la ola 42 y no integrado: la llamada minimizada es la isla y la ventana flotante de `components/activities` (más ricas que la barra del tablero), y el tablero es de una llamada de grupo (163). Falta decidir si la isla debe decir «Llamada con …» y «Volver» en palabras. |
 | 169 | Tarjeta de reunión en el chat | Solo diseño | `MeetingCard`. |
 | 170 | Videollamada en escritorio | Solo diseño | `CallScreens`. |
 | 171 | Compartir pantalla | Solo diseño | Compartir pantalla (`getDisplayMedia`). |
-| 172 | Llamada de grupo en escritorio | Solo diseño | Salas de grupo. |
+| 172 | Llamada de grupo en escritorio | Función nueva | Como 163 (ola 42): no hay llamadas de grupo. Ficha `docs/plan/fichas/163-llamada-de-grupo.md` (propuesta). |
 | 173 | Sala de espera de una reunión | Función nueva | No existe sala de espera. |
 | 174 | Permisos de cámara y micrófono | Solo diseño | Permisos denegados. |
 | 175 | Llamada en espera | Función nueva | No existe llamada en espera. |
-| 176 | Calidad baja | Solo diseño | `CallScreens` (mala conexión), sin cifra de latencia. |
+| 176 | Calidad baja | Solo diseño | **Integrado (ola 42)** en `AudioCallStage`. Fuera: «Hemos bajado la calidad» (en voz el código no la baja), las cifras, «Tu red» y «Ver diagnóstico». |
 | 177 | Llamada terminada: resumen | Solo diseño | Duración en el historial de llamadas. |
 | 178 | Unirse a una llamada por enlace | Función nueva | No existe unirse a una llamada por enlace. |
 | 179 | Rechazar con un mensaje | Función nueva | No existe rechazar con un mensaje. |

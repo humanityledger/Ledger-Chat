@@ -6,6 +6,8 @@
 
 **15 de diciembre de 2026, ola 38 (medios y notas, ola 39 del plan):** integradas 067 (visor de fotos) y 075 (notas privadas): 112 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`. 086 (cámara) pasa a función nueva: la cámara es la del sistema; ficha `docs/plan/fichas/086-camara-en-la-app.md`. Corregidos de paso dos textos que el código no respaldaba: notas privadas decía «nunca se envían a ningún sitio» (llegan cifradas a tus otros dispositivos) y vaciar las notas decía «en este dispositivo» (se vacían en todos los tuyos).
 
+**16 de diciembre de 2026, ola 42 (llamadas, olas 46 y 48 del plan):** integradas 162 (videollamada), 165 (ajustes de llamadas) y 176 (calidad baja): 142 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` c0fa455. 163 (llamada de grupo) es función nueva: ficha `docs/plan/fichas/163-llamada-de-grupo.md`, propuesta. 164 (llamada que no conecta) pasa a «Falta una parte» y 168 (llamada minimizada) se queda en «Diseñado»: ver `PENDIENTE_2026-12-14.md`.
+
 Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se toca su aspecto), **Bloqueado por decisión** (005/006 entrar con wallet, 058 barra inferior: se queda el dock, 104/105 crear grupo desde el chat, 159/181 cifra de latencia).
 
 **16 de diciembre de 2026, ola 40 (grupos, ola 41 del plan):** integradas 106 (detalles del grupo) y 107 (conversación de grupo en escritorio): 112 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`. 108 (añadir personas) resultó ser función nueva: solo su ficha. Corregido de paso: la información de un grupo mostraba su id como «Dirección de la wallet» y ofrecía verificar un número de seguridad que solo existe entre dos personas.
@@ -239,21 +241,21 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 159 | Diagnóstico de llamada | Móvil | `Llamada.dc.html` | `components/chat/call/CallScreens.tsx` + `components/chat/LiveLatency.tsx` | Bloqueado por decisión |
 | 160 | Historial de llamadas | Móvil | `LlamadasHistorial.dc.html` | `components/chat/LedgerChatCallHistory.tsx` | Integrado |
 | 161 | Llamada entrante | Móvil | `LlamadaEntrante.dc.html` | `components/chat/call/CallScreens.tsx` | Integrado |
-| 162 | Videollamada | Móvil | `Videollamada.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
-| 163 | Llamada de grupo | Móvil | `LlamadaGrupo.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
-| 164 | Llamada que no conecta | Móvil | `LlamadaFallida.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
-| 165 | Ajustes de llamadas | Móvil | `LlamadasAjustes.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 162 | Videollamada | Móvil | `Videollamada.dc.html` | `components/terminal/LedgerChatV2.tsx` (pantalla de llamada) + `components/chat/call/CallChrome.tsx` (ola 42: la barra de arriba de la videollamada dice el tiempo, «Llamada cifrada» con candado (DTLS-SRTP) y la conexión con icono y palabra: «Buena calidad», «Calidad baja» o «Reconectando…», no solo las barras del botón; los avisos flotantes sobre el vídeo salen solo mientras esa barra está oculta, para que el estado se diga una vez; la imagen pequeña dice «Tú» (o el nombre, si se intercambian). Fuera: Cambiar de cámara y Compartir pantalla siguen en la imagen pequeña y en Más (compartir pantalla solo existe en un ordenador). La llamada de vídeo no tiene harness: pendiente de captura) | Integrado |
+| 163 | Llamada de grupo | Móvil | `LlamadaGrupo.dc.html` | `components/chat/call/CallScreens.tsx` (función nueva: no hay llamadas de grupo; las rutas de salas están retiradas (410) y `GroupCallBubble` dice que no existen. Ficha `docs/plan/fichas/163-llamada-de-grupo.md`, propuesta) | Diseñado |
+| 164 | Llamada que no conecta | Móvil | `LlamadaFallida.dc.html` | `components/chat/call/CallScreens.tsx` (falta una parte: hoy un fallo de conexión es un aviso emergente y la llamada se cierra (`connectFailedRef` en `LedgerChatV2`); no hay pantalla con «Volver a llamar» y «Escribir», ni el motivo por relay del tablero) | Diseñado |
+| 165 | Ajustes de llamadas | Móvil | `LlamadasAjustes.dc.html` | `components/chat/LedgerSettingsFull.tsx` (ola 42: grupo «Red» con «Pasar siempre por relay», el mismo interruptor `webrtc_ip_masking` de antes, con el pie que dice cuándo hay relay TURN; nota de dónde están, durante la llamada, la supresión de ruido, el ahorro de datos y la salida de sonido; Vibración se queda. Fuera, porque el código no los tiene: «Quién puede llamarte», el nombre del relay y el micrófono y el sonido de este dispositivo como ajustes fijos; tablero corregido. Harness `/chat?e2e=settings&section=calls`) | Integrado |
 | 166 | Programar una llamada | Móvil | `LlamadaProgramar.dc.html` | `components/chat/ScheduleMeetingSheet.tsx` | Diseñado |
 | 167 | Llamando | Móvil | `D167.dc.html` | `components/chat/call/CallScreens.tsx` | Integrado |
-| 168 | Llamada minimizada | Móvil | `D168.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
+| 168 | Llamada minimizada | Móvil | `D168.dc.html` | `components/activities/CallWindow.tsx` + `Island.tsx` (no integrada en la ola 42: la llamada minimizada es la isla y la ventana flotante, más ricas que la barra del tablero, y el tablero dibuja una llamada de grupo, que no existe (163)) | Diseñado |
 | 169 | Tarjeta de reunión en el chat | Móvil | `D169.dc.html` | `components/chat/MeetingCard.tsx` (sin «No podré» ni «Mensaje»: no existen; Unirme en tinta, sin verde) | Integrado |
 | 170 | Videollamada en escritorio | Escritorio | `D170.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
 | 171 | Compartir pantalla | Escritorio | `D171.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
-| 172 | Llamada de grupo en escritorio | Escritorio | `D172.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
+| 172 | Llamada de grupo en escritorio | Escritorio | `D172.dc.html` | `components/chat/call/CallScreens.tsx` (función nueva, como 163: ficha `docs/plan/fichas/163-llamada-de-grupo.md`) | Diseñado |
 | 173 | Sala de espera de una reunión | Escritorio | `D173.dc.html` | `components/chat/MeetingCard.tsx` | Diseñado |
 | 174 | Permisos de cámara y micrófono | Móvil | `D174.dc.html` | `components/chat/PermissionSheet.tsx` | Integrado |
 | 175 | Llamada en espera | Móvil | `D175.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
-| 176 | Calidad baja | Móvil | `D176.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
+| 176 | Calidad baja | Móvil | `D176.dc.html` | `components/chat/call/CallScreens.tsx` (ola 42: con conexión débil, nota `ld-note` con icono y palabra bajo la barra, «Conexión débil: el sonido puede cortarse.», y el estado «Calidad baja» con su icono; sin cifras de retardo ni de pérdida (159 y 181, bloqueadas). Fuera: «Hemos bajado la calidad» (en una llamada de voz el código no la baja), «Tu red» y «Ver diagnóstico»; tablero corregido. Harness `/chat?e2e=conversation&sheet=call-poor`) | Integrado |
 | 177 | Llamada terminada: resumen | Móvil | `D177.dc.html` | `components/chat/call/CallScreens.tsx` | Diseñado |
 | 178 | Unirse a una llamada por enlace | Escritorio | `D178.dc.html` | `components/chat/MeetingCard.tsx` | Diseñado |
 | 179 | Rechazar con un mensaje | Móvil | `D179.dc.html` | `components/chat/call/CallScreens.tsx` | Integrado |

@@ -6703,5 +6703,11 @@
  "Create the channel": "Crear el canal",
  "The admins of {name} decide whether you join.": "La administración de {name} decide si entras.",
  "The admins of this community decide whether you join.": "La administración de esta comunidad decide si entras.",
- "Until then you cannot read its posts. Once an admin approves you, it appears in Your communities.": "Mientras tanto no ves sus publicaciones. Cuando alguien de la administración te apruebe, aparecerá en Tus comunidades."
+ "Until then you cannot read its posts. Once an admin approves you, it appears in Your communities.": "Mientras tanto no ves sus publicaciones. Cuando alguien de la administración te apruebe, aparecerá en Tus comunidades.",
+ "Weak connection: the sound may cut out.": "Conexión débil: el sonido puede cortarse.",
+ "Low quality": "Calidad baja",
+ "Good quality": "Buena calidad",
+ "Always through the relay": "Pasar siempre por relay",
+ "Hides your IP address from the other person; a little more delay": "Oculta tu dirección IP a la otra persona; algo más de retardo",
+ "During a call, More › Call settings has noise suppression, data saver for video and, where the browser allows it, where you hear the call.": "Durante una llamada, en Más › Ajustes de llamada tienes la supresión de ruido, el ahorro de datos para el vídeo y, si el navegador lo permite, dónde oyes la llamada."
 }

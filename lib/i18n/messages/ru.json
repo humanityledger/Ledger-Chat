@@ -6703,5 +6703,11 @@
  "Create the channel": "Создать канал",
  "The admins of {name} decide whether you join.": "Администраторы {name} решат, примут ли вас.",
  "The admins of this community decide whether you join.": "Администраторы этого сообщества решат, примут ли вас.",
- "Until then you cannot read its posts. Once an admin approves you, it appears in Your communities.": "До этого вы не видите его публикации. Когда администратор вас одобрит, сообщество появится в разделе «Ваши сообщества»."
+ "Until then you cannot read its posts. Once an admin approves you, it appears in Your communities.": "До этого вы не видите его публикации. Когда администратор вас одобрит, сообщество появится в разделе «Ваши сообщества».",
+ "Weak connection: the sound may cut out.": "Слабое соединение: звук может прерываться.",
+ "Low quality": "Низкое качество",
+ "Good quality": "Хорошее качество",
+ "Always through the relay": "Всегда через ретранслятор",
+ "Hides your IP address from the other person; a little more delay": "Скрывает ваш IP-адрес от собеседника; задержка чуть больше",
+ "During a call, More › Call settings has noise suppression, data saver for video and, where the browser allows it, where you hear the call.": "Во время звонка в разделе «Ещё › Настройки звонков» есть шумоподавление, экономия трафика для видео и, если браузер позволяет, выбор устройства, на котором слышен звонок."
 }

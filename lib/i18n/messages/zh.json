@@ -6703,5 +6703,11 @@
  "Create the channel": "创建频道",
  "The admins of {name} decide whether you join.": "{name} 的管理员会决定你是否可以加入。",
  "The admins of this community decide whether you join.": "此社区的管理员会决定你是否可以加入。",
- "Until then you cannot read its posts. Once an admin approves you, it appears in Your communities.": "在此之前你无法阅读其帖子。管理员批准后，它会出现在“你的社区”中。"
+ "Until then you cannot read its posts. Once an admin approves you, it appears in Your communities.": "在此之前你无法阅读其帖子。管理员批准后，它会出现在“你的社区”中。",
+ "Weak connection: the sound may cut out.": "网络连接较弱：声音可能会中断。",
+ "Low quality": "质量较低",
+ "Good quality": "质量良好",
+ "Always through the relay": "始终通过中继",
+ "Hides your IP address from the other person; a little more delay": "向对方隐藏你的 IP 地址；延迟会稍高一些",
+ "During a call, More › Call settings has noise suppression, data saver for video and, where the browser allows it, where you hear the call.": "通话中，在“更多 › 通话设置”里可以找到噪声抑制、视频省流量，以及在浏览器允许时选择在哪个设备上听通话。"
 }
