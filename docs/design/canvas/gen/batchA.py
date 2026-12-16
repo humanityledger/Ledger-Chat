@@ -16,7 +16,7 @@ screen('AjustesCuenta.dc.html', 'Cuenta y perfil', header('Cuenta'), f'''
       <div><label for="b" class="lab">Sobre ti</label><input id="b" class="fld" placeholder="Una línea, opcional"></div>
     </div>
     {card(row('at', 'Nombre de usuario', '@lucia.romero', href='AjustesUsuario.dc.html') + row('users', 'Persona verificada', right=status('ok', 'Hecho'), href='Verificacion.dc.html'))}
-    {note('eye', 'Tu nombre y tu foto solo los ven las personas con las que hablas. No aparecen en ningún directorio.')}
+    {note('eye', 'Tu nombre y tu foto los ven las personas con las que hablas, tus contactos y tus grupos.')}
     <div style="flex: 1"></div>
     <button type="button" class="bs bd" style="width: 100%; height: 48px">Borrar la cuenta</button>''')
 

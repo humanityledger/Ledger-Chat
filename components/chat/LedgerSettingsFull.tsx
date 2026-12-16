@@ -21,7 +21,8 @@ import {
   Fingerprint, Zap, RefreshCw, AlertTriangle, Smartphone, Monitor,
   QrCode, Link, Unlink, Sun, Sliders, HardDrive, Archive, Clock,
   Mic, Video, WifiOff, BellOff, EyeOff, FileText, Star, Hash,
-  ChevronDown, Info, Send, ArrowDownToLine, ArrowUpFromLine, Cpu, ChevronLeft, BadgeCheck, HelpCircle
+  ChevronDown, Info, Send, ArrowDownToLine, ArrowUpFromLine, Cpu, ChevronLeft, BadgeCheck, HelpCircle,
+  Pencil
 } from 'lucide-react';
 import { IdentitySettingsPanel, IdentitySummary } from '@/components/personhood/IdentitySettingsPanel';
 import { GoldTick, GoldTickFor } from '@/components/personhood/GoldTick';
@@ -706,24 +707,34 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                       <Camera size={14} className="text-white" />
                     </button>
                   </div>
-                  {avatarUrl && (
-                    <button
-                      type="button"
-                      onClick={() => { removeAvatar(); }}
-                      className="text-[13px] font-semibold text-[#d93036] hover:text-red-600 transition-colors"
-                    >
-                      {tr("Remove photo")}
+                  {/* Design 200: the photo's actions in words, not only the camera badge. */}
+                  <div className="flex items-center justify-center gap-2 -mt-1">
+                    <button type="button" onClick={() => avatarFileRef.current?.click()} className="ld-btn ld-btn--text" style={{ padding: '0 12px', color: 'var(--ld-ink)', fontWeight: 600 }}>
+                      {tr("Change photo")}
                     </button>
-                  )}
+                    {avatarUrl && (
+                      <button
+                        type="button"
+                        onClick={() => { removeAvatar(); }}
+                        className="ld-btn ld-btn--text"
+                        style={{ padding: '0 12px', color: 'var(--ld-danger)', fontWeight: 600 }}
+                      >
+                        {tr("Remove photo")}
+                      </button>
+                    )}
+                  </div>
 
                   {/* Display name */}
                   {nameLocked ? (
                     <div className="flex flex-col items-center gap-1">
-                      <span className="flex items-center gap-1.5 text-[20px] font-semibold text-[#15171c]">
+                      <span className="ld-label">{tr("Name")}</span>
+                      <span className="flex items-center gap-1.5 text-[20px] font-semibold" style={{ color: 'var(--ld-ink)' }}>
                         {myVerified.name}
                         <GoldTick size={19} />
                       </span>
-                      <span className="text-[12px] text-[#8a6a1f] font-medium">{tr("Name from your verified document. It cannot be changed.")}</span>
+                      {/* Design 200: "Verified person" as a status, icon and word (NORMA §4). */}
+                      <span className="ld-status" data-testid="profile-verified" style={{ color: 'var(--ld-ink)' }}><BadgeCheck size={15} strokeWidth={2} style={{ color: 'var(--ld-gold)' }} aria-hidden="true" />{tr("Verified person")}</span>
+                      <span className="ld-small text-center">{tr("Name from your verified document. It cannot be changed.")}</span>
                     </div>
                   ) : editingName ? (
                     <div className="flex items-center gap-2 w-full max-w-[280px]">
@@ -741,12 +752,16 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                       </button>
                     </div>
                   ) : (
-                    <button type="button" onClick={() => setEditingName(true)} className="flex items-center gap-2 group">
-                      <span className="text-[20px] font-semibold text-[#15171c]">
-                        {displayName || tr("Add display name")}
-                      </span>
-                      <span className="text-[12px] text-[#5b606b] opacity-0 group-hover:opacity-100 transition-opacity font-semibold">{tr("Edit")}</span>
-                    </button>
+                    // Design 200: a labelled field, and "Edit" always in view (it used to appear only on hover).
+                    <div className="flex flex-col items-center gap-0.5">
+                      <span className="ld-label">{tr("Name")}</span>
+                      <button type="button" onClick={() => setEditingName(true)} className="min-h-[44px] flex items-center gap-2" data-testid="profile-edit-name">
+                        <span className="text-[20px] font-semibold" style={{ color: 'var(--ld-ink)' }}>
+                          {displayName || tr("Add display name")}
+                        </span>
+                        <span className="ld-meta flex items-center gap-1" style={{ fontWeight: 600 }}><Pencil size={13} strokeWidth={2} aria-hidden="true" />{tr("Edit")}</span>
+                      </button>
+                    </div>
                   )}
 
                   {/* Bio */}
@@ -766,10 +781,13 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                       </button>
                     </div>
                   ) : (
-                    <button type="button" onClick={() => setEditingBio(true)} className="text-[14px] text-[#5b606b] group flex items-center gap-1">
-                      {bio || tr("Add a bio")}
-                      <span className="text-[12.5px] text-[#5b606b] opacity-0 group-hover:opacity-100 transition-opacity font-semibold">{tr("Edit")}</span>
-                    </button>
+                    <div className="flex flex-col items-center gap-0.5 max-w-[300px]">
+                      <span className="ld-label">{tr("About you")}</span>
+                      <button type="button" onClick={() => setEditingBio(true)} className="min-h-[44px] flex items-center gap-2 text-center" data-testid="profile-edit-bio">
+                        <span className="ld-body" style={{ color: 'var(--ld-text-2)' }}>{bio || tr("Add a bio")}</span>
+                        <span className="ld-meta flex items-center gap-1 shrink-0" style={{ fontWeight: 600 }}><Pencil size={13} strokeWidth={2} aria-hidden="true" />{tr("Edit")}</span>
+                      </button>
+                    </div>
                   )}
 
                   {/* Wallet address */}
