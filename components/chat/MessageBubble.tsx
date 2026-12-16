@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { bubbleClasses } from '@/lib/chat/bubbleStyles';
 import { toast } from 'sonner';
-import { decodeCallEntry, callEntryLabel, formatDuration, CALL_LOG_PREFIX } from '@/lib/chat/callLog';
+import { decodeCallEntry, callEntryLabel, callSummaryOf, formatDuration, CALL_LOG_PREFIX } from '@/lib/chat/callLog';
 import { parseZkPaymentPayload, parseEscrowPayload, ZkPaymentResult } from '@/lib/zk/zkMoney';
 import { parseTipPayload, ZkTip } from '@/lib/zk/zkCommunityPayments';
 import { parseStreamPayload } from '@/lib/zk/zkStreaming';
@@ -32,6 +32,8 @@ import { LargeFileBubble } from './LargeFileBubble';
 import { parseLargeFileMessage } from '@/lib/chat/large-file';
 import { isRecordMessage } from '@/vendor/ledger-record/src/index';
 import { RecordCard } from './RecordCard';
+// Design 177: the summary of a finished call, loaded when someone opens one.
+const CallSummarySheet = dynamic(() => import('./call/CallSummarySheet').then(m => m.CallSummarySheet), { ssr: false });
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { isArticleMessage } from '@/lib/chat/article';
@@ -455,16 +457,33 @@ const LocationBubble = React.memo(({ coords, isLive }: { coords: string; isMe: b
 LocationBubble.displayName = 'LocationBubble';
 
 // ─── Calls ───────────────────────────────────────────────────────────────────
-function CallRow({ icon, title, text, tone = 'neutral', action }: { icon: React.ReactNode; title: string; text: string; tone?: 'neutral' | 'missed'; action?: React.ReactNode }) {
-  return (
-    <div className={`${CARD} flex items-center gap-3 px-3.5 py-3 min-w-[200px]`}>
-      <span className={`icon-btn w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${tone === 'missed' ? 'bg-[#fdecec] text-[#d93036]' : 'lg-recessed text-[#15171c]'}`} aria-hidden="true">
+function CallRow({ icon, title, text, tone = 'neutral', action, onOpen, openLabel }: { icon: React.ReactNode; title: string; text: string; tone?: 'neutral' | 'missed'; action?: React.ReactNode; onOpen?: () => void; openLabel?: string }) {
+  // Missed in words and with its icon; the colour is the danger token, not the old red.
+  const body = (
+    <>
+      <span className={`icon-btn w-9 h-9 rounded-full flex items-center justify-center shrink-0 lg-recessed ${tone === 'missed' ? 'text-[var(--ld-danger)]' : 'text-[#15171c]'}`} aria-hidden="true">
         {icon}
       </span>
-      <span className="flex flex-col flex-1 min-w-0">
+      <span className="flex flex-col flex-1 min-w-0 text-left">
         <span className="text-[14.5px] font-medium text-[#15171c]">{title}</span>
-        <span className={`text-[13px] tabular-nums ${tone === 'missed' ? 'text-[#d93036]' : 'text-[#5b606b]'}`}>{text}</span>
+        <span className={`text-[13px] tabular-nums ${tone === 'missed' ? 'text-[var(--ld-danger)]' : 'text-[#5b606b]'}`}>{text}</span>
       </span>
+    </>
+  );
+  return (
+    <div className={`${CARD} flex items-center gap-3 px-3.5 py-3 min-w-[200px]`}>
+      {onOpen ? (
+        // Design 177: a finished call opens its summary.
+        <button
+          type="button"
+          className="flex items-center gap-3 flex-1 min-w-0 min-h-[44px] -my-1 rounded-xl"
+          onClick={(ev) => { ev.stopPropagation(); onOpen(); }}
+          aria-label={openLabel}
+          data-testid="call-log-open"
+        >
+          {body}
+        </button>
+      ) : body}
       {action}
     </div>
   );
@@ -473,14 +492,16 @@ function CallRow({ icon, title, text, tone = 'neutral', action }: { icon: React.
 // A call, rebuilt from the call signals both people hold (lib/chat/callLog.ts).
 const CallLogBubble = React.memo(({ content }: { content: string; isMe: boolean }) => {
   const tr = useT();
+  const [summaryOpen, setSummaryOpen] = useState(false);
   const e = decodeCallEntry(content);
   if (!e) return null;
+  const summary = callSummaryOf(e);
   const at = new Date(e.startedAtMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const missed = !e.callerIsMe && (e.status === 'missed' || e.status === 'declined');
   const text =
     e.status === 'answered' && e.durationSec != null ? `${formatDuration(e.durationSec)} · ${at}`
-    : e.status === 'ringing' ? 'Ringing'
-    : e.status === 'ongoing' ? `Started ${at}`
+    : e.status === 'ringing' ? tr("Ringing")
+    : e.status === 'ongoing' ? tr("Started {time}", { time: at })
     : at;
   const icon = missed
     ? <PhoneMissed size={16} strokeWidth={1.9} />
@@ -488,27 +509,35 @@ const CallLogBubble = React.memo(({ content }: { content: string; isMe: boolean 
       ? <Video size={16} strokeWidth={1.9} />
       : e.callerIsMe ? <PhoneOutgoing size={16} strokeWidth={1.9} /> : <PhoneIncoming size={16} strokeWidth={1.9} />;
   const canCallBack = e.status !== 'ringing' && e.status !== 'ongoing';
+  const callBack = (kind: 'audio' | 'video') => window.dispatchEvent(new CustomEvent('ledger_call_back', { detail: { kind } }));
   return (
+    <>
     <CallRow
       icon={icon}
       title={tr(callEntryLabel(e))}
       text={text}
       tone={missed ? 'missed' : 'neutral'}
+      onOpen={summary ? () => setSummaryOpen(true) : undefined}
+      openLabel={summary ? tr("{label}, {length}. Show the summary", { label: tr(callEntryLabel(e)), length: formatDuration(summary.durationSec) }) : undefined}
       action={canCallBack ? (
         <button
           type="button"
           onClick={(ev) => {
             ev.stopPropagation();
-            window.dispatchEvent(new CustomEvent('ledger_call_back', { detail: { kind: e.kind } }));
+            callBack(e.kind);
           }}
           aria-label={e.kind === 'video' ? tr("Video call back") : tr("Call back")}
           title={e.kind === 'video' ? tr("Video call back") : tr("Call back")}
-          className="icon-btn ml-1 w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-[#1f9d55] hover:bg-[#eaf6ef] active:scale-95 transition"
+          className="icon-btn ml-1 w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-[#15171c] hover:bg-black/[0.05] active:scale-95 transition"
         >
           {e.kind === 'video' ? <Video size={17} strokeWidth={2} /> : <Phone size={17} strokeWidth={2} />}
         </button>
       ) : undefined}
     />
+    {summaryOpen && summary && (
+      <CallSummarySheet summary={summary} onClose={() => setSummaryOpen(false)} onCallAgain={callBack} />
+    )}
+    </>
   );
 });
 CallLogBubble.displayName = 'CallLogBubble';

@@ -145,6 +145,35 @@ export function formatDuration(sec: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
 }
 
+/**
+ * Design 177 ("Call ended: summary"): what can be said about a finished call from the log alone.
+ * Only an answered call with its hang-up has a length; one still ringing or in progress, one nobody
+ * answered, and one whose end never arrived get no summary (null). Nothing else is kept after a call:
+ * no route, quality or data figures, so the summary does not show them.
+ */
+export interface CallSummary {
+  kind: CallKind;
+  callerIsMe: boolean;
+  /** When the other person answered (the call's start for both). */
+  startedAtMs: number;
+  endedAtMs: number;
+  durationSec: number;
+}
+
+export function callSummaryOf(e: CallEntry | null | undefined): CallSummary | null {
+  if (!e || e.status !== 'answered') return null;
+  const sec = e.durationSec;
+  if (typeof sec !== 'number' || !Number.isFinite(sec) || sec < 0) return null;
+  const startedAtMs = e.answeredAtMs ?? e.startedAtMs;
+  return {
+    kind: e.kind,
+    callerIsMe: e.callerIsMe,
+    startedAtMs,
+    endedAtMs: e.endedAtMs ?? startedAtMs + Math.round(sec) * 1000,
+    durationSec: Math.round(sec),
+  };
+}
+
 /** The line shown in the chat and in the conversation list. */
 export function callEntryLabel(e: CallEntry): string {
   const what = e.kind === 'video' ? 'video call' : 'voice call';

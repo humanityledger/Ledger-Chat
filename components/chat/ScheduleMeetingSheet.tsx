@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Phone, Video, ShieldCheck } from 'lucide-react';
+import { AlertCircle, Phone, Video, ShieldCheck, User } from 'lucide-react';
 import { Sheet, PrimaryButton } from './ui/kit';
 import { MAX_NOTE, MAX_TITLE, encodeMeeting, newMeetingId, type MeetingKind } from '@/lib/chat/meeting';
 import { useT } from '@/lib/i18n/client';
@@ -11,6 +11,11 @@ import { useT } from '@/lib/i18n/client';
  *
  * The invitation is sent as an ordinary encrypted message (lib/chat/meeting.ts);
  * both people then see a card with Join and Add to calendar.
+ *
+ * Design 166 (wave 46): title, day and time, who it is with, voice or video, then what happens to the
+ * invitation before the button, on the --ld-* tokens. Left out because the code does not do them:
+ * "Create a link" (joining by link is design 178, a new function) and "Remind 10 min before" (there is
+ * no reminder; the card's Join button lights up ten minutes before, which the note says).
  */
 
 const DURATIONS = [15, 30, 45, 60, 90, 120];
@@ -90,26 +95,26 @@ export function ScheduleMeetingSheet({
     }
   };
 
-  const field = 'w-full h-11 px-3 rounded-xl border border-[#d0d5dd] bg-white text-[15px] text-[#15171c] outline-none focus:border-[#15171c]';
-  const label = 'block text-[13px] font-medium text-[#475061] mb-1.5';
+  const field = 'w-full h-11 px-3 rounded-[10px] border border-[var(--ld-control-line)] bg-[var(--ld-surface)] text-[15px] text-[var(--ld-ink)] outline-none focus:border-[var(--ld-ink)]';
+  const label = 'block text-[13px] font-medium text-[var(--ld-text-2)] mb-1.5';
 
   return (
     <Sheet
       open={open}
       onClose={onClose}
       title={t("Schedule a call")}
-      subtitle={t("With {peerName}", { peerName })}
       footer={
         <div className="flex flex-col gap-3">
           {error && (
-            <p role="alert" className="text-[13.5px] text-[#c0362c]">
-              {error}
+            <p role="alert" className="flex items-start gap-2 text-[13.5px] text-[var(--ld-danger)]" data-testid="meeting-error">
+              <AlertCircle size={16} strokeWidth={2} className="shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{error}</span>
             </p>
           )}
           {/* Design 100 (14 Dec 2026): what happens to the invitation, said before the button. */}
           <div className="ld-note" data-testid="meeting-note">
             <span style={{ flex: 'none', marginTop: 2 }}><ShieldCheck size={16} aria-hidden="true" /></span>
-            <span>{t("Sent as an encrypted message. You both get a Join button ten minutes before, and can add the call to your calendar.")}</span>
+            <span>{t("Sent as an encrypted message in this chat. You both get a Join button ten minutes before. Nothing goes into a calendar unless you add it from the card.")}</span>
           </div>
           <PrimaryButton onClick={submit} disabled={busy} className="w-full">
             {busy ? t("Sending") : t("Send invitation")}
@@ -120,7 +125,7 @@ export function ScheduleMeetingSheet({
       <div className="px-5 pb-4 flex flex-col gap-4">
         <div>
           <label htmlFor="meet-title" className={label}>
-            {t("Name")}
+            {t("Title")}
           </label>
           <input id="meet-title" className={field} value={title} maxLength={MAX_TITLE} onChange={(e) => setTitle(e.target.value)} />
         </div>
@@ -139,7 +144,18 @@ export function ScheduleMeetingSheet({
             <input id="meet-time" type="time" step={300} className={field} value={time} onChange={(e) => setTime(e.target.value)} />
           </div>
         </div>
-        {tz && <p className="-mt-2 text-[12.5px] text-[#5b606b]">{t("Your time zone: {replace}. {peerName} sees it in theirs.", { replace: tz.replace(/_/g, ' '), peerName })}</p>}
+        {tz && <p className="-mt-2 text-[12.5px] text-[var(--ld-text-3)]">{t("Your time zone: {replace}. {peerName} sees it in theirs.", { replace: tz.replace(/_/g, ' '), peerName })}</p>}
+
+        {/* Who the call is with: this chat's other person (a scheduled call is one to one). */}
+        <div className="ld-card" data-testid="meeting-with">
+          <div className="ld-row" style={{ minHeight: 56 }}>
+            <span className="ld-row__icon" aria-hidden="true"><User size={18} strokeWidth={1.9} /></span>
+            <span className="ld-row__text">
+              <span className="ld-small" style={{ display: 'block' }}>{t("With")}</span>
+              <span className="ld-body truncate" style={{ display: 'block', fontWeight: 500 }}>{peerName}</span>
+            </span>
+          </div>
+        </div>
 
         <div>
           <label htmlFor="meet-duration" className={label}>
@@ -164,24 +180,24 @@ export function ScheduleMeetingSheet({
                 aria-pressed={kind === k}
                 onClick={() => setKind(k)}
                 className={`h-10 rounded-lg flex items-center justify-center gap-2 text-[14.5px] font-medium transition-colors ${
-                  kind === k ? 'bg-white text-[#15171c] shadow-[0_1px_2px_rgba(16,24,40,0.1)]' : 'text-[#475061]'
+                  kind === k ? 'bg-[var(--ld-surface)] text-[var(--ld-ink)] shadow-[0_1px_2px_rgba(16,24,40,0.1)]' : 'text-[var(--ld-text-2)]'
                 }`}
               >
                 {k === 'video' ? <Video size={17} strokeWidth={1.8} aria-hidden="true" /> : <Phone size={17} strokeWidth={1.8} aria-hidden="true" />}
-                {k === 'video' ? t("Video") : t("Voice")}
+                {k === 'video' ? t("Video") : t("Voice only")}
               </button>
             ))}
           </div>
         </fieldset>
 
         <div>
-          <label htmlFor="meet-note" className={label}>{t("Note {0}", { 0: <span className="font-normal text-[#5b606b]">{t("(optional)")}</span> })}
+          <label htmlFor="meet-note" className={label}>{t("Note {0}", { 0: <span className="font-normal text-[var(--ld-text-3)]">{t("(optional)")}</span> })}
           </label>
           <textarea
             id="meet-note"
             rows={2}
             maxLength={MAX_NOTE}
-            className="w-full px-3 py-2.5 rounded-xl lg-card text-[15px] text-[#15171c] outline-none focus:border-[#15171c] resize-none"
+            className="w-full px-3 py-2.5 rounded-[10px] border border-[var(--ld-control-line)] bg-[var(--ld-surface)] text-[15px] text-[var(--ld-ink)] outline-none focus:border-[var(--ld-ink)] resize-none"
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder={t("What you want to talk about")}

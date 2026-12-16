@@ -6735,5 +6735,16 @@
  "When you approve someone, they join and get the earlier posts from members’ devices, encrypted for them.": "Al aceptar a alguien, entra y recibe las publicaciones anteriores desde los dispositivos de los miembros, cifradas para esa persona.",
  "When you approve someone, they join and can read the earlier posts.": "Al aceptar a alguien, entra y puede leer las publicaciones anteriores.",
  "asked on {date}": "lo pidió el {date}",
- "Not anonymous: members see who voted for what.": "No es anónima: los miembros ven quién votó qué."
+ "Not anonymous: members see who voted for what.": "No es anónima: los miembros ven quién votó qué.",
+ "Sharing your screen with {name}": "Compartes tu pantalla con {name}",
+ "Only what you chose in the browser is shared, without sound.": "Solo se comparte lo que elegiste en el navegador, sin sonido.",
+ "Sent as an encrypted message in this chat. You both get a Join button ten minutes before. Nothing goes into a calendar unless you add it from the card.": "Se envía como un mensaje cifrado en este chat. Los dos veréis el botón Unirme diez minutos antes. No se añade a ningún calendario salvo que lo añadas desde la tarjeta.",
+ "Voice only": "Solo audio",
+ "Call again": "Llamar otra vez",
+ "Back to chat": "Volver al chat",
+ "Who called": "Quién llamó",
+ "{start} to {end}": "De {start} a {end}",
+ "Ledger Chat does not record calls. This summary comes from the call's messages in this chat, which are end-to-end encrypted; the other person sees the same call.": "Ledger Chat no graba las llamadas. Este resumen sale de los mensajes de la llamada en este chat, cifrados de extremo a extremo; la otra persona ve la misma llamada.",
+ "Started {time}": "Empezó a las {time}",
+ "{label}, {length}. Show the summary": "{label}, {length}. Ver el resumen"
 }

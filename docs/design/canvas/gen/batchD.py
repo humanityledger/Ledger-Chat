@@ -76,14 +76,13 @@ screen('LlamadasAjustes.dc.html', 'Ajustes de llamadas', header('Llamadas'), f''
     {card(toggle_row('Vibrar', 'Para llamadas entrantes y mensajes nuevos (el mismo interruptor que en Notificaciones)', True))}
     {note('phone', 'Durante una llamada, en Más › Ajustes de llamada tienes la supresión de ruido, el ahorro de datos para el vídeo y, si el navegador lo permite, dónde oyes la llamada.')}''')
 
-# 43 Programar una llamada
+# 43 Programar una llamada (ola 46, 166: sin enlace (178 es función nueva) ni aviso (no existe); con la persona de este chat)
 screen('LlamadaProgramar.dc.html', 'Programar una llamada', header('Programar una llamada'), f'''
     <div class="card pad" style="display: flex; flex-direction: column; gap: 12px">
       <div><label for="t" class="lab">Título</label><input id="t" class="fld" value="Revisión de planos"></div>
       <div style="display: flex; gap: 8px"><div class="mx"><label for="d" class="lab">Día</label><input id="d" class="fld" value="Jue 18 dic"></div><div class="mx"><label for="h" class="lab">Hora</label><input id="h" class="fld" value="10:00"></div></div>
-      <div><label for="w" class="lab">Con</label><input id="w" class="fld" value="Estudio Arce · 4 personas"></div>
+      <div><p class="lab">Con</p><p class="t1s">Sara Ruiz</p></div>
     </div>
     {radios([('Solo audio', None, False), ('Vídeo', None, True)], 'Tipo de llamada')}
-    {card(toggle_row('Crear un enlace', 'Quien tenga el enlace pide entrar y tú decides', True) + toggle_row('Avisar 10 min antes', None, True))}
-    {note('lock', 'El aviso llega cifrado por el chat del grupo. No se añade a ningún calendario externo salvo que lo exportes.')}''', bar('Programar'))
+    {note('lock', 'Se envía como un mensaje cifrado en este chat. Los dos veréis el botón Unirme diez minutos antes. No se añade a ningún calendario salvo que lo añadas desde la tarjeta.')}''', bar('Enviar invitación'))
 print('D ok')
