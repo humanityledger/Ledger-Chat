@@ -6569,5 +6569,9 @@
  "Add a contact": "Добавить контакт",
  "Other ways": "Другие способы",
  "Only people whose @username, name or address starts with what you type appear.": "Показываются только те, чьё @имя пользователя, имя или адрес начинается с введённого текста.",
- "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Эта страница не показывает, кто поделился ссылкой. Ledger Chat узнаёт это после входа."
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Эта страница не показывает, кто поделился ссылкой. Ledger Chat узнаёт это после входа.",
+ "Save draft": "Сохранить черновик",
+ "Formula with an error": "Формула с ошибкой",
+ "{w} words · {n} min read": "{w} слов · {n} мин чтения",
+ "The article is end-to-end encrypted, like a message. Only the members of the chat or community where you publish it can read it.": "Статья шифруется сквозным шифрованием, как сообщение. Прочитать её могут только участники чата или сообщества, где вы её опубликуете."
 }

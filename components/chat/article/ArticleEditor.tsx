@@ -14,7 +14,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlignCenter, AlignJustify, AlignLeft, AlignRight, ArrowDown, ArrowUp, Bold, CheckSquare, ChevronRight, Code, Columns2, Columns3, Copy as CopyIcon,
   Eye, Heading1, Heading2, Heading3, Highlighter, Italic, Link2, List, ListOrdered, Minus, PenLine, Plus, Quote, Redo2, Send, Sigma, Strikethrough,
-  Superscript, Table, Trash2, Underline, Undo2, X, Info, SquareFunction, ChevronsDownUp, Pilcrow,
+  Superscript, Table, Trash2, Underline, Undo2, X, Info, SquareFunction, ChevronsDownUp, Pilcrow, Lock, Save, AlertTriangle,
 } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';
@@ -108,7 +108,13 @@ function Seg<V extends string | number>({ value, options, onChange, label }: { v
   );
 }
 
-export default function ArticleEditor({ draftKey, onSend, onClose }: { draftKey: string; onSend: (message: string) => Promise<boolean> | boolean | void; onClose: () => void }) {
+export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = true }: {
+  draftKey: string;
+  onSend: (message: string) => Promise<boolean> | boolean | void;
+  onClose: () => void;
+  /** False only for a community channel that still posts through our server (not an encrypted group). */
+  encrypted?: boolean;
+}) {
   const t = useT();
   const initial = useMemo<Snapshot>(() => {
     try {
@@ -297,16 +303,25 @@ export default function ArticleEditor({ draftKey, onSend, onClose }: { draftKey:
     }
   }, [article, draftKey, empty, onClose, onSend, sending, t, tooBig]);
 
+  /** Writes the draft now, not after the pause, so nothing typed just before closing is lost. */
+  const saveDraft = useCallback(() => {
+    try {
+      if (empty) localStorage.removeItem(DRAFT(draftKey));
+      else localStorage.setItem(DRAFT(draftKey), JSON.stringify(doc));
+    } catch { /* storage full or unavailable */ }
+  }, [doc, draftKey, empty]);
+
   const discard = useCallback(() => {
-    // The draft stays on this device: closing never loses what was written.
+    // The draft stays on this device: closing never loses what was written (design 094: "Save draft" does the same).
+    saveDraft();
     onClose();
-  }, [onClose]);
+  }, [onClose, saveDraft]);
 
   const onField = useCallback((f: Field) => { field.current = f; }, []);
   const card = 'rounded-[20px] bg-white ring-1 ring-black/[0.06]';
 
   const renderControls = (b: ArticleBlock, i: number) => (
-    <div className="flex items-center gap-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity">
+    <div className="flex items-center gap-0.5">
       <ToolButton label={t('Move up')} onClick={() => moveBlock(b.id, -1)} disabled={i === 0}><ArrowUp size={15} /></ToolButton>
       <ToolButton label={t('Move down')} onClick={() => moveBlock(b.id, 1)} disabled={i === doc.blocks.length - 1}><ArrowDown size={15} /></ToolButton>
       <ToolButton label={t('Duplicate')} onClick={() => duplicateBlock(b.id)}><CopyIcon size={15} /></ToolButton>
@@ -511,21 +526,33 @@ export default function ArticleEditor({ draftKey, onSend, onClose }: { draftKey:
       <div className="fixed inset-0 z-[255000] bg-[#0b0d12]/40 backdrop-blur-sm sm:p-5 flex items-stretch sm:items-center justify-center">
         <section role="dialog" aria-modal="true" aria-label={t('Write an article')} onKeyDown={(e) => { if (e.key === 'Escape' && insertAt !== null) { e.stopPropagation(); setInsertAt(null); } }}
           className="relative w-full sm:max-w-[860px] h-full sm:h-[min(94dvh,1040px)] bg-[#f6f7f9] sm:rounded-[32px] shadow-[0_40px_90px_-30px_rgba(16,24,40,.5)] flex flex-col overflow-hidden">
-          <header className="flex items-center gap-2 px-3 sm:px-4 pt-[max(10px,env(safe-area-inset-top))] pb-2.5 bg-white border-b border-black/[0.05] shrink-0">
-            <button type="button" onClick={discard} aria-label={t('Close')} title={t('Close. The draft stays on this device.')} className="w-11 h-11 rounded-full flex items-center justify-center hover:bg-[#f2f4f7]"><X size={21} /></button>
+          <header className="flex items-center gap-2 px-3 sm:px-4 pt-[max(10px,env(safe-area-inset-top))] pb-2.5 border-b shrink-0" style={{ background: 'var(--ld-surface)', borderColor: 'var(--ld-line)' }}>
+            <button type="button" onClick={discard} aria-label={t('Close')} title={t('Close. The draft stays on this device.')} className="ld-icon-btn"><X size={21} aria-hidden="true" /></button>
             <div className="flex-1 min-w-0">
-              <p className="text-[15px] font-semibold text-[#101828] leading-tight">{t('Write an article')}</p>
-              <p className={`text-[12px] leading-tight mt-0.5 tabular-nums truncate ${tooBig ? 'text-[#b42318]' : 'text-[#667085]'}`}>
-                {tooBig ? t('Too long to send in one message: shorten it') : t('{w} words · {n} min read · encrypted end to end', { w: words, n: readingMinutes(article) })}
-              </p>
+              {/* Design 094: the screen's title is its only h1 (the preview shows the article's own title as h2). */}
+              <h1 className="ld-title">{t('Write an article')}</h1>
+              {tooBig ? (
+                <p className="ld-small mt-0.5 inline-flex items-center gap-1" role="status" style={{ color: 'var(--ld-danger)' }}>
+                  <AlertTriangle size={14} aria-hidden="true" />{t('Too long to send in one message: shorten it')}
+                </p>
+              ) : (
+                <p className="ld-small mt-0.5 tabular-nums truncate">
+                  {encrypted
+                    ? t('{w} words · {n} min read · encrypted end to end', { w: words, n: readingMinutes(article) })
+                    : t('{w} words · {n} min read', { w: words, n: readingMinutes(article) })}
+                </p>
+              )}
             </div>
-            <button type="button" onClick={() => setPreview((v) => !v)} aria-pressed={preview}
-              className={`h-10 px-3.5 rounded-full text-[13.5px] font-medium inline-flex items-center gap-1.5 ${preview ? 'bg-[#15171c] text-white' : 'bg-[#f2f4f7] text-[#15171c]'}`}>
-              {preview ? <PenLine size={16} /> : <Eye size={16} />}<span className="hidden sm:inline">{preview ? t('Edit') : t('Preview')}</span>
+            <button type="button" onClick={() => setPreview((v) => !v)} aria-pressed={preview} aria-label={preview ? t('Edit') : t('Preview')}
+              className="ld-btn ld-btn--secondary" style={preview ? { background: 'var(--ld-subtle)' } : undefined}>
+              {preview ? <PenLine size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}<span className="hidden sm:inline">{preview ? t('Edit') : t('Preview')}</span>
+            </button>
+            <button type="button" onClick={discard} disabled={empty} aria-label={t('Save draft')} className="ld-btn ld-btn--secondary" data-testid="article-save-draft">
+              <Save size={16} aria-hidden="true" /><span className="hidden sm:inline">{t('Save draft')}</span>
             </button>
             <button type="button" onClick={() => void send()} disabled={empty || tooBig || sending}
-              className="h-10 px-4 rounded-full bg-[#15171c] text-white text-[13.5px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-40">
-              <Send size={15} />{sending ? t('Sending…') : t('Send')}
+              className="ld-btn ld-btn--primary" style={{ width: 'auto', height: 40, padding: '0 16px', fontSize: 14 }}>
+              <Send size={15} aria-hidden="true" />{sending ? t('Sending…') : t('Send')}
             </button>
           </header>
 
@@ -558,7 +585,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose }: { draftKey:
             <div className={`${card} mx-auto max-w-[720px] px-5 sm:px-10 py-7 sm:py-9`}>
               {preview ? (
                 <>
-                  {doc.title ? <h1 className="text-[32px] sm:text-[38px] font-bold tracking-[-0.035em] leading-[1.12] text-[#101828]">{doc.title}</h1> : <p className="text-[#98a2b3]">{t('No title yet')}</p>}
+                  {doc.title ? <h2 className="ld-display">{doc.title}</h2> : <p className="ld-meta">{t('No title yet')}</p>}
                   {doc.subtitle ? <p className="mt-3 text-[18px] leading-[1.55] text-[#667085]">{doc.subtitle}</p> : null}
                   <div className="mt-8"><ArticleBody article={article} /></div>
                 </>
@@ -578,7 +605,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose }: { draftKey:
                         {renderBlock(b, i)}
                         <div className="relative flex justify-center h-6 -mb-2">
                           <button type="button" onClick={() => setInsertAt(insertAt === i + 1 ? null : i + 1)} aria-label={t('Add a block here')} aria-expanded={insertAt === i + 1}
-                            className={`w-7 h-7 rounded-full flex items-center justify-center ring-1 ring-black/[0.08] bg-white text-[#475467] transition ${insertAt === i + 1 ? 'opacity-100 rotate-45' : 'opacity-60 sm:opacity-0 sm:group-hover:opacity-100'}`}>
+                            className={`w-7 h-7 rounded-full flex items-center justify-center ring-1 ring-black/[0.08] bg-white text-[#475467] ${insertAt === i + 1 ? 'rotate-45' : ''}`}>
                             <Plus size={15} />
                           </button>
                         </div>
@@ -594,7 +621,18 @@ export default function ArticleEditor({ draftKey, onSend, onClose }: { draftKey:
                 </>
               )}
             </div>
-            {error ? <p role="alert" className="mx-auto max-w-[720px] mt-3 rounded-2xl bg-[#fef3f2] text-[#b42318] text-[14px] px-4 py-3">{error}</p> : null}
+            {/* Design 094: who can read it, said before it is sent. A channel that still posts through our server says so instead. */}
+            <p className="ld-note mx-auto max-w-[720px] mt-3" data-testid="article-privacy-note">
+              <Lock size={16} className="mt-[2px] shrink-0" aria-hidden="true" />
+              <span>{encrypted
+                ? t('The article is end-to-end encrypted, like a message. Only the members of the chat or community where you publish it can read it.')
+                : t('People in this community can read what you write here. It is not a private conversation.')}</span>
+            </p>
+            {error ? (
+              <p role="alert" className="mx-auto max-w-[720px] mt-3 rounded-[12px] px-4 py-3 text-[14px] leading-[20px] flex items-start gap-2" style={{ background: 'var(--ld-subtle)', color: 'var(--ld-danger)' }}>
+                <AlertTriangle size={16} className="mt-[2px] shrink-0" aria-hidden="true" /><span>{error}</span>
+              </p>
+            ) : null}
             {!preview ? (
               <p className="mx-auto max-w-[720px] mt-3 px-2 text-[12.5px] leading-relaxed text-[#98a2b3]">
                 {t('Marks: **bold**, *italic*, ++underline++, ~~strike~~, ==highlight==, `code`, ^sup^, [link](https://…), $formula$. The draft is kept on this device until you send it.')}
