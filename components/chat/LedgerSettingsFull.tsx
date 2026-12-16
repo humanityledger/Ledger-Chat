@@ -142,13 +142,14 @@ const Row = ({
         <p className="ld-body" style={{ fontWeight: 500, color: danger ? 'var(--ld-danger)' : 'var(--ld-ink)' }}>{label}</p>
         {sublabel && <p className="ld-small" style={{ marginTop: 1 }}>{sublabel}</p>}
       </div>
-      <div className="flex items-center gap-2 shrink-0">
+      {/* Design 233 (text at 200 %): the value wraps inside its half of the row instead of being cut. */}
+      <div className="flex items-center gap-2 shrink-0 max-w-[45%]">
         {badge && (
           <span className="bg-[var(--ld-ink)] text-white text-[12.5px] font-semibold px-1.5 py-0.5 rounded-full min-w-[20px] text-center tabular-nums">
             {badge}
           </span>
         )}
-        {value && <span className="ld-meta max-w-[160px] truncate">{value}</span>}
+        {value && <span className="ld-meta min-w-0 text-right [overflow-wrap:anywhere]">{value}</span>}
         {hasToggle ? (
           <Toggle value={toggle} onChange={onToggle} disabled={disabled} label={label} />
         ) : onTap ? (
@@ -958,7 +959,8 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
         <div style={{ flex: 1, minWidth: 0 }}>
           <h1
             className="ld-title outline-none"
-            style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+            // Design 233: a long section name in large text wraps onto a second line; the header grows.
+            style={{ overflowWrap: 'anywhere' }}
             ref={!wide && activeTab !== 'home' ? (el) => { sectionTitleRef.current = el; } : undefined}
             tabIndex={-1}
           >
