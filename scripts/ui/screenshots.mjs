@@ -230,6 +230,36 @@ const SETTINGS_SECTIONS = ['profile', 'identity', 'security', 'privacy', 'help',
   await ctx.close();
 }
 
+// Creating a community and asking to join one (components/chat/e2e/CommunitiesHarness.tsx),
+// designs 119, 131, 130 and 134, light and dark.
+const COMMUNITY_VIEWS = [
+  ['harness-community-create', '/chat?e2e=communities'],
+  ['harness-community-create-channels', '/chat?e2e=communities&view=create-channels'],
+  ['harness-community-channels', '/chat?e2e=communities&view=channels'],
+  ['harness-community-request-sent', '/chat?e2e=communities&view=request-sent'],
+];
+for (const scheme of ['light', 'dark']) {
+  for (const [vpName, viewport] of HARNESS_VIEWPORTS) {
+    const ctx = await browser.newContext({ viewport, deviceScaleFactor: vpName === '1440x900' ? 1 : 2, colorScheme: scheme, reducedMotion: 'reduce' });
+    for (const [name, url] of COMMUNITY_VIEWS) {
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
+      try {
+        await page.goto(base + url, { waitUntil: 'networkidle', timeout: 60000 });
+        await page.waitForSelector('[data-harness-ready]', { timeout: 15000 }).catch(() => errors.push('harness not mounted'));
+        await page.waitForTimeout(800);
+        await page.screenshot({ path: path.join(out, `${name}-${vpName}-${scheme}.png`) });
+      } catch (e) {
+        errors.push('goto: ' + String(e.message).slice(0, 160));
+      }
+      report.push({ page: name, viewport: `${vpName}-${scheme}`, finalUrl: page.url(), errors });
+      await page.close();
+    }
+    await ctx.close();
+  }
+}
+
 // The same surfaces in each language (hl_locale cookie, lib/i18n/locales.ts), above the fold.
 const host = new URL(base).hostname;
 for (const locale of ['es', 'ru', 'de', 'zh']) {

@@ -6569,5 +6569,16 @@
  "Add a contact": "Añadir un contacto",
  "Other ways": "Otras formas",
  "Only people whose @username, name or address starts with what you type appear.": "Solo aparece quien tiene un @usuario, un nombre o una dirección que empieza por lo que escribes.",
- "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Esta página no muestra quién compartió el enlace. Ledger Chat lo busca cuando entras."
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Esta página no muestra quién compartió el enlace. Ledger Chat lo busca cuando entras.",
+ "Step {n} of {total}": "Paso {n} de {total}",
+ "To approve each person before they join, turn it on after creating it in Manage › Moderation and slow mode.": "Para aprobar a cada persona antes de que entre, actívalo después de crearla en Gestionar › Moderación y modo lento.",
+ "Step 2: the first channel and a welcome message.": "Paso 2: el primer canal y un mensaje de bienvenida.",
+ "Start with few channels. You can add more when you need them, in Manage › Channels.": "Empieza con pocos canales. Podrás añadir más cuando haga falta, en Gestionar › Canales.",
+ "Main channel. It carries the community’s posts.": "Canal principal. Lleva las publicaciones de la comunidad.",
+ "Create «{name}»": "Crear «{name}»",
+ "New channel": "Nuevo canal",
+ "Create the channel": "Crear el canal",
+ "The admins of {name} decide whether you join.": "La administración de {name} decide si entras.",
+ "The admins of this community decide whether you join.": "La administración de esta comunidad decide si entras.",
+ "Until then you cannot read its posts. Once an admin approves you, it appears in Your communities.": "Mientras tanto no ves sus publicaciones. Cuando alguien de la administración te apruebe, aparecerá en Tus comunidades."
 }
