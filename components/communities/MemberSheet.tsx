@@ -134,7 +134,6 @@ export function MemberSheet({ people, address, me, nameFor, communityName, onClo
         {!isMe && (
           <div className="px-5 mt-4 flex flex-col gap-2">
             <button type="button" className="ld-btn ld-btn--primary w-full gap-2" onClick={() => { onMessage?.(a); onClose(); }} disabled={!onMessage} data-testid="member-message"><MessageCircle size={19} aria-hidden="true" />{t('Send a private message')}</button>
-            <p className="ld-small text-center">{t('If you have not talked before, it waits in their Requests until they accept.')}</p>
             <div className="grid grid-cols-3 gap-2 mt-1">
               <button type="button" className={btn} onClick={() => { (onPay ?? onMessage)?.(a); onClose(); }} disabled={!onPay && !onMessage}><Wallet size={19} aria-hidden="true" />{t('Pay')}</button>
               <button type="button" className={btn} onClick={() => { saveLocalContact(me.toLowerCase(), { peerAddress: a, name }); toast.success(t('Saved to your contacts')); }}><UserPlus size={19} aria-hidden="true" />{t('Add')}</button>
