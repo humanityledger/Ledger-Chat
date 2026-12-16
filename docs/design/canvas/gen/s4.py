@@ -16,8 +16,8 @@ DRAW(210, rail('set') + f'''<section aria-label="Secciones de ajustes" style="fl
   </div></main>''')
 M(211, ('Diagnóstico de mensajería', 'Para soporte'), C(RST('Conexión con la red de mensajes', 'ok', 'Conectado'), RST('Último mensaje recibido', 'ok', 'Hace 1 min'), RST('Mensajes en cola', 'muted', '0'), RST('Instalaciones de tu cuenta', 'ok', '3 de 10'), RS('Versión de la app', '[VERSIÓN]')),
   N('lock', 'Este informe no incluye mensajes, contactos ni direcciones. Puedes leerlo entero antes de enviarlo.'), bar_html=bar('Copiar el informe', secondary='Ver'))
-M(212, ('Últimos accesos', 'Tu cuenta'), C(R('phone', 'iPhone · este dispositivo', 'Hoy, 22:50 · llave de iCloud', right='', href=None), R('laptop', 'MacBook · Safari', 'Hoy, 22:40 · enlazado desde el iPhone', right='', href=None), R('tablet', 'Tableta Android', '2 nov · llave de Google', right='', href=None)),
-  N('alert', '¿No reconoces alguno? Desconéctalo en Dispositivos y quita su llave en Seguridad.'))
+M(212, ('Últimos accesos', 'Tu cuenta'), C(R('phone', 'Este teléfono', 'Ahora · guarda tu cuenta', right='', href=None), R('laptop', 'MacBook · Safari', 'Activo hace 10 min · ordenador vinculado', right='', href=None), R('laptop', 'Ordenador del trabajo', 'Activo el 2 nov · ordenador vinculado', right='', href=None)),
+  N('clock', 'La hora de un ordenador cambia cuando abre Dispositivos vinculados o pide una firma a tu teléfono. Aquí no se muestran lugares ni direcciones IP.'), N('alert', '¿No reconoces alguno? Desvincúlalo en Dispositivos vinculados: se cierra su sesión al momento.'))
 M(213, ('Añadir una llave de acceso', None), HERO('key', 'Una llave más, por si pierdes la otra', 'Guárdala en otra cuenta (por ejemplo, Google si la primera está en iCloud) o en una llave física.', 'subtle'),
   C(R('device', 'En este dispositivo', 'iCloud'), R('key', 'En una llave de seguridad física', 'USB o NFC')), bar_html=bar('Crear la llave'))
 M(214, ('Bloqueo de la app', None), C(T('Pedir Face ID al abrir', None, True)), RG('Bloquear tras', ('Al salir de la app', None, True), ('1 minuto', None, False), ('15 minutos', None, False), ('1 hora', None, False)),

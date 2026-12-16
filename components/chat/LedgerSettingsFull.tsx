@@ -21,7 +21,8 @@ import {
   Fingerprint, Zap, RefreshCw, AlertTriangle, Smartphone, Monitor,
   QrCode, Link, Unlink, Sun, Sliders, HardDrive, Archive, Clock,
   Mic, Video, WifiOff, BellOff, EyeOff, FileText, Star, Hash,
-  ChevronDown, Info, Send, ArrowDownToLine, ArrowUpFromLine, Cpu, ChevronLeft, BadgeCheck, HelpCircle
+  ChevronDown, Info, Send, ArrowDownToLine, ArrowUpFromLine, Cpu, ChevronLeft, BadgeCheck, HelpCircle,
+  Pencil, History
 } from 'lucide-react';
 import { IdentitySettingsPanel, IdentitySummary } from '@/components/personhood/IdentitySettingsPanel';
 import { GoldTick, GoldTickFor } from '@/components/personhood/GoldTick';
@@ -60,6 +61,7 @@ import { resolveWallpaper } from '@/lib/chat/wallpapers';
 import { BUBBLE_STYLES } from '@/lib/chat/bubbleStyles';
 import { setStickerEffectsEnabled, stickerEffectsEnabled } from './StickerSceneHost';
 import { LinkedDevicesPanel } from '@/components/link/LinkedDevicesPanel';
+import { LastAccessPanel } from '@/components/link/LastAccessPanel';
 import { ProfileHeaderCard, ProfilePanel, ProfileSharePanel, UsernameEditor } from './profile/ProfileShare';
 import { useT } from '@/lib/i18n/client';
 import { AVATAR_RADIUS, UserAvatar } from '@/components/chat/UserAvatar';
@@ -706,24 +708,34 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                       <Camera size={14} className="text-white" />
                     </button>
                   </div>
-                  {avatarUrl && (
-                    <button
-                      type="button"
-                      onClick={() => { removeAvatar(); }}
-                      className="text-[13px] font-semibold text-[#d93036] hover:text-red-600 transition-colors"
-                    >
-                      {tr("Remove photo")}
+                  {/* Design 200: the photo's actions in words, not only the camera badge. */}
+                  <div className="flex items-center justify-center gap-2 -mt-1">
+                    <button type="button" onClick={() => avatarFileRef.current?.click()} className="ld-btn ld-btn--text" style={{ padding: '0 12px', color: 'var(--ld-ink)', fontWeight: 600 }}>
+                      {tr("Change photo")}
                     </button>
-                  )}
+                    {avatarUrl && (
+                      <button
+                        type="button"
+                        onClick={() => { removeAvatar(); }}
+                        className="ld-btn ld-btn--text"
+                        style={{ padding: '0 12px', color: 'var(--ld-danger)', fontWeight: 600 }}
+                      >
+                        {tr("Remove photo")}
+                      </button>
+                    )}
+                  </div>
 
                   {/* Display name */}
                   {nameLocked ? (
                     <div className="flex flex-col items-center gap-1">
-                      <span className="flex items-center gap-1.5 text-[20px] font-semibold text-[#15171c]">
+                      <span className="ld-label">{tr("Name")}</span>
+                      <span className="flex items-center gap-1.5 text-[20px] font-semibold" style={{ color: 'var(--ld-ink)' }}>
                         {myVerified.name}
                         <GoldTick size={19} />
                       </span>
-                      <span className="text-[12px] text-[#8a6a1f] font-medium">{tr("Name from your verified document. It cannot be changed.")}</span>
+                      {/* Design 200: "Verified person" as a status, icon and word (NORMA §4). */}
+                      <span className="ld-status" data-testid="profile-verified" style={{ color: 'var(--ld-ink)' }}><BadgeCheck size={15} strokeWidth={2} style={{ color: 'var(--ld-gold)' }} aria-hidden="true" />{tr("Verified person")}</span>
+                      <span className="ld-small text-center">{tr("Name from your verified document. It cannot be changed.")}</span>
                     </div>
                   ) : editingName ? (
                     <div className="flex items-center gap-2 w-full max-w-[280px]">
@@ -741,12 +753,16 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                       </button>
                     </div>
                   ) : (
-                    <button type="button" onClick={() => setEditingName(true)} className="flex items-center gap-2 group">
-                      <span className="text-[20px] font-semibold text-[#15171c]">
-                        {displayName || tr("Add display name")}
-                      </span>
-                      <span className="text-[12px] text-[#5b606b] opacity-0 group-hover:opacity-100 transition-opacity font-semibold">{tr("Edit")}</span>
-                    </button>
+                    // Design 200: a labelled field, and "Edit" always in view (it used to appear only on hover).
+                    <div className="flex flex-col items-center gap-0.5">
+                      <span className="ld-label">{tr("Name")}</span>
+                      <button type="button" onClick={() => setEditingName(true)} className="min-h-[44px] flex items-center gap-2" data-testid="profile-edit-name">
+                        <span className="text-[20px] font-semibold" style={{ color: 'var(--ld-ink)' }}>
+                          {displayName || tr("Add display name")}
+                        </span>
+                        <span className="ld-meta flex items-center gap-1" style={{ fontWeight: 600 }}><Pencil size={13} strokeWidth={2} aria-hidden="true" />{tr("Edit")}</span>
+                      </button>
+                    </div>
                   )}
 
                   {/* Bio */}
@@ -766,10 +782,13 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                       </button>
                     </div>
                   ) : (
-                    <button type="button" onClick={() => setEditingBio(true)} className="text-[14px] text-[#5b606b] group flex items-center gap-1">
-                      {bio || tr("Add a bio")}
-                      <span className="text-[12.5px] text-[#5b606b] opacity-0 group-hover:opacity-100 transition-opacity font-semibold">{tr("Edit")}</span>
-                    </button>
+                    <div className="flex flex-col items-center gap-0.5 max-w-[300px]">
+                      <span className="ld-label">{tr("About you")}</span>
+                      <button type="button" onClick={() => setEditingBio(true)} className="min-h-[44px] flex items-center gap-2 text-center" data-testid="profile-edit-bio">
+                        <span className="ld-body" style={{ color: 'var(--ld-text-2)' }}>{bio || tr("Add a bio")}</span>
+                        <span className="ld-meta flex items-center gap-1 shrink-0" style={{ fontWeight: 600 }}><Pencil size={13} strokeWidth={2} aria-hidden="true" />{tr("Edit")}</span>
+                      </button>
+                    </div>
                   )}
 
                   {/* Wallet address */}
@@ -1256,6 +1275,28 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                 </Group>
               )}
 
+              {/* Design 202: what this device does on its own, then the account's activity (212). The board's
+                  passkey list and "Lock after" are not here: the app keeps no list of passkeys and the lock has
+                  no delay. Screen privacy is the same switch as in Privacy. */}
+              <Group title={tr("On this device")}>
+                <Row
+                  icon={<EyeOff size={18} />}
+                  label={tr("Screen privacy")}
+                  sublabel={tr("Blurs the chat when you switch apps and turns off text selection. Browsers can't block screenshots.")}
+                  toggle={!!settings.anti_screenshot}
+                  onToggle={v => updateSetting('anti_screenshot', v)}
+                />
+              </Group>
+
+              <Group title={tr("Activity")}>
+                <Row
+                  icon={<History size={18} />}
+                  label={tr("Last accesses")}
+                  sublabel={tr("When each device of your account was last active")}
+                  onTap={() => setModal('last_access')}
+                />
+              </Group>
+
               <Group title={tr("Encryption")} footer={tr("Direct messages use XMTP with MLS. Messages marked as sent through the server fallback are not end to end encrypted.")}>
                 <Row
                   icon={<ShieldCheck size={18} />}
@@ -1704,6 +1745,11 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               {/* ── Linked devices (WhatsApp / Signal model) ── */}
               {modal === 'linked_devices' && (
                 <LinkedDevicesPanel address={walletAddrForDevices} onClose={() => setModal(null)} />
+              )}
+
+              {/* ── Last accesses (design 212): read only; unlinking stays in Linked devices ── */}
+              {modal === 'last_access' && (
+                <LastAccessPanel onClose={() => setModal(null)} onOpenDevices={() => setModal('linked_devices')} />
               )}
 
               {/* ── Messaging status (2 Dec 2026): is messaging working on this device? ── */}

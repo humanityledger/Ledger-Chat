@@ -15,6 +15,8 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 16-dic, ola 47 (contactos y cuenta, ola 50 del plan):** integradas 188, 200, 202 y 212. Las rutas de PENDIENTE para 200 (`LedgerChatProfile`, la ficha de otra persona) y 202 (`SecurityCenter`, de la wallet protegida) no eran las pantallas del tablero: se integraron sobre la tarjeta del perfil y la pestaña Seguridad de `LedgerSettingsFull`. 158 filas en «Integrado» según `scripts/design/map-status.py`.
+
 **Actualización 16-dic, ola 46 (llamadas: programar, compartir pantalla y resumen):** integradas 166, 171 y 177. 180 pasa de «Solo diseño» a «Falta una parte»: no hay ajustes de vídeo guardados en el dispositivo. No entran 168 (falta decidir si la isla lo dice en palabras), 170 (va con la ola de escritorio y la llamada de grupo, 172) ni 181 (fuera de esta tarea programada por su bloqueo previo, aunque la decisión delegada del 16-12 la deja integrable). 154 filas en «Integrado» según `scripts/design/map-status.py`.
 
 **Actualización 16-dic, ola 45 (entrar en una comunidad y encuestas):** integradas 122 y 140. 125 pasa de «Solo diseño» a «Falta una parte»: el escritorio del tablero necesita la lista de canales con su último mensaje y una columna que no existen. 151 filas en «Integrado» según `scripts/design/map-status.py`.
@@ -325,7 +327,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 185 | Código de contacto | **Integrado** (ola 28) | `ProfileSharePanel`: la tarjeta protegida sin cambios; enlace, acciones y restablecer como ld-cards, restablecer con `ConfirmDialog`, carga sin pulso. Se conserva el texto del código («puede abrir un chat contigo»): abrir el enlace inicia el chat y te envía una solicitud. Sin captura. |
 | 186 | Primer chat tras aceptar | Base lista | Base lista: cerrar sobre la hoja común. |
 | 187 | Solicitudes filtradas | Base lista | Base lista. Texto corregido: son los primeros mensajes que retiene el escudo de privacidad (`lib/g8/quarantine.ts`), guardados solo en este dispositivo. |
-| 188 | Lista de contactos | Solo diseño | Pestaña Contactos de `LedgerChatV2` (`sidebarTab === 'contacts'`). «Cuenta de 3 días» necesita la edad de la cuenta (091): omitirlo al integrar. |
+| 188 | Lista de contactos | **Integrado** (ola 47) | `ContactsList` (`components/chat/list/ContactsList.tsx`, `lib/chat/contacts-list.ts`) en la pestaña Contactos de `LedgerChatV2`: cuántos, «Verificados» (nombre verificado y marca dorada) y «Sin verificar», de la A a la Z. Fuera: la búsqueda (la pestaña no busca), el @usuario (un contacto guardado no lo tiene) y «Cuenta de 3 días» (091). Tablero corregido. Harness `/chat?e2e=chatlist&state=contacts`. `test/unit/chat/contacts-account-boards-188-200-202-212.test.ts`. |
 | 189 | Solicitud enviada, pendiente | Solo diseño | Solicitud pendiente. |
 | 190 | Solicitud rechazada | Solo diseño | Texto corregido: no hay plazo para volver a pedir; solo un límite de frecuencia. |
 | 191 | Perfil público web | **Integrado** (ola 28) | `app/u/page.tsx` con ld-card y un h1. Omitidos nombre, foto y verificada: la página no consulta al servidor; el chat busca el enlace tras entrar. Sin captura. |
@@ -340,9 +342,9 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 
 | N.º | Pantalla | Qué es | Qué falta exactamente |
 |---|---|---|---|
-| 200 | Cuenta y perfil | Solo diseño | `LedgerChatProfile`. |
+| 200 | Cuenta y perfil | **Integrado** (ola 47) | Tarjeta del perfil en `LedgerSettingsFull` (`profileCardBody`; `LedgerChatProfile` es la ficha de otra persona): «Cambiar foto» en palabras, «Nombre» y «Sobre ti» con etiqueta y «Editar» siempre visible (antes solo con el ratón encima), «Persona verificada» con icono y palabra. Nota del tablero corregida a lo que dice el código (te ven quienes te escriben, tus contactos y tus grupos). |
 | 201 | Nombre de usuario y enlace | **Integrado** (ola 24) | `UsernameEditor` con la estructura del tablero: el nombre en una tarjeta ld con su estado como icono y palabra (sin animación), las reglas reales (de 3 a 32 caracteres), qué pasa al cambiarlo y una acción principal. Corregido: «@x is taken» y «@x is available» se quedaban en inglés, y 8 textos de error del nombre no tenían traducción. El tablero dice que el enlace es `ledgerchat.org/@nombre` y que deja de funcionar al cambiar el nombre: en el código el enlace lleva un token aleatorio y sigue funcionando (`PUT /api/chat/username` solo cambia el nombre). Copiar enlace y QR siguen en Compartir (192). `test/unit/settings/username-board-201.test.ts`. |
-| 202 | Seguridad | Solo diseño | `SecurityCenter`. |
+| 202 | Seguridad | **Integrado** (ola 47) | Pestaña Seguridad de `LedgerSettingsFull` (`SecurityCenter` es de la wallet, protegida): bloqueo con PIN donde existe, «En este dispositivo» con «Privacidad de pantalla» (`anti_screenshot`) y «Actividad › Últimos accesos» (212). Fuera: lista de llaves de acceso, «Quitar», «Bloquear tras» y Face ID (la app pide un PIN). Tablero corregido y marcado [FUNCIÓN PROPUESTA]. |
 | 203 | Almacenamiento y datos | Solo diseño | Almacenamiento. |
 | 204 | Idioma | Solo diseño | Idioma (es, ru, de, zh). |
 | 205 | Chats y mensajes temporales | Solo diseño | Mensajes temporales. |
@@ -352,7 +354,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 209 | Ledger Relay propio | Solo diseño | Relay propio. Texto de la huella marcado como [FUNCIÓN PROPUESTA]: no se ha encontrado comprobación por huella. |
 | 210 | Ajustes en escritorio | Solo diseño | `LedgerSettingsFull` en escritorio. |
 | 211 | Diagnóstico de mensajería | Solo diseño | `MessagingStatusPanel`. |
-| 212 | Últimos accesos | Solo diseño | Accesos por dispositivo (`lastSeenAt`). |
+| 212 | Últimos accesos | **Integrado** (ola 47) | `LastAccessPanel` (`lib/link/last-access.ts`) desde Seguridad › Actividad: este dispositivo «Ahora» y cada ordenador vinculado por `lastSeenAt`, que solo cambia cuando el ordenador abre Dispositivos vinculados o pide una firma (la nota lo dice). Solo lectura; desvincular sigue en Dispositivos vinculados. Fuera: con qué llave entró cada uno. |
 | 213 | Añadir una llave de acceso | Solo diseño | `BackupPasskeyCard`. |
 | 214 | Bloqueo de la app | Falta una parte | Existe el bloqueo con PIN al abrir el chat (`biometric_lock`, «Ask for your PIN before the chat opens»); falta hacerlo con cara o huella (passkey). |
 | 215 | Liberar espacio | **Integrado** (ola 24) | Hojas «Clear cache» y «Manage media» con la estructura del tablero: qué se borra (filas ld-row con tamaño cuando el navegador lo da), qué se conserva y una acción de peligro que no es la principal. Omitido: el reparto por chat del tablero (no se mide). `test/unit/settings/free-space-board-215.test.ts`. |
