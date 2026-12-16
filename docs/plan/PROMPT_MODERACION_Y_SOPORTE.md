@@ -186,9 +186,13 @@ La lógica pura y probada vive en `lib/moderation/policy.ts` y `lib/support/poli
 - Pestañas: Denuncias, Comunidades, Suspensiones, Tickets y Registro.
 - Cada acción pide motivo; lo irreversible pide confirmación.
 
-**Diseño**
-- `components/ledger-ds` y `components/chat/ui/kit`, modo claro, sin colores sueltos.
-- Cumple todo lo de §6.
+**Diseño** (rediseño compacto del 16-12-2026, `components/operator/kit.tsx`)
+- Una sola columna (640 px en Soporte, 880 px en el panel) con la barra superior fija (Atrás y título) y zonas seguras.
+- Las pestañas y los filtros son una fila de chips que se desplaza de lado y nunca se parte en dos líneas; las pestañas muestran cuántas cosas esperan.
+- **El motivo se pide solo al actuar:** cada acción abre una hoja (abajo en el móvil, centrada en pantallas grandes) que dice qué pasa, pide el motivo y confirma. Ya no hay un campo de motivo fijo arriba.
+- Cada comunidad es una fila densa: casilla, nombre, estado, datos en una línea, dos acciones visibles y el resto en «Más». Las direcciones salen acortadas (0x1234…abcd) con botón de copiar.
+- Los tickets son una conversación: tus mensajes a la derecha y los de Ledger Chat a la izquierda, con la caja de respuesta fija abajo por encima del teclado.
+- `components/ledger-ds`, modo claro, sin colores sueltos. Cumple todo lo de §6.
 
 ## 6. Visibilidad perfecta en cada dispositivo
 

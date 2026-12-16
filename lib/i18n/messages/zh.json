@@ -6911,5 +6911,12 @@
  "{text} Every community they own is removed too.": "{text} 其拥有的所有社区也会被移除。",
  "They need to have you as a contact, or ask to join with the invite link.": "对方需要把你存为联系人，或通过邀请链接申请加入。",
  "This person cannot be added.": "无法添加此人。",
- "A community has at most 50 channels.": "一个社区最多有 50 个频道。"
+ "A community has at most 50 channels.": "一个社区最多有 50 个频道。",
+ "By": "操作人",
+ "Copy {what}": "复制 {what}",
+ "Escalated": "已升级",
+ "New and renamed public communities wait for your approval before Discover.": "新的或改名的公开社区需经你批准后才进入“发现”。",
+ "Nobody is suspended.": "没有被暂停的用户。",
+ "Reason (the people affected read it)": "原因（受影响的人会看到）",
+ "Review mode": "审核模式"
 }

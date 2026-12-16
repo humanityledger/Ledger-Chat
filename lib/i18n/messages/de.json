@@ -6911,5 +6911,12 @@
  "{text} Every community they own is removed too.": "{text} Alle ihre Communities werden ebenfalls entfernt.",
  "They need to have you as a contact, or ask to join with the invite link.": "Die Person muss dich als Kontakt gespeichert haben oder über den Einladungslink beitreten wollen.",
  "This person cannot be added.": "Diese Person kann nicht hinzugefügt werden.",
- "A community has at most 50 channels.": "Eine Community hat höchstens 50 Kanäle."
+ "A community has at most 50 channels.": "Eine Community hat höchstens 50 Kanäle.",
+ "By": "Von",
+ "Copy {what}": "{what} kopieren",
+ "Escalated": "Eskaliert",
+ "New and renamed public communities wait for your approval before Discover.": "Neue und umbenannte öffentliche Communities warten vor Entdecken auf deine Freigabe.",
+ "Nobody is suspended.": "Niemand ist gesperrt.",
+ "Reason (the people affected read it)": "Grund (die Betroffenen lesen ihn)",
+ "Review mode": "Prüfmodus"
 }

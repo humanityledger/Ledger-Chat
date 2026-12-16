@@ -6911,5 +6911,12 @@
  "{text} Every community they own is removed too.": "{text} Все его сообщества тоже будут удалены.",
  "They need to have you as a contact, or ask to join with the invite link.": "Этот человек должен сохранить вас в контактах или попросить вступить по ссылке-приглашению.",
  "This person cannot be added.": "Этого человека нельзя добавить.",
- "A community has at most 50 channels.": "В сообществе может быть не больше 50 каналов."
+ "A community has at most 50 channels.": "В сообществе может быть не больше 50 каналов.",
+ "By": "Кем",
+ "Copy {what}": "Копировать {what}",
+ "Escalated": "Передано выше",
+ "New and renamed public communities wait for your approval before Discover.": "Новые и переименованные публичные сообщества ждут вашего одобрения перед «Обзором».",
+ "Nobody is suspended.": "Ограничений нет.",
+ "Reason (the people affected read it)": "Причина (её прочитают затронутые люди)",
+ "Review mode": "Режим проверки"
 }

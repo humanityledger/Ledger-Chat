@@ -9,7 +9,8 @@
  * For each screen and viewport it saves a PNG in docs/audit/screens/2026-12-16-moderation/ and checks:
  *   - no horizontal overflow (scrollWidth <= innerWidth);
  *   - every [data-check-top] element (titles, Close) starts inside the viewport;
- *   - no visible button or link smaller than 44 px in both sides (text links inside a sentence excepted).
+ *   - no visible button or link smaller than 44 px in both sides (text links inside a sentence excepted);
+ *   - no text field squeezed under 120 px and no button cut on the right (chip rows scroll on purpose).
  * Exits 1 when a check fails. Large text (root size × 2): ZOOM=2. Dark: DARK=1.
  */
 import fs from 'node:fs';
@@ -104,6 +105,20 @@ async function checks(page) {
       if (style.visibility === 'hidden') continue;
       if (r.right > window.innerWidth + 1) problems.push(`cut on the right: ${el.tagName} "${(el.textContent || '').trim().slice(0, 40)}"`);
     }
+    // A field squeezed by its neighbours (the first redesign's search box at 390 px) or a control cut on the right.
+    for (const el of document.querySelectorAll('input:not([type=checkbox]):not([type=radio]), textarea')) {
+      const r = el.getBoundingClientRect();
+      if (r.width && r.height && r.width < 120) problems.push(`squeezed field ${Math.round(r.width)} px: ${el.getAttribute('aria-label') || el.getAttribute('placeholder') || el.tagName}`);
+    }
+    // Text squeezed into a narrow column, one word per line (the first redesign's review-mode box at 390 px).
+    for (const el of document.querySelectorAll('p, span, h1, h2, h3')) {
+      const r = el.getBoundingClientRect();
+      if (r.width && r.width < 140 && (el.textContent || '').trim().length > 40 && !el.closest('[role="tablist"], [role="radiogroup"]')) problems.push(`squeezed text ${Math.round(r.width)} px: "${(el.textContent || '').trim().slice(0, 30)}"`);
+    }
+    for (const el of document.querySelectorAll('button, a.ld-btn')) {
+      const r = el.getBoundingClientRect();
+      if (r.width && r.height && r.right > window.innerWidth + 1 && !el.closest('[role="tablist"], [role="radiogroup"]')) problems.push(`button cut on the right: "${(el.textContent || '').trim().slice(0, 30)}"`);
+    }
     // A sheet's title must be reachable: its top inside the viewport once scrolled to the top.
     for (const el of document.querySelectorAll('.lg-sheet h3, .lg-sheet [aria-label="Close"]')) {
       const r = el.getBoundingClientRect();
@@ -128,6 +143,7 @@ const SCREENS = [
   { name: 'support-new-appeal', url: '/chat?e2e=support&category=appeal&community=cm_hola' },
   { name: 'operator-reports', url: '/chat?e2e=operator', act: async (p) => { await p.waitForSelector('[data-testid="operator-reports"] article'); } },
   { name: 'operator-communities', url: '/chat?e2e=operator', act: async (p) => { await p.getByRole('tab', { name: 'Communities' }).click(); await p.waitForSelector('[data-testid="operator-communities"] article'); } },
+  { name: 'operator-ask-sheet', url: '/chat?e2e=operator', act: async (p) => { await p.getByRole('tab', { name: 'Communities' }).click(); await p.waitForSelector('[data-testid="operator-communities"] article'); await p.locator('[data-testid="operator-communities"] article button.ld-btn--primary').first().click(); await p.waitForSelector('[role="dialog"] textarea'); } },
   { name: 'operator-suspensions', url: '/chat?e2e=operator', act: async (p) => { await p.getByRole('tab', { name: 'Suspensions' }).click(); await p.waitForSelector('[data-testid="operator-suspensions"] article'); } },
   { name: 'operator-tickets', url: '/chat?e2e=operator', act: async (p) => { await p.getByRole('tab', { name: 'Tickets' }).click(); await p.waitForSelector('[data-testid="operator-tickets"] li'); } },
   { name: 'settings-linked-devices', url: '/chat?e2e=settings', act: async (p) => {
