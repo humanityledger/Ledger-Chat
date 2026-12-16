@@ -15,7 +15,7 @@
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Info, Laptop, Loader2, QrCode, RefreshCw, ShieldCheck, Smartphone, X } from 'lucide-react';
+import { Info, Laptop, QrCode, RefreshCw, ShieldCheck, Smartphone, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { clearSelfLink, removePeer } from '@/lib/link/channel';
 import { useT } from '@/lib/i18n/client';
@@ -26,6 +26,7 @@ import { BackupPasskeyCard } from '@/components/link/BackupPasskeyCard';
 import { backupDomain, isBackupHost } from '@/lib/auth/site-domains';
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 import { LdStatus } from '@/components/ledger-ds';
+import { NewDeviceCarry } from '@/components/link/NewDeviceCarry';
 
 interface Device { id: string; label: string; createdAt: number; lastSeenAt: number; expiresAt: number; current: boolean }
 
@@ -165,7 +166,8 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
       </div>
 
       {error && <p className="mb-3 rounded-2xl bg-[#fff4f2] px-4 py-3 text-[13px] text-[#8a2a17]" role="alert">{error}</p>}
-      {!data && !error && <div className="flex justify-center py-6"><Loader2 className="animate-spin text-[#5b606b]" size={20} /></div>}
+      {/* Loading is a word, not a spinning wheel (NORMA §7). */}
+      {!data && !error && <p className="ld-meta py-6 text-center" role="status">{t('Loading…')}</p>}
 
       {data && (
         <ul className="ld-card mb-4 list-none p-0" data-testid="linked-devices">
@@ -195,7 +197,7 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
                 </span>
                 {(primary || d.current) && (
                   <button type="button" onClick={() => setAskUnlink(d)} disabled={busyId === d.id} className="ld-btn ld-btn--secondary ld-btn--danger ld-btn--compact" style={{ width: 'auto', minHeight: 44 }}>
-                    {busyId === d.id ? <Loader2 size={14} className="animate-spin" /> : d.current ? t('Unlink this computer') : t('Unlink')}
+                    {busyId === d.id ? t('Unlinking…') : d.current ? t('Unlink this computer') : t('Unlink')}
                   </button>
                 )}
               </li>
@@ -210,6 +212,9 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
           <span>{t('You have reached {max} linked computers. Linking another signs out the one linked longest ago; to choose which, unlink one first.', { max: LINKED_COMPUTERS_MAX })}</span>
         </div>
       )}
+
+      {/* Design 039: what a new device of this account gets. */}
+      <NewDeviceCarry />
 
       <div className="ld-note">
         <span style={{ flex: 'none', marginTop: 2 }}><ShieldCheck size={16} aria-hidden="true" /></span>

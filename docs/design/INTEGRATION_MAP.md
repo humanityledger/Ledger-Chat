@@ -6,6 +6,7 @@
 
 Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se toca su aspecto), **Bloqueado por decisión** (005/006 entrar con wallet, 058 barra inferior: se queda el dock, 104/105 crear grupo desde el chat, 159/181 cifra de latencia).
 
+**15 de diciembre de 2026, ola 35 (dispositivos y lista):** integradas 039 (qué se trae a un dispositivo nuevo), 044 (chats archivados) y 053 (chats silenciados): 113 filas en «Integrado» según `scripts/design/map-status.py` en esta rama sobre `main` (sin las olas 32 a 34, abiertas). 049 y 054 no entran: ver `PENDIENTE_2026-12-14.md`.
 **15 de diciembre de 2026, ola 34 (recuperación y enlace de dispositivos):** integradas 002 (recuperar la cuenta), 027 (escanear para enlazar) y 028 (aprobar un dispositivo nuevo): 113 filas en «Integrado» según `scripts/design/map-status.py` sobre `main` a33ca21 (119 con las olas 32 y 33, #553 y #554, fusionadas). 015 se queda en «Diseñado» (no hay pantalla tras recuperar) y 037 pasa a función nueva (nadie avisa de un dispositivo enlazado). Ver `PENDIENTE_2026-12-14.md`.
 **15 de diciembre de 2026, ola 32 (entrada I):** integradas 001 (bienvenida), 022 (idioma al empezar) y 023 (sesión caducada): 113 filas en «Integrado» según `scripts/design/map-status.py`. 004 no se integró: /connect es más rico que el tablero y su opción de wallet depende de la decisión de 005 y 006. 023 vive en `PinPrompt`, no en `ConnectView`. Ver `PENDIENTE_2026-12-14.md`.
 **15 de diciembre de 2026, ola 31 (conversación):** integradas 059 (archivo grande recibido), 102 (vídeo dentro del chat) y 103 (escribiendo y presencia): 110 filas en «Integrado» en el mapa al unir `main` con las olas 28 a 30. 103 quita la animación en bucle de «escribiendo» y traduce la línea de presencia, que salía en inglés en todos los idiomas. Ver `PENDIENTE_2026-12-14.md`.
@@ -76,7 +77,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 036 | Conflicto: mensaje enviado desde otro dispositivo | Móvil | `D036.dc.html` | `components/chat/SyncStatusStrip.tsx` | Diseñado |
 | 037 | Dispositivo nuevo detectado | Móvil | `D037.dc.html` | `components/link/LinkedDeviceApprover.tsx` (función nueva, vista en la ola 34: ningún dispositivo avisa a los demás de que se ha enlazado uno; `LinkedDeviceApprover` es la petición de firma de un ordenador enlazado, otra pantalla) | Diseñado |
 | 038 | Límite de 10 dispositivos | Móvil | `D038.dc.html` | `components/link/LinkedDevicesPanel.tsx` (límite real: 5 ordenadores enlazados, MAX_DEVICES; al enlazar otro se cierra el más antiguo. Las 10 instalaciones de XMTP son otro límite) | Integrado |
-| 039 | Qué se trae a un dispositivo nuevo | Móvil | `D039.dc.html` | `components/link/LinkedDevicesPanel.tsx` | Diseñado |
+| 039 | Qué se trae a un dispositivo nuevo | Móvil | `D039.dc.html` | `components/link/LinkedDevicesPanel.tsx` + `components/link/NewDeviceCarry.tsx`, `lib/link/new-device-carry.ts` (ola 35: tarjeta «Qué se trae a un dispositivo nuevo» en Dispositivos enlazados, cada fila con icono y palabra y la nota de las notas privadas; tablero corregido: las notas privadas sí llegan, cifradas; los mensajes anteriores, con una copia; pendiente de captura) | Integrado |
 
 ### Lista de chats y navegación
 
@@ -86,7 +87,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 041 | Lista de chats en escritorio | Escritorio | `EscritorioLista.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
 | 042 | Filtros: no leídos, grupos, comunidades | Móvil | `ChatsFiltros.dc.html` | `components/chat/list/ChatListChrome.tsx` (ChatListFilters; Pagos se queda, NORMA §1.6) | Integrado |
 | 043 | Acciones al deslizar | Móvil | `ChatsDeslizar.dc.html` | `components/chat/SwipeableConversationRow.tsx` | Diseñado |
-| 044 | Chats archivados | Móvil | `ChatsArchivados.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
+| 044 | Chats archivados | Móvil | `ChatsArchivados.dc.html` | `components/terminal/LedgerChatV2.tsx` + `components/chat/list/ArchivedChats.tsx` (ola 35: entrada «Archivados» con el número, cabecera con Volver, título y «3 chats», y la nota; al deslizar dentro dice «Mover a la bandeja de entrada»; omitido el interruptor «Mantener archivados»: el código siempre los mantiene; harness `/chat?e2e=chatlist&state=archived`, pendiente de captura) | Integrado |
 | 045 | Búsqueda global | Escritorio | `BusquedaGlobal.dc.html` | `components/chat/LedgerChatSearchModal.tsx` (función nueva: no hay búsqueda global; `LedgerChatSearchModal` no se monta en ningún sitio) | Diseñado |
 | 046 | Búsqueda sin resultados | Móvil | `D046.dc.html` | `components/terminal/LedgerChatV2.tsx` (función nueva: depende de 045) | Diseñado |
 | 047 | Primer uso: lista vacía | Móvil | `ChatsVacio.dc.html` | `components/chat/list/ChatListChrome.tsx` (ChatListInboxEmpty) | Integrado |
@@ -95,7 +96,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 050 | Escáner: código no reconocido | Móvil | `D050.dc.html` | `components/scan/UniversalScanModal.tsx` | Integrado |
 | 051 | Permiso de cámara denegado | Móvil | `D051.dc.html` | `components/scan/UniversalScanModal.tsx` | Integrado |
 | 052 | Carpetas de chats | Móvil | `D052.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
-| 053 | Chats silenciados | Móvil | `D053.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
+| 053 | Chats silenciados | Móvil | `D053.dc.html` | `components/chat/settings/MutedChatsSheet.tsx`, `lib/chat/muted-list.ts` (ola 35: desde Ajustes › Notificaciones › Chats silenciados; cada chat con hasta cuándo y «Activar sonido» visible; mismo almacén sincronizado que la lista; harness `/chat?e2e=conversation&sheet=muted`, pendiente de captura) | Integrado |
 | 054 | Nuevo chat | Móvil | `D054.dc.html` | `components/chat/LedgerChatUserSearch.tsx` | Diseñado |
 | 055 | Cargando la lista | Móvil | `D055.dc.html` | `components/chat/list/ChatListChrome.tsx` (ChatListLoading) | Integrado |
 | 056 | Selección múltiple en la lista | Móvil | `D056.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |

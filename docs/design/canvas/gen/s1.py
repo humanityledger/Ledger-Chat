@@ -61,7 +61,7 @@ M(37, None, HERO('device', 'Nuevo dispositivo en tu cuenta', 'Un MacBook con Saf
 M(38, ('Dispositivos', '10 de 10'), N('alert', 'Has llegado al máximo de 10 dispositivos por cuenta. Para enlazar uno nuevo, desconecta uno que ya no uses.'),
   C(*[R(i, n, s, right='<button type="button" class="bs bc bd">Quitar</button>', href=None) for i, n, s in [('tablet', 'Tableta Android', 'Sin conexión hace 41 días'), ('laptop', 'PC de la oficina', 'Sin conexión hace 23 días'), ('laptop', 'MacBook · Safari', 'Activo hoy')]]),
   TXT('Y 7 más', 't3'))
-M(39, ('Qué se trae', 'A un dispositivo nuevo'), C(RST('Tus chats y comunidades', 'ok', 'Sí'), RST('Mensajes desde que lo enlazas', 'ok', 'Sí'), RST('Mensajes anteriores', 'muted', 'Con una copia'), RST('Notas privadas', 'warn', 'No'), RST('Wallet', 'ok', 'Sí, con tu llave')),
+M(39, ('Qué se trae', 'A un dispositivo nuevo'), C(RST('Tus chats y comunidades', 'ok', 'Sí'), RST('Mensajes desde que lo enlazas', 'ok', 'Sí'), RST('Mensajes anteriores', 'muted', 'Con una copia'), RST('Notas privadas', 'ok', 'Sí, cifradas'), RST('Wallet', 'ok', 'Sí, con tu llave')),
   N('lock', 'Las notas privadas llegan cifradas a tus otros dispositivos. Nadie más puede leerlas, tampoco nosotros.'))
 
 # ── Lista de chats y navegación

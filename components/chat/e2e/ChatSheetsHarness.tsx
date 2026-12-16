@@ -20,10 +20,12 @@ import { AudioCallStage, IncomingCallScreen, OutgoingCallScreen } from '@/compon
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { HistoryBackupSheet } from '@/components/chat/settings/HistoryBackupSheet';
 import { NodeChoiceSheet } from '@/components/chat/settings/NodeChoiceSheet';
+import { MutedChatsSheet } from '@/components/chat/settings/MutedChatsSheet';
+import { setSynced } from '@/lib/sync/runtime';
 import { FIXTURE_CHATS } from './chatFixtures';
 import { FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
 
-export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node'] as const;
+export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted'] as const;
 export type HarnessSheet = (typeof HARNESS_SHEETS)[number];
 
 export function isHarnessSheet(v: string | null): v is HarnessSheet {
@@ -110,6 +112,9 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
       return <SettingsSheetFrame><HistoryBackupSheet account={HARNESS_ME} initialMode="restore" onClose={noop} /></SettingsSheetFrame>;
     case 'aztec-node':
       return <SettingsSheetFrame><NodeChoiceSheet onClose={noop} /></SettingsSheetFrame>;
+    // Settings › Notifications › Muted chats (053): three fixture chats muted always, until tomorrow and for 8 hours.
+    case 'muted':
+      return <MutedHarness />;
     case 'forward':
       return (
         <ForwardSheet
@@ -135,4 +140,19 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
         />
       );
   }
+}
+
+/** Seeds the harness account's device store (this browser only) before the sheet reads it. */
+function MutedHarness() {
+  const [ready] = React.useState(() => {
+    const tomorrow8 = new Date(); tomorrow8.setDate(tomorrow8.getDate() + 1); tomorrow8.setHours(8, 0, 0, 0);
+    const [a, b, c] = FIXTURE_CHATS.map(x => x.peerAddress.toLowerCase());
+    setSynced(HARNESS_ME, {
+      [`muted:${a}`]: true,
+      [`muted:${b}`]: true, [`muteuntil:${b}`]: tomorrow8.getTime(),
+      [`muted:${c}`]: true, [`muteuntil:${c}`]: Date.now() + 8 * 3_600_000,
+    });
+    return true;
+  });
+  return ready ? <SettingsSheetFrame><MutedChatsSheet account={HARNESS_ME} onClose={noop} /></SettingsSheetFrame> : null;
 }
