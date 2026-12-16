@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { randomBytes } from 'crypto';
+import { cleanCommunityText, isSafeCommunityAvatar, maySeeJoinCode } from '@/lib/communities/sanitize';
 import { decideFor } from '@/lib/moderation/raidStore';
 import { refuseIfCommunityLocked } from '@/lib/moderation/gates';
 import { prisma } from '@/lib/prisma';
@@ -8,12 +10,9 @@ import { legacyPostsClosed } from '@/lib/communities/legacy';
 
 export const dynamic = 'force-dynamic';
 
-const clean = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
-
-const isSafeAvatar = (v: unknown): v is string =>
-  typeof v === 'string' &&
-  v.length <= 400_000 &&
-  /^(https:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(v);
+// Control, bidi-override and invisible characters out; a picture of a sane size (audit C-07, C-09).
+const clean = (v: unknown, max: number) => cleanCommunityText(v, max);
+const isSafeAvatar = isSafeCommunityAvatar;
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -97,10 +96,12 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       .catch(() => 0);
 
     const { joinCode, members, _count, ...rest } = community;
+    // The invite code only for whoever may invite (audit C-03); the member list for members.
+    const showCode = isMember && maySeeJoinCode(myRole, community.permissions?.addUsers);
     return NextResponse.json({
       community: {
         ...rest,
-        ...(isMember ? { members, joinCode } : { members: [] }),
+        ...(isMember ? { members, ...(showCode ? { joinCode } : {}) } : { members: [] }),
         isMember,
         myRole,
         membersCount: community._count?.members ?? (members || []).length,
@@ -168,6 +169,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     }
     if (body.description !== undefined) data.description = clean(body.description, 280);
     if (body.isPrivate !== undefined) data.isPrivate = Boolean(body.isPrivate);
+    // Going private: a new invite code, so the one Discover showed stops working (audit C-05).
+    if (data.isPrivate === true && community.isPrivate === false) data.joinCode = randomBytes(20).toString('hex').toUpperCase();
     if (body.avatarUrl !== undefined) data.avatarUrl = isSafeAvatar(body.avatarUrl) ? body.avatarUrl : null;
     // A new public face (name, description, picture, or going public) passes the same review as a new
     // public community (lib/moderation/raid.ts): a renamed raid community does not reach Discover.

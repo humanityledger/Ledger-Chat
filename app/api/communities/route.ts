@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireWallet } from '@/lib/security/requireWallet';
 import {
   listInMemoryCommunities,
 } from '@/lib/communities/in-memory-communities';
@@ -17,9 +16,12 @@ export async function GET(req: NextRequest) {
     const limit = Math.max(1, Math.min(isNaN(rawLimit) ? 20 : rawLimit, 50));
     const skip = (page - 1) * limit;
 
+    // Only what Discover shows (audit C-01): hidden, frozen, removed or waiting-for-review communities
+    // used to appear here, with their join link, on the public /communities page.
     const where = {
       isPrivate: false,
-      ...(search ? { name: { contains: search, mode: 'insensitive' as const } } : {}),
+      moderationStatus: 'ACTIVE',
+      ...(search ? { name: { contains: search.slice(0, 80), mode: 'insensitive' as const } } : {}),
     };
 
     let mapped: any[] = [];
@@ -31,8 +33,8 @@ export async function GET(req: NextRequest) {
           skip,
           take: limit,
           orderBy: { createdAt: 'desc' },
-          include: {
-            channels: { orderBy: { position: 'asc' } },
+          select: {
+            id: true, name: true, description: true, isPrivate: true, joinCode: true, createdAt: true,
             _count: { select: { members: true, channels: true } },
           },
         }),
@@ -60,65 +62,11 @@ export async function GET(req: NextRequest) {
   }
 }
 
-export async function POST(req: NextRequest) {
-  try {
-    const auth = await requireWallet(req);
-    if (auth.errorResponse) return auth.errorResponse;
-    const address = auth.walletAddress;
-
-    const body = await req.json().catch(() => ({}));
-    const isPrivate = Boolean(body?.isPrivate);
-    const name = typeof body?.name === 'string' ? body.name.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 64) : '';
-    const description = typeof body?.description === 'string' ? body.description.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, 500) : '';
-    if (name.length < 2) return NextResponse.json({ error: 'A name of at least 2 characters is required' }, { status: 400 });
-
-    const { randomBytes } = await import('crypto');
-    const joinCode = randomBytes(6).toString('hex').toUpperCase();
-
-    try {
-      const community = await (prisma as any).community.create({
-        data: {
-          name,
-          description,
-          isPrivate: Boolean(isPrivate),
-          ownerAddress: address.toLowerCase(),
-          joinCode,
-          members: {
-            create: {
-              walletAddress: address.toLowerCase(),
-              role: 'ADMIN',
-            },
-          },
-          channels: {
-            create: [
-              { name: 'general', description: 'General discussion', isPaid: false, position: 0 },
-              { name: 'announcements', description: 'Server announcements', isPaid: false, position: 1 },
-            ],
-          },
-          permissions: {
-            create: {},
-          },
-        },
-        include: {
-          channels: true,
-          _count: { select: { members: true } },
-        },
-      });
-
-      return NextResponse.json({
-        community: {
-          ...community,
-          slug: community.joinCode,
-          membersCount: community._count.members,
-        },
-      }, { status: 201 });
-    } catch (e: any) {
-      // Nothing is kept in this server's memory and reported as created (see app/api/chat/communities).
-      console.error('[communities POST] not created:', e?.code || e?.message);
-      return NextResponse.json({ error: 'Communities are unavailable right now. Nothing was created.', code: 'STORE_UNAVAILABLE' }, { status: 503 });
-    }
-  } catch (e: any) {
-    console.error('[communities POST]', e);
-    return NextResponse.json({ error: 'Server error' }, { status: 500 });
-  }
+/**
+ * Retired (audit C-00, 16 Dec 2026). It created communities around every check of
+ * /api/chat/communities: suspensions, daily limits, review before Discover, the end-to-end encrypted
+ * group, and the read-only rule for server-stored posts. Nothing in the app called it.
+ */
+export async function POST() {
+  return NextResponse.json({ error: 'Gone', message: 'Create communities in the app.' }, { status: 410 });
 }

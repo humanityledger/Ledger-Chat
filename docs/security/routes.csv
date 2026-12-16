@@ -162,7 +162,7 @@ route,methods,is_public,auth_mechanism,tables,file_path
 "/api/communities/[slug]/join","POST",true,"none","none","app/api/communities/[slug]/join/route.ts"
 "/api/communities/[slug]","GET",true,"none","none","app/api/communities/[slug]/route.ts"
 "/api/communities/reports","POST",false,"getSession","none","app/api/communities/reports/route.ts"
-"/api/communities","GET|POST",false,"requireWallet","none","app/api/communities/route.ts"
+"/api/communities","GET|POST",true,"none","none","app/api/communities/route.ts"
 "/api/cookies","GET|POST",true,"none","none","app/api/cookies/route.ts"
 "/api/dashboard","GET|PUT",false,"getSession","canvasState","app/api/dashboard/route.ts"
 "/api/defi/copy-trading","GET",true,"none","none","app/api/defi/copy-trading/route.ts"

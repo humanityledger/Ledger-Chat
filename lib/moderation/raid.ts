@@ -90,6 +90,20 @@ export function flagObscene(...parts: (string | null | undefined)[]): string | n
   return null;
 }
 
+// ── Impersonation ─────────────────────────────────────────────────────────────────────────────────
+// A public community that calls itself Ledger Chat, its support or a partner is how a phishing link
+// travels (security audit 16 Dec 2026, C-11). It waits for review like a flagged word.
+const RESERVED = ['ledger chat', 'humanity ledger', 'soporte oficial', 'official support', 'support team', 'equipo de soporte', 'aztec network', 'aztec labs', 'zkpassport', 'xmtp labs', 'ledger sas', 'admin team', 'moderators team'];
+const RESERVED_NORM = RESERVED.map((w) => normalizeForFilter(w).replace(/[^\p{L}\p{N}]+/gu, ''));
+
+/** The reserved name a community's name or description uses, or null. */
+export function flagImpersonation(...parts: (string | null | undefined)[]): string | null {
+  const squashed = normalizeForFilter(parts.filter(Boolean).join(' ')).replace(/[^\p{L}\p{N}]+/gu, '');
+  if (!squashed) return null;
+  for (let i = 0; i < RESERVED_NORM.length; i++) if (squashed.includes(RESERVED_NORM[i])) return RESERVED[i];
+  return null;
+}
+
 // ── Decision for a public face ────────────────────────────────────────────────────────────────────
 
 export type FaceDecision = { status: 'ACTIVE' | 'PENDING_REVIEW'; reasons: string[] };
@@ -111,12 +125,14 @@ export function decidePublicFace(input: {
   if (input.accountAgeDays === null || input.accountAgeDays < NEW_ACCOUNT_DAYS) reasons.push('new_account');
   const word = flagObscene(input.name, input.description);
   if (word) reasons.push(`words:${word}`);
+  const reserved = flagImpersonation(input.name, input.description);
+  if (reserved) reasons.push(`impersonation:${reserved}`);
   return { status: reasons.length ? 'PENDING_REVIEW' : 'ACTIVE', reasons };
 }
 
 /** The reason members and the operator read, in plain words (English source for t()). */
 export function reviewReasonText(reasons: string[]): string {
-  if (reasons.some((r) => r.startsWith('words:'))) return 'The name or description needs a look before it appears in Discover.';
+  if (reasons.some((r) => r.startsWith('words:') || r.startsWith('impersonation:'))) return 'The name or description needs a look before it appears in Discover.';
   if (reasons.includes('surge') || reasons.includes('review_all')) return 'Ledger Chat is reviewing new public communities before they appear in Discover.';
   if (reasons.includes('new_account')) return 'Communities from new accounts appear in Discover after a quick review.';
   return 'Waiting for review before it appears in Discover.';

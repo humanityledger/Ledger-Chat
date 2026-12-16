@@ -6908,5 +6908,8 @@
  "{action} {count} communities?": "¿{action}: {count} comunidades?",
  "{count} selected": "{count} seleccionadas",
  "{text} Every community they own is frozen.": "{text} Todas sus comunidades quedan congeladas.",
- "{text} Every community they own is removed too.": "{text} También se retiran todas sus comunidades."
+ "{text} Every community they own is removed too.": "{text} También se retiran todas sus comunidades.",
+ "They need to have you as a contact, or ask to join with the invite link.": "Esa persona tiene que tenerte como contacto, o pedir unirse con el enlace de invitación.",
+ "This person cannot be added.": "No se puede añadir a esta persona.",
+ "A community has at most 50 channels.": "Una comunidad tiene como máximo 50 canales."
 }
