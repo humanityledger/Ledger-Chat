@@ -61,6 +61,7 @@ import { resolveWallpaper } from '@/lib/chat/wallpapers';
 import { BUBBLE_STYLES } from '@/lib/chat/bubbleStyles';
 import { setStickerEffectsEnabled, stickerEffectsEnabled } from './StickerSceneHost';
 import { LinkedDevicesPanel } from '@/components/link/LinkedDevicesPanel';
+import { LastAccessPanel } from '@/components/link/LastAccessPanel';
 import { ProfileHeaderCard, ProfilePanel, ProfileSharePanel, UsernameEditor } from './profile/ProfileShare';
 import { useT } from '@/lib/i18n/client';
 import { AVATAR_RADIUS, UserAvatar } from '@/components/chat/UserAvatar';
@@ -1722,6 +1723,11 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               {/* ── Linked devices (WhatsApp / Signal model) ── */}
               {modal === 'linked_devices' && (
                 <LinkedDevicesPanel address={walletAddrForDevices} onClose={() => setModal(null)} />
+              )}
+
+              {/* ── Last accesses (design 212): read only; unlinking stays in Linked devices ── */}
+              {modal === 'last_access' && (
+                <LastAccessPanel onClose={() => setModal(null)} onOpenDevices={() => setModal('linked_devices')} />
               )}
 
               {/* ── Messaging status (2 Dec 2026): is messaging working on this device? ── */}
