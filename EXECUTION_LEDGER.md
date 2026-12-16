@@ -12,6 +12,12 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 16-Dic-LANDING-WEBKIT (Claude, petición directa: corregir el check "Landing in WebKit", rojo en todas las ramas desde ≥11-dic) | claude/landing-check-one-tree
+  - Tree check: still expected the two trees removed on 21/11 (data-landing="mobile", data-scene). Now checks the one tree (data-site="public") and that no shared cache can mix devices.
+  - Real bug found by it: Next 15.5 replaces the page's Vary (build/templates/app-page.js, setHeader), so / went out `public` without `Vary: User-Agent` while its shell differs by device. / is now `Cache-Control: private, max-age=0, must-revalidate` (next.config.js).
+  - Real blank screens: a section reached by a jump (fast flick, #link, scrolling back up) faded from opacity 0 over 0.9 s. ScrollMotion now shows those at once (data-instant, no transition); scrolled into normally they still ease in.
+  - Probe false positives: dark gradients (closing card, sign-up document) counted as nothing; a 5×4 grid fell between caption lines. Gradients with a strong colour now count; grid 6×10.
+  - Evidence (local production build, Chrome as Chromium; Pixel 7 + desktop): tree 2/2 ok, "PASS: something visible on every screen, down and up" (was 7 blank). Not run here: WebKit (no WebKit in the sandbox); the iPhone rAF gate (p95 51–75 ms in CI since ≥11-dic) is unchanged.
 - [~] SESSION 15-Dic-CALLS-PASSKEY (Claude, petición directa: PiP con fallos, llamada entrante al abrir la app, passkey sin pasaporte) | claude/calls-pip-pending-offer + claude/passkey-without-document-copy
   - Incoming call on entry: the XMTP stream only brings new messages, so an offer sent while the app was closed never rang. The poll now looks at the newest call signal of each DM (lib/calls/pending-offer.ts: fresh offer from the other person, not answered, declined or hung up, under 45 s, 2 min clock skew) and rings through the same ringForOffer as the stream; the missed-call timer uses what is left of the 45 s window.
   - PiP: the floating window's mic and camera buttons never showed their state, their labels were English only, and the self view stayed on with the camera off. Fixed in callPip.ts (paintToggle, updateCallPipState) and CallWindow.tsx. Root cause of Stefan's report not confirmed: asked what he sees.

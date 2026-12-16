@@ -7,7 +7,10 @@ that parses as a mobile device, or `Sec-CH-UA-Mobile: ?1`) get the phone tree in
 `components/landing/mobile`. Tablets, iPads and desktops get the immersive landing in
 `components/landing/immersive`, which the phone tree never imports. Responses for `/` carry
 `Vary: User-Agent, Sec-CH-UA-Mobile` and `Accept-CH: Sec-CH-UA-Mobile`, so no cache serves one tree to
-the other (`middleware.ts`). On the phone tree the root layout mounts none of the app's fixed layers or
+the other (`middleware.ts`). Since 21 November 2026 `/` renders one tree (`components/landing/site`) and
+only the document shell still differs by device. Next 15.5 replaces the page's `Vary` with its own, so
+since 16 December 2026 `/` is also `Cache-Control: private` (`next.config.js`): browsers keep it, shared
+caches do not. On the phone tree the root layout mounts none of the app's fixed layers or
 providers, and links into the app are full page loads.
 
 The phone tree keeps these rules, and CI holds them (`test/unit/landing/mobile-tree.test.ts`,

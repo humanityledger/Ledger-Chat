@@ -570,12 +570,16 @@ const nextConfig = {
                     { key: 'Expires',       value: '0' },
                 ]
             },
-            //  The landing serves two trees from one URL, by device (lib/landing/device.ts): every
-            //  cache keys / on the headers that decide. Set here because Next replaces a Vary set by
-            //  the middleware with its own; it appends its RSC values to this one.
+            //  / is one landing tree, but its document shell differs by device (app/layout.tsx,
+            //  lib/landing/device.ts), so no shared cache may hand one device's page to another.
+            //  Next 15.5 sets the page's Vary itself (build/templates/app-page.js: setHeader, not
+            //  append), dropping this one and the middleware's, so the page is private as well:
+            //  browsers and the service worker still keep it, CDNs and proxies do not. Comes after
+            //  the HTML rule above, so its Cache-Control wins.
             {
                 source: '/',
                 headers: [
+                    { key: 'Cache-Control', value: 'private, max-age=0, must-revalidate' },
                     { key: 'Vary',      value: 'User-Agent, Sec-CH-UA-Mobile' },
                     { key: 'Accept-CH', value: 'Sec-CH-UA-Mobile' },
                 ]
