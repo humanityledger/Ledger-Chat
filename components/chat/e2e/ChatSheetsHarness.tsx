@@ -17,6 +17,9 @@ import { ReportMessageSheet } from '@/components/chat/ReportMessageSheet';
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 import { ForwardSheet } from '@/components/chat/ForwardSheet';
 import { AudioCallStage, IncomingCallScreen, OutgoingCallScreen } from '@/components/chat/call/CallScreens';
+import { ScreenShareBar } from '@/components/chat/call/CallChrome';
+import { CallSummarySheet } from '@/components/chat/call/CallSummarySheet';
+import { ScheduleMeetingSheet } from '@/components/chat/ScheduleMeetingSheet';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { HistoryBackupSheet } from '@/components/chat/settings/HistoryBackupSheet';
 import { NodeChoiceSheet } from '@/components/chat/settings/NodeChoiceSheet';
@@ -29,7 +32,7 @@ import type { Article } from '@/lib/chat/article';
 import { FIXTURE_CHATS } from './chatFixtures';
 import { FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
 
-export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'article', 'article-editor', 'story'] as const;
+export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'article', 'article-editor', 'story', 'meeting', 'call-ended', 'call-sharing'] as const;
 export type HarnessSheet = (typeof HARNESS_SHEETS)[number];
 
 export function isHarnessSheet(v: string | null): v is HarnessSheet {
@@ -120,6 +123,19 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
       return <div className="fixed inset-0 z-50"><OutgoingCallScreen peerName={FIXTURE_PEER.displayLabel} peerAddress={FIXTURE_PEER.peerAddress} isVideo={false} onCancel={noop} /></div>;
     case 'call-live':
       return <div className="fixed inset-0 z-50 bg-white"><AudioCallStage peerName={FIXTURE_PEER.displayLabel} peerAddress={FIXTURE_PEER.peerAddress} connected startedAt={Date.now() - 83_000} /></div>;
+    // Wave 46: schedule a call (166), a finished call's summary (177), sharing your screen (171).
+    case 'meeting':
+      return <ScheduleMeetingSheet open onClose={noop} peerName={FIXTURE_PEER.displayLabel} onSend={async () => false} />;
+    case 'call-ended':
+      return (
+        <CallSummarySheet
+          summary={{ kind: 'audio', callerIsMe: true, startedAtMs: Date.now() - 900_000, endedAtMs: Date.now() - 900_000 + 768_000, durationSec: 768 }}
+          onClose={noop}
+          onCallAgain={noop}
+        />
+      );
+    case 'call-sharing':
+      return <div className="fixed inset-0 z-50 bg-[#0f1115]"><ScreenShareBar peerName={FIXTURE_PEER.displayLabel} onStop={noop} /></div>;
     case 'call-poor':
       return <div className="fixed inset-0 z-50 bg-white"><AudioCallStage peerName={FIXTURE_PEER.displayLabel} peerAddress={FIXTURE_PEER.peerAddress} connected startedAt={Date.now() - 83_000} poorConnection /></div>;
     // Settings › Data and backup sheets (designs 031, 032, 218), in the same sheet material as Settings.

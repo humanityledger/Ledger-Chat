@@ -15,6 +15,8 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 16-dic, ola 46 (llamadas: programar, compartir pantalla y resumen):** integradas 166, 171 y 177. 180 pasa de «Solo diseño» a «Falta una parte»: no hay ajustes de vídeo guardados en el dispositivo. No entran 168 (falta decidir si la isla lo dice en palabras), 170 (va con la ola de escritorio y la llamada de grupo, 172) ni 181 (fuera de esta tarea programada por su bloqueo previo, aunque la decisión delegada del 16-12 la deja integrable). 154 filas en «Integrado» según `scripts/design/map-status.py`.
+
 **Actualización 16-dic, ola 45 (entrar en una comunidad y encuestas):** integradas 122 y 140. 125 pasa de «Solo diseño» a «Falta una parte»: el escritorio del tablero necesita la lista de canales con su último mensaje y una columna que no existen. 151 filas en «Integrado» según `scripts/design/map-status.py`.
 
 **Actualización 16-dic, ola 44 (dentro de un canal):** integradas 124, 127 y 145. 149 filas en «Integrado» según `scripts/design/map-status.py`.
@@ -296,21 +298,21 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 163 | Llamada de grupo | Función nueva | No hay llamadas de grupo: `app/api/call/room*` y `/api/call/token` están retiradas (`lib/security/retiredRoutes.ts`, 410) y `GroupCallBubble` dice que no existen. Ficha `docs/plan/fichas/163-llamada-de-grupo.md` (propuesta; va con 172). |
 | 164 | Llamada que no conecta | Falta una parte | Hoy un fallo de conexión es un aviso emergente («The call couldn't connect through this network…») y la llamada se cierra (`connectFailedRef`, `LedgerChatV2`). Falta la pantalla con «Volver a llamar» y «Escribir». El código sabe si se ofreció relay TURN (`ownTurnRef`), no «12 s sin respuesta» ni el nombre del relay. |
 | 165 | Ajustes de llamadas | Solo diseño | **Integrado (ola 42)** en Ajustes › Llamadas. Fuera: «Quién puede llamarte», el nombre del relay, Ahorro de datos y micrófono/sonido como ajustes fijos (solo existen durante la llamada, en Más › Ajustes de llamada). |
-| 166 | Programar una llamada | Solo diseño | `ScheduleMeetingSheet`. |
+| 166 | Programar una llamada | Solo diseño | **Integrado (ola 46)** en `ScheduleMeetingSheet`. Fuera: «Crear un enlace» (178, función nueva) y «Avisar 10 min antes» (no existe aviso; el botón Unirme se enciende diez minutos antes y la nota lo dice). |
 | 167 | Llamando | Solo diseño | `CallScreens` (saliente). |
 | 168 | Llamada minimizada | Solo diseño | Revisado en la ola 42 y no integrado: la llamada minimizada es la isla y la ventana flotante de `components/activities` (más ricas que la barra del tablero), y el tablero es de una llamada de grupo (163). Falta decidir si la isla debe decir «Llamada con …» y «Volver» en palabras. |
 | 169 | Tarjeta de reunión en el chat | Solo diseño | `MeetingCard`. |
 | 170 | Videollamada en escritorio | Solo diseño | `CallScreens`. |
-| 171 | Compartir pantalla | Solo diseño | Compartir pantalla (`getDisplayMedia`). |
+| 171 | Compartir pantalla | Solo diseño | **Integrado (ola 46)** con `ScreenShareBar` (`CallChrome`). Fuera: el nombre de la ventana compartida y «las notificaciones se ocultan». Las miniaturas de grupo son de 172 (función nueva). |
 | 172 | Llamada de grupo en escritorio | Función nueva | Como 163 (ola 42): no hay llamadas de grupo. Ficha `docs/plan/fichas/163-llamada-de-grupo.md` (propuesta). |
 | 173 | Sala de espera de una reunión | Función nueva | No existe sala de espera. |
 | 174 | Permisos de cámara y micrófono | Solo diseño | Permisos denegados. |
 | 175 | Llamada en espera | Función nueva | No existe llamada en espera. |
 | 176 | Calidad baja | Solo diseño | **Integrado (ola 42)** en `AudioCallStage`. Fuera: «Hemos bajado la calidad» (en voz el código no la baja), las cifras, «Tu red» y «Ver diagnóstico». |
-| 177 | Llamada terminada: resumen | Solo diseño | Duración en el historial de llamadas. |
+| 177 | Llamada terminada: resumen | Solo diseño | **Integrado (ola 46)**: el resumen se abre desde la llamada terminada del chat (`CallSummarySheet`, `callSummaryOf`). Fuera: calidad, ruta y datos usados (el código no los guarda al colgar). No se abre solo al colgar: al colgar sigue el aviso «Llamada finalizada», sin pantalla nueva en medio. |
 | 178 | Unirse a una llamada por enlace | Función nueva | No existe unirse a una llamada por enlace. |
 | 179 | Rechazar con un mensaje | Función nueva | No existe rechazar con un mensaje. |
-| 180 | Ajustes de vídeo | Solo diseño | Elegir cámara y micrófono (`enumerateDevices`). |
+| 180 | Ajustes de vídeo | Falta una parte | Revisado en la ola 46 y no integrado: no hay ajustes de vídeo guardados en el dispositivo. Durante una llamada, Más › Ajustes de llamada tiene «Ahorro de datos» (sí o no, 360p) y «Supresión de ruido» (`LedgerChatV2`); faltan, como ajustes fijos con su clave en `lib/settings/schema.ts`, la calidad (Automática, Alta, Ahorro de datos), «Empezar con la cámara apagada» y la cámara por defecto. |
 | 181 | Relay lento durante la llamada | Solo diseño | Decidido (16-12): sin cifras; «Relay lento» con icono y palabra, como 176. |
 
 ### Contactos y solicitudes

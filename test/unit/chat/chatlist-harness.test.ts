@@ -134,7 +134,7 @@ describe('sheets over the conversation (069–075)', () => {
     const h = read('components/chat/e2e/ChatSheetsHarness.tsx');
     const shots = read('scripts/ui/screenshots.mjs');
     const names = (h.match(/HARNESS_SHEETS = \[([^\]]+)\]/)?.[1] || '').match(/'[a-z-]+'/g) || [];
-    expect(names.length).toBe(21);
+    expect(names.length).toBeGreaterThanOrEqual(24);
     for (const n of names) expect(shots).toContain(n);
     expect(h).not.toMatch(/@xmtp|fetch\(/);
   });
