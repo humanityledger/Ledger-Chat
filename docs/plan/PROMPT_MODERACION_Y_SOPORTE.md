@@ -197,7 +197,7 @@ Es obligatorio para todo lo que toques y para lo que tus capturas destapen.
   - que el título y Cerrar de cada hoja están dentro del viewport (`getBoundingClientRect().top >= 0`);
   - que ningún botón mide menos de 44 px.
 - Repite las capturas con la letra al 200 % y en oscuro.
-- Las capturas van en `docs/audit/screens/2026-12-16-moderation/` y su lista en el informe.
+- Script: `scripts/ui/moderation-screens.mjs` (harness `/chat?e2e=support|operator|settings`, API respondida por la prueba). Los PNG se generan en `docs/audit/screens/2026-12-16-moderation/` y no se suben; sí se suben los informes `report*.json`.
 - El hardware real de Stefan (iPhone 16e, Redmi Note 13 Pro 4G, un Samsung de gama baja y dos ASUS) queda en la lista de comprobación humana del PR.
 
 ## 7. Marcas oficiales de las monedas
@@ -282,12 +282,12 @@ Es obligatorio para todo lo que toques y para lo que tus capturas destapen.
 | Marcas de ETH, USDT y DAI | hecho |
 | Hojas de Ajustes a la altura de la pantalla y cabecera fija en Dispositivos vinculados | hecho |
 | Hoja de denuncia (comunidad y texto opcional), fila en Gestionar, aviso de moderación | hecho |
-| `/support`, `/operator` y la fila en Ajustes | pendiente |
-| Textos en es, ru, de y zh | pendiente |
-| Tests nuevos | pendiente |
-| Matriz de capturas de §6 | pendiente |
-| Borrador legal e informe de verificación | pendiente |
-| PR | pendiente |
+| `/support`, `/operator` y la fila en Ajustes | hecho |
+| Textos en es, ru, de y zh (115 claves) | hecho |
+| Tests nuevos y ajustados | hecho |
+| Matriz de capturas de §6 (63/63 normal, letra al doble y oscuro del sistema) | hecho |
+| Borrador legal e informe de verificación | hecho |
+| Comprobación en staging y en el hardware real | pendiente (lista en el informe) |
 
 ## 12. Lo que decide Stefan
 
