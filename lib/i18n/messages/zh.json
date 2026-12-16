@@ -6604,5 +6604,17 @@
  "Write an email address we can reply to.": "请填写我们可以回复的电子邮箱地址。",
  "A wallet address starts with 0x and has 40 more characters. Leave it empty if you are not sure.": "钱包地址以 0x 开头，后面还有 40 个字符。不确定的话请留空。",
  "The beta is only for people aged 18 or older.": "测试版仅面向 18 岁及以上人士。",
- "We need your permission to reply to this email.": "我们需要你的许可才能回复此邮箱。"
+ "We need your permission to reply to this email.": "我们需要你的许可才能回复此邮箱。",
+ "Machine translated": "机器翻译",
+ "You can change it later in Settings.": "之后可以在设置中更改。",
+ "Step {n} of {total}": "第 {n} 步，共 {total} 步",
+ "Private messages and payments in one app": "私密消息和付款，集于一个应用",
+ "Three things worth knowing before you start.": "开始之前，有三件事值得了解。",
+ "Only the people in the chat read it": "只有聊天中的人能读到",
+ "Messages are encrypted on your device and we cannot read them. If you turn on notification previews, their text passes through our server.": "消息在你的设备上加密，我们无法读取。如果你开启通知预览，预览文字会经过我们的服务器。",
+ "Your account lives on your devices": "你的账户保存在你的设备上",
+ "There is no password we could reset. You can add a backup passkey or another device in Settings → Linked devices.": "没有可以由我们重置的密码。你可以在 设置 → 已关联的设备 中添加备用通行密钥或其他设备。",
+ "It is a beta": "这是测试版",
+ "Payments have limits during the beta, and the Aztec network is in its alpha.": "测试期间付款有限额，Aztec 网络处于 Alpha 阶段。",
+ "For your security, the session in this browser has ended. Your chats stay in your encrypted inbox.": "为了你的安全，此浏览器中的会话已过期。你的聊天仍在你的加密收件箱中。"
 }

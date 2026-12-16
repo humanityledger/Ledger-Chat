@@ -39,8 +39,10 @@ M(21, ('Términos de la beta', 'Léelos antes de seguir'), CP('<p class="t1s">Lo
   '<label style="display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; font-size: 14px; line-height: 20px"><input type="checkbox" style="width: 20px; height: 20px; margin: 0; flex: none; accent-color: #15171c">He leído y acepto los términos de la beta.</label>',
   bar_html=bar('Aceptar y seguir'))
 M(22, ('Idioma', 'Puedes cambiarlo luego en Ajustes'), RG('Idioma', ('Español', None, True), ('English', None, False), ('Deutsch', 'Traducido por máquina', False), ('Русский', 'Traducido por máquina', False), ('中文', 'Traducido por máquina', False)), bar_html=bar('Continuar'))
-M(23, None, HERO('lock', 'Vuelve a entrar', 'Por seguridad, la sesión de este navegador ha caducado. Tus chats siguen aquí, cifrados.', 'subtle', True),
-  N('clock', 'Las sesiones caducan a los 7 días.'), bar_html=bar('Entrar con tu llave de acceso'))
+# 023: sin plazo fijo. La cookie dura 7 días pero /api/auth/session-heal la renueva hasta 30 días desde que entraste;
+# el botón lleva a /connect, que ofrece todas las formas de entrar (components/chat/pin/PinPrompt.tsx, fase nosession).
+M(23, None, HERO('lock', 'Volver a iniciar sesión', 'Por seguridad, la sesión de este navegador ha caducado. Tus chats siguen en tu buzón cifrado.', 'subtle', True),
+  bar_html=bar('Volver a iniciar sesión'))
 
 # ── Dispositivos y sincronización
 M(29, None, HERO('clock', 'El código ha caducado', 'Los códigos para enlazar duran 2 minutos. Pide uno nuevo en el otro dispositivo.', 'warn', True), bar_html=bar('Escanear otro código'))

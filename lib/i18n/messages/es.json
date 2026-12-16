@@ -6604,5 +6604,17 @@
  "Write an email address we can reply to.": "Escribe un correo al que podamos responder.",
  "A wallet address starts with 0x and has 40 more characters. Leave it empty if you are not sure.": "Una dirección de wallet empieza por 0x y tiene 40 caracteres más. Déjala vacía si no estás seguro.",
  "The beta is only for people aged 18 or older.": "La beta es solo para mayores de 18 años.",
- "We need your permission to reply to this email.": "Necesitamos tu permiso para responder a este correo."
+ "We need your permission to reply to this email.": "Necesitamos tu permiso para responder a este correo.",
+ "Machine translated": "Traducido por máquina",
+ "You can change it later in Settings.": "Puedes cambiarlo luego en Ajustes.",
+ "Step {n} of {total}": "Paso {n} de {total}",
+ "Private messages and payments in one app": "Mensajes y pagos privados en una sola app",
+ "Three things worth knowing before you start.": "Tres cosas que conviene saber antes de empezar.",
+ "Only the people in the chat read it": "Solo lo leéis quienes estáis en el chat",
+ "Messages are encrypted on your device and we cannot read them. If you turn on notification previews, their text passes through our server.": "Los mensajes se cifran en tu dispositivo y no podemos leerlos. Si activas las vistas previas de los avisos, su texto pasa por nuestro servidor.",
+ "Your account lives on your devices": "Tu cuenta vive en tus dispositivos",
+ "There is no password we could reset. You can add a backup passkey or another device in Settings → Linked devices.": "No hay contraseña que podamos restablecer. Puedes añadir una llave de acceso de reserva u otro dispositivo en Ajustes → Dispositivos vinculados.",
+ "It is a beta": "Es una beta",
+ "Payments have limits during the beta, and the Aztec network is in its alpha.": "Los pagos tienen límites durante la beta y la red de Aztec está en fase alfa.",
+ "For your security, the session in this browser has ended. Your chats stay in your encrypted inbox.": "Por seguridad, la sesión de este navegador ha caducado. Tus chats siguen en tu buzón cifrado."
 }

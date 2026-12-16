@@ -6604,5 +6604,17 @@
  "Write an email address we can reply to.": "Укажите адрес электронной почты, на который мы сможем ответить.",
  "A wallet address starts with 0x and has 40 more characters. Leave it empty if you are not sure.": "Адрес кошелька начинается с 0x и содержит ещё 40 символов. Если не уверены, оставьте поле пустым.",
  "The beta is only for people aged 18 or older.": "Бета-версия только для лиц от 18 лет.",
- "We need your permission to reply to this email.": "Нам нужно ваше разрешение, чтобы ответить на этот адрес."
+ "We need your permission to reply to this email.": "Нам нужно ваше разрешение, чтобы ответить на этот адрес.",
+ "Machine translated": "Машинный перевод",
+ "You can change it later in Settings.": "Его можно изменить позже в настройках.",
+ "Step {n} of {total}": "Шаг {n} из {total}",
+ "Private messages and payments in one app": "Приватные сообщения и платежи в одном приложении",
+ "Three things worth knowing before you start.": "Три вещи, которые стоит знать перед началом.",
+ "Only the people in the chat read it": "Читают только участники чата",
+ "Messages are encrypted on your device and we cannot read them. If you turn on notification previews, their text passes through our server.": "Сообщения шифруются на вашем устройстве, и мы не можем их прочитать. Если вы включите предпросмотр в уведомлениях, их текст будет проходить через наш сервер.",
+ "Your account lives on your devices": "Ваш аккаунт живёт на ваших устройствах",
+ "There is no password we could reset. You can add a backup passkey or another device in Settings → Linked devices.": "Нет пароля, который мы могли бы сбросить. Резервный ключ доступа или другое устройство можно добавить в разделе Настройки → Привязанные устройства.",
+ "It is a beta": "Это бета-версия",
+ "Payments have limits during the beta, and the Aztec network is in its alpha.": "Во время беты у платежей есть лимиты, а сеть Aztec находится в альфа-версии.",
+ "For your security, the session in this browser has ended. Your chats stay in your encrypted inbox.": "В целях безопасности сеанс в этом браузере завершён. Ваши чаты остаются в зашифрованном почтовом ящике."
 }
