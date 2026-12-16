@@ -5,6 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { BellOff, Bell, Phone, Video, Wallet } from 'lucide-react';
 import { PeerAvatar, shortAddr } from './ui/kit';
 import { GLYPH_COUNT, safetyGlyphs, type InboxDevices } from '@/lib/chat/safety-glyphs';
+import { groupMetaLine, type GroupSummary } from '@/lib/chat/group-roster';
 import { ContactInfoSections } from './ContactInfoPanel';
 import { ChatCredit } from './ChatCredit';
 import { useT } from '@/lib/i18n/client';
@@ -46,6 +47,7 @@ export function ChatDetailsPanel({
   onBlock,
   onReport,
   onClearChat,
+  group,
 }: {
   peerAddress: string;
   peerName: string;
@@ -60,6 +62,8 @@ export function ChatDetailsPanel({
   onBlock: () => void;
   onReport?: () => void;
   onClearChat?: () => void;
+  /** Design 106: who is in the group. Only for a group chat. */
+  group?: GroupSummary;
 }) {
   const t = useT();
   const { verified } = useVerifiedName(isGroupId(peerAddress) ? null : peerAddress);
@@ -133,7 +137,7 @@ export function ChatDetailsPanel({
         <PeerAvatar address={peerAddress} name={peerName} size={72} />
         <div className="min-w-0 max-w-full mt-2">
           <h2 className="ld-title inline-flex items-center gap-1.5 max-w-full"><span className="truncate">{peerName}</span><GoldTickFor address={peerAddress} size={17} /></h2>
-          <p className="ld-meta font-mono tabular-nums">{shortAddr(peerAddress)}</p>
+          <p className={`ld-meta ${isGroup ? '' : 'font-mono tabular-nums'}`}>{isGroup ? groupMetaLine(group?.roster, t) : shortAddr(peerAddress)}</p>
         </div>
         {verified && <div className="mt-1"><LdStatus kind="ok">{t("Verified person")}</LdStatus></div>}
       </div>
@@ -194,6 +198,7 @@ export function ChatDetailsPanel({
         onReport={onReport}
         onClearChat={onClearChat}
         client={client}
+        group={isGroup ? (group ?? { roster: null, membersLine: t("Group") }) : undefined}
       />
 
       <div className="flex-1 min-h-6" />

@@ -6682,5 +6682,16 @@
  "Save draft": "Guardar borrador",
  "Formula with an error": "Fórmula con un error",
  "{w} words · {n} min read": "{w} palabras · {n} min de lectura",
- "The article is end-to-end encrypted, like a message. Only the members of the chat or community where you publish it can read it.": "El artículo se cifra de extremo a extremo, igual que un mensaje. Solo lo leen los miembros del chat o de la comunidad donde lo publiques."
+ "The article is end-to-end encrypted, like a message. Only the members of the chat or community where you publish it can read it.": "El artículo se cifra de extremo a extremo, igual que un mensaje. Solo lo leen los miembros del chat o de la comunidad donde lo publiques.",
+ "Group": "Grupo",
+ "Group · 1 person": "Grupo · 1 persona",
+ "Group · {count} people": "Grupo · {count} personas",
+ "Only you": "Solo tú",
+ "{names} and you": "{names} y tú",
+ "{names} and {count} more": "{names} y {count} más",
+ "Group info for {name}": "Información del grupo {name}",
+ "Group info": "Información del grupo",
+ "Favorite chat": "Chat favorito",
+ "Shown once the group has synced on this device.": "Aparece cuando el grupo se haya sincronizado en este dispositivo.",
+ "Messages you send in this group from now on disappear for everyone after the time you choose. Messages already sent are not affected.": "Los mensajes que envíes a este grupo a partir de ahora desaparecen para todos tras el tiempo que elijas. Los ya enviados no cambian."
 }

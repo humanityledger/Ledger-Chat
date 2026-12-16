@@ -6682,5 +6682,16 @@
  "Save draft": "Сохранить черновик",
  "Formula with an error": "Формула с ошибкой",
  "{w} words · {n} min read": "{w} слов · {n} мин чтения",
- "The article is end-to-end encrypted, like a message. Only the members of the chat or community where you publish it can read it.": "Статья шифруется сквозным шифрованием, как сообщение. Прочитать её могут только участники чата или сообщества, где вы её опубликуете."
+ "The article is end-to-end encrypted, like a message. Only the members of the chat or community where you publish it can read it.": "Статья шифруется сквозным шифрованием, как сообщение. Прочитать её могут только участники чата или сообщества, где вы её опубликуете.",
+ "Group": "Группа",
+ "Group · 1 person": "Группа · 1 участник",
+ "Group · {count} people": "Группа · участников: {count}",
+ "Only you": "Только вы",
+ "{names} and you": "{names} и вы",
+ "{names} and {count} more": "{names} и ещё {count}",
+ "Group info for {name}": "Сведения о группе {name}",
+ "Group info": "Сведения о группе",
+ "Favorite chat": "Избранный чат",
+ "Shown once the group has synced on this device.": "Появится, когда группа синхронизируется на этом устройстве.",
+ "Messages you send in this group from now on disappear for everyone after the time you choose. Messages already sent are not affected.": "Сообщения, которые вы отправите в эту группу с этого момента, исчезнут у всех через выбранное время. Уже отправленные не изменятся."
 }

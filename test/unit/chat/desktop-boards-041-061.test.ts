@@ -91,7 +91,8 @@ describe('The conversation on a wide screen: third column (061)', () => {
     expect(details).toContain('<PeerAvatar address={peerAddress} name={peerName} size={72} />');
     expect(details).toMatch(/<h2 className="ld-title[^"]*">/);
     expect(details).toContain('<GoldTickFor address={peerAddress}');
-    expect(details).toContain('<p className="ld-meta font-mono tabular-nums">{shortAddr(peerAddress)}</p>');
+    // The address for a person; a group gets its members line instead (106, wave 40).
+    expect(details).toContain("<p className={`ld-meta ${isGroup ? '' : 'font-mono tabular-nums'}`}>{isGroup ? groupMetaLine(group?.roster, t) : shortAddr(peerAddress)}</p>");
     // Icon and word, only for a verified person account, never for a group.
     expect(details).toContain('useVerifiedName(isGroupId(peerAddress) ? null : peerAddress)');
     expect(details).toContain('{verified && <div className="mt-1"><LdStatus kind="ok">{t("Verified person")}</LdStatus></div>}');

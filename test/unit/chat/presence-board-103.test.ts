@@ -69,7 +69,8 @@ describe('presence on the board structure (103)', () => {
   it('the chat passes translated sentences and still honours typing_indicators', () => {
     const chat = read('components/terminal/LedgerChatV2.tsx');
     expect(chat).toContain('typingLabel={tr("{name} is typing…", { name: getDisplayName(activePeer!) })}');
-    expect(chat).toMatch(/idle=\{\(peerStatus\.lastSeen \? lastSeenText\(peerStatus\.lastSeen, new Date\(\), tr\) : null\)/);
+    // A group shows who is in it instead (design 107, group-boards-106-107.test.ts).
+    expect(chat).toMatch(/idle=\{activeGroup[\s\S]{0,200}?: \(peerStatus\.lastSeen \? lastSeenText\(peerStatus\.lastSeen, new Date\(\), tr\) : null\)/);
     expect(chat).not.toMatch(/`Last seen (today|yesterday)/);
     expect(chat).toMatch(/if \(ledgerSettings\?\.typing_indicators === false\) continue;/);
     expect(fs.existsSync('components/chat/TypingIndicator.tsx')).toBe(false);
