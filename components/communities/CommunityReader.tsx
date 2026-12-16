@@ -1414,6 +1414,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
           address={openMember}
           me={me}
           nameFor={nameFor}
+          communityName={name || undefined}
           onClose={() => setOpenMember(null)}
           onMessage={onMessage}
           onPay={onPay}

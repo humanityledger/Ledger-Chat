@@ -21,8 +21,9 @@ export interface MemberRow { walletAddress: string; role?: string; joinedAt?: st
 export interface CommunityPeople { communityId: string; ownerAddress?: string | null; members: MemberRow[] }
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+// Design 128: ink, white and grey only. The blue and violet role colours were left over from an older look.
 const ROLE_TONE: Record<CommunityRole, string> = {
-  OWNER: 'bg-[#15171c] text-white', ADMIN: 'bg-[#e8f1ff] text-[#1f5fd6]', MODERATOR: 'bg-[#f1ecff] text-[#6b3fd1]', MEMBER: 'bg-[#f2f3f5] text-[#4a505c]',
+  OWNER: 'bg-[var(--ld-ink)] text-[var(--ld-surface)]', ADMIN: 'bg-[var(--ld-subtle)] text-[var(--ld-ink)]', MODERATOR: 'bg-[var(--ld-subtle)] text-[var(--ld-ink)]', MEMBER: 'bg-[var(--ld-subtle)] text-[var(--ld-text-2)]',
 };
 
 export function RoleBadge({ role }: { role: CommunityRole }) {
@@ -43,8 +44,10 @@ export function useCommunityMembers(communityId: string, refreshKey = 0) {
   return members;
 }
 
-export function MemberSheet({ people, address, me, nameFor, onClose, onMessage, onPay, onChanged }: {
+export function MemberSheet({ people, address, me, nameFor, communityName, onClose, onMessage, onPay, onChanged }: {
   people: CommunityPeople;
+  /** Design 128: the community's name, under "Member profile". */
+  communityName?: string;
   address: string;
   me: string;
   nameFor?: (a: string) => string | undefined;
@@ -89,7 +92,8 @@ export function MemberSheet({ people, address, me, nameFor, onClose, onMessage, 
     } catch { toast.error(t('Could not reach the server. Try again.')); }
   };
 
-  const btn = 'flex flex-col items-center justify-center gap-1 min-h-[64px] rounded-2xl bg-[#f2f3f5] hover:bg-[#e8eaee] text-[#15171c] text-[12.5px] font-medium transition-colors disabled:opacity-40';
+  const btn = 'flex flex-col items-center justify-center gap-1 min-h-[64px] rounded-2xl bg-[var(--ld-subtle)] text-[var(--ld-ink)] text-[13px] font-medium disabled:opacity-40';
+  const joinedText = joined && !Number.isNaN(joined.getTime()) ? t('Joined {date}', { date: joined.toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' }) }) : '';
   return (
     <BodyPortal>
     <ConfirmDialog
@@ -106,48 +110,57 @@ export function MemberSheet({ people, address, me, nameFor, onClose, onMessage, 
           <span className="w-10 h-1 rounded-full bg-[#d5d9e0] mx-auto sm:hidden" aria-hidden="true" />
           <button type="button" onClick={onClose} className="icon-btn absolute right-3 top-3 w-10 h-10 grid place-items-center rounded-full hover:bg-[#f2f3f5]" aria-label={t('Close')}><X size={20} /></button>
         </div>
-        <div className="flex flex-col items-center px-6 pt-3 pb-5 text-center">
+        {/* Design 128: what this sheet is and where, then the person, then one thing to do. */}
+        <p className="ld-meta text-center px-12 truncate" data-testid="member-profile-title">{communityName ? `${t('Member profile')} · ${communityName}` : t('Member profile')}</p>
+        <div className="flex flex-col items-center px-6 pt-3 pb-4 text-center">
           <UserAvatar address={a} size={96} />
-          <h2 className="mt-3 text-[21px] font-semibold text-[#15171c] leading-tight break-words max-w-full inline-flex items-center justify-center gap-1.5 flex-wrap">{name}{isMe ? ` (${t('You')})` : ''}<GoldTickFor address={a} size={20} /></h2>
-          <p className="text-[13px] text-[#5b606b] font-mono mt-0.5">{short(a)}</p>
-          <div className="flex items-center gap-2 mt-2.5 flex-wrap justify-center">
-            {role && <RoleBadge role={role} />}
-            {/* 29 Nov 2026: identity verified with ZKPassport (the gold tick), replacing the older green badge. */}
-            {verifiedPerson.verified && (
-              <span className="icon-btn inline-flex items-center gap-1 h-6 px-2 rounded-full text-[12px] font-semibold text-[#6e470c] bg-[#fbf1d6] ring-1 ring-[#e2c67f]">
-                <GoldTick size={12} />{t('Identity verified with ZKPassport')}
-              </span>
-            )}
-            {joined && !Number.isNaN(joined.getTime()) && <span className="text-[12.5px] text-[#5b606b]">{t('Joined {date}', { date: joined.toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' }) })}</span>}
-          </div>
+          <h2 className="mt-3 text-[21px] font-semibold text-[var(--ld-ink)] leading-tight break-words max-w-full inline-flex items-center justify-center gap-1.5 flex-wrap">{name}{isMe ? ` (${t('You')})` : ''}<GoldTickFor address={a} size={20} /></h2>
+          <p className="ld-meta mt-0.5"><span className="font-mono">{short(a)}</span>{joinedText ? ` · ${joinedText}` : ''}</p>
+          {/* 29 Nov 2026: identity verified with ZKPassport (the gold tick), replacing the older green badge. */}
+          {verifiedPerson.verified && (
+            <span className="icon-btn mt-2.5 inline-flex items-center gap-1 h-6 px-2 rounded-full text-[12px] font-semibold text-[#6e470c] bg-[#fbf1d6] ring-1 ring-[#e2c67f]">
+              <GoldTick size={12} />{t('Identity verified with ZKPassport')}
+            </span>
+          )}
         </div>
+        {role && (
+          <div className="ld-card mx-5" data-testid="member-role-row">
+            <div className="ld-row">
+              <span className="ld-row__text"><span className="ld-body" style={{ display: 'block', fontWeight: 500 }}>{t('Role')}</span></span>
+              <RoleBadge role={role} />
+            </div>
+          </div>
+        )}
         {!isMe && (
-          <div className="grid grid-cols-4 gap-2 px-5">
-            <button type="button" className={btn} onClick={() => { onMessage?.(a); onClose(); }} disabled={!onMessage}><MessageCircle size={19} />{t('Message')}</button>
-            <button type="button" className={btn} onClick={() => { (onPay ?? onMessage)?.(a); onClose(); }} disabled={!onPay && !onMessage}><Wallet size={19} />{t('Pay')}</button>
-            <button type="button" className={btn} onClick={() => { saveLocalContact(me.toLowerCase(), { peerAddress: a, name }); toast.success(t('Saved to your contacts')); }}><UserPlus size={19} />{t('Add')}</button>
-            <button type="button" className={btn} onClick={() => { navigator.clipboard?.writeText(a).then(() => toast.success(t('Wallet copied')), () => {}); }}><Copy size={19} />{t('Copy')}</button>
+          <div className="px-5 mt-4 flex flex-col gap-2">
+            <button type="button" className="ld-btn ld-btn--primary w-full gap-2" onClick={() => { onMessage?.(a); onClose(); }} disabled={!onMessage} data-testid="member-message"><MessageCircle size={19} aria-hidden="true" />{t('Send a private message')}</button>
+            <p className="ld-small text-center">{t('If you have not talked before, it waits in their Requests until they accept.')}</p>
+            <div className="grid grid-cols-3 gap-2 mt-1">
+              <button type="button" className={btn} onClick={() => { (onPay ?? onMessage)?.(a); onClose(); }} disabled={!onPay && !onMessage}><Wallet size={19} aria-hidden="true" />{t('Pay')}</button>
+              <button type="button" className={btn} onClick={() => { saveLocalContact(me.toLowerCase(), { peerAddress: a, name }); toast.success(t('Saved to your contacts')); }}><UserPlus size={19} aria-hidden="true" />{t('Add')}</button>
+              <button type="button" className={btn} onClick={() => { navigator.clipboard?.writeText(a).then(() => toast.success(t('Wallet copied')), () => {}); }}><Copy size={19} aria-hidden="true" />{t('Copy')}</button>
+            </div>
           </div>
         )}
         {!isMe && (canActOn(myRole, role, 'promote') || canActOn(myRole, role, 'removeMember')) && (
-          <div className="mx-5 mt-4 rounded-2xl border border-[#e6e8ec] p-3">
-            <p className="text-[12px] font-semibold text-[#5b606b] mb-2">{t('Admin actions')}</p>
+          <div className="ld-card ld-card--pad mx-5 mt-4 flex flex-col gap-2" data-testid="member-admin-actions">
+            <p className="ld-label">{t('Admin actions')}</p>
             {canActOn(myRole, role, 'promote') && (
-              <div className="flex flex-wrap gap-1.5 mb-2">
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('Role')}>
                 {assignableRoles(myRole).map((r) => (
-                  <button key={r} type="button" disabled={busy || r === role} onClick={() => void call('PATCH', { walletAddress: a, role: r }, t('Role changed to {role}', { role: t(ROLE_LABEL[r]) }))}
-                    className={`icon-btn h-9 px-3 rounded-full text-[13px] font-medium border ${r === role ? 'bg-[#15171c] lg-ink text-white border-[#15171c]' : 'border-[#d5d9e0] text-[#15171c] hover:bg-[#f2f3f5]'} disabled:opacity-60`}>{t(ROLE_LABEL[r])}</button>
+                  <button key={r} type="button" aria-pressed={r === role} disabled={busy || r === role} onClick={() => void call('PATCH', { walletAddress: a, role: r }, t('Role changed to {role}', { role: t(ROLE_LABEL[r]) }))}
+                    className={`icon-btn min-h-[36px] px-3 rounded-full text-[13px] font-medium border ${r === role ? 'bg-[var(--ld-ink)] lg-ink text-[var(--ld-surface)] border-[var(--ld-ink)]' : 'border-[var(--ld-line)] text-[var(--ld-ink)]'} disabled:opacity-60`}>{t(ROLE_LABEL[r])}</button>
                 ))}
               </div>
             )}
             {canActOn(myRole, role, 'removeMember') && (
               <button type="button" disabled={busy} onClick={() => setAskRemove(true)}
-                className="w-full min-h-[44px] rounded-xl text-[14px] font-semibold text-[#d93036] bg-[#fdecec] inline-flex items-center justify-center gap-2 disabled:opacity-60"><UserMinus size={17} />{t('Remove from community')}</button>
+                className="ld-btn ld-btn--secondary ld-btn--danger w-full gap-2"><UserMinus size={17} aria-hidden="true" />{t('Remove from community')}</button>
             )}
           </div>
         )}
         {!isMe && (
-          <button type="button" onClick={() => void report()} className="mx-5 mt-3 w-[calc(100%-40px)] min-h-[44px] rounded-xl text-[14px] font-medium text-[#5b606b] hover:bg-black/[0.04] inline-flex items-center justify-center gap-2"><Flag size={16} />{t('Report')}</button>
+          <button type="button" onClick={() => void report()} className="ld-btn ld-btn--text mx-5 mt-2 w-[calc(100%-40px)] gap-2"><Flag size={16} aria-hidden="true" />{t('Report')}</button>
         )}
       </div>
     </div>
