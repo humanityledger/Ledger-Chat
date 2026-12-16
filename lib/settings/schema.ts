@@ -41,6 +41,12 @@ export interface LedgerProtocolSettings {
   privacy_group_invites: 'nobody' | 'everybody' | 'contacts';
   /** Calls through the relay only, so the other person never sees your IP address */
   webrtc_ip_masking: boolean;
+  /** A video call starts in data saver: 360p, 15 fps (lib/calls/start-prefs.ts, design 180) */
+  call_data_saver?: boolean;
+  /** A video call starts with your camera off */
+  call_camera_off?: boolean;
+  /** A call starts with noise suppression on the microphone */
+  call_noise_suppression?: boolean;
   /** Send read and view receipts */
   show_read_receipts: boolean;
   /** Send and show "typing…" */
@@ -151,6 +157,9 @@ export const DEFAULT_PXE_SETTINGS: LedgerProtocolSettings = {
   privacy_bio: 'everybody',
   privacy_group_invites: 'contacts',
   webrtc_ip_masking: true,
+  call_data_saver: false,
+  call_camera_off: false,
+  call_noise_suppression: true,
   show_read_receipts: true,
   typing_indicators: true,
   anti_screenshot: false,

@@ -171,7 +171,8 @@ web('D178.dc.html', 'Unirse a una llamada por enlace', f'''
     <p class="t3">Necesitas una cuenta. La llamada se cifra de extremo a extremo y la organizadora decide quién entra.</p>
   </div>''', 520); BUILT.append(178)
 M(179, ('Responder con un mensaje', 'A Sara Ruiz'), C(*[R('chat', t, right='', href='#') for t in ['Ahora no puedo, te llamo luego.', 'Estoy en una reunión.', '¿Me escribes?', 'Llego en 10 minutos.']]), R('edit', 'Escribir otro mensaje'), N('lock', 'El mensaje va cifrado por vuestro chat y la llamada se rechaza.'))
-M(180, ('Ajustes de vídeo', 'En este dispositivo'), RG('Calidad', ('Automática', 'Según la conexión', True), ('Alta', 'Más datos', False), ('Ahorro de datos', 'Menos calidad', False)), C(T('Empezar con la cámara apagada', None, False), T('Reducir el ruido de fondo', None, True), R('video', 'Cámara', 'Frontal')))
+# 180 (ola 53): en Ajustes › Llamadas, sincronizado entre tus dispositivos; HD ya baja sola con la congestión (no hay «Automática» aparte) y la cámara se elige en la llamada (girar).
+M(180, ('Ajustes de vídeo', 'En todos tus dispositivos'), RG('Calidad del vídeo', ('HD', 'Hasta 720p; baja sola si la conexión es débil', True), ('Ahorro de datos', '360p, 15 imágenes por segundo', False)), C(T('Empezar las videollamadas con la cámara apagada', None, False), T('Reducir el ruido de fondo', None, True)), N('phone', 'Durante una llamada puedes cambiarlos en Más › Ajustes de llamada.'))
 page('D181.dc.html', 'Relay lento durante la llamada', f'''<div class="scr" style="background: #ffffff">
   <div class="warn" role="status">{svg(P['server'], '#9a3412', 18, '2')}<span class="mx">El relay de Europa va lento. Podemos pasar la llamada a otro sin colgar.</span></div>
   <div class="body" style="align-items: center; padding-top: 40px; gap: 8px">{av('SR', 88)}<h1 style="margin: 16px 0 0; font-size: 24px; line-height: 30px; font-weight: 600">Sara Ruiz</h1><p class="t2">12:48 · por relay</p>

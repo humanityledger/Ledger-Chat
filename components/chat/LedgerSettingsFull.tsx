@@ -20,7 +20,7 @@ import {
   MessageSquare, Volume2, Vibrate, Moon, Globe, Download, ShieldCheck,
   Fingerprint, Zap, RefreshCw, AlertTriangle, Smartphone, Monitor,
   QrCode, Link, Unlink, Sun, Sliders, HardDrive, Archive, Clock,
-  Mic, Video, WifiOff, BellOff, EyeOff, FileText, Star, Hash,
+  Mic, Video, VideoOff, WifiOff, BellOff, EyeOff, FileText, Star, Hash,
   ChevronDown, Info, Send, ArrowDownToLine, ArrowUpFromLine, Cpu, ChevronLeft, BadgeCheck, HelpCircle,
   Pencil, History
 } from 'lucide-react';
@@ -206,7 +206,7 @@ const SETTINGS_SECTIONS: { title: string; items: SettingsItem[] }[] = [
     items: [
       { id: 'chat', label: 'Chat appearance', sublabel: 'Theme, wallpaper, text size, bubbles', glyph: 'chat' as SettingsGlyphName },
       { id: 'notifications', label: 'Notifications', sublabel: 'Sounds, vibration, alerts', glyph: 'notifications' as SettingsGlyphName },
-      { id: 'calls', label: 'Calls', sublabel: 'Hide my IP address, vibration', glyph: 'calls' as SettingsGlyphName },
+      { id: 'calls', label: 'Calls', sublabel: 'Hide my IP address, video, vibration', glyph: 'calls' as SettingsGlyphName },
       { id: 'storage', label: 'Storage and data', sublabel: 'Cache, media, settings export', glyph: 'storage' as SettingsGlyphName },
     ],
   },
@@ -1497,6 +1497,55 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   sublabel={tr("Hides your IP address from the other person; a little more delay")}
                   toggle={!!settings.webrtc_ip_masking}
                   onToggle={v => updateSetting('webrtc_ip_masking', v)}
+                />
+              </Group>
+
+              {/* Design 180 (wave 53): how a call starts (lib/calls/start-prefs.ts, applied by LedgerChatV2
+                  to the call's single getUserMedia). Synced settings: the same on all your devices. Not
+                  from the board: «Automatic» (HD already lowers itself under congestion) and the camera
+                  (chosen in the call with «Flip»). */}
+              <Group title={tr("Video quality")}>
+                <div role="radiogroup" aria-label={tr("Video quality")} data-testid="call-video-quality">
+                  {([
+                    { saver: false, label: tr("HD"), text: tr("Up to 720p; lowers itself on a weak connection") },
+                    { saver: true, label: tr("Data saver"), text: tr("360p, 15 frames per second") },
+                  ] as const).map(o => {
+                    const on = (settings.call_data_saver === true) === o.saver;
+                    return (
+                      <button
+                        key={String(o.saver)}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => { if (!on) updateSetting('call_data_saver', o.saver); }}
+                        className="ld-row w-full text-left"
+                        style={{ paddingLeft: 0, paddingRight: 0 }}
+                      >
+                        <span className="ld-radio" data-checked={on ? 'true' : 'false'} aria-hidden="true" />
+                        <span className="ld-row__text">
+                          <span className="ld-body block" style={{ fontWeight: on ? 600 : 500 }}>{o.label}</span>
+                          <span className="ld-small block">{o.text}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </Group>
+
+              <Group title={tr("When a call starts")} footer={tr("These apply when a call starts, on all your devices. During a call, More › Call settings changes them for that call.")}>
+                <Row
+                  icon={<VideoOff size={18} />}
+                  label={tr("Start video calls with the camera off")}
+                  sublabel={tr("Turn it on in the call when you are ready")}
+                  toggle={settings.call_camera_off === true}
+                  onToggle={v => updateSetting('call_camera_off', v)}
+                />
+                <Row
+                  icon={<Mic size={18} />}
+                  label={tr("Reduce background noise")}
+                  sublabel={tr("Noise suppression on your microphone")}
+                  toggle={settings.call_noise_suppression !== false}
+                  onToggle={v => updateSetting('call_noise_suppression', v)}
                 />
               </Group>
 
