@@ -6,6 +6,7 @@
 
 **15 de diciembre de 2026, ola 38 (medios y notas, ola 39 del plan):** integradas 067 (visor de fotos) y 075 (notas privadas): 112 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`. 086 (cámara) pasa a función nueva: la cámara es la del sistema; ficha `docs/plan/fichas/086-camara-en-la-app.md`. Corregidos de paso dos textos que el código no respaldaba: notas privadas decía «nunca se envían a ningún sitio» (llegan cifradas a tus otros dispositivos) y vaciar las notas decía «en este dispositivo» (se vacían en todos los tuyos).
 
+**16 de diciembre de 2026, decisiones del bloque D (delegadas por Stefan):** retiradas 003, 016, 017, 018, 005, 006, 058, 104, 105, 113 y 159; 229 fuera de la web; 138, 181 y 207 pasan a solo diseño; 021 espera la firma del abogado. Detalle en `docs/plan/DECISIONES_2026-12-16.md`. 139 filas en «Integrado» según `scripts/design/map-status.py`.
 **16 de diciembre de 2026, ola 42 (llamadas, olas 46 y 48 del plan):** integradas 162 (videollamada), 165 (ajustes de llamadas) y 176 (calidad baja): 142 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` 4207f22. 163 (llamada de grupo) es función nueva: ficha `docs/plan/fichas/163-llamada-de-grupo.md`, propuesta. 164 (llamada que no conecta) pasa a «Falta una parte» y 168 (llamada minimizada) se queda en «Diseñado»: ver `PENDIENTE_2026-12-14.md`.
 
 Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se toca su aspecto), **Bloqueado por decisión** (005/006 entrar con wallet, 058 barra inferior: se queda el dock, 104/105 crear grupo desde el chat, 159/181 cifra de latencia).
@@ -47,10 +48,10 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 |---|---|---|---|---|---|
 | 001 | Bienvenida sin asistencia | Móvil | `Main.dc.html` | `components/chat/LedgerChatOnboarding.tsx` (ola 32: paso 1 con la estructura del tablero, «Paso n de N» en palabras, tres datos en una ld-card y una acción; fuera el verde heredado #20bd5a y el icono que giraba en bucle. Omitidos la comprobación «Disponible» del nombre y el paso de recuperación, que el código no tiene, y «Siempre avisamos antes de enviar dinero»; tablero corregido. OnboardingFlow no se monta en ningún sitio. Pendiente de captura) | Integrado |
 | 002 | Recuperar la cuenta | Móvil | `Recuperar.dc.html` | `components/connect/AddThisDevice.tsx` (ola 34: es la misma pantalla que 014, donde el código ofrece las dos vías; se añade «Si algo ha ido mal» con «No tienes ninguna de las dos» y «Cómo funciona la recuperación»; omitida la fila del teléfono robado: desenlazar solo vale para ordenadores enlazados; corregido el tablero: una cuenta nueva se rechaza, una persona tiene una sola cuenta; pendiente de captura: sin harness) | Integrado |
-| 003 | Persona verificada sin pasaporte | Móvil | `Verificacion.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
+| 003 | Persona verificada sin pasaporte | Móvil | `Verificacion.dc.html` | `components/g8/HumanVerificationCenter.tsx` (decisión delegada de Stefan, 16-12-2026, `docs/plan/DECISIONES_2026-12-16.md`: solo ZKPassport; no hay avales ni cuenta veterana) | Retirado por decisión |
 | 004 | Entrar en Ledger Chat | Escritorio | `Connect.dc.html` | `components/connect/ConnectView.tsx` (no integrado en la ola 32: /connect ya es más rico que el tablero, con el material de ZKPassport fijado por `test/unit/connect/connect-design.test.ts`, y el tablero pone «Entrar con una wallet de Ethereum» al mismo nivel que la llave de acceso, que es lo que decide el bloqueo de 005 y 006; necesita decisión de Stefan) | Diseñado |
-| 005 | Entrar con una wallet de Ethereum | Móvil | `D005.dc.html` | `components/connect/ConnectView.tsx` | Bloqueado por decisión |
-| 006 | Firma rechazada en la wallet | Móvil | `D006.dc.html` | `components/connect/ConnectView.tsx` | Bloqueado por decisión |
+| 005 | Entrar con una wallet de Ethereum | Móvil | `D005.dc.html` | `components/connect/ConnectView.tsx` (decisión delegada de Stefan, 16-12-2026, `docs/plan/DECISIONES_2026-12-16.md`: la entrada con Ethereum cierra el 31-12-2026, R6) | Retirado por decisión |
+| 006 | Firma rechazada en la wallet | Móvil | `D006.dc.html` | `components/connect/ConnectView.tsx` (decisión delegada de Stefan, 16-12-2026, `docs/plan/DECISIONES_2026-12-16.md`: la entrada con Ethereum cierra el 31-12-2026, R6) | Retirado por decisión |
 | 007 | Prueba humana del mosaico | Móvil | `Mosaico.dc.html` | `components/connect/HumanGateCard.tsx` (pendiente de decisión de Stefan: el tablero es un mosaico de avatares; `HumanGateCard` es otra prueba: cambiarla no es solo diseño) | Diseñado |
 | 008 | Mosaico no superado | Móvil | `D008.dc.html` | `components/connect/HumanGateCard.tsx` (pendiente de decisión de Stefan: como 007) | Diseñado |
 | 009 | Acceso a la beta | Escritorio | `BetaAcceso.dc.html` | `components/beta/BetaGateView.tsx` (ola 33: «Qué necesita invitación» con las tres filas del tablero en ld-card y estados con icono y palabra, y la frase de la entrada con Ethereum solo hasta `ETHEREUM_ACCESS_UNTIL`, con `lib/beta/access-summary.ts`; se apaga sola después. Omitida [FECHA DE FIN DE LA BETA], que el código no tiene; tablero corregido. El código de cuatro bloques, el aviso técnico y el pase se quedan: son más ricos que el tablero. Pendiente de captura) | Integrado |
@@ -60,9 +61,9 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 013 | Mantenimiento | Escritorio | `Mantenimiento.dc.html` | `components/status/MaintenanceGate.tsx` | Integrado |
 | 014 | Recuperación: llave no encontrada | Móvil | `D014.dc.html` | `components/connect/AddThisDevice.tsx` | Integrado |
 | 015 | Recuperación completada | Móvil | `D015.dc.html` | `components/connect/ConnectView.tsx` (no integrada en la ola 34: tras recuperar, la app entra directa en los chats y no hay pantalla intermedia; el avance «Comunidades 3 de 5» necesita la sincronización del primer arranque, 030) | Diseñado |
-| 016 | Avales: pedir un aval | Móvil | `D016.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
-| 017 | Avales: dar un aval | Móvil | `D017.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
-| 018 | Cuenta veterana: comprobando | Móvil | `D018.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
+| 016 | Avales: pedir un aval | Móvil | `D016.dc.html` | `components/g8/HumanVerificationCenter.tsx` (decisión delegada de Stefan, 16-12-2026, `docs/plan/DECISIONES_2026-12-16.md`: solo ZKPassport; no hay avales ni cuenta veterana) | Retirado por decisión |
+| 017 | Avales: dar un aval | Móvil | `D017.dc.html` | `components/g8/HumanVerificationCenter.tsx` (decisión delegada de Stefan, 16-12-2026, `docs/plan/DECISIONES_2026-12-16.md`: solo ZKPassport; no hay avales ni cuenta veterana) | Retirado por decisión |
+| 018 | Cuenta veterana: comprobando | Móvil | `D018.dc.html` | `components/g8/HumanVerificationCenter.tsx` (decisión delegada de Stefan, 16-12-2026, `docs/plan/DECISIONES_2026-12-16.md`: solo ZKPassport; no hay avales ni cuenta veterana) | Retirado por decisión |
 | 019 | Verificación completada | Móvil | `D019.dc.html` | `components/g8/HumanVerificationCenter.tsx` (ola 33: cabecera de Ajustes › Privacidad con la estructura del tablero: «Eres persona verificada», tu avatar y tu nombre con la marca dorada y la palabra, y la nota de lo que no se guarda; «Comprobando tu verificación» mientras responde el servidor. Omitidos «Puedes escribir a quien solo acepta personas verificadas» (no existe ese ajuste), «solo que lo verificaste» (el servidor guarda dos huellas con clave) y «Hecho»; tablero corregido. La bienvenida tras verificar es `IdentityWelcome`, protegida: no se toca. Pendiente de captura) | Integrado |
 | 020 | Borrar la cuenta: confirmación | Móvil | `D020.dc.html` | `components/settings/DeleteAccountSheet.tsx`, `app/api/user/account/route.ts`, `lib/account/deletion.ts`, `app/account/delete/page.tsx` | Integrado |
 | 021 | Aceptar los términos de la beta | Móvil | `D021.dc.html` | `components/beta/BetaRequestForm.tsx` | Diseñado |
@@ -112,7 +113,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 055 | Cargando la lista | Móvil | `D055.dc.html` | `components/chat/list/ChatListChrome.tsx` (ChatListLoading) | Integrado |
 | 056 | Selección múltiple en la lista | Móvil | `D056.dc.html` | `components/terminal/LedgerChatV2.tsx` | Diseñado |
 | 057 | Chats fijados | Móvil | `D057.dc.html` | `components/chat/list/ChatListChrome.tsx` (ChatListSection; sin límite de fijados, la app no lo tiene) | Integrado |
-| 058 | Barra de navegación inferior | Móvil | `D058.dc.html` | `components/chat/CrystalNavBar.tsx` | Bloqueado por decisión |
+| 058 | Barra de navegación inferior | Móvil | `D058.dc.html` | `components/chat/CrystalNavBar.tsx` (decisión delegada de Stefan, 16-12-2026, `docs/plan/DECISIONES_2026-12-16.md`: se queda el dock) | Retirado por decisión |
 
 ### Conversación
 
@@ -168,8 +169,8 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
-| 104 | Crear un grupo: miembros | Móvil | `D104.dc.html` | `components/chat/CreateGroupModal.tsx` | Bloqueado por decisión |
-| 105 | Crear un grupo: nombre y ajustes | Móvil | `D105.dc.html` | `components/chat/CreateGroupModal.tsx` | Bloqueado por decisión |
+| 104 | Crear un grupo: miembros | Móvil | `D104.dc.html` | `components/chat/CreateGroupModal.tsx` (decisión delegada de Stefan, 16-12-2026, `docs/plan/DECISIONES_2026-12-16.md`: se crea el grupo con la hoja común, 182/183/186/187) | Retirado por decisión |
+| 105 | Crear un grupo: nombre y ajustes | Móvil | `D105.dc.html` | `components/chat/CreateGroupModal.tsx` (decisión delegada de Stefan, 16-12-2026, `docs/plan/DECISIONES_2026-12-16.md`: se crea el grupo con la hoja común, 182/183/186/187) | Retirado por decisión |
 | 106 | Detalles del grupo | Móvil | `D106.dc.html` | `components/chat/ContactInfoPanel.tsx` (hoja, móvil) + `components/chat/ChatDetailsPanel.tsx` (columna, escritorio) + `lib/chat/group-roster.ts` (ola 40: un grupo ya no se muestra como un contacto: título «Información del grupo», bajo el nombre «Grupo · 4 personas» en lugar de su id como si fuera una dirección, tarjeta «Miembros» con el número y los nombres leídos de `group.members()` en este dispositivo (`readGroupRoster`), «Chat favorito», sin «Dirección de la wallet» ni «Verificar el cifrado» (el número de seguridad compara a dos personas), y el temporizador dice que se aplica a lo que tú envías al grupo. Fuera: enlace de invitación (110), permisos (109), administración (114) y «Salir del grupo» (`leaveGroup` existe pero no está conectada ni probada con dos clientes); tablero marcado [FUNCIÓN PROPUESTA]. Harness `/chat?e2e=group&view=info`; pendiente de captura) | Integrado |
 | 107 | Conversación de grupo | Escritorio | `D107.dc.html` | `components/chat/conversation/ConversationHeader.tsx` + `components/terminal/LedgerChatV2.tsx` + `components/chat/ChatDetailsPanel.tsx` (ola 40: bajo el nombre del grupo, quién está («Ana G., Jonas K., María L. y tú»; más de tres: «y N más») en lugar de «Toca para ver la información» o su id; el nombre abre la información del grupo; sin «Verificar» en un grupo; la columna de detalles con «Grupo · N personas» y los miembros; el nombre de cada remitente ya estaba. Fuera: el botón «Miembros» aparte (el nombre ya lo abre). Harness `/chat?e2e=group` a 1440; pendiente de captura) | Integrado |
 | 108 | Añadir personas al grupo | Móvil | `D108.dc.html` | `components/chat/ChatDetailsPanel.tsx` (ola 40: función nueva, no solo diseño: ninguna pantalla llama a `addGroupMember` para un grupo de chat; ficha `docs/plan/fichas/108-anadir-personas-al-grupo.md`, necesita decisión de Stefan sobre quién puede añadir y el tope 113) | Diseñado |
@@ -177,7 +178,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 110 | Enlace de invitación del grupo | Móvil | `D110.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
 | 111 | Salir del grupo: confirmación | Móvil | `D111.dc.html` | `components/chat/ui/ConfirmDialog.tsx` (menú de la lista) | Integrado |
 | 112 | Te han quitado del grupo | Móvil | `D112.dc.html` | `components/terminal/LedgerChatV2.tsx` + `lib/xmtp/groups.ts` (isGroupActiveFor) | Integrado |
-| 113 | Grupo lleno | Móvil | `D113.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
+| 113 | Grupo lleno | Móvil | `D113.dc.html` | `components/chat/ChatDetailsPanel.tsx` (decisión delegada de Stefan, 16-12-2026, `docs/plan/DECISIONES_2026-12-16.md`: el código no tiene tope de miembros y no se inventa uno) | Retirado por decisión |
 | 114 | Administradores del grupo | Móvil | `D114.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
 | 115 | Mensajes temporales del grupo | Móvil | `D115.dc.html` | `components/chat/ChatDetailsPanel.tsx` (el temporizador es tuyo, para tus mensajes en el grupo: no es del grupo entero) | Integrado |
 | 116 | Silenciar un grupo | Móvil | `D116.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Integrado |
@@ -207,7 +208,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 135 | Normas de la comunidad | Móvil | `D135.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
 | 136 | Expulsar a un miembro: confirmación | Móvil | `D136.dc.html` | `components/chat/ui/ConfirmDialog.tsx` en `CommunityManage` y `MemberSheet` | Integrado |
 | 137 | Modo lento activo | Móvil | `D137.dc.html` | `components/communities/CommunityReader.tsx` | Integrado |
-| 138 | Comunidad antigua en solo lectura | Móvil | `D138.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
+| 138 | Comunidad antigua en solo lectura | Móvil | `D138.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` (decisión delegada de Stefan, 16-12-2026, `docs/plan/DECISIONES_2026-12-16.md`: nada se borra, sin fecha de borrado; decisión del 25-11-2026) | Diseñado |
 | 139 | Transferir la propiedad | Móvil | `D139.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
 | 140 | Encuesta en un canal | Móvil | `D140.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
 | 141 | Moderación: denuncias resueltas | Móvil | `D141.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
@@ -238,7 +239,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
-| 159 | Diagnóstico de llamada | Móvil | `Llamada.dc.html` | `components/chat/call/CallScreens.tsx` + `components/chat/LiveLatency.tsx` | Bloqueado por decisión |
+| 159 | Diagnóstico de llamada | Móvil | `Llamada.dc.html` | `components/chat/call/CallScreens.tsx` + `components/chat/LiveLatency.tsx` (decisión delegada de Stefan, 16-12-2026, `docs/plan/DECISIONES_2026-12-16.md`: sin cifras de latencia) | Retirado por decisión |
 | 160 | Historial de llamadas | Móvil | `LlamadasHistorial.dc.html` | `components/chat/LedgerChatCallHistory.tsx` | Integrado |
 | 161 | Llamada entrante | Móvil | `LlamadaEntrante.dc.html` | `components/chat/call/CallScreens.tsx` | Integrado |
 | 162 | Videollamada | Móvil | `Videollamada.dc.html` | `components/terminal/LedgerChatV2.tsx` (pantalla de llamada) + `components/chat/call/CallChrome.tsx` (ola 42: la barra de arriba de la videollamada dice el tiempo, «Llamada cifrada» con candado (DTLS-SRTP) y la conexión con icono y palabra: «Buena calidad», «Calidad baja» o «Reconectando…», no solo las barras del botón; los avisos flotantes sobre el vídeo salen solo mientras esa barra está oculta, para que el estado se diga una vez; la imagen pequeña dice «Tú» (o el nombre, si se intercambian). Fuera: Cambiar de cámara y Compartir pantalla siguen en la imagen pequeña y en Más (compartir pantalla solo existe en un ordenador). La llamada de vídeo no tiene harness: pendiente de captura) | Integrado |
@@ -260,7 +261,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 178 | Unirse a una llamada por enlace | Escritorio | `D178.dc.html` | `components/chat/MeetingCard.tsx` | Diseñado |
 | 179 | Rechazar con un mensaje | Móvil | `D179.dc.html` | `components/chat/call/CallScreens.tsx` | Integrado |
 | 180 | Ajustes de vídeo | Móvil | `D180.dc.html` | `components/chat/LedgerCallsTab.tsx` | Diseñado |
-| 181 | Relay lento durante la llamada | Móvil | `D181.dc.html` | `components/chat/LedgerCallsTab.tsx` | Bloqueado por decisión |
+| 181 | Relay lento durante la llamada | Móvil | `D181.dc.html` | `components/chat/LedgerCallsTab.tsx` (decisión delegada de Stefan, 16-12-2026, `docs/plan/DECISIONES_2026-12-16.md`: se integra sin cifras, con icono y palabra, junto a 176) | Diseñado |
 
 ### Contactos y solicitudes
 
@@ -296,7 +297,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 204 | Idioma | Móvil | `AjustesIdioma.dc.html` | `components/i18n/LanguagePicker.tsx` | Integrado |
 | 205 | Chats y mensajes temporales | Móvil | `AjustesChats.dc.html` | `components/chat/LedgerSettingsFull.tsx` (sin «Guardar fotos en la galería» ni «Exportar un chat»: no existen; el 216 es función nueva) | Integrado |
 | 206 | Bloqueados | Móvil | `AjustesBloqueados.dc.html` | `components/chat/LedgerSettingsFull.tsx` (sin «Bloquear a alguien» desde aquí: se bloquea desde la información del chat) | Integrado |
-| 207 | Privacidad granular | Móvil | `Privacidad.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
+| 207 | Privacidad granular | Móvil | `Privacidad.dc.html` | `components/chat/LedgerSettingsFull.tsx` (decisión delegada de Stefan, 16-12-2026, `docs/plan/DECISIONES_2026-12-16.md`: sin plazo de la IP hasta que el código lo cumpla; el texto dice que no está publicado) | Diseñado |
 | 208 | Notificaciones | Móvil | `Notificaciones.dc.html` | `components/chat/LedgerSettingsFull.tsx` (Notificaciones; `app/settings/notifications` redirige ahí) | Integrado |
 | 209 | Ledger Relay propio | Móvil | `Relay.dc.html` | `components/chat/settings/NodeChoiceSheet.tsx` | Diseñado |
 | 210 | Ajustes en escritorio | Escritorio | `D210.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
@@ -323,7 +324,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 226 | Tamaño del texto | Móvil | `AparienciaTexto.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Integrado |
 | 227 | Fondo de los chats | Móvil | `AparienciaFondo.dc.html` | `components/chat/WallpaperPickerSheet.tsx` (sin «Usar una foto tuya» ni «Mismo fondo en todos los chats»: no existen) | Integrado |
 | 228 | Burbujas y densidad | Móvil | `AparienciaDensidad.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 229 | Icono de la app | Móvil | `AparienciaIcono.dc.html` | nueva (iOS/Android nativo) | Diseñado |
+| 229 | Icono de la app | Móvil | `AparienciaIcono.dc.html` | nueva (iOS/Android nativo) (decisión delegada de Stefan, 16-12-2026, `docs/plan/DECISIONES_2026-12-16.md`: necesita app nativa) | Retirado: fuera de la web |
 | 230 | Tema oscuro, vista | Móvil | `AparienciaOscuro.dc.html` | `components/chat/ThemePickerSheet.tsx` | Diseñado |
 | 231 | Tema oscuro en escritorio | Escritorio | `D231.dc.html` | `components/chat/ThemePickerSheet.tsx` (diálogo centrado con vista previa; nota bajo los temas oscuros, respaldada por `test/unit/chat/theme-contrast.test.ts`). Sin «Sistema»: no existe | Integrado |
 | 232 | Más contraste | Móvil | `D232.dc.html` | `components/chat/ThemePickerSheet.tsx` | Diseñado |
