@@ -203,6 +203,20 @@ export const hiddenTopClass = s.hiddenTop;
 export type Corner = 'tl' | 'tr' | 'bl' | 'br';
 
 /**
+ * Design 170 (wave 50): a video call on a computer (1024 px and up, not a phone). The other person's
+ * camera is a framed tile between the top bar and the dock (.framedStage: the same numbers), so the
+ * chrome never covers it and stays on screen; their name is written on the tile. The self view keeps
+ * its drag-to-corner and tap-to-swap (richer than the board's fixed column) and settles inside the tile.
+ */
+export const FRAMED_INSET = { top: 112, bottom: 132, side: 24 } as const;
+export const framedStageClass = s.framedStage;
+
+/** Whose picture the large tile is, written on it (design 170). */
+export function StageTag({ name }: { name: string }) {
+  return <span className={s.stageTag} data-testid="call-stage-tag">{name}</span>;
+}
+
+/**
  * The small picture: dragged anywhere, it settles in the nearest corner; a tap (not a drag) swaps
  * it with the large one. Its corners keep clear of the top bar and the dock.
  */
@@ -214,6 +228,7 @@ export function SelfView({
   children,
   label,
   caption,
+  framed = false,
 }: {
   corner: Corner;
   onCorner: (c: Corner) => void;
@@ -223,14 +238,23 @@ export function SelfView({
   label: string;
   /** Whose picture it is, written on it (design 162: "You"); the label already says it to screen readers. */
   caption?: string;
+  /** Design 170: on a computer the large picture is a framed tile; the corners are then the tile's. */
+  framed?: boolean;
 }) {
   const tr = useT();
-  const pos: React.CSSProperties = {
-    top: corner[0] === 't' ? 'calc(max(16px, env(safe-area-inset-top, 16px)) + 64px)' : undefined,
-    bottom: corner[0] === 'b' ? 'calc(max(32px, env(safe-area-inset-bottom, 32px)) + 100px)' : undefined,
-    left: corner[1] === 'l' ? 16 : undefined,
-    right: corner[1] === 'r' ? 16 : undefined,
-  };
+  const pos: React.CSSProperties = framed
+    ? {
+        top: corner[0] === 't' ? FRAMED_INSET.top + 16 : undefined,
+        bottom: corner[0] === 'b' ? FRAMED_INSET.bottom + 16 : undefined,
+        left: corner[1] === 'l' ? FRAMED_INSET.side + 16 : undefined,
+        right: corner[1] === 'r' ? FRAMED_INSET.side + 16 : undefined,
+      }
+    : {
+        top: corner[0] === 't' ? 'calc(max(16px, env(safe-area-inset-top, 16px)) + 64px)' : undefined,
+        bottom: corner[0] === 'b' ? 'calc(max(32px, env(safe-area-inset-bottom, 32px)) + 100px)' : undefined,
+        left: corner[1] === 'l' ? 16 : undefined,
+        right: corner[1] === 'r' ? 16 : undefined,
+      };
   return (
     <motion.div
       layout

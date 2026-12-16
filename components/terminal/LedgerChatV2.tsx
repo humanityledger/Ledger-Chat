@@ -430,7 +430,7 @@ import { playReceiveSound } from '../../lib/utils/sounds';
 import { MessageBubble } from '../chat/MessageBubble';
 import { PinPrompt } from '@/components/chat/pin/PinPrompt';
 import { IncomingCallScreen, OutgoingCallScreen, AudioCallStage, CallClock } from '@/components/chat/call/CallScreens';
-import { CallDock, CallMoreSheet, ScreenShareBar, SelfView, SelfViewOff, SignalOrb, FloatingReactions, AnimatePresence as CallPresence, useAutoHide, orbClass, chromeClass, hiddenTopClass, type Corner, type FloatingReaction, type MoreRow } from '@/components/chat/call/CallChrome';
+import { CallDock, CallMoreSheet, ScreenShareBar, SelfView, SelfViewOff, SignalOrb, StageTag, framedStageClass, FloatingReactions, AnimatePresence as CallPresence, useAutoHide, orbClass, chromeClass, hiddenTopClass, type Corner, type FloatingReaction, type MoreRow } from '@/components/chat/call/CallChrome';
 import { CALL_REACTION_GAP_MS, callReactionSignal, parseCallReaction } from '@/lib/calls/reactions';
 import { callConstraints, callVideo, CALL_AUDIO, tuneOpusSdp, tuneSenders, loadIceConfig, pickPeerServer } from '@/lib/calls/media';
 import { adoptOptimistic, confirmOptimistic, createSendQueue, failOptimistic, insertOptimistic, newOptimisticId, optimisticMessage, reconcileIncomingBatch, reconcileIncomingMessage, renderKey, strongerStatus } from '@/lib/chat/optimistic-send';
@@ -3596,7 +3596,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // The other person's camera fills the screen; the call's chrome then hides after a few seconds
   // without a touch and comes back on a tap (CallChrome.useAutoHide).
   const remoteVideoOn = callType === 'video' && remoteHasVideo && (callState === 'active' || remoteVideoLive);
-  const callChrome = useAutoHide(remoteVideoOn && callState === 'active', 4500, callMoreOpen || showCallSettings);
+  // Design 170 (wave 50): on a computer the other person's camera is a framed tile between the top
+  // bar and the dock, so the chrome covers nothing and stays on screen (CallChrome.FRAMED_INSET).
+  const callFramed = remoteVideoOn && callState === 'active' && !compactLayout;
+  const callChrome = useAutoHide(remoteVideoOn && callState === 'active' && !callFramed, 4500, callMoreOpen || showCallSettings);
   // The two pictures swap only while both are cameras.
   const callViewsSwapped = callSwapped && remoteVideoOn && localHasVideo && !isCamOff;
   const sendCallReaction = useCallback((emoji: string) => {
@@ -10173,7 +10176,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
             {/* Background: the other person's video (or, swapped, your own), or their name and picture
                 for a voice call. A tap on a video shows or hides the call's chrome. */}
-            <div className="absolute inset-0" data-hl-call-stage="" onClick={remoteVideoOn ? callChrome.toggle : undefined}>
+            <div className={callFramed ? framedStageClass : 'absolute inset-0'} data-hl-call-stage="" data-framed={callFramed ? '' : undefined} onClick={remoteVideoOn && !callFramed ? callChrome.toggle : undefined}>
               {remoteVideoOn ? (
                 callViewsSwapped ? (
                   <video
@@ -10197,6 +10200,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   reconnecting={callReconnecting}
                   levelStream={remoteStream}
                 />
+              )}
+              {/* Design 170: whose picture the tile is, in words (the small one says "You" on its own). */}
+              {callFramed && (
+                <StageTag name={callViewsSwapped ? tr("You") : (callPeer ? getDisplayName(callPeer) : tr("Your contact"))} />
               )}
             </div>
 
@@ -10228,6 +10235,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 onSwitchCamera={!callViewsSwapped && localHasVideo && !isCamOff ? switchCamera : undefined}
                 label={callViewsSwapped ? tr("{value}'s camera. Tap to swap, drag to move", { value: callPeer ? getDisplayName(callPeer) : tr("Your contact") }) : tr("Your camera. Tap to swap, drag to move")}
                 caption={callViewsSwapped ? (callPeer ? getDisplayName(callPeer) : tr("Your contact")) : tr("You")}
+                framed={callFramed}
               >
                 {callViewsSwapped ? (
                   <video
@@ -10245,7 +10253,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             )}
 
             {/* Video needs a soft shade behind the top bar and controls to stay readable */}
-            {remoteVideoOn && remoteStream && callState === 'active' && (
+            {remoteVideoOn && remoteStream && callState === 'active' && !callFramed && (
               <>
                 <div className={`absolute top-0 inset-x-0 h-36 bg-gradient-to-b from-black/45 to-transparent pointer-events-none z-20 transition-opacity duration-300 ${callChrome.shown ? '' : 'opacity-0'}`} />
                 <div className={`absolute bottom-0 inset-x-0 h-48 bg-gradient-to-t from-black/50 to-transparent pointer-events-none z-20 transition-opacity duration-300 ${callChrome.shown ? '' : 'opacity-0'}`} />

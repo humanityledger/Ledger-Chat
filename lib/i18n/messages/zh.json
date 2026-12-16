@@ -6940,5 +6940,7 @@
  "New and renamed public communities wait for your approval before Discover.": "新的或改名的公开社区需经你批准后才进入“发现”。",
  "Nobody is suspended.": "没有被暂停的用户。",
  "Reason (the people affected read it)": "原因（受影响的人会看到）",
- "Review mode": "审核模式"
+ "Review mode": "审核模式",
+ "Call with {name}": "与 {name} 通话",
+ "Back to the call": "返回通话"
 }

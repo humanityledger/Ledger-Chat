@@ -16,8 +16,8 @@ import { ContactInfoPanel } from '@/components/chat/ContactInfoPanel';
 import { ReportMessageSheet } from '@/components/chat/ReportMessageSheet';
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 import { ForwardSheet } from '@/components/chat/ForwardSheet';
-import { AudioCallStage, IncomingCallScreen, OutgoingCallScreen } from '@/components/chat/call/CallScreens';
-import { ScreenShareBar } from '@/components/chat/call/CallChrome';
+import { AudioCallStage, CallAvatar, IncomingCallScreen, OutgoingCallScreen } from '@/components/chat/call/CallScreens';
+import { CallDock, ScreenShareBar, SelfView, SelfViewOff, StageTag, framedStageClass } from '@/components/chat/call/CallChrome';
 import { CallSummarySheet } from '@/components/chat/call/CallSummarySheet';
 import { ScheduleMeetingSheet } from '@/components/chat/ScheduleMeetingSheet';
 import { UserAvatar } from '@/components/chat/UserAvatar';
@@ -29,10 +29,13 @@ import ArticleReader from '@/components/chat/article/ArticleReader';
 import ArticleEditor from '@/components/chat/article/ArticleEditor';
 import { StoryViewer } from '@/components/chat/status/StoryViewer';
 import type { Article } from '@/lib/chat/article';
+import { t as tr } from '@/lib/i18n/client';
+import { useActivities } from '@/lib/activities/store';
+import { toDisplayName } from '@/lib/activities/values';
 import { FIXTURE_CHATS } from './chatFixtures';
 import { FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
 
-export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'article', 'article-editor', 'story', 'meeting', 'call-ended', 'call-sharing'] as const;
+export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'article', 'article-editor', 'story', 'meeting', 'call-ended', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
 export type HarnessSheet = (typeof HARNESS_SHEETS)[number];
 
 export function isHarnessSheet(v: string | null): v is HarnessSheet {
@@ -136,6 +139,27 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
       );
     case 'call-sharing':
       return <div className="fixed inset-0 z-50 bg-[#0f1115]"><ScreenShareBar peerName={FIXTURE_PEER.displayLabel} onStop={noop} /></div>;
+    // Wave 50 (170): a video call on a computer. The framed tile, its name, the self view inside it and
+    // the dock, with a picture in place of a camera (no media in the harness). The top bar is drawn by
+    // LedgerChatV2 and is not part of this frame. Look at it at 1440 px.
+    case 'call-desktop':
+      return (
+        <div className="fixed inset-0 z-50 bg-[#0f1115]" data-testid="call-desktop-frame">
+          <div className={framedStageClass} data-framed="">
+            <div className="w-full h-full flex items-center justify-center"><CallAvatar name={FIXTURE_PEER.displayLabel} address={FIXTURE_PEER.peerAddress} /></div>
+            <StageTag name={FIXTURE_PEER.displayLabel} />
+          </div>
+          <SelfView corner="tr" onCorner={noop} label={tr("Your camera. Tap to swap, drag to move")} caption={tr("You")} framed><SelfViewOff /></SelfView>
+          <div className="absolute bottom-0 inset-x-0 flex justify-center" style={{ paddingBottom: 32 }}>
+            <CallDock tone="dark" isVideo micMuted={false} cameraOff onMore={noop} onToggleCamera={noop} onToggleMic={noop} onEnd={noop} />
+          </div>
+        </div>
+      );
+    // Wave 50 (168): the minimised call is the island (components/activities, mounted by the layout);
+    // this seeds a voice call of 32:10 there, closed or open, over the conversation. No media, no controls.
+    case 'call-minimised':
+    case 'call-minimised-open':
+      return <MinimisedCallHarness open={sheet === 'call-minimised-open'} />;
     case 'call-poor':
       return <div className="fixed inset-0 z-50 bg-white"><AudioCallStage peerName={FIXTURE_PEER.displayLabel} peerAddress={FIXTURE_PEER.peerAddress} connected startedAt={Date.now() - 83_000} poorConnection /></div>;
     // Settings › Data and backup sheets (designs 031, 032, 218), in the same sheet material as Settings.
@@ -189,6 +213,18 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
         />
       );
   }
+}
+
+/** Puts a voice call with the fixture peer in the island, as a minimised call (design 168). */
+function MinimisedCallHarness({ open }: { open: boolean }) {
+  React.useEffect(() => {
+    const store = useActivities.getState();
+    store.start('call', { peer: toDisplayName(FIXTURE_PEER.displayLabel), media: 'audio' }, { phase: 'active', connectedAt: Date.now() - 1_930_000, micMuted: false, cameraOff: false, remoteVideo: false, endedAfter: undefined });
+    store.setPresentation('island');
+    if (open) store.expand('call');
+    return () => { useActivities.getState().dismiss('call'); };
+  }, [open]);
+  return null;
 }
 
 /** Seeds the harness account's device store (this browser only) before the sheet reads it. */

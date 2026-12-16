@@ -300,3 +300,35 @@
   .dockLight, .panelLight, .orbLight { background: #fbfbfa; }
   .dockDark, .panelDark, .orbDark { background: rgba(20, 22, 28, 0.9); }
 }
+
+/* ── Design 170 (wave 50): a video call on a computer ──
+   From 1024 px the other person's camera is a framed tile between the top bar and the dock, so
+   neither covers the picture; their name is written on it, and the self view settles inside it. */
+.framedStage {
+  position: absolute;
+  top: 112px;
+  bottom: 132px;
+  left: 24px;
+  right: 24px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #2b2f38;
+}
+.stageTag {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  z-index: 2;
+  max-width: calc(100% - 24px);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: #fff;
+  background: rgba(15, 17, 21, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}

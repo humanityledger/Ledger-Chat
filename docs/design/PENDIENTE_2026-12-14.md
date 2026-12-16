@@ -15,6 +15,8 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 16-dic, ola 50 (llamada minimizada y en escritorio):** integradas 168 y 170. 168 se decide en esta ola: la isla dice «Llamada con …» y «Volver» en palabras (NORMA, estado con icono y palabra) y deja de palpitar. 170 conserva la imagen propia arrastrable dentro del recuadro en lugar de la columna fija del tablero. 164 filas en «Integrado» según `scripts/design/map-status.py`.
+
 **Actualización 16-dic, ola 49 (ajustes en escritorio y apariencia, ola 52 del plan):** integradas 210 y 233. 230 pasa de «Solo diseño» a «Falta una parte»: los temas oscuros solo tiñen el lienzo y las burbujas, y el tablero dibuja también oscuras la cabecera y el cuadro de escribir. 162 filas en «Integrado» según `scripts/design/map-status.py` con esta ola y la 48 (#578) sobre `main`.
 
 **Actualización 16-dic, ola 47 (contactos y cuenta, ola 50 del plan):** integradas 188, 200, 202 y 212. Las rutas de PENDIENTE para 200 (`LedgerChatProfile`, la ficha de otra persona) y 202 (`SecurityCenter`, de la wallet protegida) no eran las pantallas del tablero: se integraron sobre la tarjeta del perfil y la pestaña Seguridad de `LedgerSettingsFull`. 158 filas en «Integrado» según `scripts/design/map-status.py`.
@@ -305,9 +307,9 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 165 | Ajustes de llamadas | Solo diseño | **Integrado (ola 42)** en Ajustes › Llamadas. Fuera: «Quién puede llamarte», el nombre del relay, Ahorro de datos y micrófono/sonido como ajustes fijos (solo existen durante la llamada, en Más › Ajustes de llamada). |
 | 166 | Programar una llamada | Solo diseño | **Integrado (ola 46)** en `ScheduleMeetingSheet`. Fuera: «Crear un enlace» (178, función nueva) y «Avisar 10 min antes» (no existe aviso; el botón Unirme se enciende diez minutos antes y la nota lo dice). |
 | 167 | Llamando | Solo diseño | `CallScreens` (saliente). |
-| 168 | Llamada minimizada | Solo diseño | Revisado en la ola 42 y no integrado: la llamada minimizada es la isla y la ventana flotante de `components/activities` (más ricas que la barra del tablero), y el tablero es de una llamada de grupo (163). Falta decidir si la isla debe decir «Llamada con …» y «Volver» en palabras. |
+| 168 | Llamada minimizada | Solo diseño | **Integrado (ola 50)** en la isla: dice «Llamada con …» y la hora, sin palpitar, y abierta tiene «Volver» con icono (`components/activities/presentations.tsx`). Decidido en esta ola: sí, en palabras (NORMA: estado con icono y palabra). Fuera: la llamada de grupo del tablero (163); tablero corregido a una llamada entre dos. |
 | 169 | Tarjeta de reunión en el chat | Solo diseño | `MeetingCard`. |
-| 170 | Videollamada en escritorio | Solo diseño | `CallScreens`. |
+| 170 | Videollamada en escritorio | Solo diseño | **Integrado (ola 50)**: desde 1024 px el vídeo de la otra persona es un recuadro con su nombre entre la barra y el dock, que ya no se ocultan (`LedgerChatV2` + `CallChrome`). Fuera: la columna fija de 260 px (se queda la imagen propia arrastrable, dentro del recuadro) y «Personas» (172, función nueva). |
 | 171 | Compartir pantalla | Solo diseño | **Integrado (ola 46)** con `ScreenShareBar` (`CallChrome`). Fuera: el nombre de la ventana compartida y «las notificaciones se ocultan». Las miniaturas de grupo son de 172 (función nueva). |
 | 172 | Llamada de grupo en escritorio | Función nueva | Como 163 (ola 42): no hay llamadas de grupo. Ficha `docs/plan/fichas/163-llamada-de-grupo.md` (propuesta). |
 | 173 | Sala de espera de una reunión | Función nueva | No existe sala de espera. |
