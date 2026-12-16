@@ -147,6 +147,7 @@ const HARNESS = [
   ['harness-chatlist-empty', '/chat?e2e=chatlist&state=empty'],
   ['harness-chatlist-loading', '/chat?e2e=chatlist&state=loading'],
   ['harness-chatlist-archived', '/chat?e2e=chatlist&state=archived'],
+  ['harness-chatlist-contacts', '/chat?e2e=chatlist&state=contacts'],
   ['harness-conversation', '/chat?e2e=conversation'],
   ['harness-conversation-typing', '/chat?e2e=conversation&state=typing'],
   ['harness-conversation-media', '/chat?e2e=conversation&state=media'],
@@ -245,6 +246,12 @@ const SETTINGS_SECTIONS = ['profile', 'identity', 'security', 'privacy', 'help',
       await page.click(`[data-settings-item="${id}"]`, { timeout: 10000 });
       await page.waitForTimeout(700);
       await page.screenshot({ path: path.join(out, `harness-settings-${id}-390x844.png`) });
+      // Security › Last accesses (design 212). Without a session the harness shows its error state.
+      if (id === 'security') {
+        await page.getByRole('button', { name: /^Last accesses/ }).first().click({ timeout: 10000 });
+        await page.waitForTimeout(700);
+        await page.screenshot({ path: path.join(out, `harness-settings-last-access-390x844.png`) });
+      }
     } catch (e) {
       errors.push(String(e.message).slice(0, 160));
     }

@@ -34,6 +34,11 @@ export const FIXTURE_CHATS: FixtureChat[] = [
   { peerAddress: '0x5555555555555555555555555555555555555555', displayLabel: 'Ein sehr langer Name für den Test, Gesellschaft mbH', verified: false, pinned: false, muted: false, unread: 0, minutesAgo: null, preview: null, kind: 'dm' },
 ];
 
+/** Saved contacts for /chat?e2e=chatlist&state=contacts (design 188): the people of the direct chats. */
+export const FIXTURE_CONTACTS = FIXTURE_CHATS.filter(c => c.kind === 'dm').map(c => ({ peerAddress: c.peerAddress, name: c.displayLabel }));
+/** Who carries the gold tick in that harness: the fixtures marked verified. */
+export const fixtureVerifiedName = (address: string): string | null => FIXTURE_CHATS.find(c => c.peerAddress.toLowerCase() === address.toLowerCase() && c.verified)?.displayLabel ?? null;
+
 /** The chat the conversation harness opens. */
 export const FIXTURE_PEER = FIXTURE_CHATS[0];
 

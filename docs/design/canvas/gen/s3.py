@@ -179,7 +179,7 @@ page('D181.dc.html', 'Relay lento durante la llamada', f'''<div class="scr" styl
 </div>'''); BUILT.append(181)
 
 # ── Contactos y solicitudes
-M(188, ('Contactos', '48 personas'), searchbox('q', 'Buscar contactos', True), SEC('Verificados'), C(R(av('SR'), 'Sara Ruiz', '@sara.ruiz'), R(av('MV'), 'Marc Vidal', '@marc.vidal'), R(av('IA'), 'Irene Alonso', '@irene.a')), SEC('Sin verificar'), C(R(av('JP'), '@jpastor', 'Cuenta de 3 días')))
+M(188, ('Contactos', '4 contactos'), SEC('Verificados'), C(R(av('IA'), 'Irene A.', '0x2B5A…41C0'), R(av('MV'), 'Marc V.', '0x9F3E…07D2'), R(av('SR'), 'Sara R.', '0x4D1B…8A66')), SEC('Sin verificar'), C(R(av('JP'), 'Jaime P.', '0x71C7…976F')))
 M(189, ('Solicitud enviada', 'A Sara Rubio'), HERO('clock', 'Esperando respuesta', 'Sara Rubio verá tu solicitud cuando abra Ledger Chat. No sabrás si la ha visto hasta que acepte.', 'subtle'),
   bar_html=bar('Retirar la solicitud'))
 M(190, None, HERO('x', 'No ha aceptado tu solicitud', 'No te diremos si la rechazó o la borró.', 'subtle', True), bar_html=bar('Volver'))

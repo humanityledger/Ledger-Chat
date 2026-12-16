@@ -11,6 +11,7 @@
  *   /chat?e2e=chatlist&state=empty     no conversation yet
  *   /chat?e2e=chatlist&state=loading   the message client is still opening
  *   /chat?e2e=chatlist&state=archived  the archived chats (044): Back, title, count and the note
+ *   /chat?e2e=chatlist&state=contacts  the Contacts tab (188): how many, verified people, the rest
  *   /chat?e2e=conversation             a conversation with every message kind (and, from 1400 px,
  *                                      the details column, design 061)
  *   /chat?e2e=conversation&sheet=<n>   with a sheet open over it (ChatSheetsHarness: burn, safety,
@@ -30,6 +31,7 @@ import { DEFAULT_CHAT_THEME_ID, findChatTheme } from '@/lib/chat/themes';
 import { ChatListRow, formatRowTime } from '@/components/chat/list/ChatListRow';
 import { ChatListFilterEmpty, ChatListFilters, ChatListInboxEmpty, ChatListLoading, ChatListSection, type ChatFilter } from '@/components/chat/list/ChatListChrome';
 import { ArchivedHeader, ArchivedNote } from '@/components/chat/list/ArchivedChats';
+import { ContactsList } from '@/components/chat/list/ContactsList';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
 import { ChatPickPane } from '@/components/chat/list/ChatPickPane';
 import { ChatDetailsPanel } from '@/components/chat/ChatDetailsPanel';
@@ -37,7 +39,7 @@ import { ConversationHeader } from '@/components/chat/conversation/ConversationH
 import { PeerTypingBubble } from '@/components/chat/PresenceLine';
 import { useT } from '@/lib/i18n/client';
 import { ChatSheetsHarness, isHarnessSheet } from './ChatSheetsHarness';
-import { FIXTURE_CHATS, FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME, type FixtureChat } from './chatFixtures';
+import { FIXTURE_CHATS, FIXTURE_CONTACTS, FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME, fixtureVerifiedName, type FixtureChat } from './chatFixtures';
 
 const param = (k: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null);
 
@@ -204,6 +206,7 @@ export default function ChatListHarness({ view }: { view: 'chatlist' | 'conversa
   const empty = param('state') === 'empty' || param('state') === 'loading';
   const loading = param('state') === 'loading';
   const archived = param('state') === 'archived';
+  const contacts = param('state') === 'contacts';
   return (
     <div data-chat-page="true" className="relative flex flex-col w-full h-full flex-1 min-h-0 overflow-hidden bg-white" style={{ height: '100%', minHeight: '100%', flex: '1 1 0%' }}>
       <div data-glyph-anchor className="relative z-[1] flex flex-col w-full h-full flex-1 min-h-0">
@@ -228,7 +231,30 @@ export default function ChatListHarness({ view }: { view: 'chatlist' | 'conversa
             </>
           ) : (
             <>
-              <ChatList empty={empty} loading={loading} archived={archived} activePeer={activePeer} onOpen={setActivePeer} />
+              {contacts ? (
+                // The Contacts tab as LedgerChatV2 draws it under the same title bar (design 188).
+                <div className="flex w-full min-[900px]:w-96 flex-col border-r border-black/[0.06] bg-transparent shrink-0 h-full overflow-hidden" data-hl-list-col="" data-harness="contacts">
+                  <div className="lg-bar relative z-20 px-4 py-3 md:px-5 md:pt-5 md:pb-3" style={{ paddingTop: 'max(12px, env(safe-area-inset-top, 12px))' }}>
+                    <ChatListDesktopTitle title="Contacts" showActions pendingRequestCount={0} onRequests={() => undefined} onNewChat={() => undefined} />
+                    <ChatListMobileBar
+                      avatar={<UserAvatar address={HARNESS_ME} isMe size={36} />}
+                      name="Harness"
+                      verified={false}
+                      subtitle="0x0000…00e2"
+                      pendingRequestCount={0}
+                      moreOpen={false}
+                      menu={null}
+                      onProfile={() => undefined}
+                      onStudio={() => undefined}
+                      onRequests={() => undefined}
+                      onToggleMore={() => undefined}
+                    />
+                  </div>
+                  <ContactsList contacts={FIXTURE_CONTACTS} onOpen={setActivePeer} verifiedName={fixtureVerifiedName} />
+                </div>
+              ) : (
+                <ChatList empty={empty} loading={loading} archived={archived} activePeer={activePeer} onOpen={setActivePeer} />
+              )}
               {/* The same pane LedgerChatV2 shows on a wide screen with no chat open (design 041). */}
               <div className="hidden min-[900px]:flex flex-1 min-w-0">
                 <ChatPickPane onNewChat={() => document.getElementById('ledger-new-chat-input')?.focus()} onShowShortcuts={() => undefined} />
