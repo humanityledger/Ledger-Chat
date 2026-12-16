@@ -6678,5 +6678,9 @@
  "What you search for goes through our server to GIPHY. The GIFs load from GIPHY.": "你的搜索内容经由我们的服务器发送给 GIPHY。GIF 从 GIPHY 加载。",
  "Encrypted on this device and sent only to your other devices. No one else can read it, not even us.": "在此设备上加密，只会发送到你的其他设备。其他人都无法读取，我们也不能。",
  "Loading notes": "正在加载笔记",
- "Every note is deleted on this device and on your other devices. This cannot be undone.": "此设备和你的其他设备上的所有笔记都将被删除。此操作无法撤销。"
+ "Every note is deleted on this device and on your other devices. This cannot be undone.": "此设备和你的其他设备上的所有笔记都将被删除。此操作无法撤销。",
+ "Save draft": "保存草稿",
+ "Formula with an error": "公式有误",
+ "{w} words · {n} min read": "{w} 字 · 阅读约 {n} 分钟",
+ "The article is end-to-end encrypted, like a message. Only the members of the chat or community where you publish it can read it.": "文章与消息一样采用端到端加密。只有你发布到的聊天或社区的成员才能阅读。"
 }

@@ -15,6 +15,7 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 16-dic, ola 39 (artículos e historias en escritorio, ola 40 del plan):** integradas 094, 095 y 157. Recuento: 113 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`.
 **Actualización 15-dic, ola 38 (medios y notas, ola 39 del plan):** integradas 067 y 075. 086 cambia de clase a «Función nueva»: la cámara es la del sistema (`<input capture>`) y la app no tiene la pantalla del tablero; ficha en `docs/plan/fichas/086-camara-en-la-app.md`. Recuento: 112 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`.
 **Actualización 15-dic, ola 34 (recuperación y enlace de dispositivos):** integradas 002, 027 y 028. 015 pasa a «Falta una parte» (va con 030) y 037 a «Función nueva» (nadie avisa de un dispositivo enlazado). Recuento según el mapa: 113 filas en «Integrado» según `scripts/design/map-status.py` sobre `main` a33ca21 (119 con las olas 32 y 33, #553 y #554, fusionadas).
 
@@ -200,8 +201,8 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 088 | Visor de PDF | Falta una parte | Los PDF se envían y descargan (`RemoteAttachmentBubble`); falta el visor dentro de la app. |
 | 091 | Chat con alguien sin verificar | Función nueva | Hasta el 31-12-2026 hay cuentas sin marca de verificación (entrada con Ethereum); falta la edad de la cuenta, que la app no guarda. |
 | 092 | Cargando mensajes antiguos | **Integrado** (ola 8) | Diagnóstico corregido: no era función nueva. `getMessages` lee todo el historial de la base local de XMTP y la lista lo muestra por tramos, así que `onLoadMore` vacío es correcto. Se aplicó el tablero a la primera carga (una línea y dos burbujas quietas, sin spinner) y se corrigió «N mensajes anteriores» (frase entera traducida, contraste 4,5:1). |
-| 094 | Artículo: editor | Solo diseño | `ArticleView`. |
-| 095 | Artículo: lectura | Solo diseño | `ArticleView`. |
+| 094 | Artículo: editor | **Integrado** (ola 39) | `ArticleEditor`: título como `h1`, nota de quién puede leerlo (sin «cifrado» en un canal que aún publica por el servidor), «Guardar borrador» que guarda al momento, herramientas de bloque siempre visibles y estados con icono y palabra. Fuera del tablero: «Publicar en <canal>» (el editor no conoce el canal; el botón es Enviar). |
+| 095 | Artículo: lectura | **Integrado** (ola 39) | `ArticleReader` + `ArticleView`: un `h1`, la línea de lectura debajo, texto a 17 px en 720 px, piezas `ld-*`; «Fórmula con un error» traducida. Fuera del tablero: comentar en el tema, compartir en un chat desde el lector y el autor con la comunidad (el lector no los recibe); tablero corregido. |
 | 096 | Enlace con vista previa desactivada | Función nueva | No existe el ajuste para desactivar vistas previas. Tablero marcado como [FUNCIÓN PROPUESTA]. |
 | 097 | Copiar el enlace de un mensaje | Función nueva | No existe enlace a un mensaje concreto. |
 | 099 | Compartir un contacto | Función nueva | No existe compartir un contacto como tarjeta en el chat. |
@@ -273,7 +274,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 154 | Historias archivadas | Función nueva | No existe archivo de historias. |
 | 155 | Lista de quién puede ver | Solo diseño | Lista de quién puede ver = audiencia de la API. |
 | 156 | Silenciar las historias de alguien | Función nueva | No existe silenciar las historias de alguien. |
-| 157 | Historias en escritorio | Solo diseño | `StoryViewer` en escritorio. |
+| 157 | Historias en escritorio | **Integrado** (ola 39) | `StoryViewer` desde 1024 px: marco de 420 × 760 en el centro, Anterior y Siguiente visibles a los lados, `h1` oculto; sin el degradado azul. «Responder a Sara» es «Responder en el chat» (147); responder a la historia sigue siendo 151 (función nueva). Tablero corregido. |
 | 158 | Respuestas a tu historia | Función nueva | Depende de responder a historias (151). |
 
 ### Llamadas

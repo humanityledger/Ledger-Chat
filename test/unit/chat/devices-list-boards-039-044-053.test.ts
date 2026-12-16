@@ -110,7 +110,8 @@ describe('texts of the wave', () => {
   it('the harness shows the archived view and the muted sheet, and CI shoots them', () => {
     const shots = read('scripts/ui/screenshots.mjs');
     expect(shots).toContain("'/chat?e2e=chatlist&state=archived'");
-    expect(shots).toContain("'aztec-node', 'muted']");
+    // In the list of sheets CI shoots, wherever later waves append theirs.
+    expect(shots.match(/const HARNESS_SHEETS = \[([^\]]+)\]/)?.[1]).toContain("'muted'");
     expect(read('components/chat/e2e/ChatListHarness.tsx')).toContain("param('state') === 'archived'");
   });
 });

@@ -14,7 +14,8 @@
  *   /chat?e2e=conversation             a conversation with every message kind (and, from 1400 px,
  *                                      the details column, design 061)
  *   /chat?e2e=conversation&sheet=<n>   with a sheet open over it (ChatSheetsHarness: burn, safety,
- *                                      saved, schedule, search, notes, contact)
+ *                                      saved, schedule, search, notes, contact, …, article,
+ *                                      article-editor, story)
  * scripts/ui/screenshots.mjs captures them at 390×844, 412×915 and 1440×900, light and dark.
  */
 import React, { useMemo, useState } from 'react';

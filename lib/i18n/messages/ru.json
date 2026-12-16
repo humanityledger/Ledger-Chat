@@ -6678,5 +6678,9 @@
  "What you search for goes through our server to GIPHY. The GIFs load from GIPHY.": "Ваш поисковый запрос передаётся в GIPHY через наш сервер. GIF загружаются с GIPHY.",
  "Encrypted on this device and sent only to your other devices. No one else can read it, not even us.": "Шифруется на этом устройстве и попадает только на ваши другие устройства. Больше никто не может это прочитать, даже мы.",
  "Loading notes": "Загрузка заметок",
- "Every note is deleted on this device and on your other devices. This cannot be undone.": "Все заметки будут удалены на этом и на ваших других устройствах. Это нельзя отменить."
+ "Every note is deleted on this device and on your other devices. This cannot be undone.": "Все заметки будут удалены на этом и на ваших других устройствах. Это нельзя отменить.",
+ "Save draft": "Сохранить черновик",
+ "Formula with an error": "Формула с ошибкой",
+ "{w} words · {n} min read": "{w} слов · {n} мин чтения",
+ "The article is end-to-end encrypted, like a message. Only the members of the chat or community where you publish it can read it.": "Статья шифруется сквозным шифрованием, как сообщение. Прочитать её могут только участники чата или сообщества, где вы её опубликуете."
 }

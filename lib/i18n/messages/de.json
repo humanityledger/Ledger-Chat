@@ -6678,5 +6678,9 @@
  "What you search for goes through our server to GIPHY. The GIFs load from GIPHY.": "Deine Suche geht über unseren Server an GIPHY. Die GIFs werden von GIPHY geladen.",
  "Encrypted on this device and sent only to your other devices. No one else can read it, not even us.": "Wird auf diesem Gerät verschlüsselt und nur an deine anderen Geräte gesendet. Niemand sonst kann es lesen, auch wir nicht.",
  "Loading notes": "Notizen werden geladen",
- "Every note is deleted on this device and on your other devices. This cannot be undone.": "Alle Notizen werden auf diesem Gerät und auf deinen anderen Geräten gelöscht. Das kann nicht rückgängig gemacht werden."
+ "Every note is deleted on this device and on your other devices. This cannot be undone.": "Alle Notizen werden auf diesem Gerät und auf deinen anderen Geräten gelöscht. Das kann nicht rückgängig gemacht werden.",
+ "Save draft": "Entwurf speichern",
+ "Formula with an error": "Formel mit einem Fehler",
+ "{w} words · {n} min read": "{w} Wörter · {n} Min. Lesezeit",
+ "The article is end-to-end encrypted, like a message. Only the members of the chat or community where you publish it can read it.": "Der Artikel ist wie eine Nachricht Ende-zu-Ende-verschlüsselt. Nur die Mitglieder des Chats oder der Community, in der du ihn veröffentlichst, können ihn lesen."
 }
