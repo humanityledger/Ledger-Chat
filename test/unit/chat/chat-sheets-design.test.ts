@@ -104,8 +104,9 @@ describe('090 report a message', () => {
   const v2 = read('components/terminal/LedgerChatV2.tsx');
   it('the menu offers Report on messages from others, and the sheet sends the reason', () => {
     expect(v2).toMatch(/\{!mine && \(\s*<button role="menuitem" type="button" onClick=\{\(\) => \{ setReporting\(/);
-    expect(v2).toContain('void reportMessage(r.id, r.content, reason, reported);');
-    expect(v2).toContain("body: JSON.stringify({ messageHash: msgHash, timestamp: Date.now(), reason, reportedAddress }),");
+    expect(v2).toContain('void reportMessage(r.id, r.content, reason, reported, includeText);');
+    // The text travels only when the person chose to attach it (16 Dec 2026, PROMPT_MODERACION_Y_SOPORTE.md).
+    expect(v2).toContain("body: JSON.stringify({ messageHash: msgHash, timestamp: Date.now(), reason, reportedAddress, ...(includeText ? { evidence: content.slice(0, 2000) } : {}) }),");
   });
   it('says the truth about what is sent: a fingerprint, not the text', () => {
     const sheet = read('components/chat/ReportMessageSheet.tsx');
