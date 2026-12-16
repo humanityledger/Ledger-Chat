@@ -19,7 +19,7 @@ export const overview: DocPage = {
   blocks: [
     {
       t: "p",
-      text: "Humanity Ledger builds private communication tools for verified people. **Ledger Chat** is the first of them: a messenger for direct conversations, communities, calls, articles and private payments, where every account belongs to one real person and no account needs a phone number, an email address or a password.",
+      text: "Humanity Ledger builds private communication tools for verified people. **Ledger Chat** is the first of them: a messenger for direct conversations, communities, calls, articles and private payments, where a verified account belongs to one real person and no account needs a phone number, an email address or a password.",
     },
     {
       t: "p",
@@ -47,7 +47,7 @@ export const overview: DocPage = {
     {
       t: "status",
       items: [
-        { label: "One person, one account", state: "available", text: "Every account passes ZKPassport: a proof from the chip of a passport or ID card with a face match, made on your phone. The server refuses a second account for the same document or person. Until 31 December 2026, an account that signs in with an Ethereum wallet may use the app without it and shows no verified seal." },
+        { label: "One person, one account", state: "available", text: "Anyone opens an account with a passkey and can chat. Verifying with ZKPassport, a proof from the chip of a passport or ID card with a face match made on your phone, adds the verified seal and is needed to join a payments beta and to send cUSDC. The server refuses a second verified account for the same document or person." },
         { label: "Verified name and gold tick", state: "available", text: "Everyone sees your given name and the initial of your surname, taken from the document, with a gold tick. It cannot be edited." },
         { label: "Sign in with a passkey", state: "available", text: "After the ZKPassport scan, one touch of Face ID, a fingerprint or Windows Hello opens or creates your account. No wallet and no password." },
         { label: "Older wallet accounts", state: "partial", text: "Accounts created with an Ethereum wallet before ZKPassport keep signing in with that wallet, from a separate link. They cannot yet be opened with a passkey." },

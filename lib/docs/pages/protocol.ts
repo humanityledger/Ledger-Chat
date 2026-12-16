@@ -53,7 +53,7 @@ export const architecture: DocPage = {
       head: ["Service", "Used for", "What it receives"],
       strongFirst: true,
       rows: [
-        ["ZKPassport", "Showing that each account belongs to one person", "Its app on your phone reads your document and makes the proof. Our server checks the proof itself; when its own verifier cannot decide, it asks ZKPassport's verifier service, which then receives that proof."],
+        ["ZKPassport", "Showing that a verified account belongs to one person", "Its app on your phone reads your document and makes the proof. Our server checks the proof itself; when its own verifier cannot decide, it asks ZKPassport's verifier service, which then receives that proof."],
         ["XMTP", "Delivering direct messages", "Encrypted messages and the time they were sent."],
         ["Reown WalletConnect", "Connecting wallets, for older accounts and public payments", "Your wallet address and connection requests."],
         ["Resend", "Sending the emails you ask for: the closed beta application, email alerts and the newsletter", "The email address you give and the message."],
@@ -266,14 +266,14 @@ export const whitepaper: DocPage = {
     { t: "h2", text: "Abstract", id: "abstract" },
     {
       t: "p",
-      text: "Humanity Ledger is a communication platform in which each account belongs to one verified person. The account is opened with a passkey held on the person's own devices, and its uniqueness is shown once with a zero knowledge proof that ZKPassport makes from the chip of a passport or identity card. Ledger Chat, its first application, offers direct messages encrypted with MLS through the XMTP network, communities, WebRTC calls, public payments signed by a wallet the user connects, and private payments on Aztec. This paper describes each subsystem, states what each party can observe, and lists the properties the system does not yet provide.",
+      text: "Humanity Ledger is a communication platform in which each verified account belongs to one person. Every account is opened with a passkey held on the person's own devices, and a person shows once that they are unique with a zero knowledge proof that ZKPassport makes from the chip of a passport or identity card. Ledger Chat, its first application, offers direct messages encrypted with MLS through the XMTP network, communities, WebRTC calls, public payments signed by a wallet the user connects, and private payments on Aztec. This paper describes each subsystem, states what each party can observe, and lists the properties the system does not yet provide.",
     },
     { t: "h2", text: "1. Design goals", id: "goals" },
     {
       t: "ol",
       items: [
         "**No phone number, no password.** A passkey on the person's own device opens the account; no secret held by the server can open it.",
-        "**One person, one account.** Each account is backed by a proof that its holder holds no other, while the server keeps only keyed fingerprints and a short display name.",
+        "**One person, one verified account.** Each verified account is backed by a proof that its holder holds no other, while the server keeps only keyed fingerprints and a short display name.",
         "**Content belongs to the endpoints.** Our servers should not be able to read direct messages.",
         "**No custody.** The platform never holds user funds or keys that can move them.",
         "**Stated limits.** Where a goal is not met, the product says so in the interface and in this paper.",
@@ -309,7 +309,7 @@ export const whitepaper: DocPage = {
     { t: "h3", text: "2.2 One person, one account", id: "personhood" },
     {
       t: "p",
-      text: "Every account passes ZKPassport before it can use the application. The ZKPassport app reads the NFC chip of a passport, identity card or residence permit, checks the issuing state's signature over the chip data, compares a live image of the holder's face with the photograph in the chip, and makes a zero knowledge proof on the phone. Our server creates the request with a single use nonce valid for ten minutes and ties it to the browser with an HttpOnly cookie. The proof is bound to that nonce, to the domain `ledgerchat.org` and to a fixed scope, from which ZKPassport derives an identifier of the document that is unique to this service.",
+      text: "An account passes ZKPassport to carry the verified seal and before it can join a payments beta or send cUSDC; chatting needs only a passkey. The ZKPassport app reads the NFC chip of a passport, identity card or residence permit, checks the issuing state's signature over the chip data, compares a live image of the holder's face with the photograph in the chip, and makes a zero knowledge proof on the phone. Our server creates the request with a single use nonce valid for ten minutes and ties it to the browser with an HttpOnly cookie. The proof is bound to that nonce, to the domain `ledgerchat.org` and to a fixed scope, from which ZKPassport derives an identifier of the document that is unique to this service.",
     },
     {
       t: "p",

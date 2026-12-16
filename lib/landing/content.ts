@@ -218,7 +218,7 @@ export const ROADMAP = [
 ];
 
 export const FAQ = [
-  { q: 'Do I need a wallet?', a: 'No. You sign up once with ZKPassport, and a passkey on your device (Face ID or your fingerprint) opens your account. Accounts made with a wallet before ZKPassport still sign in with it.' },
+  { q: 'Do I need a wallet?', a: 'No. A passkey on your device (Face ID or your fingerprint) opens your account, and one proof from ZKPassport adds the verified seal. Accounts made with a wallet before ZKPassport still sign in with it.' },
   { q: 'Who can read my messages?', a: NEW_COMMUNITIES_MLS
     ? 'Direct messages and the posts of communities created since 24 November 2026: only the people in them, encrypted with MLS through XMTP. Posts of older communities are stored on our server.'
     : 'Direct messages: only the people in them, encrypted with MLS through XMTP. Community posts are stored on our server.' },

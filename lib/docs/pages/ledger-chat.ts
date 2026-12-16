@@ -104,7 +104,7 @@ export const messaging: DocPage = {
     { t: "h2", text: "Message requests" },
     {
       t: "p",
-      text: "Every account belongs to one verified person. If you also want strangers kept at a distance, turn on **Privacy shield** in **Settings**, then **Privacy and security**. A first message or call from someone you have never talked to, never accepted and who did not use one of your invite links then waits in **Requests**: it is kept, but it does not ring and does not notify you until you accept it. Your existing contacts are never affected. The shield is off by default.",
+      text: "Verified accounts carry the gold seal; an account without it has not proved who it is. If you also want strangers kept at a distance, turn on **Privacy shield** in **Settings**, then **Privacy and security**. A first message or call from someone you have never talked to, never accepted and who did not use one of your invite links then waits in **Requests**: it is kept, but it does not ring and does not notify you until you accept it. Your existing contacts are never affected. The shield is off by default.",
     },
     {
       t: "p",

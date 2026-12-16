@@ -11,7 +11,7 @@ export const about: DocPage = {
   blocks: [
     {
       t: "p",
-      text: "Humanity Ledger builds communication tools that people can use without handing over a phone number, and without trusting a company to keep their conversations private. Our first application is **Ledger Chat**: a messenger where every account belongs to one person verified with ZKPassport and is opened with a passkey on their own device, direct messages are encrypted on that device, and private payments run on Aztec.",
+      text: "Humanity Ledger builds communication tools that people can use without handing over a phone number, and without trusting a company to keep their conversations private. Our first application is **Ledger Chat**: a messenger where every account is opened with a passkey on the person's own device, people verified with ZKPassport carry the verified seal, direct messages are encrypted on that device, and private payments run on Aztec.",
     },
     {
       t: "p",
@@ -132,13 +132,13 @@ const onePersonPost: DocPage = {
   slug: "one-person-one-account",
   href: "/docs/one-person-one-account",
   label: "One person, one account",
-  summary: "Why every Ledger Chat account now starts with a passport chip and a passkey, and what we keep from them.",
+  summary: "Why Ledger Chat asked every account for a passport chip from 28 November 2026, and what we keep from it.",
   keywords: ["blog", "zkpassport", "passkey", "identity", "one person one account", "bots", "verification"],
   updated: "2026-11-29",
   blocks: [
     {
       t: "p",
-      text: "Since 28 November 2026 every Ledger Chat account belongs to one verified person. Since 29 November an account no longer starts from a wallet either: it opens with a passkey on your own device. This post explains both decisions and what they cost.",
+      text: "From 28 November 2026 every Ledger Chat account had to belong to one verified person, and from 29 November an account no longer started from a wallet: it opened with a passkey on your own device. This post explains both decisions and what they cost.",
     },
     { t: "h2", text: "Why one person, one account" },
     {

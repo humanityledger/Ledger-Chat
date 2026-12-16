@@ -93,7 +93,7 @@ export const FEATURES_ROWS: { id: string; screen: Screen; title: string; body: s
     id: 'identity',
     screen: 'profile',
     title: 'No phone number. Just you.',
-    body: 'Your account opens with a passkey on your device, after one proof from ZKPassport. Choose an @username so people can find you, or share a QR code. Your number, your email and your address book stay out of it.',
+    body: 'Your account opens with a passkey on your device. Choose an @username so people can find you, or share a QR code. One proof from ZKPassport adds the verified seal. Your number, your email and your address book stay out of it.',
     claim: 'identity',
   },
   {
@@ -337,7 +337,7 @@ export const DEVICES = ALL_DEVICES;
 
 export const CLOSING = {
   title: 'Take privacy with you.',
-  body: 'Ledger Chat runs in any modern browser and installs as an app on iPhone, Android, Mac, Windows and Linux. Bring your passport or ID card once; nothing else.',
+  body: 'Ledger Chat runs in any modern browser and installs as an app on iPhone, Android, Mac, Windows and Linux. A passkey is all you need to start; your passport or ID card, once, adds the verified seal.',
 } as const;
 
 /** Every capability with the claim that backs it, for the register test. */
@@ -352,8 +352,8 @@ export const FEATURES: { title: string; text: string; claim: ClaimId }[] = [
  */
 export const IDENTITY = {
   eyebrow: 'One person, one account',
-  title: 'Sign up with your passport, without handing it over',
-  body: 'Every Ledger Chat account starts with one proof from ZKPassport. Your phone reads the chip of your passport or ID card and matches your face with its photo. Ledger Chat checks the proof and keeps two keyed fingerprints to refuse a second account, never the document.',
+  title: 'Verify with your passport, without handing it over',
+  body: 'A verified Ledger Chat account carries one proof from ZKPassport. Your phone reads the chip of your passport or ID card and matches your face with its photo. Ledger Chat checks the proof and keeps two keyed fingerprints to refuse a second verified account, never the document.',
   steps: [
     { title: 'Install ZKPassport', text: 'A free app for iPhone and Android. Add your passport or ID card by holding the phone against its chip.' },
     { title: 'Create your account', text: 'On ledgerchat.org, with Face ID or your fingerprint (a passkey). No wallet, no phone number, no email.' },
