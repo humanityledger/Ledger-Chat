@@ -11,15 +11,15 @@ DRAW(210, rail('set') + f'''<section aria-label="Secciones de ajustes" style="fl
   </section>
   <main style="flex: 999 1 480px; min-width: 0; padding: 40px 32px; display: flex; justify-content: center"><div style="width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 16px">
     <h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 600">Privacidad</h1>
-    {sec('Quién puede escribirte', True)}{radios([('Quien tenga tu usuario', 'Los desconocidos llegan a Solicitudes', True), ('Solo tus contactos', None, False), ('Solo personas verificadas', None, False)], 'Quién puede escribirte')}
-    {sec('Lo que ven los demás')}{card(T('Confirmaciones de lectura', None, False) + T('Aviso de «escribiendo»', None, True) + T('Vistas previas de enlaces', None, False))}
+    {sec('Quién puede ver', True)}{card(R(None, 'Última conexión y en línea', None, right='<span class="t2" style="flex: none; text-align: right">Mis contactos</span>' + CHEV))}
+    {sec('Interacciones')}{card(T('Confirmaciones de lectura', 'Mostrar cuándo has leído los mensajes', True) + T('Indicadores de escritura', 'Mostrar cuándo estás escribiendo', True))}
   </div></main>''')
 M(211, ('Diagnóstico de mensajería', 'Para soporte'), C(RST('Conexión con la red de mensajes', 'ok', 'Conectado'), RST('Último mensaje recibido', 'ok', 'Hace 1 min'), RST('Mensajes en cola', 'muted', '0'), RST('Instalaciones de tu cuenta', 'ok', '3 de 10'), RS('Versión de la app', '[VERSIÓN]')),
   N('lock', 'Este informe no incluye mensajes, contactos ni direcciones. Puedes leerlo entero antes de enviarlo.'), bar_html=bar('Copiar el informe', secondary='Ver'))
 M(212, ('Últimos accesos', 'Tu cuenta'), C(R('phone', 'Este teléfono', 'Ahora · guarda tu cuenta', right='', href=None), R('laptop', 'MacBook · Safari', 'Activo hace 10 min · ordenador vinculado', right='', href=None), R('laptop', 'Ordenador del trabajo', 'Activo el 2 nov · ordenador vinculado', right='', href=None)),
   N('clock', 'La hora de un ordenador cambia cuando abre Dispositivos vinculados o pide una firma a tu teléfono. Aquí no se muestran lugares ni direcciones IP.'), N('alert', '¿No reconoces alguno? Desvincúlalo en Dispositivos vinculados: se cierra su sesión al momento.'))
-M(213, ('Añadir una llave de acceso', None), HERO('key', 'Una llave más, por si pierdes la otra', 'Guárdala en otra cuenta (por ejemplo, Google si la primera está en iCloud) o en una llave física.', 'subtle'),
-  C(R('device', 'En este dispositivo', 'iCloud'), R('key', 'En una llave de seguridad física', 'USB o NFC')), bar_html=bar('Crear la llave'))
+M(213, ('Añadir una llave de acceso', None), HERO('key', 'Llave de acceso de respaldo', 'Paso 1 de 3. Una segunda llave para esta misma cuenta, unida a [DOMINIO DE RESPALDO]. Si ledgerchat.org dejara de funcionar, es la llave que puede abrir allí tu cuenta, con la misma dirección y los mismos saldos. Los mensajes guardados solo en este navegador no se mueven con ella.', 'subtle'),
+  N('alert', 'Tu navegador o tu teléfono te pregunta dónde guardarla. Es más seguro un sitio distinto del de tu llave actual: otro gestor de contraseñas o una llave de seguridad con PRF.'), bar_html=bar('1 de 3: confirma con tu llave actual'))
 M(214, ('Bloqueo de la app', None), C(T('Pedir Face ID al abrir', None, True)), RG('Bloquear tras', ('Al salir de la app', None, True), ('1 minuto', None, False), ('15 minutos', None, False), ('1 hora', None, False)),
   C(T('Ocultar en el selector de apps', 'La vista previa sale en blanco', True)), N('lock', 'Si alguien coge tu teléfono desbloqueado, no podrá abrir Ledger Chat sin tu cara o tu huella.'))
 M(215, ('Liberar espacio', '1,9 GB en este dispositivo'), C(*[R(av(i), n, s, right='<button type="button" class="bs bc">Liberar</button>', href=None) for i, n, s in [('EA', 'Estudio Arce', '1,3 GB · sobre todo vídeos'), ('BM', 'Builders Madrid', '310 MB'), ('SR', 'Sara Ruiz', '120 MB')]]),
@@ -37,9 +37,9 @@ web('D219.dc.html', 'Cookies y consentimiento', f'''
     <button type="button" class="bp">Entendido</button>
     <a href="#" class="lk" style="font-size: 14px; font-weight: 500">Política de cookies</a>
   </div>''', 520); BUILT.append(219)
-M(220, ('Lo que ve nuestro servidor', 'Lista completa'), SEC('Nunca', True), C(RST('Texto de los mensajes', 'ok', 'Cifrado'), RST('Archivos, fotos y notas de voz', 'ok', 'Cifrado'), RST('Llamadas', 'ok', 'Cifradas'), RST('Importes de los pagos', 'ok', 'No pasan por aquí')),
-  SEC('Sí'), C(RST('Tu nombre de usuario', 'warn', 'Sí'), RST('Cuándo te conectas', 'warn', 'Sí'), RST('Tu IP, para frenar abusos', 'warn', '[PLAZO]'), RST('Solicitudes de contacto y quién las envía', 'warn', 'Sí')),
-  N('file', 'Esta lista sale del código. Si cambia, lo verás aquí y en Novedades.'))
+M(220, ('Lo que ve nuestro servidor', 'Lista completa'), SEC('No puede leerlo', True), C(RST('Texto de los mensajes', 'ok', 'Cifrado', 'Salvo los que van por el servidor si falla XMTP.'), RST('Archivos, fotos y notas de voz', 'ok', 'Cifrado'), RST('Llamadas', 'ok', 'Cifrado')),
+  SEC('Sí lo ve'), C(RST('Tu nombre de usuario', 'muted', 'Sí'), RST('Cuándo te conectas', 'muted', 'Sí'), RST('Tu dirección IP', 'muted', 'Sí', 'Para frenar abusos, y en los registros de inicio de sesión y de seguridad.'), RST('Solicitudes de contacto y quién las envía', 'muted', 'Sí'), RST('Tu lista de contactos', 'muted', 'Sí'), RST('Estados', 'muted', 'Sí', '24 horas; no van cifrados de extremo a extremo.')),
+  N('file', 'Esta lista sale del código y cambia con él. La lista completa dice también qué ven XMTP y la red de Aztec.'))
 M(221, ('Accesibilidad', None), C(R('text', 'Tamaño del texto', 'Normal', href='AparienciaTexto.dc.html'), T('Más contraste', None, False), T('Reducir movimiento', 'Sigue también el ajuste del sistema', False), T('Subtítulos en notas de voz', '[FUNCIÓN PROPUESTA]', False)),
   N('help', 'Si algo no funciona con lector de pantalla o con teclado, cuéntanoslo en Ayuda.'))
 M(222, ('Uso de datos', 'Este mes'), C(RS('Mensajes', '42 MB'), RS('Archivos y fotos', '1,1 GB'), RS('Llamadas', '380 MB'), RS('Wallet', '12 MB')), C(T('Ahorro de datos', 'Menos calidad en llamadas, sin descargas automáticas', False)), N('lock', 'Las cifras se cuentan en este dispositivo y no se envían.'))

@@ -7,9 +7,16 @@
  * the new passkey is created, and the new passkey is asked once. Only then is anything saved. The root
  * stays in memory for at most three minutes and is wiped when the card closes, finishes or fails for good.
  * The new passkey is not added to the passkeys remembered on this device: those belong to this domain.
+ *
+ * Design 213 (16 Dec 2026): the board's structure with the design tokens — a title with the step in
+ * words, the explanation, where the key can be kept, the error with an icon and one action. Busy is a
+ * word on the button, not a spinning wheel (NORMA §7). Nothing in the three steps changed.
+ * Not from the board: choosing "On this device · iCloud" or "A physical security key · USB or NFC"
+ * in the app (the browser or phone asks where to keep a passkey; the app cannot choose), and "in case
+ * you lose the other" (the card says what the code does: it opens the account on the backup domain).
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, KeyRound, Loader2 } from 'lucide-react';
+import { AlertCircle, Check, Info, KeyRound } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 
 type Step = 'confirm' | 'create' | 'test' | 'done';
@@ -104,26 +111,47 @@ export function BackupPasskeyCard({ address, domain }: { address: string; domain
     }
   }, [address, busy, domain, step, t, wipe]);
 
+  const stepNo = step === 'confirm' ? 1 : step === 'create' ? 2 : 3;
+  const label = busy
+    ? t('Waiting for your passkey…')
+    : step === 'confirm' ? t('1 of 3: confirm with your current passkey') : step === 'create' ? t('2 of 3: create the backup passkey') : t('3 of 3: test it and finish');
+
   return (
-    <section className="mt-4 rounded-[24px] border border-[#eceef2] bg-white p-5" aria-live="polite" data-testid="backup-passkey">
+    <section className="ld-card ld-card--pad mt-4" aria-live="polite" data-testid="backup-passkey">
       <div className="flex items-center gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0b0d12] text-white" aria-hidden="true">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px]" style={{ background: 'var(--ld-subtle)', color: 'var(--ld-ink)' }} aria-hidden="true">
           {step === 'done' ? <Check size={20} /> : <KeyRound size={20} />}
         </span>
-        <p className="text-[16px] font-semibold text-[#0b0d12]">{step === 'done' ? t('Your backup passkey is ready') : t('Backup passkey')}</p>
+        <div className="min-w-0 flex-1">
+          <p className="ld-title">{step === 'done' ? t('Your backup passkey is ready') : t('Backup passkey')}</p>
+          {step !== 'done' ? <p className="ld-meta">{t('Step {n} of 3', { n: stepNo })}</p> : null}
+        </div>
       </div>
-      <p className="mt-3 text-[14px] leading-[1.5] text-[#4a505c]">
+      <p className="ld-body mt-3" style={{ color: 'var(--ld-text-2)' }}>
         {step === 'done'
           ? t('It was tested and opens this account. Your current passkey keeps working as before.')
           : t('A second passkey for this same account, tied to {domain}. If ledgerchat.org ever stops working, it is the key that can open your account there, with the same address and balances. Messages kept only in this browser do not move with it.', { domain })}
       </p>
-      {error ? <p role="alert" className="mt-3 rounded-2xl bg-[#fff4f2] px-4 py-3 text-[13px] text-[#8a2a17]">{error}</p> : null}
+      {step !== 'done' && supported !== false ? (
+        <div className="ld-note mt-3">
+          <span style={{ flex: 'none', marginTop: 2 }}><Info size={16} aria-hidden="true" /></span>
+          <span>{t('Your browser or phone asks where to keep it. Somewhere other than your current passkey is safer: another password manager, or a security key with PRF.')}</span>
+        </div>
+      ) : null}
+      {error ? (
+        <div role="alert" className="ld-warn mt-3" style={{ borderRadius: 12, borderBottom: 0 }}>
+          <span style={{ flex: 'none', marginTop: 2 }}><AlertCircle size={16} aria-hidden="true" /></span>
+          <span>{error}</span>
+        </div>
+      ) : null}
       {supported === false ? (
-        <p className="mt-3 rounded-2xl bg-[#f6f7f9] px-4 py-3 text-[13px] leading-[1.5] text-[#4a505c]">{t('This browser cannot create a passkey for a second domain. Try an up-to-date Chrome or Safari.')}</p>
+        <div className="ld-note mt-3">
+          <span style={{ flex: 'none', marginTop: 2 }}><Info size={16} aria-hidden="true" /></span>
+          <span>{t('This browser cannot create a passkey for a second domain. Try an up-to-date Chrome or Safari.')}</span>
+        </div>
       ) : step !== 'done' ? (
-        <button type="button" onClick={() => void run()} disabled={busy || supported !== true} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#0b0d12] text-[15px] font-semibold text-white active:scale-[0.99] disabled:opacity-60">
-          {busy || supported === null ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : null}
-          {step === 'confirm' ? t('1 of 3: confirm with your current passkey') : step === 'create' ? t('2 of 3: create the backup passkey') : t('3 of 3: test it and finish')}
+        <button type="button" onClick={() => void run()} disabled={busy || supported !== true} aria-busy={busy || supported === null} className="ld-btn ld-btn--primary mt-4" data-testid="backup-passkey-action">
+          {label}
         </button>
       ) : null}
     </section>
