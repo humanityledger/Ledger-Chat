@@ -45,7 +45,8 @@ import { resolveInboxIdToAddress } from '@/lib/xmtp/client';
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
-import { LdNote } from '@/components/ledger-ds';
+import { LdNote, LdSection } from '@/components/ledger-ds';
+import { ROLE_LABEL, staffCount } from '@/lib/communities/roles';
 
 const CommunityAnalytics = React.lazy(() => import('@/components/chat/CommunityAnalytics'));
 
@@ -85,6 +86,21 @@ export function manageRows(role: { isOwner: boolean; isAdmin: boolean }): Manage
   if (!role.isOwner) rows.push({ view: 'leave', label: 'Leave this community', danger: true });
   if (role.isOwner) rows.push({ view: 'delete', label: 'Delete this community', danger: true });
   return rows;
+}
+
+/**
+ * Design 120: the rows in groups. What every member has comes first, then the rows only the owner
+ * and admins see, under their own heading, then leaving or deleting on their own. Same rows, same
+ * order as manageRows.
+ */
+export interface ManageGroup { key: 'community' | 'admin' | 'exit'; label: string | null; rows: ManageRow[] }
+export function manageGroups(rows: ManageRow[]): ManageGroup[] {
+  const groups: ManageGroup[] = [
+    { key: 'community', label: null, rows: rows.filter((r) => !r.admin && !r.danger) },
+    { key: 'admin', label: 'Administration', rows: rows.filter((r) => r.admin && !r.danger) },
+    { key: 'exit', label: null, rows: rows.filter((r) => r.danger) },
+  ];
+  return groups.filter((g) => g.rows.length > 0);
 }
 
 /** Who can pin: the owner, an admin, or any member when the community lets members pin. Same rule as the server. */
@@ -180,6 +196,18 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
     ? [...rows.slice(0, 3), { view: 'profile' as const, label: 'Name and description' }, ...rows.slice(3)]
     : rows;
 
+  // Design 120: an admin sees on the Members row how many requests to join wait (the same read as Invite).
+  const [pending, setPending] = useState(0);
+  useEffect(() => {
+    if (!isAdmin || view !== 'rows') return;
+    let live = true;
+    f(`${base}/members`, { headers, credentials: 'include', cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (live && d && Array.isArray(d.requests)) setPending(d.requests.length); })
+      .catch(() => { /* the row keeps its usual line */ });
+    return () => { live = false; };
+  }, [isAdmin, view, base, f, headers]);
+
   /** After a membership change: an admin's app makes each encrypted channel match the server's list now. */
   const syncEncrypted = useCallback(async () => {
     if (!mls || !xmtpClient || !isAdmin) return;
@@ -232,7 +260,7 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
         </button>
         <div className="flex-1 min-w-0">
           <h1 className="text-[21px] sm:text-[22px] font-semibold leading-tight truncate" style={{ color: INK }}>{title}</h1>
-          <p className="text-[16px] leading-snug truncate" style={{ color: INK_SOFT }}>{name}</p>
+          <p className="text-[16px] leading-snug truncate" style={{ color: INK_SOFT }} data-testid="manage-subtitle">{view === 'rows' && rank ? `${name} · ${t('Your role: {role}', { role: t(ROLE_LABEL[rank]) })}` : name}</p>
         </div>
       </header>
 
@@ -267,25 +295,37 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
 
           {community && view === 'rows' && (
             <>
-              <ul className={`${card} divide-y divide-black/[0.06] overflow-hidden`} aria-label={t("Manage this community")}>
-                {visibleRows.map((r) => (
-                  <li key={r.view}>
-                    <button
-                      type="button"
-                      onClick={() => setView(r.view)}
-                      className="w-full min-h-[56px] px-4 py-3 flex items-center gap-3 text-left text-[18px] font-semibold hover:bg-black/[0.03] focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#15171c]/25"
-                      style={{ color: r.danger ? DANGER : INK }}
-                    >
-                      <span className="flex-1 min-w-0">
-                        <span className="block">{t(r.label)}</span>
-                        {ROW_HELP[r.view] && <span className="block text-[15px] font-normal leading-snug mt-0.5" style={{ color: r.danger ? DANGER : INK_SOFT }}>{t(ROW_HELP[r.view])}</span>}
-                      </span>
-                      <RowValue view={r.view} community={community} />
-                      <span aria-hidden="true" className="text-[22px] leading-none" style={{ color: INK_SOFT }}>›</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              {manageGroups(visibleRows).map((g) => (
+                <div key={g.key} className="flex flex-col gap-2 min-w-0" data-testid={`manage-group-${g.key}`}>
+                  {g.label && <LdSection>{t(g.label)}</LdSection>}
+                  <ul className={`${card} divide-y divide-black/[0.06] overflow-hidden`} aria-label={g.label ? t(g.label) : t("Manage this community")}>
+                    {g.rows.map((r) => {
+                      // An admin with requests waiting reads it on the Members row instead of its usual line.
+                      const waiting = r.view === 'members' && isAdmin && pending > 0;
+                      const help = waiting
+                        ? (pending === 1 ? t('1 request to join · Review in Members') : t('{count} requests to join · Review in Members', { count: pending }))
+                        : ROW_HELP[r.view] ? t(ROW_HELP[r.view]) : '';
+                      return (
+                        <li key={r.view}>
+                          <button
+                            type="button"
+                            onClick={() => setView(r.view)}
+                            className="w-full min-h-[56px] px-4 py-3 flex items-center gap-3 text-left text-[18px] font-semibold hover:bg-black/[0.03] focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#15171c]/25"
+                            style={{ color: r.danger ? DANGER : INK }}
+                          >
+                            <span className="flex-1 min-w-0">
+                              <span className="block">{t(r.label)}</span>
+                              {help && <span className={`block text-[15px] leading-snug mt-0.5 ${waiting ? 'font-semibold' : 'font-normal'}`} style={{ color: r.danger ? DANGER : waiting ? INK : INK_SOFT }} data-testid={waiting ? 'manage-requests-waiting' : undefined}>{help}</span>}
+                            </span>
+                            <RowValue view={r.view} community={community} />
+                            <span aria-hidden="true" className="text-[22px] leading-none" style={{ color: INK_SOFT }}>›</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
               <p className="text-[16px] leading-snug" style={{ color: INK_SOFT }}>{t(mls ? MLS_VISIBILITY_SENTENCE : VISIBILITY_SENTENCE)}</p>
             </>
           )}
@@ -438,11 +478,21 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
 function RowValue({ view, community }: { view: ManageView; community: any }) {
   const t = useT();
   let v = '';
-  if (view === 'members' && typeof community?.membersCount === 'number') v = String(community.membersCount);
+  if (view === 'members' && typeof community?.membersCount === 'number') {
+    // Design 120: the count, and how many of them hold a role (owner, admins, moderators).
+    const staff = Array.isArray(community?.members) && community.members.length > 0 ? staffCount(community) : 0;
+    v = staff > 0 ? t('{members} · {staff} with a role', { members: community.membersCount, staff }) : String(community.membersCount);
+  }
   if (view === 'privacy') v = community?.isPrivate ? t('Private') : t('Public');
   if (view === 'channels' && Array.isArray(community?.channels)) v = String(community.channels.length);
+  if (view === 'moderation') {
+    // Design 120: slow mode, when it is on, in the same words as its own screen.
+    const s = effectivePermissions(community?.permissions).slowModeSeconds;
+    const o = SLOW_MODE_OPTIONS.find(([x]) => x === s);
+    if (s > 0 && o) v = t(o[1]);
+  }
   if (!v) return null;
-  return <span className="text-[16px] font-normal shrink-0" style={{ color: INK_SOFT }}>{v}</span>;
+  return <span className="text-[16px] font-normal shrink-0 max-w-[45%] text-right" style={{ color: INK_SOFT }}>{v}</span>;
 }
 
 // ─── Pinned posts ────────────────────────────────────────────────────────────
