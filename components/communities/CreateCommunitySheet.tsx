@@ -1,6 +1,12 @@
 'use client';
 /**
- * Create a community in three steps: Basics → Who can join → Invite.
+ * Create a community in two steps and a result (designs 119 and 131, 16 Dec 2026):
+ *   Step 1 of 2: name, description and who can join (private by invite, or public in Discover);
+ *   Step 2 of 2: the first channel (#general, the one the server creates with every community)
+ *                and an optional welcome message;
+ *   then the invite link and its QR code.
+ * Only what the code does is shown: no community image, no "join with approval" choice at creation
+ * (it is a setting, Manage › Moderation and slow mode) and no extra starting channels.
  * The creator's device makes the community's encrypted XMTP group first (our server stores only its
  * id and never the posts), then the server stores name, description and membership. If encrypted
  * messaging is still starting on this device, the sheet waits for it (up to 30 s) with a visible
@@ -9,12 +15,13 @@
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { ArrowLeft, Check, Copy, Globe, Lock, Share2, X } from 'lucide-react';
+import { ArrowLeft, Check, Copy, Lock, Share2, X } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';
 import { WalletGlyph } from '@/components/chat/WalletGlyph';
 import { BrandedQr } from '@/components/chat/profile/BrandedQr';
 import { communityInviteUrl } from '@/lib/ui/format';
+import { LdIcon, LdNote, LdRadioGroup } from '@/components/ledger-ds';
 
 const MAX_NAME = 60;
 const MAX_DESC = 280;
@@ -38,9 +45,20 @@ export async function waitForClient(get: () => any, timeoutMs = 30_000, stepMs =
   }
 }
 
-type Step = 'basics' | 'privacy' | 'creating' | 'done';
+type Step = 'basics' | 'channels' | 'creating' | 'done';
 
-export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose, onCreated, onOpen }: {
+/** The two steps before the result; "creating" is still step 2. */
+export const CREATE_STEPS = 2;
+export function createStepNumber(step: Step): 1 | 2 | null {
+  if (step === 'basics') return 1;
+  if (step === 'channels' || step === 'creating') return 2;
+  return null;
+}
+
+/** The channel every new community starts with (app/api/chat/communities/route.ts creates it). */
+export const FIRST_CHANNEL = 'general';
+
+export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose, onCreated, onOpen, initialStep = 'basics', initialName = '' }: {
   /** The signed-in XMTP client, read each time (it may still be starting). */
   getClient: () => any;
   defaultPublic?: boolean;
@@ -48,10 +66,13 @@ export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose
   /** After the server stored it (refresh lists). */
   onCreated?: (id: string, isPrivate: boolean) => void;
   onOpen: (id: string) => void;
+  /** Test harness only (components/chat/e2e/CommunitiesHarness.tsx): open on step 2 with a name. */
+  initialStep?: 'basics' | 'channels';
+  initialName?: string;
 }) {
   const t = useT();
-  const [step, setStep] = useState<Step>('basics');
-  const [name, setName] = useState('');
+  const [step, setStep] = useState<Step>(initialStep);
+  const [name, setName] = useState(initialName);
   const [desc, setDesc] = useState('');
   const [isPrivate, setIsPrivate] = useState(!defaultPublic);
   const [welcome, setWelcome] = useState('');
@@ -92,7 +113,7 @@ export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose
       setStep('done');
     } catch (e) {
       setError(e instanceof Error && e.message && !e.message.startsWith('[') ? t(e.message) : t('Could not create the community'));
-      setStep('privacy');
+      setStep('channels');
     }
   };
 
@@ -104,57 +125,67 @@ export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose
 
   const field = 'w-full px-4 py-3 rounded-2xl lg-recessed border border-transparent text-[16px] text-[#15171c] placeholder:text-[#8a919c] outline-none focus:bg-white focus:border-[#15171c] transition-colors';
   const primary = 'w-full min-h-[52px] rounded-2xl bg-[#15171c] text-white text-[16px] font-semibold disabled:opacity-40';
-  const dots = ['basics', 'privacy', 'done'] as const;
-  const at = step === 'creating' ? 1 : dots.indexOf(step as (typeof dots)[number]);
+  const stepNo = createStepNumber(step);
 
   return (
     <BodyPortal>
     <div className="lg-scrim fixed inset-0 z-[260000] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label={t('New community')} onClick={() => step !== 'creating' && onClose()}>
       <div className="w-full sm:max-w-[460px] max-h-[94dvh] overflow-y-auto lg-sheet rounded-t-[28px] sm:rounded-[28px] pb-[max(18px,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
         <div className="lg-bar sticky top-0 flex items-center gap-1 px-2 h-14 z-10">
-          {step === 'privacy' ? <button type="button" onClick={() => setStep('basics')} className="w-11 h-11 grid place-items-center rounded-full hover:bg-[#f2f3f5]" aria-label={t('Back')}><ArrowLeft size={20} /></button> : <span className="w-11" />}
-          <div className="flex-1 flex justify-center gap-1.5" aria-hidden="true">
-            {dots.map((d, i) => <span key={d} className={`h-1.5 rounded-full transition-all ${i <= at ? 'w-6 bg-[#15171c]' : 'w-1.5 bg-[#d5d9e0]'}`} />)}
+          {step === 'channels' ? <button type="button" onClick={() => setStep('basics')} className="w-11 h-11 grid place-items-center rounded-full" aria-label={t('Back')}><ArrowLeft size={20} /></button> : <span className="w-11" />}
+          <div className="flex-1 min-w-0 text-center">
+            <h2 className="ld-title truncate">{t('New community')}</h2>
+            {stepNo && <p className="ld-small" data-testid="create-community-step">{t('Step {n} of {total}', { n: stepNo, total: CREATE_STEPS })}</p>}
           </div>
-          {step !== 'creating' ? <button type="button" onClick={onClose} className="w-11 h-11 grid place-items-center rounded-full hover:bg-[#f2f3f5]" aria-label={t('Close')}><X size={20} /></button> : <span className="w-11" />}
+          {step !== 'creating' ? <button type="button" onClick={onClose} className="w-11 h-11 grid place-items-center rounded-full" aria-label={t('Close')}><X size={20} /></button> : <span className="w-11" />}
         </div>
 
         {step === 'basics' && (
-          <div className="px-6 pb-2">
-            <div className="flex flex-col items-center pt-1 pb-5">
-              <WalletGlyph address={seed} size={84} />
-              <h2 className="mt-3 text-[22px] font-semibold text-[#15171c]">{t('New community')}</h2>
-              <p className="text-[14px] text-[#5b606b] text-center mt-1 max-w-[320px]">{t('Posts are end-to-end encrypted. Only members can read them; our server never stores them.')}</p>
+          <div className="px-6 pb-2" data-testid="create-community-basics">
+            <div className="flex flex-col items-center pt-2 pb-5">
+              <WalletGlyph address={seed} size={72} />
+              <p className="ld-meta text-center mt-3 max-w-[320px]">{t('Posts are end-to-end encrypted. Only members can read them; our server never stores them.')}</p>
             </div>
-            <label className="block text-[13px] font-semibold text-[#3d424b] mb-1.5" htmlFor="cc-name">{t('Name')}</label>
+            <label className="block ld-meta font-semibold mb-1.5" style={{ color: 'var(--ld-ink)' }} htmlFor="cc-name">{t('Name')}</label>
             <input id="cc-name" autoFocus value={name} maxLength={MAX_NAME} onChange={(e) => setName(e.target.value)} placeholder={t('e.g. Madrid builders')} className={field} />
-            <p className="text-right text-[12px] text-[#8a919c] mt-1 tabular-nums">{name.length}/{MAX_NAME}</p>
-            <label className="block text-[13px] font-semibold text-[#3d424b] mb-1.5" htmlFor="cc-desc">{t('Description')} <span className="font-normal text-[#8a919c]">({t('optional')})</span></label>
+            <p className="text-right ld-small mt-1 tabular-nums">{name.length}/{MAX_NAME}</p>
+            <label className="block ld-meta font-semibold mb-1.5" style={{ color: 'var(--ld-ink)' }} htmlFor="cc-desc">{t('Description')} <span className="font-normal">({t('optional')})</span></label>
             <textarea id="cc-desc" value={desc} maxLength={MAX_DESC} rows={3} onChange={(e) => setDesc(e.target.value)} placeholder={t('What is this community about?')} className={`${field} resize-none`} />
-            <button type="button" disabled={!name.trim()} onClick={() => setStep('privacy')} className={`${primary} mt-5`}>{t('Continue')}</button>
+            <p className="ld-label mt-5 mb-2">{t('Who can join?')}</p>
+            <LdRadioGroup<'private' | 'public'>
+              label={t('Who can join?')}
+              value={isPrivate ? 'private' : 'public'}
+              onChange={(v) => setIsPrivate(v === 'private')}
+              options={[
+                { value: 'private', label: t('Private'), hint: t('Not listed. Only people with your invite link can join.') },
+                { value: 'public', label: t('Public'), hint: t('Listed in Discover. Anyone with the link can join and read new posts.') },
+              ]}
+            />
+            <div className="mt-3"><LdNote>{t('To approve each person before they join, turn it on after creating it in Manage › Moderation and slow mode.')}</LdNote></div>
+            <button type="button" disabled={!name.trim()} onClick={() => setStep('channels')} className="ld-btn ld-btn--primary mt-5">{t('Continue')}</button>
+            <p className="ld-small text-center mt-2">{t('Step 2: the first channel and a welcome message.')}</p>
           </div>
         )}
 
-        {(step === 'privacy' || step === 'creating') && (
-          <div className="px-6 pb-2">
-            <h2 className="text-[20px] font-semibold text-[#15171c] mb-3">{t('Who can join?')}</h2>
-            {([
-              { v: false, icon: Globe, title: t('Public'), body: t('Listed in Discover. Anyone with the link can join and read new posts.') },
-              { v: true, icon: Lock, title: t('Private'), body: t('Not listed. Only people with your invite link can join.') },
-            ] as const).map((o) => (
-              <button key={String(o.v)} type="button" disabled={step === 'creating'} onClick={() => setIsPrivate(o.v)}
-                className={`w-full flex items-start gap-3 text-left p-4 rounded-2xl border-2 mb-2.5 transition-colors ${isPrivate === o.v ? 'border-[#15171c] bg-[#fafafb]' : 'border-[#e6e8ec] hover:border-[#c9ced6]'}`}>
-                <span className="w-10 h-10 rounded-xl lg-recessed grid place-items-center shrink-0"><o.icon size={19} /></span>
-                <span className="flex-1 min-w-0"><span className="block text-[15.5px] font-semibold text-[#15171c]">{o.title}</span><span className="block text-[13.5px] text-[#5b6270] leading-snug mt-0.5">{o.body}</span></span>
-                <span className={`icon-btn w-6 h-6 rounded-full border-2 grid place-items-center shrink-0 mt-2 ${isPrivate === o.v ? 'border-[#15171c] bg-[#15171c] lg-ink text-white' : 'border-[#c9ced6]'}`}>{isPrivate === o.v && <Check size={14} strokeWidth={3} />}</span>
-              </button>
-            ))}
-            <label className="block text-[13px] font-semibold text-[#3d424b] mt-3 mb-1.5" htmlFor="cc-welcome">{t('Welcome message')} <span className="font-normal text-[#8a919c]">({t('optional')})</span></label>
+        {(step === 'channels' || step === 'creating') && (
+          <div className="px-6 pb-2" data-testid="create-community-channels">
+            <p className="ld-body pt-2 mb-3" style={{ color: 'var(--ld-text-2)' }}>{t('Start with few channels. You can add more when you need them, in Manage › Channels.')}</p>
+            <div className="ld-card">
+              <div className="ld-row">
+                <span className="ld-row__icon" aria-hidden="true"><span className="ld-title">#</span></span>
+                <span className="ld-row__text">
+                  <span className="ld-body" style={{ display: 'block', fontWeight: 500 }}>#{FIRST_CHANNEL}</span>
+                  <span className="ld-small" style={{ display: 'block' }}>{t('Main channel. It carries the community’s posts.')}</span>
+                </span>
+                <Lock size={17} strokeWidth={2} aria-label={t('End-to-end encrypted')} />
+              </div>
+            </div>
+            <label className="block ld-meta font-semibold mt-5 mb-1.5" style={{ color: 'var(--ld-ink)' }} htmlFor="cc-welcome">{t('Welcome message')} <span className="font-normal">({t('optional')})</span></label>
             <textarea id="cc-welcome" value={welcome} maxLength={MAX_WELCOME} rows={2} disabled={step === 'creating'} onChange={(e) => setWelcome(e.target.value)} placeholder={t('The first post new members will see')} className={`${field} resize-none`} />
-            {error && <p className="mt-3 text-[13.5px] text-[#b42318]" role="alert">{error}</p>}
+            {error && <p className="mt-3 ld-meta flex items-start gap-2" style={{ color: 'var(--ld-danger)' }} role="alert"><LdIcon name="alert" size={16} strokeWidth={2} />{error}</p>}
             {step === 'creating'
-              ? <p className="mt-5 min-h-[52px] rounded-2xl lg-recessed flex items-center justify-center gap-2 text-[14.5px] text-[#15171c]" role="status" aria-live="polite">{status}</p>
-              : <button type="button" onClick={() => void create()} className={`${primary} mt-5`}>{t('Create community')}</button>}
+              ? <div className="mt-5" role="status" aria-live="polite"><LdNote icon="clock">{status}</LdNote></div>
+              : <button type="button" onClick={() => void create()} className="ld-btn ld-btn--primary mt-5">{t('Create «{name}»', { name: name.trim() })}</button>}
           </div>
         )}
 
