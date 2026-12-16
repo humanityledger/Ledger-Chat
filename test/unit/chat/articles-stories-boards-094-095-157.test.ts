@@ -25,7 +25,7 @@ const PUBLIC = 'People in this community can read what you write here. It is not
 describe('article editor (094)', () => {
   it('has the screen title as its only h1; the preview shows the article title as h2', () => {
     expect((editor.match(/<h1\b/g) || []).length).toBe(1);
-    expect(editor).toContain("<h1 className=\"ld-title\">{t('Write an article')}</h1>");
+    expect(editor).toContain("<h1 className=\"ld-title truncate\">{t('Write an article')}</h1>");
     expect(editor).toContain('<h2 className="ld-display">{doc.title}</h2>');
   });
 

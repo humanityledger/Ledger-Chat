@@ -530,7 +530,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
             <button type="button" onClick={discard} aria-label={t('Close')} title={t('Close. The draft stays on this device.')} className="ld-icon-btn"><X size={21} aria-hidden="true" /></button>
             <div className="flex-1 min-w-0">
               {/* Design 094: the screen's title is its only h1 (the preview shows the article's own title as h2). */}
-              <h1 className="ld-title">{t('Write an article')}</h1>
+              <h1 className="ld-title truncate">{t('Write an article')}</h1>
               {tooBig ? (
                 <p className="ld-small mt-0.5 inline-flex items-center gap-1" role="status" style={{ color: 'var(--ld-danger)' }}>
                   <AlertTriangle size={14} aria-hidden="true" />{t('Too long to send in one message: shorten it')}
