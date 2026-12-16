@@ -1,11 +1,11 @@
 /**
  * Fixtures for the communities harness (components/chat/e2e/CommunitiesHarness.tsx), designs 119,
- * 130, 131 and 134. Pure data and a fetch that never reaches the network, so tests can import them
+ * 130, 131 and 134, and managing a community: 120, 121, 128 and 143. Pure data and a fetch that never reaches the network, so tests can import them
  * without the XMTP SDK.
  */
 import { HARNESS_ME } from './chatFixtures';
 
-export const HARNESS_COMMUNITY_VIEWS = ['create', 'create-channels', 'channels', 'request-sent'] as const;
+export const HARNESS_COMMUNITY_VIEWS = ['create', 'create-channels', 'channels', 'request-sent', 'manage', 'members', 'member'] as const;
 export type HarnessCommunityView = (typeof HARNESS_COMMUNITY_VIEWS)[number];
 
 export function harnessCommunityView(raw: string | null): HarnessCommunityView {
@@ -13,6 +13,28 @@ export function harnessCommunityView(raw: string | null): HarnessCommunityView {
 }
 
 export const FIXTURE_COMMUNITY_NAME = 'Lectores de Vallecas';
+
+const fixtureAddress = (n: number) => `0x${'0'.repeat(38)}${n.toString(16).padStart(2, '0')}`;
+
+/**
+ * Members as GET /api/chat/communities/[id]/members returns them (designs 121 and 128): you own the
+ * community (your row says ADMIN, as the create route writes it), one admin, one moderator and three
+ * members. Invented names; no real person.
+ */
+export const FIXTURE_MEMBERS = [
+  { walletAddress: HARNESS_ME, role: 'ADMIN', name: null, joinedAt: '2026-09-02T10:00:00.000Z' },
+  { walletAddress: fixtureAddress(0xa1), role: 'ADMIN', name: 'Hugo Gil', joinedAt: '2026-10-04T18:20:00.000Z' },
+  { walletAddress: fixtureAddress(0xa2), role: 'MODERATOR', name: 'Lena Novak', joinedAt: '2026-10-11T09:05:00.000Z' },
+  { walletAddress: fixtureAddress(0xa3), role: 'MEMBER', name: 'Sara Ruiz', joinedAt: '2026-11-01T12:00:00.000Z' },
+  { walletAddress: fixtureAddress(0xa4), role: 'MEMBER', name: 'Pablo Blanco', joinedAt: '2026-11-15T16:40:00.000Z' },
+  { walletAddress: fixtureAddress(0xa5), role: 'MEMBER', name: 'Nuria Úbeda', joinedAt: '2026-12-03T20:10:00.000Z' },
+];
+
+/** One request to join, which only the owner and admins receive (design 120 shows it on Members). */
+export const FIXTURE_REQUESTS = [{ walletAddress: fixtureAddress(0xb1), at: '2026-12-15T08:00:00.000Z', name: 'Óscar Méndez' }];
+
+/** The member whose profile the harness opens (design 128): an admin, below you, the owner. */
+export const FIXTURE_MEMBER_ADDRESS = fixtureAddress(0xa1);
 
 /**
  * The community as GET /api/chat/communities/[id] returns it: you own it; its two channels carry a group
@@ -26,18 +48,27 @@ export const FIXTURE_COMMUNITY = {
   isPrivate: true,
   ownerAddress: HARNESS_ME,
   joinCode: 'HARNESS1',
-  members: [{ walletAddress: HARNESS_ME, role: 'ADMIN' }],
+  members: FIXTURE_MEMBERS.map(({ walletAddress, role, joinedAt }) => ({ walletAddress, role, joinedAt })),
+  membersCount: FIXTURE_MEMBERS.length,
   channels: [
     { id: 'ch-general', name: 'general', position: 0, xmtpGroupId: 'a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5' },
     { id: 'ch-eventos', name: 'eventos', position: 1, xmtpGroupId: 'b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5' },
   ],
-  permissions: {},
-  _count: { members: 1, channels: 2 },
+  // Slow mode on, so Manage shows its value on the Moderation row (design 120).
+  permissions: { slowModeSeconds: 30 },
+  _count: { members: FIXTURE_MEMBERS.length, channels: 2 },
 };
 
-/** Answers GET of the community with the fixture and everything else with an empty success. */
-export const fixtureFetch: typeof fetch = async (input) => {
+/**
+ * Answers GET of the community and of its members with the fixtures, and everything else (any change)
+ * with an empty success that changes nothing.
+ */
+export const fixtureFetch: typeof fetch = async (input, init) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-  const body = url.endsWith(`/api/chat/communities/${FIXTURE_COMMUNITY.id}`) ? { community: FIXTURE_COMMUNITY } : {};
+  const read = !init?.method || init.method.toUpperCase() === 'GET';
+  const body = !read ? {}
+    : url.endsWith(`/api/chat/communities/${FIXTURE_COMMUNITY.id}`) ? { community: FIXTURE_COMMUNITY }
+      : url.endsWith(`/api/chat/communities/${FIXTURE_COMMUNITY.id}/members`) ? { members: FIXTURE_MEMBERS, requests: FIXTURE_REQUESTS }
+        : {};
   return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
 };
