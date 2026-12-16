@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { SectionLabel, EmptyState, PrimaryButton, SecondaryButton, SearchField, Sheet, tintFor } from './ui/kit';
 import { t, useLocale, useT } from '@/lib/i18n/client';
 import { CreateCommunitySheet } from '@/components/communities/CreateCommunitySheet';
+import { JoinRequestSentSheet, requestedCommunityName } from '@/components/communities/JoinRequestSentSheet';
 import { getOpenXmtpClient } from '@/lib/xmtp/client';
 
 interface Community {
@@ -104,6 +105,8 @@ export const LedgerCommunitiesTab: React.FC<LedgerCommunitiesTabProps> = ({ myAd
   const [joinLink, setJoinLink] = useState('');
   const [loading, setLoading] = useState(true);
   const [joining, setJoining] = useState(false);
+  // Design 134: after a join link that needs approval, a sheet that says what happens next (was a toast).
+  const [requestSent, setRequestSent] = useState<{ name: string | null } | null>(null);
   const [publicOnes, setPublicOnes] = useState<Community[]>([]);
   const [search, setSearch] = useState('');
 
@@ -193,7 +196,7 @@ export const LedgerCommunitiesTab: React.FC<LedgerCommunitiesTabProps> = ({ myAd
         const d = await res.json().catch(() => ({}));
         if (d?.status === 'PENDING_APPROVAL') {
           setJoinLink(''); setShowJoin(false);
-          toast.success(t("Request sent to {name}. You can open it once an admin approves you.", { name: d?.community?.name ?? '' }));
+          setRequestSent({ name: requestedCommunityName(d) });
           return;
         }
         const id: string | undefined = d?.community?.id;
@@ -301,6 +304,8 @@ export const LedgerCommunitiesTab: React.FC<LedgerCommunitiesTabProps> = ({ myAd
           onOpen={(id) => onOpenCommunity(id)}
         />
       )}
+
+      {requestSent && <JoinRequestSentSheet name={requestSent.name} onClose={() => setRequestSent(null)} />}
 
       <Sheet
         open={showJoin}
