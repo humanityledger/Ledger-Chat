@@ -176,70 +176,160 @@ function Reports({ act }: { act: Act }) {
   );
 }
 
+const REMOVE_CONFIRM = 'Nobody can join it, it leaves Discover and non-members can no longer find it. Members see the reason and can appeal. Its data is kept. You can restore it later.';
+const SUSPEND_CONFIRM = 'The person behind this wallet can no longer create or join communities or post stories, with any wallet or document of theirs. They keep access to their money and can appeal in Support.';
+
 const ACTIONS_FOR: Record<string, { action: string; label: string; danger?: boolean; confirm?: string }[]> = {
+  PENDING_REVIEW: [
+    { action: 'approve', label: 'Approve for Discover' },
+    { action: 'hide', label: 'Keep out of Discover' },
+    { action: 'remove', label: 'Remove', danger: true, confirm: REMOVE_CONFIRM },
+  ],
   ACTIVE: [
     { action: 'hide', label: 'Hide from Discover' },
     { action: 'freeze', label: 'Freeze' },
-    { action: 'remove', label: 'Remove', danger: true, confirm: 'Nobody can join it, it leaves Discover and non-members can no longer find it. Members see the reason and can appeal. Its data is kept. You can restore it later.' },
+    { action: 'remove', label: 'Remove', danger: true, confirm: REMOVE_CONFIRM },
   ],
   HIDDEN: [
     { action: 'unhide', label: 'Show in Discover again' },
     { action: 'freeze', label: 'Freeze' },
-    { action: 'remove', label: 'Remove', danger: true, confirm: 'Nobody can join it, it leaves Discover and non-members can no longer find it. Members see the reason and can appeal. Its data is kept. You can restore it later.' },
+    { action: 'remove', label: 'Remove', danger: true, confirm: REMOVE_CONFIRM },
   ],
   FROZEN: [
     { action: 'unfreeze', label: 'Unfreeze' },
-    { action: 'remove', label: 'Remove', danger: true, confirm: 'Nobody can join it, it leaves Discover and non-members can no longer find it. Members see the reason and can appeal. Its data is kept. You can restore it later.' },
+    { action: 'remove', label: 'Remove', danger: true, confirm: REMOVE_CONFIRM },
   ],
   REMOVED: [{ action: 'restore', label: 'Restore' }],
 };
 
+type StatusFilter = 'all' | 'PENDING_REVIEW' | 'ACTIVE' | 'HIDDEN' | 'FROZEN' | 'REMOVED';
+
+/**
+ * Against a wave (lib/moderation/raid.ts): the review switch and the surge breaker, the review queue,
+ * "created in the last hours", and one action on many selected communities.
+ */
+function Waves({ onChange }: { onChange: () => void }) {
+  const t = useT();
+  const [s, setS] = useState<{ reviewAll: boolean; surgeActive: boolean; surgeUntil: string | null } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => { const r = await call('/api/operator/switches'); if (r.ok) setS(r.data); }, []);
+  useEffect(() => { void load(); }, [load]);
+  const post = async (body: object) => { setBusy(true); const r = await call('/api/operator/switches', { method: 'POST', body: JSON.stringify(body) }); setBusy(false); if (r.ok) { setS(r.data); onChange(); } };
+  if (!s) return null;
+  return (
+    <div className={`${card} flex flex-col gap-2`} data-testid="operator-waves">
+      <div className="flex flex-wrap items-center gap-2">
+        <LdStatus kind={s.reviewAll || s.surgeActive ? 'warn' : 'ok'}>{s.reviewAll || s.surgeActive ? t('Review mode on') : t('Normal')}</LdStatus>
+        {s.surgeActive && <span className="ld-meta">{t('A wave was detected: new public communities wait for review until {time}.', { time: when(s.surgeUntil) })}</span>}
+      </div>
+      <p className="text-[15px]">{t('With review mode on, every new public community, and every public community that changes its name, description or picture, waits for your approval before it appears in Discover. Members can use it meanwhile.')}</p>
+      <div className="flex flex-wrap gap-2">
+        <Btn variant={s.reviewAll ? 'secondary' : 'primary'} disabled={busy} onClick={() => void post({ reviewAll: !s.reviewAll, reason: s.reviewAll ? 'review mode off' : 'review mode on' })}>
+          {s.reviewAll ? t('Turn review mode off') : t('Turn review mode on')}
+        </Btn>
+        {s.surgeActive && <Btn variant="text" disabled={busy} onClick={() => void post({ endSurge: true, reason: 'wave over' })}>{t('End the automatic review')}</Btn>}
+      </div>
+    </div>
+  );
+}
+
 function Communities({ act }: { act: Act }) {
   const t = useT();
   const [q, setQ] = useState('');
+  const [status, setStatus] = useState<StatusFilter>('PENDING_REVIEW');
+  const [since, setSince] = useState<'0' | '1' | '24'>('0');
   const [rows, setRows] = useState<any[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const load = useCallback(async (query: string) => {
-    setRows(null);
-    const r = await call(`/api/operator/communities?q=${encodeURIComponent(query)}`);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const load = useCallback(async () => {
+    setRows(null); setPicked(new Set());
+    const r = await call(`/api/operator/communities?q=${encodeURIComponent(q)}&status=${status}&sinceHours=${since}`);
     if (!r.ok) { setErr(r.data?.error ?? 'Error'); setRows([]); return; }
     setErr(null); setRows(r.data.communities ?? []);
-  }, []);
-  useEffect(() => { void load(''); }, [load]);
+  }, [q, status, since]);
+  useEffect(() => { void load(); }, [status, since]); // eslint-disable-line react-hooks/exhaustive-deps
+  const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const bulk = (action: 'approve' | 'remove' | 'hide', label: string, confirm?: string) => act(
+    t('{action} {count} communities?', { action: t(label), count: picked.size }),
+    t(label),
+    async (why) => {
+      const r = await call('/api/operator/communities/bulk', { method: 'POST', body: JSON.stringify({ ids: [...picked], action, reason: why }) });
+      if (r.ok) void load();
+      return r;
+    },
+    confirm,
+  );
   return (
     <section className="flex flex-col gap-3" data-testid="operator-communities">
-      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void load(q); }}>
+      <Waves onChange={() => void load()} />
+      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void load(); }}>
         <input className={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Name, id or owner address')} aria-label={t('Search communities')} />
         <Btn variant="primary" type="submit">{t('Search')}</Btn>
       </form>
+      <div className="overflow-x-auto">
+        <LdSegmented<StatusFilter>
+          label={t('Status')}
+          value={status}
+          onChange={setStatus}
+          options={[
+            { value: 'PENDING_REVIEW', label: t('To review') },
+            { value: 'ACTIVE', label: t('In Discover') },
+            { value: 'HIDDEN', label: t('Hidden') },
+            { value: 'FROZEN', label: t('Frozen') },
+            { value: 'REMOVED', label: t('Removed') },
+            { value: 'all', label: t('All') },
+          ]}
+        />
+      </div>
+      <div className="overflow-x-auto">
+        <LdSegmented<'0' | '1' | '24'> label={t('Created')} value={since} onChange={setSince} options={[{ value: '0', label: t('Any time') }, { value: '1', label: t('Last hour') }, { value: '24', label: t('Last 24 hours') }]} />
+      </div>
+      {rows && rows.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-2 shadow-sm">
+          <Btn variant="text" onClick={() => setPicked(picked.size === rows.length ? new Set() : new Set(rows.map((c) => c.id)))}>
+            {picked.size === rows.length ? t('Select none') : t('Select all {count}', { count: rows.length })}
+          </Btn>
+          {picked.size > 0 && (
+            <>
+              <span className="ld-meta">{t('{count} selected', { count: picked.size })}</span>
+              {status === 'PENDING_REVIEW' && <Btn onClick={() => bulk('approve', 'Approve for Discover')}>{t('Approve selected')}</Btn>}
+              <Btn onClick={() => bulk('hide', 'Keep out of Discover')}>{t('Keep out of Discover')}</Btn>
+              <Btn variant="danger" onClick={() => bulk('remove', 'Remove', t(REMOVE_CONFIRM))}>{t('Remove selected')}</Btn>
+            </>
+          )}
+        </div>
+      )}
       {err && <LdWarn>{err}</LdWarn>}
       {rows === null && <p className="ld-meta" role="status">{t('Loading…')}</p>}
-      {rows?.length === 0 && <p className="ld-meta">{t('No communities found.')}</p>}
+      {rows?.length === 0 && <p className="ld-meta">{status === 'PENDING_REVIEW' ? t('Nothing waiting for review.') : t('No communities found.')}</p>}
       {rows?.map((c) => (
         <article key={c.id} className={card}>
           <div className="flex flex-wrap items-center gap-2">
+            <label className="flex min-h-[44px] min-w-[44px] items-center justify-center">
+              <input type="checkbox" className="h-5 w-5" checked={picked.has(c.id)} onChange={() => toggle(c.id)} aria-label={t('Select {name}', { name: c.name })} />
+            </label>
             <h3 className="min-w-0 break-words text-[17px] font-semibold">{c.name}</h3>
             <LdStatus kind={c.moderationStatus === 'ACTIVE' ? 'ok' : c.moderationStatus === 'REMOVED' ? 'danger' : 'warn'}>{c.moderationStatus}</LdStatus>
-            <span className="ld-meta">{c.isPrivate ? t('Private') : t('Public')} · {c.members === 1 ? t('1 member') : t('{count} members', { count: c.members })}{c.openReports ? ` · ${t('{count} open reports', { count: c.openReports })}` : ''}</span>
+            <span className="ld-meta">{c.isPrivate ? t('Private') : t('Public')} · {c.members === 1 ? t('1 member') : t('{count} members', { count: c.members })}{c.openReports ? ` · ${t('{count} open reports', { count: c.openReports })}` : ''} · {when(c.createdAt)}</span>
           </div>
           {c.description && <p className="mt-1 break-words text-[15px] text-[#3d424b]">{c.description}</p>}
           <p className={`${mono} mt-1`}>{c.id} · {t('Owner')}: {c.ownerAddress}</p>
-          {c.moderationReason && <p className="mt-1 break-words text-[15px]">{t('Reason: {reason}', { reason: c.moderationReason })} · {when(c.moderatedAt)}</p>}
+          {c.moderationReason && <p className="mt-1 break-words text-[15px]">{t('Reason: {reason}', { reason: t(c.moderationReason) })} · {when(c.moderatedAt)}</p>}
           <div className="mt-3 flex flex-wrap gap-2">
             {(ACTIONS_FOR[c.moderationStatus] ?? ACTIONS_FOR.ACTIVE).map((a) => (
               <Btn key={a.action} variant={a.danger ? 'danger' : 'secondary'} onClick={() => act(
                 t('{action} {name}?', { action: t(a.label), name: c.name }),
                 t(a.label),
-                async (why) => { const r = await call(`/api/operator/communities/${encodeURIComponent(c.id)}`, { method: 'POST', body: JSON.stringify({ action: a.action, reason: why }) }); if (r.ok) void load(q); return r; },
+                async (why) => { const r = await call(`/api/operator/communities/${encodeURIComponent(c.id)}`, { method: 'POST', body: JSON.stringify({ action: a.action, reason: why }) }); if (r.ok) void load(); return r; },
                 a.confirm ? t(a.confirm) : undefined,
               )}>{t(a.label)}</Btn>
             ))}
             <Btn variant="text" onClick={() => act(
               t('Suspend the owner?'),
               t('Suspend'),
-              async (why) => call('/api/operator/suspensions', { method: 'POST', body: JSON.stringify({ wallet: c.ownerAddress, reason: why }) }),
-              t('The person behind this wallet can no longer create or join communities or post stories, with any wallet or document of theirs. They keep access to their money and can appeal in Support.'),
-            )}>{t('Suspend the owner')}</Btn>
+              async (why) => { const r = await call('/api/operator/suspensions', { method: 'POST', body: JSON.stringify({ wallet: c.ownerAddress, reason: why, communities: 'remove' }) }); if (r.ok) void load(); return r; },
+              t('{text} Every community they own is removed too.', { text: t(SUSPEND_CONFIRM) }),
+            )}>{t('Suspend the owner and remove their communities')}</Btn>
           </div>
         </article>
       ))}
@@ -265,8 +355,8 @@ function Suspensions({ act }: { act: Act }) {
         <Btn variant="danger" onClick={() => act(
           t('Suspend this person?'),
           t('Suspend'),
-          async (why) => { const r = await call('/api/operator/suspensions', { method: 'POST', body: JSON.stringify({ wallet, reason: why, days: days ? Number(days) : undefined }) }); if (r.ok) { setWallet(''); setDays(''); void load(); } return r; },
-          t('The person behind this wallet can no longer create or join communities or post stories, with any wallet or document of theirs. They keep access to their money and can appeal in Support.'),
+          async (why) => { const r = await call('/api/operator/suspensions', { method: 'POST', body: JSON.stringify({ wallet, reason: why, days: days ? Number(days) : undefined, communities: 'freeze' }) }); if (r.ok) { setWallet(''); setDays(''); void load(); } return r; },
+          t('{text} Every community they own is frozen.', { text: t(SUSPEND_CONFIRM) }),
         )}>{t('Suspend')}</Btn>
       </div>
       {rows === null && <p className="ld-meta" role="status">{t('Loading…')}</p>}

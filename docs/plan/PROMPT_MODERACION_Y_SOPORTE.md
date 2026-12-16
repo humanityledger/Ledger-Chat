@@ -135,6 +135,32 @@ La lógica pura y probada vive en `lib/moderation/policy.ts` y `lib/support/poli
 **Inventario de rutas**
 - `scripts/route-inventory.ts` reconoce `getVerifiedCaller`, `requireOperator` y `operatorFor`. Antes marcaba como públicas decenas de rutas que sí exigen sesión.
 
+## 4 bis. Oleadas masivas (añadido el 16-12-2026, rama `claude/raid-defense`)
+
+**El escenario:** miles de cuentas crean a la vez comunidades públicas obscenas.
+
+**Revisión previa de la cara pública** (`lib/moderation/raid.ts`)
+- La comunidad se crea, pero queda en `PENDING_REVIEW`: fuera de Descubrir, aunque sus miembros e invitados ya pueden usarla. Pasa cuando:
+  - el operador activó el **modo revisión**;
+  - saltó el **cortacircuitos**: 30 comunidades públicas nuevas en 10 minutos activan la revisión durante 1 hora y avisan por webhook;
+  - la cuenta tiene **menos de 7 días**;
+  - el nombre o la descripción coinciden con el **filtro de palabras obscenas**: 8 idiomas, leetspeak, letras separadas, cirílico y CJK.
+- Lo mismo al renombrar, al cambiar la imagen o al hacerse pública.
+
+**Límites por persona:** 3 comunidades públicas y 10 en total al día.
+
+**Denuncias:** 3 personas distintas que denuncian una comunidad (1 si hay un menor en riesgo) la sacan de Descubrir sin esperar al operador.
+
+**Cascada:** suspender a una persona congela o retira todas sus comunidades.
+
+**Panel**
+- La cola de revisión es la vista por defecto.
+- Filtro «creadas en la última hora / 24 h».
+- Seleccionar muchas y aprobar, mantener fuera o retirar en un clic (`/api/operator/communities/bulk`, 200 cada vez).
+- El interruptor del modo revisión y el estado del cortacircuitos (`/api/operator/switches`).
+
+**Por qué aguanta:** con ZKPassport obligatorio, cada cuenta es una persona real. Una oleada de 5000 cuentas son 5000 pasaportes, y cada suspensión es definitiva para esa persona en cualquier wallet o documento suyo.
+
 ## 5. Interfaz
 
 **Hoja de denuncia**

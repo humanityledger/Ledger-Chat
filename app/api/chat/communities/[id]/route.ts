@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { decideFor } from '@/lib/moderation/raidStore';
 import { refuseIfCommunityLocked } from '@/lib/moderation/gates';
 import { prisma } from '@/lib/prisma';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
@@ -168,6 +169,16 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (body.description !== undefined) data.description = clean(body.description, 280);
     if (body.isPrivate !== undefined) data.isPrivate = Boolean(body.isPrivate);
     if (body.avatarUrl !== undefined) data.avatarUrl = isSafeAvatar(body.avatarUrl) ? body.avatarUrl : null;
+    // A new public face (name, description, picture, or going public) passes the same review as a new
+    // public community (lib/moderation/raid.ts): a renamed raid community does not reach Discover.
+    if (data.name !== undefined || data.description !== undefined || data.avatarUrl !== undefined || data.isPrivate === false) {
+      const current = await (prisma as any).community.findUnique({ where: { id: communityId }, select: { name: true, description: true, isPrivate: true, ownerAddress: true, moderationStatus: true } });
+      const publicAfter = data.isPrivate !== undefined ? data.isPrivate === false : current?.isPrivate === false;
+      if (current && publicAfter && current.moderationStatus === 'ACTIVE') {
+        const face = await decideFor(current.ownerAddress, { name: data.name ?? current.name, description: data.description ?? current.description });
+        if (face.status === 'PENDING_REVIEW') Object.assign(data, { moderationStatus: 'PENDING_REVIEW', moderationReason: face.reasonText, moderatedAt: new Date() });
+      }
+    }
     // Permissions are changed through /api/chat/communities (UPDATE_PERMISSIONS),
     // which accepts boolean flags only. Passing a client object straight into a
     // Prisma relation would allow nested writes, so it is not accepted here.

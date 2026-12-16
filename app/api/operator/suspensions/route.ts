@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { requireOperator, NO_STORE } from '@/lib/moderation/operator';
 import { cleanReason, isAddress, suspensionIsLive, suspensionUntil } from '@/lib/moderation/policy';
 import { suspendWallet, findSuspensionForWallet } from '@/lib/moderation/store';
+import { cascadeOwnedCommunities } from '@/lib/moderation/raidStore';
 
 /**
  * Suspensions (16 Dec 2026). Operators only.
@@ -10,6 +11,8 @@ import { suspendWallet, findSuspensionForWallet } from '@/lib/moderation/store';
  *   POST { wallet, reason, days? } → suspends the person behind the wallet: the wallet and, if verified,
  *        every document key and the person key, so another wallet of the same person is suspended too.
  *        The person sees the reason and can appeal in Support.
+ *        communities: "freeze" (default) | "remove" | "keep" — what happens to the communities they own
+ *        (a raid's communities go with their owner, 16 Dec 2026).
  */
 export const dynamic = 'force-dynamic';
 const db = prisma as any;
@@ -42,7 +45,9 @@ export async function POST(req: NextRequest) {
     const existing = await findSuspensionForWallet(wallet);
     if (existing) return NextResponse.json({ error: 'This person is already suspended.', suspensionId: existing.id }, { status: 409, headers: NO_STORE });
     const row = await suspendWallet(gate.operator, wallet, reason, suspensionUntil(body?.days));
-    return NextResponse.json({ ok: true, suspension: { id: row.id, wallet: row.wallet, until: row.until, verifiedPerson: (row.docKeys?.length ?? 0) > 0 } }, { status: 201, headers: NO_STORE });
+    const mode = body?.communities === 'remove' ? 'remove' : body?.communities === 'keep' ? 'keep' : 'freeze';
+    const communities = await cascadeOwnedCommunities(gate.operator, wallet, mode, reason);
+    return NextResponse.json({ ok: true, communities, suspension: { id: row.id, wallet: row.wallet, until: row.until, verifiedPerson: (row.docKeys?.length ?? 0) > 0 } }, { status: 201, headers: NO_STORE });
   } catch (e) {
     console.error('[operator] suspend failed:', e);
     return NextResponse.json({ error: 'Not saved. Is migration 20261216120000 applied?' }, { status: 503, headers: NO_STORE });

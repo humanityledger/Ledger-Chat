@@ -1731,6 +1731,15 @@ model SupportMessage {
   @@index([ticketId, createdAt])
 }
 
+/// Operator switches (16 Dec 2026, lib/moderation/raid.ts): "review_all_public" (manual: every new or changed
+/// public community waits for review) and "surge_until" (ISO time; set by the surge breaker).
+model ModerationSwitch {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+  updatedBy String
+}
+
 /// Every operator action, with its reason (DSA art. 17 statement of reasons). Written by the server only.
 model ModerationAction {
   id         String   @id @default(uuid())
@@ -1799,6 +1808,8 @@ model Community {
   permissions CommunityPermission?
   // messages CommunityMessage[]
   @@index([ownerAddress])
+  @@index([moderationStatus, createdAt])
+  @@index([ownerAddress, createdAt])
 }
 
 

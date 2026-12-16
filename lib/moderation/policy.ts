@@ -58,10 +58,12 @@ export function reportKey(kind: ReportKind, opts: { messageHash?: string; addres
 
 // ── Communities ────────────────────────────────────────────────────────────────────────────────────
 
-export const COMMUNITY_MODERATION_STATUSES = ['ACTIVE', 'HIDDEN', 'FROZEN', 'REMOVED'] as const;
+/** PENDING_REVIEW (16 Dec 2026, lib/moderation/raid.ts): a public community waiting for the operator before it
+ *  appears in Discover; members use it normally. */
+export const COMMUNITY_MODERATION_STATUSES = ['ACTIVE', 'PENDING_REVIEW', 'HIDDEN', 'FROZEN', 'REMOVED'] as const;
 export type CommunityModerationStatus = (typeof COMMUNITY_MODERATION_STATUSES)[number];
 
-export const COMMUNITY_ACTIONS = ['hide', 'unhide', 'freeze', 'unfreeze', 'remove', 'restore'] as const;
+export const COMMUNITY_ACTIONS = ['approve', 'hide', 'unhide', 'freeze', 'unfreeze', 'remove', 'restore'] as const;
 export type CommunityAction = (typeof COMMUNITY_ACTIONS)[number];
 
 export function normalizeCommunityStatus(v: unknown): CommunityModerationStatus {
@@ -72,9 +74,10 @@ export function normalizeCommunityStatus(v: unknown): CommunityModerationStatus 
 export function applyCommunityAction(current: unknown, action: CommunityAction): { ok: true; status: CommunityModerationStatus } | { ok: false; error: string } {
   const s = normalizeCommunityStatus(current);
   switch (action) {
-    case 'hide': return s === 'ACTIVE' ? { ok: true, status: 'HIDDEN' } : { ok: false, error: `Cannot hide a community that is ${s}` };
+    case 'approve': return s === 'PENDING_REVIEW' ? { ok: true, status: 'ACTIVE' } : { ok: false, error: `The community is not waiting for review (${s})` };
+    case 'hide': return s === 'ACTIVE' || s === 'PENDING_REVIEW' ? { ok: true, status: 'HIDDEN' } : { ok: false, error: `Cannot hide a community that is ${s}` };
     case 'unhide': return s === 'HIDDEN' ? { ok: true, status: 'ACTIVE' } : { ok: false, error: `The community is not hidden (${s})` };
-    case 'freeze': return s === 'ACTIVE' || s === 'HIDDEN' ? { ok: true, status: 'FROZEN' } : { ok: false, error: `Cannot freeze a community that is ${s}` };
+    case 'freeze': return s === 'ACTIVE' || s === 'HIDDEN' || s === 'PENDING_REVIEW' ? { ok: true, status: 'FROZEN' } : { ok: false, error: `Cannot freeze a community that is ${s}` };
     case 'unfreeze': return s === 'FROZEN' ? { ok: true, status: 'ACTIVE' } : { ok: false, error: `The community is not frozen (${s})` };
     case 'remove': return s !== 'REMOVED' ? { ok: true, status: 'REMOVED' } : { ok: false, error: 'The community is already removed' };
     case 'restore': return s === 'REMOVED' ? { ok: true, status: 'ACTIVE' } : { ok: false, error: `The community is not removed (${s})` };
@@ -89,7 +92,7 @@ export function inDiscover(status: unknown): boolean {
 /** Nobody new joins a frozen or removed community. */
 export function canJoin(status: unknown): boolean {
   const s = normalizeCommunityStatus(status);
-  return s === 'ACTIVE' || s === 'HIDDEN';
+  return s === 'ACTIVE' || s === 'HIDDEN' || s === 'PENDING_REVIEW';
 }
 
 /** Settings, invite link and roles are locked while frozen or removed. */

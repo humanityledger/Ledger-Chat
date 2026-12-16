@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { autoHideOnReports } from '@/lib/moderation/raidStore';
 import { prisma } from '@/lib/prisma';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
@@ -127,6 +128,10 @@ export async function POST(req: NextRequest) {
         }
       }
     }
+
+    // Several people (or one child-safety report) take a public community out of Discover until the
+    // operator looks at it (lib/moderation/raid.ts shouldAutoHide).
+    if (storedKind === 'community' && storedCommunity) void autoHideOnReports(storedCommunity);
 
     // A child at risk: an urgent ticket the person on duty answers in Support (once per reporter and target).
     let ticketRef: string | null = null;

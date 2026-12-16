@@ -4,8 +4,9 @@ import { requireOperator, NO_STORE } from '@/lib/moderation/operator';
 import { normalizeCommunityStatus } from '@/lib/moderation/policy';
 
 /**
- * GET /api/operator/communities?q=&status= → communities by name or id, private ones included, with
- * owner, members, moderation status and open reports. Operators only (16 Dec 2026).
+ * GET /api/operator/communities?q=&status=&sinceHours= → communities by name, id or owner, private ones
+ * included, with owner, members, moderation status and open reports; newest first, up to 200.
+ * status=PENDING_REVIEW is the review queue (lib/moderation/raid.ts). Operators only (16 Dec 2026).
  */
 export const dynamic = 'force-dynamic';
 const db = prisma as any;
@@ -15,14 +16,16 @@ export async function GET(req: NextRequest) {
   if ('response' in gate) return gate.response;
   const q = (req.nextUrl.searchParams.get('q') || '').trim().slice(0, 80);
   const status = req.nextUrl.searchParams.get('status');
+  const sinceHours = Number(req.nextUrl.searchParams.get('sinceHours') || 0);
   const where: any = {};
+  if (Number.isFinite(sinceHours) && sinceHours > 0) where.createdAt = { gte: new Date(Date.now() - Math.min(sinceHours, 24 * 30) * 3_600_000) };
   if (q) where.OR = [{ id: q }, { name: { contains: q, mode: 'insensitive' } }, { ownerAddress: q.toLowerCase() }];
   if (status && status !== 'all') where.moderationStatus = normalizeCommunityStatus(status);
   try {
     const rows = await db.community.findMany({
       where,
       orderBy: { createdAt: 'desc' },
-      take: 100,
+      take: 200,
       select: {
         id: true, name: true, description: true, isPrivate: true, ownerAddress: true, createdAt: true, communityMls: true,
         moderationStatus: true, moderationReason: true, moderatedAt: true, _count: { select: { members: true } },
