@@ -15,6 +15,8 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 16-dic, ola 41 (crear una comunidad, ola 42 del plan):** integradas 119, 130, 131 y 134. Los tableros de comunidades dicen «canal» en lugar de «tema», como la app. Recuento: 114 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`.
+
 **Actualización 15-dic, ola 29 (sistema):** integradas 284, 287 y 296. 290 pasa de «Solo diseño» a «Función nueva»: su «Solo el nombre» no existe y toca la privacidad. Recuento según el mapa: 100 integradas.
 
 **Actualización 14-dic, ola 25 (apariencia):** integradas 225, 231 y 235. 228 pasa a «Falta una parte» (la densidad no tiene efecto visible) y 230 queda pendiente de captura. El mapa manda.
@@ -222,31 +224,31 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 
 | N.º | Pantalla | Qué es | Qué falta exactamente |
 |---|---|---|---|
-| 119 | Crear una comunidad | Solo diseño | `CreateCommunitySheet`. |
+| 119 | Crear una comunidad | **Integrado** (ola 41) | `CreateCommunitySheet`, paso 1 de 2: nombre, descripción y quién puede unirse. Fuera: la imagen (la creación no la guarda) y «Con aprobación» al crear (es el ajuste `requireApproval` de Gestionar; la hoja lo dice). |
 | 120 | Ajustes de la comunidad | Solo diseño | `CommunityManage` y `lib/communities/settings.ts`. Falta el dato [TAMAÑO MÁXIMO] de archivos en comunidades. |
 | 121 | Miembros y roles | Solo diseño | `MemberSheet` + `lib/communities/roles.ts`. |
 | 122 | Solicitudes de entrada | Solo diseño | Solicitudes de entrada (`lib/communities/join-requests.ts`). Texto corregido: el miembro nuevo recibe las publicaciones anteriores (`mls-history-backfill.ts`). |
 | 123 | Moderación | Falta una parte | Hay denuncia de mensajes (090); falta la cola de moderación de la comunidad. |
-| 124 | Mensajes de un tema | Solo diseño | `CommunityReader`. El código los llama canales; el diseño, temas: unificar el nombre. |
+| 124 | Mensajes de un canal | Solo diseño | `CommunityReader`. El código los llama canales; el diseño, temas: unificar el nombre. |
 | 125 | Comunidad en escritorio | Solo diseño | `LedgerCommunitiesTab` en escritorio. |
 | 126 | Unirse con una invitación | Solo diseño | Invitaciones (`app/join/[code]`, `app/api/chat/communities/join`). |
 | 127 | Publicaciones de un canal | Solo diseño | Publicaciones (`PostBody`, `CommunityReader`). |
 | 128 | Perfil de un miembro | Solo diseño | `MemberSheet`. |
 | 129 | Estadísticas para la administración | Solo diseño | `CommunityAnalytics` + `lib/communities/analytics.ts`. |
-| 130 | Crear un tema | Solo diseño | Crear canal existe en `CommunityManage` y `lib/communities/mls.ts`. |
-| 131 | Crear una comunidad: primeros temas | Solo diseño | `CreateCommunitySheet`. |
+| 130 | Crear un canal | **Integrado** (ola 41) | Gestionar › Canales (`CommunityManage`): «Nuevo canal», nombre y «Crear el canal»; progreso sin bucle. Fuera: «Para qué es» (ninguna pantalla muestra la descripción) y «Quién escribe» (sin permisos por canal). |
+| 131 | Crear una comunidad: primeros canales | **Integrado** (ola 41) | `CreateCommunitySheet`, paso 2 de 2: #general (el canal que crea el servidor), mensaje de bienvenida y «Crear «nombre»». Fuera: elegir canales sugeridos al crear y «Solo administración» (función propuesta). |
 | 132 | Archivos de la comunidad | Solo diseño | `CommunityMediaSheet`. |
 | 133 | Invitación caducada | Solo diseño | Caducidad de invitaciones en `app/api/chat/communities/join`. |
-| 134 | Solicitud de entrada enviada | Solo diseño | Solicitud enviada (`join-requests.ts`). |
+| 134 | Solicitud de entrada enviada | **Integrado** (ola 41) | `JoinRequestSentSheet` en lugar del aviso, desde la pestaña Comunidades y desde el enlace de invitación. Fuera: «Te avisaremos aquí» (no hay aviso al aprobar) y «Retirar la solicitud» (no hay ruta). |
 | 135 | Normas de la comunidad | Función nueva | No existen normas de la comunidad. |
 | 137 | Modo lento activo | Solo diseño | Modo lento (`lib/communities/settings.ts`). |
 | 138 | Comunidad antigua en solo lectura | Decisión | Comunidades antiguas en solo lectura existen (`lib/communities/legacy.ts`); falta decidir la fecha de borrado. |
 | 139 | Transferir la propiedad | Función nueva | No existe transferir la propiedad. |
-| 140 | Encuesta en un tema | Solo diseño | Encuestas (`PostBody`). |
+| 140 | Encuesta en un canal | Solo diseño | Encuestas (`PostBody`). |
 | 141 | Moderación: denuncias resueltas | Función nueva | No hay historial de denuncias resueltas. |
 | 142 | Invitaciones a comunidades recibidas | Función nueva | No hay bandeja de invitaciones a comunidades recibidas. |
 | 143 | Permisos de un rol | Solo diseño | Roles en `lib/communities/roles.ts` y `settings.ts`. |
-| 144 | Tema archivado | Función nueva | No existe archivar un canal. |
+| 144 | Canal archivado | Función nueva | No existe archivar un canal. |
 | 145 | Anuncio fijado | Solo diseño | Barra de fijados (`lib/communities/daily.ts`). |
 | 146 | Silenciar una comunidad | Función nueva | No existe silenciar una comunidad entera. |
 
