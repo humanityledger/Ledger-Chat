@@ -6953,5 +6953,16 @@
  "A relay was offered for this call and could not join the two devices.": "Esta llamada tuvo un relay disponible y no pudo unir los dos dispositivos.",
  "No relay was available": "No había ningún relay disponible",
  "Without a relay, calls between some networks cannot connect.": "Sin relay, las llamadas entre algunas redes no pueden conectarse.",
- "Write a message": "Escribir"
+ "Write a message": "Escribir",
+ "Video quality": "Calidad del vídeo",
+ "HD": "HD",
+ "Up to 720p; lowers itself on a weak connection": "Hasta 720p; baja sola si la conexión es débil",
+ "360p, 15 frames per second": "360p, 15 imágenes por segundo",
+ "These apply when a call starts, on all your devices. During a call, More › Call settings changes them for that call.": "Se aplican al empezar una llamada, en todos tus dispositivos. Durante una llamada, Más › Ajustes de llamada los cambia solo para esa llamada.",
+ "Start video calls with the camera off": "Empezar las videollamadas con la cámara apagada",
+ "Turn it on in the call when you are ready": "La enciendes en la llamada cuando quieras",
+ "Reduce background noise": "Reducir el ruido de fondo",
+ "Noise suppression on your microphone": "Supresión de ruido en tu micrófono",
+ "Hide my IP address, video, vibration": "Ocultar mi dirección IP, vídeo, vibración",
+ "When a call starts": "Al empezar una llamada"
 }

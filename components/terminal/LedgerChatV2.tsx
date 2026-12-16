@@ -432,9 +432,10 @@ import { PinPrompt } from '@/components/chat/pin/PinPrompt';
 import { IncomingCallScreen, OutgoingCallScreen, AudioCallStage, CallClock } from '@/components/chat/call/CallScreens';
 import { CallFailedSheet } from '@/components/chat/call/CallFailedSheet';
 import { callFailureFrom, type CallFailure } from '@/lib/calls/connect-failure';
+import { applyStartCamera, callStartConstraints, callStartPrefs } from '@/lib/calls/start-prefs';
 import { CallDock, CallMoreSheet, ScreenShareBar, SelfView, SelfViewOff, SignalOrb, StageTag, framedStageClass, FloatingReactions, AnimatePresence as CallPresence, useAutoHide, orbClass, chromeClass, hiddenTopClass, type Corner, type FloatingReaction, type MoreRow } from '@/components/chat/call/CallChrome';
 import { CALL_REACTION_GAP_MS, callReactionSignal, parseCallReaction } from '@/lib/calls/reactions';
-import { callConstraints, callVideo, CALL_AUDIO, tuneOpusSdp, tuneSenders, loadIceConfig, pickPeerServer } from '@/lib/calls/media';
+import { callVideo, CALL_AUDIO, tuneOpusSdp, tuneSenders, loadIceConfig, pickPeerServer } from '@/lib/calls/media';
 import { adoptOptimistic, confirmOptimistic, createSendQueue, failOptimistic, insertOptimistic, newOptimisticId, optimisticMessage, reconcileIncomingBatch, reconcileIncomingMessage, renderKey, strongerStatus } from '@/lib/chat/optimistic-send';
 import { callMetricsDetail, callMetricsLabel, finishCallMetrics, markFirstAudio, markSetup, routeFromStats, sampleHeap, startCallMetrics, type CallMetrics, type CallRoute } from '@/lib/calls/metrics';
 import { DISCONNECTED_GRACE_MS, RESUME_ATTEMPT_MS, RESUME_DEADLINE_MS, acceptResume, glareKeepsMine, isResumeMeta, resumeDelay, shouldDialResume } from '@/lib/calls/resume';
@@ -1605,6 +1606,14 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const pushCallReactionRef = useRef(pushCallReaction); pushCallReactionRef.current = pushCallReaction;
   const [voiceIsolation, setVoiceIsolation] = useState(true);
   const [dataSaver, setDataSaver] = useState(false);
+  const dataSaverRef = useRef(false); dataSaverRef.current = dataSaver;
+  // Design 180: how a call starts, from Settings › Calls. The defaults are what every call did before
+  // (HD, camera on, noise suppression on); More › Call settings still changes the running call.
+  const readCallStartPrefs = () => callStartPrefs({
+    call_data_saver: ledgerSettings?.call_data_saver,
+    call_camera_off: ledgerSettings?.call_camera_off,
+    call_noise_suppression: ledgerSettings?.call_noise_suppression,
+  });
   // Design 164: an answered call that never found a network path closes on this sheet.
   const [callFailure, setCallFailure] = useState<CallFailure | null>(null);
   // A new call (placed or ringing) takes the place of the last one's failure sheet.
@@ -3481,7 +3490,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         playRemoteAudio();
       }
       goLiveWhenConnectedRef.current(conn);
-      void tuneSenders(conn.peerConnection);
+      void tuneSenders(conn.peerConnection, { saver: dataSaverRef.current });
     });
     conn.on('close', () => endCallIfCurrentRef.current(conn));
     conn.on('error', () => endCallIfCurrentRef.current(conn));
@@ -3874,7 +3883,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       // and all subsequent fallbacks will automatically throw NotAllowedError.
       // Therefore, we make exactly ONE robust request with minimal safe constraints.
       // One request, `ideal` hints only (never fails on a device that cannot meet them).
-      stream = await navigator.mediaDevices.getUserMedia(callConstraints(type));
+      const startPrefs = readCallStartPrefs();
+      stream = await navigator.mediaDevices.getUserMedia(callStartConstraints(type, startPrefs));
 
       // Prevent state inconsistency if unmounted while waiting for permissions
       if (!isComponentMountedRef.current) {
@@ -3883,6 +3893,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       }
       rememberMediaPermission();
       setLocalStream(stream);
+      setDataSaver(startPrefs.saver); setVoiceIsolation(startPrefs.noiseSuppression);
+      if (applyStartCamera(stream, type, startPrefs)) setIsCamOff(true);
       setCallType(type);
       callTypeRef.current = type;
       isCallerRef.current = true;
@@ -3982,7 +3994,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       // and all subsequent fallbacks will automatically throw NotAllowedError.
       // Therefore, we make exactly ONE robust request with minimal safe constraints.
       // [ANDROID FIX] We use callTypeRef.current to avoid stale closures.
-      stream = await navigator.mediaDevices.getUserMedia(callConstraints(callTypeRef.current === 'video' ? 'video' : 'audio'));
+      const answerKind: 'audio' | 'video' = callTypeRef.current === 'video' ? 'video' : 'audio';
+      const startPrefs = readCallStartPrefs();
+      stream = await navigator.mediaDevices.getUserMedia(callStartConstraints(answerKind, startPrefs));
       // Prevent state inconsistency if unmounted while waiting for permissions
       if (!isComponentMountedRef.current) {
         stream.getTracks().forEach(t => t.stop());
@@ -3990,6 +4004,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       }
       rememberMediaPermission();
       setLocalStream(stream);
+      setDataSaver(startPrefs.saver); setVoiceIsolation(startPrefs.noiseSuppression);
+      if (applyStartCamera(stream, answerKind, startPrefs)) setIsCamOff(true);
       if (myVideoRef.current) myVideoRef.current.srcObject = stream;
 
       // ── AUDIO AUTOPLAY UNLOCK ─────────────────────────────────────────────────
@@ -4475,7 +4491,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     if (!current || callStateRef.current !== 'active' || upgradeRef.current) return;
     let track: MediaStreamTrack | undefined;
     try {
-      const cam = await navigator.mediaDevices.getUserMedia({ video: callVideo(activeCamera) });
+      const cam = await navigator.mediaDevices.getUserMedia({ video: callVideo(activeCamera, dataSaverRef.current) });
       track = cam.getVideoTracks()[0];
     } catch (e: any) {
       toast.error(e?.name === 'NotAllowedError' ? tr("Camera access is blocked. Allow it in your browser settings.") : tr("Could not turn on your camera."));

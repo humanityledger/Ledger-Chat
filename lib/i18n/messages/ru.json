@@ -6953,5 +6953,16 @@
  "A relay was offered for this call and could not join the two devices.": "Для этого звонка был доступен ретранслятор, но он не смог соединить два устройства.",
  "No relay was available": "Ретранслятор был недоступен",
  "Without a relay, calls between some networks cannot connect.": "Без ретранслятора звонки между некоторыми сетями не могут соединиться.",
- "Write a message": "Написать"
+ "Write a message": "Написать",
+ "Video quality": "Качество видео",
+ "HD": "HD",
+ "Up to 720p; lowers itself on a weak connection": "До 720p; при слабом соединении снижается само",
+ "360p, 15 frames per second": "360p, 15 кадров в секунду",
+ "These apply when a call starts, on all your devices. During a call, More › Call settings changes them for that call.": "Применяются в начале звонка на всех ваших устройствах. Во время звонка «Ещё › Настройки звонка» меняет их только для этого звонка.",
+ "Start video calls with the camera off": "Начинать видеозвонки с выключенной камерой",
+ "Turn it on in the call when you are ready": "Включите её в звонке, когда будете готовы",
+ "Reduce background noise": "Подавлять фоновый шум",
+ "Noise suppression on your microphone": "Шумоподавление для вашего микрофона",
+ "Hide my IP address, video, vibration": "Скрытие IP-адреса, видео, вибрация",
+ "When a call starts": "В начале звонка"
 }

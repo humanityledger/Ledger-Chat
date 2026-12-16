@@ -259,7 +259,8 @@ describe('call screen and chat', () => {
     expect(chat.match(/\.answer\([^)]*CALL_SDP\)/g)?.length).toBeGreaterThanOrEqual(3);
     expect(chat.match(/\.\.\.CALL_SDP/g)?.length).toBeGreaterThanOrEqual(3);
     expect(chat.match(/wireCallRef\.current\((outConn|pendingConn|conn|connection)\)/g)?.length).toBe(4);
-    expect(chat).toMatch(/getUserMedia\(callConstraints\(type\)\)/);
+    // Wave 53 (180): the same single request, from the call settings (same constraints by default).
+    expect(chat).toMatch(/getUserMedia\(callStartConstraints\(type, startPrefs\)\)/);
   });
 
   it('accepts a shared screen only from the person in the call, and stops it with the call', () => {
