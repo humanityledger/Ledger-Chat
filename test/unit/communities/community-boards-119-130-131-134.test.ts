@@ -101,14 +101,16 @@ describe('134: join request sent', () => {
 });
 
 describe('harness and texts', () => {
-  it('the harness views fall back to step 1 and use a community you own, on MLS', () => {
+  it('the harness views fall back to step 1 and use a community you own, without writing the MLS flag', () => {
     expect(HARNESS_COMMUNITY_VIEWS).toEqual(['create', 'create-channels', 'channels', 'request-sent']);
     expect(harnessCommunityView(null)).toBe('create');
     expect(harnessCommunityView('nope')).toBe('create');
     expect(harnessCommunityView('channels')).toBe('channels');
     expect(rankIn(FIXTURE_COMMUNITY, HARNESS_ME)).toBe('OWNER');
-    expect(isMlsCommunity(FIXTURE_COMMUNITY)).toBe(true);
-    expect(mlsGroupOf(FIXTURE_COMMUNITY)).toBe(FIXTURE_COMMUNITY.channels[0].xmtpGroupId);
+    // Only the create route may set the MLS flag (test/communities/r17-acceptance.test.ts).
+    expect(isMlsCommunity(FIXTURE_COMMUNITY)).toBe(false);
+    expect(mlsGroupOf(FIXTURE_COMMUNITY)).toBeNull();
+    expect(FIXTURE_COMMUNITY.channels.every((c) => c.xmtpGroupId)).toBe(true);
   });
   it('the fixture fetch answers the community and nothing else, without the network', async () => {
     const r = await fixtureFetch(`/api/chat/communities/${FIXTURE_COMMUNITY.id}`);

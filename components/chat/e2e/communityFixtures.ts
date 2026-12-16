@@ -14,13 +14,16 @@ export function harnessCommunityView(raw: string | null): HarnessCommunityView {
 
 export const FIXTURE_COMMUNITY_NAME = 'Lectores de Vallecas';
 
-/** The community as GET /api/chat/communities/[id] returns it: you own it; two encrypted channels. */
+/**
+ * The community as GET /api/chat/communities/[id] returns it: you own it; its two channels carry a group
+ * id, so each shows the lock. It does not set the MLS flag: only the create route may write that flag
+ * (test/communities/r17-acceptance.test.ts), so Manage shows its non-MLS sentences and creates nothing.
+ */
 export const FIXTURE_COMMUNITY = {
   id: 'harness-community',
   name: FIXTURE_COMMUNITY_NAME,
   description: 'Un libro al mes y una charla el último jueves.',
   isPrivate: true,
-  communityMls: true,
   ownerAddress: HARNESS_ME,
   joinCode: 'HARNESS1',
   members: [{ walletAddress: HARNESS_ME, role: 'ADMIN' }],
