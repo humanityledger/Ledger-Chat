@@ -20,9 +20,9 @@ page('Main.dc.html', 'Bienvenida sin asistencia', f'''<div class="scr" style="ba
     <sc-if value="{{{{isStep1}}}}" hint-placeholder-val="{{{{true}}}}">
       <div><h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 600">Mensajes y pagos privados en una sola app</h1><p class="t2" style="margin-top: 8px; font-size: 15px; line-height: 22px">Tres cosas que conviene saber antes de empezar.</p></div>
       <div class="card">
-        {fact('lock', 'Solo vosotros leéis', 'Los mensajes se cifran en tu dispositivo. Nosotros no podemos leerlos.')}
-        {fact('shield', 'Tu cuenta vive en tus dispositivos', 'No hay contraseña que podamos restablecer. En el paso 3 dejas lista la recuperación.')}
-        {fact('alert', 'Es una beta', 'Los pagos tienen límites y la red de Aztec está en fase alfa. Siempre avisamos antes de enviar dinero.')}
+        {fact('lock', 'Solo lo leéis quienes estáis en el chat', 'Los mensajes se cifran en tu dispositivo y no podemos leerlos. Si activas las vistas previas de los avisos, su texto pasa por nuestro servidor.')}
+        {fact('shield', 'Tu cuenta vive en tus dispositivos', 'No hay contraseña que podamos restablecer. Puedes añadir una llave de acceso de reserva u otro dispositivo en Ajustes → Dispositivos vinculados.')}
+        {fact('alert', 'Es una beta', 'Los pagos tienen límites durante la beta y la red de Aztec está en fase alfa.')}
       </div>
     </sc-if>
     <sc-if value="{{{{isStep2}}}}" hint-placeholder-val="{{{{false}}}}">

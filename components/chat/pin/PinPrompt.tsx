@@ -13,6 +13,10 @@ import { useT } from '@/lib/i18n/client';
  * the attempt limit. Nothing here compares a PIN in the browser: an earlier
  * version accepted any key press on the lock screen, and locked chats
  * accepted the fixed PINs 0000 and 1234.
+ *
+ * Session ended (design 023, 15 Dec 2026): when the server answers 401 there is no session to check
+ * a PIN against, so the prompt becomes "Sign in again": what happened, that the chats are still in
+ * the encrypted inbox, and one action. No keypad: digits typed then could only fail again.
  */
 
 type Phase = 'idle' | 'checking' | 'wrong' | 'blocked' | 'nopin' | 'nosession' | 'error';
@@ -82,7 +86,7 @@ export function PinPrompt({
         setShakeKey((k) => k + 1);
         if (res.status === 401) {
           setPhase('nosession');
-          setMessage(t("Your session has ended. Sign in again to continue."));
+          setMessage(t("For your security, the session in this browser has ended. Your chats stay in your encrypted inbox."));
         } else if (res.status === 404 || data?.needsPinSetup) {
           setPhase('nopin');
           setMessage(t(NO_PIN_MESSAGE));
@@ -113,7 +117,7 @@ export function PinPrompt({
 
   const push = useCallback(
     (d: string) => {
-      if (busy || phase === 'blocked' || phase === 'nopin') return;
+      if (busy || phase === 'blocked' || phase === 'nopin' || phase === 'nosession') return;
       const prev = digitsRef.current;
       if (prev.length >= LENGTH) return;
       const next = (prev + d).slice(0, LENGTH);
@@ -153,17 +157,20 @@ export function PinPrompt({
   }, [push, back, onCancel]);
 
   const noPin = phase === 'nopin';
-  const isError = phase === 'wrong' || phase === 'blocked' || phase === 'error' || phase === 'nosession';
+  const noSession = phase === 'nosession';
+  // An ended session is not the person's mistake: it reads in the normal text colour, not as an error.
+  const isError = phase === 'wrong' || phase === 'blocked' || phase === 'error';
+  const keypad = !noPin && !noSession;
 
   const body = (
     <div className={s.card}>
       <span className={s.icon} aria-hidden="true">
         <Lock size={22} strokeWidth={1.9} />
       </span>
-      <h2 className={s.title}>{title}</h2>
-      <p className={s.subtitle}>{subtitle}</p>
+      <h2 className={s.title}>{noSession ? t("Sign in again") : title}</h2>
+      {noSession ? null : <p className={s.subtitle}>{subtitle}</p>}
 
-      {!noPin && (
+      {keypad && (
         <div key={shakeKey} className={`${s.dots} ${shakeKey ? s.shake : ''}`} aria-hidden="true">
           {Array.from({ length: LENGTH }).map((_, i) => (
             <span key={i} className={`${s.dot} ${i < digits.length ? s.dotFilled : ''}`} />
@@ -171,7 +178,7 @@ export function PinPrompt({
         </div>
       )}
 
-      <p className={`${s.message} ${isError ? s.error : ''}`} role="status" aria-live="polite">
+      <p className={`${s.message} ${isError ? s.error : ''} ${noSession ? s.explain : ''}`} role="status" aria-live="polite">
         {busy ? (
           <LoaderCircle size={16} strokeWidth={2} className={s.spin} aria-label={t("Checking")} />
         ) : (
@@ -180,7 +187,7 @@ export function PinPrompt({
       </p>
 
       {/* A real input so phones show the number pad and screen readers can enter the PIN. */}
-      {!noPin && <input
+      {keypad && <input
         ref={inputRef}
         className={s.hiddenInput}
         type="password"
@@ -198,7 +205,7 @@ export function PinPrompt({
         }}
       />}
 
-      {!noPin && <div className={s.pad}>
+      {keypad && <div className={s.pad}>
         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
           <button key={d} type="button" className={s.key} onClick={() => push(d)} disabled={busy || phase === 'blocked'}>
             {d}
@@ -219,9 +226,9 @@ export function PinPrompt({
         </button>
       </div>}
 
-      <div className={s.footer}>
-        {phase === 'nosession' && (
-          <a className={s.textButton} href="/connect?redirect=%2Fchat">
+      <div className={`${s.footer} ${noSession ? s.footerStack : ''}`}>
+        {noSession && (
+          <a className={`ld-btn ld-btn--primary ${s.primaryLink}`} href="/connect?redirect=%2Fchat" data-testid="pin-sign-in-again">
             {t("Sign in again")}
           </a>
         )}
