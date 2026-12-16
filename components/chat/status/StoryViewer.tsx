@@ -38,6 +38,9 @@ const EyeGlyph = () => (
 const ClockGlyph = () => (
   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.6" /><path d="M12 7.5V12l3 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
 );
+const ChevronGlyph = ({ dir }: { dir: 'left' | 'right' }) => (
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d={dir === 'left' ? 'M12.5 4.5L7 10l5.5 5.5' : 'M7.5 4.5L13 10l-5.5 5.5'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
 const ReplyGlyph = () => (
   <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 15.5l1.1-3.3A6.5 6.5 0 1 1 7.8 15l-4.3.5z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>
 );
@@ -172,6 +175,12 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
 
   return (
     <div className={s.root} role="dialog" aria-modal="true" aria-label={t('Status from {name}', { name: authorName })}>
+      {/* Design 157: the screen's title, for screen readers (the frame shows the name). */}
+      <h1 className={s.srOnly}>{t('Status from {name}', { name: authorName })}</h1>
+      {/* Design 157, on a computer: visible buttons beside the frame (the tap halves stay). Hidden on a phone. */}
+      <button type="button" className={`${s.deskNav} ${s.deskPrev}`} onClick={prev} disabled={index === 0} aria-label={t('Previous status')} data-testid="story-desk-prev"><ChevronGlyph dir="left" /></button>
+      <button type="button" className={`${s.deskNav} ${s.deskNext}`} onClick={next} aria-label={t('Next status')} data-testid="story-desk-next"><ChevronGlyph dir="right" /></button>
+      <div className={s.frame}>
       <div className={s.bars} aria-hidden="true">
         {stories.map((st, i) => (
           <div key={st.id} className={s.bar}>
@@ -274,6 +283,7 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
           ) : null}
         </div>
       )}
+      </div>
     </div>
   );
 }

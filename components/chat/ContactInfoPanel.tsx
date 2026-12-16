@@ -155,11 +155,12 @@ const Row = ({
 const Group = ({ title, footer, variant, children }: { title?: string; footer?: string; variant: 'drawer' | 'column'; children: React.ReactNode }) => (
   <section aria-label={title} className={variant === 'column' ? '' : 'mb-5'}>
     {title && (
-      <h4 className={variant === 'column' ? 'mb-0.5 text-[13px] font-semibold text-[#15171c]' : 'text-[12.5px] font-semibold text-[#5b606b] px-1 mb-1.5'}>
+      <h4 className={variant === 'column' ? 'ld-label px-1 mb-2' : 'text-[12.5px] font-semibold text-[#5b606b] px-1 mb-1.5'}>
         {title}
       </h4>
     )}
-    <div className={variant === 'column' ? 'flex flex-col' : 'lg-group rounded-[18px] overflow-hidden px-4'}>{children}</div>
+    {/* The desktop column (design 061) groups its rows in cards; the sheet keeps its glass group. */}
+    <div className={variant === 'column' ? 'ld-card flex flex-col px-3' : 'lg-group rounded-[18px] overflow-hidden px-4'}>{children}</div>
     {footer && <p className="text-[12px] text-[#5b606b] px-1 mt-2 leading-relaxed">{footer}</p>}
   </section>
 );
