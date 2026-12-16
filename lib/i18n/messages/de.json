@@ -6942,5 +6942,8 @@
  "Reason (the people affected read it)": "Grund (die Betroffenen lesen ihn)",
  "Review mode": "Prüfmodus",
  "Call with {name}": "Anruf mit {name}",
- "Back to the call": "Zurück"
+ "Back to the call": "Zurück",
+ "This code no longer works": "Dieser Code funktioniert nicht mehr",
+ "Link codes last two minutes and work only once. Show a new one on your other device: Settings → Linked devices → Show the code.": "Kopplungscodes gelten zwei Minuten und nur ein einziges Mal. Zeige auf deinem anderen Gerät einen neuen an: Einstellungen → Verknüpfte Geräte → Code anzeigen.",
+ "Scan another code": "Anderen Code scannen"
 }

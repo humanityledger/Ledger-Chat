@@ -6942,5 +6942,8 @@
  "Reason (the people affected read it)": "Motivo (lo leen las personas afectadas)",
  "Review mode": "Modo revisión",
  "Call with {name}": "Llamada con {name}",
- "Back to the call": "Volver"
+ "Back to the call": "Volver",
+ "This code no longer works": "Este código ya no sirve",
+ "Link codes last two minutes and work only once. Show a new one on your other device: Settings → Linked devices → Show the code.": "Los códigos para enlazar duran dos minutos y sirven una sola vez. Muestra uno nuevo en el otro dispositivo: Ajustes → Dispositivos vinculados → Mostrar el código.",
+ "Scan another code": "Escanear otro código"
 }
