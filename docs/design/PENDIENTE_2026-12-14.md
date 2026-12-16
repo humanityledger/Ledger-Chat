@@ -23,6 +23,8 @@
 
 **Actualización 14-dic, ola 9:** integradas 014, 050, 051, 182, 183, 187, 189, 190, 197 y 198. Quedan 53 integradas, 45 protegidas y 202 por integrar (193 diseñadas, 2 con base lista, 7 bloqueadas). El mapa (`INTEGRATION_MAP.md`) manda.
 
+**Actualización 16-dic, ola 40 (grupos, ola 41 del plan):** integradas 106 y 107. 108 pasa de «Solo diseño» a «Función nueva»: no hay pantalla que añada personas a un grupo de chat; solo su ficha. Recuento: 112 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`.
+
 **Actualización 15-dic, ola 30 (copia del historial y nodo):** integradas 031, 032 y 218. Recuento según el mapa: 107 filas en «Integrado» al unir `main` con las olas 28 y 29.
 **Actualización 14-dic, ola 28 (contactos):** integradas 184, 185, 191 y 192. 188 sigue pendiente (pestaña Contactos dentro de `LedgerChatV2`; la edad de la cuenta no existe). Recuento según el mapa: 101 integradas.
 
@@ -207,9 +209,9 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 |---|---|---|---|
 | 104 | Crear un grupo: miembros | Bloqueado | Bloqueado por decisión. |
 | 105 | Crear un grupo: nombre y ajustes | Bloqueado | Bloqueado por decisión. |
-| 106 | Detalles del grupo | Solo diseño | `ChatDetailsPanel`. |
-| 107 | Conversación de grupo | Solo diseño | Conversación de grupo sobre `LedgerChatV2`. |
-| 108 | Añadir personas al grupo | Solo diseño | `addMembers` en `lib/xmtp/groups.ts`. |
+| 106 | Detalles del grupo | **Integrado** (ola 40) | `ContactInfoPanel` y `ChatDetailsPanel` en modo grupo: «Grupo · N personas», tarjeta «Miembros» desde `group.members()`, sin dirección ni número de seguridad. Fuera: invitación (110), permisos (109), administración (114) y salir del grupo (`leaveGroup` sin conectar ni probar). |
+| 107 | Conversación de grupo | **Integrado** (ola 40) | Cabecera en modo grupo (`ConversationHeader`, `group`): quién está bajo el nombre, sin «Verificar»; columna de detalles del grupo a 1440. |
+| 108 | Añadir personas al grupo | Función nueva (ola 40) | `addGroupMember` existe en `lib/xmtp/groups.ts`, pero solo la usan las comunidades: no hay pantalla ni botón para un grupo de chat. Ficha `docs/plan/fichas/108-anadir-personas-al-grupo.md` (Propuesta; necesita decisión: quién puede añadir con `permissions: 0`, y el tope 113). |
 | 109 | Permisos del grupo | Función nueva | No hay permisos de grupo configurables en el código. |
 | 110 | Enlace de invitación del grupo | Función nueva | No hay enlace de invitación para grupos (sí para comunidades). |
 | 112 | Te han quitado del grupo | Solo diseño | Estado de miembro quitado en `lib/xmtp/groups.ts`. Sin botones de llamada. |
