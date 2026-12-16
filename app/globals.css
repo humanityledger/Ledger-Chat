@@ -1321,18 +1321,25 @@ html.ui-compact .gap-6                           { gap: 0.875rem !important; }
 html.ui-compact .mb-4                            { margin-bottom: 0.5rem !important; }
 html.ui-compact .mb-6                            { margin-bottom: 0.75rem !important; }
 
-/*  UI DENSITY  DENSE  */
-html.ui-dense .card-pad                          { padding: 0.5rem; }
-html.ui-dense .row-gap                           { gap: 0.25rem; }
-html.ui-dense .table-row                         { padding-top: 0.2rem; padding-bottom: 0.2rem; }
+/*  UI DENSITY  DENSE: the chat's "Compact" (design 228, lib/chat/density.ts, 16 Dec 2026).
+    The app keeps the default spacing (the same values as ui-compact, the default) and only the
+    conversation tightens. Until now these rules shrank every .p-4, .gap-4 and .mb-4 in the app,
+    wallet included, below the 44 px touch size; no screen wrote the value, so nobody chose that. */
+html.ui-dense .card-pad                          { padding: 0.875rem; }
+html.ui-dense .row-gap                           { gap: 0.5rem; }
+html.ui-dense .table-row                         { padding-top: 0.4rem; padding-bottom: 0.4rem; }
 html.ui-dense table td,
-html.ui-dense table th                           { padding-top: 0.2rem !important; padding-bottom: 0.2rem !important; }
-html.ui-dense .p-4                               { padding: 0.4rem !important; }
-html.ui-dense .p-5                               { padding: 0.5rem !important; }
-html.ui-dense .gap-4                             { gap: 0.35rem !important; }
-html.ui-dense .gap-6                             { gap: 0.5rem !important; }
-html.ui-dense .mb-4                              { margin-bottom: 0.25rem !important; }
-html.ui-dense .mb-6                              { margin-bottom: 0.4rem !important; }
+html.ui-dense table th                           { padding-top: 0.4rem !important; padding-bottom: 0.4rem !important; }
+html.ui-dense .p-4                               { padding: 0.65rem !important; }
+html.ui-dense .p-5                               { padding: 0.75rem !important; }
+html.ui-dense .gap-4                             { gap: 0.625rem !important; }
+html.ui-dense .gap-6                             { gap: 0.875rem !important; }
+html.ui-dense .mb-4                              { margin-bottom: 0.5rem !important; }
+html.ui-dense .mb-6                              { margin-bottom: 0.75rem !important; }
+/* The conversation: text bubbles, the space between messages (VirtualizedMessageList, MessageBubble). */
+html.ui-dense .ledger-bubble-text                { padding: 4px 12px; }
+html.ui-dense .ledger-msg-list > :not([hidden]) ~ :not([hidden]) { margin-top: 2px; }
+html.ui-dense .ledger-msg-row                    { padding-bottom: 0; }
 html.ui-dense .h-16                              { height: 3.25rem !important; }
 html.ui-dense .h-\[52px\]                        { height: 44px !important; }
 

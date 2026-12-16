@@ -90,7 +90,7 @@ const MemoizedMessageRow = React.memo(({
     (!!msg.senderAddress && msg.senderAddress.toLowerCase() === myAddressLower);
 
   return (
-    <div className="w-full pb-1">
+    <div className="ledger-msg-row w-full pb-1">
       {tr(renderMessage(msg, isMe, enter))}
     </div>
   );
@@ -256,7 +256,7 @@ export const VirtualizedMessageList: React.FC<VirtualizedMessageListProps> = ({
     <div
       ref={scrollRef}
       onScroll={handleScroll}
-      className="flex-1 overflow-y-auto overscroll-contain flex flex-col px-3 py-4 sm:px-5 lg:px-8 space-y-2"
+      className="ledger-msg-list flex-1 overflow-y-auto overscroll-contain flex flex-col px-3 py-4 sm:px-5 lg:px-8 space-y-2"
       style={{ WebkitOverflowScrolling: 'touch' }}
     >
       {hiddenCount > 0 && (

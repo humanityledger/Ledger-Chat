@@ -55,6 +55,7 @@ import { copyText } from '@/lib/ui/copyText';
 import { measureStorage, purgeCachedMedia, purgeProverCrs, purgeOfflineCaches, formatBytes, type StorageUsage } from '@/lib/storage/usage';
 import { downscaleAvatar, pushPublicProfile } from '@/lib/chat/profileSync';
 import { ThemePickerSheet, type AppearanceTab } from './ThemePickerSheet';
+import { CHAT_DENSITIES, chatDensityOf } from '@/lib/chat/density';
 import { LanguagePicker } from '@/components/i18n/LanguagePicker';
 import { findChatTheme } from '@/lib/chat/themes';
 import { resolveWallpaper } from '@/lib/chat/wallpapers';
@@ -1439,8 +1440,8 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                 />
                 <Row
                   icon={<MessageSquare size={18} />}
-                  label={tr("Bubble style")}
-                  value={tr(BUBBLE_STYLES.find(b => b.id === settings.bubble_style)?.label) ?? tr("Default")}
+                  label={tr("Bubbles and density")}
+                  value={`${tr(BUBBLE_STYLES.find(b => b.id === settings.bubble_style)?.label ?? "Default")} · ${tr(CHAT_DENSITIES.find(d => d.value === chatDensityOf(settings.ui_density))!.label)}`}
                   onTap={() => setStudio('bubbles')}
                 />
                 <Row
@@ -1766,6 +1767,8 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
         onSelectTheme={(t) => updateSetting('chat_theme', t.id as any)}
         onSelectBubbleStyle={(id) => updateSetting('bubble_style', id as any)}
         onSelectWallpaper={(w) => updateSetting('chat_background', w.id as any)}
+        currentDensity={settings.ui_density}
+        onSelectDensity={(d) => updateSetting('ui_density', d)}
         onClose={() => setStudio(null)}
       />
 
