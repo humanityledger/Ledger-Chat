@@ -987,13 +987,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const [pinnedMessageId, setPinnedMessageId] = useState<string | null>(null); // Phase 3: Pinned
   const [burnTimer, setBurnTimer] = useState<number | null>(null); // Phase 3: Self-Destruct TTL
   const [isFetchingChat, setIsFetchingChat] = useState<boolean>(false);
-  // Design 092's loading shapes appear only when opening a chat takes longer than 400 ms: the
-  // cached messages usually arrive sooner, and two shapes flashing on every chat read as two
-  // empty messages (reported 16/12/2026 on a dark wallpaper).
-  const [showLoadingShapes, setShowLoadingShapes] = useState(false);
+  // The "Loading messages" line appears only when opening a chat takes longer than 400 ms: the
+  // cached messages usually arrive sooner. It is the only thing shown while loading: the two
+  // bubble shapes of design 092 read as two empty see-through messages and are gone (16/12/2026).
+  const [showLoadingLine, setShowLoadingLine] = useState(false);
   useEffect(() => {
-    if (!isFetchingChat) { setShowLoadingShapes(false); return; }
-    const t = setTimeout(() => setShowLoadingShapes(true), 400);
+    if (!isFetchingChat) { setShowLoadingLine(false); return; }
+    const t = setTimeout(() => setShowLoadingLine(true), 400);
     return () => clearTimeout(t);
   }, [isFetchingChat]);
   const [messages, setMessages] = useState<any[]>([]);
@@ -9515,16 +9515,14 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 if (filteredMsgs.length === 0) {
                   if (isFetchingChat) {
                     // The first 400 ms: only the notice, nothing that looks like a message.
-                    if (!showLoadingShapes) return <>{encryptionNotice}<div className="flex-1" /></>;
+                    if (!showLoadingLine) return <>{encryptionNotice}<div className="flex-1" /></>;
                     return (
                       <>
                       {encryptionNotice}
-                      {/* Design 092: one quiet line and the shape of the first messages, no spinner. On a dark
-                          wallpaper the line and the shapes are drawn light and see-through (app/ledger-chat-settings.css). */}
-                      <div className="flex-1 flex flex-col gap-2 px-4 pt-4" role="status" aria-live="polite" data-testid="messages-loading">
+                      {/* One quiet line, no spinner and no placeholder bubbles: on any wallpaper a blank shape
+                          reads as an empty message. On a dark wallpaper the line is drawn light (app/ledger-chat-settings.css). */}
+                      <div className="flex-1 flex flex-col px-4 pt-4" role="status" aria-live="polite" data-testid="messages-loading">
                         <p className="msg-loading-line self-center text-[13px] text-[#5b606b]">{tr("Loading messages")}</p>
-                        <div aria-hidden="true" className="msg-loading-shape self-start w-[62%] h-[52px] rounded-[16px_16px_16px_6px] bg-[#eceef2]" />
-                        <div aria-hidden="true" className="msg-loading-shape self-end w-[48%] h-[38px] rounded-[16px_16px_6px_16px] bg-[#e4e7ec]" />
                       </div>
                       </>
                     );

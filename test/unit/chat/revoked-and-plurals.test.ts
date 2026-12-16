@@ -44,13 +44,13 @@ describe('a message deleted for everyone', () => {
     expect(v2).toMatch(/if \(isTombstone\(m\)\) continue;/);
     expect(v2).toMatch(/content === REVOKED_MARK\) return 'This message was deleted'/);
   });
-  it('design 092: the first load shows one quiet line and two still bubble shapes, no spinner', () => {
+  it('the first load shows one quiet line, no spinner and no placeholder bubbles (16/12/2026)', () => {
     const start = v2.indexOf('data-testid="messages-loading"');
     expect(start).toBeGreaterThan(0);
     const block = v2.slice(start, v2.indexOf('</div>\n                      </>', start));
     expect(block).toMatch(/tr\("Loading messages"\)/);
     expect(block).not.toMatch(/animate-/);
-    expect((block.match(/aria-hidden="true"/g) ?? []).length).toBe(2);
+    expect(block).not.toMatch(/aria-hidden="true"/);
   });
   it('the list draws the line without a bubble or a menu', () => {
     expect(list).toMatch(/isTombstone\(msg\) \? \(\s*<RevokedLine/);
