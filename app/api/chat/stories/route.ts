@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { refuseIfSuspended } from '@/lib/moderation/gates';
 import { prisma, prismaRead } from '@/lib/prisma';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import crypto from 'crypto';
@@ -186,6 +187,9 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const caller = await resolveVerifiedCaller(req);
   if (!caller) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  // A suspended person posts no stories: they are the one server-held thing other people see from them.
+  const suspended = await refuseIfSuspended(caller);
+  if (suspended) return suspended;
 
   let body: any;
   try { body = await req.json(); } catch { return NextResponse.json({ error: 'Invalid body' }, { status: 400 }); }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { refuseIfCommunityLocked } from '@/lib/moderation/gates';
 import { legacyPostsClosed } from '@/lib/communities/legacy';
 import { prisma } from '@/lib/prisma';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
@@ -76,6 +77,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     if (!caller) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { id: communityId } = await params;
+    // Adding people or changing roles waits while Ledger Chat froze or removed the community.
+    const locked = await refuseIfCommunityLocked(communityId);
+    if (locked) return locked;
     const actor = await roleIn(communityId, caller);
     if (actor !== 'OWNER' && actor !== 'ADMIN')
       return NextResponse.json({ error: 'Only the owner and admins can add members.' }, { status: 403 });
@@ -126,6 +130,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (!caller) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { id: communityId } = await params;
+    // Adding people or changing roles waits while Ledger Chat froze or removed the community.
+    const locked = await refuseIfCommunityLocked(communityId);
+    if (locked) return locked;
     const actor = await roleIn(communityId, caller);
     if (actor !== 'OWNER' && actor !== 'ADMIN')
       return NextResponse.json({ error: 'Only the owner and admins can change roles.' }, { status: 403 });

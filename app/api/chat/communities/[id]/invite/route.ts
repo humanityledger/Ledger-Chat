@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { refuseIfCommunityLocked } from '@/lib/moderation/gates';
 import { prisma } from '@/lib/prisma';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import { generateCryptographicInvite } from '@/lib/crypto/CommunityInviteEngine';
@@ -16,6 +17,9 @@ export async function POST(
     }
 
     const { id: communityId } = await params;
+    // No new invites while Ledger Chat froze or removed the community.
+    const locked = await refuseIfCommunityLocked(communityId);
+    if (locked) return locked;
     const community = await (prisma as any).community.findUnique({
       where: { id: communityId },
       include: {

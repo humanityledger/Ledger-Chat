@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { refuseIfSuspended, refuseIfCommunityLocked } from '@/lib/moderation/gates';
 import { isPersistableXmtpGroupId } from '@/lib/xmtp/groupId';
 import { prisma } from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
@@ -31,7 +32,8 @@ export async function GET(req: NextRequest) {
     try {
       if (isDiscover) {
         const publicCommunities = await (prisma as any).community.findMany({
-          where: { isPrivate: false },
+          // Hidden or removed by Ledger Chat (lib/moderation/policy.ts inDiscover): not in Discover.
+          where: { isPrivate: false, moderationStatus: 'ACTIVE' },
           include: {
             _count: { select: { members: true, channels: true } },
             channels: { orderBy: { position: 'asc' } },
@@ -126,6 +128,9 @@ export async function POST(req: NextRequest) {
     const auth = await requireWallet(req);
     if (auth.errorResponse) return auth.errorResponse;
     const caller = auth.walletAddress;
+    // A suspended person creates no communities (docs/plan/PROMPT_MODERACION_Y_SOPORTE.md).
+    const suspended = await refuseIfSuspended(caller);
+    if (suspended) return suspended;
 
     const body = await req.json().catch(() => ({}));
     const name = clean(body?.name, MAX_NAME);
@@ -242,6 +247,9 @@ export async function PATCH(req: NextRequest) {
 
     const body = await req.json();
     const { communityId, action, isPrivate } = body;
+    // Frozen or removed by Ledger Chat: nothing changes until the operator lifts it.
+    const locked = typeof communityId === 'string' ? await refuseIfCommunityLocked(communityId) : null;
+    if (locked) return locked;
     if (!communityId || typeof communityId !== 'string') {
       return NextResponse.json({ error: 'Invalid communityId' }, { status: 400 });
     }
@@ -496,7 +504,14 @@ export async function DELETE(req: NextRequest) {
     if (String(community.ownerAddress || '').toLowerCase() !== caller.toLowerCase()) {
       return NextResponse.json({ error: 'Only the owner can delete this community' }, { status: 403 });
     }
-    await (prisma as any).community.delete({ where: { id } });
+    // Frozen or removed by Ledger Chat: kept as evidence until the operator decides.
+    const locked = await refuseIfCommunityLocked(id);
+    if (locked) return locked;
+    // Posts have no foreign key to their community: delete them first, or they stay orphaned.
+    await (prisma as any).$transaction([
+      (prisma as any).communityPost.deleteMany({ where: { communityId: id } }),
+      (prisma as any).community.delete({ where: { id } }),
+    ]);
     return NextResponse.json({ ok: true });
   } catch (error: any) {
     console.error('[chat/communities DELETE]', error);
