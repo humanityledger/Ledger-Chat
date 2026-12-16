@@ -56,16 +56,16 @@ screen('LlamadaGrupo.dc.html', 'Llamada de grupo', header('Estudio Arce', '4 per
     <p class="t3" style="text-align: center">Habla Pablo</p>
     <div style="flex: 1"></div>''', f'<div class="bar" style="display: flex; justify-content: space-between; padding-top: 16px; padding-bottom: 28px">{cbtn("mic", "Silenciar micrófono")}{cbtn("camoff", "Activar cámara")}{cbtn("users", "Añadir personas")}{cbtn("spk", "Altavoz")}{cbtn("hang", "Colgar", "#b42318", "#ffffff")}</div>')
 
-# 41 Llamada que no conecta
+# 41 Llamada que no conecta (ola 53, 164: la llamada se contestó y no hubo camino de red; el código sabe si se ofreció nuestro relay, no su nombre ni los segundos)
 screen('LlamadaFallida.dc.html', 'Llamada que no conecta', '', f'''
     <div style="display: flex; flex-direction: column; align-items: center; padding-top: 48px">
       {av('SR', 88)}
       <h1 style="margin: 16px 0 0; font-size: 24px; line-height: 30px; font-weight: 600">No se pudo conectar</h1>
-      <p class="t2" style="margin-top: 6px; font-size: 15px; line-height: 22px; text-align: center">Sara Ruiz no ha recibido la llamada.<br>No se ha grabado nada.</p>
+      <p class="t2" style="margin-top: 6px; font-size: 15px; line-height: 22px; text-align: center">La llamada con Sara Ruiz se contestó, pero vuestros dispositivos no consiguieron conectarse.<br>Ledger Chat no graba las llamadas.</p>
     </div>
     {sec('Qué ha pasado')}
-    {card(row('offline', 'Tu red bloquea las llamadas', 'Pasa en algunas wifis de empresa o de hotel', right='', href=None) + row('server', 'El relay tampoco respondió', 'Ledger Relay Europa · 12 s sin respuesta', right='', href=None))}
-    {note('alert', 'Prueba con datos móviles o elige otro relay en Ajustes › Relay.')}''', bar('Volver a llamar', secondary='Escribir'), bg='#ffffff')
+    {card(row('offline', 'No hubo camino de red entre los dos dispositivos', 'Pasa en algunas wifis de empresa o de hotel y en algunas redes móviles.', right='', href=None) + row('server', 'El relay tampoco consiguió unirlos', 'Esta llamada tuvo un relay disponible y no pudo unir los dos dispositivos.', right='', href=None))}
+    {note('alert', 'Vuelve a intentarlo, o que uno de los dos cambie a wifi o a datos móviles.')}''', bar('Llamar otra vez', secondary='Escribir'), bg='#ffffff')
 
 # 42 Ajustes de llamadas
 screen('LlamadasAjustes.dc.html', 'Ajustes de llamadas', header('Llamadas'), f'''

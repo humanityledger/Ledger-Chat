@@ -6942,5 +6942,16 @@
  "Reason (the people affected read it)": "原因（受影响的人会看到）",
  "Review mode": "审核模式",
  "Call with {name}": "与 {name} 通话",
- "Back to the call": "返回通话"
+ "Back to the call": "返回通话",
+ "Couldn't connect": "无法接通",
+ "The call with {name} was answered, but your devices couldn't reach each other.": "与 {name} 的通话已接听，但你们的设备无法互相连接。",
+ "Ledger Chat does not record calls.": "Ledger Chat 不会录制通话。",
+ "Try again, or switch one of you to Wi-Fi or mobile data.": "请重试，或让其中一方切换到 Wi-Fi 或移动数据。",
+ "No network path between the two devices": "两台设备之间没有可用的网络路径",
+ "This happens on some office or hotel Wi-Fi and on some mobile networks.": "在一些公司或酒店的 Wi-Fi 以及部分移动网络中会出现这种情况。",
+ "The relay didn't get through either": "中继也未能接通",
+ "A relay was offered for this call and could not join the two devices.": "本次通话提供了中继，但它未能连接两台设备。",
+ "No relay was available": "没有可用的中继",
+ "Without a relay, calls between some networks cannot connect.": "没有中继时，某些网络之间的通话无法接通。",
+ "Write a message": "发消息"
 }

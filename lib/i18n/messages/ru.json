@@ -6942,5 +6942,16 @@
  "Reason (the people affected read it)": "Причина (её прочитают затронутые люди)",
  "Review mode": "Режим проверки",
  "Call with {name}": "Звонок с {name}",
- "Back to the call": "Вернуться"
+ "Back to the call": "Вернуться",
+ "Couldn't connect": "Не удалось соединиться",
+ "The call with {name} was answered, but your devices couldn't reach each other.": "Звонок с {name} был принят, но ваши устройства не смогли связаться друг с другом.",
+ "Ledger Chat does not record calls.": "Ledger Chat не записывает звонки.",
+ "Try again, or switch one of you to Wi-Fi or mobile data.": "Попробуйте снова или пусть один из вас переключится на Wi-Fi или мобильный интернет.",
+ "No network path between the two devices": "Нет сетевого пути между двумя устройствами",
+ "This happens on some office or hotel Wi-Fi and on some mobile networks.": "Так бывает в некоторых офисных и гостиничных сетях Wi-Fi и у некоторых мобильных операторов.",
+ "The relay didn't get through either": "Ретранслятор тоже не помог",
+ "A relay was offered for this call and could not join the two devices.": "Для этого звонка был доступен ретранслятор, но он не смог соединить два устройства.",
+ "No relay was available": "Ретранслятор был недоступен",
+ "Without a relay, calls between some networks cannot connect.": "Без ретранслятора звонки между некоторыми сетями не могут соединиться.",
+ "Write a message": "Написать"
 }

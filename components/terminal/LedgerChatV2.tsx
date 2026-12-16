@@ -430,6 +430,8 @@ import { playReceiveSound } from '../../lib/utils/sounds';
 import { MessageBubble } from '../chat/MessageBubble';
 import { PinPrompt } from '@/components/chat/pin/PinPrompt';
 import { IncomingCallScreen, OutgoingCallScreen, AudioCallStage, CallClock } from '@/components/chat/call/CallScreens';
+import { CallFailedSheet } from '@/components/chat/call/CallFailedSheet';
+import { callFailureFrom, type CallFailure } from '@/lib/calls/connect-failure';
 import { CallDock, CallMoreSheet, ScreenShareBar, SelfView, SelfViewOff, SignalOrb, StageTag, framedStageClass, FloatingReactions, AnimatePresence as CallPresence, useAutoHide, orbClass, chromeClass, hiddenTopClass, type Corner, type FloatingReaction, type MoreRow } from '@/components/chat/call/CallChrome';
 import { CALL_REACTION_GAP_MS, callReactionSignal, parseCallReaction } from '@/lib/calls/reactions';
 import { callConstraints, callVideo, CALL_AUDIO, tuneOpusSdp, tuneSenders, loadIceConfig, pickPeerServer } from '@/lib/calls/media';
@@ -1603,6 +1605,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const pushCallReactionRef = useRef(pushCallReaction); pushCallReactionRef.current = pushCallReaction;
   const [voiceIsolation, setVoiceIsolation] = useState(true);
   const [dataSaver, setDataSaver] = useState(false);
+  // Design 164: an answered call that never found a network path closes on this sheet.
+  const [callFailure, setCallFailure] = useState<CallFailure | null>(null);
+  // A new call (placed or ringing) takes the place of the last one's failure sheet.
+  useEffect(() => { if (callState === 'calling' || callState === 'ringing') setCallFailure(null); }, [callState]);
   const [showE2EE, setShowE2EE] = useState(false);
 
   // ── Back stack (phones and narrow screens): swipe-back / Android Back close one layer at a time ──
@@ -3491,7 +3497,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   connectFailedRef.current = () => {
     if (callStateRef.current !== 'connecting') return;
     console.warn('[Call] No network path to the other device (ICE).', ownTurnRef.current ? 'TURN relay was offered.' : 'No TURN relay configured.');
-    toast.error(tr("The call couldn't connect through this network. Try again, or switch one side to Wi-Fi or mobile data."), { duration: 7000 });
+    // Design 164: the call closes on a sheet that says what happened, with «Call again» and «Write».
+    // Read before performEndCall, which clears the peer. Without a peer to call back, the old notice.
+    const failure = callFailureFrom({ peer: callPeerAddrRef.current, kind: callTypeRef.current, relayOffered: ownTurnRef.current });
+    if (failure) setCallFailure(failure);
+    else toast.error(tr("The call couldn't connect through this network. Try again, or switch one side to Wi-Fi or mobile data."), { duration: 7000 });
     sendDirectHangupRef.current(); executeSendRef.current?.('__CALL_HANGUP__', { to: callPeerAddrRef.current || undefined }).catch(() => {});
     performEndCallRef.current();
   };
@@ -10107,6 +10117,20 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           />
         )}
 
+
+      {/* ── Call that doesn't connect (design 164) ─────────────────────────────── */}
+      <CallFailedSheet
+        failure={callFailure}
+        peerName={callFailure ? getDisplayName(callFailure.peer) : undefined}
+        onClose={() => setCallFailure(null)}
+        onCallAgain={(f) => { void startCall(f.kind, f.peer); }}
+        // «Write» opens that person's chat with the composer ready, as the incoming call's «Message» does.
+        onWrite={(f) => {
+          if (f.peer.toLowerCase() !== activePeerRef.current?.toLowerCase()) setActivePeer(f.peer);
+          setSidebarTab('chats'); setShowList(false);
+          setTimeout(() => (inputRef.current as any)?.focus?.(), 250);
+        }}
+      />
 
       {/* ── Incoming Call Screen (state: ringing) ──────────────────────────────── */}
       {callState === 'ringing' && surfaceVisible && callPresentation === 'stage' && isMounted && typeof document !== 'undefined'

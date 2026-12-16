@@ -6942,5 +6942,16 @@
  "Reason (the people affected read it)": "Grund (die Betroffenen lesen ihn)",
  "Review mode": "Prüfmodus",
  "Call with {name}": "Anruf mit {name}",
- "Back to the call": "Zurück"
+ "Back to the call": "Zurück",
+ "Couldn't connect": "Keine Verbindung möglich",
+ "The call with {name} was answered, but your devices couldn't reach each other.": "Der Anruf mit {name} wurde angenommen, aber eure Geräte konnten sich nicht erreichen.",
+ "Ledger Chat does not record calls.": "Ledger Chat zeichnet keine Anrufe auf.",
+ "Try again, or switch one of you to Wi-Fi or mobile data.": "Versuche es erneut, oder einer von euch wechselt zu WLAN oder mobilen Daten.",
+ "No network path between the two devices": "Kein Netzwerkweg zwischen den beiden Geräten",
+ "This happens on some office or hotel Wi-Fi and on some mobile networks.": "Das passiert in manchen Firmen- oder Hotel-WLANs und in manchen Mobilfunknetzen.",
+ "The relay didn't get through either": "Auch das Relay kam nicht durch",
+ "A relay was offered for this call and could not join the two devices.": "Für diesen Anruf stand ein Relay bereit, das die beiden Geräte nicht verbinden konnte.",
+ "No relay was available": "Kein Relay verfügbar",
+ "Without a relay, calls between some networks cannot connect.": "Ohne Relay können Anrufe zwischen manchen Netzen keine Verbindung aufbauen.",
+ "Write a message": "Schreiben"
 }

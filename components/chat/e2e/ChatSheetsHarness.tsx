@@ -19,6 +19,7 @@ import { ForwardSheet } from '@/components/chat/ForwardSheet';
 import { AudioCallStage, CallAvatar, IncomingCallScreen, OutgoingCallScreen } from '@/components/chat/call/CallScreens';
 import { CallDock, ScreenShareBar, SelfView, SelfViewOff, StageTag, framedStageClass } from '@/components/chat/call/CallChrome';
 import { CallSummarySheet } from '@/components/chat/call/CallSummarySheet';
+import { CallFailedSheet } from '@/components/chat/call/CallFailedSheet';
 import { ScheduleMeetingSheet } from '@/components/chat/ScheduleMeetingSheet';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { HistoryBackupSheet } from '@/components/chat/settings/HistoryBackupSheet';
@@ -35,7 +36,7 @@ import { toDisplayName } from '@/lib/activities/values';
 import { FIXTURE_CHATS } from './chatFixtures';
 import { FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
 
-export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'article', 'article-editor', 'story', 'meeting', 'call-ended', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
+export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'article', 'article-editor', 'story', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
 export type HarnessSheet = (typeof HARNESS_SHEETS)[number];
 
 export function isHarnessSheet(v: string | null): v is HarnessSheet {
@@ -135,6 +136,17 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
           summary={{ kind: 'audio', callerIsMe: true, startedAtMs: Date.now() - 900_000, endedAtMs: Date.now() - 900_000 + 768_000, durationSec: 768 }}
           onClose={noop}
           onCallAgain={noop}
+        />
+      );
+    // Wave 53 (164): an answered call that never found a network path; our relay was offered.
+    case 'call-failed':
+      return (
+        <CallFailedSheet
+          failure={{ peer: FIXTURE_PEER.peerAddress, kind: 'audio', relayOffered: true, at: Date.now() }}
+          peerName={FIXTURE_PEER.displayLabel}
+          onClose={noop}
+          onCallAgain={noop}
+          onWrite={noop}
         />
       );
     case 'call-sharing':
