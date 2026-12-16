@@ -15,6 +15,8 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 16-dic, ola 45 (entrar en una comunidad y encuestas):** integradas 122 y 140. 125 pasa de «Solo diseño» a «Falta una parte»: el escritorio del tablero necesita la lista de canales con su último mensaje y una columna que no existen. 149 filas en «Integrado» según `scripts/design/map-status.py`.
+
 **Actualización 16-dic, ola 44 (dentro de un canal):** integradas 124, 127 y 145. 149 filas en «Integrado» según `scripts/design/map-status.py`.
 
 **Actualización 16-dic, ola 43 (gestionar una comunidad, ola 43 del plan):** integradas 120, 121, 128 y 143. 143 queda de solo lectura: los roles son fijos y sus interruptores serían una función nueva. Recuento: 146 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` 9981867.

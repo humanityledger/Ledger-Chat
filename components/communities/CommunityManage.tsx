@@ -44,6 +44,8 @@ import {
 import { resolveInboxIdToAddress } from '@/lib/xmtp/client';
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
+import { useVerifiedName } from '@/lib/personhood/verified-names';
+import { UserAvatar } from '@/components/chat/UserAvatar';
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 import { LdIcon, LdNote, LdSection, LdSegmented } from '@/components/ledger-ds';
 import { ROLE_ABILITIES, ROLE_LABEL, roleMay, staffCount, type CommunityRole } from '@/lib/communities/roles';
@@ -785,14 +787,21 @@ function Members({ base, f, headers, me, nameFor, rank, owner, mls, perms, onCha
         <section className={`${card} px-4 py-4 flex flex-col gap-3`} aria-label={t('Requests to join')}>
           <h2 className="text-[19px] font-semibold" style={{ color: INK }}>{t('Requests to join')} · {requests.length}</h2>
           <p className="text-[16px] leading-snug" style={{ color: INK_SOFT }}>{t('These people opened your invite link. They see nothing until you approve them.')}</p>
+          {/* Design 122's closing line, corrected to what each kind of community does on approval. */}
+          <p className="text-[16px] leading-snug" style={{ color: INK_SOFT }}>{t(mls
+            ? 'When you approve someone, they join and get the earlier posts from members’ devices, encrypted for them.'
+            : 'When you approve someone, they join and can read the earlier posts.')}</p>
           <ul className="divide-y divide-black/[0.06]">
             {requests.map((r) => {
               const a = String(r.walletAddress || '').toLowerCase();
               return (
                 <li key={a} className="py-3 flex flex-col sm:flex-row sm:items-center gap-2">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[18px] font-semibold flex items-center gap-1.5 min-w-0" style={{ color: INK }}><span className="truncate">{nameOf(a, r)}</span><GoldTickFor address={a} size={17} /></p>
-                    <p className="text-[16px] tabular-nums" style={{ color: INK_SOFT }}>{short(a)}</p>
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <UserAvatar address={a} size={40} />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[18px] font-semibold flex items-center gap-1.5 min-w-0" style={{ color: INK }}><span className="truncate">{nameOf(a, r)}</span><GoldTickFor address={a} size={17} /></p>
+                      <RequestFacts address={a} at={r.at} />
+                    </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <button type="button" disabled={busy === a} className={primary} onClick={() => call('POST', { walletAddress: a }, a, 'The request was not approved. Try again.', 'Approved. They are a member now.')}>{t('Approve')}</button>
@@ -906,6 +915,21 @@ function Members({ base, f, headers, me, nameFor, rank, owner, mls, perms, onCha
         </form>
       )}
     </>
+  );
+}
+
+/** Design 122: under a request, verified or not (in words) and when they asked. */
+function RequestFacts({ address, at }: { address: string; at?: string | number }) {
+  const t = useT();
+  const { verified } = useVerifiedName(address);
+  const d = at ? new Date(at) : null;
+  const when = d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString([], { day: 'numeric', month: 'short' }) : '';
+  return (
+    <p className="text-[16px] leading-snug" style={{ color: INK_SOFT }}>
+      {verified ? t('Verified person') : t('Not verified')}
+      {when ? ` · ${t('asked on {date}', { date: when })}` : ''}
+      <span className="tabular-nums"> · {short(address)}</span>
+    </p>
   );
 }
 

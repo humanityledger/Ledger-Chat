@@ -6,6 +6,7 @@
 
 **15 de diciembre de 2026, ola 38 (medios y notas, ola 39 del plan):** integradas 067 (visor de fotos) y 075 (notas privadas): 112 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`. 086 (cámara) pasa a función nueva: la cámara es la del sistema; ficha `docs/plan/fichas/086-camara-en-la-app.md`. Corregidos de paso dos textos que el código no respaldaba: notas privadas decía «nunca se envían a ningún sitio» (llegan cifradas a tus otros dispositivos) y vaciar las notas decía «en este dispositivo» (se vacían en todos los tuyos).
 
+**16 de diciembre de 2026, ola 45 (entrar en una comunidad y encuestas):** integradas 122 (solicitudes de entrada) y 140 (encuesta en un canal, que no es anónima); 125 pasa a «Falta una parte». 149 filas en «Integrado» según `scripts/design/map-status.py`.
 **16 de diciembre de 2026, ola 44 (dentro de un canal):** integradas 124 (el canal como título y el cuadro «Mensaje en #canal»), 127 (publicaciones, con la hora en el idioma de la persona) y 145 (la barra de fijados con el título propio). De paso: la expresión de menciones de `lib/communities/daily.ts` ya no usa lookbehind. 149 filas en «Integrado» según `scripts/design/map-status.py`.
 **16 de diciembre de 2026, decisiones del bloque D (delegadas por Stefan):** retiradas 003, 016, 017, 018, 005, 006, 058, 104, 105, 113 y 159; 229 fuera de la web; 138, 181 y 207 pasan a solo diseño; 021 espera la firma del abogado. Detalle en `docs/plan/DECISIONES_2026-12-16.md`. 139 filas en «Integrado» según `scripts/design/map-status.py`.
 

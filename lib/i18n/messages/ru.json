@@ -6731,5 +6731,9 @@
  "Member profile": "Профиль участника",
  "Send a private message": "Написать в личные сообщения",
  "Yesterday, {time}": "Вчера, {time}",
- "Message in {channel}": "Сообщение в {channel}"
+ "Message in {channel}": "Сообщение в {channel}",
+ "When you approve someone, they join and get the earlier posts from members’ devices, encrypted for them.": "Когда вы одобряете человека, он вступает и получает прежние публикации с устройств участников, зашифрованные для него.",
+ "When you approve someone, they join and can read the earlier posts.": "Когда вы одобряете человека, он вступает и может читать прежние публикации.",
+ "asked on {date}": "запрос от {date}",
+ "Not anonymous: members see who voted for what.": "Не анонимно: участники видят, кто за что проголосовал."
 }

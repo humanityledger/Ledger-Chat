@@ -109,7 +109,7 @@ export function PollCard({ pollId, question, options, hideResults, author, messa
           return (
             <button key={k} type="button" role="radio" aria-checked={chosen} disabled={!onVote || closed} onClick={() => void vote(k)}
               className={`relative w-full min-h-[46px] rounded-xl mb-1.5 overflow-hidden text-left border ${chosen ? 'border-[#15171c]' : 'border-transparent'} bg-[#f2f3f5] disabled:cursor-default`}>
-              {(shown !== undefined || closed) && !hidden && <span className="absolute inset-y-0 left-0 bg-[#dfe7ff] transition-[width] duration-300" style={{ width: `${pct}%` }} aria-hidden="true" />}
+              {(shown !== undefined || closed) && !hidden && <span className="absolute inset-y-0 left-0 bg-[#dde1e7] transition-[width] duration-300" style={{ width: `${pct}%` }} aria-hidden="true" />}
               <span className="relative flex items-center gap-2 px-3 py-2 text-[15.5px]" style={{ color: INK }}>
                 {chosen && <Check size={16} strokeWidth={2.6} aria-hidden="true" />}
                 <span className="flex-1 min-w-0 break-words">{o}</span>
@@ -123,6 +123,8 @@ export function PollCard({ pollId, question, options, hideResults, author, messa
         {hidden ? t('Results are shown when the poll closes') : total === 1 ? t('1 vote') : t('{count} votes', { count: total })}
         {closed ? ` · ${t('Closed')}` : shown === undefined && onVote ? ` · ${t('Tap an option to vote')}` : ''}
       </p>
+      {/* Design 140 says "anonymous vote"; it is not: each vote is a post the members can read. */}
+      <p className="text-[13px] text-[#5b6270]">{t('Not anonymous: members see who voted for what.')}</p>
       {isAuthor && !closed && onVote && (
         <button type="button" onClick={() => void onVote(encodePollClose(pollId))} className="mt-2 min-h-[40px] px-3 rounded-xl text-[13.5px] font-semibold text-[#15171c] border border-[#d5d9e0] hover:bg-[#f2f3f5]">{t('Close poll')}</button>
       )}
