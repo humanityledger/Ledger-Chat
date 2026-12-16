@@ -1258,6 +1258,8 @@ export default function ConnectPage() {
           busy={passkeyBusy}
           onRoot={(root, afterSession) => finishSignIn(root, afterSession)}
           onCancel={() => setLinkInvite(null)}
+          // Design 029: a spent code opens the scanner again for a new one.
+          onScanAgain={() => { setLinkInvite(null); setLinkScanner(true); }}
         />
       ) : null}
 
