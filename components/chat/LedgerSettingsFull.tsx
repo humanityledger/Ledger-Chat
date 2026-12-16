@@ -1436,13 +1436,14 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
           ════════════════════════════════════════════════════════════════════ */}
           {activeTab === 'calls' && (
             <>
-
-
-              <Group title={tr("Privacy")} footer={tr("IP masking uses a TURN relay when one is configured on the server. If none is set, calls between different networks may not connect. Voice and video stay encrypted with DTLS-SRTP either way.")}>
+              {/* Design 165 (wave 42). "Network": the same switch as before (webrtc_ip_masking, on by
+                  default; LedgerChatV2 sets iceTransportPolicy 'relay'), named as the board names it.
+                  Not here, because the code has no such setting: who can call you, the relay's name. */}
+              <Group title={tr("Network")} footer={tr("IP masking uses a TURN relay when one is configured on the server. If none is set, calls between different networks may not connect. Voice and video stay encrypted with DTLS-SRTP either way.")}>
                 <Row
                   icon={<Shield size={18} />}
-                  label={tr("IP address masking")}
-                  sublabel={tr("Hides your real IP from callers")}
+                  label={tr("Always through the relay")}
+                  sublabel={tr("Hides your IP address from the other person; a little more delay")}
                   toggle={!!settings.webrtc_ip_masking}
                   onToggle={v => updateSetting('webrtc_ip_masking', v)}
                 />
@@ -1457,6 +1458,14 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   onToggle={v => updateSetting('haptics_intensity', v ? 2 : 0)}
                 />
               </Group>
+
+              {/* The board's "This device" rows (microphone, sound) live in the call itself: More › Call
+                  settings in LedgerChatV2 (noise suppression; data saver in a video call; where you hear
+                  the call only where the browser can choose it, setSinkId). Said, not duplicated. */}
+              <p className="ld-note" data-testid="calls-in-call-note">
+                <Info size={16} strokeWidth={2} aria-hidden="true" style={{ flex: 'none', marginTop: 1 }} />
+                <span>{tr("During a call, More › Call settings has noise suppression, data saver for video and, where the browser allows it, where you hear the call.")}</span>
+              </p>
             </>
           )}
 
