@@ -38,6 +38,7 @@ import { getXMTPClient, peerRegistration, sendMessage, getMessages, destroyXMTPC
 import { classifyStreamConversation, isGroupConversation, isXmtpConversationId, loadCachedCommunityGroupIds, saveCachedCommunityGroupIds } from '@/lib/xmtp/group-routing';
 import { hasSyncGroupName } from '@/lib/sync/xmtpSyncChannel';
 import { expiredMutes, muteEnd, type MuteChoice } from '@/lib/chat/mute';
+import { undoToastOptions } from '@/lib/chat/swipe-undo';
 import { lastSeenText } from '@/lib/chat/presence';
 import { MuteSheet } from '@/components/chat/MuteSheet';
 import { PermissionSheet, type PermissionAsk } from '@/components/chat/PermissionSheet';
@@ -1391,13 +1392,18 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     return () => window.removeEventListener(DEVICE_SYNC_EVENT, onSync);
   }, [address, refreshPinMute]);
 
+  const applyPin = useCallback((key: string, on: boolean) => {
+    setPinnedPeers(prev => { const next = new Set(prev); if (on) next.add(key); else next.delete(key); return next; });
+    if (address) setSynced(address, { [`pinned:${key}`]: on ? true : null });
+  }, [address]);
+  // Design 043: pin, mute and archive can be taken back for 4 seconds from the notice that confirms
+  // them (lib/chat/swipe-undo.ts). Undo writes the flag back; it never toggles whatever is there then.
   const togglePin = useCallback((peer: string) => {
     const key = peer.toLowerCase();
     const on = !pinnedPeers.has(key);
-    setPinnedPeers(prev => { const next = new Set(prev); if (on) next.add(key); else next.delete(key); return next; });
-    if (address) setSynced(address, { [`pinned:${key}`]: on ? true : null });
-    toast.success(on ? tr("Pinned") : tr("Unpinned"));
-  }, [address, pinnedPeers]);
+    applyPin(key, on);
+    toast.success(on ? tr("Pinned") : tr("Unpinned"), undoToastOptions(tr("Undo"), () => applyPin(key, !on)));
+  }, [pinnedPeers, applyPin]);
 
   // Blocks a peer on this account (synced block list), closes their chat and says so.
   const blockPeer = (peer: string) => {
@@ -1442,18 +1448,23 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const toggleMute = useCallback((peer: string) => {
     const key = peer.toLowerCase();
     if (mutedPeers.has(key)) {
+      // Undo brings the mute back with the end it had (read where applyMute writes it).
+      let raw: unknown;
+      if (address && getDeviceStore(address)) raw = getSynced(address, `muteuntil:${key}`);
+      else { try { const v = localStorage.getItem(`ledger_muteuntil_${key}`); raw = v ? Number(v) : undefined; } catch { raw = undefined; } }
+      const until = typeof raw === 'number' && Number.isFinite(raw) && raw > 0 ? raw : null;
       applyMute(key, false);
-      toast.success(tr("Unmuted"));
+      toast.success(tr("Unmuted"), undoToastOptions(tr("Undo"), () => applyMute(key, true, until)));
     } else {
       setMuteSheetPeer(key);
     }
-  }, [mutedPeers, applyMute]);
+  }, [address, mutedPeers, applyMute]);
   const muteFor = useCallback((choice: MuteChoice) => {
     const key = muteSheetPeer;
     setMuteSheetPeer(null);
     if (!key) return;
     applyMute(key, true, muteEnd(choice));
-    toast.success(tr("Muted"));
+    toast.success(tr("Muted"), undoToastOptions(tr("Undo"), () => applyMute(key, false)));
   }, [muteSheetPeer, applyMute]);
   // A mute with an end is lifted when the end passes: checked now and once a minute.
   useEffect(() => {
@@ -2083,27 +2094,28 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   };
 
   // Phase 4: Archive/Unarchive a conversation (persisted to localStorage)
-  const toggleArchive = (peer: string) => {
-    const key = peer.toLowerCase();
-    const isArchived = archivedPeers.has(key);
+  const applyArchive = (key: string, on: boolean) => {
     setArchivedPeers(prev => {
       const next = new Set(prev);
-      if (isArchived) {
-        next.delete(key);
-      } else {
-        next.add(key);
-      }
+      if (on) next.add(key); else next.delete(key);
       if (address) {
         setSynced(address, { [`archived:${key}`]: next.has(key) ? true : null }); // all devices
       }
       try { localStorage.setItem(`ledger_archived_${address}`, JSON.stringify([...next])); } catch {}
       return next;
     });
+  };
+  const toggleArchive = (peer: string) => {
+    const key = peer.toLowerCase();
+    const isArchived = archivedPeers.has(key);
+    applyArchive(key, !isArchived);
+    // Design 043: Undo for 4 seconds puts the chat back where it was.
+    const undo = undoToastOptions(tr("Undo"), () => applyArchive(key, isArchived));
     if (isArchived) {
-      toast.success(tr("Moved to your inbox"));
+      toast.success(tr("Moved to your inbox"), undo);
       setShowArchived(false);
     } else {
-      toast.success(tr("Archived"));
+      toast.success(tr("Archived"), undo);
     }
     setSidebarMenu(null);
   };
@@ -9024,7 +9036,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   onPin={() => togglePin(conv.peerAddress)}
                   onMute={() => toggleMute(conv.peerAddress)}
                   onMarkAsRead={() => markConversationAsRead(conv.peerAddress)}
-                  onDelete={() => deleteConversation(conv.peerAddress)}
+                  // Delete cannot be undone, so the swipe asks first, like the right-click menu (design 043).
+                  onDelete={() => setListConfirm({ kind: 'delete', peer: conv.peerAddress })}
                 >
                   {(() => {
                     const cut = clearedAtMs(conv.peerAddress, [effectiveAddress, address]);
