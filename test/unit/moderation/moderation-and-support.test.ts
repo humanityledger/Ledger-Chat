@@ -16,6 +16,7 @@ import {
 import { CATEGORY_LABELS, STATUS_LABELS, TICKET_STATUSES } from '@/lib/support/categories';
 import { hasTokenMark, hasUsdcMark } from '@/components/tokens/TokenLogo';
 import { PUBLIC_TIP_TOKENS } from '@/lib/payments/publicTipTokens';
+import { retiredPageTarget } from '@/lib/security/retiredRoutes';
 
 const read = (f: string) => readFileSync(f, 'utf8');
 const A = (c: string) => '0x' + c.repeat(40);
@@ -211,6 +212,11 @@ describe('tickets', () => {
     expect(list).toMatch(/const caller = await getVerifiedCaller\(req\)/);
     expect(list).not.toMatch(/body\??\.wallet/);
     expect(read('lib/support/store.ts')).toMatch(/if \(wallet\) where\.wallet = wallet\.toLowerCase\(\)/);
+  });
+  it('/support is served: the old redirect to /docs/contact is gone (it hid the page in production)', () => {
+    expect(retiredPageTarget('/support')).toBeNull();
+    expect(retiredPageTarget('/operator')).toBeNull();
+    expect(retiredPageTarget('/contact')).toBe('/docs/contact');
   });
   it('every category and status has a label; Settings links to Support', () => {
     for (const c of TICKET_CATEGORIES) expect(CATEGORY_LABELS[c]).toBeTruthy();
