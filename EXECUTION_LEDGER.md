@@ -12,6 +12,11 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 16-Dic-W45 (Claude, sesión única por petición de Stefan) | claude/wave-45-community-entry (sobre wave-44)
+  - Integrated: 122 (each request: avatar, verified or not in words, when they asked; what approving does, true for MLS and for server communities), 140 (the poll says it is not anonymous; results in grey).
+  - 125 reclassified to Falta una parte: the desktop board needs a channel list with last message and unread counts, a right column and community rules, none of which exist.
+  - Not from the boards: "invited by", communities in common, bulk accept/decline, a poll closing date, "anonymous vote" (false).
+  - Evidence: entry-boards-122-140 (new) and test/unit/communities, i18n, ledger-ds pass (292). Local production build with the harness: reader with a poll and members with a request at 390, light and dark. 6 new keys in es/de/ru/zh. 151 rows in Integrado per map-status.py.
 - [~] SESSION 16-Dic-W44 (Claude, petición directa de Stefan: «ola tras ola hasta las 300», sesión única) | claude/wave-44-channel
   - Integrated: 124 (with several channels, the open one is the title, "community · N members" under it, the box says "Message in #channel"; Manage is its icon on a phone), 127 (posts already richer; "Today"/"Yesterday" were English in every language, now through tr), 145 (the pinned bar shows the pinned post's own title).
   - Fixed on the way: lib/communities/daily.ts mention regex used lookbehind (prompt §10); same matches without it, with tests.

@@ -4,6 +4,7 @@
  * without the XMTP SDK.
  */
 import { HARNESS_ME } from './chatFixtures';
+import { encodePoll } from '@/lib/communities/media-index';
 
 export const HARNESS_COMMUNITY_VIEWS = ['create', 'create-channels', 'channels', 'request-sent', 'manage', 'members', 'member', 'reader'] as const;
 export type HarnessCommunityView = (typeof HARNESS_COMMUNITY_VIEWS)[number];
@@ -66,6 +67,8 @@ export const FIXTURE_POSTS = [
   { id: 'post-1', authorAddress: fixtureAddress(0xa1), authorName: 'Hugo Gil', title: null, content: 'El error venía del orden de las notas. Si las insertas antes de anularlas, falla la prueba.', createdAt: hoursAgo(30), pinnedAt: null },
   { id: 'post-2', authorAddress: HARNESS_ME, authorName: null, title: 'Encuentro de diciembre', content: 'Nos vemos el jueves a las 19:00. Charla corta sobre notas privadas y después, preguntas.', createdAt: hoursAgo(5), pinnedAt: hoursAgo(4) },
   { id: 'post-3', authorAddress: fixtureAddress(0xa2), authorName: 'Lena Novak', title: null, content: '¿Lo añades a la guía de errores frecuentes?', createdAt: hoursAgo(1), pinnedAt: null },
+  // Wave 45 (design 140): a poll, as the composer encodes it.
+  { id: 'post-4', authorAddress: fixtureAddress(0xa1), authorName: 'Hugo Gil', title: null, content: encodePoll('¿Qué día os viene mejor para enero?', ['Jueves 15', 'Martes 20', 'Sábado 24'], 'harnesspoll'), createdAt: hoursAgo(0.5), pinnedAt: null },
 ];
 
 /**

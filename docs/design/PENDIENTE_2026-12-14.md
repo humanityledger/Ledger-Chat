@@ -15,6 +15,8 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 16-dic, ola 45 (entrar en una comunidad y encuestas):** integradas 122 y 140. 125 pasa de «Solo diseño» a «Falta una parte»: el escritorio del tablero necesita la lista de canales con su último mensaje y una columna que no existen. 151 filas en «Integrado» según `scripts/design/map-status.py`.
+
 **Actualización 16-dic, ola 44 (dentro de un canal):** integradas 124, 127 y 145. 149 filas en «Integrado» según `scripts/design/map-status.py`.
 
 **Actualización 16-dic, ola 43 (gestionar una comunidad, ola 43 del plan):** integradas 120, 121, 128 y 143. 143 queda de solo lectura: los roles son fijos y sus interruptores serían una función nueva. Recuento: 146 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` 9981867.
@@ -242,10 +244,10 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 119 | Crear una comunidad | **Integrado** (ola 41) | `CreateCommunitySheet`, paso 1 de 2: nombre, descripción y quién puede unirse. Fuera: la imagen (la creación no la guarda) y «Con aprobación» al crear (es el ajuste `requireApproval` de Gestionar; la hoja lo dice). |
 | 120 | Ajustes de la comunidad | **Integrado** (ola 43) | `CommunityManage`: filas en grupos («Administración» aparte), tu rol bajo el nombre, personas con rol y solicitudes que esperan en Miembros, modo lento en Moderación. Fuera: la imagen, las denuncias abiertas (123), [TAMAÑO MÁXIMO] de archivos (no existe en el código) y caducidad y usos del enlace de la comunidad. |
 | 121 | Miembros y roles | **Integrado** (ola 43) | Gestionar › Miembros (`CommunityManage`): secciones «Administración» y «Miembros» con su número, búsqueda en el dispositivo y la nota sobre los chats privados. Fuera: silenciar 24 h y la paginación («Ver los N restantes»), que no existen. |
-| 122 | Solicitudes de entrada | Solo diseño | Solicitudes de entrada (`lib/communities/join-requests.ts`). Texto corregido: el miembro nuevo recibe las publicaciones anteriores (`mls-history-backfill.ts`). |
+| 122 | Solicitudes de entrada | **Integrado** (ola 45) | Verificada o no, cuándo lo pidió y qué pasa al aceptar. Fuera: quién invitó, comunidades en común y acciones en lote. |
 | 123 | Moderación | Falta una parte | Hay denuncia de mensajes (090); falta la cola de moderación de la comunidad. |
 | 124 | Mensajes de un canal | **Integrado** (ola 44) | Canal como título, comunidad y miembros debajo, cuadro «Mensaje en #canal». Fuera: hilos con recuento de respuestas. |
-| 125 | Comunidad en escritorio | Solo diseño | `LedgerCommunitiesTab` en escritorio. |
+| 125 | Comunidad en escritorio | Falta una parte | (Ola 45: revisado.) Para el escritorio del tablero faltan: la lista de canales con su último mensaje y no leídos (hoy son pestañas), la columna derecha con la administración y «Normas» (las comunidades no tienen normas en el modelo). Lo demás (canal abierto, cuadro, fijados) ya está desde la ola 44. |
 | 126 | Unirse con una invitación | Solo diseño | Invitaciones (`app/join/[code]`, `app/api/chat/communities/join`). |
 | 127 | Publicaciones de un canal | **Integrado** (ola 44) | Hora en el idioma de la persona. Fuera: comentarios y guardar. |
 | 128 | Perfil de un miembro | **Integrado** (ola 43) | `MemberSheet`: título con la comunidad, el rol como fila, «Enviar un mensaje privado» como acción principal con la nota de Solicitudes; Pagar, Añadir y Copiar se quedan. Fuera: @usuario, comunidades en común y silenciar 24 h. |
@@ -259,7 +261,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 137 | Modo lento activo | Solo diseño | Modo lento (`lib/communities/settings.ts`). |
 | 138 | Comunidad antigua en solo lectura | Solo diseño | Decidido (16-12): nada se borra; el tablero sin fecha de borrado. Comunidades antiguas en solo lectura: `lib/communities/legacy.ts`. |
 | 139 | Transferir la propiedad | Función nueva | No existe transferir la propiedad. |
-| 140 | Encuesta en un canal | Solo diseño | Encuestas (`PostBody`). |
+| 140 | Encuesta en un canal | **Integrado** (ola 45) | Dice que no es anónima; resultados en gris. Fuera: fecha de cierre. |
 | 141 | Moderación: denuncias resueltas | Función nueva | No hay historial de denuncias resueltas. |
 | 142 | Invitaciones a comunidades recibidas | Función nueva | No hay bandeja de invitaciones a comunidades recibidas. |
 | 143 | Permisos de un rol | **Integrado** (ola 43) | Solo lectura en Gestionar › Miembros: `ROLE_ABILITIES` en `lib/communities/roles.ts`, cada permiso atado a su comprobación del servidor. Fuera: permisos editables por rol y «Guardar» (los roles son fijos; sería función nueva). Corregido: borrar la comunidad era posible para un administrador en `DELETE /api/chat/communities/:id`. |

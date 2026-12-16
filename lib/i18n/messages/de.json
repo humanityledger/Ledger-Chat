@@ -6731,5 +6731,9 @@
  "Member profile": "Mitgliedsprofil",
  "Send a private message": "Private Nachricht senden",
  "Yesterday, {time}": "Gestern, {time}",
- "Message in {channel}": "Nachricht in {channel}"
+ "Message in {channel}": "Nachricht in {channel}",
+ "When you approve someone, they join and get the earlier posts from members’ devices, encrypted for them.": "Wenn du jemanden annimmst, tritt die Person bei und erhält die früheren Beiträge von den Geräten der Mitglieder, für sie verschlüsselt.",
+ "When you approve someone, they join and can read the earlier posts.": "Wenn du jemanden annimmst, tritt die Person bei und kann die früheren Beiträge lesen.",
+ "asked on {date}": "angefragt am {date}",
+ "Not anonymous: members see who voted for what.": "Nicht anonym: Mitglieder sehen, wer wofür gestimmt hat."
 }
