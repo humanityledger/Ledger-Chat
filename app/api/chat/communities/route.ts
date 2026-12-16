@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { creationLimit } from '@/lib/moderation/raid';
+import { creationCounts, decideFor, checkSurge } from '@/lib/moderation/raidStore';
+import { logAction } from '@/lib/moderation/store';
 import { refuseIfSuspended, refuseIfCommunityLocked } from '@/lib/moderation/gates';
 import { isPersistableXmtpGroupId } from '@/lib/xmtp/groupId';
 import { prisma } from '@/lib/prisma';
@@ -150,6 +153,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Waves of abusive public communities (lib/moderation/raid.ts): a daily limit per person, and a public
+    // community that gives reason for doubt (review switch, surge, new account, words) is created but
+    // waits for review, out of Discover. Private communities are never in Discover.
+    const wantsPublic = body?.isPrivate === false;
+    const limit = creationLimit(await creationCounts(caller), wantsPublic);
+    if (limit) return NextResponse.json(limit, { status: 429 });
+    const face = wantsPublic ? await decideFor(caller, { name, description }) : null;
+    const review = face?.status === 'PENDING_REVIEW'
+      ? { moderationStatus: 'PENDING_REVIEW', moderationReason: face.reasonText, moderatedAt: new Date() }
+      : {};
+
     // Re-creating a legacy community on MLS: only its owner or an admin, once. The old community
     // keeps its posts (read-only) and points to the new one; members choose whether to follow.
     const recreateOf = typeof body?.recreateOf === 'string' && body.recreateOf.length <= 64 ? body.recreateOf : null;
@@ -201,8 +215,13 @@ export async function POST(req: NextRequest) {
                   },
                 }),
             permissions: { create: {} },
+            ...review,
           },
         });
+        if (face?.status === 'PENDING_REVIEW') {
+          void logAction('system:auto', 'community_auto_review', 'community', community.id, face.reasons.join(', ')).catch(() => undefined);
+        }
+        if (wantsPublic) void checkSurge();
         if (recreateOf) {
           // Only set when still empty, so two taps cannot point the old community at two new ones.
           const linked = await (prisma as any).community
@@ -466,9 +485,18 @@ export async function PATCH(req: NextRequest) {
 
       if (action === 'UPDATE_PRIVACY') {
         const { isPrivate } = body;
+        // Going public puts its face in Discover: the same review as a new public community.
+        let review: Record<string, any> = {};
+        if (isPrivate === false) {
+          const current = await (prisma as any).community.findUnique({ where: { id: communityId }, select: { name: true, description: true, isPrivate: true, ownerAddress: true, moderationStatus: true } });
+          if (current?.isPrivate && current.moderationStatus === 'ACTIVE') {
+            const face = await decideFor(current.ownerAddress, { name: current.name, description: current.description });
+            if (face.status === 'PENDING_REVIEW') review = { moderationStatus: 'PENDING_REVIEW', moderationReason: face.reasonText, moderatedAt: new Date() };
+          }
+        }
         const updated = await (prisma as any).community.update({
           where: { id: communityId },
-          data: { isPrivate: Boolean(isPrivate) }
+          data: { isPrivate: Boolean(isPrivate), ...review }
         });
         return NextResponse.json({ ok: true, community: updated });
       }

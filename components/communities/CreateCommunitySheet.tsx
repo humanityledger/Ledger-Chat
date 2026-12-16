@@ -109,6 +109,9 @@ export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose
       if (welcome.trim()) await postToGroup(client, groupId, welcome.trim()).catch(() => {});
       invalidateCommunityMlsCache();
       setCreated({ id: d.community.id, joinCode: d.community.joinCode });
+      // A public community waiting for review (lib/moderation/raid.ts) works for its members already;
+      // it reaches Discover once Ledger Chat approves it. Say so, so the wait is not a surprise.
+      if (d.community.moderationStatus === 'PENDING_REVIEW') toast(t('Your community is ready. It will appear in Discover after Ledger Chat reviews it; people you invite can join now.'));
       onCreated?.(d.community.id, isPrivate);
       setStep('done');
     } catch (e) {
