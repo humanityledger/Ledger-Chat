@@ -72,14 +72,14 @@ page('D092.dc.html', 'Cargando mensajes antiguos', f'''<div class="scr">
   </div>
   {composer()}
 </div>'''); BUILT.append(92)
-D(94, 'chats', 'Nuevo artículo', FIELD('t', 'Título', 'Guía de errores frecuentes en Noir'),
+D(94, 'chats', 'Escribir un artículo', FIELD('t', 'Título', 'Guía de errores frecuentes en Noir'),
   '<div class="card pad" style="min-height: 360px"><p class="t3">Cuerpo</p><p class="t1" style="margin-top: 8px; font-weight: 400; line-height: 26px">Cuando insertas notas antes de nullificarlas, la prueba falla porque…</p></div>',
-  N('lock', 'El artículo se cifra igual que un mensaje y solo lo leen los miembros del chat o de la comunidad donde lo publiques.'),
-  '<div style="display: flex; gap: 8px; justify-content: flex-end"><button type="button" class="bs">Guardar borrador</button><button type="button" class="bp" style="width: auto; padding: 0 20px">Publicar en Noir y contratos</button></div>', width=760)
+  N('lock', 'El artículo se cifra de extremo a extremo, igual que un mensaje. Solo lo leen los miembros del chat o de la comunidad donde lo publiques.'),
+  '<div style="display: flex; gap: 8px; justify-content: flex-end"><button type="button" class="bs">Guardar borrador</button><button type="button" class="bp" style="width: auto; padding: 0 20px">Enviar</button></div>', width=760)
 D(95, 'com', 'Guía de errores frecuentes en Noir',
-  '<p class="t3">Hugo Gil · Builders Madrid › Noir y contratos · 8 min de lectura</p>',
+  '<p class="t3">8 min de lectura · 1650 palabras</p>',
   '<div style="font-size: 17px; line-height: 28px; color: #15171c; display: flex; flex-direction: column; gap: 16px"><p style="margin: 0">Cuando insertas notas antes de nullificarlas, el circuito comprueba un estado que todavía no existe y la prueba falla sin un mensaje claro.</p><p style="margin: 0">La solución es ordenar las operaciones: primero se nullifican las notas que se gastan y después se crean las nuevas.</p><p style="margin: 0">[CONTINÚA EL ARTÍCULO]</p></div>',
-  C(R('reply', 'Comentar en el tema', '6 comentarios'), R('send', 'Compartir en un chat')), width=720)
+  C(R('reply', 'Comentar en el tema', '[FUNCIÓN PROPUESTA]'), R('send', 'Compartir en un chat', '[FUNCIÓN PROPUESTA] Hoy se reenvía desde el mensaje')), width=720)
 CHAT(96, 'Sara Ruiz', 'Persona verificada', [day('Hoy'), bout('Mira esto: https://catastro.gob.es/consulta', '10:50'),
      N('shield', '[FUNCIÓN PROPUESTA] Sin vista previa. Hoy las vistas previas siempre se piden a través de nuestro servidor.')])
 OVER(97, 'chat', f'<div class="mFade" role="status" style="position: absolute; left: 16px; right: 16px; bottom: 32px; min-height: 48px; border-radius: 12px; background: #15171c; color: #ffffff; display: flex; align-items: center; gap: 10px; padding: 12px 16px; box-sizing: border-box; font-size: 14px">{svg(P["check"], "#ffffff", 16, "2.2")}<span class="mx">Enlace copiado. Solo lo abre quien ya está en este chat.</span></div>')

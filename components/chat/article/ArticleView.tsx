@@ -9,6 +9,7 @@ import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import { AlertTriangle, Check, ChevronRight, Info, Lightbulb, CircleCheck } from 'lucide-react';
 import { parseInline, type Article, type ArticleBlock, type InlineNode } from '@/lib/chat/article';
+import { useT } from '@/lib/i18n/client';
 
 export function renderTex(tex: string, display: boolean): { html: string; error: boolean } {
   try {
@@ -22,8 +23,10 @@ export function renderTex(tex: string, display: boolean): { html: string; error:
 }
 
 export function TeX({ tex, display = false }: { tex: string; display?: boolean }) {
+  const t = useT();
   const r = useMemo(() => renderTex(tex, display), [tex, display]);
-  if (r.error) return <code className="rounded-md bg-[#fef3f2] px-1.5 py-0.5 text-[0.9em] text-[#b42318]" title="Formula with an error">{tex}</code>;
+  // The hint was in English in every language; now it is translated and also read by screen readers.
+  if (r.error) return <code className="rounded-md bg-[#fef3f2] px-1.5 py-0.5 text-[0.9em] text-[#b42318]" title={t('Formula with an error')} aria-label={`${t('Formula with an error')}: ${tex}`}>{tex}</code>;
   // KaTeX output: built by KaTeX from the escaped formula, with trust off (no links, no classes).
   return <span className={display ? 'block overflow-x-auto overflow-y-hidden py-1' : ''} dangerouslySetInnerHTML={{ __html: r.html }} />;
 }
@@ -71,7 +74,7 @@ function Toggle({ summary, text }: { summary: string; text: string }) {
 export function Block({ b }: { b: ArticleBlock }) {
   switch (b.type) {
     case 'heading': {
-      const cls = b.level === 1 ? 'text-[26px] font-bold tracking-[-0.025em] mt-6' : b.level === 2 ? 'text-[21px] font-semibold tracking-[-0.02em] mt-5' : 'text-[17.5px] font-semibold mt-4';
+      const cls = b.level === 1 ? 'text-[26px] font-semibold tracking-[-0.025em] mt-6' : b.level === 2 ? 'text-[21px] font-semibold tracking-[-0.02em] mt-5' : 'text-[17.5px] font-semibold mt-4';
       const Tag = (`h${b.level + 1}`) as 'h2' | 'h3' | 'h4';
       return <Tag id={`a-${b.id}`} className={`${cls} leading-tight text-[#101828] scroll-mt-20`}><Inline text={b.text} /></Tag>;
     }
@@ -155,9 +158,10 @@ export function Block({ b }: { b: ArticleBlock }) {
   }
 }
 
-export function ArticleBody({ article }: { article: Article }) {
+/** `reading`: the full-screen reader (design 095), body at 17 px; the editor's preview keeps 16.5 px. */
+export function ArticleBody({ article, reading = false }: { article: Article; reading?: boolean }) {
   return (
-    <div className="space-y-4 text-[16.5px]">
+    <div className={`space-y-4 ${reading ? 'text-[17px]' : 'text-[16.5px]'}`}>
       {article.blocks.map((b) => <Block key={b.id} b={b} />)}
     </div>
   );
