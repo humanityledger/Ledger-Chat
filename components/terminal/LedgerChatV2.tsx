@@ -11596,13 +11596,15 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         currentThemeId={chatTheme.id}
         currentBubbleStyle={isBubbleStyleId(bubbleStyle) ? bubbleStyle : 'default'}
         currentWallpaper={activeWallpaper?.id ?? 'default'}
-        wallpaperScope={activePeer ? `Chat with ${getDisplayName(activePeer)}` : 'All chats'}
+        wallpaperScope={activePeer ? tr("Chat with {name}", { name: getDisplayName(activePeer) }) : tr("All chats")}
         onSelectTheme={(t: ChatTheme) => {
           updateBatch({ chat_theme: t.id });
         }}
         onSelectBubbleStyle={(id: string) => {
           if (isBubbleStyleId(id)) updateBatch({ bubble_style: id });
         }}
+        currentDensity={ledgerSettings?.ui_density}
+        onSelectDensity={(d) => updateBatch({ ui_density: d })}
         onSelectWallpaper={(w) => {
           if (activePeer) setConvWallpaper(activePeer, w.id);
           else updateBatch({ chat_background: w.id });

@@ -6946,5 +6946,10 @@
  "Edit contact": "编辑联系人",
  "Name you see": "你看到的名字",
  "Only you see this name. {name} is not told that you changed it. It is kept on this device and synced, encrypted, to your other devices.": "只有你能看到这个名字。{name} 不会知道你改了它。它保存在这台设备上，并加密同步到你的其他设备。",
- "{name} is verified, so Ledger Chat shows the name on their document. The name you save here is not shown.": "{name} 已验证，因此 Ledger Chat 显示其证件上的名字。你在这里保存的名字不会显示。"
+ "{name} is verified, so Ledger Chat shows the name on their document. The name you save here is not shown.": "{name} 已验证，因此 Ledger Chat 显示其证件上的名字。你在这里保存的名字不会显示。",
+ "Comfortable": "舒适",
+ "More messages in view": "一屏显示更多消息",
+ "Bubbles and density": "气泡与密度",
+ "Chat with {name}": "与 {name} 的聊天",
+ "All chats": "所有聊天"
 }

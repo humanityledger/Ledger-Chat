@@ -23,6 +23,8 @@ import { BUBBLE_STYLES, bubbleClasses } from "@/lib/chat/bubbleStyles";
 import { WALLPAPERS, WALLPAPER_GROUPS, canvasCss, resolveWallpaper, type Wallpaper } from "@/lib/chat/wallpapers";
 import { useT } from '@/lib/i18n/client';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';
+import { LdRadioGroup } from '@/components/ledger-ds';
+import { CHAT_DENSITIES, chatDensityOf, uiDensityFor, type UiDensity } from '@/lib/chat/density';
 
 export type AppearanceTab = "theme" | "wallpaper" | "bubbles";
 
@@ -38,6 +40,9 @@ export interface ThemePickerSheetProps {
   onSelectWallpaper?: (wallpaper: Wallpaper) => void;
   /** Says where a wallpaper applies, e.g. "All chats" or "Chat with Ana". */
   wallpaperScope?: string;
+  /** Design 228: the stored `ui_density`. With onSelectDensity, the Bubbles tab starts with Density. */
+  currentDensity?: string;
+  onSelectDensity?: (uiDensity: UiDensity) => void;
   onClose: () => void;
 }
 
@@ -228,6 +233,8 @@ export function ThemePickerSheet({
   onSelectBubbleStyle,
   onSelectWallpaper,
   wallpaperScope,
+  currentDensity,
+  onSelectDensity,
   onClose,
 }: ThemePickerSheetProps) {
   const tr = useT();
@@ -400,10 +407,27 @@ export function ThemePickerSheet({
                   )}
 
                   {tab === "bubbles" && (
-                    <div role="radiogroup" aria-label={tr("Bubble style")} onKeyDown={onStyleKeys} className="grid grid-cols-2 gap-2.5">
-                      {BUBBLE_STYLES.map(b => (
-                        <BubbleTile key={b.id} id={b.id} label={tr(b.label)} description={tr(b.description)} theme={theme} wallpaper={wallpaper} selected={b.id === style} onSelect={() => onSelectBubbleStyle(b.id)} />
-                      ))}
+                    <div className="flex flex-col gap-6">
+                      {/* Design 228: how much room each message takes (lib/chat/density.ts). */}
+                      {onSelectDensity && (
+                        <section aria-labelledby={`${titleId}-density`} data-testid="density-picker">
+                          <SectionTitle id={`${titleId}-density`}>{tr("Density")}</SectionTitle>
+                          <LdRadioGroup
+                            label={tr("Density")}
+                            value={chatDensityOf(currentDensity)}
+                            onChange={(d) => onSelectDensity(uiDensityFor(d))}
+                            options={CHAT_DENSITIES.map((d) => ({ value: d.value, label: tr(d.label), hint: tr(d.hint) }))}
+                          />
+                        </section>
+                      )}
+                      <section aria-labelledby={onSelectDensity ? `${titleId}-bubble-style` : undefined}>
+                        {onSelectDensity && <SectionTitle id={`${titleId}-bubble-style`} count={BUBBLE_STYLES.length}>{tr("Bubble style")}</SectionTitle>}
+                        <div role="radiogroup" aria-label={tr("Bubble style")} onKeyDown={onStyleKeys} className="grid grid-cols-2 gap-2.5">
+                          {BUBBLE_STYLES.map(b => (
+                            <BubbleTile key={b.id} id={b.id} label={tr(b.label)} description={tr(b.description)} theme={theme} wallpaper={wallpaper} selected={b.id === style} onSelect={() => onSelectBubbleStyle(b.id)} />
+                          ))}
+                        </div>
+                      </section>
                     </div>
                   )}
                 </div>
