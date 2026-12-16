@@ -252,6 +252,12 @@ const SETTINGS_SECTIONS = ['profile', 'identity', 'security', 'privacy', 'help',
         await page.waitForTimeout(700);
         await page.screenshot({ path: path.join(out, `harness-settings-last-access-390x844.png`) });
       }
+      // Profile and devices › Who sees what (design 220): what our server can and cannot read.
+      if (id === 'profile') {
+        await page.getByRole('button', { name: /^Who sees what/ }).first().click({ timeout: 10000 });
+        await page.waitForTimeout(700);
+        await page.screenshot({ path: path.join(out, `harness-settings-server-sees-390x844.png`) });
+      }
     } catch (e) {
       errors.push(String(e.message).slice(0, 160));
     }
