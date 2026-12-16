@@ -6893,5 +6893,7 @@
  "Status is stored on our server for 24 hours and is not end to end encrypted.": "Los estados se guardan en nuestro servidor durante 24 horas y no van cifrados de extremo a extremo.",
  "Posts in communities made before 24 November 2026": "Publicaciones de comunidades creadas antes del 24 de noviembre de 2026",
  "Newer communities are encrypted groups that our server cannot read.": "Las comunidades más nuevas son grupos cifrados que nuestro servidor no puede leer.",
- "Message text in alerts, if you choose to show it": "El texto de los mensajes en los avisos, si eliges mostrarlo"
+ "Message text in alerts, if you choose to show it": "El texto de los mensajes en los avisos, si eliges mostrarlo",
+ "Step {n} of 3": "Paso {n} de 3",
+ "Your browser or phone asks where to keep it. Somewhere other than your current passkey is safer: another password manager, or a security key with PRF.": "Tu navegador o tu teléfono te pregunta dónde guardarla. Es más seguro un sitio distinto del de tu llave actual: otro gestor de contraseñas o una llave de seguridad con PRF."
 }

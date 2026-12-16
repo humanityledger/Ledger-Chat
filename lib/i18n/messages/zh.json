@@ -6893,5 +6893,7 @@
  "Status is stored on our server for 24 hours and is not end to end encrypted.": "状态在我们的服务器上保存 24 小时，且不是端到端加密的。",
  "Posts in communities made before 24 November 2026": "2026 年 11 月 24 日之前创建的社区中的帖子",
  "Newer communities are encrypted groups that our server cannot read.": "较新的社区是我们的服务器无法读取的加密群组。",
- "Message text in alerts, if you choose to show it": "通知中的消息文本（如果你选择显示）"
+ "Message text in alerts, if you choose to show it": "通知中的消息文本（如果你选择显示）",
+ "Step {n} of 3": "第 {n} 步，共 3 步",
+ "Your browser or phone asks where to keep it. Somewhere other than your current passkey is safer: another password manager, or a security key with PRF.": "浏览器或手机会询问保存位置。放在与当前通行密钥不同的地方更安全：另一个密码管理器，或支持 PRF 的安全密钥。"
 }

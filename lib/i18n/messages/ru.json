@@ -6893,5 +6893,7 @@
  "Status is stored on our server for 24 hours and is not end to end encrypted.": "Статусы хранятся на нашем сервере 24 часа и не защищены сквозным шифрованием.",
  "Posts in communities made before 24 November 2026": "Публикации в сообществах, созданных до 24 ноября 2026 года",
  "Newer communities are encrypted groups that our server cannot read.": "Более новые сообщества — это зашифрованные группы, которые наш сервер не может прочитать.",
- "Message text in alerts, if you choose to show it": "Текст сообщений в уведомлениях, если вы решите его показывать"
+ "Message text in alerts, if you choose to show it": "Текст сообщений в уведомлениях, если вы решите его показывать",
+ "Step {n} of 3": "Шаг {n} из 3",
+ "Your browser or phone asks where to keep it. Somewhere other than your current passkey is safer: another password manager, or a security key with PRF.": "Браузер или телефон спросит, где его хранить. Надёжнее место, отличное от текущего ключа доступа: другой менеджер паролей или ключ безопасности с PRF."
 }
