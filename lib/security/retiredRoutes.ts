@@ -454,7 +454,8 @@ const RETIRED_PAGES: Record<string, string> = {
   architecture: '/docs/architecture', roadmap: '/docs/changelog',
   login: '/connect', 'sign-up': '/connect',
   'zero-knowledge': '/docs/zero-knowledge', whitepaper: '/docs/whitepaper', blog: '/docs/blog', changelog: '/docs/changelog',
-  company: '/docs/about', contact: '/docs/contact', support: '/docs/contact',
+  // support is served again since 16 Dec 2026 (app/support): tickets with Ledger Chat.
+  company: '/docs/about', contact: '/docs/contact',
   developers: '/docs/developers', developer: '/docs/developers', 'api-docs': '/docs/developers',
   // how-it-works is served again since 11 Dec 2026 (app/how-it-works): the landing's explanations.
   faq: '/docs/overview',
