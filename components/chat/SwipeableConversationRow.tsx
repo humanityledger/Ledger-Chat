@@ -29,7 +29,7 @@ import {
   type MotionValue,
   type PanInfo,
 } from "framer-motion";
-import { Archive, BellOff, Bell, Trash2, Pin, PinOff, CheckCheck } from "lucide-react";
+import { Archive, ArchiveRestore, BellOff, Bell, Trash2, Pin, PinOff, CheckCheck } from "lucide-react";
 import { useT } from '@/lib/i18n/client';
 
 export interface SwipeableConversationRowProps {
@@ -43,6 +43,8 @@ export interface SwipeableConversationRowProps {
   onMarkAsRead?: () => void;
   isPinned?: boolean;
   isMuted?: boolean;
+  /** In the archived view (design 044) the archive action brings the chat back: "Move to inbox". */
+  isArchived?: boolean;
 }
 
 type Side = "left" | "right";
@@ -80,6 +82,7 @@ export default function SwipeableConversationRow({
   onMarkAsRead,
   isPinned = false,
   isMuted = false,
+  isArchived = false,
 }: SwipeableConversationRowProps) {
   const t = useT();
   const reduced = useReducedMotion();
@@ -105,7 +108,7 @@ export default function SwipeableConversationRow({
     { id: "read", label: t("Mark as read"), Icon: CheckCheck, color: "#1f7a4d", run: onMarkAsRead },
   ].filter((a) => a.run);
   const left: Action[] = [
-    { id: "archive", label: t("Archive"), Icon: Archive, color: "#2456e6", run: onArchive },
+    { id: "archive", label: isArchived ? "Move to inbox" : "Archive", Icon: isArchived ? ArchiveRestore : Archive, color: "#2456e6", run: onArchive },
     { id: "mute", label: isMuted ? "Unmute" : "Mute", Icon: isMuted ? Bell : BellOff, color: "#4a505c", run: onMute },
     { id: "delete", label: t("Delete"), Icon: Trash2, color: "#d93036", run: onDelete },
   ].filter((a) => a.run);

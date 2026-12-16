@@ -2,6 +2,7 @@
 import { WalletGlyph } from '@/components/chat/WalletGlyph';
 import { ChatListRow, formatRowTime } from '@/components/chat/list/ChatListRow';
 import { ChatListFilters, ChatListFilterEmpty, ChatListInboxEmpty, ChatListLoading, ChatListSection } from '@/components/chat/list/ChatListChrome';
+import { ArchivedEntry, ArchivedHeader, ArchivedNote } from '@/components/chat/list/ArchivedChats';
 import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 import { ReportMessageSheet } from '@/components/chat/ReportMessageSheet';
@@ -9,6 +10,7 @@ import { ForwardSheet } from '@/components/chat/ForwardSheet';
 import { ScheduledMessagesSheet } from '@/components/chat/ScheduledMessagesSheet';
 import { whenLabel } from '@/components/chat/ScheduleMessageSheet';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
+import { ChatPickPane } from '@/components/chat/list/ChatPickPane';
 import { isFreshOffer, pendingCallOffer, ringWindowMs } from '@/lib/calls/pending-offer';
 import { BUSY_HEARTBEAT_MS, BUSY_TTL_MS, CALL_TABS_CHANNEL, busyElsewhere, fromCalledPeer, isAnswerDial, readCallTabsMessage, ringMayPlay, stopsRingHere } from '@/lib/calls/ring-guard';
 import { CallsIcon, ChatsIcon, CommunitiesIcon, ContactsIcon, PaymentsIcon, SettingsIcon, StatusIcon } from '@/components/chat/icons/LedgerIcons';
@@ -51,7 +53,6 @@ import { useSettingsStore } from '@/lib/store/useSettingsStore';
 import { useWalletStore } from '@/lib/store/wallet-store';
 import { toast } from 'sonner';
 import { chatTextPx, DEFAULT_TEXT_SIZE_LEVEL } from '@/lib/chat/textSize';
-import { ChatCredit } from '@/components/chat/ChatCredit';
 import { loadBlockList, BLOCK_LIST_EVENT } from '@/lib/chat/blockList';
 import { applyPeerBlock, applySyncedBlocks, hydrateServerBlocks, callPreflight } from '@/lib/chat/blockActions';
 import { resolveChatFont } from '@/lib/chat/fonts';
@@ -1133,6 +1134,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // ─── Phase 4: Ecosystem Features ─────────────────────────────────────────────
   const [archivedPeers, setArchivedPeers] = useState<Set<string>>(new Set());
   const [showArchived, setShowArchived] = useState(false); // toggle archived section
+  // Design 044: how many of the chats in the list are archived (an archived peer with no chat here is not counted).
+  const archivedChatCount = useMemo(
+    () => (archivedPeers.size === 0 ? 0 : conversations.filter(c => archivedPeers.has(String(c.peerAddress || '').toLowerCase())).length),
+    [conversations, archivedPeers],
+  );
   const [sidebarMenu, setSidebarMenu] = useState<{ peer: string; x: number; y: number } | null>(null); // right-click on sidebar
   const [editingMsg, setEditingMsg] = useState<{ id: string; content: string } | null>(null); // inline edit state
   const [showClearConfirm, setShowClearConfirm] = useState(false); // clear chat confirmation
@@ -8912,22 +8918,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               <SyncStatusStrip />
               {/* Text another app shared into Ledger Chat: pick the chat (9 Dec 2026). */}
               <SharedTextBanner place="list" />
-              {conversations.length > 0 && archivedPeers.size > 0 && (
-                <button
-                  onClick={() => setShowArchived(!showArchived)}
-                  className="w-full text-left px-4 h-12 border-b border-[#eff1f4] hover:bg-[#f7f8fa] transition-colors flex items-center justify-between"
-                  aria-expanded={showArchived}
-                >
-                  <div className="flex items-center gap-3 text-[#475061]">
-                    <Archive size={17} strokeWidth={1.8} aria-hidden="true" />
-                    <span className="text-[14px] font-medium">{showArchived ? tr("Back to chats") : tr("Archived")}</span>
-                  </div>
-                  <span className="flex items-center gap-1 text-[13px] text-[#5b606b] tabular-nums">
-                    {archivedPeers.size}
-                    <ChevronRight size={16} strokeWidth={1.9} className={`transition-transform ${showArchived ? 'rotate-90' : ''}`} aria-hidden="true" />
-                  </span>
-                </button>
-              )}
+              {/* Design 044: "Archived" and how many; inside, a header with Back and the count. */}
+              {conversations.length > 0 && showArchived ? (
+                <ArchivedHeader count={archivedChatCount} onBack={() => setShowArchived(false)} />
+              ) : conversations.length > 0 && archivedChatCount > 0 ? (
+                <ArchivedEntry count={archivedChatCount} onOpen={() => setShowArchived(true)} />
+              ) : null}
               {!showArchived && chatFilter === 'all' && (
                 <div className="pb-1">
                   <PrivateNotesRow active={privateNotesOpen} onOpen={() => { setPrivateNotesOpen(true); if (!compactLayout) setActivePeer(null); }} />
@@ -8989,6 +8985,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   displayName={displayLabel}
                   isPinned={isPinned}
                   isMuted={isMuted}
+                  isArchived={showArchived}
                   onArchive={() => toggleArchive(conv.peerAddress)}
                   onPin={() => togglePin(conv.peerAddress)}
                   onMute={() => toggleMute(conv.peerAddress)}
@@ -9065,6 +9062,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             );
             })()
           )}
+              {showArchived && conversations.length > 0 && <ArchivedNote />}
             </>
           )}
 
@@ -10067,42 +10065,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           )}
           </div>
         ) : (
-          <div className="flex-1 flex flex-col lg-canvas relative overflow-y-auto">
-            {/* No conversation open (21 November 2026): a quiet workspace panel, no illustration.
-                What the product does is stated as a short specification, each line true today. */}
-            <div className="flex-1 flex items-center justify-center p-6 md:p-12">
-              <div className="w-full max-w-[520px]">
-                <p className="font-[family-name:var(--font-aztec-mono)] text-[12px] text-[#5b606b]">{tr("No conversation selected")}</p>
-                <h1 className="mt-2 text-[26px] md:text-[30px] leading-[1.15] font-semibold tracking-[-0.025em] text-[#15171c]">{tr("Start a private conversation")}</h1>
-                <p className="mt-3 text-[15px] leading-relaxed text-[#475061] max-w-[440px]">
-                  {tr("Write to a name, an @username or a wallet address. Direct messages are end-to-end encrypted on your device before they leave it.")}
-                </p>
-                <div className="flex flex-wrap gap-2 mt-6">
-                  <button
-                    type="button"
-                    onClick={() => document.getElementById('ledger-new-chat-input')?.focus()}
-                    className="inline-flex items-center gap-2 h-10 px-4 bg-[#15171c] lg-ink text-white rounded-full text-[14px] font-medium hover:bg-[#2b2f38] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5200ff]"
-                  >
-                    <Plus size={16} strokeWidth={2} />
-                    {tr("New chat")}
-                  </button>
-                </div>
-                <dl className="mt-10 border-t border-[#e4e7ec] text-[13px]">
-                  {[
-                    { k: 'Messages', v: 'MLS (RFC 9420) over XMTP' },
-                    { k: 'Calls', v: 'Peer to peer, DTLS-SRTP in transit' },
-                    { k: 'Payments', v: `Private wallet on ${networkLabel()}` },
-                  ].map((row) => (
-                    <div key={row.k} className="grid grid-cols-[112px_minmax(0,1fr)] gap-3 py-2.5 border-b border-[#e4e7ec]">
-                      <dt className="text-[#5b606b]">{row.k}</dt>
-                      <dd className="font-[family-name:var(--font-aztec-mono)] text-[12.5px] text-[#15171c]">{row.v}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            </div>
-            <ChatCredit align="end" className="hidden md:flex absolute bottom-6 right-7 max-w-[340px]" />
-          </div>
+          // No chat open on a wide screen (design 041): the app mark, «Choose a chat» and the shortcuts.
+          <ChatPickPane
+            onNewChat={() => document.getElementById('ledger-new-chat-input')?.focus()}
+            onShowShortcuts={() => setShowShortcutsModal(true)}
+          />
         )}
 
 
