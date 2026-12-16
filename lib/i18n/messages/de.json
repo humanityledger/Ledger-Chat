@@ -6940,5 +6940,7 @@
  "New and renamed public communities wait for your approval before Discover.": "Neue und umbenannte öffentliche Communities warten vor Entdecken auf deine Freigabe.",
  "Nobody is suspended.": "Niemand ist gesperrt.",
  "Reason (the people affected read it)": "Grund (die Betroffenen lesen ihn)",
- "Review mode": "Prüfmodus"
+ "Review mode": "Prüfmodus",
+ "Call with {name}": "Anruf mit {name}",
+ "Back to the call": "Zurück"
 }

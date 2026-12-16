@@ -6940,5 +6940,7 @@
  "New and renamed public communities wait for your approval before Discover.": "Новые и переименованные публичные сообщества ждут вашего одобрения перед «Обзором».",
  "Nobody is suspended.": "Ограничений нет.",
  "Reason (the people affected read it)": "Причина (её прочитают затронутые люди)",
- "Review mode": "Режим проверки"
+ "Review mode": "Режим проверки",
+ "Call with {name}": "Звонок с {name}",
+ "Back to the call": "Вернуться"
 }

@@ -147,11 +147,14 @@ function present(a: AnyActivity, c: PresentContext): Presentation {
       const warn = phase === 'reconnecting';
       const status = phase === 'outgoing' ? 'Calling' : phase === 'connecting' ? 'Connecting' : warn ? 'Reconnecting' : timer ?? '';
       const talking = phase === 'active' && !warn;
+      // Design 168 (wave 50): the minimised call says what it is in words, «Call with Sara · 32:10»,
+      // and the expanded island has «Back» with its icon to return to the full call. The capsule
+      // does not breathe (nothing loops: NORMA §6); the timer and the voice level already say it is live.
       return {
         tone: warn ? 'warn' : 'live',
-        live: talking,
+        live: false,
         leading: <span className={`${s.dot} ${warn ? s.dotWarn : s.dotLive}`}>{micMuted ? <MicOff {...I} /> : <Phone {...I} />}</span>,
-        label: peer,
+        label: tr("Call with {name}", { name: peer }),
         trailing: (
           <span className={s.trailGroup}>
             <span className={`${s.trailing} ${timer && !warn ? s.trailingStrong : ''}`}>{status}</span>
@@ -178,8 +181,8 @@ function present(a: AnyActivity, c: PresentContext): Presentation {
               <button type="button" className={`${s.btn} ${s.btnIcon}`} onClick={c.toWindow} aria-label={tr("Show in a floating window")}>
                 <PictureInPicture2 {...I} />
               </button>
-              <button type="button" className={`${s.btn} ${s.btnIcon}`} onClick={() => c.controls?.openStage()} aria-label={tr("Open the full call")}>
-                <Maximize2 {...I} />
+              <button type="button" className={s.btn} onClick={() => c.controls?.openStage()} title={tr("Open the full call")} data-testid="island-call-back">
+                <Maximize2 {...I} />{" "}{tr("Back to the call")}
               </button>
               <button type="button" className={`${s.btn} ${s.btnDanger}`} onClick={() => c.controls?.end()} aria-label={tr("End call")}>
                 <PhoneOff {...I} />{" "}{tr("End")}

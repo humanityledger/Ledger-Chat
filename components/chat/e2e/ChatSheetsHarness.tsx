@@ -30,10 +30,12 @@ import ArticleEditor from '@/components/chat/article/ArticleEditor';
 import { StoryViewer } from '@/components/chat/status/StoryViewer';
 import type { Article } from '@/lib/chat/article';
 import { t as tr } from '@/lib/i18n/client';
+import { useActivities } from '@/lib/activities/store';
+import { toDisplayName } from '@/lib/activities/values';
 import { FIXTURE_CHATS } from './chatFixtures';
 import { FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
 
-export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'article', 'article-editor', 'story', 'meeting', 'call-ended', 'call-sharing', 'call-desktop'] as const;
+export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'article', 'article-editor', 'story', 'meeting', 'call-ended', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
 export type HarnessSheet = (typeof HARNESS_SHEETS)[number];
 
 export function isHarnessSheet(v: string | null): v is HarnessSheet {
@@ -153,6 +155,11 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
           </div>
         </div>
       );
+    // Wave 50 (168): the minimised call is the island (components/activities, mounted by the layout);
+    // this seeds a voice call of 32:10 there, closed or open, over the conversation. No media, no controls.
+    case 'call-minimised':
+    case 'call-minimised-open':
+      return <MinimisedCallHarness open={sheet === 'call-minimised-open'} />;
     case 'call-poor':
       return <div className="fixed inset-0 z-50 bg-white"><AudioCallStage peerName={FIXTURE_PEER.displayLabel} peerAddress={FIXTURE_PEER.peerAddress} connected startedAt={Date.now() - 83_000} poorConnection /></div>;
     // Settings › Data and backup sheets (designs 031, 032, 218), in the same sheet material as Settings.
@@ -206,6 +213,18 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
         />
       );
   }
+}
+
+/** Puts a voice call with the fixture peer in the island, as a minimised call (design 168). */
+function MinimisedCallHarness({ open }: { open: boolean }) {
+  React.useEffect(() => {
+    const store = useActivities.getState();
+    store.start('call', { peer: toDisplayName(FIXTURE_PEER.displayLabel), media: 'audio' }, { phase: 'active', connectedAt: Date.now() - 1_930_000, micMuted: false, cameraOff: false, remoteVideo: false, endedAfter: undefined });
+    store.setPresentation('island');
+    if (open) store.expand('call');
+    return () => { useActivities.getState().dismiss('call'); };
+  }, [open]);
+  return null;
 }
 
 /** Seeds the harness account's device store (this browser only) before the sheet reads it. */
