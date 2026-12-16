@@ -41,7 +41,7 @@ page('D086.dc.html', 'Cámara para enviar una foto', f'''<div class="scr" style=
     <button type="button" aria-label="Hacer la foto" style="width: 76px; height: 76px; border-radius: 38px; border: 4px solid #ffffff; background: transparent; padding: 4px; cursor: pointer"><span style="display: block; width: 100%; height: 100%; border-radius: 50%; background: #ffffff"></span></button>
     <button type="button" aria-label="Grabar vídeo" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: #3d424b; display: flex; align-items: center; justify-content: center; cursor: pointer">{svg(P['video'], '#ffffff', 22)}</button>
   </div>
-  <p style="margin: 0 0 16px; text-align: center; font-size: 12.5px; color: #a3a9b4">La foto se envía sin ubicación ni datos de la cámara.</p>
+  <p style="margin: 0 0 16px; text-align: center; font-size: 12.5px; color: #a3a9b4">La foto se cifra en este dispositivo antes de salir.</p>
 </div>'''); BUILT.append(86)
 page('D087.dc.html', 'Editar una foto antes de enviar', f'''<div class="scr" style="background: #15171c">
   <header class="hdr" style="background: #15171c; border-bottom-color: #2b2f38"><button type="button" class="ib" aria-label="Cerrar">{svg(X, '#ffffff', 20, '2')}</button><h1 class="ttl mx" style="color: #ffffff">Editar</h1></header>

@@ -146,9 +146,11 @@ const HARNESS = [
   ['harness-chatlist', '/chat?e2e=chatlist'],
   ['harness-chatlist-empty', '/chat?e2e=chatlist&state=empty'],
   ['harness-chatlist-loading', '/chat?e2e=chatlist&state=loading'],
+  ['harness-chatlist-archived', '/chat?e2e=chatlist&state=archived'],
   ['harness-conversation', '/chat?e2e=conversation'],
   ['harness-conversation-typing', '/chat?e2e=conversation&state=typing'],
   ['harness-conversation-media', '/chat?e2e=conversation&state=media'],
+  ['harness-conversation-viewer', '/chat?e2e=conversation&state=viewer'],
 ];
 const HARNESS_VIEWPORTS = [
   ['390x844', { width: 390, height: 844 }],
@@ -187,7 +189,7 @@ for (const scheme of ['light', 'dark']) {
 }
 
 // The sheets over a conversation (components/chat/e2e/ChatSheetsHarness.tsx), phone size, light and dark.
-const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'article', 'article-editor', 'story'];
+const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'article', 'article-editor', 'story'];
 for (const scheme of ['light', 'dark']) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: scheme, reducedMotion: 'reduce' });
   for (const sheet of HARNESS_SHEETS) {

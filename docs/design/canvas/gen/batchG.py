@@ -201,7 +201,7 @@ def nitem(text, done):
     box = f'<span style="width: 22px; height: 22px; flex: none; border-radius: 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: {"#15171c" if done else "#ffffff"}; border: {"0" if done else "2px solid #a3a9b4"}">{svg(P["check"], "#ffffff", 14, "3") if done else ""}</span>'
     style = 'text-decoration: line-through; color: #5b606b' if done else ''
     return f'<button type="button" role="checkbox" aria-checked="{"true" if done else "false"}" class="ch" style="border-top: 1px solid #eceef2; min-height: 48px">{box}<span class="mx" style="font-size: 15px; {style}">{text}</span></button>'
-screen('NotasPrivadas.dc.html', 'Notas privadas', header('Notas privadas', 'Solo en este dispositivo'), f'''
+screen('NotasPrivadas.dc.html', 'Notas privadas', header('Notas privadas', 'Solo tú'), f'''
     {note('lock', 'Se cifra en este dispositivo y solo llega a tus otros dispositivos. Nadie más puede leerlo, tampoco nosotros.')}
     <div class="card pad"><p class="t3">Hoy, 08:12</p><p class="t1" style="margin-top: 4px; font-weight: 400">Preguntar a Sara por la cláusula de penalización antes del jueves.</p></div>
     <div class="card"><p class="sec" style="margin: 0; padding: 14px 16px 6px">Lista de la obra</p>{nitem('Pedir presupuesto de pintura', True)}{nitem('Revisar planos-finales.zip', False)}{nitem('Confirmar fecha con el estudio', False)}</div>
