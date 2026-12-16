@@ -31,12 +31,13 @@ screen('AjustesUsuario.dc.html', 'Nombre de usuario y enlace', header('Nombre de
 
 # 19 Seguridad
 screen('AjustesSeguridad.dc.html', 'Seguridad de la cuenta', header('Seguridad'), f'''
-    {sec('Llaves de acceso', True)}
-    {card(row('key', 'iCloud · iPhone de Lucía', 'Creada el 18 nov · usada hoy', right='') + row('key', 'Google · Android', 'Creada el 2 dic · usada hace 9 días', right='<button type="button" class="bs bc bd">Quitar</button>', href=None) + row('plus', 'Añadir otra llave', href='#'))}
+    {sec('Bloqueo de la app', True)}
+    {card(toggle_row('Pedir mi PIN', 'Cada vez que se abre Ledger Chat', True))}
     {sec('En este dispositivo')}
-    {card(toggle_row('Bloquear la app', 'Pide Face ID al abrir', True) + row(None, 'Bloquear tras', 'Al salir de la app', href='#') + toggle_row('Ocultar en el selector de apps', 'Se ve en blanco al cambiar de app', True))}
+    {card(toggle_row('Privacidad de pantalla', 'Difumina el chat al cambiar de app y desactiva la selección de texto. Los navegadores no pueden impedir las capturas.', True))}
     {sec('Actividad')}
-    {card(row('clock', 'Últimos accesos', 'Ve dónde y cuándo se ha usado tu cuenta', href='#'))}''')
+    {card(row('clock', 'Últimos accesos', 'Cuándo estuvo activo por última vez cada dispositivo de tu cuenta', href='#'))}
+    {note('key', '[FUNCIÓN PROPUESTA] La lista de llaves de acceso, con cuándo se creó y se usó cada una, y «Bloquear tras»: hoy no existen. El bloqueo con PIN solo sale cuando la pantalla de PIN está activada.')}''')
 
 # 20 Almacenamiento y datos
 def stor(label, size, pct, color):

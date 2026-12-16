@@ -6872,5 +6872,6 @@
  "Not known": "未知",
  "A computer’s time moves when it opens Linked devices or asks your phone for a signature. Places and IP addresses are not listed here.": "电脑打开“已关联的设备”或请求你的手机签名时，它的时间才会更新。这里不显示地点和 IP 地址。",
  "Don’t recognise one? Unlink it in Linked devices: it is signed out at once.": "有不认识的设备？在“已关联的设备”中取消关联，它会立即退出登录。",
- "Open Linked devices": "打开“已关联的设备”"
+ "Open Linked devices": "打开“已关联的设备”",
+ "When each device of your account was last active": "你账户中每台设备最近一次活跃的时间"
 }

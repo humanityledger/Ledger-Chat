@@ -6872,5 +6872,6 @@
  "Not known": "Неизвестно",
  "A computer’s time moves when it opens Linked devices or asks your phone for a signature. Places and IP addresses are not listed here.": "Время компьютера обновляется, когда он открывает «Привязанные устройства» или просит ваш телефон о подписи. Места и IP-адреса здесь не показываются.",
  "Don’t recognise one? Unlink it in Linked devices: it is signed out at once.": "Не узнаёте какое-то устройство? Отвяжите его в «Привязанных устройствах»: оно сразу выйдет из учётной записи.",
- "Open Linked devices": "Открыть «Привязанные устройства»"
+ "Open Linked devices": "Открыть «Привязанные устройства»",
+ "When each device of your account was last active": "Когда каждое устройство вашей учётной записи было активно в последний раз"
 }

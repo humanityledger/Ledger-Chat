@@ -22,7 +22,7 @@ import {
   QrCode, Link, Unlink, Sun, Sliders, HardDrive, Archive, Clock,
   Mic, Video, WifiOff, BellOff, EyeOff, FileText, Star, Hash,
   ChevronDown, Info, Send, ArrowDownToLine, ArrowUpFromLine, Cpu, ChevronLeft, BadgeCheck, HelpCircle,
-  Pencil
+  Pencil, History
 } from 'lucide-react';
 import { IdentitySettingsPanel, IdentitySummary } from '@/components/personhood/IdentitySettingsPanel';
 import { GoldTick, GoldTickFor } from '@/components/personhood/GoldTick';
@@ -1274,6 +1274,28 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   />
                 </Group>
               )}
+
+              {/* Design 202: what this device does on its own, then the account's activity (212). The board's
+                  passkey list and "Lock after" are not here: the app keeps no list of passkeys and the lock has
+                  no delay. Screen privacy is the same switch as in Privacy. */}
+              <Group title={tr("On this device")}>
+                <Row
+                  icon={<EyeOff size={18} />}
+                  label={tr("Screen privacy")}
+                  sublabel={tr("Blurs the chat when you switch apps and turns off text selection. Browsers can't block screenshots.")}
+                  toggle={!!settings.anti_screenshot}
+                  onToggle={v => updateSetting('anti_screenshot', v)}
+                />
+              </Group>
+
+              <Group title={tr("Activity")}>
+                <Row
+                  icon={<History size={18} />}
+                  label={tr("Last accesses")}
+                  sublabel={tr("When each device of your account was last active")}
+                  onTap={() => setModal('last_access')}
+                />
+              </Group>
 
               <Group title={tr("Encryption")} footer={tr("Direct messages use XMTP with MLS. Messages marked as sent through the server fallback are not end to end encrypted.")}>
                 <Row

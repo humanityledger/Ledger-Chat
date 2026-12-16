@@ -6872,5 +6872,6 @@
  "Not known": "Se desconoce",
  "A computer’s time moves when it opens Linked devices or asks your phone for a signature. Places and IP addresses are not listed here.": "La hora de un ordenador cambia cuando abre Dispositivos vinculados o pide una firma a tu teléfono. Aquí no se muestran lugares ni direcciones IP.",
  "Don’t recognise one? Unlink it in Linked devices: it is signed out at once.": "¿No reconoces alguno? Desvincúlalo en Dispositivos vinculados: se cierra su sesión al momento.",
- "Open Linked devices": "Abrir Dispositivos vinculados"
+ "Open Linked devices": "Abrir Dispositivos vinculados",
+ "When each device of your account was last active": "Cuándo estuvo activo por última vez cada dispositivo de tu cuenta"
 }
