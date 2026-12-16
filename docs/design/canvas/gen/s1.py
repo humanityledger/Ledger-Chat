@@ -9,8 +9,9 @@ M(6, None, HERO('x', 'Firma cancelada', 'No has entrado y no se ha movido nada. 
   C(RS('Wallet', 'MetaMask'), RS('Qué se pidió', 'Firmar un mensaje de entrada')), bar_html='<div class="bar"><button type="button" class="bp">Volver a intentarlo</button><button type="button" class="bt" style="width: 100%; margin-top: 4px">Usar una llave de acceso</button></div>')
 M(8, None, HERO('alert', 'Ese no era el mosaico', 'Pasa a veces. Te damos otro con avatares distintos; no cuenta en tu contra.', 'warn', True),
   N('lock', 'La prueba se hace en tu teléfono. No usamos servicios externos ni guardamos tus toques.'), bar_html=bar('Probar otro mosaico'))
-M(10, None, HERO('check', 'Solicitud enviada', 'Te avisaremos por aquí cuando haya plaza en la beta de pagos. Mientras, puedes usar los mensajes, las llamadas y las comunidades.', 'ok', True),
-  C(RS('Solicitado', 'Hoy, 22:51'), RS('Plazas', 'Hasta [MÁXIMO DE MIEMBROS]')), bar_html=bar('Ir a mis chats'))
+# 010: la respuesta llega por correo; nada avisa dentro de la app (components/beta/BetaRequestForm.tsx). Las plazas salen del servidor.
+M(10, None, HERO('check', 'Solicitud enviada', 'Si hay plaza, te responderemos por correo con tu código de invitación. Mientras, puedes usar los mensajes, las llamadas y las comunidades.', 'ok', True),
+  C(RS('Enviada', 'Hoy, 22:51'), RS('Plazas', 'Hasta [MÁXIMO DE MIEMBROS]')), bar_html=bar('Ir a mis chats'))
 M(14, None, HERO('key', 'No encontramos tu llave de acceso', 'Este teléfono no tiene ninguna passkey de Ledger Chat. Puede que la creases en otra cuenta de Apple o Google.', 'warn', True),
   C(R('user', 'Probar con otra cuenta de Apple o Google'), R('qr', 'Entrar desde otro dispositivo enlazado', href='EnlazarEscanear.dc.html'), R('help', 'Qué hacer si no tienes ninguno', href='Recuperar.dc.html')))
 M(15, None, HERO('check', 'Cuenta recuperada', 'Tus chats se están descargando y descifrando en este teléfono.', 'ok', True),
@@ -26,9 +27,11 @@ M(17, ('Dar un aval', 'Óscar Méndez te lo pide'), CP(f'<div style="display: fl
   bar_html=BAR2('No le conozco', 'Avalar a Óscar'))
 M(18, ('Cuenta veterana', 'Comprobando'), HERO('clock', 'Comprobando en tu teléfono', 'Se verifica la firma del proveedor sobre un correo antiguo tuyo. El contenido y la dirección no salen del dispositivo.', 'subtle'),
   C(RST('Leer el correo elegido', 'ok', 'Hecho'), RST('Comprobar la firma', 'muted', '0:08'), RST('Generar la prueba', 'muted', 'Después')), bar_html=bar('Cancelar'))
-M(19, None, HERO('check', 'Eres persona verificada', 'Aparece la marca junto a tu nombre. Puedes escribir a quien solo acepta personas verificadas.', 'ok', True),
+# 019: no hay ajuste «solo personas verificadas»; el servidor guarda dos huellas con clave para impedir una segunda cuenta,
+# así que no se dice «solo que lo verificaste» (components/g8/HumanVerificationCenter.tsx).
+M(19, None, HERO('check', 'Eres persona verificada', 'Aparece la marca junto a tu nombre.', 'ok', True),
   CP(f'<div style="display: flex; gap: 12px; align-items: center">{av("LR", 48)}<div><p class="t1s">Lucía Romero</p><div style="margin-top: 2px">{status("ok", "Persona verificada")}</div></div></div>'),
-  N('shield', 'No guardamos el documento ni su número, solo que lo verificaste. Una persona, una cuenta.'), bar_html=bar('Hecho'))
+  N('shield', 'No guardamos el documento ni su número. Una persona, una cuenta: el servidor rechaza una segunda cuenta de la misma persona.'), bar_html=bar('Hecho'))
 OVER(20, 'Cuenta', DIALOG('¿Borrar tu cuenta?', 'Se borran tu nombre de usuario y tu perfil de Ledger Chat. [QUÉ MÁS SE BORRA EN EL SERVIDOR]. Los mensajes ya entregados siguen en los dispositivos de los demás.',
      'Cancelar', 'Borrar la cuenta', True, '<div class="note" style="margin-top: 12px"><span>Antes, retira tu saldo: la wallet no se borra, pero sin la cuenta no podrás usarla desde Ledger Chat.</span></div>'))
 M(21, ('Términos de la beta', 'Léelos antes de seguir'), CP('<p class="t1s">Lo importante, en corto</p><ul style="margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 20px; color: #475061"><li>Es una beta: puede haber fallos y perder lo que envíes.</li><li>No custodiamos tu dinero ni tus claves.</li><li>Tolerancia cero al abuso: se puede denunciar y bloquear.</li><li>HLC no tiene valor; los pagos con valor son en cUSDC.</li></ul>'),
@@ -36,8 +39,10 @@ M(21, ('Términos de la beta', 'Léelos antes de seguir'), CP('<p class="t1s">Lo
   '<label style="display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; font-size: 14px; line-height: 20px"><input type="checkbox" style="width: 20px; height: 20px; margin: 0; flex: none; accent-color: #15171c">He leído y acepto los términos de la beta.</label>',
   bar_html=bar('Aceptar y seguir'))
 M(22, ('Idioma', 'Puedes cambiarlo luego en Ajustes'), RG('Idioma', ('Español', None, True), ('English', None, False), ('Deutsch', 'Traducido por máquina', False), ('Русский', 'Traducido por máquina', False), ('中文', 'Traducido por máquina', False)), bar_html=bar('Continuar'))
-M(23, None, HERO('lock', 'Vuelve a entrar', 'Por seguridad, la sesión de este navegador ha caducado. Tus chats siguen aquí, cifrados.', 'subtle', True),
-  N('clock', 'Las sesiones caducan a los 7 días.'), bar_html=bar('Entrar con tu llave de acceso'))
+# 023: sin plazo fijo. La cookie dura 7 días pero /api/auth/session-heal la renueva hasta 30 días desde que entraste;
+# el botón lleva a /connect, que ofrece todas las formas de entrar (components/chat/pin/PinPrompt.tsx, fase nosession).
+M(23, None, HERO('lock', 'Volver a iniciar sesión', 'Por seguridad, la sesión de este navegador ha caducado. Tus chats siguen en tu buzón cifrado.', 'subtle', True),
+  bar_html=bar('Volver a iniciar sesión'))
 
 # ── Dispositivos y sincronización
 M(29, None, HERO('clock', 'El código ha caducado', 'Los códigos para enlazar duran 2 minutos. Pide uno nuevo en el otro dispositivo.', 'warn', True), bar_html=bar('Escanear otro código'))

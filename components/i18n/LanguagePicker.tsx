@@ -6,18 +6,20 @@
  *
  * In Settings (design 204, 14 Dec 2026) the row opens the full list: each language named in itself,
  * with its name in the language you read now under it.
+ *
+ * At the start (design 022, 15 Dec 2026), on the first onboarding step: the same list opens in place,
+ * says the language can be changed later in Settings and marks the machine-translated languages
+ * (lib/i18n/languageHint.ts). It opens in place, not in a sheet: onboarding covers every layer.
  */
-
-/** English names, translated for the line under each language. */
-const ENGLISH_NAME: Record<Locale, string> = { en: 'English', es: 'Spanish', ru: 'Russian', de: 'German', zh: 'Chinese' };
-import React, { useState } from 'react';
-import { ChevronRight, Languages } from 'lucide-react';
+import React, { useId, useState } from 'react';
+import { ChevronDown, ChevronRight, Languages } from 'lucide-react';
 import { LdNote, LdRadioGroup } from '@/components/ledger-ds';
 import { Sheet } from '@/components/chat/ui/kit';
 import { LOCALES, LOCALE_NAMES, setLocale, useLocale, useT, type Locale } from '@/lib/i18n/client';
+import { languageHint } from '@/lib/i18n/languageHint';
 import { pxeEngine } from '@/lib/wallet/SettingsEnginePXE';
 
-export function LanguagePicker({ variant = 'row', account }: { variant?: 'row' | 'compact'; account?: string }) {
+export function LanguagePicker({ variant = 'row', account }: { variant?: 'row' | 'compact' | 'start'; account?: string }) {
   const t = useT();
   const locale = useLocale();
   const handleSelect = async (next: Locale) => {
@@ -48,7 +50,49 @@ export function LanguagePicker({ variant = 'row', account }: { variant?: 'row' |
     </select>
   );
   if (variant === 'compact') return select;
+  if (variant === 'start') return <LanguageStart locale={locale} onPick={handleSelect} />;
   return <LanguageRow locale={locale} onPick={handleSelect} />;
+}
+
+function LanguageStart({ locale, onPick }: { locale: Locale; onPick: (next: Locale) => Promise<void> }) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const listId = useId();
+  return (
+    <div className="flex flex-col gap-3" data-testid="language-start">
+      <div className="ld-card">
+        <button
+          type="button"
+          className="ld-row"
+          data-testid="language-picker"
+          aria-expanded={open}
+          aria-controls={listId}
+          onClick={() => setOpen((o) => !o)}
+        >
+          <span className="ld-row__icon" aria-hidden="true"><Languages size={20} strokeWidth={1.9} /></span>
+          <span className="ld-row__text">
+            <span className="ld-body" style={{ display: 'block', fontWeight: 500 }}>{t('Language')}</span>
+            <span className="ld-small" style={{ display: 'block' }}>{t('You can change it later in Settings.')}</span>
+          </span>
+          <span className="ld-meta" lang={locale === 'zh' ? 'zh-Hans' : locale}>{LOCALE_NAMES[locale]}</span>
+          {open
+            ? <ChevronDown size={18} strokeWidth={2} aria-hidden="true" style={{ color: 'var(--ld-text-3)', flex: 'none' }} />
+            : <ChevronRight size={18} strokeWidth={2} aria-hidden="true" style={{ color: 'var(--ld-text-3)', flex: 'none' }} />}
+        </button>
+      </div>
+      {open ? (
+        <div id={listId} className="flex flex-col gap-3" data-testid="language-list">
+          <LdRadioGroup<Locale>
+            label={t('Language')}
+            value={locale}
+            onChange={(next) => { if (next !== locale) void onPick(next); }}
+            options={LOCALES.map((l) => ({ value: l, label: LOCALE_NAMES[l], hint: languageHint(l, locale, t) }))}
+          />
+          <LdNote icon="alert">{t('The page reloads in the language you choose.')}</LdNote>
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 function LanguageRow({ locale, onPick }: { locale: Locale; onPick: (next: Locale) => Promise<void> }) {
@@ -78,7 +122,7 @@ function LanguageRow({ locale, onPick }: { locale: Locale; onPick: (next: Locale
             label={t('Language')}
             value={locale}
             onChange={(next) => { setOpen(false); if (next !== locale) void onPick(next); }}
-            options={LOCALES.map((l) => ({ value: l, label: LOCALE_NAMES[l], hint: l === locale ? undefined : t(ENGLISH_NAME[l]) }))}
+            options={LOCALES.map((l) => ({ value: l, label: LOCALE_NAMES[l], hint: languageHint(l, locale, t) }))}
           />
           <LdNote icon="alert">{t('The page reloads in the language you choose.')}</LdNote>
         </div>

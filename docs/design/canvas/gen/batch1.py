@@ -20,9 +20,9 @@ page('Main.dc.html', 'Bienvenida sin asistencia', f'''<div class="scr" style="ba
     <sc-if value="{{{{isStep1}}}}" hint-placeholder-val="{{{{true}}}}">
       <div><h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 600">Mensajes y pagos privados en una sola app</h1><p class="t2" style="margin-top: 8px; font-size: 15px; line-height: 22px">Tres cosas que conviene saber antes de empezar.</p></div>
       <div class="card">
-        {fact('lock', 'Solo vosotros leéis', 'Los mensajes se cifran en tu dispositivo. Nosotros no podemos leerlos.')}
-        {fact('shield', 'Tu cuenta vive en tus dispositivos', 'No hay contraseña que podamos restablecer. En el paso 3 dejas lista la recuperación.')}
-        {fact('alert', 'Es una beta', 'Los pagos tienen límites y la red de Aztec está en fase alfa. Siempre avisamos antes de enviar dinero.')}
+        {fact('lock', 'Solo lo leéis quienes estáis en el chat', 'Los mensajes se cifran en tu dispositivo y no podemos leerlos. Si activas las vistas previas de los avisos, su texto pasa por nuestro servidor.')}
+        {fact('shield', 'Tu cuenta vive en tus dispositivos', 'No hay contraseña que podamos restablecer. Puedes añadir una llave de acceso de reserva u otro dispositivo en Ajustes → Dispositivos vinculados.')}
+        {fact('alert', 'Es una beta', 'Los pagos tienen límites durante la beta y la red de Aztec está en fase alfa.')}
       </div>
     </sc-if>
     <sc-if value="{{{{isStep2}}}}" hint-placeholder-val="{{{{false}}}}">
@@ -98,14 +98,13 @@ def option(icon, title, text):
 page('Recuperar.dc.html', 'Recuperar la cuenta', f'''<div class="scr">
   <header class="hdr flat" style="background: transparent"><button type="button" class="ib" aria-label="Volver">{svg(P['back'], size=20, sw='2')}</button></header>
   <div class="body" style="padding-top: 8px; gap: 12px">
-    <div style="margin-bottom: 12px"><h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 600">Recuperar tu cuenta</h1><p class="t2" style="margin-top: 8px; font-size: 15px; line-height: 22px">Elige lo que tengas a mano. Con cualquiera de las dos recuperas tus chats y tus fondos.</p></div>
+    <div style="margin-bottom: 12px"><h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 600">Recuperar tu cuenta</h1><p class="t2" style="margin-top: 8px; font-size: 15px; line-height: 22px">Elige lo que tengas a mano. Con cualquiera de las dos abres la misma cuenta, con la misma dirección y los mismos saldos.</p></div>
     <div class="card">
       {option('key', 'Con tu llave de acceso', 'La passkey guardada en tu cuenta de Apple o Google. Usa Face ID, huella o PIN.')}
-      {option('qr', 'Desde otro dispositivo enlazado', 'En tu ordenador o tableta, abre Ajustes › Dispositivos y escanea el código.')}
+      {option('qr', 'Desde otro dispositivo enlazado', 'Crea aquí una llave con Face ID y confírmala en el dispositivo donde tu cuenta está abierta.')}
     </div>
     <p class="sec">Si algo ha ido mal</p>
-    <div class="card pad"><p class="t1s">Te han robado el teléfono</p><p class="t2" style="margin-top: 4px">Al entrar aquí, desconéctalo en Ajustes › Dispositivos. Dejará de recibir mensajes nuevos al momento.</p></div>
-    <div class="card pad"><p class="t1s">No tienes ninguna de las dos</p><p class="t2" style="margin-top: 4px">Nadie puede recuperarla por ti, tampoco nosotros: no guardamos tus claves. Una cuenta nueva no trae los chats ni los fondos de la anterior.</p></div>
+    <div class="card pad"><p class="t1s">No tienes ninguna de las dos</p><p class="t2" style="margin-top: 4px">Tu cuenta solo se abre con una de sus llaves de acceso o desde un dispositivo donde esté abierta. No hay contraseña que podamos restablecer. Nadie puede abrirla por ti, tampoco nosotros. Cada persona solo puede tener una cuenta, así que tampoco se permite crear otra.</p></div>
   </div>
   <div class="bar" style="background: transparent; border-top: 0; text-align: center"><a href="#" style="font-size: 14px; font-weight: 500; color: #475061">Cómo funciona la recuperación</a></div>
 </div>''')
