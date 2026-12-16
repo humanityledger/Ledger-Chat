@@ -6653,5 +6653,9 @@
  "Until {time}": "До {time}",
  "Until tomorrow, {time}": "До завтра, {time}",
  "Until {date}": "До {date}",
- "A muted chat does not alert you. Its messages still arrive, and the change reaches your other devices.": "Чат без звука вас не уведомляет. Сообщения в нём по-прежнему приходят, а изменение переносится на другие ваши устройства."
+ "A muted chat does not alert you. Its messages still arrive, and the change reaches your other devices.": "Чат без звука вас не уведомляет. Сообщения в нём по-прежнему приходят, а изменение переносится на другие ваши устройства.",
+ "Choose a chat": "Выберите чат",
+ "Your messages are decrypted on this device.": "Ваши сообщения расшифровываются на этом устройстве.",
+ "With a chat open, {search} searches in it. {all} shows every shortcut.": "Когда чат открыт, {search} ищет в нём. {all} показывает все сочетания клавиш.",
+ "See all shortcuts": "Все сочетания клавиш"
 }

@@ -6653,5 +6653,9 @@
  "Until {time}": "直到 {time}",
  "Until tomorrow, {time}": "直到明天 {time}",
  "Until {date}": "直到 {date}",
- "A muted chat does not alert you. Its messages still arrive, and the change reaches your other devices.": "已静音的聊天不会提醒你。它的消息仍会到达，此更改也会同步到你的其他设备。"
+ "A muted chat does not alert you. Its messages still arrive, and the change reaches your other devices.": "已静音的聊天不会提醒你。它的消息仍会到达，此更改也会同步到你的其他设备。",
+ "Choose a chat": "选择一个聊天",
+ "Your messages are decrypted on this device.": "你的消息在这台设备上解密。",
+ "With a chat open, {search} searches in it. {all} shows every shortcut.": "打开聊天时，{search} 在其中搜索。{all} 显示所有快捷键。",
+ "See all shortcuts": "查看所有快捷键"
 }

@@ -6653,5 +6653,9 @@
  "Until {time}": "Hasta las {time}",
  "Until tomorrow, {time}": "Hasta mañana, {time}",
  "Until {date}": "Hasta el {date}",
- "A muted chat does not alert you. Its messages still arrive, and the change reaches your other devices.": "Un chat silenciado no te avisa. Sus mensajes siguen llegando, y el cambio llega a tus otros dispositivos."
+ "A muted chat does not alert you. Its messages still arrive, and the change reaches your other devices.": "Un chat silenciado no te avisa. Sus mensajes siguen llegando, y el cambio llega a tus otros dispositivos.",
+ "Choose a chat": "Elige un chat",
+ "Your messages are decrypted on this device.": "Tus mensajes se descifran en este dispositivo.",
+ "With a chat open, {search} searches in it. {all} shows every shortcut.": "Con un chat abierto, {search} busca en él. {all} muestra todos los atajos.",
+ "See all shortcuts": "Ver todos los atajos"
 }
