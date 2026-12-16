@@ -24,7 +24,7 @@
  * accent where money arrives. Colour still carries meaning only where it did before.
  */
 
-import { TokenLogo, hasUsdcMark } from '@/components/tokens/TokenLogo';
+import { TokenLogo, hasTokenMark } from '@/components/tokens/TokenLogo';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Check, Copy, Eye, EyeOff, X } from 'lucide-react';
@@ -132,7 +132,7 @@ const TOKEN_TINT: Record<string, string> = {
  * flat colour with its first letter.
  */
 export function TokenMark({ symbol, size = 28, bare }: { symbol: string; size?: number; shielded?: boolean; bare?: boolean }) {
-  if (hasUsdcMark(symbol)) return <TokenLogo symbol={symbol} size={size} bare={bare} />;
+  if (hasTokenMark(symbol)) return <TokenLogo symbol={symbol} size={size} bare={bare} />;
   const sym = (symbol || '?').toUpperCase();
   const dollar = /USD/.test(sym);
   const bg = dollar ? TOKEN_TINT.USD : TOKEN_TINT[sym] ?? TOKEN_TINT.HLC;

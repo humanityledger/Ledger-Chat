@@ -3,8 +3,12 @@
  * shows an amount (3 Dec 2026).
  *
  * cUSDC is the confidential form of USDC on Aztec (lib/payments/assets.ts), so it carries the USDC
- * mark with a small lock: the same dollar, kept private. USDC itself shows the mark alone. Other
- * tokens keep the flat mark of the wallet (TokenMark in components/zk/wallet/WalletUI.tsx).
+ * mark with a small lock: the same dollar, kept private. USDC itself shows the mark alone.
+ *
+ * 16 Dec 2026: ETH, USDT and DAI show their own marks too (public/tokens/*.svg, CC0, see
+ * public/tokens/ATTRIBUTION.md), so the public tip coins are recognisable at a glance instead of a
+ * coloured letter. Any other token keeps the flat mark of the wallet (TokenMark in
+ * components/zk/wallet/WalletUI.tsx).
  *
  * The picture is served at 64, 128, 256 and 512 px as lossless WebP (public/tokens), with a PNG
  * fallback for browsers without WebP, so it stays sharp at any size and pixel density on iPhone,
@@ -21,6 +25,18 @@ export function hasUsdcMark(symbol: string | undefined | null): boolean {
   return !!symbol && USDC_FAMILY.test(symbol.trim());
 }
 
+/** Vector marks for the other public coins (Ethereum mainnet tips, lib/payments/publicTipTokens.ts). */
+const VECTOR_MARKS: Record<string, string> = { ETH: '/tokens/eth.svg', USDT: '/tokens/usdt.svg', DAI: '/tokens/dai.svg' };
+
+function vectorMark(symbol: string | undefined | null): string | null {
+  return symbol ? VECTOR_MARKS[symbol.trim().toUpperCase()] ?? null : null;
+}
+
+/** True for every token with a real mark: USDC, cUSDC, ETH, USDT and DAI. */
+export function hasTokenMark(symbol: string | undefined | null): boolean {
+  return hasUsdcMark(symbol) || vectorMark(symbol) !== null;
+}
+
 /** True for cUSDC, the confidential form: the mark gets a lock. */
 export function isConfidentialUsdc(symbol: string | undefined | null): boolean {
   return !!symbol && /^c(?=usdc)/i.test(symbol.trim());
@@ -28,6 +44,14 @@ export function isConfidentialUsdc(symbol: string | undefined | null): boolean {
 
 /** `bare`: no lock badge, for places that draw their own badge on the mark (shield and unshield legs). */
 export function TokenLogo({ symbol, size = 28, className = '', bare = false }: { symbol: string; size?: number; className?: string; bare?: boolean }) {
+  const vector = vectorMark(symbol);
+  if (vector) {
+    return (
+      <span aria-hidden="true" data-token-logo={symbol} className={`relative inline-flex shrink-0 select-none ${className}`} style={{ width: size, height: size }}>
+        <img src={vector} width={size} height={size} alt="" draggable={false} decoding="async" style={{ width: size, height: size, borderRadius: '50%', display: 'block' }} />
+      </span>
+    );
+  }
   if (!hasUsdcMark(symbol)) return null;
   const lock = !bare && isConfidentialUsdc(symbol) && size >= 18;
   const badge = Math.max(10, Math.round(size * 0.44));
