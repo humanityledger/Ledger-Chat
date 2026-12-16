@@ -30,9 +30,10 @@ const noop = () => undefined;
 export default function CommunitiesHarness() {
   const view = useMemo(() => harnessCommunityView(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('view') : null), []);
   return (
-    <div className="min-h-[100dvh] w-full" style={{ background: 'var(--ld-canvas)' }} data-harness-ready="true" data-harness-view={view}>
+    // A fixed height, so Manage's own scroller works as it does inside the app's pane.
+    <div className="h-[100dvh] w-full flex flex-col overflow-hidden" style={{ background: 'var(--ld-canvas)' }} data-harness-ready="true" data-harness-view={view}>
       {(view === 'channels' || view === 'manage' || view === 'members') && (
-        <div className="mx-auto w-full max-w-[720px] min-h-[100dvh] flex flex-col">
+        <div className="mx-auto w-full max-w-[720px] flex-1 min-h-0 flex flex-col">
           <CommunityManage communityId={FIXTURE_COMMUNITY.id} myAddress={HARNESS_ME} onBack={noop} onGone={noop} fetchImpl={fixtureFetch} initialView={view === 'manage' ? 'rows' : view} onOpenChannel={noop} />
         </div>
       )}
