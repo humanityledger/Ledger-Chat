@@ -231,7 +231,8 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
           <h1 className="text-[22px] font-semibold tracking-[-0.025em] leading-none" style={{ color: INK }}>
             {tr("Private wallet")}
           </h1>
-          <NetworkChip label={ALPHA ? tr("Aztec Alpha · Ethereum mainnet") : tr(networkLabel())} live={ready} />
+          {/* On Aztec Alpha the header shows no network line (Stefan, 16 Dec 2026); test networks still name theirs. */}
+          {!ALPHA && <NetworkChip label={tr(networkLabel())} live={ready} />}
         </div>
         <IconButton label={tr("Close")} onClick={onClose}>
           <X size={20} strokeWidth={2} />
