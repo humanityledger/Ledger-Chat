@@ -129,8 +129,8 @@ DRAW(170, f'''<main style="flex: 1 1 100%; background: #15171c; display: flex; f
   </main>''')
 DRAW(171, f'''<main style="flex: 1 1 100%; background: #15171c; display: flex; flex-direction: column; padding: 24px; gap: 16px; box-sizing: border-box">
     <div style="display: flex; align-items: center; gap: 12px"><h1 class="ttl mx" style="color: #ffffff">Compartiendo tu pantalla con Estudio Arce</h1><button type="button" class="bs bd" style="background: #ffffff">Dejar de compartir</button></div>
-    <div style="flex: 1; display: flex; gap: 16px; min-height: 0"><div style="flex: 1; border-radius: 16px; border: 2px solid #ddab3d; background: #f7f8fa; display: flex; align-items: center; justify-content: center" role="img" aria-label="Tu pantalla compartida"><span class="t2">Ventana: planos-planta-baja.pdf</span></div><div style="width: 220px; display: flex; flex-direction: column; gap: 12px">{vtile('PB', 'Pablo')}{vtile('NU', 'Nuria')}{vtile('MV', 'Marc')}</div></div>
-    <p style="margin: 0; text-align: center; font-size: 13px; color: #c9ced6">Solo se comparte la ventana elegida. Las notificaciones se ocultan mientras compartes.</p>
+    <div style="flex: 1; display: flex; gap: 16px; min-height: 0"><div style="flex: 1; border-radius: 16px; border: 2px solid #ddab3d; background: #f7f8fa; display: flex; align-items: center; justify-content: center" role="img" aria-label="Tu pantalla compartida"><span class="t2">Lo que elegiste en el navegador</span></div><div style="width: 220px; display: flex; flex-direction: column; gap: 12px">{vtile('PB', 'Pablo')}{vtile('NU', 'Nuria')}{vtile('MV', 'Marc')}</div></div>
+    <p style="margin: 0; text-align: center; font-size: 13px; color: #c9ced6">Solo se comparte lo que elegiste en el navegador, sin sonido.</p>
     <div style="display: flex; justify-content: center; gap: 16px">{CTRL}</div>
   </main>''')
 DRAW(172, f'''<main style="flex: 1 1 100%; background: #15171c; display: flex; flex-direction: column; padding: 24px; gap: 16px; box-sizing: border-box">
@@ -159,8 +159,9 @@ page('D176.dc.html', 'Calidad baja', f'''<div class="scr" style="background: #ff
   <div class="body" style="align-items: center; padding-top: 40px; gap: 8px">{av('SR', 88)}<h1 style="margin: 16px 0 0; font-size: 24px; line-height: 30px; font-weight: 600">Sara Ruiz</h1><p class="t2" style="font-size: 15px; line-height: 22px">12:48</p><div style="margin-top: 8px">{status('warn', 'Calidad baja')}</div></div>
   <div style="flex: none; display: flex; justify-content: center; gap: 20px; padding: 8px 0 40px">{''.join(f'<button type="button" aria-label="{l}" style="width: 60px; height: 60px; border: 0; border-radius: 30px; background: {b}; display: flex; align-items: center; justify-content: center; cursor: pointer">{svg(P[i], c, 24, "2")}</button>' for i, l, b, c in [('mic', 'Silenciar micrófono', '#f2f4f7', '#15171c'), ('spk', 'Altavoz', '#f2f4f7', '#15171c'), ('hang', 'Colgar', '#b42318', '#ffffff')])}</div>
 </div>'''); BUILT.append(176)
-M(177, None, HERO('phonecall', 'Llamada terminada', 'Sara Ruiz · 12:48 · audio', 'subtle', True), C(RST('Calidad media', 'ok', 'Buena'), RS('Ruta', 'Directa entre los dos'), RS('Datos usados', '9,6 MB')),
-  N('lock', 'La llamada no se ha grabado. Este resumen solo está en tu dispositivo.'), bar_html=BAR2('Volver al chat', 'Llamar otra vez'))
+# Ola 46 (177): solo lo que guarda el registro de la llamada; sin calidad, ruta ni datos usados (no se conservan).
+M(177, None, HERO('phonecall', 'Llamada terminada', 'Sara Ruiz · 10:00 · Llamada de voz', 'subtle', True), C(RS('Duración', '12:48'), RS('Quién llamó', 'Tú'), RS('Jueves 18 de diciembre', 'De 10:00 a 10:12')),
+  N('lock', 'Ledger Chat no graba las llamadas. Este resumen sale de los mensajes de la llamada en este chat, cifrados de extremo a extremo; la otra persona ve la misma llamada.'), bar_html=BAR2('Volver al chat', 'Llamar otra vez'))
 web('D178.dc.html', 'Unirse a una llamada por enlace', f'''
   <div class="card" style="padding: 32px; display: flex; flex-direction: column; gap: 12px">
     <h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 600">Te han invitado a una videollamada</h1>
