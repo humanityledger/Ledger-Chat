@@ -15,7 +15,7 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
-**Actualización 16-dic, ola 49 (ajustes en escritorio y apariencia, ola 52 del plan):** integradas 210 y 233. 230 pasa de «Solo diseño» a «Falta una parte»: los temas oscuros solo tiñen el lienzo y las burbujas, y el tablero dibuja también oscuras la cabecera y el cuadro de escribir. 160 filas en «Integrado» según `scripts/design/map-status.py` en esta rama sobre `main` f80f1bb (sin la ola 48, #578, abierta).
+**Actualización 16-dic, ola 49 (ajustes en escritorio y apariencia, ola 52 del plan):** integradas 210 y 233. 230 pasa de «Solo diseño» a «Falta una parte»: los temas oscuros solo tiñen el lienzo y las burbujas, y el tablero dibuja también oscuras la cabecera y el cuadro de escribir. 162 filas en «Integrado» según `scripts/design/map-status.py` con esta ola y la 48 (#578) sobre `main`.
 
 **Actualización 16-dic, ola 47 (contactos y cuenta, ola 50 del plan):** integradas 188, 200, 202 y 212. Las rutas de PENDIENTE para 200 (`LedgerChatProfile`, la ficha de otra persona) y 202 (`SecurityCenter`, de la wallet protegida) no eran las pantallas del tablero: se integraron sobre la tarjeta del perfil y la pestaña Seguridad de `LedgerSettingsFull`. 158 filas en «Integrado» según `scripts/design/map-status.py`.
 
@@ -40,6 +40,7 @@
 
 **Actualización 14-dic, ola 9:** integradas 014, 050, 051, 182, 183, 187, 189, 190, 197 y 198. Quedan 53 integradas, 45 protegidas y 202 por integrar (193 diseñadas, 2 con base lista, 7 bloqueadas). El mapa (`INTEGRATION_MAP.md`) manda.
 
+**Actualización 16-dic, ola 48 (seguridad y servidor):** integradas 213 y 220. 209 pasa de «Solo diseño» a «Función nueva» (ficha propuesta) y 219 a «Falta una parte» (no hay aviso de cookies dibujado). Recuento: 160 filas en «Integrado» según `scripts/design/map-status.py`.
 **Actualización 16-dic, ola 40 (grupos, ola 41 del plan):** integradas 106 y 107. 108 pasa de «Solo diseño» a «Función nueva»: no hay pantalla que añada personas a un grupo de chat; solo su ficha. Recuento: 112 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`.
 
 **Actualización 15-dic, ola 30 (copia del historial y nodo):** integradas 031, 032 y 218. Recuento según el mapa: 107 filas en «Integrado» al unir `main` con las olas 28 y 29.
@@ -353,18 +354,18 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 206 | Bloqueados | Solo diseño | Bloqueados. |
 | 207 | Privacidad granular | Solo diseño | Decidido (16-12): sin plazo de la IP publicado; el texto dice que aún no está publicado (lo que ya dice la app). |
 | 208 | Notificaciones | **Integrado** (ola 24) | Ajustes › Notificaciones con la estructura del tablero: este dispositivo con icono y palabra y su única acción (`lib/push/pushStatus.ts`), «Qué se ve en el aviso» como grupo de radio sobre `hide_notification_content`, y los interruptores. La página `app/settings/notifications` (ajustes que no se guardaban y una promesa falsa de cifrado) redirige a Ajustes. Corregido de paso: el aviso push enviaba el texto del mensaje a nuestro servidor aunque las vistas previas estuvieran desactivadas (`pushRelayText`). Omitido (no existe): prueba de aviso, hora del último aviso, «solo el nombre», horas de silencio, excepciones (217). `test/unit/settings/notifications-board-208.test.ts`, `test/unit/privacy/push-relay-text.test.ts`. |
-| 209 | Ledger Relay propio | Solo diseño | Relay propio. Texto de la huella marcado como [FUNCIÓN PROPUESTA]: no se ha encontrado comprobación por huella. |
+| 209 | Ledger Relay propio | Función nueva | Revisado en la ola 48: no se puede elegir relay; el de las llamadas es el TURN del operador (`/api/calls/ice`) y `webrtc_ip_masking` obliga a usarlo. Los avisos no pasan por el relay. La huella no se puede comprobar desde una página web. Ficha `docs/plan/fichas/209-relay-propio.md` (Propuesta). |
 | 210 | Ajustes en escritorio | **Integrado** (ola 49) | `LedgerSettingsFull` en dos paneles: la sección abierta como título de página a la izquierda (`ld-display`), margen de 32 px. Fuera: «Quién puede escribirte» y «Vistas previas de enlaces», que Privacidad no tiene (tablero corregido). Pendiente de captura. |
 | 211 | Diagnóstico de mensajería | Solo diseño | `MessagingStatusPanel`. |
 | 212 | Últimos accesos | **Integrado** (ola 47) | `LastAccessPanel` (`lib/link/last-access.ts`) desde Seguridad › Actividad: este dispositivo «Ahora» y cada ordenador vinculado por `lastSeenAt`, que solo cambia cuando el ordenador abre Dispositivos vinculados o pide una firma (la nota lo dice). Solo lectura; desvincular sigue en Dispositivos vinculados. Fuera: con qué llave entró cada uno. |
-| 213 | Añadir una llave de acceso | Solo diseño | `BackupPasskeyCard`. |
+| 213 | Añadir una llave de acceso | **Integrado** (ola 48) | `BackupPasskeyCard` con tokens: «Paso N de 3», la nota de dónde conviene guardarla, el error con icono y la espera como palabra. Los tres pasos no cambian. Fuera: elegir en la app dónde se guarda (lo elige el navegador) y «por si pierdes la otra». Pendiente de captura. |
 | 214 | Bloqueo de la app | Falta una parte | Existe el bloqueo con PIN al abrir el chat (`biometric_lock`, «Ask for your PIN before the chat opens»); falta hacerlo con cara o huella (passkey). |
 | 215 | Liberar espacio | **Integrado** (ola 24) | Hojas «Clear cache» y «Manage media» con la estructura del tablero: qué se borra (filas ld-row con tamaño cuando el navegador lo da), qué se conserva y una acción de peligro que no es la principal. Omitido: el reparto por chat del tablero (no se mide). `test/unit/settings/free-space-board-215.test.ts`. |
 | 216 | Exportar un chat | Función nueva | No existe exportar un solo chat (sí la copia completa del historial). |
 | 217 | Excepciones de notificaciones | Función nueva | No existen excepciones de notificaciones por chat. |
 | 218 | Nodo de Aztec | **Integrado** (ola 30) | `NodeChoiceSheet`: nodo público o propio como grupo de radio, la dirección solo con «Uno propio», la red y el nodo en uso, qué ve el nodo y una acción que sigue a la elección (`nodeChoiceAction`). El motivo por el que se rechaza una dirección ya se traduce. Tablero corregido: el nodo predeterminado es el público de la red, no «el de Ledger Chat»; no se comprueba al guardar sino al abrir la wallet («Usar este nodo», no «Comprobar y guardar»), y lo que garantiza el código es que un nodo elegido nunca se sustituye por nuestro relay. |
-| 219 | Cookies y consentimiento | Solo diseño | `CookieContext`. |
-| 220 | Lo que ve nuestro servidor | Solo diseño | `DisclosurePanel`. Falta el [PLAZO] de la IP (207). |
+| 219 | Cookies y consentimiento | Falta una parte | Revisado en la ola 48: `CookieProvider` guarda `showBanner`, pero ningún componente dibuja el aviso. Falta el aviso, un inventario de las cookies reales y el texto con el abogado (OD-8). |
+| 220 | Lo que ve nuestro servidor | **Integrado** (ola 48) | `ServerSeesPanel` desde Quién ve qué, con la lista en `lib/privacy/server-sees.ts` (cada fila con sus archivos). Fuera: «Nunca» (vía de respaldo del servidor), los importes de los pagos (revisión aparte), el [PLAZO] de la IP (207) y «Novedades» (048). Pendiente de captura. |
 | 221 | Accesibilidad | Falta una parte | Reducir movimiento sigue al sistema; más contraste y subtítulos de notas de voz no existen. Texto corregido. |
 | 222 | Uso de datos | Función nueva | No existe el contador de uso de datos. |
 | 223 | Sobre Ledger Chat | Solo diseño | Falta un número de versión real: `package.json` dice 1.0.0. |

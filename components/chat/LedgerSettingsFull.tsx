@@ -62,6 +62,7 @@ import { BUBBLE_STYLES } from '@/lib/chat/bubbleStyles';
 import { setStickerEffectsEnabled, stickerEffectsEnabled } from './StickerSceneHost';
 import { LinkedDevicesPanel } from '@/components/link/LinkedDevicesPanel';
 import { LastAccessPanel } from '@/components/link/LastAccessPanel';
+import { ServerSeesPanel } from '@/components/chat/settings/ServerSeesPanel';
 import { ProfileHeaderCard, ProfilePanel, ProfileSharePanel, UsernameEditor } from './profile/ProfileShare';
 import { useT } from '@/lib/i18n/client';
 import { AVATAR_RADIUS, UserAvatar } from '@/components/chat/UserAvatar';
@@ -878,7 +879,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   icon={<Eye size={18} />}
                   label={tr("Who sees what")}
                   sublabel={tr("What our server, XMTP and the Aztec network can and cannot see.")}
-                  onTap={() => { window.open('/docs/data-inventory', '_blank', 'noopener'); }}
+                  onTap={() => setModal('server_sees')}
                 />
                 <Row
                   icon={<Lock size={18} />}
@@ -1755,6 +1756,9 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               {modal === 'last_access' && (
                 <LastAccessPanel onClose={() => setModal(null)} onOpenDevices={() => setModal('linked_devices')} />
               )}
+
+              {/* ── What our server sees (design 220): from lib/privacy/server-sees.ts; the full page is linked inside ── */}
+              {modal === 'server_sees' && <ServerSeesPanel onClose={() => setModal(null)} />}
 
               {/* ── Messaging status (2 Dec 2026): is messaging working on this device? ── */}
               {modal === 'messaging_status' && <MessagingStatusPanel onClose={() => setModal(null)} />}
