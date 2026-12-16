@@ -6,6 +6,7 @@
 
 Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se toca su aspecto), **Bloqueado por decisión** (005/006 entrar con wallet, 058 barra inferior: se queda el dock, 104/105 crear grupo desde el chat, 159/181 cifra de latencia).
 
+**15 de diciembre de 2026, ola 32 (entrada I):** integradas 001 (bienvenida), 022 (idioma al empezar) y 023 (sesión caducada): 113 filas en «Integrado» según `scripts/design/map-status.py`. 004 no se integró: /connect es más rico que el tablero y su opción de wallet depende de la decisión de 005 y 006. 023 vive en `PinPrompt`, no en `ConnectView`. Ver `PENDIENTE_2026-12-14.md`.
 **15 de diciembre de 2026, ola 31 (conversación):** integradas 059 (archivo grande recibido), 102 (vídeo dentro del chat) y 103 (escribiendo y presencia): 110 filas en «Integrado» en el mapa al unir `main` con las olas 28 a 30. 103 quita la animación en bucle de «escribiendo» y traduce la línea de presencia, que salía en inglés en todos los idiomas. Ver `PENDIENTE_2026-12-14.md`.
 **14 de diciembre de 2026, ola 28 (contactos):** integradas 184, 185, 191 y 192 (101 integradas en el mapa). 188 (lista de contactos) no se integró: la pestaña Contactos vive dentro de `LedgerChatV2` y merece su propia ola, y su «Cuenta de 3 días» necesita la edad de la cuenta, que la app no guarda (091, función nueva).
 
@@ -30,10 +31,10 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
-| 001 | Bienvenida sin asistencia | Móvil | `Main.dc.html` | `components/chat/LedgerChatOnboarding.tsx` (OnboardingFlow no se monta en ningún sitio) | Diseñado |
+| 001 | Bienvenida sin asistencia | Móvil | `Main.dc.html` | `components/chat/LedgerChatOnboarding.tsx` (ola 32: paso 1 con la estructura del tablero, «Paso n de N» en palabras, tres datos en una ld-card y una acción; fuera el verde heredado #20bd5a y el icono que giraba en bucle. Omitidos la comprobación «Disponible» del nombre y el paso de recuperación, que el código no tiene, y «Siempre avisamos antes de enviar dinero»; tablero corregido. OnboardingFlow no se monta en ningún sitio. Pendiente de captura) | Integrado |
 | 002 | Recuperar la cuenta | Móvil | `Recuperar.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
 | 003 | Persona verificada sin pasaporte | Móvil | `Verificacion.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
-| 004 | Entrar en Ledger Chat | Escritorio | `Connect.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
+| 004 | Entrar en Ledger Chat | Escritorio | `Connect.dc.html` | `components/connect/ConnectView.tsx` (no integrado en la ola 32: /connect ya es más rico que el tablero, con el material de ZKPassport fijado por `test/unit/connect/connect-design.test.ts`, y el tablero pone «Entrar con una wallet de Ethereum» al mismo nivel que la llave de acceso, que es lo que decide el bloqueo de 005 y 006; necesita decisión de Stefan) | Diseñado |
 | 005 | Entrar con una wallet de Ethereum | Móvil | `D005.dc.html` | `components/connect/ConnectView.tsx` | Bloqueado por decisión |
 | 006 | Firma rechazada en la wallet | Móvil | `D006.dc.html` | `components/connect/ConnectView.tsx` | Bloqueado por decisión |
 | 007 | Prueba humana del mosaico | Móvil | `Mosaico.dc.html` | `components/connect/HumanGateCard.tsx` (pendiente de decisión de Stefan: el tablero es un mosaico de avatares; `HumanGateCard` es otra prueba: cambiarla no es solo diseño) | Diseñado |
@@ -51,8 +52,8 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 019 | Verificación completada | Móvil | `D019.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
 | 020 | Borrar la cuenta: confirmación | Móvil | `D020.dc.html` | `components/settings/DeleteAccountSheet.tsx`, `app/api/user/account/route.ts`, `lib/account/deletion.ts`, `app/account/delete/page.tsx` | Integrado |
 | 021 | Aceptar los términos de la beta | Móvil | `D021.dc.html` | `components/beta/BetaRequestForm.tsx` | Diseñado |
-| 022 | Elegir idioma al empezar | Móvil | `D022.dc.html` | `components/chat/LedgerSettingsFull.tsx` | Diseñado |
-| 023 | Sesión caducada | Móvil | `D023.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
+| 022 | Elegir idioma al empezar | Móvil | `D022.dc.html` | `components/i18n/LanguagePicker.tsx` (ola 32: variante `start` en el paso 1 de `LedgerChatOnboarding`; la lista se abre en el sitio, dice que se puede cambiar luego en Ajustes y marca «Traducido por máquina» en ru, de y zh con `lib/i18n/languageHint.ts`; la misma marca en Ajustes. Elegir recarga la página en ese idioma; el «Continuar» del tablero es el «Comenzar configuración» del paso. Pendiente de captura) | Integrado |
+| 023 | Sesión caducada | Móvil | `D023.dc.html` | `components/chat/pin/PinPrompt.tsx` (ola 32: la fase sin sesión, tras un 401, es «Volver a iniciar sesión», sin teclado y con una acción a /connect; /connect no sabe por qué llegas. Sin plazo fijo: la cookie dura 7 días y `/api/auth/session-heal` la renueva hasta 30 días desde que entraste; tablero corregido. Pendiente de captura) | Integrado |
 
 ### Dispositivos y sincronización
 

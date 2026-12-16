@@ -6569,5 +6569,17 @@
  "Add a contact": "Añadir un contacto",
  "Other ways": "Otras formas",
  "Only people whose @username, name or address starts with what you type appear.": "Solo aparece quien tiene un @usuario, un nombre o una dirección que empieza por lo que escribes.",
- "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Esta página no muestra quién compartió el enlace. Ledger Chat lo busca cuando entras."
+ "This page does not show who shared the link. Ledger Chat looks it up after you sign in.": "Esta página no muestra quién compartió el enlace. Ledger Chat lo busca cuando entras.",
+ "Machine translated": "Traducido por máquina",
+ "You can change it later in Settings.": "Puedes cambiarlo luego en Ajustes.",
+ "Step {n} of {total}": "Paso {n} de {total}",
+ "Private messages and payments in one app": "Mensajes y pagos privados en una sola app",
+ "Three things worth knowing before you start.": "Tres cosas que conviene saber antes de empezar.",
+ "Only the people in the chat read it": "Solo lo leéis quienes estáis en el chat",
+ "Messages are encrypted on your device and we cannot read them. If you turn on notification previews, their text passes through our server.": "Los mensajes se cifran en tu dispositivo y no podemos leerlos. Si activas las vistas previas de los avisos, su texto pasa por nuestro servidor.",
+ "Your account lives on your devices": "Tu cuenta vive en tus dispositivos",
+ "There is no password we could reset. You can add a backup passkey or another device in Settings → Linked devices.": "No hay contraseña que podamos restablecer. Puedes añadir una llave de acceso de reserva u otro dispositivo en Ajustes → Dispositivos vinculados.",
+ "It is a beta": "Es una beta",
+ "Payments have limits during the beta, and the Aztec network is in its alpha.": "Los pagos tienen límites durante la beta y la red de Aztec está en fase alfa.",
+ "For your security, the session in this browser has ended. Your chats stay in your encrypted inbox.": "Por seguridad, la sesión de este navegador ha caducado. Tus chats siguen en tu buzón cifrado."
 }
