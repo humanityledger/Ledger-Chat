@@ -698,8 +698,10 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                     <button
                       type="button"
                       onClick={() => avatarFileRef.current?.click()}
-                      className="icon-btn absolute -bottom-1 -right-1 w-8 h-8 bg-[#15171c] rounded-full flex items-center justify-center shadow-md border-2 border-white hover:bg-black transition-colors"
+                      // 32 px to see, 44 px to tap: the ::before ring widens the target without changing the look (16 Dec 2026).
+                      className="icon-btn absolute -bottom-1 -right-1 w-8 h-8 bg-[#15171c] rounded-full flex items-center justify-center shadow-md border-2 border-white hover:bg-black transition-colors before:absolute before:-inset-1.5 before:content-['']"
                       title={tr("Change photo")}
+                      aria-label={tr("Change photo")}
                     >
                       <Camera size={14} className="text-white" />
                     </button>

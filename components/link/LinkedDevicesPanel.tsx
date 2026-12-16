@@ -115,7 +115,7 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
       {/* The title and Close stay in view while the list scrolls (visibility, 16 Dec 2026). */}
       <div className="sticky top-0 z-10 -mx-6 mb-4 flex items-center justify-between bg-white/95 px-6 py-2 backdrop-blur">
         <h3 className="text-[20px] font-semibold tracking-[-0.01em] text-[#0b0d12]">{t('Linked devices')}</h3>
-        <button type="button" onClick={onClose} aria-label={t('Close')} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f2f4f7]">
+        <button type="button" onClick={onClose} aria-label={t('Close')} className="flex shrink-0 items-center justify-center rounded-full bg-[#f2f4f7]" style={{ width: 44, height: 44 }}>
           <X size={16} className="text-[#5b606b]" />
         </button>
       </div>
@@ -161,7 +161,7 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
       {/* Design 024 (14 Dec 2026): one card of rows, each with a status in words, and what unlinking does. */}
       <div className="mb-2 mt-6 flex items-center justify-between">
         <p className="ld-label" data-testid="linked-count">{primary ? t('Linked computers') : t('Devices')}{data ? (primary ? ` · ${t('{count} of {max}', { count: data.devices.length, max: LINKED_COMPUTERS_MAX })}` : ` · ${data.devices.length}`) : ''}</p>
-        <button type="button" onClick={() => void load()} aria-label={t('Refresh')} className="ld-icon-btn">
+        <button type="button" onClick={() => void load()} aria-label={t('Refresh')} className="ld-icon-btn" style={{ width: 44, height: 44 }}>
           <RefreshCw size={14} className="text-[#5b606b]" />
         </button>
       </div>
