@@ -45,6 +45,7 @@ import { resolveInboxIdToAddress } from '@/lib/xmtp/client';
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
+import { LdNote } from '@/components/ledger-ds';
 
 const CommunityAnalytics = React.lazy(() => import('@/components/chat/CommunityAnalytics'));
 
@@ -1191,7 +1192,14 @@ function Channels({ channels, mls, community, xmtpClient, me, onOpen, onAdd, onD
           try { if (await onAdd(slug, setStep)) setN(''); } finally { setBusy(false); setStep(0); }
         }}
       >
-        <label htmlFor="manage-channel" className="text-[18px] font-semibold" style={{ color: INK }}>{t("Add a channel")}</label>
+        {/* Design 130 (16 Dec 2026): a new channel has a title, the community it goes into, and its name.
+            The board's "what it is for" and "who writes" are not here: no screen shows a channel's
+            description and channels have no posting permission of their own. */}
+        <div data-testid="new-channel">
+          <h2 className="ld-title">{t('New channel')}</h2>
+          {community?.name ? <p className="ld-small">{String(community.name)}</p> : null}
+        </div>
+        <label htmlFor="manage-channel" className="ld-meta font-semibold" style={{ color: INK }}>{t('Name')}</label>
         <input
           id="manage-channel"
           value={n}
@@ -1208,15 +1216,11 @@ function Channels({ channels, mls, community, xmtpClient, me, onOpen, onAdd, onD
           {problem ? t(problem) : slug ? t('Will appear as #{slug}', { slug }) : t('2 to 32 lowercase letters, digits or hyphens.')}
         </p>
         {busy && stepText && (
-          <div className="flex flex-col gap-2" role="status" aria-live="polite">
-            <p className="text-[16px]" style={{ color: INK }}>{stepText}</p>
-            <div className="h-1 w-full overflow-hidden rounded-full lg-recessed" aria-hidden="true">
-              <div className="h-full w-1/3 rounded-full bg-[#15171c] animate-[hl-indeterminate_1.2s_ease-in-out_infinite] motion-reduce:animate-none" />
-            </div>
-          </div>
+          // A still line with an icon, never a bar in a loop (NORMA §7).
+          <div role="status" aria-live="polite"><LdNote icon="clock">{stepText}</LdNote></div>
         )}
         <div className="flex justify-end">
-          <button type="submit" disabled={!slug || !!problem || busy} className={primary}>{busy ? t('Creating…') : t("Add")}</button>
+          <button type="submit" disabled={!slug || !!problem || busy} className={primary}>{busy ? t('Creating…') : t('Create the channel')}</button>
         </div>
       </form>
     </>
