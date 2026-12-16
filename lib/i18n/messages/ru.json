@@ -6693,5 +6693,15 @@
  "Group info": "Сведения о группе",
  "Favorite chat": "Избранный чат",
  "Shown once the group has synced on this device.": "Появится, когда группа синхронизируется на этом устройстве.",
- "Messages you send in this group from now on disappear for everyone after the time you choose. Messages already sent are not affected.": "Сообщения, которые вы отправите в эту группу с этого момента, исчезнут у всех через выбранное время. Уже отправленные не изменятся."
+ "Messages you send in this group from now on disappear for everyone after the time you choose. Messages already sent are not affected.": "Сообщения, которые вы отправите в эту группу с этого момента, исчезнут у всех через выбранное время. Уже отправленные не изменятся.",
+ "To approve each person before they join, turn it on after creating it in Manage › Moderation and slow mode.": "Чтобы одобрять каждого перед вступлением, включите это после создания в разделе «Управление › Модерация и медленный режим».",
+ "Step 2: the first channel and a welcome message.": "Шаг 2: первый канал и приветственное сообщение.",
+ "Start with few channels. You can add more when you need them, in Manage › Channels.": "Начните с небольшого числа каналов. Добавить новые можно, когда понадобится, в разделе «Управление › Каналы».",
+ "Main channel. It carries the community’s posts.": "Основной канал. В нём публикации сообщества.",
+ "Create «{name}»": "Создать «{name}»",
+ "New channel": "Новый канал",
+ "Create the channel": "Создать канал",
+ "The admins of {name} decide whether you join.": "Администраторы {name} решат, примут ли вас.",
+ "The admins of this community decide whether you join.": "Администраторы этого сообщества решат, примут ли вас.",
+ "Until then you cannot read its posts. Once an admin approves you, it appears in Your communities.": "До этого вы не видите его публикации. Когда администратор вас одобрит, сообщество появится в разделе «Ваши сообщества»."
 }

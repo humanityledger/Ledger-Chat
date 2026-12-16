@@ -6693,5 +6693,15 @@
  "Group info": "群组信息",
  "Favorite chat": "收藏的聊天",
  "Shown once the group has synced on this device.": "群组在此设备上同步后显示。",
- "Messages you send in this group from now on disappear for everyone after the time you choose. Messages already sent are not affected.": "从现在起你在此群组发送的消息会在你选择的时间后对所有人消失。已发送的消息不受影响。"
+ "Messages you send in this group from now on disappear for everyone after the time you choose. Messages already sent are not affected.": "从现在起你在此群组发送的消息会在你选择的时间后对所有人消失。已发送的消息不受影响。",
+ "To approve each person before they join, turn it on after creating it in Manage › Moderation and slow mode.": "如需在每个人加入前先批准，请在创建后到“管理 › 管理与慢速模式”中开启。",
+ "Step 2: the first channel and a welcome message.": "第 2 步：第一个频道和欢迎消息。",
+ "Start with few channels. You can add more when you need them, in Manage › Channels.": "先从少量频道开始。需要时可以在“管理 › 频道”中添加更多。",
+ "Main channel. It carries the community’s posts.": "主频道，承载社区的帖子。",
+ "Create «{name}»": "创建“{name}”",
+ "New channel": "新频道",
+ "Create the channel": "创建频道",
+ "The admins of {name} decide whether you join.": "{name} 的管理员会决定你是否可以加入。",
+ "The admins of this community decide whether you join.": "此社区的管理员会决定你是否可以加入。",
+ "Until then you cannot read its posts. Once an admin approves you, it appears in Your communities.": "在此之前你无法阅读其帖子。管理员批准后，它会出现在“你的社区”中。"
 }

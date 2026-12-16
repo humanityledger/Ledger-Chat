@@ -6693,5 +6693,15 @@
  "Group info": "Información del grupo",
  "Favorite chat": "Chat favorito",
  "Shown once the group has synced on this device.": "Aparece cuando el grupo se haya sincronizado en este dispositivo.",
- "Messages you send in this group from now on disappear for everyone after the time you choose. Messages already sent are not affected.": "Los mensajes que envíes a este grupo a partir de ahora desaparecen para todos tras el tiempo que elijas. Los ya enviados no cambian."
+ "Messages you send in this group from now on disappear for everyone after the time you choose. Messages already sent are not affected.": "Los mensajes que envíes a este grupo a partir de ahora desaparecen para todos tras el tiempo que elijas. Los ya enviados no cambian.",
+ "To approve each person before they join, turn it on after creating it in Manage › Moderation and slow mode.": "Para aprobar a cada persona antes de que entre, actívalo después de crearla en Gestionar › Moderación y modo lento.",
+ "Step 2: the first channel and a welcome message.": "Paso 2: el primer canal y un mensaje de bienvenida.",
+ "Start with few channels. You can add more when you need them, in Manage › Channels.": "Empieza con pocos canales. Podrás añadir más cuando haga falta, en Gestionar › Canales.",
+ "Main channel. It carries the community’s posts.": "Canal principal. Lleva las publicaciones de la comunidad.",
+ "Create «{name}»": "Crear «{name}»",
+ "New channel": "Nuevo canal",
+ "Create the channel": "Crear el canal",
+ "The admins of {name} decide whether you join.": "La administración de {name} decide si entras.",
+ "The admins of this community decide whether you join.": "La administración de esta comunidad decide si entras.",
+ "Until then you cannot read its posts. Once an admin approves you, it appears in Your communities.": "Mientras tanto no ves sus publicaciones. Cuando alguien de la administración te apruebe, aparecerá en Tus comunidades."
 }

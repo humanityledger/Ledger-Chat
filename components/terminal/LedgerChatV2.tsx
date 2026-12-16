@@ -44,6 +44,7 @@ import { PermissionSheet, type PermissionAsk } from '@/components/chat/Permissio
 import { isCommunityGroup, isLegacyCommunityGroupName } from '@/lib/communities/group-marker';
 import { encodeDraft, inputAfterRemoteDraft } from '@/lib/chat/draft-sync';
 import { syncCommunitiesMlsMembership } from '@/lib/communities/mls';
+import { JoinRequestSentSheet, requestedCommunityName } from '@/components/communities/JoinRequestSentSheet';
 import { completeSessionHandshake } from '@/lib/scan/sessionHandshake';
 import { PadlockLoader, isWalletInitError } from '@/components/terminal/PadlockLoader';
 import { HLLogo } from '@/components/shared/HLLogo';
@@ -640,6 +641,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     return () => window.removeEventListener(VALUE_HANDOFF_EVENT, onHandoff);
   }, []);
 
+  // Design 134: an invite link that needs approval opens "Request sent" (was a toast).
+  const [joinRequestSent, setJoinRequestSent] = useState<{ name: string | null } | null>(null);
+
   // [FEATURE] Auto-open chat from URL (simpler contact addition)
   useEffect(() => {
     if (!isMounted || !address || !client) return;
@@ -691,7 +695,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           });
           const data = await res.json();
           if (res.ok && data.status === 'PENDING_APPROVAL') {
-            toast.success(tr("Request sent to {name}. You can open it once an admin approves you.", { name: data.community?.name ?? '' }));
+            setJoinRequestSent({ name: requestedCommunityName(data) });
           } else if (res.ok && data.community) {
             setActivePeer(null);
             setActiveCommunity(data.community.id);
@@ -11049,6 +11053,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
            if (sent > 0) toast.success(sent === 1 ? tr("Forwarded to {getDisplayName}", { getDisplayName: getDisplayName(ids[0]) }) : tr("Forwarded to {count} chats", { count: sent }));
          }}
        />
+
+       {joinRequestSent && <JoinRequestSentSheet name={joinRequestSent.name} onClose={() => setJoinRequestSent(null)} />}
 
        <ScheduledMessagesSheet
          open={showScheduledList && !!activePeer}

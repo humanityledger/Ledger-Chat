@@ -18,6 +18,8 @@ Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se t
 **15 de diciembre de 2026, ola 33 (verificación y beta):** integradas 009 (acceso a la beta), 010 (solicitud de beta enviada) y 019 (verificación completada): 113 filas en «Integrado» según `scripts/design/map-status.py` en esta rama sobre `main` a33ca21 (la ola 32, PR #553, sigue abierta). 007 y 008 no se integraron: están pendientes de decisión de Stefan. 019 vive en la cabecera de Ajustes › Privacidad; la bienvenida tras verificar es `IdentityWelcome`, protegida. Ver `PENDIENTE_2026-12-14.md`.
 **14 de diciembre de 2026, ola 28 (contactos):** integradas 184, 185, 191 y 192 (101 integradas en el mapa). 188 (lista de contactos) no se integró: la pestaña Contactos vive dentro de `LedgerChatV2` y merece su propia ola, y su «Cuenta de 3 días» necesita la edad de la cuenta, que la app no guarda (091, función nueva).
 
+**16 de diciembre de 2026, ola 41 (crear una comunidad, ola 42 del plan):** integradas 119 y 131 (crear una comunidad en dos pasos), 130 (nuevo canal) y 134 (solicitud de entrada enviada): 114 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main`. Palabra unificada: «canal» (como dice la app en los cinco idiomas) en lugar de «tema» en los tableros de comunidades (`docs/design/canvas/gen`). Corregido de paso: el progreso al crear un canal era una barra en bucle.
+
 **14 de diciembre de 2026, ola 25 (apariencia):** integradas 225, 231 y 235 (91 integradas en el mapa). 228 no tiene efecto visible (`ui_density` no llega a ninguna burbuja) y 230 es la conversación real en tema oscuro: quedan en «Diseñado». Ver `PENDIENTE_2026-12-14.md`.
 
 **14 de diciembre de 2026, ola 24 (Ajustes):** integradas 201 (nombre de usuario), 208 (notificaciones) y 215 (liberar espacio). Corregido de paso: el aviso push llevaba el texto del mensaje a nuestro servidor aunque las vistas previas estuvieran desactivadas. Recuento del mapa: 88 integradas, 155 diseñadas, 1 con base lista, 45 protegidas, 7 bloqueadas, 2 por decisión y 2 función nueva.
@@ -182,34 +184,34 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
-| 117 | Comunidad con temas | Móvil | `Comunidad.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Integrado |
+| 117 | Comunidad con canales | Móvil | `Comunidad.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Integrado |
 | 118 | Mis comunidades | Móvil | `Comunidades.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Integrado |
-| 119 | Crear una comunidad | Móvil | `ComunidadCrear.dc.html` | `components/communities/CreateCommunitySheet.tsx` | Diseñado |
+| 119 | Crear una comunidad | Móvil | `ComunidadCrear.dc.html` | `components/communities/CreateCommunitySheet.tsx` (ola 41: «Paso 1 de 2» con palabras en lugar de puntos; nombre, descripción y «¿Quién puede unirse?» (privada con invitación o pública en Descubrir) en el mismo paso; nota de que la aprobación de cada persona se activa después en Gestionar › Moderación y modo lento. Omitido: la imagen, que la creación no guarda, y «Con aprobación» como opción de creación, que es un ajuste. Pendiente de captura) | Integrado |
 | 120 | Ajustes de la comunidad | Móvil | `ComunidadAjustes.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
 | 121 | Miembros y roles | Móvil | `ComunidadMiembros.dc.html` | `components/communities/MemberSheet.tsx` | Diseñado |
 | 122 | Solicitudes de entrada | Móvil | `ComunidadSolicitudes.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
 | 123 | Moderación | Móvil | `ComunidadModeracion.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
-| 124 | Mensajes de un tema | Móvil | `ComunidadTema.dc.html` | `components/communities/CommunityReader.tsx` | Diseñado |
+| 124 | Mensajes de un canal | Móvil | `ComunidadTema.dc.html` | `components/communities/CommunityReader.tsx` | Diseñado |
 | 125 | Comunidad en escritorio | Escritorio | `D125.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
 | 126 | Unirse con una invitación | Escritorio | `D126.dc.html` | `app/join/[code]/page.tsx` | Integrado |
 | 127 | Publicaciones de un canal | Escritorio | `D127.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
 | 128 | Perfil de un miembro | Móvil | `D128.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
 | 129 | Estadísticas para la administración | Escritorio | `D129.dc.html` | `components/chat/CommunityAnalytics.tsx` (cifras en tarjetas ld; sin la frase «sin leer ningún mensaje»: en comunidades cifradas las cifras se calculan leyendo los canales en el dispositivo) | Integrado |
-| 130 | Crear un tema | Móvil | `D130.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
-| 131 | Crear una comunidad: primeros temas | Móvil | `D131.dc.html` | `components/communities/CreateCommunitySheet.tsx` | Diseñado |
+| 130 | Crear un canal | Móvil | `D130.dc.html` | `components/communities/CommunityManage.tsx` (ola 41, Gestionar › Canales: «Nuevo canal» con el nombre de la comunidad debajo, «Nombre» y «Crear el canal»; el progreso es una línea fija con icono en lugar de una barra en bucle. Omitido: «Para qué es», porque ninguna pantalla muestra la descripción de un canal, y «Quién escribe», porque los canales no tienen permisos propios. La ruta del mapa decía `LedgerCommunitiesTab.tsx`. Pendiente de captura) | Integrado |
+| 131 | Crear una comunidad: primeros canales | Móvil | `D131.dc.html` | `components/communities/CreateCommunitySheet.tsx` (ola 41: «Paso 2 de 2» con el canal #general que el servidor crea con cada comunidad (principal, cifrado de extremo a extremo), «Podrás añadir más en Gestionar › Canales», el mensaje de bienvenida y «Crear «nombre»». Omitido: elegir canales sugeridos al crear y «Solo administración», que el código no hace (`[FUNCIÓN PROPUESTA]` en el tablero). Pendiente de captura) | Integrado |
 | 132 | Archivos de la comunidad | Móvil | `D132.dc.html` | `components/communities/CommunityMediaSheet.tsx` (sin autor ni tema por archivo: la lista no los guarda; tamaño y fecha) | Integrado |
 | 133 | Invitación caducada | Móvil | `D133.dc.html` | `app/join/[code]/page.tsx` | Integrado |
-| 134 | Solicitud de entrada enviada | Móvil | `D134.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
+| 134 | Solicitud de entrada enviada | Móvil | `D134.dc.html` | `components/communities/JoinRequestSentSheet.tsx` (ola 41: hoja «Solicitud enviada» en lugar de un aviso que desaparecía, desde `LedgerCommunitiesTab.tsx` y desde el enlace `?join=` de `LedgerChatV2.tsx`: la administración decide, mientras tanto no ves las publicaciones y, aprobada, aparece en Tus comunidades. Omitido: «Te avisaremos aquí» (no se envía ningún aviso al aprobar) y «Retirar la solicitud» (no hay ruta para retirarla). Pendiente de captura) | Integrado |
 | 135 | Normas de la comunidad | Móvil | `D135.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
 | 136 | Expulsar a un miembro: confirmación | Móvil | `D136.dc.html` | `components/chat/ui/ConfirmDialog.tsx` en `CommunityManage` y `MemberSheet` | Integrado |
 | 137 | Modo lento activo | Móvil | `D137.dc.html` | `components/communities/CommunityReader.tsx` | Integrado |
 | 138 | Comunidad antigua en solo lectura | Móvil | `D138.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
 | 139 | Transferir la propiedad | Móvil | `D139.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
-| 140 | Encuesta en un tema | Móvil | `D140.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
+| 140 | Encuesta en un canal | Móvil | `D140.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
 | 141 | Moderación: denuncias resueltas | Móvil | `D141.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
 | 142 | Invitaciones a comunidades recibidas | Móvil | `D142.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
 | 143 | Permisos de un rol | Móvil | `D143.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
-| 144 | Tema archivado | Móvil | `D144.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
+| 144 | Canal archivado | Móvil | `D144.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
 | 145 | Anuncio fijado | Móvil | `D145.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
 | 146 | Silenciar una comunidad | Móvil | `D146.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |
 
