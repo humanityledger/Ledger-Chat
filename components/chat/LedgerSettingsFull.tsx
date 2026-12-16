@@ -1685,13 +1685,17 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', stiffness: 340, damping: 30 }}
-              className="w-full max-w-lg lg-sheet rounded-t-[28px] overflow-hidden"
-              style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
+              className="w-full max-w-lg lg-sheet rounded-t-[28px] overflow-hidden flex flex-col"
+              style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))', maxHeight: 'calc(100dvh - max(12px, env(safe-area-inset-top)))' }}
             >
               {/* Handle */}
               <div className="flex justify-center pt-3 pb-1">
                 <div className="w-10 h-1 rounded-full bg-[#e4e7ec]" />
               </div>
+              {/* Visibility (16 Dec 2026, docs/plan/PROMPT_MODERACION_Y_SOPORTE.md §6): the sheet is capped at the screen's
+                  height and its content scrolls here. It used to grow past the top edge, where its title and close button
+                  could not be reached (Linked devices with several computers). */}
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-testid="settings-sheet-scroll">
 
               {/* ── Linked devices (WhatsApp / Signal model) ── */}
               {modal === 'linked_devices' && (
@@ -1983,6 +1987,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                 );
               })()}
 
+              </div>
             </motion.div>
           </motion.div>
         )}
