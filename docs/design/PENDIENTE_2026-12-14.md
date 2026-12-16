@@ -15,6 +15,8 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 16-dic, ola 53 (llamadas, bloque B):** integradas 164 y 180. Siguen fuera del bloque B, con su motivo en la fila: 015 y 030 (pantalla de la primera sincronización), 040 (fila de historias), 088 y 195 (decisión de Stefan, en #583), 123 (moderación con efectos sobre terceros), 125 (comunidad en escritorio), 214 (passkey), 219 (cookies, OD-8), 221 (contraste y subtítulos, con 232), 230 (tema oscuro de cabecera y cuadro, por decidir) y 291 (notificación de llamada: las mismas reglas de privacidad que 290, que necesita ficha). Recuento: 166 filas en «Integrado» según `scripts/design/map-status.py` sobre `main` 18632f0.
+
 **Actualización 16-dic, ola 50 (llamada minimizada y en escritorio):** integradas 168 y 170. 168 se decide en esta ola: la isla dice «Llamada con …» y «Volver» en palabras (NORMA, estado con icono y palabra) y deja de palpitar. 170 conserva la imagen propia arrastrable dentro del recuadro en lugar de la columna fija del tablero. 164 filas en «Integrado» según `scripts/design/map-status.py`.
 
 **Actualización 16-dic, ola 49 (ajustes en escritorio y apariencia, ola 52 del plan):** integradas 210 y 233. 230 pasa de «Solo diseño» a «Falta una parte»: los temas oscuros solo tiñen el lienzo y las burbujas, y el tablero dibuja también oscuras la cabecera y el cuadro de escribir. 162 filas en «Integrado» según `scripts/design/map-status.py` con esta ola y la 48 (#578) sobre `main`.
