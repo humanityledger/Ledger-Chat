@@ -213,6 +213,7 @@ export function SelfView({
   onSwitchCamera,
   children,
   label,
+  caption,
 }: {
   corner: Corner;
   onCorner: (c: Corner) => void;
@@ -220,6 +221,8 @@ export function SelfView({
   onSwitchCamera?: () => void;
   children: React.ReactNode;
   label: string;
+  /** Whose picture it is, written on it (design 162: "You"); the label already says it to screen readers. */
+  caption?: string;
 }) {
   const tr = useT();
   const pos: React.CSSProperties = {
@@ -250,6 +253,7 @@ export function SelfView({
       onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && onTap) { e.preventDefault(); onTap(); } }}
     >
       {children}
+      {caption && <span className={s.pipTag} aria-hidden="true">{caption}</span>}
       {onSwitchCamera && (
         <button
           type="button"
