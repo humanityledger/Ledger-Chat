@@ -6675,5 +6675,8 @@
  "These are your system's own emoji.": "Son los emoji de tu sistema.",
  "Stickers are Ledger Chat's own. Some play a short moment across the chat when you tap them. Turn on Sticker effects in Chat appearance to play it when they arrive.": "Los stickers son de Ledger Chat. Algunos ocupan el chat un instante cuando los tocas. Activa Efectos de stickers en Apariencia del chat para que lo hagan al llegar.",
  "Stickers are Ledger Chat's own. Some play a short moment across the chat when they arrive and when you tap them.": "Los stickers son de Ledger Chat. Algunos ocupan el chat un instante al llegar y cuando los tocas.",
- "What you search for goes through our server to GIPHY. The GIFs load from GIPHY.": "Lo que buscas pasa por nuestro servidor hasta GIPHY. Los GIF se cargan desde GIPHY."
+ "What you search for goes through our server to GIPHY. The GIFs load from GIPHY.": "Lo que buscas pasa por nuestro servidor hasta GIPHY. Los GIF se cargan desde GIPHY.",
+ "Encrypted on this device and sent only to your other devices. No one else can read it, not even us.": "Se cifra en este dispositivo y solo llega a tus otros dispositivos. Nadie más puede leerlo, tampoco nosotros.",
+ "Loading notes": "Cargando notas",
+ "Every note is deleted on this device and on your other devices. This cannot be undone.": "Se borran todas las notas en este dispositivo y en tus otros dispositivos. No se puede deshacer."
 }

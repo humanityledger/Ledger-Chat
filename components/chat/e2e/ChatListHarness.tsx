@@ -20,6 +20,7 @@
 import React, { useMemo, useState } from 'react';
 // The bubble styles (.bs-*): LedgerChatV2 imports them, and the harness does not mount it.
 import '@/app/ledger-chat-settings.css';
+import { MediaViewer } from '@/components/chat/MediaViewer';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { MessageBubble } from '@/components/chat/MessageBubble';
 import SwipeableConversationRow from '@/components/chat/SwipeableConversationRow';
@@ -132,6 +133,8 @@ function Conversation() {
   const typing = param('state') === 'typing';
   // &state=media: the thread ends with a file sent in encrypted pieces (059).
   const messages = param('state') === 'media' ? FIXTURE_MEDIA_MESSAGES : FIXTURE_MESSAGES;
+  // &state=viewer: the photo viewer (067) open over the thread, with a drawn placeholder (no network).
+  const [viewer, setViewer] = useState<string | null>(() => (param('state') === 'viewer' ? HARNESS_PHOTO : null));
   return (
     <div className="relative flex flex-col flex-1 min-h-0 min-w-0" data-harness="conversation">
       <ConversationHeader
@@ -173,7 +176,7 @@ function Conversation() {
               onReply={() => undefined}
               onReact={() => undefined}
               onContextMenu={() => undefined}
-              onOpenLightbox={() => undefined}
+              onOpenLightbox={(url: string) => setViewer(url)}
               formatMessagePreview={(c: string) => c}
               senderAddress={isMe ? HARNESS_ME : FIXTURE_PEER.peerAddress}
               replySender={(id: string) => {
@@ -187,9 +190,13 @@ function Conversation() {
       </div>
       </div>
       {isHarnessSheet(sheet) && <ChatSheetsHarness sheet={sheet} />}
+      {viewer && <MediaViewer url={viewer} title={FIXTURE_PEER.displayLabel} meta={new Date(Date.UTC(2026, 11, 11, 17, 4)).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} onClose={() => setViewer(null)} onReply={() => setViewer(null)} />}
     </div>
   );
 }
+
+/** A grey 3:4 placeholder for the viewer shot, drawn inline so nothing is fetched. */
+const HARNESS_PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200"><rect width="900" height="1200" fill="#2b2f38"/><rect x="150" y="420" width="600" height="360" rx="24" fill="#3d424b"/></svg>')}`;
 
 export default function ChatListHarness({ view }: { view: 'chatlist' | 'conversation' }) {
   const [activePeer, setActivePeer] = useState<string | null>(view === 'conversation' ? FIXTURE_PEER.peerAddress : null);

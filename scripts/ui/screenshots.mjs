@@ -150,6 +150,7 @@ const HARNESS = [
   ['harness-conversation', '/chat?e2e=conversation'],
   ['harness-conversation-typing', '/chat?e2e=conversation&state=typing'],
   ['harness-conversation-media', '/chat?e2e=conversation&state=media'],
+  ['harness-conversation-viewer', '/chat?e2e=conversation&state=viewer'],
 ];
 const HARNESS_VIEWPORTS = [
   ['390x844', { width: 390, height: 844 }],
