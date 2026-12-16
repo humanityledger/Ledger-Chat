@@ -47,6 +47,9 @@ export async function POST(req: NextRequest) {
       if (!next || next.communityMls !== true) {
         return NextResponse.json({ error: 'The new community no longer exists.', code: 'COMMUNITY_NOT_FOUND' }, { status: 404 });
       }
+      // Frozen or removed by Ledger Chat: not even its old members follow it in (audit C-08).
+      const closedNext = refuseJoin(next);
+      if (closedNext) return closedNext;
       try {
         await (prisma as any).communityMember.create({ data: { communityId: next.id, walletAddress: caller, role: 'MEMBER' } });
       } catch (e: any) {

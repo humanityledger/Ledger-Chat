@@ -114,7 +114,11 @@ export async function GET(req: Request) {
     const before = searchParams.get('before');
     const since = searchParams.get('since');
     const limitParam = searchParams.get('limit');
-    const limit = limitParam ? Math.min(Math.max(parseInt(limitParam, 10), 1), 100) : 50;
+    // Audit C-15: a bad number or date answered 500; now 400.
+    const parsedLimit = limitParam ? parseInt(limitParam, 10) : 50;
+    if (!Number.isFinite(parsedLimit)) return NextResponse.json({ error: 'Invalid limit' }, { status: 400 });
+    const limit = Math.min(Math.max(parsedLimit, 1), 100);
+    for (const d of [before, since]) if (d && Number.isNaN(Date.parse(d))) return NextResponse.json({ error: 'Invalid date' }, { status: 400 });
 
     if (!communityId) {
       return NextResponse.json({ error: 'Missing communityId' }, { status: 400 });
@@ -122,15 +126,15 @@ export async function GET(req: Request) {
 
     const community = await (prisma as any).community.findUnique({
       where: { id: communityId },
-      select: { id: true, isPrivate: true, ownerAddress: true }
+      select: { id: true, isPrivate: true, ownerAddress: true, moderationStatus: true }
     });
 
     if (!community) {
       return NextResponse.json({ error: 'Community not found' }, { status: 404 });
     }
 
-    // A-023: Check membership in private communities
-    if (community.isPrivate) {
+    // A-023: Check membership in private communities (and in one Ledger Chat removed, audit C-14)
+    if (community.isPrivate || community.moderationStatus === 'REMOVED') {
       const auth = await requireWallet(req as any);
       if (auth.errorResponse) return auth.errorResponse;
       const caller = auth.walletAddress;

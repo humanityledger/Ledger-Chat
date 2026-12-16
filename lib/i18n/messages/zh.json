@@ -6908,5 +6908,8 @@
  "{action} {count} communities?": "{action}：{count} 个社区？",
  "{count} selected": "已选 {count} 个",
  "{text} Every community they own is frozen.": "{text} 其拥有的所有社区都会被冻结。",
- "{text} Every community they own is removed too.": "{text} 其拥有的所有社区也会被移除。"
+ "{text} Every community they own is removed too.": "{text} 其拥有的所有社区也会被移除。",
+ "They need to have you as a contact, or ask to join with the invite link.": "对方需要把你存为联系人，或通过邀请链接申请加入。",
+ "This person cannot be added.": "无法添加此人。",
+ "A community has at most 50 channels.": "一个社区最多有 50 个频道。"
 }

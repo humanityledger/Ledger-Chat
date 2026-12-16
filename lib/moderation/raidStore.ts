@@ -6,7 +6,7 @@
 import { prisma } from '@/lib/prisma';
 import {
   accountAgeDays, decidePublicFace, isSurge, reviewReasonText, shouldAutoHide,
-  SURGE_LOCKDOWN_MINUTES, SURGE_WINDOW_MINUTES, type FaceDecision,
+  NEW_ACCOUNT_DAYS, SURGE_LOCKDOWN_MINUTES, SURGE_WINDOW_MINUTES, type FaceDecision,
 } from './raid';
 import { logAction } from './store';
 
@@ -111,8 +111,15 @@ export async function autoHideOnReports(communityId: string): Promise<boolean> {
     const rows: { reporterAddress: string; reason: string | null }[] = await db.moderationReport.findMany({
       where: { messageHash: key, status: { not: 'RESOLVED' } }, select: { reporterAddress: true, reason: true },
     });
-    const people = new Set(rows.map((r) => r.reporterAddress.toLowerCase())).size;
-    const childSafety = rows.some((r) => r.reason === 'child_safety');
+    // Only established accounts count (audit C-17): otherwise three brand-new accounts, or one for a
+    // child-safety report, could take any public community out of Discover.
+    const reporters = [...new Set(rows.map((r) => r.reporterAddress.toLowerCase()))];
+    const bindings: { wallet: string; createdAt: Date }[] = reporters.length
+      ? await db.personhoodBinding.findMany({ where: { wallet: { in: reporters } }, select: { wallet: true, createdAt: true } }).catch(() => [])
+      : [];
+    const established = new Set(bindings.filter((b) => (accountAgeDays(b.createdAt) ?? 0) >= NEW_ACCOUNT_DAYS).map((b) => b.wallet.toLowerCase()));
+    const people = reporters.filter((r) => established.has(r)).length;
+    const childSafety = rows.some((r) => r.reason === 'child_safety' && established.has(r.reporterAddress.toLowerCase()));
     if (!shouldAutoHide(people, childSafety)) return false;
     const r = await db.community.updateMany({
       where: { id: communityId, moderationStatus: { in: ['ACTIVE', 'PENDING_REVIEW'] }, isPrivate: false },

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { findSuspensionForWallet } from '@/lib/moderation/store';
 import { refuseIfCommunityLocked } from '@/lib/moderation/gates';
 import { legacyPostsClosed } from '@/lib/communities/legacy';
 import { prisma } from '@/lib/prisma';
@@ -50,7 +51,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       take: 1000,
     });
     const community = await (prisma as any).community.findUnique({ where: { id: communityId }, select: { ownerAddress: true } });
-    const manager = String(community?.ownerAddress || '').toLowerCase() === caller || mine.role === 'ADMIN';
+    // The owner may have no member row (mine is null): reading mine.role crashed their list (audit C-16).
+    const manager = String(community?.ownerAddress || '').toLowerCase() === caller || mine?.role === 'ADMIN';
     const requests = manager ? await listJoinRequests(communityId).catch(() => []) : [];
     const [names, verified] = await Promise.all([
       memberNames([...members.map((m: any) => m.walletAddress), ...requests.map((r) => r.address)]),
@@ -98,6 +100,20 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     if (current === 'OWNER') return NextResponse.json({ error: 'The owner is already a member' }, { status: 409 });
     // Adding someone who is already in changes nothing: roles change through PATCH, with its checks.
     if (current) return NextResponse.json({ error: 'Already a member', code: 'ALREADY_MEMBER' }, { status: 409 });
+
+    // Nobody is put in a community without having a say (audit C-06): an admin adds someone who asked
+    // to join, or who saved the admin as a contact (they know each other). On MLS, being a member
+    // also hands over the channel's history, so this is consent to content, not only to a list.
+    // A suspended person is not added by anyone.
+    const [asked, knows, suspended] = await Promise.all([
+      listJoinRequests(communityId).then((l) => l.some((r) => r.address === target)).catch(() => false),
+      (prisma as any).chatContact.findUnique({ where: { owner_peer: { owner: target, peer: caller } }, select: { id: true } }).catch(() => null),
+      findSuspensionForWallet(target),
+    ]);
+    if (suspended) return NextResponse.json({ error: 'This person cannot be added.', code: 'SUSPENDED' }, { status: 403 });
+    if (!asked && !knows) {
+      return NextResponse.json({ error: 'They need to have you as a contact, or ask to join with the invite link.', code: 'NEEDS_CONSENT' }, { status: 403 });
+    }
 
     const member = await (prisma as any).communityMember.create({
       data: { communityId, walletAddress: target, role },
