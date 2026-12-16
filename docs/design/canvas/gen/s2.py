@@ -79,7 +79,7 @@ D(94, 'chats', 'Nuevo artículo', FIELD('t', 'Título', 'Guía de errores frecue
 D(95, 'com', 'Guía de errores frecuentes en Noir',
   '<p class="t3">Hugo Gil · Builders Madrid › Noir y contratos · 8 min de lectura</p>',
   '<div style="font-size: 17px; line-height: 28px; color: #15171c; display: flex; flex-direction: column; gap: 16px"><p style="margin: 0">Cuando insertas notas antes de nullificarlas, el circuito comprueba un estado que todavía no existe y la prueba falla sin un mensaje claro.</p><p style="margin: 0">La solución es ordenar las operaciones: primero se nullifican las notas que se gastan y después se crean las nuevas.</p><p style="margin: 0">[CONTINÚA EL ARTÍCULO]</p></div>',
-  C(R('reply', 'Comentar en el canal', '6 comentarios'), R('send', 'Compartir en un chat')), width=720)
+  C(R('reply', 'Comentar en el tema', '6 comentarios'), R('send', 'Compartir en un chat')), width=720)
 CHAT(96, 'Sara Ruiz', 'Persona verificada', [day('Hoy'), bout('Mira esto: https://catastro.gob.es/consulta', '10:50'),
      N('shield', '[FUNCIÓN PROPUESTA] Sin vista previa. Hoy las vistas previas siempre se piden a través de nuestro servidor.')])
 OVER(97, 'chat', f'<div class="mFade" role="status" style="position: absolute; left: 16px; right: 16px; bottom: 32px; min-height: 48px; border-radius: 12px; background: #15171c; color: #ffffff; display: flex; align-items: center; gap: 10px; padding: 12px 16px; box-sizing: border-box; font-size: 14px">{svg(P["check"], "#ffffff", 16, "2.2")}<span class="mx">Enlace copiado. Solo lo abre quien ya está en este chat.</span></div>')
