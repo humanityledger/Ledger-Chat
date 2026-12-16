@@ -5,7 +5,7 @@
  */
 import { HARNESS_ME } from './chatFixtures';
 
-export const HARNESS_COMMUNITY_VIEWS = ['create', 'create-channels', 'channels', 'request-sent', 'manage', 'members', 'member'] as const;
+export const HARNESS_COMMUNITY_VIEWS = ['create', 'create-channels', 'channels', 'request-sent', 'manage', 'members', 'member', 'reader'] as const;
 export type HarnessCommunityView = (typeof HARNESS_COMMUNITY_VIEWS)[number];
 
 export function harnessCommunityView(raw: string | null): HarnessCommunityView {
@@ -59,8 +59,17 @@ export const FIXTURE_COMMUNITY = {
   _count: { members: FIXTURE_MEMBERS.length, channels: 2 },
 };
 
+/** Wave 44 (designs 124, 127, 145): three posts in #general, the second pinned with its own title. Times are
+ *  relative to now, so "Today" and "Yesterday" read the same on every run. */
+const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
+export const FIXTURE_POSTS = [
+  { id: 'post-1', authorAddress: fixtureAddress(0xa1), authorName: 'Hugo Gil', title: null, content: 'El error venía del orden de las notas. Si las insertas antes de anularlas, falla la prueba.', createdAt: hoursAgo(30), pinnedAt: null },
+  { id: 'post-2', authorAddress: HARNESS_ME, authorName: null, title: 'Encuentro de diciembre', content: 'Nos vemos el jueves a las 19:00. Charla corta sobre notas privadas y después, preguntas.', createdAt: hoursAgo(5), pinnedAt: hoursAgo(4) },
+  { id: 'post-3', authorAddress: fixtureAddress(0xa2), authorName: 'Lena Novak', title: null, content: '¿Lo añades a la guía de errores frecuentes?', createdAt: hoursAgo(1), pinnedAt: null },
+];
+
 /**
- * Answers GET of the community and of its members with the fixtures, and everything else (any change)
+ * Answers GET of the community, its members and its posts with the fixtures, and everything else (any change)
  * with an empty success that changes nothing.
  */
 export const fixtureFetch: typeof fetch = async (input, init) => {
@@ -69,6 +78,7 @@ export const fixtureFetch: typeof fetch = async (input, init) => {
   const body = !read ? {}
     : url.endsWith(`/api/chat/communities/${FIXTURE_COMMUNITY.id}`) ? { community: FIXTURE_COMMUNITY }
       : url.endsWith(`/api/chat/communities/${FIXTURE_COMMUNITY.id}/members`) ? { members: FIXTURE_MEMBERS, requests: FIXTURE_REQUESTS }
-        : {};
+        : /\/api\/chat\/communities\/[^/]+\/posts(\?|$)/.test(url) ? { posts: FIXTURE_POSTS }
+          : {};
   return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
 };

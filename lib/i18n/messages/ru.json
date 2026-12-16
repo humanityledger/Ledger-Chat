@@ -6730,5 +6730,7 @@
  "Delete the community": "Удалить сообщество",
  "Member profile": "Профиль участника",
  "Send a private message": "Написать в личные сообщения",
- "If you have not talked before, it waits in their Requests until they accept.": "Если вы ещё не общались, сообщение ждёт в их запросах, пока его не примут."
+ "If you have not talked before, it waits in their Requests until they accept.": "Если вы ещё не общались, сообщение ждёт в их запросах, пока его не примут.",
+ "Yesterday, {time}": "Вчера, {time}",
+ "Message in {channel}": "Сообщение в {channel}"
 }

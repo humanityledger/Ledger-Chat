@@ -6730,5 +6730,7 @@
  "Delete the community": "Borrar la comunidad",
  "Member profile": "Perfil del miembro",
  "Send a private message": "Enviar un mensaje privado",
- "If you have not talked before, it waits in their Requests until they accept.": "Si no habéis hablado antes, espera en sus Solicitudes hasta que lo acepte."
+ "If you have not talked before, it waits in their Requests until they accept.": "Si no habéis hablado antes, espera en sus Solicitudes hasta que lo acepte.",
+ "Yesterday, {time}": "Ayer, {time}",
+ "Message in {channel}": "Mensaje en {channel}"
 }
