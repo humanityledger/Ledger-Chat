@@ -45,8 +45,8 @@ import { resolveInboxIdToAddress } from '@/lib/xmtp/client';
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
-import { LdNote, LdSection } from '@/components/ledger-ds';
-import { ROLE_LABEL, staffCount } from '@/lib/communities/roles';
+import { LdIcon, LdNote, LdSection, LdSegmented } from '@/components/ledger-ds';
+import { ROLE_ABILITIES, ROLE_LABEL, roleMay, staffCount, type CommunityRole } from '@/lib/communities/roles';
 
 const CommunityAnalytics = React.lazy(() => import('@/components/chat/CommunityAnalytics'));
 
@@ -101,6 +101,25 @@ export function manageGroups(rows: ManageRow[]): ManageGroup[] {
     { key: 'exit', label: null, rows: rows.filter((r) => r.danger) },
   ];
   return groups.filter((g) => g.rows.length > 0);
+}
+
+/**
+ * Design 121: the member list in two sections, people with a role first (highest role first),
+ * then everyone else in the server's order, both filtered by the search on this device.
+ */
+export function memberSections<T extends { walletAddress?: string | null; role?: string | null }>(
+  members: readonly T[], owner: string, query: string, nameOf: (address: string, m: T) => string,
+): { staff: T[]; rest: T[] } {
+  const q = query.trim().toLowerCase();
+  const o = (owner || '').toLowerCase();
+  const rankOf = (m: T): Rank => (String(m.walletAddress || '').toLowerCase() === o && o ? 'OWNER' : m.role === 'ADMIN' || m.role === 'MODERATOR' ? m.role : 'MEMBER');
+  const shown = members.filter((m) => {
+    const a = String(m.walletAddress || '').toLowerCase();
+    return !!a && (!q || a.includes(q) || nameOf(a, m).toLowerCase().includes(q));
+  });
+  const order: Record<Rank, number> = { OWNER: 0, ADMIN: 1, MODERATOR: 2, MEMBER: 3 };
+  const staff = shown.filter((m) => rankOf(m) !== 'MEMBER').sort((x, y) => order[rankOf(x)] - order[rankOf(y)]);
+  return { staff, rest: shown.filter((m) => rankOf(m) === 'MEMBER') };
 }
 
 /** Who can pin: the owner, an admin, or any member when the community lets members pin. Same rule as the server. */
@@ -337,7 +356,7 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
           )}
 
           {community && view === 'members' && (
-            <Members base={base} f={f} headers={headers} me={me} nameFor={nameFor} rank={rank} owner={String(community.ownerAddress || '').toLowerCase()} mls={mls} onChanged={async () => { await fetchCommunity(); await syncEncrypted(); }} />
+            <Members base={base} f={f} headers={headers} me={me} nameFor={nameFor} rank={rank} owner={String(community.ownerAddress || '').toLowerCase()} mls={mls} perms={perms} onChanged={async () => { await fetchCommunity(); await syncEncrypted(); }} />
           )}
 
           {community && view === 'invite' && (
@@ -683,12 +702,19 @@ const ROLE_HELP: Record<string, string> = {
   MEMBER: 'Members read, post and vote, within the community’s permissions.',
 };
 
-function Members({ base, f, headers, me, nameFor, rank, owner, mls, onChanged }: {
+/** Design 143: the roles whose abilities can be read, starting on Moderator as the board does. */
+const ROLES_TO_READ: CommunityRole[] = ['ADMIN', 'MODERATOR', 'MEMBER'];
+
+function Members({ base, f, headers, me, nameFor, rank, owner, mls, perms, onChanged }: {
   base: string; f: typeof fetch; headers: Record<string, string>; me: string; nameFor?: (a: string) => string | undefined;
-  rank: Rank | null; owner: string; mls: boolean; onChanged: () => Promise<void>;
+  rank: Rank | null; owner: string; mls: boolean; perms: { pinMessages?: boolean; changeInfo?: boolean }; onChanged: () => Promise<void>;
 }) {
   const t = useT();
   const [members, setMembers] = useState<any[] | null>(null);
+  // Design 121: the search runs over the list already on this device; nothing is sent.
+  const [q, setQ] = useState('');
+  // Design 143: which role's abilities are shown.
+  const [roleView, setRoleView] = useState<CommunityRole>('MODERATOR');
   const [requests, setRequests] = useState<any[]>([]);
   const [error, setError] = useState('');
   const [ok, setOk] = useState('');
@@ -734,6 +760,7 @@ function Members({ base, f, headers, me, nameFor, rank, owner, mls, onChanged }:
   const nameOf = (a: string, m?: any) => nameFor?.(a) || (typeof m?.name === 'string' && m.name) || short(a);
   // Roles you can give: strictly below your own (lib/communities/roles.ts, enforced by the server).
   const givable = (['ADMIN', 'MODERATOR', 'MEMBER'] as Rank[]).filter((r) => isAdmin && rank && RANKS[r] < RANKS[rank]);
+  const sections = members ? memberSections(members, owner, q, (a, m) => nameOf(a, m)) : null;
 
   return (
     <>
@@ -779,9 +806,21 @@ function Members({ base, f, headers, me, nameFor, rank, owner, mls, onChanged }:
       )}
 
       {members === null && !error && <p className="text-[18px]" style={{ color: INK_SOFT }} role="status">{t("Loading…")}</p>}
-      {members && (
+      {members && members.length > 0 && (
+        <label className="flex items-center gap-2 min-h-[52px] px-4 rounded-2xl lg-recessed" style={{ color: INK_SOFT }}>
+          <span className="sr-only">{t('Search members')}</span>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search members')} data-testid="manage-member-search"
+            className="flex-1 min-w-0 bg-transparent outline-none text-[18px] placeholder:text-[#4a505c]" style={{ color: INK }} autoComplete="off" spellCheck={false} />
+        </label>
+      )}
+      {sections && sections.staff.length + sections.rest.length === 0 && q.trim() && (
+        <p className="text-[18px] py-4 text-center" style={{ color: INK_SOFT }} role="status">{t('No members match.')}</p>
+      )}
+      {sections && ([['staff', 'Administration', sections.staff], ['rest', 'Members', sections.rest]] as const).map(([key, label, list]) => list.length > 0 && (
+        <div key={key} className="flex flex-col gap-2 min-w-0" data-testid={`member-section-${key}`}>
+        <LdSection>{t(label)} · {list.length}</LdSection>
         <ul className={`${card} divide-y divide-black/[0.06]`}>
-          {members.map((m) => {
+          {list.map((m: any) => {
             const a = String(m.walletAddress || '').toLowerCase();
             const isMe = a === me;
             const r = rankOfRow(m);
@@ -822,16 +861,40 @@ function Members({ base, f, headers, me, nameFor, rank, owner, mls, onChanged }:
             );
           })}
         </ul>
+        </div>
+      ))}
+      {members && (
+        <LdNote>{t('Roles decide who moderates. No role, not even the owner, can read the private chats of members.')}</LdNote>
       )}
-      <details className={`${card} px-4 py-3`}>
-        <summary className="text-[18px] font-semibold cursor-pointer" style={{ color: INK }}>{t('What each role can do')}</summary>
-        <ul className="mt-2 flex flex-col gap-1.5 text-[16px] leading-snug" style={{ color: INK_SOFT }}>
-          <li><b style={{ color: INK }}>{t('Owner')}</b> — {t('Everything, including deleting the community. There is one owner.')}</li>
-          <li><b style={{ color: INK }}>{t('Admin')}</b> — {t(ROLE_HELP.ADMIN)}</li>
-          <li><b style={{ color: INK }}>{t('Moderator')}</b> — {t(ROLE_HELP.MODERATOR)}</li>
-          <li><b style={{ color: INK }}>{t('Member')}</b> — {t(ROLE_HELP.MEMBER)}</li>
+      {/* Design 143: what each role can do. Roles are fixed, so this reads; it has nothing to save. */}
+      <section className={`${card} px-4 py-4 flex flex-col gap-3`} aria-labelledby="role-abilities-title" data-testid="role-abilities">
+        <h2 id="role-abilities-title" className="text-[19px] font-semibold" style={{ color: INK }}>{t('What each role can do')}</h2>
+        <LdSegmented<CommunityRole>
+          label={t('What each role can do')}
+          options={ROLES_TO_READ.map((r) => ({ value: r, label: t(ROLE_LABEL[r]) }))}
+          value={roleView}
+          onChange={setRoleView}
+        />
+        <p className="text-[16px] leading-snug" style={{ color: INK_SOFT }}>{t(ROLE_HELP[roleView])}</p>
+        <ul className="divide-y divide-black/[0.06]">
+          {ROLE_ABILITIES.map((ab) => {
+            const yes = roleMay(ab, roleView, perms);
+            return (
+              <li key={ab.key} className="py-3 min-h-[48px] flex items-center gap-3" data-ability={ab.key} data-allowed={yes ? 'yes' : 'no'}>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-[17px] leading-snug" style={{ color: INK }}>{t(ab.label)}</span>
+                  {roleView === 'MEMBER' && ab.memberSetting && <span className="block text-[15px] leading-snug" style={{ color: INK_SOFT }}>{t('Set in Permissions')}</span>}
+                </span>
+                <span className="shrink-0 inline-flex items-center gap-1.5 text-[16px] font-semibold" style={{ color: yes ? INK : INK_SOFT }}>
+                  <LdIcon name={yes ? 'check' : 'x'} size={18} strokeWidth={2.2} />{yes ? t('Yes') : t('No')}
+                </span>
+              </li>
+            );
+          })}
         </ul>
-      </details>
+        <LdNote>{t('The owner can always do everything, including deleting the community. There is one owner.')}</LdNote>
+        <p className="text-[16px] leading-snug" style={{ color: INK_SOFT }}>{t('Roles are fixed: what each one can do cannot be changed.')}</p>
+      </section>
       {isAdmin && (
         <form className={`${card} px-4 py-4 flex flex-col gap-3`} onSubmit={(e) => { e.preventDefault(); if (validAdd) call('POST', { walletAddress: add.trim() }, 'add', 'The member was not added. Try again.', 'Added.').then(() => setAdd('')); }}>
           <label htmlFor="manage-add-member" className="text-[18px] font-semibold" style={{ color: INK }}>{t("Add a member by wallet address")}</label>
