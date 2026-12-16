@@ -15,8 +15,22 @@ export function ScrollMotion() {
     const site = document.querySelector<HTMLElement>('[data-site="public"]');
     if (!site || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     site.dataset.motion = 'on';
+    // Scrolled into, a section crosses the line when 8 % of it is above the bottom 12 % of the
+    // screen, and eases in. Reached by a jump (a fast flick, a link to #section, scrolling back up
+    // past sections a jump skipped) it is already well inside the screen when the observer reports
+    // it, and fading it from nothing would leave the screen white for most of a second (CI,
+    // Landing in WebKit, 16/12/2026): those appear at once, without the transition.
     const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) { (e.target as HTMLElement).dataset.in = 'true'; io.unobserve(e.target); }
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const el = e.target as HTMLElement;
+        const r = e.boundingClientRect;
+        const vh = window.innerHeight || 800;
+        const line = (e.rootBounds?.bottom ?? vh * 0.88) - 0.08 * r.height;
+        if (r.top < line - 0.25 * vh) el.dataset.instant = 'true';
+        el.dataset.in = 'true';
+        io.unobserve(el);
+      }
     }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
     site.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => io.observe(el));
 

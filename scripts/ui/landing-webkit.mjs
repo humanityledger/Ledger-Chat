@@ -12,9 +12,10 @@
 //     captured the moment each flick ends, down and back up;
 //   - WebKit (iPhone 15): the viewport grows by 80 px half way down and shrinks half way up, as
 //     the browser bars do when they hide and show.
-// The phone landing (components/landing/mobile, 19/11/2026) adds, on the phones only:
-//   - the tree split: / with an iPhone user agent gets the phone tree, with a desktop one the
-//     immersive tree, and both responses carry Vary: User-Agent, Sec-CH-UA-Mobile;
+// The phone landing (components/landing/mobile, 19/11/2026) added, on the phones only (the tree
+// check is now the one-tree check below, 16/12/2026):
+//   - the tree: / gets the one landing (data-site="public") with an iPhone and a desktop user
+//     agent, and no shared cache can mix the two (Vary: User-Agent, or a private response);
 //   - Pixel 7 (Chromium, CPU throttled 4x, real touch flicks down and up): no long animation frame
 //     over 50 ms, rAF interval p95 at or below 1.5x the frame interval, no layout shift, no
 //     non-passive touchstart / touchmove / wheel listener on window, document or body, and layout
@@ -35,13 +36,15 @@ const RUNS = [
   ['webkit', webkit, 'desktop', { viewport: { width: 1440, height: 900 } }, false],
 ];
 const SCROLLER = `(() => { for (let n = document.querySelector('[data-scene]')?.parentElement; n && n !== document.body; n = n.parentElement) { const o = getComputedStyle(n).overflowY; if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight + 1) return n; } return document.scrollingElement; })()`;
-// Is anything visible? 20 points across the screen below the navigation; a point counts when the
+// Is anything visible? 60 points across the screen below the navigation (6 by 10: a 5 by 4 grid
+// fell between the lines of a short caption and called a screen with text on it blank, CI
+// 16/12/2026); a point counts when the
 // element there has text, is media, or has a non-white background, and every ancestor's opacity
 // multiplied together is above 0.15.
 const PROBE_FN = `() => {
   const vw = innerWidth, vh = innerHeight; let seen = 0; const why = [];
-  for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) {
-    const x = vw * (0.1 + 0.2 * i), y = 100 + (vh - 120) * (0.12 + 0.25 * j);
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 10; j++) {
+    const x = vw * (0.06 + 0.176 * i), y = 100 + (vh - 120) * (0.04 + 0.102 * j);
     // Every layer at the point, top first: an invisible layer on top (a scene fading in) must
     // not hide a visible one below it.
     let hit = null, top = null;
@@ -52,7 +55,12 @@ const PROBE_FN = `() => {
       const cs = getComputedStyle(el);
       const text = [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
       const media = /^(IMG|VIDEO|CANVAS|svg|PICTURE|path|circle|rect)$/.test(el.tagName);
-      const bg = cs.backgroundColor && !/rgba?\\(255, 255, 255|rgba\\(0, 0, 0, 0\\)|transparent/.test(cs.backgroundColor) || (cs.backgroundImage && cs.backgroundImage !== 'none' && !/gradient/.test(cs.backgroundImage));
+      // A gradient counts when one of its colours is neither near-white nor faint (the closing
+      // card and the document in the sign-up film are dark gradients; the page washes are not).
+      const strong = (c) => { const n = c.match(/[\\d.]+/g).map(Number); return (n[3] ?? 1) >= 0.5 && Math.min(n[0], n[1], n[2]) < 235; };
+      const img = cs.backgroundImage && cs.backgroundImage !== 'none' ? cs.backgroundImage : '';
+      const bg = cs.backgroundColor && !/rgba?\\(255, 255, 255|rgba\\(0, 0, 0, 0\\)|transparent/.test(cs.backgroundColor)
+        || (img && (!/gradient/.test(img) || (img.match(/rgba?\\([^)]*\\)/g) || []).some(strong)));
       if (text || media || bg) { hit = el; break; }
     }
     if (hit) seen++; else if (why.length < 3 && top) why.push(top.tagName + '.' + String(top.className).slice(0, 40));
@@ -86,15 +94,22 @@ const report = [];
 /* ── Phone landing checks ─────────────────────────────────────────────── */
 const UA_IPHONE = devices['iPhone 15'].userAgent;
 const UA_DESKTOP = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
-for (const [name, ua, want] of [['iphone', UA_IPHONE, true], ['desktop', UA_DESKTOP, false]]) {
+// One landing tree for every screen since 21/11/2026 (app/page.tsx, components/landing/site); the
+// two trees this check used to tell apart (data-landing="mobile", data-scene) are gone. The
+// document shell around it still differs by device (app/layout.tsx), so no shared cache may hand
+// one device's page to another: Next 15.5 replaces any Vary the app sets on a page with its own,
+// so the page is private instead (next.config.js). Either one keeps the variants apart.
+for (const [name, ua] of [['iphone', UA_IPHONE], ['desktop', UA_DESKTOP]]) {
   const res = await fetch(base + '/', { headers: { 'user-agent': ua } }).catch((e) => ({ ok: false, error: e.message }));
   const html = res.ok ? await res.text() : '';
   const vary = res.headers?.get('vary') ?? '';
-  const mobile = html.includes('data-landing="mobile"');
-  const desktop = html.includes('data-scene');
-  const ok = res.ok && mobile === want && desktop === !want && /user-agent/i.test(vary) && /sec-ch-ua-mobile/i.test(vary);
+  const cacheControl = res.headers?.get('cache-control') ?? '';
+  const site = html.includes('data-site="public"');
+  const oldTree = html.includes('data-landing="mobile"') || html.includes('data-scene');
+  const cacheSafe = /user-agent/i.test(vary) || /\b(private|no-store)\b/i.test(cacheControl);
+  const ok = res.ok && site && !oldTree && cacheSafe;
   if (!ok) slow++;
-  report.push({ check: 'tree', ua: name, ok, gotMobileTree: mobile, gotDesktopTree: desktop, vary, acceptCH: res.headers?.get('accept-ch') ?? '' });
+  report.push({ check: 'tree', ua: name, ok, site, oldTree, cacheSafe, vary, cacheControl, acceptCH: res.headers?.get('accept-ch') ?? '' });
 }
 
 // Collected in the page while the finger moves: rAF gaps, long animation frames, layout shifts.
