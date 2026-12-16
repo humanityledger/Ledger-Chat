@@ -7,7 +7,7 @@
  * Plus the privacy shield, the Requests list and the invite generator.
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { Check, Copy, Fingerprint, Link2, Lock, Ticket, UserCheck, UserX, Users } from 'lucide-react';
+import { Check, Copy, Fingerprint, Link2, Lock, Shield, Ticket, UserCheck, UserX, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { useT } from '@/lib/i18n/client';
 import { isPasskeySession } from '@/lib/g8/passkeyAccount';
@@ -18,6 +18,7 @@ import { usePersonhoodIdentity } from '@/components/personhood/useIdentity';
 import { GoldSeal } from '@/components/personhood/IdentityCard';
 import { GoldTick } from '@/components/personhood/GoldTick';
 import { Medallion, SettingsGlyph } from '@/components/settings/Medallion';
+import { UserAvatar } from '@/components/chat/UserAvatar';
 
 /** What this account proves today. Verified with ZKPassport is Level 2, whatever the device. */
 export function currentLevel(address: string | null | undefined, zkVerified = false): G8Level {
@@ -88,33 +89,49 @@ export function HumanVerificationCenter({ address, shieldOn, onShield }: { addre
 
   return (
     <section aria-labelledby="g8-title" className="mb-6">
-      {/* In the language of the identity card (29 Nov 2026): ivory, guilloche, the gold seal. */}
-      <div className="relative overflow-hidden rounded-[24px] p-5 mb-4 border border-[#eadfc4] bg-gradient-to-br from-[#fffdf7] via-[#fbf6ea] to-[#f3e8cc] shadow-[0_1px_2px_rgba(16,24,40,.05),0_18px_40px_-28px_rgba(110,71,12,.45)]">
-        <svg aria-hidden="true" viewBox="0 0 200 200" className="absolute -right-12 -top-14 w-64 h-64 opacity-[.22]">
-          <g fill="none" stroke="#b07a1e" strokeWidth="0.5">
-            {[0, 20, 40, 60, 80, 100, 120, 140, 160].map((r) => <ellipse key={r} cx="100" cy="100" rx="88" ry="40" transform={`rotate(${r} 100 100)`} />)}
-            <circle cx="100" cy="100" r="94" strokeDasharray="1.5 3" />
-          </g>
-        </svg>
-        <div className="relative flex items-start gap-4">
+      {/* Design 019 (wave 33): the board's structure on ld-* pieces. Verified: "You are a verified person",
+          your name with the gold tick and the word, and what is not kept. While the server answers, it says so
+          instead of "not verified". The gold stays: it is the mark of human verification (NORMA §3). */}
+      <div className="ld-card ld-card--pad mb-4" data-testid="verification-status" aria-busy={ph.loading || undefined}>
+        <div className="flex items-start gap-4">
           <div className="min-w-0 flex-1">
-            {/* 29 Nov 2026: plain, factual wording instead of the protocol name. */}
-            <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-[#8a6a1f]">{t('Identity verification')}</p>
-            <h2 id="g8-title" className="text-[21px] font-semibold mt-1 leading-tight text-[#15171c]">{ph.verified ? t('Identity verified') : t('Identity not verified')}</h2>
-            <p className="text-[13.5px] text-[#4a505c] mt-2 leading-snug max-w-[460px]">
-              {ph.verified
-                ? t('Your passport or ID card was checked through its chip and your face was matched with the photo stored in it, on your phone, with ZKPassport. Each person can hold one Ledger Chat account.')
-                : t('Every Ledger Chat account belongs to one verified person: the chip of a passport or ID card and a face match, checked on the phone with ZKPassport.')}
-            </p>
-            <div className="mt-3 flex items-center gap-2 flex-wrap">
-              <G8LevelBadge level={level} />
-              {!ph.verified && !ph.loading ? (
-                <a href="/connect?verify=1" className="inline-flex items-center rounded-full bg-[#15171c] text-white text-[12.5px] font-semibold px-3 py-1.5">{t('Verify with ZKPassport')}</a>
-              ) : null}
-            </div>
+            <p className="ld-label" style={{ color: 'var(--ld-text-3)' }}>{t('Identity verification')}</p>
+            <h2 id="g8-title" className="ld-title mt-1">
+              {ph.loading ? t('Checking your verification') : ph.verified ? t('You are a verified person') : t('Identity not verified')}
+            </h2>
+            {ph.loading ? null : (
+              <p className="ld-meta mt-2 max-w-[460px]" style={{ color: 'var(--ld-text-2)' }}>
+                {ph.verified
+                  ? t('The mark appears next to your name.')
+                  : t('Every Ledger Chat account belongs to one verified person: the chip of a passport or ID card and a face match, checked on the phone with ZKPassport.')}
+              </p>
+            )}
           </div>
-          {ph.verified ? <GoldSeal size={64} className="shrink-0 drop-shadow-[0_8px_14px_rgba(110,71,12,.35)]" /> : null}
+          {ph.verified ? <GoldSeal size={56} className="shrink-0" /> : null}
         </div>
+        {ph.verified ? (
+          <>
+            <div className="mt-4 flex items-center gap-3" data-testid="verification-person">
+              {/* The one avatar of a person in Ledger Chat (photo, else the mosaic), not the board's initials. */}
+              <UserAvatar address={address} size={44} isMe />
+              <span className="min-w-0">
+                {ph.name ? <span className="ld-body block truncate" style={{ fontWeight: 600 }}>{ph.name}</span> : null}
+                <span className="ld-meta inline-flex items-center gap-1.5" style={{ color: 'var(--ld-ink)' }}>
+                  <GoldTick size={14} />{t('Verified person')}
+                </span>
+              </span>
+            </div>
+            <div className="ld-note mt-4">
+              <Shield size={16} aria-hidden="true" className="shrink-0 mt-0.5" />
+              <span>{t('The document and its number are not kept. One person, one account: the server refuses a second account for the same person.')}</span>
+            </div>
+          </>
+        ) : !ph.loading ? (
+          <div className="mt-3 flex items-center gap-2 flex-wrap">
+            <G8LevelBadge level={level} />
+            <a href="/connect?verify=1" className="ld-btn ld-btn--primary ld-btn--compact">{t('Verify with ZKPassport')}</a>
+          </div>
+        ) : null}
       </div>
 
       <div className="bg-white rounded-2xl border border-[#e6e8ec] p-5 mb-4">

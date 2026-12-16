@@ -8,6 +8,7 @@ import { PaymentsSettingsSheet } from '@/components/chat/settings/PaymentsSettin
 import { PublicTipTokenPicker } from '@/components/chat/settings/PublicTipTokenPicker';
 import { MemoryDiagnostics } from '@/components/chat/settings/MemoryDiagnostics';
 import { MessagingStatusPanel } from '@/components/chat/settings/MessagingStatusPanel';
+import { MutedChatsSheet } from '@/components/chat/settings/MutedChatsSheet';
 import { AboutPanel } from '@/components/chat/settings/AboutPanel';
 import { HumanVerificationCenter } from '@/components/g8/HumanVerificationCenter';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -1189,6 +1190,16 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                 </div>
               </Group>
 
+              {/* Design 053: the muted chats and until when, each with Unmute. */}
+              <Group title={tr("Chats")}>
+                <Row
+                  icon={<BellOff size={18} />}
+                  label={tr("Muted chats")}
+                  sublabel={tr("Which chats are muted and until when")}
+                  onTap={() => setModal('muted_list')}
+                />
+              </Group>
+
               <Group title={tr("More settings")}>
                 <Row
                   icon={<MessageSquare size={18} />}
@@ -1921,6 +1932,9 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
 
               {/* ── Blocked Addresses ── */}
               {modal === 'blocked_list' && <BlockListModal account={myAddress} onClose={() => setModal(null)} />}
+
+              {/* ── Muted chats (053) ── */}
+              {modal === 'muted_list' && <MutedChatsSheet account={myAddress} onClose={() => setModal(null)} />}
 
               {/* ── Manage Media ── */}
               {modal === 'manage_media' && (() => {

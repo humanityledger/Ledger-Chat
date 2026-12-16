@@ -25,6 +25,21 @@ export function withinEditWindow(target: { sentAtNs?: unknown }, now = Date.now(
   return t !== null && now - t <= EDIT_WINDOW_MS;
 }
 
+/**
+ * What is left of the edit window, for the line under "Edit" in a message's menu (design 064):
+ * whole hours while an hour or more is left, then whole minutes (at least 1). Rounded down, so the
+ * menu never promises more time than the window gives. Null when the window has closed or the
+ * sending time is unknown, exactly when withinEditWindow is false.
+ */
+export function editTimeLeft(target: { sentAtNs?: unknown }, now = Date.now()): { unit: 'h' | 'min'; n: number } | null {
+  const t = sentAtMs(target.sentAtNs);
+  if (t === null) return null;
+  const left = EDIT_WINDOW_MS - (now - t);
+  if (left < 0) return null;
+  if (left >= 60 * 60 * 1000) return { unit: 'h', n: Math.floor(left / (60 * 60 * 1000)) };
+  return { unit: 'min', n: Math.max(1, Math.floor(left / 60_000)) };
+}
+
 type Target = RevocableTarget & { sentAtNs?: unknown; content?: unknown };
 
 /** A deletion for everyone counts only from the message's own author. */
