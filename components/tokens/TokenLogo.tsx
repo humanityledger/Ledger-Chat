@@ -48,6 +48,8 @@ export function TokenLogo({ symbol, size = 28, className = '', bare = false }: {
   if (vector) {
     return (
       <span aria-hidden="true" data-token-logo={symbol} className={`relative inline-flex shrink-0 select-none ${className}`} style={{ width: size, height: size }}>
+        {/* A small vector file: next/image would add nothing to an SVG. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={vector} width={size} height={size} alt="" draggable={false} decoding="async" style={{ width: size, height: size, borderRadius: '50%', display: 'block' }} />
       </span>
     );
