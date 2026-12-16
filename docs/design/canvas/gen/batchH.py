@@ -103,18 +103,18 @@ page('EnlazarEscanear.dc.html', 'Nuevo dispositivo: escanear', f'''<div class="s
     <div style="position: relative; width: 260px; height: 260px; border-radius: 24px; background: #2b2f38" role="img" aria-label="Visor de la cámara">
       {''.join(f'<span style="position: absolute; {p}; width: 36px; height: 36px; border-color: #ffffff; border-style: solid; border-width: {b}; border-radius: {r}"></span>' for p, b, r in [('left: 16px; top: 16px', '3px 0 0 3px', '10px 0 0 0'), ('right: 16px; top: 16px', '3px 3px 0 0', '0 10px 0 0'), ('left: 16px; bottom: 16px', '0 0 3px 3px', '0 0 0 10px'), ('right: 16px; bottom: 16px', '0 3px 3px 0', '0 0 10px 0')])}
     </div>
-    <p style="margin: 0; font-size: 15px; line-height: 22px; color: #f2f4f7; text-align: center">En el dispositivo donde ya tienes Ledger Chat, abre Ajustes › Dispositivos › Enlazar y apunta a su código.</p>
+    <p style="margin: 0; font-size: 15px; line-height: 22px; color: #f2f4f7; text-align: center">En tu otro móvil u ordenador: Ajustes › Dispositivos vinculados › Mostrar el código.</p>
   </div>
-  <div class="bar" style="background: #1d2026; border-top-color: #2b2f38"><p style="margin: 0; font-size: 13px; line-height: 19px; color: #c9ced6">El otro dispositivo te pedirá confirmar y este teléfono creará su propia llave de acceso con Face ID o huella.</p></div>
+  <div class="bar" style="background: #1d2026; border-top-color: #2b2f38"><p style="margin: 0; font-size: 13px; line-height: 19px; color: #c9ced6">El otro dispositivo te pedirá confirmar y este creará su propia llave de acceso con Face ID, tu huella o el bloqueo de pantalla.</p></div>
 </div>''')
 
 # Aprobar un dispositivo nuevo
 screen('EnlazarAprobar.dc.html', 'Aprobar un dispositivo nuevo', header('Aprobar un dispositivo'), f'''
     <div class="card pad" style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px"><span class="ico" style="width: 56px; height: 56px; border-radius: 16px">{svg(P['laptop'], size=26)}</span><p class="t1s" style="font-size: 17px">MacBook · Safari</p><p class="t3">Pedido ahora mismo</p></div>
     <p class="sec">Comprueba que coincide</p>
-    <div class="card pad" style="text-align: center"><p style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: 0.16em; font-variant-numeric: tabular-nums">482 917</p><p class="t3" style="margin-top: 6px">El mismo número aparece en el otro dispositivo</p></div>
-    {note('alert', 'Al aprobarlo podrá leer tus chats nuevos. Si no lo estás enlazando tú ahora, recházalo.')}''',
-       '<div class="bar" style="display: flex; gap: 8px"><button type="button" class="bs bd" style="flex: 1; height: 48px">Rechazar</button><button type="button" class="bp" style="flex: 1">Aprobar</button></div>')
+    <div class="card pad" style="text-align: center"><p style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: 0.16em; font-variant-numeric: tabular-nums">7KQ2M-X9D4R</p><p class="t3" style="margin-top: 6px">El mismo código aparece en el otro dispositivo</p></div>
+    {note('alert', 'Quien tenga ese dispositivo abrirá tu cuenta, tus mensajes y tus saldos. ¿El código es distinto o no eres tú? Pulsa No soy yo.')}''',
+       '<div class="bar" style="display: flex; flex-direction: column; gap: 8px"><button type="button" class="bp">Confirmar con tu passkey</button><button type="button" class="bs" style="width: 100%; height: 48px">No soy yo</button></div>')
 
 # Sincronización del primer arranque (escritorio)
 def srow(name, pct, word):

@@ -6616,5 +6616,17 @@
  "There is no password we could reset. You can add a backup passkey or another device in Settings → Linked devices.": "Нет пароля, который мы могли бы сбросить. Резервный ключ доступа или другое устройство можно добавить в разделе Настройки → Привязанные устройства.",
  "It is a beta": "Это бета-версия",
  "Payments have limits during the beta, and the Aztec network is in its alpha.": "Во время беты у платежей есть лимиты, а сеть Aztec находится в альфа-версии.",
- "For your security, the session in this browser has ended. Your chats stay in your encrypted inbox.": "В целях безопасности сеанс в этом браузере завершён. Ваши чаты остаются в зашифрованном почтовом ящике."
+ "For your security, the session in this browser has ended. Your chats stay in your encrypted inbox.": "В целях безопасности сеанс в этом браузере завершён. Ваши чаты остаются в зашифрованном почтовом ящике.",
+ "If something went wrong": "Если что-то пошло не так",
+ "You have neither": "У вас нет ни того, ни другого",
+ "Nobody can open it for you, not even us. Each person may hold only one account, so a new one is refused too.": "Никто не сможет открыть его за вас, даже мы. У каждого человека может быть только один аккаунт, поэтому новый тоже не создать.",
+ "How recovery works": "Как работает восстановление",
+ "Approve a device": "Подтвердить устройство",
+ "Requested just now": "Запрошено только что",
+ "Requested at {time}": "Запрошено в {time}",
+ "Check that it matches": "Проверьте, что код совпадает",
+ "The same code appears on the other device": "Тот же код отображается на другом устройстве",
+ "Waiting for your passkey…": "Ожидание ключа доступа…",
+ "Link this device": "Привязать это устройство",
+ "Your other device will ask you to confirm, and this device will create its own passkey with Face ID, your fingerprint or your screen lock.": "Другое устройство попросит подтвердить, а это устройство создаст собственный ключ доступа с Face ID, отпечатком пальца или блокировкой экрана."
 }

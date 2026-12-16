@@ -6,6 +6,7 @@
 
 Estados añadidos: **Protegido** (la pantalla es la wallet o el ID card: no se toca su aspecto), **Bloqueado por decisión** (005/006 entrar con wallet, 058 barra inferior: se queda el dock, 104/105 crear grupo desde el chat, 159/181 cifra de latencia).
 
+**15 de diciembre de 2026, ola 34 (recuperación y enlace de dispositivos):** integradas 002 (recuperar la cuenta), 027 (escanear para enlazar) y 028 (aprobar un dispositivo nuevo): 113 filas en «Integrado» según `scripts/design/map-status.py` sobre `main` a33ca21 (119 con las olas 32 y 33, #553 y #554, fusionadas). 015 se queda en «Diseñado» (no hay pantalla tras recuperar) y 037 pasa a función nueva (nadie avisa de un dispositivo enlazado). Ver `PENDIENTE_2026-12-14.md`.
 **15 de diciembre de 2026, ola 32 (entrada I):** integradas 001 (bienvenida), 022 (idioma al empezar) y 023 (sesión caducada): 113 filas en «Integrado» según `scripts/design/map-status.py`. 004 no se integró: /connect es más rico que el tablero y su opción de wallet depende de la decisión de 005 y 006. 023 vive en `PinPrompt`, no en `ConnectView`. Ver `PENDIENTE_2026-12-14.md`.
 **15 de diciembre de 2026, ola 31 (conversación):** integradas 059 (archivo grande recibido), 102 (vídeo dentro del chat) y 103 (escribiendo y presencia): 110 filas en «Integrado» en el mapa al unir `main` con las olas 28 a 30. 103 quita la animación en bucle de «escribiendo» y traduce la línea de presencia, que salía en inglés en todos los idiomas. Ver `PENDIENTE_2026-12-14.md`.
 **15 de diciembre de 2026, ola 33 (verificación y beta):** integradas 009 (acceso a la beta), 010 (solicitud de beta enviada) y 019 (verificación completada): 113 filas en «Integrado» según `scripts/design/map-status.py` en esta rama sobre `main` a33ca21 (la ola 32, PR #553, sigue abierta). 007 y 008 no se integraron: están pendientes de decisión de Stefan. 019 vive en la cabecera de Ajustes › Privacidad; la bienvenida tras verificar es `IdentityWelcome`, protegida. Ver `PENDIENTE_2026-12-14.md`.
@@ -33,7 +34,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | N.º | Diseño | Formato | Archivo del lienzo | Componente o ruta | Estado |
 |---|---|---|---|---|---|
 | 001 | Bienvenida sin asistencia | Móvil | `Main.dc.html` | `components/chat/LedgerChatOnboarding.tsx` (ola 32: paso 1 con la estructura del tablero, «Paso n de N» en palabras, tres datos en una ld-card y una acción; fuera el verde heredado #20bd5a y el icono que giraba en bucle. Omitidos la comprobación «Disponible» del nombre y el paso de recuperación, que el código no tiene, y «Siempre avisamos antes de enviar dinero»; tablero corregido. OnboardingFlow no se monta en ningún sitio. Pendiente de captura) | Integrado |
-| 002 | Recuperar la cuenta | Móvil | `Recuperar.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
+| 002 | Recuperar la cuenta | Móvil | `Recuperar.dc.html` | `components/connect/AddThisDevice.tsx` (ola 34: es la misma pantalla que 014, donde el código ofrece las dos vías; se añade «Si algo ha ido mal» con «No tienes ninguna de las dos» y «Cómo funciona la recuperación»; omitida la fila del teléfono robado: desenlazar solo vale para ordenadores enlazados; corregido el tablero: una cuenta nueva se rechaza, una persona tiene una sola cuenta; pendiente de captura: sin harness) | Integrado |
 | 003 | Persona verificada sin pasaporte | Móvil | `Verificacion.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
 | 004 | Entrar en Ledger Chat | Escritorio | `Connect.dc.html` | `components/connect/ConnectView.tsx` (no integrado en la ola 32: /connect ya es más rico que el tablero, con el material de ZKPassport fijado por `test/unit/connect/connect-design.test.ts`, y el tablero pone «Entrar con una wallet de Ethereum» al mismo nivel que la llave de acceso, que es lo que decide el bloqueo de 005 y 006; necesita decisión de Stefan) | Diseñado |
 | 005 | Entrar con una wallet de Ethereum | Móvil | `D005.dc.html` | `components/connect/ConnectView.tsx` | Bloqueado por decisión |
@@ -46,7 +47,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 012 | Dispositivo desconectado | Móvil | `Revocado.dc.html` | `components/chat/RevokedDeviceBanner.tsx` | Integrado |
 | 013 | Mantenimiento | Escritorio | `Mantenimiento.dc.html` | `components/status/MaintenanceGate.tsx` | Integrado |
 | 014 | Recuperación: llave no encontrada | Móvil | `D014.dc.html` | `components/connect/AddThisDevice.tsx` | Integrado |
-| 015 | Recuperación completada | Móvil | `D015.dc.html` | `components/connect/ConnectView.tsx` | Diseñado |
+| 015 | Recuperación completada | Móvil | `D015.dc.html` | `components/connect/ConnectView.tsx` (no integrada en la ola 34: tras recuperar, la app entra directa en los chats y no hay pantalla intermedia; el avance «Comunidades 3 de 5» necesita la sincronización del primer arranque, 030) | Diseñado |
 | 016 | Avales: pedir un aval | Móvil | `D016.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
 | 017 | Avales: dar un aval | Móvil | `D017.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
 | 018 | Cuenta veterana: comprobando | Móvil | `D018.dc.html` | `components/g8/HumanVerificationCenter.tsx` | Diseñado |
@@ -63,8 +64,8 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 024 | Dispositivos enlazados | Móvil | `Dispositivos.dc.html` | `components/link/LinkedDevicesPanel.tsx` | Integrado |
 | 025 | Mensajes sin conexión | Móvil | `Bandeja.dc.html` | `components/chat/SyncStatusStrip.tsx` | Integrado |
 | 026 | Cambio de red de mensajes | Móvil | `Migracion.dc.html` | `lib/xmtp/backend.ts (pantalla nueva)` | Diseñado |
-| 027 | Nuevo dispositivo: escanear | Móvil | `EnlazarEscanear.dc.html` | `components/link/PhoneLinkScanner.tsx` | Diseñado |
-| 028 | Aprobar un dispositivo nuevo | Móvil | `EnlazarAprobar.dc.html` | `components/link/DeviceKeyApprover.tsx` | Diseñado |
+| 027 | Nuevo dispositivo: escanear | Móvil | `EnlazarEscanear.dc.html` | `components/link/PhoneLinkScanner.tsx` (ola 34: «Enlazar este dispositivo», dónde está el código y qué pasa después; la ventana queda quieta: fuera el barrido en bucle, las esquinas que respiraban, el oro y el verde; estados con icono y palabra; cerrar a 44 px; pendiente de captura: sin harness) | Integrado |
+| 028 | Aprobar un dispositivo nuevo | Móvil | `EnlazarAprobar.dc.html` | `components/link/DeviceKeyApprover.tsx`, `lib/link/request-time.ts` (ola 34: el dispositivo y cuándo lo pidió, el código bajo «Comprueba que coincide» y el aviso; mismas respuestas; fuera el spinner en bucle y el título de la pestaña que parpadeaba; el código es de 10 caracteres, no de 6 cifras; pendiente de captura: sin harness) | Integrado |
 | 029 | Enlace caducado | Móvil | `D029.dc.html` | `components/link/PhoneLinkScanner.tsx` | Diseñado |
 | 030 | Sincronización del primer arranque | Escritorio | `SyncInicial.dc.html` | nueva | Diseñado |
 | 031 | Copia de seguridad del historial | Móvil | `CopiaHistorial.dc.html` | `components/chat/settings/HistoryBackupSheet.tsx`, `lib/backup/messages.ts` (ola 30: la copia es la página, con una acción «Descargar la copia», y restaurar es una fila; los fallos ya se traducen; se queda la descarga RGPD de lo que guarda el servidor) | Integrado |
@@ -73,7 +74,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 034 | Cambio de red: contacto ya migrado | Móvil | `D034.dc.html` | `components/chat/SyncStatusStrip.tsx` | Diseñado |
 | 035 | Cambio de red: aviso en la lista de chats | Móvil | `D035.dc.html` | `components/chat/SyncStatusStrip.tsx` | Diseñado |
 | 036 | Conflicto: mensaje enviado desde otro dispositivo | Móvil | `D036.dc.html` | `components/chat/SyncStatusStrip.tsx` | Diseñado |
-| 037 | Dispositivo nuevo detectado | Móvil | `D037.dc.html` | `components/link/LinkedDeviceApprover.tsx` | Diseñado |
+| 037 | Dispositivo nuevo detectado | Móvil | `D037.dc.html` | `components/link/LinkedDeviceApprover.tsx` (función nueva, vista en la ola 34: ningún dispositivo avisa a los demás de que se ha enlazado uno; `LinkedDeviceApprover` es la petición de firma de un ordenador enlazado, otra pantalla) | Diseñado |
 | 038 | Límite de 10 dispositivos | Móvil | `D038.dc.html` | `components/link/LinkedDevicesPanel.tsx` (límite real: 5 ordenadores enlazados, MAX_DEVICES; al enlazar otro se cierra el más antiguo. Las 10 instalaciones de XMTP son otro límite) | Integrado |
 | 039 | Qué se trae a un dispositivo nuevo | Móvil | `D039.dc.html` | `components/link/LinkedDevicesPanel.tsx` | Diseñado |
 

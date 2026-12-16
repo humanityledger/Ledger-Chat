@@ -6616,5 +6616,17 @@
  "There is no password we could reset. You can add a backup passkey or another device in Settings → Linked devices.": "Es gibt kein Passwort, das wir zurücksetzen könnten. Unter Einstellungen → Verknüpfte Geräte kannst du einen Ersatz-Passkey oder ein weiteres Gerät hinzufügen.",
  "It is a beta": "Es ist eine Beta",
  "Payments have limits during the beta, and the Aztec network is in its alpha.": "Zahlungen sind während der Beta begrenzt, und das Aztec-Netzwerk ist in der Alpha-Phase.",
- "For your security, the session in this browser has ended. Your chats stay in your encrypted inbox.": "Zu deiner Sicherheit ist die Sitzung in diesem Browser abgelaufen. Deine Chats bleiben in deinem verschlüsselten Posteingang."
+ "For your security, the session in this browser has ended. Your chats stay in your encrypted inbox.": "Zu deiner Sicherheit ist die Sitzung in diesem Browser abgelaufen. Deine Chats bleiben in deinem verschlüsselten Posteingang.",
+ "If something went wrong": "Wenn etwas schiefgegangen ist",
+ "You have neither": "Du hast keins von beiden",
+ "Nobody can open it for you, not even us. Each person may hold only one account, so a new one is refused too.": "Niemand kann es für dich öffnen, auch wir nicht. Jede Person darf nur ein Konto haben, daher wird auch ein neues abgelehnt.",
+ "How recovery works": "So funktioniert die Wiederherstellung",
+ "Approve a device": "Ein Gerät bestätigen",
+ "Requested just now": "Gerade eben angefragt",
+ "Requested at {time}": "Angefragt um {time}",
+ "Check that it matches": "Prüfe, ob er übereinstimmt",
+ "The same code appears on the other device": "Derselbe Code erscheint auf dem anderen Gerät",
+ "Waiting for your passkey…": "Warte auf deinen Passkey…",
+ "Link this device": "Dieses Gerät verknüpfen",
+ "Your other device will ask you to confirm, and this device will create its own passkey with Face ID, your fingerprint or your screen lock.": "Dein anderes Gerät bittet dich um Bestätigung, und dieses Gerät erstellt mit Face ID, deinem Fingerabdruck oder der Bildschirmsperre einen eigenen Passkey."
 }
