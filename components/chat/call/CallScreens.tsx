@@ -500,8 +500,17 @@ export function AudioCallStage({
   const pulse = React.useRef<HTMLDivElement>(null);
   useVoicePulse(levelStream, connected, pulse);
   const tone: Tone = !connected ? 'wait' : poorConnection || reconnecting ? 'warn' : 'live';
+  // Design 176 (wave 42): a weak connection says so in words above the person, without figures
+  // (no delay or loss numbers: designs 159 and 181 are blocked on that decision).
+  const weak = connected && !!poorConnection && !reconnecting;
   return (
     <div className={s.stage}>
+      {weak && (
+        <p className={`ld-note ${s.weakNote}`} data-testid="call-weak-note">
+          <AlertTriangle size={16} strokeWidth={2.2} aria-hidden="true" className={s.weakNoteIcon} />
+          <span>{tr("Weak connection: the sound may cut out.")}</span>
+        </p>
+      )}
       <Person
         peerName={peerName}
         peerAddress={peerAddress}
@@ -513,7 +522,7 @@ export function AudioCallStage({
           : reconnecting
             ? tr("Reconnecting")
             : poorConnection
-              ? tr("Weak connection")
+              ? tr("Low quality")
               : tr("Connected")}
         clock={connected ? (durationLabel ?? <CallClock startedAt={startedAt} />) : undefined}
       />
