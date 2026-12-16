@@ -187,11 +187,12 @@ describe('128: a member’s profile', () => {
     expect(sheet).toContain("{joinedText ? ` · ${joinedText}` : ''}");
     expect(read('components/communities/CommunityReader.tsx')).toContain('communityName={name || undefined}');
   });
-  it('one primary action, writing to them, with what happens if you have never talked', () => {
+  it('one primary action, writing to them, with no promise the code does not keep', () => {
     expect(sheet).toContain("className=\"ld-btn ld-btn--primary w-full gap-2\" onClick={() => { onMessage?.(a); onClose(); }}");
-    expect(sheet).toContain("t('If you have not talked before, it waits in their Requests until they accept.')");
-    // Backed by the requests that already exist in the app.
-    expect(dicts.es['People you have never talked to wait in Requests: their calls do not ring and their messages do not alert you until you accept.']).toBeTruthy();
+    // A first message waits in Requests only when the other person turned the privacy shield on
+    // (lib/g8/quarantine.ts), and it is off by default (lib/settings/schema.ts), so the sheet says nothing about it.
+    expect(read('lib/settings/schema.ts')).toContain('g8_privacy_shield: false,');
+    expect(sheet).not.toMatch(/waits in their Requests/);
     expect((sheet.match(/ld-btn--primary/g) || []).length).toBe(1);
   });
   it('keeps Pay, Add and Copy, the role in words and the admin actions; removing is never the primary', () => {
