@@ -38,7 +38,8 @@ describe('call screen', () => {
   });
   it('swaps the two pictures only while both are cameras, and hides the chrome only over video', () => {
     expect(chat).toMatch(/const callViewsSwapped = callSwapped && remoteVideoOn && localHasVideo && !isCamOff;/);
-    expect(chat).toMatch(/const callChrome = useAutoHide\(remoteVideoOn && callState === 'active', 4500, callMoreOpen \|\| showCallSettings\);/);
+    // Wave 50 (170): on a computer the video is a framed tile, so the chrome covers nothing and stays.
+    expect(chat).toMatch(/const callChrome = useAutoHide\(remoteVideoOn && callState === 'active' && !callFramed, 4500, callMoreOpen \|\| showCallSettings\);/);
   });
   it('resets the chrome when a call ends', () => {
     expect(chat).toMatch(/setCallSwapped\(false\); setCallMoreOpen\(false\); setCallReactions\(\[\]\);/);
