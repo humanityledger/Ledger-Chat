@@ -6933,5 +6933,12 @@
  "Newer communities are encrypted groups that our server cannot read.": "Neuere Communities sind verschlüsselte Gruppen, die unser Server nicht lesen kann.",
  "Message text in alerts, if you choose to show it": "Nachrichtentext in Benachrichtigungen, wenn du ihn anzeigen lässt",
  "Step {n} of 3": "Schritt {n} von 3",
- "Your browser or phone asks where to keep it. Somewhere other than your current passkey is safer: another password manager, or a security key with PRF.": "Dein Browser oder Telefon fragt, wo er gespeichert werden soll. Sicherer ist ein anderer Ort als dein aktueller Passkey: ein anderer Passwortmanager oder ein Sicherheitsschlüssel mit PRF."
+ "Your browser or phone asks where to keep it. Somewhere other than your current passkey is safer: another password manager, or a security key with PRF.": "Dein Browser oder Telefon fragt, wo er gespeichert werden soll. Sicherer ist ein anderer Ort als dein aktueller Passkey: ein anderer Passwortmanager oder ein Sicherheitsschlüssel mit PRF.",
+ "By": "Von",
+ "Copy {what}": "{what} kopieren",
+ "Escalated": "Eskaliert",
+ "New and renamed public communities wait for your approval before Discover.": "Neue und umbenannte öffentliche Communities warten vor Entdecken auf deine Freigabe.",
+ "Nobody is suspended.": "Niemand ist gesperrt.",
+ "Reason (the people affected read it)": "Grund (die Betroffenen lesen ihn)",
+ "Review mode": "Prüfmodus"
 }

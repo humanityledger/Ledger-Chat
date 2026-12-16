@@ -233,14 +233,18 @@ describe('visibility', () => {
     expect(s).toMatch(/className="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-testid="settings-sheet-scroll"/);
     expect(read('components/link/LinkedDevicesPanel.tsx')).toMatch(/className="sticky top-0 z-10 -mx-6 mb-4 flex/);
   });
-  it('the new screens respect safe areas and wrap long text', () => {
+  it('the new screens respect safe areas and wrap long text (Frame and AskSheet in components/operator/kit.tsx)', () => {
+    const kit = read('components/operator/kit.tsx');
+    expect(kit).toMatch(/env\(safe-area-inset-top\)/);
+    expect(kit).toMatch(/env\(safe-area-inset-bottom\)/);
+    expect(kit).toMatch(/min-h-\[100dvh\]/);
+    expect(kit).toMatch(/maxHeight: 'calc\(100dvh - max\(12px, env\(safe-area-inset-top\)\)\)'/);
+    expect(kit).toMatch(/overflow-x-auto/);
     for (const f of ['components/support/SupportCenter.tsx', 'components/operator/OperatorPanel.tsx']) {
       const src = read(f);
-      expect(src, f).toMatch(/env\(safe-area-inset-top\)/);
-      expect(src, f).toMatch(/env\(safe-area-inset-bottom\)/);
-      expect(src, f).toMatch(/break-words|break-all/);
+      expect(src, f).toMatch(/<Frame /);
+      expect(src, f).toMatch(/break-words/);
       expect(src, f).toMatch(/min-h-\[44px\]|min-h-\[48px\]/);
-      expect(src, f).toMatch(/min-h-\[100dvh\]/);
     }
   });
 });

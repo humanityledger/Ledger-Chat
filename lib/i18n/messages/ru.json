@@ -6933,5 +6933,12 @@
  "Newer communities are encrypted groups that our server cannot read.": "Более новые сообщества — это зашифрованные группы, которые наш сервер не может прочитать.",
  "Message text in alerts, if you choose to show it": "Текст сообщений в уведомлениях, если вы решите его показывать",
  "Step {n} of 3": "Шаг {n} из 3",
- "Your browser or phone asks where to keep it. Somewhere other than your current passkey is safer: another password manager, or a security key with PRF.": "Браузер или телефон спросит, где его хранить. Надёжнее место, отличное от текущего ключа доступа: другой менеджер паролей или ключ безопасности с PRF."
+ "Your browser or phone asks where to keep it. Somewhere other than your current passkey is safer: another password manager, or a security key with PRF.": "Браузер или телефон спросит, где его хранить. Надёжнее место, отличное от текущего ключа доступа: другой менеджер паролей или ключ безопасности с PRF.",
+ "By": "Кем",
+ "Copy {what}": "Копировать {what}",
+ "Escalated": "Передано выше",
+ "New and renamed public communities wait for your approval before Discover.": "Новые и переименованные публичные сообщества ждут вашего одобрения перед «Обзором».",
+ "Nobody is suspended.": "Ограничений нет.",
+ "Reason (the people affected read it)": "Причина (её прочитают затронутые люди)",
+ "Review mode": "Режим проверки"
 }
