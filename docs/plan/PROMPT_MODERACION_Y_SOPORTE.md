@@ -51,7 +51,7 @@ Todo sin romper el cifrado de extremo a extremo y sin tocar nada de lo que `CLAU
 - Las hojas de Ajustes (`LedgerSettingsFull`, `lg-sheet` con `overflow-hidden` y sin altura máxima) crecían por encima del borde superior cuando su contenido era más alto que la pantalla. En «Dispositivos vinculados» el título y el botón Cerrar quedaban fuera de alcance y la primera sección aparecía cortada.
 
 **Marcas de las monedas**
-- `PublicTipTokenPicker`, `NativeCryptoSendModal` y `TokenMark` pintaban ETH, USDC, USDT y DAI como círculos de color con una letra (Ξ, $, ₮, D). Solo cUSDC y USDC tenían su marca, en `public/tokens/usdc-*`.
+- `PublicTipTokenPicker` y `NativeCryptoSendModal` pintaban ETH, USDC, USDT y DAI como círculos de color con una letra (Ξ, $, ₮, D). Solo cUSDC y USDC tenían su marca, en `public/tokens/usdc-*`.
 - Además, la hoja de envío pasaba el icono por `tr()`.
 
 ## 2. Reglas que no se rompen
@@ -210,7 +210,8 @@ Es obligatorio para todo lo que toques y para lo que tus capturas destapen.
 **Dónde se pintan**
 - `components/tokens/TokenLogo.tsx` dibuja las cinco marcas.
 - `hasTokenMark()` dice cuáles la tienen.
-- Las usan `TokenMark` (wallet), `PublicTipTokenPicker` (Ajustes) y `NativeCryptoSendModal` (envío público).
+- Las usan `PublicTipTokenPicker` (Ajustes) y `NativeCryptoSendModal` (envío público).
+- **La private wallet no se toca:** `components/zk/wallet/WalletUI.tsx` es una superficie protegida (`test/unit/design/protected-surfaces.test.ts`, decisión de Stefan del 13-12), así que su `TokenMark` sigue como está. Cambiarlo exige su aprobación expresa y actualizar esa línea base.
 - Cualquier otra moneda conserva el círculo con letra.
 
 **Prueba**
@@ -254,7 +255,7 @@ Es obligatorio para todo lo que toques y para lo que tus capturas destapen.
 6. Cada acción queda en el registro con su motivo.
 7. Ningún mensaje cifrado llega al servidor sin que quien denuncia lo haya elegido.
 8. En la matriz de §6 no hay desbordamiento horizontal, ningún título ni Cerrar queda fuera de la pantalla y nada se corta con la letra al 200 %.
-9. ETH, USDC, USDT y DAI se ven con su marca oficial en Ajustes, en la hoja de envío y en la wallet.
+9. ETH, USDC, USDT y DAI se ven con su marca oficial en Ajustes y en la hoja de envío público (la private wallet, protegida, no cambia).
 
 ## 10. Entregables
 
