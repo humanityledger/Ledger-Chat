@@ -91,7 +91,7 @@ import { Search, Phone as PhoneIcon, Clock as ClockIcon } from 'lucide-react';
 // Rarely shown: fetched on first use, not parsed with /chat.
 const EncryptionInfoSheet = dynamic(() => import('@/components/chat/EncryptionInfoSheet').then(m => ({ default: m.EncryptionInfoSheet })), { ssr: false });
 import { hidesNotificationContent, messageNotification, pushRelayText } from '@/lib/privacy/defaults';
-import { mayEdit, mayRevoke, sentAtMs, withinEditWindow } from '@/lib/chat/message-authority';
+import { editTimeLeft, mayEdit, mayRevoke, sentAtMs, withinEditWindow } from '@/lib/chat/message-authority';
 import { wasVerified } from '@/lib/chat/verified-contacts';
 import { parseArticle } from '@/lib/chat/article';
 
@@ -9618,11 +9618,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               )}
               {/*  Audio recording indicator  */}
               {isRecording && (
-                <div className="flex items-center gap-2 px-4 pt-3 pb-1" role="status">
-                    <div className="flex items-center gap-2 bg-[#fdeeec] text-[#c0362c] px-3 py-1.5 rounded-full">
-                        <span className="lg-rec-dot" aria-hidden="true" />
-                        <span className="text-[13px] font-medium">{tr("Recording a voice message")}</span>
-                    </div>
+                // Design 066: a word and an icon, nothing that pulses. The recording is encrypted on
+                // this device before it leaves (lib/chat/send-attachment.ts, prepareAttachmentMessage).
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 px-4 pt-3 pb-1" role="status" data-testid="voice-recording-status">
+                    <Mic size={15} strokeWidth={2} className="text-[var(--ld-danger)] shrink-0" aria-hidden="true" />
+                    <span className="text-[13px] font-medium text-[var(--ld-ink)]">{tr("Recording a voice message")}</span>
+                    <span className="text-[12.5px] text-[var(--ld-text-3)]">{tr("Encrypted on this device before it is sent.")}</span>
                 </div>
               )}
               {/* [BUG FIX] Secret Chat Active Banner — clearly visible above input */}
@@ -9922,24 +9923,25 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     <div className={`lg-composer flex-1 min-w-0 flex items-end relative min-h-[46px] max-h-[184px] transition-[border-radius] duration-200 ${inputText.includes('\n') || inputText.length > 42 ? 'rounded-[24px]' : 'rounded-[23px]'}`}>
                       {isRecording ? (
                         <div className="flex-1 flex items-center justify-between pl-4 pr-1.5 h-[44px]">
-                          <div className="flex items-center gap-2" role="status">
-                            <span className="lg-rec-dot" aria-hidden="true" />
-                            <span className="text-[15px] font-medium text-[#c0362c] tabular-nums">
+                          <div className="flex items-center gap-2 min-w-0" role="status">
+                            <Mic size={16} strokeWidth={2} className="text-[var(--ld-danger)] shrink-0" aria-hidden="true" />
+                            <span className="text-[15px] font-medium text-[var(--ld-ink)] truncate">{tr("Recording")}</span>
+                            <span className="text-[15px] text-[var(--ld-text-2)] tabular-nums">
                               {Math.floor(recordingSeconds / 60)}:{(recordingSeconds % 60).toString().padStart(2, '0')}
                             </span>
                           </div>
-                          <div className="flex items-center gap-1">
+                          <div className="flex items-center gap-1 shrink-0">
                             <button
                               type="button"
                               onClick={cancelRecording}
-                              className="icon-btn px-3 h-8 rounded-full text-[14px] font-medium text-[#475061] hover:bg-[#e9ecf0]"
+                              className="icon-btn px-3 h-9 rounded-full text-[14px] font-medium text-[var(--ld-text-2)] hover:bg-[var(--ld-subtle)]"
                             >
                               {tr("Cancel")}
                             </button>
                             <button
                               type="button"
                               onClick={stopRecording}
-                              className="icon-btn w-8 h-8 rounded-full bg-[#15171c] lg-ink flex items-center justify-center text-white active:scale-95"
+                              className="icon-btn w-9 h-9 rounded-full bg-[#15171c] lg-ink flex items-center justify-center text-white active:scale-95"
                               aria-label={tr("Send voice message")}
                             >
                               <ArrowUp size={17} strokeWidth={2.2} />
@@ -10581,7 +10583,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
              const myAddr = (address || effectiveAddress || '').toLowerCase();
              const msgSender = (targetMsg?.senderAddress || (targetMsg as any)?.sender || (targetMsg as any)?.from || '').toLowerCase();
              const mine = Boolean((targetMsg as any)?.isMe || (myAddr && msgSender && msgSender === myAddr));
-             const item = 'flex items-center gap-3 px-3.5 py-[9px] rounded-xl hover:bg-[#f2f4f7] active:bg-[#eaecf0] text-[14px] font-[450] text-[#15171c] text-left transition-colors cursor-pointer select-none w-full';
+             const item = 'flex items-center gap-3 px-3.5 py-[9px] rounded-xl hover:bg-[var(--ld-subtle)] active:bg-[var(--ld-divider)] text-[14px] font-[450] text-[var(--ld-ink)] text-left transition-colors cursor-pointer select-none w-full';
              const vw = typeof window !== 'undefined' ? window.innerWidth : 1200;
              const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
              const posX = Math.max(12, Math.min(contextMenu.x, vw - 264));
@@ -10590,7 +10592,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
              if (typeof contextMenu.id === 'string' && contextMenu.id.startsWith('sched_')) {
                return (
                  <div role="menu" aria-label={tr("Scheduled message")} className="absolute lg-card rounded-2xl shadow-[0_16px_48px_-8px_rgba(16,24,40,0.28)] p-1.5 min-w-[248px]" style={{ top: posY, left: posX, zIndex: 100000 }} onClick={e => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); setContextMenu(null); } }}>
-                   <button role="menuitem" type="button" autoFocus onClick={() => { if (address) removeScheduled(address, contextMenu.id); setContextMenu(null); toast.success(tr("Scheduled message cancelled")); }} className="w-full flex items-center gap-3 px-3 h-10 rounded-xl text-[14.5px] text-[#e5484d] hover:bg-[#fff0f0] text-left">
+                   <button role="menuitem" type="button" autoFocus onClick={() => { if (address) removeScheduled(address, contextMenu.id); setContextMenu(null); toast.success(tr("Scheduled message cancelled")); }} className="w-full flex items-center gap-3 px-3 h-10 rounded-xl text-[14.5px] text-[var(--ld-danger)] hover:bg-[var(--ld-subtle)] text-left">
                      <Trash2 size={16} strokeWidth={1.8} />{" "}{tr("Cancel scheduled message")}
                    </button>
                  </div>
@@ -10630,7 +10632,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                          executeSend(`__REACT__${contextMenu.id}__::${emoji}`);
                          setContextMenu(null);
                        }}
-                       className="w-8 h-8 flex items-center justify-center text-[18px] hover:scale-125 active:scale-95 transition-transform rounded-lg hover:bg-black/5"
+                       className="w-9 h-9 flex items-center justify-center text-[18px] active:scale-95 transition-transform rounded-lg hover:bg-[var(--ld-subtle)]"
                        aria-label={tr("React with {emoji}", { emoji })}
                      >
                        {emoji}
@@ -10639,10 +10641,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                  </div>
 
                  <button role="menuitem" type="button" onClick={() => { setReplyingTo({ id: contextMenu.id, content: contextMenu.content }); setContextMenu(null); setTimeout(() => inputRef.current?.focus(), 100); }} className={item}>
-                   <Reply size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Reply")}
+                   <Reply size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" />{" "}{tr("Reply")}
                  </button>
                  <button role="menuitem" type="button" onClick={() => { setThreadParentId(contextMenu.id); setContextMenu(null); }} className={item}>
-                   <MessagesSquare size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Reply in thread")}
+                   <MessagesSquare size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" />{" "}{tr("Reply in thread")}
+                 </button>
+                 <button role="menuitem" type="button" onClick={() => { setForwardMsg({ id: contextMenu.id, content: contextMenu.content }); setContextMenu(null); }} className={item}>
+                   <Forward size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" />{" "}{tr("Forward")}
                  </button>
                  <button role="menuitem" type="button" onClick={() => {
                    // An agreement invitation or an encrypted attachment holds secrets; copy only its label.
@@ -10653,44 +10658,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                    else toast.success(tr("Copied"));
                    setContextMenu(null);
                  }} className={item}>
-                   <Copy size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Copy")}
-                 </button>
-                 <button role="menuitem" type="button" title={tr("Opens Ledger Studio with this message in the composer. Nothing is sent until you press send there.")} onClick={() => {
-                   // Never hand an invitation's secrets or an attachment key to Ledger Studio (a server-side model).
-                   const body = carriesSecret(contextMenu.content) ? '' : contextMenu.content.replace(/^\[.*?\]/, '').replace(/^__REPLY__.*?__::/, '').replace(/^__BURN_\d+__::/, '').trim();
-                   setContextMenu(null);
-                   openStudio(body ? `> ${body.slice(0, 6000).split('\n').join('\n> ')}\n\n` : undefined);
-                 }} className={item}>
-                   <StudioIcon size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Ask Ledger Studio")}
-                 </button>
-                 <button role="menuitem" type="button" onClick={() => { setForwardMsg({ id: contextMenu.id, content: contextMenu.content }); setContextMenu(null); }} className={item}>
-                   <Forward size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Forward")}
-                 </button>
-                 {!mine && activePeer && (
-                   <>
-                     <button role="menuitem" type="button" title={tr("Private payment on {networkLabel}, signed in your browser.", { networkLabel: networkLabel() })} onClick={() => { setContextMenu(null); setShowZkModal(true); }} className={item}>
-                       <ShieldCheck size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Send private payment")}
-                     </button>
-                     <button role="menuitem" type="button" title={tr("Payment from your Ethereum wallet. You sign it in your wallet.")} onClick={() => { setContextMenu(null); setShowWalletTransfer(true); }} className={item}>
-                       <CreditCard size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Send payment")}
-                     </button>
-                   </>
-                 )}
-                 <button role="menuitem" type="button" onClick={(e) => {
-                   e.stopPropagation();
-                   const m = messages.find(x => x.id === contextMenu.id);
-                   setMsgDetails({ 
-                     id: contextMenu.id, 
-                     sender: m?.senderAddress || (m as any)?.sender || (m as any)?.from || (m as any)?.authorAddress || address || 'Unknown', 
-                     sentAt: m?.sentAtNs || m?.sentAt || m?.sent || Date.now(), 
-                     conversationId: m?.conversationId || (activePeer ? `dm-${activePeer.toLowerCase()}` : 'Unknown'),
-                     content: lastMessageOf(contextMenu.content),
-                     status: (m as any)?.status,
-                     mine: !!client?.inboxId && String(m?.senderInboxId || '').toLowerCase() === String(client.inboxId).toLowerCase(),
-                   });
-                   setContextMenu(null);
-                 }} className={item}>
-                   <Info size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Details")}
+                   <Copy size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" />{" "}{tr("Copy")}
                  </button>
                  <button role="menuitem" type="button" onClick={(e) => {
                    e.stopPropagation();
@@ -10707,25 +10675,69 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                    }
                    setContextMenu(null);
                  }} className={item}>
-                   <Pin size={16} strokeWidth={1.8} className="text-[#4a505c]" /> {pinnedMessageId === contextMenu.id ? tr("Unpin message") : tr("Pin message")}
-                 </button>
-                 <button role="menuitem" type="button" onClick={() => { setSelection(new Set([String(contextMenu.id)])); setContextMenu(null); }} className={item}>
-                   <ListChecks size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Select")}
+                   <Pin size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" /> {pinnedMessageId === contextMenu.id ? tr("Unpin message") : tr("Pin message")}
                  </button>
                  <button role="menuitem" type="button" onClick={() => { toggleSaveMessage(contextMenu.id, contextMenu.content); setContextMenu(null); }} className={item}>
-                   <Bookmark size={16} strokeWidth={1.8} className="text-[#4a505c]" /> {savedMessages.some(m => m.id === contextMenu.id) ? tr("Remove saved") : tr("Save message")}
+                   <Bookmark size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" /> {savedMessages.some(m => m.id === contextMenu.id) ? tr("Remove saved") : tr("Save message")}
+                 </button>
+                 <button role="menuitem" type="button" onClick={(e) => {
+                   e.stopPropagation();
+                   const m = messages.find(x => x.id === contextMenu.id);
+                   setMsgDetails({ 
+                     id: contextMenu.id, 
+                     sender: m?.senderAddress || (m as any)?.sender || (m as any)?.from || (m as any)?.authorAddress || address || 'Unknown', 
+                     sentAt: m?.sentAtNs || m?.sentAt || m?.sent || Date.now(), 
+                     conversationId: m?.conversationId || (activePeer ? `dm-${activePeer.toLowerCase()}` : 'Unknown'),
+                     content: lastMessageOf(contextMenu.content),
+                     status: (m as any)?.status,
+                     mine: !!client?.inboxId && String(m?.senderInboxId || '').toLowerCase() === String(client.inboxId).toLowerCase(),
+                   });
+                   setContextMenu(null);
+                 }} className={item}>
+                   <Info size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" />{" "}{tr("Details")}
+                 </button>
+                 <button role="menuitem" type="button" onClick={() => { setSelection(new Set([String(contextMenu.id)])); setContextMenu(null); }} className={item}>
+                   <ListChecks size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" />{" "}{tr("Select")}
                  </button>
                  {mine && targetMsg && withinEditWindow(targetMsg as any) && (
-                   <button role="menuitem" type="button" onClick={() => { setEditingMsg({ id: contextMenu.id, content: contextMenu.content }); setContextMenu(null); }} className={item}>
-                     <Pencil size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Edit")}
-                   </button>
+                   <>
+                     <button role="menuitem" type="button" onClick={() => { setEditingMsg({ id: contextMenu.id, content: contextMenu.content }); setContextMenu(null); }} className={item}>
+                       <Pencil size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" />{" "}{tr("Edit")}
+                     </button>
+                     {(() => {
+                       // Design 064: how long it can still be edited (EDIT_WINDOW_MS, 24 h from sending).
+                       const left = editTimeLeft(targetMsg);
+                       if (!left) return null;
+                       const time = left.unit === 'h' ? tr("{n} h", { n: left.n }) : tr("{n} min", { n: left.n });
+                       return <p data-testid="edit-window-note" className="px-3.5 pb-1.5 -mt-0.5 text-[12.5px] leading-[17px] text-[var(--ld-text-3)]">{tr("You can edit it for {time} more.", { time })}</p>;
+                     })()}
+                   </>
+                 )}
+                 <div className="h-px bg-[var(--ld-divider)] my-1 mx-2" role="separator" />
+                 <button role="menuitem" type="button" title={tr("Opens Ledger Studio with this message in the composer. Nothing is sent until you press send there.")} onClick={() => {
+                   // Never hand an invitation's secrets or an attachment key to Ledger Studio (a server-side model).
+                   const body = carriesSecret(contextMenu.content) ? '' : contextMenu.content.replace(/^\[.*?\]/, '').replace(/^__REPLY__.*?__::/, '').replace(/^__BURN_\d+__::/, '').trim();
+                   setContextMenu(null);
+                   openStudio(body ? `> ${body.slice(0, 6000).split('\n').join('\n> ')}\n\n` : undefined);
+                 }} className={item}>
+                   <StudioIcon size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" />{" "}{tr("Ask Ledger Studio")}
+                 </button>
+                 {!mine && activePeer && (
+                   <>
+                     <button role="menuitem" type="button" title={tr("Private payment on {networkLabel}, signed in your browser.", { networkLabel: networkLabel() })} onClick={() => { setContextMenu(null); setShowZkModal(true); }} className={item}>
+                       <ShieldCheck size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" />{" "}{tr("Send private payment")}
+                     </button>
+                     <button role="menuitem" type="button" title={tr("Payment from your Ethereum wallet. You sign it in your wallet.")} onClick={() => { setContextMenu(null); setShowWalletTransfer(true); }} className={item}>
+                       <CreditCard size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" />{" "}{tr("Send payment")}
+                     </button>
+                   </>
                  )}
                  {!mine && (
-                   <button role="menuitem" type="button" onClick={() => { setReporting({ id: contextMenu.id, content: contextMenu.content }); setContextMenu(null); }} className={`${item} text-[#d93036]`}>
+                   <button role="menuitem" type="button" onClick={() => { setReporting({ id: contextMenu.id, content: contextMenu.content }); setContextMenu(null); }} className={`${item} text-[var(--ld-danger)]`}>
                      <Flag size={16} strokeWidth={1.8} />{" "}{tr("Report")}
                    </button>
                  )}
-                 <div className="h-px bg-[#eceef2] my-1 mx-2" />
+                 <div className="h-px bg-[var(--ld-divider)] my-1 mx-2" role="separator" />
                  {/* Delete for me – persists via deleted-messages.ts */}
                  <button role="menuitem" type="button" onClick={() => {
                    if (!contextMenu?.id) return;
@@ -10760,7 +10772,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                      });
                    }
                    toast.success(tr("Message deleted for you"));
-                 }} className={`${item} text-[#d93036]`}>
+                 }} className={`${item} text-[var(--ld-danger)]`}>
                    <Trash2 size={16} strokeWidth={1.8} /> <span>{tr("Delete for me")}</span>
                  </button>
                  {/* Delete for everyone – sends __REVOKE__, persisted globally */}
@@ -10768,8 +10780,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                    <button role="menuitem" type="button" onClick={() => {
                      // Cannot be undone, so it asks first (design 076).
                      if (contextMenu?.id) { setConfirmRevokeId(contextMenu.id); setContextMenu(null); }
-                   }} className={`${item} text-[#d93036]`}>
-                     <Trash2 size={16} strokeWidth={1.8} /> <span className="flex flex-col"><span>{tr("Delete for everyone")}</span><span className="text-[12px] text-[#8a1f23]">{tr("Removed from all Ledger Chat clients")}</span></span>
+                   }} className={`${item} text-[var(--ld-danger)]`}>
+                     <Trash2 size={16} strokeWidth={1.8} /> <span className="flex flex-col"><span>{tr("Delete for everyone")}</span><span className="text-[12px] text-[var(--ld-danger)]">{tr("Removed from all Ledger Chat clients")}</span></span>
                    </button>
                  )}
                </div>
