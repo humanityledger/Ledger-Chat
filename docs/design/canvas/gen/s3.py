@@ -99,7 +99,8 @@ DRAW(157, rail() + f'''<main style="flex: 999 1 480px; min-width: 0; display: fl
       <div style="display: flex; gap: 4px" aria-hidden="true"><span style="flex: 1; height: 3px; border-radius: 2px; background: #ffffff"></span><span style="flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.3)"></span></div>
       <div style="display: flex; align-items: center; gap: 10px">{av('SR', 36, '#3d424b', '#ffffff')}<p class="t1s" style="color: #ffffff">Sara Ruiz</p><span class="t3" style="color: #c9ced6">hace 2 h</span></div>
       <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px"><p style="margin: 0; font-size: 28px; line-height: 36px; font-weight: 600; color: #ffffff; text-align: center">Primer día en la obra nueva.</p></div>
-      <label for="sr" class="sr">Responder a Sara</label><input id="sr" placeholder="Responder a Sara" style="height: 44px; border: 1px solid rgba(255,255,255,0.3); border-radius: 22px; padding: 0 16px; font: inherit; font-size: 15px; background: transparent; color: #ffffff">
+      <button type="button" style="align-self: center; min-height: 46px; padding: 0 20px; border: 1px solid rgba(255,255,255,0.22); border-radius: 23px; background: rgba(255,255,255,0.1); font: inherit; font-size: 15px; font-weight: 600; color: #ffffff">Responder en el chat</button>
+      <p class="t3" style="color: #c9ced6; text-align: center">Tu respuesta llega a Sara en vuestro chat privado.</p>
     </div>
     <button type="button" aria-label="Historia siguiente" class="ib" style="position: absolute; right: 32px; background: #2b2f38">{svg(P['chev'], '#ffffff', 20, '2')}</button>
   </main>''')
