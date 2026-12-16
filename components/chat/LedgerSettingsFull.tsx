@@ -1034,8 +1034,10 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
       {/* ── Content (shown when a section is selected) ── */}
       {activeTab !== 'home' && (
       <div data-testid="settings-content" className="flex-1 overflow-y-auto overscroll-contain" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-        <div className="max-w-2xl mx-auto w-full px-4 py-5 pb-16">
-          <h2 ref={wide ? (el) => { sectionTitleRef.current = el; } : undefined} tabIndex={-1} className={`${wide ? 'block' : 'hidden'} text-center text-[15px] font-semibold text-[#15171c] mb-5 outline-none`}>
+        {/* Design 210 (settings on a computer): the open section's name as the page title, on the
+            left in ld-display, with the 32 px desktop margin; a phone names it in the header instead. */}
+        <div className={`max-w-2xl mx-auto w-full pb-16 ${wide ? 'px-8 pt-8' : 'px-4 pt-5'}`}>
+          <h2 ref={wide ? (el) => { sectionTitleRef.current = el; } : undefined} tabIndex={-1} data-testid="settings-section-title" className={`${wide ? 'block' : 'hidden'} ld-display outline-none [overflow-wrap:anywhere]`} style={{ marginBottom: 20 }}>
             {tr(PROFILE_TABS[activeTab]) || tr( SETTINGS_SECTIONS.flatMap(s => s.items).find(i => i.id === activeTab)?.label) || ''}
           </h2>
 
