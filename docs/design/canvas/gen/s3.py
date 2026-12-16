@@ -152,10 +152,8 @@ page('D175.dc.html', 'Llamada en espera', f'''<div class="scr" style="background
   </div>
 </div>'''); BUILT.append(175)
 page('D176.dc.html', 'Calidad baja', f'''<div class="scr" style="background: #ffffff">
-  <div class="warn" role="status">{svg(P['offline'], '#9a3412', 18, '2')}<span>Conexión débil: el audio puede cortarse. Hemos bajado la calidad para mantener la llamada.</span></div>
-  <div class="body" style="align-items: center; padding-top: 40px; gap: 8px">{av('SR', 88)}<h1 style="margin: 16px 0 0; font-size: 24px; line-height: 30px; font-weight: 600">Sara Ruiz</h1><p class="t2" style="font-size: 15px; line-height: 22px">12:48 · audio</p><div style="margin-top: 8px">{status('warn', 'Calidad baja')}</div>
-    <div class="card" style="width: 100%; margin-top: 16px">{RS('Retardo', '420 ms')}{RS('Audio perdido', '6 %')}{RS('Tu red', 'Datos móviles, señal débil')}</div>
-    <a href="Llamada.dc.html" class="lk" style="font-size: 14px">Ver diagnóstico</a></div>
+  <div class="warn" role="status">{svg(P['offline'], '#9a3412', 18, '2')}<span>Conexión débil: el sonido puede cortarse.</span></div>
+  <div class="body" style="align-items: center; padding-top: 40px; gap: 8px">{av('SR', 88)}<h1 style="margin: 16px 0 0; font-size: 24px; line-height: 30px; font-weight: 600">Sara Ruiz</h1><p class="t2" style="font-size: 15px; line-height: 22px">12:48</p><div style="margin-top: 8px">{status('warn', 'Calidad baja')}</div></div>
   <div style="flex: none; display: flex; justify-content: center; gap: 20px; padding: 8px 0 40px">{''.join(f'<button type="button" aria-label="{l}" style="width: 60px; height: 60px; border: 0; border-radius: 30px; background: {b}; display: flex; align-items: center; justify-content: center; cursor: pointer">{svg(P[i], c, 24, "2")}</button>' for i, l, b, c in [('mic', 'Silenciar micrófono', '#f2f4f7', '#15171c'), ('spk', 'Altavoz', '#f2f4f7', '#15171c'), ('hang', 'Colgar', '#b42318', '#ffffff')])}</div>
 </div>'''); BUILT.append(176)
 M(177, None, HERO('phonecall', 'Llamada terminada', 'Sara Ruiz · 12:48 · audio', 'subtle', True), C(RST('Calidad media', 'ok', 'Buena'), RS('Ruta', 'Directa entre los dos'), RS('Datos usados', '9,6 MB')),

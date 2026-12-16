@@ -176,6 +176,24 @@
 @media (min-width: 768px) { .pip { width: 168px; height: 236px; border-radius: 24px; } }
 .pip video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .pipOff { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: rgba(255, 255, 255, 0.72); font-size: 12px; }
+/* Whose picture it is (design 162): bottom left, clear of the switch-camera key on the right. */
+.pipTag {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  max-width: calc(100% - 58px);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(15, 17, 21, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
 .pipKey {
   position: absolute;
   right: 8px;

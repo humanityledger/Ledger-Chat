@@ -484,6 +484,19 @@
     radial-gradient(70% 50% at 0% 100%, rgba(240, 243, 248, 0.7), transparent 70%);
 }
 
+/* Design 176: the weak-connection note sits under the call's top bar, above the person. It is an
+   ld-note (app/ledger-ds.css): the colours and size come from there; only the place is set here. */
+.weakNote {
+  position: absolute;
+  top: calc(max(16px, env(safe-area-inset-top, 16px)) + 64px);
+  left: 16px;
+  right: 16px;
+  max-width: 420px;
+  margin: 0 auto;
+  z-index: 1;
+}
+.weakNoteIcon { flex: none; margin-top: 1px; color: var(--ld-warn, #9a3412); }
+
 /* ── Small screens ───────────────────────────────────────────────────────── */
 
 @media (max-height: 640px) {

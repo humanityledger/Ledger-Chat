@@ -38,7 +38,7 @@ screen('LlamadaEntrante.dc.html', 'Llamada entrante', '', f'''
 # 39 Videollamada
 screen('Videollamada.dc.html', 'Videollamada', '', f'''
     <h1 class="sr">Videollamada con Sara Ruiz</h1>
-    <div style="display: flex; align-items: center; gap: 10px"><div class="mx"><p class="t1s" style="color: #ffffff">Sara Ruiz</p><p class="t3" style="color: #c9ced6">03:12 · cifrada</p></div>{status('ok', '<span style="color: #ffffff">Buena calidad</span>').replace('#1f7a3d', '#7ee2a8')}</div>
+    <div style="display: flex; align-items: center; gap: 10px"><div class="mx"><p class="t1s" style="color: #ffffff">Sara Ruiz</p><p class="t3" style="color: #c9ced6">03:12 · Llamada cifrada</p></div>{status('ok', '<span style="color: #ffffff">Buena calidad</span>').replace('#1f7a3d', '#7ee2a8')}</div>
     <div style="flex: 1; position: relative; border-radius: 16px; background: #2b2f38; display: flex; align-items: center; justify-content: center">
       {av('SR', 96, '#3d424b', '#ffffff')}
       <div style="position: absolute; right: 12px; bottom: 12px; width: 96px; height: 136px; border-radius: 12px; background: #3d424b; border: 2px solid #15171c; display: flex; align-items: center; justify-content: center"><span class="t3" style="color: #c9ced6">Tú</span></div>
@@ -69,12 +69,12 @@ screen('LlamadaFallida.dc.html', 'Llamada que no conecta', '', f'''
 
 # 42 Ajustes de llamadas
 screen('LlamadasAjustes.dc.html', 'Ajustes de llamadas', header('Llamadas'), f'''
-    {sec('Quién puede llamarte', True)}
-    {radios([('Mis contactos', None, True), ('Solo contactos verificados', None, False), ('Nadie', 'Solo podrás llamar tú', False)], 'Quién puede llamarte')}
-    {sec('Red')}
-    {card(toggle_row('Pasar siempre por relay', 'Oculta tu IP a la otra persona; algo más de retardo', False) + row('server', 'Relay', 'Ledger Relay Europa', href='Relay.dc.html') + toggle_row('Ahorro de datos', 'Menos calidad con datos móviles', False))}
-    {sec('Este dispositivo')}
-    {card(row('mic', 'Micrófono', 'iPhone') + row('spk', 'Sonido de llamada', 'Por defecto'))}''')
+    {sec('Red', True)}
+    {card(toggle_row('Pasar siempre por relay', 'Oculta tu dirección IP a la otra persona; algo más de retardo', True))}
+    <p class="t3">El enmascaramiento de IP usa un relay TURN cuando el servidor tiene uno configurado. Si no lo tiene, las llamadas entre redes distintas pueden no conectar. La voz y el vídeo van cifrados con DTLS-SRTP en los dos casos.</p>
+    {sec('Vibración')}
+    {card(toggle_row('Vibrar', 'Para llamadas entrantes y mensajes nuevos (el mismo interruptor que en Notificaciones)', True))}
+    {note('phone', 'Durante una llamada, en Más › Ajustes de llamada tienes la supresión de ruido, el ahorro de datos para el vídeo y, si el navegador lo permite, dónde oyes la llamada.')}''')
 
 # 43 Programar una llamada
 screen('LlamadaProgramar.dc.html', 'Programar una llamada', header('Programar una llamada'), f'''

@@ -10236,6 +10236,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 onTap={remoteVideoOn && localHasVideo && !isCamOff ? () => setCallSwapped((v) => !v) : undefined}
                 onSwitchCamera={!callViewsSwapped && localHasVideo && !isCamOff ? switchCamera : undefined}
                 label={callViewsSwapped ? tr("{value}'s camera. Tap to swap, drag to move", { value: callPeer ? getDisplayName(callPeer) : tr("Your contact") }) : tr("Your camera. Tap to swap, drag to move")}
+                caption={callViewsSwapped ? (callPeer ? getDisplayName(callPeer) : tr("Your contact")) : tr("You")}
               >
                 {callViewsSwapped ? (
                   <video
@@ -10276,7 +10277,21 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                           <span className="truncate">{callPeer ? getDisplayName(callPeer) : tr("Unknown")}</span>
                           {callPeer && typeof verifiedNameOf(callPeer) === 'string' ? <GoldTick size={18} /> : null}
                         </p>
-                        <p className="text-white/85 text-[15px] tabular-nums [text-shadow:0_1px_8px_rgba(0,0,0,0.35)]"><CallClock startedAt={callStartedAt} /></p>
+                        {/* Design 162 (wave 42): how long, that it is encrypted, and the connection in words
+                            (icon and word, never only the bars of the orb). */}
+                        <p className="text-white/85 text-[15px] inline-flex items-center gap-1.5 [text-shadow:0_1px_8px_rgba(0,0,0,0.35)]" data-testid="call-video-meta">
+                          <span className="tabular-nums"><CallClock startedAt={callStartedAt} /></span>
+                          <span aria-hidden="true">·</span>
+                          <Lock size={13} strokeWidth={2.2} aria-hidden="true" />
+                          <span>{tr("Encrypted call")}</span>
+                        </p>
+                        <p role="status" className="mt-1 inline-flex items-center gap-1.5 text-white text-[13px] font-medium [text-shadow:0_1px_8px_rgba(0,0,0,0.35)]" data-testid="call-video-quality">
+                          {callReconnecting || networkQuality === 'disconnected'
+                            ? <><Wifi size={14} strokeWidth={2} aria-hidden="true" />{tr("Reconnecting…")}</>
+                            : networkQuality === 'poor'
+                              ? <><AlertTriangle size={14} strokeWidth={2} aria-hidden="true" />{tr("Low quality")}</>
+                              : <><Check size={14} strokeWidth={2.4} aria-hidden="true" />{tr("Good quality")}</>}
+                        </p>
                       </>
                     ) : (
                       <span className="inline-flex items-center gap-1.5 text-[13px] text-[#5b606b] mt-3.5">
@@ -10297,7 +10312,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
             {/* Weak connection notice, video only (voice shows it under the name) */}
             <AnimatePresence>
-              {callReconnecting && callType === 'video' && (
+              {/* Over the video, only while the top bar is hidden: when it shows it says the same in words
+                  (design 162); without their video the voice stage says it under the name (176). */}
+              {callReconnecting && callType === 'video' && remoteVideoOn && !(!!remoteStream && callChrome.shown) && (
                 <motion.div
                   key="reconnecting"
                   initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}
@@ -10307,7 +10324,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   <Wifi size={14} strokeWidth={2} className="text-[#b7791f]" aria-hidden="true" />{" "}{tr("Reconnecting…")}
                 </motion.div>
               )}
-              {!callReconnecting && networkQuality === 'poor' && callType === 'video' && (
+              {!callReconnecting && networkQuality === 'poor' && callType === 'video' && remoteVideoOn && !(!!remoteStream && callChrome.shown) && (
                 <motion.div
                   initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}
                   role="status"
