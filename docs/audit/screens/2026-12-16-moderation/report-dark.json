@@ -69,16 +69,7 @@
     "zoom": 1,
     "dark": true,
     "file": "settings-linked-devices-320-dark.png",
-    "problems": [
-      "squeezed text 128 px: \"This phoneHolds your account ·\"",
-      "squeezed text 115 px: \"ASUS ROG laptop 1 · Chrome on \"",
-      "squeezed text 115 px: \"ASUS ROG laptop 2 · Chrome on \"",
-      "squeezed text 115 px: \"ASUS ROG laptop 3 · Chrome on \"",
-      "squeezed text 115 px: \"ASUS ROG laptop 4 · Chrome on \"",
-      "squeezed text 115 px: \"ASUS ROG laptop 5 · Chrome on \"",
-      "squeezed text 123 px: \"Earlier messagesThey stay on y\"",
-      "squeezed text 123 px: \"They stay on your other device\""
-    ]
+    "problems": []
   },
   {
     "screen": "settings-tip-token",
@@ -86,9 +77,7 @@
     "zoom": 1,
     "dark": true,
     "file": "settings-tip-token-320-dark.png",
-    "problems": [
-      "squeezed text 100 px: \"A local alias. Payments use yo\""
-    ]
+    "problems": []
   },
   {
     "screen": "support-list",
