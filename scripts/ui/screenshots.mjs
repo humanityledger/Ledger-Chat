@@ -267,6 +267,29 @@ const SETTINGS_SECTIONS = ['profile', 'identity', 'security', 'privacy', 'help',
   await ctx.close();
 }
 
+// Design 210: Settings on a computer (two panes, the section title on the left) at 1440 × 900.
+// Design 233: text at 200 %. A browser zoomed to 200 % lays a 390 px phone out in 195 CSS px, so the
+// same page at 195 × 422 and scale 4 is that zoom: the list, then Privacy with its values.
+for (const [label, viewport, scale] of [['1440x900', { width: 1440, height: 900 }, 1], ['390x844-zoom200', { width: 195, height: 422 }, 4]]) {
+  for (const scheme of ['light', 'dark']) {
+    const ctx = await browser.newContext({ viewport, deviceScaleFactor: scale, colorScheme: scheme, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
+    try {
+      await page.goto(`${base}/chat?e2e=settings`, { waitUntil: 'networkidle', timeout: 60000 });
+      if (label !== '1440x900') await page.screenshot({ path: path.join(out, `harness-settings-list-${label}-${scheme}.png`) });
+      await page.click('[data-settings-item="privacy"]', { timeout: 10000 });
+      await page.waitForTimeout(700);
+      await page.screenshot({ path: path.join(out, `harness-settings-privacy-${label}-${scheme}.png`) });
+    } catch (e) {
+      errors.push(String(e.message).slice(0, 160));
+    }
+    report.push({ page: 'harness-settings-210-233', viewport: `${label}-${scheme}`, finalUrl: page.url(), errors });
+    await ctx.close();
+  }
+}
+
 // A group chat from fixtures (components/chat/e2e/GroupHarness.tsx), designs 106 and 107: the
 // conversation (at 1440 with its details column) and the group's info sheet, light and dark.
 const GROUP_VIEWS = [['harness-group', '/chat?e2e=group'], ['harness-group-info', '/chat?e2e=group&view=info']];

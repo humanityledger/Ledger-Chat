@@ -143,13 +143,14 @@ const Row = ({
         <p className="ld-body" style={{ fontWeight: 500, color: danger ? 'var(--ld-danger)' : 'var(--ld-ink)' }}>{label}</p>
         {sublabel && <p className="ld-small" style={{ marginTop: 1 }}>{sublabel}</p>}
       </div>
-      <div className="flex items-center gap-2 shrink-0">
+      {/* Design 233 (text at 200 %): the value wraps inside its half of the row instead of being cut. */}
+      <div className="flex items-center gap-2 shrink-0 max-w-[45%]">
         {badge && (
           <span className="bg-[var(--ld-ink)] text-white text-[12.5px] font-semibold px-1.5 py-0.5 rounded-full min-w-[20px] text-center tabular-nums">
             {badge}
           </span>
         )}
-        {value && <span className="ld-meta max-w-[160px] truncate">{value}</span>}
+        {value && <span className="ld-meta min-w-0 text-right [overflow-wrap:anywhere]">{value}</span>}
         {hasToggle ? (
           <Toggle value={toggle} onChange={onToggle} disabled={disabled} label={label} />
         ) : onTap ? (
@@ -959,7 +960,8 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
         <div style={{ flex: 1, minWidth: 0 }}>
           <h1
             className="ld-title outline-none"
-            style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+            // Design 233: a long section name in large text wraps onto a second line; the header grows.
+            style={{ overflowWrap: 'anywhere' }}
             ref={!wide && activeTab !== 'home' ? (el) => { sectionTitleRef.current = el; } : undefined}
             tabIndex={-1}
           >
@@ -1035,8 +1037,10 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
       {/* ── Content (shown when a section is selected) ── */}
       {activeTab !== 'home' && (
       <div data-testid="settings-content" className="flex-1 overflow-y-auto overscroll-contain" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-        <div className="max-w-2xl mx-auto w-full px-4 py-5 pb-16">
-          <h2 ref={wide ? (el) => { sectionTitleRef.current = el; } : undefined} tabIndex={-1} className={`${wide ? 'block' : 'hidden'} text-center text-[15px] font-semibold text-[#15171c] mb-5 outline-none`}>
+        {/* Design 210 (settings on a computer): the open section's name as the page title, on the
+            left in ld-display, with the 32 px desktop margin; a phone names it in the header instead. */}
+        <div className={`max-w-2xl mx-auto w-full pb-16 ${wide ? 'px-8 pt-8' : 'px-4 pt-5'}`}>
+          <h2 ref={wide ? (el) => { sectionTitleRef.current = el; } : undefined} tabIndex={-1} data-testid="settings-section-title" className={`${wide ? 'block' : 'hidden'} ld-display outline-none [overflow-wrap:anywhere]`} style={{ marginBottom: 20 }}>
             {tr(PROFILE_TABS[activeTab]) || tr( SETTINGS_SECTIONS.flatMap(s => s.items).find(i => i.id === activeTab)?.label) || ''}
           </h2>
 

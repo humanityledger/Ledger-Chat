@@ -59,7 +59,7 @@ export function ProfileHeaderCard({ address, name, photo, onOpenProfile, onOpenS
         <PeerAvatar address={address} name={name} photo={photo} size={56} />
         <span className="min-w-0">
           <VerifiedName address={address} fallback={name} tickSize={17} className="ld-title" />
-          <span className="block ld-meta truncate">
+          <span className="block ld-meta [overflow-wrap:anywhere]">
             {!loaded ? ' ' : username ? `@${username}` : tr("Choose a username")}
           </span>
           <span className="block ld-small tabular-nums">{shortAddr(address)}</span>

@@ -11,8 +11,8 @@ DRAW(210, rail('set') + f'''<section aria-label="Secciones de ajustes" style="fl
   </section>
   <main style="flex: 999 1 480px; min-width: 0; padding: 40px 32px; display: flex; justify-content: center"><div style="width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 16px">
     <h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 600">Privacidad</h1>
-    {sec('Quién puede escribirte', True)}{radios([('Quien tenga tu usuario', 'Los desconocidos llegan a Solicitudes', True), ('Solo tus contactos', None, False), ('Solo personas verificadas', None, False)], 'Quién puede escribirte')}
-    {sec('Lo que ven los demás')}{card(T('Confirmaciones de lectura', None, False) + T('Aviso de «escribiendo»', None, True) + T('Vistas previas de enlaces', None, False))}
+    {sec('Quién puede ver', True)}{card(R(None, 'Última conexión y en línea', None, right='<span class="t2" style="flex: none; text-align: right">Mis contactos</span>' + CHEV))}
+    {sec('Interacciones')}{card(T('Confirmaciones de lectura', 'Mostrar cuándo has leído los mensajes', True) + T('Indicadores de escritura', 'Mostrar cuándo estás escribiendo', True))}
   </div></main>''')
 M(211, ('Diagnóstico de mensajería', 'Para soporte'), C(RST('Conexión con la red de mensajes', 'ok', 'Conectado'), RST('Último mensaje recibido', 'ok', 'Hace 1 min'), RST('Mensajes en cola', 'muted', '0'), RST('Instalaciones de tu cuenta', 'ok', '3 de 10'), RS('Versión de la app', '[VERSIÓN]')),
   N('lock', 'Este informe no incluye mensajes, contactos ni direcciones. Puedes leerlo entero antes de enviarlo.'), bar_html=bar('Copiar el informe', secondary='Ver'))
