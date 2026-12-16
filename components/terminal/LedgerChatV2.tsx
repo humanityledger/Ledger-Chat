@@ -1445,20 +1445,23 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       } catch {}
     }
   }, [address]);
+  // The end of a mute, read where applyMute writes it: Undo after unmuting brings the mute back with it.
+  const muteUntilOf = useCallback((key: string): number | null => {
+    let raw: unknown;
+    if (address && getDeviceStore(address)) raw = getSynced(address, `muteuntil:${key}`);
+    else { try { const v = localStorage.getItem(`ledger_muteuntil_${key}`); raw = v ? Number(v) : undefined; } catch { raw = undefined; } }
+    return typeof raw === 'number' && Number.isFinite(raw) && raw > 0 ? raw : null;
+  }, [address]);
   const toggleMute = useCallback((peer: string) => {
     const key = peer.toLowerCase();
+    const until = muteUntilOf(key);
     if (mutedPeers.has(key)) {
-      // Undo brings the mute back with the end it had (read where applyMute writes it).
-      let raw: unknown;
-      if (address && getDeviceStore(address)) raw = getSynced(address, `muteuntil:${key}`);
-      else { try { const v = localStorage.getItem(`ledger_muteuntil_${key}`); raw = v ? Number(v) : undefined; } catch { raw = undefined; } }
-      const until = typeof raw === 'number' && Number.isFinite(raw) && raw > 0 ? raw : null;
       applyMute(key, false);
       toast.success(tr("Unmuted"), undoToastOptions(tr("Undo"), () => applyMute(key, true, until)));
     } else {
       setMuteSheetPeer(key);
     }
-  }, [address, mutedPeers, applyMute]);
+  }, [mutedPeers, applyMute, muteUntilOf]);
   const muteFor = useCallback((choice: MuteChoice) => {
     const key = muteSheetPeer;
     setMuteSheetPeer(null);
