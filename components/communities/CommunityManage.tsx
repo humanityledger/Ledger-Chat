@@ -48,6 +48,8 @@ import { useVerifiedName } from '@/lib/personhood/verified-names';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 import { LdIcon, LdNote, LdSection, LdSegmented } from '@/components/ledger-ds';
+import { ModerationBanner } from './ModerationBanner';
+import { ReportMessageSheet } from '@/components/chat/ReportMessageSheet';
 import { ROLE_ABILITIES, ROLE_LABEL, roleMay, staffCount, type CommunityRole } from '@/lib/communities/roles';
 
 const CommunityAnalytics = React.lazy(() => import('@/components/chat/CommunityAnalytics'));
@@ -59,7 +61,7 @@ const DANGER = '#9b1c16'; // 8.0:1
 
 export type ManageView =
   | 'rows' | 'pinned' | 'members' | 'invite' | 'profile' | 'channels' | 'permissions'
-  | 'moderation' | 'privacy' | 'analytics' | 'leave' | 'delete';
+  | 'moderation' | 'privacy' | 'analytics' | 'report' | 'leave' | 'delete';
 
 export interface ManageRow {
   view: Exclude<ManageView, 'rows'>;
@@ -71,6 +73,8 @@ export interface ManageRow {
 /**
  * The rows of Manage, in order, for this person. Admin rows are hidden from everyone else.
  * Leave is for every member but the owner (the owner cannot leave; they delete). Delete is the owner's only.
+ * Report (16 Dec 2026, docs/plan/PROMPT_MODERACION_Y_SOPORTE.md): every member but the owner can tell
+ * Ledger Chat that the community breaks the rules.
  */
 export function manageRows(role: { isOwner: boolean; isAdmin: boolean }): ManageRow[] {
   const all: ManageRow[] = [
@@ -85,6 +89,7 @@ export function manageRows(role: { isOwner: boolean; isAdmin: boolean }): Manage
     { view: 'analytics', label: 'Analytics', admin: true },
   ];
   const rows = all.filter((r) => !r.admin || role.isAdmin);
+  if (!role.isOwner) rows.push({ view: 'report', label: 'Report this community', danger: true });
   if (!role.isOwner) rows.push({ view: 'leave', label: 'Leave this community', danger: true });
   if (role.isOwner) rows.push({ view: 'delete', label: 'Delete this community', danger: true });
   return rows;
@@ -316,6 +321,7 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
 
           {community && view === 'rows' && (
             <>
+              <ModerationBanner community={community} isAdmin={isAdmin} />
               {manageGroups(visibleRows).map((g) => (
                 <div key={g.key} className="flex flex-col gap-2 min-w-0" data-testid={`manage-group-${g.key}`}>
                   {g.label && <LdSection>{t(g.label)}</LdSection>}
@@ -455,6 +461,30 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
                 if (!r.ok) return fail(r.data, 'Not saved. Try again.');
                 setNote({ kind: 'ok', text: t(priv ? 'Saved. It is private now.' : 'Saved. It is public now.') });
                 setCommunity((c: any) => ({ ...c, isPrivate: priv }));
+              }}
+            />
+          )}
+
+          {community && view === 'report' && !isOwner && (
+            <ReportMessageSheet
+              open
+              target="community"
+              preview={name}
+              onClose={() => setView('rows')}
+              onReport={async (reason) => {
+                setView('rows');
+                try {
+                  const r = await fetch('/api/moderation/report', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ kind: 'community', communityId, reason, timestamp: Date.now() }),
+                  });
+                  if (!r.ok) throw new Error(String(r.status));
+                  toast.success(t('Reported. Thank you. You can follow it in Support.'));
+                } catch {
+                  toast.error(t('The report did not go through. Try again in a moment.'));
+                }
               }}
             />
           )}

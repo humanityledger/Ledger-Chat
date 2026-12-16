@@ -1950,7 +1950,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   };
 
   // Report (design 090): a SHA-256 fingerprint and the reason go to moderation, never the text.
-  const reportMessage = async (msgId: string, content: string, reason: string, reportedAddress?: string) => {
+  const reportMessage = async (msgId: string, content: string, reason: string, reportedAddress?: string, includeText = false) => {
     setMessages(prev => prev.filter(m => m.id !== msgId));
     setContextMenu(null);
     try {
@@ -1960,7 +1960,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messageHash: msgHash, timestamp: Date.now(), reason, reportedAddress }),
+        // The text only when the person chose to attach it (ReportMessageSheet, off by default).
+        body: JSON.stringify({ messageHash: msgHash, timestamp: Date.now(), reason, reportedAddress, ...(includeText ? { evidence: content.slice(0, 2000) } : {}) }),
       });
       if (!r.ok) throw new Error(String(r.status));
       toast.success(tr("Reported. Thank you."));
@@ -11011,12 +11012,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
          open={!!reporting}
          preview={reporting ? formatMessagePreview(reporting.content) : ''}
          onClose={() => setReporting(null)}
-         onReport={(reason, alsoBlock) => {
+         onReport={(reason, alsoBlock, includeText) => {
            const r = reporting;
            setReporting(null);
            if (!r) return;
            const reported = activePeer && /^0x[0-9a-f]{40}$/i.test(activePeer) ? activePeer : undefined;
-           void reportMessage(r.id, r.content, reason, reported);
+           void reportMessage(r.id, r.content, reason, reported, includeText);
            if (alsoBlock && reported) blockPeer(reported);
          }}
        />

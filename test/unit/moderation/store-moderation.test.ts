@@ -15,7 +15,7 @@ const read = (f: string) => readFileSync(f, 'utf8');
 describe('reporting', () => {
   const route = read('app/api/moderation/report/route.ts');
   it('an account can be reported, once per person, never by itself', () => {
-    expect(route).toMatch(/body\?\.kind === 'account' \? 'account' : 'message'/);
+    expect(route).toMatch(/body\?\.kind === 'account' \? 'account' : body\?\.kind === 'community' \? 'community' : 'message'/);
     expect(route).toMatch(/`account:\$\{String\(reportedAddress\)\.toLowerCase\(\)\}`/);
     expect(route).toMatch(/reportedAddress\.toLowerCase\(\) === reporterAddress\.toLowerCase\(\)/);
   });
@@ -28,7 +28,7 @@ describe('reporting', () => {
   it('the sheet has the child-safety reason and an account mode with its own note', () => {
     const sheet = read('components/chat/ReportMessageSheet.tsx');
     expect(sheet).toMatch(/\{ value: 'child_safety', label: 'A child is at risk or is sexualised' \}/);
-    expect(sheet).toMatch(/target\?: 'message' \| 'account'/);
+    expect(sheet).toMatch(/target\?: 'message' \| 'account' \| 'community'/);
     expect(sheet).toMatch(/No messages are sent/);
   });
   it('Contact info offers Report account on mobile and desktop, and the chat sends kind "account"', () => {

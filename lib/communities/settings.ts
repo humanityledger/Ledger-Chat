@@ -79,6 +79,7 @@ export const ROW_HELP: Record<string, string> = {
   moderation: 'Spam filter, join approval and posting pace.',
   privacy: 'Listed in Discover, or by invitation only.',
   analytics: 'Member growth and activity over time.',
+  report: 'Tell Ledger Chat this community breaks the rules.',
   leave: 'Stop being a member of this community.',
   delete: 'Remove the community for everyone.',
 };

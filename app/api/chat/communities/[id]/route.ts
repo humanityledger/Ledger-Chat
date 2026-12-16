@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { refuseIfCommunityLocked } from '@/lib/moderation/gates';
 import { prisma } from '@/lib/prisma';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import { getInMemoryCommunityBySlugOrId } from '@/lib/communities/in-memory-communities';
@@ -85,6 +86,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       // Same answer as a missing community, so ids cannot be probed.
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
     }
+    // Removed by Ledger Chat: only its members still see it (with the reason); to anyone else it is gone.
+    if (community.moderationStatus === 'REMOVED' && !isMember) {
+      return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    }
 
     const postsCount: number = await (prisma as any).communityPost
       .count({ where: { communityId: community.id } })
@@ -116,6 +121,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (!caller) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { id: communityId } = await params;
+    // Frozen or removed by Ledger Chat: nothing changes until the operator lifts it.
+    const locked = await refuseIfCommunityLocked(communityId);
+    if (locked) return locked;
 
     // In-memory PATCH
     const mem = getInMemoryCommunityBySlugOrId(communityId);
@@ -203,7 +211,14 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
     if (String(community.ownerAddress || '').toLowerCase() !== caller)
       return NextResponse.json({ error: 'Only the owner can delete this community' }, { status: 403 });
 
-    await (prisma as any).community.delete({ where: { id: communityId } });
+    // Frozen or removed by Ledger Chat: kept as evidence until the operator decides.
+    const locked = await refuseIfCommunityLocked(communityId);
+    if (locked) return locked;
+    // Posts have no foreign key to their community: delete them first, or they stay orphaned.
+    await (prisma as any).$transaction([
+      (prisma as any).communityPost.deleteMany({ where: { communityId } }),
+      (prisma as any).community.delete({ where: { id: communityId } }),
+    ]);
     return NextResponse.json({ ok: true });
   } catch (e: any) {
     console.error('[communities/[id] DELETE]', e);

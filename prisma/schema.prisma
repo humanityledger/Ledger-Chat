@@ -1655,9 +1655,95 @@ model AirdropClaim {
 model ModerationReport {
   id              String   @id @default(uuid())
   reporterAddress String
-  messageHash     String
+  messageHash     String // the target key: a message fingerprint, account:<addr>, member:<community>:<addr> or community:<id>
   timestamp       DateTime @default(now())
-  status          String   @default("PENDING")
+  status          String   @default("PENDING") // PENDING, ESCALATED, RESOLVED
+  /// Moderation and support (16 Dec 2026, docs/plan/PROMPT_MODERACION_Y_SOPORTE.md): what was reported and why.
+  kind            String   @default("message") // message, account, member, community
+  reason          String?
+  reportedAddress String? // lowercase
+  communityId     String?
+  /// Text the reporter chose to attach (off by default). The server never reads encrypted messages otherwise.
+  evidence        String?
+  resolvedAt      DateTime?
+  resolvedBy      String?
+  resolution      String? // dismissed, actioned
+
+  @@index([status])
+  @@index([messageHash])
+  @@index([reportedAddress])
+  @@index([communityId])
+}
+
+/// A person suspended by the operator (16 Dec 2026). Matched by wallet and by the person's personhood keys
+/// (PersonhoodBinding.docKey / personKey and PersonhoodDocument.docKey), so another wallet or another document
+/// of the same person is suspended too. No document data is stored, only the keyed fingerprints.
+model PersonSuspension {
+  id        String    @id @default(uuid())
+  wallet    String // lowercase
+  docKeys   String[]  @default([])
+  personKey String?
+  reason    String
+  until     DateTime?
+  createdBy String
+  createdAt DateTime  @default(now())
+  liftedAt  DateTime?
+  liftedBy  String?
+
+  @@index([wallet])
+  @@index([personKey])
+}
+
+/// Support tickets (16 Dec 2026): abuse, child safety, account, payments, bugs, appeals. Not end-to-end
+/// encrypted: the operator reads them, and the form says so.
+model SupportTicket {
+  id              String           @id @default(uuid())
+  ref             String           @unique // LC-XXXXXX
+  wallet          String // lowercase, the person who opened it
+  category        String // abuse, child_safety, account, payments, bug, appeal, other
+  subject         String
+  status          String           @default("OPEN") // OPEN, IN_PROGRESS, WAITING_USER, RESOLVED, CLOSED
+  priority        String           @default("normal") // normal, high, urgent
+  communityId     String?
+  reportedAddress String?
+  reportKey       String? // the ModerationReport target key that opened it, if any
+  lastUserAt      DateTime         @default(now())
+  lastOperatorAt  DateTime?
+  userSeenAt      DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  closedAt        DateTime?
+  messages        SupportMessage[]
+
+  @@index([wallet, updatedAt])
+  @@index([status, priority])
+}
+
+model SupportMessage {
+  id           String        @id @default(uuid())
+  ticketId     String
+  author       String // user, operator
+  authorWallet String
+  body         String
+  createdAt    DateTime      @default(now())
+  ticket       SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
+}
+
+/// Every operator action, with its reason (DSA art. 17 statement of reasons). Written by the server only.
+model ModerationAction {
+  id         String   @id @default(uuid())
+  operator   String
+  action     String
+  targetType String // community, person, report, ticket
+  targetId   String
+  reason     String
+  meta       Json?
+  createdAt  DateTime @default(now())
+
+  @@index([targetType, targetId])
+  @@index([createdAt])
 }
 
 // 
@@ -1702,6 +1788,11 @@ model Community {
   // (lib/communities/legacy.ts). When an admin re-creates one on MLS, this holds the new
   // community's id; members of the old one may then join the new one. Null otherwise.
   successorId  String?
+  /// Operator moderation (16 Dec 2026): ACTIVE, HIDDEN (out of Discover), FROZEN (nobody joins, settings
+  /// locked) or REMOVED (out of Discover, nobody joins, members see the reason). Data is kept as evidence.
+  moderationStatus String    @default("ACTIVE")
+  moderationReason String?
+  moderatedAt      DateTime?
 
   members     CommunityMember[]
   channels    CommunityChannel[]

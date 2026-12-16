@@ -192,6 +192,8 @@ const SETTINGS_SECTIONS: { title: string; items: SettingsItem[] }[] = [
       { id: 'security', label: 'Security', sublabel: pinLockEnabled() ? 'PIN lock, encryption, IP hiding' : 'Encryption, IP hiding', glyph: 'security' as SettingsGlyphName },
       { id: 'privacy', label: 'Privacy', sublabel: 'Last seen, read receipts, disappearing messages', glyph: 'privacy' as SettingsGlyphName },
       { id: 'help', label: 'Help and service status', glyph: 'help' as SettingsGlyphName, href: '/status' },
+      // Tickets with Ledger Chat: abuse, a child at risk, account, payments, appeals (16 Dec 2026, app/support).
+      { id: 'support', label: 'Support and reports', sublabel: 'Write to Ledger Chat and follow your reports', glyph: 'help' as SettingsGlyphName, href: '/support' },
     ],
   },
   {
@@ -696,8 +698,10 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                     <button
                       type="button"
                       onClick={() => avatarFileRef.current?.click()}
-                      className="icon-btn absolute -bottom-1 -right-1 w-8 h-8 bg-[#15171c] rounded-full flex items-center justify-center shadow-md border-2 border-white hover:bg-black transition-colors"
+                      // 32 px to see, 44 px to tap: the ::before ring widens the target without changing the look (16 Dec 2026).
+                      className="icon-btn absolute -bottom-1 -right-1 w-8 h-8 bg-[#15171c] rounded-full flex items-center justify-center shadow-md border-2 border-white hover:bg-black transition-colors before:absolute before:-inset-1.5 before:content-['']"
                       title={tr("Change photo")}
+                      aria-label={tr("Change photo")}
                     >
                       <Camera size={14} className="text-white" />
                     </button>
@@ -1685,13 +1689,17 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', stiffness: 340, damping: 30 }}
-              className="w-full max-w-lg lg-sheet rounded-t-[28px] overflow-hidden"
-              style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
+              className="w-full max-w-lg lg-sheet rounded-t-[28px] overflow-hidden flex flex-col"
+              style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))', maxHeight: 'calc(100dvh - max(12px, env(safe-area-inset-top)))' }}
             >
               {/* Handle */}
               <div className="flex justify-center pt-3 pb-1">
                 <div className="w-10 h-1 rounded-full bg-[#e4e7ec]" />
               </div>
+              {/* Visibility (16 Dec 2026, docs/plan/PROMPT_MODERACION_Y_SOPORTE.md §6): the sheet is capped at the screen's
+                  height and its content scrolls here. It used to grow past the top edge, where its title and close button
+                  could not be reached (Linked devices with several computers). */}
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-testid="settings-sheet-scroll">
 
               {/* ── Linked devices (WhatsApp / Signal model) ── */}
               {modal === 'linked_devices' && (
@@ -1983,6 +1991,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                 );
               })()}
 
+              </div>
             </motion.div>
           </motion.div>
         )}

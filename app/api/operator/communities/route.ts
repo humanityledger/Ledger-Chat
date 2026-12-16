@@ -1,0 +1,43 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
+import { requireOperator, NO_STORE } from '@/lib/moderation/operator';
+import { normalizeCommunityStatus } from '@/lib/moderation/policy';
+
+/**
+ * GET /api/operator/communities?q=&status= → communities by name or id, private ones included, with
+ * owner, members, moderation status and open reports. Operators only (16 Dec 2026).
+ */
+export const dynamic = 'force-dynamic';
+const db = prisma as any;
+
+export async function GET(req: NextRequest) {
+  const gate = await requireOperator(req);
+  if ('response' in gate) return gate.response;
+  const q = (req.nextUrl.searchParams.get('q') || '').trim().slice(0, 80);
+  const status = req.nextUrl.searchParams.get('status');
+  const where: any = {};
+  if (q) where.OR = [{ id: q }, { name: { contains: q, mode: 'insensitive' } }, { ownerAddress: q.toLowerCase() }];
+  if (status && status !== 'all') where.moderationStatus = normalizeCommunityStatus(status);
+  try {
+    const rows = await db.community.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+      select: {
+        id: true, name: true, description: true, isPrivate: true, ownerAddress: true, createdAt: true, communityMls: true,
+        moderationStatus: true, moderationReason: true, moderatedAt: true, _count: { select: { members: true } },
+      },
+    });
+    const keys = rows.map((c: any) => `community:${c.id}`);
+    const open = keys.length
+      ? await db.moderationReport.groupBy({ by: ['messageHash'], where: { messageHash: { in: keys }, status: { not: 'RESOLVED' } }, _count: { _all: true } }).catch(() => [])
+      : [];
+    const openBy = new Map<string, number>(open.map((g: any) => [g.messageHash, g._count._all]));
+    return NextResponse.json({
+      communities: rows.map((c: any) => ({ ...c, members: c._count?.members ?? 0, _count: undefined, openReports: openBy.get(`community:${c.id}`) ?? 0 })),
+    }, { headers: NO_STORE });
+  } catch (e) {
+    console.error('[operator] communities failed:', e);
+    return NextResponse.json({ error: 'Communities are unavailable. Is migration 20261216120000 applied?' }, { status: 503, headers: NO_STORE });
+  }
+}
