@@ -78,3 +78,31 @@ Se desactivó, una a una, cada comprobación de seguridad del código nuevo (30 
 - El botón en un iPhone o Android físico y en la app Capacitor. Lo de arriba se midió en Chrome de escritorio, con la vista de móvil emulada.
 - X-Wing contra los vectores oficiales.
 - Las partes B y D siguen sin conectarse a la interfaz, a propósito (ver arriba).
+
+## Tercera ronda (17-12-2026, 10:00–10:40): fallos de seguridad que ya estaban en `main`
+
+En la CI de `main` fallaban 6 archivos de test y 11 comprobaciones. Se investigó cada uno.
+
+| Hallazgo | Tipo | Qué se hizo |
+|---|---|---|
+| Una conexión de llamada PeerJS sin pista `from` sonaba sin consultar la lista de bloqueo ni el escudo G8. La oferta firmada solo ponía el nombre, así que **un contacto bloqueado o retenido podía hacer sonar el móvil**. Además, la oferta de otra persona renombraba la llamada que estaba sonando. | Seguridad, real | Corregido en `ringForOffer`: si la oferta nombra a alguien bloqueado o retenido, el timbre se corta en local sin enviar nada. El test G8 está al día. |
+| El borrado de cuenta no cubría `PersonSuspension`, `SupportTicket` ni `SupportMessage` (tablas del 16-12), así que **quedaban datos tras borrar la cuenta**. | Privacidad, real | `PersonSuspension` se conserva (borrar la cuenta no levanta una suspensión). Los tickets de abuso o de menor en riesgo se quedan sin la dirección; el resto se borra. Test de orden y contenido. **A nombrar en la Política de Privacidad (OD-8).** |
+| `vite` < 6.4.6: ejecución remota en el servidor de desarrollo (GHSA-p4f5-76q4-ffq7, crítica, solo dependencia de desarrollo). | Dependencia | Subido a 6.4.6. `npm audit` queda en 0 críticas y 0 altas; 15 moderadas, todas de arreglo mayor o sin arreglo. |
+| El test MLS.1 exigía `/5.2.0/` en todo paquete de XMTP: fallaba con el alias 8.0.0 que aprobaste el 13-12 y habría aceptado `^5.2.0`. | Control obsoleto y débil | Lista cerrada de versiones exactas más comprobación del lockfile. Se verificó que un rango hace fallar el test. |
+| El guardián R17 confundía un `select` de lectura con una escritura de `communityMls: true`. | Falso positivo | Se cambió el código (el `select` en la misma línea), no el guardián. |
+| Fila de chips del panel del operador sin `ScrollRow`: los últimos chips se cortaban sin aviso. | Visual | Ahora es `ScrollRow`, con difuminado y flechas. |
+| `bubble-meta`: el test era anterior a `metaHidden`. | Test obsoleto | Al día, y además fija que nunca se esconde un aviso. |
+| `scheduled`: fallaba fuera de UTC (también en Bucarest). | Test frágil | Hora fija a las 06:00 UTC; pasa en UTC−12, UTC−8, UTC, UTC+2, UTC+9 y UTC+14. |
+
+**Resultado:** `vitest run` completo en local da **557 archivos aprobados y 0 fallidos** (5.164 tests), frente a 6 archivos fallidos en `main`. `tsc` no da errores nuevos: el único distinto sale de `.next/types`, que genera la compilación local y no está en git. `eslint` no da errores en los archivos tocados.
+
+### Hallazgos que se dejan para Stefan (no se cambian)
+- `lib/moderation/store.ts` deja pasar a la persona si falla la consulta de suspensiones (*fails open*, documentado en el código). Cambiarlo a bloquear haría que un fallo de la base de datos bloqueara a todo el mundo. Es una decisión de producto.
+- «Static Security Analysis» marca `new Function()` en `docs/design/canvas/verify/dcshim.js`, una herramienta del lienzo de diseño que no se publica. Opciones: excluir `docs/` del escaneo o mover la herramienta fuera del repo.
+- «IP and Watermark Verification» marca tu nombre completo en `CLAUDE.md` como dato personal en un archivo versionado. Opciones: añadir `CLAUDE.md` a las excepciones o escribir allí solo «Stefan».
+- 15 vulnerabilidades moderadas que solo se arreglan subiendo de versión mayor (AppKit, BullMQ, Cheerio, PM2, Ledger) o que no tienen arreglo (RainbowKit).
+- Lighthouse: presupuesto de rendimiento que ya fallaba en `main`.
+
+### Lo que se deja sin conectar a la interfaz, a propósito
+- **Pruebas de atributos (B):** para conectarlas hace falta generar la prueba con ZKPassport dentro del chat y verificarla, y ampliar el límite de 4 KB de los mensajes estructurados. Una interfaz que pida pruebas que nadie puede dar todavía sería una función a medias.
+- **Sobre post-cuántico (D):** no puede proteger datos hasta contrastar X-Wing con los vectores oficiales y tener revisión externa (`CLAUDE.md` y el guardián de `ml-kem-768.test.ts`).
