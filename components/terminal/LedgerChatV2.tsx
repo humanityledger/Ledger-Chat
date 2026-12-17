@@ -70,7 +70,7 @@ import { groupMembersLine, type GroupRoster, type GroupSummary } from '@/lib/cha
 import { createChatMessageRecord } from '@/lib/chat/messageRecord';
 import { frameBudget } from '@/lib/perf/scheduler';
 import { sendBurnSeconds } from '@/lib/chat/autoDelete';
-import { deriveCallLog, callLogMessages, decodeCallEntry, callEntryLabel, isCallSignal, CALL_LOG_PREFIX, type CallSignal } from '@/lib/chat/callLog';
+import { deriveCallLog, callLogMessages, decodeCallEntry, callEntryLabel, isCallSignal, CALL_LOG_PREFIX, latestCall, callEntryAt, encodeCallEntry, type CallSignal } from '@/lib/chat/callLog';
 import { startDeviceSync, stopDeviceSync, handleDeviceSyncMessage, syncDeviceSync, setSynced, getSynced, getDeviceStore, DEVICE_SYNC_EVENT, type DeviceSyncEventDetail } from '@/lib/sync/runtime';
 import { vault } from '@/lib/core/SecureVault';
 import { getLocalContacts, saveLocalContact, resolveContactName, LocalContact } from '@/lib/wallet/localAddressBook';
@@ -5343,7 +5343,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           if (address) { try { setSynced(address.toLowerCase(), { [`deleted:${msgConvPeer.toLowerCase()}`]: null }); } catch {} }
           setConversations(prev => {
             if (!prev.find(c => c.peerAddress.toLowerCase() === msgConvPeer.toLowerCase())) {
-              const newConv = { peerAddress: msgConvPeer, lastMessage: 'Incoming call...', lastAt: new Date() };
+              // The chat list says what the chat will show: an incoming call, then missed or answered.
+              const newConv = { peerAddress: msgConvPeer, lastMessage: encodeCallEntry({ id: offerId, callerIsMe: false, kind: offerCallType === 'video' ? 'video' : 'audio', status: 'ringing', startedAtMs: Date.now() - Math.max(0, callAge) }), lastAt: new Date() };
               const next = [newConv, ...prev];
               persistToLocal(next);
               return next;
@@ -5581,19 +5582,32 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 if (nonCallMsgs.length > 0) {
                   chatDB.saveMessages(nonCallMsgs).catch(() => {});
                 }
-                const latestLabel = latest.rawContent.startsWith('__CALL_OFFER__')
-                  ? 'Incoming call...'
-                  : lastMessageOf(latest.mappedContent).slice(0, 80);
-                chatDB.saveConversation({ peerAddress: pLower, lastAt: latest.msgMs }).catch(() => {});
+                // A call is listed as the line the chat shows for it ("Missed video call", "Outgoing
+                // voice call"), from all its signals. It used to be "Incoming call..." for every offer,
+                // in English, still there hours after the call had ended or been answered (17 Dec 2026).
+                const lastCall = latestCall(entry.messages
+                  .map((m: any) => ({ id: String(m?.id ?? ''), content: contentText(m), sentAtMs: toMs(m?.sentAtNs ?? m?.sentAt ?? m?.sent), fromMe: String(m?.senderInboxId ?? '').toLowerCase() === myInboxId, senderInboxId: m?.senderInboxId }))
+                  .filter((s: CallSignal) => isCallSignal(s.content) && s.sentAtMs > cutMs && !(s.id && isHidden(pLower, s.id))));
+                const texts = surviving.filter(x => !x.rawContent.startsWith('__CALL_'));
+                const latestText = texts.length ? texts[texts.length - 1] : null;
+                const callFirst = !!lastCall && (!latestText || lastCall.startedAtMs >= latestText.msgMs);
+                const latestLabel = callFirst && lastCall
+                  ? encodeCallEntry(lastCall)
+                  : lastMessageOf((latestText ?? latest).mappedContent).slice(0, 80);
+                const latestMs = callFirst && lastCall ? lastCall.startedAtMs : (latestText ?? latest).msgMs;
+                chatDB.saveConversation({ peerAddress: pLower, lastAt: latestMs }).catch(() => {});
 
                 const readTs = address ? Number(getSynced(address, `read:${pLower}`) || 0) : 0;
-                const isFromPeer = String(latest.raw.senderInboxId ?? '').toLowerCase() !== myInboxId;
+                // Unread: their message, or a call of theirs nobody answered.
+                const isFromPeer = callFirst && lastCall
+                  ? !lastCall.callerIsMe && (lastCall.status === 'missed' || lastCall.status === 'ringing')
+                  : String((latestText ?? latest).raw.senderInboxId ?? '').toLowerCase() !== myInboxId;
                 const isActive = activePeerRef.current?.toLowerCase() === pLower;
                 toRevive.push({
                   peerAddress: pLower,
                   lastMessage: latestLabel,
-                  lastAt: new Date(latest.msgMs || Date.now()),
-                  unreadCount: isFromPeer && !isActive && readTs < latest.msgMs ? 1 : 0,
+                  lastAt: new Date(latestMs || Date.now()),
+                  unreadCount: isFromPeer && !isActive && readTs < latestMs ? 1 : 0,
                   msgsToSave: nonCallMsgs,
                 });
               } else if (delAt === 0 && clearAt === 0) {
@@ -5629,7 +5643,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     const parts = rawContent.split('__::');
                     if (parts.length >= 2) mappedContent = parts.slice(1).join('__::');
                   }
-                  const label = rawContent.startsWith('__CALL_OFFER__') ? 'Incoming call...' : lastMessageOf(mappedContent).slice(0, 80);
+                  // An offer is a call line ringing or missed by its age (callLog.ts), never "Incoming call..." for good.
+                  const offerEntry = rawContent.startsWith('__CALL_OFFER__')
+                    ? latestCall([{ id: String(m.id), content: rawContent, sentAtMs: msgMs, fromMe: String(m.senderInboxId ?? '').toLowerCase() === myInboxId, senderInboxId: m.senderInboxId }])
+                    : null;
+                  const label = offerEntry ? encodeCallEntry(offerEntry) : lastMessageOf(mappedContent).slice(0, 80);
                   const isFromPeer = String(m.senderInboxId ?? '').toLowerCase() !== myInboxId;
                   const readTs = address ? Number(getSynced(address, `read:${pLower}`) || 0) : 0;
                   const isActive = activePeerRef.current?.toLowerCase() === pLower;
@@ -9068,8 +9086,15 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     // This list was already passed through previewAfterClear.
                     // Do not fill the blank from messages that the clear removed.
                     if (!lineWasCleared(conv, cut)) {
-                      let preview = formatMessagePreview(conv.lastMessage || '');
-                      if (!preview || isSystemSignal(conv.lastMessage || '')) {
+                      // A call line: the same words as its bubble in the chat, in the reader's language,
+                      // judged again with the clock (a ring that is over reads as missed).
+                      const callLine = typeof conv.lastMessage === 'string' && conv.lastMessage.startsWith(CALL_LOG_PREFIX) ? decodeCallEntry(conv.lastMessage) : null;
+                      let preview = callLine ? tr(callEntryLabel(callEntryAt(callLine)))
+                        // Lines stored before 17 Dec 2026 said this for every call, answered or not.
+                        // Whether it was answered is not known from the line, so it says only that it was a call.
+                        : conv.lastMessage === 'Incoming call...' ? tr("Phone call")
+                        : formatMessagePreview(conv.lastMessage || '');
+                      if (!callLine && (!preview || isSystemSignal(conv.lastMessage || ''))) {
                         const convId = `dm-${conv.peerAddress.toLowerCase()}`;
                         // The fallback obeys "Clear chat" and "Delete for me" too: it used to bring
                         // back, under the name, a message that had been cleared from the thread.
@@ -9528,8 +9553,24 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                         <div className="hl-empty-enter-art flex justify-center mb-3">
                           <NewConversationLottie />
                         </div>
-                        <p className="hl-empty-enter-text text-[17px] font-semibold tracking-[-0.01em] text-[#15171c] mb-1.5">{tr("Say hello")}</p>
-                        <p className="hl-empty-enter-text text-[14px] text-[#5b606b] leading-relaxed" style={{ animationDelay: '160ms' }}>{tr("Send the first message. It is encrypted on this device and only you and {getDisplayName} can read it.", { getDisplayName: getDisplayName(activePeer!) })}</p>
+                        {(() => {
+                          // The chat list has a last line for this chat, but nothing came back for it here (17 Dec
+                          // 2026: the list said there was a call and the chat said "Say hello"). Saying so is true;
+                          // "Send the first message" was not.
+                          const line = conversations.find((c) => c.peerAddress.toLowerCase() === activePeer!.toLowerCase());
+                          const known = !!line && typeof line.lastMessage === 'string' && line.lastMessage.trim() !== '' && line.lastMessage !== ' New message received' && !lineWasCleared(line as any, clearTsMs);
+                          return known ? (
+                            <>
+                              <p className="hl-empty-enter-text text-[17px] font-semibold tracking-[-0.01em] text-[#15171c] mb-1.5" data-testid="history-not-here">{tr("Earlier messages did not load here")}</p>
+                              <p className="hl-empty-enter-text text-[14px] text-[#5b606b] leading-relaxed" style={{ animationDelay: '160ms' }}>{tr("Messages sent before this device joined the chat cannot be read on it. New messages and calls will show here.")}</p>
+                            </>
+                          ) : (
+                            <>
+                              <p className="hl-empty-enter-text text-[17px] font-semibold tracking-[-0.01em] text-[#15171c] mb-1.5">{tr("Say hello")}</p>
+                              <p className="hl-empty-enter-text text-[14px] text-[#5b606b] leading-relaxed" style={{ animationDelay: '160ms' }}>{tr("Send the first message. It is encrypted on this device and only you and {getDisplayName} can read it.", { getDisplayName: getDisplayName(activePeer!) })}</p>
+                            </>
+                          );
+                        })()}
                       </div>
                     </div>
                     </>
