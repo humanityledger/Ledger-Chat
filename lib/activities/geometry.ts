@@ -62,11 +62,29 @@ export const CORNER_LABEL: Record<Corner, string> = {
   'bottom-right': 'bottom right',
 };
 
-/** Window sizes. Video follows the screen's orientation; a voice call is a slim card. */
+/**
+ * Window sizes. A voice call is a slim card. A video window takes the shape of the other person's
+ * picture (`ratio` = its width / height): a phone held upright gives an upright window, a laptop
+ * camera a wide one, so the face is not cut (17 Dec 2026: an upright iPhone camera was squeezed into a
+ * wide window and cropped). Before the first frame, the screen's orientation decides.
+ *
+ * Widths leave room for the window's keys (at most three per row on an upright window, see
+ * .bar in activities.module.css): 120 px holds three 32 px keys with their gaps and padding.
+ */
 export type WindowSize = 'small' | 'large';
-export function windowBox(kind: 'video' | 'voice', size: WindowSize, vp: Pick<Viewport, 'width' | 'height'>): Box {
+export function windowBox(kind: 'video' | 'voice', size: WindowSize, vp: Pick<Viewport, 'width' | 'height'>, ratio?: number | null): Box {
   if (kind === 'voice') return { width: Math.min(320, vp.width - 2 * EDGE), height: 64 };
-  const portrait = vp.width < 640;
-  if (portrait) return size === 'large' ? { width: 144, height: 256 } : { width: 108, height: 192 };
-  return size === 'large' ? { width: 384, height: 216 } : { width: 272, height: 153 };
+  const phone = vp.width < 640;
+  const r = ratio && Number.isFinite(ratio) && ratio > 0 ? ratio : null;
+  const upright = r ? r < 1 : phone;
+  const clamp = (v: number, lo: number, hi: number) => Math.round(Math.min(hi, Math.max(lo, v)));
+  const maxH = Math.max(160, Math.floor(vp.height * 0.45));
+  if (upright) {
+    const width = size === 'large' ? 150 : 120;
+    const height = r ? clamp(width / r, width * 1.2, width * 1.85) : Math.round((width * 16) / 9);
+    return { width, height: Math.min(height, maxH) };
+  }
+  const width = Math.min(phone ? (size === 'large' ? 256 : 208) : size === 'large' ? 384 : 272, vp.width - 2 * EDGE);
+  const height = r ? clamp(width / r, width * 0.5, width * 0.8) : Math.round((width * 9) / 16);
+  return { width, height: Math.min(height, maxH) };
 }

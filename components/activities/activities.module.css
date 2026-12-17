@@ -577,14 +577,22 @@
   right: 0;
   bottom: 0;
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  align-content: flex-end;
   gap: 8px;
   padding: 10px 8px;
-  background: linear-gradient(to top, rgba(11, 12, 15, 0.7), rgba(11, 12, 15, 0));
+  background: linear-gradient(to top, rgba(11, 12, 15, 0.78), rgba(11, 12, 15, 0));
 }
+/* A narrow window (an upright phone picture): keys in rows of up to three, never squeezed into ovals
+   or pushed past the edges (17 Dec 2026, Android). */
+.narrow .bar { display: grid; grid-template-columns: repeat(3, 32px); justify-content: center; gap: 6px; padding: 24px 6px 8px; }
+.narrow .barBtn { width: 32px; height: 32px; }
 .barBtn {
+  flex: none;
   width: 36px;
   height: 36px;
+  padding: 0;
   border-radius: 50%;
   border: 0;
   display: grid;
