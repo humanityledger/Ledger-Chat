@@ -23,3 +23,16 @@ Desde esta fecha, la falta de una auditoría o revisión externa **deja de ser u
 ## Primer efecto
 
 El mismo día, X-Wing (`lib/crypto/pq-envelope/xwing.ts`) pasó los tres vectores oficiales del borrador 06 (Apéndice C), así que el bloqueo técnico de la capa post-cuántica queda resuelto. Conectarla a los mensajes es el siguiente paso: será un PR propio, con pruebas de compatibilidad con clientes antiguos.
+
+## Ampliación del 17 de diciembre de 2026: puerta de liberación interna
+
+Stefan reiteró por escrito: no se quiere auditoría externa, ni sello de calidad, ni valoración de terceros (tampoco de Aztec Labs).
+Donde el código esperaba una auditoría, ahora espera una **puerta de liberación interna** (PLI) del ámbito correspondiente:
+
+- registro: `deployments/aztec-mainnet.json` → `internalRelease`, una entrada por ámbito, añadida por el operador en un commit propio;
+- validador fail-closed: `lib/protocol/internal-release.ts`; tests en `test/unit/protocol/internal-release.test.ts`;
+- conectada en `lib/protocol/agreement-gate.ts` (ámbito `agreements`), `lib/aztec/agreement-policy.ts` y `components/chat/AgreementComposer.tsx` (ámbito `agreements-cusdc`);
+- evidencia mínima por ámbito y plan por fases: `docs/plan/PROMPT_PUERTA_INTERNA_SIN_AUDITORIA.md`.
+
+Sigue sin cambiar lo que dice la sección anterior: `audit: null`, el texto «sin auditoría externa», la aprobación de Stefan por transacción en Alpha, el guard BN254 del portal y OD-8.
+

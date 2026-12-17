@@ -64,10 +64,10 @@ describe('wiring', () => {
     expect(r).toMatch(/tokens\.find\(\(t\) => t\.key === 'CUSDC'\)/);
     expect(r).toMatch(/const ann = await addressAnnouncement\(getPrivateWallet\(\), selfInboxId, dmPeerInboxId\);[\s\S]*const sent = await onSend\(buildPaymentRequest/);
   });
-  it('agreements: the token list follows the beta answer, and cUSDC still never goes into an unaudited contract', () => {
+  it('agreements: the token list follows the beta answer, and cUSDC goes into a contract only with an audit or the agreements-cusdc internal release', () => {
     const a = read('components/chat/AgreementComposer.tsx');
     expect(a).toMatch(/const AGREEMENT_TOKENS = useMemo\(\(\) => agreementTokens\(tokens\), \[tokens\]\);/);
-    expect(a).toMatch(/!ALPHA \|\| !!\(mainnetRecord as \{ audit\?: unknown \}\)\.audit \|\| !PLANNED_TOKENS\.some/);
+    expect(a).toMatch(/!ALPHA \|\| !!\(mainnetRecord as \{ audit\?: unknown \}\)\.audit \|\| hasInternalRelease\(mainnetRecord, 'agreements-cusdc'\) \|\| !PLANNED_TOKENS\.some/);
   });
   it('the chat shares the address from the card, loading the Aztec code only then', () => {
     const c = read('components/terminal/LedgerChatV2.tsx');
