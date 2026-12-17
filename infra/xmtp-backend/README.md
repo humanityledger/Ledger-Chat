@@ -45,7 +45,8 @@ Check health with a gRPC health client, for example `grpc-health-probe -addr=127
 | Variable | Where it lives | What it is |
 |---|---|---|
 | `XMTP_DATABASE_URL` | Backend | Postgres URL with `sslmode=verify-full` |
-| `XMTP_JWKS_URL` | Backend | `https://ledgerchat.org/api/xmtp/jwks` |
+| `XMTP_JWKS_URL` | Backend | Staging: `https://ledgerchat.org/api/xmtp/jwks/staging` (also lists the CI key). Production: `https://ledgerchat.org/api/xmtp/jwks` (never lists it) |
+| `XMTP_BACKEND_CI_PUBLIC_JWK` | App server | Public half of the CI key (`node scripts/xmtp/new-ci-key.mjs`); its private half is the GitHub secret `XMTP_CI_PRIVATE_JWK` |
 | `XMTP_RPC_MAINNET` | Backend | Ethereum RPC, used only to verify smart-contract wallets |
 | `XMTP_BACKEND_JWT_PRIVATE_JWK` | App server | ES256 private JWK with a `kid`. Generate it once and rotate it by adding a second key |
 | `XMTP_BACKEND_SUB_PEPPER` | App server | 32 or more random bytes. Keeps the wallet out of the token |

@@ -43,6 +43,26 @@ export function backendTokenKeys(env: Record<string, string | undefined> = {
   return { privateJwk: jwk as JWK & { kid: string }, pepper };
 }
 
+/**
+ * The public key of the CI signing key (XMTP_BACKEND_CI_PUBLIC_JWK), published only at
+ * /api/xmtp/jwks/staging so that GitHub CI can reach the STAGING backend (M3) with credentials it
+ * signs itself (scripts/xmtp/ci-token.mjs). The production backend reads /api/xmtp/jwks, which never
+ * carries it. Refused if it holds a private part ("d") or is not an ES256 P-256 key with a kid.
+ */
+export function ciPublicJwk(raw: string | undefined = process.env.XMTP_BACKEND_CI_PUBLIC_JWK): (JWK & { kid: string }) | null {
+  if (!raw) return null;
+  let jwk: JWK;
+  try {
+    jwk = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!jwk || typeof jwk !== 'object' || 'd' in jwk) return null;
+  if (jwk.kty !== 'EC' || jwk.crv !== 'P-256' || typeof jwk.x !== 'string' || typeof jwk.y !== 'string') return null;
+  if (typeof jwk.kid !== 'string' || !/^[A-Za-z0-9._-]{4,64}$/.test(jwk.kid)) return null;
+  return { kty: 'EC', crv: 'P-256', x: jwk.x, y: jwk.y, kid: jwk.kid, alg: 'ES256', use: 'sig' };
+}
+
 /** The public half of the signing key, as the backend's JWKS expects it. Never the private part. */
 export function publicJwks(keys: BackendTokenKeys): { keys: JWK[] } {
   const { kty, crv, x, y, kid } = keys.privateJwk;
