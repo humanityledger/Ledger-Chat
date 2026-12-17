@@ -1,0 +1,285 @@
+/**
+ * lib/crypto/pq-envelope/envelope.ts: a post-quantum layer over the content of a DM, inside MLS
+ * (PROMPT_PAGOS_SOLVENCIA_Y_POSTCUANTICO D.3; 17 Dec 2026).
+ *
+ * STATUS: not wired into the chat and protecting no data. It depends on xwing.ts, which is not yet
+ * checked against official vectors, and on lib/crypto/ml-kem, which has no external review.
+ * test/unit/crypto/pq-envelope.test.ts fails if anything outside tests imports this folder.
+ *
+ * Keys
+ *   K_pq   = HKDF-SHA256(ikm = ss || mlsSecret?, salt = transcriptHash, info = "hl.pq.v1")
+ *            ss from X-Wing; mlsSecret is an MLS exporter secret of the epoch when the XMTP SDK
+ *            exposes one (then an attacker must break both); without it, K_pq comes from ss alone
+ *            and the layer is still inside MLS, so it is never weaker than today.
+ *   CK_0   = HKDF(K_pq, info = "hl.pq.chain" || len || installationId), one chain per sending
+ *            installation: a person writing from a phone and a laptop at once never reuses a key.
+ *   message i:  (key, iv) = HKDF(CK_i, info = "hl.pq.msg", 44 bytes); CK_{i+1} = HKDF(CK_i, "hl.pq.next")
+ *   Each key encrypts exactly one message (AES-256-GCM, WebCrypto), and is wiped after use.
+ *
+ * Wiring rule (for whoever connects this): the chain is chosen by the installation that XMTP/MLS
+ * authenticated as the sender, never by the envelope's own `from` field, and `from` must equal it.
+ * Anyone in the conversation can make the receiver derive up to MAX_SKIP keys with a forged
+ * envelope before authentication fails (no state changes); only conversation members can send.
+ *
+ * Receiving
+ *   Out of order: up to MAX_SKIP skipped keys per chain, kept at most MAX_SKIP_AGE_MS. Further
+ *   ahead than MAX_SKIP is refused, so a huge counter cannot burn CPU or memory. A message is
+ *   accepted once; a replay is refused. A message that fails to decrypt changes no state.
+ */
+import { hkdf } from '@noble/hashes/hkdf';
+import { sha256 } from '@noble/hashes/sha2';
+import { utf8ToBytes } from '@noble/hashes/utils';
+
+export const ENVELOPE_TYPE = 'hl.pq';
+export const MAX_SKIP = 1000;
+export const MAX_SKIP_AGE_MS = 7 * 24 * 3600_000;
+/** Largest envelope read: the chat's own content limit plus base64 and framing. */
+export const MAX_ENVELOPE_BYTES = 128 * 1024;
+
+const ID = /^[A-Za-z0-9_-]{8,128}$/;
+const BASE64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+
+function lp(s: string): Uint8Array {
+  const b = utf8ToBytes(s);
+  const out = new Uint8Array(4 + b.length);
+  new DataView(out.buffer).setUint32(0, b.length);
+  out.set(b, 4);
+  return out;
+}
+
+function concat(...parts: Uint8Array[]): Uint8Array {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) {
+    out.set(p, o);
+    o += p.length;
+  }
+  return out;
+}
+
+export function deriveConversationKey(ss: Uint8Array, transcriptHash: Uint8Array, mlsSecret?: Uint8Array): Uint8Array {
+  if (ss.length !== 32) throw new Error('pq-envelope: the shared secret is 32 bytes.');
+  if (transcriptHash.length !== 32) throw new Error('pq-envelope: the transcript hash is 32 bytes.');
+  const ikm = mlsSecret ? concat(ss, mlsSecret) : Uint8Array.from(ss);
+  const k = hkdf(sha256, ikm, transcriptHash, utf8ToBytes('hl.pq.v1'), 32);
+  ikm.fill(0);
+  return k;
+}
+
+export function initialChainKey(kPq: Uint8Array, installationId: string): Uint8Array {
+  if (!ID.test(installationId)) throw new Error('pq-envelope: invalid installation id.');
+  return hkdf(sha256, kPq, undefined, concat(utf8ToBytes('hl.pq.chain'), lp(installationId)), 32);
+}
+
+interface Step {
+  key: Uint8Array;
+  iv: Uint8Array;
+  next: Uint8Array;
+}
+
+function step(ck: Uint8Array): Step {
+  const m = hkdf(sha256, ck, undefined, utf8ToBytes('hl.pq.msg'), 44);
+  const next = hkdf(sha256, ck, undefined, utf8ToBytes('hl.pq.next'), 32);
+  return { key: m.slice(0, 32), iv: m.slice(32, 44), next };
+}
+
+export interface AdContext {
+  conversation: string;
+  epoch: number;
+}
+
+function adFor(ctx: AdContext, installationId: string, index: number): Uint8Array {
+  return concat(lp('hl.pq.v1'), lp(ctx.conversation), lp(installationId), lp(String(index)), lp(String(ctx.epoch)));
+}
+
+async function aesGcm(mode: 'encrypt' | 'decrypt', key: Uint8Array, iv: Uint8Array, data: Uint8Array, ad: Uint8Array): Promise<Uint8Array> {
+  const k = await globalThis.crypto.subtle.importKey('raw', key, { name: 'AES-GCM' }, false, [mode]);
+  const out = await globalThis.crypto.subtle[mode]({ name: 'AES-GCM', iv, additionalData: ad, tagLength: 128 }, k, data);
+  return new Uint8Array(out);
+}
+
+/** Base64 with the browser's own btoa/atob (also in Node 16+), no Buffer polyfill needed. */
+function toB64(b: Uint8Array): string {
+  let s = '';
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
+  return globalThis.btoa(s);
+}
+function fromB64(s: string): Uint8Array {
+  const bin = globalThis.atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+export interface Envelope {
+  type: typeof ENVELOPE_TYPE;
+  version: 1;
+  from: string;
+  epoch: number;
+  i: number;
+  ct: string;
+}
+
+/** A well-formed envelope, or null. Never throws. */
+export function parseEnvelope(content: unknown): Envelope | null {
+  if (typeof content !== 'string' || content.length > MAX_ENVELOPE_BYTES) return null;
+  if (!content.startsWith(`{"type":"${ENVELOPE_TYPE}"`)) return null;
+  let o: unknown;
+  try {
+    let bad = false;
+    o = JSON.parse(content, (k, v) => {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') bad = true;
+      return v;
+    });
+    if (bad) return null;
+  } catch {
+    return null;
+  }
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  const e = o as Record<string, unknown>;
+  const keys = Object.keys(e).sort().join(',');
+  if (keys !== 'ct,epoch,from,i,type,version') return null;
+  if (e.type !== ENVELOPE_TYPE || e.version !== 1) return null;
+  if (typeof e.from !== 'string' || !ID.test(e.from)) return null;
+  if (!Number.isSafeInteger(e.epoch) || (e.epoch as number) < 0) return null;
+  if (!Number.isSafeInteger(e.i) || (e.i as number) < 0) return null;
+  if (typeof e.ct !== 'string' || e.ct.length < 24 || !BASE64.test(e.ct)) return null;
+  return { type: ENVELOPE_TYPE, version: 1, from: e.from, epoch: e.epoch as number, i: e.i as number, ct: e.ct };
+}
+
+/** One installation's outgoing chain. Not shared between devices: each has its own installationId. */
+export class SendingChain {
+  private ck: Uint8Array;
+  private index = 0;
+  private busy: Promise<unknown> = Promise.resolve();
+
+  constructor(kPq: Uint8Array, private readonly installationId: string, private readonly ctx: AdContext) {
+    this.ck = initialChainKey(kPq, installationId);
+  }
+
+  /** Encrypts one message; calls are serialised so two sends never take the same index. */
+  encrypt(plaintext: Uint8Array): Promise<string> {
+    const run = this.busy.then(async () => {
+      const i = this.index;
+      const s = step(this.ck);
+      this.ck.fill(0);
+      this.ck = s.next;
+      this.index = i + 1;
+      try {
+        const ct = await aesGcm('encrypt', s.key, s.iv, plaintext, adFor(this.ctx, this.installationId, i));
+        const env: Envelope = { type: ENVELOPE_TYPE, version: 1, from: this.installationId, epoch: this.ctx.epoch, i, ct: toB64(ct) };
+        return JSON.stringify(env);
+      } finally {
+        s.key.fill(0);
+        s.iv.fill(0);
+      }
+    });
+    this.busy = run.catch(() => undefined);
+    return run;
+  }
+}
+
+export type DecryptResult =
+  | { ok: true; plaintext: Uint8Array }
+  | { ok: false; reason: 'malformed' | 'wrong-sender' | 'wrong-epoch' | 'too-far-ahead' | 'replay' | 'auth' };
+
+/** One remote installation's chain, as seen by the receiver. */
+export class ReceivingChain {
+  private ck: Uint8Array;
+  private next = 0;
+  private skipped = new Map<number, { key: Uint8Array; iv: Uint8Array; at: number }>();
+  private busy: Promise<unknown> = Promise.resolve();
+
+  constructor(kPq: Uint8Array, private readonly installationId: string, private readonly ctx: AdContext, private readonly clock: () => number = Date.now) {
+    this.ck = initialChainKey(kPq, installationId);
+  }
+
+  get skippedCount(): number {
+    return this.skipped.size;
+  }
+
+  private prune(now: number) {
+    for (const [i, v] of this.skipped) {
+      if (now - v.at > MAX_SKIP_AGE_MS) {
+        v.key.fill(0);
+        v.iv.fill(0);
+        this.skipped.delete(i);
+      }
+    }
+  }
+
+  decrypt(content: unknown): Promise<DecryptResult> {
+    const run = this.busy.then(() => this.decryptNow(content));
+    this.busy = run.catch(() => undefined);
+    return run;
+  }
+
+  private async decryptNow(content: unknown): Promise<DecryptResult> {
+    const env = parseEnvelope(content);
+    if (!env) return { ok: false, reason: 'malformed' };
+    if (env.from !== this.installationId) return { ok: false, reason: 'wrong-sender' };
+    if (env.epoch !== this.ctx.epoch) return { ok: false, reason: 'wrong-epoch' };
+    const now = this.clock();
+    this.prune(now);
+    const ad = adFor(this.ctx, this.installationId, env.i);
+    const data = fromB64(env.ct);
+
+    if (env.i < this.next) {
+      const k = this.skipped.get(env.i);
+      if (!k) return { ok: false, reason: 'replay' };
+      try {
+        const plaintext = await aesGcm('decrypt', k.key, k.iv, data, ad);
+        k.key.fill(0);
+        k.iv.fill(0);
+        this.skipped.delete(env.i);
+        return { ok: true, plaintext };
+      } catch {
+        return { ok: false, reason: 'auth' };
+      }
+    }
+
+    const gap = env.i - this.next;
+    if (gap > MAX_SKIP || this.skipped.size + gap > MAX_SKIP) return { ok: false, reason: 'too-far-ahead' };
+
+    // Work on copies; commit only if the message authenticates, so a forged message changes nothing.
+    let ck = Uint8Array.from(this.ck);
+    const pending: Array<[number, Step]> = [];
+    for (let j = this.next; j < env.i; j++) {
+      const s = step(ck);
+      pending.push([j, s]);
+      ck = s.next;
+    }
+    const cur = step(ck);
+    try {
+      const plaintext = await aesGcm('decrypt', cur.key, cur.iv, data, ad);
+      for (const [j, s] of pending) {
+        this.skipped.set(j, { key: s.key, iv: s.iv, at: now });
+        if (s.next !== cur.next) s.next.fill(0);
+      }
+      this.ck.fill(0);
+      this.ck = cur.next;
+      this.next = env.i + 1;
+      return { ok: true, plaintext };
+    } catch {
+      for (const [, s] of pending) {
+        s.key.fill(0);
+        s.iv.fill(0);
+        s.next.fill(0);
+      }
+      cur.next.fill(0);
+      return { ok: false, reason: 'auth' };
+    } finally {
+      cur.key.fill(0);
+      cur.iv.fill(0);
+    }
+  }
+}
+
+/**
+ * Downgrade check: once a conversation has the layer on (both sides announced it), a message
+ * without an envelope is shown with a warning, never as normal.
+ */
+export function classifyIncoming(content: unknown, pqRequired: boolean): 'pq' | 'plain' | 'plain-after-pq' {
+  if (parseEnvelope(content)) return 'pq';
+  return pqRequired ? 'plain-after-pq' : 'plain';
+}

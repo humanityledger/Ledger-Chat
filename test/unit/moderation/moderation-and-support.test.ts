@@ -239,7 +239,9 @@ describe('visibility', () => {
     expect(kit).toMatch(/env\(safe-area-inset-bottom\)/);
     expect(kit).toMatch(/min-h-\[100dvh\]/);
     expect(kit).toMatch(/maxHeight: 'calc\(100dvh - max\(12px, env\(safe-area-inset-top\)\)\)'/);
-    expect(kit).toMatch(/overflow-x-auto/);
+    // The chips row scrolls sideways through ScrollRow (17 Dec 2026: fade and arrows instead of a hard cut).
+    expect(kit).toMatch(/<ScrollRow /);
+    expect(read('components/shared/ScrollRow.tsx')).toMatch(/overflow-x-auto/);
     for (const f of ['components/support/SupportCenter.tsx', 'components/operator/OperatorPanel.tsx']) {
       const src = read(f);
       expect(src, f).toMatch(/<Frame /);

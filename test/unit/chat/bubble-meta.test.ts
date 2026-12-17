@@ -11,7 +11,9 @@ const preview = fs.readFileSync('components/chat/ThemePickerSheet.tsx', 'utf8');
 describe('time, edited and ticks inside a text bubble (062, 077)', () => {
   it('only plain text puts them inside; warnings keep the line under the bubble', () => {
     expect(bubble).toMatch(/const metaInside = isPlainText && !msg\.viaServer && !isBurning && !msg\.failed;/);
-    expect(bubble).toContain('{!metaInside && <div className={`msg-meta');
+    // A call-log row has no separate meta line (metaHidden), but never when there is a warning to show.
+    expect(bubble).toMatch(/const metaHidden = isCallLog && !msg\.viaServer && !isBurning && !msg\.failed;/);
+    expect(bubble).toContain('{!metaInside && !metaHidden && <div className={`msg-meta');
     expect(bubble).toMatch(/isMedia \|\| attachment \|\| msg\.senderInboxId === '__bot__' \|\| isCodeBlock\);/);
   });
   it('inside, "edited" comes before the time, and the colour is the bubble text colour (any theme)', () => {

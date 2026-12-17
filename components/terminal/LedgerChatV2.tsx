@@ -149,6 +149,7 @@ import { encodeStreamPayload, type ZkPaymentStream } from '@/lib/zk/zkStreaming'
 import { agreementMessageKind, agreementPreview, isAgreementMessage } from '@/lib/aztec/agreement-message';
 import { PAY_REQUEST_EVENT, isPayPrefill, requestNamedInHistory, type PayPrefill } from '@/lib/payments/request-draft';
 import { parsePaymentMessage } from '@/lib/payments/payment-message';
+import { showsComposerPay } from '@/lib/payments/pay-entry';
 import { AZTEC_WALLET_CONFIG, networkLabel } from '@/lib/aztec/wallet/config';
 import { AlphaNetworkBanner } from '@/components/zk/AlphaNetworkBanner';
 import { SyncStatusStrip } from '@/components/chat/SyncStatusStrip';
@@ -5327,7 +5328,19 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       // Already ringing from the PeerJS connection (it can beat XMTP): the signed offer now says
       // who is calling, and replaces the hint.
       if (callStateRef.current === 'ringing' && !isCallerRef.current && /^0x[0-9a-f]{40}$/i.test(String(msgConvPeer))) {
-        setCallPeer(String(msgConvPeer).toLowerCase());
+        const caller = String(msgConvPeer).toLowerCase();
+        const ringingFor = callPeerAddrRef.current?.toLowerCase() || null;
+        // 17 Dec 2026: an offer from someone else does not rename the call that is ringing.
+        if (ringingFor && ringingFor !== caller) return;
+        // A PeerJS connection without a usable `from` hint rings before anyone is known, so the block
+        // list and the G8 shield (checked only with a hint, above in the PeerJS handler) were never
+        // consulted: a blocked or held contact could make the phone ring. The signed offer names the
+        // caller; if they are blocked or held, the ring stops here, locally, with nothing sent back.
+        if (blockedPeersRef.current.has(caller) || g8Hold(caller)) {
+          performEndCallRef.current();
+          return;
+        }
+        setCallPeer(caller);
       }
       if (callStateRef.current === 'idle' && busyElsewhere(busyPeersRef.current, msgConvPeer)) {
         return; // another window of this browser already has this call
@@ -9994,6 +10007,32 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     >
                       <ComposerPlusIcon size={24} strokeWidth={1.75} className={`transition-transform duration-300 ${showAppDrawer ? 'rotate-45' : ''}`} />
                     </button>
+
+                    {/* A.2 (17 Dec 2026): from 375 to 1023 px the header hides its Pay button, so a private
+                        payment sits one tap away here in a DM. Under 375 px the field would be too narrow for
+                        "Mensaje"/"Сообщение" (measured), so it stays in the "+" drawer. It steps aside while the
+                        person writes or records (lib/payments/pay-entry.ts); whether a payment may go out is still
+                        decided by lib/payments/direct-private.ts and explained inside ZkMoneyModal. */}
+                    {showsComposerPay(
+                      {
+                        isDm: commandCtx.isDm,
+                        isGroup: !!activeGroup,
+                        paymentsEnabled: commandCtx.paymentsEnabled,
+                        peerBlocked: !!activePeer && blockedPeers.has(activePeer.toLowerCase()),
+                      },
+                      { hasDraft: inputText.trim().length > 0, recording: isRecording },
+                    ) && (
+                      <button
+                        type="button"
+                        onClick={() => { setShowAppDrawer(false); setShowZkModal(true); }}
+                        className="hidden min-[375px]:flex lg:hidden lg-orb w-[46px] h-[46px] shrink-0 rounded-full items-center justify-center text-[#15171c] transition-transform duration-200 active:scale-95"
+                        aria-label={tr("Send a private payment")}
+                        title={tr("Send a private payment")}
+                        data-testid="composer-pay"
+                      >
+                        <Wallet size={21} strokeWidth={1.8} aria-hidden="true" />
+                      </button>
+                    )}
 
                     {/* The message field */}
                     <div className={`lg-composer flex-1 min-w-0 flex items-end relative min-h-[46px] max-h-[184px] transition-[border-radius] duration-200 ${inputText.includes('\n') || inputText.length > 42 ? 'rounded-[24px]' : 'rounded-[23px]'}`}>

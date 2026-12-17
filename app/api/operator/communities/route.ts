@@ -26,8 +26,9 @@ export async function GET(req: NextRequest) {
       where,
       orderBy: { createdAt: 'desc' },
       take: 200,
-      select: {
-        id: true, name: true, description: true, isPrivate: true, ownerAddress: true, createdAt: true, communityMls: true,
+      // A read of the flag: `select:` on the same line, so the R17 guard (never write communityMls: true
+      // outside the create route) sees it is not a write.
+      select: { communityMls: true, id: true, name: true, description: true, isPrivate: true, ownerAddress: true, createdAt: true,
         moderationStatus: true, moderationReason: true, moderatedAt: true, _count: { select: { members: true } },
       },
     });

@@ -38,7 +38,13 @@ describe('G8 privacy shield', () => {
   it('every incoming path consults the shield; held contact never rings or notifies', () => {
     expect(ui).toMatch(/const heldByShield = fromPeer && bgVerdict !== 'revive' && g8Hold\(bgPeerLower\)/);
     expect(ui).toMatch(/!content\.startsWith\('__'\) && !heldByShield/);
-    expect(ui).toMatch(/g8Hold\(String\(msgConvPeer\)\.toLowerCase\(\)\)\) \{\n\s+continue;/);
+    // Call offers go through ringForOffer (both call sites); a held stranger's call does not ring.
+    expect(ui).toMatch(/g8Hold\(String\(msgConvPeer\)\.toLowerCase\(\)\)\) \{\n\s+return; \/\/ G8 shield/);
+    expect((ui.match(/ringForOffer\(/g) || []).length).toBeGreaterThanOrEqual(2);
+    // 17 Dec 2026: a ring that started without a caller hint stops once the signed offer names a
+    // blocked or held caller, and another person's offer never renames the ringing call.
+    expect(ui).toMatch(/if \(ringingFor && ringingFor !== caller\) return;/);
+    expect(ui).toMatch(/if \(blockedPeersRef\.current\.has\(caller\) \|\| g8Hold\(caller\)\) \{\n\s+performEndCallRef\.current\(\);\n\s+return;/);
     expect(ui).toMatch(/if \(hinted && g8Hold\(String\(hinted\)\.toLowerCase\(\)\)\)/);
     expect((ui.match(/if \(!g8Hold\(pLower\)\) knownPeersRef/g) || []).length).toBeGreaterThanOrEqual(2);
   });

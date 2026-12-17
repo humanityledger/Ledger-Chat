@@ -12,6 +12,12 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 17-Dic-PQ (Claude, a petición de Stefan: PROMPT_PAGOS_SOLVENCIA_Y_POSTCUANTICO v3, una hora) | claude/private-value-and-pq
+  - A.1: el botón Pay de la cabecera era `hidden lg:flex`: en el móvil no había entrada visible al pago. A: botón en el compositor del DM (`lib/payments/pay-entry.ts`, 12 tests). Política de pago sin cambios.
+  - B: protocolo `lib/attest/messages.ts` (24 tests con fuzz), sin conectar. C.0: ADR 006 + Q11-Q15 para Aztec (no enviadas). D: `lib/crypto/pq-envelope` (17 tests), sin conectar; ML-KEM inyectado para respetar el guardián de `ml-kem-768.test.ts`.
+  - Evidencia: vitest en payments/crypto/security/aztec/attest/settings/i18n 1.631 tests en verde; tsc 584 errores idénticos a la base (cliente Prisma no generable aquí); eslint, check:copy y check:patterns limpios. Informe: docs/audit/VERIFICATION_2026-12-17_pagos_atestaciones_pq.md.
+  - No verificado: botón en navegador y dispositivos reales (§12B), X-Wing contra vectores oficiales, 3 tests de chat que ya fallaban en la base.
+  - 17-Dic (2.ª y 3.ª ronda): botón a 375 px (medido); remitente autenticado en matchResponse; G8: contacto bloqueado o retenido ya no puede hacer sonar el móvil; borrado de cuenta cubre suspensiones y tickets; vite 6.4.6; MLS.1 con versiones exactas. `vitest run` completo: 557/557 archivos. Detalle en el informe de verificación.
 - [~] SESSION 16-Dic-W53 (Claude, scheduled run: one wave of PROMPT_INTEGRACION_TOTAL; block B, calls) | claude/wave-53-calls-failed-video
   - First: at 18:55 UTC the open wave PRs were #582 (wave 51) and #583 (wave 52), both `blocked` (known failing checks), not `dirty`: nothing to fix, none of their screens (029 043 193 228) repeated. main 18632f0; map-status.py gave 164 rows in «Integrado».
   - Wave choice: Solo diseño left: 004 049 054 (left out earlier for recorded reasons) and 007 008 138 181 207 (excluded by this run's standing orders). Block B: 015 030 040 088 195 left out by waves 51 and 52 for recorded reasons; of plan wave 55, 123 is moderation with effects on third parties, 214 needs a passkey, 291 needs the privacy rules of 290 (ficha) and 221 goes with 232. So this wave is two calls screens of block B: 164 and 180.
