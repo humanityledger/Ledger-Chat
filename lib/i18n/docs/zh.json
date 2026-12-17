@@ -317,7 +317,7 @@
  "Amount": "金额",
  "Amount and recipient": "私密付款的",
  "Amount and recipient private; fee payer public": "金额和收款人私密；费用支付方公开",
- "An Ethereum portal for DAI, USDC, USDT and ETH, with caps, pause, timelock and sunset, and its private Aztec token are written and tested in CI. They are not deployed and stay off until an external review.": "一个支持 DAI、USDC、USDT 和 ETH 的 Ethereum 门户（具备上限、暂停、时间锁和停用机制）及其 Aztec 私密代币已编写完成，并在 CI 中通过测试。它们尚未部署，在外部审查之前保持关闭。",
+ "An Ethereum portal for DAI, USDC, USDT and ETH, with caps, pause, timelock and sunset, and its private Aztec token are written and tested in CI. They are not deployed and stay off until their internal release; on Ethereum mainnet each withdrawal also needs a second, independent check (BN254).": "面向 DAI、USDC、USDT 和 ETH 的以太坊门户（带有上限、暂停、时间锁和终止日期）及其 Aztec 私密代币已编写完成并在 CI 中测试。它们尚未部署，在内部发布之前保持关闭；在以太坊主网上，每笔提款还需要第二次独立检查（BN254）。",
  "An Ethereum wallet such as MetaMask, Rainbow or Coinbase Wallet. Ledger Chat has no email or password sign in: the wallet is your account.": "一个 Ethereum 钱包，例如 MetaMask、Rainbow 或 Coinbase Wallet。Ledger Chat 不支持电子邮件或密码登录：钱包就是你的账户。",
  "An XMTP node operator": "XMTP 节点运营方",
  "An encrypted video call.": "一次加密视频通话。",
@@ -2368,7 +2368,7 @@
  "Succeed with a second document that spells the name differently.": "用一份姓名拼写不同的第二份证件得逞。",
  "Open a second account with the same document, or with another document carrying the same names and date of birth.": "用同一份证件、或用姓名和出生日期相同的另一份证件开设第二个账户。",
  "Web servers are stateless. PostgreSQL is reached through a connection pooler, with a direct connection reserved for migrations. Online status, device linking codes and requests to add a device are written to Redis with an expiry rather than to the database or to a server's memory. Rate limits counted in each server's memory where no shared check is configured, and polling in parts of the interface, are the current limits on horizontal scaling. ZKPassport proofs are checked a few at a time on each server; further proofs wait in order for up to forty seconds.": "Web 服务器是无状态的。PostgreSQL 通过连接池访问，并保留一条直连用于迁移。在线状态、设备关联码和添加设备的请求都连同有效期写入 Redis，而不是写入数据库或某台服务器的内存。在未配置共享校验之处、于每台服务器内存中计数的速率限制，以及界面部分区域的轮询，是当前横向扩展的限制。每台服务器一次验证少量 ZKPassport 证明；其余的按顺序等待最多四十秒。",
- "An external audit, for which no auditor is engaged yet, and a penetration test of the application.": "外部审计（尚未聘请审计方），以及对应用的渗透测试。",
+ "A penetration test of the application. No external audit is sought: each part opens after its internal release, recorded in the repository.": "对应用进行渗透测试。不寻求外部审计：每个部分在其内部发布并记录在代码库中之后开放。",
  "A recovery path for a person who loses every device and every passkey, which today leaves the account unreachable and the person unable to open another.": "为丢失所有设备和所有通行密钥的人提供恢复途径；目前这种情况会让账户无法访问，且本人无法再开设其他账户。",
  "A manual path for two different people with the same name and date of birth, and a defence against a second account opened with a differently spelled document.": "为姓名和出生日期相同的两个不同的人提供人工途径，并防范用拼写不同的证件开设第二个账户。",
  "Testing passkeys on every major authenticator, and moving an older wallet account to a passkey.": "在所有主流认证器上测试通行密钥，并将较早的钱包账户迁移到通行密钥。",
@@ -2406,7 +2406,7 @@
  "An administrator could demote or remove another administrator. A role now acts only on members ranked below it, and our server checks every change.": "管理员可以降级或移除另一位管理员。现在角色只能对级别低于自己的成员操作，我们的服务器会核查每一项变更。",
  "A community channel no device could reach": "任何设备都无法访问的社区频道",
  "If the only browser holding a new channel's encrypted group was cleared, nobody could post. The group is now published at once, and an owner or administrator can restore the channel.": "如果唯一保存新频道加密群组的浏览器被清除，就没有人能发帖。现在群组会立即发布，所有者或管理员也可以恢复该频道。",
- "There is no external audit yet. Escrow, streams and the portal stay off Aztec Alpha and Ethereum until there is a recorded deployment after review.": "目前尚无外部审计。在审查之后有记录在案的部署之前，托管、支付流和门户都不会上 Aztec Alpha 和以太坊。",
+ "There is no external audit, and none is sought. Escrow, streams and the portal stay off Aztec Alpha and Ethereum until each has its internal release and a recorded deployment.": "没有外部审计，也不寻求外部审计。托管、支付流和门户在 Aztec Alpha 和以太坊上保持关闭，直到各自完成内部发布并记录部署。",
  "Second account with a differently spelled document": "用拼写不同的证件开设第二个账户",
  "Two documents that spell a name differently can still give one person two accounts.": "两份姓名拼写不同的证件仍可能让同一个人拥有两个账户。",
  "Open. The same names and date of birth are caught.": "未解决。姓名和出生日期相同的情况会被识别。",
@@ -3018,5 +3018,6 @@
  "Choose a theme, a wallpaper and a bubble style for all chats in **Settings, Chat appearance**, or for one chat from its menu.": "在 **设置 > 聊天外观** 中为所有聊天选择主题、壁纸和气泡样式，或从某个聊天的菜单中单独设置。",
  "8. Device protection": "8. 设备保护",
  "11. Open problems": "11. 尚未解决的问题",
- "9. Threat model": "9. 威胁模型"
+ "9. Threat model": "9. 威胁模型",
+ "Internal release and": "内部发布与"
 }

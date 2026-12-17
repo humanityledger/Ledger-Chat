@@ -140,7 +140,7 @@ export default async function RecordPage() {
               <header className={s.head}>
                 <p className={s.eyebrow}>{__t("Closed alpha")}</p>
                 <h2 className={s.h2} id="classes-title">{__t("The contract classes of the closed alpha.")}</h2>
-                <p className={s.body}>{__t("Escrow and payment streams are tested on the Aztec test network and refused on Aztec Alpha until an external audit.{value}", { value: R.closedAlpha?.maxTesters ? __t(" The closed alpha is limited to {maxTesters} testers.", { maxTesters: R.closedAlpha.maxTesters }) : '' })}
+                <p className={s.body}>{__t("Escrow and payment streams are tested on the Aztec test network and refused on Aztec Alpha until their internal release and a recorded deployment.{value}", { value: R.closedAlpha?.maxTesters ? __t(" The closed alpha is limited to {maxTesters} testers.", { maxTesters: R.closedAlpha.maxTesters }) : '' })}
                 </p>
               </header>
               <div className={s.tableWrap}>
