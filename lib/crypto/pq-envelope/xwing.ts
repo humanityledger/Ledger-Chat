@@ -4,11 +4,11 @@
  *
  * Use: `const xw = createXWing(mlkem)`; then xw.keygen, xw.encapsulate, xw.decapsulate.
  *
- * STATUS: NOT checked against the draft's official test vectors yet (the sandbox that wrote it had
- * no network access to fetch them), and it is built on lib/crypto/ml-kem, which has no external
- * review. It protects no data: nothing outside its tests imports it
- * (test/unit/crypto/pq-envelope.test.ts enforces this). Before any use: the official vectors,
- * then the library decision of the prompt's D.2.
+ * STATUS (17 Dec 2026): passes the three official known-answer vectors of draft-06, Appendix C
+ * (test/unit/crypto/pq-envelope.test.ts), with lib/crypto/ml-kem as the ML-KEM-768 underneath.
+ * Stefan decided the same day that no external review is required before wiring
+ * (docs/ADR/007-sin-auditoria-externa.md). It still protects no data until it is wired on purpose:
+ * nothing outside its tests imports it.
  *
  * Construction (draft-06 §5):
  *   keygen:  expanded = SHAKE256(seed32, 96); (pkM, skM) = ML-KEM.KeyGen(expanded[0:32], expanded[32:64]);
