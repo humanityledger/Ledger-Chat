@@ -223,6 +223,76 @@ The last section of this file records a recommended posture for each question, d
 
 ---
 
+## Q11 — Proving a minimum private balance outside the token contract
+
+> *What is the supported way to prove to a third party that an account holds at least X of a token in unspent private notes, without revealing the balance? Can a client obtain the token contract's app-siloed nullifier secret key from the PXE in a supported way, or should this be done through a contract or the history utilities?*
+
+**Context:** Proof of solvency inside Ledger Chat (docs/ADR/006-pruebas-de-solvencia-privada.md). Proving non-nullification needs the note's nullifier, which uses the token's nsk_app.
+
+**Decision / interim position:** nothing is built that depends on the answer.
+
+**Status:** OPEN — prepared 17 December 2026, not sent yet (Stefan decides the channel).
+
+**Aztec reply:** *(none yet)*
+
+---
+
+## Q12 — Authenticated state roots for off-chain verifiers
+
+> *Which state root of a given block (note hash tree, archive) is authenticated on L1, and which source do you recommend an off-chain verifier uses to obtain it?*
+
+**Context:** A solvency proof is checked on the other person's device against the root of block N, fetched from at least two sources.
+
+**Decision / interim position:** nothing is built that depends on the answer.
+
+**Status:** OPEN — prepared 17 December 2026, not sent yet (Stefan decides the channel).
+
+**Aztec reply:** *(none yet)*
+
+---
+
+## Q13 — ML-KEM-768 in note delivery and the PXE
+
+> *When and how will ML-KEM-768 reach note delivery and the PXE? Will it change the format of notes, tags or nullifiers that apps rely on?*
+
+**Context:** Ledger Chat will not add its own post-quantum layer to the wallet; it will adopt Aztec's.
+
+**Decision / interim position:** nothing is built that depends on the answer.
+
+**Status:** OPEN — prepared 17 December 2026, not sent yet (Stefan decides the channel).
+
+**Aztec reply:** *(none yet)*
+
+---
+
+## Q14 — Portability of today's Noir circuits to the post-quantum proving system
+
+> *Will Noir circuits written today compile for the post-quantum proving system without rewriting? Which primitives should be avoided now (e.g. Grumpkin operations, KZG assumptions)?*
+
+**Context:** Our circuits are written to move backend; we want to avoid the pieces that will not.
+
+**Decision / interim position:** nothing is built that depends on the answer.
+
+**Status:** OPEN — prepared 17 December 2026, not sent yet (Stefan decides the channel).
+
+**Aztec reply:** *(none yet)*
+
+---
+
+## Q15 — Referring to Aztec's post-quantum roadmap
+
+> *May an app cite Aztec's post-quantum roadmap in its own documentation, and with what wording?*
+
+**Context:** Ledger Chat's /docs/post-quantum lists each layer with its owner and source.
+
+**Decision / interim position:** nothing is built that depends on the answer.
+
+**Status:** OPEN — prepared 17 December 2026, not sent yet (Stefan decides the channel).
+
+**Aztec reply:** *(none yet)*
+
+---
+
 ## Checklist of completeness
 
 All ten questions from `docs/AZTEC_FOUNDATION_DOSSIER.md` § 5 and the protocol maturity spec are covered above. When an Aztec reply is received for any question:
