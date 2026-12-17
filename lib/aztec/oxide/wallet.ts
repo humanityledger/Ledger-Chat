@@ -17,6 +17,8 @@ import { runOxideSend, settleCommitted, type SendOutcome, type SendStep } from '
 import { planTransfers } from './split';
 import { oxideBalance, registerOxideToken } from './token';
 import { PENDING_MESSAGE } from './wallet-messages';
+import { oxideActivity, transferEvent } from './activity';
+import type { Activity } from '../wallet/history';
 import { EXIT_MESSAGES, exitFee, exitOrder, findExits, finishExit, type ExitStep, type OxideExit } from './withdraw';
 
 /** What the open wallet lends to Oxide. */
@@ -58,6 +60,7 @@ export class OxideWallet {
   private readonly journal: JournalStore;
   private readonly deposited: DepositStore;
   private told = new Set<string>();
+  private readonly store: Pick<Storage, 'getItem' | 'setItem'> | null;
   private searched = false;
 
   constructor(
@@ -66,6 +69,7 @@ export class OxideWallet {
     storage: Pick<Storage, 'getItem' | 'setItem'>,
     private readonly make: typeof createOxidePipeline = createOxidePipeline,
   ) {
+    this.store = storage;
     this.asset = host.pins.assets[0];
     this.journal = storageJournal(storage, host.me.toString());
     this.deposited = depositStore(storage, host.me.toString());
@@ -106,6 +110,51 @@ export class OxideWallet {
     if (r.isDropped()) return 'unknown';
     // "proposed" can still be undone before its block reaches Ethereum, so it counts as on its way.
     return r.isMined() && String(r.status) !== 'proposed' ? 'mined' : 'pending';
+  }
+
+  /**
+   * Oxide in the wallet's Activity list (activity.ts): this device's payments and withdrawals, its deposits,
+   * and the token's private Transfer events, so a DAI payment someone sent shows as received. Reads only; the
+   * events are optional (a node that cannot decode them leaves the rest). A received transfer keeps the time
+   * this device first saw it, so it does not move to "today" on every refresh.
+   */
+  async activity(): Promise<Activity[]> {
+    const { host, asset } = this;
+    const [journal, events] = await Promise.all([
+      this.journal.list().catch(() => [] as JournalEntry[]),
+      this.token()
+        .then(async (c) => host.wallet.getPrivateEvents(await transferEvent(c.artifact), { contractAddress: c.address, scopes: [host.me] }))
+        .catch(() => [] as any[]),
+    ]);
+    const items = oxideActivity({ journal, deposits: this.deposited.list(), events, me: host.me.toString(), asset });
+    return this.firstSeen(items);
+  }
+
+  private firstSeen(items: Activity[]): Activity[] {
+    const key = `hl_aztec_activity_v1_oxide_seen_${this.account.toLowerCase()}`;
+    let seen: Record<string, number> = {};
+    try {
+      seen = JSON.parse(this.store?.getItem(key) || '{}') || {};
+    } catch {
+      seen = {};
+    }
+    let changed = false;
+    const out = items.map((a) => {
+      if (!a.id.startsWith('ox:e:')) return a;
+      if (!seen[a.id]) {
+        seen[a.id] = a.createdAt;
+        changed = true;
+      }
+      return { ...a, createdAt: seen[a.id] };
+    });
+    if (changed) {
+      try {
+        this.store?.setItem(key, JSON.stringify(seen));
+      } catch {
+        // Full storage only means the time is read again next time.
+      }
+    }
+    return out.sort((x, y) => y.createdAt - x.createdAt);
   }
 
   /* ── Deposits from Ethereum (deposit.ts) ── */
