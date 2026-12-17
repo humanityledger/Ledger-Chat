@@ -2,8 +2,9 @@
  * lib/crypto/pq-envelope/envelope.ts: a post-quantum layer over the content of a DM, inside MLS
  * (PROMPT_PAGOS_SOLVENCIA_Y_POSTCUANTICO D.3; 17 Dec 2026).
  *
- * STATUS: not wired into the chat and protecting no data. It depends on xwing.ts, which is not yet
- * checked against official vectors, and on lib/crypto/ml-kem, which has no external review.
+ * STATUS: not wired into the chat and protecting no data yet. xwing.ts passes the three official
+ * draft-06 vectors; session.ts builds conversations on top of this file (F1 of
+ * docs/plan/PROMPT_PUERTA_INTERNA_SIN_AUDITORIA.md). No external review is sought (ADR 007).
  * test/unit/crypto/pq-envelope.test.ts fails if anything outside tests imports this folder.
  *
  * Keys
@@ -157,6 +158,24 @@ export class SendingChain {
     this.ck = initialChainKey(kPq, installationId);
   }
 
+  /**
+   * State to persist after each encrypt and BEFORE the envelope is sent, so a reload never reuses an
+   * index (session.ts saves it, then returns the envelope). The copy is the caller's to wipe.
+   */
+  async snapshot(): Promise<ChainSnapshot> {
+    await this.busy;
+    return { ck: toB64(this.ck), index: this.index };
+  }
+
+  static restore(snap: ChainSnapshot, installationId: string, ctx: AdContext): SendingChain {
+    const c = new SendingChain(new Uint8Array(32), installationId, ctx);
+    c.ck.fill(0);
+    c.ck = checkedKey(snap.ck);
+    if (!Number.isSafeInteger(snap.index) || snap.index < 0) throw new Error('pq-envelope: invalid chain index.');
+    c.index = snap.index;
+    return c;
+  }
+
   /** Encrypts one message; calls are serialised so two sends never take the same index. */
   encrypt(plaintext: Uint8Array): Promise<string> {
     const run = this.busy.then(async () => {
@@ -179,6 +198,24 @@ export class SendingChain {
   }
 }
 
+export interface ChainSnapshot {
+  ck: string;
+  index: number;
+}
+
+export interface ReceivingSnapshot {
+  ck: string;
+  next: number;
+  skipped: Array<[number, string, string, number]>;
+}
+
+function checkedKey(b64: string): Uint8Array {
+  if (typeof b64 !== 'string' || !BASE64.test(b64)) throw new Error('pq-envelope: invalid chain key.');
+  const k = fromB64(b64);
+  if (k.length !== 32) throw new Error('pq-envelope: invalid chain key.');
+  return k;
+}
+
 export type DecryptResult =
   | { ok: true; plaintext: Uint8Array }
   | { ok: false; reason: 'malformed' | 'wrong-sender' | 'wrong-epoch' | 'too-far-ahead' | 'replay' | 'auth' };
@@ -196,6 +233,32 @@ export class ReceivingChain {
 
   get skippedCount(): number {
     return this.skipped.size;
+  }
+
+  async snapshot(): Promise<ReceivingSnapshot> {
+    await this.busy;
+    return {
+      ck: toB64(this.ck),
+      next: this.next,
+      skipped: [...this.skipped].map(([i, v]) => [i, toB64(v.key), toB64(v.iv), v.at]),
+    };
+  }
+
+  static restore(snap: ReceivingSnapshot, installationId: string, ctx: AdContext, clock: () => number = Date.now): ReceivingChain {
+    const c = new ReceivingChain(new Uint8Array(32), installationId, ctx, clock);
+    c.ck.fill(0);
+    c.ck = checkedKey(snap.ck);
+    if (!Number.isSafeInteger(snap.next) || snap.next < 0) throw new Error('pq-envelope: invalid chain index.');
+    c.next = snap.next;
+    if (!Array.isArray(snap.skipped) || snap.skipped.length > MAX_SKIP) throw new Error('pq-envelope: invalid skipped keys.');
+    for (const [i, key, iv, at] of snap.skipped) {
+      if (!Number.isSafeInteger(i) || i < 0 || i >= c.next || !Number.isFinite(at)) throw new Error('pq-envelope: invalid skipped keys.');
+      const k = checkedKey(key);
+      const v = fromB64(iv);
+      if (v.length !== 12) throw new Error('pq-envelope: invalid skipped keys.');
+      c.skipped.set(i, { key: k, iv: v, at });
+    }
+    return c;
   }
 
   private prune(now: number) {

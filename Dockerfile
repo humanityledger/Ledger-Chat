@@ -179,6 +179,8 @@ ARG NEXT_PUBLIC_XMTP_NATIVE_HISTORY_SYNC
 ARG NEXT_PUBLIC_EVENTS_SSE
 ARG NEXT_PUBLIC_PERF_PROBE
 ARG NEXT_PUBLIC_ZK_MODE
+# Post-quantum layer in private chats (lib/xmtp/pq-bridge.ts): off unless "1".
+ARG NEXT_PUBLIC_PQ_DM
 # G8 feature flags (default off). NEXT_PUBLIC_HUMAN_GATE must be built in for the server's
 # HUMAN_GATE_REQUIRED to take effect: without it the page cannot show the check (lib/g8/humanGate.ts).
 ARG NEXT_PUBLIC_HUMAN_GATE

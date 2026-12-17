@@ -6968,5 +6968,12 @@
  "Reduce background noise": "Reducir el ruido de fondo",
  "Noise suppression on your microphone": "Supresión de ruido en tu micrófono",
  "Hide my IP address, video, vibration": "Ocultar mi dirección IP, vídeo, vibración",
- "When a call starts": "Al empezar una llamada"
+ "When a call starts": "Al empezar una llamada",
+ "Post-quantum encryption": "Cifrado post-cuántico",
+ "Post-quantum encryption turned on": "Cifrado post-cuántico activado",
+ "Post-quantum encryption turned off": "Cifrado post-cuántico desactivado",
+ "Could not change post-quantum encryption": "No se pudo cambiar el cifrado post-cuántico",
+ "On: new messages also use X-Wing (ML-KEM-768 + X25519)": "Activado: los mensajes nuevos también usan X-Wing (ML-KEM-768 + X25519)",
+ "Waiting for {value} device(s), yours or theirs, to turn it on": "Esperando a que {value} dispositivo(s), tuyos o de la otra persona, lo activen",
+ "Adds X-Wing (ML-KEM-768 + X25519) inside the current encryption": "Añade X-Wing (ML-KEM-768 + X25519) dentro del cifrado actual"
 }

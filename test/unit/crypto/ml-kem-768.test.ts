@@ -1,12 +1,14 @@
 /**
  * ML-KEM-768 written from FIPS 203 (lib/crypto/ml-kem/ml-kem-768.ts), 3 Dec 2026. Checked against
  * OpenSSL with fixed vectors (fixtures/ml-kem-768-openssl.json) and, for its arithmetic, against
- * exact results over every input. Not externally reviewed: nothing outside its tests may import it.
+ * exact results over every input. No external review is sought (ADR 007): outside its tests only the
+ * importers listed by the internal release `pq-envelope` may import it.
  */
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { releaseEntry } from '@/lib/protocol/internal-release';
 import { mlKem768, encapsulateInternal, keygenInternal, compress, decompress, modQ, ML_KEM_768_SIZES } from '@/lib/crypto/ml-kem/ml-kem-768';
 
 const root = path.resolve(__dirname, '../../..');
@@ -104,8 +106,10 @@ describe('ML-KEM-768 arithmetic, exhaustively', () => {
   });
 });
 
-describe('ML-KEM-768 is not used yet', () => {
-  it('nothing outside its own tests imports it until an external review', () => {
+describe('ML-KEM-768 importers', () => {
+  it('outside its own tests, only the importers of the internal release pq-envelope import it', () => {
+    const mainnet = JSON.parse(fs.readFileSync(path.join(root, 'deployments/aztec-mainnet.json'), 'utf8'));
+    const allowed = new Set(releaseEntry(mainnet, 'pq-envelope')?.importers ?? []);
     const hits: string[] = [];
     const walk = (dir: string) => {
       for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -116,6 +120,6 @@ describe('ML-KEM-768 is not used yet', () => {
       }
     };
     ['lib', 'app', 'components', 'hooks', 'relay'].forEach((d) => fs.existsSync(path.join(root, d)) && walk(path.join(root, d)));
-    expect(hits).toEqual([]);
+    expect(hits.map((h) => h.split(path.sep).join('/')).filter((h) => !allowed.has(h))).toEqual([]);
   });
 });

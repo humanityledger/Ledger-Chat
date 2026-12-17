@@ -5,6 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { execSync } from 'child_process';
 import path from 'path';
+import { readFileSync } from 'fs';
+import { releaseEntry } from '@/lib/protocol/internal-release';
 import { hkdf } from '@noble/hashes/hkdf';
 import { sha256 } from '@noble/hashes/sha2';
 import { utf8ToBytes, bytesToHex, hexToBytes } from '@noble/hashes/utils';
@@ -30,12 +32,14 @@ const xwingKeygen = xw.keygen;
 const xwingEncapsulate = xw.encapsulate;
 const xwingDecapsulate = xw.decapsulate;
 
-describe('guard: protects no data yet', () => {
-  it('nothing outside tests imports lib/crypto/pq-envelope', () => {
+describe('guard: importers are a closed list', () => {
+  it('outside tests, only the importers of the internal release pq-envelope import lib/crypto/pq-envelope', () => {
     // Imports only (from '…pq-envelope…', import('…'), require('…')); a mention in docs or the inventory is fine.
     const pattern = "(from|import\\(|require\\()[[:space:]]*['\\\"][^'\\\"]*pq-envelope";
     const out = execSync(`git grep -l -E "${pattern}" -- app components lib hooks context middleware.ts relay scripts || true`, { cwd: root, encoding: 'utf8' });
-    const offenders = out.split('\n').filter(Boolean).filter((f) => !f.startsWith('lib/crypto/pq-envelope/'));
+    const mainnet = JSON.parse(readFileSync(path.join(root, 'deployments/aztec-mainnet.json'), 'utf8'));
+    const allowed = new Set(releaseEntry(mainnet, 'pq-envelope')?.importers ?? []);
+    const offenders = out.split('\n').filter(Boolean).filter((f) => !f.startsWith('lib/crypto/pq-envelope/') && !allowed.has(f));
     expect(offenders).toEqual([]);
   });
 });

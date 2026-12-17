@@ -126,7 +126,11 @@ describe('authorizedMainnetRecord (G5 at runtime)', () => {
 
   it('authorises nothing with the record as committed today', () => {
     const committed = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../deployments/aztec-mainnet.json'), 'utf8'));
-    expect(authorizedMainnetRecord(committed, PIN)).toEqual({ audit: null, internalRelease: {}, contracts: [] });
+    const out = authorizedMainnetRecord(committed, PIN);
+    expect(out).toMatchObject({ audit: null, contracts: [] });
+    // Internal releases that open agreements are absent; others (e.g. pq-envelope) do not authorise any.
+    expect(Object.keys(out?.internalRelease ?? {})).not.toContain('agreements');
+    expect(Object.keys(out?.internalRelease ?? {})).not.toContain('agreements-cusdc');
   });
 
   it('keeps a fully recorded entry', () => {

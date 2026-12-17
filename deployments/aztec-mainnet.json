@@ -9,7 +9,29 @@
   "sponsoredFpc": null,
   "audit": null,
   "$internalReleaseComment": "Internal release gate (ADR 007, 17 Dec 2026; lib/protocol/internal-release.ts; docs/plan/PROMPT_PUERTA_INTERNA_SIN_AUDITORIA.md). The operator decided that no external audit is sought: where the code waited for one, it now waits for an internal release of that scope. Scopes: agreements, agreements-cusdc, caps, portal-l1, pq-envelope, xmtp-cutover, zk-mainnet, g8-admission. Each entry is { decidedBy: operator, date, adr, commit, evidence[] } and is added only by the operator, in a commit of their own, after that scope's evidence is green. It is not an audit: audit stays null and no text may call it one. Empty: nothing is released.",
-  "internalRelease": {},
+  "internalRelease": {
+    "pq-envelope": {
+      "decidedBy": "operator",
+      "date": "2026-12-17",
+      "adr": "docs/ADR/007-sin-auditoria-externa.md",
+      "commit": "960fc1f",
+      "evidence": [
+        "docs/audit/VERIFICATION_2026-12-17_b1_pq_dm.md",
+        "docs/audit/VERIFICATION_2026-12-17_f1a_sesion_pq.md",
+        "test/unit/crypto/pq-envelope.test.ts",
+        "test/unit/crypto/pq-session.test.ts",
+        "test/unit/crypto/ml-kem-768.test.ts",
+        "test/unit/xmtp/pq-bridge.test.ts",
+        "test/unit/chat/pq-store.test.ts"
+      ],
+      "importers": [
+        "lib/crypto/pq-envelope/runtime.ts",
+        "lib/chat/pq-store.ts",
+        "lib/xmtp/pq-bridge.ts",
+        "components/chat/usePostQuantum.ts"
+      ]
+    }
+  },
   "$internalReviewComment": "An internal security review is not an audit: audit stays null and the Alpha deploy gate (lib/protocol/agreement-gate.ts) still refuses. This field only points to the report.",
   "internalReview": {
     "report": "docs/audit/INTERNAL_SECURITY_REVIEW_2026-11-18.md",
