@@ -33,7 +33,6 @@
     "test:audit": "vitest run test/unit/audit",
     "test:resilience": "vitest run test/unit/resilience",
     "test:scan": "vitest run test/unit/scan",
-    "studio:check": "node scripts/studio-check.mjs",
     "lint": "next lint",
     "ship": "bash scripts/ship.sh",
     "check:copy": "node scripts/check-forbidden-copy.mjs",
