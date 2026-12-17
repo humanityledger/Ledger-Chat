@@ -115,7 +115,7 @@ export const FEATURES_ROWS: { id: string; screen: Screen; title: string; body: s
     screen: 'pay',
     title: 'Pay without being watched.',
     body: 'Send money inside the conversation. Your device proves the payment is valid, and Aztec Network checks that proof without learning the amount or who receives it.',
-    note: 'Private payments are in a closed alpha on Aztec Network. USDC is shown as the design and is not enabled yet. The account that pays the network fee is public.',
+    note: 'Private payments in cUSDC are in a closed beta on Aztec Network, with a cap on every payment. The amounts shown are examples. The account that pays the network fee is public.',
     claim: 'payments',
   },
   {

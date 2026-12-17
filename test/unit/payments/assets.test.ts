@@ -76,8 +76,9 @@ describe('payment assets (PA-1)', () => {
   it('the wallet, the send review, the landing and the token model all say HLC is a test token', () => {
     expect(read('components/zk/ZkWalletPanel.tsx')).toMatch(/isTestToken\(main\.symbol\)[^]*TEST_TOKEN_NOTE/);
     expect(read('components/zk/wallet/WalletSheets.tsx')).toMatch(/isTestToken\(symbol\)/);
-    expect(read('lib/landing/content.ts')).toMatch(/HLC is a test token with no monetary value, used only to test private payments/);
-    expect(read('lib/landing/content.ts')).toMatch(/planned in cUSDC/);
+    // HLC was retired (17 Dec 2026): the landing no longer offers it and says cUSDC is open in the capped beta.
+    expect(read('lib/landing/content.ts')).not.toMatch(/Does HLC have value/);
+    expect(read('lib/landing/content.ts')).toMatch(/open to a closed beta of up to 100 testers, with a cap on every payment/);
     expect(read('docs/TOKENOMICS.md')).toMatch(/Withdrawn on 19 November 2026/);
     // lib/protocol/tokenomics.ts (withdrawn on 19 Nov 2026) was deleted on 17 Dec 2026.
     expect(existsSync('lib/protocol/tokenomics.ts')).toBe(false);
