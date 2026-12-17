@@ -7,6 +7,7 @@
  */
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { useT } from '@/lib/i18n/client';
+import { ScrollRow } from '@/components/shared/ScrollRow';
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(' ');
@@ -21,7 +22,9 @@ export function Chips<T extends string>({ label, value, onChange, options, role 
   role?: 'tab' | 'radio';
 }) {
   return (
-    <div role={role === 'tab' ? 'tablist' : 'radiogroup'} aria-label={label} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    // ScrollRow: the row fades and shows arrows where chips are past the edge, instead of a hard cut
+    // (test/unit/ui/nothing-clipped.test.ts).
+    <ScrollRow role={role === 'tab' ? 'tablist' : 'radiogroup'} ariaLabel={label} className="-mx-4" rowClassName="gap-1.5 px-4 pb-0.5">
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -44,7 +47,7 @@ export function Chips<T extends string>({ label, value, onChange, options, role 
           </button>
         );
       })}
-    </div>
+    </ScrollRow>
   );
 }
 
