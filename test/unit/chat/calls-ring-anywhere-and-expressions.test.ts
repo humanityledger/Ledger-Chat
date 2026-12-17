@@ -13,7 +13,7 @@ const audio = read('components/chat/CustomAudioPlayer.tsx');
 describe('a call rings whatever chat is open', () => {
   it('names the call by its own peer, never the open chat', () => {
     expect(chat).not.toMatch(/callPeerAddrRef\.current = activePeerRef\.current/);
-    expect(chat).toMatch(/peerName=\{callPeer \? getDisplayName\(callPeer\) : 'Unknown caller'\}/);
+    expect(chat).toMatch(/peerName=\{callPeer \? getDisplayName\(callPeer\) : tr\("Unknown"\)\}/);
     expect(chat).toMatch(/peerAddress=\{callPeer\}/);
   });
   it('takes the PeerJS caller hint only when it matches the id the call came from', () => {

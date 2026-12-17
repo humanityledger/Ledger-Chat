@@ -6983,5 +6983,6 @@
  "Internal release of the portal": "门户的内部发布",
  "Required before the portal holds anyone’s funds. On Ethereum mainnet each withdrawal also needs a second, independent check (BN254).": "在门户保管任何人的资金之前必须完成。在以太坊主网上，每笔提款还需要第二次独立检查（BN254）。",
  "HLC (retired)": "HLC（已退役）",
- "The retired test token of the first private payment, read from public storage on Aztec Alpha. Payments use cUSDC.": "第一笔私密支付所用的已退役测试代币，读取自 Aztec Alpha 的公共存储。支付使用 cUSDC。"
+ "The retired test token of the first private payment, read from public storage on Aztec Alpha. Payments use cUSDC.": "第一笔私密支付所用的已退役测试代币，读取自 Aztec Alpha 的公共存储。支付使用 cUSDC。",
+ "Waiting for video…": "正在等待视频…"
 }

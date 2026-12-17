@@ -437,7 +437,7 @@ import { IncomingCallScreen, OutgoingCallScreen, AudioCallStage, CallClock } fro
 import { CallFailedSheet } from '@/components/chat/call/CallFailedSheet';
 import { callFailureFrom, type CallFailure } from '@/lib/calls/connect-failure';
 import { applyStartCamera, callStartConstraints, callStartPrefs } from '@/lib/calls/start-prefs';
-import { CallDock, CallMoreSheet, ScreenShareBar, SelfView, SelfViewOff, SignalOrb, StageTag, framedStageClass, FloatingReactions, AnimatePresence as CallPresence, useAutoHide, orbClass, chromeClass, hiddenTopClass, type Corner, type FloatingReaction, type MoreRow } from '@/components/chat/call/CallChrome';
+import { CallDock, CallMoreSheet, ScreenShareBar, SelfView, SelfViewOff, SignalOrb, StageTag, StageVideo, framedStageClass, FloatingReactions, AnimatePresence as CallPresence, useAutoHide, orbClass, chromeClass, hiddenTopClass, type Corner, type FloatingReaction, type MoreRow } from '@/components/chat/call/CallChrome';
 import { CALL_REACTION_GAP_MS, callReactionSignal, parseCallReaction } from '@/lib/calls/reactions';
 import { callVideo, CALL_AUDIO, tuneOpusSdp, tuneSenders, loadIceConfig, pickPeerServer } from '@/lib/calls/media';
 import { adoptOptimistic, confirmOptimistic, createSendQueue, failOptimistic, insertOptimistic, newOptimisticId, optimisticMessage, reconcileIncomingBatch, reconcileIncomingMessage, renderKey, strongerStatus } from '@/lib/chat/optimistic-send';
@@ -4413,7 +4413,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   useCallActivitySync({
     engine: callState,
     reconnecting: callReconnecting,
-    peerName: callPeer ? getDisplayName(callPeer) : 'Unknown',
+    peerName: callPeer ? getDisplayName(callPeer) : tr("Unknown"),
     media: callType === 'video' ? 'video' : 'audio',
     connectedAt: callState === 'active' ? callStartedAt : null,
     micMuted: isMicMuted,
@@ -10184,7 +10184,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       {callState === 'ringing' && surfaceVisible && callPresentation === 'stage' && isMounted && typeof document !== 'undefined'
         ? (createPortal(
         <IncomingCallScreen
-          peerName={callPeer ? getDisplayName(callPeer) : 'Unknown caller'}
+          peerName={callPeer ? getDisplayName(callPeer) : tr("Unknown")}
           peerAddress={callPeer}
           isVideo={callTypeRef.current === 'video'}
           onDecline={declineCall}
@@ -10217,7 +10217,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       {(callState === 'calling' && surfaceVisible && callPresentation === 'stage' && isMounted && typeof document !== 'undefined')
         ? (createPortal(
         <OutgoingCallScreen
-          peerName={callPeer ? getDisplayName(callPeer) : 'Unknown'}
+          peerName={callPeer ? getDisplayName(callPeer) : tr("Unknown")}
           peerAddress={callPeer}
           isVideo={callTypeRef.current === 'video'}
           preview={callTypeRef.current === 'video' ? localStream : null}
@@ -10250,21 +10250,16 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 for a voice call. A tap on a video shows or hides the call's chrome. */}
             <div className={callFramed ? framedStageClass : 'absolute inset-0'} data-hl-call-stage="" data-framed={callFramed ? '' : undefined} onClick={remoteVideoOn && !callFramed ? callChrome.toggle : undefined}>
               {remoteVideoOn ? (
+                // StageVideo: the whole picture when its shape is opposite to the screen's (an upright
+                // phone on a computer, a laptop on an upright phone), and "waiting" until the first frame.
                 callViewsSwapped ? (
-                  <video
-                    ref={el => attachVideo(el, localStream)}
-                    autoPlay playsInline muted className="w-full h-full object-cover"
-                    style={activeCamera === 'user' ? { transform: 'scaleX(-1)' } : undefined}
-                  />
+                  <StageVideo stream={localStream} mirror={activeCamera === 'user'} attach={attachVideo} />
                 ) : (
-                  <video
-                    ref={el => attachVideo(el, remoteStream)}
-                    autoPlay playsInline muted className="w-full h-full object-cover"
-                  />
+                  <StageVideo stream={remoteStream} attach={attachVideo} />
                 )
               ) : (
                 <AudioCallStage
-                  peerName={callPeer ? getDisplayName(callPeer) : 'Unknown'}
+                  peerName={callPeer ? getDisplayName(callPeer) : tr("Unknown")}
                   peerAddress={callPeer}
                   connected={callState === 'active' && !!remoteStream}
                   startedAt={callStartedAt}
@@ -10286,7 +10281,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   ref={el => attachVideo(el, remoteScreen)}
                   autoPlay playsInline muted className="w-full h-full object-contain"
                 />
-                <div role="status" className="absolute top-[72px] left-1/2 -translate-x-1/2 bg-white/95 text-[#15171c] text-[13px] font-medium px-3.5 py-1.5 rounded-full shadow">
+                <div role="status" style={{ top: 'calc(max(16px, env(safe-area-inset-top, 16px)) + 104px)' }} className="absolute left-1/2 -translate-x-1/2 max-w-[calc(100%-32px)] text-center bg-white/95 text-[#15171c] text-[13px] font-medium px-3.5 py-1.5 rounded-full shadow">
                   {tr("{value} is sharing their screen", { value: callPeer ? getDisplayName(callPeer) : tr("Your contact") })}</div>
               </div>
             )}
@@ -10336,7 +10331,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             {(() => {
               const tone = remoteVideoOn && !!remoteStream ? 'dark' : 'light';
               return (
-                <div className={`absolute top-0 inset-x-0 z-30 flex items-start justify-between px-4 sm:px-6 ${chromeClass} ${callChrome.shown ? '' : hiddenTopClass}`} style={{ paddingTop: 'max(16px, env(safe-area-inset-top, 16px))' }}>
+                <div className={`absolute top-0 inset-x-0 z-30 flex items-start justify-between pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))] sm:pl-[max(24px,env(safe-area-inset-left))] sm:pr-[max(24px,env(safe-area-inset-right))] ${chromeClass} ${callChrome.shown ? '' : hiddenTopClass}`} style={{ paddingTop: 'max(16px, env(safe-area-inset-top, 16px))' }}>
                   <button type="button" onClick={() => { setCallMoreOpen(false); setIsCallMinimized(true); }} className={orbClass(tone)} aria-label={tr("Minimise call")} title={tr("Minimise")}>
                     <Minimize2 size={20} strokeWidth={2} />
                   </button>
@@ -10390,16 +10385,19 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   key="reconnecting"
                   initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}
                   role="status"
-                  className="absolute top-[120px] left-1/2 -translate-x-1/2 lg-sheet text-[#15171c] text-[13px] font-medium px-3.5 py-2 rounded-full z-30 flex items-center gap-2 shadow-[0_8px_24px_-8px_rgba(16,24,40,0.35)]"
+                  style={{ top: 'calc(max(16px, env(safe-area-inset-top, 16px)) + 72px)' }}
+                  className="absolute left-1/2 -translate-x-1/2 lg-sheet text-[#15171c] text-[13px] font-medium px-3.5 py-2 rounded-full z-30 flex items-center gap-2 shadow-[0_8px_24px_-8px_rgba(16,24,40,0.35)]"
                 >
                   <Wifi size={14} strokeWidth={2} className="text-[#b7791f]" aria-hidden="true" />{" "}{tr("Reconnecting…")}
                 </motion.div>
               )}
               {!callReconnecting && networkQuality === 'poor' && callType === 'video' && remoteVideoOn && !(!!remoteStream && callChrome.shown) && (
                 <motion.div
+                  key="weak"
                   initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}
                   role="status"
-                  className="absolute top-[120px] left-1/2 -translate-x-1/2 lg-sheet text-[#15171c] text-[13px] font-medium px-3.5 py-2 rounded-full z-30 flex items-center gap-2 shadow-[0_8px_24px_-8px_rgba(16,24,40,0.35)]"
+                  style={{ top: 'calc(max(16px, env(safe-area-inset-top, 16px)) + 72px)' }}
+                  className="absolute left-1/2 -translate-x-1/2 lg-sheet text-[#15171c] text-[13px] font-medium px-3.5 py-2 rounded-full z-30 flex items-center gap-2 shadow-[0_8px_24px_-8px_rgba(16,24,40,0.35)]"
                 >
                   <AlertTriangle size={14} strokeWidth={2} className="text-[#b7791f]" aria-hidden="true" />{" "}{tr("Weak connection")}
                 </motion.div>
@@ -10410,7 +10408,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               <button
                 type="button"
                 onClick={playRemoteAudio}
-                className="absolute bottom-[132px] left-1/2 -translate-x-1/2 z-30 bg-[#15171c] lg-ink text-white text-[14px] font-semibold px-4 py-2.5 rounded-full shadow-lg"
+                style={{ bottom: 'calc(max(32px, env(safe-area-inset-bottom, 32px)) + 100px)' }}
+                className="absolute left-1/2 -translate-x-1/2 max-w-[calc(100%-32px)] truncate z-30 bg-[#15171c] lg-ink text-white text-[14px] font-semibold px-4 py-2.5 rounded-full shadow-lg"
               >{tr("Tap to hear {value}", { value: callPeer ? getDisplayName(callPeer) : tr("your contact") })}
               </button>
             )}
