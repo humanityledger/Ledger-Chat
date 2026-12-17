@@ -308,7 +308,7 @@
     "minimatch": "^11.0.13",
     "jsonpath": "^1.1.1",
     "serialize-javascript": "^7.1.4",
-    "semver": "^7.8.5",
+    "semver": "^7.8.6",
     "systeminformation": "5.33.19",
     "undici": "^6.29.1",
     "basic-ftp": "^6.2.3",
