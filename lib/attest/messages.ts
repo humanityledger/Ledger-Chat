@@ -108,8 +108,11 @@ const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 type Obj = Record<string, unknown>;
 
-/** Parses JSON and refuses any key that could reach a prototype, anywhere in the tree. */
-function safeParse(text: string): unknown {
+/**
+ * Parses JSON and refuses any key that could reach a prototype, anywhere in the tree. A second line
+ * of defence: the closed key lists below already refuse such keys where they are read.
+ */
+export function safeParse(text: string): unknown {
   let bad = false;
   const v = JSON.parse(text, (key, value) => {
     if (FORBIDDEN_KEYS.has(key)) bad = true;

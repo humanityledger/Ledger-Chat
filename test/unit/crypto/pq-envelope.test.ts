@@ -168,6 +168,20 @@ describe('envelope', () => {
     }
   });
 
+  it('concurrent decrypts on one chain each succeed once (no lost or doubled keys)', async () => {
+    const k = keys();
+    const tx = new SendingChain(k.sender, PHONE, CTX);
+    const rx = new ReceivingChain(k.receiver, PHONE, CTX);
+    const msgs = await Promise.all(Array.from({ length: 12 }, (_, i) => tx.encrypt(enc.encode('c' + i))));
+    const order = [5, 0, 11, 3, 3, 7, 1, 2, 10, 4, 6, 9, 8, 0];
+    const res = await Promise.all(order.map((i) => rx.decrypt(msgs[i])));
+    const ok = res.filter((r) => r.ok).map((r) => (r.ok ? dec.decode(r.plaintext) : ''));
+    expect(new Set(ok).size).toBe(12);
+    expect(ok.length).toBe(12);
+    expect(res.filter((r) => !r.ok).every((r) => !r.ok && r.reason === 'replay')).toBe(true);
+    expect(rx.skippedCount).toBe(0);
+  });
+
   it('refuses a counter further ahead than MAX_SKIP without deriving anything', async () => {
     const k = keys();
     const rx = new ReceivingChain(k.receiver, PHONE, CTX);

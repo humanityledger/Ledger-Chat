@@ -13,6 +13,7 @@ import {
   matchResponse,
   parseAttestationRequest,
   parseAttestationResponse,
+  safeParse,
   type AttestationContext,
   type Claim,
 } from '@/lib/attest/messages';
@@ -229,6 +230,16 @@ describe('fuzz: parsers never throw and never accept garbage', () => {
       expect(parseAttestationRequest(s)).toBeNull();
       expect(parseAttestationResponse(s)).toBeNull();
     }
+  });
+});
+
+describe('safeParse (second line of defence)', () => {
+  it('refuses prototype keys at any depth, including inside arrays', () => {
+    expect(safeParse('{"a":1}')).toEqual({ a: 1 });
+    for (const bad of ['{"__proto__":{"x":1}}', '{"a":{"constructor":{}}}', '{"a":[{"prototype":1}]}', '[{"b":{"__proto__":null}}]']) {
+      expect(safeParse(bad)).toBeUndefined();
+    }
+    expect(({} as Record<string, unknown>).x).toBeUndefined();
   });
 });
 
