@@ -5328,7 +5328,19 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       // Already ringing from the PeerJS connection (it can beat XMTP): the signed offer now says
       // who is calling, and replaces the hint.
       if (callStateRef.current === 'ringing' && !isCallerRef.current && /^0x[0-9a-f]{40}$/i.test(String(msgConvPeer))) {
-        setCallPeer(String(msgConvPeer).toLowerCase());
+        const caller = String(msgConvPeer).toLowerCase();
+        const ringingFor = callPeerAddrRef.current?.toLowerCase() || null;
+        // 17 Dec 2026: an offer from someone else does not rename the call that is ringing.
+        if (ringingFor && ringingFor !== caller) return;
+        // A PeerJS connection without a usable `from` hint rings before anyone is known, so the block
+        // list and the G8 shield (checked only with a hint, above in the PeerJS handler) were never
+        // consulted: a blocked or held contact could make the phone ring. The signed offer names the
+        // caller; if they are blocked or held, the ring stops here, locally, with nothing sent back.
+        if (blockedPeersRef.current.has(caller) || g8Hold(caller)) {
+          performEndCallRef.current();
+          return;
+        }
+        setCallPeer(caller);
       }
       if (callStateRef.current === 'idle' && busyElsewhere(busyPeersRef.current, msgConvPeer)) {
         return; // another window of this browser already has this call
