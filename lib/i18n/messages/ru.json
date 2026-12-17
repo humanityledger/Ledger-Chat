@@ -1335,7 +1335,7 @@
  "Escrow positions are private notes: neither the server nor an observer can count open or completed agreements.": "Позиции эскроу — это приватные ноты: ни сервер, ни сторонний наблюдатель не могут подсчитать открытые или завершённые соглашения.",
  "Escrow · logo design": "Эскроу · дизайн логотипа",
  "Escrows and streams cannot be opened on Aztec Alpha. The contracts have no external audit, so nothing is deployed there.": "Эскроу и потоки нельзя открыть в Aztec Alpha. Контракты не прошли внешний аудит, поэтому там ничего не развёрнуто.",
- "Escrows and streams in cUSDC open after an external audit of their contracts. Direct private payments work today.": "Эскроу и потоки в cUSDC станут доступны после внешнего аудита их контрактов. Прямые приватные платежи работают уже сейчас.",
+ "Escrows and streams in cUSDC are not open yet: their contracts must first be updated for cUSDC. Direct private payments work today.": "Эскроу и потоки в cUSDC пока недоступны: сначала их контракты нужно обновить для cUSDC. Прямые приватные платежи работают уже сейчас.",
  "Espresso": "Эспрессо",
  "Essentials": "Основное",
  "Estimation requires Aztec testnet": "Для оценки требуется тестовая сеть Aztec",

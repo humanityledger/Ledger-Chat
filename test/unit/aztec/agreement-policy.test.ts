@@ -126,7 +126,7 @@ describe('authorizedMainnetRecord (G5 at runtime)', () => {
 
   it('authorises nothing with the record as committed today', () => {
     const committed = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../deployments/aztec-mainnet.json'), 'utf8'));
-    expect(authorizedMainnetRecord(committed, PIN)).toEqual({ audit: null, contracts: [] });
+    expect(authorizedMainnetRecord(committed, PIN)).toEqual({ audit: null, internalRelease: {}, contracts: [] });
   });
 
   it('keeps a fully recorded entry', () => {

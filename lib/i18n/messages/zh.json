@@ -1334,7 +1334,7 @@
  "Escrow positions are private notes: neither the server nor an observer can count open or completed agreements.": "托管仓位是私密票据：服务器和观察者都无法统计进行中或已完成的协议数量。",
  "Escrow · logo design": "托管 · 标志设计",
  "Escrows and streams cannot be opened on Aztec Alpha. The contracts have no external audit, so nothing is deployed there.": "无法在 Aztec Alpha 上开立托管和支付流。相关合约尚未经过外部审计，因此未在该网络部署任何内容。",
- "Escrows and streams in cUSDC open after an external audit of their contracts. Direct private payments work today.": "以 cUSDC 计价的托管和支付流将在其合约完成外部审计后开放。直接私密付款现已可用。",
+ "Escrows and streams in cUSDC are not open yet: their contracts must first be updated for cUSDC. Direct private payments work today.": "以 cUSDC 计价的托管和支付流尚未开放：需要先为 cUSDC 更新其合约。直接私密付款现已可用。",
  "Espresso": "浓缩咖啡",
  "Essentials": "基本功能",
  "Estimation requires Aztec testnet": "估算需要 Aztec 测试网络",

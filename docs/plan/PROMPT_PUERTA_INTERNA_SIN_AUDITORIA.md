@@ -185,7 +185,7 @@ Una rama y un PR por fase. El orden sigue la urgencia: el cierre de la red de XM
    - indicador en la cabecera del chat («PQ» con explicación accesible);
    - interruptor en el panel de la conversación;
    - estados: activando, activo, el otro lado no lo admite.
-   - Comprobar a 320, 375 y 430 px en los 9 idiomas.
+   - Comprobar a 320, 375 y 430 px en todos los idiomas de `lib/i18n` (en, es, de, ru, zh).
 5. Rotación y caducidad: prekeys de 7 días, renovación automática, borrado de claves caducadas.
 6. **Criterio:** evidencia de §4.3; matriz con dos instalaciones por usuario y un cliente antiguo; `lib/docs/pages/post-quantum.ts` reescrito (se quita «until an external review»; se dice qué protege y qué no).
 
@@ -239,7 +239,7 @@ Actualizar `lib/features/zk.ts` (A5) y su test. Sin PLI `zk-mainnet` y sin visto
 
 ### F9 — Textos, documentación e idiomas
 
-1. Aplicar la regla de §2.3 a las ~40 frases y a sus traducciones en los 9 idiomas. `check:copy`, el test de cobertura de docs y el de mensajes en verde.
+1. Aplicar la regla de §2.3 a las ~40 frases y a sus traducciones en todos los idiomas de `lib/i18n` (en, es, de, ru, zh). `check:copy`, el test de cobertura de docs y el de mensajes en verde.
 2. Añadir a `/docs/security` y a `/record` una línea con la PLI de cada ámbito activo: «Liberado por revisión interna el <fecha>; sin auditoría externa». Se lee del registro, no se escribe a mano.
 3. Corregir los comentarios de `lib/alpha/gate.ts` (A8) y de los contratos (`escrow/src/main.nr:49`, `streams/src/main.nr:93`) sin cambiar el código Noir; los artefactos no se recompilan por un comentario.
 4. Entrada en `lib/docs/pages/changelog.ts`.
@@ -276,7 +276,7 @@ Pago de nivel 2, bug bounty y decisiones abiertas: ver §8.
 2. Casos límite: registro vacío, registro con un ámbito mal escrito, PLI presente pero evidencia borrada, commit que no es ancestro, `audit` y PLI a la vez.
 3. UI:
    - capturas a 320, 375 y 430 px, más escritorio;
-   - en los 9 idiomas para cada texto nuevo;
+   - en todos los idiomas de `lib/i18n` (en, es, de, ru, zh) para cada texto nuevo;
    - contraste ≥ 4.5:1;
    - sin texto recortado.
 4. CI: los rojos conocidos y previos se listan como tales:
