@@ -114,7 +114,9 @@ describe('networks', () => {
   it('accepts only a reviewed node version, and never another rollup, chain or address', () => {
     const left = (over: object) => unreviewedDrift(checkNetworkDrift(AZTEC_NETWORKS.mainnet, { ...NODE_INFO, ...over })).map(x => x.field);
     expect(left({ nodeVersion: '6.1.0' })).toEqual([]);
-    expect(left({ nodeVersion: '6.2.0' })).toEqual(['nodeVersion']);
+    expect(left({ nodeVersion: '6.2.0' })).toEqual([]);
+    expect(left({ nodeVersion: '6.2.0', rollupVersion: 1 })).toEqual(['rollupVersion']);
+    expect(left({ nodeVersion: '6.3.0' })).toEqual(['nodeVersion']);
     expect(left({ nodeVersion: '6.1.0', rollupVersion: 1 })).toEqual(['rollupVersion']);
     expect(left({ nodeVersion: '6.1.0', l1ChainId: 5 })).toEqual(['l1ChainId']);
     expect(left({ nodeVersion: '6.1.0', l1ContractAddresses: { rollupAddress: A1 } })).toEqual(['rollupAddress']);
