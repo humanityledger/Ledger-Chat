@@ -2727,7 +2727,7 @@
  "Private payment stream": "Privater Zahlungsstream",
  "Private payment to {to}": "Private Zahlung an {to}",
  "Private payments": "Private Zahlungen",
- "Private payments are in a closed alpha on Aztec Network. USDC is shown as the design and is not enabled yet. The account that pays the network fee is public.": "Private Zahlungen befinden sich in einer geschlossenen Alpha auf Aztec Network. USDC wird als Entwurf gezeigt und ist noch nicht aktiviert. Das Konto, das die Netzwerkgebühr zahlt, ist öffentlich.",
+ "Private payments in cUSDC are in a closed beta on Aztec Network, with a cap on every payment. The amounts shown are examples. The account that pays the network fee is public.": "Private Zahlungen in cUSDC befinden sich in einer geschlossenen Beta auf Aztec Network, mit einer Obergrenze für jede Zahlung. Die gezeigten Beträge sind Beispiele. Das Konto, das die Netzwerkgebühr zahlt, ist öffentlich.",
  "Private payments are switched off on this build of Ledger Chat.": "Private Zahlungen sind in diesem Build von Ledger Chat ausgeschaltet.",
  "Private payments on Aztec": "Private Zahlungen auf Aztec",
  "Private payments on Aztec Alpha": "Private Zahlungen auf Aztec Alpha",

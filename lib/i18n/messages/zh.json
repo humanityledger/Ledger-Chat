@@ -2878,7 +2878,7 @@
  "Private payment stream": "私密支付流",
  "Private payment to {to}": "向 {to} 的私密付款",
  "Private payments": "私密付款",
- "Private payments are in a closed alpha on Aztec Network. USDC is shown as the design and is not enabled yet. The account that pays the network fee is public.": "私密付款在 Aztec Network 上处于封闭 alpha 阶段。USDC 仅作为设计展示，尚未启用。支付网络费用的账户是公开的。",
+ "Private payments in cUSDC are in a closed beta on Aztec Network, with a cap on every payment. The amounts shown are examples. The account that pays the network fee is public.": "以 cUSDC 进行的私密支付在 Aztec Network 上处于封闭测试阶段，每笔支付都有上限。显示的金额仅为示例。支付网络费用的账户是公开的。",
  "Private payments are switched off on this build of Ledger Chat.": "此版本的 Ledger Chat 已关闭私密付款功能。",
  "Private payments on ": "私密付款运行于 ",
  "Private payments on Aztec": "Aztec 上的私密付款",
