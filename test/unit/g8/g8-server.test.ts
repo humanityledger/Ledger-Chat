@@ -53,14 +53,14 @@ describe('G8 verifier (fail-closed)', () => {
   it('refuses a replayed proof, and a nonce it never issued', async () => {
     const s = state();
     const p = await proof();
-    expect(await verifyAdmissionProof(p, s)).toEqual({ ok: false, reason: 'circuit-not-pinned' });
+    // Pinned (CI wrote lib/g8/circuit-pin.json): this fake proof fails the proof check instead.
+    expect(await verifyAdmissionProof(p, s)).toEqual({ ok: false, reason: G8_CIRCUIT ? 'proof' : 'circuit-not-pinned' });
     expect(await verifyAdmissionProof(p, s)).toEqual({ ok: false, reason: 'replay' });
     expect(await verifyAdmissionProof(await proof({}, 1_800_000_000, { nonce: '1'.repeat(32) }), state())).toEqual({ ok: false, reason: 'replay' });
     expect(await verifyAdmissionProof(await proof(), state({ consumeNonce: async () => { throw new Error('store down'); } }))).toEqual({ ok: false, reason: 'replay' });
   });
-  it('rejects every proof until the compiled circuit is pinned (never fakes Level 2)', async () => {
-    expect(G8_CIRCUIT).toBeNull();
-    expect(await verifyAdmissionProof(await proof(), state())).toEqual({ ok: false, reason: 'circuit-not-pinned' });
+  it('rejects every proof until the compiled circuit is pinned, and a fake one after (never fakes Level 2)', async () => {
+    expect(await verifyAdmissionProof(await proof(), state())).toEqual({ ok: false, reason: G8_CIRCUIT ? 'proof' : 'circuit-not-pinned' });
   });
   it('server stores only fingerprints and addresses in canonical form', () => {
     expect(normFingerprint('a'.repeat(64))).toBe('a'.repeat(64));
