@@ -3,6 +3,8 @@
 **Fecha:** 17 de diciembre de 2026. **Decisión de origen:** ADR 007 (`docs/ADR/007-sin-auditoria-externa.md`), ampliada hoy por Stefan:
 no se busca ni se espera auditoría externa, sello de calidad ni valoración de terceros (tampoco de Aztec Labs) para seguir integrando.
 
+> **Sustituido como guía de trabajo** por `PROMPT_TODO_LO_QUE_FALTA_2026-12-17.md` (17-dic-2026, 14:00). Su §4 sigue vigente. Cambio de procedimiento: una entrada `internalRelease` también puede llegar como commit aparte dentro del PR del bloque; fusionarlo es la aprobación de Stefan.
+
 **Base:** `main` en `d80c119` más el PR #589. Todo lo que este documento cita se localizó con `git grep` en esa base.
 
 ---
