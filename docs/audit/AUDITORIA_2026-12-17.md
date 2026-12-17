@@ -151,3 +151,25 @@ Los scripts usados están en la conversación del 17-12-2026. Se pueden pasar a 
 
 - **Grafo de imports:** todo archivo `.ts`, `.tsx`, `.js` o `.mjs` versionado; alias `@/`; `import`, `export … from`, `import()`, `require()` y `new URL()`.
 - **Rutas:** cruce con `retiredRoutes.ts` y búsqueda de cada ruta con sus segmentos dinámicos.
+
+---
+
+## 9. Hecho el mismo día, tras la auditoría (rama `claude/cleanup-studio-dead-code`)
+
+Con permiso de Stefan («Studio lo eliminamos… borra código viejo inservible»):
+
+| Cambio | Detalle | Evidencia |
+|---|---|---|
+| **Ledger Studio eliminado** | Página, API (46 archivos con `lib/studio`) y, en la interfaz, el botón de la cabecera de chats, «Preguntar a Ledger Studio» del menú de mensaje, `/studio` y su atajo; textos públicos que lo daban por disponible. `/studio` redirige a `/chat`; `/api/studio/*` sigue en 410. | `retired-routes-2026-12-17.test.ts`; arrancado en local: `/studio` → 308 `/chat` |
+| **Datos de Studio en el navegador** | El borrado local sigue eliminando su IndexedDB y sus tokens (GitHub incluido) | `deleteLegacyStudioData` en `lib/settings/localWipe.ts` |
+| **Código muerto borrado** | 82 archivos más: landing antigua, lo retirado por decisión, restos | Grafo de imports y búsqueda por nombre en todo el código vivo |
+| **10 rutas retiradas** | Incluye `/api/user/search` (ignoraba la privacidad, sin límite) y `/api/registry/real-users` (listaba direcciones). El proxy abierto a mempool.space se borra sin retirar las rutas `/api/network/*` vivas | 410 comprobado en local |
+| **7 dependencias fuera** | Sin ninguna mención en el código; 76 paquetes menos en el lockfile | `package-lock.json` |
+| **Landing** | Ya no muestra un chat de ejemplo llamado «Studio» | `curl /` sin «Studio» |
+| **Tests de veracidad** | Apuntan ahora a la landing que está en producción | `immersive-claims.test.ts`, `honest-landing.test.ts` |
+
+**Verificación:** `vitest run` completo da 537 archivos aprobados y 0 fallidos (4.861 tests). `next build` pasa. `tsc` no da errores nuevos frente a `main`. `eslint` da 0 errores y ningún aviso nuevo. `check:copy`, `check:patterns`, `check:routes` y `check:traceability` pasan.
+
+**Sigue sin integrar, por los motivos de §3:** pruebas de atributos, solvencia, sobre post-cuántico, XMTP v8, pruebas de admisión G8 y pago de nivel 2.
+
+**Nota:** `NEXT_PUBLIC_STATUS_NOTICE` (la franja de avisos bajo la navegación de la landing) solo la leían las landings antiguas, así que la landing actual nunca la mostraba. Si se quiere un aviso de incidencia en la landing, hay que añadirlo a `SiteLanding`.
