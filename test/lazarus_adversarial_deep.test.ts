@@ -5,7 +5,6 @@ import { AZTEC_ARTIFACT_PINS } from '@/lib/aztec/artifact-pins';
 import { zeroizeBuffer, zeroizeObject } from '@/lib/security/zeroize';
 import { constantTimeCompare, constantTimeCompareBuffers } from '@/lib/security/constant-time';
 import { validateUrlForFetch } from '@/lib/security/ssrfGuard';
-import { detectCanaryBreach, scrubSensitiveData, CANARY_PRIVATE_KEY_HEX, CANARY_IDENTIFIER } from '@/lib/security/canary';
 
 /**
  * Humanity Ledger — Lazarus & APT Adversarial Fortification Suite
@@ -141,35 +140,6 @@ describe('Adversarial Deep Fortification — Anti-Lazarus / APT Resistance Batte
         const result = validateUrlForFetch(url);
         expect(result.safe).toBe(true);
       }
-    });
-  });
-
-  // ---------------------------------------------------------------------------
-  // Vector 5: Honey-Token / Canary Intrusion Traps & Log Scrubbing
-  // ---------------------------------------------------------------------------
-  describe('Vector 5: Canary Honey-Tokens & Log Leakage Defense', () => {
-    it('Detects intrusion attempts when canary private key or token is touched', () => {
-      const payloadWithCanaryKey = `GET /api/exploit?key=${CANARY_PRIVATE_KEY_HEX}`;
-      const payloadWithCanaryId = `User session tagged with ${CANARY_IDENTIFIER}`;
-      const benignPayload = 'User completed UltraHonk proof verification successfully';
-
-      expect(detectCanaryBreach(payloadWithCanaryKey).breached).toBe(true);
-      expect(detectCanaryBreach(payloadWithCanaryId).breached).toBe(true);
-      expect(detectCanaryBreach(benignPayload).breached).toBe(false);
-    });
-
-    it('Scrubs 64-char hex private keys, mnemonics, and canary identifiers from telemetry', () => {
-      const dirtyLog =
-        `ERROR: Failed to sign tx for 0x11223344556677889900aabbccddeeff11223344556677889900aabbccddeeff ` +
-        `using token Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e30.t-ID and canary ${CANARY_IDENTIFIER}`;
-
-      const scrubbed = scrubSensitiveData(dirtyLog);
-
-      expect(scrubbed).not.toContain('0x11223344556677889900aabbccddeeff11223344556677889900aabbccddeeff');
-      expect(scrubbed).not.toContain(CANARY_IDENTIFIER);
-      expect(scrubbed).toContain('[REDACTED_SECRET_KEY]');
-      expect(scrubbed).toContain('[REDACTED_CANARY]');
-      expect(scrubbed).toContain('Bearer [REDACTED_TOKEN]');
     });
   });
 

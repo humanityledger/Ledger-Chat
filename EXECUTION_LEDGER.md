@@ -12,6 +12,9 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [x] SESSION 17-Dic-Limpieza (Claude, con permiso de Stefan) | claude/cleanup-studio-dead-code
+  - Auditoría (docs/audit/AUDITORIA_2026-12-17.md); Ledger Studio eliminado; 82 archivos muertos y 10 rutas sin uso retirados (user/search y registry/real-users exponían datos); 7 dependencias fuera.
+  - Evidencia: vitest completo 537/537 archivos; next build OK; tsc sin errores nuevos; eslint sin avisos nuevos; checks copy/patterns/routes/traceability OK; arranque local con 410 y redirecciones comprobados.
 - [~] SESSION 17-Dic-PQ (Claude, a petición de Stefan: PROMPT_PAGOS_SOLVENCIA_Y_POSTCUANTICO v3, una hora) | claude/private-value-and-pq
   - A.1: el botón Pay de la cabecera era `hidden lg:flex`: en el móvil no había entrada visible al pago. A: botón en el compositor del DM (`lib/payments/pay-entry.ts`, 12 tests). Política de pago sin cambios.
   - B: protocolo `lib/attest/messages.ts` (24 tests con fuzz), sin conectar. C.0: ADR 006 + Q11-Q15 para Aztec (no enviadas). D: `lib/crypto/pq-envelope` (17 tests), sin conectar; ML-KEM inyectado para respetar el guardián de `ml-kem-768.test.ts`.

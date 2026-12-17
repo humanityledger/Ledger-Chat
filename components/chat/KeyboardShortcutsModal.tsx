@@ -36,7 +36,6 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
       { keys: ['/meet'], label: t("Schedule a call") },
       { keys: ['/gif'], label: t("Search GIFs") },
       { keys: ['/location'], label: t("Share your location") },
-      { keys: ['/studio'], label: t("Ask Ledger Studio (AI)") },
     ]},
   ];
 

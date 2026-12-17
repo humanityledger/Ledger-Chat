@@ -48,16 +48,32 @@ async function wipeVaultEntries(address: string): Promise<void> {
   vault.clearMemoryCache();
 }
 
+/** What Ledger Studio kept on this device (same names as the removed lib/studio/store.ts). */
+export async function deleteLegacyStudioData(wallet: string): Promise<void> {
+  const w = wallet.toLowerCase();
+  if (typeof indexedDB !== 'undefined') {
+    await new Promise<void>((resolve) => {
+      try {
+        const r = indexedDB.deleteDatabase(`ledger-studio-v1-${w}`);
+        r.onsuccess = r.onerror = r.onblocked = () => resolve();
+      } catch { resolve(); }
+    });
+  }
+  try {
+    const { vault } = await import('@/lib/core/SecureVault');
+    vault.removeItem(`studio_connectors_${w}`);
+    vault.removeItem(`studio_github_${w}`);
+  } catch { /* ignore */ }
+}
+
 export async function wipeLocalChatData(address: string): Promise<void> {
   try {
     const { chatDB } = await import('@/lib/chat/indexeddb');
     await chatDB.clearAll();
   } catch {}
-  // Ledger Studio's chats, projects, artifacts and connector tokens.
-  try {
-    const { deleteStudioData } = await import('@/lib/studio/store');
-    await deleteStudioData(address);
-  } catch {}
+  // Ledger Studio was removed on 17 Dec 2026, but a browser that used it may still hold its chats,
+  // projects and artifacts (IndexedDB) and connector tokens such as GitHub (vault): wiped here.
+  try { await deleteLegacyStudioData(address); } catch {}
   await wipeVaultEntries(address);
   try {
     const { wipeRecordKeyStore } = await import('@/lib/chat/record-keys');

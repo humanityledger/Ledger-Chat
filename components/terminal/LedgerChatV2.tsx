@@ -461,7 +461,7 @@ function attachVideo(el: HTMLVideoElement | null, stream: MediaStream | null) {
 }
 import { Archive, ArchiveRestore, ChevronUp, ChevronDown, MessageSquare, Plus, ArrowUp, WifiOff, Pin, Check, ScanQrCode, Camera, FileText, Sticker, ListChecks, CreditCard, Receipt, Waves, Navigation, Timer, Info, Minimize2, Mail, ShieldCheck, Reply, Forward, Pencil, Flag, MessagesSquare, Globe } from 'lucide-react';
 import { MonitorUp, SwitchCamera } from 'lucide-react';
-import { Sparkles as StudioIcon, SquarePen, Palette, BellOff, Keyboard, CalendarClock, CalendarPlus, CircleDot, CheckCheck, PinOff, QrCode, AtSign, BookOpen } from 'lucide-react';
+import { SquarePen, Palette, BellOff, Keyboard, CalendarClock, CalendarPlus, CircleDot, CheckCheck, PinOff, QrCode, AtSign, BookOpen } from 'lucide-react';
 import { MEETING_JOIN_EVENT, MEETINGS_EVENT, loadMeetings, meetingPreview, parseMeeting, rememberMeeting, upcomingMeetings, type StoredMeeting } from '@/lib/chat/meeting';
 import { SCHEDULED_EVENT, addScheduled, describeSendTime, dueScheduled, loadScheduled, markAttempt, removeScheduled, scheduleTimeError, scheduledForPeer, type ScheduledMessage } from '@/lib/chat/scheduled';
 import { shortAddress as formatAddress } from '@/lib/ui/format';
@@ -470,10 +470,6 @@ import { lookupUsername, openProfileLink } from '@/lib/chat/useUsername';
 import { holdWalletConnectAutoOpen, isIOSBrowser, peerWalletLinks, signRequestLink, watchSentSignRequest, type WalletOpenLink } from '@/lib/auth/wc-sign-request';
 import { relayDidNotTakeRequest } from '@/lib/auth/wallet-sign';
 import { detectConnectedMobileWallet } from '@/lib/wallet/mobileWallet';
-
-// Ledger Studio (AI workspace). Loaded only when opened; never sees encrypted
-// chats unless the person sends something there themselves.
-const STUDIO_PREFIX = /^(?:@studio|\/studio)(?:\s+|$)/i;
 
 
 function isMessageExpired(msgTimestamp: number, timerSetting: string | undefined) {
@@ -870,8 +866,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
   useEffect(() => {
     const handleGlobalKeys = (e: KeyboardEvent) => {
-      // Ledger Studio has its own shortcuts while it is open.
-      if (document.querySelector('[data-ledger-studio]')) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setShowSearch(prev => !prev);
@@ -1105,12 +1099,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
   // Telegram-style features
   const [showProfile, setShowProfile] = useState(false);
-  // Ledger Studio opens on its own page (/studio). The full-screen overlay it used to open in
-  // could end up under the chat's own layers and showed nothing; a page cannot.
-  const openStudio = useCallback((prompt?: string) => {
-    const q = prompt ? `?q=${encodeURIComponent(prompt.slice(0, 8000))}` : '';
-    window.location.assign(`/studio${q}`);
-  }, []);
   const [showVault, setShowVault] = useState(false);
   const [showScheduleCall, setShowScheduleCall] = useState(false);
 
@@ -8416,7 +8404,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       case 'schedule': setShowScheduleSheet(true); return;
       case 'meet': setShowMeetingSheet(true); return;
       case 'gif': setExpression('gif'); return;
-      case 'studio': openStudio(); return;
       case 'location':
         if (!navigator.geolocation) { toast.error(tr("This device cannot share its location.")); return; }
         navigator.geolocation.getCurrentPosition(
@@ -8431,14 +8418,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!inputText.trim()) return;
-    // "@studio ..." or "/studio ..." goes to Ledger Studio, never to the peer.
-    const studioCmd = STUDIO_PREFIX.exec(inputText.trim());
-    if (studioCmd) {
-      const q = inputText.trim().slice(studioCmd[0].length);
-      setInputText('');
-      openStudio(q || undefined);
-      return;
-    }
     // A "/" command opens its sheet and is never sent to the other person (lib/chat/composerCommands.ts).
     const typedCommand = parseComposerCommand(inputText, commandCtx);
     if (typedCommand) {
@@ -8841,7 +8820,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           );
         })}
         {/* Order: Chats, Calls, Status, Contacts, Payments, Communities, then Settings at the foot.
-            Ledger Studio is closed (every /api/studio route answers 410), so it has no place in the rail. */}
+            Ledger Studio was removed on 17 Dec 2026 (/api/studio answers 410 in middleware.ts). */}
         <div className="flex-1" />
         <button type="button" onClick={() => setShowFullSettings(true)} aria-label={tr("Settings")} title={tr("Settings")} className="lg-pill w-12 h-12 rounded-[14px] flex items-center justify-center text-[#5b606b] hover:text-[#15171c] transition-colors">
           <SettingsIcon />
@@ -8877,7 +8856,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             pendingRequestCount={pendingRequestCount}
             moreOpen={showSidebarMore}
             onProfile={() => setShowFullSettings(true)}
-            onStudio={() => openStudio()}
             onRequests={() => setShowContactRequests(true)}
             onToggleMore={() => setShowSidebarMore(v => !v)}
             menu={showSidebarMore && (
@@ -9849,7 +9827,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   meet: <CalendarPlus size={17} strokeWidth={1.8} />,
                   gif: <ImageIcon size={17} strokeWidth={1.8} />,
                   location: <MapPin size={17} strokeWidth={1.8} />,
-                  studio: <StudioIcon size={17} strokeWidth={1.8} />,
                 };
                 return (
                   <div className="absolute bottom-[72px] left-3 mb-2 lg-card shadow-[0_24px_48px_-12px_rgba(16,24,40,0.18)] rounded-2xl w-[280px] overflow-hidden z-50" role="menu" aria-label={tr("Commands")} data-testid="composer-commands">
@@ -10866,15 +10843,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                      })()}
                    </>
                  )}
-                 <div className="h-px bg-[var(--ld-divider)] my-1 mx-2" role="separator" />
-                 <button role="menuitem" type="button" title={tr("Opens Ledger Studio with this message in the composer. Nothing is sent until you press send there.")} onClick={() => {
-                   // Never hand an invitation's secrets or an attachment key to Ledger Studio (a server-side model).
-                   const body = carriesSecret(contextMenu.content) ? '' : contextMenu.content.replace(/^\[.*?\]/, '').replace(/^__REPLY__.*?__::/, '').replace(/^__BURN_\d+__::/, '').trim();
-                   setContextMenu(null);
-                   openStudio(body ? `> ${body.slice(0, 6000).split('\n').join('\n> ')}\n\n` : undefined);
-                 }} className={item}>
-                   <StudioIcon size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" />{" "}{tr("Ask Ledger Studio")}
-                 </button>
                  {!mine && activePeer && (
                    <>
                      <button role="menuitem" type="button" title={tr("Private payment on {networkLabel}, signed in your browser.", { networkLabel: networkLabel() })} onClick={() => { setContextMenu(null); setShowZkModal(true); }} className={item}>

@@ -16,11 +16,12 @@ describe('swipe does not run an action by itself', () => {
   });
 });
 
-describe('Ledger Studio is closed', () => {
-  it('the page does not load the studio', () => {
-    const src = read('app/studio/page.tsx');
-    expect(src).not.toMatch(/LedgerStudio/);
-    expect(src).toMatch(/Ledger Studio is closed/);
+describe('Ledger Studio is removed (17 Dec 2026)', () => {
+  it('no page, no code, and old links go to the chat', async () => {
+    const fs = await import('fs');
+    for (const p of ['app/studio', 'components/studio', 'lib/studio', 'app/api/studio']) expect(fs.existsSync(p), p).toBe(false);
+    const { retiredPageTarget } = await import('@/lib/security/retiredRoutes');
+    expect(retiredPageTarget('/studio')).toBe('/chat');
   });
 
   it('studio APIs are refused in middleware', () => {

@@ -35,7 +35,7 @@ export const SETTING_EFFECTS: Partial<Record<keyof LedgerProtocolSettings, Setti
   privacy_last_seen: { effect: 'lib/hooks/useSettingsEffect.ts', what: 'Sent with every presence heartbeat (hooks/useLedgerChatPresence.ts); the server shows last seen only to whom it allows, reciprocally.' },
   privacy_profile_photo: { effect: 'lib/privacy/visibility.ts', what: 'Who is served your photo by /api/user/profiles and /api/user/profile.' },
   privacy_bio: { effect: 'lib/privacy/visibility.ts', what: 'Who is served your info by /api/user/profile.' },
-  privacy_group_invites: { effect: 'lib/privacy/visibility.ts', what: 'Who may add you to a group (/api/user/privacy/invite, checked by CreateGroupModal).' },
+  privacy_group_invites: { effect: 'lib/privacy/visibility.ts', what: 'Who may add you to a group (/api/user/privacy/invite, checked by the server when someone adds you to a group).' },
   show_read_receipts: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'Sends read and view receipts to the people you talk to.' },
   typing_indicators: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'Sends and shows "typing…".' },
   call_data_saver: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'A video call starts in data saver: 360p at 15 fps, 0.5 Mbps (lib/calls/start-prefs.ts).' },

@@ -63,12 +63,9 @@ describe('where it is applied', () => {
     expect(read('app/api/user/settings/apply/route.ts')).toMatch(/key === 'privacy_profile_photo' \|\| key === 'privacy_bio' \|\| key === 'privacy_group_invites'[\s\S]{0,80}safeRedisDel\(`profile:pub:/);
   });
 
-  it('groups: the server answers for this caller; the group screen refuses when not allowed or unknown', () => {
+  it('groups: the server answers for this caller (the chat no longer creates groups, decision of 11 Dec 2026)', () => {
     const invite = read('app/api/user/privacy/invite/route.ts');
     expect(invite).toMatch(/const auth = await requireWallet\(req\);/);
     expect(invite).toMatch(/allowed: allows\(audience, \{ isSelf: target === me, isContact \}\)/);
-    const modal = read('components/chat/CreateGroupModal.tsx');
-    expect(modal).toMatch(/fetch\(`\/api\/user\/privacy\/invite\?address=\$\{encodeURIComponent\(addr\)\}`/);
-    expect(modal).toMatch(/Unknown means no/);
   });
 });

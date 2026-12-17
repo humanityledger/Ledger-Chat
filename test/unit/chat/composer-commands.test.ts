@@ -13,7 +13,7 @@ const dm = { paymentsEnabled: true, isDm: true };
 
 describe('composer commands', () => {
   it('only actions useful to most people; the text-formatting and price commands are gone', () => {
-    expect(COMPOSER_COMMANDS.map((c) => c.cmd)).toEqual(['/pay', '/request', '/poll', '/schedule', '/meet', '/gif', '/location', '/studio']);
+    expect(COMPOSER_COMMANDS.map((c) => c.cmd)).toEqual(['/pay', '/request', '/poll', '/schedule', '/meet', '/gif', '/location']);
     for (const gone of ['/me', '/shrug', '/code', '/table', '/urgent', '/online', '/away', '/dnd', '/price', '/ens', '/gas', '/sequencer', '/help', '/clear']) {
       expect(parseComposerCommand(gone, dm)).toBeNull();
     }
@@ -21,10 +21,10 @@ describe('composer commands', () => {
   });
   it('payments off hides /pay and /request; a group hides /request', () => {
     expect(availableCommands({ paymentsEnabled: false, isDm: true }).map((c) => c.id)).not.toContain('pay');
-    expect(availableCommands({ paymentsEnabled: true, isDm: false }).map((c) => c.id)).toEqual(['pay', 'poll', 'schedule', 'meet', 'gif', 'location', 'studio']);
+    expect(availableCommands({ paymentsEnabled: true, isDm: false }).map((c) => c.id)).toEqual(['pay', 'poll', 'schedule', 'meet', 'gif', 'location']);
   });
   it('the menu filters by prefix and closes after a space', () => {
-    expect(commandMenu('/', dm)?.length).toBe(8);
+    expect(commandMenu('/', dm)?.length).toBe(7);
     expect(commandMenu('/p', dm)?.map((c) => c.cmd)).toEqual(['/pay', '/poll']);
     expect(commandMenu('/pay 1', dm)).toBeNull();
     expect(commandMenu('/zzz', dm)).toBeNull();

@@ -56,7 +56,7 @@ describe('message menu on the board (064)', () => {
   });
 
   it('keeps every action the app had before the board', () => {
-    for (const s of ['tr("Reply in thread")', 'tr("Ask Ledger Studio")', 'tr("Send private payment")', 'tr("Send payment")', 'tr("Select")', 'tr("Report")', 'QUICK_EMOJIS.map']) {
+    for (const s of ['tr("Reply in thread")', 'tr("Send private payment")', 'tr("Send payment")', 'tr("Select")', 'tr("Report")', 'QUICK_EMOJIS.map']) {
       expect(menu).toContain(s);
     }
     // Deleting for everyone still asks first (design 076).
