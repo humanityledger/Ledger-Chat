@@ -8,7 +8,8 @@ import path from 'path';
 import { hkdf } from '@noble/hashes/hkdf';
 import { sha256 } from '@noble/hashes/sha2';
 import { utf8ToBytes, bytesToHex } from '@noble/hashes/utils';
-import { XWING_SIZES, xwingDecapsulate, xwingEncapsulate, xwingKeygen } from '@/lib/crypto/pq-envelope/xwing';
+import { XWING_SIZES, createXWing } from '@/lib/crypto/pq-envelope/xwing';
+import { encapsulateInternal, keygenInternal, mlKem768 } from '@/lib/crypto/ml-kem/ml-kem-768';
 import {
   MAX_SKIP,
   MAX_SKIP_AGE_MS,
@@ -24,6 +25,10 @@ const root = path.resolve(__dirname, '../../..');
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 const seed = (b: number) => new Uint8Array(32).fill(b);
+const xw = createXWing({ keygenInternal, encapsulateInternal, decapsulate: mlKem768.decapsulate });
+const xwingKeygen = xw.keygen;
+const xwingEncapsulate = xw.encapsulate;
+const xwingDecapsulate = xw.decapsulate;
 
 describe('guard: protects no data yet', () => {
   it('nothing outside tests imports lib/crypto/pq-envelope', () => {

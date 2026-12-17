@@ -2,6 +2,8 @@
  * lib/crypto/pq-envelope/xwing.ts: X-Wing, the hybrid KEM of ML-KEM-768 and X25519, following
  * draft-connolly-cfrg-xwing-kem-06 (the draft XMTP pins as XWING_MLKEM_768_DRAFT_6). 17 Dec 2026.
  *
+ * Use: `const xw = createXWing(mlkem)`; then xw.keygen, xw.encapsulate, xw.decapsulate.
+ *
  * STATUS: NOT checked against the draft's official test vectors yet (the sandbox that wrote it had
  * no network access to fetch them), and it is built on lib/crypto/ml-kem, which has no external
  * review. It protects no data: nothing outside its tests imports it
@@ -18,7 +20,17 @@
  */
 import { shake256, sha3_256 } from '@noble/hashes/sha3';
 import { x25519 } from '@noble/curves/ed25519';
-import { encapsulateInternal, keygenInternal, mlKem768 } from '../ml-kem/ml-kem-768';
+
+/**
+ * The ML-KEM-768 operations X-Wing needs, passed in rather than imported: lib/crypto/ml-kem may
+ * not be imported outside its tests until an external review (test/unit/crypto/ml-kem-768.test.ts),
+ * and the library for production is still a decision (prompt D.2). Tests pass lib/crypto/ml-kem.
+ */
+export interface MlKem768 {
+  keygenInternal(d: Uint8Array, z: Uint8Array): { publicKey: Uint8Array; secretKey: Uint8Array };
+  encapsulateInternal(publicKey: Uint8Array, m: Uint8Array): { cipherText: Uint8Array; sharedSecret: Uint8Array };
+  decapsulate(cipherText: Uint8Array, secretKey: Uint8Array): Uint8Array;
+}
 
 export const XWING_SIZES = {
   seed: 32,
@@ -47,60 +59,66 @@ function randomBytes(n: number): Uint8Array {
   return b;
 }
 
-function expand(seed: Uint8Array) {
-  if (!(seed instanceof Uint8Array) || seed.length !== XWING_SIZES.seed) throw new Error('X-Wing: the secret key is a 32-byte seed.');
-  const e = shake256(seed, { dkLen: 96 });
-  const { publicKey: pkM, secretKey: skM } = keygenInternal(e.subarray(0, 32), e.subarray(32, 64));
-  const skX = e.slice(64, 96);
-  const pkX = x25519.getPublicKey(skX);
-  e.fill(0);
-  return { pkM, skM, skX, pkX };
+export function createXWing(kem: MlKem768) {
+  function expand(seed: Uint8Array) {
+    if (!(seed instanceof Uint8Array) || seed.length !== XWING_SIZES.seed) throw new Error('X-Wing: the secret key is a 32-byte seed.');
+    const e = shake256(seed, { dkLen: 96 });
+    const { publicKey: pkM, secretKey: skM } = kem.keygenInternal(e.subarray(0, 32), e.subarray(32, 64));
+    const skX = e.slice(64, 96);
+    const pkX = x25519.getPublicKey(skX);
+    e.fill(0);
+    return { pkM, skM, skX, pkX };
+  }
+
+  function combiner(ssM: Uint8Array, ssX: Uint8Array, ctX: Uint8Array, pkX: Uint8Array): Uint8Array {
+    return sha3_256(concat(ssM, ssX, ctX, pkX, LABEL));
+  }
+
+  /** A key pair. The secret key is the 32-byte seed; keep it in the device vault, never in plain storage. */
+  function keygen(seed?: Uint8Array): { publicKey: Uint8Array; secretKey: Uint8Array } {
+    const sk = seed ? Uint8Array.from(seed) : randomBytes(XWING_SIZES.seed);
+    const { pkM, skM, skX, pkX } = expand(sk);
+    skM.fill(0);
+    skX.fill(0);
+    return { publicKey: concat(pkM, pkX), secretKey: sk };
+  }
+
+  /** A ciphertext and a 32-byte shared secret for `publicKey`. `eseed` only for tests. */
+  function encapsulate(publicKey: Uint8Array, eseed?: Uint8Array): { cipherText: Uint8Array; sharedSecret: Uint8Array } {
+    if (!(publicKey instanceof Uint8Array) || publicKey.length !== XWING_SIZES.publicKey) throw new Error('X-Wing: invalid public key length.');
+    const es = eseed ?? randomBytes(64);
+    if (es.length !== 64) throw new Error('X-Wing: eseed must be 64 bytes.');
+    const pkM = publicKey.subarray(0, PK_M);
+    const pkX = publicKey.subarray(PK_M);
+    const { cipherText: ctM, sharedSecret: ssM } = kem.encapsulateInternal(pkM, es.subarray(0, 32));
+    const ekX = es.slice(32, 64);
+    const ctX = x25519.getPublicKey(ekX);
+    const ssX = x25519.getSharedSecret(ekX, pkX);
+    const sharedSecret = combiner(ssM, ssX, ctX, pkX);
+    ekX.fill(0);
+    ssM.fill(0);
+    ssX.fill(0);
+    if (!eseed) es.fill(0);
+    return { cipherText: concat(ctM, ctX), sharedSecret };
+  }
+
+  /** The shared secret. An altered ML-KEM part yields an unrelated key (implicit rejection), never an error. */
+  function decapsulate(cipherText: Uint8Array, secretKey: Uint8Array): Uint8Array {
+    if (!(cipherText instanceof Uint8Array) || cipherText.length !== XWING_SIZES.cipherText) throw new Error('X-Wing: invalid ciphertext length.');
+    const { skM, skX, pkX } = expand(secretKey);
+    const ctM = cipherText.subarray(0, CT_M);
+    const ctX = cipherText.subarray(CT_M);
+    const ssM = kem.decapsulate(ctM, skM);
+    const ssX = x25519.getSharedSecret(skX, ctX);
+    const out = combiner(ssM, ssX, ctX, pkX);
+    skM.fill(0);
+    skX.fill(0);
+    ssM.fill(0);
+    ssX.fill(0);
+    return out;
+  }
+
+  return { keygen, encapsulate, decapsulate };
 }
 
-function combiner(ssM: Uint8Array, ssX: Uint8Array, ctX: Uint8Array, pkX: Uint8Array): Uint8Array {
-  return sha3_256(concat(ssM, ssX, ctX, pkX, LABEL));
-}
-
-/** A key pair. The secret key is the 32-byte seed; keep it in the device vault, never in plain storage. */
-export function xwingKeygen(seed?: Uint8Array): { publicKey: Uint8Array; secretKey: Uint8Array } {
-  const sk = seed ? Uint8Array.from(seed) : randomBytes(XWING_SIZES.seed);
-  const { pkM, skM, skX, pkX } = expand(sk);
-  skM.fill(0);
-  skX.fill(0);
-  return { publicKey: concat(pkM, pkX), secretKey: sk };
-}
-
-/** A ciphertext and a 32-byte shared secret for `publicKey`. `eseed` only for tests. */
-export function xwingEncapsulate(publicKey: Uint8Array, eseed?: Uint8Array): { cipherText: Uint8Array; sharedSecret: Uint8Array } {
-  if (!(publicKey instanceof Uint8Array) || publicKey.length !== XWING_SIZES.publicKey) throw new Error('X-Wing: invalid public key length.');
-  const es = eseed ?? randomBytes(64);
-  if (es.length !== 64) throw new Error('X-Wing: eseed must be 64 bytes.');
-  const pkM = publicKey.subarray(0, PK_M);
-  const pkX = publicKey.subarray(PK_M);
-  const { cipherText: ctM, sharedSecret: ssM } = encapsulateInternal(pkM, es.subarray(0, 32));
-  const ekX = es.slice(32, 64);
-  const ctX = x25519.getPublicKey(ekX);
-  const ssX = x25519.getSharedSecret(ekX, pkX);
-  const sharedSecret = combiner(ssM, ssX, ctX, pkX);
-  ekX.fill(0);
-  ssM.fill(0);
-  ssX.fill(0);
-  if (!eseed) es.fill(0);
-  return { cipherText: concat(ctM, ctX), sharedSecret };
-}
-
-/** The shared secret. An altered ML-KEM part yields an unrelated key (implicit rejection), never an error. */
-export function xwingDecapsulate(cipherText: Uint8Array, secretKey: Uint8Array): Uint8Array {
-  if (!(cipherText instanceof Uint8Array) || cipherText.length !== XWING_SIZES.cipherText) throw new Error('X-Wing: invalid ciphertext length.');
-  const { skM, skX, pkX } = expand(secretKey);
-  const ctM = cipherText.subarray(0, CT_M);
-  const ctX = cipherText.subarray(CT_M);
-  const ssM = mlKem768.decapsulate(ctM, skM);
-  const ssX = x25519.getSharedSecret(skX, ctX);
-  const out = combiner(ssM, ssX, ctX, pkX);
-  skM.fill(0);
-  skX.fill(0);
-  ssM.fill(0);
-  ssX.fill(0);
-  return out;
-}
+export type XWing = ReturnType<typeof createXWing>;
