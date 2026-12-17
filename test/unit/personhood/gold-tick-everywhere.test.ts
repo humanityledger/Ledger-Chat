@@ -20,7 +20,6 @@ describe('gold tick everywhere', () => {
       'components/chat/MessageBubble.tsx': /<GoldTickFor address=\{senderAddress\}/,
       'components/chat/LedgerChatUserSearch.tsx': /<GoldTickFor address=\{user\.address\}/,
       'components/chat/ContactRequestsPanel.tsx': /<GoldTickFor address=\{req\.user\.address\}/,
-      'components/chat/CreateGroupModal.tsx': /<GoldTickFor address=\{addr\}/,
       'components/communities/CommunityReader.tsx': /<GoldTickFor address=\{p\.authorAddress\}/,
       'components/communities/MemberSheet.tsx': /<GoldTickFor address=\{m\.a\}/,
       'components/communities/CommunityManage.tsx': /<GoldTickFor address=\{a\} size=\{17\} \/>/,

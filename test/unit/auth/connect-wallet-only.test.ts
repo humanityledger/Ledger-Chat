@@ -13,7 +13,7 @@ const exists = (p: string) => fs.existsSync(path.join(root, p));
 
 describe('sign-in without email', () => {
   it('offers no email sign-in anywhere', () => {
-    for (const f of ['components/connect/ConnectView.tsx', 'components/landing/ConnectPage.tsx', 'components/landing/MobileLanding.tsx']) {
+    for (const f of ['components/connect/ConnectView.tsx', 'components/landing/ConnectPage.tsx']) {
       const src = read(f);
       expect(src).not.toMatch(/EmailLoginModal|onEmail|Continue with email|Sign in with Email/);
     }

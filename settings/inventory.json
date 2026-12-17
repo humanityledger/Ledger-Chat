@@ -1,28 +1,13 @@
 {
-  "generated": "2026-12-06",
-  "total": 41,
+  "generated": "2026-12-17",
+  "total": 45,
   "counts": {
-    "works": 41
+    "works": 45
   },
   "surfaces": [
     {
       "file": "components/chat/LedgerSettingsFull.tsx",
       "name": "Settings (chat)",
-      "reachable": true
-    },
-    {
-      "file": "components/zk/ZkSettingsPanel.tsx",
-      "name": "Private wallet settings",
-      "reachable": false
-    },
-    {
-      "file": "components/studio/StudioSettings.tsx",
-      "name": "Studio settings",
-      "reachable": true
-    },
-    {
-      "file": "components/studio/code/CodeSettings.tsx",
-      "name": "Studio code settings",
       "reachable": true
     }
   ],
@@ -38,7 +23,8 @@
         }
       ],
       "effects": [
-        "components/terminal/LedgerChatV2.tsx"
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/privacy/defaults.ts"
       ],
       "registry": {
         "kind": "effect",
@@ -94,7 +80,8 @@
         }
       ],
       "effects": [
-        "components/terminal/LedgerChatV2.tsx"
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/privacy/defaults.ts"
       ],
       "registry": {
         "kind": "effect",
@@ -240,6 +227,63 @@
       }
     },
     {
+      "key": "call_data_saver",
+      "default": "false",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        }
+      ],
+      "effects": [
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/calls/start-prefs.ts"
+      ],
+      "registry": {
+        "kind": "effect",
+        "value": "components/terminal/LedgerChatV2.tsx"
+      }
+    },
+    {
+      "key": "call_camera_off",
+      "default": "false",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        }
+      ],
+      "effects": [
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/calls/start-prefs.ts"
+      ],
+      "registry": {
+        "kind": "effect",
+        "value": "components/terminal/LedgerChatV2.tsx"
+      }
+    },
+    {
+      "key": "call_noise_suppression",
+      "default": "true",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        }
+      ],
+      "effects": [
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/calls/start-prefs.ts"
+      ],
+      "registry": {
+        "kind": "effect",
+        "value": "components/terminal/LedgerChatV2.tsx"
+      }
+    },
+    {
       "key": "show_read_receipts",
       "default": "true",
       "status": "works",
@@ -271,7 +315,8 @@
         }
       ],
       "effects": [
-        "components/terminal/LedgerChatV2.tsx"
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/chat/presence.ts"
       ],
       "registry": {
         "kind": "effect",
@@ -307,6 +352,25 @@
         }
       ],
       "effects": [
+        "components/terminal/LedgerChatV2.tsx"
+      ],
+      "registry": {
+        "kind": "effect",
+        "value": "components/terminal/LedgerChatV2.tsx"
+      }
+    },
+    {
+      "key": "scam_shield",
+      "default": "true",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        }
+      ],
+      "effects": [
+        "components/chat/safety/ScamShieldBanner.tsx",
         "components/terminal/LedgerChatV2.tsx"
       ],
       "registry": {
@@ -392,14 +456,22 @@
       "key": "ui_density",
       "default": "'compact'",
       "status": "works",
-      "surfaces": [],
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        }
+      ],
       "effects": [
         "app/ledger-chat-settings.css",
+        "components/chat/ThemePickerSheet.tsx",
+        "components/terminal/LedgerChatV2.tsx",
+        "lib/chat/density.ts",
         "lib/hooks/useSettingsEffect.ts"
       ],
       "registry": {
         "kind": "effect",
-        "value": "lib/hooks/useSettingsEffect.ts"
+        "value": "lib/wallet/SettingsEnginePXE.ts"
       }
     },
     {
@@ -551,10 +623,6 @@
         {
           "file": "components/chat/LedgerSettingsFull.tsx",
           "reachable": true
-        },
-        {
-          "file": "components/studio/StudioSettings.tsx",
-          "reachable": true
         }
       ],
       "effects": [
@@ -566,31 +634,34 @@
         "app/api/wallet/pass/google/route.ts",
         "app/hl-immersive.css",
         "app/layout.tsx",
+        "components/activities/callPip.ts",
         "components/beta/BetaGateView.module.css",
         "components/beta/BetaGateView.tsx",
-        "components/chat/CreateGroupModal.tsx",
-        "components/chat/OpenElsewhere.tsx",
+        "components/chat/ExpressionPicker.tsx",
+        "components/chat/LedgerCallsTab.tsx",
+        "components/chat/LedgerChatOnboarding.tsx",
+        "components/chat/ScheduleMessageSheet.tsx",
         "components/chat/article/ArticleEditor.tsx",
+        "components/chat/article/ArticleView.tsx",
         "components/chat/paymentCardUi.tsx",
         "components/chat/sheets/HumanSheet.module.css",
+        "components/communities/CommunityReader.tsx",
         "components/connect/ConnectView.module.css",
         "components/dashboard/dashboard.module.css",
         "components/docs/v2/Docs.module.css",
         "components/docs/v2/DocsLayout.tsx",
         "components/docs/v2/SearchDialog.tsx",
         "components/docs/v2/route.tsx",
-        "components/g8/HumanVerificationCenter.tsx",
         "components/i18n/LanguagePicker.tsx",
         "components/landing/site/Architecture.tsx",
         "components/landing/site/SiteLanding.tsx",
         "components/settings/Medallion.tsx",
-        "components/studio/ArtifactPanel.tsx",
-        "components/studio/LedgerStudio.tsx",
-        "components/studio/StudioMarkdown.tsx",
-        "components/studio/useStudio.ts",
         "components/zk/wallet/WalletUI.tsx",
         "lib/academic-integrity-engine.ts",
+        "lib/aztec/oxide/texts.ts",
         "lib/aztec/sequencer/types.ts",
+        "lib/beta/access-summary.ts",
+        "lib/chat/presence.ts",
         "lib/docs/i18n-server.ts",
         "lib/docs/i18n.ts",
         "lib/docs/pages/changelog.ts",
@@ -604,6 +675,7 @@
         "lib/i18n/client.tsx",
         "lib/i18n/deep.ts",
         "lib/i18n/dictionaries.ts",
+        "lib/i18n/languageHint.ts",
         "lib/i18n/locales.ts",
         "lib/i18n/runtime.ts",
         "lib/i18n/server.ts",
@@ -614,13 +686,7 @@
         "lib/settings-validation.ts",
         "lib/store/ui-store.ts",
         "lib/store/useSettingsStore.ts",
-        "lib/studio/artifacts.ts",
-        "lib/studio/groq.ts",
-        "lib/studio/i18n.ts",
-        "lib/studio/prompt.ts",
-        "lib/studio/protocol.ts",
-        "lib/translations.ts",
-        "hooks/useSystemTranslation.ts"
+        "lib/translations.ts"
       ],
       "registry": {
         "kind": "effect",
@@ -685,10 +751,6 @@
         {
           "file": "components/chat/LedgerSettingsFull.tsx",
           "reachable": true
-        },
-        {
-          "file": "components/zk/ZkSettingsPanel.tsx",
-          "reachable": false
         }
       ],
       "effects": [
@@ -716,10 +778,8 @@
         "app/api/user/profile/route.ts",
         "app/api/user/profiles/route.ts",
         "app/api/user/register/route.ts",
-        "app/api/user/search/route.ts",
         "components/chat/ChatDetailsPanel.tsx",
         "components/chat/ContactInfoPanel.tsx",
-        "components/chat/LedgerChatCallHistory.tsx",
         "components/chat/LedgerChatOnboarding.tsx",
         "components/chat/LedgerChatProfile.tsx",
         "components/chat/LedgerChatUserSearch.tsx",
@@ -727,21 +787,23 @@
         "components/chat/StickerPicker.tsx",
         "components/chat/SwipeableConversationRow.tsx",
         "components/chat/VirtualizedMessageList.tsx",
-        "components/onboarding/OnboardingFlow.tsx",
+        "components/chat/conversation/ConversationHeader.tsx",
+        "components/chat/e2e/ChatListHarness.tsx",
+        "components/chat/e2e/GroupHarness.tsx",
+        "components/chat/settings/MutedChatsSheet.tsx",
         "components/personhood/IdentityCard.tsx",
         "components/terminal/LedgerChatV2.tsx",
         "components/zk/ZkWalletPanel.tsx",
         "components/zk/wallet/WalletSheets.tsx",
+        "lib/account/deletion.ts",
         "lib/aztec/wallet/passkey.ts",
         "lib/chat/peerProfiles.ts",
         "lib/chat/profileSync.ts",
         "lib/communities/member-names.ts",
         "lib/g8/passkeyAccount.ts",
-        "lib/leaderboard-service.ts",
         "lib/personhood/identity-local.ts",
         "lib/personhood/store.ts",
-        "lib/store/useSettingsStore.ts",
-        "lib/zk/zkIdentity.ts"
+        "lib/store/useSettingsStore.ts"
       ],
       "registry": {
         "kind": "effect",
@@ -776,18 +838,23 @@
         "components/chat/ContactRequestsPanel.tsx",
         "components/chat/LedgerChatOnboarding.tsx",
         "components/chat/LedgerChatUserSearch.tsx",
+        "components/chat/list/ChatListChrome.tsx",
+        "components/chat/list/ChatListHeader.tsx",
+        "components/chat/list/ContactsList.tsx",
         "components/chat/profile/HumanIdCard.tsx",
         "components/chat/profile/ProfileShare.tsx",
         "components/communities/MemberSheet.tsx",
         "components/landing/site/Phones.tsx",
-        "components/onboarding/OnboardingFlow.tsx",
         "components/terminal/LedgerChatV2.tsx",
+        "lib/access/ethereum-wallet.ts",
+        "lib/account/deletion.ts",
         "lib/activities/values.ts",
         "lib/auth/wallet-links.ts",
         "lib/auth/wc-sign-request.ts",
         "lib/aztec/node-relay.ts",
         "lib/aztec/wallet/node-choice.ts",
         "lib/calls/ice.ts",
+        "lib/chat/contact-requests.ts",
         "lib/chat/useUsername.ts",
         "lib/chat/usernameRouteGuard.ts",
         "lib/chat/usernames.ts",
@@ -796,6 +863,7 @@
         "lib/docs/pages/security.ts",
         "lib/landing/chapters.ts",
         "lib/landing/content.ts",
+        "lib/privacy/server-sees.ts",
         "lib/relay/client.ts",
         "lib/relay/relays.ts",
         "lib/security/publicFetch.ts",
@@ -833,7 +901,6 @@
         "app/api/user/privacy/route.ts",
         "app/api/user/profile/route.ts",
         "app/api/user/register/route.ts",
-        "app/api/user/search/route.ts",
         "components/chat/ContactInfoPanel.tsx",
         "components/chat/LedgerChatOnboarding.tsx",
         "components/terminal/LedgerChatV2.tsx",
@@ -842,8 +909,7 @@
         "lib/hooks/useSettingsEffect.ts",
         "lib/privacy/visibility-server.ts",
         "lib/privacy/visibility.ts",
-        "lib/store/useSettingsStore.ts",
-        "lib/zk/zkIdentity.ts"
+        "lib/store/useSettingsStore.ts"
       ],
       "registry": {
         "kind": "effect",

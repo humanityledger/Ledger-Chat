@@ -10,7 +10,7 @@ describe('one avatar everywhere', () => {
   it('every person avatar goes through UserAvatar (photo, else the 10 × 10 mosaic)', () => {
     for (const f of [
       'components/chat/ui/kit.tsx', 'components/terminal/LedgerChatV2.tsx', 'components/chat/LedgerChatStatusBar.tsx',
-      'components/chat/LedgerChatCallHistory.tsx', 'components/chat/LedgerChatProfile.tsx', 'components/chat/ContactInfoPanel.tsx',
+      'components/chat/LedgerChatProfile.tsx', 'components/chat/ContactInfoPanel.tsx',
       'components/chat/LedgerSettingsFull.tsx', 'components/chat/call/CallScreens.tsx', 'components/communities/CommunityReader.tsx',
       'components/zk/wallet/WalletUI.tsx', 'components/chat/LedgerChatUserSearch.tsx', 'components/chat/ContactRequestsPanel.tsx',
     ]) expect(read(f)).toMatch(/<UserAvatar /);

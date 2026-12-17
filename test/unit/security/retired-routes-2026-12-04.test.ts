@@ -18,7 +18,7 @@ describe('retired 4 Dec 2026', () => {
     }
   });
   it('the routes the chat and outside callers use stay open', () => {
-    for (const p of ['/api/chat/queue', '/api/chat/communities', '/api/aztec/value-mode', '/api/aztec/passkeys', '/api/network/ledger/watch', '/api/ledger/alerts/check', '/api/scanner/status', '/api/wallet/history', '/api/zk/balance', '/api/zk/sequencer']) {
+    for (const p of ['/api/chat/queue', '/api/chat/communities', '/api/aztec/value-mode', '/api/aztec/passkeys', '/api/network/ledger/watch', '/api/ledger/alerts/check', '/api/zk/balance', '/api/zk/sequencer']) {
       expect(isRetiredApiRoute(p), p).toBe(false);
     }
   });

@@ -96,7 +96,7 @@ describe('retired list', () => {
   });
 
   it('keeps the scheduled and health routes served', () => {
-    for (const p of ['/api/network/getblock-health', '/api/ledger/alerts/check', '/api/scanner/status', '/api/network/ledger/watch', '/api/aztec/value-mode']) {
+    for (const p of ['/api/network/getblock-health', '/api/ledger/alerts/check', '/api/network/ledger/watch', '/api/aztec/value-mode']) {
       expect(isRetiredApiRoute(p)).toBe(false);
     }
   });

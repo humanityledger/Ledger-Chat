@@ -4,6 +4,7 @@
  * saying the same thing.
  */
 import fs from 'node:fs';
+import { existsSync } from 'fs';
 import { describe, expect, it } from 'vitest';
 import { checkAlphaConfig } from '../../../scripts/aztec/check-alpha-config.mjs';
 import {
@@ -78,7 +79,8 @@ describe('payment assets (PA-1)', () => {
     expect(read('lib/landing/content.ts')).toMatch(/HLC is a test token with no monetary value, used only to test private payments/);
     expect(read('lib/landing/content.ts')).toMatch(/planned in cUSDC/);
     expect(read('docs/TOKENOMICS.md')).toMatch(/Withdrawn on 19 November 2026/);
-    expect(read('lib/protocol/tokenomics.ts')).toMatch(/MODEL_STATUS = 'withdrawn'/);
+    // lib/protocol/tokenomics.ts (withdrawn on 19 Nov 2026) was deleted on 17 Dec 2026.
+    expect(existsSync('lib/protocol/tokenomics.ts')).toBe(false);
     expect(ASSETS_SENTENCE).toMatch(/^HLC is a test token with no monetary value/);
   });
 

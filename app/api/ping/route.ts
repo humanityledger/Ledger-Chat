@@ -8,7 +8,7 @@ export const runtime = 'nodejs';
 /**
  * GET /api/ping
  *
- * Empty on purpose. The client times the round trip itself (lib/chat/liveRtt.ts).
+ * Empty on purpose. Clients that time a round trip do it themselves (components/system/DeviceChecks.tsx).
  * No database, no session, no JSON. A body of two bytes so every browser,
  * including iOS Safari, records a finished Resource Timing entry.
  * The query string is read so Next.js cannot prerender or cache this handler.

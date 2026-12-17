@@ -133,9 +133,4 @@ describe('Scale 3M Phase 4: SSE multiplexing, single-flight catchup, non-blockin
     vi.doUnmock('@/lib/prisma');
   });
 
-  it('uses >= 10s interval for liveRtt probe baseline to curb fleet /api/ping traffic', async () => {
-    const { PROBE_INTERVAL_MS, MAX_PROBE_BACKOFF_MS } = await import('@/lib/chat/liveRtt');
-    expect(PROBE_INTERVAL_MS).toBeGreaterThanOrEqual(10_000);
-    expect(MAX_PROBE_BACKOFF_MS).toBeGreaterThanOrEqual(PROBE_INTERVAL_MS);
-  });
 });

@@ -13,7 +13,6 @@ import {
   validSchedule,
   type FeeSchedule,
 } from '@/lib/protocol/fees';
-import { agreementFee } from '@/lib/protocol/tokenomics';
 
 // Section 1 fixture. Not the authorized baseline.
 const S: FeeSchedule = { feeBps: 30n, minFee: 500n, maxFeeShareBps: 500n };
@@ -54,16 +53,6 @@ describe('ceilBps', () => {
 });
 
 describe('protocolFee', () => {
-  it('matches the formula of docs/TOKENOMICS.md and the existing agreementFee', () => {
-    for (const a of amounts(500)) {
-      const q = protocolFee(a, NO_MIN);
-      expect(q.ok).toBe(true);
-      if (q.ok) {
-        expect(q.fee).toBe(agreementFee(a, NO_MIN.feeBps, NO_MIN.minFee));
-        expect(q.fee + q.net).toBe(a);
-      }
-    }
-  });
   it('splitting a payment never pays less in total', () => {
     for (const a of amounts(500)) {
       if (a < 2n) continue;

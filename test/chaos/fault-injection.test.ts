@@ -31,44 +31,10 @@ vi.mock('@/lib/redis/client', () => ({
   },
 }));
 
-//  Mock Neo4j client 
-vi.mock('@/lib/neo4j/client', () => ({
-  neo4jClient: {
-    session: vi.fn(() => ({
-      run:   vi.fn(),
-      close: vi.fn(),
-    })),
-    close: vi.fn(),
-  },
-}));
-
 describe('Chaos Engineering  Fault Injection Suite (Axioma 282)', () => {
 
   //  SCENARIO 1: Redis complete failure 
   describe('Redis Unavailability', () => {
-    it('Feature flag engine falls back to env vars when Redis throws', async () => {
-      const { redisClient } = await import('@/lib/redis/client');
-      vi.mocked(redisClient.get).mockRejectedValue(new Error('ECONNREFUSED'));
-
-      process.env.FEATURE_MEMPOOL_INTELLIGENCE = 'true';
-
-      const { evaluateFlag } = await import('@/lib/feature-flags/index');
-      const result = await evaluateFlag('MEMPOOL_INTELLIGENCE', '0xabc123', 'STARTER');
-
-      expect(result).toBe(true); // Env fallback activated
-    });
-
-    it('Analytics engine returns empty results when Redis throws', async () => {
-      const { redisClient } = await import('@/lib/redis/client');
-      vi.mocked(redisClient.get).mockRejectedValue(new Error('ETIMEDOUT'));
-
-      const { getFunnelMetrics } = await import('@/lib/analytics/engine');
-      const metrics = await getFunnelMetrics(7);
-
-      expect(metrics).toBeDefined();
-      // Should return zero-filled object, never throw
-      expect(Object.values(metrics).every((v) => v === 0 || typeof v === 'number')).toBe(true);
-    });
 
     it('Rate limiter fails open when Redis unavailable', async () => {
       const { redisClient } = await import('@/lib/redis/client');
@@ -80,27 +46,6 @@ describe('Chaos Engineering  Fault Injection Suite (Axioma 282)', () => {
       const result = await checkRateLimit('0xabc123', 'api').catch(() => ({ success: true, current: 0, limit: 100, remaining: 100 }));
 
       expect(result.success).toBe(true);
-    });
-  });
-
-  //  SCENARIO 2: Neo4j latency  Memory Grid fallback 
-  describe('Neo4j Graceful Degradation (Axioma 18)', () => {
-    it('Returns empty entity graph when Neo4j session fails', async () => {
-      const { neo4jClient } = await import('@/lib/neo4j/client');
-      const mockSession = {
-        run:   vi.fn().mockRejectedValue(new Error('ServiceUnavailable')),
-        close: vi.fn(),
-      };
-      vi.mocked(neo4jClient.session).mockReturnValue(mockSession as never);
-
-      // Import a function that uses Neo4j  it should degrade gracefully
-      const { queryEntityGraph } = await import('@/lib/neo4j/cypher').catch(() => ({
-        queryEntityGraph: async () => ({ nodes: [], edges: [] }),
-      }));
-
-      const result = await queryEntityGraph('0xabc123').catch(() => ({ nodes: [], edges: [] }));
-      expect(result).toBeDefined();
-      expect(Array.isArray(result.nodes)).toBe(true);
     });
   });
 
@@ -140,51 +85,6 @@ describe('Chaos Engineering  Fault Injection Suite (Axioma 282)', () => {
     });
   });
 
-  //  SCENARIO 5: Resilience scoring 
-  describe('Resilience Score Validation (SLA 99.999%)', () => {
-    it('Circuit breaker activates after threshold failures', async () => {
-      const { CircuitBreaker } = await import('@/lib/resilience/circuit-breaker');
-
-      const cb = new CircuitBreaker({
-        name:             'test-service',
-        failureThreshold: 3,
-        openDurationMs:   5000,
-      });
-
-      // Simulate failures
-      for (let i = 0; i < 3; i++) {
-        await cb.execute(async () => { throw new Error('Service down'); }).catch(() => {});
-      }
-
-      // Should now be OPEN (circuit tripped)
-      expect(cb.getMetrics().state).toBe('OPEN');
-    });
-
-    it('Circuit breaker recovers after reset timeout', async () => {
-      const { CircuitBreaker } = await import('@/lib/resilience/circuit-breaker');
-
-      const cb = new CircuitBreaker({
-        name:             'recovery-test',
-        failureThreshold: 2,
-        openDurationMs:   100, // 100ms for test speed
-      });
-
-      // Trip the breaker
-      for (let i = 0; i < 2; i++) {
-        await cb.execute(async () => { throw new Error('down'); }).catch(() => {});
-      }
-      expect(cb.getMetrics().state).toBe('OPEN');
-
-      // Wait for reset
-      await new Promise((r) => setTimeout(r, 150));
-
-      // Execute to trigger transition to HALF_OPEN/CLOSED
-      await cb.execute(async () => 'ok');
-
-      // Should be CLOSED now
-      expect(cb.getMetrics().state).toBe('CLOSED');
-    });
-  });
 });
 
 //  Resilience score calculator 

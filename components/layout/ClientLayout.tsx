@@ -28,7 +28,7 @@ const LinkedGate = dynamic(
 );
 
 // 
-// NOTE: WalletConnectProvider is mounted globally in app/layout.tsx (ssr:false)
+// NOTE: no global WalletConnect wallet SDK (app/layout.tsx explains why; removed 17 Dec 2026)
 // Do NOT declare or render it here to prevent double-initialization.
 // 
 // 

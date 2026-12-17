@@ -261,6 +261,11 @@ export const whitepaper: DocPage = {
     {
       t: "hint",
       tone: "info",
+      text: "Revised 17 December 2026: the Ledger Studio section was removed, so each section after it moved up by one.",
+    },
+    {
+      t: "hint",
+      tone: "info",
       text: "Revised 29 November 2026: accounts opened with a passkey (2), one person, one account with ZKPassport (2.2), adding a device (2.3), message requests (3.3), communities (4), threat model, scaling and open problems (10 to 12). Revised 25 November 2026: email sign in removed (2), encrypted attachments (3.2), communities on MLS (4), call signalling on our own relay (5), cUSDC and private fee payment (7, 7.1), threat model and open problems (10, 12). Revised 11 November 2026: linked devices (2.1), private payments on Aztec Alpha with their fees (7), and Ledger Studio on open models (8). The 21 October revision had replaced earlier versions that described components the product does not use, such as Waku routing and a Double Ratchet over X3DH.",
     },
     { t: "h2", text: "Abstract", id: "abstract" },

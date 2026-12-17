@@ -106,6 +106,5 @@ describe('Bounded app caches and no DOM-watching loops', () => {
   it('the anti-tamper rAF loop and global providers are gone from the layout', () => {
     const layout = read('app/layout.tsx');
     expect(layout).not.toMatch(/AntiTamperCore|AztecProvider/);
-    expect(read('components/security/AntiTamperCore.tsx')).not.toMatch(/requestAnimationFrame|MutationObserver/);
   });
 });
