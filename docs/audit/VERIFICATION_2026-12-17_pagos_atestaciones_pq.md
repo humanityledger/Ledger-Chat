@@ -43,3 +43,38 @@ Causa: en un teléfono no había ninguna entrada visible en la conversación. La
 - El prompt v3 pedía aceptar coma decimal según el idioma. El código lo rechaza a propósito (IR-03, revisión del 18-11-2026) y se mantiene así: manda el código.
 - Partes no empezadas: B en la interfaz (tarjetas, ZKPassport, registro en `agreement-message.ts` con un límite de tamaño adecuado), C.1 y siguientes (esperan a Stefan y a Aztec), D.1 (inventario en `/docs/post-quantum`, que necesita traducciones), D.4 y D.5, E.
 - `CLAUDE.md` §5 todavía dice «migración completa a finales de 2030»; Aztec anunció el 3-12-2026 el objetivo de finales de 2027. Propuesta de cambio para Stefan, no aplicada.
+
+## Segunda verificación (17-12-2026, 09:10–09:45)
+
+### Fallo visual encontrado y corregido
+Se midió el compositor real en Chrome (`/usr/bin/google-chrome`), con el CSS de la app compilado por Tailwind y el marcado de `LedgerChatV2`. El botón tal como se subió dejaba al campo 42 px a 320 px y 62 px a 340 px, menos de los 64 px que ocupa «Mensaje»: el texto se partía en dos líneas («Mens / aje»). En ruso, «Сообщение» (91 px) no cabía entre 360 y 374 px. El botón aparece ahora de 375 a 1023 px (`hidden min-[375px]:flex lg:hidden`); por debajo, el pago sigue en «+», y desde 1024 px está en la cabecera. Medido de nuevo: cabe en los cinco idiomas en todos los anchos de 320 a 1440 px y la fila no desborda. Capturas: `docs/evidence/2026-12-17-compositor/compositor-anchos.png`. Los iconos de la réplica son círculos genéricos; la fuente de la sandbox no es SF ni Inter (los anchos reales serán parecidos o menores).
+
+### Seguridad: endurecimientos
+- `matchResponse` exige que el remitente autenticado por XMTP de la respuesta sea el otro participante. Antes bastaba con el campo `prover`, que escribe el propio remitente.
+- X-Wing rechaza un X25519 de orden bajo y una clave ML-KEM fuera de rango (comprobación de módulo de FIPS 203). Hay tests para ambos.
+- Sobre PQ: nueva regla de conexión documentada (la cadena la elige el remitente autenticado por MLS, nunca el campo `from`) y test de concurrencia al recibir.
+
+### Pruebas de mutación
+Se desactivó, una a una, cada comprobación de seguridad del código nuevo (30 mutantes en `lib/attest`, `lib/crypto/pq-envelope`, `lib/payments/pay-entry.ts` y la clase del botón).
+- 27 mutantes los mataron los tests desde el principio.
+- Los otros 3 se analizaron. El filtro de `__proto__` de `lib/attest` ahora se prueba directamente (`safeParse`) y queda muerto. La cola de recepción del sobre ahora la mata el test de concurrencia.
+- Quedan 2 equivalentes, con su motivo:
+  - la cola de **envío**: el índice se asigna antes de cualquier `await`, así que sin la cola el resultado es el mismo;
+  - el filtro de `__proto__` del sobre: la lista cerrada de claves ya rechaza esos mensajes.
+
+### Compilación y extremo a extremo
+- `next build --no-lint` con `NEXT_PUBLIC_E2E_HARNESS=1`, stub local de Prisma y fuentes simuladas: **pasa**. El chunk compilado contiene `data-testid="composer-pay"` con `hidden min-[375px]:flex lg:hidden`, y el CSS compilado contiene la regla `min-[375px]:flex`.
+- `scripts/ui/payments-e2e.mjs` en local no llega a ejecutarse: esa compilación no tenía la configuración de testnet que exige el script, y el botón «Send request» queda desactivado. En la CI de GitHub, con esa configuración, el check **«payments» (dos navegadores: pedir, pagar, tarjetas, aviso) pasa en `f97bd75`**.
+
+### CI de GitHub: base `0a41df1` frente a rama `f97bd75`
+- Fallan las mismas 11 comprobaciones en las dos; ninguna es nueva.
+- En «Unit Tests (Vitest)», la base da 6 archivos fallidos y 548 aprobados; la rama, los mismos 6 archivos y 551 aprobados (los 3 nuevos pasan).
+- En la rama pasan además «payments», «settings», «TypeScript & Lint», Foundry, Halmos y Slither + Aderyn.
+
+### Lint
+`eslint` sobre `LedgerChatV2.tsx` y todos los archivos nuevos: 0 errores. Los 31 avisos están en líneas anteriores a este PR; ninguno en las líneas cambiadas.
+
+### Sigue sin verificar
+- El botón en un iPhone o Android físico y en la app Capacitor. Lo de arriba se midió en Chrome de escritorio, con la vista de móvil emulada.
+- X-Wing contra los vectores oficiales.
+- Las partes B y D siguen sin conectarse a la interfaz, a propósito (ver arriba).
