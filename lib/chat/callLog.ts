@@ -188,6 +188,32 @@ export function callEntryLabel(e: CallEntry): string {
 
 function capital(s: string) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
+/** Every line callEntryLabel can give, so each has a translation (test/unit/chat/call-preview.test.ts). */
+export const CALL_ENTRY_LABELS = [
+  'Calling…', 'Call in progress',
+  'Incoming video call…', 'Incoming voice call…',
+  'Video call declined', 'Voice call declined', 'Declined video call', 'Declined voice call',
+  'Video call, no answer', 'Voice call, no answer', 'Missed video call', 'Missed voice call',
+  'Outgoing video call', 'Outgoing voice call', 'Incoming video call', 'Incoming voice call',
+] as const;
+
+/** The newest call of a conversation, or null (17 Dec 2026: the chat list line for a call). */
+export function latestCall(signals: CallSignal[], now = Date.now()): CallEntry | null {
+  const log = deriveCallLog(signals, now);
+  return log.length ? log[log.length - 1] : null;
+}
+
+/**
+ * A stored call line judged again with the clock: one still "ringing" after the ring is over is
+ * missed, one "in progress" past the limit is finished. The chat list keeps the line it stored, and
+ * without this it said "Incoming call" for hours after the call (17 Dec 2026).
+ */
+export function callEntryAt(e: CallEntry, now = Date.now()): CallEntry {
+  if (e.status === 'ringing' && now - e.startedAtMs >= RING_TIMEOUT_MS) return { ...e, status: 'missed' };
+  if (e.status === 'ongoing' && now - (e.answeredAtMs ?? e.startedAtMs) >= ONGOING_LIMIT_MS) return { ...e, status: 'answered' };
+  return e;
+}
+
 /** Chat messages for a conversation's call log, ready to merge by id. */
 export function callLogMessages(
   entries: CallEntry[],

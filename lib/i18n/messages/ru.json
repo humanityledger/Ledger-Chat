@@ -6984,5 +6984,18 @@
  "Required before the portal holds anyone’s funds. On Ethereum mainnet each withdrawal also needs a second, independent check (BN254).": "Необходим, прежде чем портал будет хранить чьи-либо средства. В основной сети Ethereum каждый вывод дополнительно требует второй, независимой проверки (BN254).",
  "HLC (retired)": "HLC (выведен)",
  "The retired test token of the first private payment, read from public storage on Aztec Alpha. Payments use cUSDC.": "Выведенный тестовый токен первого приватного платежа, прочитанный из публичного хранилища Aztec Alpha. Платежи используют cUSDC.",
- "Waiting for video…": "Ожидание видео…"
+ "Waiting for video…": "Ожидание видео…",
+ "Phone call": "Звонок",
+ "Earlier messages did not load here": "Предыдущие сообщения здесь не загрузились",
+ "Messages sent before this device joined the chat cannot be read on it. New messages and calls will show here.": "Сообщения, отправленные до того, как это устройство присоединилось к чату, на нём прочитать нельзя. Новые сообщения и звонки появятся здесь.",
+ "Incoming video call…": "Входящий видеозвонок…",
+ "Incoming voice call…": "Входящий голосовой звонок…",
+ "Video call declined": "Видеозвонок отклонён",
+ "Voice call declined": "Голосовой звонок отклонён",
+ "Declined video call": "Отклонённый видеозвонок",
+ "Declined voice call": "Отклонённый голосовой звонок",
+ "Video call, no answer": "Видеозвонок без ответа",
+ "Voice call, no answer": "Голосовой звонок без ответа",
+ "Missed voice call": "Пропущенный голосовой звонок",
+ "Outgoing voice call": "Исходящий голосовой звонок"
 }
