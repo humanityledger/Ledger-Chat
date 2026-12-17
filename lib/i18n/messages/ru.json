@@ -296,7 +296,7 @@
  "An audit report is recorded for the deployed contracts.": "Для развёрнутых контрактов зарегистрирован отчёт об аудите.",
  "An early Aztec network that settles on Ethereum. Aztec says to expect critical bugs, so keep amounts small.": "Ранняя сеть Aztec с расчётами в Ethereum. Aztec предупреждает о возможных критических ошибках, поэтому используйте небольшие суммы.",
  "An escrow or a payment stream in its own contract on the Aztec test network. Amounts and parties stay private. Test tokens only, no value. The contracts have no external audit.": "Эскроу или платёжный поток в отдельном контракте в тестовой сети Aztec. Суммы и стороны остаются приватными. Только тестовые токены, без ценности. У контрактов нет внешнего аудита.",
- "An escrow or a payment stream in its own contract on {networkLabel}. HLC is a test token with no monetary value; the network fee is paid in Fee Juice. {short} The contracts have no external audit.": "Эскроу или платёжный поток в отдельном контракте в {networkLabel}. HLC — тестовый токен без денежной стоимости; сетевая комиссия оплачивается в Fee Juice. {short} У контрактов нет внешнего аудита.",
+ "An escrow or a payment stream in its own contract on {networkLabel}. The network fee is paid in Fee Juice. {short} The contracts have no external audit.": "Эскроу или платёжный поток в собственном контракте в {networkLabel}. Сетевая комиссия оплачивается в Fee Juice. {short} У контрактов нет внешнего аудита.",
  "An internal security review; the limits listed next to each claim.": "Внутренняя проверка безопасности; ограничения указаны рядом с каждым утверждением.",
  "An observer of the chain": "Наблюдатель за блокчейном",
  "An observer of the network": "Наблюдатель за сетью",
@@ -1863,7 +1863,7 @@
  "Ledger Chat is locked": "Ledger Chat заблокирован",
  "Ledger Chat is still connecting. Try again in a moment.": "Ledger Chat ещё подключается. Попробуйте чуть позже.",
  "Ledger Chat network fees": "Сетевые комиссии Ledger Chat",
- "Ledger Chat on Aztec Alpha, an early network. Payments in the alpha use HLC, a test token with no monetary value. Network fees are paid in Fee Juice, which does have value. Our contracts have had an internal security review, not an external audit.": "Ledger Chat в Aztec Alpha, ранней сети. Платежи в альфе используют HLC — тестовый токен без денежной стоимости. Сетевые комиссии оплачиваются в Fee Juice, который имеет стоимость. Наши контракты прошли внутреннюю проверку безопасности, а не внешний аудит.",
+ "Ledger Chat on Aztec Alpha, an early network. Private payments use cUSDC in a closed beta, with a cap on every payment. Network fees are paid in Fee Juice, which does have value. Our contracts have had an internal security review, not an external audit.": "Ledger Chat в Aztec Alpha — сети на ранней стадии. Приватные платежи используют cUSDC в закрытой бете, с лимитом на каждый платёж. Сетевые комиссии оплачиваются в Fee Juice, который имеет ценность. Наши контракты прошли внутреннюю проверку безопасности, а не внешний аудит.",
  "Ledger Chat removes them from both devices when the timer ends. Before that, the other person can still copy them or photograph the screen, and a modified app could ignore the timer.": "Ledger Chat удаляет их с обоих устройств, когда истекает таймер. До этого собеседник всё ещё может их скопировать или сфотографировать экран, а изменённое приложение может проигнорировать таймер.",
  "Ledger Chat runs in any modern browser and installs as an app on iPhone, Android, Mac, Windows and Linux. Bring a wallet; nothing else.": "Ledger Chat работает в любом современном браузере и устанавливается как приложение на iPhone, Android, Mac, Windows и Linux. Нужен только кошелёк.",
  "Ledger Chat uses your wallet as your account. Your message keys are created on this device and stay here.": "Ledger Chat использует ваш кошелёк как аккаунт. Ключи сообщений создаются на этом устройстве и остаются здесь.",
@@ -3455,7 +3455,7 @@
  "There is nothing in your public balance to shield.": "На публичном балансе нечего скрывать.",
  "These contracts have no external security audit.": "У этих контрактов нет внешнего аудита безопасности.",
  "These tools run natively inside the chat protocol without requiring external API calls.": "Эти инструменты работают внутри протокола чата без внешних вызовов API.",
- "They are planned in cUSDC, a dollar token bridged to Aztec by human.tech and issued by them, not by us. They stay off until a legal review and a check on the network.": "Они планируются в cUSDC — долларовом токене, который перенесён в Aztec через мост human.tech и выпущен ими, а не нами. Они останутся выключенными до юридической проверки и проверки сети.",
+ "Yes. Private payments use cUSDC, a dollar token bridged to Aztec and issued by human.tech, not by us. Until 23 February 2027 they are open to a closed beta of up to 100 testers, with a cap on every payment.": "Да. Приватные платежи используют cUSDC — долларовый токен, переведённый в Aztec через мост и выпущенный human.tech, а не нами. До 23 февраля 2027 года они открыты в закрытой бете для до 100 тестировщиков, с лимитом на каждый платёж.",
  "They won't be able to message you": "Этот человек не сможет вам писать",
  "Third-person action formatting": "Формат действия от третьего лица",
  "This PIN locks your local encrypted database.": "Этот PIN-код блокирует вашу локальную зашифрованную базу данных.",
@@ -6981,5 +6981,7 @@
  "cUSDC uses the AIP-20 token, which moves private funds with transfer_private_to_private. Escrows and payment streams need transfer_in_private, so they cannot hold cUSDC until a contract update that waits for the external review.": "cUSDC использует токен AIP-20, который переводит приватные средства через transfer_private_to_private. Эскроу и потоковые платежи требуют transfer_in_private, поэтому не могут хранить cUSDC до обновления контракта, которое ждёт внешней проверки.",
  "Ledger Chat could not finish the check right now. Nothing was saved. Try again in a minute.": "Ledger Chat сейчас не удалось завершить проверку. Ничего не сохранено. Попробуйте ещё раз через минуту.",
  "Internal release of the portal": "Внутренний выпуск портала",
- "Required before the portal holds anyone’s funds. On Ethereum mainnet each withdrawal also needs a second, independent check (BN254).": "Необходим, прежде чем портал будет хранить чьи-либо средства. В основной сети Ethereum каждый вывод дополнительно требует второй, независимой проверки (BN254)."
+ "Required before the portal holds anyone’s funds. On Ethereum mainnet each withdrawal also needs a second, independent check (BN254).": "Необходим, прежде чем портал будет хранить чьи-либо средства. В основной сети Ethereum каждый вывод дополнительно требует второй, независимой проверки (BN254).",
+ "HLC (retired)": "HLC (выведен)",
+ "The retired test token of the first private payment, read from public storage on Aztec Alpha. Payments use cUSDC.": "Выведенный тестовый токен первого приватного платежа, прочитанный из публичного хранилища Aztec Alpha. Платежи используют cUSDC."
 }

@@ -80,7 +80,6 @@ const blocks: Block[] = [
       "Withdrawals through Oxide need a live enclave to sign them. Anyone can register an enclave that runs the approved image; according to L2BEAT, the registered signers today belong to Aztec Labs.",
       "Oxide covers the assets that go through its bridge. Other assets on Aztec rely on Aztec's proofs alone.",
       "**Closed cUSDC beta.** cUSDC is issued by human.tech through its Shield bridge, not through Oxide, and it relies on Aztec's proofs.",
-      "**HLC** is a test token with no monetary value.",
     ],
   },
 

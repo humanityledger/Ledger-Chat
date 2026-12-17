@@ -99,7 +99,7 @@ export default function AlphaJoin() {
       <div style={card}>
         <h1 style={{ fontSize: 28, fontWeight: 600, margin: 0, letterSpacing: '-0.02em' }}>{tr("Join the closed alpha")}</h1>
         <p style={{ fontSize: 15, color: '#475467', marginTop: 8 }}>
-          {tr("Ledger Chat on Aztec Alpha, an early network. Payments in the alpha use HLC, a test token with no monetary value. Network fees are paid in Fee Juice, which does have value. Our contracts have had an internal security review, not an external audit.")}
+          {tr("Ledger Chat on Aztec Alpha, an early network. Private payments use cUSDC in a closed beta, with a cap on every payment. Network fees are paid in Fee Juice, which does have value. Our contracts have had an internal security review, not an external audit.")}
         </p>
 
         {signedOut && (

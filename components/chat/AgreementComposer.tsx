@@ -219,7 +219,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
         </div>
         <p className="text-[13px] text-[#5b606b] mt-1 leading-snug">
           {ALPHA
-            ? tr("An escrow or a payment stream in its own contract on {networkLabel}. HLC is a test token with no monetary value; the network fee is paid in Fee Juice. {short} The contracts have no external audit.", { networkLabel: networkLabel(), short: FEE_PRIVACY.short })
+            ? tr("An escrow or a payment stream in its own contract on {networkLabel}. The network fee is paid in Fee Juice. {short} The contracts have no external audit.", { networkLabel: networkLabel(), short: FEE_PRIVACY.short })
             : tr("An escrow or a payment stream in its own contract on the Aztec test network. Amounts and parties stay private. Test tokens only, no value. The contracts have no external audit.")}
         </p>
         {/* Shown first, before any field and before any transaction: the same refusal assertCanOpen enforces. */}
