@@ -34,6 +34,8 @@ const fake = {
     },
   },
   user: { updateMany: async () => ({ count: 0 }) },
+  // The suspension check fails closed (17 Dec 2026): the table has to exist, empty here.
+  personSuspension: { findMany: async () => [] },
 };
 
 // lib/prisma.ts uses globalThis.prisma when it is set: the store runs against the fake above.

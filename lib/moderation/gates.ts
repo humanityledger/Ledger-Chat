@@ -1,16 +1,25 @@
 /**
  * Moderation gates for the community and account routes (16 Dec 2026,
  * docs/plan/PROMPT_MODERACION_Y_SOPORTE.md). Each returns a response to send, or null to go on.
- * Lookups fail open (lib/moderation/store.ts): a missing table never locks everyone out.
+ * The suspension lookup fails closed (operator decision, 17 Dec 2026): when it cannot run, the
+ * request is answered 503 "try again", never let through.
  */
 import { NextResponse } from 'next/server';
 import { canJoin, communityLockedBody, normalizeCommunityStatus, settingsLocked, suspendedBody } from './policy';
-import { communityModeration, findSuspensionForWallet } from './store';
+import { communityModeration, findSuspensionForWallet, SuspensionCheckUnavailable } from './store';
+
+export const CHECK_UNAVAILABLE_BODY = { error: 'Ledger Chat could not check this account right now. Try again in a minute.', code: 'CHECK_UNAVAILABLE' } as const;
 
 /** 403 with the reason and how to appeal when the person behind this wallet is suspended. */
 export async function refuseIfSuspended(wallet: string | null | undefined): Promise<NextResponse | null> {
   if (!wallet) return null;
-  const s = await findSuspensionForWallet(wallet);
+  let s;
+  try {
+    s = await findSuspensionForWallet(wallet);
+  } catch (e) {
+    if (e instanceof SuspensionCheckUnavailable) return NextResponse.json(CHECK_UNAVAILABLE_BODY, { status: 503 });
+    throw e;
+  }
   return s ? NextResponse.json(suspendedBody(s), { status: 403 }) : null;
 }
 

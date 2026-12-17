@@ -96,7 +96,7 @@ export const BASELINE_MAX_FEE_SHARE_BPS = 1_000n;
 export const BASELINE_TX_CAP = 5_000_000n;
 
 /**
- * The treasury Aztec account designated by Stefan Antonio Cirisanu on 17 November 2026
+ * The treasury Aztec account designated by the operator on 17 November 2026
  * (created on Aztec Alpha, L2 block 33001). It is not the 4-of-7 multisig of launch
  * condition 3. The same value is TREASURY in contracts/aztec/escrow and contracts/aztec/streams.
  */
@@ -130,7 +130,7 @@ export function baselineFee(amount: bigint, s: FeeSchedule): BaselineQuote {
 }
 
 /**
- * Closed alpha, wave 1 (operator decisions OD-2 and OD-7, Stefan Antonio Cirisanu, 18 November
+ * Closed alpha, wave 1 (operator decisions OD-2 and OD-7, 18 November
  * 2026, docs/alpha/OPERATOR_DECISIONS.md): what the current PrivateEscrow and PaymentStream
  * source charges and accepts. FEE_BPS and the minimum fee are 0 in both, and MAX_AMOUNT is
  * 100_000_000 base units (100 HLC, 6 decimals). test/unit/protocol/fee-baseline-source.test.ts

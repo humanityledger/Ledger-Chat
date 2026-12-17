@@ -6975,5 +6975,11 @@
  "Could not change post-quantum encryption": "无法更改后量子加密",
  "On: new messages also use X-Wing (ML-KEM-768 + X25519)": "已开启：新消息还会使用 X-Wing（ML-KEM-768 + X25519）",
  "Waiting for {value} device(s), yours or theirs, to turn it on": "正在等待 {value} 台设备（你的或对方的）开启",
- "Adds X-Wing (ML-KEM-768 + X25519) inside the current encryption": "在现有加密之内加入 X-Wing（ML-KEM-768 + X25519）"
+ "Adds X-Wing (ML-KEM-768 + X25519) inside the current encryption": "在现有加密之内加入 X-Wing（ML-KEM-768 + X25519）",
+ "Escrow and payment streams are tested on the Aztec test network and refused on Aztec Alpha until an external audit.{value}": "托管和支付流已在 Aztec 测试网络上测试；在完成外部审计之前，Aztec Alpha 会拒绝此类操作。{value}",
+ "Escrows and streams in cUSDC open after an external audit of their contracts. Direct private payments work today.": "以 cUSDC 计价的托管和支付流将在其合约完成外部审计后开放。直接私密付款现已可用。",
+ "cUSDC uses the AIP-20 token, which moves private funds with transfer_private_to_private. Escrows and payment streams need transfer_in_private, so they cannot hold cUSDC until a contract update that waits for the external review.": "cUSDC 使用 AIP-20 代币，通过 transfer_private_to_private 转移私密资金。托管和支付流需要 transfer_in_private，因此在等待外部审查的合约更新之前无法持有 cUSDC。",
+ "Ledger Chat could not finish the check right now. Nothing was saved. Try again in a minute.": "Ledger Chat 暂时无法完成检查。未保存任何内容。请一分钟后重试。",
+ "Internal release of the portal": "门户的内部发布",
+ "Required before the portal holds anyone’s funds. On Ethereum mainnet each withdrawal also needs a second, independent check (BN254).": "在门户保管任何人的资金之前必须完成。在以太坊主网上，每笔提款还需要第二次独立检查（BN254）。"
 }

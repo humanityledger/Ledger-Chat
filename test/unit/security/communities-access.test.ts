@@ -8,6 +8,8 @@ const { db, ADMIN } = vi.hoisted(() => ({
     communityChannel: { findFirst: vi.fn(), findMany: vi.fn(), update: vi.fn(), deleteMany: vi.fn(), count: vi.fn(), create: vi.fn() },
     communityPermission: { upsert: vi.fn() },
     community: { findUnique: vi.fn(), update: vi.fn(), create: vi.fn() },
+    // The suspension check fails closed (17 Dec 2026): the table has to exist, empty here.
+    personSuspension: { findMany: vi.fn(async () => []) },
   },
 }));
 

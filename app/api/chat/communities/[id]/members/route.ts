@@ -108,8 +108,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const [asked, knows, suspended] = await Promise.all([
       listJoinRequests(communityId).then((l) => l.some((r) => r.address === target)).catch(() => false),
       (prisma as any).chatContact.findUnique({ where: { owner_peer: { owner: target, peer: caller } }, select: { id: true } }).catch(() => null),
-      findSuspensionForWallet(target),
+      findSuspensionForWallet(target).catch(() => 'unavailable' as const),
     ]);
+    // Fails closed (17 Dec 2026): if the suspension check cannot run, nobody is added.
+    if (suspended === 'unavailable') return NextResponse.json({ error: 'Ledger Chat could not check this person right now. Try again in a minute.', code: 'CHECK_UNAVAILABLE' }, { status: 503 });
     if (suspended) return NextResponse.json({ error: 'This person cannot be added.', code: 'SUSPENDED' }, { status: 403 });
     if (!asked && !knows) {
       return NextResponse.json({ error: 'They need to have you as a contact, or ask to join with the invite link.', code: 'NEEDS_CONSENT' }, { status: 403 });

@@ -9,6 +9,8 @@ const { db, CALLER } = vi.hoisted(() => ({
     communityMember: { findFirst: vi.fn(), findUnique: vi.fn(), create: vi.fn(), findMany: vi.fn() },
     communityPermission: { findUnique: vi.fn() },
     communityPost: { findMany: vi.fn(), create: vi.fn(), count: vi.fn() },
+    // The suspension check fails closed (17 Dec 2026): the table has to exist, empty here.
+    personSuspension: { findMany: vi.fn(async () => []) },
   },
 }));
 

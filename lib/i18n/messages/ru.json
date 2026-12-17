@@ -6975,5 +6975,11 @@
  "Could not change post-quantum encryption": "Не удалось изменить постквантовое шифрование",
  "On: new messages also use X-Wing (ML-KEM-768 + X25519)": "Включено: новые сообщения также защищены X-Wing (ML-KEM-768 + X25519)",
  "Waiting for {value} device(s), yours or theirs, to turn it on": "Ожидание, пока {value} устройств(а), ваших или собеседника, его включат",
- "Adds X-Wing (ML-KEM-768 + X25519) inside the current encryption": "Добавляет X-Wing (ML-KEM-768 + X25519) внутри текущего шифрования"
+ "Adds X-Wing (ML-KEM-768 + X25519) inside the current encryption": "Добавляет X-Wing (ML-KEM-768 + X25519) внутри текущего шифрования",
+ "Escrow and payment streams are tested on the Aztec test network and refused on Aztec Alpha until an external audit.{value}": "Эскроу и платёжные потоки тестируются в тестовой сети Aztec и не принимаются в Aztec Alpha до проведения внешнего аудита.{value}",
+ "Escrows and streams in cUSDC open after an external audit of their contracts. Direct private payments work today.": "Эскроу и потоки в cUSDC станут доступны после внешнего аудита их контрактов. Прямые приватные платежи работают уже сейчас.",
+ "cUSDC uses the AIP-20 token, which moves private funds with transfer_private_to_private. Escrows and payment streams need transfer_in_private, so they cannot hold cUSDC until a contract update that waits for the external review.": "cUSDC использует токен AIP-20, который переводит приватные средства через transfer_private_to_private. Эскроу и потоковые платежи требуют transfer_in_private, поэтому не могут хранить cUSDC до обновления контракта, которое ждёт внешней проверки.",
+ "Ledger Chat could not finish the check right now. Nothing was saved. Try again in a minute.": "Ledger Chat сейчас не удалось завершить проверку. Ничего не сохранено. Попробуйте ещё раз через минуту.",
+ "Internal release of the portal": "Внутренний выпуск портала",
+ "Required before the portal holds anyone’s funds. On Ethereum mainnet each withdrawal also needs a second, independent check (BN254).": "Необходим, прежде чем портал будет хранить чьи-либо средства. В основной сети Ethereum каждый вывод дополнительно требует второй, независимой проверки (BN254)."
 }

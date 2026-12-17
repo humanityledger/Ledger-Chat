@@ -21,6 +21,8 @@ const { db, WALLET, OTHER } = vi.hoisted(() => ({
     communityMember: { findFirst: vi.fn(), findUnique: vi.fn(), create: vi.fn(), upsert: vi.fn() },
     communityChannel: { findFirst: vi.fn() },
     communityPermission: { findUnique: vi.fn(async () => null) },
+    // The suspension check fails closed (17 Dec 2026): the table has to exist, empty here.
+    personSuspension: { findMany: vi.fn(async () => []) },
   },
 }));
 

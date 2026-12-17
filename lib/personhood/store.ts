@@ -109,7 +109,7 @@ async function linkDocument(wallet: string, docKey: string): Promise<void> {
 
 export type BindOutcome =
   | { ok: true; already: boolean }
-  | { ok: false; code: 'DOCUMENT_TAKEN' | 'PERSON_TAKEN' | 'WALLET_TAKEN' | 'SUSPENDED'; otherWallet?: string };
+  | { ok: false; code: 'DOCUMENT_TAKEN' | 'PERSON_TAKEN' | 'WALLET_TAKEN' | 'SUSPENDED' | 'CHECK_UNAVAILABLE'; otherWallet?: string };
 
 export async function bindPerson(wallet: string, docKey: string, personKey: string | null, displayName: string | null = null): Promise<BindOutcome> {
   const w = wallet.toLowerCase();
@@ -140,8 +140,15 @@ export async function bindPerson(wallet: string, docKey: string, personKey: stri
   // not learn anything about the first one's account (29 Nov 2026 review).
   if (byPerson) return { ok: false, code: 'PERSON_TAKEN' };
   // A person the operator suspended does not get a new account through another document (16 Dec 2026,
-  // docs/plan/PROMPT_MODERACION_Y_SOPORTE.md). The lookup fails open: it never blocks verification on its own.
-  if (await findSuspensionForPerson(docKey, personKey)) return { ok: false, code: 'SUSPENDED' };
+  // docs/plan/PROMPT_MODERACION_Y_SOPORTE.md). The lookup fails closed (operator decision, 17 Dec 2026):
+  // when it cannot run, no account is opened and the person is asked to try again.
+  let suspendedPerson;
+  try {
+    suspendedPerson = await findSuspensionForPerson(docKey, personKey);
+  } catch {
+    return { ok: false, code: 'CHECK_UNAVAILABLE' };
+  }
+  if (suspendedPerson) return { ok: false, code: 'SUSPENDED' };
   try {
     await db.personhoodBinding.create({ data: { wallet: w, docKey, personKey, displayName, method: 'zkpassport', facematch: true } });
   } catch (e: any) {

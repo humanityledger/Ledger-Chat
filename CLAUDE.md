@@ -3,7 +3,7 @@
 ## §1 Truth & Brand Invariants (Cited by app/layout.tsx)
 - Every public/UI/SEO claim MUST match live runtime code (README.md, deployments/aztec-mainnet.json, lib/payments/assets.ts).
 - External audit status stays "audit": null until a signed third-party report is committed. Never invent audit claims, legal entities, tax IDs (taxId: null), or treasury multisig addresses.
-- Operator legal entity changes (lib/constants/legalEntity.ts) and binding legal copy (lib/docs/pages/legal.ts) obey OD-8: generate diffs/proposals for counsel + Stefan Antonio Cirisanu, NEVER silently rewrite binding legal terms or set CUSDC_GATES to true without real archived evidence.
+- Operator legal entity changes (lib/constants/legalEntity.ts) and binding legal copy (lib/docs/pages/legal.ts) obey OD-8: generate diffs/proposals for counsel + the operator (owner of Ledger Chat; see lib/constants/legalEntity.ts), NEVER silently rewrite binding legal terms or set CUSDC_GATES to true without real archived evidence.
 - Single authority on network state: deployments/aztec-mainnet.json and docs/audit/START_HERE.md. Ignore legacy docs listed in START_HERE.md §7.
 ## §2 Token-Saving Execution Protocol (MANDATORY)
 - Locate-Before-Read: Always locate exact line ranges via git grep -n scoped to target folders (-- app lib components contracts) BEFORE opening a file.

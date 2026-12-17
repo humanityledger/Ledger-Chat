@@ -6975,5 +6975,11 @@
  "Could not change post-quantum encryption": "No se pudo cambiar el cifrado post-cuántico",
  "On: new messages also use X-Wing (ML-KEM-768 + X25519)": "Activado: los mensajes nuevos también usan X-Wing (ML-KEM-768 + X25519)",
  "Waiting for {value} device(s), yours or theirs, to turn it on": "Esperando a que {value} dispositivo(s), tuyos o de la otra persona, lo activen",
- "Adds X-Wing (ML-KEM-768 + X25519) inside the current encryption": "Añade X-Wing (ML-KEM-768 + X25519) dentro del cifrado actual"
+ "Adds X-Wing (ML-KEM-768 + X25519) inside the current encryption": "Añade X-Wing (ML-KEM-768 + X25519) dentro del cifrado actual",
+ "Escrow and payment streams are tested on the Aztec test network and refused on Aztec Alpha until an external audit.{value}": "Los depósitos en garantía y los flujos de pago se prueban en la red de pruebas de Aztec y se rechazan en Aztec Alpha hasta que haya una auditoría externa.{value}",
+ "Escrows and streams in cUSDC open after an external audit of their contracts. Direct private payments work today.": "Los depósitos en garantía y los flujos en cUSDC se abrirán tras una auditoría externa de sus contratos. Los pagos privados directos ya funcionan.",
+ "cUSDC uses the AIP-20 token, which moves private funds with transfer_private_to_private. Escrows and payment streams need transfer_in_private, so they cannot hold cUSDC until a contract update that waits for the external review.": "cUSDC usa el token AIP-20, que mueve fondos privados con transfer_private_to_private. Los depósitos en garantía y los pagos periódicos necesitan transfer_in_private, así que no pueden usar cUSDC hasta una actualización del contrato que espera a la revisión externa.",
+ "Ledger Chat could not finish the check right now. Nothing was saved. Try again in a minute.": "Ledger Chat no ha podido terminar la comprobación ahora mismo. No se ha guardado nada. Inténtalo de nuevo en un minuto.",
+ "Internal release of the portal": "Liberación interna del portal",
+ "Required before the portal holds anyone’s funds. On Ethereum mainnet each withdrawal also needs a second, independent check (BN254).": "Necesaria antes de que el portal guarde fondos de nadie. En la red principal de Ethereum, cada retirada necesita además una segunda comprobación independiente (BN254)."
 }

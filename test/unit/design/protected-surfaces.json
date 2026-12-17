@@ -12,7 +12,7 @@
   "components/zk/ZkWalletPanel.tsx": "0f072419517e39898dc78c85b2e0d2a4b6638fd6a0998ac63951e38f2fcf3796",
   "components/zk/wallet/PasskeyCard.tsx": "9558842b0c6b1c5433c138b2fd0d387b0898c837ae7d1412871699f6e80bc735",
   "components/zk/wallet/PublicFeeConsent.tsx": "347a32b615a76ccc23d70c9f5cce267695c8e28d5190d2834e533b36540a99d4",
-  "components/zk/wallet/ReceiversCard.tsx": "a372ffa78ac16a46b41380b320e6f0bbc92ba4201b7c71b8de026e4b26721090",
+  "components/zk/wallet/ReceiversCard.tsx": "25ef3af9bed88e82bbf6d2868d060e651274e12ee9b47e8b0b9b9a8b721ee9f2",
   "components/zk/wallet/SecurityCenter.tsx": "6792ce85d0f72a1e933f8f4ad2bfd96a7e624faee7ccb22ef67748fc7b6cc83e",
   "components/zk/wallet/SecurityNotice.tsx": "b6b9adc41f527ff4ce36168ec14fc8805f7bce721d7422f1723629d56ccaac03",
   "components/zk/wallet/WalletActivity.tsx": "941e0e0d7d9bc577ebc83cbe50aa09b102fc3c1089b5e39f70425614a8c77f1a",
