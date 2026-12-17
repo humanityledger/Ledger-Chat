@@ -469,6 +469,7 @@ route,methods,is_public,auth_mechanism,tables,file_path
 "/api/webhooks/sumsub","POST",true,"none","kYCRecord;user","app/api/webhooks/sumsub/route.ts"
 "/api/world-map","GET",true,"none","none","app/api/world-map/route.ts"
 "/api/xmtp/jwks","GET",true,"none","none","app/api/xmtp/jwks/route.ts"
+"/api/xmtp/jwks/staging","GET",true,"none","none","app/api/xmtp/jwks/staging/route.ts"
 "/api/xmtp/token","POST",false,"requireWallet","none","app/api/xmtp/token/route.ts"
 "/api/zk/balance","GET|POST",true,"none","none","app/api/zk/balance/route.ts"
 "/api/zk/compile","GET|POST",true,"none","none","app/api/zk/compile/route.ts"

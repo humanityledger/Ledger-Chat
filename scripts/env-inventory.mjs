@@ -60,6 +60,7 @@ const PURPOSE = {
   ALPHA_INVITE_PEPPER: 'Server secret (at least 32 characters) for the HMAC of closed alpha invitation codes. Empty: /api/alpha/redeem answers 503.',
   ALPHA_ADMINS: 'Comma-separated Ethereum addresses allowed to create invitations with scripts/alpha/invites.mjs (OD-4: Stefan only).',
   NEXT_PUBLIC_AZTEC_L1_FROM_BLOCK: 'L1 block where Fee Juice claim recovery starts scanning.',
+  XMTP_BACKEND_CI_PUBLIC_JWK: 'Public ES256 JWK (kid hl-ci-…) of the key GitHub CI signs STAGING XMTP credentials with (scripts/xmtp/new-ci-key.mjs). Published only at /api/xmtp/jwks/staging, never at /api/xmtp/jwks. Not a secret.',
   NEXT_PUBLIC_ZK_MODE: 'disabled | testnet | mainnet | demo. "demo" runs local simulations and is refused in production and on Alpha.',
   NEXT_PUBLIC_PQ_DM: '1 lets people turn on the post-quantum layer (X-Wing) in a private chat (lib/xmtp/pq-bridge.ts). Empty or anything else: off; layer messages are still hidden when read.',
   AZTEC_VALUE_MODE: '"exits-only" stops new value without a deploy (read at every value action). Empty or "open": normal.',
