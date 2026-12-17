@@ -12,7 +12,6 @@
  */
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import { createRequire } from 'node:module';
 
 const ARTIFACT = 'circuits/g8_admission/target/g8_admission.json';
 const PIN = 'lib/g8/circuit-pin.json';
@@ -24,8 +23,8 @@ if (typeof artifact.bytecode !== 'string' || !artifact.bytecode) throw new Error
 const artifactSha256 = crypto.createHash('sha256').update(raw).digest('hex');
 const bytecodeSha256 = crypto.createHash('sha256').update(artifact.bytecode).digest('hex');
 
-const require = createRequire(import.meta.url);
-const bbVersion = require('@aztec-foundation/bb.js/package.json').version;
+// The package does not export ./package.json, so its version is read from the file itself.
+const bbVersion = JSON.parse(fs.readFileSync('node_modules/@aztec-foundation/bb.js/package.json', 'utf8')).version;
 const { Barretenberg, UltraHonkBackend } = await import('@aztec-foundation/bb.js');
 const api = await Barretenberg.new({ threads: 2 });
 let vk;
