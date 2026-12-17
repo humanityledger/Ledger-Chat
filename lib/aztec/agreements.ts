@@ -117,12 +117,13 @@ export async function assertCanOpen(
   }
   const quoted = contractQuote(amount, kind);
   if (!quoted.ok) throw new Error(quoted.reason === 'above-alpha-maximum' ? MAX_REFUSED : FEE_REFUSED);
-  const mainnet = unwrap<{ audit?: unknown }>(await import('../../deployments/aztec-mainnet.json'));
+  const mainnet = unwrap<{ audit?: unknown; internalRelease?: unknown }>(await import('../../deployments/aztec-mainnet.json'));
   const pending = unwrap<{ pending?: Array<{ contract?: string }> }>(await import('../../deployments/aztec-pending-recompile.json'));
   const refusal = deployRefusal({
     kind,
     network,
     audit: mainnet.audit ?? null,
+    internalRelease: mainnet.internalRelease,
     pendingContracts: (pending.pending ?? []).map((p) => String(p.contract ?? '')),
     treasurySet: TREASURY_ADDRESS_SET,
   });

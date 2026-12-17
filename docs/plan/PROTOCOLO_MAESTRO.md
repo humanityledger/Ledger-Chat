@@ -324,7 +324,7 @@ Nada de esta lista se anuncia antes de cumplir su criterio. El orden es la prior
 | R12 | Estrategia móvil (PWA o Capacitor) | zk.money prepara app; el uso real es en el teléfono | Proving sin congelar la interfaz (worker); objetivos 5★ en hardware físico (H6) |
 | R13 | Passkey como clave de firma de la cuenta | Hoy la firma Schnorr se deriva de la raíz | Nuevo contrato de cuenta, auditoría y migración (`ACCOUNT_MODEL.md` §4) |
 | R14 | Comisión media publicada | zk.money anuncia menos de 0,05 $ | Medida en Alpha y publicada con su método |
-| R15 | Auditoría externa (H2) | Sin ella no hay escrow, streams, portal ni topes mayores | Informe firmado en `deployments/aztec-mainnet.json` |
+| R15 | ~~Auditoría externa (H2)~~ Puerta de liberación interna (ADR 007, 17-dic-2026) | Stefan decidió no buscar auditoría externa; escrow, streams, portal y topes mayores esperan la PLI de su ámbito | Entrada `internalRelease` en `deployments/aztec-mainnet.json` con su evidencia (`PROMPT_PUERTA_INTERNA_SIN_AUDITORIA.md` §4.3); `audit` sigue en null |
 | R16 | Agilidad criptográfica PQ | Hitos de Aztec de 2027 | Capa de primitivas intercambiables; nada PQ propio en producción antes de los hitos |
 | R17 | Decisiones pendientes de Stefan | Flags vacíos | `CHAT_WITHOUT_DOCUMENT` y `PASSKEY_BACKUP_DOMAIN`, según sus documentos de diseño |
 
@@ -380,7 +380,7 @@ zk.money es la wallet de Aztec Labs, relanzada el 29-sep-2026. Cada "por encima"
 | Protección frente a BN254 | Oxide en sus puentes | Oxide en piloto (2 cuentas propias) | R3 |
 | Pagos entre personas reales | Abierto al público | Solo cuentas del operador | R1 |
 | Acceso | Público, con tags (ENS CCIP) | Beta cerrada de 100 + ZKPassport | Apertura por fases; R11 |
-| Topes | 2.500 $ por operación (lanzamiento) | Total ≤ 100 cUSDC hasta 23-feb-2027 | Subir solo con auditoría (R15) |
+| Topes | 2.500 $ por operación (lanzamiento) | Total ≤ 100 cUSDC hasta 23-feb-2027 | Subir solo con la PLI `caps` y cifras fijadas por Stefan (R15, ADR 007) |
 | Entrada desde Ethereum | Depósitos y envíos desde exchanges | Portal no desplegado | R4 |
 | Comisión media | Inferior a 0,05 $ anunciada | No publicada | R14 |
 | Autocustodia | Sin claves de administrador | Claves en el navegador; interruptor exits-only del operador | Documentar ese control |

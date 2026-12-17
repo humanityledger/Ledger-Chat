@@ -1316,7 +1316,7 @@
  "Escrow positions are private notes: neither the server nor an observer can count open or completed agreements.": "Las posiciones de depósito en garantía son notas privadas: ni el servidor ni un observador pueden contar los acuerdos abiertos o completados.",
  "Escrow · logo design": "Depósito en garantía · diseño de logotipo",
  "Escrows and streams cannot be opened on Aztec Alpha. The contracts have no external audit, so nothing is deployed there.": "Los depósitos en garantía y los flujos no pueden abrirse en Aztec Alpha. Los contratos no tienen auditoría externa, así que no hay nada desplegado allí.",
- "Escrows and streams in cUSDC open after an external audit of their contracts. Direct private payments work today.": "Los depósitos en garantía y los flujos en cUSDC se abrirán tras una auditoría externa de sus contratos. Los pagos privados directos ya funcionan.",
+ "Escrows and streams in cUSDC are not open yet: their contracts must first be updated for cUSDC. Direct private payments work today.": "Los depósitos en garantía y los flujos en cUSDC aún no están abiertos: antes hay que actualizar sus contratos para cUSDC. Los pagos privados directos ya funcionan.",
  "Essentials": "Esenciales",
  "Estimation requires Aztec testnet": "La estimación requiere la red de pruebas de Aztec",
  "Ethereum": "Ethereum",

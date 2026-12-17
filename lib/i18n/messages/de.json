@@ -1320,7 +1320,7 @@
  "Escrow positions are private notes: neither the server nor an observer can count open or completed agreements.": "Treuhandpositionen sind private Notes: Weder der Server noch ein Beobachter kann offene oder abgeschlossene Vereinbarungen zählen.",
  "Escrow · logo design": "Treuhand · Logodesign",
  "Escrows and streams cannot be opened on Aztec Alpha. The contracts have no external audit, so nothing is deployed there.": "Treuhand und Zahlungsströme können auf Aztec Alpha nicht eröffnet werden. Die Verträge haben kein externes Audit, daher ist dort nichts bereitgestellt.",
- "Escrows and streams in cUSDC open after an external audit of their contracts. Direct private payments work today.": "Treuhand und Zahlungsströme in cUSDC werden nach einem externen Audit ihrer Verträge freigeschaltet. Direkte private Zahlungen funktionieren bereits heute.",
+ "Escrows and streams in cUSDC are not open yet: their contracts must first be updated for cUSDC. Direct private payments work today.": "Treuhand und Zahlungsströme in cUSDC sind noch nicht freigeschaltet: Ihre Verträge müssen zuerst für cUSDC angepasst werden. Direkte private Zahlungen funktionieren bereits heute.",
  "Essentials": "Grundlagen",
  "Estimation requires Aztec testnet": "Die Schätzung erfordert das Aztec-Testnetz",
  "Ethereum": "Ethereum",

@@ -1,5 +1,7 @@
 # Ledger Chat on Aztec Alpha (mainnet): readiness
 
+**17 December 2026 — no external audit (ADR 007).** The operator decided that no external audit or third-party review is sought or awaited. Every condition below that waits for an audit, a third-party audit or an external review (R7, G8, OD-1, OD-3, the caps list) now waits for an **internal release** of the matching scope, recorded in `deployments/aztec-mainnet.json` → `internalRelease` and checked by `lib/protocol/internal-release.ts`: `agreements` and `agreements-cusdc` for escrow and streams, `caps` for raising caps, `portal-l1` for the portal (which on Ethereum mainnet still also needs `portalProofGuard`, BN254). The evidence each scope needs is in `docs/plan/PROMPT_PUERTA_INTERNA_SIN_AUDITORIA.md` §4.3. An internal release is not an audit: `audit` stays `null` and the "no external audit" notices stay, because they are true.
+
 **Date:** 5 November 2026, updated 10, 11 and 14 November 2026. **16 November:** the paragraphs below still hold. This note only records the delta since 15 November.
 
 **Delta 18 November 2026 (operator decisions, signed by Stefan Antonio Cirisanu; `docs/alpha/OPERATOR_DECISIONS.md`).**
@@ -49,7 +51,7 @@ Production runs on Aztec Alpha (Ethereum mainnet, chain 1) and HLC is confirmed 
 | R4 | Zero-balance onboarding | **Closed by product decision (15 Nov 2026): Ledger Chat sponsors no fee.** Every account pays its own network fees: Fee Juice it bridges, or Fee Juice a contact bridges for it through a fee link. Since 14 Nov transfers and account creation set gas limits from a simulation (`gasLimitsFromSimulation`), so the Fee Juice an account must hold follows the transaction, not the protocol maximum (about 15 AZTEC asked and 1.8 charged for an account creation). See "Network fees: no sponsorship" below | — | Done: estimated transfers confirmed on Alpha (blocks 29895, 29923) |
 | R5 | A dollar-denominated token | HLC is issued by the operator, uncapped and unbacked; nobody holds it as money | Decision, then build | Proposal P2 below |
 | R6 | Agreements (escrow, streams) on Alpha | Off. The fee source is compiled with Aztec 6.0.0 and TXE-tested (escrow 19, streams 29); the classes are recorded as current with `address: null`, `status: not-deployed`. Not deployed on Alpha: TREASURY is the zero placeholder and there is no external audit | Stefan (treasury address, external audit), then deploy | `deployments/aztec-testnet.json`; `docs/AZTEC_FOUNDATION_DOSSIER.md` section 0; G5 |
-| R7 | External audit | G8 open; no claim of audited contracts may be made | Stefan | Engage an auditor; record the report under `audit` |
+| R7 | External audit | Replaced by the internal release gate (ADR 007, 17 Dec 2026). `audit` stays null; no claim of audited contracts may be made | Stefan | Add each `internalRelease` scope after its evidence is green |
 | R8 | Two-browser G7 run | Peer address proof verified only in tests. Since 17 November proofs name the network (scheme v2) and Alpha refuses v1-scheme proofs: the run must use two clients on this build | Stefan + one tester | `docs/chat/G6_SESSION_CHECKLIST.md` |
 | R9 | `DATABASE_URL_UNPOOLED` | #63 works around it; the correct value is the direct database | Stefan | `${{Postgres.DATABASE_URL}}` in Railway |
 
@@ -183,7 +185,7 @@ Workflow "Aztec mainnet preflight", run 42040311011, read-only against `https://
 | G5 | Deployments recorded like on testnet | Ready: `deployments/aztec-mainnet.json` (empty) and its offline checks (transaction hash and block required, keys required for token-holding instances, class equal to the committed artifact); the preflight checks every entry on the node **Client delta: `authorizedMainnetRecord` keeps only entries with transaction, block, current class, not do-not-use, keyed when holding tokens; a record for another network authorises nothing. Open: deploy (Stefan).** | `test/unit/aztec/deployments-registry.test.ts`, preflight |
 | G6 | Agreements usable from the chat | Built: Private agreement in the attach menu, cards for invitations and address announcements, verify and accept, claim, refund, withdraw, cancel (`docs/chat/AGREEMENTS.md`). Open: a recorded two-account session in browsers **Client delta: direct private payment from the DM (R-11), payee = pinned address. Open: the session in `docs/chat/G6_SESSION_CHECKLIST.md`.** | Two-account demo |
 | G7 | Proof that the peer controls the pinned Aztec address | Done in code (10 November). Version 2 announcements carry a Schnorr signature by the account's signing key over `hl/aztec-binding/v1 \| address \| signer inbox \| dm:recipient inbox`. The receiver recomputes the address from the signing key, salt and public keys before pinning it as verified. A failed proof is rejected with a warning. On Alpha, private payments go only to verified addresses (`lib/payments/rails.ts`). Limit: proves the signing key, not the privacy keys (`docs/AZTEC_AUDIT_MANIFEST.md` §4). Open: a run between two browsers **Client delta: `verifiedPeerBinding` re-verifies the stored proof (Schnorr and address) every time value moves; the cached flag alone is never trusted. Open: the run between two browsers.** | `test/unit/aztec/peer-binding.test.ts` (7 G7 tests) |
-| G8 | External security review | Open **Unchanged: open. Nothing in the client deltas is audited.** | Report recorded in `deployments/aztec-mainnet.json` (`audit`) |
+| G8 | External security review | Replaced (ADR 007): internal release per scope, evidence in `PROMPT_PUERTA_INTERNA_SIN_AUDITORIA.md` §4.3. Nothing is externally audited. | `deployments/aztec-mainnet.json` → `internalRelease` |
 
 Test tokens (zkUSDC, zkDAI, zkETH, HLT) are testnet tokens with no value. They are never shown as mainnet assets.
 
@@ -231,13 +233,13 @@ An external review cannot be done in code. `docs/AUDIT_SCOPE.md` lists what a re
 2. G3: ask Aztec which private token contracts are live on Alpha, and list a token only after `checkTokenInstance` passes against the Alpha node.
 3. G6: agreements in the conversation (invitation messages, status, claim, refund, withdraw, cancel).
 4. G5: deploy on Alpha (Stefan), record, preflight green.
-5. Small caps, acknowledgement on; raise caps only with an audit.
+5. Small caps, acknowledgement on; raise caps only with the `caps` internal release (ADR 007).
 
 ## Conditions before raising caps or softening the disclaimers
 
 Caps (`NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS`, per-payment limits) and the "not audited" notices stay as they are until every line below is true and recorded here with a date and a link. Any single one missing keeps the current caps.
 
-1. Third-party audit of `contracts/aztec/escrow` and `contracts/aztec/streams` (including the deposit and creation nullifier changes), findings fixed, report public.
+1. Internal release `agreements` (and `agreements-cusdc` for cUSDC) of `contracts/aztec/escrow` and `contracts/aztec/streams` (including the deposit and creation nullifier changes), with the evidence of `PROMPT_PUERTA_INTERNA_SIN_AUDITORIA.md` §4.3 (ADR 007; it replaced the third-party audit).
 2. Aztec Alpha release in use has no open critical advisory from Aztec Labs; the node identity pins (`lib/aztec/fees.ts`, `lib/aztec/fee-juice.ts`) match it.
 3. CI "SDK still encrypts the wallet stores" green on the exact SDK version shipped; no plaintext `pxe_data*` / `wallet_data*` store left after one sign-in (manual check in two browsers).
 4. Subresource Integrity active in production (every `<script>` from `/_next/` carries `integrity`), and the proving VK pins (`scripts/zk/check-artifacts.mjs`) green on the deployed commit.
