@@ -459,6 +459,8 @@ const RETIRED_PAGES: Record<string, string> = {
   developers: '/docs/developers', developer: '/docs/developers', 'api-docs': '/docs/developers',
   // how-it-works is served again since 11 Dec 2026 (app/how-it-works): the landing's explanations.
   faq: '/docs/overview',
+  // Ledger Studio was removed on 17 Dec 2026 (Stefan's decision); its API stays 410 in middleware.ts.
+  studio: '/chat',
 };
 
 /** Where a retired page path should go, or null when the path is still served. */

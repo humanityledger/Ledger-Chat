@@ -39,7 +39,7 @@ const QUIET_ROUTES = [/^\/$/, /^\/connect/, /^\/docs/, /^\/privacy/, /^\/terms/,
  * The island belongs to Ledger Chat. Anywhere else (docs, dashboard, landing, sign-in) it is not
  * drawn, except for a live call kept alive off /chat; the app's toasts there use the plain toaster.
  */
-export const LEDGER_CHAT_ROUTES = [/^\/chat(\/|$)/, /^\/studio(\/|$)/];
+export const LEDGER_CHAT_ROUTES = [/^\/chat(\/|$)/];
 export const isLedgerChatRoute = (pathname: string) => LEDGER_CHAT_ROUTES.some((r) => r.test(pathname));
 
 /**

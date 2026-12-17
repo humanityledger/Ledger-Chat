@@ -1,5 +1,5 @@
 import React from "react";
-import { Blocks, Bot, Fuel, KeyRound, Laptop, MessageSquare, Server, Smartphone, type LucideIcon } from "lucide-react";
+import { Blocks, Fuel, KeyRound, Laptop, MessageSquare, Server, Smartphone, type LucideIcon } from "lucide-react";
 import type { FeatureState, FigureKind } from "@/lib/docs/types";
 import s from "./Docs.module.css";
 
@@ -146,14 +146,6 @@ const ECOSYSTEM: { title: string; icon: LucideIcon; items: { name: string; text:
       { name: "Private agreements", text: "Escrow and streams on Aztec", state: "development" },
     ],
   },
-  {
-    title: "Studio",
-    icon: Bot,
-    items: [
-      { name: "Chat and artifacts", text: "Open models on Groq, free", state: "available" },
-      { name: "Code mode", text: "Workspace tools, no sandbox", state: "available" },
-    ],
-  },
 ];
 
 function Ecosystem() {
@@ -259,19 +251,6 @@ function PrivatePayment() {
   );
 }
 
-function StudioPath() {
-  return (
-    <Sequence
-      actors={[{ name: "Your browser", icon: Laptop, you: true }, { name: "Our server", icon: Server }, { name: "Groq", icon: Bot }]}
-      steps={[
-        { by: 0, to: 1, text: "Sends the chat, its files and settings. The history lives on your device only." },
-        { by: 1, text: "Checks your session, plan and allowance, then fits the call to 8,000 tokens per minute.", note: "Oldest messages left out first, and you are told" },
-        { by: 1, to: 2, text: "Calls an open model (GPT-OSS 120B, 20B or Qwen); a busy model falls back to another." },
-        { by: 1, to: 0, text: "Streams text, tool calls and artifacts back; usage is counted in tokens, never billed." },
-      ]}
-    />
-  );
-}
 
 const FIGURES: Record<FigureKind, () => React.ReactElement> = {
   architecture: Architecture,
@@ -279,7 +258,6 @@ const FIGURES: Record<FigureKind, () => React.ReactElement> = {
   ecosystem: Ecosystem,
   "device-link": DeviceLink,
   "private-payment": PrivatePayment,
-  "studio-path": StudioPath,
 };
 
 /** Not texts: left as they are even if a dictionary had the same word. */

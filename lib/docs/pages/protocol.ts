@@ -407,18 +407,12 @@ export const whitepaper: DocPage = {
       t: "p",
       text: "Because most people hold no AZTEC, a contact can pay the fees for them. The new user shares a link that carries their Aztec address and the hash of a claim secret reserved for this purpose; the contact deposits AZTEC for that address from their own Ethereum wallet. Only the recipient can claim it, and the deposit is public on Ethereum: the contact's address, the recipient's Aztec address and the amount.",
     },
-    { t: "h2", text: "8. Ledger Studio", id: "studio" },
-    {
-      t: "p",
-      text: "Ledger Studio, the AI workspace, runs on open weight models (GPT-OSS 120B and 20B, Qwen) served by Groq at no cost to users. Conversations are stored on the user's device and sent with each turn; the server keeps none of them. It checks the session, the plan and an allowance counted in tokens, then fits each call to the provider's limit of 8,000 tokens per minute by leaving out the oldest messages first and telling the user. A model that is busy falls back to another. Studio is not end to end encrypted: what is sent to it is processed by the provider.",
-    },
-    { t: "figure", kind: "studio-path", caption: "Figure 4. One Studio turn, from the browser to the model and back." },
-    { t: "h2", text: "9. Device protection", id: "pin" },
+    { t: "h2", text: "8. Device protection", id: "pin" },
     {
       t: "p",
       text: "Since 11 November 2026 the PIN screen is off (build flag `NEXT_PUBLIC_ENCLAVE_PIN_LOCK`); a passkey, or the wallet for older accounts, together with ZKPassport is what admits a person. When it is on, access to Ledger Chat on a device is gated by a six digit PIN. The server stores Argon2id of the PIN with a per account salt and a server held pepper, limits concurrent hashing work, and allows eight attempts per five minute window. The PIN gates the interface; it is not used to derive message keys.",
     },
-    { t: "h2", text: "10. Threat model", id: "threat-model" },
+    { t: "h2", text: "9. Threat model", id: "threat-model" },
     {
       t: "table",
       head: ["Adversary", "Can", "Cannot"],
@@ -434,12 +428,12 @@ export const whitepaper: DocPage = {
         ["Malware on the user's device", "Everything the user can see.", "Nothing prevents this. No software only design can."],
       ],
     },
-    { t: "h2", text: "11. Scaling", id: "scaling" },
+    { t: "h2", text: "10. Scaling", id: "scaling" },
     {
       t: "p",
       text: "Web servers are stateless. PostgreSQL is reached through a connection pooler, with a direct connection reserved for migrations. Online status, device linking codes and requests to add a device are written to Redis with an expiry rather than to the database or to a server's memory. Rate limits counted in each server's memory where no shared check is configured, and polling in parts of the interface, are the current limits on horizontal scaling. ZKPassport proofs are checked a few at a time on each server; further proofs wait in order for up to forty seconds.",
     },
-    { t: "h2", text: "12. Open problems", id: "open-problems" },
+    { t: "h2", text: "11. Open problems", id: "open-problems" },
     {
       t: "ul",
       items: [
@@ -497,7 +491,6 @@ export const ecosystem: DocPage = {
         { title: "Messaging client", text: "XMTP client, MLS conversations and delivery.", href: "https://github.com/humanityledger/Humanity-Ledger/tree/main/lib/xmtp", icon: "message", external: true },
         { title: "Private wallet", text: "Aztec account, proofs on the device, Fee Juice and network pins.", href: "https://github.com/humanityledger/Humanity-Ledger/tree/main/lib/aztec", icon: "wallet", external: true },
         { title: "Circuits and contracts", text: "Noir circuits and Aztec contracts for agreements, with their verification keys.", href: "https://github.com/humanityledger/Humanity-Ledger/tree/main/circuits", icon: "code", external: true },
-        { title: "Ledger Studio", text: "Agent loop, Groq client and token metering.", href: "https://github.com/humanityledger/Humanity-Ledger/tree/main/lib/studio", icon: "server", external: true },
         { title: "Security tests", text: "Adversarial, invariant and end to end protocol tests run on every change.", href: "https://github.com/humanityledger/Humanity-Ledger/tree/main/test", icon: "shield", external: true },
       ],
     },

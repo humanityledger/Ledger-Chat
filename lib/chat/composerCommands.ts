@@ -11,7 +11,7 @@
  * A typed command is never sent to the other person: it opens its sheet instead.
  */
 
-export type ComposerCommandId = 'pay' | 'request' | 'poll' | 'schedule' | 'meet' | 'gif' | 'location' | 'studio';
+export type ComposerCommandId = 'pay' | 'request' | 'poll' | 'schedule' | 'meet' | 'gif' | 'location';
 
 export interface ComposerCommand {
   id: ComposerCommandId;
@@ -34,7 +34,6 @@ export const COMPOSER_COMMANDS: readonly ComposerCommand[] = [
   { id: 'meet', cmd: '/meet', label: 'Schedule a call' },
   { id: 'gif', cmd: '/gif', label: 'Search GIFs' },
   { id: 'location', cmd: '/location', label: 'Share your location' },
-  { id: 'studio', cmd: '/studio', label: 'Ask Ledger Studio (AI)' },
 ];
 
 export interface CommandContext {

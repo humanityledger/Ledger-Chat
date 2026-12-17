@@ -17,7 +17,7 @@ type GateState = 'INTRO' | 'AUTH' | 'APP';
 // the server lets a signed-out visitor in and this gate sends them to /connect. /beta (open to signed-out
 // visitors since #242) and the informational pages were missing (23/11/2026).
 const PUBLIC_PAGES = [
-    '/', '/connect', '/terms', '/privacy', '/chat', '/studio', '/docs',
+    '/', '/connect', '/terms', '/privacy', '/chat', '/docs',
     '/beta', '/alpha', '/u', '/status', '/protocol', '/record', '/brief', '/security', '/trust', '/how-it-works', '/legal', '/dashboard',
     // Opened in a wallet app's own browser, where nobody is signed in (middleware.ts, 3 Dec 2026).
     '/fees',
@@ -69,7 +69,7 @@ export function TitaniumGate({ children, requiredTier = 'PRO' }: TitaniumGatePro
         return () => clearTimeout(emergency);
     }, [state, forceVisible]);
     
-    // Strict Whitelist: connect, docs, terms, privacy, chat and studio are always visible.
+    // Strict Whitelist: connect, docs, terms, privacy and chat are always visible.
     // /chat handles its own auth — TitaniumGate must not gate them.
     const isPublicPage = isPublicPath(pathname);
 

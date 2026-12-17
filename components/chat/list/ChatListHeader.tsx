@@ -1,12 +1,12 @@
 'use client';
 /**
  * The top of the Chats list, without data: the section title with its two actions (wide screens),
- * the identity bar with Studio, requests and More (phones) and the search field. LedgerChatV2
+ * the identity bar with requests and More (phones) and the search field. LedgerChatV2
  * passes values and handlers; the More menu comes in as `menu`. Pure, so the chat list harness
  * (/chat?e2e=chatlist) mounts the same markup that the app draws.
  */
 import React from 'react';
-import { Bell, MoreHorizontal, Search, Sparkles as StudioIcon } from 'lucide-react';
+import { Bell, MoreHorizontal, Search } from 'lucide-react';
 import { BellIcon, PlusIcon } from '@/components/chat/icons/LedgerIcons';
 import { GoldTick } from '@/components/personhood/GoldTick';
 import { useT } from '@/lib/i18n/client';
@@ -67,7 +67,6 @@ export function ChatListMobileBar(p: {
   moreOpen: boolean;
   menu: React.ReactNode;
   onProfile: () => void;
-  onStudio: () => void;
   onRequests: () => void;
   onToggleMore: () => void;
 }) {
@@ -92,15 +91,6 @@ export function ChatListMobileBar(p: {
         </span>
       </button>
       <div className="flex items-center gap-0.5 shrink-0">
-        <button
-          type="button"
-          onClick={p.onStudio}
-          className={`icon-btn w-9 h-9 rounded-full hover:bg-[#f2f4f7] flex items-center justify-center text-[#15171c] transition-colors ${FOCUS}`}
-          title={tr("Ledger Studio")}
-          aria-label={tr("Open Ledger Studio")}
-        >
-          <StudioIcon size={17} strokeWidth={1.75} />
-        </button>
         <button
           type="button"
           onClick={p.onRequests}

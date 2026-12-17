@@ -75,7 +75,6 @@ function ChatList({ empty, loading, archived = false, activePeer, onOpen }: { em
           moreOpen={false}
           menu={null}
           onProfile={() => undefined}
-          onStudio={() => undefined}
           onRequests={() => undefined}
           onToggleMore={() => undefined}
         />
@@ -245,7 +244,6 @@ export default function ChatListHarness({ view }: { view: 'chatlist' | 'conversa
                       moreOpen={false}
                       menu={null}
                       onProfile={() => undefined}
-                      onStudio={() => undefined}
                       onRequests={() => undefined}
                       onToggleMore={() => undefined}
                     />
