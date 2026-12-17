@@ -40,6 +40,12 @@ describe('Liquid Porcelain Glass', () => {
     }
   });
 
+  it('the dock stays legible over the darkest content behind it (17 Dec 2026: more see-through)', () => {
+    const black: RGB = [0, 0, 0];
+    expect(ratio(ink, over(token('lg-dock'), black))).toBeGreaterThanOrEqual(7);
+    expect(ratio(ink2, over(token('lg-dock'), black))).toBeGreaterThanOrEqual(4.5);
+  });
+
   it('the active capsule keeps its label readable', () => {
     const bg = over(token('lg-active-capsule'), over(token('lg-dock'), white));
     expect(ratio(ink, bg)).toBeGreaterThanOrEqual(7);
@@ -64,7 +70,8 @@ describe('Liquid Porcelain Glass', () => {
     expect(nav).toContain("{ id: 'chats', label: 'Chats'");
     expect(nav).toContain("{ id: 'calls', label: 'Calls'");
     expect(nav).toContain("{ id: 'updates', label: 'Stories'");
-    expect(nav).toContain('layoutId="lg-dock-capsule"');
+    // One lens for the whole dock (17 Dec 2026), not a capsule per tab.
+    expect(nav).toContain('className="lg-dock-capsule lg-dock-lens absolute rounded-full pointer-events-none"');
     expect(nav).toContain("onClick={() => onTabChange('communities')}");
     expect(nav).not.toContain('h-[2px]');
   });
