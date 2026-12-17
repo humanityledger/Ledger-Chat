@@ -461,12 +461,17 @@
 .stepMarkFail { background: var(--danger); border-color: var(--danger); color: #fff; }
 .actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
   margin-top: 14px;
 }
 .actionsSpread { justify-content: space-between; }
 .btn {
+  /* Keys keep their size and wrap to a second row on a narrow phone or a long language, instead of
+     running out of the island (four keys with "Back to the call" need ~340 px; 17 Dec 2026). */
+  flex: none;
+  white-space: nowrap;
   height: 40px;
   min-width: 40px;
   padding: 0 16px;

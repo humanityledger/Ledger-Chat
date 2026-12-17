@@ -426,7 +426,9 @@ export function CallClock({ startedAt }: { startedAt: number | null }) {
     const id = setInterval(() => tick((n) => n + 1), 1000);
     return () => clearInterval(id);
   }, [startedAt]);
-  return <>{formatCallDuration(startedAt ? (Date.now() - startedAt) / 1000 : 0)}</>;
+  // translate="no": a page translator (Chrome's) wraps text in its own elements, and React then updates a
+  // text node that is no longer on screen, so the clock froze on a translated page (17 Dec 2026, Android).
+  return <span translate="no">{formatCallDuration(startedAt ? (Date.now() - startedAt) / 1000 : 0)}</span>;
 }
 
 /**

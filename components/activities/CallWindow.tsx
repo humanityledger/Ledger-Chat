@@ -181,7 +181,8 @@ export function CallWindow({ announce }: { announce: (text: string) => void }) {
   const peer = call.attributes.peer;
   const { phase, connectedAt, micMuted, cameraOff } = call.state;
   const warn = phase === 'reconnecting';
-  const timer = connectedAt ? formatElapsed(now - connectedAt) : phase === 'outgoing' ? 'Calling' : 'Connecting';
+  // Shown on the window, so in the reader's language (it was English on every language, 17 Dec 2026).
+  const timer = connectedAt ? formatElapsed(now - connectedAt) : phase === 'outgoing' ? t("Calling") : t("Connecting");
   const spoken = `Call with ${peer}, ${warn ? 'reconnecting' : connectedAt ? spokenDuration(now - connectedAt) : timer.toLowerCase()}${micMuted ? ', muted' : ''}. Arrow keys move the window, Enter opens the full call, Escape puts it in the island.`;
   const showChrome = chrome || dragging.current;
 
@@ -219,10 +220,18 @@ export function CallWindow({ announce }: { announce: (text: string) => void }) {
 
       {video && !inBrowserPip ? (
         <>
+          {/* Until the first frame: who it is and that the picture is on its way, not a black box
+              (17 Dec 2026, Android). */}
+          {ratio === null && (
+            <div className={s.noVideo} aria-hidden="true">
+              <span className={s.voiceAvatar}>{initials(peer)}</span>
+              <span>{t("Waiting for video…")}</span>
+            </div>
+          )}
           {hasLiveVideo(local) && size === 'large' && (
             <div className={s.selfView} aria-hidden="true"><video ref={selfRef} autoPlay playsInline muted /></div>
           )}
-          <span className={s.chip} aria-hidden="true">
+          <span className={s.chip} aria-hidden="true" translate="no">
             <span className={`${s.chipDot} ${warn ? s.chipDotWarn : ''}`} />
             {warn ? t("Reconnecting") : timer}
           </span>
