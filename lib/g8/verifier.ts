@@ -8,9 +8,22 @@
  */
 import { MAX_CLOCK_SKEW_SECONDS } from '@/lib/g8/constants';
 import { contextBinding, type ContextInput } from '@/lib/g8/hash';
+import circuitPin from '@/lib/g8/circuit-pin.json';
 
-/** Filled by the release that pins the compiled circuit (sha256 of the artifact + VK). */
-export const G8_CIRCUIT: { artifactSha256: string; vkHex: string } | null = null;
+/**
+ * The pinned circuit, from lib/g8/circuit-pin.json, which only the "G8 admission circuit" workflow
+ * writes (scripts/g8/pin-circuit.mjs, B7). Null while that file is absent or malformed: then every
+ * proof is rejected with 'circuit-not-pinned'.
+ */
+export function parseCircuitPin(raw: unknown): { artifactSha256: string; vkHex: string } | null {
+  const r = raw as { artifactSha256?: unknown; vkHex?: unknown } | null;
+  if (!r || typeof r !== 'object') return null;
+  if (typeof r.artifactSha256 !== 'string' || !/^[0-9a-f]{64}$/.test(r.artifactSha256)) return null;
+  if (typeof r.vkHex !== 'string' || !/^(?:[0-9a-f]{2}){64,}$/.test(r.vkHex)) return null;
+  return { artifactSha256: r.artifactSha256, vkHex: r.vkHex };
+}
+
+export const G8_CIRCUIT: { artifactSha256: string; vkHex: string } | null = parseCircuitPin(circuitPin);
 
 export interface AdmissionProof {
   proofHex: string;
@@ -77,17 +90,30 @@ export async function verifyAdmissionProof(p: AdmissionProof, st: VerifierState)
   if (!(await st.consumeNonce(p.context.nonce, low(st.wallet)).catch(() => false))) return { ok: false, reason: 'replay' };
   if (!G8_CIRCUIT) return { ok: false, reason: 'circuit-not-pinned' };
   try {
-    const { UltraHonkVerifierBackend } = await import('@aztec-foundation/bb.js') as unknown as { UltraHonkVerifierBackend: new (vk: Uint8Array) => { verifyProof(x: { proof: Uint8Array; publicInputs: string[] }): Promise<boolean> } };
+    // @aztec-foundation/bb.js 6.0.0 (the Aztec 6.0.0 toolchain): the verifier takes a Barretenberg
+    // instance and the VK travels with the proof. The VK is this server's pin, never the prover's.
+    const { Barretenberg, UltraHonkVerifierBackend } = (await import('@aztec-foundation/bb.js')) as unknown as {
+      Barretenberg: { new: (o?: { threads?: number }) => Promise<{ destroy(): Promise<void> }> };
+      UltraHonkVerifierBackend: new (api: unknown) => { verifyProof(x: { proof: Uint8Array; publicInputs: string[]; verificationKey: Uint8Array }): Promise<boolean> };
+    };
+    // bb.js takes each public input as a 32-byte big-endian field element in hex.
+    const field = (x: string | number | bigint) => '0x' + BigInt(x).toString(16).padStart(64, '0');
     const hex = (h: string) => Uint8Array.from((h.replace(/^0x/, '').match(/../g) ?? []).map(b => parseInt(b, 16)));
-    const v = new UltraHonkVerifierBackend(hex(G8_CIRCUIT.vkHex));
+    const api = await Barretenberg.new({ threads: 1 });
     const pi = p.publicInputs;
     // Public inputs in circuit order. Scope, sanction root and context are this verifier's own
     // values; root, tag, t_min and tier mask were checked above.
     const c = await contextBinding({ wallet: st.wallet, inbox: st.inbox, nonce: p.context.nonce, tNow: p.context.tNow });
-    const ok = await v.verifyProof({
-      proof: hex(p.proofHex),
-      publicInputs: [pi.root, st.sanctionRoot, st.myScope, pi.tag, '0x' + c.toString(16), '0x' + pi.tMin.toString(16), '0x' + pi.tierMask.toString(16)],
-    });
+    let ok = false;
+    try {
+      ok = await new UltraHonkVerifierBackend(api).verifyProof({
+        proof: hex(p.proofHex),
+        publicInputs: [pi.root, st.sanctionRoot, st.myScope, pi.tag, c, pi.tMin, pi.tierMask].map(field),
+        verificationKey: hex(G8_CIRCUIT.vkHex),
+      });
+    } finally {
+      await api.destroy().catch(() => undefined);
+    }
     return ok ? { ok: true, tag: pi.tag } : { ok: false, reason: 'proof' };
   } catch {
     return { ok: false, reason: 'proof' };
