@@ -77,6 +77,23 @@ describe('X-Wing (draft-06 construction)', () => {
     expect(bytesToHex(xwingEncapsulate(a.publicKey).cipherText)).not.toBe(bytesToHex(xwingEncapsulate(a.publicKey).cipherText));
   });
 
+  it('refuses malicious public keys and ciphertexts (low-order X25519, ML-KEM modulus check)', () => {
+    const a = xwingKeygen(seed(6));
+    const lowOrder = Uint8Array.from(a.publicKey);
+    lowOrder.fill(0, 1184);
+    expect(() => xwingEncapsulate(lowOrder)).toThrow();
+    const badM = Uint8Array.from(a.publicKey);
+    badM[0] = 0xff;
+    badM[1] = 0xff;
+    expect(() => xwingEncapsulate(badM)).toThrow(/modulus/);
+    // A ciphertext whose X25519 part is a low-order point throws instead of yielding a key:
+    // callers must treat a throw as "no key" (the envelope never reaches this with peer input unchecked).
+    const { cipherText } = xwingEncapsulate(a.publicKey);
+    const badCt = Uint8Array.from(cipherText);
+    badCt.fill(0, 1088);
+    expect(() => xwingDecapsulate(badCt, a.secretKey)).toThrow();
+  });
+
   it('refuses wrong lengths', () => {
     const a = xwingKeygen(seed(5));
     expect(() => xwingKeygen(new Uint8Array(31))).toThrow();

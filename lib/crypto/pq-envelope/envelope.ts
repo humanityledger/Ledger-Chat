@@ -16,6 +16,11 @@
  *   message i:  (key, iv) = HKDF(CK_i, info = "hl.pq.msg", 44 bytes); CK_{i+1} = HKDF(CK_i, "hl.pq.next")
  *   Each key encrypts exactly one message (AES-256-GCM, WebCrypto), and is wiped after use.
  *
+ * Wiring rule (for whoever connects this): the chain is chosen by the installation that XMTP/MLS
+ * authenticated as the sender, never by the envelope's own `from` field, and `from` must equal it.
+ * Anyone in the conversation can make the receiver derive up to MAX_SKIP keys with a forged
+ * envelope before authentication fails (no state changes); only conversation members can send.
+ *
  * Receiving
  *   Out of order: up to MAX_SKIP skipped keys per chain, kept at most MAX_SKIP_AGE_MS. Further
  *   ahead than MAX_SKIP is refused, so a huge counter cannot burn CPU or memory. A message is

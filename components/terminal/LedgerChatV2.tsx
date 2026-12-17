@@ -9996,10 +9996,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                       <ComposerPlusIcon size={24} strokeWidth={1.75} className={`transition-transform duration-300 ${showAppDrawer ? 'rotate-45' : ''}`} />
                     </button>
 
-                    {/* A.2 (17 Dec 2026): on screens under 1024 px the header hides its Pay button, so a private
-                        payment sits one tap away here in a DM. It steps aside while the person writes or records
-                        (lib/payments/pay-entry.ts); whether a payment may go out is still decided by
-                        lib/payments/direct-private.ts and explained inside ZkMoneyModal. */}
+                    {/* A.2 (17 Dec 2026): from 375 to 1023 px the header hides its Pay button, so a private
+                        payment sits one tap away here in a DM. Under 375 px the field would be too narrow for
+                        "Mensaje"/"Сообщение" (measured), so it stays in the "+" drawer. It steps aside while the
+                        person writes or records (lib/payments/pay-entry.ts); whether a payment may go out is still
+                        decided by lib/payments/direct-private.ts and explained inside ZkMoneyModal. */}
                     {showsComposerPay(
                       {
                         isDm: commandCtx.isDm,
@@ -10012,7 +10013,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                       <button
                         type="button"
                         onClick={() => { setShowAppDrawer(false); setShowZkModal(true); }}
-                        className="lg:hidden lg-orb w-[46px] h-[46px] shrink-0 rounded-full flex items-center justify-center text-[#15171c] transition-transform duration-200 active:scale-95"
+                        className="hidden min-[375px]:flex lg:hidden lg-orb w-[46px] h-[46px] shrink-0 rounded-full items-center justify-center text-[#15171c] transition-transform duration-200 active:scale-95"
                         aria-label={tr("Send a private payment")}
                         title={tr("Send a private payment")}
                         data-testid="composer-pay"

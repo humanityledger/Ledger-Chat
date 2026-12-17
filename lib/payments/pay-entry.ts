@@ -40,8 +40,8 @@ export function offersPayment(c: PayEntryContext): boolean {
 }
 
 /**
- * The round Pay button beside "+" in the composer, on screens where the header hides its Pay
- * button (under 1024 px). It steps aside while the person writes or records, so the field keeps
+ * The round Pay button beside "+" in the composer, from 375 to 1023 px (the header has its own
+ * from 1024 px; under 375 px the field would be too narrow, so the "+" drawer keeps the entry). It steps aside while the person writes or records, so the field keeps
  * its width on a 320 px screen; the "+" drawer still has the entry then.
  */
 export function showsComposerPay(c: PayEntryContext, s: ComposerState): boolean {

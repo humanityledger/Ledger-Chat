@@ -54,6 +54,7 @@ function response(req: string, over: Record<string, unknown> = {}, ctxOver: Part
 function match(resp: string, req: string, extra: Partial<Parameters<typeof matchResponse>[0]> = {}) {
   return matchResponse({
     response: resp,
+    responseSenderInboxId: PEER,
     history: [{ senderInboxId: ME, content: req }],
     myInboxId: ME,
     peerInboxId: PEER,
@@ -176,6 +177,13 @@ describe('matchResponse', () => {
     const m = run();
     expect(m.ok).toBe(false);
     if (!m.ok) expect(m.reason).toBe(reason);
+  });
+
+  it('the authenticated sender must be the other person, whatever the message says', () => {
+    const req = request();
+    // A third party (or my own device) sends a response that names the peer as prover.
+    expect(match(response(req), req, { responseSenderInboxId: 'inboxThird000001' })).toEqual({ ok: false, reason: 'wrong-people' });
+    expect(match(response(req), req, { responseSenderInboxId: ME })).toEqual({ ok: false, reason: 'wrong-people' });
   });
 
   it('a request sent by the other person never authorises their own answer', () => {

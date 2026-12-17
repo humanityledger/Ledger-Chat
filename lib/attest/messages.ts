@@ -302,6 +302,11 @@ export type MatchResult =
  */
 export function matchResponse(p: {
   response: unknown;
+  /**
+   * Who sent the response message, as XMTP authenticated it. The `prover` inside the message is
+   * written by the sender and proves nothing by itself; both must be the other participant.
+   */
+  responseSenderInboxId: string;
   history: readonly HistoryMessage[];
   myInboxId: string;
   peerInboxId: string;
@@ -327,6 +332,7 @@ export function matchResponse(p: {
   if (!request) return { ok: false, reason: 'no-request' };
   if (!mine) return { ok: false, reason: 'not-mine' };
   if (r.context.conversation !== p.conversationId) return { ok: false, reason: 'wrong-conversation' };
+  if (p.responseSenderInboxId !== p.peerInboxId) return { ok: false, reason: 'wrong-people' };
   if (r.context.verifier !== p.myInboxId || r.context.prover !== p.peerInboxId) return { ok: false, reason: 'wrong-people' };
   if (r.context.nonce !== request.nonce) return { ok: false, reason: 'nonce' };
   const reqExp = Date.parse(request.expiresAt);
