@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
   if (!keys) return NextResponse.json({ verified: false, code: 'NOTHING_TO_CLAIM' }, { status: 400, headers: NO_STORE });
   const outcome = await bindPerson(wallet, keys.docKey, keys.personKey, keys.displayName);
   if (!outcome.ok) {
-    return NextResponse.json({ verified: false, code: outcome.code, ...(outcome.otherWallet ? { otherWallet: outcome.otherWallet } : {}) }, { status: 409, headers: NO_STORE });
+    return NextResponse.json({ verified: false, code: outcome.code, ...(outcome.otherWallet ? { otherWallet: outcome.otherWallet } : {}) }, { status: outcome.code === 'CHECK_UNAVAILABLE' ? 503 : 409, headers: NO_STORE });
   }
   await claimChallenge(nonce);
   const res = NextResponse.json({ verified: true }, { headers: NO_STORE });

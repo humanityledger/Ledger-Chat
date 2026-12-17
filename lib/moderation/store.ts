@@ -38,7 +38,19 @@ async function liveSuspensions(where: any): Promise<SuspensionRow[]> {
   return rows.filter((s) => suspensionIsLive(s));
 }
 
-/** The live suspension that applies to this wallet or to its person, or null. Fails open. */
+/**
+ * Thrown when the suspension lookup cannot run (database down, table missing). Operator decision of
+ * 17 December 2026: the check fails CLOSED. Callers answer 503 "try again", never "allowed".
+ */
+export class SuspensionCheckUnavailable extends Error {
+  readonly code = 'CHECK_UNAVAILABLE';
+  constructor(cause?: unknown) {
+    super('The suspension check is unavailable.');
+    this.cause = cause;
+  }
+}
+
+/** The live suspension that applies to this wallet or to its person, or null. Fails closed (throws). */
 export async function findSuspensionForWallet(wallet: string): Promise<SuspensionRow | null> {
   const w = wallet.toLowerCase();
   try {
@@ -49,12 +61,12 @@ export async function findSuspensionForWallet(wallet: string): Promise<Suspensio
     const rows = await liveSuspensions({ OR: or });
     return rows.find((s) => suspensionMatches(s, { wallet: w, docKeys, personKey })) ?? null;
   } catch (e) {
-    console.warn('[moderation] suspension lookup failed, allowing:', (e as Error)?.message);
-    return null;
+    console.warn('[moderation] suspension lookup failed, refusing:', (e as Error)?.message);
+    throw new SuspensionCheckUnavailable(e);
   }
 }
 
-/** The live suspension that applies to a document or person key (used before binding a new account). Fails open. */
+/** The live suspension that applies to a document or person key (used before binding a new account). Fails closed (throws). */
 export async function findSuspensionForPerson(docKey: string, personKey: string | null): Promise<SuspensionRow | null> {
   try {
     const or: any[] = [{ docKeys: { has: docKey } }];
@@ -62,8 +74,8 @@ export async function findSuspensionForPerson(docKey: string, personKey: string 
     const rows = await liveSuspensions({ OR: or });
     return rows.find((s) => suspensionMatches(s, { docKeys: [docKey], personKey })) ?? null;
   } catch (e) {
-    console.warn('[moderation] person suspension lookup failed, allowing:', (e as Error)?.message);
-    return null;
+    console.warn('[moderation] person suspension lookup failed, refusing:', (e as Error)?.message);
+    throw new SuspensionCheckUnavailable(e);
   }
 }
 

@@ -331,8 +331,13 @@ jobs:
           FAIL=0
           for pattern in "${PATTERNS[@]}"; do
             # The legal notice must name the owner (LSSI art. 10), so the legal
-            # files, the docs and this workflow are allowed to.
-            HITS=$(git grep -l "$pattern" -- ':!*.log' ':!*.jsonl' ':!NOTICE' ':!LICENSE' ':!lib/constants/legalEntity.ts' ':!lib/docs/pages/company.ts' ':!app/team/**' ':!docs/**' ':!.github/**' 2>/dev/null || true)
+            # files, the docs and this workflow are allowed to. Also allowed (17 Dec 2026,
+            # operator decision; everything else says "the operator"):
+            #   LICENSE-MIT, TRADEMARKS.md and the copyright line in app/layout.tsx: legal notices;
+            #   lib/i18n/**: translations of those notices and of the terms;
+            #   prisma/migrations/**: applied migrations, whose checksum Prisma verifies;
+            #   contracts/aztec/**: comments inside compiled sources (changing them means a recompile).
+            HITS=$(git grep -l "$pattern" -- ':!*.log' ':!*.jsonl' ':!NOTICE' ':!LICENSE' ':!LICENSE-MIT' ':!TRADEMARKS.md' ':!app/layout.tsx' ':!lib/i18n/**' ':!prisma/migrations/**' ':!contracts/aztec/**' ':!lib/constants/legalEntity.ts' ':!lib/docs/pages/company.ts' ':!app/team/**' ':!docs/**' ':!.github/**' 2>/dev/null || true)
             if [ -n "$HITS" ]; then
               echo "WARNING: Personal name pattern '$pattern' found in: $HITS"
               FAIL=1

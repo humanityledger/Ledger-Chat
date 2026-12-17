@@ -6968,5 +6968,8 @@
  "Reduce background noise": "降低背景噪音",
  "Noise suppression on your microphone": "麦克风降噪",
  "Hide my IP address, video, vibration": "隐藏我的 IP 地址、视频、振动",
- "When a call starts": "通话开始时"
+ "When a call starts": "通话开始时",
+ "Ledger Chat could not finish the check right now. Nothing was saved. Try again in a minute.": "Ledger Chat 暂时无法完成检查。未保存任何内容。请一分钟后重试。",
+ "Internal release of the portal": "门户的内部发布",
+ "Required before the portal holds anyone’s funds. On Ethereum mainnet each withdrawal also needs a second, independent check (BN254).": "在门户保管任何人的资金之前必须完成。在以太坊主网上，每笔提款还需要第二次独立检查（BN254）。"
 }

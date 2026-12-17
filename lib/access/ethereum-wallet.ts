@@ -62,7 +62,7 @@ export function ethereumAccessClosingSoon(
 }
 
 /**
- * R6, option B (decision of Stefan Antonio Cirisanu, 13 Dec 2026, docs/design/R6_CIERRE_ENTRADA_ETHEREUM.md): after the
+ * R6, option B (operator decision, 13 Dec 2026, docs/design/R6_CIERRE_ENTRADA_ETHEREUM.md): after the
  * date, an account that has not verified still opens its own private wallet and the node relay it needs, and nothing
  * else, so nobody loses the way to their money. The chat, the communities, /fees and every other API stay closed until
  * ZKPassport. What the wallet may do with cUSDC is still decided by the server (lib/beta), as before the date.

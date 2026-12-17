@@ -6968,5 +6968,8 @@
  "Reduce background noise": "Подавлять фоновый шум",
  "Noise suppression on your microphone": "Шумоподавление для вашего микрофона",
  "Hide my IP address, video, vibration": "Скрытие IP-адреса, видео, вибрация",
- "When a call starts": "В начале звонка"
+ "When a call starts": "В начале звонка",
+ "Ledger Chat could not finish the check right now. Nothing was saved. Try again in a minute.": "Ledger Chat сейчас не удалось завершить проверку. Ничего не сохранено. Попробуйте ещё раз через минуту.",
+ "Internal release of the portal": "Внутренний выпуск портала",
+ "Required before the portal holds anyone’s funds. On Ethereum mainnet each withdrawal also needs a second, independent check (BN254).": "Необходим, прежде чем портал будет хранить чьи-либо средства. В основной сети Ethereum каждый вывод дополнительно требует второй, независимой проверки (BN254)."
 }

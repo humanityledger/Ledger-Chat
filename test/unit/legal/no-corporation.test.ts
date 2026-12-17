@@ -1,6 +1,6 @@
 /**
  * Package 2: no route, page or library claims a company that does not exist. Until the S.L. is
- * incorporated the provider is Stefan Antonio Cirisanu, a private individual (lib/constants/legalEntity.ts).
+ * incorporated the provider is the operator, a private individual (lib/constants/legalEntity.ts).
  */
 import fs from 'node:fs';
 import path from 'node:path';

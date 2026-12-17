@@ -160,12 +160,16 @@ describe('suspensions', () => {
     expect(suspensionUntil(-3, now)).toBeNull();
   });
   it('another document of the person cannot open a new account, and the app says so', () => {
-    expect(read('lib/personhood/store.ts')).toMatch(/if \(await findSuspensionForPerson\(docKey, personKey\)\) return \{ ok: false, code: 'SUSPENDED' \}/);
+    expect(read('lib/personhood/store.ts')).toMatch(/suspendedPerson = await findSuspensionForPerson\(docKey, personKey\);[\s\S]*return \{ ok: false, code: 'CHECK_UNAVAILABLE' \};[\s\S]*if \(suspendedPerson\) return \{ ok: false, code: 'SUSPENDED' \}/);
     expect(read('components/connect/PersonhoodVerify.tsx')).toMatch(/case 'SUSPENDED':/);
   });
-  it('fail open for everyday checks, and keep no document data', () => {
+  it('the suspension check fails closed (operator decision, 17 Dec 2026), and keeps no document data', () => {
     const store = read('lib/moderation/store.ts');
-    expect(store).toMatch(/suspension lookup failed, allowing/);
+    expect(store).toMatch(/suspension lookup failed, refusing/);
+    expect(store).not.toMatch(/lookup failed, allowing/);
+    expect(read('lib/moderation/gates.ts')).toMatch(/SuspensionCheckUnavailable\) return NextResponse\.json\(CHECK_UNAVAILABLE_BODY, \{ status: 503 \}\)/);
+    expect(read('app/api/chat/communities/[id]/members/route.ts')).toMatch(/suspended === 'unavailable'/);
+    expect(read('components/connect/PersonhoodVerify.tsx')).toMatch(/case 'CHECK_UNAVAILABLE':/);
     expect(read('prisma/schema.prisma')).toMatch(/model PersonSuspension \{[^}]*docKeys\s+String\[\]/);
   });
 });
@@ -272,5 +276,26 @@ describe('coin marks', () => {
     const send = read('components/chat/NativeCryptoSendModal.tsx');
     expect(send).toMatch(/DAI: <TokenLogo symbol="DAI" size=\{20\} \/>/);
     expect(send).not.toMatch(/tr\(t\.icon\)/);
+  });
+});
+
+describe('suspension check fails closed (operator decision, 17 Dec 2026)', () => {
+  it('throws SuspensionCheckUnavailable when the table cannot be read, and the gate answers 503', async () => {
+    const g = globalThis as unknown as { prisma?: unknown };
+    const before = g.prisma;
+    g.prisma = { personSuspension: { findMany: async () => { throw new Error('db down'); } }, personhoodBinding: { findUnique: async () => null }, personhoodDocument: { findMany: async () => [] } };
+    try {
+      const { vi } = await import('vitest');
+      vi.resetModules();
+      const store = await import('@/lib/moderation/store');
+      await expect(store.findSuspensionForWallet('0x' + 'a'.repeat(40))).rejects.toBeInstanceOf(store.SuspensionCheckUnavailable);
+      await expect(store.findSuspensionForPerson('d'.repeat(64), null)).rejects.toBeInstanceOf(store.SuspensionCheckUnavailable);
+      const gates = await import('@/lib/moderation/gates');
+      const res = await gates.refuseIfSuspended('0x' + 'a'.repeat(40));
+      expect(res?.status).toBe(503);
+      expect(await res?.json()).toMatchObject({ code: 'CHECK_UNAVAILABLE' });
+    } finally {
+      g.prisma = before;
+    }
   });
 });

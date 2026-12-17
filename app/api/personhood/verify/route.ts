@@ -99,7 +99,7 @@ export async function POST(req: NextRequest) {
   }
 
   const outcome = await bindPerson(wallet, dKey, pKey, shown);
-  if (!outcome.ok) return fail(409, outcome.code, outcome.otherWallet ? { otherWallet: outcome.otherWallet } : {});
+  if (!outcome.ok) return fail(outcome.code === 'CHECK_UNAVAILABLE' ? 503 : 409, outcome.code, outcome.otherWallet ? { otherWallet: outcome.otherWallet } : {});
   if (isNew && !outcome.already) await countNewVerification();
   const res = NextResponse.json({ verified: true, already: outcome.already }, { headers: NO_STORE });
   await applyPersonhoodPass(res, wallet, true);

@@ -6968,5 +6968,8 @@
  "Reduce background noise": "Reducir el ruido de fondo",
  "Noise suppression on your microphone": "Supresión de ruido en tu micrófono",
  "Hide my IP address, video, vibration": "Ocultar mi dirección IP, vídeo, vibración",
- "When a call starts": "Al empezar una llamada"
+ "When a call starts": "Al empezar una llamada",
+ "Ledger Chat could not finish the check right now. Nothing was saved. Try again in a minute.": "Ledger Chat no ha podido terminar la comprobación ahora mismo. No se ha guardado nada. Inténtalo de nuevo en un minuto.",
+ "Internal release of the portal": "Liberación interna del portal",
+ "Required before the portal holds anyone’s funds. On Ethereum mainnet each withdrawal also needs a second, independent check (BN254).": "Necesaria antes de que el portal guarde fondos de nadie. En la red principal de Ethereum, cada retirada necesita además una segunda comprobación independiente (BN254)."
 }
