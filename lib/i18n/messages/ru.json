@@ -6968,5 +6968,12 @@
  "Reduce background noise": "Подавлять фоновый шум",
  "Noise suppression on your microphone": "Шумоподавление для вашего микрофона",
  "Hide my IP address, video, vibration": "Скрытие IP-адреса, видео, вибрация",
- "When a call starts": "В начале звонка"
+ "When a call starts": "В начале звонка",
+ "Post-quantum encryption": "Постквантовое шифрование",
+ "Post-quantum encryption turned on": "Постквантовое шифрование включено",
+ "Post-quantum encryption turned off": "Постквантовое шифрование выключено",
+ "Could not change post-quantum encryption": "Не удалось изменить постквантовое шифрование",
+ "On: new messages also use X-Wing (ML-KEM-768 + X25519)": "Включено: новые сообщения также защищены X-Wing (ML-KEM-768 + X25519)",
+ "Waiting for {value} device(s), yours or theirs, to turn it on": "Ожидание, пока {value} устройств(а), ваших или собеседника, его включат",
+ "Adds X-Wing (ML-KEM-768 + X25519) inside the current encryption": "Добавляет X-Wing (ML-KEM-768 + X25519) внутри текущего шифрования"
 }

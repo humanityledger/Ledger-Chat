@@ -21,6 +21,7 @@
  */
 
 
+import { pqAfterSend, pqOutgoing, pqTransform, pqTransformList } from './pq-bridge';
 import { diag, short } from './diag';
 import { BoundedLRU } from '@/lib/core/BoundedLRU';
 import { COUNTERFACTUAL_DEFAULT_CHAIN, SCW_CHAINS, detectWalletKind, isPlainEcdsa, type WalletKind } from './wallet-kind';
@@ -1045,7 +1046,13 @@ export async function sendMessage(
           return undefined;
         }
         dm = usable;
-        sentId = await withTimeout<string>(dm.sendOptimistic(content), 5000, 'prepare timeout');
+        // Post-quantum layer (lib/xmtp/pq-bridge.ts, DMs only, never signals): a new session goes
+        // first, then the envelope. If the layer is active and sealing fails, this throws and
+        // nothing is sent in clear.
+        const pq = ephemeral ? { pre: [] as string[], content, plain: undefined } : await pqOutgoing(client, dm, content);
+        for (const pre of pq.pre) await withTimeout<string>(dm.sendOptimistic(pre), 5000, 'prepare timeout');
+        sentId = await withTimeout<string>(dm.sendOptimistic(pq.content), 5000, 'prepare timeout');
+        await pqAfterSend(client, String(dm?.id ?? ''), sentId, pq.plain);
       }
       activeDmCache.set(cacheKey, dm);
       // Serialised per conversation (publishSerial). A timeout here only stops waiting: the
@@ -1533,6 +1540,10 @@ export async function extractPeerAddress(dm: any, selfInboxId: string, selfEthAd
  * XMTP identifier matching is case-sensitive.
  */
 export async function getMessages(client: Client, peerAddress: string): Promise<any[]> {
+  return pqTransformList(client, await getMessagesRaw(client, peerAddress));
+}
+
+async function getMessagesRaw(client: Client, peerAddress: string): Promise<any[]> {
   try {
     const trimmed = (peerAddress || '').trim();
     if (CONVERSATION_ID_RE.test(trimmed)) {
@@ -2009,6 +2020,13 @@ function _isXmtpSystemMsg(msg: any): boolean {
 }
 
 export async function* streamMessages(client: Client, signal?: AbortSignal) {
+  for await (const message of streamMessagesRaw(client, signal)) {
+    const shown = await pqTransform(client, message as any);
+    if (shown) yield shown;
+  }
+}
+
+async function* streamMessagesRaw(client: Client, signal?: AbortSignal) {
   // Sync first so we don't miss messages that arrived before the stream opens.
   try { await client.conversations.sync(); } catch {}
 
@@ -2253,6 +2271,11 @@ export function getOpenXmtpClient(account: string | null | undefined): Client | 
  * long history is never read in full. Used to store messages the live stream missed (LedgerChatV2).
  */
 export async function recentDmMessagesFull(client: Client | null | undefined, peerAddress: string, limit = 30): Promise<any[]> {
+  const raw = await recentDmMessagesFullRaw(client, peerAddress, limit);
+  return client ? pqTransformList(client, raw) : raw;
+}
+
+async function recentDmMessagesFullRaw(client: Client | null | undefined, peerAddress: string, limit = 30): Promise<any[]> {
   if (!client || !/^0x[0-9a-fA-F]{40}$/.test(peerAddress)) return [];
   try {
     const identifier: XmtpIdentifier = { identifier: await checksumAddress(peerAddress), identifierKind: 'Ethereum' };

@@ -189,6 +189,14 @@ export function isPqMessage(content: unknown): boolean {
   return s.startsWith(`{"type":"${ENVELOPE_TYPE}"`) || s.startsWith(`{"type":"${PREKEY_TYPE}"`) || s.startsWith(`{"type":"${SESSION_TYPE}"`);
 }
 
+/** Cache key for a sealed envelope, so this device reads its own message even before XMTP gives it an id. */
+export function envelopeCacheKey(content: string): string {
+  const h = sha256(utf8ToBytes(content));
+  let hex = '';
+  for (let i = 0; i < 16; i++) hex += h[i].toString(16).padStart(2, '0');
+  return `env:${hex}`;
+}
+
 function transcriptHash(conversation: string, m: Pick<SessionMessage, 'from' | 'epoch' | 'wraps'>): Uint8Array {
   const parts: Uint8Array[] = [lp('hl.pq.session.v1'), lp(conversation), lp(norm(m.from)), lp(String(m.epoch))];
   for (const w of [...m.wraps].sort((a, b) => (norm(a.to) < norm(b.to) ? -1 : 1))) parts.push(lp(norm(w.to)), lp(w.ct), lp(w.box));
@@ -406,6 +414,7 @@ export class PqConversation {
       if (env.length > MAX_ENVELOPE_BYTES) throw new Error('pq-session: message too large for the envelope.');
       s.send = { epoch: s.send.epoch, chain: await chain.snapshot() };
       await this.save();
+      await this.deps.store.putPlain(this.conversation, envelopeCacheKey(env), text);
       return env;
     });
   }
@@ -413,6 +422,11 @@ export class PqConversation {
   /** Remembers the plaintext of a message this installation sent, once XMTP gives it an id. */
   rememberSent(messageId: string, text: string): Promise<void> {
     return this.deps.store.putPlain(this.conversation, messageId, text);
+  }
+
+  /** Whether the person turned the layer on here (sending may still wait for the other devices). */
+  enabled(): Promise<boolean> {
+    return this.serial(async () => (await this.st()).enabled);
   }
 
   /** Whether this conversation should send through the layer now. */
@@ -435,7 +449,9 @@ export class PqConversation {
         const fromPeer = norm(m.senderInboxId) !== norm(this.deps.selfInboxId);
         return { kind: 'plain', text: typeof content === 'string' ? content : '', warn: fromPeer && s.peerUsedPq };
       }
-      const cached = await this.deps.store.getPlain(this.conversation, m.id);
+      const cached =
+        (await this.deps.store.getPlain(this.conversation, m.id)) ??
+        (typeof content === 'string' && parseEnvelope(content) ? await this.deps.store.getPlain(this.conversation, envelopeCacheKey(content)) : null);
       if (cached !== null) return { kind: 'text', text: cached, pq: true };
 
       const pre = parsePrekey(content);
@@ -479,6 +495,8 @@ export class PqConversation {
         return { kind: 'control' };
       }
 
+      // A malformed prekey or session is dropped like a valid one: never shown, never used.
+      if (typeof content === 'string' && !content.trimStart().startsWith(`{"type":"${ENVELOPE_TYPE}"`)) return { kind: 'control' };
       const env = parseEnvelope(content);
       if (!env) return { kind: 'unavailable', reason: 'malformed' };
       if (norm(env.from) === norm(this.deps.selfInstallationId)) return { kind: 'unavailable', reason: 'sent-from-this-device-not-cached' };

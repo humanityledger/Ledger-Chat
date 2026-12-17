@@ -2648,7 +2648,7 @@
  "6. Limitations of this note": "6. 本说明的局限",
  "The observation of the connection depends on the reader's browser: one without ML-KEM support negotiates X25519 alone.": "对连接的观察取决于读者的浏览器：不支持 ML-KEM 的浏览器只协商 X25519。",
  "For XMTP we rely on its published description of the guarantee and on the presence of X-Wing in the module we ship; we have not audited XMTP.": "对于 XMTP，我们依据其公布的保障说明以及我们发布的模块中存在 X-Wing 这一事实；我们没有审计 XMTP。",
- "Our own ML-KEM-768 implementation agrees with OpenSSL on every vector tested. That shows functional correctness, not the absence of side channels, and it protects no data until an external review.": "我们自己的 ML-KEM-768 实现在所有测试向量上与 OpenSSL 一致。这证明了功能正确性，而不是不存在侧信道，并且在外部审查之前它不保护任何数据。",
+ "Our own ML-KEM-768 implementation agrees with OpenSSL on every vector tested, and the X-Wing built on it matches the three official IETF vectors. That shows functional correctness, not the absence of side channels, and there is no external audit. It protects messages only in private chats where both people turn on post-quantum encryption, an option that stays off until the operator enables it.": "我们自己的 ML-KEM-768 实现在所有测试向量上与 OpenSSL 一致，基于它构建的 X-Wing 与 IETF 的三个官方向量一致。这证明了功能正确，并不代表不存在侧信道，而且没有外部审计。它只保护双方都开启了后量子加密的私聊中的消息；在运营方启用之前，该选项保持关闭。",
  "The dates of phases 2 to 4 are those published by Aztec and the Ethereum Foundation, and they may move with them.": "第 2 至第 4 阶段的日期是 Aztec 和以太坊基金会公布的日期，可能随之变动。",
  "7. How to verify": "7. 如何验证",
  "[M. Mosca, Cybersecurity in an era with quantum computers: will we be ready?, IACR ePrint 2015/1075](https://eprint.iacr.org/2015/1075)": "[M. Mosca, Cybersecurity in an era with quantum computers: will we be ready?, IACR ePrint 2015/1075](https://eprint.iacr.org/2015/1075)",

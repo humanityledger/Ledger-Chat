@@ -7,6 +7,7 @@ import {
   Star, Palette, Clock, KeyRound, Download, Trash2, Ban, Flag, Copy, Check, Wallet, Link as LinkIcon, Users,
 } from 'lucide-react';
 import { EncryptionInfoSheet } from './EncryptionInfoSheet';
+import { usePostQuantum } from './usePostQuantum';
 import { wasVerified } from '@/lib/chat/verified-contacts';
 import { setSynced, DEVICE_SYNC_EVENT, type DeviceSyncEventDetail } from '@/lib/sync/runtime';
 import { WALLPAPER_OPTIONS } from './WallpaperPickerSheet';
@@ -238,6 +239,19 @@ export function ContactInfoSections({
   const [toast, setToast] = useState<string | null>(null);
   const [modal, setModal] = useState<'disappearing' | 'media' | 'wallpaper' | 'encryption' | null>(null);
   const controlled = mutedProp !== undefined && !!onToggleMute;
+  const pq = usePostQuantum(client, peerAddress, !!group);
+  const togglePq = async () => {
+    if (!pq) return;
+    const r = await pq.toggle();
+    setToast(r === 'on' ? tr("Post-quantum encryption turned on") : r === 'off' ? tr("Post-quantum encryption turned off") : tr("Could not change post-quantum encryption"));
+  };
+  const pqSublabel = !pq
+    ? undefined
+    : pq.status?.state === 'active'
+      ? tr("On: new messages also use X-Wing (ML-KEM-768 + X25519)")
+      : pq.status?.state === 'waiting'
+        ? tr("Waiting for {value} device(s), yours or theirs, to turn it on", { value: pq.status.missing })
+        : tr("Adds X-Wing (ML-KEM-768 + X25519) inside the current encryption");
   const isMuted = controlled ? !!mutedProp : mutedLocal;
 
   const shared = useMemo(() => countShared(messages), [messages]);
@@ -377,6 +391,7 @@ export function ContactInfoSections({
           <Row compact={compact} icon={<Bell {...ICON} />} label={tr("Mute notifications")} toggle={isMuted} onTap={toggleMute} />
           <Row compact={compact} icon={<Clock {...ICON} />} label={tr("Disappearing messages")} value={tr(TIMER_LABEL[disappearing])} onTap={() => setModal('disappearing')} />
           <Row compact={compact} icon={<Lock {...ICON} />} label={tr("Lock chat with PIN")} toggle={lockChat} onTap={toggleLock} />
+          {pq && <Row compact={compact} icon={<KeyRound {...ICON} />} label={tr("Post-quantum encryption")} sublabel={pqSublabel} toggle={pq.status?.state !== 'off'} onTap={pq.busy ? undefined : togglePq} />}
           {!group && <Row compact={compact} icon={<KeyRound {...ICON} />} label={tr("Verify encryption")} sublabel={wasVerified(peerAddress) ? tr("Verified on this device. Check the safety number again") : tr("Compare your safety number with them")} onTap={() => setModal('encryption')} />}
         </Group>
 

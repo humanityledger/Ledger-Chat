@@ -6968,5 +6968,12 @@
  "Reduce background noise": "降低背景噪音",
  "Noise suppression on your microphone": "麦克风降噪",
  "Hide my IP address, video, vibration": "隐藏我的 IP 地址、视频、振动",
- "When a call starts": "通话开始时"
+ "When a call starts": "通话开始时",
+ "Post-quantum encryption": "后量子加密",
+ "Post-quantum encryption turned on": "后量子加密已开启",
+ "Post-quantum encryption turned off": "后量子加密已关闭",
+ "Could not change post-quantum encryption": "无法更改后量子加密",
+ "On: new messages also use X-Wing (ML-KEM-768 + X25519)": "已开启：新消息还会使用 X-Wing（ML-KEM-768 + X25519）",
+ "Waiting for {value} device(s), yours or theirs, to turn it on": "正在等待 {value} 台设备（你的或对方的）开启",
+ "Adds X-Wing (ML-KEM-768 + X25519) inside the current encryption": "在现有加密之内加入 X-Wing（ML-KEM-768 + X25519）"
 }
