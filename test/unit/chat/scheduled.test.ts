@@ -13,7 +13,9 @@ import {
 const OWNER = '0x1ba9c5cc429ac7b8742f58c0215d6d58c009f675';
 const MAYA = '0x' + 'b'.repeat(40);
 const LEO = '0x' + 'c'.repeat(40);
-const NOW = Date.UTC(2026, 10, 12, 21, 0);
+// 06:00 UTC: one hour later is still the same calendar day from UTC-12 to UTC+14, so "Today at"
+// holds wherever the tests run (21:00 UTC failed in Bucharest, where it is 23:00).
+const NOW = Date.UTC(2026, 10, 12, 6, 0);
 
 // A tiny, empty localStorage for node, made fresh for each test.
 function fresh() {
