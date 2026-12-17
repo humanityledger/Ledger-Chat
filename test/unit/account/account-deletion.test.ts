@@ -88,6 +88,17 @@ describe('deleting', () => {
     expect(order.indexOf('forumTopic')).toBeLessThan(order.indexOf('user'));
     expect(order.at(-1)).toBe('authUser');
   });
+  it('support: keeps abuse and child-safety tickets without the address, deletes the rest; a suspension stays', async () => {
+    const { db, calls } = fakeDb();
+    await deleteAccountData(db, ids);
+    const t = calls.filter((c) => c.model === 'supportTicket');
+    expect(t.map((c) => c.op)).toEqual(['updateMany', 'deleteMany']);
+    expect(t[0].args).toEqual({ where: { wallet: W, category: { in: ['abuse', 'child_safety'] } }, data: { wallet: DELETED_MARK } });
+    expect(t[1].args).toEqual({ where: { wallet: W } });
+    const m = calls.filter((c) => c.model === 'supportMessage');
+    expect(m).toEqual([{ model: 'supportMessage', op: 'updateMany', args: { where: { authorWallet: W }, data: { authorWallet: DELETED_MARK } } }]);
+    expect(calls.some((c) => c.model === 'personSuspension')).toBe(false);
+  });
   it('keeps the passport fingerprints and removes the verified name; revokes the credential instead of deleting it', async () => {
     const { db, calls } = fakeDb();
     await deleteAccountData(db, ids);

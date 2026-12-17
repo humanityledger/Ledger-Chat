@@ -23,6 +23,9 @@
 
 export const DELETED_MARK = 'deleted-account';
 
+/** Support tickets that concern someone else and are kept, without the address, after a deletion. */
+export const KEPT_TICKET_CATEGORIES = ['abuse', 'child_safety'] as const;
+
 /** What the person types to confirm, and what DELETE /api/user/account requires in its body. */
 export const DELETE_CONFIRMATION = 'DELETE';
 
@@ -136,6 +139,22 @@ export const PLAN: readonly Step[] = [
   {
     model: 'ModerationReport', kind: 'anonymise', why: 'A report you filed stays for the person it is about and for moderation; your address is removed from it.',
     run: async (db, ids) => count(await db.moderationReport.updateMany({ where: { reporterAddress: ids.wallet }, data: { reporterAddress: DELETED_MARK } })),
+  },
+  // Moderation and support (tables of 16 Dec 2026). Same rule as ModerationReport: what concerns
+  // someone else stays without your address; what is only yours goes. To be named in the Privacy
+  // Policy (OD-8): proposal for counsel and Stefan, not a change to the binding text.
+  keep('PersonSuspension', 'A suspension belongs to the person (keyed fingerprints, docs/PERSONHOOD.md), so deleting the account does not lift it. To be named in the Privacy Policy (OD-8).'),
+  {
+    model: 'SupportTicket', kind: 'anonymise',
+    why: 'Tickets about abuse or a child at risk stay for the person they concern and for moderation, without your address; your other tickets are deleted with their messages.',
+    run: async (db, ids) =>
+      count(await db.supportTicket.updateMany({ where: { wallet: ids.wallet, category: { in: [...KEPT_TICKET_CATEGORIES] } }, data: { wallet: DELETED_MARK } })) +
+      count(await db.supportTicket.deleteMany({ where: { wallet: ids.wallet } })),
+  },
+  {
+    model: 'SupportMessage', kind: 'anonymise',
+    why: 'What you wrote in a ticket that stays (abuse, a child at risk) stays for that report, without your address.',
+    run: async (db, ids) => count(await db.supportMessage.updateMany({ where: { authorWallet: ids.wallet }, data: { authorWallet: DELETED_MARK } })),
   },
   // Alpha and beta
   del('AlphaMember', byWallet('walletAddress'), 'Closed alpha membership.'),
