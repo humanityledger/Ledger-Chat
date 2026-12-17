@@ -149,6 +149,7 @@ import { encodeStreamPayload, type ZkPaymentStream } from '@/lib/zk/zkStreaming'
 import { agreementMessageKind, agreementPreview, isAgreementMessage } from '@/lib/aztec/agreement-message';
 import { PAY_REQUEST_EVENT, isPayPrefill, requestNamedInHistory, type PayPrefill } from '@/lib/payments/request-draft';
 import { parsePaymentMessage } from '@/lib/payments/payment-message';
+import { showsComposerPay } from '@/lib/payments/pay-entry';
 import { AZTEC_WALLET_CONFIG, networkLabel } from '@/lib/aztec/wallet/config';
 import { AlphaNetworkBanner } from '@/components/zk/AlphaNetworkBanner';
 import { SyncStatusStrip } from '@/components/chat/SyncStatusStrip';
@@ -9994,6 +9995,31 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     >
                       <ComposerPlusIcon size={24} strokeWidth={1.75} className={`transition-transform duration-300 ${showAppDrawer ? 'rotate-45' : ''}`} />
                     </button>
+
+                    {/* A.2 (17 Dec 2026): on screens under 1024 px the header hides its Pay button, so a private
+                        payment sits one tap away here in a DM. It steps aside while the person writes or records
+                        (lib/payments/pay-entry.ts); whether a payment may go out is still decided by
+                        lib/payments/direct-private.ts and explained inside ZkMoneyModal. */}
+                    {showsComposerPay(
+                      {
+                        isDm: commandCtx.isDm,
+                        isGroup: !!activeGroup,
+                        paymentsEnabled: commandCtx.paymentsEnabled,
+                        peerBlocked: !!activePeer && blockedPeers.has(activePeer.toLowerCase()),
+                      },
+                      { hasDraft: inputText.trim().length > 0, recording: isRecording },
+                    ) && (
+                      <button
+                        type="button"
+                        onClick={() => { setShowAppDrawer(false); setShowZkModal(true); }}
+                        className="lg:hidden lg-orb w-[46px] h-[46px] shrink-0 rounded-full flex items-center justify-center text-[#15171c] transition-transform duration-200 active:scale-95"
+                        aria-label={tr("Send a private payment")}
+                        title={tr("Send a private payment")}
+                        data-testid="composer-pay"
+                      >
+                        <Wallet size={21} strokeWidth={1.8} aria-hidden="true" />
+                      </button>
+                    )}
 
                     {/* The message field */}
                     <div className={`lg-composer flex-1 min-w-0 flex items-end relative min-h-[46px] max-h-[184px] transition-[border-radius] duration-200 ${inputText.includes('\n') || inputText.length > 42 ? 'rounded-[24px]' : 'rounded-[23px]'}`}>
