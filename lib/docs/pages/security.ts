@@ -185,7 +185,7 @@ export const audits: DocPage = {
         ["Dependencies", "Some third party packages have published advisories.", "Being upgraded in order of severity."],
         ["Public fee payer", "Each private transaction names the account that pays its fee.", "Payment through the shared PrivateFPC is written and off by default; not tried on Aztec Alpha yet."],
         ["Passkeys on real devices", "Passkey unlock is tested against a simulated authenticator only.", "To be tested on iPhone, Android, Windows and a security key."],
-        ["Contracts not audited", "Escrow, streams, the identity contract and the Ethereum portal have no external audit.", "There is no external audit yet. Escrow, streams and the portal stay off Aztec Alpha and Ethereum until there is a recorded deployment after review."],
+        ["Contracts not audited", "Escrow, streams, the identity contract and the Ethereum portal have no external audit.", "There is no external audit, and none is sought. Escrow, streams and the portal stay off Aztec Alpha and Ethereum until each has its internal release and a recorded deployment."],
         ["Second account with a differently spelled document", "Two documents that spell a name differently can still give one person two accounts.", "Open. The same names and date of birth are caught."],
         ["Same name and date of birth", "A second, different person with the same full name and date of birth is refused.", "Open. A manual path is not built yet."],
         ["No recovery after losing every device and passkey", "The account cannot be opened again, and ZKPassport refuses a new one for the same person.", "Open."],

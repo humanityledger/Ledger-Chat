@@ -61,11 +61,11 @@ describe('server and contract limits', () => {
     network: 'mainnet' as const, mainnetRecord: rec as never, classId: '0xc', token: '0x' + '1'.repeat(64), amount: 1_000_000n,
     caps: { ['0x' + '1'.repeat(64)]: 10_000_000n, [CUSDC_ADDRESS]: 10_000_000n }, acknowledgedUnaudited: true, acknowledgedPublicFeePayer: true, peerVerified: true,
   };
-  it('real value never goes into an escrow or stream without an external audit', () => {
+  it('real value never goes into an escrow or stream without an audit or the agreements-cusdc internal release', () => {
     expect(checkAgreementPolicy(base as never).ok).toBe(true);
     const r = checkAgreementPolicy({ ...base, token: CUSDC_ADDRESS } as never);
     expect(r.ok).toBe(false);
-    expect(JSON.stringify(r)).toMatch(/external audit/);
+    expect(JSON.stringify(r)).toMatch(/internal release of their contracts \(agreements-cusdc\)/);
     expect(checkAgreementPolicy({ ...base, token: CUSDC_ADDRESS, mainnetRecord: { ...rec, audit: { by: 'x' } } } as never).ok).toBe(true);
     expect(fs.readFileSync('components/chat/AgreementComposer.tsx', 'utf8')).toMatch(/AGREEMENT_TOKENS\.map\(\(t\) =>/);
   });

@@ -162,7 +162,7 @@ Con permiso de Stefan («Studio lo eliminamos… borra código viejo inservible�
 |---|---|---|
 | **Ledger Studio eliminado** | Página, API (46 archivos con `lib/studio`) y, en la interfaz, el botón de la cabecera de chats, «Preguntar a Ledger Studio» del menú de mensaje, `/studio` y su atajo; textos públicos que lo daban por disponible. `/studio` redirige a `/chat`; `/api/studio/*` sigue en 410. | `retired-routes-2026-12-17.test.ts`; arrancado en local: `/studio` → 308 `/chat` |
 | **Datos de Studio en el navegador** | El borrado local sigue eliminando su IndexedDB y sus tokens (GitHub incluido) | `deleteLegacyStudioData` en `lib/settings/localWipe.ts` |
-| **Código muerto borrado** | 82 archivos más: landing antigua, lo retirado por decisión, restos | Grafo de imports y búsqueda por nombre en todo el código vivo |
+| **Código muerto borrado** | 81 archivos más: landing antigua, lo retirado por decisión, restos | Grafo de imports y búsqueda por nombre en todo el código vivo. La CI detectó que `lib/aztec/token-meta.ts` lo usaba un script `.mts` (extensión que el grafo no leía): restaurado. También se quitó `scripts/studio-check.mjs` |
 | **10 rutas retiradas** | Incluye `/api/user/search` (ignoraba la privacidad, sin límite) y `/api/registry/real-users` (listaba direcciones). El proxy abierto a mempool.space se borra sin retirar las rutas `/api/network/*` vivas | 410 comprobado en local |
 | **7 dependencias fuera** | Sin ninguna mención en el código; 76 paquetes menos en el lockfile | `package-lock.json` |
 | **Landing** | Ya no muestra un chat de ejemplo llamado «Studio» | `curl /` sin «Studio» |

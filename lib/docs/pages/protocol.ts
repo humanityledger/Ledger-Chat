@@ -234,7 +234,7 @@ export const zeroKnowledge: DocPage = {
       t: "status",
       items: [
         { label: "Private balances, send and receive", state: "partial", text: "Working on the Aztec test network. On Alpha the first private payment from Ledger Chat settled on 14 November 2026 (L2 block 29012). Not independently audited." },
-        { label: "Bridge from Ethereum", state: "development", text: "An Ethereum portal for DAI, USDC, USDT and ETH, with caps, pause, timelock and sunset, and its private Aztec token are written and tested in CI. They are not deployed and stay off until an external review." },
+        { label: "Bridge from Ethereum", state: "development", text: "An Ethereum portal for DAI, USDC, USDT and ETH, with caps, pause, timelock and sunset, and its private Aztec token are written and tested in CI. They are not deployed and stay off until their internal release; on Ethereum mainnet each withdrawal also needs a second, independent check (BN254)." },
         { label: "Private fee payment", state: "development", text: "Paying the network fee through the shared PrivateFPC recommended by the Aztec documentation, so the public fee payer is that contract and not your account. Written and off by default; not tried on Alpha yet. Ledger Chat runs no fee contract of its own." },
         { label: "Agreements (escrow and payment stream)", state: "partial", text: "In conversations on the Aztec test network. Contracts not independently audited. Two hardening changes to the contract source (a nullifier on each deposit and on each stream creation) are not compiled into the deployed contracts yet, so the app uses the previous versions until they are." },
         { label: "Pausing new payments", state: "partial", text: "We can switch the app to exits only: new payments and agreements are refused, while claiming, refunding, cancelling and withdrawing keep working. This stops our interface, not the contracts, which have no pause. A modified client can still call them." },
@@ -444,7 +444,7 @@ export const whitepaper: DocPage = {
       items: [
         "Removing the readable fallback path, by sealing fallback messages on the client or by ensuring both parties have XMTP installations.",
         "Moving communities created before 24 November 2026 to MLS groups.",
-        "An external audit, for which no auditor is engaged yet, and a penetration test of the application.",
+        "A penetration test of the application. No external audit is sought: each part opens after its internal release, recorded in the repository.",
         "A recovery path for a person who loses every device and every passkey, which today leaves the account unreachable and the person unable to open another.",
         "A manual path for two different people with the same name and date of birth, and a defence against a second account opened with a differently spelled document.",
         "Testing passkeys on every major authenticator, and moving an older wallet account to a passkey.",

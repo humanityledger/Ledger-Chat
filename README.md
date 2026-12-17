@@ -91,7 +91,7 @@ The aztec-nr contracts compile and run their TXE tests in CI with the official A
 | Payment requests and cards in the chat | Live; a received cUSDC payment shows in the balance but not yet as activity |
 | G7 binding of chat identity to Aztec address | In code and unit tests; not yet run between two different people |
 | Voice and video calls, encrypted attachments | Live |
-| Escrow and payment streams (aztec-nr) | Testnet only; refused on Alpha until an audit exists |
+| Escrow and payment streams (aztec-nr) | Testnet only; refused on Alpha until their internal release (ADR 007) and a recorded deployment |
 | Ethereum portal and receiver addresses | Written and tested in CI; deployed nowhere |
 | External audit | None yet; no auditor is engaged |
 

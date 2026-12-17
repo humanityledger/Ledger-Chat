@@ -7,13 +7,15 @@
  * one the code enforces.
  *
  * Order matters for the message a person sees:
- *  1. On Aztec Alpha, no external audit: refused (deployments/aztec-mainnet.json
- *     "audit" is null; launch condition 1 is unmet).
+ *  1. On Aztec Alpha, with neither an external audit nor an internal release of scope
+ *     `agreements` (lib/protocol/internal-release.ts, ADR 007): refused unless the closed
+ *     alpha admits this account and class.
  *  2. The contract source is ahead of its committed artifact
  *     (deployments/aztec-pending-recompile.json): the artifact the app would
  *     deploy still carries the zero treasury placeholder.
  *  3. No treasury designated.
  */
+import { hasInternalRelease } from './internal-release';
 
 export type AgreementKind = 'escrow' | 'streams';
 export type AgreementNetwork = 'testnet' | 'mainnet';
@@ -34,6 +36,8 @@ export interface GateInput {
   network: AgreementNetwork;
   /** deployments/aztec-mainnet.json → audit. Anything but a non-empty object counts as no audit. */
   audit: unknown;
+  /** deployments/aztec-mainnet.json → internalRelease. Never counts as an audit. */
+  internalRelease?: unknown;
   /** deployments/aztec-pending-recompile.json → pending[].contract */
   pendingContracts: ReadonlyArray<string>;
   treasurySet: boolean;
@@ -50,7 +54,7 @@ export function hasAudit(audit: unknown): boolean {
 }
 
 export function deployRefusal(i: GateInput): string | null {
-  if (i.network === 'mainnet' && !hasAudit(i.audit)) {
+  if (i.network === 'mainnet' && !hasAudit(i.audit) && !hasInternalRelease({ internalRelease: i.internalRelease }, 'agreements')) {
     if (!i.closedAlpha) return AUDIT_REFUSED;
     if (!i.closedAlpha.ok) return i.closedAlpha.reasons[0] ?? AUDIT_REFUSED;
   }

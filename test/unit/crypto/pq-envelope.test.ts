@@ -1,13 +1,15 @@
 /**
- * D.3 (17 Dec 2026): the post-quantum envelope. Internal consistency only: X-Wing is NOT yet
- * checked against the draft's official vectors, so nothing may import this folder outside tests.
+ * D.3 (17 Dec 2026): the post-quantum envelope. X-Wing passes the draft-06 known-answer vectors
+ * (below). Nothing may import this folder outside tests until it is wired on purpose.
  */
 import { describe, expect, it } from 'vitest';
 import { execSync } from 'child_process';
 import path from 'path';
+import { readFileSync } from 'fs';
+import { releaseEntry } from '@/lib/protocol/internal-release';
 import { hkdf } from '@noble/hashes/hkdf';
 import { sha256 } from '@noble/hashes/sha2';
-import { utf8ToBytes, bytesToHex } from '@noble/hashes/utils';
+import { utf8ToBytes, bytesToHex, hexToBytes } from '@noble/hashes/utils';
 import { XWING_SIZES, createXWing } from '@/lib/crypto/pq-envelope/xwing';
 import { encapsulateInternal, keygenInternal, mlKem768 } from '@/lib/crypto/ml-kem/ml-kem-768';
 import {
@@ -30,13 +32,39 @@ const xwingKeygen = xw.keygen;
 const xwingEncapsulate = xw.encapsulate;
 const xwingDecapsulate = xw.decapsulate;
 
-describe('guard: protects no data yet', () => {
-  it('nothing outside tests imports lib/crypto/pq-envelope', () => {
+describe('guard: importers are a closed list', () => {
+  it('outside tests, only the importers of the internal release pq-envelope import lib/crypto/pq-envelope', () => {
     // Imports only (from '…pq-envelope…', import('…'), require('…')); a mention in docs or the inventory is fine.
     const pattern = "(from|import\\(|require\\()[[:space:]]*['\\\"][^'\\\"]*pq-envelope";
     const out = execSync(`git grep -l -E "${pattern}" -- app components lib hooks context middleware.ts relay scripts || true`, { cwd: root, encoding: 'utf8' });
-    const offenders = out.split('\n').filter(Boolean).filter((f) => !f.startsWith('lib/crypto/pq-envelope/'));
+    const mainnet = JSON.parse(readFileSync(path.join(root, 'deployments/aztec-mainnet.json'), 'utf8'));
+    const allowed = new Set(releaseEntry(mainnet, 'pq-envelope')?.importers ?? []);
+    const offenders = out.split('\n').filter(Boolean).filter((f) => !f.startsWith('lib/crypto/pq-envelope/') && !allowed.has(f));
     expect(offenders).toEqual([]);
+  });
+});
+
+// Official known-answer vectors of draft-connolly-cfrg-xwing-kem-06, Appendix C (seed, eseed and
+// shared secret; for vector 1 also the first and last bytes of pk and ct). Read on 17 Dec 2026 from
+// https://www.ietf.org/archive/id/draft-connolly-cfrg-xwing-kem-06.txt
+const KAT = [
+  { seed: '7f9c2ba4e88f827d616045507605853ed73b8093f6efbc88eb1a6eacfa66ef26', eseed: '3cb1eea988004b93103cfb0aeefd2a686e01fa4a58e8a3639ca8a1e3f9ae57e235b8cc873c23dc62b8d260169afa2f75ab916a58d974918835d25e6a435085b2', ss: 'd2df0522128f09dd8e2c92b1e905c793d8f57a54c3da25861f10bf4ca613e384',
+    pkTail: '859edb06eff389b27dce59844570216223593d4ba32d9abac8cd049040ef6534', ctHead: 'b83aa828d4d62b9a83ceffe1d3d3bb1ef31264643c070c5798927e41fb07914a', ctTail: 'e56f17576740ce2a32fc5145030145cfb97e63e0e41d354274a079d3e6fb2e15' },
+  { seed: 'badfd6dfaac359a5efbb7bcc4b59d538df9a04302e10c8bc1cbf1a0b3a5120ea', eseed: '17cda7cfad765f5623474d368ccca8af0007cd9f5e4c849f167a580b14aabdefaee7eef47cb0fca9767be1fda69419dfb927e9df07348b196691abaeb580b32d', ss: 'f2e86241c64d60f6649fbc6c5b7d17180b780a3f34355e64a85749949c45f150' },
+  { seed: 'ef58538b8d23f87732ea63b02b4fa0f4873360e2841928cd60dd4cee8cc0d4c9', eseed: '22a96188d032675c8ac850933c7aff1533b94c834adbb69c6115bad4692d8619f90b0cdf8a7b9c264029ac185b70b83f2801f2f4b3f70c593ea3aeeb613a7f1b', ss: '953f7f4e8c5b5049bdc771d1dffada0dd961477d1a2ae0988baa7ea6898d893f' },
+];
+
+describe('X-Wing: official draft-06 known-answer vectors', () => {
+  it.each(KAT.map((v, i) => [i + 1, v] as const))('vector %i: keygen, derandomized encapsulation and decapsulation', (_n, v) => {
+    const { publicKey, secretKey } = xwingKeygen(hexToBytes(v.seed));
+    const { cipherText, sharedSecret } = xwingEncapsulate(publicKey, hexToBytes(v.eseed));
+    expect(bytesToHex(sharedSecret)).toBe(v.ss);
+    expect(bytesToHex(xwingDecapsulate(cipherText, secretKey))).toBe(v.ss);
+    if ('pkTail' in v) {
+      expect(bytesToHex(publicKey).slice(-64)).toBe(v.pkTail);
+      expect(bytesToHex(cipherText).slice(0, 64)).toBe(v.ctHead);
+      expect(bytesToHex(cipherText).slice(-64)).toBe(v.ctTail);
+    }
   });
 });
 

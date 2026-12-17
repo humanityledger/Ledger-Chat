@@ -79,6 +79,10 @@ export async function wipeLocalChatData(address: string): Promise<void> {
     const { wipeRecordKeyStore } = await import('@/lib/chat/record-keys');
     await wipeRecordKeyStore();
   } catch {}
+  try {
+    const { wipePqStore } = await import('@/lib/chat/pq-store');
+    await wipePqStore();
+  } catch {}
   try { wipeLocalKeys(localStorage); } catch {}
   try { sessionStorage.clear(); } catch {}
 }

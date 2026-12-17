@@ -31,21 +31,22 @@ import { useValueMode } from '@/lib/aztec/useValueMode';
 import { pausedMessage } from '@/lib/aztec/value-mode';
 import { ALPHA_MAX_AMOUNT, TREASURY_ADDRESS_SET, contractQuote } from '@/lib/protocol/fees';
 import { deployRefusal } from '@/lib/protocol/agreement-gate';
+import { hasInternalRelease } from '@/lib/protocol/internal-release';
 import mainnetRecord from '@/deployments/aztec-mainnet.json';
 import pendingRecompile from '@/deployments/aztec-pending-recompile.json';
 import { useT } from '@/lib/i18n/client';
 
 const ALPHA = AZTEC_WALLET_CONFIG.network === 'mainnet';
 /**
- * Real value (cUSDC) never goes into escrow or stream contracts without an external audit
- * (lib/aztec/agreement-policy.ts). Read from the current list, so it follows the beta answer.
+ * Real value (cUSDC) goes into escrow or stream contracts only with an audit or an internal
+ * release of scope agreements-cusdc (lib/aztec/agreement-policy.ts, ADR 007). Read from the current list, so it follows the beta answer.
  */
 export function agreementTokens(tokens: readonly TokenConfig[]): TokenConfig[] {
   return tokens.filter(
-    (t) => !ALPHA || !!(mainnetRecord as { audit?: unknown }).audit || !PLANNED_TOKENS.some((p) => p.address.toLowerCase() === t.address.toLowerCase()),
+    (t) => !ALPHA || !!(mainnetRecord as { audit?: unknown }).audit || hasInternalRelease(mainnetRecord, 'agreements-cusdc') || !PLANNED_TOKENS.some((p) => p.address.toLowerCase() === t.address.toLowerCase()),
   );
 }
-const NO_AGREEMENT_TOKENS_MESSAGE = 'Escrows and streams in cUSDC open after an external audit of their contracts. Direct private payments work today.';
+const NO_AGREEMENT_TOKENS_MESSAGE = 'Escrows and streams in cUSDC are not open yet: their contracts must first be updated for cUSDC. Direct private payments work today.';
 const PENDING_CONTRACTS = ((pendingRecompile as { pending?: Array<{ contract?: string }> }).pending ?? []).map((p) => String(p.contract ?? ''));
 
 /** Why this kind of agreement cannot be deployed now (lib/protocol/agreement-gate.ts), or null. Same rule as assertCanOpen. */
@@ -54,6 +55,7 @@ function refusalFor(kind: 'escrow' | 'stream'): string | null {
     kind: kind === 'escrow' ? 'escrow' : 'streams',
     network: AZTEC_WALLET_CONFIG.network,
     audit: (mainnetRecord as { audit?: unknown }).audit ?? null,
+    internalRelease: (mainnetRecord as { internalRelease?: unknown }).internalRelease,
     pendingContracts: PENDING_CONTRACTS,
     treasurySet: TREASURY_ADDRESS_SET,
   });
