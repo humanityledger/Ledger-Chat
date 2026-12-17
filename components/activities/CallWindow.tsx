@@ -68,7 +68,9 @@ export function CallWindow({ announce }: { announce: (text: string) => void }) {
   // The window renders nothing until the viewport is measured; effects that touch its elements
   // wait for `ready` (otherwise they would run once against a missing <video> and never again).
   const ready = !!call && !!vp;
-  const box = vp ? windowBox(video && !inBrowserPip ? 'video' : 'voice', size, vp) : { width: 0, height: 0 };
+  // The other person's picture shape (width / height), so the window matches it and nothing is cut.
+  const [ratio, setRatio] = useState<number | null>(null);
+  const box = vp ? windowBox(video && !inBrowserPip ? 'video' : 'voice', size, vp, ratio) : { width: 0, height: 0 };
 
   // Rest in the corner; jump there the first time, glide there after (resize, keyboard, size).
   useEffect(() => {
@@ -84,6 +86,21 @@ export function CallWindow({ announce }: { announce: (text: string) => void }) {
 
   // Streams onto the elements; the self view only when our camera sends.
   useEffect(() => { attachStream(videoRef.current, video ? remote : null); }, [ready, remote, video, inBrowserPip]);
+  // 'resize' fires again when the other phone turns, so the window turns with it.
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el || !video) { setRatio(null); return; }
+    const measure = () => {
+      if (el.videoWidth > 0 && el.videoHeight > 0) setRatio(Math.round((el.videoWidth / el.videoHeight) * 100) / 100);
+    };
+    measure();
+    el.addEventListener('loadedmetadata', measure);
+    el.addEventListener('resize', measure);
+    return () => {
+      el.removeEventListener('loadedmetadata', measure);
+      el.removeEventListener('resize', measure);
+    };
+  }, [ready, remote, video]);
   useEffect(() => { attachStream(selfRef.current, hasLiveVideo(local) ? local : null); }, [ready, local, size, video, inBrowserPip]);
 
   const [pipAvailable, setPipAvailable] = useState(false);
@@ -172,7 +189,7 @@ export function CallWindow({ announce }: { announce: (text: string) => void }) {
     <motion.div
       key="call-window"
       layoutId={CALL_SURFACE_ID}
-      className={`${s.window} ${video && !inBrowserPip ? s.video : s.voice}`}
+      className={`${s.window} ${video && !inBrowserPip ? s.video : s.voice} ${box.width < 240 ? s.narrow : ''}`}
       style={{ x, y, width: box.width, height: box.height, borderRadius: 20 }}
       drag
       dragMomentum={false}

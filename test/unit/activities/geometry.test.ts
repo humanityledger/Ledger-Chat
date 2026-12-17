@@ -42,9 +42,31 @@ describe('floating call window geometry', () => {
     expect(cornerByKey('top-left', 'Enter')).toBeNull();
   });
 
-  it('video follows the screen orientation; voice is a slim card that fits a phone', () => {
-    expect(windowBox('video', 'small', phone)).toEqual({ width: 108, height: 192 });
+  it('before the first frame video follows the screen orientation; voice is a slim card that fits a phone', () => {
+    expect(windowBox('video', 'small', phone)).toEqual({ width: 120, height: 213 });
+    expect(windowBox('video', 'large', phone)).toEqual({ width: 150, height: 267 });
+    expect(windowBox('video', 'small', desktop)).toEqual({ width: 272, height: 153 });
     expect(windowBox('video', 'large', desktop)).toEqual({ width: 384, height: 216 });
     expect(windowBox('voice', 'small', { width: 320, height: 600 }).width).toBe(320 - 2 * EDGE);
+  });
+
+  it('video takes the shape of the other person\'s picture, so the face is not cut (17 Dec 2026)', () => {
+    // An upright phone camera (720×1280) on a wide screen: an upright window, not a cropped wide one.
+    expect(windowBox('video', 'small', desktop, 720 / 1280)).toEqual({ width: 120, height: 213 });
+    // A laptop camera seen on a phone: a wide window that fits the screen.
+    const wide = windowBox('video', 'small', phone, 1280 / 720);
+    expect(wide).toEqual({ width: 208, height: 117 });
+    expect(wide.width).toBeLessThanOrEqual(phone.width - 2 * EDGE);
+    // Odd shapes are kept within sensible bounds; nonsense ratios fall back to the screen.
+    expect(windowBox('video', 'small', phone, 0.2).height).toBe(Math.round(120 * 1.85));
+    expect(windowBox('video', 'small', phone, 3).height).toBe(Math.round(208 * 0.5));
+    expect(windowBox('video', 'small', phone, NaN)).toEqual(windowBox('video', 'small', phone));
+    // Never taller than about half of a short screen (landscape phone).
+    expect(windowBox('video', 'large', { width: 844, height: 390 }, 9 / 16).height).toBe(175);
+  });
+
+  it('an upright window holds three 32 px keys per row', () => {
+    const { width } = windowBox('video', 'small', phone);
+    expect(3 * 32 + 2 * 6 + 2 * 6).toBeLessThanOrEqual(width);
   });
 });
