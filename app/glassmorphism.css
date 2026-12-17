@@ -115,7 +115,9 @@ html[data-hl-device="phone"] body,
   --lg-canvas: #ffffff;
 
   --lg-surface-1: rgba(255, 255, 255, 0.78);
-  --lg-dock: rgba(248, 248, 247, 0.84);
+  /* 0.70 (was 0.84): the colours behind the dock show through, as on iOS 26; even over pure black the
+     labels keep 7:1 (test/unit/chat/glassmorphism-contrast.test.ts). */
+  --lg-dock: rgba(248, 248, 247, 0.70);
   --lg-composer: rgba(255, 255, 255, 0.82);
   --lg-active-capsule: rgba(212, 213, 212, 0.56);
   --lg-sheet: rgba(255, 255, 255, 0.88);
@@ -376,6 +378,7 @@ html[data-hl-device="phone"] [data-hl-list-col] .overflow-y-auto .overflow-y-aut
 @supports (-webkit-touch-callout: none) {
   .lg-bar { -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
   .lg-dock, .lg-composer, .lg-orb { -webkit-backdrop-filter: blur(22px) saturate(190%); backdrop-filter: blur(22px) saturate(190%); }
+  .lg-dock { -webkit-backdrop-filter: blur(16px) saturate(210%) brightness(1.06); backdrop-filter: blur(16px) saturate(210%) brightness(1.06); }
   .lg-sheet, .lg-drawer { -webkit-backdrop-filter: blur(24px) saturate(185%); backdrop-filter: blur(24px) saturate(185%); }
   .lg-scrim { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
   .lg-smoke { -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%); }
