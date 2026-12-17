@@ -26,6 +26,12 @@ export interface Activity {
   status: ActivityStatus;
   error?: string;
   createdAt: number;
+  /** For an asset that is not one of the configured tokens (Oxide DAI, lib/aztec/oxide/activity.ts). */
+  symbol?: string;
+  decimals?: number;
+  via?: 'oxide';
+  /** An Ethereum transaction (an Oxide deposit); txHash is always an Aztec one. */
+  l1TxHash?: string;
 }
 
 const KEY = (aztecAddress: string) => `hl_aztec_activity_v1_${aztecAddress.toLowerCase()}`;

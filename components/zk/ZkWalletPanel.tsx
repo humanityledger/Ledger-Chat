@@ -77,6 +77,7 @@ import mainnetRecord from '../../deployments/aztec-mainnet.json';
 // Oxide: nothing of it is loaded or shown unless lib/aztec/oxide/flag.ts allows it.
 const OXIDE_ON = AZTEC_WALLET_CONFIG.network === 'mainnet' && oxideAvailability().ok;
 const OxideCard = dynamic(() => import('@/components/zk/wallet/oxide/OxideCard'), { ssr: false });
+import { useOxideActivity } from '@/components/zk/wallet/oxide/useOxideActivity';
 // Fee Juice (Aztec Alpha only): wagmi-heavy, so loaded on demand.
 const FeeJuiceStation = dynamic(() => import('@/components/zk/ZkBridgePortal').then((m) => m.FeeJuiceStation), { ssr: false });
 const EthereumHoldings = dynamic(() => import('@/components/zk/ZkBridgePortal').then((m) => m.EthereumHoldings), { ssr: false });
@@ -141,6 +142,12 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
   const [refreshing, setRefreshing] = useState(false);
   const [syncedAt, setSyncedAt] = useState<number | null>(null);
   const [view, setView] = useState<View>('overview');
+  // Oxide (DAI) in the same Activity list: sent, received, deposits and withdrawals (lib/aztec/oxide/activity.ts).
+  const oxideActivity = useOxideActivity(OXIDE_ON && state.phase === 'ready' && view === 'activity', state.aztecAddress);
+  const activity = useMemo(
+    () => (oxideActivity.length ? [...state.activity, ...oxideActivity].sort((a, b) => b.createdAt - a.createdAt) : state.activity),
+    [state.activity, oxideActivity],
+  );
   const [hidden, toggleHidden] = useHiddenAmounts();
   const ready = state.phase === 'ready';
   // The holder's verified name, with the gold tick (ZKPassport): on the card and around the receive code.
@@ -364,7 +371,7 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
               ) : view === 'activity' ? (
                 <>
                   <ActivityList
-                    items={state.activity}
+                    items={activity}
                     hidden={hidden}
                     emptyHint={ALPHA ? 'Shield tokens, then send a private payment.' : 'Get test tokens, shield them, then send a private payment.'}
                   />

@@ -98,12 +98,21 @@ export function groupByDay(items: Activity[], now = Date.now()): Array<{ day: st
 /** "12.5 HLC" for an activity entry, or '' when it moved no token. */
 /** The symbol an activity moved, for its token mark (USDC and cUSDC show the USDC logo). */
 export function activitySymbol(a: Activity): string | null {
-  if (!a.token) return null;
+  if (!a.token) return a.symbol ?? null;
   return AZTEC_WALLET_CONFIG.tokens.find((x) => x.key === a.token)?.symbol ?? a.token;
 }
 
 export function activityAmount(a: Activity): string {
-  if (!a.amount || !a.token) return '';
+  if (!a.amount) return '';
+  // An asset outside the configured tokens (Oxide DAI) carries its own symbol and decimals.
+  if (!a.token) {
+    if (!a.symbol || a.decimals === undefined) return '';
+    try {
+      return `${formatUnits(BigInt(a.amount), a.decimals)} ${a.symbol}`;
+    } catch {
+      return '';
+    }
+  }
   const t = AZTEC_WALLET_CONFIG.tokens.find((x) => x.key === a.token);
   try {
     return `${formatUnits(BigInt(a.amount), t?.decimals ?? 18)} ${t?.symbol ?? a.token}`;
