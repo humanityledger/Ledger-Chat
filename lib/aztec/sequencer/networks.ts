@@ -56,10 +56,13 @@ export const AZTEC_DOCKER_IMAGE = 'azteclabs/aztec:6.0.0';
 /**
  * Node software versions accepted on the pinned rollups by the preflight and the testnet health check.
  * The client is built for 6.0.0. 6.1.0: the public Alpha and testnet nodes report it on the same L1
- * chain, rollup version and rollup address. A version that is not listed fails both checks until
- * someone reviews it and adds it here.
+ * chain, rollup version and rollup address. 6.2.0 (reviewed 17 Dec 2026): the public Alpha node reports
+ * it on L1 chain 1, rollup version 2070860440 (preflight run 50054748036); its developer changelog at
+ * tag v6.2.0 (aztec-labs-eng/aztec-node e7a7857, CHANGELOG-DEVELOPERS.md) lists only an Aztec.js test
+ * cheat code and two CLI fixes, nothing for Aztec.nr or the PXE. A version that is not listed fails
+ * both checks until someone reviews it and adds it here.
  */
-export const REVIEWED_NODE_VERSIONS: readonly string[] = [AZTEC_NODE_VERSION, '6.1.0'];
+export const REVIEWED_NODE_VERSIONS: readonly string[] = [AZTEC_NODE_VERSION, '6.1.0', '6.2.0'];
 
 /** The drift a person must look at: everything except a node version in REVIEWED_NODE_VERSIONS. */
 export function unreviewedDrift<T extends { field: string; actual: string }>(drift: readonly T[]): T[] {
