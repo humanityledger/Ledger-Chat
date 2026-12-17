@@ -92,9 +92,9 @@ describe('video call on a computer (170)', () => {
     const bl = renderToStaticMarkup(React.createElement(SelfView, { corner: 'bl', onCorner: () => undefined, label: 'x', framed: true, children: React.createElement('div') }));
     expect(bl).toContain(`bottom:${FRAMED_INSET.bottom + 16}px`);
     expect(bl).toContain(`left:${FRAMED_INSET.side + 16}px`);
-    // On a phone, the corners are the screen's, as before.
+    // On a phone, the corners are the screen's, 16 px in, or clear of the notch when held sideways (17 Dec 2026).
     const phone = renderToStaticMarkup(React.createElement(SelfView, { corner: 'tr', onCorner: () => undefined, label: 'x', children: React.createElement('div') }));
-    expect(phone).toContain('right:16px');
+    expect(phone).toContain('right:max(16px, env(safe-area-inset-right, 0px))');
   });
 
   it('the CSS frame uses the same numbers as FRAMED_INSET, with a 16 px radius and nothing that moves', () => {

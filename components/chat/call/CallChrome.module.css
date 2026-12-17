@@ -85,10 +85,15 @@
   margin-inline: auto;
   z-index: 45;
   width: min(400px, calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  /* Never above the top of the screen: on a phone held sideways the reactions and five rows were
+     taller than the room above the dock and the first rows were cut off (17 Dec 2026). */
+  max-height: calc(100% - var(--more-bottom, 0px) - max(16px, env(safe-area-inset-top, 16px)));
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
+.more > * { flex: none; }
+.more > .rows { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
 .panel {
   border-radius: 28px;
   -webkit-backdrop-filter: blur(28px) saturate(180%);
@@ -173,7 +178,17 @@
   -webkit-tap-highlight-color: transparent;
 }
 .pip:active { cursor: grabbing; }
-@media (min-width: 768px) { .pip { width: 168px; height: 236px; border-radius: 24px; } }
+/* The larger tile only where there is height for it: a phone held sideways is 900 px wide but under
+   430 px tall, and a 236 px tile there ran into the dock. */
+@media (min-width: 768px) and (min-height: 600px) { .pip { width: 168px; height: 236px; border-radius: 24px; } }
+/* A wide camera gets a wide tile (SelfView measures it). */
+.pipWide { width: 160px; height: 112px; }
+@media (min-width: 768px) and (min-height: 600px) { .pipWide { width: 236px; height: 168px; } }
+/* A phone held sideways: little height, so a smaller tile. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .pip { width: 96px; height: 128px; border-radius: 16px; }
+  .pipWide { width: 144px; height: 96px; }
+}
 .pip video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .pipOff { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: rgba(255, 255, 255, 0.72); font-size: 12px; }
 /* Whose picture it is (design 162): bottom left, clear of the switch-camera key on the right. */
@@ -313,6 +328,20 @@
   border-radius: 16px;
   overflow: hidden;
   background: #2b2f38;
+}
+.stageWait {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.1);
+  white-space: nowrap;
+  pointer-events: none;
 }
 .stageTag {
   position: absolute;

@@ -139,7 +139,7 @@ export function CallMoreSheet({
       <div className={s.scrim} onClick={onClose} aria-hidden="true" />
       <motion.div
         className={s.more}
-        style={{ bottom }}
+        style={{ bottom, ['--more-bottom' as string]: bottom }}
         initial={{ opacity: 0, y: 18, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 14, scale: 0.98 }}
@@ -209,6 +209,75 @@ export type Corner = 'tl' | 'tr' | 'bl' | 'br';
  * its drag-to-corner and tap-to-swap (richer than the board's fixed column) and settles inside the tile.
  */
 export const FRAMED_INSET = { top: 112, bottom: 132, side: 24 } as const;
+
+/**
+ * How a picture fills its box. Cover (no bars) while the picture and the box have the same shape;
+ * contain (the whole picture, dark bars) when their shapes are opposite and cover would cut a lot:
+ * an upright phone camera in a wide tile, a laptop camera on an upright phone (17 Dec 2026: the face
+ * came out cropped).
+ */
+export function videoFit(videoRatio: number, boxRatio: number): 'cover' | 'contain' {
+  if (!(videoRatio > 0) || !(boxRatio > 0)) return 'cover';
+  const opposite = videoRatio > 1 !== boxRatio > 1;
+  return opposite && Math.max(videoRatio / boxRatio, boxRatio / videoRatio) > 1.25 ? 'contain' : 'cover';
+}
+
+/** A picture's width / height once its first frame is in, or 0. Re-read when the other phone turns. */
+function useVideoRatio(ref: React.RefObject<HTMLVideoElement | null>, key: unknown): { video: number; box: number } {
+  const [r, setR] = React.useState({ video: 0, box: 0 });
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const video = el.videoWidth > 0 && el.videoHeight > 0 ? Math.round((el.videoWidth / el.videoHeight) * 100) / 100 : 0;
+      const box = el.clientWidth > 0 && el.clientHeight > 0 ? Math.round((el.clientWidth / el.clientHeight) * 100) / 100 : 0;
+      setR((p) => (p.video === video && p.box === box ? p : { video, box }));
+    };
+    measure();
+    el.addEventListener('loadedmetadata', measure);
+    el.addEventListener('resize', measure);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    return () => {
+      el.removeEventListener('loadedmetadata', measure);
+      el.removeEventListener('resize', measure);
+      ro?.disconnect();
+    };
+  }, [ref, key]);
+  return r;
+}
+
+/**
+ * The large picture of a video call. It fits the screen by videoFit, and until its first frame it
+ * says it is waiting instead of showing a black screen.
+ */
+export function StageVideo({ stream, mirror, attach }: {
+  stream: MediaStream | null;
+  mirror?: boolean;
+  attach: (el: HTMLVideoElement | null, stream: MediaStream | null) => void;
+}) {
+  const tr = useT();
+  const ref = React.useRef<HTMLVideoElement | null>(null);
+  React.useEffect(() => { attach(ref.current, stream); });
+  const { video, box } = useVideoRatio(ref, stream);
+  const fit = videoFit(video, box);
+  return (
+    <>
+      <video
+        ref={ref}
+        autoPlay
+        playsInline
+        muted
+        className="w-full h-full"
+        data-fit={fit}
+        style={{ objectFit: fit, background: '#0f1115', transform: mirror ? 'scaleX(-1)' : undefined }}
+      />
+      {!video && stream && (
+        <span className={s.stageWait} role="status">{tr("Waiting for video…")}</span>
+      )}
+    </>
+  );
+}
 export const framedStageClass = s.framedStage;
 
 /** Whose picture the large tile is, written on it (design 170). */
@@ -242,6 +311,26 @@ export function SelfView({
   framed?: boolean;
 }) {
   const tr = useT();
+  // The tile takes the picture's shape: wide for a wide camera (a laptop, a phone held sideways), so it
+  // is not cut to a sliver (17 Dec 2026). The video is the first <video> inside.
+  const box = React.useRef<HTMLDivElement | null>(null);
+  const [wide, setWide] = React.useState(false);
+  React.useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const measure = () => {
+      const v = el.querySelector('video');
+      setWide(!!v && v.videoWidth > 0 && v.videoHeight > 0 && v.videoWidth / v.videoHeight > 1.05);
+    };
+    measure();
+    // Media events do not bubble, but they reach an ancestor in the capture phase.
+    el.addEventListener('loadedmetadata', measure, true);
+    el.addEventListener('resize', measure, true);
+    return () => {
+      el.removeEventListener('loadedmetadata', measure, true);
+      el.removeEventListener('resize', measure, true);
+    };
+  });
   const pos: React.CSSProperties = framed
     ? {
         top: corner[0] === 't' ? FRAMED_INSET.top + 16 : undefined,
@@ -252,8 +341,9 @@ export function SelfView({
     : {
         top: corner[0] === 't' ? 'calc(max(16px, env(safe-area-inset-top, 16px)) + 64px)' : undefined,
         bottom: corner[0] === 'b' ? 'calc(max(32px, env(safe-area-inset-bottom, 32px)) + 100px)' : undefined,
-        left: corner[1] === 'l' ? 16 : undefined,
-        right: corner[1] === 'r' ? 16 : undefined,
+        // Clear of the notch on a phone held sideways (the safe areas are then on the left and right).
+        left: corner[1] === 'l' ? 'max(16px, env(safe-area-inset-left, 0px))' : undefined,
+        right: corner[1] === 'r' ? 'max(16px, env(safe-area-inset-right, 0px))' : undefined,
       };
   return (
     <motion.div
@@ -269,7 +359,9 @@ export function SelfView({
       }}
       onTap={onTap}
       transition={SPRING.glide}
-      className={s.pip}
+      ref={box}
+      className={`${s.pip} ${wide ? s.pipWide : ''}`}
+      data-shape={wide ? 'wide' : 'upright'}
       style={pos}
       role="button"
       tabIndex={0}

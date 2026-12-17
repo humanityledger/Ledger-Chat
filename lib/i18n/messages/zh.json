@@ -6981,5 +6981,6 @@
  "cUSDC uses the AIP-20 token, which moves private funds with transfer_private_to_private. Escrows and payment streams need transfer_in_private, so they cannot hold cUSDC until a contract update that waits for the external review.": "cUSDC 使用 AIP-20 代币，通过 transfer_private_to_private 转移私密资金。托管和支付流需要 transfer_in_private，因此在等待外部审查的合约更新之前无法持有 cUSDC。",
  "Ledger Chat could not finish the check right now. Nothing was saved. Try again in a minute.": "Ledger Chat 暂时无法完成检查。未保存任何内容。请一分钟后重试。",
  "Internal release of the portal": "门户的内部发布",
- "Required before the portal holds anyone’s funds. On Ethereum mainnet each withdrawal also needs a second, independent check (BN254).": "在门户保管任何人的资金之前必须完成。在以太坊主网上，每笔提款还需要第二次独立检查（BN254）。"
+ "Required before the portal holds anyone’s funds. On Ethereum mainnet each withdrawal also needs a second, independent check (BN254).": "在门户保管任何人的资金之前必须完成。在以太坊主网上，每笔提款还需要第二次独立检查（BN254）。",
+ "Waiting for video…": "正在等待视频…"
 }
