@@ -447,7 +447,7 @@ import { destroyPeerOnPurpose, destroyedOnPurpose, peerInitRetryDelay, peerNeeds
 import { CALL_END_SIGNAL_MAX_AGE_MS, SIGNAL_SCAN_WINDOW, belongsToCurrentCall, callSignalBucket, CALL_OFFER_LIMIT, CALL_REACTION_LIMIT, isCallSignalText, isEndSignal, parseCallSignal, signalAgeMs } from '@/lib/calls/signals';
 import { callVideo, CALL_AUDIO, tuneOpusSdp, tuneSenders, loadIceConfig, pickPeerServer } from '@/lib/calls/media';
 import { adoptOptimistic, confirmOptimistic, createSendQueue, failOptimistic, insertOptimistic, newOptimisticId, optimisticMessage, reconcileIncomingBatch, reconcileIncomingMessage, renderKey, strongerStatus } from '@/lib/chat/optimistic-send';
-import { callMetricsDetail, callMetricsLabel, finishCallMetrics, markFirstAudio, markSetup, routeFromStats, sampleHeap, startCallMetrics, type CallMetrics, type CallRoute } from '@/lib/calls/metrics';
+import { callMetricsDetail, callMetricsLabel, finishCallMetrics, markFirstAudio, markSetup, callQualityFromStats, routeFromStats, sampleHeap, startCallMetrics, type CallMetrics, type CallRoute, type LossCounters } from '@/lib/calls/metrics';
 import { DISCONNECTED_GRACE_MS, RESUME_ATTEMPT_MS, RESUME_DEADLINE_MS, acceptResume, glareKeepsMine, isResumeMeta, resumeDelay, shouldDialResume } from '@/lib/calls/resume';
 /** Opus tuned for speech on every offer and answer (lib/calls/media.ts). */
 /** How long an answered call may look for a network path before it is reported as failed. */
@@ -3575,16 +3575,16 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     }
     let stopped = false;
     let lastRoute = '';
+    let lossCounters: LossCounters = new Map();
     const check = async () => {
       const peerConn: RTCPeerConnection | undefined = activeConnectionRef.current?.peerConnection;
       if (!peerConn || stopped || document.visibilityState === 'hidden') return;
       try {
         const stats = await peerConn.getStats();
-        let isPoor = peerConn.iceConnectionState === 'disconnected';
-        stats.forEach((report: any) => {
-          if (report.type === 'candidate-pair' && report.state === 'succeeded' && report.currentRoundTripTime > 0.4) isPoor = true;
-          if (report.type === 'inbound-rtp' && report.packetsReceived > 0 && report.packetsLost / report.packetsReceived > 0.05) isPoor = true;
-        });
+        // L13: loss since the last reading, round trip of the selected pair (lib/calls/metrics.ts).
+        const q = callQualityFromStats(stats, lossCounters, peerConn.iceConnectionState);
+        lossCounters = q.counters;
+        const isPoor = q.poor;
         if (stopped) return;
         setNetworkQuality(isPoor ? 'poor' : 'good');
         // Selected candidate pair → direct (host / srflx / prflx) or relay, and the round trip.

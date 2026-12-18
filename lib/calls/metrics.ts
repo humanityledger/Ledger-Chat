@@ -133,3 +133,35 @@ export function finishCallMetrics(
   }
   return list;
 }
+
+/** Packet counters of each inbound stream at the last reading. */
+export type LossCounters = Map<string, { lost: number; received: number }>;
+
+/**
+ * L13 (18 Dec 2026): is the call's network poor right now? Loss is measured between two readings
+ * (it was counted from the start of the call, so a burst in the first seconds kept the call "poor"
+ * for good), and the round trip is the selected candidate pair's (any succeeded pair counted, so a
+ * far backup pair marked a good route as poor). Over 5 % loss or 400 ms round trip is poor.
+ */
+export function callQualityFromStats(
+  stats: { forEach(cb: (r: any) => void): void },
+  previous: LossCounters,
+  iceState?: string,
+): { poor: boolean; counters: LossCounters } {
+  const counters: LossCounters = new Map();
+  let poor = iceState === 'disconnected';
+  stats.forEach((r: any) => {
+    if (r?.type !== 'inbound-rtp') return;
+    const lost = Number(r.packetsLost) || 0;
+    const received = Number(r.packetsReceived) || 0;
+    const id = String(r.id ?? r.ssrc ?? '');
+    counters.set(id, { lost, received });
+    const before = previous.get(id);
+    const dLost = before ? Math.max(0, lost - before.lost) : lost;
+    const dReceived = before ? Math.max(0, received - before.received) : received;
+    if (dReceived + dLost > 0 && dLost / (dReceived + dLost) > 0.05) poor = true;
+  });
+  const route = routeFromStats(stats);
+  if (route?.rttMs != null && route.rttMs > 400) poor = true;
+  return { poor, counters };
+}

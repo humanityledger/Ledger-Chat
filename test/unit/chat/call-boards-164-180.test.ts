@@ -140,7 +140,10 @@ describe('video settings (180): how a call starts', () => {
     expect(applyStartCamera(stream(t2), 'audio', off)).toBe(false);
     expect(applyStartCamera(stream(t2), 'video', CALL_START_DEFAULTS)).toBe(false);
     expect(t2.every((t) => t.enabled)).toBe(true);
-    expect(applyStartCamera(stream([]), 'video', off)).toBe(false);
+    // L31 (18 Dec 2026): with the camera off no camera is asked for, so the stream has no video
+    // track; the call screen still starts with the camera off.
+    expect(applyStartCamera(stream([]), 'video', off)).toBe(true);
+    expect(callStartConstraints('video', off).video).toBe(false);
     expect(applyStartCamera(null, 'video', off)).toBe(false);
   });
 
