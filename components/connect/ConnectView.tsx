@@ -843,10 +843,12 @@ export function ConnectView(props: ConnectViewProps) {
 
         <div className={s.aboutHead}>
           <h2 id="connect-about-title" className={s.aboutTitle}>
-            {t("Private messages and payments, tied to your wallet.")}
+            {chatWithoutDocument() ? t("Private messages and payments, without a phone number.") : t("Private messages and payments, tied to your wallet.")}
           </h2>
           <p className={s.aboutLead}>
-            {t("Your wallet address is your account, so there is no phone number to share and no password to forget.")}
+            {chatWithoutDocument()
+              ? t("A passkey on your device opens your account. Verify with ZKPassport when you want the gold tick and private payments.")
+              : t("Your wallet address is your account, so there is no phone number to share and no password to forget.")}
           </p>
         </div>
 

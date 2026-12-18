@@ -7021,5 +7021,7 @@
  "A passkey opens your account": "Una passkey abre tu cuenta",
  "Face ID, Touch ID or Windows Hello on this device. No phone number, no password, and nothing is written to the blockchain.": "Face ID, Touch ID o Windows Hello en este dispositivo. Sin número de teléfono, sin contraseña y sin escribir nada en la blockchain.",
  "ZKPassport, when you want it": "ZKPassport, cuando tú quieras",
- "Scan your passport or ID card with the ZKPassport app to get the gold tick and send private payments. Ledger Chat receives a proof, not a copy of your document.": "Escanea tu pasaporte o DNI con la app ZKPassport para obtener el check dorado y enviar pagos privados. Ledger Chat recibe una prueba, no una copia de tu documento."
+ "Scan your passport or ID card with the ZKPassport app to get the gold tick and send private payments. Ledger Chat receives a proof, not a copy of your document.": "Escanea tu pasaporte o DNI con la app ZKPassport para obtener el check dorado y enviar pagos privados. Ledger Chat recibe una prueba, no una copia de tu documento.",
+ "Private messages and payments, without a phone number.": "Mensajes y pagos privados, sin número de teléfono.",
+ "A passkey on your device opens your account. Verify with ZKPassport when you want the gold tick and private payments.": "Una passkey en tu dispositivo abre tu cuenta. Verifícate con ZKPassport cuando quieras el check dorado y los pagos privados."
 }

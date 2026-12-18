@@ -7021,5 +7021,7 @@
  "A passkey opens your account": "通行密钥打开你的账户",
  "Face ID, Touch ID or Windows Hello on this device. No phone number, no password, and nothing is written to the blockchain.": "在此设备上使用 Face ID、Touch ID 或 Windows Hello。无需手机号、无需密码，也不会向区块链写入任何内容。",
  "ZKPassport, when you want it": "ZKPassport，随你何时使用",
- "Scan your passport or ID card with the ZKPassport app to get the gold tick and send private payments. Ledger Chat receives a proof, not a copy of your document.": "用 ZKPassport 应用扫描你的护照或身份证，即可获得金色认证标记并发送私密付款。Ledger Chat 收到的是证明，而不是你的证件副本。"
+ "Scan your passport or ID card with the ZKPassport app to get the gold tick and send private payments. Ledger Chat receives a proof, not a copy of your document.": "用 ZKPassport 应用扫描你的护照或身份证，即可获得金色认证标记并发送私密付款。Ledger Chat 收到的是证明，而不是你的证件副本。",
+ "Private messages and payments, without a phone number.": "私密消息与付款，无需手机号。",
+ "A passkey on your device opens your account. Verify with ZKPassport when you want the gold tick and private payments.": "设备上的通行密钥即可打开你的账户。想要金色认证标记和私密付款时，再用 ZKPassport 验证。"
 }
