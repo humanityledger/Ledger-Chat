@@ -37,7 +37,8 @@ describe('a call rings whatever chat is open', () => {
 
 describe('hanging up ends both sides in every state', () => {
   it('a hang-up or decline over XMTP ends any non-idle call from that person', () => {
-    expect(chat).toMatch(/content === '__CALL_HANGUP__' \|\| content === '__CALL_DECLINE__'[\s\S]{0,700}if \(st !== 'idle' && fromCallPeer/);
+    // L15 (18 Dec 2026): any shape of hang-up or decline, through lib/calls/signals.ts.
+    expect(chat).toMatch(/isEndSignal\(content\)[\s\S]{0,1400}if \(st !== 'idle' && fromCallPeer/);
     expect(chat).not.toMatch(/if \(callStateRef\.current === 'ringing'\) \{[^}]*\} else if \(callStateRef\.current === 'active'\)/);
   });
   it('the other device also hears it straight over PeerJS', () => {

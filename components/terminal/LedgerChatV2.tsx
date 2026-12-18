@@ -442,6 +442,7 @@ import { applyStartCamera, callStartConstraints, callStartPrefs } from '@/lib/ca
 import { CallDock, CallMoreSheet, ScreenShareBar, SelfView, SelfViewOff, SignalOrb, StageTag, StageVideo, framedStageClass, FloatingReactions, AnimatePresence as CallPresence, useAutoHide, orbClass, chromeClass, hiddenTopClass, type Corner, type FloatingReaction, type MoreRow } from '@/components/chat/call/CallChrome';
 import { CALL_REACTION_GAP_MS, callReactionSignal, parseCallReaction } from '@/lib/calls/reactions';
 import { flushOutbox, readOutbox, type OutboxStore } from '@/lib/chat/outbox';
+import { destroyPeerOnPurpose, destroyedOnPurpose, peerInitRetryDelay, peerNeedsRebuild, reinitOnError, wantedIcePolicy, type IcePolicy } from '@/lib/calls/peer-lifecycle';
 import { CALL_END_SIGNAL_MAX_AGE_MS, SIGNAL_SCAN_WINDOW, belongsToCurrentCall, callSignalBucket, CALL_OFFER_LIMIT, CALL_REACTION_LIMIT, isCallSignalText, isEndSignal, parseCallSignal, signalAgeMs } from '@/lib/calls/signals';
 import { callVideo, CALL_AUDIO, tuneOpusSdp, tuneSenders, loadIceConfig, pickPeerServer } from '@/lib/calls/media';
 import { adoptOptimistic, confirmOptimistic, createSendQueue, failOptimistic, insertOptimistic, newOptimisticId, optimisticMessage, reconcileIncomingBatch, reconcileIncomingMessage, renderKey, strongerStatus } from '@/lib/chat/optimistic-send';
@@ -1550,9 +1551,14 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // Without this, once peerInstance is destroyed and nulled, the useEffect never
   // re-runs because 'address' hasn't changed — leaving calls permanently broken.
   const [peerInitKey, setPeerInitKey] = useState(0);
-  // The "Hide my IP address in calls" value PeerJS was created with (B23).
-  const ipMaskAppliedRef = useRef<boolean | null>(null);
   const peerInitKeyRef = useRef(0); // ref for use inside peer callbacks
+  /** L04: the ICE policy the live PeerJS connection was built with, and the one the setting asks for. */
+  const icePolicyBuiltRef = useRef<IcePolicy | null>(null);
+  const ipMaskingWantedRef = useRef(false);
+  /** L07: failed attempts to load PeerJS in a row. */
+  const peerInitFailuresRef = useRef(0);
+  /** L34: the account the live PeerJS connection was registered for. */
+  const peerBuiltForRef = useRef<string | null>(null);
 
   const [callState, _setCallState] = useState<'idle'|'calling'|'ringing'|'connecting'|'active'>('idle');
   const callStateRef = useRef<'idle'|'calling'|'ringing'|'connecting'|'active'>('idle');
@@ -3071,14 +3077,25 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // NEVER be re-created, leaving the user permanently stuck with "WebRTC not ready".
   useEffect(() => {
     if (!address) return;
-    // If we already have a live (non-destroyed) peer, don't re-create
-    if (peerInstanceRef.current && !peerInstanceRef.current.destroyed) return;
+    // If we already have a live (non-destroyed) peer for this account, don't re-create. One built for
+    // another account (L34: the account changed without a reload) is destroyed: it would keep ringing
+    // for the previous account and announce its id.
+    if (peerInstanceRef.current && !peerInstanceRef.current.destroyed) {
+      if (peerBuiltForRef.current === address.toLowerCase()) return;
+      destroyPeerOnPurpose(peerInstanceRef.current);
+      peerInstanceRef.current = null;
+      setPeerInstance(null);
+      myPeerIdRef.current = '';
+      setMyPeerId('');
+      icePolicyBuiltRef.current = null;
+    }
 
     let destroyed = false; // guard for async import cleanup
     const thisKey = peerInitKey; // capture for closure
 
     // ICE servers from the server (short-lived TURN credentials) while PeerJS loads.
     Promise.all([import('peerjs'), loadIceConfig(), pickPeerServer()]).then(([peerjsModule, ice, peerServer]) => {
+      peerInitFailuresRef.current = 0;
       const iceServers = ice.iceServers;
       ownTurnRef.current = ice.own;
       if (!ice.own) console.warn('[Call] No TURN relay configured (/api/calls/ice source: none): calls between strict NATs or mobile carriers cannot connect. See docs/CALLS.md.');
@@ -3097,13 +3114,15 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         ? basePeerId
         : `${basePeerId}-r${thisKey}`;
 
+      // L04: the setting as it is now (a ref, not this effect's first render), remembered with the peer.
+      const icePolicy = wantedIcePolicy(ipMaskingWantedRef.current);
       const peer = new Peer(stablePeerId, {
         debug: 0,
         // Our own PeerServer when NEXT_PUBLIC_PEERJS_HOST is set, else the public PeerJS cloud.
         // Our relay when it is switched on and healthy, else the public PeerJS cloud (pickPeerServer).
         ...peerServer,
         config: {
-          iceTransportPolicy: ((ipMaskAppliedRef.current = !!(ledgerSettings as any)?.webrtc_ip_masking) ? 'relay' : 'all') as RTCIceTransportPolicy,
+          iceTransportPolicy: icePolicy as RTCIceTransportPolicy,
           // Few servers: every extra STUN/TURN server slows candidate gathering. Our TURN (from
           // /api/calls/ice) first, a public relay as last resort (lib/calls/media.ts).
           iceServers,
@@ -3119,8 +3138,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       });
 
       // Helper to destroy this peer and schedule a re-init
+      icePolicyBuiltRef.current = icePolicy;
+
       const schedulePeerReinit = (delayMs = 1500) => {
-        try { peer.destroy(); } catch {}
+        destroyPeerOnPurpose(peer);
         setPeerInstance(null);
         peerInstanceRef.current = null;
         setMyPeerId('');
@@ -3336,7 +3357,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         console.warn('[Ledger Chat:PeerJS] Error:', err.type, err.message);
         if (err.type === 'unavailable-id') {
           // The ID is taken by a lingering previous session (happens when quickly
-          // reconnecting). Re-init with a suffix after a short delay.
+          // reconnecting). Re-init with a suffix after a short delay, but never during a call (L06):
+          // destroying the peer would close the call's media; 'disconnected' keeps reconnecting.
+          if (!reinitOnError(err.type, callStateRef.current)) return;
           console.warn('[Ledger Chat:PeerJS] ID unavailable — re-init with session suffix');
           schedulePeerReinit(1000);
         } else if (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error' || err.type === 'socket-closed') {
@@ -3396,11 +3419,27 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
       peer.on('close', () => {
         console.warn('[Ledger Chat:PeerJS] Peer closed');
-        if (!destroyed) schedulePeerReinit(2000);
+        // L05: a destroy of our own (a rebuild already under way) must not schedule a second one.
+        if (!destroyed && !destroyedOnPurpose(peer)) schedulePeerReinit(2000);
       });
 
       // Set state+ref synchronously before 'open' fires (avoids race on fast networks)
       peerInstanceRef.current = peer;
+      peerBuiltForRef.current = address.toLowerCase();
+    }).catch((err) => {
+      // L07: PeerJS (a code chunk), the ICE list or the PeerServer check could not load (a deploy
+      // swapped the chunks, the network dropped). Nothing retried, so calls stayed off until someone
+      // pressed Call. Try again after 1 s, 5 s, then every 30 s.
+      if (destroyed) return;
+      peerInitFailuresRef.current += 1;
+      const wait = peerInitRetryDelay(peerInitFailuresRef.current);
+      console.warn('[Ledger Chat:PeerJS] Could not start calling; retrying in', wait, 'ms:', String((err as Error)?.message ?? err).slice(0, 120));
+      setTimeout(() => {
+        if (destroyed) return;
+        const nextKey = peerInitKeyRef.current + 1;
+        peerInitKeyRef.current = nextKey;
+        setPeerInitKey(nextKey);
+      }, wait);
     });
 
     return () => {
@@ -3409,18 +3448,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [address, peerInitKey]);
 
-  // B23 (18 Dec 2026): PeerJS takes "Hide my IP address in calls" when it is created. Settings that
-  // arrived later, or a change of the setting, were not applied until a reload: calls went out with
-  // the IP visible. A different value re-creates PeerJS, outside a call.
-  useEffect(() => {
-    const want = !!(ledgerSettings as any)?.webrtc_ip_masking;
-    if (ipMaskAppliedRef.current === null || ipMaskAppliedRef.current === want) return;
-    if (callState !== 'idle') return; // applied when this call ends
-    ipMaskAppliedRef.current = want;
-    const next = peerInitKeyRef.current + 1;
-    peerInitKeyRef.current = next;
-    setPeerInitKey(next);
-  }, [(ledgerSettings as any)?.webrtc_ip_masking, callState]);
+  // B23 (main) is covered by L04 below: the policy PeerJS was built with is compared with the
+  // setting whenever a call ends, and startCall refuses a peer built with another policy. Two
+  // effects re-creating PeerJS for the same change rebuilt it twice.
 
   // [ANDROID FIX] Keep peerInstanceRef and myPeerIdRef in sync with state
   useEffect(() => { peerInstanceRef.current = peerInstance; }, [peerInstance]);
@@ -3970,6 +4000,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // CRITICAL: We do NOT await anything before getUserMedia, otherwise
   // Android WebViews will strip the transient user-activation token.
   const startCall = async (type: 'audio' | 'video', targetPeerOverride?: string) => {
+    // B02: one call at a time. A second tap, or a call started while another rings, used to send a
+    // second offer and overwrite the state of the first.
+    if (callStateRef.current !== 'idle') return;
     const targetPeer = targetPeerOverride || activePeer;
     lastCallAskRef.current = targetPeer ? { type, peer: targetPeer } : null;
     if (!targetPeer) return;
@@ -4003,9 +4036,15 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     }
 
     const livePeer = peerInstanceRef.current;
-    if (!livePeer || livePeer.destroyed) {
+    // L04: a connection built with another ICE policy than "Hide my IP address" asks for is not used.
+    if (!livePeer || livePeer.destroyed || icePolicyBuiltRef.current !== wantedIcePolicy(ipMaskingWantedRef.current)) {
       // Peer not yet ready — destroy stale ref and schedule re-init via peerInitKey
       toast.error(tr("Calling is reconnecting. Try again in a moment."));
+      // L08: nothing of this call stays behind (person, metrics), or the next ring shows this name.
+      setCallPeer(null);
+      callMetricsRef.current = null;
+      if (livePeer && !livePeer.destroyed) destroyPeerOnPurpose(livePeer);
+      icePolicyBuiltRef.current = null;
       peerInstanceRef.current = null;
       setPeerInstance(null);
       // [CRITICAL FIX] Incrementing peerInitKey triggers the PeerJS useEffect to re-run.
@@ -4123,6 +4162,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       setLocalStream(null);
       setCallState('idle');
       isCallerRef.current = false;
+      // L08: the call never started: forget its person, metrics and dialled id.
+      setCallPeer(null);
+      callMetricsRef.current = null;
+      remotePeerIdRef.current = '';
       const errName = e?.name || '';
       if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
         // Design 174: a sheet that says where to allow it, with Try again (and Audio only for video).
@@ -4158,6 +4201,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     setCallTiming({});
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       toast.error(tr("This browser cannot use your microphone or camera. Try a current version of Chrome, Edge, Firefox or Safari."));
+      // L09: the ring was already stopped; end the call here and tell the caller, instead of a silent
+      // "incoming call" screen and a caller who keeps ringing.
+      const to = callPeerAddrRef.current;
+      if (to) executeSend('__CALL_DECLINE__', { to }).catch(() => {});
+      performEndCallRef.current();
       return;
     }
 
@@ -4294,6 +4342,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       
       // Tell the caller immediately that we couldn't answer due to hardware/permission failure
       executeSend('__CALL_DECLINE__', { to: callPeerAddrRef.current || undefined }).catch(() => {});
+      // L10: the call is over here: close the caller's pending PeerJS connection and forget the call
+      // (person, dialled id, metrics), or the next call could answer this stale connection.
+      performEndCallRef.current();
 
       const errName = e?.name || '';
       if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
@@ -4545,18 +4596,20 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // is created, so a change used to apply only after a reload. Rebuild the
   // connection when it changes (between calls, never during one).
   const ipMaskingOn = !!(ledgerSettings as any)?.webrtc_ip_masking;
-  const ipMaskingPrevRef = useRef(ipMaskingOn);
+  ipMaskingWantedRef.current = ipMaskingOn;
+  // L04: compared with the policy the live connection was built with, and checked again whenever a
+  // call ends. Compared with its own last value, a change made during a call was forgotten and the IP
+  // kept leaking in every later call.
   useEffect(() => {
-    if (ipMaskingPrevRef.current === ipMaskingOn) return;
-    ipMaskingPrevRef.current = ipMaskingOn;
-    if (callStateRef.current !== 'idle') return;
-    try { peerInstanceRef.current?.destroy(); } catch {}
+    if (!peerNeedsRebuild({ want: wantedIcePolicy(ipMaskingOn), built: icePolicyBuiltRef.current, callState, hasPeer: !!peerInstanceRef.current })) return;
+    destroyPeerOnPurpose(peerInstanceRef.current);
+    icePolicyBuiltRef.current = null;
     peerInstanceRef.current = null;
     setPeerInstance(null);
     const nextKey = peerInitKeyRef.current + 1;
     peerInitKeyRef.current = nextKey;
     setPeerInitKey(nextKey);
-  }, [ipMaskingOn]);
+  }, [ipMaskingOn, callState]);
 
   const endCallRef = useRef(endCall);
   const answerCallRef = useRef(answerCall); answerCallRef.current = answerCall;
