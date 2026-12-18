@@ -19,7 +19,8 @@ describe('independence notice', () => {
     for (const f of ['README.md', 'SECURITY.md']) expect(readFileSync(f, 'utf8'), f).toContain(INDEPENDENCE_NOTICE);
   });
   it('both ways into an account show it, and the landing answers the question', () => {
-    expect(readFileSync('components/connect/ConnectView.tsx', 'utf8').split('{t(INDEPENDENCE_NOTICE)}').length).toBe(3);
+    // Three ways in since 18 Dec 2026: the wallet entry, the sign-in card and the chat-first card.
+    expect(readFileSync('components/connect/ConnectView.tsx', 'utf8').split('{t(INDEPENDENCE_NOTICE)}').length).toBe(4);
     expect(FAQ).toContainEqual(INDEPENDENCE_QUESTION);
   });
   it('is translated', () => {
