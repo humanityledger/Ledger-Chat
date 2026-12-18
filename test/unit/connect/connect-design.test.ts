@@ -22,8 +22,21 @@ describe('/connect design', () => {
     expect(view).toContain('className={s.aboutGuilloche}');
     expect(view).toContain('<span className={s.foil} />');
     expect(view).toContain('<VerifiedChip />');
-    expect(view).toMatch(/<GoldSeal size=\{20\} \/>/);
+    // 18 Dec 2026 (Stefan): the "Verified humans · ZKPassport" kicker is gone from the sign-in card.
+    expect(view).not.toContain('s.kicker');
+    expect(view).not.toContain('Verified humans');
     expect(css).toMatch(/\.stepDone \.stepMark \{[^}]*conic-gradient/);
+  });
+
+  it('chat first (18 Dec 2026): one way in, ZKPassport optional, other ways below, no "or" dividers', () => {
+    const fn = view.slice(view.indexOf('function ChatFirst('), view.indexOf('function Choose('));
+    expect(view).toContain('if (p.chatFirst && p.onPasskey) return <ChatFirst {...p} />;');
+    const at = (x: string) => { const i = fn.indexOf(x); expect(i, x).toBeGreaterThan(-1); return i; };
+    expect(at('className={s.zkPrimary}')).toBeLessThan(at('{p.verifyPanel}'));
+    expect(at('{p.verifyPanel}')).toBeLessThan(at('t("Other ways in")'));
+    expect(fn).not.toContain('s.divider');
+    expect(fn).toContain('<details className={s.walletMore}>');
+    expect(css).toMatch(/\.zkSlot \[data-embedded='true'\] section\[aria-labelledby='ph-title'\] \{ display: none; \}/);
   });
 
   it('nothing spins, pulses or loops', () => {
