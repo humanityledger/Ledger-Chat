@@ -196,6 +196,40 @@ export function coverOwnInstallations(client: any, kv: KV | null = store(), now:
   return running;
 }
 
+/** Sync timeout before a new device looks for its DMs. */
+export const BOOTSTRAP_SYNC_MS = 20_000;
+
+const within = <T,>(p: Promise<T>, ms: number): Promise<T> =>
+  Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+
+/** Pulls this inbox's conversations (welcomes included) before any DM is looked up. False if it could not. */
+async function syncBeforeBootstrap(conv: any): Promise<boolean> {
+  if (typeof conv?.syncAll === 'function') {
+    try { await within(Promise.resolve(conv.syncAll([0, 1])), BOOTSTRAP_SYNC_MS); return true; } catch { /* try sync() */ }
+  }
+  if (typeof conv?.sync === 'function') {
+    try { await within(Promise.resolve(conv.sync()), BOOTSTRAP_SYNC_MS); return true; } catch { return false; }
+  }
+  return false;
+}
+
+/** Inbox ids of everyone this installation already has a DM with, duplicates included. */
+async function knownDmPeers(conv: any): Promise<Set<string>> {
+  const out = new Set<string>();
+  if (typeof conv?.listDms !== 'function') return out;
+  let dms: any[] = [];
+  try { dms = (await conv.listDms({ includeDuplicateDms: true })) ?? []; } catch {
+    try { dms = (await conv.listDms()) ?? []; } catch { return out; }
+  }
+  for (const d of dms) {
+    try {
+      const id = typeof d?.peerInboxId === 'function' ? await d.peerInboxId() : d?.peerInboxId;
+      if (id) out.add(String(id).toLowerCase());
+    } catch { /* one DM does not stop the rest */ }
+  }
+  return out;
+}
+
 let booting: Promise<number> | null = null;
 /** The last bootstrap run in this tab: partners on the list, DMs opened, opens that failed. */
 let lastBoot: { partners: number; created: number; failed: number } | null = null;
@@ -220,12 +254,24 @@ export function bootstrapNewDevice(client: any, peers: readonly string[], kv: KV
     if (kv?.getItem(BOOT_KEY(inst)) === 'done') return 0;
     const t0 = Date.now();
     const list = [...new Set(peers.map((p) => String(p || '').toLowerCase()).filter((p) => /^0x[0-9a-f]{40}$/.test(p)))].slice(0, limit);
+    // 18 Dec 2026: the DM was looked up BEFORE any sync. A new installation's local database is
+    // empty, so nothing was found and a NEW DM was created with every partner, on every new device
+    // or browser: six devices, six DMs with the same person, six lines in the chat list. Now the
+    // conversations are synced first; if that fails nothing is created (the next run tries again).
+    const synced = await syncBeforeBootstrap(conv);
+    if (!synced) {
+      lastBoot = { partners: list.length, created: 0, failed: list.length };
+      log('bootstrap', { partners: list.length, created: 0, failed: list.length, reason: 'sync_failed' });
+      return 0;
+    }
+    const known = await knownDmPeers(conv);
     let created = 0;
     let failed = 0;
     await pool(list, POOL, async (peer) => {
       try {
         const inboxId = await client.findInboxIdByIdentifier({ identifier: peer, identifierKind: 0 });
         if (!inboxId) return; // not on XMTP: nothing to open
+        if (known.has(String(inboxId).toLowerCase())) return;
         const have = await Promise.resolve(conv.getDmByInboxId?.(inboxId)).catch(() => null);
         if (have) return;
         const dm = await Promise.resolve(conv.newDm(inboxId));

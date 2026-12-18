@@ -5502,7 +5502,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         });
 
         if (!cancelled && dmEntries.length > 0) {
-          const toRevive: Array<{ peerAddress: string; lastMessage: string; lastAt: Date; unreadCount: number; msgsToSave: any[] }> = [];
+          const toRevive: Array<{ peerAddress: string; lastMessage: string; lastAt?: Date; unreadCount: number; msgsToSave: any[] }> = [];
           const previewUpdates = new Map<string, { lastMessage: string; lastAt: Date; bumpUnread: boolean; clearUnread: boolean }>();
           // Visible chats whose newest message the stream never delivered: peer -> what we had.
           const missedSince = new Map<string, number>();
@@ -5611,13 +5611,15 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   unreadCount: isFromPeer && !isActive && readTs < latestMs ? 1 : 0,
                   msgsToSave: nonCallMsgs,
                 });
-              } else if (delAt === 0 && clearAt === 0) {
-                // Brand new XMTP DM with no text messages yet (e.g. opened by peer)
+              } else if (delAt === 0 && clearAt === 0 && !(entry.messages?.length)) {
+                // A brand new XMTP DM with nothing in it yet (opened by the other person). It has no
+                // time: it sorts below every chat with a message instead of jumping to the top on each
+                // poll (A06). A DM holding only hidden signals (another device's set-up signal, a call
+                // signal already shown elsewhere) adds no line at all (A05).
                 if (!g8Hold(pLower)) knownPeersRef.current.add(pLower);
                 toRevive.push({
                   peerAddress: pLower,
-                  lastMessage: ' New message received',
-                  lastAt: new Date(),
+                  lastMessage: '',
                   unreadCount: 0,
                   msgsToSave: [],
                 });
@@ -5669,10 +5671,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               const prevMap = new Map(prev.map(c => [c.peerAddress.toLowerCase(), c]));
               // One addition per person: every duplicate DM group with them is its own entry here.
               const additions: ConversationMeta[] = [];
-              // An empty duplicate DM ("New message received", time = now) must not win over the line
-              // of the DM that has the real messages with the same person.
-              const withText = new Set(toRevive.filter(r => r.lastMessage !== ' New message received').map(r => r.peerAddress));
-              for (const r of uniqueChats(toRevive.filter(r => r.lastMessage !== ' New message received' || !withText.has(r.peerAddress)))) {
+              // An empty duplicate DM (no message, no time) never wins over the DM with the messages:
+              // uniqueChats keeps the newest line, and an empty one has no time.
+              for (const r of uniqueChats(toRevive)) {
                 if (!prevMap.has(r.peerAddress)) {
                   additions.push({
                     peerAddress: r.peerAddress,
@@ -5697,7 +5698,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               persistToLocal(updated);
               return updated;
             });
-            toRevive.forEach(r => syncToAddressBook(r.peerAddress));
+            uniqueChats(toRevive).forEach(r => syncToAddressBook(r.peerAddress));
           }
 
           // 28 Nov 2026: messages the stream missed in a visible chat only moved its preview; the
@@ -7742,7 +7743,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             const newestPreview = lastMessageOf(newest.content).slice(0, 80);
             const newestDate = new Date(newest.sentAtNs || Date.now());
             const existingMs = existing?.lastAt ? new Date(existing.lastAt).getTime() : 0;
-            if (existing && existing.lastMessage && existing.lastMessage !== ' New message received' && existingMs >= newest.sentAtNs) {
+            if (existing && existing.lastMessage && existingMs >= newest.sentAtNs) {
               return prev;
             }
             const next = existing
