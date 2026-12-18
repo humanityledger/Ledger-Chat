@@ -8,6 +8,7 @@
  *    (or for any community while COMMUNITY_MLS_NEW=off), or a deployed Ethereum portal;
  *  - the state of the protocol (Alpha, portal "next") is derived from the record and the build.
  */
+import { chatWithoutDocument } from '../access/chat-without-document';
 import mainnet from '../../deployments/aztec-mainnet.json';
 import testnet from '../../deployments/aztec-testnet.json';
 import { EXTERNAL_LINKS } from '@/lib/constants/links';
@@ -218,7 +219,9 @@ export const ROADMAP = [
 ];
 
 export const FAQ = [
-  { q: 'Do I need a wallet?', a: 'No. You sign up once with ZKPassport, and a passkey on your device (Face ID or your fingerprint) opens your account. Accounts made with a wallet before ZKPassport still sign in with it.' },
+  { q: 'Do I need a wallet?', a: chatWithoutDocument()
+    ? 'No. A passkey on your device (Face ID or your fingerprint) opens your account and you can chat straight away. ZKPassport is needed only for the verified seal and to send money. Accounts made with a wallet before ZKPassport still sign in with it.'
+    : 'No. You sign up once with ZKPassport, and a passkey on your device (Face ID or your fingerprint) opens your account. Accounts made with a wallet before ZKPassport still sign in with it.' },
   { q: 'Who can read my messages?', a: NEW_COMMUNITIES_MLS
     ? 'Direct messages and the posts of communities created since 24 November 2026: only the people in them, encrypted with MLS through XMTP. Posts of older communities are stored on our server.'
     : 'Direct messages: only the people in them, encrypted with MLS through XMTP. Community posts are stored on our server.' },
