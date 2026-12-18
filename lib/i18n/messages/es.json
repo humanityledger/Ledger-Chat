@@ -6997,5 +6997,19 @@
  "Video call, no answer": "Videollamada sin respuesta",
  "Voice call, no answer": "Llamada de voz sin respuesta",
  "Missed voice call": "Llamada de voz perdida",
- "Outgoing voice call": "Llamada de voz saliente"
+ "Outgoing voice call": "Llamada de voz saliente",
+ "Hiding your IP address in calls needs a relay, and none is available right now. Turn it off in Settings, Calls, to answer.": "Ocultar tu dirección IP en las llamadas necesita un relay, y ahora no hay ninguno disponible. Desactívalo en Ajustes, Llamadas, para contestar.",
+ "Hiding your IP address in calls needs a relay, and none is available right now. Turn it off in Settings, Calls, to call.": "Ocultar tu dirección IP en las llamadas necesita un relay, y ahora no hay ninguno disponible. Desactívalo en Ajustes, Llamadas, para llamar.",
+ "The call ended before it was answered.": "La llamada terminó antes de que contestaras.",
+ "You are already in a call.": "Ya estás en una llamada.",
+ "Your camera stopped working in this call.": "Tu cámara dejó de funcionar en esta llamada.",
+ "Your microphone stopped working in this call. Check it, or hang up and call again.": "Tu micrófono dejó de funcionar en esta llamada. Revísalo, o cuelga y vuelve a llamar.",
+ "{name} called while you were in a call.": "{name} te llamó mientras estabas en una llamada.",
+ "Cancelled video call": "Videollamada cancelada",
+ "Cancelled voice call": "Llamada de voz cancelada",
+ "Use one decimal point and no thousand separators, such as 1000.5.": "Usa un solo separador decimal y sin separador de miles, por ejemplo 1000.5.",
+ "Write a thousand as 1000, and decimals with a point, such as 1.5.": "Escribe mil como 1000, y los decimales con punto, por ejemplo 1.5.",
+ "This request is for the test network. Nothing was filled in.": "Esta solicitud es de la red de pruebas. No se ha rellenado nada.",
+ "This request is for another network. Nothing was filled in.": "Esta solicitud es de otra red. No se ha rellenado nada.",
+ "This request asks for a token you cannot pay with here. Nothing was filled in.": "Esta solicitud pide un token con el que no puedes pagar aquí. No se ha rellenado nada."
 }

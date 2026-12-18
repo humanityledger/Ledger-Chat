@@ -6997,5 +6997,19 @@
  "Video call, no answer": "Видеозвонок без ответа",
  "Voice call, no answer": "Голосовой звонок без ответа",
  "Missed voice call": "Пропущенный голосовой звонок",
- "Outgoing voice call": "Исходящий голосовой звонок"
+ "Outgoing voice call": "Исходящий голосовой звонок",
+ "Hiding your IP address in calls needs a relay, and none is available right now. Turn it off in Settings, Calls, to answer.": "Чтобы скрыть IP-адрес в звонках, нужен релей, а сейчас он недоступен. Отключите эту настройку в разделе «Настройки», «Звонки», чтобы ответить.",
+ "Hiding your IP address in calls needs a relay, and none is available right now. Turn it off in Settings, Calls, to call.": "Чтобы скрыть IP-адрес в звонках, нужен релей, а сейчас он недоступен. Отключите эту настройку в разделе «Настройки», «Звонки», чтобы позвонить.",
+ "The call ended before it was answered.": "Звонок завершился до того, как вы ответили.",
+ "You are already in a call.": "Вы уже разговариваете.",
+ "Your camera stopped working in this call.": "Камера перестала работать во время этого звонка.",
+ "Your microphone stopped working in this call. Check it, or hang up and call again.": "Микрофон перестал работать во время этого звонка. Проверьте его или завершите звонок и позвоните снова.",
+ "{name} called while you were in a call.": "{name} звонил(а), пока вы разговаривали.",
+ "Cancelled video call": "Отменённый видеозвонок",
+ "Cancelled voice call": "Отменённый голосовой звонок",
+ "Use one decimal point and no thousand separators, such as 1000.5.": "Используйте один десятичный разделитель и без разделителей тысяч, например 1000.5.",
+ "Write a thousand as 1000, and decimals with a point, such as 1.5.": "Пишите тысячу как 1000, а дробную часть через точку, например 1.5.",
+ "This request is for the test network. Nothing was filled in.": "Этот запрос для тестовой сети. Ничего не заполнено.",
+ "This request is for another network. Nothing was filled in.": "Этот запрос для другой сети. Ничего не заполнено.",
+ "This request asks for a token you cannot pay with here. Nothing was filled in.": "Этот запрос требует токен, которым здесь нельзя оплатить. Ничего не заполнено."
 }

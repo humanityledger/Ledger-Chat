@@ -6997,5 +6997,19 @@
  "Video call, no answer": "Videoanruf, keine Antwort",
  "Voice call, no answer": "Sprachanruf, keine Antwort",
  "Missed voice call": "Verpasster Sprachanruf",
- "Outgoing voice call": "Ausgehender Sprachanruf"
+ "Outgoing voice call": "Ausgehender Sprachanruf",
+ "Hiding your IP address in calls needs a relay, and none is available right now. Turn it off in Settings, Calls, to answer.": "Um deine IP-Adresse in Anrufen zu verbergen, wird ein Relay benötigt, und gerade ist keines verfügbar. Schalte die Option unter Einstellungen, Anrufe, aus, um anzunehmen.",
+ "Hiding your IP address in calls needs a relay, and none is available right now. Turn it off in Settings, Calls, to call.": "Um deine IP-Adresse in Anrufen zu verbergen, wird ein Relay benötigt, und gerade ist keines verfügbar. Schalte die Option unter Einstellungen, Anrufe, aus, um anzurufen.",
+ "The call ended before it was answered.": "Der Anruf wurde beendet, bevor er angenommen wurde.",
+ "You are already in a call.": "Du bist bereits in einem Anruf.",
+ "Your camera stopped working in this call.": "Deine Kamera funktioniert in diesem Anruf nicht mehr.",
+ "Your microphone stopped working in this call. Check it, or hang up and call again.": "Dein Mikrofon funktioniert in diesem Anruf nicht mehr. Prüfe es oder lege auf und rufe erneut an.",
+ "{name} called while you were in a call.": "{name} hat angerufen, während du in einem Anruf warst.",
+ "Cancelled video call": "Abgebrochener Videoanruf",
+ "Cancelled voice call": "Abgebrochener Sprachanruf",
+ "Use one decimal point and no thousand separators, such as 1000.5.": "Verwende ein einziges Dezimalzeichen und keine Tausendertrennzeichen, zum Beispiel 1000.5.",
+ "Write a thousand as 1000, and decimals with a point, such as 1.5.": "Schreibe tausend als 1000 und Dezimalstellen mit Punkt, zum Beispiel 1.5.",
+ "This request is for the test network. Nothing was filled in.": "Diese Anfrage ist für das Testnetz. Es wurde nichts ausgefüllt.",
+ "This request is for another network. Nothing was filled in.": "Diese Anfrage ist für ein anderes Netz. Es wurde nichts ausgefüllt.",
+ "This request asks for a token you cannot pay with here. Nothing was filled in.": "Diese Anfrage verlangt einen Token, mit dem du hier nicht zahlen kannst. Es wurde nichts ausgefüllt."
 }
