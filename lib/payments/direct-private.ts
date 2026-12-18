@@ -15,7 +15,7 @@
 import { checkAgreementContext, type PolicyResult } from '../aztec/agreement-policy';
 import { ALPHA_MAX_AMOUNT } from '../protocol/fees';
 import { feeNetworkFromL1ChainId, type FeeNetwork } from '../aztec/fees';
-import { parseUnits } from '../aztec/wallet/amounts';
+import { parseAmountText } from '../aztec/wallet/amounts';
 import { AZTEC_WALLET_CONFIG, explorerTxUrl, networkLabel, tokenConfig, type TokenKey } from '../aztec/wallet/config';
 import type { RiskAcknowledgement } from '../aztec/chat-agreements';
 import type { PublicFeeOption } from '../aztec/private-fees';
@@ -88,7 +88,7 @@ export async function sendDirectPrivatePayment(r: DirectPaymentRequest, deps?: D
   const d = deps ?? (await defaultDeps());
   const cfg = d.config ?? AZTEC_WALLET_CONFIG;
   const t = (d.tokenOf ?? tokenConfig)(r.token);
-  const units = parseUnits(r.amount, t.decimals);
+  const units = parseAmountText(r.amount, t.decimals);
   const network = feeNetworkFromL1ChainId(Number((await d.nodeInfo()).l1ChainId));
   const binding = await d.binding(r.dmPeerInboxId, r.selfInboxId);
   if (!binding.address) throw new Error('This person has not shared an Aztec address in this chat yet.');

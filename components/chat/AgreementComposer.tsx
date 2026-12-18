@@ -26,7 +26,8 @@ import { AlphaRiskAck, NO_ACK, acked } from './AlphaRiskAck';
 import { ProvingMemoryNote } from './ProvingMemoryNote';
 import { ProvingStatus } from './ProvingStatus';
 import { STREAM_START_SLACK, streamTerms } from '@/lib/aztec/stream-terms';
-import { formatUnits, parseUnits } from '@/lib/aztec/wallet/amounts';
+import { formatUnits, parseAmountText } from '@/lib/aztec/wallet/amounts';
+import { cleanAmount } from '@/components/zk/wallet/walletLogic';
 import { useValueMode } from '@/lib/aztec/useValueMode';
 import { pausedMessage } from '@/lib/aztec/value-mode';
 import { ALPHA_MAX_AMOUNT, TREASURY_ADDRESS_SET, contractQuote } from '@/lib/protocol/fees';
@@ -152,7 +153,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
     const t = AGREEMENT_TOKENS.find((x) => x.address === token);
     if (!t || !amount.trim()) return null;
     try {
-      const units = parseUnits(amount, t.decimals);
+      const units = parseAmountText(amount, t.decimals);
       // The alpha classes (OD-2, OD-7): no protocol fee, at most 100 HLC per agreement.
       return { symbol: t.symbol, decimals: t.decimals, q: contractQuote(units, kind) };
     } catch {
@@ -283,7 +284,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
                 </label>
                 <label className="block text-[13px] text-[#4a505c]">
                   {tr("Amount")}
-                  <input className={`${field} mt-1`} inputMode="decimal" placeholder="0.00" value={amount} onChange={(e) => setAmount(e.target.value.replace(',', '.'))} />
+                  <input className={`${field} mt-1`} inputMode="decimal" placeholder="0.00" value={amount} onChange={(e) => setAmount(cleanAmount(e.target.value))} />
                 </label>
                 <label className="block text-[13px] text-[#4a505c]">
                   {kind === 'escrow' ? tr("Time to claim") : tr("Duration")}
@@ -298,7 +299,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
                   const t = AGREEMENT_TOKENS.find((x) => x.address === token);
                   if (!t || !amount) return null;
                   try {
-                    const { upfront } = streamTerms(parseUnits(amount, t.decimals), duration, 0);
+                    const { upfront } = streamTerms(parseAmountText(amount, t.decimals), duration, 0);
                     return (
                       <p className="text-[12.5px] text-[#4a505c] leading-snug" role="note">{tr("A stream starts {value} minutes in the past, so the network can accept it: {peerName} can withdraw at least {formatUnits} {symbol} as soon as it lands (plus what accrues while it is proven), and the rest over the duration.", { value: STREAM_START_SLACK / 60, peerName, formatUnits: formatUnits(upfront, t.decimals), symbol: t.symbol })}</p>
                     );

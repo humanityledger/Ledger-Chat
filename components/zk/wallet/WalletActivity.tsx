@@ -18,7 +18,7 @@ import { activityAmount, activitySymbol, filterActivity, groupByDay, isInbound, 
 import { TokenLogo, hasUsdcMark } from '@/components/tokens/TokenLogo';
 import { Card, FOCUS, INK, INK_2, INK_3, MASK, OK, BAD, Pill, shortHex, type PillTone } from './WalletUI';
 import { pieceClass } from './WalletCard';
-import { useT } from '@/lib/i18n/client';
+import { useLocale, useT } from '@/lib/i18n/client';
 
 export { activityAmount, filterActivity, groupByDay, isInbound, isInFlight };
 export type { ActivityFilter };
@@ -60,7 +60,8 @@ export function ActivityList({ items, hidden, emptyHint }: { items: Activity[]; 
   const [filter, setFilter] = useState<ActivityFilter>('all');
   const [limit, setLimit] = useState(30);
   const shown = useMemo(() => filterActivity(items, filter), [items, filter]);
-  const groups = useMemo(() => groupByDay(shown.slice(0, limit)), [shown, limit]);
+  const locale = useLocale();
+  const groups = useMemo(() => groupByDay(shown.slice(0, limit), Date.now(), locale), [shown, limit, locale]);
   const inFlight = items.filter(isInFlight).length;
 
   return (
@@ -153,10 +154,11 @@ function KindIcon({ a }: { a: Activity }) {
 
 function ActivityRow({ a, hidden }: { a: Activity; hidden?: boolean }) {
   const t = useT();
+  const locale = useLocale();
   const amount = activityAmount(a);
   const sym = activitySymbol(a);
   const plus = isInbound(a);
-  const time = new Date(a.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const time = new Date(a.createdAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
   const reason = (a.status === 'failed' || a.status === 'pending') && a.error ? a.error : null;
   return (
     <li className="px-5 py-3 flex items-start gap-3 border-t border-[#f2f4f7] first:border-t-0">

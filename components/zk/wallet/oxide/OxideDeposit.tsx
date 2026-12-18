@@ -11,7 +11,7 @@ import { useAppKit } from '@reown/appkit/react';
 import type { PublicClient, WalletClient } from 'viem';
 import { useT } from '@/lib/i18n/client';
 import { humanError } from '@/lib/aztec/wallet/client';
-import { formatUnits, parseUnits } from '@/lib/aztec/wallet/amounts';
+import { formatUnits, parseAmountText } from '@/lib/aztec/wallet/amounts';
 import { DEPOSIT_GAS_BUDGET, DepositError, ERC20_ABI, MAX_DEPOSIT, type DepositEntry, type DepositStep } from '@/lib/aztec/oxide/deposit';
 import { DEPOSIT_STEP_TEXT, DEPOSIT_TEXT } from '@/lib/aztec/oxide/texts';
 import type { OxideWallet } from '@/lib/aztec/oxide/wallet';
@@ -60,7 +60,7 @@ export function OxideDeposit({ oxide, l1, balance, deposits, disabled, onDone, o
   useEffect(() => { void look(); }, [look]);
 
   const onTheWay = deposits.some((d) => d.state !== 'stored');
-  const units = (() => { try { return parseUnits(amount, asset.decimals); } catch { return null; } })();
+  const units = (() => { try { return parseAmountText(amount, asset.decimals); } catch { return null; } })();
   const room = MAX_DEPOSIT * 10n ** BigInt(asset.decimals) - (balance ?? 0n);
   const problem = units === null ? null
     : units > room ? DEPOSIT_TEXT.tooMuch

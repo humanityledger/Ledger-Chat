@@ -8,7 +8,8 @@
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { parseUnits } from '@/lib/aztec/wallet/amounts';
+import { parseAmountText } from '@/lib/aztec/wallet/amounts';
+import { cleanAmount } from '@/components/zk/wallet/walletLogic';
 import { AZTEC_WALLET_CONFIG, NO_PRIVATE_TOKENS_MESSAGE, networkLabel, type TokenKey } from '@/lib/aztec/wallet/config';
 import { getPrivateWallet, humanError, type WalletSnapshot } from '@/lib/aztec/wallet/client';
 import { usePrivateTokens } from '@/hooks/usePrivateTokens';
@@ -55,7 +56,7 @@ export function PaymentRequestComposer({ peerName, initialAmount, dmPeerInboxId,
   const units = useMemo(() => {
     if (!token || !amount.trim()) return null;
     try {
-      return parseUnits(amount, token.decimals);
+      return parseAmountText(amount, token.decimals);
     } catch {
       return null;
     }
@@ -111,7 +112,7 @@ export function PaymentRequestComposer({ peerName, initialAmount, dmPeerInboxId,
         </label>
         <label className="block text-[13px] text-[#4a505c]">
           {tr("Amount")}
-          <input className={`${field} mt-1`} inputMode="decimal" autoComplete="off" placeholder="0.00" value={amount} onChange={(e) => setAmount(e.target.value.replace(',', '.'))} />
+          <input className={`${field} mt-1`} inputMode="decimal" autoComplete="off" placeholder="0.00" value={amount} onChange={(e) => setAmount(cleanAmount(e.target.value))} />
         </label>
         <label className="block text-[13px] text-[#4a505c]">
           {tr("Note (optional)")}

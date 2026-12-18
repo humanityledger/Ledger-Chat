@@ -19,11 +19,14 @@
  * stores them outside the conversation, or sends them anywhere but the DM.
  */
 import { assertNewValueAllowed } from './value-mode';
+import { assertCusdcBetaAllows } from '../beta/cusdc-beta-client';
+import { personalLimitProblem } from '../payments/personal-limits';
+import { UNCONFIRMED_MESSAGE, isConfirmationTimeout } from './wallet/client';
 import { assertClosedAlphaAllows } from '../alpha/gate-client';
 import type { AgreementInvite, EscrowInvite, StreamInvite } from './agreement-invite';
 import type { EscrowView, StreamView } from './agreements';
 import { getPrivateWallet } from './wallet/client';
-import { parseUnits } from './wallet/amounts';
+import { parseAmountText } from './wallet/amounts';
 import { AZTEC_WALLET_CONFIG } from './wallet/config';
 import { localStoragePeerBindingStore, networkTagOf, sdkBindingCrypto, valueBindingContext, verifiedPeerBinding } from './peer-binding';
 import { authorizedMainnetRecord, checkAgreementContext } from './agreement-policy';
@@ -156,8 +159,13 @@ export async function openChatAgreement(r: OpenRequest): Promise<{ raw: string; 
   const L = await load();
   const token = ctx.tokenAt(r.tokenAddress);
   if (!token) throw new Error('That token is not available in your private wallet.');
-  const units = parseUnits(r.amount, token.config.decimals);
+  const units = parseAmountText(r.amount, token.config.decimals);
   if (units <= 0n) throw new Error('Enter an amount above zero.');
+  // 18 Dec 2026 (C07): an agreement moves money like a payment, so it obeys the same rules before
+  // anything is deployed: the person's own limits (receive-only, per-payment cap) and the cUSDC beta.
+  const own = personalLimitProblem(token.config, units);
+  if (own) throw new Error(own);
+  await assertCusdcBetaAllows(token.config.key);
   if (!(r.durationSeconds >= 60 && r.durationSeconds <= 365 * 24 * 3600)) throw new Error('Choose a duration between one minute and one year.');
   // Streams: at least one hour, so the upfront part (STREAM_START_SLACK of accrual) stays small. Checked before any deploy.
   const terms = r.kind === 'stream' ? streamTerms(units, r.durationSeconds, Math.floor(Date.now() / 1000)) : null;
@@ -176,6 +184,7 @@ export async function openChatAgreement(r: OpenRequest): Promise<{ raw: string; 
   // Closed alpha gate (R2-1): enabled, until, class, recorded deployment, membership, risk acknowledgement.
   await assertClosedAlphaAllows(AZTEC_WALLET_CONFIG.network, probe.instance.currentContractClassId.toString());
   const classPublished = !!(await ctx.node.getContractClass(probe.instance.currentContractClassId));
+  let invitePosted = false;
   const common = {
     sender: { wallet: ctx.wallet, address: ctx.me },
     recipient,
@@ -191,21 +200,32 @@ export async function openChatAgreement(r: OpenRequest): Promise<{ raw: string; 
       await assertClosedAlphaAllows(AZTEC_WALLET_CONFIG.network, probe.instance.currentContractClassId.toString());
       r.onStep?.('Posting the invitation in this chat');
       await r.post(raw);
+      invitePosted = true;
       r.onStep?.('Funding the agreement and proving on this device. This can take a few minutes.');
     },
     policy: (await policyFor(ctx, { dmPeerInboxId: r.dmPeerInboxId, selfInboxId: r.selfInboxId, aztecAddress: r.peerAztecAddress }, r.ack)).policy,
   };
   r.onStep?.('Creating the agreement contract and proving on this device. This can take a few minutes.');
   const now = Math.floor(Date.now() / 1000);
-  const opened =
-    r.kind === 'escrow'
+  let opened: { raw: string; invite: AgreementInvite };
+  try {
+    opened = await ctx.exclusive(async () => (r.kind === 'escrow'
       ? await L.agreements.openEscrow({ ...common, amount: units, deadline: now + r.durationSeconds })
       : await L.agreements.openStream({
           ...common,
           total: units,
           rate: terms!.rate,
           start: () => streamStart(Math.floor(Date.now() / 1000)),
-        });
+        })));
+  } catch (err) {
+    // C08: the invitation is posted before the funds move (the other person must hold its secret
+    // before money is locked). If funding then failed, the chat says so instead of leaving an
+    // invitation to an agreement with no money in it. A timeout is not a failure: it may still go in.
+    if (invitePosted && !isConfirmationTimeout(err)) {
+      await r.post('The agreement above was not funded. No money moved; it cannot be claimed.').catch(() => {});
+    }
+    throw err;
+  }
   await ctx.refresh().catch(() => {});
   return { raw: opened.raw, invite: opened.invite };
 }
@@ -332,7 +352,14 @@ export async function actOnAgreement(inv: AgreementInvite, action: AgreementActi
     } else if (action === 'cancel') call = contract.methods.cancel(salt);
   }
   if (!call) throw new Error('That action does not apply to this agreement.');
-  const sent: any = await call.send({ from: ctx.me, fee: await ctx.prepareFee(), additionalScopes: [address], wait: { timeout: 600 } });
+  let sent: any;
+  try {
+    sent = await ctx.exclusive(async () => call.send({ from: ctx.me, fee: await ctx.prepareFee(), additionalScopes: [address], wait: { timeout: 600 } }));
+  } catch (err) {
+    // C09: a slow network is not a failure; saying "failed" invited a second claim or refund.
+    if (isConfirmationTimeout(err)) throw new Error(UNCONFIRMED_MESSAGE);
+    throw err;
+  }
   await ctx.refresh().catch(() => {});
   return sent?.receipt?.txHash?.toString?.() ?? sent?.txHash?.toString?.();
 }

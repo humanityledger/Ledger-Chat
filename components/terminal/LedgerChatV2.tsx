@@ -1186,6 +1186,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const [showWalletTransfer, setShowWalletTransfer] = useState(false);
   const [showTipModal, setShowTipModal] = useState(false);
   const [showZkModal, setShowZkModal] = useState(false);
+  // C24: the chat a private payment was started in. Answering a call during the proof opens the
+  // caller's chat; the receipt must still go to the person who was paid.
+  const zkPeerRef = useRef<string | null>(null);
   // Community → DM handoff (lib/chat/value-handoff.ts): the modal opens once the DM with that member is active.
   const [pendingValue, setPendingValue] = useState<ValueHandoff | null>(null);
   const [showZkWallet, setShowZkWallet] = useState(false);
@@ -1205,7 +1208,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       // devices) may already hold a payment that names it; the form then asks before paying again.
       const maybePaidElsewhere = requestNamedInHistory(messagesRef.current.map((m) => m?.content), detail.requestId, parsePaymentMessage);
       setPayPrefill({ ...detail, maybePaidElsewhere });
-      setShowZkModal(true);
+      (zkPeerRef.current = activePeerRef.current || activePeer, setShowZkModal(true));
     };
     window.addEventListener(PAY_REQUEST_EVENT, onPay);
     return () => window.removeEventListener(PAY_REQUEST_EVENT, onPay);
@@ -1213,7 +1216,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // Declared after pendingValue, activePeer and the modal state: the deps array is read during render (TDZ otherwise).
   useEffect(() => {
     if (!pendingValue || !activePeer || activePeer.toLowerCase() !== pendingValue.peer.toLowerCase()) return;
-    if (pendingValue.action === 'pay') setShowZkModal(true);
+    if (pendingValue.action === 'pay') (zkPeerRef.current = activePeerRef.current || activePeer, setShowZkModal(true));
     else setShowAgreementComposer(true);
     setPendingValue(null);
   }, [pendingValue, activePeer]);
@@ -8778,7 +8781,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             isMuted={mutedPeers.has(activePeer.toLowerCase())}
             onToggleMute={() => toggleMute(activePeer)}
             client={client}
-            onPay={ledgerSettings?.payments_enabled !== false ? () => { setShowContactInfo(false); setShowZkModal(true); } : undefined}
+            onPay={ledgerSettings?.payments_enabled !== false ? () => { setShowContactInfo(false); (zkPeerRef.current = activePeerRef.current || activePeer, setShowZkModal(true)); } : undefined}
           />
         )}
       </AnimatePresence>
@@ -9268,7 +9271,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   setSidebarTab('chats');
                   setActivePeer(addr);
                   setShowList(false);
-                  setTimeout(() => setShowZkModal(true), 0);
+                  setTimeout(() => (zkPeerRef.current = activePeerRef.current || activePeer, setShowZkModal(true)), 0);
                 }}
                 onForward={(content) => setForwardMsg({ id: `community:${activeCommunity}`, content })}
               />
@@ -9303,7 +9306,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               disappearing={!!ledgerSettings?.disappearing_messages && ledgerSettings?.disappearing_messages !== 'off'}
               secret={isSecretChat}
               verifiedE2E={!!activePeer && wasVerified(activePeer)}
-              pay={ledgerSettings?.payments_enabled !== false ? { title: tr("Private payment on {networkLabel}", { networkLabel: networkLabel() }), onPay: () => setShowZkModal(true) } : null}
+              pay={ledgerSettings?.payments_enabled !== false ? { title: tr("Private payment on {networkLabel}", { networkLabel: networkLabel() }), onPay: () => (zkPeerRef.current = activePeerRef.current || activePeer, setShowZkModal(true)) } : null}
               menuOpen={showHeaderMenu}
               onBack={() => setShowList(true)}
               onOpenContactInfo={openContactInfo}
@@ -9948,7 +9951,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                             { id: 'meeting', group: 'Plan', icon: <CalendarPlus size={19} strokeWidth={1.8} />, label: tr("Schedule a call"), sublabel: tr("Voice or video, at a set time"), onClick: () => { setShowMeetingSheet(true); setShowAppDrawer(false); } },
                             { id: 'schedule', group: 'Plan', icon: <CalendarClock size={19} strokeWidth={1.8} />, label: tr("Schedule a message"), sublabel: tr("Write now, send later"), onClick: () => { setShowScheduleSheet(true); setShowAppDrawer(false); } },
                             ...(peerIsWallet ? [
-                              { id: 'zkmoney', group: 'Pay' as const, icon: <ShieldCheck size={19} strokeWidth={1.8} />, label: tr("Private payment"), sublabel: tr("Amount and recipient hidden, {network}", { network: networkLabel() }), onClick: () => { setShowZkModal(true); setShowAppDrawer(false); } },
+                              { id: 'zkmoney', group: 'Pay' as const, icon: <ShieldCheck size={19} strokeWidth={1.8} />, label: tr("Private payment"), sublabel: tr("Amount and recipient hidden, {network}", { network: networkLabel() }), onClick: () => { (zkPeerRef.current = activePeerRef.current || activePeer, setShowZkModal(true)); setShowAppDrawer(false); } },
                               { id: 'zkinvoice', group: 'Pay' as const, icon: <Receipt size={19} strokeWidth={1.8} />, label: tr("Request a payment"), sublabel: tr("Ask privately in this chat"), onClick: () => { setShowRequestComposer(true); setShowAppDrawer(false); } },
                               { id: 'agreement', group: 'Pay' as const, icon: <Waves size={19} strokeWidth={1.8} />, label: tr("Private agreement"), sublabel: tr("Escrow or payment stream, {network}", { network: networkLabel() }), onClick: () => { setShowAgreementComposer(true); setShowAppDrawer(false); } },
                               { id: 'payment', group: 'Pay' as const, icon: <CreditCard size={19} strokeWidth={1.8} />, label: tr("Public payment"), sublabel: tr("From your Ethereum wallet, visible on chain"), onClick: () => { setShowWalletTransfer(true); setShowAppDrawer(false); } },
@@ -10049,7 +10052,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     ) && (
                       <button
                         type="button"
-                        onClick={() => { setShowAppDrawer(false); setShowZkModal(true); }}
+                        onClick={() => { setShowAppDrawer(false); (zkPeerRef.current = activePeerRef.current || activePeer, setShowZkModal(true)); }}
                         className="hidden min-[375px]:flex lg:hidden lg-orb w-[46px] h-[46px] shrink-0 rounded-full items-center justify-center text-[#15171c] transition-transform duration-200 active:scale-95"
                         aria-label={tr("Send a private payment")}
                         title={tr("Send a private payment")}
@@ -10197,7 +10200,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               myAddress={effectiveAddress || ''}
               isMuted={mutedPeers.has(activePeer.toLowerCase())}
               onCall={(type) => handleStartCall(type)}
-              onPay={() => setShowZkModal(true)}
+              onPay={() => (zkPeerRef.current = activePeerRef.current || activePeer, setShowZkModal(true))}
               onToggleMute={() => toggleMute(activePeer)}
               onBlock={() => setConfirmBlockPeer(activePeer)}
             onReport={/^0x[0-9a-f]{40}$/i.test(activePeer || '') ? () => setReportingAccount(activePeer) : undefined}
@@ -10892,7 +10895,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                  )}
                  {!mine && activePeer && (
                    <>
-                     <button role="menuitem" type="button" title={tr("Private payment on {networkLabel}, signed in your browser.", { networkLabel: networkLabel() })} onClick={() => { setContextMenu(null); setShowZkModal(true); }} className={item}>
+                     <button role="menuitem" type="button" title={tr("Private payment on {networkLabel}, signed in your browser.", { networkLabel: networkLabel() })} onClick={() => { setContextMenu(null); (zkPeerRef.current = activePeerRef.current || activePeer, setShowZkModal(true)); }} className={item}>
                        <ShieldCheck size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" />{" "}{tr("Send private payment")}
                      </button>
                      <button role="menuitem" type="button" title={tr("Payment from your Ethereum wallet. You sign it in your wallet.")} onClick={() => { setContextMenu(null); setShowWalletTransfer(true); }} className={item}>
@@ -11437,17 +11440,18 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
        {/* Private payment (Aztec, experimental) */}
        {showZkModal && activePeer && (
          <ZkMoneyModal
+           key={zkPeerRef.current || activePeer}
            isOpen={showZkModal}
            onClose={() => { setShowZkModal(false); setPayPrefill(null); }}
            myAddress={address || ''}
-           recipientAddress={activePeer}
+           recipientAddress={zkPeerRef.current || activePeer}
            prefill={payPrefill ?? undefined}
-           recipientName={getDisplayName(activePeer)}
+           recipientName={getDisplayName(zkPeerRef.current || activePeer)}
            dmPeerInboxId={activePeerInboxIdRef.current || activePeer}
            selfInboxId={(client as any)?.inboxId}
            onAskAddress={() => executeSend(buildAddressRequest())}
            onSuccess={(paymentPayload, _result) => {
-             executeSend(paymentPayload);
+             void executeSend(paymentPayload, { to: zkPeerRef.current || activePeer });
              setShowZkModal(false);
              setPayPrefill(null);
            }}

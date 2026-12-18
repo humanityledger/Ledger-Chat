@@ -28,7 +28,7 @@
 import { AZTEC_WALLET_CONFIG, FAUCET_AMOUNT, TOKEN_ORDER, assertNetworkAllowed, isWalletConfigured, networkLabel, tokenConfig, walletTypedData, type TokenKey } from './config';
 import { deriveAccountKeys, deriveFeeJuiceClaimSecrets, deriveOxideDepositSalts, type WalletTypedData } from './keys';
 import { isValidAztecAddress } from '../grumpkin';
-import { parseUnits } from './amounts';
+import { parseAmountText, parseUnits } from './amounts';
 import { issueCap, recordedAdmin } from '../token-issuer';
 import { loadBalanceBaseline, loadLocalActivity, mergeActivity, pendingOutcome, saveBalanceBaseline, trackNoteReceipts, upsertActivity, type Activity, type ActivityKind } from './history';
 import { paymentReason, reportPayment } from './payment-report';
@@ -230,6 +230,23 @@ export function encodePaymentRequest(aztecAddress: string, token?: TokenKey, amo
   if (token) params.set('token', token);
   if (amount) params.set('amount', amount);
   return `aztec:${aztecAddress}?${params.toString()}`;
+}
+
+/**
+ * Why an `aztec:` payment request cannot be paid here as written, or null (18 Dec 2026, C21/C22).
+ * decodePaymentRequest drops an unknown token and refuses another network without a reason; a sheet
+ * that then kept its own token paid the requested amount in the wrong token.
+ */
+export function paymentRequestIssue(raw: string, listed: readonly string[] = TOKEN_ORDER as readonly string[]): string | null {
+  const m = /^aztec:(0x[0-9a-fA-F]{64})(?:\?(.*))?$/.exec(raw.trim());
+  if (!m) return null;
+  const params = new URLSearchParams(m[2] ?? '');
+  const reqNet = params.get('network');
+  const ourNet = AZTEC_WALLET_CONFIG.network === 'mainnet' ? 'alpha' : 'testnet';
+  if (reqNet && reqNet !== ourNet) return reqNet === 'testnet' ? 'This request is for the test network. Nothing was filled in.' : 'This request is for another network. Nothing was filled in.';
+  const token = params.get('token');
+  if (token && !listed.includes(token)) return 'This request asks for a token you cannot pay with here. Nothing was filled in.';
+  return null;
 }
 
 /** Accepts a bare address or an `aztec:` payment request. */
@@ -1306,8 +1323,21 @@ class PrivateWallet {
     if (problem) throw new Error(problem);
   }
 
-  private async runPortal(l2Address: string, build: (contract: any) => any): Promise<{ txHash: string }> {
+  private async runPortal(l2Address: string, build: (contract: any) => any, record?: { kind: ActivityKind; amount: bigint; counterparty?: string }): Promise<{ txHash: string }> {
     if (this.snapshot.phase !== 'ready' || !this.sdk || !this.wallet) throw new Error('Open your private wallet first.');
+    // 18 Dec 2026 (C04): the same lock as every token transaction. Two in parallel picked the same Fee
+    // Juice claim and the second failed after proving.
+    if (this.tokenTxInFlight) throw new Error('Another private transaction is still being proven on this device. Wait for it to finish.');
+    this.tokenTxInFlight = true;
+    try {
+      return await this.runPortalLocked(l2Address, build, record);
+    } finally {
+      this.tokenTxInFlight = false;
+    }
+  }
+
+  private async runPortalLocked(l2Address: string, build: (contract: any) => any, record?: { kind: ActivityKind; amount: bigint; counterparty?: string }): Promise<{ txHash: string }> {
+    if (!this.sdk) throw new Error('Open your private wallet first.');
     const sdk = this.sdk;
     const { PORTAL_CONFIG } = await import('../../portal/config');
     if (!PORTAL_CONFIG) throw new Error('The portal is not deployed for this network.');
@@ -1328,16 +1358,35 @@ class PrivateWallet {
     const { fee, consumes } = await this.resolveFee({ estimated: true });
     const interaction = build(contract);
     const gasSettings = await this.estimatedGasSettings(interaction, this.me, fee);
+    // C05: every portal transaction is in the activity list with its hash as soon as it is sent. A
+    // withdrawal needs that hash for its second step on Ethereum; on a slow network the wait used to
+    // time out and throw without it, after the private balance was burned.
+    const me = this.me.toString();
+    const id = record ? `${record.kind}-portal-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` : '';
+    if (record) upsertActivity(me, { id, kind: record.kind, amount: record.amount.toString(), counterparty: record.counterparty, status: 'proving', createdAt: Date.now() });
     this.inflight++;
     this.set({});
+    let txHash: string | undefined;
     try {
       const sent = await interaction.send({ from: this.me, fee: gasSettings ? { ...(fee ?? {}), gasSettings } : fee, wait: sdk.NO_WAIT });
+      txHash = sent.txHash.toString();
+      if (record) upsertActivity(me, { id, kind: record.kind, txHash, status: 'pending', createdAt: Date.now() });
       await sdk.waitForTx(this.node, sent.txHash, { timeout: 600, interval: 2 });
       if (consumes) this.dropClaim(consumes);
-      return { txHash: sent.txHash.toString() };
+      if (record) upsertActivity(me, { id, kind: record.kind, txHash, status: 'settled', createdAt: Date.now() });
+      return { txHash: txHash as string };
+    } catch (err: any) {
+      if (isConfirmationTimeout(err) && txHash) {
+        if (record) upsertActivity(me, { id, kind: record.kind, txHash, status: 'pending', error: UNCONFIRMED_MESSAGE, createdAt: Date.now() });
+        const e = new Error(`${UNCONFIRMED_MESSAGE} Transaction: ${txHash}`) as Error & { txHash?: string };
+        e.txHash = txHash;
+        throw e;
+      }
+      if (record) upsertActivity(me, { id, kind: record.kind, status: 'failed', error: humanError(err), createdAt: Date.now() });
+      throw err;
     } finally {
       this.inflight--;
-      this.set({});
+      this.set({ activity: await this.loadActivity().catch(() => this.snapshot.activity) });
     }
   }
 
@@ -1350,7 +1399,7 @@ class PrivateWallet {
     const r = material.find((m) => m.secretHash.toLowerCase() === d.secretHash.toLowerCase());
     if (!r) throw new Error('This deposit was not made to one of your receiver addresses.');
     const sdk = this.sdk!;
-    return this.runPortal(d.l2Token, (c) => c.methods.claim_private(this.me, d.amount, new sdk.Fr(r.secret), new sdk.Fr(d.index)));
+    return this.runPortal(d.l2Token, (c) => c.methods.claim_private(this.me, d.amount, new sdk.Fr(r.secret), new sdk.Fr(d.index)), { kind: 'shield', amount: d.amount });
   }
 
   /**
@@ -1372,7 +1421,7 @@ class PrivateWallet {
     if (!takesParam(await this.portalArtifact(), 'withdraw_private', 'unwrap')) {
       throw new Error('Withdrawals are off in this build: its portal token predates the current withdrawal message.');
     }
-    return this.runPortal(l2Token, (c) => c.methods.withdraw_private(this.me, eth(recipient), amount, eth(caller), unwrap === true, new sdk.Fr(0)));
+    return this.runPortal(l2Token, (c) => c.methods.withdraw_private(this.me, eth(recipient), amount, eth(caller), unwrap === true, new sdk.Fr(0)), { kind: 'unshield', amount, counterparty: recipient.toLowerCase() });
   }
 
   /**
@@ -1528,7 +1577,21 @@ class PrivateWallet {
 
   /* --------------------------------------------------------------- reading */
 
-  async refresh(): Promise<void> {
+  /** The balance read in progress, shared by every caller (18 Dec 2026, C14). */
+  private refreshing: Promise<void> | null = null;
+
+  /**
+   * Reads balances and activity. One read at a time: the 30 s poll, the Sync button and the end of a
+   * transaction used to run reads side by side, and an older one could land last (and count a rise
+   * twice as a detected receipt). A second call while one runs gets the same promise.
+   */
+  refresh(): Promise<void> {
+    if (this.refreshing) return this.refreshing;
+    this.refreshing = this.refreshOnce().finally(() => { this.refreshing = null; });
+    return this.refreshing;
+  }
+
+  private async refreshOnce(): Promise<void> {
     if (!this.wallet || !this.me) return;
     // Contacts pinned since the last refresh become known senders, so their payments are found.
     await this.registerChatPeers().catch(() => 0);
@@ -1536,24 +1599,30 @@ class PrivateWallet {
     await refreshCusdcBeta().catch(() => 'hidden');
     // A token left out at open time is tried again on every sync.
     const tokenIssues = this.tokens.size < AZTEC_WALLET_CONFIG.tokens.length ? await this.ensureTokens() : [];
-    const balances: TokenBalance[] = [];
-    for (const t of AZTEC_WALLET_CONFIG.tokens) {
+    // C13/C28: one token that cannot be read no longer stops every balance from updating, and it keeps
+    // its last known balance (never a silent 0 or a missing row); the error line names it.
+    const previous = new Map((this.snapshot.balances ?? []).map((b) => [b.key, b]));
+    const unread: string[] = [];
+    const reads = await Promise.all(AZTEC_WALLET_CONFIG.tokens.map(async (t): Promise<TokenBalance | null> => {
       const c = this.tokens.get(t.key);
-      if (!c) continue;
-      const [priv, pub] = await Promise.all([
-        c.methods.balance_of_private(this.me).simulate({ from: this.me }),
-        c.methods.balance_of_public(this.me).simulate({ from: this.me }),
-      ]);
-      balances.push({
-        key: t.key,
-        symbol: t.symbol,
-        decimals: t.decimals,
-        privateUnits: BigInt(unwrap(priv)),
-        publicUnits: BigInt(unwrap(pub)),
-      });
-    }
+      const keep = () => { unread.push(t.symbol); return previous.get(t.key) ?? null; };
+      if (!c) return keep();
+      try {
+        const [priv, pub] = await Promise.all([
+          c.methods.balance_of_private(this.me).simulate({ from: this.me }),
+          c.methods.balance_of_public(this.me).simulate({ from: this.me }),
+        ]);
+        return { key: t.key, symbol: t.symbol, decimals: t.decimals, privateUnits: BigInt(unwrap(priv)), publicUnits: BigInt(unwrap(pub)) };
+      } catch (e) {
+        console.warn(`[aztec] ${t.symbol} balance could not be read:`, (e as Error)?.message);
+        return keep();
+      }
+    }));
+    const balances: TokenBalance[] = reads.filter((b): b is TokenBalance => b !== null);
+    if (unread.length && !tokenIssues.length) tokenIssues.push(...unread.map((sym) => `the ${sym} balance could not be read`));
     await this.reconcilePending().catch(() => undefined);
-    this.recordNoteReceipts(balances);
+    // Only balances read just now: a kept one is not a new reading.
+    this.recordNoteReceipts(balances.filter((b) => !unread.includes(b.symbol)));
     this.set({ balances, activity: await this.loadActivity(), error: tokenIssues.length ? tokenIssuesMessage(tokenIssues) : undefined });
   }
 
@@ -1677,17 +1746,23 @@ class PrivateWallet {
     const publicFee = publicFeeConfirmedBy(opts); // A-9: for this call only
     await assertNewValueAllowed();
     await assertCusdcBetaAllows(key);
-    const units = parseUnits(amount, tokenConfig(key).decimals);
+    const units = parseAmountText(amount, tokenConfig(key).decimals);
     return this.run('shield', key, units, undefined, (c) => TOKEN_CALLS[this.dialectOf(key)].shield(c, this.me, units), undefined, publicFee);
   }
 
   /** Moves tokens from private notes back to the public balance of an Aztec address (yours by default). */
   async unshield(key: TokenKey, amount: string, to?: string, opts?: PublicFeeOption) {
     const publicFee = publicFeeConfirmedBy(opts); // A-9: for this call only
-    const units = parseUnits(amount, tokenConfig(key).decimals);
+    const units = parseAmountText(amount, tokenConfig(key).decimals);
     const target = to ? await this.validAddress(to) : this.me;
-    // To your own public balance is an exit; to anyone else it is a payment.
-    if (!(target.equals?.(this.me) ?? target === this.me)) { await assertNewValueAllowed(); await assertCusdcBetaAllows(key); }
+    // To your own public balance is an exit; to anyone else it is a payment, with the same checks as
+    // send(), the person's own limits included (18 Dec 2026, C03: receive-only did not stop it).
+    if (!this.isMe(target)) {
+      await assertNewValueAllowed();
+      await assertCusdcBetaAllows(key);
+      const own = personalLimitProblem(tokenConfig(key), units);
+      if (own) throw new Error(own);
+    }
     return this.run('unshield', key, units, to?.toLowerCase(), (c) => TOKEN_CALLS[this.dialectOf(key)].unshield(c, this.me, target, units), undefined, publicFee);
   }
 
@@ -1696,13 +1771,20 @@ class PrivateWallet {
     const publicFee = publicFeeConfirmedBy(opts); // A-9: for this call only
     await assertNewValueAllowed();
     await assertCusdcBetaAllows(key);
-    const units = parseUnits(amount, tokenConfig(key).decimals);
+    const units = parseAmountText(amount, tokenConfig(key).decimals);
     // The person's own limits (receive-only, per-payment cap), before any proof is made.
     const own = personalLimitProblem(tokenConfig(key), units);
     if (own) throw new Error(own);
     const target = await this.validAddress(to);
-    if (target.equals?.(this.me)) throw new Error('That is your own address.');
+    if (this.isMe(target)) throw new Error('That is your own address.');
     return this.run('send', key, units, to.trim().toLowerCase(), (c) => TOKEN_CALLS[this.dialectOf(key)].send(c, this.me, target, units), undefined, publicFee);
+  }
+
+  /** True when `addr` is this account. Compares the text too: `equals` is optional on the SDK object (C23). */
+  private isMe(addr: any): boolean {
+    if (!addr || !this.me) return false;
+    if (typeof addr.equals === 'function' && addr.equals(this.me)) return true;
+    return String(addr.toString?.() ?? addr).toLowerCase() === String(this.me.toString?.() ?? this.me).toLowerCase();
   }
 
   /** Format check, then a check that the address is a point on the curve, so a typo cannot burn funds. */
@@ -1730,7 +1812,7 @@ class PrivateWallet {
     await assertNewValueAllowed();
     if (!this.issuableTokens().includes(key)) throw new Error('Only the account that issues this token can mint it.');
     const { decimals } = tokenConfig(key);
-    const units = parseUnits(amount, decimals);
+    const units = parseAmountText(amount, decimals);
     if (units <= 0n) throw new Error('Enter an amount to issue.');
     if (units > issueCap(decimals)) throw new Error('That is more than one issue may create. Use a smaller amount.');
     const me = this.me;
@@ -1873,6 +1955,9 @@ class PrivateWallet {
     const contract = this.tokens.get(key);
     if (!contract) throw new Error(`${tokenConfig(key).symbol} is not available in your wallet right now. Tap Sync, then try again. Nothing was sent.`);
     await this.assertSameNetwork();
+    // C10 (18 Dec 2026): built before the "proving" entry exists. A build that threw after it left the
+    // entry "proving" for 15 minutes; building makes no proof and sends nothing.
+    const interaction = build(contract);
     const id = `${kind}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     upsertActivity(this.me.toString(), {
       id,
@@ -1890,7 +1975,6 @@ class PrivateWallet {
     let consumes: any;
     // Private fee first (lib/aztec/private-fees.ts): the shared PrivateFPC is the public fee payer,
     // not this account. Any problem keeps the previous behaviour below.
-    const interaction = build(contract);
     let privateFee: PrivateFee = null;
     let privateFeeWhy = this.privateFpc ? 'no private Fee Juice covers this fee' : 'the PrivateFPC did not load on this device';
     if (this.privateFpc) {
@@ -2057,6 +2141,23 @@ class PrivateWallet {
       },
       /** Re-reads balances and activity after an agreement transaction. */
       refresh: () => this.refresh(),
+      /**
+       * 18 Dec 2026 (C06): an agreement transaction takes the same lock as every token transaction,
+       * so it never runs beside a payment that would pick the same Fee Juice claim.
+       */
+      exclusive: async <T,>(fn: () => Promise<T>): Promise<T> => {
+        if (this.tokenTxInFlight) throw new Error('Another private transaction is still being proven on this device. Wait for it to finish.');
+        this.tokenTxInFlight = true;
+        this.inflight++;
+        this.set({});
+        try {
+          return await fn();
+        } finally {
+          this.tokenTxInFlight = false;
+          this.inflight--;
+          this.set({});
+        }
+      },
     };
   }
 
@@ -2087,7 +2188,12 @@ class PrivateWallet {
         await this.assertNodeStillPinned();
       },
       validAddress: (value) => this.validAddress(value),
-      limitProblem: (symbol, decimals, units) => personalLimitProblem({ key: symbol, symbol, decimals }, units),
+      // C29: limits are saved by token key (USDC, DAI, ETH, CUSDC), and Oxide names an asset by its symbol
+      // ("cUSDC"): looked up by key, a symbol that differs from its key had no cap.
+      limitProblem: (symbol, decimals, units) => {
+        const t = AZTEC_WALLET_CONFIG.tokens.find((x) => x.symbol.toLowerCase() === symbol.toLowerCase() || x.key.toLowerCase() === symbol.toLowerCase());
+        return personalLimitProblem({ key: t?.key ?? symbol.toUpperCase(), symbol, decimals }, units);
+      },
       feeBalance: async () => (await this.refreshFeeJuice()).balance,
       exclusive: async (fn) => {
         if (this.tokenTxInFlight) throw new Error('Another private transaction is still being proven on this device. Wait for it to finish.');

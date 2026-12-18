@@ -34,7 +34,7 @@ import { PaymentDisclosure } from './PaymentDisclosure';
 import { paymentDisclosure } from '@/lib/payments/disclosure';
 import { useAddressFingerprint } from './useAddressFingerprint';
 import { useValueMode } from '@/lib/aztec/useValueMode';
-import { effectiveToken } from '@/components/zk/wallet/walletLogic';
+import { cleanAmount, effectiveToken } from '@/components/zk/wallet/walletLogic';
 import { pausedMessage } from '@/lib/aztec/value-mode';
 import { useT } from '@/lib/i18n/client';
 import { TokenSelectMark } from '@/components/tokens/TokenLogo';
@@ -308,7 +308,7 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
       </label>
       <label className="block text-[13px] text-[#4a505c]">
         {tr("Amount")}
-        <input className={`${field} mt-1`} inputMode="decimal" autoComplete="off" placeholder="0.00" value={amount} disabled={busy || !!prefill} onChange={(e) => setAmount(e.target.value.replace(',', '.'))} />
+        <input className={`${field} mt-1`} inputMode="decimal" autoComplete="off" placeholder="0.00" value={amount} disabled={busy || !!prefill} onChange={(e) => setAmount(cleanAmount(e.target.value))} />
       </label>
       {prefill?.maybePaidElsewhere && (
         <div role="status" data-testid="maybe-paid-elsewhere" className="rounded-xl bg-[#fff8eb] border border-[#f1dfb6] px-3 py-2 text-[13px] text-[#6b4a12]">

@@ -8,18 +8,30 @@
 
 import type { Activity } from '@/lib/aztec/wallet/history';
 import { AZTEC_WALLET_CONFIG } from '@/lib/aztec/wallet/config';
-import { formatUnits, parseUnits } from '@/lib/aztec/wallet/amounts';
+import { amountTextProblem, formatUnits, parseUnits } from '@/lib/aztec/wallet/amounts';
 
 /** Same pattern as lib/aztec/wallet/client.ts: 0x and 64 hex characters. */
 export const isAztecAddressText = (v: string) => /^0x[0-9a-fA-F]{64}$/.test(v.trim());
 
-/** Keeps digits and one decimal point, and at most `decimals` digits after it. */
-export function cleanAmount(raw: string, decimals: number): string {
-  let s = raw.replace(/,/g, '.').replace(/[^\d.]/g, '');
-  const dot = s.indexOf('.');
-  if (dot >= 0) s = s.slice(0, dot + 1) + s.slice(dot + 1).replace(/\./g, '').slice(0, decimals);
+/**
+ * What a person typed, kept as typed: digits and separators only (spaces and letters dropped).
+ * A single separator becomes a dot, so a decimal keypad that types "1,5" still works. Nothing is
+ * reinterpreted or cut (18 Dec 2026, C01/C02): "1,000.50" used to become 1.0005 and "0.1234567" was
+ * cut to 0.123456 without a word. Two separators, an ambiguous "1.000" and too many decimals stay as
+ * typed, and amountProblem() says why they cannot be used.
+ */
+export function cleanAmount(raw: string, _decimals?: number): string {
+  let s = raw.replace(/[^\d.,]/g, '');
+  if ((s.match(/[.,]/g) ?? []).length === 1) s = s.replace(',', '.');
   if (/^0\d/.test(s)) s = s.replace(/^0+(?=\d)/, '');
-  return s.slice(0, 32);
+  return s.slice(0, 40);
+}
+
+export { amountTextProblem };
+
+/** The amount text to send: a single comma read as the decimal point. Call after amountProblem() said null. */
+export function amountForSend(text: string): string {
+  return amountTextProblem(text) ? text : text.trim().replace(',', '.');
 }
 
 /**
@@ -28,9 +40,11 @@ export function cleanAmount(raw: string, decimals: number): string {
  */
 export function amountProblem(value: string, decimals: number, max: bigint): string | null {
   if (!value) return null;
+  const unclear = amountTextProblem(value);
+  if (unclear) return unclear;
   let units: bigint;
   try {
-    units = parseUnits(value, decimals);
+    units = parseUnits(amountForSend(value), decimals);
   } catch (e) {
     return e instanceof Error ? e.message : 'Enter an amount such as 10 or 0.5.';
   }
@@ -71,22 +85,23 @@ export function filterActivity(items: Activity[], f: ActivityFilter): Activity[]
 }
 
 /** "Today", "Yesterday", or "12 Nov 2026", for the day an entry was created (local time). */
-export function dayLabel(ms: number, now = Date.now()): string {
+export function dayLabel(ms: number, now = Date.now(), locale?: string): string {
   const d = new Date(ms);
   const today = new Date(now);
   const yesterday = new Date(now);
   yesterday.setDate(yesterday.getDate() - 1);
   if (d.toDateString() === today.toDateString()) return 'Today';
   if (d.toDateString() === yesterday.toDateString()) return 'Yesterday';
-  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
+  // C19: the app's language, not the browser's.
+  return d.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
 }
 
 /** Entries grouped by day, newest day first, newest entry first within a day. */
-export function groupByDay(items: Activity[], now = Date.now()): Array<{ day: string; items: Activity[] }> {
+export function groupByDay(items: Activity[], now = Date.now(), locale?: string): Array<{ day: string; items: Activity[] }> {
   const sorted = [...items].sort((a, b) => b.createdAt - a.createdAt);
   const out: Array<{ day: string; items: Activity[] }> = [];
   for (const a of sorted) {
-    const day = dayLabel(a.createdAt, now);
+    const day = dayLabel(a.createdAt, now, locale);
     const last = out[out.length - 1];
     if (last && last.day === day) last.items.push(a);
     else out.push({ day, items: [a] });
@@ -114,8 +129,12 @@ export function activityAmount(a: Activity): string {
     }
   }
   const t = AZTEC_WALLET_CONFIG.tokens.find((x) => x.key === a.token);
+  // C20: a token no longer configured (HLC) is shown with the decimals saved in its entry; without
+  // them, no amount rather than one guessed with 18 decimals.
+  const decimals = t?.decimals ?? a.decimals;
+  if (decimals === undefined) return '';
   try {
-    return `${formatUnits(BigInt(a.amount), t?.decimals ?? 18)} ${t?.symbol ?? a.token}`;
+    return `${formatUnits(BigInt(a.amount), decimals)} ${t?.symbol ?? a.symbol ?? a.token}`;
   } catch {
     return '';
   }

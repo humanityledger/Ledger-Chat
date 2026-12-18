@@ -13,7 +13,7 @@ import { useT } from '@/lib/i18n/client';
 import { isPrivateFeeUnavailable } from '@/lib/aztec/private-fees';
 import { explorerTxUrl } from '@/lib/aztec/wallet/config';
 import { humanError } from '@/lib/aztec/wallet/client';
-import { formatUnits, parseUnits } from '@/lib/aztec/wallet/amounts';
+import { formatUnits, parseAmountText } from '@/lib/aztec/wallet/amounts';
 import { SendError, type SendStep } from '@/lib/aztec/oxide/send';
 import { EXIT_STEP_TEXT, EXIT_TEXT, STEP_TEXT } from '@/lib/aztec/oxide/texts';
 import type { OxideWallet } from '@/lib/aztec/oxide/wallet';
@@ -67,7 +67,7 @@ export function OxideExitForm({ oxide, balance, hidden, disabled, onDone, onClos
     return () => { on = false; };
   }, [oxide]);
 
-  const units = (() => { try { return parseUnits(amount, asset.decimals); } catch { return null; } })();
+  const units = (() => { try { return parseAmountText(amount, asset.decimals); } catch { return null; } })();
   const problem = amountProblem(amount, asset.decimals, balance) ?? (units !== null && fee !== null && units <= fee ? EXIT_TEXT.small : null);
   const busy = step !== null;
   const ready = !!address && !missing && !!units && fee !== null && !problem && ack && !busy && !disabled;
