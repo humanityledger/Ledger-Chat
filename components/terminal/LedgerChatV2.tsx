@@ -51,7 +51,8 @@ import { encodeDraft, inputAfterRemoteDraft } from '@/lib/chat/draft-sync';
 import { syncCommunitiesMlsMembership } from '@/lib/communities/mls';
 import { JoinRequestSentSheet, requestedCommunityName } from '@/components/communities/JoinRequestSentSheet';
 import { completeSessionHandshake } from '@/lib/scan/sessionHandshake';
-import { PadlockLoader, isWalletInitError } from '@/components/terminal/PadlockLoader';
+import { PadlockLoader } from '@/components/terminal/PadlockLoader';
+import { INIT_ERROR, initErrorKind } from '@/lib/chat/init-errors';
 import { HLLogo } from '@/components/shared/HLLogo';
 import { TuringShieldGate } from '@/components/auth/TuringShieldGate';
 import type { Client } from '@xmtp/browser-sdk';
@@ -604,7 +605,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           console.warn(`[Ledger Chat] Reconnect attempt ${i + 1} failed:`, e);
         }
       }
-      if (!cancelled) setInitError(tr("Active wallet connection lost or not detected. Reconnect the wallet you signed in with, or sign out and connect again."));
+      if (!cancelled) setInitError(tr(INIT_ERROR.walletLostEarly));
     })();
     return () => { cancelled = true; };
   }, [isConnected, connector, isSystemHandshake, reconnectAsync]);
@@ -5475,7 +5476,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
         // Immediately stop retrying if user actively rejected the prompt
         if (isReject) {
-          setInitError(/phone/i.test(errorMsg) ? errorMsg : tr("Identity authorization rejected. You must approve the Ledger Chat signature to proceed."));
+          setInitError(/phone/i.test(errorMsg) ? errorMsg : tr(INIT_ERROR.signatureDeclined));
           setIsInitializing(false);
           initInFlight.current = false;
           return;
@@ -5495,23 +5496,23 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   continue; // Retry initialization
                } catch (revokeErr) {
                   console.error('Revocation failed', revokeErr);
-                  setInitError(tr("Maximum device limit reached (10/10). Automatic revocation failed."));
+                  setInitError(tr(INIT_ERROR.limitRevokeFailed));
                }
             } else {
-               setInitError(tr("Maximum device limit reached (10/10). Please clear cache or disconnect old devices."));
+               setInitError(tr(INIT_ERROR.limitFull));
             }
           } else if (err?.name === 'ChunkLoadError' || errorMsg.includes('Loading chunk')) {
-            setInitError(tr("Humanity Ledger module failed to load. Please check your network connection and reload the terminal."));
+            setInitError(tr(INIT_ERROR.moduleFailed));
           } else if (errorMsg.includes('No active wallet') || errorMsg.includes('connector') || errorMsg.includes('signMessage') || errorMsg.toLowerCase().includes('unknown signer')) {
             if (isSystemHandshake) {
-               setInitError(tr("Your identity is not synchronized yet. Connect your wallet or keep this browser open while the desktop terminal finishes the handshake."));
+               setInitError(tr(INIT_ERROR.notSynced));
             } else {
-               setInitError(tr("Active wallet connection lost or not detected. Connect your wallet app directly to this browser to proceed."));
+               setInitError(tr(INIT_ERROR.walletLost));
             }
           } else if (errorMsg.includes('WASM') || errorMsg.includes('wasm')) {
-            setInitError(tr("Cryptographic Engine Failure. Hardware architecture error or restricted browser security settings."));
+            setInitError(tr(INIT_ERROR.engineBlocked));
           } else {
-            setInitError(tr("Humanity Ledger handshake failure: {value}. Please retry.", { value: errorMsg.slice(0, 80) || 'Unknown Protocol Error' }));
+            setInitError(tr(INIT_ERROR.generic, { value: errorMsg.slice(0, 80) || tr("unknown error") }));
           }
           setIsInitializing(false);
           initInFlight.current = false;
@@ -5550,7 +5551,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // Keyed on the connector, so a failing signer cannot loop.
   const connectorUid = connector?.uid;
   useEffect(() => {
-    if (!connectorUid || !initError || !isWalletInitError(initError)) return;
+    if (!connectorUid || !initError || initErrorKind(initError, tr) !== 'wallet') return;
     setInitError('');
   }, [connectorUid]); // eslint-disable-line react-hooks/exhaustive-deps
 

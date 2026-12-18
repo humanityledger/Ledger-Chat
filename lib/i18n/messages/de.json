@@ -7040,5 +7040,14 @@
  "Reload": "Neu laden",
  "This is taking longer than usual. If Ledger Chat is open in another tab, close it there, then reload here.": "Das dauert länger als üblich. Wenn Ledger Chat in einem anderen Tab geöffnet ist, schließe es dort und lade hier neu.",
  "Open Ledger Chat to read it.": "Öffne Ledger Chat, um sie zu lesen.",
- "You have a new encrypted message.": "Du hast eine neue verschlüsselte Nachricht."
+ "You have a new encrypted message.": "Du hast eine neue verschlüsselte Nachricht.",
+ "You declined the signature in your wallet. Ledger Chat needs it to open your messages on this device. Try again and approve it.": "Du hast die Signatur in deinem Wallet abgelehnt. Ledger Chat braucht sie, um deine Nachrichten auf diesem Gerät zu öffnen. Versuche es erneut und bestätige sie.",
+ "Your account already has 10 devices, the most XMTP allows, and the oldest could not be signed out automatically. Clear this device and retry, or sign out an old device first.": "Dein Konto hat bereits 10 Geräte, das Maximum bei XMTP, und das älteste konnte nicht automatisch abgemeldet werden. Bereinige dieses Gerät und versuche es erneut, oder melde zuerst ein altes Gerät ab.",
+ "Your account already has 10 devices, the most XMTP allows. Clear this device and retry, or sign out an old device first.": "Dein Konto hat bereits 10 Geräte, das Maximum bei XMTP. Bereinige dieses Gerät und versuche es erneut, oder melde zuerst ein altes Gerät ab.",
+ "Part of Ledger Chat did not download. Check your connection and reload the page.": "Ein Teil von Ledger Chat wurde nicht heruntergeladen. Prüfe deine Verbindung und lade die Seite neu.",
+ "This browser blocked the encryption engine Ledger Chat needs (WebAssembly). Turn off strict security or Lockdown Mode for this site, or use another browser.": "Dieser Browser hat die Verschlüsselungs-Engine blockiert, die Ledger Chat braucht (WebAssembly). Schalte für diese Seite die strenge Sicherheit oder den Blockierungsmodus aus, oder nutze einen anderen Browser.",
+ "Ledger Chat could not open your messages ({value}). Try again.": "Ledger Chat konnte deine Nachrichten nicht öffnen ({value}). Versuche es erneut.",
+ "unknown error": "unbekannter Fehler",
+ "The message database key on this device could not be unlocked, so the database was not opened. Clear this device and retry: your messages come back from the network.": "Der Schlüssel der Nachrichtendatenbank auf diesem Gerät konnte nicht entsperrt werden, daher wurde die Datenbank nicht geöffnet. Bereinige dieses Gerät und versuche es erneut: Deine Nachrichten kommen aus dem Netzwerk zurück.",
+ "The message database key on this device was removed by the browser, so the database was not opened. Clear this device and retry: your messages come back from the network.": "Der Browser hat den Schlüssel der Nachrichtendatenbank auf diesem Gerät entfernt, daher wurde die Datenbank nicht geöffnet. Bereinige dieses Gerät und versuche es erneut: Deine Nachrichten kommen aus dem Netzwerk zurück."
 }

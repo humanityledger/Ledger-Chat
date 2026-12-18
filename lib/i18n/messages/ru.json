@@ -7040,5 +7040,14 @@
  "Reload": "Перезагрузить",
  "This is taking longer than usual. If Ledger Chat is open in another tab, close it there, then reload here.": "Это занимает больше времени, чем обычно. Если Ledger Chat открыт в другой вкладке, закройте его там и перезагрузите эту страницу.",
  "Open Ledger Chat to read it.": "Откройте Ledger Chat, чтобы прочитать.",
- "You have a new encrypted message.": "У вас новое зашифрованное сообщение."
+ "You have a new encrypted message.": "У вас новое зашифрованное сообщение.",
+ "You declined the signature in your wallet. Ledger Chat needs it to open your messages on this device. Try again and approve it.": "Вы отклонили подпись в кошельке. Она нужна Ledger Chat, чтобы открыть ваши сообщения на этом устройстве. Попробуйте ещё раз и подтвердите её.",
+ "Your account already has 10 devices, the most XMTP allows, and the oldest could not be signed out automatically. Clear this device and retry, or sign out an old device first.": "К вашему аккаунту уже подключено 10 устройств — максимум, который допускает XMTP, и самое старое не удалось отключить автоматически. Очистите это устройство и повторите попытку или сначала выйдите на одном из старых устройств.",
+ "Your account already has 10 devices, the most XMTP allows. Clear this device and retry, or sign out an old device first.": "К вашему аккаунту уже подключено 10 устройств — максимум, который допускает XMTP. Очистите это устройство и повторите попытку или сначала выйдите на одном из старых устройств.",
+ "Part of Ledger Chat did not download. Check your connection and reload the page.": "Часть Ledger Chat не загрузилась. Проверьте подключение и перезагрузите страницу.",
+ "This browser blocked the encryption engine Ledger Chat needs (WebAssembly). Turn off strict security or Lockdown Mode for this site, or use another browser.": "Этот браузер заблокировал механизм шифрования, нужный Ledger Chat (WebAssembly). Отключите строгий режим безопасности или режим блокировки для этого сайта либо используйте другой браузер.",
+ "Ledger Chat could not open your messages ({value}). Try again.": "Ledger Chat не удалось открыть ваши сообщения ({value}). Попробуйте ещё раз.",
+ "unknown error": "неизвестная ошибка",
+ "The message database key on this device could not be unlocked, so the database was not opened. Clear this device and retry: your messages come back from the network.": "Не удалось разблокировать ключ базы сообщений на этом устройстве, поэтому база не открыта. Очистите это устройство и повторите попытку: ваши сообщения загрузятся из сети.",
+ "The message database key on this device was removed by the browser, so the database was not opened. Clear this device and retry: your messages come back from the network.": "Браузер удалил ключ базы сообщений на этом устройстве, поэтому база не открыта. Очистите это устройство и повторите попытку: ваши сообщения загрузятся из сети."
 }

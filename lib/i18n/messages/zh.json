@@ -7040,5 +7040,14 @@
  "Reload": "重新加载",
  "This is taking longer than usual. If Ledger Chat is open in another tab, close it there, then reload here.": "加载时间比平时长。如果 Ledger Chat 已在另一个标签页中打开，请先在那里关闭，然后在此重新加载。",
  "Open Ledger Chat to read it.": "打开 Ledger Chat 阅读。",
- "You have a new encrypted message.": "你有一条新的加密消息。"
+ "You have a new encrypted message.": "你有一条新的加密消息。",
+ "You declined the signature in your wallet. Ledger Chat needs it to open your messages on this device. Try again and approve it.": "你在钱包中拒绝了签名。Ledger Chat 需要此签名才能在此设备上打开你的消息。请重试并批准。",
+ "Your account already has 10 devices, the most XMTP allows, and the oldest could not be signed out automatically. Clear this device and retry, or sign out an old device first.": "你的账户已有 10 台设备，这是 XMTP 允许的上限，且无法自动退出最旧的设备。请清除此设备后重试，或先在一台旧设备上退出登录。",
+ "Your account already has 10 devices, the most XMTP allows. Clear this device and retry, or sign out an old device first.": "你的账户已有 10 台设备，这是 XMTP 允许的上限。请清除此设备后重试，或先在一台旧设备上退出登录。",
+ "Part of Ledger Chat did not download. Check your connection and reload the page.": "Ledger Chat 的一部分未能下载。请检查网络连接并重新加载页面。",
+ "This browser blocked the encryption engine Ledger Chat needs (WebAssembly). Turn off strict security or Lockdown Mode for this site, or use another browser.": "此浏览器阻止了 Ledger Chat 所需的加密引擎（WebAssembly）。请为此网站关闭严格安全设置或锁定模式，或改用其他浏览器。",
+ "Ledger Chat could not open your messages ({value}). Try again.": "Ledger Chat 无法打开你的消息（{value}）。请重试。",
+ "unknown error": "未知错误",
+ "The message database key on this device could not be unlocked, so the database was not opened. Clear this device and retry: your messages come back from the network.": "无法解锁此设备上消息数据库的密钥，因此未打开数据库。请清除此设备后重试：你的消息会从网络恢复。",
+ "The message database key on this device was removed by the browser, so the database was not opened. Clear this device and retry: your messages come back from the network.": "浏览器删除了此设备上消息数据库的密钥，因此未打开数据库。请清除此设备后重试：你的消息会从网络恢复。"
 }
