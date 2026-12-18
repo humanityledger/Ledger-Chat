@@ -32,6 +32,7 @@ import { useSignMessage, useReconnect } from 'wagmi';
 import { useSystemSignOut } from '@/hooks/useSystemSignOut';
 import { sendViaOnion, registerAsRelay } from '@/lib/onion/OnionRouter';
 import { useAppKit } from '@reown/appkit/react';
+import { callDurationSeconds, callRecordStatus, monotonicMs, wasAnswered } from '@/lib/calls/finish';
 import { diag, short } from '@/lib/xmtp/diag';
 import { reportDelivery } from '@/lib/xmtp/client';
 import { OTHER_TAB_NOTICE, PAUSED_TAB_PATH, watchTabLease } from '@/lib/xmtp/tab-presence';
@@ -1605,9 +1606,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       });
     }
   };
+  // L30: the same moment on a monotonic clock, for the call's length (the wall clock can jump).
+  const callStartedMonoRef = useRef<number | null>(null);
   useEffect(() => {
-    if (callState === 'active') { if (!callStartedAtRef.current) callStartedAtRef.current = Date.now(); }
-    else if (callState === 'idle') callStartedAtRef.current = null;
+    if (callState === 'active') {
+      if (!callStartedAtRef.current) callStartedAtRef.current = Date.now();
+      if (callStartedMonoRef.current == null) callStartedMonoRef.current = monotonicMs();
+    } else if (callState === 'idle') { callStartedAtRef.current = null; callStartedMonoRef.current = null; }
   }, [callState]);
   // When the voice note started; the live-activity sync below shows it with its own timer.
   const [recordingStartedAt, setRecordingStartedAt] = useState<number | null>(null);
@@ -1759,7 +1764,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // When the call was answered. The running clock is <CallClock>, which ticks on its own.
   const [callStartedAt, setCallStartedAt] = useState<number | null>(null);
   // callStartedAtRef (declared above, also read by the live activities) holds the same time.
-  const callElapsedSeconds = () => (callStartedAtRef.current ? Math.round((Date.now() - callStartedAtRef.current) / 1000) : 0);
+  const callElapsedSeconds = () => callDurationSeconds(callStartedMonoRef.current);
 
   // Auditor Fixes: Refs
   const isComponentMountedRef = useRef(true);
@@ -3185,7 +3190,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             peerAddress: peerAddr,
             type: callTypeRef.current || 'audio',
             direction: isCallerRef.current ? 'outgoing' : 'incoming',
-            status: st === 'active' ? 'answered' : kind === 'decline' && isCallerRef.current ? 'declined' : 'missed',
+            status: callRecordStatus(st, { declined: kind === 'decline', isCaller: isCallerRef.current }),
             durationSeconds: st === 'active' ? callElapsedSeconds() : 0,
           });
         }
@@ -3656,6 +3661,21 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // NAT, mobile carrier). The call is "active" only once ICE connects; until then the call screen
   // says "Connecting…", and if no path is found it ends with a clear message instead.
   const ownTurnRef = useRef(false);
+  // L11 (18 Dec 2026): a call that ends because the network failed is recorded too (it never
+  // reached the Calls tab). Answered if it was answered (lib/calls/finish.ts), otherwise missed.
+  const recordFailedCallRef = useRef<() => void>(() => {});
+  recordFailedCallRef.current = () => {
+    const peerAddr = callPeerAddrRef.current;
+    if (!address || !peerAddr) return;
+    const st = callStateRef.current;
+    saveCallRecord(address, {
+      peerAddress: peerAddr,
+      type: callTypeRef.current || 'audio',
+      direction: isCallerRef.current ? 'outgoing' : 'incoming',
+      status: callRecordStatus(st),
+      durationSeconds: st === 'active' ? callElapsedSeconds() : 0,
+    });
+  };
   const connectFailedRef = useRef<() => void>(() => {});
   connectFailedRef.current = () => {
     if (callStateRef.current !== 'connecting') return;
@@ -3666,6 +3686,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     if (failure) setCallFailure(failure);
     else toast.error(tr("The call couldn't connect through this network. Try again, or switch one side to Wi-Fi or mobile data."), { duration: 7000 });
     sendDirectHangupRef.current(); executeSendRef.current?.('__CALL_HANGUP__', { to: callPeerAddrRef.current || undefined }).catch(() => {});
+    recordFailedCallRef.current();
     performEndCallRef.current();
   };
   const goLiveWhenConnectedRef = useRef<(conn: any) => void>(() => {});
@@ -3843,6 +3864,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         stopReconnectRef.current();
         toast.error(tr("The call lost its connection."));
         sendDirectHangupRef.current(); executeSendRef.current?.('__CALL_HANGUP__', { to: callPeerAddrRef.current || undefined }).catch(() => {});
+        recordFailedCallRef.current();
         performEndCallRef.current();
         return;
       }
@@ -4333,6 +4355,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       callTimeoutRef.current = setTimeout(() => {
         if (callStateRef.current === 'connecting') {
           toast.error(tr("The call could not connect. Please try again."));
+          recordFailedCallRef.current();
           performEndCallRef.current();
         }
       }, 30000);
@@ -4581,9 +4604,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const endCall = useCallback(async () => {
     // Hanging up before the other side picked up is a call with no answer,
     // not an answered call of 0 seconds.
-    const wasConnected = callStateRef.current === 'active';
+    // L12: hung up while connecting (after the answer) is an answered call of 0 seconds.
+    const wasConnected = wasAnswered(callStateRef.current);
     const hangupTo = callPeerAddrRef.current || undefined;
-    const durationSeconds = wasConnected ? callElapsedSeconds() : 0;
+    const durationSeconds = callStateRef.current === 'active' ? callElapsedSeconds() : 0;
     const wasCaller = isCallerRef.current; // performEndCall resets it
     // The other device hears it at once over PeerJS, then over XMTP (the record that also reaches
     // a device that was offline); both end the call there in any state.
@@ -7250,7 +7274,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                       peerAddress: msgConvPeer,
                       type: callTypeRef.current || 'audio',
                       direction: isCallerRef.current ? 'outgoing' : 'incoming',
-                      status: st === 'active' ? 'answered' : declined && isCallerRef.current ? 'declined' : 'missed',
+                      status: callRecordStatus(st, { declined, isCaller: isCallerRef.current }),
                       durationSeconds: st === 'active' ? callElapsedSeconds() : 0,
                     });
                   }

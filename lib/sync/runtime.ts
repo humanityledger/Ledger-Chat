@@ -20,7 +20,7 @@ import { DeviceStateStore, getOrCreateDeviceId, type KV } from './deviceState';
 import { XmtpSyncChannel } from './xmtpSyncChannel';
 import { chunkOps, decodeMessage, encodeMessage, isSyncContent, nextTime, type SyncOp, type SyncValue } from './lww';
 import { onLocalSettingsChange } from './bus';
-import { registerSyncBridge } from './syncBridge';
+import { registerSyncBridge, registerSyncKeysReader } from './syncBridge';
 import { coverOwnInstallations } from '@/lib/xmtp/own-installations';
 import { handleProbe, installProbeConsole, isProbeContent } from './latency-probe';
 
@@ -28,6 +28,8 @@ import { handleProbe, installProbeConsole, isProbeContent } from './latency-prob
 // record sync ops into DeviceStateStore immediately, even before XMTP finishes starting.
 if (typeof window !== 'undefined') {
   registerSyncBridge((account, changes) => setSynced(account, changes));
+  registerSyncKeysReader((account, prefix) =>
+    (getDeviceStore(account)?.snapshot(Number.MAX_SAFE_INTEGER) ?? []).filter((op) => op[0].startsWith(prefix) && op[1] !== null).map((op) => op[0]));
 }
 import {
   applyRemoteNote,
