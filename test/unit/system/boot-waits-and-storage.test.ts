@@ -57,3 +57,19 @@ describe('the logo never waits for ever without a word (V04)', () => {
     expect(fs.readFileSync('components/chat/surface/ChatSurface.tsx', 'utf8')).toMatch(/<BootWait label="Opening Ledger Chat" \/>/);
   });
 });
+
+describe('a private window is told that nothing stays on the device (V06)', () => {
+  it('due when the page fell back to sessionStorage, once per tab', async () => {
+    const { privateStorageNoticeDue } = await import('@/lib/system/deviceChecks');
+    const doc = (v: string | null) => ({ documentElement: { getAttribute: (n: string) => (n === 'data-hl-storage' ? v : null) } });
+    const session = (seen: boolean) => ({ getItem: (k: string) => (k === 'hl_private_notice_seen' && seen ? '1' : null) });
+    expect(privateStorageNoticeDue(doc('session'), session(false))).toBe(true);
+    expect(privateStorageNoticeDue(doc('session'), session(true))).toBe(false);
+    expect(privateStorageNoticeDue(doc(null), session(false))).toBe(false);
+  });
+  it('the inline script marks the page when it falls back (source guard)', () => {
+    const layout = fs.readFileSync('app/layout.tsx', 'utf8');
+    const i = layout.indexOf("Object.defineProperty(window,'localStorage'");
+    expect(layout.indexOf("setAttribute('data-hl-storage','session')", i)).toBeGreaterThan(i);
+  });
+});

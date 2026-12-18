@@ -104,3 +104,21 @@ export function formatBytes(n: number): string {
 export function skewMinutes(skew: number): number {
   return Math.max(1, Math.round(Math.abs(skew) / 60_000));
 }
+
+/** V06: the private-window notice is shown once per tab. */
+export const PRIVATE_SEEN_KEY = 'hl_private_notice_seen';
+
+/**
+ * V06 (prompt «arranque y visibilidad», 18 Dec 2026): in a private window localStorage refuses
+ * writes, and the inline script in app/layout.tsx falls back to sessionStorage and marks the page
+ * (`data-hl-storage="session"`). Everything then ends with the tab, sign-in and PIN included, and
+ * nobody was told. True when the page is marked and the notice was not shown in this tab.
+ */
+export function privateStorageNoticeDue(doc: { documentElement?: { getAttribute(n: string): string | null } } | undefined, session: Pick<Storage, 'getItem'> | undefined): boolean {
+  try {
+    if (doc?.documentElement?.getAttribute('data-hl-storage') !== 'session') return false;
+    return session?.getItem(PRIVATE_SEEN_KEY) !== '1';
+  } catch {
+    return false;
+  }
+}

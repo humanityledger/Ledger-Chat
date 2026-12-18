@@ -7049,5 +7049,8 @@
  "Ledger Chat could not open your messages ({value}). Try again.": "Ledger Chat konnte deine Nachrichten nicht öffnen ({value}). Versuche es erneut.",
  "unknown error": "unbekannter Fehler",
  "The message database key on this device could not be unlocked, so the database was not opened. Clear this device and retry: your messages come back from the network.": "Der Schlüssel der Nachrichtendatenbank auf diesem Gerät konnte nicht entsperrt werden, daher wurde die Datenbank nicht geöffnet. Bereinige dieses Gerät und versuche es erneut: Deine Nachrichten kommen aus dem Netzwerk zurück.",
- "The message database key on this device was removed by the browser, so the database was not opened. Clear this device and retry: your messages come back from the network.": "Der Browser hat den Schlüssel der Nachrichtendatenbank auf diesem Gerät entfernt, daher wurde die Datenbank nicht geöffnet. Bereinige dieses Gerät und versuche es erneut: Deine Nachrichten kommen aus dem Netzwerk zurück."
+ "The message database key on this device was removed by the browser, so the database was not opened. Clear this device and retry: your messages come back from the network.": "Der Browser hat den Schlüssel der Nachrichtendatenbank auf diesem Gerät entfernt, daher wurde die Datenbank nicht geöffnet. Bereinige dieses Gerät und versuche es erneut: Deine Nachrichten kommen aus dem Netzwerk zurück.",
+ "You are in a private window": "Du bist in einem privaten Fenster",
+ "Ledger Chat cannot keep anything in this browser after you close this window: next time you sign in again, as on a new device.": "Ledger Chat kann nach dem Schließen dieses Fensters nichts in diesem Browser behalten: Beim nächsten Mal meldest du dich erneut an, wie auf einem neuen Gerät.",
+ "To stay signed in, open Ledger Chat in a normal window.": "Um angemeldet zu bleiben, öffne Ledger Chat in einem normalen Fenster."
 }

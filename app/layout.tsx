@@ -428,6 +428,9 @@ document.addEventListener('focusout',off,true);
 
       });
 
+      // V06: the chat tells the person that nothing stays on this device (components/system/DeviceChecks).
+      document.documentElement.setAttribute('data-hl-storage','session');
+
     }catch(e2){}
 
   }

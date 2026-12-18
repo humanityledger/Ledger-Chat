@@ -7049,5 +7049,8 @@
  "Ledger Chat could not open your messages ({value}). Try again.": "Ledger Chat 无法打开你的消息（{value}）。请重试。",
  "unknown error": "未知错误",
  "The message database key on this device could not be unlocked, so the database was not opened. Clear this device and retry: your messages come back from the network.": "无法解锁此设备上消息数据库的密钥，因此未打开数据库。请清除此设备后重试：你的消息会从网络恢复。",
- "The message database key on this device was removed by the browser, so the database was not opened. Clear this device and retry: your messages come back from the network.": "浏览器删除了此设备上消息数据库的密钥，因此未打开数据库。请清除此设备后重试：你的消息会从网络恢复。"
+ "The message database key on this device was removed by the browser, so the database was not opened. Clear this device and retry: your messages come back from the network.": "浏览器删除了此设备上消息数据库的密钥，因此未打开数据库。请清除此设备后重试：你的消息会从网络恢复。",
+ "You are in a private window": "你正在使用隐私窗口",
+ "Ledger Chat cannot keep anything in this browser after you close this window: next time you sign in again, as on a new device.": "关闭此窗口后，Ledger Chat 无法在此浏览器中保留任何内容：下次你需要重新登录，就像在新设备上一样。",
+ "To stay signed in, open Ledger Chat in a normal window.": "如需保持登录，请在普通窗口中打开 Ledger Chat。"
 }
