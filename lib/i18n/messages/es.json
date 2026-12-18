@@ -7017,5 +7017,9 @@
  "Optional. It adds the gold tick and lets you send private payments. Already verified? Sign in here.": "Opcional. Añade el check dorado y te permite enviar pagos privados. ¿Ya estás verificado? Entra aquí.",
  "Other ways in": "Otras formas de entrar",
  "Use your phone": "Usa tu móvil",
- "Already signed in on your phone? Scan a code with it to open the same account here": "¿Ya has entrado en tu móvil? Escanea un código con él para abrir aquí la misma cuenta"
+ "Already signed in on your phone? Scan a code with it to open the same account here": "¿Ya has entrado en tu móvil? Escanea un código con él para abrir aquí la misma cuenta",
+ "A passkey opens your account": "Una passkey abre tu cuenta",
+ "Face ID, Touch ID or Windows Hello on this device. No phone number, no password, and nothing is written to the blockchain.": "Face ID, Touch ID o Windows Hello en este dispositivo. Sin número de teléfono, sin contraseña y sin escribir nada en la blockchain.",
+ "ZKPassport, when you want it": "ZKPassport, cuando tú quieras",
+ "Scan your passport or ID card with the ZKPassport app to get the gold tick and send private payments. Ledger Chat receives a proof, not a copy of your document.": "Escanea tu pasaporte o DNI con la app ZKPassport para obtener el check dorado y enviar pagos privados. Ledger Chat recibe una prueba, no una copia de tu documento."
 }

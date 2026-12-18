@@ -12,6 +12,8 @@ fs.mkdirSync(out, { recursive: true });
 const PAGES = [
   ['home', '/'],
   ['connect', '/connect'],
+  // The sign-in card itself, past the human check (test builds only, components/landing/ConnectPage.tsx).
+  ['connect-card', '/connect?e2e=connect'],
   ['docs', '/docs/overview'],
   ['docs-privacy', '/docs/privacy'],
   ['docs-ecosystem', '/docs/ecosystem'],
@@ -355,7 +357,7 @@ for (const locale of ['es', 'ru', 'de', 'zh']) {
   for (const [vpName, viewport] of VIEWPORTS) {
     const ctx = await browser.newContext({ viewport, deviceScaleFactor: vpName === 'mobile' ? 2 : 1 });
     await ctx.addCookies([{ name: 'hl_locale', value: locale, domain: host, path: '/' }]);
-    for (const [name, url] of [['home', '/'], ['connect', '/connect'], ['docs', '/docs/overview'], ['diagrams', '/docs/diagrams-system']]) {
+    for (const [name, url] of [['home', '/'], ['connect', '/connect'], ['connect-card', '/connect?e2e=connect'], ['docs', '/docs/overview'], ['diagrams', '/docs/diagrams-system']]) {
       const page = await ctx.newPage();
       try {
         await page.goto(base + url, { waitUntil: 'networkidle', timeout: 60000 });

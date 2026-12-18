@@ -29,6 +29,7 @@ import { safeNativeWalletLink, safeWalletHref } from "@/lib/auth/wallet-links";
 import { openMobileWalletApp, detectConnectedMobileWallet, METAMASK_DAPP_URL, metamaskOpenHref, phonePlatform, type PhonePlatform } from "@/lib/wallet/mobileWallet";
 import { useT } from '@/lib/i18n/client';
 import { INDEPENDENCE_NOTICE } from '@/lib/brand/notice';
+import { chatWithoutDocument } from "@/lib/access/chat-without-document";
 
 /**
  * ConnectView — the presentational half of /connect.
@@ -160,9 +161,10 @@ function VerifiedChip() {
 }
 
 // 29 Nov 2026: sign-in is ZKPassport + a passkey, no wallet to sign with (docs/ACCOUNT_MODEL.md).
-const FACTS = [
+const FACTS: Array<{ icon: typeof ScanFace; title: string; text: string; gold?: boolean }> = [
   {
     icon: ScanFace,
+    gold: true,
     title: "One person, one account",
     text: "You sign in by scanning your passport or ID card with the ZKPassport app. Ledger Chat receives a proof, not a copy of your document, and keeps only your given name and surname initial for your gold tick.",
   },
@@ -178,14 +180,31 @@ const FACTS = [
   },
 ];
 
+// 18 Dec 2026: chat first (lib/access/chat-without-document.ts). The passkey opens the account; ZKPassport is the
+// optional step for the gold tick and private payments. The facts follow the build switch, never a rule it does not apply.
+const FACTS_CHAT_FIRST: typeof FACTS = [
+  {
+    icon: KeyRound,
+    title: "A passkey opens your account",
+    text: "Face ID, Touch ID or Windows Hello on this device. No phone number, no password, and nothing is written to the blockchain.",
+  },
+  {
+    icon: ScanFace,
+    gold: true,
+    title: "ZKPassport, when you want it",
+    text: "Scan your passport or ID card with the ZKPassport app to get the gold tick and send private payments. Ledger Chat receives a proof, not a copy of your document.",
+  },
+  FACTS[2],
+];
+
 function Facts() {
   const t = useT();
   return (
     <ul className={s.facts}>
-      {FACTS.map(({ icon: Icon, title, text }, i) => (
+      {(chatWithoutDocument() ? FACTS_CHAT_FIRST : FACTS).map(({ icon: Icon, title, text, gold }) => (
         <li key={title} className={s.fact}>
-          <span className={i === 0 ? `${s.factIcon} ${s.factIconGold}` : s.factIcon} aria-hidden="true">
-            {i === 0 ? <GoldSeal size={30} /> : <Icon size={18} strokeWidth={1.75} />}
+          <span className={gold ? `${s.factIcon} ${s.factIconGold}` : s.factIcon} aria-hidden="true">
+            {gold ? <GoldSeal size={30} /> : <Icon size={18} strokeWidth={1.75} />}
           </span>
           <div>
             <p className={s.factTitle}>{t(title)}</p>
