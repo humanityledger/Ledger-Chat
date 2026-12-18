@@ -7038,5 +7038,7 @@
  "Ledger Chat could not finish loading": "Ledger Chat konnte nicht fertig geladen werden",
  "Part of the app did not download. Check your connection, then reload. If it happens again, close other Ledger Chat tabs first.": "Ein Teil der App wurde nicht heruntergeladen. Prüfe deine Verbindung und lade neu. Wenn es wieder passiert, schließe zuerst andere Ledger-Chat-Tabs.",
  "Reload": "Neu laden",
- "This is taking longer than usual. If Ledger Chat is open in another tab, close it there, then reload here.": "Das dauert länger als üblich. Wenn Ledger Chat in einem anderen Tab geöffnet ist, schließe es dort und lade hier neu."
+ "This is taking longer than usual. If Ledger Chat is open in another tab, close it there, then reload here.": "Das dauert länger als üblich. Wenn Ledger Chat in einem anderen Tab geöffnet ist, schließe es dort und lade hier neu.",
+ "Open Ledger Chat to read it.": "Öffne Ledger Chat, um sie zu lesen.",
+ "You have a new encrypted message.": "Du hast eine neue verschlüsselte Nachricht."
 }

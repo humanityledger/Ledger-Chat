@@ -7038,5 +7038,7 @@
  "Ledger Chat could not finish loading": "Ledger Chat 未能完成加载",
  "Part of the app did not download. Check your connection, then reload. If it happens again, close other Ledger Chat tabs first.": "应用的一部分未能下载。请检查网络连接，然后重新加载。如果再次发生，请先关闭其他 Ledger Chat 标签页。",
  "Reload": "重新加载",
- "This is taking longer than usual. If Ledger Chat is open in another tab, close it there, then reload here.": "加载时间比平时长。如果 Ledger Chat 已在另一个标签页中打开，请先在那里关闭，然后在此重新加载。"
+ "This is taking longer than usual. If Ledger Chat is open in another tab, close it there, then reload here.": "加载时间比平时长。如果 Ledger Chat 已在另一个标签页中打开，请先在那里关闭，然后在此重新加载。",
+ "Open Ledger Chat to read it.": "打开 Ledger Chat 阅读。",
+ "You have a new encrypted message.": "你有一条新的加密消息。"
 }

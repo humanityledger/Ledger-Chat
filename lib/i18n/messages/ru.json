@@ -7038,5 +7038,7 @@
  "Ledger Chat could not finish loading": "Ledger Chat не удалось загрузить полностью",
  "Part of the app did not download. Check your connection, then reload. If it happens again, close other Ledger Chat tabs first.": "Часть приложения не загрузилась. Проверьте подключение и перезагрузите страницу. Если это повторится, сначала закройте другие вкладки Ledger Chat.",
  "Reload": "Перезагрузить",
- "This is taking longer than usual. If Ledger Chat is open in another tab, close it there, then reload here.": "Это занимает больше времени, чем обычно. Если Ledger Chat открыт в другой вкладке, закройте его там и перезагрузите эту страницу."
+ "This is taking longer than usual. If Ledger Chat is open in another tab, close it there, then reload here.": "Это занимает больше времени, чем обычно. Если Ledger Chat открыт в другой вкладке, закройте его там и перезагрузите эту страницу.",
+ "Open Ledger Chat to read it.": "Откройте Ledger Chat, чтобы прочитать.",
+ "You have a new encrypted message.": "У вас новое зашифрованное сообщение."
 }

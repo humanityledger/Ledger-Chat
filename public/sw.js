@@ -36,6 +36,35 @@ const SHARE_PATH = '/share-target';
 const ICON = '/icon-192.png';
 const BADGE = '/favicon-32x32.png';
 
+// V12: the notification words, in the language the page last said (English until then).
+const I18N_CACHE = 'hl-i18n';
+const I18N_KEY = '/__i18n/push';
+const PUSH_TEXTS_EN = {
+  newMessage: 'New message',
+  hidden: 'You have a new encrypted message.',
+  open: 'Open Ledger Chat to read it.',
+};
+async function saveTexts(texts) {
+  try {
+    const cache = await caches.open(I18N_CACHE);
+    await cache.put(I18N_KEY, new Response(JSON.stringify(texts), { headers: { 'content-type': 'application/json' } }));
+  } catch { /* storage unavailable: English stays */ }
+}
+async function pushTexts() {
+  try {
+    const cache = await caches.open(I18N_CACHE);
+    const hit = await cache.match(I18N_KEY);
+    const saved = hit ? await hit.json() : {};
+    return {
+      newMessage: saved.newMessage || PUSH_TEXTS_EN.newMessage,
+      hidden: saved.hidden || PUSH_TEXTS_EN.hidden,
+      open: saved.open || PUSH_TEXTS_EN.open,
+    };
+  } catch {
+    return PUSH_TEXTS_EN;
+  }
+}
+
 function isImmutableStaticAsset(pathname) {
   return (
     pathname.startsWith('/_next/static/') ||
@@ -72,12 +101,22 @@ self.addEventListener('activate', (event) => {
     // Navigation Preload: the page request starts while this worker boots (Chrome, Safari 15.4+).
     Promise.resolve(self.registration.navigationPreload && self.registration.navigationPreload.enable()).catch(() => {})
       .then(() => caches.keys())
-      .then((keys) => Promise.all(keys.filter((k) => !k.startsWith(VERSION) && k !== SHARE_CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => !k.startsWith(VERSION) && k !== SHARE_CACHE && k !== I18N_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
 
 self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'I18N') {
+    // V12: the page's own translations of the words above, kept for pushes that arrive while no
+    // page is open. Only these three strings, each a short plain string.
+    const pick = (v) => (typeof v === 'string' && v.length > 0 && v.length <= 200 ? v : undefined);
+    const t = event.data.texts || {};
+    const texts = { newMessage: pick(t.newMessage), hidden: pick(t.hidden), open: pick(t.open) };
+    if (event.waitUntil) event.waitUntil(saveTexts(texts));
+    else saveTexts(texts);
+    return;
+  }
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   } else if (event.data && event.data.type === 'CLEAR_ALL_CACHES') {
@@ -165,18 +204,21 @@ self.addEventListener('push', (event) => {
   try { data = event.data.json(); } catch { data = { body: event.data.text() }; }
 
   // Privacy-first: a payload can ask for the content to stay hidden.
-  const title = data.hideContent ? 'New message' : data.title || 'Ledger Chat';
-  const body = data.hideContent ? 'You have a new encrypted message.' : data.body || 'Open Ledger Chat to read it.';
-
+  // V12 (18 Dec 2026): the words the worker writes itself are in the person's language (sent by the
+  // page, see the I18N message below); English only when no page has told it yet.
   event.waitUntil(
-    self.registration.showNotification(title, {
-      body,
-      icon: ICON,
-      badge: BADGE,
-      vibrate: [200, 100, 200],
-      data: { url: data.url || '/chat', peerAddress: data.peerAddress },
-      tag: data.peerAddress || 'ledger-notification',
-      renotify: true,
+    pushTexts().then((tx) => {
+      const title = data.hideContent ? tx.newMessage : data.title || 'Ledger Chat';
+      const body = data.hideContent ? tx.hidden : data.body || tx.open;
+      return self.registration.showNotification(title, {
+        body,
+        icon: ICON,
+        badge: BADGE,
+        vibrate: [200, 100, 200],
+        data: { url: data.url || '/chat', peerAddress: data.peerAddress },
+        tag: data.peerAddress || 'ledger-notification',
+        renotify: true,
+      });
     }),
   );
 });
