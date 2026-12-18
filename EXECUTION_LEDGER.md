@@ -12,6 +12,11 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 18-Dic-Tanda2 (Claude, a petición de Stefan: PROMPT 100 errores nuevos, fase 1) | claude/tanda2-fase1
+  - Corregidos con test: W01 W02 W03 W04 W05 W06 W13 W14 W29 · L02 L03 L04 L05 L06 L07 L08 L09 L10 L14 L15 L23 L24 L25 L27 L34 · D15 D20 D21 D31 D32 · B02 B05 (PDF anterior). Módulos nuevos: lib/calls/signals.ts, lib/calls/peer-lifecycle.ts, lib/chat/outbox.ts, lib/chat/queue-ack.ts, lib/aztec/wallet/unconfirmed.ts.
+  - D22 y D23 no reproducibles (streamGate corta antes de la rama de segundo plano); L18 preparado sin activar (despliegue coordinado); L01, L19, W11, W22 y fases 2-3 aplazados.
+  - Evidencia: sin node_modules; shim de vitest sobre Node 22: main 1449 pasan / 57 fallan, rama 1535 / 57, mismos fallos, 8 archivos nuevos en verde; i18n coverage 6/6; tsc parcial sin errores nuevos; check:copy y check:patterns limpios. Informe: docs/audit/VERIFICATION_2026-12-18_tanda2.md.
+  - No verificado: vitest real, tsc completo, next build, eslint, dispositivos.
 - [~] SESSION 18-Dic-ChatSinDocumento-2 (Claude, a petición de Stefan) | claude/chat-sin-documento-2
   - En producción desde el 18-dic: NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT=on + NEXT_PUBLIC_HUMAN_GATE=1 (Railway, despliegue 1d2709b2 SUCCESS; landing viva con los textos nuevos).
   - Decisión de Stefan (18-dic): ZKPassport obligatorio para enviar cUSDC desde hoy, no desde el 1-ene: /api/beta/cusdc/status usa personhoodRequired (no personhoodEnforced); salidas sin cambio. Test en chat-without-document.test.ts.

@@ -57,6 +57,22 @@ describe('parseCallSignal reads every shape the same way (L15)', () => {
     expect(e).toMatchObject({ kind: 'video', status: 'answered', durationSec: 60 });
   });
 
+  it('a new offer closes the call before it, even without its end signal (L14)', () => {
+    const T = 1_800_000_000_000;
+    const log = deriveCallLog([
+      { id: 'o1', content: '__CALL_OFFER__:ledger0123456789:audio', sentAtMs: T, fromMe: true },
+      { id: 'a1', content: '__CALL_ANSWER__:ledger9876543210', sentAtMs: T + 2000, fromMe: false },
+      // No hang-up ever arrived for the first call.
+      { id: 'o2', content: '__CALL_OFFER__:ledger0123456789:video', sentAtMs: T + 600_000, fromMe: true },
+      { id: 'o3', content: '__CALL_OFFER__:ledger0123456789:audio', sentAtMs: T + 900_000, fromMe: true },
+    ], T + 905_000);
+    expect(log).toHaveLength(3);
+    expect(log[0]).toMatchObject({ id: 'o1', status: 'answered', endedAtMs: T + 600_000 });
+    expect(log[1]).toMatchObject({ id: 'o2', status: 'missed', endedAtMs: T + 900_000 });
+    expect(log[2]).toMatchObject({ id: 'o3', status: 'ringing' });
+    expect(log.filter((e) => e.status === 'ongoing')).toHaveLength(0);
+  });
+
   it('a decline with a call id still stops the ring on our other device', () => {
     expect(stopsRingHere({ signal: '__CALL_DECLINE__:call_abcdef12', signalAgeMs: 1000, state: 'ringing', signalPeer: '0xabc', ringingPeer: '0xabc', openPeer: null })).toBe(true);
   });
