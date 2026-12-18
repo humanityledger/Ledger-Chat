@@ -441,6 +441,8 @@ import { callFailureFrom, type CallFailure } from '@/lib/calls/connect-failure';
 import { applyStartCamera, callStartConstraints, callStartPrefs } from '@/lib/calls/start-prefs';
 import { CallDock, CallMoreSheet, ScreenShareBar, SelfView, SelfViewOff, SignalOrb, StageTag, StageVideo, framedStageClass, FloatingReactions, AnimatePresence as CallPresence, useAutoHide, orbClass, chromeClass, hiddenTopClass, type Corner, type FloatingReaction, type MoreRow } from '@/components/chat/call/CallChrome';
 import { CALL_REACTION_GAP_MS, callReactionSignal, parseCallReaction } from '@/lib/calls/reactions';
+import { flushOutbox, readOutbox, type OutboxStore } from '@/lib/chat/outbox';
+import { CALL_END_SIGNAL_MAX_AGE_MS, SIGNAL_SCAN_WINDOW, belongsToCurrentCall, callSignalBucket, CALL_OFFER_LIMIT, CALL_REACTION_LIMIT, isCallSignalText, isEndSignal, parseCallSignal, signalAgeMs } from '@/lib/calls/signals';
 import { callVideo, CALL_AUDIO, tuneOpusSdp, tuneSenders, loadIceConfig, pickPeerServer } from '@/lib/calls/media';
 import { adoptOptimistic, confirmOptimistic, createSendQueue, failOptimistic, insertOptimistic, newOptimisticId, optimisticMessage, reconcileIncomingBatch, reconcileIncomingMessage, renderKey, strongerStatus } from '@/lib/chat/optimistic-send';
 import { callMetricsDetail, callMetricsLabel, finishCallMetrics, markFirstAudio, markSetup, routeFromStats, sampleHeap, startCallMetrics, type CallMetrics, type CallRoute } from '@/lib/calls/metrics';
@@ -1554,6 +1556,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
   const [callState, _setCallState] = useState<'idle'|'calling'|'ringing'|'connecting'|'active'>('idle');
   const callStateRef = useRef<'idle'|'calling'|'ringing'|'connecting'|'active'>('idle');
+  /** When the current call began (null when idle): lib/calls/signals.ts belongsToCurrentCall. */
+  const callSessionAtRef = useRef<number | null>(null);
   const setCallState = useCallback((s: 'idle'|'calling'|'ringing'|'connecting'|'active') => {
     // Every change is checked against the call's state machine (lib/calls/machine.ts). B11 (18 Dec
     // 2026): a jump it does not allow is refused, not only reported: a late signal could bring a
@@ -1562,6 +1566,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       console.warn(`[calls] refused state change ${callStateRef.current} -> ${s}`);
       return;
     }
+    // L03: when the current call began, so a signal from an earlier call can be told apart.
+    if (s === 'idle') callSessionAtRef.current = null;
+    else if (callStateRef.current === 'idle' && callSessionAtRef.current === null) callSessionAtRef.current = Date.now();
     callStateRef.current = s;
     _setCallState(s);
   }, []);
@@ -2899,37 +2906,37 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   useEffect(() => {
     const handleOnline = async () => {
       setIsOffline(false);
-      // Flush the outbox — uses ref to always get the latest executeSend fn
-      if (address) {
+      // Flush the outbox (lib/chat/outbox.ts, D20/D21/L25): an entry leaves the list only once it was
+      // sent; failures stay for the next try; call signals and entries without a recipient are never
+      // sent late; entries for a contact blocked since wait. One tab at a time.
+      if (address && client) {
         const outboxKey = `ledger_outbox_${address.toLowerCase()}`;
-        const queueStr = localStorage.getItem(outboxKey);
-        if (queueStr) {
+        const store: OutboxStore = {
+          read: () => { try { return readOutbox(localStorage.getItem(outboxKey)); } catch { return []; } },
+          write: (items) => { try { if (items.length) localStorage.setItem(outboxKey, JSON.stringify(items)); else localStorage.removeItem(outboxKey); } catch { /* storage blocked */ } },
+        };
+        const pending = store.read().length;
+        if (!pending) return;
+        const run = async () => {
+          toast.info(pending === 1 ? tr("Back online. Sending 1 waiting message.") : tr("Back online. Sending {count} waiting messages.", { count: pending }));
           try {
-            const queue: Array<string | { peer?: string; content?: string }> = JSON.parse(queueStr);
-            if (queue.length > 0) {
-              localStorage.removeItem(outboxKey);
-              toast.info(tr("Back online. Sending {length} waiting message{value}.", { length: queue.length, value: queue.length > 1 ? 's' : '' }));
-              for (const item of queue) {
-                const peer = typeof item === 'string' ? null : item.peer;
-                const text = typeof item === 'string' ? item : item.content;
-                if (peer && text && sendMessage) {
-                  try {
-                    await sendMessage(client, peer, text, address);
-                    await new Promise(r => setTimeout(r, 300));
-                  } catch (e) {
-                    console.error('Offline flush fail:', e);
-                  }
-                } else if (text && executeSendRef.current) {
-                  await executeSendRef.current(text);
-                  await new Promise(r => setTimeout(r, 300));
-                }
-              }
-              toast.success(tr("All waiting messages were sent"));
-            }
+            const r = await flushOutbox(store, {
+              send: (peer, text) => sendMessage(client, peer, text, address),
+              isBlocked: (peer) => blockedPeersRef.current.has(peer),
+              isStale: (text) => isCallSignalText(text),
+              pause: () => new Promise((res) => setTimeout(res, 300)),
+            });
+            const total = r.sent + r.failed + r.held;
+            if (total === 0) return;
+            if (r.failed === 0 && r.held === 0) toast.success(tr("All waiting messages were sent"));
+            else toast(tr("{sent} of {total} waiting messages were sent. The others stay and are tried again.", { sent: r.sent, total }));
           } catch (e) {
             console.warn('[Outbox] Failed to flush queue:', e);
           }
-        }
+        };
+        const locks = (navigator as any).locks;
+        if (locks?.request) await locks.request(`hl-outbox-${address.toLowerCase()}`, { ifAvailable: true }, async (lock: unknown) => { if (lock) await run(); });
+        else await run();
       }
     };
     const handleOffline = () => {
@@ -2946,7 +2953,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       window.removeEventListener('offline', handleOffline);
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [address]); // address is the only real dep — executeSend accessed via ref
+  }, [address, client]); // the flush sends with the open XMTP client (it was read stale before)
 
   
   // [4G/5G RESILIENCE] Network change handler - re-sync XMTP when connection changes
@@ -3455,48 +3462,42 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
   useEffect(() => {
     if (!messages.length) return;
-    const lastMsg = messages[messages.length - 1];
-    if (!lastMsg?.content || !lastMsg.id) return;
-    if (processedSignalIds.current.has(lastMsg.id)) return;
-    const isMine = lastMsg.senderInboxId?.toLowerCase() === (client?.inboxId as string)?.toLowerCase();
-    if (isMine) return; // ignore our own signals
-    const content: string = typeof lastMsg.content === 'string' ? lastMsg.content : '';
+    const selfInbox = String((client?.inboxId as string) || '').toLowerCase();
+    const now = Date.now();
+    // L02: every signal not seen yet among the newest messages, not only the last one (a hang-up
+    // followed by any other message in the same render used to be skipped here).
+    for (let i = Math.max(0, messages.length - SIGNAL_SCAN_WINDOW); i < messages.length; i++) {
+      const msg = messages[i];
+      const content: string = typeof msg?.content === 'string' ? msg.content : '';
+      if (!msg?.id || !content.startsWith('__CALL_') || processedSignalIds.current.has(msg.id)) continue;
+      if (String(msg.senderInboxId || '').toLowerCase() === selfInbox) continue; // our own signals
+      processedSignalIds.current.add(msg.id);
+      const sig = parseCallSignal(content);
+      if (!sig) continue;
+      // The person this signal came from: the message's own conversation, else the open chat.
+      const conv = String(msg.conversationId || '').toLowerCase();
+      const fromPeer = conv.startsWith('dm-') ? conv.slice(3) : String(activePeerRef.current || '').toLowerCase();
+      const withPeer = String(callPeerAddrRef.current || '').toLowerCase();
+      const fromCallPeer = !withPeer || fromPeer === withPeer;
+      // L03: a signal sent before this call began belongs to an earlier call (history read when the
+      // chat opens). It used to end the call in progress, whatever its age.
+      const sentAtMs = toMs(msg.sentAtNs);
+      const ofThisCall = belongsToCurrentCall(sentAtMs, { startedAtMs: callSessionAtRef.current }, sig)
+        && signalAgeMs(sig, sentAtMs, now) < CALL_END_SIGNAL_MAX_AGE_MS;
 
-    // ── CALL_ANSWER signal from receiver (kept for compatibility / fallback logging) ─
-    // [ARCH-FIX] The caller NO LONGER waits for CALL_ANSWER to dial.
-    // The caller already called peerInstance.call() immediately in startCall().
-    // This signal is kept for potential future use (e.g., logging, compatibility with
-    // older clients) but does NOT trigger any WebRTC action in the new architecture.
-    if (content.startsWith('__CALL_ANSWER__:')) {
-      processedSignalIds.current.add(lastMsg.id);
-      console.log('[Ledger Chat:Signal] CALL_ANSWER (ack) received — WebRTC already initiated directly.');
-    }
-
-    // ── CALL_DECLINE: Callee declined ─────────────────────────────────────────
-    const fromCallPeer = !callPeerAddrRef.current || String(activePeerRef.current || '').toLowerCase() === callPeerAddrRef.current.toLowerCase();
-
-    // ── A reaction during the call (lib/calls/reactions.ts): drawn only from the person on the call.
-    const reaction = parseCallReaction(content);
-    if (reaction) {
-      processedSignalIds.current.add(lastMsg.id);
-      if ((callStateRef.current === 'active' || callStateRef.current === 'connecting') && fromCallPeer) pushCallReactionRef.current(reaction, true);
-    }
-    if (content === '__CALL_DECLINE__') {
-      processedSignalIds.current.add(lastMsg.id);
-      console.log('[Ledger Chat:Signal] Decline received');
-      if (callStateRef.current !== 'idle' && fromCallPeer) {
-        performEndCallRef.current();
-        toast(tr("Call declined"));
-      }
-    }
-
-    // ── CALL_HANGUP: Remote party hung up ─────────────────────────────────────
-    if (content === '__CALL_HANGUP__') {
-      processedSignalIds.current.add(lastMsg.id);
-      console.log('[Ledger Chat:Signal] Hangup received');
-      if (callStateRef.current !== 'idle' && fromCallPeer) {
-        performEndCallRef.current();
-        toast(tr("Call ended"));
+      if (sig.type === 'reaction') {
+        // A reaction during the call (lib/calls/reactions.ts): drawn only from the person on the call.
+        const reaction = parseCallReaction(content);
+        if (reaction && ofThisCall && (callStateRef.current === 'active' || callStateRef.current === 'connecting') && fromCallPeer) pushCallReactionRef.current(reaction, true);
+      } else if (sig.type === 'answer') {
+        // The caller does not wait for this ack (it dials directly); kept for older clients.
+        console.log('[Ledger Chat:Signal] CALL_ANSWER (ack) received — WebRTC already initiated directly.');
+      } else if (sig.type === 'decline' || sig.type === 'hangup' || sig.type === 'failed' || sig.type === 'busy') {
+        console.log('[Ledger Chat:Signal]', sig.type, 'received');
+        if (callStateRef.current !== 'idle' && fromCallPeer && ofThisCall) {
+          performEndCallRef.current();
+          toast(sig.type === 'decline' ? tr("Call declined") : tr("Call ended"));
+        }
       }
     }
     // AUDIT FIX: Prune signal IDs to prevent memory leak
@@ -5532,19 +5533,21 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     // while the other person was still calling (they rang for up to 45 s while Ledger Chat was closed).
     // One function, so both paths ring the same way and the same offer never rings twice.
     const ringForOffer = (content: string, msgConvPeer: string, sentAtNs: number, msgId: string | undefined) => {
-      const parts = content.split(':');
-      const callerPeerId = parts[1];
-      const offerCallType: 'audio'|'video' = (parts[2] as any) || 'audio';
-      // B05 (18 Dec 2026): the caller's PeerJS id is taken only for the call that rings for this offer
-      // (below). It used to be written first, for any offer: while you called B, an offer from C made
-      // C's dial look like B's answer, and it was answered with your microphone and camera.
+      // L27: one reader for every shape of offer; a malformed one (unknown media word, a peer id
+      // PeerJS never issues) never rings and its id is never dialled (lib/calls/signals.ts).
+      const offer = parseCallSignal(content);
+      if (!offer || offer.type !== 'offer' || !offer.peerId) return;
+      const callerPeerId = offer.peerId;
+      const offerCallType: 'audio'|'video' = offer.kind === 'video' ? 'video' : 'audio';
+      // B05: the caller's PeerJS id is taken only below, once this offer is the call that rings.
+      // Written here, before any check, an offer from someone else redirected the call in progress.
 
-      const callAge = Date.now() - sentAtNs;
+      const callAge = signalAgeMs(offer, sentAtNs, Date.now());
       // The two devices' clocks can differ by seconds or more: an offer stamped slightly in the
       // future is still fresh. (callAge >= 0 dropped every call from a caller whose clock was
       // ahead, and the call then rang only through PeerJS, attached to the open chat.)
       const isFreshCall = isFreshOffer(callAge);
-      const offerId = msgId || `${callerPeerId}-${sentAtNs}`;
+      const offerId = offer.callId ? `call:${offer.callId}` : (msgId || `${callerPeerId}-${sentAtNs}`);
 
       // Prevent historical replay and duplicate ringing storms
       if (!isFreshCall || processedCallOfferIds.current.has(offerId)) {
@@ -5570,6 +5573,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         if (callerPeerId) remotePeerIdRef.current = callerPeerId;
         callBeganAtRef.current = sentAtNs;
         setCallPeer(caller);
+        remotePeerIdRef.current = callerPeerId;
       }
       if (callStateRef.current === 'idle' && busyElsewhere(busyPeersRef.current, msgConvPeer)) {
         return; // another window of this browser already has this call
@@ -5599,8 +5603,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         setCallType(offerCallType);
         callTypeRef.current = offerCallType;
         setCallPeer((msgConvPeer || '').toLowerCase() || null);
+        remotePeerIdRef.current = callerPeerId;
         isCallerRef.current = false;
         setCallState('ringing');
+        // The call began when the caller sent the offer, by network time (L03).
+        if (Number.isFinite(sentAtNs) && sentAtNs > 0) callSessionAtRef.current = Math.min(callSessionAtRef.current ?? Date.now(), sentAtNs);
         startRingtone();
         notifyIncomingCallRef.current(msgConvPeer, offerCallType);
       
@@ -7149,18 +7156,20 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             // Phase 4.6: Intercept CALL_HANGUP and CALL_DECLINE in realtime stream.
             // Either one ends the call in ANY state (calling, ringing, connecting, active, reconnecting),
             // but only when it comes from the person this call is with.
-            if (typeof content === 'string' && (content === '__CALL_HANGUP__' || content === '__CALL_DECLINE__')) {
+            // Any shape of end signal (lib/calls/signals.ts, L15).
+            if (typeof content === 'string' && isEndSignal(content)) {
               const sigId = msg.id || `${content}-${sentAtNs}`;
               if (!processedSignalIds.current.has(sigId)) {
                 processedSignalIds.current.add(sigId);
                 const st = callStateRef.current;
                 const withPeer = String(callPeerAddrRef.current || '').toLowerCase();
                 const fromCallPeer = !withPeer || String(msgConvPeer).toLowerCase() === withPeer;
-                const age = Date.now() - sentAtNs;
-                // B34: a hang-up from before this call began is from an earlier call (it used to end
-                // the current call for up to ten minutes).
-                if (st !== 'idle' && fromCallPeer && age > -120000 && age < 10 * 60_000 && signalBelongsToCall(sentAtNs, callBeganAtRef.current, isCallerRef.current ? SIGNAL_SKEW_CROSS_DEVICE_MS : SIGNAL_SKEW_SAME_CLOCK_MS)) {
-                  const declined = content === '__CALL_DECLINE__';
+                const endSig = parseCallSignal(content);
+                const age = signalAgeMs(endSig, sentAtNs, Date.now());
+                // B34 / L03: an end signal sent before this call began belongs to an earlier call (with
+                // main's clock-aware tolerance), and any shape of it is read the same way (L15).
+                if (st !== 'idle' && fromCallPeer && age > -120000 && age < CALL_END_SIGNAL_MAX_AGE_MS && signalBelongsToCall(sentAtNs, callBeganAtRef.current, isCallerRef.current ? SIGNAL_SKEW_CROSS_DEVICE_MS : SIGNAL_SKEW_SAME_CLOCK_MS)) {
+                  const declined = endSig?.type === 'decline';
                   if (address && msgConvPeer) {
                     saveCallRecord(address, {
                       peerAddress: msgConvPeer,
@@ -8230,6 +8239,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // changes the open chat in the same tap, before React has re-rendered: without `to` the offer went
   // to the chat that was open before (another person rang) or nowhere.
   const executeSend = async (content: string, opts: { to?: string } = {}): Promise<boolean> => {
+    // L23: a call signal goes only to the person it names. Falling back to the open chat sent a
+    // decline or a hang-up of an unidentified call to whoever's chat was open.
+    const isCallSig = isCallSignalText(content);
+    if (isCallSig && !opts.to) {
+      console.warn('[Call] signal without a recipient not sent');
+      return false;
+    }
     const activePeer = opts.to || activePeerState;
     // Blocked by me: nothing is sent until I unblock (fail closed).
     if (activePeer && blockedPeersRef.current.has(activePeer.toLowerCase())) {
@@ -8237,7 +8253,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       return false;
     }
     // 1. App Store Compliance: Content Moderation & Rate Limiting
-    if (!checkRateLimit(address || 'anon', 60, 60000)) {
+    // L24: call signals have their own limits. Answer, decline and hang-up are never held back (a
+    // hang-up refused as "too many messages" left the other person in the call).
+    const callBucket = isCallSig ? callSignalBucket(content) : null;
+    if (callBucket === 'offer' || callBucket === 'reaction') {
+      const lim = callBucket === 'offer' ? CALL_OFFER_LIMIT : CALL_REACTION_LIMIT;
+      if (!checkRateLimit(`${address || 'anon'}:call-${callBucket}`, lim.max, lim.windowMs)) return false;
+    } else if (!isCallSig && !checkRateLimit(address || 'anon', 60, 60000)) {
       toast.error(tr("You are sending messages too quickly. Wait a moment."));
       return false;
     }
@@ -8328,7 +8350,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     // Chat must always be free. QDs are only for optional premium features.
     // Rate limiting is handled by the checkRateLimit() call above.
 
-    if (address) {
+    // A signal (call, typing, read, reaction) is not the draft being sent: it must not wipe the draft
+    // of the chat it goes to (a hang-up used to clear what you were writing to that person).
+    if (address && !isSignal) {
         localStorage.removeItem(`ledger_draft_${address.toLowerCase()}_${activePeer.toLowerCase()}`);
     }
 
@@ -8387,8 +8411,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       // No sound when you send (it was found intrusive); incoming messages still chime if enabled.
       triggerHaptic(ledgerSettings?.haptics_intensity ?? 0);
 
-      // If device is offline, also save to localStorage outbox as backup
-      if (isOffline) {
+      // If device is offline, also save to localStorage outbox as backup. Never a call signal (L25):
+      // sent when the network came back, an offer rang the other person for a call long over.
+      if (isOffline && !isCallSig) {
         const outboxKey = `ledger_outbox_${address.toLowerCase()}`;
         const existing = JSON.parse(localStorage.getItem(outboxKey) || '[]');
         existing.push({ peer: activePeer, content: finalContent });

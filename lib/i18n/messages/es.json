@@ -7021,5 +7021,8 @@
  "This request names {symbol} but points to another token. Do not pay it.": "Esta solicitud dice {symbol}, pero apunta a otro token. No la pagues.",
  "Waiting for payment.": "Esperando el pago.",
  "You asked": "Has pedido",
- "You pay from your private balance. The amount is set by the request.": "Pagas desde tu saldo privado. La cantidad la fija la solicitud."
+ "You pay from your private balance. The amount is set by the request.": "Pagas desde tu saldo privado. La cantidad la fija la solicitud.",
+ "Back online. Sending 1 waiting message.": "Conexión recuperada. Enviando 1 mensaje en espera.",
+ "Back online. Sending {count} waiting messages.": "Conexión recuperada. Enviando {count} mensajes en espera.",
+ "{sent} of {total} waiting messages were sent. The others stay and are tried again.": "Se enviaron {sent} de {total} mensajes en espera. Los demás se quedan y se volverán a intentar."
 }

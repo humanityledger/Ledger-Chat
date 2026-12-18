@@ -7021,5 +7021,8 @@
  "This request names {symbol} but points to another token. Do not pay it.": "此请求写的是 {symbol}，但指向的是另一种代币。请不要支付。",
  "Waiting for payment.": "等待付款。",
  "You asked": "你发起的请求",
- "You pay from your private balance. The amount is set by the request.": "你从私密余额中付款。金额由请求设定。"
+ "You pay from your private balance. The amount is set by the request.": "你从私密余额中付款。金额由请求设定。",
+ "Back online. Sending 1 waiting message.": "已恢复联网。正在发送 1 条待发消息。",
+ "Back online. Sending {count} waiting messages.": "已恢复联网。正在发送 {count} 条待发消息。",
+ "{sent} of {total} waiting messages were sent. The others stay and are tried again.": "已发送 {sent}/{total} 条待发消息。其余消息会保留并再次尝试。"
 }

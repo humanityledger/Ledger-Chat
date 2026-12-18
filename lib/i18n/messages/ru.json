@@ -7021,5 +7021,8 @@
  "This request names {symbol} but points to another token. Do not pay it.": "В этом запросе указан {symbol}, но он ссылается на другой токен. Не оплачивайте его.",
  "Waiting for payment.": "Ожидание оплаты.",
  "You asked": "Вы запросили",
- "You pay from your private balance. The amount is set by the request.": "Вы платите с приватного баланса. Сумма задана запросом."
+ "You pay from your private balance. The amount is set by the request.": "Вы платите с приватного баланса. Сумма задана запросом.",
+ "Back online. Sending 1 waiting message.": "Связь восстановлена. Отправляется 1 ожидающее сообщение.",
+ "Back online. Sending {count} waiting messages.": "Связь восстановлена. Отправляются ожидающие сообщения: {count}.",
+ "{sent} of {total} waiting messages were sent. The others stay and are tried again.": "Отправлено ожидающих сообщений: {sent} из {total}. Остальные сохранены и будут отправлены позже."
 }
