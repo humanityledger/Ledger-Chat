@@ -32,6 +32,16 @@ const BUILD = (() => { try { return new URL(self.location.href).searchParams.get
 const VERSION = `hl-${BUILD}`;
 const SHELL_CACHE = `${VERSION}-shell`;
 const STATIC_CACHE = 'hl-static-v1';
+// V03: the shared asset cache keeps the newest entries only, so it does not grow with every deploy.
+const MAX_STATIC_ENTRIES = 600;
+async function trimStaticCache() {
+  try {
+    const cache = await caches.open(STATIC_CACHE);
+    const keys = await cache.keys(); // oldest first (insertion order)
+    const extra = keys.length - MAX_STATIC_ENTRIES;
+    for (let i = 0; i < extra; i++) await cache.delete(keys[i]);
+  } catch { /* storage unavailable: nothing to trim */ }
+}
 const SHELL = ['/manifest.json', '/favicon.ico', '/icon-192.png', '/icon-512.png', '/apple-icon.png', '/boot-mark.webp'];
 // Web Share Target (9 Dec 2026): must match lib/chat/share-target.ts. Kept outside VERSION so an
 // update of this worker between a share and the chat opening does not lose it.
@@ -107,6 +117,7 @@ self.addEventListener('activate', (event) => {
     Promise.resolve(self.registration.navigationPreload && self.registration.navigationPreload.enable()).catch(() => {})
       .then(() => caches.keys())
       .then((keys) => Promise.all(keys.filter((k) => k !== SHELL_CACHE && k !== STATIC_CACHE && k !== SHARE_CACHE && k !== I18N_CACHE).map((k) => caches.delete(k))))
+      .then(() => trimStaticCache())
       .then(() => self.clients.claim()),
   );
 });

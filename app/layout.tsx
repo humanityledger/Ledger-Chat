@@ -501,17 +501,22 @@ document.addEventListener('focusout',off,true);
     try { b.focus(); } catch (e) {}
   }
 
+  // Set once this page has started a reload: later chunk errors of the same page are ignored.
+  var reloading = false;
   function clearCachesAndReload() {
+    if (reloading) return;
     var now = Date.now();
     var history = [];
     try { history = JSON.parse(sessionStorage.getItem(RELOAD_TS_KEY) || '[]'); } catch (e) { history = []; }
     var d = decide(history, now, ${MAX_AUTO_RELOADS}, ${RELOAD_WINDOW_MS}, ${MIN_RELOAD_GAP_MS});
-    if (d.action === 'wait') return;
-    if (d.action === 'stop') {
+    // 'wait' on a page that did not start a reload itself: the reload a few seconds ago did not
+    // help, so the page says so instead of staying broken without a word.
+    if (d.action === 'wait' || d.action === 'stop') {
       if (document.body) showRecoveryPanel(); else document.addEventListener('DOMContentLoaded', showRecoveryPanel, { once: true });
       return;
     }
     try { sessionStorage.setItem(RELOAD_TS_KEY, JSON.stringify(d.history)); } catch (e) {}
+    reloading = true;
     clearAndReload();
   }
 

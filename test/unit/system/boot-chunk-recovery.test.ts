@@ -47,7 +47,8 @@ describe('chunk recovery: two reloads, then a panel (V01)', () => {
   it('the layout uses it, shows the panel, and its texts are translated', () => {
     const layout = fs.readFileSync('app/layout.tsx', 'utf8');
     expect(layout).toMatch(/var decide = \$\{decideChunkRecovery\.toString\(\)\};/);
-    expect(layout).toMatch(/if \(d\.action === 'stop'\) \{/);
+    // A repeat failure right after a reload ('wait') also shows the panel.
+    expect(layout).toMatch(/if \(d\.action === 'wait' \|\| d\.action === 'stop'\) \{/);
     expect(layout).not.toMatch(/if \(now - lastReload < 10000\) \{ return; \}/);
     for (const l of ['es', 'ru', 'de', 'zh']) {
       const d = JSON.parse(fs.readFileSync(`lib/i18n/messages/${l}.json`, 'utf8'));

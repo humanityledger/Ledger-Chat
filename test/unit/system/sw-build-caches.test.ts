@@ -50,3 +50,42 @@ describe('one build, one set of cached pages (V02, V03)', () => {
     expect([...w.names].sort()).toEqual(['hl-1734567890123-shell', 'hl-i18n', 'hl-share', 'hl-static-v1']);
   });
 });
+
+describe('the shared asset cache does not grow without end (V03)', () => {
+  it('activation keeps the newest 600 entries of hl-static-v1', async () => {
+    const handlers: Record<string, (e: any) => void> = {};
+    const entries = Array.from({ length: 650 }, (_, i) => `https://ledgerchat.org/_next/static/chunks/${i}.js`);
+    const stat = {
+      async keys() { return entries.map((u) => ({ url: u })); },
+      async delete(k: { url: string }) { const i = entries.indexOf(k.url); if (i >= 0) entries.splice(i, 1); return i >= 0; },
+      async add() {}, async put() {}, async match() { return undefined; },
+    };
+    const caches = {
+      async open(n: string) { return n === 'hl-static-v1' ? stat : { async add() {}, async put() {}, async match() { return undefined; }, async keys() { return []; }, async delete() { return false; } }; },
+      async keys() { return ['hl-static-v1']; },
+      async delete() { return true; },
+      async match() { return undefined; },
+    };
+    const self: any = {
+      location: new URL('/sw.js?v=1734567890123', 'https://ledgerchat.org'),
+      addEventListener: (t: string, fn: (e: any) => void) => { handlers[t] = fn; },
+      registration: { navigationPreload: { enable: async () => {} } },
+      skipWaiting() {}, clients: { claim: async () => {} },
+    };
+    vm.runInNewContext(fs.readFileSync('public/sw.js', 'utf8'), { self, caches, Response, Headers, URL, Request, fetch, console, setTimeout });
+    const w: Promise<unknown>[] = [];
+    handlers.activate({ waitUntil: (p: Promise<unknown>) => w.push(p) });
+    await Promise.all(w);
+    expect(entries).toHaveLength(600);
+    expect(entries[0]).toMatch(/\/50\.js$/); // the oldest 50 went first
+  });
+});
+
+describe('a chunk that fails again right after a reload shows the panel (V01)', () => {
+  it('the inline script treats wait as stop on a page that did not start the reload (source guard)', () => {
+    const layout = fs.readFileSync('app/layout.tsx', 'utf8');
+    expect(layout).toMatch(/if \(reloading\) return;/);
+    expect(layout).toMatch(/if \(d\.action === 'wait' \|\| d\.action === 'stop'\) \{/);
+    expect(layout).toMatch(/reloading = true;\n\s+clearAndReload\(\);/);
+  });
+});
