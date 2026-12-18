@@ -2921,10 +2921,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           read: () => { try { return readOutbox(localStorage.getItem(outboxKey)); } catch { return []; } },
           write: (items) => { try { if (items.length) localStorage.setItem(outboxKey, JSON.stringify(items)); else localStorage.removeItem(outboxKey); } catch { /* storage blocked */ } },
         };
-        const pending = store.read().length;
-        if (!pending) return;
+        const items = store.read();
+        if (!items.length) return;
+        // Counted as the person sees them: call signals are dropped unsent, not "waiting messages".
+        const pending = items.filter((it) => !isCallSignalText(typeof it === 'string' ? it : String(it?.content || ''))).length;
         const run = async () => {
-          toast.info(pending === 1 ? tr("Back online. Sending 1 waiting message.") : tr("Back online. Sending {count} waiting messages.", { count: pending }));
+          if (pending > 0) toast.info(pending === 1 ? tr("Back online. Sending 1 waiting message.") : tr("Back online. Sending {count} waiting messages.", { count: pending }));
           try {
             const r = await flushOutbox(store, {
               send: (peer, text) => sendMessage(client, peer, text, address),
