@@ -7012,5 +7012,10 @@
  "This request is for the test network. Nothing was filled in.": "此请求属于测试网络。未填写任何内容。",
  "This request is for another network. Nothing was filled in.": "此请求属于其他网络。未填写任何内容。",
  "This request asks for a token you cannot pay with here. Nothing was filled in.": "此请求要求使用你在这里无法支付的代币。未填写任何内容。",
- "No messages on this device yet": "此设备上还没有消息"
+ "No messages on this device yet": "此设备上还没有消息",
+ "Create my account": "创建我的账户",
+ "Optional. It adds the gold tick and lets you send private payments. Already verified? Sign in here.": "可选。它会添加金色认证标记，并让你可以发送私密付款。已经验证过？在这里登录。",
+ "Other ways in": "其他登录方式",
+ "Use your phone": "使用你的手机",
+ "Already signed in on your phone? Scan a code with it to open the same account here": "已在手机上登录？用它扫描代码，即可在这里打开同一账户"
 }

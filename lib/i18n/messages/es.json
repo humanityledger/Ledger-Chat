@@ -7012,5 +7012,10 @@
  "This request is for the test network. Nothing was filled in.": "Esta solicitud es de la red de pruebas. No se ha rellenado nada.",
  "This request is for another network. Nothing was filled in.": "Esta solicitud es de otra red. No se ha rellenado nada.",
  "This request asks for a token you cannot pay with here. Nothing was filled in.": "Esta solicitud pide un token con el que no puedes pagar aquí. No se ha rellenado nada.",
- "No messages on this device yet": "Aún no hay mensajes en este dispositivo"
+ "No messages on this device yet": "Aún no hay mensajes en este dispositivo",
+ "Create my account": "Crear mi cuenta",
+ "Optional. It adds the gold tick and lets you send private payments. Already verified? Sign in here.": "Opcional. Añade el check dorado y te permite enviar pagos privados. ¿Ya estás verificado? Entra aquí.",
+ "Other ways in": "Otras formas de entrar",
+ "Use your phone": "Usa tu móvil",
+ "Already signed in on your phone? Scan a code with it to open the same account here": "¿Ya has entrado en tu móvil? Escanea un código con él para abrir aquí la misma cuenta"
 }

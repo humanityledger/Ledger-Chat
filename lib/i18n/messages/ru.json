@@ -7012,5 +7012,10 @@
  "This request is for the test network. Nothing was filled in.": "Этот запрос для тестовой сети. Ничего не заполнено.",
  "This request is for another network. Nothing was filled in.": "Этот запрос для другой сети. Ничего не заполнено.",
  "This request asks for a token you cannot pay with here. Nothing was filled in.": "Этот запрос требует токен, которым здесь нельзя оплатить. Ничего не заполнено.",
- "No messages on this device yet": "На этом устройстве пока нет сообщений"
+ "No messages on this device yet": "На этом устройстве пока нет сообщений",
+ "Create my account": "Создать аккаунт",
+ "Optional. It adds the gold tick and lets you send private payments. Already verified? Sign in here.": "Необязательно. Добавляет золотую галочку и позволяет отправлять приватные платежи. Уже прошли проверку? Войдите здесь.",
+ "Other ways in": "Другие способы входа",
+ "Use your phone": "Через телефон",
+ "Already signed in on your phone? Scan a code with it to open the same account here": "Уже вошли на телефоне? Отсканируйте им код, чтобы открыть здесь тот же аккаунт"
 }

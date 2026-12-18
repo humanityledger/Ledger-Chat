@@ -12,6 +12,10 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 18-Dic-ConnectIzquierda (Claude, a petición de Stefan) | claude/connect-izquierda
+  - /connect, tarjeta de entrada (columna izquierda) con chat sin documento: nuevo `ChatFirst` en ConnectView.tsx en tres bloques (passkey; ZKPassport opcional y compacto; otras formas de entrar, wallets antiguas plegadas). Sin kicker «Verified humans · ZKPassport», sin separadores «o», un solo h1 (la intro larga del panel embebido se oculta aquí; sigue en /verify).
+  - Con el interruptor apagado, `Choose` no cambia salvo el kicker eliminado. Traducciones es/de/ru/zh de los 5 textos nuevos. connect-design.test.ts actualizado.
+  - Evidencia: esbuild compila; todas las claves t() de ChatFirst existen en los 4 idiomas. No verificado: render en navegador (la nube está en EE. UU. y /connect devuelve «Unavailable in US»), vitest local, dispositivos.
 - [~] SESSION 18-Dic-ChatSinDocumento-2 (Claude, a petición de Stefan) | claude/chat-sin-documento-2
   - En producción desde el 18-dic: NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT=on + NEXT_PUBLIC_HUMAN_GATE=1 (Railway, despliegue 1d2709b2 SUCCESS; landing viva con los textos nuevos).
   - Decisión de Stefan (18-dic): ZKPassport obligatorio para enviar cUSDC desde hoy, no desde el 1-ene: /api/beta/cusdc/status usa personhoodRequired (no personhoodEnforced); salidas sin cambio. Test en chat-without-document.test.ts.
