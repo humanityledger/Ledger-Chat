@@ -266,7 +266,8 @@ describe('call screen and chat', () => {
   it('accepts a shared screen only from the person in the call, and stops it with the call', () => {
     expect(chat).toMatch(/connection\.metadata\?\.kind === 'screen'[\s\S]{0,200}const fromCall = !!current && \(connection\.peer === current\.peer \|\| connection\.peer === callRemoteIdRef\.current\);\s*if \(\(callStateRef\.current === 'active' \|\| callStateRef\.current === 'connecting'\) && fromCall\)/);
     expect(chat).toMatch(/livePeer\.call\(activeConnectionRef\.current\?\.peer \|\| main\.peer, stream, \{ metadata: \{ kind: 'screen' \}/);
-    expect(chat).toMatch(/const performEndCall = useCallback\(\(\) => \{\s*stopRingtone\(\);\s*stopScreenShareRef\.current\(\);/);
+    // 18 Dec 2026: the incoming-call alert, the call's start time and the ICE listeners go first (B17, B21, B34).
+    expect(chat).toMatch(/const performEndCall = useCallback\(\(\) => \{\s*stopRingtone\(\);[\s\S]{0,250}?stopScreenShareRef\.current\(\);/);
     // Voice calls too: the share row of the in-call "More" sheet does not depend on the call type.
     expect(chat).toMatch(/\.\.\.\(canShareScreen && !isMobile \? \[\{ key: 'share'/);
   });

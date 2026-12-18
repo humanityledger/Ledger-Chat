@@ -10,6 +10,7 @@ import { UserAvatar } from '@/components/chat/UserAvatar';
 import { setPeerProfile } from '@/lib/chat/peerProfiles';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { LdCard, LdNote, LdRow, LdSection, LdStatus } from '@/components/ledger-ds';
+import { profileNameOrNull } from '@/lib/chat/chat-list';
 
 interface LedgerChatUserSearchProps {
   myAddress: string;
@@ -112,7 +113,7 @@ export function LedgerChatUserSearch({ myAddress, onClose, onAddContact, onScan,
         return;
       }
 
-      const chosenName = user.nickname || user.name || (user.address.slice(0, 6) + '…' + user.address.slice(-4));
+      const chosenName = profileNameOrNull(user.nickname) ?? profileNameOrNull(user.name) ?? (user.address.slice(0, 6) + '…' + user.address.slice(-4)); // A18
       saveLocalContact(myAddress, { peerAddress: addr, name: chosenName, avatar: user.avatarUrl || user.avatar || '' });
       setPeerProfile(addr, { avatarUrl: user.avatarUrl || user.avatar || '', displayName: chosenName });
       try {
@@ -144,7 +145,7 @@ export function LedgerChatUserSearch({ myAddress, onClose, onAddContact, onScan,
   // is invented; tier badges and country (always empty from the search route) are gone.
   const shortAddr = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
   const openChat = (user: SearchUser) => {
-    const chosenName = user.nickname || user.name || shortAddr(user.address);
+    const chosenName = profileNameOrNull(user.nickname) ?? profileNameOrNull(user.name) ?? shortAddr(user.address); // A18
     saveLocalContact(myAddress, { peerAddress: user.address.toLowerCase(), name: chosenName, avatar: user.avatarUrl || user.avatar || '' });
     setPeerProfile(user.address.toLowerCase(), { avatarUrl: user.avatarUrl || user.avatar || '', displayName: chosenName });
     try {

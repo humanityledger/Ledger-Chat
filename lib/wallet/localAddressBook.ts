@@ -13,12 +13,27 @@ export interface LocalContact {
 
 const getStorageKey = (walletAddress: string) => `ledger_contacts_${walletAddress.toLowerCase()}`;
 
+// A20 (18 Dec 2026): the chat list asks for a name per row on every render, and each call parsed the
+// whole contact list. The parse is kept until the stored text changes (any writer, any tab).
+let parsed: { key: string; raw: string; list: LocalContact[]; byPeer: Map<string, LocalContact> } | null = null;
+
+function readContacts(walletAddress: string): { list: LocalContact[]; byPeer: Map<string, LocalContact> } {
+  const key = getStorageKey(walletAddress);
+  const raw = localStorage.getItem(key) || '';
+  if (parsed && parsed.key === key && parsed.raw === raw) return parsed;
+  let list: LocalContact[] = [];
+  try { list = raw ? (JSON.parse(raw) as LocalContact[]) : []; } catch (e) { console.error("Failed to parse local contacts", e); list = []; }
+  const byPeer = new Map<string, LocalContact>();
+  for (const c of Array.isArray(list) ? list : []) if (c?.peerAddress) byPeer.set(String(c.peerAddress).toLowerCase(), c);
+  parsed = { key, raw, list: Array.isArray(list) ? list : [], byPeer };
+  return parsed;
+}
+
 export const getLocalContacts = (walletAddress: string): LocalContact[] => {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = localStorage.getItem(getStorageKey(walletAddress));
-    if (!raw) return [];
-    return JSON.parse(raw) as LocalContact[];
+    // A copy: callers change the array they get (saveLocalContact pushes into it).
+    return [...readContacts(walletAddress).list];
   } catch (e) {
     console.error("Failed to parse local contacts", e);
     return [];
@@ -55,10 +70,13 @@ export const saveLocalContact = (walletAddress: string, contact: Omit<LocalConta
 };
 
 export const resolveContactName = (walletAddress: string, peerAddress: string): string | null => {
-  if (!peerAddress) return null;
-  const contacts = getLocalContacts(walletAddress);
-  const found = contacts.find(c => c.peerAddress.toLowerCase() === peerAddress.toLowerCase());
-  return found ? found.name : null;
+  if (!peerAddress || typeof window === 'undefined') return null;
+  try {
+    const found = readContacts(walletAddress).byPeer.get(peerAddress.toLowerCase());
+    return found ? found.name : null;
+  } catch {
+    return null;
+  }
 };
 
 export const deleteLocalContact = (walletAddress: string, peerAddress: string): void => {

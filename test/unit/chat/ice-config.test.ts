@@ -77,7 +77,8 @@ describe('ICE servers: few, ordered, nearest', () => {
     expect(route).toMatch(/'cache-control': 'private, no-store'/);
     const chat = readFileSync(join(process.cwd(), 'components/terminal/LedgerChatV2.tsx'), 'utf8');
     // 'all' lets ICE prefer host/srflx over relay; 'relay' only when the user hides their IP.
-    expect(chat).toMatch(/iceTransportPolicy: \(\(ledgerSettings as any\)\?\.webrtc_ip_masking \? 'relay' : 'all'\)/);
+    // The value used is remembered, so a later change re-creates PeerJS (18 Dec 2026, B23).
+    expect(chat).toMatch(/iceTransportPolicy: \(\(ipMaskAppliedRef\.current = !!\(ledgerSettings as any\)\?\.webrtc_ip_masking\) \? 'relay' : 'all'\)/);
   });
 });
 

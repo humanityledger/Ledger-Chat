@@ -15,7 +15,10 @@
  */
 
 export type CallKind = 'audio' | 'video';
-export type CallStatus = 'ringing' | 'ongoing' | 'answered' | 'missed' | 'declined';
+export type CallStatus = 'ringing' | 'ongoing' | 'answered' | 'missed' | 'declined' | 'cancelled';
+
+/** A caller who hangs up before this, unanswered, cancelled the call; the caller's own no-answer timer fires at 45 s. */
+export const CANCEL_BEFORE_MS = 40_000;
 
 export interface CallSignal {
   id: string;
@@ -113,6 +116,10 @@ export function deriveCallLog(signals: CallSignal[], now = Date.now()): CallEntr
       if (open.answeredAtMs != null) {
         open.status = 'answered';
         open.durationSec = Math.max(0, Math.round((s.sentAtMs - open.answeredAtMs) / 1000));
+      } else if (open.callerIsMe && s.fromMe && s.sentAtMs - open.startedAtMs < CANCEL_BEFORE_MS) {
+        // B15 (18 Dec 2026): you hung up before they could answer. It used to read "no answer". On
+        // their side it stays a missed call.
+        open.status = 'cancelled';
       } else {
         open.status = 'missed';
       }
@@ -182,6 +189,7 @@ export function callEntryLabel(e: CallEntry): string {
     case 'ongoing': return 'Call in progress';
     case 'declined': return e.callerIsMe ? `${capital(what)} declined` : `Declined ${what}`;
     case 'missed': return e.callerIsMe ? `${capital(what)}, no answer` : `Missed ${what}`;
+    case 'cancelled': return e.callerIsMe ? `Cancelled ${what}` : `Missed ${what}`;
     case 'answered': return `${e.callerIsMe ? 'Outgoing' : 'Incoming'} ${what}`;
   }
 }
@@ -195,6 +203,7 @@ export const CALL_ENTRY_LABELS = [
   'Video call declined', 'Voice call declined', 'Declined video call', 'Declined voice call',
   'Video call, no answer', 'Voice call, no answer', 'Missed video call', 'Missed voice call',
   'Outgoing video call', 'Outgoing voice call', 'Incoming video call', 'Incoming voice call',
+  'Cancelled video call', 'Cancelled voice call',
 ] as const;
 
 /** The newest call of a conversation, or null (17 Dec 2026: the chat list line for a call). */

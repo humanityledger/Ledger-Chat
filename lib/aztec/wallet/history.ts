@@ -88,7 +88,10 @@ export function saveLocalActivity(aztecAddress: string, items: Activity[]) {
 export function upsertActivity(aztecAddress: string, item: Activity): Activity[] {
   const items = loadLocalActivity(aztecAddress);
   const i = items.findIndex((x) => x.id === item.id);
-  if (i >= 0) items[i] = { ...items[i], ...item };
+  // The date of an entry is when it was made (18 Dec 2026, C11): every update passed Date.now() as
+  // createdAt, so a payment moved to the time it settled, could change day, and the dropped-tx grace
+  // period was counted from the last update.
+  if (i >= 0) items[i] = { ...items[i], ...item, createdAt: items[i].createdAt || item.createdAt };
   else items.unshift(item);
   saveLocalActivity(aztecAddress, items);
   return items;
@@ -110,6 +113,8 @@ export function mergeActivity(local: Activity[], fromEvents: Activity[]): Activi
       existing.blockNumber = existing.blockNumber ?? e.blockNumber;
       continue;
     }
+    // The same event can come twice (overlapping block ranges): one line per transaction and kind (C12).
+    if (e.txHash) byTx.set(k, e);
     out.push(e);
   }
   return out.sort((a, b) => (b.blockNumber ?? Number.MAX_SAFE_INTEGER) - (a.blockNumber ?? Number.MAX_SAFE_INTEGER) || b.createdAt - a.createdAt);

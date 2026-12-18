@@ -129,6 +129,45 @@ describe('a person’s devices in every conversation', () => {
     expect(await bootstrapNewDevice(client, peers, kv)).toBe(0); // once per installation
   });
 
+  it('18 Dec 2026: a new device syncs before looking, so it never creates a second DM with someone', async () => {
+    const peers = ['0x' + '1'.repeat(40), '0x' + '2'.repeat(40)];
+    let synced = false;
+    const created: string[] = [];
+    const order: string[] = [];
+    const client = {
+      installationId: 'cc',
+      findInboxIdByIdentifier: async ({ identifier }: { identifier: string }) => `inbox-${identifier.slice(-1)}`,
+      conversations: {
+        // An empty local database until the sync brings the existing DMs (with a duplicate of inbox-1).
+        syncAll: vi.fn(async () => { order.push('sync'); synced = true; }),
+        listDms: vi.fn(async () => { order.push('list'); return synced ? [{ peerInboxId: async () => 'INBOX-1' }, { peerInboxId: async () => 'inbox-1' }, { peerInboxId: () => 'inbox-2' }] : []; }),
+        getDmByInboxId: async () => null,
+        newDm: async (id: string) => { created.push(id); return { send: async () => {} }; },
+      },
+    };
+    expect(await bootstrapNewDevice(client, peers, mem())).toBe(0);
+    expect(created).toEqual([]);
+    expect(order[0]).toBe('sync');
+  });
+
+  it('a new device whose sync fails creates nothing and tries again later', async () => {
+    const created: string[] = [];
+    const client = {
+      installationId: 'dd',
+      findInboxIdByIdentifier: async () => 'inbox-9',
+      conversations: {
+        syncAll: async () => { throw new Error('offline'); },
+        sync: async () => { throw new Error('offline'); },
+        getDmByInboxId: async () => null,
+        newDm: async (id: string) => { created.push(id); return { send: async () => {} }; },
+      },
+    };
+    const kv = mem();
+    expect(await bootstrapNewDevice(client, ['0x' + '9'.repeat(40)], kv)).toBe(0);
+    expect(created).toEqual([]);
+    expect(kv.getItem('hl.own-inst.boot.v1.dd')).not.toBe('done');
+  });
+
   it('pool keeps going after a failure', async () => {
     const seen: number[] = [];
     await pool([1, 2, 3, 4], 2, async (n) => { if (n === 2) throw new Error('x'); seen.push(n); });

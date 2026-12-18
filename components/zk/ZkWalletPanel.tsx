@@ -200,19 +200,28 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
     }
   };
 
-  // Refresh every 30 seconds while open, to pick up incoming payments.
+  // Refresh about every 30 seconds while open and visible, to pick up incoming payments (18 Dec 2026,
+  // C15/C16): the next read is scheduled when the last one ends, so reads never pile up (one can take
+  // longer than 30 s), nothing runs in a hidden tab, and "Synced at" appears only after a read worked.
   useEffect(() => {
     if (!ready || !wallet) return;
-    // Alpha: the Fee Juice balance is shown with the balances, so read it on open and with every refresh.
-    if (ALPHA) wallet.refreshFeeJuice().catch(() => {});
-    setSyncedAt(Date.now());
-    const t = setInterval(() => {
-      if (!wallet.state.busy) {
-        wallet.refresh().then(() => setSyncedAt(Date.now()), () => {});
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const visible = () => typeof document === 'undefined' || document.visibilityState === 'visible';
+    const tick = async () => {
+      timer = null;
+      if (stopped) return;
+      if (visible() && !wallet.state.busy) {
+        // Alpha: the Fee Juice balance is shown with the balances, so it is read with every refresh.
         if (ALPHA) wallet.refreshFeeJuice().catch(() => {});
+        await wallet.refresh().then(() => { if (!stopped) setSyncedAt(Date.now()); }, () => {});
       }
-    }, 30_000);
-    return () => clearInterval(t);
+      if (!stopped) timer = setTimeout(tick, 30_000);
+    };
+    void tick();
+    const onVis = () => { if (visible() && timer) { clearTimeout(timer); void tick(); } };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { stopped = true; if (timer) clearTimeout(timer); document.removeEventListener('visibilitychange', onVis); };
   }, [ready, wallet]);
 
   const inFlight = useMemo(() => state.activity.filter(isInFlight).length, [state.activity]);

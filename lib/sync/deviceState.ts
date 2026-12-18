@@ -16,6 +16,7 @@
  */
 
 import { decodeDraft, encodeDraft } from '@/lib/chat/draft-sync';
+import { MAX_CALL_RECORDS } from '@/lib/wallet/callHistory';
 import {
   applyOps, isValidOp, maxTime, nextTime, stateToOps,
   type SyncOp, type SyncState, type SyncValue,
@@ -364,7 +365,7 @@ export class DeviceStateStore {
           this.writeRecordArray('savedmsg', `ledger_saved_msgs_${this.account}`);
           break;
         case 'callrec':
-          this.writeRecordArray('callrec', `ledger_calls_${this.account}`, (a, b) => Number(b?.timestamp || 0) - Number(a?.timestamp || 0), 100);
+          this.writeRecordArray('callrec', `ledger_calls_${this.account}`, (a, b) => Number(b?.timestamp || 0) - Number(a?.timestamp || 0), MAX_CALL_RECORDS);
           break;
         case 'meeting':
           this.writeRecordArray('meeting', `ledger_meetings_${this.account}`);

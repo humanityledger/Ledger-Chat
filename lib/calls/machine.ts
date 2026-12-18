@@ -55,9 +55,12 @@ const ENDS: Partial<Record<CallEvent, EndReason>> = {
 /** Which events each state accepts, and where they lead. */
 export const TRANSITIONS: Record<CallState, Partial<Record<CallEvent, CallState>>> = {
   idle: { dial: 'calling', incoming: 'ringing' },
-  calling: { answered: 'connecting', connected: 'active', declined: 'idle', 'no-answer': 'idle', hangup: 'idle', failed: 'idle' },
+  // B12 (18 Dec 2026): the other person hangs up before answering, or answers on a device that then
+  // drops; a call being connected is declined by a late decline. These happen; without them the
+  // machine had no way out but a timer.
+  calling: { answered: 'connecting', connected: 'active', declined: 'idle', 'no-answer': 'idle', hangup: 'idle', 'remote-hangup': 'idle', missed: 'idle', failed: 'idle' },
   ringing: { accept: 'connecting', connected: 'active', decline: 'idle', missed: 'idle', 'remote-hangup': 'idle', failed: 'idle' },
-  connecting: { connected: 'active', hangup: 'idle', 'remote-hangup': 'idle', failed: 'idle' },
+  connecting: { connected: 'active', hangup: 'idle', 'remote-hangup': 'idle', declined: 'idle', failed: 'idle' },
   active: { hangup: 'idle', 'remote-hangup': 'idle', failed: 'idle', 'network-change': 'active', resumed: 'active', 'resume-failed': 'active' },
 };
 

@@ -31,3 +31,24 @@ export function orderChats<T extends Orderable>(list: readonly T[], pinned?: Rea
 export function newerLastAt(current: unknown, incoming: unknown): unknown {
   return toMs(incoming) >= toMs(current) ? incoming : current;
 }
+
+/**
+ * One line per person. Several XMTP DM groups can exist with the same person (each device or call
+ * that opened its own DM before they were stitched); a newly set-up device listed one line for each
+ * of them (18 Dec 2026: "Stefan C." six times, each "Outgoing video call"). Lines are keyed by the
+ * lowercased address; the newest line keeps its text and time, the unread count is the highest, and
+ * the list keeps the position where that person first appeared.
+ */
+export function uniqueChats<T extends Orderable & { unreadCount?: number }>(list: readonly T[]): T[] {
+  const byPeer = new Map<string, T>();
+  for (const c of list) {
+    const key = String(c?.peerAddress || '').toLowerCase();
+    if (!key) continue;
+    const seen = byPeer.get(key);
+    if (!seen) { byPeer.set(key, c); continue; }
+    const [older, newer] = toMs(c.lastAt) > toMs(seen.lastAt) ? [seen, c] : [c, seen];
+    const unread = Math.max(seen.unreadCount || 0, c.unreadCount || 0);
+    byPeer.set(key, { ...older, ...newer, peerAddress: seen.peerAddress, ...(unread ? { unreadCount: unread } : {}) });
+  }
+  return Array.from(byPeer.values());
+}

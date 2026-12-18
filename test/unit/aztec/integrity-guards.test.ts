@@ -24,7 +24,8 @@ describe('same network as when the wallet opened', () => {
     const runLocked = src.slice(src.indexOf('private async runLocked('), src.indexOf('private async runLocked(') + 900);
     expect(runLocked).toContain('await this.assertSameNetwork();');
     expect(runLocked.indexOf('assertSameNetwork')).toBeLessThan(runLocked.indexOf('upsertActivity'));
-    const portal = src.slice(src.indexOf('private async runPortal('), src.indexOf('private async runPortal(') + 700);
+    // runPortal takes the token lock (18 Dec 2026, C04) and runs runPortalLocked: the checks are there.
+    const portal = src.slice(src.indexOf('private async runPortalLocked('), src.indexOf('private async runPortalLocked(') + 900);
     expect(portal).toContain('await this.assertSameNetwork();');
     // a node that does not answer is a stop, not a pass
     expect(src).toMatch(/getNodeInfo\(\)\.catch\(\(\) => null\)[\s\S]{0,120}networkChangeProblem\(this\.networkTag/);

@@ -22,10 +22,10 @@ import { BrandedQr } from '@/components/chat/profile/BrandedQr';
 import { toast } from 'sonner';
 import { ArrowDown, ArrowRight, ClipboardPaste, Lock, ScanLine, Share2, LockOpen, UserPlus } from 'lucide-react';
 import { useAztecWallet } from '@/lib/aztec/wallet/useAztecWallet';
-import { decodePaymentRequest, encodePaymentRequest, humanError, isAztecAddress } from '@/lib/aztec/wallet/client';
+import { decodePaymentRequest, encodePaymentRequest, humanError, isAztecAddress, paymentRequestIssue } from '@/lib/aztec/wallet/client';
 import { AZTEC_WALLET_CONFIG, explorerTxUrl, networkLabel, type TokenKey } from '@/lib/aztec/wallet/config';
 import { formatUnits, parseUnits } from '@/lib/aztec/wallet/amounts';
-import { amountProblem, effectiveToken, recipientProblem } from './walletLogic';
+import { amountProblem, cleanAmount, effectiveToken, recipientProblem } from './walletLogic';
 import { useT } from '@/lib/i18n/client';
 import { isPrivateFeeUnavailable } from '@/lib/aztec/private-fees';
 import { PublicFeeConsent } from './PublicFeeConsent';
@@ -141,11 +141,15 @@ export function SendFlow({
   });
 
   const applyRequest = (text: string): boolean => {
+    // C21/C22: a request for another network, or in a token not listed here, fills in nothing and
+    // says why (it used to keep the sheet's own token and fill the amount: the wrong token paid).
+    const issue = paymentRequestIssue(text, tokens.map((t) => t.key));
+    if (issue) { toast.error(tr(issue)); setScanning(false); return true; }
     const req = decodePaymentRequest(text);
     if (!req) return false;
     setTo(req.address);
-    if (req.token && AZTEC_WALLET_CONFIG.tokens.some((t) => t.key === req.token)) setToken(req.token);
-    if (req.amount) setAmount(req.amount);
+    if (req.token) setToken(req.token);
+    if (req.amount) setAmount(cleanAmount(req.amount, decimals));
     setScanning(false);
     return true;
   };
@@ -161,9 +165,13 @@ export function SendFlow({
 
   // A-9: the build offers fee privacy but this payment could not use it; nothing was sent. Ask before paying publicly.
   const [feeAsk, setFeeAsk] = useState(false);
+  const sendingRef = useRef(false);
   const submit = async (publicFeePayerConfirmed: boolean = false) => {
     if (publicFeePayerConfirmed !== true) publicFeePayerConfirmed = false; // never an event object
-    if (!wallet || !canReview) return;
+    // C17: a second tap while the first payment is proving does nothing. It used to fail with "Another
+    // private transaction…" and that error replaced the progress of the payment that went through.
+    if (!wallet || !canReview || busy || sendingRef.current) return;
+    sendingRef.current = true;
     setBusy(true);
     setFeeAsk(false);
     setRun({ startedAt: Date.now(), amount, symbol, to });
@@ -182,6 +190,7 @@ export function SendFlow({
         setRun((r) => (r ? { ...r, error: humanError(err) } : r));
       }
     } finally {
+      sendingRef.current = false;
       setBusy(false);
     }
   };
@@ -434,7 +443,7 @@ export function ReceiveView({ aztecAddress, owner }: { aztecAddress: string; own
         <input
           inputMode="decimal"
           value={amount}
-          onChange={(e) => setAmount(e.target.value.replace(/,/g, '.').replace(/[^\d.]/g, ''))}
+          onChange={(e) => setAmount(cleanAmount(e.target.value, decimals))}
           placeholder={tr("Any amount")}
           className="mt-1.5 w-full min-h-[52px] rounded-2xl border-2 border-[#e4e7ec] px-4 text-[17px] tabular-nums outline-none focus:border-[#15171c] placeholder:text-[#8a909c]"
           style={{ color: INK }}
@@ -511,9 +520,11 @@ export function ShieldFlow({ mode, onDone }: { mode: 'shield' | 'unshield'; onDo
   const [feeAsk, setFeeAsk] = useState(false);
   // The card answers for the transaction that stopped: any change to it takes the card away.
   useEffect(() => { setFeeAsk(false); }, [amount, token, mode]);
+  const movingRef = useRef(false);
   const run = async (publicFeePayerConfirmed: boolean) => {
     if (publicFeePayerConfirmed !== true) publicFeePayerConfirmed = false; // never an event object
-    if (!wallet || amountErr || !amount) return;
+    if (!wallet || amountErr || !amount || busy || movingRef.current) return; // C17: one at a time
+    movingRef.current = true;
     setBusy(true);
     setError(null);
     setFeeAsk(false);
@@ -533,6 +544,7 @@ export function ShieldFlow({ mode, onDone }: { mode: 'shield' | 'unshield'; onDo
         toast.error(tr(m), { id });
       }
     } finally {
+      movingRef.current = false;
       setBusy(false);
     }
   };

@@ -111,7 +111,7 @@ describe('call settings (165)', () => {
     expect(calls).toContain("onToggle={v => updateSetting('webrtc_ip_masking', v)}");
     // The footer still says the truth about the TURN relay.
     expect(calls).toContain('IP masking uses a TURN relay when one is configured on the server.');
-    expect(chat).toMatch(/iceTransportPolicy: \(\(ledgerSettings as any\)\?\.webrtc_ip_masking \? 'relay' : 'all'\)/);
+    expect(chat).toMatch(/iceTransportPolicy: \(\(ipMaskAppliedRef\.current = !!\(ledgerSettings as any\)\?\.webrtc_ip_masking\) \? 'relay' : 'all'\)/);
   });
 
   it('says where the in-call choices are, and each one exists in the call\'s settings', () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'fs';
 import path from 'path';
-import { compareChats, newerLastAt, orderChats } from '@/lib/chat/chat-order';
+import { compareChats, newerLastAt, orderChats, uniqueChats } from '@/lib/chat/chat-order';
 
 const ui = readFileSync(path.resolve(__dirname, '../../../components/terminal/LedgerChatV2.tsx'), 'utf8');
 const A = '0x' + 'a'.repeat(40), B = '0x' + 'b'.repeat(40), C = '0x' + 'c'.repeat(40), D = '0x' + 'd'.repeat(40);
@@ -32,5 +32,27 @@ describe('chat list order', () => {
   it('the list sorts at render, and server contacts without a message are not stamped "now"', () => {
     expect(ui).toMatch(/\.sort\(\(a, b\) => compareChats\(a, b, pinnedPeers\)\)/);
     expect(ui).not.toMatch(/merged\.push\(\{ peerAddress: peer, lastMessage: '', lastAt: new Date\(\) \}\)/);
+  });
+});
+
+describe('one chat line per person (18 Dec 2026: duplicate DM groups listed six times)', () => {
+  it('merges lines for the same address, whatever its case, keeping the newest text and the first position', () => {
+    const list = [
+      { peerAddress: A, lastMessage: 'old', lastAt: new Date('2026-12-17T10:00:00Z'), unreadCount: 2 },
+      { peerAddress: B, lastMessage: 'b', lastAt: new Date('2026-12-17T09:00:00Z') },
+      { peerAddress: A.toUpperCase().replace('0X', '0x'), lastMessage: 'new', lastAt: new Date('2026-12-17T11:00:00Z'), unreadCount: 0 },
+      { peerAddress: A, lastMessage: 'older', lastAt: new Date('2026-12-17T08:00:00Z') },
+    ];
+    const out = uniqueChats(list);
+    expect(out.map((c) => c.peerAddress)).toEqual([A, B]);
+    expect(out[0].lastMessage).toBe('new');
+    expect(out[0].unreadCount).toBe(2);
+  });
+  it('the chat list, its storage, its load and the sync merge all pass through it', () => {
+    expect(ui).toMatch(/const list = uniqueChats\(conversations\)/);
+    expect(ui).toMatch(/const stored = uniqueChats\(arr\)/);
+    expect(ui).toMatch(/merged = uniqueChats\(parsed\.conversations/);
+    expect(ui).toMatch(/for \(const r of uniqueChats\(toRevive/);
+    expect(ui).toMatch(/const updated = uniqueChats\(\[\.\.\.additions, \.\.\.updatedExisting\]\)/);
   });
 });

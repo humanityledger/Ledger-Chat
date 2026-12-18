@@ -18,7 +18,8 @@ describe('private wallet opening', () => {
 
   it('retries a missing token on Sync, and refuses to send with one that is not loaded', () => {
     expect(src).toMatch(/this\.tokens\.size < AZTEC_WALLET_CONFIG\.tokens\.length \? await this\.ensureTokens\(\) : \[\]/);
-    expect(src).toMatch(/const c = this\.tokens\.get\(t\.key\);\s*if \(!c\) continue;/);
+    // A token not loaded keeps its last known balance and is named in the error (18 Dec 2026, C28).
+    expect(src).toMatch(/const c = this\.tokens\.get\(t\.key\);\s*const keep = [^\n]*\n\s*if \(!c\) return keep\(\);/);
     expect(src).toMatch(/if \(!contract\) throw new Error\(`\$\{tokenConfig\(key\)\.symbol\} is not available in your wallet right now\./);
   });
 
