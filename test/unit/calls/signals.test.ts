@@ -134,7 +134,8 @@ describe('the chat wiring', () => {
   it('the history effect reads every new signal and checks which call it belongs to (L02, L03)', () => {
     expect(chat).toMatch(/for \(let i = Math\.max\(0, messages\.length - SIGNAL_SCAN_WINDOW\); i < messages\.length; i\+\+\)/);
     expect(chat).not.toMatch(/const lastMsg = messages\[messages\.length - 1\];\n\s+if \(!lastMsg\?\.content/);
-    expect(chat).toMatch(/const ofThisCall = belongsToCurrentCall\(sentAtMs, \{ startedAtMs: callSessionAtRef\.current \}, sig\)/);
+    // After rebasing on main (B34): one rule with the live stream, main's signalBelongsToCall.
+    expect(chat).toMatch(/const ofThisCall = signalBelongsToCall\(sentAtMs, callBeganAtRef\.current, isCallerRef\.current \? SIGNAL_SKEW_CROSS_DEVICE_MS : SIGNAL_SKEW_SAME_CLOCK_MS\)/);
   });
   it('the stream ends a call only with an end signal of this call (L03, L15)', () => {
     expect(chat).toMatch(/if \(typeof content === 'string' && isEndSignal\(content\)\) \{/);
@@ -142,7 +143,10 @@ describe('the chat wiring', () => {
   });
   it('an offer is parsed and its PeerJS id taken only once it rings (L27, B05)', () => {
     expect(chat).toMatch(/const offer = parseCallSignal\(content\);\n\s+if \(!offer \|\| offer\.type !== 'offer' \|\| !offer\.peerId\) return;/);
-    expect(chat).not.toMatch(/if \(callerPeerId\) remotePeerIdRef\.current = callerPeerId;/);
+    // B05 (main's version): the id is written only in the branches where this offer rings, never
+    // before the freshness and duplicate checks.
+    const ring = chat.slice(chat.indexOf('const ringForOffer = ('), chat.indexOf('const ringForOffer = (') + 9000);
+    expect(ring.indexOf('remotePeerIdRef.current = callerPeerId')).toBeGreaterThan(ring.indexOf('processedCallOfferIds.current.add(offerId)'));
   });
   it('a signal does not wipe the draft of the chat it goes to', () => {
     expect(chat).toMatch(/if \(address && !isSignal\) \{\n\s+localStorage\.removeItem\(`ledger_draft_/);

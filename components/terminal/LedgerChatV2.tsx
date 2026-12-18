@@ -444,7 +444,7 @@ import { CallDock, CallMoreSheet, ScreenShareBar, SelfView, SelfViewOff, SignalO
 import { CALL_REACTION_GAP_MS, callReactionSignal, parseCallReaction } from '@/lib/calls/reactions';
 import { flushOutbox, readOutbox, type OutboxStore } from '@/lib/chat/outbox';
 import { destroyPeerOnPurpose, destroyedOnPurpose, peerInitRetryDelay, peerNeedsRebuild, reinitOnError, wantedIcePolicy, type IcePolicy } from '@/lib/calls/peer-lifecycle';
-import { CALL_END_SIGNAL_MAX_AGE_MS, SIGNAL_SCAN_WINDOW, belongsToCurrentCall, callSignalBucket, CALL_OFFER_LIMIT, CALL_REACTION_LIMIT, isCallSignalText, isEndSignal, parseCallSignal, signalAgeMs } from '@/lib/calls/signals';
+import { CALL_END_SIGNAL_MAX_AGE_MS, SIGNAL_SCAN_WINDOW, callSignalBucket, CALL_OFFER_LIMIT, CALL_REACTION_LIMIT, isCallSignalText, isEndSignal, parseCallSignal, signalAgeMs } from '@/lib/calls/signals';
 import { callVideo, CALL_AUDIO, tuneOpusSdp, tuneSenders, loadIceConfig, pickPeerServer } from '@/lib/calls/media';
 import { adoptOptimistic, confirmOptimistic, createSendQueue, failOptimistic, insertOptimistic, newOptimisticId, optimisticMessage, reconcileIncomingBatch, reconcileIncomingMessage, renderKey, strongerStatus } from '@/lib/chat/optimistic-send';
 import { callMetricsDetail, callMetricsLabel, finishCallMetrics, markFirstAudio, markSetup, callQualityFromStats, routeFromStats, sampleHeap, startCallMetrics, type CallMetrics, type CallRoute, type LossCounters } from '@/lib/calls/metrics';
@@ -1563,8 +1563,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
   const [callState, _setCallState] = useState<'idle'|'calling'|'ringing'|'connecting'|'active'>('idle');
   const callStateRef = useRef<'idle'|'calling'|'ringing'|'connecting'|'active'>('idle');
-  /** When the current call began (null when idle): lib/calls/signals.ts belongsToCurrentCall. */
-  const callSessionAtRef = useRef<number | null>(null);
   const setCallState = useCallback((s: 'idle'|'calling'|'ringing'|'connecting'|'active') => {
     // Every change is checked against the call's state machine (lib/calls/machine.ts). B11 (18 Dec
     // 2026): a jump it does not allow is refused, not only reported: a late signal could bring a
@@ -1573,9 +1571,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       console.warn(`[calls] refused state change ${callStateRef.current} -> ${s}`);
       return;
     }
-    // L03: when the current call began, so a signal from an earlier call can be told apart.
-    if (s === 'idle') callSessionAtRef.current = null;
-    else if (callStateRef.current === 'idle' && callSessionAtRef.current === null) callSessionAtRef.current = Date.now();
     callStateRef.current = s;
     _setCallState(s);
   }, []);
@@ -3516,10 +3511,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       const fromPeer = conv.startsWith('dm-') ? conv.slice(3) : String(activePeerRef.current || '').toLowerCase();
       const withPeer = String(callPeerAddrRef.current || '').toLowerCase();
       const fromCallPeer = !withPeer || fromPeer === withPeer;
-      // L03: a signal sent before this call began belongs to an earlier call (history read when the
-      // chat opens). It used to end the call in progress, whatever its age.
+      // L03 / B34: a signal sent before this call began belongs to an earlier call (history read when
+      // the chat opens). One rule with the live stream: main's signalBelongsToCall, with its clock
+      // tolerance (lib/calls/ring-guard.ts).
       const sentAtMs = toMs(msg.sentAtNs);
-      const ofThisCall = belongsToCurrentCall(sentAtMs, { startedAtMs: callSessionAtRef.current }, sig)
+      const ofThisCall = signalBelongsToCall(sentAtMs, callBeganAtRef.current, isCallerRef.current ? SIGNAL_SKEW_CROSS_DEVICE_MS : SIGNAL_SKEW_SAME_CLOCK_MS)
         && signalAgeMs(sig, sentAtMs, now) < CALL_END_SIGNAL_MAX_AGE_MS;
 
       if (sig.type === 'reaction') {
@@ -5703,8 +5699,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         remotePeerIdRef.current = callerPeerId;
         isCallerRef.current = false;
         setCallState('ringing');
-        // The call began when the caller sent the offer, by network time (L03).
-        if (Number.isFinite(sentAtNs) && sentAtNs > 0) callSessionAtRef.current = Math.min(callSessionAtRef.current ?? Date.now(), sentAtNs);
         startRingtone();
         notifyIncomingCallRef.current(msgConvPeer, offerCallType);
       
