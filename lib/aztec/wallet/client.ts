@@ -30,7 +30,7 @@ import { deriveAccountKeys, deriveFeeJuiceClaimSecrets, deriveOxideDepositSalts,
 import { isValidAztecAddress } from '../grumpkin';
 import { parseAmountText, parseUnits } from './amounts';
 import { issueCap, recordedAdmin } from '../token-issuer';
-import { loadBalanceBaseline, loadLocalActivity, mergeActivity, pendingOutcome, saveBalanceBaseline, trackNoteReceipts, upsertActivity, type Activity, type ActivityKind } from './history';
+import { loadBalanceBaseline, loadLocalActivity, mergeActivity, pendingOutcome, saveBalanceBaseline, stampFirstSeen, trackNoteReceipts, upsertActivity, type Activity, type ActivityKind } from './history';
 import { paymentReason, reportPayment } from './payment-report';
 import { assertFeeChoice, identifyNode } from '../fees';
 import { walletNodeRoute } from './node-choice';
@@ -1720,7 +1720,8 @@ class PrivateWallet {
         // Event decoding failing for one token must not hide the others.
       }
     }
-    return mergeActivity(local, fromEvents);
+    // W08: a stable time per movement (first seen here), not the time of this read.
+    return mergeActivity(local, stampFirstSeen(me, fromEvents));
   }
 
   /**
@@ -2100,7 +2101,7 @@ class PrivateWallet {
         // Sent but not confirmed in time: it may still be included. Never shown as failed, so nobody sends it twice.
         upsertActivity(me, { id, kind, txHash, status: 'pending', error: UNCONFIRMED_MESSAGE, createdAt: Date.now() });
         this.set({ error: UNCONFIRMED_MESSAGE });
-        throw new Error(UNCONFIRMED_MESSAGE);
+        throw new UnconfirmedSendError(txHash);
       }
       upsertActivity(me, { id, kind, status: 'failed', error: humanError(err), createdAt: Date.now() });
       reportPayment('failed', { kind, network: net, reason: paymentReason(err), ms: Date.now() - started });
@@ -2252,8 +2253,8 @@ function unwrap(sim: any): bigint | number | string {
 
 // Shown when a transaction was sent but not confirmed in time (lib/aztec/wallet/unconfirmed.ts, light
 // enough for the sheets and their tests to import without the SDK).
-import { UNCONFIRMED_MESSAGE, isUnconfirmedError } from './unconfirmed';
-export { UNCONFIRMED_MESSAGE, isUnconfirmedError };
+import { UNCONFIRMED_MESSAGE, UnconfirmedSendError, isUnconfirmedError } from './unconfirmed';
+export { UNCONFIRMED_MESSAGE, UnconfirmedSendError, isUnconfirmedError };
 
 /** waitForTx gave up waiting; the transaction itself was handed to the network. */
 export function isConfirmationTimeout(err: any): boolean {

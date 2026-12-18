@@ -7029,5 +7029,8 @@
  "You received {amount} privately.": "你私密地收到了 {amount}。",
  "A scheduled message to {getDisplayName} is paused because you blocked this contact.": "发给 {getDisplayName} 的定时消息已暂停，因为你屏蔽了此联系人。",
  "Some messages are not delivered yet": "部分消息尚未送达",
- "The network did not confirm them. They stay in the chat and are sent when you retry or come back online.": "网络尚未确认这些消息。它们会保留在聊天中，并在你重试或恢复联网时发送。"
+ "The network did not confirm them. They stay in the chat and are sent when you retry or come back online.": "网络尚未确认这些消息。它们会保留在聊天中，并在你重试或恢复联网时发送。",
+ "The network included this transaction; its result could not be read yet.": "网络已收录此交易；暂时还无法读取其结果。",
+ "Sent, not confirmed yet. The chat shows it as waiting until the network includes it.": "已发送，尚未确认。在网络收录之前，聊天中会显示为等待中。",
+ "This person shared a different Aztec address since you confirmed it. Nothing was sent. Check the new fingerprint and confirm again.": "自你确认后，此人分享了另一个 Aztec 地址。未发送任何内容。请检查新的指纹并重新确认。"
 }

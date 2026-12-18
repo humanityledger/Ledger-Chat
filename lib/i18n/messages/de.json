@@ -7029,5 +7029,8 @@
  "You received {amount} privately.": "Du hast privat {amount} erhalten.",
  "A scheduled message to {getDisplayName} is paused because you blocked this contact.": "Eine geplante Nachricht an {getDisplayName} ist pausiert, weil du diesen Kontakt blockiert hast.",
  "Some messages are not delivered yet": "Einige Nachrichten wurden noch nicht zugestellt",
- "The network did not confirm them. They stay in the chat and are sent when you retry or come back online.": "Das Netzwerk hat sie nicht bestätigt. Sie bleiben im Chat und werden gesendet, wenn du es erneut versuchst oder wieder online bist."
+ "The network did not confirm them. They stay in the chat and are sent when you retry or come back online.": "Das Netzwerk hat sie nicht bestätigt. Sie bleiben im Chat und werden gesendet, wenn du es erneut versuchst oder wieder online bist.",
+ "The network included this transaction; its result could not be read yet.": "Das Netzwerk hat diese Transaktion aufgenommen; ihr Ergebnis konnte noch nicht gelesen werden.",
+ "Sent, not confirmed yet. The chat shows it as waiting until the network includes it.": "Gesendet, noch nicht bestätigt. Der Chat zeigt die Zahlung als wartend, bis das Netzwerk sie aufnimmt.",
+ "This person shared a different Aztec address since you confirmed it. Nothing was sent. Check the new fingerprint and confirm again.": "Diese Person hat seit deiner Bestätigung eine andere Aztec-Adresse geteilt. Es wurde nichts gesendet. Prüfe den neuen Fingerabdruck und bestätige erneut."
 }

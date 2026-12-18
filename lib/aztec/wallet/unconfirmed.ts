@@ -9,3 +9,25 @@ export const UNCONFIRMED_MESSAGE =
 export function isUnconfirmedError(err: unknown): boolean {
   return String((err as { message?: unknown } | null)?.message ?? err ?? '') === UNCONFIRMED_MESSAGE;
 }
+
+/**
+ * W24 (18 Dec 2026): the same error, with the hash of the transaction that was handed to the
+ * network. A payment from the chat that ends like this is announced (pending, with its hash) and
+ * its request is no longer payable, instead of an error that left the contact knowing nothing and
+ * the request open to be paid twice.
+ */
+export class UnconfirmedSendError extends Error {
+  readonly txHash: string;
+  constructor(txHash: string) {
+    super(UNCONFIRMED_MESSAGE);
+    this.name = 'UnconfirmedSendError';
+    this.txHash = txHash;
+  }
+}
+
+/** The transaction hash of an unconfirmed send, or null when there is none (or not this error). */
+export function unconfirmedTxHash(err: unknown): string | null {
+  if (!isUnconfirmedError(err)) return null;
+  const h = (err as { txHash?: unknown } | null)?.txHash;
+  return typeof h === 'string' && /^0x[0-9a-fA-F]{64}$/.test(h) ? h : null;
+}

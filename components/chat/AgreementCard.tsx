@@ -169,7 +169,7 @@ export interface AgreementCardProps {
 
 export const AgreementCard = React.memo(function AgreementCard({ raw, isMe, dmPeerInboxId, senderInboxId, selfInboxId, sentAtMs }: AgreementCardProps) {
   const kind = agreementMessageKind(raw);
-  if (kind === 'payment') return <PaymentCard raw={raw} isMe={isMe} />;
+  if (kind === 'payment') return <PaymentCard raw={raw} isMe={isMe} senderInboxId={senderInboxId} />;
   if (kind === 'request') return <PaymentRequestCard raw={raw} isMe={isMe} sentAtMs={sentAtMs} />;
   if (kind === 'address_request') return <AddressRequestCard isMe={isMe} />;
   if (kind === 'address') return <AddressAnnouncement raw={raw} isMe={isMe} dmPeerInboxId={dmPeerInboxId} senderInboxId={senderInboxId} selfInboxId={selfInboxId} />;
