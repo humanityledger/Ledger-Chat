@@ -14,7 +14,7 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 ## Estado por sesión
 - [~] SESSION 18-Dic-Tanda2-F2 (Claude, a petición de Stefan: seguir integrando correcciones) | claude/tanda2-fase2 (encima de claude/tanda2-fase1)
   - Corregidos con test: D01 D02 D03 D05 D06 D07 D08 D09 D10 D11 D12 D13 D14 D16 D17 D18 D24 D25 D28 D29 D33 D34 D35 · L11 L12 L13 L16 L17 L20 L21 L26 L28 L30 L31 L33 · W08 W09 W17 W18 W21 W24 W25 W30. Algunos solo con guarda de fuente (rutas y componentes que el shim no carga): D16 D18 D34 D35 L11 L28 W21 W30.
-  - Evidencia: shim de vitest con JSON: main 1660/58, fase 1 1746/58, fase 2 1830/58 (mismos fallos, 84 archivos no cargan en los tres); i18n 6/6; check:copy y check:patterns limpios; tsc parcial sin errores nuevos salvo los del entorno. Informe: docs/audit/VERIFICATION_2026-12-18_tanda2.md (sección Fase 2).
+  - Evidencia: shim de vitest con JSON: main 1660/58, fase 1 1746/58, fase 2 1818/58 (mismos fallos, 84 archivos no cargan en los tres); i18n 6/6; check:copy y check:patterns limpios; tsc parcial sin errores nuevos salvo los del entorno. Informe: docs/audit/VERIFICATION_2026-12-18_tanda2.md (sección Fase 2).
   - No verificado: vitest real, tsc completo, next build, eslint, dispositivos.
 - [~] SESSION 18-Dic-Tanda2 (Claude, a petición de Stefan: PROMPT 100 errores nuevos, fase 1) | claude/tanda2-fase1
   - Corregidos con test: W01 W02 W03 W04 W05 W06 W13 W14 W29 · L02 L03 L04 L05 L06 L07 L08 L09 L10 L14 L15 L23 L24 L25 L27 L34 · D15 D20 D21 D31 D32 · B02 B05 (PDF anterior). Módulos nuevos: lib/calls/signals.ts, lib/calls/peer-lifecycle.ts, lib/chat/outbox.ts, lib/chat/queue-ack.ts, lib/aztec/wallet/unconfirmed.ts.

@@ -94,7 +94,7 @@ Rama `claude/tanda2-fase2`, encima de la fase 1 (`73aa139`). Todo lo de la fase 
 
 ## Resumen
 
-- 51 casos más corregidos: 29 de chats, 13 de llamadas y 9 de wallet. Con la fase 1, son 81 de los 100, más B02 y B05.
+- 43 casos más corregidos: 23 de chats, 12 de llamadas y 8 de wallet. Con la fase 1 (30), son 73 de los 100, más B02 y B05.
 - Sin cambios en `keys.ts`, `passkey.ts`, la derivación de cuentas, migraciones ni dependencias.
 - Ninguna transacción con valor.
 - Ninguna supresión nueva.
@@ -158,7 +158,7 @@ Las filas marcadas «guarda de fuente» tocan componentes o rutas de Next que el
 
 - L01/T1, L19, W11 y W22: necesitan una decisión o una dependencia (ver fase 1).
 - L18: preparado, sin activar.
-- D04, D19, D26, D27, D30, D36, L22, L29, L32, W10, W12, W15, W16, W19, W20, W23, W26, W27 y W28: no se han empezado. Varios necesitan diseño: cifrado por cuenta (T9), relay sin aviso (T1), un borrador de pago inmutable completo (T7) y migraciones con tu aprobación (D27).
+- D04, D19, D26, D27, D30, D36, L22, L29, L32, W07, W10, W12, W15, W16, W19, W20, W23, W26, W27 y W28: no se han empezado. Varios necesitan diseño: cifrado por cuenta (T9), relay sin aviso (T1), un borrador de pago inmutable completo (T7) y migraciones con tu aprobación (D27).
 
 ## Evidencia
 
@@ -168,7 +168,7 @@ El shim ahora carga también los módulos JSON, así que se ejecutan más archiv
 |---|---|---|---|
 | main | 1660 | 58 | 84 |
 | fase 1 | 1746 | 58 | 84 |
-| fase 2 | 1830 | 58 | 84 |
+| fase 2 | 1818 | 58 | 84 |
 
 - Los 58 fallos son los mismos en los tres.
 - Entre la fase 1 y la fase 2, los únicos archivos que cambian son los 8 de test nuevos, todos en verde.
