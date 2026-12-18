@@ -1275,6 +1275,12 @@
 }
 .zkSlot [data-embedded='true'] section[aria-live] > div:first-child { min-height: 0; padding-block: 4px; }
 .zkSlot [data-embedded='true'] section[aria-live] > div:last-child:not(:first-child) { font-size: 12.5px; }
+/* The section label above already names it: no second badge and title, just the line and the button. */
+.zkSlot [data-embedded='true'] section[aria-live] > div:first-child > span[aria-hidden='true']:first-child,
+.zkSlot [data-embedded='true'] section[aria-live] > div:first-child > h2 { display: none; }
+.root.root .zkSlot [data-embedded='true'] section[aria-live] button,
+.root.root .zkSlot [data-embedded='true'] section[aria-live] a[href^='zkpassport'],
+.root.root .zkSlot [data-embedded='true'] section[aria-live] a[href^='https://'] { min-height: 48px; }
 
 .legalBlock { margin-top: 30px; }
 .legalBlock .legal { margin: 0 0 8px; font-size: 12.5px; line-height: 1.55; }
