@@ -12,6 +12,12 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 18-Dic-ChatSinDocumento-2 (Claude, a petición de Stefan) | claude/chat-sin-documento-2
+  - En producción desde el 18-dic: NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT=on + NEXT_PUBLIC_HUMAN_GATE=1 (Railway, despliegue 1d2709b2 SUCCESS; landing viva con los textos nuevos).
+  - Decisión de Stefan (18-dic): ZKPassport obligatorio para enviar cUSDC desde hoy, no desde el 1-ene: /api/beta/cusdc/status usa personhoodRequired (no personhoodEnforced); salidas sin cambio. Test en chat-without-document.test.ts.
+  - Textos restantes condicionados al interruptor: FAQ «Do I need a wallet?», guide.ts, ledger-chat.ts; entrada 18-dic en changelog solo con el interruptor encendido.
+  - NO hecho: protected-surfaces.json (main tiene 6 archivos de wallet cambiados + useOxideActivity.ts sin registrar; decisión de Stefan). legal.ts: propuesta OD-8 pendiente.
+  - Evidencia: esbuild compila los 6 archivos; check:copy y check:patterns OK. No verificado: vitest local, tsc, dispositivos.
 - [~] SESSION 18-Dic-ChatSinDocumento (Claude, a petición de Stefan) | claude/chat-sin-documento
   - Decisión de Stefan (18-dic): entrar y chatear sin ZKPassport; ZKPassport solo para sello verificado, beta de pagos y enviar cUSDC. El código ya existía tras `NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT` (+ `NEXT_PUBLIC_HUMAN_GATE=1`).
   - Textos públicos de docs/design/CHAT_WITHOUT_DOCUMENT.md §1 condicionados al interruptor (landing IDENTITY/CLOSING/FEATURES, company, getting-started, protocol, zkpassport); nota en docs/PERSONHOOD.md; legal.ts SIN tocar: propuesta OD-8 en docs/legal/PROPOSAL_2026-12-18_CHAT_SIN_DOCUMENTO.md.
