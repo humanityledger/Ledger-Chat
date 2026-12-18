@@ -97,7 +97,8 @@ describe('in the chat', () => {
   });
   it('the agreement card hands payments to their own card', () => {
     const src = fs.readFileSync('components/chat/AgreementCard.tsx', 'utf8');
-    expect(src).toMatch(/if \(kind === 'payment'\) return <PaymentCard raw=\{raw\} isMe=\{isMe\} \/>;/);
+    // W09 (18 Dec 2026): the card also gets the sender's inbox, for the payer-registration limits.
+    expect(src).toMatch(/if \(kind === 'payment'\) return <PaymentCard raw=\{raw\} isMe=\{isMe\} senderInboxId=\{senderInboxId\} \/>;/);
   });
   it('the payment form posts the structured message', () => {
     const src = fs.readFileSync('components/chat/ZkMoneyModal.tsx', 'utf8');
