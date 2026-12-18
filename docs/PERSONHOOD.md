@@ -3,6 +3,12 @@
 Status: 28 November 2026. Operator decision: every Ledger Chat account passes ZKPassport before it
 can use the app. This replaces the document-free Level 2 of `docs/protocol/G8_ZKPSP_SPEC.md` §4.1.
 
+> **18 December 2026, operator decision: chat first, document later.** With `NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT=on`
+> and `NEXT_PUBLIC_HUMAN_GATE=1` in the build, an account opens with a passkey and chats, calls, joins communities and
+> picks a username without ZKPassport. ZKPassport stays required for the verified seal, to join a payments beta and to
+> send cUSDC (`/api/beta/cusdc/status`, `lib/access/chat-without-document.ts`). Taking money out is never held back.
+> See `docs/design/CHAT_WITHOUT_DOCUMENT.md`. Without both variables, the rule above applies unchanged.
+
 ## What the person does
 
 1. Installs the ZKPassport app (zkpassport.id) and adds a passport or ID card. The app reads the chip.

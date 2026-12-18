@@ -12,6 +12,10 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 18-Dic-ChatSinDocumento (Claude, a petición de Stefan) | claude/chat-sin-documento
+  - Decisión de Stefan (18-dic): entrar y chatear sin ZKPassport; ZKPassport solo para sello verificado, beta de pagos y enviar cUSDC. El código ya existía tras `NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT` (+ `NEXT_PUBLIC_HUMAN_GATE=1`).
+  - Textos públicos de docs/design/CHAT_WITHOUT_DOCUMENT.md §1 condicionados al interruptor (landing IDENTITY/CLOSING/FEATURES, company, getting-started, protocol, zkpassport); nota en docs/PERSONHOOD.md; legal.ts SIN tocar: propuesta OD-8 en docs/legal/PROPOSAL_2026-12-18_CHAT_SIN_DOCUMENTO.md.
+  - Evidencia: esbuild compila los 5 archivos; check:copy y check:patterns OK. No verificado: vitest, tsc, next build, prueba en dispositivos (§3–4 del diseño).
 - [x] SESSION 17-Dic-Limpieza (Claude, con permiso de Stefan) | claude/cleanup-studio-dead-code
   - Auditoría (docs/audit/AUDITORIA_2026-12-17.md); Ledger Studio eliminado; 82 archivos muertos y 10 rutas sin uso retirados (user/search y registry/real-users exponían datos); 7 dependencias fuera.
   - Evidencia: vitest completo 537/537 archivos; next build OK; tsc sin errores nuevos; eslint sin avisos nuevos; checks copy/patterns/routes/traceability OK; arranque local con 410 y redirecciones comprobados.

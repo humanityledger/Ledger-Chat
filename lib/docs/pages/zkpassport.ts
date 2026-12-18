@@ -22,6 +22,10 @@ import {
   PERSONHOOD_SCOPE,
   PERSONHOOD_VERIFIED_TTL_MS,
 } from "@/lib/personhood/config";
+import { chatWithoutDocument } from "../../access/chat-without-document";
+
+/** Chat first, document later (docs/design/CHAT_WITHOUT_DOCUMENT.md): the texts follow the build switch. */
+const OPEN = chatWithoutDocument();
 
 export const ZKPASSPORT_PAGE_DATE = "2026-12-03";
 
@@ -210,7 +214,7 @@ export const zkpassportPage: DocPage = {
     { t: "h2", text: "8. How Ledger Chat uses it", id: "ledger-chat" },
     {
       t: "p",
-      text: "Every account passes ZKPassport before it can use the app. The request is built in the browser and rebuilt, identically, on the server, from one function that both sides share (`applyPersonhoodQuery`).",
+      text: (OPEN ? "An account passes ZKPassport for the verified seal and before it joins a payments beta or sends cUSDC; chatting needs only a passkey." : "Every account passes ZKPassport before it can use the app.") + " The request is built in the browser and rebuilt, identically, on the server, from one function that both sides share (`applyPersonhoodQuery`).",
     },
     {
       t: "table",
