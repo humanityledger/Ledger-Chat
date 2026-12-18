@@ -613,3 +613,9 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Cause: the DM poll builds one entry per XMTP DM group (listDms includeDuplicateDms). Its merge only checked the existing list, not the other entries added in the same pass, so every duplicate DM group with one person became its own line, and the list was saved that way.
 - Fix: uniqueChats (lib/chat/chat-order.ts) merges lines by lowercased address (newest text and time, highest unread, first position). Applied to the sync merge, persistToLocal, loadConversations (heals lists already saved with duplicates) and the rendered list. An empty duplicate DM ("New message received") no longer wins over the DM with the messages.
 - Evidence: test/unit/chat/chat-order.test.ts 6/6; test/unit/chat 1092/1093 (the failing peer-profiles case and delete-vs-block load error fail on main too, without this change). tsc: no errors in the changed files (the rest are the ungenerated Prisma client). Not verified on a device yet.
+
+## 18 Dec 2026 — 100 bugs: chat list, calls, private wallet
+- Prompt: docs/plan/PROMPT_100_ERRORES_2026-12-18.md. Report: docs/audit/VERIFICATION_2026-12-18.md.
+- Root cause of the duplicate chats: bootstrapNewDevice looked a DM up before syncing and created a new one with every contact on every new device (A04). Fixed; the list also joins existing duplicates (one line per person).
+- Status: 85 fixed with tests, 5 partly, 4 reviewed (not a bug or kept on purpose), 6 not done (A24, A25, A31, B16, B25, B29).
+- Evidence: test/unit 4,531 green; the 6 failing files fail the same on main aff1b2e. Protected wallet files changed in logic only; the protected-surfaces baseline was NOT re-recorded (needs the operator's approval). Not verified on a device.

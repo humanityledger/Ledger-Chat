@@ -91,6 +91,13 @@ export function ringMayPlay(stopped: boolean, state: CallState): boolean {
  * between two devices) is from an earlier call.
  */
 export const SIGNAL_SKEW_MS = 30_000;
+/**
+ * The callee compares the caller's hang-up with the caller's own offer: one clock, so a few seconds
+ * are enough. Any other pair (the callee's decline against our dial time, our other device's answer
+ * against the caller's offer) crosses two clocks, which can differ by up to two minutes (OFFER skew).
+ */
+export const SIGNAL_SKEW_SAME_CLOCK_MS = 5_000;
+export const SIGNAL_SKEW_CROSS_DEVICE_MS = 120_000;
 export function signalBelongsToCall(signalAtMs: number, callBeganAtMs: number, skewMs: number = SIGNAL_SKEW_MS): boolean {
   if (!Number.isFinite(signalAtMs) || signalAtMs <= 0) return false;
   if (!callBeganAtMs) return true;

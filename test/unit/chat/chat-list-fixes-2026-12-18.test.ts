@@ -60,10 +60,11 @@ describe('A12-A15: the offline queue', () => {
 });
 
 describe('A16-A19, A21-A23, A26: what each line shows', () => {
-  it('A16: a line with no message and no time is not a chat', () => {
+  it('A16: a line with no message and no time says why it is empty, and stays listed', () => {
     expect(isEmptyChatLine({ lastMessage: '' })).toBe(true);
     expect(isEmptyChatLine({ lastMessage: '', lastAt: new Date() })).toBe(false);
     expect(isEmptyChatLine({ lastMessage: 'hi' })).toBe(false);
+    expect(ui).toContain('(isEmptyChatLine(conv) ? tr("No messages on this device yet") : null)');
   });
   it('A17, A18: the default name is nobody, and the profile never replaces a contact name', () => {
     expect(profileNameOrNull('Ledger User')).toBeNull();

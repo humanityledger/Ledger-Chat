@@ -7011,5 +7011,6 @@
  "Write a thousand as 1000, and decimals with a point, such as 1.5.": "Escribe mil como 1000, y los decimales con punto, por ejemplo 1.5.",
  "This request is for the test network. Nothing was filled in.": "Esta solicitud es de la red de pruebas. No se ha rellenado nada.",
  "This request is for another network. Nothing was filled in.": "Esta solicitud es de otra red. No se ha rellenado nada.",
- "This request asks for a token you cannot pay with here. Nothing was filled in.": "Esta solicitud pide un token con el que no puedes pagar aquí. No se ha rellenado nada."
+ "This request asks for a token you cannot pay with here. Nothing was filled in.": "Esta solicitud pide un token con el que no puedes pagar aquí. No se ha rellenado nada.",
+ "No messages on this device yet": "Aún no hay mensajes en este dispositivo"
 }

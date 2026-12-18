@@ -7011,5 +7011,6 @@
  "Write a thousand as 1000, and decimals with a point, such as 1.5.": "Schreibe tausend als 1000 und Dezimalstellen mit Punkt, zum Beispiel 1.5.",
  "This request is for the test network. Nothing was filled in.": "Diese Anfrage ist für das Testnetz. Es wurde nichts ausgefüllt.",
  "This request is for another network. Nothing was filled in.": "Diese Anfrage ist für ein anderes Netz. Es wurde nichts ausgefüllt.",
- "This request asks for a token you cannot pay with here. Nothing was filled in.": "Diese Anfrage verlangt einen Token, mit dem du hier nicht zahlen kannst. Es wurde nichts ausgefüllt."
+ "This request asks for a token you cannot pay with here. Nothing was filled in.": "Diese Anfrage verlangt einen Token, mit dem du hier nicht zahlen kannst. Es wurde nichts ausgefüllt.",
+ "No messages on this device yet": "Noch keine Nachrichten auf diesem Gerät"
 }

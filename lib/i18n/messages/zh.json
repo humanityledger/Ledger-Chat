@@ -7011,5 +7011,6 @@
  "Write a thousand as 1000, and decimals with a point, such as 1.5.": "一千请写作 1000，小数请用小数点，例如 1.5。",
  "This request is for the test network. Nothing was filled in.": "此请求属于测试网络。未填写任何内容。",
  "This request is for another network. Nothing was filled in.": "此请求属于其他网络。未填写任何内容。",
- "This request asks for a token you cannot pay with here. Nothing was filled in.": "此请求要求使用你在这里无法支付的代币。未填写任何内容。"
+ "This request asks for a token you cannot pay with here. Nothing was filled in.": "此请求要求使用你在这里无法支付的代币。未填写任何内容。",
+ "No messages on this device yet": "此设备上还没有消息"
 }

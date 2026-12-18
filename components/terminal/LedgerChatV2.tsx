@@ -12,7 +12,7 @@ import { whenLabel } from '@/components/chat/ScheduleMessageSheet';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
 import { ChatPickPane } from '@/components/chat/list/ChatPickPane';
 import { OFFER_FRESH_MS, isFreshOffer, pendingCallOffer, ringWindowMs } from '@/lib/calls/pending-offer';
-import { signalBelongsToCall } from '@/lib/calls/ring-guard';
+import { SIGNAL_SKEW_CROSS_DEVICE_MS, SIGNAL_SKEW_SAME_CLOCK_MS, signalBelongsToCall } from '@/lib/calls/ring-guard';
 import { BUSY_HEARTBEAT_MS, BUSY_TTL_MS, CALL_TABS_CHANNEL, busyElsewhere, fromCalledPeer, isAnswerDial, readCallTabsMessage, ringMayPlay, stopsRingHere } from '@/lib/calls/ring-guard';
 import { CallsIcon, ChatsIcon, CommunitiesIcon, ContactsIcon, PaymentsIcon, SettingsIcon, StatusIcon } from '@/components/chat/icons/LedgerIcons';
 import { pinLockEnabled } from '@/lib/auth/pin-lock';
@@ -7129,7 +7129,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 signalPeer: msgConvPeer,
                 ringingPeer: callPeerAddrRef.current,
                 openPeer: activePeerRef.current,
-              }) && signalBelongsToCall(sentAtNs, callBeganAtRef.current)) {
+              }) && signalBelongsToCall(sentAtNs, callBeganAtRef.current, SIGNAL_SKEW_CROSS_DEVICE_MS)) {
                 const sigId = msg.id || `self-${sentAtNs}`;
                 if (!processedSignalIds.current.has(sigId)) {
                   processedSignalIds.current.add(sigId);
@@ -7159,7 +7159,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 const age = Date.now() - sentAtNs;
                 // B34: a hang-up from before this call began is from an earlier call (it used to end
                 // the current call for up to ten minutes).
-                if (st !== 'idle' && fromCallPeer && age > -120000 && age < 10 * 60_000 && signalBelongsToCall(sentAtNs, callBeganAtRef.current)) {
+                if (st !== 'idle' && fromCallPeer && age > -120000 && age < 10 * 60_000 && signalBelongsToCall(sentAtNs, callBeganAtRef.current, isCallerRef.current ? SIGNAL_SKEW_CROSS_DEVICE_MS : SIGNAL_SKEW_SAME_CLOCK_MS)) {
                   const declined = content === '__CALL_DECLINE__';
                   if (address && msgConvPeer) {
                     saveCallRecord(address, {
@@ -9300,10 +9300,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               };
               // One line per person, whichever path added it (React keys are the address too).
               const list = uniqueChats(conversations)
-                // A16 (18 Dec 2026): a contact from the server with no message on this device, or an empty
-                // DM, is not a chat: it listed rows with no text and no time ("Ledger User"). Contacts
-                // and search still find them; the open, pinned or archived ones stay.
-                .filter(conv => !isEmptyChatLine(conv) || conv.peerAddress.toLowerCase() === activePeer?.toLowerCase() || pinnedPeers.has(conv.peerAddress.toLowerCase()) || archivedPeers.has(conv.peerAddress.toLowerCase()))
                 // A chat cleared on this device shows no line until a newer message arrives.
                 .map(conv => previewAfterClear(conv, clearedAtMs(conv.peerAddress, [effectiveAddress, address])))
                 // A deleted chat stays out of the list until a message newer than the deletion.
@@ -9385,7 +9381,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                         lastMine = myInbox && m.senderInboxId?.toLowerCase() === myInbox ? (m as { status?: string }) : null;
                         break;
                       }
-                      rowPreview = preview || null;
+                      // A16 (18 Dec 2026): a chat known from the server or your other devices with no message
+                      // on this one said nothing at all under the name. It stays listed (below every chat with
+                      // a message: it has no time) and says why it is empty.
+                      rowPreview = preview || (isEmptyChatLine(conv) ? tr("No messages on this device yet") : null);
                     }
                     return (
                       <ChatListRow

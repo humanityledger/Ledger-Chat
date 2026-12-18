@@ -23,8 +23,8 @@ describe('B34, B35: a signal from an earlier call never touches this one', () =>
     expect(signalBelongsToCall(began, 0)).toBe(true); // no call on record: the older rules decide
   });
   it('the stream checks it before a hang-up ends a call or an answer silences a ring', () => {
-    expect(ui).toContain('signalBelongsToCall(sentAtNs, callBeganAtRef.current)) {');
-    expect(ui).toMatch(/age < 10 \* 60_000 && signalBelongsToCall\(sentAtNs, callBeganAtRef\.current\)/);
+    expect(ui).toContain('signalBelongsToCall(sentAtNs, callBeganAtRef.current, SIGNAL_SKEW_CROSS_DEVICE_MS)) {');
+    expect(ui).toContain('signalBelongsToCall(sentAtNs, callBeganAtRef.current, isCallerRef.current ? SIGNAL_SKEW_CROSS_DEVICE_MS : SIGNAL_SKEW_SAME_CLOCK_MS)');
   });
 });
 

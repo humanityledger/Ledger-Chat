@@ -7011,5 +7011,6 @@
  "Write a thousand as 1000, and decimals with a point, such as 1.5.": "Пишите тысячу как 1000, а дробную часть через точку, например 1.5.",
  "This request is for the test network. Nothing was filled in.": "Этот запрос для тестовой сети. Ничего не заполнено.",
  "This request is for another network. Nothing was filled in.": "Этот запрос для другой сети. Ничего не заполнено.",
- "This request asks for a token you cannot pay with here. Nothing was filled in.": "Этот запрос требует токен, которым здесь нельзя оплатить. Ничего не заполнено."
+ "This request asks for a token you cannot pay with here. Nothing was filled in.": "Этот запрос требует токен, которым здесь нельзя оплатить. Ничего не заполнено.",
+ "No messages on this device yet": "На этом устройстве пока нет сообщений"
 }

@@ -59,7 +59,7 @@ export function profileNameOrNull(raw: unknown): string | null {
   return s.length > 40 ? `${s.slice(0, 39)}…` : s;
 }
 
-/** A line with no message and no time (a contact from the server, an empty DM) is not a chat to list (A16). */
+/** A line with no message and no time (a contact from the server, an empty DM): nothing to show under its name yet (A16). */
 export function isEmptyChatLine(c: { lastMessage?: unknown; lastAt?: unknown }): boolean {
   return !(typeof c.lastMessage === 'string' && c.lastMessage.trim()) && toMs(c.lastAt) === 0;
 }
