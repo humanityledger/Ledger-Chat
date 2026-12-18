@@ -1,4 +1,8 @@
 import type { DocPage } from "../types";
+import { chatWithoutDocument } from "../../access/chat-without-document";
+
+/** Chat first, document later (docs/design/CHAT_WITHOUT_DOCUMENT.md): the texts follow the build switch. */
+const OPEN = chatWithoutDocument();
 
 export const architecture: DocPage = {
   slug: "architecture",
@@ -314,7 +318,7 @@ export const whitepaper: DocPage = {
     { t: "h3", text: "2.2 One person, one account", id: "personhood" },
     {
       t: "p",
-      text: "Every account passes ZKPassport before it can use the application. The ZKPassport app reads the NFC chip of a passport, identity card or residence permit, checks the issuing state's signature over the chip data, compares a live image of the holder's face with the photograph in the chip, and makes a zero knowledge proof on the phone. Our server creates the request with a single use nonce valid for ten minutes and ties it to the browser with an HttpOnly cookie. The proof is bound to that nonce, to the domain `ledgerchat.org` and to a fixed scope, from which ZKPassport derives an identifier of the document that is unique to this service.",
+      text: (OPEN ? "An account chats with a passkey alone; it passes ZKPassport for the verified seal and before it joins a payments beta or sends cUSDC." : "Every account passes ZKPassport before it can use the application.") + " The ZKPassport app reads the NFC chip of a passport, identity card or residence permit, checks the issuing state's signature over the chip data, compares a live image of the holder's face with the photograph in the chip, and makes a zero knowledge proof on the phone. Our server creates the request with a single use nonce valid for ten minutes and ties it to the browser with an HttpOnly cookie. The proof is bound to that nonce, to the domain `ledgerchat.org` and to a fixed scope, from which ZKPassport derives an identifier of the document that is unique to this service.",
     },
     {
       t: "p",

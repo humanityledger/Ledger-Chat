@@ -1,4 +1,8 @@
 import type { DocPage } from "../types";
+import { chatWithoutDocument } from "../../access/chat-without-document";
+
+/** Chat first, document later (docs/design/CHAT_WITHOUT_DOCUMENT.md): the texts follow the build switch. */
+const OPEN = chatWithoutDocument();
 
 export const about: DocPage = {
   slug: "about",
@@ -11,7 +15,9 @@ export const about: DocPage = {
   blocks: [
     {
       t: "p",
-      text: "Humanity Ledger builds communication tools that people can use without handing over a phone number, and without trusting a company to keep their conversations private. Our first application is **Ledger Chat**: a messenger where every account belongs to one person verified with ZKPassport and is opened with a passkey on their own device, direct messages are encrypted on that device, and private payments run on Aztec.",
+      text: OPEN
+        ? "Humanity Ledger builds communication tools that people can use without handing over a phone number, and without trusting a company to keep their conversations private. Our first application is **Ledger Chat**: a messenger where every account is opened with a passkey on the person's own device, a ZKPassport proof adds the verified seal and is needed to send private payments, direct messages are encrypted on that device, and private payments run on Aztec."
+        : "Humanity Ledger builds communication tools that people can use without handing over a phone number, and without trusting a company to keep their conversations private. Our first application is **Ledger Chat**: a messenger where every account belongs to one person verified with ZKPassport and is opened with a passkey on their own device, direct messages are encrypted on that device, and private payments run on Aztec.",
     },
     {
       t: "p",
@@ -31,7 +37,9 @@ export const about: DocPage = {
     { t: "h2", text: "Why we exist" },
     {
       t: "p",
-      text: "Most messengers tie your identity to a phone number and are paid for, one way or another, by what they learn about you. We start from two other things: a passkey that only your own devices can use, and a zero knowledge proof, made from your passport or identity card on your phone, that you are one real person with one account. The proof reveals only what is needed to refuse a second account, nobody can take the passkey from you, and the account it opens can sign, pay and prove things without a middleman. We are building the messenger that starts from there.",
+      text: OPEN
+        ? "Most messengers tie your identity to a phone number and are paid for, one way or another, by what they learn about you. We start from two other things: a passkey that only your own devices can use, and, when you want the verified seal or to send money, a zero knowledge proof, made from your passport or identity card on your phone, that you are one real person with one verified account. The proof reveals only what is needed to refuse a second verified account, nobody can take the passkey from you, and the account it opens can sign, pay and prove things without a middleman. We are building the messenger that starts from there."
+        : "Most messengers tie your identity to a phone number and are paid for, one way or another, by what they learn about you. We start from two other things: a passkey that only your own devices can use, and a zero knowledge proof, made from your passport or identity card on your phone, that you are one real person with one account. The proof reveals only what is needed to refuse a second account, nobody can take the passkey from you, and the account it opens can sign, pay and prove things without a middleman. We are building the messenger that starts from there.",
     },
     { t: "h2", text: "How we work" },
     {
