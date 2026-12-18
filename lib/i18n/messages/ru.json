@@ -7012,5 +7012,14 @@
  "This request is for the test network. Nothing was filled in.": "Этот запрос для тестовой сети. Ничего не заполнено.",
  "This request is for another network. Nothing was filled in.": "Этот запрос для другой сети. Ничего не заполнено.",
  "This request asks for a token you cannot pay with here. Nothing was filled in.": "Этот запрос требует токен, которым здесь нельзя оплатить. Ничего не заполнено.",
- "No messages on this device yet": "На этом устройстве пока нет сообщений"
+ "No messages on this device yet": "На этом устройстве пока нет сообщений",
+ "A payment was announced. It shows as paid once your wallet finds it.": "Платёж объявлен. Он будет отмечен как оплаченный, когда ваш кошелёк его найдёт.",
+ "Asked on another network than {network}": "Запрошено в сети, отличной от {network}",
+ "Check this request": "Проверьте этот запрос",
+ "The payment failed. Nothing was paid; you can pay again.": "Платёж не прошёл. Ничего не оплачено; можно заплатить снова.",
+ "This request is not valid: it asks for an impossible amount or stays open too long. Do not pay it.": "Этот запрос недействителен: в нём невозможная сумма или слишком долгий срок. Не оплачивайте его.",
+ "This request names {symbol} but points to another token. Do not pay it.": "В этом запросе указан {symbol}, но он ссылается на другой токен. Не оплачивайте его.",
+ "Waiting for payment.": "Ожидание оплаты.",
+ "You asked": "Вы запросили",
+ "You pay from your private balance. The amount is set by the request.": "Вы платите с приватного баланса. Сумма задана запросом."
 }

@@ -1007,7 +1007,7 @@ export const MessageBubble = React.memo(({
                 <p className="text-[13px] text-[#475061] leading-snug mt-1">{tr("This device could not read it. You can ask them to send it again.")}</p>
               </div>
             ) : isAgreement ? (
-              <AgreementCard raw={content} isMe={isMe} dmPeerInboxId={dmPeerInboxId} senderInboxId={msg.senderInboxId} selfInboxId={clientInboxId} />
+              <AgreementCard raw={content} isMe={isMe} dmPeerInboxId={dmPeerInboxId} senderInboxId={msg.senderInboxId} selfInboxId={clientInboxId} sentAtMs={typeof msg.sentAtNs === 'number' ? (msg.sentAtNs > 1e15 ? msg.sentAtNs / 1e6 : msg.sentAtNs) : undefined} />
             ) : meeting ? (
               <MeetingCard invite={meeting} isMe={isMe} />
             ) : remoteAttachment ? (

@@ -7012,5 +7012,14 @@
  "This request is for the test network. Nothing was filled in.": "Diese Anfrage ist für das Testnetz. Es wurde nichts ausgefüllt.",
  "This request is for another network. Nothing was filled in.": "Diese Anfrage ist für ein anderes Netz. Es wurde nichts ausgefüllt.",
  "This request asks for a token you cannot pay with here. Nothing was filled in.": "Diese Anfrage verlangt einen Token, mit dem du hier nicht zahlen kannst. Es wurde nichts ausgefüllt.",
- "No messages on this device yet": "Noch keine Nachrichten auf diesem Gerät"
+ "No messages on this device yet": "Noch keine Nachrichten auf diesem Gerät",
+ "A payment was announced. It shows as paid once your wallet finds it.": "Eine Zahlung wurde angekündigt. Sie wird als bezahlt angezeigt, sobald deine Wallet sie findet.",
+ "Asked on another network than {network}": "In einem anderen Netzwerk als {network} angefordert",
+ "Check this request": "Diese Anfrage prüfen",
+ "The payment failed. Nothing was paid; you can pay again.": "Die Zahlung ist fehlgeschlagen. Es wurde nichts bezahlt; du kannst erneut zahlen.",
+ "This request is not valid: it asks for an impossible amount or stays open too long. Do not pay it.": "Diese Anfrage ist ungültig: Sie verlangt einen unmöglichen Betrag oder bleibt zu lange offen. Bezahle sie nicht.",
+ "This request names {symbol} but points to another token. Do not pay it.": "Diese Anfrage nennt {symbol}, verweist aber auf einen anderen Token. Bezahle sie nicht.",
+ "Waiting for payment.": "Warten auf die Zahlung.",
+ "You asked": "Du hast angefordert",
+ "You pay from your private balance. The amount is set by the request.": "Du zahlst aus deinem privaten Guthaben. Der Betrag steht in der Anfrage fest."
 }

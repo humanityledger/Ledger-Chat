@@ -7012,5 +7012,14 @@
  "This request is for the test network. Nothing was filled in.": "Esta solicitud es de la red de pruebas. No se ha rellenado nada.",
  "This request is for another network. Nothing was filled in.": "Esta solicitud es de otra red. No se ha rellenado nada.",
  "This request asks for a token you cannot pay with here. Nothing was filled in.": "Esta solicitud pide un token con el que no puedes pagar aquí. No se ha rellenado nada.",
- "No messages on this device yet": "Aún no hay mensajes en este dispositivo"
+ "No messages on this device yet": "Aún no hay mensajes en este dispositivo",
+ "A payment was announced. It shows as paid once your wallet finds it.": "Se ha anunciado un pago. Aparecerá como pagado cuando tu wallet lo encuentre.",
+ "Asked on another network than {network}": "Pedida en una red distinta de {network}",
+ "Check this request": "Revisa esta solicitud",
+ "The payment failed. Nothing was paid; you can pay again.": "El pago falló. No se pagó nada; puedes volver a pagar.",
+ "This request is not valid: it asks for an impossible amount or stays open too long. Do not pay it.": "Esta solicitud no es válida: pide una cantidad imposible o sigue abierta demasiado tiempo. No la pagues.",
+ "This request names {symbol} but points to another token. Do not pay it.": "Esta solicitud dice {symbol}, pero apunta a otro token. No la pagues.",
+ "Waiting for payment.": "Esperando el pago.",
+ "You asked": "Has pedido",
+ "You pay from your private balance. The amount is set by the request.": "Pagas desde tu saldo privado. La cantidad la fija la solicitud."
 }

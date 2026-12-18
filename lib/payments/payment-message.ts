@@ -181,7 +181,63 @@ export function paymentCardState(
   return { kind: 'awaiting', walletOpen: p.walletOpen };
 }
 
-export type RequestCardState = { kind: 'open' } | { kind: 'expired' } | { kind: 'paid' } | { kind: 'wrongNetwork' };
+export type RequestCardState =
+  | { kind: 'open' }
+  | { kind: 'expired' }
+  | { kind: 'paid' }
+  | { kind: 'wrongNetwork' }
+  /** W04: a request no honest client builds (amount beyond u128, or open for longer than MAX_REQUEST_MS). */
+  | { kind: 'invalid'; problem: RequestProblem };
+
+/** Aztec balances are u128: a request for more can never be paid. */
+const U128 = 2n ** 128n;
+/** Clock difference allowed between the requester and the network when judging a request's lifetime. */
+export const REQUEST_SKEW_MS = 24 * 3600_000;
+
+export type RequestProblem = 'amount' | 'expiry';
+
+/**
+ * W04 (18 Dec 2026): buildPaymentRequest caps a request at MAX_REQUEST_MS and a balance holds at most
+ * u128, but parsePaymentRequest accepted any date and up to 39 digits, so a received request could stay
+ * payable for years. The lifetime is measured from when the message was sent (network time) when the
+ * caller knows it, else from now.
+ */
+export function requestProblem(req: Pick<PaymentRequestMessage, 'amount' | 'expiresAt'>, p: { now: number; sentAtMs?: number }): RequestProblem | null {
+  let units: bigint;
+  try {
+    units = BigInt(req.amount);
+  } catch {
+    return 'amount';
+  }
+  if (units <= 0n || units >= U128) return 'amount';
+  const from = typeof p.sentAtMs === 'number' && Number.isFinite(p.sentAtMs) && p.sentAtMs > 0 ? p.sentAtMs : p.now;
+  if (Date.parse(req.expiresAt) - from > MAX_REQUEST_MS + REQUEST_SKEW_MS) return 'expiry';
+  return null;
+}
+
+export interface ConfiguredToken {
+  key: string;
+  symbol: string;
+  address: string;
+  decimals: number;
+}
+
+/**
+ * W01 (18 Dec 2026): the token a request names, as this wallet knows it. A request carries both a
+ * symbol and a token address, and the card used to show the message's symbol while the Pay button
+ * used the token found by address: "12.5 USDC" on the card could open a payment of 12.5 ETH. Only the
+ * configured symbol is ever shown; a request whose symbol is not the one configured at that address
+ * is incoherent and has no token to pay with.
+ */
+export function requestTokenView<T extends ConfiguredToken>(
+  req: Pick<PaymentRequestMessage, 'token'>,
+  tokens: readonly T[],
+): { token: T | null; coherent: boolean; symbol: string } {
+  const found = tokens.find((t) => t.address.toLowerCase() === req.token.address.toLowerCase()) ?? null;
+  if (!found) return { token: null, coherent: true, symbol: req.token.symbol };
+  const coherent = found.symbol.toLowerCase() === req.token.symbol.toLowerCase();
+  return { token: coherent ? found : null, coherent, symbol: found.symbol };
+}
 
 /**
  * E-115: the expiry is compared with this device's clock, which can be a few minutes off from the
@@ -191,9 +247,11 @@ export type RequestCardState = { kind: 'open' } | { kind: 'expired' } | { kind: 
 export const REQUEST_EXPIRY_GRACE_MS = 5 * 60_000;
 
 /** A request is paid once a payment message in the same chat names it. Expired requests cannot be paid. */
-export function requestCardState(req: PaymentRequestMessage, p: { network: PaymentNetwork; now: number; paidRequestIds: ReadonlySet<string> }): RequestCardState {
+export function requestCardState(req: PaymentRequestMessage, p: { network: PaymentNetwork; now: number; paidRequestIds: ReadonlySet<string>; sentAtMs?: number }): RequestCardState {
   if (req.network !== p.network) return { kind: 'wrongNetwork' };
   if (p.paidRequestIds.has(req.id)) return { kind: 'paid' };
+  const problem = requestProblem(req, { now: p.now, sentAtMs: p.sentAtMs });
+  if (problem) return { kind: 'invalid', problem };
   if (p.now >= Date.parse(req.expiresAt) + REQUEST_EXPIRY_GRACE_MS) return { kind: 'expired' };
   return { kind: 'open' };
 }
