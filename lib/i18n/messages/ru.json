@@ -7063,5 +7063,15 @@
  "The message database key on this device was removed by the browser, so the database was not opened. Clear this device and retry: your messages come back from the network.": "Браузер удалил ключ базы сообщений на этом устройстве, поэтому база не открыта. Очистите это устройство и повторите попытку: ваши сообщения загрузятся из сети.",
  "You are in a private window": "Вы в приватном окне",
  "Ledger Chat cannot keep anything in this browser after you close this window: next time you sign in again, as on a new device.": "После закрытия этого окна Ledger Chat не сможет ничего сохранить в этом браузере: в следующий раз вам нужно будет войти снова, как на новом устройстве.",
- "To stay signed in, open Ledger Chat in a normal window.": "Чтобы оставаться в системе, откройте Ledger Chat в обычном окне."
+ "To stay signed in, open Ledger Chat in a normal window.": "Чтобы оставаться в системе, откройте Ledger Chat в обычном окне.",
+ "your wallet": "ваш кошелёк",
+ "Accept the request in {wallet}": "Подтвердите запрос в {wallet}",
+ "Open {wallet}.": "Откройте {wallet}.",
+ "Accept the signature request from ledgerchat.org. It is a message, not a payment.": "Подтвердите запрос подписи от ledgerchat.org. Это сообщение, а не платёж.",
+ "Come back to Ledger Chat. Your computer opens its chats by itself.": "Вернитесь в Ledger Chat. Компьютер сам откроет чаты.",
+ "Open {wallet}": "Открыть {wallet}",
+ "Waiting for your wallet…": "Ожидание кошелька…",
+ "Your account signs with {wallet}. After you tap Approve, open {wallet}, accept the signature request and come back here.": "Ваш аккаунт подписывает через {wallet}. Нажмите «Одобрить», откройте {wallet}, подтвердите запрос подписи и вернитесь сюда.",
+ "Your wallet did not answer. Open it, check for a signature request from ledgerchat.org, or reconnect it, then tap Approve again.": "Кошелёк не ответил. Откройте его и найдите запрос подписи от ledgerchat.org или переподключите его, затем снова нажмите «Одобрить».",
+ "Open Ledger Chat on your phone and tap Approve. If your account uses a wallet, accept the signature request in your wallet app and come back to Ledger Chat.": "Откройте Ledger Chat на телефоне и нажмите «Одобрить». Если аккаунт использует кошелёк, подтвердите запрос подписи в приложении кошелька и вернитесь в Ledger Chat."
 }

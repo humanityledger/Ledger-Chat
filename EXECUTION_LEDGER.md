@@ -12,6 +12,10 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 18-Dic-AprobarOrdenador (Claude, a petición de Stefan; captura de iPhone con «Approve» girando sin fin) | claude/aprobar-ordenador-wallet
+  - Causa: en el móvil, una cuenta con wallet firma en la app de la wallet; iOS bloquea abrirla desde un temporizador, la petición no llegaba, no había límite de tiempo y «Decline» quedaba desactivado.
+  - Arreglo (components/link/LinkedDeviceApprover.tsx): aviso previo de que hay que firmar en la wallet; tras «Approve», pasos (abre la wallet, acepta el mensaje, vuelve), enlace «Abrir <wallet>» que se toca a mano, Cancelar, Reconectar wallet, espera máxima 150 s (por debajo de los 170 s del ordenador) e ignora respuestas tardías. Ordenador: el aviso explica lo de la wallet. Traducciones es/de/ru/zh.
+  - Evidencia: vitest (independiente) approver-wallet-wait 3/3, zkpassport-only 4/4, i18n coverage 6/6, g8-ui 3/3; esbuild; check:copy y check:patterns OK. No verificado: iPhone + MetaMask real.
 - [~] SESSION 18-Dic-Arranque (Claude, a petición de Stefan: PROMPT arranque, visibilidad y documentación) | claude/arranque-visibilidad
   - Corregidos con test: V01 V04 V05 (P0) · V02 V03 V06 V07 V08 V12 V37 (P1). DOC02 cierta; DOC01 decisión de Stefan (Humanity-Ledger frente a Ledger-Chat).
   - Evidencia: shim de vitest: main e6bf198 1872/58 y rama 1872/58 (mismos fallos, 84 no cargan en los dos); test/unit/system 14 → 45, todo en verde; check:copy y check:patterns limpios; i18n sin pendientes; tsc parcial sin errores nuevos salvo el entorno. Informe: docs/audit/VERIFICATION_2026-12-18_arranque.md.

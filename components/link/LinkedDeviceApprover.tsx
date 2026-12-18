@@ -10,16 +10,23 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useAccount, useSignMessage, useSignTypedData } from 'wagmi';
 import { useAppKit } from '@reown/appkit/react';
-import { Laptop, Loader2, X } from 'lucide-react';
+import { ExternalLink, Laptop, Loader2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { getPeers, getSelfLink, hasPeers, open as openSealed, removePeer, seal, SIGN_PURPOSE, type SignPayload } from '@/lib/link/channel';
-import { isMobileDevice, openMobileWalletApp } from '@/lib/wallet/mobileWallet';
+import { detectConnectedMobileWallet, isMobileDevice, openMobileWalletApp } from '@/lib/wallet/mobileWallet';
+import { safeNativeWalletLink } from '@/lib/auth/wallet-links';
 import { isPasskeySession, signTypedDataWithPasskey, signWithPasskey } from '@/lib/g8/passkeyAccount';
 import { useT } from '@/lib/i18n/client';
 
 interface Pending { id: string; deviceId: string; deviceLabel: string; kind: 'xmtp' | 'aztec'; ciphertext: string; iv: string; createdAt: number }
 
 const POLL_MS = 4_000;
+/**
+ * 18 Dec 2026: how long the phone waits for its wallet app. Before, a wallet that never showed the request
+ * (iOS blocks opening an app from a timer, and a WalletConnect session can be stale) left Approve spinning
+ * for ever with Decline disabled. Under the computer's own wait (remoteSign, 170 s).
+ */
+const WALLET_WAIT_MS = 150_000;
 
 export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
   const tr = useT();
@@ -29,6 +36,9 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
   const { open: openAppKit } = useAppKit();
   const [current, setCurrent] = useState<{ req: Pending; payload: SignPayload } | null>(null);
   const [busy, setBusy] = useState(false);
+  // The wallet path: a request is out to the wallet app and we wait for its answer (18 Dec 2026).
+  const [walletWait, setWalletWait] = useState(false);
+  const attempt = useRef(0);
   const seen = useRef(new Set<string>());
 
   const me = (wallet || address || '').toLowerCase();
@@ -73,9 +83,19 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
 
   const decline = useCallback(async () => {
     if (!current) return;
+    attempt.current += 1; // a late answer from the wallet is ignored
+    setWalletWait(false);
+    setBusy(false);
     await post({ action: 'decline', id: current.req.id }).catch(() => {});
     setCurrent(null);
   }, [current]);
+
+  /** Stop waiting for the wallet without declining: Approve can be tapped again. */
+  const stopWaiting = useCallback(() => {
+    attempt.current += 1;
+    setWalletWait(false);
+    setBusy(false);
+  }, []);
 
   const approve = useCallback(async () => {
     if (!current || busy) return;
@@ -115,31 +135,44 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
       toast.error(tr("The wallet connected on this phone is not the one of this account. Switch accounts in your wallet."));
       return;
     }
+    const mine = ++attempt.current;
     setBusy(true);
+    setWalletWait(true);
     try {
-      // Start the request, then open the wallet app from this tap (the only moment iOS allows it).
+      // Start the request, then try to open the wallet app from this tap. iOS often blocks that from a timer,
+      // so the sheet also shows an "Open <wallet>" link the person taps themselves (a real tap always works).
       const pending = payload.kind === 'xmtp'
         ? signMessageAsync({ message: payload.message })
         : signTypedDataAsync(payload.typedData as any);
       const injected = typeof window !== 'undefined' && !!(window as any).ethereum;
       if (isMobileDevice() && !injected) setTimeout(() => openMobileWalletApp(connector?.name), 150);
-      const signature = await pending;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('WALLET_TIMEOUT')), WALLET_WAIT_MS); });
+      const signature = await Promise.race([pending, timeout]).finally(() => clearTimeout(timer));
+      if (mine !== attempt.current) return; // cancelled or declined meanwhile
       const sealed = await seal(peer.key, `ans|${req.id}|${req.kind}`, { signature });
       const r = await post({ action: 'answer', id: req.id, ...sealed });
       if (!r.ok) throw new Error((await r.json().catch(() => ({})))?.error || 'The answer could not be sent.');
       toast.success(tr("Approved on {deviceLabel}.", { deviceLabel: req.deviceLabel }));
       setCurrent(null);
     } catch (e: any) {
+      if (mine !== attempt.current) return;
       const m = String(e?.shortMessage || e?.message || '');
-      toast.error(/reject|denied|cancel/i.test(m) ? tr("You declined in your wallet.") : m || tr("Could not sign."));
+      if (m === 'WALLET_TIMEOUT') toast.error(tr("Your wallet did not answer. Open it, check for a signature request from ledgerchat.org, or reconnect it, then tap Approve again."));
+      else toast.error(/reject|denied|cancel/i.test(m) ? tr("You declined in your wallet.") : m || tr("Could not sign."));
       if (/reject|denied|cancel/i.test(m)) await decline();
     } finally {
-      setBusy(false);
+      if (mine === attempt.current) { setBusy(false); setWalletWait(false); }
     }
-  }, [current, busy, isConnected, address, me, signMessageAsync, signTypedDataAsync, connector, decline, openAppKit]);
+  }, [current, busy, isConnected, address, me, signMessageAsync, signTypedDataAsync, connector, decline, openAppKit, tr]);
 
   if (!current) return null;
   const purpose = SIGN_PURPOSE[current.req.kind];
+  const passkey = isPasskeySession(me);
+  // The wallet this account signs with, and a link that opens it (an app scheme only, lib/auth/wallet-links).
+  const walletApp = passkey ? null : detectConnectedMobileWallet(connector?.name);
+  const walletName = walletApp?.name && walletApp.name !== 'Wallet App' ? walletApp.name : tr('your wallet');
+  const walletHref = walletApp && isMobileDevice() ? safeNativeWalletLink(walletApp.deepLink) : null;
   return (
     <div className="fixed inset-0 z-[600] bg-[#15171c]/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4" role="alertdialog" aria-modal="true" aria-labelledby="link-approve-title">
       <div className="w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl">
@@ -149,14 +182,42 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
         </div>
         <h2 id="link-approve-title" className="mt-3 text-[17px] font-semibold text-[#15171c]">{tr(purpose.title)}</h2>
         <p className="mt-1 text-[13px] text-[#4a505c]">{tr("{0} · linked computer", { 0: <strong>{current.req.deviceLabel}</strong> })}</p>
-        <p className="mt-3 text-[14px] leading-[1.55] text-[#4a505c]">{tr(purpose.body)}</p>
-        <p className="mt-3 text-[12px] text-[#5b606b]">{tr("Sent end-to-end encrypted. Not this computer? Decline and unlink it in Settings → Linked devices.")}</p>
-        <div className="mt-5 flex gap-2">
-          <button type="button" onClick={decline} disabled={busy} className="flex-1 h-11 rounded-xl border border-[#e4e7ec] text-[14px] hover:bg-[#f2f4f7]">{tr("Decline")}</button>
-          <button type="button" onClick={approve} disabled={busy} className="flex-1 h-11 rounded-xl bg-[#15171c] text-white text-[14px] font-medium flex items-center justify-center gap-2">
-            {busy ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : null}
-            {isPasskeySession(me) ? tr("Approve with Face ID") : tr("Approve")}</button>
-        </div>
+        {walletWait ? (
+          <div data-testid="link-wallet-wait" aria-live="polite">
+            <p className="mt-3 text-[15px] font-medium text-[#15171c]">{tr("Accept the request in {wallet}", { wallet: walletName })}</p>
+            <ol className="mt-2 space-y-1.5 text-[14px] leading-[1.5] text-[#4a505c] list-decimal pl-5">
+              <li>{tr("Open {wallet}.", { wallet: walletName })}</li>
+              <li>{tr("Accept the signature request from ledgerchat.org. It is a message, not a payment.")}</li>
+              <li>{tr("Come back to Ledger Chat. Your computer opens its chats by itself.")}</li>
+            </ol>
+            {walletHref ? (
+              <a href={walletHref} className="mt-4 w-full h-11 rounded-xl bg-[#15171c] text-white text-[14px] font-medium flex items-center justify-center gap-2">
+                <ExternalLink size={15} aria-hidden="true" />{tr("Open {wallet}", { wallet: walletName })}
+              </a>
+            ) : null}
+            <div className="mt-2 flex gap-2">
+              <button type="button" onClick={stopWaiting} className="flex-1 h-11 rounded-xl border border-[#e4e7ec] text-[14px] hover:bg-[#f2f4f7]">{tr("Cancel")}</button>
+              <button type="button" onClick={() => { stopWaiting(); try { openAppKit(); } catch { /* no modal */ } }} className="flex-1 h-11 rounded-xl border border-[#e4e7ec] text-[14px] hover:bg-[#f2f4f7]">{tr("Reconnect wallet")}</button>
+            </div>
+            <p className="mt-3 flex items-center gap-2 text-[12px] text-[#5b606b]"><Loader2 size={13} className="animate-spin" aria-hidden="true" />{tr("Waiting for your wallet…")}</p>
+          </div>
+        ) : (
+          <>
+            <p className="mt-3 text-[14px] leading-[1.55] text-[#4a505c]">{tr(purpose.body)}</p>
+            {passkey ? null : (
+              <p className="mt-3 rounded-xl bg-[#f6f7f9] px-3 py-2.5 text-[13px] leading-[1.5] text-[#3a3f4b]">
+                {tr("Your account signs with {wallet}. After you tap Approve, open {wallet}, accept the signature request and come back here.", { wallet: walletName })}
+              </p>
+            )}
+            <p className="mt-3 text-[12px] text-[#5b606b]">{tr("Sent end-to-end encrypted. Not this computer? Decline and unlink it in Settings → Linked devices.")}</p>
+            <div className="mt-5 flex gap-2">
+              <button type="button" onClick={decline} className="flex-1 h-11 rounded-xl border border-[#e4e7ec] text-[14px] hover:bg-[#f2f4f7]">{tr("Decline")}</button>
+              <button type="button" onClick={approve} disabled={busy} className="flex-1 h-11 rounded-xl bg-[#15171c] text-white text-[14px] font-medium flex items-center justify-center gap-2">
+                {busy ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : null}
+                {passkey ? tr("Approve with Face ID") : tr("Approve")}</button>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

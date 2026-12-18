@@ -5325,7 +5325,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           const text = typeof msg === 'string' ? msg : new TextDecoder().decode(msg as Uint8Array);
           setIsWaitingForSignature(true);
           try {
-            toast.message(tr("Approve on your phone"), { description: tr("Open Ledger Chat on your phone to turn on chats on this computer.") });
+            toast.message(tr("Approve on your phone"), { description: tr("Open Ledger Chat on your phone and tap Approve. If your account uses a wallet, accept the signature request in your wallet app and come back to Ledger Chat."), duration: 20_000 });
             return await remoteSign({ kind: 'xmtp', message: text }, { wallet: address });
           } catch (e: any) {
             if (e instanceof RemoteSignError) throw new Error(e.message);

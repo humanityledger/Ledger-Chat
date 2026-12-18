@@ -7063,5 +7063,15 @@
  "The message database key on this device was removed by the browser, so the database was not opened. Clear this device and retry: your messages come back from the network.": "浏览器删除了此设备上消息数据库的密钥，因此未打开数据库。请清除此设备后重试：你的消息会从网络恢复。",
  "You are in a private window": "你正在使用隐私窗口",
  "Ledger Chat cannot keep anything in this browser after you close this window: next time you sign in again, as on a new device.": "关闭此窗口后，Ledger Chat 无法在此浏览器中保留任何内容：下次你需要重新登录，就像在新设备上一样。",
- "To stay signed in, open Ledger Chat in a normal window.": "如需保持登录，请在普通窗口中打开 Ledger Chat。"
+ "To stay signed in, open Ledger Chat in a normal window.": "如需保持登录，请在普通窗口中打开 Ledger Chat。",
+ "your wallet": "你的钱包",
+ "Accept the request in {wallet}": "在 {wallet} 中接受请求",
+ "Open {wallet}.": "打开 {wallet}。",
+ "Accept the signature request from ledgerchat.org. It is a message, not a payment.": "接受来自 ledgerchat.org 的签名请求。这是一条消息，不是付款。",
+ "Come back to Ledger Chat. Your computer opens its chats by itself.": "回到 Ledger Chat。你的电脑会自动打开聊天。",
+ "Open {wallet}": "打开 {wallet}",
+ "Waiting for your wallet…": "正在等待你的钱包…",
+ "Your account signs with {wallet}. After you tap Approve, open {wallet}, accept the signature request and come back here.": "你的账户通过 {wallet} 签名。点按“批准”后，打开 {wallet}，接受签名请求，然后回到这里。",
+ "Your wallet did not answer. Open it, check for a signature request from ledgerchat.org, or reconnect it, then tap Approve again.": "你的钱包没有响应。打开它查看来自 ledgerchat.org 的签名请求，或重新连接，然后再次点按“批准”。",
+ "Open Ledger Chat on your phone and tap Approve. If your account uses a wallet, accept the signature request in your wallet app and come back to Ledger Chat.": "在手机上打开 Ledger Chat 并点按“批准”。如果你的账户使用钱包，请在钱包应用中接受签名请求，然后回到 Ledger Chat。"
 }
