@@ -13,6 +13,8 @@
  * how (MLS and the XMTP SDK are untouched); it only decides what the chat shows meanwhile.
  */
 
+import { toMs } from '@/lib/chat/cleared-chats';
+
 export type SendStatus = 'sending' | 'sent' | 'delivered' | 'read' | 'scheduled';
 
 export interface OptimisticMessage {
@@ -121,14 +123,28 @@ export function strongerStatus(a: string | undefined, b: string | undefined): st
 }
 
 /**
+ * How far this device's clock may be from the network's before a confirmed message takes the
+ * network time (D07). Within it, the local time is kept, so rapid sends never reorder.
+ */
+export const ADOPT_NETWORK_TIME_AFTER_MS = 60_000;
+
+/**
  * The confirmed copy of a message that was shown optimistically: keeps the optimistic render key and
- * position (its local time), so the bubble neither remounts nor moves, and keeps the further status.
+ * the further status, so the bubble never remounts. It keeps its local time (its position) while
+ * that is within a minute of the network time.
+ *
+ * D07 (18 Dec 2026): with a phone clock minutes off, the local time was kept for good: your messages
+ * sat out of order against the replies, and showed another time on your other devices. Beyond a
+ * minute the network time wins; the clientKey keeps the bubble from remounting when it moves.
  */
 export function adoptOptimistic<T extends { id: string; clientKey?: string; sentAtNs: number; status?: string }>(optimistic: T, confirmed: T): T {
+  const localMs = toMs(optimistic.sentAtNs);
+  const networkMs = toMs(confirmed.sentAtNs);
+  const keepLocal = optimistic.sentAtNs !== undefined && (!networkMs || Math.abs(localMs - networkMs) <= ADOPT_NETWORK_TIME_AFTER_MS);
   return {
     ...confirmed,
     clientKey: optimistic.clientKey ?? optimistic.id,
-    ...(optimistic.sentAtNs !== undefined ? { sentAtNs: optimistic.sentAtNs } : {}),
+    ...(keepLocal ? { sentAtNs: optimistic.sentAtNs } : {}),
     status: strongerStatus(strongerStatus(optimistic.status === 'sending' ? undefined : optimistic.status, confirmed.status), 'sent'),
   } as T;
 }
@@ -144,8 +160,14 @@ export interface IncomingReconcileOptions {
   onAdopt?: <T>(msg: T) => T;
 }
 
-/** Matches an in-flight optimistic placeholder for the same conversation and content. */
-export function findMatchingOptimisticIndex<T extends { id: string; conversationId?: string; content?: unknown }>(
+/**
+ * Matches an in-flight optimistic placeholder for the same conversation and content.
+ *
+ * D06 (18 Dec 2026): a bubble marked "Not sent" is never matched. Sending the same text again used
+ * to confirm the failed bubble (with its old time) and drop the new one. Among several in flight
+ * with the same text, the oldest is matched: echoes arrive in the order the sends were queued.
+ */
+export function findMatchingOptimisticIndex<T extends { id: string; conversationId?: string; content?: unknown; failed?: boolean }>(
   list: readonly T[],
   incoming: { conversationId?: string; content?: unknown },
   opts: IncomingReconcileOptions,
@@ -153,16 +175,17 @@ export function findMatchingOptimisticIndex<T extends { id: string; conversation
   const prefix = opts.optimisticPrefix ?? 'optimistic-';
   const convLower = typeof incoming.conversationId === 'string' ? incoming.conversationId.toLowerCase() : '';
   const sameConv = (m: T) => !convLower || !m.conversationId || String(m.conversationId).toLowerCase() === convLower;
+  const inFlight = (m: T) => m.failed !== true;
 
   if (opts.knownOptimisticId) {
-    const idx = list.findIndex((m) => m.id === opts.knownOptimisticId && sameConv(m));
+    const idx = list.findIndex((m) => m.id === opts.knownOptimisticId && sameConv(m) && inFlight(m));
     if (idx !== -1) return idx;
   }
 
   const content = typeof incoming.content === 'string' ? incoming.content : undefined;
   if (content !== undefined) {
     const exactIdx = list.findIndex(
-      (m) => typeof m.id === 'string' && m.id.startsWith(prefix) && sameConv(m) && m.content === content,
+      (m) => typeof m.id === 'string' && m.id.startsWith(prefix) && sameConv(m) && inFlight(m) && m.content === content,
     );
     if (exactIdx !== -1) return exactIdx;
 
@@ -171,6 +194,7 @@ export function findMatchingOptimisticIndex<T extends { id: string; conversation
         typeof m.id === 'string' &&
         m.id.startsWith(prefix) &&
         sameConv(m) &&
+        inFlight(m) &&
         typeof m.content === 'string' &&
         m.content.startsWith('__BURN_') &&
         m.content.endsWith('__::' + content),
@@ -181,63 +205,62 @@ export function findMatchingOptimisticIndex<T extends { id: string; conversation
   return -1;
 }
 
+type Reconcilable = { id: string; clientKey?: string; conversationId?: string; content?: unknown; sentAtNs: number; status?: string; failed?: boolean };
+const byTime = (a: { sentAtNs: number }, b: { sentAtNs: number }) => a.sentAtNs - b.sentAtNs;
+
+/** Puts `incoming` into `list` in place (adopting its optimistic twin when it is ours); no sort. */
+function placeInto<T extends Reconcilable>(list: T[], ids: Set<string>, incoming: T, opts: IncomingReconcileOptions): void {
+  if (ids.has(incoming.id)) return;
+  ids.add(incoming.id);
+  const finish = opts.onAdopt ?? ((x: T) => x);
+  if (opts.isOwnMessage) {
+    const idx = findMatchingOptimisticIndex(list, incoming, opts);
+    if (idx !== -1) {
+      list[idx] = finish(adoptOptimistic(list[idx], incoming));
+      return;
+    }
+  }
+  list.push(incoming);
+}
+
 /**
  * Reconciles a single confirmed/streamed message into `prev`:
  * - skips if `incoming.id` is already present,
  * - swaps a matching optimistic twin in place when `isOwnMessage` is true (never duplicating),
  * - otherwise inserts in timestamp order.
  */
-export function reconcileIncomingMessage<
-  T extends { id: string; clientKey?: string; conversationId?: string; content?: unknown; sentAtNs: number; status?: string },
->(prev: T[], incoming: T, opts: IncomingReconcileOptions): T[] {
+export function reconcileIncomingMessage<T extends Reconcilable>(prev: T[], incoming: T, opts: IncomingReconcileOptions): T[] {
   if (prev.some((m) => m.id === incoming.id)) return prev;
-  const finish = opts.onAdopt ?? ((x: T) => x);
-
-  if (opts.isOwnMessage) {
-    const idx = findMatchingOptimisticIndex(prev, incoming, opts);
-    if (idx !== -1) {
-      const next = [...prev];
-      next[idx] = finish(adoptOptimistic(prev[idx], incoming));
-      return next.sort((a, b) => a.sentAtNs - b.sentAtNs);
-    }
-  }
-
-  return [...prev, incoming].sort((a, b) => a.sentAtNs - b.sentAtNs);
+  const next = [...prev];
+  placeInto(next, new Set(prev.map((m) => m.id)), incoming, opts);
+  return next.sort(byTime);
 }
 
 /**
  * Reconciles a batch of confirmed/polled messages into `prev`:
  * deduplicates existing ids AND atomically replaces matching optimistic twins authored by self.
+ *
+ * D08 (18 Dec 2026): every message is placed first and the list is sorted once. It used to be
+ * sorted once per message: 500 history messages on a thread of 5,000 were 500 full sorts.
  */
-export function reconcileIncomingBatch<
-  T extends {
-    id: string;
-    clientKey?: string;
-    conversationId?: string;
-    content?: unknown;
-    senderInboxId?: string;
-    sentAtNs: number;
-    status?: string;
-  },
->(
+export function reconcileIncomingBatch<T extends Reconcilable & { senderInboxId?: string }>(
   prev: T[],
   incomingList: readonly T[],
   opts: { selfInboxId?: string; optimisticPrefix?: string; onAdopt?: (msg: any) => any } = {},
 ): T[] {
-  const existingIds = new Set(prev.map((m) => m.id));
-  const newItems = incomingList.filter((m) => m?.id && !existingIds.has(m.id));
+  const ids = new Set(prev.map((m) => m.id));
+  const newItems = incomingList.filter((m) => m?.id && !ids.has(m.id));
   if (newItems.length === 0) return prev;
 
   const selfLower = (opts.selfInboxId ?? '').toLowerCase();
-  let cur = [...prev];
+  const cur = [...prev];
   for (const item of newItems) {
     const senderLower = String(item.senderInboxId ?? '').toLowerCase();
-    const isOwn = !!selfLower && senderLower === selfLower;
-    cur = reconcileIncomingMessage(cur, item, {
-      isOwnMessage: isOwn,
+    placeInto(cur, ids, item, {
+      isOwnMessage: !!selfLower && senderLower === selfLower,
       optimisticPrefix: opts.optimisticPrefix,
       onAdopt: opts.onAdopt,
     });
   }
-  return cur;
+  return cur.sort(byTime);
 }

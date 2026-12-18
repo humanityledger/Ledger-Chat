@@ -120,15 +120,17 @@ describe('chat wiring', () => {
 
 describe('one bubble from send to read (no remount, no re-sort, status only forward)', () => {
   it('the render key survives the id swap, whichever path confirms the message', () => {
-    const opt = optimisticMessage({ id: 'optimistic-9-1', senderInboxId: 'me', content: 'hi', conversationId: 'dm-x', sentAtNs: 1_000 });
+    const T = 1_800_000_000_000;
+    const opt = optimisticMessage({ id: 'optimistic-9-1', senderInboxId: 'me', content: 'hi', conversationId: 'dm-x', sentAtNs: T });
     expect(renderKey(opt)).toBe('optimistic-9-1');
     const viaSend = confirmOptimistic([opt], opt.id, 'real-9');
     expect(viaSend[0].id).toBe('real-9');
     expect(renderKey(viaSend[0])).toBe('optimistic-9-1');
-    const viaEcho = adoptOptimistic(opt, { ...opt, id: 'real-9', clientKey: undefined, sentAtNs: 999_000, status: 'sent' });
+    const viaEcho = adoptOptimistic(opt, { ...opt, id: 'real-9', clientKey: undefined, sentAtNs: T + 800, status: 'sent' });
     expect(renderKey(viaEcho)).toBe('optimistic-9-1');
-    // Keeps its local time, so ten rapid sends never reorder when their network times arrive.
-    expect(viaEcho.sentAtNs).toBe(1_000);
+    // Keeps its local time while it is within a minute of the network's, so rapid sends never
+    // reorder when their network times arrive (beyond a minute the network wins: D07).
+    expect(viaEcho.sentAtNs).toBe(T);
   });
 
   it('status never moves backwards, and a receipt that came first is kept on confirmation', () => {

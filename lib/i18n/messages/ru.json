@@ -7026,5 +7026,6 @@
  "Back online. Sending {count} waiting messages.": "Связь восстановлена. Отправляются ожидающие сообщения: {count}.",
  "{sent} of {total} waiting messages were sent. The others stay and are tried again.": "Отправлено ожидающих сообщений: {sent} из {total}. Остальные сохранены и будут отправлены позже.",
  "You received a private payment.": "Вы получили приватный платёж.",
- "You received {amount} privately.": "Вы получили {amount} приватно."
+ "You received {amount} privately.": "Вы получили {amount} приватно.",
+ "A scheduled message to {getDisplayName} is paused because you blocked this contact.": "Запланированное сообщение для {getDisplayName} приостановлено, потому что вы заблокировали этот контакт."
 }

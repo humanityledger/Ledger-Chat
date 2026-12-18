@@ -7026,5 +7026,6 @@
  "Back online. Sending {count} waiting messages.": "Conexión recuperada. Enviando {count} mensajes en espera.",
  "{sent} of {total} waiting messages were sent. The others stay and are tried again.": "Se enviaron {sent} de {total} mensajes en espera. Los demás se quedan y se volverán a intentar.",
  "You received a private payment.": "Has recibido un pago privado.",
- "You received {amount} privately.": "Has recibido {amount} en privado."
+ "You received {amount} privately.": "Has recibido {amount} en privado.",
+ "A scheduled message to {getDisplayName} is paused because you blocked this contact.": "Un mensaje programado para {getDisplayName} está en pausa porque has bloqueado a este contacto."
 }

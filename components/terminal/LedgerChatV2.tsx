@@ -468,7 +468,7 @@ import { Archive, ArchiveRestore, ChevronUp, ChevronDown, MessageSquare, Plus, A
 import { MonitorUp, SwitchCamera } from 'lucide-react';
 import { SquarePen, Palette, BellOff, Keyboard, CalendarClock, CalendarPlus, CircleDot, CheckCheck, PinOff, QrCode, AtSign, BookOpen } from 'lucide-react';
 import { MEETING_JOIN_EVENT, MEETINGS_EVENT, loadMeetings, meetingPreview, parseMeeting, rememberMeeting, upcomingMeetings, type StoredMeeting } from '@/lib/chat/meeting';
-import { SCHEDULED_EVENT, addScheduled, describeSendTime, dueScheduled, loadScheduled, markAttempt, removeScheduled, scheduleTimeError, scheduledForPeer, type ScheduledMessage } from '@/lib/chat/scheduled';
+import { SCHEDULED_EVENT, addScheduled, describeSendTime, dueScheduled, loadScheduled, markAttempt, removeScheduled, scheduleTimeError, scheduledForPeer, thisDeviceId, type ScheduledMessage } from '@/lib/chat/scheduled';
 import { shortAddress as formatAddress } from '@/lib/ui/format';
 import { looksLikeUsername, parseProfileLink } from '@/lib/chat/usernames';
 import { lookupUsername, openProfileLink } from '@/lib/chat/useUsername';
@@ -4433,23 +4433,41 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
   // Sends what is due to the chat each message was written in, whichever chat is open.
   const sendingScheduledRef = useRef(false);
+  const scheduledPausedRef = useRef<Set<string>>(new Set());
   useEffect(() => {
     if (!client || !address) return;
+    const sendDue = async () => {
+      // D17: only what this device sends (its own, or another device's 10 min late), and re-read
+      // right before each send, so an entry another tab or device already sent is not sent again.
+      const due = dueScheduled(loadScheduled(address), Date.now(), thisDeviceId());
+      for (const m of due) {
+        if (!loadScheduled(address).some((x) => x.id === m.id)) continue;
+        // D18: blocked after it was scheduled → it waits, and the person is told once.
+        if (blockedPeersRef.current.has(m.peer)) {
+          if (!scheduledPausedRef.current.has(m.id)) {
+            scheduledPausedRef.current.add(m.id);
+            toast.info(tr("A scheduled message to {getDisplayName} is paused because you blocked this contact.", { getDisplayName: getDisplayName(m.peer) }));
+          }
+          continue;
+        }
+        try {
+          await sendMessage(client, m.peer, m.content, address);
+          removeScheduled(address, m.id);
+        } catch {
+          const left = markAttempt(address, m.id).find((x) => x.id === m.id);
+          if ((left?.attempts ?? 0) === 3) toast.error(tr("A scheduled message to {getDisplayName} has not gone yet. Ledger Chat keeps trying.", { getDisplayName: getDisplayName(m.peer) }));
+        }
+      }
+    };
     const tick = async () => {
       if (sendingScheduledRef.current || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
-      const due = dueScheduled(loadScheduled(address));
-      if (!due.length) return;
+      if (!dueScheduled(loadScheduled(address), Date.now(), thisDeviceId()).length) return;
       sendingScheduledRef.current = true;
       try {
-        for (const m of due) {
-          try {
-            await sendMessage(client, m.peer, m.content, address);
-            removeScheduled(address, m.id);
-          } catch {
-            const left = markAttempt(address, m.id).find((x) => x.id === m.id);
-            if ((left?.attempts ?? 0) === 3) toast.error(tr("A scheduled message to {getDisplayName} has not gone yet. Ledger Chat keeps trying.", { getDisplayName: getDisplayName(m.peer) }));
-          }
-        }
+        // D17: one tab of this device at a time; the others skip this tick.
+        const locks = typeof navigator !== 'undefined' ? (navigator as Navigator & { locks?: LockManager }).locks : undefined;
+        if (locks?.request) await locks.request(`hl-send-scheduled-${address.toLowerCase()}`, { ifAvailable: true }, async (lock) => { if (lock) await sendDue(); });
+        else await sendDue();
       } finally {
         sendingScheduledRef.current = false;
       }
@@ -7472,7 +7490,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 ...mappedMsg,
                 senderAddress: fromPeer ? (isBgGroup ? '' : bgPeerLower) : (address || '').toLowerCase(),
                 conversationId: `dm-${bgPeerLower}`,
-                status: 'delivered',
+                // D34: a message we sent from another device is 'sent' until a receipt says more;
+                // 'delivered' showed two ticks for a message the contact may not have.
+                status: fromPeer ? 'delivered' : 'sent',
               }]).catch(() => {});
               chatDB.saveConversation({
                 peerAddress: bgPeerLower,
