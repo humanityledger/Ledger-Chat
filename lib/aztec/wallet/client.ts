@@ -30,7 +30,7 @@ import { deriveAccountKeys, deriveFeeJuiceClaimSecrets, deriveOxideDepositSalts,
 import { isValidAztecAddress } from '../grumpkin';
 import { parseAmountText, parseUnits } from './amounts';
 import { issueCap, recordedAdmin } from '../token-issuer';
-import { loadBalanceBaseline, loadLocalActivity, mergeActivity, pendingOutcome, saveBalanceBaseline, trackNoteReceipts, upsertActivity, type Activity, type ActivityKind } from './history';
+import { loadBalanceBaseline, loadLocalActivity, mergeActivity, pendingOutcome, saveBalanceBaseline, stampFirstSeen, trackNoteReceipts, upsertActivity, type Activity, type ActivityKind } from './history';
 import { paymentReason, reportPayment } from './payment-report';
 import { assertFeeChoice, identifyNode } from '../fees';
 import { walletNodeRoute } from './node-choice';
@@ -134,6 +134,9 @@ export interface TokenBalance {
   /** Base units held in the public balance (needs shielding before it is private). */
   publicUnits: bigint;
 }
+
+/** W21: a Fee Juice reading younger than this is used as it is for the pre-send check. */
+export const FEE_JUICE_FRESH_MS = 10_000;
 
 export interface WalletSnapshot {
   phase: WalletPhase;
@@ -854,6 +857,17 @@ class PrivateWallet {
   }
 
   /** Reads the Fee Juice balance and pending deposits (Alpha). */
+  /** When the Fee Juice balance was last read (W21). */
+  private feeJuiceReadAt = 0;
+
+  /** W21: the Fee Juice balance for a pre-send check, read again when older than FEE_JUICE_FRESH_MS; null when unknown. */
+  private async feeJuiceForCheck(): Promise<bigint | null> {
+    if (!this.snapshot.feeJuice || Date.now() - this.feeJuiceReadAt > FEE_JUICE_FRESH_MS) {
+      await this.refreshFeeJuice().catch(() => undefined);
+    }
+    return this.snapshot.feeJuice ? this.snapshot.feeJuice.balance : null;
+  }
+
   async refreshFeeJuice(): Promise<FeeJuiceState> {
     const sdk = this.sdk!;
     const me = this.me.toString();
@@ -879,6 +893,7 @@ class PrivateWallet {
         })),
       );
     }
+    this.feeJuiceReadAt = Date.now();
     this.set({ feeJuice: state });
     return state;
   }
@@ -1720,7 +1735,8 @@ class PrivateWallet {
         // Event decoding failing for one token must not hide the others.
       }
     }
-    return mergeActivity(local, fromEvents);
+    // W08: a stable time per movement (first seen here), not the time of this read.
+    return mergeActivity(local, stampFirstSeen(me, fromEvents));
   }
 
   /**
@@ -2019,8 +2035,12 @@ class PrivateWallet {
       if (maxFees) {
         gasSettings.maxFeesPerGas = maxFees;
         const need = maxFeeOf(gasSettings.gasLimits, maxFees);
-        const have = this.snapshot.feeJuice?.balance ?? 0n;
-        if (need > have) {
+        // W21 (18 Dec 2026): decided on a fresh reading. With no reading yet every payment failed
+        // with "not enough Fee Juice" (0 by default); with an old one it passed and the node
+        // dropped it. Read again unless the last reading is a few seconds old; if it cannot be
+        // read at all, the node decides (never 0 for want of data).
+        const have = await this.feeJuiceForCheck();
+        if (have !== null && need > have) {
           const err = new Error(feeShortMessage(need, have));
           upsertActivity(this.me.toString(), { id, kind, status: 'failed', error: err.message, createdAt: Date.now() });
           this.set({ activity: await this.loadActivity().catch(() => this.snapshot.activity) });
@@ -2100,7 +2120,7 @@ class PrivateWallet {
         // Sent but not confirmed in time: it may still be included. Never shown as failed, so nobody sends it twice.
         upsertActivity(me, { id, kind, txHash, status: 'pending', error: UNCONFIRMED_MESSAGE, createdAt: Date.now() });
         this.set({ error: UNCONFIRMED_MESSAGE });
-        throw new Error(UNCONFIRMED_MESSAGE);
+        throw new UnconfirmedSendError(txHash);
       }
       upsertActivity(me, { id, kind, status: 'failed', error: humanError(err), createdAt: Date.now() });
       reportPayment('failed', { kind, network: net, reason: paymentReason(err), ms: Date.now() - started });
@@ -2250,9 +2270,10 @@ function unwrap(sim: any): bigint | number | string {
   return typeof v === 'object' && v !== null && 'toBigInt' in v ? v.toBigInt() : v;
 }
 
-/** Shown when a transaction was sent but not confirmed in time; it may still be included. */
-export const UNCONFIRMED_MESSAGE =
-  'Sent, but not confirmed yet after 10 minutes. It may still go through: check your activity and balance before sending again.';
+// Shown when a transaction was sent but not confirmed in time (lib/aztec/wallet/unconfirmed.ts, light
+// enough for the sheets and their tests to import without the SDK).
+import { UNCONFIRMED_MESSAGE, UnconfirmedSendError, isUnconfirmedError } from './unconfirmed';
+export { UNCONFIRMED_MESSAGE, UnconfirmedSendError, isUnconfirmedError };
 
 /** waitForTx gave up waiting; the transaction itself was handed to the network. */
 export function isConfirmationTimeout(err: any): boolean {

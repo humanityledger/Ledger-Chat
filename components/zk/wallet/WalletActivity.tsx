@@ -190,7 +190,8 @@ function ActivityRow({ a, hidden }: { a: Activity; hidden?: boolean }) {
         </span>
         {reason && (
           <span className="block text-[13px] leading-snug mt-1 break-words" style={{ color: a.status === 'failed' ? BAD : INK_2 }}>
-            {reason}
+            {/* Known reasons are translated; anything else (an SDK message) is shown as it is. */}
+            {t(reason)}
           </span>
         )}
       </span>

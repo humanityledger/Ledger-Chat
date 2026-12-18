@@ -14,7 +14,20 @@
 const KEY = 'hl.payments.paidRequests.v3';
 const KEY_V2 = 'hl.payments.paidRequests.v2';
 const LEGACY_KEY = 'hl.payments.paidRequests.v1';
+/** Announced payments kept (the other person's claims). */
 const MAX = 500;
+/**
+ * W03 (18 Dec 2026): this device's own payments are kept apart and longer. One list of 500 for both
+ * kinds let 500 announcements push out a request this device had paid, and its "Pay" button came back.
+ */
+const MAX_MINE = 2000;
+
+function trimPaid(list: Entry[]): Entry[] {
+  const mine = list.filter((e) => e.by === 'me');
+  const others = list.filter((e) => e.by !== 'me');
+  const keep = new Set<Entry>([...mine.slice(-MAX_MINE), ...others.slice(-MAX)]);
+  return list.filter((e) => keep.has(e));
+}
 const EVENT = 'hl:paid-requests';
 
 export type PaidBy = 'me' | 'peer';
@@ -75,7 +88,12 @@ export function requestSettlement(
   } catch {
     want = null;
   }
-  const announced = new Set(entries.filter((e) => e.by === 'peer' && e.txHash).map((e) => e.txHash!));
+  // W02 (18 Dec 2026): one payment settles one request. The payer could name the same transaction in
+  // several payment messages, and every request it named showed as paid. A transaction counts for the
+  // first request it was announced for on this device, and for no other.
+  const firstRequestOf = new Map<string, string>();
+  for (const e of load(storage)) if (e.by === 'peer' && e.txHash && !firstRequestOf.has(e.txHash)) firstRequestOf.set(e.txHash, e.id);
+  const announced = new Set(entries.filter((e) => e.by === 'peer' && e.txHash && firstRequestOf.get(e.txHash) === req.id).map((e) => e.txHash!));
   const received = activity.some((a) => {
     if (a.kind !== 'receive' || a.status !== 'settled' || !announced.has(tx(a))) return false;
     if (!req.tokenKey || a.token !== req.tokenKey || want === null) return false;
@@ -110,7 +128,7 @@ export function rememberPaidRequest(
   if (by === 'me') list = list.filter((e) => !(e.id === id && e.by === 'me'));
   list.push({ id, txHash: tx, by });
   try {
-    storage?.setItem(KEY, JSON.stringify(list.slice(-MAX)));
+    storage?.setItem(KEY, JSON.stringify(trimPaid(list)));
   } catch {
     /* storage full or blocked: the card simply stays "open" */
   }

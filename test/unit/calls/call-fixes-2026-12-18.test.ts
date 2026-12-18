@@ -96,7 +96,8 @@ describe('B01-B10: starting and answering', () => {
     expect(answer).toContain('if (pendingConn && callerId && !fromCalledPeer(pendingConn.peer, callerId)) {');
   });
   it('B05: an offer never rewrites the call id before it is known to be this call', () => {
-    const ring = slice('const ringForOffer = (', 'const callAge = Date.now() - sentAtNs;');
+    // The offer is now parsed first (L27, lib/calls/signals.ts): the age is read from it.
+    const ring = slice('const ringForOffer = (', 'const callAge = signalAgeMs(offer, sentAtNs, Date.now());');
     expect(ring).not.toContain('remotePeerIdRef.current = callerPeerId');
   });
   it('B06: answering the callee dial waits for ICE like every other path', () => {
@@ -118,7 +119,8 @@ describe('B17-B32: the rest of a call', () => {
     expect(ui).toContain('goLiveDetachRef.current?.();');
     expect(ui).toContain("if (ctx.state === 'suspended') void ctx.resume()");
     expect(ui).toContain("notifyIncomingCallRef.current(msgConvPeer, offerCallType);");
-    expect(ui).toContain('}, [(ledgerSettings as any)?.webrtc_ip_masking, callState]);');
+    // B23 is covered by L04: one effect compares the policy PeerJS was built with and the setting.
+    expect(ui).toContain('}, [ipMaskingOn, callState]);');
     expect(ui).toContain("window.addEventListener('pagehide', onLeave);");
     expect(ui).toContain('watchLocalTracksRef.current(stream);');
     expect(ui).toContain("nav.wakeLock!.request('screen')");

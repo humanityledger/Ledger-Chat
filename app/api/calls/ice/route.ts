@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createHmac } from 'node:crypto';
+import { requireWallet } from '@/lib/security/requireWallet';
+import { remainingTtlSeconds, turnUserLabel } from '@/lib/calls/ice-credentials';
 import { shapeIceServers } from '@/lib/calls/ice';
 import { safeRedisGet, safeRedisSet } from '@/lib/redis/client';
 
@@ -8,7 +10,7 @@ export const runtime = 'nodejs';
 
 /**
  * GET /api/calls/ice — STUN/TURN servers for a call, with short-lived TURN credentials.
- * Signed-in sessions only (middleware). A relay is what makes a call connect when both people are
+ * Signed-in sessions only: the middleware, and the route itself (L28). A relay is what makes a call connect when both people are
  * behind strict NATs or mobile carriers, and what "Hide my IP address in calls" relies on.
  *
  * Configure ONE of (server variables, never NEXT_PUBLIC):
@@ -55,7 +57,24 @@ async function writeSharedCfCache(entry: CachedCfIce): Promise<void> {
   await safeRedisSet(CF_ICE_REDIS_KEY, JSON.stringify(entry), 'EX', ttlSec).catch(() => {});
 }
 
-async function cloudflareIce(cfId: string, cfToken: string): Promise<IceServers | null> {
+type CfIce = { iceServers: IceServers; validUntil: number };
+let cfInFlightEntry: Promise<CfIce | null> | null = null;
+
+async function cloudflareIce(cfId: string, cfToken: string): Promise<CfIce | null> {
+  const now = Date.now();
+  if (cfCache && now < cfCache.expiresAt) return { iceServers: cfCache.iceServers, validUntil: cfCache.validUntil };
+  if (cfInFlightEntry) return cfInFlightEntry;
+  cfInFlightEntry = (async () => {
+    const iceServers = await cloudflareIceServers(cfId, cfToken);
+    if (!iceServers?.length) return null;
+    // The set served is the cache's (fresh, shared or stale): its validity is the cache's.
+    const validUntil = cfCache && cfCache.iceServers === iceServers ? cfCache.validUntil : Date.now() + (TTL_SECONDS * 1000) / 2;
+    return { iceServers, validUntil };
+  })().finally(() => { cfInFlightEntry = null; });
+  return cfInFlightEntry;
+}
+
+async function cloudflareIceServers(cfId: string, cfToken: string): Promise<IceServers | null> {
   const now = Date.now();
   if (cfCache && now < cfCache.expiresAt) return cfCache.iceServers;
   if (cfInFlight) return cfInFlight;
@@ -108,16 +127,21 @@ function urlsFrom(raw: string | undefined): string[] {
     .filter((u) => /^(stun|stuns|turn|turns):/i.test(u));
 }
 
-export async function GET() {
+export async function GET(req?: Request) {
   const headers = { 'cache-control': 'private, no-store' };
+  // L28: the route checks the session itself. Behind the middleware alone, a change of its matcher
+  // would have handed TURN credentials to anyone.
+  const auth = await requireWallet(req);
+  if (auth.errorResponse) return auth.errorResponse;
 
   const cfId = process.env.CLOUDFLARE_TURN_KEY_ID;
   const cfToken = process.env.CLOUDFLARE_TURN_API_TOKEN;
   if (cfId && cfToken && /^[A-Za-z0-9_-]{8,128}$/.test(cfId)) {
-    const iceServers = await cloudflareIce(cfId, cfToken);
-    if (iceServers?.length) {
-      // Valid at least half the TTL from now; the client refreshes before that (lib/calls/media.ts).
-      return NextResponse.json({ iceServers, ttl: TTL_SECONDS / 2, source: 'cloudflare' }, { headers });
+    const cf = await cloudflareIce(cfId, cfToken);
+    const ttl = cf ? remainingTtlSeconds(cf.validUntil, Date.now(), TTL_SECONDS / 2) : 0;
+    if (cf?.iceServers.length && ttl > 0) {
+      // The real time left (L20); the client refreshes 15 minutes before it (lib/calls/media.ts).
+      return NextResponse.json({ iceServers: cf.iceServers, ttl, source: 'cloudflare' }, { headers });
     }
   }
 
@@ -125,7 +149,7 @@ export async function GET() {
   const secret = process.env.TURN_SECRET;
   if (urls.length && secret) {
     // coturn REST API: username = expiry:label, credential = base64(HMAC-SHA1(secret, username)).
-    const username = `${Math.floor(Date.now() / 1000) + TTL_SECONDS}:ledger`;
+    const username = `${Math.floor(Date.now() / 1000) + TTL_SECONDS}:${turnUserLabel(auth.walletAddress, secret)}`;
     const credential = createHmac('sha1', secret).update(username).digest('base64');
     return NextResponse.json({ iceServers: [{ urls, username, credential }], ttl: TTL_SECONDS, source: 'coturn' }, { headers });
   }

@@ -195,7 +195,9 @@ describe('E-401: the payer named in a payment message becomes a known sender', (
     const at = card.indexOf('getPrivateWallet().ensureSender(msg.sender)');
     expect(at).toBeGreaterThan(-1);
     expect(at).toBeLessThan(card.indexOf('if (!msg) return null;'));
-    expect(card).toMatch(/if \(!msg\?\.sender \|\| isMe \|\| !walletOpen\) return;/);
+    // W09 (18 Dec 2026): also needs the wallet's address, and admitSender's limits.
+    expect(card).toMatch(/if \(!msg\?\.sender \|\| isMe \|\| !walletOpen \|\| !walletAddress\) return;/);
+    expect(card).toMatch(/if \(!admitSender\(kv, walletAddress, senderInboxId, msg\.sender\)\) return;/);
   });
   it('ensureSender validates the address, skips itself and known senders, and coalesces the refresh', () => {
     const fn = client.slice(client.indexOf('async ensureSender('), client.indexOf('private queueRefresh('));

@@ -14,6 +14,8 @@
  * (XMTP's sentAtNs) and converted.
  */
 
+import { diag } from '@/lib/xmtp/diag';
+
 export function toMs(t: unknown): number {
   let n: number;
   if (typeof t === 'number') n = t;
@@ -23,6 +25,23 @@ export function toMs(t: unknown): number {
   else return 0;
   if (!Number.isFinite(n) || n <= 0) return 0;
   return n > 1e14 ? Math.floor(n / 1e6) : n;
+}
+
+/** How far ahead of this device's clock a cut-off or a read mark may be (T5). */
+export const FUTURE_SKEW_MS = 5 * 60_000;
+
+/**
+ * T5 (18 Dec 2026, D09 D10): a time that becomes a cut-off, a read mark or a synced value is never
+ * more than `skewMs` ahead of now. A row stamped a year ahead (a sender's clock, a server queue)
+ * used to become a cut that hid every new message from that person, on every device, for a year.
+ * A clamped value leaves a diagnostic line (never an address or content).
+ */
+export function clampFutureMs(ms: number, now = Date.now(), skewMs = FUTURE_SKEW_MS, source = 'time'): number {
+  if (!Number.isFinite(ms)) return 0;
+  const limit = now + skewMs;
+  if (ms <= limit) return ms;
+  try { diag('clock.future_clamped', { source, aheadMin: Math.round((ms - now) / 60_000) }); } catch { /* diagnostics only */ }
+  return limit;
 }
 
 function storage(): Storage | undefined {
@@ -83,6 +102,7 @@ export function markCleared(
   s: Storage | undefined = storage(),
 ): boolean {
   if (!s || !peer || !(atMs > 0)) return false;
+  atMs = clampFutureMs(atMs, Date.now(), FUTURE_SKEW_MS, 'cleared');
   try {
     for (const k of keysFor(peer, owners, true)) s.setItem(k, String(atMs));
     return clearedAtMs(peer, owners, s) >= atMs;
@@ -102,7 +122,7 @@ export function clearCutoff(nowMs: number, shownTimes: ReadonlyArray<unknown>): 
     const ms = toMs(t);
     if (ms > max) max = ms;
   }
-  return max;
+  return clampFutureMs(max, nowMs, FUTURE_SKEW_MS, 'clear_cutoff');
 }
 
 /** True when a message sent at `sentAt` is still shown after a clear at `clearedAt`. */
@@ -218,6 +238,7 @@ export function markDeleted(
   s: Storage | undefined = storage(),
 ): boolean {
   if (!s || !peer || !(atMs > 0)) return false;
+  atMs = clampFutureMs(atMs, Date.now(), FUTURE_SKEW_MS, 'deleted');
   if (!markCleared(peer, owners, atMs, s)) return false;
   try {
     for (const k of deletedKeysFor(peer, owners, true)) s.setItem(k, String(atMs));
@@ -260,11 +281,25 @@ export function unmarkCleared(
   }
 }
 
-function rescuedKey(peer: string, owners: ReadonlyArray<string | null | undefined>): string {
-  const real = validOwners(owners);
-  const o = real[0]?.toLowerCase();
+/**
+ * D11 (18 Dec 2026): one key per owner. The rescue used to be written and read under the first
+ * owner only, and callers pass [effectiveAddress, address] or just [address]: a message rescued
+ * under one was not found under the other after a reload, and was hidden again. It is now
+ * written under every owner and read from all of them (and from the unscoped key).
+ */
+function rescuedKeys(peer: string, owners: ReadonlyArray<string | null | undefined>): string[] {
   const p = peer.toLowerCase();
-  return o ? `ledger_rescued_${o}_${p}` : `ledger_rescued_${p}`;
+  const scoped = [...new Set(validOwners(owners).map(o => `ledger_rescued_${o.toLowerCase()}_${p}`))];
+  return scoped.length ? scoped : [`ledger_rescued_${p}`];
+}
+
+function readRescued(s: Storage, key: string): string[] {
+  try {
+    const cur = JSON.parse(s.getItem(key) || '[]');
+    return Array.isArray(cur) ? cur.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
 }
 
 /** Records a newly received post-clear message id rescued across clock skew so reloads keep it. */
@@ -275,14 +310,12 @@ export function markRescuedMessage(
   s: Storage | undefined = storage(),
 ): void {
   if (!s || !peer || !msgId) return;
-  try {
-    const key = rescuedKey(peer, owners);
-    const cur: string[] = JSON.parse(s.getItem(key) || '[]');
-    if (Array.isArray(cur) && !cur.includes(msgId)) {
-      const next = [...cur.slice(-49), msgId];
-      s.setItem(key, JSON.stringify(next));
-    }
-  } catch { /* ignored */ }
+  for (const key of rescuedKeys(peer, owners)) {
+    try {
+      const cur = readRescued(s, key);
+      if (!cur.includes(msgId)) s.setItem(key, JSON.stringify([...cur.slice(-49), msgId]));
+    } catch { /* quota: the other owners' keys may still take it */ }
+  }
 }
 
 export function isRescuedMessage(
@@ -292,12 +325,9 @@ export function isRescuedMessage(
   s: Storage | undefined = storage(),
 ): boolean {
   if (!s || !peer || !msgId) return false;
-  try {
-    const cur = JSON.parse(s.getItem(rescuedKey(peer, owners)) || '[]');
-    return Array.isArray(cur) && cur.includes(msgId);
-  } catch {
-    return false;
-  }
+  const keys = new Set([...rescuedKeys(peer, owners), `ledger_rescued_${peer.toLowerCase()}`]);
+  for (const key of keys) if (readRescued(s, key).includes(msgId)) return true;
+  return false;
 }
 
 export function clearRescuedMessages(
@@ -306,10 +336,9 @@ export function clearRescuedMessages(
   s: Storage | undefined = storage(),
 ): void {
   if (!s || !peer) return;
-  try {
-    s.removeItem(rescuedKey(peer, owners));
-    s.removeItem(`ledger_rescued_${peer.toLowerCase()}`);
-  } catch { /* ignored */ }
+  for (const key of new Set([...rescuedKeys(peer, owners), `ledger_rescued_${peer.toLowerCase()}`])) {
+    try { s.removeItem(key); } catch { /* ignored */ }
+  }
 }
 
 /** True when a list line belongs to a deleted conversation with nothing newer than the deletion. */

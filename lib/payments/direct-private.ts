@@ -59,7 +59,15 @@ export interface DirectPaymentRequest {
    * payment's fee as the public fee payer. Applied after every check, right before the send.
    */
   publicFeePayerConfirmed?: boolean;
+  /**
+   * W25: the payee address the person saw and whose fingerprint they confirmed. When given, the
+   * payment is refused if the chat's pinned address is another one by the time it is sent.
+   */
+  confirmedPayee?: string;
 }
+
+/** Refusal when the pinned address changed between confirmation and sending (W25). */
+export const PAYEE_CHANGED = 'This person shared a different Aztec address since you confirmed it. Nothing was sent. Check the new fingerprint and confirm again.';
 
 export interface DirectPaymentDeps {
   nodeInfo(): Promise<{ l1ChainId: number | bigint | string }>;
@@ -92,6 +100,12 @@ export async function sendDirectPrivatePayment(r: DirectPaymentRequest, deps?: D
   const network = feeNetworkFromL1ChainId(Number((await d.nodeInfo()).l1ChainId));
   const binding = await d.binding(r.dmPeerInboxId, r.selfInboxId);
   if (!binding.address) throw new Error('This person has not shared an Aztec address in this chat yet.');
+  // W25 (18 Dec 2026): the address paid is the one whose fingerprint the person confirmed. The
+  // binding is read again here, and a newer verified address announced in between used to be paid
+  // without its fingerprint being shown.
+  if (r.confirmedPayee !== undefined && r.confirmedPayee.toLowerCase() !== binding.address.toLowerCase()) {
+    throw new Error(PAYEE_CHANGED);
+  }
   const pre = checkAgreementContext({
     nodeNetwork: network,
     buildNetwork: cfg.network,

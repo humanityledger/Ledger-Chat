@@ -21,7 +21,7 @@ describe('message entrance', () => {
     const opt = read('lib/chat/optimistic-send.ts');
     expect(opt).toMatch(/clientKey: optimistic\.clientKey \?\? optimistic\.id/);
     expect(opt).toMatch(/adoptOptimistic\(opt as any, m as any\)/); // confirmOptimistic (send resolved)
-    expect(opt).toMatch(/adoptOptimistic\(prev\[idx\], incoming\)/); // reconcileIncomingMessage (stream)
+    expect(opt).toMatch(/adoptOptimistic\(list\[idx\], incoming\)/); // placeInto: reconcileIncomingMessage and the batch (stream, D08)
     expect(opt).toMatch(/export function reconcileIncomingBatch</);
     expect(chat).toMatch(/confirmOptimistic\(prev, optimisticId, realId\)/);
     expect(chat).toMatch(/reconcileIncomingMessage\(prev, mappedMsg,/);

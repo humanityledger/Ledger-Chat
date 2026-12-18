@@ -47,11 +47,17 @@ const KEY = (aztecAddress: string) => `hl_aztec_activity_v1_${aztecAddress.toLow
  */
 export const MAX_ACTIVITY = 2000;
 
-/** Ids of this device's own operations already subtracted from the baseline (the same 400 as before). */
-const MAX_ACCOUNTED = 400;
+/**
+ * Ids of this device's own operations already subtracted from the baseline. W06 (18 Dec 2026): it was
+ * 400 while the history keeps MAX_ACTIVITY entries, so past 400 settled operations the oldest ids fell
+ * out, were subtracted again at the next read, and faked falls that hid real receipts, at every read.
+ * It now holds as many as the history, and only ids still in it (an id gone from the history can never
+ * be counted again).
+ */
+const MAX_ACCOUNTED = MAX_ACTIVITY;
 
 /** Wallet records kept on this device across sign-out: no keys, no secrets, only what the wallet did. */
-export const WALLET_RECORD_PREFIXES = ['hl_aztec_activity_v1_', 'hl_aztec_balance_baseline_v1_', 'hl.payments.paidrequests.'] as const;
+export const WALLET_RECORD_PREFIXES = ['hl_aztec_activity_v1_', 'hl_aztec_balance_baseline_v1_', 'hl.payments.paidrequests.', 'hl_aztec_firstseen_v1_'] as const;
 
 export function isWalletRecordKey(key: string): boolean {
   const k = String(key || '').toLowerCase();
@@ -68,10 +74,34 @@ export function trimActivity(items: ReadonlyArray<Activity>, max: number = MAX_A
   return [...keep, ...failed].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
 }
 
+const KINDS: ReadonlySet<string> = new Set(['shield', 'unshield', 'send', 'receive', 'faucet', 'deploy', 'issue', 'operator']);
+const STATUSES: ReadonlySet<string> = new Set(['proving', 'pending', 'settled', 'failed']);
+
+/** W18: an entry is used only with the fields every reader of the activity relies on. */
+export function isActivity(x: unknown): x is Activity {
+  if (!x || typeof x !== 'object') return false;
+  const a = x as Record<string, unknown>;
+  return typeof a.id === 'string' && a.id.length > 0 &&
+    typeof a.kind === 'string' && KINDS.has(a.kind) &&
+    typeof a.status === 'string' && STATUSES.has(a.status) &&
+    typeof a.createdAt === 'number' && Number.isFinite(a.createdAt) &&
+    (a.amount === undefined || (typeof a.amount === 'string' && /^\d+$/.test(a.amount))) &&
+    (a.txHash === undefined || typeof a.txHash === 'string');
+}
+
+/**
+ * The stored activity. W18 (18 Dec 2026): a damaged value ('{}', broken entries) used to break
+ * upsertActivity, which runs at the start of every payment; invalid entries are now left out.
+ */
 export function loadLocalActivity(aztecAddress: string): Activity[] {
   try {
     const raw = window.localStorage.getItem(KEY(aztecAddress));
-    return raw ? (JSON.parse(raw) as Activity[]) : [];
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) { console.warn('[wallet] stored activity was not a list; ignored'); return []; }
+    const ok = parsed.filter(isActivity);
+    if (ok.length !== parsed.length) console.warn('[wallet] stored activity had invalid entries; ignored', parsed.length - ok.length);
+    return ok;
   } catch {
     return [];
   }
@@ -98,6 +128,41 @@ export function upsertActivity(aztecAddress: string, item: Activity): Activity[]
 }
 
 /** Merge local records with event-derived ones, newest first, without duplicates. */
+/** W08: how many first-seen times are kept per wallet (oldest dropped). */
+export const MAX_FIRST_SEEN = 5000;
+const FIRST_SEEN_KEY = (aztecAddress: string) => `hl_aztec_firstseen_v1_${aztecAddress.toLowerCase()}`;
+type KVLike = { getItem(k: string): string | null; setItem(k: string, v: string): void };
+
+/**
+ * W08 (18 Dec 2026): the time shown for a movement rebuilt from the private events. It was the time
+ * of each read (Date.now() in every loadActivity), so every receipt and send showed as "Today" at
+ * the current time, moved at every refresh, and the CSV export carried false dates. Without a block
+ * time, the first time this device saw the movement is kept and reused.
+ */
+export function stampFirstSeen(aztecAddress: string, items: Activity[], now = Date.now(), kv: KVLike | null = (typeof window !== 'undefined' ? window.localStorage : null)): Activity[] {
+  let seen: Record<string, number> = {};
+  try {
+    const parsed: unknown = JSON.parse(kv?.getItem(FIRST_SEEN_KEY(aztecAddress)) ?? '{}');
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) if (typeof v === 'number' && Number.isFinite(v)) seen[k] = v;
+    }
+  } catch { /* unreadable: start over */ }
+  let changed = false;
+  const out = items.map((a) => {
+    const at = seen[a.id];
+    if (at !== undefined) return { ...a, createdAt: at };
+    seen[a.id] = now;
+    changed = true;
+    return { ...a, createdAt: now };
+  });
+  if (changed && kv) {
+    const entries = Object.entries(seen);
+    if (entries.length > MAX_FIRST_SEEN) seen = Object.fromEntries(entries.sort((x, y) => y[1] - x[1]).slice(0, MAX_FIRST_SEEN));
+    try { kv.setItem(FIRST_SEEN_KEY(aztecAddress), JSON.stringify(seen)); } catch { /* storage full: the times stay for this read */ }
+  }
+  return out;
+}
+
 export function mergeActivity(local: Activity[], fromEvents: Activity[]): Activity[] {
   const byTx = new Map<string, Activity>();
   const out: Activity[] = [];
@@ -231,9 +296,10 @@ export function trackNoteReceipts(input: {
       receipts.push({ id: `note-sync:${b.key}:${now}`, kind: 'receive', token: b.key, amount: rise.toString(), status: 'settled', createdAt: now });
     }
   }
+  const present = new Set(input.activity.map((a) => a.id));
   return {
     receipts,
-    baseline: { balances, accounted: [...accounted].slice(-MAX_ACCOUNTED), ...(Object.keys(floors).length ? { floors } : {}) },
+    baseline: { balances, accounted: [...accounted].filter((id) => present.has(id)).slice(-MAX_ACCOUNTED), ...(Object.keys(floors).length ? { floors } : {}) },
   };
 }
 
@@ -266,14 +332,23 @@ export const DROP_GRACE_MS = 30 * 60_000;
  * to leave it as it is. `ageMs` is how long ago the entry was last updated.
  */
 export function pendingOutcome(
-  receipt: { isMined?: () => boolean; isDropped?: () => boolean; hasExecutionSucceeded?: () => boolean; blockNumber?: unknown; error?: string } | null | undefined,
+  receipt: { isMined?: () => boolean; isDropped?: () => boolean; hasExecutionSucceeded?: () => boolean; status?: unknown; blockNumber?: unknown; error?: string } | null | undefined,
   ageMs: number,
 ): Partial<Activity> | null {
   if (!receipt) return null;
   if (receipt.isMined?.()) {
-    if (receipt.hasExecutionSucceeded?.() !== false) {
+    // W17 (18 Dec 2026): success must be stated. A receipt without hasExecutionSucceeded (another
+    // SDK) used to count as success, so a reverted transaction was shown as settled. Without the
+    // method, the receipt's status says it; if nothing says it, the entry keeps waiting.
+    const ok = typeof receipt.hasExecutionSucceeded === 'function'
+      ? receipt.hasExecutionSucceeded()
+      : typeof receipt.status === 'string' && /revert|fail/i.test(receipt.status) ? false
+        : typeof receipt.status === 'string' && /success/i.test(receipt.status) ? true
+          : null;
+    if (ok === true) {
       return { status: 'settled', blockNumber: Number(receipt.blockNumber ?? 0) || undefined, error: undefined };
     }
+    if (ok === null) return { error: 'The network included this transaction; its result could not be read yet.' };
     return { status: 'failed', error: 'The network included this transaction but it reverted. Check your balance before trying again.' };
   }
   if (receipt.isDropped?.() && ageMs > DROP_GRACE_MS) {

@@ -11,6 +11,8 @@
  * wallet sheet is offered on the test network only; on Alpha it is refused.
  */
 
+import { unconfirmedTxHash } from '@/lib/aztec/wallet/unconfirmed';
+import { toast } from 'sonner';
 import React, { useEffect, useRef, useState } from 'react';
 import { singleFlight } from '@/lib/aztec/single-flight';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -225,11 +227,19 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
     setStartedAt(Date.now());
     try {
       const { sendDirectPrivatePayment } = await import('@/lib/payments/direct-private');
-      const { txHash } = await sendDirectPrivatePayment({ token, amount, dmPeerInboxId, selfInboxId, ack: useAck, publicFeePayerConfirmed });
+      const { txHash } = await sendDirectPrivatePayment({ token, amount, dmPeerInboxId, selfInboxId, ack: useAck, publicFeePayerConfirmed, confirmedPayee: payee?.address });
       onPaid(txHash, token);
       onClose();
     } catch (e) {
-      if (isPrivateFeeUnavailable(e)) setFeeAsk({ ack: useAck });
+      // W24: handed to the network but not confirmed in time. It may still go through: the payment
+      // is announced with its hash (the cards on both sides follow the network) and the request is
+      // marked as being paid, so nobody pays it twice.
+      const pendingHash = unconfirmedTxHash(e);
+      if (pendingHash) {
+        onPaid(pendingHash, token);
+        toast.info(tr("Sent, not confirmed yet. The chat shows it as waiting until the network includes it."));
+        onClose();
+      } else if (isPrivateFeeUnavailable(e)) setFeeAsk({ ack: useAck });
       else setError(tr("{humanError} Nothing was sent unless your wallet activity shows the transaction.", { humanError: humanError(e) }));
     } finally {
       setBusy(false);

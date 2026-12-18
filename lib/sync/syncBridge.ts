@@ -26,3 +26,19 @@ export function syncLocal(account: string, changes: Record<string, SyncValue>): 
     try { _setSynced(account, changes); } catch { /* sync not ready yet */ }
   }
 }
+
+let _syncedKeys: ((account: string, prefix: string) => string[]) | null = null;
+
+/** Called by runtime.ts once: lists the synced keys of an account that start with a prefix. */
+export function registerSyncKeysReader(fn: (account: string, prefix: string) => string[]): void {
+  _syncedKeys = fn;
+}
+
+/**
+ * The synced keys with this prefix that still hold a value (L26: what a local clear must also
+ * tombstone). Empty when sync has not started.
+ */
+export function syncedKeys(account: string, prefix: string): string[] {
+  if (!_syncedKeys || !account) return [];
+  try { return _syncedKeys(account, prefix); } catch { return []; }
+}
