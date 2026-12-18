@@ -17,6 +17,7 @@
 
 import { decodeDraft, encodeDraft } from '@/lib/chat/draft-sync';
 import { MAX_CALL_RECORDS } from '@/lib/wallet/callHistory';
+import { appendHiddenId } from '@/lib/chat/deleted-messages';
 import {
   applyOps, isValidOp, maxTime, nextTime, stateToOps,
   type SyncOp, type SyncState, type SyncValue,
@@ -398,17 +399,8 @@ export class DeviceStateStore {
           const scopes = typeof v === 'string' && v !== 'global' ? [v.toLowerCase(), 'global'] : ['global'];
           if (v === true || typeof v === 'string') {
             for (const scope of scopes) {
-              const sk = `hl_deleted_msg_${scope}`;
-              let arr: string[] = [];
-              try {
-                const parsed = JSON.parse(this.kv.getItem(sk) || '[]');
-                if (Array.isArray(parsed)) arr = parsed.filter((x): x is string => typeof x === 'string');
-              } catch {}
-              if (!arr.includes(peer)) {
-                arr.push(peer);
-                if (arr.length > 2000) arr.shift();
-                this.kv.setItem(sk, JSON.stringify(arr));
-              }
+              // D14: the same list as lib/chat/deleted-messages.ts, and the same overflow into digests.
+              appendHiddenId(this.kv, `hl_deleted_msg_${scope}`, peer);
             }
           }
           break;

@@ -97,29 +97,53 @@ export function wins(a: SyncEntry, b: SyncEntry | undefined): boolean {
   return a.d > b.d;
 }
 
+/** Keys whose value is a moment in the past (a cut-off, a read mark): never ahead of now (T5). */
+const TIME_VALUE = /^(?:(?:cleared|deleted|read):|notes_clear$)/;
+/** How far ahead of the receiving device's clock such a value may be (same as clampFutureMs). */
+export const FUTURE_VALUE_SKEW_MS = 5 * 60_000;
+
 /**
  * Apply ops to a state. Returns the keys whose value actually changed, so the
  * caller only touches what moved. The input state is not mutated.
+ *
+ * D10 (T5, 18 Dec 2026): a cut-off or read mark more than 5 minutes ahead of this device's clock is
+ * cut to now + 5 min. A device with its clock a year ahead used to set a cut that hid every new
+ * message on all the others, and a read mark that marked unseen messages as read. Only the value is
+ * cut, never the entry's time, so last-writer-wins still converges.
  */
-export function applyOps(state: SyncState, ops: SyncOp[]): { state: SyncState; changed: string[] } {
+export function applyOps(state: SyncState, ops: SyncOp[], now = Date.now()): { state: SyncState; changed: string[] } {
   const next: SyncState = { ...state };
-  const changed: string[] = [];
+  const changed = new Set<string>(); // D13: was an array searched once per op
+  const limit = now + FUTURE_VALUE_SKEW_MS;
   for (const op of ops) {
     if (!isValidOp(op)) continue;
-    const [k, v, t, d] = op;
+    const [k, raw, t, d] = op;
+    const v = typeof raw === 'number' && raw > limit && TIME_VALUE.test(k) ? limit : raw;
     const entry: SyncEntry = { v, t, d };
     if (wins(entry, next[k])) {
       const before = next[k]?.v;
       next[k] = entry;
-      if (before !== v && !changed.includes(k)) changed.push(k);
+      if (before !== v) changed.add(k);
     }
   }
-  return { state: next, changed };
+  return { state: next, changed: [...changed] };
 }
 
+/**
+ * Settings a new device must never miss, sent first in a snapshot (T10). Without this, the cap
+ * kept only the newest entries, and growing families (callrec, delmsg, savedmsg, sched, meeting)
+ * pushed an old lock or block out: a locked chat showed open on a new device (D12).
+ */
+const SNAPSHOT_FIRST = /^(?:blocked|locked|secret|muted|muteuntil|archived|pinned|cleared|deleted|g8req):/;
+
 export function stateToOps(state: SyncState, limit = 5000): SyncOp[] {
-  return Object.entries(state)
-    .sort((a, b) => b[1].t - a[1].t) // newest first, so a cap keeps what matters
+  const newestFirst = (a: [string, SyncEntry], b: [string, SyncEntry]) => b[1].t - a[1].t || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+  const first: Array<[string, SyncEntry]> = [];
+  const rest: Array<[string, SyncEntry]> = [];
+  for (const kv of Object.entries(state)) (SNAPSHOT_FIRST.test(kv[0]) ? first : rest).push(kv);
+  first.sort(newestFirst);
+  rest.sort(newestFirst); // newest first, so a cap keeps what matters
+  return [...first, ...rest]
     .slice(0, limit)
     .map(([k, e]) => [k, e.v, e.t, e.d]);
 }

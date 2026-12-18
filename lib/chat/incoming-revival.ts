@@ -16,7 +16,7 @@
  * inputs and gets the same answer.
  */
 
-import { toMs, unmarkDeleted } from '@/lib/chat/cleared-chats';
+import { clampFutureMs, toMs, unmarkDeleted } from '@/lib/chat/cleared-chats';
 
 /** Used only when nothing was on screen: how far behind the network this device may be. */
 export const SKEW_GRACE_MS = 5 * 60_000;
@@ -189,6 +189,7 @@ export function reviveDeletedChat(
 export async function collectPreDeleteHistory(
   sources: { db?: () => Promise<Array<{ id?: unknown; sentAtNs?: unknown }>>; xmtp?: () => Promise<Array<{ id?: unknown; sentAtNs?: unknown }>> },
   budgetMs = 300,
+  now = Date.now(),
 ): Promise<{ ids: string[]; maxPersistedMs: number }> {
   const within = <T,>(p: Promise<T>, fallback: T) => Promise.race([p.catch(() => fallback), new Promise<T>(r => setTimeout(() => r(fallback), budgetMs))]);
   const [db, xm] = await Promise.all([
@@ -197,7 +198,14 @@ export async function collectPreDeleteHistory(
   ]);
   const ids: string[] = [];
   let maxPersistedMs = 0;
-  for (const r of db) { if (r.id != null) ids.push(String(r.id)); const t = toMs(r.sentAtNs); if (t > maxPersistedMs) maxPersistedMs = t; }
+  // D09 (T5): like deletionWatermark, a row stamped beyond the skew window never raises the cut
+  // (it is synced as cleared:/deleted: and hid every new message on every device until then).
+  // Its id is still remembered above, so the row itself stays hidden.
+  for (const r of db) {
+    if (r.id != null) ids.push(String(r.id));
+    const t = toMs(r.sentAtNs);
+    if (t > maxPersistedMs && clampFutureMs(t, now, SKEW_GRACE_MS, 'pre_delete_history') === t) maxPersistedMs = t;
+  }
   for (const r of xm) if (r.id != null) ids.push(String(r.id));
   return { ids: ids.slice(-SNAPSHOT_IDS), maxPersistedMs };
 }
