@@ -178,3 +178,30 @@ El shim ahora carga también los módulos JSON, así que se ejecutan más archiv
   - check:copy y check:patterns pasan.
   - tsc parcial sobre los 32 archivos cambiados: los errores nuevos solo vienen del entorno, porque aquí no están `@types/node` ni los tipos de Next (`node:crypto`, y el `walletAddress` que no se estrecha porque `NextResponse` es `any`; el mismo caso ya existía en la ruta de la cola en main).
 - Pendiente de verificar en tu entorno: vitest real (sobre todo los archivos que el shim no carga y las guardas de fuente), `tsc --noEmit`, `next build`, eslint y pruebas en dispositivo.
+
+---
+
+# Rebase sobre main c63b320 — 18-Dic-2026
+
+Main había incorporado los arreglos del primer prompt (A, B, C) después de `aff1b2e`. Las dos fases se han rebasado encima de `c63b320`, y los solapamientos se resolvieron así:
+
+- **B23 (main) y L04 (esta rama).** Las dos reconstruían PeerJS al cambiar «Ocultar mi IP». Queda L04, que además impide empezar una llamada con un peer creado con otra política. Sin esto, PeerJS se reconstruía dos veces.
+- **B34 (main) y L03 (esta rama).** Una sola regla para decidir si una señal es de la llamada actual: `signalBelongsToCall` de main, que tiene en cuenta la diferencia de reloj, tanto en el stream como en el historial. Se retira `callSessionAtRef`. El lector único de señales (L15) se mantiene.
+- **B05 (main) y L27 (esta rama).** La oferta se valida antes de sonar (L27) y el id de PeerJS se asigna como lo hace main.
+- **Combinados con los cambios de main:**
+  - `lib/wallet/callHistory.ts`: se conservan B13 (`MAX_CALL_RECORDS`) y B14 (`collapseCallRecords`), y se añaden L16, L17, L26 y L33.
+  - `own-installations`: primero sincroniza y busca DMs conocidos (A04, main), después pagina con cursor (D01).
+  - `WalletSheets`: usa `cleanAmount` de main junto con W30.
+- Los diccionarios de i18n se fusionaron: se conservan los textos de main y se añaden las claves nuevas.
+- Para que tres tests de main (`call-fixes-2026-12-18`, `ice-config`, `call-boards-162-165-176`) sigan el código fusionado se ajustaron sus guardas de fuente. No se quitó ninguna aserción sin poner otra equivalente.
+
+Evidencia con el mismo shim:
+
+| Código | Pasan | Fallan | No cargan |
+|---|---|---|---|
+| main c63b320 | 1714 | 58 | 84 |
+| esta rama | 1872 | 58 | 84 |
+
+- Los 58 fallos son los mismos en los dos.
+- Las únicas diferencias por archivo son los 16 archivos de test nuevos, todos en verde.
+- check:copy, check:patterns e i18n coverage pasan.
