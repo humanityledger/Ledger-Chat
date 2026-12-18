@@ -193,7 +193,7 @@ import { hiddenIds, isHidden, markDeletedForMe, markRevoked, shouldHonourRevoke 
 import { getPeerProfile, requestPeerProfile, setPeerProfile, subscribePeerProfile } from '@/lib/chat/peerProfiles';
 import { canMove as canMoveCall } from '@/lib/calls/machine';
 import { coldContactDecision, quarantinePeer, setAdmittedPeers } from '@/lib/g8/quarantine';
-import { compareChats, newerLastAt, orderChats } from '@/lib/chat/chat-order';
+import { compareChats, newerLastAt, orderChats, uniqueChats } from '@/lib/chat/chat-order';
 import { isPasskeySession, signWithPasskey } from '@/lib/g8/passkeyAccount';
 import { IdentityWelcome } from '@/components/personhood/IdentityWelcome';
 import { EthereumAccessNotice } from '@/components/personhood/EthereumAccessNotice';
@@ -4846,7 +4846,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       const stored = idleStorage.read(`ledger_chat_history_${address}`);
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (parsed.conversations) merged = parsed.conversations;
+        // A list saved with one line per duplicate DM (before 18 Dec 2026) is read back as one line per person.
+        if (parsed.conversations) merged = uniqueChats(parsed.conversations as ConversationMeta[]);
       }
 
       // Paint cached conversations immediately on first frame while server sync runs in parallel.
@@ -4961,7 +4962,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         }
       }
       
-      merged = orderChats(merged);
+      merged = orderChats(uniqueChats(merged));
 
       setConversations(merged);
     } catch (e) {}
@@ -5230,7 +5231,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const contactsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const persistToLocal = useCallback((arr: ConversationMeta[]) => {
     if (!address) return;
-    const stored = arr.map((c) => previewAfterClear(c, clearedAtMs(c.peerAddress, [address]))).filter((c) => !hiddenAfterDelete(c, deletedAtMs(c.peerAddress, [address])));
+    const stored = uniqueChats(arr).map((c) => previewAfterClear(c, clearedAtMs(c.peerAddress, [address]))).filter((c) => !hiddenAfterDelete(c, deletedAtMs(c.peerAddress, [address])));
     // Off the main thread's critical path: queued, serialized once per idle flush (lib/perf/idle-storage.ts).
     idleStorage.set(`ledger_chat_history_${address}`, () => JSON.stringify({ conversations: stored.map((c) => (c.lastMessage ? { ...c, lastMessage: lastMessageOf(c.lastMessage) } : c)) }));
     
@@ -5666,8 +5667,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           if (toRevive.length > 0 || previewUpdates.size > 0) {
             setConversations(prev => {
               const prevMap = new Map(prev.map(c => [c.peerAddress.toLowerCase(), c]));
+              // One addition per person: every duplicate DM group with them is its own entry here.
               const additions: ConversationMeta[] = [];
-              for (const r of toRevive) {
+              // An empty duplicate DM ("New message received", time = now) must not win over the line
+              // of the DM that has the real messages with the same person.
+              const withText = new Set(toRevive.filter(r => r.lastMessage !== ' New message received').map(r => r.peerAddress));
+              for (const r of uniqueChats(toRevive.filter(r => r.lastMessage !== ' New message received' || !withText.has(r.peerAddress)))) {
                 if (!prevMap.has(r.peerAddress)) {
                   additions.push({
                     peerAddress: r.peerAddress,
@@ -5688,7 +5693,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   unreadCount: upd.bumpUnread ? Math.max(c.unreadCount || 0, 1) : upd.clearUnread ? 0 : c.unreadCount,
                 };
               });
-              const updated = [...additions, ...updatedExisting];
+              const updated = uniqueChats([...additions, ...updatedExisting]);
               persistToLocal(updated);
               return updated;
             });
@@ -9032,7 +9037,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 const inner = raw.startsWith('__') && raw.includes('__::') ? raw.split('__::').pop() || '' : raw;
                 return PAY.some(p => inner.startsWith(p)) || /^(Payment|Private payment|Invoice|Private tip|Payment stream|Escrow|Private agreement)/i.test(formatMessagePreview(raw).replace(/^[^A-Za-z]+/, ''));
               };
-              const list = conversations
+              // One line per person, whichever path added it (React keys are the address too).
+              const list = uniqueChats(conversations)
                 // A chat cleared on this device shows no line until a newer message arrives.
                 .map(conv => previewAfterClear(conv, clearedAtMs(conv.peerAddress, [effectiveAddress, address])))
                 // A deleted chat stays out of the list until a message newer than the deletion.
