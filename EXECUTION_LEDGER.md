@@ -12,6 +12,10 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 18-Dic-LandingRail (Claude, a petición de Stefan: landing más madura, sin tocar fondo, iPhones, Duo ni tarjeta de identidad) | claude/landing-rail-hero
+  - Franja de redes en `<dl>` alineada (dos columnas en móvil), diamante de Ethereum desde BRAND_FILES; Aztec, XMTP, Noir y Nemi siguen en texto (D-1, brand/README). Hero dentro de la primera pantalla a 1440 × 900. Escala de espaciado y estados de botón.
+  - Evidencia: maqueta con el CSS real en Chrome (fondo del teléfono 917 → 877 px a 1440 × 900); check:copy y check:patterns OK; expresiones de los tests de landing reproducidas a mano. Informe: docs/audit/VERIFICATION_2026-12-18_landing_rail.md.
+  - No verificado: vitest real, tsc completo, eslint, next build, landing-webkit, dispositivos.
 - [~] SESSION 18-Dic-AprobarOrdenador (Claude, a petición de Stefan; captura de iPhone con «Approve» girando sin fin) | claude/aprobar-ordenador-wallet
   - Causa: en el móvil, una cuenta con wallet firma en la app de la wallet; iOS bloquea abrirla desde un temporizador, la petición no llegaba, no había límite de tiempo y «Decline» quedaba desactivado.
   - Arreglo (components/link/LinkedDeviceApprover.tsx): aviso previo de que hay que firmar en la wallet; tras «Approve», pasos (abre la wallet, acepta el mensaje, vuelve), enlace «Abrir <wallet>» que se toca a mano, Cancelar, Reconectar wallet, espera máxima 150 s (por debajo de los 170 s del ordenador) e ignora respuestas tardías. Ordenador: el aviso explica lo de la wallet. Traducciones es/de/ru/zh.
