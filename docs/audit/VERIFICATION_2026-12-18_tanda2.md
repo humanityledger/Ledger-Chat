@@ -85,3 +85,96 @@ No hay `node_modules` ni red de npm, así que no se pudo usar vitest real. Los t
 - `vitest run` completo con las dependencias reales, sobre todo los archivos .tsx que el shim no carga.
 - `tsc --noEmit` completo, `next build` y eslint.
 - Pruebas en dispositivo: los 11 casos del prompt (llamada con cambio de política ICE a mitad, contestar sin micrófono, cola offline con dos pestañas, silencio temporal en otro dispositivo, tarjeta de cobro incoherente, envío no confirmado).
+
+---
+
+# Fase 2 — 18-Dic-2026
+
+Rama `claude/tanda2-fase2`, encima de la fase 1 (`73aa139`). Todo lo de la fase 1 sigue dentro: la fase 2 solo añade commits. Sin push ni PR.
+
+## Resumen
+
+- 51 casos más corregidos: 29 de chats, 13 de llamadas y 9 de wallet. Con la fase 1, son 81 de los 100, más B02 y B05.
+- Sin cambios en `keys.ts`, `passkey.ts`, la derivación de cuentas, migraciones ni dependencias.
+- Ninguna transacción con valor.
+- Ninguna supresión nueva.
+
+## Casos corregidos
+
+Las filas marcadas «guarda de fuente» tocan componentes o rutas de Next que el shim no carga. Su test lee el código fuente; hace falta el vitest real para probar su comportamiento.
+
+| Caso | Qué cambia | Test | Commit |
+|---|---|---|---|
+| D09 | Un corte de borrado nunca sube por una fila con hora más de 5 min en el futuro. markCleared, markDeleted y clearCutoff lo recortan (T5, `clampFutureMs`). | sync/future-times-and-snapshot | 27c9d38 |
+| D10 | Un `cleared:`, `deleted:`, `read:` o `notes_clear` sincronizado se recorta a ahora + 5 min al llegar. Solo cambia el valor, no la hora LWW. | sync/future-times-and-snapshot | 27c9d38 |
+| D11 | Un mensaje rescatado se guarda con cada propietario y se lee de todos. | sync/future-times-and-snapshot | 27c9d38 |
+| D12, D13 | El snapshot envía primero bloqueos, candados, silencios, archivados, fijados y cortes. applyOps usa un Set. | sync/future-times-and-snapshot | 27c9d38 |
+| D14, D33 | Los ids que salen de la lista de 2.000 se guardan como huella de 64 bits, hasta 20.000. Una lista solo se vuelve a parsear si cambió su texto. | sync/future-times-and-snapshot | 27c9d38 |
+| D01 | El arranque recorre todos los contactos, 200 por pasada con cursor, y marca «done» solo al final. | xmtp/own-installations-paging | cbb85c5 |
+| D02 | La cobertura recorre todas las conversaciones, 400 por pasada. DONE solo tras una vuelta completa limpia. | xmtp/own-installations-paging | cbb85c5 |
+| D03 | La petición de historial se marca solo después de enviarse. Hasta 3 intentos: a los 30 s, 60 s y 120 s. | xmtp/own-installations-paging | cbb85c5 |
+| D28 | Como máximo 2 señales ocultas por chat (antes 8). | xmtp/own-installations-paging | cbb85c5 |
+| D06 | Una burbuja «No enviado» nunca se empareja con el eco de un reenvío. | chat/send-order-and-scheduled | 52a765a |
+| D07 | Si el reloj local se desvía más de 1 min, el mensaje confirmado toma la hora de red. Por debajo de 1 min se mantiene la hora local. | chat/send-order-and-scheduled | 52a765a |
+| D08 | El lote de historial se ordena una sola vez. | chat/send-order-and-scheduled | 52a765a |
+| D17 | Un programado lo envía el dispositivo que lo creó; otro dispositivo solo si pasan 10 min. Una sola pestaña a la vez, y se relee la lista antes de cada envío. | chat/send-order-and-scheduled (lógica; las pestañas con guarda de fuente) | 52a765a |
+| D18 | Un programado a un contacto bloqueado espera, y se avisa una vez. | guarda de fuente | 52a765a |
+| D34 | Un mensaje propio enviado desde otro dispositivo se guarda como `sent`, no como `delivered`. | guarda de fuente | 52a765a |
+| D24, D25 | `saveConversation` fusiona en vez de sustituir: nunca retrocede lastAt y guarda una fila por dirección en minúsculas. Lee y borra todas las grafías. | chat/conversation-upsert (IndexedDB simulada) | 366c834 |
+| D05 | El aviso de «no entregados» pasa por t(), en 5 idiomas. | chat/receipts-and-server-queues | 363b443 |
+| D29 | Los acuses de lectura y entrega esperan a que se publique la cola, en vez de perderse. | chat/receipts-and-server-queues | 363b443 |
+| D16 | La cola offline excluye a los bloqueados en la propia consulta, antes del tope de 200. | guarda de fuente | 363b443 |
+| D35 | El respaldo de mensajes directos devuelve los 100 más recientes de la ventana. | guarda de fuente | 363b443 |
+| L11 | Las llamadas que terminan por fallo de red quedan en el historial. | guarda de fuente | b33b9e0 |
+| L12 | Colgar en «Conectando» cuenta como contestada, no como perdida (`lib/calls/finish.ts`). | calls/call-finish-and-history | b33b9e0 |
+| L16 | Guardar una llamada nunca lanza, así que la llamada termina aunque el almacenamiento esté lleno. | calls/call-finish-and-history | b33b9e0 |
+| L17 | El historial de llamadas se valida al leerlo. | calls/call-finish-and-history | b33b9e0 |
+| L26 | Borrar el historial deja lápida en todos los `callrec:` del estado sincronizado. | calls/call-finish-and-history | b33b9e0 |
+| L30 | La duración se mide con un reloj monótono. | calls/call-finish-and-history | b33b9e0 |
+| L33 | La dirección del registro se guarda en minúsculas. | calls/call-finish-and-history | b33b9e0 |
+| L13 | La calidad se calcula con la pérdida entre lecturas y el RTT del par seleccionado. | calls/ice-quality-camera | a5147e8 |
+| L20 | `/api/calls/ice` anuncia el tiempo real que les queda a las credenciales. | calls/ice-quality-camera | a5147e8 |
+| L21 | Usuario coturn por cuenta, con etiqueta HMAC y nunca la dirección. | calls/ice-quality-camera | a5147e8 |
+| L28 | La ruta ICE exige sesión por sí misma (`requireWallet`). | guarda de fuente | a5147e8 |
+| L31 | Con «cámara apagada» no se abre la cámara al empezar. | calls/ice-quality-camera | a5147e8 |
+| W08 | Los movimientos reconstruidos conservan la hora en que este dispositivo los vio por primera vez. | payments/wallet-fase2 | c924303 |
+| W09 | Como máximo 3 remitentes por contacto y 200 en total se registran en el PXE. | payments/wallet-fase2 | c924303 |
+| W17 | Un recibo minado solo cuenta como liquidado si dice que tuvo éxito; si no se sabe, sigue esperando con aviso. | payments/wallet-fase2 | c924303 |
+| W18 | La actividad guardada se valida al leerla. | payments/wallet-fase2 | c924303 |
+| W24 | Un pago desde el chat enviado pero sin confirmar se anuncia como pendiente con su hash, y la solicitud deja de ser pagable. | payments/wallet-fase2 (error y hash; el modal con guarda de fuente) | c924303 |
+| W25 | El chat solo paga la dirección cuya huella se confirmó; si cambió, no se envía nada. | payments/wallet-fase2 | c924303 |
+| W21 | Antes de enviar se lee el Fee Juice si la lectura tiene más de 10 s. Nunca se decide con 0 por falta de dato. | guarda de fuente | 922936e |
+| W30 | Si la cantidad no es válida, no se muestra el QR de cobro y se explica por qué. El token queda fijado. | guarda de fuente | 922936e |
+
+## Tests existentes adaptados
+
+- optimistic-send: ahora usa horas realistas para D07.
+- chat-motion: sigue el nombre `placeInto`.
+- call-boards-164-180: sigue a L31.
+- rate-limit-scale: añade un mock de `requireWallet` para L28.
+- receive-activity-and-scan y payment-message: siguen a W09.
+
+## Siguen pendientes
+
+- L01/T1, L19, W11 y W22: necesitan una decisión o una dependencia (ver fase 1).
+- L18: preparado, sin activar.
+- D04, D19, D26, D27, D30, D36, L22, L29, L32, W10, W12, W15, W16, W19, W20, W23, W26, W27 y W28: no se han empezado. Varios necesitan diseño: cifrado por cuenta (T9), relay sin aviso (T1), un borrador de pago inmutable completo (T7) y migraciones con tu aprobación (D27).
+
+## Evidencia
+
+El shim ahora carga también los módulos JSON, así que se ejecutan más archivos que en el informe de la fase 1. Por eso se repitieron las tres líneas base con el mismo shim:
+
+| Código | Pasan | Fallan | No cargan |
+|---|---|---|---|
+| main | 1660 | 58 | 84 |
+| fase 1 | 1746 | 58 | 84 |
+| fase 2 | 1830 | 58 | 84 |
+
+- Los 58 fallos son los mismos en los tres.
+- Entre la fase 1 y la fase 2, los únicos archivos que cambian son los 8 de test nuevos, todos en verde.
+- Ningún test que pasaba ha dejado de pasar.
+- Otros resultados:
+  - i18n coverage 6/6, sin traducciones pendientes.
+  - check:copy y check:patterns pasan.
+  - tsc parcial sobre los 32 archivos cambiados: los errores nuevos solo vienen del entorno, porque aquí no están `@types/node` ni los tipos de Next (`node:crypto`, y el `walletAddress` que no se estrecha porque `NextResponse` es `any`; el mismo caso ya existía en la ruta de la cola en main).
+- Pendiente de verificar en tu entorno: vitest real (sobre todo los archivos que el shim no carga y las guardas de fuente), `tsc --noEmit`, `next build`, eslint y pruebas en dispositivo.
