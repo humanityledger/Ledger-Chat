@@ -3,6 +3,7 @@ import * as prismaModule from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { blockedCounterparties } from '@/lib/chat/blockFirewall';
 import { safeRedisGet, safeRedisSet, safeRedisDel } from '@/lib/redis/client';
+import { readAckRequest } from '@/lib/chat/queue-ack';
 
 export const dynamic = 'force-dynamic';
 
@@ -87,7 +88,7 @@ export async function POST() {
 }
 
 // DELETE: Acknowledge delivery — called by recipient after successfully processing messages.
-// Body: { ids: string[] }
+// Body: { ids: string[] } (1 to 500 ids), or { all: true } to empty the whole queue.
 export async function DELETE(req: NextRequest) {
   try {
     const auth = await requireWallet(req);
@@ -95,10 +96,14 @@ export async function DELETE(req: NextRequest) {
     const address = auth.walletAddress;
 
     const body = await req.json().catch(() => ({}));
-    const ids: string[] = Array.isArray(body.ids) ? body.ids : [];
+    // D15 (18 Dec 2026): an empty or missing list used to mean "delete everything". Emptying the whole
+    // queue now needs { all: true }; a list of ids is bounded and checked (lib/chat/queue-ack.ts).
+    const ack = readAckRequest(body);
+    if (ack.kind === 'invalid') {
+      return NextResponse.json({ error: 'Bad request', message: ack.reason }, { status: 400 });
+    }
 
-    if (ids.length === 0) {
-      // Delete ALL pending messages for this recipient (bulk ack)
+    if (ack.kind === 'all') {
       await prismaModule.prisma.pendingChatMessage.deleteMany({
         where: { recipient: address.toLowerCase() },
       });
@@ -107,7 +112,7 @@ export async function DELETE(req: NextRequest) {
       // Delete only the specified message IDs (safe: only deletes if recipient matches)
       await prismaModule.prisma.pendingChatMessage.deleteMany({
         where: {
-          id: { in: ids },
+          id: { in: ack.ids },
           recipient: address.toLowerCase(),
         },
       });

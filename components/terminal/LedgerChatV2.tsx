@@ -6986,10 +6986,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             const willSendRead =
               !document.hidden && ledgerSettings?.show_read_receipts !== false && typeof content === 'string' && !content.startsWith('__') &&
               String(msgConvPeer).toLowerCase() === activePeerRef.current?.toLowerCase();
+            // D31: no receipt to someone whose request waits behind the G8 shield: it told a stranger
+            // that this device is online and got the message before the request was accepted.
             if (
               firstSight && fromPeer && msg.id && typeof content === 'string' && !isSystemSignal(content) &&
               /^0x[a-fA-F0-9]{40}([a-fA-F0-9]{24})?$/.test(String(msgConvPeer)) &&
-              !willSendRead
+              !willSendRead && !g8Hold(String(msgConvPeer).toLowerCase())
             ) {
               sendMessage(client, msgConvPeer, `__DELIVERED__${realId}`, address).catch(() => {});
             }
@@ -7389,7 +7391,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     publishReadRef.current(msgConvPeer);
                     if (ledgerSettings?.notification_sound !== false) { playReceiveSound(); };
                     triggerHaptic(ledgerSettings?.haptics_intensity ?? 0);
-                    if (ledgerSettings?.show_read_receipts !== false && /^0x[a-fA-F0-9]{40}([a-fA-F0-9]{24})?$/.test(msgConvPeer)) {
+                    if (ledgerSettings?.show_read_receipts !== false && /^0x[a-fA-F0-9]{40}([a-fA-F0-9]{24})?$/.test(msgConvPeer) && !g8Hold(String(msgConvPeer).toLowerCase())) {
                       sendMessage(client, msgConvPeer, `__READ__${realId}`, address).catch(e => console.warn('Failed to send read receipt', e));
                     }
                   } else {
@@ -7999,7 +8001,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         if (editedHistMsgs.length > 0) chatDB.saveMessages(editedHistMsgs).catch(() => {});
 
         // Auto-send read receipt if there is an unread DM message from the peer
-        if (lastPeerMsgId && !isGroupPeer) {
+        // D31: never a read receipt to a request still held by the G8 shield.
+        if (lastPeerMsgId && !isGroupPeer && !g8Hold(activePeerStr.toLowerCase())) {
           const receiptKey = `ledger_receipt_${address.toLowerCase()}_${activePeerStr.toLowerCase()}`;
           if (localStorage.getItem(receiptKey) !== lastPeerMsgId) {
             idleStorage.set(receiptKey, lastPeerMsgId);

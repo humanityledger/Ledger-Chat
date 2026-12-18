@@ -48,6 +48,9 @@ const REC_ID = '[A-Za-z0-9_.:-]{2,96}';
  */
 const KEY_RULES: Array<{ re: RegExp; ok: (v: SyncValue) => boolean }> = [
   { re: new RegExp(`^(muted|locked|archived|fav|pinned|blocked|secret|callfav):${PEER}$`), ok: v => v === true || v === null },
+  // D32 (18 Dec 2026): the end of a timed mute ("8 hours", "1 week"). Missing from this list, it was
+  // dropped by DeviceState.set, so a timed mute never ended on any device.
+  { re: new RegExp(`^muteuntil:${PEER}$`), ok: v => v === null || (typeof v === 'number' && Number.isFinite(v) && v > 0) },
   { re: new RegExp(`^disappearing:${PEER}$`), ok: v => v === null || (typeof v === 'string' && DISAPPEARING.has(v)) },
   { re: new RegExp(`^wallpaper:${PEER}$`), ok: v => v === null || (typeof v === 'string' && WALLPAPER_ID.test(v)) },
   { re: new RegExp(`^delmsg:${MSG_ID}$`), ok: v => v === null || v === true || (typeof v === 'string' && v.length > 0 && v.length <= 64) },
