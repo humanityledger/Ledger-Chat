@@ -7063,5 +7063,15 @@
  "The message database key on this device was removed by the browser, so the database was not opened. Clear this device and retry: your messages come back from the network.": "El navegador ha borrado la clave de la base de mensajes de este dispositivo, así que la base no se ha abierto. Limpia este dispositivo y vuelve a intentarlo: tus mensajes vuelven desde la red.",
  "You are in a private window": "Estás en una ventana privada",
  "Ledger Chat cannot keep anything in this browser after you close this window: next time you sign in again, as on a new device.": "Ledger Chat no puede guardar nada en este navegador cuando cierres esta ventana: la próxima vez tendrás que volver a entrar, como en un dispositivo nuevo.",
- "To stay signed in, open Ledger Chat in a normal window.": "Para seguir con la sesión iniciada, abre Ledger Chat en una ventana normal."
+ "To stay signed in, open Ledger Chat in a normal window.": "Para seguir con la sesión iniciada, abre Ledger Chat en una ventana normal.",
+ "your wallet": "tu wallet",
+ "Accept the request in {wallet}": "Acepta la solicitud en {wallet}",
+ "Open {wallet}.": "Abre {wallet}.",
+ "Accept the signature request from ledgerchat.org. It is a message, not a payment.": "Acepta la solicitud de firma de ledgerchat.org. Es un mensaje, no un pago.",
+ "Come back to Ledger Chat. Your computer opens its chats by itself.": "Vuelve a Ledger Chat. Tu ordenador abrirá sus chats solo.",
+ "Open {wallet}": "Abrir {wallet}",
+ "Waiting for your wallet…": "Esperando a tu wallet…",
+ "Your account signs with {wallet}. After you tap Approve, open {wallet}, accept the signature request and come back here.": "Tu cuenta firma con {wallet}. Después de tocar Aprobar, abre {wallet}, acepta la solicitud de firma y vuelve aquí.",
+ "Your wallet did not answer. Open it, check for a signature request from ledgerchat.org, or reconnect it, then tap Approve again.": "Tu wallet no respondió. Ábrela y busca una solicitud de firma de ledgerchat.org, o reconéctala, y vuelve a tocar Aprobar.",
+ "Open Ledger Chat on your phone and tap Approve. If your account uses a wallet, accept the signature request in your wallet app and come back to Ledger Chat.": "Abre Ledger Chat en tu móvil y toca Aprobar. Si tu cuenta usa una wallet, acepta la solicitud de firma en la app de tu wallet y vuelve a Ledger Chat."
 }
