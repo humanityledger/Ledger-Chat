@@ -47,8 +47,14 @@ const KEY = (aztecAddress: string) => `hl_aztec_activity_v1_${aztecAddress.toLow
  */
 export const MAX_ACTIVITY = 2000;
 
-/** Ids of this device's own operations already subtracted from the baseline (the same 400 as before). */
-const MAX_ACCOUNTED = 400;
+/**
+ * Ids of this device's own operations already subtracted from the baseline. W06 (18 Dec 2026): it was
+ * 400 while the history keeps MAX_ACTIVITY entries, so past 400 settled operations the oldest ids fell
+ * out, were subtracted again at the next read, and faked falls that hid real receipts, at every read.
+ * It now holds as many as the history, and only ids still in it (an id gone from the history can never
+ * be counted again).
+ */
+const MAX_ACCOUNTED = MAX_ACTIVITY;
 
 /** Wallet records kept on this device across sign-out: no keys, no secrets, only what the wallet did. */
 export const WALLET_RECORD_PREFIXES = ['hl_aztec_activity_v1_', 'hl_aztec_balance_baseline_v1_', 'hl.payments.paidrequests.'] as const;
@@ -231,9 +237,10 @@ export function trackNoteReceipts(input: {
       receipts.push({ id: `note-sync:${b.key}:${now}`, kind: 'receive', token: b.key, amount: rise.toString(), status: 'settled', createdAt: now });
     }
   }
+  const present = new Set(input.activity.map((a) => a.id));
   return {
     receipts,
-    baseline: { balances, accounted: [...accounted].slice(-MAX_ACCOUNTED), ...(Object.keys(floors).length ? { floors } : {}) },
+    baseline: { balances, accounted: [...accounted].filter((id) => present.has(id)).slice(-MAX_ACCOUNTED), ...(Object.keys(floors).length ? { floors } : {}) },
   };
 }
 

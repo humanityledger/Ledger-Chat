@@ -2250,9 +2250,10 @@ function unwrap(sim: any): bigint | number | string {
   return typeof v === 'object' && v !== null && 'toBigInt' in v ? v.toBigInt() : v;
 }
 
-/** Shown when a transaction was sent but not confirmed in time; it may still be included. */
-export const UNCONFIRMED_MESSAGE =
-  'Sent, but not confirmed yet after 10 minutes. It may still go through: check your activity and balance before sending again.';
+// Shown when a transaction was sent but not confirmed in time (lib/aztec/wallet/unconfirmed.ts, light
+// enough for the sheets and their tests to import without the SDK).
+import { UNCONFIRMED_MESSAGE, isUnconfirmedError } from './unconfirmed';
+export { UNCONFIRMED_MESSAGE, isUnconfirmedError };
 
 /** waitForTx gave up waiting; the transaction itself was handed to the network. */
 export function isConfirmationTimeout(err: any): boolean {

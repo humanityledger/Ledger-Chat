@@ -14,6 +14,7 @@ export interface ActivityLike {
   status: string;
   token?: string;
   amount?: string;
+  createdAt?: number;
 }
 
 const KEY = (aztecAddress: string) => `hl.payments.announced.v1.${aztecAddress.toLowerCase()}`;
@@ -45,7 +46,16 @@ function save(store: Store | null, aztecAddress: string, ids: string[]): void {
  * for a wallet it records the whole history and announces nothing.
  */
 export function takeNewIncoming(aztecAddress: string, activity: readonly ActivityLike[], store: Store | null): ActivityLike[] {
-  const received = activity.filter((a) => a.kind === 'receive' && a.status === 'settled' && typeof a.id === 'string' && a.id);
+  // W05 (18 Dec 2026): only the newest MAX receipts are ever considered, the same ones the record
+  // keeps. The record used to keep the last MAX ids while the history holds up to 2,000: an old id
+  // that fell out came back as "new", was announced, pushed another one out, and so on, at every
+  // refresh. Anything older than the newest MAX is history and is never announced.
+  const received = activity
+    .filter((a) => a.kind === 'receive' && a.status === 'settled' && typeof a.id === 'string' && a.id)
+    .map((a, i) => ({ a, i }))
+    .sort((x, y) => (y.a.createdAt ?? 0) - (x.a.createdAt ?? 0) || (x.a.id < y.a.id ? -1 : x.a.id > y.a.id ? 1 : x.i - y.i))
+    .slice(0, MAX)
+    .map((x) => x.a);
   const known = load(store, aztecAddress);
   if (known === null) {
     save(store, aztecAddress, received.map((a) => a.id));
@@ -53,7 +63,12 @@ export function takeNewIncoming(aztecAddress: string, activity: readonly Activit
   }
   const seen = new Set(known);
   const fresh = received.filter((a) => !seen.has(a.id));
-  if (fresh.length) save(store, aztecAddress, [...known, ...fresh.map((a) => a.id)]);
+  if (fresh.length) {
+    // The record is the newest MAX receipts themselves, plus what was known of them: never an id the
+    // window has already left, so nothing can cycle back in.
+    const window = new Set(received.map((a) => a.id));
+    save(store, aztecAddress, [...known.filter((id) => window.has(id)), ...fresh.map((a) => a.id)]);
+  }
   return fresh;
 }
 
@@ -63,4 +78,12 @@ export function incomingWords(amountText: string | null): { toast: string; syste
     toast: amountText ? `You received ${amountText} privately.` : 'You received a private payment.',
     system: 'You received a private payment.',
   };
+}
+
+/**
+ * W13 (18 Dec 2026): whether the in-app notice may show the amount. It used to show it always, also with
+ * "hide notification content" on, with Do not disturb, and during a call whose screen may be shared.
+ */
+export function incomingShowsAmount(o: { amountText: string | null; hideContent: boolean; muted: boolean; inCall: boolean }): boolean {
+  return !!o.amountText && !o.hideContent && !o.muted && !o.inCall;
 }

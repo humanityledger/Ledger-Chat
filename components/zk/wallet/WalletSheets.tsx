@@ -22,7 +22,7 @@ import { BrandedQr } from '@/components/chat/profile/BrandedQr';
 import { toast } from 'sonner';
 import { ArrowDown, ArrowRight, ClipboardPaste, Lock, ScanLine, Share2, LockOpen, UserPlus } from 'lucide-react';
 import { useAztecWallet } from '@/lib/aztec/wallet/useAztecWallet';
-import { decodePaymentRequest, encodePaymentRequest, humanError, isAztecAddress, paymentRequestIssue } from '@/lib/aztec/wallet/client';
+import { decodePaymentRequest, encodePaymentRequest, humanError, isAztecAddress, isUnconfirmedError, paymentRequestIssue } from '@/lib/aztec/wallet/client';
 import { AZTEC_WALLET_CONFIG, explorerTxUrl, networkLabel, type TokenKey } from '@/lib/aztec/wallet/config';
 import { formatUnits, parseUnits } from '@/lib/aztec/wallet/amounts';
 import { amountProblem, cleanAmount, effectiveToken, recipientProblem } from './walletLogic';
@@ -84,7 +84,7 @@ export function SendFlow({
   const [step, setStepState] = useState<'details' | 'review'>('details');
   const [busy, setBusy] = useState(false);
   // The payment in flight: its stage is read from the wallet's own activity record.
-  const [run, setRun] = useState<{ startedAt: number; amount: string; symbol: string; to: string; error?: string; txHash?: string; done?: boolean } | null>(null);
+  const [run, setRun] = useState<{ startedAt: number; amount: string; symbol: string; to: string; error?: string; txHash?: string; done?: boolean; unconfirmed?: boolean } | null>(null);
 
   const bal = state.balances.find((b) => b.key === token);
   const decimals = bal?.decimals ?? AZTEC_WALLET_CONFIG.tokens.find((t) => t.key === token)?.decimals ?? 18;
@@ -108,9 +108,16 @@ export function SendFlow({
   // wallet.send resolves only once the transaction is mined (client.ts run/sendAndWait): from then
   // on the payment is settled, even if the activity entry has not been matched yet. Before, a missed
   // match left the progress on "preparing" for good (3 Dec 2026).
+  // W29 (18 Dec 2026): sent but not confirmed in time is not a failure: the payment may still go
+  // through, and showing "failed" invited a second payment. It stays "sending" until the activity
+  // entry (reconciled with the node) says settled or failed.
   const stage: PaymentStage = run?.error
     ? 'failed'
-    : run?.done || entry?.status === 'settled'
+    : run?.unconfirmed && entry?.status === 'failed'
+      ? 'failed'
+      : run?.unconfirmed && entry?.status !== 'settled'
+        ? 'sending'
+        : run?.done || entry?.status === 'settled'
       ? 'settled'
       : entry?.status === 'failed'
         ? 'failed'
@@ -186,6 +193,8 @@ export function SendFlow({
         setRun(null);
         setFeeAsk(true);
         setStep('review');
+      } else if (isUnconfirmedError(err)) {
+        setRun((r) => (r ? { ...r, unconfirmed: true } : r));
       } else {
         setRun((r) => (r ? { ...r, error: humanError(err) } : r));
       }
@@ -220,7 +229,9 @@ export function SendFlow({
         explorerUrl={txHash ? explorerTxUrl(txHash) : undefined}
         onDone={() => {
           setRun(null);
-          if (stage === 'settled') onDone();
+          // A payment still waiting for the network closes the sheet: going back to the review would
+          // put a second payment one tap away (W29).
+          if (stage === 'settled' || run?.unconfirmed) onDone();
           else setStep('review');
         }}
         onRetry={() => {

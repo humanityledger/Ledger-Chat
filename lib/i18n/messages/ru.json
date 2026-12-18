@@ -7024,5 +7024,7 @@
  "You pay from your private balance. The amount is set by the request.": "Вы платите с приватного баланса. Сумма задана запросом.",
  "Back online. Sending 1 waiting message.": "Связь восстановлена. Отправляется 1 ожидающее сообщение.",
  "Back online. Sending {count} waiting messages.": "Связь восстановлена. Отправляются ожидающие сообщения: {count}.",
- "{sent} of {total} waiting messages were sent. The others stay and are tried again.": "Отправлено ожидающих сообщений: {sent} из {total}. Остальные сохранены и будут отправлены позже."
+ "{sent} of {total} waiting messages were sent. The others stay and are tried again.": "Отправлено ожидающих сообщений: {sent} из {total}. Остальные сохранены и будут отправлены позже.",
+ "You received a private payment.": "Вы получили приватный платёж.",
+ "You received {amount} privately.": "Вы получили {amount} приватно."
 }

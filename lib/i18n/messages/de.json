@@ -7024,5 +7024,7 @@
  "You pay from your private balance. The amount is set by the request.": "Du zahlst aus deinem privaten Guthaben. Der Betrag steht in der Anfrage fest.",
  "Back online. Sending 1 waiting message.": "Wieder online. 1 wartende Nachricht wird gesendet.",
  "Back online. Sending {count} waiting messages.": "Wieder online. {count} wartende Nachrichten werden gesendet.",
- "{sent} of {total} waiting messages were sent. The others stay and are tried again.": "{sent} von {total} wartenden Nachrichten wurden gesendet. Die übrigen bleiben und werden erneut versucht."
+ "{sent} of {total} waiting messages were sent. The others stay and are tried again.": "{sent} von {total} wartenden Nachrichten wurden gesendet. Die übrigen bleiben und werden erneut versucht.",
+ "You received a private payment.": "Du hast eine private Zahlung erhalten.",
+ "You received {amount} privately.": "Du hast privat {amount} erhalten."
 }
