@@ -39,8 +39,11 @@ describe('the newest call of a chat', () => {
     expect(callEntryLabel(e)).toBe('Missed voice call');
   });
   it('my own call reads from my side', () => {
-    const e = latestCall([sig('o', '__CALL_OFFER__:me:video', 0, true), sig('h', '__CALL_HANGUP__', 20, true)], T0 + 60_000)!;
+    // The caller's own no-answer timer hangs up at 45 s; hanging up sooner is a cancel (18 Dec 2026, B15).
+    const e = latestCall([sig('o', '__CALL_OFFER__:me:video', 0, true), sig('h', '__CALL_HANGUP__', 45, true)], T0 + 60_000)!;
     expect(callEntryLabel(e)).toBe('Video call, no answer');
+    const c = latestCall([sig('o', '__CALL_OFFER__:me:video', 0, true), sig('h', '__CALL_HANGUP__', 20, true)], T0 + 60_000)!;
+    expect(callEntryLabel(c)).toBe('Cancelled video call');
   });
   it('no call, no line', () => {
     expect(latestCall([], T0)).toBeNull();
@@ -67,7 +70,7 @@ describe('every call line is translated', () => {
   const all = new Set<string>();
   for (const kind of ['audio', 'video'] as const)
     for (const callerIsMe of [true, false])
-      for (const status of ['ringing', 'ongoing', 'answered', 'missed', 'declined'] as const)
+      for (const status of ['ringing', 'ongoing', 'answered', 'missed', 'declined', 'cancelled'] as const)
         all.add(callEntryLabel({ id: 'x', kind, callerIsMe, status, startedAtMs: T0 }));
   it('the list of labels is complete', () => {
     expect([...all].sort()).toEqual([...CALL_ENTRY_LABELS].sort());

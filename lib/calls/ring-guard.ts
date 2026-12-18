@@ -82,3 +82,17 @@ export function readCallTabsMessage(data: unknown): CallTabsMessage | null {
 export function ringMayPlay(stopped: boolean, state: CallState): boolean {
   return !stopped && state === 'ringing';
 }
+
+/**
+ * Whether a hang-up, decline or answer can belong to the call on screen (18 Dec 2026, B34, B35).
+ * Signals carry no call id: a hang-up of the previous call with the same person, arriving late
+ * (reconnect, poll), used to end the next call for up to ten minutes, and an answer of the previous
+ * call silenced the next ring. A signal sent before the call began (less the clock difference
+ * between two devices) is from an earlier call.
+ */
+export const SIGNAL_SKEW_MS = 30_000;
+export function signalBelongsToCall(signalAtMs: number, callBeganAtMs: number, skewMs: number = SIGNAL_SKEW_MS): boolean {
+  if (!Number.isFinite(signalAtMs) || signalAtMs <= 0) return false;
+  if (!callBeganAtMs) return true;
+  return signalAtMs >= callBeganAtMs - skewMs;
+}
