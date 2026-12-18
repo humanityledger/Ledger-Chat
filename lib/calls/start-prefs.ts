@@ -6,7 +6,7 @@
  * call, More › Call settings still changes data saver and noise suppression for that call only.
  *
  *   call_data_saver         video at 360p and 15 fps, 0.5 Mbps (lib/calls/media.ts) instead of HD
- *   call_camera_off         a video call starts with the camera track disabled (turn it on in the call)
+ *   call_camera_off         a video call starts without opening the camera (turn it on in the call)
  *   call_noise_suppression  the microphone's noise suppression when the call starts
  */
 import { CALL_AUDIO, callVideo } from './media';
@@ -31,7 +31,10 @@ export function callStartPrefs(s: Source): CallStartPrefs {
 export function callStartConstraints(kind: 'audio' | 'video', p: CallStartPrefs = CALL_START_DEFAULTS): MediaStreamConstraints {
   return {
     audio: p.noiseSuppression === CALL_AUDIO.noiseSuppression ? CALL_AUDIO : { ...CALL_AUDIO, noiseSuppression: p.noiseSuppression },
-    video: kind === 'video' ? callVideo('user', p.saver) : false,
+    // L31 (18 Dec 2026): with "start with the camera off" the camera is not opened at all. It used to
+    // be opened and its track disabled: on Safari the camera light stayed on and the camera stayed
+    // taken. Turning it on in the call adds it then (enableCamera in the chat).
+    video: kind === 'video' && !p.cameraOff ? callVideo('user', p.saver) : false,
   };
 }
 
@@ -41,8 +44,7 @@ export function callStartConstraints(kind: 'audio' | 'video', p: CallStartPrefs 
  */
 export function applyStartCamera(stream: { getVideoTracks: () => { enabled: boolean }[] } | null | undefined, kind: 'audio' | 'video', p: CallStartPrefs): boolean {
   if (kind !== 'video' || !p.cameraOff || !stream) return false;
-  const tracks = stream.getVideoTracks();
-  if (!tracks.length) return false;
-  for (const t of tracks) t.enabled = false;
+  // No camera was asked for (L31); a track that is there anyway is disabled, as before.
+  for (const t of stream.getVideoTracks()) t.enabled = false;
   return true;
 }

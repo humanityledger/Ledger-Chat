@@ -12,6 +12,33 @@ export function normalizeSentAt(t: unknown): number {
   return n > 1e14 ? Math.floor(n / 1e6) : n;
 }
 
+/** D25: the key a conversation row is stored under. Addresses in lower case; other ids as given. */
+export function conversationKey(peer: unknown): string {
+  const p = String(peer ?? '').trim();
+  return /^0x[0-9a-fA-F]{40}$/.test(p) ? p.toLowerCase() : p;
+}
+
+/**
+ * D24 (18 Dec 2026): a conversation row is merged, never replaced. Callers save partial rows
+ * ({ peerAddress, lastAt }), and `put` used to drop lastMessage and the rest; a message saved late
+ * set lastAt back. Fields given as undefined are ignored; an older lastAt never wins, and with it
+ * the older preview line does not either.
+ */
+export function mergeConversationRow(existing: Record<string, unknown> | undefined | null, incoming: Record<string, unknown>): Record<string, unknown> {
+  const key = conversationKey(incoming.peerAddress ?? existing?.peerAddress);
+  const given: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(incoming)) if (v !== undefined) given[k] = v;
+  if (!existing) return { ...given, peerAddress: key };
+  const oldAt = normalizeSentAt(existing.lastAt);
+  const newAt = normalizeSentAt(given.lastAt);
+  const merged: Record<string, unknown> = { ...existing, ...given, peerAddress: key };
+  if ('lastAt' in given && newAt < oldAt) {
+    merged.lastAt = existing.lastAt;
+    if ('lastMessage' in existing) merged.lastMessage = existing.lastMessage;
+  }
+  return merged;
+}
+
 export class ChatDatabase {
   private dbName = 'HumanityLedgerChatDB';
   // v2 (26 Nov 2026): compound index ['conversationId', 'sentAtNs'] so a thread page is read with a
@@ -168,13 +195,28 @@ export class ChatDatabase {
     });
   }
 
+  /** Upsert (D24, D25): merged with the stored row under the lower-case key; a mixed-case twin is folded in. */
   async saveConversation(conversation: any): Promise<void> {
     if (!this.db) await this.init();
+    const key = conversationKey(conversation?.peerAddress);
+    if (!key) return;
+    const raw = String(conversation.peerAddress).trim();
     return new Promise((resolve, reject) => {
       const transaction = this.db!.transaction(['conversations'], 'readwrite');
       const store = transaction.objectStore('conversations');
-      store.put(conversation);
-      
+      const get = store.get(key);
+      get.onsuccess = () => {
+        const finish = (twin?: Record<string, unknown>) => {
+          const base = twin ? mergeConversationRow(get.result ?? undefined, twin) : (get.result ?? undefined);
+          store.put(mergeConversationRow(base, { ...conversation, peerAddress: key }));
+        };
+        if (raw !== key) {
+          const t = store.get(raw);
+          t.onsuccess = () => { if (t.result) store.delete(raw); finish(t.result ?? undefined); };
+          t.onerror = () => finish();
+        } else finish();
+      };
+      get.onerror = () => store.put(mergeConversationRow(undefined, { ...conversation, peerAddress: key }));
       transaction.oncomplete = () => resolve();
       transaction.onerror = () => reject(transaction.error);
     });
@@ -188,7 +230,14 @@ export class ChatDatabase {
       const request = store.getAll();
 
       request.onsuccess = () => {
-        const convs = request.result.sort((a, b) => b.lastAt - a.lastAt);
+        // D25: rows written under a checksummed address by earlier builds are folded into one per key.
+        const byKey = new Map<string, any>();
+        for (const row of request.result) {
+          const k = conversationKey(row?.peerAddress);
+          if (!k) continue;
+          byKey.set(k, byKey.has(k) ? mergeConversationRow(byKey.get(k), row) : { ...row, peerAddress: k });
+        }
+        const convs = [...byKey.values()].sort((a, b) => normalizeSentAt(b.lastAt) - normalizeSentAt(a.lastAt));
         resolve(convs);
       };
       
@@ -224,6 +273,15 @@ export class ChatDatabase {
         const transaction = this.db!.transaction(['conversations'], 'readwrite');
         const store = transaction.objectStore('conversations');
         store.delete(peerAddress.toLowerCase());
+        // D25: a copy saved under another spelling (0xAbC…) resurrected the deleted chat.
+        const key = conversationKey(peerAddress);
+        const cur = store.openCursor();
+        cur.onsuccess = () => {
+          const c = cur.result;
+          if (!c) return;
+          if (conversationKey((c.value as { peerAddress?: unknown })?.peerAddress) === key) c.delete();
+          c.continue();
+        };
         transaction.oncomplete = () => resolve();
         transaction.onerror = () => reject(transaction.error);
       } catch {

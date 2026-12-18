@@ -64,13 +64,28 @@ const store = (): KV | null => {
 const DONE_KEY = (inbox: string) => `hl.own-inst.v1.${inbox.toLowerCase()}`;
 const SIGNALS_KEY = (inbox: string) => `hl.own-inst.signals.v2.${inbox.toLowerCase()}`;
 const BOOT_KEY = (inst: string) => `hl.own-inst.boot.v1.${inst}`;
-const MAX_CONVERSATIONS = 400;
+/** D01: how far the bootstrap got through the partner list, so the next run goes on from there. */
+const BOOT_CURSOR_KEY = (inst: string) => `hl.own-inst.boot.cursor.${inst}`;
+/** D02: where the coverage stopped in the conversation list, for this set of devices. */
+const COVER_CURSOR_KEY = (inbox: string) => `hl.own-inst.cursor.v1.${inbox.toLowerCase()}`;
+/** D03: the history request, marked only once it was sent; failures are counted for the retries. */
+const SYNC_REQ_KEY = (inst: string) => `hl.sync-req.v1.${inst}`;
+const SYNC_REQ_TRIES_KEY = (inst: string) => `hl.sync-req.tries.v1.${inst}`;
+export const SYNC_REQ_MAX_TRIES = 3;
+/** Wait before retry n (1-based): 30 s, 60 s, 120 s. */
+export const SYNC_REQ_BACKOFF_MS = 30_000;
+/** Conversations checked per run; the rest are checked by the next runs (D02). */
+export const MAX_CONVERSATIONS = 400;
 /** Conversations handled at the same time. */
 export const POOL = 6;
 /** A conversation still missing a device is tried again after this long at the earliest. */
 export const RETRY_MS = 20_000;
-/** Signals per conversation and per set of devices: a conversation that cannot take one is not nudged forever. */
-export const MAX_SIGNALS = 8;
+/**
+ * Signals per conversation and per set of devices: a conversation that cannot take one is not
+ * nudged forever. D28 (18 Dec 2026): 8 per chat were up to 2,400 hidden messages for 300 chats,
+ * each waking the contact's devices; after two, the sync and addMembers paths are left to work.
+ */
+export const MAX_SIGNALS = 2;
 /** Hidden by every client (isSystemSignal: the __SIGNAL_ prefix) and skipped by the stream. */
 export const OWN_DEVICE_SIGNAL = '__SIGNAL_OWN_DEVICES__';
 
@@ -130,9 +145,21 @@ export function coverOwnInstallations(client: any, kv: KV | null = store(), now:
 
     // SDK 8 and later: ask the person's other devices for this device's history, once.
     const selfInst = normInstallation(client?.installationId);
-    if (selfInst && typeof client?.sendSyncRequest === 'function' && kv && !kv.getItem(`hl.sync-req.v1.${selfInst}`)) {
-      kv.setItem(`hl.sync-req.v1.${selfInst}`, String(now()));
-      await Promise.resolve(client.sendSyncRequest()).catch(() => {});
+    // D03 (18 Dec 2026): marked only after it was sent. It used to be marked first, so one failure
+    // meant this installation never asked again. Up to 3 tries, 30 s, 60 s and 120 s apart.
+    if (selfInst && typeof client?.sendSyncRequest === 'function' && kv && !kv.getItem(SYNC_REQ_KEY(selfInst))) {
+      let tries = { n: 0, at: 0 };
+      try { const t = JSON.parse(kv.getItem(SYNC_REQ_TRIES_KEY(selfInst)) || 'null'); if (t && Number.isFinite(t.n) && Number.isFinite(t.at)) tries = t; } catch { /* unreadable: start over */ }
+      const due = tries.n === 0 || now() - tries.at >= SYNC_REQ_BACKOFF_MS * 2 ** (tries.n - 1);
+      if (tries.n < SYNC_REQ_MAX_TRIES && due) {
+        try {
+          await Promise.resolve(client.sendSyncRequest());
+          kv.setItem(SYNC_REQ_KEY(selfInst), String(now()));
+        } catch (e) {
+          kv.setItem(SYNC_REQ_TRIES_KEY(selfInst), JSON.stringify({ n: tries.n + 1, at: now() }));
+          log('sync_request_failed', { attempt: tries.n + 1, error: String((e as Error)?.name || 'error') });
+        }
+      }
     }
 
     const mine = await myInstallations(client);
@@ -143,9 +170,19 @@ export function coverOwnInstallations(client: any, kv: KV | null = store(), now:
 
     // Welcomes first: conversations other devices just added this one to are then in the list.
     await Promise.resolve(client.conversations.sync?.()).catch(() => {});
-    const all: any[] = ((await client.conversations.list().catch(() => [])) ?? [])
-      .slice(0, MAX_CONVERSATIONS)
-      .filter((c: any) => c?.id && !hasSyncGroupName(c)); // the device-sync group covers itself
+    // D02 (18 Dec 2026): every conversation, MAX_CONVERSATIONS per run from a saved cursor. Only the
+    // first 400 used to be checked and the set marked done, so the others never got the new device.
+    // The list is sorted by id, so the cursor means the same thing from one run to the next.
+    const listed: any[] = ((await client.conversations.list().catch(() => [])) ?? [])
+      .filter((c: any) => c?.id && !hasSyncGroupName(c)) // the device-sync group covers itself
+      .sort((a: any, b: any) => (String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0));
+    let cursor = { key, offset: 0, clean: true };
+    try {
+      const c = JSON.parse(kv?.getItem(COVER_CURSOR_KEY(selfInbox)) ?? 'null');
+      if (c && c.key === key && Number.isInteger(c.offset) && c.offset >= 0 && c.offset < listed.length) cursor = { key, offset: c.offset, clean: c.clean !== false };
+    } catch { /* unreadable: from the start */ }
+    const all = listed.slice(cursor.offset, cursor.offset + MAX_CONVERSATIONS);
+    const reachedEnd = cursor.offset + all.length >= listed.length;
     const todo = all.filter((c) => now() - (lastTry.get(String(c.id)) ?? 0) >= RETRY_MS);
     out.waiting = all.length - todo.length;
 
@@ -187,8 +224,16 @@ export function coverOwnInstallations(client: any, kv: KV | null = store(), now:
     });
 
     kv?.setItem(SIGNALS_KEY(selfInbox), JSON.stringify({ key, sent }));
-    // Done for this set of devices only when nothing is missing and nothing waits for a retry.
-    if (!out.missing && !out.waiting) kv?.setItem(DONE_KEY(selfInbox), key);
+    // Done for this set of devices only when the whole list was gone through, and no page had a
+    // conversation missing a device or waiting for a retry. Otherwise the next run goes on (or
+    // starts over from the first page when the end was reached with something left).
+    const pageClean = !out.missing && !out.waiting;
+    if (reachedEnd) {
+      if (cursor.clean && pageClean) kv?.setItem(DONE_KEY(selfInbox), key);
+      kv?.setItem(COVER_CURSOR_KEY(selfInbox), JSON.stringify({ key, offset: 0, clean: true }));
+    } else {
+      kv?.setItem(COVER_CURSOR_KEY(selfInbox), JSON.stringify({ key, offset: cursor.offset + all.length, clean: cursor.clean && pageClean }));
+    }
     out.ms = now() - t0;
     if (out.checked) log('cover', { devices: mine.length, ...out });
     return out;
@@ -253,7 +298,15 @@ export function bootstrapNewDevice(client: any, peers: readonly string[], kv: KV
     if (!inst || !conv || typeof client.findInboxIdByIdentifier !== 'function' || typeof conv.newDm !== 'function') return 0;
     if (kv?.getItem(BOOT_KEY(inst)) === 'done') return 0;
     const t0 = Date.now();
-    const list = [...new Set(peers.map((p) => String(p || '').toLowerCase()).filter((p) => /^0x[0-9a-f]{40}$/.test(p)))].slice(0, limit);
+    // D01 (18 Dec 2026): the whole list, `limit` partners per run from a saved cursor. Only the first
+    // 200 used to be opened and the bootstrap marked done, so partners past 200 never appeared here.
+    const everyone = [...new Set(peers.map((p) => String(p || '').toLowerCase()).filter((p) => /^0x[0-9a-f]{40}$/.test(p)))].sort();
+    let start = 0;
+    try {
+      const c = JSON.parse(kv?.getItem(BOOT_CURSOR_KEY(inst)) ?? 'null');
+      if (c && Number.isInteger(c.offset) && c.offset > 0 && c.offset < everyone.length && c.total === everyone.length) start = c.offset;
+    } catch { /* unreadable: from the start */ }
+    const list = everyone.slice(start, start + limit);
     // 18 Dec 2026: the DM was looked up BEFORE any sync. A new installation's local database is
     // empty, so nothing was found and a NEW DM was created with every partner, on every new device
     // or browser: six devices, six DMs with the same person, six lines in the chat list. Now the
@@ -282,7 +335,12 @@ export function bootstrapNewDevice(client: any, peers: readonly string[], kv: KV
         failed++;
       }
     });
-    if (!failed) kv?.setItem(BOOT_KEY(inst), 'done');
+    // A page with a failure is tried again from the same place; done only after the last page.
+    if (!failed) {
+      const next = start + list.length;
+      if (next >= everyone.length) kv?.setItem(BOOT_KEY(inst), 'done');
+      else kv?.setItem(BOOT_CURSOR_KEY(inst), JSON.stringify({ offset: next, total: everyone.length }));
+    }
     lastBoot = { partners: list.length, created, failed };
     if (created || failed) {
       await Promise.resolve(conv.syncAll?.([0, 1])).catch(() => {});

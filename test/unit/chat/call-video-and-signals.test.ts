@@ -27,7 +27,8 @@ describe('video calls', () => {
 describe('call signals reach the person being called', () => {
   it('sends the offer to the call target, not to the chat that was open', () => {
     expect(src).toMatch(/executeSend\(`__CALL_OFFER__:\$\{myStablePeerId\}:\$\{type\}`, \{ to: targetPeer \}\)/);
-    expect(src).toMatch(/const executeSend = async \(content: string, opts: \{ to\?: string \} = \{\}\): Promise<boolean> => \{\s*const activePeer = opts\.to \|\| activePeerState;/);
+    // L23 (18 Dec 2026): a call signal without a recipient is refused before the open chat is used.
+    expect(src).toMatch(/const executeSend = async \(content: string, opts: \{ to\?: string \} = \{\}\): Promise<boolean> => \{[\s\S]{0,500}if \(isCallSig && !opts\.to\) \{[\s\S]{0,200}const activePeer = opts\.to \|\| activePeerState;/);
   });
   it('answer, decline and hang up go to the person in the call', () => {
     for (const sig of ['__CALL_HANGUP__', '__CALL_DECLINE__']) {

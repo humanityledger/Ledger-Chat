@@ -32,6 +32,7 @@ import { useSignMessage, useReconnect } from 'wagmi';
 import { useSystemSignOut } from '@/hooks/useSystemSignOut';
 import { sendViaOnion, registerAsRelay } from '@/lib/onion/OnionRouter';
 import { useAppKit } from '@reown/appkit/react';
+import { callDurationSeconds, callRecordStatus, monotonicMs, wasAnswered } from '@/lib/calls/finish';
 import { diag, short } from '@/lib/xmtp/diag';
 import { reportDelivery } from '@/lib/xmtp/client';
 import { OTHER_TAB_NOTICE, PAUSED_TAB_PATH, watchTabLease } from '@/lib/xmtp/tab-presence';
@@ -441,9 +442,12 @@ import { callFailureFrom, type CallFailure } from '@/lib/calls/connect-failure';
 import { applyStartCamera, callStartConstraints, callStartPrefs } from '@/lib/calls/start-prefs';
 import { CallDock, CallMoreSheet, ScreenShareBar, SelfView, SelfViewOff, SignalOrb, StageTag, StageVideo, framedStageClass, FloatingReactions, AnimatePresence as CallPresence, useAutoHide, orbClass, chromeClass, hiddenTopClass, type Corner, type FloatingReaction, type MoreRow } from '@/components/chat/call/CallChrome';
 import { CALL_REACTION_GAP_MS, callReactionSignal, parseCallReaction } from '@/lib/calls/reactions';
+import { flushOutbox, readOutbox, type OutboxStore } from '@/lib/chat/outbox';
+import { destroyPeerOnPurpose, destroyedOnPurpose, peerInitRetryDelay, peerNeedsRebuild, reinitOnError, wantedIcePolicy, type IcePolicy } from '@/lib/calls/peer-lifecycle';
+import { CALL_END_SIGNAL_MAX_AGE_MS, SIGNAL_SCAN_WINDOW, callSignalBucket, CALL_OFFER_LIMIT, CALL_REACTION_LIMIT, isCallSignalText, isEndSignal, parseCallSignal, signalAgeMs } from '@/lib/calls/signals';
 import { callVideo, CALL_AUDIO, tuneOpusSdp, tuneSenders, loadIceConfig, pickPeerServer } from '@/lib/calls/media';
 import { adoptOptimistic, confirmOptimistic, createSendQueue, failOptimistic, insertOptimistic, newOptimisticId, optimisticMessage, reconcileIncomingBatch, reconcileIncomingMessage, renderKey, strongerStatus } from '@/lib/chat/optimistic-send';
-import { callMetricsDetail, callMetricsLabel, finishCallMetrics, markFirstAudio, markSetup, routeFromStats, sampleHeap, startCallMetrics, type CallMetrics, type CallRoute } from '@/lib/calls/metrics';
+import { callMetricsDetail, callMetricsLabel, finishCallMetrics, markFirstAudio, markSetup, callQualityFromStats, routeFromStats, sampleHeap, startCallMetrics, type CallMetrics, type CallRoute, type LossCounters } from '@/lib/calls/metrics';
 import { DISCONNECTED_GRACE_MS, RESUME_ATTEMPT_MS, RESUME_DEADLINE_MS, acceptResume, glareKeepsMine, isResumeMeta, resumeDelay, shouldDialResume } from '@/lib/calls/resume';
 /** Opus tuned for speech on every offer and answer (lib/calls/media.ts). */
 /** How long an answered call may look for a network path before it is reported as failed. */
@@ -465,7 +469,7 @@ import { Archive, ArchiveRestore, ChevronUp, ChevronDown, MessageSquare, Plus, A
 import { MonitorUp, SwitchCamera } from 'lucide-react';
 import { SquarePen, Palette, BellOff, Keyboard, CalendarClock, CalendarPlus, CircleDot, CheckCheck, PinOff, QrCode, AtSign, BookOpen } from 'lucide-react';
 import { MEETING_JOIN_EVENT, MEETINGS_EVENT, loadMeetings, meetingPreview, parseMeeting, rememberMeeting, upcomingMeetings, type StoredMeeting } from '@/lib/chat/meeting';
-import { SCHEDULED_EVENT, addScheduled, describeSendTime, dueScheduled, loadScheduled, markAttempt, removeScheduled, scheduleTimeError, scheduledForPeer, type ScheduledMessage } from '@/lib/chat/scheduled';
+import { SCHEDULED_EVENT, addScheduled, describeSendTime, dueScheduled, loadScheduled, markAttempt, removeScheduled, scheduleTimeError, scheduledForPeer, thisDeviceId, type ScheduledMessage } from '@/lib/chat/scheduled';
 import { shortAddress as formatAddress } from '@/lib/ui/format';
 import { looksLikeUsername, parseProfileLink } from '@/lib/chat/usernames';
 import { lookupUsername, openProfileLink } from '@/lib/chat/useUsername';
@@ -1548,9 +1552,14 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // Without this, once peerInstance is destroyed and nulled, the useEffect never
   // re-runs because 'address' hasn't changed — leaving calls permanently broken.
   const [peerInitKey, setPeerInitKey] = useState(0);
-  // The "Hide my IP address in calls" value PeerJS was created with (B23).
-  const ipMaskAppliedRef = useRef<boolean | null>(null);
   const peerInitKeyRef = useRef(0); // ref for use inside peer callbacks
+  /** L04: the ICE policy the live PeerJS connection was built with, and the one the setting asks for. */
+  const icePolicyBuiltRef = useRef<IcePolicy | null>(null);
+  const ipMaskingWantedRef = useRef(false);
+  /** L07: failed attempts to load PeerJS in a row. */
+  const peerInitFailuresRef = useRef(0);
+  /** L34: the account the live PeerJS connection was registered for. */
+  const peerBuiltForRef = useRef<string | null>(null);
 
   const [callState, _setCallState] = useState<'idle'|'calling'|'ringing'|'connecting'|'active'>('idle');
   const callStateRef = useRef<'idle'|'calling'|'ringing'|'connecting'|'active'>('idle');
@@ -1592,9 +1601,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       });
     }
   };
+  // L30: the same moment on a monotonic clock, for the call's length (the wall clock can jump).
+  const callStartedMonoRef = useRef<number | null>(null);
   useEffect(() => {
-    if (callState === 'active') { if (!callStartedAtRef.current) callStartedAtRef.current = Date.now(); }
-    else if (callState === 'idle') callStartedAtRef.current = null;
+    if (callState === 'active') {
+      if (!callStartedAtRef.current) callStartedAtRef.current = Date.now();
+      if (callStartedMonoRef.current == null) callStartedMonoRef.current = monotonicMs();
+    } else if (callState === 'idle') { callStartedAtRef.current = null; callStartedMonoRef.current = null; }
   }, [callState]);
   // When the voice note started; the live-activity sync below shows it with its own timer.
   const [recordingStartedAt, setRecordingStartedAt] = useState<number | null>(null);
@@ -1746,7 +1759,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // When the call was answered. The running clock is <CallClock>, which ticks on its own.
   const [callStartedAt, setCallStartedAt] = useState<number | null>(null);
   // callStartedAtRef (declared above, also read by the live activities) holds the same time.
-  const callElapsedSeconds = () => (callStartedAtRef.current ? Math.round((Date.now() - callStartedAtRef.current) / 1000) : 0);
+  const callElapsedSeconds = () => callDurationSeconds(callStartedMonoRef.current);
 
   // Auditor Fixes: Refs
   const isComponentMountedRef = useRef(true);
@@ -2899,37 +2912,39 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   useEffect(() => {
     const handleOnline = async () => {
       setIsOffline(false);
-      // Flush the outbox — uses ref to always get the latest executeSend fn
-      if (address) {
+      // Flush the outbox (lib/chat/outbox.ts, D20/D21/L25): an entry leaves the list only once it was
+      // sent; failures stay for the next try; call signals and entries without a recipient are never
+      // sent late; entries for a contact blocked since wait. One tab at a time.
+      if (address && client) {
         const outboxKey = `ledger_outbox_${address.toLowerCase()}`;
-        const queueStr = localStorage.getItem(outboxKey);
-        if (queueStr) {
+        const store: OutboxStore = {
+          read: () => { try { return readOutbox(localStorage.getItem(outboxKey)); } catch { return []; } },
+          write: (items) => { try { if (items.length) localStorage.setItem(outboxKey, JSON.stringify(items)); else localStorage.removeItem(outboxKey); } catch { /* storage blocked */ } },
+        };
+        const items = store.read();
+        if (!items.length) return;
+        // Counted as the person sees them: call signals are dropped unsent, not "waiting messages".
+        const pending = items.filter((it) => !isCallSignalText(typeof it === 'string' ? it : String(it?.content || ''))).length;
+        const run = async () => {
+          if (pending > 0) toast.info(pending === 1 ? tr("Back online. Sending 1 waiting message.") : tr("Back online. Sending {count} waiting messages.", { count: pending }));
           try {
-            const queue: Array<string | { peer?: string; content?: string }> = JSON.parse(queueStr);
-            if (queue.length > 0) {
-              localStorage.removeItem(outboxKey);
-              toast.info(tr("Back online. Sending {length} waiting message{value}.", { length: queue.length, value: queue.length > 1 ? 's' : '' }));
-              for (const item of queue) {
-                const peer = typeof item === 'string' ? null : item.peer;
-                const text = typeof item === 'string' ? item : item.content;
-                if (peer && text && sendMessage) {
-                  try {
-                    await sendMessage(client, peer, text, address);
-                    await new Promise(r => setTimeout(r, 300));
-                  } catch (e) {
-                    console.error('Offline flush fail:', e);
-                  }
-                } else if (text && executeSendRef.current) {
-                  await executeSendRef.current(text);
-                  await new Promise(r => setTimeout(r, 300));
-                }
-              }
-              toast.success(tr("All waiting messages were sent"));
-            }
+            const r = await flushOutbox(store, {
+              send: (peer, text) => sendMessage(client, peer, text, address),
+              isBlocked: (peer) => blockedPeersRef.current.has(peer),
+              isStale: (text) => isCallSignalText(text),
+              pause: () => new Promise((res) => setTimeout(res, 300)),
+            });
+            const total = r.sent + r.failed + r.held;
+            if (total === 0) return;
+            if (r.failed === 0 && r.held === 0) toast.success(tr("All waiting messages were sent"));
+            else toast(tr("{sent} of {total} waiting messages were sent. The others stay and are tried again.", { sent: r.sent, total }));
           } catch (e) {
             console.warn('[Outbox] Failed to flush queue:', e);
           }
-        }
+        };
+        const locks = (navigator as any).locks;
+        if (locks?.request) await locks.request(`hl-outbox-${address.toLowerCase()}`, { ifAvailable: true }, async (lock: unknown) => { if (lock) await run(); });
+        else await run();
       }
     };
     const handleOffline = () => {
@@ -2946,7 +2961,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       window.removeEventListener('offline', handleOffline);
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [address]); // address is the only real dep — executeSend accessed via ref
+  }, [address, client]); // the flush sends with the open XMTP client (it was read stale before)
 
   
   // [4G/5G RESILIENCE] Network change handler - re-sync XMTP when connection changes
@@ -3064,14 +3079,25 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // NEVER be re-created, leaving the user permanently stuck with "WebRTC not ready".
   useEffect(() => {
     if (!address) return;
-    // If we already have a live (non-destroyed) peer, don't re-create
-    if (peerInstanceRef.current && !peerInstanceRef.current.destroyed) return;
+    // If we already have a live (non-destroyed) peer for this account, don't re-create. One built for
+    // another account (L34: the account changed without a reload) is destroyed: it would keep ringing
+    // for the previous account and announce its id.
+    if (peerInstanceRef.current && !peerInstanceRef.current.destroyed) {
+      if (peerBuiltForRef.current === address.toLowerCase()) return;
+      destroyPeerOnPurpose(peerInstanceRef.current);
+      peerInstanceRef.current = null;
+      setPeerInstance(null);
+      myPeerIdRef.current = '';
+      setMyPeerId('');
+      icePolicyBuiltRef.current = null;
+    }
 
     let destroyed = false; // guard for async import cleanup
     const thisKey = peerInitKey; // capture for closure
 
     // ICE servers from the server (short-lived TURN credentials) while PeerJS loads.
     Promise.all([import('peerjs'), loadIceConfig(), pickPeerServer()]).then(([peerjsModule, ice, peerServer]) => {
+      peerInitFailuresRef.current = 0;
       const iceServers = ice.iceServers;
       ownTurnRef.current = ice.own;
       if (!ice.own) console.warn('[Call] No TURN relay configured (/api/calls/ice source: none): calls between strict NATs or mobile carriers cannot connect. See docs/CALLS.md.');
@@ -3090,13 +3116,15 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         ? basePeerId
         : `${basePeerId}-r${thisKey}`;
 
+      // L04: the setting as it is now (a ref, not this effect's first render), remembered with the peer.
+      const icePolicy = wantedIcePolicy(ipMaskingWantedRef.current);
       const peer = new Peer(stablePeerId, {
         debug: 0,
         // Our own PeerServer when NEXT_PUBLIC_PEERJS_HOST is set, else the public PeerJS cloud.
         // Our relay when it is switched on and healthy, else the public PeerJS cloud (pickPeerServer).
         ...peerServer,
         config: {
-          iceTransportPolicy: ((ipMaskAppliedRef.current = !!(ledgerSettings as any)?.webrtc_ip_masking) ? 'relay' : 'all') as RTCIceTransportPolicy,
+          iceTransportPolicy: icePolicy as RTCIceTransportPolicy,
           // Few servers: every extra STUN/TURN server slows candidate gathering. Our TURN (from
           // /api/calls/ice) first, a public relay as last resort (lib/calls/media.ts).
           iceServers,
@@ -3112,8 +3140,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       });
 
       // Helper to destroy this peer and schedule a re-init
+      icePolicyBuiltRef.current = icePolicy;
+
       const schedulePeerReinit = (delayMs = 1500) => {
-        try { peer.destroy(); } catch {}
+        destroyPeerOnPurpose(peer);
         setPeerInstance(null);
         peerInstanceRef.current = null;
         setMyPeerId('');
@@ -3155,7 +3185,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             peerAddress: peerAddr,
             type: callTypeRef.current || 'audio',
             direction: isCallerRef.current ? 'outgoing' : 'incoming',
-            status: st === 'active' ? 'answered' : kind === 'decline' && isCallerRef.current ? 'declined' : 'missed',
+            status: callRecordStatus(st, { declined: kind === 'decline', isCaller: isCallerRef.current }),
             durationSeconds: st === 'active' ? callElapsedSeconds() : 0,
           });
         }
@@ -3329,7 +3359,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         console.warn('[Ledger Chat:PeerJS] Error:', err.type, err.message);
         if (err.type === 'unavailable-id') {
           // The ID is taken by a lingering previous session (happens when quickly
-          // reconnecting). Re-init with a suffix after a short delay.
+          // reconnecting). Re-init with a suffix after a short delay, but never during a call (L06):
+          // destroying the peer would close the call's media; 'disconnected' keeps reconnecting.
+          if (!reinitOnError(err.type, callStateRef.current)) return;
           console.warn('[Ledger Chat:PeerJS] ID unavailable — re-init with session suffix');
           schedulePeerReinit(1000);
         } else if (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error' || err.type === 'socket-closed') {
@@ -3389,11 +3421,27 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
       peer.on('close', () => {
         console.warn('[Ledger Chat:PeerJS] Peer closed');
-        if (!destroyed) schedulePeerReinit(2000);
+        // L05: a destroy of our own (a rebuild already under way) must not schedule a second one.
+        if (!destroyed && !destroyedOnPurpose(peer)) schedulePeerReinit(2000);
       });
 
       // Set state+ref synchronously before 'open' fires (avoids race on fast networks)
       peerInstanceRef.current = peer;
+      peerBuiltForRef.current = address.toLowerCase();
+    }).catch((err) => {
+      // L07: PeerJS (a code chunk), the ICE list or the PeerServer check could not load (a deploy
+      // swapped the chunks, the network dropped). Nothing retried, so calls stayed off until someone
+      // pressed Call. Try again after 1 s, 5 s, then every 30 s.
+      if (destroyed) return;
+      peerInitFailuresRef.current += 1;
+      const wait = peerInitRetryDelay(peerInitFailuresRef.current);
+      console.warn('[Ledger Chat:PeerJS] Could not start calling; retrying in', wait, 'ms:', String((err as Error)?.message ?? err).slice(0, 120));
+      setTimeout(() => {
+        if (destroyed) return;
+        const nextKey = peerInitKeyRef.current + 1;
+        peerInitKeyRef.current = nextKey;
+        setPeerInitKey(nextKey);
+      }, wait);
     });
 
     return () => {
@@ -3402,18 +3450,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [address, peerInitKey]);
 
-  // B23 (18 Dec 2026): PeerJS takes "Hide my IP address in calls" when it is created. Settings that
-  // arrived later, or a change of the setting, were not applied until a reload: calls went out with
-  // the IP visible. A different value re-creates PeerJS, outside a call.
-  useEffect(() => {
-    const want = !!(ledgerSettings as any)?.webrtc_ip_masking;
-    if (ipMaskAppliedRef.current === null || ipMaskAppliedRef.current === want) return;
-    if (callState !== 'idle') return; // applied when this call ends
-    ipMaskAppliedRef.current = want;
-    const next = peerInitKeyRef.current + 1;
-    peerInitKeyRef.current = next;
-    setPeerInitKey(next);
-  }, [(ledgerSettings as any)?.webrtc_ip_masking, callState]);
+  // B23 (main) is covered by L04 below: the policy PeerJS was built with is compared with the
+  // setting whenever a call ends, and startCall refuses a peer built with another policy. Two
+  // effects re-creating PeerJS for the same change rebuilt it twice.
 
   // [ANDROID FIX] Keep peerInstanceRef and myPeerIdRef in sync with state
   useEffect(() => { peerInstanceRef.current = peerInstance; }, [peerInstance]);
@@ -3455,48 +3494,43 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
   useEffect(() => {
     if (!messages.length) return;
-    const lastMsg = messages[messages.length - 1];
-    if (!lastMsg?.content || !lastMsg.id) return;
-    if (processedSignalIds.current.has(lastMsg.id)) return;
-    const isMine = lastMsg.senderInboxId?.toLowerCase() === (client?.inboxId as string)?.toLowerCase();
-    if (isMine) return; // ignore our own signals
-    const content: string = typeof lastMsg.content === 'string' ? lastMsg.content : '';
+    const selfInbox = String((client?.inboxId as string) || '').toLowerCase();
+    const now = Date.now();
+    // L02: every signal not seen yet among the newest messages, not only the last one (a hang-up
+    // followed by any other message in the same render used to be skipped here).
+    for (let i = Math.max(0, messages.length - SIGNAL_SCAN_WINDOW); i < messages.length; i++) {
+      const msg = messages[i];
+      const content: string = typeof msg?.content === 'string' ? msg.content : '';
+      if (!msg?.id || !content.startsWith('__CALL_') || processedSignalIds.current.has(msg.id)) continue;
+      if (String(msg.senderInboxId || '').toLowerCase() === selfInbox) continue; // our own signals
+      processedSignalIds.current.add(msg.id);
+      const sig = parseCallSignal(content);
+      if (!sig) continue;
+      // The person this signal came from: the message's own conversation, else the open chat.
+      const conv = String(msg.conversationId || '').toLowerCase();
+      const fromPeer = conv.startsWith('dm-') ? conv.slice(3) : String(activePeerRef.current || '').toLowerCase();
+      const withPeer = String(callPeerAddrRef.current || '').toLowerCase();
+      const fromCallPeer = !withPeer || fromPeer === withPeer;
+      // L03 / B34: a signal sent before this call began belongs to an earlier call (history read when
+      // the chat opens). One rule with the live stream: main's signalBelongsToCall, with its clock
+      // tolerance (lib/calls/ring-guard.ts).
+      const sentAtMs = toMs(msg.sentAtNs);
+      const ofThisCall = signalBelongsToCall(sentAtMs, callBeganAtRef.current, isCallerRef.current ? SIGNAL_SKEW_CROSS_DEVICE_MS : SIGNAL_SKEW_SAME_CLOCK_MS)
+        && signalAgeMs(sig, sentAtMs, now) < CALL_END_SIGNAL_MAX_AGE_MS;
 
-    // ── CALL_ANSWER signal from receiver (kept for compatibility / fallback logging) ─
-    // [ARCH-FIX] The caller NO LONGER waits for CALL_ANSWER to dial.
-    // The caller already called peerInstance.call() immediately in startCall().
-    // This signal is kept for potential future use (e.g., logging, compatibility with
-    // older clients) but does NOT trigger any WebRTC action in the new architecture.
-    if (content.startsWith('__CALL_ANSWER__:')) {
-      processedSignalIds.current.add(lastMsg.id);
-      console.log('[Ledger Chat:Signal] CALL_ANSWER (ack) received — WebRTC already initiated directly.');
-    }
-
-    // ── CALL_DECLINE: Callee declined ─────────────────────────────────────────
-    const fromCallPeer = !callPeerAddrRef.current || String(activePeerRef.current || '').toLowerCase() === callPeerAddrRef.current.toLowerCase();
-
-    // ── A reaction during the call (lib/calls/reactions.ts): drawn only from the person on the call.
-    const reaction = parseCallReaction(content);
-    if (reaction) {
-      processedSignalIds.current.add(lastMsg.id);
-      if ((callStateRef.current === 'active' || callStateRef.current === 'connecting') && fromCallPeer) pushCallReactionRef.current(reaction, true);
-    }
-    if (content === '__CALL_DECLINE__') {
-      processedSignalIds.current.add(lastMsg.id);
-      console.log('[Ledger Chat:Signal] Decline received');
-      if (callStateRef.current !== 'idle' && fromCallPeer) {
-        performEndCallRef.current();
-        toast(tr("Call declined"));
-      }
-    }
-
-    // ── CALL_HANGUP: Remote party hung up ─────────────────────────────────────
-    if (content === '__CALL_HANGUP__') {
-      processedSignalIds.current.add(lastMsg.id);
-      console.log('[Ledger Chat:Signal] Hangup received');
-      if (callStateRef.current !== 'idle' && fromCallPeer) {
-        performEndCallRef.current();
-        toast(tr("Call ended"));
+      if (sig.type === 'reaction') {
+        // A reaction during the call (lib/calls/reactions.ts): drawn only from the person on the call.
+        const reaction = parseCallReaction(content);
+        if (reaction && ofThisCall && (callStateRef.current === 'active' || callStateRef.current === 'connecting') && fromCallPeer) pushCallReactionRef.current(reaction, true);
+      } else if (sig.type === 'answer') {
+        // The caller does not wait for this ack (it dials directly); kept for older clients.
+        console.log('[Ledger Chat:Signal] CALL_ANSWER (ack) received — WebRTC already initiated directly.');
+      } else if (sig.type === 'decline' || sig.type === 'hangup' || sig.type === 'failed' || sig.type === 'busy') {
+        console.log('[Ledger Chat:Signal]', sig.type, 'received');
+        if (callStateRef.current !== 'idle' && fromCallPeer && ofThisCall) {
+          performEndCallRef.current();
+          toast(sig.type === 'decline' ? tr("Call declined") : tr("Call ended"));
+        }
       }
     }
     // AUDIT FIX: Prune signal IDs to prevent memory leak
@@ -3537,16 +3571,16 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     }
     let stopped = false;
     let lastRoute = '';
+    let lossCounters: LossCounters = new Map();
     const check = async () => {
       const peerConn: RTCPeerConnection | undefined = activeConnectionRef.current?.peerConnection;
       if (!peerConn || stopped || document.visibilityState === 'hidden') return;
       try {
         const stats = await peerConn.getStats();
-        let isPoor = peerConn.iceConnectionState === 'disconnected';
-        stats.forEach((report: any) => {
-          if (report.type === 'candidate-pair' && report.state === 'succeeded' && report.currentRoundTripTime > 0.4) isPoor = true;
-          if (report.type === 'inbound-rtp' && report.packetsReceived > 0 && report.packetsLost / report.packetsReceived > 0.05) isPoor = true;
-        });
+        // L13: loss since the last reading, round trip of the selected pair (lib/calls/metrics.ts).
+        const q = callQualityFromStats(stats, lossCounters, peerConn.iceConnectionState);
+        lossCounters = q.counters;
+        const isPoor = q.poor;
         if (stopped) return;
         setNetworkQuality(isPoor ? 'poor' : 'good');
         // Selected candidate pair → direct (host / srflx / prflx) or relay, and the round trip.
@@ -3623,6 +3657,21 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // NAT, mobile carrier). The call is "active" only once ICE connects; until then the call screen
   // says "Connecting…", and if no path is found it ends with a clear message instead.
   const ownTurnRef = useRef(false);
+  // L11 (18 Dec 2026): a call that ends because the network failed is recorded too (it never
+  // reached the Calls tab). Answered if it was answered (lib/calls/finish.ts), otherwise missed.
+  const recordFailedCallRef = useRef<() => void>(() => {});
+  recordFailedCallRef.current = () => {
+    const peerAddr = callPeerAddrRef.current;
+    if (!address || !peerAddr) return;
+    const st = callStateRef.current;
+    saveCallRecord(address, {
+      peerAddress: peerAddr,
+      type: callTypeRef.current || 'audio',
+      direction: isCallerRef.current ? 'outgoing' : 'incoming',
+      status: callRecordStatus(st),
+      durationSeconds: st === 'active' ? callElapsedSeconds() : 0,
+    });
+  };
   const connectFailedRef = useRef<() => void>(() => {});
   connectFailedRef.current = () => {
     if (callStateRef.current !== 'connecting') return;
@@ -3633,6 +3682,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     if (failure) setCallFailure(failure);
     else toast.error(tr("The call couldn't connect through this network. Try again, or switch one side to Wi-Fi or mobile data."), { duration: 7000 });
     sendDirectHangupRef.current(); executeSendRef.current?.('__CALL_HANGUP__', { to: callPeerAddrRef.current || undefined }).catch(() => {});
+    recordFailedCallRef.current();
     performEndCallRef.current();
   };
   const goLiveWhenConnectedRef = useRef<(conn: any) => void>(() => {});
@@ -3810,6 +3860,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         stopReconnectRef.current();
         toast.error(tr("The call lost its connection."));
         sendDirectHangupRef.current(); executeSendRef.current?.('__CALL_HANGUP__', { to: callPeerAddrRef.current || undefined }).catch(() => {});
+        recordFailedCallRef.current();
         performEndCallRef.current();
         return;
       }
@@ -3969,6 +4020,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // CRITICAL: We do NOT await anything before getUserMedia, otherwise
   // Android WebViews will strip the transient user-activation token.
   const startCall = async (type: 'audio' | 'video', targetPeerOverride?: string) => {
+    // B02: one call at a time. A second tap, or a call started while another rings, used to send a
+    // second offer and overwrite the state of the first.
+    if (callStateRef.current !== 'idle') return;
     const targetPeer = targetPeerOverride || activePeer;
     lastCallAskRef.current = targetPeer ? { type, peer: targetPeer } : null;
     if (!targetPeer) return;
@@ -4002,9 +4056,15 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     }
 
     const livePeer = peerInstanceRef.current;
-    if (!livePeer || livePeer.destroyed) {
+    // L04: a connection built with another ICE policy than "Hide my IP address" asks for is not used.
+    if (!livePeer || livePeer.destroyed || icePolicyBuiltRef.current !== wantedIcePolicy(ipMaskingWantedRef.current)) {
       // Peer not yet ready — destroy stale ref and schedule re-init via peerInitKey
       toast.error(tr("Calling is reconnecting. Try again in a moment."));
+      // L08: nothing of this call stays behind (person, metrics), or the next ring shows this name.
+      setCallPeer(null);
+      callMetricsRef.current = null;
+      if (livePeer && !livePeer.destroyed) destroyPeerOnPurpose(livePeer);
+      icePolicyBuiltRef.current = null;
       peerInstanceRef.current = null;
       setPeerInstance(null);
       // [CRITICAL FIX] Incrementing peerInitKey triggers the PeerJS useEffect to re-run.
@@ -4122,6 +4182,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       setLocalStream(null);
       setCallState('idle');
       isCallerRef.current = false;
+      // L08: the call never started: forget its person, metrics and dialled id.
+      setCallPeer(null);
+      callMetricsRef.current = null;
+      remotePeerIdRef.current = '';
       const errName = e?.name || '';
       if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
         // Design 174: a sheet that says where to allow it, with Try again (and Audio only for video).
@@ -4157,6 +4221,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     setCallTiming({});
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       toast.error(tr("This browser cannot use your microphone or camera. Try a current version of Chrome, Edge, Firefox or Safari."));
+      // L09: the ring was already stopped; end the call here and tell the caller, instead of a silent
+      // "incoming call" screen and a caller who keeps ringing.
+      const to = callPeerAddrRef.current;
+      if (to) executeSend('__CALL_DECLINE__', { to }).catch(() => {});
+      performEndCallRef.current();
       return;
     }
 
@@ -4282,6 +4351,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       callTimeoutRef.current = setTimeout(() => {
         if (callStateRef.current === 'connecting') {
           toast.error(tr("The call could not connect. Please try again."));
+          recordFailedCallRef.current();
           performEndCallRef.current();
         }
       }, 30000);
@@ -4293,6 +4363,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       
       // Tell the caller immediately that we couldn't answer due to hardware/permission failure
       executeSend('__CALL_DECLINE__', { to: callPeerAddrRef.current || undefined }).catch(() => {});
+      // L10: the call is over here: close the caller's pending PeerJS connection and forget the call
+      // (person, dialled id, metrics), or the next call could answer this stale connection.
+      performEndCallRef.current();
 
       const errName = e?.name || '';
       if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
@@ -4379,23 +4452,41 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
   // Sends what is due to the chat each message was written in, whichever chat is open.
   const sendingScheduledRef = useRef(false);
+  const scheduledPausedRef = useRef<Set<string>>(new Set());
   useEffect(() => {
     if (!client || !address) return;
+    const sendDue = async () => {
+      // D17: only what this device sends (its own, or another device's 10 min late), and re-read
+      // right before each send, so an entry another tab or device already sent is not sent again.
+      const due = dueScheduled(loadScheduled(address), Date.now(), thisDeviceId());
+      for (const m of due) {
+        if (!loadScheduled(address).some((x) => x.id === m.id)) continue;
+        // D18: blocked after it was scheduled → it waits, and the person is told once.
+        if (blockedPeersRef.current.has(m.peer)) {
+          if (!scheduledPausedRef.current.has(m.id)) {
+            scheduledPausedRef.current.add(m.id);
+            toast.info(tr("A scheduled message to {getDisplayName} is paused because you blocked this contact.", { getDisplayName: getDisplayName(m.peer) }));
+          }
+          continue;
+        }
+        try {
+          await sendMessage(client, m.peer, m.content, address);
+          removeScheduled(address, m.id);
+        } catch {
+          const left = markAttempt(address, m.id).find((x) => x.id === m.id);
+          if ((left?.attempts ?? 0) === 3) toast.error(tr("A scheduled message to {getDisplayName} has not gone yet. Ledger Chat keeps trying.", { getDisplayName: getDisplayName(m.peer) }));
+        }
+      }
+    };
     const tick = async () => {
       if (sendingScheduledRef.current || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
-      const due = dueScheduled(loadScheduled(address));
-      if (!due.length) return;
+      if (!dueScheduled(loadScheduled(address), Date.now(), thisDeviceId()).length) return;
       sendingScheduledRef.current = true;
       try {
-        for (const m of due) {
-          try {
-            await sendMessage(client, m.peer, m.content, address);
-            removeScheduled(address, m.id);
-          } catch {
-            const left = markAttempt(address, m.id).find((x) => x.id === m.id);
-            if ((left?.attempts ?? 0) === 3) toast.error(tr("A scheduled message to {getDisplayName} has not gone yet. Ledger Chat keeps trying.", { getDisplayName: getDisplayName(m.peer) }));
-          }
-        }
+        // D17: one tab of this device at a time; the others skip this tick.
+        const locks = typeof navigator !== 'undefined' ? (navigator as Navigator & { locks?: LockManager }).locks : undefined;
+        if (locks?.request) await locks.request(`hl-send-scheduled-${address.toLowerCase()}`, { ifAvailable: true }, async (lock) => { if (lock) await sendDue(); });
+        else await sendDue();
       } finally {
         sendingScheduledRef.current = false;
       }
@@ -4509,9 +4600,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const endCall = useCallback(async () => {
     // Hanging up before the other side picked up is a call with no answer,
     // not an answered call of 0 seconds.
-    const wasConnected = callStateRef.current === 'active';
+    // L12: hung up while connecting (after the answer) is an answered call of 0 seconds.
+    const wasConnected = wasAnswered(callStateRef.current);
     const hangupTo = callPeerAddrRef.current || undefined;
-    const durationSeconds = wasConnected ? callElapsedSeconds() : 0;
+    const durationSeconds = callStateRef.current === 'active' ? callElapsedSeconds() : 0;
     const wasCaller = isCallerRef.current; // performEndCall resets it
     // The other device hears it at once over PeerJS, then over XMTP (the record that also reaches
     // a device that was offline); both end the call there in any state.
@@ -4544,18 +4636,20 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // is created, so a change used to apply only after a reload. Rebuild the
   // connection when it changes (between calls, never during one).
   const ipMaskingOn = !!(ledgerSettings as any)?.webrtc_ip_masking;
-  const ipMaskingPrevRef = useRef(ipMaskingOn);
+  ipMaskingWantedRef.current = ipMaskingOn;
+  // L04: compared with the policy the live connection was built with, and checked again whenever a
+  // call ends. Compared with its own last value, a change made during a call was forgotten and the IP
+  // kept leaking in every later call.
   useEffect(() => {
-    if (ipMaskingPrevRef.current === ipMaskingOn) return;
-    ipMaskingPrevRef.current = ipMaskingOn;
-    if (callStateRef.current !== 'idle') return;
-    try { peerInstanceRef.current?.destroy(); } catch {}
+    if (!peerNeedsRebuild({ want: wantedIcePolicy(ipMaskingOn), built: icePolicyBuiltRef.current, callState, hasPeer: !!peerInstanceRef.current })) return;
+    destroyPeerOnPurpose(peerInstanceRef.current);
+    icePolicyBuiltRef.current = null;
     peerInstanceRef.current = null;
     setPeerInstance(null);
     const nextKey = peerInitKeyRef.current + 1;
     peerInitKeyRef.current = nextKey;
     setPeerInitKey(nextKey);
-  }, [ipMaskingOn]);
+  }, [ipMaskingOn, callState]);
 
   const endCallRef = useRef(endCall);
   const answerCallRef = useRef(answerCall); answerCallRef.current = answerCall;
@@ -5532,19 +5626,21 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     // while the other person was still calling (they rang for up to 45 s while Ledger Chat was closed).
     // One function, so both paths ring the same way and the same offer never rings twice.
     const ringForOffer = (content: string, msgConvPeer: string, sentAtNs: number, msgId: string | undefined) => {
-      const parts = content.split(':');
-      const callerPeerId = parts[1];
-      const offerCallType: 'audio'|'video' = (parts[2] as any) || 'audio';
-      // B05 (18 Dec 2026): the caller's PeerJS id is taken only for the call that rings for this offer
-      // (below). It used to be written first, for any offer: while you called B, an offer from C made
-      // C's dial look like B's answer, and it was answered with your microphone and camera.
+      // L27: one reader for every shape of offer; a malformed one (unknown media word, a peer id
+      // PeerJS never issues) never rings and its id is never dialled (lib/calls/signals.ts).
+      const offer = parseCallSignal(content);
+      if (!offer || offer.type !== 'offer' || !offer.peerId) return;
+      const callerPeerId = offer.peerId;
+      const offerCallType: 'audio'|'video' = offer.kind === 'video' ? 'video' : 'audio';
+      // B05: the caller's PeerJS id is taken only below, once this offer is the call that rings.
+      // Written here, before any check, an offer from someone else redirected the call in progress.
 
-      const callAge = Date.now() - sentAtNs;
+      const callAge = signalAgeMs(offer, sentAtNs, Date.now());
       // The two devices' clocks can differ by seconds or more: an offer stamped slightly in the
       // future is still fresh. (callAge >= 0 dropped every call from a caller whose clock was
       // ahead, and the call then rang only through PeerJS, attached to the open chat.)
       const isFreshCall = isFreshOffer(callAge);
-      const offerId = msgId || `${callerPeerId}-${sentAtNs}`;
+      const offerId = offer.callId ? `call:${offer.callId}` : (msgId || `${callerPeerId}-${sentAtNs}`);
 
       // Prevent historical replay and duplicate ringing storms
       if (!isFreshCall || processedCallOfferIds.current.has(offerId)) {
@@ -5570,6 +5666,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         if (callerPeerId) remotePeerIdRef.current = callerPeerId;
         callBeganAtRef.current = sentAtNs;
         setCallPeer(caller);
+        remotePeerIdRef.current = callerPeerId;
       }
       if (callStateRef.current === 'idle' && busyElsewhere(busyPeersRef.current, msgConvPeer)) {
         return; // another window of this browser already has this call
@@ -5599,6 +5696,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         setCallType(offerCallType);
         callTypeRef.current = offerCallType;
         setCallPeer((msgConvPeer || '').toLowerCase() || null);
+        remotePeerIdRef.current = callerPeerId;
         isCallerRef.current = false;
         setCallState('ringing');
         startRingtone();
@@ -6926,10 +7024,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             const willSendRead =
               !document.hidden && ledgerSettings?.show_read_receipts !== false && typeof content === 'string' && !content.startsWith('__') &&
               String(msgConvPeer).toLowerCase() === activePeerRef.current?.toLowerCase();
+            // D31: no receipt to someone whose request waits behind the G8 shield: it told a stranger
+            // that this device is online and got the message before the request was accepted.
             if (
               firstSight && fromPeer && msg.id && typeof content === 'string' && !isSystemSignal(content) &&
               /^0x[a-fA-F0-9]{40}([a-fA-F0-9]{24})?$/.test(String(msgConvPeer)) &&
-              !willSendRead
+              !willSendRead && !g8Hold(String(msgConvPeer).toLowerCase())
             ) {
               sendMessage(client, msgConvPeer, `__DELIVERED__${realId}`, address).catch(() => {});
             }
@@ -7149,24 +7249,26 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             // Phase 4.6: Intercept CALL_HANGUP and CALL_DECLINE in realtime stream.
             // Either one ends the call in ANY state (calling, ringing, connecting, active, reconnecting),
             // but only when it comes from the person this call is with.
-            if (typeof content === 'string' && (content === '__CALL_HANGUP__' || content === '__CALL_DECLINE__')) {
+            // Any shape of end signal (lib/calls/signals.ts, L15).
+            if (typeof content === 'string' && isEndSignal(content)) {
               const sigId = msg.id || `${content}-${sentAtNs}`;
               if (!processedSignalIds.current.has(sigId)) {
                 processedSignalIds.current.add(sigId);
                 const st = callStateRef.current;
                 const withPeer = String(callPeerAddrRef.current || '').toLowerCase();
                 const fromCallPeer = !withPeer || String(msgConvPeer).toLowerCase() === withPeer;
-                const age = Date.now() - sentAtNs;
-                // B34: a hang-up from before this call began is from an earlier call (it used to end
-                // the current call for up to ten minutes).
-                if (st !== 'idle' && fromCallPeer && age > -120000 && age < 10 * 60_000 && signalBelongsToCall(sentAtNs, callBeganAtRef.current, isCallerRef.current ? SIGNAL_SKEW_CROSS_DEVICE_MS : SIGNAL_SKEW_SAME_CLOCK_MS)) {
-                  const declined = content === '__CALL_DECLINE__';
+                const endSig = parseCallSignal(content);
+                const age = signalAgeMs(endSig, sentAtNs, Date.now());
+                // B34 / L03: an end signal sent before this call began belongs to an earlier call (with
+                // main's clock-aware tolerance), and any shape of it is read the same way (L15).
+                if (st !== 'idle' && fromCallPeer && age > -120000 && age < CALL_END_SIGNAL_MAX_AGE_MS && signalBelongsToCall(sentAtNs, callBeganAtRef.current, isCallerRef.current ? SIGNAL_SKEW_CROSS_DEVICE_MS : SIGNAL_SKEW_SAME_CLOCK_MS)) {
+                  const declined = endSig?.type === 'decline';
                   if (address && msgConvPeer) {
                     saveCallRecord(address, {
                       peerAddress: msgConvPeer,
                       type: callTypeRef.current || 'audio',
                       direction: isCallerRef.current ? 'outgoing' : 'incoming',
-                      status: st === 'active' ? 'answered' : declined && isCallerRef.current ? 'declined' : 'missed',
+                      status: callRecordStatus(st, { declined, isCaller: isCallerRef.current }),
                       durationSeconds: st === 'active' ? callElapsedSeconds() : 0,
                     });
                   }
@@ -7327,7 +7429,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     publishReadRef.current(msgConvPeer);
                     if (ledgerSettings?.notification_sound !== false) { playReceiveSound(); };
                     triggerHaptic(ledgerSettings?.haptics_intensity ?? 0);
-                    if (ledgerSettings?.show_read_receipts !== false && /^0x[a-fA-F0-9]{40}([a-fA-F0-9]{24})?$/.test(msgConvPeer)) {
+                    if (ledgerSettings?.show_read_receipts !== false && /^0x[a-fA-F0-9]{40}([a-fA-F0-9]{24})?$/.test(msgConvPeer) && !g8Hold(String(msgConvPeer).toLowerCase())) {
                       sendMessage(client, msgConvPeer, `__READ__${realId}`, address).catch(e => console.warn('Failed to send read receipt', e));
                     }
                   } else {
@@ -7406,7 +7508,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 ...mappedMsg,
                 senderAddress: fromPeer ? (isBgGroup ? '' : bgPeerLower) : (address || '').toLowerCase(),
                 conversationId: `dm-${bgPeerLower}`,
-                status: 'delivered',
+                // D34: a message we sent from another device is 'sent' until a receipt says more;
+                // 'delivered' showed two ticks for a message the contact may not have.
+                status: fromPeer ? 'delivered' : 'sent',
               }]).catch(() => {});
               chatDB.saveConversation({
                 peerAddress: bgPeerLower,
@@ -7937,7 +8041,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         if (editedHistMsgs.length > 0) chatDB.saveMessages(editedHistMsgs).catch(() => {});
 
         // Auto-send read receipt if there is an unread DM message from the peer
-        if (lastPeerMsgId && !isGroupPeer) {
+        // D31: never a read receipt to a request still held by the G8 shield.
+        if (lastPeerMsgId && !isGroupPeer && !g8Hold(activePeerStr.toLowerCase())) {
           const receiptKey = `ledger_receipt_${address.toLowerCase()}_${activePeerStr.toLowerCase()}`;
           if (localStorage.getItem(receiptKey) !== lastPeerMsgId) {
             idleStorage.set(receiptKey, lastPeerMsgId);
@@ -8230,6 +8335,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // changes the open chat in the same tap, before React has re-rendered: without `to` the offer went
   // to the chat that was open before (another person rang) or nowhere.
   const executeSend = async (content: string, opts: { to?: string } = {}): Promise<boolean> => {
+    // L23: a call signal goes only to the person it names. Falling back to the open chat sent a
+    // decline or a hang-up of an unidentified call to whoever's chat was open.
+    const isCallSig = isCallSignalText(content);
+    if (isCallSig && !opts.to) {
+      console.warn('[Call] signal without a recipient not sent');
+      return false;
+    }
     const activePeer = opts.to || activePeerState;
     // Blocked by me: nothing is sent until I unblock (fail closed).
     if (activePeer && blockedPeersRef.current.has(activePeer.toLowerCase())) {
@@ -8237,7 +8349,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       return false;
     }
     // 1. App Store Compliance: Content Moderation & Rate Limiting
-    if (!checkRateLimit(address || 'anon', 60, 60000)) {
+    // L24: call signals have their own limits. Answer, decline and hang-up are never held back (a
+    // hang-up refused as "too many messages" left the other person in the call).
+    const callBucket = isCallSig ? callSignalBucket(content) : null;
+    if (callBucket === 'offer' || callBucket === 'reaction') {
+      const lim = callBucket === 'offer' ? CALL_OFFER_LIMIT : CALL_REACTION_LIMIT;
+      if (!checkRateLimit(`${address || 'anon'}:call-${callBucket}`, lim.max, lim.windowMs)) return false;
+    } else if (!isCallSig && !checkRateLimit(address || 'anon', 60, 60000)) {
       toast.error(tr("You are sending messages too quickly. Wait a moment."));
       return false;
     }
@@ -8328,7 +8446,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     // Chat must always be free. QDs are only for optional premium features.
     // Rate limiting is handled by the checkRateLimit() call above.
 
-    if (address) {
+    // A signal (call, typing, read, reaction) is not the draft being sent: it must not wipe the draft
+    // of the chat it goes to (a hang-up used to clear what you were writing to that person).
+    if (address && !isSignal) {
         localStorage.removeItem(`ledger_draft_${address.toLowerCase()}_${activePeer.toLowerCase()}`);
     }
 
@@ -8387,8 +8507,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       // No sound when you send (it was found intrusive); incoming messages still chime if enabled.
       triggerHaptic(ledgerSettings?.haptics_intensity ?? 0);
 
-      // If device is offline, also save to localStorage outbox as backup
-      if (isOffline) {
+      // If device is offline, also save to localStorage outbox as backup. Never a call signal (L25):
+      // sent when the network came back, an offer rang the other person for a call long over.
+      if (isOffline && !isCallSig) {
         const outboxKey = `ledger_outbox_${address.toLowerCase()}`;
         const existing = JSON.parse(localStorage.getItem(outboxKey) || '[]');
         existing.push({ peer: activePeer, content: finalContent });

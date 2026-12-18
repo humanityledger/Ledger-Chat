@@ -14,6 +14,8 @@
  * Pure and deterministic given `now`, so it is unit-tested.
  */
 
+import { parseCallSignal } from '@/lib/calls/signals';
+
 export type CallKind = 'audio' | 'video';
 export type CallStatus = 'ringing' | 'ongoing' | 'answered' | 'missed' | 'declined' | 'cancelled';
 
@@ -53,8 +55,9 @@ export function isCallSignal(content: unknown): content is string {
   return typeof content === 'string' && content.startsWith('__CALL_') && !content.startsWith(CALL_LOG_PREFIX);
 }
 
+/** The media of an offer, whatever its shape (lib/calls/signals.ts; L15). */
 function kindOf(offer: string): CallKind {
-  return /:video\s*$/.test(offer) ? 'video' : 'audio';
+  return parseCallSignal(offer)?.kind === 'video' ? 'video' : 'audio';
 }
 
 /**
@@ -82,10 +85,22 @@ export function deriveCallLog(signals: CallSignal[], now = Date.now()): CallEntr
     entries.push(e);
   };
 
+  const supersede = (e: CallEntry, at: number) => {
+    if (e.status === 'ringing' || e.status === 'ongoing') {
+      e.status = e.answeredAtMs != null ? 'answered' : 'missed';
+      e.endedAtMs = at;
+    }
+    entries.push(e);
+  };
+
   for (const s of sorted) {
     const c = s.content;
-    if (c.startsWith('__CALL_OFFER__')) {
-      if (open) close(open);
+    // One reader for every shape of signal (L15): a call id or a version at the end changes nothing.
+    const t = parseCallSignal(c)?.type;
+    if (t === 'offer') {
+      // L14: a new offer means the previous call is over, even if its end signal never arrived.
+      // Left to close() it stayed "Call in progress" for four hours, next to the new call.
+      if (open) supersede(open, s.sentAtMs);
       open = {
         id: s.id,
         callerIsMe: s.fromMe,
@@ -98,20 +113,20 @@ export function deriveCallLog(signals: CallSignal[], now = Date.now()): CallEntr
     }
     if (!open) continue; // a signal with no call to belong to
 
-    if (c.startsWith('__CALL_ANSWER__')) {
+    if (t === 'answer') {
       // Only the callee answers; the first answer wins (another device may answer too).
       if (s.fromMe !== open.callerIsMe && open.answeredAtMs == null && open.status === 'ringing') {
         open.answeredAtMs = s.sentAtMs;
         open.status = 'ongoing';
       }
-    } else if (c === '__CALL_DECLINE__') {
+    } else if (t === 'decline') {
       if (open.answeredAtMs == null) {
         open.status = 'declined';
         open.endedAtMs = s.sentAtMs;
         entries.push(open);
         open = null;
       }
-    } else if (c === '__CALL_HANGUP__') {
+    } else if (t === 'hangup' || t === 'failed' || t === 'busy') {
       open.endedAtMs = s.sentAtMs;
       if (open.answeredAtMs != null) {
         open.status = 'answered';

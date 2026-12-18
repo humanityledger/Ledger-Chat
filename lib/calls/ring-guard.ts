@@ -9,6 +9,7 @@
  *    and the caller's device rang as if for a new call.
  *  - The ringtone could outlive the ringing state, because its timer only checked a flag.
  */
+import { parseCallSignal } from './signals';
 
 export const CALL_TABS_CHANNEL = 'ledger-call-v1';
 /** A window that is in a call says so this often; others treat it as busy for BUSY_TTL_MS. */
@@ -35,7 +36,10 @@ export function stopsRingHere(input: {
   ringingPeer: string | null | undefined;
   openPeer: string | null | undefined;
 }): boolean {
-  const handled = input.signal.startsWith('__CALL_ANSWER__') || input.signal === '__CALL_DECLINE__';
+  // Any shape of answer or decline (lib/calls/signals.ts, L15): an exact '__CALL_DECLINE__' match
+  // would stop working the day a call id is added to the signal.
+  const type = parseCallSignal(input.signal)?.type;
+  const handled = type === 'answer' || type === 'decline';
   if (!handled || input.state !== 'ringing') return false;
   if (!(input.signalAgeMs > -120_000 && input.signalAgeMs < 60_000)) return false;
   const peer = lc(input.signalPeer);

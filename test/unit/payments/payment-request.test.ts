@@ -56,7 +56,7 @@ describe('in the chat', () => {
     expect(agreementPreview('request')).toBe('Payment request');
   });
   it('the agreement card hands requests to their own card', () => {
-    expect(fs.readFileSync('components/chat/AgreementCard.tsx', 'utf8')).toMatch(/if \(kind === 'request'\) return <PaymentRequestCard raw=\{raw\} isMe=\{isMe\} \/>;/);
+    expect(fs.readFileSync('components/chat/AgreementCard.tsx', 'utf8')).toMatch(/if \(kind === 'request'\) return <PaymentRequestCard raw=\{raw\} isMe=\{isMe\} sentAtMs=\{sentAtMs\} \/>;/);
   });
   it('paying a request fixes token and amount, names the request, and records it as paid', () => {
     const modal = fs.readFileSync('components/chat/ZkMoneyModal.tsx', 'utf8');

@@ -9,6 +9,7 @@
  * hash; until then the card says it is waiting for the wallet, whatever the message claims.
  */
 
+import { admitSender } from '@/lib/payments/sender-registration';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { getPrivateWallet, type WalletSnapshot } from '@/lib/aztec/wallet/client';
@@ -51,7 +52,7 @@ export function paymentCardWords(state: PaymentCardState, isMe: boolean): { titl
   return { title: isMe ? 'Payment sent' : 'Private payment', detail: '', tone: 'wait', pill: 'Pending' };
 }
 
-export const PaymentCard = React.memo(function PaymentCard({ raw, isMe }: { raw: string; isMe: boolean }) {
+export const PaymentCard = React.memo(function PaymentCard({ raw, isMe, senderInboxId }: { raw: string; isMe: boolean; senderInboxId?: string }) {
   const tr = useT();
   const msg = useMemo(() => parsePaymentMessage(raw), [raw]);
   const wallet = useWallet();
@@ -72,10 +73,15 @@ export const PaymentCard = React.memo(function PaymentCard({ raw, isMe }: { raw:
   }, [msg, isMe, walletOpen, included]);
 
   // E-401: the payer's Aztec address travels in the message; register it so this wallet finds the note.
+  // W09: at most 3 payer addresses per contact and 200 in all (lib/payments/sender-registration.ts).
+  const walletAddress = wallet?.aztecAddress;
   useEffect(() => {
-    if (!msg?.sender || isMe || !walletOpen) return;
+    if (!msg?.sender || isMe || !walletOpen || !walletAddress) return;
+    let kv: Storage | null = null;
+    try { kv = window.localStorage; } catch { /* no storage: nothing registered */ }
+    if (!admitSender(kv, walletAddress, senderInboxId, msg.sender)) return;
     getPrivateWallet().ensureSender(msg.sender).catch(() => undefined);
-  }, [msg?.sender, isMe, walletOpen]);
+  }, [msg?.sender, isMe, walletOpen, walletAddress, senderInboxId]);
 
   if (!msg) return null;
   const state = paymentCardState(msg, { isMe, network: AZTEC_WALLET_CONFIG.network, walletOpen, activity: wallet?.activity ?? [], included });
