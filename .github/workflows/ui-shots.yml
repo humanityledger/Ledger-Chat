@@ -40,6 +40,10 @@ jobs:
           # Serves the fixture harnesses (/chat?e2e=chatlist, /chat?e2e=conversation) for the shots.
           # Test builds only; production never sets it (Dockerfile has no such ARG).
           NEXT_PUBLIC_E2E_HARNESS: '1'
+          # As production since 18 Dec 2026, so /connect is shot as people see it (chat first, passkey accounts).
+          NEXT_PUBLIC_PASSKEY_ACCOUNTS: '1'
+          NEXT_PUBLIC_HUMAN_GATE: '1'
+          NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT: 'on'
           JWT_SECRET: test_secret_key_minimum_32_characters_long_for_ci
           ENCLAVE_PIN_PEPPER: test_pepper_secret_minimum_32_chars
           ENCLAVE_PIN_SECRET: test_pin_secret_minimum_32_chars
