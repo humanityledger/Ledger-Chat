@@ -7027,5 +7027,7 @@
  "{sent} of {total} waiting messages were sent. The others stay and are tried again.": "已发送 {sent}/{total} 条待发消息。其余消息会保留并再次尝试。",
  "You received a private payment.": "你收到了一笔私密付款。",
  "You received {amount} privately.": "你私密地收到了 {amount}。",
- "A scheduled message to {getDisplayName} is paused because you blocked this contact.": "发给 {getDisplayName} 的定时消息已暂停，因为你屏蔽了此联系人。"
+ "A scheduled message to {getDisplayName} is paused because you blocked this contact.": "发给 {getDisplayName} 的定时消息已暂停，因为你屏蔽了此联系人。",
+ "Some messages are not delivered yet": "部分消息尚未送达",
+ "The network did not confirm them. They stay in the chat and are sent when you retry or come back online.": "网络尚未确认这些消息。它们会保留在聊天中，并在你重试或恢复联网时发送。"
 }

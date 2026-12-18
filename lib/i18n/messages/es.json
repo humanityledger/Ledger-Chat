@@ -7027,5 +7027,7 @@
  "{sent} of {total} waiting messages were sent. The others stay and are tried again.": "Se enviaron {sent} de {total} mensajes en espera. Los demás se quedan y se volverán a intentar.",
  "You received a private payment.": "Has recibido un pago privado.",
  "You received {amount} privately.": "Has recibido {amount} en privado.",
- "A scheduled message to {getDisplayName} is paused because you blocked this contact.": "Un mensaje programado para {getDisplayName} está en pausa porque has bloqueado a este contacto."
+ "A scheduled message to {getDisplayName} is paused because you blocked this contact.": "Un mensaje programado para {getDisplayName} está en pausa porque has bloqueado a este contacto.",
+ "Some messages are not delivered yet": "Algunos mensajes aún no se han entregado",
+ "The network did not confirm them. They stay in the chat and are sent when you retry or come back online.": "La red no los ha confirmado. Siguen en el chat y se envían cuando reintentes o vuelvas a tener conexión."
 }

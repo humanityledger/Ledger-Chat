@@ -7027,5 +7027,7 @@
  "{sent} of {total} waiting messages were sent. The others stay and are tried again.": "Отправлено ожидающих сообщений: {sent} из {total}. Остальные сохранены и будут отправлены позже.",
  "You received a private payment.": "Вы получили приватный платёж.",
  "You received {amount} privately.": "Вы получили {amount} приватно.",
- "A scheduled message to {getDisplayName} is paused because you blocked this contact.": "Запланированное сообщение для {getDisplayName} приостановлено, потому что вы заблокировали этот контакт."
+ "A scheduled message to {getDisplayName} is paused because you blocked this contact.": "Запланированное сообщение для {getDisplayName} приостановлено, потому что вы заблокировали этот контакт.",
+ "Some messages are not delivered yet": "Некоторые сообщения ещё не доставлены",
+ "The network did not confirm them. They stay in the chat and are sent when you retry or come back online.": "Сеть их не подтвердила. Они остаются в чате и будут отправлены, когда вы повторите попытку или снова будете в сети."
 }

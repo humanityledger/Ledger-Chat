@@ -35,9 +35,13 @@ export async function GET(req: NextRequest) {
     }
 
     let messages: any[] = [];
+    // D16 (18 Dec 2026): blocked senders are left out in the query itself. Filtered after a
+    // `take: 200`, 200 rows from blocked accounts (never acknowledged) kept every legitimate
+    // message out until the 7-day sweep.
+    const hidden = await blockedCounterparties(normalized);
     try {
       messages = await getQueueReadDb().pendingChatMessage.findMany({
-        where: { recipient: normalized },
+        where: hidden.size ? { recipient: normalized, sender: { notIn: [...hidden] } } : { recipient: normalized },
         orderBy: { createdAt: 'asc' },
         take: 200, // Safety cap
       });
@@ -62,10 +66,8 @@ export async function GET(req: NextRequest) {
     }
 
     // Nothing crosses a block, in either direction (lib/chat/blockFirewall.ts).
-    if (messages.length > 0) {
-      const hidden = await blockedCounterparties(normalized);
-      if (hidden.size) messages = messages.filter(m => !hidden.has(String(m.sender ?? '').toLowerCase()));
-    }
+    // Also after the query: a sender stored in another spelling than the block list's.
+    if (messages.length > 0 && hidden.size) messages = messages.filter(m => !hidden.has(String(m.sender ?? '').toLowerCase()));
     return NextResponse.json({ messages });
   } catch (e) {
     console.error('[queue GET]', e);

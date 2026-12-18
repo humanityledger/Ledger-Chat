@@ -21,6 +21,7 @@
  */
 
 
+import { holdReceipt, takeHeldReceipts } from '@/lib/xmtp/held-receipts';
 import { pqAfterSend, pqOutgoing, pqTransform, pqTransformList } from './pq-bridge';
 import { diag, short } from './diag';
 import { BoundedLRU } from '@/lib/core/BoundedLRU';
@@ -991,7 +992,10 @@ export async function sendMessage(
   // Typing, read and delivery receipts are sent only when they can arrive now. Queued behind
   // messages the network has not confirmed they only add intents to the same stuck queue.
   if (ephemeral && (publishRetries.has(cacheKey) || undelivered.has(cacheKey))) {
-    diag('signal_skipped', { reason: 'publish pending' });
+    // D29 (18 Dec 2026): read and delivery receipts wait for the queue instead of being dropped
+    // (the contact saw our reads as pending for good). Typing indicators are still dropped.
+    if (holdReceipt(cacheKey, { client, to: toAddress, from: senderEthAddress, content })) diag('signal_held', { reason: 'publish pending' });
+    else diag('signal_skipped', { reason: 'publish pending' });
     return undefined;
   }
 
@@ -1274,6 +1278,17 @@ export function undeliveredCount(): number {
   return undelivered.size;
 }
 
+/** D29: sends, in order, the receipts held for a conversation that just published (lib/xmtp/held-receipts.ts). */
+function releaseHeldReceipts(cacheKey: string): void {
+  const list = takeHeldReceipts(cacheKey);
+  if (!list.length) return;
+  void (async () => {
+    for (const r of list) {
+      try { await sendMessage(r.client as Client, r.to, r.content, r.from); } catch { diag('signal_skipped', { reason: 'held receipt failed' }); }
+    }
+  })();
+}
+
 let lastUndeliveredNotice = 0;
 /** Tell the person, once every two minutes at most, with a Retry action (production log: publish_gave_up). */
 function noticeUndelivered() {
@@ -1281,10 +1296,11 @@ function noticeUndelivered() {
   window.dispatchEvent(new CustomEvent('ledger:undelivered', { detail: { count: undelivered.size } }));
   if (Date.now() - lastUndeliveredNotice < 120_000) return;
   lastUndeliveredNotice = Date.now();
-  import('sonner')
-    .then(({ toast }) => toast('Some messages are not delivered yet', {
-      description: 'The network did not confirm them. They stay in the chat and are sent when you retry or come back online.',
-      action: { label: 'Retry', onClick: () => { void retryUndelivered(); } },
+  // D05 (18 Dec 2026): in the app's language (it was always English).
+  Promise.all([import('sonner'), import('@/lib/i18n/runtime')])
+    .then(([{ toast }, { t }]) => toast(t("Some messages are not delivered yet"), {
+      description: t("The network did not confirm them. They stay in the chat and are sent when you retry or come back online."),
+      action: { label: t("Retry"), onClick: () => { void retryUndelivered(); } },
       duration: 15_000,
     }))
     .catch(() => {});
@@ -1329,6 +1345,7 @@ function schedulePublishRetry(cacheKey: string, dm: any, attempt = 0, client?: C
       .then(() => {
         publishRetries.delete(cacheKey); undelivered.delete(cacheKey); retryClients.delete(cacheKey);
         if (attempt > 0) diag('publish_recovered', { conv: short(entry.dm?.id), attempt });
+        releaseHeldReceipts(cacheKey);
       })
       .catch(async (err: unknown) => {
         // Sync the DM and inbox welcomes on sync-wait, epoch, intent, lock, commit, welcome, or timeout
@@ -1429,6 +1446,7 @@ export async function flushPendingPublishes(): Promise<number> {
       try {
         await publishSerial(key, entry.dm);
         publishRetries.delete(key);
+        releaseHeldReceipts(key);
       } catch {
         publishRetries.delete(key);
         schedulePublishRetry(key, entry.dm, Math.min(entry.attempt + 1, MAX_PUBLISH_RETRIES - 1));
