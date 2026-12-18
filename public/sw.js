@@ -24,9 +24,14 @@ if (typeof self !== 'undefined' && (self.location.hostname === 'localhost' || se
 // API and anything that is not a same-origin GET is never touched.
 
 // Bumped 3 Dec 2026: every device drops its old asset cache once (see the .wasm retry below).
-const VERSION = 'hl-2026-12-03-logo';
+// V02, V03 (18 Dec 2026): the cached pages belong to one build. The page registers this worker as
+// /sw.js?v=<build> (lib/pwa/sw-url.ts), so a deploy installs a new worker whose activation drops the
+// pages of the previous build: offline, an old page whose scripts no longer exist is never served.
+// Scripts, fonts and .wasm have content hashes in their names, so their cache is kept across builds.
+const BUILD = (() => { try { return new URL(self.location.href).searchParams.get('v') || 'dev'; } catch { return 'dev'; } })();
+const VERSION = `hl-${BUILD}`;
 const SHELL_CACHE = `${VERSION}-shell`;
-const STATIC_CACHE = `${VERSION}-static`;
+const STATIC_CACHE = 'hl-static-v1';
 const SHELL = ['/manifest.json', '/favicon.ico', '/icon-192.png', '/icon-512.png', '/apple-icon.png', '/boot-mark.webp'];
 // Web Share Target (9 Dec 2026): must match lib/chat/share-target.ts. Kept outside VERSION so an
 // update of this worker between a share and the chat opening does not lose it.
@@ -101,7 +106,7 @@ self.addEventListener('activate', (event) => {
     // Navigation Preload: the page request starts while this worker boots (Chrome, Safari 15.4+).
     Promise.resolve(self.registration.navigationPreload && self.registration.navigationPreload.enable()).catch(() => {})
       .then(() => caches.keys())
-      .then((keys) => Promise.all(keys.filter((k) => !k.startsWith(VERSION) && k !== SHARE_CACHE && k !== I18N_CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL_CACHE && k !== STATIC_CACHE && k !== SHARE_CACHE && k !== I18N_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

@@ -1,5 +1,6 @@
 'use client';
 
+import { serviceWorkerUrl } from '@/lib/pwa/sw-url';
 import React, { useEffect } from 'react';
 // Axioma 452  SW registered here (non-blocking)
 // Axioma 350  Funnel tracking per navigation
@@ -81,7 +82,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
         return;
       }
       navigator.serviceWorker
-        .register('/sw.js', { scope: '/' })
+        .register(serviceWorkerUrl(), { scope: '/' })
         .then((reg) => {
           console.info('[SW] Registered:', reg.scope);
           // V12: the worker writes a few words itself (notifications with hidden content): it gets
