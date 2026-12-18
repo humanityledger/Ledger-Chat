@@ -13,7 +13,7 @@ import { LdNote } from '@/components/ledger-ds';
 import { LdSystemPage } from '@/components/ledger-ds/SystemPage';
 import { Sheet, PrimaryButton } from '@/components/chat/ui/kit';
 import {
-  FEATURE_LABEL, clockIsWrong, clockSkewMs, formatBytes, missingFeatures, skewMinutes, storageLow, type FeatureId,
+  FEATURE_LABEL, clockIsWrong, indexedDbOpens, clockSkewMs, formatBytes, missingFeatures, skewMinutes, storageLow, type FeatureId,
 } from '@/lib/system/deviceChecks';
 import { useT } from '@/lib/i18n/client';
 
@@ -42,7 +42,12 @@ export function DeviceChecks({ children, active = true }: { children: React.Reac
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    setMissing(missingFeatures(window));
+    const found = missingFeatures(window);
+    setMissing(found);
+    // V05: present is not enough; it has to open. Only a refusal adds it to the list.
+    if (!found.includes('indexeddb')) {
+      void indexedDbOpens(window).then((r) => { if (r === 'no') setMissing((m) => (m && !m.includes('indexeddb') ? [...m, 'indexeddb'] : m)); });
+    }
     // Automated browsers (CI) get no clock or storage sheet: their quota and clock are the test
     // machine's, and a sheet over the page would break the flows they test.
     if ((navigator as any).webdriver) return;

@@ -7034,5 +7034,9 @@
  "Sent, not confirmed yet. The chat shows it as waiting until the network includes it.": "Gesendet, noch nicht bestätigt. Der Chat zeigt die Zahlung als wartend, bis das Netzwerk sie aufnimmt.",
  "This person shared a different Aztec address since you confirmed it. Nothing was sent. Check the new fingerprint and confirm again.": "Diese Person hat seit deiner Bestätigung eine andere Aztec-Adresse geteilt. Es wurde nichts gesendet. Prüfe den neuen Fingerabdruck und bestätige erneut.",
  "Fix the amount below to show the code.": "Korrigiere den Betrag unten, um den Code anzuzeigen.",
- "This amount is not valid for {symbol}. Use digits and one point, with at most {decimals} decimals.": "Dieser Betrag ist für {symbol} nicht gültig. Verwende Ziffern und einen Punkt, mit höchstens {decimals} Nachkommastellen."
+ "This amount is not valid for {symbol}. Use digits and one point, with at most {decimals} decimals.": "Dieser Betrag ist für {symbol} nicht gültig. Verwende Ziffern und einen Punkt, mit höchstens {decimals} Nachkommastellen.",
+ "Ledger Chat could not finish loading": "Ledger Chat konnte nicht fertig geladen werden",
+ "Part of the app did not download. Check your connection, then reload. If it happens again, close other Ledger Chat tabs first.": "Ein Teil der App wurde nicht heruntergeladen. Prüfe deine Verbindung und lade neu. Wenn es wieder passiert, schließe zuerst andere Ledger-Chat-Tabs.",
+ "Reload": "Neu laden",
+ "This is taking longer than usual. If Ledger Chat is open in another tab, close it there, then reload here.": "Das dauert länger als üblich. Wenn Ledger Chat in einem anderen Tab geöffnet ist, schließe es dort und lade hier neu."
 }

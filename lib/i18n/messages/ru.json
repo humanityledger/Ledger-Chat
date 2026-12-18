@@ -7034,5 +7034,9 @@
  "Sent, not confirmed yet. The chat shows it as waiting until the network includes it.": "Отправлено, но ещё не подтверждено. В чате платёж отображается как ожидающий, пока сеть его не включит.",
  "This person shared a different Aztec address since you confirmed it. Nothing was sent. Check the new fingerprint and confirm again.": "С момента вашего подтверждения этот человек поделился другим адресом Aztec. Ничего не отправлено. Проверьте новый отпечаток и подтвердите ещё раз.",
  "Fix the amount below to show the code.": "Исправьте сумму ниже, чтобы показать код.",
- "This amount is not valid for {symbol}. Use digits and one point, with at most {decimals} decimals.": "Эта сумма недопустима для {symbol}. Используйте цифры и одну точку, не более {decimals} знаков после неё."
+ "This amount is not valid for {symbol}. Use digits and one point, with at most {decimals} decimals.": "Эта сумма недопустима для {symbol}. Используйте цифры и одну точку, не более {decimals} знаков после неё.",
+ "Ledger Chat could not finish loading": "Ledger Chat не удалось загрузить полностью",
+ "Part of the app did not download. Check your connection, then reload. If it happens again, close other Ledger Chat tabs first.": "Часть приложения не загрузилась. Проверьте подключение и перезагрузите страницу. Если это повторится, сначала закройте другие вкладки Ledger Chat.",
+ "Reload": "Перезагрузить",
+ "This is taking longer than usual. If Ledger Chat is open in another tab, close it there, then reload here.": "Это занимает больше времени, чем обычно. Если Ledger Chat открыт в другой вкладке, закройте его там и перезагрузите эту страницу."
 }

@@ -17,7 +17,7 @@ import { BUSY_HEARTBEAT_MS, BUSY_TTL_MS, CALL_TABS_CHANNEL, busyElsewhere, fromC
 import { CallsIcon, ChatsIcon, CommunitiesIcon, ContactsIcon, PaymentsIcon, SettingsIcon, StatusIcon } from '@/components/chat/icons/LedgerIcons';
 import { pinLockEnabled } from '@/lib/auth/pin-lock';
 import { walletAddressFromQr } from '@/lib/chat/wallet-qr';
-import { BootMark } from '@/components/layout/BootMark';
+import { BootWait } from '@/components/layout/BootWait';
 import { MapPin, Copy, LogOut, Trash2, UserPlus, Settings, Clock, Lock, Bell, Users, AlertTriangle, ChevronRight, Wifi, Zap, X, Bookmark } from 'lucide-react';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import Link from 'next/link';
@@ -9062,11 +9062,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // otherwise it briefly flickers for returning users while settings fetch.
   if (!isOnboarded) {
     if (!pxeLoaded || effectiveAddress === '0x0') {
-      return (
-        <div className="flex-1 h-full bg-transparent flex flex-col items-center justify-center">
-          <BootMark label={tr("Loading your account")} />
-        </div>
-      );
+      // V04: after 12 s the wait says so and offers to reload (components/layout/BootWait.tsx).
+      return <BootWait label={tr("Loading your account")} />;
     }
     return (
       <LedgerChatOnboarding 

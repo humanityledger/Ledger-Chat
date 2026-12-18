@@ -7034,5 +7034,9 @@
  "Sent, not confirmed yet. The chat shows it as waiting until the network includes it.": "已发送，尚未确认。在网络收录之前，聊天中会显示为等待中。",
  "This person shared a different Aztec address since you confirmed it. Nothing was sent. Check the new fingerprint and confirm again.": "自你确认后，此人分享了另一个 Aztec 地址。未发送任何内容。请检查新的指纹并重新确认。",
  "Fix the amount below to show the code.": "请修正下方金额以显示二维码。",
- "This amount is not valid for {symbol}. Use digits and one point, with at most {decimals} decimals.": "此金额对 {symbol} 无效。请使用数字和一个小数点，最多 {decimals} 位小数。"
+ "This amount is not valid for {symbol}. Use digits and one point, with at most {decimals} decimals.": "此金额对 {symbol} 无效。请使用数字和一个小数点，最多 {decimals} 位小数。",
+ "Ledger Chat could not finish loading": "Ledger Chat 未能完成加载",
+ "Part of the app did not download. Check your connection, then reload. If it happens again, close other Ledger Chat tabs first.": "应用的一部分未能下载。请检查网络连接，然后重新加载。如果再次发生，请先关闭其他 Ledger Chat 标签页。",
+ "Reload": "重新加载",
+ "This is taking longer than usual. If Ledger Chat is open in another tab, close it there, then reload here.": "加载时间比平时长。如果 Ledger Chat 已在另一个标签页中打开，请先在那里关闭，然后在此重新加载。"
 }

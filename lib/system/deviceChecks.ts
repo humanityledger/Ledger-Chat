@@ -29,6 +29,38 @@ export function missingFeatures(w: any): FeatureId[] {
   return out;
 }
 
+/**
+ * V05 (prompt «arranque y visibilidad», 18 Dec 2026): IndexedDB can exist and still refuse to open
+ * (Firefox private windows in older versions, iOS Lockdown Mode, storage blocked by the browser's
+ * settings). Only `indexedDB` being present was checked: the chat then started and failed later
+ * with a cryptic error. This opens a small database once. 'no' only when the browser refuses it;
+ * a slow answer counts as 'unknown', so a slow phone is never locked out.
+ */
+export function indexedDbOpens(w: any, timeoutMs = 4000): Promise<'yes' | 'no' | 'unknown'> {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (v: 'yes' | 'no' | 'unknown') => { if (!done) { done = true; resolve(v); } };
+    const timer = setTimeout(() => finish('unknown'), timeoutMs);
+    try {
+      const idb = w?.indexedDB;
+      if (!idb || typeof idb.open !== 'function') { clearTimeout(timer); finish('no'); return; }
+      const name = 'hl-storage-probe';
+      const req = idb.open(name, 1);
+      req.onsuccess = () => {
+        clearTimeout(timer);
+        try { req.result?.close?.(); } catch { /* closing a probe */ }
+        try { idb.deleteDatabase?.(name); } catch { /* left for the next probe */ }
+        finish('yes');
+      };
+      req.onerror = () => { clearTimeout(timer); finish('no'); };
+      req.onblocked = () => { clearTimeout(timer); finish('unknown'); };
+    } catch {
+      clearTimeout(timer);
+      finish('no');
+    }
+  });
+}
+
 /** Beyond this the clock is called wrong (2 minutes; network delay is taken out). */
 export const CLOCK_TOLERANCE_MS = 2 * 60_000;
 
