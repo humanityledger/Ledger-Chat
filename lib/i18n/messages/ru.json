@@ -7032,5 +7032,7 @@
  "The network did not confirm them. They stay in the chat and are sent when you retry or come back online.": "Сеть их не подтвердила. Они остаются в чате и будут отправлены, когда вы повторите попытку или снова будете в сети.",
  "The network included this transaction; its result could not be read yet.": "Сеть включила эту транзакцию; её результат пока не удалось прочитать.",
  "Sent, not confirmed yet. The chat shows it as waiting until the network includes it.": "Отправлено, но ещё не подтверждено. В чате платёж отображается как ожидающий, пока сеть его не включит.",
- "This person shared a different Aztec address since you confirmed it. Nothing was sent. Check the new fingerprint and confirm again.": "С момента вашего подтверждения этот человек поделился другим адресом Aztec. Ничего не отправлено. Проверьте новый отпечаток и подтвердите ещё раз."
+ "This person shared a different Aztec address since you confirmed it. Nothing was sent. Check the new fingerprint and confirm again.": "С момента вашего подтверждения этот человек поделился другим адресом Aztec. Ничего не отправлено. Проверьте новый отпечаток и подтвердите ещё раз.",
+ "Fix the amount below to show the code.": "Исправьте сумму ниже, чтобы показать код.",
+ "This amount is not valid for {symbol}. Use digits and one point, with at most {decimals} decimals.": "Эта сумма недопустима для {symbol}. Используйте цифры и одну точку, не более {decimals} знаков после неё."
 }

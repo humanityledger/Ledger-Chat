@@ -7032,5 +7032,7 @@
  "The network did not confirm them. They stay in the chat and are sent when you retry or come back online.": "Das Netzwerk hat sie nicht bestätigt. Sie bleiben im Chat und werden gesendet, wenn du es erneut versuchst oder wieder online bist.",
  "The network included this transaction; its result could not be read yet.": "Das Netzwerk hat diese Transaktion aufgenommen; ihr Ergebnis konnte noch nicht gelesen werden.",
  "Sent, not confirmed yet. The chat shows it as waiting until the network includes it.": "Gesendet, noch nicht bestätigt. Der Chat zeigt die Zahlung als wartend, bis das Netzwerk sie aufnimmt.",
- "This person shared a different Aztec address since you confirmed it. Nothing was sent. Check the new fingerprint and confirm again.": "Diese Person hat seit deiner Bestätigung eine andere Aztec-Adresse geteilt. Es wurde nichts gesendet. Prüfe den neuen Fingerabdruck und bestätige erneut."
+ "This person shared a different Aztec address since you confirmed it. Nothing was sent. Check the new fingerprint and confirm again.": "Diese Person hat seit deiner Bestätigung eine andere Aztec-Adresse geteilt. Es wurde nichts gesendet. Prüfe den neuen Fingerabdruck und bestätige erneut.",
+ "Fix the amount below to show the code.": "Korrigiere den Betrag unten, um den Code anzuzeigen.",
+ "This amount is not valid for {symbol}. Use digits and one point, with at most {decimals} decimals.": "Dieser Betrag ist für {symbol} nicht gültig. Verwende Ziffern und einen Punkt, mit höchstens {decimals} Nachkommastellen."
 }

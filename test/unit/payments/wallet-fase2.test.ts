@@ -121,3 +121,22 @@ describe('the chat pays only the address whose fingerprint was confirmed (W25)',
     expect(modal).toMatch(/confirmedPayee: payee\?\.address/);
   });
 });
+
+describe('source guards (W21, W30): the wallet client and the sheets need the real vitest', () => {
+  it('the pre-send Fee Juice check reads a fresh balance and never decides on a missing one (W21)', () => {
+    const client = fs.readFileSync('lib/aztec/wallet/client.ts', 'utf8');
+    expect(client).toMatch(/const have = await this\.feeJuiceForCheck\(\);\n\s+if \(have !== null && need > have\)/);
+    expect(client).not.toMatch(/const have = this\.snapshot\.feeJuice\?\.balance \?\? 0n;/);
+    const fn = client.slice(client.indexOf('private async feeJuiceForCheck()'), client.indexOf('async refreshFeeJuice()'));
+    expect(fn).toMatch(/Date\.now\(\) - this\.feeJuiceReadAt > FEE_JUICE_FRESH_MS/);
+    expect(fn).toMatch(/return this\.snapshot\.feeJuice \? this\.snapshot\.feeJuice\.balance : null;/);
+  });
+
+  it('an invalid amount hides the payment-request code and says why; the token is fixed once typed (W30)', () => {
+    const sheets = fs.readFileSync('components/zk/wallet/WalletSheets.tsx', 'utf8');
+    expect(sheets).toMatch(/const amountInvalid = amount\.trim\(\) !== '' && !amountOk;/);
+    expect(sheets).toMatch(/\{amountInvalid \? \(/);
+    expect(sheets).toMatch(/\{canShare && !amountInvalid && \(/);
+    expect(sheets).toMatch(/if \(!chosen\) setToken\(token\);/);
+  });
+});

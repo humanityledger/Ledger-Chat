@@ -38,7 +38,7 @@ export { amountProblem, recipientProblem };
 import { PaymentProgress, type PaymentStage } from '@/components/zk/PaymentProgress';
 import { usePaymentProofActivity } from '@/lib/activities/hooks';
 import {
-  AddressAvatar, AddressBox, AmountInput, Card, FOCUS, INK, INK_2, INK_3, KV, Notice, OK, PrimaryButton, SecondaryButton, StepDots, TextButton, TokenChips, TokenMark, groupHex, shortHex,
+  AddressAvatar, AddressBox, AmountInput, BAD, Card, FOCUS, INK, INK_2, INK_3, KV, Notice, OK, PrimaryButton, SecondaryButton, StepDots, TextButton, TokenChips, TokenMark, groupHex, shortHex,
 } from './WalletUI';
 import { isTestToken, TEST_TOKEN_NOTE } from '@/lib/payments/assets';
 import { DisclosurePanel } from '@/components/privacy/DisclosurePanel';
@@ -403,6 +403,9 @@ export function ReceiveView({ aztecAddress, owner }: { aztecAddress: string; own
   const [adding, setAdding] = useState(false);
   const decimals = AZTEC_WALLET_CONFIG.tokens.find((t) => t.key === token)?.decimals ?? 18;
   const amountOk = /^\d+(\.\d+)?$/.test(amount) && amountProblem(amount, decimals, 2n ** 127n) === null;
+  // W30 (18 Dec 2026): a typed amount that is not valid hides the code. The code used to drop the
+  // amount without a word: the person asked for 1.5 and the code asked for nothing.
+  const amountInvalid = amount.trim() !== '' && !amountOk;
   const request = encodePaymentRequest(aztecAddress, token, amountOk ? amount : undefined);
   const canShare = typeof navigator !== 'undefined' && typeof (navigator as any).share === 'function';
   const senderErr = sender && !isAztecAddress(sender) ? 'An Aztec address is 0x and 64 characters' : null;
@@ -429,10 +432,16 @@ export function ReceiveView({ aztecAddress, owner }: { aztecAddress: string; own
         note={tr("Show this code to the person paying you. It contains your Aztec address{value}.", { value: amountOk ? tr(", {symbolOf} and {amount}", { symbolOf: symbolOf(token), amount }) : '' })}
         small={person.verified && holder ? tr("Your verified name is shown here, not inside the code.") : undefined}
       >
-        <BrandedQr value={request} title={tr("Payment request QR code")} style={{ width: 220, display: 'block' }} />
+        {amountInvalid ? (
+          <p className="w-[220px] py-16 text-center text-[14px] leading-snug" style={{ color: INK_2 }} role="status">
+            {tr("Fix the amount below to show the code.")}
+          </p>
+        ) : (
+          <BrandedQr value={request} title={tr("Payment request QR code")} style={{ width: 220, display: 'block' }} />
+        )}
       </ReceiveIdentityCard>
       <div className="flex justify-center">
-        {canShare && (
+        {canShare && !amountInvalid && (
           <button
             type="button"
             onClick={() => (navigator as any).share({ text: request }).catch(() => {})}
@@ -454,11 +463,22 @@ export function ReceiveView({ aztecAddress, owner }: { aztecAddress: string; own
         <input
           inputMode="decimal"
           value={amount}
-          onChange={(e) => setAmount(cleanAmount(e.target.value, decimals))}
+          onChange={(e) => {
+            // W30: once an amount is typed, the token of the code is fixed (it no longer follows
+            // balances that change while the code is on screen).
+            if (!chosen) setToken(token);
+            setAmount(cleanAmount(e.target.value, decimals));
+          }}
+          aria-invalid={amountInvalid ? true : undefined}
           placeholder={tr("Any amount")}
           className="mt-1.5 w-full min-h-[52px] rounded-2xl border-2 border-[#e4e7ec] px-4 text-[17px] tabular-nums outline-none focus:border-[#15171c] placeholder:text-[#8a909c]"
           style={{ color: INK }}
         />
+        {amountInvalid && (
+          <span className="mt-1.5 block text-[13px]" style={{ color: BAD }} role="alert">
+            {tr("This amount is not valid for {symbol}. Use digits and one point, with at most {decimals} decimals.", { symbol: symbolOf(token), decimals })}
+          </span>
+        )}
       </label>
 
       <Card as="div" className="p-5">

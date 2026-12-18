@@ -135,6 +135,9 @@ export interface TokenBalance {
   publicUnits: bigint;
 }
 
+/** W21: a Fee Juice reading younger than this is used as it is for the pre-send check. */
+export const FEE_JUICE_FRESH_MS = 10_000;
+
 export interface WalletSnapshot {
   phase: WalletPhase;
   /** What the wallet is doing right now, in plain words, for the interface. */
@@ -854,6 +857,17 @@ class PrivateWallet {
   }
 
   /** Reads the Fee Juice balance and pending deposits (Alpha). */
+  /** When the Fee Juice balance was last read (W21). */
+  private feeJuiceReadAt = 0;
+
+  /** W21: the Fee Juice balance for a pre-send check, read again when older than FEE_JUICE_FRESH_MS; null when unknown. */
+  private async feeJuiceForCheck(): Promise<bigint | null> {
+    if (!this.snapshot.feeJuice || Date.now() - this.feeJuiceReadAt > FEE_JUICE_FRESH_MS) {
+      await this.refreshFeeJuice().catch(() => undefined);
+    }
+    return this.snapshot.feeJuice ? this.snapshot.feeJuice.balance : null;
+  }
+
   async refreshFeeJuice(): Promise<FeeJuiceState> {
     const sdk = this.sdk!;
     const me = this.me.toString();
@@ -879,6 +893,7 @@ class PrivateWallet {
         })),
       );
     }
+    this.feeJuiceReadAt = Date.now();
     this.set({ feeJuice: state });
     return state;
   }
@@ -2020,8 +2035,12 @@ class PrivateWallet {
       if (maxFees) {
         gasSettings.maxFeesPerGas = maxFees;
         const need = maxFeeOf(gasSettings.gasLimits, maxFees);
-        const have = this.snapshot.feeJuice?.balance ?? 0n;
-        if (need > have) {
+        // W21 (18 Dec 2026): decided on a fresh reading. With no reading yet every payment failed
+        // with "not enough Fee Juice" (0 by default); with an old one it passed and the node
+        // dropped it. Read again unless the last reading is a few seconds old; if it cannot be
+        // read at all, the node decides (never 0 for want of data).
+        const have = await this.feeJuiceForCheck();
+        if (have !== null && need > have) {
           const err = new Error(feeShortMessage(need, have));
           upsertActivity(this.me.toString(), { id, kind, status: 'failed', error: err.message, createdAt: Date.now() });
           this.set({ activity: await this.loadActivity().catch(() => this.snapshot.activity) });
