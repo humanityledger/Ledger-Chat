@@ -12,6 +12,10 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 18-Dic-Arranque (Claude, a petición de Stefan: PROMPT arranque, visibilidad y documentación) | claude/arranque-visibilidad
+  - Corregidos con test: V01 V04 V05 (P0) · V02 V03 V06 V07 V08 V12 V37 (P1). DOC02 cierta; DOC01 decisión de Stefan (Humanity-Ledger frente a Ledger-Chat).
+  - Evidencia: shim de vitest: main e6bf198 1872/58 y rama 1872/58 (mismos fallos, 84 no cargan en los dos); test/unit/system 14 → 45, todo en verde; check:copy y check:patterns limpios; i18n sin pendientes; tsc parcial sin errores nuevos salvo el entorno. Informe: docs/audit/VERIFICATION_2026-12-18_arranque.md.
+  - No verificado: dispositivos de la matriz, entorno desplegado (service worker), Playwright de visibilidad, vitest real, tsc completo, next build, eslint.
 - [~] SESSION 18-Dic-ConnectIzquierda (Claude, a petición de Stefan) | claude/connect-izquierda
   - /connect, tarjeta de entrada (columna izquierda) con chat sin documento: nuevo `ChatFirst` en ConnectView.tsx en tres bloques (passkey; ZKPassport opcional y compacto; otras formas de entrar, wallets antiguas plegadas). Sin kicker «Verified humans · ZKPassport», sin separadores «o», un solo h1 (la intro larga del panel embebido se oculta aquí; sigue en /verify).
   - Con el interruptor apagado, `Choose` no cambia salvo el kicker eliminado. Traducciones es/de/ru/zh de los 5 textos nuevos. connect-design.test.ts actualizado.

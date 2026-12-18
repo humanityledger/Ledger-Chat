@@ -103,7 +103,8 @@ describe('the worker, the manifests and the server route agree', () => {
     expect(sw).toContain(`const SHARE_KEY = '${SHARE_KEY}';`);
     expect(sw).toContain("const SHARE_PATH = '/share-target';");
     expect(sw).toMatch(/target\.pathname === SHARE_PATH\) event\.respondWith\(receiveShare\(req\)\)/);
-    expect(sw).toMatch(/!k\.startsWith\(VERSION\) && k !== SHARE_CACHE/);
+    // V02/V03 (18 Dec 2026): activation keeps only the current build's pages and the kept caches, the share among them.
+    expect(sw).toMatch(/k !== SHELL_CACHE && k !== STATIC_CACHE && k !== SHARE_CACHE/);
     expect(sw).toMatch(/Response\.redirect\(new URL\('\/chat\?shared=1', self\.location\.origin\)\.href, 303\)/);
     // Only text fields, capped; files are not read.
     expect(sw).toMatch(/typeof v === 'string' \? v\.slice\(0, 8000\)/);

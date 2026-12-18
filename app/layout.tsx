@@ -44,6 +44,7 @@ import { GlobalErrorBoundary } from "@/components/ui/GlobalErrorBoundary";
 
 
 import { getServerLocale, getT, loadMessages } from '@/lib/i18n/server';
+import { CHUNK_RECOVERY_TEXTS, MAX_AUTO_RELOADS, MIN_RELOAD_GAP_MS, RELOAD_WINDOW_MS, decideChunkRecovery } from '@/lib/boot/chunk-recovery';
 import { I18nProvider } from '@/lib/i18n/client';
 import { HTML_LANG } from '@/lib/i18n/locales';
 import { legacyReadOnlyOn } from '@/lib/communities/legacy';
@@ -427,6 +428,9 @@ document.addEventListener('focusout',off,true);
 
       });
 
+      // V06: the chat tells the person that nothing stays on this device (components/system/DeviceChecks).
+      document.documentElement.setAttribute('data-hl-storage','session');
+
     }catch(e2){}
 
   }
@@ -475,18 +479,51 @@ document.addEventListener('focusout',off,true);
 
 
 
+  // V01 (18 Dec 2026): at most ${MAX_AUTO_RELOADS} automatic reloads in ${RELOAD_WINDOW_MS / 1000} s, then a panel that says
+  // what happened, with a Reload button (lib/boot/chunk-recovery.ts). It reloaded every 10 s for ever.
+  var decide = ${decideChunkRecovery.toString()};
+  var TEXTS = ${JSON.stringify({ title: t(CHUNK_RECOVERY_TEXTS.title), body: t(CHUNK_RECOVERY_TEXTS.body), button: t(CHUNK_RECOVERY_TEXTS.button) }).replace(/</g, '\\u003c')};
+  var shown = false;
+  function showRecoveryPanel() {
+    if (shown || !document.body) return;
+    shown = true;
+    var box = document.createElement('div');
+    box.setAttribute('role', 'alertdialog');
+    box.setAttribute('aria-live', 'assertive');
+    box.setAttribute('data-chunk-recovery', '1');
+    box.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:#fff;color:#15171c;font:16px/1.5 system-ui,-apple-system,sans-serif;text-align:center';
+    var inner = document.createElement('div');
+    inner.style.cssText = 'max-width:420px';
+    var h = document.createElement('h1'); h.textContent = TEXTS.title; h.style.cssText = 'font-size:20px;font-weight:600;margin:0 0 8px';
+    var p = document.createElement('p'); p.textContent = TEXTS.body; p.style.cssText = 'margin:0 0 20px;color:#4a505c';
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = TEXTS.button;
+    b.style.cssText = 'min-height:48px;padding:0 24px;border-radius:999px;border:0;background:#15171c;color:#fff;font:inherit;font-weight:600;cursor:pointer';
+    b.onclick = function() { try { sessionStorage.removeItem(RELOAD_TS_KEY); } catch (e) {} clearAndReload(); };
+    inner.appendChild(h); inner.appendChild(p); inner.appendChild(b); box.appendChild(inner);
+    document.body.appendChild(box);
+    try { b.focus(); } catch (e) {}
+  }
+
+  // Set once this page has started a reload: later chunk errors of the same page are ignored.
+  var reloading = false;
   function clearCachesAndReload() {
-
+    if (reloading) return;
     var now = Date.now();
+    var history = [];
+    try { history = JSON.parse(sessionStorage.getItem(RELOAD_TS_KEY) || '[]'); } catch (e) { history = []; }
+    var d = decide(history, now, ${MAX_AUTO_RELOADS}, ${RELOAD_WINDOW_MS}, ${MIN_RELOAD_GAP_MS});
+    // 'wait' on a page that did not start a reload itself: the reload a few seconds ago did not
+    // help, so the page says so instead of staying broken without a word.
+    if (d.action === 'wait' || d.action === 'stop') {
+      if (document.body) showRecoveryPanel(); else document.addEventListener('DOMContentLoaded', showRecoveryPanel, { once: true });
+      return;
+    }
+    try { sessionStorage.setItem(RELOAD_TS_KEY, JSON.stringify(d.history)); } catch (e) {}
+    reloading = true;
+    clearAndReload();
+  }
 
-    var lastReload = parseInt(sessionStorage.getItem(RELOAD_TS_KEY) || '0', 10);
-
-    // Prevent reload loops: only allow one auto-reload per 10 seconds
-
-    if (now - lastReload < 10000) { return; }
-
-    sessionStorage.setItem(RELOAD_TS_KEY, now.toString());
-
+  function clearAndReload() {
     // Tell the Service Worker to clear all its caches before we reload
 
     if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {

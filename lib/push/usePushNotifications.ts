@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
+import { serviceWorkerUrl } from '@/lib/pwa/sw-url';
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = '='.repeat((4 - base64String.length % 4) % 4);
@@ -50,7 +51,7 @@ export function usePushNotifications(walletAddress?: string) {
       setState(s => ({ ...s, permission }));
       if (permission !== 'granted') { setState(s => ({ ...s, isLoading: false })); return false; }
 
-      const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+      const reg = await navigator.serviceWorker.register(serviceWorkerUrl(), { scope: '/' });
       await navigator.serviceWorker.ready;
 
       const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;

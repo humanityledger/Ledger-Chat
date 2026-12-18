@@ -1,4 +1,4 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
 
 /** Icons: the official Ledger Chat logo, "Dialogue" (3 Dec 2026). Same list as public/manifest.json. */
 
@@ -10,7 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Encrypted messages and private payments in one conversation.',
     start_url: '/chat',
     display: 'standalone',
-    orientation: 'portrait',
+    // V07 (18 Dec 2026): no orientation lock. It was only in this file, not in public/manifest.json,
+    // and locked the installed app to portrait on tablets, foldables and computers too.
     background_color: '#FFFFFF',
     theme_color: '#FFFFFF',
     categories: ['finance', 'security', 'productivity', 'utilities'],

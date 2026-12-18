@@ -1,5 +1,6 @@
 'use client';
 
+import { initErrorKind } from '@/lib/chat/init-errors';
 import React from 'react';
 import s from './PadlockLoader.module.css';
 import { SignaturePreview } from '@/components/auth/SignaturePreview';
@@ -73,18 +74,9 @@ interface PadlockLoaderProps {
 }
 
 /** The app session exists but no usable wallet signer: offer reconnect or sign out, never a local wipe. */
-export function isWalletInitError(initError: string): boolean {
-  const lower = initError.toLowerCase();
-  return (
-    initError.includes('wallet connection lost') ||
-    initError.includes('Connect your wallet') ||
-    lower.includes('unknown signer') ||
-    lower.includes('synchronized from desktop') ||
-    lower.includes('handshake') ||
-    lower.includes('not yet synchronized') ||
-    lower.includes('no active wallet') ||
-    lower.includes('connector')
-  );
+/** Kept for callers outside the chat: true for an error whose remedy is the wallet (lib/chat/init-errors.ts). */
+export function isWalletInitError(initError: string, translate?: (s: string) => string): boolean {
+  return initErrorKind(initError, translate) === 'wallet';
 }
 
 type Step = 'done' | 'active' | 'todo';
@@ -191,10 +183,11 @@ export function PadlockLoader({
   const preparing = signLink === null && !waitedLong;
   const walletName = walletInfo.name && !/^wallet( app)?$/i.test(walletInfo.name) ? walletInfo.name : 'your wallet';
 
-  const lower = initError.toLowerCase();
-  // Also the device's database key being unusable (lib/xmtp/client.ts): the same remedy.
-  const isLimitError = lower.includes('limit') || lower.includes('10/10') || lower.includes('clear this device');
-  const isWalletError = isWalletInitError(initError);
+  // V37: the kind is found in the reader's language too (lib/chat/init-errors.ts). The device's
+  // database key being unusable has the same remedy as the device limit: clear this device.
+  const kind = initErrorKind(initError, tr);
+  const isLimitError = kind === 'limit';
+  const isWalletError = kind === 'wallet';
 
   const state: 'idle' | 'working' | 'error' = initError ? 'error' : isInitializing ? 'working' : 'idle';
 
