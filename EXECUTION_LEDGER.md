@@ -12,6 +12,9 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 19-Dic-SinMarcas (Claude, a petición de Stefan: quitar marcas que parecen de IA) | claude/sin-marcas-ia (encima de claude/landing-rail-hero)
+  - /protocol sin anillo que late; el lector ve «Available» en lugar de «Live» (el registro conserva `Live`); píldora verde → texto neutro. Excluidos a propósito: punto de IdentityShowcase, ubicación en vivo, esperas de pago/cartera. Informe: docs/audit/VERIFICATION_2026-12-19_sin_marcas.md.
+  - No verificado: vitest, tsc, eslint, next build, navegador.
 - [~] SESSION 18-Dic-LandingRail (Claude, a petición de Stefan: landing más madura, sin tocar fondo, iPhones, Duo ni tarjeta de identidad) | claude/landing-rail-hero
   - Franja de redes en `<dl>` alineada (dos columnas en móvil), diamante de Ethereum desde BRAND_FILES; Aztec, XMTP, Noir y Nemi siguen en texto (D-1, brand/README). Hero dentro de la primera pantalla a 1440 × 900. Escala de espaciado y estados de botón.
   - Evidencia: maqueta con el CSS real en Chrome (fondo del teléfono 917 → 877 px a 1440 × 900); check:copy y check:patterns OK; expresiones de los tests de landing reproducidas a mano. Informe: docs/audit/VERIFICATION_2026-12-18_landing_rail.md.

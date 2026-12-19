@@ -899,6 +899,7 @@
  "Linking a device": "关联设备",
  "Linking works like WhatsApp Web or Signal Desktop. The computer never receives the wallet, and our server holds no key that opens what it relays.": "关联方式与 WhatsApp Web 或 Signal Desktop 相同。电脑从不接收钱包，我们的服务器也不持有任何能够打开其中继内容的密钥。",
  "Listen": "收听",
+ "Available": "可用",
  "Live": "已上线",
  "Live Activities": "实时活动",
  "Lock your devices": "锁定你的设备",

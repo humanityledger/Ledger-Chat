@@ -5,7 +5,7 @@ import { HLLogo } from '@/components/shared/HLLogo';
 import { EXTERNAL_LINKS } from '@/lib/constants/links';
 import { LEGAL_ENTITY } from '@/lib/constants/legalEntity';
 import { FEATURES_ROWS, HERO, NEXT, PAYMENT, VISIBILITY } from '@/lib/landing/chapters';
-import { labelOf, type ClaimLabel } from '@/lib/landing/claims';
+import { labelOf, labelText, type ClaimLabel } from '@/lib/landing/claims';
 import { PrintButton } from './PrintButton';
 import s from './brief.module.css';
 import Link from 'next/link';
@@ -93,7 +93,7 @@ export default async function BriefPage() {
             <h2 className={s.h}>{t("Where Ledger Chat stands")}</h2>
             <ul className={s.status}>
               {status.map((c) => (
-                <li key={c.label}><b>{t(c.label)}</b><span>{c.items.join('. ')}.</span></li>
+                <li key={c.label}><b>{t(labelText(c.label))}</b><span>{c.items.join('. ')}.</span></li>
               ))}
             </ul>
           </div>

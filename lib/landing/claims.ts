@@ -25,6 +25,12 @@ export type ClaimLabel = 'Live' | 'Closed alpha' | 'Not enabled yet' | 'In desig
 
 export const LABELS: readonly ClaimLabel[] = ['Live', 'Closed alpha', 'Not enabled yet', 'In design'];
 
+/** What a reader sees for a register word. The register keeps "Live" (the tests and the tones key on it);
+ *  the page says "Available", plainly, with no badge language (19 Dec 2026). */
+export function labelText(label: ClaimLabel): string {
+  return label === 'Live' ? 'Available' : label;
+}
+
 export interface ClaimSwitch {
   /** The name Stefan uses for it (verdict prompt, "Switches only Stefan changes"). */
   name: string;
