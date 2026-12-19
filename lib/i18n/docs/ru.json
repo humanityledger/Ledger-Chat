@@ -899,6 +899,7 @@
  "Linking a device": "Привязка устройства",
  "Linking works like WhatsApp Web or Signal Desktop. The computer never receives the wallet, and our server holds no key that opens what it relays.": "Привязка работает как в WhatsApp Web или Signal Desktop. Компьютер никогда не получает кошелёк, а у нашего сервера нет ключа, открывающего то, что он передаёт.",
  "Listen": "Прослушивание",
+ "Available": "Доступно",
  "Live": "Работает",
  "Live Activities": "Live Activities",
  "Lock your devices": "Блокируйте устройства",

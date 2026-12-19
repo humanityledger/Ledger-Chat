@@ -899,6 +899,7 @@
  "Linking a device": "Ein Gerät verknüpfen",
  "Linking works like WhatsApp Web or Signal Desktop. The computer never receives the wallet, and our server holds no key that opens what it relays.": "Die Verknüpfung funktioniert wie bei WhatsApp Web oder Signal Desktop. Der Computer erhält nie die Wallet, und unser Server besitzt keinen Schlüssel, der öffnet, was er weiterleitet.",
  "Listen": "Anhören",
+ "Available": "Verfügbar",
  "Live": "Live",
  "Live Activities": "Live Activities",
  "Lock your devices": "Sperren Sie Ihre Geräte",

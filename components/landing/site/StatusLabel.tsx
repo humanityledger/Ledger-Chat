@@ -1,6 +1,6 @@
 import React from 'react';
 import s from './site.module.css';
-import type { ClaimLabel } from '@/lib/landing/claims';
+import { labelText, type ClaimLabel } from '@/lib/landing/claims';
 import { getT } from '@/lib/i18n/server';
 
 const TONE: Record<ClaimLabel, string> = {
@@ -18,8 +18,8 @@ export async function StatusLabel({ label }: { label: ClaimLabel }) {
   const t = await getT();
   return (
     <span className={s.label} data-tone={TONE[label]}>
-      <span className={s.dot} aria-hidden="true" />
-      {t(label)}
+      {label === 'Live' ? null : <span className={s.dot} aria-hidden="true" />}
+      {t(labelText(label))}
     </span>
   );
 }

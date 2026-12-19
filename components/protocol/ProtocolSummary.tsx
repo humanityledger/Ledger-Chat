@@ -206,7 +206,6 @@ export default function ProtocolSummary() {
           <div className="min-w-0">
             <p className="inline-flex items-center gap-2 h-7 px-2.5 rounded-full bg-white ring-1 ring-[#eef0f3] text-[12.5px] font-medium text-[#344054]">
               <span className="relative flex w-2 h-2" aria-hidden>
-                {status === 'live' && !loading ? <span className="absolute inset-0 rounded-full bg-[#16a34a] opacity-60 animate-ping motion-reduce:animate-none" /> : null}
                 <span className={`relative w-2 h-2 rounded-full ${tone}`} />
               </span>
               {headline}

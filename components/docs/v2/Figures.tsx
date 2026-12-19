@@ -112,7 +112,7 @@ function MessagePath() {
 /* ── Ecosystem map: every part of the platform and how ready it is ───────── */
 
 const STATE_TEXT: Record<FeatureState, string> = {
-  available: "Live",
+  available: "Available",
   partial: "Experimental",
   development: "In development",
   unavailable: "Not yet",
