@@ -85,8 +85,14 @@ export function isGeoExemptPath(pathname: string): boolean {
   return GEO_EXEMPT_PREFIXES.some((p) => pathname === p.replace(/\/$/, '') || pathname.startsWith(p));
 }
 
-/** The visitor's country as the edge reports it (Vercel or Cloudflare), upper case, or ''. */
-export function edgeCountry(headers: { get(name: string): string | null }): string {
-  return (headers.get('x-vercel-ip-country') || headers.get('cf-ipcountry') || '').trim().toUpperCase();
+/**
+ * The visitor's country as the edge reports it, upper case, or ''.
+ *
+ * ID-02 (21 Dec 2026): x-vercel-ip-country is read only when running on Vercel, where Vercel's edge sets it. Off
+ * Vercel (production is Railway behind Cloudflare) it is whatever the client sends, and it used to win over
+ * cf-ipcountry: a visitor could declare any country and pass the geofence.
+ */
+export function edgeCountry(headers: { get(name: string): string | null }, onVercel: boolean = process.env.VERCEL === '1'): string {
+  return ((onVercel ? headers.get('x-vercel-ip-country') : null) || headers.get('cf-ipcountry') || '').trim().toUpperCase();
 }
 
