@@ -99,7 +99,7 @@ export function PollCard({ pollId, question, options, hideResults, author, messa
   };
   return (
     <div className="mt-2 rounded-2xl p-3.5 lg-card">
-      <p className="text-[12.5px] font-semibold uppercase tracking-wide text-[#5d6574]">{t('Poll')}</p>
+      <p className="text-[12.5px] font-semibold uppercase tracking-wide text-[#5b606b]">{t('Poll')}</p>
       <p className="text-[17px] font-semibold mt-0.5 mb-2.5" style={{ color: INK }}>{question}</p>
       <div role="radiogroup" aria-label={question}>
         {options.map((o, k) => {
@@ -109,7 +109,7 @@ export function PollCard({ pollId, question, options, hideResults, author, messa
           return (
             <button key={k} type="button" role="radio" aria-checked={chosen} disabled={!onVote || closed} onClick={() => void vote(k)}
               className={`relative w-full min-h-[46px] rounded-xl mb-1.5 overflow-hidden text-left border ${chosen ? 'border-[#15171c]' : 'border-transparent'} bg-[#f2f3f5] disabled:cursor-default`}>
-              {(shown !== undefined || closed) && !hidden && <span className="absolute inset-y-0 left-0 bg-[#dfe7ff] transition-[width] duration-300" style={{ width: `${pct}%` }} aria-hidden="true" />}
+              {(shown !== undefined || closed) && !hidden && <span className="absolute inset-y-0 left-0 bg-[#dde1e7] transition-[width] duration-300" style={{ width: `${pct}%` }} aria-hidden="true" />}
               <span className="relative flex items-center gap-2 px-3 py-2 text-[15.5px]" style={{ color: INK }}>
                 {chosen && <Check size={16} strokeWidth={2.6} aria-hidden="true" />}
                 <span className="flex-1 min-w-0 break-words">{o}</span>
@@ -123,6 +123,8 @@ export function PollCard({ pollId, question, options, hideResults, author, messa
         {hidden ? t('Results are shown when the poll closes') : total === 1 ? t('1 vote') : t('{count} votes', { count: total })}
         {closed ? ` · ${t('Closed')}` : shown === undefined && onVote ? ` · ${t('Tap an option to vote')}` : ''}
       </p>
+      {/* Design 140 says "anonymous vote"; it is not: each vote is a post the members can read. */}
+      <p className="text-[13px] text-[#5b6270]">{t('Not anonymous: members see who voted for what.')}</p>
       {isAuthor && !closed && onVote && (
         <button type="button" onClick={() => void onVote(encodePollClose(pollId))} className="mt-2 min-h-[40px] px-3 rounded-xl text-[13.5px] font-semibold text-[#15171c] border border-[#d5d9e0] hover:bg-[#f2f3f5]">{t('Close poll')}</button>
       )}
@@ -177,15 +179,15 @@ export function PollComposer({ onSend, onClose }: { onSend: (encoded: string) =>
         {opts.map((o, i) => (
           <div key={i} className="flex gap-2 mb-2">
             <input value={o} maxLength={100} onChange={(e) => setOpts(opts.map((x, k) => (k === i ? e.target.value : x)))} placeholder={t('Option {n}', { n: i + 1 })} className={field} />
-            {opts.length > 2 && <button type="button" onClick={() => setOpts(opts.filter((_, k) => k !== i))} className="w-12 shrink-0 grid place-items-center rounded-2xl hover:bg-[#f2f3f5] text-[#5d6574]" aria-label={t('Remove option')}><Trash2 size={18} /></button>}
+            {opts.length > 2 && <button type="button" onClick={() => setOpts(opts.filter((_, k) => k !== i))} className="w-12 shrink-0 grid place-items-center rounded-2xl hover:bg-[#f2f3f5] text-[#5b606b]" aria-label={t('Remove option')}><Trash2 size={18} /></button>}
           </div>
         ))}
         {opts.length < 10 && <button type="button" onClick={() => setOpts([...opts, ''])} className="min-h-[44px] px-3 rounded-xl text-[14.5px] font-semibold text-[#15171c] hover:bg-[#f2f3f5] inline-flex items-center gap-1.5"><Plus size={17} />{t('Add an option')}</button>}
         <label className="mt-3 flex items-start gap-3 cursor-pointer select-none">
           <input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} className="mt-1 w-5 h-5 accent-[#15171c]" />
-          <span><span className="block text-[14.5px] font-medium text-[#15171c]">{t('Hide results until I close the poll')}</span><span className="block text-[12.5px] text-[#5d6574]">{t('Members still see each other’s votes in the group; this only hides the totals on screen.')}</span></span>
+          <span><span className="block text-[14.5px] font-medium text-[#15171c]">{t('Hide results until I close the poll')}</span><span className="block text-[12.5px] text-[#5b606b]">{t('Members still see each other’s votes in the group; this only hides the totals on screen.')}</span></span>
         </label>
-        <p className="text-[12.5px] text-[#5d6574] mt-2">{t('Members see who voted for what: votes are posts in this encrypted community.')}</p>
+        <p className="text-[12.5px] text-[#5b606b] mt-2">{t('Members see who voted for what: votes are posts in this encrypted community.')}</p>
         <button type="button" disabled={!valid} onClick={() => onSend(encodePoll(q, opts.filter((o) => o.trim()), undefined, { hideResults: hide }))} className="mt-4 w-full min-h-[52px] rounded-2xl bg-[#15171c] lg-ink text-white text-[16px] font-semibold disabled:opacity-40">{t('Send poll')}</button>
       </div>
     </div>

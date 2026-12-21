@@ -3,7 +3,6 @@ import { headers } from "next/headers";
 import bcrypt from "bcryptjs";
 import { getClientIP } from "@/lib/security/rateLimiter";
 import { NextAuthOptions } from "next-auth";
-import GoogleProvider from "next-auth/providers/google";
 
 /**
  * Cryptographic AUTH UTILITIES
@@ -48,22 +47,12 @@ export const authOptions: NextAuthOptions = {
   providers: [
     // Providers are managed manually via SIWE and QR-Sync endpoints
     // to maintain absolute decoupling from third-party identity silos.
-    // RESTORED: Google Provider strictly for the Status/Subscriptions portal
-    GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID || "",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
-      authorization: {
-        params: {
-          // Request only email and profile (minimum scopes needed)
-          scope: 'openid email profile',
-          // Force account picker every time (security best practice)
-          prompt: 'select_account',
-        }
-      }
-    }),
+    // Google sign-in was retired on 15 Dec 2026 (owner decision D-G, docs/audit/IOS/DECISIONES.md):
+    // no screen used it, and a dormant sign-in breaks App Store 2.5.19 and would bring 4.8 with it.
+    // Its routes answer 410 at the edge (lib/security/retiredRoutes.ts). NextAuth stays only so
+    // getServerSession keeps reading existing session cookies.
   ],
-  // Custom pages: use /connect as the sign-in page so Google OAuth
-  // users land on our branded connect page, not NextAuth's default UI.
+  // Custom pages: NextAuth's own sign-in and error pages are never shown; /connect is the sign-in page.
   pages: {
     signIn: '/connect',
     error: '/connect',  // Redirect auth errors to connect page

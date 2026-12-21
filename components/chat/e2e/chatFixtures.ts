@@ -1,0 +1,83 @@
+/**
+ * Test-only fixtures for the chat list and conversation harness (ChatListHarness). No network, no
+ * wallet, no XMTP: plain values in the shapes that ChatListRow, ConversationHeader and MessageBubble
+ * take. Addresses are made up and hold nothing.
+ */
+
+export const HARNESS_ME = '0x00000000000000000000000000000000000000e2';
+const INBOX_ME = 'inbox-harness-me';
+const INBOX_ANA = 'inbox-harness-ana';
+
+export interface FixtureChat {
+  peerAddress: string;
+  displayLabel: string;
+  verified: boolean;
+  pinned: boolean;
+  muted: boolean;
+  unread: number;
+  /** Minutes before now of the last message; null = no message yet. */
+  minutesAgo: number | null;
+  preview: string | null;
+  kind: 'dm' | 'group' | 'community';
+  /** The last message is yours, with this state (RowTicks). */
+  lastMine?: 'sending' | 'sent' | 'delivered' | 'read';
+}
+
+export const FIXTURE_CHATS: FixtureChat[] = [
+  { peerAddress: '0x1111111111111111111111111111111111111111', displayLabel: 'Ana G.', verified: true, pinned: true, muted: false, unread: 2, minutesAgo: 4, preview: 'Te mando el documento esta tarde', kind: 'dm' },
+  { peerAddress: 'group-harness-family', displayLabel: 'Family', verified: false, pinned: true, muted: false, unread: 0, minutesAgo: 55, preview: 'Photo', kind: 'group', lastMine: 'read' },
+  { peerAddress: '0x2222222222222222222222222222222222222222', displayLabel: 'Jonas K.', verified: true, pinned: false, muted: false, unread: 0, minutesAgo: 90, preview: 'Private payment', kind: 'dm', lastMine: 'delivered' },
+  { peerAddress: '0x3333333333333333333333333333333333333333', displayLabel: '0x3333…3333', verified: false, pinned: false, muted: false, unread: 1, minutesAgo: 60 * 26, preview: 'Hi, is this the right address?', kind: 'dm' },
+  { peerAddress: 'group-harness-design', displayLabel: 'Design review', verified: false, pinned: false, muted: true, unread: 14, minutesAgo: 60 * 30, preview: 'Voice message', kind: 'group' },
+  { peerAddress: '0x4444444444444444444444444444444444444444', displayLabel: 'María L.', verified: true, pinned: false, muted: false, unread: 0, minutesAgo: 60 * 24 * 3, preview: 'Gracias', kind: 'dm', lastMine: 'sent' },
+  { peerAddress: 'community-harness-aztec', displayLabel: 'Aztec builders · general', verified: false, pinned: false, muted: false, unread: 120, minutesAgo: 60 * 24 * 6, preview: 'New post in #general', kind: 'community' },
+  { peerAddress: '0x5555555555555555555555555555555555555555', displayLabel: 'Ein sehr langer Name für den Test, Gesellschaft mbH', verified: false, pinned: false, muted: false, unread: 0, minutesAgo: null, preview: null, kind: 'dm' },
+];
+
+/** Saved contacts for /chat?e2e=chatlist&state=contacts (design 188): the people of the direct chats. */
+export const FIXTURE_CONTACTS = FIXTURE_CHATS.filter(c => c.kind === 'dm').map(c => ({ peerAddress: c.peerAddress, name: c.displayLabel }));
+/** Who carries the gold tick in that harness: the fixtures marked verified. */
+export const fixtureVerifiedName = (address: string): string | null => FIXTURE_CHATS.find(c => c.peerAddress.toLowerCase() === address.toLowerCase() && c.verified)?.displayLabel ?? null;
+
+/** The chat the conversation harness opens. */
+export const FIXTURE_PEER = FIXTURE_CHATS[0];
+
+const ns = (minutesAgo: number) => String(BigInt(Date.now() - minutesAgo * 60_000) * BigInt(1_000_000));
+
+export interface FixtureMessage { id: string; content: string; senderInboxId: string; sentAtNs: string; edited?: boolean; reactions?: Record<string, string[]>; status?: string }
+
+/**
+ * One message of each kind the conversation draws: text, quoted reply, edited, attachment, voice
+ * note, payment and a reaction. A message deleted for everyone leaves no bubble in this app (it is
+ * removed from the thread), so there is no fixture for it.
+ */
+export const FIXTURE_MESSAGES: FixtureMessage[] = [
+  { id: 'm1', content: 'Hola, ¿tienes un momento para revisar el contrato?', senderInboxId: INBOX_ANA, sentAtNs: ns(40) },
+  { id: 'm2', content: 'Sí, dame diez minutos.', senderInboxId: INBOX_ME, sentAtNs: ns(38), status: 'read', reactions: { '👍': [INBOX_ANA] } },
+  { id: 'm3', content: '__REPLY__m1__SNIPPET__Hola, ¿tienes un momento para revisar el contrato?__::Lo he leído entero, solo dudo de la cláusula 4.', senderInboxId: INBOX_ME, sentAtNs: ns(25), status: 'delivered' },
+  { id: 'm4', content: 'Corrijo: la cláusula 5.', senderInboxId: INBOX_ME, sentAtNs: ns(24), edited: true, status: 'delivered' },
+  { id: 'm5', content: '[ATTACHMENT:application/pdf]data:application/pdf;base64,JVBERi0=|contrato-v3.pdf', senderInboxId: INBOX_ANA, sentAtNs: ns(20) },
+  { id: 'm6', content: '__AUDIO__data:audio/webm;base64,GkXfow==', senderInboxId: INBOX_ANA, sentAtNs: ns(12) },
+  { id: 'm7', content: '__PAYMENT__::{"amount":"25","token":"USDC","to":"0x1111111111111111111111111111111111111111"}', senderInboxId: INBOX_ME, sentAtNs: ns(6), status: 'sent' },
+  { id: 'm8', content: 'Te mando el documento esta tarde', senderInboxId: INBOX_ANA, sentAtNs: ns(4) },
+];
+
+export const HARNESS_INBOX_ME = INBOX_ME;
+
+/**
+ * A file sent in encrypted pieces (design 059), in the shape lib/chat/large-file.ts accepts: 1.2 GB
+ * in 77 pieces. The key and the piece names are zeros and point at nothing; the harness never downloads.
+ */
+const LARGE_FILE_BYTES = 1_288_490_189;
+const LARGE_FILE_FIXTURE = JSON.stringify({
+  type: 'hl.largefile', v: 1, kind: 'file', scheme: 'aes-256-gcm-hkdf-sha256-pieces',
+  secret: '0'.repeat(64), salt: '0'.repeat(64), noncePrefix: '0'.repeat(16), pieceBytes: 16 * 1024 * 1024,
+  contentLength: LARGE_FILE_BYTES, mimeType: 'application/zip', filename: 'planos-finales.zip',
+  pieces: Array.from({ length: Math.ceil(LARGE_FILE_BYTES / (16 * 1024 * 1024)) }, (_, i) => `${i.toString(16).padStart(32, '0')}.${'0'.repeat(64)}`),
+});
+
+/** /chat?e2e=conversation&state=media: the thread ends with a large file (059). */
+export const FIXTURE_MEDIA_MESSAGES: FixtureMessage[] = [
+  ...FIXTURE_MESSAGES,
+  { id: 'm9', content: LARGE_FILE_FIXTURE, senderInboxId: INBOX_ANA, sentAtNs: ns(2) },
+];

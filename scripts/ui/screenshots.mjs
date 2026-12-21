@@ -12,12 +12,16 @@ fs.mkdirSync(out, { recursive: true });
 const PAGES = [
   ['home', '/'],
   ['connect', '/connect'],
+  // The sign-in card itself, past the human check (test builds only, components/landing/ConnectPage.tsx).
+  ['connect-card', '/connect?e2e=connect'],
   ['docs', '/docs/overview'],
   ['docs-privacy', '/docs/privacy'],
   ['docs-ecosystem', '/docs/ecosystem'],
   ['docs-whitepaper', '/docs/whitepaper'],
   ['chat', '/chat'],
   ['changelog', '/docs/changelog'],
+  // Designs 281, 283, 284 and 296: the live status board (incidents and the Aztec card appear only when measured).
+  ['status', '/status'],
   ['hub-redirect', '/hub'],
   ['dashboard', '/dashboard'],
   ['dashboard-example', '/dashboard?example=1'],
@@ -137,13 +141,223 @@ for (const [vpName, viewport] of VIEWPORTS) {
   }
   await ctx.close();
 }
+// The chat list and a conversation from fixtures (components/chat/e2e/ChatListHarness.tsx), for the
+// design pass of 040–103. Served only by builds with NEXT_PUBLIC_E2E_HARNESS=1 (ui-shots.yml sets it);
+// elsewhere /chat?e2e=… is the normal chat and these shots show the sign-in.
+const HARNESS = [
+  ['harness-chatlist', '/chat?e2e=chatlist'],
+  ['harness-chatlist-empty', '/chat?e2e=chatlist&state=empty'],
+  ['harness-chatlist-loading', '/chat?e2e=chatlist&state=loading'],
+  ['harness-chatlist-archived', '/chat?e2e=chatlist&state=archived'],
+  ['harness-chatlist-contacts', '/chat?e2e=chatlist&state=contacts'],
+  ['harness-conversation', '/chat?e2e=conversation'],
+  ['harness-conversation-typing', '/chat?e2e=conversation&state=typing'],
+  ['harness-conversation-media', '/chat?e2e=conversation&state=media'],
+  ['harness-conversation-viewer', '/chat?e2e=conversation&state=viewer'],
+];
+const HARNESS_VIEWPORTS = [
+  ['390x844', { width: 390, height: 844 }],
+  ['412x915', { width: 412, height: 915 }],
+  ['1440x900', { width: 1440, height: 900 }],
+];
+for (const scheme of ['light', 'dark']) {
+  for (const [vpName, viewport] of HARNESS_VIEWPORTS) {
+    const ctx = await browser.newContext({ viewport, deviceScaleFactor: vpName === '1440x900' ? 1 : 2, colorScheme: scheme, reducedMotion: 'reduce' });
+    for (const [name, url] of HARNESS) {
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
+      try {
+        await page.goto(base + url, { waitUntil: 'networkidle', timeout: 60000 });
+        await page.waitForSelector('[data-harness-ready]', { timeout: 15000 }).catch(() => errors.push('harness not mounted'));
+        await page.waitForTimeout(800);
+        await page.screenshot({ path: path.join(out, `${name}-${vpName}-${scheme}.png`) });
+        // The Unread filter on the list (one state of 042).
+        if (name === 'harness-chatlist') {
+          const unread = page.getByRole('button', { name: /^Unread$/ });
+          if (await unread.count()) {
+            await unread.first().click();
+            await page.waitForTimeout(300);
+            await page.screenshot({ path: path.join(out, `${name}-unread-${vpName}-${scheme}.png`) });
+          }
+        }
+      } catch (e) {
+        errors.push('goto: ' + String(e.message).slice(0, 160));
+      }
+      report.push({ page: name, viewport: `${vpName}-${scheme}`, finalUrl: page.url(), errors });
+      await page.close();
+    }
+    await ctx.close();
+  }
+}
+
+// The sheets over a conversation (components/chat/e2e/ChatSheetsHarness.tsx), phone size, light and dark.
+const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'article', 'article-editor', 'story', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'];
+for (const scheme of ['light', 'dark']) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: scheme, reducedMotion: 'reduce' });
+  for (const sheet of HARNESS_SHEETS) {
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
+    try {
+      await page.goto(`${base}/chat?e2e=conversation&sheet=${sheet}`, { waitUntil: 'networkidle', timeout: 60000 });
+      await page.waitForSelector('[data-harness-ready]', { timeout: 15000 }).catch(() => errors.push('harness not mounted'));
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: path.join(out, `harness-sheet-${sheet}-390x844-${scheme}.png`) });
+    } catch (e) {
+      errors.push('goto: ' + String(e.message).slice(0, 160));
+    }
+    report.push({ page: `harness-sheet-${sheet}`, viewport: `390x844-${scheme}`, finalUrl: page.url(), errors });
+    await page.close();
+  }
+  await ctx.close();
+}
+
+// Designs 094, 095 and 157 are desktop boards: the same three sheets at 1440 × 900, light and dark.
+const DESKTOP_SHEETS = ['article', 'article-editor', 'story'];
+for (const scheme of ['light', 'dark']) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, colorScheme: scheme, reducedMotion: 'reduce' });
+  for (const sheet of DESKTOP_SHEETS) {
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
+    try {
+      await page.goto(`${base}/chat?e2e=conversation&sheet=${sheet}`, { waitUntil: 'networkidle', timeout: 60000 });
+      await page.waitForSelector('[data-harness-ready]', { timeout: 15000 }).catch(() => errors.push('harness not mounted'));
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: path.join(out, `harness-sheet-${sheet}-1440x900-${scheme}.png`) });
+    } catch (e) {
+      errors.push('goto: ' + String(e.message).slice(0, 160));
+    }
+    report.push({ page: `harness-sheet-${sheet}`, viewport: `1440x900-${scheme}`, finalUrl: page.url(), errors });
+    await page.close();
+  }
+  await ctx.close();
+}
+
+// Every Settings section from the settings harness (?e2e=settings), phone size, for 199–224.
+const SETTINGS_SECTIONS = ['profile', 'identity', 'security', 'privacy', 'help', 'chat', 'notifications', 'calls', 'storage', 'payments', 'about'];
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+  for (const id of SETTINGS_SECTIONS) {
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
+    try {
+      await page.goto(`${base}/chat?e2e=settings`, { waitUntil: 'networkidle', timeout: 60000 });
+      await page.click(`[data-settings-item="${id}"]`, { timeout: 10000 });
+      await page.waitForTimeout(700);
+      await page.screenshot({ path: path.join(out, `harness-settings-${id}-390x844.png`) });
+      // Security › Last accesses (design 212). Without a session the harness shows its error state.
+      if (id === 'security') {
+        await page.getByRole('button', { name: /^Last accesses/ }).first().click({ timeout: 10000 });
+        await page.waitForTimeout(700);
+        await page.screenshot({ path: path.join(out, `harness-settings-last-access-390x844.png`) });
+      }
+      // Profile and devices › Who sees what (design 220): what our server can and cannot read.
+      if (id === 'profile') {
+        await page.getByRole('button', { name: /^Who sees what/ }).first().click({ timeout: 10000 });
+        await page.waitForTimeout(700);
+        await page.screenshot({ path: path.join(out, `harness-settings-server-sees-390x844.png`) });
+      }
+    } catch (e) {
+      errors.push(String(e.message).slice(0, 160));
+    }
+    report.push({ page: `harness-settings-${id}`, viewport: '390x844', finalUrl: page.url(), errors });
+    await page.close();
+  }
+  await ctx.close();
+}
+
+// Design 210: Settings on a computer (two panes, the section title on the left) at 1440 × 900.
+// Design 233: text at 200 %. A browser zoomed to 200 % lays a 390 px phone out in 195 CSS px, so the
+// same page at 195 × 422 and scale 4 is that zoom: the list, then Privacy with its values.
+for (const [label, viewport, scale] of [['1440x900', { width: 1440, height: 900 }, 1], ['390x844-zoom200', { width: 195, height: 422 }, 4]]) {
+  for (const scheme of ['light', 'dark']) {
+    const ctx = await browser.newContext({ viewport, deviceScaleFactor: scale, colorScheme: scheme, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
+    try {
+      await page.goto(`${base}/chat?e2e=settings`, { waitUntil: 'networkidle', timeout: 60000 });
+      if (label !== '1440x900') await page.screenshot({ path: path.join(out, `harness-settings-list-${label}-${scheme}.png`) });
+      await page.click('[data-settings-item="privacy"]', { timeout: 10000 });
+      await page.waitForTimeout(700);
+      await page.screenshot({ path: path.join(out, `harness-settings-privacy-${label}-${scheme}.png`) });
+    } catch (e) {
+      errors.push(String(e.message).slice(0, 160));
+    }
+    report.push({ page: 'harness-settings-210-233', viewport: `${label}-${scheme}`, finalUrl: page.url(), errors });
+    await ctx.close();
+  }
+}
+
+// A group chat from fixtures (components/chat/e2e/GroupHarness.tsx), designs 106 and 107: the
+// conversation (at 1440 with its details column) and the group's info sheet, light and dark.
+const GROUP_VIEWS = [['harness-group', '/chat?e2e=group'], ['harness-group-info', '/chat?e2e=group&view=info']];
+for (const scheme of ['light', 'dark']) {
+  for (const [vpName, viewport] of HARNESS_VIEWPORTS) {
+    const ctx = await browser.newContext({ viewport, deviceScaleFactor: vpName === '1440x900' ? 1 : 2, colorScheme: scheme, reducedMotion: 'reduce' });
+    for (const [name, url] of GROUP_VIEWS) {
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
+      try {
+        await page.goto(base + url, { waitUntil: 'networkidle', timeout: 60000 });
+        await page.waitForSelector('[data-harness-ready]', { timeout: 15000 }).catch(() => errors.push('harness not mounted'));
+        await page.waitForTimeout(800);
+        await page.screenshot({ path: path.join(out, `${name}-${vpName}-${scheme}.png`) });
+      } catch (e) {
+        errors.push('goto: ' + String(e.message).slice(0, 160));
+      }
+      report.push({ page: name, viewport: `${vpName}-${scheme}`, finalUrl: page.url(), errors });
+      await page.close();
+    }
+    await ctx.close();
+  }
+}
+
+// Creating a community and asking to join one (components/chat/e2e/CommunitiesHarness.tsx),
+// designs 119, 131, 130 and 134, light and dark.
+const COMMUNITY_VIEWS = [
+  ['harness-community-create', '/chat?e2e=communities'],
+  ['harness-community-create-channels', '/chat?e2e=communities&view=create-channels'],
+  ['harness-community-channels', '/chat?e2e=communities&view=channels'],
+  ['harness-community-request-sent', '/chat?e2e=communities&view=request-sent'],
+  ['harness-community-manage', '/chat?e2e=communities&view=manage'],
+  ['harness-community-members', '/chat?e2e=communities&view=members'],
+  ['harness-community-member', '/chat?e2e=communities&view=member'],
+  ['harness-community-reader', '/chat?e2e=communities&view=reader'],
+];
+for (const scheme of ['light', 'dark']) {
+  for (const [vpName, viewport] of HARNESS_VIEWPORTS) {
+    const ctx = await browser.newContext({ viewport, deviceScaleFactor: vpName === '1440x900' ? 1 : 2, colorScheme: scheme, reducedMotion: 'reduce' });
+    for (const [name, url] of COMMUNITY_VIEWS) {
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
+      try {
+        await page.goto(base + url, { waitUntil: 'networkidle', timeout: 60000 });
+        await page.waitForSelector('[data-harness-ready]', { timeout: 15000 }).catch(() => errors.push('harness not mounted'));
+        await page.waitForTimeout(800);
+        await page.screenshot({ path: path.join(out, `${name}-${vpName}-${scheme}.png`) });
+      } catch (e) {
+        errors.push('goto: ' + String(e.message).slice(0, 160));
+      }
+      report.push({ page: name, viewport: `${vpName}-${scheme}`, finalUrl: page.url(), errors });
+      await page.close();
+    }
+    await ctx.close();
+  }
+}
+
 // The same surfaces in each language (hl_locale cookie, lib/i18n/locales.ts), above the fold.
 const host = new URL(base).hostname;
 for (const locale of ['es', 'ru', 'de', 'zh']) {
   for (const [vpName, viewport] of VIEWPORTS) {
     const ctx = await browser.newContext({ viewport, deviceScaleFactor: vpName === 'mobile' ? 2 : 1 });
     await ctx.addCookies([{ name: 'hl_locale', value: locale, domain: host, path: '/' }]);
-    for (const [name, url] of [['home', '/'], ['connect', '/connect'], ['docs', '/docs/overview'], ['diagrams', '/docs/diagrams-system']]) {
+    for (const [name, url] of [['home', '/'], ['connect', '/connect'], ['connect-card', '/connect?e2e=connect'], ['docs', '/docs/overview'], ['diagrams', '/docs/diagrams-system']]) {
       const page = await ctx.newPage();
       try {
         await page.goto(base + url, { waitUntil: 'networkidle', timeout: 60000 });

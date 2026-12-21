@@ -5,10 +5,13 @@ import React, { useEffect, useState } from 'react';
 import { BellOff, Bell, Phone, Video, Wallet } from 'lucide-react';
 import { PeerAvatar, shortAddr } from './ui/kit';
 import { GLYPH_COUNT, safetyGlyphs, type InboxDevices } from '@/lib/chat/safety-glyphs';
+import { groupMetaLine, type GroupSummary } from '@/lib/chat/group-roster';
 import { ContactInfoSections } from './ContactInfoPanel';
 import { ChatCredit } from './ChatCredit';
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
+import { LdStatus } from '@/components/ledger-ds';
+import { useVerifiedName } from '@/lib/personhood/verified-names';
 
 /**
  * ChatDetailsPanel — the details column beside a conversation on wide screens.
@@ -18,7 +21,15 @@ import { GoldTickFor } from '@/components/personhood/GoldTick';
  * Contact info sheet shows on narrow screens. The credit closes the column at the bottom right of
  * /chat. Everything is read from this device: the messages already loaded, and the two XMTP inbox
  * states for the glyphs (lib/chat/safety-glyphs.ts).
+ *
+ * Design 061 (15 Dec 2026): the third column of the desktop layout, 360 wide (NORMA §2). The head
+ * follows the board: the avatar, the name as the column title, the address as metadata and, when
+ * the account is verified, «Verified person» as icon and word beside the gold tick. The sections
+ * below are cards (ContactInfoSections, column variant).
  */
+
+/** A group conversation id (32 hex), not a person: no verified status, no safety glyphs. */
+const isGroupId = (id: string | null | undefined) => /^[0-9a-f]{32}$/i.test((id || '').trim());
 
 const glyphCache = new BoundedLRU<string, string[]>({ max: 48, name: 'chat.glyphCache' });
 
@@ -34,7 +45,9 @@ export function ChatDetailsPanel({
   onPay,
   onToggleMute,
   onBlock,
+  onReport,
   onClearChat,
+  group,
 }: {
   peerAddress: string;
   peerName: string;
@@ -47,11 +60,15 @@ export function ChatDetailsPanel({
   onPay: () => void;
   onToggleMute: () => void;
   onBlock: () => void;
+  onReport?: () => void;
   onClearChat?: () => void;
+  /** Design 106: who is in the group. Only for a group chat. */
+  group?: GroupSummary;
 }) {
   const t = useT();
+  const { verified } = useVerifiedName(isGroupId(peerAddress) ? null : peerAddress);
   const selfInboxId: string | undefined = client?.inboxId;
-  const isGroup = /^[0-9a-f]{32}$/i.test((peerAddress || '').trim());
+  const isGroup = isGroupId(peerAddress);
   const [glyphs, setGlyphs] = useState<string[] | null>(null);
   const [glyphState, setGlyphState] = useState<'loading' | 'ready' | 'unavailable'>('loading');
 
@@ -102,10 +119,10 @@ export function ChatDetailsPanel({
 
   const ic = { size: 19, strokeWidth: 1.75, 'aria-hidden': true } as const;
   const actions = [
-    { label: t("Call"), icon: <Phone {...ic} />, onClick: () => onCall('audio') },
-    { label: t("Video"), icon: <Video {...ic} />, onClick: () => onCall('video') },
-    { label: t("Pay"), icon: <Wallet {...ic} />, onClick: onPay },
-    { label: isMuted ? 'Unmute' : 'Mute', icon: isMuted ? <Bell {...ic} /> : <BellOff {...ic} />, onClick: onToggleMute, pressed: isMuted },
+    { id: 'call', label: t("Call"), icon: <Phone {...ic} />, onClick: () => onCall('audio') },
+    { id: 'video', label: t("Video"), icon: <Video {...ic} />, onClick: () => onCall('video') },
+    { id: 'pay', label: t("Pay"), icon: <Wallet {...ic} />, onClick: onPay },
+    { id: 'mute', label: isMuted ? t("Unmute") : t("Mute"), icon: isMuted ? <Bell {...ic} /> : <BellOff {...ic} />, onClick: onToggleMute, pressed: isMuted },
   ];
 
   return (
@@ -113,27 +130,29 @@ export function ChatDetailsPanel({
       id="chat-details-column"
       tabIndex={-1}
       aria-label={t("About {peerName}", { peerName })}
-      className="hidden min-[1400px]:flex w-[340px] shrink-0 flex-col gap-5 border-l border-black/[0.06] lg-canvas px-[22px] pt-7 pb-6 overflow-y-auto outline-none"
+      className="hidden min-[1400px]:flex w-[360px] shrink-0 flex-col gap-4 border-l border-black/[0.06] lg-canvas px-4 pt-6 pb-6 overflow-y-auto outline-none"
+      data-chat-details-column=""
     >
-      <div className="flex flex-col items-center gap-2.5 text-center">
-        <PeerAvatar address={peerAddress} name={peerName} size={88} />
-        <div className="min-w-0 max-w-full">
-          <h3 className="text-[19px] font-bold tracking-[-0.02em] text-[#15171c] inline-flex items-center gap-1.5 max-w-full"><span className="truncate">{peerName}</span><GoldTickFor address={peerAddress} size={19} /></h3>
-          <p className="mt-1 text-[13px] text-[#5b606b] font-mono tabular-nums">{shortAddr(peerAddress)}</p>
+      <div className="flex flex-col items-center gap-1 text-center">
+        <PeerAvatar address={peerAddress} name={peerName} size={72} />
+        <div className="min-w-0 max-w-full mt-2">
+          <h2 className="ld-title inline-flex items-center gap-1.5 max-w-full"><span className="truncate">{peerName}</span><GoldTickFor address={peerAddress} size={17} /></h2>
+          <p className={`ld-meta ${isGroup ? '' : 'font-mono tabular-nums'}`}>{isGroup ? groupMetaLine(group?.roster, t) : shortAddr(peerAddress)}</p>
         </div>
+        {verified && <div className="mt-1"><LdStatus kind="ok">{t("Verified person")}</LdStatus></div>}
       </div>
 
       <div className="grid grid-cols-4 gap-2">
         {actions.map((a) => (
           <button
-            key={a.label}
+            key={a.id}
             type="button"
             onClick={a.onClick}
             aria-pressed={'pressed' in a ? a.pressed : undefined}
             className="h-[68px] rounded-2xl lg-card text-[#15171c] flex flex-col items-center justify-center gap-2 hover:bg-[#f7f8fa] transition-colors"
           >
             {a.icon}
-            <span className="text-[12px] font-semibold leading-none">{t(a.label)}</span>
+            <span className="text-[12px] font-semibold leading-none">{a.label}</span>
           </button>
         ))}
       </div>
@@ -176,8 +195,10 @@ export function ChatDetailsPanel({
         isMuted={isMuted}
         onToggleMute={onToggleMute}
         onBlock={onBlock}
+        onReport={onReport}
         onClearChat={onClearChat}
         client={client}
+        group={isGroup ? (group ?? { roster: null, membersLine: t("Group") }) : undefined}
       />
 
       <div className="flex-1 min-h-6" />

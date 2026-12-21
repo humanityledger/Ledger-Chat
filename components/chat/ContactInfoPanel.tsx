@@ -3,10 +3,11 @@ import { BoundedLRU } from '@/lib/core/BoundedLRU';
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Phone, Video, Search, ChevronRight, X, Lock, Bell, Image as ImageIcon,
-  Star, Palette, Clock, KeyRound, Download, Trash2, Ban, Copy, Check, Wallet, Link as LinkIcon,
+  Phone, Video, Search, ChevronLeft, ChevronRight, X, Lock, Bell, Image as ImageIcon,
+  Star, Palette, Clock, KeyRound, Download, Trash2, Ban, Flag, Copy, Check, Wallet, Link as LinkIcon, Users,
 } from 'lucide-react';
 import { EncryptionInfoSheet } from './EncryptionInfoSheet';
+import { usePostQuantum } from './usePostQuantum';
 import { wasVerified } from '@/lib/chat/verified-contacts';
 import { setSynced, DEVICE_SYNC_EVENT, type DeviceSyncEventDetail } from '@/lib/sync/runtime';
 import { WALLPAPER_OPTIONS } from './WallpaperPickerSheet';
@@ -20,6 +21,7 @@ import { useCompactLayout } from '@/lib/layout/mobileViewport';
 import { isPrivateNotesPeer } from '@/lib/chat/private-notes';
 import { GoldTick } from '@/components/personhood/GoldTick';
 import { useVerifiedName } from '@/lib/personhood/verified-names';
+import { groupMetaLine, type GroupSummary } from '@/lib/chat/group-roster';
 
 /**
  * Contact info for one chat, in two places that share one body (ContactInfoSections):
@@ -141,10 +143,10 @@ const Row = ({
     </span>
     <span className="flex-1 min-w-0">
       <span className={`block ${compact ? 'text-[14px]' : 'text-[15px]'} font-medium leading-tight ${danger ? 'text-[#B42318]' : 'text-[#15171c]'}`}>{label}</span>
-      {sublabel && <span className="block text-[12px] text-[#5d6574] mt-0.5 leading-snug">{sublabel}</span>}
+      {sublabel && <span className="block text-[12px] text-[#5b606b] mt-0.5 leading-snug">{sublabel}</span>}
     </span>
     <span className="flex items-center gap-2 shrink-0">
-      {value && <span className="text-[13.5px] text-[#5d6574] tabular-nums">{value}</span>}
+      {value && <span className="text-[13.5px] text-[#5b606b] tabular-nums">{value}</span>}
       {toggle !== undefined ? <Toggle value={toggle} /> : onTap && !danger ? <ChevronRight size={16} strokeWidth={1.75} className="text-[#c9ced6]" aria-hidden="true" /> : null}
     </span>
   </button>
@@ -154,12 +156,13 @@ const Row = ({
 const Group = ({ title, footer, variant, children }: { title?: string; footer?: string; variant: 'drawer' | 'column'; children: React.ReactNode }) => (
   <section aria-label={title} className={variant === 'column' ? '' : 'mb-5'}>
     {title && (
-      <h4 className={variant === 'column' ? 'mb-0.5 text-[13px] font-semibold text-[#15171c]' : 'text-[12.5px] font-semibold text-[#5d6574] px-1 mb-1.5'}>
+      <h4 className={variant === 'column' ? 'ld-label px-1 mb-2' : 'text-[12.5px] font-semibold text-[#5b606b] px-1 mb-1.5'}>
         {title}
       </h4>
     )}
-    <div className={variant === 'column' ? 'flex flex-col' : 'lg-group rounded-[18px] overflow-hidden px-4'}>{children}</div>
-    {footer && <p className="text-[12px] text-[#5d6574] px-1 mt-2 leading-relaxed">{footer}</p>}
+    {/* The desktop column (design 061) groups its rows in cards; the sheet keeps its glass group. */}
+    <div className={variant === 'column' ? 'ld-card flex flex-col px-3' : 'lg-group rounded-[18px] overflow-hidden px-4'}>{children}</div>
+    {footer && <p className="text-[12px] text-[#5b606b] px-1 mt-2 leading-relaxed">{footer}</p>}
   </section>
 );
 
@@ -208,15 +211,22 @@ export interface ContactInfoSectionsProps {
   messages?: any[];
   variant: 'drawer' | 'column';
   onBlock: () => void;
+  /** Report this account to moderation (design 195; App Store 1.2). */
+  onReport?: () => void;
   onClearChat?: () => void;
   isMuted?: boolean;
   onToggleMute?: () => void;
   /** The signed-in XMTP client, for the device-based safety number. */
   client?: any;
+  /**
+   * Design 106: this chat is a group. Members replace About (a group has no wallet address), and
+   * Verify encryption is not offered (the safety number compares two people). Absent for a person.
+   */
+  group?: GroupSummary;
 }
 
 export function ContactInfoSections({
-  peerAddress, displayName, myAddress, messages = [], variant, onBlock, onClearChat, isMuted: mutedProp, onToggleMute, client,
+  peerAddress, displayName, myAddress, messages = [], variant, onBlock, onReport, onClearChat, isMuted: mutedProp, onToggleMute, client, group,
 }: ContactInfoSectionsProps) {
   const tr = useT();
   const key = (peerAddress || '').toLowerCase();
@@ -229,6 +239,19 @@ export function ContactInfoSections({
   const [toast, setToast] = useState<string | null>(null);
   const [modal, setModal] = useState<'disappearing' | 'media' | 'wallpaper' | 'encryption' | null>(null);
   const controlled = mutedProp !== undefined && !!onToggleMute;
+  const pq = usePostQuantum(client, peerAddress, !!group);
+  const togglePq = async () => {
+    if (!pq) return;
+    const r = await pq.toggle();
+    setToast(r === 'on' ? tr("Post-quantum encryption turned on") : r === 'off' ? tr("Post-quantum encryption turned off") : tr("Could not change post-quantum encryption"));
+  };
+  const pqSublabel = !pq
+    ? undefined
+    : pq.status?.state === 'active'
+      ? tr("On: new messages also use X-Wing (ML-KEM-768 + X25519)")
+      : pq.status?.state === 'waiting'
+        ? tr("Waiting for {value} device(s), yours or theirs, to turn it on", { value: pq.status.missing })
+        : tr("Adds X-Wing (ML-KEM-768 + X25519) inside the current encryption");
   const isMuted = controlled ? !!mutedProp : mutedLocal;
 
   const shared = useMemo(() => countShared(messages), [messages]);
@@ -340,11 +363,19 @@ export function ContactInfoSections({
   return (
     <>
       <div className={compact ? 'flex flex-col gap-5' : 'flex flex-col'}>
+        {group ? (
+          <Group title={tr("Members")} {...g}>
+            {/* Read from the group's member list on this device; changing it is designs 108 and 114. */}
+            <Row compact={compact} icon={<Users {...ICON} />} label={tr("Members")} sublabel={group.roster ? group.membersLine : tr("Shown once the group has synced on this device.")} value={group.roster ? String(group.roster.count) : undefined} />
+            <Row compact={compact} icon={<Star {...ICON} />} label={tr("Favorite chat")} toggle={isFav} onTap={toggleFav} />
+          </Group>
+        ) : (
         <Group title={tr("About")} {...g}>
           {profile?.bio && <p className="py-3 text-[14px] leading-relaxed text-[#344054] border-b border-[#eef0f3]">{profile.bio}</p>}
           <Row compact={compact} icon={<Copy {...ICON} />} label={tr("Wallet address")} sublabel={tr("Tap to copy")} value={shortAddr(peerAddress)} onTap={copyAddress} />
           <Row compact={compact} icon={<Star {...ICON} />} label={tr("Favorite contact")} toggle={isFav} onTap={toggleFav} />
         </Group>
+        )}
 
         <Group title={tr("Media and files")} {...g}>
           <Row compact={compact} icon={<ImageIcon {...ICON} />} label={tr("Photos and files")} value={String(shared.files)} onTap={() => setModal('media')} />
@@ -360,12 +391,14 @@ export function ContactInfoSections({
           <Row compact={compact} icon={<Bell {...ICON} />} label={tr("Mute notifications")} toggle={isMuted} onTap={toggleMute} />
           <Row compact={compact} icon={<Clock {...ICON} />} label={tr("Disappearing messages")} value={tr(TIMER_LABEL[disappearing])} onTap={() => setModal('disappearing')} />
           <Row compact={compact} icon={<Lock {...ICON} />} label={tr("Lock chat with PIN")} toggle={lockChat} onTap={toggleLock} />
-          <Row compact={compact} icon={<KeyRound {...ICON} />} label={tr("Verify encryption")} sublabel={wasVerified(peerAddress) ? tr("Verified on this device. Check the safety number again") : tr("Compare your safety number with them")} onTap={() => setModal('encryption')} />
+          {pq && <Row compact={compact} icon={<KeyRound {...ICON} />} label={tr("Post-quantum encryption")} sublabel={pqSublabel} toggle={pq.status?.state !== 'off'} onTap={pq.busy ? undefined : togglePq} />}
+          {!group && <Row compact={compact} icon={<KeyRound {...ICON} />} label={tr("Verify encryption")} sublabel={wasVerified(peerAddress) ? tr("Verified on this device. Check the safety number again") : tr("Compare your safety number with them")} onTap={() => setModal('encryption')} />}
         </Group>
 
         <Group title={tr("Actions")} {...g}>
           <Row compact={compact} icon={<Download {...ICON} />} label={tr("Export chat")} sublabel={tr("Save the messages on this device as text")} onTap={exportChat} />
           {onClearChat && <Row compact={compact} icon={<Trash2 {...ICON} />} label={tr("Clear chat")} danger onTap={onClearChat} />}
+          {onReport && <Row compact={compact} icon={<Flag {...ICON} />} label={tr("Report account")} danger onTap={onReport} />}
           <Row compact={compact} icon={<Ban {...ICON} />} label={tr("Block contact")} danger onTap={onBlock} />
         </Group>
       </div>
@@ -388,8 +421,10 @@ export function ContactInfoSections({
         {modal === 'disappearing' && (
           <Modal title={tr("Disappearing messages")} onClose={() => setModal(null)}>
             <div className="flex flex-col gap-2.5">
-              <p className="text-[13px] text-[#5d6574] mb-1 leading-relaxed">
-                {tr("New messages in this chat disappear for both of you after the time you choose. Messages already sent are not affected.")}
+              <p className="text-[13px] text-[#5b606b] mb-1 leading-relaxed">
+                {group
+                  ? tr("Messages you send in this group from now on disappear for everyone after the time you choose. Messages already sent are not affected.")
+                  : tr("New messages in this chat disappear for both of you after the time you choose. Messages already sent are not affected.")}
               </p>
               {(['off', '24h', '7d', '90d'] as const).map((opt) => (
                 <button
@@ -416,14 +451,14 @@ export function ContactInfoSections({
                 <ImageIcon size={26} strokeWidth={1.75} aria-hidden="true" />
               </span>
               <p className="text-[14px] text-[#15171c] font-medium">{shared.files ? tr("{files} shared in this chat", { files: shared.files }) : tr("Nothing shared yet")}</p>
-              <p className="text-[13px] text-[#5d6574] leading-relaxed">{tr("Photos, files and GIFs in the messages loaded on this device.")}</p>
+              <p className="text-[13px] text-[#5b606b] leading-relaxed">{tr("Photos, files and GIFs in the messages loaded on this device.")}</p>
             </div>
           </Modal>
         )}
 
         {modal === 'wallpaper' && (
           <Modal title={tr("Chat wallpaper")} onClose={() => setModal(null)}>
-            <p className="text-[13px] text-[#5d6574] mb-3 leading-relaxed">{tr("Choose a background for your chat with {displayName}.", { displayName })}</p>
+            <p className="text-[13px] text-[#5b606b] mb-3 leading-relaxed">{tr("Choose a background for your chat with {displayName}.", { displayName })}</p>
             <div className="grid grid-cols-3 gap-2.5 max-h-[340px] overflow-y-auto pr-1">
               {WALLPAPER_OPTIONS.map((opt) => (
                 <button
@@ -445,7 +480,7 @@ export function ContactInfoSections({
                 >
                   <div className="w-full h-14" style={opt.preview} />
                   <div className="bg-white px-1.5 py-1 text-center">
-                    <span className="text-[11px] font-medium text-[#15171c] truncate block">{tr(opt.label)}</span>
+                    <span className="text-[12px] font-medium text-[#15171c] truncate block">{tr(opt.label)}</span>
                   </div>
                 </button>
               ))}
@@ -478,16 +513,21 @@ interface ContactInfoPanelProps {
   onVideoCall: () => void;
   onSearch: () => void;
   onBlock: () => void;
+  onReport?: () => void;
   onClearChat?: () => void;
   onAddToGroup?: () => void;
   groups?: Array<{ id: string; name: string }>;
   isMuted?: boolean;
   onToggleMute?: () => void;
   client?: any;
+  /** Opens the private payment to this person (design 073). Absent when payments are off. */
+  onPay?: () => void;
+  /** Design 106: the chat is a group (see ContactInfoSectionsProps.group). */
+  group?: GroupSummary;
 }
 
 export const ContactInfoPanel: React.FC<ContactInfoPanelProps> = ({
-  peerAddress, peerName, myAddress, messages = [], onClose, onVoiceCall, onVideoCall, onSearch, onBlock, onClearChat, isMuted, onToggleMute, client,
+  peerAddress, peerName, myAddress, messages = [], onClose, onVoiceCall, onVideoCall, onSearch, onBlock, onReport, onClearChat, isMuted, onToggleMute, client, onPay, group,
 }) => {
   const tr = useT();
   const profile = usePeerProfile(peerAddress);
@@ -500,6 +540,7 @@ export const ContactInfoPanel: React.FC<ContactInfoPanelProps> = ({
     { label: tr("Audio"), icon: <Phone size={20} strokeWidth={1.75} aria-hidden="true" />, onClick: onVoiceCall },
     { label: tr("Video"), icon: <Video size={20} strokeWidth={1.75} aria-hidden="true" />, onClick: onVideoCall },
     { label: tr("Search"), icon: <Search size={20} strokeWidth={1.75} aria-hidden="true" />, onClick: onSearch },
+    ...(onPay ? [{ label: tr("Pay"), icon: <Wallet size={20} strokeWidth={1.75} aria-hidden="true" />, onClick: onPay }] : []),
   ];
 
   return (
@@ -507,7 +548,7 @@ export const ContactInfoPanel: React.FC<ContactInfoPanelProps> = ({
       <motion.div key="contact-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} onClick={onClose} className={`fixed inset-0 z-[250000] ${compact ? 'bg-white' : 'lg-scrim'}`} aria-hidden="true" />
       <motion.aside
         role="dialog"
-        aria-label={tr("Contact info")}
+        aria-label={group ? tr("Group info") : tr("Contact info")}
         initial={{ x: '100%' }}
         animate={{ x: 0 }}
         exit={{ x: '100%' }}
@@ -519,27 +560,30 @@ export const ContactInfoPanel: React.FC<ContactInfoPanelProps> = ({
           : 'lg-canvas lg-drawer fixed inset-y-0 right-0 z-[250001] w-[400px] max-w-[100vw] flex flex-col'}
       >
         <div className="lg-bar sticky top-0 z-10 min-h-[60px] pt-[max(8px,env(safe-area-inset-top))] pb-1 flex items-center gap-2 px-2 shrink-0">
-          <button type="button" onClick={onClose} aria-label={tr("Close")} className="w-11 h-11 min-w-[44px] flex items-center justify-center rounded-full text-[#15171c] hover:bg-black/[0.05] active:scale-95 transition">
-            <X size={22} strokeWidth={1.75} />
+          {/* Phones: a full screen, so back; wide screens: a drawer, so close. */}
+          <button type="button" onClick={onClose} aria-label={compact ? tr("Back") : tr("Close")} className="w-11 h-11 min-w-[44px] flex items-center justify-center rounded-full text-[#15171c] hover:bg-black/[0.05] active:scale-95 transition">
+            {compact ? <ChevronLeft size={24} strokeWidth={1.9} /> : <X size={22} strokeWidth={1.75} />}
           </button>
-          <h2 className="text-[16px] font-semibold text-[#15171c]">{tr("Contact info")}</h2>
+          <h2 className="text-[16px] font-semibold text-[#15171c]">{group ? tr("Group info") : tr("Contact info")}</h2>
         </div>
 
         <div data-hl-scroll className="flex-1 overflow-y-auto overscroll-contain pb-[max(28px,env(safe-area-inset-bottom))]">
           <div className="pt-7 pb-6 px-4 flex flex-col items-center mb-2">
             <div className="mb-4 flex items-center justify-center leading-none"><UserAvatar address={peerAddress} photo={profile?.avatarUrl} size={112} /></div>
             <h1 className="text-[22px] font-semibold tracking-[-0.01em] text-[#15171c] text-center inline-flex items-center justify-center gap-1.5 max-w-full"><span className="truncate">{displayName}</span>{verifiedPerson.verified ? <GoldTick size={22} /> : null}</h1>
-            {displayName !== shortAddr(peerAddress) && <p className="text-[14px] text-[#5d6574] font-mono tabular-nums mt-1">{shortAddr(peerAddress)}</p>}
+            {/* A group shows how many are in it (design 106), never its id. */}
+            {group ? <p className="ld-meta mt-1" data-testid="group-meta">{groupMetaLine(group.roster, tr)}</p>
+              : displayName !== shortAddr(peerAddress) && <p className="text-[14px] text-[#5b606b] font-mono tabular-nums mt-1">{shortAddr(peerAddress)}</p>}
             {verifiedPerson.verified ? (
               <p className="mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-semibold text-[#6e470c] bg-gradient-to-b from-[#fff8e6] to-[#f6e7bf] ring-1 ring-[#e2c67f]">
                 <GoldTick size={13} />{tr("Identity verified with ZKPassport")}
               </p>
             ) : null}
-            <div className="mt-5 grid grid-cols-3 gap-2 w-full max-w-[300px]">
+            <div className={`mt-5 grid ${quick.length === 4 ? 'grid-cols-4 max-w-[380px]' : 'grid-cols-3 max-w-[300px]'} gap-2 w-full`}>
               {quick.map((q) => (
                 <button key={q.label} type="button" onClick={q.onClick} className="lg-tile h-[68px] rounded-2xl text-[#15171c] flex flex-col items-center justify-center gap-1.5 active:scale-[0.97] transition">
                   {q.icon}
-                  <span className="text-[12.5px] font-semibold leading-none">{tr(q.label)}</span>
+                  <span className="text-[12.5px] font-semibold leading-none">{q.label}</span>
                 </button>
               ))}
             </div>
@@ -553,10 +597,12 @@ export const ContactInfoPanel: React.FC<ContactInfoPanelProps> = ({
               myAddress={myAddress}
               messages={messages}
               onBlock={onBlock}
+              onReport={onReport}
               onClearChat={onClearChat}
               isMuted={isMuted}
               onToggleMute={onToggleMute}
               client={client}
+              group={group}
             />
           </div>
         </div>

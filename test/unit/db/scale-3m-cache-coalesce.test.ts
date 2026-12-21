@@ -65,6 +65,8 @@ describe('Phase C: Hot-path Redis pipelining, L1 single-flight coalescing & read
         count: vi.fn(async () => 0),
         create: vi.fn(async ({ data }: any) => ({ ...data, createdAt: new Date().toISOString() })),
       },
+      // The suspension check fails closed (17 Dec 2026): the table has to exist, empty here.
+      personSuspension: { findMany: vi.fn(async () => []) },
     };
     vi.doMock('@/lib/prisma', () => ({ prisma: mockDb, prismaRead: mockDb }));
 

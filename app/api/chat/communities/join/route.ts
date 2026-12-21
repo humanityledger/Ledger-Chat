@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { refuseIfSuspended, refuseJoin } from '@/lib/moderation/gates';
 import { canFollowSuccessor, legacyPostsClosed } from '@/lib/communities/legacy';
 import { prisma } from '@/lib/prisma';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
@@ -18,6 +19,9 @@ export async function POST(req: NextRequest) {
     if (!caller) {
       return NextResponse.json({ error: 'Unauthorized. Connect your wallet first.' }, { status: 401 });
     }
+    // A suspended person joins no communities (docs/plan/PROMPT_MODERACION_Y_SOPORTE.md).
+    const suspended = await refuseIfSuspended(caller);
+    if (suspended) return suspended;
 
     // Join codes are short: a caller gets 20 attempts a minute, so guessing one is not practical.
     const rl = await checkRateLimit(caller, { max: 20, windowSec: 60, prefix: 'community-join' });
@@ -43,6 +47,9 @@ export async function POST(req: NextRequest) {
       if (!next || next.communityMls !== true) {
         return NextResponse.json({ error: 'The new community no longer exists.', code: 'COMMUNITY_NOT_FOUND' }, { status: 404 });
       }
+      // Frozen or removed by Ledger Chat: not even its old members follow it in (audit C-08).
+      const closedNext = refuseJoin(next);
+      if (closedNext) return closedNext;
       try {
         await (prisma as any).communityMember.create({ data: { communityId: next.id, walletAddress: caller, role: 'MEMBER' } });
       } catch (e: any) {
@@ -133,6 +140,10 @@ export async function POST(req: NextRequest) {
     } else {
       return NextResponse.json({ error: 'joinCode or invite token is required' }, { status: 400 });
     }
+
+    // Frozen or removed by Ledger Chat: nobody joins, by any path.
+    const closed = refuseJoin(community);
+    if (closed) return closed;
 
     // ── GATE 2: Membership ───────────────────────────────────────────────────
     // A private community is joined with its secret joinCode (the invite link an admin shares) or a

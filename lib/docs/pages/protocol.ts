@@ -1,4 +1,8 @@
 import type { DocPage } from "../types";
+import { chatWithoutDocument } from "../../access/chat-without-document";
+
+/** Chat first, document later (docs/design/CHAT_WITHOUT_DOCUMENT.md): the texts follow the build switch. */
+const OPEN = chatWithoutDocument();
 
 export const architecture: DocPage = {
   slug: "architecture",
@@ -234,11 +238,11 @@ export const zeroKnowledge: DocPage = {
       t: "status",
       items: [
         { label: "Private balances, send and receive", state: "partial", text: "Working on the Aztec test network. On Alpha the first private payment from Ledger Chat settled on 14 November 2026 (L2 block 29012). Not independently audited." },
-        { label: "Bridge from Ethereum", state: "development", text: "An Ethereum portal for DAI, USDC, USDT and ETH, with caps, pause, timelock and sunset, and its private Aztec token are written and tested in CI. They are not deployed and stay off until an external review." },
+        { label: "Bridge from Ethereum", state: "development", text: "An Ethereum portal for DAI, USDC, USDT and ETH, with caps, pause, timelock and sunset, and its private Aztec token are written and tested in CI. They are not deployed and stay off until their internal release; on Ethereum mainnet each withdrawal also needs a second, independent check (BN254)." },
         { label: "Private fee payment", state: "development", text: "Paying the network fee through the shared PrivateFPC recommended by the Aztec documentation, so the public fee payer is that contract and not your account. Written and off by default; not tried on Alpha yet. Ledger Chat runs no fee contract of its own." },
         { label: "Agreements (escrow and payment stream)", state: "partial", text: "In conversations on the Aztec test network. Contracts not independently audited. Two hardening changes to the contract source (a nullifier on each deposit and on each stream creation) are not compiled into the deployed contracts yet, so the app uses the previous versions until they are." },
         { label: "Pausing new payments", state: "partial", text: "We can switch the app to exits only: new payments and agreements are refused, while claiming, refunding, cancelling and withdrawing keep working. This stops our interface, not the contracts, which have no pause. A modified client can still call them." },
-        { label: "Aztec Alpha (mainnet)", state: "partial", text: "Production is built for Alpha. The HLC token is deployed there (block 28992) and checked by our preflight; the first private payment settled in block 29012. Since 23 November 2026 the wallet lists only cUSDC there, for the closed beta (first cUSDC transfer in block 46420). Fees in Fee Juice and per token caps are built; agreements are refused; there is no external audit yet." },
+        { label: "Aztec Alpha (mainnet)", state: "partial", text: "Production is built for Alpha. The first private payment settled there in block 29012, with the HLC test token, since retired. Since 23 November 2026 the wallet lists only cUSDC there, for the closed beta (first cUSDC transfer in block 46420). Fees in Fee Juice and per token caps are built; agreements are refused; there is no external audit yet." },
       ],
     },
     { t: "h2", text: "Status of the Aztec network" },
@@ -258,6 +262,11 @@ export const whitepaper: DocPage = {
   keywords: ["whitepaper", "paper", "yellow paper", "technical", "specification", "design", "threat model", "research", "zkpassport", "passkey", "personhood"],
   updated: "2026-12-07",
   blocks: [
+    {
+      t: "hint",
+      tone: "info",
+      text: "Revised 17 December 2026: the Ledger Studio section was removed, so each section after it moved up by one.",
+    },
     {
       t: "hint",
       tone: "info",
@@ -309,7 +318,7 @@ export const whitepaper: DocPage = {
     { t: "h3", text: "2.2 One person, one account", id: "personhood" },
     {
       t: "p",
-      text: "Every account passes ZKPassport before it can use the application. The ZKPassport app reads the NFC chip of a passport, identity card or residence permit, checks the issuing state's signature over the chip data, compares a live image of the holder's face with the photograph in the chip, and makes a zero knowledge proof on the phone. Our server creates the request with a single use nonce valid for ten minutes and ties it to the browser with an HttpOnly cookie. The proof is bound to that nonce, to the domain `ledgerchat.org` and to a fixed scope, from which ZKPassport derives an identifier of the document that is unique to this service.",
+      text: (OPEN ? "An account chats with a passkey alone; it passes ZKPassport for the verified seal and before it joins a payments beta or sends cUSDC." : "Every account passes ZKPassport before it can use the application.") + " The ZKPassport app reads the NFC chip of a passport, identity card or residence permit, checks the issuing state's signature over the chip data, compares a live image of the holder's face with the photograph in the chip, and makes a zero knowledge proof on the phone. Our server creates the request with a single use nonce valid for ten minutes and ties it to the browser with an HttpOnly cookie. The proof is bound to that nonce, to the domain `ledgerchat.org` and to a fixed scope, from which ZKPassport derives an identifier of the document that is unique to this service.",
     },
     {
       t: "p",
@@ -407,17 +416,12 @@ export const whitepaper: DocPage = {
       t: "p",
       text: "Because most people hold no AZTEC, a contact can pay the fees for them. The new user shares a link that carries their Aztec address and the hash of a claim secret reserved for this purpose; the contact deposits AZTEC for that address from their own Ethereum wallet. Only the recipient can claim it, and the deposit is public on Ethereum: the contact's address, the recipient's Aztec address and the amount.",
     },
-    { t: "h2", text: "8. Ledger Studio", id: "studio" },
-    {
-      t: "p",
-      text: "Ledger Studio, the AI workspace, was closed on 20 November 2026. Its page and its server routes answer that it is closed and start no session, prompt or model call; it is outside the scope of Ledger Chat.",
-    },
-    { t: "h2", text: "9. Device protection", id: "pin" },
+    { t: "h2", text: "8. Device protection", id: "pin" },
     {
       t: "p",
       text: "Since 11 November 2026 the PIN screen is off (build flag `NEXT_PUBLIC_ENCLAVE_PIN_LOCK`); a passkey, or the wallet for older accounts, together with ZKPassport is what admits a person. When it is on, access to Ledger Chat on a device is gated by a six digit PIN. The server stores Argon2id of the PIN with a per account salt and a server held pepper, limits concurrent hashing work, and allows eight attempts per five minute window. The PIN gates the interface; it is not used to derive message keys.",
     },
-    { t: "h2", text: "10. Threat model", id: "threat-model" },
+    { t: "h2", text: "9. Threat model", id: "threat-model" },
     {
       t: "table",
       head: ["Adversary", "Can", "Cannot"],
@@ -433,18 +437,18 @@ export const whitepaper: DocPage = {
         ["Malware on the user's device", "Everything the user can see.", "Nothing prevents this. No software only design can."],
       ],
     },
-    { t: "h2", text: "11. Scaling", id: "scaling" },
+    { t: "h2", text: "10. Scaling", id: "scaling" },
     {
       t: "p",
       text: "Web servers are stateless. PostgreSQL is reached through a connection pooler, with a direct connection reserved for migrations. Online status, device linking codes and requests to add a device are written to Redis with an expiry rather than to the database or to a server's memory. Rate limits counted in each server's memory where no shared check is configured, and polling in parts of the interface, are the current limits on horizontal scaling. ZKPassport proofs are checked a few at a time on each server; further proofs wait in order for up to forty seconds.",
     },
-    { t: "h2", text: "12. Open problems", id: "open-problems" },
+    { t: "h2", text: "11. Open problems", id: "open-problems" },
     {
       t: "ul",
       items: [
         "Removing the readable fallback path, by sealing fallback messages on the client or by ensuring both parties have XMTP installations.",
         "Moving communities created before 24 November 2026 to MLS groups.",
-        "An external audit, for which no auditor is engaged yet, and a penetration test of the application.",
+        "A penetration test of the application. No external audit is sought: each part opens after its internal release, recorded in the repository.",
         "A recovery path for a person who loses every device and every passkey, which today leaves the account unreachable and the person unable to open another.",
         "A manual path for two different people with the same name and date of birth, and a defence against a second account opened with a differently spelled document.",
         "Testing passkeys on every major authenticator, and moving an older wallet account to a passkey.",

@@ -1174,7 +1174,11 @@ export default function ConnectPage() {
   else if (effectiveIsConnected) stage = "signing";
   else if (legacyWalletMode && pendingWallet && isPending) stage = "connecting";
   else if (view === "qr") stage = "qr";
-  if ((stage === "choose" || (stage === "signing" && authStatus !== "verifying")) && humanGateEnabled() && !gatePassed) stage = "human_check";
+  // Test builds only (NEXT_PUBLIC_E2E_HARNESS, never set in production; the Dockerfile has no such ARG): /connect?e2e=connect
+  // shows the sign-in card without the human check, so scripts/ui/screenshots.mjs can shoot it. The server still asks
+  // for the check at sign-in; this only changes which card a test build draws.
+  const e2eConnect = process.env.NEXT_PUBLIC_E2E_HARNESS === "1" && mounted && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("e2e") === "connect";
+  if ((stage === "choose" || (stage === "signing" && authStatus !== "verifying")) && humanGateEnabled() && !gatePassed && !e2eConnect) stage = "human_check";
 
   return (
     <>
@@ -1258,6 +1262,8 @@ export default function ConnectPage() {
           busy={passkeyBusy}
           onRoot={(root, afterSession) => finishSignIn(root, afterSession)}
           onCancel={() => setLinkInvite(null)}
+          // Design 029: a spent code opens the scanner again for a new one.
+          onScanAgain={() => { setLinkInvite(null); setLinkScanner(true); }}
         />
       ) : null}
 

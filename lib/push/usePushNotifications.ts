@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
+import { serviceWorkerUrl } from '@/lib/pwa/sw-url';
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = '='.repeat((4 - base64String.length % 4) % 4);
@@ -50,7 +51,7 @@ export function usePushNotifications(walletAddress?: string) {
       setState(s => ({ ...s, permission }));
       if (permission !== 'granted') { setState(s => ({ ...s, isLoading: false })); return false; }
 
-      const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+      const reg = await navigator.serviceWorker.register(serviceWorkerUrl(), { scope: '/' });
       await navigator.serviceWorker.ready;
 
       const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
@@ -90,8 +91,10 @@ export function usePushNotifications(walletAddress?: string) {
     } catch {}
   }, []);
 
-  // Send push when tab is hidden and a new message arrives
-  const notifyIfHidden = useCallback((senderAddress: string, content: string) => {
+  // Send push when tab is hidden and a new message arrives. `content` is null unless the person
+  // turned notification previews on (lib/privacy/defaults.ts pushRelayText): then the server sends
+  // its own "You have a new message" and never sees the text.
+  const notifyIfHidden = useCallback((senderAddress: string, content: string | null) => {
     if (!document.hidden || !walletAddress || senderAddress.toLowerCase() === walletAddress.toLowerCase()) return;
     fetch('/api/push/send', {
       method: 'POST',
@@ -99,7 +102,7 @@ export function usePushNotifications(walletAddress?: string) {
       body: JSON.stringify({
         toAddress: walletAddress,
         title: 'Ledger Chat',
-        body: content.replace(/__[A-Z_]+__[^:]*::?/, '').slice(0, 100),
+        ...(content ? { body: content.replace(/__[A-Z_]+__[^:]*::?/, '').slice(0, 100) } : {}),
         url: '/chat'
       })
     }).catch(() => {});

@@ -14,6 +14,7 @@ import { translateDeep } from '@/lib/i18n/deep';
 const CLAIM_WORDS = new Set(['Live', 'Closed alpha', 'Not enabled yet', 'In design']);
 import { versions } from '@/lib/landing/facts';
 import { labelOf } from '@/lib/landing/claims';
+import { BRAND_FILES } from '@/lib/landing/content';
 import { Arrow, SiteFooter, SiteHeader } from './Chrome';
 import { StatusLabel } from './StatusLabel';
 import { HeroConversation } from './HeroConversation';
@@ -115,22 +116,38 @@ export async function SiteLanding({ part = 'brief' }: { part?: 'brief' | 'deep' 
                 <HeroConversation thread={K.HERO_THREAD} />
               </div>
             </div>
-            <p className={s.builtOn}>
-              <span>{__t("Built on open networks")}</span>
-              <b>{__t("XMTP")}</b>
-              <a href="https://aztec.network" target="_blank" rel="noopener noreferrer">{__t("Aztec Network")}</a>
-              <b>Noir</b>
-              <b>{__t("Ethereum")}</b>
-            </p>
-            {/* Third-party names as text and ZKPassport's mark at the size of the text (public/brand/README.md). */}
-            <p className={s.builtOn}>
-              <span>{__t("Works with")}</span>
-              <a href="https://zkpassport.id" target="_blank" rel="noopener noreferrer">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/brand/zkpassport-logo.png" alt="" width={18} height={18} />ZKPassport <small>{__t("sign-up")}</small>
-              </a>
-              <a href="https://nemi.fi/" target="_blank" rel="noopener noreferrer">Nemi <small>{__t("private swaps, from the wallet")}</small></a>
-            </p>
+            {/*
+              The networks under the product, as one aligned rail (18 Dec 2026): a label column and a
+              row of names on a shared baseline, two columns on phones so no name is left alone on a line.
+              Third-party names stay text; only the marks cleared in public/brand/README.md are shown, at
+              the size of the text (ZKPassport, and Ethereum's diamond from BRAND_FILES). Aztec stays text
+              while BRAND_FILES.aztec is null (decision D-1).
+            */}
+            <dl className={s.rail}>
+              <div className={s.railRow}>
+                <dt className={s.railLabel}>{__t("Built on open networks")}</dt>
+                <dd className={s.railItems}>
+                  <span className={s.railItem}>{__t("XMTP")}</span>
+                  <a className={s.railItem} href="https://aztec.network" target="_blank" rel="noopener noreferrer">{__t("Aztec Network")}</a>
+                  <span className={s.railItem}>Noir</span>
+                  <span className={s.railItem}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {BRAND_FILES.ethereum ? <img src={BRAND_FILES.ethereum} alt="" width={16} height={16} /> : null}
+                    {__t("Ethereum")}
+                  </span>
+                </dd>
+              </div>
+              <div className={s.railRow}>
+                <dt className={s.railLabel}>{__t("Works with")}</dt>
+                <dd className={s.railItems}>
+                  <a className={s.railItem} href="https://zkpassport.id" target="_blank" rel="noopener noreferrer">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/brand/zkpassport-logo.png" alt="" width={18} height={18} />ZKPassport <small>{__t("sign-up")}</small>
+                  </a>
+                  <a className={s.railItem} href="https://nemi.fi/" target="_blank" rel="noopener noreferrer">Nemi <small>{__t("private swaps, from the wallet")}</small></a>
+                </dd>
+              </div>
+            </dl>
           </div>
         </section>
 

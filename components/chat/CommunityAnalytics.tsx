@@ -70,7 +70,7 @@ type Tab = 'overview' | 'members' | 'channels' | 'treasury';
 
 const INK = '#15171c';
 const INK_2 = '#475061';
-const INK_3 = '#5d6574';
+const INK_3 = '#727a88';
 const GRID = '#e4e7ec';
 const ACCENT = '#2754d6';
 const MUTED = '#d0d5dd';
@@ -430,9 +430,10 @@ export default function CommunityAnalytics({ communityId, community: initialComm
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {summary.map((s) => (
-          <div key={s.label} className="rounded-2xl lg-card px-5 py-4">
-            <div className="text-[28px] font-bold tabular-nums tracking-tight leading-none" style={{ color: INK }}>{s.value}</div>
-            <div className="text-[14px] mt-1.5" style={{ color: INK_2 }}>{s.label}</div>
+          // Design 129 (14 Dec 2026): each figure in an ld card, the number first, its label under it.
+          <div key={s.label} className="ld-card ld-card--pad" data-testid="analytics-kpi">
+            <div className="tabular-nums leading-none" style={{ color: INK, fontSize: 28, fontWeight: 600 }}>{s.value}</div>
+            <div className="ld-meta" style={{ marginTop: 6 }}>{s.label}</div>
           </div>
         ))}
       </div>
@@ -504,7 +505,7 @@ export default function CommunityAnalytics({ communityId, community: initialComm
           <div className="flex flex-wrap items-center gap-2">
             <label className="relative flex-1 min-w-[220px]">
               <span className="sr-only">{t('Search members')}</span>
-              <Search size={17} aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5d6574]" />
+              <Search size={17} aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5b606b]" />
               <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('Search by wallet or role')}
                 className="w-full min-h-[44px] rounded-xl border border-[#d0d5dd] pl-10 pr-3 text-[15px] outline-none focus:border-[#15171c]" style={{ color: INK }} />
             </label>

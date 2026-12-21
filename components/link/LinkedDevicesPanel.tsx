@@ -15,7 +15,7 @@
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Laptop, Loader2, QrCode, RefreshCw, ShieldCheck, Smartphone, X } from 'lucide-react';
+import { Info, Laptop, QrCode, RefreshCw, ShieldCheck, Smartphone, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { clearSelfLink, removePeer } from '@/lib/link/channel';
 import { useT } from '@/lib/i18n/client';
@@ -24,6 +24,9 @@ import { PhoneLinkQr } from '@/components/link/PhoneLinkQr';
 import { isPasskeySession } from '@/lib/g8/passkeyAccount';
 import { BackupPasskeyCard } from '@/components/link/BackupPasskeyCard';
 import { backupDomain, isBackupHost } from '@/lib/auth/site-domains';
+import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
+import { LdStatus } from '@/components/ledger-ds';
+import { NewDeviceCarry } from '@/components/link/NewDeviceCarry';
 
 interface Device { id: string; label: string; createdAt: number; lastSeenAt: number; expiresAt: number; current: boolean }
 
@@ -38,6 +41,10 @@ function useWhen() {
   };
 }
 
+/** Design 038 (14 Dec 2026): linked computers per account. Must equal MAX_DEVICES in lib/auth/linkedDevices.ts
+ *  (server only), where linking one more signs out the one linked longest ago. */
+export const LINKED_COMPUTERS_MAX = 5;
+
 export function LinkedDevicesPanel({ address, onClose }: { address?: string | null; onClose: () => void }) {
   const t = useT();
   const when = useWhen();
@@ -45,6 +52,8 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
   const [error, setError] = useState<string | null>(null);
   const [scan, setScan] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  // Unlinking signs that device out at once, so it asks first (design 033).
+  const [askUnlink, setAskUnlink] = useState<Device | null>(null);
   const [isPhone, setIsPhone] = useState(true);
 
   useEffect(() => {
@@ -93,10 +102,21 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
 
   return (
     <div className="px-6 pb-6">
-      <div className="mb-4 flex items-center justify-between">
+      <ConfirmDialog
+        open={!!askUnlink}
+        title={askUnlink?.current ? t('Unlink this computer?') : t('Unlink {label}?', { label: askUnlink?.label ?? '' })}
+        text={askUnlink?.current
+          ? t('This computer is signed out at once and its chats close here. You can link it again by scanning the code with your phone.')
+          : t('That device is signed out at once. To use it again, scan the code from it with your phone.')}
+        confirmLabel={t('Unlink')}
+        onCancel={() => setAskUnlink(null)}
+        onConfirm={() => { const d = askUnlink; setAskUnlink(null); if (d) void unlink(d); }}
+      />
+      {/* The title and Close stay in view while the list scrolls (visibility, 16 Dec 2026). */}
+      <div className="sticky top-0 z-10 -mx-6 mb-4 flex items-center justify-between bg-white/95 px-6 py-2 backdrop-blur">
         <h3 className="text-[20px] font-semibold tracking-[-0.01em] text-[#0b0d12]">{t('Linked devices')}</h3>
-        <button type="button" onClick={onClose} aria-label={t('Close')} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f2f4f7]">
-          <X size={16} className="text-[#5d6574]" />
+        <button type="button" onClick={onClose} aria-label={t('Close')} className="flex shrink-0 items-center justify-center rounded-full bg-[#f2f4f7]" style={{ width: 44, height: 44 }}>
+          <X size={16} className="text-[#5b606b]" />
         </button>
       </div>
 
@@ -121,7 +141,7 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
           ) : (
             <p className="mt-4 rounded-2xl bg-white px-4 py-3 text-[13.5px] leading-[1.5] text-[#4a505c] ring-1 ring-[#eceef2]">{t('Link computers from your phone: open Settings → Linked devices in Ledger Chat on your phone.')}</p>
           )}
-          <p className="mt-3 flex items-start gap-2 text-[12.5px] leading-[1.5] text-[#5d6574]">
+          <p className="mt-3 flex items-start gap-2 text-[12.5px] leading-[1.5] text-[#5b606b]">
             <ShieldCheck size={15} className="mt-[1px] shrink-0" aria-hidden="true" />
             <span>{t('The computer opens this same account, verified with ZKPassport. Your keys stay on this phone, which approves with Face ID.')}</span>
           </p>
@@ -138,46 +158,47 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
         </section>
       )}
 
+      {/* Design 024 (14 Dec 2026): one card of rows, each with a status in words, and what unlinking does. */}
       <div className="mb-2 mt-6 flex items-center justify-between">
-        <p className="text-[13px] font-semibold uppercase tracking-[0.06em] text-[#8a909c]">{primary ? t('Linked computers') : t('Devices')}</p>
-        <button type="button" onClick={() => void load()} aria-label={t('Refresh')} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-[#f2f4f7]">
-          <RefreshCw size={14} className="text-[#5d6574]" />
+        <p className="ld-label" data-testid="linked-count">{primary ? t('Linked computers') : t('Devices')}{data ? (primary ? ` · ${t('{count} of {max}', { count: data.devices.length, max: LINKED_COMPUTERS_MAX })}` : ` · ${data.devices.length}`) : ''}</p>
+        <button type="button" onClick={() => void load()} aria-label={t('Refresh')} className="ld-icon-btn" style={{ width: 44, height: 44 }}>
+          <RefreshCw size={14} className="text-[#5b606b]" />
         </button>
       </div>
 
-      {error && <p className="mb-3 rounded-2xl bg-[#fff4f2] px-4 py-3 text-[13px] text-[#8a2a17]">{error}</p>}
-      {!data && !error && <div className="flex justify-center py-6"><Loader2 className="animate-spin text-[#5d6574]" size={20} /></div>}
+      {error && <p className="mb-3 rounded-2xl bg-[#fff4f2] px-4 py-3 text-[13px] text-[#8a2a17]" role="alert">{error}</p>}
+      {/* Loading is a word, not a spinning wheel (NORMA §7). */}
+      {!data && !error && <p className="ld-meta py-6 text-center" role="status">{t('Loading…')}</p>}
 
       {data && (
-        <ul className="mb-4 space-y-2">
+        <ul className="ld-card mb-4 list-none p-0" data-testid="linked-devices">
           {primary && (
-            <li className="flex items-center gap-3 rounded-2xl bg-[#f7f8fa] p-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white ring-1 ring-[#eceef2]">{isPhone ? <Smartphone size={18} className="text-[#0b0d12]" /> : <Laptop size={18} className="text-[#0b0d12]" />}</span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[14px] font-medium text-[#0b0d12]">{isPhone ? t('This phone') : t('This computer')}</p>
-                <p className="truncate text-[12px] text-[#5d6574]">{t('Holds your account{value}', { value: short ? ` · ${short}` : '' })}</p>
-              </div>
-              <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0b0d12] ring-1 ring-[#e4e7ec]">{t('Main')}</span>
+            <li className="ld-row">
+              <span className="ld-row__icon" aria-hidden="true">{isPhone ? <Smartphone size={18} /> : <Laptop size={18} />}</span>
+              <span className="ld-row__text">
+                <span className="ld-body block" style={{ fontWeight: 500 }}>{isPhone ? t('This phone') : t('This computer')}</span>
+                <span className="ld-small block truncate">{t('Holds your account{value}', { value: short ? ` · ${short}` : '' })}</span>
+              </span>
+              <LdStatus kind="ok">{t('Main')}</LdStatus>
             </li>
           )}
           {data.devices.length === 0 && primary && (
-            <li className="rounded-2xl border border-dashed border-[#e4e7ec] px-4 py-5 text-center text-[13px] text-[#5d6574]">{t('No computers linked yet.')}</li>
+            <li className="ld-row"><span className="ld-row__text"><span className="ld-meta">{t('No computers linked yet.')}</span></span></li>
           )}
           {data.devices.map((d) => {
             const live = Date.now() - d.lastSeenAt < 5 * 60_000;
             return (
-              <li key={d.id} className="flex items-center gap-3 rounded-2xl border border-[#eceef2] p-3">
-                <span className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-[#f7f8fa]">
-                  <Laptop size={18} className="text-[#0b0d12]" />
-                  {live ? <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#12b76a] ring-2 ring-white" aria-hidden="true" /> : null}
+              <li key={d.id} className="ld-row">
+                <span className="ld-row__icon" aria-hidden="true"><Laptop size={18} /></span>
+                <span className="ld-row__text">
+                  <span className="ld-body block truncate" style={{ fontWeight: 500 }}>{d.label}{d.current ? t(' · this computer') : ''}</span>
+                  <span className="ld-small block">{t('Linked {when} · active {when2}', { when: when(d.createdAt), when2: when(d.lastSeenAt) })}</span>
+                  {/* A status is an icon and a word (NORMA §4): no green dot. */}
+                  {live ? <span className="block mt-0.5"><LdStatus kind="ok">{t('Active now')}</LdStatus></span> : null}
                 </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14px] font-medium text-[#0b0d12]">{d.label}{d.current ? t(' · this computer') : ''}</p>
-                  <p className="text-[12px] text-[#5d6574]">{t('Linked {when} · active {when2}', { when: when(d.createdAt), when2: when(d.lastSeenAt) })}</p>
-                </div>
                 {(primary || d.current) && (
-                  <button type="button" onClick={() => void unlink(d)} disabled={busyId === d.id} className="h-9 rounded-xl px-3 text-[13px] font-medium text-[#d93036] hover:bg-[#fdf2f2] disabled:opacity-50">
-                    {busyId === d.id ? <Loader2 size={14} className="animate-spin" /> : d.current ? t('Unlink this computer') : t('Unlink')}
+                  <button type="button" onClick={() => setAskUnlink(d)} disabled={busyId === d.id} className="ld-btn ld-btn--secondary ld-btn--danger ld-btn--compact" style={{ width: 'auto', minHeight: 44 }}>
+                    {busyId === d.id ? t('Unlinking…') : d.current ? t('Unlink this computer') : t('Unlink')}
                   </button>
                 )}
               </li>
@@ -186,9 +207,20 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
         </ul>
       )}
 
-      <p className="text-[12px] leading-relaxed text-[#5d6574]">
-        {t('Linking uses a one-time code encrypted end to end between the two devices. Unlinking signs the computer out immediately. A linked computer stays signed in for 7 days; scan again to renew it.')}
-      </p>
+      {primary && data && data.devices.length >= LINKED_COMPUTERS_MAX && (
+        <div className="ld-note mb-3" role="status" data-testid="linked-limit">
+          <span style={{ flex: 'none', marginTop: 2 }}><Info size={16} aria-hidden="true" /></span>
+          <span>{t('You have reached {max} linked computers. Linking another signs out the one linked longest ago; to choose which, unlink one first.', { max: LINKED_COMPUTERS_MAX })}</span>
+        </div>
+      )}
+
+      {/* Design 039: what a new device of this account gets. */}
+      <NewDeviceCarry />
+
+      <div className="ld-note">
+        <span style={{ flex: 'none', marginTop: 2 }}><ShieldCheck size={16} aria-hidden="true" /></span>
+        <span>{t('Linking uses a one-time code encrypted end to end between the two devices. Unlinking signs the computer out immediately. A linked computer stays signed in for 7 days; scan again to renew it.')} {t('What it already downloaded stays on it: delete it there if you can.')}</span>
+      </div>
 
       {primary && (
         <LinkComputerScanner

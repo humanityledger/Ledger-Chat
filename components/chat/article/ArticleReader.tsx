@@ -1,5 +1,8 @@
 'use client';
-/** An article, full screen (lib/chat/article.ts). Opened from its card in the chat. */
+/**
+ * An article, full screen (lib/chat/article.ts). Opened from its card in the chat.
+ * Design 095: the title is the only h1, with the reading time under it; text at 17 px within 720 px.
+ */
 import React, { useEffect, useState } from 'react';
 import { Check, Copy, ListTree, X } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
@@ -25,20 +28,20 @@ export default function ArticleReader({ article, author, onClose }: { article: A
           aria-modal="true"
           aria-label={article.title || t('Article')}
           onClick={(e) => e.stopPropagation()}
-          className="relative w-full sm:max-w-[760px] h-full sm:h-[min(92dvh,980px)] bg-white sm:rounded-[32px] shadow-[0_40px_90px_-30px_rgba(16,24,40,.45)] flex flex-col overflow-hidden"
+          className="relative w-full sm:max-w-[860px] h-full sm:h-[min(92dvh,980px)] bg-white sm:rounded-[32px] shadow-[0_40px_90px_-30px_rgba(16,24,40,.45)] flex flex-col overflow-hidden"
         >
-          <header className="flex items-center gap-2 px-3 sm:px-5 pt-[max(10px,env(safe-area-inset-top))] pb-2 border-b border-black/[0.05] shrink-0">
-            <button type="button" onClick={onClose} aria-label={t('Close')} className="w-11 h-11 rounded-full flex items-center justify-center hover:bg-[#f2f4f7]"><X size={21} /></button>
-            <span className="flex-1 min-w-0 text-[13px] text-[#667085] truncate">{t('{n} min read · {w} words', { n: readingMinutes(article), w: wordCount(article) })}</span>
+          <header className="flex items-center gap-2 px-3 sm:px-5 pt-[max(10px,env(safe-area-inset-top))] pb-2 border-b shrink-0" style={{ background: 'var(--ld-surface)', borderColor: 'var(--ld-line)' }}>
+            <button type="button" onClick={onClose} aria-label={t('Close')} className="ld-icon-btn"><X size={21} aria-hidden="true" /></button>
+            <span className="flex-1" />
             {hs.length > 1 ? (
-              <button type="button" onClick={() => setToc((v) => !v)} aria-expanded={toc} className={`h-10 px-3.5 rounded-full text-[13.5px] font-medium inline-flex items-center gap-1.5 ${toc ? 'bg-[#15171c] text-white' : 'bg-[#f2f4f7] text-[#15171c]'}`}>
+              <button type="button" onClick={() => setToc((v) => !v)} aria-expanded={toc} className="ld-btn ld-btn--secondary" style={toc ? { background: 'var(--ld-subtle)' } : undefined}>
                 <ListTree size={16} aria-hidden="true" />{t('Contents')}
               </button>
             ) : null}
             <button
               type="button"
               onClick={() => { void navigator.clipboard?.writeText(articleText(article)).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }, () => {}); }}
-              className="h-10 px-3.5 rounded-full bg-[#f2f4f7] text-[13.5px] font-medium text-[#15171c] inline-flex items-center gap-1.5"
+              className="ld-btn ld-btn--secondary"
             >
               {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied ? t('Copied') : t('Copy text')}
             </button>
@@ -51,10 +54,16 @@ export default function ArticleReader({ article, author, onClose }: { article: A
             </nav>
           ) : null}
           <div className="flex-1 overflow-y-auto overscroll-contain px-5 sm:px-12 py-8 pb-[max(40px,env(safe-area-inset-bottom))]">
-            {article.title ? <h1 className="text-[32px] sm:text-[38px] font-bold tracking-[-0.035em] leading-[1.12] text-[#101828]"><Inline text={article.title} /></h1> : null}
-            {article.subtitle ? <p className="mt-3 text-[18px] leading-[1.55] text-[#667085]"><Inline text={article.subtitle} /></p> : null}
-            {author ? <div className="mt-5 flex items-center gap-2 text-[14px] text-[#344054]">{author}</div> : null}
-            <div className="mt-8"><ArticleBody article={article} /></div>
+            <div className="mx-auto max-w-[720px]">
+              {article.title ? <h1 className="ld-display"><Inline text={article.title} /></h1> : null}
+              {article.subtitle ? <p className="mt-2 text-[17px] leading-[26px]" style={{ color: 'var(--ld-text-2)' }}><Inline text={article.subtitle} /></p> : null}
+              {/* Who wrote it (when the caller knows) and the reading time, as one meta line under the title. */}
+              <p className="ld-meta mt-2 flex flex-wrap items-center gap-x-2" data-testid="article-meta">
+                {author ? <span className="inline-flex items-center gap-2">{author}<span aria-hidden="true">·</span></span> : null}
+                <span>{t('{n} min read · {w} words', { n: readingMinutes(article), w: wordCount(article) })}</span>
+              </p>
+              <div className="mt-8"><ArticleBody article={article} reading /></div>
+            </div>
           </div>
         </article>
       </div>

@@ -1,4 +1,8 @@
 import type { DocPage, GalleryItem } from "../types";
+import { chatWithoutDocument } from "../../access/chat-without-document";
+
+/** Chat first, document later (docs/design/CHAT_WITHOUT_DOCUMENT.md): the texts follow the build switch. */
+const OPEN = chatWithoutDocument();
 
 /**
  * The plain language guide to Ledger Chat, for anyone, with diagrams of each part and the
@@ -40,7 +44,7 @@ export const guide: DocPage = {
   blocks: [
     {
       t: "p",
-      text: "Ledger Chat is a messenger for verified people. Each account belongs to one real person, proved once with ZKPassport, and is opened with a passkey on your own device. There is no phone number, no email and no password. Messages, calls, articles and payments happen in the same conversation, and what you write is encrypted on your device before it leaves.",
+      text: (OPEN ? "Ledger Chat is a messenger. Each account is opened with a passkey on your own device; proving once with ZKPassport that you are one real person adds the verified seal and lets you send money." : "Ledger Chat is a messenger for verified people. Each account belongs to one real person, proved once with ZKPassport, and is opened with a passkey on your own device.") + " There is no phone number, no email and no password. Messages, calls, articles and payments happen in the same conversation, and what you write is encrypted on your device before it leaves.",
     },
     {
       t: "diagram",

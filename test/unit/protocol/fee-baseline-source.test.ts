@@ -26,7 +26,7 @@ describe('fee baseline source', () => {
       expect(BigInt(/global MAX_AMOUNT: u128 = (\d+);/.exec(source)![1])).toBe(ALPHA_MAX_AMOUNT);
       expect(source).toContain('global MAX_FEE_SHARE_BPS: u128 = 1000;');
       expect(source).toContain('global TX_CAP: u128 = 5000000;');
-      // Designated by Stefan Antonio Cirisanu on 17 November 2026. Not the 4-of-7 multisig.
+      // Designated by the operator on 17 November 2026. Not the 4-of-7 multisig.
       expect(source).toContain('global TREASURY: AztecAddress = AztecAddress { inner: 0x177395a38df8c95a572d3e7591240312b2fddbaf14d294d9e1443f3b0d55faed };');
       expect(source).not.toContain('AztecAddress { inner: 0 }');
       expect(source).not.toContain('DAILY_CAP');

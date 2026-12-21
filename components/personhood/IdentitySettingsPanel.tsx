@@ -47,7 +47,7 @@ export function IdentitySettingsPanel({ wallet }: { wallet: string }) {
       )}
 
       <div className="lg-group rounded-[20px] p-5 space-y-2.5 text-[14px] leading-relaxed text-[#3a3f4b]">
-        <p className="text-[13px] font-medium text-[#5d6574]">{t('What this means')}</p>
+        <p className="text-[13px] font-medium text-[#5b606b]">{t('What this means')}</p>
         <p>{t('ZKPassport checked the chip of your passport or ID card and matched your face with its photo, on your phone.')}</p>
         <p>{t('Ledger Chat keeps two encrypted fingerprints to refuse a second account, and the name everyone sees with your gold tick: your given name and the initial of your surname. Never your document, your date of birth or your nationality. The details on this card are stored encrypted on this device only.')}</p>
         <p>{t('Your private wallet and its balances are not touched: the verification is only linked to your account address.')}</p>

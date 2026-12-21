@@ -2,12 +2,13 @@
 
 /**
  * Private Notes — the pinned chat with yourself (lib/chat/private-notes.ts).
- * Notes, checklist items, photos, voice and files, encrypted on this device only. No network.
+ * Notes, checklist items, photos, voice and files, encrypted on this device and synced only to your own
+ * devices over the end to end encrypted device-sync channel (lib/sync/runtime.ts). No server can read them.
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, Check, Copy, Download, ListChecks, MoreHorizontal, Paperclip, Pin, Search, Square, Star, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Check, Copy, Download, ListChecks, Lock, MoreHorizontal, Paperclip, Pin, Search, Square, Star, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useT } from '@/lib/i18n/client';
 import {
@@ -19,8 +20,9 @@ import { syncDeviceSync, syncPrivateNoteDelete, syncPrivateNoteOp, syncPrivateNo
 import { PrivateNotesAvatar, VerifiedBlueCheckBadge } from './PrivateNotesIcons';
 import { CameraIcon, MicIcon, PlusIcon, SendArrowIcon, StickerIcon } from './ComposerIcons';
 import { BodyPortal } from './ui/BodyPortal';
+import { ConfirmDialog } from './ui/ConfirmDialog';
+import { noteWhen } from '@/lib/chat/note-when';
 
-const fmtTime = (t: number) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 const fmtSize = (n?: number) => (!n ? '' : n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1048576).toFixed(1)} MB`);
 
 /** Object URLs for attachment notes, revoked when the note leaves or the view closes. */
@@ -110,10 +112,10 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
   }, []);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !menu && !drawer) onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !menu && !drawer && !confirmClear) onClose(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, menu, drawer]);
+  }, [onClose, menu, drawer, confirmClear]);
 
   const scrollEnd = useCallback(() => {
     requestAnimationFrame(() => { const el = listRef.current; if (el) el.scrollTop = el.scrollHeight; });
@@ -230,10 +232,10 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
           </button>
           <PrivateNotesAvatar size={40} />
           <div className="flex-1 min-w-0">
-            <p className="flex items-center gap-1.5 text-[16px] font-semibold text-[#15171c] leading-tight">
+            <h1 className="flex items-center gap-1.5 text-[16px] font-semibold text-[#15171c] leading-tight">
               <span className="truncate">{tr(PRIVATE_NOTES_NAME)}</span>
               <VerifiedBlueCheckBadge size={16} title={tr('Verified')} />
-            </p>
+            </h1>
             <p className="text-[12.5px] text-[#5b606b] truncate">{tr('Encrypted on this device · Only you can see it')}</p>
           </div>
           <button type="button" onClick={() => { setSearching((s) => !s); setQuery(''); }} aria-label={tr('Search notes')} aria-pressed={searching}
@@ -277,9 +279,17 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
 
       {/* Notes */}
       <div ref={listRef} data-hl-scroll className={`flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 sm:px-6 py-4 ${veiled ? 'blur-xl select-none pointer-events-none' : ''}`}>
-        <div className="lg-card mx-auto mb-4 max-w-[420px] rounded-[20px] px-4 py-3 text-center">
-          <p className="text-[13px] leading-relaxed text-[#4a505c]">{tr('Notes here stay encrypted on this device and are never sent anywhere. Other devices and other accounts do not see them.')}</p>
+        {/* Design 075: notes are encrypted here and synced only to your own devices over the end-to-end
+            encrypted device-sync channel; large files go as ciphertext whose key travels in that channel. */}
+        <div className="ld-note mx-auto mb-4 max-w-[760px]" data-notes-privacy="">
+          <Lock size={16} strokeWidth={2} aria-hidden="true" className="mt-[2px] shrink-0" />
+          <span>{tr('Encrypted on this device and sent only to your other devices. No one else can read it, not even us.')}</span>
         </div>
+        {!loaded && (
+          <div className="flex flex-col gap-2 max-w-[760px] mx-auto" role="status" aria-label={tr('Loading notes')}>
+            {[0, 1].map((i) => <div key={i} aria-hidden="true" className="ld-card h-[76px]" />)}
+          </div>
+        )}
         {loaded && notes.length === 0 && (
           <div className="flex flex-col items-center text-center pt-10 pb-6">
             <PrivateNotesAvatar size={84} />
@@ -290,19 +300,17 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
         {query && shown.length === 0 && <p className="text-center text-[14px] text-[#5b606b] py-8">{tr('No notes match your search.')}</p>}
         <ul className="flex flex-col gap-2 max-w-[760px] mx-auto">
           {shown.map((n) => (
-            <li key={n.id} className="flex justify-end">
-              <div className="group relative max-w-[86%] sm:max-w-[72%]">
-                <div className="lg-bubble-out rounded-[20px] rounded-br-[6px] px-3.5 py-2.5">
-                  {(n.pinned || n.starred) && (
-                    <p className="mb-1 flex items-center gap-1.5 text-[11.5px] font-semibold text-[#5b606b]">
-                      {n.pinned && <><Pin size={12} /> {tr('Pinned')}</>}
-                      {n.starred && <><Star size={12} className="fill-current" /> {tr('Starred')}</>}
-                    </p>
-                  )}
+            <li key={n.id} data-note="">
+              <div className="ld-card ld-card--pad">
+                  <p className="ld-meta mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums">
+                    <span>{noteWhen(n.createdAt, Date.now(), { today: tr('Today'), yesterday: tr('Yesterday') })}</span>
+                    {n.pinned && <span className="flex items-center gap-1 font-semibold"><Pin size={12} aria-hidden="true" /> {tr('Pinned')}</span>}
+                    {n.starred && <span className="flex items-center gap-1 font-semibold"><Star size={12} className="fill-current" aria-hidden="true" /> {tr('Starred')}</span>}
+                  </p>
                   {n.kind === 'check' ? (
-                    <button type="button" onClick={() => void patch(n, { done: !n.done })} className="flex items-start gap-2.5 text-left" aria-pressed={!!n.done}>
-                      <span className={`mt-[2px] w-[19px] h-[19px] rounded-[6px] flex items-center justify-center shrink-0 ${n.done ? 'bg-[#15171c] text-white' : 'border-[1.5px] border-[#15171c]/60'}`}>
-                        {n.done ? <Check size={13} strokeWidth={3} /> : null}
+                    <button type="button" role="checkbox" onClick={() => void patch(n, { done: !n.done })} className="w-full min-h-[44px] flex items-center gap-3 text-left" aria-checked={!!n.done}>
+                      <span aria-hidden="true" className={`w-[22px] h-[22px] rounded-[6px] flex items-center justify-center shrink-0 ${n.done ? 'bg-[#15171c] text-white' : 'border-2 border-[#5b606b]'}`}>
+                        {n.done ? <Check size={14} strokeWidth={3} /> : null}
                       </span>
                       <span className={`text-[15.5px] leading-relaxed whitespace-pre-wrap break-words ${n.done ? 'line-through text-[#5b606b]' : 'text-[#15171c]'}`}>{n.text}</span>
                     </button>
@@ -322,13 +330,11 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
                         : <React.Fragment key={i}>{part.text}</React.Fragment>)}
                     </p>
                   )}
-                  <p className="mt-1 text-right text-[11px] tabular-nums text-[#5b606b]">{fmtTime(n.createdAt)}</p>
-                </div>
-                <div className="lg-pill mt-1 ml-auto w-max flex items-center gap-0.5 rounded-full p-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
-                  <button type="button" onClick={() => void patch(n, { pinned: !n.pinned })} aria-label={n.pinned ? tr('Unpin') : tr('Pin')} className="w-8 h-8 rounded-full flex items-center justify-center text-[#4a505c] hover:bg-black/[0.06]"><Pin size={14} /></button>
-                  <button type="button" onClick={() => void patch(n, { starred: !n.starred })} aria-label={n.starred ? tr('Remove star') : tr('Star')} className="w-8 h-8 rounded-full flex items-center justify-center text-[#4a505c] hover:bg-black/[0.06]"><Star size={14} className={n.starred ? 'fill-current' : ''} /></button>
-                  {n.text && <button type="button" onClick={() => { void navigator.clipboard?.writeText(n.text); toast.success(tr('Copied')); }} aria-label={tr('Copy')} className="w-8 h-8 rounded-full flex items-center justify-center text-[#4a505c] hover:bg-black/[0.06]"><Copy size={14} /></button>}
-                  <button type="button" onClick={() => void remove(n)} aria-label={tr('Delete note')} className="w-8 h-8 rounded-full flex items-center justify-center text-[#b42318] hover:bg-[#b42318]/[0.07]"><Trash2 size={14} /></button>
+                <div className="mt-2 -mb-1 flex items-center justify-end gap-1" data-note-actions="">
+                  <button type="button" onClick={() => void patch(n, { pinned: !n.pinned })} aria-label={n.pinned ? tr('Unpin') : tr('Pin')} aria-pressed={!!n.pinned} className="w-9 h-9 rounded-full flex items-center justify-center text-[#475061] hover:bg-black/[0.06]"><Pin size={16} /></button>
+                  <button type="button" onClick={() => void patch(n, { starred: !n.starred })} aria-label={n.starred ? tr('Remove star') : tr('Star')} aria-pressed={!!n.starred} className="w-9 h-9 rounded-full flex items-center justify-center text-[#475061] hover:bg-black/[0.06]"><Star size={16} className={n.starred ? 'fill-current' : ''} /></button>
+                  {n.text && <button type="button" onClick={() => { void navigator.clipboard?.writeText(n.text); toast.success(tr('Copied')); }} aria-label={tr('Copy')} className="w-9 h-9 rounded-full flex items-center justify-center text-[#475061] hover:bg-black/[0.06]"><Copy size={16} /></button>}
+                  <button type="button" onClick={() => void remove(n)} aria-label={tr('Delete note')} className="w-9 h-9 rounded-full flex items-center justify-center text-[#b42318] hover:bg-[#b42318]/[0.07]"><Trash2 size={16} /></button>
                 </div>
               </div>
             </li>
@@ -357,7 +363,7 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
           </button>
           {rec ? (
             <div className="lg-composer flex-1 min-w-0 h-[46px] rounded-full flex items-center gap-3 pl-4 pr-1.5">
-              <span className="lg-rec-dot" aria-hidden="true" />
+              <MicIcon size={18} className="text-[#b42318] shrink-0" />
               <span className="tabular-nums text-[15px] text-[#15171c]">{Math.floor(recSecs / 60)}:{String(recSecs % 60).padStart(2, '0')}</span>
               <span className="flex-1 text-[14px] text-[#5b606b] truncate">{tr('Recording…')}</span>
               <button type="button" onClick={() => stopVoice(false)} aria-label={tr('Cancel')} className="w-9 h-9 rounded-full flex items-center justify-center text-[#4a505c] hover:bg-black/[0.05]"><X size={18} /></button>
@@ -397,18 +403,14 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
         </form>
       </div>
 
-      {confirmClear && (
-        <div className="lg-scrim fixed inset-0 z-[260000] flex items-center justify-center p-3" onClick={() => setConfirmClear(false)}>
-          <div role="alertdialog" aria-modal="true" aria-label={tr('Clear notes')} onClick={(e) => e.stopPropagation()} className="lg-sheet w-[min(calc(100vw-24px),360px)] rounded-[26px] p-5">
-            <p className="text-[17px] font-semibold text-[#15171c]">{tr('Clear all notes?')}</p>
-            <p className="mt-1.5 text-[14.5px] leading-relaxed text-[#4a505c]">{tr('Every note on this device is deleted. This cannot be undone.')}</p>
-            <div className="mt-4 flex justify-end gap-2">
-              <button type="button" onClick={() => setConfirmClear(false)} className="lg-pill h-11 px-4 rounded-full text-[14.5px] font-semibold text-[#15171c]">{tr('Cancel')}</button>
-              <button type="button" onClick={async () => { await store.clear().catch(() => {}); setNotes([]); setConfirmClear(false); notifyPrivateNotesUpdated(wallet); if (wallet) syncPrivateNotesClear(wallet, Date.now()); }} className="h-11 px-4 rounded-full bg-[#b42318] text-white text-[14.5px] font-semibold">{tr('Clear notes')}</button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        open={confirmClear}
+        title={tr('Clear all notes?')}
+        text={tr('Every note is deleted on this device and on your other devices. This cannot be undone.')}
+        confirmLabel={tr('Clear notes')}
+        onCancel={() => setConfirmClear(false)}
+        onConfirm={async () => { await store.clear().catch(() => {}); setNotes([]); setConfirmClear(false); notifyPrivateNotesUpdated(wallet); if (wallet) syncPrivateNotesClear(wallet, Date.now()); }}
+      />
     </div>
   );
 

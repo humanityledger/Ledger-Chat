@@ -3,6 +3,7 @@ import * as prismaModule from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { blockedCounterparties } from '@/lib/chat/blockFirewall';
 import { safeRedisGet, safeRedisSet, safeRedisDel } from '@/lib/redis/client';
+import { readAckRequest } from '@/lib/chat/queue-ack';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,9 +35,13 @@ export async function GET(req: NextRequest) {
     }
 
     let messages: any[] = [];
+    // D16 (18 Dec 2026): blocked senders are left out in the query itself. Filtered after a
+    // `take: 200`, 200 rows from blocked accounts (never acknowledged) kept every legitimate
+    // message out until the 7-day sweep.
+    const hidden = await blockedCounterparties(normalized);
     try {
       messages = await getQueueReadDb().pendingChatMessage.findMany({
-        where: { recipient: normalized },
+        where: hidden.size ? { recipient: normalized, sender: { notIn: [...hidden] } } : { recipient: normalized },
         orderBy: { createdAt: 'asc' },
         take: 200, // Safety cap
       });
@@ -61,10 +66,8 @@ export async function GET(req: NextRequest) {
     }
 
     // Nothing crosses a block, in either direction (lib/chat/blockFirewall.ts).
-    if (messages.length > 0) {
-      const hidden = await blockedCounterparties(normalized);
-      if (hidden.size) messages = messages.filter(m => !hidden.has(String(m.sender ?? '').toLowerCase()));
-    }
+    // Also after the query: a sender stored in another spelling than the block list's.
+    if (messages.length > 0 && hidden.size) messages = messages.filter(m => !hidden.has(String(m.sender ?? '').toLowerCase()));
     return NextResponse.json({ messages });
   } catch (e) {
     console.error('[queue GET]', e);
@@ -87,7 +90,7 @@ export async function POST() {
 }
 
 // DELETE: Acknowledge delivery — called by recipient after successfully processing messages.
-// Body: { ids: string[] }
+// Body: { ids: string[] } (1 to 500 ids), or { all: true } to empty the whole queue.
 export async function DELETE(req: NextRequest) {
   try {
     const auth = await requireWallet(req);
@@ -95,10 +98,14 @@ export async function DELETE(req: NextRequest) {
     const address = auth.walletAddress;
 
     const body = await req.json().catch(() => ({}));
-    const ids: string[] = Array.isArray(body.ids) ? body.ids : [];
+    // D15 (18 Dec 2026): an empty or missing list used to mean "delete everything". Emptying the whole
+    // queue now needs { all: true }; a list of ids is bounded and checked (lib/chat/queue-ack.ts).
+    const ack = readAckRequest(body);
+    if (ack.kind === 'invalid') {
+      return NextResponse.json({ error: 'Bad request', message: ack.reason }, { status: 400 });
+    }
 
-    if (ids.length === 0) {
-      // Delete ALL pending messages for this recipient (bulk ack)
+    if (ack.kind === 'all') {
       await prismaModule.prisma.pendingChatMessage.deleteMany({
         where: { recipient: address.toLowerCase() },
       });
@@ -107,7 +114,7 @@ export async function DELETE(req: NextRequest) {
       // Delete only the specified message IDs (safe: only deletes if recipient matches)
       await prismaModule.prisma.pendingChatMessage.deleteMany({
         where: {
-          id: { in: ids },
+          id: { in: ack.ids },
           recipient: address.toLowerCase(),
         },
       });

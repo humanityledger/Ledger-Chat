@@ -6,7 +6,7 @@
  * a phone (safe areas respected), a side sheet on a computer. Esc closes; arrows move in the viewer.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, BarChart3, ChevronLeft, ChevronRight, Download, ExternalLink, FileText, Image as ImageIcon, Link2, Mic, Music2, Play, Search, Sticker, X } from 'lucide-react';
+import { ArrowLeft, BarChart3, ChevronLeft, ChevronRight, Download, ExternalLink, FileText, Image as ImageIcon, Link2, Mic, Music2, Play, Search, ShieldCheck, Sticker, X } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';
 import { MEDIA_TABS, buildMediaIndex, searchMedia, tallyVotes, type IndexInput, type MediaItem, type MediaTab } from '@/lib/communities/media-index';
@@ -127,7 +127,7 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
             <button type="button" onClick={close} className="w-11 h-11 grid place-items-center rounded-full hover:bg-[#f2f3f5]" aria-label={t('Back')}><ArrowLeft size={20} /></button>
             <div className="min-w-0">
               <p className="text-[16px] font-semibold text-[#15171c] truncate">{t('Shared media')}</p>
-              <p className="text-[12.5px] text-[#5d6574] truncate">{title}</p>
+              <p className="text-[12.5px] text-[#5b606b] truncate">{title}</p>
             </div>
           </div>
           <div className="flex flex-wrap gap-1.5 px-3 pb-2.5" role="tablist" aria-label={t('Shared media')} data-testid="media-tabs">
@@ -141,7 +141,7 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
               );
             })}
           </div>
-          <label className="flex items-center gap-2 mx-3 mb-3 h-10 px-3 rounded-xl bg-[#f2f3f5] text-[#5d6574]">
+          <label className="flex items-center gap-2 mx-3 mb-3 h-10 px-3 rounded-xl bg-[#f2f3f5] text-[#5b606b]">
             <Search size={16} aria-hidden="true" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search')} className="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-[#15171c] placeholder:text-[#8a919c]" />
           </label>
@@ -151,7 +151,7 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
           {items.length === 0 ? (
             <div className="px-8 py-16 text-center">
               <p className="text-[15.5px] font-medium text-[#15171c]">{q ? t('Nothing matches your search.') : t('Nothing shared here yet.')}</p>
-              <p className="text-[13.5px] text-[#5d6574] mt-1">{t('Everything is found on this device, from messages only members can read.')}</p>
+              <p className="text-[13.5px] text-[#5b606b] mt-1">{t('Everything is found on this device, from messages only members can read.')}</p>
             </div>
           ) : tab === 'media' ? (
             <div className="grid grid-cols-3 gap-0.5 p-0.5">
@@ -163,6 +163,30 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
                 <span key={it.id} className="relative aspect-square bg-[#eef0f3] overflow-hidden"><img src={it.url} alt="" loading="lazy" referrerPolicy="no-referrer" className="absolute inset-0 w-full h-full object-cover" /></span>
               ))}
             </div>
+          ) : tab === 'files' ? (
+            // Design 132 (14 Dec 2026): files as rows of one card, then how they reach this device.
+            <div className="p-3 flex flex-col gap-3">
+              <ul className="ld-card list-none m-0 p-0" data-testid="community-files">
+                {(items as Extract<MediaItem, { tab: 'files' }>[]).map((it) => (
+                  <li key={`files:${it.id}`} className="ld-row">
+                    <span className="ld-row__icon" aria-hidden="true"><FileText size={18} /></span>
+                    <span className="ld-row__text">
+                      <span className="ld-body block truncate" style={{ fontWeight: 500 }}>{it.name}</span>
+                      <span className="ld-small block tabular-nums">{[size(it.size), day(it.at)].filter(Boolean).join(' · ')}</span>
+                    </span>
+                    {it.att && (
+                      <button type="button" onClick={() => void download(it.att!)} className="ld-icon-btn" aria-label={t('Download {name}', { name: it.name })}>
+                        <Download size={18} aria-hidden="true" />
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <div className="ld-note">
+                <span style={{ flex: 'none', marginTop: 2 }}><ShieldCheck size={16} aria-hidden="true" /></span>
+                <span>{t('Files download encrypted and are decrypted on your device.')}</span>
+              </div>
+            </div>
           ) : (
             <ul className="list-none m-0 p-3 space-y-2">
               {items.map((it) => (
@@ -172,7 +196,7 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
                       <span className="w-11 h-11 rounded-xl lg-recessed grid place-items-center text-[#15171c] shrink-0"><FileText size={20} strokeWidth={1.7} /></span>
                       <div className="min-w-0 flex-1">
                         <p className="text-[14.5px] font-medium text-[#15171c] truncate">{it.name}</p>
-                        <p className="text-[12.5px] text-[#5d6574]">{[size(it.size), day(it.at)].filter(Boolean).join(' · ')}</p>
+                        <p className="text-[12.5px] text-[#5b606b]">{[size(it.size), day(it.at)].filter(Boolean).join(' · ')}</p>
                       </div>
                       {it.att && <button type="button" onClick={() => void download(it.att!)} className="w-11 h-11 grid place-items-center rounded-full hover:bg-[#f2f3f5]" aria-label={t('Download')}><Download size={19} /></button>}
                     </div>
@@ -210,7 +234,7 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
                             </div>
                           );
                         })}
-                        <p className="text-[12px] text-[#5d6574]">{t('{count} votes', { count: total })} · {day(it.at)}</p>
+                        <p className="text-[12px] text-[#5b606b]">{t('{count} votes', { count: total })} · {day(it.at)}</p>
                       </div>
                     );
                   })()}

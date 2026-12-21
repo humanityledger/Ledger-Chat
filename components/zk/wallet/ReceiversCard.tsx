@@ -95,7 +95,7 @@ function PortalNotDeployed() {
   const steps: Array<{ done: boolean; label: string; detail: string }> = [
     { done: true, label: tr("Contracts written"), detail: tr("HLPortal and receiver addresses on Ethereum, PortalToken on Aztec.") },
     { done: true, label: tr("Tested on every change"), detail: tr("Hardhat on Ethereum and the Aztec test environment, in CI.") },
-    { done: false, label: tr("External audit"), detail: tr("Required before the portal holds anyone’s funds.") },
+    { done: false, label: tr("Internal release of the portal"), detail: tr("Required before the portal holds anyone’s funds. On Ethereum mainnet each withdrawal also needs a second, independent check (BN254).") },
     { done: false, label: tr("Deployed"), detail: tr("On Sepolia first, then Ethereum with low caps.") },
   ];
   return (

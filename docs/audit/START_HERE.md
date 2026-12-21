@@ -106,10 +106,10 @@ The read-only checks against Alpha are `aztec-mainnet-preflight.yml` and `aztec-
 ## 5. Operator decisions that constrain the design
 
 The decisions are recorded in `docs/alpha/OPERATOR_DECISIONS.md`:
-- **OD-1:** the portal is wave 2 and goes after an external review;
+- **OD-1:** the portal is wave 2 and goes after an external review. *Proposal, 17 Dec 2026 (ADR 007): replace "external review" with the internal release `portal-l1`; on Ethereum mainnet `portalProofGuard` (BN254) still applies. Stefan confirms or rejects it in docs/alpha/OPERATOR_DECISIONS.md.*
 - **OD-6:** the admin is a 2-of-3 Safe and the guardian is a separate hardware wallet;
 - **B-1:** an alert on every `queueAdmin`, `queueGuardian` and `queueSunset`;
-- **OD-3:** caps are set with the review;
+- **OD-3:** caps are set with the review. *Proposal, 17 Dec 2026 (ADR 007): with the internal release `caps` and figures fixed by Stefan.*
 - **OD-9:** the portal needs its own maximum-loss figure.
 
 ## 6. Questions for Aztec Labs

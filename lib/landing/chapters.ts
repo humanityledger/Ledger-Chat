@@ -12,6 +12,10 @@ import { INDEPENDENCE_QUESTION } from '@/lib/brand/notice';
 import { FAQ as ALL_FAQ, DEVICES as ALL_DEVICES, FEE_PRIVACY } from '@/lib/landing/content';
 import type { ClaimId, ClaimLabel } from '@/lib/landing/claims';
 import { COMMUNITY_MLS_ON, labelOf } from '@/lib/landing/claims';
+import { chatWithoutDocument } from '@/lib/access/chat-without-document';
+
+/** Chat first, document later (docs/design/CHAT_WITHOUT_DOCUMENT.md): the texts follow the build switch. */
+const CHAT_OPEN = chatWithoutDocument();
 
 const REPO = EXTERNAL_LINKS.github.repo;
 
@@ -93,7 +97,7 @@ export const FEATURES_ROWS: { id: string; screen: Screen; title: string; body: s
     id: 'identity',
     screen: 'profile',
     title: 'No phone number. Just you.',
-    body: 'Your account opens with a passkey on your device, after one proof from ZKPassport. Choose an @username so people can find you, or share a QR code. Your number, your email and your address book stay out of it.',
+    body: (CHAT_OPEN ? 'Your account opens with a passkey on your device. ZKPassport adds the verified seal when you want it, and before you send money.' : 'Your account opens with a passkey on your device, after one proof from ZKPassport.') + ' Choose an @username so people can find you, or share a QR code. Your number, your email and your address book stay out of it.',
     claim: 'identity',
   },
   {
@@ -115,7 +119,7 @@ export const FEATURES_ROWS: { id: string; screen: Screen; title: string; body: s
     screen: 'pay',
     title: 'Pay without being watched.',
     body: 'Send money inside the conversation. Your device proves the payment is valid, and Aztec Network checks that proof without learning the amount or who receives it.',
-    note: 'Private payments are in a closed alpha on Aztec Network. USDC is shown as the design and is not enabled yet. The account that pays the network fee is public.',
+    note: 'Private payments in cUSDC are in a closed beta on Aztec Network, with a cap on every payment. The amounts shown are examples. The account that pays the network fee is public.',
     claim: 'payments',
   },
   {
@@ -337,7 +341,7 @@ export const DEVICES = ALL_DEVICES;
 
 export const CLOSING = {
   title: 'Take privacy with you.',
-  body: 'Ledger Chat runs in any modern browser and installs as an app on iPhone, Android, Mac, Windows and Linux. Bring your passport or ID card once; nothing else.',
+  body: 'Ledger Chat runs in any modern browser and installs as an app on iPhone, Android, Mac, Windows and Linux. ' + (CHAT_OPEN ? 'A passkey is all you need to start; bring your passport or ID card once to get verified and send money.' : 'Bring your passport or ID card once; nothing else.'),
 } as const;
 
 /** Every capability with the claim that backs it, for the register test. */
@@ -352,13 +356,13 @@ export const FEATURES: { title: string; text: string; claim: ClaimId }[] = [
  */
 export const IDENTITY = {
   eyebrow: 'One person, one account',
-  title: 'Sign up with your passport, without handing it over',
-  body: 'Every Ledger Chat account starts with one proof from ZKPassport. Your phone reads the chip of your passport or ID card and matches your face with its photo. Ledger Chat checks the proof and keeps two keyed fingerprints to refuse a second account, never the document.',
+  title: CHAT_OPEN ? 'Get verified with your passport, without handing it over' : 'Sign up with your passport, without handing it over',
+  body: (CHAT_OPEN ? 'The verified seal, and sending money, start with one proof from ZKPassport.' : 'Every Ledger Chat account starts with one proof from ZKPassport.') + ' Your phone reads the chip of your passport or ID card and matches your face with its photo. Ledger Chat checks the proof and keeps two keyed fingerprints to refuse a second account, never the document.',
   steps: [
     { title: 'Install ZKPassport', text: 'A free app for iPhone and Android. Add your passport or ID card by holding the phone against its chip.' },
     { title: 'Create your account', text: 'On ledgerchat.org, with Face ID or your fingerprint (a passkey). No wallet, no phone number, no email.' },
     { title: 'Prove you are one person', text: 'Scan the code Ledger Chat shows you and confirm with your face in the ZKPassport app.' },
-    { title: 'Start talking', text: 'Ledger Chat opens. Your verified identity card stays encrypted on your device, in Settings.' },
+    { title: CHAT_OPEN ? 'Verified' : 'Start talking', text: (CHAT_OPEN ? 'Your account shows the gold tick.' : 'Ledger Chat opens.') + ' Your verified identity card stays encrypted on your device, in Settings.' },
   ],
   limit: 'What Ledger Chat sees: that the document is genuine, that your face matches it, and your name and date of birth while the proof is checked. Someone whose documents carry different names can still hold two accounts.',
   cta: { label: 'Create your account', href: '/connect' },

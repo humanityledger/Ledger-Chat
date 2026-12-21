@@ -21,9 +21,12 @@
 import type { FeeNetwork } from './fees';
 import { ALPHA_MAX_AMOUNT } from '../protocol/fees';
 import { PLANNED_TOKENS } from '../payments/assets';
+import { hasInternalRelease, releaseEntry, RELEASE_SCOPES } from '../protocol/internal-release';
 
 export interface MainnetRecord {
   audit: null | { report: string; date: string };
+  /** Well-formed internal releases only (lib/protocol/internal-release.ts). Never an audit. */
+  internalRelease?: Record<string, unknown>;
   contracts: Array<{ classId: string; tracksCurrentArtifact?: boolean; status?: string }>;
 }
 
@@ -83,7 +86,11 @@ export function authorizedMainnetRecord(
         (!c.holdsPrivateBalance || c.keyed === true),
     )
     .map((c: any) => ({ name: c.name, classId: c.classId, tracksCurrentArtifact: true, status: c.status }));
-  return { audit, contracts };
+  // Only well-formed entries pass through, so a malformed one is the same as none (fail-closed).
+  const internalRelease = Object.fromEntries(
+    RELEASE_SCOPES.map((k) => [k, releaseEntry(r, k)] as const).filter(([, e]) => e !== null),
+  );
+  return { audit, internalRelease, contracts };
 }
 
 export interface ContextInput {
@@ -129,9 +136,10 @@ export function checkAgreementPolicy(p: PolicyInput): PolicyResult {
     const current = rec.contracts.filter((c) => c.tracksCurrentArtifact && c.status !== 'do-not-use').map((c) => c.classId.toLowerCase());
     if (!current.includes(p.classId.toLowerCase())) reasons.push('contract class is not a recorded mainnet deployment');
     if (!rec.audit && !p.acknowledgedUnaudited) reasons.push('contracts are unaudited and the user has not acknowledged it');
-    // Real value (cUSDC) never goes into an escrow or stream contract that has no external audit.
-    if (!rec.audit && PLANNED_TOKENS.some((t) => t.address.toLowerCase() === p.token.toLowerCase())) {
-      reasons.push('escrows and streams in cUSDC wait for an external audit of their contracts');
+    // Real value (cUSDC) goes into an escrow or stream contract only with an audit or, by the operator's
+    // decision of 17 December 2026 (ADR 007), an internal release of scope agreements-cusdc.
+    if (!rec.audit && !hasInternalRelease(rec, 'agreements-cusdc') && PLANNED_TOKENS.some((t) => t.address.toLowerCase() === p.token.toLowerCase())) {
+      reasons.push('escrows and streams in cUSDC wait for the internal release of their contracts (agreements-cusdc)');
     }
   }
   if (!p.acknowledgedPublicFeePayer) reasons.push('the fee payer is public and the user has not acknowledged it');

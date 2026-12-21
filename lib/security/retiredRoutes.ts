@@ -11,6 +11,15 @@
  * never listed (they are called from outside this repository).
  */
 export const RETIRED_API_ROUTES: readonly string[] = [
+  // iPhone app, 15 Dec 2026 (owner decision D-G, docs/audit/IOS/DECISIONES.md): the Google provider of
+  // lib/auth.ts, which no screen used. A dormant sign-in breaks App Store 2.5.19, and offering it would
+  // bring 4.8. NextAuth's own routes for Google, answered 410 before NextAuth sees them.
+  '/api/auth/signin/google',
+  '/api/auth/callback/google',
+  // Store readiness, 14 Dec 2026 (owner decision D-7 / D3 of docs/plan/PROMPT_TIENDAS_Y_VERIFICACION_TOTAL.md):
+  // nothing in the product calls it; it verified an ETH fee on Optimism and let the caller through when
+  // the RPC did not answer. Selling access for crypto breaks App Store 3.1.1 and the docs ("no token").
+  '/api/golden-ticket/claim',
   // Integrity pass, 4 Dec 2026: live handlers that nothing in this repository calls (no reference in
   // app, components, lib, hooks, public, scripts) and that no schedule calls. Legacy ZK, QD, airdrop
   // and portfolio endpoints from other products; value on Aztec moves only through the wallet.
@@ -410,6 +419,20 @@ export const RETIRED_API_ROUTES: readonly string[] = [
   '/api/chat/communities/[id]/apps/[appId]/frame',
   '/api/chat/communities/[id]/apps/[appId]/state',
   '/api/chat/communities/[id]/proposals',
+  // 17 Dec 2026 (audit docs/audit/AUDITORIA_2026-12-17.md §5): nothing in the app called these.
+  // user/search ignored privacy settings and had no rate limit (anyone signed in could list
+  // members by name); registry/real-users listed up to 5,000 member addresses; the rest were
+  // open leftovers (bots, geo, scanner, Polymarket history, an Aztec deploy note) and two
+  // aliases of /api/siwe/verify and /api/siwe/session, which stay.
+  '/api/user/search',
+  '/api/registry/real-users',
+  '/api/bots/command',
+  '/api/wallet/history',
+  '/api/geo',
+  '/api/scanner/status',
+  '/api/aztec/deploy',
+  '/api/auth/siwe/verify',
+  '/api/auth/siwe/session',
 ];
 
 const PATTERNS = RETIRED_API_ROUTES.map(u => new RegExp("" + toRegex(u)));
@@ -445,10 +468,13 @@ const RETIRED_PAGES: Record<string, string> = {
   architecture: '/docs/architecture', roadmap: '/docs/changelog',
   login: '/connect', 'sign-up': '/connect',
   'zero-knowledge': '/docs/zero-knowledge', whitepaper: '/docs/whitepaper', blog: '/docs/blog', changelog: '/docs/changelog',
-  company: '/docs/about', contact: '/docs/contact', support: '/docs/contact',
+  // support is served again since 16 Dec 2026 (app/support): tickets with Ledger Chat.
+  company: '/docs/about', contact: '/docs/contact',
   developers: '/docs/developers', developer: '/docs/developers', 'api-docs': '/docs/developers',
   // how-it-works is served again since 11 Dec 2026 (app/how-it-works): the landing's explanations.
   faq: '/docs/overview',
+  // Ledger Studio was removed on 17 Dec 2026 (Stefan's decision); its API stays 410 in middleware.ts.
+  studio: '/chat',
 };
 
 /** Where a retired page path should go, or null when the path is still served. */

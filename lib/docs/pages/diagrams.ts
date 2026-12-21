@@ -677,7 +677,7 @@ export const diagramsSecurity: DocPage = {
     d(`flowchart LR
   Now[Today] --> P1[Seal fallback messages<br/>on the client]
   Now --> P2[Communities as MLS groups]
-  Now --> P3[External audit and<br/>penetration test]
+  Now --> P3[Internal release and<br/>penetration test]
   Now --> P4[Self-hosted signalling<br/>Ledger Relay]:::dashed
   Now --> P5[Private fee payer on Aztec]
   Now --> P6[Post-quantum payments and signatures<br/>with Aztec and Ethereum]`,

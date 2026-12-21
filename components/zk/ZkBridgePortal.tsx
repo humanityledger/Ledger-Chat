@@ -30,7 +30,7 @@ import { toast } from 'sonner';
 
 import { AZTEC_WALLET_CONFIG, networkLabel } from '@/lib/aztec/wallet/config';
 import { useAztecWallet } from '@/lib/aztec/wallet/useAztecWallet';
-import { getPrivateWallet, humanError } from '@/lib/aztec/wallet/client';
+import { fmtAztecExact, getPrivateWallet, humanError } from '@/lib/aztec/wallet/client';
 import { ERC20_ABI, l1ClientsFromViem, pinnedFeeJuice, type BridgeStep, type FeeJuiceClaim } from '@/lib/aztec/fee-juice';
 import { useT } from '@/lib/i18n/client';
 
@@ -258,7 +258,7 @@ export function FeeJuiceStation({ userAddress }: { userAddress: string }) {
       )}
 
       <dl className="grid grid-cols-2 gap-3">
-        <Stat label={t("Fee Juice on Aztec")} value={fj ? `${formatUnits(fj.balance, 18)}` : '…'} />
+        <Stat label={t("Fee Juice on Aztec")} value={fj ? fmtAztecExact(fj.balance) : '…'} />
         <Stat label={t("AZTEC on Ethereum")} value={!evmAddr ? '—' : decimals === undefined || typeof aztecUnits !== 'bigint' ? '…' : formatUnits(held, decimals)} />
         <Stat label={t("ETH for Ethereum gas")} value={!evmAddr ? '—' : eth ? Number(eth.formatted).toFixed(5) : '…'} />
         <Stat label={t("Next fee paid by")} value={fj ? t(planLabel(fj.plan)) : '…'} />

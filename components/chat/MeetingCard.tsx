@@ -56,18 +56,19 @@ export function MeetingCard({ invite, isMe, peerName }: { invite: MeetingInvite;
       }`}
     >
       <div className="px-4 pt-3.5 pb-3 flex flex-col gap-2">
-        <span className={`flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.06em] ${isMe ? 'text-[#b9bdc6]' : 'text-[#5d6574]'}`}>
+        <span className={`flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.06em] ${isMe ? 'text-[#b9bdc6]' : 'text-[#5b606b]'}`}>
           <Icon size={14} strokeWidth={2} aria-hidden="true" />
           {invite.kind === 'video' ? tr("Video call") : tr("Voice call")}
         </span>
         <p className="text-[16.5px] font-semibold leading-snug tracking-[-0.01em] break-words">{invite.title}</p>
         <p className={`text-[13.5px] ${isMe ? 'text-[#d9dce1]' : 'text-[#475061]'}`}>{tr(describeMeetingTime(invite))}</p>
-        {invite.note && <p className={`text-[13.5px] leading-relaxed break-words ${isMe ? 'text-[#b9bdc6]' : 'text-[#5d6574]'}`}>{invite.note}</p>}
+        {invite.note && <p className={`text-[13.5px] leading-relaxed break-words ${isMe ? 'text-[#b9bdc6]' : 'text-[#5b606b]'}`}>{invite.note}</p>}
       </div>
       <div className={`px-3 py-2.5 flex items-center gap-2 ${isMe ? 'bg-[#1f2128]' : 'lg-recessed border-t border-[#eceef2]'}`}>
         <span
-          className={`flex-1 text-[12.5px] font-medium tabular-nums ${
-            phase === 'live' || phase === 'joinable' ? 'text-[#12a150]' : isMe ? 'text-[#b9bdc6]' : 'text-[#5d6574]'
+          // Design 169 (14 Dec 2026): the countdown is words, in ink; when it can be joined it is bolder, not green.
+          className={`flex-1 text-[12.5px] tabular-nums ${canJoin ? 'font-semibold' : 'font-medium'} ${
+            canJoin ? (isMe ? 'text-white' : 'text-[#15171c]') : isMe ? 'text-[#b9bdc6]' : 'text-[#5b606b]'
           }`}
           aria-live="polite"
         >
@@ -90,12 +91,13 @@ export function MeetingCard({ invite, isMe, peerName }: { invite: MeetingInvite;
             onClick={join}
             disabled={!canJoin}
             title={canJoin ? tr("Join the call") : tr("Join opens ten minutes before the start")}
+            data-testid="meeting-join"
             className={`icon-btn h-9 px-4 rounded-full text-[13.5px] font-semibold transition-colors ${
               canJoin
-                ? 'bg-[#12a150] text-white hover:bg-[#0f8a44]'
+                ? isMe ? 'bg-white text-[#15171c]' : 'bg-[#15171c] lg-ink text-white'
                 : isMe
                   ? 'bg-white/10 text-[#8b909a] cursor-not-allowed'
-                  : 'bg-[#eceef2] text-[#a3a9b4] cursor-not-allowed'
+                  : 'bg-[#eceef2] text-[#5b606b] cursor-not-allowed'
             }`}
           >
             {tr("Join")}

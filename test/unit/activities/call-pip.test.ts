@@ -3,7 +3,7 @@
  * so the floating window showed only the other person (bug reported 20/11/2026).
  */
 import fs from 'node:fs';
-import { composeFrame, INSET } from '@/components/activities/callPip';
+import { composeFrame, INSET, paintToggle } from '@/components/activities/callPip';
 
 type Call = [string, ...unknown[]];
 function fakeCtx() {
@@ -61,5 +61,40 @@ describe('the call window never offers the remote-only floating window', () => {
   it('the composed mode is paced by a worker so a hidden tab keeps its frame rate', () => {
     expect(pip).toMatch(/new Worker\(url\)/);
     expect(pip).toMatch(/captureStream\(24\)/);
+  });
+});
+
+describe('the floating window shows mute and camera (15 Dec 2026)', () => {
+  const pip = fs.readFileSync('components/activities/callPip.ts', 'utf8');
+  const src = fs.readFileSync('components/activities/CallWindow.tsx', 'utf8');
+  function fakeButton() {
+    const attrs: Record<string, string> = {};
+    const svgAttrs: Record<string, string> = {};
+    return {
+      attrs, svgAttrs, title: '', style: { background: '', borderColor: '' },
+      setAttribute: (k: string, v: string) => { attrs[k] = v; },
+      querySelector: () => ({ setAttribute: (k: string, v: string) => { svgAttrs[k] = v; } }),
+    };
+  }
+  it('a muted button is filled in ink, says so, and is named for what it will do', () => {
+    const b = fakeButton();
+    paintToggle(b as unknown as HTMLButtonElement, true, 'Unmute');
+    expect(b.attrs['aria-pressed']).toBe('true');
+    expect(b.attrs['aria-label']).toBe('Unmute');
+    expect(b.style.background).toBe('#15171C');
+    expect(b.svgAttrs.stroke).toBe('#FFFFFF');
+    paintToggle(b as unknown as HTMLButtonElement, false, 'Mute');
+    expect(b.attrs['aria-pressed']).toBe('false');
+    expect(b.style.background).toBe('#FFFFFF');
+  });
+  it('the call window passes the state and translated names, and keeps them in sync', () => {
+    expect(src).toMatch(/micMuted: pipMicMuted,\s*cameraOff: pipCameraOff,/);
+    expect(src).toMatch(/labels: \{ mute: t\("Mute"\)/);
+    expect(src).toMatch(/updateCallPipState\(\{ micMuted: pipMicMuted, cameraOff: pipCameraOff \}\)/);
+    expect(pip).not.toMatch(/'Mute or unmute microphone'|'Turn camera on or off'/);
+  });
+  it('a camera turned off hides our inset in both modes, even with the same stream', () => {
+    expect(pip).toMatch(/liveVideo\(local\) && !current\.cameraOff/);
+    expect(pip).toMatch(/liveVideo\(local\) && !camOff/);
   });
 });

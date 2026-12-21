@@ -3,7 +3,7 @@
  * a payment that cannot work stops with a clear reason instead of minutes later. The wallet and
  * the contract still check everything again; these only make the form fast and clear.
  */
-import { formatUnits, parseUnits } from '@/lib/aztec/wallet/amounts';
+import { amountTextProblem, formatUnits, parseUnits } from '@/lib/aztec/wallet/amounts';
 import type { RecipientAnswer } from '@/lib/beta/cusdc-beta-client';
 
 /** Null when the amount fits the private balance, or the balance is not loaded yet. */
@@ -12,10 +12,12 @@ export function balanceProblem(
   token: { symbol: string; decimals: number },
   balance: { privateUnits: bigint; publicUnits: bigint } | undefined,
 ): string | null {
+  const unclear = amountTextProblem(amount);
+  if (unclear) return unclear;
   if (!balance) return null;
   let units: bigint;
   try {
-    units = parseUnits(amount, token.decimals);
+    units = parseUnits(amount.trim().replace(',', '.'), token.decimals);
   } catch {
     return null; // the amount itself is checked when sending
   }

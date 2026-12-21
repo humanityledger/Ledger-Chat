@@ -4,8 +4,9 @@ import { TuringShieldGate } from '@/components/auth/TuringShieldGate';
 import { useVisitBeacon } from '@/lib/stats/useVisitBeacon';
 import { ChatEngineProvider } from '@/context/ChatEngineProvider';
 import { KeyboardViewport } from '@/components/layout/KeyboardViewport';
-import { BootMark } from '@/components/layout/BootMark';
+import { BootWait } from '@/components/layout/BootWait';
 import { useEffect, useState } from 'react';
+import { DeviceChecks } from '@/components/system/DeviceChecks';
 
 // /chat?debug=delivery shows this browser's delivery events (lib/xmtp/diag.ts), for a report.
 const DeliveryDebugPanel = dynamic(() => import('@/components/chat/DeliveryDebugPanel'), { ssr: false });
@@ -25,6 +26,15 @@ const PaymentsHarness = E2E ? dynamic(() => import('@/components/chat/e2e/Paymen
 const R8Harness = E2E ? dynamic(() => import('@/components/chat/e2e/R8Harness'), { ssr: false }) : null;
 // /chat?e2e=oxide: a payment of zero through Oxide with a live enclave (scripts/ui/oxide-browser.mjs).
 const OxideHarness = E2E ? dynamic(() => import('@/components/chat/e2e/OxideHarness'), { ssr: false }) : null;
+// /chat?e2e=chatlist and /chat?e2e=conversation: the Chats list and a conversation from fixtures, for
+// the design pass and its screenshots (scripts/ui/screenshots.mjs).
+const ChatListHarness = E2E ? dynamic(() => import('@/components/chat/e2e/ChatListHarness'), { ssr: false }) : null;
+// /chat?e2e=group (&view=info): a group chat and its info sheet from fixtures (designs 106 and 107).
+const GroupHarness = E2E ? dynamic(() => import('@/components/chat/e2e/GroupHarness'), { ssr: false }) : null;
+// /chat?e2e=communities (&view=create-channels|channels|request-sent): create a community and ask to join one (119, 130, 131, 134).
+const CommunitiesHarness = E2E ? dynamic(() => import('@/components/chat/e2e/CommunitiesHarness'), { ssr: false }) : null;
+// /chat?e2e=support and /chat?e2e=operator: Support and the operator panel, API answered by the test (16 Dec 2026).
+const SupportHarness = E2E ? dynamic(() => import('@/components/chat/e2e/SupportHarness'), { ssr: false }) : null;
 // Decided during render, not in an effect: TuringShieldGate's effect would run first and send a
 // visitor without a session to /connect before an effect here could switch.
 const harnessName = () => (E2E && typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('e2e') : null);
@@ -32,9 +42,10 @@ const harnessOn = () => harnessName() === 'settings';
 
 // The same mark as the PIN check before it and the channel screen after it (BootMark).
 function ChatLoading() {
+  // V04/V11: a chat that takes long to download says so after 12 s, with Reload (BootWait).
   return (
     <div className="flex-1 w-full h-full min-h-[400px] flex items-center justify-center bg-white md:bg-[#f7f8fa]">
-      <BootMark />
+      <BootWait label="Opening Ledger Chat" />
     </div>
   );
 }
@@ -60,7 +71,13 @@ export function ChatSurface({ visible, onRequestVisible }: { visible: boolean; o
   if (PaymentsHarness && harnessName() === 'payments') return <PaymentsHarness />;
   if (R8Harness && harnessName() === 'r8') return <R8Harness />;
   if (OxideHarness && harnessName() === 'oxide') return <OxideHarness />;
+  if (ChatListHarness && (harnessName() === 'chatlist' || harnessName() === 'conversation')) return <ChatListHarness view={harnessName() as 'chatlist' | 'conversation'} />;
+  if (GroupHarness && harnessName() === 'group') return <GroupHarness />;
+  if (CommunitiesHarness && harnessName() === 'communities') return <CommunitiesHarness />;
+  if (SupportHarness && (harnessName() === 'support' || harnessName() === 'operator')) return <SupportHarness view={harnessName() as 'support' | 'operator'} />;
   return (
+    // Browser features, clock and storage (designs 294, 299, 300): components/system/DeviceChecks.
+    <DeviceChecks active={visible}>
     <TuringShieldGate>
       {/* Only the chat on screen follows the keyboard; hidden, it must not resize other pages. */}
       {visible && <KeyboardViewport />}
@@ -81,5 +98,6 @@ export function ChatSurface({ visible, onRequestVisible }: { visible: boolean; o
         </div>
       </ChatEngineProvider>
     </TuringShieldGate>
+    </DeviceChecks>
   );
 }

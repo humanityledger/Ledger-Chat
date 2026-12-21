@@ -14,7 +14,7 @@
  */
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Mic, MicOff, MoreHorizontal, PhoneOff, SwitchCamera, Video, VideoOff, Volume2 } from 'lucide-react';
+import { Mic, MicOff, MonitorUp, MoreHorizontal, PhoneOff, SwitchCamera, Video, VideoOff, Volume2 } from 'lucide-react';
 import s from './CallChrome.module.css';
 import { useT } from '@/lib/i18n/client';
 import { CALL_REACTIONS } from '@/lib/calls/reactions';
@@ -139,7 +139,7 @@ export function CallMoreSheet({
       <div className={s.scrim} onClick={onClose} aria-hidden="true" />
       <motion.div
         className={s.more}
-        style={{ bottom }}
+        style={{ bottom, ['--more-bottom' as string]: bottom }}
         initial={{ opacity: 0, y: 18, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 14, scale: 0.98 }}
@@ -203,6 +203,89 @@ export const hiddenTopClass = s.hiddenTop;
 export type Corner = 'tl' | 'tr' | 'bl' | 'br';
 
 /**
+ * Design 170 (wave 50): a video call on a computer (1024 px and up, not a phone). The other person's
+ * camera is a framed tile between the top bar and the dock (.framedStage: the same numbers), so the
+ * chrome never covers it and stays on screen; their name is written on the tile. The self view keeps
+ * its drag-to-corner and tap-to-swap (richer than the board's fixed column) and settles inside the tile.
+ */
+export const FRAMED_INSET = { top: 112, bottom: 132, side: 24 } as const;
+
+/**
+ * How a picture fills its box. Cover (no bars) while the picture and the box have the same shape;
+ * contain (the whole picture, dark bars) when their shapes are opposite and cover would cut a lot:
+ * an upright phone camera in a wide tile, a laptop camera on an upright phone (17 Dec 2026: the face
+ * came out cropped).
+ */
+export function videoFit(videoRatio: number, boxRatio: number): 'cover' | 'contain' {
+  if (!(videoRatio > 0) || !(boxRatio > 0)) return 'cover';
+  const opposite = videoRatio > 1 !== boxRatio > 1;
+  return opposite && Math.max(videoRatio / boxRatio, boxRatio / videoRatio) > 1.25 ? 'contain' : 'cover';
+}
+
+/** A picture's width / height once its first frame is in, or 0. Re-read when the other phone turns. */
+function useVideoRatio(ref: React.RefObject<HTMLVideoElement | null>, key: unknown): { video: number; box: number } {
+  const [r, setR] = React.useState({ video: 0, box: 0 });
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const video = el.videoWidth > 0 && el.videoHeight > 0 ? Math.round((el.videoWidth / el.videoHeight) * 100) / 100 : 0;
+      const box = el.clientWidth > 0 && el.clientHeight > 0 ? Math.round((el.clientWidth / el.clientHeight) * 100) / 100 : 0;
+      setR((p) => (p.video === video && p.box === box ? p : { video, box }));
+    };
+    measure();
+    el.addEventListener('loadedmetadata', measure);
+    el.addEventListener('resize', measure);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    return () => {
+      el.removeEventListener('loadedmetadata', measure);
+      el.removeEventListener('resize', measure);
+      ro?.disconnect();
+    };
+  }, [ref, key]);
+  return r;
+}
+
+/**
+ * The large picture of a video call. It fits the screen by videoFit, and until its first frame it
+ * says it is waiting instead of showing a black screen.
+ */
+export function StageVideo({ stream, mirror, attach }: {
+  stream: MediaStream | null;
+  mirror?: boolean;
+  attach: (el: HTMLVideoElement | null, stream: MediaStream | null) => void;
+}) {
+  const tr = useT();
+  const ref = React.useRef<HTMLVideoElement | null>(null);
+  React.useEffect(() => { attach(ref.current, stream); });
+  const { video, box } = useVideoRatio(ref, stream);
+  const fit = videoFit(video, box);
+  return (
+    <>
+      <video
+        ref={ref}
+        autoPlay
+        playsInline
+        muted
+        className="w-full h-full"
+        data-fit={fit}
+        style={{ objectFit: fit, background: '#0f1115', transform: mirror ? 'scaleX(-1)' : undefined }}
+      />
+      {!video && stream && (
+        <span className={s.stageWait} role="status">{tr("Waiting for video…")}</span>
+      )}
+    </>
+  );
+}
+export const framedStageClass = s.framedStage;
+
+/** Whose picture the large tile is, written on it (design 170). */
+export function StageTag({ name }: { name: string }) {
+  return <span className={s.stageTag} data-testid="call-stage-tag">{name}</span>;
+}
+
+/**
  * The small picture: dragged anywhere, it settles in the nearest corner; a tap (not a drag) swaps
  * it with the large one. Its corners keep clear of the top bar and the dock.
  */
@@ -213,6 +296,8 @@ export function SelfView({
   onSwitchCamera,
   children,
   label,
+  caption,
+  framed = false,
 }: {
   corner: Corner;
   onCorner: (c: Corner) => void;
@@ -220,14 +305,46 @@ export function SelfView({
   onSwitchCamera?: () => void;
   children: React.ReactNode;
   label: string;
+  /** Whose picture it is, written on it (design 162: "You"); the label already says it to screen readers. */
+  caption?: string;
+  /** Design 170: on a computer the large picture is a framed tile; the corners are then the tile's. */
+  framed?: boolean;
 }) {
   const tr = useT();
-  const pos: React.CSSProperties = {
-    top: corner[0] === 't' ? 'calc(max(16px, env(safe-area-inset-top, 16px)) + 64px)' : undefined,
-    bottom: corner[0] === 'b' ? 'calc(max(32px, env(safe-area-inset-bottom, 32px)) + 100px)' : undefined,
-    left: corner[1] === 'l' ? 16 : undefined,
-    right: corner[1] === 'r' ? 16 : undefined,
-  };
+  // The tile takes the picture's shape: wide for a wide camera (a laptop, a phone held sideways), so it
+  // is not cut to a sliver (17 Dec 2026). The video is the first <video> inside.
+  const box = React.useRef<HTMLDivElement | null>(null);
+  const [wide, setWide] = React.useState(false);
+  React.useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const measure = () => {
+      const v = el.querySelector('video');
+      setWide(!!v && v.videoWidth > 0 && v.videoHeight > 0 && v.videoWidth / v.videoHeight > 1.05);
+    };
+    measure();
+    // Media events do not bubble, but they reach an ancestor in the capture phase.
+    el.addEventListener('loadedmetadata', measure, true);
+    el.addEventListener('resize', measure, true);
+    return () => {
+      el.removeEventListener('loadedmetadata', measure, true);
+      el.removeEventListener('resize', measure, true);
+    };
+  });
+  const pos: React.CSSProperties = framed
+    ? {
+        top: corner[0] === 't' ? FRAMED_INSET.top + 16 : undefined,
+        bottom: corner[0] === 'b' ? FRAMED_INSET.bottom + 16 : undefined,
+        left: corner[1] === 'l' ? FRAMED_INSET.side + 16 : undefined,
+        right: corner[1] === 'r' ? FRAMED_INSET.side + 16 : undefined,
+      }
+    : {
+        top: corner[0] === 't' ? 'calc(max(16px, env(safe-area-inset-top, 16px)) + 64px)' : undefined,
+        bottom: corner[0] === 'b' ? 'calc(max(32px, env(safe-area-inset-bottom, 32px)) + 100px)' : undefined,
+        // Clear of the notch on a phone held sideways (the safe areas are then on the left and right).
+        left: corner[1] === 'l' ? 'max(16px, env(safe-area-inset-left, 0px))' : undefined,
+        right: corner[1] === 'r' ? 'max(16px, env(safe-area-inset-right, 0px))' : undefined,
+      };
   return (
     <motion.div
       layout
@@ -242,7 +359,9 @@ export function SelfView({
       }}
       onTap={onTap}
       transition={SPRING.glide}
-      className={s.pip}
+      ref={box}
+      className={`${s.pip} ${wide ? s.pipWide : ''}`}
+      data-shape={wide ? 'wide' : 'upright'}
       style={pos}
       role="button"
       tabIndex={0}
@@ -250,6 +369,7 @@ export function SelfView({
       onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && onTap) { e.preventDefault(); onTap(); } }}
     >
       {children}
+      {caption && <span className={s.pipTag} aria-hidden="true">{caption}</span>}
       {onSwitchCamera && (
         <button
           type="button"
@@ -272,6 +392,27 @@ export function SelfViewOff() {
     <div className={s.pipOff}>
       <VideoOff size={22} strokeWidth={1.8} aria-hidden="true" />
       <span>{tr("Camera off")}</span>
+    </div>
+  );
+}
+
+/**
+ * Design 171 (wave 46): while you share your screen, the bar says with whom, what is shared and how to
+ * stop, in words. The capture is getDisplayMedia({ video: true, audio: false }) in LedgerChatV2: only
+ * the screen, window or tab picked in the browser's own chooser, never sound. The board's file name and
+ * "notifications are hidden" are left out: the browser does not tell the page the first, and nothing
+ * in the app does the second.
+ */
+export function ScreenShareBar({ peerName, onStop }: { peerName: string; onStop: () => void }) {
+  const tr = useT();
+  return (
+    <div role="status" className={s.shareBar} data-testid="call-sharing-bar">
+      <span className={s.shareIcon} aria-hidden="true"><MonitorUp size={17} strokeWidth={2} /></span>
+      <span className={s.shareText}>
+        <span className={s.shareTitle}>{tr("Sharing your screen with {name}", { name: peerName })}</span>
+        <span className={s.shareHint}>{tr("Only what you chose in the browser is shared, without sound.")}</span>
+      </span>
+      <button type="button" className={s.shareStop} onClick={() => { tapFeedback(); onStop(); }}>{tr("Stop sharing")}</button>
     </div>
   );
 }

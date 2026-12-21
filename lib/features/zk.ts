@@ -5,7 +5,8 @@
  * NEXT_PUBLIC_ZK_MODE values:
  *   undefined / 'disabled' — ZK features completely hidden (production default)
  *   'testnet'              — ZK features enabled on Aztec testnet only
- *   'mainnet'              — ZK features enabled on mainnet (requires audit + legal sign-off)
+ *   'mainnet'              — ZK features enabled on mainnet (requires the internal release zk-mainnet,
+ *                            ADR 007, and legal sign-off, OD-8)
  */
 export const ZK_MODE = process.env.NEXT_PUBLIC_ZK_MODE as 'disabled' | 'testnet' | 'mainnet' | undefined;
 

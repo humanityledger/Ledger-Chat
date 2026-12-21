@@ -1,9 +1,10 @@
 'use client';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { PeerAvatar, SectionLabel, EmptyState, PrimaryButton, SecondaryButton, IconButton, Sheet, shortAddr } from './ui/kit';
+import { PeerAvatar, SectionLabel, EmptyState, PrimaryButton, SecondaryButton, IconButton, Sheet, SearchField, shortAddr } from './ui/kit';
+import { LdRadioGroup, LdSegmented } from '@/components/ledger-ds';
 import { loadStatusMedia, parseStatusMedia, STATUS_VIDEO_MAX_SECONDS, StatusMediaError, uploadStatusMedia } from '@/lib/chat/status-media';
-import { useT } from '@/lib/i18n/client';
+import { t, useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { prefetchVerifiedNames, useVerifiedNamesVersion, verifiedNameOf } from '@/lib/personhood/verified-names';
 import { StoryViewer } from './status/StoryViewer';
@@ -24,6 +25,7 @@ const G = {
   trash: <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>,
   info: <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.25" stroke="currentColor" strokeWidth="1.4" /><path d="M8 7.2v4M8 4.9v.1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>,
   ring: <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.6" strokeDasharray="3 2.4" /><circle cx="10" cy="10" r="2.5" fill="currentColor" /></svg>,
+  chev: <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>,
 };
 
 type Mode = 'text' | 'image' | 'video';
@@ -43,7 +45,7 @@ function StatusBody({ story, compact = false }: { story: Story; compact?: boolea
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [story.contentUrl]);
   if (story.mediaType === 'text') return <span className="block text-[14.5px] text-[#15171c] whitespace-pre-wrap break-words">{story.contentUrl}</span>;
-  if (!media || failed) return <span className="block text-[13.5px] text-[#5d6574]">{t("This {value} is not available.", { value: story.mediaType === 'video' ? 'video' : 'photo' })}</span>;
+  if (!media || failed) return <span className="block text-[13.5px] text-[#5b606b]">{t("This {value} is not available.", { value: story.mediaType === 'video' ? 'video' : 'photo' })}</span>;
   if (!src) return <span className={`block rounded-xl lg-card ${compact ? 'h-24 w-24' : 'h-48 w-full'}`} aria-label={t("Loading")} />;
   const cls = `block rounded-xl lg-card object-cover ${compact ? 'h-24 w-24' : 'max-h-[60vh] w-full object-contain'}`;
   return story.mediaType === 'video'
@@ -83,9 +85,10 @@ const MAX = 700;
 
 const ago = (ts: string | number) => {
   const diff = Date.now() - new Date(ts).getTime();
-  if (diff < 60_000) return 'Just now';
-  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)} min ago`;
-  return `${Math.floor(diff / 3_600_000)} h ago`;
+  // Translated (lib/i18n/messages): it was always English.
+  if (diff < 60_000) return t('Just now');
+  if (diff < 3_600_000) return t('{n} min ago', { n: Math.floor(diff / 60_000) });
+  return t('{n} h ago', { n: Math.floor(diff / 3_600_000) });
 };
 
 export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, myName, contacts, onOpenChat, sendViewReceipts = true }) => {
@@ -110,13 +113,16 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [picked, setPicked] = useState<Set<string> | null>(null); // null = all contacts
+  const [audienceQuery, setAudienceQuery] = useState('');
+  // Designs 148 and 149: the composer, and who sees the story as a step of its own.
+  const [step, setStep] = useState<'compose' | 'audience'>('compose');
   const [viewing, setViewing] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
   const resetComposer = () => {
-    setComposer(false); setDraft(''); setMode('text'); setFile(null); setPreview(null); setPicked(null);
+    setComposer(false); setDraft(''); setMode('text'); setFile(null); setPreview(null); setPicked(null); setAudienceQuery(''); setStep('compose');
   };
 
   const pickFile = (f: File | undefined) => {
@@ -229,8 +235,8 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
           </span>
           <button type="button" onClick={() => (mine.length ? setViewingMine(true) : setComposer(true))} className="flex-1 min-w-0 text-left">
             <span className="flex items-center gap-1 text-[15.5px] font-medium text-[#15171c]">{t("My status")}<GoldTickFor address={myAddress} size={15} /></span>
-            <span className="block text-[13.5px] text-[#5d6574]">
-              {mine.length === 0 ? t("Share a text, photo or short video for 24 hours") : t("{length} active {value}", { length: mine.length, value: mine.length === 1 ? 'status' : 'statuses' })}
+            <span className="block text-[13.5px] text-[#5b606b]">
+              {mine.length === 0 ? t("Share a text, photo or short video for 24 hours") : (mine.length === 1 ? t("1 active status") : t("{count} active statuses", { count: mine.length }))}
             </span>
           </button>
         </div>
@@ -240,8 +246,8 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
               <li key={s.id} className="flex items-start gap-2 py-2 border-t border-[#eceef2] first:border-t-0">
                 <span className="flex-1 min-w-0">
                   <StatusBody story={s} compact />
-                  <span className="block text-[12.5px] text-[#a3a9b4] mt-0.5">
-                    {ago(s.createdAt)} · {s.audienceSize ? `${s.audienceSize} ${s.audienceSize === 1 ? 'contact' : 'contacts'}` : t("All my contacts")}
+                  <span className="block text-[12.5px] text-[#5b606b] mt-0.5">
+                    {ago(s.createdAt)} · {s.audienceSize ? t(s.audienceSize === 1 ? '{count} contact' : '{count} contacts', { count: s.audienceSize }) : t("All my contacts")}
                     {typeof s.viewCount === 'number' && (
                       <button type="button" onClick={() => setViewingMine(true)} className="ml-1 font-medium text-[#3d424b] underline-offset-2 hover:underline">
                         · {t("{n} views", { n: s.viewCount })}
@@ -249,7 +255,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
                     )}
                   </span>
                 </span>
-                <IconButton label={t("Delete status")} onClick={() => remove(s.id)} className="text-[#5d6574] hover:text-[#FF3B30]">
+                <IconButton label={t("Delete status")} onClick={() => remove(s.id)} className="text-[#5b606b] hover:text-[#FF3B30]">
                   {G.trash}
                 </IconButton>
               </li>
@@ -260,7 +266,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
 
       <SectionLabel>{t("Recent")}</SectionLabel>
       {loading ? (
-        <p className="px-4 py-6 text-[14px] text-[#a3a9b4]">{t("Loading")}</p>
+        <p className="px-4 py-6 text-[14px] text-[#5b606b]">{t("Loading")}</p>
       ) : Object.keys(byAuthor).length === 0 ? (
         <EmptyState
           icon={G.ring}
@@ -282,12 +288,12 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
                 <span className="flex-1 min-w-0">
                   <span className="flex items-baseline justify-between gap-2">
                     <span className="flex items-center gap-1 min-w-0 text-[15.5px] font-medium text-[#15171c]"><span className="truncate">{nameOf(author)}</span><GoldTickFor address={author} size={15} /></span>
-                    <span className="text-[12.5px] text-[#a3a9b4] shrink-0">{ago(list[0].createdAt)}</span>
+                    <span className="text-[12.5px] text-[#5b606b] shrink-0">{ago(list[0].createdAt)}</span>
                   </span>
                   <span className="block text-[14px] text-[#4a505c] mt-0.5 line-clamp-2">
                     {list[0].mediaType === 'text' ? list[0].contentUrl : list[0].mediaType === 'video' ? t("Video") : t("Photo")}
                   </span>
-                  {list.length > 1 && <span className="block text-[12.5px] text-[#a3a9b4] mt-0.5">{t("and {value} more", { value: list.length - 1 })}</span>}
+                  {list.length > 1 && <span className="block text-[12.5px] text-[#5b606b] mt-0.5">{t("and {value} more", { value: list.length - 1 })}</span>}
                 </span>
               </button>
             </li>
@@ -314,35 +320,79 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
           isMine
           sendViewReceipts={sendViewReceipts}
           onClose={() => { setViewingMine(false); load(); }}
+          onDelete={(id) => void remove(id)}
         />
       )}
 
       <Sheet
         open={composer}
-        onClose={resetComposer}
-        title={t("New status")}
-        subtitle={t("Visible for 24 hours")}
-        footer={
+        onClose={step === 'audience' ? () => setStep('compose') : resetComposer}
+        title={step === 'audience' ? t("Who sees your story") : t("New story")}
+        subtitle={step === 'audience' ? undefined : t("Visible for 24 hours")}
+        footer={step === 'audience' ? (
+          <div className="flex items-center justify-end gap-2">
+            <PrimaryButton onClick={() => setStep('compose')} disabled={picked !== null && picked.size === 0}>{t("Done")}</PrimaryButton>
+          </div>
+        ) : (
           <div className="flex items-center justify-end gap-2">
             <SecondaryButton onClick={resetComposer}>{t("Cancel")}</SecondaryButton>
-            <PrimaryButton onClick={post} disabled={!canPost || posting}>{posting ? t("Posting") : t("Post")}</PrimaryButton>
+            <PrimaryButton onClick={post} disabled={!canPost || posting}>{posting ? t("Posting") : t("Post for 24 hours")}</PrimaryButton>
           </div>
-        }
+        )}
       >
         <div className="px-5 pb-4">
-          <div role="tablist" aria-label={t("Status type")} className="flex gap-2 mb-3">
-            {([['text', 'Text'], ['image', 'Photo'], ['video', 'Video']] as const).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={mode === id}
-                onClick={() => { setMode(id); setFile(null); setPreview(null); }}
-                className={`icon-btn h-8 px-3 rounded-full text-[13px] font-medium border transition-colors ${mode === id ? 'bg-[#15171c] lg-ink border-[#15171c] text-white' : 'lg-pill border-transparent text-[#15171c]'}`}
-              >
-                {label}
-              </button>
-            ))}
+          {step === 'audience' ? (
+            /* Design 149 (and 155): who sees it, and the list you choose, searchable. The API takes
+               everyone or a list; "except…", replies and screenshot alerts do not exist, so they are not shown. */
+            <div className="flex flex-col gap-2" data-testid="story-audience">
+              <LdRadioGroup
+                label={t("Who can see it")}
+                value={picked === null ? 'all' : 'some'}
+                onChange={(v) => { if (v === 'all') setPicked(null); else if (contacts.length > 0) setPicked(prev => prev ?? new Set()); }}
+                options={[
+                  { value: 'all', label: t("My contacts"), hint: t("Everyone who saved you as a contact") },
+                  { value: 'some', label: t("Only share with…"), hint: picked !== null ? t("{count} chosen", { count: picked.size }) : contacts.length === 0 ? t("You have no contacts yet") : t("A list you choose") },
+                ]}
+              />
+              {picked !== null && (
+                <>
+                  <SearchField value={audienceQuery} onChange={setAudienceQuery} placeholder={t("Search contacts")} />
+                  <ul className="ld-card max-h-56 overflow-y-auto list-none m-0 p-0" aria-label={t("Only share with…")}>
+                    {contacts
+                      .filter(c => { const q = audienceQuery.trim().toLowerCase(); return !q || nameOf(c.peerAddress).toLowerCase().includes(q) || c.peerAddress.toLowerCase().includes(q); })
+                      .map(c => {
+                        const a = c.peerAddress.toLowerCase();
+                        const on = picked.has(a);
+                        return (
+                          <li key={a}>
+                            <button
+                              type="button"
+                              role="checkbox"
+                              aria-checked={on}
+                              className="ld-row"
+                              onClick={() => setPicked(prev => { const n = new Set(prev || []); if (on) n.delete(a); else n.add(a); return n; })}
+                            >
+                              <span className="ld-row__icon"><PeerAvatar address={c.peerAddress} name={nameOf(c.peerAddress)} size={36} /></span>
+                              <span className="ld-row__text"><span className="ld-body flex items-center gap-1 min-w-0" style={{ fontWeight: 500 }}><span className="truncate">{nameOf(c.peerAddress)}</span><GoldTickFor address={c.peerAddress} size={14} /></span></span>
+                              <span className="ld-radio" data-checked={on} aria-hidden="true" />
+                            </button>
+                          </li>
+                        );
+                      })}
+                  </ul>
+                </>
+              )}
+              <p className="ld-small">{t("Only people who saved you as a contact can ever see your status.")}</p>
+            </div>
+          ) : (<>
+          {/* Designs 148 and 152: the kind of story, one segmented control. */}
+          <div className="mb-3">
+            <LdSegmented
+              label={t("Status type")}
+              value={mode}
+              onChange={(id) => { setMode(id); setFile(null); setPreview(null); }}
+              options={[{ value: 'text', label: t("Text") }, { value: 'image', label: t("Photo") }, { value: 'video', label: t("Video") }]}
+            />
           </div>
           {mode !== 'text' ? (
             <>
@@ -354,14 +404,23 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
                 onChange={e => pickFile(e.target.files?.[0])}
               />
               {preview ? (
-                mode === 'video'
-                  ? <video src={preview} className="w-full max-h-64 rounded-xl border border-[#e4e7ec] object-contain" controls muted playsInline />
-                  : <img src={preview} alt={t("Selected photo")} className="w-full max-h-64 rounded-xl border border-[#e4e7ec] object-contain" />
+                <div className="ld-card mb-2">
+                  {mode === 'video'
+                    ? <video src={preview} className="block w-full max-h-64 object-contain" controls muted playsInline />
+                    : <img src={preview} alt={t("Selected photo")} className="block w-full max-h-64 object-contain" />}
+                </div>
               ) : null}
-              <button type="button" onClick={() => fileRef.current?.click()} className="mt-2 h-10 w-full rounded-xl lg-card text-[14px] font-medium text-[#15171c]">
+              <button type="button" onClick={() => fileRef.current?.click()} className="ld-btn ld-btn--secondary w-full" style={{ minHeight: 44 }}>
                 {file ? t("Choose another") : mode === 'image' ? t("Choose a photo") : t("Choose a video (up to {STATUS_VIDEO_MAX_SECONDS} s)", { STATUS_VIDEO_MAX_SECONDS })}
               </button>
-              <p className="text-[12.5px] text-[#a3a9b4] mt-1">{t("Up to 20 MB.")}</p>
+              <p className="ld-small mt-1">{t("Up to 20 MB.")}</p>
+              {/* Design 152: where the photo goes and for how long (app/api/chat/stories/media: 24 h, then 404). */}
+              <p className="ld-note mt-3" data-testid="story-media-note">
+                <span className="mt-[2px] shrink-0" aria-hidden="true">{G.info}</span>
+                <span>{mode === 'video'
+                  ? t("The video is stored on our server, encrypted at rest, and stops being available after 24 hours.")
+                  : t("The photo is stored on our server, encrypted at rest, and stops being available after 24 hours.")}</span>
+              </p>
             </>
           ) : (<>
           <textarea
@@ -369,46 +428,29 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
             value={draft}
             onChange={e => setDraft(e.target.value.slice(0, MAX))}
             placeholder={t("What would you like to share?")}
+            aria-label={t("What would you like to share?")}
             rows={5}
-            className="w-full text-[15.5px] text-[#15171c] placeholder:text-[#a3a9b4] resize-none outline-none border border-[#d9dde3] rounded-xl p-3 focus:border-[#15171c] focus:ring-2 focus:ring-[#15171c]/10"
+            className="ld-body w-full resize-none outline-none rounded-[10px] border p-3 bg-[var(--ld-surface)] border-[var(--ld-control-line)] placeholder:text-[var(--ld-text-3)] focus:border-[var(--ld-ink)]"
           />
-          <p className="text-[12.5px] text-[#a3a9b4] text-right tabular-nums mt-1">{draft.length} / {MAX}</p>
+          <p className="ld-small text-right tabular-nums mt-1">{draft.length} / {MAX}</p>
           </>)}
 
-          <fieldset className="mt-4">
-            <legend className="text-[13px] font-semibold text-[#15171c] mb-2">{t("Who can see it")}</legend>
-            <label className="flex items-center gap-2 py-1 text-[14px] text-[#15171c]">
-              <input type="radio" name="status-audience" checked={picked === null} onChange={() => setPicked(null)} />
-              {t("All my contacts who saved me")}
-            </label>
-            <label className="flex items-center gap-2 py-1 text-[14px] text-[#15171c]">
-              <input type="radio" name="status-audience" checked={picked !== null} onChange={() => setPicked(new Set())} disabled={contacts.length === 0} />
-              {t("Only some contacts")}
-            </label>
-            {picked !== null && (
-              <ul className="mt-1 max-h-40 overflow-y-auto rounded-xl border border-[#e4e7ec]">
-                {contacts.map(c => {
-                  const a = c.peerAddress.toLowerCase();
-                  return (
-                    <li key={a}>
-                      <label className="flex items-center gap-2 px-3 py-2 text-[14px] text-[#15171c]">
-                        <input
-                          type="checkbox"
-                          checked={picked.has(a)}
-                          onChange={e => setPicked(prev => { const n = new Set(prev || []); if (e.target.checked) n.add(a); else n.delete(a); return n; })}
-                        />
-                        <span className="truncate">{nameOf(c.peerAddress)}</span><GoldTickFor address={c.peerAddress} size={14} />
-                      </label>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-            <p className="text-[12.5px] text-[#a3a9b4] mt-1">{t("Only people who saved you as a contact can ever see your status.")}</p>
-          </fieldset>
+          {/* Design 148: who will see it, one row that opens 149. */}
+          <div className="ld-card mt-4">
+            <button type="button" className="ld-row" onClick={() => setStep('audience')} data-testid="story-audience-row">
+              <span className="ld-row__text">
+                <span className="ld-label block">{t("Who can see it")}</span>
+                <span className="ld-body block truncate" style={{ fontWeight: 500 }}>
+                  {picked === null ? t("My contacts") : t("{count} chosen", { count: picked.size })}
+                </span>
+              </span>
+              <span style={{ color: 'var(--ld-text-3)' }}>{G.chev}</span>
+            </button>
+          </div>
 
-          <p className="mt-3 flex items-start gap-2 text-[13.5px] text-[#4a505c] leading-relaxed">
-            {t("{0}Status is stored on our server and is not end-to-end encrypted. Photos and videos are encrypted at rest, but the server holds their key.", { 0: <span className="mt-[2px] shrink-0 text-[#5d6574]">{G.info}</span> })}</p>
+          <p className="ld-note mt-3">
+            {t("{0}Status is stored on our server and is not end-to-end encrypted. Photos and videos are encrypted at rest, but the server holds their key.", { 0: <span className="mt-[2px] shrink-0" aria-hidden="true">{G.info}</span> })}</p>
+          </>)}
         </div>
       </Sheet>
     </div>

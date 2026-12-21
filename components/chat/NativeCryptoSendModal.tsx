@@ -30,36 +30,17 @@ import { toast } from 'sonner';
 import { checkEvmSend, parseAmount } from '@/lib/payments/rails';
 import { useT } from '@/lib/i18n/client';
 import { PUBLIC_TIP_TOKENS, resolveTipToken, type PublicTipSymbol } from '@/lib/payments/publicTipTokens';
+import { TokenLogo } from '@/components/tokens/TokenLogo';
 
 const MAINNET = 1;
 
 // ── Token config ──────────────────────────────────────────────────────────────
+// The coins' own marks (components/tokens/TokenLogo.tsx, public/tokens; 16 Dec 2026), not coloured letters.
 const TOKEN_ICONS: Record<PublicTipSymbol, React.ReactNode> = {
-  ETH: (
-      <svg width="20" height="20" viewBox="0 0 256 417" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path fill="#627EEA" d="M127.961 0L125.802 7.22v269.995l2.159 2.155 127.962-75.638z"/>
-        <path fill="#3C3C3B" d="M127.961 0L0 203.732l127.961 75.638V0z"/>
-        <path fill="#627EEA" d="M127.961 304.218L126.351 306.19v97.833l127.961-180.245z"/>
-        <path fill="#3C3C3B" d="M127.961 404.023V304.218L0 223.778z"/>
-        <path fill="#141414" d="M127.961 279.37L255.92 203.732l-127.959-58.206z"/>
-        <path fill="#393939" d="M0 203.732l127.961 75.638V145.526z"/>
-      </svg>
-  ),
-  USDC: (
-      <div className="icon-btn w-5 h-5 rounded-full bg-[#2775CA] flex items-center justify-center">
-        <span className="text-white text-[12px] font-semibold">$</span>
-      </div>
-  ),
-  USDT: (
-      <div className="icon-btn w-5 h-5 rounded-full bg-[#26A17B] flex items-center justify-center">
-        <span className="text-white text-[12px] font-semibold">₮</span>
-      </div>
-  ),
-  DAI: (
-      <div className="icon-btn w-5 h-5 rounded-full bg-[#F5AC37] flex items-center justify-center">
-        <span className="text-white text-[11px] font-semibold">D</span>
-      </div>
-  ),
+  ETH: <TokenLogo symbol="ETH" size={20} />,
+  USDC: <TokenLogo symbol="USDC" size={20} />,
+  USDT: <TokenLogo symbol="USDT" size={20} />,
+  DAI: <TokenLogo symbol="DAI" size={20} />,
 };
 
 // Symbols, contracts and decimals come from lib/payments/publicTipTokens.ts,
@@ -324,7 +305,7 @@ export function NativeCryptoSendModal({
                     onClick={() => { setSelectedToken(t); setShowTokenPicker(false); setAmount(''); }}
                     className={`w-full min-h-[44px] flex items-center gap-3 px-4 py-3 hover:bg-[#F7F8FA] transition-colors duration-150 ease-out ${t.symbol === selectedToken.symbol ? 'bg-[#F7F8FA]' : ''}`}
                   >
-                    {tr(t.icon)}
+                    {t.icon}
                     <div className="text-left flex-1">
                       <p className="text-[14px] font-semibold text-[#15171C]">{tr(t.symbol)}</p>
                       <p className="text-[12.5px] text-[#475467]">{tr(t.name)}</p>
@@ -347,7 +328,7 @@ export function NativeCryptoSendModal({
                 value={amount}
                 readOnly={lockAmount}
                 onChange={(e) => setAmount(e.target.value.replace(',', '.'))}
-                className="flex-1 bg-transparent text-[28px] font-semibold tabular-nums text-[#15171C] outline-none placeholder:text-black/20 w-0"
+                className="flex-1 bg-transparent text-[28px] font-semibold tabular-nums text-[#15171C] outline-none placeholder:text-[#5b606b] w-0"
               />
               <span className="text-[16px] font-semibold text-[#475467] shrink-0">{selectedToken.symbol}</span>
             </div>

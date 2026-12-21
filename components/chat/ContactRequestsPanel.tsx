@@ -1,26 +1,37 @@
 "use client";
 
 /**
- * Contact Requests: everyone who asked to talk to you, in one place (1 Dec 2026).
+ * Contact Requests: everyone who asked to talk to you, in one place (1 Dec 2026), on the board
+ * structure of designs 182-190, 197 and 198 (14 Dec 2026, docs/design/INTEGRATION_MAP.md).
  *
- * Two sources, shown together:
- *  - requests stored by the server: someone tapped Add in search, opened your QR code or link, or
- *    started a chat with your @username (components/terminal/LedgerChatV2.tsx sends one);
- *  - first messages from strangers held by your privacy shield (lib/g8/quarantine.ts), which until
- *    now were visible only in the Human Verification Center.
- * Styled like /connect and the ZKPassport verification (components/chat/sheets/HumanSheet.module.css).
+ * Two sources:
+ *  - New (182): requests stored by the server: someone tapped Add in search, opened your QR code or
+ *    link, or started a chat with your @username (components/terminal/LedgerChatV2.tsx sends one);
+ *  - Filtered (187): first messages from strangers held by your privacy shield (lib/g8/quarantine.ts),
+ *    which do not ring or notify until you accept them.
+ * A tap opens the request (183) with only what we know: verified or not, and when it came. Requests
+ * you sent (189, 190) come from GET /api/chat/contacts/request?direction=outgoing. Invite (198)
+ * shares the site only; "Your contacts" (197) says what is true: the app never reads the phone's
+ * address book (no Contacts API call anywhere in the code).
+ *
+ * Not copied from the boards, because the code does not have them: communities in common and account
+ * age (183), withdrawing a sent request (189, no API), comparing safety numbers on the first chat (186).
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Check, X } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Check, Clock, Copy, Filter, Lock, Send, Shield, UserPlus, X, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { useT } from '@/lib/i18n/client';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { acceptRequest, dismissRequest, listQuarantined, QUARANTINE_EVENT } from '@/lib/g8/quarantine';
+import { inviteText, requestAge, sentState, type SentState } from '@/lib/chat/contact-requests';
+import { EmptyState } from './ui/kit';
 import s from './sheets/HumanSheet.module.css';
 import { useSheetMotion } from '@/lib/ui/sheet-motion';
+import { ConfirmDialog } from './ui/ConfirmDialog';
+import { LdBar, LdButton, LdCard, LdHeader, LdNote, LdRow, LdSection, LdSegmented, LdStatus } from '@/components/ledger-ds';
 
 interface ContactRequest {
   id: string;
@@ -43,42 +54,49 @@ interface ContactRequestsPanelProps {
   onAccepted?: (peerAddress: string, nickname: string) => void;
 }
 
+type Tab = 'new' | 'filtered';
+type View =
+  | { kind: 'list' }
+  | { kind: 'request'; req: ContactRequest }
+  | { kind: 'held'; peer: string }
+  | { kind: 'sent' }
+  | { kind: 'sent-one'; req: ContactRequest }
+  | { kind: 'invite' }
+  | { kind: 'address-book' };
+
 const short = (a: string) => (a.length > 14 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a);
 
-function ago(iso: string, t: ReturnType<typeof useT>): string {
-  const ms = Date.now() - new Date(iso).getTime();
-  if (!Number.isFinite(ms) || ms < 0) return '';
-  const m = Math.floor(ms / 60_000);
-  if (m < 1) return t('just now');
-  if (m < 60) return t('{n} min ago', { n: m });
-  const h = Math.floor(m / 60);
-  if (h < 24) return t('{n} h ago', { n: h });
-  return t('{n} d ago', { n: Math.floor(h / 24) });
-}
-
-/** An original illustration: a passport-like card with a hologram ring. */
-function EmptyArt() {
+/**
+ * One sheet for every view, so moving between the inbox and a request keeps the same surface. It
+ * rises with the shared sheet motion (lib/ui/sheet-motion.ts) and leaves with it: the chat keeps
+ * this panel inside AnimatePresence.
+ */
+function Shell({ title, subtitle, onBack, onClose, footer, overlay, children }: {
+  title: string;
+  subtitle?: string;
+  onBack?: () => void;
+  onClose: () => void;
+  footer?: React.ReactNode;
+  overlay?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const t = useT();
+  const motionProps = useSheetMotion();
   return (
-    <svg width="148" height="104" viewBox="0 0 148 104" aria-hidden="true">
-      <defs>
-        <linearGradient id="crCard" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#f1f2f5" />
-        </linearGradient>
-        <linearGradient id="crGold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f6e3a1" />
-          <stop offset="0.5" stopColor="#c9a24a" />
-          <stop offset="1" stopColor="#fff4cc" />
-        </linearGradient>
-      </defs>
-      <rect x="10" y="10" width="128" height="84" rx="16" fill="url(#crCard)" stroke="#e3e5ea" />
-      <circle cx="44" cy="52" r="20" fill="none" stroke="url(#crGold)" strokeWidth="3" />
-      <circle cx="44" cy="46" r="7" fill="#d9dce2" />
-      <path d="M30 64c3-8 9-11 14-11s11 3 14 11" fill="#d9dce2" />
-      <rect x="76" y="36" width="46" height="7" rx="3.5" fill="#e3e5ea" />
-      <rect x="76" y="50" width="34" height="7" rx="3.5" fill="#eceef1" />
-      <rect x="76" y="64" width="40" height="7" rx="3.5" fill="#eceef1" />
-    </svg>
+    <motion.div {...motionProps.scrim} className={s.scrim} onClick={onClose}>
+      <motion.div role="dialog" aria-modal="true" aria-label={title} {...motionProps.sheet} onClick={e => e.stopPropagation()} className={s.sheet}>
+        <LdHeader
+          title={title}
+          subtitle={subtitle}
+          onBack={onBack}
+          backLabel={t('Back')}
+          right={<button type="button" className="ld-icon-btn" onClick={onClose} aria-label={t('Close')}><X size={18} /></button>}
+        />
+        <div className={s.body}>{children}</div>
+        {footer}
+      </motion.div>
+      {overlay ? <div onClick={e => e.stopPropagation()}>{overlay}</div> : null}
+    </motion.div>
   );
 }
 
@@ -87,8 +105,17 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
   const me = myAddress.toLowerCase();
   const [requests, setRequests] = useState<ContactRequest[]>([]);
   const [held, setHeld] = useState<string[]>([]);
+  const [sent, setSent] = useState<ContactRequest[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [processingIds, setProcessingIds] = useState<Set<string>>(new Set());
+  const [tab, setTab] = useState<Tab>('new');
+  const [view, setView] = useState<View>({ kind: 'list' });
+  const [confirmAll, setConfirmAll] = useState(false);
+
+  const age = (iso: string | null | undefined) => {
+    const a = requestAge(iso);
+    return a ? t(a.key, a.n != null ? { n: a.n } : undefined) : '';
+  };
 
   const loadRequests = useCallback(async () => {
     try {
@@ -104,6 +131,16 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
     }
   }, []);
 
+  const loadSent = useCallback(async () => {
+    try {
+      const res = await fetch('/api/chat/contacts/request?direction=outgoing', { credentials: 'include', cache: 'no-store' });
+      const data = res.ok ? await res.json() : {};
+      setSent(Array.isArray(data.requests) ? data.requests : []);
+    } catch {
+      setSent(prev => prev ?? []);
+    }
+  }, []);
+
   const loadHeld = useCallback(() => setHeld(me ? listQuarantined(me) : []), [me]);
 
   useEffect(() => {
@@ -113,6 +150,8 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
     window.addEventListener(QUARANTINE_EVENT, loadHeld);
     return () => { clearInterval(interval); window.removeEventListener(QUARANTINE_EVENT, loadHeld); };
   }, [loadRequests, loadHeld]);
+
+  useEffect(() => { if (view.kind === 'sent') loadSent(); }, [view.kind, loadSent]);
 
   const busy = (id: string, on: boolean) => setProcessingIds(prev => { const n = new Set(prev); if (on) n.add(id); else n.delete(id); return n; });
 
@@ -131,6 +170,7 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
         return;
       }
       setRequests(prev => prev.filter(r => r.id !== request.id));
+      setView({ kind: 'list' });
       if (action === 'accept') {
         toast.success(t("You're now connected with {nickname}!", { nickname: request.user.nickname }));
         onAccepted?.(request.fromAddress, request.user.nickname);
@@ -147,6 +187,7 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
   const acceptHeld = (peer: string) => {
     acceptRequest(me, peer);
     setHeld(prev => prev.filter(p => p !== peer));
+    setView({ kind: 'list' });
     toast.success(t('Accepted. Their messages and calls now reach you.'));
     onAccepted?.(peer, '');
   };
@@ -154,103 +195,269 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
   const dismissHeld = (peer: string) => {
     dismissRequest(me, peer);
     setHeld(prev => prev.filter(p => p !== peer));
+    setView({ kind: 'list' });
   };
 
-  const total = requests.length + held.length;
-  // Rises from the bottom on phones, settles in on wider screens; exits the same way (lib/ui/sheet-motion.ts).
-  const motionProps = useSheetMotion();
+  const dismissAllHeld = () => {
+    for (const p of held) dismissRequest(me, p);
+    setHeld([]);
+    setConfirmAll(false);
+  };
+
+  const invite = t('Join me on Ledger Chat: {link}', { link: inviteText(typeof window !== 'undefined' ? window.location.origin : null) });
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  const shareInvite = async () => {
+    try { await navigator.share({ text: invite }); } catch { /* closed by the person */ }
+  };
+  const copyInvite = async () => {
+    try { await navigator.clipboard.writeText(invite); toast.success(t('Copied')); } catch { toast.error(t('Could not copy')); }
+  };
+
+  const back = () => setView({ kind: 'list' });
+  const avatar = (address: string, photo?: string | null, size = 40) => <UserAvatar address={address} photo={photo ?? null} size={size} />;
+  const verifiedStatus = (v: boolean) => v
+    ? <LdStatus kind="ok">{t('Verified person')}</LdStatus>
+    : <LdStatus kind="muted">{t('Not verified')}</LdStatus>;
+  const sentStatus = (s: SentState) =>
+    s === 'accepted' ? <LdStatus kind="ok">{t('Accepted')}</LdStatus>
+    : s === 'not-accepted' ? <LdStatus kind="danger">{t('Not accepted')}</LdStatus>
+    : <LdStatus kind="muted">{t('Waiting for an answer')}</LdStatus>;
+
+  // ── One request (183) ──────────────────────────────────────────────────
+  if (view.kind === 'request') {
+    const r = view.req;
+    const processing = processingIds.has(r.id);
+    return (
+      <Shell
+        onClose={onClose}
+        onBack={back}
+        title={t('Request')}
+        footer={
+          <LdBar
+            primary={<LdButton onClick={() => handleAction(r, 'accept')} disabled={processing}>{t('Accept')}</LdButton>}
+            secondary={<LdButton variant="secondary" onClick={() => handleAction(r, 'reject')} disabled={processing}>{t('Delete')}</LdButton>}
+          />
+        }
+      >
+        <div className="flex flex-col gap-3" data-testid="request-detail">
+          <LdCard padded>
+            <div className="flex flex-col items-center text-center gap-1">
+              {avatar(r.user.address, r.user.avatarUrl, 72)}
+              <p className="ld-title mt-2 flex items-center gap-1">{r.user.nickname}<GoldTickFor address={r.user.address} size={15} /></p>
+              <p className="ld-small tabular-nums">{short(r.user.address)}</p>
+            </div>
+          </LdCard>
+          <LdSection>{t('What we know')}</LdSection>
+          <LdCard>
+            <LdRow title={t('Verified person')} trailing={verifiedStatus(r.user.isVerified)} />
+            <LdRow title={t('Request sent')} trailing={<span className="ld-meta">{age(r.createdAt)}</span>} />
+          </LdCard>
+        </div>
+      </Shell>
+    );
+  }
+
+  // ── A first message held by the shield (187, one) ──────────────────────
+  if (view.kind === 'held') {
+    const p = view.peer;
+    return (
+      <Shell
+        onClose={onClose}
+        onBack={back}
+        title={t('Request')}
+        footer={
+          <LdBar
+            primary={<LdButton onClick={() => acceptHeld(p)}>{t('Accept')}</LdButton>}
+            secondary={<LdButton variant="secondary" onClick={() => dismissHeld(p)}>{t('Delete')}</LdButton>}
+            help={t('When you accept, their messages and calls reach you.')}
+          />
+        }
+      >
+        <div className="flex flex-col gap-3" data-testid="held-detail">
+          <LdCard padded>
+            <div className="flex flex-col items-center text-center gap-1">
+              {avatar(p, null, 72)}
+              <p className="ld-title mt-2 flex items-center gap-1 tabular-nums">{short(p)}<GoldTickFor address={p} size={15} /></p>
+              <p className="ld-small">{t('Wrote to you for the first time')}</p>
+            </div>
+          </LdCard>
+          <LdNote icon="pause">{t('Held by your privacy shield: it did not ring or notify you.')}</LdNote>
+        </div>
+      </Shell>
+    );
+  }
+
+  // ── Requests you sent (189, 190) ───────────────────────────────────────
+  if (view.kind === 'sent-one') {
+    const r = view.req;
+    const st = sentState(r.status);
+    return (
+      <Shell
+        onClose={onClose}
+        onBack={() => setView({ kind: 'sent' })}
+        title={st === 'not-accepted' ? t('Not accepted') : t('Request sent')}
+        subtitle={t('To {name}', { name: r.user.nickname })}
+        footer={<LdBar primary={<LdButton onClick={() => setView({ kind: 'sent' })}>{t('Back')}</LdButton>} />}
+      >
+        <div data-testid={`sent-${st}`}>
+          {st === 'not-accepted' ? (
+            <EmptyState icon={<XCircle size={22} />} title={t('They did not accept your request')} text={t('We do not tell you whether they declined it or deleted it.')} />
+          ) : st === 'accepted' ? (
+            <EmptyState icon={<Check size={22} />} title={t('Accepted')} text={t('You can write to {name} from your chats.', { name: r.user.nickname })} />
+          ) : (
+            <EmptyState icon={<Clock size={22} />} title={t('Waiting for an answer')} text={t('{name} sees your request when they open Ledger Chat. You will not know whether they saw it until they accept.', { name: r.user.nickname })} />
+          )}
+        </div>
+      </Shell>
+    );
+  }
+
+  if (view.kind === 'sent') {
+    return (
+      <Shell onClose={onClose} onBack={back} title={t('Requests you sent')}>
+        <div className="flex flex-col gap-3" data-testid="sent-list">
+          {sent === null ? (
+            <p className="ld-meta text-center py-6" role="status">{t('Loading')}</p>
+          ) : sent.length === 0 ? (
+            <EmptyState icon={<Send size={22} />} title={t('No requests sent')} text={t('When you add someone, the request shows here until they answer.')} />
+          ) : (
+            <LdCard>
+              {sent.map(r => (
+                <LdRow
+                  key={r.id}
+                  leading={avatar(r.user.address, r.user.avatarUrl)}
+                  title={r.user.nickname}
+                  subtitle={sentStatus(sentState(r.status))}
+                  onClick={() => setView({ kind: 'sent-one', req: r })}
+                />
+              ))}
+            </LdCard>
+          )}
+        </div>
+      </Shell>
+    );
+  }
+
+  // ── Invite someone (198) ───────────────────────────────────────────────
+  if (view.kind === 'invite') {
+    return (
+      <Shell onClose={onClose} onBack={back} title={t('Invite someone')}>
+        <div className="flex flex-col gap-3" data-testid="invite">
+          <LdCard padded>
+            <p className="ld-body" style={{ fontWeight: 600 }}>{t('Join Ledger Chat')}</p>
+            <p className="ld-meta mt-1 [overflow-wrap:anywhere]">{invite}</p>
+          </LdCard>
+          <LdCard>
+            {canShare && <LdRow leading={<Send size={18} aria-hidden="true" />} title={t('Send with another app')} onClick={shareInvite} />}
+            <LdRow leading={<Copy size={18} aria-hidden="true" />} title={t('Copy the text')} onClick={copyInvite} />
+          </LdCard>
+          <LdNote icon="check">{t('We do not know who you invite: the text goes through the app you choose.')}</LdNote>
+        </div>
+      </Shell>
+    );
+  }
+
+  // ── Your address book (197) ────────────────────────────────────────────
+  if (view.kind === 'address-book') {
+    return (
+      <Shell onClose={onClose} onBack={back} title={t('Your contacts')}>
+        <div className="flex flex-col gap-3" data-testid="address-book">
+          <EmptyState icon={<Shield size={22} />} title={t('We do not read your contacts')} text={t("Ledger Chat does not upload your phone's contacts. Nobody learns who you know, not even us.")} />
+          <LdCard padded>
+            <p className="ld-body" style={{ fontWeight: 600 }}>{t('How to find your people')}</p>
+            <ul className="ld-meta mt-2 list-disc pl-5 space-y-1">
+              <li>{t('Share your username or your link.')}</li>
+              <li>{t('Scan each other’s codes in person.')}</li>
+              <li>{t('Join a community with an invitation.')}</li>
+            </ul>
+          </LdCard>
+        </div>
+      </Shell>
+    );
+  }
+
+  // ── The inbox (182) and the filtered tab (187) ─────────────────────────
+  const more = (
+    <LdCard>
+      <LdRow leading={<Send size={18} aria-hidden="true" />} title={t('Requests you sent')} onClick={() => setView({ kind: 'sent' })} />
+      <LdRow leading={<UserPlus size={18} aria-hidden="true" />} title={t('Invite someone')} onClick={() => setView({ kind: 'invite' })} />
+      <LdRow leading={<Lock size={18} aria-hidden="true" />} title={t('Your contacts')} subtitle={t('We do not read your contacts')} onClick={() => setView({ kind: 'address-book' })} />
+    </LdCard>
+  );
 
   return (
-    <motion.div {...motionProps.scrim} className={s.scrim} onClick={onClose}>
-      <motion.div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="cr-title"
-        {...motionProps.sheet}
-        onClick={e => e.stopPropagation()}
-        className={s.sheet}
+      <Shell
+        onClose={onClose}
+        title={t('Requests')}
+        subtitle={t('People who are not your contacts yet')}
+        footer={tab === 'filtered' && held.length > 0
+          ? <LdBar primary={<LdButton onClick={() => setConfirmAll(true)}>{t('Delete all {n}', { n: held.length })}</LdButton>} />
+          : undefined}
+        overlay={
+          <ConfirmDialog
+            open={confirmAll}
+            title={t('Delete all {n}', { n: held.length })}
+            text={t('They leave Requests without being accepted, on all your devices. Nobody is told.')}
+            confirmLabel={t('Delete')}
+            onConfirm={dismissAllHeld}
+            onCancel={() => setConfirmAll(false)}
+          />
+        }
       >
-        <div className={s.head}>
-          <p className={s.eyebrow}><span className={s.eyebrowDot} aria-hidden="true" />{t('Requests')}</p>
-          <h2 id="cr-title" className={s.title}>{t('Contact Requests')}</h2>
-          <p className={s.subtitle}>
-            {total > 0
-              ? t('{n} people want to talk to you. Verified humans carry the gold tick.', { n: total })
-              : t('People who add you by QR code, link or @username appear here.')}
-          </p>
-          <button type="button" className={s.close} onClick={onClose} aria-label={t('Close')}>
-            <X size={18} />
-          </button>
-        </div>
+        <div className="flex flex-col gap-3" data-testid="requests-inbox">
+          <LdSegmented
+            label={t('Requests')}
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: 'new', label: `${t('New')} · ${requests.length}` },
+              { value: 'filtered', label: `${t('Filtered')} · ${held.length}` },
+            ]}
+          />
 
-        <div className={s.body}>
-          {loading && total === 0 ? (
-            <div className={s.empty}><span className={`${s.spinner} ${s.spinnerDark}`} aria-label={t('Loading')} /></div>
-          ) : total === 0 ? (
-            <div className={s.empty}>
-              <EmptyArt />
-              <p className={s.emptyTitle}>{t('No pending requests')}</p>
-              <p className={s.emptyText}>{t('When someone adds you with your QR code, your link or your @username, their request appears here.')}</p>
-            </div>
+          {tab === 'new' ? (
+            loading && requests.length === 0 ? (
+              <p className="ld-meta text-center py-6" role="status">{t('Loading')}</p>
+            ) : requests.length === 0 ? (
+              <EmptyState icon={<UserPlus size={22} />} title={t('No pending requests')} text={t('When someone adds you with your QR code, your link or your @username, their request appears here.')} />
+            ) : (
+              <LdCard>
+                {requests.map(req => (
+                  <LdRow
+                    key={req.id}
+                    leading={avatar(req.user.address, req.user.avatarUrl)}
+                    title={<span className="flex items-center gap-1 min-w-0"><span className="truncate">{req.user.nickname}</span><GoldTickFor address={req.user.address} size={14} /></span>}
+                    subtitle={<>{verifiedStatus(req.user.isVerified)}{req.createdAt ? <span className="ld-small"> · {age(req.createdAt)}</span> : null}</>}
+                    onClick={() => setView({ kind: 'request', req })}
+                  />
+                ))}
+              </LdCard>
+            )
           ) : (
             <>
-              {requests.length > 0 && (
-                <>
-                  <div className={s.sectionLabel}><span>{t('Want to connect')}</span><span className={s.count}>{requests.length}</span></div>
-                  <AnimatePresence mode="popLayout" initial={false}>
-                    {requests.map(req => {
-                      const processing = processingIds.has(req.id);
-                      return (
-                        <motion.div key={req.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98 }} className={s.row}>
-                          <div className={s.avatarRing}><UserAvatar address={req.user.address} photo={req.user.avatarUrl} size={44} /></div>
-                          <div style={{ minWidth: 0 }}>
-                            <div className={s.name}><span className={s.nameText}>{req.user.nickname}</span><GoldTickFor address={req.user.address} size={14} /></div>
-                            <div className={s.meta}><span className={s.mono}>{short(req.user.address)}</span>{req.createdAt ? ` · ${ago(req.createdAt, t)}` : ''}</div>
-                          </div>
-                          <div className={s.actions}>
-                            <button type="button" className={s.secondary} onClick={() => handleAction(req, 'reject')} disabled={processing} aria-label={t('Decline {name}', { name: req.user.nickname })}>
-                              <X size={15} />
-                            </button>
-                            <button type="button" className={s.primary} onClick={() => handleAction(req, 'accept')} disabled={processing}>
-                              {processing ? <span className={s.spinner} aria-label={t('Working')} /> : <><Check size={15} />{t('Accept')}</>}
-                            </button>
-                          </div>
-                        </motion.div>
-                      );
-                    })}
-                  </AnimatePresence>
-                </>
-              )}
-
-              {held.length > 0 && (
-                <>
-                  <div className={s.sectionLabel}><span>{t('Held by your privacy shield')}</span><span className={s.count}>{held.length}</span></div>
-                  <AnimatePresence mode="popLayout" initial={false}>
-                    {held.map(peer => (
-                      <motion.div key={peer} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98 }} className={s.row}>
-                        <div className={s.avatarRing}><UserAvatar address={peer} size={44} /></div>
-                        <div style={{ minWidth: 0 }}>
-                          <div className={s.name}><span className={`${s.nameText} ${s.mono}`}>{short(peer)}</span><GoldTickFor address={peer} size={14} /></div>
-                          <div className={s.meta}>{t('Wrote to you for the first time')}</div>
-                        </div>
-                        <div className={s.actions}>
-                          <button type="button" className={s.secondary} onClick={() => dismissHeld(peer)} aria-label={t('Dismiss {name}', { name: short(peer) })}>
-                            <X size={15} />
-                          </button>
-                          <button type="button" className={s.primary} onClick={() => acceptHeld(peer)}>
-                            <Check size={15} />{t('Accept')}
-                          </button>
-                        </div>
-                      </motion.div>
-                    ))}
-                  </AnimatePresence>
-                  <p className={s.note}>{t('Your privacy shield keeps first messages from strangers here until you accept them.')}</p>
-                </>
+              <LdNote icon="pause">
+                <span className="inline-flex items-start gap-2"><Filter size={14} className="mt-0.5 shrink-0" aria-hidden="true" />{t("With the privacy shield on, first messages from people you don't know wait here. They don't ring or notify you until you accept.")}</span>
+              </LdNote>
+              {held.length === 0 ? (
+                <EmptyState title={t('Nothing filtered')} />
+              ) : (
+                <LdCard>
+                  {held.map(peer => (
+                    <LdRow
+                      key={peer}
+                      leading={avatar(peer)}
+                      title={<span className="tabular-nums">{short(peer)}</span>}
+                      subtitle={t('Wrote to you for the first time')}
+                      onClick={() => setView({ kind: 'held', peer })}
+                    />
+                  ))}
+                </LdCard>
               )}
             </>
           )}
+
+          {more}
         </div>
-      </motion.div>
-    </motion.div>
+      </Shell>
   );
 }

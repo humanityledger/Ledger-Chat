@@ -79,6 +79,7 @@ export const ROW_HELP: Record<string, string> = {
   moderation: 'Spam filter, join approval and posting pace.',
   privacy: 'Listed in Discover, or by invitation only.',
   analytics: 'Member growth and activity over time.',
+  report: 'Tell Ledger Chat this community breaks the rules.',
   leave: 'Stop being a member of this community.',
   delete: 'Remove the community for everyone.',
 };
@@ -107,6 +108,23 @@ export function checkPost(p: CommunityPermissions, rank: Rank | null, kind: Post
     if (left > 0) return { ok: false, reason: 'Slow mode is on. You can post again in {seconds} s.', waitSec: left };
   }
   return { ok: true };
+}
+
+/**
+ * Design 137: seconds this person still waits before posting in slow mode (0 when they may post).
+ * Same rule as checkPost; privileged people never wait.
+ */
+export function slowModeLeft(p: CommunityPermissions, rank: Rank | null, lastOwnPostAt: number | null, now = Date.now()): number {
+  if (!rank || isPrivileged(rank) || !(p.slowModeSeconds > 0) || !lastOwnPostAt) return 0;
+  return Math.max(0, Math.ceil((lastOwnPostAt + p.slowModeSeconds * 1000 - now) / 1000));
+}
+
+/** 24 → "0:24", 754 → "12:34", 3600 → "1:00:00". */
+export function formatWait(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  const mm = h ? String(m).padStart(2, '0') : String(m);
+  return `${h ? `${h}:` : ''}${mm}:${String(r).padStart(2, '0')}`;
 }
 
 interface Msg { id: string; content: string; authorAddress?: string; createdAt?: number }

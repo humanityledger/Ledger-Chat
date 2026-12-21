@@ -35,8 +35,12 @@ describe('verified name and gold tick (29 Nov 2026)', () => {
 
   it('the gold tick shows in the chat list, the chat header and Settings; Privacy shows Level 2 when verified', () => {
     const chat = code('components/terminal/LedgerChatV2.tsx');
-    expect(chat).toContain("typeof verifiedName === 'string' ? <GoldTick size={15} /> : null");
-    expect(chat).toContain("typeof verifiedNameOf(activePeer) === 'string' ? <GoldTick size={16} /> : null");
+    // The list row and the header are pure components since the harness (14 Dec 2026): LedgerChatV2
+    // passes whether the name is verified, they draw the tick.
+    expect(chat).toContain("verified={typeof verifiedName === 'string'}");
+    expect(code('components/chat/list/ChatListRow.tsx')).toContain('{verified ? <GoldTick size={15} /> : null}');
+    expect(chat).toContain("verified={typeof verifiedNameOf(activePeer) === 'string'}");
+    expect(code('components/chat/conversation/ConversationHeader.tsx')).toContain('{p.verified ? <GoldTick size={16} /> : null}');
     expect(chat).toContain('if (ledgerSettings?.typing_indicators === false) continue;');
     const g8 = code('components/g8/HumanVerificationCenter.tsx');
     expect(g8).toContain('if (zkVerified) return G8Level.UniqueHuman;');

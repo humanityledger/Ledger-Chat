@@ -18,13 +18,14 @@ import { toast } from 'sonner';
 import { loadQrLogo } from './BrandedQr';
 import { HumanIdCard } from './HumanIdCard';
 import { drawBrandedQr } from '@/lib/chat/brandedQr';
-import { AtSign, Check, ChevronRight, Copy, Download, Info, Link2, LoaderCircle, MoreHorizontal, Palette, Pencil, QrCode, RotateCcw, Share2, Trash2, User } from 'lucide-react';
+import { AlertCircle, AtSign, Check, ChevronRight, Copy, Download, Info, Link2, LoaderCircle, MoreHorizontal, Palette, Pencil, QrCode, RotateCcw, Search, Share2, Trash2, User } from 'lucide-react';
 import { PeerAvatar } from '@/components/chat/ui/kit';
-import { QR_COLORS, USERNAME_MAX, USERNAME_PROBLEM_TEXT, canonicalUsername, qrColor, usernameProblem, type QrColorId } from '@/lib/chat/usernames';
+import { QR_COLORS, USERNAME_MAX, USERNAME_MIN, USERNAME_PROBLEM_TEXT, canonicalUsername, qrColor, usernameProblem, type QrColorId } from '@/lib/chat/usernames';
 import { UsernameError, useUsername, usernameAvailable } from '@/lib/chat/useUsername';
 import { t as tr, useT } from '@/lib/i18n/client';
 import { copyText } from '@/lib/ui/copyText';
 import { VerifiedName } from '@/components/personhood/GoldTick';
+import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 
 const INK = '#15171C';
 const INK_2 = '#5B606B';
@@ -51,24 +52,26 @@ export function ProfileHeaderCard({ address, name, photo, onOpenProfile, onOpenS
   const tr = useT();
   const { username, loaded } = useUsername(!!address);
   return (
-    <div className="lg-card rounded-2xl flex items-center gap-3 pl-3 pr-2.5 py-3">
+    // Design 199: the person at the top of Settings, a plain card (ld-card): photo, verified name with
+    // the gold tick, @username; the QR code stays one tap away on the right.
+    <div className="ld-card flex items-center gap-2 pl-4 pr-2 py-3">
       <button type="button" onClick={onOpenProfile} className={`flex-1 min-w-0 flex items-center gap-3.5 text-left rounded-xl ${FOCUS}`} aria-label={tr("Open your profile")}>
         <PeerAvatar address={address} name={name} photo={photo} size={56} />
         <span className="min-w-0">
-          <VerifiedName address={address} fallback={name} tickSize={17} className="text-[17px] font-semibold tracking-[-0.01em]" />
-          <span className="block text-[13.5px] truncate" style={{ color: INK_2 }}>
-            {!loaded ? ' ' : username ? `@${username}` : tr("Choose a username")}
+          <VerifiedName address={address} fallback={name} tickSize={17} className="ld-title" />
+          <span className="block ld-meta [overflow-wrap:anywhere]">
+            {!loaded ? ' ' : username ? `@${username}` : tr("Choose a username")}
           </span>
-          <span className="block text-[12.5px] tabular-nums" style={{ color: INK_3 }}>{shortAddr(address)}</span>
+          <span className="block ld-small tabular-nums">{shortAddr(address)}</span>
         </span>
       </button>
       <button
         type="button"
         onClick={onOpenShare}
         aria-label={tr("Your QR code and link")}
-        className={`w-11 h-11 shrink-0 rounded-full lg-tile hover:bg-[#e9ecf1] grid place-items-center ${FOCUS}`}
+        className={`ld-icon-btn shrink-0 hover:bg-[var(--ld-subtle)] ${FOCUS}`}
       >
-        <QrCode size={19} strokeWidth={1.9} style={{ color: INK }} aria-hidden="true" />
+        <QrCode size={20} strokeWidth={1.9} style={{ color: 'var(--ld-ink)' }} aria-hidden="true" />
       </button>
     </div>
   );
@@ -79,7 +82,7 @@ export function ProfileHeaderCard({ address, name, photo, onOpenProfile, onOpenS
 function Group({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) {
   return (
     <div>
-      <div className="lg-card rounded-2xl overflow-hidden">{children}</div>
+      <div className="ld-card">{children}</div>
       {footer && <p className="text-[12.5px] leading-relaxed px-1.5 mt-2" style={{ color: INK_3 }}>{footer}</p>}
     </div>
   );
@@ -330,27 +333,37 @@ export function UsernameEditor({ onDone }: { onDone: () => void }) {
     }
   };
 
-  const status =
+  // Each line is translated where it is made: "@name is taken" carries the name, so it cannot be
+  // looked up afterwards as a fixed key (it used to stay in English).
+  const status: { tone: 'danger' | 'ok' | 'muted'; text: string } | null =
     touched && problem
-      ? { tone: 'bad', text: USERNAME_PROBLEM_TEXT[problem] }
+      ? { tone: 'danger', text: tr(USERNAME_PROBLEM_TEXT[problem]) }
       : serverError
-        ? { tone: 'bad', text: serverError }
+        ? { tone: 'danger', text: serverError }
         : availability === 'taken'
-          ? { tone: 'bad', text: `@${canonical} is taken. Usernames are unique: choose another one.` }
+          ? { tone: 'danger', text: tr("@{name} is taken. Usernames are unique: choose another one.", { name: canonical }) }
           : availability === 'free'
-            ? { tone: 'ok', text: `@${canonical} is available.` }
+            ? { tone: 'ok', text: tr("@{name} is available.", { name: canonical }) }
             : availability === 'checking'
-              ? { tone: 'quiet', text: tr("Checking…") }
+              ? { tone: 'muted', text: tr("Checking…") }
               : availability === 'unknown'
-                ? { tone: 'quiet', text: tr("Could not check right now. Saving will tell you.") }
+                ? { tone: 'muted', text: tr("Could not check right now. Saving will tell you.") }
                 : null;
+  const StatusIcon = status?.tone === 'danger' ? AlertCircle : status?.tone === 'ok' ? Check : availability === 'checking' ? Search : Info;
 
+  // Design 201 (14 Dec 2026): the name in an ld card with its state as an icon and a word, the rules,
+  // what changing it does, then Save. The board shows the name inside the profile link and says the
+  // old link no longer works; in the code the link carries a random token, not the name, so changing
+  // the name keeps the link and the QR code (app/api/chat/username PUT updates only the name).
   return (
-    <div className="space-y-4">
-      <div>
-        <label htmlFor={inputId} className="block text-[13px] font-medium px-1 mb-1.5" style={{ color: INK_3 }}>{tr("Username")}</label>
-        <div className={`flex items-center h-14 px-4 rounded-2xl bg-white border-2 ${status?.tone === 'bad' ? 'border-[#d92d20]' : status?.tone === 'ok' ? 'border-[#0a7a55]' : 'border-[#e4e7ec] focus-within:border-[#15171c]'}`}>
-          <span className="text-[17px] font-semibold mr-0.5" style={{ color: INK_3 }} aria-hidden="true">@</span>
+    <div className="flex flex-col gap-3" data-testid="username-editor">
+      <div className="ld-card ld-card--pad">
+        <label htmlFor={inputId} className="ld-label block mb-2">{tr("Username")}</label>
+        <div
+          className="flex items-center h-12 px-3 rounded-[10px] border bg-[var(--ld-surface)]"
+          style={{ borderColor: status?.tone === 'danger' ? 'var(--ld-danger)' : status?.tone === 'ok' ? 'var(--ld-ok)' : 'var(--ld-control-line)' }}
+        >
+          <span className="ld-body mr-0.5" style={{ fontWeight: 600, color: 'var(--ld-text-3)' }} aria-hidden="true">@</span>
           <input
             id={inputId}
             value={value}
@@ -368,20 +381,23 @@ export function UsernameEditor({ onDone }: { onDone: () => void }) {
             spellCheck={false}
             maxLength={USERNAME_MAX + 1}
             aria-describedby={`${inputId}-status ${inputId}-help`}
-            aria-invalid={status?.tone === 'bad' || undefined}
+            aria-invalid={status?.tone === 'danger' || undefined}
             className="flex-1 min-w-0 bg-transparent text-[17px] font-medium focus:outline-none"
-            style={{ color: INK }}
+            style={{ color: 'var(--ld-ink)' }}
           />
-          {availability === 'checking' && <LoaderCircle size={17} className="animate-spin motion-reduce:animate-none" style={{ color: INK_3 }} aria-hidden="true" />}
-          {availability === 'free' && !problem && <Check size={18} strokeWidth={2.2} style={{ color: '#0a7a55' }} aria-hidden="true" />}
         </div>
-        <p id={`${inputId}-status`} role="status" aria-live="polite" className="min-h-[20px] mt-1.5 px-1 text-[13px]" style={{ color: status?.tone === 'bad' ? '#b42318' : status?.tone === 'ok' ? '#0a7a55' : INK_3 }}>
-          {tr(status?.text) ?? ''}
+        <p id={`${inputId}-status`} role="status" aria-live="polite" className="min-h-[20px] mt-2">
+          {status && (
+            <span className={`ld-status ld-status--${status.tone}`} style={{ alignItems: 'flex-start' }}>
+              <StatusIcon size={16} strokeWidth={2.2} aria-hidden="true" style={{ flex: 'none', marginTop: 1 }} />
+              <span>{status.text}</span>
+            </span>
+          )}
         </p>
         {suggestions.length > 0 && (
-          <div className="mt-1 flex flex-wrap gap-2 px-1" aria-label={tr("Free usernames")}>
+          <div className="mt-2 flex flex-wrap gap-2" aria-label={tr("Free usernames")}>
             {suggestions.map((s) => (
-              <button key={s} type="button" onClick={() => { setValue(s); setSuggestions([]); setTouched(true); }} className={`icon-btn h-9 px-3.5 rounded-full lg-pill hover:bg-[#f7f8fa] text-[14px] font-medium ${FOCUS}`} style={{ color: INK }}>
+              <button key={s} type="button" onClick={() => { setValue(s); setSuggestions([]); setTouched(true); }} className="ld-btn ld-btn--secondary ld-btn--compact" style={{ minHeight: 44 }}>
                 @{s}
               </button>
             ))}
@@ -389,25 +405,34 @@ export function UsernameEditor({ onDone }: { onDone: () => void }) {
         )}
       </div>
 
-      <ul id={`${inputId}-help`} className="space-y-1.5 px-1 text-[13px] leading-snug" style={{ color: INK_2 }}>
-        <li>{tr("Unique in the world: nobody else can save the same username.")}</li>
-        <li>{tr("Letters a to z, numbers and \"_\", starting with a letter. You can end it with a dot and numbers, like name.01.")}</li>
-        <li>{tr("People find you by your exact username. Nobody can search for it by its first letters.")}</li>
-      </ul>
-
-      <div className="grid grid-cols-[auto_1fr] gap-2">
-        <button type="button" onClick={onDone} disabled={busy} className={`min-h-[52px] px-5 rounded-2xl lg-card hover:bg-[#f2f4f7] text-[16px] font-semibold disabled:opacity-40 ${FOCUS}`} style={{ color: INK }}>
-          {tr("Cancel")}
-        </button>
-        <button
-          type="button"
-          onClick={() => void save()}
-          disabled={busy || !!problem || unchanged || availability === 'taken' || availability === 'checking'}
-          className={`min-h-[52px] rounded-2xl bg-[#15171c] lg-ink hover:bg-[#262932] text-white text-[16px] font-semibold disabled:bg-[#e4e7ec] disabled:text-[#5b606b] ${FOCUS}`}
-        >
-          {busy ? tr("Saving…") : tr("Save")}
-        </button>
+      <div className="ld-note">
+        <span style={{ flex: 'none', marginTop: 2 }}><Info size={16} aria-hidden="true" /></span>
+        <ul id={`${inputId}-help`} className="m-0 p-0 list-none flex flex-col gap-1">
+          <li>{tr("From {min} to {max} characters.", { min: USERNAME_MIN, max: USERNAME_MAX })}</li>
+          <li>{tr("Letters a to z, numbers and \"_\", starting with a letter. You can end it with a dot and numbers, like name.01.")}</li>
+          <li>{tr("Unique in the world: nobody else can save the same username.")}</li>
+          <li>{tr("People find you by your exact username. Nobody can search for it by its first letters.")}</li>
+        </ul>
       </div>
+
+      {u.username && (
+        <div className="ld-note">
+          <span style={{ flex: 'none', marginTop: 2 }}><Link2 size={16} aria-hidden="true" /></span>
+          <span>{tr("If you change it, your link and QR code keep working: they do not carry your username. @{name} becomes free for someone else. Your chats do not change.", { name: u.username })}</span>
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={() => void save()}
+        disabled={busy || !!problem || unchanged || availability === 'taken' || availability === 'checking'}
+        className="ld-btn ld-btn--primary"
+      >
+        {busy ? tr("Saving…") : tr("Save")}
+      </button>
+      <button type="button" onClick={onDone} disabled={busy} className="ld-btn ld-btn--text w-full">
+        {tr("Cancel")}
+      </button>
     </div>
   );
 }
@@ -496,19 +521,16 @@ async function qrCardPng(link: string, handle: string, colorId: QrColorId): Prom
   return await new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('png'))), 'image/png'));
 }
 
-/** One of the four equal actions under the card. */
-function ShareAction({ icon, label, onClick, disabled, pressed }: { icon: React.ReactNode; label: string; onClick: () => void; disabled?: boolean; pressed?: boolean }) {
+/**
+ * One action row in the ld card under the QR card (boards 185 and 192): an icon and a word, 56 px
+ * high, nothing only on hover. A plain button so it can be disabled while the image is drawn.
+ */
+function ShareRow({ icon, label, onClick, disabled, expanded, trailing }: { icon: React.ReactNode; label: string; onClick: () => void; disabled?: boolean; expanded?: boolean; trailing?: React.ReactNode }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-pressed={pressed}
-      className={`h-[64px] rounded-2xl bg-white border flex flex-col items-center justify-center gap-1.5 text-[12.5px] font-medium transition-colors disabled:opacity-50 ${pressed ? 'border-[#15171c]' : 'border-[#e4e7ec] hover:bg-[#f7f8fa]'} ${FOCUS}`}
-      style={{ color: INK }}
-    >
-      <span aria-hidden="true">{icon}</span>
-      {label}
+    <button type="button" className="ld-row disabled:opacity-50" onClick={onClick} disabled={disabled} aria-expanded={expanded}>
+      <span className="ld-row__icon" aria-hidden="true">{icon}</span>
+      <span className="ld-row__text ld-body" style={{ fontWeight: 500 }}>{label}</span>
+      {trailing}
     </button>
   );
 }
@@ -538,18 +560,19 @@ export function ProfileSharePanel({ address, onEditUsername }: { address: string
   };
   const c = qrColor(colorId);
 
+  // Boards 185 and 192 (14 Dec 2026): the states as ld cards. Loading is a still placeholder
+  // (NORMA §5: a skeleton without shimmer), not a pulse.
   if (!u.loaded) {
-    return <div className="h-[460px] w-full max-w-[320px] mx-auto rounded-3xl bg-white border border-[#e4e7ec] animate-pulse motion-reduce:animate-none" aria-busy="true" aria-label={tr("Loading your QR code")} />;
+    return <div className="ld-card h-[460px] w-full max-w-[320px] mx-auto" data-testid="share-loading" aria-busy="true" aria-label={tr("Loading your QR code")} />;
   }
   if (u.error && !u.username) {
     return (
-      <div className="bg-white border border-[#e4e7ec] rounded-2xl p-6 text-center" role="alert">
-        <div className="mx-auto w-14 h-14 rounded-2xl bg-[#fff1f0] grid place-items-center">
-          <QrCode size={24} strokeWidth={1.8} style={{ color: '#B42318' }} aria-hidden="true" />
-        </div>
-        <p className="mt-4 text-[17px] font-semibold" style={{ color: INK }}>{tr("Your QR code could not load")}</p>
-        <p className="mt-1.5 text-[14px] leading-relaxed" style={{ color: INK_2 }}>{u.error}</p>
-        <div className="mt-5 flex justify-center">
+      <div className="ld-card ld-card--pad text-center w-full max-w-[320px] mx-auto" role="alert">
+        <p className="flex justify-center">
+          <span className="ld-status ld-status--danger"><AlertCircle size={16} aria-hidden="true" />{tr("Your QR code could not load")}</span>
+        </p>
+        <p className="ld-meta mt-2">{u.error}</p>
+        <div className="mt-4 flex justify-center">
           <RetryButton onRetry={u.reload} />
         </div>
       </div>
@@ -557,15 +580,13 @@ export function ProfileSharePanel({ address, onEditUsername }: { address: string
   }
   if (!u.username || !u.link) {
     return (
-      <div className="bg-white border border-[#e4e7ec] rounded-2xl p-6 text-center">
-        <div className="mx-auto w-14 h-14 rounded-2xl bg-[#f2f4f7] grid place-items-center">
-          <QrCode size={24} strokeWidth={1.8} style={{ color: INK }} aria-hidden="true" />
-        </div>
-        <p className="mt-4 text-[17px] font-semibold" style={{ color: INK }}>{tr("Choose a username first")}</p>
-        <p className="mt-1.5 text-[14px] leading-relaxed" style={{ color: INK_2 }}>
+      <div className="ld-card ld-card--pad text-center w-full max-w-[320px] mx-auto">
+        <span className="ld-row__icon mx-auto" aria-hidden="true"><QrCode size={20} strokeWidth={1.9} style={{ color: 'var(--ld-ink)' }} /></span>
+        <p className="ld-title mt-3">{tr("Choose a username first")}</p>
+        <p className="ld-meta mt-1">
           {tr("Your QR code and link open a chat with you without showing your wallet address. They need a username.")}
         </p>
-        <button type="button" onClick={onEditUsername} className={`mt-5 min-h-[48px] px-6 rounded-2xl bg-[#15171c] lg-ink hover:bg-[#262932] text-white text-[15px] font-semibold ${FOCUS}`}>
+        <button type="button" onClick={onEditUsername} className="ld-btn ld-btn--primary mt-4">
           {tr("Choose a username")}
         </button>
       </div>
@@ -606,96 +627,95 @@ export function ProfileSharePanel({ address, onEditUsername }: { address: string
     }
   };
 
+  const reset = async () => {
+    setBusy(true);
+    try {
+      await u.resetLink();
+      toast.success(tr("New QR code and link ready"));
+    } catch (e) {
+      toast.error(tr((e as Error).message));
+    } finally {
+      setBusy(false);
+      setConfirmReset(false);
+    }
+  };
+
   return (
-    <div className="w-full flex flex-col">
-      {/* The card as a credential (components/chat/profile/HumanIdCard.tsx). */}
+    <div className="w-full flex flex-col" data-testid="profile-share">
+      {/* The card as a credential (components/chat/profile/HumanIdCard.tsx, protected: unchanged). */}
       <HumanIdCard address={address} link={link} handle={handle} card={c.card} text={c.text} onCopyHandle={() => copy(`@${handle}`, 'Username')} />
 
-      <div className="mt-4 grid grid-cols-4 gap-2 w-full max-w-[320px] mx-auto">
-        <ShareAction icon={<Share2 size={18} strokeWidth={1.9} />} label={tr("Share")} onClick={() => void share()} />
-        <ShareAction icon={<Link2 size={18} strokeWidth={1.9} />} label={tr("Copy link")} onClick={() => void copy(link, 'Link')} />
-        <ShareAction icon={<Download size={18} strokeWidth={1.9} />} label={tr("Save image")} onClick={() => void save()} disabled={busy} />
-        <ShareAction icon={<Palette size={18} strokeWidth={1.9} />} label={tr("Color")} onClick={() => setColorOpen((o) => !o)} pressed={colorOpen} />
-      </div>
-
-      {colorOpen && (
-        <div role="radiogroup" aria-label={tr("QR code colour")} className="mt-3 w-full max-w-[320px] mx-auto bg-white border border-[#e4e7ec] rounded-2xl px-3 py-3 flex justify-between">
-          {QR_COLORS.map((k) => (
-            <button
-              key={k.id}
-              type="button"
-              role="radio"
-              aria-checked={k.id === colorId}
-              aria-label={tr(k.name)}
-              title={tr(k.name)}
-              onClick={() => pick(k.id)}
-              className={`icon-btn w-8 h-8 rounded-full grid place-items-center ring-offset-2 ${k.id === colorId ? 'ring-2 ring-[#15171c]' : 'ring-1 ring-black/10'} ${FOCUS}`}
-              style={{ background: k.card }}
-            >
-              {k.id === colorId && <Check size={14} strokeWidth={2.6} style={{ color: k.text }} aria-hidden="true" />}
+      <div className="mt-4 w-full max-w-[320px] mx-auto flex flex-col gap-3">
+        <div>
+          <p className="ld-label px-1 mb-1.5">{tr("Your link")}</p>
+          <div className="ld-card flex items-center gap-2 pl-4 pr-1 min-h-[52px]">
+            <span className="flex-1 min-w-0 truncate ld-meta font-mono" style={{ color: 'var(--ld-ink)' }} title={link}>{middleTruncate(link)}</span>
+            <button type="button" onClick={() => void copy(link, 'Link')} aria-label={tr("Copy your link")} className="ld-icon-btn shrink-0">
+              <Copy size={16} strokeWidth={1.9} aria-hidden="true" />
             </button>
-          ))}
-        </div>
-      )}
-
-      <div className="mt-5 w-full max-w-[320px] mx-auto">
-        <p className="px-1 text-[11px] font-semibold tracking-[0.08em] uppercase" style={{ color: INK_3 }}>{tr("Your link")}</p>
-        <div className="mt-1.5 flex items-center gap-2 bg-white border border-[#e4e7ec] rounded-2xl pl-4 pr-1.5 h-[52px]">
-          <span className="flex-1 min-w-0 truncate text-[13.5px] font-mono" style={{ color: INK }} title={link}>{middleTruncate(link)}</span>
-          <button type="button" onClick={() => void copy(link, 'Link')} aria-label={tr("Copy your link")} className={`icon-btn w-10 h-10 shrink-0 grid place-items-center rounded-xl hover:bg-[#f2f4f7] ${FOCUS}`}>
-            <Copy size={16} strokeWidth={1.9} style={{ color: INK }} aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-
-      <p className="mt-3 w-full max-w-[320px] mx-auto flex gap-2 px-1 text-[12.5px] leading-relaxed" style={{ color: INK_3 }}>
-        <Info size={14} strokeWidth={2} className="mt-[3px] shrink-0" aria-hidden="true" />
-        <span>{tr("Share your QR code and link only with people you trust. Anyone who has them sees your username and can start a chat with you.")}</span>
-      </p>
-
-      <div className="mt-4 w-full max-w-[320px] mx-auto">
-        {confirmReset ? (
-          <div className="bg-white border border-[#e4e7ec] rounded-2xl p-4" role="group" aria-label={tr("Reset your link?")}>
-            <p className="text-[14px] leading-snug" style={{ color: INK }}>
-              {tr("Reset your QR code and link? The ones you shared stop working. Your username stays the same.")}
-            </p>
-            <div className="mt-3 flex justify-end gap-2">
-              <button type="button" onClick={() => setConfirmReset(false)} className={`icon-btn h-10 px-4 rounded-full text-[14px] font-semibold hover:bg-[#f2f4f7] ${FOCUS}`} style={{ color: INK }}>{tr("Cancel")}</button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={async () => {
-                  setBusy(true);
-                  try {
-                    await u.resetLink();
-                    toast.success(tr("New QR code and link ready"));
-                  } catch (e) {
-                    toast.error(tr((e as Error).message));
-                  } finally {
-                    setBusy(false);
-                    setConfirmReset(false);
-                  }
-                }}
-                className={`icon-btn h-10 px-4 rounded-full text-[14px] font-semibold text-white bg-[#15171c] lg-ink hover:bg-[#262932] disabled:opacity-40 ${FOCUS}`}
-              >
-                {tr("Reset")}
-              </button>
-            </div>
           </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setConfirmReset(true)}
-            className={`w-full flex items-center gap-3 text-left bg-white border border-[#e4e7ec] rounded-2xl hover:bg-[#f7f8fa] px-4 py-3 ${FOCUS}`}
-          >
-            <RotateCcw size={17} strokeWidth={1.9} className="shrink-0" style={{ color: INK }} aria-hidden="true" />
-            <span className="min-w-0">
-              <span className="block text-[14.5px] font-medium" style={{ color: INK }}>{tr("Reset QR code and link")}</span>
-              <span className="block text-[12.5px]" style={{ color: INK_3 }}>{tr("Codes and links you already shared stop working.")}</span>
+        </div>
+
+        <div className="ld-card" data-testid="share-actions">
+          <ShareRow icon={<Share2 size={18} strokeWidth={1.9} />} label={tr("Send with another app")} onClick={() => void share()} />
+          <ShareRow icon={<Link2 size={18} strokeWidth={1.9} />} label={tr("Copy link")} onClick={() => void copy(link, 'Link')} />
+          <ShareRow icon={<Download size={18} strokeWidth={1.9} />} label={tr("Save image")} onClick={() => void save()} disabled={busy} />
+          <ShareRow
+            icon={<Palette size={18} strokeWidth={1.9} />}
+            label={tr("QR code colour")}
+            onClick={() => setColorOpen((o) => !o)}
+            expanded={colorOpen}
+            trailing={<span className="ld-meta shrink-0">{tr(c.name)}</span>}
+          />
+          {colorOpen && (
+            <div role="radiogroup" aria-label={tr("QR code colour")} className="flex justify-between px-4 py-3" style={{ borderTop: '1px solid var(--ld-divider)' }}>
+              {QR_COLORS.map((k) => (
+                <button
+                  key={k.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={k.id === colorId}
+                  aria-label={tr(k.name)}
+                  title={tr(k.name)}
+                  onClick={() => pick(k.id)}
+                  className="ld-icon-btn"
+                >
+                  <span
+                    className={`w-8 h-8 rounded-full grid place-items-center ring-offset-2 ${k.id === colorId ? 'ring-2 ring-[var(--ld-ink)]' : 'ring-1 ring-black/10'}`}
+                    style={{ background: k.card }}
+                  >
+                    {k.id === colorId && <Check size={14} strokeWidth={2.6} style={{ color: k.text }} aria-hidden="true" />}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="ld-note">
+          <Info size={16} strokeWidth={2} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <span>{tr("Share your QR code and link only with people you trust. Anyone who has them sees your username and can start a chat with you.")}</span>
+        </div>
+
+        <div className="ld-card">
+          <button type="button" className="ld-row" onClick={() => setConfirmReset(true)} disabled={busy}>
+            <span className="ld-row__icon" aria-hidden="true"><RotateCcw size={18} strokeWidth={1.9} /></span>
+            <span className="ld-row__text">
+              <span className="ld-body block" style={{ fontWeight: 500 }}>{tr("Reset QR code and link")}</span>
+              <span className="ld-small block">{tr("Codes and links you already shared stop working.")}</span>
             </span>
           </button>
-        )}
+        </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmReset}
+        title={tr("Reset your link?")}
+        text={tr("Reset your QR code and link? The ones you shared stop working. Your username stays the same.")}
+        confirmLabel={tr("Reset")}
+        onConfirm={() => void reset()}
+        onCancel={() => setConfirmReset(false)}
+      />
     </div>
   );
 }

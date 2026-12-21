@@ -1,6 +1,12 @@
 const path = require('path');
 const isExtension = process.env.EXT_BUILD === 'true';
 
+// Build floor (lib/aztec/value-mode.ts, 9 Dec 2026): one epoch per `next build`, inlined below as
+// NEXT_PUBLIC_BUILD_EPOCH into the client and the server. It lives in the environment so that build
+// workers that load this file again inherit the same value instead of taking their own Date.now().
+// Never set HL_BUILD_EPOCH by hand: a fixed value would make every later build look old.
+if (!/^\d{13}$/.test(process.env.HL_BUILD_EPOCH || '')) process.env.HL_BUILD_EPOCH = String(Date.now());
+
 // ─────────────────────────────────────────────────────────────────────────────
 // [CRITICAL WINDOWS FIX] EPERM guard — must run BEFORE any webpack/glob code.
 // Only applicable on Windows platform where junction points cause EPERM.
@@ -519,6 +525,10 @@ const nextConfig = {
         // lib/xmtp/v8/load.ts at build time: with the switch off, SDK 8 and its WebAssembly are never bundled.
         NEXT_PUBLIC_XMTP_SELF_HOSTED: process.env.NEXT_PUBLIC_XMTP_SELF_HOSTED === 'true' ? 'true' : 'false',
         NEXT_PUBLIC_XMTP_BACKEND_URL: process.env.NEXT_PUBLIC_XMTP_BACKEND_URL || '',
+
+        // When this build was made (see the top of this file). The server's AZTEC_MIN_CLIENT_BUILD
+        // compares open tabs against it before any new value moves.
+        NEXT_PUBLIC_BUILD_EPOCH: process.env.HL_BUILD_EPOCH,
     },
 
     // NOTE: CSP is handled exclusively by middleware.ts (per-request, nonce-based).
@@ -560,12 +570,16 @@ const nextConfig = {
                     { key: 'Expires',       value: '0' },
                 ]
             },
-            //  The landing serves two trees from one URL, by device (lib/landing/device.ts): every
-            //  cache keys / on the headers that decide. Set here because Next replaces a Vary set by
-            //  the middleware with its own; it appends its RSC values to this one.
+            //  / is one landing tree, but its document shell differs by device (app/layout.tsx,
+            //  lib/landing/device.ts), so no shared cache may hand one device's page to another.
+            //  Next 15.5 sets the page's Vary itself (build/templates/app-page.js: setHeader, not
+            //  append), dropping this one and the middleware's, so the page is private as well:
+            //  browsers and the service worker still keep it, CDNs and proxies do not. Comes after
+            //  the HTML rule above, so its Cache-Control wins.
             {
                 source: '/',
                 headers: [
+                    { key: 'Cache-Control', value: 'private, max-age=0, must-revalidate' },
                     { key: 'Vary',      value: 'User-Agent, Sec-CH-UA-Mobile' },
                     { key: 'Accept-CH', value: 'Sec-CH-UA-Mobile' },
                 ]

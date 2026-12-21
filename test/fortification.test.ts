@@ -4,7 +4,6 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { constantTimeCompare, constantTimeCompareBuffers } from '@/lib/security/constant-time';
 import { zeroizeBuffer, zeroizeObject } from '@/lib/security/zeroize';
-import { detectCanaryBreach, scrubSensitiveData, CANARY_PRIVATE_KEY_HEX, CANARY_IDENTIFIER } from '@/lib/security/canary';
 import { CANONICAL_KEY_INVENTORY, requiresKeyRotation } from '@/lib/security/key-hierarchy';
 
 /**
@@ -44,18 +43,6 @@ describe('Humanity Ledger — 300-Item Fortification Checklist Automated Verific
       expect(stateObj.publicInput).toBe('0x9999');
     });
 
-    it('Item 5 & 248: scrubSensitiveData sanitizes 32-byte hex private keys, canaries, and mnemonics', () => {
-      const rawLog =
-        'Error in transaction: user key 0x11223344556677889900aabbccddeeff11223344556677889900aabbccddeeff and canary ' +
-        CANARY_IDENTIFIER;
-      const scrubbed = scrubSensitiveData(rawLog);
-
-      expect(scrubbed).not.toContain('0x11223344556677889900aabbccddeeff');
-      expect(scrubbed).not.toContain(CANARY_IDENTIFIER);
-      expect(scrubbed).toContain('[REDACTED_SECRET_KEY]');
-      expect(scrubbed).toContain('[REDACTED_CANARY]');
-    });
-
     it('Item 9 & 40: Canonical Key Inventory defines all 4 required hierarchy levels', () => {
       expect(CANONICAL_KEY_INVENTORY.length).toBe(4);
       const types = CANONICAL_KEY_INVENTORY.map((k) => k.keyType);
@@ -70,16 +57,6 @@ describe('Humanity Ledger — 300-Item Fortification Checklist Automated Verific
       expect(requiresKeyRotation(99, now)).toBe(false);
       expect(requiresKeyRotation(100, now)).toBe(true); // Exceeds 100 messages
       expect(requiresKeyRotation(10, now - 25 * 3600 * 1000)).toBe(true); // Exceeds 24 hours
-    });
-
-    it('Item 11 & 233: Canary tripwire detects honeypot private key or token presence', () => {
-      const cleanPayload = 'Normal transaction data { "amount": 100 }';
-      expect(detectCanaryBreach(cleanPayload).breached).toBe(false);
-
-      const hostilePayload = `Attack payload with ${CANARY_PRIVATE_KEY_HEX}`;
-      const detection = detectCanaryBreach(hostilePayload);
-      expect(detection.breached).toBe(true);
-      expect(detection.reason).toContain('Canary private key detected');
     });
 
     it('Item 12: constantTimeCompare performs constant-time comparison on secrets', () => {

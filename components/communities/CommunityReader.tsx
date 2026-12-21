@@ -38,8 +38,10 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ModerationBanner } from './ModerationBanner';
+import { isControlContent, isControlMessage as isXmtpControlMessage } from '@/lib/xmtp/message-kind';
 import { toast } from 'sonner';
-import { ArrowDown, AtSign, BarChart3, BookOpen, Copy, CornerUpRight, Forward, Images, MessageCircle, Mic, Paperclip, Pin, Search, SmilePlus, Square, Users, Wallet, X } from 'lucide-react';
+import { ArrowDown, AtSign, BarChart3, BookOpen, Copy, CornerUpRight, Forward, Images, MessageCircle, Mic, Paperclip, Pin, Search, SmilePlus, Square, Users, Wallet, X, Settings2 } from 'lucide-react';
 import { QUICK_REACTIONS, encodeReaction, encodeReply, encodeUnreact, plainSnippet, searchPosts, tallyReactions, unwrap } from '@/lib/communities/interactions';
 import { recordTiming } from '@/lib/perf/client-timings';
 import { CommunityMediaSheet } from '@/components/communities/CommunityMediaSheet';
@@ -52,7 +54,7 @@ import { addMissingMembers, mlsGroupOf, postToGroup, readGroupPosts, syncAllComm
 import { createCommunityGroup, requestHistory, restoreChannelGroup, sendHistoryCapsule } from '@/lib/communities/mls';
 import { markWaitingHere } from '@/lib/communities/waiting-here';
 import { absorbHistory } from '@/lib/communities/mls-history-backfill';
-import { checkPost, effectivePermissions, encodePin, isPrivileged, mayPinFor, pinnedIds, rankIn, spamIds, type CommunityPermissions, type PostKind, type Rank } from '@/lib/communities/settings';
+import { checkPost, effectivePermissions, formatWait, slowModeLeft, encodePin, isPrivileged, mayPinFor, pinnedIds, rankIn, spamIds, type CommunityPermissions, type PostKind, type Rank } from '@/lib/communities/settings';
 import { followSuccessor, recreateOnMls } from '@/lib/communities/recreate';
 import { resolveInboxIdToAddress, streamGroupCreations } from '@/lib/xmtp/client';
 import { reportSyncCode } from '@/lib/sync/telemetry-report';
@@ -173,16 +175,17 @@ export function postText(p: ReaderPost): string {
   return withBreaks.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
 }
 
-function whenLabel(t: string | number | undefined): string {
+/** "Today, 09:14", "Yesterday, 09:14" or "12 December, 09:14", in the reader's language (before 16 Dec 2026 the words were English in every language). */
+export function whenLabel(t: string | number | undefined, tr: (key: string, vars?: Record<string, string | number>) => string = (k, v) => k.replace('{time}', String(v?.time ?? ''))): string {
   if (t === undefined) return '';
   const d = new Date(t);
   if (Number.isNaN(d.getTime())) return '';
   const now = new Date();
   const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  if (d.toDateString() === now.toDateString()) return `Today, ${time}`;
+  if (d.toDateString() === now.toDateString()) return tr('Today, {time}', { time });
   const y = new Date(now);
   y.setDate(now.getDate() - 1);
-  if (d.toDateString() === y.toDateString()) return `Yesterday, ${time}`;
+  if (d.toDateString() === y.toDateString()) return tr('Yesterday, {time}', { time });
   return d.toLocaleDateString([], { day: 'numeric', month: 'long', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' }) + `, ${time}`;
 }
 
@@ -256,6 +259,8 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   const [mlsMember, setMlsMember] = useState<CommunityLike | null>(null);
   // A legacy community: read-only, with the community it was re-created as, if any.
   const [readOnly, setReadOnly] = useState(false);
+  // Ledger Chat's moderation of this community (16 Dec 2026): shown above the posts with the reason.
+  const [moderation, setModeration] = useState<{ id?: string; moderationStatus?: string | null; moderationReason?: string | null } | null>(null);
   const [successorId, setSuccessorId] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   // The community's rules and roles (lib/communities/settings.ts): applied by this app to what it sends
@@ -333,6 +338,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
       setMayPin(mayPinFor(p, rankIn(nextRoleInfo, me)));
       setIsAdmin(isOwnerOrAdmin);
       setReadOnly(c?.postsReadOnly === true);
+      setModeration(c ? { id: c.id, moderationStatus: c.moderationStatus ?? null, moderationReason: c.moderationReason ?? null } : null);
       setSuccessorId(typeof c?.successorId === 'string' && c.successorId ? c.successorId : null);
       setAbout({ description: typeof c?.description === 'string' ? c.description : '', isPrivate: c?.isPrivate !== false });
       const group = mlsGroupOf(c);
@@ -682,13 +688,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
           for await (const m of iterator) {
             if (cancelled || ac.signal.aborted || openGroup.current !== mlsGroup) break;
             if (!m) continue;
-            const tId = String((m as any).contentType?.typeId || '');
-            if (
-              (m as any).kind === 1 ||
-              (m as any).kind === 'membership_change' ||
-              tId === 'group_updated' ||
-              tId === 'group_membership_change'
-            ) continue;
+            if (isXmtpControlMessage(m)) continue;
 
             const msgConvId = String((m as any).conversationId || (m as any).groupId || (m as any).conversation?.id || mlsGroup).toLowerCase();
             if (msgConvId !== mlsGroup.toLowerCase()) continue;
@@ -702,7 +702,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                   : typeof (m as any).fallback === 'string'
                     ? (m as any).fallback
                     : '';
-            if (!content || content.includes('initiatedByInboxId') || content.includes('addedInboxes') || content.includes('removedInboxes')) continue;
+            if (!content || isControlContent(content)) continue;
 
             const id = String((m as any).id || '');
             if (!id) continue;
@@ -998,6 +998,21 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     if (answer.outside && !outsideReported.current) { outsideReported.current = true; reportSyncCode('join_outside'); }
   }, [awaitingAccess, answer.outside]);
   const mayWrite = !mlsGroup || !communityLoaded || checkPost(rules, myRank, 'text', '', null).ok;
+  // Design 137: while slow mode makes this person wait, the wait counts down under the composer
+  // and in it. The clock ticks only while there is something to count.
+  const [slowNow, setSlowNow] = useState(() => Date.now());
+  const slowLeft = mlsGroup ? slowModeLeft(rules, myRank, lastOwnPostAt, slowNow) : 0;
+  useEffect(() => {
+    if (!mlsGroup || !(rules.slowModeSeconds > 0) || !lastOwnPostAt) return;
+    setSlowNow(Date.now());
+    if (slowModeLeft(rules, myRank, lastOwnPostAt, Date.now()) <= 0) return;
+    const iv = setInterval(() => {
+      const n = Date.now();
+      setSlowNow(n);
+      if (slowModeLeft(rules, myRank, lastOwnPostAt, n) <= 0) clearInterval(iv);
+    }, 1000);
+    return () => clearInterval(iv);
+  }, [mlsGroup, rules, myRank, lastOwnPostAt]);
   // Spam filter: on every member's app, posts it catches are hidden (never for privileged people).
   const spam = useMemo(() => (mlsGroup && rules.antiSpam ? spamIds(posts.filter((p) => !p.state).map((p) => ({ id: p.id, content: postText(p), authorAddress: p.authorAddress, createdAt: time(p) })), (a) => rankIn(roleInfo, a)) : new Set<string>()), [mlsGroup, rules.antiSpam, posts, roleInfo]);
 
@@ -1319,6 +1334,8 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   const shownPosts = useMemo(() => (query.trim() ? searchPosts(posts, query, nameFor) : posts), [posts, query, nameFor]);
 
   const title = name || 'Community';
+  // Design 124: with several channels, the open one is the title and the community the line under it.
+  const channelTitle = channels.length > 1 && activeChannel ? `#${activeChannel.name}` : null;
   const btn = 'min-h-[48px] min-w-[48px] px-4 rounded-2xl text-[18px] font-semibold flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#15171c]/25';
 
   return (
@@ -1329,8 +1346,10 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
           <span className="hidden sm:inline">{tr("Back")}</span>
         </button>
         <div className="flex-1 min-w-0">
-          <h1 className="text-[21px] sm:text-[22px] font-semibold leading-tight truncate" style={{ color: INK }}>{title}</h1>
-          {members !== null && (
+          <h1 className="text-[21px] sm:text-[22px] font-semibold leading-tight truncate" style={{ color: INK }}>{channelTitle ?? title}</h1>
+          {channelTitle ? (
+            <p className="text-[16px] leading-snug truncate" style={{ color: INK_SOFT }}>{members !== null ? `${title} · ${members === 1 ? tr("1 member") : tr("{members} members", { members })}` : title}</p>
+          ) : members !== null && (
             <p className="text-[16px] leading-snug" style={{ color: INK_SOFT }}>{members === 1 ? tr("1 member") : tr("{members} members", { members })}</p>
           )}
         </div>
@@ -1343,8 +1362,10 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
         <button type="button" onClick={() => setPanel('members')} className={`${btn} lg-pill px-3 rounded-full`} style={{ color: INK }} aria-label={tr("Members")} title={tr("Members")}>
           <Users size={21} strokeWidth={1.9} aria-hidden="true" />
         </button>
-        <button type="button" onClick={onManage} className={`${btn} lg-pill rounded-full`} style={{ color: INK }}>
-          {tr("Manage")}
+        {/* On a phone Manage is its icon, so the channel's name fits beside the four buttons (design 124). */}
+        <button type="button" onClick={onManage} className={`${btn} lg-pill px-3 sm:px-4 rounded-full`} style={{ color: INK }} aria-label={tr("Manage")} title={tr("Manage")}>
+          <Settings2 size={21} strokeWidth={1.9} aria-hidden="true" className="sm:hidden" />
+          <span className="hidden sm:inline">{tr("Manage")}</span>
         </button>
       </header>
       {channels.length > 1 && (
@@ -1388,7 +1409,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
           <Pin size={17} strokeWidth={1.9} className="shrink-0" style={{ color: INK }} aria-hidden="true" />
           <span className="min-w-0 flex-1">
             <span className="block text-[13.5px] font-semibold" style={{ color: INK }}>{pins.length > 1 ? tr("Pinned post {n} of {count}", { n: (pinAt % pins.length) + 1, count: pins.length }) : tr("Pinned post")}</span>
-            <span className="block text-[15px] truncate" style={{ color: INK_SOFT }}>{plainSnippet(unwrap(postText(pinShown)).body) || pinShown.title || tr("Message")}</span>
+            <span className="block text-[15px] truncate" style={{ color: INK_SOFT }}>{(pinShown.title && !DEFAULT_TITLE.test(pinShown.title.trim()) ? pinShown.title.trim() : '') || plainSnippet(unwrap(postText(pinShown)).body) || pinShown.title || tr("Message")}</span>
           </span>
         </button>
       )}
@@ -1404,6 +1425,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
           address={openMember}
           me={me}
           nameFor={nameFor}
+          communityName={name || undefined}
           onClose={() => setOpenMember(null)}
           onMessage={onMessage}
           onPay={onPay}
@@ -1412,13 +1434,14 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
       )}
       {articleOpen && (
         <React.Suspense fallback={null}>
-          <ArticleEditor draftKey={`community:${communityId}`} onClose={() => setArticleOpen(false)} onSend={(message) => { void submit(message); return true; }} />
+          <ArticleEditor draftKey={`community:${communityId}`} encrypted={!!mlsGroup} onClose={() => setArticleOpen(false)} onSend={(message) => { void submit(message); return true; }} />
         </React.Suspense>
       )}
       {pollOpen && mlsGroup && (
         <PollComposer onClose={() => setPollOpen(false)} onSend={(encoded) => { setPollOpen(false); void submit(encoded); }} />
       )}
 
+      {moderation && <div className="shrink-0 px-4 sm:px-6 pt-3"><ModerationBanner community={moderation} isAdmin={isAdmin} /></div>}
       <p className="shrink-0 px-4 sm:px-6 py-3 text-[18px] leading-snug lg-card" style={{ color: INK }} role="note">
         {tr(mlsGroup ? MLS_VISIBILITY_SENTENCE : readOnly ? LEGACY_VISIBILITY_SENTENCE : VISIBILITY_SENTENCE)}
       </p>
@@ -1473,7 +1496,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
             ) : null;
             const text = postText(p);
             const heading = p.title && !DEFAULT_TITLE.test(p.title.trim()) ? p.title.trim() : '';
-            const when = p.state !== 'sending' && p.state !== 'failed' ? whenLabel(p.createdAt) : '';
+            const when = p.state !== 'sending' && p.state !== 'failed' ? whenLabel(p.createdAt, tr) : '';
             return (
               <React.Fragment key={p.id}>{divider}<PostItem
                 key={p.id}
@@ -1703,6 +1726,9 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
             <p className="mb-2 text-[16px] leading-snug" style={{ color: INK_SOFT }} role="note">{tr("Only the owner, admins and moderators can post in this community.")}</p>
           )}
           {mlsGroup && rules.slowModeSeconds > 0 && !isPrivileged(myRank) && (
+            slowLeft > 0 ? (
+              <p className="mb-2 text-[15px] leading-snug text-center tabular-nums" style={{ color: INK_SOFT }} role="status" data-testid="slow-mode-wait">{tr("Slow mode: you can post again in {time}", { time: formatWait(slowLeft) })}</p>
+            ) :
             <p className="mb-2 text-[15px] leading-snug" style={{ color: INK_SOFT }}>{tr("Slow mode: one post every {time}.", { time: rules.slowModeSeconds >= 3600 ? tr('1 hour') : rules.slowModeSeconds >= 60 ? tr('{n} min', { n: rules.slowModeSeconds / 60 }) : tr('{n} s', { n: rules.slowModeSeconds }) })}</p>
           )}
           <div className="relative">
@@ -1739,7 +1765,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
             aria-controls={`mention-list-${communityId}`}
             aria-autocomplete="list"
             aria-activedescendant={mention && mentionList.length ? `mention-${communityId}-${mentionRow}` : undefined}
-            placeholder={tr("Write your message here")}
+            placeholder={slowLeft > 0 ? tr("Wait {time}", { time: formatWait(slowLeft) }) : channelTitle ? tr("Message in {channel}", { channel: channelTitle }) : tr("Write your message here")}
             className="lg-composer w-full rounded-[24px] outline-none px-5 py-3 text-[18px] leading-relaxed resize-none placeholder:text-[#5b606b]"
             style={{ color: INK }}
           />

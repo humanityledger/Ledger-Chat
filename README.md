@@ -93,7 +93,7 @@ The aztec-nr contracts compile and run their TXE tests in CI with the official A
 | G7 binding of chat identity to Aztec address | In code and unit tests; independent two-person Alpha hashes pending archive ([`docs/alpha/R8_LEVEL2_RECORD.md`](docs/alpha/R8_LEVEL2_RECORD.md)) |
 | Self-hosted XMTP backend (early 2027 continuity) | Staging on `8.0.0-rc5`, SDK 8 loader tree-shaken behind flag (`NEXT_PUBLIC_XMTP_SELF_HOSTED`, off) |
 | Voice and video calls, encrypted attachments | Live |
-| Escrow and payment streams (aztec-nr) | Testnet only; refused on Alpha until an audit exists |
+| Escrow and payment streams (aztec-nr) | Testnet only; refused on Alpha until their internal release (ADR 007) and a recorded deployment |
 | Ethereum portal and receiver addresses | Written and tested in CI; deployed nowhere |
 | External audit | None yet; no auditor is engaged |
 

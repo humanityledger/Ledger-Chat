@@ -1,6 +1,6 @@
 # Third-party marks used by the site
 
-Estado: vigente · Fecha: 19/11/2026 · Dueño: Stefan Antonio Cirisanu · Fuente de verdad: este archivo y `BRAND_FILES` en `lib/landing/content.ts`
+Estado: vigente · Fecha: 19/11/2026 · Dueño: el operador (`lib/constants/legalEntity.ts`) · Fuente de verdad: este archivo y `BRAND_FILES` en `lib/landing/content.ts`
 
 Each file that `BRAND_FILES` points to has one entry here, with its source, its download date and the conditions of use. `test/unit/landing/brand-files.test.ts` fails if a file in `BRAND_FILES` has no entry. Marks are shown at the size of the surrounding text, never as a seal or badge, and never with "partner", "official" or "backed by". The footer says: "Aztec and Ethereum are trademarks of their respective owners."
 

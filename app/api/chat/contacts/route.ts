@@ -38,7 +38,8 @@ export async function GET(req: NextRequest) {
         select: { peer: true },
         take,
       });
-      const peers = contacts.map((c: { peer: string }) => c.peer.toLowerCase());
+      // A27 (18 Dec 2026): rows saved before addresses were lower-cased can name one person twice.
+      const peers = Array.from(new Set(contacts.map((c: { peer: string }) => c.peer.toLowerCase())));
       await safeRedisSet(cacheKey, JSON.stringify(peers), 'EX', CONTACTS_CACHE_TTL_S);
       return NextResponse.json({ peers });
     } catch (dbError: any) {
@@ -91,6 +92,12 @@ export async function POST(req: NextRequest) {
       await prisma.chatContact.createMany({
         data: clean.map((peer: string) => ({ owner: owner.toLowerCase(), peer })),
         skipDuplicates: true,
+      });
+      // A28: the list is read newest first and cut at 500, and a new device opens its chats from it.
+      // Rows that already existed kept their old date, so an active old chat could fall off the list.
+      await prisma.chatContact.updateMany({
+        where: { owner: owner.toLowerCase(), peer: { in: clean } },
+        data: { updatedAt: new Date() },
       });
       await safeRedisSet(`contacts:peers:${owner.toLowerCase()}:500`, '', 'EX', 1);
       await safeRedisSet(`updates:contacts:v1:${owner.toLowerCase()}`, '', 'EX', 1);

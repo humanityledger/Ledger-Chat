@@ -52,12 +52,27 @@ export function callPipMode(): CallPipMode | null {
   return null;
 }
 
-export interface CallPipInput {
+/** Mute and camera as the call has them now; the floating window's buttons show them. */
+export interface CallPipState {
+  micMuted?: boolean;
+  cameraOff?: boolean;
+}
+
+/** The buttons' names in the reader's language (the floating window is a separate page). */
+export interface CallPipLabels {
+  mute: string;
+  unmute: string;
+  cameraOff: string;
+  cameraOn: string;
+  end: string;
+}
+const ENGLISH: CallPipLabels = { mute: 'Mute', unmute: 'Unmute', cameraOff: 'Turn camera off', cameraOn: 'Turn camera on', end: 'End call' };
+
+export interface CallPipInput extends CallPipState {
   remote: MediaStream | null;
   local: MediaStream | null;
   controls: CallControls | null;
-  micMuted?: boolean;
-  cameraOff?: boolean;
+  labels?: CallPipLabels;
   /** Called with false when the floating window closes for any reason. */
   onChange: (open: boolean) => void;
 }
@@ -65,6 +80,8 @@ export interface CallPipInput {
 interface Session {
   mode: CallPipMode;
   update: (remote: MediaStream | null, local: MediaStream | null) => void;
+  /** Mute and camera changed (15 Dec 2026: the buttons used to look the same muted or not). */
+  state: (st: CallPipState) => void;
   close: () => void;
 }
 let session: Session | null = null;
@@ -101,6 +118,16 @@ function button(doc: Document, label: string, path: string, onClick: () => void,
   return b;
 }
 
+/** A toggled button (muted, camera off) is filled in ink, like the call's own dock; aria-pressed says so. */
+export function paintToggle(b: HTMLButtonElement, on: boolean, label: string) {
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.setAttribute('aria-label', label);
+  b.title = label;
+  b.style.background = on ? '#15171C' : '#FFFFFF';
+  b.style.borderColor = on ? '#15171C' : '#E4E7EC';
+  b.querySelector('svg')?.setAttribute('stroke', on ? '#FFFFFF' : '#15171C');
+}
+
 const ICON = {
   mic: '<rect x="7" y="2.5" width="6" height="10" rx="3"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5"/>',
   camera: '<rect x="2.5" y="5.5" width="10.5" height="9" rx="2"/><path d="M13 8.5l4.5-2.5v8L13 11.5"/>',
@@ -131,20 +158,35 @@ async function openDocument(input: CallPipInput): Promise<Session | null> {
   const bar = doc.createElement('div');
   bar.style.cssText = 'position:absolute;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;justify-content:center;gap:12px;background:#FFFFFF;border-top:1px solid #E4E7EC';
   const c = input.controls;
+  const L = input.labels ?? ENGLISH;
+  let micBtn: HTMLButtonElement | null = null;
+  let camBtn: HTMLButtonElement | null = null;
   if (c) {
-    bar.appendChild(button(doc, 'Mute or unmute microphone', ICON.mic, () => c.toggleMic()));
-    if (c.toggleCamera) bar.appendChild(button(doc, 'Turn camera on or off', ICON.camera, () => c.toggleCamera?.()));
-    bar.appendChild(button(doc, 'End call', ICON.end, () => c.end(), true));
+    micBtn = button(doc, L.mute, ICON.mic, () => c.toggleMic());
+    bar.appendChild(micBtn);
+    if (c.toggleCamera) { camBtn = button(doc, L.cameraOff, ICON.camera, () => c.toggleCamera?.()); bar.appendChild(camBtn); }
+    bar.appendChild(button(doc, L.end, ICON.end, () => c.end(), true));
   }
   stage.append(remoteEl, selfBox, bar);
   doc.body.appendChild(stage);
 
-  const update = (remote: MediaStream | null, local: MediaStream | null) => {
+  let current: CallPipState = { micMuted: !!input.micMuted, cameraOff: !!input.cameraOff };
+  let local = input.local;
+  const showSelf = () => { selfBox.style.display = liveVideo(local) && !current.cameraOff ? 'block' : 'none'; };
+  const state = (st: CallPipState) => {
+    current = { ...current, ...st };
+    if (micBtn) paintToggle(micBtn, !!current.micMuted, current.micMuted ? L.unmute : L.mute);
+    if (camBtn) paintToggle(camBtn, !!current.cameraOff, current.cameraOff ? L.cameraOn : L.cameraOff);
+    showSelf();
+  };
+  const update = (remote: MediaStream | null, l: MediaStream | null) => {
+    local = l;
     if (remoteEl.srcObject !== remote) { remoteEl.srcObject = remote; void remoteEl.play().catch(() => undefined); }
-    if (selfEl.srcObject !== local) { selfEl.srcObject = local; void selfEl.play().catch(() => undefined); }
-    selfBox.style.display = liveVideo(local) ? 'block' : 'none';
+    if (selfEl.srcObject !== l) { selfEl.srcObject = l; void selfEl.play().catch(() => undefined); }
+    showSelf();
   };
   update(input.remote, input.local);
+  state(current);
   let closed = false;
   const close = () => {
     if (closed) return;
@@ -152,7 +194,7 @@ async function openDocument(input: CallPipInput): Promise<Session | null> {
     try { win.close(); } catch { /* already closed */ }
   };
   win.addEventListener('pagehide', () => { closed = true; if (session?.mode === 'document') session = null; input.onChange(false); }, { once: true });
-  return { mode: 'document', update, close };
+  return { mode: 'document', update, state, close };
 }
 
 // ---- 2. Composed video -----------------------------------------------------------------------
@@ -238,7 +280,8 @@ async function openComposed(input: CallPipInput): Promise<Session | null> {
   if (!ctx) { host.remove(); return null; }
 
   let local = input.local;
-  const draw = () => composeFrame(ctx, W, H, remoteEl, selfEl, liveVideo(local));
+  let camOff = !!input.cameraOff;
+  const draw = () => composeFrame(ctx, W, H, remoteEl, selfEl, liveVideo(local) && !camOff);
   draw();
   const stopTicks = ticker(24, draw);
   const stream = (canvas as HTMLCanvasElement & { captureStream(fps?: number): MediaStream }).captureStream(24);
@@ -279,14 +322,15 @@ async function openComposed(input: CallPipInput): Promise<Session | null> {
     } catch { /* already closed */ }
     cleanup();
   };
-  return { mode: 'composed', update, close };
+  const state = (st: CallPipState) => { if (st.cameraOff !== undefined) camOff = st.cameraOff; };
+  return { mode: 'composed', update, state, close };
 }
 
 // ---- public API ------------------------------------------------------------------------------
 
 /** Opens picture in picture with both faces. Must run inside a user gesture or the browser's auto-PiP handler. */
 export async function enterCallPip(input: CallPipInput): Promise<CallPipMode | null> {
-  if (session) { session.update(input.remote, input.local); return session.mode; }
+  if (session) { session.update(input.remote, input.local); session.state({ micMuted: input.micMuted, cameraOff: input.cameraOff }); return session.mode; }
   const s = (await openDocument(input)) ?? (await openComposed(input));
   if (!s) return null;
   session = s;
@@ -297,6 +341,11 @@ export async function enterCallPip(input: CallPipInput): Promise<CallPipMode | n
 /** Keeps the floating window on the current streams (camera toggled, remote renegotiated). */
 export function updateCallPip(remote: MediaStream | null, local: MediaStream | null) {
   session?.update(remote, local);
+}
+
+/** Keeps the floating window's buttons and self view on the call's mute and camera state. */
+export function updateCallPipState(st: CallPipState) {
+  session?.state(st);
 }
 
 export function exitCallPip() {

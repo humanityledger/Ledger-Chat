@@ -1,4 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { randomBytes } from 'crypto';
+import { cleanCommunityText, isSafeCommunityAvatar, maySeeJoinCode } from '@/lib/communities/sanitize';
+import { decideFor } from '@/lib/moderation/raidStore';
+import { refuseIfCommunityLocked } from '@/lib/moderation/gates';
 import { prisma } from '@/lib/prisma';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import { getInMemoryCommunityBySlugOrId } from '@/lib/communities/in-memory-communities';
@@ -6,12 +10,9 @@ import { legacyPostsClosed } from '@/lib/communities/legacy';
 
 export const dynamic = 'force-dynamic';
 
-const clean = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
-
-const isSafeAvatar = (v: unknown): v is string =>
-  typeof v === 'string' &&
-  v.length <= 400_000 &&
-  /^(https:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(v);
+// Control, bidi-override and invisible characters out; a picture of a sane size (audit C-07, C-09).
+const clean = (v: unknown, max: number) => cleanCommunityText(v, max);
+const isSafeAvatar = isSafeCommunityAvatar;
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -85,16 +86,22 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       // Same answer as a missing community, so ids cannot be probed.
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
     }
+    // Removed by Ledger Chat: only its members still see it (with the reason); to anyone else it is gone.
+    if (community.moderationStatus === 'REMOVED' && !isMember) {
+      return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    }
 
     const postsCount: number = await (prisma as any).communityPost
       .count({ where: { communityId: community.id } })
       .catch(() => 0);
 
     const { joinCode, members, _count, ...rest } = community;
+    // The invite code only for whoever may invite (audit C-03); the member list for members.
+    const showCode = isMember && maySeeJoinCode(myRole, community.permissions?.addUsers);
     return NextResponse.json({
       community: {
         ...rest,
-        ...(isMember ? { members, joinCode } : { members: [] }),
+        ...(isMember ? { members, ...(showCode ? { joinCode } : {}) } : { members: [] }),
         isMember,
         myRole,
         membersCount: community._count?.members ?? (members || []).length,
@@ -116,6 +123,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (!caller) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { id: communityId } = await params;
+    // Frozen or removed by Ledger Chat: nothing changes until the operator lifts it.
+    const locked = await refuseIfCommunityLocked(communityId);
+    if (locked) return locked;
 
     // In-memory PATCH
     const mem = getInMemoryCommunityBySlugOrId(communityId);
@@ -159,7 +169,19 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     }
     if (body.description !== undefined) data.description = clean(body.description, 280);
     if (body.isPrivate !== undefined) data.isPrivate = Boolean(body.isPrivate);
+    // Going private: a new invite code, so the one Discover showed stops working (audit C-05).
+    if (data.isPrivate === true && community.isPrivate === false) data.joinCode = randomBytes(20).toString('hex').toUpperCase();
     if (body.avatarUrl !== undefined) data.avatarUrl = isSafeAvatar(body.avatarUrl) ? body.avatarUrl : null;
+    // A new public face (name, description, picture, or going public) passes the same review as a new
+    // public community (lib/moderation/raid.ts): a renamed raid community does not reach Discover.
+    if (data.name !== undefined || data.description !== undefined || data.avatarUrl !== undefined || data.isPrivate === false) {
+      const current = await (prisma as any).community.findUnique({ where: { id: communityId }, select: { name: true, description: true, isPrivate: true, ownerAddress: true, moderationStatus: true } });
+      const publicAfter = data.isPrivate !== undefined ? data.isPrivate === false : current?.isPrivate === false;
+      if (current && publicAfter && current.moderationStatus === 'ACTIVE') {
+        const face = await decideFor(current.ownerAddress, { name: data.name ?? current.name, description: data.description ?? current.description });
+        if (face.status === 'PENDING_REVIEW') Object.assign(data, { moderationStatus: 'PENDING_REVIEW', moderationReason: face.reasonText, moderatedAt: new Date() });
+      }
+    }
     // Permissions are changed through /api/chat/communities (UPDATE_PERMISSIONS),
     // which accepts boolean flags only. Passing a client object straight into a
     // Prisma relation would allow nested writes, so it is not accepted here.
@@ -182,11 +204,10 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
     // In-memory DELETE (no-op for seeded communities)
     const mem = getInMemoryCommunityBySlugOrId(communityId);
     if (mem) {
-      const isMemAdmin =
-        mem.ownerAddress?.toLowerCase() === caller ||
-        mem.members.some((m) => m.walletAddress?.toLowerCase() === caller && m.role === 'ADMIN');
-      if (!isMemAdmin)
-        return NextResponse.json({ error: 'Only owner or admin can delete' }, { status: 403 });
+      // Only the owner deletes a community (lib/communities/roles.ts: deleteCommunity), as in
+      // DELETE /api/chat/communities. Admins used to pass here (16 Dec 2026, design 143).
+      if (mem.ownerAddress?.toLowerCase() !== caller)
+        return NextResponse.json({ error: 'Only the owner can delete this community' }, { status: 403 });
       // In-memory communities cannot be permanently deleted (they reseed on restart).
       return NextResponse.json({ ok: true });
     }
@@ -200,14 +221,18 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
 
     if (!community) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
-    const membership = await (prisma as any).communityMember.findFirst({
-      where: { communityId, walletAddress: caller },
-    }).catch(() => null);
-    const isAdmin = community.ownerAddress?.toLowerCase() === caller || membership?.role === 'ADMIN';
-    if (!isAdmin)
-      return NextResponse.json({ error: 'Only owner or admin can delete' }, { status: 403 });
+    // Only the owner: an admin's role does not reach deleting the community for everyone.
+    if (String(community.ownerAddress || '').toLowerCase() !== caller)
+      return NextResponse.json({ error: 'Only the owner can delete this community' }, { status: 403 });
 
-    await (prisma as any).community.delete({ where: { id: communityId } });
+    // Frozen or removed by Ledger Chat: kept as evidence until the operator decides.
+    const locked = await refuseIfCommunityLocked(communityId);
+    if (locked) return locked;
+    // Posts have no foreign key to their community: delete them first, or they stay orphaned.
+    await (prisma as any).$transaction([
+      (prisma as any).communityPost.deleteMany({ where: { communityId } }),
+      (prisma as any).community.delete({ where: { id: communityId } }),
+    ]);
     return NextResponse.json({ ok: true });
   } catch (e: any) {
     console.error('[communities/[id] DELETE]', e);

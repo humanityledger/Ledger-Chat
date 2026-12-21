@@ -24,7 +24,7 @@ import { windowCall } from '@/lib/activities/priority';
 import { attachStream, hasLiveVideo, useCallMedia } from '@/lib/activities/call-media';
 import { CORNER_LABEL, cornerByKey, cornerPoint, nearestCorner, windowBox, type Corner, type WindowSize } from '@/lib/activities/geometry';
 import { formatElapsed, spokenDuration } from '@/lib/activities/values';
-import { callPipMode, enterCallPip, exitCallPip, updateCallPip } from './callPip';
+import { callPipMode, enterCallPip, exitCallPip, updateCallPip, updateCallPipState } from './callPip';
 import { setAutoPip } from './mediaSession';
 import { CALL_SURFACE_ID } from './Island';
 import { initials } from './presentations';
@@ -68,7 +68,9 @@ export function CallWindow({ announce }: { announce: (text: string) => void }) {
   // The window renders nothing until the viewport is measured; effects that touch its elements
   // wait for `ready` (otherwise they would run once against a missing <video> and never again).
   const ready = !!call && !!vp;
-  const box = vp ? windowBox(video && !inBrowserPip ? 'video' : 'voice', size, vp) : { width: 0, height: 0 };
+  // The other person's picture shape (width / height), so the window matches it and nothing is cut.
+  const [ratio, setRatio] = useState<number | null>(null);
+  const box = vp ? windowBox(video && !inBrowserPip ? 'video' : 'voice', size, vp, ratio) : { width: 0, height: 0 };
 
   // Rest in the corner; jump there the first time, glide there after (resize, keyboard, size).
   useEffect(() => {
@@ -84,26 +86,48 @@ export function CallWindow({ announce }: { announce: (text: string) => void }) {
 
   // Streams onto the elements; the self view only when our camera sends.
   useEffect(() => { attachStream(videoRef.current, video ? remote : null); }, [ready, remote, video, inBrowserPip]);
+  // 'resize' fires again when the other phone turns, so the window turns with it.
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el || !video) { setRatio(null); return; }
+    const measure = () => {
+      if (el.videoWidth > 0 && el.videoHeight > 0) setRatio(Math.round((el.videoWidth / el.videoHeight) * 100) / 100);
+    };
+    measure();
+    el.addEventListener('loadedmetadata', measure);
+    el.addEventListener('resize', measure);
+    return () => {
+      el.removeEventListener('loadedmetadata', measure);
+      el.removeEventListener('resize', measure);
+    };
+  }, [ready, remote, video]);
   useEffect(() => { attachStream(selfRef.current, hasLiveVideo(local) ? local : null); }, [ready, local, size, video, inBrowserPip]);
 
   const [pipAvailable, setPipAvailable] = useState(false);
   useEffect(() => { setPipAvailable(video && callPipMode() !== null); }, [ready, video]);
 
+  const pipMicMuted = !!call?.state.micMuted;
+  const pipCameraOff = !!call?.state.cameraOff;
   // Both faces, always: the floating window gets the remote video AND our camera (callPip.ts).
   const openPip = useCallback(() => {
     void enterCallPip({
       remote,
       local,
       controls,
+      micMuted: pipMicMuted,
+      cameraOff: pipCameraOff,
+      labels: { mute: t("Mute"), unmute: t("Unmute"), cameraOff: t("Turn camera off"), cameraOn: t("Turn camera on"), end: t("End call") },
       onChange: (on) => {
         setInBrowserPip(on);
         announce(on ? 'The call is in picture in picture, with both cameras' : 'The call is back in the window');
       },
     });
-  }, [remote, local, controls, setInBrowserPip, announce]);
+  }, [remote, local, controls, setInBrowserPip, announce, pipMicMuted, pipCameraOff, t]);
 
   // Keep the floating window on the current streams (camera toggled, remote renegotiated).
   useEffect(() => { if (inBrowserPip) updateCallPip(video ? remote : null, hasLiveVideo(local) ? local : null); }, [inBrowserPip, remote, local, video]);
+  // And on mute and camera: a camera turned off keeps the same stream, so the self view is hidden here.
+  useEffect(() => { if (inBrowserPip) updateCallPipState({ micMuted: pipMicMuted, cameraOff: pipCameraOff }); }, [inBrowserPip, pipMicMuted, pipCameraOff]);
   // The call ended or stopped being a video call: close the floating window with it.
   useEffect(() => { if ((!call || !video) && inBrowserPip) exitCallPip(); }, [call, video, inBrowserPip]);
   useEffect(() => () => exitCallPip(), []);
@@ -157,7 +181,8 @@ export function CallWindow({ announce }: { announce: (text: string) => void }) {
   const peer = call.attributes.peer;
   const { phase, connectedAt, micMuted, cameraOff } = call.state;
   const warn = phase === 'reconnecting';
-  const timer = connectedAt ? formatElapsed(now - connectedAt) : phase === 'outgoing' ? 'Calling' : 'Connecting';
+  // Shown on the window, so in the reader's language (it was English on every language, 17 Dec 2026).
+  const timer = connectedAt ? formatElapsed(now - connectedAt) : phase === 'outgoing' ? t("Calling") : t("Connecting");
   const spoken = `Call with ${peer}, ${warn ? 'reconnecting' : connectedAt ? spokenDuration(now - connectedAt) : timer.toLowerCase()}${micMuted ? ', muted' : ''}. Arrow keys move the window, Enter opens the full call, Escape puts it in the island.`;
   const showChrome = chrome || dragging.current;
 
@@ -165,7 +190,7 @@ export function CallWindow({ announce }: { announce: (text: string) => void }) {
     <motion.div
       key="call-window"
       layoutId={CALL_SURFACE_ID}
-      className={`${s.window} ${video && !inBrowserPip ? s.video : s.voice}`}
+      className={`${s.window} ${video && !inBrowserPip ? s.video : s.voice} ${box.width < 240 ? s.narrow : ''}`}
       style={{ x, y, width: box.width, height: box.height, borderRadius: 20 }}
       drag
       dragMomentum={false}
@@ -195,10 +220,18 @@ export function CallWindow({ announce }: { announce: (text: string) => void }) {
 
       {video && !inBrowserPip ? (
         <>
+          {/* Until the first frame: who it is and that the picture is on its way, not a black box
+              (17 Dec 2026, Android). */}
+          {ratio === null && (
+            <div className={s.noVideo} aria-hidden="true">
+              <span className={s.voiceAvatar}>{initials(peer)}</span>
+              <span>{t("Waiting for video…")}</span>
+            </div>
+          )}
           {hasLiveVideo(local) && size === 'large' && (
             <div className={s.selfView} aria-hidden="true"><video ref={selfRef} autoPlay playsInline muted /></div>
           )}
-          <span className={s.chip} aria-hidden="true">
+          <span className={s.chip} aria-hidden="true" translate="no">
             <span className={`${s.chipDot} ${warn ? s.chipDotWarn : ''}`} />
             {warn ? t("Reconnecting") : timer}
           </span>

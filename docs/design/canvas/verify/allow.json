@@ -1,0 +1,17 @@
+{
+ "_why": "Casos revisados a mano: son intencionados",
+ "rules": [
+  ["dot", "AparienciaTexto.dc.html", "marcas de los pasos del control de tamaño, no un estado"],
+  ["click-noop", "*", "control 0 ya está seleccionado: pulsarlo no cambia nada"],
+  ["ellipsis", "Comunidad.dc.html", "vista previa de una línea en la lista de temas"],
+  ["ellipsis", "Solicitudes.dc.html", "vista previa de una línea en la bandeja"],
+  ["ellipsis", "D080.dc.html", "cita de una línea dentro de la respuesta"],
+  ["ellipsis", "D091.dc.html", "subtítulo de cabecera a 360 px"],
+  ["clipped", "ChatsDeslizar.dc.html", "fila desplazada para mostrar las acciones"],
+  ["overlap", "MenuMensaje.dc.html", "el menú se superpone al chat oscurecido"],
+  ["overlap", "Movimiento.dc.html", "la hoja se superpone al chat"],
+  ["covered", "D076.dc.html", "diálogo sobre el chat"],
+  ["covered", "Temporales.dc.html", "hoja sobre el chat"],
+  ["covered", "Movimiento.dc.html", "hoja sobre el chat"]
+ ]
+}

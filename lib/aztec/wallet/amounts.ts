@@ -32,6 +32,31 @@ export function formatUnits(units: bigint, decimals: number, maxFraction = 6): s
   const whole = abs / base;
   let frac = (abs % base).toString().padStart(decimals, '0').slice(0, Math.min(decimals, maxFraction));
   frac = frac.replace(/0+$/, '');
+  // C18: an amount below what is shown is not "0" (0.0000004 ETH read as nothing held).
+  if (whole === 0n && !frac && abs > 0n && maxFraction < decimals) {
+    return `${neg ? '-' : ''}<0.${'0'.repeat(Math.max(0, maxFraction - 1))}1`;
+  }
   const wholeStr = whole.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   return `${neg ? '-' : ''}${wholeStr}${frac ? '.' + frac : ''}`;
+}
+
+/**
+ * Why typed text is not a clear amount, before its value is read, or null (18 Dec 2026, C01/C27).
+ * Two separators ("1,000.50") or a single one followed by exactly three digits after a whole part of
+ * 1-999 ("1.000", "1,000": a thousand, or one?) are refused, never guessed. A single comma is the
+ * decimal point of a keypad set to a comma locale ("1,5").
+ */
+export function amountTextProblem(text: string): string | null {
+  const t = text.trim();
+  if (!t) return null;
+  if ((t.match(/[.,]/g) ?? []).length > 1) return 'Use one decimal point and no thousand separators, such as 1000.5.';
+  if (/^[1-9]\d{0,2}[.,]\d{3}$/.test(t)) return 'Write a thousand as 1000, and decimals with a point, such as 1.5.';
+  return null;
+}
+
+/** parseUnits for text a person typed: refuses an unclear amount and reads a single comma as the point. */
+export function parseAmountText(text: string, decimals: number): bigint {
+  const unclear = amountTextProblem(text);
+  if (unclear) throw new Error(unclear);
+  return parseUnits(text.trim().replace(',', '.'), decimals);
 }

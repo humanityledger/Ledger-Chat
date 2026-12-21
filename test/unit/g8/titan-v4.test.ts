@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'fs';
 import path from 'path';
 import { scanKeys, scanDelete } from '@/lib/redis/scan';
-import { railFor, checkL2Send, txLink, L2_RAILS, l2RailsEnabled } from '@/lib/payments/l2Rails';
 
 const root = path.resolve(__dirname, '../../..');
 function walk(d: string, out: string[] = []): string[] {
@@ -37,20 +36,5 @@ describe('Titan V4', () => {
     expect(keys.map(f => path.relative(root, f))).toEqual([]);
     const xff = files.filter(f => !f.endsWith(path.join('security', 'rateLimiter.ts')) && f.includes(path.join('app', 'api')) && /x-forwarded-for/.test(readFileSync(f, 'utf8')));
     expect(xff.map(f => path.relative(root, f))).toEqual([]);
-  });
-  it('L2 rails are fail-closed', () => {
-    expect(Object.keys(L2_RAILS).sort()).toEqual(['1', '10', '42161', '8453']);
-    expect(railFor(137)).toBeNull();
-    expect(railFor('0x2105')?.name).toBe('Base');
-    expect(railFor('constructor')).toBeNull();
-    expect(l2RailsEnabled(undefined)).toBe(false);
-    expect(checkL2Send(1, 1, false)).toEqual({ ok: true });
-    expect(checkL2Send(8453, 8453, false).ok).toBe(false);
-    expect(checkL2Send(1, 8453, true).ok).toBe(false);
-    expect(checkL2Send(8453, 8453, true)).toEqual({ ok: true });
-    expect(checkL2Send(137, 137, true).ok).toBe(false);
-    expect(txLink(42161, '0x' + 'a'.repeat(64))).toBe('https://arbiscan.io/tx/0x' + 'a'.repeat(64));
-    // A script URL must never become a link (built from parts so the linter's no-script-url rule does not flag the test itself).
-    expect(txLink(42161, ['javascript', 'alert(1)'].join(':'))).toBeNull();
   });
 });

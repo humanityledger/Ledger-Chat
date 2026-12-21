@@ -42,7 +42,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
     if (!community) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
-    if (community.isPrivate) {
+    // Private, or removed by Ledger Chat: members only (audit C-14: a removed public community's
+    // posts were still readable by anyone with its id).
+    if (community.isPrivate || community.moderationStatus === 'REMOVED') {
       const member = await (prisma as any).communityMember.findFirst({
         where: { communityId, walletAddress: caller },
       }).catch(() => null);

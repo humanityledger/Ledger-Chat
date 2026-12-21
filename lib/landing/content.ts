@@ -8,6 +8,7 @@
  *    (or for any community while COMMUNITY_MLS_NEW=off), or a deployed Ethereum portal;
  *  - the state of the protocol (Alpha, portal "next") is derived from the record and the build.
  */
+import { chatWithoutDocument } from '../access/chat-without-document';
 import mainnet from '../../deployments/aztec-mainnet.json';
 import testnet from '../../deployments/aztec-testnet.json';
 import { EXTERNAL_LINKS } from '@/lib/constants/links';
@@ -41,7 +42,7 @@ export interface Milestone {
   label: string;
 }
 export const MILESTONES: Milestone[] = [
-  { date: FIRST_PAYMENT.date, block: FIRST_PAYMENT.tokenBlock, hash: FIRST_PAYMENT.token, label: 'HLC deployed on Aztec Alpha' },
+  { date: FIRST_PAYMENT.date, block: FIRST_PAYMENT.tokenBlock, hash: FIRST_PAYMENT.token, label: 'HLC test token deployed on Aztec Alpha (since retired)' },
   { date: FIRST_PAYMENT.date, block: FIRST_PAYMENT.block, hash: FIRST_PAYMENT.tx, label: 'First private payment from Ledger Chat' },
 ];
 
@@ -113,7 +114,7 @@ export const NAME = {
 };
 export const PAYMENTS = {
   title: ['Private payments on ', 'Aztec Network', '.'],
-  line: 'Amounts and recipients stay private; the account that pays the fee is public. Escrow and payment streams run on Aztec Alpha with HLC, a test token with no monetary value.',
+  line: 'Amounts and recipients stay private; the account that pays the fee is public. Private payments use cUSDC in a closed beta, with a cap on every payment.',
   small: HAS_EXTERNAL_AUDIT
     ? 'Aztec Alpha is an early network.'
     : 'Aztec Alpha is an early network. Our contracts have had an internal security review, not an external audit.',
@@ -180,7 +181,7 @@ export const FEATURES: { group: string; items: { title: string; body: string }[]
   },
 ];
 
-export const NEXT_WAVE = 'Escrow and payment streams come next, to a closed alpha of at most 50 testers, with a cap of 100 HLC per agreement.';
+export const NEXT_WAVE = 'Escrow and payment streams come next, once their contracts support cUSDC.';
 
 export const DEVICES = [
   { name: 'iPhone', how: 'Safari or Chrome. Add it to your Home Screen.' },
@@ -212,19 +213,20 @@ export const STACK = [
 
 /** Roadmap from docs/alpha/OPERATOR_DECISIONS.md and docs/MAINNET_READINESS.md. No invented quarters. */
 export const ROADMAP = [
-  { when: 'Wave 1', what: 'Escrow and payment streams on Aztec Alpha, with HLC, for a closed group of testers.' },
-  { when: 'Wave 2', what: 'The Ethereum portal, after an external review.' },
+  { when: 'Wave 1', what: 'Escrow and payment streams on Aztec Alpha with cUSDC, once their contracts support it.' },
+  { when: 'Wave 2', what: 'The Ethereum portal, after its internal release and a second check of each withdrawal (BN254).' },
   { when: 'Later', what: NEW_COMMUNITIES_MLS ? 'Private fee payment through an Aztec or community FPC.' : 'Communities with MLS, and private fee payment through an Aztec or community FPC.' },
 ];
 
 export const FAQ = [
-  { q: 'Do I need a wallet?', a: 'No. You sign up once with ZKPassport, and a passkey on your device (Face ID or your fingerprint) opens your account. Accounts made with a wallet before ZKPassport still sign in with it.' },
+  { q: 'Do I need a wallet?', a: chatWithoutDocument()
+    ? 'No. A passkey on your device (Face ID or your fingerprint) opens your account and you can chat straight away. ZKPassport is needed only for the verified seal and to send money. Accounts made with a wallet before ZKPassport still sign in with it.'
+    : 'No. You sign up once with ZKPassport, and a passkey on your device (Face ID or your fingerprint) opens your account. Accounts made with a wallet before ZKPassport still sign in with it.' },
   { q: 'Who can read my messages?', a: NEW_COMMUNITIES_MLS
     ? 'Direct messages and the posts of communities created since 24 November 2026: only the people in them, encrypted with MLS through XMTP. Posts of older communities are stored on our server.'
     : 'Direct messages: only the people in them, encrypted with MLS through XMTP. Community posts are stored on our server.' },
   { q: 'What is Aztec Alpha?', a: 'An early Aztec network that settles on Ethereum. Aztec says to expect critical bugs, so keep amounts small.' },
-  { q: 'Does HLC have value?', a: 'No. HLC is a test token with no monetary value, used only to test private payments in the closed alpha. It is not sold or offered.' },
-  { q: 'Will there be real payments?', a: 'They are planned in cUSDC, a dollar token bridged to Aztec by human.tech and issued by them, not by us. They stay off until a legal review and a check on the network.' },
+  { q: 'Will there be real payments?', a: 'Yes. Private payments use cUSDC, a dollar token bridged to Aztec and issued by human.tech, not by us. Until 23 February 2027 they are open to a closed beta of up to 100 testers, with a cap on every payment.' },
   { q: 'What if I lose my phone?', a: 'Your account opens with a passkey. Add a second device in Settings → Linked devices, or keep the passkey in iCloud Keychain or Google Password Manager, so another device can open it. Private Aztec balances depend on those keys: read the wallet’s Security view before holding funds.' },
   { q: 'Does it work on iPhone and Android?', a: 'Yes, as a web app installed from Safari or Chrome. It also runs on Mac, Windows and Linux.' },
   { q: 'Is it open source?', a: 'Yes, under MIT or Apache-2.0. The code, the contracts and the CI runs are public on GitHub.' },

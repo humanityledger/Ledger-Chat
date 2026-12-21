@@ -24,6 +24,38 @@ export interface ScheduledMessage {
   createdAt: number;
   /** Failed send attempts so far. */
   attempts?: number;
+  /**
+   * The device that scheduled it (the device-sync id). D17: that device sends it; another device
+   * of the person sends it only if it is still there RELAY_AFTER_MS after its time.
+   */
+  device?: string;
+}
+
+/** D17: how long the other devices wait for the scheduling device before they send it instead. */
+export const RELAY_AFTER_MS = 10 * 60_000;
+const DEVICE_ID = /^[A-Za-z0-9_-]{6,64}$/;
+
+/** This browser's device-sync id ('hl_device_id'), or '' when storage is unavailable. */
+export function thisDeviceId(): string {
+  try {
+    const v = typeof localStorage !== 'undefined' ? localStorage.getItem('hl_device_id') : null;
+    return v && DEVICE_ID.test(v) ? v : '';
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * D17 (18 Dec 2026): which device sends a scheduled message. The list is synced to every device of
+ * the person, and every open tab of every device used to send what was due: the contact got it
+ * once per tab. Now the device that scheduled it sends it at its time; any other device only
+ * after RELAY_AFTER_MS, in case that device is closed (its sending removes the entry everywhere
+ * first). Entries from before this change carry no device and are sent when due, as before.
+ */
+export function sendsHere(m: ScheduledMessage, deviceId: string, now = Date.now()): boolean {
+  if (m.sendAt > now) return false;
+  if (!m.device || !deviceId || m.device === deviceId) return true;
+  return now >= m.sendAt + RELAY_AFTER_MS;
 }
 
 /** Furthest ahead a message may be scheduled. */
@@ -46,7 +78,8 @@ function isScheduled(x: unknown): x is ScheduledMessage {
     m.content.length > 0 &&
     typeof m.sendAt === 'number' &&
     Number.isFinite(m.sendAt) &&
-    typeof m.createdAt === 'number'
+    typeof m.createdAt === 'number' &&
+    (m.device === undefined || (typeof m.device === 'string' && DEVICE_ID.test(m.device)))
   );
 }
 
@@ -103,6 +136,7 @@ export function addScheduled(
     content: input.content,
     sendAt: input.sendAt,
     createdAt: now,
+    ...(thisDeviceId() ? { device: thisDeviceId() } : {}),
   };
   if (!isScheduled(item)) throw new Error('Invalid scheduled message');
   const list = [...loadScheduled(owner), item].sort((a, b) => a.sendAt - b.sendAt);
@@ -122,9 +156,11 @@ export function markAttempt(owner: string, id: string): ScheduledMessage[] {
   return list;
 }
 
-/** Messages whose time has come, oldest first. */
-export function dueScheduled(list: ScheduledMessage[], now = Date.now()): ScheduledMessage[] {
-  return list.filter((m) => m.sendAt <= now).sort((a, b) => a.sendAt - b.sendAt);
+/** Messages whose time has come, oldest first; with a device id, only those this device sends (D17). */
+export function dueScheduled(list: ScheduledMessage[], now = Date.now(), deviceId?: string): ScheduledMessage[] {
+  return list
+    .filter((m) => (deviceId === undefined ? m.sendAt <= now : sendsHere(m, deviceId, now)))
+    .sort((a, b) => a.sendAt - b.sendAt);
 }
 
 export function scheduledForPeer(list: ScheduledMessage[], peer: string | null | undefined): ScheduledMessage[] {

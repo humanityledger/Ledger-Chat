@@ -8,7 +8,7 @@ import fs from 'node:fs';
 const read = (p: string) => fs.readFileSync(p, 'utf8');
 
 describe('chat animations', () => {
-  for (const f of ['new-conversation-chit-chatting', 'peer-typing', 'send-confirmation', 'send-confirmation-plane', 'welcome-notification']) {
+  for (const f of ['new-conversation-chit-chatting', 'send-confirmation', 'send-confirmation-plane', 'welcome-notification']) {
     it(`${f}.json is a self-contained Lottie`, () => {
       const raw = read(`public/lottie/${f}.json`);
       const a = JSON.parse(raw);
@@ -35,12 +35,13 @@ describe('chat animations', () => {
     expect([art.w, art.h, art.fr, art.op]).toEqual([350, 230, 60, 156]);
   });
 
-  it('the typing animation shows in the thread and the header while the other person writes', () => {
+  it('typing is text in the thread and the header, with no animation (design 103)', () => {
     const list = read('components/chat/VirtualizedMessageList.tsx');
-    expect(list).toMatch(/\{isTyping && \([\s\S]*<PeerTypingLottie \/>/);
+    expect(list).toMatch(/\{isTyping && <PeerTypingBubble label=/);
     const chat = read('components/terminal/LedgerChatV2.tsx');
     expect(chat).toMatch(/isTyping=\{peerStatus\.isTyping \|\| \(!!activePeer && typingPeers\.has\(activePeer\.toLowerCase\(\)\)\)\}/);
-    expect(read('components/chat/PresenceLine.tsx')).toMatch(/typing \? <PeerTypingLottie size="inline" \/>/);
+    expect(read('components/chat/PresenceLine.tsx')).not.toMatch(/Lottie|framer-motion|animate=\{/);
+    expect(read('components/chat/ChatLottie.tsx')).not.toMatch(/PEER_TYPING|PeerTypingLottie/);
   });
 
   it('the send confirmation plays once per message that goes out, after the rate limit', () => {
@@ -63,7 +64,10 @@ describe('chat animations', () => {
   it('the Ledger Chat home and the empty list are quiet panels, without an illustration (21 November 2026)', () => {
     const chat = read('components/terminal/LedgerChatV2.tsx');
     expect(chat).not.toMatch(/<WelcomeLottie \/>/);
-    expect(chat).toContain('No conversation selected');
-    expect(chat).toContain('Start a private conversation');
+    // Design 041 (15 Dec 2026) replaced the specification panel: still no illustration, now ChatPickPane.
+    expect(chat).toContain('<ChatPickPane');
+    const pane = read('components/chat/list/ChatPickPane.tsx');
+    expect(pane).toContain('tr("Choose a chat")');
+    expect(pane).not.toMatch(/Lottie/);
   });
 });

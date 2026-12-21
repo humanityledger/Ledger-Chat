@@ -9,6 +9,7 @@
  * setting, which syncs to the user's other devices (lib/settings/schema.ts).
  */
 import React, { useCallback, useRef } from 'react';
+import { TokenLogo } from '@/components/tokens/TokenLogo';
 import { Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAccount, useBalance, useReadContracts } from 'wagmi';
@@ -119,22 +120,17 @@ export function PublicTipTokenPicker({
                 on ? 'lg-recessed' : 'hover:bg-[#f7f8fa] active:bg-[#eef0f3]'
               }`}
             >
-              <span
-                aria-hidden="true"
-                className="icon-btn w-8 h-8 rounded-full flex items-center justify-center text-white text-[14px] font-semibold shrink-0"
-                style={{ backgroundColor: t.color }}
-              >
-                {t.glyph}
-              </span>
+              <TokenLogo symbol={t.symbol} size={32} />
               <span className="flex-1 min-w-0">
                 <span className="block text-[15px] font-semibold text-[#15171c] leading-tight">{t.symbol}</span>
-                <span className="block text-[12.5px] text-[#5d6574] leading-tight mt-0.5">
+                <span className="block text-[12.5px] text-[#5b606b] leading-tight mt-0.5">
                   {t.name}{bal !== null ? ` · ${tr("Balance {value}", { value: bal })}` : ''}
                 </span>
               </span>
               <span
                 aria-hidden="true"
-                className={`icon-btn w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                // 24 px in px, not rem: with large text the rem circle grew and squeezed the coin's name (16 Dec 2026).
+                className={`w-[24px] h-[24px] rounded-full flex items-center justify-center shrink-0 transition-all ${
                   on ? 'bg-[#15171c] scale-100' : 'border-2 border-[#d0d5dd] scale-90'
                 }`}
               >

@@ -503,7 +503,7 @@ export function TuringShieldGate({
         } else {
           setPinError(
             remaining !== null
-              ? tr("Wrong PIN. {remaining} {value} left.", { remaining, value: remaining !== 1 ? 'attempts' : 'attempt' })
+              ? (remaining === 1 ? tr("Wrong PIN. 1 attempt left.") : tr("Wrong PIN. {remaining} attempts left.", { remaining }))
               : (data.error || tr("Incorrect PIN."))
           );
         }

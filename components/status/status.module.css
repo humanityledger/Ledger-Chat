@@ -37,22 +37,11 @@
 .overall_degraded { box-shadow: inset 0 0 0 1px rgba(249, 115, 22, 0.4), 0 24px 60px -36px rgba(249, 115, 22, 0.5); }
 .overall_outage, .overall_maintenance { box-shadow: inset 0 0 0 1px rgba(240, 68, 56, 0.4), 0 24px 60px -36px rgba(240, 68, 56, 0.5); }
 
-.pulse { position: relative; width: 16px; height: 16px; border-radius: 50%; background: #c4c9d2; flex: none; margin-left: 6px; }
-.overall_operational .pulse { background: var(--ok); }
-.overall_limited .pulse { background: var(--lim); }
-.overall_degraded .pulse { background: var(--deg); }
-.overall_outage .pulse, .overall_maintenance .pulse { background: var(--out); }
-.pulse::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; background: inherit; opacity: 0.35; animation: ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite; }
-@keyframes ping { 0% { transform: scale(0.55); opacity: 0.45; } 100% { transform: scale(1.9); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .pulse::after, .live { animation: none !important; } }
-
 .overallText { flex: 1; min-width: 220px; }
 .overallTitle { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.012em; color: var(--ink); }
 .overallLine { margin: 4px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-3); }
 .meta { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-size: 13px; color: var(--ink-3); }
 .meta > span { display: inline-flex; align-items: center; gap: 7px; }
-.live { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); animation: blink 2s ease-in-out infinite; }
-@keyframes blink { 50% { opacity: 0.3; } }
 .mono { font-family: var(--mono, ui-monospace, monospace); font-size: 12.5px; font-variant-numeric: tabular-nums; }
 
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; }
@@ -119,11 +108,35 @@
 
 .empty { margin: 0; padding: 18px 20px; font-size: 14px; color: var(--ink-3); }
 .incidents { list-style: none; margin: 0; padding: 6px 0; }
-.incidents li { display: grid; grid-template-columns: auto 130px 1fr auto; align-items: center; gap: 12px; padding: 10px 20px; border-top: 1px solid rgba(16, 24, 40, 0.06); font-size: 14px; }
-.incidents li:first-child { border-top: 0; }
+.incidents > li { border-top: 1px solid rgba(16, 24, 40, 0.06); font-size: 14px; }
+.incidents > li:first-child { border-top: 0; }
+/* Design 284: an incident opens its detail when tapped (a real summary button, 44 px high). */
+.incDetails > summary { list-style: none; cursor: pointer; }
+.incDetails > summary::-webkit-details-marker { display: none; }
+.incHead { display: grid; grid-template-columns: auto 130px 1fr auto auto; align-items: center; gap: 12px; min-height: 44px; padding: 10px 20px; }
+.incHead:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 12px; }
+.incChev { color: #5b606b; transition: transform 0.16s ease-out; }
+.incDetails[open] .incChev { transform: rotate(180deg); }
+.incDetails .impact { margin: 0 20px 14px; }
+.incChecks { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.incChecks li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; }
+.incChecks .stateIcon { margin-top: 0; }
+.incNote { color: var(--ink-3); font-size: 13px; }
+.impact .incNote { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) { .incChev { transition: none; } }
 .incidents .dot { margin-top: 0; }
 .incDay { color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .incName { color: var(--ink); font-weight: 600; }
+/* Design 296: Aztec blocks slow or stopped (icon and word, nothing moves). */
+.slow { display: flex; gap: 12px; align-items: flex-start; margin-top: 16px; padding: 16px 20px; }
+.slow .stateIcon { margin-top: 3px; }
+.slowText { min-width: 0; flex: 1; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.slowText p { margin: 0; }
+.slowTitle { margin: 0; font-size: 17px; line-height: 22px; font-weight: 600; color: var(--ink); }
+.slowLine { margin: 2px 0 6px !important; color: var(--ink); font-weight: 500; }
+.slowFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px !important; }
+.slowFoot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
 /* Dated security notices (lib/status/notices.ts): information, not an incident. */
 .notices { padding: 4px 0; }
 .notice { display: grid; gap: 4px; padding: 14px 20px; border-top: 1px solid rgba(16, 24, 40, 0.06); font-size: 14px; }
@@ -155,6 +168,12 @@
   .rowState { align-items: flex-start; text-align: left; max-width: none; margin-left: 22px; }
   .chev { display: none; }
   .meta { align-items: flex-start; }
-  .incidents li { grid-template-columns: auto 1fr auto; }
+  .incHead { grid-template-columns: auto 1fr auto auto; }
   .incDay { grid-column: 2; grid-row: 2; font-size: 12.5px; }
 }
+
+/* Design 281/283: state icons (icon + word), no dots, no pulse. */
+.stateIcon { flex: none; margin-top: 2px; color: #3c4350; }
+.ic_operational { color: #1a7f37; }
+.ic_limited, .ic_degraded { color: #9a6700; }
+.ic_outage, .ic_maintenance { color: #b42318; }

@@ -1,19 +1,24 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Search, X, UserPlus, MapPin, Check, Clock, MessageCircle, AlertCircle, UserX } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Search, X, UserPlus, MessageCircle, AlertCircle, UserX, ScanQrCode, QrCode } from 'lucide-react';
 import { getLocalContacts, saveLocalContact } from '@/lib/wallet/localAddressBook';
 import { toast } from 'sonner';
 import { useT } from '@/lib/i18n/client';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { setPeerProfile } from '@/lib/chat/peerProfiles';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
+import { LdCard, LdNote, LdRow, LdSection, LdStatus } from '@/components/ledger-ds';
+import { profileNameOrNull } from '@/lib/chat/chat-list';
 
 interface LedgerChatUserSearchProps {
   myAddress: string;
   onClose: () => void;
   onAddContact: (address: string) => void;
+  /** "Other ways" (board 184): open the code scanner, or your own QR code and link. Rows show only when given. */
+  onScan?: () => void;
+  onShareLink?: () => void;
 }
 
 interface SearchUser {
@@ -33,15 +38,7 @@ interface SearchUser {
 
 type RequestStatus = 'none' | 'sending' | 'pending' | 'accepted';
 
-const TIER_BADGE: Record<string, { label: string; color: string }> = {
-  GENESIS:    { label: 'Genesis',    color: 'text-purple-600 bg-purple-50 border-purple-200' },
-  SOVEREIGN:  { label: 'Sovereign',  color: 'text-indigo-600 bg-indigo-50 border-indigo-200' },
-  AMBASSADOR: { label: 'Ambassador', color: 'text-amber-600 bg-amber-50 border-amber-200' },
-  PRO:        { label: 'Pro',        color: 'text-emerald-600 bg-emerald-50 border-emerald-200' },
-  EXPLORER:   { label: 'Explorer',   color: 'text-gray-500 bg-gray-50 border-gray-200' },
-};
-
-export function LedgerChatUserSearch({ myAddress, onClose, onAddContact }: LedgerChatUserSearchProps) {
+export function LedgerChatUserSearch({ myAddress, onClose, onAddContact, onScan, onShareLink }: LedgerChatUserSearchProps) {
   const t = useT();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchUser[]>([]);
@@ -116,7 +113,7 @@ export function LedgerChatUserSearch({ myAddress, onClose, onAddContact }: Ledge
         return;
       }
 
-      const chosenName = user.nickname || user.name || (user.address.slice(0, 6) + '…' + user.address.slice(-4));
+      const chosenName = profileNameOrNull(user.nickname) ?? profileNameOrNull(user.name) ?? (user.address.slice(0, 6) + '…' + user.address.slice(-4)); // A18
       saveLocalContact(myAddress, { peerAddress: addr, name: chosenName, avatar: user.avatarUrl || user.avatar || '' });
       setPeerProfile(addr, { avatarUrl: user.avatarUrl || user.avatar || '', displayName: chosenName });
       try {
@@ -143,196 +140,157 @@ export function LedgerChatUserSearch({ myAddress, onClose, onAddContact }: Ledge
     }
   };
 
-  const tierInfo = (tier?: string) => TIER_BADGE[tier ?? 'EXPLORER'] ?? TIER_BADGE.EXPLORER;
+  // Design 184 (14 Dec 2026): the board's structure with the ld pieces. A state is an icon and a word
+  // (LdStatus), nothing spins, and the actions do not depend on hover. Left out of the board: nothing
+  // is invented; tier badges and country (always empty from the search route) are gone.
+  const shortAddr = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+  const openChat = (user: SearchUser) => {
+    const chosenName = profileNameOrNull(user.nickname) ?? profileNameOrNull(user.name) ?? shortAddr(user.address); // A18
+    saveLocalContact(myAddress, { peerAddress: user.address.toLowerCase(), name: chosenName, avatar: user.avatarUrl || user.avatar || '' });
+    setPeerProfile(user.address.toLowerCase(), { avatarUrl: user.avatarUrl || user.avatar || '', displayName: chosenName });
+    try {
+      localStorage.setItem(`peer_profile_${user.address.toLowerCase()}`, JSON.stringify({ displayName: chosenName, avatarUrl: user.avatarUrl || user.avatar || '' }));
+    } catch {}
+    onAddContact(user.address);
+    onClose();
+  };
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
+      transition={{ duration: 0.16 }}
       className="lg-scrim fixed inset-0 z-[100000] flex items-center justify-center p-4"
       onClick={onClose}
     >
       <motion.div
-        initial={{ scale: 0.95, y: 20 }}
-        animate={{ scale: 1, y: 0 }}
-        exit={{ scale: 0.95, y: 20 }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-contact-title"
+        data-testid="add-contact"
+        initial={{ y: 12 }}
+        animate={{ y: 0 }}
+        exit={{ y: 12 }}
+        transition={{ duration: 0.2 }}
         onClick={e => e.stopPropagation()}
-        className="w-full max-w-lg lg-sheet rounded-[32px] overflow-hidden flex flex-col max-h-[80vh]"
+        className="w-full max-w-lg lg-sheet rounded-[24px] overflow-hidden flex flex-col max-h-[85vh]"
       >
-        {/* Header Search Bar */}
-        <div className="p-6 border-b border-black/5 bg-[#f9f9fb] flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-xl font-semibold text-black">{t("Find People")}</h2>
-              <p className="text-[12px] text-black/40 mt-0.5">{t("Search by @username or 0x wallet address")}</p>
+        <div className="px-4 pt-4 pb-3 flex flex-col gap-3" style={{ borderBottom: '1px solid var(--ld-divider)' }}>
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <h2 id="add-contact-title" className="ld-title">{t("Add a contact")}</h2>
+              <p className="ld-meta mt-0.5">{t("Search by @username or 0x wallet address")}</p>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-black/5 rounded-full transition-colors">
-              <X size={20} className="text-black/50" />
+            <button type="button" onClick={onClose} className="ld-icon-btn shrink-0" aria-label={t("Close")}>
+              <X size={18} aria-hidden="true" />
             </button>
           </div>
 
-          <div className="relative">
-            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#15171c]" />
-            <input
-              ref={inputRef}
-              type="text"
-              value={query}
-              onChange={e => setQuery(e.target.value)}
-              placeholder={t("@username or 0x address...")}
-              className="w-full bg-white border-2 border-[#15171c] focus:border-[#15171c] rounded-2xl py-3.5 pl-11 pr-4 text-[16px] font-semibold text-black outline-none transition shadow-sm placeholder:font-normal placeholder:text-black/35"
-            />
-            {query.length > 0 && (
-              <button
-                onClick={() => setQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-black/5 transition-colors"
-              >
-                <X size={14} className="text-black/40" />
-              </button>
-            )}
+          <div>
+            <label htmlFor="add-contact-query" className="ld-label block mb-2">{t("Username")}</label>
+            <div className="flex items-center h-12 px-3 gap-2 rounded-[10px] border bg-[var(--ld-surface)]" style={{ borderColor: 'var(--ld-control-line)' }}>
+              <Search size={18} aria-hidden="true" style={{ color: 'var(--ld-text-3)' }} className="shrink-0" />
+              <input
+                id="add-contact-query"
+                ref={inputRef}
+                type="text"
+                value={query}
+                onChange={e => setQuery(e.target.value)}
+                placeholder={t("@username or 0x address...")}
+                autoComplete="off"
+                spellCheck={false}
+                className="flex-1 min-w-0 bg-transparent outline-none ld-body"
+                style={{ color: 'var(--ld-ink)', fontSize: 16 }}
+              />
+              {query.length > 0 && (
+                <button type="button" onClick={() => setQuery('')} className="ld-icon-btn shrink-0 -mr-2" aria-label={t("Clear")}>
+                  <X size={16} aria-hidden="true" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Results Area */}
-        <div className="flex-1 overflow-y-auto bg-white min-h-[280px]">
-          <AnimatePresence mode="wait">
-            {isSearching ? (
-              <motion.div
-                key="loading"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="h-full flex flex-col items-center justify-center gap-4 text-[#15171c] p-8"
-              >
-                <div className="icon-btn w-8 h-8 border-4 border-[#15171c] border-t-[#25D366] rounded-full animate-spin" />
-                <p className="text-[13px] font-semibold text-black/40">{t("Searching network...")}</p>
-              </motion.div>
-            ) : error ? (
-              <motion.div
-                key="error"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="h-full flex flex-col items-center justify-center gap-3 p-8 text-center"
-              >
-                <AlertCircle size={28} strokeWidth={1.75} className="text-[#d93036]" aria-hidden="true" />
-                <p className="text-[13px] font-medium text-[#d93036]">{error}</p>
-              </motion.div>
-            ) : query.length === 0 ? (
-              <motion.div
-                key="empty"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="h-full flex flex-col items-center justify-center gap-3 text-black/30 p-8 text-center"
-              >
-                <Search size={44} className="opacity-20" />
-                <p className="text-[14px] font-medium">{t("Type a name or address to search the network.")}</p>
-                <p className="text-[12px] text-black/25">{t("You can search with {0} or paste a wallet address.", { 0: <strong className="font-semibold">{t("@username")}</strong> })}</p>
-              </motion.div>
-            ) : results.length === 0 ? (
-              <motion.div
-                key="no-results"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="h-full flex flex-col items-center justify-center gap-3 p-8 text-center"
-              >
-                <UserX size={28} strokeWidth={1.75} className="text-[#a3a9b4]" aria-hidden="true" />
-                <p className="text-[14px] font-medium text-black/50">{t("No users found for \"{0}\"", { 0: <strong>{query}</strong> })}</p>
-                <p className="text-[12px] text-black/30">{t("Try searching by wallet address (0x...) or exact username.")}</p>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="results"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="p-4 space-y-2"
-              >
-                {results.map(user => {
-                  const tier = tierInfo(user.tier);
-                  const addr = user.address.toLowerCase();
-                  const reqStatus = requestStatuses[addr] ?? 'none';
+        <div className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-3 min-h-[240px]">
+          {isSearching ? (
+            <p className="ld-meta text-center py-8" role="status">{t("Searching network...")}</p>
+          ) : error ? (
+            <p className="flex justify-center py-8" role="alert">
+              <span className="ld-status ld-status--danger"><AlertCircle size={16} aria-hidden="true" />{error}</span>
+            </p>
+          ) : query.length === 0 ? (
+            <div className="text-center py-6 px-2">
+              <p className="ld-body" style={{ fontWeight: 500 }}>{t("Type a name or address to search the network.")}</p>
+              <p className="ld-meta mt-1">{t("You can search with {0} or paste a wallet address.", { 0: <strong className="font-semibold">{t("@username")}</strong> })}</p>
+            </div>
+          ) : results.length === 0 ? (
+            <div className="text-center py-6 px-2" role="status">
+              <UserX size={24} strokeWidth={1.75} aria-hidden="true" className="mx-auto mb-2" style={{ color: 'var(--ld-text-3)' }} />
+              <p className="ld-body" style={{ fontWeight: 500 }}>{t("No users found for \"{0}\"", { 0: <strong>{query}</strong> })}</p>
+              <p className="ld-meta mt-1">{t("Try searching by wallet address (0x...) or exact username.")}</p>
+            </div>
+          ) : (
+            <ul className="ld-card" data-testid="add-contact-results">
+              {results.map(user => {
+                const addr = user.address.toLowerCase();
+                const reqStatus = requestStatuses[addr] ?? 'none';
+                return (
+                  <li key={user.address} className="ld-row">
+                    <UserAvatar address={user.address} photo={user.avatarUrl || user.avatar || undefined} size={40} />
+                    <span className="ld-row__text">
+                      <span className="ld-body flex items-center gap-1 min-w-0" style={{ fontWeight: 500 }}>
+                        <span className="truncate">{user.name}</span>
+                        {/* The gold tick (ZKPassport), as everywhere else. */}
+                        <GoldTickFor address={user.address} size={15} />
+                      </span>
+                      <span className="ld-small flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        {user.username
+                          ? <span className="truncate">@{user.username}{user.exact ? t(" · exact match") : ''}</span>
+                          : <span className="tabular-nums">{shortAddr(user.address)}</span>}
+                        {user.isVerified
+                          ? <LdStatus kind="ok">{t("Verified person")}</LdStatus>
+                          : <LdStatus kind="muted">{t("Not verified")}</LdStatus>}
+                      </span>
+                    </span>
+                    {reqStatus === 'accepted' ? (
+                      <button type="button" onClick={() => openChat(user)} className="ld-btn ld-btn--secondary ld-btn--compact shrink-0">
+                        <MessageCircle size={16} aria-hidden="true" />
+                        {t("Message")}
+                      </button>
+                    ) : reqStatus === 'pending' ? (
+                      <span className="shrink-0"><LdStatus kind="muted">{t("Request sent")}</LdStatus></span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleSendRequest(user)}
+                        disabled={reqStatus === 'sending'}
+                        aria-busy={reqStatus === 'sending' || undefined}
+                        className="ld-btn ld-btn--secondary ld-btn--compact shrink-0"
+                      >
+                        <UserPlus size={16} aria-hidden="true" />
+                        {reqStatus === 'sending' ? t("Sending...") : t("Send request")}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
 
-                  return (
-                    <div
-                      key={user.address}
-                      className="flex items-center justify-between p-4 rounded-2xl border border-black/[0.06] hover:border-[#15171c] hover:bg-[#eff1f4] transition group"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <UserAvatar address={user.address} photo={user.avatarUrl || user.avatar || undefined} size={44} />
-                        <div className="flex flex-col min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[15px] font-semibold text-black truncate">{user.name}</span>
-                            {/* The gold tick (ZKPassport), as everywhere else. */}
-                            <GoldTickFor address={user.address} size={15} />
-                          </div>
-                          <div className="flex items-center gap-2 mt-0.5">
-                            {user.username ? (
-                              <span className="text-[12.5px] text-[#5b606b] truncate">@{user.username}{user.exact ? t(" · exact match") : ''}</span>
-                            ) : (
-                              <span className="text-[12.5px] text-[#8a8f98] tabular-nums">{user.address.slice(0, 6)}…{user.address.slice(-4)}</span>
-                            )}
-                            {user.country && user.country !== 'Unknown' && (
-                              <span className="flex items-center gap-0.5 text-[12.5px] text-black/40">
-                                <MapPin size={9} />
-                                {user.country}
-                              </span>
-                            )}
-                            <span className={`text-[12px] font-semibold px-1.5 py-0.5 rounded border ${tier.color}`}>
-                              {t(tier.label)}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
+          <LdNote icon="check">{t("Only people whose @username, name or address starts with what you type appear.")}</LdNote>
 
-                      {/* Dynamic action button */}
-                      {reqStatus === 'accepted' ? (
-                        <button
-                          onClick={() => {
-                            const chosenName = user.nickname || user.name || (user.address.slice(0, 6) + '…' + user.address.slice(-4));
-                            saveLocalContact(myAddress, { peerAddress: user.address.toLowerCase(), name: chosenName, avatar: user.avatarUrl || user.avatar || '' });
-                            setPeerProfile(user.address.toLowerCase(), { avatarUrl: user.avatarUrl || user.avatar || '', displayName: chosenName });
-                            try {
-                              localStorage.setItem(`peer_profile_${user.address.toLowerCase()}`, JSON.stringify({ displayName: chosenName, avatarUrl: user.avatarUrl || user.avatar || '' }));
-                            } catch {}
-                            onAddContact(user.address);
-                            onClose();
-                          }}
-                          className="flex items-center gap-1.5 px-3.5 py-2 bg-[#30d158] text-white rounded-full font-semibold text-[12px] shadow-sm shrink-0 ml-2"
-                        >
-                          <MessageCircle size={14} />
-                          <span>{t("Message")}</span>
-                        </button>
-                      ) : reqStatus === 'pending' ? (
-                        <div className="flex items-center gap-1.5 px-3.5 py-2 bg-zinc-100 text-zinc-500 rounded-full font-semibold text-[12px] shrink-0 ml-2">
-                          <Clock size={14} />
-                          <span>{t("Pending")}</span>
-                        </div>
-                      ) : reqStatus === 'sending' ? (
-                        <div className="flex items-center gap-1.5 px-3.5 py-2 lg-recessed text-[#15171c] rounded-full font-semibold text-[12px] shrink-0 ml-2">
-                          <div className="w-3 h-3 border-2 border-[#15171c] border-t-[#25D366] rounded-full animate-spin" />
-                          <span>{t("Sending...")}</span>
-                        </div>
-                      ) : (
-                        <button
-                          onClick={() => handleSendRequest(user)}
-                          className="flex items-center gap-1.5 px-3.5 py-2 bg-[#15171c] lg-ink hover:bg-emerald-600 text-white rounded-full font-semibold text-[12px] transition-colors shadow-sm shrink-0 ml-2"
-                        >
-                          <UserPlus size={14} />
-                          <span>{t("Connect")}</span>
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {(onScan || onShareLink) && (
+            <>
+              <LdSection>{t("Other ways")}</LdSection>
+              <LdCard>
+                {onScan && <LdRow leading={<ScanQrCode size={18} aria-hidden="true" />} title={t("Scan a code")} onClick={onScan} />}
+                {onShareLink && <LdRow leading={<QrCode size={18} aria-hidden="true" />} title={t("My QR code or link")} onClick={onShareLink} />}
+              </LdCard>
+            </>
+          )}
         </div>
       </motion.div>
     </motion.div>
   );
 }
-

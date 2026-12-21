@@ -1,4 +1,8 @@
 import type { Block, DocPage } from "../types";
+import { chatWithoutDocument } from "../../access/chat-without-document";
+
+/** Chat first, document later (docs/design/CHAT_WITHOUT_DOCUMENT.md): the texts follow the build switch. */
+const OPEN = chatWithoutDocument();
 
 /**
  * The changelog is written from the repository history, in plain language.
@@ -22,6 +26,20 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  // Only while the switch is on, so the changelog never describes a rule the build does not apply.
+  ...(OPEN
+    ? [
+        {
+          id: "2026-12-18",
+          title: "18 December 2026",
+          date: "2026-12-18",
+          changes: [
+            { kind: "new" as const, text: "Chat first: anyone can open an account with a passkey and start chatting, calling and joining communities without a passport." },
+            { kind: "security" as const, text: "ZKPassport is now needed only where it matters: the verified seal, joining a payments beta and sending cUSDC. Taking money out never waits for it. Every sign-in asks for a short human presence check." },
+          ],
+        },
+      ]
+    : []),
   {
     id: "2026-12-13",
     title: "8 to 13 December 2026",

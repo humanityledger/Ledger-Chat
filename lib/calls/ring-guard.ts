@@ -9,6 +9,7 @@
  *    and the caller's device rang as if for a new call.
  *  - The ringtone could outlive the ringing state, because its timer only checked a flag.
  */
+import { parseCallSignal } from './signals';
 
 export const CALL_TABS_CHANNEL = 'ledger-call-v1';
 /** A window that is in a call says so this often; others treat it as busy for BUSY_TTL_MS. */
@@ -35,7 +36,10 @@ export function stopsRingHere(input: {
   ringingPeer: string | null | undefined;
   openPeer: string | null | undefined;
 }): boolean {
-  const handled = input.signal.startsWith('__CALL_ANSWER__') || input.signal === '__CALL_DECLINE__';
+  // Any shape of answer or decline (lib/calls/signals.ts, L15): an exact '__CALL_DECLINE__' match
+  // would stop working the day a call id is added to the signal.
+  const type = parseCallSignal(input.signal)?.type;
+  const handled = type === 'answer' || type === 'decline';
   if (!handled || input.state !== 'ringing') return false;
   if (!(input.signalAgeMs > -120_000 && input.signalAgeMs < 60_000)) return false;
   const peer = lc(input.signalPeer);
@@ -81,4 +85,25 @@ export function readCallTabsMessage(data: unknown): CallTabsMessage | null {
 /** The ring plays only while the call is ringing; any other state silences it at the next beat. */
 export function ringMayPlay(stopped: boolean, state: CallState): boolean {
   return !stopped && state === 'ringing';
+}
+
+/**
+ * Whether a hang-up, decline or answer can belong to the call on screen (18 Dec 2026, B34, B35).
+ * Signals carry no call id: a hang-up of the previous call with the same person, arriving late
+ * (reconnect, poll), used to end the next call for up to ten minutes, and an answer of the previous
+ * call silenced the next ring. A signal sent before the call began (less the clock difference
+ * between two devices) is from an earlier call.
+ */
+export const SIGNAL_SKEW_MS = 30_000;
+/**
+ * The callee compares the caller's hang-up with the caller's own offer: one clock, so a few seconds
+ * are enough. Any other pair (the callee's decline against our dial time, our other device's answer
+ * against the caller's offer) crosses two clocks, which can differ by up to two minutes (OFFER skew).
+ */
+export const SIGNAL_SKEW_SAME_CLOCK_MS = 5_000;
+export const SIGNAL_SKEW_CROSS_DEVICE_MS = 120_000;
+export function signalBelongsToCall(signalAtMs: number, callBeganAtMs: number, skewMs: number = SIGNAL_SKEW_MS): boolean {
+  if (!Number.isFinite(signalAtMs) || signalAtMs <= 0) return false;
+  if (!callBeganAtMs) return true;
+  return signalAtMs >= callBeganAtMs - skewMs;
 }

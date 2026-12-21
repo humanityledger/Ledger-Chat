@@ -15,11 +15,13 @@ export const DEVKEY_POLL_EVENT = 'hl:devkey-poll';
 export const DEVKEY_DONE_EVENT = 'hl:devkey-done';
 const announce = (ok: boolean, label?: string) => { try { window.dispatchEvent(new CustomEvent(DEVKEY_DONE_EVENT, { detail: { ok, label } })); } catch { /* old browser */ } };
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Loader2, Smartphone, X } from 'lucide-react';
+import { Smartphone, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { getSelfLink } from '@/lib/link/channel';
 import { isPasskeySession } from '@/lib/g8/passkeyAccount';
-import { useT } from '@/lib/i18n/client';
+import { useLocale, useT } from '@/lib/i18n/client';
+import { LdNote } from '@/components/ledger-ds';
+import { requestedWhen } from '@/lib/link/request-time';
 import { loadLocalIdentity } from '@/lib/personhood/identity-local';
 import { userEvents } from '@/lib/events/client';
 import { LIVE_FALLBACK_MS } from '@/lib/events/config';
@@ -37,7 +39,11 @@ export const POLL_VISIBLE_MS = 30_000;
 export const POLL_HIDDEN_MS = 120_000;
 const TTL_MS = 900_000;
 
-/** A tab in the background: a system notification (when allowed) and a marked title until it is seen. */
+/**
+ * A tab in the background: a system notification (when allowed) and a marked title until it is seen.
+ * 15 Dec 2026 (design 028, NORMA \u00A72 and \u00A77): the title is marked once and stays still; it used to
+ * blink every 1.2 s until the tab came back.
+ */
 function alertHidden(mark: string, body: string) {
   try {
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
@@ -47,11 +53,9 @@ function alertHidden(mark: string, body: string) {
   } catch { /* notifications unavailable */ }
   try {
     const original = document.title;
-    let on = false;
-    const iv = window.setInterval(() => { on = !on; document.title = on ? `\u25CF ${mark}` : original; }, 1200);
+    document.title = `\u25CF ${mark}`;
     const back = () => {
       if (document.visibilityState !== 'visible') return;
-      window.clearInterval(iv);
       document.title = original;
       document.removeEventListener('visibilitychange', back);
     };
@@ -61,6 +65,7 @@ function alertHidden(mark: string, body: string) {
 
 export function DeviceKeyApprover({ wallet }: { wallet?: string | null }) {
   const tr = useT();
+  const locale = useLocale();
   const me = (wallet || '').toLowerCase();
   const active = /^0x[0-9a-f]{40}$/.test(me) && isPasskeySession(me) && !getSelfLink();
   const [current, setCurrent] = useState<{ req: Req; code: string } | null>(null);
@@ -158,24 +163,38 @@ export function DeviceKeyApprover({ wallet }: { wallet?: string | null }) {
   }, [current, busy, me, tr]);
 
   if (!current) return null;
+  const when = requestedWhen(current.req.at, Date.now(), locale);
+  // Design 028 (15 Dec 2026): which device and when, the code to compare under "Check that it matches",
+  // what approving gives, and the two answers. Same actions as before: X and "Not me" refuse, the
+  // primary button asks for this account's passkey.
   return (
-    <div className="fixed inset-0 z-[2000] bg-[#15171c]/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4" role="alertdialog" aria-modal="true" aria-labelledby="devkey-title">
-      <div className="w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl">
-        <div className="flex items-start justify-between gap-3">
-          <span className="w-10 h-10 rounded-xl bg-[#f2f4f7] flex items-center justify-center"><Smartphone size={19} /></span>
-          <button type="button" aria-label={tr('Not me')} onClick={deny} className="w-8 h-8 rounded-full hover:bg-[#f2f4f7] flex items-center justify-center"><X size={16} /></button>
+    <div className="fixed inset-0 z-[2000] bg-[#15171c]/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4" role="alertdialog" aria-modal="true" aria-labelledby="devkey-title" data-testid="devkey-approve">
+      <div className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl" style={{ background: 'var(--ld-canvas)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '100dvh', overflowY: 'auto' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <h2 id="devkey-title" className="ld-title" style={{ flex: 1 }}>{tr('Approve a device')}</h2>
+          <button type="button" className="ld-icon-btn" aria-label={tr('Not me')} onClick={deny}><X size={18} aria-hidden="true" /></button>
         </div>
-        <h2 id="devkey-title" className="mt-3 text-[17px] font-semibold text-[#15171c]">{tr('Add a new device to your account?')}</h2>
-        <p className="mt-1 text-[14px] leading-[1.55] text-[#4a505c]">{current.req.via === 'invite'
+        <div className="ld-card ld-card--pad" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 6 }}>
+          <span className="ld-row__icon" aria-hidden="true"><Smartphone size={20} /></span>
+          <p className="ld-title" style={{ overflowWrap: 'anywhere' }}>{current.req.label}</p>
+          <p className="ld-meta">{when.key === 'Requested at {time}' ? tr(when.key, when.params) : tr(when.key)}</p>
+        </div>
+        <p className="ld-meta">{current.req.via === 'invite'
           ? tr('{device} scanned the code on this screen and asks to open your account. Confirm only if it is your phone and it shows this code:', { device: current.req.label })
           : tr('{device} passed ZKPassport as you and asks to open your account. Confirm only if you are holding it now and it shows this code:', { device: current.req.label })}</p>
-        <div className="mt-4 text-center font-mono text-[28px] font-semibold tracking-[0.14em] text-[#15171c] bg-[#f4f5f8] border border-[#e6e8ee] rounded-2xl py-3">{current.code}</div>
-        <p className="mt-3 text-[12px] text-[#5d6574]">{tr('Whoever has that device will open your account, your messages and your balances. Different code, or not you? Tap Not me.')}</p>
-        <div className="mt-5 flex gap-2">
-          <button type="button" onClick={deny} disabled={busy} className="flex-1 h-11 rounded-xl border border-[#e4e7ec] text-[14px] hover:bg-[#f2f4f7]">{tr('Not me')}</button>
-          <button type="button" onClick={approve} disabled={busy} className="flex-1 h-11 rounded-xl bg-[#15171c] text-white text-[14px] font-medium flex items-center justify-center gap-2">
-            {busy ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : null}{tr('Confirm with your passkey')}
+        <p className="ld-label">{tr('Check that it matches')}</p>
+        <div className="ld-card ld-card--pad" style={{ textAlign: 'center' }}>
+          <p aria-label={tr('Pairing code')} style={{ margin: 0, fontSize: 28, lineHeight: '34px', fontWeight: 600, letterSpacing: '0.14em', fontVariantNumeric: 'tabular-nums', color: 'var(--ld-ink)' }}>{current.code}</p>
+          <p className="ld-small" style={{ marginTop: 6 }}>{tr('The same code appears on the other device')}</p>
+        </div>
+        <LdNote icon="alert">{tr('Whoever has that device will open your account, your messages and your balances. Different code, or not you? Tap Not me.')}</LdNote>
+        {/* One primary action on top and the refusal under it, full width: side by side, the longer
+            labels (German, 200 % text) wrapped at 390 px. */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <button type="button" onClick={approve} disabled={busy} className="ld-btn ld-btn--primary">
+            {busy ? tr('Waiting for your passkey…') : tr('Confirm with your passkey')}
           </button>
+          <button type="button" onClick={deny} disabled={busy} className="ld-btn ld-btn--secondary" style={{ width: '100%', height: 48 }}>{tr('Not me')}</button>
         </div>
       </div>
     </div>

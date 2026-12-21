@@ -1,4 +1,4 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
 
 /** Icons: the official Ledger Chat logo, "Dialogue" (3 Dec 2026). Same list as public/manifest.json. */
 
@@ -6,13 +6,23 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Ledger Chat',
     short_name: 'Ledger Chat',
-    description: 'Enterprise Privacy Infrastructure & Decentralised Identity on the Aztec Network.',
+    // One description everywhere (store listings included), the README's own line (CLAUDE.md §1).
+    description: 'Encrypted messages and private payments in one conversation.',
     start_url: '/chat',
     display: 'standalone',
-    orientation: 'portrait',
+    // V07 (18 Dec 2026): no orientation lock. It was only in this file, not in public/manifest.json,
+    // and locked the installed app to portrait on tablets, foldables and computers too.
     background_color: '#FFFFFF',
     theme_color: '#FFFFFF',
     categories: ['finance', 'security', 'productivity', 'utilities'],
+    // Ledger Chat in the system share sheet (9 Dec 2026). The service worker reads the share on the
+    // device (public/sw.js); the words never reach the server (lib/chat/share-target.ts).
+    share_target: {
+      action: '/share-target',
+      method: 'POST',
+      enctype: 'multipart/form-data',
+      params: { title: 'title', text: 'text', url: 'url' },
+    },
     icons: [
       { src: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

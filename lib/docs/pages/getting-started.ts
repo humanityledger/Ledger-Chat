@@ -1,4 +1,8 @@
 import type { DocPage } from "../types";
+import { chatWithoutDocument } from "../../access/chat-without-document";
+
+/** Chat first, document later (docs/design/CHAT_WITHOUT_DOCUMENT.md): the texts follow the build switch. */
+const OPEN = chatWithoutDocument();
 
 /*
  * Getting started, rewritten on 29 November 2026 for the account model that runs today:
@@ -19,7 +23,9 @@ export const overview: DocPage = {
   blocks: [
     {
       t: "p",
-      text: "Humanity Ledger builds private communication tools for verified people. **Ledger Chat** is the first of them: a messenger for direct conversations, communities, calls, articles and private payments, where every account belongs to one real person and no account needs a phone number, an email address or a password.",
+      text: OPEN
+        ? "Humanity Ledger builds private communication tools. **Ledger Chat** is the first of them: a messenger for direct conversations, communities, calls, articles and private payments, where no account needs a phone number, an email address or a password, and people who send money have proved with ZKPassport that they are one real person."
+        : "Humanity Ledger builds private communication tools for verified people. **Ledger Chat** is the first of them: a messenger for direct conversations, communities, calls, articles and private payments, where every account belongs to one real person and no account needs a phone number, an email address or a password.",
     },
     {
       t: "p",
@@ -47,7 +53,9 @@ export const overview: DocPage = {
     {
       t: "status",
       items: [
-        { label: "One person, one account", state: "available", text: "Every account passes ZKPassport: a proof from the chip of a passport or ID card with a face match, made on your phone. The server refuses a second account for the same document or person. Until 31 December 2026, an account that signs in with an Ethereum wallet may use the app without it and shows no verified seal." },
+        { label: "One person, one account", state: "available", text: OPEN
+          ? "Chatting needs only a passkey. ZKPassport, a proof from the chip of a passport or ID card with a face match made on your phone, adds the verified seal and is needed to join a payments beta and send cUSDC. The server refuses a second verified account for the same document or person." 
+          : "Every account passes ZKPassport: a proof from the chip of a passport or ID card with a face match, made on your phone. The server refuses a second account for the same document or person. Until 31 December 2026, an account that signs in with an Ethereum wallet may use the app without it and shows no verified seal." },
         { label: "Verified name and gold tick", state: "available", text: "Everyone sees your given name and the initial of your surname, taken from the document, with a gold tick. It cannot be edited." },
         { label: "Sign in with a passkey", state: "available", text: "After the ZKPassport scan, one touch of Face ID, a fingerprint or Windows Hello opens or creates your account. No wallet and no password." },
         { label: "Older wallet accounts", state: "partial", text: "Accounts created with an Ethereum wallet before ZKPassport keep signing in with that wallet, from a separate link. They cannot yet be opened with a passkey." },

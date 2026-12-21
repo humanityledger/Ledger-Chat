@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { X, Shield, Camera, Upload, Loader2, CheckCircle } from 'lucide-react';
+import { X, Shield, Camera, CameraOff, Upload, Loader2, CheckCircle, ScanLine as ScanIcon } from 'lucide-react';
+import { toast } from 'sonner';
 import jsQR from 'jsqr';
 import { useSecureCamera } from '@/hooks/useSecureCamera';
 import { useSystemAccount } from '@/hooks/useSystemAccount';
@@ -14,6 +15,7 @@ import { completeSessionHandshake, previewLink } from '@/lib/scan/sessionHandsha
 import { useSignMessage, useAccount } from 'wagmi';
 import { useT } from '@/lib/i18n/client';
 import { LinkComputerScanner } from '@/components/link/LinkComputerScanner';
+import { LdButton, LdCard, LdNote } from '@/components/ledger-ds';
 
 const VIEWFINDER_SIZE = 240;
 
@@ -114,6 +116,9 @@ function UniversalScanModalInner({
   const [status, setStatus] = useState<'idle' | 'scanning' | 'pin_required' | 'verifying_pin' | 'success' | 'error'>('idle');
   const [errMsg, setErrMsg] = useState('');
   const [needsWallet, setNeedsWallet] = useState(false);
+  /** Which board the error shows: 050 an unrecognised code (with its content), 051 the camera refused. */
+  const [errKind, setErrKind] = useState<'other' | 'unknown' | 'camera'>('other');
+  const [unknownRaw, setUnknownRaw] = useState('');
   const [successLabel, setSuccessLabel] = useState('Done');
   const [tab, setTab] = useState<'camera' | 'file'>('camera');
   const [fileLoading, setFileLoading] = useState(false);
@@ -210,6 +215,8 @@ function UniversalScanModalInner({
           setErrMsg(
             tr("This code is not supported yet. Try a desktop session QR, wallet address, product label URL, or GS1 Digital Link.")
           );
+          setErrKind('unknown');
+          setUnknownRaw(decodedText);
           setStatus('error');
           hasScannedRef.current = false;
           return;
@@ -343,6 +350,7 @@ function UniversalScanModalInner({
   useEffect(() => {
     if (camError && tab === 'camera') {
       setErrMsg(tr(camError));
+      setErrKind('camera');
       setStatus('error');
     }
   }, [camError, tab]);
@@ -408,8 +416,8 @@ function UniversalScanModalInner({
               <button
                 type="button"
                 onClick={() => setTab('camera')}
-                className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all ${
-                  tab === 'camera' ? 'bg-[#050505] text-white border-[#050505]' : 'bg-white text-black/40 border-black/10'
+                className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-[12px] font-black uppercase tracking-widest border transition-all ${
+                  tab === 'camera' ? 'bg-[#050505] text-white border-[#050505]' : 'bg-white text-[#5b606b] border-black/10'
                 }`}
               >
                 <Camera size={13} />{" "}{tr("Camera")}
@@ -417,8 +425,8 @@ function UniversalScanModalInner({
               <button
                 type="button"
                 onClick={() => setTab('file')}
-                className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all ${
-                  tab === 'file' ? 'bg-[#050505] text-white border-[#050505]' : 'bg-white text-black/40 border-black/10'
+                className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-[12px] font-black uppercase tracking-widest border transition-all ${
+                  tab === 'file' ? 'bg-[#050505] text-white border-[#050505]' : 'bg-white text-[#5b606b] border-black/10'
                 }`}
               >
                 <Upload size={13} />{" "}{tr("Gallery")}
@@ -438,7 +446,7 @@ function UniversalScanModalInner({
                   <p role="note" className="text-[12px] text-[#9a2a1a] bg-[#fff1ee] border border-[#f6c9bf] rounded-xl px-3 py-2 text-center max-w-[280px] leading-relaxed">
                     {tr("It will be able to read and send your messages. Only link it if you opened ledgerchat.org yourself on a computer in front of you. Never scan a code someone sent you.")}
                   </p>
-                  <p className="text-[11px] text-black/50 text-center max-w-[260px] leading-relaxed">
+                  <p className="text-[12px] text-[#5b606b] text-center max-w-[260px] leading-relaxed">
                     {tr("Your wallet stays on this phone. You can unlink the computer at any time in Settings → Linked devices.")}
                   </p>
                   <button
@@ -457,7 +465,7 @@ function UniversalScanModalInner({
                       setStatus('idle');
                       initScanner();
                     }}
-                    className="text-[12px] text-black/50 underline"
+                    className="text-[12px] text-[#5b606b] underline"
                   >
                     {tr("Cancel")}
                   </button>
@@ -466,7 +474,7 @@ function UniversalScanModalInner({
               {status === 'verifying_pin' && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/95 z-30 gap-3">
                   <Loader2 className="animate-spin text-black" size={28} />
-                  <p className="text-[10px] font-black uppercase tracking-widest text-black/60">
+                  <p className="text-[12px] font-black uppercase tracking-widest text-black/60">
                     {tr("Linking…")}
                   </p>
                 </div>
@@ -474,13 +482,49 @@ function UniversalScanModalInner({
               {status === 'success' && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/95 z-30 gap-2">
                   <CheckCircle className="text-[#050505]" size={40} />
-                  <p className="text-[11px] font-black uppercase tracking-widest text-[#050505]">{successLabel}</p>
+                  <p className="text-[12px] font-black uppercase tracking-widest text-[#050505]">{successLabel}</p>
                 </div>
               )}
-              {status === 'error' && (
+              {status === 'error' && !needsWallet && errKind !== 'other' && (
+                // Designs 050 and 051 (14 Dec 2026): what happened, what we did not do, and two ways on.
+                <div className="absolute inset-0 flex flex-col bg-[var(--ld-canvas)] z-30 p-5 text-center gap-3 overflow-y-auto" data-testid={errKind === 'unknown' ? 'scan-unknown' : 'scan-camera-denied'}>
+                  <span className={`mx-auto mt-4 w-16 h-16 rounded-full flex items-center justify-center ${errKind === 'unknown' ? 'bg-[#fdf1e8] text-[var(--ld-warn)]' : 'bg-[var(--ld-subtle)] text-[var(--ld-ink)]'}`} aria-hidden="true">
+                    {errKind === 'unknown' ? <ScanIcon size={26} strokeWidth={1.9} /> : <CameraOff size={26} strokeWidth={1.9} />}
+                  </span>
+                  <h2 className="ld-display">{errKind === 'unknown' ? tr("We don't recognise this code") : tr("Ledger Chat can't use the camera")}</h2>
+                  <p className="ld-body" style={{ color: 'var(--ld-text-2)' }}>
+                    {errKind === 'unknown'
+                      ? tr("It is not a Ledger Chat contact, device or session code. We did not open it.")
+                      : errMsg}
+                  </p>
+                  {errKind === 'unknown' ? (
+                    <LdCard padded style={{ textAlign: 'left' }}>
+                      <p className="ld-small">{tr("Code content")}</p>
+                      <p className="ld-body [overflow-wrap:anywhere]" style={{ marginTop: 2 }}>{unknownRaw.length > 300 ? `${unknownRaw.slice(0, 300)}…` : unknownRaw}</p>
+                    </LdCard>
+                  ) : (
+                    <LdNote icon="check">{tr("The image is read on this device and is not stored.")}</LdNote>
+                  )}
+                  <div className="mt-auto flex gap-2 pt-3">
+                    <div style={{ flex: 1 }}>
+                      {errKind === 'unknown' ? (
+                        <LdButton variant="secondary" onClick={() => { void navigator.clipboard?.writeText(unknownRaw).then(() => toast.success(tr("Copied")), () => toast.error(tr("Could not copy"))); }}>{tr("Copy")}</LdButton>
+                      ) : (
+                        <LdButton variant="secondary" onClick={() => { setErrMsg(''); setErrKind('other'); setStatus('idle'); setTab('file'); }}>{tr("Choose an image")}</LdButton>
+                      )}
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <LdButton onClick={() => { hasScannedRef.current = false; firstFrameRef.current = false; setErrMsg(''); setErrKind('other'); setUnknownRaw(''); if (tab === 'file') setStatus('idle'); else initScanner(); }}>
+                        {errKind === 'unknown' ? tr("Scan another") : tr("Try again")}
+                      </LdButton>
+                    </div>
+                  </div>
+                </div>
+              )}
+              {status === 'error' && (needsWallet || errKind === 'other') && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-white z-30 p-6 text-center gap-3">
                   <Shield className="text-red-500 mx-auto" size={28} />
-                  <p className="text-[11px] font-black uppercase tracking-widest text-red-600 leading-relaxed">{errMsg}</p>
+                  <p className="text-[12px] font-black uppercase tracking-widest text-red-600 leading-relaxed">{errMsg}</p>
                   {needsWallet ? (
                     <>
                       <button
@@ -508,11 +552,11 @@ function UniversalScanModalInner({
                       >
                         {tr("Connect Wallet")}
                       </button>
-                      <p className="text-[9px] text-black/40">{tr("Connect your wallet to link the session.")}</p>
+                      <p className="text-[9px] text-[#5b606b]">{tr("Connect your wallet to link the session.")}</p>
                     </>
                   ) : (
                     <>
-                      <a href="/privacy#qr-sync" className="text-[10px] underline text-black/50">
+                      <a href="/privacy#qr-sync" className="text-[12px] underline text-[#5b606b]">
                         {tr("What codes are supported?")}
                       </a>
                       <button
@@ -521,6 +565,7 @@ function UniversalScanModalInner({
                           hasScannedRef.current = false;
                           firstFrameRef.current = false;
                           setErrMsg('');
+                          setErrKind('other');
                           setNeedsWallet(false);
                           initScanner();
                         }}
@@ -542,7 +587,7 @@ function UniversalScanModalInner({
                   {status === 'idle' && (
                     <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 z-10">
                       <Loader2 className="animate-spin text-white mb-2" size={28} />
-                      <span className="text-[10px] font-black uppercase tracking-widest text-white/90">
+                      <span className="text-[12px] font-black uppercase tracking-widest text-white/90">
                         {tr("Starting camera…")}
                       </span>
                     </div>
@@ -551,7 +596,7 @@ function UniversalScanModalInner({
               )}
               {tab === 'file' && (
                 <div className="flex flex-col items-center justify-center flex-1 p-6 gap-4">
-                  <label className="cursor-pointer flex items-center gap-2 px-6 py-3 bg-[#050505] text-white text-[10px] font-black uppercase rounded-xl hover:bg-black/90 transition-colors">
+                  <label className="cursor-pointer flex items-center gap-2 px-6 py-3 bg-[#050505] text-white text-[12px] font-black uppercase rounded-xl hover:bg-black/90 transition-colors">
                     {fileLoading ? <Loader2 className="animate-spin" size={13} /> : <Upload size={13} />}
                     {tr("Select image")}
                     <input type="file" accept="image/*" className="sr-only" onChange={handleFileChange} disabled={fileLoading} />
@@ -560,7 +605,7 @@ function UniversalScanModalInner({
               )}
             </div>
 
-            <p className="mt-5 text-[11px] text-center text-black/50 font-medium max-w-[280px] leading-relaxed">{hint}</p>
+            <p className="mt-5 text-[12px] text-center text-[#5b606b] font-medium max-w-[280px] leading-relaxed">{hint}</p>
           </div>
         </motion.div>
       )}

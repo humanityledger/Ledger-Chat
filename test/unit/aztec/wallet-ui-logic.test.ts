@@ -14,8 +14,16 @@ const ADDR = '0x1f49571a48699da4e70e1b7dbc5afcea5bb712f7b2cfaf432353e694851e24e5
 describe('amounts', () => {
   it('keeps digits and one point, and no more decimals than the token has', () => {
     expect(cleanAmount('1,5', 6)).toBe('1.5');
-    expect(cleanAmount('12.3456789', 6)).toBe('12.345678');
-    expect(cleanAmount('1.2.3', 6)).toBe('1.23');
+    // 18 Dec 2026 (C01/C02): nothing is cut or reinterpreted; amountProblem says why.
+    expect(cleanAmount('12.3456789', 6)).toBe('12.3456789');
+    expect(amountProblem('12.3456789', 6, 10n ** 12n)).toBe('This token has 6 decimal places.');
+    expect(cleanAmount('1.2.3', 6)).toBe('1.2.3');
+    expect(cleanAmount('1,000.50', 6)).toBe('1,000.50');
+    expect(amountProblem('1,000.50', 6, 10n ** 12n)).toBe('Use one decimal point and no thousand separators, such as 1000.5.');
+    expect(amountProblem('1.000', 6, 10n ** 12n)).toBe('Write a thousand as 1000, and decimals with a point, such as 1.5.');
+    expect(amountProblem('1,000', 6, 10n ** 12n)).toBe('Write a thousand as 1000, and decimals with a point, such as 1.5.');
+    expect(amountProblem('0.500', 6, 10n ** 12n)).toBeNull();
+    expect(amountProblem('1000', 6, 10n ** 12n)).toBeNull();
     expect(cleanAmount('007', 6)).toBe('7');
     expect(cleanAmount('abc', 6)).toBe('');
   });

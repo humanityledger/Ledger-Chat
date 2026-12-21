@@ -21,7 +21,7 @@ describe('message entrance', () => {
     const opt = read('lib/chat/optimistic-send.ts');
     expect(opt).toMatch(/clientKey: optimistic\.clientKey \?\? optimistic\.id/);
     expect(opt).toMatch(/adoptOptimistic\(opt as any, m as any\)/); // confirmOptimistic (send resolved)
-    expect(opt).toMatch(/adoptOptimistic\(prev\[idx\], incoming\)/); // reconcileIncomingMessage (stream)
+    expect(opt).toMatch(/adoptOptimistic\(list\[idx\], incoming\)/); // placeInto: reconcileIncomingMessage and the batch (stream, D08)
     expect(opt).toMatch(/export function reconcileIncomingBatch</);
     expect(chat).toMatch(/confirmOptimistic\(prev, optimisticId, realId\)/);
     expect(chat).toMatch(/reconcileIncomingMessage\(prev, mappedMsg,/);
@@ -57,7 +57,9 @@ describe('message entrance', () => {
 describe('presence and ticks without layout shift', () => {
   it('typing… lives in the fixed-height header line, not as a bubble under the list', () => {
     expect(chat).not.toMatch(/<TypingIndicator/);
-    expect(chat).toMatch(/<PresenceLine\s+typing=/);
+    // The header is components/chat/conversation/ConversationHeader.tsx since the harness (14 Dec 2026).
+    expect(read('components/chat/conversation/ConversationHeader.tsx')).toMatch(/<PresenceLine typing=\{p\.typing\}/);
+    expect(chat).toMatch(/<ConversationHeader[\s\S]{0,600}typing=\{peerStatus\.isTyping/);
     expect(read('components/chat/PresenceLine.tsx')).toMatch(/h-\[18px\]/);
   });
 

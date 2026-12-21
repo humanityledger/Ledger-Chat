@@ -69,13 +69,15 @@ describe('Manage: wide views and channels', () => {
     expect(channelNameProblem('dev', ['Dev'])).toMatch(/already exists/);
     expect(channelNameProblem('', [])).toBeNull();
   });
-  it('channel rows show encryption, a sync count with repair, and Open; progress has no spinner', () => {
+  it('channel rows show encryption, a sync count with repair, and Open; progress has no spinner and no loop', () => {
     const src = read('components/communities/CommunityManage.tsx');
     expect(src).toMatch(/<Lock size=/);
     expect(src).toMatch(/groupMemberAddresses\(xmtpClient, groupId\)/);
     expect(src).toMatch(/restoreChannel\(xmtpClient, groupId, community, me, isAdmin\)/);
     expect(src).toMatch(/onOpen\(c\.id\)/);
-    expect(src).toMatch(/animate-\[hl-indeterminate/);
+    // Progress is a still line with an icon (design 130, NORMA §7), not an indeterminate bar.
+    expect(src).not.toMatch(/hl-indeterminate/);
+    expect(src).toMatch(/<LdNote icon="clock">\{stepText\}<\/LdNote>/);
     expect(src).not.toMatch(/\banimate-spin\b/);
   });
   it('invite: the branded QR, a PNG export, the short code, share, and the inline reset confirmation', () => {

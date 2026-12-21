@@ -41,6 +41,12 @@ export interface LedgerProtocolSettings {
   privacy_group_invites: 'nobody' | 'everybody' | 'contacts';
   /** Calls through the relay only, so the other person never sees your IP address */
   webrtc_ip_masking: boolean;
+  /** A video call starts in data saver: 360p, 15 fps (lib/calls/start-prefs.ts, design 180) */
+  call_data_saver?: boolean;
+  /** A video call starts with your camera off */
+  call_camera_off?: boolean;
+  /** A call starts with noise suppression on the microphone */
+  call_noise_suppression?: boolean;
   /** Send read and view receipts */
   show_read_receipts: boolean;
   /** Send and show "typing…" */
@@ -49,6 +55,8 @@ export interface LedgerProtocolSettings {
   anti_screenshot?: boolean;
   /** A stranger's first message waits in Requests (no ring, no notification) */
   g8_privacy_shield?: boolean;
+  /** Escudo antiestafas: warn on this device when a chat looks like a known scam, and ask before a recovery phrase or private key is sent (lib/safety) */
+  scam_shield?: boolean;
   /** Ask for your PIN before the chat opens, when a PIN is set */
   biometric_lock: boolean;
   // ───────────────────────────────────
@@ -149,10 +157,14 @@ export const DEFAULT_PXE_SETTINGS: LedgerProtocolSettings = {
   privacy_bio: 'everybody',
   privacy_group_invites: 'contacts',
   webrtc_ip_masking: true,
+  call_data_saver: false,
+  call_camera_off: false,
+  call_noise_suppression: true,
   show_read_receipts: true,
   typing_indicators: true,
   anti_screenshot: false,
   g8_privacy_shield: false,
+  scam_shield: true,
   biometric_lock: false,
   // Disappearing messages
   auto_delete_timer: 'off',

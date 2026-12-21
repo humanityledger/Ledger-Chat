@@ -484,6 +484,19 @@
     radial-gradient(70% 50% at 0% 100%, rgba(240, 243, 248, 0.7), transparent 70%);
 }
 
+/* Design 176: the weak-connection note sits under the call's top bar, above the person. It is an
+   ld-note (app/ledger-ds.css): the colours and size come from there; only the place is set here. */
+.weakNote {
+  position: absolute;
+  top: calc(max(16px, env(safe-area-inset-top, 16px)) + 64px);
+  left: 16px;
+  right: 16px;
+  max-width: 420px;
+  margin: 0 auto;
+  z-index: 1;
+}
+.weakNoteIcon { flex: none; margin-top: 1px; color: var(--ld-warn, #9a3412); }
+
 /* ── Small screens ───────────────────────────────────────────────────────── */
 
 @media (max-height: 640px) {
@@ -497,6 +510,34 @@
 @media (max-width: 360px) {
   .actions { gap: 24px; }
   .key { width: 66px; height: 66px; }
+}
+
+/* A phone held sideways (about 320-430 px of height): stacked, the screen was ~490 px tall and the
+   Answer and Decline keys were cut off at the bottom (17 Dec 2026). Side by side instead: the app and
+   the kind of call on top, the person on the left, the keys on the right. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .screen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: center;
+    justify-items: center;
+    column-gap: 24px;
+    row-gap: 8px;
+    padding: max(12px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
+  }
+  .screen > .capsule { grid-column: 1 / -1; }
+  .person { gap: 10px; }
+  .base { width: 96px; height: 96px; border-radius: 32px; }
+  .lens { inset: -8px; border-radius: 38px; }
+  .avatar { scale: 0.62; }
+  .name { font-size: 22px; }
+  .bottom { gap: 12px; }
+  .key { width: 62px; height: 62px; }
+  .actions { gap: 24px; }
+  /* A voice call in progress: between the top bar and the dock there is ~160 px. */
+  .stage { padding: 64px 24px 104px; }
+  .stage .address { display: none; }
 }
 
 /* ── Quiet modes ─────────────────────────────────────────────────────────── */
@@ -529,3 +570,18 @@
 @supports (-webkit-touch-callout: none) {
   .capsule { -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); }
 }
+
+/* Status icon beside the words (replaces the coloured dot, NORMA §4). */
+.statusIcon { display: inline-flex; align-items: center; flex: none; }
+
+/* Decline with a message (design 179): the ledger-ds surface over the ringing screen. */
+.replies {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--ld-canvas, #f7f8fa);
+  color: var(--ld-ink, #15171c);
+  text-align: left;
+}
+.repliesBody { flex: 1; overflow-y: auto; touch-action: pan-y; padding: 16px; display: flex; flex-direction: column; gap: 12px; }

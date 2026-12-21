@@ -38,6 +38,9 @@ describe('the switch', () => {
     const route = readFileSync('app/api/beta/cusdc/status/route.ts', 'utf8');
     expect(route).toContain('visibility: needsDocument ? visibilityWithoutDocument(visibility) : visibility');
     expect(route).toContain('!(await bindingForWallet(w).catch(() => null))');
+    // 18 Dec 2026: sending needs the document from today, even while the temporary Ethereum access is open.
+    expect(route).toContain('chatWithoutDocument() && personhoodRequired() && !(await bindingForWallet(w)');
+    expect(route).not.toContain('personhoodEnforced');
   });
   it('with it on, the server asks every sign-in for the human presence check', () => {
     vi.stubEnv('HUMAN_GATE_REQUIRED', '');

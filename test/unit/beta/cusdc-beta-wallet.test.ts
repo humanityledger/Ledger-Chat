@@ -73,7 +73,8 @@ describe('wiring in the wallet', () => {
     const feeLine = '    const publicFee = publicFeeConfirmedBy\\(opts\\); \\/\\/ A-9: for this call only\\n';
     expect(src).toMatch(new RegExp('async shield\\(key: TokenKey, amount: string, opts\\?: PublicFeeOption\\) \\{\\n' + feeLine + '    await assertNewValueAllowed\\(\\);\\n    await assertCusdcBetaAllows\\(key\\);'));
     expect(src).toMatch(new RegExp('async send\\(key: TokenKey, amount: string, to: string, opts\\?: PublicFeeOption\\) \\{\\n' + feeLine + '    await assertNewValueAllowed\\(\\);\\n    await assertCusdcBetaAllows\\(key\\);'));
-    expect(src).toMatch(/if \(!\(target\.equals\?\.\(this\.me\) \?\? target === this\.me\)\) \{ await assertNewValueAllowed\(\); await assertCusdcBetaAllows\(key\); \}/);
+    // 18 Dec 2026: the own-address test is isMe() (C23), and the personal limits apply there too (C03).
+    expect(src).toMatch(/if \(!this\.isMe\(target\)\) \{\s*await assertNewValueAllowed\(\);\s*await assertCusdcBetaAllows\(key\);\s*const own = personalLimitProblem\(tokenConfig\(key\), units\);/);
   });
   it('every refresh reads the beta before loading tokens', () => {
     expect(src).toMatch(/await refreshCusdcBeta\(\)\.catch\(\(\) => 'hidden'\);/);

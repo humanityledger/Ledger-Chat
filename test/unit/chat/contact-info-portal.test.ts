@@ -9,9 +9,13 @@ describe('Contact info on phones', () => {
     expect(read('components/chat/ui/BodyPortal.tsx')).toContain('createPortal(children, document.body)');
     for (const f of [
       'components/chat/ContactInfoPanel.tsx', 'components/chat/EncryptionInfoSheet.tsx', 'components/chat/ui/kit.tsx',
-      'components/chat/WallpaperPickerSheet.tsx', 'components/chat/ThemePickerSheet.tsx', 'components/chat/BurnTimerSheet.tsx',
+      'components/chat/WallpaperPickerSheet.tsx', 'components/chat/ThemePickerSheet.tsx',
     ]) {
       expect(read(f), f).toContain('<BodyPortal>');
+    }
+    // These open through the kit's Sheet, which is portalled (design pass, 14 Dec 2026).
+    for (const f of ['components/chat/BurnTimerSheet.tsx', 'components/chat/ScheduleMessageSheet.tsx']) {
+      expect(read(f), f).toContain("import { Sheet, PrimaryButton } from './ui/kit';");
     }
   });
 

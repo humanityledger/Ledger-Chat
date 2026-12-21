@@ -10,6 +10,7 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { loadStatusMedia, parseStatusMedia } from '@/lib/chat/status-media';
+import { hoursLeft, isExpired } from '@/lib/chat/story-expiry';
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { PeerAvatar } from '@/components/chat/ui/kit';
@@ -33,6 +34,12 @@ const Cross = ({ size = 20 }: { size?: number }) => (
 );
 const EyeGlyph = () => (
   <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M1.8 10S5 4.5 10 4.5 18.2 10 18.2 10 15 15.5 10 15.5 1.8 10 1.8 10z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /><circle cx="10" cy="10" r="2.6" stroke="currentColor" strokeWidth="1.6" /></svg>
+);
+const ClockGlyph = () => (
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.6" /><path d="M12 7.5V12l3 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+const ChevronGlyph = ({ dir }: { dir: 'left' | 'right' }) => (
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d={dir === 'left' ? 'M12.5 4.5L7 10l5.5 5.5' : 'M7.5 4.5L13 10l-5.5 5.5'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
 );
 const ReplyGlyph = () => (
   <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 15.5l1.1-3.3A6.5 6.5 0 1 1 7.8 15l-4.3.5z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>
@@ -75,7 +82,7 @@ function Media({ story, onDuration, paused }: { story: ViewerStory; onDuration: 
     : <img src={src} alt={t('Status photo')} className={s.media} />;
 }
 
-export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onClose, onReply, onSeen }: {
+export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onClose, onReply, onSeen, onDelete }: {
   stories: ViewerStory[];
   authorName: string;
   isMine: boolean;
@@ -84,6 +91,8 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
   onClose: () => void;
   onReply?: () => void;
   onSeen?: (storyId: string) => void;
+  /** Your own story: delete it for everyone (DELETE /api/chat/stories). */
+  onDelete?: (storyId: string) => void;
 }) {
   const t = useT();
   const [index, setIndex] = useState(0);
@@ -92,9 +101,12 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
   const [durationMs, setDurationMs] = useState(PHOTO_MS);
   const [viewers, setViewers] = useState<ViewerRow[] | null>(null);
   const [viewersOpen, setViewersOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const recorded = useRef<Set<string>>(new Set());
   const story = stories[index];
-  const paused = held || viewersOpen;
+  // Checked on every render: the progress ticks re-render, so a story that runs out while open turns into 153.
+  const expired = story ? isExpired(story.createdAt) : false;
+  const paused = held || viewersOpen || expired;
 
   const next = useCallback(() => {
     setProgress(0);
@@ -147,6 +159,7 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
   const openViewers = async () => {
     if (!story) return;
     setViewersOpen(true);
+    setConfirmDelete(false);
     setViewers(null);
     try {
       const res = await fetch(`/api/chat/stories/${encodeURIComponent(story.id)}/views`, { credentials: 'include', cache: 'no-store' });
@@ -162,6 +175,12 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
 
   return (
     <div className={s.root} role="dialog" aria-modal="true" aria-label={t('Status from {name}', { name: authorName })}>
+      {/* Design 157: the screen's title, for screen readers (the frame shows the name). */}
+      <h1 className={s.srOnly}>{t('Status from {name}', { name: authorName })}</h1>
+      {/* Design 157, on a computer: visible buttons beside the frame (the tap halves stay). Hidden on a phone. */}
+      <button type="button" className={`${s.deskNav} ${s.deskPrev}`} onClick={prev} disabled={index === 0} aria-label={t('Previous status')} data-testid="story-desk-prev"><ChevronGlyph dir="left" /></button>
+      <button type="button" className={`${s.deskNav} ${s.deskNext}`} onClick={next} aria-label={t('Next status')} data-testid="story-desk-next"><ChevronGlyph dir="right" /></button>
+      <div className={s.frame}>
       <div className={s.bars} aria-hidden="true">
         {stories.map((st, i) => (
           <div key={st.id} className={s.bar}>
@@ -186,22 +205,40 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
         onPointerLeave={() => setHeld(false)}
         onPointerCancel={() => setHeld(false)}
       >
-        <Media story={story} paused={paused} onDuration={setDurationMs} />
+        {expired ? (
+          // Design 153: the story is gone; say so and why, with one way out. Nothing is fetched.
+          <div className={s.expired} role="status" data-testid="story-expired">
+            <ClockGlyph />
+            <h2 className={s.expiredTitle}>{t('This story is no longer here')}</h2>
+            <p className={s.expiredText}>
+              {isMine
+                ? t('Stories last 24 hours. You can share a new one at any time.')
+                : t('Stories last 24 hours. {name} can share a new one at any time.', { name: authorName })}
+            </p>
+            <button type="button" className={s.expiredBtn} onClick={onClose}>{t('Close')}</button>
+          </div>
+        ) : (
+          <Media story={story} paused={paused} onDuration={setDurationMs} />
+        )}
         <button type="button" className={s.tapPrev} onClick={prev} aria-label={t('Previous status')} />
         <button type="button" className={s.tapNext} onClick={next} aria-label={t('Next status')} />
       </div>
 
       <div className={s.foot}>
-        {isMine ? (
+        {expired ? null : isMine ? (
           <button type="button" className={s.pill} onClick={openViewers}>
             <EyeGlyph />
             {typeof count === 'number' ? t('{n} views', { n: count }) : t('Views')}
           </button>
         ) : onReply ? (
-          <button type="button" className={s.pill} onClick={() => { onClose(); onReply(); }}>
-            <ReplyGlyph />
-            {t('Reply in chat')}
-          </button>
+          <div className={s.replyWrap}>
+            <button type="button" className={s.pill} onClick={() => { onClose(); onReply(); }}>
+              <ReplyGlyph />
+              {t('Reply in chat')}
+            </button>
+            {/* Design 147: where the reply goes, said before it is written. */}
+            <p className={s.footNote}>{t('Your reply goes to your private chat with {name}.', { name: authorName })}</p>
+          </div>
         ) : null}
       </div>
 
@@ -211,6 +248,8 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
             <h2 className={s.viewersTitle}>{viewers ? t('Viewed by {n}', { n: viewers.length }) : t('Viewed by')}</h2>
             <button type="button" className={s.closeDark} onClick={() => setViewersOpen(false)} aria-label={t('Close')}><Cross size={18} /></button>
           </div>
+          {/* Design 150: when it was published and how long it stays. */}
+          <p className={s.viewersMeta}>{t('Published {ago} · {h} h left', { ago: since(story.createdAt, t), h: hoursLeft(story.createdAt) })}</p>
           <p className={s.viewersNote}>{t('Only you see this list. People who turned read receipts off are not counted. Status is stored on our server, so the server sees who viewed it too.')}</p>
           {viewers === null ? (
             <p className={s.empty}>{t('Loading')}</p>
@@ -227,8 +266,24 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
               ))}
             </ul>
           )}
+          {onDelete ? (
+            <div className={s.viewersActions} data-testid="story-delete">
+              {confirmDelete ? (
+                <>
+                  <p className={s.viewersNote} role="alert">{t('Delete this story? It disappears for everyone who can see it.')}</p>
+                  <div className={s.actionRow}>
+                    <button type="button" className={s.btnSecondary} onClick={() => setConfirmDelete(false)}>{t('Cancel')}</button>
+                    <button type="button" className={`${s.btnSecondary} ${s.btnDanger}`} onClick={() => { onDelete(story.id); onClose(); }}>{t('Delete story')}</button>
+                  </div>
+                </>
+              ) : (
+                <button type="button" className={`${s.btnSecondary} ${s.btnDanger}`} onClick={() => setConfirmDelete(true)}>{t('Delete story')}</button>
+              )}
+            </div>
+          ) : null}
         </div>
       )}
+      </div>
     </div>
   );
 }

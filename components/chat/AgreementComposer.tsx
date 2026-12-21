@@ -26,26 +26,28 @@ import { AlphaRiskAck, NO_ACK, acked } from './AlphaRiskAck';
 import { ProvingMemoryNote } from './ProvingMemoryNote';
 import { ProvingStatus } from './ProvingStatus';
 import { STREAM_START_SLACK, streamTerms } from '@/lib/aztec/stream-terms';
-import { formatUnits, parseUnits } from '@/lib/aztec/wallet/amounts';
+import { formatUnits, parseAmountText } from '@/lib/aztec/wallet/amounts';
+import { cleanAmount } from '@/components/zk/wallet/walletLogic';
 import { useValueMode } from '@/lib/aztec/useValueMode';
-import { EXITS_ONLY_MESSAGE, VALUE_MODE_UNCONFIRMED_MESSAGE } from '@/lib/aztec/value-mode';
+import { pausedMessage } from '@/lib/aztec/value-mode';
 import { ALPHA_MAX_AMOUNT, TREASURY_ADDRESS_SET, contractQuote } from '@/lib/protocol/fees';
 import { deployRefusal } from '@/lib/protocol/agreement-gate';
+import { hasInternalRelease } from '@/lib/protocol/internal-release';
 import mainnetRecord from '@/deployments/aztec-mainnet.json';
 import pendingRecompile from '@/deployments/aztec-pending-recompile.json';
 import { useT } from '@/lib/i18n/client';
 
 const ALPHA = AZTEC_WALLET_CONFIG.network === 'mainnet';
 /**
- * Real value (cUSDC) never goes into escrow or stream contracts without an external audit
- * (lib/aztec/agreement-policy.ts). Read from the current list, so it follows the beta answer.
+ * Real value (cUSDC) goes into escrow or stream contracts only with an audit or an internal
+ * release of scope agreements-cusdc (lib/aztec/agreement-policy.ts, ADR 007). Read from the current list, so it follows the beta answer.
  */
 export function agreementTokens(tokens: readonly TokenConfig[]): TokenConfig[] {
   return tokens.filter(
-    (t) => !ALPHA || !!(mainnetRecord as { audit?: unknown }).audit || !PLANNED_TOKENS.some((p) => p.address.toLowerCase() === t.address.toLowerCase()),
+    (t) => !ALPHA || !!(mainnetRecord as { audit?: unknown }).audit || hasInternalRelease(mainnetRecord, 'agreements-cusdc') || !PLANNED_TOKENS.some((p) => p.address.toLowerCase() === t.address.toLowerCase()),
   );
 }
-const NO_AGREEMENT_TOKENS_MESSAGE = 'Escrows and streams in cUSDC open after an external audit of their contracts. Direct private payments work today.';
+const NO_AGREEMENT_TOKENS_MESSAGE = 'Escrows and streams in cUSDC are not open yet: their contracts must first be updated for cUSDC. Direct private payments work today.';
 const PENDING_CONTRACTS = ((pendingRecompile as { pending?: Array<{ contract?: string }> }).pending ?? []).map((p) => String(p.contract ?? ''));
 
 /** Why this kind of agreement cannot be deployed now (lib/protocol/agreement-gate.ts), or null. Same rule as assertCanOpen. */
@@ -54,6 +56,7 @@ function refusalFor(kind: 'escrow' | 'stream'): string | null {
     kind: kind === 'escrow' ? 'escrow' : 'streams',
     network: AZTEC_WALLET_CONFIG.network,
     audit: (mainnetRecord as { audit?: unknown }).audit ?? null,
+    internalRelease: (mainnetRecord as { internalRelease?: unknown }).internalRelease,
     pendingContracts: PENDING_CONTRACTS,
     treasurySet: TREASURY_ADDRESS_SET,
   });
@@ -100,7 +103,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
     ? NO_PRIVATE_TOKENS_MESSAGE
     : !AGREEMENT_TOKENS.length
       ? NO_AGREEMENT_TOKENS_MESSAGE
-      : valueMode && valueMode.mode !== 'open' ? (valueMode.unconfirmed ? VALUE_MODE_UNCONFIRMED_MESSAGE : EXITS_ONLY_MESSAGE) : null;
+      : pausedMessage(valueMode);
   const [bindingRev, setBindingRev] = useState(0);
   useEffect(() => {
     const on = () => setBindingRev((n) => n + 1);
@@ -150,7 +153,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
     const t = AGREEMENT_TOKENS.find((x) => x.address === token);
     if (!t || !amount.trim()) return null;
     try {
-      const units = parseUnits(amount, t.decimals);
+      const units = parseAmountText(amount, t.decimals);
       // The alpha classes (OD-2, OD-7): no protocol fee, at most 100 HLC per agreement.
       return { symbol: t.symbol, decimals: t.decimals, q: contractQuote(units, kind) };
     } catch {
@@ -215,9 +218,9 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
             <X size={16} />
           </button>
         </div>
-        <p className="text-[13px] text-[#5d6574] mt-1 leading-snug">
+        <p className="text-[13px] text-[#5b606b] mt-1 leading-snug">
           {ALPHA
-            ? tr("An escrow or a payment stream in its own contract on {networkLabel}. HLC is a test token with no monetary value; the network fee is paid in Fee Juice. {short} The contracts have no external audit.", { networkLabel: networkLabel(), short: FEE_PRIVACY.short })
+            ? tr("An escrow or a payment stream in its own contract on {networkLabel}. The network fee is paid in Fee Juice. {short} The contracts have no external audit.", { networkLabel: networkLabel(), short: FEE_PRIVACY.short })
             : tr("An escrow or a payment stream in its own contract on the Aztec test network. Amounts and parties stay private. Test tokens only, no value. The contracts have no external audit.")}
         </p>
         {/* Shown first, before any field and before any transaction: the same refusal assertCanOpen enforces. */}
@@ -244,7 +247,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
               <p className="flex items-center gap-2 text-[13.5px] font-semibold text-[#15171c]">
                 <KeyRound size={14} />{" "}{tr("Aztec addresses")}
               </p>
-              <p className="text-[13px] text-[#5d6574] mt-1 leading-snug">
+              <p className="text-[13px] text-[#5b606b] mt-1 leading-snug">
                 {peer
                   ? peerVerified
                     ? tr("{peerName}'s address is saved and verified for this chat: {slice}…{slice2}.", { peerName, slice: peer.slice(0, 10), slice2: peer.slice(-4) })
@@ -266,7 +269,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
                     <Waves size={14} />{" "}{tr("Stream")}
                   </button>
                 </div>
-                <p className="text-[12.5px] text-[#5d6574] leading-snug">
+                <p className="text-[12.5px] text-[#5b606b] leading-snug">
                   {kind === 'escrow'
                     ? tr("{peerName} can claim the amount until the deadline; after it, you can take it back.", { peerName })
                     : tr("The amount is paid out second by second over the duration; {peerName} withdraws what has accrued, and you can cancel at any time.", { peerName })}
@@ -281,7 +284,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
                 </label>
                 <label className="block text-[13px] text-[#4a505c]">
                   {tr("Amount")}
-                  <input className={`${field} mt-1`} inputMode="decimal" placeholder="0.00" value={amount} onChange={(e) => setAmount(e.target.value.replace(',', '.'))} />
+                  <input className={`${field} mt-1`} inputMode="decimal" placeholder="0.00" value={amount} onChange={(e) => setAmount(cleanAmount(e.target.value))} />
                 </label>
                 <label className="block text-[13px] text-[#4a505c]">
                   {kind === 'escrow' ? tr("Time to claim") : tr("Duration")}
@@ -296,7 +299,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
                   const t = AGREEMENT_TOKENS.find((x) => x.address === token);
                   if (!t || !amount) return null;
                   try {
-                    const { upfront } = streamTerms(parseUnits(amount, t.decimals), duration, 0);
+                    const { upfront } = streamTerms(parseAmountText(amount, t.decimals), duration, 0);
                     return (
                       <p className="text-[12.5px] text-[#4a505c] leading-snug" role="note">{tr("A stream starts {value} minutes in the past, so the network can accept it: {peerName} can withdraw at least {formatUnits} {symbol} as soon as it lands (plus what accrues while it is proven), and the rest over the duration.", { value: STREAM_START_SLACK / 60, peerName, formatUnits: formatUnits(upfront, t.decimals), symbol: t.symbol })}</p>
                     );
@@ -314,7 +317,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
                       : tr("Enter an amount above zero.")}
                   </p>
                 )}
-                <p className="text-[12.5px] text-[#5d6574] leading-snug">
+                <p className="text-[12.5px] text-[#5b606b] leading-snug">
                   {tr("The amount comes from your private balance. Proving runs on this device and can take a few minutes.")}
                 </p>
                 <ProvingMemoryNote />

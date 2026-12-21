@@ -13,6 +13,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Download, FileText, Lock, AlertTriangle } from 'lucide-react';
 
 import { CustomAudioPlayer } from './CustomAudioPlayer';
+import { InlineVideo } from './InlineVideo';
 import { decryptAttachment, type AttachmentMessage, GCM_TAG_BYTES } from '@/lib/chat/remote-attachment';
 import { renderableAs, sniffType, type SniffedType } from '@/lib/chat/file-sniff';
 import { useT } from '@/lib/i18n/client';
@@ -121,7 +122,7 @@ export function RemoteAttachmentBubble({
         <AlertTriangle size={16} strokeWidth={1.9} className="text-[#b54708] shrink-0" aria-hidden="true" />
         <span className="flex flex-col min-w-0">
           <span className="text-[14px] font-medium text-[#15171c] truncate">{att.kind === 'audio' ? t("Voice message") : att.filename}</span>
-          <span className="text-[12.5px] text-[#5d6574]">{error}</span>
+          <span className="text-[12.5px] text-[#5b606b]">{error}</span>
         </span>
         <button type="button" onClick={() => void start()} className="ml-auto min-h-[44px] px-3 text-[13px] font-medium text-[#15171c]">{t("Retry")}</button>
       </div>
@@ -138,7 +139,7 @@ export function RemoteAttachmentBubble({
           </span>
           <span className="flex flex-col min-w-0 flex-1">
             <span className="text-[14.5px] font-medium text-[#15171c] truncate">{att.filename}</span>
-            <span className="text-[13px] text-[#5d6574] flex items-center gap-1">
+            <span className="text-[13px] text-[#5b606b] flex items-center gap-1">
               <Lock size={11} strokeWidth={2} aria-hidden="true" /> {state === 'loading' ? t("Decrypting…") : formatSize(att.contentLength)}
             </span>
           </span>
@@ -147,7 +148,7 @@ export function RemoteAttachmentBubble({
       );
     }
     return (
-      <div className={`${CARD} ${corner} ${att.kind === 'audio' ? 'px-3 py-3 w-[240px]' : 'w-[220px] h-[160px]'} flex items-center justify-center gap-1.5 text-[13px] text-[#5d6574]`} role="status">
+      <div className={`${CARD} ${corner} ${att.kind === 'audio' ? 'px-3 py-3 w-[240px]' : 'w-[220px] h-[160px]'} flex items-center justify-center gap-1.5 text-[13px] text-[#5b606b]`} role="status">
         <Lock size={12} strokeWidth={2} aria-hidden="true" />{" "}{t("Decrypting")}{" "}{att.kind === 'audio' ? t("voice message") : att.kind}
       </div>
     );
@@ -168,7 +169,11 @@ export function RemoteAttachmentBubble({
     );
   }
   if (data.inline && att.kind === 'video') {
-    return <video src={data.url} controls playsInline preload="metadata" className={`max-w-[260px] max-h-[260px] rounded-2xl ${corner} border border-[#e6e8ec] bg-[#15171c] block`} />;
+    return (
+      <div className={`max-w-[260px] rounded-2xl ${corner} overflow-hidden border border-[#e6e8ec]`}>
+        <InlineVideo src={data.url} bytes={att.contentLength} className="max-w-[260px] max-h-[260px] bg-[#15171c] block" />
+      </div>
+    );
   }
 
   // A file, or bytes that are not what the message claimed: download only.
@@ -180,7 +185,7 @@ export function RemoteAttachmentBubble({
       </span>
       <span className="flex flex-col min-w-0 flex-1">
         <span className="text-[14.5px] font-medium text-[#15171c] truncate">{att.filename}</span>
-        <span className="text-[13px] text-[#5d6574]">
+        <span className="text-[13px] text-[#5b606b]">
           {att.kind !== 'file' ? t("Not a playable file, download only") : formatSize(att.contentLength)}
         </span>
       </span>

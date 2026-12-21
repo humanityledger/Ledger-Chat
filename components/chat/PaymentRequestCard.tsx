@@ -20,13 +20,13 @@ import { formatUnits } from '@/lib/aztec/wallet/amounts';
 import { AZTEC_WALLET_CONFIG, BETA_TOKENS, networkLabel } from '@/lib/aztec/wallet/config';
 import { getPrivateWallet, type WalletSnapshot } from '@/lib/aztec/wallet/client';
 import { betaApplies } from '@/lib/beta/cusdc-beta-client';
-import { parsePaymentRequest, requestCardState } from '@/lib/payments/payment-message';
+import { parsePaymentRequest, requestCardState, requestTokenView } from '@/lib/payments/payment-message';
 import { confirmProbableRequest, onPaidRequestsChange, probableReceive, requestSettlement } from '@/lib/payments/paid-requests';
 import { PAY_REQUEST_EVENT, plainUnits, type PayPrefill } from '@/lib/payments/request-draft';
 import { DisclosurePanel } from '@/components/privacy/DisclosurePanel';
 import { loadLimits } from '@/lib/payments/personal-limits';
 import { CardAmount, PaymentCardFrame, SpecRow, type CardTone } from './paymentCardUi';
-import { useT } from '@/lib/i18n/client';
+import { useLocale, useT } from '@/lib/i18n/client';
 
 const BTN = 'h-10 w-full rounded-[10px] text-[13.5px] font-semibold transition-colors bg-[#15171c] text-white hover:bg-[#2b2f38] disabled:opacity-50';
 
@@ -39,8 +39,9 @@ function useSettlementInputs(): { activity: WalletSnapshot['activity']; tick: nu
   return { activity, tick };
 }
 
-export const PaymentRequestCard = React.memo(function PaymentRequestCard({ raw, isMe }: { raw: string; isMe: boolean }) {
+export const PaymentRequestCard = React.memo(function PaymentRequestCard({ raw, isMe, sentAtMs }: { raw: string; isMe: boolean; /** Network time of the message (W04: a request's lifetime is measured from it). */ sentAtMs?: number }) {
   const tr = useT();
+  const locale = useLocale();
   const req = useMemo(() => parsePaymentRequest(raw), [raw]);
   const { activity } = useSettlementInputs();
   const [now, setNow] = useState(() => Date.now());
@@ -50,25 +51,32 @@ export const PaymentRequestCard = React.memo(function PaymentRequestCard({ raw, 
   }, []);
 
   if (!req) return null;
-  const token = AZTEC_WALLET_CONFIG.tokens.find((t) => t.address.toLowerCase() === req.token.address);
+  // W01: the symbol shown is always the configured token's; a request whose symbol does not match the
+  // token at its address has no token to pay with (lib/payments/payment-message.ts requestTokenView).
+  const view = requestTokenView(req, AZTEC_WALLET_CONFIG.tokens);
+  const token = view.token;
   const expiresAtMs = Date.parse(req.expiresAt);
   const reqWindow = { id: req.id, amount: req.amount, tokenKey: token?.key ?? null, expiresAt: Number.isFinite(expiresAtMs) ? expiresAtMs : undefined };
   const settlement = requestSettlement(reqWindow, activity);
   const match = settlement === 'probable' ? probableReceive(reqWindow, activity) : null;
-  const state = requestCardState(req, { network: AZTEC_WALLET_CONFIG.network, now, paidRequestIds: settlement === 'paid' ? new Set([req.id]) : new Set<string>() });
-  const amountValue = token ? formatUnits(BigInt(req.amount), token.decimals, token.decimals) : undefined;
+  const state = requestCardState(req, { network: AZTEC_WALLET_CONFIG.network, now, sentAtMs, paidRequestIds: settlement === 'paid' ? new Set([req.id]) : new Set<string>() });
+  const amountValue = token && state.kind !== 'invalid' ? formatUnits(BigInt(req.amount), token.decimals, token.decimals) : undefined;
   const expires = new Date(req.expiresAt);
+  const incoherent = !view.coherent;
   const status =
-    state.kind === 'paid' ? 'Paid'
-      : state.kind === 'expired' ? 'Expired'
-        : state.kind === 'wrongNetwork' ? `Asked on another network than ${networkLabel()}`
-          : settlement === 'failed' ? 'The payment failed. Nothing was paid; you can pay again.'
-            : settlement === 'probable' && isMe ? 'A matching balance increase was detected. Confirm if it pays this request.'
-              : settlement === 'announced' && isMe ? 'A payment was announced. It shows as paid once your wallet finds it.'
-                : isMe ? 'Waiting for payment.' : 'You pay from your private balance. The amount is set by the request.';
+    incoherent ? tr("This request names {symbol} but points to another token. Do not pay it.", { symbol: req.token.symbol })
+      : state.kind === 'invalid' ? tr("This request is not valid: it asks for an impossible amount or stays open too long. Do not pay it.")
+        : state.kind === 'paid' ? tr("Paid")
+          : state.kind === 'expired' ? tr("Expired")
+            : state.kind === 'wrongNetwork' ? tr("Asked on another network than {network}", { network: tr(networkLabel()) })
+              : settlement === 'failed' ? tr("The payment failed. Nothing was paid; you can pay again.")
+                : settlement === 'probable' && isMe ? 'A matching balance increase was detected. Confirm if it pays this request.'
+                  : settlement === 'announced' && isMe ? tr("A payment was announced. It shows as paid once your wallet finds it.")
+                    : isMe ? tr("Waiting for payment.") : tr("You pay from your private balance. The amount is set by the request.");
 
   const pill: { tone: CardTone; label: string } =
-    state.kind === 'paid' ? { tone: 'ok', label: tr("Paid") }
+    incoherent || state.kind === 'invalid' ? { tone: 'bad', label: tr("Check this request") }
+      : state.kind === 'paid' ? { tone: 'ok', label: tr("Paid") }
       : state.kind === 'expired' ? { tone: 'bad', label: tr("Expired") }
         : state.kind === 'wrongNetwork' ? { tone: 'bad', label: tr("Other network") }
           : settlement === 'failed' ? { tone: 'bad', label: tr("Failed") }
@@ -83,20 +91,20 @@ export const PaymentRequestCard = React.memo(function PaymentRequestCard({ raw, 
   };
 
   return (
-    <PaymentCardFrame eyebrow={`${isMe ? 'You asked' : 'Payment request'} · ${req.token.symbol}`} status={pill} testId="payment-request-card" state={state.kind}>
-      <CardAmount value={amountValue} symbol={req.token.symbol} />
+    <PaymentCardFrame eyebrow={`${isMe ? tr("You asked") : tr("Payment request")} · ${view.symbol}`} status={pill} testId="payment-request-card" state={incoherent ? 'invalid' : state.kind}>
+      <CardAmount value={amountValue} symbol={view.symbol} />
       {req.memo && <p className="mt-2 break-words text-[13.5px] leading-snug text-[#15171c]">{req.memo}</p>}
-      <p className={`mt-1.5 text-[12.5px] leading-snug ${state.kind === 'paid' ? 'text-[#0a7a55]' : state.kind === 'open' ? 'text-[#3d424b]' : 'text-[#b42318]'}`}>{status}</p>
+      <p className={`mt-1.5 text-[12.5px] leading-snug ${incoherent ? 'text-[#b42318]' : state.kind === 'paid' ? 'text-[#0a7a55]' : state.kind === 'open' ? 'text-[#3d424b]' : 'text-[#b42318]'}`}>{status}</p>
       <dl className="mt-3 border-t border-[#eef0f3] pt-1.5">
         <SpecRow label={tr("Network")}>{tr(networkLabel())}</SpecRow>
-        <SpecRow label={tr("Open until")}>{expires.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</SpecRow>
+        <SpecRow label={tr("Open until")}>{expires.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}</SpecRow>
       </dl>
       {isMe && settlement === 'probable' && match?.id && (
         <button type="button" className={`${BTN} mt-3`} onClick={() => { confirmProbableRequest(req.id, match.id!); }}>
           {tr("Confirm paid")}
         </button>
       )}
-      {!isMe && state.kind === 'open' && (
+      {!isMe && state.kind === 'open' && !incoherent && (
         token && loadLimits().receiveOnly
           ? <p className="mt-3 text-[12.5px] text-[#3d424b]">{tr("This device is set to receive only. Change it in Settings, Payments.")}</p>
           : token

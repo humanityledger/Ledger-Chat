@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Lock, MessageSquare, Phone, PhoneOff, Video } from 'lucide-react';
+import { AlertTriangle, Check, ChevronLeft, ChevronRight, Clock, Lock, MessageSquare, PenLine, Phone, PhoneOff, Video } from 'lucide-react';
 import s from './CallScreens.module.css';
 import { formatCallDuration } from '@/lib/calls/format';
 import { useT } from '@/lib/i18n/client';
@@ -146,7 +146,10 @@ function Person({
         <p className={s.name} title={peerName}><span className={s.nameRow}><span className={s.nameText}>{peerName}</span><GoldTickFor address={peerAddress} size={22} /></span></p>
         {peerAddress && peerName !== peerAddress && <p className={s.address}>{shorten(peerAddress)}</p>}
         <div className={`${s.status} ${tone === 'warn' ? s.statusWarn : ''}`}>
-          <span className={`${s.dot} ${tone === 'live' ? s.dotLive : tone === 'warn' ? s.dotWarn : s.dotWait}`} aria-hidden="true" />
+          {/* A status is an icon and a word, never a coloured dot (docs/design/NORMA.md §4). */}
+          <span className={s.statusIcon} aria-hidden="true">
+            {tone === 'live' ? <Check size={14} strokeWidth={2.4} /> : tone === 'warn' ? <AlertTriangle size={14} strokeWidth={2.2} /> : <Clock size={14} strokeWidth={2.2} />}
+          </span>
           <span role="status" aria-live="polite">{status}</span>
           {clock != null && (
             <>
@@ -202,6 +205,7 @@ export function IncomingCallScreen({
   onDecline,
   onAnswer,
   onMessage,
+  onQuickReply,
 }: {
   peerName: string;
   peerAddress?: string | null;
@@ -210,8 +214,11 @@ export function IncomingCallScreen({
   onDecline: () => void;
   onAnswer: () => void;
   onMessage?: () => void;
+  /** Design 179: decline and send one of the short replies to the caller's chat. */
+  onQuickReply?: (text: string) => void;
 }) {
   const tr = useT();
+  const [replying, setReplying] = React.useState(false);
   // One tap per call: a second tap on Answer (or Decline right after it) does nothing.
   const [busy, setBusy] = React.useState(false);
   const once = (fn: () => void) => () => {
@@ -235,6 +242,15 @@ export function IncomingCallScreen({
         if (e.key === 'Escape') { e.preventDefault(); once(onDecline)(); }
       }}
     >
+      {replying && onQuickReply && onMessage ? (
+        <QuickReplies
+          peerName={peerName}
+          onBack={() => setReplying(false)}
+          onPick={(text) => once(() => onQuickReply(text))()}
+          onWrite={once(onMessage)}
+          disabled={busy}
+        />
+      ) : (
       <div className={s.screen} data-kind="incoming">
         <Capsule isVideo={isVideo} />
 
@@ -252,7 +268,7 @@ export function IncomingCallScreen({
               <PhoneOff size={28} strokeWidth={2} aria-hidden="true" />
             </Key>
             {onMessage && (
-              <Key kind="glass" label={tr("Message")} ariaLabel={tr("Decline and reply with a message")} onClick={once(onMessage)} disabled={busy}>
+              <Key kind="glass" label={tr("Message")} ariaLabel={tr("Decline and reply with a message")} onClick={onQuickReply ? () => setReplying(true) : once(onMessage)} disabled={busy}>
                 <MessageSquare size={23} strokeWidth={1.9} aria-hidden="true" />
               </Key>
             )}
@@ -268,6 +284,62 @@ export function IncomingCallScreen({
             </Key>
           </div>
           <Secure />
+        </div>
+      </div>
+      )}
+    </div>
+  );
+}
+
+/** The four short replies of design 179, in the order of the board. */
+export const QUICK_REPLIES = [
+  "I can't talk now, I'll call you later.",
+  "I'm in a meeting.",
+  'Can you text me?',
+  "I'll be there in 10 minutes.",
+] as const;
+
+/**
+ * Decline with a message (design 179): a short reply goes to the caller's chat and the call is
+ * declined; "Write another message" declines and opens the chat with the composer ready.
+ */
+function QuickReplies({ peerName, onBack, onPick, onWrite, disabled }: {
+  peerName: string;
+  onBack: () => void;
+  onPick: (text: string) => void;
+  onWrite: () => void;
+  disabled?: boolean;
+}) {
+  const tr = useT();
+  return (
+    <div className={s.replies} data-testid="call-quick-replies">
+      <header className="ld-header">
+        <button type="button" className="ld-icon-btn" aria-label={tr("Back")} onClick={onBack}><ChevronLeft size={22} strokeWidth={2} /></button>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          {/* Not h2/p: .backdrop resets those tags' type (CallScreens.module.css). */}
+          <div className="ld-title" role="heading" aria-level={2}>{tr("Reply with a message")}</div>
+          <div className="ld-small">{tr("To {peerName}", { peerName })}</div>
+        </div>
+      </header>
+      <div className={s.repliesBody}>
+        <div className="ld-card">
+          {QUICK_REPLIES.map((text) => (
+            <button key={text} type="button" className="ld-row" disabled={disabled} onClick={() => onPick(tr(text))}>
+              <span className="ld-row__icon"><MessageSquare size={18} strokeWidth={1.9} aria-hidden="true" /></span>
+              <span className="ld-row__text"><span className="ld-body" style={{ display: 'block', fontWeight: 500 }}>{tr(text)}</span></span>
+            </button>
+          ))}
+        </div>
+        <div className="ld-card">
+          <button type="button" className="ld-row" disabled={disabled} onClick={onWrite}>
+            <span className="ld-row__icon"><PenLine size={18} strokeWidth={1.9} aria-hidden="true" /></span>
+            <span className="ld-row__text"><span className="ld-body" style={{ display: 'block', fontWeight: 500 }}>{tr("Write another message")}</span></span>
+            <ChevronRight size={18} strokeWidth={2} aria-hidden="true" style={{ color: 'var(--ld-text-3)' }} />
+          </button>
+        </div>
+        <div className="ld-note">
+          <span style={{ flex: 'none', marginTop: 2 }}><Lock size={14} strokeWidth={2} aria-hidden="true" /></span>
+          <span>{tr("The message goes to your chat with {peerName} and the call is declined.", { peerName })}</span>
         </div>
       </div>
     </div>
@@ -354,7 +426,9 @@ export function CallClock({ startedAt }: { startedAt: number | null }) {
     const id = setInterval(() => tick((n) => n + 1), 1000);
     return () => clearInterval(id);
   }, [startedAt]);
-  return <>{formatCallDuration(startedAt ? (Date.now() - startedAt) / 1000 : 0)}</>;
+  // translate="no": a page translator (Chrome's) wraps text in its own elements, and React then updates a
+  // text node that is no longer on screen, so the clock froze on a translated page (17 Dec 2026, Android).
+  return <span translate="no">{formatCallDuration(startedAt ? (Date.now() - startedAt) / 1000 : 0)}</span>;
 }
 
 /**
@@ -428,8 +502,17 @@ export function AudioCallStage({
   const pulse = React.useRef<HTMLDivElement>(null);
   useVoicePulse(levelStream, connected, pulse);
   const tone: Tone = !connected ? 'wait' : poorConnection || reconnecting ? 'warn' : 'live';
+  // Design 176 (wave 42): a weak connection says so in words above the person, without figures
+  // (no delay or loss numbers: designs 159 and 181 are blocked on that decision).
+  const weak = connected && !!poorConnection && !reconnecting;
   return (
     <div className={s.stage}>
+      {weak && (
+        <p className={`ld-note ${s.weakNote}`} data-testid="call-weak-note">
+          <AlertTriangle size={16} strokeWidth={2.2} aria-hidden="true" className={s.weakNoteIcon} />
+          <span>{tr("Weak connection: the sound may cut out.")}</span>
+        </p>
+      )}
       <Person
         peerName={peerName}
         peerAddress={peerAddress}
@@ -441,7 +524,7 @@ export function AudioCallStage({
           : reconnecting
             ? tr("Reconnecting")
             : poorConnection
-              ? tr("Weak connection")
+              ? tr("Low quality")
               : tr("Connected")}
         clock={connected ? (durationLabel ?? <CallClock startedAt={startedAt} />) : undefined}
       />

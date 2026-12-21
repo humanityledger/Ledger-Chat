@@ -22,13 +22,14 @@ describe('the island belongs to Ledger Chat', () => {
     expect(islandLayout(a, 'island').all.length).toBe(3);
   });
 
-  it('the layer draws the island only on /chat and /studio, or for a live call; plain toasts elsewhere', () => {
+  it('the layer draws the island only on /chat, or for a live call (Studio removed 17 Dec 2026); plain toasts elsewhere', () => {
     const layer = read('components/activities/LiveActivityLayer.tsx');
-    expect(layer).toMatch(/LEDGER_CHAT_ROUTES = \[\/\^\\\/chat\(\\\/\|\$\)\/, \/\^\\\/studio\(\\\/\|\$\)\/\]/);
+    expect(layer).toMatch(/LEDGER_CHAT_ROUTES = \[\/\^\\\/chat\(\\\/\|\$\)\/\]/);
     expect(layer).toMatch(/\{\(inChat \|\| liveCall\) && <Island quiet=\{quiet\} callOnly=\{!inChat\} \/>\}/);
     expect(layer).toMatch(/\{inChat \? <ToastBridge \/> : <Toaster /);
-    const route = (p: string) => [/^\/chat(\/|$)/, /^\/studio(\/|$)/].some((r) => r.test(p));
-    for (const p of ['/chat', '/chat/0xabc', '/studio']) expect(route(p)).toBe(true);
+    const route = (p: string) => [/^\/chat(\/|$)/].some((r) => r.test(p));
+    for (const p of ['/chat', '/chat/0xabc']) expect(route(p)).toBe(true);
+    expect(route('/studio')).toBe(false);
     for (const p of ['/docs', '/docs/overview', '/dashboard', '/terminal', '/', '/connect', '/chatbot', '/whitepaper']) expect(route(p)).toBe(false);
   });
 });

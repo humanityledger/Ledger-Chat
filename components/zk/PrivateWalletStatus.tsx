@@ -15,7 +15,7 @@ import { AZTEC_WALLET_CONFIG, isWalletConfigured, networkLabel } from '@/lib/azt
 import { formatUnits } from '@/lib/aztec/wallet/amounts';
 import { countLocalAztecStores, wipeLocalAztecStores } from '@/lib/aztec/wallet/wipe';
 import { useValueMode } from '@/lib/aztec/useValueMode';
-import { EXITS_ONLY_MESSAGE } from '@/lib/aztec/value-mode';
+import { pausedMessage } from '@/lib/aztec/value-mode';
 import { useT } from '@/lib/i18n/client';
 
 const PLAN_TEXT: Record<string, string> = {
@@ -124,7 +124,7 @@ export function PrivateWalletStatus({ address }: { address: string }) {
       )}
 
       {valueMode?.mode === 'exits-only' && !valueMode.unconfirmed && (
-        <p role="status" className="rounded-xl bg-[#fdf3f2] border border-[#f3d4d0] px-3 py-2 text-[13px] text-[#7a2d24]">{EXITS_ONLY_MESSAGE}</p>
+        <p role="status" className="rounded-xl bg-[#fdf3f2] border border-[#f3d4d0] px-3 py-2 text-[13px] text-[#7a2d24]">{pausedMessage(valueMode)}</p>
       )}
 
       {alpha && ready && (

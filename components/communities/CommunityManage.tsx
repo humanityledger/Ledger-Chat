@@ -44,6 +44,13 @@ import {
 import { resolveInboxIdToAddress } from '@/lib/xmtp/client';
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
+import { useVerifiedName } from '@/lib/personhood/verified-names';
+import { UserAvatar } from '@/components/chat/UserAvatar';
+import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
+import { LdIcon, LdNote, LdSection, LdSegmented } from '@/components/ledger-ds';
+import { ModerationBanner } from './ModerationBanner';
+import { ReportMessageSheet } from '@/components/chat/ReportMessageSheet';
+import { ROLE_ABILITIES, ROLE_LABEL, roleMay, staffCount, type CommunityRole } from '@/lib/communities/roles';
 
 const CommunityAnalytics = React.lazy(() => import('@/components/chat/CommunityAnalytics'));
 
@@ -54,7 +61,7 @@ const DANGER = '#9b1c16'; // 8.0:1
 
 export type ManageView =
   | 'rows' | 'pinned' | 'members' | 'invite' | 'profile' | 'channels' | 'permissions'
-  | 'moderation' | 'privacy' | 'analytics' | 'leave' | 'delete';
+  | 'moderation' | 'privacy' | 'analytics' | 'report' | 'leave' | 'delete';
 
 export interface ManageRow {
   view: Exclude<ManageView, 'rows'>;
@@ -66,6 +73,8 @@ export interface ManageRow {
 /**
  * The rows of Manage, in order, for this person. Admin rows are hidden from everyone else.
  * Leave is for every member but the owner (the owner cannot leave; they delete). Delete is the owner's only.
+ * Report (16 Dec 2026, docs/plan/PROMPT_MODERACION_Y_SOPORTE.md): every member but the owner can tell
+ * Ledger Chat that the community breaks the rules.
  */
 export function manageRows(role: { isOwner: boolean; isAdmin: boolean }): ManageRow[] {
   const all: ManageRow[] = [
@@ -80,9 +89,44 @@ export function manageRows(role: { isOwner: boolean; isAdmin: boolean }): Manage
     { view: 'analytics', label: 'Analytics', admin: true },
   ];
   const rows = all.filter((r) => !r.admin || role.isAdmin);
+  if (!role.isOwner) rows.push({ view: 'report', label: 'Report this community', danger: true });
   if (!role.isOwner) rows.push({ view: 'leave', label: 'Leave this community', danger: true });
   if (role.isOwner) rows.push({ view: 'delete', label: 'Delete this community', danger: true });
   return rows;
+}
+
+/**
+ * Design 120: the rows in groups. What every member has comes first, then the rows only the owner
+ * and admins see, under their own heading, then leaving or deleting on their own. Same rows, same
+ * order as manageRows.
+ */
+export interface ManageGroup { key: 'community' | 'admin' | 'exit'; label: string | null; rows: ManageRow[] }
+export function manageGroups(rows: ManageRow[]): ManageGroup[] {
+  const groups: ManageGroup[] = [
+    { key: 'community', label: null, rows: rows.filter((r) => !r.admin && !r.danger) },
+    { key: 'admin', label: 'Administration', rows: rows.filter((r) => r.admin && !r.danger) },
+    { key: 'exit', label: null, rows: rows.filter((r) => r.danger) },
+  ];
+  return groups.filter((g) => g.rows.length > 0);
+}
+
+/**
+ * Design 121: the member list in two sections, people with a role first (highest role first),
+ * then everyone else in the server's order, both filtered by the search on this device.
+ */
+export function memberSections<T extends { walletAddress?: string | null; role?: string | null }>(
+  members: readonly T[], owner: string, query: string, nameOf: (address: string, m: T) => string,
+): { staff: T[]; rest: T[] } {
+  const q = query.trim().toLowerCase();
+  const o = (owner || '').toLowerCase();
+  const rankOf = (m: T): Rank => (String(m.walletAddress || '').toLowerCase() === o && o ? 'OWNER' : m.role === 'ADMIN' || m.role === 'MODERATOR' ? m.role : 'MEMBER');
+  const shown = members.filter((m) => {
+    const a = String(m.walletAddress || '').toLowerCase();
+    return !!a && (!q || a.includes(q) || nameOf(a, m).toLowerCase().includes(q));
+  });
+  const order: Record<Rank, number> = { OWNER: 0, ADMIN: 1, MODERATOR: 2, MEMBER: 3 };
+  const staff = shown.filter((m) => rankOf(m) !== 'MEMBER').sort((x, y) => order[rankOf(x)] - order[rankOf(y)]);
+  return { staff, rest: shown.filter((m) => rankOf(m) === 'MEMBER') };
 }
 
 /** Who can pin: the owner, an admin, or any member when the community lets members pin. Same rule as the server. */
@@ -178,6 +222,18 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
     ? [...rows.slice(0, 3), { view: 'profile' as const, label: 'Name and description' }, ...rows.slice(3)]
     : rows;
 
+  // Design 120: an admin sees on the Members row how many requests to join wait (the same read as Invite).
+  const [pending, setPending] = useState(0);
+  useEffect(() => {
+    if (!isAdmin || view !== 'rows') return;
+    let live = true;
+    f(`${base}/members`, { headers, credentials: 'include', cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (live && d && Array.isArray(d.requests)) setPending(d.requests.length); })
+      .catch(() => { /* the row keeps its usual line */ });
+    return () => { live = false; };
+  }, [isAdmin, view, base, f, headers]);
+
   /** After a membership change: an admin's app makes each encrypted channel match the server's list now. */
   const syncEncrypted = useCallback(async () => {
     if (!mls || !xmtpClient || !isAdmin) return;
@@ -230,7 +286,7 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
         </button>
         <div className="flex-1 min-w-0">
           <h1 className="text-[21px] sm:text-[22px] font-semibold leading-tight truncate" style={{ color: INK }}>{title}</h1>
-          <p className="text-[16px] leading-snug truncate" style={{ color: INK_SOFT }}>{name}</p>
+          <p className="text-[16px] leading-snug truncate" style={{ color: INK_SOFT }} data-testid="manage-subtitle">{view === 'rows' && rank ? `${name} · ${t('Your role: {role}', { role: t(ROLE_LABEL[rank]) })}` : name}</p>
         </div>
       </header>
 
@@ -265,25 +321,38 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
 
           {community && view === 'rows' && (
             <>
-              <ul className={`${card} divide-y divide-black/[0.06] overflow-hidden`} aria-label={t("Manage this community")}>
-                {visibleRows.map((r) => (
-                  <li key={r.view}>
-                    <button
-                      type="button"
-                      onClick={() => setView(r.view)}
-                      className="w-full min-h-[56px] px-4 py-3 flex items-center gap-3 text-left text-[18px] font-semibold hover:bg-black/[0.03] focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#15171c]/25"
-                      style={{ color: r.danger ? DANGER : INK }}
-                    >
-                      <span className="flex-1 min-w-0">
-                        <span className="block">{t(r.label)}</span>
-                        {ROW_HELP[r.view] && <span className="block text-[15px] font-normal leading-snug mt-0.5" style={{ color: r.danger ? DANGER : INK_SOFT }}>{t(ROW_HELP[r.view])}</span>}
-                      </span>
-                      <RowValue view={r.view} community={community} />
-                      <span aria-hidden="true" className="text-[22px] leading-none" style={{ color: INK_SOFT }}>›</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <ModerationBanner community={community} isAdmin={isAdmin} />
+              {manageGroups(visibleRows).map((g) => (
+                <div key={g.key} className="flex flex-col gap-2 min-w-0" data-testid={`manage-group-${g.key}`}>
+                  {g.label && <LdSection>{t(g.label)}</LdSection>}
+                  <ul className={`${card} divide-y divide-black/[0.06] overflow-hidden`} aria-label={g.label ? t(g.label) : t("Manage this community")}>
+                    {g.rows.map((r) => {
+                      // An admin with requests waiting reads it on the Members row instead of its usual line.
+                      const waiting = r.view === 'members' && isAdmin && pending > 0;
+                      const help = waiting
+                        ? (pending === 1 ? t('1 request to join · Review in Members') : t('{count} requests to join · Review in Members', { count: pending }))
+                        : ROW_HELP[r.view] ? t(ROW_HELP[r.view]) : '';
+                      return (
+                        <li key={r.view}>
+                          <button
+                            type="button"
+                            onClick={() => setView(r.view)}
+                            className="w-full min-h-[56px] px-4 py-3 flex items-center gap-3 text-left text-[18px] font-semibold hover:bg-black/[0.03] focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#15171c]/25"
+                            style={{ color: r.danger ? DANGER : INK }}
+                          >
+                            <span className="flex-1 min-w-0">
+                              <span className="block">{t(r.label)}</span>
+                              {help && <span className={`block text-[15px] leading-snug mt-0.5 ${waiting ? 'font-semibold' : 'font-normal'}`} style={{ color: r.danger ? DANGER : waiting ? INK : INK_SOFT }} data-testid={waiting ? 'manage-requests-waiting' : undefined}>{help}</span>}
+                            </span>
+                            <RowValue view={r.view} community={community} />
+                            <span aria-hidden="true" className="text-[22px] leading-none" style={{ color: INK_SOFT }}>›</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
               <p className="text-[16px] leading-snug" style={{ color: INK_SOFT }}>{t(mls ? MLS_VISIBILITY_SENTENCE : VISIBILITY_SENTENCE)}</p>
             </>
           )}
@@ -295,7 +364,7 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
           )}
 
           {community && view === 'members' && (
-            <Members base={base} f={f} headers={headers} me={me} nameFor={nameFor} rank={rank} owner={String(community.ownerAddress || '').toLowerCase()} mls={mls} onChanged={async () => { await fetchCommunity(); await syncEncrypted(); }} />
+            <Members base={base} f={f} headers={headers} me={me} nameFor={nameFor} rank={rank} owner={String(community.ownerAddress || '').toLowerCase()} mls={mls} perms={perms} onChanged={async () => { await fetchCommunity(); await syncEncrypted(); }} />
           )}
 
           {community && view === 'invite' && (
@@ -396,6 +465,30 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
             />
           )}
 
+          {community && view === 'report' && !isOwner && (
+            <ReportMessageSheet
+              open
+              target="community"
+              preview={name}
+              onClose={() => setView('rows')}
+              onReport={async (reason) => {
+                setView('rows');
+                try {
+                  const r = await fetch('/api/moderation/report', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ kind: 'community', communityId, reason, timestamp: Date.now() }),
+                  });
+                  if (!r.ok) throw new Error(String(r.status));
+                  toast.success(t('Reported. Thank you. You can follow it in Support.'));
+                } catch {
+                  toast.error(t('The report did not go through. Try again in a moment.'));
+                }
+              }}
+            />
+          )}
+
           {community && view === 'leave' && !isOwner && (
             <Confirm
               text={t(mls
@@ -436,11 +529,21 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
 function RowValue({ view, community }: { view: ManageView; community: any }) {
   const t = useT();
   let v = '';
-  if (view === 'members' && typeof community?.membersCount === 'number') v = String(community.membersCount);
+  if (view === 'members' && typeof community?.membersCount === 'number') {
+    // Design 120: the count, and how many of them hold a role (owner, admins, moderators).
+    const staff = Array.isArray(community?.members) && community.members.length > 0 ? staffCount(community) : 0;
+    v = staff > 0 ? t('{members} · {staff} with a role', { members: community.membersCount, staff }) : String(community.membersCount);
+  }
   if (view === 'privacy') v = community?.isPrivate ? t('Private') : t('Public');
   if (view === 'channels' && Array.isArray(community?.channels)) v = String(community.channels.length);
+  if (view === 'moderation') {
+    // Design 120: slow mode, when it is on, in the same words as its own screen.
+    const s = effectivePermissions(community?.permissions).slowModeSeconds;
+    const o = SLOW_MODE_OPTIONS.find(([x]) => x === s);
+    if (s > 0 && o) v = t(o[1]);
+  }
   if (!v) return null;
-  return <span className="text-[16px] font-normal shrink-0" style={{ color: INK_SOFT }}>{v}</span>;
+  return <span className="text-[16px] font-normal shrink-0 max-w-[45%] text-right" style={{ color: INK_SOFT }}>{v}</span>;
 }
 
 // ─── Pinned posts ────────────────────────────────────────────────────────────
@@ -631,17 +734,26 @@ const ROLE_HELP: Record<string, string> = {
   MEMBER: 'Members read, post and vote, within the community’s permissions.',
 };
 
-function Members({ base, f, headers, me, nameFor, rank, owner, mls, onChanged }: {
+/** Design 143: the roles whose abilities can be read, starting on Moderator as the board does. */
+const ROLES_TO_READ: CommunityRole[] = ['ADMIN', 'MODERATOR', 'MEMBER'];
+
+function Members({ base, f, headers, me, nameFor, rank, owner, mls, perms, onChanged }: {
   base: string; f: typeof fetch; headers: Record<string, string>; me: string; nameFor?: (a: string) => string | undefined;
-  rank: Rank | null; owner: string; mls: boolean; onChanged: () => Promise<void>;
+  rank: Rank | null; owner: string; mls: boolean; perms: { pinMessages?: boolean; changeInfo?: boolean }; onChanged: () => Promise<void>;
 }) {
   const t = useT();
   const [members, setMembers] = useState<any[] | null>(null);
+  // Design 121: the search runs over the list already on this device; nothing is sent.
+  const [q, setQ] = useState('');
+  // Design 143: which role's abilities are shown.
+  const [roleView, setRoleView] = useState<CommunityRole>('MODERATOR');
   const [requests, setRequests] = useState<any[]>([]);
   const [error, setError] = useState('');
   const [ok, setOk] = useState('');
   const [add, setAdd] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
+  // Removing someone asks first (design 136).
+  const [removing, setRemoving] = useState<{ address: string; name: string } | null>(null);
   const isAdmin = rank === 'OWNER' || rank === 'ADMIN';
 
   const refresh = useCallback(async () => {
@@ -680,9 +792,24 @@ function Members({ base, f, headers, me, nameFor, rank, owner, mls, onChanged }:
   const nameOf = (a: string, m?: any) => nameFor?.(a) || (typeof m?.name === 'string' && m.name) || short(a);
   // Roles you can give: strictly below your own (lib/communities/roles.ts, enforced by the server).
   const givable = (['ADMIN', 'MODERATOR', 'MEMBER'] as Rank[]).filter((r) => isAdmin && rank && RANKS[r] < RANKS[rank]);
+  const sections = members ? memberSections(members, owner, q, (a, m) => nameOf(a, m)) : null;
 
   return (
     <>
+      <ConfirmDialog
+        open={!!removing}
+        title={t('Remove {name}?', { name: removing?.name ?? '' })}
+        text={mls
+          ? t('They leave the community and can no longer read new posts once the encrypted channel is updated. What they already read stays with them.')
+          : t('They leave the community and no longer see new posts. What they already read stays with them.')}
+        confirmLabel={t('Remove')}
+        onCancel={() => setRemoving(null)}
+        onConfirm={() => {
+          const r = removing;
+          setRemoving(null);
+          if (r) call('DELETE', { walletAddress: r.address }, r.address, 'The member was not removed. Try again.', mls ? 'Removed. They can no longer read new posts once the encrypted channel is updated.' : 'Removed.');
+        }}
+      />
       {error && <p role="alert" className="rounded-2xl border border-[#9b1c16] bg-[#fdf3f2] px-4 py-3 text-[18px]" style={{ color: DANGER }}>{error}</p>}
       {ok && <p role="status" className="rounded-2xl lg-card px-4 py-3 text-[18px]" style={{ color: INK }}>{ok}</p>}
 
@@ -690,14 +817,21 @@ function Members({ base, f, headers, me, nameFor, rank, owner, mls, onChanged }:
         <section className={`${card} px-4 py-4 flex flex-col gap-3`} aria-label={t('Requests to join')}>
           <h2 className="text-[19px] font-semibold" style={{ color: INK }}>{t('Requests to join')} · {requests.length}</h2>
           <p className="text-[16px] leading-snug" style={{ color: INK_SOFT }}>{t('These people opened your invite link. They see nothing until you approve them.')}</p>
+          {/* Design 122's closing line, corrected to what each kind of community does on approval. */}
+          <p className="text-[16px] leading-snug" style={{ color: INK_SOFT }}>{t(mls
+            ? 'When you approve someone, they join and get the earlier posts from members’ devices, encrypted for them.'
+            : 'When you approve someone, they join and can read the earlier posts.')}</p>
           <ul className="divide-y divide-black/[0.06]">
             {requests.map((r) => {
               const a = String(r.walletAddress || '').toLowerCase();
               return (
                 <li key={a} className="py-3 flex flex-col sm:flex-row sm:items-center gap-2">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[18px] font-semibold flex items-center gap-1.5 min-w-0" style={{ color: INK }}><span className="truncate">{nameOf(a, r)}</span><GoldTickFor address={a} size={17} /></p>
-                    <p className="text-[16px] tabular-nums" style={{ color: INK_SOFT }}>{short(a)}</p>
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <UserAvatar address={a} size={40} />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[18px] font-semibold flex items-center gap-1.5 min-w-0" style={{ color: INK }}><span className="truncate">{nameOf(a, r)}</span><GoldTickFor address={a} size={17} /></p>
+                      <RequestFacts address={a} at={r.at} />
+                    </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <button type="button" disabled={busy === a} className={primary} onClick={() => call('POST', { walletAddress: a }, a, 'The request was not approved. Try again.', 'Approved. They are a member now.')}>{t('Approve')}</button>
@@ -711,9 +845,21 @@ function Members({ base, f, headers, me, nameFor, rank, owner, mls, onChanged }:
       )}
 
       {members === null && !error && <p className="text-[18px]" style={{ color: INK_SOFT }} role="status">{t("Loading…")}</p>}
-      {members && (
+      {members && members.length > 0 && (
+        <label className="flex items-center gap-2 min-h-[52px] px-4 rounded-2xl lg-recessed" style={{ color: INK_SOFT }}>
+          <span className="sr-only">{t('Search members')}</span>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search members')} data-testid="manage-member-search"
+            className="flex-1 min-w-0 bg-transparent outline-none text-[18px] placeholder:text-[#4a505c]" style={{ color: INK }} autoComplete="off" spellCheck={false} />
+        </label>
+      )}
+      {sections && sections.staff.length + sections.rest.length === 0 && q.trim() && (
+        <p className="text-[18px] py-4 text-center" style={{ color: INK_SOFT }} role="status">{t('No members match.')}</p>
+      )}
+      {sections && ([['staff', 'Administration', sections.staff], ['rest', 'Members', sections.rest]] as const).map(([key, label, list]) => list.length > 0 && (
+        <div key={key} className="flex flex-col gap-2 min-w-0" data-testid={`member-section-${key}`}>
+        <LdSection>{t(label)} · {list.length}</LdSection>
         <ul className={`${card} divide-y divide-black/[0.06]`}>
-          {members.map((m) => {
+          {list.map((m: any) => {
             const a = String(m.walletAddress || '').toLowerCase();
             const isMe = a === me;
             const r = rankOfRow(m);
@@ -743,7 +889,7 @@ function Members({ base, f, headers, me, nameFor, rank, owner, mls, onChanged }:
                       ))}
                       {canRemove && (
                         <button type="button" disabled={busy === a} className={secondary} style={{ color: DANGER, borderColor: DANGER }}
-                          onClick={() => call('DELETE', { walletAddress: a }, a, 'The member was not removed. Try again.', mls ? 'Removed. They can no longer read new posts once the encrypted channel is updated.' : 'Removed.')}>
+                          onClick={() => setRemoving({ address: a, name: nameFor?.(a) || short(a) })}>
                           {t("Remove")}
                         </button>
                       )}
@@ -754,16 +900,40 @@ function Members({ base, f, headers, me, nameFor, rank, owner, mls, onChanged }:
             );
           })}
         </ul>
+        </div>
+      ))}
+      {members && (
+        <LdNote>{t('Roles decide who moderates. No role, not even the owner, can read the private chats of members.')}</LdNote>
       )}
-      <details className={`${card} px-4 py-3`}>
-        <summary className="text-[18px] font-semibold cursor-pointer" style={{ color: INK }}>{t('What each role can do')}</summary>
-        <ul className="mt-2 flex flex-col gap-1.5 text-[16px] leading-snug" style={{ color: INK_SOFT }}>
-          <li><b style={{ color: INK }}>{t('Owner')}</b> — {t('Everything, including deleting the community. There is one owner.')}</li>
-          <li><b style={{ color: INK }}>{t('Admin')}</b> — {t(ROLE_HELP.ADMIN)}</li>
-          <li><b style={{ color: INK }}>{t('Moderator')}</b> — {t(ROLE_HELP.MODERATOR)}</li>
-          <li><b style={{ color: INK }}>{t('Member')}</b> — {t(ROLE_HELP.MEMBER)}</li>
+      {/* Design 143: what each role can do. Roles are fixed, so this reads; it has nothing to save. */}
+      <section className={`${card} px-4 py-4 flex flex-col gap-3`} aria-labelledby="role-abilities-title" data-testid="role-abilities">
+        <h2 id="role-abilities-title" className="text-[19px] font-semibold" style={{ color: INK }}>{t('What each role can do')}</h2>
+        <LdSegmented<CommunityRole>
+          label={t('What each role can do')}
+          options={ROLES_TO_READ.map((r) => ({ value: r, label: t(ROLE_LABEL[r]) }))}
+          value={roleView}
+          onChange={setRoleView}
+        />
+        <p className="text-[16px] leading-snug" style={{ color: INK_SOFT }}>{t(ROLE_HELP[roleView])}</p>
+        <ul className="divide-y divide-black/[0.06]">
+          {ROLE_ABILITIES.map((ab) => {
+            const yes = roleMay(ab, roleView, perms);
+            return (
+              <li key={ab.key} className="py-3 min-h-[48px] flex items-center gap-3" data-ability={ab.key} data-allowed={yes ? 'yes' : 'no'}>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-[17px] leading-snug" style={{ color: INK }}>{t(ab.label)}</span>
+                  {roleView === 'MEMBER' && ab.memberSetting && <span className="block text-[15px] leading-snug" style={{ color: INK_SOFT }}>{t('Set in Permissions')}</span>}
+                </span>
+                <span className="shrink-0 inline-flex items-center gap-1.5 text-[16px] font-semibold" style={{ color: yes ? INK : INK_SOFT }}>
+                  <LdIcon name={yes ? 'check' : 'x'} size={18} strokeWidth={2.2} />{yes ? t('Yes') : t('No')}
+                </span>
+              </li>
+            );
+          })}
         </ul>
-      </details>
+        <LdNote>{t('The owner can always do everything, including deleting the community. There is one owner.')}</LdNote>
+        <p className="text-[16px] leading-snug" style={{ color: INK_SOFT }}>{t('Roles are fixed: what each one can do cannot be changed.')}</p>
+      </section>
       {isAdmin && (
         <form className={`${card} px-4 py-4 flex flex-col gap-3`} onSubmit={(e) => { e.preventDefault(); if (validAdd) call('POST', { walletAddress: add.trim() }, 'add', 'The member was not added. Try again.', 'Added.').then(() => setAdd('')); }}>
           <label htmlFor="manage-add-member" className="text-[18px] font-semibold" style={{ color: INK }}>{t("Add a member by wallet address")}</label>
@@ -775,6 +945,21 @@ function Members({ base, f, headers, me, nameFor, rank, owner, mls, onChanged }:
         </form>
       )}
     </>
+  );
+}
+
+/** Design 122: under a request, verified or not (in words) and when they asked. */
+function RequestFacts({ address, at }: { address: string; at?: string | number }) {
+  const t = useT();
+  const { verified } = useVerifiedName(address);
+  const d = at ? new Date(at) : null;
+  const when = d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString([], { day: 'numeric', month: 'short' }) : '';
+  return (
+    <p className="text-[16px] leading-snug" style={{ color: INK_SOFT }}>
+      {verified ? t('Verified person') : t('Not verified')}
+      {when ? ` · ${t('asked on {date}', { date: when })}` : ''}
+      <span className="tabular-nums"> · {short(address)}</span>
+    </p>
   );
 }
 
@@ -1174,7 +1359,14 @@ function Channels({ channels, mls, community, xmtpClient, me, onOpen, onAdd, onD
           try { if (await onAdd(slug, setStep)) setN(''); } finally { setBusy(false); setStep(0); }
         }}
       >
-        <label htmlFor="manage-channel" className="text-[18px] font-semibold" style={{ color: INK }}>{t("Add a channel")}</label>
+        {/* Design 130 (16 Dec 2026): a new channel has a title, the community it goes into, and its name.
+            The board's "what it is for" and "who writes" are not here: no screen shows a channel's
+            description and channels have no posting permission of their own. */}
+        <div data-testid="new-channel">
+          <h2 className="ld-title">{t('New channel')}</h2>
+          {community?.name ? <p className="ld-small">{String(community.name)}</p> : null}
+        </div>
+        <label htmlFor="manage-channel" className="ld-meta font-semibold" style={{ color: INK }}>{t('Name')}</label>
         <input
           id="manage-channel"
           value={n}
@@ -1191,15 +1383,11 @@ function Channels({ channels, mls, community, xmtpClient, me, onOpen, onAdd, onD
           {problem ? t(problem) : slug ? t('Will appear as #{slug}', { slug }) : t('2 to 32 lowercase letters, digits or hyphens.')}
         </p>
         {busy && stepText && (
-          <div className="flex flex-col gap-2" role="status" aria-live="polite">
-            <p className="text-[16px]" style={{ color: INK }}>{stepText}</p>
-            <div className="h-1 w-full overflow-hidden rounded-full lg-recessed" aria-hidden="true">
-              <div className="h-full w-1/3 rounded-full bg-[#15171c] animate-[hl-indeterminate_1.2s_ease-in-out_infinite] motion-reduce:animate-none" />
-            </div>
-          </div>
+          // A still line with an icon, never a bar in a loop (NORMA §7).
+          <div role="status" aria-live="polite"><LdNote icon="clock">{stepText}</LdNote></div>
         )}
         <div className="flex justify-end">
-          <button type="submit" disabled={!slug || !!problem || busy} className={primary}>{busy ? t('Creating…') : t("Add")}</button>
+          <button type="submit" disabled={!slug || !!problem || busy} className={primary}>{busy ? t('Creating…') : t('Create the channel')}</button>
         </div>
       </form>
     </>

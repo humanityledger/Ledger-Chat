@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { X, Download, Share } from "lucide-react";
+import { X, Download, Share, Bell } from "lucide-react";
+import { Sheet, PrimaryButton } from "@/components/chat/ui/kit";
 import { useT } from '@/lib/i18n/client';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -14,6 +15,7 @@ export function PWAInstallBanner() {
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [show, setShow] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
+  const [steps, setSteps] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -82,95 +84,65 @@ export function PWAInstallBanner() {
     localStorage.setItem("hl_pwa_dismissed", Date.now().toString());
   };
 
+  // Design 293 (14 Dec 2026): a light card on the norm's tokens; on iPhone, "How" opens the three
+  // steps, because Safari has no install button a page can call.
   return (
-    <div
-      role="banner"
-      aria-label={t("Install Ledger Chat")}
-      style={{
-        position: "fixed",
-        bottom: "max(16px, env(safe-area-inset-bottom, 16px))",
-        left: "16px",
-        right: "16px",
-        maxWidth: "420px",
-        margin: "0 auto",
-        zIndex: 9999,
-        background: "rgba(17, 19, 24, 0.95)",
-        backdropFilter: "blur(16px)",
-        WebkitBackdropFilter: "blur(16px)",
-        borderRadius: "20px",
-        padding: "14px 16px",
-        boxShadow: "0 12px 36px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.1)",
-        color: "#ffffff",
-        display: "flex",
-        alignItems: "center",
-        gap: "12px",
-        fontFamily: "var(--font-inter, sans-serif)",
-      }}
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/apple-touch-icon.png"
-        alt={t("Ledger Chat")}
-        width={42}
-        height={42}
-        style={{ borderRadius: "10px", flexShrink: 0 }}
-      />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: "14px", fontWeight: 650, letterSpacing: "-0.01em" }}>
-          {t("Install Ledger Chat")}
-        </div>
-        <div style={{ fontSize: "12px", color: "rgba(255, 255, 255, 0.72)", marginTop: "2px" }}>
-          {isIOS ? (
-            <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
-              {t("Tap")}{" "}<Share size={12} strokeWidth={2.4} />{" "}{t("then \"Add to Home Screen\"")}
-            </span>
-          ) : (
-            t("Fast, private access right from your home screen.")
-          )}
-        </div>
-      </div>
-      {!isIOS && installPrompt && (
-        <button
-          type="button"
-          onClick={handleInstallClick}
-          style={{
-            background: "#5200ff",
-            color: "#ffffff",
-            border: "none",
-            borderRadius: "12px",
-            padding: "8px 14px",
-            fontSize: "12.5px",
-            fontWeight: 650,
-            cursor: "pointer",
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "5px",
-            flexShrink: 0,
-          }}
-        >
-          <Download size={13} strokeWidth={2.4} />
-          {t("Install")}
-        </button>
-      )}
-      <button
-        type="button"
-        onClick={handleDismiss}
-        aria-label={t("Dismiss")}
+    <>
+      <div
+        role="region"
+        aria-label={t("Install Ledger Chat")}
+        data-testid="pwa-install"
+        className="ld-card"
         style={{
-          background: "transparent",
-          border: "none",
-          color: "rgba(255, 255, 255, 0.6)",
-          padding: "6px",
-          cursor: "pointer",
-          borderRadius: "50%",
-          display: "grid",
-          placeItems: "center",
-          flexShrink: 0,
+          position: "fixed",
+          bottom: "max(16px, env(safe-area-inset-bottom, 16px))",
+          left: "16px",
+          right: "16px",
+          maxWidth: "420px",
+          margin: "0 auto",
+          zIndex: 9999,
+          padding: "12px 12px 12px 14px",
+          display: "flex",
+          alignItems: "center",
+          gap: "12px",
+          boxShadow: "0 12px 32px rgba(16, 24, 40, 0.16)",
         }}
       >
-        <X size={16} strokeWidth={2.2} />
-      </button>
-    </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/apple-touch-icon.png" alt="" width={40} height={40} style={{ borderRadius: "10px", flexShrink: 0 }} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <p className="ld-body" style={{ fontWeight: 600 }}>{t("Install Ledger Chat")}</p>
+          <p className="ld-small">{t("Open it from your home screen, like an app.")}</p>
+        </div>
+        {isIOS ? (
+          <button type="button" onClick={() => setSteps(true)} className="ld-btn ld-btn--secondary ld-btn--compact" style={{ width: "auto" }}>
+            {t("How")}
+          </button>
+        ) : installPrompt ? (
+          <button type="button" onClick={handleInstallClick} className="ld-btn ld-btn--primary" style={{ width: "auto", minHeight: 36, padding: "0 14px" }}>
+            <Download size={14} strokeWidth={2.2} aria-hidden="true" />{t("Install")}
+          </button>
+        ) : null}
+        <button type="button" onClick={handleDismiss} aria-label={t("Dismiss")} className="ld-icon-btn">
+          <X size={16} strokeWidth={2.2} />
+        </button>
+      </div>
+      <Sheet
+        open={steps}
+        onClose={() => setSteps(false)}
+        title={t("Install Ledger Chat")}
+        footer={<PrimaryButton className="w-full" onClick={() => { setSteps(false); handleDismiss(); }}>{t("Got it")}</PrimaryButton>}
+      >
+        <div className="px-5 pb-4 flex flex-col gap-3" data-testid="pwa-install-steps">
+          <ol className="ld-card ld-card--pad list-decimal pl-9 space-y-2 ld-body">
+            <li><span className="inline-flex items-center gap-1">{t("Tap Share in Safari's bar")} <Share size={14} strokeWidth={2.2} aria-hidden="true" /></span></li>
+            <li>{t("Choose \"Add to Home Screen\".")}</li>
+            <li>{t("Open Ledger Chat from the new icon.")}</li>
+          </ol>
+          <div className="ld-note"><span style={{ flex: "none", marginTop: 2 }}><Bell size={16} aria-hidden="true" /></span><span>{t("On iPhone, notifications only work when the app is added to the Home Screen.")}</span></div>
+        </div>
+      </Sheet>
+    </>
   );
 }
 

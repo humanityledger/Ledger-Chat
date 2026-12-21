@@ -156,7 +156,7 @@ export const postQuantum: DocPage = {
         "The observation of the connection depends on the reader's browser: one without ML-KEM support negotiates X25519 alone.",
         "For XMTP we rely on its published description of the guarantee and on the presence of X-Wing in the module we ship; we have not audited XMTP.",
         "XMTP does not document whether a Welcome sent to an installation of another app on an older version uses X-Wing, and we have not inspected individual Welcome messages on the network.",
-        "Our own ML-KEM-768 implementation agrees with OpenSSL on every vector tested. That shows functional correctness, not the absence of side channels, and it protects no data until an external review.",
+        "Our own ML-KEM-768 implementation agrees with OpenSSL on every vector tested, and the X-Wing built on it matches the three official IETF vectors. That shows functional correctness, not the absence of side channels, and there is no external audit. It protects messages only in private chats where both people turn on post-quantum encryption, an option that stays off until the operator enables it.",
         "The dates of phases 2 to 4 are those published by Aztec and the Ethereum Foundation, and they may move with them.",
       ],
     },

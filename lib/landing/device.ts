@@ -1,6 +1,8 @@
 /**
- * Which landing a request gets: the mobile tree (components/landing/mobile) for phones, the
- * immersive desktop tree for everything else, tablets and iPads included.
+ * Which shell a request for / gets. Every device gets the same page (app/page.tsx → SiteLanding);
+ * phones get it without the app's fixed layers and providers (app/layout.tsx, `mobileLanding`),
+ * everything else, tablets and iPads included, with them. The separate phone and immersive
+ * landing trees were deleted on 17 Dec 2026 (they were no longer rendered).
  *
  * A phone is a request whose user agent parses as a mobile device (userAgent() from next/server,
  * ua-parser), or that sends the client hint Sec-CH-UA-Mobile: ?1. iPadOS Safari reports a desktop

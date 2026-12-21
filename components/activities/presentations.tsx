@@ -135,7 +135,7 @@ function present(a: AnyActivity, c: PresentContext): Presentation {
         const len = endedAfter ? formatElapsed(endedAfter * 1000) : '';
         return {
           leading: <span className={`${s.dot} ${s.dotNeutral}`}><PhoneOff {...I} /></span>,
-          label: 'Call ended',
+          label: tr("Call ended"),
           trailing: <span className={s.trailing}>{len}</span>,
           minimal: <PhoneOff {...IL} />,
           spoken: `Call with ${peer} ended${endedAfter ? ` after ${spokenDuration(endedAfter * 1000)}` : ''}`,
@@ -145,22 +145,27 @@ function present(a: AnyActivity, c: PresentContext): Presentation {
         };
       }
       const warn = phase === 'reconnecting';
-      const status = phase === 'outgoing' ? 'Calling' : phase === 'connecting' ? 'Connecting' : warn ? 'Reconnecting' : timer ?? '';
+      // On screen, so in the reader's language; the spoken text below keeps its own English words.
+      const status = phase === 'outgoing' ? tr("Calling") : phase === 'connecting' ? tr("Connecting") : warn ? tr("Reconnecting") : timer ?? '';
+      const statusSpoken = phase === 'outgoing' ? 'calling' : phase === 'connecting' ? 'connecting' : '';
       const talking = phase === 'active' && !warn;
+      // Design 168 (wave 50): the minimised call says what it is in words, «Call with Sara · 32:10»,
+      // and the expanded island has «Back» with its icon to return to the full call. The capsule
+      // does not breathe (nothing loops: NORMA §6); the timer and the voice level already say it is live.
       return {
         tone: warn ? 'warn' : 'live',
-        live: talking,
+        live: false,
         leading: <span className={`${s.dot} ${warn ? s.dotWarn : s.dotLive}`}>{micMuted ? <MicOff {...I} /> : <Phone {...I} />}</span>,
-        label: peer,
+        label: tr("Call with {name}", { name: peer }),
         trailing: (
           <span className={s.trailGroup}>
-            <span className={`${s.trailing} ${timer && !warn ? s.trailingStrong : ''}`}>{status}</span>
+            <span className={`${s.trailing} ${timer && !warn ? s.trailingStrong : ''}`} translate="no">{status}</span>
             {talking && <Wave stream={c.remote ?? null} />}
           </span>
         ),
         minimal: <span className={`${s.dot} ${warn ? s.dotWarn : s.dotLive}`}><Phone {...I} /></span>,
-        spoken: `Call with ${peer}, ${warn ? 'reconnecting' : timer ? `${spokenDuration(c.now - (connectedAt ?? c.now))}` : status.toLowerCase()}${micMuted ? ', muted' : ''}. Open call controls`,
-        announce: warn ? `Reconnecting the call with ${peer}` : phase === 'active' ? `Connected with ${peer}` : `${status} ${peer}`,
+        spoken: `Call with ${peer}, ${warn ? 'reconnecting' : timer ? `${spokenDuration(c.now - (connectedAt ?? c.now))}` : statusSpoken}${micMuted ? ', muted' : ''}. Open call controls`,
+        announce: warn ? `Reconnecting the call with ${peer}` : phase === 'active' ? `Connected with ${peer}` : `${phase === 'outgoing' ? 'Calling' : 'Connecting'} ${peer}`,
         expanded: (
           <>
             <div className={s.head}>
@@ -178,8 +183,8 @@ function present(a: AnyActivity, c: PresentContext): Presentation {
               <button type="button" className={`${s.btn} ${s.btnIcon}`} onClick={c.toWindow} aria-label={tr("Show in a floating window")}>
                 <PictureInPicture2 {...I} />
               </button>
-              <button type="button" className={`${s.btn} ${s.btnIcon}`} onClick={() => c.controls?.openStage()} aria-label={tr("Open the full call")}>
-                <Maximize2 {...I} />
+              <button type="button" className={s.btn} onClick={() => c.controls?.openStage()} title={tr("Open the full call")} data-testid="island-call-back">
+                <Maximize2 {...I} />{" "}{tr("Back to the call")}
               </button>
               <button type="button" className={`${s.btn} ${s.btnDanger}`} onClick={() => c.controls?.end()} aria-label={tr("End call")}>
                 <PhoneOff {...I} />{" "}{tr("End")}

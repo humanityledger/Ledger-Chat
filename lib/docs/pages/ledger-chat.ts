@@ -1,4 +1,8 @@
 import type { DocPage } from "../types";
+import { chatWithoutDocument } from "../../access/chat-without-document";
+
+/** Chat first, document later (docs/design/CHAT_WITHOUT_DOCUMENT.md): the texts follow the build switch. */
+const OPEN = chatWithoutDocument();
 
 export const messaging: DocPage = {
   slug: "ledger-chat",
@@ -104,7 +108,7 @@ export const messaging: DocPage = {
     { t: "h2", text: "Message requests" },
     {
       t: "p",
-      text: "Every account belongs to one verified person. If you also want strangers kept at a distance, turn on **Privacy shield** in **Settings**, then **Privacy and security**. A first message or call from someone you have never talked to, never accepted and who did not use one of your invite links then waits in **Requests**: it is kept, but it does not ring and does not notify you until you accept it. Your existing contacts are never affected. The shield is off by default.",
+      text: (OPEN ? "Accounts that are not verified carry no gold tick, so you can always tell who has proved with ZKPassport that they are one real person." : "Every account belongs to one verified person.") + " If you also want strangers kept at a distance, turn on **Privacy shield** in **Settings**, then **Privacy and security**. A first message or call from someone you have never talked to, never accepted and who did not use one of your invite links then waits in **Requests**: it is kept, but it does not ring and does not notify you until you accept it. Your existing contacts are never affected. The shield is off by default.",
     },
     {
       t: "p",

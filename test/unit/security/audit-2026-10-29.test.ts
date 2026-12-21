@@ -167,26 +167,6 @@ describe('/api/variables IDOR fix (A-026)', () => {
   });
 });
 
-// --- /api/user/search auth required (A-027) ---
-describe('/api/user/search auth required (A-027)', () => {
-  it('returns 401 when no session header is present', async () => {
-    const { GET } = await import('@/app/api/user/search/route');
-    const req = new NextRequest('http://localhost/api/user/search?q=alice');
-    const res = await GET(req);
-    expect(res.status).toBe(401);
-  });
-
-  it('returns results when session header is present (mocked)', async () => {
-    // db.user is not mocked, but the call is wrapped in try/catch and returns []
-    const { GET } = await import('@/app/api/user/search/route');
-    const req = new NextRequest('http://localhost/api/user/search?q=alice', {
-      headers: { 'x-verified-session-address': '0xcaller' },
-    });
-    const res = await GET(req);
-    // Either 200 (empty list from mocked prisma) or non-401
-    expect(res.status).not.toBe(401);
-  });
-});
 
 // --- qr-sync-seed ownership enforcement (A-024) ---
 describe('qr-sync-seed ownership enforcement (A-024)', () => {
@@ -251,16 +231,3 @@ describe('/api/internal/audit timingSafeEqual', () => {
   });
 });
 
-// --- /api/bots/command ENS validation ---
-describe('/api/bots/command ENS validation', () => {
-  it('rejects path traversal attempts in ENS name', async () => {
-    const { POST } = await import('@/app/api/bots/command/route');
-    const req = new NextRequest('http://localhost/api/bots/command', {
-      method: 'POST',
-      body: JSON.stringify({ command: '/ens', args: '../../admin.eth' }),
-    });
-    const res = await POST(req);
-    const data = await res.json();
-    expect(data.response).toContain('Please provide a valid .eth name');
-  });
-});

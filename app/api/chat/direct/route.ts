@@ -41,7 +41,10 @@ export async function GET(req: NextRequest) {
             { sender: address, createdAt: { gte: since } },
           ],
         },
-        orderBy: { createdAt: 'asc' },
+        // D35 (18 Dec 2026): the newest 100, not the oldest. With more than 100 in the window, the
+        // ascending order returned the same oldest 100 on every reconnect. The merged list is
+        // sorted ascending below.
+        orderBy: { createdAt: 'desc' },
         take: 100,
       });
     } catch (dbError: any) {

@@ -9,16 +9,22 @@
  * Opened from Settings → Chat appearance (all chats) and from a conversation (where the wallpaper
  * can be set for that chat only). A centred dialog on desktop, a bottom sheet on phones. Every
  * choice applies at once.
+ *
+ * Designs 225 (theme) and 231 (dark theme on desktop), 14 Dec 2026: ld title, meta and close
+ * button, an ink ring and a 24 px check on the chosen tile, a line that says what the chosen theme
+ * is, and a note under the dark themes. Nothing moves on hover.
  */
 
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
-import { Check, CheckCheck, X } from "lucide-react";
-import { CHAT_THEMES, CHAT_THEME_GROUPS, chatThemeVars, findChatTheme, type ChatTheme } from "@/lib/chat/themes";
+import { Check, CheckCheck, Moon, X } from "lucide-react";
+import { CHAT_THEMES, CHAT_THEME_GROUPS, DARK_THEMES_NOTE, chatThemeHint, chatThemeVars, findChatTheme, type ChatTheme } from "@/lib/chat/themes";
 import { BUBBLE_STYLES, bubbleClasses } from "@/lib/chat/bubbleStyles";
 import { WALLPAPERS, WALLPAPER_GROUPS, canvasCss, resolveWallpaper, type Wallpaper } from "@/lib/chat/wallpapers";
 import { useT } from '@/lib/i18n/client';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';
+import { LdRadioGroup } from '@/components/ledger-ds';
+import { CHAT_DENSITIES, chatDensityOf, uiDensityFor, type UiDensity } from '@/lib/chat/density';
 
 export type AppearanceTab = "theme" | "wallpaper" | "bubbles";
 
@@ -34,6 +40,9 @@ export interface ThemePickerSheetProps {
   onSelectWallpaper?: (wallpaper: Wallpaper) => void;
   /** Says where a wallpaper applies, e.g. "All chats" or "Chat with Ana". */
   wallpaperScope?: string;
+  /** Design 228: the stored `ui_density`. With onSelectDensity, the Bubbles tab starts with Density. */
+  currentDensity?: string;
+  onSelectDensity?: (uiDensity: UiDensity) => void;
   onClose: () => void;
 }
 
@@ -90,27 +99,17 @@ function Preview({ theme, bubbleStyle, wallpaper }: { theme: ChatTheme; bubbleSt
       </div>
       <div className="flex flex-col items-start max-w-[78%]">
         <div className={`${recv} ${pad}`}>
-          <p className="text-[14.5px] leading-[1.45]">{tr("Did the transfer land?")}</p>
-        </div>
-        <div className="msg-meta flex items-center gap-1.5 mt-1 px-1">
-          <span className="msg-time text-[12px] tabular-nums text-[#a3a9b4]">09:41</span>
+          <p className="text-[14.5px] leading-[1.45] flow-root">{tr("Did the transfer land?")}<span className="msg-inmeta float-right inline-flex items-center gap-1 ml-3 mt-1.5 -mb-0.5 translate-y-[3px] text-[12px] leading-none tabular-nums opacity-[0.72]">09:41</span></p>
         </div>
       </div>
       <div className="flex flex-col items-end self-end max-w-[78%] mt-1">
         <div className={`${sent} ${pad}`}>
-          <p className="text-[14.5px] leading-[1.45]">{tr("Yes, a minute ago. Thank you!")}</p>
-        </div>
-        <div className="msg-meta flex items-center gap-1.5 mt-1 px-1">
-          <span className="msg-time text-[12px] tabular-nums text-[#a3a9b4]">09:42</span>
-          <span className="msg-read text-[#15171c]"><CheckCheck size={14} strokeWidth={2} /></span>
+          <p className="text-[14.5px] leading-[1.45] flow-root">{tr("Yes, a minute ago. Thank you!")}<span className="msg-inmeta float-right inline-flex items-center gap-1 ml-3 mt-1.5 -mb-0.5 translate-y-[3px] text-[12px] leading-none tabular-nums opacity-[0.72]">09:42<span className="msg-tick msg-read inline-flex text-[#5ee0b0]"><CheckCheck size={14} strokeWidth={2} /></span></span></p>
         </div>
       </div>
       <div className="hidden md:flex flex-col items-start max-w-[78%] mt-1">
         <div className={`${recv} ${pad}`}>
-          <p className="text-[14.5px] leading-[1.45]">{tr("Perfect, see you tonight")}</p>
-        </div>
-        <div className="msg-meta flex items-center gap-1.5 mt-1 px-1">
-          <span className="msg-time text-[12px] tabular-nums text-[#a3a9b4]">09:43</span>
+          <p className="text-[14.5px] leading-[1.45] flow-root">{tr("Perfect, see you tonight")}<span className="msg-inmeta float-right inline-flex items-center gap-1 ml-3 mt-1.5 -mb-0.5 translate-y-[3px] text-[12px] leading-none tabular-nums opacity-[0.72]">09:43</span></p>
         </div>
       </div>
     </div>
@@ -119,14 +118,15 @@ function Preview({ theme, bubbleStyle, wallpaper }: { theme: ChatTheme; bubbleSt
 
 /* ── Tiles ──────────────────────────────────────────────────────────────── */
 
-const RING_ON = "shadow-[0_0_0_2px_#15171c]";
-const RING_OFF = "shadow-[0_0_0_1px_#e4e7ec] hover:shadow-[0_0_0_1px_#c2c7d0]";
+// The chosen tile: an ink ring (design 225). The others: a hairline, the same on hover.
+const RING_ON = "shadow-[0_0_0_2px_var(--ld-ink)]";
+const RING_OFF = "shadow-[0_0_0_1px_var(--ld-line)]";
 const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15171c]";
 
 function SelectedDot() {
   return (
-    <span className="icon-btn absolute top-1.5 right-1.5 w-[18px] h-[18px] rounded-full bg-[#15171c] ring-2 ring-white flex items-center justify-center" aria-hidden="true">
-      <Check size={10} strokeWidth={3.2} className="text-white" />
+    <span className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full ring-2 ring-white flex items-center justify-center" style={{ background: 'var(--ld-ink)' }} aria-hidden="true" data-testid="appearance-chosen">
+      <Check size={14} strokeWidth={3} className="text-white" />
     </span>
   );
 }
@@ -150,10 +150,10 @@ function ThemeTile({ theme, selected, onSelect }: { theme: ChatTheme; selected: 
       >
         <span className="absolute left-[9%] top-[16%] h-[18%] w-[52%] rounded-full" style={{ backgroundColor: theme.received, boxShadow: `inset 0 0 0 1px ${theme.border}` }} />
         <span className="absolute left-[9%] top-[40%] h-[18%] w-[34%] rounded-full" style={{ backgroundColor: theme.received, boxShadow: `inset 0 0 0 1px ${theme.border}` }} />
-        <span className="absolute right-[9%] bottom-[14%] h-[20%] w-[48%] rounded-full transition-transform duration-200 group-hover:-translate-y-0.5" style={{ backgroundColor: theme.accent }} />
+        <span className="absolute right-[9%] bottom-[14%] h-[20%] w-[48%] rounded-full" style={{ backgroundColor: theme.accent }} />
         {selected && <SelectedDot />}
       </span>
-      <span className="block mt-1.5 px-0.5 text-[12.5px] font-medium text-[#15171c] truncate">{tr(theme.label)}</span>
+      <span className="ld-small block mt-1.5 px-0.5 truncate" style={{ color: 'var(--ld-ink)', fontWeight: selected ? 600 : 500 }}>{tr(theme.label)}</span>
     </button>
   );
 }
@@ -202,21 +202,21 @@ function BubbleTile({ id, label, description, theme, wallpaper, selected, onSele
         style={{ ...chatThemeStyle(theme), ...canvasStyle(theme, wallpaper) }}
         aria-hidden="true"
       >
-        <span className={`${bubbleClasses(id, false)} self-start px-2.5 py-1 text-[11.5px] leading-tight`}>{tr("Hey there")}</span>
-        <span className={`${bubbleClasses(id, true)} self-end px-2.5 py-1 text-[11.5px] leading-tight`}>{tr("Hi!")}</span>
+        <span className={`${bubbleClasses(id, false)} self-start px-2.5 py-1 text-[12px] leading-tight`}>{tr("Hey there")}</span>
+        <span className={`${bubbleClasses(id, true)} self-end px-2.5 py-1 text-[12px] leading-tight`}>{tr("Hi!")}</span>
         {selected && <SelectedDot />}
       </span>
       <span className="block mt-1.5 px-0.5 text-[12.5px] font-semibold text-[#15171c] truncate">{label}</span>
-      <span className="block px-0.5 text-[11.5px] text-[#5d6574] leading-snug line-clamp-2">{description}</span>
+      <span className="block px-0.5 text-[12px] text-[#5b606b] leading-snug line-clamp-2">{description}</span>
     </button>
   );
 }
 
 function SectionTitle({ id, children, count }: { id: string; children: React.ReactNode; count?: number }) {
   return (
-    <h3 id={id} className="flex items-baseline gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#5d6574] mb-2.5">
+    <h3 id={id} className="ld-label flex items-baseline gap-2 mb-2.5">
       {children}
-      {typeof count === "number" && <span className="font-medium normal-case tracking-normal text-[#a3a9b4]">{count}</span>}
+      {typeof count === "number" && <span className="font-medium normal-case tracking-normal">{count}</span>}
     </h3>
   );
 }
@@ -233,6 +233,8 @@ export function ThemePickerSheet({
   onSelectBubbleStyle,
   onSelectWallpaper,
   wallpaperScope,
+  currentDensity,
+  onSelectDensity,
   onClose,
 }: ThemePickerSheetProps) {
   const tr = useT();
@@ -321,15 +323,15 @@ export function ThemePickerSheet({
               <div className="flex-1 min-h-0 flex flex-col">
                 <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
                   <div className="min-w-0">
-                    <h2 id={titleId} className="text-[18px] font-semibold text-[#15171c] leading-tight">{tr("Appearance")}</h2>
-                    <p className="text-[12.5px] text-[#5d6574] mt-0.5 truncate">
+                    <h2 id={titleId} className="ld-title">{tr("Appearance")}</h2>
+                    <p className="ld-meta truncate" style={{ marginTop: 2 }}>
                       {tab === "wallpaper" && wallpaperScope ? tr("Wallpaper for: {wallpaperScope}", { wallpaperScope }) : tr("Changes apply right away.")}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={onClose}
-                    className={`icon-btn w-9 h-9 rounded-full lg-orb flex items-center justify-center text-[#475061] transition ${FOCUS}`}
+                    className={`ld-icon-btn ${FOCUS}`}
                     aria-label={tr("Close")}
                   >
                     <X size={17} strokeWidth={2} />
@@ -353,7 +355,7 @@ export function ThemePickerSheet({
                         {tab === t.id && <motion.span layoutId="appearance-tab" className="lg-dock-capsule absolute inset-0 rounded-full" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
                         <span className="relative" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
                           <span>{tr(t.label)}</span>
-                          <span aria-label={tr("{count} options", { count: t.count })} style={{ fontSize: 11.5, fontWeight: 600, lineHeight: '18px', minWidth: 22, padding: '0 6px', borderRadius: 999, background: tab === t.id ? '#eef0f3' : 'rgba(255,255,255,0.7)', color: '#5d6574', fontVariantNumeric: 'tabular-nums', textAlign: 'center' }}>{t.count}</span>
+                          <span aria-label={tr("{count} options", { count: t.count })} style={{ fontSize: 12, fontWeight: 600, lineHeight: '18px', minWidth: 22, padding: '0 6px', borderRadius: 999, background: tab === t.id ? '#eef0f3' : 'rgba(255,255,255,0.7)', color: 'var(--ld-text-3)', fontVariantNumeric: 'tabular-nums', textAlign: 'center' }}>{t.count}</span>
                         </span>
                       </button>
                     ))}
@@ -362,39 +364,70 @@ export function ThemePickerSheet({
 
                 <div className="flex-1 min-h-0 overflow-y-auto px-5 pt-1 pb-6 overscroll-contain">
                   {tab === "theme" && (
-                    <div role="radiogroup" aria-label={tr("Colour theme")} onKeyDown={onThemeKeys} className="flex flex-col gap-6">
-                      {themesByGroup.map(([group, items]) => (
-                        <section key={group} aria-labelledby={`${titleId}-t-${group}`}>
-                          <SectionTitle id={`${titleId}-t-${group}`} count={items.length}>{group}</SectionTitle>
-                          <div className="grid grid-cols-3 gap-2.5">
-                            {items.map(t => <ThemeTile key={t.id} theme={t} selected={t.id === theme.id} onSelect={() => onSelectTheme(t)} />)}
-                          </div>
-                        </section>
-                      ))}
-                    </div>
+                    <>
+                      {/* Design 225: what the chosen theme is, in words. */}
+                      <p className="ld-meta mb-4" role="status" data-testid="theme-hint">
+                        <span style={{ color: 'var(--ld-ink)', fontWeight: 600 }}>{tr(theme.label)}</span>
+                        {" · "}{tr(chatThemeHint(theme))}
+                      </p>
+                      <div role="radiogroup" aria-label={tr("Colour theme")} onKeyDown={onThemeKeys} className="flex flex-col gap-6">
+                        {themesByGroup.map(([group, items]) => (
+                          <section key={group} aria-labelledby={`${titleId}-t-${group}`}>
+                            <SectionTitle id={`${titleId}-t-${group}`} count={items.length}>{tr(group)}</SectionTitle>
+                            <div className="grid grid-cols-3 gap-2.5">
+                              {items.map(t => <ThemeTile key={t.id} theme={t} selected={t.id === theme.id} onSelect={() => onSelectTheme(t)} />)}
+                            </div>
+                            {/* Design 231: the dark themes are optional and keep the same contrast floor. */}
+                            {group === "Dark" && (
+                              <div className="ld-note mt-3" data-testid="dark-themes-note">
+                                <span style={{ flex: 'none', marginTop: 2 }}><Moon size={16} aria-hidden="true" /></span>
+                                <span>{tr(DARK_THEMES_NOTE)}</span>
+                              </div>
+                            )}
+                          </section>
+                        ))}
+                      </div>
+                    </>
                   )}
 
                   {tab === "wallpaper" && showWallpaper && (
                     <div role="radiogroup" aria-label={tr("Wallpaper")} onKeyDown={onWallKeys} className="flex flex-col gap-6">
                       {wallsByGroup.map(([group, items]) => (
                         <section key={group} aria-labelledby={`${titleId}-w-${group}`}>
-                          <SectionTitle id={`${titleId}-w-${group}`} count={items.length}>{group}</SectionTitle>
+                          <SectionTitle id={`${titleId}-w-${group}`} count={items.length}>{tr(group)}</SectionTitle>
                           <div className="grid grid-cols-3 gap-2.5">
                             {items.map(w => <WallpaperTile key={w.id} wallpaper={w} theme={theme} selected={w.id === wallpaper.id} onSelect={() => onSelectWallpaper?.(w)} />)}
                           </div>
                         </section>
                       ))}
-                      <p className="text-[12px] text-[#5d6574] leading-relaxed">
+                      <p className="text-[12px] text-[#5b606b] leading-relaxed">
                         {tr("Drawn on your device; nothing is downloaded. On dark wallpapers the time under each message turns light so it stays readable.")}
                       </p>
                     </div>
                   )}
 
                   {tab === "bubbles" && (
-                    <div role="radiogroup" aria-label={tr("Bubble style")} onKeyDown={onStyleKeys} className="grid grid-cols-2 gap-2.5">
-                      {BUBBLE_STYLES.map(b => (
-                        <BubbleTile key={b.id} id={b.id} label={tr(b.label)} description={tr(b.description)} theme={theme} wallpaper={wallpaper} selected={b.id === style} onSelect={() => onSelectBubbleStyle(b.id)} />
-                      ))}
+                    <div className="flex flex-col gap-6">
+                      {/* Design 228: how much room each message takes (lib/chat/density.ts). */}
+                      {onSelectDensity && (
+                        <section aria-labelledby={`${titleId}-density`} data-testid="density-picker">
+                          <SectionTitle id={`${titleId}-density`}>{tr("Density")}</SectionTitle>
+                          <LdRadioGroup
+                            label={tr("Density")}
+                            value={chatDensityOf(currentDensity)}
+                            onChange={(d) => onSelectDensity(uiDensityFor(d))}
+                            options={CHAT_DENSITIES.map((d) => ({ value: d.value, label: tr(d.label), hint: tr(d.hint) }))}
+                          />
+                        </section>
+                      )}
+                      <section aria-labelledby={onSelectDensity ? `${titleId}-bubble-style` : undefined}>
+                        {onSelectDensity && <SectionTitle id={`${titleId}-bubble-style`} count={BUBBLE_STYLES.length}>{tr("Bubble style")}</SectionTitle>}
+                        <div role="radiogroup" aria-label={tr("Bubble style")} onKeyDown={onStyleKeys} className="grid grid-cols-2 gap-2.5">
+                          {BUBBLE_STYLES.map(b => (
+                            <BubbleTile key={b.id} id={b.id} label={tr(b.label)} description={tr(b.description)} theme={theme} wallpaper={wallpaper} selected={b.id === style} onSelect={() => onSelectBubbleStyle(b.id)} />
+                          ))}
+                        </div>
+                      </section>
                     </div>
                   )}
                 </div>

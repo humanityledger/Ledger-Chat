@@ -135,10 +135,12 @@ describe('pendingOutcome: a transaction left waiting is settled from the node', 
 describe('the wallet uses both on every balance read', () => {
   const client = fs.readFileSync('lib/aztec/wallet/client.ts', 'utf8');
   it('refresh() reconciles waiting transactions, then records receipts, before publishing the activity', () => {
-    const refresh = client.slice(client.indexOf('async refresh()'), client.indexOf('private recordNoteReceipts'));
+    // refresh() shares one read (18 Dec 2026, C14); the read itself is refreshOnce().
+    const refresh = client.slice(client.indexOf('private async refreshOnce()'), client.indexOf('private recordNoteReceipts'));
+    expect(client.indexOf('private async refreshOnce()')).toBeGreaterThan(-1);
     expect(refresh.indexOf('this.reconcilePending()')).toBeGreaterThan(-1);
-    expect(refresh.indexOf('this.reconcilePending()')).toBeLessThan(refresh.indexOf('this.recordNoteReceipts(balances)'));
-    expect(refresh.indexOf('this.recordNoteReceipts(balances)')).toBeLessThan(refresh.indexOf('activity: await this.loadActivity()'));
+    expect(refresh.indexOf('this.reconcilePending()')).toBeLessThan(refresh.indexOf('this.recordNoteReceipts('));
+    expect(refresh.indexOf('this.recordNoteReceipts(')).toBeLessThan(refresh.indexOf('activity: await this.loadActivity()'));
   });
   it('reconciliation never runs while this tab is sending', () => {
     expect(client).toMatch(/if \(!TxHash \|\| !this\.node \|\| this\.inflight > 0\) return;/);
@@ -193,7 +195,9 @@ describe('E-401: the payer named in a payment message becomes a known sender', (
     const at = card.indexOf('getPrivateWallet().ensureSender(msg.sender)');
     expect(at).toBeGreaterThan(-1);
     expect(at).toBeLessThan(card.indexOf('if (!msg) return null;'));
-    expect(card).toMatch(/if \(!msg\?\.sender \|\| isMe \|\| !walletOpen\) return;/);
+    // W09 (18 Dec 2026): also needs the wallet's address, and admitSender's limits.
+    expect(card).toMatch(/if \(!msg\?\.sender \|\| isMe \|\| !walletOpen \|\| !walletAddress\) return;/);
+    expect(card).toMatch(/if \(!admitSender\(kv, walletAddress, senderInboxId, msg\.sender\)\) return;/);
   });
   it('ensureSender validates the address, skips itself and known senders, and coalesces the refresh', () => {
     const fn = client.slice(client.indexOf('async ensureSender('), client.indexOf('private queueRefresh('));

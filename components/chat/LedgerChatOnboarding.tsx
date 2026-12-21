@@ -2,12 +2,14 @@
 
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Camera, ChevronRight, Check, MapPin, AtSign, User, Shield, Bell, Lock, Fingerprint, Sparkles, Globe, Key } from 'lucide-react';
+import { AlertCircle, Camera, ChevronRight, Check, MapPin, AtSign, User, Shield, Bell, Lock, Globe, Key } from 'lucide-react';
 import { useLedgerSettings } from '@/lib/hooks/useLedgerSettings';
 import { pinLockEnabled } from '@/lib/auth/pin-lock';
 import { useT } from '@/lib/i18n/client';
 import { AVATAR_RADIUS } from '@/components/chat/UserAvatar';
 import { downscaleAvatar } from '@/lib/chat/profileSync';
+import { LanguagePicker } from '@/components/i18n/LanguagePicker';
+import { shownOnboardingStep } from '@/lib/onboarding/steps';
 
 interface OnboardingProps {
   address: string;
@@ -153,37 +155,46 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
   };
 
   const totalSteps = pinLockEnabled() ? 5 : 4;
+  // Step 4 (the PIN) is skipped when there is no PIN lock: the last step is then "4 of 4", not "5 of 4".
+  const shownStep = shownOnboardingStep(step, totalSteps);
 
   const fadeVariants: any = {
     // Opacity and position only (11 Dec 2026): an animated blur repainted the whole step on every frame.
-    initial: { opacity: 0, y: 16 },
-    animate: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] } },
-    exit: { opacity: 0, y: -12, transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] } }
+    // 160 ms in, 120 ms out (NORMA §7), in answer to the person tapping Continue.
+    initial: { opacity: 0, y: 10 },
+    animate: { opacity: 1, y: 0, transition: { duration: 0.16, ease: [0.16, 1, 0.3, 1] } },
+    exit: { opacity: 0, y: -8, transition: { duration: 0.12, ease: [0.7, 0, 0.84, 0] } }
   };
 
   return (
     <div className="fixed inset-0 z-[999999] lg-canvas text-[#15171c] overflow-y-auto font-sans flex flex-col selection:bg-[#eff1f4]">
       <div className="flex-1 w-full max-w-2xl mx-auto flex flex-col relative px-6 py-12 md:px-12 md:py-20 justify-center">
         
-        {/* Progress Bar */}
-        <div className="absolute top-8 left-6 right-6 md:left-12 md:right-12 flex items-center justify-between gap-3">
-          {Array.from({ length: totalSteps }).map((_, i) => (
-            <div key={i} className="flex-1 h-1 bg-black/5 rounded-full overflow-hidden">
-              <motion.div
-                initial={false}
-                animate={{ scaleX: i + 1 <= step ? 1 : 0 }}
-                transition={{ duration: 0.4, ease: "easeInOut" }}
-                style={{ transformOrigin: '0 50%' }}
-                className={`h-full w-full ${i + 1 === step ? 'bg-[#15171c]' : 'bg-black/80'}`}
-              />
-            </div>
-          ))}
+        {/* Progress (design 001): the product, "Step n of N" in words, and one ink bar per step. */}
+        <div className="absolute top-6 left-6 right-6 md:left-12 md:right-12 flex flex-col gap-2" data-testid="onboarding-progress">
+          <div className="flex items-center justify-between gap-3">
+            <span className="ld-meta" style={{ color: 'var(--ld-ink)', fontWeight: 600 }}>Ledger Chat</span>
+            <span className="ld-meta" data-testid="onboarding-step">{t("Step {n} of {total}", { n: shownStep, total: totalSteps })}</span>
+          </div>
+          <div className="flex items-center gap-1" aria-hidden="true">
+            {Array.from({ length: totalSteps }).map((_, i) => (
+              <div key={i} className="flex-1 h-1 rounded-full overflow-hidden" style={{ background: 'var(--ld-line)' }}>
+                <motion.div
+                  initial={false}
+                  animate={{ scaleX: i + 1 <= step ? 1 : 0 }}
+                  transition={{ duration: 0.2, ease: "easeOut" }}
+                  style={{ transformOrigin: '0 50%', background: 'var(--ld-ink)' }}
+                  className="h-full w-full"
+                />
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="relative w-full h-full flex items-center justify-center min-h-[500px]">
           <AnimatePresence mode="wait">
             
-            {/* STEP 1 — Welcome */}
+            {/* STEP 1 — Welcome (design 001): three things worth knowing, the language (022), one action. */}
             {step === 1 && (
               <motion.div
                 key="step1"
@@ -191,30 +202,48 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                 initial="initial"
                 animate="animate"
                 exit="exit"
-                className="w-full flex flex-col items-center text-center"
+                className="w-full max-w-md mx-auto flex flex-col gap-6 text-left"
+                data-testid="onboarding-welcome"
               >
-                <motion.div 
-                  initial={{ scale: 0.8, rotate: -10 }} 
-                  animate={{ scale: 1, rotate: 0 }} 
-                  transition={{ type: 'spring', damping: 28, stiffness: 260 }}
-                  className="w-24 h-24 bg-gradient-to-tr from-black to-gray-800 rounded-3xl flex items-center justify-center mb-8 shadow-2xl shadow-black/10"
-                >
-                  <Shield size={40} className="text-[#15171c]" />
-                </motion.div>
-                
-                <h1 className="text-4xl md:text-5xl font-semibold mb-4 tracking-tighter bg-clip-text text-transparent bg-gradient-to-br from-black to-gray-600">
-                  {t("Welcome to Ledger Chat")}
-                </h1>
-                <p className="text-[16px] text-black/60 font-medium leading-relaxed mb-12 max-w-md mx-auto">
-                  {t("Your wallet is your account. Direct messages are end-to-end encrypted with MLS over XMTP.")}
-                </p>
-                
+                <div>
+                  <h1 className="ld-display">{t("Private messages and payments in one app")}</h1>
+                  <p className="ld-body" style={{ color: 'var(--ld-text-2)', marginTop: 8 }}>{t("Three things worth knowing before you start.")}</p>
+                </div>
+
+                <div className="ld-card">
+                  <div className="ld-row" style={{ alignItems: 'flex-start' }}>
+                    <span className="ld-row__icon" aria-hidden="true"><Lock size={20} strokeWidth={1.9} /></span>
+                    <span className="ld-row__text">
+                      <span className="ld-body" style={{ display: 'block', fontWeight: 600 }}>{t("Only the people in the chat read it")}</span>
+                      {/* lib/privacy/defaults.ts: previews are off by default; when on, their text passes through /api/push/send. */}
+                      <span className="ld-small" style={{ display: 'block', color: 'var(--ld-text-2)' }}>{t("Messages are encrypted on your device and we cannot read them. If you turn on notification previews, their text passes through our server.")}</span>
+                    </span>
+                  </div>
+                  <div className="ld-row" style={{ alignItems: 'flex-start' }}>
+                    <span className="ld-row__icon" aria-hidden="true"><Shield size={20} strokeWidth={1.9} /></span>
+                    <span className="ld-row__text">
+                      <span className="ld-body" style={{ display: 'block', fontWeight: 600 }}>{t("Your account lives on your devices")}</span>
+                      <span className="ld-small" style={{ display: 'block', color: 'var(--ld-text-2)' }}>{t("There is no password we could reset. You can add a backup passkey or another device in Settings → Linked devices.")}</span>
+                    </span>
+                  </div>
+                  <div className="ld-row" style={{ alignItems: 'flex-start' }}>
+                    <span className="ld-row__icon" aria-hidden="true"><AlertCircle size={20} strokeWidth={1.9} /></span>
+                    <span className="ld-row__text">
+                      <span className="ld-body" style={{ display: 'block', fontWeight: 600 }}>{t("It is a beta")}</span>
+                      <span className="ld-small" style={{ display: 'block', color: 'var(--ld-text-2)' }}>{t("Payments have limits during the beta, and the Aztec network is in its alpha.")}</span>
+                    </span>
+                  </div>
+                </div>
+
+                <LanguagePicker variant="start" account={address} />
+
                 <button
+                  type="button"
                   onClick={handleNext}
-                  className="w-full max-w-sm py-4 bg-black hover:bg-black/90 active:scale-95 rounded-2xl text-white font-semibold text-[16px] flex items-center justify-center gap-2 transition-all shadow-xl shadow-black/10 group"
+                  className="ld-btn ld-btn--primary"
                 >
-                  {t("Begin Setup")} 
-                  <ChevronRight size={20} className="group-hover:translate-x-1 transition-transform" />
+                  {t("Begin Setup")}
+                  <ChevronRight size={20} aria-hidden="true" />
                 </button>
               </motion.div>
             )}
@@ -234,7 +263,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                     <User size={24} />
                   </div>
                   <h2 className="text-3xl font-semibold tracking-tight mb-2">{t("Your Identity")}</h2>
-                  <p className="text-[15px] text-black/50 font-medium">{t("How should the network recognize you?")}</p>
+                  <p className="text-[15px] text-[#5b606b] font-medium">{t("How should the network recognize you?")}</p>
                 </div>
 
                 <div className="flex flex-col items-center mb-8">
@@ -247,8 +276,8 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                       <img src={avatar} alt={t("Avatar")} className="block w-full h-full object-cover object-center" />
                     ) : (
                       <>
-                        <Camera size={28} className="text-black/30 group-hover:text-[#15171c] transition-colors mb-1" />
-                        <span className="text-[12.5px] font-semibold text-black/40 group-hover:text-[#15171c]">{t("Upload")}</span>
+                        <Camera size={28} className="text-[#5b606b] group-hover:text-[#15171c] transition-colors mb-1" />
+                        <span className="text-[12.5px] font-semibold text-[#5b606b] group-hover:text-[#15171c]">{t("Upload")}</span>
                       </>
                     )}
                     <input type="file" ref={fileRef} accept="image/*" className="hidden" onChange={handleFileChange} />
@@ -257,25 +286,25 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
 
                 <div className="space-y-4 mb-8">
                   <div>
-                    <label className="block text-[12px] font-semibold text-black/40 mb-1.5 pl-1">{t("Display Name")}</label>
+                    <label className="block text-[12px] font-semibold text-[#5b606b] mb-1.5 pl-1">{t("Display Name")}</label>
                     <input
                       type="text"
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
                       placeholder={t("Satoshi Nakamoto")}
-                      className="w-full bg-white border border-black/10 focus:border-[#15171c] focus:ring-4 focus:ring-[#15171c]/15 rounded-xl py-3.5 px-4 text-[16px] font-medium text-black outline-none transition-all placeholder:text-black/25 shadow-sm"
+                      className="w-full bg-white border border-black/10 focus:border-[#15171c] focus:ring-4 focus:ring-[#15171c]/15 rounded-xl py-3.5 px-4 text-[16px] font-medium text-black outline-none transition-all placeholder:text-[#5b606b] shadow-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-[12px] font-semibold text-black/40 mb-1.5 pl-1">{t("Username")}</label>
+                    <label className="block text-[12px] font-semibold text-[#5b606b] mb-1.5 pl-1">{t("Username")}</label>
                     <div className="relative">
-                      <AtSign size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-black/30" />
+                      <AtSign size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#5b606b]" />
                       <input
                         type="text"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                         placeholder={t("satoshi")}
-                        className="w-full bg-white border border-black/10 focus:border-[#15171c] focus:ring-4 focus:ring-[#15171c]/15 rounded-xl py-3.5 pl-11 pr-4 text-[16px] font-medium text-black outline-none transition-all placeholder:text-black/25 shadow-sm"
+                        className="w-full bg-white border border-black/10 focus:border-[#15171c] focus:ring-4 focus:ring-[#15171c]/15 rounded-xl py-3.5 pl-11 pr-4 text-[16px] font-medium text-black outline-none transition-all placeholder:text-[#5b606b] shadow-sm"
                       />
                     </div>
                   </div>
@@ -284,7 +313,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                 <button
                   onClick={handleNext}
                   disabled={username.trim().length < 3}
-                  className="w-full py-4 bg-[#15171c] lg-ink hover:bg-[#20bd5a] disabled:bg-black/10 disabled:text-black/40 active:scale-95 rounded-2xl text-white font-semibold text-[16px] flex items-center justify-center gap-2 transition-all shadow-lg shadow-black/5 disabled:shadow-none"
+                  className="w-full py-4 bg-[#15171c] lg-ink disabled:bg-black/10 disabled:text-[#5b606b] active:scale-95 rounded-2xl text-white font-semibold text-[16px] flex items-center justify-center gap-2 transition-all shadow-lg shadow-black/5 disabled:shadow-none"
                 >
                   {t("Continue")}{" "}<ChevronRight size={20} />
                 </button>
@@ -306,14 +335,14 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                     <Globe size={24} />
                   </div>
                   <h2 className="text-3xl font-semibold tracking-tight mb-2">{t("About You")}</h2>
-                  <p className="text-[15px] text-black/50 font-medium">{t("Add some context to your profile.")}</p>
+                  <p className="text-[15px] text-[#5b606b] font-medium">{t("Add some context to your profile.")}</p>
                 </div>
 
                 <div className="space-y-6 mb-8">
                   <div>
-                    <label className="block text-[12px] font-semibold text-black/40 mb-1.5 pl-1">{t("Region")}</label>
+                    <label className="block text-[12px] font-semibold text-[#5b606b] mb-1.5 pl-1">{t("Region")}</label>
                     <div className="relative">
-                      <MapPin size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-black/30" />
+                      <MapPin size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#5b606b]" />
                       <select
                         value={country}
                         onChange={(e) => setCountry(e.target.value)}
@@ -321,18 +350,18 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                       >
                         {COUNTRIES.map(c => <option key={c} value={c}>{t(c)}</option>)}
                       </select>
-                      <ChevronRight size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-black/30 rotate-90 pointer-events-none" />
+                      <ChevronRight size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#5b606b] rotate-90 pointer-events-none" />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-[12px] font-semibold text-black/40 mb-1.5 pl-1">{t("Bio")}</label>
+                    <label className="block text-[12px] font-semibold text-[#5b606b] mb-1.5 pl-1">{t("Bio")}</label>
                     <textarea
                       value={bio}
                       onChange={(e) => setBio(e.target.value)}
                       placeholder={t("Building the future of finance...")}
                       rows={4}
-                      className="w-full bg-white border border-black/10 focus:border-[#15171c] focus:ring-4 focus:ring-[#15171c]/15 rounded-xl p-4 text-[16px] font-medium text-black outline-none transition-all resize-none placeholder:text-black/25 shadow-sm"
+                      className="w-full bg-white border border-black/10 focus:border-[#15171c] focus:ring-4 focus:ring-[#15171c]/15 rounded-xl p-4 text-[16px] font-medium text-black outline-none transition-all resize-none placeholder:text-[#5b606b] shadow-sm"
                     />
                   </div>
                 </div>
@@ -361,11 +390,11 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                     <Key size={24} />
                   </div>
                   <h2 className="text-3xl font-semibold tracking-tight mb-2">{t("Vault Security")}</h2>
-                  <p className="text-[15px] text-black/50 font-medium">{t("Protect your keys with an enclave PIN.")}</p>
+                  <p className="text-[15px] text-[#5b606b] font-medium">{t("Protect your keys with an enclave PIN.")}</p>
                 </div>
 
                 <div className="lg-sheet border border-black/5 rounded-3xl p-6 mb-8">
-                  <label className="block text-center text-[12px] font-semibold text-black/40 mb-6">
+                  <label className="block text-center text-[12px] font-semibold text-[#5b606b] mb-6">
                     {t("Create 6-Digit PIN")}
                   </label>
                   
@@ -391,14 +420,14 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                     />
                   </div>
                   
-                  <p className="text-center text-[13px] text-black/40 font-medium">
+                  <p className="text-center text-[13px] text-[#5b606b] font-medium">
                     {t("This PIN locks your local encrypted database.")}
                   </p>
                 </div>
 
                 <div className="space-y-4 mb-8">
                   <div>
-                    <label className="block text-[12px] font-semibold text-black/40 mb-1.5 pl-1">{t("Last Seen Privacy")}</label>
+                    <label className="block text-[12px] font-semibold text-[#5b606b] mb-1.5 pl-1">{t("Last Seen Privacy")}</label>
                     <div className="relative">
                       <select
                         value={privacyLastSeen}
@@ -409,7 +438,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                         <option value="contacts">{t("My Contacts Only")}</option>
                         <option value="nobody">{t("Nobody")}</option>
                       </select>
-                      <ChevronRight size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-black/30 rotate-90 pointer-events-none" />
+                      <ChevronRight size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#5b606b] rotate-90 pointer-events-none" />
                     </div>
                   </div>
                 </div>
@@ -417,7 +446,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                 <button
                   onClick={handleNext}
                   disabled={pin.length !== 6}
-                  className="w-full py-4 bg-[#15171c] lg-ink hover:bg-[#15171c] disabled:bg-black/10 disabled:text-black/40 active:scale-95 rounded-2xl text-white font-semibold text-[16px] flex items-center justify-center gap-2 transition-all shadow-lg shadow-black/5 disabled:shadow-none"
+                  className="w-full py-4 bg-[#15171c] lg-ink hover:bg-[#15171c] disabled:bg-black/10 disabled:text-[#5b606b] active:scale-95 rounded-2xl text-white font-semibold text-[16px] flex items-center justify-center gap-2 transition-all shadow-lg shadow-black/5 disabled:shadow-none"
                 >
                   {t("Secure Account")}{" "}<ChevronRight size={20} />
                 </button>
@@ -438,13 +467,13 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                   initial={{ scale: 0, rotate: -45 }}
                   animate={{ scale: 1, rotate: 0 }}
                   transition={{ type: 'spring', damping: 28, stiffness: 260, delay: 0.1 }}
-                  className="w-24 h-24 rounded-full bg-gradient-to-tr from-[#15171c] to-[#20bd5a] flex items-center justify-center mb-6 shadow-2xl shadow-black/5"
+                  className="w-24 h-24 rounded-full bg-[#15171c] flex items-center justify-center mb-6 shadow-2xl shadow-black/5"
                 >
                   <Check size={40} className="text-white" strokeWidth={3} />
                 </motion.div>
 
                 <h2 className="text-4xl font-semibold text-black mb-3 tracking-tighter">{t("You're in.")}</h2>
-                <p className="text-[16px] text-black/50 font-medium leading-relaxed mb-10">
+                <p className="text-[16px] text-[#5b606b] font-medium leading-relaxed mb-10">
                   {t("Your encrypted identity is secured and ready for the sovereign network.")}
                 </p>
 
@@ -455,7 +484,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                     </div>
                     <div className="text-left">
                       <p className="text-[15px] font-semibold text-black leading-tight">{t("Enable Notifications")}</p>
-                      <p className="text-[13px] text-black/50 mt-0.5">{t("Alerts for messages & calls")}</p>
+                      <p className="text-[13px] text-[#5b606b] mt-0.5">{t("Alerts for messages & calls")}</p>
                     </div>
                   </div>
                   <button
@@ -471,10 +500,9 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                   disabled={isSubmitting}
                   className="w-full py-4 bg-black hover:bg-black/90 disabled:opacity-50 active:scale-95 rounded-2xl text-white font-semibold text-[16px] flex items-center justify-center gap-2 transition-all shadow-xl shadow-black/10"
                 >
+                  {/* Words, not a spinning icon: nothing loops (NORMA §7). */}
                   {isSubmitting ? (
-                    <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: "linear" }}>
-                      <Sparkles size={20} />
-                    </motion.div>
+                    <span role="status">{t("Saving…")}</span>
                   ) : (
                     t("Enter Ledger Chat")
                   )}

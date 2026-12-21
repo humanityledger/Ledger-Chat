@@ -138,10 +138,10 @@ export function LedgerChatStatusBar({ address, contacts }: LedgerChatStatusBarPr
                 <AddressAvatar address={address} size={42} showSaved={true} />
               </div>
               <div className="icon-btn absolute -bottom-0.5 -right-0.5 w-5 h-5 bg-[#2754d6] rounded-full border-2 border-white flex items-center justify-center">
-                <span className="text-white text-[10px] font-black leading-none">+</span>
+                <span className="text-white text-[12px] font-black leading-none">+</span>
               </div>
             </div>
-            <span className="text-[10px] font-bold text-black/50 max-w-[50px] truncate">{t("My Status")}</span>
+            <span className="text-[12px] font-bold text-[#5b606b] max-w-[50px] truncate">{t("My Status")}</span>
           </button>
 
           {/* Contacts with Statuses */}
@@ -168,7 +168,7 @@ export function LedgerChatStatusBar({ address, contacts }: LedgerChatStatusBarPr
                   </div>
                   <div className="absolute -bottom-0.5 -right-0.5 text-[14px]">{status.emoji}</div>
                 </div>
-                <span className="text-[10px] font-bold text-black/50 max-w-[50px] truncate">
+                <span className="text-[12px] font-bold text-[#5b606b] max-w-[50px] truncate">
                   {contact.name.split(' ')[0]}
                 </span>
               </button>
@@ -202,7 +202,7 @@ export function LedgerChatStatusBar({ address, contacts }: LedgerChatStatusBarPr
                 onKeyDown={e => e.key === 'Enter' && handlePostStatus()}
                 placeholder={t("What's happening?")}
                 maxLength={120}
-                className="w-full bg-[#f5f5f7] rounded-xl px-4 py-3 text-[15px] font-medium text-black placeholder:text-black/30 outline-none mb-4"
+                className="w-full bg-[#f5f5f7] rounded-xl px-4 py-3 text-[15px] font-medium text-black placeholder:text-[#5b606b] outline-none mb-4"
               />
               <div className="flex flex-wrap gap-2 mb-5">
                 {STATUS_EMOJIS.map(e => (

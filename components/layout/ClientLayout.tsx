@@ -1,5 +1,6 @@
 'use client';
 
+import { serviceWorkerUrl } from '@/lib/pwa/sw-url';
 import React, { useEffect } from 'react';
 // Axioma 452  SW registered here (non-blocking)
 // Axioma 350  Funnel tracking per navigation
@@ -13,8 +14,8 @@ import { setSessionActivity } from '@/lib/activities/hooks';
 import { ChatKeepAlive } from '@/components/chat/surface/ChatKeepAlive';
 
 import { ZoomWrapper } from './ZoomWrapper';
-import { StudioLockGuard } from '@/components/studio/StudioLockGuard';
 import { isPublicContentPage } from '@/lib/routing/publicPages';
+import { t } from '@/lib/i18n/runtime';
 import dynamic from 'next/dynamic';
 
 const UniversalEliteWallpaper = dynamic(
@@ -29,7 +30,7 @@ const LinkedGate = dynamic(
 );
 
 // 
-// NOTE: WalletConnectProvider is mounted globally in app/layout.tsx (ssr:false)
+// NOTE: no global WalletConnect wallet SDK (app/layout.tsx explains why; removed 17 Dec 2026)
 // Do NOT declare or render it here to prevent double-initialization.
 // 
 // 
@@ -38,7 +39,7 @@ const LinkedGate = dynamic(
 // redirect loops and blank screen bugs.
 // 
 // /wallet: the middleware already asked for a session; LinkedGate would send its accounts back to /connect.
-const PUBLIC_PREFIXES = ['/privacy', '/terms', '/connect', '/chat', '/studio', '/wallet'];
+const PUBLIC_PREFIXES = ['/privacy', '/terms', '/connect', '/chat', '/wallet'];
 
 // 
 // Routes that must NOT get the legacy black Downhead footer
@@ -50,7 +51,7 @@ const NO_DOWNHEAD_PREFIXES = ['/privacy', '/terms', '/connect', '/settings', '/l
 // Everything except the landing page ("/") and the dashboard (managed by
 // LedgerProShell with its own fixed-inset shell) should be fully contained.
 // 
-const BOUNDED_PREFIXES = ['/settings', '/privacy', '/terms', '/legal', '/connect', '/admin', '/chat', '/studio', '/docs', '/'];
+const BOUNDED_PREFIXES = ['/settings', '/privacy', '/terms', '/legal', '/connect', '/admin', '/chat', '/docs', '/'];
 
 export function ClientLayout({ children }: { children: React.ReactNode }) {
   const _pathname = usePathname();
@@ -81,9 +82,18 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
         return;
       }
       navigator.serviceWorker
-        .register('/sw.js', { scope: '/' })
+        .register(serviceWorkerUrl(), { scope: '/' })
         .then((reg) => {
           console.info('[SW] Registered:', reg.scope);
+          // V12: the worker writes a few words itself (notifications with hidden content): it gets
+          // them in this page's language.
+          void navigator.serviceWorker.ready.then((ready) => {
+            ready.active?.postMessage({ type: 'I18N', texts: {
+              newMessage: t("New message"),
+              hidden: t("You have a new encrypted message."),
+              open: t("Open Ledger Chat to read it."),
+            } });
+          }).catch(() => {});
           if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           reg.addEventListener('updatefound', () => {
             const newSW = reg.installing;
@@ -125,7 +135,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
   const isLanding = pathname === '/';
   const isBounded = !isDashboard && !isLanding && BOUNDED_PREFIXES.some(p => pathname === p || (p !== '/' && pathname.startsWith(p)));
   // Declared before the effects that read it (it was used before its declaration).
-  const isChat = pathname.startsWith('/chat') || pathname.startsWith('/studio');
+  const isChat = pathname.startsWith('/chat');
 
   // Documentation, company and legal pages are public and must never be
   // wrapped in LinkedGate, which redirects visitors without a session.
@@ -254,7 +264,6 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <ThemeApplier />
-      <StudioLockGuard />
       <TitaniumGate>
         <UniversalEliteWallpaper />
 

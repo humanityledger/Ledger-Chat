@@ -1,7 +1,7 @@
 "use client";
 
 import React from 'react';
-import { X, Command } from 'lucide-react';
+import { X } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useT } from '@/lib/i18n/client';
 
@@ -18,17 +18,17 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
   if (!isOpen) return null;
 
   const SHORTCUTS = [
-    { section: 'NAVIGATION & SEARCH', items: [
+    { section: 'Navigation and search', items: [
       { keys: ['⌘ / Ctrl', 'K'], label: t("Open conversation search") },
       { keys: ['Esc'], label: t("Close modals, menus, and search") },
       { keys: ['⌘ / Ctrl', '/'], label: t("Open keyboard shortcuts guide") },
     ]},
-    { section: 'MESSAGING & COMPOSITION', items: [
+    { section: 'Write', items: [
       { keys: ['Enter'], label: t("Send message") },
       { keys: ['Shift', 'Enter'], label: t("Insert new line") },
       { keys: ['/'], label: t("Open the commands menu") },
     ]},
-    { section: 'SLASH COMMANDS', items: [
+    { section: 'Slash commands', items: [
       { keys: ['/pay 10'], label: t("Send a payment") },
       { keys: ['/request 10'], label: t("Request a payment") },
       { keys: ['/poll'], label: t("Create a poll") },
@@ -36,60 +36,53 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
       { keys: ['/meet'], label: t("Schedule a call") },
       { keys: ['/gif'], label: t("Search GIFs") },
       { keys: ['/location'], label: t("Share your location") },
-      { keys: ['/studio'], label: t("Ask Ledger Studio (AI)") },
     ]},
   ];
 
+  // Design 093 (docs/design/INTEGRATION_MAP.md): a plain sheet on the design standard, one card per
+  // group, each shortcut a row with its keys as chips. Every shortcut the app had is still listed.
   return (
-    <div className="lg-scrim fixed inset-0 z-[200] flex items-center justify-center p-4" onClick={onClose}>
+    <div className="ld-scrim flex items-center justify-center p-4" style={{ zIndex: 200 }} onClick={onClose}>
       <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 10 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 10 }}
-        className="w-full max-w-lg lg-sheet rounded-3xl border border-black/[0.08] flex flex-col overflow-hidden max-h-[85vh]"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 10 }}
+        transition={{ duration: 0.16 }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ld-shortcuts-title"
+        className="lg-sheet w-full max-w-[560px] flex flex-col overflow-hidden max-h-[85vh]"
+        style={{ borderRadius: 20 }}
         onClick={e => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-black/[0.06] shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#15171c] lg-ink text-white flex items-center justify-center">
-              <Command size={16} strokeWidth={2} />
-            </div>
-            <div>
-              <h3 className="text-[17px] font-semibold text-[#15171c]">{t("Keyboard Shortcuts")}</h3>
-              <p className="text-[12px] text-[#5d6574]">{t("Swiss precision navigation")}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="icon-btn w-8 h-8 flex items-center justify-center rounded-full hover:bg-black/5 text-black/50 transition-colors"
-          >
-            <X size={18} />
+        <div className="ld-header" style={{ padding: '0 8px 0 20px' }}>
+          <h2 id="ld-shortcuts-title" className="ld-title" style={{ flex: 1 }}>{t("Keyboard Shortcuts")}</h2>
+          <button type="button" onClick={onClose} className="ld-icon-btn" aria-label={t("Close")}>
+            <X size={20} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
 
-        {/* Shortcuts list */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {SHORTCUTS.map(group => (
-            <div key={group.section} className="space-y-2.5">
-              <p className="text-[11px] font-mono font-bold tracking-wider text-[#5d6574] uppercase">{t(group.section)}</p>
-              <div className="space-y-1.5 bg-[#f9fafb] p-3 rounded-2xl border border-black/[0.04]">
+            <section key={group.section} aria-label={t(group.section)}>
+              <p className="ld-label px-1 mb-2">{t(group.section)}</p>
+              <div className="ld-card">
                 {group.items.map((item, idx) => (
-                  <div key={idx} className="flex items-center justify-between py-1 px-1">
-                    <span className="text-[13.5px] font-medium text-[#15171c]">{t(item.label)}</span>
-                    <div className="flex items-center gap-1 shrink-0">
+                  <div key={idx} className="ld-row" style={{ minHeight: 48 }}>
+                    <span className="ld-row__text ld-body" style={{ fontSize: 14 }}>{t(item.label)}</span>
+                    <span className="flex items-center gap-1 shrink-0">
                       {item.keys.map(k => (
-                        <kbd key={k} className="px-2 py-0.5 text-[11px] font-mono font-semibold bg-white border border-black/[0.1] rounded-lg shadow-sm text-[#15171c]">
+                        <kbd key={k} className="ld-small" style={{ fontFamily: 'var(--hl-font-mono)', fontWeight: 600, color: 'var(--ld-ink)', background: 'var(--ld-surface)', border: '1px solid var(--ld-control-line)', borderRadius: 6, padding: '2px 7px', fontSize: 12 }}>
                           {k}
                         </kbd>
                       ))}
-                    </div>
+                    </span>
                   </div>
                 ))}
               </div>
-            </div>
+            </section>
           ))}
+          <p className="ld-small px-1">{t("On a Mac, Ctrl is ⌘.")}</p>
         </div>
       </motion.div>
     </div>

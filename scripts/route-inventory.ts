@@ -81,6 +81,13 @@ function analyzeRoute(filePath: string): RouteEntry {
     authMechanism = 'getSession';
   } else if (content.includes('resolveVerifiedCaller')) {
     authMechanism = 'resolveVerifiedCaller';
+  } else if (content.includes('requireOperator')) {
+    // lib/moderation/operator.ts: a session wallet in ADMIN_ADDRESSES, or X-Admin-Secret (16 Dec 2026).
+    authMechanism = 'requireOperator';
+  } else if (content.includes('getVerifiedCaller')) {
+    authMechanism = 'getVerifiedCaller';
+  } else if (content.includes('operatorFor')) {
+    authMechanism = 'operatorFor';
   } else if (content.includes('INTERNAL_CRON_SECRET') || content.includes('DEPLOY_SECRET')) {
     authMechanism = 'sharedSecret';
   }

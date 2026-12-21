@@ -11,7 +11,8 @@
      3 light        a specular highlight under the pointer, and under the finger while pressed
      4 switches     a glass knob that stretches while held and glides on a spring
      5 wallet       the private wallet's controls on the same glass
-     6 quiet        reduced motion, reduced transparency, forced colours
+     6 dock lens    the phone dock's capsule lifts, follows a drag and springs into a tab
+     7 quiet        reduced motion, reduced transparency, forced colours
 
    No SVG refraction: tried on the orbs (backdrop-filter url()), it was invisible under the blur the
    orbs need for legible icons, and it only ever worked in Chromium. Not worth a risk for nothing.
@@ -143,7 +144,62 @@ html[data-lg-fx] [role="switch"][data-lg-press]:is(.lg-ink, .lg-recessed) > span
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 1px 2px rgba(16, 24, 40, 0.08), 0 0 0 0.5px rgba(16, 24, 40, 0.07), inset 0 -2px 0 #e7b84a;
 }
 
-/* 6. QUIET -------------------------------------------------------------------- */
+/* 6. THE DOCK LENS (17 Dec 2026, after the iOS 26 tab bar) ---------------------------------------
+   The capsule of the phone dock (components/chat/CrystalNavBar.tsx) is one drop of glass. At rest it is
+   the recessed pearl capsule. Held, it lifts out of the dock: clearer, with a bright rim, a highlight
+   where the light enters, a faint spectral edge and a shadow under it (scale comes from the component,
+   as transform). Only the lens changes; nothing else repaints. */
+.lg-dock {
+  /* The tinted glass: colours behind show through, saturated, and brightened so the ink stays legible. */
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 55%),
+    var(--lg-sheen);
+}
+.lg-dock-lens {
+  transition: background-color 240ms ease, box-shadow 240ms ease;
+}
+.lg-dock-lens::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms ease;
+  /* The highlight where the light enters, and the far edge a shade darker. */
+  background:
+    radial-gradient(70% 90% at 28% 8%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 60%),
+    radial-gradient(90% 120% at 70% 120%, rgba(16, 24, 40, 0.07) 0%, rgba(16, 24, 40, 0) 60%);
+}
+.lg-dock-lens::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms ease;
+  /* A faint spectral rim, as light splits at the edge of real glass. Drawn as a 1.5 px ring. */
+  padding: 1.5px;
+  background: conic-gradient(from 210deg, rgba(255, 255, 255, 0.95), rgba(160, 210, 255, 0.55), rgba(255, 255, 255, 0.95), rgba(255, 200, 230, 0.5), rgba(255, 255, 255, 0.95), rgba(200, 255, 220, 0.45), rgba(255, 255, 255, 0.95));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.lg-dock-lens[data-held] {
+  background-color: rgba(255, 255, 255, 0.38);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 1px rgba(16, 24, 40, 0.10),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.8),
+    0 0 0 0.5px rgba(16, 24, 40, 0.10),
+    0 12px 28px -12px rgba(16, 24, 40, 0.38),
+    0 3px 8px -4px rgba(16, 24, 40, 0.18);
+}
+.lg-dock-lens[data-held]::before,
+.lg-dock-lens[data-held]::after { opacity: 1; }
+
+/* 7. QUIET -------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html[data-lg-fx] [data-lg-press],
   html[data-lg-fx] [data-lg-release] { animation: none; }
@@ -151,10 +207,14 @@ html[data-lg-fx] [role="switch"][data-lg-press]:is(.lg-ink, .lg-recessed) > span
   html[data-lg-fx] [role="switch"][data-lg-press]:is(.lg-ink, .lg-recessed) > span { --tw-scale-x: 1; }
 }
 @media (prefers-reduced-transparency: reduce) {
+  .lg-dock-lens[data-held] { background-color: #e9eaec; }
+  .lg-dock-lens::after { display: none; }
   html[data-lg-fx] :is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem)::after,
   html[data-lg-fx] .lg-lens::after { display: none; }
 }
 @media (forced-colors: active) {
+  .lg-dock-lens { border: 2px solid Highlight; }
+  .lg-dock-lens::before, .lg-dock-lens::after { display: none; }
   html[data-lg-fx] :is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem)::after,
   html[data-lg-fx] .lg-lens::after { display: none; }
   [role="switch"]:is(.lg-ink, .lg-recessed) { border: 1px solid ButtonText; }

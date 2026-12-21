@@ -8,26 +8,32 @@ import { PaymentsSettingsSheet } from '@/components/chat/settings/PaymentsSettin
 import { PublicTipTokenPicker } from '@/components/chat/settings/PublicTipTokenPicker';
 import { MemoryDiagnostics } from '@/components/chat/settings/MemoryDiagnostics';
 import { MessagingStatusPanel } from '@/components/chat/settings/MessagingStatusPanel';
+import { MutedChatsSheet } from '@/components/chat/settings/MutedChatsSheet';
+import { AboutPanel } from '@/components/chat/settings/AboutPanel';
 import { HumanVerificationCenter } from '@/components/g8/HumanVerificationCenter';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowLeft, Lock, Shield, Eye, Bell, Database, Palette, Key, Trash2, X,
+  Ban,
+  ArrowLeft, Lock, Shield, ShieldAlert, Eye, Bell, Database, Palette, Key, Trash2, UserX, X,
   ChevronRight, User, Wallet, Copy, Check, LogOut, Camera, Phone,
   MessageSquare, Volume2, Vibrate, Moon, Globe, Download, ShieldCheck,
   Fingerprint, Zap, RefreshCw, AlertTriangle, Smartphone, Monitor,
   QrCode, Link, Unlink, Sun, Sliders, HardDrive, Archive, Clock,
-  Mic, Video, WifiOff, BellOff, EyeOff, FileText, Star, Hash,
-  ChevronDown, Info, Send, ArrowDownToLine, ArrowUpFromLine, Cpu, ChevronLeft
+  Mic, Video, VideoOff, WifiOff, BellOff, EyeOff, FileText, Star, Hash,
+  ChevronDown, Info, Send, ArrowDownToLine, ArrowUpFromLine, Cpu, ChevronLeft, BadgeCheck, HelpCircle,
+  Pencil, History
 } from 'lucide-react';
 import { IdentitySettingsPanel, IdentitySummary } from '@/components/personhood/IdentitySettingsPanel';
-import { GoldTick } from '@/components/personhood/GoldTick';
-import { Medallion, SettingsGlyph, type SettingsGlyphName } from '@/components/settings/Medallion';
+import { GoldTick, GoldTickFor } from '@/components/personhood/GoldTick';
+import { type SettingsGlyphName as MedallionGlyph } from '@/components/settings/Medallion';
+type SettingsGlyphName = MedallionGlyph | 'help' | 'about';
 import { useVerifiedName } from '@/lib/personhood/verified-names';
 import { useAccount, useBalance, useDisconnect, useSignMessage } from 'wagmi';
 import { toast } from 'sonner';
 import { useLedgerSettings } from '@/lib/hooks/useLedgerSettings';
 import { usePushNotifications } from '@/lib/push/usePushNotifications';
+import { PUSH_DEVICE_COPY, isAppleMobile, needsHomeScreenForPush, pushDeviceState } from '@/lib/push/pushStatus';
 import { completeSessionHandshake } from '@/lib/scan/sessionHandshake';
 
 import { ZkPrivacyScore } from '@/components/zk/ZkPrivacyScore';
@@ -36,8 +42,9 @@ import { PaymentsAvailability } from '@/components/beta/PaymentsAvailability';
 import { BetaMembership } from '@/components/beta/BetaMembership';
 import { PaymentHistory } from '@/components/settings/PaymentHistory';
 import { PRIVATE_ASSET } from '@/lib/payments/private-asset';
-import { chatTextPx, textSizeLabel, DEFAULT_TEXT_SIZE_LEVEL } from '@/lib/chat/textSize';
+import { chatTextPx, textSizeLevel, textSizeName, TEXT_SIZE_NAMES, TEXT_SIZE_PX, DEFAULT_TEXT_SIZE_LEVEL } from '@/lib/chat/textSize';
 import { useSystemSignOut } from '@/hooks/useSystemSignOut';
+import { DeleteAccountSheet } from '@/components/settings/DeleteAccountSheet';
 import { exportableLocalStorage } from '@/lib/settings/exportSafety';
 import { wipeLocalChatData } from '@/lib/settings/localWipe';
 import { loadBlockList } from '@/lib/chat/blockList';
@@ -48,12 +55,15 @@ import { copyText } from '@/lib/ui/copyText';
 import { measureStorage, purgeCachedMedia, purgeProverCrs, purgeOfflineCaches, formatBytes, type StorageUsage } from '@/lib/storage/usage';
 import { downscaleAvatar, pushPublicProfile } from '@/lib/chat/profileSync';
 import { ThemePickerSheet, type AppearanceTab } from './ThemePickerSheet';
+import { CHAT_DENSITIES, chatDensityOf } from '@/lib/chat/density';
 import { LanguagePicker } from '@/components/i18n/LanguagePicker';
 import { findChatTheme } from '@/lib/chat/themes';
 import { resolveWallpaper } from '@/lib/chat/wallpapers';
 import { BUBBLE_STYLES } from '@/lib/chat/bubbleStyles';
 import { setStickerEffectsEnabled, stickerEffectsEnabled } from './StickerSceneHost';
 import { LinkedDevicesPanel } from '@/components/link/LinkedDevicesPanel';
+import { LastAccessPanel } from '@/components/link/LastAccessPanel';
+import { ServerSeesPanel } from '@/components/chat/settings/ServerSeesPanel';
 import { ProfileHeaderCard, ProfilePanel, ProfileSharePanel, UsernameEditor } from './profile/ProfileShare';
 import { useT } from '@/lib/i18n/client';
 import { AVATAR_RADIUS, UserAvatar } from '@/components/chat/UserAvatar';
@@ -85,13 +95,11 @@ const Toggle = ({ value, onChange, disabled = false, label }: { value: boolean; 
       e.stopPropagation();
       onChange?.(!value);
     }}
-    // icon-btn: exempt from the 44 px minimum height for buttons on mobile (globals.css), which
-    // stretched the switch into an oval; the whole row is the touch target.
-    className={`icon-btn relative w-[46px] h-[28px] rounded-full transition-colors duration-200 shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2754d6] ${
-      disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'
-    } ${value ? 'lg-ink' : 'lg-recessed'}`}
+    // The design standard's switch (ld-switch, docs/design/NORMA.md §4). icon-btn: exempt from the
+    // 44 px minimum height for buttons on mobile (globals.css); the whole row is the touch target.
+    className={`icon-btn ld-switch ${disabled ? 'opacity-40 cursor-not-allowed' : ''}`}
   >
-    <span className={`icon-btn absolute top-[3px] left-[3px] w-[22px] h-[22px] bg-white rounded-full shadow-[0_2px_6px_rgba(16,24,40,0.22),inset_0_1px_0_#fff] transition-transform duration-200 ${value ? 'translate-x-[18px]' : 'translate-x-0'}`} />
+    <span className="icon-btn ld-switch__knob" aria-hidden="true" />
   </button>
 );
 
@@ -121,31 +129,33 @@ const Row = ({
           onTap();
         }
       }}
-      className={`w-full flex items-center justify-between gap-3 py-3 border-b border-[#f0f1f4] last:border-0 text-left transition-colors select-none ${
-        disabled ? 'opacity-40 cursor-not-allowed' : (onTap || hasToggle) ? 'lg-lens lg-lens-flat hover:bg-[#f7f8fa] active:bg-[#f2f4f7] cursor-pointer' : 'cursor-default'
+      // ld-row (docs/design/NORMA.md §4): 56 px minimum, hairline between rows, a 40 px icon tile.
+      style={{ paddingLeft: 0, paddingRight: 0 }}
+      className={`ld-row select-none ${
+        disabled ? 'opacity-40 cursor-not-allowed' : (onTap || hasToggle) ? 'hover:opacity-90 active:opacity-80 cursor-pointer' : 'cursor-default'
       }`}
     >
       {icon && (
-        // The identity card's medallion (components/settings/Medallion.tsx), 29 Nov 2026.
-        <Medallion tone={danger ? 'danger' : 'ink'} size={36}>
+        <span className="ld-row__icon" aria-hidden="true" style={{ color: danger ? 'var(--ld-danger)' : 'var(--ld-ink)' }}>
           {icon}
-        </Medallion>
+        </span>
       )}
-      <div className="flex-1 min-w-0 pr-2">
-        <p className={`text-[15px] font-medium leading-tight ${danger ? 'text-[#d93036]' : 'text-[#15171c]'}`}>{label}</p>
-        {sublabel && <p className="text-[13px] text-[#5d6574] mt-0.5 leading-snug">{sublabel}</p>}
+      <div className="ld-row__text pr-2">
+        <p className="ld-body" style={{ fontWeight: 500, color: danger ? 'var(--ld-danger)' : 'var(--ld-ink)' }}>{label}</p>
+        {sublabel && <p className="ld-small" style={{ marginTop: 1 }}>{sublabel}</p>}
       </div>
-      <div className="flex items-center gap-2 shrink-0">
+      {/* Design 233 (text at 200 %): the value wraps inside its half of the row instead of being cut. */}
+      <div className="flex items-center gap-2 shrink-0 max-w-[45%]">
         {badge && (
-          <span className="bg-[#e5484d] text-white text-[12.5px] font-semibold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
+          <span className="bg-[var(--ld-ink)] text-white text-[12.5px] font-semibold px-1.5 py-0.5 rounded-full min-w-[20px] text-center tabular-nums">
             {badge}
           </span>
         )}
-        {value && <span className="text-[14px] text-[#5d6574] font-normal max-w-[160px] truncate">{value}</span>}
+        {value && <span className="ld-meta min-w-0 text-right [overflow-wrap:anywhere]">{value}</span>}
         {hasToggle ? (
           <Toggle value={toggle} onChange={onToggle} disabled={disabled} label={label} />
         ) : onTap ? (
-          <ChevronRight size={16} className="text-[#c9ced6]" />
+          <ChevronRight size={18} strokeWidth={2} style={{ color: 'var(--ld-text-3)' }} aria-hidden="true" />
         ) : null}
       </div>
     </div>
@@ -157,54 +167,46 @@ const Row = ({
 const Group = ({ title, footer, children }: {
   title?: string; footer?: string; children: React.ReactNode;
 }) => (
-  <div className="mb-6">
+  <div className="mb-5">
     {title && (
-      <p className="text-[13px] font-medium text-[#5d6574] px-1 mb-1.5">
+      <p className="ld-label px-1 mb-2">
         {title}
       </p>
     )}
-    <div className="lg-card rounded-2xl overflow-hidden px-4">
+    {/* px-4: the card keeps its inner margin for the pickers and notes that sit between rows;
+        Row drops its own side padding to match (one 16 px margin either way). */}
+    <div className="ld-card px-4">
       {children}
     </div>
     {footer && (
-      <p className="text-[12.5px] text-[#5d6574] px-1 mt-2 leading-relaxed">{footer}</p>
+      <p className="ld-small px-1 mt-2">{footer}</p>
     )}
   </div>
 );
 
-// Settings sections, in the card style of the chat (rounded white cards on #f4f5f7, quiet
-// sentence-case labels). Each sublabel names what is really inside the section.
-const SETTINGS_SECTIONS = [
+// Settings sections as design 199 draws them (docs/design/INTEGRATION_MAP.md): plain cards of rows
+// with a 40 px icon tile, no group labels. Every section the app had is still here (NORMA §1.6):
+// the titles stay as keys and for screen readers. "Help and service status" opens /status.
+type SettingsItem = { id: string; label: string; sublabel?: string; glyph: SettingsGlyphName; href?: string };
+const SETTINGS_SECTIONS: { title: string; items: SettingsItem[] }[] = [
   {
     title: 'Account',
     items: [
       { id: 'profile', label: 'Profile and devices', sublabel: 'Name, photo, username, linked devices', glyph: 'profile' as SettingsGlyphName },
       { id: 'identity', label: 'Verified identity', sublabel: 'ZKPassport: one person, one account', glyph: 'identity' as SettingsGlyphName },
+      { id: 'security', label: 'Security', sublabel: pinLockEnabled() ? 'PIN lock, encryption, IP hiding' : 'Encryption, IP hiding', glyph: 'security' as SettingsGlyphName },
+      { id: 'privacy', label: 'Privacy', sublabel: 'Last seen, read receipts, disappearing messages', glyph: 'privacy' as SettingsGlyphName },
+      { id: 'help', label: 'Help and service status', glyph: 'help' as SettingsGlyphName, href: '/status' },
+      // Tickets with Ledger Chat: abuse, a child at risk, account, payments, appeals (16 Dec 2026, app/support).
+      { id: 'support', label: 'Support and reports', sublabel: 'Write to Ledger Chat and follow your reports', glyph: 'help' as SettingsGlyphName, href: '/support' },
     ],
   },
   {
     title: 'Messages',
     items: [
-      { id: 'notifications', label: 'Notifications', sublabel: 'Sounds, vibration, alerts', glyph: 'notifications' as SettingsGlyphName },
       { id: 'chat', label: 'Chat appearance', sublabel: 'Theme, wallpaper, text size, bubbles', glyph: 'chat' as SettingsGlyphName },
-    ],
-  },
-  {
-    title: 'Privacy and security',
-    items: [
-      { id: 'privacy', label: 'Privacy', sublabel: 'Last seen, read receipts, disappearing messages', glyph: 'privacy' as SettingsGlyphName },
-      { id: 'security', label: 'Security', sublabel: pinLockEnabled() ? 'PIN lock, encryption, IP hiding' : 'Encryption, IP hiding', glyph: 'security' as SettingsGlyphName },
-    ],
-  },
-  {
-    title: 'Calls',
-    items: [
-      { id: 'calls', label: 'Calls', sublabel: 'Hide my IP address, vibration', glyph: 'calls' as SettingsGlyphName },
-    ],
-  },
-  {
-    title: 'Storage',
-    items: [
+      { id: 'notifications', label: 'Notifications', sublabel: 'Sounds, vibration, alerts', glyph: 'notifications' as SettingsGlyphName },
+      { id: 'calls', label: 'Calls', sublabel: 'Hide my IP address, video, vibration', glyph: 'calls' as SettingsGlyphName },
       { id: 'storage', label: 'Storage and data', sublabel: 'Cache, media, settings export', glyph: 'storage' as SettingsGlyphName },
     ],
   },
@@ -214,7 +216,20 @@ const SETTINGS_SECTIONS = [
       { id: 'payments', label: 'Payments', sublabel: 'Aztec private wallet (Alpha), payment options', glyph: 'payments' as SettingsGlyphName },
     ],
   },
+  {
+    title: 'About',
+    items: [
+      // Design 223: the build that is running, terms, privacy, source, licences and the audit as it is.
+      { id: 'about', label: 'About Ledger Chat', sublabel: 'Version, terms, source code', glyph: 'about' as SettingsGlyphName },
+    ],
+  },
 ];
+
+/** The line icon for each section, on the ld-row icon tile. Gold only for the verified identity. */
+const SECTION_ICON: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number; style?: React.CSSProperties; 'aria-hidden'?: boolean }>> = {
+  profile: User, identity: BadgeCheck, security: Lock, privacy: Shield, help: HelpCircle, about: Info,
+  chat: Palette, notifications: Bell, calls: Phone, storage: Database, payments: Wallet,
+};
 
 // Profile screens opened from the card at the top of Settings (not listed as sections).
 const PROFILE_TABS: Record<string, string> = { profile: 'Profile', username: 'Username', share: 'QR code or link' };
@@ -234,30 +249,41 @@ const BlockListModal: React.FC<{ onClose: () => void; account: string }> = ({ on
     // Same four layers as blocking: vault, device sync, XMTP consent, server.
     applyPeerBlock(addr, false, { account }).then(() => toast.success(tr("Unblocked"))).catch(() => toast.error(tr("Could not unblock. Try again.")));
   };
+  // Design 206 (14 Dec 2026): one row per blocked account, Unblock beside it, and what blocking does.
   return (
-    <div className="px-6 pb-6">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-[20px] font-semibold text-[#15171c]">{tr("Blocked addresses")}</h3>
-        <button type="button" onClick={onClose} aria-label={tr("Close")} className="icon-btn w-8 h-8 rounded-full lg-pill flex items-center justify-center"><X size={16} className="text-[#5d6574]" /></button>
+    <div className="px-5 pb-5 flex flex-col gap-3" data-testid="blocked-list">
+      <div className="flex items-center justify-between">
+        <h3 className="ld-title">{tr("Blocked")}</h3>
+        <button type="button" onClick={onClose} aria-label={tr("Close")} className="ld-icon-btn"><X size={18} /></button>
       </div>
       {blocked === null ? (
-        <p className="text-[14px] text-[#5d6574] text-center py-10">{tr("Loading…")}</p>
+        <p className="ld-meta text-center py-8" role="status">{tr("Loading…")}</p>
       ) : blocked.length === 0 ? (
-        <div className="py-12 flex flex-col items-center gap-3 text-[#5d6574]">
-          <Shield size={40} className="opacity-30" />
-          <p className="text-[15px] font-medium">{tr("No blocked addresses")}</p>
-          <p className="text-[13px] text-center">{tr("Blocked wallets can't message or call you. Block someone from their chat info.")}</p>
+        <div className="py-8 flex flex-col items-center gap-2 text-center">
+          <Shield size={32} className="text-[var(--ld-text-3)]" aria-hidden="true" />
+          <p className="ld-title">{tr("No blocked addresses")}</p>
+          <p className="ld-meta max-w-[300px]">{tr("Block someone from their chat info.")}</p>
         </div>
       ) : (
-        <div className="max-h-[320px] overflow-y-auto">
+        <ul className="ld-card list-none m-0 p-0 max-h-[360px] overflow-y-auto">
           {blocked.map(addr => (
-            <div key={addr} className="flex items-center justify-between lg-card rounded-2xl px-4 py-3 mb-2">
-              <p className="text-[14px] font-semibold text-[#15171c] tabular-nums" title={addr}>{addr.length > 16 ? `${addr.slice(0, 8)}…${addr.slice(-6)}` : addr}</p>
-              <button type="button" onClick={() => unblock(addr)} className="text-[13px] text-[#15171c] font-semibold px-3 py-1.5 rounded-xl hover:bg-black/5">{tr("Unblock")}</button>
-            </div>
+            <li key={addr} className="ld-row">
+              <span className="ld-row__icon"><UserAvatar address={addr} size={40} /></span>
+              <span className="ld-row__text">
+                <span className="ld-body flex items-center gap-1 min-w-0" style={{ fontWeight: 500 }} title={addr}>
+                  <span className="truncate tabular-nums">{addr.length > 16 ? `${addr.slice(0, 6)}…${addr.slice(-4)}` : addr}</span>
+                  <GoldTickFor address={addr} size={14} />
+                </span>
+              </span>
+              <button type="button" onClick={() => unblock(addr)} className="ld-btn ld-btn--secondary ld-btn--compact" style={{ width: 'auto' }}>{tr("Unblock")}</button>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
+      <div className="ld-note">
+        <span style={{ flex: 'none', marginTop: 2 }}><Ban size={16} aria-hidden="true" /></span>
+        <span>{tr("People you block cannot write to you or call you. They are not told.")}</span>
+      </div>
     </div>
   );
 };
@@ -275,7 +301,7 @@ const CustomRpcModalContent: React.FC<{
   return (
     <div className="px-6 pb-6">
       <h3 className="text-[20px] font-semibold text-[#15171c] mb-5">{tr("Custom RPC URL")}</h3>
-      <p className="text-[13px] text-[#5d6574] mb-4 leading-relaxed">{tr("Use your own Ethereum RPC provider for transactions and contract interactions.")}</p>
+      <p className="text-[13px] text-[#5b606b] mb-4 leading-relaxed">{tr("Use your own Ethereum RPC provider for transactions and contract interactions.")}</p>
       <input
         type="url"
         value={rpcVal}
@@ -288,7 +314,7 @@ const CustomRpcModalContent: React.FC<{
         <button
           type="button"
           onClick={() => { setRpcVal(''); onSave(''); onClose(); toast.success(tr("Restored default RPC")); }}
-          className="flex-1 py-4 border border-[#e4e7ec] rounded-2xl text-[#5d6574] font-semibold text-[15px]"
+          className="flex-1 py-4 border border-[#e4e7ec] rounded-2xl text-[#5b606b] font-semibold text-[15px]"
         >
           {tr("Reset to Default")}
         </button>
@@ -334,7 +360,7 @@ const NukeModalContent: React.FC<{
           <p className="text-[13px] text-[#d93036] font-semibold">{tr("This cannot be undone")}</p>
         </div>
       </div>
-      <p className="text-[14px] text-[#5d6574] mb-5 leading-relaxed">
+      <p className="text-[14px] text-[#5b606b] mb-5 leading-relaxed">
         {tr("Erases what Ledger Chat keeps on this device: cached messages, contacts, blocked list, notes, saved files and settings, and signs you out. Your messages stay in your encrypted inbox and come back when you sign in again. Your wallet and funds are not touched.")}
       </p>
       <p className="text-[13px] text-[#3C3C43] mb-2 font-semibold">{tr("Type {0} to confirm:", { 0: <span className="font-semibold text-red-600">{tr("DELETE")}</span> })}</p>
@@ -357,7 +383,7 @@ const NukeModalContent: React.FC<{
       >
         {working ? tr("Deleting…") : tr("Delete everything")}
       </button>
-      <button type="button" onClick={onClose} className="w-full py-3 mt-2 text-[#5d6574] font-semibold text-[16px]">
+      <button type="button" onClick={onClose} className="w-full py-3 mt-2 text-[#5b606b] font-semibold text-[16px]">
         {tr("Cancel")}
       </button>
     </div>
@@ -677,30 +703,42 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                     <button
                       type="button"
                       onClick={() => avatarFileRef.current?.click()}
-                      className="icon-btn absolute -bottom-1 -right-1 w-8 h-8 bg-[#15171c] rounded-full flex items-center justify-center shadow-md border-2 border-white hover:bg-black transition-colors"
+                      // 32 px to see, 44 px to tap: the ::before ring widens the target without changing the look (16 Dec 2026).
+                      className="icon-btn absolute -bottom-1 -right-1 w-8 h-8 bg-[#15171c] rounded-full flex items-center justify-center shadow-md border-2 border-white hover:bg-black transition-colors before:absolute before:-inset-1.5 before:content-['']"
                       title={tr("Change photo")}
+                      aria-label={tr("Change photo")}
                     >
                       <Camera size={14} className="text-white" />
                     </button>
                   </div>
-                  {avatarUrl && (
-                    <button
-                      type="button"
-                      onClick={() => { removeAvatar(); }}
-                      className="text-[13px] font-semibold text-[#d93036] hover:text-red-600 transition-colors"
-                    >
-                      {tr("Remove photo")}
+                  {/* Design 200: the photo's actions in words, not only the camera badge. */}
+                  <div className="flex items-center justify-center gap-2 -mt-1">
+                    <button type="button" onClick={() => avatarFileRef.current?.click()} className="ld-btn ld-btn--text" style={{ padding: '0 12px', color: 'var(--ld-ink)', fontWeight: 600 }}>
+                      {tr("Change photo")}
                     </button>
-                  )}
+                    {avatarUrl && (
+                      <button
+                        type="button"
+                        onClick={() => { removeAvatar(); }}
+                        className="ld-btn ld-btn--text"
+                        style={{ padding: '0 12px', color: 'var(--ld-danger)', fontWeight: 600 }}
+                      >
+                        {tr("Remove photo")}
+                      </button>
+                    )}
+                  </div>
 
                   {/* Display name */}
                   {nameLocked ? (
                     <div className="flex flex-col items-center gap-1">
-                      <span className="flex items-center gap-1.5 text-[20px] font-semibold text-[#15171c]">
+                      <span className="ld-label">{tr("Name")}</span>
+                      <span className="flex items-center gap-1.5 text-[20px] font-semibold" style={{ color: 'var(--ld-ink)' }}>
                         {myVerified.name}
                         <GoldTick size={19} />
                       </span>
-                      <span className="text-[12px] text-[#8a6a1f] font-medium">{tr("Name from your verified document. It cannot be changed.")}</span>
+                      {/* Design 200: "Verified person" as a status, icon and word (NORMA §4). */}
+                      <span className="ld-status" data-testid="profile-verified" style={{ color: 'var(--ld-ink)' }}><BadgeCheck size={15} strokeWidth={2} style={{ color: 'var(--ld-gold)' }} aria-hidden="true" />{tr("Verified person")}</span>
+                      <span className="ld-small text-center">{tr("Name from your verified document. It cannot be changed.")}</span>
                     </div>
                   ) : editingName ? (
                     <div className="flex items-center gap-2 w-full max-w-[280px]">
@@ -718,12 +756,16 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                       </button>
                     </div>
                   ) : (
-                    <button type="button" onClick={() => setEditingName(true)} className="flex items-center gap-2 group">
-                      <span className="text-[20px] font-semibold text-[#15171c]">
-                        {displayName || tr("Add display name")}
-                      </span>
-                      <span className="text-[12px] text-[#5d6574] opacity-0 group-hover:opacity-100 transition-opacity font-semibold">{tr("Edit")}</span>
-                    </button>
+                    // Design 200: a labelled field, and "Edit" always in view (it used to appear only on hover).
+                    <div className="flex flex-col items-center gap-0.5">
+                      <span className="ld-label">{tr("Name")}</span>
+                      <button type="button" onClick={() => setEditingName(true)} className="min-h-[44px] flex items-center gap-2" data-testid="profile-edit-name">
+                        <span className="text-[20px] font-semibold" style={{ color: 'var(--ld-ink)' }}>
+                          {displayName || tr("Add display name")}
+                        </span>
+                        <span className="ld-meta flex items-center gap-1" style={{ fontWeight: 600 }}><Pencil size={13} strokeWidth={2} aria-hidden="true" />{tr("Edit")}</span>
+                      </button>
+                    </div>
                   )}
 
                   {/* Bio */}
@@ -734,7 +776,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                         value={bio}
                         onChange={e => setBio(e.target.value)}
                         rows={2}
-                        className="flex-1 text-center text-[14px] text-[#5d6574] lg-card rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-black/30 resize-none"
+                        className="flex-1 text-center text-[14px] text-[#5b606b] lg-card rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-black/30 resize-none"
                         placeholder={tr("About / bio")}
                         maxLength={100}
                       />
@@ -743,10 +785,13 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                       </button>
                     </div>
                   ) : (
-                    <button type="button" onClick={() => setEditingBio(true)} className="text-[14px] text-[#5d6574] group flex items-center gap-1">
-                      {bio || tr("Add a bio")}
-                      <span className="text-[12.5px] text-[#5d6574] opacity-0 group-hover:opacity-100 transition-opacity font-semibold">{tr("Edit")}</span>
-                    </button>
+                    <div className="flex flex-col items-center gap-0.5 max-w-[300px]">
+                      <span className="ld-label">{tr("About you")}</span>
+                      <button type="button" onClick={() => setEditingBio(true)} className="min-h-[44px] flex items-center gap-2 text-center" data-testid="profile-edit-bio">
+                        <span className="ld-body" style={{ color: 'var(--ld-text-2)' }}>{bio || tr("Add a bio")}</span>
+                        <span className="ld-meta flex items-center gap-1 shrink-0" style={{ fontWeight: 600 }}><Pencil size={13} strokeWidth={2} aria-hidden="true" />{tr("Edit")}</span>
+                      </button>
+                    </div>
                   )}
 
                   {/* Wallet address */}
@@ -755,9 +800,9 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                     onClick={copyAddress}
                     className="flex items-center gap-2 lg-card rounded-xl px-4 py-2 hover:bg-[#e4e7ec] transition-colors"
                   >
-                    <Wallet size={13} className="text-[#5d6574]" />
-                    <span className="text-[12px] tabular-nums text-[#5d6574]">{shortAddr(myAddress)}</span>
-                    {copied ? <Check size={13} className="text-[#15171c]" /> : <Copy size={13} className="text-[#5d6574]" />}
+                    <Wallet size={13} className="text-[#5b606b]" />
+                    <span className="text-[12px] tabular-nums text-[#5b606b]">{shortAddr(myAddress)}</span>
+                    {copied ? <Check size={13} className="text-[#15171c]" /> : <Copy size={13} className="text-[#5b606b]" />}
                   </button>
 
                   {/* ETH balance */}
@@ -767,7 +812,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                       <span className="text-[13px] font-semibold text-[#15171c]">
                         {parseFloat(balance.formatted).toFixed(4)} {balance.symbol}
                       </span>
-                      <span className="text-[12.5px] text-[#5d6574]">{tr("on {value}", { value: chain?.name || tr("Ethereum") })}</span>
+                      <span className="text-[12.5px] text-[#5b606b]">{tr("on {value}", { value: chain?.name || tr("Ethereum") })}</span>
                     </div>
                   )}
                 </div>
@@ -835,7 +880,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   icon={<Eye size={18} />}
                   label={tr("Who sees what")}
                   sublabel={tr("What our server, XMTP and the Aztec network can and cannot see.")}
-                  onTap={() => { window.open('/docs/data-inventory', '_blank', 'noopener'); }}
+                  onTap={() => setModal('server_sees')}
                 />
                 <Row
                   icon={<Lock size={18} />}
@@ -875,6 +920,13 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   danger
                   onTap={() => setModal('nuke')}
                 />
+                <Row
+                  icon={<UserX size={18} />}
+                  label={tr("Delete account")}
+                  sublabel={tr("Delete your account and its data on our servers")}
+                  danger
+                  onTap={() => setModal('deleteAccount')}
+                />
               </Group>
     </>
   );
@@ -892,17 +944,33 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
       data-layout={phone ? 'phone' : wide ? 'two-panes' : 'one-pane'}
       className={`${phone ? 'fixed inset-0 z-[1000] w-screen h-[100dvh]' : 'absolute inset-0 z-[200] md:rounded-[28px] lg:rounded-[32px] md:border md:border-black/[0.08] md:shadow-[0_24px_70px_-16px_rgba(16,24,40,0.22),0_0_0_1px_rgba(16,24,40,0.06)]'} lg-canvas flex flex-col overflow-hidden`}
     >
-      {/* ── Header ── */}
+      {/* ── Header (ld-header, design 199): Back as a 44 px icon, the title on the left. On a phone
+          inside a section the same header names the section and goes back to the list. ── */}
       <div
-        className="lg-bar relative z-10 shrink-0 flex items-center justify-between px-4"
-        style={{ paddingTop: 'max(12px, env(safe-area-inset-top, 12px))', paddingBottom: '12px' }}
+        className="ld-header relative z-10"
+        style={{ height: 'auto', minHeight: 64, paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
-        <button type="button" onClick={onClose} className="flex items-center gap-1 text-[#15171c] font-medium text-[16px]">
-          <ArrowLeft size={20} className="text-[#15171c]" />
-          {tr("Back")}
+        <button
+          type="button"
+          onClick={!wide && activeTab !== 'home' ? () => setActiveTab('home') : onClose}
+          className="ld-icon-btn"
+          aria-label={!wide && activeTab !== 'home' ? tr("Settings") : tr("Back")}
+        >
+          <ChevronLeft size={22} strokeWidth={2} aria-hidden="true" />
         </button>
-        <span className="text-[17px] font-semibold text-[#15171c]">{tr("Settings")}</span>
-        <div className="w-16" />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <h1
+            className="ld-title outline-none"
+            // Design 233: a long section name in large text wraps onto a second line; the header grows.
+            style={{ overflowWrap: 'anywhere' }}
+            ref={!wide && activeTab !== 'home' ? (el) => { sectionTitleRef.current = el; } : undefined}
+            tabIndex={-1}
+          >
+            {!wide && activeTab !== 'home'
+              ? (tr(PROFILE_TABS[activeTab]) || tr(SETTINGS_SECTIONS.flatMap(s => s.items).find(i => i.id === activeTab)?.label) || activeTab)
+              : tr("Settings")}
+          </h1>
+        </div>
       </div>
 
       {/* ── Section Navigation: iOS grouped list when no section selected ── */}
@@ -913,7 +981,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
           display class that a global rule could override (see app/globals.css, nav centering). */}
       {(wide || activeTab === 'home') && (
       <nav aria-label={tr("Settings sections")} className={`flex flex-col overflow-y-auto overscroll-contain ${wide ? 'w-[340px] lg:w-[360px] shrink-0 border-r border-black/[0.06] bg-transparent' : 'w-full'}`} style={{ paddingBottom: 'env(safe-area-inset-bottom)', alignItems: 'stretch' }}>
-          <div className="max-w-2xl mx-auto w-full px-4 py-5 pb-16 space-y-5">
+          <div className="max-w-2xl mx-auto w-full px-4 py-4 pb-16 space-y-3">
             {/* You, as Signal shows it at the top of Settings: photo, name, @username, QR code. */}
             <ProfileHeaderCard
               address={walletAddrForDevices}
@@ -927,61 +995,53 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
             {/* The closed beta: active once an invitation was redeemed on /beta, with the day. */}
             <BetaMembership />
             {SETTINGS_SECTIONS.map(section => (
-              <div key={section.title}>
-                <p className="text-[13px] font-medium text-[#5d6574] px-1 mb-1.5">{tr(section.title)}</p>
-                <div className="lg-group rounded-[20px] overflow-hidden divide-y divide-black/[0.05]">
-                  {section.items.map((item, idx) => (
+              <div key={section.title} role="group" aria-label={tr(section.title)} className="ld-card">
+                {section.items.map((item) => {
+                  const Icon = SECTION_ICON[item.glyph] ?? ChevronRight;
+                  const body = (
+                    <>
+                      <span className="ld-row__icon" aria-hidden="true">
+                        <Icon size={20} strokeWidth={1.9} style={{ color: item.glyph === 'identity' ? 'var(--ld-gold)' : 'var(--ld-ink)' }} aria-hidden={true} />
+                      </span>
+                      <span className="ld-row__text">
+                        <span className="ld-body" style={{ display: 'block', fontWeight: 500 }}>{tr(item.label)}</span>
+                        {item.sublabel && <span className="ld-small" style={{ display: 'block', marginTop: 1 }}>{tr(item.sublabel)}</span>}
+                      </span>
+                      <ChevronRight size={18} strokeWidth={2} style={{ color: 'var(--ld-text-3)', flex: 'none' }} aria-hidden="true" />
+                    </>
+                  );
+                  return item.href ? (
+                    // A link to another page, not a section: data-settings-link, so the WebKit section check
+                    // (scripts/ui/settings-webkit.mjs) only opens sections that show inside Settings.
+                    <a key={item.id} href={item.href} data-settings-link={item.id} className="ld-row hover:bg-[var(--ld-canvas)]">{body}</a>
+                  ) : (
                     <button
                       key={item.id}
                       type="button"
                       onClick={() => setActiveTab(item.id)}
                       data-settings-item={item.id}
                       aria-current={activeTab === item.id ? 'page' : undefined}
-                      className={`w-full flex items-center gap-3.5 px-4 py-3.5 text-left transition-colors ${activeTab === item.id ? 'lg-active-capsule' : 'hover:bg-black/[0.03]'} ${
-                        idx < section.items.length - 1 ? 'border-b border-[#f0f1f4]' : ''
-                      }`}
+                      className={`ld-row ${activeTab === item.id ? 'bg-[var(--ld-subtle)]' : 'hover:bg-[var(--ld-canvas)]'}`}
                     >
-                      <Medallion tone={item.glyph === 'identity' ? 'gold' : 'ink'} size={42}>
-                        <SettingsGlyph name={item.glyph} size={22} />
-                      </Medallion>
-                      <div className="flex-1 min-w-0 pr-3">
-                        <p className="text-[15px] font-medium text-[#15171c] leading-tight">{tr(item.label)}</p>
-                        {item.sublabel && <p className="text-[12.5px] text-[#5d6574] mt-1 leading-snug">{tr(item.sublabel)}</p>}
-                      </div>
-                      <ChevronRight size={16} className="text-[#c9ced6] shrink-0" />
+                      {body}
                     </button>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
             ))}
+            <p className="ld-small text-center pt-2">Ledger Chat · Humanity Ledger</p>
           </div>
       </nav>
       )}
 
       <div className={`${!wide && activeTab === 'home' ? 'hidden' : 'flex'} flex-1 flex-col min-w-0 min-h-0`}>
-      {/* ── Section sub-header breadcrumb (phones: the list is not beside it) ── */}
-      {!wide && activeTab !== 'home' && (
-        <div className="lg-bar relative z-10 shrink-0 flex items-center gap-2 px-4 py-2.5">
-          <button
-            type="button"
-            onClick={() => setActiveTab('home')}
-            className="flex items-center gap-1 text-[#15171c] font-medium text-[14px] hover:opacity-70 transition-opacity"
-          >
-            <ChevronLeft size={18} />
-            {tr("Settings")}
-          </button>
-          <span className="text-[#c9ced6]">/</span>
-          <span className="text-[14px] text-[#5d6574] font-medium outline-none" ref={!wide ? (el) => { sectionTitleRef.current = el; } : undefined} tabIndex={-1}>
-            {tr(PROFILE_TABS[activeTab]) || tr( SETTINGS_SECTIONS.flatMap(s => s.items).find(i => i.id === activeTab)?.label) || activeTab}
-          </span>
-        </div>
-      )}
-
       {/* ── Content (shown when a section is selected) ── */}
       {activeTab !== 'home' && (
       <div data-testid="settings-content" className="flex-1 overflow-y-auto overscroll-contain" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-        <div className="max-w-2xl mx-auto w-full px-4 py-5 pb-16">
-          <h2 ref={wide ? (el) => { sectionTitleRef.current = el; } : undefined} tabIndex={-1} className={`${wide ? 'block' : 'hidden'} text-center text-[15px] font-semibold text-[#15171c] mb-5 outline-none`}>
+        {/* Design 210 (settings on a computer): the open section's name as the page title, on the
+            left in ld-display, with the 32 px desktop margin; a phone names it in the header instead. */}
+        <div className={`max-w-2xl mx-auto w-full pb-16 ${wide ? 'px-8 pt-8' : 'px-4 pt-5'}`}>
+          <h2 ref={wide ? (el) => { sectionTitleRef.current = el; } : undefined} tabIndex={-1} data-testid="settings-section-title" className={`${wide ? 'block' : 'hidden'} ld-display outline-none [overflow-wrap:anywhere]`} style={{ marginBottom: 20 }}>
             {tr(PROFILE_TABS[activeTab]) || tr( SETTINGS_SECTIONS.flatMap(s => s.items).find(i => i.id === activeTab)?.label) || ''}
           </h2>
 
@@ -1051,6 +1111,13 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   onToggle={v => updateSetting('typing_indicators', v)}
                 />
                 <Row
+                  icon={<ShieldAlert size={18} />}
+                  label={tr("Scam shield")}
+                  sublabel={tr("Warns you on this device when a chat looks like a known scam. Nothing is sent anywhere.")}
+                  toggle={settings.scam_shield !== false}
+                  onToggle={v => updateSetting('scam_shield', v)}
+                />
+                <Row
                   icon={<Shield size={18} />}
                   label={tr("Screen privacy")}
                   sublabel={tr("Blurs the chat when you switch apps and turns off text selection. Browsers can't block screenshots.")}
@@ -1073,61 +1140,96 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
           {/* ════════════════════════════════════════════════════════════════════
               NOTIFICATIONS TAB
           ════════════════════════════════════════════════════════════════════ */}
-          {activeTab === 'notifications' && (
+          {activeTab === 'notifications' && (() => {
+            // Design 208 (14 Dec 2026): this device's state as an icon and a word with its one action,
+            // what the alert shows, then the switches. Not integrated (none exists): a test alert, the
+            // time of the last alert, "only the name", quiet hours and exceptions per chat (217).
+            const permission = typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : null;
+            const state = pushDeviceState({ pushSupported: push.isSupported, subscribed: push.isSubscribed, permission });
+            const copy = PUSH_DEVICE_COPY[state];
+            const StateIcon = copy.tone === 'ok' ? Check : copy.tone === 'danger' ? Ban : BellOff;
+            const standalone = typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
+            const homeScreen = needsHomeScreenForPush(state, isAppleMobile(navigator.userAgent, navigator.maxTouchPoints || 0), !!standalone);
+            const showText = !hidesNotificationContent(settings);
+            const act = async () => {
+              if (copy.action === 'unsubscribe') { await push.unsubscribe(); return; }
+              if (copy.action === 'allow') { await requestNotificationPermission(); return; }
+              if (copy.action === 'subscribe') {
+                const ok = await push.subscribe();
+                if (ok) toast.success(tr("Notifications enabled"));
+                else toast.error(tr("Could not enable notifications"));
+              }
+            };
+            return (
             <>
-              {/* Permission banner */}
-              {typeof window !== 'undefined' && 'Notification' in window && Notification.permission !== 'granted' && (
-                <div className="bg-amber-50 border border-amber-200 rounded-[14px] p-4 mb-5 flex items-start gap-3">
-                  <AlertTriangle size={17} className="text-amber-600 shrink-0 mt-0.5" />
-                  <div className="flex-1">
-                    <p className="text-[14px] font-semibold text-amber-900">{tr("Notifications disabled")}</p>
-                    <p className="text-[12px] text-amber-700 mt-0.5">{tr("Enable to never miss a message.")}</p>
+              <div className="ld-card ld-card--pad mb-5" data-testid="push-device">
+                <div className="flex items-center gap-3">
+                  <div className="flex-1 min-w-0">
+                    <p className="ld-body" style={{ fontWeight: 600 }}>{tr("This device")}</p>
+                    <span className={`ld-status ld-status--${copy.tone}`} role="status">
+                      <StateIcon size={16} strokeWidth={2.2} aria-hidden="true" />{tr(copy.word)}
+                    </span>
                   </div>
-                  <button type="button" onClick={requestNotificationPermission} className="bg-amber-600 text-white text-[12px] font-semibold px-3 py-1.5 rounded-xl shrink-0">
-                    {tr("Enable")}
-                  </button>
+                  {copy.action && copy.actionLabel && (
+                    <button
+                      type="button"
+                      onClick={() => void act()}
+                      disabled={push.isLoading}
+                      className="ld-btn ld-btn--secondary ld-btn--compact"
+                      style={{ minHeight: 44 }}
+                    >
+                      {push.isLoading ? tr("Enabling") : tr(copy.actionLabel)}
+                    </button>
+                  )}
                 </div>
-              )}
+                <p className="ld-meta mt-2">{tr(copy.text)}</p>
+                {homeScreen && <p className="ld-small mt-1">{tr("On iPhone and iPad, alerts arrive with Ledger Chat closed only after you add it to the Home Screen.")}</p>}
+              </div>
 
-              <Group title={tr("Push notifications")}>
-                <div className="px-4 py-3 flex items-center justify-between">
-                  <div>
-                    <p className="text-[15px] font-semibold text-[#15171c]">{tr("Background notifications")}</p>
-                    <p className="text-[12px] text-[#5d6574] mt-0.5">
-                      {!push.isSupported
-                        ? tr("Not supported in this browser")
-                        : push.permission === 'denied'
-                        ? tr("Blocked in your browser. Allow them in the site settings.")
-                        : tr("Get notified even when the app is closed")}
-                    </p>
-                  </div>
-                  {push.isSupported && push.permission !== 'denied' && (
-                    push.isSubscribed ? (
-                      <div className="flex items-center gap-2">
-                        <span className="text-[13px] text-[#15171c] font-semibold">{tr("On")}</span>
-                        <button onClick={push.unsubscribe} className="text-[12px] text-[#5d6574] underline">{tr("Off")}</button>
-                      </div>
-                    ) : (
+              <Group
+                title={tr("What the alert shows")}
+                footer={showText
+                  ? tr("With Ledger Chat closed, the text passes through our server and your browser's push service to reach this device.")
+                  : tr("The alert says only “New message”: not who wrote it or what.")}
+              >
+                <div role="radiogroup" aria-label={tr("What the alert shows")} data-testid="alert-preview">
+                  {([
+                    { id: 'text', label: tr("The text of the message"), sample: tr("Are we still on for Thursday?") },
+                    { id: 'none', label: tr("Only “New message”"), sample: tr("New message") },
+                  ] as const).map(o => {
+                    const on = (o.id === 'text') === showText;
+                    return (
                       <button
-                        onClick={async () => {
-                          const ok = await push.subscribe();
-                          if (ok) toast.success(tr("Notifications enabled"));
-                          else toast.error(tr("Could not enable notifications"));
-                        }}
-                        disabled={push.isLoading}
-                        className="px-4 py-2 bg-[#15171c] lg-ink hover:bg-black text-white text-[13px] font-semibold rounded-xl disabled:opacity-50 transition-colors"
+                        key={o.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => { if (!on) updateSetting('hide_notification_content', o.id !== 'text'); }}
+                        className="ld-row w-full text-left"
+                        style={{ paddingLeft: 0, paddingRight: 0 }}
                       >
-                        {push.isLoading ? tr("Enabling") : tr("Enable")}
+                        <span className="ld-radio" data-checked={on ? 'true' : 'false'} aria-hidden="true" />
+                        <span className="ld-row__text">
+                          <span className="ld-body block" style={{ fontWeight: on ? 600 : 500 }}>{o.label}</span>
+                          <span className="ld-small block">{o.sample}</span>
+                        </span>
                       </button>
-                    )
-                  )}
-                  {push.permission === 'denied' && (
-                    <span className="text-[12px] text-[#d93036] font-semibold">{tr("Blocked")}</span>
-                  )}
+                    );
+                  })}
                 </div>
               </Group>
 
-              <Group title={tr("Messages")}>
+              {/* Design 053: the muted chats and until when, each with Unmute. */}
+              <Group title={tr("Chats")}>
+                <Row
+                  icon={<BellOff size={18} />}
+                  label={tr("Muted chats")}
+                  sublabel={tr("Which chats are muted and until when")}
+                  onTap={() => setModal('muted_list')}
+                />
+              </Group>
+
+              <Group title={tr("More settings")}>
                 <Row
                   icon={<MessageSquare size={18} />}
                   label={tr("Message notifications")}
@@ -1135,9 +1237,13 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   toggle={settings.notifications_private !== false}
                   onToggle={v => updateSetting('notifications_private', v)}
                 />
-              </Group>
-
-              <Group title={tr("Sounds and vibration")}>
+                <Row
+                  icon={<Moon size={18} />}
+                  label={tr("Do not disturb")}
+                  sublabel={tr("No message alerts or banners. Calls still ring.")}
+                  toggle={!!settings.do_not_disturb}
+                  onToggle={v => updateSetting('do_not_disturb', v)}
+                />
                 <Row
                   icon={<Volume2 size={18} />}
                   label={tr("Message sound")}
@@ -1151,25 +1257,9 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   onToggle={v => updateSetting('haptics_intensity', v ? 2 : 0)}
                 />
               </Group>
-
-              <Group title={tr("Display")}>
-                <Row
-                  icon={<Eye size={18} />}
-                  label={tr("Show preview in notifications")}
-                  sublabel={tr("Off by default: alerts say only “New message”, not the text or who sent it")}
-                  toggle={settings.notifications_private !== false && !hidesNotificationContent(settings as any)}
-                  onToggle={v => updateSetting('hide_notification_content' as any, !v)}
-                />
-                <Row
-                  icon={<Moon size={18} />}
-                  label={tr("Do not disturb")}
-                  sublabel={tr("No message alerts or banners. Calls still ring.")}
-                  toggle={!!(settings as any).do_not_disturb}
-                  onToggle={v => updateSetting('do_not_disturb' as any, v)}
-                />
-              </Group>
             </>
-          )}
+            );
+          })()}
 
           {/* ════════════════════════════════════════════════════════════════════
               SECURITY TAB
@@ -1190,6 +1280,28 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   />
                 </Group>
               )}
+
+              {/* Design 202: what this device does on its own, then the account's activity (212). The board's
+                  passkey list and "Lock after" are not here: the app keeps no list of passkeys and the lock has
+                  no delay. Screen privacy is the same switch as in Privacy. */}
+              <Group title={tr("On this device")}>
+                <Row
+                  icon={<EyeOff size={18} />}
+                  label={tr("Screen privacy")}
+                  sublabel={tr("Blurs the chat when you switch apps and turns off text selection. Browsers can't block screenshots.")}
+                  toggle={!!settings.anti_screenshot}
+                  onToggle={v => updateSetting('anti_screenshot', v)}
+                />
+              </Group>
+
+              <Group title={tr("Activity")}>
+                <Row
+                  icon={<History size={18} />}
+                  label={tr("Last accesses")}
+                  sublabel={tr("When each device of your account was last active")}
+                  onTap={() => setModal('last_access')}
+                />
+              </Group>
 
               <Group title={tr("Encryption")} footer={tr("Direct messages use XMTP with MLS. Messages marked as sent through the server fallback are not end to end encrypted.")}>
                 <Row
@@ -1264,6 +1376,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               <Group title={tr("Danger zone")} footer={tr("These actions are permanent and cannot be undone.")}>
                 <Row icon={<RefreshCw size={18} />} label={tr("Clear all caches")} onTap={() => setModal('clearCache')} />
                 <Row icon={<Trash2 size={18} />} label={tr("Delete all data")} danger onTap={() => setModal('nuke')} />
+                <Row icon={<UserX size={18} />} label={tr("Delete account")} danger onTap={() => setModal('deleteAccount')} />
               </Group>
             </>
           )}
@@ -1273,6 +1386,32 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
           ════════════════════════════════════════════════════════════════════ */}
           {activeTab === 'chat' && (
             <>
+              {/* Design 205 (14 Dec 2026): the default timer for new chats, chosen in place. The same
+                  AUTO_DELETE_OPTIONS the sender enforces (lib/chat/autoDelete.ts sendBurnSeconds). */}
+              <Group title={tr("Disappearing messages for new chats")} footer={tr("A chat's own timer wins over this one. Someone can still take a screenshot before a message disappears.")}>
+                <div role="radiogroup" aria-label={tr("Disappearing messages for new chats")} data-testid="chats-default-timer">
+                  {AUTO_DELETE_OPTIONS.map(opt => {
+                    const on = (settings.auto_delete_timer || 'off') === opt;
+                    return (
+                      <button
+                        key={opt}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => { if (!on) updateSetting('auto_delete_timer', opt); }}
+                        className="ld-row w-full text-left"
+                        style={{ paddingLeft: 0, paddingRight: 0 }}
+                      >
+                        <span className="ld-row__text">
+                          <span className="ld-body" style={{ fontWeight: on ? 600 : 500 }}>{opt === 'off' ? tr("Off") : tr(opt)}</span>
+                        </span>
+                        {on && <Check size={18} aria-hidden="true" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </Group>
+
               <Group title={tr("Appearance and themes")}>
                 <LanguagePicker account={myAddress} />
                 <Row
@@ -1295,14 +1434,14 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                 />
                 <Row
                   icon={<Sliders size={18} />}
-                  label={tr("Font size")}
-                  value={textSizeLabel(settings.text_size ?? DEFAULT_TEXT_SIZE_LEVEL)}
+                  label={tr("Text size")}
+                  value={tr(textSizeName(settings.text_size ?? DEFAULT_TEXT_SIZE_LEVEL))}
                   onTap={() => setModal('font_size')}
                 />
                 <Row
                   icon={<MessageSquare size={18} />}
-                  label={tr("Bubble style")}
-                  value={tr(BUBBLE_STYLES.find(b => b.id === settings.bubble_style)?.label) ?? tr("Default")}
+                  label={tr("Bubbles and density")}
+                  value={`${tr(BUBBLE_STYLES.find(b => b.id === settings.bubble_style)?.label ?? "Default")} · ${tr(CHAT_DENSITIES.find(d => d.value === chatDensityOf(settings.ui_density))!.label)}`}
                   onTap={() => setStudio('bubbles')}
                 />
                 <Row
@@ -1318,7 +1457,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                 <Row
                   icon={<Send size={18} />}
                   label={tr("Enter to send")}
-                  sublabel={tr("Press Enter to send, Shift+Enter for newline")}
+                  sublabel={tr("On a computer. Shift+Enter makes a new line.")}
                   toggle={settings.enter_to_send !== false}
                   onToggle={v => updateSetting('enter_to_send', v)}
                 />
@@ -1348,15 +1487,65 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
           ════════════════════════════════════════════════════════════════════ */}
           {activeTab === 'calls' && (
             <>
-
-
-              <Group title={tr("Privacy")} footer={tr("IP masking uses a TURN relay when one is configured on the server. If none is set, calls between different networks may not connect. Voice and video stay encrypted with DTLS-SRTP either way.")}>
+              {/* Design 165 (wave 42). "Network": the same switch as before (webrtc_ip_masking, on by
+                  default; LedgerChatV2 sets iceTransportPolicy 'relay'), named as the board names it.
+                  Not here, because the code has no such setting: who can call you, the relay's name. */}
+              <Group title={tr("Network")} footer={tr("IP masking uses a TURN relay when one is configured on the server. If none is set, calls between different networks may not connect. Voice and video stay encrypted with DTLS-SRTP either way.")}>
                 <Row
                   icon={<Shield size={18} />}
-                  label={tr("IP address masking")}
-                  sublabel={tr("Hides your real IP from callers")}
+                  label={tr("Always through the relay")}
+                  sublabel={tr("Hides your IP address from the other person; a little more delay")}
                   toggle={!!settings.webrtc_ip_masking}
                   onToggle={v => updateSetting('webrtc_ip_masking', v)}
+                />
+              </Group>
+
+              {/* Design 180 (wave 53): how a call starts (lib/calls/start-prefs.ts, applied by LedgerChatV2
+                  to the call's single getUserMedia). Synced settings: the same on all your devices. Not
+                  from the board: «Automatic» (HD already lowers itself under congestion) and the camera
+                  (chosen in the call with «Flip»). */}
+              <Group title={tr("Video quality")}>
+                <div role="radiogroup" aria-label={tr("Video quality")} data-testid="call-video-quality">
+                  {([
+                    { saver: false, label: tr("HD"), text: tr("Up to 720p; lowers itself on a weak connection") },
+                    { saver: true, label: tr("Data saver"), text: tr("360p, 15 frames per second") },
+                  ] as const).map(o => {
+                    const on = (settings.call_data_saver === true) === o.saver;
+                    return (
+                      <button
+                        key={String(o.saver)}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => { if (!on) updateSetting('call_data_saver', o.saver); }}
+                        className="ld-row w-full text-left"
+                        style={{ paddingLeft: 0, paddingRight: 0 }}
+                      >
+                        <span className="ld-radio" data-checked={on ? 'true' : 'false'} aria-hidden="true" />
+                        <span className="ld-row__text">
+                          <span className="ld-body block" style={{ fontWeight: on ? 600 : 500 }}>{o.label}</span>
+                          <span className="ld-small block">{o.text}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </Group>
+
+              <Group title={tr("When a call starts")} footer={tr("These apply when a call starts, on all your devices. During a call, More › Call settings changes them for that call.")}>
+                <Row
+                  icon={<VideoOff size={18} />}
+                  label={tr("Start video calls with the camera off")}
+                  sublabel={tr("Turn it on in the call when you are ready")}
+                  toggle={settings.call_camera_off === true}
+                  onToggle={v => updateSetting('call_camera_off', v)}
+                />
+                <Row
+                  icon={<Mic size={18} />}
+                  label={tr("Reduce background noise")}
+                  sublabel={tr("Noise suppression on your microphone")}
+                  toggle={settings.call_noise_suppression !== false}
+                  onToggle={v => updateSetting('call_noise_suppression', v)}
                 />
               </Group>
 
@@ -1369,6 +1558,14 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   onToggle={v => updateSetting('haptics_intensity', v ? 2 : 0)}
                 />
               </Group>
+
+              {/* The board's "This device" rows (microphone, sound) live in the call itself: More › Call
+                  settings in LedgerChatV2 (noise suppression; data saver in a video call; where you hear
+                  the call only where the browser can choose it, setSinkId). Said, not duplicated. */}
+              <p className="ld-note" data-testid="calls-in-call-note">
+                <Info size={16} strokeWidth={2} aria-hidden="true" style={{ flex: 'none', marginTop: 1 }} />
+                <span>{tr("During a call, More › Call settings has noise suppression, data saver for video and, where the browser allows it, where you hear the call.")}</span>
+              </p>
             </>
           )}
 
@@ -1383,16 +1580,17 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                 const pct = storageUsage?.originBytes != null && storageUsage.quotaBytes ? Math.min(100, (storageUsage.originBytes / storageUsage.quotaBytes) * 100) : 0;
                 const count = storageUsage?.localCount ?? 0;
                 return (
-                  <div className="lg-card rounded-2xl p-5 mb-6" aria-busy={!storageUsage}>
-                    <p className="text-[12px] text-[#5d6574] font-semibold mb-3">{tr("Local storage used")}</p>
+                  <div className="ld-card ld-card--pad mb-6" aria-busy={!storageUsage} data-testid="storage-summary">
+                    {/* Design 203 (14 Dec 2026): the total on this device first, then each kind as a row. */}
+                    <p className="ld-meta mb-2">{tr("On this device")}</p>
                     <div className="flex items-end gap-2 mb-3">
-                      <p className="text-[40px] font-semibold text-[#15171c] leading-none tabular-nums">{storageUsage ? shown.value : '…'}</p>
-                      <p className="text-[16px] font-semibold text-[#5d6574] mb-1">{tr(shown.unit)}</p>
+                      <p className="leading-none tabular-nums" style={{ fontSize: 36, fontWeight: 600, color: 'var(--ld-ink)' }}>{storageUsage ? shown.value : '…'}</p>
+                      <p className="ld-meta mb-1" style={{ fontSize: 16, fontWeight: 600 }}>{tr(shown.unit)}</p>
                     </div>
-                    <div className="w-full bg-[#e4e7ec] rounded-full h-2">
-                      <div className="bg-[#15171c] h-2 rounded-full transition-all" style={{ width: `${Math.max(pct, storageUsage ? 1 : 0)}%` }} />
+                    <div className="w-full rounded-full h-2" style={{ background: 'var(--ld-line)' }} role="img" aria-label={tr("{value} {unit} used on this device", { value: shown.value, unit: tr(shown.unit) })}>
+                      <div className="h-2 rounded-full" style={{ background: 'var(--ld-ink)', width: `${Math.max(pct, storageUsage ? 1 : 0)}%` }} />
                     </div>
-                    <p className="text-[12px] text-[#5d6574] mt-2">{tr("Everything this site keeps in this browser, as the browser counts it.")}</p>
+                    <p className="ld-small mt-2">{tr("Everything this site keeps in this browser, as the browser counts it.")}</p>
                     {storageUsage && (() => {
                       const opfs = storageUsage.opfsFiles.reduce((a, f) => a + f.bytes, 0);
                       const d = storageUsage.details;
@@ -1403,18 +1601,18 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                         { label: tr("Settings and lists"), bytes: storageUsage.localBytes, hint: tr("{count} Ledger Chat items.", { count }) },
                       ].filter(r => r.bytes > 0 || r.label === tr("Settings and lists"));
                       return (
-                        <div className="mt-4 border-t border-[#f0f1f4]">
+                        <ul className="mt-3 list-none m-0 p-0" data-testid="storage-kinds">
                           {rows.map(r => { const f = formatBytes(r.bytes); return (
-                            <div key={r.label} className="flex items-start justify-between gap-3 py-2.5 border-b border-[#f0f1f4] last:border-0">
-                              <div className="min-w-0">
-                                <p className="text-[13.5px] font-medium text-[#15171c]">{r.label}</p>
-                                <p className="text-[12px] text-[#5d6574] leading-snug">{r.hint}</p>
-                              </div>
-                              <p className="text-[13.5px] font-semibold text-[#15171c] tabular-nums shrink-0">{f.value} {tr(f.unit)}</p>
-                            </div>
+                            <li key={r.label} className="ld-row" style={{ paddingLeft: 0, paddingRight: 0, alignItems: 'flex-start' }}>
+                              <span className="ld-row__text">
+                                <span className="ld-body" style={{ fontWeight: 500 }}>{r.label}</span>
+                                <span className="ld-small">{r.hint}</span>
+                              </span>
+                              <span className="ld-body tabular-nums shrink-0" style={{ fontWeight: 600 }}>{f.value} {tr(f.unit)}</span>
+                            </li>
                           ); })}
-                          {!d && <p className="text-[12px] text-[#5d6574] pt-2">{tr("This browser does not report the split by kind; the total above is exact.")}</p>}
-                        </div>
+                          {!d && <li className="ld-small pt-2">{tr("This browser does not report the split by kind; the total above is exact.")}</li>}
+                        </ul>
                       );
                     })()}
                   </div>
@@ -1425,7 +1623,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
 
               <Group title={tr("Manage")} footer={tr("Clearing cache removes temporary data only. Your conversations are stored via XMTP and are safe.")}>
                 <Row icon={<RefreshCw size={18} />} label={tr("Clear cache")} sublabel={tr("Remove temporary files")} onTap={() => setModal('clearCache')} />
-                <Row icon={<HardDrive size={18} />} label={tr("Manage media")} sublabel={tr("Photos, videos, and files")} onTap={() => setModal('manage_media')} />
+                <Row icon={<HardDrive size={18} />} label={tr("Manage media")} sublabel={tr("Cached photos and previews")} onTap={() => setModal('manage_media')} />
               </Group>
 
               <Group>
@@ -1443,6 +1641,8 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
           )}
 
           {/* PAYMENTS TAB (Including Native zk.money Aztec Private Payments) */}
+          {activeTab === 'about' && <AboutPanel />}
+
           {activeTab === 'payments' && (
             <div className="space-y-6">
               {/* Real private wallet: balances, Fee Juice and local storage, read on this device only. */}
@@ -1567,6 +1767,8 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
         onSelectTheme={(t) => updateSetting('chat_theme', t.id as any)}
         onSelectBubbleStyle={(id) => updateSetting('bubble_style', id as any)}
         onSelectWallpaper={(w) => updateSetting('chat_background', w.id as any)}
+        currentDensity={settings.ui_density}
+        onSelectDensity={(d) => updateSetting('ui_density', d)}
         onClose={() => setStudio(null)}
       />
 
@@ -1585,18 +1787,30 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', stiffness: 340, damping: 30 }}
-              className="w-full max-w-lg lg-sheet rounded-t-[28px] overflow-hidden"
-              style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
+              className="w-full max-w-lg lg-sheet rounded-t-[28px] overflow-hidden flex flex-col"
+              style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))', maxHeight: 'calc(100dvh - max(12px, env(safe-area-inset-top)))' }}
             >
               {/* Handle */}
               <div className="flex justify-center pt-3 pb-1">
                 <div className="w-10 h-1 rounded-full bg-[#e4e7ec]" />
               </div>
+              {/* Visibility (16 Dec 2026, docs/plan/PROMPT_MODERACION_Y_SOPORTE.md §6): the sheet is capped at the screen's
+                  height and its content scrolls here. It used to grow past the top edge, where its title and close button
+                  could not be reached (Linked devices with several computers). */}
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-testid="settings-sheet-scroll">
 
               {/* ── Linked devices (WhatsApp / Signal model) ── */}
               {modal === 'linked_devices' && (
                 <LinkedDevicesPanel address={walletAddrForDevices} onClose={() => setModal(null)} />
               )}
+
+              {/* ── Last accesses (design 212): read only; unlinking stays in Linked devices ── */}
+              {modal === 'last_access' && (
+                <LastAccessPanel onClose={() => setModal(null)} onOpenDevices={() => setModal('linked_devices')} />
+              )}
+
+              {/* ── What our server sees (design 220): from lib/privacy/server-sees.ts; the full page is linked inside ── */}
+              {modal === 'server_sees' && <ServerSeesPanel onClose={() => setModal(null)} />}
 
               {/* ── Messaging status (2 Dec 2026): is messaging working on this device? ── */}
               {modal === 'messaging_status' && <MessagingStatusPanel onClose={() => setModal(null)} />}
@@ -1636,7 +1850,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="text-[20px] font-semibold text-[#15171c]">{tr("How your chats are protected")}</h3>
                     <button type="button" onClick={() => setModal(null)} aria-label={tr("Close")} className="icon-btn w-8 h-8 rounded-full lg-pill flex items-center justify-center shrink-0">
-                      <X size={16} className="text-[#5d6574]" />
+                      <X size={16} className="text-[#5b606b]" />
                     </button>
                   </div>
                   {[
@@ -1674,36 +1888,56 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               )}
 
               {/* ── Font Size ── */}
-              {modal === 'font_size' && (
-                <div className="px-6 pb-6">
-                  <h3 className="text-[20px] font-semibold text-[#15171c] mb-5">{tr("Font size")}</h3>
-                  <div className="lg-card rounded-2xl p-4 mb-5">
-                    <p style={{ fontSize: `${chatTextPx(settings.text_size ?? DEFAULT_TEXT_SIZE_LEVEL)}px` }} className="text-[#15171c] text-center">
-                      {tr("Preview text at this size")}
-                    </p>
+              {modal === 'font_size' && (() => {
+                // Design 226 (14 Dec 2026): two bubbles at the chosen size, five stops, the size in words and px.
+                const level = textSizeLevel(settings.text_size ?? DEFAULT_TEXT_SIZE_LEVEL);
+                const px = chatTextPx(level);
+                const names = TEXT_SIZE_NAMES;
+                return (
+                  <div className="px-5 pb-5 flex flex-col gap-3" data-testid="text-size">
+                    <h3 className="ld-title">{tr("Text size")}</h3>
+                    <div className="ld-card ld-card--pad flex flex-col gap-2" aria-hidden="true">
+                      <p className="self-start rounded-2xl bg-[var(--ld-subtle)] px-3 py-2 text-[#15171c]" style={{ fontSize: `${px}px` }}>{tr("Is Thursday at 10 good for you?")}</p>
+                      <p className="self-end rounded-2xl bg-[#15171c] px-3 py-2 text-white" style={{ fontSize: `${px}px` }}>{tr("Yes, perfect. I'll bring the plans.")}</p>
+                    </div>
+                    <div className="ld-card ld-card--pad">
+                      <div className="flex items-center gap-3">
+                        <span className="text-[12px] font-semibold text-[#15171c]" aria-hidden="true">A</span>
+                        <div role="radiogroup" aria-label={tr("Text size")} className="relative flex flex-1 items-center justify-between">
+                          <span className="absolute left-2 right-2 top-1/2 h-px bg-[var(--ld-line)]" aria-hidden="true" />
+                          {TEXT_SIZE_PX.map((v, i) => (
+                            <button
+                              key={v}
+                              type="button"
+                              role="radio"
+                              aria-checked={i === level}
+                              aria-label={`${tr(names[i])} · ${v} px`}
+                              onClick={() => updateSetting('text_size', i)}
+                              className="relative z-[1] flex h-11 w-11 items-center justify-center"
+                            >
+                              <span className={`block rounded-full ${i === level ? 'h-5 w-5 bg-[#15171c]' : i < level ? 'h-2.5 w-2.5 bg-[#15171c]' : 'h-2.5 w-2.5 bg-[#c9ced6]'}`} />
+                            </button>
+                          ))}
+                        </div>
+                        <span className="text-[20px] font-semibold text-[#15171c]" aria-hidden="true">A</span>
+                      </div>
+                      <p className="ld-meta text-center mt-1 tabular-nums" role="status">{tr(names[level])} · {px} px</p>
+                    </div>
+                    <div className="ld-note"><span style={{ flex: 'none', marginTop: 2 }}><FileText size={16} aria-hidden="true" /></span><span>{tr("Changes the size of the text in your chats.")}</span></div>
+                    {/* Design 235 (14 Dec 2026): on a computer, the browser's own zoom enlarges the whole window. */}
+                    <div className="hidden md:block" data-testid="text-size-desktop-note">
+                      <div className="ld-note"><span style={{ flex: 'none', marginTop: 2 }}><Monitor size={16} aria-hidden="true" /></span><span>{tr("On a computer you can also enlarge the whole window with Ctrl + and Ctrl − (⌘ + and ⌘ − on a Mac).")}</span></div>
+                    </div>
+                    <button type="button" onClick={() => setModal(null)} className="ld-btn ld-btn--primary">{tr("Done")}</button>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-[12px] text-[#5d6574] font-semibold">A</span>
-                    <input
-                      type="range"
-                      min={0}
-                      max={4}
-                      step={1}
-                      value={settings.text_size ?? DEFAULT_TEXT_SIZE_LEVEL}
-                      onChange={e => updateSetting('text_size', parseInt(e.target.value))}
-                      className="flex-1 accent-[#15171c]"
-                    />
-                    <span className="text-[18px] text-[#5d6574] font-semibold">A</span>
-                  </div>
-                  <button type="button" onClick={() => setModal(null)} className="w-full mt-5 py-4 bg-[#15171c] lg-ink rounded-2xl text-white font-semibold text-[16px]">{tr("Done")}</button>
-                </div>
-              )}
+                );
+              })()}
 
               {/* ── Font Family ── */}
               {modal === 'font_family' && (
                 <div className="px-6 pb-6">
                   <h3 className="text-[20px] font-semibold text-[#15171c] mb-2">{tr("Font family")}</h3>
-                  <p className="text-[13px] text-[#5d6574] mb-5">{tr("Change the typeface used across all chat messages and transcripts.")}</p>
+                  <p className="text-[13px] text-[#5b606b] mb-5">{tr("Change the typeface used across all chat messages and transcripts.")}</p>
                   {CHAT_FONTS.map(font => {
                     const isSel = resolveChatFont(settings.font_family).id === font.id;
                     return (
@@ -1721,7 +1955,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                       >
                         <div className="text-left">
                           <p className="font-semibold text-[15px]" style={{ fontFamily: font.stack, letterSpacing: font.letterSpacing }}>{tr(font.label)}</p>
-                          <p className={`text-[12px] mt-0.5 ${isSel ? 'text-white/70' : 'text-[#5d6574]'}`}>{tr(font.desc)}</p>
+                          <p className={`text-[12px] mt-0.5 ${isSel ? 'text-white/70' : 'text-[#5b606b]'}`}>{tr(font.desc)}</p>
                         </div>
                         {isSel && <Check size={18} />}
                       </button>
@@ -1734,17 +1968,59 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               {modal === 'history_backup' && <HistoryBackupSheet account={myAddress || address} onClose={() => setModal(null)} />}
               {modal === 'aztec_node' && <NodeChoiceSheet onClose={() => setModal(null)} />}
               {modal === 'payments_settings' && <PaymentsSettingsSheet onClose={() => setModal(null)} />}
-              {modal === 'clearCache' && (
-                <div className="px-6 pb-6">
-                  <h3 className="text-[20px] font-semibold text-[#15171c] mb-2">{tr("Clear cache")}</h3>
-                  <p className="text-[14px] text-[#5d6574] mb-6 leading-relaxed">{tr("Removes the offline app files, the prover parameters (downloaded again on your next private payment), cached images and the local copy of messages (they come back from your encrypted inbox). Your message database, private wallet, contacts and settings are kept.")}</p>
-                  <button type="button" onClick={purgeCache} className="w-full py-4 bg-[#e5484d] rounded-2xl text-white font-semibold text-[16px]">
-                    {tr("Clear Cache")}
-                  </button>
-                  <button type="button" onClick={() => setModal(null)} className="w-full py-3 mt-2 text-[#5d6574] font-semibold text-[16px]">
-                    {tr("Cancel")}
-                  </button>
-                </div>
+              {modal === 'clearCache' && (() => {
+                // Design 215 (14 Dec 2026): what goes and what stays, then one action. The board lists
+                // space per chat; the app does not measure files per chat, so it lists what this button
+                // really removes (purgeCache above), with sizes only where the browser reports them.
+                const d = storageUsage?.details;
+                const total = storageUsage?.originBytes != null ? formatBytes(storageUsage.originBytes) : null;
+                const offline = d ? formatBytes(d.caches + d.serviceWorker) : null;
+                const media = storageUsage ? formatBytes(storageUsage.mediaBytes) : null;
+                const removed: { label: string; hint: string; size: { value: string; unit: string } | null }[] = [
+                  { label: tr("Offline app files"), hint: tr("The app downloads them again on your next visit."), size: offline },
+                  { label: tr("Prover parameters"), hint: tr("Downloaded again on your next private payment."), size: null },
+                  { label: tr("Cached photos and previews"), hint: tr("Copies kept in this browser."), size: media },
+                  { label: tr("Local copy of messages"), hint: tr("They come back from your encrypted inbox."), size: null },
+                ];
+                return (
+                  <div className="px-5 pb-5 flex flex-col gap-3" data-testid="free-space">
+                    <div>
+                      <h3 className="ld-title">{tr("Clear cache")}</h3>
+                      {total && <p className="ld-meta mt-1 tabular-nums">{tr("{value} {unit} on this device", { value: total.value, unit: tr(total.unit) })}</p>}
+                    </div>
+                    <p className="ld-label">{tr("What is removed")}</p>
+                    <ul className="ld-card list-none m-0 p-0">
+                      {removed.map(r => (
+                        <li key={r.label} className="ld-row" style={{ alignItems: 'flex-start' }}>
+                          <span className="ld-row__text">
+                            <span className="ld-body block" style={{ fontWeight: 500 }}>{r.label}</span>
+                            <span className="ld-small block">{r.hint}</span>
+                          </span>
+                          {r.size && <span className="ld-meta tabular-nums shrink-0">{r.size.value} {tr(r.size.unit)}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="ld-note"><span style={{ flex: 'none', marginTop: 2 }}><Check size={16} aria-hidden="true" /></span><span>{tr("Your message database, private wallet, contacts and settings are kept. Ledger Chat reloads when it finishes.")}</span></div>
+                    <button type="button" onClick={purgeCache} className="ld-btn ld-btn--secondary ld-btn--danger w-full" style={{ height: 48 }}>
+                      <RefreshCw size={16} aria-hidden="true" />{tr("Clear cache")}
+                    </button>
+                    <button type="button" onClick={() => setModal(null)} className="ld-btn ld-btn--text w-full">
+                      {tr("Cancel")}
+                    </button>
+                  </div>
+                );
+              })()}
+
+              {/* ── Delete account (design 020): the server first, then this device ── */}
+              {modal === 'deleteAccount' && (
+                <DeleteAccountSheet
+                  onClose={() => setModal(null)}
+                  onDeleted={async () => {
+                    await wipeLocalChatData(myAddress).catch(() => {});
+                    toast.success(tr("Your account was deleted."));
+                    await nuclearDisconnect().catch(() => {});
+                  }}
+                />
               )}
 
               {/* ── Nuke ── */}
@@ -1759,7 +2035,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               {modal === 'signout' && (
                 <div className="px-6 pb-6">
                   <h3 className="text-[20px] font-semibold text-[#15171c] mb-2">{tr("Sign out?")}</h3>
-                  <p className="text-[14px] text-[#5d6574] mb-6 leading-relaxed">
+                  <p className="text-[14px] text-[#5b606b] mb-6 leading-relaxed">
                     {tr("This ends your session on this device and disconnects your wallet. Your chats stay in your encrypted inbox; sign in again with the same wallet to see them.")}
                   </p>
                   <button
@@ -1770,7 +2046,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   >
                     {signingOut ? tr("Signing out…") : tr("Sign out")}
                   </button>
-                  <button type="button" disabled={signingOut} onClick={() => setModal(null)} className="w-full py-3 mt-2 text-[#5d6574] font-semibold text-[16px]">
+                  <button type="button" disabled={signingOut} onClick={() => setModal(null)} className="w-full py-3 mt-2 text-[#5b606b] font-semibold text-[16px]">
                     {tr("Cancel")}
                   </button>
                 </div>
@@ -1780,28 +2056,48 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               {/* ── Blocked Addresses ── */}
               {modal === 'blocked_list' && <BlockListModal account={myAddress} onClose={() => setModal(null)} />}
 
+              {/* ── Muted chats (053) ── */}
+              {modal === 'muted_list' && <MutedChatsSheet account={myAddress} onClose={() => setModal(null)} />}
+
               {/* ── Manage Media ── */}
               {modal === 'manage_media' && (() => {
-                const totalBytes = storageUsage?.mediaBytes ?? 0; const mediaCount = storageUsage?.mediaCount ?? 0;
-                const mb = (totalBytes / (1024 * 1024)).toFixed(2);
+                // Design 215 (14 Dec 2026): the size on this device, one row per kind with its own action,
+                // and what stays. Only photos and previews cached as data in this browser are measured
+                // here (lib/storage/usage.ts), so that is the one row; there is no split per chat.
+                const media = formatBytes(storageUsage?.mediaBytes ?? 0); const mediaCount = storageUsage?.mediaCount ?? 0;
                 return (
-                  <div className="px-6 pb-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-[20px] font-semibold text-[#15171c]">{tr("Manage media")}</h3>
-                      <button type="button" onClick={() => setModal(null)} className="icon-btn w-8 h-8 rounded-full lg-pill flex items-center justify-center"><X size={16} className="text-[#5d6574]" /></button>
+                  <div className="px-5 pb-5 flex flex-col gap-3" data-testid="manage-media">
+                    <div className="flex items-start gap-2">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="ld-title">{tr("Manage media")}</h3>
+                        <p className="ld-meta mt-1 tabular-nums" aria-busy={!storageUsage}>{storageUsage ? tr("{value} {unit} on this device", { value: media.value, unit: tr(media.unit) }) : tr("Checking…")}</p>
+                      </div>
+                      <button type="button" onClick={() => setModal(null)} className="ld-icon-btn" aria-label={tr("Close")}><X size={20} aria-hidden="true" /></button>
                     </div>
-                    <div className="lg-card rounded-2xl p-5 mb-5">
-                      <p className="text-[13px] text-[#5d6574] mb-1">{tr("Cached media storage")}</p>
-                      <p className="text-[28px] font-semibold text-[#15171c]">{mb} <span className="text-[16px] font-medium text-[#5d6574]">{tr("MB")}</span></p>
-                      <p className="text-[12px] text-[#5d6574] mt-1">{(mediaCount === 1 ? tr("1 media item") : tr("{mediaCount} media items", { mediaCount }))}</p>
-                      <div className="mt-3 h-2 bg-[#e4e7ec] rounded-full overflow-hidden"><div className="h-full bg-[#15171c] rounded-full" style={{ width: `${Math.min((parseFloat(mb) / 10) * 100, 100)}%` }} /></div>
+                    <div className="ld-card">
+                      <div className="ld-row">
+                        <span className="ld-row__icon" aria-hidden="true"><HardDrive size={18} /></span>
+                        <span className="ld-row__text">
+                          <span className="ld-body block" style={{ fontWeight: 500 }}>{tr("Cached photos and previews")}</span>
+                          <span className="ld-small block tabular-nums">{mediaCount === 1 ? tr("1 media item") : tr("{mediaCount} media items", { mediaCount })} · {media.value} {tr(media.unit)}</span>
+                        </span>
+                        <button
+                          type="button"
+                          disabled={mediaCount === 0}
+                          onClick={() => { const n = purgeCachedMedia(); toast.success(n === 1 ? tr("Cleared 1 cached item") : tr("Cleared {count} cached items", { count: n })); setStorageTick(t => t + 1); setModal(null); }}
+                          className="ld-btn ld-btn--secondary ld-btn--compact ld-btn--danger"
+                          style={{ minHeight: 44 }}
+                          aria-label={tr("Clear media cache")}
+                        >{tr("Clear")}</button>
+                      </div>
                     </div>
-                    <button type="button" onClick={() => { const n = purgeCachedMedia(); toast.success(n === 1 ? tr("Cleared 1 cached item") : tr("Cleared {count} cached items", { count: n })); setStorageTick(t => t + 1); setModal(null); }} className="w-full py-4 bg-[#e5484d] rounded-2xl text-white font-semibold text-[16px] mb-2">{tr("Clear media cache")}</button>
-                    <button type="button" onClick={() => setModal(null)} className="w-full py-3 text-[#5d6574] font-semibold text-[16px]">{tr("Cancel")}</button>
+                    <div className="ld-note"><span style={{ flex: 'none', marginTop: 2 }}><Info size={16} aria-hidden="true" /></span><span>{tr("Only the copies kept in this browser are removed. Your messages are not touched.")}</span></div>
+                    <button type="button" onClick={() => setModal(null)} className="ld-btn ld-btn--text w-full">{tr("Cancel")}</button>
                   </div>
                 );
               })()}
 
+              </div>
             </motion.div>
           </motion.div>
         )}

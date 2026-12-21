@@ -1,0 +1,574 @@
+[
+  {
+    "screen": "support-list",
+    "viewport": "320",
+    "zoom": 2,
+    "dark": false,
+    "file": "support-list-320-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "support-thread",
+    "viewport": "320",
+    "zoom": 2,
+    "dark": false,
+    "file": "support-thread-320-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "support-new-appeal",
+    "viewport": "320",
+    "zoom": 2,
+    "dark": false,
+    "file": "support-new-appeal-320-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-reports",
+    "viewport": "320",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-reports-320-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-communities",
+    "viewport": "320",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-communities-320-zoom2.png",
+    "problems": [
+      "squeezed text 134 px: \"free xxx 🔞 Supercalifragilist\""
+    ]
+  },
+  {
+    "screen": "operator-ask-sheet",
+    "viewport": "320",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-ask-sheet-320-zoom2.png",
+    "problems": [
+      "squeezed text 134 px: \"free xxx 🔞 Supercalifragilist\""
+    ]
+  },
+  {
+    "screen": "operator-suspensions",
+    "viewport": "320",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-suspensions-320-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-tickets",
+    "viewport": "320",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-tickets-320-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "settings-linked-devices",
+    "viewport": "320",
+    "zoom": 2,
+    "dark": false,
+    "file": "settings-linked-devices-320-zoom2.png",
+    "problems": [
+      "squeezed text 92 px: \"Export or restore this device'\"",
+      "squeezed text 71 px: \"They stay on your other device\""
+    ]
+  },
+  {
+    "screen": "settings-tip-token",
+    "viewport": "320",
+    "zoom": 2,
+    "dark": false,
+    "file": "settings-tip-token-320-zoom2.png",
+    "problems": [
+      "squeezed text 72 px: \"ETH, USDC or USDT on Ethereum \"",
+      "squeezed text 66 px: \"A closed beta for invited peop\"",
+      "squeezed text 12 px: \"A local alias. Payments use yo\"",
+      "squeezed text 62 px: \"Show Payment, Tip and private \""
+    ]
+  },
+  {
+    "screen": "support-list",
+    "viewport": "390",
+    "zoom": 2,
+    "dark": false,
+    "file": "support-list-390-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "support-thread",
+    "viewport": "390",
+    "zoom": 2,
+    "dark": false,
+    "file": "support-thread-390-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "support-new-appeal",
+    "viewport": "390",
+    "zoom": 2,
+    "dark": false,
+    "file": "support-new-appeal-390-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-reports",
+    "viewport": "390",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-reports-390-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-communities",
+    "viewport": "390",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-communities-390-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-ask-sheet",
+    "viewport": "390",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-ask-sheet-390-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-suspensions",
+    "viewport": "390",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-suspensions-390-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-tickets",
+    "viewport": "390",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-tickets-390-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "settings-linked-devices",
+    "viewport": "390",
+    "zoom": 2,
+    "dark": false,
+    "file": "settings-linked-devices-390-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "settings-tip-token",
+    "viewport": "390",
+    "zoom": 2,
+    "dark": false,
+    "file": "settings-tip-token-390-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "support-list",
+    "viewport": "412",
+    "zoom": 2,
+    "dark": false,
+    "file": "support-list-412-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "support-thread",
+    "viewport": "412",
+    "zoom": 2,
+    "dark": false,
+    "file": "support-thread-412-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "support-new-appeal",
+    "viewport": "412",
+    "zoom": 2,
+    "dark": false,
+    "file": "support-new-appeal-412-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-reports",
+    "viewport": "412",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-reports-412-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-communities",
+    "viewport": "412",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-communities-412-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-ask-sheet",
+    "viewport": "412",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-ask-sheet-412-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-suspensions",
+    "viewport": "412",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-suspensions-412-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-tickets",
+    "viewport": "412",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-tickets-412-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "settings-linked-devices",
+    "viewport": "412",
+    "zoom": 2,
+    "dark": false,
+    "file": "settings-linked-devices-412-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "settings-tip-token",
+    "viewport": "412",
+    "zoom": 2,
+    "dark": false,
+    "file": "settings-tip-token-412-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "support-list",
+    "viewport": "768",
+    "zoom": 2,
+    "dark": false,
+    "file": "support-list-768-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "support-thread",
+    "viewport": "768",
+    "zoom": 2,
+    "dark": false,
+    "file": "support-thread-768-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "support-new-appeal",
+    "viewport": "768",
+    "zoom": 2,
+    "dark": false,
+    "file": "support-new-appeal-768-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-reports",
+    "viewport": "768",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-reports-768-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-communities",
+    "viewport": "768",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-communities-768-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-ask-sheet",
+    "viewport": "768",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-ask-sheet-768-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-suspensions",
+    "viewport": "768",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-suspensions-768-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-tickets",
+    "viewport": "768",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-tickets-768-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "settings-linked-devices",
+    "viewport": "768",
+    "zoom": 2,
+    "dark": false,
+    "file": "settings-linked-devices-768-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "settings-tip-token",
+    "viewport": "768",
+    "zoom": 2,
+    "dark": false,
+    "file": "settings-tip-token-768-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "support-list",
+    "viewport": "1280",
+    "zoom": 2,
+    "dark": false,
+    "file": "support-list-1280-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "support-thread",
+    "viewport": "1280",
+    "zoom": 2,
+    "dark": false,
+    "file": "support-thread-1280-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "support-new-appeal",
+    "viewport": "1280",
+    "zoom": 2,
+    "dark": false,
+    "file": "support-new-appeal-1280-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-reports",
+    "viewport": "1280",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-reports-1280-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-communities",
+    "viewport": "1280",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-communities-1280-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-ask-sheet",
+    "viewport": "1280",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-ask-sheet-1280-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-suspensions",
+    "viewport": "1280",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-suspensions-1280-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-tickets",
+    "viewport": "1280",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-tickets-1280-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "settings-linked-devices",
+    "viewport": "1280",
+    "zoom": 2,
+    "dark": false,
+    "file": "settings-linked-devices-1280-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "settings-tip-token",
+    "viewport": "1280",
+    "zoom": 2,
+    "dark": false,
+    "file": "settings-tip-token-1280-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "support-list",
+    "viewport": "1366x600",
+    "zoom": 2,
+    "dark": false,
+    "file": "support-list-1366x600-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "support-thread",
+    "viewport": "1366x600",
+    "zoom": 2,
+    "dark": false,
+    "file": "support-thread-1366x600-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "support-new-appeal",
+    "viewport": "1366x600",
+    "zoom": 2,
+    "dark": false,
+    "file": "support-new-appeal-1366x600-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-reports",
+    "viewport": "1366x600",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-reports-1366x600-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-communities",
+    "viewport": "1366x600",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-communities-1366x600-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-ask-sheet",
+    "viewport": "1366x600",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-ask-sheet-1366x600-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-suspensions",
+    "viewport": "1366x600",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-suspensions-1366x600-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-tickets",
+    "viewport": "1366x600",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-tickets-1366x600-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "settings-linked-devices",
+    "viewport": "1366x600",
+    "zoom": 2,
+    "dark": false,
+    "file": "settings-linked-devices-1366x600-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "settings-tip-token",
+    "viewport": "1366x600",
+    "zoom": 2,
+    "dark": false,
+    "file": "settings-tip-token-1366x600-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "support-list",
+    "viewport": "1920",
+    "zoom": 2,
+    "dark": false,
+    "file": "support-list-1920-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "support-thread",
+    "viewport": "1920",
+    "zoom": 2,
+    "dark": false,
+    "file": "support-thread-1920-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "support-new-appeal",
+    "viewport": "1920",
+    "zoom": 2,
+    "dark": false,
+    "file": "support-new-appeal-1920-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-reports",
+    "viewport": "1920",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-reports-1920-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-communities",
+    "viewport": "1920",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-communities-1920-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-ask-sheet",
+    "viewport": "1920",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-ask-sheet-1920-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-suspensions",
+    "viewport": "1920",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-suspensions-1920-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "operator-tickets",
+    "viewport": "1920",
+    "zoom": 2,
+    "dark": false,
+    "file": "operator-tickets-1920-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "settings-linked-devices",
+    "viewport": "1920",
+    "zoom": 2,
+    "dark": false,
+    "file": "settings-linked-devices-1920-zoom2.png",
+    "problems": []
+  },
+  {
+    "screen": "settings-tip-token",
+    "viewport": "1920",
+    "zoom": 2,
+    "dark": false,
+    "file": "settings-tip-token-1920-zoom2.png",
+    "problems": []
+  }
+]

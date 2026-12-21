@@ -142,7 +142,7 @@ async function FileScreen() {
   const tr = await getT();
   return (
     <div className={s.scr}>
-      <AppBar title={tr("Studio")} back />
+      <AppBar title={tr("Design team")} back />
       <div className={s.thread}>
         <span className={`${s.mini} ${s.miniA}`}>{tr("Can you send the final cut?")}</span>
         <div className={`${s.fileCard} ${s.fileMe}`}>

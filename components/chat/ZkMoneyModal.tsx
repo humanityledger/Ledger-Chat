@@ -11,6 +11,8 @@
  * wallet sheet is offered on the test network only; on Alpha it is refused.
  */
 
+import { unconfirmedTxHash } from '@/lib/aztec/wallet/unconfirmed';
+import { toast } from 'sonner';
 import React, { useEffect, useRef, useState } from 'react';
 import { singleFlight } from '@/lib/aztec/single-flight';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -34,8 +36,8 @@ import { PaymentDisclosure } from './PaymentDisclosure';
 import { paymentDisclosure } from '@/lib/payments/disclosure';
 import { useAddressFingerprint } from './useAddressFingerprint';
 import { useValueMode } from '@/lib/aztec/useValueMode';
-import { effectiveToken } from '@/components/zk/wallet/walletLogic';
-import { EXITS_ONLY_MESSAGE, VALUE_MODE_UNCONFIRMED_MESSAGE } from '@/lib/aztec/value-mode';
+import { cleanAmount, effectiveToken } from '@/components/zk/wallet/walletLogic';
+import { pausedMessage } from '@/lib/aztec/value-mode';
 import { useT } from '@/lib/i18n/client';
 import { TokenSelectMark } from '@/components/tokens/TokenLogo';
 
@@ -190,24 +192,9 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
   const t = tokens.find((x) => x.key === token);
   const lowBalance = t ? balanceProblem(amount, t, balances?.find((b) => b.key === token)) : null;
 
-  // E-111: explicitly tell the sender when the peer has not completed ZKPassport verification.
-  const [peerIdentityVerified, setPeerIdentityVerified] = useState<boolean | null>(null);
-  useEffect(() => {
-    const addr = (peerAddress ?? '').trim().toLowerCase();
-    if (!/^0x[0-9a-f]{40}$/.test(addr)) { setPeerIdentityVerified(null); return; }
-    let live = true;
-    fetch(`/api/personhood/names?a=${encodeURIComponent(addr)}`, { credentials: 'include', cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { names?: Record<string, string> } | null) => {
-        if (!live || !d?.names) return;
-        setPeerIdentityVerified(Object.prototype.hasOwnProperty.call(d.names, addr));
-      })
-      .catch(() => { if (live) setPeerIdentityVerified(null); });
-    return () => { live = false; };
-  }, [peerAddress]);
   // G7 on every network; the fingerprint check is an extra out-of-band confirmation, never a substitute.
   const valueMode = useValueMode();
-  const paused = valueMode && valueMode.mode !== 'open' ? (valueMode.unconfirmed ? VALUE_MODE_UNCONFIRMED_MESSAGE : EXITS_ONLY_MESSAGE) : null;
+  const paused = pausedMessage(valueMode);
   // What the payment reveals and what its fee can be, before confirming (lib/payments/disclosure.ts).
   const disclosure = paymentDisclosure({ network: AZTEC_WALLET_CONFIG.network, peerName: peerName || '', fee: feeJuice ? { balance: feeJuice.balance, minForTx: feeJuice.minForTx, plan: feeJuice.plan } : undefined });
   const blockedFor = (a: typeof ack) => !!disclosure.feeProblem || !!paused || !!recipientIssue || !!lowBalance || !payee?.address || !payee.verified || !fingerprint || !confirmedFingerprint || (ALPHA && !acked(a));
@@ -240,11 +227,19 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
     setStartedAt(Date.now());
     try {
       const { sendDirectPrivatePayment } = await import('@/lib/payments/direct-private');
-      const { txHash } = await sendDirectPrivatePayment({ token, amount, dmPeerInboxId, selfInboxId, ack: useAck, publicFeePayerConfirmed });
+      const { txHash } = await sendDirectPrivatePayment({ token, amount, dmPeerInboxId, selfInboxId, ack: useAck, publicFeePayerConfirmed, confirmedPayee: payee?.address });
       onPaid(txHash, token);
       onClose();
     } catch (e) {
-      if (isPrivateFeeUnavailable(e)) setFeeAsk({ ack: useAck });
+      // W24: handed to the network but not confirmed in time. It may still go through: the payment
+      // is announced with its hash (the cards on both sides follow the network) and the request is
+      // marked as being paid, so nobody pays it twice.
+      const pendingHash = unconfirmedTxHash(e);
+      if (pendingHash) {
+        onPaid(pendingHash, token);
+        toast.info(tr("Sent, not confirmed yet. The chat shows it as waiting until the network includes it."));
+        onClose();
+      } else if (isPrivateFeeUnavailable(e)) setFeeAsk({ ack: useAck });
       else setError(tr("{humanError} Nothing was sent unless your wallet activity shows the transaction.", { humanError: humanError(e) }));
     } finally {
       setBusy(false);
@@ -258,18 +253,13 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
   return (
     <div className="h-full overflow-y-auto overscroll-contain bg-white p-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-4" role="dialog" aria-label={tr("Private payment")}>
       <h2 className="text-[17px] font-semibold text-[#15171c]">{tr("Private payment")}</h2>
-      <p className="text-[13px] text-[#5d6574] leading-snug">
+      <p className="text-[13px] text-[#5b606b] leading-snug">
         {payee === null
           ? tr("Checking the saved address…")
           : !payee.address
             ? tr("{who} has not shared an Aztec address in this chat yet.", { who })
             : tr("To {who}:", { who })}
       </p>
-      {peerIdentityVerified === false && (
-        <p role="status" data-testid="peer-unverified-identity" className="rounded-xl bg-[#fff8eb] border border-[#f1dfb6] px-3 py-2 text-[12.5px] text-[#6b4a12]">
-          {tr("This person has not verified their identity with ZKPassport.")}
-        </p>
-      )}
       {payee && (!payee.address || !payee.verified) && onAskAddress && (
         <div className="rounded-xl border border-[#e4e7ec] bg-[#f9fafb] p-3" data-testid="ask-address">
           <p className="text-[13px] text-[#4a505c] leading-snug">
@@ -288,18 +278,18 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
         <div className="rounded-xl border border-[#e4e7ec] bg-[#f9fafb] p-3 space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-medium text-[#4a505c]">{tr("Recipient Aztec Address")}</span>
-            <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${payee.verified ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}`}>
+            <span className={`text-[12px] font-semibold px-2 py-0.5 rounded-full ${payee.verified ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}`}>
               {payee.verified ? <span className="inline-flex items-center gap-1"><Check className="w-3 h-3" aria-hidden="true" />{tr("Verified (G7)")}</span> : tr("Not verified: payment blocked")}
             </span>
           </div>
-          <div className="flex items-center justify-between font-mono text-[11px] text-[#15171c] lg-card rounded-lg px-2.5 py-1.5">
+          <div className="flex items-center justify-between font-mono text-[12px] text-[#15171c] lg-card rounded-lg px-2.5 py-1.5">
             <span className="truncate mr-2">{payee.address.slice(0, 14)}…{payee.address.slice(-10)}</span>
             {fingerprint && (
               <span className="font-bold px-1.5 py-0.5 rounded bg-gray-100 text-gray-800 flex-shrink-0" title={tr("Address fingerprint (SHA-256)")}>{tr("FP: {fingerprint}", { fingerprint })}
               </span>
             )}
           </div>
-          <p className="text-[11px] text-[#5d6574] leading-tight">{tr("Verification confirms control of the signing key. For large amounts, always confirm this fingerprint directly with {who}.", { who })}</p>
+          <p className="text-[12px] text-[#5b606b] leading-tight">{tr("Verification confirms control of the signing key. For large amounts, always confirm this fingerprint directly with {who}.", { who })}</p>
           <label className="flex items-start gap-2 pt-1 cursor-pointer select-none">
             <input
               type="checkbox"
@@ -308,7 +298,7 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
               onChange={(e) => setConfirmedFingerprint(e.target.checked)}
               disabled={busy}
             />
-            <span className="text-[11.5px] text-[#4a505c]">{tr("I confirm the recipient fingerprint ({fingerprint}) matches {who}", { fingerprint, who })}
+            <span className="text-[12px] text-[#4a505c]">{tr("I confirm the recipient fingerprint ({fingerprint}) matches {who}", { fingerprint, who })}
             </span>
           </label>
         </div>
@@ -328,7 +318,7 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
       </label>
       <label className="block text-[13px] text-[#4a505c]">
         {tr("Amount")}
-        <input className={`${field} mt-1`} inputMode="decimal" autoComplete="off" placeholder="0.00" value={amount} disabled={busy || !!prefill} onChange={(e) => setAmount(e.target.value.replace(',', '.'))} />
+        <input className={`${field} mt-1`} inputMode="decimal" autoComplete="off" placeholder="0.00" value={amount} disabled={busy || !!prefill} onChange={(e) => setAmount(cleanAmount(e.target.value))} />
       </label>
       {prefill?.maybePaidElsewhere && (
         <div role="status" data-testid="maybe-paid-elsewhere" className="rounded-xl bg-[#fff8eb] border border-[#f1dfb6] px-3 py-2 text-[13px] text-[#6b4a12]">

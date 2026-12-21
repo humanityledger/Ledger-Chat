@@ -30,10 +30,9 @@ function unquote(lit: string): string {
   return JSON.parse('"' + lit.slice(1, -1).replace(/\\'/g, "'").replace(/"/g, '\\"') + '"');
 }
 
-/** Terminal settings labels are constants that resolve to English in hooks/useSystemTranslation.ts. */
+/** Terminal settings labels used to resolve through hooks/useSystemTranslation.ts (unused, deleted 17 Dec 2026). */
 function systemLabels(): Map<string, string> {
-  const src = fs.readFileSync('hooks/useSystemTranslation.ts', 'utf8');
-  return new Map([...src.matchAll(/'([A-Z0-9_]+)':\s*'([^']*)'/g)].map((m) => [m[1], m[2]]));
+  return new Map();
 }
 
 function sourceTexts(): Map<string, string> {
@@ -55,7 +54,6 @@ function sourceTexts(): Map<string, string> {
       }
     }
   }
-  for (const v of sys.values()) if (!keys.has(v)) keys.set(v, 'hooks/useSystemTranslation.ts');
   return keys;
 }
 

@@ -16,14 +16,14 @@ const require_ = createRequire(import.meta.url);
 describe('Manage', () => {
   it('a member sees the rows every member has, then Leave; no admin rows', () => {
     const rows = manageRows({ isOwner: false, isAdmin: false }).map((r) => r.label);
-    expect(rows).toEqual(['Pinned posts', 'Members', 'Invite', 'Leave this community']);
+    expect(rows).toEqual(['Pinned posts', 'Members', 'Invite', 'Report this community', 'Leave this community']);
   });
 
   it('an admin also sees the admin rows, and Leave; never Delete', () => {
     const rows = manageRows({ isOwner: false, isAdmin: true }).map((r) => r.label);
     expect(rows).toEqual([
       'Pinned posts', 'Members', 'Invite', 'Name and description', 'Channels', 'Permissions',
-      'Moderation and slow mode', 'Privacy and discovery', 'Analytics', 'Leave this community',
+      'Moderation and slow mode', 'Privacy and discovery', 'Analytics', 'Report this community', 'Leave this community',
     ]);
   });
 
@@ -72,7 +72,7 @@ describe('Manage', () => {
     const src = read('components/chat/LedgerCommunitiesTab.tsx');
     expect(src).toMatch(/<CreateCommunitySheet[\s\S]*getClient=\{\(\) => xmtpClient \?\? getOpenXmtpClient\(myAddress\)\}/);
     const sheet = read('components/communities/CreateCommunitySheet.tsx');
-    for (const s of ['Name', 'Description', 'Who can join?', 'Welcome message', 'Create community', 'Share invite']) expect(sheet).toContain(s);
+    for (const s of ['Name', 'Description', 'Who can join?', 'Welcome message', 'Create «{name}»', 'Share invite']) expect(sheet).toContain(s);
     expect(sheet).toMatch(/await waitForClient\(getClient\)/);
     expect(sheet).toMatch(/mls: true, xmtpGroupId: groupId/);
     expect(src).toMatch(/const id: string \| undefined = d\?\.community\?\.id;[\s\S]*if \(id\) onOpenCommunity\(id\);/);

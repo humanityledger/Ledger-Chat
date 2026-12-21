@@ -6,8 +6,9 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { CheckCircle2, AlertTriangle, XCircle, Wrench, Info } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
-import { availability, dayState, incidents, type DayCount } from '@/lib/status/logic';
+import { availability, dayState, incidentChecks, incidents, slowBlockMinutes, type DayCount, type Incident } from '@/lib/status/logic';
 import type { StatusComponent, StatusSummary } from '@/lib/status/summary';
 import { STATUS_NOTICES } from '@/lib/status/notices';
 import s from './status.module.css';
@@ -48,6 +49,15 @@ function detailText(c: StatusComponent, t: T) {
   return c.detail === '{value}' ? String(c.params?.value ?? '') : t(c.detail, c.params as Record<string, string | number> | undefined);
 }
 
+/** Design 281/283 (14 Dec 2026, NORMA §5): a state is an icon and a word, never a dot, and nothing pulses. */
+const STATE_ICON: Record<string, typeof CheckCircle2> = {
+  operational: CheckCircle2, limited: AlertTriangle, degraded: AlertTriangle, outage: XCircle, maintenance: Wrench, info: Info,
+};
+function StateIcon({ state, size = 18 }: { state: string; size?: number }) {
+  const Icon = STATE_ICON[state] ?? Info;
+  return <Icon size={size} aria-hidden="true" className={`${s.stateIcon} ${s[`ic_${state}`] ?? ''}`} />;
+}
+
 function Bars({ days, t }: { days: (DayCount | null)[]; t: T }) {
   return (
     <div className={s.bars} role="img" aria-label={t('Last 90 days')}>
@@ -66,7 +76,7 @@ function Row({ c, days, t }: { c: StatusComponent; days: (DayCount | null)[]; t:
       <details className={s.rowDetails}>
         <summary className={s.rowHead}>
           <div className={s.rowName}>
-            <span className={`${s.dot} ${s[`dot_${c.state}`]}`} aria-hidden="true" />
+            <StateIcon state={c.state} />
             <div className={s.rowTitle}>
               <p className={s.name}>
                 {t(c.name)}
@@ -92,6 +102,45 @@ function Row({ c, days, t }: { c: StatusComponent; days: (DayCount | null)[]; t:
         <span>{pct === null ? t('No measurements yet') : t('{pct} % available', { pct })}</span>
         <span>{t('Today')}</span>
       </div>
+    </li>
+  );
+}
+
+const CHECK_STATES = ['operational', 'limited', 'degraded', 'outage'] as const;
+
+/**
+ * Design 284 (incident detail), opened by tapping the incident (never on hover). An incident here is
+ * a day whose measurements were orange or red, so the detail is what was measured that day and what
+ * it means for you. The board's written updates and "Notify me when it is resolved" are left out:
+ * nobody writes incidents by hand and there is no notification for them.
+ */
+function IncidentItem({ i, name, impact, history, t }: { i: Incident; name: string; impact?: string; history: Record<string, (DayCount | null)[]>; t: T }) {
+  const checks = incidentChecks(history, i);
+  return (
+    <li>
+      <details className={s.incDetails} data-testid="status-incident">
+        <summary className={s.incHead}>
+          <StateIcon state={i.state} size={16} />
+          <span className={s.incDay}>{fmtDay(i.day)}</span>
+          <span className={s.incName}>{name}</span>
+          <span className={`${s.pill} ${s[`pill_${i.state}`]}`}>{t(STATE_LABEL[i.state])}</span>
+          <svg className={s.incChev} width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </summary>
+        <div className={s.impact}>
+          {impact ? <p><b>{t('What it means for you:')}</b> {t(impact)}</p> : null}
+          {checks ? (
+            <>
+              <p>{t('{n} checks that day:', { n: checks.total })}</p>
+              <ul className={s.incChecks}>
+                {CHECK_STATES.filter((k) => checks[k] > 0).map((k) => (
+                  <li key={k}><StateIcon state={k} size={14} /><span>{t(STATE_LABEL[k])}</span><span className={s.mono}>{checks[k]}</span></li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+          <p className={s.incNote}>{t('Drawn from that day’s measurements, not written by hand, so there are no updates to follow.')}</p>
+        </div>
+      </details>
     </li>
   );
 }
@@ -153,6 +202,8 @@ export function StatusBoard({ initial = null }: { initial?: StatusSummary | null
   const recent = useMemo(() => (data ? incidents(data.history) : []), [data]);
   const nameOf = (id: string) => t(list.find((c) => c.id === id)?.name ?? id);
   const az = data?.aztec;
+  const slowMin = slowBlockMinutes(az?.block, az?.secondsSinceNewBlock);
+  const blocks = list.find((c) => c.id === 'aztec-blocks');
 
   return (
     <div className={s.page}>
@@ -163,18 +214,35 @@ export function StatusBoard({ initial = null }: { initial?: StatusSummary | null
       </header>
 
       <section className={`${s.overall} ${kind ? s[`overall_${kind}`] : ''}`} aria-live="polite" data-testid="status-overall" data-kind={kind ?? 'loading'}>
-        <span className={s.pulse} aria-hidden="true" />
+        <StateIcon state={kind ?? 'info'} size={24} />
         <div className={s.overallText}>
           <p className={s.overallTitle}>{kind ? t(OVERALL[kind].title) : failed ? t('The status could not be read.') : t('Checking…')}</p>
           {kind && <p className={s.overallLine}>{t(OVERALL[kind].line)}</p>}
         </div>
         {data && (
           <div className={s.meta}>
-            <span><span className={s.live} aria-hidden="true" />{t('Checked {seconds} s ago', { seconds: ago ?? 0 })}</span>
+            <span>{t('Checked {seconds} s ago', { seconds: ago ?? 0 })}</span>
             {data.build.commit && <span className={s.mono}>{t('Version {commit}', { commit: data.build.commit })}</span>}
           </div>
         )}
       </section>
+
+      {/* Design 296 (Aztec network slow): only from the measured block age. The board's "[MINUTES] to
+          confirm" is not measured, so the card says how long since the last block instead. */}
+      {slowMin !== null && blocks && (blocks.state === 'degraded' || blocks.state === 'outage') && (
+        <section className={`${s.panel} ${s.slow}`} aria-labelledby="aztec-slow-title" data-testid="status-aztec-slow">
+          <StateIcon state={blocks.state} size={20} />
+          <div className={s.slowText}>
+            <h2 id="aztec-slow-title" className={s.slowTitle}>{t('Aztec network slow')}</h2>
+            <p className={s.slowLine}>{t('Payments take longer than usual')}</p>
+            <p>{t('No new Aztec block for {minutes} min. Private payments wait until blocks are produced again. Messages are not affected.', { minutes: slowMin })}</p>
+            <p className={s.slowFoot}>
+              <span className={`${s.pill} ${s[`pill_${blocks.state}`]}`}>{t(STATE_LABEL[blocks.state])}</span>
+              <a href="#grp-aztec">{t('See the Aztec network status')}</a>
+            </p>
+          </div>
+        </section>
+      )}
 
       {STATUS_NOTICES.length > 0 && (
         <section className={s.group} aria-labelledby="grp-notices" data-testid="status-notices">
@@ -229,12 +297,7 @@ export function StatusBoard({ initial = null }: { initial?: StatusSummary | null
             ) : (
               <ul className={s.incidents}>
                 {recent.map((i) => (
-                  <li key={`${i.day}-${i.id}`}>
-                    <span className={`${s.dot} ${s[`dot_${i.state}`]}`} aria-hidden="true" />
-                    <span className={s.incDay}>{fmtDay(i.day)}</span>
-                    <span className={s.incName}>{nameOf(i.id)}</span>
-                    <span className={`${s.pill} ${s[`pill_${i.state}`]}`}>{t(STATE_LABEL[i.state])}</span>
-                  </li>
+                  <IncidentItem key={`${i.day}-${i.id}`} i={i} name={nameOf(i.id)} impact={list.find((c) => c.id === i.id)?.impact} history={data.history} t={t} />
                 ))}
               </ul>
             )}

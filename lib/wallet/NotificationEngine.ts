@@ -1,6 +1,7 @@
 // lib/wallet/NotificationEngine.ts
 // Push Notification and Background Sync Controller
 
+import { serviceWorkerUrl } from '@/lib/pwa/sw-url';
 class NotificationEngine {
   private registration: ServiceWorkerRegistration | null = null;
   private isSupported: boolean;
@@ -18,7 +19,7 @@ class NotificationEngine {
     try {
       // One worker for the whole app; a second script on the same scope
       // replaced the first (see public/sw.js).
-      this.registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+      this.registration = await navigator.serviceWorker.register(serviceWorkerUrl(), { scope: '/' });
       console.log('[NotificationEngine] Service Worker registered successfully.');
       
       // Request background sync for outbox if supported

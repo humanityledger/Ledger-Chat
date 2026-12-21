@@ -2,8 +2,23 @@
 import React, { useEffect, useLayoutEffect, useRef, useMemo, useCallback, useState } from 'react';
 import { REVEAL_MESSAGE_EVENT } from '@/lib/chat/reveal-message';
 import { renderKey } from '@/lib/chat/optimistic-send';
-import { PeerTypingLottie } from '@/components/chat/ChatLottie';
+import { PeerTypingBubble } from '@/components/chat/PresenceLine';
 import { useT } from '@/lib/i18n/client';
+import { isTombstone } from '@/lib/chat/revoked-tombstone';
+import { Trash2 } from 'lucide-react';
+
+/** Design 077: where a message deleted for everyone was. No words, no menu, no reactions. */
+function RevokedLine({ mine, name }: { mine: boolean; name?: string }) {
+  const tr = useT();
+  return (
+    <div className={`flex ${mine ? 'justify-end' : 'justify-start'}`} data-testid="revoked-message">
+      <p className="max-w-[80%] flex items-center gap-1.5 px-3 py-2 rounded-2xl border border-dashed border-[#c9ced6] text-[14px] text-[#5b606b]">
+        <Trash2 size={14} strokeWidth={2} aria-hidden="true" className="shrink-0" />
+        {mine ? tr("You deleted this message") : name ? tr("{name} deleted this message", { name }) : tr("This message was deleted")}
+      </p>
+    </div>
+  );
+}
 
 interface VirtualizedMessageListProps {
   messages: any[];
@@ -19,6 +34,13 @@ interface VirtualizedMessageListProps {
   isSending?: boolean;
   /** Shown above the first message, inside the scrolling list (the encryption notice). */
   header?: React.ReactNode;
+  /**
+   * Changes when something outside the message changes how every row draws (selecting several
+   * messages, design 078). Rows are memoised on the message; this makes them draw again.
+   */
+  renderVersion?: string;
+  /** Who sent a message, for the line a deleted message leaves (design 077). */
+  senderName?: (msg: any) => string | undefined;
 }
 
 /**
@@ -56,6 +78,7 @@ const MemoizedMessageRow = React.memo(({
   clientInboxIdLower: string;
   renderMessage: (msg: any, isMe: boolean, enter: boolean) => React.ReactNode;
   enter: boolean;
+  renderVersion?: string;
 }) => {
   const tr = useT();
   const senderLower = (msg.senderInboxId ?? '').toLowerCase();
@@ -67,11 +90,12 @@ const MemoizedMessageRow = React.memo(({
     (!!msg.senderAddress && msg.senderAddress.toLowerCase() === myAddressLower);
 
   return (
-    <div className="w-full pb-1">
+    <div className="ledger-msg-row w-full pb-1">
       {tr(renderMessage(msg, isMe, enter))}
     </div>
   );
 }, (prev, next) =>
+  prev.renderVersion === next.renderVersion &&
   prev.enter === next.enter &&
   prev.msg.id === next.msg.id &&
   prev.msg.content === next.msg.content &&
@@ -90,6 +114,8 @@ export const VirtualizedMessageList: React.FC<VirtualizedMessageListProps> = ({
   myAddress,
   clientInboxId,
   renderMessage,
+  renderVersion,
+  senderName,
   onLoadMore,
   isLoadingMore,
   isTyping,
@@ -230,7 +256,7 @@ export const VirtualizedMessageList: React.FC<VirtualizedMessageListProps> = ({
     <div
       ref={scrollRef}
       onScroll={handleScroll}
-      className="flex-1 overflow-y-auto overscroll-contain flex flex-col px-3 py-4 sm:px-5 lg:px-8 space-y-2"
+      className="ledger-msg-list flex-1 overflow-y-auto overscroll-contain flex flex-col px-3 py-4 sm:px-5 lg:px-8 space-y-2"
       style={{ WebkitOverflowScrolling: 'touch' }}
     >
       {hiddenCount > 0 && (
@@ -238,9 +264,9 @@ export const VirtualizedMessageList: React.FC<VirtualizedMessageListProps> = ({
           <button
             type="button"
             onClick={showOlder}
-            className="min-h-[44px] px-4 text-[12px] font-medium text-[#5d6574] hover:text-[#15171C] transition-colors duration-150 ease-out"
+            className="min-h-[44px] px-4 text-[13px] font-medium text-[#475061] hover:text-[#15171C] transition-colors duration-150 ease-out"
           >
-            {tr("{hiddenCount} earlier {value}", { hiddenCount, value: hiddenCount === 1 ? 'message' : 'messages' })}
+            {hiddenCount === 1 ? tr("1 earlier message") : tr("{count} earlier messages", { count: hiddenCount })}
           </button>
         </div>
       )}
@@ -248,10 +274,16 @@ export const VirtualizedMessageList: React.FC<VirtualizedMessageListProps> = ({
       {header && hiddenCount === 0 ? <div className="shrink-0 -mt-2 mb-1">{header}</div> : null}
       {isLoadingMore && (
         <div className="h-10 w-full flex items-center justify-center shrink-0" role="status">
-          <div className="text-xs text-black/40 font-medium">{tr("Loading previous messages…")}</div>
+          <div className="text-xs text-[#5b606b] font-medium">{tr("Loading previous messages…")}</div>
         </div>
       )}
-      {visible.map((msg: any) => (
+      {visible.map((msg: any) => (isTombstone(msg) ? (
+        <RevokedLine
+          key={renderKey(msg)}
+          mine={(msg.senderInboxId && clientInboxIdLower ? String(msg.senderInboxId).toLowerCase() === clientInboxIdLower : String(msg.senderAddress || '').toLowerCase() === myAddressLower)}
+          name={senderName?.(msg)}
+        />
+      ) : (
         <MemoizedMessageRow
           // Stable from the optimistic insert to the confirmed copy (renderKey): never remounts on send.
           key={renderKey(msg)}
@@ -260,21 +292,16 @@ export const VirtualizedMessageList: React.FC<VirtualizedMessageListProps> = ({
           clientInboxIdLower={clientInboxIdLower}
           renderMessage={renderMessage}
           enter={shouldEnter(msg)}
+          renderVersion={renderVersion}
         />
-      ))}
+      )))}
 
       {/* Typing indicator inside the scroll flow to avoid compressing list height */}
-      {isTyping && (
-        <div className="hl-fade-in flex self-start items-start mt-2 ml-1" role="status" aria-label={typingLabel || tr("Typing")} data-testid="peer-typing">
-          {/* The animation draws its own grey bubble with the three dots. */}
-          <PeerTypingLottie />
-        </div>
-      )}
+      {isTyping && <PeerTypingBubble label={typingLabel || tr("Typing…")} />}
 
       {/* Sending micro-status inside the scroll flow */}
       {isSending && (
-        <div className="flex self-end items-center gap-1.5 mt-1 mr-2 text-[12px] text-[#5d6574]" role="status">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#5d6574]" aria-hidden="true" />
+        <div className="flex self-end items-center gap-1.5 mt-1 mr-2 text-[12px] text-[#5b606b]" role="status">
           <span>{tr("Sending")}</span>
         </div>
       )}

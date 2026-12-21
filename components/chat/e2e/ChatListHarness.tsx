@@ -1,0 +1,266 @@
+'use client';
+/**
+ * Test-only: the Chats list and a conversation, mounted from the same pure pieces that
+ * LedgerChatV2 draws (ChatListRow, ChatListChrome, ChatListHeader, ConversationHeader,
+ * MessageBubble), with fixtures and no network, wallet or XMTP client. It exists because
+ * LedgerChatV2 (11k lines) cannot be mounted alone and `next dev` of the whole app runs out of
+ * memory in an 8 GB sandbox, so the design pass (040–103) had nothing to compare against.
+ *
+ * Reachable only in builds with NEXT_PUBLIC_E2E_HARNESS=1:
+ *   /chat?e2e=chatlist                 the list, with the filters working
+ *   /chat?e2e=chatlist&state=empty     no conversation yet
+ *   /chat?e2e=chatlist&state=loading   the message client is still opening
+ *   /chat?e2e=chatlist&state=archived  the archived chats (044): Back, title, count and the note
+ *   /chat?e2e=chatlist&state=contacts  the Contacts tab (188): how many, verified people, the rest
+ *   /chat?e2e=conversation             a conversation with every message kind (and, from 1400 px,
+ *                                      the details column, design 061)
+ *   /chat?e2e=conversation&sheet=<n>   with a sheet open over it (ChatSheetsHarness: burn, safety,
+ *                                      saved, schedule, search, notes, contact, …, article,
+ *                                      article-editor, story)
+ * scripts/ui/screenshots.mjs captures them at 390×844, 412×915 and 1440×900, light and dark.
+ */
+import React, { useMemo, useState } from 'react';
+// The bubble styles (.bs-*): LedgerChatV2 imports them, and the harness does not mount it.
+import '@/app/ledger-chat-settings.css';
+import { MediaViewer } from '@/components/chat/MediaViewer';
+import { UserAvatar } from '@/components/chat/UserAvatar';
+import { MessageBubble } from '@/components/chat/MessageBubble';
+import SwipeableConversationRow from '@/components/chat/SwipeableConversationRow';
+import { canvasStyle, canvasTone, chatThemeStyle } from '@/components/chat/ThemePickerSheet';
+import { DEFAULT_CHAT_THEME_ID, findChatTheme } from '@/lib/chat/themes';
+import { ChatListRow, formatRowTime } from '@/components/chat/list/ChatListRow';
+import { ChatListFilterEmpty, ChatListFilters, ChatListInboxEmpty, ChatListLoading, ChatListSection, type ChatFilter } from '@/components/chat/list/ChatListChrome';
+import { ArchivedHeader, ArchivedNote } from '@/components/chat/list/ArchivedChats';
+import { ContactsList } from '@/components/chat/list/ContactsList';
+import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
+import { ChatPickPane } from '@/components/chat/list/ChatPickPane';
+import { ChatDetailsPanel } from '@/components/chat/ChatDetailsPanel';
+import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
+import { PeerTypingBubble } from '@/components/chat/PresenceLine';
+import { useT } from '@/lib/i18n/client';
+import { ChatSheetsHarness, isHarnessSheet } from './ChatSheetsHarness';
+import { FIXTURE_CHATS, FIXTURE_CONTACTS, FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME, fixtureVerifiedName, type FixtureChat } from './chatFixtures';
+
+const param = (k: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null);
+
+function passes(c: FixtureChat, f: ChatFilter) {
+  if (f === 'unread') return c.unread > 0;
+  if (f === 'groups') return c.kind !== 'dm';
+  if (f === 'payments') return /payment/i.test(c.preview || '');
+  return true;
+}
+
+function ChatList({ empty, loading, archived = false, activePeer, onOpen }: { empty: boolean; loading?: boolean; archived?: boolean; activePeer: string | null; onOpen: (p: string) => void }) {
+  const [filter, setFilter] = useState<ChatFilter>('all');
+  const [query, setQuery] = useState('');
+  // &state=archived: the chats that are not pinned stand in for the archived ones.
+  const chats = empty ? [] : archived ? FIXTURE_CHATS.filter(c => !c.pinned) : FIXTURE_CHATS;
+  const list = useMemo(
+    () => chats
+      .filter(c => passes(c, filter))
+      .filter(c => !query.trim() || c.displayLabel.toLowerCase().includes(query.trim().toLowerCase()))
+      .sort((a, b) => Number(b.pinned) - Number(a.pinned)),
+    [chats, filter, query],
+  );
+  return (
+    <div className="flex w-full min-[900px]:w-96 flex-col border-r border-black/[0.06] bg-transparent shrink-0 h-full overflow-hidden" data-hl-list-col="" data-harness="chatlist">
+      <div className="lg-bar relative z-20 px-4 py-3 md:px-5 md:pt-5 md:pb-3 flex flex-col gap-3 md:gap-4" style={{ paddingTop: 'max(12px, env(safe-area-inset-top, 12px))' }}>
+        <ChatListDesktopTitle title="Chats" showActions pendingRequestCount={3} onRequests={() => undefined} onNewChat={() => document.getElementById('ledger-new-chat-input')?.focus()} />
+        <ChatListMobileBar
+          avatar={<UserAvatar address={HARNESS_ME} isMe size={36} />}
+          name="Harness"
+          verified={false}
+          subtitle="0x0000…00e2"
+          pendingRequestCount={3}
+          moreOpen={false}
+          menu={null}
+          onProfile={() => undefined}
+          onRequests={() => undefined}
+          onToggleMore={() => undefined}
+        />
+        <ChatListSearch value={query} onChange={setQuery} onEnter={() => undefined} />
+        {chats.length > 0 && <ChatListFilters value={filter} onChange={setFilter} unreadChats={chats.filter(c => c.unread > 0).length} />}
+      </div>
+      <div className="flex-1 overflow-y-auto flex flex-col bg-transparent">
+        {archived && <ArchivedHeader count={chats.length} onBack={() => undefined} />}
+        {chats.length === 0 && loading ? <ChatListLoading /> : chats.length === 0 ? (
+          <ChatListInboxEmpty onSearch={() => document.getElementById('ledger-new-chat-input')?.focus()} onShowCode={() => undefined} />
+        ) : list.length === 0 ? <ChatListFilterEmpty filter={filter} /> : (() => {
+          // Inside the same swipe wrapper as the app (it draws the dividers and the swipe actions, 043).
+          const renderRow = (c: FixtureChat) => (
+            <SwipeableConversationRow key={c.peerAddress} peerAddress={c.peerAddress} displayName={c.displayLabel} isPinned={c.pinned} isMuted={c.muted} isArchived={archived}
+              onArchive={() => undefined} onPin={() => undefined} onMute={() => undefined} onMarkAsRead={() => undefined} onDelete={() => undefined}>
+            <ChatListRow
+              peerAddress={c.peerAddress}
+              displayLabel={c.displayLabel}
+              verified={c.verified}
+              isMuted={c.muted}
+              isPinned={c.pinned}
+              isActive={activePeer === c.peerAddress}
+              online={activePeer === c.peerAddress}
+              timeLabel={c.minutesAgo === null ? null : formatRowTime(Date.now() - c.minutesAgo * 60_000)}
+              preview={c.preview}
+              isDm={c.kind === 'dm'}
+              lastMine={c.lastMine ? { status: c.lastMine } : null}
+              readReceipts
+              unreadCount={c.unread}
+              avatar={<UserAvatar address={c.peerAddress} size={48} />}
+              onContextMenu={(e) => e.preventDefault()}
+              onClick={() => onOpen(c.peerAddress)}
+            />
+            </SwipeableConversationRow>
+          );
+          const pinned = list.filter(c => c.pinned);
+          const others = list.filter(c => !c.pinned);
+          return (
+            <>
+              {pinned.length > 0 && <ChatListSection label="Pinned" count={pinned.length}>{pinned.map(renderRow)}</ChatListSection>}
+              {others.length > 0 && <ChatListSection label={pinned.length > 0 ? 'Chats' : null}>{others.map(renderRow)}</ChatListSection>}
+            </>
+          );
+        })()}
+        {archived && chats.length > 0 && <ArchivedNote />}
+      </div>
+    </div>
+  );
+}
+
+const THEME = findChatTheme(DEFAULT_CHAT_THEME_ID);
+
+function Conversation() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const sheet = param('sheet');
+  const tr = useT();
+  // &state=typing: the other person is writing (103), in the header and at the end of the thread.
+  const typing = param('state') === 'typing';
+  // &state=media: the thread ends with a file sent in encrypted pieces (059).
+  const messages = param('state') === 'media' ? FIXTURE_MEDIA_MESSAGES : FIXTURE_MESSAGES;
+  // &state=viewer: the photo viewer (067) open over the thread, with a drawn placeholder (no network).
+  const [viewer, setViewer] = useState<string | null>(() => (param('state') === 'viewer' ? HARNESS_PHOTO : null));
+  return (
+    <div className="relative flex flex-col flex-1 min-h-0 min-w-0" data-harness="conversation">
+      <ConversationHeader
+        displayName={FIXTURE_PEER.displayLabel}
+        avatar={<UserAvatar address={FIXTURE_PEER.peerAddress} size={42} />}
+        verified={FIXTURE_PEER.verified}
+        online
+        typing={typing}
+        idle=""
+        disappearing={false}
+        secret={false}
+        verifiedE2E
+        pay={{ title: 'Private payment', onPay: () => undefined }}
+        menuOpen={menuOpen}
+        menu={null}
+        onBack={() => undefined}
+        onOpenContactInfo={() => undefined}
+        onVerify={() => undefined}
+        onVoiceCall={() => undefined}
+        onVideoCall={() => undefined}
+        onToggleMenu={() => setMenuOpen(v => !v)}
+      />
+      {/* The same container as LedgerChatV2's thread (default theme, recessed glass). */}
+      <div data-chat-theme={THEME.id} className="ledger-chat-container flex-1 overflow-hidden flex flex-col min-h-0 relative lg-recessed" data-wallpaper-tone={canvasTone(THEME, null)} style={{ ...chatThemeStyle(THEME), ...canvasStyle(THEME, null) }}>
+      <div className="flex-1 overflow-y-auto px-3 md:px-8 py-4 flex flex-col gap-1.5" role="log" aria-label="Messages">
+        {messages.map(m => {
+          const isMe = m.senderInboxId === HARNESS_INBOX_ME;
+          return (
+            <MessageBubble
+              key={m.id}
+              msg={m}
+              isMe={isMe}
+              showDate={false}
+              dateStr=""
+              isSecretChat={false}
+              fontFamily="inherit"
+              fontSizePx={15}
+              clientInboxId={HARNESS_INBOX_ME}
+              onReply={() => undefined}
+              onReact={() => undefined}
+              onContextMenu={() => undefined}
+              onOpenLightbox={(url: string) => setViewer(url)}
+              formatMessagePreview={(c: string) => c}
+              senderAddress={isMe ? HARNESS_ME : FIXTURE_PEER.peerAddress}
+              replySender={(id: string) => {
+                const q = messages.find(x => x.id === id);
+                return q ? { name: FIXTURE_PEER.displayLabel, isMe: q.senderInboxId === HARNESS_INBOX_ME } : null;
+              }}
+            />
+          );
+        })}
+        {typing && <PeerTypingBubble label={tr("{name} is typing…", { name: FIXTURE_PEER.displayLabel })} />}
+      </div>
+      </div>
+      {isHarnessSheet(sheet) && <ChatSheetsHarness sheet={sheet} />}
+      {viewer && <MediaViewer url={viewer} title={FIXTURE_PEER.displayLabel} meta={new Date(Date.UTC(2026, 11, 11, 17, 4)).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} onClose={() => setViewer(null)} onReply={() => setViewer(null)} />}
+    </div>
+  );
+}
+
+/** A grey 3:4 placeholder for the viewer shot, drawn inline so nothing is fetched. */
+const HARNESS_PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200"><rect width="900" height="1200" fill="#2b2f38"/><rect x="150" y="420" width="600" height="360" rx="24" fill="#3d424b"/></svg>')}`;
+
+export default function ChatListHarness({ view }: { view: 'chatlist' | 'conversation' }) {
+  const [activePeer, setActivePeer] = useState<string | null>(view === 'conversation' ? FIXTURE_PEER.peerAddress : null);
+  const empty = param('state') === 'empty' || param('state') === 'loading';
+  const loading = param('state') === 'loading';
+  const archived = param('state') === 'archived';
+  const contacts = param('state') === 'contacts';
+  return (
+    <div data-chat-page="true" className="relative flex flex-col w-full h-full flex-1 min-h-0 overflow-hidden bg-white" style={{ height: '100%', minHeight: '100%', flex: '1 1 0%' }}>
+      <div data-glyph-anchor className="relative z-[1] flex flex-col w-full h-full flex-1 min-h-0">
+        <div className="flex flex-row flex-1 min-h-0 w-full h-full overflow-hidden" data-harness-ready="true">
+          {view === 'conversation' ? (
+            <>
+              <div className="hidden min-[900px]:flex"><ChatList empty={false} activePeer={activePeer} onOpen={setActivePeer} /></div>
+              <Conversation />
+              {/* The details column, shown from 1400 px as in LedgerChatV2 (design 061). */}
+              <ChatDetailsPanel
+                peerAddress={FIXTURE_PEER.peerAddress}
+                peerName={FIXTURE_PEER.displayLabel}
+                client={null}
+                messages={FIXTURE_MESSAGES}
+                myAddress={HARNESS_ME}
+                isMuted={false}
+                onCall={() => undefined}
+                onPay={() => undefined}
+                onToggleMute={() => undefined}
+                onBlock={() => undefined}
+              />
+            </>
+          ) : (
+            <>
+              {contacts ? (
+                // The Contacts tab as LedgerChatV2 draws it under the same title bar (design 188).
+                <div className="flex w-full min-[900px]:w-96 flex-col border-r border-black/[0.06] bg-transparent shrink-0 h-full overflow-hidden" data-hl-list-col="" data-harness="contacts">
+                  <div className="lg-bar relative z-20 px-4 py-3 md:px-5 md:pt-5 md:pb-3" style={{ paddingTop: 'max(12px, env(safe-area-inset-top, 12px))' }}>
+                    <ChatListDesktopTitle title="Contacts" showActions pendingRequestCount={0} onRequests={() => undefined} onNewChat={() => undefined} />
+                    <ChatListMobileBar
+                      avatar={<UserAvatar address={HARNESS_ME} isMe size={36} />}
+                      name="Harness"
+                      verified={false}
+                      subtitle="0x0000…00e2"
+                      pendingRequestCount={0}
+                      moreOpen={false}
+                      menu={null}
+                      onProfile={() => undefined}
+                      onRequests={() => undefined}
+                      onToggleMore={() => undefined}
+                    />
+                  </div>
+                  <ContactsList contacts={FIXTURE_CONTACTS} onOpen={setActivePeer} verifiedName={fixtureVerifiedName} />
+                </div>
+              ) : (
+                <ChatList empty={empty} loading={loading} archived={archived} activePeer={activePeer} onOpen={setActivePeer} />
+              )}
+              {/* The same pane LedgerChatV2 shows on a wide screen with no chat open (design 041). */}
+              <div className="hidden min-[900px]:flex flex-1 min-w-0">
+                <ChatPickPane onNewChat={() => document.getElementById('ledger-new-chat-input')?.focus()} onShowShortcuts={() => undefined} />
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

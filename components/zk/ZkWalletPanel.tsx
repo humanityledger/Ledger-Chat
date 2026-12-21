@@ -79,6 +79,7 @@ import mainnetRecord from '../../deployments/aztec-mainnet.json';
 // Oxide: nothing of it is loaded or shown unless lib/aztec/oxide/flag.ts allows it.
 const OXIDE_ON = AZTEC_WALLET_CONFIG.network === 'mainnet' && oxideAvailability().ok;
 const OxideCard = dynamic(() => import('@/components/zk/wallet/oxide/OxideCard'), { ssr: false });
+import { useOxideActivity } from '@/components/zk/wallet/oxide/useOxideActivity';
 // Fee Juice (Aztec Alpha only): wagmi-heavy, so loaded on demand.
 const FeeJuiceStation = dynamic(() => import('@/components/zk/ZkBridgePortal').then((m) => m.FeeJuiceStation), { ssr: false });
 const EthereumHoldings = dynamic(() => import('@/components/zk/ZkBridgePortal').then((m) => m.EthereumHoldings), { ssr: false });
@@ -146,6 +147,12 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
   const [syncedAt, setSyncedAt] = useState<number | null>(null);
   const [view, setView] = useState<View>('overview');
   useEffect(() => { if (showSecurity > 0) { setSheet(null); setView('security'); } }, [showSecurity]);
+  // Oxide (DAI) in the same Activity list: sent, received, deposits and withdrawals (lib/aztec/oxide/activity.ts).
+  const oxideActivity = useOxideActivity(OXIDE_ON && state.phase === 'ready' && view === 'activity', state.aztecAddress);
+  const activity = useMemo(
+    () => (oxideActivity.length ? [...state.activity, ...oxideActivity].sort((a, b) => b.createdAt - a.createdAt) : state.activity),
+    [state.activity, oxideActivity],
+  );
   const [hidden, toggleHidden] = useHiddenAmounts();
   const ready = state.phase === 'ready';
   // The holder's verified name, with the gold tick (ZKPassport): on the card and around the receive code.
@@ -198,19 +205,28 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
     }
   };
 
-  // Refresh every 30 seconds while open, to pick up incoming payments.
+  // Refresh about every 30 seconds while open and visible, to pick up incoming payments (18 Dec 2026,
+  // C15/C16): the next read is scheduled when the last one ends, so reads never pile up (one can take
+  // longer than 30 s), nothing runs in a hidden tab, and "Synced at" appears only after a read worked.
   useEffect(() => {
     if (!ready || !wallet) return;
-    // Alpha: the Fee Juice balance is shown with the balances, so read it on open and with every refresh.
-    if (ALPHA) wallet.refreshFeeJuice().catch(() => {});
-    setSyncedAt(Date.now());
-    const t = setInterval(() => {
-      if (!wallet.state.busy) {
-        wallet.refresh().then(() => setSyncedAt(Date.now()), () => {});
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const visible = () => typeof document === 'undefined' || document.visibilityState === 'visible';
+    const tick = async () => {
+      timer = null;
+      if (stopped) return;
+      if (visible() && !wallet.state.busy) {
+        // Alpha: the Fee Juice balance is shown with the balances, so it is read with every refresh.
         if (ALPHA) wallet.refreshFeeJuice().catch(() => {});
+        await wallet.refresh().then(() => { if (!stopped) setSyncedAt(Date.now()); }, () => {});
       }
-    }, 30_000);
-    return () => clearInterval(t);
+      if (!stopped) timer = setTimeout(tick, 30_000);
+    };
+    void tick();
+    const onVis = () => { if (visible() && timer) { clearTimeout(timer); void tick(); } };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { stopped = true; if (timer) clearTimeout(timer); document.removeEventListener('visibilitychange', onVis); };
   }, [ready, wallet]);
 
   // E-401b: register the payer from a shared /wallet?payer=0x… link once the wallet is ready.
@@ -251,7 +267,8 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
           <h1 className="text-[22px] font-semibold tracking-[-0.025em] leading-none" style={{ color: INK }}>
             {tr("Private wallet")}
           </h1>
-          <NetworkChip label={ALPHA ? tr("Aztec Alpha · Ethereum mainnet") : tr(networkLabel())} live={ready} />
+          {/* On Aztec Alpha the header shows no network line (Stefan, 16 Dec 2026); test networks still name theirs. */}
+          {!ALPHA && <NetworkChip label={tr(networkLabel())} live={ready} />}
         </div>
         <IconButton label={tr("Close")} onClick={onClose}>
           <X size={20} strokeWidth={2} />
@@ -384,7 +401,7 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
               ) : view === 'activity' ? (
                 <>
                   <ActivityList
-                    items={state.activity}
+                    items={activity}
                     hidden={hidden}
                     emptyHint={ALPHA ? 'Shield tokens, then send a private payment.' : 'Get test tokens, shield them, then send a private payment.'}
                   />

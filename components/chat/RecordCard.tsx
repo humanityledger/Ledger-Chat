@@ -118,7 +118,7 @@ export function RecordCard({ message, members, arrive = false }: { message: stri
         </span>
         <span className="min-w-0">
           <span className="block text-[14px] font-semibold text-[#15171c] truncate">{label}</span>
-          <span className="block text-[12px] text-[#5d6574] mt-0.5">
+          <span className="block text-[12px] text-[#5b606b] mt-0.5">
             {legacy ? t("Sealed in this encrypted chat") : t("Sealed record · version {generation}", { generation })}
           </span>
         </span>

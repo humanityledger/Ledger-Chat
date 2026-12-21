@@ -331,6 +331,8 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
           ? t('This person already has a Ledger Chat account ({wallet}). Sign out and enter with that account: each person has exactly one.', { wallet: other })
           : t('This person already has a Ledger Chat account. Sign out and enter with that account: each person has exactly one.');
       case 'WALLET_TAKEN': return t('This account is already verified by another person.');
+      case 'CHECK_UNAVAILABLE': return t('Ledger Chat could not finish the check right now. Nothing was saved. Try again in a minute.');
+      case 'SUSPENDED': return t('Ledger Chat suspended this person. A new account cannot be opened. To appeal, write to humanityledger@icloud.com.');
       case 'FACEMATCH': return t('The face check did not pass. Try again in good light, facing the camera.');
       case 'REQUEST_EXPIRED': return t('This request expired or was already used. Start again.');
       case 'REJECTED': return t('The request was declined in the ZKPassport app.');

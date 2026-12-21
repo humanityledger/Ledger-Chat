@@ -122,6 +122,8 @@ describe('Scale 3M Phase 3: Edge LRU rate limiting, CGNAT, geo policy, health & 
     });
 
     vi.doMock('@/lib/redis/client', () => ({ safeRedisGet, safeRedisSet }));
+    // The route checks the session itself since L28 (18 Dec 2026).
+    vi.doMock('@/lib/security/requireWallet', () => ({ requireWallet: vi.fn(async () => ({ walletAddress: '0x' + '22'.repeat(20) })) }));
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -144,6 +146,7 @@ describe('Scale 3M Phase 3: Edge LRU rate limiting, CGNAT, geo policy, health & 
     // Simulate second fresh replica (module reloaded -> L1 empty, reads L2 Redis)
     vi.resetModules();
     vi.doMock('@/lib/redis/client', () => ({ safeRedisGet, safeRedisSet }));
+    vi.doMock('@/lib/security/requireWallet', () => ({ requireWallet: vi.fn(async () => ({ walletAddress: '0x' + '22'.repeat(20) })) }));
     const mod2 = await import('@/app/api/calls/ice/route');
     const res2 = await mod2.GET();
     const body2 = await res2.json();
@@ -152,6 +155,7 @@ describe('Scale 3M Phase 3: Edge LRU rate limiting, CGNAT, geo policy, health & 
     expect(fetchSpy).toHaveBeenCalledTimes(1);
 
     vi.doUnmock('@/lib/redis/client');
+    vi.doUnmock('@/lib/security/requireWallet');
   });
 
   it('is still callable directly for checkRateLimit baseline smoke check', async () => {

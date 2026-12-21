@@ -1,11 +1,27 @@
 {
   "name": "Ledger Chat",
   "short_name": "Ledger Chat",
-  "description": "Sovereign, End-to-End Encrypted Messaging & Zero-Knowledge Protocol.",
+  "description": "Encrypted messages and private payments in one conversation.",
   "start_url": "/chat",
   "display": "standalone",
   "background_color": "#FFFFFF",
   "theme_color": "#FFFFFF",
+  "categories": [
+    "finance",
+    "security",
+    "productivity",
+    "utilities"
+  ],
+  "share_target": {
+    "action": "/share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
   "icons": [
     {
       "src": "/favicon-32x32.png",
@@ -47,6 +63,26 @@
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Chat",
+      "short_name": "Chat",
+      "description": "Open encrypted P2P communications",
+      "url": "/chat"
+    },
+    {
+      "name": "Communities",
+      "short_name": "Communities",
+      "description": "Open your communities",
+      "url": "/communities"
+    },
+    {
+      "name": "Dashboard",
+      "short_name": "Dashboard",
+      "description": "Your account, computed on this device",
+      "url": "/dashboard"
     }
   ]
 }

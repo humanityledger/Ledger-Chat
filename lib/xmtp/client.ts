@@ -21,6 +21,8 @@
  */
 
 
+import { holdReceipt, takeHeldReceipts } from '@/lib/xmtp/held-receipts';
+import { pqAfterSend, pqOutgoing, pqTransform, pqTransformList } from './pq-bridge';
 import { diag, short } from './diag';
 import { BoundedLRU } from '@/lib/core/BoundedLRU';
 import { COUNTERFACTUAL_DEFAULT_CHAIN, SCW_CHAINS, detectWalletKind, isPlainEcdsa, type WalletKind } from './wallet-kind';
@@ -990,7 +992,10 @@ export async function sendMessage(
   // Typing, read and delivery receipts are sent only when they can arrive now. Queued behind
   // messages the network has not confirmed they only add intents to the same stuck queue.
   if (ephemeral && (publishRetries.has(cacheKey) || undelivered.has(cacheKey))) {
-    diag('signal_skipped', { reason: 'publish pending' });
+    // D29 (18 Dec 2026): read and delivery receipts wait for the queue instead of being dropped
+    // (the contact saw our reads as pending for good). Typing indicators are still dropped.
+    if (holdReceipt(cacheKey, { client, to: toAddress, from: senderEthAddress, content })) diag('signal_held', { reason: 'publish pending' });
+    else diag('signal_skipped', { reason: 'publish pending' });
     return undefined;
   }
 
@@ -1045,7 +1050,13 @@ export async function sendMessage(
           return undefined;
         }
         dm = usable;
-        sentId = await withTimeout<string>(dm.sendOptimistic(content), 5000, 'prepare timeout');
+        // Post-quantum layer (lib/xmtp/pq-bridge.ts, DMs only, never signals): a new session goes
+        // first, then the envelope. If the layer is active and sealing fails, this throws and
+        // nothing is sent in clear.
+        const pq = ephemeral ? { pre: [] as string[], content, plain: undefined } : await pqOutgoing(client, dm, content);
+        for (const pre of pq.pre) await withTimeout<string>(dm.sendOptimistic(pre), 5000, 'prepare timeout');
+        sentId = await withTimeout<string>(dm.sendOptimistic(pq.content), 5000, 'prepare timeout');
+        await pqAfterSend(client, String(dm?.id ?? ''), sentId, pq.plain);
       }
       activeDmCache.set(cacheKey, dm);
       // Serialised per conversation (publishSerial). A timeout here only stops waiting: the
@@ -1267,6 +1278,17 @@ export function undeliveredCount(): number {
   return undelivered.size;
 }
 
+/** D29: sends, in order, the receipts held for a conversation that just published (lib/xmtp/held-receipts.ts). */
+function releaseHeldReceipts(cacheKey: string): void {
+  const list = takeHeldReceipts(cacheKey);
+  if (!list.length) return;
+  void (async () => {
+    for (const r of list) {
+      try { await sendMessage(r.client as Client, r.to, r.content, r.from); } catch { diag('signal_skipped', { reason: 'held receipt failed' }); }
+    }
+  })();
+}
+
 let lastUndeliveredNotice = 0;
 /** Tell the person, once every two minutes at most, with a Retry action (production log: publish_gave_up). */
 function noticeUndelivered() {
@@ -1274,10 +1296,11 @@ function noticeUndelivered() {
   window.dispatchEvent(new CustomEvent('ledger:undelivered', { detail: { count: undelivered.size } }));
   if (Date.now() - lastUndeliveredNotice < 120_000) return;
   lastUndeliveredNotice = Date.now();
-  import('sonner')
-    .then(({ toast }) => toast('Some messages are not delivered yet', {
-      description: 'The network did not confirm them. They stay in the chat and are sent when you retry or come back online.',
-      action: { label: 'Retry', onClick: () => { void retryUndelivered(); } },
+  // D05 (18 Dec 2026): in the app's language (it was always English).
+  Promise.all([import('sonner'), import('@/lib/i18n/runtime')])
+    .then(([{ toast }, { t }]) => toast(t("Some messages are not delivered yet"), {
+      description: t("The network did not confirm them. They stay in the chat and are sent when you retry or come back online."),
+      action: { label: t("Retry"), onClick: () => { void retryUndelivered(); } },
       duration: 15_000,
     }))
     .catch(() => {});
@@ -1322,6 +1345,7 @@ function schedulePublishRetry(cacheKey: string, dm: any, attempt = 0, client?: C
       .then(() => {
         publishRetries.delete(cacheKey); undelivered.delete(cacheKey); retryClients.delete(cacheKey);
         if (attempt > 0) diag('publish_recovered', { conv: short(entry.dm?.id), attempt });
+        releaseHeldReceipts(cacheKey);
       })
       .catch(async (err: unknown) => {
         // Sync the DM and inbox welcomes on sync-wait, epoch, intent, lock, commit, welcome, or timeout
@@ -1422,6 +1446,7 @@ export async function flushPendingPublishes(): Promise<number> {
       try {
         await publishSerial(key, entry.dm);
         publishRetries.delete(key);
+        releaseHeldReceipts(key);
       } catch {
         publishRetries.delete(key);
         schedulePublishRetry(key, entry.dm, Math.min(entry.attempt + 1, MAX_PUBLISH_RETRIES - 1));
@@ -1533,6 +1558,10 @@ export async function extractPeerAddress(dm: any, selfInboxId: string, selfEthAd
  * XMTP identifier matching is case-sensitive.
  */
 export async function getMessages(client: Client, peerAddress: string): Promise<any[]> {
+  return pqTransformList(client, await getMessagesRaw(client, peerAddress));
+}
+
+async function getMessagesRaw(client: Client, peerAddress: string): Promise<any[]> {
   try {
     const trimmed = (peerAddress || '').trim();
     if (CONVERSATION_ID_RE.test(trimmed)) {
@@ -2009,6 +2038,13 @@ function _isXmtpSystemMsg(msg: any): boolean {
 }
 
 export async function* streamMessages(client: Client, signal?: AbortSignal) {
+  for await (const message of streamMessagesRaw(client, signal)) {
+    const shown = await pqTransform(client, message as any);
+    if (shown) yield shown;
+  }
+}
+
+async function* streamMessagesRaw(client: Client, signal?: AbortSignal) {
   // Sync first so we don't miss messages that arrived before the stream opens.
   try { await client.conversations.sync(); } catch {}
 
@@ -2253,6 +2289,11 @@ export function getOpenXmtpClient(account: string | null | undefined): Client | 
  * long history is never read in full. Used to store messages the live stream missed (LedgerChatV2).
  */
 export async function recentDmMessagesFull(client: Client | null | undefined, peerAddress: string, limit = 30): Promise<any[]> {
+  const raw = await recentDmMessagesFullRaw(client, peerAddress, limit);
+  return client ? pqTransformList(client, raw) : raw;
+}
+
+async function recentDmMessagesFullRaw(client: Client | null | undefined, peerAddress: string, limit = 30): Promise<any[]> {
   if (!client || !/^0x[0-9a-fA-F]{40}$/.test(peerAddress)) return [];
   try {
     const identifier: XmtpIdentifier = { identifier: await checksumAddress(peerAddress), identifierKind: 'Ethereum' };

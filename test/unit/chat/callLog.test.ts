@@ -27,8 +27,11 @@ describe('deriveCallLog', () => {
     const [e] = deriveCallLog(s, T + 100_000);
     expect(e.status).toBe('missed');
     expect(callEntryLabel(e)).toBe('Missed voice call');
+    // The caller who hangs up within 40 s cancelled the call (18 Dec 2026, B15); at 45 s its timer says no answer.
     const [c] = deriveCallLog(s.map(x => ({ ...x, fromMe: true })), T + 100_000);
-    expect(callEntryLabel(c)).toBe('Voice call, no answer');
+    expect(callEntryLabel(c)).toBe('Cancelled voice call');
+    const [t] = deriveCallLog([sig('o', '__CALL_OFFER__:x:audio', 0, true), sig('h', '__CALL_HANGUP__', 45, true)], T + 100_000);
+    expect(callEntryLabel(t)).toBe('Voice call, no answer');
   });
 
   it('declined before answering', () => {
@@ -64,7 +67,7 @@ describe('deriveCallLog', () => {
 
   it("the caller's own ANSWER (another of its devices) does not answer the call", () => {
     const s = [sig('o', '__CALL_OFFER__:x:audio', 0, true), sig('a', '__CALL_ANSWER__:y', 2, true), sig('h', '__CALL_HANGUP__', 9, true)];
-    expect(deriveCallLog(s, T + 99_000)[0].status).toBe('missed');
+    expect(deriveCallLog(s, T + 99_000)[0].status).toBe('cancelled'); // not answered: hung up by the caller at 9 s
   });
 
   it('ignores signals before any offer, and call-log bubbles themselves', () => {

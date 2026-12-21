@@ -38,32 +38,32 @@ export function PaymentHistory() {
     link.download = `ledger-chat-private-payments-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast.success(t("Exported {length} {value}.", { length: items.length, value: items.length === 1 ? 'entry' : 'entries' }));
+    toast.success(items.length === 1 ? t("Exported 1 entry.") : t("Exported {count} entries.", { count: items.length }));
   };
 
   return (
     <div className="mb-6" data-testid="payment-history">
       <div className="flex items-center justify-between px-1 mb-1.5">
-        <p className="text-[13px] font-medium text-[#5d6574]">{t("Transaction history")}</p>
+        <p className="text-[13px] font-medium text-[#5b606b]">{t("Transaction history")}</p>
         <button type="button" onClick={exportCsv} className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#5200FF] hover:underline disabled:opacity-40" disabled={!items.length}>
           <Download size={13} />{" "}{t("Export CSV")}
         </button>
       </div>
       <div className="bg-white rounded-2xl border border-[#e6e8ec] overflow-hidden">
         {!items.length ? (
-          <p className="px-4 py-4 text-[13px] leading-snug text-[#5d6574]">
+          <p className="px-4 py-4 text-[13px] leading-snug text-[#5b606b]">
             {open ? t("No private payments on this device yet.") : t("Open your private wallet in a chat to see the payments made on this device. There is no server copy.")}
           </p>
         ) : (
           <ul className="divide-y divide-black/[0.04]">
             {items.slice(0, 12).map((a) => {
-              const st = STATUS[a.status] ?? { text: a.status, cls: 'text-[#5d6574]' };
+              const st = STATUS[a.status] ?? { text: a.status, cls: 'text-[#5b606b]' };
               return (
                 <li key={a.id} className="flex items-center gap-3 px-4 py-3">
                   <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#F7F8FA] text-[#15171c]" aria-hidden>{t(ICON[a.kind]) ?? <ArrowUpRight size={16} />}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14px] font-medium text-[#15171c]">{t(kindLabel(a.kind))}</span>
-                    <span className="block text-[12px] text-[#5d6574]">{new Date(a.createdAt).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+                    <span className="block text-[12px] text-[#5b606b]">{new Date(a.createdAt).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
                   </span>
                   <span className="text-right">
                     <span className="block text-[14px] font-semibold tabular-nums text-[#15171c]">{activityAmount(a) || ' '}</span>
@@ -75,7 +75,7 @@ export function PaymentHistory() {
           </ul>
         )}
       </div>
-      {items.length > 12 && <p className="text-[12.5px] text-[#5d6574] px-1 mt-2">{t("Showing the 12 most recent of {length}. The CSV has all of them.", { length: items.length })}</p>}
+      {items.length > 12 && <p className="text-[12.5px] text-[#5b606b] px-1 mt-2">{t("Showing the 12 most recent of {length}. The CSV has all of them.", { length: items.length })}</p>}
     </div>
   );
 }

@@ -67,7 +67,7 @@ function ZkCommunityTreasuryInner({ communityId, communityName, isAdmin }: ZkCom
         </p>
         <AztecFeeBadge explain />
         <p className="text-[12.5px] leading-snug text-[#475061] border-l-2 border-[#d0d5dd] pl-3 max-w-prose">
-          {t('cUSDC uses the AIP-20 token, which moves private funds with transfer_private_to_private. Escrows and payment streams need transfer_in_private, so they cannot hold cUSDC until a contract update that waits for the external review.')}
+          {t('cUSDC uses the AIP-20 token, which moves private funds with transfer_private_to_private. Escrows and payment streams need transfer_in_private, so they cannot hold cUSDC until their contracts are updated for it.')}
         </p>
 
         <div className="rounded-xl border border-[#E4E7EC] p-4 space-y-2">

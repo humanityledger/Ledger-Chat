@@ -13,7 +13,7 @@ const audio = read('components/chat/CustomAudioPlayer.tsx');
 describe('a call rings whatever chat is open', () => {
   it('names the call by its own peer, never the open chat', () => {
     expect(chat).not.toMatch(/callPeerAddrRef\.current = activePeerRef\.current/);
-    expect(chat).toMatch(/peerName=\{callPeer \? getDisplayName\(callPeer\) : 'Unknown caller'\}/);
+    expect(chat).toMatch(/peerName=\{callPeer \? getDisplayName\(callPeer\) : tr\("Unknown"\)\}/);
     expect(chat).toMatch(/peerAddress=\{callPeer\}/);
   });
   it('takes the PeerJS caller hint only when it matches the id the call came from', () => {
@@ -21,7 +21,12 @@ describe('a call rings whatever chat is open', () => {
     expect(chat).toMatch(/connection\.peer === baseId \|\| String\(connection\.peer\)\.startsWith\(`\$\{baseId\}-r`\)/);
   });
   it('accepts an offer from a device whose clock is ahead', () => {
-    expect(chat).toMatch(/const isFreshCall = callAge > -120000 && callAge < 45000;/);
+    // The window lives in lib/calls/pending-offer.ts since 15 Dec 2026 (also used when the chat opens).
+    expect(chat).toMatch(/const isFreshCall = isFreshOffer\(callAge\);/);
+    const po = fs.readFileSync('lib/calls/pending-offer.ts', 'utf8');
+    expect(po).toMatch(/OFFER_FRESH_MS = 45_000/);
+    expect(po).toMatch(/CLOCK_SKEW_MS = 120_000/);
+    expect(po).toMatch(/ageMs > -CLOCK_SKEW_MS && ageMs < OFFER_FRESH_MS/);
     expect(chat).not.toMatch(/callAge >= 0 && callAge < 35000/);
   });
   it('does not switch the open chat while ringing, and opens the caller on answer', () => {
@@ -32,7 +37,8 @@ describe('a call rings whatever chat is open', () => {
 
 describe('hanging up ends both sides in every state', () => {
   it('a hang-up or decline over XMTP ends any non-idle call from that person', () => {
-    expect(chat).toMatch(/content === '__CALL_HANGUP__' \|\| content === '__CALL_DECLINE__'[\s\S]{0,700}if \(st !== 'idle' && fromCallPeer/);
+    // L15 (18 Dec 2026): any shape of hang-up or decline, through lib/calls/signals.ts.
+    expect(chat).toMatch(/isEndSignal\(content\)[\s\S]{0,1400}if \(st !== 'idle' && fromCallPeer/);
     expect(chat).not.toMatch(/if \(callStateRef\.current === 'ringing'\) \{[^}]*\} else if \(callStateRef\.current === 'active'\)/);
   });
   it('the other device also hears it straight over PeerJS', () => {

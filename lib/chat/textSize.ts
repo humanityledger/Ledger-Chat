@@ -19,3 +19,9 @@ export function chatTextPx(value: unknown): number {
 export function textSizeLabel(value: unknown): string {
   return TEXT_SIZE_LABELS[textSizeLevel(value)];
 }
+
+/** The size in words for Settings (design 226), in the same order as TEXT_SIZE_PX. */
+export const TEXT_SIZE_NAMES = ['Smallest', 'Small', 'Normal', 'Large', 'Largest'] as const;
+export function textSizeName(value: unknown): string {
+  return TEXT_SIZE_NAMES[textSizeLevel(value)];
+}
