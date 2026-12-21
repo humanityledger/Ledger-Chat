@@ -214,7 +214,7 @@ export function LinkComputerScanner({
             <div className="flex items-center gap-3">
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f2f3f5]"><Laptop size={22} className="text-[#0b0d12]" aria-hidden="true" /></span>
               <div className="min-w-0">
-                <p className="text-[13px] text-[#727a88]">{t('Link this computer?')}</p>
+                <p className="text-[13px] text-[#5d6574]">{t('Link this computer?')}</p>
                 <p className="truncate text-[17px] font-semibold text-[#0b0d12]">{phase.label}</p>
               </div>
             </div>

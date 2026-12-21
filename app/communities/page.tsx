@@ -83,11 +83,11 @@ export default function CommunitiesPage() {
       <header className="bg-white border-b border-[#E4E7EC]">
         <div className="max-w-6xl mx-auto px-6 py-10">
           <h1 className="text-[28px] font-semibold tracking-tight">{t("Public communities")}</h1>
-          <p className="mt-1 text-[14px] text-[#727A88] max-w-xl">
+          <p className="mt-1 text-[14px] text-[#5d6574] max-w-xl">
             {t("Communities that chose to be listed. Joining opens Ledger Chat and requires signing in with your wallet.")}
           </p>
           <div className="mt-6 relative max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#727A88]" size={16} strokeWidth={1.5} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5d6574]" size={16} strokeWidth={1.5} />
             <input
               type="text"
               placeholder={t("Search by name or description")}
@@ -132,7 +132,7 @@ export default function CommunitiesPage() {
                     </div>
                     <div className="min-w-0">
                       <h3 className="text-[15px] font-semibold truncate">{c.name}</h3>
-                      <div className="mt-0.5 flex items-center gap-3 text-[12px] text-[#727A88] tabular-nums">
+                      <div className="mt-0.5 flex items-center gap-3 text-[12px] text-[#5d6574] tabular-nums">
                         <span className="inline-flex items-center gap-1">
                           <Users size={12} strokeWidth={1.5} /> {formatCount(c._count?.members)}
                         </span>
@@ -146,7 +146,7 @@ export default function CommunitiesPage() {
                     {c.description || t("No description.")}
                   </p>
                   <div className="mt-4 pt-3 border-t border-[#E4E7EC] flex items-center justify-between text-[13px]">
-                    <span className="text-[#727A88]">{t("Public")}</span>
+                    <span className="text-[#5d6574]">{t("Public")}</span>
                     <span className="inline-flex items-center gap-0.5 font-medium text-[#15171C]">
                       {t("Open")}{" "}<ChevronRight size={14} strokeWidth={1.5} />
                     </span>

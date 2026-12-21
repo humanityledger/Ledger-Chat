@@ -200,7 +200,7 @@ export function WorkspacePanel({ api, onClose, focusPath, onFocused, openGithub 
   const renderNodes = (nodes: TreeNode[], depth: number): React.ReactNode => nodes.map(n => n.children ? (
     <li key={`d:${n.path}`}>
       <button type="button" onClick={() => setCollapsed(c => ({ ...c, [n.path]: !c[n.path] }))} className="w-full h-7 flex items-center gap-1 rounded-md text-left text-[12.5px] text-[#2b2f36] hover:bg-[#eef0f3]" style={{ paddingLeft: 6 + depth * 12 }}>
-        {collapsed[n.path] ? <ChevronRight size={13} /> : <ChevronDown size={13} />}<Folder size={13} className="text-[#727a88]" /><span className="truncate">{n.name}</span>
+        {collapsed[n.path] ? <ChevronRight size={13} /> : <ChevronDown size={13} />}<Folder size={13} className="text-[#5d6574]" /><span className="truncate">{n.name}</span>
       </button>
       {!collapsed[n.path] && <ul>{renderNodes(n.children, depth + 1)}</ul>}
     </li>
@@ -213,7 +213,7 @@ export function WorkspacePanel({ api, onClose, focusPath, onFocused, openGithub 
   ));
 
   const btn = 'h-8 px-2.5 rounded-lg flex items-center gap-1.5 text-[12.5px] text-[#4a505c] hover:bg-[#f2f4f7] hover:text-[#15171c] disabled:opacity-40 disabled:pointer-events-none whitespace-nowrap';
-  const tab = (on: boolean) => `h-7 px-2.5 rounded-md flex items-center gap-1.5 text-[12.5px] ${on ? 'bg-white text-[#15171c] shadow-sm' : 'text-[#727a88] hover:text-[#15171c]'}`;
+  const tab = (on: boolean) => `h-7 px-2.5 rounded-md flex items-center gap-1.5 text-[12.5px] ${on ? 'bg-white text-[#15171c] shadow-sm' : 'text-[#5d6574] hover:text-[#15171c]'}`;
   const readOnly = streaming;
 
   return (
@@ -221,7 +221,7 @@ export function WorkspacePanel({ api, onClose, focusPath, onFocused, openGithub 
       <header className="flex items-center gap-2 px-3 h-12 border-b border-[#eceef2] shrink-0">
         <div className="min-w-0 flex-1">
           <h2 className="text-[14px] font-semibold text-[#15171c] truncate">{t.wsTitle}</h2>
-          <p className="text-[11.5px] text-[#727a88] truncate">{wsFiles.length} {t.files.toLowerCase()}{active?.projectId ? ` · ${t.wsShared}` : ''}</p>
+          <p className="text-[11.5px] text-[#5d6574] truncate">{wsFiles.length} {t.files.toLowerCase()}{active?.projectId ? ` · ${t.wsShared}` : ''}</p>
         </div>
         <button type="button" onClick={onClose} aria-label={t.close} className="w-8 h-8 rounded-lg flex items-center justify-center text-[#4a505c] hover:bg-[#f2f4f7]"><X size={17} /></button>
       </header>
@@ -267,17 +267,17 @@ export function WorkspacePanel({ api, onClose, focusPath, onFocused, openGithub 
                 <input value={filter} onChange={e => setFilter(e.target.value)} placeholder={inContent ? t.searchContent : t.wsFilter} aria-label={inContent ? t.searchContent : t.wsFilter}
                   className="w-full h-8 pl-7 pr-9 rounded-lg border border-[#e4e7ec] text-[12.5px] outline-none focus:border-[#98a2b3]" />
                 <button type="button" aria-pressed={inContent} onClick={() => setInContent(v => !v)} title={inContent ? t.searchNames : t.searchContent} aria-label={inContent ? t.searchNames : t.searchContent}
-                  className={`icon-btn absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md flex items-center justify-center ${inContent ? 'bg-[#15171c] text-white' : 'text-[#727a88] hover:bg-[#f2f4f7]'}`}>
+                  className={`icon-btn absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md flex items-center justify-center ${inContent ? 'bg-[#15171c] text-white' : 'text-[#5d6574] hover:bg-[#f2f4f7]'}`}>
                   <FileSearch size={13} />
                 </button>
               </div>
               <div className="flex-1 min-h-0 overflow-y-auto px-1 pb-2"
                 onDragOver={e => { if (e.dataTransfer?.types?.includes('Files')) e.preventDefault(); }}
                 onDrop={async e => { e.preventDefault(); e.stopPropagation(); if (!readOnly && e.dataTransfer?.files?.length) report(await api.wsImportPicked(e.dataTransfer.files)); }}>
-                {wsFiles.length === 0 ? <p className="px-3 py-4 text-[12.5px] leading-[1.5] text-[#727a88]">{t.wsEmpty}</p>
+                {wsFiles.length === 0 ? <p className="px-3 py-4 text-[12.5px] leading-[1.5] text-[#5d6574]">{t.wsEmpty}</p>
                   : found ? (
                     <div>
-                      <p className="px-2 py-1 text-[11.5px] text-[#727a88] tabular-nums">{found.hits.length} {t.searchMatches} · {found.files} {t.searchInFiles}{found.truncated ? ` · ${t.searchTruncated}` : ''}</p>
+                      <p className="px-2 py-1 text-[11.5px] text-[#5d6574] tabular-nums">{found.hits.length} {t.searchMatches} · {found.files} {t.searchInFiles}{found.truncated ? ` · ${t.searchTruncated}` : ''}</p>
                       <ul>
                         {found.hits.map((h, i) => {
                           const first = i === 0 || found.hits[i - 1].path !== h.path;
@@ -299,15 +299,15 @@ export function WorkspacePanel({ api, onClose, focusPath, onFocused, openGithub 
             </>
           ) : (
             <div className="flex-1 min-h-0 overflow-y-auto px-1 py-2">
-              {changes.length === 0 ? <p className="px-3 py-4 text-[12.5px] leading-[1.5] text-[#727a88]">{t.changesNone}</p> : (
+              {changes.length === 0 ? <p className="px-3 py-4 text-[12.5px] leading-[1.5] text-[#5d6574]">{t.changesNone}</p> : (
                 <ul className="space-y-0.5">
                   {changes.map(c => (
                     <li key={c.path} className="group flex items-center gap-1 rounded-md hover:bg-[#eef0f3] pr-1">
                       <button type="button" disabled={c.op === 'delete'} onClick={() => { setSelected(c.path); setDraft(null); setView('diff'); }}
                         className={`flex-1 min-w-0 flex items-center gap-1.5 h-8 pl-2 text-left text-[12.5px] ${selected === c.path ? 'font-medium text-[#15171c]' : 'text-[#2b2f36]'}`}>
                         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${c.op === 'create' ? 'bg-[#12805c]' : c.op === 'delete' ? 'bg-[#d93036]' : 'bg-[#2456d6]'}`} />
-                        <span className={`truncate font-mono text-[12px] ${c.op === 'delete' ? 'line-through text-[#727a88]' : ''}`} title={c.path}>{c.path}</span>
-                        {c.op !== 'update' && <span className="text-[10.5px] text-[#727a88] shrink-0">{c.op === 'create' ? t.changeNew : t.changeDeleted}</span>}
+                        <span className={`truncate font-mono text-[12px] ${c.op === 'delete' ? 'line-through text-[#5d6574]' : ''}`} title={c.path}>{c.path}</span>
+                        {c.op !== 'update' && <span className="text-[10.5px] text-[#5d6574] shrink-0">{c.op === 'create' ? t.changeNew : t.changeDeleted}</span>}
                         <span className="ml-auto pl-1 shrink-0 font-mono text-[11px] tabular-nums"><span className="text-[#12805c]">+{c.added}</span> <span className="text-[#d93036]">−{c.removed}</span></span>
                       </button>
                       <button type="button" disabled={readOnly} title={t.revertFile} aria-label={`${t.revertFile} ${c.path}`}
@@ -350,16 +350,16 @@ export function WorkspacePanel({ api, onClose, focusPath, onFocused, openGithub 
               {!isText ? (
                 IMAGE_RE.test(file.path)
                   ? <div className="p-4 flex justify-center"><img src={`data:${mimeForPath(file.path)};base64,${file.content}`} alt={file.path} className="max-w-full max-h-[60vh] object-contain" /></div>
-                  : <p className="p-4 text-[13px] text-[#727a88]">{t.wsBinary} · {Math.round(file.size / 1024)} KB</p>
+                  : <p className="p-4 text-[13px] text-[#5d6574]">{t.wsBinary} · {Math.round(file.size / 1024)} KB</p>
               ) : view === 'preview' && kind === 'markdown' ? (
                 <div className="p-4"><StudioMarkdown text={file.content} copyLabel={t.copy} copiedLabel={t.copied} /></div>
               ) : view === 'preview' && kind ? (
                 <SafePreview html={previewHtml} title={file.path} t={t} />
               ) : view === 'diff' ? (
-                baseline === undefined ? <p className="p-4 text-[13px] text-[#727a88]">{t.wsNoChanges}</p> : <DiffView before={baseline} after={file.content} maxLines={4000} />
+                baseline === undefined ? <p className="p-4 text-[13px] text-[#5d6574]">{t.wsNoChanges}</p> : <DiffView before={baseline} after={file.content} maxLines={4000} />
               ) : (
                 <div className="flex flex-col h-full">
-                  {readOnly && <p className="px-3 py-1.5 text-[11.5px] text-[#727a88] bg-[#f8f9fb] border-b border-[#eceef2]">{t.wsReadOnly}</p>}
+                  {readOnly && <p className="px-3 py-1.5 text-[11.5px] text-[#5d6574] bg-[#f8f9fb] border-b border-[#eceef2]">{t.wsReadOnly}</p>}
                   <div className="flex-1 min-h-[280px] flex bg-[#fbfcfd] overflow-hidden">
                   {/* Line numbers, scrolled together with the editor. */}
                   <div aria-hidden className="shrink-0 select-none overflow-hidden border-r border-[#eef0f3] bg-[#f7f8fa]">

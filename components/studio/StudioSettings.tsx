@@ -28,7 +28,7 @@ const LANG_LABEL: Record<StudioLanguage, string> = {
 const input = 'w-full h-10 px-3 rounded-xl border border-[#e4e7ec] bg-white text-[14px] text-[#15171c] outline-none focus:border-[#98a2b3]';
 const area = 'w-full px-3 py-2 rounded-xl border border-[#e4e7ec] bg-white text-[14px] text-[#15171c] outline-none focus:border-[#98a2b3] resize-y';
 const label = 'block text-[13px] font-medium text-[#15171c] mb-1.5';
-const hint = 'text-[12.5px] text-[#727a88] mt-1';
+const hint = 'text-[12.5px] text-[#5d6574] mt-1';
 const primary = 'h-10 px-4 rounded-xl bg-[#15171c] text-white text-[13.5px] font-medium disabled:opacity-40';
 const ghost = 'h-10 px-4 rounded-xl border border-[#e4e7ec] text-[13.5px] text-[#15171c] hover:bg-[#f2f4f7] disabled:opacity-40';
 
@@ -40,7 +40,7 @@ function ByokPanel({ t }: { t: StudioStrings }) {
   return (
     <div className="p-4 rounded-2xl border border-[#e4e7ec] space-y-3">
       <p className="text-[15px] font-semibold text-[#15171c]">{t.byokTitle}</p>
-      <p className="text-[12.5px] text-[#727a88] leading-relaxed">{t.byokBody}</p>
+      <p className="text-[12.5px] text-[#5d6574] leading-relaxed">{t.byokBody}</p>
       {saved ? (
         <>
           <p className="text-[13px] text-[#15171c]">{t.byokActive} ({saved.provider})</p>
@@ -251,13 +251,13 @@ export function StudioSettings({ api, initialTab = 'general', onClose }: { api: 
                           <Plus size={14} /> {t.newSkill}
                         </button>
                       </div>
-                      {p.customSkills.length === 0 ? <p className="text-[13px] text-[#727a88]">—</p> : (
+                      {p.customSkills.length === 0 ? <p className="text-[13px] text-[#5d6574]">—</p> : (
                         <ul className="space-y-2">
                           {p.customSkills.map(s => (
                             <li key={s.id} className="flex items-start gap-3 p-3 rounded-xl border border-[#e4e7ec]">
                               <div className="flex-1 min-w-0">
                                 <p className="text-[14px] font-medium text-[#15171c]">{s.name}</p>
-                                <p className="text-[12.5px] text-[#727a88] line-clamp-2">{s.description}</p>
+                                <p className="text-[12.5px] text-[#5d6574] line-clamp-2">{s.description}</p>
                               </div>
                               <button type="button" className="text-[12.5px] text-[#4a505c] hover:underline" onClick={() => setEditingSkill(s)}>{t.edit}</button>
                               <button type="button" aria-label={t.delete} className="text-[#d93036]" onClick={() => deleteSkill(s.id)}><Trash2 size={15} /></button>
@@ -272,7 +272,7 @@ export function StudioSettings({ api, initialTab = 'general', onClose }: { api: 
                         {BUILTIN_SKILLS.map(s => (
                           <li key={s.id} className="p-3 rounded-xl border border-[#e4e7ec] bg-[#fbfcfd]">
                             <p className="text-[14px] font-medium text-[#15171c]">{s.name}</p>
-                            <p className="text-[12.5px] text-[#727a88]">{s.description}</p>
+                            <p className="text-[12.5px] text-[#5d6574]">{s.description}</p>
                           </li>
                         ))}
                       </ul>
@@ -300,7 +300,7 @@ export function StudioSettings({ api, initialTab = 'general', onClose }: { api: 
                     </div>
                   </div>
                 )}
-                {!usage ? <p className="text-[13.5px] text-[#727a88]">…</p> : !usage.configured ? (
+                {!usage ? <p className="text-[13.5px] text-[#5d6574]">…</p> : !usage.configured ? (
                   <p className="text-[13.5px] text-[#4a505c]">{t.notConfigured}</p>
                 ) : u && (
                   <>
@@ -319,7 +319,7 @@ export function StudioSettings({ api, initialTab = 'general', onClose }: { api: 
                         {[[u.monthRequests, t.requests], [u.monthTokens, t.tokens]].map(([n, l]) => (
                           <div key={String(l)} className="p-3 rounded-xl bg-[#f8f9fb]">
                             <p className="text-[17px] font-semibold text-[#15171c] tabular-nums">{Number(n).toLocaleString()}</p>
-                            <p className="text-[12px] text-[#727a88]">{l}</p>
+                            <p className="text-[12px] text-[#5d6574]">{l}</p>
                           </div>
                         ))}
                       </div>
@@ -333,7 +333,7 @@ export function StudioSettings({ api, initialTab = 'general', onClose }: { api: 
                             <p className="text-[15px] font-semibold text-[#15171c]">{id === 'free' ? t.free : t.pro}</p>
                             <p className="text-[13px] text-[#4a505c]">{STUDIO_PLANS[id].priceLabel}</p>
                           </div>
-                          <p className="text-[12.5px] text-[#727a88] mt-1">{id === 'free' ? t.planFreeDesc : t.planProDesc}</p>
+                          <p className="text-[12.5px] text-[#5d6574] mt-1">{id === 'free' ? t.planFreeDesc : t.planProDesc}</p>
                           {plan === id && <p className="text-[12px] font-medium text-[#15171c] mt-2"><Check size={13} className="inline -mt-0.5" /> {t.plan}</p>}
                         </div>
                       ))}

@@ -12,7 +12,7 @@ export function ArticleBubble({ content, isMe }: { content: string; isMe: boolea
   const t = useT();
   const article = useMemo(() => parseArticle(content), [content]);
   const [open, setOpen] = useState(false);
-  if (!article) return <span className="text-[14px] text-[#727a88]">{t('This article could not be read.')}</span>;
+  if (!article) return <span className="text-[14px] text-[#5d6574]">{t('This article could not be read.')}</span>;
   const excerpt = articleExcerpt(article);
   return (
     <>

@@ -23,9 +23,9 @@ export function ProvingStatus({ label, startedAt, proving = true }: { label: str
       <p className="flex items-center gap-2 text-[13.5px] text-[#15171c]">
         <LoaderCircle size={14} className="animate-spin shrink-0" aria-hidden="true" />
         <span className="flex-1">{label}</span>
-        <span className="tabular-nums text-[#727a88]">{Math.floor(s / 60)}:{String(s % 60).padStart(2, '0')}</span>
+        <span className="tabular-nums text-[#5d6574]">{Math.floor(s / 60)}:{String(s % 60).padStart(2, '0')}</span>
       </p>
-      <p className="text-[12.5px] text-[#727a88] leading-snug">
+      <p className="text-[12.5px] text-[#5d6574] leading-snug">
         {!proving
           ? t("Reading from the Aztec node. Nothing is sent.")
           : s < SLOW_AFTER_S

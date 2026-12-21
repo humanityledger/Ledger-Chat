@@ -104,7 +104,7 @@ export function FeeSponsor() {
           : t("Your AZTEC becomes Fee Juice for this {networkLabel} account, so it can be created and pay its own transactions. Only its owner can use it. Fee Juice cannot be sent back.", { networkLabel: t(networkLabel()) })}
       </p>
       <div className="mt-4 rounded-2xl bg-[#f7f8fa] px-4 py-3">
-        <p className="text-[12px] text-[#727a88]">{t("For the Aztec account")}</p>
+        <p className="text-[12px] text-[#5d6574]">{t("For the Aztec account")}</p>
         <p className="font-mono text-[12px] break-all text-[#15171c]">{to}</p>
       </div>
 
@@ -120,8 +120,8 @@ export function FeeSponsor() {
           <label className="mt-5 block text-[13px] font-medium text-[#15171c]" htmlFor="fee-amount">{t("Amount of AZTEC")}</label>
           <input id="fee-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} disabled={busy}
             className="mt-1.5 w-full h-11 px-3 rounded-xl border border-[#e4e7ec] text-[15px] outline-none focus:border-[#98a2b3]" />
-          {self && asked && <p className="mt-1 text-[12px] text-[#727a88]">{t("At least {value} AZTEC: creating your account must be able to cover its network fee.", { value: asked })}</p>}
-          {typeof held === 'bigint' && <p className="mt-1 text-[12px] text-[#727a88]">{t("Your Ethereum wallet holds {formatUnits} AZTEC.", { formatUnits: formatUnits(held, 18) })}</p>}
+          {self && asked && <p className="mt-1 text-[12px] text-[#5d6574]">{t("At least {value} AZTEC: creating your account must be able to cover its network fee.", { value: asked })}</p>}
+          {typeof held === 'bigint' && <p className="mt-1 text-[12px] text-[#5d6574]">{t("Your Ethereum wallet holds {formatUnits} AZTEC.", { formatUnits: formatUnits(held, 18) })}</p>}
           {typeof held === 'bigint' && !!units && units > held && <p className="mt-1 text-[12.5px] text-[#b42318]">{t("That is more AZTEC than your Ethereum wallet holds.")}</p>}
           <label className="mt-4 flex gap-2.5 text-[12.5px] leading-relaxed text-[#475467]">
             <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} disabled={busy} className="mt-0.5" />

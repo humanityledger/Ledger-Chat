@@ -60,7 +60,7 @@ function amountText(units: bigint, token: string, symbol: string) {
 
 function Label({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <span className="flex items-center gap-2 text-[13px] text-[#727a88]">
+    <span className="flex items-center gap-2 text-[13px] text-[#5d6574]">
       <span className="icon-btn w-6 h-6 rounded-full lg-tile text-[#15171c] flex items-center justify-center" aria-hidden="true">{icon}</span>
       {children}
     </span>
@@ -242,7 +242,7 @@ function InviteCard({ raw, isMe, dmPeerInboxId, senderInboxId, selfInboxId }: Ag
   const once = useRef(singleFlight()).current; // 4.19: one accept or settlement action at a time per card
 
   if (!summary) {
-    return <div className={`${CARD} p-4 max-w-[300px] text-[13.5px] text-[#727a88]`}>{tr("This agreement message is not valid and was ignored.")}</div>;
+    return <div className={`${CARD} p-4 max-w-[300px] text-[13.5px] text-[#5d6574]`}>{tr("This agreement message is not valid and was ignored.")}</div>;
   }
 
   const isEscrow = summary.kind === 'escrow';
@@ -357,7 +357,7 @@ function InviteCard({ raw, isMe, dmPeerInboxId, senderInboxId, selfInboxId }: Ag
       </Label>
       <p className="text-[22px] font-semibold tracking-[-0.02em] tabular-nums text-[#15171c] mt-2.5">{amount}</p>
       {!isEscrow && summary.rate !== undefined && decimalsOf(summary.token) !== null && (
-        <p className="text-[13px] text-[#727a88] mt-0.5">
+        <p className="text-[13px] text-[#5d6574] mt-0.5">
           {tr("{formatUnits} {tokenSymbol} per second", { formatUnits: formatUnits(summary.rate, decimalsOf(summary.token)!), tokenSymbol: summary.tokenSymbol })}</p>
       )}
       <p className="text-[13.5px] text-[#4a505c] mt-2 leading-snug">{line}</p>

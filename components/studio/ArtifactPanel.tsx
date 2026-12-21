@@ -86,14 +86,14 @@ export function ArtifactPanel({
   };
 
   const btn = 'h-8 px-2.5 rounded-lg flex items-center gap-1.5 text-[12.5px] text-[#4a505c] hover:bg-[#f2f4f7] hover:text-[#15171c] disabled:opacity-40 disabled:pointer-events-none';
-  const tab = (on: boolean) => `h-7 px-2.5 rounded-md flex items-center gap-1.5 text-[12.5px] ${on ? 'bg-white text-[#15171c] shadow-sm' : 'text-[#727a88] hover:text-[#15171c]'}`;
+  const tab = (on: boolean) => `h-7 px-2.5 rounded-md flex items-center gap-1.5 text-[12.5px] ${on ? 'bg-white text-[#15171c] shadow-sm' : 'text-[#5d6574] hover:text-[#15171c]'}`;
 
   return (
     <section aria-label={artifact.title} className="flex flex-col h-full min-h-0 bg-white">
       <header className="flex items-center gap-2 px-3 h-12 border-b border-[#eceef2] shrink-0">
         <div className="min-w-0 flex-1">
           <h2 className="text-[14px] font-semibold text-[#15171c] truncate">{artifact.title}</h2>
-          <p className="text-[11.5px] text-[#727a88] truncate">
+          <p className="text-[11.5px] text-[#5d6574] truncate">
             {artifact.type === 'code' ? artifact.language : artifact.type} · {t.version} {versionIndex + 1}/{artifact.versions.length} · {version?.by === 'user' ? t.editedByYou : t.byStudio}
           </p>
         </div>
@@ -124,7 +124,7 @@ export function ArtifactPanel({
                   className={`w-full text-left px-2.5 py-2 rounded-lg text-[12.5px] hover:bg-[#f2f4f7] ${i === versionIndex ? 'bg-[#f2f4f7]' : ''}`}
                 >
                   <span className="font-medium text-[#15171c]">{t.version} {i + 1}</span>
-                  <span className="block text-[11.5px] text-[#727a88]">{v.by === 'user' ? t.editedByYou : t.byStudio} · {new Date(v.createdAt).toLocaleString()}</span>
+                  <span className="block text-[11.5px] text-[#5d6574]">{v.by === 'user' ? t.editedByYou : t.byStudio} · {new Date(v.createdAt).toLocaleString()}</span>
                 </button>
               )).reverse()}
             </div>

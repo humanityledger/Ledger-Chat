@@ -144,7 +144,7 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myA
                       </span>
                       <span className="flex-1 min-w-0">
                         <span className="block text-[15.5px] font-medium text-[#15171c] truncate">{m.invite.title}</span>
-                        <span className="block mt-0.5 text-[13.5px] text-[#727a88] truncate">
+                        <span className="block mt-0.5 text-[13.5px] text-[#5d6574] truncate">
                           {nameOf(m.peer)}<GoldTickFor address={m.peer} size={12} className="ml-1" />, {t(describeMeetingTime(m.invite))}
                         </span>
                       </span>
@@ -214,8 +214,8 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myA
                         <span className="truncate">{nameOf(call.peerAddress, call.peerName)}</span>
                         <GoldTickFor address={call.peerAddress} size={15} />
                       </span>
-                      <span className="flex items-center gap-1.5 mt-0.5 text-[13.5px] text-[#727a88] min-w-0">
-                        <DirIcon size={13} strokeWidth={2} className={call.missed ? 'text-[#d93036]' : 'text-[#727a88]'} aria-hidden="true" />
+                      <span className="flex items-center gap-1.5 mt-0.5 text-[13.5px] text-[#5d6574] min-w-0">
+                        <DirIcon size={13} strokeWidth={2} className={call.missed ? 'text-[#d93036]' : 'text-[#5d6574]'} aria-hidden="true" />
                         <span className="truncate">
                           {label}
                           {call.duration ? <span className="tabular-nums">, {formatDuration(call.duration)}</span> : null}
@@ -260,7 +260,7 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myA
                   <PeerAvatar address={c.peerAddress} name={c.name} size={42} />
                   <span className="flex-1 min-w-0">
                     <span className="flex items-center gap-1 text-[15px] font-medium text-[#15171c] min-w-0"><span className="truncate">{nameOf(c.peerAddress, c.name)}</span><GoldTickFor address={c.peerAddress} size={15} /></span>
-                    <span className="block text-[13px] text-[#727a88] truncate tabular-nums">{shortAddr(c.peerAddress)}</span>
+                    <span className="block text-[13px] text-[#5d6574] truncate tabular-nums">{shortAddr(c.peerAddress)}</span>
                   </span>
                   {pickFor === 'schedule' && onScheduleCall ? (
                     <PrimaryButton onClick={() => { onScheduleCall(c.peerAddress); setShowNewCall(false); }} className="h-9 px-4 text-[13.5px]">

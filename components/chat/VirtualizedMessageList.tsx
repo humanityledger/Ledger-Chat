@@ -238,7 +238,7 @@ export const VirtualizedMessageList: React.FC<VirtualizedMessageListProps> = ({
           <button
             type="button"
             onClick={showOlder}
-            className="min-h-[44px] px-4 text-[12px] font-medium text-[#727A88] hover:text-[#15171C] transition-colors duration-150 ease-out"
+            className="min-h-[44px] px-4 text-[12px] font-medium text-[#5d6574] hover:text-[#15171C] transition-colors duration-150 ease-out"
           >
             {tr("{hiddenCount} earlier {value}", { hiddenCount, value: hiddenCount === 1 ? 'message' : 'messages' })}
           </button>
@@ -273,8 +273,8 @@ export const VirtualizedMessageList: React.FC<VirtualizedMessageListProps> = ({
 
       {/* Sending micro-status inside the scroll flow */}
       {isSending && (
-        <div className="flex self-end items-center gap-1.5 mt-1 mr-2 text-[12px] text-[#727a88]" role="status">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#727a88]" aria-hidden="true" />
+        <div className="flex self-end items-center gap-1.5 mt-1 mr-2 text-[12px] text-[#5d6574]" role="status">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#5d6574]" aria-hidden="true" />
           <span>{tr("Sending")}</span>
         </div>
       )}

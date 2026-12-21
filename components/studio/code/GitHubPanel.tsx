@@ -139,7 +139,7 @@ export function GitHubPanel({ api, onDone }: { api: StudioApi; onDone: () => voi
             <input type="password" autoComplete="off" spellCheck={false} value={tokenInput} onChange={e => setTokenInput(e.target.value)} placeholder="github_pat_…" className={input} aria-label={t.ghTokenLabel} />
             <button type="submit" disabled={!tokenInput.trim() || !!busy} className={primary}>{t.ghConnect}</button>
           </form>
-          <p className="text-[11.5px] text-[#727a88] leading-[1.5]">{t.ghTokenHint}</p>
+          <p className="text-[11.5px] text-[#5d6574] leading-[1.5]">{t.ghTokenHint}</p>
           <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[12px] text-[#2456d6] hover:underline">{t.ghCreateToken} <ExternalLink size={12} /></a>
         </div>
       ) : (
@@ -164,7 +164,7 @@ export function GitHubPanel({ api, onDone }: { api: StudioApi; onDone: () => voi
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[12.5px] text-[#4a505c]">{t.ghLinked}</span>
                 <a href={`https://github.com/${encodeURIComponent(link.owner)}/${encodeURIComponent(link.repo)}/tree/${link.branch.split('/').map(encodeURIComponent).join('/')}`} target="_blank" rel="noopener noreferrer" className="font-mono text-[12.5px] text-[#2456d6] hover:underline">{link.owner}/{link.repo}@{link.branch}</a>
-                {changes !== null && <span className="text-[12px] text-[#727a88]">· {changes} {t.ghChanges}</span>}
+                {changes !== null && <span className="text-[12px] text-[#5d6574]">· {changes} {t.ghChanges}</span>}
                 <button type="button" onClick={unlink} className="ml-auto h-7 px-2 rounded-md text-[12px] text-[#4a505c] hover:bg-[#eef0f3]">{t.ghDisconnect}</button>
               </div>
               {prUrl && <a href={prUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[12.5px] text-[#2456d6] hover:underline"><GitPullRequest size={13} /> #{link.pr!.number} <ExternalLink size={11} /></a>}

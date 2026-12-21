@@ -69,7 +69,7 @@ export function NemiDexPanel({ aztecAddress, balances = [], onRefresh }: NemiDex
           </button>
         )}
       </div>
-      <p className="text-[12px] text-[#727a88]">{t('Check the address in the other app before you confirm a swap.')}</p>
+      <p className="text-[12px] text-[#5d6574]">{t('Check the address in the other app before you confirm a swap.')}</p>
     </section>
   );
 }

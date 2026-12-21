@@ -63,7 +63,7 @@ export function LargeFileBubble({ file, isMe }: { file: LargeFileMessage; isMe: 
         </span>
         <span className="flex flex-col min-w-0 flex-1">
           <span className="text-[14.5px] font-medium text-[#15171c] truncate" title={file.filename}>{file.filename}</span>
-          <span className="text-[13px] text-[#727a88] flex items-center gap-1">
+          <span className="text-[13px] text-[#5d6574] flex items-center gap-1">
             <Lock size={11} strokeWidth={2} aria-hidden="true" />
             {formatBytes(file.contentLength)}{t(", end-to-end encrypted")}
           </span>
@@ -83,7 +83,7 @@ export function LargeFileBubble({ file, isMe }: { file: LargeFileMessage; isMe: 
           <div className="h-1 rounded-full bg-[#eef0f3] overflow-hidden">
             <div className="h-full bg-[#15171c] transition-[width] duration-300" style={{ width: `${pct}%` }} />
           </div>
-          <p className="mt-1.5 text-[12px] text-[#727a88] tabular-nums">{t("Decrypting on this device, {formatBytes} of {formatBytes2}", { formatBytes: formatBytes(done), formatBytes2: formatBytes(file.contentLength) })}</p>
+          <p className="mt-1.5 text-[12px] text-[#5d6574] tabular-nums">{t("Decrypting on this device, {formatBytes} of {formatBytes2}", { formatBytes: formatBytes(done), formatBytes2: formatBytes(file.contentLength) })}</p>
         </div>
       )}
       {state === 'done' && <p className="mt-2 text-[12px] text-[#0a7a55]">{t("Saved. Every piece was checked before it was decrypted.")}</p>}

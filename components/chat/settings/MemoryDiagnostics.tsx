@@ -50,7 +50,7 @@ export function MemoryDiagnostics() {
     <div className="lg-card rounded-2xl p-5 mb-6" aria-busy={!snap}>
       <div className="flex items-center gap-2 mb-2">
         <Cpu size={16} aria-hidden="true" />
-        <p className="text-[12px] text-[#727a88] font-semibold">{t("Memory")}</p>
+        <p className="text-[12px] text-[#5d6574] font-semibold">{t("Memory")}</p>
       </div>
       {row(t("JS heap"), snap?.jsHeapUsedMb != null ? `${snap.jsHeapUsedMb} MB` : t("Not reported by this browser"))}
       {row(t("Private node"), nodeActive == null ? '…' : nodeActive ? t("Active") : t("Hibernated (0 MB)"))}
@@ -66,7 +66,7 @@ export function MemoryDiagnostics() {
       >
         {busy ? t("Working…") : t("Hibernate private node and trim memory")}
       </button>
-      <p className="text-[12px] text-[#727a88] mt-2">{t("Keys, notes and messages stay on this device. The node reopens on your next private payment.")}</p>
+      <p className="text-[12px] text-[#5d6574] mt-2">{t("Keys, notes and messages stay on this device. The node reopens on your next private payment.")}</p>
     </div>
   );
 }

@@ -207,14 +207,14 @@ function BubbleTile({ id, label, description, theme, wallpaper, selected, onSele
         {selected && <SelectedDot />}
       </span>
       <span className="block mt-1.5 px-0.5 text-[12.5px] font-semibold text-[#15171c] truncate">{label}</span>
-      <span className="block px-0.5 text-[11.5px] text-[#727a88] leading-snug line-clamp-2">{description}</span>
+      <span className="block px-0.5 text-[11.5px] text-[#5d6574] leading-snug line-clamp-2">{description}</span>
     </button>
   );
 }
 
 function SectionTitle({ id, children, count }: { id: string; children: React.ReactNode; count?: number }) {
   return (
-    <h3 id={id} className="flex items-baseline gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#727a88] mb-2.5">
+    <h3 id={id} className="flex items-baseline gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#5d6574] mb-2.5">
       {children}
       {typeof count === "number" && <span className="font-medium normal-case tracking-normal text-[#a3a9b4]">{count}</span>}
     </h3>
@@ -322,7 +322,7 @@ export function ThemePickerSheet({
                 <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
                   <div className="min-w-0">
                     <h2 id={titleId} className="text-[18px] font-semibold text-[#15171c] leading-tight">{tr("Appearance")}</h2>
-                    <p className="text-[12.5px] text-[#727a88] mt-0.5 truncate">
+                    <p className="text-[12.5px] text-[#5d6574] mt-0.5 truncate">
                       {tab === "wallpaper" && wallpaperScope ? tr("Wallpaper for: {wallpaperScope}", { wallpaperScope }) : tr("Changes apply right away.")}
                     </p>
                   </div>
@@ -353,7 +353,7 @@ export function ThemePickerSheet({
                         {tab === t.id && <motion.span layoutId="appearance-tab" className="lg-dock-capsule absolute inset-0 rounded-full" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
                         <span className="relative" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
                           <span>{tr(t.label)}</span>
-                          <span aria-label={tr("{count} options", { count: t.count })} style={{ fontSize: 11.5, fontWeight: 600, lineHeight: '18px', minWidth: 22, padding: '0 6px', borderRadius: 999, background: tab === t.id ? '#eef0f3' : 'rgba(255,255,255,0.7)', color: '#727a88', fontVariantNumeric: 'tabular-nums', textAlign: 'center' }}>{t.count}</span>
+                          <span aria-label={tr("{count} options", { count: t.count })} style={{ fontSize: 11.5, fontWeight: 600, lineHeight: '18px', minWidth: 22, padding: '0 6px', borderRadius: 999, background: tab === t.id ? '#eef0f3' : 'rgba(255,255,255,0.7)', color: '#5d6574', fontVariantNumeric: 'tabular-nums', textAlign: 'center' }}>{t.count}</span>
                         </span>
                       </button>
                     ))}
@@ -384,7 +384,7 @@ export function ThemePickerSheet({
                           </div>
                         </section>
                       ))}
-                      <p className="text-[12px] text-[#727a88] leading-relaxed">
+                      <p className="text-[12px] text-[#5d6574] leading-relaxed">
                         {tr("Drawn on your device; nothing is downloaded. On dark wallpapers the time under each message turns light so it stays readable.")}
                       </p>
                     </div>

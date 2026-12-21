@@ -62,7 +62,7 @@ const shortAddress = (value: unknown) => {
 function CardLabel({ icon, children, aside }: { icon: React.ReactNode; children: React.ReactNode; aside?: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="flex items-center gap-2 text-[13px] text-[#727a88]">
+      <span className="flex items-center gap-2 text-[13px] text-[#5d6574]">
         <span className="icon-btn w-6 h-6 rounded-full lg-tile text-[#15171c] flex items-center justify-center" aria-hidden="true">{icon}</span>
         {children}
       </span>
@@ -187,13 +187,13 @@ const PollBubble = React.memo(({ content, msg, onVotePoll, clientInboxId }: {
                   {selected && <Check size={14} strokeWidth={2.4} className="shrink-0" aria-hidden="true" />}
                   <span className="truncate">{opt}</span>
                 </span>
-                {totalVotes > 0 && <span className="text-[13px] tabular-nums text-[#727a88] shrink-0">{pct}%</span>}
+                {totalVotes > 0 && <span className="text-[13px] tabular-nums text-[#5d6574] shrink-0">{pct}%</span>}
               </span>
             </button>
           );
         })}
       </div>
-      <p className="text-[13px] text-[#727a88] mt-3 tabular-nums">
+      <p className="text-[13px] text-[#5d6574] mt-3 tabular-nums">
         {totalVotes === 0 ? tr("No votes yet") : `${totalVotes} ${totalVotes === 1 ? 'vote' : 'votes'}`}
       </p>
     </div>
@@ -218,9 +218,9 @@ const PaymentBubble = React.memo(({ content, isMe }: { content: string; isMe: bo
     <div className={`${CARD} min-w-[220px] max-w-[300px] p-4`}>
       <CardLabel icon={<Wallet size={13} strokeWidth={2} />}>{isMe ? tr("You sent a payment") : tr("Payment received")}</CardLabel>
       <p className="text-[24px] font-semibold tracking-[-0.02em] tabular-nums text-[#15171c] mt-2.5">
-        {amount || '0'} {token && <span className="text-[15px] font-medium text-[#727a88]">{token}</span>}
+        {amount || '0'} {token && <span className="text-[15px] font-medium text-[#5d6574]">{token}</span>}
       </p>
-      {recipient && <p className="text-[13px] text-[#727a88] mt-1 tabular-nums">{tr("To {recipient}", { recipient })}</p>}
+      {recipient && <p className="text-[13px] text-[#5d6574] mt-1 tabular-nums">{tr("To {recipient}", { recipient })}</p>}
     </div>
   );
 });
@@ -244,9 +244,9 @@ const TipBubble = React.memo(({ content, isMe }: { content: string; isMe: boolea
     <div className={`${CARD} min-w-[220px] max-w-[300px] p-4`}>
       <CardLabel icon={<Heart size={13} strokeWidth={2} />}>{isMe ? tr("You sent a tip") : tr("Tip received")}</CardLabel>
       <p className="text-[24px] font-semibold tracking-[-0.02em] tabular-nums text-[#15171c] mt-2.5">
-        {amount || '0'} {token && <span className="text-[15px] font-medium text-[#727a88]">{token}</span>}
+        {amount || '0'} {token && <span className="text-[15px] font-medium text-[#5d6574]">{token}</span>}
       </p>
-      {recipient && <p className="text-[13px] text-[#727a88] mt-1 tabular-nums">{tr("To {recipient}", { recipient })}</p>}
+      {recipient && <p className="text-[13px] text-[#5d6574] mt-1 tabular-nums">{tr("To {recipient}", { recipient })}</p>}
       {/^0x[0-9a-fA-F]{64}$/.test(txHash) && (
         <a
           href={`https://etherscan.io/tx/${txHash}`}
@@ -273,12 +273,12 @@ const ZkPaymentBubble = React.memo(({ content }: { content: string; isMe: boolea
     <div className={`${CARD} min-w-[240px] max-w-[320px] p-4`}>
       <CardLabel icon={<Lock size={12} strokeWidth={2.2} />}>{tr("Private payment")}</CardLabel>
       <p className="text-[24px] font-semibold tracking-[-0.02em] tabular-nums text-[#15171c] mt-2.5">
-        {result.amount} <span className="text-[15px] font-medium text-[#727a88]">{result.token}</span>
+        {result.amount} <span className="text-[15px] font-medium text-[#5d6574]">{result.token}</span>
       </p>
       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[13px]">
-        <dt className="text-[#727a88]">{tr("From")}</dt>
+        <dt className="text-[#5d6574]">{tr("From")}</dt>
         <dd className="text-[#15171c] truncate text-right tabular-nums">{result.senderTag}</dd>
-        <dt className="text-[#727a88]">{tr("To")}</dt>
+        <dt className="text-[#5d6574]">{tr("To")}</dt>
         <dd className="text-[#15171c] truncate text-right tabular-nums">{result.recipientTag}</dd>
       </dl>
       {result.memo && (
@@ -315,9 +315,9 @@ const ZkTipBubble = React.memo(({ content }: { content: string; isMe: boolean })
     <div className={`${CARD} min-w-[220px] max-w-[300px] p-4`}>
       <CardLabel icon={<Heart size={13} strokeWidth={2} />}>{tr("Private tip")}</CardLabel>
       <p className="text-[24px] font-semibold tracking-[-0.02em] tabular-nums text-[#15171c] mt-2.5">
-        {tip.amount} <span className="text-[15px] font-medium text-[#727a88]">{tip.token}</span>
+        {tip.amount} <span className="text-[15px] font-medium text-[#5d6574]">{tip.token}</span>
       </p>
-      <p className="text-[13px] text-[#727a88] mt-1 truncate">{tr("From {senderTag} to {recipientTag}", { senderTag: tip.senderTag, recipientTag: tip.recipientTag })}</p>
+      <p className="text-[13px] text-[#5d6574] mt-1 truncate">{tr("From {senderTag} to {recipientTag}", { senderTag: tip.senderTag, recipientTag: tip.recipientTag })}</p>
       {tip.message && (
         <p className="mt-3 lg-recessed border border-[#eceef2] px-3 py-2 rounded-xl text-[14px] text-[#4a505c]">{tip.message}</p>
       )}
@@ -365,9 +365,9 @@ const ZkInvoiceBubble = React.memo(({ content, isMe }: { content: string; isMe: 
         aside={<span className="inline-flex items-center gap-1.5 text-[12px] text-[#4a505c]"><span className={`w-1.5 h-1.5 rounded-full ${dot}`} aria-hidden="true" />{state}</span>}
       >{tr("Invoice {invoiceNumber}", { invoiceNumber: invoice.invoiceNumber })}
       </CardLabel>
-      <p className="text-[12px] text-[#727a88] mt-1">{tr("Status as sent by the issuer. Paying goes only to their verified Aztec address.")}</p>
+      <p className="text-[12px] text-[#5d6574] mt-1">{tr("Status as sent by the issuer. Paying goes only to their verified Aztec address.")}</p>
       <p className="text-[15.5px] font-semibold text-[#15171c] mt-2.5 truncate">{tr(invoice.title)}</p>
-      <p className="text-[13px] text-[#727a88] mt-0.5 truncate">{tr("From {senderTag} to {recipientTag}", { senderTag: invoice.senderTag, recipientTag: invoice.recipientTag })}</p>
+      <p className="text-[13px] text-[#5d6574] mt-0.5 truncate">{tr("From {senderTag} to {recipientTag}", { senderTag: invoice.senderTag, recipientTag: invoice.recipientTag })}</p>
       <div className="mt-3 space-y-1">
         {invoice.items.slice(0, 3).map((it, i) => (
           <div key={i} className="flex justify-between gap-3 text-[14px] text-[#4a505c]">
@@ -375,14 +375,14 @@ const ZkInvoiceBubble = React.memo(({ content, isMe }: { content: string; isMe: 
             <span className="tabular-nums text-[#15171c]">{it.total.toFixed(2)}</span>
           </div>
         ))}
-        {invoice.items.length > 3 && <p className="text-[13px] text-[#727a88]">{tr("and {value} more", { value: invoice.items.length - 3 })}</p>}
+        {invoice.items.length > 3 && <p className="text-[13px] text-[#5d6574]">{tr("and {value} more", { value: invoice.items.length - 3 })}</p>}
       </div>
       <div className="border-t border-[#eceef2] mt-3 pt-3 flex items-baseline justify-between">
-        <span className="text-[13px] text-[#727a88]">{tr("Total")}</span>
-        <span className="text-[18px] font-semibold tabular-nums text-[#15171c]">{invoice.totalAmount} <span className="text-[13px] font-medium text-[#727a88]">{invoice.token}</span></span>
+        <span className="text-[13px] text-[#5d6574]">{tr("Total")}</span>
+        <span className="text-[18px] font-semibold tabular-nums text-[#15171c]">{invoice.totalAmount} <span className="text-[13px] font-medium text-[#5d6574]">{invoice.token}</span></span>
       </div>
       <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-[#f0f2f5]">
-        <p className="text-[12px] text-[#727a88] flex items-center gap-1.5">
+        <p className="text-[12px] text-[#5d6574] flex items-center gap-1.5">
           <Clock size={12} strokeWidth={2} aria-hidden="true" />{" "}{tr("Due")}{" "}{new Date(invoice.dueDate).toLocaleDateString()}
         </p>
         <button
@@ -437,7 +437,7 @@ const LocationBubble = React.memo(({ coords, isLive }: { coords: string; isMe: b
         <MapPin size={16} strokeWidth={1.9} className="text-[#15171c] shrink-0" aria-hidden="true" />
         <span className="flex flex-col flex-1 min-w-0">
           <span className="text-[14.5px] font-medium text-[#15171c]">{isLive ? tr("Live location") : tr("Location")}</span>
-          <span className="text-[13px] text-[#727a88] tabular-nums">{lat.toFixed(4)}, {lon.toFixed(4)}</span>
+          <span className="text-[13px] text-[#5d6574] tabular-nums">{lat.toFixed(4)}, {lon.toFixed(4)}</span>
         </span>
         <ExternalLink size={14} strokeWidth={1.9} className="text-[#a3a9b4]" aria-hidden="true" />
       </a>
@@ -455,7 +455,7 @@ function CallRow({ icon, title, text, tone = 'neutral', action }: { icon: React.
       </span>
       <span className="flex flex-col flex-1 min-w-0">
         <span className="text-[14.5px] font-medium text-[#15171c]">{title}</span>
-        <span className={`text-[13px] tabular-nums ${tone === 'missed' ? 'text-[#d93036]' : 'text-[#727a88]'}`}>{text}</span>
+        <span className={`text-[13px] tabular-nums ${tone === 'missed' ? 'text-[#d93036]' : 'text-[#5d6574]'}`}>{text}</span>
       </span>
       {action}
     </div>
@@ -542,7 +542,7 @@ const GroupCallBubble = React.memo(({ isMe }: { content: string; isMe: boolean; 
     </span>
     <span className="flex flex-col min-w-0">
       <span className="text-[14.5px] font-medium text-[#15171c]">{tr("Group call invite")}</span>
-      <span className="text-[13px] text-[#727a88]">
+      <span className="text-[13px] text-[#5d6574]">
         {isMe ? tr("Group calls are not available yet.") : tr("Group calls are not available yet. Ask them to call you directly.")}
       </span>
     </span>
@@ -862,7 +862,7 @@ export const MessageBubble = React.memo(({
     <React.Fragment>
       {showDate && (
         <div className="flex justify-center my-4" role="separator" aria-label={dateStr}>
-          <span className="px-3 py-1 lg-pill rounded-full text-[12.5px] font-medium text-[#727a88]">{dateStr}</span>
+          <span className="px-3 py-1 lg-pill rounded-full text-[12.5px] font-medium text-[#5d6574]">{dateStr}</span>
         </div>
       )}
 
@@ -910,7 +910,7 @@ export const MessageBubble = React.memo(({
           }}
         >
           {forwarded && (
-            <span className="flex items-center gap-1.5 text-[12.5px] text-[#727a88] mb-1 px-1.5">
+            <span className="flex items-center gap-1.5 text-[12.5px] text-[#5d6574] mb-1 px-1.5">
               <Forward size={12} strokeWidth={2} aria-hidden="true" />
               {forwardFrom ? tr("Forwarded from {shortAddress}", { shortAddress: shortAddress(forwardFrom) }) : tr("Forwarded")}
             </span>
@@ -922,7 +922,7 @@ export const MessageBubble = React.memo(({
             </span>
           )}
           {isThread && (
-            <span className={`flex items-center gap-1.5 mb-1 px-1.5 text-[12.5px] text-[#727a88] ${isMe ? 'justify-end' : 'justify-start'}`}>
+            <span className={`flex items-center gap-1.5 mb-1 px-1.5 text-[12.5px] text-[#5d6574] ${isMe ? 'justify-end' : 'justify-start'}`}>
               <MessagesSquare size={12} strokeWidth={2} aria-hidden="true" />{" "}{tr("Reply in thread")}
             </span>
           )}
@@ -1015,7 +1015,7 @@ export const MessageBubble = React.memo(({
                   </button>
                 )
               ) : (
-                <div className={`${CARD} w-[220px] h-[160px] flex items-center justify-center text-[13px] text-[#727a88]`}>{tr("Loading photo")}</div>
+                <div className={`${CARD} w-[220px] h-[160px] flex items-center justify-center text-[13px] text-[#5d6574]`}>{tr("Loading photo")}</div>
               )
             ) : attachment ? (
               <div className={`relative group ${isImageFile || isVideoFile ? `rounded-2xl overflow-hidden border border-[#e6e8ec] bg-white ${isMe ? 'rounded-br-[6px]' : 'rounded-bl-[6px]'}` : ''}`}>
@@ -1048,7 +1048,7 @@ export const MessageBubble = React.memo(({
                     </span>
                     <span className="flex flex-col min-w-0 flex-1">
                       <span className="text-[14.5px] font-medium text-[#15171c] truncate">{attachment.name}</span>
-                      <span className="text-[13px] text-[#727a88]">{fileExt ? fileExt.toUpperCase() : tr("File")}</span>
+                      <span className="text-[13px] text-[#5d6574]">{fileExt ? fileExt.toUpperCase() : tr("File")}</span>
                     </span>
                     <Download size={16} strokeWidth={1.9} className="text-[#4a505c] shrink-0" aria-hidden="true" />
                   </a>
@@ -1084,7 +1084,7 @@ export const MessageBubble = React.memo(({
                     <span className={`w-[3px] rounded-full shrink-0 ${isMe ? 'bg-white/60' : 'bg-[#15171c]'}`} aria-hidden="true" />
                     <span className="flex flex-col min-w-0">
                       <span className={`text-[12.5px] font-medium ${isMe ? 'text-white/85' : 'text-[#15171c]'}`}>{tr("Reply")}</span>
-                      <span className={`text-[13px] truncate ${isMe ? 'text-white/70' : 'text-[#727a88]'}`}>{formatMessagePreview(replyMsg.content)}</span>
+                      <span className={`text-[13px] truncate ${isMe ? 'text-white/70' : 'text-[#5d6574]'}`}>{formatMessagePreview(replyMsg.content)}</span>
                     </span>
                   </button>
                 )}
@@ -1155,7 +1155,7 @@ export const MessageBubble = React.memo(({
             )}
             {isBurning && secondsLeft !== null && (
               <span
-                className={`text-[12px] tabular-nums font-medium ${secondsLeft < 60 ? 'text-[#d93036]' : secondsLeft < 3600 ? 'text-[#e07b1b]' : 'text-[#727a88]'}`}
+                className={`text-[12px] tabular-nums font-medium ${secondsLeft < 60 ? 'text-[#d93036]' : secondsLeft < 3600 ? 'text-[#e07b1b]' : 'text-[#5d6574]'}`}
                 title={tr("This message disappears in {formatBurnRemaining}", { formatBurnRemaining: formatBurnRemaining(secondsLeft) })}
                 aria-label={tr("Disappears in {formatBurnRemaining}", { formatBurnRemaining: formatBurnRemaining(secondsLeft) })}
               >

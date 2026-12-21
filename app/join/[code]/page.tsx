@@ -76,7 +76,7 @@ export default async function JoinCommunityPage({ params }: Props) {
           <XCircle size={28} strokeWidth={2} />
         </div>
         <h1 className="text-[22px] font-bold text-[#15171c] mb-2 tracking-tight">{t("Link Expired")}</h1>
-        <p className="text-[14px] text-[#727a88] leading-relaxed mb-6 max-w-xs mx-auto">
+        <p className="text-[14px] text-[#5d6574] leading-relaxed mb-6 max-w-xs mx-auto">
           {t("This invite link has expired or was revoked by the administrator. Ask the group admin for a new link.")}
         </p>
         <Link
@@ -101,10 +101,10 @@ export default async function JoinCommunityPage({ params }: Props) {
 
         <div className="flex items-center gap-2 justify-center mb-1.5">
           <h1 className="text-[22px] font-bold text-[#15171c] tracking-tight">{community.name}</h1>
-          <Lock size={16} className="text-[#727a88]" />
+          <Lock size={16} className="text-[#5d6574]" />
         </div>
 
-        <p className="text-[14px] text-[#727a88] leading-relaxed mb-5 max-w-xs mx-auto">
+        <p className="text-[14px] text-[#5d6574] leading-relaxed mb-5 max-w-xs mx-auto">
           {community.description || t("A community on Ledger Chat. People in it can read what is posted. It is not a private conversation.")}
         </p>
 
@@ -117,7 +117,7 @@ export default async function JoinCommunityPage({ params }: Props) {
           <Link href={'/chat?join=' + code} className="flex items-center justify-center gap-2 w-full py-3.5 bg-[#15171c] hover:bg-black text-white rounded-xl font-semibold text-[15px] transition-all active:scale-95 shadow-sm">
             {t("Join Private Community")}{" "}<ArrowRight size={16} />
           </Link>
-          <p className="text-[12.5px] font-medium text-[#727a88] leading-relaxed text-center">
+          <p className="text-[12.5px] font-medium text-[#5d6574] leading-relaxed text-center">
             {t("You were invited to this private group. Only people with this link can join.")}
           </p>
         </div>
@@ -134,10 +134,10 @@ export default async function JoinCommunityPage({ params }: Props) {
 
       <div className="flex items-center gap-1.5 justify-center mb-1.5">
         <h1 className="text-[22px] font-bold text-[#15171c] tracking-tight">{community.name}</h1>
-        <Globe size={16} className="text-[#727a88]" />
+        <Globe size={16} className="text-[#5d6574]" />
       </div>
 
-      <p className="text-[14px] text-[#727a88] leading-relaxed mb-5 max-w-xs mx-auto">
+      <p className="text-[14px] text-[#5d6574] leading-relaxed mb-5 max-w-xs mx-auto">
         {community.description || t("A secure, cryptographically verified community on Ledger Chat.")}
       </p>
 
@@ -154,7 +154,7 @@ export default async function JoinCommunityPage({ params }: Props) {
         >
           {t("Join Community")}{" "}<ArrowRight size={16} />
         </Link>
-        <p className="text-[12px] text-[#727a88] text-center px-2">
+        <p className="text-[12px] text-[#5d6574] text-center px-2">
           {t("Connect with your Ethereum wallet. Messages and transactions are cryptographically signed.")}
         </p>
       </div>
@@ -173,7 +173,7 @@ async function Layout({ children }: { children: React.ReactNode }) {
 
       <div className="mt-8 flex items-center gap-2 opacity-60 hover:opacity-100 transition-opacity">
         <Shield size={13} className="text-[#15171c]" />
-        <Link href="/" className="text-[12px] font-semibold text-[#727a88] hover:text-[#15171c]">
+        <Link href="/" className="text-[12px] font-semibold text-[#5d6574] hover:text-[#15171c]">
           {t("Humanity Ledger · Sovereign Protocol")}
         </Link>
       </div>

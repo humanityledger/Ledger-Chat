@@ -198,7 +198,7 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
               >
                 <div className="text-center pb-2">
                   <h3 className="text-[18px] font-semibold text-[#15171c]">{t("Who can join?")}</h3>
-                  <p className="text-[13px] text-[#727a88] mt-1">{t("You can change this anytime in group settings")}</p>
+                  <p className="text-[13px] text-[#5d6574] mt-1">{t("You can change this anytime in group settings")}</p>
                 </div>
 
                 <div className="space-y-3">
@@ -229,7 +229,7 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
                           <p className="text-[15px] font-semibold text-[#15171c]">{t(option.title)}</p>
                           {isPrivate === option.id && <span className="text-[11px] font-bold text-[#15171c] tracking-wider uppercase">{t("Active")}</span>}
                         </div>
-                        <p className="text-[13px] text-[#727a88] leading-snug">{t(option.subtitle)}</p>
+                        <p className="text-[13px] text-[#5d6574] leading-snug">{t(option.subtitle)}</p>
                       </div>
                     </button>
                   ))}
@@ -248,12 +248,12 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
               >
                 <div className="text-center pb-2">
                   <h3 className="text-[18px] font-semibold text-[#15171c]">{t("Add Members")}</h3>
-                  <p className="text-[13px] text-[#727a88] mt-1">{t("Enter member wallet addresses or identifiers")}</p>
+                  <p className="text-[13px] text-[#5d6574] mt-1">{t("Enter member wallet addresses or identifiers")}</p>
                 </div>
 
                 {/* Add member input */}
                 <div>
-                  <label className="block text-[12px] font-semibold text-[#727a88] mb-1.5 px-1">{t("Wallet Address (0x...)")}</label>
+                  <label className="block text-[12px] font-semibold text-[#5d6574] mb-1.5 px-1">{t("Wallet Address (0x...)")}</label>
                   <div className="flex gap-2">
                     <input
                       type="text"
@@ -278,7 +278,7 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
                 {/* Members list */}
                 {members.length > 0 && (
                   <div>
-                    <p className="text-[12px] font-semibold text-[#727a88] mb-2 px-1">
+                    <p className="text-[12px] font-semibold text-[#5d6574] mb-2 px-1">
                       {members.length} {members.length === 1 ? t("member added") : t("members added")}
                     </p>
                     <div className="space-y-1.5 max-h-36 overflow-y-auto">
@@ -296,24 +296,24 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
 
                 {/* Summary */}
                 <div className="bg-white rounded-2xl p-4 border border-black/[0.05] space-y-2">
-                  <p className="text-[11px] font-semibold text-[#727a88] uppercase tracking-wider">{t("Group Summary")}</p>
+                  <p className="text-[11px] font-semibold text-[#5d6574] uppercase tracking-wider">{t("Group Summary")}</p>
                   <div className="flex items-center justify-between">
-                    <span className="text-[14px] text-[#727a88]">{t("Name")}</span>
+                    <span className="text-[14px] text-[#5d6574]">{t("Name")}</span>
                     <span className="text-[14px] font-semibold text-[#15171c]">{groupName}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[14px] text-[#727a88]">{t("Visibility")}</span>
+                    <span className="text-[14px] text-[#5d6574]">{t("Visibility")}</span>
                     <span className="text-[14px] font-semibold text-[#15171c]">{isPrivate ? t("Private") : t("Public")}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[14px] text-[#727a88]">{t("Total Members")}</span>
+                    <span className="text-[14px] text-[#5d6574]">{t("Total Members")}</span>
                     <span className="text-[14px] font-semibold text-[#15171c]">{t("{value} (including you)", { value: members.length + 1 })}</span>
                   </div>
                 </div>
 
                 {/* Security notice (Pure Typography) */}
                 <div className="px-4 py-3 bg-black/[0.03] rounded-2xl">
-                  <p className="text-[12px] text-[#727a88] leading-relaxed">
+                  <p className="text-[12px] text-[#5d6574] leading-relaxed">
                     {t("{0} Messages are protected with XMTP's MLS cryptographic protocol. Removed members immediately lose decryption capability.", { 0: <strong className="text-[#15171c]">{t("End-to-End Encrypted:")}</strong> })}</p>
                 </div>
               </motion.div>

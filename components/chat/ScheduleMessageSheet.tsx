@@ -85,7 +85,7 @@ export function ScheduleMessageSheet({ isOpen, onSchedule, onClose }: ScheduleMe
           <PrimaryButton onClick={confirm} className="w-full">
             {Number.isFinite(parsed) && !scheduleTimeError(parsed) ? tr("Send {toLowerCase}", { toLowerCase: describeSendTime(parsed).toLowerCase() }) : tr("Choose a time")}
           </PrimaryButton>
-          <p className="text-[12.5px] leading-relaxed text-[#727a88]">
+          <p className="text-[12.5px] leading-relaxed text-[#5d6574]">
             {tr("Your messages are encrypted on this device, so it is this device that sends it. If Ledger Chat is closed at that time, it goes the next time you open it. You can cancel it until then.")}
           </p>
         </div>

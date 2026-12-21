@@ -144,7 +144,7 @@ function ToolList({ tools, t }: { tools: ToolActivity[]; t: StudioStrings }) {
   return (
     <div className="mb-2 flex flex-col gap-1 p-2.5 rounded-xl bg-[#f8f9fb] border border-[#eceef2]">
       {hidden > 0 && (
-        <button type="button" onClick={() => setAll(true)} className="icon-btn self-start h-6 -mt-0.5 mb-0.5 px-1.5 rounded-md text-[12px] text-[#727a88] hover:text-[#15171c] hover:bg-[#eef0f3] flex items-center gap-1">
+        <button type="button" onClick={() => setAll(true)} className="icon-btn self-start h-6 -mt-0.5 mb-0.5 px-1.5 rounded-md text-[12px] text-[#5d6574] hover:text-[#15171c] hover:bg-[#eef0f3] flex items-center gap-1">
           <ChevronDown size={12} /> {hidden} {t.moreSteps}
         </button>
       )}
@@ -160,7 +160,7 @@ function ArtifactCard({ a, onOpen, t }: { a: Artifact; onOpen: () => void; t: St
       <span className="w-9 h-9 rounded-xl bg-[#eff1f4] flex items-center justify-center shrink-0"><Icon size={17} className="text-[#15171c]" /></span>
       <span className="min-w-0 flex-1">
         <span className="block text-[13.5px] font-medium text-[#15171c] truncate">{a.title}</span>
-        <span className="block text-[12px] text-[#727a88]">{a.type === 'code' ? a.language : a.type} · {t.version} {a.versions.length}</span>
+        <span className="block text-[12px] text-[#5d6574]">{a.type === 'code' ? a.language : a.type} · {t.version} {a.versions.length}</span>
       </span>
     </button>
   );
@@ -180,12 +180,12 @@ function RewindButton({ id, t, onRewind, disabled }: { id: string; t: StudioStri
   return (
     <div className="relative">
       <button type="button" disabled={disabled} onClick={() => setOpen(o => !o)} aria-label={t.rewindTitle} title={t.rewindTitle}
-        className="h-7 px-2 rounded-md flex items-center gap-1 text-[11.5px] text-[#727a88] hover:bg-[#f2f4f7] hover:text-[#15171c] disabled:opacity-40 opacity-100 sm:opacity-0 group-hover:opacity-100 focus:opacity-100">
+        className="h-7 px-2 rounded-md flex items-center gap-1 text-[11.5px] text-[#5d6574] hover:bg-[#f2f4f7] hover:text-[#15171c] disabled:opacity-40 opacity-100 sm:opacity-0 group-hover:opacity-100 focus:opacity-100">
         <Undo2 size={12} /> {t.rewind}
       </button>
       {open && (
         <div className="absolute right-0 top-8 z-30 w-64 bg-white border border-[#e4e7ec] rounded-xl shadow-[0_16px_40px_-12px_rgba(16,24,40,0.28)] p-1" role="menu" onMouseLeave={() => setOpen(false)}>
-          <p className="px-2.5 py-1.5 text-[11.5px] text-[#727a88]">{t.rewindTitle}</p>
+          <p className="px-2.5 py-1.5 text-[11.5px] text-[#5d6574]">{t.rewindTitle}</p>
           {(['both', 'code', 'conversation'] as const).map(w => (
             <button key={w} role="menuitem" type="button" onClick={() => { setOpen(false); onRewind(id, w); }} className="w-full text-left px-2.5 h-9 rounded-lg text-[13px] hover:bg-[#f2f4f7]">
               {w === 'both' ? t.rewindBoth : w === 'code' ? t.rewindCode : t.rewindConversation}
@@ -242,13 +242,13 @@ function MessageView({
     <div className="flex gap-3">
       <span className="w-7 h-7 rounded-full bg-[#15171c] text-white flex items-center justify-center shrink-0 mt-0.5" aria-hidden><Sparkles size={14} /></span>
       <div className="min-w-0 flex-1">
-        {m.compacted && <p className="mb-2 text-[12px] text-[#727a88] flex items-center gap-1.5"><Box size={12} />{t.compactedNote}</p>}
+        {m.compacted && <p className="mb-2 text-[12px] text-[#5d6574] flex items-center gap-1.5"><Box size={12} />{t.compactedNote}</p>}
         {!!m.reasoning && <ReasoningBlock text={m.reasoning} t={t} live={streaming && isLast && !m.text} />}
         {!!m.subagents?.length && (
           <SubagentList list={m.subagents} renderTools={id => (m.tools ?? []).filter(x => x.parent === id).slice(-40).map(x => <ToolRow key={x.id} tool={x} t={t} />)} />
         )}
         {topTools.length > 0 && <ToolList tools={topTools} t={t} />}
-        {pending && <div className="flex items-center gap-2 h-7 text-[13px] text-[#727a88]"><Loader2 size={14} className="animate-spin" /></div>}
+        {pending && <div className="flex items-center gap-2 h-7 text-[13px] text-[#5d6574]"><Loader2 size={14} className="animate-spin" /></div>}
         {m.text && <StudioMarkdown text={m.text} copyLabel={t.copy} copiedLabel={t.copied} />}
         {own.map(a => <ArtifactCard key={a.id} a={a} t={t} onOpen={() => onOpenArtifact(a.id)} />)}
         {code && !!m.fileChanges?.length && <FileChangeList changes={m.fileChanges} t={t} onOpen={code.onOpenFile} />}
@@ -265,12 +265,12 @@ function MessageView({
         {m.outcome && <p className="mt-2 inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full bg-[#f2f4f7] text-[11.5px] text-[#4a505c]"><Check size={11} />{m.outcome.summary}</p>}
         {!!m.citations?.length && (
           <div className="mt-3">
-            <p className="text-[12px] font-medium text-[#727a88] mb-1.5">{t.sources}</p>
+            <p className="text-[12px] font-medium text-[#5d6574] mb-1.5">{t.sources}</p>
             <ol className="flex flex-col gap-1">
               {m.citations.slice(0, 12).map((c, i) => (
                 <li key={c.url} className="text-[12.5px] min-w-0">
                   <a href={c.url} target="_blank" rel="noopener noreferrer nofollow" className="text-[#2456d6] hover:underline inline-flex gap-1.5 max-w-full">
-                    <span className="text-[#727a88] tabular-nums">{i + 1}.</span>
+                    <span className="text-[#5d6574] tabular-nums">{i + 1}.</span>
                     <span className="truncate">{c.title || hostOf(c.url)}</span>
                     <span className="text-[#a3a9b4] shrink-0">{hostOf(c.url)}</span>
                   </a>
@@ -283,7 +283,7 @@ function MessageView({
           <p className="mt-2 text-[12.5px] text-[#7a5200] bg-[#fffaf0] border border-[#f0d9a8] rounded-lg px-3 py-2">{noticeText(m.notice, t)}</p>
         )}
         {m.error && (m.error.code === 'ABORTED' ? (
-          <p className="mt-2 text-[12.5px] text-[#727a88]">{t.stopped}</p>
+          <p className="mt-2 text-[12.5px] text-[#5d6574]">{t.stopped}</p>
         ) : (
           <div role="alert" className={`mt-2 p-3 rounded-xl border text-[13px] ${limit ? 'border-[#f0d9a8] bg-[#fffaf0] text-[#7a5200]' : 'border-[#f3c5c7] bg-[#fdf2f2] text-[#a3242a]'}`}>
             <p>{errorText(m.error, t)}</p>
@@ -528,7 +528,7 @@ export function LedgerStudio({ wallet, onExit, initialPrompt }: LedgerStudioProp
   const goUpgrade = () => setSettingsTab('usage');
 
   if (!ready) {
-    return <div className="h-full w-full flex items-center justify-center bg-white"><Loader2 className="animate-spin text-[#727a88]" /></div>;
+    return <div className="h-full w-full flex items-center justify-center bg-white"><Loader2 className="animate-spin text-[#5d6574]" /></div>;
   }
 
   const chatItem = (c: Conversation) => (
@@ -545,7 +545,7 @@ export function LedgerStudio({ wallet, onExit, initialPrompt }: LedgerStudioProp
         </button>
       )}
       <button type="button" aria-label={t.settings} onClick={() => setMenu(menu === c.id ? null : c.id)}
-        className="absolute right-1 top-1 w-7 h-7 rounded-md flex items-center justify-center text-[#727a88] opacity-100 sm:opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-[#e4e7ec]">
+        className="absolute right-1 top-1 w-7 h-7 rounded-md flex items-center justify-center text-[#5d6574] opacity-100 sm:opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-[#e4e7ec]">
         <MoreHorizontal size={15} />
       </button>
       {menu === c.id && (
@@ -584,16 +584,16 @@ export function LedgerStudio({ wallet, onExit, initialPrompt }: LedgerStudioProp
           <Plus size={16} /> {activeProjectId ? t.newChatInProject : t.newChat}
         </button>
         <label className="relative block">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#727a88]" />
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5d6574]" />
           <input id="studio-search" value={query} onChange={e => setQuery(e.target.value)} placeholder={t.searchPlaceholder} aria-label={t.search}
             className="w-full h-10 pl-9 pr-8 rounded-xl bg-white border border-[#e4e7ec] text-[13.5px] outline-none focus:border-[#98a2b3]" />
-          {query && <button type="button" aria-label={t.close} onClick={() => setQuery('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-[#727a88]"><X size={14} /></button>}
+          {query && <button type="button" aria-label={t.close} onClick={() => setQuery('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-[#5d6574]"><X size={14} /></button>}
         </label>
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto px-2 pt-3 pb-2" onClick={() => menu && setMenu(null)}>
         {query.trim().length >= 2 ? (
-          results.length === 0 ? <p className="px-3 text-[13px] text-[#727a88]">{t.noResults}</p> : (
+          results.length === 0 ? <p className="px-3 text-[13px] text-[#5d6574]">{t.noResults}</p> : (
             <ul className="space-y-0.5">
               {results.map(h => (
                 <li key={`${h.kind}:${h.conversationId ?? ''}:${h.id}`}>
@@ -606,7 +606,7 @@ export function LedgerStudio({ wallet, onExit, initialPrompt }: LedgerStudioProp
                     <span className="flex items-center gap-1.5 text-[13px] font-medium text-[#15171c] truncate">
                       {h.kind === 'project' ? <FolderOpen size={13} /> : h.kind === 'artifact' ? <Code2 size={13} /> : null}{h.title}
                     </span>
-                    <span className="block text-[12px] text-[#727a88] line-clamp-2">{h.snippet}</span>
+                    <span className="block text-[12px] text-[#5d6574] line-clamp-2">{h.snippet}</span>
                   </button>
                 </li>
               ))}
@@ -616,7 +616,7 @@ export function LedgerStudio({ wallet, onExit, initialPrompt }: LedgerStudioProp
           <>
             <div className="mb-3">
               <div className="flex items-center justify-between px-3 h-7">
-                <span className="text-[12px] font-medium text-[#727a88]">{t.projects}</span>
+                <span className="text-[12px] font-medium text-[#5d6574]">{t.projects}</span>
                 <button type="button" aria-label={t.newProject} title={t.newProject} onClick={() => setProjectEditor({ project: null })} className="w-6 h-6 rounded-md flex items-center justify-center text-[#4a505c] hover:bg-[#e4e7ec]"><FolderPlus size={14} /></button>
               </div>
               {activeProjectId && (
@@ -632,7 +632,7 @@ export function LedgerStudio({ wallet, onExit, initialPrompt }: LedgerStudioProp
                       <FolderOpen size={14} className="shrink-0 text-[#4a505c]" /><span className="truncate">{p.name}</span>
                     </button>
                     <button type="button" aria-label={t.edit} onClick={() => setProjectEditor({ project: p })}
-                      className="absolute right-1 top-1 w-7 h-7 rounded-md flex items-center justify-center text-[#727a88] opacity-100 sm:opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-[#e4e7ec]"><Pencil size={13} /></button>
+                      className="absolute right-1 top-1 w-7 h-7 rounded-md flex items-center justify-center text-[#5d6574] opacity-100 sm:opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-[#e4e7ec]"><Pencil size={13} /></button>
                   </li>
                 ))}
                 {projects.length === 0 && <li className="px-3 text-[12.5px] text-[#a3a9b4]">{t.projectsEmpty}</li>}
@@ -641,17 +641,17 @@ export function LedgerStudio({ wallet, onExit, initialPrompt }: LedgerStudioProp
 
             {pinned.length > 0 && (
               <div className="mb-3">
-                <p className="px-3 h-7 flex items-center text-[12px] font-medium text-[#727a88]">{t.pinned}</p>
+                <p className="px-3 h-7 flex items-center text-[12px] font-medium text-[#5d6574]">{t.pinned}</p>
                 <ul className="space-y-0.5">{pinned.map(chatItem)}</ul>
               </div>
             )}
             <div className="mb-3">
-              <p className="px-3 h-7 flex items-center text-[12px] font-medium text-[#727a88]">{activeProject ? activeProject.name : t.chats}</p>
+              <p className="px-3 h-7 flex items-center text-[12px] font-medium text-[#5d6574]">{activeProject ? activeProject.name : t.chats}</p>
               {recent.length === 0 && pinned.length === 0 ? <p className="px-3 text-[12.5px] text-[#a3a9b4]">{t.noChats}</p> : <ul className="space-y-0.5">{recent.map(chatItem)}</ul>}
             </div>
             {allArtifacts.length > 0 && (
               <div>
-                <p className="px-3 h-7 flex items-center text-[12px] font-medium text-[#727a88]">{t.artifacts}</p>
+                <p className="px-3 h-7 flex items-center text-[12px] font-medium text-[#5d6574]">{t.artifacts}</p>
                 <ul className="space-y-0.5">
                   {allArtifacts.slice(0, 12).map(a => (
                     <li key={`${a.conversationId}:${a.id}`}>
@@ -682,14 +682,14 @@ export function LedgerStudio({ wallet, onExit, initialPrompt }: LedgerStudioProp
               className="w-full mb-2 text-left rounded-lg -mx-1 px-1 py-0.5 hover:bg-[#eceef2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#15171c]"
               aria-label={`${t.today}: ${pct}%. ${t.resetsAt} ${resets}`}
             >
-              <div className="flex justify-between text-[11.5px] text-[#727a88] mb-1">
+              <div className="flex justify-between text-[11.5px] text-[#5d6574] mb-1">
                 <span>{t.today} · {plan === 'pro' ? t.pro : t.free}</span>
                 <span className="tabular-nums">{pct}%</span>
               </div>
               <div className="h-1.5 rounded-full bg-[#e4e7ec] overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
                 <div className={`h-full ${blocked ? 'bg-[#d93036]' : 'bg-[#15171c]'}`} style={{ width: `${pct}%` }} />
               </div>
-              <p className={`mt-1 text-[11px] tabular-nums ${blocked ? 'text-[#b42318]' : 'text-[#727a88]'}`}>
+              <p className={`mt-1 text-[11px] tabular-nums ${blocked ? 'text-[#b42318]' : 'text-[#5d6574]'}`}>
                 {!u.meteringAvailable ? t.errMetering : u.freeCapacityReached ? t.errFreeCapacity : `${t.resetsAt} ${resets}`}
               </p>
             </button>
@@ -731,7 +731,7 @@ export function LedgerStudio({ wallet, onExit, initialPrompt }: LedgerStudioProp
           <div className="min-w-0 flex-1">
             <h1 className="text-[14.5px] font-semibold truncate">{active?.title ?? t.newChat}</h1>
             {(activeProject || active) && (
-              <p className="text-[11.5px] text-[#727a88] truncate">
+              <p className="text-[11.5px] text-[#5d6574] truncate">
                 {activeProject ? <><FolderOpen size={11} className="inline -mt-0.5 mr-1" />{activeProject.name}</> : null}
                 {active && active.totalTokens > 0 ? `${activeProject ? ' · ' : ''}${t.costThisChat}: ${active.totalTokens.toLocaleString(lang)} tokens` : ''}
               </p>
@@ -753,7 +753,7 @@ export function LedgerStudio({ wallet, onExit, initialPrompt }: LedgerStudioProp
             <button type="button" onClick={() => { if (ctxPct >= 80 && !streaming) { setText('/compact '); taRef.current?.focus(); } }}
               title={`${t.ctxLabel}: ${ctxPct}% ${t.ctxUsed} (${(active?.contextTokens ?? 0).toLocaleString(lang)} / ${ctxMax.toLocaleString(lang)})${ctxPct >= 80 ? ` · ${t.ctxCompact}` : ''}`}
               aria-label={`${t.ctxLabel} ${ctxPct}%`}
-              className={`icon-btn hidden sm:flex h-9 px-2 rounded-[10px] items-center gap-1.5 text-[11.5px] tabular-nums shrink-0 ${ctxPct >= 80 ? 'text-[#b42318] hover:bg-[#fef3f2]' : 'text-[#727a88] hover:bg-[#f7f8fa]'}`}>
+              className={`icon-btn hidden sm:flex h-9 px-2 rounded-[10px] items-center gap-1.5 text-[11.5px] tabular-nums shrink-0 ${ctxPct >= 80 ? 'text-[#b42318] hover:bg-[#fef3f2]' : 'text-[#5d6574] hover:bg-[#f7f8fa]'}`}>
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" className="-rotate-90">
                 <circle cx="8" cy="8" r="6" fill="none" stroke="#e4e7ec" strokeWidth="2.25" />
                 <circle cx="8" cy="8" r="6" fill="none" stroke={ctxPct >= 80 ? '#d92d20' : ctxPct >= 60 ? '#dc6803' : '#15171c'} strokeWidth="2.25" strokeLinecap="round"
@@ -765,12 +765,12 @@ export function LedgerStudio({ wallet, onExit, initialPrompt }: LedgerStudioProp
           {code && !workspaceOpen && (
             <button type="button" onClick={() => { setOpenArtifactId(null); setWorkspaceOpen(true); }} title={t.wsTitle}
               className="icon-btn h-9 pl-2.5 pr-3 rounded-[10px] border border-[#e4e7ec] text-[12.5px] flex items-center gap-1.5 hover:bg-[#f7f8fa] shrink-0">
-              <Files size={14} /><span className="hidden md:inline">{t.files}</span><span className="tabular-nums text-[#727a88]">{wsFiles.length}</span>
+              <Files size={14} /><span className="hidden md:inline">{t.files}</span><span className="tabular-nums text-[#5d6574]">{wsFiles.length}</span>
             </button>
           )}
           {!code && artifacts.length > 0 && !openArtifact && (
             <button type="button" onClick={() => setOpenArtifactId(artifacts[artifacts.length - 1].id)} className="h-9 px-3 rounded-lg border border-[#e4e7ec] text-[12.5px] flex items-center gap-1.5 hover:bg-[#f2f4f7] shrink-0">
-              <Code2 size={14} /><span className="hidden sm:inline">{t.artifacts}</span> <span className="tabular-nums text-[#727a88]">{artifacts.length}</span>
+              <Code2 size={14} /><span className="hidden sm:inline">{t.artifacts}</span> <span className="tabular-nums text-[#5d6574]">{artifacts.length}</span>
             </button>
           )}
         </header>
@@ -791,7 +791,7 @@ export function LedgerStudio({ wallet, onExit, initialPrompt }: LedgerStudioProp
                 <div className="mt-5 flex flex-wrap justify-center gap-2">
                   <button type="button" onClick={() => { setOpenArtifactId(null); setWsIntent(null); setWorkspaceOpen(true); }}
                     className="h-10 px-4 rounded-xl border border-[#e4e7ec] bg-white text-[13.5px] flex items-center gap-2 hover:bg-[#f8f9fb]">
-                    <Files size={15} /> {wsFiles.length ? t.files : t.wsUploadFolder} {wsFiles.length > 0 && <span className="tabular-nums text-[#727a88]">{wsFiles.length}</span>}
+                    <Files size={15} /> {wsFiles.length ? t.files : t.wsUploadFolder} {wsFiles.length > 0 && <span className="tabular-nums text-[#5d6574]">{wsFiles.length}</span>}
                   </button>
                   <button type="button" onClick={() => { setOpenArtifactId(null); setWsIntent('github'); setWorkspaceOpen(true); }}
                     className="h-10 px-4 rounded-xl border border-[#e4e7ec] bg-white text-[13.5px] flex items-center gap-2 hover:bg-[#f8f9fb]">
@@ -848,7 +848,7 @@ export function LedgerStudio({ wallet, onExit, initialPrompt }: LedgerStudioProp
             <div className={`relative rounded-[22px] border bg-white shadow-[0_8px_24px_-16px_rgba(16,24,40,0.25)] ${dragging ? 'border-[#15171c] border-dashed' : 'border-[#e4e7ec] focus-within:border-[#b9bfc9]'}`}>
               {slashMatches.length > 0 && (
                 <div className="absolute bottom-full left-0 right-0 mb-2 z-30 max-h-72 overflow-y-auto bg-white border border-[#e4e7ec] rounded-2xl shadow-[0_24px_48px_-12px_rgba(16,24,40,0.25)] p-1.5" role="listbox" aria-label={t.slashHint}>
-                  <p className="px-2.5 pt-1 pb-1.5 text-[11.5px] font-medium text-[#727a88]">{t.slashHint}</p>
+                  <p className="px-2.5 pt-1 pb-1.5 text-[11.5px] font-medium text-[#5d6574]">{t.slashHint}</p>
                   {slashMatches.map((c, i) => (
                     <button key={c.name} type="button" role="option" aria-selected={i === slashIndex % slashMatches.length}
                       onMouseEnter={() => setSlashIndex(i)}
@@ -856,14 +856,14 @@ export function LedgerStudio({ wallet, onExit, initialPrompt }: LedgerStudioProp
                       className={`w-full flex items-baseline gap-2 px-2.5 py-1.5 rounded-xl text-left ${i === slashIndex % slashMatches.length ? 'bg-[#f2f4f7]' : ''}`}>
                       <span className="font-mono text-[13px] text-[#15171c] shrink-0">/{c.name}</span>
                       {c.args && <span className="font-mono text-[11.5px] text-[#a3a9b4] shrink-0">{c.args}</span>}
-                      <span className="text-[12.5px] text-[#727a88] truncate">{c.custom ? c.custom.description : (t as any)[`cmd_${c.name}`] ?? ''}</span>
+                      <span className="text-[12.5px] text-[#5d6574] truncate">{c.custom ? c.custom.description : (t as any)[`cmd_${c.name}`] ?? ''}</span>
                     </button>
                   ))}
                 </div>
               )}
               {mentionOpen && (
                 <div className="absolute bottom-full left-0 right-0 mb-2 z-30 max-h-72 overflow-y-auto bg-white border border-[#e4e7ec] rounded-2xl shadow-[0_24px_48px_-12px_rgba(16,24,40,0.25)] p-1.5" role="listbox" aria-label={t.mentionTitle}>
-                  <p className="px-2.5 pt-1 pb-1.5 text-[11.5px] font-medium text-[#727a88] flex items-center gap-1.5"><AtSign size={12} />{t.mentionTitle}</p>
+                  <p className="px-2.5 pt-1 pb-1.5 text-[11.5px] font-medium text-[#5d6574] flex items-center gap-1.5"><AtSign size={12} />{t.mentionTitle}</p>
                   {mentionMatches.length === 0 ? (
                     <p className="px-2.5 py-2 text-[12.5px] text-[#a3a9b4]">{t.mentionNone}</p>
                   ) : mentionMatches.map((p, i) => {
@@ -872,7 +872,7 @@ export function LedgerStudio({ wallet, onExit, initialPrompt }: LedgerStudioProp
                       <button key={p} type="button" role="option" aria-selected={i === mentionIndex % mentionMatches.length}
                         onMouseEnter={() => setMentionIndex(i)} onMouseDown={e => e.preventDefault()} onClick={() => insertMention(p)}
                         className={`w-full flex items-center gap-2 px-2.5 h-9 rounded-xl text-left min-w-0 ${i === mentionIndex % mentionMatches.length ? 'bg-[#f2f4f7]' : ''}`}>
-                        <FileText size={13} className="shrink-0 text-[#727a88]" />
+                        <FileText size={13} className="shrink-0 text-[#5d6574]" />
                         <span className="font-mono text-[12.5px] text-[#15171c] shrink-0">{p.slice(slash + 1)}</span>
                         {slash > 0 && <span className="font-mono text-[11.5px] text-[#a3a9b4] truncate">{p.slice(0, slash)}</span>}
                       </button>
@@ -883,7 +883,7 @@ export function LedgerStudio({ wallet, onExit, initialPrompt }: LedgerStudioProp
               {queued && (
                 <div className="flex items-center gap-2 mx-3 mt-3 pl-3 pr-1 h-9 rounded-xl bg-[#f7f8fa] border border-dashed border-[#d0d5dd] text-[12.5px] text-[#4a505c] min-w-0">
                   <Clock3 size={13} className="shrink-0" />
-                  <span className="truncate flex-1 min-w-0"><span className="text-[#727a88]">{t.queued} · </span><span className="text-[#15171c]">{queued.text || queued.files.map(f => f.name).join(', ')}</span></span>
+                  <span className="truncate flex-1 min-w-0"><span className="text-[#5d6574]">{t.queued} · </span><span className="text-[#15171c]">{queued.text || queued.files.map(f => f.name).join(', ')}</span></span>
                   <button type="button" aria-label={t.queueCancel} title={t.queueCancel}
                     onClick={() => { const q = cancelQueued(); if (q) { setText(prev => prev || q.text); setPendingFiles(prev => (prev.length ? prev : q.files)); } }}
                     className="icon-btn w-7 h-7 rounded-lg flex items-center justify-center hover:bg-[#eceef2] shrink-0"><X size={13} /></button>
@@ -966,7 +966,7 @@ export function LedgerStudio({ wallet, onExit, initialPrompt }: LedgerStudioProp
                           <button key={p} type="button" onClick={() => { setChatPermission(p); setPicker(null); }} className="w-full flex items-start gap-2.5 px-2.5 py-2 rounded-xl text-left hover:bg-[#f2f4f7]">
                             <span className="min-w-0 flex-1">
                               <span className="block text-[13px] font-medium text-[#15171c]">{PERMISSION_LABEL(t)[p]}</span>
-                              <span className="block text-[12px] text-[#727a88]">{p === 'plan' ? t.permPlanHint : p === 'ask' ? t.permAskHint : t.permAutoHint}</span>
+                              <span className="block text-[12px] text-[#5d6574]">{p === 'plan' ? t.permPlanHint : p === 'ask' ? t.permAskHint : t.permAutoHint}</span>
                             </span>
                             {permission === p && <Check size={15} className="mt-0.5" />}
                           </button>
@@ -982,7 +982,7 @@ export function LedgerStudio({ wallet, onExit, initialPrompt }: LedgerStudioProp
                   </button>
                   {picker === 'effort' && (
                     <div className="absolute bottom-11 left-0 z-30 w-60 bg-white border border-[#e4e7ec] rounded-2xl shadow-[0_24px_48px_-12px_rgba(16,24,40,0.25)] p-1.5">
-                      <p className="px-2.5 pt-1 pb-1.5 text-[11.5px] text-[#727a88]">{t.effortHint}</p>
+                      <p className="px-2.5 pt-1 pb-1.5 text-[11.5px] text-[#5d6574]">{t.effortHint}</p>
                       {(['auto', 'low', 'medium', 'high'] as const).map(e => {
                         const allowed = e === 'auto' || (PLAN_EFFORTS[plan] as readonly string[]).includes(e);
                         return (
@@ -1013,7 +1013,7 @@ export function LedgerStudio({ wallet, onExit, initialPrompt }: LedgerStudioProp
                             <span className={`mt-0.5 w-4 h-4 rounded border flex items-center justify-center shrink-0 ${on ? 'bg-[#15171c] border-[#15171c] text-white' : 'border-[#c4c9d2]'}`}>{on && <Check size={11} />}</span>
                             <span className="min-w-0">
                               <span className="block text-[13px] font-medium text-[#15171c]">{s.name}</span>
-                              <span className="block text-[12px] text-[#727a88] line-clamp-2">{s.description}</span>
+                              <span className="block text-[12px] text-[#5d6574] line-clamp-2">{s.description}</span>
                             </span>
                           </button>
                         );
@@ -1039,7 +1039,7 @@ export function LedgerStudio({ wallet, onExit, initialPrompt }: LedgerStudioProp
                             className="w-full flex items-start gap-2.5 px-2.5 py-2 rounded-xl text-left hover:bg-[#f2f4f7]">
                             <span className="min-w-0 flex-1">
                               <span className="flex items-center gap-1.5 text-[13px] font-medium text-[#15171c]">{m.label}{m.plan === 'pro' && <span className="px-1.5 h-4 rounded bg-[#15171c] text-white text-[10px] leading-4">{t.proOnly}</span>}</span>
-                              <span className="block text-[12px] text-[#727a88]">{m.blurb[lang]}</span>
+                              <span className="block text-[12px] text-[#5d6574]">{m.blurb[lang]}</span>
                             </span>
                             {currentModel === m.id && <Check size={15} className="mt-0.5 text-[#15171c]" />}
                           </button>

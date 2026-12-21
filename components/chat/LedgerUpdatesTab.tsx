@@ -43,7 +43,7 @@ function StatusBody({ story, compact = false }: { story: Story; compact?: boolea
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [story.contentUrl]);
   if (story.mediaType === 'text') return <span className="block text-[14.5px] text-[#15171c] whitespace-pre-wrap break-words">{story.contentUrl}</span>;
-  if (!media || failed) return <span className="block text-[13.5px] text-[#727a88]">{t("This {value} is not available.", { value: story.mediaType === 'video' ? 'video' : 'photo' })}</span>;
+  if (!media || failed) return <span className="block text-[13.5px] text-[#5d6574]">{t("This {value} is not available.", { value: story.mediaType === 'video' ? 'video' : 'photo' })}</span>;
   if (!src) return <span className={`block rounded-xl lg-card ${compact ? 'h-24 w-24' : 'h-48 w-full'}`} aria-label={t("Loading")} />;
   const cls = `block rounded-xl lg-card object-cover ${compact ? 'h-24 w-24' : 'max-h-[60vh] w-full object-contain'}`;
   return story.mediaType === 'video'
@@ -229,7 +229,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
           </span>
           <button type="button" onClick={() => (mine.length ? setViewingMine(true) : setComposer(true))} className="flex-1 min-w-0 text-left">
             <span className="flex items-center gap-1 text-[15.5px] font-medium text-[#15171c]">{t("My status")}<GoldTickFor address={myAddress} size={15} /></span>
-            <span className="block text-[13.5px] text-[#727a88]">
+            <span className="block text-[13.5px] text-[#5d6574]">
               {mine.length === 0 ? t("Share a text, photo or short video for 24 hours") : t("{length} active {value}", { length: mine.length, value: mine.length === 1 ? 'status' : 'statuses' })}
             </span>
           </button>
@@ -249,7 +249,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
                     )}
                   </span>
                 </span>
-                <IconButton label={t("Delete status")} onClick={() => remove(s.id)} className="text-[#727a88] hover:text-[#FF3B30]">
+                <IconButton label={t("Delete status")} onClick={() => remove(s.id)} className="text-[#5d6574] hover:text-[#FF3B30]">
                   {G.trash}
                 </IconButton>
               </li>
@@ -408,7 +408,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
           </fieldset>
 
           <p className="mt-3 flex items-start gap-2 text-[13.5px] text-[#4a505c] leading-relaxed">
-            {t("{0}Status is stored on our server and is not end-to-end encrypted. Photos and videos are encrypted at rest, but the server holds their key.", { 0: <span className="mt-[2px] shrink-0 text-[#727a88]">{G.info}</span> })}</p>
+            {t("{0}Status is stored on our server and is not end-to-end encrypted. Photos and videos are encrypted at rest, but the server holds their key.", { 0: <span className="mt-[2px] shrink-0 text-[#5d6574]">{G.info}</span> })}</p>
         </div>
       </Sheet>
     </div>

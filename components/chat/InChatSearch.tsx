@@ -132,7 +132,7 @@ export function InChatSearch({
 
           {/* Result counter */}
           {query.trim() && (
-            <span className="text-[12px] text-[#727a88] tabular-nums shrink-0 min-w-[50px] text-center">
+            <span className="text-[12px] text-[#5d6574] tabular-nums shrink-0 min-w-[50px] text-center">
               {total === 0 ? t("No results") : `${currentIdx + 1} / ${total}`}
             </span>
           )}

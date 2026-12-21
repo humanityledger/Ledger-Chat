@@ -214,7 +214,7 @@ export default function ProtocolSummary() {
             <p className="mt-3 text-[34px] font-semibold tracking-[-0.035em] leading-none text-[#15171c] tabular-nums">
               {report?.anchorBlock != null ? report.anchorBlock.toLocaleString('en-US') : '—'}
             </p>
-            <p className="mt-2 text-[13px] text-[#727a88]">
+            <p className="mt-2 text-[13px] text-[#5d6574]">
               {report?.anchorBlock != null ? t('Latest L2 block') : t('Block not read')}
               {age !== null && ` · ${t('read {s} s ago', { s: age })}`}
             </p>

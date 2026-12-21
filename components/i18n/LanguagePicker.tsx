@@ -47,7 +47,7 @@ export function LanguagePicker({ variant = 'row', account }: { variant?: 'row' |
       </span>
       <div className="flex-1 min-w-0 pr-2">
         <p className="text-[15px] font-medium leading-tight text-[#15171c]">{t('Language')}</p>
-        <p className="text-[13px] text-[#727a88] mt-0.5 leading-snug">{t('The page reloads in the language you choose.')}</p>
+        <p className="text-[13px] text-[#5d6574] mt-0.5 leading-snug">{t('The page reloads in the language you choose.')}</p>
       </div>
       {select}
     </div>

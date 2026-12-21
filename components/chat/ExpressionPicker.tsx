@@ -375,7 +375,7 @@ function StickerTab({ onSend }: { onSend: (c: string) => void }) {
             <span className="w-2 h-2 rounded-full" style={{ backgroundColor: pack.accent }} aria-hidden="true" />
             {pack.name}
           </p>
-          <p className="text-[12px] text-[#727a88] leading-snug mt-0.5">{tr(pack.description)}</p>
+          <p className="text-[12px] text-[#5d6574] leading-snug mt-0.5">{tr(pack.description)}</p>
         </div>
         <div className="grid grid-cols-4 gap-3">
           {pack.stickers.map((s) => (
@@ -460,14 +460,14 @@ function GifTab({ onSend }: { onSend: (c: string) => void }) {
           if ((state === 'ready' || (state === 'error' && items.length > 0)) && el.scrollTop + el.clientHeight > el.scrollHeight - 200) { setState('loading'); load(q, next); }
         }}
       >
-        {state === 'off' && <p className="text-center text-[13.5px] text-[#727a88] py-10 px-6">{tr("GIFs are not switched on for this server yet.")}</p>}
+        {state === 'off' && <p className="text-center text-[13.5px] text-[#5d6574] py-10 px-6">{tr("GIFs are not switched on for this server yet.")}</p>}
         {state === 'error' && items.length === 0 && (
           <div className="flex flex-col items-center gap-3 py-10">
-            <p className="text-center text-[13.5px] text-[#727a88]">{tr("GIFs could not be loaded.")}</p>
+            <p className="text-center text-[13.5px] text-[#5d6574]">{tr("GIFs could not be loaded.")}</p>
             <button type="button" onClick={() => load(q, 0)} className="icon-btn lg-pill h-9 px-4 rounded-full text-[13.5px] font-medium text-[#15171c]">{tr("Try again")}</button>
           </div>
         )}
-        {state === 'empty' && <p className="text-center text-[13.5px] text-[#727a88] py-10">{tr("No GIFs for “{q}”.", { q })}</p>}
+        {state === 'empty' && <p className="text-center text-[13.5px] text-[#5d6574] py-10">{tr("No GIFs for “{q}”.", { q })}</p>}
         {items.length > 0 && (
           <div className="grid grid-cols-2 gap-2.5 items-start">
             {cols.map((col, ci) => (

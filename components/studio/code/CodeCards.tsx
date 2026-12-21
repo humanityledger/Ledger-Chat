@@ -31,7 +31,7 @@ export function DiffView({ before, after, maxLines = 400 }: { before: string | n
           <span className="pr-3">{l.text || ' '}</span>
         </div>
       ))}
-      {rows.length > maxLines && <div className="px-2 py-1 text-[#727a88]">… {rows.length - maxLines}</div>}
+      {rows.length > maxLines && <div className="px-2 py-1 text-[#5d6574]">… {rows.length - maxLines}</div>}
     </div>
   );
 }
@@ -200,7 +200,7 @@ export function TodoList({ todos, t, compact }: { todos: TodoItem[]; t: StudioSt
     <div className={`rounded-xl border border-[#eceef2] bg-white ${compact ? 'p-2' : 'p-3'}`}>
       <div className="flex items-center justify-between mb-1.5">
         <span className="text-[12px] font-medium text-[#4a505c] flex items-center gap-1.5"><ListTodo size={13} />{t.todos}</span>
-        <span className="text-[11.5px] text-[#727a88] tabular-nums">{done}/{todos.length}</span>
+        <span className="text-[11.5px] text-[#5d6574] tabular-nums">{done}/{todos.length}</span>
       </div>
       <ul className="space-y-1">
         {todos.map((x, i) => (
@@ -222,7 +222,7 @@ export function ReasoningBlock({ text, t, live }: { text: string; t: StudioStrin
   const [open, setOpen] = useState(false);
   return (
     <div className="mb-2">
-      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} className="flex items-center gap-1.5 text-[12.5px] text-[#727a88] hover:text-[#15171c]">
+      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} className="flex items-center gap-1.5 text-[12.5px] text-[#5d6574] hover:text-[#15171c]">
         {live ? <Loader2 size={13} className="animate-spin" /> : <Brain size={13} />}{t.reasoning}{open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
       </button>
       {open && <div className="mt-1.5 pl-3 border-l-2 border-[#e4e7ec] text-[12.5px] leading-[1.55] text-[#4a505c] whitespace-pre-wrap max-h-80 overflow-auto">{text}</div>}
@@ -264,7 +264,7 @@ export function FileChangeList({ changes, t, onOpen }: { changes: FileChangeMeta
         <button key={c.path} type="button" disabled={c.op === 'delete'} onClick={() => onOpen(c.path)}
           className="w-full flex items-center gap-2 px-3 h-9 text-left bg-white hover:bg-[#f8f9fb] disabled:hover:bg-white border-b last:border-b-0 border-[#f0f1f4]">
           <span className="text-[#4a505c]">{c.op === 'delete' ? <FileX2 size={14} /> : c.op === 'create' ? <FilePlus2 size={14} /> : <FileDiff size={14} />}</span>
-          <span className="text-[11.5px] text-[#727a88] w-14 shrink-0">{label(c.op)}</span>
+          <span className="text-[11.5px] text-[#5d6574] w-14 shrink-0">{label(c.op)}</span>
           <span className="font-mono text-[12.5px] truncate flex-1">{c.path}</span>
           <span className="text-[11.5px] tabular-nums shrink-0"><span className="text-[#12805c]">+{c.added}</span> <span className="text-[#d93036]">−{c.removed}</span></span>
         </button>

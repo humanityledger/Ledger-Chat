@@ -86,17 +86,17 @@ export function ProjectEditor({ api, project, onClose, onSaved }: { api: StudioA
           <div>
             <label className={label} htmlFor="pj-instr">{t.projectInstructions}</label>
             <textarea id="pj-instr" rows={6} maxLength={20_000} className="w-full px-3 py-2 rounded-xl border border-[#e4e7ec] text-[14px] outline-none focus:border-[#98a2b3] resize-y" value={instructions} onChange={e => setInstructions(e.target.value)} />
-            <p className="text-[12.5px] text-[#727a88] mt-1">{t.projectInstructionsHint}</p>
+            <p className="text-[12.5px] text-[#5d6574] mt-1">{t.projectInstructionsHint}</p>
           </div>
           <div>
             <span className={label}>{t.projectFiles}</span>
-            <p className="text-[12.5px] text-[#727a88] mb-2">{t.projectFilesHint}</p>
+            <p className="text-[12.5px] text-[#5d6574] mb-2">{t.projectFilesHint}</p>
             <ul className="space-y-1.5 mb-2">
               {visible.map(f => (
                 <li key={f.id} className="flex items-center gap-2 px-3 h-10 rounded-xl border border-[#e4e7ec]">
                   <FileText size={15} className="text-[#4a505c] shrink-0" />
                   <span className="flex-1 truncate text-[13.5px] text-[#15171c]">{f.name}</span>
-                  <span className="text-[12px] text-[#727a88] tabular-nums">{Math.max(1, Math.round(f.size / 1024))} KB</span>
+                  <span className="text-[12px] text-[#5d6574] tabular-nums">{Math.max(1, Math.round(f.size / 1024))} KB</span>
                   <button type="button" aria-label={t.delete} className="text-[#d93036]" onClick={() => {
                     if (pending.some(x => x.id === f.id)) setPending(prev => prev.filter(x => x.id !== f.id));
                     else setRemoved(prev => [...prev, f.id]);

@@ -58,13 +58,13 @@ export function LinkPreviewCard({ preview, compact = false, onDismiss }: LinkPre
             {preview.favicon && (
               <img src={preview.favicon} alt="" className="w-3 h-3 rounded-full" />
             )}
-            <span className="text-[12px] text-[#727a88]">{domain}</span>
+            <span className="text-[12px] text-[#5d6574]">{domain}</span>
           </div>
           {preview.title && (
             <p className="text-[14px] font-medium text-[#15171c] leading-snug line-clamp-2">{preview.title}</p>
           )}
           {preview.description && (
-            <p className="text-[13px] text-[#727a88] mt-0.5 leading-snug line-clamp-2">{preview.description}</p>
+            <p className="text-[13px] text-[#5d6574] mt-0.5 leading-snug line-clamp-2">{preview.description}</p>
           )}
         </div>
       </a>
@@ -94,13 +94,13 @@ export function LinkPreviewCard({ preview, compact = false, onDismiss }: LinkPre
           {preview.favicon && (
             <img src={preview.favicon} alt="" className="w-3 h-3 rounded-sm" />
           )}
-          <span className="text-[12px] text-[#727a88] truncate">{domain}</span>
+          <span className="text-[12px] text-[#5d6574] truncate">{domain}</span>
         </div>
         {preview.title && (
           <p className="text-[14px] font-medium text-[#15171c] leading-snug line-clamp-1">{preview.title}</p>
         )}
         {preview.description && (
-          <p className="text-[13px] text-[#727a88] leading-snug line-clamp-2 mt-0.5">{preview.description}</p>
+          <p className="text-[13px] text-[#5d6574] leading-snug line-clamp-2 mt-0.5">{preview.description}</p>
         )}
       </div>
       {onDismiss && (

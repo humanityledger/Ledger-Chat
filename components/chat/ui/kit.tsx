@@ -5,7 +5,7 @@
  * communities, settings, sheets). They exist so every panel looks like the
  * same product: light surfaces, ink text, sentence case, lucide icons.
  *
- * Colours: ink #15171c, secondary #4a505c, muted #727a88, faint #a3a9b4,
+ * Colours: ink #15171c, secondary #4a505c, muted #5d6574, faint #a3a9b4,
  * hairline #eceef2, border #e4e7ec, muted surface #f2f4f7 / #f7f8fa.
  */
 
@@ -52,7 +52,7 @@ export function PeerAvatar({ address, name, photo, size = 44 }: { address?: stri
 
 /** A quiet heading above a group of rows. */
 export function SectionLabel({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <p className={`px-4 pt-4 pb-1.5 text-[13px] font-medium text-[#727a88] ${className}`}>{children}</p>;
+  return <p className={`px-4 pt-4 pb-1.5 text-[13px] font-medium text-[#5d6574] ${className}`}>{children}</p>;
 }
 
 export function EmptyState({ icon, title, text, action }: { icon?: React.ReactNode; title: string; text?: string; action?: React.ReactNode }) {
@@ -60,7 +60,7 @@ export function EmptyState({ icon, title, text, action }: { icon?: React.ReactNo
     <div className="flex flex-col items-center text-center px-8 py-14">
       {icon && <span className="w-12 h-12 rounded-full lg-tile text-[#4a505c] flex items-center justify-center mb-4" aria-hidden="true">{icon}</span>}
       <p className="text-[15.5px] font-medium text-[#15171c]">{title}</p>
-      {text && <p className="text-[14px] text-[#727a88] mt-1 leading-relaxed max-w-[280px]">{text}</p>}
+      {text && <p className="text-[14px] text-[#5d6574] mt-1 leading-relaxed max-w-[280px]">{text}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
@@ -176,7 +176,7 @@ export function Sheet({
             <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3">
               <div className="min-w-0">
                 <h2 id={id} className="text-[17px] font-semibold tracking-[-0.01em] text-[#15171c] inline-flex items-center gap-1.5 max-w-full"><span className="truncate">{title}</span>{titleAddon}</h2>
-                {subtitle && <p className="text-[14px] text-[#727a88] mt-0.5">{subtitle}</p>}
+                {subtitle && <p className="text-[14px] text-[#5d6574] mt-0.5">{subtitle}</p>}
               </div>
               <IconButton label={t("Close")} onClick={onClose} className="-mr-1.5 -mt-1">
                 <X size={18} strokeWidth={1.9} />

@@ -16,7 +16,7 @@ import { STUDIO_MODELS } from '@/lib/studio/models';
 const input = 'w-full h-10 px-3 rounded-xl border border-[#e4e7ec] bg-white text-[14px] text-[#15171c] outline-none focus:border-[#98a2b3]';
 const area = 'w-full px-3 py-2 rounded-xl border border-[#e4e7ec] bg-white text-[14px] text-[#15171c] outline-none focus:border-[#98a2b3] resize-y font-mono';
 const label = 'block text-[13px] font-medium text-[#15171c] mb-1.5';
-const hint = 'text-[12.5px] text-[#727a88] mt-1';
+const hint = 'text-[12.5px] text-[#5d6574] mt-1';
 const primary = 'h-10 px-4 rounded-xl bg-[#15171c] text-white text-[13.5px] font-medium disabled:opacity-40';
 const ghost = 'h-9 px-3 rounded-xl border border-[#e4e7ec] text-[13px] text-[#15171c] hover:bg-[#f2f4f7] disabled:opacity-40 flex items-center gap-1.5';
 
@@ -151,7 +151,7 @@ export function CodeSettings({ api }: { api: StudioApi }) {
           {p.customCommands.map(c => (
             <li key={c.id} className="flex items-center gap-2 p-2.5 rounded-xl border border-[#eceef2]">
               <span className="font-mono text-[13px] text-[#15171c]">/{c.name}</span>
-              <span className="text-[12.5px] text-[#727a88] truncate flex-1">{c.description}</span>
+              <span className="text-[12.5px] text-[#5d6574] truncate flex-1">{c.description}</span>
               <button type="button" aria-label={t.edit} onClick={() => { setErr(''); setCmd(c); }} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-[#f2f4f7]"><Pencil size={14} /></button>
               <button type="button" aria-label={t.delete} onClick={async () => { const next = { ...p, customCommands: p.customCommands.filter(x => x.id !== c.id) }; setP(next); await persist(next); }} className="w-8 h-8 rounded-lg flex items-center justify-center text-[#d93036] hover:bg-[#fdf2f2]"><Trash2 size={14} /></button>
             </li>
@@ -181,7 +181,7 @@ export function CodeSettings({ api }: { api: StudioApi }) {
             <li key={a.id} className="flex items-center gap-2 p-2.5 rounded-xl border border-[#eceef2]">
               <Bot size={14} className="text-[#5b34c7] shrink-0" />
               <span className="font-mono text-[13px] text-[#15171c]">{a.name}</span>
-              <span className="text-[12.5px] text-[#727a88] truncate flex-1">{a.description}</span>
+              <span className="text-[12.5px] text-[#5d6574] truncate flex-1">{a.description}</span>
               <button type="button" aria-label={t.edit} onClick={() => { setErr(''); setAgent(a); }} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-[#f2f4f7]"><Pencil size={14} /></button>
               <button type="button" aria-label={t.delete} onClick={async () => { const next = { ...p, customAgents: p.customAgents.filter(x => x.id !== a.id) }; setP(next); await persist(next); }} className="w-8 h-8 rounded-lg flex items-center justify-center text-[#d93036] hover:bg-[#fdf2f2]"><Trash2 size={14} /></button>
             </li>

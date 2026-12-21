@@ -150,7 +150,7 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
         <h2 id="link-approve-title" className="mt-3 text-[17px] font-semibold text-[#15171c]">{tr(purpose.title)}</h2>
         <p className="mt-1 text-[13px] text-[#4a505c]">{tr("{0} · linked computer", { 0: <strong>{current.req.deviceLabel}</strong> })}</p>
         <p className="mt-3 text-[14px] leading-[1.55] text-[#4a505c]">{tr(purpose.body)}</p>
-        <p className="mt-3 text-[12px] text-[#727a88]">{tr("Sent end-to-end encrypted. Not this computer? Decline and unlink it in Settings → Linked devices.")}</p>
+        <p className="mt-3 text-[12px] text-[#5d6574]">{tr("Sent end-to-end encrypted. Not this computer? Decline and unlink it in Settings → Linked devices.")}</p>
         <div className="mt-5 flex gap-2">
           <button type="button" onClick={decline} disabled={busy} className="flex-1 h-11 rounded-xl border border-[#e4e7ec] text-[14px] hover:bg-[#f2f4f7]">{tr("Decline")}</button>
           <button type="button" onClick={approve} disabled={busy} className="flex-1 h-11 rounded-xl bg-[#15171c] text-white text-[14px] font-medium flex items-center justify-center gap-2">

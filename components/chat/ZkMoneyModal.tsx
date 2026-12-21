@@ -258,7 +258,7 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
   return (
     <div className="h-full overflow-y-auto overscroll-contain bg-white p-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-4" role="dialog" aria-label={tr("Private payment")}>
       <h2 className="text-[17px] font-semibold text-[#15171c]">{tr("Private payment")}</h2>
-      <p className="text-[13px] text-[#727a88] leading-snug">
+      <p className="text-[13px] text-[#5d6574] leading-snug">
         {payee === null
           ? tr("Checking the saved address…")
           : !payee.address
@@ -299,7 +299,7 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
               </span>
             )}
           </div>
-          <p className="text-[11px] text-[#727a88] leading-tight">{tr("Verification confirms control of the signing key. For large amounts, always confirm this fingerprint directly with {who}.", { who })}</p>
+          <p className="text-[11px] text-[#5d6574] leading-tight">{tr("Verification confirms control of the signing key. For large amounts, always confirm this fingerprint directly with {who}.", { who })}</p>
           <label className="flex items-start gap-2 pt-1 cursor-pointer select-none">
             <input
               type="checkbox"

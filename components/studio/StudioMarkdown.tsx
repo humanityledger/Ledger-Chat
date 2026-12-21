@@ -16,7 +16,7 @@ function CodeBlock({ lang, code, copyLabel, copiedLabel }: { lang: string; code:
   return (
     <div className="my-3 rounded-xl border border-[#e4e7ec] bg-[#f8f9fb] overflow-hidden">
       <div className="flex items-center justify-between px-3 h-8 border-b border-[#e4e7ec] bg-[#f2f4f7]">
-        <span className="text-[11.5px] font-mono text-[#727a88]">{lang || 'text'}</span>
+        <span className="text-[11.5px] font-mono text-[#5d6574]">{lang || 'text'}</span>
         <button
           type="button"
           onClick={() => { navigator.clipboard?.writeText(code).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => {}); }}
@@ -61,7 +61,7 @@ function StudioMarkdownImpl({ text, copyLabel = 'Copy', copiedLabel = 'Copied' }
           th: ({ children }) => <th className="border border-[#e4e7ec] bg-[#f8f9fb] px-2.5 py-1.5 text-left font-semibold">{children}</th>,
           td: ({ children }) => <td className="border border-[#e4e7ec] px-2.5 py-1.5 align-top">{children}</td>,
           hr: () => <hr className="my-4 border-[#eceef2]" />,
-          img: ({ alt }) => <span className="text-[#727a88]">[{alt || 'image'}]</span>,
+          img: ({ alt }) => <span className="text-[#5d6574]">[{alt || 'image'}]</span>,
         }}
       >
         {text}

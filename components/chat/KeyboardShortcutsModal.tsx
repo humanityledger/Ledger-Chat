@@ -57,7 +57,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
             </div>
             <div>
               <h3 className="text-[17px] font-semibold text-[#15171c]">{t("Keyboard Shortcuts")}</h3>
-              <p className="text-[12px] text-[#727a88]">{t("Swiss precision navigation")}</p>
+              <p className="text-[12px] text-[#5d6574]">{t("Swiss precision navigation")}</p>
             </div>
           </div>
           <button
@@ -73,7 +73,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {SHORTCUTS.map(group => (
             <div key={group.section} className="space-y-2.5">
-              <p className="text-[11px] font-mono font-bold tracking-wider text-[#727a88] uppercase">{t(group.section)}</p>
+              <p className="text-[11px] font-mono font-bold tracking-wider text-[#5d6574] uppercase">{t(group.section)}</p>
               <div className="space-y-1.5 bg-[#f9fafb] p-3 rounded-2xl border border-black/[0.04]">
                 {group.items.map((item, idx) => (
                   <div key={idx} className="flex items-center justify-between py-1 px-1">

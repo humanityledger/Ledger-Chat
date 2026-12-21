@@ -80,7 +80,7 @@ export function WallpaperPickerSheet({
                 <h2 className="text-[20px] font-bold text-[#15171c] leading-none">
                   {t("Chat Wallpaper")}
                 </h2>
-                <p className="text-[13px] text-[#727a88] mt-1">{t("For your chat with {peerDisplayName}", { peerDisplayName })}
+                <p className="text-[13px] text-[#5d6574] mt-1">{t("For your chat with {peerDisplayName}", { peerDisplayName })}
                 </p>
               </div>
               <button

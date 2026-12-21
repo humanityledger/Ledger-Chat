@@ -47,7 +47,7 @@ export const SavedMessagesModal: React.FC<SavedMessagesModalProps> = ({
             </div>
             <div>
               <h3 className="text-[17px] font-semibold text-[#15171c]">{t("Saved Messages")}</h3>
-              <p className="text-[12px] text-[#727a88]">{t("{length} bookmarked message{value}", { length: savedMessages.length, value: savedMessages.length !== 1 ? 's' : '' })}</p>
+              <p className="text-[12px] text-[#5d6574]">{t("{length} bookmarked message{value}", { length: savedMessages.length, value: savedMessages.length !== 1 ? 's' : '' })}</p>
             </div>
           </div>
           <button
@@ -62,12 +62,12 @@ export const SavedMessagesModal: React.FC<SavedMessagesModalProps> = ({
         {/* List */}
         <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
           {savedMessages.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-center text-[#727a88]">
+            <div className="flex flex-col items-center justify-center py-16 text-center text-[#5d6574]">
               <div className="w-12 h-12 rounded-2xl lg-recessed flex items-center justify-center mb-3 text-[#15171c]/40">
                 <Bookmark size={24} />
               </div>
               <p className="text-[15px] font-medium text-[#15171c]">{t("No saved messages")}</p>
-              <p className="text-[13px] text-[#727a88] mt-1 max-w-xs">
+              <p className="text-[13px] text-[#5d6574] mt-1 max-w-xs">
                 {t("Right-click or hold any message and tap \"Save message\" to bookmark it locally on this device.")}
               </p>
             </div>
@@ -78,7 +78,7 @@ export const SavedMessagesModal: React.FC<SavedMessagesModalProps> = ({
                 className="group p-4 bg-[#f9fafb] hover:bg-[#f2f4f7] rounded-2xl border border-black/[0.04] transition-all flex flex-col gap-2"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono text-[#727a88]">
+                  <span className="text-[11px] font-mono text-[#5d6574]">
                     {new Date(msg.savedAt).toLocaleDateString()} · {new Date(msg.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
                   <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">

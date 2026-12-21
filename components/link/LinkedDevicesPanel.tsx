@@ -96,7 +96,7 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
       <div className="mb-4 flex items-center justify-between">
         <h3 className="text-[20px] font-semibold tracking-[-0.01em] text-[#0b0d12]">{t('Linked devices')}</h3>
         <button type="button" onClick={onClose} aria-label={t('Close')} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f2f4f7]">
-          <X size={16} className="text-[#727a88]" />
+          <X size={16} className="text-[#5d6574]" />
         </button>
       </div>
 
@@ -121,7 +121,7 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
           ) : (
             <p className="mt-4 rounded-2xl bg-white px-4 py-3 text-[13.5px] leading-[1.5] text-[#4a505c] ring-1 ring-[#eceef2]">{t('Link computers from your phone: open Settings → Linked devices in Ledger Chat on your phone.')}</p>
           )}
-          <p className="mt-3 flex items-start gap-2 text-[12.5px] leading-[1.5] text-[#727a88]">
+          <p className="mt-3 flex items-start gap-2 text-[12.5px] leading-[1.5] text-[#5d6574]">
             <ShieldCheck size={15} className="mt-[1px] shrink-0" aria-hidden="true" />
             <span>{t('The computer opens this same account, verified with ZKPassport. Your keys stay on this phone, which approves with Face ID.')}</span>
           </p>
@@ -141,12 +141,12 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
       <div className="mb-2 mt-6 flex items-center justify-between">
         <p className="text-[13px] font-semibold uppercase tracking-[0.06em] text-[#8a909c]">{primary ? t('Linked computers') : t('Devices')}</p>
         <button type="button" onClick={() => void load()} aria-label={t('Refresh')} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-[#f2f4f7]">
-          <RefreshCw size={14} className="text-[#727a88]" />
+          <RefreshCw size={14} className="text-[#5d6574]" />
         </button>
       </div>
 
       {error && <p className="mb-3 rounded-2xl bg-[#fff4f2] px-4 py-3 text-[13px] text-[#8a2a17]">{error}</p>}
-      {!data && !error && <div className="flex justify-center py-6"><Loader2 className="animate-spin text-[#727a88]" size={20} /></div>}
+      {!data && !error && <div className="flex justify-center py-6"><Loader2 className="animate-spin text-[#5d6574]" size={20} /></div>}
 
       {data && (
         <ul className="mb-4 space-y-2">
@@ -155,13 +155,13 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white ring-1 ring-[#eceef2]">{isPhone ? <Smartphone size={18} className="text-[#0b0d12]" /> : <Laptop size={18} className="text-[#0b0d12]" />}</span>
               <div className="min-w-0 flex-1">
                 <p className="text-[14px] font-medium text-[#0b0d12]">{isPhone ? t('This phone') : t('This computer')}</p>
-                <p className="truncate text-[12px] text-[#727a88]">{t('Holds your account{value}', { value: short ? ` · ${short}` : '' })}</p>
+                <p className="truncate text-[12px] text-[#5d6574]">{t('Holds your account{value}', { value: short ? ` · ${short}` : '' })}</p>
               </div>
               <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0b0d12] ring-1 ring-[#e4e7ec]">{t('Main')}</span>
             </li>
           )}
           {data.devices.length === 0 && primary && (
-            <li className="rounded-2xl border border-dashed border-[#e4e7ec] px-4 py-5 text-center text-[13px] text-[#727a88]">{t('No computers linked yet.')}</li>
+            <li className="rounded-2xl border border-dashed border-[#e4e7ec] px-4 py-5 text-center text-[13px] text-[#5d6574]">{t('No computers linked yet.')}</li>
           )}
           {data.devices.map((d) => {
             const live = Date.now() - d.lastSeenAt < 5 * 60_000;
@@ -173,7 +173,7 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[14px] font-medium text-[#0b0d12]">{d.label}{d.current ? t(' · this computer') : ''}</p>
-                  <p className="text-[12px] text-[#727a88]">{t('Linked {when} · active {when2}', { when: when(d.createdAt), when2: when(d.lastSeenAt) })}</p>
+                  <p className="text-[12px] text-[#5d6574]">{t('Linked {when} · active {when2}', { when: when(d.createdAt), when2: when(d.lastSeenAt) })}</p>
                 </div>
                 {(primary || d.current) && (
                   <button type="button" onClick={() => void unlink(d)} disabled={busyId === d.id} className="h-9 rounded-xl px-3 text-[13px] font-medium text-[#d93036] hover:bg-[#fdf2f2] disabled:opacity-50">
@@ -186,7 +186,7 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
         </ul>
       )}
 
-      <p className="text-[12px] leading-relaxed text-[#727a88]">
+      <p className="text-[12px] leading-relaxed text-[#5d6574]">
         {t('Linking uses a one-time code encrypted end to end between the two devices. Unlinking signs the computer out immediately. A linked computer stays signed in for 7 days; scan again to renew it.')}
       </p>
 
