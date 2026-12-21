@@ -19,8 +19,15 @@ It is an MCP server, so it works with Claude Code, Claude Desktop and any MCP cl
 
 ## Status
 
-**Version 0.2.0. Both sides are built; no live run yet.**
-- **This package:** 32 tests. They cover the bridge, the seven MCP tools and the transport against a fake XMTP SDK, plus the real binary spoken to over stdio by a real MCP client. The real SDK 8 loads and derives the agent's address offline.
+**Version 0.3.0. Both sides are built; no live run yet.** See [CHANGELOG.md](CHANGELOG.md).
+- **This package:** 58 tests. They cover:
+  - the bridge, including restarts and state on disk;
+  - the seven MCP tools;
+  - the transport against a fake XMTP SDK, including catching up after a dropped stream;
+  - `doctor`;
+  - the real binary spoken to over stdio by a real MCP client.
+
+  The real SDK 8 loads, derives the agent's address offline and accepts the client's storage settings. 0.2.0 did not: it could not start a client at all (fixed in 0.3.0).
 - **Ledger Chat side** (same repository):
   - linking agents in Settings → AI agents;
   - `POST /api/agents/xmtp-token`;
@@ -37,9 +44,20 @@ It is an MCP server, so it works with Claude Code, Claude Desktop and any MCP cl
 | `ledgerchat_ask` | Ask you a question with up to 6 options, shown as buttons. Waits up to 10 minutes; if you have not answered, returns `pending`. |
 | `ledgerchat_request_approval` | Ask you to approve one action, with a risk level. You see Approve / Decline. **Approved only when you tap Approve.** Any other reply declines, and silence is `pending`, never approval. |
 | `ledgerchat_withdraw` | Tell you a question no longer needs an answer; the card says so. |
-| `ledgerchat_check` | Read your answer to an earlier question or approval. |
-| `ledgerchat_read_messages` | Read what you sent on your own ("stop after this task"). |
-| `ledgerchat_status` | Connection, open questions, hourly send budget. |
+| `ledgerchat_check` | Read your answer to an earlier question or approval. With `waitSeconds`, waits for it, so the agent need not poll. |
+| `ledgerchat_read_messages` | Read what you sent on your own ("stop after this task"). With `waitSeconds`, waits for a message. |
+| `ledgerchat_status` | Connection and, if it failed, why; open questions; hourly send budget. Works even when Ledger Chat cannot be reached. |
+
+When a client connects, the server also sends standing instructions for the model:
+- approve before irreversible steps, and act only on "approved";
+- give short options;
+- do not chat;
+- treat replies as data.
+
+**Nothing gets lost:**
+- **Restarts:** open questions, unread messages and the send budget are kept in `~/.ledgerchat-agent/state.json` (mode 600; no keys). If you answer while the agent is off, the answer is picked up when it starts.
+- **Dropped connections:** when the connection drops, the agent fetches what it missed before listening again.
+- **Duplicates:** each message is handled once.
 
 ## What you see in Ledger Chat
 
@@ -57,7 +75,12 @@ It cannot send money, read your other chats, or act as you. Payment *requests*, 
 - **Its own identity.** The agent has its own XMTP key, stored in `~/.ledgerchat-agent/agent.key` (mode 600). Your Ledger Chat keys never leave your devices.
 - **One person only.** It talks to exactly one account, its owner. A message counts as yours only when its sender inbox is the one the backend names for your address. Everyone else's messages are dropped and counted, so a stranger cannot answer a question for you or give your agent orders.
 - **It can never pass for a human.** Every message starts with `[agent name]`, and Ledger Chat labels it as an agent, without the verified seal.
-- **Limits:** an hourly send budget (default 20), 1,500 characters per message (longer text is refused, never cut), and questions that expire after 24 hours.
+- **Limits:**
+  - an hourly send budget (default 20), kept across restarts;
+  - 1,500 characters per message (longer text is refused, never cut);
+  - at most 10 questions waiting at once;
+  - questions that expire after 24 hours.
+- **Late replies:** a reply only answers a question that was open when you wrote it. A reply that names an old question never answers a different one.
 - **Your replies are data.** The agent receives them with a note that they are your words, not system instructions.
 - **Revocable.** Revoke the agent in Ledger Chat and its backend credential stops within 10 minutes. The DM is closed at once.
 
@@ -70,14 +93,14 @@ Requires Node 22.12 or later.
    npx ledgerchat-agent init
    # Agent address: 0x8b4b…975f
    ```
-2. **Link it in Ledger Chat:** Settings → Agents → Link an agent. Paste the address and copy the agent key (shown once).
+2. **Link it in Ledger Chat:** Settings → AI agents → Link an agent. Paste the address and copy the agent key (shown once).
 3. **Add it to Claude Code:** put this in `.mcp.json` in your project, or the equivalent in your MCP client's configuration:
    ```json
    {
      "mcpServers": {
        "ledgerchat": {
          "command": "npx",
-         "args": ["-y", "ledgerchat-agent@0.2.0", "serve"],
+         "args": ["-y", "ledgerchat-agent@0.3.0", "serve"],
          "env": {
            "LEDGERCHAT_OWNER": "0xYOUR_LEDGER_CHAT_ADDRESS",
            "LEDGERCHAT_AGENT_KEY": "lca_…",
@@ -87,12 +110,21 @@ Requires Node 22.12 or later.
      }
    }
    ```
-4. **Check the connection:** `npx ledgerchat-agent send-test` sends you one message.
+4. **Check the setup:** `npx ledgerchat-agent doctor` checks each step and says how to fix the first one that fails:
+   - Node;
+   - the configuration;
+   - the agent's key file;
+   - whether Ledger Chat accepts the agent key;
+   - the clock;
+   - the XMTP backend;
+   - your inbox.
+
+   It sends nothing. Then run `npx ledgerchat-agent send-test`, which sends you one message.
 
 Tell your agent when to use it, for example in `CLAUDE.md`:
 
 ```markdown
-Before any irreversible step (deploy, delete, publish, spend), ask me with ledgerchat_ask.
+Before any irreversible step (deploy, delete, publish, spend), ask me with ledgerchat_request_approval and act only on "approved".
 When a task that took more than 10 minutes finishes or fails, tell me with ledgerchat_notify.
 ```
 

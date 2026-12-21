@@ -1,0 +1,91 @@
+// `ledgerchat-agent doctor`: checks everything the bridge needs, in the order it needs it, and says how to
+// fix the first thing that is wrong. It sends nothing and opens no conversation. It never prints a key.
+import { existsSync } from 'node:fs';
+import { loadConfig as realLoadConfig, ConfigError } from './config.js';
+import { loadKey as realLoadKey } from './keystore.js';
+import { AgentCredentialSource } from './credentials.js';
+import { VERSION } from './version.js';
+
+export const MIN_NODE = [22, 12, 0];
+
+export function nodeOk(version) {
+  const v = String(version).replace(/^v/, '').split('.').map(Number);
+  for (let i = 0; i < 3; i++) {
+    if ((v[i] || 0) > MIN_NODE[i]) return true;
+    if ((v[i] || 0) < MIN_NODE[i]) return false;
+  }
+  return true;
+}
+
+/**
+ * Returns { ok, checks: [{ ok, label, detail?, fix? }] }. Every dependency can be replaced, so the
+ * whole thing is tested without a network (test/v03.test.js).
+ */
+export async function runDoctor({
+  env = process.env,
+  offline = false,
+  nodeVersion = process.version,
+  loadConfig = realLoadConfig,
+  loadKey = realLoadKey,
+  fetchImpl = (u, i) => fetch(u, i),
+  nowSeconds = () => Math.floor(Date.now() / 1000),
+  probe = null,
+} = {}) {
+  const checks = [];
+  const add = (ok, label, detail, fix) => { checks.push({ ok, label, ...(detail ? { detail } : {}), ...(fix ? { fix } : {}) }); return ok; };
+  const done = () => ({ ok: checks.every((c) => c.ok), checks });
+
+  add(true, `ledgerchat-agent ${VERSION}`);
+  add(nodeOk(nodeVersion), `Node.js ${nodeVersion}`, null, nodeOk(nodeVersion) ? null : `Install Node.js ${MIN_NODE.join('.')} or newer.`);
+
+  let cfg;
+  try {
+    cfg = loadConfig(env);
+    add(true, 'Configuration', `owner ${cfg.owner}, app ${cfg.appUrl}, backend ${cfg.backendUrl}, name "${cfg.agentName}"`);
+  } catch (e) {
+    if (!(e instanceof ConfigError)) throw e;
+    add(false, 'Configuration', e.message, 'Set the variables listed by "ledgerchat-agent help" in your MCP client\'s config (see examples/mcp.json).');
+    return done();
+  }
+
+  let keyBytes;
+  try {
+    keyBytes = loadKey(cfg.keyFile);
+    add(true, 'Agent identity key', cfg.keyFile);
+  } catch (e) {
+    add(false, 'Agent identity key', e.message, existsSync(cfg.keyFile) ? 'Fix the file as the message says.' : 'Run "ledgerchat-agent init".');
+    return done();
+  }
+
+  const credentials = new AgentCredentialSource({ appUrl: cfg.appUrl, agentKey: cfg.agentKey, fetchImpl, nowSeconds });
+  try {
+    const c = await credentials.credential();
+    const left = Number(c.expiresAtSeconds) - nowSeconds();
+    if (left <= 60 || left > 3600) {
+      add(false, 'Clock', `the credential Ledger Chat issued expires in ${left} s by this computer's clock`, 'Set this computer\'s clock to update automatically; a wrong clock makes every credential look expired.');
+    } else {
+      add(true, 'Agent key accepted by Ledger Chat', `credential valid for about ${Math.round(left / 60)} min`);
+    }
+  } catch (e) {
+    add(false, 'Agent key accepted by Ledger Chat', e.message);
+    return done();
+  }
+
+  if (offline) { add(true, 'XMTP backend', 'skipped (--offline)'); return done(); }
+  if (!probe) {
+    const { XmtpTransport } = await import('./xmtp-transport.js');
+    probe = (c, k, cred) => new XmtpTransport({ cfg: c, keyBytes: k, credentials: cred }).probe();
+  }
+  try {
+    const p = await probe(cfg, keyBytes, credentials);
+    add(true, 'XMTP backend', `connected as ${p.address}`);
+    add(p.ownerHasInbox, 'Owner reachable', p.ownerHasInbox ? cfg.owner : `${cfg.owner} has no inbox on ${cfg.backendUrl}`, p.ownerHasInbox ? null : 'Open Ledger Chat once with that account while it uses this backend, then run doctor again.');
+  } catch (e) {
+    add(false, 'XMTP backend', e?.message ?? String(e), `Check that ${cfg.backendUrl} is reachable from this computer.`);
+  }
+  return done();
+}
+
+export function formatDoctor({ checks }) {
+  return checks.map((c) => `${c.ok ? '✔' : '✘'} ${c.label}${c.detail ? `: ${c.detail}` : ''}${c.fix ? `\n   → ${c.fix}` : ''}`).join('\n');
+}

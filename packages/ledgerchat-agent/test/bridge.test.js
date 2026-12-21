@@ -6,7 +6,7 @@ import { FakeTransport, clock, codes } from './helpers.js';
 const make = (over = {}) => {
   const transport = new FakeTransport();
   const now = clock();
-  const bridge = new Bridge({ transport, agentName: 'Claude Code', maxPerHour: 5, now, code: codes('K7Q2', 'M3XP', 'ZZ99'), ...over });
+  const bridge = new Bridge({ transport, agentName: 'Claude Code', maxPerHour: 5, now, code: codes('K7Q2', 'M3XP', 'ZZ99'), retryDelayMs: 0, ...over });
   return { transport, now, bridge };
 };
 
@@ -123,8 +123,8 @@ test('questions expire after 24 hours', async () => {
 test('a failed send leaves no phantom question; the idempotency key is stable per question', async () => {
   const { bridge, transport } = make();
   await bridge.start();
-  transport.failNext = true;
-  await assert.rejects(bridge.ask({ question: 'Q?', waitSeconds: 0 }));
+  transport.failTimes = 2; // the first try and its one retry
+  await assert.rejects(bridge.ask({ question: 'Q?', waitSeconds: 0 }), { code: 'SEND_FAILED' });
   assert.deepEqual(bridge.status().openQuestions, []);
   await bridge.ask({ question: 'Q?', waitSeconds: 0 });
   assert.equal(transport.sent[0].key, 'question:M3XP');

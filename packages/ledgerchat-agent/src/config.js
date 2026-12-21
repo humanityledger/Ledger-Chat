@@ -36,7 +36,7 @@ function intIn(raw, name, def, min, max) {
  * LEDGERCHAT_APP_URL        Ledger Chat origin that issues backend credentials (default https://ledgerchat.org)
  * LEDGERCHAT_AGENT_KEY      the agent key shown once when you link the agent in Ledger Chat (required for serve)
  * LEDGERCHAT_AGENT_NAME     how the agent signs its messages (default "Claude Code")
- * LEDGERCHAT_HOME           where the agent keeps its XMTP key and database (default ~/.ledgerchat-agent)
+ * LEDGERCHAT_HOME           where the agent keeps its XMTP key, database and open questions (default ~/.ledgerchat-agent)
  * LEDGERCHAT_MAX_PER_HOUR   messages the agent may send per hour (default 20, max 200)
  */
 export function loadConfig(env = process.env, { requireOwner = true } = {}) {
@@ -44,6 +44,7 @@ export function loadConfig(env = process.env, { requireOwner = true } = {}) {
   const cfg = {
     home,
     keyFile: join(home, 'agent.key'),
+    stateFile: join(home, 'state.json'),
     dbDir: join(home, 'xmtp'),
     backendUrl: parseOrigin(env.LEDGERCHAT_BACKEND_URL || 'https://xmtp.ledgerchat.org', 'LEDGERCHAT_BACKEND_URL'),
     appUrl: parseOrigin(env.LEDGERCHAT_APP_URL || 'https://ledgerchat.org', 'LEDGERCHAT_APP_URL'),
@@ -54,7 +55,7 @@ export function loadConfig(env = process.env, { requireOwner = true } = {}) {
   };
   if (requireOwner) {
     cfg.owner = parseAddress(env.LEDGERCHAT_OWNER, 'LEDGERCHAT_OWNER');
-    if (!/^lca_[A-Za-z0-9_-]{32,128}$/.test(cfg.agentKey)) throw new ConfigError('LEDGERCHAT_AGENT_KEY is missing or malformed. Link the agent in Ledger Chat (Settings → Agents) to get one.');
+    if (!/^lca_[A-Za-z0-9_-]{32,128}$/.test(cfg.agentKey)) throw new ConfigError('LEDGERCHAT_AGENT_KEY is missing or malformed. Link the agent in Ledger Chat (Settings → AI agents) to get one.');
   }
   return cfg;
 }

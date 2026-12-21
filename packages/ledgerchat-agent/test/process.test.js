@@ -32,7 +32,12 @@ test('binary: init, whoami, and an MCP session over stdio', async () => {
   const tools = (await client.listTools()).tools.map((t) => t.name).sort();
   assert.deepEqual(tools, ['ledgerchat_ask', 'ledgerchat_check', 'ledgerchat_notify', 'ledgerchat_read_messages', 'ledgerchat_request_approval', 'ledgerchat_status', 'ledgerchat_withdraw']);
   const r = await client.callTool({ name: 'ledgerchat_status', arguments: {} });
-  assert.equal(r.isError, true, 'no backend here, so connecting must fail cleanly, not crash');
-  assert.match(r.content[0].text, /ERROR/);
+  assert.equal(r.isError, undefined, 'status answers even when Ledger Chat cannot be reached');
+  assert.equal(r.structuredContent.connected, false);
+  assert.match(r.structuredContent.lastError, /backend|UNREACHABLE|credential/);
+  assert.doesNotMatch(r.structuredContent.lastError, /storage label/, 'the XMTP storage label must be accepted by the SDK');
+  const n = await client.callTool({ name: 'ledgerchat_notify', arguments: { text: 'hi' } });
+  assert.equal(n.isError, true, 'no backend here, so sending must fail cleanly, not crash');
+  assert.match(n.content[0].text, /NOT_CONNECTED/);
   await client.close();
 });
