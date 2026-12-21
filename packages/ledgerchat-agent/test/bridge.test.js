@@ -127,7 +127,7 @@ test('a failed send leaves no phantom question; the idempotency key is stable pe
   await assert.rejects(bridge.ask({ question: 'Q?', waitSeconds: 0 }));
   assert.deepEqual(bridge.status().openQuestions, []);
   await bridge.ask({ question: 'Q?', waitSeconds: 0 });
-  assert.equal(transport.sent[0].key, 'ask:M3XP');
+  assert.equal(transport.sent[0].key, 'question:M3XP');
 });
 
 test('incoming text is capped at 2000 characters', async () => {
@@ -170,4 +170,47 @@ test('small clock differences between phone and computer are tolerated', async (
   await bridge.ask({ question: 'Go?', waitSeconds: 0 });
   transport.onMessage({ id: 'skewed', fromOwner: true, text: 'go', sentAt: now() - 60_000 });
   assert.equal(bridge.check({ questionId: 'K7Q2' }).answer, 'go');
+});
+
+test('approval: only Approve (button reply "CODE 1", "1" or "Approve") approves; anything else declines', async () => {
+  for (const [reply, status] of [['K7Q2 1', 'approved'], ['1', 'approved'], ['approve', 'approved'], ['yes', 'declined'], ['K7Q2 2', 'declined'], ['ok go', 'declined']]) {
+    const { bridge, transport } = make();
+    await bridge.start();
+    const r0 = await bridge.requestApproval({ action: 'Drop users.legacy_email', details: '12,400 rows\n\nNo backup', risk: 'high', waitSeconds: 0 });
+    assert.equal(r0.status, 'pending');
+    assert.equal(transport.sent[0].text, '[Claude Code] Approval K7Q2\nDrop users.legacy_email\n12,400 rows\nNo backup\n\nRisk: high\n\n1) Approve   2) Decline\n\nReply 1 to approve. Anything else declines.');
+    transport.fromOwner(reply);
+    const r = bridge.check({ questionId: 'K7Q2' });
+    assert.equal(r.status, status, reply);
+    assert.equal(r.approved, status === 'approved');
+  }
+});
+
+test('approval rejects an unknown risk level and an empty action', async () => {
+  const { bridge } = make();
+  await bridge.start();
+  await assert.rejects(bridge.requestApproval({ action: 'x', risk: 'extreme' }), { code: 'BAD_RISK' });
+  await assert.rejects(bridge.requestApproval({ action: '  ', risk: 'low' }), { code: 'EMPTY' });
+});
+
+test('withdraw: tells the owner, ends the wait, and later replies no longer answer it', async () => {
+  const { bridge, transport } = make();
+  await bridge.start();
+  const p = bridge.ask({ question: 'Which region?', options: ['eu', 'us'], waitSeconds: 30 });
+  await new Promise((r) => setImmediate(r));
+  const w = await bridge.withdraw({ questionId: 'K7Q2' });
+  assert.deepEqual(w, { status: 'withdrawn', questionId: 'K7Q2' });
+  assert.equal((await p).status, 'withdrawn');
+  assert.equal(transport.sent[1].text, '[Claude Code] Question K7Q2 withdrawn.');
+  transport.fromOwner('1');
+  assert.equal(bridge.check({ questionId: 'K7Q2' }).status, 'withdrawn');
+  await assert.rejects(bridge.withdraw({ questionId: 'K7Q2' }), { code: 'NOT_PENDING' });
+});
+
+test('questions never contain blank lines or long options, so the app can always parse them', async () => {
+  const { bridge, transport } = make();
+  await bridge.start();
+  await bridge.ask({ question: 'Line one\n\n\nLine two', options: ['a   b', 'c'], waitSeconds: 0 });
+  assert.equal(transport.sent[0].text, '[Claude Code] Question K7Q2\nLine one\nLine two\n\n1) a b   2) c\n\nReply with the number or in your own words.');
+  await assert.rejects(bridge.ask({ question: 'q', options: ['x'.repeat(81)], waitSeconds: 0 }), { code: 'OPTION_TOO_LONG' });
 });

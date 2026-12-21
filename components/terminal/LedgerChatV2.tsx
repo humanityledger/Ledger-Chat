@@ -179,6 +179,7 @@ const IncomingPaymentNotifier = dynamic(() => import('@/components/chat/Incoming
 import { encodeInvoicePayload, parseInvoicePayload, type ZkInvoice } from '@/lib/zk/zkInvoice';
 import { commandMenu, parseComposerCommand, type ComposerCommandId } from '@/lib/chat/composerCommands';
 import { SHARE_ADDRESS_EVENT, buildAddressRequest } from '@/lib/payments/address-request';
+import { AGENT_REPLY_EVENT, type AgentReplyDetail } from '@/lib/agents/linked-agents';
 import { usePushNotifications } from '@/lib/push/usePushNotifications';
 import { getSelfLink, remoteSign, RemoteSignError } from '@/lib/link/channel';
 import type { ExpressionTab } from '@/components/chat/ExpressionPicker';
@@ -2425,6 +2426,20 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     window.addEventListener(SHARE_ADDRESS_EVENT, h);
     return () => window.removeEventListener(SHARE_ADDRESS_EVENT, h);
   }, [client, activePeerState, tr]);
+  // An answer tapped on an agent's question card (components/agents/AgentMessageCard.tsx): sent as
+  // ordinary text in this chat, and only when the card belongs to the open conversation.
+  useEffect(() => {
+    const h = (e: Event) => {
+      const d = (e as CustomEvent<AgentReplyDetail>).detail;
+      const peer = String(activePeerState || '').toLowerCase();
+      if (!d || typeof d.text !== 'string' || !d.text.trim() || !peer || d.peerAddress !== peer) return;
+      void Promise.resolve(executeSendRef.current?.(d.text))
+        .then((ok) => { if (ok === false) toast.error(tr("Your answer was not sent. Check your connection and try again.")); })
+        .catch(() => toast.error(tr("Your answer was not sent. Check your connection and try again.")));
+    };
+    window.addEventListener(AGENT_REPLY_EVENT, h);
+    return () => window.removeEventListener(AGENT_REPLY_EVENT, h);
+  }, [activePeerState, tr]);
   // Network sends of messages, one after the other in typing order (lib/chat/optimistic-send.ts).
   const sendQueueRef = useRef(createSendQueue());
 
@@ -10012,6 +10027,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                           enter={enter}
                           senderLabel={senderLabel}
                           senderAddress={senderWallet}
+                          dmPeerAddress={activePeer && !isXmtpConversationId(activePeer) ? activePeer : undefined}
                           showDate={false} // Virtualized list needs grouped items or custom header for dates
                           dateStr={dateStr}
                           isSecretChat={isSecretChat}

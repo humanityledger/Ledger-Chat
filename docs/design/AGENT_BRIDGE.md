@@ -1,4 +1,19 @@
-# What Ledger Chat needs for agents (specification)
+# Agents in Ledger Chat (specification and status)
+
+**Status (21 Dec 2026).**
+- **Implemented:** §1–§3 and the message grammar below.
+
+  | Part | Where |
+  |---|---|
+  | Model | `prisma/schema.prisma` `AgentLink`, migration `20261221200000_agent_links` |
+  | Rules | `lib/agents/{keys,service,store,protocol,linked-agents}.ts` |
+  | Routes | `app/api/agents/**` |
+  | Middleware exemption | `isCookielessAgentPath` |
+  | UI | Settings → AI agents; agent cards in `MessageBubble` |
+  | Tests | `test/unit/agents/` |
+
+- **Off until the operator sets `AGENT_KEY_PEPPER`** (32+ characters) and the self-hosted XMTP backend keys.
+- **Not yet verified against a live backend.** See `docs/audit/VERIFICATION_2026-12-21_AGENT_PROTOCOL_V1.md`.
 
 `ledgerchat-agent` runs on the user's computer with **its own** XMTP identity. It needs three things from Ledger Chat, and all three are small:
 1. a way for the owner to link that identity to their account;
@@ -64,6 +79,27 @@ At most 5 active links per owner.
 - The middleware exemption covers only this path; the agent key is refused on other routes.
 - The label appears only for the owner's active links, and the gold tick never appears for an agent.
 - i18n keys added for es, de, ru and zh.
+
+## Message grammar, version 1 (`lib/agents/protocol.ts`)
+
+Plain XMTP text, readable in any client, which Ledger Chat turns into cards:
+
+| Message | Text |
+|---|---|
+| Notice | `[Name] text` · urgent: `[Name] Urgent: text` |
+| Question | `[Name] Question K7Q2` + newline + question + blank line + `1) A   2) B` + blank line + hint |
+| Approval | `[Name] Approval K7Q2` + newline + action + blank line + `Risk: high` + blank line + `1) Approve   2) Decline` + blank line + `Reply 1 to approve. Anything else declines.` |
+| Withdrawal | `[Name] Question K7Q2 withdrawn.` |
+| Reply (the person) | `K7Q2 2`, or their own words |
+
+Codes use `A–Z` without `I` and `O`, and `2–9`.
+
+Rules:
+- Anything that does not follow the grammar exactly is shown as ordinary text.
+- A card is shown only when the DM's peer address is an active link of the signed-in account.
+- The label uses the link's name, never the name in the text.
+- An approval counts only on option 1. Any other reply declines, and silence is never approval.
+- `test/unit/agents/protocol.test.ts` parses the real package output.
 
 ## Phase 2: payment requests (later, separate change)
 

@@ -48,6 +48,7 @@ import { isPhoneRequest, LANDING_ACCEPT_CH, LANDING_TREE_HEADER, LANDING_VARY } 
 
 // ── Public routes: accessible to EVERYONE (no auth required) ──────────────────
 const PUBLIC_PATHS = new Set([
+  '/api/agents/xmtp-token', // A linked agent's XMTP credential: authenticated by its agent key, never by a cookie (docs/design/AGENT_BRIDGE.md §2)
   '/',
   '/sign-in',
   '/sign-up',
@@ -159,6 +160,11 @@ const PUBLIC_PREFIXES = [
 export function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PATHS.has(pathname)) return true;
   return PUBLIC_PREFIXES.some(prefix => matchesPrefix(pathname, prefix));
+}
+
+/** The only path that skips the cookie CSRF check without being a webhook: exact match, no subpaths. */
+export function isCookielessAgentPath(pathname: string): boolean {
+  return pathname === '/api/agents/xmtp-token';
 }
 
 /**
@@ -533,7 +539,10 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
     // server-to-server and verify their own signatures). Academy routes are
     // checked too: progress and submissions change account data, and the
     // upload form posts from the same origin.
-    if (!pathname.startsWith('/api/webhooks/')) {
+    // The agent credential route is exempt too: it reads no cookie at all, only the agent key in the
+    // Authorization header, so a cross-site page has nothing of the visitor's to ride on
+    // (app/api/agents/xmtp-token/route.ts, docs/design/AGENT_BRIDGE.md §2).
+    if (!pathname.startsWith('/api/webhooks/') && !isCookielessAgentPath(pathname)) {
       const csrfRes = checkCsrf(req);
       if (csrfRes) return csrfRes;
     }
