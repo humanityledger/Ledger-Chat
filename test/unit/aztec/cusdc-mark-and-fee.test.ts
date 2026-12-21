@@ -57,7 +57,10 @@ describe('Fee Juice is checked against the exact maximum, before the proof', () 
     expect(run.indexOf('const maxFees = await this.maxFeesPerGas();')).toBeGreaterThan(0);
     expect(run.indexOf('const maxFees = await this.maxFeesPerGas();')).toBeLessThan(run.indexOf('await this.sendAndWait('));
     expect(run).toMatch(/gasSettings\.maxFeesPerGas = maxFees;/);
-    const deploy = c.slice(c.indexOf('private async deployAccount()'), c.indexOf('/* ------------------------------------------------------------- Fee Juice */'));
+    // E-304: deployAccount holds the proving wake lock and delegates to deployAccountUnlocked, which does the work.
+    expect(c).toContain('return withProvingWakeLock(() => this.deployAccountUnlocked());');
+    const deploy = c.slice(c.indexOf('private async deployAccountUnlocked()'), c.indexOf('/* ------------------------------------------------------------- Fee Juice */'));
+    expect(deploy.length).toBeGreaterThan(100);
     expect(deploy).toMatch(/deployGas\.maxFeesPerGas = maxFees;/);
     expect(deploy.indexOf('deployGas.maxFeesPerGas')).toBeLessThan(deploy.indexOf('this.sendAndWait('));
   });

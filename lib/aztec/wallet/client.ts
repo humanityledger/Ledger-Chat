@@ -30,7 +30,7 @@ import { deriveAccountKeys, deriveFeeJuiceClaimSecrets, deriveOxideDepositSalts,
 import { isValidAztecAddress } from '../grumpkin';
 import { parseUnits } from './amounts';
 import { issueCap, recordedAdmin } from '../token-issuer';
-import { loadBalanceBaseline, loadLocalActivity, mergeActivity, pendingOutcome, saveBalanceBaseline, trackNoteReceipts, upsertActivity, type Activity, type ActivityKind } from './history';
+import { loadBalanceBaseline, loadLocalActivity, mergeActivity, pendingOutcome, saveBalanceBaseline, staleProvingOutcome, trackNoteReceipts, upsertActivity, type Activity, type ActivityKind } from './history';
 import { paymentReason, reportPayment } from './payment-report';
 import { assertFeeChoice, identifyNode } from '../fees';
 import { walletNodeRoute } from './node-choice';
@@ -67,6 +67,7 @@ import { DEPOSIT_SALTS } from '../oxide/deposit';
 import { askOxidePilot } from '../oxide/pilot';
 import type { OxideHost } from '../oxide/wallet';
 import { BINDING_SCHEME_V2, bindingStatement, networkTagOf, sdkBindingCrypto, valueBindingContext, verifyAddressProof, type AddressProof, type BindingNetworkContext } from '../peer-binding';
+import { withProvingWakeLock } from '../prover/wake-lock';
 import {
   assertNodeFeeJuiceMatchesPins,
   assertNodeForValue,
@@ -617,7 +618,12 @@ class PrivateWallet {
    * ready Fee Juice deposit in the same transaction; without one the wallet
    * waits in 'needs-fee-juice' and returns false.
    */
-  private async deployAccount(): Promise<boolean> {
+  /** E-304: account creation proves for a minute or more; hold the screen awake for the whole of it. */
+  private deployAccount(): Promise<boolean> {
+    return withProvingWakeLock(() => this.deployAccountUnlocked());
+  }
+
+  private async deployAccountUnlocked(): Promise<boolean> {
     const sdk = this.sdk!;
     let fee = this.sponsoredFee;
     let consumed: FeeJuiceClaim | undefined;
@@ -1306,7 +1312,11 @@ class PrivateWallet {
     if (problem) throw new Error(problem);
   }
 
-  private async runPortal(l2Address: string, build: (contract: any) => any): Promise<{ txHash: string }> {
+  private runPortal(l2Address: string, build: (contract: any) => any): Promise<{ txHash: string }> {
+    return withProvingWakeLock(() => this.runPortalUnlocked(l2Address, build));
+  }
+
+  private async runPortalUnlocked(l2Address: string, build: (contract: any) => any): Promise<{ txHash: string }> {
     if (this.snapshot.phase !== 'ready' || !this.sdk || !this.wallet) throw new Error('Open your private wallet first.');
     const sdk = this.sdk;
     const { PORTAL_CONFIG } = await import('../../portal/config');
@@ -1609,10 +1619,10 @@ class PrivateWallet {
     // An entry left "proving" with no transaction hash while nothing is in flight never reached the
     // network (the tab closed, or an earlier build did not record a fee failure): say so once.
     if (this.inflight === 0) {
+      const now = Date.now();
       for (const a of loadLocalActivity(me)) {
-        if (a.status === 'proving' && !a.txHash && Date.now() - (a.createdAt ?? 0) > 15 * 60_000) {
-          upsertActivity(me, { ...a, status: 'failed', error: 'Not sent: the proof did not finish. Nothing left this device.' });
-        }
+        const next = staleProvingOutcome(a, now, this.inflight);
+        if (next) upsertActivity(me, { ...a, ...next });
       }
     }
     const local = loadLocalActivity(me);
@@ -1823,7 +1833,23 @@ class PrivateWallet {
     await this.refresh();
   }
 
-  private async run(
+  /**
+   * E-304: every token transaction (send, shield, unshield, issue) holds the shared screen wake lock from
+   * simulation to the end of the wait, not only during the Chonk proof.
+   */
+  private run(
+    kind: ActivityKind,
+    key: TokenKey,
+    units: bigint,
+    counterparty: string | undefined,
+    build: (contract: any) => any,
+    from?: any,
+    publicFeePayerConfirmed = false,
+  ) {
+    return withProvingWakeLock(() => this.runUnlocked(kind, key, units, counterparty, build, from, publicFeePayerConfirmed));
+  }
+
+  private async runUnlocked(
     kind: ActivityKind,
     key: TokenKey,
     units: bigint,
@@ -2095,7 +2121,8 @@ class PrivateWallet {
         this.inflight++;
         this.set({});
         try {
-          return await fn();
+          // E-304: an Oxide payment proves and waits like any other; keep the screen awake for all of it.
+          return await withProvingWakeLock(fn);
         } finally {
           this.tokenTxInFlight = false;
           this.inflight--;

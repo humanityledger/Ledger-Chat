@@ -271,6 +271,20 @@ export function pendingOutcome(
   return null;
 }
 
+/** An entry left "proving" without a transaction hash for this long, with nothing in flight, never reached the network. */
+export const STALE_PROVING_MS = 15 * 60_000;
+export const STALE_PROVING_ERROR = 'Not sent: the proof did not finish. Nothing left this device.';
+
+/**
+ * E-304: what a "proving" entry becomes when the wallet loads its activity, or null to leave it. A tab suspended
+ * mid-proof (screen locked, app switched) leaves such an entry; with no live operation in this tab and no hash it is
+ * a terminal "not sent". An entry with a hash is decided by the node's receipt (pendingOutcome), not here.
+ */
+export function staleProvingOutcome(a: Pick<Activity, 'status' | 'txHash' | 'createdAt'>, now: number, inflight: number): Partial<Activity> | null {
+  if (inflight !== 0 || a.status !== 'proving' || a.txHash) return null;
+  return now - (a.createdAt ?? 0) > STALE_PROVING_MS ? { status: 'failed', error: STALE_PROVING_ERROR } : null;
+}
+
 /** The label the activity list shows for an entry made by detectNoteReceipts. */
 export const NOTE_SYNC_LABEL = 'Received (detected from your private balance)';
 export function isNoteSyncActivity(a: Pick<Activity, 'id'>): boolean {

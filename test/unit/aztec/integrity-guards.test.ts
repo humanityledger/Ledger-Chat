@@ -24,7 +24,9 @@ describe('same network as when the wallet opened', () => {
     const runLocked = src.slice(src.indexOf('private async runLocked('), src.indexOf('private async runLocked(') + 900);
     expect(runLocked).toContain('await this.assertSameNetwork();');
     expect(runLocked.indexOf('assertSameNetwork')).toBeLessThan(runLocked.indexOf('upsertActivity'));
-    const portal = src.slice(src.indexOf('private async runPortal('), src.indexOf('private async runPortal(') + 700);
+    // E-304: runPortal holds the proving wake lock and delegates to runPortalUnlocked, which does the work.
+    expect(src).toContain('return withProvingWakeLock(() => this.runPortalUnlocked(l2Address, build));');
+    const portal = src.slice(src.indexOf('private async runPortalUnlocked('), src.indexOf('private async runPortalUnlocked(') + 700);
     expect(portal).toContain('await this.assertSameNetwork();');
     // a node that does not answer is a stop, not a pass
     expect(src).toMatch(/getNodeInfo\(\)\.catch\(\(\) => null\)[\s\S]{0,120}networkChangeProblem\(this\.networkTag/);
