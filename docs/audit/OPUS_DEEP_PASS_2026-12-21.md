@@ -2,15 +2,17 @@
 
 ## Resume state
 
-- Stage: 3 done (2026-12-21 09:15 UTC); next is Stage 4 (landing craft, T1)
+- Stage: 7 done (gates, report). Stack frozen for Elena's QA; after the freeze only a gate fix or a revert lands.
 - Baseline commit: `BASE=6aa7d808e` (`chore(baseline): 21 Dec verified pass`). Reversible with `git reset --soft HEAD~1` from that commit.
-- Last commit: see `git log --oneline -20`
-- Closed: E-704, E-304, E-314, E-1005 (Stage 1); metadata, slug, vite, `.env.example` (Stage 2); ID-02, ID-04, contract invariants (Stage 3)
-- Open items: Stage 4 landing effects, a11y contrast, footer; Stage 5 docs/changelog/tokens/README; Stage 6 design docs; Stage 7 gates
-- Next command: `npx vitest run test/unit/landing --reporter=dot`
+- Stack tip: see the commit table below and `git log --oneline -32`. Proposal branch `claude/retire-routes-proposal` (`c9a4dc843`), never merged.
+- Open items: the human decisions below; T1 visual check (Elena QA).
+- Next command: none. Nothing is pushed.
 
 ## Human decisions needed
 
+- Route retirement: eight zero-caller routes on branch `claude/retire-routes-proposal` (`c9a4dc843`). `/api/golden-ticket/claim` and `/api/wallet/history` left out, because earlier retirements keep them for outside callers.
+- E-703 (`docs/design/E703_ROOT_SIG_MIGRATION.md`) and E-110 (`docs/design/R6_USERNAME_GRACE.md`) designs. Do not run `scripts/release-unverified-usernames.mjs --apply` before the R6 cutoff.
+- Forum #8702, R8 Level 2, OD-8 legal copy, H1-H6, B3/B4 to Aztec Labs: unchanged by this pass (`VERIFICATION_2026-12-21.md` section 4).
 - ID-01: one High finding, product policy decision pending, details shared privately.
 - OX-01: one Oxide gating policy question, details shared privately.
 - `.env.example` regenerated (`91ec51ba8`, comments only): operator review.
@@ -36,6 +38,17 @@ Baseline note: the uncommitted i18n message JSONs had been re-sorted by the 21 D
 
 | # | Prompt said | Disk says | Action |
 |---|---|---|---|
+| 1 | Baseline counts 5 / 16 / 256 / 1 critical / 15 moderate | Same | None |
+| 3 | `verifyEnclaveSignatures`, `buildOxideTransferPlan` | Do not exist; `enclaveSignatureValid`/`answerMatches` (`operation.ts`), `createOxidePipeline` (`pipeline.ts`) | Kit documents the real names |
+| 4 | A-01 and A-03 in `SECURITY_REVIEW_2026-12-06.md` | In `AZTEC_ALIGNMENT_AUDIT.md:31,33`; A-01 tracked there as R-5; "SEC-I11" is finding L-2 | Invariants doc cites both |
+| 5 | Route retirement: 9 routes | `UNWIRED_ROUTES` section 5 lists 10; 2 are pinned open by earlier tests | Proposal has 8 |
+| 6 | Changelog "through 21 Dec" | The page states every entry is live once merged; 4 sourced commits and this stack are not on `main` | Only commits on `main` listed |
+| 7 | Footer: add Evaluator guide | `EVALUATOR_GUIDE.md` not on `main` | Not linked |
+| 8 | `--hl-ink-3` only | The same `#727a88` was hard-coded as text in 84 files | Replaced everywhere in app/components/lib/hooks |
+| 9 | Docker sandbox tag check | Docker not installed | Command left for Elena: `docker manifest inspect aztecprotocol/aztec-sandbox:6.0.0` |
+| 10 | Playwright screenshots | Not installed | Not installed; visual check pending: Elena QA |
+| 11 | R6 helper path | `lib/access/ethereum-wallet.ts` (`b6561dbfd`'s message says `ethereum-access.ts`, corrected in `c8489ecb2`'s) | Noted |
+| 12 | `retired-routes-2026-12-04` fails at baseline | Passes alone (5.2 s); fails in the full run: timing under load | Pre-existing, unchanged |
 
 ## Findings (subagents A-E)
 
@@ -71,3 +84,81 @@ All footer hrefs resolve; `/docs/bn254`, `/docs/post-quantum`, `/docs/zkpassport
 | E-304 | closed | `ea3b8c804` (wake lock, 6 tests), `3d821edf0` (send/shield/unshield/deploy/Oxide wrapped; stale-proving reconcile). `deployHlcTestToken` left out (admin test token) |
 | E-314 | closed | `7b5c3db39` (outbox, 14 tests; receiver de-duplication) |
 | E-1005 | closed | `81addd27e` (hardening + allowlist diagnostics), `33ccac072` (catalog fallback, characterisation corpus, Copy diagnostics) |
+
+## Before and after
+
+| Metric | Baseline (`6aa7d808e`) | After (stack tip) |
+|---|---|---|
+| `tsc --noEmit` errors | 0 | 0 |
+| `@ts-nocheck` / `@ts-ignore` / `prisma as any` | 5 / 16 / 256 | 5 / 16 / 256 |
+| npm audit | 1 critical, 0 high, 15 moderate | 0 critical, 0 high, 15 moderate |
+| `env-inventory --check` | exit 1 | exit 0 |
+| Vitest files | 8 failed / 470 passed / 5 skipped | 7 failed / 486 passed / 5 skipped |
+| Vitest tests | 8 failed / 4,337 passed / 66 skipped | 7 failed / 4,419 passed / 66 skipped / 1 todo |
+| New failures | n/a | none (all 7 failing tests are in the baseline list, by name) |
+| Contracts (`npm run test:contracts`) | not run at baseline | exit 0 (89 passing) |
+| Build (`npm run build`) | not run at baseline | exit 0 (next build; middleware 148 kB). XMTP SDK 8 absence: no file in .next/static contains 'browser-sdk@8' or '8.0.0-rc'; the wasm filename is the same in 5.x and 8.0.0, so it is not a usable marker (partial evidence) |
+
+Gates at the stack tip (exit codes): `check-forbidden-copy` 0, `forbidden-patterns` 0, `pin-artifacts --check` 0, `check-artifact-sources` 0, `vendor-oxide --check` 0, `check-sdk-single-version` 0, `env-inventory --check` 0, `check-traceability` 0. Frozen-file check `git diff --stat 6aa7d808e..HEAD -- keys.ts passkey.ts contracts/aztec vendor/oxide legal.ts legalEntity.ts deployments/aztec-mainnet.json artifact-pins.ts check-forbidden-copy.mjs forbidden-patterns.mjs`: empty. No diff to `lib/protocol/fees.ts`, `lib/access/ethereum-wallet.ts`, `lib/personhood/config.ts` or `lib/beta`.
+
+The 15 moderate advisories, all on runtime dependencies, none with a non-major fix: `@ledgerhq/devices`, `@ledgerhq/hw-transport`, `@ledgerhq/hw-transport-webhid`, `@rainbow-me/rainbowkit`, `@reown/appkit`, `@reown/appkit-adapter-wagmi`, `@vanilla-extract/css`, `@walletconnect/ethereum-provider`, `bullmq`, `cheerio`, `cheerio-select`, `css-select`, `css-what`, `pm2`, `semver`. Action: none before launch (major bumps); triage after launch.
+
+## Landing changes
+
+`9cfefabf6`: foil, lavender and gold lights, conic stage glow, chip glow, NFC rings, scan bar and the infinite pulse removed with their keyframes; `AmbientField` is static and no longer a client component; active step is ink. `b003017a0`: AA contrast (table in `docs/design/tokens.md`), focus ring keeps shape and is white on the dark panel, mono uses IBM Plex Mono. `cc8b4e36f`: Trust column with BN254 and Oxide, Post-quantum plan, ZKPassport; Risk disclosure and Content policy in the legal row. Screenshots: not taken (Playwright not installed). Visual check pending, Elena QA: 1440x900, 1280x720, 768x1024, 390x844 and widths 900 and 951; no horizontal scroll; the identity stage on scroll; focus ring on the closing panel; `/status` background.
+
+## Docs pages changed
+
+`/docs/changelog`, `/docs/protocol` (contracts card, Studio card and section 8), `/docs/getting-started`, `/docs/guide`, `/docs/company`, `/docs/developers`, `/docs/ledger-chat` (repository links). README, `docs/design/tokens.md`.
+
+## Strings that need native review (machine-translated es/de/ru/zh)
+
+- Interface: "Before 31 December", "1 day left", "{days} days left", the R6 wallet warning sentence; "Payment sent. Chat notice pending." and the abandoned-notice sentence; "For support: version, network and recent error codes. No keys, amounts or addresses.", "Copy diagnostics"; "BN254 and Oxide".
+- Docs: the two protocol card strings; 19 changelog entries and 2 release titles; the getting-started wallet-account paragraph; the guide payments sentence and the shortened appearance paragraph; the Studio closure paragraph.
+
+## Debt (plan only)
+
+- `@ts-nocheck` (5): `app/api/auth/passkey/generate-options/route.ts`, `components/chat/BurnTimerSheet.tsx`, `components/zk/ZkSequencerDashboard.tsx`, `lib/aztec/client.ts`, `lib/settings-validation.ts`. `@ts-ignore` (16): 6 in `app/api`, 3 `lib/blockchain`, 3 `lib/audit`, 2 `components/AppContext.tsx`, 1 `lib/auth.ts`, 1 `components/landing`. `prisma as any` (256): 93 `app/api/chat`, 63 `app/api/forum`, the rest spread. None fixed in this pass: none was trivial with test coverage.
+- `ignoreDuringBuilds` / `ignoreBuildErrors`: tsc is at 0 errors, so step 1 is to drop `ignoreBuildErrors` on a branch and run the build; step 2 runs `next lint` and fixes or scopes its errors before dropping `ignoreDuringBuilds`. Not before launch.
+- `MORALIS_API_KEY` dummy (`next.config.js`): `lib/blockchain/MoralisService` is imported by `app/api/network/ledger/market/history/route.ts`; kept until a build without it is proven.
+- Sandbox image `6.0.0-rc.1` in `docker-compose.yml`: unchanged (no Docker here).
+
+## Commit stack
+
+| SHA | Commit |
+|---|---|
+| `6aa7d808e` | chore(baseline): 21 Dec verified pass (docs/audit/VERIFICATION_2026-12-21.md) |
+| `62a211964` | docs(audit): open deep-pass checkpoint |
+| `7f31f7da4` | test(access): R6 boundary and middleware decision at the cutoff |
+| `99f449ccb` | feat(access): risk-weighted R6 banner on /wallet; day count in chat notice |
+| `ea3b8c804` | refactor(prover): shared ref-counted proving wake lock |
+| `3d821edf0` | feat(wallet): hold wake lock across send/shield/unshield/deploy; reconcile |
+| `7b5c3db39` | feat(payments): per-account notice outbox with lease and retry |
+| `81addd27e` | fix(errors): harden catalog and allowlist diagnostics |
+| `33ccac072` | feat(errors): catalog fallback in humanError; Copy diagnostics |
+| `74a8184e7` | fix(seo): truthful landing metadata and JSON-LD |
+| `51f892217` | docs(site): canonical repo slug and protocol links (+ i18n) |
+| `7f85bdb74` | chore(deps): vite 6.4.6 (GHSA-p4f5-76q4-ffq7) |
+| `91ec51ba8` | chore(env): regenerate .env.example (operator review) |
+| `e5a0eced5` | fix(security): ID-02 geofence trusts x-vercel-ip-country only on Vercel |
+| `0c8d0b691` | fix(security): ID-04 new-verification brake fails closed when the count is unreadable |
+| `8aa94654d` | docs(audit): CONTRACT_INVARIANTS_2026-12 (closes D-5 invariant list) |
+| `d978b6bc5` | docs(audit): deep-pass checkpoint after Stage 3 (findings A-D, triage, E-matrix) |
+| `9cfefabf6` | style(landing): remove decorative effects and their animation loop |
+| `b003017a0` | fix(a11y): --hl-ink-3 to --ledger-n-600 for AA contrast; landing contrast and focus |
+| `cc8b4e36f` | feat(footer): evidence links and rebalanced columns |
+| `d521e6f5a` | docs(changelog): 5-6 Dec and 8-13 Dec 2026, from commits on main |
+| `99c0550c4` | docs(design): tokens.md specification extracted from the CSS |
+| `ace94080b` | docs(readme): sourced mainnet evidence table, cap and derivation sources, G7 caveat, no emoji |
+| `b6561dbfd` | docs(site): stale facts on Ethereum-wallet accounts, Alpha contracts and Ledger Studio (+ i18n) |
+| `c8489ecb2` | docs(design)+test: E-703 root-signature migration and characterisation; E-110 username grace |
+| `93117ab50` | chore(bench): E-1007 synthetic sender bookkeeping benchmark and eviction policy |
+| `9f9cf7a6f` | docs(ecosystem): oxide-browser-verify kit |
+| `ae4033e9d` | feat(xmtp-v8): single-tab lock for the SDK 8 client (M3, behind the flag) |
+| `c9a4dc843` | (branch `claude/retire-routes-proposal`) chore(security): retire eight zero-caller routes (PROPOSAL, PENDING STEFAN) |
+
+The report commit that follows this table is the stack tip.
+
+## Remaining blockers
+
+H1-H6 and the operator items in `VERIFICATION_2026-12-21.md` section 4; R8 Level 2 (no independent-people payment archived); Forum #8702 edit; OD-8 legal copy; B3/B4 answers from Aztec Labs; ID-01 policy; OX-01 policy; route retirement; `.env.example` review; native review of new strings.
