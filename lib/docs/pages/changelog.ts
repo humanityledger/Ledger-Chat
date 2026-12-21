@@ -23,11 +23,44 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-13",
+    title: "8 to 13 December 2026",
+    date: "2026-12-13",
+    changes: [
+      { kind: "new", text: "Received cUSDC payments appear in the Activity of the private wallet, found from a rise in your balance. The sender and the transaction are not shown: the token sends no private event to the recipient." },
+      { kind: "fixed", text: "The receive QR code of the private wallet scans again in the app's scanner." },
+      { kind: "improved", text: "Before you pay a request that was already paid from another of your devices, the payment form asks you to confirm that it is not paid yet." },
+      { kind: "security", text: "While you are calling someone, the app answers only the person you called." },
+      { kind: "new", text: "\"Create a passkey on this device\" on the sign-in page, under ZKPassport." },
+      { kind: "new", text: "Two screens that were missing: asking for a place in the closed cUSDC beta, and exporting your data." },
+      { kind: "improved", text: "The sign-in page says clearly that Ledger Chat is an independent project." },
+      { kind: "improved", text: "From 900 px wide the chat list and the conversation sit side by side, and the inner display of a foldable is no longer treated as a phone." },
+      { kind: "improved", text: "Reduce motion is respected everywhere, and every animation moves by transform or opacity only." },
+      { kind: "improved", text: "The USDC logo is shown throughout the private wallet, sharp at every pixel density." },
+    ],
+  },
+  {
     id: "2026-12-07",
     title: "7 December 2026",
     date: "2026-12-07",
     changes: [
       { kind: "security", text: "The Ethereum Foundation advised on 6 December 2026 that the BN254 curve be treated as insecure. A new [BN254 notice](/docs/bn254) explains, layer by layer, what it means for Ledger Chat: your messages never relied on BN254; private payments on Aztec and the ZKPassport proofs behind verified accounts do. The [post-quantum plan](/docs/post-quantum) now marks those proofs as weakened, and the notice says where we stand with Oxide, the protection Aztec Labs open-sourced the same day." },
+      { kind: "improved", text: "Accounts opened with an Ethereum wallet can use the app without the ZKPassport seal until 31 December 2026. After that date their private wallet still opens, to move money out." },
+      { kind: "fixed", text: "A new account is created with a Fee Juice deposit that has already arrived, instead of asking for more when network fees rise." },
+    ],
+  },
+  {
+    id: "2026-12-06",
+    title: "5 and 6 December 2026",
+    date: "2026-12-06",
+    changes: [
+      { kind: "security", text: "The findings of an internal security review dated 6 December 2026 are fixed in the contract source, and the contracts were recompiled. It is not an external audit, and these contracts are not deployed on Aztec Alpha." },
+      { kind: "security", text: "With private fees on, a payment never falls back to a public fee payer without your confirmation." },
+      { kind: "new", text: "A live [status page](/status) with 90-day bars for Ledger Chat and the Aztec network it uses." },
+      { kind: "improved", text: "Settings are on one screen." },
+      { kind: "fixed", text: "Two people sharing one phone each sign in with their own passkey." },
+      { kind: "fixed", text: "A muted microphone or a camera turned off shows again on video calls." },
+      { kind: "fixed", text: "Identity cards whose chip holds no given name now verify with ZKPassport." },
     ],
   },
   {
@@ -310,7 +343,7 @@ export const changelog: DocPage = {
   label: "Changelog",
   summary: "What changed in Ledger Chat, newest first, written from the repository history.",
   keywords: ["changelog", "releases", "updates", "versions", "history", "what's new", "release notes"],
-  updated: "2026-11-25",
+  updated: "2026-12-21",
   blocks: [
     {
       t: "p",
