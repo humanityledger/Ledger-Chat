@@ -32,22 +32,35 @@ function intIn(raw, name, def, min, max) {
 
 /**
  * LEDGERCHAT_OWNER          the address whose Ledger Chat account receives the agent's messages (required for serve)
- * LEDGERCHAT_BACKEND_URL    Ledger Chat's XMTP backend origin (default https://xmtp.ledgerchat.org)
+ * LEDGERCHAT_NETWORK        "labs" (default: the XMTP Labs network Ledger Chat's chat uses today) or
+ *                           "self-hosted" (Ledger Chat's own backend, after the chat moves there)
+ * LEDGERCHAT_LABS_ENV       Labs network environment: production (default) or dev
+ * LEDGERCHAT_BACKEND_URL    Ledger Chat's XMTP backend origin, for self-hosted (default https://xmtp.ledgerchat.org)
  * LEDGERCHAT_APP_URL        Ledger Chat origin that issues backend credentials (default https://ledgerchat.org)
  * LEDGERCHAT_AGENT_KEY      the agent key shown once when you link the agent in Ledger Chat (required for serve)
  * LEDGERCHAT_AGENT_NAME     how the agent signs its messages (default "Claude Code")
  * LEDGERCHAT_HOME           where the agent keeps its XMTP key, database and open questions (default ~/.ledgerchat-agent)
  * LEDGERCHAT_MAX_PER_HOUR   messages the agent may send per hour (default 20, max 200)
  */
-export function loadConfig(env = process.env, { requireOwner = true } = {}) {
+export const NETWORKS = ['labs', 'self-hosted'];
+export const LABS_ENVS = ['production', 'dev'];
+
+export function loadConfig(env = process.env, { requireOwner = true, urls = true } = {}) {
   const home = resolve(env.LEDGERCHAT_HOME || join(homedir(), '.ledgerchat-agent'));
+  const network = String(env.LEDGERCHAT_NETWORK || 'labs').trim().toLowerCase();
+  if (!NETWORKS.includes(network)) throw new ConfigError(`LEDGERCHAT_NETWORK must be one of: ${NETWORKS.join(', ')}.`);
+  const labsEnv = String(env.LEDGERCHAT_LABS_ENV || 'production').trim().toLowerCase();
+  if (!LABS_ENVS.includes(labsEnv)) throw new ConfigError(`LEDGERCHAT_LABS_ENV must be one of: ${LABS_ENVS.join(', ')}.`);
+  const origin = (raw, def, name) => (urls ? parseOrigin(raw || def, name) : (raw || def));
   const cfg = {
     home,
     keyFile: join(home, 'agent.key'),
     stateFile: join(home, 'state.json'),
     dbDir: join(home, 'xmtp'),
-    backendUrl: parseOrigin(env.LEDGERCHAT_BACKEND_URL || 'https://xmtp.ledgerchat.org', 'LEDGERCHAT_BACKEND_URL'),
-    appUrl: parseOrigin(env.LEDGERCHAT_APP_URL || 'https://ledgerchat.org', 'LEDGERCHAT_APP_URL'),
+    network,
+    labsEnv,
+    backendUrl: origin(env.LEDGERCHAT_BACKEND_URL, 'https://xmtp.ledgerchat.org', 'LEDGERCHAT_BACKEND_URL'),
+    appUrl: origin(env.LEDGERCHAT_APP_URL, 'https://ledgerchat.org', 'LEDGERCHAT_APP_URL'),
     agentName: String(env.LEDGERCHAT_AGENT_NAME || 'Claude Code').replace(/[^\p{L}\p{N} ._-]/gu, '').slice(0, 40) || 'Agent',
     maxPerHour: intIn(env.LEDGERCHAT_MAX_PER_HOUR, 'LEDGERCHAT_MAX_PER_HOUR', 20, 1, 200),
     agentKey: env.LEDGERCHAT_AGENT_KEY || '',

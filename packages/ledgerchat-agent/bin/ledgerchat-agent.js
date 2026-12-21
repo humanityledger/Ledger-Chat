@@ -23,22 +23,23 @@ Environment (serve, send-test)
   LEDGERCHAT_OWNER        your Ledger Chat account address (0x...)
   LEDGERCHAT_AGENT_KEY    the key Ledger Chat shows once when you link this agent
   LEDGERCHAT_AGENT_NAME   name shown on its messages (default "Claude Code")
-  LEDGERCHAT_BACKEND_URL  XMTP backend (default https://xmtp.ledgerchat.org)
+  LEDGERCHAT_NETWORK      labs (default: the XMTP Labs network Ledger Chat uses today)
+                          or self-hosted (Ledger Chat's own backend, after the chat moves)
+  LEDGERCHAT_BACKEND_URL  self-hosted XMTP backend (default https://xmtp.ledgerchat.org)
   LEDGERCHAT_APP_URL      Ledger Chat origin (default https://ledgerchat.org)
   LEDGERCHAT_HOME         key, database and open questions (default ~/.ledgerchat-agent)
   LEDGERCHAT_MAX_PER_HOUR send budget (default 20)`;
 
+// The same address on both networks: plain secp256k1, no native library needed to print it.
 async function agentAddress(cfg) {
-  const { XmtpTransport } = await import('../src/xmtp-transport.js');
-  const t = new XmtpTransport({ cfg, keyBytes: loadKey(cfg.keyFile) });
-  const { identity } = await t.identity();
-  return String(identity.identifier).toLowerCase();
+  const { ethAddress } = await import('../src/labs-transport.js');
+  return ethAddress(loadKey(cfg.keyFile));
 }
 
 async function connect(cfg) {
-  const { XmtpTransport } = await import('../src/xmtp-transport.js');
   const credentials = new AgentCredentialSource({ appUrl: cfg.appUrl, agentKey: cfg.agentKey });
-  const transport = new XmtpTransport({ cfg, keyBytes: loadKey(cfg.keyFile), credentials, log: err });
+  const { makeTransport } = await import('../src/transports.js');
+  const transport = await makeTransport({ cfg, keyBytes: loadKey(cfg.keyFile), credentials, log: err });
   return new Bridge({ transport, agentName: cfg.agentName, maxPerHour: cfg.maxPerHour, store: new FileStateStore(cfg.stateFile, { log: err }), log: err });
 }
 
@@ -47,14 +48,14 @@ async function main(argv) {
   if (cmd === 'help' || cmd === '-h' || cmd === '--help') { console.log(HELP); return 0; }
   if (cmd === '-v' || cmd === '--version') { console.log(VERSION); return 0; }
   if (cmd === 'init') {
-    const cfg = loadConfig(process.env, { requireOwner: false });
+    const cfg = loadConfig(process.env, { requireOwner: false, urls: false });
     createKey(cfg.keyFile);
     const address = await agentAddress(cfg);
     console.log(`Agent key created at ${cfg.keyFile}\nAgent address: ${address}\n\nNext: in Ledger Chat, open Settings → AI agents → Link an agent, paste this address, and copy the agent key it shows once into LEDGERCHAT_AGENT_KEY. Then run "ledgerchat-agent doctor".`);
     return 0;
   }
   if (cmd === 'whoami') {
-    const cfg = loadConfig(process.env, { requireOwner: false });
+    const cfg = loadConfig(process.env, { requireOwner: false, urls: false });
     console.log(await agentAddress(cfg));
     return 0;
   }
@@ -76,7 +77,7 @@ async function main(argv) {
   }
   if (cmd === 'serve') {
     const cfg = loadConfig(process.env);
-    err(`ledgerchat-agent ${VERSION}: serving MCP on stdio for owner ${cfg.owner} via ${cfg.backendUrl}`);
+    err(`ledgerchat-agent ${VERSION}: serving MCP on stdio for owner ${cfg.owner} via ${cfg.network === 'labs' ? `the XMTP Labs ${cfg.labsEnv} network` : cfg.backendUrl}`);
     err(`config: ${JSON.stringify({ ...redacted(cfg), owner: cfg.owner })}`);
     const bridge = await connect(cfg);
     const { createServer } = await import('../src/server.js');
