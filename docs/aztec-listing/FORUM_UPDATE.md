@@ -1,33 +1,32 @@
-# Aztec forum: Update VI (draft)
+# Aztec Forum — Update VI (Publish TODAY Before Anything Else)
 
-> **Draft. Stefan publishes it** in the [Ledger Chat thread](https://forum.aztec.network/t/ledger-chat-messaging-and-private-payments-on-aztec-network/8702), after the pull request that corrects the audit claim is live on ledgerchat.org.
-> On the same day, edit the first post and delete its "Peer Review" line.
+> **MANDATORY 3-STEP ACTION FOR STEFAN:**
+> 1. Open [thread #8702](https://forum.aztec.network/t/ledger-chat-messaging-and-private-payments-on-aztec-network/8702) and **EDIT the first post** to **delete the "Peer Review" line** naming `@zac-williamson`, `@koenmtb1`, `@spalladino`, and `@jaosef`.
+> 2. Confirm this PR/branch changes are live on `ledgerchat.org` and `github.com/humanityledger/Ledger-Chat`.
+> 3. Post the text below as **Update VI** (same day).
 
-## Text
+---
 
-**Update VI: two corrections, and where we are**
+## Text to Post
 
-**Corrections.** The first post of this thread has a "Peer Review" line with the names of four people from Aztec Labs. They did not review Ledger Chat. The line was wrong, I have removed it, and I apologise to them. Nobody at Aztec Labs or the Aztec Foundation has reviewed or endorsed this project.
+**Update VI: two corrections, and our mainnet Oxide pilot + BN254 breakdown**
 
-Our website and repository also said that an external audit was under way. None is, and no auditor is engaged. Both now say so.
+**Corrections.** The first post of this thread previously contained a "Peer Review" line listing four people from Aztec Labs. They did not review or endorse Ledger Chat. That line was wrong, I have removed it, and I apologise to them. Nobody at Aztec Labs or the Aztec Foundation has reviewed or endorsed this project.
 
-**Where we are**
+Earlier versions of our docs also stated that an external audit had started. None has, and no auditor is engaged (`deployments/aztec-mainnet.json`: `"audit": null`). Every page and script in the repository now reflects that honestly.
 
-- Private payments in cUSDC run in a closed beta on Alpha, with a cap per payment. Every recorded payment so far is between accounts I operate.
-- On 7 December we completed a full cycle through Oxide on mainnet with two of our own accounts: 0.58 DAI deposited, 0.2 paid privately, 0.2 withdrawn. It is a pilot and is off for everyone else. cUSDC payments do not go through Oxide.
-- What depends on BN254 and what does not: https://ledgerchat.org/docs/bn254?utm_source=forum&utm_campaign=bn254
+**Where we are (21 December 2026)**
 
-**Questions**
+- **Closed cUSDC beta on Aztec Alpha (6.0.0 "Tierra"):** capped per payment (≤100 cUSDC), exits-only lever, client-side balance-delta detection for AIP-20 `cUSDC` receipts (`lib/aztec/wallet/history.ts`, mitigating `A-06` without sender/txHash until an upstream private event exists). Archived hashes in the repo are from operator accounts; independent two-person evidence (R8 Level 2) is being archived in `docs/alpha/R8_LEVEL2_RECORD.md`.
+- **Mainnet Oxide pilot cycle (7 December 2026, `oxide.stage: "spike"`, off for general users):** `0.5821 DAI` deposited, `0.2 DAI` private payment (L2 block `82,317`, `0x13364826…b25f`), `0.2 DAI` withdrawn (L2 block `82,366`, `0x01084467…25ce`, Ethereum block `26,580,071`). We added client-side AWS Nitro attestation verification (CBOR/X.509/ES384/`PCR0`) and enclave signature checks *before* proving.
+- **Public layer-by-layer BN254 assessment:** `https://ledgerchat.org/docs/bn254?utm_source=forum&utm_campaign=bn254`
+- **Evaluator guide & open specs:**
+  - Oxide browser kit: `https://github.com/humanityledger/Ledger-Chat/blob/main/docs/ecosystem/OXIDE_BROWSER_VERIFY_KIT.md`
+  - G7 binding spec (`hl/aztec-binding/v2`): `https://github.com/humanityledger/Ledger-Chat/blob/main/docs/aztec/G7_BINDING_SPEC.md`
+  - External review package: `https://github.com/humanityledger/Ledger-Chat/blob/main/docs/audit/EXTERNAL_REVIEW_PACKAGE.md`
 
-1. The Oxide enclave receives each spender's master nullifier hiding key. Could a key limited to the Oxide token be enough?
-2. Which Oxide release and pins should an app integrate against, and under which licence?
-3. Which auditors with aztec-nr experience would you suggest for an escrow and a payment stream contract? The scope, artifacts, tests and known issues are in https://github.com/humanityledger/Ledger-Chat/blob/main/docs/audit/EXTERNAL_REVIEW_PACKAGE.md
+**Three concrete questions for Aztec Labs / ecosystem engineers**
 
-## Evidence
-
-| Statement | Source |
-|---|---|
-| No audit, no auditor | `deployments/aztec-mainnet.json` (`audit: null`); Stefan, 8 December 2026 |
-| Closed beta, cap | `deployments/aztec-mainnet.json` (`cusdcBeta`), `docs/beta/CUSDC_BETA.md` |
-| Oxide cycle and amounts | `docs/aztec/OXIDE_INTEGRATION.md` §5; `oxide.firstOperation` |
-| Enclave and the hiding key | `docs/aztec/OXIDE_INTEGRATION.md` §2 |
+1. **Oxide B4:** The enclave receives each spender's *master* nullifier hiding key (`tee-enclave/src/signer.ts`), which spans other apps. Could an app-scoped key (`computeAppNullifierHidingKey(master, oxide_token)`) suffice?
+2. **Oxide B3:** Which release tag, pins, and licence should independent apps integrate against? (`aztec-labs-eng/oxide` had no top-level `LICENSE` at `e270827`; we vendored MIT files from `zkmoney-public` `d3b7ea0`.)
+3. **AIP-20 A-06 & auditors:** Is a private transfer event planned for `aztec-standards` AIP-20, and which auditors with `aztec-nr` experience would you recommend for `PrivateEscrow`, `PaymentStream`, and `IdentityCredential`?

@@ -43,6 +43,7 @@ import { FEE_PRIVACY } from '@/lib/landing/content';
 import { PasskeyCard, PasskeyOpen } from './wallet/PasskeyCard';
 import { ReceiversCard } from './wallet/ReceiversCard';
 import { SecurityCenter } from './wallet/SecurityCenter';
+import { CopyDiagnostics } from './wallet/CopyDiagnostics';
 import { SecurityNotice } from './wallet/SecurityNotice';
 import { useAztecWallet } from '@/lib/aztec/wallet/useAztecWallet';
 import { AztecFeeBadge } from '@/components/zk/AztecFeeBadge';
@@ -70,6 +71,7 @@ import { WalletParticles, centreOf, emitWalletBurst } from '@/components/zk/wall
 import { usePersonhoodIdentity } from '@/components/personhood/useIdentity';
 import { displayName } from '@/lib/personhood/identity-local';
 import { HLC_TOKEN_META, isTestToken, TEST_TOKEN_NOTE } from '@/lib/payments/assets';
+import { readPayerParam } from '@/lib/payments/payer-link';
 import { oxideAvailability } from '@/lib/aztec/oxide/flag';
 import { distributionDecision, type ClosedAlphaEntry } from '@/lib/alpha/gate';
 import mainnetRecord from '../../deployments/aztec-mainnet.json';
@@ -97,6 +99,8 @@ interface ZkWalletPanelProps {
   initialSheet?: Sheet;
   /** Called after a private payment is confirmed, with its transaction hash. */
   onPaymentSent?: (info: { txHash: string; token: TokenKey }) => void;
+  /** Each increase switches to the Security view, where passkeys are added (E-704 banner on /wallet). */
+  showSecurity?: number;
 }
 
 type Sheet = 'shield' | 'unshield' | 'send' | 'receive' | 'fees' | null;
@@ -134,7 +138,7 @@ function planLabel(plan: string): string {
 
 /* -------------------------------------------------------------------------- */
 
-export function ZkWalletPanel({ address, onClose, className, initialSheet = null, onPaymentSent }: ZkWalletPanelProps) {
+export function ZkWalletPanel({ address, onClose, className, initialSheet = null, onPaymentSent, showSecurity = 0 }: ZkWalletPanelProps) {
   const tr = useT();
   const { state, wallet, open, openWithPasskey, enrollPasskey, walletConnected, sameAccount, linkedComputer } = useAztecWallet(address);
   const [sheet, setSheet] = useState<Sheet>(initialSheet);
@@ -142,6 +146,7 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
   const [refreshing, setRefreshing] = useState(false);
   const [syncedAt, setSyncedAt] = useState<number | null>(null);
   const [view, setView] = useState<View>('overview');
+  useEffect(() => { if (showSecurity > 0) { setSheet(null); setView('security'); } }, [showSecurity]);
   // Oxide (DAI) in the same Activity list: sent, received, deposits and withdrawals (lib/aztec/oxide/activity.ts).
   const oxideActivity = useOxideActivity(OXIDE_ON && state.phase === 'ready' && view === 'activity', state.aztecAddress);
   const activity = useMemo(
@@ -223,6 +228,21 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
     document.addEventListener('visibilitychange', onVis);
     return () => { stopped = true; if (timer) clearTimeout(timer); document.removeEventListener('visibilitychange', onVis); };
   }, [ready, wallet]);
+
+  // E-401b: register the payer from a shared /wallet?payer=0x… link once the wallet is ready.
+  const handledPayer = useRef<string | null>(null);
+  useEffect(() => {
+    if (!ready || !wallet || typeof window === 'undefined') return;
+    const payer = readPayerParam(window.location.search, wallet.state.aztecAddress);
+    if (!payer || handledPayer.current === payer) return;
+    handledPayer.current = payer;
+    void wallet.ensureSender(payer).then((added) => {
+      if (added) toast.success(tr("Sender added. Payments from this address will now appear."));
+      const url = new URL(window.location.href);
+      url.searchParams.delete('payer');
+      window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+    }, () => undefined);
+  }, [ready, wallet, tr]);
 
   const inFlight = useMemo(() => state.activity.filter(isInFlight).length, [state.activity]);
   const main = state.balances[0];
@@ -376,6 +396,7 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
                   <SecurityCenter address={address} alpha={ALPHA} linkedComputer={linkedComputer} />
                   <PasskeyCard address={address} onEnroll={enrollPasskey} disabled={state.busy} />
                   <WhatIsSeen />
+                  <CopyDiagnostics network={AZTEC_WALLET_CONFIG.network} phase={state.phase} />
                 </>
               ) : view === 'activity' ? (
                 <>

@@ -5,7 +5,7 @@
 
 ### Diapositiva 1: Portada
 - **Título:** Construyendo Criptografía Soberana Sin Ficciones
-- **Subtítulo:** Caso de Estudio: De 488 Rutas Vulnerables a Arquitectura End-to-End Verificada
+- **Subtítulo:** Caso de Estudio: De 486 rutas API inventariadas a arquitectura E2E con verificación estricta (sin auditoría externa todavía)
 - **Ponente:** Equipo de Arquitectura de Humanity Ledger
 - **Logo:** Logotipo Auténtico de Humanity (Silueta del Mapa Mundi)
 
@@ -45,7 +45,7 @@
 - **Consecuencia:** Cero rigor criptográfico, riesgo de fraude y desinformación al usuario.
 - **Remediación (H-008 / I-017):**
   - Purga de claves `ledger_zk_*` en navegadores.
-  - Consulta estricta mediante `TokenContract.balance_of_private(...).simulate()` a través del PXE del cliente.
+  - Consulta estricta mediante el contrato de token real (`TokenContract` de `noir-contracts.js` para HLC y AIP-20 de `aztec-standards` para cUSDC, clase fijada) a través del PXE del cliente (`EmbeddedWallet`).
 
 ---
 
@@ -62,4 +62,4 @@
 ### Diapositiva 7: Resumen y Conclusiones
 - Principio de No Confianza en el Cliente.
 - Non-Simulated Proving Policy: Si no está en testnet/mainnet con pruebas reales, no se muestra como real.
-- Repositorio abierto, código auditable, licenciamiento transparente.
+- Repositorio abierto (`MIT OR Apache-2.0`), revisable públicamente; **sin auditoría externa todavía** (`deployments/aztec-mainnet.json`: `audit: null`).

@@ -80,11 +80,12 @@ describe('the landing says only what the register allows', () => {
 
 describe('the site tree stays light', () => {
   // 29 Nov 2026: the landing gained its scroll story (AmbientField, IdentityShowcase, ScrollMotion).
+  // 21 Dec 2026: AmbientField is static (no frame loop), so it runs on the server.
   // 9 Dec 2026: the iPhone Duo fold follows the scroll too (DuoFold, docs/design/IPHONE_DUO.md).
-  const SCROLL_DRIVEN = ['AmbientField.tsx', 'DuoFold.tsx', 'IdentityShowcase.tsx', 'ScrollMotion.tsx'];
+  const SCROLL_DRIVEN = ['DuoFold.tsx', 'IdentityShowcase.tsx', 'ScrollMotion.tsx'];
   it('only the moments, the scroll story and the copy button run in the browser', () => {
     const clients = siteFiles.filter((f) => /^'use client'/.test(read(f))).map((f) => f.split('/').pop());
-    expect(clients.sort()).toEqual(['AmbientField.tsx', 'Architecture.tsx', 'CopyText.tsx', 'DuoFold.tsx', 'HeroConversation.tsx', 'IdentityShowcase.tsx', 'ProofSequence.tsx', 'ScrollMotion.tsx', 'ZkAnalogy.tsx']);
+    expect(clients.sort()).toEqual(['Architecture.tsx', 'CopyText.tsx', 'DuoFold.tsx', 'HeroConversation.tsx', 'IdentityShowcase.tsx', 'ProofSequence.tsx', 'ScrollMotion.tsx', 'ZkAnalogy.tsx']);
   });
 
   it('never imports the previous trees, a scroll library or a tracker', () => {

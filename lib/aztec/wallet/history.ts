@@ -57,7 +57,7 @@ export const MAX_ACTIVITY = 2000;
 const MAX_ACCOUNTED = MAX_ACTIVITY;
 
 /** Wallet records kept on this device across sign-out: no keys, no secrets, only what the wallet did. */
-export const WALLET_RECORD_PREFIXES = ['hl_aztec_activity_v1_', 'hl_aztec_balance_baseline_v1_', 'hl.payments.paidrequests.', 'hl_aztec_firstseen_v1_'] as const;
+export const WALLET_RECORD_PREFIXES = ['hl_aztec_activity_v1_', 'hl_aztec_balance_baseline_v1_', 'hl.payments.paidrequests.', 'hl_aztec_firstseen_v1_', 'hl.payments.noticeoutbox.'] as const;
 
 export function isWalletRecordKey(key: string): boolean {
   const k = String(key || '').toLowerCase();
@@ -355,6 +355,20 @@ export function pendingOutcome(
     return { status: 'failed', error: 'The network dropped this transaction. Check your balance; if it did not change, you can send it again.' };
   }
   return null;
+}
+
+/** An entry left "proving" without a transaction hash for this long, with nothing in flight, never reached the network. */
+export const STALE_PROVING_MS = 15 * 60_000;
+export const STALE_PROVING_ERROR = 'Not sent: the proof did not finish. Nothing left this device.';
+
+/**
+ * E-304: what a "proving" entry becomes when the wallet loads its activity, or null to leave it. A tab suspended
+ * mid-proof (screen locked, app switched) leaves such an entry; with no live operation in this tab and no hash it is
+ * a terminal "not sent". An entry with a hash is decided by the node's receipt (pendingOutcome), not here.
+ */
+export function staleProvingOutcome(a: Pick<Activity, 'status' | 'txHash' | 'createdAt'>, now: number, inflight: number): Partial<Activity> | null {
+  if (inflight !== 0 || a.status !== 'proving' || a.txHash) return null;
+  return now - (a.createdAt ?? 0) > STALE_PROVING_MS ? { status: 'failed', error: STALE_PROVING_ERROR } : null;
 }
 
 /** The label the activity list shows for an entry made by detectNoteReceipts. */

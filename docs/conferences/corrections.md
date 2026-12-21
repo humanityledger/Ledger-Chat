@@ -1,14 +1,14 @@
 # Correcciones Técnicas para Diapositivas y Conferencias
 
 > **Documento de Auditoría y Alineación Técnica**
-> **Fecha:** Octubre 2026 | **Versión:** 2.0 (Post-Auditoría C1-C6, H1-H8, N01-N08)
+> **Fecha:** Actualizado 21 diciembre 2026 (alineado con aviso EF BN254 del 6-dic-2026) | **Versión:** 2.1
 
 ---
 
 ## 1. UltraHonk (Aztec) vs Afirmaciones Antiguas
 - **Afirmación anterior incorrecta:** "UltraHonk es un sistema de pruebas postcuántico que garantiza anonimato eterno contra computadoras cuánticas."
-- **Realidad técnica comprobada:** UltraHonk (implementado en Barretenberg / Aztec) utiliza compromisos de polinomios KZG o IPA sobre la curva BN254. Su seguridad computacional depende de la dificultad del logaritmo discreto y emparejamientos bilineales en curvas elípticas clásicas. **No es postcuántico**.
-- **Corrección en transparencias:** Explicar que UltraHonk proporciona pruebas de conocimiento cero altamente eficientes en cliente (WebAssembly / Web Workers), con verificación constante en Ethereum L1, pero su dureza criptográfica es clásica de 128 bits de seguridad.
+- **Realidad técnica comprobada (actualizada tras el 6-dic-2026):** UltraHonk (implementado en Barretenberg / Aztec) utiliza compromisos de polinomios sobre la curva **BN254**. **No es postcuántico.** Además, el **6 de diciembre de 2026**, Justin Drake y Antonio Sanso (Ethereum Foundation) recomendaron tratar BN254 como **insegura incluso frente a atacantes clásicos** (`https://blog.ethereum.org/2026/12/06/bn254-security-warning`), sin nombrar ataque ni nivel de bits concreto.
+- **Corrección en transparencias:** Explicar que UltraHonk ejecuta pruebas client-side en WebAssembly y que BN254 debe presentarse como **dependencia clásica debilitada**, no como "128 bits seguros". Detalle capa por capa: `/docs/bn254` (`lib/security/bn254.ts`). En Aztec, Oxide (open-source desde el 6-dic-2026) añade una segunda comprobación mediante enclave AWS Nitro para fondos puenteados por Oxide (en Ledger Chat: piloto `spike` desactivado para el público general).
 
 ---
 
@@ -24,7 +24,5 @@
 
 ## 3. Escala y Métricas de Rendimiento
 - **Afirmación anterior incorrecta:** "Soporta 8.000 millones de humanos simultáneos en una arquitectura sin servidores."
-- **Realidad técnica comprobada:** El límite real del cliente XMTP MLS actual es de ~400 miembros por grupo sin degradación. La infraestructura de Railway + PostgreSQL + Redis soporta hasta 50.000 conexiones concurrentes por réplica con PgBouncer y optimización SSE.
-- **Corrección en transparencias:** Emplear la métrica real auditada:
-  - Pruebas de estrés k6: p95 < 300ms a 50.000 clientes concurrentes.
-  - Grupos privados: máximo 400 miembros por canal MLS.
+- **Realidad técnica comprobada:** No hay informe de ejecución real de 50.000 clientes concurrentes archivado en el repositorio (el escenario k6 `B5` sigue especificado para staging, **no verificado** en producción). El límite de miembros en grupos MLS y la capacidad por réplica deben citarse solo con medición real enlazada.
+- **Corrección en transparencias:** No citar `p95 < 300ms a 50.000 clientes` ni `400 miembros MLS` como resultados medidos hasta archivar la evidencia real de staging (`docs/architecture/SIMULTANEITY_CLOSURE_PLAN.md`, `B5`). Etiquetarlos siempre como **objetivo de ingeniería / no verificado**.

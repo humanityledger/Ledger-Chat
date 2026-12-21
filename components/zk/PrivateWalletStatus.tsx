@@ -88,7 +88,7 @@ export function PrivateWalletStatus({ address }: { address: string }) {
           <div className="w-9 h-9 rounded-xl bg-black/5 flex items-center justify-center text-[#15171c]"><Lock size={18} /></div>
           <div>
             <p className="font-semibold text-[16px] text-[#15171c]">{t("Private wallet")}</p>
-            <p className="text-[12px] text-[#727a88]">
+            <p className="text-[12px] text-[#5d6574]">
               {t(networkLabel())}{alpha ? t(", real funds, not audited") : t(", test tokens only")}
             </p>
           </div>
@@ -109,15 +109,15 @@ export function PrivateWalletStatus({ address }: { address: string }) {
         )}
       </div>
 
-      {state.step && !ready && <p className="text-[12.5px] text-[#727a88]">{state.step}</p>}
+      {state.step && !ready && <p className="text-[12.5px] text-[#5d6574]">{state.step}</p>}
 
       {ready && (
         <div className="grid grid-cols-3 gap-2.5 pt-3 border-t border-black/[0.04]">
           {state.balances.map((b) => (
             <div key={b.key} className="p-3 rounded-xl bg-[#f2f4f7] min-w-0">
-              <p className="text-[12px] font-semibold text-[#727a88]">{b.symbol}</p>
+              <p className="text-[12px] font-semibold text-[#5d6574]">{b.symbol}</p>
               <p className="text-[15px] font-semibold tabular-nums text-[#15171c] mt-0.5 truncate">{formatUnits(b.privateUnits, b.decimals)}</p>
-              {b.publicUnits > 0n && <p className="text-[11px] text-[#727a88] truncate">{t("{formatUnits} public", { formatUnits: formatUnits(b.publicUnits, b.decimals) })}</p>}
+              {b.publicUnits > 0n && <p className="text-[11px] text-[#5d6574] truncate">{t("{formatUnits} public", { formatUnits: formatUnits(b.publicUnits, b.decimals) })}</p>}
             </div>
           ))}
         </div>
@@ -134,7 +134,7 @@ export function PrivateWalletStatus({ address }: { address: string }) {
             <p className="font-semibold text-[#15171c]">{t("Fee Juice: {value}{value2}", { value: state.feeJuice ? formatUnits(state.feeJuice.balance, 18, 4) : '…', value2: state.feeJuice && state.feeJuice.claims.length > 0 && t(" · {length} deposit(s) pending", { length: state.feeJuice.claims.length }) })}
             </p>
             {state.feeJuice && <p>{t(PLAN_TEXT[state.feeJuice.plan]) ?? ''}</p>}
-            <p className="text-[12px] text-[#727a88]">{t("Fees on Alpha are paid publicly from your account; amounts and recipients stay private.")}</p>
+            <p className="text-[12px] text-[#5d6574]">{t("Fees on Alpha are paid publicly from your account; amounts and recipients stay private.")}</p>
           </div>
         </div>
       )}

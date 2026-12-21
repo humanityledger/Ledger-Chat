@@ -43,7 +43,7 @@ function MetricRow({ m }: { m: Metric }) {
           <StatusTag status={m.status} />
         </div>
         <p className="mt-1 text-[13px] leading-relaxed text-[#475467] max-w-prose break-words">{m.detail}</p>
-        <p className="mt-1 text-[12px] text-[#727A88] break-words">{t("Source: {source}", { source: m.source })}</p>
+        <p className="mt-1 text-[12px] text-[#5d6574] break-words">{t("Source: {source}", { source: m.source })}</p>
       </div>
       <div className="sm:text-right sm:pt-0.5">
         <span className="text-[20px] font-semibold text-[#15171C] tabular-nums tracking-tight">{m.value ?? '—'}</span>
@@ -113,7 +113,7 @@ export function ProtocolDashboard() {
             <p className="mt-2 text-[14px] leading-relaxed text-[#475467]">
               {t("Aggregate figures for Ledger Chat on Aztec Alpha, the Aztec network that settles on Ethereum mainnet. Each figure is read from its source when this page loads, or marked as not read, not deployed, or not measurable because the data is private by design. Nothing is estimated.")}
             </p>
-            <p className="mt-3 text-[12px] text-[#727A88] tabular-nums">
+            <p className="mt-3 text-[12px] text-[#5d6574] tabular-nums">
               {report
                 ? t("{name} · L1 chain {l1ChainId} · {value} · {formatTime}", { name: report.network.name, l1ChainId: report.network.l1ChainId, value: 
                     report.anchorBlock !== null ? `L2 block ${report.anchorBlock.toLocaleString('en-US')}` : 'node not read', formatTime: formatTime(report.generatedAt) })
@@ -162,7 +162,7 @@ export function ProtocolDashboard() {
                 <section key={g.id} className="bg-white rounded-2xl border border-[#E4E7EC]">
                   <header className="px-5 py-4 border-b border-[#E4E7EC]">
                     <h2 className="text-[14px] font-semibold">{t(g.title)}</h2>
-                    <p className="text-[13px] text-[#727A88] mt-0.5">{t(g.note)}</p>
+                    <p className="text-[13px] text-[#5d6574] mt-0.5">{t(g.note)}</p>
                   </header>
                   <ul className="divide-y divide-[#E4E7EC]">
                     {items.map((m) => (
@@ -178,7 +178,7 @@ export function ProtocolDashboard() {
               <p className="mt-1 text-[13px] leading-relaxed text-[#475467] max-w-prose">
                 {t("Private transfers on Aztec hide amounts and recipients from everyone, including Humanity Ledger; on Alpha the account paying the network fee is public. A total of private volume can only exist if it is published as an aggregate; the protocol publishes none today, so this page shows none.")}
               </p>
-              <p className="mt-3 text-[12px] text-[#727A88] break-all">{t("Report digest (SHA-256): {0}", { 0: <span className="font-mono">{state.report.digest}</span> })}
+              <p className="mt-3 text-[12px] text-[#5d6574] break-all">{t("Report digest (SHA-256): {0}", { 0: <span className="font-mono">{state.report.digest}</span> })}
               </p>
             </section>
           </>

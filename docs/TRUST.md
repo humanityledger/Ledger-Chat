@@ -1,6 +1,6 @@
 # Trust and limits, on one page
 
-State on 26 November 2026. Each line points to the file that makes it true. If this page and the code disagree, the code is right and this page is a bug: please open an issue.
+State on 21 December 2026. Each line points to the file that makes it true. If this page and the code disagree, the code is right and this page is a bug: please open an issue.
 
 ## Where the project stands
 
@@ -39,8 +39,11 @@ Ledger Chat holds no user funds, issues no token with value and sponsors no netw
 
 ## Known limits, stated plainly
 
-* Every payment recorded on Alpha went between accounts run by the operator. A payment between two different people has not been recorded yet.
-* A cUSDC payment you receive shows in your balance, but not yet as an activity entry, because the token emits no private event ([`AZTEC_ALIGNMENT_AUDIT.md`](AZTEC_ALIGNMENT_AUDIT.md), A-06).
+* Every payment with an archived hash in this repository went between accounts run by the operator. Independent two-person evidence (R8 Level 2) is tracked in [`alpha/R8_LEVEL2_RECORD.md`](alpha/R8_LEVEL2_RECORD.md).
+* Incoming cUSDC payments are detected client-side from private balance deltas (`lib/aztec/wallet/history.ts`, mitigating A-06 without sender or txHash), because the AIP-20 token emits no private transfer event yet ([`AZTEC_ALIGNMENT_AUDIT.md`](AZTEC_ALIGNMENT_AUDIT.md), A-06).
+* On 6 December 2026 the Ethereum Foundation advised treating BN254 as insecure (even classically). Messages do not use BN254; Aztec proofs and ZKPassport proofs do. Oxide (2-of-2 proof + AWS Nitro enclave) runs only as a two-account operator pilot (`oxide.stage: "spike"`, off for everyone else). Full layer-by-layer status: `/docs/bn254` (`lib/security/bn254.ts`).
+* Temporary unverified Ethereum-wallet chat access ends `2026-12-31T23:59:59Z`; after that, `/wallet` remains open in exits-only mode so users can always withdraw (R6 Option B, `lib/access/ethereum-wallet.ts`).
+* XMTP Labs announced its hosted network closes in early 2027. Our self-hosted backend migration is in progress (`xmtp/SELF_HOSTED_MIGRATION.md`, staging `8.0.0-rc5`, SDK 8 loader off by default).
 * Escrow and payment streams exist only on testnet. They are refused on Alpha until an audit exists.
 * The Ethereum portal is written and tested in CI and deployed nowhere.
 * Communities created before 24 Nov 2026 keep their posts readable by our server; newer ones are MLS groups.
@@ -57,4 +60,4 @@ Transactions on Alpha can be read on Aztecscan from the hashes in [`EVALUATION_D
 
 ## Report a problem
 
-Security issues: a private advisory on GitHub or `humanityledger@icloud.com` ([`../SECURITY.md`](../SECURITY.md)). Everything else: [issues](https://github.com/humanityledger/humanity-ledger/issues).
+Security issues: a private advisory on GitHub or `humanityledger@icloud.com` ([`../SECURITY.md`](../SECURITY.md)). Everything else: [issues](https://github.com/humanityledger/Ledger-Chat/issues).

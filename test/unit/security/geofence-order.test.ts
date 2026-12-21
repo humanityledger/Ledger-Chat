@@ -17,7 +17,12 @@ describe('SEG-H1: the geofence covers sign-in, the chat and every account API (2
   it('the country comes from the edge header, upper case', () => {
     const h = (o: Record<string, string>) => ({ get: (k: string) => o[k] ?? null });
     expect(edgeCountry(h({ 'cf-ipcountry': 'us' }))).toBe('US');
-    expect(edgeCountry(h({ 'x-vercel-ip-country': 'ES', 'cf-ipcountry': 'US' }))).toBe('ES');
+    // ID-02 (21 Dec 2026): off Vercel (production is Railway, railway.toml) x-vercel-ip-country is whatever the
+    // client sends, so it never overrides the CDN's header and is never read on its own.
+    expect(edgeCountry(h({ 'x-vercel-ip-country': 'ES', 'cf-ipcountry': 'US' }), false)).toBe('US');
+    expect(edgeCountry(h({ 'x-vercel-ip-country': 'ES' }), false)).toBe('');
+    // On Vercel its own header is the edge's and comes first.
+    expect(edgeCountry(h({ 'x-vercel-ip-country': 'ES', 'cf-ipcountry': 'US' }), true)).toBe('ES');
     expect(edgeCountry(h({}))).toBe('');
     expect(parseRestrictedCountries('off')).toEqual([]);
   });

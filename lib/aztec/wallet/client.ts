@@ -30,7 +30,7 @@ import { deriveAccountKeys, deriveFeeJuiceClaimSecrets, deriveOxideDepositSalts,
 import { isValidAztecAddress } from '../grumpkin';
 import { parseAmountText, parseUnits } from './amounts';
 import { issueCap, recordedAdmin } from '../token-issuer';
-import { loadBalanceBaseline, loadLocalActivity, mergeActivity, pendingOutcome, saveBalanceBaseline, stampFirstSeen, trackNoteReceipts, upsertActivity, type Activity, type ActivityKind } from './history';
+import { loadBalanceBaseline, loadLocalActivity, mergeActivity, pendingOutcome, saveBalanceBaseline, staleProvingOutcome, stampFirstSeen, trackNoteReceipts, upsertActivity, type Activity, type ActivityKind } from './history';
 import { paymentReason, reportPayment } from './payment-report';
 import { assertFeeChoice, identifyNode } from '../fees';
 import { walletNodeRoute } from './node-choice';
@@ -67,6 +67,8 @@ import { DEPOSIT_SALTS } from '../oxide/deposit';
 import { askOxidePilot } from '../oxide/pilot';
 import type { OxideHost } from '../oxide/wallet';
 import { BINDING_SCHEME_V2, bindingStatement, networkTagOf, sdkBindingCrypto, valueBindingContext, verifyAddressProof, type AddressProof, type BindingNetworkContext } from '../peer-binding';
+import { withProvingWakeLock } from '../prover/wake-lock';
+import { classifyError, recordErrorId } from '../../errors/catalog';
 import {
   assertNodeFeeJuiceMatchesPins,
   assertNodeForValue,
@@ -637,7 +639,12 @@ class PrivateWallet {
    * ready Fee Juice deposit in the same transaction; without one the wallet
    * waits in 'needs-fee-juice' and returns false.
    */
-  private async deployAccount(): Promise<boolean> {
+  /** E-304: account creation proves for a minute or more; hold the screen awake for the whole of it. */
+  private deployAccount(): Promise<boolean> {
+    return withProvingWakeLock(() => this.deployAccountUnlocked());
+  }
+
+  private async deployAccountUnlocked(): Promise<boolean> {
     const sdk = this.sdk!;
     let fee = this.sponsoredFee;
     let consumed: FeeJuiceClaim | undefined;
@@ -1345,7 +1352,8 @@ class PrivateWallet {
     if (this.tokenTxInFlight) throw new Error('Another private transaction is still being proven on this device. Wait for it to finish.');
     this.tokenTxInFlight = true;
     try {
-      return await this.runPortalLocked(l2Address, build, record);
+      // E-304: hold the proving wake lock across the portal proof/send.
+      return await withProvingWakeLock(() => this.runPortalLocked(l2Address, build, record));
     } finally {
       this.tokenTxInFlight = false;
     }
@@ -1693,10 +1701,10 @@ class PrivateWallet {
     // An entry left "proving" with no transaction hash while nothing is in flight never reached the
     // network (the tab closed, or an earlier build did not record a fee failure): say so once.
     if (this.inflight === 0) {
+      const now = Date.now();
       for (const a of loadLocalActivity(me)) {
-        if (a.status === 'proving' && !a.txHash && Date.now() - (a.createdAt ?? 0) > 15 * 60_000) {
-          upsertActivity(me, { ...a, status: 'failed', error: 'Not sent: the proof did not finish. Nothing left this device.' });
-        }
+        const next = staleProvingOutcome(a, now, this.inflight);
+        if (next) upsertActivity(me, { ...a, ...next });
       }
     }
     const local = loadLocalActivity(me);
@@ -1921,7 +1929,23 @@ class PrivateWallet {
     await this.refresh();
   }
 
-  private async run(
+  /**
+   * E-304: every token transaction (send, shield, unshield, issue) holds the shared screen wake lock from
+   * simulation to the end of the wait, not only during the Chonk proof.
+   */
+  private run(
+    kind: ActivityKind,
+    key: TokenKey,
+    units: bigint,
+    counterparty: string | undefined,
+    build: (contract: any) => any,
+    from?: any,
+    publicFeePayerConfirmed = false,
+  ) {
+    return withProvingWakeLock(() => this.runUnlocked(kind, key, units, counterparty, build, from, publicFeePayerConfirmed));
+  }
+
+  private async runUnlocked(
     kind: ActivityKind,
     key: TokenKey,
     units: bigint,
@@ -2221,7 +2245,8 @@ class PrivateWallet {
         this.inflight++;
         this.set({});
         try {
-          return await fn();
+          // E-304: an Oxide payment proves and waits like any other; keep the screen awake for all of it.
+          return await withProvingWakeLock(fn);
         } finally {
           this.tokenTxInFlight = false;
           this.inflight--;
@@ -2375,6 +2400,12 @@ export function humanError(err: any): string {
     return `Could not reach ${host ?? networkLabel()}. Check your connection, and that no extension or firewall blocks it, then try again. (${msg.slice(0, 120)})`;
   }
   if (/internal error/i.test(msg)) return 'Your wallet reported an internal signing error. Try switching networks or restarting your wallet.';
+  // E-1005: last resort, only where the raw text would otherwise be shown. Never overrides a branch above.
+  const known = classifyError(err);
+  if (known) {
+    recordErrorId(known.id);
+    return known.message;
+  }
   return msg.length > 220 ? msg.slice(0, 220) + '…' : msg;
 }
 

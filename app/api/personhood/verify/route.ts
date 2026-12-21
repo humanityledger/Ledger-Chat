@@ -25,7 +25,7 @@ import { checkPersonhoodProof } from '@/lib/personhood/verify';
 import { docKey, normalizeBirthdate, normalizeNameTokens, personhoodSecret, personKey, verifiedDisplayName } from '@/lib/personhood/keys';
 import { applyPersonhoodPass } from '@/lib/personhood/pass';
 import { bindingFor, bindingForWallet, bindPerson, consumeChallenge, markVerified } from '@/lib/personhood/store';
-import { countNewVerification, dailyNewMax, newVerificationAllowed, newVerificationCounts } from '@/lib/personhood/new-count';
+import { countNewVerification, dailyNewMax, newVerificationGate } from '@/lib/personhood/new-count';
 import { signInLimited } from '@/lib/security/signInLimit';
 import { acquireVerifySlot } from '@/lib/personhood/verifyQueue';
 
@@ -87,8 +87,8 @@ export async function POST(req: NextRequest) {
   const existing = await bindingFor(dKey, pKey);
   const isNew = !existing && !(wallet && (await bindingForWallet(wallet)));
   if (isNew) {
-    const max = dailyNewMax();
-    if (max !== null && !newVerificationAllowed((await newVerificationCounts(1))[0], max)) return fail(429, 'NEW_PAUSED');
+    // ID-04: with the brake set, an unreadable count refuses (lib/personhood/new-count.ts newVerificationGate).
+    if (!(await newVerificationGate(dailyNewMax()))) return fail(429, 'NEW_PAUSED');
   }
 
   if (!wallet) {

@@ -29,7 +29,7 @@ import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 
 const INK = '#15171C';
 const INK_2 = '#5B606B';
-const INK_3 = '#727A88';
+const INK_3 = '#5d6574';
 const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2754D6]';
 
 async function copy(text: string, what: string) {

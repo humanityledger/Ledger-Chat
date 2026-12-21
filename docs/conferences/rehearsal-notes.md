@@ -9,7 +9,7 @@
 
 ### 1. Terminología Precisa
 - **Feedback:** "Eviten usar la palabra 'cuántico' o 'postcuántico' para referirse a Aztec o a curvas elípticas estándar BN254."
-- **Acción aplicada:** Se eliminó cualquier referencia engañosa en toda la documentación técnica. Se especifica con claridad que Aztec usa UltraHonk con dureza clásica y que el único componente postcuántico es el protocolo de bienvenida de XMTP MLS con ML-KEM-768.
+- **Acción aplicada:** Se eliminó cualquier referencia engañosa en toda la documentación técnica. Se especifica con claridad que Aztec usa UltraHonk sobre BN254 (declarada insegura incluso frente a atacantes clásicos por la EF el 6-dic-2026; detalle en `/docs/bn254`) y que el intercambio híbrido postcuántico activo hoy se limita a la conexión TLS (`X25519MLKEM768`) y a los mensajes Welcome de XMTP MLS (`X-Wing` / ML-KEM-768 + X25519).
 
 ### 2. Énfasis en el Modelo de Amenazas (STRIDE)
 - **Feedback:** "La presentación de 1 hora debe iniciar mostrando el vector de ataque más común en Web3: la confianza indebida en el cliente."

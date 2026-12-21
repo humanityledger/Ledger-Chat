@@ -49,7 +49,7 @@ export const about: DocPage = {
         { term: "We publish our findings", text: "Security problems we find are listed on the [audits page](/docs/audits), including the ones that are still open." },
         { term: "You hold the keys", text: "We never take custody of funds or of keys that can move them." },
         { term: "No advertising", text: "We do not sell data and we do not show ads." },
-        { term: "Open source", text: "The code is published on [GitHub](https://github.com/humanityledger/Humanity-Ledger) under MIT OR Apache-2.0, at your option, so anyone can check what it does, reuse it and build on it. The names Humanity Ledger and Ledger Chat and their logos are not part of that licence. See [Content and copyright](/docs/content-policy)." },
+        { term: "Open source", text: "The code is published on [GitHub](https://github.com/humanityledger/Ledger-Chat) under MIT OR Apache-2.0, at your option, so anyone can check what it does, reuse it and build on it. The names Humanity Ledger and Ledger Chat and their logos are not part of that licence. See [Content and copyright](/docs/content-policy)." },
       ],
     },
     { t: "h2", text: "Leadership" },
@@ -64,7 +64,7 @@ export const about: DocPage = {
       t: "cards",
       items: [
         { title: "LinkedIn", text: "Company news and hiring.", href: "https://es.linkedin.com/company/humanity-ledger", icon: "linkedin", external: true },
-        { title: "GitHub", text: "Source code, issues and releases.", href: "https://github.com/humanityledger/Humanity-Ledger", icon: "github", external: true },
+        { title: "GitHub", text: "Source code, issues and releases.", href: "https://github.com/humanityledger/Ledger-Chat", icon: "github", external: true },
         { title: "Contact", text: "Questions, press and partnerships.", href: "/docs/contact", icon: "mail" },
         { title: "Blog", text: "How the product works and why.", href: "/docs/blog", icon: "book" },
       ],
@@ -86,7 +86,7 @@ export const contact: DocPage = {
       items: [
         { title: "Help with Ledger Chat", text: "Using the app, your account or a device. help@ledgerchat.org", href: "mailto:help@ledgerchat.org", icon: "mail", external: true },
         { title: "General questions", text: "Account help, partnerships and press. humanityledger@icloud.com", href: "mailto:humanityledger@icloud.com", icon: "mail", external: true },
-        { title: "Report a bug", text: "Something is not working as it should. Open an issue on GitHub.", href: "https://github.com/humanityledger/Humanity-Ledger/issues", icon: "bug", external: true },
+        { title: "Report a bug", text: "Something is not working as it should. Open an issue on GitHub.", href: "https://github.com/humanityledger/Ledger-Chat/issues", icon: "bug", external: true },
         { title: "Report a vulnerability", text: "A security problem. Please report it privately.", href: "/docs/bug-bounty", icon: "shield" },
         { title: "Privacy requests", text: "Access, correction or deletion of your data.", href: "/docs/privacy", icon: "file" },
       ],
@@ -123,7 +123,7 @@ export const status: DocPage = {
     },
     {
       t: "p",
-      text: "If something is broken and it is not shown here, please [open an issue](https://github.com/humanityledger/Humanity-Ledger/issues).",
+      text: "If something is broken and it is not shown here, please [open an issue](https://github.com/humanityledger/Ledger-Chat/issues).",
     },
   ],
 };

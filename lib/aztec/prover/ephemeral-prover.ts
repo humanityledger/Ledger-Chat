@@ -24,17 +24,13 @@ import { gunzip } from '@/lib/aztec/prover/gunzip';
 import { streamChonk, type ChonkApi, type StreamStep } from '@/lib/aztec/prover/ephemeral-prover-core';
 import { proverProfile, readProverCaps, SRS_FULL } from '@/lib/aztec/prover/threads';
 import { recordProverRun } from '@/lib/perf/memory-observatory';
+import { withProvingWakeLock } from '@/lib/aztec/prover/wake-lock';
 
 type Steps = Parameters<BBLazyPrivateKernelProver['createChonkProof']>[0];
 
-async function withWakeLock<T>(run: () => Promise<T>): Promise<T> {
-  let lock: { release(): Promise<void> } | undefined;
-  try {
-    const wl = (navigator as Navigator & { wakeLock?: { request(t: 'screen'): Promise<{ release(): Promise<void> }> } }).wakeLock;
-    if (wl && document.visibilityState === 'visible') lock = await wl.request('screen');
-  } catch { /* not supported or denied: prove anyway */ }
-  try { return await run(); } finally { try { await lock?.release(); } catch {} }
-}
+// E-304: the shared, ref-counted lock (lib/aztec/prover/wake-lock.ts). Nested inside a wallet operation that already
+// holds it, this makes no second request.
+const withWakeLock = withProvingWakeLock;
 
 type Kind = Steps[number]['kind'];
 

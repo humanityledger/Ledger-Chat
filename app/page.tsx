@@ -14,8 +14,10 @@ import { SiteLanding } from '@/components/landing/site/SiteLanding';
  */
 export const dynamic = 'force-dynamic';
 
+// Status from docs/audit/START_HERE.md (21 Dec 2026): cUSDC payments run on Aztec Alpha in a closed beta with a cap
+// per payment, and no external audit exists. The chat itself is open to everyone, so "closed alpha" alone misstated it.
 const DESCRIPTION =
-  'Talk, call and pay in one conversation. Messages are end-to-end encrypted with MLS through XMTP; private payments are proved on your device with Aztec Network. Closed alpha.';
+  'Talk, call and pay in one conversation. Messages are end-to-end encrypted with MLS through XMTP. Private cUSDC payments are proved on your device with Aztec Network, in a closed beta on Aztec Alpha with a cap per payment and no external audit yet.';
 
 export const metadata: Metadata = {
   title: 'Ledger Chat: talk, call and pay in one private conversation',
@@ -30,7 +32,8 @@ const JSON_LD = {
   '@type': 'SoftwareApplication',
   name: 'Ledger Chat',
   applicationCategory: 'CommunicationApplication',
-  operatingSystem: 'Web, iOS, Android, macOS, Windows, Linux',
+  // A web app: no store app is published (APP_STORES is null).
+  operatingSystem: 'Web',
   description: DESCRIPTION,
   url: 'https://ledgerchat.org',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },

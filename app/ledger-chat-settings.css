@@ -79,7 +79,7 @@
 /* Fixed greys inside a received bubble follow the theme, so a dark theme
    never puts dark text on a dark bubble. */
 [data-chat-theme]:not([data-chat-theme="default"]) .msg-bubble-recv:not(.msg-bubble-fixed) .text-\[\#15171c\] { color: var(--lc-text-primary) !important; }
-[data-chat-theme]:not([data-chat-theme="default"]) .msg-bubble-recv:not(.msg-bubble-fixed) .text-\[\#727a88\],
+[data-chat-theme]:not([data-chat-theme="default"]) .msg-bubble-recv:not(.msg-bubble-fixed) .text-\[\#5d6574\],
 [data-chat-theme]:not([data-chat-theme="default"]) .msg-bubble-recv:not(.msg-bubble-fixed) .text-\[\#a3a9b4\] { color: var(--lc-text-muted) !important; }
 [data-chat-theme]:not([data-chat-theme="default"]) .msg-bubble-recv:not(.msg-bubble-fixed) .bg-\[\#f2f4f7\] { background: color-mix(in srgb, var(--lc-text-primary) 8%, transparent) !important; }
 [data-chat-theme]:not([data-chat-theme="default"]) .msg-bubble-recv:not(.msg-bubble-fixed) .bg-\[\#15171c\] { background: var(--lc-text-primary) !important; }

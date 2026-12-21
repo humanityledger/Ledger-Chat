@@ -56,7 +56,7 @@ function ZkCommunityTreasuryInner({ communityId, communityName, isAdmin }: ZkCom
         <Landmark size={18} strokeWidth={1.5} className="text-[#15171C] shrink-0" />
         <div className="min-w-0">
           <h2 className="text-[14px] font-semibold text-[#15171C]">{t("Treasury")}</h2>
-          <p className="text-[13px] text-[#727A88] truncate">{communityName} · {isZkMainnet ? t('Aztec Alpha') : t('Aztec test network')}</p>
+          <p className="text-[13px] text-[#5d6574] truncate">{communityName} · {isZkMainnet ? t('Aztec Alpha') : t('Aztec test network')}</p>
         </div>
         <span className="ml-auto inline-flex items-center gap-1.5 text-[12px] font-medium text-[#475061]">
           {t("{0}Not deployed", { 0: <span className="w-1.5 h-1.5 rounded-full bg-[#A3A9B4]" aria-hidden /> })}</span>
@@ -93,10 +93,10 @@ function ZkCommunityTreasuryInner({ communityId, communityName, isAdmin }: ZkCom
           )}
         </div>
 
-        <p className="text-[12px] text-[#727a88]">{t('Private swaps (Nemi) are in your wallet: open the private wallet from your profile.')}</p>
+        <p className="text-[12px] text-[#5d6574]">{t('Private swaps (Nemi) are in your wallet: open the private wallet from your profile.')}</p>
 
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]">
-          <dt className="text-[#727A88]">{t("Community ID")}</dt>
+          <dt className="text-[#5d6574]">{t("Community ID")}</dt>
           <dd className="font-mono text-[12px] text-[#15171C] break-all">{communityId}</dd>
         </dl>
       </div>

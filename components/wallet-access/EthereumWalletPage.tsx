@@ -17,8 +17,12 @@ import { Notice, PrimaryButton, TextButton, shortHex } from '@/components/zk/wal
 import { useSystemSignOut } from '@/hooks/useSystemSignOut';
 import { invalidateCusdcBeta } from '@/lib/beta/cusdc-beta-client';
 import { personhoodVerifyUrl } from '@/lib/personhood/config';
-import { ethereumAccessOpen } from '@/lib/access/ethereum-wallet';
+import { ethereumAccessDaysLeft, ethereumAccessOpen } from '@/lib/access/ethereum-wallet';
+import { r6WalletWarning } from '@/lib/access/r6-wallet-warning';
 import { isPasskeySession } from '@/lib/g8/passkeySession';
+import { allRecords } from '@/lib/aztec/wallet/passkey-store';
+import { AZTEC_WALLET_CONFIG } from '@/lib/aztec/wallet/config';
+import type { TokenBalance } from '@/lib/aztec/wallet/client';
 import { useT } from '@/lib/i18n/client';
 import { betaStep, type BetaStatus } from './betaStep';
 
@@ -45,6 +49,23 @@ export default function EthereumWalletPage() {
   const [busy, setBusy] = useState(false);
   const [noticeError, setNoticeError] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  // E-704: balances come from the wallet state already loaded (never fetched for this); passkeys: undefined while
+  // unread, null when unknown (shown as none).
+  const [balances, setBalances] = useState<TokenBalance[]>([]);
+  const [passkeys, setPasskeys] = useState<number | null | undefined>(undefined);
+  const [showSecurity, setShowSecurity] = useState(0);
+
+  useEffect(() => getPrivateWallet().subscribe((s) => setBalances(s.balances)), []);
+
+  useEffect(() => {
+    if (!account || account.verified || !ethereumAccessOpen()) return;
+    if (isPasskeySession(account.address)) { setPasskeys(1); return; }
+    let off = false;
+    allRecords(account.address.toLowerCase(), AZTEC_WALLET_CONFIG.network)
+      .then((r) => { if (!off) setPasskeys(r.length); })
+      .catch(() => { if (!off) setPasskeys(null); });
+    return () => { off = true; };
+  }, [account]);
 
   const load = useCallback(async () => {
     setFailed(false);
@@ -97,6 +118,8 @@ export default function EthereumWalletPage() {
   // A passkey account signs with its passkey: it needs no Ethereum wallet here.
   const needsWallet = !isPasskeySession(account.address) && !isConnected && status === 'disconnected';
   const otherWallet = isConnected && !!connected && connected.toLowerCase() !== account.address.toLowerCase() && !isPasskeySession(account.address);
+  const r6Warn = passkeys !== undefined && r6WalletWarning({ verified: account.verified, passkeys, balances });
+  const daysLeft = ethereumAccessDaysLeft();
 
   return (
     <main className="h-[100dvh] bg-[#f7f8fa] text-[#15171c] flex justify-center" data-testid="ethereum-wallet-page">
@@ -117,6 +140,22 @@ export default function EthereumWalletPage() {
                 : <>{t('You entered with an Ethereum wallet, without verifying. Only your private wallet opens here.')}{' '}
                     <a href={personhoodVerifyUrl('')} className="underline">{t('Verify with ZKPassport to use the chat')}</a></>}
             </p>
+          )}
+          {r6Warn && (
+            <section role="status" aria-label={t('Before 31 December')} data-testid="r6-wallet-warning"
+              className="rounded-[12px] border border-[#e4e7ec] bg-[#f7f8fa] px-4 py-3 space-y-2">
+              <p className="text-[14px] font-medium">
+                {t('Before 31 December')}{' · '}
+                <span className="tabular-nums">{daysLeft === 1 ? t('1 day left') : t('{days} days left', { days: daysLeft })}</span>
+              </p>
+              <p className="text-[14px] leading-snug text-[#3d424b]">
+                {t('This wallet holds money and only your Ethereum wallet opens it. After 31 December it still opens to move money out; the chat does not, until you verify.')}
+              </p>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-[14px]">
+                <button type="button" className="underline" onClick={() => setShowSecurity((n) => n + 1)}>{t('Add a passkey')}</button>
+                <a href={personhoodVerifyUrl('')} className="underline">{t('Verify with ZKPassport')}</a>
+              </div>
+            </section>
           )}
           {needsWallet && (
             <Notice>
@@ -155,7 +194,7 @@ export default function EthereumWalletPage() {
           </p>
         </header>
         <div className="flex-1 min-h-0">
-          <ZkWalletPanel address={account.address} onClose={() => { window.location.assign('/'); }} />
+          <ZkWalletPanel address={account.address} showSecurity={showSecurity} onClose={() => { window.location.assign('/'); }} />
         </div>
       </div>
     </main>

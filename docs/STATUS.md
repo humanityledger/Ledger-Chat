@@ -1,6 +1,13 @@
 # Humanity Ledger — Protocol Status
 **Current status: live on Aztec Alpha (mainnet) with a cap per payment; no external audit.** The first private payment from Ledger Chat on Aztec Alpha, 14 November 2026: transfer `0x1eb2bb76…40a5` in L2 block 29012 (HLC `0x1f49571a…24e5` deployed in block 28992), confirmed by the mainnet preflight run 43583640304. Network fees: each account pays its own (Fee Juice it bridges, or a contact pays through a fee link); Ledger Chat sponsors no fee, by product decision of 15 November 2026. The code is open source, MIT OR Apache-2.0.
-**Last updated: 4 December 2026.** The engineering plan and the component-by-component state table live in [`docs/zk/MASTER_PROMPT.md`](zk/MASTER_PROMPT.md); this file summarises them and must not claim more.
+**Last updated: 21 December 2026.** The engineering plan and the component-by-component state table live in [`docs/zk/MASTER_PROMPT.md`](zk/MASTER_PROMPT.md); this file summarises them and must not claim more.
+
+**Delta 21 December 2026 (coherence pass & Aztec Apps pack).**
+- Canonical GitHub slug unified to `humanityledger/Ledger-Chat`; `docs/CLAUDE_OPUS_MASTER_PROMPT.md` marked obsolete in `docs/audit/START_HERE.md` §7; conference docs (`demo-script.md`, `corrections.md`, `talk-1h-deck.md`, `rehearsal-notes.md`) updated to remove false audit-readiness phrasing, align BN254 with the 6 Dec 2026 Ethereum Foundation warning, and mark k6 50k as unverified target.
+- `scripts/check-forbidden-copy.mjs` strengthened against false Spanish/English audit-readiness phrases.
+- Oxide pilot (`oxide.stage: "spike"`, 7 Dec 2026 full mainnet cycle in L2 blocks `82317`/`82366`), R6 Option B (`ethereumExitsOnly` after `2026-12-31T23:59:59Z`), Activity persistence (`MAX_ACTIVITY = 2000`) + A-06 balance-delta detection, and XMTP staging `8.0.0-rc5` reflected across `README.md`, `TRUST.md`, `START_HERE.md`, and `EVALUATION_DOSSIER.md`.
+- R8 Level 2 template prepared at [`docs/alpha/R8_LEVEL2_RECORD.md`](alpha/R8_LEVEL2_RECORD.md) (no hash fabricated; awaits Stefan's archived hashes & consent).
+- Complete Aztec Apps / Forum / Grant / Signal / X pack prepared under [`docs/aztec-listing/`](aztec-listing/).
 
 **Delta 4 December 2026 (integrity pass).** Supply chain:
 - every GitHub Action is pinned by commit SHA (the SLSA generator keeps its tag, as it requires);

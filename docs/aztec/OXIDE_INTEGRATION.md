@@ -65,8 +65,7 @@ and `vendor/oxide/yarn-project/oxide-lib-tee/src/types.ts`; Oxide `docs/sdk/inde
   secret key, salt and signing key, which our wallet derives on the device.
 - Fees: `submit` pays from the sender's own Fee Juice unless a payment method is given, which matches
   our rule (fees in Fee Juice, no sponsored payer on Alpha).
-- Verdict: **compatible**, shown by the live check (§5) with a Schnorr account of the same kind, not
-  deployed and without funds. A payment that spends notes has not been tried.
+- Verdict: **compatible**, shown by the live check (§5) and confirmed with real funds in the 7 December 2026 pilot cycle (§5: 0.5821 DAI deposited, 0.2 DAI private payment in block 82,317, 0.2 DAI withdrawn to Ethereum).
 
 ## 4. How it would come into our code
 
@@ -109,10 +108,10 @@ checks every signature, and that Aztec already knows the enclave's registration,
 
 ### What is missing
 
-1. The exact enclave and release that signed the first payments were not written down; the wallet checked them at the time (§4).
-2. Answers B3 and B4 from Aztec Labs, and a review by someone outside (B8).
-3. A native speaker's review of the translations.
-4. An outside review before the limit of 5 DAI or the pilot's list changes.
+1. The exact enclave and release that signed the first pilot payments were not written down; the wallet checked them against `TeeRegistry` and our pinned `PCR0` at the time (§4).
+2. Answers B3 (official licence/release) and B4 (`master nullifier hiding key` scope) from Aztec Labs, and an external review before expanding beyond the two-account pilot (B8).
+3. A native speaker's review of the translations (`es`, `ru`, `de`, `zh`).
+4. An outside review before the 5 DAI deposit cap or the pilot's allow-list changes.
 
 ## 5. Evidence
 

@@ -37,9 +37,9 @@ export function ExternalAztecWallets() {
       </div>
       {state === 'done' && (found.length ? (
         <ul className="flex flex-col gap-1" role="status">
-          {found.map((w) => <li key={w.id} className="text-[13px] text-[#15171c]">{w.name} <span className="text-[#727a88]">· {t(w.type === 'extension' ? 'browser extension' : 'web wallet')}</span></li>)}
+          {found.map((w) => <li key={w.id} className="text-[13px] text-[#15171c]">{w.name} <span className="text-[#5d6574]">· {t(w.type === 'extension' ? 'browser extension' : 'web wallet')}</span></li>)}
         </ul>
-      ) : <p className="text-[12.5px] text-[#727a88]" role="status">{t('No Aztec wallet extension answered. Ledger Chat’s built-in wallet works without one.')}</p>)}
+      ) : <p className="text-[12.5px] text-[#5d6574]" role="status">{t('No Aztec wallet extension answered. Ledger Chat’s built-in wallet works without one.')}</p>)}
     </div>
   );
 }

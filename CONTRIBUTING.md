@@ -134,8 +134,8 @@ Mainnet production deployment is gated by formal governance criteria. The protoc
 
 ```bash
 # 1. Clone repository and install dependencies
-git clone https://github.com/humanityledger/Humanity-Ledger.git
-cd Humanity-Ledger
+git clone https://github.com/humanityledger/Ledger-Chat.git
+cd Ledger-Chat
 npm install
 
 # 2. Execute critical invariant verification
@@ -182,4 +182,4 @@ Commits must follow structured prefixes indicating the modified package domain:
 
 * **Protocol Communications and Security Inquiries:** `humanityledger@icloud.com` (see [`SECURITY.md`](SECURITY.md))
 * **Licensing and Legal:** `humanityledger@icloud.com` (see [`LICENSE`](LICENSE))
-* **Repository:** [https://github.com/humanityledger/Humanity-Ledger](https://github.com/humanityledger/Humanity-Ledger)
+* **Repository:** [https://github.com/humanityledger/Ledger-Chat](https://github.com/humanityledger/Ledger-Chat)

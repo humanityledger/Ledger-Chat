@@ -31,7 +31,7 @@ export const FIRST_PAYMENT = {
   tokenBlock: 28992,
   tokenDecimals: 6,
   preflightRun: '43583640304',
-  preflightUrl: 'https://github.com/humanityledger/Humanity-Ledger/actions/runs/43583640304',
+  preflightUrl: 'https://github.com/humanityledger/Ledger-Chat/actions/runs/43583640304',
 } as const;
 
 /** A point on the record line. Only entries with a real hash are added. */

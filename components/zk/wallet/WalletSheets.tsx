@@ -41,6 +41,7 @@ import {
   AddressAvatar, AddressBox, AmountInput, BAD, Card, FOCUS, INK, INK_2, INK_3, KV, Notice, OK, PrimaryButton, SecondaryButton, StepDots, TextButton, TokenChips, TokenMark, groupHex, shortHex,
 } from './WalletUI';
 import { isTestToken, TEST_TOKEN_NOTE } from '@/lib/payments/assets';
+import { buildPayerShareLink } from '@/lib/payments/payer-link';
 import { DisclosurePanel } from '@/components/privacy/DisclosurePanel';
 import { disclosureFor, feeModeFor } from '@/lib/privacy/disclosure';
 
@@ -215,30 +216,45 @@ export function SendFlow({
   }
 
   if (run) {
+    const payerLink = stage === 'settled' && state.aztecAddress ? buildPayerShareLink(state.aztecAddress) : null;
     return (
-      <PaymentProgress
-        stage={stage}
-        amount={run.amount}
-        symbol={run.symbol}
-        recipient={run.to}
-        network={networkLabel()}
-        startedAt={run.startedAt}
-        txHash={txHash}
-        blockNumber={entry?.blockNumber}
-        error={run.error ?? entry?.error}
-        explorerUrl={txHash ? explorerTxUrl(txHash) : undefined}
-        onDone={() => {
-          setRun(null);
-          // A payment still waiting for the network closes the sheet: going back to the review would
-          // put a second payment one tap away (W29).
-          if (stage === 'settled' || run?.unconfirmed) onDone();
-          else setStep('review');
-        }}
-        onRetry={() => {
-          setRun(null);
-          setStep('review');
-        }}
-      />
+      <div className="space-y-3">
+        <PaymentProgress
+          stage={stage}
+          amount={run.amount}
+          symbol={run.symbol}
+          recipient={run.to}
+          network={networkLabel()}
+          startedAt={run.startedAt}
+          txHash={txHash}
+          blockNumber={entry?.blockNumber}
+          error={run.error ?? entry?.error}
+          explorerUrl={txHash ? explorerTxUrl(txHash) : undefined}
+          onDone={() => {
+            setRun(null);
+            // A payment still waiting for the network closes the sheet: going back to the review would
+            // put a second payment one tap away (W29).
+            if (stage === 'settled' || run?.unconfirmed) onDone();
+            else setStep('review');
+          }}
+          onRetry={() => {
+            setRun(null);
+            setStep('review');
+          }}
+        />
+        {payerLink && (
+          <SecondaryButton
+            onClick={() => {
+              void navigator.clipboard?.writeText(payerLink).then(
+                () => toast.success(tr("Payer link copied")),
+                () => toast.error(tr("Could not copy")),
+              );
+            }}
+          >
+            {tr("Share link so recipient sees this payment")}
+          </SecondaryButton>
+        )}
+      </div>
     );
   }
 
@@ -373,6 +389,9 @@ export function SendFlow({
         </div>
       )}
 
+      {ALPHA && token === 'CUSDC' && (
+        <Notice tone="warn">{tr("Only closed-beta members can see cUSDC yet. Confirm this person is in the beta before sending.")}</Notice>
+      )}
       {max === 0n && (
         <Notice tone="info">{tr("Your private balance is empty. {value}", { value: ALPHA ? tr("Shield tokens first, or ask someone to pay you.") : tr("Get test tokens and shield them first.") })}
         </Notice>
@@ -486,7 +505,7 @@ export function ReceiveView({ aztecAddress, owner }: { aztecAddress: string; own
           <UserPlus size={17} strokeWidth={1.9} aria-hidden="true" />{" "}{tr("Not seeing a payment?")}
         </div>
         <p className="mt-1.5 text-[14px] leading-relaxed" style={{ color: INK_2 }}>
-          {tr("Aztec wallets find incoming payments through tags shared with the sender. If a payment from someone new does not appear after a sync, add their Aztec address here.")}
+          {tr("Aztec wallets find incoming payments through tags shared with the sender. If a payment from someone new does not appear after a sync, add their Aztec address here or ask them for their payer link.")}
         </p>
         <div className="mt-3 flex flex-col sm:flex-row gap-2">
           <input
@@ -619,6 +638,9 @@ export function ShieldFlow({ mode, onDone }: { mode: 'shield' | 'unshield'; onDo
       <PrimaryButton type="submit" busy={busy} disabled={!amount || !!amountErr || max === 0n}>
         {mode === 'shield' ? tr("Shield") : tr("Unshield")}
       </PrimaryButton>
+      {ALPHA && token === 'CUSDC' && (
+        <Notice tone="warn">{tr("Only closed-beta members can see cUSDC yet. Confirm this person is in the beta before sending.")}</Notice>
+      )}
       {max === 0n && (
         <p className="text-[13px] text-center" style={{ color: INK_3 }}>
           {mode === 'shield' ? tr("There is nothing in your public balance to shield.") : tr("There is nothing in your private balance to unshield.")}

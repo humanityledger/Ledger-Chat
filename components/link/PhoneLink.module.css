@@ -62,7 +62,7 @@
 .btn:hover { background: #22262f; }
 .btn:disabled { opacity: 0.55; cursor: default; }
 .ghostBtn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #e4e7ec; background: #fff; font-size: 13px; font-weight: 600; color: #0b0d12; cursor: pointer; }
-.note { display: flex; gap: 8px; align-items: flex-start; margin-top: 20px; font-size: 12.5px; line-height: 1.5; color: #727a88; }
+.note { display: flex; gap: 8px; align-items: flex-start; margin-top: 20px; font-size: 12.5px; line-height: 1.5; color: #5d6574; }
 
 /* ── Phone: the scanner ── */
 .scan { position: fixed; inset: 0; z-index: 3000; background: #05060a; color: #fff; overflow: hidden; touch-action: none; }

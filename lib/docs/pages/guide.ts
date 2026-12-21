@@ -179,7 +179,7 @@ export const guide: DocPage = {
     {
       t: "hint",
       tone: "warning",
-      text: "Private payments run on Aztec Alpha, and our payment contracts have no external audit yet. Only use amounts you are comfortable losing. See [Private payments](/docs/payments).",
+      text: "Private payments run in a closed beta on Aztec Alpha, in cUSDC, a token we did not write. None of our own contracts is deployed there, and nothing here has an external audit yet. Only use amounts you are comfortable losing. See [Private payments](/docs/payments).",
     },
 
     { t: "h2", text: "Communities and updates", id: "communities" },
