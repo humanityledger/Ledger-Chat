@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// ledgerchat-agent: init | whoami | serve | send-test
+// ledgerchat-agent: init | whoami | doctor | serve | send-test
 import { loadConfig, ConfigError, redacted } from '../src/config.js';
 import { createKey, loadKey, KeystoreError } from '../src/keystore.js';
 import { AgentCredentialSource } from '../src/credentials.js';
 import { Bridge } from '../src/bridge.js';
-import { VERSION } from '../src/server.js';
+import { FileStateStore } from '../src/state.js';
+import { VERSION } from '../src/version.js';
 
 const err = (...a) => process.stderr.write(`${a.join(' ')}\n`);
 
@@ -13,6 +14,8 @@ const HELP = `ledgerchat-agent ${VERSION}: your AI agent messages you in Ledger 
 Commands
   init        create the agent's own XMTP key (once) and print its address
   whoami      print the agent's address
+  doctor      check the setup step by step and say how to fix what is wrong
+              (sends nothing; --offline skips the XMTP backend)
   serve       run the MCP server on stdio (what Claude Code / Claude Desktop start)
   send-test   send one test message to the owner and exit
 
@@ -22,7 +25,7 @@ Environment (serve, send-test)
   LEDGERCHAT_AGENT_NAME   name shown on its messages (default "Claude Code")
   LEDGERCHAT_BACKEND_URL  XMTP backend (default https://xmtp.ledgerchat.org)
   LEDGERCHAT_APP_URL      Ledger Chat origin (default https://ledgerchat.org)
-  LEDGERCHAT_HOME         key and database folder (default ~/.ledgerchat-agent)
+  LEDGERCHAT_HOME         key, database and open questions (default ~/.ledgerchat-agent)
   LEDGERCHAT_MAX_PER_HOUR send budget (default 20)`;
 
 async function agentAddress(cfg) {
@@ -36,7 +39,7 @@ async function connect(cfg) {
   const { XmtpTransport } = await import('../src/xmtp-transport.js');
   const credentials = new AgentCredentialSource({ appUrl: cfg.appUrl, agentKey: cfg.agentKey });
   const transport = new XmtpTransport({ cfg, keyBytes: loadKey(cfg.keyFile), credentials, log: err });
-  return new Bridge({ transport, agentName: cfg.agentName, maxPerHour: cfg.maxPerHour });
+  return new Bridge({ transport, agentName: cfg.agentName, maxPerHour: cfg.maxPerHour, store: new FileStateStore(cfg.stateFile, { log: err }), log: err });
 }
 
 async function main(argv) {
@@ -47,13 +50,20 @@ async function main(argv) {
     const cfg = loadConfig(process.env, { requireOwner: false });
     createKey(cfg.keyFile);
     const address = await agentAddress(cfg);
-    console.log(`Agent key created at ${cfg.keyFile}\nAgent address: ${address}\n\nNext: in Ledger Chat, open Settings → Agents → Link an agent, paste this address, and copy the agent key it shows once into LEDGERCHAT_AGENT_KEY.`);
+    console.log(`Agent key created at ${cfg.keyFile}\nAgent address: ${address}\n\nNext: in Ledger Chat, open Settings → AI agents → Link an agent, paste this address, and copy the agent key it shows once into LEDGERCHAT_AGENT_KEY. Then run "ledgerchat-agent doctor".`);
     return 0;
   }
   if (cmd === 'whoami') {
     const cfg = loadConfig(process.env, { requireOwner: false });
     console.log(await agentAddress(cfg));
     return 0;
+  }
+  if (cmd === 'doctor') {
+    const { runDoctor, formatDoctor } = await import('../src/doctor.js');
+    const r = await runDoctor({ env: process.env, offline: argv.includes('--offline') });
+    console.log(formatDoctor(r));
+    console.log(r.ok ? '\nAll good. Run "ledgerchat-agent send-test" to see a message arrive.' : '\nFix the first ✘ above, then run doctor again.');
+    return r.ok ? 0 : 1;
   }
   if (cmd === 'send-test') {
     const cfg = loadConfig(process.env);

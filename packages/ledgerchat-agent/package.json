@@ -1,13 +1,13 @@
 {
   "name": "ledgerchat-agent",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Let your AI agent (Claude Code, Claude Desktop, any MCP client) message you in Ledger Chat over end-to-end encrypted XMTP, and wait for your answer.",
   "type": "module",
   "bin": {
     "ledgerchat-agent": "bin/ledgerchat-agent.js"
   },
   "main": "src/index.js",
-  "files": ["bin", "src", "docs", "examples", "README.md", "LICENSE-MIT", "LICENSE-APACHE"],
+  "files": ["bin", "src", "docs", "examples", "README.md", "CHANGELOG.md", "LICENSE-MIT", "LICENSE-APACHE"],
   "scripts": {
     "test": "node --test \"test/**/*.test.js\""
   },

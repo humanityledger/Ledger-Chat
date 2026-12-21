@@ -5,9 +5,16 @@
 // a stream of that DM only, reopened with backoff when it closes or fails. A message counts as the owner's only
 // when its sender inbox is the inbox the backend names for the owner's address. Everything else is reported as
 // not-from-owner and dropped by the bridge.
+//
+// Nothing is lost while the agent is off or the stream is down: every time the stream (re)opens, the DM is
+// synced and the messages sent since the bridge's catch-up point are delivered first. The bridge handles
+// each message id once, so the overlap between the fetched page and the live stream is harmless.
 import { mkdirSync } from 'node:fs';
+import { VERSION } from './version.js';
 
 const BACKOFF_MS = [1_000, 2_000, 5_000, 10_000, 30_000];
+/** Missed messages fetched per (re)connect. More than this while offline: the oldest are skipped, and logged. */
+export const CATCH_UP_LIMIT = 200;
 
 export function sentAtMs(m) {
   try {
@@ -19,6 +26,14 @@ export function sentAtMs(m) {
   } catch { return undefined; }
 }
 
+/**
+ * The SDK makes the label a folder name, so it must be one path segment ("storage label must name one
+ * directory"). 0.2.0 used "ledgerchat-agent:<address>", which the SDK refuses: no client could start.
+ */
+export function storageLabel(address) {
+  return `ledgerchat-agent-${String(address).toLowerCase().replace(/[^0-9a-z]/g, '')}`;
+}
+
 export class XmtpTransport {
   #client = null;
   #dm = null;
@@ -27,8 +42,9 @@ export class XmtpTransport {
   #address = null;
   #stream = null;
   #loop = null;
+  #health = { state: 'stopped', since: null, lastError: null, reconnects: 0, caughtUp: 0 };
 
-  constructor({ cfg, keyBytes, credentials, appVersion = 'ledgerchat-agent/0.2.0', sdk = null, log = () => {}, backoff = BACKOFF_MS, sleep = (ms, signal) => new Promise((r) => { const t = setTimeout(r, ms); t.unref?.(); signal?.addEventListener('abort', () => { clearTimeout(t); r(); }, { once: true }); }) }) {
+  constructor({ cfg, keyBytes, credentials, appVersion = `ledgerchat-agent/${VERSION}`, sdk = null, log = () => {}, backoff = BACKOFF_MS, sleep = (ms, signal) => new Promise((r) => { const t = setTimeout(r, ms); t.unref?.(); signal?.addEventListener('abort', () => { clearTimeout(t); r(); }, { once: true }); }) }) {
     this.cfg = cfg;
     this.keyBytes = keyBytes;
     this.credentials = credentials;
@@ -41,6 +57,46 @@ export class XmtpTransport {
 
   address() { return this.#address; }
 
+  /** For status: is the stream live, since when, and the last thing that went wrong. */
+  health() { return { ...this.#health }; }
+
+  #setHealth(patch) { this.#health = { ...this.#health, ...patch }; }
+
+  /** A failure inside the XMTP library can hide why Ledger Chat refused the credential; say why. */
+  #explain(e) {
+    const c = this.credentials?.lastError;
+    return c ? c : e;
+  }
+
+  async #connect(sdk) {
+    const { signer, identity } = await this.identity();
+    this.#address = String(identity.identifier).toLowerCase();
+    mkdirSync(this.cfg.dbDir, { recursive: true, mode: 0o700 });
+    try {
+      return await sdk.Client.create(signer, {
+        backend: { url: this.cfg.backendUrl, appVersion: this.appVersion, credentials: this.credentials },
+        storage: { location: { directory: this.cfg.dbDir }, label: storageLabel(this.#address) },
+        deviceSync: false,
+      });
+    } catch (e) {
+      throw this.#explain(e);
+    }
+  }
+
+  /** For doctor: connect, look the owner up, disconnect. Opens no conversation and sends nothing. */
+  async probe() {
+    const sdk = await this.#sdk();
+    const client = await this.#connect(sdk);
+    try {
+      const ownerInbox = await client.inboxIdFor({ identifier: this.cfg.owner, kind: 'ethereum' });
+      return { address: this.#address, ownerHasInbox: Boolean(ownerInbox) };
+    } catch (e) {
+      throw this.#explain(e);
+    } finally {
+      await client.end?.().catch?.(() => {});
+    }
+  }
+
   async #sdk() { return this.sdkOverride ?? import('@xmtp/node-sdk'); }
 
   async identity() {
@@ -50,16 +106,16 @@ export class XmtpTransport {
     return { signer, identity: id };
   }
 
-  async start(onMessage) {
+  async start(onMessage, { since = null } = {}) {
     const sdk = await this.#sdk();
-    const { signer, identity } = await this.identity();
-    this.#address = String(identity.identifier).toLowerCase();
-    mkdirSync(this.cfg.dbDir, { recursive: true, mode: 0o700 });
-    const client = await sdk.Client.create(signer, {
-      backend: { url: this.cfg.backendUrl, appVersion: this.appVersion, credentials: this.credentials },
-      storage: { location: { directory: this.cfg.dbDir }, label: `ledgerchat-agent:${this.#address}` },
-      deviceSync: false,
-    });
+    this.#setHealth({ state: 'connecting', lastError: null });
+    let client;
+    try {
+      client = await this.#connect(sdk);
+    } catch (e) {
+      this.#setHealth({ state: 'stopped', lastError: e?.message ?? String(e) });
+      throw e;
+    }
     try {
       const owner = { identifier: this.cfg.owner, kind: 'ethereum' };
       const ownerInbox = await client.inboxIdFor(owner);
@@ -70,33 +126,71 @@ export class XmtpTransport {
       this.#dm = dm;
     } catch (e) {
       await client.end?.().catch(() => {});
-      throw e;
+      const err = this.#explain(e);
+      this.#setHealth({ state: 'stopped', lastError: err?.message ?? String(err) });
+      throw err;
     }
+    this.#sdkRef = sdk;
+    this.#since = typeof since === 'function' ? since : () => (Number.isFinite(since) ? since : Date.now());
     this.#abort = new AbortController();
     this.#loop = this.#run(onMessage, this.#abort.signal);
   }
 
+  #sdkRef = null;
+  #since = () => Date.now();
+
+  #deliver(m, onMessage) {
+    if (m.senderInboxId === this.#client?.inboxId) return false;
+    const kind = m.content?.kind;
+    if (kind !== 'text' && kind !== 'markdown') return false;
+    onMessage({ id: m.id, fromOwner: m.senderInboxId === this.#ownerInbox, text: m.content.value, sentAt: sentAtMs(m) });
+    return true;
+  }
+
+  /** Messages sent while the agent was off or the stream was down, oldest first. */
+  async #catchUp(onMessage) {
+    const fromMs = Math.max(0, Math.floor(this.#since()));
+    await this.#dm.sync?.();
+    if (typeof this.#dm.messages !== 'function') return 0;
+    const Ts = this.#sdkRef?.Timestamp;
+    const ns = BigInt(fromMs) * 1_000_000n;
+    const list = await this.#dm.messages({ sentAfter: Ts ? new Ts(ns) : { ns }, direction: 'ascending', limit: CATCH_UP_LIMIT });
+    if (list.length >= CATCH_UP_LIMIT) this.log(`xmtp catch-up: ${CATCH_UP_LIMIT}+ messages since ${new Date(fromMs).toISOString()}; only the first ${CATCH_UP_LIMIT} were read`);
+    let n = 0;
+    for (const m of list) if (this.#deliver(m, onMessage)) n++;
+    return n;
+  }
+
   async #run(onMessage, signal) {
-    const self = this.#client.inboxId;
     let failures = 0;
+    let first = true;
     while (!signal.aborted) {
       let delivered = false;
       try {
+        // Open the stream before fetching, so nothing sent in between falls into a gap.
         this.#stream = this.#dm.streamMessages({
           signal,
           onConnectionStateChange: (_prev, cur) => this.log(`xmtp stream: ${JSON.stringify(cur)}`),
         });
+        try {
+          const n = await this.#catchUp(onMessage);
+          if (n) this.log(`xmtp catch-up: ${n} message(s) delivered`);
+          this.#setHealth({ caughtUp: this.#health.caughtUp + n });
+        } catch (e) {
+          if (signal.aborted) break;
+          this.log(`xmtp catch-up failed: ${e?.message ?? e}; live messages still arrive`);
+        }
+        this.#setHealth({ state: 'live', since: new Date().toISOString(), ...(first ? {} : { reconnects: this.#health.reconnects + 1 }) });
+        first = false;
         for await (const m of this.#stream) {
           delivered = true;
           failures = 0;
-          if (m.senderInboxId === self) continue;
-          const kind = m.content?.kind;
-          if (kind !== 'text' && kind !== 'markdown') continue;
-          onMessage({ id: m.id, fromOwner: m.senderInboxId === this.#ownerInbox, text: m.content.value, sentAt: sentAtMs(m) });
+          this.#deliver(m, onMessage);
         }
         if (!signal.aborted) this.log('xmtp stream ended; reopening');
       } catch (e) {
         if (signal.aborted) break;
+        this.#setHealth({ lastError: e?.message ?? String(e) });
         this.log(`xmtp stream error: ${e?.message ?? e}; reopening`);
       } finally {
         await this.#stream?.end?.().catch?.(() => {});
@@ -104,6 +198,7 @@ export class XmtpTransport {
       }
       if (signal.aborted) break;
       if (!delivered) failures++;
+      this.#setHealth({ state: 'reconnecting' });
       await this.sleep(this.backoff[Math.min(failures, this.backoff.length - 1)], signal);
     }
   }
@@ -122,5 +217,6 @@ export class XmtpTransport {
     this.#client = null;
     this.#dm = null;
     this.#loop = null;
+    this.#setHealth({ state: 'stopped' });
   }
 }
