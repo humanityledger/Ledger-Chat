@@ -410,9 +410,8 @@ export const whitepaper: DocPage = {
     { t: "h2", text: "8. Ledger Studio", id: "studio" },
     {
       t: "p",
-      text: "Ledger Studio, the AI workspace, runs on open weight models (GPT-OSS 120B and 20B, Qwen) served by Groq at no cost to users. Conversations are stored on the user's device and sent with each turn; the server keeps none of them. It checks the session, the plan and an allowance counted in tokens, then fits each call to the provider's limit of 8,000 tokens per minute by leaving out the oldest messages first and telling the user. A model that is busy falls back to another. Studio is not end to end encrypted: what is sent to it is processed by the provider.",
+      text: "Ledger Studio, the AI workspace, was closed on 20 November 2026. Its page and its server routes answer that it is closed and start no session, prompt or model call; it is outside the scope of Ledger Chat.",
     },
-    { t: "figure", kind: "studio-path", caption: "Figure 4. One Studio turn, from the browser to the model and back." },
     { t: "h2", text: "9. Device protection", id: "pin" },
     {
       t: "p",

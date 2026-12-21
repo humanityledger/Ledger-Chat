@@ -175,7 +175,7 @@ export const guide: DocPage = {
     {
       t: "hint",
       tone: "warning",
-      text: "Private payments run on Aztec Alpha, and our payment contracts have no external audit yet. Only use amounts you are comfortable losing. See [Private payments](/docs/payments).",
+      text: "Private payments run in a closed beta on Aztec Alpha, in cUSDC, a token we did not write. None of our own contracts is deployed there, and nothing here has an external audit yet. Only use amounts you are comfortable losing. See [Private payments](/docs/payments).",
     },
 
     { t: "h2", text: "Communities and updates", id: "communities" },
@@ -200,21 +200,7 @@ export const guide: DocPage = {
     { t: "h2", text: "Make it yours", id: "appearance" },
     {
       t: "p",
-      text: "Choose a theme, a wallpaper and a bubble style for all chats in **Settings, Chat appearance**, or for one chat from its menu. **Ledger Studio**, from the sparkle button, builds a page or a small app from a description, without leaving Ledger Chat.",
-    },
-    {
-      t: "diagram",
-      title: "One Studio turn",
-      caption: "Studio sends your conversation, kept on your device, with each turn. Our server checks your session and allowance and keeps none of it. Studio is not end-to-end encrypted: the provider processes what you send.",
-      code: `sequenceDiagram
-  participant B as Your browser
-  participant S as Our server
-  participant G as Model provider
-  B->>S: Your conversation, from your device
-  Note over S: Checks session, plan and allowance, keeps nothing
-  S->>G: The turn, fitted to the provider's limit
-  G-->>S: The answer
-  S-->>B: The answer, stored on your device`,
+      text: "Choose a theme, a wallpaper and a bubble style for all chats in **Settings, Chat appearance**, or for one chat from its menu.",
     },
 
     { t: "h2", text: "Settings", id: "settings" },

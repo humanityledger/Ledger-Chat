@@ -240,7 +240,7 @@ export const identity: DocPage = {
     { t: "h2", text: "Accounts created with a wallet" },
     {
       t: "p",
-      text: "Before 29 November 2026 an account could be an Ethereum wallet. Those accounts keep working: the sign in page has a separate link for them, they sign the same EIP-4361 message with the wallet, and they still verify with ZKPassport. Their balances stay where they are. A wallet account cannot yet be opened with a passkey, because its key is held by the wallet and not by Ledger Chat.",
+      text: "Before 29 November 2026 an account could be an Ethereum wallet. Those accounts keep working: the sign in page has a separate link for them, and they sign the same EIP-4361 message with the wallet. Until 31 December 2026 they may use the app without ZKPassport and show no verified seal; after that date the chat asks for ZKPassport, and their private wallet still opens so the money can be moved out. Their balances stay where they are. A wallet account cannot yet be opened with a passkey, because its key is held by the wallet and not by Ledger Chat.",
     },
     { t: "h2", text: "If you lose access" },
     {
