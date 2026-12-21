@@ -28,7 +28,9 @@ Environment (serve, send-test)
   LEDGERCHAT_BACKEND_URL  self-hosted XMTP backend (default https://xmtp.ledgerchat.org)
   LEDGERCHAT_APP_URL      Ledger Chat origin (default https://ledgerchat.org)
   LEDGERCHAT_HOME         key, database and open questions (default ~/.ledgerchat-agent)
-  LEDGERCHAT_MAX_PER_HOUR send budget (default 20)`;
+  LEDGERCHAT_MAX_PER_HOUR send budget (default 20, max 1000)
+  LEDGERCHAT_LANGUAGE     language of the agent's own notices: en, es, ro (default en)
+  LEDGERCHAT_AWAY_NOTICE_S seconds before telling you nobody is reading (default 90; 0 = never)`;
 
 // The same address on both networks: plain secp256k1, no native library needed to print it.
 async function agentAddress(cfg) {
@@ -40,7 +42,7 @@ async function connect(cfg) {
   const credentials = new AgentCredentialSource({ appUrl: cfg.appUrl, agentKey: cfg.agentKey });
   const { makeTransport } = await import('../src/transports.js');
   const transport = await makeTransport({ cfg, keyBytes: loadKey(cfg.keyFile), credentials, log: err });
-  return new Bridge({ transport, agentName: cfg.agentName, maxPerHour: cfg.maxPerHour, store: new FileStateStore(cfg.stateFile, { log: err }), log: err });
+  return new Bridge({ transport, agentName: cfg.agentName, maxPerHour: cfg.maxPerHour, language: cfg.language, awayAfterMs: cfg.awayAfterMs, store: new FileStateStore(cfg.stateFile, { log: err }), log: err });
 }
 
 async function main(argv) {
@@ -84,7 +86,14 @@ async function main(argv) {
     const { StdioServerTransport } = await import('@modelcontextprotocol/sdk/server/stdio.js');
     const server = createServer(bridge);
     await server.connect(new StdioServerTransport());
-    const shutdown = async () => { await bridge.stop().catch(() => {}); process.exit(0); };
+    let closing = false;
+    const shutdown = async () => {
+      if (closing) return;
+      closing = true;
+      await bridge.goodbye().catch(() => {}); // tells the owner, if connected; at most 3 s
+      await bridge.stop().catch(() => {});
+      process.exit(0);
+    };
     process.on('SIGINT', shutdown);
     process.on('SIGTERM', shutdown);
     process.stdin.on('end', shutdown); // the MCP client went away: do not linger as an orphan
