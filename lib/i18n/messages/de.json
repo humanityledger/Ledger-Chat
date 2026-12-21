@@ -6156,5 +6156,9 @@
  "Probably paid": "Wahrscheinlich bezahlt",
  "Share link so recipient sees this payment": "Link teilen, damit der Empfänger diese Zahlung sieht",
  "This person has not verified their identity with ZKPassport.": "Diese Person hat ihre Identität noch nicht mit ZKPassport bestätigt.",
- "To pay back, you need Fee Juice.": "Zum Zurückzahlen benötigst du Fee Juice."
+ "To pay back, you need Fee Juice.": "Zum Zurückzahlen benötigst du Fee Juice.",
+ "Before 31 December": "Vor dem 31. Dezember",
+ "1 day left": "Noch 1 Tag",
+ "{days} days left": "Noch {days} Tage",
+ "This wallet holds money and only your Ethereum wallet opens it. After 31 December it still opens to move money out; the chat does not, until you verify.": "Diese Wallet enthält Geld und nur deine Ethereum-Wallet öffnet sie. Nach dem 31. Dezember öffnet sie sich weiterhin, um Geld abzuheben; der Chat nicht, bis du dich verifizierst."
 }

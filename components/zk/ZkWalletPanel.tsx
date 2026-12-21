@@ -97,6 +97,8 @@ interface ZkWalletPanelProps {
   initialSheet?: Sheet;
   /** Called after a private payment is confirmed, with its transaction hash. */
   onPaymentSent?: (info: { txHash: string; token: TokenKey }) => void;
+  /** Each increase switches to the Security view, where passkeys are added (E-704 banner on /wallet). */
+  showSecurity?: number;
 }
 
 type Sheet = 'shield' | 'unshield' | 'send' | 'receive' | 'fees' | null;
@@ -134,7 +136,7 @@ function planLabel(plan: string): string {
 
 /* -------------------------------------------------------------------------- */
 
-export function ZkWalletPanel({ address, onClose, className, initialSheet = null, onPaymentSent }: ZkWalletPanelProps) {
+export function ZkWalletPanel({ address, onClose, className, initialSheet = null, onPaymentSent, showSecurity = 0 }: ZkWalletPanelProps) {
   const tr = useT();
   const { state, wallet, open, openWithPasskey, enrollPasskey, walletConnected, sameAccount, linkedComputer } = useAztecWallet(address);
   const [sheet, setSheet] = useState<Sheet>(initialSheet);
@@ -142,6 +144,7 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
   const [refreshing, setRefreshing] = useState(false);
   const [syncedAt, setSyncedAt] = useState<number | null>(null);
   const [view, setView] = useState<View>('overview');
+  useEffect(() => { if (showSecurity > 0) { setSheet(null); setView('security'); } }, [showSecurity]);
   const [hidden, toggleHidden] = useHiddenAmounts();
   const ready = state.phase === 'ready';
   // The holder's verified name, with the gold tick (ZKPassport): on the card and around the receive code.

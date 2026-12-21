@@ -16,7 +16,7 @@
 import React, { useEffect, useState } from 'react';
 import { useT } from '@/lib/i18n/client';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';
-import { ethereumAccessClosingSoon } from '@/lib/access/ethereum-wallet';
+import { ethereumAccessClosingSoon, ethereumAccessDaysLeft } from '@/lib/access/ethereum-wallet';
 import { chatWithoutDocument } from '@/lib/access/chat-without-document';
 import { personhoodVerifyUrl } from '@/lib/personhood/config';
 import s from './IdentityWelcome.module.css';
@@ -64,6 +64,8 @@ export function EthereumAccessNotice({ wallet }: { wallet: string | null | undef
   }, [w]);
 
   if (!open) return null;
+  // E-704: the exact count, rounded up (1 on the last day), from the same rule the middleware uses.
+  const days = ethereumAccessDaysLeft();
   const later = () => {
     markSeen(w);
     setOpen(false);
@@ -78,7 +80,10 @@ export function EthereumAccessNotice({ wallet }: { wallet: string | null | undef
       <div className={s.scrim} role="presentation" onClick={later} />
       <div className={s.sheet} role="dialog" aria-modal="true" aria-labelledby="hl-eth-access-title" data-testid="ethereum-access-notice">
         <p className={s.eyebrow}>{t('Your account is not verified')}</p>
-        <h2 id="hl-eth-access-title" className={s.title}>{t('Entering without verifying ends on 31 December')}</h2>
+        <h2 id="hl-eth-access-title" className={s.title}>
+          {t('Entering without verifying ends on 31 December')}{' · '}
+          <span style={{ fontVariantNumeric: 'tabular-nums' }}>{days === 1 ? t('1 day left') : t('{days} days left', { days })}</span>
+        </h2>
         <p className={s.lead}>
           {t('From 1 January, the chat opens only after verifying with ZKPassport. Your private wallet still opens so you can take your money out: your balance stays in your Aztec account.')}
         </p>

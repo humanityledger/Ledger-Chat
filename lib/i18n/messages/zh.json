@@ -6156,5 +6156,9 @@
  "Probably paid": "可能已支付",
  "Share link so recipient sees this payment": "分享链接以便收款方看到此付款",
  "This person has not verified their identity with ZKPassport.": "对方尚未通过 ZKPassport 验证身份。",
- "To pay back, you need Fee Juice.": "要退回或回付，你需要 Fee Juice。"
+ "To pay back, you need Fee Juice.": "要退回或回付，你需要 Fee Juice。",
+ "Before 31 December": "12月31日之前",
+ "1 day left": "还剩 1 天",
+ "{days} days left": "还剩 {days} 天",
+ "This wallet holds money and only your Ethereum wallet opens it. After 31 December it still opens to move money out; the chat does not, until you verify.": "此钱包内有资金，且只有你的以太坊钱包能打开它。12月31日之后，它仍可打开以转出资金；聊天则不行，直到你完成验证。"
 }
