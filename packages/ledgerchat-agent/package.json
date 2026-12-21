@@ -1,13 +1,22 @@
 {
   "name": "ledgerchat-agent",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Let your AI agent (Claude Code, Claude Desktop, any MCP client) message you in Ledger Chat over end-to-end encrypted XMTP, and wait for your answer.",
   "type": "module",
   "bin": {
     "ledgerchat-agent": "bin/ledgerchat-agent.js"
   },
   "main": "src/index.js",
-  "files": ["bin", "src", "docs", "examples", "README.md", "CHANGELOG.md", "LICENSE-MIT", "LICENSE-APACHE"],
+  "files": [
+    "bin",
+    "src",
+    "docs",
+    "examples",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
+  ],
   "scripts": {
     "test": "node --test \"test/**/*.test.js\""
   },
@@ -16,10 +25,27 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
+    "@noble/curves": "1.9.7",
+    "@noble/hashes": "1.8.0",
     "@xmtp/node-sdk": "8.0.0",
+    "@xmtp/node-sdk-labs": "npm:@xmtp/node-sdk@4.5.1",
     "zod": "^4.6.7"
   },
-  "keywords": ["mcp", "claude-code", "xmtp", "ledger-chat", "agents", "human-in-the-loop", "e2ee"],
-  "repository": { "type": "git", "url": "git+https://github.com/humanityledger/ledgerchat-agent.git" },
-  "license": "(MIT OR Apache-2.0)"
+  "keywords": [
+    "mcp",
+    "claude-code",
+    "xmtp",
+    "ledger-chat",
+    "agents",
+    "human-in-the-loop",
+    "e2ee"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/humanityledger/ledgerchat-agent.git"
+  },
+  "license": "(MIT OR Apache-2.0)",
+  "overrides": {
+    "undici": "6.29.2"
+  }
 }

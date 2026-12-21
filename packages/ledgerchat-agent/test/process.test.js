@@ -24,7 +24,7 @@ test('binary: init, whoami, and an MCP session over stdio', async () => {
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [BIN, 'serve'],
-    env: { ...env, LEDGERCHAT_OWNER: '0x' + 'ab'.repeat(20), LEDGERCHAT_AGENT_KEY: 'lca_' + 'x'.repeat(40), LEDGERCHAT_APP_URL: 'http://localhost:9', LEDGERCHAT_BACKEND_URL: 'http://localhost:9' },
+    env: { ...env, LEDGERCHAT_NETWORK: 'self-hosted', LEDGERCHAT_OWNER: '0x' + 'ab'.repeat(20), LEDGERCHAT_AGENT_KEY: 'lca_' + 'x'.repeat(40), LEDGERCHAT_APP_URL: 'http://localhost:9', LEDGERCHAT_BACKEND_URL: 'http://localhost:9' },
     stderr: 'pipe',
   });
   const client = new Client({ name: 'test', version: '0' });

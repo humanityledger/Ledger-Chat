@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.0 (2026-12-21)
+
+Why: the first real run (`doctor` on Windows, 21 Dec 2026) found that the agent could not reach anyone yet.
+- Ledger Chat's own backend runs on Railway, whose edge does not carry native gRPC, so the Node SDK gets HTTP 400 (`grpc-status header missing`).
+- Ledger Chat's chat does not use SDK 8 yet (migration phase M3 is not wired into the chat), so the owner would not have seen the agent's messages even on a working backend.
+
+Added
+- **The XMTP Labs network, where Ledger Chat's chat is today, and the new default** (`LEDGERCHAT_NETWORK=labs`). It uses `@xmtp/node-sdk` 4.5.1, aliased as `@xmtp/node-sdk-labs`. Its core is the same libxmtp release (1.6.6) as the browser SDK 5.2.0 that Ledger Chat ships.
+  - Same agent address as on the self-hosted backend: one link in Ledger Chat covers both. A test checks the two derivations agree.
+  - EIP-191 signing with `@noble/curves`, checked against the well-known web3 test vector.
+  - The local database is encrypted with a key derived from the agent's key.
+  - That network needs no credential, so the agent checks with Ledger Chat that it is still linked before it connects, and again before sends. The check is cached, so it actually runs about every 9 minutes. A revoked agent stops sending.
+  - Sends on that SDK carry no idempotency key, so they are never retried: a failure says the message may or may not have arrived.
+- `LEDGERCHAT_NETWORK=self-hosted` keeps 0.3.0's behaviour, for when the chat and the backend have moved. `doctor` says which network it checks, and why a Railway-hosted backend fails.
+
+Fixed
+- `init` and `whoami` no longer fail on an unrelated, malformed `LEDGERCHAT_APP_URL`.
+- `npm audit`: `undici` (pulled by `@xmtp/proto`, and loaded only where Node has no `fetch`) is overridden to 6.29.2. The package reports 0 vulnerabilities.
+
 ## 0.3.0 (2026-12-21)
 
 Fixed

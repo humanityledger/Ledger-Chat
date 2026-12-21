@@ -5,6 +5,7 @@ import { loadConfig as realLoadConfig, ConfigError } from './config.js';
 import { loadKey as realLoadKey } from './keystore.js';
 import { AgentCredentialSource } from './credentials.js';
 import { VERSION } from './version.js';
+import { networkLabel } from './transports.js';
 
 export const MIN_NODE = [22, 12, 0];
 
@@ -41,7 +42,7 @@ export async function runDoctor({
   let cfg;
   try {
     cfg = loadConfig(env);
-    add(true, 'Configuration', `owner ${cfg.owner}, app ${cfg.appUrl}, backend ${cfg.backendUrl}, name "${cfg.agentName}"`);
+    add(true, 'Configuration', `owner ${cfg.owner}, app ${cfg.appUrl}, network ${networkLabel(cfg)}, name "${cfg.agentName}"`);
   } catch (e) {
     if (!(e instanceof ConfigError)) throw e;
     add(false, 'Configuration', e.message, 'Set the variables listed by "ledgerchat-agent help" in your MCP client\'s config (see examples/mcp.json).');
@@ -71,17 +72,21 @@ export async function runDoctor({
     return done();
   }
 
-  if (offline) { add(true, 'XMTP backend', 'skipped (--offline)'); return done(); }
+  const net = networkLabel(cfg);
+  if (offline) { add(true, net, 'skipped (--offline)'); return done(); }
   if (!probe) {
-    const { XmtpTransport } = await import('./xmtp-transport.js');
-    probe = (c, k, cred) => new XmtpTransport({ cfg: c, keyBytes: k, credentials: cred }).probe();
+    const { makeTransport } = await import('./transports.js');
+    probe = async (c, k, cred) => (await makeTransport({ cfg: c, keyBytes: k, credentials: cred })).probe();
   }
   try {
     const p = await probe(cfg, keyBytes, credentials);
-    add(true, 'XMTP backend', `connected as ${p.address}`);
-    add(p.ownerHasInbox, 'Owner reachable', p.ownerHasInbox ? cfg.owner : `${cfg.owner} has no inbox on ${cfg.backendUrl}`, p.ownerHasInbox ? null : 'Open Ledger Chat once with that account while it uses this backend, then run doctor again.');
+    add(true, net, `connected as ${p.address}`);
+    add(p.ownerHasInbox, 'Owner reachable', p.ownerHasInbox ? cfg.owner : `${cfg.owner} has no inbox on the ${net}`, p.ownerHasInbox ? null : 'Open Ledger Chat once with that account on this network, then run doctor again.');
   } catch (e) {
-    add(false, 'XMTP backend', e?.message ?? String(e), `Check that ${cfg.backendUrl} is reachable from this computer.`);
+    const fix = cfg.network === 'labs'
+      ? 'Check this computer can reach grpc.production.xmtp.network (port 443).'
+      : `Check that ${cfg.backendUrl} is reachable and serves native gRPC. Railway's edge does not (infra/xmtp-backend/README.md); until the backend moves, use LEDGERCHAT_NETWORK=labs.`;
+    add(false, net, e?.message ?? String(e), fix);
   }
   return done();
 }

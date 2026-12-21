@@ -178,6 +178,11 @@ export class Bridge {
     try {
       id = await this.transport.send(text, key);
     } catch (first) {
+      // A transport without idempotency keys could deliver the message twice if retried: no retry there.
+      if (this.transport.idempotentSends === false) {
+        this.#lastError = first?.message ?? String(first);
+        throw new BridgeError('SEND_FAILED', `The message did not reach Ledger Chat (${this.#lastError}). It may or may not have been delivered; check before sending it again.`);
+      }
       this.log(`ledgerchat-agent: send failed (${first?.message ?? first}); retrying once`);
       await this.sleep(this.retryDelayMs);
       try {

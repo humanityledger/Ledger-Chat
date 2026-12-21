@@ -2,7 +2,7 @@
   "mcpServers": {
     "ledgerchat": {
       "command": "npx",
-      "args": ["-y", "ledgerchat-agent@0.3.0", "serve"],
+      "args": ["-y", "ledgerchat-agent@0.4.0", "serve"],
       "env": {
         "LEDGERCHAT_OWNER": "0xYOUR_LEDGER_CHAT_ADDRESS",
         "LEDGERCHAT_AGENT_KEY": "lca_paste_the_key_shown_once",
