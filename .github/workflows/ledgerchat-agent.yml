@@ -1,0 +1,22 @@
+name: ledgerchat-agent
+on:
+  pull_request:
+    paths: ['packages/ledgerchat-agent/**', '.github/workflows/ledgerchat-agent.yml']
+  push:
+    branches: [main]
+    paths: ['packages/ledgerchat-agent/**', '.github/workflows/ledgerchat-agent.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/ledgerchat-agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.12'
+      - run: npm ci --ignore-scripts
+      - run: npm test

@@ -1,0 +1,90 @@
+#!/usr/bin/env node
+// ledgerchat-agent: init | whoami | serve | send-test
+import { loadConfig, ConfigError, redacted } from '../src/config.js';
+import { createKey, loadKey, KeystoreError } from '../src/keystore.js';
+import { AgentCredentialSource } from '../src/credentials.js';
+import { Bridge } from '../src/bridge.js';
+import { VERSION } from '../src/server.js';
+
+const err = (...a) => process.stderr.write(`${a.join(' ')}\n`);
+
+const HELP = `ledgerchat-agent ${VERSION}: your AI agent messages you in Ledger Chat, end-to-end encrypted.
+
+Commands
+  init        create the agent's own XMTP key (once) and print its address
+  whoami      print the agent's address
+  serve       run the MCP server on stdio (what Claude Code / Claude Desktop start)
+  send-test   send one test message to the owner and exit
+
+Environment (serve, send-test)
+  LEDGERCHAT_OWNER        your Ledger Chat account address (0x...)
+  LEDGERCHAT_AGENT_KEY    the key Ledger Chat shows once when you link this agent
+  LEDGERCHAT_AGENT_NAME   name shown on its messages (default "Claude Code")
+  LEDGERCHAT_BACKEND_URL  XMTP backend (default https://xmtp.ledgerchat.org)
+  LEDGERCHAT_APP_URL      Ledger Chat origin (default https://ledgerchat.org)
+  LEDGERCHAT_HOME         key and database folder (default ~/.ledgerchat-agent)
+  LEDGERCHAT_MAX_PER_HOUR send budget (default 20)`;
+
+async function agentAddress(cfg) {
+  const { XmtpTransport } = await import('../src/xmtp-transport.js');
+  const t = new XmtpTransport({ cfg, keyBytes: loadKey(cfg.keyFile) });
+  const { identity } = await t.identity();
+  return String(identity.identifier).toLowerCase();
+}
+
+async function connect(cfg) {
+  const { XmtpTransport } = await import('../src/xmtp-transport.js');
+  const credentials = new AgentCredentialSource({ appUrl: cfg.appUrl, agentKey: cfg.agentKey });
+  const transport = new XmtpTransport({ cfg, keyBytes: loadKey(cfg.keyFile), credentials, log: err });
+  return new Bridge({ transport, agentName: cfg.agentName, maxPerHour: cfg.maxPerHour });
+}
+
+async function main(argv) {
+  const cmd = argv[0] || 'help';
+  if (cmd === 'help' || cmd === '-h' || cmd === '--help') { console.log(HELP); return 0; }
+  if (cmd === '-v' || cmd === '--version') { console.log(VERSION); return 0; }
+  if (cmd === 'init') {
+    const cfg = loadConfig(process.env, { requireOwner: false });
+    createKey(cfg.keyFile);
+    const address = await agentAddress(cfg);
+    console.log(`Agent key created at ${cfg.keyFile}\nAgent address: ${address}\n\nNext: in Ledger Chat, open Settings → Agents → Link an agent, paste this address, and copy the agent key it shows once into LEDGERCHAT_AGENT_KEY.`);
+    return 0;
+  }
+  if (cmd === 'whoami') {
+    const cfg = loadConfig(process.env, { requireOwner: false });
+    console.log(await agentAddress(cfg));
+    return 0;
+  }
+  if (cmd === 'send-test') {
+    const cfg = loadConfig(process.env);
+    const bridge = await connect(cfg);
+    await bridge.start();
+    const r = await bridge.notify({ text: 'Test message: the agent bridge is connected. You can reply here to answer its questions.' });
+    console.log(JSON.stringify(r));
+    await bridge.stop();
+    return 0;
+  }
+  if (cmd === 'serve') {
+    const cfg = loadConfig(process.env);
+    err(`ledgerchat-agent ${VERSION}: serving MCP on stdio for owner ${cfg.owner} via ${cfg.backendUrl}`);
+    err(`config: ${JSON.stringify({ ...redacted(cfg), owner: cfg.owner })}`);
+    const bridge = await connect(cfg);
+    const { createServer } = await import('../src/server.js');
+    const { StdioServerTransport } = await import('@modelcontextprotocol/sdk/server/stdio.js');
+    const server = createServer(bridge);
+    await server.connect(new StdioServerTransport());
+    const shutdown = async () => { await bridge.stop().catch(() => {}); process.exit(0); };
+    process.on('SIGINT', shutdown);
+    process.on('SIGTERM', shutdown);
+    process.stdin.on('end', shutdown); // the MCP client went away: do not linger as an orphan
+    return null; // keep running
+  }
+  err(`Unknown command "${cmd}".\n\n${HELP}`);
+  return 2;
+}
+
+main(process.argv.slice(2)).then((code) => { if (code !== null) process.exitCode = code; }).catch((e) => {
+  if (e instanceof ConfigError || e instanceof KeystoreError) { err(`ledgerchat-agent: ${e.message}`); process.exitCode = 2; return; }
+  err(`ledgerchat-agent: ${e?.stack ?? e}`);
+  process.exitCode = 1;
+});
