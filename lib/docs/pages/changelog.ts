@@ -314,7 +314,7 @@ export const changelog: DocPage = {
   blocks: [
     {
       t: "p",
-      text: "Every change below is live on ledgerchat.org: each one is deployed as soon as it is merged. The full history is in the [repository](https://github.com/humanityledger/Humanity-Ledger/commits/main).",
+      text: "Every change below is live on ledgerchat.org: each one is deployed as soon as it is merged. The full history is in the [repository](https://github.com/humanityledger/Ledger-Chat/commits/main).",
     },
     ...releaseBlocks(),
   ],

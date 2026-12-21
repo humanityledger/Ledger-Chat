@@ -7,7 +7,7 @@ compare two builds. It is not enforced in CI yet, and the site does not publish 
 ## Compare two builds of one commit
 
 ```sh
-git clone https://github.com/humanityledger/Humanity-Ledger && cd Humanity-Ledger
+git clone https://github.com/humanityledger/Ledger-Chat && cd Ledger-Chat
 git checkout <commit>
 npm ci --legacy-peer-deps
 npm run build

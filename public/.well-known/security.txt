@@ -1,4 +1,4 @@
-Contact: https://github.com/humanityledger/Humanity-Ledger/security/advisories/new
+Contact: https://github.com/humanityledger/Ledger-Chat/security/advisories/new
 Contact: mailto:security@ledgerchat.org
 Expires: 2027-12-31T23:59:59.000Z
 Preferred-Languages: en, es
