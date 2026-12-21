@@ -87,9 +87,10 @@ const COLUMNS: { title: string; links: L[] }[] = [
     { label: 'Security', href: '/security' },
     { label: 'Trust centre', href: '/trust' },
     { label: 'Security reviews', href: '/docs/audits' },
+    { label: 'BN254 and Oxide', href: '/docs/bn254' },
+    { label: 'Post-quantum plan', href: '/docs/post-quantum' },
+    { label: 'ZKPassport', href: '/docs/zkpassport' },
     { label: 'Report a vulnerability', href: '/docs/bug-bounty' },
-    { label: 'Risk disclosure', href: '/docs/disclaimer' },
-    { label: 'Content policy', href: '/docs/content-policy' },
   ] },
   { title: 'Community', links: [
     { label: 'X', href: EXTERNAL_LINKS.x, external: true },
@@ -104,6 +105,8 @@ const LEGAL: L[] = [
   { label: 'Privacy', href: '/docs/privacy' },
   { label: 'Terms', href: '/docs/terms' },
   { label: 'Cookies', href: '/docs/cookies' },
+  { label: 'Risk disclosure', href: '/docs/disclaimer' },
+  { label: 'Content policy', href: '/docs/content-policy' },
 ];
 const MAKER = LEGAL_ENTITY.kind === 'company' ? LEGAL_ENTITY.name : LEGAL_ENTITY.tradingName;
 const ALPHA_LIVE = AZTEC_WALLET_CONFIG.network === 'mainnet' && AZTEC_WALLET_CONFIG.alphaEnabled;

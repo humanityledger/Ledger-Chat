@@ -6164,5 +6164,6 @@
  "Payment sent. Chat notice pending.": "Pago enviado. Aviso en el chat pendiente.",
  "Payment sent. Its chat notice could not be rebuilt on this device. The payment itself is not affected.": "Pago enviado. Su aviso en el chat no se pudo reconstruir en este dispositivo. El pago en sí no se ve afectado.",
  "For support: version, network and recent error codes. No keys, amounts or addresses.": "Para soporte: versión, red y códigos de error recientes. Sin claves, importes ni direcciones.",
- "Copy diagnostics": "Copiar diagnóstico"
+ "Copy diagnostics": "Copiar diagnóstico",
+ "BN254 and Oxide": "BN254 y Oxide"
 }
