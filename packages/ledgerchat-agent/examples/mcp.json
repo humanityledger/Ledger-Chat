@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "ledgerchat": {
+      "command": "npx",
+      "args": ["-y", "ledgerchat-agent@0.1.0", "serve"],
+      "env": {
+        "LEDGERCHAT_OWNER": "0xYOUR_LEDGER_CHAT_ADDRESS",
+        "LEDGERCHAT_AGENT_KEY": "lca_paste_the_key_shown_once",
+        "LEDGERCHAT_AGENT_NAME": "Claude Code"
+      }
+    }
+  }
+}

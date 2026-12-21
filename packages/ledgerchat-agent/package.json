@@ -1,0 +1,25 @@
+{
+  "name": "ledgerchat-agent",
+  "version": "0.1.0",
+  "description": "Let your AI agent (Claude Code, Claude Desktop, any MCP client) message you in Ledger Chat over end-to-end encrypted XMTP, and wait for your answer.",
+  "type": "module",
+  "bin": {
+    "ledgerchat-agent": "bin/ledgerchat-agent.js"
+  },
+  "main": "src/index.js",
+  "files": ["bin", "src", "docs", "examples", "README.md", "LICENSE-MIT", "LICENSE-APACHE"],
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@xmtp/node-sdk": "8.0.0",
+    "zod": "^4.6.7"
+  },
+  "keywords": ["mcp", "claude-code", "xmtp", "ledger-chat", "agents", "human-in-the-loop", "e2ee"],
+  "repository": { "type": "git", "url": "git+https://github.com/humanityledger/ledgerchat-agent.git" },
+  "license": "(MIT OR Apache-2.0)"
+}

@@ -1,0 +1,65 @@
+// Configuration from the environment. Every value is validated; nothing secret is ever printed.
+import { homedir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+export class ConfigError extends Error {}
+
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/** An origin the agent may talk to: https, or http on this machine only; no credentials, path or query. */
+export function parseOrigin(raw, name) {
+  let u;
+  try { u = new URL(String(raw ?? '').trim()); } catch { throw new ConfigError(`${name} is not a URL.`); }
+  const local = LOCAL_HOSTS.has(u.hostname);
+  if (u.protocol !== 'https:' && !(u.protocol === 'http:' && local)) throw new ConfigError(`${name} must use https (http only on localhost).`);
+  if (u.username || u.password) throw new ConfigError(`${name} must not carry credentials.`);
+  if ((u.pathname && u.pathname !== '/') || u.search || u.hash) throw new ConfigError(`${name} must be an origin, without path or query.`);
+  return u.origin;
+}
+
+export function parseAddress(raw, name) {
+  const a = String(raw ?? '').trim().toLowerCase();
+  if (!/^0x[0-9a-f]{40}$/.test(a)) throw new ConfigError(`${name} must be an Ethereum address (0x + 40 hex characters).`);
+  return a;
+}
+
+function intIn(raw, name, def, min, max) {
+  if (raw === undefined || raw === '') return def;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < min || n > max) throw new ConfigError(`${name} must be an integer between ${min} and ${max}.`);
+  return n;
+}
+
+/**
+ * LEDGERCHAT_OWNER          the address whose Ledger Chat account receives the agent's messages (required for serve)
+ * LEDGERCHAT_BACKEND_URL    Ledger Chat's XMTP backend origin (default https://xmtp.ledgerchat.org)
+ * LEDGERCHAT_APP_URL        Ledger Chat origin that issues backend credentials (default https://ledgerchat.org)
+ * LEDGERCHAT_AGENT_KEY      the agent key shown once when you link the agent in Ledger Chat (required for serve)
+ * LEDGERCHAT_AGENT_NAME     how the agent signs its messages (default "Claude Code")
+ * LEDGERCHAT_HOME           where the agent keeps its XMTP key and database (default ~/.ledgerchat-agent)
+ * LEDGERCHAT_MAX_PER_HOUR   messages the agent may send per hour (default 20, max 200)
+ */
+export function loadConfig(env = process.env, { requireOwner = true } = {}) {
+  const home = resolve(env.LEDGERCHAT_HOME || join(homedir(), '.ledgerchat-agent'));
+  const cfg = {
+    home,
+    keyFile: join(home, 'agent.key'),
+    dbDir: join(home, 'xmtp'),
+    backendUrl: parseOrigin(env.LEDGERCHAT_BACKEND_URL || 'https://xmtp.ledgerchat.org', 'LEDGERCHAT_BACKEND_URL'),
+    appUrl: parseOrigin(env.LEDGERCHAT_APP_URL || 'https://ledgerchat.org', 'LEDGERCHAT_APP_URL'),
+    agentName: String(env.LEDGERCHAT_AGENT_NAME || 'Claude Code').replace(/[^\p{L}\p{N} ._-]/gu, '').slice(0, 40) || 'Agent',
+    maxPerHour: intIn(env.LEDGERCHAT_MAX_PER_HOUR, 'LEDGERCHAT_MAX_PER_HOUR', 20, 1, 200),
+    agentKey: env.LEDGERCHAT_AGENT_KEY || '',
+    owner: null,
+  };
+  if (requireOwner) {
+    cfg.owner = parseAddress(env.LEDGERCHAT_OWNER, 'LEDGERCHAT_OWNER');
+    if (!/^lca_[A-Za-z0-9_-]{32,128}$/.test(cfg.agentKey)) throw new ConfigError('LEDGERCHAT_AGENT_KEY is missing or malformed. Link the agent in Ledger Chat (Settings → Agents) to get one.');
+  }
+  return cfg;
+}
+
+/** For logs and status: never the key itself. */
+export function redacted(cfg) {
+  return { ...cfg, agentKey: cfg.agentKey ? `${cfg.agentKey.slice(0, 8)}…` : '' };
+}
