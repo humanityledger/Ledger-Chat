@@ -13,9 +13,9 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 
 ## Estado por sesión
 - [~] SESSION 21-Dic (Claude, master prompt v4, launch hardening) | claude/wallet-activity, local only, not pushed (BASE 6aa7d808e; proposal branch claude/retire-routes-proposal c9a4dc843, never merged)
-  - Closed with tests: E-704 (99f449ccb), E-304 (ea3b8c804, 3d821edf0), E-314 (7b5c3db39), E-1005 (81addd27e, 33ccac072), ID-02 geofence (e5a0eced5), ID-04 brake fails closed (0c8d0b691), vite 6.4.6 (7f85bdb74), .env.example (91ec51ba8, operator review).
-  - Truth and craft: landing metadata (74a8184e7), repo slug (51f892217), docs stale facts (b6561dbfd), changelog from commits on main (d521e6f5a), README evidence table (ace94080b), landing effects (9cfefabf6), AA contrast (b003017a0), footer (cc8b4e36f), tokens spec (99c0550c4).
-  - Docs and design: CONTRACT_INVARIANTS_2026-12 (8aa94654d), E-703/E-110 (c8489ecb2), E-1007 (93117ab50), oxide-browser-verify kit (9f9cf7a6f), xmtp-v8 tab lock (ae4033e9d). Report: docs/audit/OPUS_DEEP_PASS_2026-12-21.md (8817be2ab).
+  - Closed with tests: E-704 (d33948a52), E-304 (a6487a54a, 0d5c92f12), E-314 (0237077ea), E-1005 (ce058b660, d853b5a0d), ID-02 geofence (ec7644422), ID-04 brake fails closed (f9816ecb1), vite 6.4.6 (04b7e3acf), .env.example (bcf353d47, operator review).
+  - Truth and craft: landing metadata (6f1c41f7f), repo slug (8ef42ea22), docs stale facts (07c346fab), changelog from commits on main (727444e66), README evidence table (75ec654b2), landing effects (a98755cf7), AA contrast (4b0256346), footer (11a390632), tokens spec (6df73e032).
+  - Docs and design: CONTRACT_INVARIANTS_2026-12 (fdbe959d0), E-703/E-110 (45c6da7b3), E-1007 (c4615307b), oxide-browser-verify kit (06b872f29), xmtp-v8 tab lock (ee5a57da5). Report: docs/audit/OPUS_DEEP_PASS_2026-12-21.md (e9686e078).
   - Gates at tip: copy 0, patterns 0, pins 0, sources 0, vendor 0, sdk 0, env 0, trace 0, tsc 0 errors, npm audit 0 critical / 0 high, test:contracts 0 (89 passing), build 0. Vitest: 7 failed / 4,419 passed, all 7 pre-existing (baseline 8 failed / 4,337 passed). Frozen files: no diff.
   - Pending Stefan: ID-01, OX-01, route retirement, E-703/E-110 designs, .env.example, native review of new strings, visual QA (no Playwright).
 - [~] SESSION 09-Dic-C (Claude, operator's request): iPhone Duo, one render every degree, without shadow, and a two-minute film with the private wallet | claude/iphone-duo-film (not merged by the agent; continues #478)

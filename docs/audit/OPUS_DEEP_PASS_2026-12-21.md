@@ -15,10 +15,10 @@
 - Forum #8702, R8 Level 2, OD-8 legal copy, H1-H6, B3/B4 to Aztec Labs: unchanged by this pass (`VERIFICATION_2026-12-21.md` section 4).
 - ID-01: one High finding, product policy decision pending, details shared privately.
 - OX-01: one Oxide gating policy question, details shared privately.
-- `.env.example` regenerated (`91ec51ba8`, comments only): operator review.
+- `.env.example` regenerated (`bcf353d47`, comments only): operator review.
 - OG image chip "One person, one account" (`assets/og/ledgerchat-og.jpg`) is stronger than the R6 window and ID-01 allow: proposal only.
 - Footer independence and no-audit lines (`Chrome.tsx`), OD-8 adjacent: proposal only.
-- Ledger Studio card removed from `/docs/protocol` (`51f892217`) because Studio is closed: confirm.
+- Ledger Studio card removed from `/docs/protocol` (`8ef42ea22`) because Studio is closed: confirm.
 - Contract follow-ups (`CONTRACT_INVARIANTS_2026-12.md`): no cancel for queued admin/guardian/sunset.
 
 ## Baseline (BASE=6aa7d808e)
@@ -47,7 +47,7 @@ Baseline note: the uncommitted i18n message JSONs had been re-sorted by the 21 D
 | 8 | `--hl-ink-3` only | The same `#727a88` was hard-coded as text in 84 files | Replaced everywhere in app/components/lib/hooks |
 | 9 | Docker sandbox tag check | Docker not installed | Command left for Elena: `docker manifest inspect aztecprotocol/aztec-sandbox:6.0.0` |
 | 10 | Playwright screenshots | Not installed | Not installed; visual check pending: Elena QA |
-| 11 | R6 helper path | `lib/access/ethereum-wallet.ts` (`b6561dbfd`'s message says `ethereum-access.ts`, corrected in `c8489ecb2`'s) | Noted |
+| 11 | R6 helper path | `lib/access/ethereum-wallet.ts` (`07c346fab`'s message says `ethereum-access.ts`, corrected in `45c6da7b3`'s) | Noted |
 | 12 | `retired-routes-2026-12-04` fails at baseline | Passes alone (5.2 s); fails in the full run: timing under load | Pre-existing, unchanged |
 
 ## Findings (subagents A-E)
@@ -65,8 +65,8 @@ Fixed, each with a test watched failing first:
 
 | ID | Fix | Commit | Test |
 |---|---|---|---|
-| ID-02 (Medium) | The geofence reads `x-vercel-ip-country` only when running on Vercel; elsewhere the CDN header alone decides | `e5a0eced5` | `test/unit/security/geofence-order.test.ts` |
-| ID-04 (Medium) | With `PERSONHOOD_DAILY_NEW_MAX` set, an unreadable count refuses new verifications instead of allowing them | `0c8d0b691` | `test/unit/personhood/brake-fail-closed.test.ts` |
+| ID-02 (Medium) | The geofence reads `x-vercel-ip-country` only when running on Vercel; elsewhere the CDN header alone decides | `ec7644422` | `test/unit/security/geofence-order.test.ts` |
+| ID-04 (Medium) | With `PERSONHOOD_DAILY_NEW_MAX` set, an unreadable count refuses new verifications instead of allowing them | `f9816ecb1` | `test/unit/personhood/brake-fail-closed.test.ts` |
 
 ### C: contracts (read-only)
 
@@ -80,10 +80,10 @@ All footer hrefs resolve; `/docs/bn254`, `/docs/post-quantum`, `/docs/zkpassport
 
 | Item | Status | Evidence |
 |---|---|---|
-| E-704 | closed | `7f31f7da4` (boundary tests, 11), `99f449ccb` (banner + day count, 4 tests) |
-| E-304 | closed | `ea3b8c804` (wake lock, 6 tests), `3d821edf0` (send/shield/unshield/deploy/Oxide wrapped; stale-proving reconcile). `deployHlcTestToken` left out (admin test token) |
-| E-314 | closed | `7b5c3db39` (outbox, 14 tests; receiver de-duplication) |
-| E-1005 | closed | `81addd27e` (hardening + allowlist diagnostics), `33ccac072` (catalog fallback, characterisation corpus, Copy diagnostics) |
+| E-704 | closed | `c1947e311` (boundary tests, 11), `d33948a52` (banner + day count, 4 tests) |
+| E-304 | closed | `a6487a54a` (wake lock, 6 tests), `0d5c92f12` (send/shield/unshield/deploy/Oxide wrapped; stale-proving reconcile). `deployHlcTestToken` left out (admin test token) |
+| E-314 | closed | `0237077ea` (outbox, 14 tests; receiver de-duplication) |
+| E-1005 | closed | `ce058b660` (hardening + allowlist diagnostics), `d853b5a0d` (catalog fallback, characterisation corpus, Copy diagnostics) |
 
 ## Before and after
 
@@ -105,7 +105,7 @@ The 15 moderate advisories, all on runtime dependencies, none with a non-major f
 
 ## Landing changes
 
-`9cfefabf6`: foil, lavender and gold lights, conic stage glow, chip glow, NFC rings, scan bar and the infinite pulse removed with their keyframes; `AmbientField` is static and no longer a client component; active step is ink. `b003017a0`: AA contrast (table in `docs/design/tokens.md`), focus ring keeps shape and is white on the dark panel, mono uses IBM Plex Mono. `cc8b4e36f`: Trust column with BN254 and Oxide, Post-quantum plan, ZKPassport; Risk disclosure and Content policy in the legal row. Screenshots: not taken (Playwright not installed). Visual check pending, Elena QA: 1440x900, 1280x720, 768x1024, 390x844 and widths 900 and 951; no horizontal scroll; the identity stage on scroll; focus ring on the closing panel; `/status` background.
+`a98755cf7`: foil, lavender and gold lights, conic stage glow, chip glow, NFC rings, scan bar and the infinite pulse removed with their keyframes; `AmbientField` is static and no longer a client component; active step is ink. `4b0256346`: AA contrast (table in `docs/design/tokens.md`), focus ring keeps shape and is white on the dark panel, mono uses IBM Plex Mono. `11a390632`: Trust column with BN254 and Oxide, Post-quantum plan, ZKPassport; Risk disclosure and Content policy in the legal row. Screenshots: not taken (Playwright not installed). Visual check pending, Elena QA: 1440x900, 1280x720, 768x1024, 390x844 and widths 900 and 951; no horizontal scroll; the identity stage on scroll; focus ring on the closing panel; `/status` background.
 
 ## Docs pages changed
 
@@ -128,33 +128,33 @@ The 15 moderate advisories, all on runtime dependencies, none with a non-major f
 | SHA | Commit |
 |---|---|
 | `6aa7d808e` | chore(baseline): 21 Dec verified pass (docs/audit/VERIFICATION_2026-12-21.md) |
-| `62a211964` | docs(audit): open deep-pass checkpoint |
-| `7f31f7da4` | test(access): R6 boundary and middleware decision at the cutoff |
-| `99f449ccb` | feat(access): risk-weighted R6 banner on /wallet; day count in chat notice |
-| `ea3b8c804` | refactor(prover): shared ref-counted proving wake lock |
-| `3d821edf0` | feat(wallet): hold wake lock across send/shield/unshield/deploy; reconcile |
-| `7b5c3db39` | feat(payments): per-account notice outbox with lease and retry |
-| `81addd27e` | fix(errors): harden catalog and allowlist diagnostics |
-| `33ccac072` | feat(errors): catalog fallback in humanError; Copy diagnostics |
-| `74a8184e7` | fix(seo): truthful landing metadata and JSON-LD |
-| `51f892217` | docs(site): canonical repo slug and protocol links (+ i18n) |
-| `7f85bdb74` | chore(deps): vite 6.4.6 (GHSA-p4f5-76q4-ffq7) |
-| `91ec51ba8` | chore(env): regenerate .env.example (operator review) |
-| `e5a0eced5` | fix(security): ID-02 geofence trusts x-vercel-ip-country only on Vercel |
-| `0c8d0b691` | fix(security): ID-04 new-verification brake fails closed when the count is unreadable |
-| `8aa94654d` | docs(audit): CONTRACT_INVARIANTS_2026-12 (closes D-5 invariant list) |
-| `d978b6bc5` | docs(audit): deep-pass checkpoint after Stage 3 (findings A-D, triage, E-matrix) |
-| `9cfefabf6` | style(landing): remove decorative effects and their animation loop |
-| `b003017a0` | fix(a11y): --hl-ink-3 to --ledger-n-600 for AA contrast; landing contrast and focus |
-| `cc8b4e36f` | feat(footer): evidence links and rebalanced columns |
-| `d521e6f5a` | docs(changelog): 5-6 Dec and 8-13 Dec 2026, from commits on main |
-| `99c0550c4` | docs(design): tokens.md specification extracted from the CSS |
-| `ace94080b` | docs(readme): sourced mainnet evidence table, cap and derivation sources, G7 caveat, no emoji |
-| `b6561dbfd` | docs(site): stale facts on Ethereum-wallet accounts, Alpha contracts and Ledger Studio (+ i18n) |
-| `c8489ecb2` | docs(design)+test: E-703 root-signature migration and characterisation; E-110 username grace |
-| `93117ab50` | chore(bench): E-1007 synthetic sender bookkeeping benchmark and eviction policy |
-| `9f9cf7a6f` | docs(ecosystem): oxide-browser-verify kit |
-| `ae4033e9d` | feat(xmtp-v8): single-tab lock for the SDK 8 client (M3, behind the flag) |
+| `ae96caf81` | docs(audit): open deep-pass checkpoint |
+| `c1947e311` | test(access): R6 boundary and middleware decision at the cutoff |
+| `d33948a52` | feat(access): risk-weighted R6 banner on /wallet; day count in chat notice |
+| `a6487a54a` | refactor(prover): shared ref-counted proving wake lock |
+| `0d5c92f12` | feat(wallet): hold wake lock across send/shield/unshield/deploy; reconcile |
+| `0237077ea` | feat(payments): per-account notice outbox with lease and retry |
+| `ce058b660` | fix(errors): harden catalog and allowlist diagnostics |
+| `d853b5a0d` | feat(errors): catalog fallback in humanError; Copy diagnostics |
+| `6f1c41f7f` | fix(seo): truthful landing metadata and JSON-LD |
+| `8ef42ea22` | docs(site): canonical repo slug and protocol links (+ i18n) |
+| `04b7e3acf` | chore(deps): vite 6.4.6 (GHSA-p4f5-76q4-ffq7) |
+| `bcf353d47` | chore(env): regenerate .env.example (operator review) |
+| `ec7644422` | fix(security): ID-02 geofence trusts x-vercel-ip-country only on Vercel |
+| `f9816ecb1` | fix(security): ID-04 new-verification brake fails closed when the count is unreadable |
+| `fdbe959d0` | docs(audit): CONTRACT_INVARIANTS_2026-12 (closes D-5 invariant list) |
+| `cb074378d` | docs(audit): deep-pass checkpoint after Stage 3 (findings A-D, triage, E-matrix) |
+| `a98755cf7` | style(landing): remove decorative effects and their animation loop |
+| `4b0256346` | fix(a11y): --hl-ink-3 to --ledger-n-600 for AA contrast; landing contrast and focus |
+| `11a390632` | feat(footer): evidence links and rebalanced columns |
+| `727444e66` | docs(changelog): 5-6 Dec and 8-13 Dec 2026, from commits on main |
+| `6df73e032` | docs(design): tokens.md specification extracted from the CSS |
+| `75ec654b2` | docs(readme): sourced mainnet evidence table, cap and derivation sources, G7 caveat, no emoji |
+| `07c346fab` | docs(site): stale facts on Ethereum-wallet accounts, Alpha contracts and Ledger Studio (+ i18n) |
+| `45c6da7b3` | docs(design)+test: E-703 root-signature migration and characterisation; E-110 username grace |
+| `c4615307b` | chore(bench): E-1007 synthetic sender bookkeeping benchmark and eviction policy |
+| `06b872f29` | docs(ecosystem): oxide-browser-verify kit |
+| `ee5a57da5` | feat(xmtp-v8): single-tab lock for the SDK 8 client (M3, behind the flag) |
 | `c9a4dc843` | (branch `claude/retire-routes-proposal`) chore(security): retire eight zero-caller routes (PROPOSAL, PENDING STEFAN) |
 
 The report commit that follows this table is the stack tip.
