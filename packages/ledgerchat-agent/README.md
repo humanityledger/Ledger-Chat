@@ -19,22 +19,36 @@ It is an MCP server, so it works with Claude Code, Claude Desktop and any MCP cl
 
 ## Status
 
-**Early: version 0.1.0.**
-- **Tested:** the bridge, the MCP tools and the transport, with a fake XMTP SDK, plus the real binary over stdio with a real MCP client (28 tests). The real SDK 8 loads and derives the agent's address offline.
-- **Not yet tested:** against a live backend.
-- **Requirements:**
-  - Ledger Chat's own XMTP backend (`xmtp.ledgerchat.org`, SDK 8). Ledger Chat moves to it before XMTP Labs shuts its network down on 1 Feb 2027.
-  - The Ledger Chat side (linking an agent, the agent credential route, the agent label). It is specified in [docs/LEDGERCHAT_SIDE.md](docs/LEDGERCHAT_SIDE.md) and not merged yet.
+**Version 0.2.0. Both sides are built; no live run yet.**
+- **This package:** 32 tests. They cover the bridge, the seven MCP tools and the transport against a fake XMTP SDK, plus the real binary spoken to over stdio by a real MCP client. The real SDK 8 loads and derives the agent's address offline.
+- **Ledger Chat side** (same repository):
+  - linking agents in Settings → AI agents;
+  - `POST /api/agents/xmtp-token`;
+  - agent cards with buttons in the chat.
+
+  It has its own tests (`test/unit/agents/`), and those parse this package's real output so the two sides cannot drift apart.
+- **Not verified yet:** a message through a live backend. That needs Ledger Chat's own XMTP backend (`xmtp.ledgerchat.org`, SDK 8), where Ledger Chat moves before XMTP Labs shuts its network down on 1 Feb 2027, plus `AGENT_KEY_PEPPER` set on the server.
 
 ## What the agent can do
 
 | Tool | What it does |
 |---|---|
 | `ledgerchat_notify` | Send you a short message ("tests are green, PR is up"). |
-| `ledgerchat_ask` | Ask you a question (with up to 6 numbered options) and wait up to 10 minutes. If you do not answer in time it returns `pending`, and the agent carries on. |
-| `ledgerchat_check` | Read your answer to an earlier question. |
+| `ledgerchat_ask` | Ask you a question with up to 6 options, shown as buttons. Waits up to 10 minutes; if you have not answered, returns `pending`. |
+| `ledgerchat_request_approval` | Ask you to approve one action, with a risk level. You see Approve / Decline. **Approved only when you tap Approve.** Any other reply declines, and silence is `pending`, never approval. |
+| `ledgerchat_withdraw` | Tell you a question no longer needs an answer; the card says so. |
+| `ledgerchat_check` | Read your answer to an earlier question or approval. |
 | `ledgerchat_read_messages` | Read what you sent on your own ("stop after this task"). |
 | `ledgerchat_status` | Connection, open questions, hourly send budget. |
+
+## What you see in Ledger Chat
+
+Messages from your own linked agents appear as cards labelled "Agent · name", using the name you gave it, never the name it writes itself. Agents never get the gold verified tick.
+- **Questions** show their options as buttons.
+- **Approvals** show their risk level, and ask you to confirm before an approval is sent.
+- **Your tap** is sent as an ordinary message ("K7Q2 2"), so the chat shows exactly what the agent received.
+
+The format is plain text that any XMTP app can read. It is specified, with tests on both sides, in `lib/agents/protocol.ts`.
 
 It cannot send money, read your other chats, or act as you. Payment *requests*, which you would approve with your passkey, are a later phase (see the spec).
 
@@ -63,7 +77,7 @@ Requires Node 22.12 or later.
      "mcpServers": {
        "ledgerchat": {
          "command": "npx",
-         "args": ["-y", "ledgerchat-agent@0.1.0", "serve"],
+         "args": ["-y", "ledgerchat-agent@0.2.0", "serve"],
          "env": {
            "LEDGERCHAT_OWNER": "0xYOUR_LEDGER_CHAT_ADDRESS",
            "LEDGERCHAT_AGENT_KEY": "lca_…",

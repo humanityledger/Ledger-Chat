@@ -136,7 +136,7 @@ test('MCP: tools are listed and work end to end over the protocol', async () => 
   const client = new Client({ name: 'test', version: '0' });
   await client.connect(b);
   const names = (await client.listTools()).tools.map((t) => t.name).sort();
-  assert.deepEqual(names, ['ledgerchat_ask', 'ledgerchat_check', 'ledgerchat_notify', 'ledgerchat_read_messages', 'ledgerchat_status']);
+  assert.deepEqual(names, ['ledgerchat_ask', 'ledgerchat_check', 'ledgerchat_notify', 'ledgerchat_read_messages', 'ledgerchat_request_approval', 'ledgerchat_status', 'ledgerchat_withdraw']);
 
   const n = await client.callTool({ name: 'ledgerchat_notify', arguments: { text: 'Migration done.' } });
   assert.equal(n.isError, undefined);

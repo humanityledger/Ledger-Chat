@@ -2133,3 +2133,21 @@ model CusdcBetaMember {
   noticeAckAt   DateTime?
   revokedAt     DateTime?
 }
+
+/// An AI agent linked by its owner (docs/design/AGENT_BRIDGE.md, packages/ledgerchat-agent): the agent
+/// has its own XMTP identity (agentAddress) and an agent key shown once; only the key's
+/// HMAC-SHA256(AGENT_KEY_PEPPER) is kept. A link buys a 10-minute credential for our own XMTP backend
+/// and the "Agent · name" label in its owner's chat, nothing else: no session, wallet or payment.
+model AgentLink {
+  id           String    @id @default(cuid())
+  ownerWallet  String
+  agentAddress String
+  name         String
+  keyHash      String    @unique
+  createdAt    DateTime  @default(now())
+  lastUsedAt   DateTime?
+  revokedAt    DateTime?
+
+  @@index([ownerWallet])
+  @@index([agentAddress])
+}

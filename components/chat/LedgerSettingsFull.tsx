@@ -1,4 +1,5 @@
 ﻿'use client';
+import { AgentsSettingsPanel } from '@/components/agents/AgentsSettingsPanel';
 import { pinLockEnabled } from '@/lib/auth/pin-lock';
 import { FEE_PRIVACY } from '@/lib/landing/content';
 import { hidesNotificationContent } from '@/lib/privacy/defaults';
@@ -196,6 +197,8 @@ const SETTINGS_SECTIONS: { title: string; items: SettingsItem[] }[] = [
       { id: 'identity', label: 'Verified identity', sublabel: 'ZKPassport: one person, one account', glyph: 'identity' as SettingsGlyphName },
       { id: 'security', label: 'Security', sublabel: pinLockEnabled() ? 'PIN lock, encryption, IP hiding' : 'Encryption, IP hiding', glyph: 'security' as SettingsGlyphName },
       { id: 'privacy', label: 'Privacy', sublabel: 'Last seen, read receipts, disappearing messages', glyph: 'privacy' as SettingsGlyphName },
+      // Agents that message their owner here (docs/design/AGENT_BRIDGE.md, packages/ledgerchat-agent).
+      { id: 'agents', label: 'AI agents', sublabel: 'Let your coding agent ask you before risky steps', glyph: 'chat' as SettingsGlyphName },
       { id: 'help', label: 'Help and service status', glyph: 'help' as SettingsGlyphName, href: '/status' },
       // Tickets with Ledger Chat: abuse, a child at risk, account, payments, appeals (16 Dec 2026, app/support).
       { id: 'support', label: 'Support and reports', sublabel: 'Write to Ledger Chat and follow your reports', glyph: 'help' as SettingsGlyphName, href: '/support' },
@@ -1062,6 +1065,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
             </ProfilePanel>
           )}
           {activeTab === 'identity' && <IdentitySettingsPanel wallet={walletAddrForDevices} />}
+          {activeTab === 'agents' && <AgentsSettingsPanel />}
           {activeTab === 'username' && <UsernameEditor onDone={() => setActiveTab('profile')} />}
           {activeTab === 'share' && <ProfileSharePanel address={walletAddrForDevices} onEditUsername={() => setActiveTab('username')} />}
 

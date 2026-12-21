@@ -160,6 +160,7 @@ export const PLAN: readonly Step[] = [
   del('AlphaMember', byWallet('walletAddress'), 'Closed alpha membership.'),
   del('CusdcBetaRequest', byWallet('walletAddress'), 'cUSDC beta request.'),
   del('CusdcBetaMember', byWallet('walletAddress'), 'cUSDC beta membership.'),
+  del('AgentLink', byWallet('ownerWallet'), 'AI agents you linked, with the hashes of their keys: once deleted, their keys stop working.'),
   keep('AlphaInvite', 'The invitation with the operator\'s sanctions and age check: a compliance record kept until its retention date (retainUntil, scripts/alpha/purge.mjs). To be named in the Privacy Policy (OD-8).'),
   keep('CusdcBetaInvite', 'The invitation with the operator\'s sanctions and age check: a compliance record kept for the operator\'s retention period. To be named in the Privacy Policy (OD-8).'),
   keep('FeeJuiceGrant', 'A network-fee grant to an Aztec address: a record of a transaction on a public blockchain.'),

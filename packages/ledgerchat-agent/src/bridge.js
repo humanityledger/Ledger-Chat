@@ -15,6 +15,8 @@ export class BridgeError extends Error {
 export const MAX_OUT = 1500;
 export const MAX_IN = 2000;
 export const MAX_OPTIONS = 6;
+export const MAX_OPTION_LEN = 80;
+export const RISKS = ['low', 'medium', 'high'];
 export const DEFAULT_WAIT_S = 120;
 export const MAX_WAIT_S = 600;
 const QUESTION_TTL_MS = 24 * 3600 * 1000;
@@ -83,24 +85,30 @@ export class Bridge {
     return { sent: true, messageId };
   }
 
-  async ask({ question, options = [], waitSeconds = DEFAULT_WAIT_S }) {
-    const q = clean(question);
+  /** One line of text per paragraph: the grammar uses blank lines to separate blocks (lib/agents/protocol.ts). */
+  static #oneBlock(s) { return clean(s).replace(/\n\s*\n+/g, '\n'); }
+  static #option(s) { return clean(s).replace(/\s+/g, ' '); }
+
+  async #pose({ kind, question, options, risk, waitSeconds }) {
+    const q = Bridge.#oneBlock(question);
     if (!q) throw new BridgeError('EMPTY', 'The question is empty.');
-    const opts = (options || []).map(clean).filter(Boolean);
+    const opts = (options || []).map(Bridge.#option).filter(Boolean);
     if (opts.length > MAX_OPTIONS) throw new BridgeError('TOO_MANY_OPTIONS', `At most ${MAX_OPTIONS} options.`);
+    if (opts.some((o) => o.length > MAX_OPTION_LEN)) throw new BridgeError('OPTION_TOO_LONG', `Each option is at most ${MAX_OPTION_LEN} characters.`);
     const wait = Math.max(0, Math.min(MAX_WAIT_S, Math.floor(Number(waitSeconds) || 0)));
     this.#expire();
     let code;
     do { code = this.makeCode(); } while (this.#questions.has(code));
-    const lines = [`Question ${code}`, q];
+    const lines = [`${kind === 'approval' ? 'Approval' : 'Question'} ${code}`, q];
+    if (risk) lines.push('', `Risk: ${risk}`);
     if (opts.length) lines.push('', opts.map((o, i) => `${i + 1}) ${o}`).join('   '));
-    lines.push('', opts.length ? 'Reply with the number or in your own words.' : 'Reply in your own words.');
+    lines.push('', kind === 'approval' ? 'Reply 1 to approve. Anything else declines.' : opts.length ? 'Reply with the number or in your own words.' : 'Reply in your own words.');
     const body = lines.join('\n');
     if (body.length > MAX_OUT) throw new BridgeError('TOO_LONG', `Question is too long (${body.length} of ${MAX_OUT} characters).`);
-    const record = { code, question: q, options: opts, askedAt: this.now(), status: 'pending', answer: null, choice: null, answeredAt: null };
+    const record = { kind, code, question: q, options: opts, risk: risk ?? null, askedAt: this.now(), status: 'pending', answer: null, choice: null, answeredAt: null };
     this.#questions.set(code, record);
     try {
-      record.messageId = await this.#send(body, `ask:${code}`);
+      record.messageId = await this.#send(body, `${kind}:${code}`);
     } catch (e) {
       this.#questions.delete(code);
       throw e;
@@ -109,15 +117,47 @@ export class Bridge {
     return this.check({ questionId: code });
   }
 
+  async ask({ question, options = [], waitSeconds = DEFAULT_WAIT_S }) {
+    return this.#pose({ kind: 'question', question, options, waitSeconds });
+  }
+
+  /**
+   * Ask for approval of one action. Approved only when the owner taps Approve (or replies exactly
+   * "1" or "Approve"); any other reply is a decline. No answer in time is "pending", never approval.
+   */
+  async requestApproval({ action, details = '', risk = 'medium', waitSeconds = DEFAULT_WAIT_S }) {
+    if (!RISKS.includes(risk)) throw new BridgeError('BAD_RISK', 'risk is low, medium or high.');
+    const a = clean(action);
+    if (!a) throw new BridgeError('EMPTY', 'Say what you want to do.');
+    const question = [a, clean(details)].filter(Boolean).join('\n');
+    return this.#pose({ kind: 'approval', question, options: ['Approve', 'Decline'], risk, waitSeconds });
+  }
+
+  /** Tell the owner a question no longer needs an answer. */
+  async withdraw({ questionId }) {
+    const code = String(questionId || '').replace(/^#/, '').toUpperCase();
+    const r = this.#questions.get(code);
+    if (!r) throw new BridgeError('UNKNOWN_QUESTION', `No open question ${code}.`);
+    if (r.status !== 'pending') throw new BridgeError('NOT_PENDING', `Question ${code} is already ${r.status}.`);
+    await this.#send(`Question ${code} withdrawn.`, `withdraw:${code}`);
+    r.status = 'withdrawn';
+    for (const w of this.#waiters.get(code) ?? []) w();
+    this.#waiters.delete(code);
+    return { status: 'withdrawn', questionId: code };
+  }
+
   check({ questionId }) {
     const code = String(questionId || '').replace(/^#/, '').toUpperCase();
     const r = this.#questions.get(code);
     if (!r) throw new BridgeError('UNKNOWN_QUESTION', `No open question ${code}. Questions expire after 24 hours.`);
+    if (r.status === 'withdrawn') return { status: 'withdrawn', questionId: code };
     if (r.status !== 'answered') return { status: 'pending', questionId: code, askedAt: new Date(r.askedAt).toISOString() };
-    return {
-      status: 'answered', questionId: code, answer: r.answer, choice: r.choice,
-      choiceText: r.choice ? r.options[r.choice - 1] : null, answeredAt: new Date(r.answeredAt).toISOString(), note: UNTRUSTED_NOTE,
-    };
+    const base = { questionId: code, answer: r.answer, answeredAt: new Date(r.answeredAt).toISOString(), note: UNTRUSTED_NOTE };
+    if (r.kind === 'approval') {
+      const approved = r.choice === 1;
+      return { status: approved ? 'approved' : 'declined', approved, ...base };
+    }
+    return { status: 'answered', choice: r.choice, choiceText: r.choice ? r.options[r.choice - 1] : null, ...base };
   }
 
   readMessages() {

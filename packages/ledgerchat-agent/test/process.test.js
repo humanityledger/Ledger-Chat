@@ -30,7 +30,7 @@ test('binary: init, whoami, and an MCP session over stdio', async () => {
   const client = new Client({ name: 'test', version: '0' });
   await client.connect(transport);
   const tools = (await client.listTools()).tools.map((t) => t.name).sort();
-  assert.deepEqual(tools, ['ledgerchat_ask', 'ledgerchat_check', 'ledgerchat_notify', 'ledgerchat_read_messages', 'ledgerchat_status']);
+  assert.deepEqual(tools, ['ledgerchat_ask', 'ledgerchat_check', 'ledgerchat_notify', 'ledgerchat_read_messages', 'ledgerchat_request_approval', 'ledgerchat_status', 'ledgerchat_withdraw']);
   const r = await client.callTool({ name: 'ledgerchat_status', arguments: {} });
   assert.equal(r.isError, true, 'no backend here, so connecting must fail cleanly, not crash');
   assert.match(r.content[0].text, /ERROR/);

@@ -1,0 +1,128 @@
+'use client';
+/**
+ * Settings > AI agents (docs/design/AGENT_BRIDGE.md §3): link an agent, see when each was last used,
+ * revoke one. The agent key is shown once, right after linking, and never again.
+ */
+import React, { useState } from 'react';
+import { Bot, Copy, Check, Trash2 } from 'lucide-react';
+import { useT } from '@/lib/i18n/client';
+import { useLinkedAgents } from '@/lib/agents/linked-agents';
+
+const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
+const NAME_RE = /^[\p{L}\p{N} ._-]{1,40}$/u;
+
+const ERRORS: Record<string, string> = {
+  BAD_ADDRESS: 'That is not an agent address. Run "npx ledgerchat-agent init" and paste the address it prints.',
+  BAD_NAME: 'Use up to 40 letters, numbers, spaces, dots, dashes or underscores.',
+  SELF_LINK: 'That is your own address. Paste the address of the agent.',
+  ALREADY_LINKED: 'This agent is already linked.',
+  TOO_MANY_AGENTS: 'You can link up to 5 agents. Revoke one first.',
+  RATE_LIMITED: 'Too many attempts. Try again in an hour.',
+  NOT_CONFIGURED: 'Agents are not available on this server yet.',
+};
+
+function short(a: string) { return `${a.slice(0, 6)}…${a.slice(-4)}`; }
+
+export function AgentsSettingsPanel() {
+  const t = useT();
+  const { status, agents, refresh } = useLinkedAgents();
+  const [address, setAddress] = useState('');
+  const [name, setName] = useState('Claude Code');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [newKey, setNewKey] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const active = agents.filter((a) => !a.revokedAt);
+  const valid = ADDRESS_RE.test(address.trim()) && NAME_RE.test(name.trim());
+
+  async function link() {
+    if (!valid || busy) return;
+    setBusy(true); setError(null); setNewKey(null);
+    try {
+      const res = await fetch('/api/agents', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ address: address.trim(), name: name.trim() }) });
+      const body = await res.json().catch(() => null);
+      if (!res.ok) { setError(ERRORS[body?.error] ?? 'The agent was not linked. Try again.'); return; }
+      setNewKey(String(body.agentKey));
+      setAddress('');
+      await refresh();
+    } catch {
+      setError('The agent was not linked. Check your connection and try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function revoke(id: string) {
+    if (busy) return;
+    setBusy(true); setError(null);
+    try {
+      const res = await fetch(`/api/agents/${encodeURIComponent(id)}`, { method: 'DELETE', credentials: 'same-origin' });
+      if (!res.ok) setError('The agent was not revoked. Try again.');
+      await refresh();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="max-w-2xl mx-auto w-full px-4 py-5 pb-16 space-y-5" data-testid="agents-settings">
+      <div className="rounded-[20px] border border-[#e4e7ec] bg-white p-5 space-y-2">
+        <p className="flex items-center gap-2 text-[15px] font-semibold text-[#15171c]"><Bot size={18} strokeWidth={2} aria-hidden="true" />{t('AI agents')}</p>
+        <p className="text-[14px] leading-relaxed text-[#3f4552]">{t('A linked agent, such as Claude Code on your computer, can message you here and ask before risky steps. It has its own identity, sees only your chat with it, and cannot send money or act as you.')}</p>
+      </div>
+
+      {status === 'off' ? (
+        <p className="text-[14px] text-[#5f6673]">{t('Agents are not available on this server yet.')}</p>
+      ) : (
+        <>
+          <div className="rounded-[20px] border border-[#e4e7ec] bg-white p-5 space-y-3">
+            <p className="text-[14px] font-semibold text-[#15171c]">{t('Link an agent')}</p>
+            <label className="block text-[13px] text-[#3f4552]">
+              {t('Agent address')}
+              <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="0x…" spellCheck={false} autoComplete="off" className="mt-1 w-full rounded-[12px] border border-[#e4e7ec] px-3 py-2 font-mono text-[13px]" />
+            </label>
+            <label className="block text-[13px] text-[#3f4552]">
+              {t('Name shown on its messages')}
+              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} className="mt-1 w-full rounded-[12px] border border-[#e4e7ec] px-3 py-2 text-[14px]" />
+            </label>
+            <button type="button" disabled={!valid || busy} onClick={link} className="min-h-[44px] w-full rounded-full bg-[#15171c] text-[14px] font-semibold text-white disabled:opacity-50">{busy ? t('Linking…') : t('Link agent')}</button>
+            {error && <p className="text-[13px] text-[#b3261e]" role="alert">{t(error)}</p>}
+          </div>
+
+          {newKey && (
+            <div className="rounded-[20px] border border-[#15171c] bg-[#f7f8fa] p-5 space-y-2" data-testid="agent-key-once">
+              <p className="text-[14px] font-semibold text-[#15171c]">{t('Agent key')}</p>
+              <p className="text-[13px] text-[#3f4552]">{t('Copy it into LEDGERCHAT_AGENT_KEY on the computer where the agent runs. Ledger Chat will not show this again.')}</p>
+              <code className="block break-all rounded-[10px] bg-white p-3 font-mono text-[12.5px] text-[#15171c]">{newKey}</code>
+              <button type="button" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#15171c]" onClick={() => { void navigator.clipboard?.writeText(newKey).then(() => setCopied(true)); }}>
+                {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}{copied ? t('Copied') : t('Copy')}
+              </button>
+            </div>
+          )}
+
+          <div className="rounded-[20px] border border-[#e4e7ec] bg-white p-5 space-y-3">
+            <p className="text-[14px] font-semibold text-[#15171c]">{t('Linked agents')}</p>
+            {active.length === 0 ? (
+              <p className="text-[13.5px] text-[#5f6673]">{t('No agents linked.')}</p>
+            ) : (
+              <ul className="divide-y divide-[#eef0f3]">
+                {active.map((a) => (
+                  <li key={a.id} className="flex items-center justify-between gap-3 py-2.5">
+                    <div className="min-w-0">
+                      <p className="truncate text-[14px] font-medium text-[#15171c]">{a.name}</p>
+                      <p className="font-mono text-[12px] text-[#5f6673]">{short(a.agentAddress)} · {a.lastUsedAt ? t('Last used {date}', { date: new Date(a.lastUsedAt).toLocaleString() }) : t('Not used yet')}</p>
+                    </div>
+                    <button type="button" disabled={busy} onClick={() => revoke(a.id)} className="inline-flex items-center gap-1 rounded-full border border-[#e4e7ec] px-3 py-1.5 text-[13px] font-semibold text-[#b3261e] disabled:opacity-50">
+                      <Trash2 size={14} aria-hidden="true" />{t('Revoke')}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

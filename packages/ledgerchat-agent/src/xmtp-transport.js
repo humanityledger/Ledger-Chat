@@ -28,7 +28,7 @@ export class XmtpTransport {
   #stream = null;
   #loop = null;
 
-  constructor({ cfg, keyBytes, credentials, appVersion = 'ledgerchat-agent/0.1.0', sdk = null, log = () => {}, backoff = BACKOFF_MS, sleep = (ms, signal) => new Promise((r) => { const t = setTimeout(r, ms); t.unref?.(); signal?.addEventListener('abort', () => { clearTimeout(t); r(); }, { once: true }); }) }) {
+  constructor({ cfg, keyBytes, credentials, appVersion = 'ledgerchat-agent/0.2.0', sdk = null, log = () => {}, backoff = BACKOFF_MS, sleep = (ms, signal) => new Promise((r) => { const t = setTimeout(r, ms); t.unref?.(); signal?.addEventListener('abort', () => { clearTimeout(t); r(); }, { once: true }); }) }) {
     this.cfg = cfg;
     this.keyBytes = keyBytes;
     this.credentials = credentials;

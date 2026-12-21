@@ -24,6 +24,9 @@ import { PREMIUM_STICKERS, RenderPremiumSticker } from './StickerPicker';
 import { useLinkPreview, extractFirstUrl, LinkPreviewCard } from './LedgerLinkPreview';
 import dynamic from 'next/dynamic';
 import { isAgreementMessage } from '@/lib/aztec/agreement-message';
+import { parseAgentMessage } from '@/lib/agents/protocol';
+import { activeAgentFor, useLinkedAgents } from '@/lib/agents/linked-agents';
+import { AgentMessageCard } from '@/components/agents/AgentMessageCard';
 import { parseMeeting } from '@/lib/chat/meeting';
 import { MeetingCard } from './MeetingCard';
 import { parseAttachmentMessage } from '@/lib/chat/remote-attachment';
@@ -133,6 +136,11 @@ export interface MessageProps {
   senderLabel?: string;
   /** The group sender's wallet, for the gold tick next to their name (ZKPassport). */
   senderAddress?: string;
+  /**
+   * The other person's wallet address in a direct conversation. When it is one of this account's own
+   * linked agents, its messages are shown as agent cards (docs/design/AGENT_BRIDGE.md §3).
+   */
+  dmPeerAddress?: string;
   /** Addresses a record was sealed for. Ledger Record checks this set before it decrypts. */
   recordMembers?: string[];
   /**
@@ -693,9 +701,10 @@ MessageTicks.displayName = 'MessageTicks';
 export const MessageBubble = React.memo(({
   msg, isMe, showDate, dateStr, fontFamily, fontSizePx, bubbleStyle = 'default',
   clientInboxId, onReply, onReact, onContextMenu, onOpenLightbox,
-  formatMessagePreview, onVotePoll, onJoinGroupCall, dmPeerInboxId, senderLabel, senderAddress, recordMembers, enter = false, onRetry, onDiscard, replySender,
+  formatMessagePreview, onVotePoll, onJoinGroupCall, dmPeerInboxId, senderLabel, senderAddress, dmPeerAddress, recordMembers, enter = false, onRetry, onDiscard, replySender,
 }: MessageProps) => {
   const tr = useT();
+  const { agents: linkedAgents } = useLinkedAgents();
   const controls = useAnimation();
   // Captured at mount only (see `enter`). The class carries `will-change`, removed when the
   // animation ends so the layer is not kept alive for every bubble on screen.
@@ -782,6 +791,10 @@ export const MessageBubble = React.memo(({
   const isZkInvoice  = content.startsWith('__ZK_INVOICE__');
   // Escrow / stream invitations and Aztec address announcements (lib/aztec/agreement-message.ts).
   const isAgreement  = isAgreementMessage(content);
+  // A message from one of this account's own linked agents (lib/agents): only in a DM with the
+  // agent's address, never from me, never in a group. The text alone proves nothing.
+  const agentLink = !isMe && dmPeerAddress ? activeAgentFor(dmPeerAddress, linkedAgents) : null;
+  const agentMessage = agentLink ? parseAgentMessage(content) : null;
   // Encrypted voice notes, photos, videos and files (lib/chat/remote-attachment.ts).
   // The message carries the decryption key: it is never shown as text.
   const remoteAttachment = isAgreement ? null : parseAttachmentMessage(content);
@@ -1006,6 +1019,8 @@ export const MessageBubble = React.memo(({
                 </p>
                 <p className="text-[13px] text-[#475061] leading-snug mt-1">{tr("This device could not read it. You can ask them to send it again.")}</p>
               </div>
+            ) : agentLink && agentMessage ? (
+              <AgentMessageCard message={agentMessage} linkName={agentLink.name} peerAddress={agentLink.agentAddress} />
             ) : isAgreement ? (
               <AgreementCard raw={content} isMe={isMe} dmPeerInboxId={dmPeerInboxId} senderInboxId={msg.senderInboxId} selfInboxId={clientInboxId} sentAtMs={typeof msg.sentAtNs === 'number' ? (msg.sentAtNs > 1e15 ? msg.sentAtNs / 1e6 : msg.sentAtNs) : undefined} />
             ) : meeting ? (
