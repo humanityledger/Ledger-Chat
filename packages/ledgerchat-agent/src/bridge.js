@@ -381,6 +381,17 @@ export class Bridge {
     };
   }
 
+  /** Removes and returns the owner's commands ("/stop", "/status", …) from the unread messages, leaving the rest. */
+  takeCommands() {
+    const cmds = [];
+    this.#inbox = this.#inbox.filter((m) => {
+      if (/^\/[a-z]+\b/i.test(m.text.trim())) { cmds.push(m.text.trim()); return false; }
+      return true;
+    });
+    if (cmds.length) this.#persist();
+    return cmds;
+  }
+
   /** readMessages, but waits up to waitSeconds for one to arrive when there are none. */
   async nextMessages({ waitSeconds = 0 } = {}) {
     const s = Math.max(0, Math.min(MAX_WAIT_S, Math.floor(Number(waitSeconds) || 0)));

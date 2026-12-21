@@ -41,11 +41,21 @@ function intIn(raw, name, def, min, max) {
  * LEDGERCHAT_AGENT_NAME     how the agent signs its messages (default "Claude Code")
  * LEDGERCHAT_HOME           where the agent keeps its XMTP key, database and open questions (default ~/.ledgerchat-agent)
  * LEDGERCHAT_MAX_PER_HOUR   messages the agent may send per hour (default 20, max 1000)
+ * LEDGERCHAT_WORKDIR        run: the folder tasks work in (default: the current folder)
+ * LEDGERCHAT_PROFILE        run: chat | read (default) | code; what tasks may do. Set here, never from the phone
+ * LEDGERCHAT_CLAUDE_BIN     run: the Claude Code command (default claude)
+ * LEDGERCHAT_TASK_TIMEOUT_MIN run: minutes before a task is stopped (default 30, max 240)
  * LEDGERCHAT_LANGUAGE       language of the bridge's own notices: en (default), es, ro
  * LEDGERCHAT_AWAY_NOTICE_S  tell the owner nobody is reading after this many seconds (default 90; 0 = never)
  */
 export const NETWORKS = ['labs', 'self-hosted'];
 const LANGS = ['en', 'es', 'ro'];
+export const PROFILE_NAMES = ['chat', 'read', 'code'];
+function profile(raw) {
+  const p = String(raw || 'read').trim().toLowerCase();
+  if (!PROFILE_NAMES.includes(p)) throw new ConfigError(`LEDGERCHAT_PROFILE must be one of: ${PROFILE_NAMES.join(', ')}.`);
+  return p;
+}
 function language(raw) {
   const l = String(raw || 'en').trim().toLowerCase().slice(0, 2);
   if (!LANGS.includes(l)) throw new ConfigError(`LEDGERCHAT_LANGUAGE must be one of: ${LANGS.join(', ')}.`);
@@ -71,6 +81,11 @@ export function loadConfig(env = process.env, { requireOwner = true, urls = true
     appUrl: origin(env.LEDGERCHAT_APP_URL, 'https://ledgerchat.org', 'LEDGERCHAT_APP_URL'),
     agentName: String(env.LEDGERCHAT_AGENT_NAME || 'Claude Code').replace(/[^\p{L}\p{N} ._-]/gu, '').slice(0, 40) || 'Agent',
     maxPerHour: intIn(env.LEDGERCHAT_MAX_PER_HOUR, 'LEDGERCHAT_MAX_PER_HOUR', 20, 1, 1000),
+    // `run` only: where tasks run, what they may do, which Claude Code, how long a task may take.
+    workdir: resolve(env.LEDGERCHAT_WORKDIR || process.cwd()),
+    profile: profile(env.LEDGERCHAT_PROFILE),
+    claudeBin: String(env.LEDGERCHAT_CLAUDE_BIN || 'claude'),
+    taskTimeoutMs: intIn(env.LEDGERCHAT_TASK_TIMEOUT_MIN, 'LEDGERCHAT_TASK_TIMEOUT_MIN', 30, 1, 240) * 60_000,
     language: language(env.LEDGERCHAT_LANGUAGE),
     awayAfterMs: intIn(env.LEDGERCHAT_AWAY_NOTICE_S, 'LEDGERCHAT_AWAY_NOTICE_S', 90, 0, 3600) * 1000,
     agentKey: env.LEDGERCHAT_AGENT_KEY || '',
