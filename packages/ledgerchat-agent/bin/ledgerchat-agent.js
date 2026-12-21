@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // ledgerchat-agent: init | whoami | doctor | serve | send-test
+import { existsSync } from 'node:fs';
 import { loadConfig, ConfigError, redacted } from '../src/config.js';
 import { createKey, loadKey, KeystoreError } from '../src/keystore.js';
 import { AgentCredentialSource } from '../src/credentials.js';
@@ -16,10 +17,12 @@ Commands
   whoami      print the agent's address
   doctor      check the setup step by step and say how to fix what is wrong
               (sends nothing; --offline skips the XMTP backend)
+  run         talk to this computer from Ledger Chat: each message you send becomes a
+              Claude Code task in LEDGERCHAT_WORKDIR with LEDGERCHAT_PROFILE (chat, read, code)
   serve       run the MCP server on stdio (what Claude Code / Claude Desktop start)
   send-test   send one test message to the owner and exit
 
-Environment (serve, send-test)
+Environment (run, serve, send-test)
   LEDGERCHAT_OWNER        your Ledger Chat account address (0x...)
   LEDGERCHAT_AGENT_KEY    the key Ledger Chat shows once when you link this agent
   LEDGERCHAT_AGENT_NAME   name shown on its messages (default "Claude Code")
@@ -29,6 +32,10 @@ Environment (serve, send-test)
   LEDGERCHAT_APP_URL      Ledger Chat origin (default https://ledgerchat.org)
   LEDGERCHAT_HOME         key, database and open questions (default ~/.ledgerchat-agent)
   LEDGERCHAT_MAX_PER_HOUR send budget (default 20, max 1000)
+  LEDGERCHAT_WORKDIR      run: folder the tasks work in (default: current folder)
+  LEDGERCHAT_PROFILE      run: chat | read (default) | code — set here, never from the phone
+  LEDGERCHAT_CLAUDE_BIN   run: Claude Code command (default claude)
+  LEDGERCHAT_TASK_TIMEOUT_MIN run: minutes before a task is stopped (default 30)
   LEDGERCHAT_LANGUAGE     language of the agent's own notices: en, es, ro (default en)
   LEDGERCHAT_AWAY_NOTICE_S seconds before telling you nobody is reading (default 90; 0 = never)`;
 
@@ -98,6 +105,32 @@ async function main(argv) {
     process.on('SIGTERM', shutdown);
     process.stdin.on('end', shutdown); // the MCP client went away: do not linger as an orphan
     return null; // keep running
+  }
+  if (cmd === 'run') {
+    const cfg = loadConfig(process.env);
+    if (!existsSync(cfg.workdir)) throw new ConfigError(`LEDGERCHAT_WORKDIR ${cfg.workdir} does not exist.`);
+    err(`ledgerchat-agent ${VERSION}: listening for ${cfg.owner} on ${cfg.network === 'labs' ? `the XMTP Labs ${cfg.labsEnv} network` : cfg.backendUrl}`);
+    err(`tasks run in ${cfg.workdir} with profile "${cfg.profile}" (${cfg.claudeBin}); Ctrl+C to stop`);
+    const bridge = await connect(cfg);
+    await bridge.start();
+    const { startLocalMcp } = await import('../src/local-mcp.js');
+    const { Daemon } = await import('../src/daemon.js');
+    const local = await startLocalMcp(bridge, { log: err });
+    const daemon = new Daemon({ bridge, local, cfg, log: err });
+    let closing = false;
+    const shutdown = async () => {
+      if (closing) return;
+      closing = true;
+      await daemon.stop().catch(() => {});
+      await bridge.goodbye().catch(() => {});
+      await local.close().catch(() => {});
+      await bridge.stop().catch(() => {});
+      process.exit(0);
+    };
+    process.on('SIGINT', shutdown);
+    process.on('SIGTERM', shutdown);
+    daemon.loop().catch((e) => { err(`ledgerchat-agent: ${e?.stack ?? e}`); shutdown(); });
+    return null;
   }
   err(`Unknown command "${cmd}".\n\n${HELP}`);
   return 2;

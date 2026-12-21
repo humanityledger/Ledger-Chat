@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.6.0 (2026-12-21)
+
+**`ledgerchat-agent run`: talk to your computer from Ledger Chat.** Until now an agent heard you only while a Claude Code session on screen was looping over `ledgerchat_read_messages`, and every idle minute of that loop cost model usage. Now:
+
+- **A daemon waits for your messages without using the model.** It keeps the one XMTP connection open.
+- **Each message is a task.** Claude Code runs it headless (`claude -p`) in `LEDGERCHAT_WORKDIR` and sends you the answer, split into phone-sized messages.
+  - Follow-up messages continue the same Claude conversation (`--resume`) until you send `/new`.
+  - The task can still ask you questions and approvals with one tap. It talks to the daemon's bridge over local MCP: 127.0.0.1, a random bearer token per start, the Host header checked, and the config file readable only by you and removed on stop.
+- **Commands from the phone:** `/status`, `/stop`, `/new`, `/help`.
+- **What a task may do is set on the computer, never from the phone** (`LEDGERCHAT_PROFILE`):
+  - `chat`: talk only;
+  - `read` (default): read files and git history;
+  - `code`: edit files, run the project's tests, commit locally.
+
+  No profile can push, install or reach the network. The tools are passed to Claude Code with `--allowedTools` under `--permission-mode dontAsk`, so everything else is refused. Only the bridge's MCP server is loaded (`--strict-mcp-config`). Your text goes in on stdin, never on a command line.
+- **Plain-language reports for every way a task ends:** Claude's usage limit, failures, timeouts (`LEDGERCHAT_TASK_TIMEOUT_MIN`, default 30) and stops.
+
+Verified here:
+- the real `claude` binary accepts the arguments and its JSON result is parsed;
+- the daemon reports the run's outcome to the chat.
+
+Not verified here: a signed-in Claude Code using the local MCP server end to end.
+
 ## 0.5.0 (2026-12-21)
 
 The agent no longer goes silent without saying why. Three notices are sent by the bridge itself, without the model, in the owner's language (`LEDGERCHAT_LANGUAGE`: `en`, `es` or `ro`).
