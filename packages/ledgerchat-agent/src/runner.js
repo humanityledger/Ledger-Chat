@@ -5,7 +5,7 @@
 //    (a headless run has nobody to ask);
 //  - --strict-mcp-config: only the bridge's MCP server, none of the user's other servers;
 //  - the owner's text goes in on stdin, never on the command line, so no shell ever parses it.
-import { spawn as nodeSpawn } from 'node:child_process';
+import { spawn as nodeSpawn, spawnSync } from 'node:child_process';
 
 export const PROFILES = {
   chat: {
@@ -84,9 +84,14 @@ export function runTask({ bin = 'claude', workdir, prompt, mcpConfigPath, profil
     let timedOut = false;
     let stopped = false;
     const finish = (r) => { if (!settled) { settled = true; clearTimeout(timer); resolve(r); } };
-    const timer = setTimeout(() => { timedOut = true; child.kill(); }, timeoutMs);
+    // On Windows the shell is the child; kill the whole tree, or Claude Code would keep running.
+    const kill = () => {
+      if (win && child.pid) spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true });
+      else child.kill();
+    };
+    const timer = setTimeout(() => { timedOut = true; kill(); }, timeoutMs);
     timer.unref?.();
-    signal?.addEventListener('abort', () => { stopped = true; child.kill(); }, { once: true });
+    signal?.addEventListener('abort', () => { stopped = true; kill(); }, { once: true });
     child.stdout?.on('data', (d) => { if (out.length < 2_000_000) out += d; });
     child.stderr?.on('data', (d) => { if (err.length < 200_000) err += d; });
     child.on('error', (e) => finish({ ok: false, text: e.code === 'ENOENT' ? `Claude Code was not found ("${bin}"). Install it, or set LEDGERCHAT_CLAUDE_BIN.` : `Claude Code failed to start: ${e.message}`, sessionId: null }));
