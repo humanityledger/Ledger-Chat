@@ -1,0 +1,19 @@
+oxide-browser-verify (documentation kit), part of Ledger Chat by Humanity Ledger.
+SPDX-License-Identifier: MIT OR Apache-2.0 (LICENSE-MIT, LICENSE-APACHE)
+
+The verification code this kit documents is first-party: lib/aztec/oxide/{nitro,x509,cbor,bytes,operation}.ts
+in https://github.com/humanityledger/Ledger-Chat. It depends on @noble/curves and @noble/hashes only, and on
+nothing under vendor/oxide.
+
+Attribution. The Oxide protocol, its enclave and its client are by Aztec Labs. Ledger Chat vendors part of the
+Oxide client, unmodified and SHA-256 pinned (vendor/oxide/VENDORED.json), from
+https://github.com/aztec-labs-eng/zkmoney-public at commit d3b7ea04361084e7112c195f3fdb63f83b689430, under that
+repository's MIT licence. This kit copies none of those files; the send pipeline that uses them
+(lib/aztec/oxide/pipeline.ts) is referenced, not included.
+
+Open questions to Aztec Labs (docs/aztec/OXIDE_INTEGRATION.md):
+- B3: confirmation of the official licence and release of the vendored Oxide client.
+- B4: the enclave receives the spender's master nullifier hiding key. Whether a key with that scope lets the
+  enclave recognise the spender's other nullifiers is unanswered. Anyone using Oxide should read that section.
+
+Ledger Chat is an independent project, not affiliated with Aztec Labs, the Aztec Foundation or Ledger SAS.
