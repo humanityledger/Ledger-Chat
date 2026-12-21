@@ -45,7 +45,7 @@ export const MAX_ACTIVITY = 2000;
 const MAX_ACCOUNTED = 400;
 
 /** Wallet records kept on this device across sign-out: no keys, no secrets, only what the wallet did. */
-export const WALLET_RECORD_PREFIXES = ['hl_aztec_activity_v1_', 'hl_aztec_balance_baseline_v1_', 'hl.payments.paidrequests.'] as const;
+export const WALLET_RECORD_PREFIXES = ['hl_aztec_activity_v1_', 'hl_aztec_balance_baseline_v1_', 'hl.payments.paidrequests.', 'hl.payments.noticeoutbox.'] as const;
 
 export function isWalletRecordKey(key: string): boolean {
   const k = String(key || '').toLowerCase();

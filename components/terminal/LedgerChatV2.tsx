@@ -127,6 +127,9 @@ import { encodeStreamPayload, type ZkPaymentStream } from '@/lib/zk/zkStreaming'
 import { agreementMessageKind, agreementPreview, isAgreementMessage } from '@/lib/aztec/agreement-message';
 import { PAY_REQUEST_EVENT, isPayPrefill, requestNamedInHistory, type PayPrefill } from '@/lib/payments/request-draft';
 import { parsePaymentMessage } from '@/lib/payments/payment-message';
+import { paymentNoticeDeduper } from '@/lib/payments/notice-outbox';
+import { usePaymentNoticeOutbox } from '@/hooks/usePaymentNoticeOutbox';
+import { PaymentNoticePending } from '@/components/chat/PaymentNoticePending';
 import { AZTEC_WALLET_CONFIG, networkLabel } from '@/lib/aztec/wallet/config';
 import { AlphaNetworkBanner } from '@/components/zk/AlphaNetworkBanner';
 import { SyncStatusStrip } from '@/components/chat/SyncStatusStrip';
@@ -2143,6 +2146,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   }, []);
   // Always-fresh ref to executeSend — avoids stale closure in event listeners
   const executeSendRef = useRef<((content: string, opts?: { to?: string }) => Promise<boolean>) | null>(null);
+  // E-314: payment notices that must not be lost when their send fails (lib/payments/notice-outbox.ts).
+  const noticeOutbox = usePaymentNoticeOutbox(!!client, (content, to) => executeSendRef.current?.(content, { to }) ?? Promise.resolve(false));
   // "Share my Aztec address" on an address request (components/chat/AgreementCard.tsx): signed for
   // this chat (G7) and posted here. A closed wallet opens first: the address comes from it.
   useEffect(() => {
@@ -9458,6 +9463,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   if (c.startsWith('__TYPING__')) return false;
                   return true;
                 })
+                  // E-314: one card per payment, even if its notice was sent again.
+                  .filter(paymentNoticeDeduper())
                   // Messages waiting to be sent later, at the end of the thread.
                   .filter(m => !(typeof m.id === 'string' && m.id.startsWith('sched_')))
                   .concat(scheduledForPeer(scheduledList, activePeer).map(sm => ({ id: sm.id, senderInboxId: client?.inboxId ?? '', content: sm.content, sentAtNs: sm.sendAt, conversationId: convId, status: 'scheduled' })));
@@ -9818,6 +9825,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     </>
                   )}
                   </AnimatePresence>
+
+                  {/* E-314: a payment that went out without its chat notice (lib/payments/notice-outbox.ts). */}
+                  <PaymentNoticePending records={noticeOutbox.problemsFor(activePeer)} onRetry={(tx) => { void noticeOutbox.retry(tx); }} />
 
                   {/* Thread and Bot UI */}
                   {threadParentId && (
@@ -11094,8 +11104,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
            dmPeerInboxId={activePeerInboxIdRef.current || activePeer}
            selfInboxId={(client as any)?.inboxId}
            onAskAddress={() => executeSend(buildAddressRequest())}
-           onSuccess={(paymentPayload, _result) => {
-             executeSend(paymentPayload);
+           onSuccess={(paymentPayload, result) => {
+             // E-314: the payment has a hash; its notice goes through the per-account outbox, so a failed or
+             // refused send is retried (rebuilt from Activity) instead of being lost.
+             void noticeOutbox.enqueueAndSend(paymentPayload, result.txHash, activePeer);
              setShowZkModal(false);
              setPayPrefill(null);
            }}

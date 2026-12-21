@@ -179,6 +179,14 @@ export function rememberPaidRequest(
   if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') window.dispatchEvent(new CustomEvent(EVENT));
 }
 
+/** E-314: the request this device paid with `txHash`, so a notice rebuilt later still names it. */
+export function ownRequestIdForTx(txHash: string, storage: Read = browserStorage()): string | null {
+  const tx = String(txHash || '').toLowerCase();
+  if (!tx) return null;
+  const hit = load(storage).filter((e) => e.by === 'me' && e.txHash === tx).pop();
+  return hit ? hit.id : null;
+}
+
 export function onPaidRequestsChange(fn: () => void): () => void {
   if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return () => {};
   window.addEventListener(EVENT, fn);

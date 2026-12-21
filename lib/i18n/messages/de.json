@@ -6160,5 +6160,7 @@
  "Before 31 December": "Vor dem 31. Dezember",
  "1 day left": "Noch 1 Tag",
  "{days} days left": "Noch {days} Tage",
- "This wallet holds money and only your Ethereum wallet opens it. After 31 December it still opens to move money out; the chat does not, until you verify.": "Diese Wallet enthält Geld und nur deine Ethereum-Wallet öffnet sie. Nach dem 31. Dezember öffnet sie sich weiterhin, um Geld abzuheben; der Chat nicht, bis du dich verifizierst."
+ "This wallet holds money and only your Ethereum wallet opens it. After 31 December it still opens to move money out; the chat does not, until you verify.": "Diese Wallet enthält Geld und nur deine Ethereum-Wallet öffnet sie. Nach dem 31. Dezember öffnet sie sich weiterhin, um Geld abzuheben; der Chat nicht, bis du dich verifizierst.",
+ "Payment sent. Chat notice pending.": "Zahlung gesendet. Chat-Hinweis ausstehend.",
+ "Payment sent. Its chat notice could not be rebuilt on this device. The payment itself is not affected.": "Zahlung gesendet. Ihr Chat-Hinweis konnte auf diesem Gerät nicht neu erstellt werden. Die Zahlung selbst ist nicht betroffen."
 }

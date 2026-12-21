@@ -6160,5 +6160,7 @@
  "Before 31 December": "Antes del 31 de diciembre",
  "1 day left": "Queda 1 día",
  "{days} days left": "Quedan {days} días",
- "This wallet holds money and only your Ethereum wallet opens it. After 31 December it still opens to move money out; the chat does not, until you verify.": "Esta cartera tiene dinero y solo tu cartera de Ethereum la abre. Después del 31 de diciembre seguirá abriéndose para sacar el dinero; el chat no, hasta que te verifiques."
+ "This wallet holds money and only your Ethereum wallet opens it. After 31 December it still opens to move money out; the chat does not, until you verify.": "Esta cartera tiene dinero y solo tu cartera de Ethereum la abre. Después del 31 de diciembre seguirá abriéndose para sacar el dinero; el chat no, hasta que te verifiques.",
+ "Payment sent. Chat notice pending.": "Pago enviado. Aviso en el chat pendiente.",
+ "Payment sent. Its chat notice could not be rebuilt on this device. The payment itself is not affected.": "Pago enviado. Su aviso en el chat no se pudo reconstruir en este dispositivo. El pago en sí no se ve afectado."
 }
