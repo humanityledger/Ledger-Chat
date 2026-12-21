@@ -51,7 +51,8 @@ describe('the verify route', () => {
     expect(route.indexOf('markVerified(nonce')).toBeGreaterThan(brake);
     expect(route.indexOf('bindPerson(wallet')).toBeGreaterThan(brake);
     expect(route).toMatch(/const isNew = !existing && !\(wallet && \(await bindingForWallet\(wallet\)\)\);/);
-    expect(route).toMatch(/if \(isNew\) \{\s*const max = dailyNewMax\(\);/);
+    // ID-04 (21 Dec 2026): the gate fails closed when the brake is set and the count cannot be read (brake-fail-closed.test.ts).
+    expect(route).toMatch(/if \(isNew\) \{[^}]*if \(!\(await newVerificationGate\(dailyNewMax\(\)\)\)\) return fail\(429, 'NEW_PAUSED'\);/);
   });
   it('counts only new people, and only once they verified', () => {
     expect(route).toMatch(/markVerified\(nonce, dKey, pKey, shown\);\s*if \(isNew\) await countNewVerification\(\);/);

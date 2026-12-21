@@ -50,6 +50,22 @@ export function newVerificationAllowed(today: number, max: number | null): boole
   return max === null || today < max;
 }
 
+const FAILED = Symbol('failed');
+
+/**
+ * ID-04 (21 Dec 2026): whether one more new person may verify now. Without a brake, always. With one, today's count
+ * must be readable: an unreadable count (Redis down or slower than 1.5 s) refuses, because the brake exists for an
+ * incident and must not open when the store fails. 0 pauses without reading anything.
+ */
+export async function newVerificationGate(max: number | null, now = new Date()): Promise<boolean> {
+  if (max === null) return true;
+  if (max <= 0) return false;
+  const r = redisClient as any;
+  const v = await bounded<string | null | typeof FAILED>((async () => r.get(newCountKey(dayOf(now))))(), FAILED);
+  if (v === FAILED) return false;
+  return newVerificationAllowed(Number(v) || 0, max);
+}
+
 /** Alert when today's new verifications are at least `minToday` and more than `factor` times the 14-day mean. */
 export const SPIKE = { factor: 5, minToday: 20 } as const;
 
