@@ -109,7 +109,6 @@ export function IdentityShowcase({ story, ctas }: { story: IdentityStory; ctas: 
 
       <div className={m.stageCol}>
         <div className={m.stage}>
-          <div className={m.stageGlow} aria-hidden="true" />
           {/* 1. The document and its chip */}
           <div className={m.docWrap} aria-hidden="true">
             <div className={m.doc}>
@@ -117,11 +116,10 @@ export function IdentityShowcase({ story, ctas }: { story: IdentityStory; ctas: 
               <div className={m.chip} />
               <i className={m.docLine} style={{ top: 152 }} /><i className={m.docLine} style={{ top: 168, right: 54 }} /><i className={m.docLine} style={{ top: 184, right: 90 }} />
             </div>
-            <i className={m.nfc} style={{ ['--i' as string]: 0 }} /><i className={m.nfc} style={{ ['--i' as string]: 1 }} /><i className={m.nfc} style={{ ['--i' as string]: 2 }} />
           </div>
           {/* 2. The face */}
           <div className={m.faceWrap} aria-hidden="true">
-            <div className={m.face}><i className={m.head} /><i className={m.shoulders} /><i className={m.scan} /></div>
+            <div className={m.face}><i className={m.head} /><i className={m.shoulders} /></div>
             <svg className={m.ticks} viewBox="0 0 300 300">
               {Array.from({ length: 72 }, (_, i) => {
                 const a = (i / 72) * Math.PI * 2 - Math.PI / 2;
