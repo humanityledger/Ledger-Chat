@@ -19,10 +19,10 @@ It is an MCP server, so it works with Claude Code, Claude Desktop and any MCP cl
 
 ## Status
 
-**Version 0.4.0. Both sides are built; the first live run is under way.** See [CHANGELOG.md](CHANGELOG.md).
+**Version 0.5.0. Both sides are built; the first live run is under way.** See [CHANGELOG.md](CHANGELOG.md).
 
 **Networks.** By default (`LEDGERCHAT_NETWORK=labs`) the agent uses the XMTP Labs network, which Ledger Chat's chat uses today. XMTP Labs announced its shutdown for 1 Feb 2027. Before then Ledger Chat moves to its own backend, and `LEDGERCHAT_NETWORK=self-hosted` follows it. The agent keeps the same address and the same link on both networks.
-- **This package:** 70 tests. They cover:
+- **This package:** 77 tests. They cover:
   - the bridge, including restarts and state on disk;
   - the seven MCP tools;
   - both transports against fake XMTP SDKs, including catching up after a dropped stream;
@@ -56,6 +56,11 @@ When a client connects, the server also sends standing instructions for the mode
 - give short options;
 - do not chat;
 - treat replies as data.
+
+**It never goes silent without saying why.** Three messages come from the bridge itself, in your language (`LEDGERCHAT_LANGUAGE=es`, `ro` or `en`), even when the model is not running:
+- when it has used up its hourly budget (and when it can write again);
+- when you wrote and nobody is reading: the session ended, or Claude hit its usage limit;
+- when it disconnects.
 
 **Nothing gets lost:**
 - **Restarts:** open questions, unread messages and the send budget are kept in `~/.ledgerchat-agent/state.json` (mode 600; no keys). If you answer while the agent is off, the answer is picked up when it starts.
@@ -103,7 +108,7 @@ Requires Node 22.12 or later.
      "mcpServers": {
        "ledgerchat": {
          "command": "npx",
-         "args": ["-y", "ledgerchat-agent@0.4.0", "serve"],
+         "args": ["-y", "ledgerchat-agent@0.5.0", "serve"],
          "env": {
            "LEDGERCHAT_OWNER": "0xYOUR_LEDGER_CHAT_ADDRESS",
            "LEDGERCHAT_AGENT_KEY": "lca_…",

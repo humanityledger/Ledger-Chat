@@ -40,9 +40,17 @@ function intIn(raw, name, def, min, max) {
  * LEDGERCHAT_AGENT_KEY      the agent key shown once when you link the agent in Ledger Chat (required for serve)
  * LEDGERCHAT_AGENT_NAME     how the agent signs its messages (default "Claude Code")
  * LEDGERCHAT_HOME           where the agent keeps its XMTP key, database and open questions (default ~/.ledgerchat-agent)
- * LEDGERCHAT_MAX_PER_HOUR   messages the agent may send per hour (default 20, max 200)
+ * LEDGERCHAT_MAX_PER_HOUR   messages the agent may send per hour (default 20, max 1000)
+ * LEDGERCHAT_LANGUAGE       language of the bridge's own notices: en (default), es, ro
+ * LEDGERCHAT_AWAY_NOTICE_S  tell the owner nobody is reading after this many seconds (default 90; 0 = never)
  */
 export const NETWORKS = ['labs', 'self-hosted'];
+const LANGS = ['en', 'es', 'ro'];
+function language(raw) {
+  const l = String(raw || 'en').trim().toLowerCase().slice(0, 2);
+  if (!LANGS.includes(l)) throw new ConfigError(`LEDGERCHAT_LANGUAGE must be one of: ${LANGS.join(', ')}.`);
+  return l;
+}
 export const LABS_ENVS = ['production', 'dev'];
 
 export function loadConfig(env = process.env, { requireOwner = true, urls = true } = {}) {
@@ -62,7 +70,9 @@ export function loadConfig(env = process.env, { requireOwner = true, urls = true
     backendUrl: origin(env.LEDGERCHAT_BACKEND_URL, 'https://xmtp.ledgerchat.org', 'LEDGERCHAT_BACKEND_URL'),
     appUrl: origin(env.LEDGERCHAT_APP_URL, 'https://ledgerchat.org', 'LEDGERCHAT_APP_URL'),
     agentName: String(env.LEDGERCHAT_AGENT_NAME || 'Claude Code').replace(/[^\p{L}\p{N} ._-]/gu, '').slice(0, 40) || 'Agent',
-    maxPerHour: intIn(env.LEDGERCHAT_MAX_PER_HOUR, 'LEDGERCHAT_MAX_PER_HOUR', 20, 1, 200),
+    maxPerHour: intIn(env.LEDGERCHAT_MAX_PER_HOUR, 'LEDGERCHAT_MAX_PER_HOUR', 20, 1, 1000),
+    language: language(env.LEDGERCHAT_LANGUAGE),
+    awayAfterMs: intIn(env.LEDGERCHAT_AWAY_NOTICE_S, 'LEDGERCHAT_AWAY_NOTICE_S', 90, 0, 3600) * 1000,
     agentKey: env.LEDGERCHAT_AGENT_KEY || '',
     owner: null,
   };

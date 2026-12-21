@@ -24,10 +24,12 @@ const fail = (e) => ({ isError: true, content: [{ type: 'text', text: e instance
 export function createServer(bridge) {
   const server = new McpServer({ name: 'ledgerchat', version: VERSION }, { instructions: INSTRUCTIONS });
   const guard = (fn) => async (args) => {
+    bridge.activity?.();
     try { await bridge.start(); return ok(await fn(args ?? {})); } catch (e) { return fail(e); }
   };
   // Status must answer even when the bridge cannot connect: that is when it is needed most.
   const statusTool = async () => {
+    bridge.activity?.();
     try { await bridge.start(); } catch { /* reported in lastError */ }
     try { return ok({ version: VERSION, ...bridge.status() }); } catch (e) { return fail(e); }
   };

@@ -13,6 +13,7 @@
 // in the app runs this file to keep the two in step. Do not change what is sent without changing both.
 import { randomInt, createHash } from 'node:crypto';
 import { STATE_VERSION } from './state.js';
+import { notice, clockTime } from './notices.js';
 
 export class BridgeError extends Error {
   constructor(code, message) { super(message); this.code = code; }
@@ -60,8 +61,15 @@ export class Bridge {
   #starting = null;
   #lastError = null;
   #persistFailed = false;
+  #limitNotified = false;  // the "budget used" notice went out for the current window
+  #listening = 0;          // tool calls waiting for the owner right now
+  #lastActivity;           // the last tool call
+  #awayNotified = false;   // the "not reading" notice went out since the last tool call
+  #awayTimer = null;
 
-  constructor({ transport, agentName = 'Agent', maxPerHour = 20, now = () => Date.now(), code = null, store = null, log = () => {}, retryDelayMs = 1500, sleep = null }) {
+  constructor({ transport, agentName = 'Agent', maxPerHour = 20, now = () => Date.now(), code = null, store = null, log = () => {}, retryDelayMs = 1500, sleep = null, language = 'en', awayAfterMs = 90_000 }) {
+    this.language = language;
+    this.awayAfterMs = awayAfterMs;
     this.transport = transport;
     this.agentName = agentName;
     this.maxPerHour = maxPerHour;
@@ -71,7 +79,58 @@ export class Bridge {
     this.retryDelayMs = retryDelayMs;
     this.sleep = sleep || ((ms) => new Promise((r) => setTimeout(r, ms)));
     this.makeCode = code || (() => Array.from({ length: 4 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join(''));
+    this.#lastActivity = this.now();
     this.#restore(store?.load?.() ?? null);
+  }
+
+  // ---------- notices the bridge sends on its own ----------
+
+  /** Called by the MCP server on every tool call: someone is reading. */
+  activity() {
+    this.#lastActivity = this.now();
+    this.#awayNotified = false;
+  }
+
+  #listen(p) {
+    this.#listening++;
+    this.activity();
+    return p.finally(() => { this.#listening--; this.activity(); });
+  }
+
+  /**
+   * When the owner writes and no tool call reads it within awayAfterMs, say so once, until the next tool
+   * call. Covers a finished session, Claude's usage limit and a paused agent: the model is not running,
+   * but this process is.
+   */
+  #scheduleAway() {
+    if (!this.awayAfterMs || this.#awayTimer || this.#awayNotified) return;
+    const sinceWrite = this.now();
+    this.#awayTimer = setTimeout(async () => {
+      this.#awayTimer = null;
+      if (this.#awayNotified || this.#listening > 0 || this.#lastActivity > sinceWrite || !this.#inbox.length || !this.#started) return;
+      this.#awayNotified = true;
+      await this.#sendNotice('away').catch((e) => this.log(`ledgerchat-agent: away notice not sent (${e?.message ?? e})`));
+    }, this.awayAfterMs);
+    this.#awayTimer.unref?.();
+  }
+
+  async #sendNotice(key, ...args) {
+    const text = notice(this.language, key, ...args);
+    const k = createHash('sha256').update(`${key}:${this.now()}`).digest('hex').slice(0, 32);
+    return this.#send(text, k);
+  }
+
+  /** On shutdown: tell the owner, best effort, without waiting long. */
+  async goodbye({ timeoutMs = 3000 } = {}) {
+    if (!this.#started) return false;
+    clearTimeout(this.#awayTimer);
+    this.#awayTimer = null;
+    let timer;
+    const sent = this.#sendNotice('bye').then(() => true, () => false);
+    const late = new Promise((r) => { timer = setTimeout(() => r(false), timeoutMs); }); // not unref: shutdown must wait for it
+    const r = await Promise.race([sent, late]);
+    clearTimeout(timer);
+    return r;
   }
 
   // ---------- state across restarts ----------
@@ -155,6 +214,8 @@ export class Bridge {
   }
 
   async stop() {
+    clearTimeout(this.#awayTimer);
+    this.#awayTimer = null;
     await this.transport.stop?.();
     this.#started = false;
     this.#persist();
@@ -162,17 +223,24 @@ export class Bridge {
 
   // ---------- sending ----------
 
-  #budget() {
+  async #budget() {
     const cutoff = this.now() - 3600_000;
     this.#sent = this.#sent.filter((t) => t > cutoff);
-    if (this.#sent.length >= this.maxPerHour) {
-      throw new BridgeError('RATE_LIMIT', `Send budget used: ${this.maxPerHour} messages in the last hour. Wait, or raise LEDGERCHAT_MAX_PER_HOUR.`);
+    if (this.#sent.length < this.maxPerHour) { this.#limitNotified = false; return; }
+    const freeAt = this.#sent[0] + 3600_000;
+    // Tell the owner once per window, beyond the budget, so a silent agent is never a mystery.
+    if (!this.#limitNotified) {
+      this.#limitNotified = true;
+      const text = `[${this.agentName}] ${notice(this.language, 'limit', this.maxPerHour, clockTime(freeAt))}`;
+      await this.transport.send(text, createHash('sha256').update(`limit:${freeAt}`).digest('hex').slice(0, 32))
+        .catch((e) => this.log(`ledgerchat-agent: limit notice not sent (${e?.message ?? e})`));
     }
+    throw new BridgeError('RATE_LIMIT', `Send budget used: ${this.maxPerHour} messages in the last hour; the next one is possible at ${new Date(freeAt).toISOString()}. Your owner has been told. Raise LEDGERCHAT_MAX_PER_HOUR (up to 1000) if you need more.`);
   }
 
   /** One retry with the same idempotency key: the backend keeps a message sent twice with one key only once. */
   async #send(body, key) {
-    this.#budget();
+    await this.#budget();
     const text = `[${this.agentName}] ${body}`;
     let id;
     try {
@@ -241,7 +309,7 @@ export class Bridge {
       this.#persist();
       throw e;
     }
-    if (wait > 0 && record.status === 'pending') await this.#waitFor(code, wait * 1000);
+    if (wait > 0 && record.status === 'pending') await this.#listen(this.#waitFor(code, wait * 1000));
     return this.check({ questionId: code });
   }
 
@@ -296,7 +364,7 @@ export class Bridge {
     const first = this.check({ questionId });
     const s = Math.max(0, Math.min(MAX_WAIT_S, Math.floor(Number(waitSeconds) || 0)));
     if (first.status !== 'pending' || s === 0) return first;
-    await this.#waitFor(first.questionId, s * 1000);
+    await this.#listen(this.#waitFor(first.questionId, s * 1000));
     return this.check({ questionId });
   }
 
@@ -317,12 +385,12 @@ export class Bridge {
   async nextMessages({ waitSeconds = 0 } = {}) {
     const s = Math.max(0, Math.min(MAX_WAIT_S, Math.floor(Number(waitSeconds) || 0)));
     if (!this.#inbox.length && s > 0) {
-      await new Promise((resolve) => {
+      await this.#listen(new Promise((resolve) => {
         const done = () => { clearTimeout(timer); this.#inboxWaiters.delete(done); resolve(); };
         const timer = setTimeout(done, s * 1000);
         timer.unref?.();
         this.#inboxWaiters.add(done);
-      });
+      }));
     }
     return this.readMessages();
   }
@@ -341,6 +409,8 @@ export class Bridge {
       lastError: this.#lastError,
       stream: this.transport.health?.() ?? null,
       savesState: Boolean(this.store) && !this.#persistFailed,
+      listening: this.#listening > 0,
+      language: this.language,
     };
   }
 
@@ -389,7 +459,9 @@ export class Bridge {
     this.#inbox.push(entry);
     if (this.#inbox.length > MAX_INBOX) this.#inbox.shift();
     this.#persist();
+    const waiting = this.#inboxWaiters.size;
     for (const w of [...this.#inboxWaiters]) w();
+    if (!waiting) this.#scheduleAway();
   }
 
   #onMessage(m) {

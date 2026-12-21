@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0 (2026-12-21)
+
+The agent no longer goes silent without saying why. Three notices are sent by the bridge itself, without the model, in the owner's language (`LEDGERCHAT_LANGUAGE`: `en`, `es` or `ro`).
+
+- **Budget used up.** When the hourly budget is exhausted, the owner is told once per hour, with the time the agent can write again. That notice is sent even though the budget is used up. The model gets `RATE_LIMIT` with the same time.
+- **Nobody is reading.** The owner writes a message that answers no question, and no tool call reads it within `LEDGERCHAT_AWAY_NOTICE_S` seconds (default 90). The owner is then told, once, that nobody is reading right now: the session ended, or Claude reached its usage limit. The message is kept. A waiting `ledgerchat_read_messages` or `ledgerchat_check` counts as reading.
+- **Disconnecting.** When the MCP client closes the agent, the owner is told before it exits. It waits at most 3 seconds for that.
+
+Also: `LEDGERCHAT_MAX_PER_HOUR` goes up to 1000 (was 200). `ledgerchat_status` reports `listening` and `language`.
+
 ## 0.4.0 (2026-12-21)
 
 Why: the first real run (`doctor` on Windows, 21 Dec 2026) found that the agent could not reach anyone yet.
