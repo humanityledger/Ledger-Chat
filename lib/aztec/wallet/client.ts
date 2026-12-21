@@ -68,6 +68,7 @@ import { askOxidePilot } from '../oxide/pilot';
 import type { OxideHost } from '../oxide/wallet';
 import { BINDING_SCHEME_V2, bindingStatement, networkTagOf, sdkBindingCrypto, valueBindingContext, verifyAddressProof, type AddressProof, type BindingNetworkContext } from '../peer-binding';
 import { withProvingWakeLock } from '../prover/wake-lock';
+import { classifyError, recordErrorId } from '../../errors/catalog';
 import {
   assertNodeFeeJuiceMatchesPins,
   assertNodeForValue,
@@ -2275,6 +2276,12 @@ export function humanError(err: any): string {
     return `Could not reach ${host ?? networkLabel()}. Check your connection, and that no extension or firewall blocks it, then try again. (${msg.slice(0, 120)})`;
   }
   if (/internal error/i.test(msg)) return 'Your wallet reported an internal signing error. Try switching networks or restarting your wallet.';
+  // E-1005: last resort, only where the raw text would otherwise be shown. Never overrides a branch above.
+  const known = classifyError(err);
+  if (known) {
+    recordErrorId(known.id);
+    return known.message;
+  }
   return msg.length > 220 ? msg.slice(0, 220) + '…' : msg;
 }
 

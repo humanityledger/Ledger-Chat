@@ -82,8 +82,8 @@ export const ERROR_CATALOG: readonly ErrorCatalogEntry[] = [
   },
   {
     id: 'E-310',
+    // Not "already exists": the SDK says that of accounts and contracts too, which are not payments.
     match: /duplicate nullifier|already spent/i,
-    broad: /already exists/i,
     message: 'This payment may already have been processed.',
     action: 'Check your wallet activity before sending again.',
     severity: 'warn',

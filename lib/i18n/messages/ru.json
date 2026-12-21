@@ -6162,5 +6162,7 @@
  "{days} days left": "Осталось дней: {days}",
  "This wallet holds money and only your Ethereum wallet opens it. After 31 December it still opens to move money out; the chat does not, until you verify.": "В этом кошельке есть деньги, и открыть его может только ваш кошелёк Ethereum. После 31 декабря он по-прежнему откроется, чтобы вывести деньги; чат — нет, пока вы не пройдёте проверку.",
  "Payment sent. Chat notice pending.": "Платёж отправлен. Уведомление в чате ожидает отправки.",
- "Payment sent. Its chat notice could not be rebuilt on this device. The payment itself is not affected.": "Платёж отправлен. Уведомление о нём в чате не удалось восстановить на этом устройстве. Сам платёж это не затрагивает."
+ "Payment sent. Its chat notice could not be rebuilt on this device. The payment itself is not affected.": "Платёж отправлен. Уведомление о нём в чате не удалось восстановить на этом устройстве. Сам платёж это не затрагивает.",
+ "For support: version, network and recent error codes. No keys, amounts or addresses.": "Для поддержки: версия, сеть и последние коды ошибок. Без ключей, сумм и адресов.",
+ "Copy diagnostics": "Скопировать диагностику"
 }

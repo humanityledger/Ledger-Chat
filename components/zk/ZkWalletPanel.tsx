@@ -43,6 +43,7 @@ import { FEE_PRIVACY } from '@/lib/landing/content';
 import { PasskeyCard, PasskeyOpen } from './wallet/PasskeyCard';
 import { ReceiversCard } from './wallet/ReceiversCard';
 import { SecurityCenter } from './wallet/SecurityCenter';
+import { CopyDiagnostics } from './wallet/CopyDiagnostics';
 import { SecurityNotice } from './wallet/SecurityNotice';
 import { useAztecWallet } from '@/lib/aztec/wallet/useAztecWallet';
 import { AztecFeeBadge } from '@/components/zk/AztecFeeBadge';
@@ -378,6 +379,7 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
                   <SecurityCenter address={address} alpha={ALPHA} linkedComputer={linkedComputer} />
                   <PasskeyCard address={address} onEnroll={enrollPasskey} disabled={state.busy} />
                   <WhatIsSeen />
+                  <CopyDiagnostics network={AZTEC_WALLET_CONFIG.network} phase={state.phase} />
                 </>
               ) : view === 'activity' ? (
                 <>

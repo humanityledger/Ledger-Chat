@@ -6162,5 +6162,7 @@
  "{days} days left": "还剩 {days} 天",
  "This wallet holds money and only your Ethereum wallet opens it. After 31 December it still opens to move money out; the chat does not, until you verify.": "此钱包内有资金，且只有你的以太坊钱包能打开它。12月31日之后，它仍可打开以转出资金；聊天则不行，直到你完成验证。",
  "Payment sent. Chat notice pending.": "付款已发送。聊天通知待发送。",
- "Payment sent. Its chat notice could not be rebuilt on this device. The payment itself is not affected.": "付款已发送。无法在此设备上重建其聊天通知。付款本身不受影响。"
+ "Payment sent. Its chat notice could not be rebuilt on this device. The payment itself is not affected.": "付款已发送。无法在此设备上重建其聊天通知。付款本身不受影响。",
+ "For support: version, network and recent error codes. No keys, amounts or addresses.": "供支持使用：版本、网络和最近的错误代码。不含密钥、金额或地址。",
+ "Copy diagnostics": "复制诊断信息"
 }
