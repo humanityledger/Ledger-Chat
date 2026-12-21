@@ -40,6 +40,8 @@ const CLAIMS = [
   /\baudit (is )?(underway|under way|in progress)\b/i,
   /auditor[ií]a (externa )?en curso/i,
   /auditor[ií]a externa[^.\n]{0,30}\b(comenz[oó]|empez[oó]|empieza)/i,
+  /(?<!sin |no |ni )\bc[oó]digo auditado\b/i,
+  /\baudited and ready\b/i,
   /closes? (the )?proving gap/i,
   /closing gap vs nyx/i,
   /superiority over nyx|superioridad (frente a|sobre) nyx/i,

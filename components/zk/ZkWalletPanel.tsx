@@ -70,6 +70,7 @@ import { WalletParticles, centreOf, emitWalletBurst } from '@/components/zk/wall
 import { usePersonhoodIdentity } from '@/components/personhood/useIdentity';
 import { displayName } from '@/lib/personhood/identity-local';
 import { HLC_TOKEN_META, isTestToken, TEST_TOKEN_NOTE } from '@/lib/payments/assets';
+import { readPayerParam } from '@/lib/payments/payer-link';
 import { oxideAvailability } from '@/lib/aztec/oxide/flag';
 import { distributionDecision, type ClosedAlphaEntry } from '@/lib/alpha/gate';
 import mainnetRecord from '../../deployments/aztec-mainnet.json';
@@ -207,6 +208,21 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
     }, 30_000);
     return () => clearInterval(t);
   }, [ready, wallet]);
+
+  // E-401b: register the payer from a shared /wallet?payer=0x… link once the wallet is ready.
+  const handledPayer = useRef<string | null>(null);
+  useEffect(() => {
+    if (!ready || !wallet || typeof window === 'undefined') return;
+    const payer = readPayerParam(window.location.search, wallet.state.aztecAddress);
+    if (!payer || handledPayer.current === payer) return;
+    handledPayer.current = payer;
+    void wallet.ensureSender(payer).then((added) => {
+      if (added) toast.success(tr("Sender added. Payments from this address will now appear."));
+      const url = new URL(window.location.href);
+      url.searchParams.delete('payer');
+      window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+    }, () => undefined);
+  }, [ready, wallet, tr]);
 
   const inFlight = useMemo(() => state.activity.filter(isInFlight).length, [state.activity]);
   const main = state.balances[0];

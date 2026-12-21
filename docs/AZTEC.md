@@ -1,6 +1,6 @@
 # Ledger Chat on Aztec
 
-How Ledger Chat uses Aztec, what stays private, what does not, and where the integration departs from Aztec's own patterns. State on 26 November 2026. Evidence for every figure is in [`EVALUATION_DOSSIER.md`](EVALUATION_DOSSIER.md); the line-by-line check against the Aztec 6.0.0 migration notes is [`AZTEC_ALIGNMENT_AUDIT.md`](AZTEC_ALIGNMENT_AUDIT.md).
+How Ledger Chat uses Aztec, what stays private, what does not, and where the integration departs from Aztec's own patterns. State on 21 December 2026. Evidence for every figure is in [`EVALUATION_DOSSIER.md`](EVALUATION_DOSSIER.md); the line-by-line check against the Aztec 6.0.0 migration notes is [`AZTEC_ALIGNMENT_AUDIT.md`](AZTEC_ALIGNMENT_AUDIT.md).
 
 Humanity Ledger is not affiliated with, endorsed by or audited by Aztec Labs or the Aztec Foundation.
 
@@ -74,7 +74,7 @@ From [`AZTEC_ALIGNMENT_AUDIT.md`](AZTEC_ALIGNMENT_AUDIT.md). None of these is ch
 * **A-01.** Escrow and streams call the token by raw selector instead of a typed interface.
 * **A-02.** Agreements cannot use cUSDC, because the AIP-20 Token has no `transfer_in_private`; its `transfer_private_to_private` has the same shape and could be supported.
 * **A-03.** One-shot settlement uses `push_nullifier_unsafe` with app domain separators; confirmation from Aztec Labs is asked.
-* **A-06.** The AIP-20 Token emits no private event on transfer, so received cUSDC is not listed as activity.
+* **A-06.** The AIP-20 Token emits no private event on transfer. Client-side balance-delta detection (`lib/aztec/wallet/history.ts`) mitigates Activity visibility without sender/txHash; upstream event RFC is prepared in [`docs/outreach/AZTEC_STANDARDS_A06_RFC.md`](outreach/AZTEC_STANDARDS_A06_RFC.md).
 
 ## 9. Reproduce
 

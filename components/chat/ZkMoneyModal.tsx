@@ -190,6 +190,21 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
   const t = tokens.find((x) => x.key === token);
   const lowBalance = t ? balanceProblem(amount, t, balances?.find((b) => b.key === token)) : null;
 
+  // E-111: explicitly tell the sender when the peer has not completed ZKPassport verification.
+  const [peerIdentityVerified, setPeerIdentityVerified] = useState<boolean | null>(null);
+  useEffect(() => {
+    const addr = (peerAddress ?? '').trim().toLowerCase();
+    if (!/^0x[0-9a-f]{40}$/.test(addr)) { setPeerIdentityVerified(null); return; }
+    let live = true;
+    fetch(`/api/personhood/names?a=${encodeURIComponent(addr)}`, { credentials: 'include', cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { names?: Record<string, string> } | null) => {
+        if (!live || !d?.names) return;
+        setPeerIdentityVerified(Object.prototype.hasOwnProperty.call(d.names, addr));
+      })
+      .catch(() => { if (live) setPeerIdentityVerified(null); });
+    return () => { live = false; };
+  }, [peerAddress]);
   // G7 on every network; the fingerprint check is an extra out-of-band confirmation, never a substitute.
   const valueMode = useValueMode();
   const paused = valueMode && valueMode.mode !== 'open' ? (valueMode.unconfirmed ? VALUE_MODE_UNCONFIRMED_MESSAGE : EXITS_ONLY_MESSAGE) : null;
@@ -250,6 +265,11 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
             ? tr("{who} has not shared an Aztec address in this chat yet.", { who })
             : tr("To {who}:", { who })}
       </p>
+      {peerIdentityVerified === false && (
+        <p role="status" data-testid="peer-unverified-identity" className="rounded-xl bg-[#fff8eb] border border-[#f1dfb6] px-3 py-2 text-[12.5px] text-[#6b4a12]">
+          {tr("This person has not verified their identity with ZKPassport.")}
+        </p>
+      )}
       {payee && (!payee.address || !payee.verified) && onAskAddress && (
         <div className="rounded-xl border border-[#e4e7ec] bg-[#f9fafb] p-3" data-testid="ask-address">
           <p className="text-[13px] text-[#4a505c] leading-snug">

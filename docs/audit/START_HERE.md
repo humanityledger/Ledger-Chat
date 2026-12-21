@@ -1,8 +1,13 @@
-# Reviewer start page: 25 November 2026
+# Reviewer start page: 21 December 2026
 
-This is the entry point for anyone reviewing Ledger Chat. It is current as of `main` on 25 November 2026. The older audit documents listed in section 7 are history, and where they disagree with this page, this page is right.
+This is the entry point for anyone reviewing Ledger Chat. It is current as of 21 December 2026 (`claude/wallet-activity` / `main` baseline). The older audit documents listed in section 7 are history, and where they disagree with this page, this page is right.
 
-**No external audit has started, and no auditor is engaged (8 December 2026).** Earlier versions of this page gave 25 November 2026 as a start date; that was wrong. Until a report exists, `deployments/aztec-mainnet.json` keeps `"audit": null`, and any report will be published in full from `/docs/audits`. Aztec Labs, the Aztec Foundation and XMTP Labs have not reviewed, endorsed or audited this project. The internal reviews were written by the engineering assistant and the operator, and they do not replace an external one.
+**No external audit has started, and no auditor is engaged (confirmed 8 December 2026, unchanged 21 December 2026).** Earlier versions of this page gave 25 November 2026 as a start date; that was wrong. Until a report exists, `deployments/aztec-mainnet.json` keeps `"audit": null`, and any report will be published in full from `/docs/audits`. Aztec Labs, the Aztec Foundation and XMTP Labs have not reviewed, endorsed or audited this project. The internal reviews were written by the engineering assistant and the operator, and they do not replace an external one.
+
+**December 2026 updates since 6 December:**
+- **7 December:** full Oxide mainnet pilot cycle (`oxide.stage: "spike"`, `enabled: false` for general users): 0.5821 DAI deposited, 0.2 DAI private payment (L2 block `82,317`), 0.2 DAI withdrawn (L2 block `82,366`, L1 block `26,580,071`), with client-side AWS Nitro attestation and signature checks (`docs/aztec/OXIDE_INTEGRATION.md`). Public layer-by-layer BN254 assessment generated from `lib/security/bn254.ts` at `/docs/bn254`.
+- **11–13 December:** Activity persistence across sign-out (`MAX_ACTIVITY = 2000`, `lib/aztec/wallet/history.ts`), client-side balance-delta detection for AIP-20 `cUSDC` (mitigates A-06 without sender/txHash), R6 Option B (`ethereumExitsOnly`: after `2026-12-31T23:59:59Z`, unverified accounts still open `/wallet` to withdraw), and XMTP staging moved to backend `8.0.0-rc5` with SDK 8 loader behind `NEXT_PUBLIC_XMTP_SELF_HOSTED` (off).
+- **21 December:** Coherence pass across docs, conference scripts, canonical GitHub URL (`humanityledger/Ledger-Chat`), and Aztec Apps reviewer pack (`docs/aztec-listing/`).
 
 **6 December 2026:** internal security review (`SECURITY_REVIEW_2026-12-06.md`), compiled and tested in CI the same day: every TXE suite green (escrow 28, streams 36, identity 37, portal_token 16), artifacts recompiled and pinned, gate sizes measured. What the reviewer receives, with the artifact hashes and a reproduction guide, is in `EXTERNAL_REVIEW_PACKAGE.md`. Not yet done: the recompiled classes recorded on testnet with an end-to-end run. With private fees on, a payment now stops rather than falling back to a public fee payer, and continues only after the person confirms (PRIVATE-FEE-FALLBACK, A-9).
 
@@ -120,7 +125,8 @@ These are kept as written. Read them for context, not for the current state:
 - `docs/audit/PROTOCOL_STATE_2026-11-14.md`;
 - `docs/AUDIT_DOSSIER.md` (18 Nov);
 - `docs/audit/INTERNAL_AUDIT_2026-11-18.md`;
-- `docs/audit/INTERNAL_SECURITY_REVIEW_2026-11-18.md` and `-19.md`.
+- `docs/audit/INTERNAL_SECURITY_REVIEW_2026-11-18.md` and `-19.md`;
+- `docs/CLAUDE_OPUS_MASTER_PROMPT.md` (obsolete: erroneously states payments are simulated; never use as source).
 
 `docs/audit/EXTERNAL_REVIEW_PACKAGE.md` lists what a reviewer receives and is kept current. `docs/LEGAL_REVIEW_25NOV.md` lists where the legal pages no longer match the code; they are left to the operator and counsel (OD-8).
 

@@ -31,10 +31,10 @@ No file under `contracts/aztec/` and no wallet code changed: contract changes wo
 - [ ] Description, website and topics (current description is "Ledger Chat "):
 
 ```bash
-gh api -X PATCH repos/humanityledger/humanity-ledger \
+gh api -X PATCH repos/humanityledger/Ledger-Chat \
   -f description="End-to-end encrypted messaging with private payments in the conversation. XMTP (MLS) for messages, Aztec for payments, proofs made in the browser." \
   -f homepage="https://ledgerchat.org"
-gh api -X PUT repos/humanityledger/humanity-ledger/topics \
+gh api -X PUT repos/humanityledger/Ledger-Chat/topics \
   -f "names[]=aztec" -f "names[]=xmtp" -f "names[]=zero-knowledge" -f "names[]=privacy" \
   -f "names[]=messaging" -f "names[]=end-to-end-encryption" -f "names[]=mls" -f "names[]=noir" \
   -f "names[]=ethereum" -f "names[]=payments" -f "names[]=zk" -f "names[]=web3"
@@ -66,11 +66,11 @@ See [`sequence.md`](sequence.md). Recommended T0: **Tuesday 1 December 2026, 14:
 
 ```bash
 # stars now
-gh api repos/humanityledger/humanity-ledger --jq .stargazers_count
+gh api repos/humanityledger/Ledger-Chat --jq .stargazers_count
 # views and unique visitors, last 14 days (needs push access)
-gh api repos/humanityledger/humanity-ledger/traffic/views --jq '.count, .uniques'
+gh api repos/humanityledger/Ledger-Chat/traffic/views --jq '.count, .uniques'
 # where visitors come from
-gh api repos/humanityledger/humanity-ledger/traffic/popular/referrers --jq '.[] | [.referrer, .count, .uniques] | @tsv'
+gh api repos/humanityledger/Ledger-Chat/traffic/popular/referrers --jq '.[] | [.referrer, .count, .uniques] | @tsv'
 ```
 
 | Metric | Where | Healthy sign |

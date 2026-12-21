@@ -6146,5 +6146,15 @@
  "From 1 January, the chat opens only after verifying with ZKPassport. Your private wallet still opens so you can take your money out: your balance stays in your Aztec account.": "自 1 月 1 日起，聊天只有在通过 ZKPassport 验证后才能打开。你的私人钱包仍可打开，以便取出你的资金：你的余额仍在你的 Aztec 账户中。",
  "Take out your money with your Ethereum wallet": "用你的以太坊钱包取出你的资金",
  "Entering without verifying ended on 31 December. Your private wallet still opens, only so you can take out what is yours. The chat needs ZKPassport.": "未验证即可进入的方式已于 12 月 31 日结束。你的私人钱包仍可打开，但仅用于取出属于你的资金。聊天需要 ZKPassport。",
- "Your private wallet only, without the chat": "仅限你的私人钱包，不含聊天"
+ "Your private wallet only, without the chat": "仅限你的私人钱包，不含聊天",
+ "Aztec wallets find incoming payments through tags shared with the sender. If a payment from someone new does not appear after a sync, add their Aztec address here or ask them for their payer link.": "Aztec 钱包通过与发送方共享的标签来发现收款。如果同步后仍未看到新联系人的付款，请在此添加对方的 Aztec 地址，或向对方索取付款方链接。",
+ "Confirm paid": "确认已支付",
+ "Copy Fee Juice link": "复制 Fee Juice 链接",
+ "Fee Juice link copied": "Fee Juice 链接已复制",
+ "Only closed-beta members can see cUSDC yet. Confirm this person is in the beta before sending.": "目前只有封闭测试成员可以看到 cUSDC。发送前请确认对方已在测试名单中。",
+ "Payer link copied": "付款方链接已复制",
+ "Probably paid": "可能已支付",
+ "Share link so recipient sees this payment": "分享链接以便收款方看到此付款",
+ "This person has not verified their identity with ZKPassport.": "对方尚未通过 ZKPassport 验证身份。",
+ "To pay back, you need Fee Juice.": "要退回或回付，你需要 Fee Juice。"
 }

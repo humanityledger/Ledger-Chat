@@ -15,10 +15,10 @@
 export const EXTERNAL_LINKS = {
   github: {
     org: "https://github.com/humanityledger",
-    repo: "https://github.com/humanityledger/Humanity-Ledger",
-    issues: "https://github.com/humanityledger/Humanity-Ledger/issues",
-    security: "https://github.com/humanityledger/Humanity-Ledger/security/policy",
-    releases: "https://github.com/humanityledger/Humanity-Ledger/releases",
+    repo: "https://github.com/humanityledger/Ledger-Chat",
+    issues: "https://github.com/humanityledger/Ledger-Chat/issues",
+    security: "https://github.com/humanityledger/Ledger-Chat/security/policy",
+    releases: "https://github.com/humanityledger/Ledger-Chat/releases",
   },
   linkedin: "https://es.linkedin.com/company/humanity-ledger",
   x: "https://x.com/humanityledger",

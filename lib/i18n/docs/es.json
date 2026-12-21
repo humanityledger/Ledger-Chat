@@ -1258,7 +1258,7 @@
  "Report a bug": "Informar de un error",
  "Report a post to the moderators.": "Denunciar una publicación a los moderadores.",
  "Report a vulnerability": "Informar de una vulnerabilidad",
- "Report through [GitHub private vulnerability reporting](https://github.com/humanityledger/Humanity-Ledger/security/policy), or email [humanityledger@icloud.com](mailto:humanityledger@icloud.com). Please do not open a public issue.": "Informa a través del [sistema privado de notificación de vulnerabilidades de GitHub](https://github.com/humanityledger/Humanity-Ledger/security/policy) o escribe a [humanityledger@icloud.com](mailto:humanityledger@icloud.com). Por favor, no abras una incidencia pública.",
+ "Report through [GitHub private vulnerability reporting](https://github.com/humanityledger/Ledger-Chat/security/policy), or email [humanityledger@icloud.com](mailto:humanityledger@icloud.com). Please do not open a public issue.": "Informa a través del [sistema privado de notificación de vulnerabilidades de GitHub](https://github.com/humanityledger/Ledger-Chat/security/policy) o escribe a [humanityledger@icloud.com](mailto:humanityledger@icloud.com). Por favor, no abras una incidencia pública.",
  "Reporting a vulnerability": "Informar de una vulnerabilidad",
  "Reporting a vulnerability. The commitments and timings are on the trust page.": "Informar de una vulnerabilidad. Los compromisos y los plazos están en la página de confianza.",
  "Repository": "Repositorio",

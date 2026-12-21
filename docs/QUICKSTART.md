@@ -15,7 +15,7 @@ The beta is closed (at most 100 members, until 23 Feb 2027), capped per payment 
 Requirements: **Node 22 or newer** (enforced by `engines` and `engine-strict`), npm 10, Docker.
 
 ```bash
-git clone https://github.com/humanityledger/humanity-ledger.git && cd humanity-ledger
+git clone https://github.com/humanityledger/Ledger-Chat.git && cd Ledger-Chat
 npm ci
 POSTGRES_PASSWORD=postgres docker compose up -d postgres redis   # compose requires POSTGRES_PASSWORD
 cat > .env.local <<EOF

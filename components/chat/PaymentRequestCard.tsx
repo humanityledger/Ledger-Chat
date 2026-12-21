@@ -21,7 +21,7 @@ import { AZTEC_WALLET_CONFIG, BETA_TOKENS, networkLabel } from '@/lib/aztec/wall
 import { getPrivateWallet, type WalletSnapshot } from '@/lib/aztec/wallet/client';
 import { betaApplies } from '@/lib/beta/cusdc-beta-client';
 import { parsePaymentRequest, requestCardState } from '@/lib/payments/payment-message';
-import { onPaidRequestsChange, requestSettlement } from '@/lib/payments/paid-requests';
+import { confirmProbableRequest, onPaidRequestsChange, probableReceive, requestSettlement } from '@/lib/payments/paid-requests';
 import { PAY_REQUEST_EVENT, plainUnits, type PayPrefill } from '@/lib/payments/request-draft';
 import { DisclosurePanel } from '@/components/privacy/DisclosurePanel';
 import { loadLimits } from '@/lib/payments/personal-limits';
@@ -51,7 +51,10 @@ export const PaymentRequestCard = React.memo(function PaymentRequestCard({ raw, 
 
   if (!req) return null;
   const token = AZTEC_WALLET_CONFIG.tokens.find((t) => t.address.toLowerCase() === req.token.address);
-  const settlement = requestSettlement({ id: req.id, amount: req.amount, tokenKey: token?.key ?? null }, activity);
+  const expiresAtMs = Date.parse(req.expiresAt);
+  const reqWindow = { id: req.id, amount: req.amount, tokenKey: token?.key ?? null, expiresAt: Number.isFinite(expiresAtMs) ? expiresAtMs : undefined };
+  const settlement = requestSettlement(reqWindow, activity);
+  const match = settlement === 'probable' ? probableReceive(reqWindow, activity) : null;
   const state = requestCardState(req, { network: AZTEC_WALLET_CONFIG.network, now, paidRequestIds: settlement === 'paid' ? new Set([req.id]) : new Set<string>() });
   const amountValue = token ? formatUnits(BigInt(req.amount), token.decimals, token.decimals) : undefined;
   const expires = new Date(req.expiresAt);
@@ -60,16 +63,18 @@ export const PaymentRequestCard = React.memo(function PaymentRequestCard({ raw, 
       : state.kind === 'expired' ? 'Expired'
         : state.kind === 'wrongNetwork' ? `Asked on another network than ${networkLabel()}`
           : settlement === 'failed' ? 'The payment failed. Nothing was paid; you can pay again.'
-            : settlement === 'announced' && isMe ? 'A payment was announced. It shows as paid once your wallet finds it.'
-              : isMe ? 'Waiting for payment.' : 'You pay from your private balance. The amount is set by the request.';
+            : settlement === 'probable' && isMe ? 'A matching balance increase was detected. Confirm if it pays this request.'
+              : settlement === 'announced' && isMe ? 'A payment was announced. It shows as paid once your wallet finds it.'
+                : isMe ? 'Waiting for payment.' : 'You pay from your private balance. The amount is set by the request.';
 
   const pill: { tone: CardTone; label: string } =
     state.kind === 'paid' ? { tone: 'ok', label: tr("Paid") }
       : state.kind === 'expired' ? { tone: 'bad', label: tr("Expired") }
         : state.kind === 'wrongNetwork' ? { tone: 'bad', label: tr("Other network") }
           : settlement === 'failed' ? { tone: 'bad', label: tr("Failed") }
-            : settlement === 'announced' && isMe ? { tone: 'wait', label: tr("Announced") }
-              : { tone: 'neutral', label: tr("Open") };
+            : settlement === 'probable' && isMe ? { tone: 'wait', label: tr("Probably paid") }
+              : settlement === 'announced' && isMe ? { tone: 'wait', label: tr("Announced") }
+                : { tone: 'neutral', label: tr("Open") };
 
   const pay = () => {
     if (!token) return;
@@ -86,6 +91,11 @@ export const PaymentRequestCard = React.memo(function PaymentRequestCard({ raw, 
         <SpecRow label={tr("Network")}>{tr(networkLabel())}</SpecRow>
         <SpecRow label={tr("Open until")}>{expires.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</SpecRow>
       </dl>
+      {isMe && settlement === 'probable' && match?.id && (
+        <button type="button" className={`${BTN} mt-3`} onClick={() => { confirmProbableRequest(req.id, match.id!); }}>
+          {tr("Confirm paid")}
+        </button>
+      )}
       {!isMe && state.kind === 'open' && (
         token && loadLimits().receiveOnly
           ? <p className="mt-3 text-[12.5px] text-[#3d424b]">{tr("This device is set to receive only. Change it in Settings, Payments.")}</p>

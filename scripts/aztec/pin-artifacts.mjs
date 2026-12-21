@@ -25,7 +25,7 @@ export function currentPins() {
     if (!existsSync(dir)) continue;
     for (const f of readdirSync(dir).sort()) {
       if (!f.endsWith('.json')) continue;
-      const path = `${dir}/${f}`;
+      const path = `${dir}/${f}`.replace(/\\/g, '/');
       const json = JSON.parse(readFileSync(path, 'utf8'));
       pins.push({
         contract: json.name ?? f.replace(/\.json$/, '').split('-').pop(),

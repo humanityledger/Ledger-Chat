@@ -130,6 +130,22 @@ export const PaymentCard = React.memo(function PaymentCard({ raw, isMe }: { raw:
           {tr("Copy receipt")}
         </button>
       )}
+      {!isMe && walletOpen && AZTEC_WALLET_CONFIG.network === 'mainnet' && (state.kind === 'received' || state.kind === 'included') && wallet?.feeJuice?.balance === 0n && (
+        <div className="mt-3 rounded-lg border border-[#e4e7ec] bg-[#f9fafb] px-3 py-2 text-[12.5px] text-[#3d424b]" data-testid="return-fee-juice">
+          <p>{tr("To pay back, you need Fee Juice.")}</p>
+          <button
+            type="button"
+            className="mt-1.5 font-semibold text-[#2754d6] hover:underline"
+            onClick={() => {
+              void getPrivateWallet().feeRequestLink()
+                .then((link) => navigator.clipboard?.writeText(link))
+                .then(() => toast.success(tr("Fee Juice link copied")), () => toast.error(tr("Could not copy")));
+            }}
+          >
+            {tr("Copy Fee Juice link")}
+          </button>
+        </div>
+      )}
       {!isMe && state.kind === 'awaiting' && state.walletOpen && (
         <button type="button" className={`${BTN} mt-3`} disabled={checking} onClick={check}>
           {checking ? tr("Checking…") : tr("Check now")}

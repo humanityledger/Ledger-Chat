@@ -28,7 +28,7 @@ export const FIRST_PAYMENT = {
   token: "0x1f49571a48699da4e70e1b7dbc5afcea5bb712f7b2cfaf432353e694851e24e5",
   tokenBlock: 28992,
   preflightRun: "43583640304",
-  preflightUrl: "https://github.com/humanityledger/Humanity-Ledger/actions/runs/43583640304",
+  preflightUrl: "https://github.com/humanityledger/Ledger-Chat/actions/runs/43583640304",
 };
 
 const short = (h: string) => `${h.slice(0, 8)}…${h.slice(-4)}`;

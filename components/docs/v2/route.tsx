@@ -15,7 +15,14 @@ export function metadataFor(page: DocPage): Metadata {
   return {
     title,
     description: page.summary,
-    openGraph: { title, description: page.summary, type: "article" },
+    openGraph: { title, description: page.summary, url: page.href, type: "article" },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: page.summary,
+      site: "@humanityledger",
+      creator: "@humanityledger",
+    },
   };
 }
 

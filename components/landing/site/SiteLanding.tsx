@@ -39,7 +39,7 @@ const BRIEF_QUESTIONS = 5;
 const BRIEF_DOORS = [
   { title: 'How it works', text: 'Encryption, the private payment and what each party sees, in plain words.', cta: 'See how it works', href: '/how-it-works' },
   { title: 'Security', text: 'The threat model, the limits we know of and how to report a problem.', cta: 'Read the security page', href: '/security' },
-  { title: 'Open source', text: 'The code, the tests and the evidence for every claim are public.', cta: 'Open the code', href: 'https://github.com/humanityledger/humanity-ledger' },
+  { title: 'Open source', text: 'The code, the tests and the evidence for every claim are public.', cta: 'Open the code', href: 'https://github.com/humanityledger/Ledger-Chat' },
 ] as const;
 
 const Info = () => (

@@ -281,7 +281,7 @@ export default async function RootLayout({
         "foundingDate": "2024",
         "sameAs": [
           "https://es.linkedin.com/company/humanity-ledger",
-          "https://github.com/humanityledger/Humanity-Ledger"
+          "https://github.com/humanityledger/Ledger-Chat"
         ]
       },
       {
@@ -313,7 +313,7 @@ export default async function RootLayout({
       {
         "@type": "SoftwareSourceCode",
         "name": "Humanity Ledger source code",
-        "codeRepository": "https://github.com/humanityledger/Humanity-Ledger",
+        "codeRepository": "https://github.com/humanityledger/Ledger-Chat",
         "programmingLanguage": ["TypeScript", "Noir", "Solidity"],
         "author": { "@id": "https://ledgerchat.org/#organization" },
         "copyrightHolder": { "@id": "https://ledgerchat.org/#organization" },

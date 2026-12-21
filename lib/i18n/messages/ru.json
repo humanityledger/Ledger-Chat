@@ -6146,5 +6146,15 @@
  "From 1 January, the chat opens only after verifying with ZKPassport. Your private wallet still opens so you can take your money out: your balance stays in your Aztec account.": "С 1 января чат открывается только после подтверждения через ZKPassport. Ваш приватный кошелёк по-прежнему будет открываться, чтобы вы могли вывести свои деньги: баланс остаётся на вашем аккаунте Aztec.",
  "Take out your money with your Ethereum wallet": "Выведите свои деньги с помощью кошелька Ethereum",
  "Entering without verifying ended on 31 December. Your private wallet still opens, only so you can take out what is yours. The chat needs ZKPassport.": "Вход без подтверждения закрылся 31 декабря. Ваш приватный кошелёк по-прежнему открывается, но только чтобы вы могли вывести то, что принадлежит вам. Для чата нужен ZKPassport.",
- "Your private wallet only, without the chat": "Только ваш приватный кошелёк, без чата"
+ "Your private wallet only, without the chat": "Только ваш приватный кошелёк, без чата",
+ "Aztec wallets find incoming payments through tags shared with the sender. If a payment from someone new does not appear after a sync, add their Aztec address here or ask them for their payer link.": "Кошельки Aztec находят входящие платежи по меткам, общим с отправителем. Если платёж от нового человека не появился после синхронизации, добавьте его адрес Aztec здесь или попросите ссылку плательщика.",
+ "Confirm paid": "Подтвердить оплату",
+ "Copy Fee Juice link": "Скопировать ссылку на Fee Juice",
+ "Fee Juice link copied": "Ссылка на Fee Juice скопирована",
+ "Only closed-beta members can see cUSDC yet. Confirm this person is in the beta before sending.": "Пока cUSDC видят только участники закрытой беты. Убедитесь, что получатель участвует в бете, перед отправкой.",
+ "Payer link copied": "Ссылка плательщика скопирована",
+ "Probably paid": "Вероятно, оплачено",
+ "Share link so recipient sees this payment": "Поделиться ссылкой, чтобы получатель увидел платёж",
+ "This person has not verified their identity with ZKPassport.": "Этот человек ещё не подтвердил личность через ZKPassport.",
+ "To pay back, you need Fee Juice.": "Чтобы вернуть платёж, нужен Fee Juice."
 }

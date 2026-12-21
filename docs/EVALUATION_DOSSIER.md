@@ -4,7 +4,7 @@
 
 End-to-end encrypted messaging over XMTP (MLS, RFC 9420), with private payments on Aztec, in one conversation. Built by Humanity Ledger.
 
-`Early access · closed cUSDC beta on Aztec Alpha, capped per payment · no external audit yet · status as of 25 November 2026`
+`Early access · closed cUSDC beta on Aztec Alpha, capped per payment · no external audit yet · status as of 21 December 2026`
 
 <p align="center">
   <img src="../docs/readme/first-payment-record.jpg" width="900" alt="The first private payment from Ledger Chat on Aztec Alpha: L2 block 29,012, HLC deployed in block 28,992, confirmed by preflight run 43583640304">
@@ -16,7 +16,7 @@ This file is an evaluation dossier. It is written so that an engineer can decide
 
 * There is no external audit, and no auditor is engaged. Until a report is published (in full, linked from [`/docs/audits`](https://ledgerchat.org/docs/audits)), nothing here is externally audited. On Aztec Alpha, payments from the app are capped per payment.
 * Aztec Alpha carries real value and is, in Aztec's own words as recorded in [`deployments/aztec-mainnet.json`](../deployments/aztec-mainnet.json), live but early, with critical bugs expected.
-* Every private payment on Alpha recorded in this repository went between accounts operated by the operator: four in HLC (14 November 2026) and the first in cUSDC between two beta member accounts (23 November 2026, L2 block 46420, [`docs/beta/FIRST_CUSDC_TRANSFER.md`](../docs/beta/FIRST_CUSDC_TRANSFER.md)). A payment between two different people is still R8.
+* Every private payment on Alpha **with an archived hash in this repository** went between accounts operated by the operator: four in HLC (14 November 2026), the first in cUSDC between two beta member accounts (23 November 2026, L2 block 46420, [`docs/beta/FIRST_CUSDC_TRANSFER.md`](../docs/beta/FIRST_CUSDC_TRANSFER.md)), and the 7 December 2026 Oxide pilot cycle (L2 blocks 82317 and 82366, [`docs/aztec/OXIDE_INTEGRATION.md`](aztec/OXIDE_INTEGRATION.md)). Independent two-person evidence (R8 Level 2) is tracked in [`docs/alpha/R8_LEVEL2_RECORD.md`](alpha/R8_LEVEL2_RECORD.md).
 * Ledger Chat pays no network fees for anyone: each account pays its own, with Fee Juice it bridges or that a contact pays through a fee link. `/api/aztec/sponsor` answers 410. The account that pays a fee, and its Fee Juice balance, are public; the sender, recipient and amount of a private transfer are not.
 * The protocol fee exists in the escrow and stream source and is not deployed anywhere. Its treasury is the Aztec account `0x177395a38df8c95a572d3e7591240312b2fddbaf14d294d9e1443f3b0d55faed`, designated by the operator on 17 November 2026. It is not the 4-of-7 multisig of the launch conditions.
 * The Ethereum portal and receiver addresses (added 17 November 2026) are written and tested in CI and **deployed nowhere**. The wallet says so and moves no money through them.
@@ -58,7 +58,7 @@ This file is an evaluation dossier. It is written so that an engineer can decide
 | Private wallet: send, shield, unshield | Aztec Alpha and testnet | Real. Four private HLC transfers on Alpha (blocks 29012, 29771, 29895, 29923) and two in cUSDC (blocks 46295 and 46420) | [`deployments/aztec-mainnet.json`](../deployments/aztec-mainnet.json), [`docs/beta/FIRST_CUSDC_TRANSFER.md`](../docs/beta/FIRST_CUSDC_TRANSFER.md), [section 3](#3-private-payments-on-aztec-alpha) |
 | Closed cUSDC beta | Aztec Alpha | On since 23 Nov 2026, until 23 Feb 2027, at most 100 members with single-use invitation codes. cUSDC is listed only for members, asked again on the server before every payment, capped per payment, and stopped at once by exits-only mode. First transfer between two member accounts on 23 Nov 2026 | [`docs/beta/CUSDC_BETA.md`](../docs/beta/CUSDC_BETA.md), `cusdcBeta` in [`deployments/aztec-mainnet.json`](../deployments/aztec-mainnet.json), `test/unit/beta/` |
 | cUSDC token contract in the wallet | Aztec Alpha | Real since 23 Nov 2026. cUSDC runs the AIP-20 Token of aztec-standards 6.0.0 (class `0x2ff09399…68ea9f`). The wallet loads it only after checking that class on the node against an artifact it holds | [`lib/aztec/standards-token.ts`](../lib/aztec/standards-token.ts), [`lib/aztec/token-dialect.ts`](../lib/aztec/token-dialect.ts), `test/unit/aztec/token-dialect.test.ts` |
-| Payments in the chat: requests, payment cards, notices, history | Client | Real. A request is shown as paid only when the requester's own wallet finds the receive. For cUSDC the receive is not yet listed (section 3), so cUSDC requests stay "announced" and no notice is raised | [`lib/payments/`](../lib/payments/), [`components/chat/`](../components/chat/), [`components/settings/PaymentHistory.tsx`](../components/settings/PaymentHistory.tsx) |
+| Payments in the chat: requests, payment cards, notices, history | Client | Real. Incoming cUSDC is detected client-side via private balance deltas (`lib/aztec/wallet/history.ts`, A-06 mitigation, persisted across sign-out with `MAX_ACTIVITY = 2000`); sender and txHash are still unavailable until the upstream AIP-20 token emits a private transfer event. | [`lib/payments/`](../lib/payments/), [`components/chat/`](../components/chat/), [`components/settings/PaymentHistory.tsx`](../components/settings/PaymentHistory.tsx) |
 | Gas estimation for transfers and account creation | Aztec Alpha | Real since 14 Nov 2026: limits from a simulation, so an account holds about 15 AZTEC instead of about 42 | [`lib/aztec/fee-juice.ts`](../lib/aztec/fee-juice.ts) (`gasLimitsFromSimulation`, `budgetFeeFor`) |
 | New user with no AZTEC | Aztec Alpha | Real once: a contact paid Fee Juice through a fee link, the account was created and sent its first payment | `newUserFlow` in [`deployments/aztec-mainnet.json`](../deployments/aztec-mainnet.json) |
 | HLC test token | Aztec Alpha | Deployed in block 28992; an earlier HLC is retired. No longer listed by the wallet on Alpha since 23 Nov 2026 | [`deployments/aztec-mainnet.json`](../deployments/aztec-mainnet.json), [`lib/aztec/wallet/config.ts`](../lib/aztec/wallet/config.ts) |
@@ -531,8 +531,8 @@ Screenshots: `ledgerchat.org` on 14 November 2026 (phone), and components render
 Requires Node 22.22.2 or later; nargo 1.0.0 for the circuits; the Aztec 6.0.0 toolchain for the aztec-nr contracts.
 
 ```bash
-git clone https://github.com/humanityledger/Humanity-Ledger.git
-cd Humanity-Ledger
+git clone https://github.com/humanityledger/Ledger-Chat.git
+cd Ledger-Chat
 npm ci
 
 # Unit and integration tests
@@ -580,7 +580,7 @@ Each question names the code it concerns and what we do today. We ask only what 
 
 | 11 | cUSDC runs the AIP-20 Token of aztec-standards; HLC runs the reference Token of noir-contracts.js. Their ABIs differ, and a wallet must trust a token's class before calling it | Is there, or will there be, a canonical list of token classes (with artifacts) that wallets can trust on Alpha, and is AIP-20 the interface apps should target from now on? | `lib/aztec/token-check.ts`, `lib/aztec/token-dialect.ts` | Two artifacts held by the client; a token is loaded only when its class matches one and every function called exists with the exact signature |
 | 12 | A payment from a wallet that is not yet a known sender (for example NULO) is not found until its address is registered | What is the recommended way for a wallet to discover notes from a sender it has not registered: the `HandshakeRegistry` of `@aztec-labs/standard-contracts` 6.0.0, or something else? | `lib/aztec/wallet/client.ts` (`registerChatPeers`, `addSender`) | Chat contacts verified by G7 are registered as senders automatically; any other sender is added by hand under Receive |
-| 13 | The aztec-standards Token emits no private event on a private-to-private transfer | How should a wallet build a history of received payments (amount and sender) for AIP-20 tokens? | `lib/aztec/wallet/client.ts` (`loadActivity`), `lib/payments/paid-requests.ts` | Received cUSDC shows in the balance only; requests in cUSDC stay "announced" |
+| 13 | The aztec-standards Token emits no private event on a private-to-private transfer | How should a wallet build a history of received payments (amount and sender) for AIP-20 tokens? | `lib/aztec/wallet/client.ts` (`loadActivity`), `lib/aztec/wallet/history.ts`, `lib/payments/paid-requests.ts` | Client-side balance-delta detection (`history.ts`, no sender/txHash); requests stay "announced" until upstream event or probable-match confirmation |
 
 Questions 1 to 5 also appear in [`docs/AZTEC_FOUNDATION_DOSSIER.md`](../docs/AZTEC_FOUNDATION_DOSSIER.md), section 5.
 
@@ -599,7 +599,7 @@ In order, from [`docs/MAINNET_READINESS.md`](../docs/MAINNET_READINESS.md):
 | R5 | A dollar-denominated token: **in a closed technical beta** since 23 November 2026: cUSDC for at most 100 invited people until 23 February 2027. First transfer between two member accounts (both the operator's) on 23 November 2026, L2 block 46420. Offering it to everyone waits on the nine `CUSDC_GATES`, all unmet |
 | R6 | Escrow and streams on Alpha: **closed alpha, wave 1, decided 18 Nov 2026** (`docs/alpha/OPERATOR_DECISIONS.md`): at most 20 testers, HLC only, no protocol fee, at most 100 HLC per agreement, unaudited by written decision (OD-10). Classes recompiled in CI. Not deployed: the invitation gate, monitoring and a testnet rehearsal come first, and Stefan signs each deployment |
 | R7 | External audit: **not started**, no auditor is engaged |
-| R8 | G7 and a payment between two different people: **open**. The full path has run between accounts of the operator, in HLC and in cUSDC |
+| R8 | G7 and a payment between two different people (Level 2): **awaiting archived hashes** in [`docs/alpha/R8_LEVEL2_RECORD.md`](alpha/R8_LEVEL2_RECORD.md). Operator-to-operator paths have archived hashes in HLC, cUSDC and Oxide |
 | M3 | Private fee payment, so a payment, a claim or a withdrawal no longer names the account as fee payer: **written, off by default** since 24 Nov 2026, through the shared PrivateFPC recommended by the Aztec documentation (npm `@alejoamiras/private-fee-juice`, no operator), switch `NEXT_PUBLIC_AZTEC_PRIVATE_FEES=on`. Not tried on Alpha yet ([`docs/PRIVATE_FEES.md`](../docs/PRIVATE_FEES.md)). Never an FPC of ours, which would make us a custodian. Ledger Chat still sponsors no fee |
 | M2 | Ethereum portal and receiver addresses: **written and tested, not deployed**. The wallet's own L1 payout step is done (25 Nov 2026) and the test-network deployment is one workflow. Before mainnet: R7, a two-account run on Sepolia, a multisig admin |
 | R9 | Direct database URL for migrations: the pre-deploy settles migrations that cannot run on `0_init` (#99); `DATABASE_URL_UNPOOLED` must point at Postgres, not PgBouncer: **to be confirmed in the deploy log** |

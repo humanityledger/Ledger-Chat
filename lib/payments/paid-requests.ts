@@ -14,12 +14,14 @@
 const KEY = 'hl.payments.paidRequests.v3';
 const KEY_V2 = 'hl.payments.paidRequests.v2';
 const LEGACY_KEY = 'hl.payments.paidRequests.v1';
+const CONFIRMED_KEY = 'hl.payments.paidRequests.confirmed.v1';
 const MAX = 500;
 const EVENT = 'hl:paid-requests';
 
 export type PaidBy = 'me' | 'peer';
 type Entry = { id: string; txHash: string | null; by: PaidBy | 'legacy' };
-type Activity = { kind: string; txHash?: string; status: string; token?: string; amount?: string };
+type ConfirmedEntry = { requestId: string; receiveId: string };
+type Activity = { id?: string; kind: string; txHash?: string; status: string; token?: string; amount?: string; createdAt?: number };
 type Read = Pick<Storage, 'getItem'> | null;
 
 function parse(storage: Read, key: string): unknown[] {
@@ -48,19 +50,78 @@ function load(storage: Read): Entry[] {
 
 const browserStorage = (): Storage | null => (typeof localStorage === 'undefined' ? null : localStorage);
 
-export type Settlement = 'paid' | 'failed' | 'announced' | null;
+export type Settlement = 'paid' | 'failed' | 'announced' | 'probable' | null;
+
+function loadConfirmed(storage: Read): ConfirmedEntry[] {
+  return (parse(storage, CONFIRMED_KEY) as Partial<ConfirmedEntry>[]).filter(
+    (c): c is ConfirmedEntry => !!c && typeof c.requestId === 'string' && typeof c.receiveId === 'string',
+  );
+}
+
+/**
+ * E-404 (A-06): finds a single balance-delta receive (`note-sync:`) that matches an open request by
+ * token, minimum amount and time window, and has not already been claimed by another request.
+ */
+export function probableReceive(
+  req: { id: string; amount: string; tokenKey: string | null; createdAt?: number; expiresAt?: number },
+  activity: readonly Activity[],
+  storage: Read = browserStorage(),
+): Activity | null {
+  if (!req.tokenKey || typeof req.expiresAt !== 'number') return null;
+  let want: bigint;
+  try {
+    want = BigInt(req.amount);
+  } catch {
+    return null;
+  }
+  if (want <= 0n) return null;
+  const used = new Set(loadConfirmed(storage).map((c) => c.receiveId));
+  const minTime = typeof req.createdAt === 'number' ? req.createdAt : 0;
+  for (const a of activity) {
+    if (!a.id || !a.id.startsWith('note-sync:') || used.has(a.id)) continue;
+    if (a.kind !== 'receive' || a.status !== 'settled' || a.token !== req.tokenKey) continue;
+    if (typeof a.createdAt === 'number' && (a.createdAt < minTime || a.createdAt > req.expiresAt)) continue;
+    try {
+      if (BigInt(a.amount ?? '0') >= want) return a;
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
+/** Records that the requester confirmed a detected balance-delta receive pays this request. One receive never confirms two requests. */
+export function confirmProbableRequest(
+  requestId: string,
+  receiveId: string,
+  storage: Pick<Storage, 'getItem' | 'setItem'> | null = browserStorage(),
+): boolean {
+  if (!requestId || !receiveId || !receiveId.startsWith('note-sync:')) return false;
+  const list = loadConfirmed(storage);
+  if (list.some((c) => c.receiveId === receiveId && c.requestId !== requestId)) return false;
+  if (list.some((c) => c.requestId === requestId && c.receiveId === receiveId)) return true;
+  const next = list.filter((c) => c.requestId !== requestId);
+  next.push({ requestId, receiveId });
+  try {
+    storage?.setItem(CONFIRMED_KEY, JSON.stringify(next.slice(-MAX)));
+  } catch {
+    return false;
+  }
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') window.dispatchEvent(new CustomEvent(EVENT));
+  return true;
+}
 
 /**
  * The state of one request on this device. `req.tokenKey` is this wallet's key for the requested
  * token (null when the wallet does not list it); `req.amount` is in base units.
  */
 export function requestSettlement(
-  req: { id: string; amount: string; tokenKey: string | null },
+  req: { id: string; amount: string; tokenKey: string | null; createdAt?: number; expiresAt?: number },
   activity: readonly Activity[],
   storage: Read = browserStorage(),
 ): Settlement {
+  if (loadConfirmed(storage).some((c) => c.requestId === req.id)) return 'paid';
   const entries = load(storage).filter((e) => e.id === req.id);
-  if (!entries.length) return null;
   if (entries.some((e) => e.by === 'legacy')) return 'paid';
   const tx = (a: Activity) => (a.txHash ?? '').toLowerCase();
   const mine = entries.filter((e) => e.by === 'me');
@@ -87,6 +148,7 @@ export function requestSettlement(
   });
   if (received) return 'paid';
   if (lastMine) return 'failed';
+  if (probableReceive(req, activity, storage)) return 'probable';
   return announced.size ? 'announced' : null;
 }
 

@@ -1258,7 +1258,7 @@
  "Report a bug": "Сообщить об ошибке",
  "Report a post to the moderators.": "Сообщать модераторам о публикации.",
  "Report a vulnerability": "Сообщить об уязвимости",
- "Report through [GitHub private vulnerability reporting](https://github.com/humanityledger/Humanity-Ledger/security/policy), or email [humanityledger@icloud.com](mailto:humanityledger@icloud.com). Please do not open a public issue.": "Сообщите через [закрытую отправку отчётов об уязвимостях на GitHub](https://github.com/humanityledger/Humanity-Ledger/security/policy) или напишите на [humanityledger@icloud.com](mailto:humanityledger@icloud.com). Пожалуйста, не создавайте публичный issue.",
+ "Report through [GitHub private vulnerability reporting](https://github.com/humanityledger/Ledger-Chat/security/policy), or email [humanityledger@icloud.com](mailto:humanityledger@icloud.com). Please do not open a public issue.": "Сообщите через [закрытую отправку отчётов об уязвимостях на GitHub](https://github.com/humanityledger/Ledger-Chat/security/policy) или напишите на [humanityledger@icloud.com](mailto:humanityledger@icloud.com). Пожалуйста, не создавайте публичный issue.",
  "Reporting a vulnerability": "Сообщение об уязвимости",
  "Reporting a vulnerability. The commitments and timings are on the trust page.": "Сообщение об уязвимости. Обязательства и сроки указаны на странице доверия.",
  "Repository": "Репозиторий",

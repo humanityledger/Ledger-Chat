@@ -37,7 +37,7 @@ async function githubClones(): Promise<LiveStats['clones']> {
     try { return JSON.parse(cached); } catch { /* fetch again */ }
   }
   try {
-    const res = await fetch('https://api.github.com/repos/humanityledger/Humanity-Ledger/traffic/clones', {
+    const res = await fetch('https://api.github.com/repos/humanityledger/Ledger-Chat/traffic/clones', {
       headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
       signal: AbortSignal.timeout(5_000),
     });

@@ -21,11 +21,11 @@
 ## Minuto 2:00 - 3:45 | Pagos Privados con Aztec L2
 1. **Acción en pantalla:** Navegar al panel de pagos ZK. Conectar cartera Aztec en testnet local.
 2. **Locución:** "El balance se calcula de forma soberana consultando las notas privadas mediante el PXE en el navegador, sin que el servidor conozca el saldo ni los receptores."
-3. **Transferencia:** Alice transfiere 10 tokens a Bob.
+3. **Transferencia:** Alice transfiere 10 tokens **de prueba (sin valor monetario)** a Bob en la red de pruebas / sandbox local.
 4. **Verificación:** Bob sincroniza su PXE, el balance se actualiza en pantalla, y en la consola del servidor se comprueba que solo se registra el hash de la transacción L2, sin revelar la cuantía.
 
 ---
 
-## Minuto 3:45 - 4:45 | Comunidades Soberanas y Roles
-1. **Acción en pantalla:** Demostración de canales públicos y privados. Acceso condicionado por token y permisos por rol.
-2. **Conclusión:** "Seguridad real, cero simulaciones, código auditado y listo para producción."
+## Minuto 3:45 - 4:45 | Comunidades Soberanas y Límites Honestos
+1. **Acción en pantalla:** Demostración de canales MLS en comunidades nuevas (los canales antiguos previos al 24-nov-2026 siguen siendo legibles por el servidor y están marcados como solo lectura).
+2. **Conclusión:** "Seguridad real, cero simulaciones en el flujo de pagos, código abierto (MIT OR Apache-2.0) en fase Alpha temprana y **sin auditoría externa todavía** (`audit: null`)."
