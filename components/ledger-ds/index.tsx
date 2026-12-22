@@ -15,6 +15,7 @@
  *   - motion only in answer to the person (ld-m-* classes, app/ledger-ds.css), off with reduced motion.
  */
 import React, { useEffect, useId, useRef } from 'react';
+import { GlassTabs } from '@/components/ui/GlassTabs';
 import { useT } from '@/lib/i18n/client';
 
 type Children = { children?: React.ReactNode };
@@ -191,11 +192,11 @@ export function LdRadioGroup<T extends string>({ label, options, value, onChange
 
 export function LdSegmented<T extends string>({ label, options, value, onChange }: { label: string; options: ReadonlyArray<LdOption<T>>; value: T; onChange: (next: T) => void }) {
   return (
-    <div className="ld-segmented" role="tablist" aria-label={label}>
+    <GlassTabs className="ld-segmented" role="tablist" aria-label={label}>
       {options.map((o) => (
         <button type="button" key={o.value} role="tab" aria-selected={o.value === value} className="ld-segmented__item" onClick={() => onChange(o.value)}>{o.label}</button>
       ))}
-    </div>
+    </GlassTabs>
   );
 }
 

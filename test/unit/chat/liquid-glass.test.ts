@@ -43,7 +43,6 @@ describe('liquid glass', () => {
     expect(springs).toContain("bounce: { type: 'spring', stiffness: 400, damping: 20, mass: 1 }");
     expect(springs).toContain("glide: { type: 'spring', stiffness: 460, damping: 27, mass: 1 }");
     expect(springs).toContain("settle: { type: 'spring', stiffness: 520, damping: 44, mass: 1 }");
-    expect(readFileSync('components/chat/CrystalNavBar.tsx', 'utf8')).toContain('still ? INSTANT : SPRING.glide');
     expect(readFileSync('components/zk/wallet/WalletUI.tsx', 'utf8')).toContain('transition={SPRING.settle}');
   });
 

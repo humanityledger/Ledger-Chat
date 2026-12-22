@@ -16,11 +16,12 @@
  * hidden. Reduced motion or reduced transparency turns it all off.
  */
 import { useEffect } from 'react';
+import { judge, readTier, startTier, type DeviceHints, type GlassTier } from '@/lib/ui/glass-tier';
 
 /** Interactive glass that answers the pointer (app/liquid-glass.css, sections 2 and 3). */
 export const LENS_SELECTOR = [
   '.lg-lens',
-  ':is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem)',
+  ':is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem, .ld-btn, .ld-icon-btn)',
 ].join(', ');
 
 /** On touch, how long a finger rests before it is a press, and how far it may move first (iOS-like). */
@@ -31,7 +32,48 @@ export const MIN_PRESS_MS = 110;
 /** A finger or mouse this far outside a held control lets it spring back (UIKit uses about 70). */
 export const RELEASE_MARGIN_PX = 36;
 
+/** Where this visit's glass level is kept, and how long after the last scroll event a scroll is over. */
+const TIER_KEY = 'hl.lg.tier';
+const SCROLL_END_MS = 140;
+
+/** Sets the glass level (lib/ui/glass-tier.ts) and measures it: frames are counted only while something scrolls. */
+function watchFrames(root: HTMLElement): () => void {
+  let tier: GlassTier = startTier({ deviceMemory: (navigator as DeviceHints).deviceMemory, hardwareConcurrency: navigator.hardwareConcurrency, saveData: (navigator as { connection?: DeviceHints }).connection?.saveData });
+  try { tier = readTier(sessionStorage.getItem(TIER_KEY)) ?? tier; } catch { /* storage blocked */ }
+  root.setAttribute('data-lg-tier', tier);
+  let bad = 0;
+  let frames: number[] = [];
+  let raf = 0;
+  let last = 0;
+  let until = 0;
+  const tick = (now: number) => {
+    raf = 0;
+    if (last && now - last < 1000) frames.push(now - last);
+    last = now;
+    if (now < until && !document.hidden) { raf = requestAnimationFrame(tick); return; }
+    last = 0;
+    const r = judge(tier, bad, frames.slice(0, 600));
+    frames = [];
+    bad = r.bad;
+    if (r.tier === tier) return;
+    tier = r.tier;
+    root.setAttribute('data-lg-tier', tier);
+    try { sessionStorage.setItem(TIER_KEY, tier); } catch { /* storage blocked */ }
+  };
+  const onScroll = () => {
+    until = performance.now() + SCROLL_END_MS;
+    if (!raf && tier !== 'solid') raf = requestAnimationFrame(tick);
+  };
+  document.addEventListener('scroll', onScroll, { passive: true, capture: true });
+  return () => {
+    if (raf) cancelAnimationFrame(raf);
+    document.removeEventListener('scroll', onScroll, { capture: true });
+    root.removeAttribute('data-lg-tier');
+  };
+}
+
 export default function LiquidGlassFx() {
+  useEffect(() => watchFrames(document.documentElement), []);
   useEffect(() => {
     const root = document.documentElement;
     const quiet = window.matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce)');

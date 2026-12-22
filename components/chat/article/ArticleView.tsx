@@ -39,7 +39,7 @@ export function Inline({ text }: { text: string }) {
 function InlineNode({ n }: { n: InlineNode }) {
   switch (n.k) {
     case 'text': return <>{n.v.split('\n').map((line, i) => (i ? <React.Fragment key={i}><br />{line}</React.Fragment> : <React.Fragment key={i}>{line}</React.Fragment>))}</>;
-    case 'code': return <code className="rounded-md bg-[#f2f4f7] px-1.5 py-0.5 font-mono text-[0.88em] text-[#c01048]">{n.v}</code>;
+    case 'code': return <code className="lg-recessed rounded-md bg-[#f2f4f7] px-1.5 py-0.5 font-mono text-[0.88em] text-[#c01048]">{n.v}</code>;
     case 'math': return <TeX tex={n.v} />;
     case 'link': return <a href={n.href} target="_blank" rel="noopener noreferrer nofollow" className="text-[#3538cd] underline decoration-[#a4bcfd] underline-offset-[3px] hover:decoration-[#3538cd]">{n.c.map((c, i) => <InlineNode key={i} n={c} />)}</a>;
     case 'b': return <strong className="font-semibold">{n.c.map((c, i) => <InlineNode key={i} n={c} />)}</strong>;

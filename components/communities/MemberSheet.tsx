@@ -203,7 +203,7 @@ export function MembersPanel({ people, me, nameFor, onOpen, onClose }: {
             <button type="button" onClick={onClose} className="w-11 h-11 grid place-items-center rounded-full hover:bg-[#f2f3f5]" aria-label={t('Back')}><ArrowLeft size={20} /></button>
             <p className="text-[16px] font-semibold text-[#15171c]">{t('Members')} <span className="text-[#5b606b] font-normal tabular-nums">{people.members.length}</span></p>
           </div>
-          <label className="flex items-center gap-2 mx-3 mb-2 h-10 px-3 rounded-xl bg-[#f2f3f5] text-[#5b606b]">
+          <label className="lg-recessed flex items-center gap-2 mx-3 mb-2 h-10 px-3 rounded-xl bg-[#f2f3f5] text-[#5b606b]">
             <Search size={16} aria-hidden="true" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search members')} className="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-[#15171c] placeholder:text-[#8a919c]" />
           </label>

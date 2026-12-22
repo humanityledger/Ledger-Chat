@@ -25,7 +25,7 @@ export function PhoneLinkScreen({ invite, busy, onRoot, onCancel, onScanAgain }:
       <div className={s.screenIn}>
         <div className={s.screenTop}>
           <span className={s.brand}><img src="/logo-mark-tight.png" alt="" style={{ width: 26 }} />Ledger Chat</span>
-          <button type="button" className="flex h-10 w-10 items-center justify-center rounded-full bg-[#f2f4f7]" onClick={onCancel} aria-label={t('Close')}><X size={18} className="text-[#4a505c]" /></button>
+          <button type="button" className="lg-recessed flex h-10 w-10 items-center justify-center rounded-full bg-[#f2f4f7]" onClick={onCancel} aria-label={t('Close')}><X size={18} className="text-[#4a505c]" /></button>
         </div>
         <div className={s.screenCard}>
           <AddThisDevice invite={invite} busy={busy} onRoot={onRoot} onScanAgain={onScanAgain} />

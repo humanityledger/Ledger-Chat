@@ -134,7 +134,7 @@ export function HumanVerificationCenter({ address, shieldOn, onShield }: { addre
         ) : null}
       </div>
 
-      <div className="bg-white rounded-2xl border border-[#e6e8ec] p-5 mb-4">
+      <div className="lg-card bg-white rounded-2xl border border-[#e6e8ec] p-5 mb-4">
         {/* 29 Nov 2026: what was checked and what is kept, instead of the Level 0-2 ladder. Since the
             ZKPassport gate (PERSONHOOD_REQUIRED) every account in the app has passed the check, so
             "Invited" and "Verified device" were never a place anyone could be. */}
@@ -146,7 +146,7 @@ export function HumanVerificationCenter({ address, shieldOn, onShield }: { addre
         </ul>
       </div>
 
-      <div className="bg-white rounded-2xl border border-[#e6e8ec] px-4 mb-2">
+      <div className="lg-card bg-white rounded-2xl border border-[#e6e8ec] px-4 mb-2">
         <div role="button" tabIndex={0} onClick={() => onShield(!shieldOn)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onShield(!shieldOn); } }} className="flex items-center gap-3 py-3 cursor-pointer select-none">
           <Medallion size={36}><Lock size={17} /></Medallion>
           <div className="flex-1 min-w-0">
@@ -160,11 +160,11 @@ export function HumanVerificationCenter({ address, shieldOn, onShield }: { addre
       </div>
       <p className="text-[12.5px] text-[#5b606b] px-1 mb-4 leading-relaxed">{t('Your contacts and people who used your invite always reach you. Blocking stays separate and stronger.')}</p>
 
-      <div className="bg-white rounded-2xl border border-[#e6e8ec] p-4 mb-4">
+      <div className="lg-card bg-white rounded-2xl border border-[#e6e8ec] p-4 mb-4">
         <div className="flex items-center gap-2 mb-2">
           <Users size={16} aria-hidden="true" />
           <p className="text-[13px] font-semibold text-[#15171c]">{t('Requests')}</p>
-          {requests.length > 0 && <span className="ml-auto bg-[#15171c] text-white text-[12px] font-semibold rounded-full px-2 py-0.5">{requests.length}</span>}
+          {requests.length > 0 && <span className="lg-ink ml-auto bg-[#15171c] text-white text-[12px] font-semibold rounded-full px-2 py-0.5">{requests.length}</span>}
         </div>
         {requests.length === 0 ? (
           <p className="text-[13px] text-[#5b606b]">{shieldOn ? t('No one is waiting.') : t('Turn on the privacy shield to hold first messages from strangers here.')}</p>
@@ -173,21 +173,21 @@ export function HumanVerificationCenter({ address, shieldOn, onShield }: { addre
             {requests.map(p => (
               <li key={p} className="flex items-center gap-2 py-2 border-b border-[#f0f1f4] last:border-0">
                 <span className="font-mono text-[13px] text-[#15171c] flex-1 truncate">{short(p)}</span>
-                <button type="button" onClick={() => { acceptRequest(address!, p); toast.success(t('Accepted. Their calls and messages now reach you normally.')); }} className="min-h-[36px] px-3 rounded-lg bg-[#15171c] text-white text-[13px] font-semibold inline-flex items-center gap-1"><UserCheck size={14} />{t('Accept')}</button>
-                <button type="button" onClick={() => dismissRequest(address!, p)} className="min-h-[36px] px-3 rounded-lg bg-[#f2f3f5] text-[#15171c] text-[13px] font-semibold inline-flex items-center gap-1"><UserX size={14} />{t('Dismiss')}</button>
+                <button type="button" onClick={() => { acceptRequest(address!, p); toast.success(t('Accepted. Their calls and messages now reach you normally.')); }} className="lg-ink min-h-[36px] px-3 rounded-lg bg-[#15171c] text-white text-[13px] font-semibold inline-flex items-center gap-1"><UserCheck size={14} />{t('Accept')}</button>
+                <button type="button" onClick={() => dismissRequest(address!, p)} className="lg-recessed min-h-[36px] px-3 rounded-lg bg-[#f2f3f5] text-[#15171c] text-[13px] font-semibold inline-flex items-center gap-1"><UserX size={14} />{t('Dismiss')}</button>
               </li>
             ))}
           </ul>
         )}
       </div>
 
-      <div className="bg-white rounded-2xl border border-[#e6e8ec] p-4">
+      <div className="lg-card bg-white rounded-2xl border border-[#e6e8ec] p-4">
         <div className="flex items-center gap-2 mb-1">
           <Link2 size={16} aria-hidden="true" />
           <p className="text-[13px] font-semibold text-[#15171c]">{t('Invite someone')}</p>
         </div>
         <p className="text-[13px] text-[#5b606b] mb-3 leading-snug">{t('A signed link that works once, for 7 days. The person still verifies with ZKPassport to join, then reaches you even with the shield on.')}</p>
-        <button type="button" onClick={makeInvite} disabled={!address || busy} className="w-full min-h-[44px] rounded-xl bg-[#15171c] text-white text-[14px] font-semibold disabled:opacity-50">
+        <button type="button" onClick={makeInvite} disabled={!address || busy} className="lg-ink w-full min-h-[44px] rounded-xl bg-[#15171c] text-white text-[14px] font-semibold disabled:opacity-50">
           {busy ? t('Waiting for your signature…') : t('Create a one-time invite')}
         </button>
         {link && (

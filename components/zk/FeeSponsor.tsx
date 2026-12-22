@@ -96,7 +96,7 @@ export function FeeSponsor() {
   const busy = step !== null && !done;
   return (
     <div className={card}>
-      <span className="w-11 h-11 rounded-2xl bg-[#f2f4f7] flex items-center justify-center"><Fuel size={20} /></span>
+      <span className="lg-recessed w-11 h-11 rounded-2xl bg-[#f2f4f7] flex items-center justify-center"><Fuel size={20} /></span>
       <h1 className="mt-3 text-[19px] font-semibold text-[#15171c]">{self ? t("Add AZTEC to your Ledger Chat account") : t("Pay a contact's network fees")}</h1>
       <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#475467]">
         {self
@@ -129,10 +129,10 @@ export function FeeSponsor() {
           </label>
           {error && <p className="mt-3 flex gap-2 text-[13px] text-[#b42318]"><AlertTriangle size={15} className="shrink-0 mt-0.5" />{error}</p>}
           {!isConnected ? (
-            <button type="button" onClick={() => open()} className="mt-5 w-full h-12 rounded-2xl bg-[#15171c] text-white text-[14.5px] font-semibold">{t("Connect your Ethereum wallet")}</button>
+            <button type="button" onClick={() => open()} className="lg-ink mt-5 w-full h-12 rounded-2xl bg-[#15171c] text-white text-[14.5px] font-semibold">{t("Connect your Ethereum wallet")}</button>
           ) : (
             <button type="button" onClick={pay} disabled={!units || !ack || busy || (typeof held === 'bigint' && !!units && units > held)}
-              className="mt-5 w-full h-12 rounded-2xl bg-[#15171c] text-white text-[14.5px] font-semibold disabled:opacity-40 flex items-center justify-center gap-2">
+              className="lg-ink mt-5 w-full h-12 rounded-2xl bg-[#15171c] text-white text-[14.5px] font-semibold disabled:opacity-40 flex items-center justify-center gap-2">
               {busy && <Loader2 size={16} className="animate-spin" />}
               {busy ? t(STEP_TEXT[step!]) : self ? t("Add {value} AZTEC", { value: amount || '0' }) : t("Pay {value} AZTEC of fees", { value: amount || '0' })}
             </button>
@@ -193,7 +193,7 @@ export function FeeRequestBox() {
       <p className="text-[13.5px] font-semibold text-[#15171c]">{t("No AZTEC? Ask a contact")}</p>
       <p className="mt-1 text-[12.5px] leading-relaxed text-black/55">{t("Share a link: a contact pays a few AZTEC of fees for your account from their Ethereum wallet. Only you can use them.")}</p>
       <div className="mt-3 flex gap-2">
-        <button type="button" onClick={share} className="flex-1 h-10 rounded-xl bg-[#15171c] text-white text-[13px] font-medium">{t("Share fee link")}</button>
+        <button type="button" onClick={share} className="lg-ink flex-1 h-10 rounded-xl bg-[#15171c] text-white text-[13px] font-medium">{t("Share fee link")}</button>
         <button type="button" onClick={check} disabled={checking} className="flex-1 h-10 rounded-xl border border-[#e4e7ec] text-[13px] flex items-center justify-center gap-1.5">
           {t("{value} Check for fees", { value: checking && <Loader2 size={14} className="animate-spin" /> })}</button>
       </div>

@@ -171,7 +171,7 @@ export function AlphaInfoBox({ className = '' }: { className?: string }) {
     { icon: <Undo2 size={15} strokeWidth={1.9} />, text: t("Transactions cannot be reversed") },
   ];
   return (
-    <section className={`rounded-[24px] border border-[#eef0f3] bg-white ${className}`} aria-label={t("How the private wallet works")}>
+    <section className={`lg-card rounded-[24px] border border-[#eef0f3] bg-white ${className}`} aria-label={t("How the private wallet works")}>
       <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
         <p className="text-[16px] font-semibold tracking-[-0.01em] text-[#15171C]">{t("How it works")}</p>
         <span className="rounded-full bg-[#F4F5F7] px-2.5 py-0.5 text-[12px] font-medium text-[#5b606b]">{t("Aztec Alpha")}</span>

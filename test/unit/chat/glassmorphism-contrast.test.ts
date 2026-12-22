@@ -70,8 +70,8 @@ describe('Liquid Porcelain Glass', () => {
     expect(nav).toContain("{ id: 'chats', label: 'Chats'");
     expect(nav).toContain("{ id: 'calls', label: 'Calls'");
     expect(nav).toContain("{ id: 'updates', label: 'Stories'");
-    // One lens for the whole dock (17 Dec 2026), not a capsule per tab.
-    expect(nav).toContain('className="lg-dock-capsule lg-dock-lens absolute rounded-full pointer-events-none"');
+    // One drop for the whole dock, the same as every tab bar (components/ui/GlassTabs.tsx, 22 Dec 2026).
+    expect(nav).toContain('<GlassTabs className="lg-dock ');
     expect(nav).toContain("onClick={() => onTabChange('communities')}");
     expect(nav).not.toContain('h-[2px]');
   });

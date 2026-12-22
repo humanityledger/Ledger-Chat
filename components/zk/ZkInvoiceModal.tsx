@@ -327,7 +327,7 @@ export function ZkInvoiceModal({
                 <button
                   onClick={() => { void handlePayInvoice(false); }}
                   disabled={isPaying || !privateRail.ok || (AZTEC_WALLET_CONFIG.network === 'mainnet' && !acked(ack))}
-                  className="w-full min-h-[44px] py-3.5 bg-[#15171c] text-white text-[14px] font-semibold rounded-2xl hover:bg-[#000000] transition flex items-center justify-center gap-2 shadow-sm disabled:opacity-40"
+                  className="lg-ink w-full min-h-[44px] py-3.5 bg-[#15171c] text-white text-[14px] font-semibold rounded-2xl hover:bg-[#000000] transition flex items-center justify-center gap-2 shadow-sm disabled:opacity-40"
                 >
                   <Shield size={16} />{" "}{__t("Pay privately on")}{" "}{__t(networkLabel())} ({existingInvoice.totalAmount} {existingInvoice.token})
                 </button>
@@ -341,7 +341,7 @@ export function ZkInvoiceModal({
                 <button
                   onClick={() => setShowPublicRail(true)}
                   disabled={isPaying}
-                  className="w-full min-h-[44px] py-3 bg-[#f2f4f7] text-[#15171c] text-[14px] font-semibold rounded-2xl hover:bg-[#e4e7ec] transition flex items-center justify-center gap-2 disabled:opacity-40"
+                  className="lg-recessed w-full min-h-[44px] py-3 bg-[#f2f4f7] text-[#15171c] text-[14px] font-semibold rounded-2xl hover:bg-[#e4e7ec] transition flex items-center justify-center gap-2 disabled:opacity-40"
                 >
                   <CreditCard size={16} />{" "}{__t("Pay publicly on Ethereum (")}{existingInvoice.totalAmount} {existingInvoice.token})
                 </button>
@@ -376,7 +376,7 @@ export function ZkInvoiceModal({
                 placeholder={__t("e.g. Protocol Security Audit Milestone 1")}
                 value={title}
                 onChange={e => setTitle(e.target.value)}
-                className="w-full mt-1 bg-[#f2f4f7] border border-black/[0.06] rounded-xl px-3 py-2 text-[13px] font-semibold text-gray-900 outline-none focus:border-[#15171c]"
+                className="lg-recessed w-full mt-1 bg-[#f2f4f7] border border-black/[0.06] rounded-xl px-3 py-2 text-[13px] font-semibold text-gray-900 outline-none focus:border-[#15171c]"
               />
             </div>
 
@@ -389,7 +389,7 @@ export function ZkInvoiceModal({
                   value={recipientTag}
                   onChange={e => setRecipientTag(e.target.value)}
                   placeholder={__t("0x... or zk:handle")}
-                  className="w-full mt-1 bg-[#f2f4f7] border border-black/[0.06] rounded-xl px-3 py-2 text-[13px] tabular-nums outline-none focus:border-[#15171c]"
+                  className="lg-recessed w-full mt-1 bg-[#f2f4f7] border border-black/[0.06] rounded-xl px-3 py-2 text-[13px] tabular-nums outline-none focus:border-[#15171c]"
                 />
               </div>
               <div>
@@ -397,7 +397,7 @@ export function ZkInvoiceModal({
                 <select
                   value={token}
                   onChange={e => setToken(e.target.value as any)}
-                  className="w-full mt-1 bg-[#f2f4f7] border border-black/[0.06] rounded-xl px-3 py-2 text-[13px] font-semibold outline-none"
+                  className="lg-recessed w-full mt-1 bg-[#f2f4f7] border border-black/[0.06] rounded-xl px-3 py-2 text-[13px] font-semibold outline-none"
                 >
                   <option value="USDC">{__t("USDC")}</option>
                   <option value="ETH">{__t("ETH")}</option>
@@ -427,7 +427,7 @@ export function ZkInvoiceModal({
                     placeholder={__t("Deliverable description or milestone")}
                     value={item.description}
                     onChange={e => handleUpdateItem(idx, 'description', e.target.value)}
-                    className="flex-3 bg-[#f2f4f7] border border-black/[0.06] rounded-xl px-3 py-2 text-[12px] outline-none focus:border-[#15171c]"
+                    className="lg-recessed flex-3 bg-[#f2f4f7] border border-black/[0.06] rounded-xl px-3 py-2 text-[12px] outline-none focus:border-[#15171c]"
                   />
                   <input
                     type="number"
@@ -435,7 +435,7 @@ export function ZkInvoiceModal({
                     placeholder={__t("Qty")}
                     value={item.quantity || ''}
                     onChange={e => handleUpdateItem(idx, 'quantity', Math.max(1, parseInt(e.target.value, 10) || 0))}
-                    className="w-16 bg-[#f2f4f7] border border-black/[0.06] rounded-xl px-2 py-2 text-[12px] text-center outline-none"
+                    className="lg-recessed w-16 bg-[#f2f4f7] border border-black/[0.06] rounded-xl px-2 py-2 text-[12px] text-center outline-none"
                   />
                   <input
                     type="number"
@@ -444,7 +444,7 @@ export function ZkInvoiceModal({
                     placeholder={__t("Price")}
                     value={item.unitPrice || ''}
                     onChange={e => handleUpdateItem(idx, 'unitPrice', Math.max(0, parseFloat(e.target.value) || 0))}
-                    className="w-24 bg-[#f2f4f7] border border-black/[0.06] rounded-xl px-2 py-2 text-[12px] tabular-nums outline-none"
+                    className="lg-recessed w-24 bg-[#f2f4f7] border border-black/[0.06] rounded-xl px-2 py-2 text-[12px] tabular-nums outline-none"
                   />
                   {items.length > 1 && (
                     <button

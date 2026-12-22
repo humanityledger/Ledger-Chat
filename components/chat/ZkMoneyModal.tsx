@@ -247,7 +247,7 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
     }
   });
 
-  const field = 'w-full h-11 rounded-xl border border-[#e4e7ec] px-3 text-[16px] text-[#15171c] bg-white';
+  const field = 'lg-pill w-full h-11 rounded-xl border border-[#e4e7ec] px-3 text-[16px] text-[#15171c] bg-white';
   const who = peerName || 'This person';
 
   return (
@@ -267,7 +267,7 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
               ? tr("Asked. When {who} taps Share, this form updates by itself.", { who })
               : tr("Ask {who} for their address. They share it with one tap; nothing else is shared.", { who })}
           </p>
-          <button type="button" className="mt-2.5 w-full min-h-[40px] rounded-full bg-[#15171c] text-white text-[13.5px] font-semibold disabled:opacity-60" disabled={asked === 'asking'} onClick={() => { void ask(); }}>
+          <button type="button" className="lg-ink mt-2.5 w-full min-h-[40px] rounded-full bg-[#15171c] text-white text-[13.5px] font-semibold disabled:opacity-60" disabled={asked === 'asking'} onClick={() => { void ask(); }}>
             {asked === 'asking' ? tr("Asking…") : asked === 'asked' ? tr("Ask again") : tr("Ask {who} for their address", { who })}
           </button>
           {asked === 'failed' && <p role="alert" className="mt-1.5 text-[12.5px] text-[#7a2d24]">{tr("The request was not sent. Check your connection and try again.")}</p>}

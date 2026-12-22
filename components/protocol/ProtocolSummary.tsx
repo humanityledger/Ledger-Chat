@@ -232,7 +232,7 @@ export default function ProtocolSummary() {
       </div>
 
       {GROUPS.map((g) => (
-        <div key={g.title} className="rounded-[24px] border border-[#eef0f3] bg-white px-4 pt-4 pb-1">
+        <div key={g.title} className="lg-card rounded-[24px] border border-[#eef0f3] bg-white px-4 pt-4 pb-1">
           <h3 className="px-1 text-[11.5px] font-semibold uppercase tracking-[.08em] text-[#8a919c]">{t(g.title)}</h3>
           <ul className="divide-y divide-[#f1f3f5]">
             {g.rows.map((r) => (

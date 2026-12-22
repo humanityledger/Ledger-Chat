@@ -1,5 +1,6 @@
 'use client';
 import React, { useCallback, useEffect, useState } from 'react';
+import { GlassTabs } from '@/components/ui/GlassTabs';
 import { communityInviteUrl } from '@/lib/ui/format';
 import { Copy, Link2, LogOut, MessageSquare, Settings2, Trash2, ChevronRight } from 'lucide-react';
 import { ContextMenu, useContextMenuTrigger, type MenuAt, type MenuItem } from './ui/ContextMenu';
@@ -225,7 +226,7 @@ export const LedgerCommunitiesTab: React.FC<LedgerCommunitiesTabProps> = ({ myAd
   return (
     <div className="flex-1 overflow-y-auto flex flex-col bg-transparent">
       <div className="lg-bar px-4 pt-3 pb-2 sticky top-0 z-10">
-        <div className="flex p-1 lg-recessed rounded-full" role="tablist" aria-label={t("Communities")}>
+        <GlassTabs className="flex p-1 lg-recessed rounded-full" role="tablist" aria-label={t("Communities")}>
           {([['mine', 'Your communities'], ['discover', 'Find one']] as const).map(([id, label]) => (
             <button
               key={id}
@@ -238,7 +239,7 @@ export const LedgerCommunitiesTab: React.FC<LedgerCommunitiesTabProps> = ({ myAd
               {t(label)}
             </button>
           ))}
-        </div>
+        </GlassTabs>
         {view === 'mine' ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 mt-3">
             <SecondaryButton onClick={() => setShowJoin(true)} className="flex-1 min-h-[44px] text-[15px]">

@@ -1,5 +1,6 @@
 'use client';
 import React, { useState } from 'react';
+import { GlassTabs } from '@/components/ui/GlassTabs';
 import {
   Phone, Video, Star, PhoneIncoming, PhoneOutgoing, PhoneMissed, Lock, Plus, MessageCircle, CalendarPlus,
 } from 'lucide-react';
@@ -201,11 +202,11 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myA
       {/* Design 160: All or Missed, then the history by day, each day one card of rows. */}
       {callHistory.length > 0 && (
         <div className="px-4 pt-3">
-          <div className="ld-segmented" role="tablist" aria-label={t("Calls")}>
+          <GlassTabs className="ld-segmented" role="tablist" aria-label={t("Calls")}>
             {([['all', t("All")], ['missed', t("Missed")]] as const).map(([id, label]) => (
               <button key={id} type="button" role="tab" aria-selected={show === id} className="ld-segmented__item" onClick={() => setShow(id)}>{label}</button>
             ))}
-          </div>
+          </GlassTabs>
         </div>
       )}
       {callHistory.length === 0 ? (

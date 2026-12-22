@@ -143,7 +143,7 @@ function AddressRequestCard({ isMe }: { isMe: boolean }) {
       {!isMe && (
         <button
           type="button"
-          className="mt-3 w-full min-h-[40px] rounded-full bg-[#15171c] text-white text-[13.5px] font-semibold disabled:opacity-60"
+          className="lg-ink mt-3 w-full min-h-[40px] rounded-full bg-[#15171c] text-white text-[13.5px] font-semibold disabled:opacity-60"
           disabled={sent}
           onClick={() => { setSent(true); window.dispatchEvent(new CustomEvent(SHARE_ADDRESS_EVENT)); window.setTimeout(() => setSent(false), 8000); }}
         >

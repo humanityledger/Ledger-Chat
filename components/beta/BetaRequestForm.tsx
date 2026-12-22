@@ -49,13 +49,13 @@ export function sentAtTime(at: Date, locale?: string): string {
 }
 
 const input =
-  'mt-1.5 block w-full rounded-[14px] border border-[#d0d5dd] bg-white px-4 text-[15.5px] text-[#15171C] ' +
+  'lg-card mt-1.5 block w-full rounded-[14px] border border-[#d0d5dd] bg-white px-4 text-[15.5px] text-[#15171C] ' +
   'shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#98A2B3] ' +
   'focus:border-[#0b0d12] focus:shadow-[0_0_0_4px_rgba(11,13,18,0.08)] aria-[invalid=true]:border-[#F04438]';
 const label = 'block text-[14px] font-medium text-[#344054]';
 const hint = 'text-[13px] font-normal text-[#667085]';
 const secondary =
-  'h-[54px] rounded-[16px] border border-[#e3e5ea] bg-white px-5 text-[15px] font-semibold text-[#0b0d12] ' +
+  'lg-card h-[54px] rounded-[16px] border border-[#e3e5ea] bg-white px-5 text-[15px] font-semibold text-[#0b0d12] ' +
   'transition-colors hover:border-[#0b0d12]/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b0d12] disabled:opacity-50';
 
 /** The message sent to the team: the chosen interests first, then the person's own words. */

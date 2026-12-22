@@ -36,7 +36,7 @@ export function NemiDexPanel({ aztecAddress, balances = [], onRefresh }: NemiDex
     try { await onRefresh(); toast.success(t('Balances updated.')); } catch { toast.error(t('The balances could not be read. Try again.')); } finally { setBusy(false); }
   };
   return (
-    <section className="rounded-2xl border border-[#e4e7ec] bg-white p-4 flex flex-col gap-3" aria-label={t('Private swap with Nemi')}>
+    <section className="lg-card rounded-2xl border border-[#e4e7ec] bg-white p-4 flex flex-col gap-3" aria-label={t('Private swap with Nemi')}>
       <div>
         <h3 className="text-[15px] font-semibold text-[#15171c]">{t('Private swap with Nemi')}</h3>
         <p className="text-[13px] leading-snug text-[#475061] mt-0.5">
@@ -60,7 +60,7 @@ export function NemiDexPanel({ aztecAddress, balances = [], onRefresh }: NemiDex
             <Copy size={15} aria-hidden="true" />{t('Copy my Aztec address')}
           </button>
         )}
-        <a href={NEMI_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl bg-[#15171c] text-white text-[13.5px] font-medium hover:bg-[#2a2d34]">
+        <a href={NEMI_URL} target="_blank" rel="noopener noreferrer" className="lg-ink inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl bg-[#15171c] text-white text-[13.5px] font-medium hover:bg-[#2a2d34]">
           {configured ? t('Open Nemi') : t('Find Nemi in the Aztec directory')}<ArrowUpRight size={15} aria-hidden="true" />
         </a>
         {onRefresh && (

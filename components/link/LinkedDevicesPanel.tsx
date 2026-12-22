@@ -115,7 +115,7 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
       {/* The title and Close stay in view while the list scrolls (visibility, 16 Dec 2026). */}
       <div className="sticky top-0 z-10 -mx-6 mb-4 flex items-center justify-between bg-white/95 px-6 py-2 backdrop-blur">
         <h3 className="text-[20px] font-semibold tracking-[-0.01em] text-[#0b0d12]">{t('Linked devices')}</h3>
-        <button type="button" onClick={onClose} aria-label={t('Close')} className="flex shrink-0 items-center justify-center rounded-full bg-[#f2f4f7]" style={{ width: 44, height: 44 }}>
+        <button type="button" onClick={onClose} aria-label={t('Close')} className="lg-recessed flex shrink-0 items-center justify-center rounded-full bg-[#f2f4f7]" style={{ width: 44, height: 44 }}>
           <X size={16} className="text-[#5b606b]" />
         </button>
       </div>
@@ -127,7 +127,7 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
           <div className="flex items-center gap-3" aria-hidden="true">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0b0d12] text-white"><Smartphone size={20} /></span>
             <span className="h-[2px] flex-1 rounded-full bg-[repeating-linear-gradient(90deg,#c9ced8_0_6px,transparent_6px_12px)]" />
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#e4e7ec] bg-white text-[#0b0d12]"><Laptop size={20} /></span>
+            <span className="lg-pill flex h-11 w-11 items-center justify-center rounded-2xl border border-[#e4e7ec] bg-white text-[#0b0d12]"><Laptop size={20} /></span>
           </div>
           <p className="mt-4 text-[16px] font-semibold text-[#0b0d12]">{t('Use Ledger Chat on your computer')}</p>
           <ol className="mt-3 space-y-2 text-[14px] leading-[1.5] text-[#4a505c]">

@@ -84,7 +84,7 @@ function ZkCommunityTreasuryInner({ communityId, communityName, isAdmin }: ZkCom
               <div className="flex flex-wrap gap-2">
                 <input value={draft} onChange={(e) => { setDraft(e.target.value); setEditing(true); }} placeholder={t('Aztec contract address')} aria-label={t('Aztec contract address')} spellCheck={false}
                   className="flex-1 min-w-[220px] min-h-[44px] rounded-xl border border-[#d0d5dd] px-3 font-mono text-[12.5px] outline-none focus:border-[#15171c]" />
-                <button type="button" disabled={!valid} onClick={save} className="min-h-[44px] px-4 rounded-xl bg-[#15171c] text-white text-[13px] font-medium disabled:opacity-40">{t('Link')}</button>
+                <button type="button" disabled={!valid} onClick={save} className="lg-ink min-h-[44px] px-4 rounded-xl bg-[#15171c] text-white text-[13px] font-medium disabled:opacity-40">{t('Link')}</button>
               </div>
               {draft && !valid && <p className="text-[12px] text-[#c0362c]" role="alert">{t('An Aztec address is 0x followed by 64 hexadecimal characters.')}</p>}
             </>

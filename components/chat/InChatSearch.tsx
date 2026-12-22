@@ -6,6 +6,7 @@
  * its own words, never the encoded data of an attachment. Nothing typed here leaves the device.
  */
 import React, { useMemo, useCallback, useRef, useEffect } from "react";
+import { GlassTabs } from '@/components/ui/GlassTabs';
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, X, ChevronUp, ChevronDown } from "lucide-react";
 import { LdNote } from "@/components/ledger-ds";
@@ -190,7 +191,7 @@ export function InChatSearch({ open, messages, onClose, onNavigate, peerName }: 
 
           {query.trim() && (
             <div className="absolute left-0 right-0 top-full lg-canvas border-b border-black/[0.06] max-h-[min(60dvh,520px)] overflow-y-auto px-4 pt-3 pb-4 flex flex-col gap-3">
-              <div role="tablist" aria-label={t("Kind of result")} className="flex gap-1.5">
+              <GlassTabs tone="ink" role="tablist" aria-label={t("Kind of result")} className="flex gap-1.5">
                 {tabs.map(([id, label]) => (
                   <button
                     key={id}
@@ -203,7 +204,7 @@ export function InChatSearch({ open, messages, onClose, onNavigate, peerName }: 
                     {label}{counts[id] > 0 ? <span className="tabular-nums">{' · '}{counts[id]}</span> : null}
                   </button>
                 ))}
-              </div>
+              </GlassTabs>
               {results.length === 0 ? (
                 <p className="ld-meta py-2">{t("Nothing found for “{query}”.", { query: query.trim() })}</p>
               ) : (

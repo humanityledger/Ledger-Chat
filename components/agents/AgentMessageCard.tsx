@@ -16,7 +16,7 @@ import { useT } from '@/lib/i18n/client';
 import { AGENT_REPLY_EVENT, type AgentReplyDetail } from '@/lib/agents/linked-agents';
 import { agentReply, type AgentMessage } from '@/lib/agents/protocol';
 
-const CARD = 'rounded-[18px] border border-[#e4e7ec] bg-white px-4 py-3 max-w-[340px] text-left';
+const CARD = 'lg-card rounded-[18px] border border-[#e4e7ec] bg-white px-4 py-3 max-w-[340px] text-left';
 
 export function sendAgentReply(peerAddress: string, text: string) {
   const detail: AgentReplyDetail = { text, peerAddress: peerAddress.toLowerCase() };
@@ -95,13 +95,13 @@ export const AgentMessageCard = React.memo(function AgentMessageCard({ message, 
           <div className="mt-3 space-y-2">
             <p className="text-[13px] text-[#3f4552]">{t('Approve? The agent goes ahead as soon as it reads this.')}</p>
             <div className="flex gap-2">
-              <button type="button" className="min-h-[40px] flex-1 rounded-full bg-[#15171c] text-[13.5px] font-semibold text-white" onClick={() => reply(agentReply(message.code, 1), t('Approve'))}>{t('Yes, approve')}</button>
+              <button type="button" className="lg-ink min-h-[40px] flex-1 rounded-full bg-[#15171c] text-[13.5px] font-semibold text-white" onClick={() => reply(agentReply(message.code, 1), t('Approve'))}>{t('Yes, approve')}</button>
               <button type="button" className="min-h-[40px] flex-1 rounded-full border border-[#e4e7ec] text-[13.5px] font-semibold text-[#15171c]" onClick={() => setConfirming(false)}>{t('Back')}</button>
             </div>
           </div>
         ) : (
           <div className="mt-3 flex gap-2">
-            <button type="button" className="min-h-[40px] flex-1 rounded-full bg-[#15171c] text-[13.5px] font-semibold text-white" onClick={() => setConfirming(true)}>{t('Approve')}</button>
+            <button type="button" className="lg-ink min-h-[40px] flex-1 rounded-full bg-[#15171c] text-[13.5px] font-semibold text-white" onClick={() => setConfirming(true)}>{t('Approve')}</button>
             <button type="button" className="min-h-[40px] flex-1 rounded-full border border-[#e4e7ec] text-[13.5px] font-semibold text-[#15171c]" onClick={() => reply(agentReply(message.code, 2), t('Decline'))}>{t('Decline')}</button>
           </div>
         )

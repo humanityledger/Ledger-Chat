@@ -34,6 +34,7 @@ const GroupHarness = E2E ? dynamic(() => import('@/components/chat/e2e/GroupHarn
 // /chat?e2e=communities (&view=create-channels|channels|request-sent): create a community and ask to join one (119, 130, 131, 134).
 const CommunitiesHarness = E2E ? dynamic(() => import('@/components/chat/e2e/CommunitiesHarness'), { ssr: false }) : null;
 // /chat?e2e=support and /chat?e2e=operator: Support and the operator panel, API answered by the test (16 Dec 2026).
+const GlassHarness = E2E ? dynamic(() => import('@/components/chat/e2e/GlassHarness'), { ssr: false }) : null;
 const SupportHarness = E2E ? dynamic(() => import('@/components/chat/e2e/SupportHarness'), { ssr: false }) : null;
 // Decided during render, not in an effect: TuringShieldGate's effect would run first and send a
 // visitor without a session to /connect before an effect here could switch.
@@ -74,6 +75,7 @@ export function ChatSurface({ visible, onRequestVisible }: { visible: boolean; o
   if (ChatListHarness && (harnessName() === 'chatlist' || harnessName() === 'conversation')) return <ChatListHarness view={harnessName() as 'chatlist' | 'conversation'} />;
   if (GroupHarness && harnessName() === 'group') return <GroupHarness />;
   if (CommunitiesHarness && harnessName() === 'communities') return <CommunitiesHarness />;
+  if (GlassHarness && harnessName() === 'glass') return <GlassHarness />;
   if (SupportHarness && (harnessName() === 'support' || harnessName() === 'operator')) return <SupportHarness view={harnessName() as 'support' | 'operator'} />;
   return (
     // Browser features, clock and storage (designs 294, 299, 300): components/system/DeviceChecks.

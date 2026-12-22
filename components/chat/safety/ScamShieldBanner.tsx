@@ -88,11 +88,11 @@ export function ScamShieldBanner({ enabled, owner, peer, messages, myInboxId, on
         </div>
         <div className="flex gap-2 mt-3">
           {onBlock && (
-            <button type="button" onClick={onBlock} className="flex-1 min-h-[44px] rounded-xl bg-[#15171c] text-white text-[14px] font-semibold">
+            <button type="button" onClick={onBlock} className="lg-ink flex-1 min-h-[44px] rounded-xl bg-[#15171c] text-white text-[14px] font-semibold">
               {t('Block')}
             </button>
           )}
-          <button type="button" onClick={trust} className="flex-1 min-h-[44px] rounded-xl bg-white border border-[#e4e7ec] text-[#15171c] text-[14px] font-semibold">
+          <button type="button" onClick={trust} className="lg-card flex-1 min-h-[44px] rounded-xl bg-white border border-[#e4e7ec] text-[#15171c] text-[14px] font-semibold">
             {t('This chat is fine')}
           </button>
         </div>

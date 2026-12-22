@@ -200,7 +200,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
     }
   });
 
-  const field = 'w-full h-10 rounded-xl border border-[#e4e7ec] px-3 text-[14px] text-[#15171c] bg-white focus:outline-none focus:ring-2 focus:ring-[#15171c]/15';
+  const field = 'lg-pill w-full h-10 rounded-xl border border-[#e4e7ec] px-3 text-[14px] text-[#15171c] bg-white focus:outline-none focus:ring-2 focus:ring-[#15171c]/15';
   const seg = (on: boolean) => `flex-1 h-9 rounded-full text-[13.5px] font-semibold flex items-center justify-center gap-1.5 ${on ? 'bg-[#15171c] text-white' : 'bg-[#eff1f4] text-[#15171c]'}`;
 
   return (

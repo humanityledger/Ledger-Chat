@@ -76,7 +76,7 @@ export function AgentLinkByCode({ initialCode = '' }: { initialCode?: string }) 
   };
 
   return (
-    <div className="rounded-[20px] border border-[#e4e7ec] bg-white p-5 space-y-3" data-testid="agent-link-code">
+    <div className="lg-card rounded-[20px] border border-[#e4e7ec] bg-white p-5 space-y-3" data-testid="agent-link-code">
       <p className="text-[14px] font-semibold text-[#15171c]">{t('Link an agent')}</p>
       {done ? (
         <div className="space-y-3" role="status">
@@ -100,7 +100,7 @@ export function AgentLinkByCode({ initialCode = '' }: { initialCode?: string }) 
           {asking.relink && <p className="text-[13px] leading-snug text-[#3f4552]">{t('This agent was linked before. Its old key stops working.')}</p>}
           <div className="grid grid-cols-2 gap-2">
             <button type="button" disabled={busy} onClick={() => void answer(false)} className="min-h-[44px] rounded-full border border-[#e4e7ec] text-[14px] font-semibold text-[#15171c] disabled:opacity-50">{t('Refuse')}</button>
-            <button type="button" disabled={busy} onClick={() => void answer(true)} className="min-h-[44px] rounded-full bg-[#15171c] text-[14px] font-semibold text-white disabled:opacity-50">{busy ? t('Linking…') : t('Approve')}</button>
+            <button type="button" disabled={busy} onClick={() => void answer(true)} className="lg-ink min-h-[44px] rounded-full bg-[#15171c] text-[14px] font-semibold text-white disabled:opacity-50">{busy ? t('Linking…') : t('Approve')}</button>
           </div>
         </div>
       ) : (
@@ -117,7 +117,7 @@ export function AgentLinkByCode({ initialCode = '' }: { initialCode?: string }) 
             <input value={code} onChange={(e) => setCode(formatCode(e.target.value))} placeholder="XXXX-XXXX" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} inputMode="text"
               className="mt-1 w-full rounded-[12px] border border-[#e4e7ec] px-3 py-3 text-center font-mono text-[20px] tracking-[0.18em]" />
           </label>
-          <button type="submit" disabled={!complete || busy} className="min-h-[44px] w-full rounded-full bg-[#15171c] text-[14px] font-semibold text-white disabled:opacity-50">{busy ? t('Checking…') : t('Continue')}</button>
+          <button type="submit" disabled={!complete || busy} className="lg-ink min-h-[44px] w-full rounded-full bg-[#15171c] text-[14px] font-semibold text-white disabled:opacity-50">{busy ? t('Checking…') : t('Continue')}</button>
         </form>
       )}
       {error && <p className="text-[13px] text-[#b3261e]" role="alert">{t(error)}</p>}

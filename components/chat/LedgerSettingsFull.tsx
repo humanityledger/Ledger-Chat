@@ -1902,7 +1902,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                     <h3 className="ld-title">{tr("Text size")}</h3>
                     <div className="ld-card ld-card--pad flex flex-col gap-2" aria-hidden="true">
                       <p className="self-start rounded-2xl bg-[var(--ld-subtle)] px-3 py-2 text-[#15171c]" style={{ fontSize: `${px}px` }}>{tr("Is Thursday at 10 good for you?")}</p>
-                      <p className="self-end rounded-2xl bg-[#15171c] px-3 py-2 text-white" style={{ fontSize: `${px}px` }}>{tr("Yes, perfect. I'll bring the plans.")}</p>
+                      <p className="lg-ink self-end rounded-2xl bg-[#15171c] px-3 py-2 text-white" style={{ fontSize: `${px}px` }}>{tr("Yes, perfect. I'll bring the plans.")}</p>
                     </div>
                     <div className="ld-card ld-card--pad">
                       <div className="flex items-center gap-3">

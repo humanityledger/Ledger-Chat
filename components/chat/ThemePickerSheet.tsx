@@ -16,6 +16,7 @@
  */
 
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { GlassTabs } from '@/components/ui/GlassTabs';
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { Check, CheckCheck, Moon, X } from "lucide-react";
 import { CHAT_THEMES, CHAT_THEME_GROUPS, DARK_THEMES_NOTE, chatThemeHint, chatThemeVars, findChatTheme, type ChatTheme } from "@/lib/chat/themes";
@@ -341,7 +342,7 @@ export function ThemePickerSheet({
                 <div className="px-5 pb-3">
                   {/* Layout by inline style: when the utility classes were missing the three tabs ran
                       together ("Theme 40Wallpaper 59Bubbles 14", 18 November 2026). */}
-                  <div role="tablist" aria-label={tr("Appearance")} className="rounded-full lg-recessed" style={{ display: 'grid', gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))`, gap: 6, padding: 4, borderRadius: 999 }}>
+                  <GlassTabs role="tablist" aria-label={tr("Appearance")} className="rounded-full lg-recessed" style={{ display: 'grid', gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))`, gap: 6, padding: 4, borderRadius: 999 }}>
                     {tabs.map(t => (
                       <button
                         key={t.id}
@@ -352,14 +353,13 @@ export function ThemePickerSheet({
                         className={`relative rounded-full text-[13.5px] font-medium transition-colors ${FOCUS} ${tab === t.id ? "text-[#15171c]" : "text-[#5b6271] hover:text-[#15171c]"}`}
                         style={{ height: 38, minWidth: 0, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 10px' }}
                       >
-                        {tab === t.id && <motion.span layoutId="appearance-tab" className="lg-dock-capsule absolute inset-0 rounded-full" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
                         <span className="relative" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
                           <span>{tr(t.label)}</span>
                           <span aria-label={tr("{count} options", { count: t.count })} style={{ fontSize: 12, fontWeight: 600, lineHeight: '18px', minWidth: 22, padding: '0 6px', borderRadius: 999, background: tab === t.id ? '#eef0f3' : 'rgba(255,255,255,0.7)', color: 'var(--ld-text-3)', fontVariantNumeric: 'tabular-nums', textAlign: 'center' }}>{t.count}</span>
                         </span>
                       </button>
                     ))}
-                  </div>
+                  </GlassTabs>
                 </div>
 
                 <div className="flex-1 min-h-0 overflow-y-auto px-5 pt-1 pb-6 overscroll-contain">

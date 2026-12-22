@@ -97,7 +97,7 @@ function ToolButton({ label, onClick, children, active = false, disabled = false
 
 function Seg<V extends string | number>({ value, options, onChange, label }: { value: V; options: { v: V; label: string; icon?: React.ReactNode }[]; onChange: (v: V) => void; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex items-center gap-0.5 p-0.5 rounded-[12px] bg-[#f2f4f7]">
+    <div role="radiogroup" aria-label={label} className="lg-recessed inline-flex items-center gap-0.5 p-0.5 rounded-[12px] bg-[#f2f4f7]">
       {options.map((o) => (
         <button key={String(o.v)} type="button" role="radio" aria-checked={value === o.v} title={o.label} onMouseDown={(e) => e.preventDefault()} onClick={() => onChange(o.v)}
           className={`h-8 px-2.5 rounded-[10px] text-[12.5px] font-medium inline-flex items-center gap-1 ${value === o.v ? 'bg-white text-[#101828] shadow-sm' : 'text-[#475467]'}`}>
@@ -440,7 +440,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
               <ScrollRow className="mt-1.5" rowClassName="gap-1 pb-1" ariaLabel={t('Formula snippets')}>
                 {MATH_SNIPPETS.map(([tex, label]) => (
                   <button key={tex} type="button" title={tex} onMouseDown={(e) => e.preventDefault()} onClick={() => setBlock(b.id, { tex: (b.tex ? `${b.tex} ` : '') + tex } as Partial<ArticleBlock>)}
-                    className="h-8 min-w-[36px] px-2 shrink-0 rounded-[10px] bg-[#f2f4f7] text-[13px] text-[#344054] hover:bg-[#e4e7ec]">{label}</button>
+                    className="lg-recessed h-8 min-w-[36px] px-2 shrink-0 rounded-[10px] bg-[#f2f4f7] text-[13px] text-[#344054] hover:bg-[#e4e7ec]">{label}</button>
                 ))}
               </ScrollRow>
             </div>
@@ -449,7 +449,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
       case 'table': {
         const cols = b.rows[0]?.length ?? 1;
         const setRows = (rows: string[][], structural = true) => setBlock(b.id, { rows } as Partial<ArticleBlock>, structural);
-        const btn = 'h-8 px-3 rounded-[10px] bg-[#f2f4f7] text-[12.5px] font-medium text-[#344054] disabled:opacity-40';
+        const btn = 'lg-recessed h-8 px-3 rounded-[10px] bg-[#f2f4f7] text-[12.5px] font-medium text-[#344054] disabled:opacity-40';
         return (
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -516,7 +516,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
     <div className={`${card} p-1.5 grid grid-cols-1 sm:grid-cols-2 gap-0.5 shadow-[0_24px_48px_-16px_rgba(16,24,40,.25)]`} role="menu" aria-label={t('Add a block')}>
       {BLOCKS.map(({ type, label, hint, Icon }) => (
         <button key={type} type="button" role="menuitem" onClick={() => insertBlock(index, type)} className="flex items-center gap-3 px-2.5 py-2 rounded-[14px] text-left hover:bg-[#f2f4f7]">
-          <span className="w-9 h-9 rounded-[11px] bg-[#f2f4f7] flex items-center justify-center text-[#344054] shrink-0"><Icon size={17} /></span>
+          <span className="lg-recessed w-9 h-9 rounded-[11px] bg-[#f2f4f7] flex items-center justify-center text-[#344054] shrink-0"><Icon size={17} /></span>
           <span className="min-w-0"><span className="block text-[14px] font-medium text-[#101828]">{t(label)}</span><span className="block text-[12px] text-[#667085] truncate">{t(hint)}</span></span>
         </button>
       ))}

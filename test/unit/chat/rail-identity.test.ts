@@ -22,7 +22,7 @@ describe('wallet glyph', () => {
 
 describe('rail', () => {
   const src = untranslated(fs.readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8'));
-  const rail = src.slice(src.indexOf('<nav aria-label="Ledger Chat"'), src.indexOf('</nav>', src.indexOf('<nav aria-label="Ledger Chat"')));
+  const rail = src.slice(src.indexOf('aria-label="Ledger Chat" data-hl-rail'), src.indexOf('</GlassTabs>', src.indexOf('aria-label="Ledger Chat" data-hl-rail')));
   it('has Chats, Calls, Status, Contacts, Communities, Payments and Settings with the custom icons', () => {
     for (const icon of ['ChatsIcon', 'CallsIcon', 'StatusIcon', 'ContactsIcon', 'CommunitiesIcon', 'PaymentsIcon', 'SettingsIcon']) expect(rail).toContain(`<${icon}`);
     expect(rail).not.toMatch(/lucide|<MessageSquare|<Wallet |<Settings size/);

@@ -15,6 +15,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { GlassTabs } from '@/components/ui/GlassTabs';
 import { Download, RefreshCw, Search } from 'lucide-react';
 import { GoldTick } from '@/components/personhood/GoldTick';
 import { useVerifiedName } from '@/lib/personhood/verified-names';
@@ -74,7 +75,7 @@ const INK_3 = '#727a88';
 const GRID = '#e4e7ec';
 const ACCENT = '#2754d6';
 const MUTED = '#d0d5dd';
-const cardCls = 'rounded-2xl border border-[#e4e7ec] bg-white shadow-[var(--hl-shadow-xs)] p-6 min-h-[240px] flex flex-col gap-3';
+const cardCls = 'lg-card rounded-2xl border border-[#e4e7ec] bg-white shadow-[var(--hl-shadow-xs)] p-6 min-h-[240px] flex flex-col gap-3';
 const DRAW = `@keyframes hl-draw{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}@keyframes hl-rise{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){.hl-anim{animation:none!important}}`;
 
 function short(a: string): string { return a.length > 14 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a; }
@@ -414,14 +415,14 @@ export default function CommunityAnalytics({ communityId, community: initialComm
           <p className="text-[14px] mt-0.5" style={{ color: INK_3 }}>{data?.community?.name}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center p-1 lg-recessed border border-[#e4e7ec] rounded-xl" role="tablist" aria-label={t('Analytics sections')}>
+          <GlassTabs className="flex items-center p-1 lg-recessed rounded-xl" role="tablist" aria-label={t('Analytics sections')}>
             {TABS.map((x) => (
               <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} onClick={() => setTab(x.id)}
                 className={`min-h-[40px] px-3.5 rounded-lg text-[14px] font-medium transition-colors ${tab === x.id ? 'bg-white text-[#15171c] shadow-[var(--hl-shadow-xs)]' : 'text-[#475061] hover:text-[#15171c]'}`}>
                 {t(x.label)}
               </button>
             ))}
-          </div>
+          </GlassTabs>
           <button type="button" onClick={load} aria-label={t('Refresh')} title={t('Refresh')} className="min-h-[44px] min-w-[44px] grid place-items-center rounded-xl border border-[#e4e7ec] hover:bg-[#f2f4f7]" style={{ color: INK }}>
             <RefreshCw size={17} aria-hidden="true" />
           </button>
@@ -489,7 +490,7 @@ export default function CommunityAnalytics({ communityId, community: initialComm
               <h3 className="text-[16px] font-semibold" style={{ color: INK }}>{t('What stands out')}</h3>
               <ul className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(280px,1fr))]">
                 {insights.map((i) => (
-                  <li key={i.id} className={`rounded-xl border border-[#e4e7ec] border-l-4 ${toneCls[i.tone]} bg-white px-4 py-3`}>
+                  <li key={i.id} className={`lg-card rounded-xl border border-[#e4e7ec] border-l-4 ${toneCls[i.tone]} bg-white px-4 py-3`}>
                     <p className="text-[15px] font-semibold" style={{ color: INK }}>{t(i.title, i.vars)}</p>
                     <p className="text-[13.5px] mt-0.5" style={{ color: INK_2 }}>{i.detail === '{names}' ? String(i.vars.names) : t(i.detail, i.vars)}</p>
                   </li>

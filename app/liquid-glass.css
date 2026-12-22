@@ -11,8 +11,14 @@
      3 light        a specular highlight under the pointer, and under the finger while pressed
      4 switches     a glass knob that stretches while held and glides on a spring
      5 wallet       the private wallet's controls on the same glass
-     6 dock lens    the phone dock's capsule lifts, follows a drag and springs into a tab
+     6 dock         the tinted glass of the phone dock
      7 quiet        reduced motion, reduced transparency, forced colours
+     8 glass tabs   one drop under the open tab of every tab bar (components/ui/GlassTabs.tsx)
+     9 floating     the phone dock draws in while the list scrolls down
+    10 tiers        less glass on devices that cannot draw it all at full speed
+
+   Refraction came back on 22 Dec 2026 where it shows and in every browser: on the labels inside the drop
+   while it is held (lib/ui/refraction.ts). The orbs stay without it, for the reason below.
 
    No SVG refraction: tried on the orbs (backdrop-filter url()), it was invisible under the blur the
    orbs need for legible icons, and it only ever worked in Chromium. Not worth a risk for nothing.
@@ -45,14 +51,14 @@
 }
 
 /* Interactive glass: the controls that answer touch (the same list as LiquidGlassFx LENS_SELECTOR). */
-html[data-lg-fx] :is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem),
+html[data-lg-fx] :is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem, .ld-btn, .ld-icon-btn),
 html[data-lg-fx] .lg-lens {
   isolation: isolate;
   -webkit-tap-highlight-color: transparent;
 }
 /* The light needs a box to sit in. Zero specificity (:where): any rule that places the control
    (a utility, a CSS module, a page's own stylesheet) keeps its placement; only static ones change. */
-:where(html[data-lg-fx] :is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem), html[data-lg-fx] .lg-lens) {
+:where(html[data-lg-fx] :is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem, .ld-btn, .ld-icon-btn), html[data-lg-fx] .lg-lens) {
   position: relative;
 }
 
@@ -66,8 +72,9 @@ html[data-lg-fx] .lg-lens-wide { --lg-depth: 0.982; }
 /* Rows inside a grouped card take the light but do not move (as in iOS Settings). */
 html[data-lg-fx] .lg-lens-flat { --lg-depth: 1; }
 /* While the live layer runs, the gel is the only press: a static :active scale would jump ahead of it. */
-html[data-lg-fx] :is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem):active,
+html[data-lg-fx] :is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem, .ld-btn, .ld-icon-btn):active,
 html[data-lg-fx] .lg-lens:active { scale: none; }
+html[data-lg-fx] .ld-btn:active { transform: none; }
 html[data-lg-fx] [data-lg-press] { animation: lg-press 150ms var(--lg-ease-press) both; }
 html[data-lg-fx] [data-lg-release] { animation: lg-release var(--lg-dur-bounce) var(--lg-spring-bounce) both; }
 
@@ -76,12 +83,12 @@ html[data-lg-fx] [data-lg-release] { animation: lg-release var(--lg-dur-bounce) 
    shading is what the eye reads), and the rim catching light. Dark glass takes a smaller spot and no
    shading, so white text on it keeps its contrast. Defaults live in the var() fallbacks, so the dark
    and pressed values below win without a specificity race. */
-html[data-lg-fx] :is(.lg-ink, .lg-smoke, .lg-swipe-gem, .lg-lens-dark) {
+html[data-lg-fx] :is(.lg-ink, .lg-smoke, .lg-swipe-gem, .lg-lens-dark, .ld-btn--primary) {
   --lg-spec: 0.2;
   --lg-shade: 0;
   --lg-rim: 0.16;
 }
-html[data-lg-fx] :is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem)::after,
+html[data-lg-fx] :is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem, .ld-btn, .ld-icon-btn)::after,
 html[data-lg-fx] .lg-lens::after {
   content: '';
   position: absolute;
@@ -99,7 +106,7 @@ html[data-lg-fx] .lg-lens::after {
 /* Custom properties on the control itself, read by its ::after: no specificity race with the rule above. */
 html[data-lg-fx] [data-lg-lit] { --lg-o: 1; --lg-o-ms: 140ms; }
 html[data-lg-fx] [data-lg-lit="press"] { --lg-spec: 1; --lg-shade: 0.075; }
-html[data-lg-fx] :is(.lg-ink, .lg-smoke, .lg-swipe-gem, .lg-lens-dark)[data-lg-lit="press"],
+html[data-lg-fx] :is(.lg-ink, .lg-smoke, .lg-swipe-gem, .lg-lens-dark, .ld-btn--primary)[data-lg-lit="press"],
 html[data-lg-fx] .lg-lens-dark [data-lg-lit="press"] { --lg-spec: 0.3; --lg-shade: 0; }
 
 /* 4. SWITCHES -----------------------------------------------------------------
@@ -130,6 +137,16 @@ html[data-lg-fx] [role="switch"][data-lg-press]:is(.lg-ink, .lg-recessed) > span
   transition-timing-function: var(--lg-ease-press) !important;
 }
 
+/* The switch of the design standard (LdSwitch), the same drop: it stretches while held and glides across. */
+.ld-switch__knob {
+  background: radial-gradient(120% 120% at 50% 18%, #ffffff 0%, #ffffff 45%, #eef1f5 100%);
+  transition: transform var(--lg-dur-glide) var(--lg-spring-glide), scale 180ms var(--lg-ease-press);
+}
+/* Moved by transform, not by the row's alignment, which cannot be animated. */
+.ld-switch[aria-checked="true"] { justify-content: flex-start; }
+.ld-switch[aria-checked="true"] .ld-switch__knob { transform: translateX(20px); }
+.ld-switch:active .ld-switch__knob { scale: 1.18 1; }
+
 /* 5. WALLET -------------------------------------------------------------------
    The selected segment is a glass capsule that glides (WalletUI Segmented, spring "glide"). */
 .lg-seg-thumb {
@@ -144,79 +161,157 @@ html[data-lg-fx] [role="switch"][data-lg-press]:is(.lg-ink, .lg-recessed) > span
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 1px 2px rgba(16, 24, 40, 0.08), 0 0 0 0.5px rgba(16, 24, 40, 0.07), inset 0 -2px 0 #e7b84a;
 }
 
-/* 6. THE DOCK LENS (17 Dec 2026, after the iOS 26 tab bar) ---------------------------------------
-   The capsule of the phone dock (components/chat/CrystalNavBar.tsx) is one drop of glass. At rest it is
-   the recessed pearl capsule. Held, it lifts out of the dock: clearer, with a bright rim, a highlight
-   where the light enters, a faint spectral edge and a shadow under it (scale comes from the component,
-   as transform). Only the lens changes; nothing else repaints. */
+/* 6. THE DOCK ----------------------------------------------------------------------------------
+   The tinted glass of the phone dock: colours behind show through, saturated, and brightened so the ink
+   stays legible. Its lens is the drop of section 8 (until 22 Dec 2026 it had one of its own). */
 .lg-dock {
-  /* The tinted glass: colours behind show through, saturated, and brightened so the ink stays legible. */
   background-image:
     linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 55%),
     var(--lg-sheen);
 }
-.lg-dock-lens {
-  transition: background-color 240ms ease, box-shadow 240ms ease;
-}
-.lg-dock-lens::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 240ms ease;
-  /* The highlight where the light enters, and the far edge a shade darker. */
-  background:
-    radial-gradient(70% 90% at 28% 8%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 60%),
-    radial-gradient(90% 120% at 70% 120%, rgba(16, 24, 40, 0.07) 0%, rgba(16, 24, 40, 0) 60%);
-}
-.lg-dock-lens::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 240ms ease;
-  /* A faint spectral rim, as light splits at the edge of real glass. Drawn as a 1.5 px ring. */
-  padding: 1.5px;
-  background: conic-gradient(from 210deg, rgba(255, 255, 255, 0.95), rgba(160, 210, 255, 0.55), rgba(255, 255, 255, 0.95), rgba(255, 200, 230, 0.5), rgba(255, 255, 255, 0.95), rgba(200, 255, 220, 0.45), rgba(255, 255, 255, 0.95));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-.lg-dock-lens[data-held] {
-  background-color: rgba(255, 255, 255, 0.38);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
-    inset 0 -1px 1px rgba(16, 24, 40, 0.10),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.8),
-    0 0 0 0.5px rgba(16, 24, 40, 0.10),
-    0 12px 28px -12px rgba(16, 24, 40, 0.38),
-    0 3px 8px -4px rgba(16, 24, 40, 0.18);
-}
-.lg-dock-lens[data-held]::before,
-.lg-dock-lens[data-held]::after { opacity: 1; }
 
 /* 7. QUIET -------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html[data-lg-fx] [data-lg-press],
   html[data-lg-fx] [data-lg-release] { animation: none; }
   [role="switch"]:is(.lg-ink, .lg-recessed) > span { transition-duration: 0ms !important; }
+  .ld-switch__knob { transition: none; }
+  .ld-switch:active .ld-switch__knob { scale: none; }
   html[data-lg-fx] [role="switch"][data-lg-press]:is(.lg-ink, .lg-recessed) > span { --tw-scale-x: 1; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .lg-dock-lens[data-held] { background-color: #e9eaec; }
-  .lg-dock-lens::after { display: none; }
-  html[data-lg-fx] :is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem)::after,
+  html[data-lg-fx] :is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem, .ld-btn, .ld-icon-btn)::after,
   html[data-lg-fx] .lg-lens::after { display: none; }
 }
 @media (forced-colors: active) {
-  .lg-dock-lens { border: 2px solid Highlight; }
-  .lg-dock-lens::before, .lg-dock-lens::after { display: none; }
-  html[data-lg-fx] :is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem)::after,
+  html[data-lg-fx] :is(button, a, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], label):is(.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem, .ld-btn, .ld-icon-btn)::after,
   html[data-lg-fx] .lg-lens::after { display: none; }
   [role="switch"]:is(.lg-ink, .lg-recessed) { border: 1px solid ButtonText; }
   [role="switch"]:is(.lg-ink, .lg-recessed) > span { background: ButtonText !important; }
+}
+
+/* 8. GLASS TABS (22 Dec 2026) ------------------------------------------------------------------
+   One drop per bar, moved by components/ui/GlassTabs.tsx: transform every frame, width and height only
+   between tabs of different sizes. At rest it lies under the labels and is static glass; held, it rises
+   over them and is clear, with the bends of real glass at its edge. */
+.lg-tabs { position: relative; isolation: isolate; }
+.lg-tabs[data-lg-axis="x"] { touch-action: pan-y; }
+.lg-tabs[data-lg-axis="y"] { touch-action: pan-x; }
+.lg-tabs[data-lg-axis] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+:where(.lg-tabs > :not(.lg-tabs__lens)) { position: relative; z-index: 1; }
+.lg-tabs__lens {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+  contain: layout paint style;
+  transform-origin: center;
+  transition: background-color 200ms ease, box-shadow 240ms ease;
+}
+.lg-tabs[data-lg-ready] > .lg-tabs__lens { opacity: 1; }
+/* The open tab gives its own background to the drop. */
+.lg-tabs[data-lg-ready] > :is([aria-selected="true"], [aria-pressed="true"], [aria-current="page"]) {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.lg-tabs[data-lg-tabs="pearl"] > .lg-tabs__lens {
+  background-color: rgba(255, 255, 255, 0.96);
+  background-image: linear-gradient(180deg, #ffffff, rgba(247, 248, 251, 0.94));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 1px rgba(16, 24, 40, 0.05),
+    0 0 0 0.5px rgba(16, 24, 40, 0.09),
+    0 1px 2px rgba(16, 24, 40, 0.08),
+    0 6px 14px -8px rgba(16, 24, 40, 0.24);
+}
+.lg-tabs[data-lg-tabs="ink"] > .lg-tabs__lens {
+  background-color: rgba(21, 23, 28, 0.94);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 55%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 2px 5px -2px rgba(16, 24, 40, 0.4);
+}
+/* White text waits for the dark drop to get there; dark text comes back at once. */
+.lg-tabs[data-lg-tabs="ink"][data-lg-ready] > :not(.lg-tabs__lens) { transition: color 120ms ease; }
+.lg-tabs[data-lg-tabs="ink"][data-lg-ready] > :is([aria-selected="true"], [aria-pressed="true"], [aria-current="page"]) { transition-delay: 90ms; }
+
+/* Held: the drop is out of the bar, over the labels. */
+.lg-tabs[data-lg-held] > .lg-tabs__lens {
+  z-index: 2;
+  background-image: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+    inset 0 2px 3px rgba(255, 255, 255, 0.9),
+    inset 0 -2px 4px rgba(16, 24, 40, 0.10),
+    0 0 0 0.5px rgba(16, 24, 40, 0.14),
+    0 14px 30px -12px rgba(16, 24, 40, 0.42),
+    0 4px 10px -5px rgba(16, 24, 40, 0.22);
+}
+/* Solid ground under the enlarged labels, or the ones behind would show twice. */
+.lg-tabs[data-lg-held] > .lg-tabs__lens { background-color: #fbfbfc; }
+.lg-tabs__glass { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.lg-tabs__optic { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+/* While it is out, every label is dark: the drop is clear over them in both tones. */
+.lg-tabs[data-lg-held] > :not(.lg-tabs__lens),
+.lg-tabs__optic > * { color: #15171c !important; transition: none !important; }
+.lg-tabs__optic > * { background: transparent !important; box-shadow: none !important; }
+/* The light on the drop: where it enters, and the faint colours of its edge. */
+.lg-tabs__lens::before,
+.lg-tabs__lens::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.lg-tabs__lens::before {
+  background:
+    radial-gradient(60% 80% at 24% 0%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 62%),
+    radial-gradient(80% 90% at 78% 118%, rgba(16, 24, 40, 0.08) 0%, rgba(16, 24, 40, 0) 60%);
+}
+.lg-tabs__lens::after {
+  padding: 1.5px;
+  background: conic-gradient(from 210deg, rgba(255, 255, 255, 0.95), rgba(150, 205, 255, 0.6), rgba(255, 255, 255, 0.95), rgba(255, 190, 225, 0.55), rgba(255, 255, 255, 0.95), rgba(190, 255, 215, 0.5), rgba(255, 255, 255, 0.95));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.lg-tabs[data-lg-held] > .lg-tabs__lens::before,
+.lg-tabs[data-lg-held] > .lg-tabs__lens::after { opacity: 1; }
+
+/* 9. FLOATING DOCK -----------------------------------------------------------------------------
+   Scrolling down the list, the dock draws in a little and leaves room to read; scrolling up, or a touch
+   on it, brings it back (components/chat/CrystalNavBar.tsx). One transform on one element. */
+[data-hl-dock] > div { transition: transform 420ms var(--lg-spring-settle); transform-origin: 50% 100%; }
+[data-hl-dock][data-mini] > div { transform: translate3d(0, 7px, 0) scale(0.88); }
+
+/* 10. TIERS (lib/ui/glass-tier.ts) --------------------------------------------------------------
+   Measured on the device while it scrolls. Lite keeps the look with less than half the blur, which is
+   what costs; solid is porcelain without blur, the same as Reduce Transparency. */
+html[data-lg-tier="lite"] :is(.lg-bar, .ld-header, .ld-bar) { -webkit-backdrop-filter: blur(10px) saturate(160%); backdrop-filter: blur(10px) saturate(160%); }
+html[data-lg-tier="lite"] :is(.lg-dock, .lg-composer, .lg-orb, .lg-sheet, .lg-drawer, .ld-sheet, .lg-smoke) { -webkit-backdrop-filter: blur(12px) saturate(170%); backdrop-filter: blur(12px) saturate(170%); }
+html[data-lg-tier="lite"] :is(.lg-scrim, .ld-scrim) { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(28, 32, 40, 0.30); }
+html[data-lg-tier="solid"] :is(.lg-bar, .lg-dock, .lg-composer, .lg-orb, .lg-sheet, .lg-drawer, .lg-scrim, .lg-smoke, .ld-header, .ld-bar, .ld-sheet, .ld-scrim) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-lg-tier="solid"] :is(.lg-bar, .lg-dock, .lg-composer, .lg-orb:not(.lg-orb-active), .lg-sheet, .lg-drawer, .ld-header, .ld-bar, .ld-sheet) { background-color: #fbfbfa; }
+html[data-lg-tier="solid"] :is(.lg-scrim, .ld-scrim) { background: rgba(20, 22, 28, 0.38); }
+html[data-lg-tier="solid"] .lg-smoke { background-color: rgba(20, 22, 28, 0.78); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-tabs__lens, .lg-tabs__lens::before, .lg-tabs__lens::after { transition: none; }
+  [data-hl-dock] > div { transition: none; }
+  [data-hl-dock][data-mini] > div { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .lg-tabs__lens::after { display: none; }
+}
+@media (forced-colors: active) {
+  .lg-tabs__lens { border: 2px solid Highlight; }
+  .lg-tabs__lens::before, .lg-tabs__lens::after { display: none; }
 }

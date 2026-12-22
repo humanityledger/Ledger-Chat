@@ -9,17 +9,16 @@
  * the composer's "+" circle: one tap away, without changing the dock's three-tab proportions.
  * Unread counts appear on the tab (or the orb) they belong to. "Stories" is the 'updates' tab.
  *
- * The lens (17 Dec 2026, after the iOS 26 tab bar): the capsule is one drop of glass for the whole
- * dock. Held and dragged, it lifts out of the dock (a little larger, clearer, a brighter rim), follows
- * the finger, and the icon under it swells as it passes; let go, it springs into the nearest tab and
- * opens it. A tap still opens a tab, and the lens glides there. Arrow keys move between tabs. With
- * reduced motion the lens moves at once and never lifts. Everything that moves is transform or
- * opacity; the material change is a CSS transition on the lens alone.
+ * The lens is the drop of glass of every tab bar in the app (components/ui/GlassTabs.tsx, 22 Dec 2026; it
+ * began here, after the iOS 26 tab bar): it rests on the open tab, lifts and follows a drag, enlarges the
+ * icon under it and springs into the nearest tab. Arrow keys move between tabs.
+ *
+ * While the list scrolls down the dock draws in a little, to leave room to read; scrolling up, reaching the
+ * top or touching it brings it back.
  */
 
 import React from 'react';
-import { animate, motion, useMotionValue, useReducedMotion, useTransform, type MotionValue } from 'framer-motion';
-import { INSTANT, SPRING } from '@/lib/ui/springs';
+import { GlassTabs } from '@/components/ui/GlassTabs';
 import { useT } from '@/lib/i18n/client';
 
 export type NavTab = 'updates' | 'calls' | 'communities' | 'chats';
@@ -74,192 +73,96 @@ const Badge = ({ n }: { n: number }) => (
   </span>
 );
 
-/** Pointer travel before a press on the dock becomes a drag of the lens (a tap stays a tap). */
-export const LENS_DRAG_PX = 8;
-/** How far the lens lifts when held, and how much an icon swells under it. */
-export const LENS_LIFT = { scaleX: 1.1, scaleY: 1.16, swell: 0.16 } as const;
-const PAD = 6;
+/** How far the list travels one way before the dock answers, and how near the top it always stays whole. */
+export const MINI_AFTER_PX = 14;
+export const MINI_TOP_PX = 40;
 
-/** The tab whose slot the lens centre is over, for a lens at x in a dock of n tabs of width w. */
-export function nearestTab(x: number, w: number, n: number): number {
-  if (!(w > 0)) return 0;
-  return Math.max(0, Math.min(n - 1, Math.round(x / w)));
+/** Whether the dock is drawn in after a scroll from `from` to `at` (px from the top), given how it is now. */
+export function drawnIn(now: boolean, from: number, at: number): boolean {
+  if (at < MINI_TOP_PX) return false;
+  if (at - from > MINI_AFTER_PX) return true;
+  if (from - at > MINI_AFTER_PX) return false;
+  return now;
 }
 
-function TabButton({ id, label, Icon, active, unread, index, w, x, lift, onPick, onKey }: {
-  id: NavTab; label: string; Icon: (p: IconP) => React.ReactElement; active: boolean; unread: number;
-  index: number; w: number; x: MotionValue<number>; lift: MotionValue<number>;
-  onPick: (id: NavTab) => void; onKey: (e: React.KeyboardEvent, index: number) => void;
-}) {
-  const t = useT();
-  // The icon under the held lens swells; the others stay as they are.
-  const swell = useTransform(() => {
-    const near = w > 0 ? Math.max(0, 1 - Math.abs(x.get() - index * w) / w) : 0;
-    return 1 + LENS_LIFT.swell * lift.get() * near;
-  });
-  return (
-    <button
-      type="button"
-      role="tab"
-      id={`hl-dock-tab-${id}`}
-      aria-selected={active}
-      tabIndex={active ? 0 : -1}
-      onClick={() => onPick(id)}
-      onKeyDown={(e) => onKey(e, index)}
-      data-tab={id}
-      className="relative z-[1] flex-1 min-w-0 rounded-full flex flex-col items-center justify-center gap-[3px] outline-none focus-visible:ring-2 focus-visible:ring-[#15171c]/30"
-    >
-      <motion.span className="relative text-[#17181c] flex flex-col items-center gap-[3px]" style={{ scale: swell }}>
-        <span className="relative">
-          <Icon />
-          {unread > 0 && <Badge n={unread} />}
-        </span>
-        <span className={`truncate max-w-full text-[11.75px] tracking-[-0.015em] leading-none ${active ? 'font-semibold text-[#15171c]' : 'font-medium text-[#2c2e33]'}`}>
-          {t(label)}
-        </span>
-      </motion.span>
-    </button>
-  );
+function useDockMini(nav: React.RefObject<HTMLElement | null>) {
+  React.useEffect(() => {
+    let mini = false;
+    let of: Element | null = null;
+    let from = 0;
+    let frame = 0;
+    const set = (v: boolean) => { if (v !== mini) { mini = v; nav.current?.toggleAttribute('data-mini', v); } };
+    const read = () => {
+      frame = 0;
+      if (!of || !nav.current?.offsetWidth) return; // wide screens have the rail
+      // A bounce past the end is not a scroll up.
+      const at = Math.min(Math.max(0, of.scrollTop), of.scrollHeight - of.clientHeight);
+      const next = drawnIn(mini, from, at);
+      if (Math.abs(at - from) > MINI_AFTER_PX || next !== mini) from = at;
+      set(next);
+    };
+    const onScroll = (e: Event) => {
+      const el = e.target;
+      if (!(el instanceof Element) || !el.closest('[data-hl-list-col]') || el.scrollHeight - el.clientHeight < 80) return;
+      if (el !== of) { of = el; from = el.scrollTop; }
+      if (!frame) frame = requestAnimationFrame(read);
+    };
+    const whole = () => set(false);
+    const el = nav.current;
+    document.addEventListener('scroll', onScroll, { passive: true, capture: true });
+    el?.addEventListener('pointerdown', whole, { passive: true });
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      document.removeEventListener('scroll', onScroll, { capture: true });
+      el?.removeEventListener('pointerdown', whole);
+    };
+  }, [nav]);
 }
 
 export const CrystalNavBar: React.FC<CrystalNavBarProps> = ({ activeTab, onTabChange, unreadCounts = {} }) => {
   const t = useT();
-  const still = useReducedMotion();
+  const nav = React.useRef<HTMLElement>(null);
+  useDockMini(nav);
   const commUnread = unreadCounts.communities ?? 0;
   const commActive = activeTab === 'communities';
-  const index = TABS.findIndex((tab) => tab.id === activeTab);
-
-  const bar = React.useRef<HTMLDivElement>(null);
-  const [w, setW] = React.useState(0);
-  const x = useMotionValue(0);
-  const lift = useMotionValue(0);
-  const [held, setHeld] = React.useState(false);
-  const drag = React.useRef<{ id: number; x0: number; px: number; on: boolean } | null>(null);
-  const skipClick = React.useRef(false);
-
-  // One tab's width, kept up to date (rotation, a narrower window).
-  React.useLayoutEffect(() => {
-    const el = bar.current;
-    if (!el) return;
-    const measure = () => setW(Math.max(0, (el.clientWidth - 2 * PAD) / TABS.length));
-    measure();
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
-    ro?.observe(el);
-    return () => ro?.disconnect();
-  }, []);
-
-  // The lens rests on the open tab: at once the first time, gliding after (a tap, the app switching tab).
-  const placed = React.useRef(false);
-  React.useEffect(() => {
-    if (!(w > 0) || index < 0 || drag.current?.on) return;
-    const to = index * w;
-    if (!placed.current || still) { x.set(to); placed.current = true; return; }
-    const a = animate(x, to, still ? INSTANT : SPRING.glide);
-    return () => a.stop();
-  }, [index, w, still, x]);
-
-  const setLift = (on: boolean) => {
-    setHeld(on);
-    if (still) { lift.set(0); return; }
-    animate(lift, on ? 1 : 0, on ? { type: 'spring', stiffness: 520, damping: 30, mass: 1 } : SPRING.bounce);
-  };
-
-  const pick = (id: NavTab) => {
-    if (skipClick.current) { skipClick.current = false; return; }
-    onTabChange(id);
-  };
-
-  const onKey = (e: React.KeyboardEvent, i: number) => {
-    const next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : null;
-    if (next === null) return;
-    e.preventDefault();
-    const n = (next + TABS.length) % TABS.length;
-    onTabChange(TABS[n].id);
-    document.getElementById(`hl-dock-tab-${TABS[n].id}`)?.focus();
-  };
-
-  const local = (clientX: number) => {
-    const r = bar.current?.getBoundingClientRect();
-    return r ? clientX - r.left - PAD : 0;
-  };
-  const clampX = (v: number) => Math.max(0, Math.min((TABS.length - 1) * w, v));
-
-  const onPointerDown = (e: React.PointerEvent) => {
-    if (e.button !== 0 || !(w > 0)) return;
-    drag.current = { id: e.pointerId, x0: x.get(), px: e.clientX, on: false };
-  };
-  const onPointerMove = (e: React.PointerEvent) => {
-    const d = drag.current;
-    if (!d || d.id !== e.pointerId) return;
-    if (!d.on) {
-      if (Math.abs(e.clientX - d.px) < LENS_DRAG_PX) return;
-      d.on = true;
-      // Captured only once it is a drag, so a tap still reaches its tab as a click.
-      try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* already released */ }
-      setLift(true);
-    }
-    // The lens centre follows the finger.
-    x.set(clampX(local(e.clientX) - w / 2));
-  };
-  const end = (e: React.PointerEvent, cancelled: boolean) => {
-    const d = drag.current;
-    if (!d || d.id !== e.pointerId) return;
-    drag.current = null;
-    if (!d.on) return;
-    skipClick.current = !cancelled;
-    setTimeout(() => { skipClick.current = false; }, 0);
-    setLift(false);
-    const i = cancelled ? Math.max(0, index) : nearestTab(x.get(), w, TABS.length);
-    animate(x, i * w, still ? INSTANT : SPRING.glide);
-    if (!cancelled && TABS[i].id !== activeTab) onTabChange(TABS[i].id);
-  };
-
-  const scaleX = useTransform(lift, [0, 1], [1, LENS_LIFT.scaleX]);
-  const scaleY = useTransform(lift, [0, 1], [1, LENS_LIFT.scaleY]);
 
   return (
     <nav
+      ref={nav}
       aria-label={t('Sections')}
       data-hl-dock=""
       className="fixed inset-x-0 bottom-0 z-[60] flex justify-center pointer-events-none px-3.5"
       style={{ paddingBottom: 'max(10px, env(safe-area-inset-bottom))' }}
     >
       <div className="flex items-center gap-2.5 w-[min(calc(100vw-28px),432px)] pointer-events-auto">
-        <div
-          ref={bar}
-          className="lg-dock relative flex-1 min-w-0 h-[64px] rounded-full p-1.5 flex touch-pan-y select-none"
-          role="tablist"
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={(e) => end(e, false)}
-          onPointerCancel={(e) => end(e, true)}
-          onLostPointerCapture={(e) => end(e, false)}
-        >
-          {/* The lens: one drop of glass that rests on the open tab, and lifts and follows a drag. */}
-          <motion.span
-            aria-hidden="true"
-            data-held={held ? '' : undefined}
-            className="lg-dock-capsule lg-dock-lens absolute rounded-full pointer-events-none"
-            style={{ left: PAD, top: PAD, bottom: PAD, width: w, x, scaleX, scaleY, opacity: index < 0 && !held ? 0 : 1 }}
-            transition={still ? INSTANT : SPRING.glide}
-          />
-          {TABS.map(({ id, label, Icon }, i) => (
-            <TabButton
-              key={id}
-              id={id}
-              label={label}
-              Icon={Icon}
-              active={activeTab === id}
-              unread={unreadCounts[id] ?? 0}
-              index={i}
-              w={w}
-              x={x}
-              lift={lift}
-              onPick={pick}
-              onKey={onKey}
-            />
-          ))}
-        </div>
+        <GlassTabs className="lg-dock flex-1 min-w-0 h-[64px] rounded-full p-1.5 flex" role="tablist" aria-label={t('Sections')}>
+          {TABS.map(({ id, label, Icon }) => {
+            const active = activeTab === id;
+            const unread = unreadCounts[id] ?? 0;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                // Communities, beside the dock, is no tab of it: then the first one takes the keyboard.
+                tabIndex={active || (commActive && id === TABS[0].id) ? 0 : -1}
+                onClick={() => onTabChange(id)}
+                data-tab={id}
+                style={{ height: '100%' }}
+                className="flex-1 min-w-0 rounded-full flex flex-col items-center justify-center gap-[3px] text-[#17181c] outline-none focus-visible:ring-2 focus-visible:ring-[#15171c]/30"
+              >
+                <span className="relative">
+                  <Icon />
+                  {unread > 0 && <Badge n={unread} />}
+                </span>
+                <span className={`truncate max-w-full text-[11.75px] tracking-[-0.015em] leading-none ${active ? 'font-semibold text-[#15171c]' : 'font-medium text-[#2c2e33]'}`}>
+                  {t(label)}
+                </span>
+              </button>
+            );
+          })}
+        </GlassTabs>
         <button
           type="button"
           role="tab"

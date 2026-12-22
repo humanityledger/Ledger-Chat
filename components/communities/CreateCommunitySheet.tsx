@@ -150,7 +150,7 @@ export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose
   };
 
   const field = 'w-full px-4 py-3 rounded-2xl lg-recessed border border-transparent text-[16px] text-[#15171c] placeholder:text-[#8a919c] outline-none focus:bg-white focus:border-[#15171c] transition-colors';
-  const primary = 'w-full min-h-[52px] rounded-2xl bg-[#15171c] text-white text-[16px] font-semibold disabled:opacity-40';
+  const primary = 'lg-ink w-full min-h-[52px] rounded-2xl bg-[#15171c] text-white text-[16px] font-semibold disabled:opacity-40';
   const stepNo = createStepNumber(step);
 
   return (

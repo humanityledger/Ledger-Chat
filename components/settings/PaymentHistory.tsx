@@ -49,7 +49,7 @@ export function PaymentHistory() {
           <Download size={13} />{" "}{t("Export CSV")}
         </button>
       </div>
-      <div className="bg-white rounded-2xl border border-[#e6e8ec] overflow-hidden">
+      <div className="lg-card bg-white rounded-2xl border border-[#e6e8ec] overflow-hidden">
         {!items.length ? (
           <p className="px-4 py-4 text-[13px] leading-snug text-[#5b606b]">
             {open ? t("No private payments on this device yet.") : t("Open your private wallet in a chat to see the payments made on this device. There is no server copy.")}

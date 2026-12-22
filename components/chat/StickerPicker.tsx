@@ -1,5 +1,6 @@
 'use client';
 import React, { useId, useState } from 'react';
+import { GlassTabs } from '@/components/ui/GlassTabs';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, MessageCircle, Lock, Wallet, Sparkles, ImageOff } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
@@ -556,7 +557,7 @@ export const StickerPicker = React.memo(({ onSend, onClose }: {
           </button>
         </div>
 
-        <div className="flex px-2 border-b border-[#eceef2] bg-white" role="tablist">
+        <GlassTabs className="flex mx-2 mb-2 p-1 rounded-[18px] lg-recessed" role="tablist">
           {TABS.map(({ id, label, Icon }) => {
             const active = activeGroup === id;
             return (
@@ -566,19 +567,16 @@ export const StickerPicker = React.memo(({ onSend, onClose }: {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveGroup(id)}
-                className={`relative flex-1 min-w-0 flex flex-col items-center gap-1 py-2.5 text-[12px] font-medium transition-colors ${
+                className={`flex-1 min-w-0 rounded-[14px] flex flex-col items-center gap-1 py-2 text-[12px] font-medium transition-colors ${
                   active ? 'text-[#15171c]' : 'text-[#5b606b] hover:text-[#15171c]'
                 }`}
               >
                 <Icon size={17} strokeWidth={active ? 2.1 : 1.8} />
                 {t(label)}
-                {active && (
-                  <motion.span layoutId="sticker-tab" className="absolute bottom-0 left-3 right-3 h-[2px] rounded-full bg-[#15171c]" />
-                )}
               </button>
             );
           })}
-        </div>
+        </GlassTabs>
 
         <div className="grid grid-cols-3 gap-1 p-3 max-h-[300px] overflow-y-auto stk-scroll bg-white justify-items-center">
           <AnimatePresence mode="wait">
