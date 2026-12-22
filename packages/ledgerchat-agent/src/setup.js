@@ -83,7 +83,11 @@ export function terminalPrompts({ input = process.stdin, output = process.stdout
   const rl = createInterface({ input, output, terminal: Boolean(input.isTTY) });
   let muted = false;
   const write = rl._writeToOutput?.bind(rl);
-  if (write) rl._writeToOutput = (s) => { if (!muted) write(s); };
+  // While a secret is typed, a redraw writes the question and what was typed together: write only the question.
+  if (write) rl._writeToOutput = (s) => { if (!muted) write(s); else if (String(s).startsWith(rl.getPrompt())) write(rl.getPrompt()); };
+  // The question has to be readline's own prompt: in a terminal it redraws the line, erasing anything else.
+  // A line break must not be part of it, or the redraw repeats it.
+  const show = (q) => { rl.setPrompt(q); if (input.isTTY) rl.prompt(); else output.write(q); };
   const lines = [];
   const waiting = [];
   let closed = false;
@@ -95,8 +99,8 @@ export function terminalPrompts({ input = process.stdin, output = process.stdout
     else waiting.push({ ok, no });
   });
   return {
-    ask: (q) => { output.write(q); return next(); },
-    askSecret: async (q) => { output.write(q); muted = true; try { return await next(); } finally { muted = false; output.write('\n'); } },
+    ask: (q) => { show(q); return next(); },
+    askSecret: async (q) => { show(q); muted = true; try { return await next(); } finally { muted = false; output.write('\n'); } },
     close: () => rl.close(),
   };
 }

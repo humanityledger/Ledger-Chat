@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.1 (2026-12-22)
+
+Fixed
+- `setup`: the questions disappeared when the terminal redrew the line (for example, on resizing the window), so it looked stuck while it was waiting for the agent key.
+
 ## 3.0.0 (2026-12-22)
 
 The agent goes from "asks because the model was told to" to "cannot act unless you say so". The number jumps from 0.6 to 3.0 by the owner's decision; there was no 1.x or 2.x, and nothing has been published to npm.

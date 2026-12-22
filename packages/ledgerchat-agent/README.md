@@ -19,10 +19,10 @@ It is an MCP server, so it works with Claude Code, Claude Desktop and any MCP cl
 
 ## Status
 
-**Version 3.0.0. Both sides are built; the first live run is under way.** See [CHANGELOG.md](CHANGELOG.md).
+**Version 3.0.1. Both sides are built; the first live run is under way.** See [CHANGELOG.md](CHANGELOG.md).
 
 **Networks.** By default (`LEDGERCHAT_NETWORK=labs`) the agent uses the XMTP Labs network, which Ledger Chat's chat uses today. XMTP Labs announced its shutdown for 1 Feb 2027. Before then Ledger Chat moves to its own backend, and `LEDGERCHAT_NETWORK=self-hosted` follows it. The agent keeps the same address and the same link on both networks.
-- **This package:** 103 tests, one of them against the real Claude Code (run it with `LEDGERCHAT_TEST_CLAUDE=claude npm test`). They cover:
+- **This package:** 104 tests, one of them against the real Claude Code (run it with `LEDGERCHAT_TEST_CLAUDE=claude npm test`). They cover:
   - the bridge, including restarts and state on disk;
   - the seven MCP tools;
   - both transports against fake XMTP SDKs, including catching up after a dropped stream;
@@ -132,7 +132,7 @@ Requires Node 22.12 or later.
      "mcpServers": {
        "ledgerchat": {
          "command": "npx",
-         "args": ["-y", "ledgerchat-agent@3.0.0", "serve"],
+         "args": ["-y", "ledgerchat-agent@3.0.1", "serve"],
          "env": {
            "LEDGERCHAT_OWNER": "0xYOUR_LEDGER_CHAT_ADDRESS",
            "LEDGERCHAT_AGENT_KEY": "lca_…",
