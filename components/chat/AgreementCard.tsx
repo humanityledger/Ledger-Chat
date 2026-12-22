@@ -28,6 +28,7 @@ import { AlphaRiskAck, NO_ACK, acked } from './AlphaRiskAck';
 import { ProvingMemoryNote } from './ProvingMemoryNote';
 import { PaymentCard } from './PaymentCard';
 import { PaymentRequestCard } from './PaymentRequestCard';
+import { GiftCard } from '@/components/gifts/GiftCard';
 import { useT } from '@/lib/i18n/client';
 import { PEER_BINDING_EVENT, SHARE_ADDRESS_EVENT } from '@/lib/payments/address-request';
 
@@ -172,6 +173,7 @@ export const AgreementCard = React.memo(function AgreementCard({ raw, isMe, dmPe
   if (kind === 'payment') return <PaymentCard raw={raw} isMe={isMe} senderInboxId={senderInboxId} />;
   if (kind === 'request') return <PaymentRequestCard raw={raw} isMe={isMe} sentAtMs={sentAtMs} />;
   if (kind === 'address_request') return <AddressRequestCard isMe={isMe} />;
+  if (kind === 'gift') return <GiftCard raw={raw} isMe={isMe} />;
   if (kind === 'address') return <AddressAnnouncement raw={raw} isMe={isMe} dmPeerInboxId={dmPeerInboxId} senderInboxId={senderInboxId} selfInboxId={selfInboxId} />;
   return <InviteCard raw={raw} isMe={isMe} dmPeerInboxId={dmPeerInboxId} senderInboxId={senderInboxId} selfInboxId={selfInboxId} />;
 });

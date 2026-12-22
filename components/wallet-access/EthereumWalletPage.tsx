@@ -12,6 +12,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useAccount } from 'wagmi';
 import { useAppKit } from '@reown/appkit/react';
 import { ZkWalletPanel } from '@/components/zk/ZkWalletPanel';
+import { GiftWallet } from '@/components/gifts/GiftWallet';
 import { getPrivateWallet } from '@/lib/aztec/wallet/client';
 import { Notice, PrimaryButton, TextButton, shortHex } from '@/components/zk/wallet/WalletUI';
 import { useSystemSignOut } from '@/hooks/useSystemSignOut';
@@ -196,6 +197,7 @@ export default function EthereumWalletPage() {
         <div className="flex-1 min-h-0">
           <ZkWalletPanel address={account.address} showSecurity={showSecurity} onClose={() => { window.location.assign('/'); }} />
         </div>
+        <GiftWallet address={account.address} />
       </div>
     </main>
   );

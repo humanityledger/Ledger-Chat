@@ -6,7 +6,7 @@
  * (/chat?e2e=chatlist) mounts the same markup that the app draws.
  */
 import React from 'react';
-import { Bell, MoreHorizontal, Search } from 'lucide-react';
+import { Bell, MoreHorizontal, Search, X } from 'lucide-react';
 import { BellIcon, PlusIcon } from '@/components/chat/icons/LedgerIcons';
 import { GoldTick } from '@/components/personhood/GoldTick';
 import { useT } from '@/lib/i18n/client';
@@ -120,7 +120,7 @@ export function ChatListMobileBar(p: {
   );
 }
 
-/** Search the list, or start a chat with an @username, a link or an address (Enter). */
+/** Search this device (045), or start a chat with an @username, a link or an address (Enter). */
 export function ChatListSearch({ value, onChange, onEnter }: { value: string; onChange: (v: string) => void; onEnter: () => void }) {
   const tr = useT();
   return (
@@ -136,8 +136,19 @@ export function ChatListSearch({ value, onChange, onEnter }: { value: string; on
         value={value}
         onChange={e => onChange(e.target.value)}
         onKeyDown={e => e.key === 'Enter' && onEnter()}
-        className="w-full h-10 md:h-11 lg-recessed rounded-full pl-9 pr-3 text-[15px] text-[#15171c] placeholder:text-[#8b909a] border border-transparent focus:outline-none focus:bg-white focus:border-[#d0d5dd] transition-colors"
+        className={`w-full h-10 md:h-11 lg-recessed rounded-full pl-9 ${value ? 'pr-11' : 'pr-3'} text-[15px] text-[#15171c] placeholder:text-[#8b909a] border border-transparent focus:outline-none focus:bg-white focus:border-[#d0d5dd] transition-colors`}
       />
+      {/* Design 045: the search is the list while the field has text; one tap brings the list back. */}
+      {value ? (
+        <button
+          type="button"
+          onClick={() => { onChange(''); document.getElementById('ledger-new-chat-input')?.focus(); }}
+          aria-label={tr("Clear search")}
+          className="icon-btn absolute inset-y-0 right-1 my-auto w-9 h-9 rounded-full flex items-center justify-center text-[#475061] hover:bg-[#f2f4f7]"
+        >
+          <X size={16} strokeWidth={2} aria-hidden="true" />
+        </button>
+      ) : null}
     </div>
   );
 }
