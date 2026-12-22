@@ -56,6 +56,7 @@ import { AUTO_DELETE_OPTIONS } from '@/lib/chat/autoDelete';
 import { copyText } from '@/lib/ui/copyText';
 import { measureStorage, purgeCachedMedia, purgeProverCrs, purgeOfflineCaches, formatBytes, type StorageUsage } from '@/lib/storage/usage';
 import { downscaleAvatar, pushPublicProfile } from '@/lib/chat/profileSync';
+import { GiftShelf } from '@/components/gifts/GiftShelf';
 import { PLAY_HREF, ThemePickerSheet, type AppearanceTab } from './ThemePickerSheet';
 import { CHAT_DENSITIES, chatDensityOf } from '@/lib/chat/density';
 import { LanguagePicker } from '@/components/i18n/LanguagePicker';
@@ -1062,6 +1063,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               onEditUsername={() => setActiveTab('username')}
               onOpenShare={() => setActiveTab('share')}
             >
+              <GiftShelf address={walletAddrForDevices} own />
               {accountGroups}
             </ProfilePanel>
           )}

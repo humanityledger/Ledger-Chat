@@ -11,7 +11,8 @@ import { usePostQuantum } from './usePostQuantum';
 import { wasVerified } from '@/lib/chat/verified-contacts';
 import { setSynced, DEVICE_SYNC_EVENT, type DeviceSyncEventDetail } from '@/lib/sync/runtime';
 import { WALLPAPER_OPTIONS } from './WallpaperPickerSheet';
-import { isAgreementMessage } from '@/lib/aztec/agreement-message';
+import { agreementMessageKind, isAgreementMessage } from '@/lib/aztec/agreement-message';
+import { GiftShelf } from '@/components/gifts/GiftShelf';
 import { parseAttachmentMessage } from '@/lib/chat/remote-attachment';
 import { useT } from '@/lib/i18n/client';
 import { UserAvatar } from '@/components/chat/UserAvatar';
@@ -58,7 +59,7 @@ export function countShared(messages: { content?: unknown }[]) {
   for (const m of messages) {
     if (typeof m.content !== 'string') continue;
     const c = inner(m.content);
-    if (PAYMENT_PREFIXES.some((p) => c.startsWith(p)) || isAgreementMessage(c)) payments++;
+    if (PAYMENT_PREFIXES.some((p) => c.startsWith(p)) || (isAgreementMessage(c) && agreementMessageKind(c) !== 'gift')) payments++;
     else if (parseAttachmentMessage(c) || c.startsWith('{"type":"hl.largefile"') || c.startsWith('[ATTACHMENT') || c.startsWith('__MEDIA__') || c.startsWith('[GIF]')) files++;
     else if (/https?:\/\/\S+/i.test(c) && !c.startsWith('__')) links++;
   }
@@ -383,6 +384,8 @@ export function ContactInfoSections({
           <Row compact={compact} icon={<Star {...ICON} />} label={tr("Favorite contact")} toggle={isFav} onTap={toggleFav} />
         </Group>
         )}
+
+        {!group && <GiftShelf address={peerAddress} />}
 
         <Group title={tr("Media and files")} {...g}>
           <Row compact={compact} icon={<ImageIcon {...ICON} />} label={tr("Photos and files")} value={String(chatFiles.media.length + chatFiles.files.length)} onTap={() => setFilesTab(firstChatFilesTab(chatFiles))} />
