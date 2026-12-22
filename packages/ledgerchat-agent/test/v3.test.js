@@ -98,6 +98,7 @@ test('runs: files outside the folder, secrets, settings files and the agent key 
     const args = claudeArgs({ mcpConfigPath: 'm', profile: name, home: '/h/.ledgerchat-agent' });
     assert.equal(args[args.indexOf('--setting-sources') + 1], '');
     assert.equal(args.includes('--permission-prompt-tool'), name === 'code');
+    if (name === 'code') assert.equal(args[args.indexOf('--permission-prompt-tool') + 1], PERMISSION_TOOL);
     assert.equal(args[args.indexOf('--permission-mode') + 1], name === 'code' ? 'default' : 'dontAsk');
     const denied = args.slice(args.indexOf('--disallowedTools') + 1);
     for (const d of ['Read(**/.env)', 'Read(//h/.ledgerchat-agent/**)', 'Bash(git * --output*)']) assert.ok(denied.includes(d), d);
@@ -128,7 +129,7 @@ const waitAbort = (o) => new Promise((r) => { o.signal.addEventListener('abort',
 test('projects: switch by name; each keeps its own conversation and profile, across restarts', async () => {
   const a = daemonWith();
   await a.bridge.start();
-  let loop = a.daemon.loop();
+  const loop = a.daemon.loop();
   await until(() => a.texts().length === 1);
   a.transport.fromOwner('uno');
   await until(() => a.calls.length === 1 && a.texts().includes('Hecho.'));
@@ -148,7 +149,6 @@ test('projects: switch by name; each keeps its own conversation and profile, acr
   assert.equal(b.daemon.session, 's-2');
   const c = daemonWith({ home: a.home, projects: [{ name: 'agent', path: '/other', profile: 'read' }] });
   assert.equal(c.daemon.session, null, 'the same name on another folder does not inherit the conversation');
-  loop = null;
 });
 
 test('/stop while an approval waits stops the task; it is not taken as the answer', async () => {
@@ -349,7 +349,7 @@ test('real Claude Code: the owner decides on the phone and Claude Code enforces 
     let r = await go('code', bash('mkdir made.txt'), 'no');
     assert.equal(existsSync(made), false, 'declined: it did not run');
     assert.match(r.result, /declined/);
-    r = await go('code', bash('mkdir made.txt'), '1');
+    await go('code', bash('mkdir made.txt'), '1');
     assert.equal(existsSync(made), true, 'approved: it ran');
     assert.ok(sawClaudeMd, 'the project\'s CLAUDE.md still reaches the model');
 
