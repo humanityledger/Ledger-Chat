@@ -1456,6 +1456,23 @@ export async function flushPendingPublishes(): Promise<number> {
   return pending.length;
 }
 
+/** Whether what we wrote to this person is stored here but not yet published (retried in the background). */
+export function waitsToPublish(client: Client | null | undefined, peer: string): boolean {
+  const key = `${client?.inboxId || ''}:${(peer || '').toLowerCase()}`;
+  return publishRetries.has(key) || undelivered.has(key);
+}
+
+/** Publishes what an earlier run stored and could not publish: that retry lived only in the closed page. */
+export async function publishWaiting(client: Client, peer: string): Promise<void> {
+  const convs: any = client.conversations;
+  const id = (peer || '').trim();
+  const conv = CONVERSATION_ID_RE.test(id)
+    ? await convs.getConversationById?.(id.toLowerCase())
+    : ETH_ADDR_RE.test(id) ? await convs.getDmByIdentifier?.({ identifier: await checksumAddress(id), identifierKind: 'Ethereum' }) : null;
+  if (typeof conv?.publishMessages !== 'function') return;
+  await withTimeout(publishSerial(`${client.inboxId || ''}:${id.toLowerCase()}`, conv), PUBLISH_WAIT_MS, 'publish timeout');
+}
+
 let flushListenersInstalled = false;
 /** Install the online/visibility listeners once per page. */
 export function installPublishFlushListeners(): void {

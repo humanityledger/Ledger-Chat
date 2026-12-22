@@ -110,6 +110,7 @@
  "A local alias. Payments use your Aztec address, not this name.": "Локальный псевдоним. Платежи используют ваш адрес Aztec, а не это имя.",
  "A made-up account, so you can see the dashboard with a history. Nothing here is yours, and nothing is read from a network or from your device.": "Вымышленный аккаунт, чтобы вы увидели панель с историей. Здесь нет ничего вашего, и ничего не читается из сети или с вашего устройства.",
  "A member": "Участник",
+ "A message that could not be sent is a draft in its chat again.": "Неотправленное сообщение снова сохранено как черновик в своём чате.",
  "A messenger where your wallet is your account, with private payments on Aztec Network.": "Мессенджер, в котором ваш кошелёк — это ваш аккаунт, с приватными платежами в Aztec Network.",
  "A messenger where your wallet is your account. Encrypted direct messages, communities, calls and payments you sign yourself.": "Мессенджер, в котором ваш кошелёк — это ваш аккаунт. Зашифрованные личные сообщения, сообщества, звонки и платежи, которые вы подписываете сами.",
  "A name, and who can join. Everything else is in Manage.": "Название и кто может вступить. Всё остальное — в разделе «Управление».",

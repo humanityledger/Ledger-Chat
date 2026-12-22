@@ -25,7 +25,7 @@ describe('the failed bubble', () => {
     expect(bubble).toContain('data-testid="send-failed"');
     expect(bubble).toMatch(/onDiscard\(msg\)/);
     expect(chat).toMatch(/onDiscard=\{\(failedMsg\) => \{\s*setMessages\(prev => prev\.filter\(m => m\.id !== failedMsg\.id\)\);/);
-    expect(chat).toMatch(/Delete must not let it go out later\.[\s\S]{0,200}ledger_outbox_/);
+    expect(chat).toMatch(/Delete must not let it go out later\.[\s\S]{0,200}unpark\(localOutbox\(address\)/);
   });
 });
 
