@@ -81,3 +81,23 @@ export const FIXTURE_MEDIA_MESSAGES: FixtureMessage[] = [
   ...FIXTURE_MESSAGES,
   { id: 'm9', content: LARGE_FILE_FIXTURE, senderInboxId: INBOX_ANA, sentAtNs: ns(2) },
 ];
+
+/**
+ * /chat?e2e=chatlist&q=planos (045) and &q=presupuesto%20obra (046): the chats as the search sees
+ * them (the list's chats and one group whose name matches) and the lines this device has open.
+ * The two files are sent in the same chats as the board: a large zip and a PDF of yours.
+ */
+export const FIXTURE_SEARCH_CHATS: Array<{ id: string; name: string; archived?: boolean; group?: boolean; locked?: boolean }> = [
+  ...FIXTURE_CHATS.filter(c => c.kind !== 'community').map(c => ({ id: c.peerAddress, name: c.displayLabel, group: c.kind === 'group' })),
+  { id: 'group-harness-planos', name: 'Planos del local', group: true, archived: true },
+];
+const minsAgo = (m: number) => Date.now() - m * 60_000;
+export const FIXTURE_SEARCH_ITEMS: Array<{ id: string; chatId: string; atMs: number; mine?: boolean; text?: string; file?: { name: string; bytes?: number }; lastLine?: boolean }> = [
+  { id: 's1', chatId: FIXTURE_CHATS[0].peerAddress, atMs: minsAgo(20), text: 'Lo miro esta noche y te digo sobre los planos.' },
+  { id: 's2', chatId: 'group-harness-family', atMs: minsAgo(60 * 5), text: 'Mañana os enseño los planos.' },
+  { id: 's3', chatId: FIXTURE_CHATS[5].peerAddress, atMs: minsAgo(60 * 26), mine: true, text: '¿Te paso los planos por aquí o por correo?' },
+  { id: 's4', chatId: 'group-harness-design', atMs: minsAgo(60 * 24 * 11), file: { name: 'planos-finales.zip', bytes: 1_288_490_189 } },
+  { id: 's5', chatId: FIXTURE_CHATS[2].peerAddress, atMs: minsAgo(60 * 24 * 20), mine: true, file: { name: 'planos-planta-baja.pdf', bytes: 3_250_586 } },
+  { id: 's6', chatId: FIXTURE_CHATS[0].peerAddress, atMs: minsAgo(30), text: 'Te mando el documento esta tarde' },
+  { id: 's7', chatId: FIXTURE_CHATS[3].peerAddress, atMs: minsAgo(60 * 26), text: 'Hi, is this the right address?', lastLine: true },
+];

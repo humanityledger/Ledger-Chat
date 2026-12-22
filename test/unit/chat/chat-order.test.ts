@@ -49,7 +49,9 @@ describe('one chat line per person (18 Dec 2026: duplicate DM groups listed six 
     expect(out[0].unreadCount).toBe(2);
   });
   it('the chat list, its storage, its load and the sync merge all pass through it', () => {
-    expect(ui).toMatch(/const list = uniqueChats\(conversations\)/);
+    // Wave 55: the list and the search (045) share one chain, listableChats(), which starts here.
+    expect(ui).toMatch(/const listableChats = \(\) => uniqueChats\(conversations\)/);
+    expect(ui).toMatch(/const list = listableChats\(\)/);
     expect(ui).toMatch(/const stored = uniqueChats\(arr\)/);
     expect(ui).toMatch(/merged = uniqueChats\(parsed\.conversations/);
     expect(ui).toMatch(/for \(const r of uniqueChats\(toRevive/);

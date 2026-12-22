@@ -12,6 +12,8 @@
  *   /chat?e2e=chatlist&state=loading   the message client is still opening
  *   /chat?e2e=chatlist&state=archived  the archived chats (044): Back, title, count and the note
  *   /chat?e2e=chatlist&state=contacts  the Contacts tab (188): how many, verified people, the rest
+ *   /chat?e2e=chatlist&q=planos        the search on this device with results (045)
+ *   /chat?e2e=chatlist&q=presupuesto%20obra  the search with no result (046)
  *   /chat?e2e=conversation             a conversation with every message kind (and, from 1400 px,
  *                                      the details column, design 061)
  *   /chat?e2e=conversation&sheet=<n>   with a sheet open over it (ChatSheetsHarness: burn, safety,
@@ -34,12 +36,15 @@ import { ArchivedHeader, ArchivedNote } from '@/components/chat/list/ArchivedCha
 import { ContactsList } from '@/components/chat/list/ContactsList';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
 import { ChatPickPane } from '@/components/chat/list/ChatPickPane';
+import { LocalSearchResults } from '@/components/chat/list/LocalSearchResults';
+import { localSearch, type SearchKind } from '@/lib/chat/local-search';
+import { formatBytes } from '@/lib/chat/large-file';
 import { ChatDetailsPanel } from '@/components/chat/ChatDetailsPanel';
 import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
 import { PeerTypingBubble } from '@/components/chat/PresenceLine';
 import { useT } from '@/lib/i18n/client';
 import { ChatSheetsHarness, isHarnessSheet } from './ChatSheetsHarness';
-import { FIXTURE_CHATS, FIXTURE_CONTACTS, FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME, fixtureVerifiedName, type FixtureChat } from './chatFixtures';
+import { FIXTURE_CHATS, FIXTURE_CONTACTS, FIXTURE_SEARCH_CHATS, FIXTURE_SEARCH_ITEMS, FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME, fixtureVerifiedName, type FixtureChat } from './chatFixtures';
 
 const param = (k: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null);
 
@@ -52,15 +57,16 @@ function passes(c: FixtureChat, f: ChatFilter) {
 
 function ChatList({ empty, loading, archived = false, activePeer, onOpen }: { empty: boolean; loading?: boolean; archived?: boolean; activePeer: string | null; onOpen: (p: string) => void }) {
   const [filter, setFilter] = useState<ChatFilter>('all');
-  const [query, setQuery] = useState('');
+  // &q=…: the search on this device (045, 046), as LedgerChatV2 draws it while the field has text.
+  const [query, setQuery] = useState(() => param('q') ?? '');
+  const [kind, setKind] = useState<SearchKind>('all');
   // &state=archived: the chats that are not pinned stand in for the archived ones.
   const chats = empty ? [] : archived ? FIXTURE_CHATS.filter(c => !c.pinned) : FIXTURE_CHATS;
   const list = useMemo(
     () => chats
       .filter(c => passes(c, filter))
-      .filter(c => !query.trim() || c.displayLabel.toLowerCase().includes(query.trim().toLowerCase()))
       .sort((a, b) => Number(b.pinned) - Number(a.pinned)),
-    [chats, filter, query],
+    [chats, filter],
   );
   return (
     <div className="flex w-full min-[900px]:w-96 flex-col border-r border-black/[0.06] bg-transparent shrink-0 h-full overflow-hidden" data-hl-list-col="" data-harness="chatlist">
@@ -79,11 +85,25 @@ function ChatList({ empty, loading, archived = false, activePeer, onOpen }: { em
           onToggleMore={() => undefined}
         />
         <ChatListSearch value={query} onChange={setQuery} onEnter={() => undefined} />
-        {chats.length > 0 && <ChatListFilters value={filter} onChange={setFilter} unreadChats={chats.filter(c => c.unread > 0).length} />}
+        {chats.length > 0 && !query.trim() && <ChatListFilters value={filter} onChange={setFilter} unreadChats={chats.filter(c => c.unread > 0).length} />}
       </div>
       <div className="flex-1 overflow-y-auto flex flex-col bg-transparent">
         {archived && <ArchivedHeader count={chats.length} onBack={() => undefined} />}
-        {chats.length === 0 && loading ? <ChatListLoading /> : chats.length === 0 ? (
+        {chats.length > 0 && query.trim() ? (
+          <LocalSearchResults
+            query={query}
+            result={localSearch(FIXTURE_SEARCH_CHATS, FIXTURE_SEARCH_ITEMS, query)}
+            kind={kind}
+            onKind={setKind}
+            onOpenChat={(id) => onOpen(id)}
+            onOpenMessage={(id) => onOpen(id)}
+            onSearchFirstWord={setQuery}
+            onFindUsername={() => undefined}
+            avatar={(id) => <UserAvatar address={id} size={40} />}
+            timeOf={(ms) => formatRowTime(ms)}
+            bytesOf={formatBytes}
+          />
+        ) : chats.length === 0 && loading ? <ChatListLoading /> : chats.length === 0 ? (
           <ChatListInboxEmpty onSearch={() => document.getElementById('ledger-new-chat-input')?.focus()} onShowCode={() => undefined} />
         ) : list.length === 0 ? <ChatListFilterEmpty filter={filter} /> : (() => {
           // Inside the same swipe wrapper as the app (it draws the dividers and the swipe actions, 043).

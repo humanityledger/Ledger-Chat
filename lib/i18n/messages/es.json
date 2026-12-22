@@ -7165,5 +7165,14 @@
  "You answered: {answer}": "Respondiste: {answer}",
  "You can also reply in your own words, starting with {code}.": "También puedes responder con tus propias palabras, empezando por {code}.",
  "You can link up to 5 agents. Revoke one first.": "Puedes vincular hasta 5 agentes. Revoca uno primero.",
- "Your answer was not sent. Check your connection and try again.": "Tu respuesta no se envió. Comprueba tu conexión e inténtalo de nuevo."
+ "Your answer was not sent. Check your connection and try again.": "Tu respuesta no se envió. Comprueba tu conexión e inténtalo de nuevo.",
+ "See all": "Ver todo",
+ "What to search": "Qué buscar",
+ "No chats, messages or files with those words on this device.": "No hay chats, mensajes ni archivos con esas palabras en este dispositivo.",
+ "Search only “{word}”": "Buscar solo «{word}»",
+ "Find a person by their username": "Buscar a una persona por su nombre de usuario",
+ "Only what this app has already opened on this device is searched. Older messages and those from your other devices are not.": "Solo se busca en lo que la app ya ha abierto en este dispositivo. Los mensajes más antiguos y los de tus otros dispositivos no están.",
+ "Nothing of this kind with those words.": "No hay nada de este tipo con esas palabras.",
+ "Type one more letter to search messages and files.": "Escribe una letra más para buscar en mensajes y archivos.",
+ "Searched on this device: the names of your chats, the last message of each one and the messages of the chats you opened recently. Nothing you type leaves it.": "Se busca en este dispositivo: en el nombre de tus chats, en el último mensaje de cada uno y en los mensajes de los chats que abriste hace poco. Nada de lo que escribes sale de aquí."
 }

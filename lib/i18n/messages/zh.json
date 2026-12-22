@@ -7165,5 +7165,14 @@
  "You answered: {answer}": "你的回答：{answer}",
  "You can also reply in your own words, starting with {code}.": "你也可以用自己的话回复，以 {code} 开头。",
  "You can link up to 5 agents. Revoke one first.": "最多可关联 5 个智能体。请先撤销一个。",
- "Your answer was not sent. Check your connection and try again.": "你的回答未能发送。请检查网络连接后重试。"
+ "Your answer was not sent. Check your connection and try again.": "你的回答未能发送。请检查网络连接后重试。",
+ "See all": "查看全部",
+ "What to search": "搜索范围",
+ "No chats, messages or files with those words on this device.": "此设备上没有包含这些词的聊天、消息或文件。",
+ "Search only “{word}”": "只搜索“{word}”",
+ "Find a person by their username": "按用户名查找某人",
+ "Only what this app has already opened on this device is searched. Older messages and those from your other devices are not.": "只搜索此应用在此设备上已打开的内容。较早的消息和你其他设备上的消息不在其中。",
+ "Nothing of this kind with those words.": "没有此类包含这些词的内容。",
+ "Type one more letter to search messages and files.": "再输入一个字母即可搜索消息和文件。",
+ "Searched on this device: the names of your chats, the last message of each one and the messages of the chats you opened recently. Nothing you type leaves it.": "在此设备上搜索：你的聊天名称、每个聊天的最后一条消息，以及你最近打开的聊天中的消息。你输入的内容不会离开此设备。"
 }

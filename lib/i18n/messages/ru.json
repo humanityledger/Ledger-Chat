@@ -7165,5 +7165,14 @@
  "You answered: {answer}": "Ваш ответ: {answer}",
  "You can also reply in your own words, starting with {code}.": "Можно также ответить своими словами, начав с {code}.",
  "You can link up to 5 agents. Revoke one first.": "Можно связать до 5 агентов. Сначала отзовите одного.",
- "Your answer was not sent. Check your connection and try again.": "Ваш ответ не был отправлен. Проверьте подключение и попробуйте снова."
+ "Your answer was not sent. Check your connection and try again.": "Ваш ответ не был отправлен. Проверьте подключение и попробуйте снова.",
+ "See all": "Показать все",
+ "What to search": "Что искать",
+ "No chats, messages or files with those words on this device.": "На этом устройстве нет чатов, сообщений или файлов с этими словами.",
+ "Search only “{word}”": "Искать только «{word}»",
+ "Find a person by their username": "Найти человека по имени пользователя",
+ "Only what this app has already opened on this device is searched. Older messages and those from your other devices are not.": "Поиск идёт только по тому, что приложение уже открыло на этом устройстве. Более старых сообщений и сообщений с других ваших устройств здесь нет.",
+ "Nothing of this kind with those words.": "Ничего такого с этими словами.",
+ "Type one more letter to search messages and files.": "Введите ещё одну букву, чтобы искать в сообщениях и файлах.",
+ "Searched on this device: the names of your chats, the last message of each one and the messages of the chats you opened recently. Nothing you type leaves it.": "Поиск идёт на этом устройстве: по названиям ваших чатов, по последнему сообщению каждого из них и по сообщениям чатов, которые вы недавно открывали. Ничего из того, что вы вводите, не покидает устройство."
 }
