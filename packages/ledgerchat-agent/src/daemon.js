@@ -1,17 +1,19 @@
 // `ledgerchat-agent run`: talk to your computer from Ledger Chat.
 //
 // The daemon holds the one XMTP connection and waits for your messages without using the model. Each message
-// becomes a task for Claude Code, run headless in the working folder with the profile chosen on this
+// becomes a task for Claude Code, run headless in one of the folders, and with the profile, set on this
 // computer. The run can ask you questions and approvals through the same bridge (over local MCP), and its
 // final answer comes back to your chat. Follow-up messages continue the same conversation (--resume)
 // until you send /new.
 //
-// Commands from the owner: /status, /stop, /new, /help. Nothing from the phone can widen the profile.
-import { writeFileSync, mkdirSync, rmSync } from 'node:fs';
-import { join, basename } from 'node:path';
+// Commands from the owner: /status, /stop, /new, /projects, /project, /log, /lock, /help. Nothing from the
+// phone can add a folder, widen a profile or undo /lock.
+import { writeFileSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { notice } from './notices.js';
 import { taskPrompt, runTask as realRunTask, PROFILES } from './runner.js';
-import { MAX_OUT } from './bridge.js';
+import { COMMAND_RE, MAX_OUT } from './bridge.js';
+import { isLocked, lock } from './guard.js';
 
 const CHUNK = MAX_OUT - 100;
 const MAX_CHUNKS = 4;
@@ -33,22 +35,49 @@ export function chunks(text, size = CHUNK, max = MAX_CHUNKS) {
   return out;
 }
 
+const STILL_AFTER_MS = 10 * 60_000;
+
 export class Daemon {
-  #running = null;     // { abort, startedAt }
-  #session = null;
+  #running = null;     // { abort, startedAt, project, toldAt }
+  #sessions = {};      // project name -> Claude Code session id
+  #project;
   #stopped = false;
   #wake = null;
 
-  constructor({ bridge, local, cfg, runTask = realRunTask, log = () => {}, pollMs = 2000 }) {
+  constructor({ bridge, local, cfg, runTask = realRunTask, log = () => {}, pollMs = 2000, activity = null, now = () => Date.now() }) {
     this.bridge = bridge;
     this.local = local;          // from startLocalMcp
-    this.cfg = cfg;              // { workdir, profile, language, agentName, home, claudeBin, taskTimeoutMs }
+    this.cfg = cfg;              // { projects, language, agentName, home, claudeBin, taskTimeoutMs }
     this.runTask = runTask;
     this.log = log;
     this.pollMs = pollMs;
     this.lang = cfg.language;
-    this.folder = basename(cfg.workdir) || cfg.workdir;
-    if (!PROFILES[cfg.profile]) throw new Error(`Unknown profile ${cfg.profile}.`);
+    this.activity = activity;
+    this.now = now;
+    for (const p of cfg.projects) if (!PROFILES[p.profile]) throw new Error(`Unknown profile ${p.profile}.`);
+    this.#project = cfg.projects[0];
+    this.#restore();
+  }
+
+  // ---------- what survives a restart: the conversation of each project, and which one is open ----------
+
+  get #stateFile() { return join(this.cfg.home, 'run.json'); }
+
+  #restore() {
+    try {
+      const d = JSON.parse(readFileSync(this.#stateFile, 'utf8'));
+      for (const p of this.cfg.projects) {
+        const s = d.sessions?.[p.name];
+        // Same name on another folder is another project: Claude Code keeps sessions per folder.
+        if (s && s.path === p.path && /^[\w-]{1,100}$/.test(s.id)) this.#sessions[p.name] = s.id;
+      }
+      this.#project = this.cfg.projects.find((p) => p.name === d.project) ?? this.#project;
+    } catch { /* first run */ }
+  }
+
+  #save() {
+    const sessions = Object.fromEntries(this.cfg.projects.filter((p) => this.#sessions[p.name]).map((p) => [p.name, { id: this.#sessions[p.name], path: p.path }]));
+    try { writeFileSync(this.#stateFile, JSON.stringify({ project: this.#project.name, sessions }), { mode: 0o600 }); } catch (e) { this.log(`ledgerchat-agent: run.json not saved (${e?.message ?? e})`); }
   }
 
   async #say(key, ...args) {
@@ -57,25 +86,52 @@ export class Daemon {
   }
 
   #status() {
+    const p = this.#running?.project ?? this.#project;
     return {
       running: Boolean(this.#running),
-      minutes: this.#running ? Math.round((Date.now() - this.#running.startedAt) / 60_000) : 0,
-      folder: this.folder,
-      profile: this.cfg.profile,
+      minutes: this.#running ? Math.round((this.now() - this.#running.startedAt) / 60_000) : 0,
+      folder: p.name,
+      profile: p.profile,
       queued: this.bridge.status().unreadMessages,
-      session: Boolean(this.#session),
+      session: Boolean(this.#sessions[p.name]),
     };
   }
 
+  #logRows() {
+    return (this.activity?.last(8) ?? []).map((e) => {
+      const what = e.type === 'permission' ? `${e.decision}: ${String(e.shown ?? e.tool).split('\n')[0].slice(0, 60)}` : `${e.project}: ${e.outcome ?? e.type}`;
+      return `${e.at.slice(11, 16)} UTC  ${what}`;
+    });
+  }
+
   async #command(cmd) {
-    const name = cmd.slice(1).split(/\s/)[0].toLowerCase();
-    if (name === 'stop') {
-      if (this.#running) { this.#running.abort.abort(); return; } // the run's end reports it
-      return this.#say('stopped');
+    const [, name, arg] = cmd.match(/^\/(\S+)\s*(\S*)/).map((x) => x ?? '');
+    switch (name.toLowerCase()) {
+      case 'stop':
+        if (this.#running) { this.#running.abort.abort(); return undefined; } // the run's end reports it
+        return this.#say('stopped');
+      case 'lock':
+        lock(this.cfg.home);
+        this.activity?.add('locked', { project: this.#project.name });
+        this.#running?.abort.abort();
+        return this.#say('locked');
+      case 'status': return this.#say('status', this.#status());
+      case 'new':
+        delete this.#sessions[this.#project.name];
+        this.#save();
+        return this.#say('newSession');
+      case 'projects': return this.#say('projects', this.cfg.projects, this.#project.name);
+      case 'project': {
+        if (!arg) return this.#say('projects', this.cfg.projects, this.#project.name);
+        const p = this.cfg.projects.find((x) => x.name.toLowerCase() === arg.toLowerCase());
+        if (!p) return this.#say('noProject', arg);
+        this.#project = p;
+        this.#save();
+        return this.#say('project', p);
+      }
+      case 'log': return this.#say('log', this.#logRows());
+      default: return this.#say('help');
     }
-    if (name === 'status') return this.bridge.notify({ text: notice(this.lang, 'status', this.#status()) }).catch(() => {});
-    if (name === 'new') { this.#session = null; return this.#say('newSession'); }
-    return this.#say('help');
   }
 
   /** Writes the MCP config for runs: readable only by this user, removed when the daemon stops. */
@@ -89,43 +145,66 @@ export class Daemon {
   }
 
   async #task(text) {
+    if (isLocked(this.cfg.home)) return this.#say('locked');
     const abort = new AbortController();
-    this.#running = { abort, startedAt: Date.now() };
+    const project = this.#project;
+    const startedAt = this.now();
+    this.#running = { abort, startedAt, project, toldAt: startedAt };
+    this.activity?.add('task', { project: project.name, profile: project.profile, characters: text.length });
     await this.#say('working');
-    const r = await this.runTask({
+    const run = (resume) => this.runTask({
       bin: this.cfg.claudeBin,
-      workdir: this.cfg.workdir,
-      prompt: taskPrompt({ text, profile: this.cfg.profile, workdir: this.cfg.workdir, agentName: this.cfg.agentName }),
+      workdir: project.path,
+      prompt: taskPrompt({ text, profile: project.profile, workdir: project.path, agentName: this.cfg.agentName }),
       mcpConfigPath: this.mcpConfigPath,
-      profile: this.cfg.profile,
-      resume: this.#session,
+      profile: project.profile,
+      home: this.cfg.home,
+      trustTests: project.trustTests === true,
+      resume,
       timeoutMs: this.cfg.taskTimeoutMs,
       signal: abort.signal,
     });
-    this.#running = null;
-    if (r.sessionId) this.#session = r.sessionId;
-    if (r.stopped) return this.#say('stopped');
+    let r;
+    try {
+      const resume = this.#sessions[project.name] ?? null;
+      r = await run(resume);
+      // Claude Code forgets old conversations; a task must not fail for that.
+      if (!r.ok && resume && /No conversation found/i.test(r.text)) { delete this.#sessions[project.name]; r = await run(null); }
+    } finally {
+      this.#running = null;
+    }
+    if (r.sessionId) { this.#sessions[project.name] = r.sessionId; this.#save(); }
+    const outcome = r.stopped ? 'stopped' : r.timedOut ? 'timeout' : r.limit ? 'limit' : r.ok ? 'done' : 'failed';
+    this.activity?.add('end', { project: project.name, outcome, minutes: Math.round((this.now() - startedAt) / 60_000) });
+    // Nobody is waiting for these answers any more: their cards must not look open.
+    for (const code of this.bridge.status().openQuestions) await this.bridge.withdraw({ questionId: code }).catch(() => {});
+    if (r.stopped) return isLocked(this.cfg.home) ? undefined : this.#say('stopped');
     if (r.timedOut) return this.#say('timeout', Math.round(this.cfg.taskTimeoutMs / 60_000));
     if (r.limit) return this.#say('claudeLimit', r.text.slice(0, 300));
     if (!r.ok) return this.#say('failed', r.text.slice(0, 600));
     if (!r.text) return this.#say('nothing');
-    const parts = chunks(r.text);
     if (r.text.length > CHUNK * MAX_CHUNKS) this.log(`ledgerchat-agent: full answer:\n${r.text}`);
-    for (const p of parts) {
+    for (const p of chunks(r.text)) {
       try { await this.bridge.notify({ text: p }); } catch (e) { this.log(`ledgerchat-agent: answer not sent (${e?.message ?? e})`); break; }
     }
+    return undefined;
   }
 
   /** Runs until stop(). Never throws: every failure is told to the owner or logged. */
   async loop() {
     this.#mcpConfigFile();
-    await this.#say('ready', this.folder, this.cfg.profile);
+    if (isLocked(this.cfg.home)) await this.#say('locked');
+    else await this.#say('ready', this.#project.name, this.#project.profile);
     let current = null;
     while (!this.#stopped) {
       if (this.#running) {
         // While a task runs, only commands are taken; other messages stay for the run to read, or for next.
         this.bridge.activity();
         for (const c of this.bridge.takeCommands()) await this.#command(c);
+        if (this.#running && this.now() - this.#running.toldAt >= STILL_AFTER_MS) {
+          this.#running.toldAt = this.now();
+          await this.#say('still', Math.round((this.now() - this.#running.startedAt) / 60_000));
+        }
         await new Promise((r) => { const t = setTimeout(r, this.pollMs); this.#wake = () => { clearTimeout(t); r(); }; });
         continue;
       }
@@ -135,7 +214,7 @@ export class Daemon {
       if (this.#stopped) break;
       const tasks = [];
       for (const m of messages) {
-        if (/^\/[a-z]+\b/i.test(m.text.trim())) await this.#command(m.text.trim());
+        if (COMMAND_RE.test(m.text.trim())) await this.#command(m.text.trim());
         else tasks.push(m.text);
       }
       if (tasks.length) {
@@ -151,6 +230,7 @@ export class Daemon {
     if (this.mcpConfigPath) rmSync(this.mcpConfigPath, { force: true });
   }
 
-  get session() { return this.#session; }
+  get session() { return this.#sessions[this.#project.name] ?? null; }
+  get project() { return this.#project.name; }
   get running() { return Boolean(this.#running); }
 }

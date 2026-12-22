@@ -1,6 +1,6 @@
 // Configuration from the environment. Every value is validated; nothing secret is ever printed.
-import { homedir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
+import { homeDir, readSettings, settingsPath, settingsToEnv } from './settings.js';
 
 export class ConfigError extends Error {}
 
@@ -30,7 +30,23 @@ function intIn(raw, name, def, min, max) {
   return n;
 }
 
+/** The folders `run` may work in: [{ name, path, profile, trustTests }]. Set on the computer; the phone only picks one. */
+export function parseProjects(raw) {
+  if (!Array.isArray(raw) || !raw.length || raw.length > 20) throw new ConfigError('projects must be a list of 1 to 20 folders.');
+  const seen = new Set();
+  return raw.map((p) => {
+    const name = String(p?.name ?? '');
+    if (!/^[\w.-]{1,40}$/.test(name)) throw new ConfigError(`Project name "${name}" may only use letters, digits, ".", "_" and "-".`);
+    if (seen.has(name.toLowerCase())) throw new ConfigError(`Two projects are called "${name}".`);
+    seen.add(name.toLowerCase());
+    if (typeof p.path !== 'string' || !p.path) throw new ConfigError(`Project "${name}" has no path.`);
+    return { name, path: resolve(p.path), profile: profile(p.profile), trustTests: p.trustTests === true };
+  });
+}
+
 /**
+ * Values come from the environment, then from config.json (written by `ledgerchat-agent setup`), then defaults.
+ *
  * LEDGERCHAT_OWNER          the address whose Ledger Chat account receives the agent's messages (required for serve)
  * LEDGERCHAT_NETWORK        "labs" (default: the XMTP Labs network Ledger Chat's chat uses today) or
  *                           "self-hosted" (Ledger Chat's own backend, after the chat moves there)
@@ -63,8 +79,11 @@ function language(raw) {
 }
 export const LABS_ENVS = ['production', 'dev'];
 
-export function loadConfig(env = process.env, { requireOwner = true, urls = true } = {}) {
-  const home = resolve(env.LEDGERCHAT_HOME || join(homedir(), '.ledgerchat-agent'));
+export function loadConfig(realEnv = process.env, { requireOwner = true, urls = true } = {}) {
+  const home = homeDir(realEnv);
+  let saved = null;
+  try { saved = readSettings(home); } catch (e) { throw new ConfigError(`${settingsPath(home)} cannot be read (${e.message}). Fix it, or run "ledgerchat-agent setup" again.`); }
+  const env = { ...settingsToEnv(saved), ...Object.fromEntries(Object.entries(realEnv).filter(([k, v]) => k.startsWith('LEDGERCHAT_') && v !== '' && v !== undefined)) };
   const network = String(env.LEDGERCHAT_NETWORK || 'labs').trim().toLowerCase();
   if (!NETWORKS.includes(network)) throw new ConfigError(`LEDGERCHAT_NETWORK must be one of: ${NETWORKS.join(', ')}.`);
   const labsEnv = String(env.LEDGERCHAT_LABS_ENV || 'production').trim().toLowerCase();
@@ -82,8 +101,7 @@ export function loadConfig(env = process.env, { requireOwner = true, urls = true
     agentName: String(env.LEDGERCHAT_AGENT_NAME || 'Claude Code').replace(/[^\p{L}\p{N} ._-]/gu, '').slice(0, 40) || 'Agent',
     maxPerHour: intIn(env.LEDGERCHAT_MAX_PER_HOUR, 'LEDGERCHAT_MAX_PER_HOUR', 20, 1, 1000),
     // `run` only: where tasks run, what they may do, which Claude Code, how long a task may take.
-    workdir: resolve(env.LEDGERCHAT_WORKDIR || process.cwd()),
-    profile: profile(env.LEDGERCHAT_PROFILE),
+    projects: null,
     claudeBin: String(env.LEDGERCHAT_CLAUDE_BIN || 'claude'),
     taskTimeoutMs: intIn(env.LEDGERCHAT_TASK_TIMEOUT_MIN, 'LEDGERCHAT_TASK_TIMEOUT_MIN', 30, 1, 240) * 60_000,
     language: language(env.LEDGERCHAT_LANGUAGE),
@@ -91,9 +109,17 @@ export function loadConfig(env = process.env, { requireOwner = true, urls = true
     agentKey: env.LEDGERCHAT_AGENT_KEY || '',
     owner: null,
   };
+  // A folder or profile in the environment means "just this one"; otherwise the saved list.
+  if (saved?.projects && !env.LEDGERCHAT_WORKDIR && !env.LEDGERCHAT_PROFILE) cfg.projects = parseProjects(saved.projects);
+  else {
+    const path = resolve(env.LEDGERCHAT_WORKDIR || process.cwd());
+    cfg.projects = [{ name: basename(path).replace(/[^\w.-]/g, '-').slice(0, 40) || 'project', path, profile: profile(env.LEDGERCHAT_PROFILE), trustTests: false }];
+  }
+  cfg.workdir = cfg.projects[0].path;
+  cfg.profile = cfg.projects[0].profile;
   if (requireOwner) {
     cfg.owner = parseAddress(env.LEDGERCHAT_OWNER, 'LEDGERCHAT_OWNER');
-    if (!/^lca_[A-Za-z0-9_-]{32,128}$/.test(cfg.agentKey)) throw new ConfigError('LEDGERCHAT_AGENT_KEY is missing or malformed. Link the agent in Ledger Chat (Settings → AI agents) to get one.');
+    if (!/^lca_[A-Za-z0-9_-]{32,128}$/.test(cfg.agentKey)) throw new ConfigError('LEDGERCHAT_AGENT_KEY is missing or malformed. Link the agent in Ledger Chat (Settings → AI agents) to get one, or run "ledgerchat-agent setup".');
   }
   return cfg;
 }

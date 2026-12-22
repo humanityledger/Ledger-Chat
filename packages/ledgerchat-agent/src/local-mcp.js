@@ -18,7 +18,7 @@ const same = (a, b) => {
   return x.length === y.length && timingSafeEqual(x, y);
 };
 
-export async function startLocalMcp(bridge, { port = 0, log = () => {} } = {}) {
+export async function startLocalMcp(bridge, { port = 0, log = () => {}, permission = null } = {}) {
   const token = randomBytes(32).toString('base64url');
   let hostHeader = null;
   const http = createHttpServer(async (req, res) => {
@@ -27,7 +27,7 @@ export async function startLocalMcp(bridge, { port = 0, log = () => {} } = {}) {
     if (!same(req.headers.authorization ?? '', `Bearer ${token}`)) return deny(401, 'unauthorized');
     if (req.url !== '/mcp') return deny(404, 'not found');
     // Stateless: a fresh MCP server per request, all sharing the one bridge.
-    const server = createMcpServer(bridge);
+    const server = createMcpServer(bridge, { permission });
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
     res.on('close', () => { transport.close().catch(() => {}); server.close().catch(() => {}); });
     try {

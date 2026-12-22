@@ -19,10 +19,10 @@ It is an MCP server, so it works with Claude Code, Claude Desktop and any MCP cl
 
 ## Status
 
-**Version 0.6.0. Both sides are built; the first live run is under way.** See [CHANGELOG.md](CHANGELOG.md).
+**Version 3.0.0. Both sides are built; the first live run is under way.** See [CHANGELOG.md](CHANGELOG.md).
 
 **Networks.** By default (`LEDGERCHAT_NETWORK=labs`) the agent uses the XMTP Labs network, which Ledger Chat's chat uses today. XMTP Labs announced its shutdown for 1 Feb 2027. Before then Ledger Chat moves to its own backend, and `LEDGERCHAT_NETWORK=self-hosted` follows it. The agent keeps the same address and the same link on both networks.
-- **This package:** 88 tests. They cover:
+- **This package:** 103 tests, one of them against the real Claude Code (run it with `LEDGERCHAT_TEST_CLAUDE=claude npm test`). They cover:
   - the bridge, including restarts and state on disk;
   - the seven MCP tools;
   - both transports against fake XMTP SDKs, including catching up after a dropped stream;
@@ -60,21 +60,26 @@ When a client connects, the server also sends standing instructions for the mode
 ## Talk to your computer from Ledger Chat (`run`)
 
 ```sh
-LEDGERCHAT_WORKDIR=~/code/my-project LEDGERCHAT_PROFILE=read LEDGERCHAT_LANGUAGE=es npx ledgerchat-agent run
+ledgerchat-agent setup    # once
+ledgerchat-agent doctor
+ledgerchat-agent run
 ```
 
 Leave it running and write to the agent from your phone:
-- **Any message is a task.** Claude Code does it in that folder and replies in the chat. Follow-ups keep the context.
-- **Commands:** `/status`, `/stop`, `/new`, `/help`.
-- **Questions and approvals:** the task can still ask you, with one-tap cards.
+- **Any message is a task.** Claude Code does it in the current folder and replies in the chat. Follow-ups keep the context.
+- **Commands:** `/status`, `/stop`, `/new`, `/projects`, `/project NAME`, `/log`, `/lock`, `/help`.
 
-| Profile | A task can | It cannot |
+| Profile | Does without asking | Everything else |
 |---|---|---|
-| `chat` | talk | touch files or run anything |
-| `read` (default) | read files, look at git history | change anything |
-| `code` | edit files, run the project's tests, commit on a local branch | push, install, reach the network |
+| `chat` | talks | refused |
+| `read` (default) | reads the folder and its git history | refused |
+| `code` | also edits files in the folder, stages, creates branches | **you get a card with the exact command**; it runs only if you tap Approve |
 
-The profile is set on the computer; nothing sent from the phone can widen it. While idle, the daemon uses no model usage.
+`setup` can also let a `code` folder run its tests and commit without asking (`trustTests`). Tests run code the task can edit, so that amounts to letting it run anything as you. Leave it off unless you accept that.
+
+**What is enforced, and by whom.** Claude Code itself applies the profile and waits for your answer; the model cannot skip it. Folders and profiles are set on the computer; nothing sent from the phone can widen them. `.env` files, private keys and the agent's own folder are denied even with approval of a file read; a shell command you approve can still do whatever it says, so read it.
+
+**What it does not protect from:** someone with your unlocked phone can approve things (send `/lock` from another device), and what a task reads goes to Anthropic's servers, as with any use of Claude Code. The chat is end-to-end encrypted; the model is not part of that.
 
 **It never goes silent without saying why.** Three messages come from the bridge itself, in your language (`LEDGERCHAT_LANGUAGE=es`, `ro` or `en`), even when the model is not running:
 - when it has used up its hourly budget (and when it can write again);
@@ -127,7 +132,7 @@ Requires Node 22.12 or later.
      "mcpServers": {
        "ledgerchat": {
          "command": "npx",
-         "args": ["-y", "ledgerchat-agent@0.6.0", "serve"],
+         "args": ["-y", "ledgerchat-agent@3.0.0", "serve"],
          "env": {
            "LEDGERCHAT_OWNER": "0xYOUR_LEDGER_CHAT_ADDRESS",
            "LEDGERCHAT_AGENT_KEY": "lca_…",

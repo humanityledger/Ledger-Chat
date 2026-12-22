@@ -77,9 +77,9 @@ test('runner: headless, refuse-by-default, only the bridge server, the profile\'
   const r = await runTask({ bin, workdir: dir, prompt: taskPrompt({ text, profile: 'read', workdir: dir, agentName: 'Pablo' }), mcpConfigPath: '/x/mcp.json', profile: 'read', resume: 'sess-0' });
   assert.deepEqual(r, { ok: true, text: 'Hecho.', sessionId: 'sess-1' });
   const c = call(dir);
-  assert.deepEqual(c.argv.slice(0, 8), ['-p', '--output-format', 'json', '--permission-mode', 'dontAsk', '--strict-mcp-config', '--mcp-config', '/x/mcp.json']);
-  assert.deepEqual(c.argv.slice(8, 10), ['--resume', 'sess-0']);
-  assert.deepEqual(c.argv.slice(11), PROFILES.read.tools);
+  assert.deepEqual(c.argv.slice(0, 10), ['-p', '--output-format', 'json', '--permission-mode', 'dontAsk', '--setting-sources', '', '--strict-mcp-config', '--mcp-config', '/x/mcp.json']);
+  assert.deepEqual(c.argv.slice(10, 12), ['--resume', 'sess-0']);
+  assert.deepEqual(c.argv.slice(13), PROFILES.read.tools);
   assert.ok(!c.argv.some((a) => a.includes('README')), 'the message never reaches the command line');
   assert.ok(c.stdin.includes(text));
   assert.equal(c.cwd, dir);
@@ -152,7 +152,7 @@ function setup({ answers = [], language = 'es' } = {}) {
     return next.result ?? next;
   };
   const home = tmp();
-  const cfg = { workdir: '/home/me/proyecto', profile: 'read', language, agentName: 'Pablo', home, claudeBin: 'claude', taskTimeoutMs: 30 * 60_000 };
+  const cfg = { projects: [{ name: 'proyecto', path: '/home/me/proyecto', profile: 'read' }], language, agentName: 'Pablo', home, claudeBin: 'claude', taskTimeoutMs: 30 * 60_000 };
   const local = { mcpConfig: () => ({ mcpServers: { ledgerchat: { type: 'http', url: 'http://127.0.0.1:1/mcp', headers: { Authorization: 'Bearer t' } } } }) };
   const daemon = new Daemon({ bridge, local, cfg, runTask, pollMs: 5 });
   const texts = () => transport.sent.map((s) => s.text.replace(/^\[Pablo\] /, ''));

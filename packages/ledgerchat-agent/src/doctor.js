@@ -1,6 +1,7 @@
 // `ledgerchat-agent doctor`: checks everything the bridge needs, in the order it needs it, and says how to
 // fix the first thing that is wrong. It sends nothing and opens no conversation. It never prints a key.
 import { existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { loadConfig as realLoadConfig, ConfigError } from './config.js';
 import { loadKey as realLoadKey } from './keystore.js';
 import { AgentCredentialSource } from './credentials.js';
@@ -18,6 +19,11 @@ export function nodeOk(version) {
   return true;
 }
 
+function findClaude(bin) {
+  const r = spawnSync(process.platform === 'win32' ? `"${bin.replace(/"/g, '')}" --version` : bin, process.platform === 'win32' ? [] : ['--version'], { encoding: 'utf8', timeout: 20_000, shell: process.platform === 'win32', windowsHide: true });
+  return r.status === 0 ? r.stdout.trim().split('\n')[0] : null;
+}
+
 /**
  * Returns { ok, checks: [{ ok, label, detail?, fix? }] }. Every dependency can be replaced, so the
  * whole thing is tested without a network (test/v03.test.js).
@@ -31,6 +37,7 @@ export async function runDoctor({
   fetchImpl = (u, i) => fetch(u, i),
   nowSeconds = () => Math.floor(Date.now() / 1000),
   probe = null,
+  claudeVersion = findClaude,
 } = {}) {
   const checks = [];
   const add = (ok, label, detail, fix) => { checks.push({ ok, label, ...(detail ? { detail } : {}), ...(fix ? { fix } : {}) }); return ok; };
@@ -45,7 +52,7 @@ export async function runDoctor({
     add(true, 'Configuration', `owner ${cfg.owner}, app ${cfg.appUrl}, network ${networkLabel(cfg)}, name "${cfg.agentName}"`);
   } catch (e) {
     if (!(e instanceof ConfigError)) throw e;
-    add(false, 'Configuration', e.message, 'Set the variables listed by "ledgerchat-agent help" in your MCP client\'s config (see examples/mcp.json).');
+    add(false, 'Configuration', e.message, 'Run "ledgerchat-agent setup", or set the variables listed by "ledgerchat-agent help".');
     return done();
   }
 
@@ -72,6 +79,10 @@ export async function runDoctor({
     return done();
   }
 
+  // Needed by `run`, not by `serve` or `send-test`: a warning, not a failure.
+  const cc = claudeVersion(cfg.claudeBin);
+  checks.push({ ok: true, warn: !cc, label: 'Claude Code', detail: cc || `"${cfg.claudeBin}" was not found; "run" needs it (LEDGERCHAT_CLAUDE_BIN)` });
+
   const net = networkLabel(cfg);
   if (offline) { add(true, net, 'skipped (--offline)'); return done(); }
   if (!probe) {
@@ -92,5 +103,5 @@ export async function runDoctor({
 }
 
 export function formatDoctor({ checks }) {
-  return checks.map((c) => `${c.ok ? '✔' : '✘'} ${c.label}${c.detail ? `: ${c.detail}` : ''}${c.fix ? `\n   → ${c.fix}` : ''}`).join('\n');
+  return checks.map((c) => `${c.warn ? '!' : c.ok ? '✔' : '✘'} ${c.label}${c.detail ? `: ${c.detail}` : ''}${c.fix ? `\n   → ${c.fix}` : ''}`).join('\n');
 }
