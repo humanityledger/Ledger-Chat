@@ -5,7 +5,7 @@ import { toHex, type Address } from 'viem';
 import deployment from '@/deployments/gifts.json';
 import { FINISHES } from '@/components/gifts/three/finishes';
 import { BACKDROPS, GIFTS, SYMBOLS, giftId, giftParts, readGiftId, seriesCap, share, usdcText } from '@/lib/gifts/catalogue';
-import { giftsConfig, readDeployment } from '@/lib/gifts/config';
+import { giftsConfig, giftsOn, giftsShown, readDeployment } from '@/lib/gifts/config';
 import { giveNonce, payment, type GiftView } from '@/lib/gifts/contract';
 import { readRevert } from '@/lib/gifts/errors';
 import { MAX_NOTE, buildGiftMessage, isOurs, parseGiftMessage } from '@/lib/gifts/message';
@@ -39,6 +39,7 @@ describe('what there is', () => {
 describe('when there are gifts', () => {
   const real = { enabled: true, audit: null, chainId: 8453, contract: A, usdc: B };
   it('today there are none: nothing is deployed', () => { expect(giftsConfig()).toBeNull(); expect(deployment).toMatchObject({ enabled: false, audit: null, contract: null, treasury: null, owner: null }); });
+  it('until then they can only be looked at', () => { expect(giftsOn()).toBe(false); expect(deployment.preview).toBe(true); expect(giftsShown()).toBe(true); });
   it('with real money, never without an external audit', () => { expect(readDeployment(real)).toBeNull(); expect(readDeployment({ ...real, audit: 'docs/audit/x.pdf' })?.test).toBe(false); });
   it('on the test network it can be turned on, and it says so', () => { expect(readDeployment({ ...real, chainId: 84532 })?.test).toBe(true); for (const off of [{ enabled: false }, { contract: null }, { usdc: null }, { contract: '0x1' }, { chainId: 1 }, { chainId: 31337 }]) expect(readDeployment({ ...real, chainId: 84532, ...off })).toBeNull(); });
 });

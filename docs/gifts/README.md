@@ -1,6 +1,6 @@
 # Regalos en Base
 
-Regalos coleccionables que se mandan dentro de un chat, se pagan en USDC y viven en la blockchain Base. Propuesta y código del 22 de diciembre de 2026. **Apagados**: no hay nada desplegado, y la app no muestra nada de esto mientras `deployments/gifts.json` diga `enabled: false`.
+Regalos coleccionables que se mandan dentro de un chat, se pagan en USDC y viven en la blockchain Base. Propuesta y código del 22 de diciembre de 2026. **Apagados**: no hay nada desplegado y nada se puede regalar mientras `deployments/gifts.json` diga `enabled: false`. Con `preview: true`, la entrada **Gift** del menú de adjuntar deja verlos, tocarlos y abrirlos, sin precios y diciendo que aún no se pueden regalar (`components/gifts/GiftLook.tsx`).
 
 ## Qué es un regalo
 
@@ -75,7 +75,7 @@ Hecho y comprobado (`test/unit/gifts`, `scripts/ui/gifts-e2e.ts`):
 | 4. Tesorería y dueño del contrato en una multifirma | Operador |
 | 5. Desplegar en Base y encender | Operador |
 
-Con dinero de verdad (cadena 8453) la app **se niega** a mostrar regalos mientras `audit` sea `null`, diga lo que diga `enabled`. Las ventas entre personas empiezan cerradas en el contrato. **Antes de abrirlas falta una pieza:** quien vende cobra USDC en su dirección de Base y la app se lo enseña, pero todavía no puede mandarlo a otro sitio desde ella.
+Con dinero de verdad (cadena 8453) la app **se niega** a dejar regalar mientras `audit` sea `null`, diga lo que diga `enabled`. Las ventas entre personas empiezan cerradas en el contrato. **Antes de abrirlas falta una pieza:** quien vende cobra USDC en su dirección de Base y la app se lo enseña, pero todavía no puede mandarlo a otro sitio desde ella.
 
 Para el paso 1: `npx hardhat run scripts/gifts/deploy.cjs --network baseSepolia`, y copiar en `deployments/gifts.json` la dirección que imprime. En el servidor, `GIFTS_RELAYER_KEY` (una clave nueva, solo con ETH para gas) y, si se quiere, `GIFTS_RPC_URL` y `GIFTS_RELAY_DAILY_MAX`.
 
