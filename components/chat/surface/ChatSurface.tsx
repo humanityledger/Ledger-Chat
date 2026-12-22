@@ -35,6 +35,8 @@ const GroupHarness = E2E ? dynamic(() => import('@/components/chat/e2e/GroupHarn
 const CommunitiesHarness = E2E ? dynamic(() => import('@/components/chat/e2e/CommunitiesHarness'), { ssr: false }) : null;
 // /chat?e2e=support and /chat?e2e=operator: Support and the operator panel, API answered by the test (16 Dec 2026).
 const GlassHarness = E2E ? dynamic(() => import('@/components/chat/e2e/GlassHarness'), { ssr: false }) : null;
+// /chat?e2e=gifts&as=ana: the gifts between two people, on a chain in memory (scripts/ui/gifts-e2e.ts, 22 Dec 2026).
+const GiftsHarness = E2E ? dynamic(() => import('@/components/chat/e2e/GiftsHarness'), { ssr: false }) : null;
 const SupportHarness = E2E ? dynamic(() => import('@/components/chat/e2e/SupportHarness'), { ssr: false }) : null;
 // Decided during render, not in an effect: TuringShieldGate's effect would run first and send a
 // visitor without a session to /connect before an effect here could switch.
@@ -73,6 +75,7 @@ export function ChatSurface({ visible, onRequestVisible }: { visible: boolean; o
   if (R8Harness && harnessName() === 'r8') return <R8Harness />;
   if (OxideHarness && harnessName() === 'oxide') return <OxideHarness />;
   if (ChatListHarness && (harnessName() === 'chatlist' || harnessName() === 'conversation')) return <ChatListHarness view={harnessName() as 'chatlist' | 'conversation'} />;
+  if (GiftsHarness && harnessName() === 'gifts') return <GiftsHarness />;
   if (GroupHarness && harnessName() === 'group') return <GroupHarness />;
   if (CommunitiesHarness && harnessName() === 'communities') return <CommunitiesHarness />;
   if (GlassHarness && harnessName() === 'glass') return <GlassHarness />;
