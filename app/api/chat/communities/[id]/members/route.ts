@@ -123,9 +123,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     await removeJoinRequest(communityId, target).catch(() => {});
 
     try {
-      const row = await (prisma as any).community.findUnique({ where: { id: communityId }, select: { communityMls: true } });
-      // MLS: the text never lives here. Legacy: read-only (lib/communities/legacy.ts).
-      if (row?.communityMls !== true && !legacyPostsClosed(row)) {
+      const row = await (prisma as any).community.findUnique({ where: { id: communityId }, select: { communityMls: true, openPosts: true } });
+      // MLS: the text never lives here. Legacy: read-only (lib/communities/legacy.ts). Open: no notices among the posts.
+      if (row?.communityMls !== true && row?.openPosts !== true && !legacyPostsClosed(row)) {
         await (prisma as any).communityPost.create({
           data: { communityId, authorAddress: 'system', content: `__SYSTEM__${target} was added to the group` },
         });

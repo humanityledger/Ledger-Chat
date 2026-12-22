@@ -306,7 +306,7 @@ export default async function RootLayout({
         "featureList": [
           "Sign in with Ethereum (EIP-4361)",
           "Direct messages encrypted with MLS through XMTP",
-          NEW_COMMUNITIES_MLS ? "Communities with channels and roles; those created since 24 November 2026 are end-to-end encrypted with MLS" : "Communities with channels and roles",
+          NEW_COMMUNITIES_MLS ? "Communities with channels and roles; private ones created since 24 November 2026 are end-to-end encrypted with MLS, public ones are not" : "Communities with channels and roles",
           "Voice and video calls over WebRTC",
           "Payments signed in your own wallet",
           "Private payments proved on your device, in a closed alpha on Aztec Network (Aztec Alpha)"

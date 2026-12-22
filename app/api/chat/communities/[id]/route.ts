@@ -7,6 +7,7 @@ import { prisma } from '@/lib/prisma';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import { getInMemoryCommunityBySlugOrId } from '@/lib/communities/in-memory-communities';
 import { legacyPostsClosed } from '@/lib/communities/legacy';
+import { isOpenCommunity, OPEN_CODE, OPEN_STAYS_OPEN } from '@/lib/communities/open';
 
 export const dynamic = 'force-dynamic';
 
@@ -169,6 +170,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     }
     if (body.description !== undefined) data.description = clean(body.description, 280);
     if (body.isPrivate !== undefined) data.isPrivate = Boolean(body.isPrivate);
+    if (data.isPrivate === true && isOpenCommunity(community)) return NextResponse.json({ error: OPEN_STAYS_OPEN, code: OPEN_CODE }, { status: 409 });
     // Going private: a new invite code, so the one Discover showed stops working (audit C-05).
     if (data.isPrivate === true && community.isPrivate === false) data.joinCode = randomBytes(20).toString('hex').toUpperCase();
     if (body.avatarUrl !== undefined) data.avatarUrl = isSafeAvatar(body.avatarUrl) ? body.avatarUrl : null;

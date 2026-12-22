@@ -12,6 +12,7 @@
  *   /chat?e2e=communities&view=request-sent      after an invite link that needs approval (134)
  *   /chat?e2e=communities&view=manage            Manage: the rows in groups, your role, a request waiting (120)
  *   /chat?e2e=communities&view=reader            a channel: its name as the title, the pinned bar, posts (124, 127, 145)
+ *   /chat?e2e=communities&view=open              an open (public, not encrypted) community; view=open-privacy its privacy row
  *   /chat?e2e=communities&view=members           Manage › Members: sections, search and what each role can do (121, 143)
  *   /chat?e2e=communities&view=member            a member's profile, seen by the owner (128)
  * scripts/ui/screenshots.mjs captures each at 390×844, 412×915 and 1440×900, light and dark.
@@ -23,7 +24,7 @@ import { CommunityReader } from '@/components/communities/CommunityReader';
 import { JoinRequestSentSheet } from '@/components/communities/JoinRequestSentSheet';
 import { MemberSheet } from '@/components/communities/MemberSheet';
 import { HARNESS_ME } from './chatFixtures';
-import { FIXTURE_COMMUNITY, FIXTURE_COMMUNITY_NAME, FIXTURE_MEMBER_ADDRESS, FIXTURE_MEMBERS, fixtureFetch, harnessCommunityView } from './communityFixtures';
+import { FIXTURE_COMMUNITY, FIXTURE_COMMUNITY_NAME, FIXTURE_MEMBER_ADDRESS, FIXTURE_MEMBERS, fixtureFetch, harnessCommunityView, openFixtureFetch, OPEN_FIXTURE_ID } from './communityFixtures';
 
 const noop = () => undefined;
 
@@ -40,6 +41,16 @@ export default function CommunitiesHarness() {
       {view === 'reader' && (
         <div className="h-[100dvh] flex flex-col">
           <CommunityReader communityId={FIXTURE_COMMUNITY.id} myAddress={HARNESS_ME} onBack={noop} onManage={noop} fetchImpl={fixtureFetch} />
+        </div>
+      )}
+      {view === 'open' && (
+        <div className="h-[100dvh] flex flex-col">
+          <CommunityReader communityId={OPEN_FIXTURE_ID} myAddress={HARNESS_ME} onBack={noop} onManage={noop} fetchImpl={openFixtureFetch} />
+        </div>
+      )}
+      {view === 'open-privacy' && (
+        <div className="mx-auto w-full max-w-[720px] flex-1 min-h-0 flex flex-col">
+          <CommunityManage communityId={OPEN_FIXTURE_ID} myAddress={HARNESS_ME} onBack={noop} onGone={noop} fetchImpl={openFixtureFetch} initialView="privacy" onOpenChannel={noop} />
         </div>
       )}
       {view === 'member' && (

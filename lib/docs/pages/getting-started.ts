@@ -62,7 +62,7 @@ export const overview: DocPage = {
         { label: "Several devices", state: "available", text: "Add a phone or a computer to your account. Your other device confirms with a pairing code, and the account key travels sealed between your two devices." },
         { label: "Direct messages", state: "available", text: "Encrypted on your device and delivered through the XMTP network." },
         { label: "Fallback delivery", state: "partial", text: "When XMTP delivery fails, a message can travel through our server in readable form. The chat labels these messages." },
-        { label: "Communities", state: "partial", text: "Channels, roles, posts, polls and articles. Communities created from 24 November 2026 keep their posts in an end to end encrypted XMTP group; older communities are stored on our server in readable form." },
+        { label: "Communities", state: "partial", text: "Channels, roles, posts, polls and articles. Private communities created from 24 November 2026 keep their posts in an end to end encrypted XMTP group; public and older communities are stored on our server in readable form." },
         { label: "Articles", state: "available", text: "Long pieces with headings, tables, columns, code and formulas, sent as one end to end encrypted message." },
         { label: "Voice and video calls", state: "available", text: "One to one calls in HD, encrypted by WebRTC, relayed through Cloudflare when a direct route is blocked." },
         { label: "Private payments on Aztec", state: "partial", text: "Shield, send, receive and unshield cUSDC on Aztec Alpha, for members of a closed beta, with a cap per payment. Each account pays its own network fee, and that account is public. No external audit yet." },

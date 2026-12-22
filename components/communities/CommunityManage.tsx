@@ -33,6 +33,7 @@ import { communityInviteUrl } from '@/lib/ui/format';
 import { authorLabel, postText, MLS_VISIBILITY_SENTENCE, VISIBILITY_SENTENCE, type ReaderPost } from './CommunityReader';
 import { createChannelGroup, groupMemberAddresses, isMlsCommunity, mlsGroupOf, readGroupPosts, postToGroup, serverMembers, syncGroupMembers } from '@/lib/communities/mls';
 import { restoreChannel } from '@/lib/communities/mls';
+import { isOpenCommunity, OPEN_MODERATION_SETTINGS, OPEN_STAYS_OPEN, OPEN_VISIBILITY_SENTENCE } from '@/lib/communities/open';
 import { toast } from 'sonner';
 import { Download, Lock, Share2 } from 'lucide-react';
 import { BrandedQr, loadQrLogo } from '@/components/chat/profile/BrandedQr';
@@ -353,7 +354,7 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
                   </ul>
                 </div>
               ))}
-              <p className="text-[16px] leading-snug" style={{ color: INK_SOFT }}>{t(mls ? MLS_VISIBILITY_SENTENCE : VISIBILITY_SENTENCE)}</p>
+              <p className="text-[16px] leading-snug" style={{ color: INK_SOFT }}>{t(mls ? MLS_VISIBILITY_SENTENCE : isOpenCommunity(community) ? OPEN_VISIBILITY_SENTENCE : VISIBILITY_SENTENCE)}</p>
             </>
           )}
 
@@ -438,7 +439,7 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
 
           {community && (view === 'permissions' || view === 'moderation') && isAdmin && (
             <Switches
-              items={view === 'permissions' ? PERMISSION_SETTINGS : MODERATION_SETTINGS}
+              items={view === 'permissions' ? PERMISSION_SETTINGS : isOpenCommunity(community) ? OPEN_MODERATION_SETTINGS : MODERATION_SETTINGS}
               values={perms}
               slow={view === 'moderation'}
               mls={mls}
@@ -456,6 +457,7 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
             <Privacy
               isPrivate={!!community.isPrivate}
               mls={mls}
+              open={isOpenCommunity(community)}
               onChange={async (priv) => {
                 const r = await patch(base, { isPrivate: priv });
                 if (!r.ok) return fail(r.data, 'Not saved. Try again.');
@@ -597,7 +599,8 @@ function PinnedPosts({ communityId, base, f, headers, me, nameFor, allowed }: {
 
   const who = (p: ReaderPost) => {
     const l = authorLabel(p, me, nameFor);
-    return l.wallet ? `${l.name} · ${l.wallet}` : l.name;
+    const n = l.mine ? t('You') : l.name;
+    return l.wallet ? `${n} · ${l.wallet}` : n;
   };
 
   return (
@@ -687,7 +690,7 @@ function MlsPinnedPosts({ community, xmtpClient, me, nameFor, allowed }: {
     await refresh();
     setBusy(null);
   };
-  const who = (p: ReaderPost) => { const l = authorLabel(p, me, nameFor); return l.wallet ? `${l.name} · ${l.wallet}` : l.name; };
+  const who = (p: ReaderPost) => { const l = authorLabel(p, me, nameFor); const n = l.mine ? t('You') : l.name; return l.wallet ? `${n} · ${l.wallet}` : n; };
   return (
     <>
       {error && <p role="alert" className="rounded-2xl border border-[#9b1c16] bg-[#fdf3f2] px-4 py-3 text-[18px]" style={{ color: DANGER }}>{error}</p>}
@@ -1455,9 +1458,17 @@ function Switches({ items, values, slow, mls, onChange }: {
 
 // ─── Privacy and discovery ───────────────────────────────────────────────────
 
-function Privacy({ isPrivate, mls, onChange }: { isPrivate: boolean; mls: boolean; onChange: (priv: boolean) => Promise<void> }) {
+function Privacy({ isPrivate, mls, open, onChange }: { isPrivate: boolean; mls: boolean; open: boolean; onChange: (priv: boolean) => Promise<void> }) {
   const t = useT();
   const [busy, setBusy] = useState(false);
+  // An open community stays public: its posts could already be read (lib/communities/open.ts).
+  if (open) return (
+    <div className={`${card} px-4 py-4 flex flex-col gap-2`} data-testid="manage-privacy-open">
+      <p className="text-[18px] font-semibold" style={{ color: INK }}>{t('Public')}</p>
+      <p className="text-[16px] leading-snug" style={{ color: INK_SOFT }}>{t(OPEN_VISIBILITY_SENTENCE)}</p>
+      <p className="text-[16px] leading-snug" style={{ color: INK_SOFT }}>{t(OPEN_STAYS_OPEN)}</p>
+    </div>
+  );
   return (
     <fieldset className="flex flex-col gap-3">
       <legend className="sr-only">{t("Who can join")}</legend>

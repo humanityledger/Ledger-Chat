@@ -51,13 +51,15 @@ describe('Manage', () => {
     expect(chat).not.toMatch(/<CommunityView\b/);
   });
 
-  it('the reading screen has one field; Attach and Poll only where posts are encrypted; Send is last', () => {
+  it('the reading screen has one field; Attach and Poll only where one can write; Send is last', () => {
     // Communities V2 (27 Nov 2026, docs/plan/COMMUNITIES_V2.md): photos, files and polls are posted
-    // like in private chats, through the same encrypted-attachment pipeline, only in MLS communities.
+    // like in private chats, through the same encrypted-attachment pipeline, in MLS communities and, since
+    // 22 Dec 2026, in open ones (lib/communities/open.ts); never in an old read-only one.
     const src = read('components/communities/CommunityReader.tsx');
     expect(src).toContain("export const VISIBILITY_SENTENCE = 'People in this community can read what you write here. It is not a private conversation.';");
     const form = src.slice(src.indexOf('<form'), src.indexOf('</form>'));
-    expect(form).toMatch(/\{mlsGroup && \(/);
+    expect(form).toMatch(/\{live && \(/);
+    expect(src).toMatch(/const live = !!mlsGroup \|\| openOn;/);
     expect(form).toMatch(/Attach photos or files[\s\S]*Create a poll[\s\S]*type="submit"[\s\S]*Send/);
     expect((src.match(/<textarea/g) || []).length).toBe(1);
     // A failed post stays, says why, and offers Try again and Remove.

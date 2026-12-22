@@ -113,7 +113,7 @@ describe('join path: faster where it was still waiting', () => {
     expect(r).toMatch(/window\.addEventListener\('online', on\);/);
     expect(r).toMatch(/document\.addEventListener\('visibilitychange', vis\);/);
     expect(r).toMatch(/const access = joinStatus\(\{ online, xmtpReady: !!xmtpClient/);
-    expect(r).toMatch(/\{tr\(access\.queued\)\}/);
+    expect(r).toMatch(/ : tr\(access\.queued\)\}/);
     expect(r).toMatch(/reportSyncCode\('join_ask_failed'\)/);
   });
   it('history is promised only where it runs', () => {

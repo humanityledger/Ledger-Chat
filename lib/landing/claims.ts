@@ -139,16 +139,16 @@ export const CLAIMS = [
     topic: 'Status and communities',
     label: 'Live',
     may: COMMUNITY_MLS_ON
-      ? 'Status, and the posts of communities created before 24 November 2026, are stored on our server and not end-to-end encrypted. Our server also holds every community’s name, description, members and invite links.'
+      ? 'Status, and the posts of public communities and of those created before 24 November 2026, are stored on our server and not end-to-end encrypted. Our server also holds every community’s name, description, members and invite links.'
       : 'Stored on our server, not end-to-end encrypted, today. Moving them to MLS is in design.',
-    mustNot: 'Any implication that Status, an older community or community membership is private.',
-    evidence: ['app/api/chat/stories', 'app/api/chat/communities', 'docs/communities/MLS_MIGRATION.md', 'docs/communities/LEGACY_READ_ONLY.md'],
+    mustNot: 'Any implication that Status, a public or older community, or community membership is private.',
+    evidence: ['app/api/chat/stories', 'app/api/chat/communities', 'docs/communities/MLS_MIGRATION.md', 'docs/communities/LEGACY_READ_ONLY.md', 'docs/communities/OPEN_COMMUNITIES.md', 'lib/communities/open.ts'],
   },
   {
     id: 'communityMls',
     topic: 'Communities on MLS',
     label: COMMUNITY_MLS_ON ? 'Live' : 'In design',
-    may: 'Communities created since 24 November 2026 keep their posts in an MLS group through XMTP: only members’ devices can read them. Older communities are read-only.',
+    may: 'Private communities created since 24 November 2026 keep their posts in an MLS group through XMTP: only members’ devices can read them. Public communities created since 22 December 2026 are open: our server stores their posts. Communities older than 24 November 2026 are read-only.',
     mustNot: 'That every community is end-to-end encrypted, or that our server knows nothing about a community (it holds the name, description, members and invite links).',
     evidence: ['docs/communities/MLS_MIGRATION.md', 'docs/communities/LEGACY_READ_ONLY.md', 'lib/communities/legacy.ts', 'lib/communities/mls.ts'],
     switch: { name: 'COMMUNITY_MLS_NEW', on: COMMUNITY_MLS_ON },

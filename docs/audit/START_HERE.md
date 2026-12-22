@@ -26,7 +26,7 @@ This is the entry point for anyone reviewing Ledger Chat. It is current as of 21
 | Payment cards, requests and receipts in the chat | Client | Live |
 | Escrow and payment streams (aztec-nr) | Aztec test network only | **Refused on Alpha** in the client and in the scripts while `audit` is `null` |
 | Ethereum portal, receiver addresses and `PortalToken` | None | Written and tested, **not deployed on any network** |
-| Community posts | XMTP MLS for new communities; our server for older ones | Since 24 Nov 2026 a new community's first channel is an XMTP MLS group made by the creator's client, and the server keeps only its id. Older communities stay readable by our server and are not migrated |
+| Community posts | XMTP MLS for private communities; our server for public ones (since 22 Dec 2026) and for older ones | Since 24 Nov 2026 a new community's first channel is an XMTP MLS group made by the creator's client, and the server keeps only its id. Older communities stay readable by our server and are not migrated |
 | Attachments | Client, Cloudflare R2 | Encrypted in the browser (AES-256-GCM); R2 holds ciphertext only (`lib/chat/remote-attachment.ts`) |
 | Languages | Website and chat | English, Spanish, Russian, German, Chinese (`lib/i18n`); legal pages in English |
 

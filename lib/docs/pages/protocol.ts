@@ -112,7 +112,7 @@ export const cryptography: DocPage = {
         ["Sessions", "JWT signed with HMAC-SHA256", "The algorithm is fixed on the server, so a token cannot downgrade it."],
         ["Your PIN", "Argon2id ([RFC 9106](https://www.rfc-editor.org/rfc/rfc9106))", "With a salt per account and a secret held only by the server."],
         ["Attachments", "AES-256-GCM with a key from HKDF-SHA256, a fresh secret per file", "Encrypted in your browser before upload. The key travels inside the encrypted XMTP message; a SHA-256 digest is checked before decrypting."],
-        ["Posts in communities created from 24 November 2026", "MLS through XMTP", "The first channel is an XMTP group. Our server keeps only its identifier."],
+        ["Posts in private communities created from 24 November 2026", "MLS through XMTP", "The first channel is an XMTP group. Our server keeps only its identifier."],
         ["Community invite links", "HMAC-SHA256", "So a link cannot be forged or altered."],
         ["Private payments wallet key", "HKDF-SHA256 over an EIP-712 signature by your account key", "Computed in your browser. The derived secret is never sent to our servers."],
         ["Private payments", "Zero knowledge proofs on Aztec, written in Noir", "Aztec Alpha, which settles on Ethereum mainnet, with a cap per payment. No external audit yet. See [Private payments on Aztec](/docs/zero-knowledge)."],
@@ -132,7 +132,7 @@ export const cryptography: DocPage = {
       t: "ul",
       items: [
         "Messages that took the [fallback path](/docs/p2p-routing). They are labelled in the conversation.",
-        "Posts and messages in [communities](/docs/communities) created before 24 November 2026.",
+        "Posts and messages in public [communities](/docs/communities) and in those created before 24 November 2026.",
         "Your profile, your contacts and your community memberships.",
       ],
     },
@@ -377,7 +377,7 @@ export const whitepaper: DocPage = {
     },
     {
       t: "p",
-      text: "Since 24 November 2026 a new community starts on MLS when its creator's XMTP client is ready: the client creates the first channel's XMTP group and the server stores only the group identifier; the post routes answer 410 for that community. Any member's client adds people who joined while no administrator was online; only an administrator's client removes. Communities created earlier are not migrated: their posts and channel messages are stored in readable form on the server. An operator switch (`COMMUNITY_MLS_NEW=off`) returns new communities to the earlier form.",
+      text: "Since 24 November 2026 a new private community starts on MLS when its creator's XMTP client is ready: the client creates the first channel's XMTP group and the server stores only the group identifier; the post routes answer 410 for that community. Any member's client adds people who joined while no administrator was online; only an administrator's client removes. Communities created earlier are not migrated: their posts and channel messages are stored in readable form on the server. An operator switch (`COMMUNITY_MLS_NEW=off`) returns new communities to the earlier form.",
     },
     {
       t: "p",
@@ -427,7 +427,7 @@ export const whitepaper: DocPage = {
       head: ["Adversary", "Can", "Cannot"],
       strongFirst: true,
       rows: [
-        ["Someone with full control of our servers", "Read fallback messages, posts in communities created before 24 November 2026, contacts and account data. See who is online and the size of encrypted attachments. See the name, date of birth and nationality disclosed by a ZKPassport proof while it is being checked. Deny service.", "Read direct messages delivered through XMTP, attachments or posts in MLS communities. Learn a document number or photograph. Sign as a user. Move user funds."],
+        ["Someone with full control of our servers", "Read fallback messages, posts in public communities and in those created before 24 November 2026, contacts and account data. See who is online and the size of encrypted attachments. See the name, date of birth and nationality disclosed by a ZKPassport proof while it is being checked. Deny service.", "Read direct messages delivered through XMTP, attachments or posts in MLS communities. Learn a document number or photograph. Sign as a user. Move user funds."],
         ["An XMTP node operator", "See encrypted messages, their size and timing, and the conversations they belong to.", "Read them."],
         ["An observer on the user's network", "See which services the user connects to and when.", "Read any content protected by TLS."],
         ["Someone with the user's unlocked device", "Open Ledger Chat if they know the PIN. Read data stored by the browser with developer tools, even without it.", "Open the account on another device without a passkey that opens it or the approval of a device that holds it."],

@@ -13,6 +13,7 @@ import {
   getInMemoryCommunityBySlugOrId,
 } from '@/lib/communities/in-memory-communities';
 import { canRecreate, legacyPostsClosed, serverStoredCreationAllowed } from '@/lib/communities/legacy';
+import { isOpenCommunity, OPEN_CODE, OPEN_STAYS_OPEN, openCreationAllowed } from '@/lib/communities/open';
 
 export const dynamic = 'force-dynamic';
 
@@ -158,9 +159,18 @@ export async function POST(req: NextRequest) {
     // COMMUNITY_MLS_NEW=off (operator switch back), the community is created as before. Existing
     // communities are never changed here.
     const mlsGroupId = body?.mls === true && process.env.COMMUNITY_MLS_NEW !== 'off' && isPersistableXmtpGroupId(body?.xmtpGroupId) ? String(body.xmtpGroupId) : null;
+    // A public community whose posts are on this server, chosen and explained when creating it
+    // (lib/communities/open.ts). Never private, never together with an encrypted group.
+    const wantsOpen = body?.open === true;
+    if (wantsOpen && (body?.isPrivate !== false || body?.mls === true || body?.recreateOf)) {
+      return NextResponse.json({ error: 'An open community is public and not encrypted.', code: 'OPEN_INVALID' }, { status: 400 });
+    }
+    if (wantsOpen && !openCreationAllowed()) {
+      return NextResponse.json({ error: 'Open communities are turned off on this server.', code: 'OPEN_OFF' }, { status: 409 });
+    }
     // While legacy communities are read-only (lib/communities/legacy.ts), a community whose posts
     // this server would store is not created at all: it could never receive a post.
-    if (!mlsGroupId && !serverStoredCreationAllowed()) {
+    if (!wantsOpen && !mlsGroupId && !serverStoredCreationAllowed()) {
       return NextResponse.json(
         { error: 'Encrypted messaging is not ready on this device yet, so the community was not created. Wait a moment and try again.', code: 'MLS_REQUIRED' },
         { status: 409 },
@@ -189,7 +199,7 @@ export async function POST(req: NextRequest) {
       let me: any = null;
       try {
         [old, me] = await Promise.all([
-          (prisma as any).community.findUnique({ where: { id: recreateOf }, select: { id: true, ownerAddress: true, successorId: true, communityMls: true } }),
+          (prisma as any).community.findUnique({ where: { id: recreateOf }, select: { id: true, ownerAddress: true, successorId: true, openPosts: true, communityMls: true } }),
           (prisma as any).communityMember.findUnique({ where: { communityId_walletAddress: { communityId: recreateOf, walletAddress: caller.toLowerCase() } } }),
         ]);
       } catch {
@@ -220,7 +230,9 @@ export async function POST(req: NextRequest) {
                   communityMls: true,
                   channels: { create: [{ name: 'general', description: 'General discussion', isPaid: false, position: 0, xmtpGroupId: mlsGroupId }] },
                 }
-              : {
+              : wantsOpen
+                ? { openPosts: true, channels: { create: [{ name: 'general', description: 'General discussion', isPaid: false, position: 0 }] } }
+                : {
                   channels: {
                     create: [
                       { name: 'general', description: 'General discussion', isPaid: false, position: 0 },
@@ -519,6 +531,10 @@ export async function PATCH(req: NextRequest) {
 
       if (action === 'UPDATE_PRIVACY') {
         const { isPrivate } = body;
+        if (isPrivate === true) {
+          const row = await (prisma as any).community.findUnique({ where: { id: communityId }, select: { openPosts: true, communityMls: true } });
+          if (isOpenCommunity(row)) return NextResponse.json({ error: OPEN_STAYS_OPEN, code: OPEN_CODE }, { status: 409 });
+        }
         // Going public puts its face in Discover: the same review as a new public community.
         let review: Record<string, any> = {};
         if (isPrivate === false) {

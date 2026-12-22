@@ -121,7 +121,7 @@ route,methods,is_public,auth_mechanism,tables,file_path
 "/api/chat/communities/[id]/gate","GET|POST",false,"resolveVerifiedCaller","community","app/api/chat/communities/[id]/gate/route.ts"
 "/api/chat/communities/[id]/invite","POST",false,"resolveVerifiedCaller","none","app/api/chat/communities/[id]/invite/route.ts"
 "/api/chat/communities/[id]/members","GET|POST|PATCH|DELETE",false,"resolveVerifiedCaller","none","app/api/chat/communities/[id]/members/route.ts"
-"/api/chat/communities/[id]/posts","GET|POST",false,"requireWallet","none","app/api/chat/communities/[id]/posts/route.ts"
+"/api/chat/communities/[id]/posts","GET|POST|DELETE",false,"requireWallet","none","app/api/chat/communities/[id]/posts/route.ts"
 "/api/chat/communities/[id]","GET|PATCH|DELETE",false,"resolveVerifiedCaller","none","app/api/chat/communities/[id]/route.ts"
 "/api/chat/communities/join","POST",false,"resolveVerifiedCaller","none","app/api/chat/communities/join/route.ts"
 "/api/chat/communities/posts","GET|POST",false,"requireWallet","communityPost","app/api/chat/communities/posts/route.ts"

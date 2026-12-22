@@ -26,6 +26,17 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    id: "2026-12-22",
+    title: "22 December 2026",
+    date: "2026-12-22",
+    changes: [
+      { kind: "new", text: "Public communities are open: you read what was said before and write at once, with no wait to enter. Their posts are on our server and are not end to end encrypted, and the app says so before you create one and in every one of them. Private communities stay end to end encrypted." },
+      { kind: "improved", text: "What you write in a community while you wait to enter, or without a connection, is kept on your device and sent later." },
+      { kind: "new", text: "Link the Ledger Chat agent on your computer by scanning a code with your phone and confirming the account on the computer." },
+      { kind: "security", text: "The private wallet checks that the wallet that signs is the one of the account before it opens." },
+    ],
+  },
   // Only while the switch is on, so the changelog never describes a rule the build does not apply.
   ...(OPEN
     ? [

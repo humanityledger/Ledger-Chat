@@ -198,15 +198,16 @@ export const communities: DocPage = {
       head: ["Community", "Where posts live"],
       strongFirst: true,
       rows: [
-        ["Created from 24 November 2026", "When the creator's secure messaging is ready, the first channel is an XMTP MLS group, encrypted end to end like a direct message. Our server stores only the group's identifier and refuses to store posts for it."],
+        ["Private, and public ones created from 24 November to 22 December 2026", "When the creator's secure messaging is ready, the first channel is an XMTP MLS group, encrypted end to end like a direct message. Our server stores only the group's identifier and refuses to store posts for it."],
+        ["Public, created from 22 December 2026", "Posts are stored on our server. Anyone on Ledger Chat can read them, and so can we; members write. There is no wait to enter: you read what was said before and write at once. It cannot be made private later."],
         ["Created before 24 November 2026", "Posts and channel messages are stored on our server and can be read by us. Since 25 November 2026 these communities are read-only: the old posts stay, nothing new is stored, and an administrator can re-create the community end to end encrypted. Each member chooses whether to join it."],
       ],
     },
     {
       t: "hint",
       tone: "warning",
-      title: "Older communities are readable by our server",
-      text: "The old posts of a community created before 24 November 2026 can be read by a server operator. To keep talking, join its encrypted re-creation or use a direct message.",
+      title: "Public and older communities are readable by our server",
+      text: "The posts of a public community, and the old posts of one created before 24 November 2026, can be read by a server operator. For anything private, use a private community or a direct message.",
     },
     {
       t: "p",

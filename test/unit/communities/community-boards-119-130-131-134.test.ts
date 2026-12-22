@@ -38,8 +38,8 @@ describe('119 and 131: creating a community in two steps', () => {
   });
   it('step 1 asks who can join with a radio group and points to the approval setting instead of inventing one', () => {
     expect(sheet).toMatch(/<LdRadioGroup<'private' \| 'public'>/);
-    expect(sheet).toContain("t('Not listed. Only people with your invite link can join.')");
-    expect(sheet).toContain("t('Listed in Discover. Anyone with the link can join and read new posts.')");
+    expect(sheet).toContain("t('End-to-end encrypted. Not listed; only people with your invite link can join.')");
+    expect(sheet).toContain("t('Not encrypted. Listed in Discover; anyone on Ledger Chat can read it and join at once. It cannot be made private later.')");
     expect(sheet).toContain('Manage › Moderation and slow mode');
     expect(read('lib/communities/settings.ts')).toContain("{ key: 'requireApproval', label: 'Approve new members before they join'");
     expect(sheet).not.toMatch(/With approval|Con aprobación/);

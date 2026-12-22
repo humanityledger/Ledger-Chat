@@ -11,16 +11,19 @@
  * id and never the posts), then the server stores name, description and membership. If encrypted
  * messaging is still starting on this device, the sheet waits for it (up to 30 s) with a visible
  * status instead of failing. An optional welcome message is posted as the first encrypted post.
+ * A public community is open (22 Dec 2026, lib/communities/open.ts): no encrypted group, so nothing to
+ * wait for; its posts are on our server and both steps say it.
  * The last step shows the invite link and its QR code, ready to copy or share.
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { ArrowLeft, Check, Copy, Lock, Share2, X } from 'lucide-react';
+import { ArrowLeft, Check, Copy, Globe, Lock, Share2, X } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';
 import { WalletGlyph } from '@/components/chat/WalletGlyph';
 import { BrandedQr } from '@/components/chat/profile/BrandedQr';
 import { communityInviteUrl } from '@/lib/ui/format';
+import { OPEN_VISIBILITY_SENTENCE } from '@/lib/communities/open';
 import { LdIcon, LdNote, LdRadioGroup } from '@/components/ledger-ds';
 
 const MAX_NAME = 60;
@@ -88,9 +91,34 @@ export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose
     return () => window.removeEventListener('keydown', k);
   }, [step, onClose]);
 
+  const finish = (c: { id: string; joinCode?: string; moderationStatus?: string }) => {
+    setCreated({ id: c.id, joinCode: c.joinCode });
+    // A public community waiting for review (lib/moderation/raid.ts) works for its members already;
+    // it reaches Discover once Ledger Chat approves it. Say so, so the wait is not a surprise.
+    if (c.moderationStatus === 'PENDING_REVIEW') toast(t('Your community is ready. It will appear in Discover after Ledger Chat reviews it; people you invite can join now.'));
+    onCreated?.(c.id, isPrivate);
+    setStep('done');
+  };
+
   const create = async () => {
     setStep('creating'); setError('');
     try {
+      if (!isPrivate) {
+        setStatus(t('Saving the community…'));
+        const r = await fetch('/api/chat/communities', {
+          method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: name.trim(), description: desc.trim(), isPrivate: false, open: true }),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d?.community?.id) throw new Error(d?.error || t('Could not create the community'));
+        if (welcome.trim()) {
+          await fetch(`/api/chat/communities/${encodeURIComponent(d.community.id)}/posts`, {
+            method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: welcome.trim(), clientId: 'welcome' }),
+          }).catch(() => {});
+        }
+        finish(d.community);
+        return;
+      }
       setStatus(t('Starting end-to-end encryption on this device…'));
       const client = await waitForClient(getClient);
       if (!client) throw new Error(t('Encrypted messaging did not start on this device. Check your connection and try again.'));
@@ -108,12 +136,7 @@ export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose
       if (!r.ok || !d?.community?.id) throw new Error(d?.error || t('Could not create the community'));
       if (welcome.trim()) await postToGroup(client, groupId, welcome.trim()).catch(() => {});
       invalidateCommunityMlsCache();
-      setCreated({ id: d.community.id, joinCode: d.community.joinCode });
-      // A public community waiting for review (lib/moderation/raid.ts) works for its members already;
-      // it reaches Discover once Ledger Chat approves it. Say so, so the wait is not a surprise.
-      if (d.community.moderationStatus === 'PENDING_REVIEW') toast(t('Your community is ready. It will appear in Discover after Ledger Chat reviews it; people you invite can join now.'));
-      onCreated?.(d.community.id, isPrivate);
-      setStep('done');
+      finish(d.community);
     } catch (e) {
       setError(e instanceof Error && e.message && !e.message.startsWith('[') ? t(e.message) : t('Could not create the community'));
       setStep('channels');
@@ -147,7 +170,7 @@ export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose
           <div className="px-6 pb-2" data-testid="create-community-basics">
             <div className="flex flex-col items-center pt-2 pb-5">
               <WalletGlyph address={seed} size={72} />
-              <p className="ld-meta text-center mt-3 max-w-[320px]">{t('Posts are end-to-end encrypted. Only members can read them; our server never stores them.')}</p>
+              <p className="ld-meta text-center mt-3 max-w-[320px]" data-testid="create-community-privacy">{isPrivate ? t('Posts are end-to-end encrypted. Only members can read them; our server never stores them.') : t(OPEN_VISIBILITY_SENTENCE)}</p>
             </div>
             <label className="block ld-meta font-semibold mb-1.5" style={{ color: 'var(--ld-ink)' }} htmlFor="cc-name">{t('Name')}</label>
             <input id="cc-name" autoFocus value={name} maxLength={MAX_NAME} onChange={(e) => setName(e.target.value)} placeholder={t('e.g. Madrid builders')} className={field} />
@@ -160,8 +183,8 @@ export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose
               value={isPrivate ? 'private' : 'public'}
               onChange={(v) => setIsPrivate(v === 'private')}
               options={[
-                { value: 'private', label: t('Private'), hint: t('Not listed. Only people with your invite link can join.') },
-                { value: 'public', label: t('Public'), hint: t('Listed in Discover. Anyone with the link can join and read new posts.') },
+                { value: 'private', label: t('Private'), hint: t('End-to-end encrypted. Not listed; only people with your invite link can join.') },
+                { value: 'public', label: t('Public'), hint: t('Not encrypted. Listed in Discover; anyone on Ledger Chat can read it and join at once. It cannot be made private later.') },
               ]}
             />
             <div className="mt-3"><LdNote>{t('To approve each person before they join, turn it on after creating it in Manage › Moderation and slow mode.')}</LdNote></div>
@@ -180,7 +203,7 @@ export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose
                   <span className="ld-body" style={{ display: 'block', fontWeight: 500 }}>#{FIRST_CHANNEL}</span>
                   <span className="ld-small" style={{ display: 'block' }}>{t('Main channel. It carries the community’s posts.')}</span>
                 </span>
-                <Lock size={17} strokeWidth={2} aria-label={t('End-to-end encrypted')} />
+                {isPrivate ? <Lock size={17} strokeWidth={2} aria-label={t('End-to-end encrypted')} /> : <Globe size={17} strokeWidth={2} aria-label={t('Public')} />}
               </div>
             </div>
             <label className="block ld-meta font-semibold mt-5 mb-1.5" style={{ color: 'var(--ld-ink)' }} htmlFor="cc-welcome">{t('Welcome message')} <span className="font-normal">({t('optional')})</span></label>

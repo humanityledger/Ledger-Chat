@@ -232,7 +232,7 @@ export const VISIBILITY = {
     { part: 'Files', who: 'Only the people in the conversation', server: 'Encrypted pieces, their size and when they were sent', next: '', e2e: true },
     { part: 'Contacts', who: 'You', server: 'The list you save', next: 'Encrypted on your devices, in design', e2e: false },
     COMMUNITY_MLS_ON
-      ? { part: 'Communities', who: 'Members', server: 'Names, descriptions, members and invite links. Posts only for communities created before 24 November 2026, read-only', next: 'Member lists on your devices, in design', e2e: false }
+      ? { part: 'Communities', who: 'Members', server: 'Names, descriptions, members and invite links. Posts only of public communities, and of those created before 24 November 2026', next: 'Member lists on your devices, in design', e2e: false }
       : { part: 'Communities', who: 'Members', server: 'Posts, in plain text', next: 'MLS groups, in design', e2e: false },
     { part: 'Status', who: 'Your audience', server: 'Each Status and its media', next: 'MLS messages, in design', e2e: false },
     { part: 'Notifications', who: 'You', server: 'That a notification was sent to a device', next: 'Opaque wake-ups, in design', e2e: false },
@@ -314,7 +314,7 @@ export const NEXT = {
     { title: 'Private USDC', text: 'Dollar payments in the conversation, with amounts kept private.', claim: 'usdc' as ClaimId },
     { title: 'Escrow and payment streams', text: 'Agreements that release money when both sides are done.', claim: 'agreements' as ClaimId },
     { title: 'Contacts on your devices', text: 'Your list, encrypted, no longer on our server.', claim: 'contactsOnDevice' as ClaimId },
-    { title: 'Communities on MLS', text: COMMUNITY_MLS_ON ? 'New communities: posts our server cannot read. Older ones stay read-only.' : 'Posts our server can no longer read.', claim: 'communityMls' as ClaimId },
+    { title: 'Communities on MLS', text: COMMUNITY_MLS_ON ? 'New private communities: posts our server cannot read. Public ones are open to everyone.' : 'Posts our server can no longer read.', claim: 'communityMls' as ClaimId },
     { title: 'Ledger Relay', text: 'Every server we run, runnable by you.', claim: 'relay' as ClaimId },
   ],
 };
