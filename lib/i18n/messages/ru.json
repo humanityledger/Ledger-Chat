@@ -7165,5 +7165,9 @@
  "You answered: {answer}": "Ваш ответ: {answer}",
  "You can also reply in your own words, starting with {code}.": "Можно также ответить своими словами, начав с {code}.",
  "You can link up to 5 agents. Revoke one first.": "Можно связать до 5 агентов. Сначала отзовите одного.",
- "Your answer was not sent. Check your connection and try again.": "Ваш ответ не был отправлен. Проверьте подключение и попробуйте снова."
+ "Your answer was not sent. Check your connection and try again.": "Ваш ответ не был отправлен. Проверьте подключение и попробуйте снова.",
+ "Your story": "Ваша история",
+ "{name}: story not seen yet": "{name}: история не просмотрена",
+ "{name}: story seen": "{name}: история просмотрена",
+ "Stories are stored on our server and are not end-to-end encrypted. They disappear after 24 hours.": "Истории хранятся на нашем сервере и не защищены сквозным шифрованием. Они исчезают через 24 часа."
 }

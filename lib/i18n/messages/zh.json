@@ -7165,5 +7165,9 @@
  "You answered: {answer}": "你的回答：{answer}",
  "You can also reply in your own words, starting with {code}.": "你也可以用自己的话回复，以 {code} 开头。",
  "You can link up to 5 agents. Revoke one first.": "最多可关联 5 个智能体。请先撤销一个。",
- "Your answer was not sent. Check your connection and try again.": "你的回答未能发送。请检查网络连接后重试。"
+ "Your answer was not sent. Check your connection and try again.": "你的回答未能发送。请检查网络连接后重试。",
+ "Your story": "我的动态",
+ "{name}: story not seen yet": "{name}：动态未查看",
+ "{name}: story seen": "{name}：动态已查看",
+ "Stories are stored on our server and are not end-to-end encrypted. They disappear after 24 hours.": "动态存储在我们的服务器上，没有端到端加密。24 小时后消失。"
 }

@@ -12,6 +12,7 @@
  *   /chat?e2e=chatlist&state=loading   the message client is still opening
  *   /chat?e2e=chatlist&state=archived  the archived chats (044): Back, title, count and the note
  *   /chat?e2e=chatlist&state=contacts  the Contacts tab (188): how many, verified people, the rest
+ *   /chat?e2e=chatlist&state=stories   the stories row above the list (040): yours, unseen, seen
  *   /chat?e2e=conversation             a conversation with every message kind (and, from 1400 px,
  *                                      the details column, design 061)
  *   /chat?e2e=conversation&sheet=<n>   with a sheet open over it (ChatSheetsHarness: burn, safety,
@@ -34,12 +35,14 @@ import { ArchivedHeader, ArchivedNote } from '@/components/chat/list/ArchivedCha
 import { ContactsList } from '@/components/chat/list/ContactsList';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
 import { ChatPickPane } from '@/components/chat/list/ChatPickPane';
+import { StoriesRowView } from '@/components/chat/list/StoriesRow';
+import { buildStoryStrip } from '@/lib/chat/story-strip';
 import { ChatDetailsPanel } from '@/components/chat/ChatDetailsPanel';
 import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
 import { PeerTypingBubble } from '@/components/chat/PresenceLine';
 import { useT } from '@/lib/i18n/client';
 import { ChatSheetsHarness, isHarnessSheet } from './ChatSheetsHarness';
-import { FIXTURE_CHATS, FIXTURE_CONTACTS, FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME, fixtureVerifiedName, type FixtureChat } from './chatFixtures';
+import { FIXTURE_CHATS, FIXTURE_CONTACTS, FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, FIXTURE_SEEN_STORIES, FIXTURE_STORIES, HARNESS_INBOX_ME, HARNESS_ME, fixtureVerifiedName, type FixtureChat } from './chatFixtures';
 
 const param = (k: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null);
 
@@ -50,7 +53,18 @@ function passes(c: FixtureChat, f: ChatFilter) {
   return true;
 }
 
-function ChatList({ empty, loading, archived = false, activePeer, onOpen }: { empty: boolean; loading?: boolean; archived?: boolean; activePeer: string | null; onOpen: (p: string) => void }) {
+/** Design 040: the stories row from fixtures (the app's StoriesRow reads /api/chat/stories). */
+function HarnessStories() {
+  const strip = useMemo(() => buildStoryStrip(
+    FIXTURE_STORIES.map(s => ({ ...s, createdAt: Date.now() - s.minutesAgo * 60_000 })),
+    HARNESS_ME,
+    new Set(FIXTURE_SEEN_STORIES),
+  ), []);
+  const nameOf = (a: string) => FIXTURE_CHATS.find(c => c.peerAddress.toLowerCase() === a)?.displayLabel || a;
+  return <StoriesRowView me={HARNESS_ME} myName="Harness" mineCount={0} authors={strip.authors} nameOf={nameOf} onOpenMine={() => undefined} onOpenAuthor={() => undefined} />;
+}
+
+function ChatList({ empty, loading, archived = false, stories = false, activePeer, onOpen }: { empty: boolean; loading?: boolean; archived?: boolean; stories?: boolean; activePeer: string | null; onOpen: (p: string) => void }) {
   const [filter, setFilter] = useState<ChatFilter>('all');
   const [query, setQuery] = useState('');
   // &state=archived: the chats that are not pinned stand in for the archived ones.
@@ -83,6 +97,7 @@ function ChatList({ empty, loading, archived = false, activePeer, onOpen }: { em
       </div>
       <div className="flex-1 overflow-y-auto flex flex-col bg-transparent">
         {archived && <ArchivedHeader count={chats.length} onBack={() => undefined} />}
+        {stories && filter === 'all' && <HarnessStories />}
         {chats.length === 0 && loading ? <ChatListLoading /> : chats.length === 0 ? (
           <ChatListInboxEmpty onSearch={() => document.getElementById('ledger-new-chat-input')?.focus()} onShowCode={() => undefined} />
         ) : list.length === 0 ? <ChatListFilterEmpty filter={filter} /> : (() => {
@@ -206,6 +221,7 @@ export default function ChatListHarness({ view }: { view: 'chatlist' | 'conversa
   const loading = param('state') === 'loading';
   const archived = param('state') === 'archived';
   const contacts = param('state') === 'contacts';
+  const stories = param('state') === 'stories';
   return (
     <div data-chat-page="true" className="relative flex flex-col w-full h-full flex-1 min-h-0 overflow-hidden bg-white" style={{ height: '100%', minHeight: '100%', flex: '1 1 0%' }}>
       <div data-glyph-anchor className="relative z-[1] flex flex-col w-full h-full flex-1 min-h-0">
@@ -251,7 +267,7 @@ export default function ChatListHarness({ view }: { view: 'chatlist' | 'conversa
                   <ContactsList contacts={FIXTURE_CONTACTS} onOpen={setActivePeer} verifiedName={fixtureVerifiedName} />
                 </div>
               ) : (
-                <ChatList empty={empty} loading={loading} archived={archived} activePeer={activePeer} onOpen={setActivePeer} />
+                <ChatList empty={empty} loading={loading} archived={archived} stories={stories} activePeer={activePeer} onOpen={setActivePeer} />
               )}
               {/* The same pane LedgerChatV2 shows on a wide screen with no chat open (design 041). */}
               <div className="hidden min-[900px]:flex flex-1 min-w-0">
