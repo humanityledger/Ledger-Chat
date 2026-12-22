@@ -23,7 +23,7 @@ import {
   QrCode, Link, Unlink, Sun, Sliders, HardDrive, Archive, Clock,
   Mic, Video, VideoOff, WifiOff, BellOff, EyeOff, FileText, Star, Hash,
   ChevronDown, Info, Send, ArrowDownToLine, ArrowUpFromLine, Cpu, ChevronLeft, BadgeCheck, HelpCircle,
-  Pencil, History
+  Pencil, History, Gamepad2,
 } from 'lucide-react';
 import { IdentitySettingsPanel, IdentitySummary } from '@/components/personhood/IdentitySettingsPanel';
 import { GoldTick, GoldTickFor } from '@/components/personhood/GoldTick';
@@ -55,7 +55,7 @@ import { AUTO_DELETE_OPTIONS } from '@/lib/chat/autoDelete';
 import { copyText } from '@/lib/ui/copyText';
 import { measureStorage, purgeCachedMedia, purgeProverCrs, purgeOfflineCaches, formatBytes, type StorageUsage } from '@/lib/storage/usage';
 import { downscaleAvatar, pushPublicProfile } from '@/lib/chat/profileSync';
-import { ThemePickerSheet, type AppearanceTab } from './ThemePickerSheet';
+import { PLAY_HREF, ThemePickerSheet, type AppearanceTab } from './ThemePickerSheet';
 import { CHAT_DENSITIES, chatDensityOf } from '@/lib/chat/density';
 import { LanguagePicker } from '@/components/i18n/LanguagePicker';
 import { findChatTheme } from '@/lib/chat/themes';
@@ -1447,6 +1447,12 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   label={tr("Bubbles and density")}
                   value={`${tr(BUBBLE_STYLES.find(b => b.id === settings.bubble_style)?.label ?? "Default")} · ${tr(CHAT_DENSITIES.find(d => d.value === chatDensityOf(settings.ui_density))!.label)}`}
                   onTap={() => setStudio('bubbles')}
+                />
+                <Row
+                  icon={<Gamepad2 size={18} />}
+                  label={tr("Overlap, the game")}
+                  sublabel={tr("Play it to win wallpapers and themes for your chats")}
+                  onTap={() => window.location.assign(PLAY_HREF)}
                 />
                 <Row
                   icon={<Star size={18} />}

@@ -13,7 +13,7 @@
 
 import type { CSSProperties } from 'react';
 
-export type WallpaperGroup = 'Soft' | 'Gradients' | 'Mesh' | 'Patterns' | 'Doodles' | 'Scenes';
+export type WallpaperGroup = 'Soft' | 'Gradients' | 'Mesh' | 'Patterns' | 'Doodles' | 'Scenes' | 'Overlap';
 export const WALLPAPER_GROUPS: readonly WallpaperGroup[] = ['Soft', 'Gradients', 'Mesh', 'Patterns', 'Doodles', 'Scenes'];
 
 export interface Wallpaper {
@@ -305,9 +305,60 @@ export const WALLPAPERS: readonly Wallpaper[] = [
   { id: 'scene-stars', label: 'Starry hills', group: 'Scenes', tone: 'dark', style: cover(starryHills, '#1b2a66') },
 ];
 
+/* ── Skies of Overlap, the game at /play (docs/launch/OVERLAP.md) ─────────
+   Each stage of the game is drawn on one of these. Reaching the stage makes it a wallpaper you can
+   pick here (lib/play/progress.ts, ownsSky). They are not counted with the others. */
+
+/** Two bubbles crossing in gold, as in the logo: the sun or the moon of every sky. */
+const crossing = (id: string, x: number, y: number, r: number, a: string, b: string, gold = '#f2b83a') => {
+  const d = r * 0.62;
+  return `<clipPath id="${id}"><circle cx="${x - d}" cy="${y - d * 0.55}" r="${r}"/></clipPath><circle cx="${x - d}" cy="${y - d * 0.55}" r="${r}" fill="${a}"/><circle cx="${x + d}" cy="${y + d * 0.55}" r="${r}" fill="${b}"/><circle cx="${x + d}" cy="${y + d * 0.55}" r="${r}" fill="${gold}" clip-path="url(#${id})"/>`;
+};
+/** A speech bubble seen as a hill: its top edge is rounded, its foot is below the picture. */
+const hill = (x: number, y: number, w: number, color: string, r = 46) => `<rect x="${x}" y="${y}" width="${w}" height="${840 - y}" rx="${r}" fill="${color}"/>`;
+const sky = (...stops: string[]) => `<linearGradient id="s" x1="0" y1="0" x2="0" y2="1">${stops.map((c, i) => `<stop offset="${(i / (stops.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+const full = '<rect width="400" height="800" fill="url(#s)"/>';
+/** Points spread evenly but not in rows (the golden ratio), always the same. */
+const scatter = (n: number, h: number, draw: (x: number, y: number, i: number) => string) =>
+  Array.from({ length: n }, (_, i) => draw(Math.round(((i * 0.618034 + 0.13) % 1) * 400), Math.round(((i * 0.7548777 + 0.31) % 1) * h), i)).join('');
+
+const NEON_BLOCKS: readonly [number, number, number, string][] = [[-30, 470, 120, '#3b1a5c'], [100, 520, 96, '#331553'], [206, 440, 110, '#3f1c62'], [326, 505, 130, '#331553']];
+
+const PLAY_SKIES: readonly [id: string, label: string, tone: 'light' | 'dark', base: string, image: string][] = [
+  ['play-first-light', 'First light', 'light', '#f7e6d8', scene(
+    full + crossing('m', 292, 176, 52, '#fffaf2', '#fbd9c2') + hill(-60, 560, 250, '#f3cdb8') + hill(210, 610, 260, '#eebfae') + hill(60, 690, 230, '#e3a99d'), sky('#fdf6ec', '#fbe7d6', '#f6cfbd'))],
+  ['play-blue-hour', 'Blue hour', 'light', '#cfe0f6', scene(
+    full + crossing('m', 108, 190, 46, '#ffffff', '#e4edfb') + hill(150, 540, 300, '#a9c3ea') + hill(-80, 600, 260, '#8fb0e2') + hill(110, 690, 210, '#7699d6'), sky('#eef5ff', '#d5e4fa', '#b7cff0'))],
+  ['play-golden-hour', 'Golden hour', 'light', '#fbd58c', scene(
+    full + crossing('m', 200, 250, 78, '#fff3cf', '#ffe29a', '#f2a52a') + hill(-70, 590, 240, '#f0a65a') + hill(230, 560, 260, '#ec9a4e') + hill(80, 680, 250, '#d97d3e'), sky('#fff4d6', '#fddc98', '#f7b267'))],
+  ['play-rain', 'Rain', 'dark', '#33475f', scene(
+    full + crossing('m', 296, 170, 44, '#8fa6bf', '#6f88a5') + scatter(46, 760, (x, y, i) => `<path d="M${x} ${y}l-6 ${20 + (i % 4) * 7}" stroke="#cfe0f2" stroke-opacity="${(0.12 + (i % 5) * 0.05).toFixed(2)}" stroke-width="1.6" stroke-linecap="round"/>`)
+      + hill(-50, 570, 230, '#2a3c52') + hill(200, 620, 260, '#24344a') + hill(40, 700, 240, '#1b2839'), sky('#516a87', '#3f5672', '#2c3e54'))],
+  ['play-neon-street', 'Neon street', 'dark', '#2a1140', scene(
+    full + crossing('m', 200, 210, 60, '#ff5fa8', '#7b4dff', '#ffc94a')
+      + NEON_BLOCKS.map(([x, y, w, c]) => hill(x, y, w, c, 22)
+        // Windows in rows; about half of them are lit.
+        + Array.from({ length: 11 * 5 }, (_, i) => ((i * 7 + x + 30) % 5 < 2 && 20 + (i % 5) * 18 < w - 18
+          ? `<rect x="${x + 18 + (i % 5) * 18}" y="${y + 34 + Math.floor(i / 5) * 24}" width="9" height="12" rx="2" fill="${['#ff8ac4', '#8ee6ff', '#ffd76a'][(i * 5 + w) % 3]}" fill-opacity="${0.3 + (i % 4) * 0.14}"/>` : '')).join('')).join(''), sky('#1b0b33', '#3a1458', '#7b2470'))],
+  ['play-northern-lights', 'Northern lights', 'dark', '#0b2430', scene(
+    full + scatter(40, 420, (x, y, i) => `<circle cx="${x}" cy="${y}" r="${0.8 + (i % 3) * 0.5}" fill="#fff" fill-opacity="${0.35 + (i % 4) * 0.15}"/>`)
+      + '<path d="M-20 360C60 200 120 420 210 250S360 160 430 300V120C340 40 270 190 190 110S40 120-20 60z" fill="url(#g)"/><path d="M-20 470C80 330 170 480 260 360S400 300 430 380V260C360 190 280 330 200 250S60 300-20 230z" fill="url(#g)" opacity=".6"/>'
+      + crossing('m', 96, 140, 30, '#e8fff6', '#bff5df') + hill(-60, 610, 250, '#0a1d27') + hill(190, 580, 270, '#0d2632') + hill(70, 700, 220, '#07151d'),
+    sky('#07131f', '#0c2c3a', '#10443f') + '<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cf2b4" stop-opacity="0"/><stop offset=".55" stop-color="#5cf2b4" stop-opacity=".5"/><stop offset="1" stop-color="#4aa8ff" stop-opacity="0"/></linearGradient>')],
+  ['play-orbit', 'Orbit', 'dark', '#0c0d1f', scene(
+    full + scatter(110, 800, (x, y, i) => `<circle cx="${x}" cy="${y}" r="${0.6 + (i % 5) * 0.35}" fill="${i % 7 ? '#fff' : '#f2b83a'}" fill-opacity="${0.3 + (i % 6) * 0.11}"/>`)
+      + '<g fill="none" stroke="#8b86ff" stroke-opacity=".32" stroke-width="1.4"><ellipse cx="200" cy="260" rx="250" ry="78" transform="rotate(-18 200 260)"/><ellipse cx="200" cy="260" rx="178" ry="50" transform="rotate(-18 200 260)"/></g>'
+      + crossing('m', 200, 260, 70, '#5a55d6', '#322d8f') + '<circle cx="374" cy="176" r="13" fill="#f7a9c4"/><circle cx="48" cy="356" r="8" fill="#8ee6ff"/>', sky('#05060f', '#0e0f2a', '#1b1648'))],
+  ['play-the-overlap', 'The overlap', 'dark', '#0e0f12', scene(
+    full + crossing('m', 200, 330, 190, '#1b1d24', '#23252e', 'url(#g)') + scatter(36, 800, (x, y, i) => `<circle cx="${x}" cy="${y}" r="${1 + (i % 3)}" fill="#f2b83a" fill-opacity="${0.12 + (i % 5) * 0.09}"/>`),
+    sky('#0a0b0d', '#101116', '#17130a') + '<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9e2a0"/><stop offset=".5" stop-color="#ddab3d"/><stop offset="1" stop-color="#8f5f14"/></linearGradient>')],
+];
+
+export const PLAY_WALLPAPERS: readonly Wallpaper[] = PLAY_SKIES.map(([id, label, tone, base, image]) => ({ id, label, group: 'Overlap', tone, style: { ...cover(image, base), backgroundPosition: '50% 22%' } })); // so the crossing is seen on any shape of screen
+
 export const DEFAULT_WALLPAPER_ID = 'default';
 
-const BY_ID = new Map(WALLPAPERS.map(w => [w.id, w]));
+const BY_ID = new Map([...WALLPAPERS, ...PLAY_WALLPAPERS].map(w => [w.id, w]));
 
 /** CSS that older builds stored instead of an id (Settings saved the background itself). */
 const LEGACY_CSS: Record<string, string> = {

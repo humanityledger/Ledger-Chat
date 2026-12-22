@@ -18,10 +18,12 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { GlassTabs } from '@/components/ui/GlassTabs';
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
-import { Check, CheckCheck, Moon, X } from "lucide-react";
-import { CHAT_THEMES, CHAT_THEME_GROUPS, DARK_THEMES_NOTE, chatThemeHint, chatThemeVars, findChatTheme, type ChatTheme } from "@/lib/chat/themes";
+import { Check, CheckCheck, Lock, Moon, X } from "lucide-react";
+import { CHAT_THEMES, CHAT_THEME_GROUPS, PLAY_THEMES, DARK_THEMES_NOTE, chatThemeHint, chatThemeVars, findChatTheme, type ChatTheme } from "@/lib/chat/themes";
 import { BUBBLE_STYLES, bubbleClasses } from "@/lib/chat/bubbleStyles";
-import { WALLPAPERS, WALLPAPER_GROUPS, canvasCss, resolveWallpaper, type Wallpaper } from "@/lib/chat/wallpapers";
+import { PLAY_WALLPAPERS, WALLPAPERS, WALLPAPER_GROUPS, canvasCss, resolveWallpaper, type Wallpaper } from "@/lib/chat/wallpapers";
+import { STAGES } from '@/lib/play/engine';
+import { SKIES, THEME_LEVELS, fresh, loadProgress, ownsSky, ownsTheme } from '@/lib/play/progress';
 import { useT } from '@/lib/i18n/client';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';
 import { LdRadioGroup } from '@/components/ledger-ds';
@@ -183,6 +185,22 @@ function WallpaperTile({ wallpaper, theme, selected, onSelect }: { wallpaper: Wa
   );
 }
 
+/** The game is a page without the app around it, so it is a full load, in this window: an installed app keeps its own storage. */
+export const PLAY_HREF = "/play?from=chat";
+
+/** One more to win: what it looks like and what it takes. It leads to the game. */
+function LockedTile({ label, how, preview, tall }: { label: string; how: string; preview: React.CSSProperties; tall?: boolean }) {
+  return (
+    <a href={PLAY_HREF} className={`relative block rounded-[14px] p-1.5 text-left bg-white ${RING_OFF} ${FOCUS}`} data-testid="play-locked">
+      <span className={`relative flex items-center justify-center w-full rounded-[10px] overflow-hidden ${tall ? "aspect-[3/4]" : "aspect-[4/3]"}`} style={preview} aria-hidden="true">
+        <span className="w-9 h-9 rounded-full flex items-center justify-center" style={{ background: "var(--ld-ink)" }}><Lock size={16} strokeWidth={2.4} className="text-white" /></span>
+      </span>
+      <span className="ld-small block mt-1.5 px-0.5 truncate" style={{ color: "var(--ld-ink)", fontWeight: 500 }}>{label}</span>
+      <span className="block px-0.5 text-[12px] text-[#5b606b] truncate">{how}</span>
+    </a>
+  );
+}
+
 function BubbleTile({ id, label, description, theme, wallpaper, selected, onSelect }: {
   id: string; label: string; description: string; theme: ChatTheme; wallpaper: Wallpaper | null; selected: boolean; onSelect: () => void;
 }) {
@@ -252,8 +270,17 @@ export function ThemePickerSheet({
   const [tab, setTab] = useState<AppearanceTab>(initialTab);
   useEffect(() => { if (open) setTab(initialTab === "wallpaper" && !showWallpaper ? "theme" : initialTab); }, [open, initialTab, showWallpaper]);
 
-  const onThemeKeys = useRadioKeys(CHAT_THEMES, theme.id, onSelectTheme, 3);
-  const onWallKeys = useRadioKeys(WALLPAPERS, wallpaper.id, (w) => onSelectWallpaper?.(w), 3);
+  // What was won in Overlap (/play) on this device, read each time the studio opens. The one in use
+  // stays in the list even if it was won on another device.
+  const [won, setWon] = useState(fresh);
+  useEffect(() => { if (open) setWon(loadProgress()); }, [open]);
+  const wonThemes = useMemo(() => PLAY_THEMES.filter(t => ownsTheme(won, t.id) || t.id === theme.id), [won, theme.id]);
+  const wonWalls = useMemo(() => PLAY_WALLPAPERS.filter(w => ownsSky(won, w.id) || w.id === wallpaper.id), [won, wallpaper.id]);
+  // Same order as on the screen, for the arrow keys: what you won comes first.
+  const pickThemes = useMemo(() => [...wonThemes, ...CHAT_THEMES], [wonThemes]);
+  const pickWalls = useMemo(() => [...wonWalls, ...WALLPAPERS], [wonWalls]);
+  const onThemeKeys = useRadioKeys(pickThemes, theme.id, onSelectTheme, 3);
+  const onWallKeys = useRadioKeys(pickWalls, wallpaper.id, (w) => onSelectWallpaper?.(w), 3);
   const onStyleKeys = useRadioKeys(BUBBLE_STYLES, style, (s) => onSelectBubbleStyle(s.id), 2);
 
   const themesByGroup = useMemo(() => CHAT_THEME_GROUPS.map(g => [g, CHAT_THEMES.filter(t => t.group === g)] as const), []);
@@ -283,6 +310,23 @@ export function ThemePickerSheet({
       returnFocusRef.current?.focus?.();
     };
   }, [open]);
+
+  // Overlap, the game: first when there is something won, last while there is not.
+  const playSection = (id: string, have: number, of: number, tiles: React.ReactNode) => (
+    <section key={id} aria-labelledby={`${titleId}-${id}`} data-testid={id}>
+      <h3 id={`${titleId}-${id}`} className="ld-label flex items-baseline gap-2 mb-1">{tr("Won in Overlap")}<span className="font-medium normal-case tracking-normal">{have}/{of}</span></h3>
+      <p className="ld-meta mb-2.5">{tr("The game of Ledger Chat. What you win there, you use here.")}{" "}<a href={PLAY_HREF} className={`py-1.5 font-semibold underline underline-offset-2 ${FOCUS}`} style={{ color: "var(--ld-ink)" }}>{tr("Play")}</a></p>
+      <div className="grid grid-cols-3 gap-2.5 items-start">{tiles}</div>
+    </section>
+  );
+  const playThemes = (here: boolean) => here && playSection("play-themes", wonThemes.length, PLAY_THEMES.length, <>
+    {wonThemes.map(t => <ThemeTile key={t.id} theme={t} selected={t.id === theme.id} onSelect={() => onSelectTheme(t)} />)}
+    {PLAY_THEMES.filter(t => !wonThemes.includes(t)).map(t => <LockedTile key={t.id} label={tr(t.label)} how={tr("Level {n}", { n: THEME_LEVELS[t.id] })} preview={{ background: `linear-gradient(135deg, ${t.canvas} 0 34%, ${t.received} 34% 58%, ${t.accent} 58%)` }} />)}
+  </>);
+  const playWalls = (here: boolean) => here && playSection("play-wallpapers", wonWalls.length, PLAY_WALLPAPERS.length, <>
+    {wonWalls.map(w => <WallpaperTile key={w.id} wallpaper={w} theme={theme} selected={w.id === wallpaper.id} onSelect={() => onSelectWallpaper?.(w)} />)}
+    {PLAY_WALLPAPERS.filter(w => !wonWalls.includes(w)).map(w => <LockedTile key={w.id} label={tr(w.label)} how={tr("{n} points", { n: STAGES[(SKIES as readonly string[]).indexOf(w.id)].toLocaleString("en-US") })} preview={canvasStyle(theme, w)} tall />)}
+  </>);
 
   const tabs: { id: AppearanceTab; label: string; count: number }[] = [
     { id: "theme", label: tr("Theme"), count: CHAT_THEMES.length },
@@ -371,6 +415,7 @@ export function ThemePickerSheet({
                         {" · "}{tr(chatThemeHint(theme))}
                       </p>
                       <div role="radiogroup" aria-label={tr("Colour theme")} onKeyDown={onThemeKeys} className="flex flex-col gap-6">
+                        {playThemes(wonThemes.length > 0)}
                         {themesByGroup.map(([group, items]) => (
                           <section key={group} aria-labelledby={`${titleId}-t-${group}`}>
                             <SectionTitle id={`${titleId}-t-${group}`} count={items.length}>{tr(group)}</SectionTitle>
@@ -386,12 +431,14 @@ export function ThemePickerSheet({
                             )}
                           </section>
                         ))}
+                        {playThemes(wonThemes.length === 0)}
                       </div>
                     </>
                   )}
 
                   {tab === "wallpaper" && showWallpaper && (
                     <div role="radiogroup" aria-label={tr("Wallpaper")} onKeyDown={onWallKeys} className="flex flex-col gap-6">
+                      {playWalls(wonWalls.length > 0)}
                       {wallsByGroup.map(([group, items]) => (
                         <section key={group} aria-labelledby={`${titleId}-w-${group}`}>
                           <SectionTitle id={`${titleId}-w-${group}`} count={items.length}>{tr(group)}</SectionTitle>
@@ -400,6 +447,7 @@ export function ThemePickerSheet({
                           </div>
                         </section>
                       ))}
+                      {playWalls(wonWalls.length === 0)}
                       <p className="text-[12px] text-[#5b606b] leading-relaxed">
                         {tr("Drawn on your device; nothing is downloaded. On dark wallpapers the time under each message turns light so it stays readable.")}
                       </p>

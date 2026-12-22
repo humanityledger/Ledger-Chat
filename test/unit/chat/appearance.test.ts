@@ -1,5 +1,5 @@
 /** Wallpapers and bubble styles (lib/chat/wallpapers.ts, lib/chat/bubbleStyles.ts). */
-import { WALLPAPERS, WALLPAPER_GROUPS, canvasCss, isWallpaperId, resolveWallpaper } from '@/lib/chat/wallpapers';
+import { PLAY_WALLPAPERS, WALLPAPERS, WALLPAPER_GROUPS, canvasCss, isWallpaperId, resolveWallpaper } from '@/lib/chat/wallpapers';
 import { BUBBLE_STYLES, bubbleClasses, isBubbleStyleId } from '@/lib/chat/bubbleStyles';
 import { CHAT_THEMES, CHAT_THEME_GROUPS } from '@/lib/chat/themes';
 import fs from 'node:fs';
@@ -7,7 +7,7 @@ import fs from 'node:fs';
 describe('wallpapers', () => {
   it('dozens of them, unique ids, every one in a known group, "Theme" first', () => {
     expect(WALLPAPERS.length).toBeGreaterThanOrEqual(48);
-    const ids = WALLPAPERS.map(w => w.id);
+    const ids = [...WALLPAPERS, ...PLAY_WALLPAPERS].map(w => w.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids[0]).toBe('default');
     for (const w of WALLPAPERS) expect(WALLPAPER_GROUPS.includes(w.group)).toBe(true);
@@ -24,7 +24,7 @@ describe('wallpapers', () => {
   });
 
   it('draws only from data: URLs and gradients, never a remote image', () => {
-    for (const w of WALLPAPERS) {
+    for (const w of [...WALLPAPERS, ...PLAY_WALLPAPERS]) {
       const css = JSON.stringify(w.style).replace(/xmlns='http:\/\/www\.w3\.org\/2000\/svg'/g, '');
       const urls = css.match(/url\((?!%23|#)/g)?.length ?? 0; // url(#id) is a gradient inside the SVG
       const dataUrls = css.match(/url\(\\?"data:image\/svg\+xml,/g)?.length ?? 0;
