@@ -96,6 +96,14 @@ export interface ConnectViewProps {
   chatFirst?: boolean;
   /** Safari made the passkey and needs one more tap to open it. */
   secondTouch?: boolean;
+  /** Forgets the passkey that was just created and not used, and shows the first screen again. */
+  onStartOver?: () => void;
+  /** An account was opened with a passkey on this device before (lib/g8/passkeySession.ts). */
+  accountHere?: boolean;
+  /** The person asked for their account and no passkey answered. */
+  signinMiss?: boolean;
+  /** Opens "Other ways in" by itself: a ZKPassport check is under way, or this device has to be added. */
+  waysOpen?: boolean;
   /** This page is on the second domain (lib/auth/site-domains.ts): the backup passkey opens the account, no document. */
   backupSite?: boolean;
   /** G8 HumanGate card (NEXT_PUBLIC_HUMAN_GATE), shown in place of the choices until it passes. */
@@ -337,28 +345,41 @@ function EthereumEntry(p: ConnectViewProps) {
 }
 
 /**
- * 18 Dec 2026 (Stefan): chat first. The sign-in card in three clear blocks: one way in with a passkey,
- * ZKPassport as the optional second step (gold tick, private payments), and every other way in below.
- * No kicker, one title, no "or" dividers.
+ * 22 Dec 2026 (prompt v8, phase C): two buttons and one link. Someone who arrives for the first time
+ * decides one thing: create an account or open the one they have. On a device where an account was
+ * opened before, opening it comes first, so nobody ends with two accounts by habit. Everything else
+ * (another device, ZKPassport, an Ethereum wallet) waits under "Other ways in", closed, and opens by
+ * itself only when one of those is under way.
  */
 function ChatFirst(p: ConnectViewProps) {
   const t = useT();
+  const create = { mode: "create" as const, label: p.accountHere ? t("Create another account") : t("Create my account") };
+  const open = { mode: "signin" as const, label: p.accountHere ? t("Open my account") : t("I already have an account") };
+  const [first, second] = p.accountHere ? [open, create] : [create, open];
   return (
     <div className={s.chatFirst}>
       <h1 className={s.title}>{t("Sign in to Ledger Chat")}</h1>
-      <p className={s.subtitle}>{t("Start chatting now. Verify with ZKPassport when you want private payments and the verified seal.")}</p>
+      <p className={s.subtitle}>{t("With Face ID, your fingerprint or your screen lock. No phone number and no document.")}</p>
 
       <div className={s.start} data-testid="chat-first">
-        <button type="button" className={s.zkPrimary} onClick={() => p.onPasskey?.("create")} disabled={p.passkeyBusy}>
+        <button type="button" className={s.zkPrimary} onClick={() => p.onPasskey?.(p.secondTouch ? "create" : first.mode)} disabled={p.passkeyBusy}>
           <KeyRound size={18} strokeWidth={1.9} aria-hidden="true" />
-          {p.secondTouch ? t("One more touch: confirm with Face ID") : t("Create my account")}
+          {p.secondTouch ? t("One more touch: confirm with Face ID") : first.label}
         </button>
-        {p.secondTouch ? null : (
-          <button type="button" className={s.zkSecondary} onClick={() => p.onPasskey?.("signin")} disabled={p.passkeyBusy}>
-            {t("I have an account: open it")}
-          </button>
+        {p.secondTouch ? (
+          <>
+            <p className={s.startHint} role="status">{t("Your passkey is created. Confirm once more to open your account with it.")}</p>
+            {p.onStartOver ? <button type="button" className={s.btnText} onClick={p.onStartOver} disabled={p.passkeyBusy}>{t("Start over")}</button> : null}
+          </>
+        ) : (
+          <button type="button" className={s.zkSecondary} onClick={() => p.onPasskey?.(second.mode)} disabled={p.passkeyBusy}>{second.label}</button>
         )}
-        <p className={s.startHint}>{t("With Face ID, your fingerprint or your screen lock. No phone number and no document.")}</p>
+        {p.signinMiss && !p.secondTouch ? (
+          <div role="alert" className={s.miss} data-testid="signin-miss">
+            <p>{t("No account was opened. If yours is open on another phone or computer, add this device with its code. If it is your first time, create your account.")}</p>
+            {p.onAddDevice ? <button type="button" className={s.zkSecondary} onClick={p.onAddDevice} disabled={p.passkeyBusy}>{t("Add this device with a code")}</button> : null}
+          </div>
+        ) : null}
         {p.backupSite ? (
           <div className={s.options}>
             <Option icon={KeyRound} name={t("Open my account with its backup passkey")} hint={t("The one you created in Settings → Linked devices on ledgerchat.org. Same account, same balances.")} onClick={() => p.onPasskey?.("signin")} disabled={p.passkeyBusy} />
@@ -366,50 +387,51 @@ function ChatFirst(p: ConnectViewProps) {
         ) : null}
       </div>
 
-      <section className={`${s.section} ${s.zkSlot}`} aria-labelledby="connect-zk-title">
-        <p id="connect-zk-title" className={s.sectionLabel}>{t("Verify with ZKPassport")}</p>
-        <p className={s.sectionText}>
-          {t("Optional. It adds the gold tick and lets you send private payments. Already verified? Sign in here.")}{" "}
-          <a href="https://zkpassport.id" target="_blank" rel="noopener noreferrer" className={s.inlineLink}>{t("Get the ZKPassport app")}</a>
-        </p>
-        {p.verifyPanel}
-      </section>
-
-      <section className={s.section} aria-labelledby="connect-more-title">
-        <p id="connect-more-title" className={s.sectionLabel}>{t("Other ways in")}</p>
-        <div className={s.options}>
-          {p.isMobile ? (
-            p.onScanComputer ? (
-              <Option icon={QrCode} name={t("Scan the code from your computer")} hint={t("Already signed in on your computer? Open Settings → Linked devices there and scan the code to open the same account here")} onClick={p.onScanComputer} />
-            ) : null
-          ) : (
-            <Option icon={QrCode} name={t("Use your phone")} hint={t("Already signed in on your phone? Scan a code with it to open the same account here")} onClick={p.onPhone} />
-          )}
-          {p.onAddDevice ? (
-            <Option icon={KeyRound} name={t("Create a passkey on this device")} hint={t("Your account is already open on another phone or computer? Show its code in Settings → Linked devices, scan it here and confirm there. Same account, same balances.")} onClick={p.onAddDevice} disabled={p.passkeyBusy} />
+      <details className={s.ways} open={p.waysOpen || undefined} data-testid="other-ways">
+        <summary>{t("Other ways in")}</summary>
+        <div className={s.waysBody}>
+          <div className={s.options}>
+            {p.isMobile ? (
+              p.onScanComputer ? (
+                <Option icon={QrCode} name={t("Scan the code from your computer")} hint={t("Already signed in on your computer? Open Settings → Linked devices there and scan the code to open the same account here")} onClick={p.onScanComputer} />
+              ) : null
+            ) : (
+              <Option icon={QrCode} name={t("Use your phone")} hint={t("Already signed in on your phone? Scan a code with it to open the same account here")} onClick={p.onPhone} />
+            )}
+            {p.onAddDevice ? (
+              <Option icon={KeyRound} name={t("Create a passkey on this device")} hint={t("Your account is already open on another phone or computer? Show its code in Settings → Linked devices, scan it here and confirm there. Same account, same balances.")} onClick={p.onAddDevice} disabled={p.passkeyBusy} />
+            ) : null}
+            {p.ethereumAccess ? (
+              <Option icon={Wallet} name={t("Enter with an Ethereum wallet")} hint={t("Temporary, until 31 December: all of Ledger Chat, without the verified seal")} onClick={() => window.location.assign("/connect?wallet=1")} />
+            ) : p.ethereumExits ? (
+              <Option icon={Wallet} name={t("Take out your money with your Ethereum wallet")} hint={t("Your private wallet only, without the chat")} onClick={() => window.location.assign("/connect?wallet=1&redirect=%2Fwallet")} />
+            ) : null}
+          </div>
+          {p.showLegacyWallets ? (
+            <details className={s.walletMore}>
+              <summary>{t("My older account is a wallet")}</summary>
+              <p className={s.zkHint}>{t("Only for accounts created with a wallet before ZKPassport. After signing in you still verify with ZKPassport, and your balances stay where they are.")}</p>
+              {p.isMobile && p.externalMobile ? <MetaMaskDappLink /> : null}
+              <div className={s.options}>
+                {p.wallets.map((w) => (
+                  <Option key={w.id} logo={w.logo || undefined} icon={Wallet} name={w.name} hint={t(w.hint)} onClick={() => p.onWallet(w.id)} />
+                ))}
+                {p.showOtherWallets !== false && (
+                  <Option icon={Wallet} name={t("Other wallets")} hint={p.isMobile ? t("Choose any wallet app on this phone") : t("Connect with WalletConnect")} onClick={p.onOtherWallets} />
+                )}
+              </div>
+            </details>
           ) : null}
-          {p.ethereumAccess ? (
-            <Option icon={Wallet} name={t("Enter with an Ethereum wallet")} hint={t("Temporary, until 31 December: all of Ledger Chat, without the verified seal")} onClick={() => window.location.assign("/connect?wallet=1")} />
-          ) : p.ethereumExits ? (
-            <Option icon={Wallet} name={t("Take out your money with your Ethereum wallet")} hint={t("Your private wallet only, without the chat")} onClick={() => window.location.assign("/connect?wallet=1&redirect=%2Fwallet")} />
-          ) : null}
+          <section className={s.zkSlot} aria-labelledby="connect-zk-title">
+            <p id="connect-zk-title" className={s.sectionLabel}>{t("Verify with ZKPassport")}</p>
+            <p className={s.sectionText}>
+              {t("Optional. It adds the gold tick and lets you send private payments. Already verified? Sign in here.")}{" "}
+              <a href="https://zkpassport.id" target="_blank" rel="noopener noreferrer" className={s.inlineLink}>{t("Get the ZKPassport app")}</a>
+            </p>
+            {p.verifyPanel}
+          </section>
         </div>
-        {p.showLegacyWallets ? (
-          <details className={s.walletMore}>
-            <summary>{t("My older account is a wallet")}</summary>
-            <p className={s.zkHint}>{t("Only for accounts created with a wallet before ZKPassport. After signing in you still verify with ZKPassport, and your balances stay where they are.")}</p>
-            {p.isMobile && p.externalMobile ? <MetaMaskDappLink /> : null}
-            <div className={s.options}>
-              {p.wallets.map((w) => (
-                <Option key={w.id} logo={w.logo || undefined} icon={Wallet} name={w.name} hint={t(w.hint)} onClick={() => p.onWallet(w.id)} />
-              ))}
-              {p.showOtherWallets !== false && (
-                <Option icon={Wallet} name={t("Other wallets")} hint={p.isMobile ? t("Choose any wallet app on this phone") : t("Connect with WalletConnect")} onClick={p.onOtherWallets} />
-              )}
-            </div>
-          </details>
-        ) : null}
-      </section>
+      </details>
 
       <div className={s.legalBlock}>
         <p className={s.legal}>{t("By continuing you confirm you are at least 16 years old and agree to the{value}{0}, the {1} and the{value2}{2}.", { value: " ", 0: <Link href="/docs/terms">{t("Terms of Service")}</Link>, 1: <Link href="/docs/community-guidelines">{t("Community Guidelines")}</Link>, value2: " ", 2: <Link href="/docs/privacy">{t("Privacy Policy")}</Link> })}</p>

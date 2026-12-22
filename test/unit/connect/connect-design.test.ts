@@ -28,12 +28,12 @@ describe('/connect design', () => {
     expect(css).toMatch(/\.stepDone \.stepMark \{[^}]*conic-gradient/);
   });
 
-  it('chat first (18 Dec 2026): one way in, ZKPassport optional, other ways below, no "or" dividers', () => {
+  it('chat first (22 Dec 2026): two buttons; ZKPassport and every other way under one closed line, no "or" dividers', () => {
     const fn = view.slice(view.indexOf('function ChatFirst('), view.indexOf('function Choose('));
     expect(view).toContain('if (p.chatFirst && p.onPasskey) return <ChatFirst {...p} />;');
     const at = (x: string) => { const i = fn.indexOf(x); expect(i, x).toBeGreaterThan(-1); return i; };
-    expect(at('className={s.zkPrimary}')).toBeLessThan(at('{p.verifyPanel}'));
-    expect(at('{p.verifyPanel}')).toBeLessThan(at('t("Other ways in")'));
+    expect(at('className={s.zkPrimary}')).toBeLessThan(at('<details className={s.ways} open={p.waysOpen || undefined}'));
+    expect(at('t("Other ways in")')).toBeLessThan(at('{p.verifyPanel}'));
     expect(fn).not.toContain('s.divider');
     expect(fn).toContain('<details className={s.walletMore}>');
     expect(css).toMatch(/\.zkSlot \[data-embedded='true'\] section\[aria-labelledby='ph-title'\] \{ display: none; \}/);

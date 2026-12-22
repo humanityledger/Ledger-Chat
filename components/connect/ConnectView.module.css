@@ -1254,6 +1254,20 @@
 /* A little wider than the other steps, never over the room the ZKPassport code takes. */
 .form:has(.chatFirst):not(:has([data-zk-qr])) { max-width: 440px; }
 .start .options { margin-top: 6px; }
+.miss { display: grid; gap: 10px; margin-top: 4px; padding: 14px; border-radius: 16px; background: #f6f7f9; }
+.miss p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--hl-ink-2); text-wrap: pretty; }
+
+/* Everything that is not "create" or "open" (22 Dec 2026): one closed line, a full-height target. */
+.ways { margin-top: 26px; border-top: 1px solid var(--line); }
+.ways > summary { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; cursor: pointer; list-style: none; font-size: 15px; font-weight: 600; color: var(--hl-ink-2); }
+.ways > summary::-webkit-details-marker { display: none; }
+.ways > summary::after { content: "⌄"; }
+.ways[open] > summary::after { content: "⌃"; }
+.ways > summary:focus-visible { outline: 2px solid #0b0d12; outline-offset: 2px; border-radius: 12px; }
+.waysBody { display: grid; gap: 14px; padding-bottom: 6px; }
+.waysBody .zkSlot { margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--line); }
+.waysBody .walletMore { margin: 0; }
+.waysBody .walletMore > summary { color: var(--hl-ink-3); font-weight: 600; }
 .startHint { margin: 2px 4px 0; text-align: center; font-size: 13px; line-height: 1.45; color: var(--hl-ink-3); text-wrap: pretty; }
 
 .section { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line); }

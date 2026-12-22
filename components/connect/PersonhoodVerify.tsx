@@ -30,6 +30,11 @@ const doneFor = (st: { verified?: boolean; needsName?: boolean } | null | undefi
 const ZKPASSPORT_SITE = 'https://zkpassport.id';
 
 const RESUME_KEY = 'hl_ph_resume_v1';
+const RESUME_MS = 10 * 60 * 1000;
+/** A check started in the last minutes and not finished: the page that holds the panel shows it at once. */
+export function zkResumePending(now = Date.now()): boolean {
+  try { const v = JSON.parse(localStorage.getItem(RESUME_KEY) || 'null'); return !!v?.ch?.nonce && now - Number(v.at || 0) <= RESUME_MS; } catch { return false; }
+}
 const toHex = (u: Uint8Array) => Array.from(u, (b) => b.toString(16).padStart(2, '0')).join('');
 const fromHex = (h: string) => new Uint8Array((h.match(/.{2}/g) || []).map((x) => parseInt(x, 16)));
 
@@ -270,7 +275,7 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
   const resume = useCallback(async (): Promise<boolean> => {
     let saved: { ch: Challenge; kp: { privateKey: string; publicKey: string }; at: number } | null = null;
     try { saved = JSON.parse(localStorage.getItem(RESUME_KEY) || 'null'); } catch { saved = null; }
-    if (!saved?.ch?.nonce || !saved.kp || Date.now() - Number(saved.at || 0) > 10 * 60 * 1000) return false;
+    if (!saved?.ch?.nonce || !saved.kp || Date.now() - Number(saved.at || 0) > RESUME_MS) return false;
     const mine = ++attempt.current;
     setError(null);
     resumed.current = true;
