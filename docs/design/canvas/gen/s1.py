@@ -68,7 +68,7 @@ M(39, ('Qué se trae', 'A un dispositivo nuevo'), C(RST('Tus chats y comunidades
 
 # ── Lista de chats y navegación
 M(46, ('Buscar', '«presupuesto obra»'), HERO('search', 'Sin resultados', 'No hay chats, mensajes ni archivos con esas palabras en este dispositivo.', 'subtle'),
-  C(R('search', 'Buscar solo «presupuesto»'), R('users', 'Buscar a una persona por su nombre de usuario', href='SolicitudEnviar.dc.html')), N('lock', 'Solo se busca en lo que ya está descifrado aquí. Los mensajes antiguos de otros dispositivos no están.'))
+  C(R('search', 'Buscar solo «presupuesto»'), R('users', 'Buscar a una persona por su nombre de usuario', href='SolicitudEnviar.dc.html')), N('lock', 'Solo se busca en lo que la app ya ha abierto en este dispositivo. Los mensajes más antiguos y los de tus otros dispositivos no están.'))
 M(50, None, HERO('scan', 'No reconocemos este código', 'No es un contacto, un dispositivo, una comunidad ni un pago de Ledger Chat. No lo hemos abierto.', 'warn', True),
   CP('<p class="t3">Contenido del código</p><p class="t2" style="margin-top: 4px; word-break: break-all; color: #15171c">https://promo-regalo.example/xk29</p>'), bar_html=BAR2('Copiar', 'Escanear otro'))
 M(51, None, HERO('camoff', 'Ledger Chat no puede usar la cámara', 'La necesita para escanear códigos. Actívala en Ajustes del teléfono › Ledger Chat › Cámara.', 'subtle', True),

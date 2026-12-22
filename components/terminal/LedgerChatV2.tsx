@@ -3,6 +3,8 @@ import { WalletGlyph } from '@/components/chat/WalletGlyph';
 import { ChatListRow, formatRowTime } from '@/components/chat/list/ChatListRow';
 import { ChatListFilters, ChatListFilterEmpty, ChatListInboxEmpty, ChatListLoading, ChatListSection } from '@/components/chat/list/ChatListChrome';
 import { ArchivedEntry, ArchivedHeader, ArchivedNote } from '@/components/chat/list/ArchivedChats';
+import { LocalSearchResults } from '@/components/chat/list/LocalSearchResults';
+import { localSearch, searchableOf, type SearchChat, type SearchItem, type SearchKind } from '@/lib/chat/local-search';
 import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
 import { DeviceChangeLine } from '@/components/chat/conversation/DeviceChangeLine';
 import { deviceChangesFor, isDeviceNotice, observePeerDevices, readPeerDevices, withDeviceNotices, type DeviceChange } from '@/lib/chat/device-change';
@@ -21,7 +23,7 @@ import { pinLockEnabled } from '@/lib/auth/pin-lock';
 import { walletAddressFromQr } from '@/lib/chat/wallet-qr';
 import { BootWait } from '@/components/layout/BootWait';
 import { MapPin, Copy, LogOut, Trash2, UserPlus, Settings, Clock, Lock, Bell, Users, AlertTriangle, ChevronRight, Wifi, Zap, X, Bookmark } from 'lucide-react';
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo, useDeferredValue } from 'react';
 import Link from 'next/link';
 import { parseValueHandoff, VALUE_HANDOFF_EVENT, type ValueHandoff } from '@/lib/chat/value-handoff';
 import { createPortal } from 'react-dom';
@@ -152,6 +154,7 @@ const ZkWalletPanel = dynamic(() => import('@/components/zk/ZkWalletPanel').then
 const ZkStreamManager = dynamic(() => import('@/components/zk/ZkStreamManager').then(m => m.ZkStreamManager), { ssr: false });
 const ZkInvoiceModal = dynamic(() => import('@/components/zk/ZkInvoiceModal').then(m => m.ZkInvoiceModal), { ssr: false });
 import { encodeStreamPayload, type ZkPaymentStream } from '@/lib/zk/zkStreaming';
+import { giftsOn } from '@/lib/gifts/config';
 import { agreementMessageKind, agreementPreview, isAgreementMessage } from '@/lib/aztec/agreement-message';
 import { PAY_REQUEST_EVENT, isPayPrefill, requestNamedInHistory, type PayPrefill } from '@/lib/payments/request-draft';
 import { parsePaymentMessage } from '@/lib/payments/payment-message';
@@ -178,6 +181,9 @@ import { epochForPeer, RecordEpochError, setRecordEpochProvider } from '@/lib/ch
 import { installRecordWorker } from '@/lib/chat/record-worker';
 import { prepareAttachmentMessage, AttachmentError } from '@/lib/chat/send-attachment';
 const AgreementComposer = dynamic(() => import('@/components/chat/AgreementComposer').then(m => m.AgreementComposer), { ssr: false });
+const GiftShop = dynamic(() => import('@/components/gifts/GiftShop').then(m => m.GiftShop), { ssr: false });
+const GiftOwed = dynamic(() => import('@/components/gifts/GiftOwed').then(m => m.GiftOwed), { ssr: false });
+const GiftWallet = dynamic(() => import('@/components/gifts/GiftWallet').then(m => m.GiftWallet), { ssr: false });
 const PaymentRequestComposer = dynamic(() => import('@/components/chat/PaymentRequestComposer').then(m => m.PaymentRequestComposer), { ssr: false });
 const IncomingPaymentNotifier = dynamic(() => import('@/components/chat/IncomingPaymentNotifier').then(m => m.IncomingPaymentNotifier), { ssr: false });
 import { encodeInvoicePayload, parseInvoicePayload, type ZkInvoice } from '@/lib/zk/zkInvoice';
@@ -474,7 +480,7 @@ function attachVideo(el: HTMLVideoElement | null, stream: MediaStream | null) {
   el.muted = true;
   if (stream && el.paused) el.play().catch(() => {});
 }
-import { Archive, ArchiveRestore, ChevronUp, ChevronDown, MessageSquare, Plus, ArrowUp, WifiOff, Pin, Check, ScanQrCode, Camera, FileText, Sticker, ListChecks, CreditCard, Receipt, Waves, Navigation, Timer, Info, Minimize2, Mail, ShieldCheck, Reply, Forward, Pencil, Flag, MessagesSquare, Globe } from 'lucide-react';
+import { Archive, ArchiveRestore, ChevronUp, ChevronDown, MessageSquare, Plus, ArrowUp, WifiOff, Pin, Check, ScanQrCode, Camera, FileText, Sticker, ListChecks, CreditCard, Receipt, Waves, Navigation, Timer, Info, Minimize2, Mail, ShieldCheck, Reply, Forward, Pencil, Flag, MessagesSquare, Globe, Gift } from 'lucide-react';
 import { MonitorUp, SwitchCamera } from 'lucide-react';
 import { SquarePen, Palette, BellOff, Keyboard, CalendarClock, CalendarPlus, CircleDot, CheckCheck, PinOff, QrCode, AtSign, BookOpen } from 'lucide-react';
 import { MEETING_JOIN_EVENT, MEETINGS_EVENT, loadMeetings, meetingPreview, parseMeeting, rememberMeeting, upcomingMeetings, type StoredMeeting } from '@/lib/chat/meeting';
@@ -892,6 +898,14 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     const handleGlobalKeys = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        // Design 045: with no chat open, Ctrl/⌘ K goes to the list search (it used to arm the
+        // in-chat search, unseen, for the next chat opened).
+        if (!activePeerRef.current) {
+          const field = document.getElementById('ledger-new-chat-input') as HTMLInputElement | null;
+          field?.focus();
+          field?.select();
+          return;
+        }
         setShowSearch(prev => !prev);
       }
       if ((e.metaKey || e.ctrlKey) && e.key === '/') {
@@ -1081,6 +1095,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
   const [inputText, setInputText] = useState('');
   const [peerInput, setPeerInput] = useState('');
+  // Designs 045/046: the list search (lib/chat/local-search.ts) runs on this device over what it has open.
+  // The query is deferred so typing stays smooth; the kind (All, Chats, Messages, Files) starts at All.
+  const [searchKind, setSearchKind] = useState<SearchKind>('all');
+  const listQuery = useDeferredValue(peerInput);
+  useEffect(() => { if (!peerInput.trim()) setSearchKind('all'); }, [peerInput]);
   // (The composer used to lock while a message was on its way, with a 30 s watchdog. Each
   // message now carries its own status instead: lib/chat/optimistic-send.ts.)
   const [sendAnimKey, setSendAnimKey] = useState(0);
@@ -1228,6 +1247,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const [showAgreementComposer, setShowAgreementComposer] = useState(false);
   // Payment requests (lib/payments/payment-message.ts): the composer, and the request being paid.
   const [showRequestComposer, setShowRequestComposer] = useState(false);
+  // Gifts on Base (docs/gifts/README.md): absent while deployments/gifts.json has none.
+  const [showGifts, setShowGifts] = useState(false);
   const [requestAmount, setRequestAmount] = useState('');
   const [payPrefill, setPayPrefill] = useState<PayPrefill | null>(null);
   useEffect(() => {
@@ -9168,6 +9189,98 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   }
 
 
+  // The chats the list can show, before Archived and the filters: shared by the list and by the
+  // search (045), so a chat the list hides (deleted, cleared, a community channel) is never found.
+  const listableChats = () => uniqueChats(conversations)
+    // A chat cleared on this device shows no line until a newer message arrives.
+    .map(conv => previewAfterClear(conv, clearedAtMs(conv.peerAddress, [effectiveAddress, address])))
+    // A deleted chat stays out of the list until a message newer than the deletion.
+    .filter(conv => !hiddenAfterDelete(conv, deletedAtMs(conv.peerAddress, [effectiveAddress, address])))
+    .filter(conv => conv.peerAddress?.toLowerCase() !== address?.toLowerCase())
+    // Community channels open from Communities, never as chats (a channel saved as a chat
+    // before its community was known is hidden here too).
+    .filter(conv => !communityGroupIdsRef.current.has(String(conv.peerAddress || '').toLowerCase()))
+    // …and a community group saved as a chat earlier, recognised by the name the app gave it.
+    .filter(conv => /^0x[0-9a-f]{40}$/i.test(conv.peerAddress || '') || !isLegacyCommunityGroupName(profileNames[String(conv.peerAddress || '').toLowerCase()]));
+
+  const chatIsLocked = (peer: string) => {
+    try { return typeof window !== 'undefined' && !!localStorage.getItem('ledger_locked_' + peer.toLowerCase()); } catch { return false; }
+  };
+
+  /**
+   * Designs 045/046: the search in the list. Chat names, the last line of each chat and the messages
+   * this device has loaded, after the same rules as the thread: cleared, deleted for me, burnt and
+   * locked chats stay out. Pure search (lib/chat/local-search.ts): nothing typed leaves the device.
+   */
+  const renderLocalSearch = () => {
+    const me = String(client?.inboxId || '').toLowerCase();
+    const now = Date.now();
+    const chats: SearchChat[] = [];
+    const items: SearchItem[] = [];
+    const cutOf = new Map<string, number>();
+    const loaded = new Set<string>();
+    for (const m of messages) loaded.add(String(m.conversationId || '').toLowerCase());
+    // Only what the chat shows as words (formatMessagePreview) is searched as words.
+    const textOf = (content: unknown): string | null => {
+      const s = searchableOf(content);
+      if (!s || s.kind !== 'text') return null;
+      const shown = formatMessagePreview(content as string);
+      return shown && shown.endsWith(s.text) ? s.text : null;
+    };
+    for (const conv of listableChats()) {
+      const peer = conv.peerAddress.toLowerCase();
+      chats.push({
+        id: peer,
+        name: verifiedNameOf(conv.peerAddress) || resolveContactName(effectiveAddress, conv.peerAddress) || shortAddr(conv.peerAddress),
+        archived: archivedPeers.has(peer),
+        group: !/^0x[0-9a-f]{40}$/i.test(conv.peerAddress),
+        locked: chatIsLocked(peer),
+      });
+      cutOf.set(peer, clearedAtMs(conv.peerAddress, [effectiveAddress, address]));
+      // A chat with nothing loaded here is still found by its last line (the one the list shows).
+      if (!loaded.has(`dm-${peer}`) && typeof conv.lastMessage === 'string' && !isSystemSignal(conv.lastMessage)) {
+        const text = textOf(conv.lastMessage);
+        if (text) items.push({ id: `last:${peer}`, chatId: peer, atMs: toMs(conv.lastAt), text, lastLine: true });
+      }
+    }
+    for (const m of messages) {
+      const convId = String(m.conversationId || '').toLowerCase();
+      if (!convId.startsWith('dm-') || typeof m.content !== 'string' || isSystemSignal(m.content)) continue;
+      const peer = convId.slice(3);
+      if (!cutOf.has(peer) || !survivesClear(m.sentAtNs, cutOf.get(peer) || 0)) continue;
+      if (!m.id || isHidden(peer, String(m.id)) || (m.burnAtNs && m.burnAtNs <= now)) continue;
+      const mine = !!me && String(m.senderInboxId || '').toLowerCase() === me;
+      const s = searchableOf(m.content);
+      if (s?.kind === 'file') items.push({ id: String(m.id), chatId: peer, atMs: toMs(m.sentAtNs), mine, file: { name: s.name, bytes: s.bytes } });
+      else {
+        const text = textOf(m.content);
+        if (text) items.push({ id: String(m.id), chatId: peer, atMs: toMs(m.sentAtNs), mine, text });
+      }
+    }
+    const open = (peer: string, item?: SearchItem) => {
+      const addr = conversations.find(c => c.peerAddress.toLowerCase() === peer)?.peerAddress || peer;
+      if (chatIsLocked(peer)) { setLockedChatPeer(addr); return; }
+      setActiveCommunity(null); setActivePeer(addr); setShowList(false);
+      // The thread mounts first; then the message is brought into view (lib/chat/reveal-message.ts).
+      if (item && !item.lastLine) window.setTimeout(() => revealMessage(item.id), 400);
+    };
+    return (
+      <LocalSearchResults
+        query={listQuery}
+        result={localSearch(chats, items, listQuery)}
+        kind={searchKind}
+        onKind={setSearchKind}
+        onOpenChat={(peer) => open(peer)}
+        onOpenMessage={(peer, item) => open(peer, item)}
+        onSearchFirstWord={(word) => setPeerInput(word)}
+        onFindUsername={() => setShowUserSearch(true)}
+        avatar={(peer) => <Avatar address={conversations.find(c => c.peerAddress.toLowerCase() === peer)?.peerAddress || peer} size={40} />}
+        timeOf={(ms) => formatRowTime(ms)}
+        bytesOf={formatBytes}
+      />
+    );
+  };
+
   return (
     <TuringShieldGate>
       {/* [LAYOUT FIX] This wrapper must be h-full flex-col so that `flex-1 min-h-0`
@@ -9408,7 +9521,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           })()}
 
           {/* Filters for the chat list */}
-          {(sidebarTab === 'chats' || sidebarTab === 'contacts') && conversations.length > 0 && (
+          {(sidebarTab === 'chats' || sidebarTab === 'contacts') && conversations.length > 0 && !peerInput.trim() && (
             <ChatListFilters value={chatFilter} onChange={setChatFilter} unreadChats={conversations.filter(c => (c.unreadCount || 0) > 0 && !archivedPeers.has(c.peerAddress.toLowerCase())).length} />
           )}
         </div>
@@ -9473,6 +9586,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               <SyncStatusStrip />
               {/* Text another app shared into Ledger Chat: pick the chat (9 Dec 2026). */}
               <SharedTextBanner place="list" />
+              {/* Designs 045/046: while the field has text, the list is the search on this device. */}
+              {sidebarTab === 'chats' && peerInput.trim() && conversations.length > 0 ? renderLocalSearch() : (<>
               {/* Design 044: "Archived" and how many; inside, a header with Back and the count. */}
               {conversations.length > 0 && showArchived ? (
                 <ArchivedHeader count={archivedChatCount} onBack={() => setShowArchived(false)} />
@@ -9514,17 +9629,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 return PAY.some(p => inner.startsWith(p)) || /^(Payment|Private payment|Invoice|Private tip|Payment stream|Escrow|Private agreement)/i.test(formatMessagePreview(raw).replace(/^[^A-Za-z]+/, ''));
               };
               // One line per person, whichever path added it (React keys are the address too).
-              const list = uniqueChats(conversations)
-                // A chat cleared on this device shows no line until a newer message arrives.
-                .map(conv => previewAfterClear(conv, clearedAtMs(conv.peerAddress, [effectiveAddress, address])))
-                // A deleted chat stays out of the list until a message newer than the deletion.
-                .filter(conv => !hiddenAfterDelete(conv, deletedAtMs(conv.peerAddress, [effectiveAddress, address])))
-                .filter(conv => conv.peerAddress?.toLowerCase() !== address?.toLowerCase())
-                // Community channels open from Communities, never as chats (a channel saved as a chat
-                // before its community was known is hidden here too).
-                .filter(conv => !communityGroupIdsRef.current.has(String(conv.peerAddress || '').toLowerCase()))
-                // …and a community group saved as a chat earlier, recognised by the name the app gave it.
-                .filter(conv => /^0x[0-9a-f]{40}$/i.test(conv.peerAddress || '') || !isLegacyCommunityGroupName(profileNames[String(conv.peerAddress || '').toLowerCase()]))
+              const list = listableChats()
                 .filter(conv => showArchived ? archivedPeers.has(conv.peerAddress.toLowerCase()) : !archivedPeers.has(conv.peerAddress.toLowerCase()))
                 .filter(conv => chatFilter === 'all' ? true
                   : chatFilter === 'unread' ? (conv.unreadCount || 0) > 0
@@ -9643,6 +9748,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             })()
           )}
               {showArchived && conversations.length > 0 && <ArchivedNote />}
+              </>)}
             </>
           )}
 
@@ -10427,6 +10533,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                             { id: 'poll', group: 'Plan', icon: <ListChecks size={19} strokeWidth={1.8} />, label: tr("Poll"), sublabel: tr("Ask a question with options"), onClick: () => { setShowPollCreator(true); setShowAppDrawer(false); } },
                             { id: 'meeting', group: 'Plan', icon: <CalendarPlus size={19} strokeWidth={1.8} />, label: tr("Schedule a call"), sublabel: tr("Voice or video, at a set time"), onClick: () => { setShowMeetingSheet(true); setShowAppDrawer(false); } },
                             { id: 'schedule', group: 'Plan', icon: <CalendarClock size={19} strokeWidth={1.8} />, label: tr("Schedule a message"), sublabel: tr("Write now, send later"), onClick: () => { setShowScheduleSheet(true); setShowAppDrawer(false); } },
+                            ...(peerIsWallet && giftsOn() ? [{ id: 'gift', group: 'Share' as const, icon: <Gift size={19} strokeWidth={1.8} />, label: tr("Gift"), sublabel: tr("Something to keep, on Base"), onClick: () => { setShowGifts(true); setShowAppDrawer(false); } }] : []),
                             ...(peerIsWallet ? [
                               { id: 'zkmoney', group: 'Pay' as const, icon: <ShieldCheck size={19} strokeWidth={1.8} />, label: tr("Private payment"), sublabel: tr("Amount and recipient hidden, {network}", { network: networkLabel() }), onClick: () => { (zkPeerRef.current = activePeerRef.current || activePeer, setShowZkModal(true)); setShowAppDrawer(false); } },
                               { id: 'zkinvoice', group: 'Pay' as const, icon: <Receipt size={19} strokeWidth={1.8} />, label: tr("Request a payment"), sublabel: tr("Ask privately in this chat"), onClick: () => { setShowRequestComposer(true); setShowAppDrawer(false); } },
@@ -11949,8 +12056,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
              animate={{ opacity: 1, x: 0 }}
              exit={{ opacity: 0, x: '100%' }}
              transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-             className="fixed inset-y-0 right-0 w-full sm:w-[420px] max-w-full z-[500] shadow-2xl"
+             className="fixed inset-y-0 right-0 w-full sm:w-[420px] max-w-full z-[500] shadow-2xl flex flex-col"
            >
+             <div className="flex-1 min-h-0">
              <ZkWalletPanel
                address={address || ''}
                onClose={() => { setShowZkWallet(false); setZkWalletInitialSheet(null); }}
@@ -11960,6 +12068,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                  setZkWalletInitialSheet(null);
                }}
              />
+             </div>
+             {giftsOn() && <GiftWallet address={address} />}
            </motion.div>
          )}
        </AnimatePresence>
@@ -11974,6 +12084,17 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
            onSend={(message: string) => executeSend(message)}
            onOpenWallet={() => { setShowAgreementComposer(false); setShowZkWallet(true); }}
          />
+       )}
+
+       {showGifts && activePeer && /^0x[0-9a-fA-F]{40}$/.test(activePeer) && (
+         <GiftShop
+           peer={{ address: activePeer as `0x${string}`, name: getDisplayName(activePeer), send: (text: string) => executeSend(text) }}
+           onClose={() => setShowGifts(false)}
+         />
+       )}
+       {/* One that is already theirs and whose message never went out */}
+       {!showGifts && giftsOn() && activePeer && /^0x[0-9a-fA-F]{40}$/.test(activePeer) && (
+         <GiftOwed peer={{ address: activePeer as `0x${string}`, name: getDisplayName(activePeer), send: (text: string) => executeSend(text) }} />
        )}
 
        {/* ── Payment request: amount, token, note and expiry; paid to the address verified in this chat ── */}
