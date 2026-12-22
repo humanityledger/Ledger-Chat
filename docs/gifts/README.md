@@ -6,6 +6,8 @@ Regalos coleccionables que se mandan dentro de un chat, se pagan en USDC y viven
 
 Cinco objetos en 3D: Sealed letter, First snow, Secret heart, Night owl y The crossing. Cada uno tiene 6 acabados, 24 fondos y 24 símbolos. Su número en la cadena **es** esa combinación, así que no puede haber dos iguales. Cada acabado tiene un tope (la suma de los cinco es de 5.730 regalos).
 
+Tocados, hacen algo suyo: la carta suelta la cinta, se abre y enseña la nota de quien la manda; la bola se agita y salen las auroras; la llave del corazón gira y se abre como un relicario; el búho despliega las alas y despega; las dos burbujas de la joya giran alrededor de la piedra y vuelven a encajar. Los tres acabados más escasos llevan además piedras, detalles propios y luz detrás; la app dice cuáles (`extras` en `lib/gifts/catalogue.ts`).
+
 Quien regala elige y ve exactamente lo que paga. No hay sorteo: pagar por una sorpresa con rarezas es lo que varios países tratan como juego de azar.
 
 ## El recorrido
@@ -15,6 +17,10 @@ Quien regala elige y ve exactamente lo que paga. No hay sorteo: pagar por una so
 3. Nuestro servicio la envía y paga el gas. El USDC va de tu cuenta a la tesorería, y el regalo a la otra persona, en la misma transacción.
 4. La otra persona ve una caja cerrada en el chat, la abre y aparece en su perfil.
 5. Después puede pasarlo a otra persona gratis o venderlo. En una venta, quien vende recibe el 98 % y la tesorería el 2 % (fijo en el contrato).
+
+**Si algo se corta a mitad.** La app apunta el regalo en el dispositivo antes de enviarlo y lo borra cuando su mensaje ha salido (`lib/gifts/outbox.ts`). Si se pierde la respuesta de la red, pregunta a la cadena: si el regalo ya es de la otra persona, manda el mensaje y no vuelve a cobrar. Si se cerró la página, el chat ofrece enviarlo la próxima vez.
+
+**En la wallet.** Al pie de la wallet privada hay una fila con los regalos de la cuenta y su USDC en Base (`components/gifts/GiftWallet.tsx`). Dice que son públicos y que no forman parte del saldo privado: están en Base, no en Aztec.
 
 ## Qué queda en la cadena y qué no
 
@@ -69,6 +75,8 @@ Hecho y comprobado (`test/unit/gifts`, `scripts/ui/gifts-e2e.ts`):
 | 4. Tesorería y dueño del contrato en una multifirma | Operador |
 | 5. Desplegar en Base y encender | Operador |
 
-Con dinero de verdad (cadena 8453) la app **se niega** a mostrar regalos mientras `audit` sea `null`, diga lo que diga `enabled`. Las ventas entre personas empiezan cerradas en el contrato.
+Con dinero de verdad (cadena 8453) la app **se niega** a mostrar regalos mientras `audit` sea `null`, diga lo que diga `enabled`. Las ventas entre personas empiezan cerradas en el contrato. **Antes de abrirlas falta una pieza:** quien vende cobra USDC en su dirección de Base y la app se lo enseña, pero todavía no puede mandarlo a otro sitio desde ella.
 
 Para el paso 1: `npx hardhat run scripts/gifts/deploy.cjs --network baseSepolia`, y copiar en `deployments/gifts.json` la dirección que imprime. En el servidor, `GIFTS_RELAYER_KEY` (una clave nueva, solo con ETH para gas) y, si se quiere, `GIFTS_RPC_URL` y `GIFTS_RELAY_DAILY_MAX`.
+
+Después de tocar algo en `components/gifts/three`, se vuelven a dibujar las imágenes fijas con `node scripts/gifts/stills.mjs`.

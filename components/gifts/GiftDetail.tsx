@@ -3,12 +3,12 @@
 import React, { useState } from 'react';
 import { ArrowRight, ExternalLink } from 'lucide-react';
 import type { Address } from 'viem';
-import { BACKDROPS, GIFTS, SYMBOLS, giftParts, share, usdcText } from '@/lib/gifts/catalogue';
+import { BACKDROPS, GIFTS, SYMBOLS, extras, giftParts, share, usdcText } from '@/lib/gifts/catalogue';
 import { askPrice, buyGift, passGiftOn, type Step } from '@/lib/gifts/client';
 import { giftsConfig } from '@/lib/gifts/config';
 import { GIFT_ERRORS, GiftError } from '@/lib/gifts/errors';
-import { buildGiftMessage } from '@/lib/gifts/message';
 import { nameOf } from '@/lib/gifts/names';
+import { dropOwed, keepOwed, messageOf, whereIs } from '@/lib/gifts/outbox';
 import { myAccount, useGiftSigner } from '@/lib/gifts/signer';
 import { stillOf } from '@/lib/gifts/picture';
 import { useLocale, useT } from '@/lib/i18n/client';
@@ -30,7 +30,12 @@ export function GiftDetail({ id, onClose, peer, note }: { id: bigint; onClose: (
   const run = async (f: () => Promise<{ pending?: boolean } | void>): Promise<void> => { setError(null); setBusy(t('Checking')); try { const r = await f(); giftsChanged(); setPrice(null); setAsk(false); if (r?.pending) setError(t(GIFT_ERRORS.PENDING)); } catch (e) { setError(e instanceof GiftError ? t(e.message) : t(GIFT_ERRORS.NETWORK)); again(); } finally { setBusy(null); } };
   const units = price !== null && /^\d{1,7}([.,]\d{1,2})?$/.test(price.trim()) ? BigInt(Math.round(Number(price.trim().replace(',', '.')) * 100)) * 10_000n : null;
 
-  const pass = (): Promise<void> => run(async () => { const { txHash } = await passGiftOn({ id, to: peer!.address, signer: signer!, step }); await peer!.send(buildGiftMessage({ config: config!, gift: id, txHash })); onClose(); });
+  const pass = (): Promise<void> => run(async () => {
+    const it = { kind: 'pass', from: signer!.address, to: peer!.address, gift: id.toString() } as const; let kept = keepOwed(it);
+    try { const { txHash } = await passGiftOn({ id, to: peer!.address, signer: signer!, step }); kept = keepOwed({ ...it, txHash }); } catch (e) { const lost = !(e instanceof GiftError) || e.code === 'NETWORK', now = lost && kept ? await whereIs(kept).catch(() => 'waiting' as const) : 'never'; if (now !== 'theirs') { if (!lost) dropOwed(kept); throw e; } }
+    // If the message does not go out, it stays in the outbox and the chat offers to send it (GiftOwed)
+    if (kept && (await peer!.send(messageOf(kept))) !== false) dropOwed(kept); onClose();
+  });
   const row = (label: string, value: React.ReactNode, extra?: string) => <tr><th scope="row">{label}</th><td>{value}{extra && <em>{extra}</em>}</td></tr>;
 
   return (
@@ -44,6 +49,7 @@ export function GiftDetail({ id, onClose, peer, note }: { id: bigint; onClose: (
           {view && Number(view.owner) !== 0 && row(t('Owner'), who(view.owner))}
           {view && Number(view.giver) !== 0 && row(t('First given by'), who(view.giver))}
           {row(t('Finish'), t(finish.name), view ? share(view.modelCap, view.seriesCap) : undefined)}
+          {extras(g.gift, g.finish).length > 0 && row(t('Details'), extras(g.gift, g.finish).map((x) => t(x)).join(' · '))}
           {row(t('Backdrop'), t(back.name))}
           {row(t('Symbol'), t(SYMBOLS[g.symbol].name))}
           {view && row(t('Given so far'), t('{a} of {b}', { a: n(view.seriesIssued), b: n(view.seriesCap) }))}

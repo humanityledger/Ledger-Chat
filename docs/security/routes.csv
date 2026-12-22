@@ -89,6 +89,7 @@ route,methods,is_public,auth_mechanism,tables,file_path
 "/api/chat/username","UNKNOWN",false,"getVerifiedCaller","chatUsername","app/api/chat/username/route.ts"
 "/api/chat/users/search","GET",false,"getVerifiedCaller","none","app/api/chat/users/search/route.ts"
 "/api/communities","GET|POST",true,"none","none","app/api/communities/route.ts"
+"/api/docs/whats-new","GET",false,"requireWallet","none","app/api/docs/whats-new/route.ts"
 "/api/forum/settings","GET|POST",true,"none","none","app/api/forum/settings/route.ts"
 "/api/g8/blocks","GET",false,"requireWallet","none","app/api/g8/blocks/route.ts"
 "/api/g8/challenge","POST",false,"requireWallet","none","app/api/g8/challenge/route.ts"

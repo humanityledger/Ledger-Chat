@@ -23,9 +23,20 @@ export const GIFTS: readonly Gift[] = [
   { kind: 'letter', name: 'Sealed letter', line: 'Touch the seal and it opens.', finishes: finishes(['Ivory', 'Rose', 'Midnight', 'Forest', 'Lilac', 'Gilded'], [2.99, 3.99, 4.99, 6.99, 12.99, 29.99], [576, 480, 384, 240, 120, 48]) },
   { kind: 'globe', name: 'First snow', line: 'Turn it and it snows.', finishes: finishes(['Walnut', 'Cherry', 'Ink', 'Porcelain', 'Violet', 'Gilded'], [6.99, 7.99, 9.99, 14.99, 24.99, 59.99], [480, 384, 288, 192, 96, 36]) },
   { kind: 'heart', name: 'Secret heart', line: 'Only its key opens it.', finishes: finishes(['Ruby', 'Blush', 'Sapphire', 'Emerald', 'Obsidian', 'Pearl'], [9.99, 11.99, 14.99, 19.99, 39.99, 89.99], [384, 288, 216, 144, 72, 24]) },
-  { kind: 'owl', name: 'Night owl', line: 'It keeps your key while you sleep.', finishes: finishes(['Dusk', 'Barn', 'Snow', 'Moss', 'Rose', 'Onyx'], [14.99, 16.99, 19.99, 29.99, 59.99, 129.99], [288, 216, 168, 108, 54, 18]) },
+  { kind: 'owl', name: 'Night owl', line: 'Awake while you sleep.', finishes: finishes(['Dusk', 'Barn', 'Snow', 'Moss', 'Rose', 'Onyx'], [14.99, 16.99, 19.99, 29.99, 59.99, 129.99], [288, 216, 168, 108, 54, 18]) },
   { kind: 'crossing', name: 'The crossing', line: 'The mark of Ledger Chat, as a jewel.', finishes: finishes(['Classic', 'Coral', 'Lagoon', 'Amethyst', 'Night', 'Solid gold'], [39.99, 44.99, 49.99, 69.99, 129.99, 299.99], [144, 108, 84, 54, 27, 9]) },
 ];
+
+const STONES = 'Set with stones', LIGHT = 'Light behind it';
+/** What the three scarcest finishes have and the others do not. The drawing is in components/gifts/three. */
+const MORE: Readonly<Record<GiftKind, readonly (readonly string[])[]>> = {
+  letter: [['Gold corners'], ['Gold corners', STONES], ['Gold corners', STONES, LIGHT]],
+  globe: [[STONES], [STONES, 'Gold leaves hold the glass'], [STONES, 'Gold leaves hold the glass', 'Golden snow', LIGHT]],
+  heart: [[STONES], [STONES, 'Stones on its branches'], [STONES, 'Stones on its branches', LIGHT]],
+  owl: [[STONES], [STONES, LIGHT], [STONES, LIGHT]],
+  crossing: [[STONES], [STONES, 'Stones circle it'], [STONES, 'Stones circle it', LIGHT]],
+};
+export const extras = (gift: number, finish: number): readonly string[] => MORE[GIFTS[gift].kind][finish - 3] ?? [];
 
 const b = (name: string, center: string, edge: string, ink = '#ffffff', mark = '#000000'): GiftBackdrop => ({ name, center, edge, ink, mark });
 export const BACKDROPS: readonly GiftBackdrop[] = [

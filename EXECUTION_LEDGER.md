@@ -694,4 +694,5 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 ## 22 Dec 2026 — Overlap (game) and gifts on Base
 - Overlap replaces Night Shift at /play; its stages and levels are wallpapers and themes in the chat (docs/launch/OVERLAP.md).
 - Gifts: LedgerChatGifts.sol, five 3D gifts, relay, chat cards, profile shelf. Nothing deployed, off (docs/gifts/README.md, docs/audit/VERIFICATION_2026-12-22_GIFTS.md). Base mainnet refuses while audit is null.
-- Evidence: 5,559 unit tests, scripts/ui/gifts-e2e.ts 15/15 on an in-memory chain. Open: external audit, Base Sepolia deployment, legal review, real phones.
+- Second pass, same day: the five gifts and the box remade (craft.ts: cut stones, engraved enamel, joined geometry), each with its own act; the three scarcest finishes have details of their own; an outbox so a lost answer neither loses a gift nor charges twice; the gifts at the foot of the private wallet (components/zk untouched); scripts/gifts/stills.mjs. PR 642 had been merged into claude/overlap-game, not main.
+- Evidence: 5,617 unit tests, scripts/ui/gifts-e2e.ts 22/22 on an in-memory chain. Open: external audit, Base Sepolia deployment, legal review, real phones.

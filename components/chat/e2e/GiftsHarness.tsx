@@ -9,8 +9,10 @@ import React, { useEffect, useState } from 'react';
 import { privateKeyToAccount } from 'viem/accounts';
 import type { Address, Hex } from 'viem';
 import { AgreementCard } from '@/components/chat/AgreementCard';
+import { GiftOwed } from '@/components/gifts/GiftOwed';
 import { GiftShelf } from '@/components/gifts/GiftShelf';
 import { GiftShop } from '@/components/gifts/GiftShop';
+import { GiftWallet } from '@/components/gifts/GiftWallet';
 import { giftsChanged } from '@/components/gifts/useGift';
 import { localChainForTests } from '@/lib/gifts/config';
 import { saveLocalContact } from '@/lib/wallet/localAddressBook';
@@ -34,6 +36,8 @@ export default function GiftsHarness() {
       {messages.map((m) => <div key={m.id} data-testid="message" className={m.mine ? 'flex justify-end' : 'flex justify-start'}><AgreementCard raw={m.text} isMe={m.mine} /></div>)}
       <div className="rounded-2xl bg-white"><GiftShelf address={privateKeyToAccount(it.key).address} own /></div>
       <div className="rounded-2xl bg-white" data-testid="peer-shelf"><GiftShelf address={it.peer.address} /></div>
+      <div className="max-w-[420px] overflow-hidden rounded-2xl bg-white"><GiftWallet address={privateKeyToAccount(it.key).address} /></div>
+      {!shop && <GiftOwed peer={{ ...it.peer, send }} />}
       {shop && <GiftShop peer={{ ...it.peer, send }} onClose={() => setShop(false)} />}
     </div>
   );

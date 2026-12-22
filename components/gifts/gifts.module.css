@@ -110,6 +110,26 @@
 .told .two { margin-top: 16px; }
 .later { position: absolute; left: 50%; bottom: max(22px, calc(env(safe-area-inset-bottom) + 10px)); transform: translateX(-50%); min-height: 44px; padding: 0 22px; font-size: 16px; font-weight: 600; color: inherit; }
 .shelf { padding: 14px 16px; }
+.more { margin: 7px 0 0; font-size: 14px; color: #4a505c; }
+
+/* A gift whose message did not go out, over the composer */
+.owed { position: fixed; z-index: 260; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 92px); max-width: 440px; margin: 0 auto; padding: 14px; border-radius: 22px; background: #fff; color: #15171c; box-shadow: 0 0 0 1px rgba(16, 24, 40, .08), 0 14px 40px rgba(16, 24, 40, .22); animation: up .35s cubic-bezier(.2, .9, .3, 1.1) both; }
+.owed p { margin: 0 4px 11px; font-size: 15px; line-height: 1.4; }
+
+/* At the foot of the private wallet */
+.purse { display: flex; align-items: center; gap: 12px; flex: none; width: 100%; min-height: 64px; padding: 9px 18px calc(env(safe-area-inset-bottom) + 9px); border-top: 1px solid #e4e7ec; background: #fff; color: #15171c; text-align: left; }
+.purse:focus-visible { outline: 2px solid #15171c; outline-offset: -4px; }
+.purse > span:nth-last-of-type(1) { flex: 1; min-width: 0; }
+.purse strong { display: block; font-size: 16px; font-weight: 650; }
+.purse small { display: block; font-size: 13.5px; color: #4a505c; }
+.pile { display: flex; flex: none; }
+.pile .art { width: 44px; height: 44px; border-radius: 14px; box-shadow: 0 0 0 2.5px #fff; }
+.pile .art + .art { margin-left: -16px; }
+.funds { padding: 14px 15px; border-radius: 18px; background: #f4f5f7; }
+.funds p { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 9px; font-size: 15px; }
+.funds strong { font-size: 21px; font-weight: 720; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.funds button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 13px; background: #fff; font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.funds small { display: block; margin-top: 8px; font-size: 13.5px; color: #4a505c; }
 
 @media (min-width: 720px) { .scrim { align-items: center; padding: 20px; } .sheet { border-radius: 28px; } .five { grid-template-columns: repeat(3, 1fr); } .five li:first-child { grid-column: auto / span 2; } }
-@media (prefers-reduced-motion: reduce) { .scrim, .sheet, .open, .told, .card[data-boxed] .pic img { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .scrim, .sheet, .open, .told, .owed, .card[data-boxed] .pic img { animation: none !important; } }
