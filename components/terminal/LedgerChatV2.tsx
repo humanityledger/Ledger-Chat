@@ -203,6 +203,10 @@ import { getPeerProfile, requestPeerProfile, setPeerProfile, subscribePeerProfil
 import { canMove as canMoveCall } from '@/lib/calls/machine';
 import { coldContactDecision, quarantinePeer, setAdmittedPeers } from '@/lib/g8/quarantine';
 import { compareChats, newerLastAt, orderChats, uniqueChats } from '@/lib/chat/chat-order';
+import type { ListFilter } from '@/components/chat/list/ChatListChrome';
+import { ChatFolderEditor, ChatFoldersSheet } from '@/components/chat/list/ChatFolders';
+import { canFileChat, createFolder, deleteFolder, editFolder, folderChatCount, folderFilter, folderIdOfFilter, folderProblemText, inFolder, type FolderProblem } from '@/lib/chat/chat-folders';
+import { useChatFolders } from '@/lib/chat/use-chat-folders';
 import { clipPreview, groupDmEntriesByPeer, isEmptyChatLine, normalizeChatList, peerKey, profileNameOrNull, queueMessageId, readMarkMs } from '@/lib/chat/chat-list';
 import { isPasskeySession, signWithPasskey } from '@/lib/g8/passkeyAccount';
 import { IdentityWelcome } from '@/components/personhood/IdentityWelcome';
@@ -1556,7 +1560,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const [showHeaderMenu, setShowHeaderMenu] = useState(false);
   const [showSidebarMore, setShowSidebarMore] = useState(false);
   // Chat list filter chips (All, Unread, Groups, Payments).
-  const [chatFilter, setChatFilter] = useState<'all' | 'unread' | 'groups' | 'payments'>('all');
+  // Design 052: or one of your folders (`folder:<id>`).
+  const [chatFilter, setChatFilter] = useState<ListFilter>('all');
   const [linkPreview, setLinkPreview] = useState<{ url: string, title: string, description: string, image?: string } | null>(null);
 
   // ─── WebRTC Call State Machine ───────────────────────────────────────────────
@@ -1733,6 +1738,20 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   useBackLayer(showCallSettings, () => setShowCallSettings(false), compactLayout);
   useBackLayer(showE2EE, () => setShowE2EE(false), compactLayout);
   useBackLayer(showProfile, () => setShowProfile(false), compactLayout);
+
+  // ── Design 052: chat folders. Only between your own devices (lib/chat/chat-folders.ts). ──
+  const { folders: chatFolders, write: writeFolders } = useChatFolders(address);
+  const [foldersOpen, setFoldersOpen] = useState(false);
+  const [folderEdit, setFolderEdit] = useState<string | null>(null); // a folder id, or 'new'
+  const activeFolder = useMemo(() => {
+    const id = folderIdOfFilter(chatFilter);
+    return id ? chatFolders.find(f => f.id === id) ?? null : null;
+  }, [chatFilter, chatFolders]);
+  // The folder on screen was deleted (here or on another device): back to All.
+  useEffect(() => { if (folderIdOfFilter(chatFilter) && !activeFolder) setChatFilter('all'); }, [chatFilter, activeFolder]);
+  useBackLayer(foldersOpen, () => setFoldersOpen(false), compactLayout);
+  useBackLayer(!!folderEdit, () => setFolderEdit(null), compactLayout);
+  const openFolderFilter = (f: ListFilter) => { setChatFilter(f); setShowArchived(false); setFoldersOpen(false); };
 
   // [ARCH-FIX] Deterministic PeerID derivation — mirrors the logic in PeerJS initialization.
   // Both caller and receiver can compute each other's PeerID from the wallet address alone.
@@ -9389,7 +9408,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
           {/* Filters for the chat list */}
           {(sidebarTab === 'chats' || sidebarTab === 'contacts') && conversations.length > 0 && (
-            <ChatListFilters value={chatFilter} onChange={setChatFilter} unreadChats={conversations.filter(c => (c.unreadCount || 0) > 0 && !archivedPeers.has(c.peerAddress.toLowerCase())).length} />
+            <ChatListFilters value={chatFilter} onChange={setChatFilter} unreadChats={conversations.filter(c => (c.unreadCount || 0) > 0 && !archivedPeers.has(c.peerAddress.toLowerCase())).length} folders={chatFolders} onFolders={() => setFoldersOpen(true)} />
           )}
         </div>
 
@@ -9509,13 +9528,14 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 .filter(conv => chatFilter === 'all' ? true
                   : chatFilter === 'unread' ? (conv.unreadCount || 0) > 0
                   : chatFilter === 'groups' ? !/^0x[0-9a-f]{40}$/i.test(conv.peerAddress)
-                  : isPaymentChat(conv))
+                  : chatFilter === 'payments' ? isPaymentChat(conv)
+                  : inFolder(activeFolder, conv.peerAddress))
                 // Pinned first, then the last message (sent or received), newest at the top
                 // (lib/chat/chat-order.ts). Decided here, at render, so every update path agrees.
                 .sort((a, b) => compareChats(a, b, pinnedPeers));
               if (list.length === 0) {
                 return (
-                  <ChatListFilterEmpty filter={chatFilter} />
+                  <ChatListFilterEmpty filter={chatFilter} onAddChats={activeFolder ? () => setFolderEdit(activeFolder.id) : undefined} />
                 );
               }
               // Pinned chats come first (compareChats): two cards, "Pinned · n" and "Chats" (designs 040, 057).
@@ -12088,6 +12108,68 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         onMute={muteFor}
         onClose={() => setMuteSheetPeer(null)}
       />
+
+      {/* Design 052: the folders and the sheet that creates or edits one. */}
+      {(foldersOpen || folderEdit) && (() => {
+        const me = (address || '').toLowerCase();
+        const chats = uniqueChats<ConversationMeta>(conversations)
+          .filter(c => !hiddenAfterDelete(c, deletedAtMs(c.peerAddress, [effectiveAddress, address])))
+          .filter(c => c.peerAddress && c.peerAddress.toLowerCase() !== me && canFileChat(c.peerAddress))
+          .filter(c => !communityGroupIdsRef.current.has(c.peerAddress.toLowerCase()));
+        const listed = new Set(chats.map(c => c.peerAddress.toLowerCase()));
+        const editing = folderEdit && folderEdit !== 'new' ? chatFolders.find(f => f.id === folderEdit) ?? null : null;
+        return (
+          <>
+            <ChatFoldersSheet
+              open={foldersOpen}
+              folders={chatFolders}
+              countOf={f => folderChatCount(f, listed)}
+              onClose={() => setFoldersOpen(false)}
+              onOpenFolder={id => openFolderFilter(folderFilter(id))}
+              onEditFolder={id => { setFoldersOpen(false); setFolderEdit(id); }}
+              onPayments={() => openFolderFilter('payments')}
+              onNewFolder={() => { setFoldersOpen(false); setFolderEdit('new'); }}
+            />
+            {folderEdit && (folderEdit === 'new' || editing) && (
+              <ChatFolderEditor
+                key={folderEdit}
+                open
+                folder={editing}
+                folders={chatFolders}
+                chats={[...chats].sort((a, b) => compareChats(a, b, pinnedPeers)).map(c => ({
+                  peer: c.peerAddress.toLowerCase(),
+                  label: getDisplayName(c.peerAddress),
+                  avatar: /^0x[0-9a-f]{40}$/i.test(c.peerAddress) ? <UserAvatar address={c.peerAddress} size={40} /> : undefined,
+                }))}
+                onClose={() => setFolderEdit(null)}
+                onSave={(name, peers) => {
+                  const refuse = (problem: FolderProblem) => { const [k, p] = folderProblemText(problem); toast.error(tr(k, p)); };
+                  if (editing) {
+                    const edited = editFolder(chatFolders, editing, name, peers);
+                    if ('problem' in edited) { refuse(edited.problem); return; }
+                    writeFolders(edited.changes);
+                    setFolderEdit(null);
+                    toast.success(tr("Folder saved"));
+                    return;
+                  }
+                  const made = createFolder(chatFolders, name, peers);
+                  if ('problem' in made) { refuse(made.problem); return; }
+                  writeFolders(made.changes);
+                  setFolderEdit(null);
+                  openFolderFilter(folderFilter(made.folder.id));
+                  toast.success(tr("Folder created"));
+                }}
+                onDelete={editing ? () => {
+                  writeFolders(deleteFolder(editing));
+                  if (chatFilter === folderFilter(editing.id)) setChatFilter('all');
+                  setFolderEdit(null);
+                  toast.success(tr("Folder deleted"));
+                } : undefined}
+              />
+            )}
+          </>
+        );
+      })()}
 
       <PermissionSheet
         ask={permissionAsk}

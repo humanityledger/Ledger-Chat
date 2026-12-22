@@ -13,6 +13,8 @@
  *   /chat?e2e=chatlist&state=archived  the archived chats (044): Back, title, count and the note
  *   /chat?e2e=chatlist&state=contacts  the Contacts tab (188): how many, verified people, the rest
  *   /chat?e2e=chatlist&state=stories   the stories row above the list (040): yours, unseen, seen
+ *   /chat?e2e=chatlist&state=folders  the folder chips and the Folders sheet (052)
+ *   /chat?e2e=chatlist&state=folder-edit  editing a folder: its name and its chats (052)
  *   /chat?e2e=conversation             a conversation with every message kind (and, from 1400 px,
  *                                      the details column, design 061)
  *   /chat?e2e=conversation&sheet=<n>   with a sheet open over it (ChatSheetsHarness: burn, safety,
@@ -30,7 +32,9 @@ import SwipeableConversationRow from '@/components/chat/SwipeableConversationRow
 import { canvasStyle, canvasTone, chatThemeStyle } from '@/components/chat/ThemePickerSheet';
 import { DEFAULT_CHAT_THEME_ID, findChatTheme } from '@/lib/chat/themes';
 import { ChatListRow, formatRowTime } from '@/components/chat/list/ChatListRow';
-import { ChatListFilterEmpty, ChatListFilters, ChatListInboxEmpty, ChatListLoading, ChatListSection, type ChatFilter } from '@/components/chat/list/ChatListChrome';
+import { ChatListFilterEmpty, ChatListFilters, ChatListInboxEmpty, ChatListLoading, ChatListSection, type ListFilter } from '@/components/chat/list/ChatListChrome';
+import { ChatFolderEditor, ChatFoldersSheet } from '@/components/chat/list/ChatFolders';
+import { folderIdOfFilter, inFolder, type ChatFolder } from '@/lib/chat/chat-folders';
 import { ArchivedHeader, ArchivedNote } from '@/components/chat/list/ArchivedChats';
 import { ContactsList } from '@/components/chat/list/ContactsList';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
@@ -46,7 +50,15 @@ import { FIXTURE_CHATS, FIXTURE_CONTACTS, FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAG
 
 const param = (k: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null);
 
-function passes(c: FixtureChat, f: ChatFilter) {
+/** Design 052: two folders, as LedgerChatV2 reads them from the sync store. */
+const HARNESS_FOLDERS: ChatFolder[] = [
+  { id: 'harnesswork1', name: 'Work', peers: ['0x1111111111111111111111111111111111111111', '0x2222222222222222222222222222222222222222'] },
+  { id: 'harnessfam01', name: 'Family', peers: ['group-harness-family'] },
+];
+
+function passes(c: FixtureChat, f: ListFilter) {
+  const folderId = folderIdOfFilter(f);
+  if (folderId) return inFolder(HARNESS_FOLDERS.find(x => x.id === folderId), c.peerAddress);
   if (f === 'unread') return c.unread > 0;
   if (f === 'groups') return c.kind !== 'dm';
   if (f === 'payments') return /payment/i.test(c.preview || '');
@@ -65,8 +77,12 @@ function HarnessStories() {
 }
 
 function ChatList({ empty, loading, archived = false, stories = false, activePeer, onOpen }: { empty: boolean; loading?: boolean; archived?: boolean; stories?: boolean; activePeer: string | null; onOpen: (p: string) => void }) {
-  const [filter, setFilter] = useState<ChatFilter>('all');
+  const [filter, setFilter] = useState<ListFilter>('all');
   const [query, setQuery] = useState('');
+  // &state=folders | folder-edit (052): the folder chips, with the sheet or the editor open.
+  const folderState = param('state') === 'folders' || param('state') === 'folder-edit';
+  const [foldersOpen, setFoldersOpen] = useState(param('state') === 'folders');
+  const [folderEdit, setFolderEdit] = useState<string | null>(param('state') === 'folder-edit' ? HARNESS_FOLDERS[0].id : null);
   // &state=archived: the chats that are not pinned stand in for the archived ones.
   const chats = empty ? [] : archived ? FIXTURE_CHATS.filter(c => !c.pinned) : FIXTURE_CHATS;
   const list = useMemo(
@@ -93,7 +109,7 @@ function ChatList({ empty, loading, archived = false, stories = false, activePee
           onToggleMore={() => undefined}
         />
         <ChatListSearch value={query} onChange={setQuery} onEnter={() => undefined} />
-        {chats.length > 0 && <ChatListFilters value={filter} onChange={setFilter} unreadChats={chats.filter(c => c.unread > 0).length} />}
+        {chats.length > 0 && <ChatListFilters value={filter} onChange={setFilter} unreadChats={chats.filter(c => c.unread > 0).length} folders={folderState ? HARNESS_FOLDERS : undefined} onFolders={folderState ? () => setFoldersOpen(true) : undefined} />}
       </div>
       <div className="flex-1 overflow-y-auto flex flex-col bg-transparent">
         {archived && <ArchivedHeader count={chats.length} onBack={() => undefined} />}
@@ -136,6 +152,32 @@ function ChatList({ empty, loading, archived = false, stories = false, activePee
         })()}
         {archived && chats.length > 0 && <ArchivedNote />}
       </div>
+      {folderState && (
+        <>
+          <ChatFoldersSheet
+            open={foldersOpen}
+            folders={HARNESS_FOLDERS}
+            countOf={f => f.peers.length}
+            onClose={() => setFoldersOpen(false)}
+            onOpenFolder={id => { setFilter(`folder:${id}`); setFoldersOpen(false); }}
+            onEditFolder={id => { setFoldersOpen(false); setFolderEdit(id); }}
+            onPayments={() => { setFilter('payments'); setFoldersOpen(false); }}
+            onNewFolder={() => { setFoldersOpen(false); setFolderEdit('new'); }}
+          />
+          {folderEdit && (
+            <ChatFolderEditor
+              key={folderEdit}
+              open
+              folder={HARNESS_FOLDERS.find(f => f.id === folderEdit) ?? null}
+              folders={HARNESS_FOLDERS}
+              chats={FIXTURE_CHATS.filter(c => c.kind !== 'community').map(c => ({ peer: c.peerAddress, label: c.displayLabel, avatar: <UserAvatar address={c.peerAddress} size={40} /> }))}
+              onSave={() => setFolderEdit(null)}
+              onDelete={() => setFolderEdit(null)}
+              onClose={() => setFolderEdit(null)}
+            />
+          )}
+        </>
+      )}
     </div>
   );
 }

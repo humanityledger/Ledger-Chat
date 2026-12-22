@@ -66,6 +66,11 @@ const KEY_RULES: Array<{ re: RegExp; ok: (v: SyncValue) => boolean }> = [
   { re: new RegExp(`^note:${REC_ID}$`), ok: v => v === null || (typeof v === 'string' && v.length <= 80_000) },
   { re: /^notes_clear$/, ok: v => v === null || (typeof v === 'number' && Number.isFinite(v) && v >= 0) },
   { re: new RegExp(`^g8req:${PEER}$`), ok: v => v === null || v === 'q' || v === 'ok' },
+  // Design 052 (22 Dec 2026): chat folders, only between your own devices (lib/chat/chat-folders.ts).
+  // A folder's name (1–40 characters), and one key per chat in it, so two devices adding different
+  // chats at the same time keep both.
+  { re: /^folder:[a-z0-9]{6,24}$/, ok: v => v === null || (typeof v === 'string' && v.trim().length > 0 && v.length <= 40) },
+  { re: new RegExp(`^infolder:[a-z0-9]{6,24}:${PEER}$`), ok: v => v === true || v === null },
   // Chat settings; the field name is checked against the settings schema by the receiver.
   { re: /^pref:[a-z][A-Za-z0-9_]{0,63}$/, ok: v => v === null || typeof v !== 'object' },
 ];
