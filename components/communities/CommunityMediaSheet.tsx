@@ -27,7 +27,7 @@ const TAB_META: Record<MediaTab, { label: string; icon: React.ComponentType<{ si
 const size = (n?: number) => (n === undefined ? '' : n < 1024 ? `${n} B` : n < 1024 ** 2 ? `${Math.round(n / 1024)} KB` : `${(n / 1024 ** 2).toFixed(1)} MB`);
 const day = (ms: number) => (ms ? new Date(ms).toLocaleDateString([], { day: 'numeric', month: 'short', year: new Date(ms).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }) : '');
 
-async function download(att: AttachmentMessage) {
+export async function downloadAttachment(att: AttachmentMessage) {
   const d = await loadAttachment(att);
   const a = document.createElement('a');
   a.href = d.url; a.download = att.filename; a.rel = 'noopener';
@@ -35,7 +35,7 @@ async function download(att: AttachmentMessage) {
 }
 
 /** A photo or video tile: decrypted only when it scrolls into view. */
-function Tile({ att, video, onOpen }: { att: AttachmentMessage; video: boolean; onOpen: () => void }) {
+export function Tile({ att, video, onOpen }: { att: AttachmentMessage; video: boolean; onOpen: () => void }) {
   const ref = useRef<HTMLButtonElement>(null);
   const [url, setUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -59,7 +59,7 @@ function Tile({ att, video, onOpen }: { att: AttachmentMessage; video: boolean; 
   );
 }
 
-function Viewer({ items, start, onClose }: { items: Extract<MediaItem, { tab: 'media' }>[]; start: number; onClose: () => void }) {
+export function Viewer({ items, start, onClose }: { items: Extract<MediaItem, { tab: 'media' }>[]; start: number; onClose: () => void }) {
   const t = useT();
   const [i, setI] = useState(start);
   const [url, setUrl] = useState<string | null>(null);
@@ -83,7 +83,7 @@ function Viewer({ items, start, onClose }: { items: Extract<MediaItem, { tab: 'm
       <div className="flex items-center gap-2 px-3 pt-[max(10px,env(safe-area-inset-top))] pb-2 text-white">
         <button type="button" onClick={onClose} className="w-11 h-11 grid place-items-center rounded-full hover:bg-white/10" aria-label={t('Close')}><X size={22} /></button>
         <span className="text-[14px] text-white/70 tabular-nums">{i + 1} / {items.length}</span>
-        <button type="button" onClick={() => void download(it.att)} className="ml-auto w-11 h-11 grid place-items-center rounded-full hover:bg-white/10" aria-label={t('Download')}><Download size={20} /></button>
+        <button type="button" onClick={() => void downloadAttachment(it.att)} className="ml-auto w-11 h-11 grid place-items-center rounded-full hover:bg-white/10" aria-label={t('Download')}><Download size={20} /></button>
       </div>
       <div className="relative flex-1 min-h-0 grid place-items-center px-2 pb-[max(12px,env(safe-area-inset-bottom))]">
         {it.video
@@ -176,7 +176,7 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
                       <span className="ld-small block tabular-nums">{[size(it.size), day(it.at)].filter(Boolean).join(' · ')}</span>
                     </span>
                     {it.att && (
-                      <button type="button" onClick={() => void download(it.att!)} className="ld-icon-btn" aria-label={t('Download {name}', { name: it.name })}>
+                      <button type="button" onClick={() => void downloadAttachment(it.att!)} className="ld-icon-btn" aria-label={t('Download {name}', { name: it.name })}>
                         <Download size={18} aria-hidden="true" />
                       </button>
                     )}
@@ -199,7 +199,7 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
                         <p className="text-[14.5px] font-medium text-[#15171c] truncate">{it.name}</p>
                         <p className="text-[12.5px] text-[#5b606b]">{[size(it.size), day(it.at)].filter(Boolean).join(' · ')}</p>
                       </div>
-                      {it.att && <button type="button" onClick={() => void download(it.att!)} className="w-11 h-11 grid place-items-center rounded-full hover:bg-[#f2f3f5]" aria-label={t('Download')}><Download size={19} /></button>}
+                      {it.att && <button type="button" onClick={() => void downloadAttachment(it.att!)} className="w-11 h-11 grid place-items-center rounded-full hover:bg-[#f2f3f5]" aria-label={t('Download')}><Download size={19} /></button>}
                     </div>
                   )}
                   {it.tab === 'links' && (
@@ -245,8 +245,9 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
           )}
         </div>
       </div>
-      {viewer !== null && media[viewer] && <Viewer items={media} start={viewer} onClose={() => setViewer(null)} />}
     </div>
+    {/* Outside the scrim: a tap in the viewer bubbled to the scrim and closed the whole sheet. */}
+    {viewer !== null && media[viewer] && <Viewer items={media} start={viewer} onClose={() => setViewer(null)} />}
     </BodyPortal>
   );
 }
