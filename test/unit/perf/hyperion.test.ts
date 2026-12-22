@@ -122,7 +122,7 @@ describe('Delete≠Block hardening', () => {
   it('pre-delete history is collected within its time budget', async () => {
     const slow = () => new Promise<never[]>(r => setTimeout(() => r([]), 5_000));
     const t0 = Date.now();
-    const h = await collectPreDeleteHistory({ db: async () => [{ id: 'a', sentAtNs: 1_800_000_000_000 }], xmtp: slow }, 100);
+    const h = await collectPreDeleteHistory({ db: async () => [{ id: 'a', sentAtNs: 1_800_000_000_000 }], xmtp: slow }, 100, 1_800_000_000_001);
     expect(Date.now() - t0 < 1000).toBe(true);
     expect(h).toEqual({ ids: ['a'], maxPersistedMs: 1_800_000_000_000 });
   });

@@ -18,8 +18,8 @@
 .storyTitle { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(32px, 3.4vw, 44px); line-height: 1.06; letter-spacing: -0.015em; color: var(--ink); text-wrap: balance; }
 .storyLead { margin: 14px 0 0; font-size: 17px; line-height: 1.55; color: var(--ink-3); max-width: 34em; }
 .stepList { list-style: none; margin: 28px 0 0; padding: 0; }
-.step { display: flex; gap: 16px; align-items: flex-start; min-height: 46vh; padding: 22px 0; border-top: 1px solid var(--line); opacity: 0.38; transform: translateX(0); transition: opacity 0.5s var(--ease), transform 0.5s var(--ease); }
-.step[data-done='true'] { opacity: 0.62; }
+.step { display: flex; gap: 16px; align-items: flex-start; min-height: 46vh; padding: 22px 0; border-top: 1px solid var(--line); opacity: 0.74; transform: translateX(0); transition: opacity 0.5s var(--ease), transform 0.5s var(--ease); }
+/* Steps not being read stay legible: 4.5:1 on white needs at least 0.72 for this text (22 Dec 2026; were 0.38 and 0.62). */
 .step[data-on='true'] { opacity: 1; transform: translateX(6px); }
 .step h4 { margin: 2px 0 0; font-size: 22px; font-weight: 680; letter-spacing: -0.02em; color: var(--ink); }
 .step p { margin: 8px 0 0; font-size: 16.5px; line-height: 1.6; color: var(--ink-2); max-width: 30em; }
