@@ -7169,5 +7169,12 @@
  "Your story": "Deine Story",
  "{name}: story not seen yet": "{name}: Story noch nicht angesehen",
  "{name}: story seen": "{name}: Story angesehen",
- "Stories are stored on our server and are not end-to-end encrypted. They disappear after 24 hours.": "Storys werden auf unserem Server gespeichert und sind nicht Ende-zu-Ende-verschlüsselt. Sie verschwinden nach 24 Stunden."
+ "Stories are stored on our server and are not end-to-end encrypted. They disappear after 24 hours.": "Storys werden auf unserem Server gespeichert und sind nicht Ende-zu-Ende-verschlüsselt. Sie verschwinden nach 24 Stunden.",
+ "What's new": "Neuigkeiten",
+ "The latest changes to Ledger Chat": "Die neuesten Änderungen an Ledger Chat",
+ "Back to About Ledger Chat": "Zurück zu Über Ledger Chat",
+ "What's new could not be loaded. The whole changelog is on the website.": "Die Neuigkeiten konnten nicht geladen werden. Das vollständige Änderungsprotokoll steht auf der Website.",
+ "Nothing new yet.": "Noch keine Neuigkeiten.",
+ "Shown in English: the translation could not be loaded.": "Auf Englisch angezeigt: Die Übersetzung konnte nicht geladen werden.",
+ "See the whole changelog": "Gesamtes Änderungsprotokoll ansehen"
 }
