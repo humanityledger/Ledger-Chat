@@ -7,3 +7,4 @@ export { FileStateStore, MemoryStateStore } from './state.js';
 export { runDoctor, formatDoctor } from './doctor.js';
 export { LabsTransport, ethAddress, personalSign } from './labs-transport.js';
 export { makeTransport } from './transports.js';
+export { makePermissionPrompt, describeRequest } from './permission.js';

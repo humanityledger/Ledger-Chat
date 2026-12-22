@@ -1,5 +1,36 @@
 # Changelog
 
+## 3.0.0 (2026-12-22)
+
+The agent goes from "asks because the model was told to" to "cannot act unless you say so". The number jumps from 0.6 to 3.0 by the owner's decision; there was no 1.x or 2.x, and nothing has been published to npm.
+
+Added
+- **Permissions on your phone, enforced by Claude Code.** In the `code` profile, whenever a task wants something the profile does not allow, Claude Code stops and you get a card with the exact command. Approve runs that one command, unchanged. Anything else, or no answer in 10 minutes, does not run. A request that does not fit on one card, or that holds invisible or text-reordering characters, is refused instead of being shown in part.
+- **`ledgerchat-agent setup`** asks for everything once (en, es, ro) and saves it in `~/.ledgerchat-agent/config.json`. No more environment variables in every new window. The environment still wins over the file.
+- **Several folders**, each with its own profile and its own conversation: `/projects`, `/project NAME`. The conversations survive a restart.
+- **A kill switch.** `/lock` from the phone stops everything; only `ledgerchat-agent unlock`, typed on the computer, undoes it.
+- **An activity log** on the computer: tasks, what you allowed or refused, and how each ended. `ledgerchat-agent log`, or `/log` from the phone.
+- A sign of life every 10 minutes in long tasks. `doctor` checks that Claude Code is installed.
+
+Fixed (security). Each was reproduced in 0.6.0 with the real Claude Code 2.1.355, unless noted
+- **`read` could read any file on the computer**, not only the working folder. File rules are now limited to the folder. `.env` files, private keys and the agent's own folder are denied in every profile.
+- **`read` could change things**: `git diff --output=FILE` wrote files and `git branch -D` deleted branches.
+- **Tasks inherited `LEDGERCHAT_AGENT_KEY`** in their environment (seen in the code).
+- **`code` could run anything unasked**, by editing a test and running it (seen in the code). Tests, linters and commits now ask, unless you set `trustTests` for that folder.
+- Settings files (yours or the project's) can no longer add permissions or hooks to a task. The project's `CLAUDE.md` is still given to it.
+
+Fixed
+- `/stop` sent while a question was open answered the question instead of stopping the task.
+- Two processes with the same identity lost messages; the second one now refuses to start.
+- A task no longer fails when Claude Code has forgotten the conversation it was continuing.
+
+Changed (breaking)
+- `code`: tests, linters and commits ask first; things that used to be refused are now asked.
+- Tasks ignore your Claude Code settings files (model, hooks, permissions).
+- `run`, `serve` and `send-test` cannot run at the same time with the same identity.
+
+Unchanged: the message grammar and the agent's address. An agent linked with 0.x keeps working.
+
 ## 0.6.0 (2026-12-21)
 
 **`ledgerchat-agent run`: talk to your computer from Ledger Chat.** Until now an agent heard you only while a Claude Code session on screen was looping over `ledgerchat_read_messages`, and every idle minute of that loop cost model usage. Now:

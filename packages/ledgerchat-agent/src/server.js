@@ -21,7 +21,7 @@ export const INSTRUCTIONS = [
 const ok = (value) => ({ content: [{ type: 'text', text: JSON.stringify(value, null, 2) }], structuredContent: value });
 const fail = (e) => ({ isError: true, content: [{ type: 'text', text: e instanceof BridgeError ? `${e.code}: ${e.message}` : `ERROR: ${e?.message ?? e}` }] });
 
-export function createServer(bridge) {
+export function createServer(bridge, { permission = null } = {}) {
   const server = new McpServer({ name: 'ledgerchat', version: VERSION }, { instructions: INSTRUCTIONS });
   const guard = (fn) => async (args) => {
     bridge.activity?.();
@@ -91,6 +91,21 @@ export function createServer(bridge) {
     inputSchema: {},
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, statusTool);
+
+  // Only on the local server that `run` starts: Claude Code calls it (--permission-prompt-tool) when a task
+  // wants something its profile does not allow.
+  if (permission) {
+    server.registerTool('ledgerchat_permission', {
+      title: 'Permission prompt',
+      description: 'Used by Claude Code itself to ask the owner for permission. Do not call it: use the tool you need and the owner is asked.',
+      inputSchema: { tool_name: z.string(), input: z.record(z.string(), z.unknown()).optional(), tool_use_id: z.string().optional() },
+    }, async (args) => {
+      bridge.activity?.();
+      let r;
+      try { r = await permission(args); } catch (e) { r = { behavior: 'deny', message: `Permission could not be asked (${e?.message ?? e}).` }; }
+      return { content: [{ type: 'text', text: JSON.stringify(r) }] };
+    });
+  }
 
   return server;
 }

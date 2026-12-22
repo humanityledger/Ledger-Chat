@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 // ledgerchat-agent: init | whoami | doctor | serve | send-test
 import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { loadConfig, ConfigError, redacted } from '../src/config.js';
 import { createKey, loadKey, KeystoreError } from '../src/keystore.js';
 import { AgentCredentialSource } from '../src/credentials.js';
 import { Bridge } from '../src/bridge.js';
 import { FileStateStore } from '../src/state.js';
+import { acquireInstance, unlock, isLocked, ActivityLog, GuardError } from '../src/guard.js';
+import { homeDir } from '../src/settings.js';
 import { VERSION } from '../src/version.js';
 
 const err = (...a) => process.stderr.write(`${a.join(' ')}\n`);
@@ -13,16 +16,19 @@ const err = (...a) => process.stderr.write(`${a.join(' ')}\n`);
 const HELP = `ledgerchat-agent ${VERSION}: your AI agent messages you in Ledger Chat, end-to-end encrypted.
 
 Commands
+  setup       start here: asks for everything once and saves it
   init        create the agent's own XMTP key (once) and print its address
   whoami      print the agent's address
   doctor      check the setup step by step and say how to fix what is wrong
               (sends nothing; --offline skips the XMTP backend)
   run         talk to this computer from Ledger Chat: each message you send becomes a
-              Claude Code task in LEDGERCHAT_WORKDIR with LEDGERCHAT_PROFILE (chat, read, code)
+              Claude Code task in one of your folders
+  log         what tasks did, and what you allowed or refused (kept on this computer)
+  unlock      undo a /lock sent from the phone
   serve       run the MCP server on stdio (what Claude Code / Claude Desktop start)
   send-test   send one test message to the owner and exit
 
-Environment (run, serve, send-test)
+Environment (optional after setup; wins over what setup saved)
   LEDGERCHAT_OWNER        your Ledger Chat account address (0x...)
   LEDGERCHAT_AGENT_KEY    the key Ledger Chat shows once when you link this agent
   LEDGERCHAT_AGENT_NAME   name shown on its messages (default "Claude Code")
@@ -46,6 +52,7 @@ async function agentAddress(cfg) {
 }
 
 async function connect(cfg) {
+  process.on('exit', acquireInstance(cfg.home));
   const credentials = new AgentCredentialSource({ appUrl: cfg.appUrl, agentKey: cfg.agentKey });
   const { makeTransport } = await import('../src/transports.js');
   const transport = await makeTransport({ cfg, keyBytes: loadKey(cfg.keyFile), credentials, log: err });
@@ -56,6 +63,27 @@ async function main(argv) {
   const cmd = argv[0] || 'help';
   if (cmd === 'help' || cmd === '-h' || cmd === '--help') { console.log(HELP); return 0; }
   if (cmd === '-v' || cmd === '--version') { console.log(VERSION); return 0; }
+  if (cmd === 'setup') {
+    const { runSetup, terminalPrompts } = await import('../src/setup.js');
+    const { ethAddress } = await import('../src/labs-transport.js');
+    const home = homeDir();
+    const p = terminalPrompts();
+    try {
+      await runSetup({ home, keyFile: join(home, 'agent.key'), ask: p.ask, askSecret: p.askSecret, print: console.log, addressOf: ethAddress });
+    } catch (e) { if (!e?.closed) throw e; err(`\n${e.message}`); return 1; } finally { p.close(); }
+    return 0;
+  }
+  if (cmd === 'unlock') {
+    console.log(unlock(homeDir()) ? 'Unlocked. The agent takes tasks again.' : 'It was not locked.');
+    return 0;
+  }
+  if (cmd === 'log') {
+    for (const e of new ActivityLog(homeDir()).last(50)) {
+      const { at, type, ...rest } = e;
+      console.log(`${at}  ${type.padEnd(10)} ${JSON.stringify(rest)}`);
+    }
+    return 0;
+  }
   if (cmd === 'init') {
     const cfg = loadConfig(process.env, { requireOwner: false, urls: false });
     createKey(cfg.keyFile);
@@ -108,15 +136,20 @@ async function main(argv) {
   }
   if (cmd === 'run') {
     const cfg = loadConfig(process.env);
-    if (!existsSync(cfg.workdir)) throw new ConfigError(`LEDGERCHAT_WORKDIR ${cfg.workdir} does not exist.`);
+    for (const p of cfg.projects) if (!existsSync(p.path)) throw new ConfigError(`The folder of "${p.name}" does not exist: ${p.path}`);
     err(`ledgerchat-agent ${VERSION}: listening for ${cfg.owner} on ${cfg.network === 'labs' ? `the XMTP Labs ${cfg.labsEnv} network` : cfg.backendUrl}`);
-    err(`tasks run in ${cfg.workdir} with profile "${cfg.profile}" (${cfg.claudeBin}); Ctrl+C to stop`);
+    for (const p of cfg.projects) err(`  ${p.name}: ${p.path} (profile "${p.profile}")`);
+    if (isLocked(cfg.home)) err('LOCKED from the phone. Run "ledgerchat-agent unlock" to take tasks again.');
+    err('Ctrl+C to stop');
     const bridge = await connect(cfg);
     await bridge.start();
     const { startLocalMcp } = await import('../src/local-mcp.js');
     const { Daemon } = await import('../src/daemon.js');
-    const local = await startLocalMcp(bridge, { log: err });
-    const daemon = new Daemon({ bridge, local, cfg, log: err });
+    const { makePermissionPrompt } = await import('../src/permission.js');
+    const activity = new ActivityLog(cfg.home, { log: err });
+    const permission = makePermissionPrompt({ bridge, lang: cfg.language, activity, isLocked: () => isLocked(cfg.home) });
+    const local = await startLocalMcp(bridge, { log: err, permission });
+    const daemon = new Daemon({ bridge, local, cfg, log: err, activity });
     let closing = false;
     const shutdown = async () => {
       if (closing) return;
@@ -137,7 +170,7 @@ async function main(argv) {
 }
 
 main(process.argv.slice(2)).then((code) => { if (code !== null) process.exitCode = code; }).catch((e) => {
-  if (e instanceof ConfigError || e instanceof KeystoreError) { err(`ledgerchat-agent: ${e.message}`); process.exitCode = 2; return; }
+  if (e instanceof ConfigError || e instanceof KeystoreError || e instanceof GuardError) { err(`ledgerchat-agent: ${e.message}`); process.exitCode = 2; return; }
   err(`ledgerchat-agent: ${e?.stack ?? e}`);
   process.exitCode = 1;
 });
