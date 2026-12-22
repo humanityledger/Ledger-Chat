@@ -206,7 +206,8 @@ function End({ night, requests, answers, streak }: { night: number; requests: Re
     return () => clearInterval(t);
   }, []);
   const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2200); } catch { /* the text is on screen */ } };
-  const share = () => { if (canShare) navigator.share({ text }).catch(() => undefined); else void copy(); };
+  const share = () => { if (!canShare) { void copy(); return; } // closing the share sheet is not an error; a browser that refuses it copies instead
+    navigator.share({ text }).catch((e: unknown) => { if ((e as DOMException)?.name !== 'AbortError') { setCanShare(false); void copy(); } }); };
   const broken = r.damage.length > 0;
 
   return (
