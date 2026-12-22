@@ -9,13 +9,14 @@ Revisión interna. **No es una auditoría externa.** Nada desplegado: `deploymen
 | 400 acciones al azar: saldos, dueños, turnos y ventas cuadran; el contrato queda a 0 | Mismo archivo | Pasa |
 | Relé: solo cuatro funciones, topes, fallos sin gasto, varias órdenes a la vez | `gifts.test.ts`, `routes.test.ts` | 23 pruebas pasan |
 | De principio a fin con dos personas en Chromium a 390 px | `scripts/ui/gifts-e2e.ts` | 15 comprobaciones pasan |
+| Análisis estático (Slither 0.10.4, CI del PR 642) | `.github/workflows/security-review.yml` | Ningún aviso alto. Tres medios (`unused-return`), corregidos en el código |
 | Tamaño del contrato | solc 0.8.26, 200 pasadas | 18.028 de 24.576 bytes |
 | Gas de regalar | Red en memoria | 329.729 el primero, 301.153 los siguientes |
 | Conjunto | Vitest, tsc, ESLint, copy, patrones, build | 5.559 pruebas pasan |
 
 ## No verificado
 
-- Auditoría externa; red pública; el USDC real de Circle (se usó `MockUSDC3009`); análisis estático con Slither.
+- Auditoría externa; red pública; el USDC real de Circle (se usó `MockUSDC3009`).
 - `scripts/gifts/deploy.cjs` no se ha ejecutado.
 - iPhone y Android de verdad, Safari, y el rendimiento del 3D en móviles modestos.
 - La firma con passkey en un dispositivo real para este contrato.
