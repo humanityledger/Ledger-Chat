@@ -16,7 +16,6 @@
 | **Total** | 300 |
 
 **Actualización 22-dic, ola 56 (Novedades, bloque C):** integrada 048 con su ficha. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta; las «Falta una parte» siguen fuera con el motivo de su fila; 045 y 046 están en el PR #639. 172 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` acdc001.
-
 **Actualización 22-dic, ola 55 (buscar en este dispositivo):** integradas 045 y 046, la primera función nueva del bloque C, con su ficha aprobada por la delegación del 16-12-2026. Las «Solo diseño» y «Falta una parte» que quedan siguen fuera con el motivo de su fila (040 está en el PR #638 de la ola 54). 172 filas en «Integrado» según `scripts/design/map-status.py`.
 
 **Actualización 22-dic, ola 54 (historias en la lista, bloque B):** integrada 040. Siguen fuera del bloque B, con su motivo en la fila: 015 y 030 (pantalla de la primera sincronización), 088 (decisión de Stefan: CSP o lector propio de PDF), 123 (moderación con efectos sobre terceros), 125 (comunidad en escritorio: lista de canales con su último mensaje y una columna de administración que no existen), 195 (moderación; plazo de respuesta de Stefan), 214 (passkey), 219 (cookies, OD-8), 221 (con 232), 230 (tema oscuro de cabecera y cuadro, por decidir) y 291 (las reglas de privacidad de 290, que necesita ficha). Recuento: 171 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` 6fcadc2.

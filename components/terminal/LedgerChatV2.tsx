@@ -6,6 +6,7 @@ import { ArchivedEntry, ArchivedHeader, ArchivedNote } from '@/components/chat/l
 import { LocalSearchResults } from '@/components/chat/list/LocalSearchResults';
 import { localSearch, searchableOf, type SearchChat, type SearchItem, type SearchKind } from '@/lib/chat/local-search';
 import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
+import { HeaderMenu } from '@/components/chat/conversation/HeaderMenu';
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 import { ReportMessageSheet } from '@/components/chat/ReportMessageSheet';
 import { ForwardSheet } from '@/components/chat/ForwardSheet';
@@ -152,6 +153,7 @@ const ZkWalletPanel = dynamic(() => import('@/components/zk/ZkWalletPanel').then
 const ZkStreamManager = dynamic(() => import('@/components/zk/ZkStreamManager').then(m => m.ZkStreamManager), { ssr: false });
 const ZkInvoiceModal = dynamic(() => import('@/components/zk/ZkInvoiceModal').then(m => m.ZkInvoiceModal), { ssr: false });
 import { encodeStreamPayload, type ZkPaymentStream } from '@/lib/zk/zkStreaming';
+import { giftsOn, giftsShown } from '@/lib/gifts/config';
 import { agreementMessageKind, agreementPreview, isAgreementMessage } from '@/lib/aztec/agreement-message';
 import { PAY_REQUEST_EVENT, isPayPrefill, requestNamedInHistory, type PayPrefill } from '@/lib/payments/request-draft';
 import { parsePaymentMessage } from '@/lib/payments/payment-message';
@@ -178,6 +180,10 @@ import { epochForPeer, RecordEpochError, setRecordEpochProvider } from '@/lib/ch
 import { installRecordWorker } from '@/lib/chat/record-worker';
 import { prepareAttachmentMessage, AttachmentError } from '@/lib/chat/send-attachment';
 const AgreementComposer = dynamic(() => import('@/components/chat/AgreementComposer').then(m => m.AgreementComposer), { ssr: false });
+const GiftShop = dynamic(() => import('@/components/gifts/GiftShop').then(m => m.GiftShop), { ssr: false });
+const GiftLook = dynamic(() => import('@/components/gifts/GiftLook').then(m => m.GiftLook), { ssr: false });
+const GiftOwed = dynamic(() => import('@/components/gifts/GiftOwed').then(m => m.GiftOwed), { ssr: false });
+const GiftWallet = dynamic(() => import('@/components/gifts/GiftWallet').then(m => m.GiftWallet), { ssr: false });
 const PaymentRequestComposer = dynamic(() => import('@/components/chat/PaymentRequestComposer').then(m => m.PaymentRequestComposer), { ssr: false });
 const IncomingPaymentNotifier = dynamic(() => import('@/components/chat/IncomingPaymentNotifier').then(m => m.IncomingPaymentNotifier), { ssr: false });
 import { encodeInvoicePayload, parseInvoicePayload, type ZkInvoice } from '@/lib/zk/zkInvoice';
@@ -474,7 +480,7 @@ function attachVideo(el: HTMLVideoElement | null, stream: MediaStream | null) {
   el.muted = true;
   if (stream && el.paused) el.play().catch(() => {});
 }
-import { Archive, ArchiveRestore, ChevronUp, ChevronDown, MessageSquare, Plus, ArrowUp, WifiOff, Pin, Check, ScanQrCode, Camera, FileText, Sticker, ListChecks, CreditCard, Receipt, Waves, Navigation, Timer, Info, Minimize2, Mail, ShieldCheck, Reply, Forward, Pencil, Flag, MessagesSquare, Globe } from 'lucide-react';
+import { Archive, ArchiveRestore, ChevronUp, ChevronDown, MessageSquare, Plus, ArrowUp, WifiOff, Pin, Check, ScanQrCode, Camera, FileText, Sticker, ListChecks, CreditCard, Receipt, Waves, Navigation, Timer, Info, Minimize2, Mail, ShieldCheck, Reply, Forward, Pencil, Flag, MessagesSquare, Globe, Gift } from 'lucide-react';
 import { MonitorUp, SwitchCamera } from 'lucide-react';
 import { SquarePen, Palette, BellOff, Keyboard, CalendarClock, CalendarPlus, CircleDot, CheckCheck, PinOff, QrCode, AtSign, BookOpen } from 'lucide-react';
 import { MEETING_JOIN_EVENT, MEETINGS_EVENT, loadMeetings, meetingPreview, parseMeeting, rememberMeeting, upcomingMeetings, type StoredMeeting } from '@/lib/chat/meeting';
@@ -1238,6 +1244,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const [showAgreementComposer, setShowAgreementComposer] = useState(false);
   // Payment requests (lib/payments/payment-message.ts): the composer, and the request being paid.
   const [showRequestComposer, setShowRequestComposer] = useState(false);
+  // Gifts on Base (docs/gifts/README.md): absent while deployments/gifts.json has none.
+  const [showGifts, setShowGifts] = useState(false);
   const [requestAmount, setRequestAmount] = useState('');
   const [payPrefill, setPayPrefill] = useState<PayPrefill | null>(null);
   useEffect(() => {
@@ -9870,13 +9878,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               onVerify={() => setShowEncryptionInfo(true)}
               onVoiceCall={() => handleStartCall('audio')}
               onVideoCall={() => handleStartCall('video')}
-              onToggleMenu={() => setShowHeaderMenu(v => !v)}
+              onToggleMenu={() => { setShowAppDrawer(false); setShowHeaderMenu(v => !v); }}
               menu={showHeaderMenu && (
-                <>
-                  <div className="fixed inset-0 z-[150]" onClick={() => setShowHeaderMenu(false)} aria-hidden="true" />
-                  {/* 29 Nov 2026: grouped menu with the person's identity (ZKPassport) on top. Every entry
-                      opens something that exists in this chat; on/off entries say their state. */}
-                  <div role="menu" aria-label={tr("More options")} onKeyDown={e => { if (e.key === 'Escape') setShowHeaderMenu(false); }} className="absolute right-0 top-12 z-[160] w-[288px] max-w-[calc(100vw-24px)] lg-card rounded-[22px] shadow-[0_28px_60px_-16px_rgba(16,24,40,0.28)] p-1.5 max-h-[min(72vh,640px)] overflow-y-auto overscroll-contain">
+                <HeaderMenu label={tr("More options")} onClose={() => setShowHeaderMenu(false)}>
+                    {/* 29 Nov 2026: grouped menu with the person's identity (ZKPassport) on top. Every entry
+                        opens something that exists in this chat; on/off entries say their state. */}
                     {activePeer && /^0x[0-9a-f]{40}$/i.test(activePeer) ? (() => {
                       const vName = verifiedNameOf(activePeer);
                       const verified = typeof vName === 'string';
@@ -9952,8 +9958,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                         </div>
                       ));
                     })()}
-                  </div>
-                </>
+                </HeaderMenu>
               )}
             />
 
@@ -10506,6 +10511,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                             { id: 'poll', group: 'Plan', icon: <ListChecks size={19} strokeWidth={1.8} />, label: tr("Poll"), sublabel: tr("Ask a question with options"), onClick: () => { setShowPollCreator(true); setShowAppDrawer(false); } },
                             { id: 'meeting', group: 'Plan', icon: <CalendarPlus size={19} strokeWidth={1.8} />, label: tr("Schedule a call"), sublabel: tr("Voice or video, at a set time"), onClick: () => { setShowMeetingSheet(true); setShowAppDrawer(false); } },
                             { id: 'schedule', group: 'Plan', icon: <CalendarClock size={19} strokeWidth={1.8} />, label: tr("Schedule a message"), sublabel: tr("Write now, send later"), onClick: () => { setShowScheduleSheet(true); setShowAppDrawer(false); } },
+                            ...(peerIsWallet && giftsShown() ? [{ id: 'gift', group: 'Share' as const, icon: <Gift size={19} strokeWidth={1.8} />, label: tr("Gift"), sublabel: giftsOn() ? tr("Something to keep, on Base") : tr("Look at them: they cannot be given yet"), onClick: () => { setShowGifts(true); setShowAppDrawer(false); } }] : []),
                             ...(peerIsWallet ? [
                               { id: 'zkmoney', group: 'Pay' as const, icon: <ShieldCheck size={19} strokeWidth={1.8} />, label: tr("Private payment"), sublabel: tr("Amount and recipient hidden, {network}", { network: networkLabel() }), onClick: () => { (zkPeerRef.current = activePeerRef.current || activePeer, setShowZkModal(true)); setShowAppDrawer(false); } },
                               { id: 'zkinvoice', group: 'Pay' as const, icon: <Receipt size={19} strokeWidth={1.8} />, label: tr("Request a payment"), sublabel: tr("Ask privately in this chat"), onClick: () => { setShowRequestComposer(true); setShowAppDrawer(false); } },
@@ -10587,7 +10593,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   >
                     <button
                       type="button"
-                      onClick={() => setShowAppDrawer(d => !d)}
+                      onClick={() => { setShowHeaderMenu(false); setShowAppDrawer(d => !d); }}
                       className={`lg-orb w-[46px] h-[46px] shrink-0 rounded-full flex items-center justify-center text-[#15171c] transition-transform duration-200 active:scale-95 ${showAppDrawer ? 'lg-orb-active' : ''}`}
                       aria-label={showAppDrawer ? tr("Close attachments") : tr("Attach")}
                       aria-expanded={showAppDrawer}
@@ -12028,8 +12034,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
              animate={{ opacity: 1, x: 0 }}
              exit={{ opacity: 0, x: '100%' }}
              transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-             className="fixed inset-y-0 right-0 w-full sm:w-[420px] max-w-full z-[500] shadow-2xl"
+             className="fixed inset-y-0 right-0 w-full sm:w-[420px] max-w-full z-[500] shadow-2xl flex flex-col"
            >
+             <div className="flex-1 min-h-0">
              <ZkWalletPanel
                address={address || ''}
                onClose={() => { setShowZkWallet(false); setZkWalletInitialSheet(null); }}
@@ -12039,6 +12046,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                  setZkWalletInitialSheet(null);
                }}
              />
+             </div>
+             {giftsOn() && <GiftWallet address={address} />}
            </motion.div>
          )}
        </AnimatePresence>
@@ -12053,6 +12062,18 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
            onSend={(message: string) => executeSend(message)}
            onOpenWallet={() => { setShowAgreementComposer(false); setShowZkWallet(true); }}
          />
+       )}
+
+       {showGifts && !giftsOn() && giftsShown() && <GiftLook onClose={() => setShowGifts(false)} />}
+       {showGifts && giftsOn() && activePeer && /^0x[0-9a-fA-F]{40}$/.test(activePeer) && (
+         <GiftShop
+           peer={{ address: activePeer as `0x${string}`, name: getDisplayName(activePeer), send: (text: string) => executeSend(text) }}
+           onClose={() => setShowGifts(false)}
+         />
+       )}
+       {/* One that is already theirs and whose message never went out */}
+       {!showGifts && giftsOn() && activePeer && /^0x[0-9a-fA-F]{40}$/.test(activePeer) && (
+         <GiftOwed peer={{ address: activePeer as `0x${string}`, name: getDisplayName(activePeer), send: (text: string) => executeSend(text) }} />
        )}
 
        {/* ── Payment request: amount, token, note and expiry; paid to the address verified in this chat ── */}
