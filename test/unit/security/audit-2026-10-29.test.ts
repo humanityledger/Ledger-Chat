@@ -159,14 +159,10 @@ describe('isCronAuthorized with PULSE_SECRET', () => {
 
 // --- /api/variables IDOR ---
 describe('/api/variables IDOR fix (A-026)', () => {
-  it('returns 401 when no x-verified-session-address header is present', async () => {
-    const { GET } = await import('@/app/api/variables/route');
-    const req = new Request('http://localhost/api/variables?wallet=0xvictim');
-    const res = await GET(req);
-    expect(res.status).toBe(401);
+  it('is retired: the middleware answers 410 and the handler is gone', () => {
+    expect(isRetiredApiRoute('/api/variables')).toBe(true);
   });
 });
-
 
 // --- qr-sync-seed ownership enforcement (A-024) ---
 describe('qr-sync-seed ownership enforcement (A-024)', () => {

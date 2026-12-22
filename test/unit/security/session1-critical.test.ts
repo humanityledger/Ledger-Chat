@@ -59,11 +59,9 @@ describe('SEG-C2 / SEG-H4 retired billing + dev routes', () => {
   const routes = ['/api/payment/confirm', '/api/payment/create-subscription', '/api/payment/portal',
     '/api/payments/checkout', '/api/payments/provision-owner', '/api/payments/customer-portal',
     '/api/dev/deploy', '/api/admin/launch-checklist', '/api/admin/logout'];
-  it.each(routes)('%s answers 410 in middleware and in its own file', (r) => {
+  it.each(routes)('%s answers 410 in middleware and its handler is gone', (r) => {
     expect(isRetiredApiRoute(r)).toBe(true);
-    const f = read(`app${r}/route.ts`);
-    expect(f).toMatch(/status: 410/);
-    expect(f).not.toMatch(/prisma|stripe|Resend|priceEur|OWNER_WALLET/);
+    expect(() => read(`app${r}/route.ts`)).toThrow();
   });
   it('checkout is no longer public and no client-set price survives', () => {
     expect(read('middleware.ts')).not.toMatch(/'\/api\/payments\/checkout'/);

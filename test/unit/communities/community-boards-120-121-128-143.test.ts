@@ -21,7 +21,6 @@ const roles = read('lib/communities/roles.ts');
 const membersRoute = read('app/api/chat/communities/[id]/members/route.ts');
 const communitiesRoute = read('app/api/chat/communities/route.ts');
 const idRoute = read('app/api/chat/communities/[id]/route.ts');
-const inviteRoute = read('app/api/chat/communities/[id]/invite/route.ts');
 const analyticsRoute = read('app/api/chat/communities/[id]/analytics/route.ts');
 const settingsLib = read('lib/communities/settings.ts');
 const LOCALES = ['es', 'de', 'ru', 'zh'] as const;
@@ -156,7 +155,6 @@ describe('143: what each role can do', () => {
     expect(membersRoute).toMatch(/RANK\[current\] >= RANK\[actor\] \|\| RANK\[role\] >= RANK\[actor\]/);
     // Settings, channels, privacy and the link: owner and admins.
     expect(communitiesRoute).toContain("'Only admins can change these settings.'");
-    expect(inviteRoute).toContain('only community admins can create cryptographic invites');
     expect(analyticsRoute).toContain('Admin access required for analytics');
     // Name and description: admins, or members when changeInfo is on.
     expect(idRoute).toMatch(/perms\?\.changeInfo !== true/);

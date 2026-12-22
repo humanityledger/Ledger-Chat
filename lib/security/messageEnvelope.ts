@@ -8,7 +8,7 @@
  * routes still accept a message body and write it to storage as given:
  *
  *   app/api/chat/direct/route.ts  → prisma.directMessage.content  (PostgreSQL)
- *   app/api/chat/send/route.ts    → Redis sorted set + Redis pub/sub
+ *   (retired) /api/chat/send      → Redis sorted set + Redis pub/sub
  *                                 → prisma.pendingChatMessage.content
  *
  * Both are session-authenticated, so this is not an impersonation bug. It is a
