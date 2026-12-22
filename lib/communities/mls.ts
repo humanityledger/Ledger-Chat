@@ -36,6 +36,15 @@ export { isMlsCommunity, membersComplete, mlsGroupOf, reconcileMembers, serverMe
 const ADDR = /^0x[0-9a-fA-F]{40}$/;
 const normInst = (x: unknown): string => String(x ?? '').replace(/^0x/i, '').toLowerCase();
 
+/** Waits for a sync at most `ms`; an error or a network that never answers does not hold the rest up. */
+function bounded(p: unknown, ms: number): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([
+    Promise.resolve(p).then(() => undefined, () => undefined),
+    new Promise<void>((resolve) => { timer = setTimeout(resolve, ms); }),
+  ]).finally(() => { if (timer) clearTimeout(timer); });
+}
+
 async function checksumIdentifiers(list: readonly string[]): Promise<{ identifier: string; identifierKind: 'Ethereum' }[]> {
   try {
     const { getAddress } = await import('viem');
@@ -86,7 +95,7 @@ export async function groupMemberAddresses(client: any, groupId: string): Promis
   const group = await resolveGroupForClient(client, groupId);
   if (!group) return [];
   const members: any[] = await runGroupSerial(groupId, async () => {
-    await Promise.resolve(group.sync?.()).catch(() => {});
+    await bounded(group.sync?.(), 8_000);
     return (await group.members?.()) ?? [];
   });
   const out: string[] = [];
@@ -107,7 +116,21 @@ export async function groupMemberAddresses(client: any, groupId: string): Promis
 type Welcomed = { welcomed: number; failed: number };
 const NONE: Welcomed = { welcomed: 0, failed: 0 };
 
-async function syncMemberInstallations(client: any, groupId: string, group: any, allowedAddresses: readonly string[]): Promise<Welcomed> {
+/** One scan per group at a time: opening a community, the background sync and a waiting device can all ask at once. */
+const scans = new WeakMap<object, Map<string, Promise<Welcomed>>>();
+function syncMemberInstallations(client: any, groupId: string, group: any, allowedAddresses: readonly string[]): Promise<Welcomed> {
+  if (!client || typeof client !== 'object') return Promise.resolve(NONE);
+  const mine = scans.get(client) ?? new Map<string, Promise<Welcomed>>();
+  scans.set(client, mine);
+  const key = `${groupId.toLowerCase()}|${allowedAddresses.length}`;
+  const running = mine.get(key);
+  if (running) return running; // both tell the waiting device what this device really did
+  const task = scanMemberInstallations(client, groupId, group, allowedAddresses).finally(() => mine.delete(key));
+  mine.set(key, task);
+  return task;
+}
+
+async function scanMemberInstallations(client: any, groupId: string, group: any, allowedAddresses: readonly string[]): Promise<Welcomed> {
   const inboxStateFn = client?.preferences?.inboxStateFromInboxIds;
   if (typeof inboxStateFn !== 'function' || typeof group?.addMembers !== 'function') return NONE;
   const members: any[] = await runGroupSerial<any[]>(groupId, async () => (await group.members?.().catch(() => [])) ?? []).catch(() => []);
@@ -173,6 +196,30 @@ async function syncMemberInstallations(client: any, groupId: string, group: any,
 }
 
 /**
+ * Adds people in one commit (one MLS epoch), for admins and members alike; until 22 Dec 2026 a
+ * member's app added them one by one, and with several waiting the last one waited for all the
+ * others. When the group refuses the batch (someone has no XMTP inbox yet), one by one.
+ */
+async function addPeople(client: any, groupId: string, group: any, list: readonly string[]): Promise<{ added: number; failed: number }> {
+  if (!list.length) return { added: 0, failed: 0 };
+  if (list.length > 1 && typeof group?.addMembersByIdentifiers === 'function') {
+    const ids = await checksumIdentifiers(list);
+    try {
+      await runGroupSerial(groupId, () => group.addMembersByIdentifiers(ids));
+      return { added: list.length, failed: 0 };
+    } catch (err) {
+      if (isSyncWaitError(err)) {
+        await runGroupSerial(groupId, () => bounded(group.sync?.(), 6_000)).catch(() => {});
+        return { added: list.length, failed: 0 };
+      }
+    }
+  }
+  let added = 0, failed = 0;
+  for (const a of list) { try { await addGroupMember(client, groupId, a); added++; } catch { failed++; /* not on XMTP yet */ } }
+  return { added, failed };
+}
+
+/**
  * Admin only: make the group match the server's members. Returns what changed.
  *
  * Adds go in one commit and removals in one commit (one MLS epoch each, not one per person). The
@@ -189,10 +236,10 @@ export async function syncGroupMembers(client: any, groupId: string, c: Communit
       const st = await group.consentState().catch(() => 1);
       if (st !== 1) await group.updateConsentState(1).catch(() => {});
     }
-    await Promise.resolve(group.sync?.()).catch(() => {});
+    await bounded(group.sync?.(), 8_000);
     if (typeof group.isActive === 'function' && (await group.isActive().catch(() => true)) === false) {
-      await Promise.resolve(group.publishMessages?.()).catch(() => {});
-      await Promise.resolve(group.sync?.()).catch(() => {});
+      await bounded(group.publishMessages?.(), 8_000);
+      await bounded(group.sync?.(), 6_000);
     }
   }).catch(() => {});
 
@@ -203,22 +250,7 @@ export async function syncGroupMembers(client: any, groupId: string, c: Communit
   const remove = membersComplete(c) ? plan.remove : [];
   const ids = (list: string[]) => list.map((a) => ({ identifier: a, identifierKind: 'Ethereum' as const }));
   let added = 0, removed = 0;
-  if (plan.add.length) {
-    const addIds = await checksumIdentifiers(plan.add);
-    try {
-      await runGroupSerial(groupId, () => group.addMembersByIdentifiers(addIds));
-      added = plan.add.length;
-    } catch (err) {
-      if (isSyncWaitError(err)) {
-        await runGroupSerial(groupId, () => Promise.resolve(group.sync?.())).catch(() => {});
-        added = plan.add.length;
-      } else {
-        for (const a of plan.add) {
-          try { await addGroupMember(client, groupId, a); added++; } catch { /* not on XMTP yet */ }
-        }
-      }
-    }
-  }
+  if (plan.add.length) added = (await addPeople(client, groupId, group, plan.add)).added;
   if (remove.length) {
     try { await runGroupSerial(groupId, () => group.removeMembersByIdentifiers(ids(remove))); removed = remove.length; }
     catch { for (const a of remove) { try { await removeGroupMember(client, groupId, a); removed++; } catch { /* retried next time */ } } }
@@ -257,8 +289,7 @@ async function addMissingMembersDetailed(client: any, groupId: string, c: Commun
   if (!group) return { added: 0, reachable: false, ...NONE };
   const server = serverMembers(c);
   const plan = reconcileMembers(server, await groupMemberAddresses(client, groupId), self);
-  let n = 0, failed = 0;
-  for (const a of plan.add) { try { await addGroupMember(client, groupId, a); n++; } catch { failed++; /* not on XMTP yet */ } }
+  const { added: n, failed } = await addPeople(client, groupId, group, plan.add);
   const w = await syncMemberInstallations(client, groupId, group, server).catch(() => NONE);
   if (n > 0) void sendHistoryCapsule(client, self, communityIdOf(c), groupId).catch(() => {});
   return { added: n, reachable: true, welcomed: w.welcomed, failed: failed + w.failed };
