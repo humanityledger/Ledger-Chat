@@ -56,7 +56,7 @@ export function SharedTextBanner({ place, onInsert }: { place: 'list' | 'compose
               onInsert(text);
               void clearPendingShare();
             }}
-            className="mt-2 min-h-[36px] px-3 rounded-lg bg-[#15171c] text-white text-[13px] font-semibold"
+            className="lg-ink mt-2 min-h-[36px] px-3 rounded-lg bg-[#15171c] text-white text-[13px] font-semibold"
           >
             {t('Add to this message')}
           </button>

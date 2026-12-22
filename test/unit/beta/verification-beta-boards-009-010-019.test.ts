@@ -100,7 +100,7 @@ describe('010: request sent', () => {
 });
 
 describe('019: verification completed', () => {
-  const hero = center.slice(center.indexOf('data-testid="verification-status"'), center.indexOf('<div className="bg-white rounded-2xl border border-[#e6e8ec] p-5 mb-4">'));
+  const hero = center.slice(center.indexOf('data-testid="verification-status"'), center.indexOf('<div className="lg-card bg-white rounded-2xl border border-[#e6e8ec] p-5 mb-4">'));
   it('board structure on ld pieces: title, the person with the gold tick and the word, the note', () => {
     expect(hero).toContain("t('You are a verified person')");
     expect(hero).toContain("t('The mark appears next to your name.')");

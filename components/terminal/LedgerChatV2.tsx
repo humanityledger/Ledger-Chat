@@ -112,6 +112,7 @@ import '@/app/ledger-chat-settings.css';
 import { VirtualizedMessageList } from '@/components/chat/VirtualizedMessageList';
 import { revealMessage } from '@/lib/chat/reveal-message';
 import { CrystalNavBar, NavTab } from '@/components/chat/CrystalNavBar';
+import { GlassTabs } from '@/components/ui/GlassTabs';
 import SwipeableConversationRow from '@/components/chat/SwipeableConversationRow';
 import { ThemePickerSheet, chatThemeStyle, canvasStyle, canvasTone, type AppearanceTab } from '@/components/chat/ThemePickerSheet';
 import { findChatTheme, isChatThemeId, type ChatTheme } from '@/lib/chat/themes';
@@ -9230,7 +9231,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       fontFamily,
     }}>
       {/* ── Rail: the app's sections on wide screens (phones keep the tab bar) ── */}
-      <nav aria-label={tr("Ledger Chat")} data-hl-rail className="lg-bar hidden md:flex w-[76px] shrink-0 flex-col items-center gap-1.5 py-5">
+      <GlassTabs as="nav" axis="y" tone="ink" items="[data-rail-tab]" aria-label={tr("Ledger Chat")} data-hl-rail className="lg-bar hidden md:flex w-[76px] shrink-0 flex-col items-center gap-1.5 py-5">
         <Link href="/" aria-label={tr("Humanity Ledger home")} className="mb-4 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15171c]">
           <HLLogo variant="mark" size={40} brand="ledger-chat" label="Ledger Chat" />
         </Link>
@@ -9250,6 +9251,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               type="button"
               aria-label={t.badge ? tr("{label}, {badge} unread", { label: t.label, badge: t.badge }) : tr( t.label)}
               title={tr(t.label)}
+              data-rail-tab={t.id === 'payments' ? undefined : t.id}
               aria-current={on ? 'page' : undefined}
               onClick={() => {
                 if (t.id === 'payments') { setShowZkWallet(true); return; }
@@ -9278,7 +9280,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           <Avatar address={effectiveAddress} isMe={true} size={40} />
           <span className="icon-btn absolute -right-px -bottom-px w-[11px] h-[11px] rounded-full bg-[#12a150] border-2 border-white" aria-hidden="true" />
         </button>
-      </nav>
+      </GlassTabs>
 
       {/*  Sidebar: Conversation List — fixed width on desktop, full screen on mobile when no chat is active  */}
       <div className={`${sidebarTab === 'communities' ? (activeCommunity ? 'hidden min-[900px]:flex' : 'flex') : (showList ? 'flex' : 'hidden min-[900px]:flex')} w-full md:w-auto md:flex-1 md:min-w-0 min-[900px]:flex-none min-[900px]:w-[calc(50vw-76px)] lg:w-96 flex-col border-r border-black/[0.06] bg-transparent shrink-0 h-full overflow-hidden`} data-hl-list-col="">
@@ -11155,7 +11157,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                    </button>
                </div>
                {myCodeView !== 'username' && (
-                 <div role="tablist" aria-label={tr("Share")} className="mb-5 grid grid-cols-2 p-1 rounded-xl bg-[#eef0f3]">
+                 <GlassTabs role="tablist" aria-label={tr("Share")} className="mb-5 grid grid-cols-2 p-1 rounded-xl lg-recessed">
                    {([['share', tr("Username code")], ['address', tr("Wallet address")]] as const).map(([view, label]) => (
                      <button
                        key={view}
@@ -11168,7 +11170,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                        {label}
                      </button>
                    ))}
-                 </div>
+                 </GlassTabs>
                )}
                {myCodeView === 'username' ? (
                  <UsernameEditor onDone={() => setMyCodeView('share')} />

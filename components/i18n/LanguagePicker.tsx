@@ -38,8 +38,8 @@ export function LanguagePicker({ variant = 'row', account }: { variant?: 'row' |
       onChange={(e) => { void handleSelect(e.target.value as Locale); }}
       className={
         variant === 'compact'
-          ? 'h-9 rounded-full border border-[#e4e7ec] bg-white px-3 text-[13.5px] text-[#15171c]'
-          : 'h-10 max-w-[180px] rounded-xl border border-[#e4e7ec] bg-white px-3 text-[15px] text-[#15171c]'
+          ? 'lg-pill h-9 rounded-full border border-[#e4e7ec] bg-white px-3 text-[13.5px] text-[#15171c]'
+          : 'lg-pill h-10 max-w-[180px] rounded-xl border border-[#e4e7ec] bg-white px-3 text-[15px] text-[#15171c]'
       }
     >
       {LOCALES.map((l) => (

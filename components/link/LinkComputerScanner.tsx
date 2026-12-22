@@ -182,8 +182,8 @@ export function LinkComputerScanner({
           <>
             <p className="text-[17px] font-semibold text-[#0b0d12]">{t('Point your phone at the code')}</p>
             <ol className="mt-3 space-y-2 text-[14px] leading-[1.5] text-[#4a505c]">
-              <li className="flex gap-3"><span className="mt-[1px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#f2f3f5] text-[12px] font-semibold text-[#0b0d12]">1</span><span>{t('On your computer, open ledgerchat.org/connect.')}</span></li>
-              <li className="flex gap-3"><span className="mt-[1px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#f2f3f5] text-[12px] font-semibold text-[#0b0d12]">2</span><span>{t('Choose "Use your phone" and scan the code shown there.')}</span></li>
+              <li className="flex gap-3"><span className="lg-recessed mt-[1px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#f2f3f5] text-[12px] font-semibold text-[#0b0d12]">1</span><span>{t('On your computer, open ledgerchat.org/connect.')}</span></li>
+              <li className="flex gap-3"><span className="lg-recessed mt-[1px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#f2f3f5] text-[12px] font-semibold text-[#0b0d12]">2</span><span>{t('Choose "Use your phone" and scan the code shown there.')}</span></li>
             </ol>
             {camError ? (
               <p className="mt-3 rounded-2xl bg-[#fff4f2] px-4 py-3 text-[13.5px] leading-[1.5] text-[#8a2a17]">{t('The camera is not available. Allow camera access for ledgerchat.org in your browser settings, or choose a photo of the code.')}</p>
@@ -194,7 +194,7 @@ export function LinkComputerScanner({
                   <RotateCcw size={16} aria-hidden="true" />{t('Try the camera again')}
                 </button>
               ) : null}
-              <button type="button" onClick={() => fileRef.current?.click()} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl border border-[#e4e7ec] bg-white text-[15px] font-medium text-[#0b0d12]">
+              <button type="button" onClick={() => fileRef.current?.click()} className="lg-pill flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl border border-[#e4e7ec] bg-white text-[15px] font-medium text-[#0b0d12]">
                 <ImageUp size={16} aria-hidden="true" />{t('Choose a photo of the code')}
               </button>
             </div>
@@ -212,7 +212,7 @@ export function LinkComputerScanner({
         return (
           <>
             <div className="flex items-center gap-3">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f2f3f5]"><Laptop size={22} className="text-[#0b0d12]" aria-hidden="true" /></span>
+              <span className="lg-recessed flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f2f3f5]"><Laptop size={22} className="text-[#0b0d12]" aria-hidden="true" /></span>
               <div className="min-w-0">
                 <p className="text-[13px] text-[#5b606b]">{t('Link this computer?')}</p>
                 <p className="truncate text-[17px] font-semibold text-[#0b0d12]">{phase.label}</p>
@@ -224,7 +224,7 @@ export function LinkComputerScanner({
             </ul>
             <p className="mt-3 text-[12.5px] text-[#8a909c]">{t('Only link a computer you are using right now. You can unlink it at any time in Settings → Linked devices.')}</p>
             <div className="mt-4 flex gap-2">
-              <button type="button" onClick={rescan} disabled={phase.k === 'linking'} className="h-12 flex-1 rounded-2xl border border-[#e4e7ec] bg-white text-[15px] font-medium text-[#0b0d12] disabled:opacity-50">{t('Cancel')}</button>
+              <button type="button" onClick={rescan} disabled={phase.k === 'linking'} className="lg-pill h-12 flex-1 rounded-2xl border border-[#e4e7ec] bg-white text-[15px] font-medium text-[#0b0d12] disabled:opacity-50">{t('Cancel')}</button>
               <button type="button" onClick={() => void link()} disabled={phase.k === 'linking'} className="flex h-12 flex-[1.4] items-center justify-center gap-2 rounded-2xl bg-[#0b0d12] text-[15px] font-semibold text-white disabled:opacity-80">
                 {phase.k === 'linking' ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : null}
                 {phase.k === 'linking' ? t('Linking…') : t('Link this computer')}

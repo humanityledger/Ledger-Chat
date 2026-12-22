@@ -28,7 +28,7 @@ import { loadLimits } from '@/lib/payments/personal-limits';
 import { CardAmount, PaymentCardFrame, SpecRow, type CardTone } from './paymentCardUi';
 import { useLocale, useT } from '@/lib/i18n/client';
 
-const BTN = 'h-10 w-full rounded-[10px] text-[13.5px] font-semibold transition-colors bg-[#15171c] text-white hover:bg-[#2b2f38] disabled:opacity-50';
+const BTN = 'lg-ink h-10 w-full rounded-[10px] text-[13.5px] font-semibold transition-colors bg-[#15171c] text-white hover:bg-[#2b2f38] disabled:opacity-50';
 
 /** The wallet's activity, and a re-render whenever a payment is recorded on this device. */
 function useSettlementInputs(): { activity: WalletSnapshot['activity']; tick: number } {

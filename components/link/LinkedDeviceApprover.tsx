@@ -177,7 +177,7 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
     <div className="fixed inset-0 z-[600] bg-[#15171c]/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4" role="alertdialog" aria-modal="true" aria-labelledby="link-approve-title">
       <div className="w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
-          <span className="w-10 h-10 rounded-xl bg-[#f2f4f7] flex items-center justify-center"><Laptop size={19} /></span>
+          <span className="lg-recessed w-10 h-10 rounded-xl bg-[#f2f4f7] flex items-center justify-center"><Laptop size={19} /></span>
           <button type="button" aria-label={tr("Decline")} onClick={decline} className="w-8 h-8 rounded-full hover:bg-[#f2f4f7] flex items-center justify-center"><X size={16} /></button>
         </div>
         <h2 id="link-approve-title" className="mt-3 text-[17px] font-semibold text-[#15171c]">{tr(purpose.title)}</h2>
@@ -191,7 +191,7 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
               <li>{tr("Come back to Ledger Chat. Your computer opens its chats by itself.")}</li>
             </ol>
             {walletHref ? (
-              <a href={walletHref} className="mt-4 w-full h-11 rounded-xl bg-[#15171c] text-white text-[14px] font-medium flex items-center justify-center gap-2">
+              <a href={walletHref} className="lg-ink mt-4 w-full h-11 rounded-xl bg-[#15171c] text-white text-[14px] font-medium flex items-center justify-center gap-2">
                 <ExternalLink size={15} aria-hidden="true" />{tr("Open {wallet}", { wallet: walletName })}
               </a>
             ) : null}
@@ -212,7 +212,7 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
             <p className="mt-3 text-[12px] text-[#5b606b]">{tr("Sent end-to-end encrypted. Not this computer? Decline and unlink it in Settings → Linked devices.")}</p>
             <div className="mt-5 flex gap-2">
               <button type="button" onClick={decline} className="flex-1 h-11 rounded-xl border border-[#e4e7ec] text-[14px] hover:bg-[#f2f4f7]">{tr("Decline")}</button>
-              <button type="button" onClick={approve} disabled={busy} className="flex-1 h-11 rounded-xl bg-[#15171c] text-white text-[14px] font-medium flex items-center justify-center gap-2">
+              <button type="button" onClick={approve} disabled={busy} className="lg-ink flex-1 h-11 rounded-xl bg-[#15171c] text-white text-[14px] font-medium flex items-center justify-center gap-2">
                 {busy ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : null}
                 {passkey ? tr("Approve with Face ID") : tr("Approve")}</button>
             </div>

@@ -18,7 +18,7 @@ import { decryptAttachment, type AttachmentMessage, GCM_TAG_BYTES } from '@/lib/
 import { renderableAs, sniffType, type SniffedType } from '@/lib/chat/file-sniff';
 import { useT } from '@/lib/i18n/client';
 
-const CARD = 'rounded-2xl bg-white border border-[#e6e8ec] shadow-[0_1px_2px_rgba(16,24,40,0.04)]';
+const CARD = 'lg-card rounded-2xl bg-white border border-[#e6e8ec] shadow-[0_1px_2px_rgba(16,24,40,0.04)]';
 /** Above this, video and files load only when tapped. */
 const AUTO_LOAD_BYTES = 8 * 1024 * 1024;
 

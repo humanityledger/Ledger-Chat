@@ -68,7 +68,7 @@ export function AgentsSettingsPanel() {
 
   return (
     <div className="max-w-2xl mx-auto w-full px-4 py-5 pb-16 space-y-5" data-testid="agents-settings">
-      <div className="rounded-[20px] border border-[#e4e7ec] bg-white p-5 space-y-2">
+      <div className="lg-card rounded-[20px] border border-[#e4e7ec] bg-white p-5 space-y-2">
         <p className="flex items-center gap-2 text-[15px] font-semibold text-[#15171c]"><Bot size={18} strokeWidth={2} aria-hidden="true" />{t('AI agents')}</p>
         <p className="text-[14px] leading-relaxed text-[#3f4552]">{t('A linked agent, such as Claude Code on your computer, can message you here and ask before risky steps. It has its own identity, sees only your chat with it, and cannot send money or act as you.')}</p>
       </div>
@@ -79,7 +79,7 @@ export function AgentsSettingsPanel() {
         <>
           <AgentLinkByCode />
 
-          <details className="rounded-[20px] border border-[#e4e7ec] bg-white p-5">
+          <details className="lg-card rounded-[20px] border border-[#e4e7ec] bg-white p-5">
             <summary className="min-h-[28px] cursor-pointer text-[14px] font-semibold text-[#15171c]">{t('Link by hand instead')}</summary>
             <div className="mt-3 space-y-3">
             <label className="block text-[13px] text-[#3f4552]">
@@ -90,7 +90,7 @@ export function AgentsSettingsPanel() {
               {t('Name shown on its messages')}
               <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} className="mt-1 w-full rounded-[12px] border border-[#e4e7ec] px-3 py-2 text-[14px]" />
             </label>
-            <button type="button" disabled={!valid || busy} onClick={link} className="min-h-[44px] w-full rounded-full bg-[#15171c] text-[14px] font-semibold text-white disabled:opacity-50">{busy ? t('Linking…') : t('Link agent')}</button>
+            <button type="button" disabled={!valid || busy} onClick={link} className="lg-ink min-h-[44px] w-full rounded-full bg-[#15171c] text-[14px] font-semibold text-white disabled:opacity-50">{busy ? t('Linking…') : t('Link agent')}</button>
             </div>
           </details>
           {error && <p className="text-[13px] text-[#b3261e]" role="alert">{t(error)}</p>}
@@ -106,7 +106,7 @@ export function AgentsSettingsPanel() {
             </div>
           )}
 
-          <div className="rounded-[20px] border border-[#e4e7ec] bg-white p-5 space-y-3">
+          <div className="lg-card rounded-[20px] border border-[#e4e7ec] bg-white p-5 space-y-3">
             <p className="text-[14px] font-semibold text-[#15171c]">{t('Linked agents')}</p>
             {active.length === 0 ? (
               <p className="text-[13.5px] text-[#5f6673]">{t('No agents linked.')}</p>

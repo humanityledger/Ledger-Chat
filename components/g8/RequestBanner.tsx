@@ -26,8 +26,8 @@ export function RequestBanner({ owner, peer, onBlock }: { owner: string | null |
           </div>
         </div>
         <div className="flex gap-2 mt-3">
-          <button type="button" onClick={() => acceptRequest(owner, peer)} className="flex-1 min-h-[40px] rounded-xl bg-[#15171c] text-white text-[13.5px] font-semibold">{t('Accept')}</button>
-          <button type="button" onClick={() => dismissRequest(owner, peer)} className="flex-1 min-h-[40px] rounded-xl bg-white border border-[#e6e8ec] text-[#15171c] text-[13.5px] font-semibold">{t('Dismiss')}</button>
+          <button type="button" onClick={() => acceptRequest(owner, peer)} className="lg-ink flex-1 min-h-[40px] rounded-xl bg-[#15171c] text-white text-[13.5px] font-semibold">{t('Accept')}</button>
+          <button type="button" onClick={() => dismissRequest(owner, peer)} className="lg-card flex-1 min-h-[40px] rounded-xl bg-white border border-[#e6e8ec] text-[#15171c] text-[13.5px] font-semibold">{t('Dismiss')}</button>
           {onBlock && <button type="button" onClick={onBlock} className="min-h-[40px] px-3 rounded-xl bg-white border border-[#f3c9c9] text-[#d93036] text-[13.5px] font-semibold">{t('Block')}</button>}
         </div>
       </div>

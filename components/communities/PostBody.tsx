@@ -51,14 +51,14 @@ function RichText({ text, me, nameFor, onMember }: { text: string; me: string; n
           const n = nameFor?.(s.a)?.trim();
           return (
             <button key={i} type="button" onClick={() => who(s.a)} title={s.a}
-              className="inline rounded-md px-1 bg-[#f2f3f5] hover:bg-[#e8eaee] text-[0.92em]">
+              className="lg-recessed inline rounded-md px-1 bg-[#f2f3f5] hover:bg-[#e8eaee] text-[0.92em]">
               {n ? <><span className="font-semibold">{n}</span> <span className="font-mono">{shortHex(s.a)}</span></> : <span className="font-mono">{shortHex(s.a)}</span>}
             </button>
           );
         }
         return (
           <span key={i} className="inline-flex flex-wrap items-baseline gap-x-1.5">
-            <button type="button" onClick={() => copy(s.h)} title={s.h} aria-label={t('Copy {value}', { value: s.h })} className="font-mono text-[0.88em] rounded-md px-1 bg-[#f2f3f5] hover:bg-[#e8eaee]">{shortHex(s.h)}</button>
+            <button type="button" onClick={() => copy(s.h)} title={s.h} aria-label={t('Copy {value}', { value: s.h })} className="lg-recessed font-mono text-[0.88em] rounded-md px-1 bg-[#f2f3f5] hover:bg-[#e8eaee]">{shortHex(s.h)}</button>
             <a href={ETHERSCAN_TX(s.h)} target="_blank" rel="noopener noreferrer nofollow" className="text-[14px] text-[#1f5fd6] underline underline-offset-2">Etherscan</a>
             <a href={AZTECSCAN_TX(s.h)} target="_blank" rel="noopener noreferrer nofollow" className="text-[14px] text-[#1f5fd6] underline underline-offset-2">Aztecscan</a>
           </span>
@@ -108,7 +108,7 @@ export function PollCard({ pollId, question, options, hideResults, author, messa
           const chosen = shown === k;
           return (
             <button key={k} type="button" role="radio" aria-checked={chosen} disabled={!onVote || closed} onClick={() => void vote(k)}
-              className={`relative w-full min-h-[46px] rounded-xl mb-1.5 overflow-hidden text-left border ${chosen ? 'border-[#15171c]' : 'border-transparent'} bg-[#f2f3f5] disabled:cursor-default`}>
+              className={`lg-recessed relative w-full min-h-[46px] rounded-xl mb-1.5 overflow-hidden text-left border ${chosen ? 'border-[#15171c]' : 'border-transparent'} bg-[#f2f3f5] disabled:cursor-default`}>
               {(shown !== undefined || closed) && !hidden && <span className="absolute inset-y-0 left-0 bg-[#dde1e7] transition-[width] duration-300" style={{ width: `${pct}%` }} aria-hidden="true" />}
               <span className="relative flex items-center gap-2 px-3 py-2 text-[15.5px]" style={{ color: INK }}>
                 {chosen && <Check size={16} strokeWidth={2.6} aria-hidden="true" />}

@@ -1783,7 +1783,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
           style={{ color: INK }}
           aria-label={newBelow > 0 ? tr("{count} new posts. Go to the latest post", { count: newBelow }) : tr("Go to the latest post")}
         >
-          {newBelow > 0 && <span className="min-w-[24px] h-6 px-1.5 rounded-full bg-[#15171c] text-white text-[14px] font-semibold tabular-nums flex items-center justify-center">{newBelow > 99 ? '99+' : newBelow}</span>}
+          {newBelow > 0 && <span className="lg-ink min-w-[24px] h-6 px-1.5 rounded-full bg-[#15171c] text-white text-[14px] font-semibold tabular-nums flex items-center justify-center">{newBelow > 99 ? '99+' : newBelow}</span>}
           <ArrowDown size={22} strokeWidth={2} aria-hidden="true" />
         </button>
       )}

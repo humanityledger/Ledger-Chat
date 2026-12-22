@@ -23,7 +23,7 @@ import { paymentReceipt } from '@/lib/payments/activity-report';
 import { toast } from 'sonner';
 import { useT } from '@/lib/i18n/client';
 
-const BTN = 'h-9 px-3.5 rounded-[10px] text-[13px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-[#15171c] text-white hover:bg-[#2b2f38]';
+const BTN = 'lg-ink h-9 px-3.5 rounded-[10px] text-[13px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-[#15171c] text-white hover:bg-[#2b2f38]';
 const shortTx = (h: string) => (h.length > 18 ? `${h.slice(0, 8)}…${h.slice(-6)}` : h);
 
 function useWallet(): WalletSnapshot | null {

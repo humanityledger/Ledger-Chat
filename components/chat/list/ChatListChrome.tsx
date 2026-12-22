@@ -5,6 +5,7 @@
  * same markup that LedgerChatV2 draws.
  */
 import React from 'react';
+import { GlassTabs } from '@/components/ui/GlassTabs';
 import { MessagesSquare } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 
@@ -21,7 +22,7 @@ export const CHAT_FILTERS: ReadonlyArray<readonly [ChatFilter, string]> = [
 export function ChatListFilters({ value, onChange, unreadChats = 0 }: { value: ChatFilter; onChange: (f: ChatFilter) => void; unreadChats?: number }) {
   const tr = useT();
   return (
-    <div role="group" aria-label={tr("Filter chats")} className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 md:-mx-5 md:px-5 py-1" data-chat-filters="">
+    <GlassTabs tone="ink" drag={false} items="button" role="group" aria-label={tr("Filter chats")} className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 md:-mx-5 md:px-5 py-1" data-chat-filters="">
       {CHAT_FILTERS.map(([id, label]) => (
         <button
           key={id}
@@ -34,7 +35,7 @@ export function ChatListFilters({ value, onChange, unreadChats = 0 }: { value: C
           {id === 'unread' && unreadChats > 0 ? <span className="tabular-nums">{' · '}{unreadChats > 99 ? '99+' : unreadChats}</span> : null}
         </button>
       ))}
-    </div>
+    </GlassTabs>
   );
 }
 
@@ -70,7 +71,7 @@ export function ChatListLoading() {
             <span className="w-12 h-12 rounded-full bg-[#eceef2] shrink-0" />
             <span className="flex-1 min-w-0 flex flex-col gap-2">
               <span className="h-3 w-2/5 rounded-full bg-[#eceef2]" />
-              <span className="h-3 w-3/5 rounded-full bg-[#f2f4f7]" />
+              <span className="lg-recessed h-3 w-3/5 rounded-full bg-[#f2f4f7]" />
             </span>
           </div>
         ))}

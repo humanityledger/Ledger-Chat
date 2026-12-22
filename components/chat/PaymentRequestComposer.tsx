@@ -19,7 +19,7 @@ import { REQUEST_VALIDITY, requestDraftProblem } from '@/lib/payments/request-dr
 import { useT } from '@/lib/i18n/client';
 import { TokenSelectMark } from '@/components/tokens/TokenLogo';
 
-const field = 'w-full h-11 rounded-xl border border-[#e4e7ec] px-3 text-[16px] text-[#15171c] bg-white';
+const field = 'lg-pill w-full h-11 rounded-xl border border-[#e4e7ec] px-3 text-[16px] text-[#15171c] bg-white';
 
 /** Remembers, per device, which address this wallet already shared in a chat, so a second request does not repeat it. */
 const SHARED_KEY = (peer: string) => `hl_shared_aztec_${peer.toLowerCase()}`;
@@ -131,7 +131,7 @@ export function PaymentRequestComposer({ peerName, initialAmount, dmPeerInboxId,
           <div className="rounded-xl border border-[#e4e7ec] bg-[#f9fafb] p-3" data-testid="request-open-wallet">
             <p className="text-[13px] text-[#4a505c] leading-snug">{tr("Open your private wallet first: your Aztec address goes with the request, so {value} can pay you.", { value: peerName || tr("This person") })}</p>
             {onOpenWallet && (
-              <button type="button" className="mt-2.5 h-10 px-4 rounded-full bg-[#15171c] text-white text-[13.5px] font-semibold" onClick={onOpenWallet}>{tr("Open private wallet")}</button>
+              <button type="button" className="lg-ink mt-2.5 h-10 px-4 rounded-full bg-[#15171c] text-white text-[13.5px] font-semibold" onClick={onOpenWallet}>{tr("Open private wallet")}</button>
             )}
           </div>
         )}

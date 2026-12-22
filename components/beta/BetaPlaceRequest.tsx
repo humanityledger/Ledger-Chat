@@ -54,7 +54,7 @@ export function BetaPlaceRequest({ primaryClass }: { primaryClass: string }) {
   };
 
   return (
-    <section className="mb-6 rounded-[16px] border border-[#e3e5ea] bg-white p-5" aria-label={t('Ask with this account')} data-testid="beta-place-request">
+    <section className="lg-card mb-6 rounded-[16px] border border-[#e3e5ea] bg-white p-5" aria-label={t('Ask with this account')} data-testid="beta-place-request">
       <p className="text-[15px] font-semibold text-[#0b0d12]">{t('Ask with this account')}</p>
       <p className="mt-1 text-[14px] leading-relaxed text-[#475467]">
         {t('One tap, no form: only this account and the date are sent. If a place is approved, you join without a code.')}

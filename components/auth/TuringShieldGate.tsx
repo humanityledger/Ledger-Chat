@@ -778,7 +778,7 @@ export function TuringShieldGate({
 
                     <button
                       onClick={() => setSetupStep(1)}
-                      className="w-full h-[52px] bg-[#15171c] hover:bg-black text-white rounded-2xl font-semibold text-[15px] transition-colors active:scale-[0.98]"
+                      className="lg-ink w-full h-[52px] bg-[#15171c] hover:bg-black text-white rounded-2xl font-semibold text-[15px] transition-colors active:scale-[0.98]"
                     >
                       {tr("Set up my PIN")}
                     </button>
@@ -834,7 +834,7 @@ export function TuringShieldGate({
                     <button
                       onClick={() => handleSetPin()}
                       disabled={newPin.length < 6 || savingPin}
-                      className="w-full h-[52px] bg-[#15171c] hover:bg-black text-white rounded-2xl font-semibold text-[15px] mt-6 transition-colors disabled:opacity-30 disabled:cursor-not-allowed active:scale-[0.98]"
+                      className="lg-ink w-full h-[52px] bg-[#15171c] hover:bg-black text-white rounded-2xl font-semibold text-[15px] mt-6 transition-colors disabled:opacity-30 disabled:cursor-not-allowed active:scale-[0.98]"
                     >
                       {tr("Continue")}
                     </button>
@@ -888,7 +888,7 @@ export function TuringShieldGate({
                     <button
                       onClick={() => handleSetPin()}
                       disabled={(confirmPin.length < 6) || savingPin}
-                      className="w-full h-[52px] bg-[#15171c] hover:bg-black text-white rounded-2xl font-semibold text-[15px] mt-6 transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-[0.98]"
+                      className="lg-ink w-full h-[52px] bg-[#15171c] hover:bg-black text-white rounded-2xl font-semibold text-[15px] mt-6 transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-[0.98]"
                     >
                       {savingPin ? (
                         <>
@@ -942,7 +942,7 @@ export function TuringShieldGate({
 
                     <button
                       onClick={() => setSettingPin(false)}
-                      className="w-full h-[52px] bg-[#15171c] hover:bg-black text-white rounded-2xl font-semibold text-[15px] transition-colors active:scale-[0.98]"
+                      className="lg-ink w-full h-[52px] bg-[#15171c] hover:bg-black text-white rounded-2xl font-semibold text-[15px] transition-colors active:scale-[0.98]"
                     >
                       {tr("Go to Ledger Chat")}
                     </button>
@@ -1081,7 +1081,7 @@ export function TuringShieldGate({
                       <button
                         onClick={() => handleSubmit(pin)}
                         disabled={pin.length < 6}
-                        className="w-full h-[52px] bg-[#15171c] hover:bg-black text-white rounded-2xl font-semibold text-[15px] transition-all active:scale-[0.97] disabled:opacity-25 disabled:cursor-not-allowed mb-4 mt-2"
+                        className="lg-ink w-full h-[52px] bg-[#15171c] hover:bg-black text-white rounded-2xl font-semibold text-[15px] transition-all active:scale-[0.97] disabled:opacity-25 disabled:cursor-not-allowed mb-4 mt-2"
                       >
                         {tr("Unlock")}
                       </button>
@@ -1152,7 +1152,7 @@ export function TuringShieldGate({
                     {lockoutCountdown === 0 && (
                       <button
                         onClick={() => { setLocked(false); setPinError(null); setPin(''); }}
-                        className="w-full h-[50px] bg-[#15171c] text-white rounded-2xl font-semibold text-[14px] hover:bg-black transition-colors mb-3"
+                        className="lg-ink w-full h-[50px] bg-[#15171c] text-white rounded-2xl font-semibold text-[14px] hover:bg-black transition-colors mb-3"
                       >
                         {tr("Try again")}
                       </button>
@@ -1211,7 +1211,7 @@ export function TuringShieldGate({
                       <button
                         onClick={() => handleVerifyOtp(resetOtp)}
                         disabled={resetOtp.length < 6 || resetFlowState === 'verifying_otp'}
-                        className="flex-1 h-[48px] bg-[#15171c] text-white rounded-2xl text-[13px] font-semibold hover:bg-black transition-colors disabled:opacity-30 flex items-center justify-center gap-2"
+                        className="lg-ink flex-1 h-[48px] bg-[#15171c] text-white rounded-2xl text-[13px] font-semibold hover:bg-black transition-colors disabled:opacity-30 flex items-center justify-center gap-2"
                       >
                         {resetFlowState === 'verifying_otp' ? (
                           <>

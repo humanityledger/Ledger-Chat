@@ -6,6 +6,7 @@
  * a phone (safe areas respected), a side sheet on a computer. Esc closes; arrows move in the viewer.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { GlassTabs } from '@/components/ui/GlassTabs';
 import { ArrowLeft, BarChart3, ChevronLeft, ChevronRight, Download, ExternalLink, FileText, Image as ImageIcon, Link2, Mic, Music2, Play, Search, ShieldCheck, Sticker, X } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';
@@ -130,7 +131,7 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
               <p className="text-[12.5px] text-[#5b606b] truncate">{title}</p>
             </div>
           </div>
-          <div className="flex flex-wrap gap-1.5 px-3 pb-2.5" role="tablist" aria-label={t('Shared media')} data-testid="media-tabs">
+          <GlassTabs tone="ink" drag={false} className="flex flex-wrap gap-1.5 px-3 pb-2.5" role="tablist" aria-label={t('Shared media')} data-testid="media-tabs">
             {MEDIA_TABS.map((k) => {
               const M = TAB_META[k]; const Icon = M.icon; const n = index[k].length; const on = tab === k;
               return (
@@ -140,8 +141,8 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
                 </button>
               );
             })}
-          </div>
-          <label className="flex items-center gap-2 mx-3 mb-3 h-10 px-3 rounded-xl bg-[#f2f3f5] text-[#5b606b]">
+          </GlassTabs>
+          <label className="lg-recessed flex items-center gap-2 mx-3 mb-3 h-10 px-3 rounded-xl bg-[#f2f3f5] text-[#5b606b]">
             <Search size={16} aria-hidden="true" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search')} className="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-[#15171c] placeholder:text-[#8a919c]" />
           </label>
@@ -228,7 +229,7 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
                         {it.options.map((o, k) => {
                           const pct = total ? Math.round((counts[k] / total) * 100) : 0;
                           return (
-                            <div key={k} className="relative h-9 rounded-lg bg-[#f2f3f5] overflow-hidden mb-1.5">
+                            <div key={k} className="lg-recessed relative h-9 rounded-lg bg-[#f2f3f5] overflow-hidden mb-1.5">
                               <span className="absolute inset-y-0 left-0 bg-[#dfe7ff]" style={{ width: `${pct}%` }} />
                               <span className="relative flex items-center justify-between h-full px-3 text-[13.5px] text-[#15171c]"><span className="truncate">{o}</span><span className="tabular-nums font-semibold">{pct}%</span></span>
                             </div>

@@ -54,7 +54,7 @@ export function PaymentsAvailability() {
   return (
     <div className="mb-6" data-testid="payments-availability">
       <p className="text-[13px] font-medium text-[#5b606b] px-1 mb-1.5">{t("What works today")}</p>
-      <div className="bg-white rounded-2xl border border-[#e6e8ec] overflow-hidden px-4">
+      <div className="lg-card bg-white rounded-2xl border border-[#e6e8ec] overflow-hidden px-4">
         <Line icon={<Send size={18} />} label={t("Public tips")} sub={t("ETH, USDC or USDT on Ethereum mainnet, from your Ethereum wallet. Public on the blockchain.")} value={t("Available")} />
         {CUSDC_PUBLIC ? (
           <Line icon={<TokenLogo symbol="cUSDC" size={22} />} label={t("Private payments")} sub={t("On Aztec Alpha in {phrase}. The network fee is Fee Juice from your own account.", { phrase: PRIVATE_ASSET.phrase })} value={t("Alpha")} />

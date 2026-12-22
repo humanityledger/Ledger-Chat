@@ -22,7 +22,7 @@ export function ArticleBubble({ content, isMe }: { content: string; isMe: boolea
         className={`group block w-[min(320px,72vw)] text-left rounded-[22px] overflow-hidden ring-1 transition active:scale-[0.99] ${isMe ? 'bg-white/95 ring-black/[0.06]' : 'bg-white ring-black/[0.06]'}`}
       >
         <div className="px-4 pt-4 pb-3">
-          <span className="inline-flex items-center gap-1.5 h-6 px-2 rounded-full bg-[#f2f4f7] text-[12px] font-semibold text-[#344054]">
+          <span className="lg-recessed inline-flex items-center gap-1.5 h-6 px-2 rounded-full bg-[#f2f4f7] text-[12px] font-semibold text-[#344054]">
             <BookOpen size={13} aria-hidden="true" />{t('Article')}
           </span>
           <p className="mt-2.5 text-[17px] font-semibold leading-snug tracking-[-0.01em] text-[#101828] line-clamp-3">{article.title || t('Untitled article')}</p>
