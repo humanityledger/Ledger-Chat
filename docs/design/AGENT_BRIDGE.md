@@ -80,6 +80,24 @@ At most 5 active links per owner.
 - The label appears only for the owner's active links, and the gold tick never appears for an agent.
 - i18n keys added for es, de, ru and zh.
 
+## 5. Linking by code (22 Dec 2026)
+
+Pasting an address one way and a key the other was where people stopped. `ledgerchat-agent link` shows a QR and an 8-character code; the owner opens `/agent#CODE` (the QR) or types the code in Settings → AI agents, sees which agent on which computer is asking and what it can do, and approves. The key reaches the computer by itself. Linking by hand (§1) stays.
+
+| Route | Who | What |
+|---|---|---|
+| `POST /api/agents/pair/start` | Computer, no session | Signed by the agent's key over address, name, computer and a one-time P-256 key. Returns `{ id, secret, code }`. Creates only a 10-minute request in Redis. |
+| `POST /api/agents/pair/lookup` | Phone, session | Who is asking. |
+| `POST /api/agents/pair/approve` | Phone, session and CSRF check | Links under the rules of §1, or refuses. The code is spent. |
+| `POST /api/agents/pair/poll` | Computer, `id` and `secret` | `pending`, `denied`, or the agent key sealed for the one-time key. Once. |
+
+What an attacker gets:
+- **A code someone overheard:** nothing without a session. With their own session they could approve first, and the computer would obey *their* account. So the computer shows the approving account and saves nothing until the person there confirms it is theirs (or matches `--owner`, or the account saved before).
+- **A code sent to a victim ("scan this"):** if approved, the attacker's agent can write to the victim as a linked agent and read what they answer it. It gets no session, chat, wallet or payment. The approval screen names the computer and says to approve only a command you just ran.
+- **Redis contents:** hashes, public keys and ciphertext.
+
+Not done: a fresh Face ID check at approval. The session is what §1 asks for too.
+
 ## Message grammar, version 1 (`lib/agents/protocol.ts`)
 
 Plain XMTP text, readable in any client, which Ledger Chat turns into cards:

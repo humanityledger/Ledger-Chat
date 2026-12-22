@@ -7,6 +7,7 @@ import React, { useState } from 'react';
 import { Bot, Copy, Check, Trash2 } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 import { useLinkedAgents } from '@/lib/agents/linked-agents';
+import { AgentLinkByCode } from './AgentLinkByCode';
 
 const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
 const NAME_RE = /^[\p{L}\p{N} ._-]{1,40}$/u;
@@ -76,8 +77,11 @@ export function AgentsSettingsPanel() {
         <p className="text-[14px] text-[#5f6673]">{t('Agents are not available on this server yet.')}</p>
       ) : (
         <>
-          <div className="rounded-[20px] border border-[#e4e7ec] bg-white p-5 space-y-3">
-            <p className="text-[14px] font-semibold text-[#15171c]">{t('Link an agent')}</p>
+          <AgentLinkByCode />
+
+          <details className="rounded-[20px] border border-[#e4e7ec] bg-white p-5">
+            <summary className="min-h-[28px] cursor-pointer text-[14px] font-semibold text-[#15171c]">{t('Link by hand instead')}</summary>
+            <div className="mt-3 space-y-3">
             <label className="block text-[13px] text-[#3f4552]">
               {t('Agent address')}
               <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="0x…" spellCheck={false} autoComplete="off" className="mt-1 w-full rounded-[12px] border border-[#e4e7ec] px-3 py-2 font-mono text-[13px]" />
@@ -87,8 +91,9 @@ export function AgentsSettingsPanel() {
               <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} className="mt-1 w-full rounded-[12px] border border-[#e4e7ec] px-3 py-2 text-[14px]" />
             </label>
             <button type="button" disabled={!valid || busy} onClick={link} className="min-h-[44px] w-full rounded-full bg-[#15171c] text-[14px] font-semibold text-white disabled:opacity-50">{busy ? t('Linking…') : t('Link agent')}</button>
-            {error && <p className="text-[13px] text-[#b3261e]" role="alert">{t(error)}</p>}
-          </div>
+            </div>
+          </details>
+          {error && <p className="text-[13px] text-[#b3261e]" role="alert">{t(error)}</p>}
 
           {newKey && (
             <div className="rounded-[20px] border border-[#15171c] bg-[#f7f8fa] p-5 space-y-2" data-testid="agent-key-once">

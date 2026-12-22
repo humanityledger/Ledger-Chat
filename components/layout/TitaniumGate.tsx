@@ -23,6 +23,8 @@ const PUBLIC_PAGES = [
     '/fees',
     // Not public: middleware.ts asks for a session. The page reads the account from that session itself.
     '/wallet',
+    // The same: where the QR of `ledgerchat-agent link` leads (app/agent/page.tsx).
+    '/agent',
 ];
 
 /** Exact path or one of its sub-paths: '/u' must not make '/unknown' public. */

@@ -1,14 +1,16 @@
 #!/usr/bin/env node
-// ledgerchat-agent: init | whoami | doctor | serve | send-test
+// ledgerchat-agent: link | setup | doctor | run | serve | mcp | send-test …
 import { existsSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { loadConfig, ConfigError, redacted } from '../src/config.js';
 import { createKey, loadKey, KeystoreError } from '../src/keystore.js';
 import { AgentCredentialSource } from '../src/credentials.js';
 import { Bridge } from '../src/bridge.js';
 import { FileStateStore } from '../src/state.js';
+import { LinkError } from '../src/link.js';
 import { acquireInstance, unlock, isLocked, ActivityLog, GuardError } from '../src/guard.js';
-import { homeDir } from '../src/settings.js';
+import { homeDir, readSettings } from '../src/settings.js';
 import { VERSION } from '../src/version.js';
 
 const err = (...a) => process.stderr.write(`${a.join(' ')}\n`);
@@ -16,7 +18,9 @@ const err = (...a) => process.stderr.write(`${a.join(' ')}\n`);
 const HELP = `ledgerchat-agent ${VERSION}: your AI agent messages you in Ledger Chat, end-to-end encrypted.
 
 Commands
-  setup       start here: asks for everything once and saves it
+  link        start here: shows a QR and a code; approve it in Ledger Chat and it is linked
+  mcp [NAME]  how to add it to an MCP client (claude-code, or any other)
+  setup       link by hand, and choose folders and what may be done in each
   init        create the agent's own XMTP key (once) and print its address
   whoami      print the agent's address
   doctor      check the setup step by step and say how to fix what is wrong
@@ -63,6 +67,23 @@ async function main(argv) {
   const cmd = argv[0] || 'help';
   if (cmd === 'help' || cmd === '-h' || cmd === '--help') { console.log(HELP); return 0; }
   if (cmd === '-v' || cmd === '--version') { console.log(VERSION); return 0; }
+  if (cmd === 'link') {
+    const { runLink } = await import('../src/link.js');
+    const { hostname } = await import('node:os');
+    const cfg = loadConfig(process.env, { requireOwner: false });
+    const opt = (n) => { const i = argv.indexOf(`--${n}`); return i > 0 ? argv[i + 1] : undefined; };
+    const { terminalPrompts } = await import('../src/setup.js');
+    // Without a terminal there is nobody to ask: --owner 0x… says whose approval counts.
+    const p = process.stdin.isTTY ? terminalPrompts() : null;
+    try { await runLink({ ask: p?.ask, expectedOwner: opt('owner'), home: cfg.home, keyFile: cfg.keyFile, appUrl: cfg.appUrl, agentName: opt('name') ?? cfg.agentName, computer: opt('computer') ?? hostname(), language: opt('lang') ?? cfg.language }); } finally { p?.close(); }
+    console.log('\nNext: "ledgerchat-agent doctor" checks everything. Then, from your project folder, "ledgerchat-agent run" to give it tasks from Ledger Chat (it may only look, unless "setup" says otherwise), or "ledgerchat-agent mcp claude-code" to let Claude Code write to you.');
+    return 0;
+  }
+  if (cmd === 'mcp') {
+    const { clientHelp } = await import('../src/link.js');
+    console.log(clientHelp(argv[1]));
+    return 0;
+  }
   if (cmd === 'setup') {
     const { runSetup, terminalPrompts } = await import('../src/setup.js');
     const { ethAddress } = await import('../src/labs-transport.js');
@@ -136,6 +157,8 @@ async function main(argv) {
   }
   if (cmd === 'run') {
     const cfg = loadConfig(process.env);
+    // Started from the user folder without having chosen it: that would show the agent everything in it.
+    if (!process.env.LEDGERCHAT_WORKDIR && cfg.projects.length === 1 && cfg.projects[0].path === homedir() && !readSettings(cfg.home)?.projects) throw new ConfigError('This is your whole user folder. Go to the folder the agent should work in (cd …) and run it there, or choose folders with "ledgerchat-agent setup".');
     for (const p of cfg.projects) if (!existsSync(p.path)) throw new ConfigError(`The folder of "${p.name}" does not exist: ${p.path}`);
     err(`ledgerchat-agent ${VERSION}: listening for ${cfg.owner} on ${cfg.network === 'labs' ? `the XMTP Labs ${cfg.labsEnv} network` : cfg.backendUrl}`);
     for (const p of cfg.projects) err(`  ${p.name}: ${p.path} (profile "${p.profile}")`);
@@ -170,7 +193,7 @@ async function main(argv) {
 }
 
 main(process.argv.slice(2)).then((code) => { if (code !== null) process.exitCode = code; }).catch((e) => {
-  if (e instanceof ConfigError || e instanceof KeystoreError || e instanceof GuardError) { err(`ledgerchat-agent: ${e.message}`); process.exitCode = 2; return; }
+  if (e instanceof ConfigError || e instanceof KeystoreError || e instanceof GuardError || e instanceof LinkError) { err(`ledgerchat-agent: ${e.message}`); process.exitCode = 2; return; }
   err(`ledgerchat-agent: ${e?.stack ?? e}`);
   process.exitCode = 1;
 });
