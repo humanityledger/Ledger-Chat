@@ -180,14 +180,14 @@ desktop('BusquedaGlobal.dc.html', 'Búsqueda global', rail() + f'''<main style="
     <div style="width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 16px">
       <h1 class="sr">Buscar en Ledger Chat</h1>
       {searchbox('g', 'Buscar en chats, mensajes y archivos', True).replace('placeholder="Buscar en chats, mensajes y archivos"', 'placeholder="Buscar en chats, mensajes y archivos" value="planos"')}
-      <div style="display: flex; gap: 8px">{''.join(f'<button type="button" class="bs bc" style="{"background: #15171c; color: #ffffff; border-color: #15171c" if i == 0 else ""}">{l}</button>' for i, l in enumerate(['Todo', 'Chats', 'Mensajes', 'Archivos', 'Comunidades']))}</div>
+      <div style="display: flex; gap: 8px">{''.join(f'<button type="button" class="bs bc" style="{"background: #15171c; color: #ffffff; border-color: #15171c" if i == 0 else ""}">{l}</button>' for i, l in enumerate(['Todo', 'Chats', 'Mensajes', 'Archivos']))}</div>
       <p class="sec" style="margin: 0">Chats</p>
-      <div class="card">{gres('users', 'Estudio Arce', '4 miembros · «planos-finales.zip»').replace('border-top: 1px solid #eceef2', 'border-top: 0')}</div>
+      <div class="card">{gres('users', 'Planos del local', 'Grupo · Archivado').replace('border-top: 1px solid #eceef2', 'border-top: 0')}</div>
       <p class="sec" style="margin: 0">Mensajes · 6</p>
-      <div class="card">{(gres('chat', 'Sara Ruiz', 'Lo miro esta noche y te digo sobre los planos.') + gres('chat', 'Builders Madrid · General', 'Hugo: subo los planos del local al canal de eventos') + gres('chat', 'Nuria Úbeda', 'Mañana os enseño los planos.')).replace('border-top: 1px solid #eceef2', 'border-top: 0', 1)}</div>
+      <div class="card">{(gres('chat', 'Sara Ruiz', 'Lo miro esta noche y te digo sobre los planos.') + gres('chat', 'Hugo Martín', 'Tú: ¿te paso los planos por aquí o por correo?') + gres('chat', 'Nuria Úbeda', 'Mañana os enseño los planos.')).replace('border-top: 1px solid #eceef2', 'border-top: 0', 1)}</div>
       <p class="sec" style="margin: 0">Archivos · 2</p>
-      <div class="card">{(gres('file', 'planos-finales.zip', 'Nuria · 1,2 GB · 11 dic') + gres('file', 'planos-planta-baja.pdf', 'Tú · 3,1 MB · 2 dic')).replace('border-top: 1px solid #eceef2', 'border-top: 0', 1)}</div>
-      <p class="t3">Se busca en este ordenador, en los mensajes ya descifrados. Nada de lo que escribes sale de aquí.</p>
+      <div class="card">{(gres('file', 'planos-finales.zip', 'Estudio Arce · 1,2 GB · 11 dic') + gres('file', 'planos-planta-baja.pdf', 'Tú · 3,1 MB · 2 dic')).replace('border-top: 1px solid #eceef2', 'border-top: 0', 1)}</div>
+      <p class="t3">Se busca en este dispositivo: en el nombre de tus chats, en el último mensaje de cada uno y en los mensajes de los chats que abriste hace poco. Nada de lo que escribes sale de aquí.</p>
     </div>
   </main>''')
 

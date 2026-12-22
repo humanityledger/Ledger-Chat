@@ -1,12 +1,12 @@
 # Ficha 045 y 046: buscar en este dispositivo
 
 ```
-Estado: Propuesta
+Estado: Aprobada por delegación de Stefan (16-12-2026), en la opción más estrecha: chats y lo ya cargado, sin leer la base de XMTP
 Pantallas: 045 (Búsqueda global), 046 (Búsqueda sin resultados)
 Clase PROTOCOLO: (d) propuesta nuestra
 ```
 
-Escrita el 15 de diciembre de 2026 en la ola 36, sobre `main` en a33ca21. Ninguna línea de UI hasta que Stefan la apruebe (PROMPT_INTEGRACION_TOTAL §7).
+Escrita el 15 de diciembre de 2026 en la ola 36, sobre `main` en a33ca21. Aprobada el 22 de diciembre de 2026 (ola 55) por la delegación de `docs/plan/DECISIONES_2026-12-16.md` («Funciones nuevas»): no mueve dinero, no toca claves ni la derivación de cuentas y no fija texto legal. De las dos opciones de la decisión pedida a Stefan se toma la más segura: **limitarla a chats y mensajes ya cargados (sin lectura de la base de XMTP)**. Stefan la revierte o la amplía con una palabra.
 
 ## 1. Hoy (comprobado con `git grep`)
 
@@ -67,3 +67,12 @@ Ninguno.
 - No toca la wallet, el ID card, claves ni pagos: los mensajes de pago aparecen como «Pago» sin importe en el fragmento.
 
 **Decisión que se pide a Stefan:** aprobar esta ficha tal cual, o limitarla a chats y mensajes ya cargados (sin lectura de la base de XMTP).
+
+## 10. Integración (ola 55, 22-12-2026)
+
+Lo que quedó en el código, frente a lo que proponía esta ficha:
+
+- **Hecho.** `lib/chat/local-search.ts` (pura: plegado de mayúsculas y tildes, todas las palabras, mensajes del más nuevo al más antiguo, archivos por nombre, tope de 200 por tipo, 2 caracteres para buscar en mensajes) y `components/chat/list/LocalSearchResults.tsx` (Todo, Chats, Mensajes, Archivos; «Ver todo»; estado 046 con «Buscar solo “…”» y «Buscar a una persona por su nombre de usuario», que abre `LedgerChatUserSearch`). `LedgerChatV2` la monta en la lista mientras el campo tiene texto, con los chats de `listableChats()` (la misma cadena que la lista: vaciados, borrados y canales de comunidad fuera) y con las reglas del hilo: vaciado, borrado para mí, mensajes que desaparecen ya quemados y chats bloqueados con PIN (su nombre se encuentra; su contenido no). Solo se busca como texto lo que `formatMessagePreview` enseña como texto. Ctrl/⌘ K sin chat abierto lleva al campo. El campo tiene «Borrar búsqueda».
+- **Dónde se busca (y la pantalla lo dice así):** el nombre que ves de cada chat, la última línea de cada chat (la de la lista) y los mensajes que la app tiene cargados en memoria, que son los de los chats abiertos hace poco (`messages`, recortado por chat en `LedgerChatV2`). No se lee la base local de XMTP ni nada del servidor.
+- **No hecho, y por qué:** comunidades y canales (sus publicaciones no están en `messages` y su lista vive en `LedgerCommunitiesTab`: queda para una ampliación); notas privadas (no están en el tablero); el panel de escritorio en la columna de contenido (los resultados salen en la columna de la lista en todos los tamaños, y el chat abierto se queda donde está); «Ver más» por grupo dentro de un chat (hay «Ver todo» por tipo).
+- **Evidencia:** `test/unit/chat/local-search-boards-045-046.test.ts`; harness `/chat?e2e=chatlist&q=planos` y `&q=presupuesto%20obra`; capturas `harness-chatlist-search` y `harness-chatlist-search-empty`.
