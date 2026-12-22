@@ -255,7 +255,8 @@ export default async function RootLayout({
   // plain HTML: none of the app's fixed layers or providers, which cost frames while scrolling and
   // which it does not use. Its links into the app are full page loads, so the app arrives with
   // this whole shell. Every other request gets the shell below, unchanged.
-  const mobileLanding = headersList.get(LANDING_TREE_HEADER) === 'mobile';
+  // 'mobile' is the phone landing and 'bare' is /play: neither draws the app's shell.
+  const withoutShell = ['mobile', 'bare'].includes(headersList.get(LANDING_TREE_HEADER) ?? '');
 
 
 
@@ -632,8 +633,8 @@ document.addEventListener('focusout',off,true);
         </a>
 
         <I18nProvider locale={locale} messages={messages}>
-        {/* The app's shell (components/layout/AppShell.tsx). The phone landing neither draws nor downloads it. */}
-        {mobileLanding ? children : <AppShellLoader cookies={cookies}>{children}</AppShellLoader>}
+        {/* The app's shell (components/layout/AppShell.tsx). The phone landing and /play neither draw nor download it. */}
+        {withoutShell ? children : <AppShellLoader cookies={cookies}>{children}</AppShellLoader>}
         </I18nProvider>
 
       </body>

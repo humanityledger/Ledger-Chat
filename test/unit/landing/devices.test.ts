@@ -233,7 +233,7 @@ describe('the section and the hero', () => {
 
   it('the phone landing does not download the app: the shell is its own chunk', () => {
     const layout = read('app/layout.tsx');
-    expect(layout).toContain('{mobileLanding ? children : <AppShellLoader cookies={cookies}>{children}</AppShellLoader>}');
+    expect(layout).toContain('{withoutShell ? children : <AppShellLoader cookies={cookies}>{children}</AppShellLoader>}');
     expect(layout).not.toMatch(/import .*(Providers|ClientLayout|LiveActivityLayer|ClientOverlays|MobileEnforcer)/);
     expect(read('components/layout/AppShellLoader.tsx')).toContain("dynamic(() => import('@/components/layout/AppShell'))");
   });
