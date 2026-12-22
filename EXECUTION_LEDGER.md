@@ -667,3 +667,8 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Root cause of the duplicate chats: bootstrapNewDevice looked a DM up before syncing and created a new one with every contact on every new device (A04). Fixed; the list also joins existing duplicates (one line per person).
 - Status: 85 fixed with tests, 5 partly, 4 reviewed (not a bug or kept on purpose), 6 not done (A24, A25, A31, B16, B25, B29).
 - Evidence: test/unit 4,531 green; the 6 failing files fail the same on main aff1b2e. Protected wallet files changed in logic only; the protected-surfaces baseline was NOT re-recorded (needs the operator's approval). Not verified on a device.
+
+## 22 Dec 2026 — Overlap (game) and gifts on Base
+- Overlap replaces Night Shift at /play; its stages and levels are wallpapers and themes in the chat (docs/launch/OVERLAP.md).
+- Gifts: LedgerChatGifts.sol, five 3D gifts, relay, chat cards, profile shelf. Nothing deployed, off (docs/gifts/README.md, docs/audit/VERIFICATION_2026-12-22_GIFTS.md). Base mainnet refuses while audit is null.
+- Evidence: 5,559 unit tests, scripts/ui/gifts-e2e.ts 15/15 on an in-memory chain. Open: external audit, Base Sepolia deployment, legal review, real phones.
