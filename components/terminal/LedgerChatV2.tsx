@@ -1309,6 +1309,16 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     setThemePickerTab(tab);
     setShowThemePicker(true);
   }, []);
+  // /chat?appearance=wallpaper opens the studio: where Overlap (/play) sends you to use what you won.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get('appearance');
+    if (tab !== 'wallpaper' && tab !== 'theme') return;
+    params.delete('appearance');
+    const rest = params.toString();
+    window.history.replaceState({}, '', window.location.pathname + (rest ? `?${rest}` : '') + window.location.hash);
+    openAppearance(tab);
+  }, [openAppearance]);
   // One source of truth: the `chat_theme` setting (synced across devices by
   // pxeEngine). A theme picked with the old picker lived only in this
   // browser's localStorage; it is moved into the setting once, then removed.

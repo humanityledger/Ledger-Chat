@@ -40,7 +40,7 @@ export const ON_ACCENT = '#ffffff';
 
 /** Families the Appearance studio groups themes under, in this order. */
 export const CHAT_THEME_GROUPS = ['Essentials', 'Cool', 'Nature', 'Warm', 'Vivid', 'Dark'] as const;
-export type ChatThemeGroup = (typeof CHAT_THEME_GROUPS)[number];
+export type ChatThemeGroup = (typeof CHAT_THEME_GROUPS)[number] | 'Overlap';
 
 export const CHAT_THEMES: readonly ChatTheme[] = [
   { id: 'default',        label: 'Classic',        group: 'Essentials', dark: false, accent: '#15171c', canvas: '#f7f8fa', received: '#ffffff', receivedText: '#15171c', receivedMuted: '#5b6271', border: '#e6e8ec', meta: '#666d7a', read: '#15171c' },
@@ -85,14 +85,28 @@ export const CHAT_THEMES: readonly ChatTheme[] = [
   { id: 'crimson-night',  label: 'Crimson night',  group: 'Dark',      dark: true , accent: '#be123c', canvas: '#140809', received: '#301b1f', receivedText: '#fbf1f3', receivedMuted: '#b69fb3', border: '#412d31', meta: '#a696ad', read: '#db7d94' },
 ];
 
+/**
+ * Won by playing Overlap at /play (lib/play/progress.ts, THEME_LEVELS), with the same contrast as the
+ * others. They are not counted with them: nobody is told there are themes they cannot pick yet.
+ */
+export const PLAY_THEMES: readonly ChatTheme[] = [
+  { id: 'play-bubblegum', label: 'Bubblegum',      group: 'Overlap',   dark: false, accent: '#b81d6c', canvas: '#ffe9f3', received: '#ffffff', receivedText: '#470a2a', receivedMuted: '#80506a', border: '#f6c6dc', meta: '#7f4763', read: '#0a7d6b' },
+  { id: 'play-seafoam',   label: 'Seafoam',        group: 'Overlap',   dark: false, accent: '#0a6a72', canvas: '#def5ee', received: '#fffdf6', receivedText: '#07343a', receivedMuted: '#47696b', border: '#b4e2d6', meta: '#3f6766', read: '#c2410c' },
+  { id: 'play-arcade',    label: 'Arcade',         group: 'Overlap',   dark: true,  accent: '#7a3ff2', canvas: '#130b26', received: '#291b47', receivedText: '#f6f0ff', receivedMuted: '#b9a9da', border: '#3d2a66', meta: '#b3a4d6', read: '#ffd24a' },
+  { id: 'play-lava',      label: 'Lava lamp',      group: 'Overlap',   dark: true,  accent: '#d0342c', canvas: '#1c0a12', received: '#3a1526', receivedText: '#fff1f0', receivedMuted: '#d2a4ae', border: '#5a2138', meta: '#cf9ea9', read: '#ffb35c' },
+  { id: 'play-gold',      label: 'Gold crossing',  group: 'Overlap',   dark: false, accent: '#15171c', canvas: '#f7f3e8', received: '#fbdf94', receivedText: '#2a1d02', receivedMuted: '#64501e', border: '#e8c25c', meta: '#6a5c36', read: '#96650a' },
+];
+
 export const DEFAULT_CHAT_THEME_ID = 'default';
 
+const ALL_THEMES: readonly ChatTheme[] = [...CHAT_THEMES, ...PLAY_THEMES];
+
 export function findChatTheme(id: string | null | undefined): ChatTheme {
-  return CHAT_THEMES.find(t => t.id === id) ?? CHAT_THEMES[0];
+  return ALL_THEMES.find(t => t.id === id) ?? CHAT_THEMES[0];
 }
 
 export function isChatThemeId(id: unknown): id is string {
-  return typeof id === 'string' && CHAT_THEMES.some(t => t.id === id);
+  return typeof id === 'string' && ALL_THEMES.some(t => t.id === id);
 }
 
 /**

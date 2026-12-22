@@ -110,6 +110,10 @@ export function useSystemSignOut() {
                     // event, so this record cannot be rebuilt: removing it erased those transfers for good.
                     if (isWalletRecordKey(key)) return;
 
+                    // 22 Dec 2026: what was won in Overlap (/play): scores and levels, nothing about the
+                    // account. Signing out of the chat must not erase hours of a game that needs no account.
+                    if (lower.startsWith('hl.play.')) return;
+
                     // Nuke EVERYTHING else. If clearing browsing history works, this will mimic it precisely.
                     localStorage.removeItem(key);
                 });
