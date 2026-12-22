@@ -598,7 +598,7 @@ function QrStage(p: ConnectViewProps) {
       </p>
 
       <button type="button" className={s.zkSignin} onClick={p.onBack}>
-        <img src="/brand/zkpassport-logo.png" alt="" width={40} height={40} className={s.zkSigninLogo} />
+        <img src="/brand/zkpassport-logo.png" srcSet="/brand/zkpassport-logo-192.webp 192w, /brand/zkpassport-logo.png 868w" sizes="40px" alt="" width={40} height={40} className={s.zkSigninLogo} />
         <span className={s.zkSigninText}>
           <span className={s.zkSigninTitle}>{t("Sign in with ZKPassport")}</span>
           <span className={s.zkSigninSub}>{t("Scan your passport or ID card with the ZKPassport app, then open your account with Face ID.")}</span>

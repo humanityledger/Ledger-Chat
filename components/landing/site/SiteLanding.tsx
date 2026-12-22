@@ -142,7 +142,7 @@ export async function SiteLanding({ part = 'brief' }: { part?: 'brief' | 'deep' 
                 <dd className={s.railItems}>
                   <a className={s.railItem} href="https://zkpassport.id" target="_blank" rel="noopener noreferrer">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/brand/zkpassport-logo.png" alt="" width={18} height={18} />ZKPassport <small>{__t("sign-up")}</small>
+                    <img src="/brand/zkpassport-logo.png" srcSet="/brand/zkpassport-logo-192.webp 192w, /brand/zkpassport-logo.png 868w" sizes="18px" alt="" width={18} height={18} />ZKPassport <small>{__t("sign-up")}</small>
                   </a>
                   <a className={s.railItem} href="https://nemi.fi/" target="_blank" rel="noopener noreferrer">Nemi <small>{__t("private swaps, from the wallet")}</small></a>
                 </dd>
@@ -194,7 +194,7 @@ export async function SiteLanding({ part = 'brief' }: { part?: 'brief' | 'deep' 
               <a className={`${s.btn} ${s.btnPrimary}`} href={K.IDENTITY.cta.href}>{K.IDENTITY.cta.label}<Arrow /></a>
               <a className={`${s.textLink} ${m.zk}`} href={K.IDENTITY.app.href} target="_blank" rel="noopener noreferrer">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/brand/zkpassport-logo.png" alt="" width={18} height={18} />{K.IDENTITY.app.label}<Arrow />
+                <img src="/brand/zkpassport-logo.png" srcSet="/brand/zkpassport-logo-192.webp 192w, /brand/zkpassport-logo.png 868w" sizes="18px" alt="" width={18} height={18} />{K.IDENTITY.app.label}<Arrow />
               </a>
             </>}
           />

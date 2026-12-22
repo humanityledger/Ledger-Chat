@@ -41,6 +41,13 @@ export function loadOrder(n: number, all = true): number[] {
   return out;
 }
 
+/**
+ * Frames fetched before the reader scrolls: both ends and one every 30 degrees, the first of loadOrder.
+ * The rest (10 MB) wait for the first scroll, touch or key: the section is near the top of the page, and
+ * they were competing with the picture and the code of the first screen (22 Dec 2026).
+ */
+export const EAGER_FRAMES = 7;
+
 /** Whether to fetch every frame: not when the reader asked to save data or the link is slow. */
 export function fetchEveryFrame(conn: { saveData?: boolean; effectiveType?: string } | undefined): boolean {
   if (!conn) return true;

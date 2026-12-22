@@ -103,7 +103,7 @@ describe('209 and 219 are not dressed in this wave, and say why', () => {
   it('219 has no notice to dress: the provider never draws one', () => {
     expect(row('219')).toMatch(/\| Diseñado \|$/);
     expect(row('219')).toContain('ningún componente lo dibuja');
-    const layout = read('app/layout.tsx');
+    const layout = read('app/layout.tsx') + read('components/layout/AppShell.tsx');
     expect(layout).toContain('<CookieProvider>');
     expect(layout).not.toMatch(/CookieBanner|useCookieConsent/);
   });

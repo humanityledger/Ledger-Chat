@@ -6,13 +6,15 @@ const css = readFileSync('app/liquid-glass.css', 'utf8').replace(/\/\*[\s\S]*?\*
 const fx = readFileSync('components/ui/LiquidGlassFx.tsx', 'utf8');
 const glass = readFileSync('app/glassmorphism.css', 'utf8');
 const layout = readFileSync('app/layout.tsx', 'utf8');
+const shell = readFileSync('components/layout/AppShell.tsx', 'utf8');
 const springs = readFileSync('lib/ui/springs.ts', 'utf8');
 const LIST = '.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg-swipe-gem';
 
 describe('liquid glass', () => {
   it('is loaded once for every page, after the materials', () => {
     expect(layout.indexOf("import './liquid-glass.css'")).toBeGreaterThan(layout.indexOf("import './glassmorphism.css'"));
-    expect(layout).toContain('<LiquidGlassFx />');
+    expect(layout).toContain('<AppShellLoader cookies={cookies}>');
+    expect(shell).toContain('<LiquidGlassFx />');
   });
 
   it('the stylesheet and the listener agree on which controls are glass', () => {

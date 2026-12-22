@@ -20,7 +20,7 @@ export function ZkPassportQr({ value, title }: { value: string; title: string })
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/zkpassport-logo.png" alt="" width={96} height={96} style={{ display: 'block', width: '100%', height: '100%', borderRadius: '50%' }} />
+        <img src="/brand/zkpassport-logo.png" srcSet="/brand/zkpassport-logo-192.webp 192w, /brand/zkpassport-logo.png 868w" sizes="96px" alt="" width={96} height={96} style={{ display: 'block', width: '100%', height: '100%', borderRadius: '50%' }} />
       </span>
     </div>
   );

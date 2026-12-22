@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEVICES, DUO_FOLD, duoFrameUrl, duoStillUrl } from '@/lib/landing/devices';
-import { boxAt, decodeBudget, decodeScale, fetchEveryFrame, fetchLanes, fitScale, foldAngle, memoryCap, nearestFrame, glide, loadOrder, postureOf, stageScale, type Box } from '@/lib/landing/duoFold';
+import { boxAt, EAGER_FRAMES, decodeBudget, decodeScale, fetchEveryFrame, fetchLanes, fitScale, foldAngle, memoryCap, nearestFrame, glide, loadOrder, postureOf, stageScale, type Box } from '@/lib/landing/duoFold';
 import { classifyDevice, isFoldableOpen } from '@/lib/layout/mobileViewport';
 import { DUO } from '@/lib/landing/chapters';
 
@@ -222,6 +222,20 @@ describe('the section and the hero', () => {
     expect(css).not.toMatch(/\.duo(Stage|Canvas|Still)[^{]*\{[^}]*(box-shadow|drop-shadow)/);
     expect(duo).toMatch(/for \(const b of bitmaps\.values\(\)\) b\.close\(\);/);
     expect(duo).toContain("credentials: 'omit'");
+  });
+
+  it('before the reader moves, only seven frames; the other 174 wait (22 Dec 2026: 10 MB on opening the page)', () => {
+    expect(loadOrder(181, true).slice(0, EAGER_FRAMES)).toEqual([0, 180, 30, 60, 90, 120, 150]);
+    expect(duo).toContain('if (next >= EAGER_FRAMES) await moved;');
+    expect(duo).toContain("const MOVES = ['scroll', 'wheel', 'touchmove', 'keydown', 'pointerdown'] as const;");
+    expect(duo).toContain('if (window.scrollY > 0) onMove();');
+  });
+
+  it('the phone landing does not download the app: the shell is its own chunk', () => {
+    const layout = read('app/layout.tsx');
+    expect(layout).toContain('{mobileLanding ? children : <AppShellLoader cookies={cookies}>{children}</AppShellLoader>}');
+    expect(layout).not.toMatch(/import .*(Providers|ClientLayout|LiveActivityLayer|ClientOverlays|MobileEnforcer)/);
+    expect(read('components/layout/AppShellLoader.tsx')).toContain("dynamic(() => import('@/components/layout/AppShell'))");
   });
 
   it('the film sits under the section and is fetched only when the reader presses play', () => {

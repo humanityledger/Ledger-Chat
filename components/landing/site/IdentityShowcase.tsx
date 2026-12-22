@@ -48,6 +48,10 @@ export function IdentityShowcase({ story, ctas }: { story: IdentityStory; ctas: 
   const [step, setStep] = useState(0);
   // The large card on wide screens, the regular one on phones (it is laid out for that width).
   const [wide, setWide] = useState(true);
+  // The card writes its date in the browser's language, which the server cannot know: until the page is
+  // live it has none. Two different dates made React draw the whole landing again (error 418).
+  const [live, setLive] = useState(false);
+  useEffect(() => { setLive(true); }, []);
   useEffect(() => {
     const mq = window.matchMedia?.('(min-width: 901px)');
     if (!mq) return;
@@ -135,7 +139,7 @@ export function IdentityShowcase({ story, ctas }: { story: IdentityStory; ctas: 
           {/* 4. The card */}
           <div className={m.cardWrap}>
             <span className={m.example}>{story.example}</span>
-            <IdentityCard identity={EXAMPLE} wallet={EXAMPLE.wallet} large={wide} />
+            <IdentityCard identity={live ? EXAMPLE : { ...EXAMPLE, verifiedAt: '' }} wallet={EXAMPLE.wallet} large={wide} />
           </div>
           <div className={m.stageLabel} aria-live="polite"><span className={m.pulse} />{label}</div>
         </div>

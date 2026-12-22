@@ -40,7 +40,7 @@ async function ProfileScreen() {
         <b className={s.profName}>{tr("Amara")}</b>
         <span className={s.handle}>{tr("@amara")}</span>
         <div className={s.qrCard}>
-          <div className={s.qrBox}><BrandedQr value={tr("https://ledgerchat.org")} title={tr("QR code for ledgerchat.org")} /></div>
+          <div className={s.qrBox}><BrandedQr logoSrc="/worldmap-192.webp" value={tr("https://ledgerchat.org")} title={tr("QR code for ledgerchat.org")} /></div>
           <span>{tr("Scan to start a private chat")}</span>
         </div>
         <span className={s.pillBtn}>{tr("Share profile")}</span>
