@@ -111,4 +111,11 @@ describe('how much glass a device draws', () => {
     expect(judge('solid', 1, frames(40)).tier).toBe('solid');
     expect([readTier('lite'), readTier('x'), readTier(null)]).toEqual(['lite', null, null]);
   });
+  it('an even 30 a second (Low Power Mode on an iPhone) takes it to lite and no further', () => {
+    const even = Array.from({ length: 60 }, (_, i) => 33.3 + (i % 3) * 0.4);
+    expect(judge('full', 1, even)).toEqual({ tier: 'lite', bad: 0 });
+    expect(judge('lite', 1, even)).toEqual({ tier: 'lite', bad: 0 });
+    const uneven = Array.from({ length: 60 }, (_, i) => (i % 3 ? 16.7 : 50));
+    expect(judge('lite', 1, uneven).tier).toBe('solid');
+  });
 });
