@@ -96,6 +96,11 @@ export function rememberPasskeyCredential(address: string | null | undefined, cr
 }
 
 /** Passkeys known to open this account on this device (base64url ids), or [] when none is known. */
+/** Whether any account was opened with a passkey on this device: the sign-in screen offers it first. */
+export function anyPasskeyAccountHere(s: S = ls()): boolean {
+  return Object.keys(readCreds(s)).length > 0;
+}
+
 export function passkeyCredentialsFor(address: string | null | undefined, s: S = ls()): string[] {
   const a = String(address || '').toLowerCase();
   if (!/^0x[0-9a-f]{40}$/.test(a)) return [];

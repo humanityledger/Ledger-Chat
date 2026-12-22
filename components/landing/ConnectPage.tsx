@@ -44,8 +44,9 @@ import { useSystemSignOut } from "@/hooks/useSystemSignOut";
 import { setSessionActivity } from "@/lib/activities/hooks";
 import { ConnectView, type ConnectStage, type WalletOption } from "@/components/connect/ConnectView";
 import { passkeyAccountsEnabled } from "@/lib/g8/passkeyAccount";
+import { anyPasskeyAccountHere } from "@/lib/g8/passkeySession";
 import { personhoodVerifyUrl } from "@/lib/personhood/config";
-import PersonhoodVerify from "@/components/connect/PersonhoodVerify";
+import PersonhoodVerify, { zkResumePending } from "@/components/connect/PersonhoodVerify";
 import { ethereumAccessOpen, ethereumExitsOnly, isEthereumAccessPath } from "@/lib/access/ethereum-wallet";
 import { chatWithoutDocument, documentNeededFor } from "@/lib/access/chat-without-document";
 import { isBackupHost } from "@/lib/auth/site-domains";
@@ -990,6 +991,12 @@ export default function ConnectPage() {
   const [secondTouch, setSecondTouch] = useState(false);
   // A returning person whose passkey is on another device adds this one (components/connect/AddThisDevice).
   const [noPasskeyHere, setNoPasskeyHere] = useState(false);
+  // First screen (22 Dec 2026): an account opened here before, a sign-in no passkey answered, and a
+  // ZKPassport check left half way (its panel is folded under "Other ways in").
+  const [accountHere, setAccountHere] = useState(false);
+  const [signinMiss, setSigninMiss] = useState(false);
+  const [zkPending, setZkPending] = useState(false);
+  useEffect(() => { setAccountHere(anyPasskeyAccountHere()); setZkPending(zkResumePending()); }, []);
   // The passkey opened another account than this person's (claim 409): shown above "Add this device".
   const [wrongAccount, setWrongAccount] = useState<string | null>(null);
   const expectedAccount = useRef<string | null>(null);
@@ -1073,6 +1080,7 @@ export default function ConnectPage() {
       } catch { /* storage unavailable */ }
       setWrongAccount(b?.otherWallet || "");
       setNoPasskeyHere(true);
+      pendingCred.current = null;
       return false;
     }
     if (!allowAutoRedirect()) { toast.error(t(LOOP_MESSAGE)); return false; }
@@ -1086,6 +1094,7 @@ export default function ConnectPage() {
     if (passkeyBusy) return;
     if (expected !== undefined) expectedAccount.current = expected ? expected.toLowerCase() : null;
     setPasskeyBusy(true);
+    setSigninMiss(false);
     try {
       const { pk, g8 } = pkMods.current ?? (await loadPasskeyMods());
       const api = pk.browserWebAuthn();
@@ -1095,13 +1104,13 @@ export default function ConnectPage() {
       let credentialId = "";
       if (pendingCred.current) {
         ({ root: prf, credentialId } = await g8.unlockPasskeyAccountWithId(api, rpId, [pendingCred.current]));
-        pendingCred.current = null;
-        setSecondTouch(false);
       } else if (mode === "create") {
         // Named after the person ("Ledger Chat · Ana G."): two people on one phone tell their passkeys apart.
         const c = await g8.createPasskeyCredential(api, rpId, g8.passkeyLabelFor(pendingShortName()));
+        // Kept until the account is open: if the connection fails now, the next touch uses this same
+        // passkey instead of making a second one, and with it a second account.
+        pendingCred.current = c.rawId;
         if (!c.prf) {
-          pendingCred.current = c.rawId;
           setSecondTouch(true);
           return;
         }
@@ -1116,13 +1125,18 @@ export default function ConnectPage() {
       // passkey of this site would open a second, empty account; add this device instead.
       const want = mode === "signin" ? expectedAccount.current : null;
       if (want && (await g8.accountFromPrf(prf)).address.toLowerCase() !== want) {
+        pendingCred.current = null;
+        setSecondTouch(false);
         setNoPasskeyHere(true);
         return;
       }
-      await finishSignIn(prf, undefined, credentialId || undefined);
+      const opened = await finishSignIn(prf, undefined, credentialId || undefined);
+      if (opened) pendingCred.current = null;
+      setSecondTouch(!opened && !!pendingCred.current);
     } catch (e: unknown) {
       const m = String((e as { message?: string; name?: string })?.name || (e as { message?: string })?.message || "");
       const msg = String((e as { message?: string })?.message || "");
+      if (pendingCred.current) setSecondTouch(true);
       // A remembered passkey that did not answer (deleted from the keychain): the next try offers them all.
       if (mode === "signin" && expectedAccount.current && !pendingCred.current) {
         try { (pkMods.current?.g8 ?? (await loadPasskeyMods()).g8).forgetPasskeyCredentials(expectedAccount.current); } catch { /* storage unavailable */ }
@@ -1130,7 +1144,7 @@ export default function ConnectPage() {
       if (mode === "signin" && !pendingCred.current && /NotAllowed|Abort|CANCELLED|NO_PRF/.test(m + " " + msg)) {
         // No passkey of this account on this device (or Face ID closed): offer to add the device.
         // Opened from the first screen (chat first), no document was scanned and that offer is not on screen.
-        if (chatWithoutDocument() && !expectedAccount.current) { toast.error(t("No passkey was used. If your account is open on another device, choose \"Create a passkey on this device\".")); return; }
+        if (chatWithoutDocument() && !expectedAccount.current) { setSigninMiss(true); return; }
         setNoPasskeyHere(true);
         return;
       }
@@ -1140,7 +1154,9 @@ export default function ConnectPage() {
           ? t("This passkey's saved key could not be opened. Add this device again from your other device.")
           : /NO_PRF/.test(m + " " + msg)
             ? t("This passkey cannot derive a secret. Use iCloud Keychain, Google Password Manager, 1Password or a security key with PRF.")
-            : /NotAllowed|Abort|CANCELLED/.test(m) ? t("The passkey request was closed.") : t("We could not sign you in. Try again in a moment."));
+            : /NotAllowed|Abort|CANCELLED/.test(m) ? t("The passkey request was closed.")
+              : /Failed to fetch|Load failed|NetworkError/i.test(msg) || navigator.onLine === false ? t("There is no connection with Ledger Chat. Your account is not lost: try again when the connection is back.")
+                : t("We could not sign you in. Try again in a moment."));
     } finally {
       setPasskeyBusy(false);
     }
@@ -1220,6 +1236,10 @@ export default function ConnectPage() {
         passkeyBusy={passkeyBusy}
         chatFirst={chatWithoutDocument()}
         secondTouch={secondTouch}
+        onStartOver={() => { pendingCred.current = null; setSecondTouch(false); }}
+        accountHere={accountHere}
+        signinMiss={signinMiss}
+        waysOpen={noPasskeyHere || zkPending}
         backupSite={typeof window !== "undefined" && isBackupHost(window.location.hostname)}
         humanGate={<HumanGateCard onPassed={() => setGatePassed(true)} />}
         verifyPanel={<PersonhoodVerify
