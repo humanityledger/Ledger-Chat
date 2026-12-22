@@ -59,6 +59,8 @@ import { followSuccessor, recreateOnMls } from '@/lib/communities/recreate';
 import { resolveInboxIdToAddress, streamGroupCreations } from '@/lib/xmtp/client';
 import { reportSyncCode } from '@/lib/sync/telemetry-report';
 import { syncBucket } from '@/lib/sync/telemetry-codes';
+import { checkChannelAccess } from '@/lib/communities/access-check';
+import { alreadySent, loadQueuedPosts, saveQueuedPosts } from '@/lib/communities/queued-posts';
 import { askFailureOf, joinAnswer, joinStatus, JOIN_HINT_MS, type AnswerReport, type AskFailure } from '@/lib/communities/join-status';
 import { GROUP_NOT_REACHABLE, resolveGroupForClient } from '@/lib/xmtp/groups';
 import { useT } from '@/lib/i18n/client';
@@ -410,6 +412,8 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   }, [f, headers, communityId]);
 
   const pendingRefetch = useRef(false);
+  /** Ids of posts written while waiting for access (kept across reloads, lib/communities/queued-posts.ts). */
+  const queuedIds = useRef(new Set<string>());
   const fetchPosts = useCallback(async () => {
     if (mlsGroup) {
       // Posts live in the XMTP group: read them there, never from the server.
@@ -425,7 +429,9 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
         const seenKey = `hl.comm.seen.v1.${mlsGroup.toLowerCase()}`;
         const seenHere = (() => { try { return localStorage.getItem(seenKey) === '1'; } catch { return true; } })();
         if (!seenHere && !(await Promise.resolve(xmtpClient.conversations?.getConversationById?.(mlsGroup)).catch(() => null))) signalWaiting();
-        await xmtpClient.conversations?.sync?.().catch?.(() => {});
+        // Bounded: a group held here is returned at once (readGroupPosts syncs it); one that is not is
+        // looked for with two limited syncs. An extra sync without a limit ran before this until
+        // 22 Dec 2026, and a network that never answered left the screen loading for ever.
         const inGroup = await resolveGroupForClient(xmtpClient, mlsGroup).catch(() => null);
         if (inGroup) { try { localStorage.setItem(seenKey, '1'); } catch { /* storage blocked */ } }
         if (openGroup.current !== mlsGroup) return;
@@ -531,7 +537,10 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     }
   }, [communityId, f, headers, mlsGroup, mlsOn, xmtpClient, channels.length, activeChannel, me, myRank, signalWaiting, signalDone, pullAnswers]);
 
-  /** One click for a member still waiting: fetch welcomes, add anyone missing, read again. */
+  /**
+   * One click for a member still waiting: ask again and look once, for at most ACCESS_CHECK_MS. It
+   * does not try to add anyone: a device outside the group cannot (lib/communities/access-check.ts).
+   */
   const checkAccess = useCallback(async () => {
     if (!xmtpClient) {
       toast.error(tr("Encrypted messaging is still starting on this device. Try again in a few seconds."));
@@ -542,16 +551,14 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
       lastSignal.current = 0;
       lastAnswers.current = 0;
       signalWaiting();
-      await Promise.resolve(xmtpClient.conversations?.syncAll?.([0, 1])).catch(() => {});
-      if (mlsGroup) await resolveGroupForClient(xmtpClient, mlsGroup, { patient: true }).catch(() => null);
-      const c = mlsAdmin ?? mlsMember;
-      if (c && mlsGroup) await addMissingMembers(xmtpClient, mlsGroup, c, me).catch(() => 0);
-      fetchingPosts.current = null;
-      await fetchPosts();
+      pullAnswers();
+      if (mlsGroup) await checkChannelAccess(xmtpClient, mlsGroup);
+      setCheckedAt(Date.now());
+      void fetchPosts(); // joins the read in progress, if any (never two at once)
     } finally {
       setChecking(false);
     }
-  }, [xmtpClient, mlsAdmin, mlsMember, mlsGroup, me, fetchPosts, tr, signalWaiting]);
+  }, [xmtpClient, mlsGroup, fetchPosts, tr, signalWaiting, pullAnswers]);
 
   /** Join a public community from Discover / Reader without a join code. */
   const joinCommunity = useCallback(async () => {
@@ -1026,6 +1033,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     if (mlsGroup && awaitingAccess) {
       // Kept on this device and sent when access arrives (the flush effect below).
       const queued: Shown = { id: localId, authorAddress: me, content: body, createdAt: Date.now(), state: 'queued' };
+      queuedIds.current.add(localId);
       setPosts((prev) => [...prev.filter((p) => p.id !== localId), queued]);
       if (!retryId) setDraft('');
       lastSignal.current = 0;
@@ -1093,14 +1101,46 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     const queued = posts.filter((p) => p.state === 'queued').sort((a, b) => time(a) - time(b));
     if (!queued.length) return;
     flushing.current = true;
+    // Kept from before a reload and already in the channel (the app closed between sending and tidying up): not sent twice.
+    const already = alreadySent(queued, posts.filter((p) => !p.state && (p.authorAddress || '').toLowerCase() === me).map((p) => ({ content: p.content ?? '', createdAt: time(p) })));
+    if (already.size) setPosts((prev) => prev.filter((p) => !already.has(p.id)));
     void (async () => {
-      try { for (const q of queued) await submit(q.content ?? '', q.id); } finally { flushing.current = false; }
+      try { for (const q of queued) if (!already.has(q.id)) await submit(q.content ?? '', q.id); } finally { flushing.current = false; }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load, mlsGroup, xmtpClient, posts]);
 
-  // Posts waiting to send live only in this tab: ask before the tab is closed or reloaded.
-  const hasQueued = posts.some((p) => p.state === 'queued');
+  // Posts waiting to send are kept encrypted on this device (lib/communities/queued-posts.ts), so a
+  // reload or a closed app does not lose them. Restored once per channel, before anything is saved.
+  const restoredFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!mlsGroup || !me) return;
+    let live = true;
+    void loadQueuedPosts(me, communityId, mlsGroup).then((kept) => {
+      if (!live) return;
+      restoredFor.current = mlsGroup;
+      if (!kept.length) return;
+      for (const q of kept) queuedIds.current.add(q.id);
+      setPosts((prev) => {
+        const have = new Set(prev.map((p) => p.id));
+        const add = kept.filter((q) => !have.has(q.id)).map((q): Shown => ({ id: q.id, authorAddress: me, content: q.content, createdAt: q.createdAt, state: 'queued' }));
+        return add.length ? [...prev, ...add] : prev;
+      });
+    });
+    return () => { live = false; restoredFor.current = null; };
+  }, [mlsGroup, me, communityId]);
+  const queuedSaved = useRef('');
+  useEffect(() => {
+    if (!mlsGroup || !me || restoredFor.current !== mlsGroup) return;
+    const keep = posts.filter((p) => p.state && queuedIds.current.has(p.id)).map((p) => ({ id: p.id, content: p.content ?? '', createdAt: time(p) }));
+    const sig = `${mlsGroup}|${keep.map((k) => k.id).join(',')}`;
+    if (sig === queuedSaved.current) return;
+    queuedSaved.current = sig;
+    void saveQueuedPosts(me, communityId, mlsGroup, keep);
+  }, [posts, mlsGroup, me, communityId]);
+
+  // Without IndexedDB they live only in this tab: ask before it is closed or reloaded.
+  const hasQueued = typeof indexedDB === 'undefined' && posts.some((p) => p.state === 'queued');
   useEffect(() => {
     if (!hasQueued) return;
     const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
