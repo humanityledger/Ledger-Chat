@@ -7195,5 +7195,11 @@
  "What's new could not be loaded. The whole changelog is on the website.": "无法加载新功能。完整的更新日志在网站上。",
  "Nothing new yet.": "暂时没有新内容。",
  "Shown in English: the translation could not be loaded.": "以英文显示：无法加载翻译。",
- "See the whole changelog": "查看完整更新日志"
+ "See the whole changelog": "查看完整更新日志",
+ "{name} added a device": "{name} 添加了一台设备",
+ "{name} added {count} devices": "{name} 添加了 {count} 台设备",
+ "{name} removed a device": "{name} 移除了一台设备",
+ "{name} removed {count} devices": "{name} 移除了 {count} 台设备",
+ "{name} changed devices": "{name} 更换了设备",
+ "Your safety numbers have changed. If it matters, compare them again.": "你们的安全码已更改。如有必要，请再次核对。"
 }

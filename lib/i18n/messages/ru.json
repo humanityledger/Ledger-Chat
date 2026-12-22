@@ -7195,5 +7195,11 @@
  "What's new could not be loaded. The whole changelog is on the website.": "Не удалось загрузить новости. Полный журнал изменений есть на сайте.",
  "Nothing new yet.": "Пока ничего нового.",
  "Shown in English: the translation could not be loaded.": "Показано на английском: не удалось загрузить перевод.",
- "See the whole changelog": "Весь журнал изменений"
+ "See the whole changelog": "Весь журнал изменений",
+ "{name} added a device": "{name} добавляет устройство",
+ "{name} added {count} devices": "{name}: добавлено устройств — {count}",
+ "{name} removed a device": "{name} удаляет устройство",
+ "{name} removed {count} devices": "{name}: удалено устройств — {count}",
+ "{name} changed devices": "{name} меняет устройства",
+ "Your safety numbers have changed. If it matters, compare them again.": "Ваши коды безопасности изменились. Если это важно, сравните их ещё раз."
 }

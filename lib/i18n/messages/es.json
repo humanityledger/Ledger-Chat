@@ -7195,5 +7195,11 @@
  "What's new could not be loaded. The whole changelog is on the website.": "No se pudieron cargar las novedades. El historial de cambios completo está en la web.",
  "Nothing new yet.": "Todavía no hay novedades.",
  "Shown in English: the translation could not be loaded.": "Se muestra en inglés: no se pudo cargar la traducción.",
- "See the whole changelog": "Ver todo el historial de cambios"
+ "See the whole changelog": "Ver todo el historial de cambios",
+ "{name} added a device": "{name} ha añadido un dispositivo",
+ "{name} added {count} devices": "{name} ha añadido {count} dispositivos",
+ "{name} removed a device": "{name} ha quitado un dispositivo",
+ "{name} removed {count} devices": "{name} ha quitado {count} dispositivos",
+ "{name} changed devices": "{name} ha cambiado de dispositivos",
+ "Your safety numbers have changed. If it matters, compare them again.": "Vuestros números de seguridad han cambiado. Si es importante, comparadlos otra vez."
 }

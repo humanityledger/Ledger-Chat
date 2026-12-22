@@ -93,3 +93,9 @@ export const FIXTURE_STORIES = [
   { id: 'story-harness-maria-1', authorAddress: '0x4444444444444444444444444444444444444444', contentUrl: 'Gracias', mediaType: 'text', minutesAgo: 600 },
 ] as const;
 export const FIXTURE_SEEN_STORIES = ['story-harness-maria-1'];
+
+/**
+ * Design 083 (/chat?e2e=conversation&state=devices): the other person added a device five minutes
+ * ago, between two of the fixture messages. The time is relative to the page load.
+ */
+export const fixtureDeviceChange = () => ({ at: Date.now() - 5 * 60_000, added: 1, removed: 0 });
