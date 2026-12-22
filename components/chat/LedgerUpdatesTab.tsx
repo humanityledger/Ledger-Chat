@@ -8,6 +8,7 @@ import { t, useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { prefetchVerifiedNames, useVerifiedNamesVersion, verifiedNameOf } from '@/lib/personhood/verified-names';
 import { StoryViewer } from './status/StoryViewer';
+import { addSeenStory, readSeenStories } from '@/lib/chat/story-strip';
 
 /*
  * Status: a short text, a photo or a video of up to 30 seconds, for 24 hours.
@@ -73,13 +74,13 @@ interface LedgerUpdatesTabProps {
   onOpenChat: (address: string) => void;
   /** Off when read receipts are off: opening a Status records no view (Signal's rule). */
   sendViewReceipts?: boolean;
+  /** "Your story" in the chat list's stories row (design 040) asked for the composer. */
+  startComposer?: boolean;
+  onComposerStarted?: () => void;
 }
 
-/** Status ids this device has opened, so seen and unseen rings differ, as in Signal. */
-const seenKey = (me: string) => `hl.status.seen.${me.toLowerCase()}`;
-function readSeen(me: string): Set<string> {
-  try { const v = JSON.parse(localStorage.getItem(seenKey(me)) || '[]'); return new Set(Array.isArray(v) ? v.slice(-500) : []); } catch { return new Set(); }
-}
+/* Status ids this device has opened, so seen and unseen rings differ, as in Signal. The list lives
+ * in lib/chat/story-strip.ts, shared with the stories row above the chat list (design 040). */
 
 const MAX = 700;
 
@@ -91,17 +92,12 @@ const ago = (ts: string | number) => {
   return t('{n} h ago', { n: Math.floor(diff / 3_600_000) });
 };
 
-export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, myName, contacts, onOpenChat, sendViewReceipts = true }) => {
+export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, myName, contacts, onOpenChat, sendViewReceipts = true, startComposer = false, onComposerStarted }) => {
   const t = useT();
-  const [seen, setSeen] = useState<Set<string>>(() => (typeof window === 'undefined' ? new Set() : readSeen(myAddress)));
+  const [seen, setSeen] = useState<Set<string>>(() => (typeof window === 'undefined' ? new Set() : readSeenStories(myAddress)));
   const [viewingMine, setViewingMine] = useState(false);
   const markSeen = useCallback((id: string) => {
-    setSeen(prev => {
-      if (prev.has(id)) return prev;
-      const next = new Set(prev).add(id);
-      try { localStorage.setItem(seenKey(myAddress), JSON.stringify([...next].slice(-500))); } catch {}
-      return next;
-    });
+    setSeen(prev => addSeenStory(myAddress, prev, id));
   }, [myAddress]);
   const [mine, setMine] = useState<Story[]>([]);
   const [others, setOthers] = useState<Story[]>([]);
@@ -120,6 +116,13 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+
+  // Design 040: "Your story" in the chat list opens this tab with the composer.
+  useEffect(() => {
+    if (!startComposer) return;
+    setComposer(true);
+    onComposerStarted?.();
+  }, [startComposer, onComposerStarted]);
 
   const resetComposer = () => {
     setComposer(false); setDraft(''); setMode('text'); setFile(null); setPreview(null); setPicked(null); setAudienceQuery(''); setStep('compose');
@@ -282,7 +285,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
                 onClick={() => setViewing(author)}
                 className="w-full flex items-start gap-3 px-2 py-2.5 rounded-xl hover:bg-[#f7f8fa] text-left transition-colors"
               >
-                <span className={`inline-flex items-center justify-center leading-none p-[2px] ring-2 shrink-0 ${list.every(st => seen.has(st.id)) ? 'ring-[#d5d8de]' : 'ring-[#2754D6]'}`} style={{ borderRadius: '14.5px' }}>
+                <span className={`inline-flex items-center justify-center leading-none p-[2px] ring-2 shrink-0 ${list.every(st => seen.has(st.id)) ? 'ring-[#d5d8de]' : 'ring-[#15171c]'}`} style={{ borderRadius: '14.5px' }}>
                   <PeerAvatar address={author} name={nameOf(author)} size={42} />
                 </span>
                 <span className="flex-1 min-w-0">

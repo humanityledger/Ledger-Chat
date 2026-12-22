@@ -101,3 +101,15 @@ export const FIXTURE_SEARCH_ITEMS: Array<{ id: string; chatId: string; atMs: num
   { id: 's6', chatId: FIXTURE_CHATS[0].peerAddress, atMs: minsAgo(30), text: 'Te mando el documento esta tarde' },
   { id: 's7', chatId: FIXTURE_CHATS[3].peerAddress, atMs: minsAgo(60 * 26), text: 'Hi, is this the right address?', lastLine: true },
 ];
+
+/**
+ * Stories for the stories row (design 040, /chat?e2e=chatlist&state=stories): times relative to the
+ * page load, so none is past its 24 hours. María's is marked seen by the harness.
+ */
+export const FIXTURE_STORIES = [
+  { id: 'story-harness-ana-1', authorAddress: '0x1111111111111111111111111111111111111111', contentUrl: 'Primer día en la obra nueva', mediaType: 'text', minutesAgo: 30 },
+  { id: 'story-harness-jonas-1', authorAddress: '0x2222222222222222222222222222222222222222', contentUrl: 'Berlin', mediaType: 'text', minutesAgo: 120 },
+  { id: 'story-harness-long-1', authorAddress: '0x5555555555555555555555555555555555555555', contentUrl: 'Test', mediaType: 'text', minutesAgo: 200 },
+  { id: 'story-harness-maria-1', authorAddress: '0x4444444444444444444444444444444444444444', contentUrl: 'Gracias', mediaType: 'text', minutesAgo: 600 },
+] as const;
+export const FIXTURE_SEEN_STORIES = ['story-harness-maria-1'];

@@ -162,6 +162,7 @@ import { showsComposerPay } from '@/lib/payments/pay-entry';
 import { AZTEC_WALLET_CONFIG, networkLabel } from '@/lib/aztec/wallet/config';
 import { AlphaNetworkBanner } from '@/components/zk/AlphaNetworkBanner';
 import { SyncStatusStrip } from '@/components/chat/SyncStatusStrip';
+import { StoriesRow } from '@/components/chat/list/StoriesRow';
 import { SharedTextBanner } from '@/components/chat/SharedTextBanner';
 import { isTombstone, REVOKED_MARK, tombstoneOf } from '@/lib/chat/revoked-tombstone';
 import { ScamShieldBanner } from '@/components/chat/safety/ScamShieldBanner';
@@ -864,6 +865,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // ── v2: Telegram-Parity state ──────────────────────────────────────────
   const [callHistoryList, setCallHistoryList] = useState<CallRecord[]>([]);
   const [sidebarTab, setSidebarTab] = useState<'chats' | 'calls' | 'contacts' | 'updates' | 'communities'>('chats');
+  // Design 040: "Your story" in the stories row opens the Stories tab with its composer.
+  const [storyComposeOnOpen, setStoryComposeOnOpen] = useState(false);
+  const storyComposerStarted = useCallback(() => setStoryComposeOnOpen(false), []);
   const [showSaveContactModal, setShowSaveContactModal] = useState(false);
   const [saveContactName, setSaveContactName] = useState('');
   const [showContactInfo, setShowContactInfo] = useState(false);
@@ -9512,6 +9516,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               myName={verifiedNameOf(address) || resolveContactName(address || '', address || '') || ''}
               contacts={localContacts.map(c => ({ peerAddress: c.peerAddress, name: c.name }))}
               onOpenChat={(addr) => { setActiveCommunity(null); setActivePeer(addr); setSidebarTab('chats'); setShowList(false); }}
+              startComposer={storyComposeOnOpen}
+              onComposerStarted={storyComposerStarted}
             />
           )}
 
@@ -9552,6 +9558,18 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               ) : conversations.length > 0 && archivedChatCount > 0 ? (
                 <ArchivedEntry count={archivedChatCount} onOpen={() => setShowArchived(true)} />
               ) : null}
+              {/* Design 040: the stories row (only when someone, you included, has an active story). */}
+              {!showArchived && chatFilter === 'all' && address && (
+                <StoriesRow
+                  me={address}
+                  myName={verifiedNameOf(address) || resolveContactName(address, address) || ''}
+                  nameOf={(addr) => verifiedNameOf(addr) || resolveContactName(effectiveAddress, addr) || shortAddr(addr)}
+                  sendViewReceipts={ledgerSettings?.show_read_receipts !== false}
+                  onReply={(addr) => { setActiveCommunity(null); setActivePeer(addr); setShowList(false); }}
+                  onOpenStories={() => { setSidebarTab('updates'); setActiveCommunity(null); }}
+                  onNewStory={() => { setStoryComposeOnOpen(true); setSidebarTab('updates'); setActiveCommunity(null); }}
+                />
+              )}
               {!showArchived && chatFilter === 'all' && (
                 <div className="pb-1">
                   <PrivateNotesRow active={privateNotesOpen} onOpen={() => { setPrivateNotesOpen(true); if (!compactLayout) setActivePeer(null); }} />
