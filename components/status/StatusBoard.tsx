@@ -7,7 +7,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, AlertTriangle, XCircle, Wrench, Info } from 'lucide-react';
-import { useT } from '@/lib/i18n/client';
+import { useLocale, useT } from '@/lib/i18n/client';
+import { HTML_LANG } from '@/lib/i18n/locales';
 import { availability, dayState, incidentChecks, incidents, slowBlockMinutes, type DayCount, type Incident } from '@/lib/status/logic';
 import type { StatusComponent, StatusSummary } from '@/lib/status/summary';
 import { STATUS_NOTICES } from '@/lib/status/notices';
@@ -41,7 +42,8 @@ const LEGEND: { st: 'operational' | 'limited' | 'degraded' | 'outage' | 'none'; 
   { st: 'none', label: 'No data', text: 'Nothing was measured that day.' },
 ];
 
-const fmtDay = (d: string, lang?: string) => {
+/** In the language of the page, on the server and in the browser alike: two different texts make React draw the page again. */
+const fmtDay = (d: string, lang: string) => {
   try { return new Date(`${d}T12:00:00Z`).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }); } catch { return d; }
 };
 
@@ -59,11 +61,12 @@ function StateIcon({ state, size = 18 }: { state: string; size?: number }) {
 }
 
 function Bars({ days, t }: { days: (DayCount | null)[]; t: T }) {
+  const lang = HTML_LANG[useLocale()];
   return (
     <div className={s.bars} role="img" aria-label={t('Last 90 days')}>
       {days.map((d, i) => {
         const st = dayState(d);
-        return <span key={i} className={`${s.bar} ${s[`bar_${st}`]}`} title={d ? `${fmtDay(d.d)} · ${t(st === 'none' ? 'No data' : STATE_LABEL[st])}` : t('No data')} />;
+        return <span key={i} className={`${s.bar} ${s[`bar_${st}`]}`} title={d ? `${fmtDay(d.d, lang)} · ${t(st === 'none' ? 'No data' : STATE_LABEL[st])}` : t('No data')} />;
       })}
     </div>
   );
@@ -115,13 +118,14 @@ const CHECK_STATES = ['operational', 'limited', 'degraded', 'outage'] as const;
  * nobody writes incidents by hand and there is no notification for them.
  */
 function IncidentItem({ i, name, impact, history, t }: { i: Incident; name: string; impact?: string; history: Record<string, (DayCount | null)[]>; t: T }) {
+  const lang = HTML_LANG[useLocale()];
   const checks = incidentChecks(history, i);
   return (
     <li>
       <details className={s.incDetails} data-testid="status-incident">
         <summary className={s.incHead}>
           <StateIcon state={i.state} size={16} />
-          <span className={s.incDay}>{fmtDay(i.day)}</span>
+          <span className={s.incDay}>{fmtDay(i.day, lang)}</span>
           <span className={s.incName}>{name}</span>
           <span className={`${s.pill} ${s[`pill_${i.state}`]}`}>{t(STATE_LABEL[i.state])}</span>
           <svg className={s.incChev} width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -156,6 +160,7 @@ function Stat({ label, value, sub }: { label: string; value: React.ReactNode; su
 }
 
 export function StatusBoard({ initial = null }: { initial?: StatusSummary | null }) {
+  const lang = HTML_LANG[useLocale()];
   const t = useT();
   const [data, setData] = useState<StatusSummary | null>(initial);
   const [failed, setFailed] = useState(false);
@@ -250,7 +255,7 @@ export function StatusBoard({ initial = null }: { initial?: StatusSummary | null
           <ul className={`${s.panel} ${s.notices}`}>
             {STATUS_NOTICES.map((n) => (
               <li key={n.id} className={s.notice}>
-                <span className={s.incDay}>{fmtDay(n.date)}</span>
+                <span className={s.incDay}>{fmtDay(n.date, lang)}</span>
                 <p className={s.noticeTitle}>{t(n.title)}</p>
                 <p className={s.noticeText}>{t(n.text)} <Link href={n.href}>{t(n.linkLabel)}</Link></p>
               </li>

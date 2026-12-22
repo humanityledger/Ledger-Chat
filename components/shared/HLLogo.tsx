@@ -65,6 +65,8 @@ export function HLLogo({
     >
       <img
         src="/worldmap.png"
+        srcSet="/worldmap-192.webp 192w, /worldmap.png 1024w"
+        sizes={`${size}px`}
         alt=""
         draggable={false}
         style={{

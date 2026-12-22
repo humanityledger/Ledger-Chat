@@ -20,26 +20,18 @@ import './liquid-glass.css'
 
 import './smooth-scroll.css'
 
-import Providers from "@/components/Providers";
-
-import { ClientLayout } from "@/components/layout/ClientLayout";
 
 
-import { CookieProvider } from "@/components/privacy/CookieContext";
 
-import { ErrorSuppressor } from "@/components/ui/ErrorSuppressor";
 
-import LiquidGlassFx from "@/components/ui/LiquidGlassFx";
+
 
 import { ReactNode } from "react";
 
-import { MobileEnforcer } from '@/components/layout/MobileEnforcer';
 
-import { LiveActivityLayer } from "@/components/activities/LiveActivityLayer";
 
-import { ClientOverlays } from "@/components/layout/ClientOverlays";
 
-import { GlobalErrorBoundary } from "@/components/ui/GlobalErrorBoundary";
+import { AppShellLoader } from "@/components/layout/AppShellLoader";
 
 
 
@@ -640,43 +632,8 @@ document.addEventListener('focusout',off,true);
         </a>
 
         <I18nProvider locale={locale} messages={messages}>
-        {mobileLanding ? children : (<>
-        {/* 29 Nov 2026: no scroll progress line anywhere on the domain, by the owner's decision. */}
-
-        <LiveActivityLayer />
-
-        <Providers cookies={cookies}>
-
-          <GlobalErrorBoundary>
-
-            <MobileEnforcer>
-
-                  <ClientLayout>
-
-                    <CookieProvider>
-
-                      <ErrorSuppressor />
-
-                      <LiquidGlassFx />
-
-                      {children}
-
-                      {/* Toasts are drawn by the island (components/activities/ToastBridge.tsx). */}
-
-                      {/* Cookie banner completely eradicated per user request */}
-
-                      <ClientOverlays />
-
-                    </CookieProvider>
-
-                  </ClientLayout>
-
-            </MobileEnforcer>
-
-          </GlobalErrorBoundary>
-
-        </Providers>
-        </>)}
+        {/* The app's shell (components/layout/AppShell.tsx). The phone landing neither draws nor downloads it. */}
+        {mobileLanding ? children : <AppShellLoader cookies={cookies}>{children}</AppShellLoader>}
         </I18nProvider>
 
       </body>

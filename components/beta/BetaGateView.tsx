@@ -201,7 +201,7 @@ export default function BetaGateView() {
       <Panel title={t("Connect your wallet")} text={t("The beta is tied to the Ethereum wallet you sign in with. Your invitation is not used until you unlock.")} headingRef={heading}>
         {error && <ErrorLine text={error} />}
         <Link href={CONNECT} className={`${s.secondary} mt-7`}>
-          <img src="/brand/zkpassport-logo.png" alt="" width={22} height={22} style={{ borderRadius: 999 }} />
+          <img src="/brand/zkpassport-logo.png" srcSet="/brand/zkpassport-logo-192.webp 192w, /brand/zkpassport-logo.png 868w" sizes="22px" alt="" width={22} height={22} style={{ borderRadius: 999 }} />
           {t("Sign in with ZKPassport or your wallet")}
         </Link>
         <button type="button" className={`${quiet} mt-5 block mx-auto`} onClick={() => setAsking(true)} data-testid="beta-ask">
@@ -245,7 +245,7 @@ export default function BetaGateView() {
           <span className={s.badge}>{t("Connected")}</span>
         </div>
         <div className={`${s.row} mt-2`} data-testid="beta-human">
-          <img src="/brand/zkpassport-logo.png" alt="" width={40} height={40} className={s.zkLogo} />
+          <img src="/brand/zkpassport-logo.png" srcSet="/brand/zkpassport-logo-192.webp 192w, /brand/zkpassport-logo.png 868w" sizes="40px" alt="" width={40} height={40} className={s.zkLogo} />
           <span className="min-w-0 flex-1">
             <span className={s.rowLabel}>{t("ZKPassport")}</span>
             <span className="block text-[15px] font-semibold">

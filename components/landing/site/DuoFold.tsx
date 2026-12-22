@@ -16,7 +16,8 @@
  * (DUO_FOLD.boxes, stageScale): on a phone screen the closed phone fills the height and the open
  * one the width.
  *
- * Frames are fetched only when the section comes near, six at a time (three on a slow link), both
+ * Frames are fetched only when the section comes near, seven of them until the reader first moves
+ * (EAGER_FRAMES), six at a time (three on a slow link), both
  * ends first and then finer and finer (lib/landing/duoFold.ts, loadOrder, fetchLanes); on a slow
  * link or with Data Saver, every other frame only. Each is decoded at the size the stage shows it
  * (decodeScale), so a phone holds stage-sized frames, not 1600 px ones. The decoded frames kept are
@@ -29,7 +30,7 @@
 import React from 'react';
 import s from './site.module.css';
 import { DUO_FOLD, duoFrameUrl, duoStillUrl } from '@/lib/landing/devices';
-import { boxAt, decodeBudget, decodeScale, fetchEveryFrame, fetchLanes, foldAngle, glide, loadOrder, memoryCap, nearestFrame, postureOf, stageScale, type PostureId } from '@/lib/landing/duoFold';
+import { boxAt, EAGER_FRAMES, decodeBudget, decodeScale, fetchEveryFrame, fetchLanes, foldAngle, glide, loadOrder, memoryCap, nearestFrame, postureOf, stageScale, type PostureId } from '@/lib/landing/duoFold';
 
 interface Copy {
   eyebrow: string;
@@ -217,6 +218,8 @@ export function DuoFold({ copy }: { copy: Copy }) {
       // A few lanes take the frames in order, so the coarse ones still arrive first.
       const lane = async () => {
         while (alive && next < order.length) {
+          if (next >= EAGER_FRAMES) await moved;
+          if (!alive || next >= order.length) return;
           const i = order[next++];
           try {
             const r = await fetch(duoFrameUrl(size, DUO_FOLD.first + i * DUO_FOLD.step), { credentials: 'omit' });
@@ -231,6 +234,15 @@ export function DuoFold({ copy }: { copy: Copy }) {
       };
       await Promise.all(Array.from({ length: fetchLanes(all) }, lane));
     };
+
+    // The first sign of the reader moving (or a page restored already scrolled).
+    let onMove = () => {};
+    const MOVES = ['scroll', 'wheel', 'touchmove', 'keydown', 'pointerdown'] as const;
+    const moved = new Promise<void>((go) => {
+      onMove = () => { for (const m of MOVES) window.removeEventListener(m, onMove); go(); };
+      if (window.scrollY > 0) onMove();
+      else for (const m of MOVES) window.addEventListener(m, onMove, { passive: true });
+    });
 
     // Pinned layout first (data-ready), then measure.
     setReady(true);
@@ -250,6 +262,7 @@ export function DuoFold({ copy }: { copy: Copy }) {
 
     return () => {
       alive = false;
+      onMove();
       cancelAnimationFrame(first);
       if (raf) cancelAnimationFrame(raf);
       window.clearTimeout(rest);
