@@ -7169,5 +7169,12 @@
  "Your story": "Ваша история",
  "{name}: story not seen yet": "{name}: история не просмотрена",
  "{name}: story seen": "{name}: история просмотрена",
- "Stories are stored on our server and are not end-to-end encrypted. They disappear after 24 hours.": "Истории хранятся на нашем сервере и не защищены сквозным шифрованием. Они исчезают через 24 часа."
+ "Stories are stored on our server and are not end-to-end encrypted. They disappear after 24 hours.": "Истории хранятся на нашем сервере и не защищены сквозным шифрованием. Они исчезают через 24 часа.",
+ "What's new": "Что нового",
+ "The latest changes to Ledger Chat": "Последние изменения в Ledger Chat",
+ "Back to About Ledger Chat": "Назад к разделу «О Ledger Chat»",
+ "What's new could not be loaded. The whole changelog is on the website.": "Не удалось загрузить новости. Полный журнал изменений есть на сайте.",
+ "Nothing new yet.": "Пока ничего нового.",
+ "Shown in English: the translation could not be loaded.": "Показано на английском: не удалось загрузить перевод.",
+ "See the whole changelog": "Весь журнал изменений"
 }

@@ -357,7 +357,7 @@ export const RELEASES: Release[] = [
   },
 ];
 
-const KIND_LABEL: Record<ChangeKind, string> = { new: "New", improved: "Improved", fixed: "Fixed", security: "Security" };
+export const KIND_LABEL: Record<ChangeKind, string> = { new: "New", improved: "Improved", fixed: "Fixed", security: "Security" };
 
 /** One section per release, newest first: a heading, its note, and each change with its kind. */
 export function releaseBlocks(releases: Release[] = RELEASES): Block[] {

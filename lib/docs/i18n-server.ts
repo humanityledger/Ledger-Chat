@@ -18,7 +18,11 @@ const cache = new Map<Locale, Tr>();
 
 /** null for English: pages render as written. */
 export async function docsTranslator(): Promise<Tr | null> {
-  const locale = await getServerLocale();
+  return docsTranslatorFor(await getServerLocale());
+}
+
+/** The same for a language the caller chose (Settings › About › What's new, app/api/docs/whats-new). */
+export async function docsTranslatorFor(locale: Locale): Promise<Tr | null> {
   if (locale === 'en') return null;
   const hit = cache.get(locale);
   if (hit) return hit;
