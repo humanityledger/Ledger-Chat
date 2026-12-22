@@ -43,4 +43,6 @@ jobs:
       - run: npx prisma generate
       # The same path as a real deploy: it settles the old migrations that cannot run on top of 0_init (docs/runbooks/MIGRATIONS.md).
       - run: node scripts/railway-pre-deploy.js
+        env:
+          PREDEPLOY_LOCAL_DATABASE: '1'
       - run: node scripts/alpha/rehearse-invites-ci.mjs

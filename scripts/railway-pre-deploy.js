@@ -261,7 +261,9 @@ async function releaseLeakedLock(databaseUrl, holder, previous) {
 
 async function main() {
   const databaseUrl = process.env.DATABASE_URL;
-  if (!databaseUrl || databaseUrl.includes('dummy') || databaseUrl.includes('localhost') || databaseUrl.includes('127.0.0.1')) {
+  // An image build has a local placeholder and no database. A CI rehearsal has a real local one and says so.
+  const local = !!databaseUrl && (databaseUrl.includes('localhost') || databaseUrl.includes('127.0.0.1')) && process.env.PREDEPLOY_LOCAL_DATABASE !== '1';
+  if (!databaseUrl || databaseUrl.includes('dummy') || local) {
     console.info('[pre-deploy] No DATABASE_URL configured — skipping DB migration (no-op).');
     process.exit(0);
   }
