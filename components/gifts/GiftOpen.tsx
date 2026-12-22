@@ -16,7 +16,7 @@ export function GiftOpen({ id, from, note, serial, onOpened, onClose, onMore }: 
   return (
     <BodyPortal>
       <div className={s.open} role="dialog" aria-modal="true" aria-label={t('A gift')} style={{ color: BACKDROPS[g.backdrop].ink, background: BACKDROPS[g.backdrop].edge }} data-testid="gift-open">
-        <GiftStage className={s.full} what={sceneOf(g)} wrapped label={open ? t(gift.name) : t('A wrapped gift. Press Enter to open it.')} still={stillOf(g)} onOpen={() => { setOpen(true); onOpened(); }} />
+        <GiftStage className={s.full} what={sceneOf(g)} wrapped label={open ? t(gift.name) : t('A wrapped gift. Press Enter to open it.')} still={stillOf(g)} words={note} onOpen={() => { setOpen(true); onOpened(); }} />
         {!open && <p className={s.tap}>{from ? t('From {name}', { name: from }) : t('A gift')}<span>{t('Tap to open it')}</span></p>}
         {told && <div className={s.told}><h2>{t(gift.name)}{serial ? <span> #{serial.toLocaleString(locale)}</span> : null}</h2><p>{t(gift.finishes[g.finish].name)}</p>{note && <blockquote>{note}</blockquote>}<div className={s.two}><button type="button" className={s.go} onClick={onClose} autoFocus>{t('Done')}</button><button type="button" className={s.alt} onClick={onMore}>{t('See its details')}</button></div></div>}
         {!told && <button type="button" className={s.later} onClick={onClose}>{t('Later')}</button>}

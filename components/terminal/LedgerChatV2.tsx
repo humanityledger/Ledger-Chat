@@ -180,6 +180,8 @@ import { installRecordWorker } from '@/lib/chat/record-worker';
 import { prepareAttachmentMessage, AttachmentError } from '@/lib/chat/send-attachment';
 const AgreementComposer = dynamic(() => import('@/components/chat/AgreementComposer').then(m => m.AgreementComposer), { ssr: false });
 const GiftShop = dynamic(() => import('@/components/gifts/GiftShop').then(m => m.GiftShop), { ssr: false });
+const GiftOwed = dynamic(() => import('@/components/gifts/GiftOwed').then(m => m.GiftOwed), { ssr: false });
+const GiftWallet = dynamic(() => import('@/components/gifts/GiftWallet').then(m => m.GiftWallet), { ssr: false });
 const PaymentRequestComposer = dynamic(() => import('@/components/chat/PaymentRequestComposer').then(m => m.PaymentRequestComposer), { ssr: false });
 const IncomingPaymentNotifier = dynamic(() => import('@/components/chat/IncomingPaymentNotifier').then(m => m.IncomingPaymentNotifier), { ssr: false });
 import { encodeInvoicePayload, parseInvoicePayload, type ZkInvoice } from '@/lib/zk/zkInvoice';
@@ -12033,8 +12035,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
              animate={{ opacity: 1, x: 0 }}
              exit={{ opacity: 0, x: '100%' }}
              transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-             className="fixed inset-y-0 right-0 w-full sm:w-[420px] max-w-full z-[500] shadow-2xl"
+             className="fixed inset-y-0 right-0 w-full sm:w-[420px] max-w-full z-[500] shadow-2xl flex flex-col"
            >
+             <div className="flex-1 min-h-0">
              <ZkWalletPanel
                address={address || ''}
                onClose={() => { setShowZkWallet(false); setZkWalletInitialSheet(null); }}
@@ -12044,6 +12047,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                  setZkWalletInitialSheet(null);
                }}
              />
+             </div>
+             {giftsOn() && <GiftWallet address={address} />}
            </motion.div>
          )}
        </AnimatePresence>
@@ -12065,6 +12070,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
            peer={{ address: activePeer as `0x${string}`, name: getDisplayName(activePeer), send: (text: string) => executeSend(text) }}
            onClose={() => setShowGifts(false)}
          />
+       )}
+       {/* One that is already theirs and whose message never went out */}
+       {!showGifts && giftsOn() && activePeer && /^0x[0-9a-fA-F]{40}$/.test(activePeer) && (
+         <GiftOwed peer={{ address: activePeer as `0x${string}`, name: getDisplayName(activePeer), send: (text: string) => executeSend(text) }} />
        )}
 
        {/* ── Payment request: amount, token, note and expiry; paid to the address verified in this chat ── */}

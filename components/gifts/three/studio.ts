@@ -27,10 +27,10 @@ export function studioLight(renderer: THREE.WebGLRenderer): THREE.Texture {
   };
   s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: 'varying vec3 p;void main(){float k=p.y*.5+.5;gl_FragColor=vec4(mix(vec3(.16,.13,.12),vec3(.62,.68,.8),smoothstep(0.,1.,k)),1.);}',
+    fragmentShader: 'varying vec3 p;void main(){float k=p.y*.5+.5;gl_FragColor=vec4(mix(vec3(.2,.155,.13),vec3(.66,.7,.8),smoothstep(0.,1.,k)),1.);}',
   })));
   box(7, 5, -6, 6, 6, 9, '#fff3e2'); box(2.2, 9, 8, 2, 2, 11, '#e8f0ff'); box(8, 8, 0, 11, -1, 4.5, '#ffffff'); box(1.4, 7, -9, 0, -4, 7, '#ffd9b0');
-  box(5, 1.2, 3, -3, 9, 1.6, '#ffe8c8'); box(3, 3, 5, 7, -8, 6, '#ffffff'); box(1, 1, 1.5, 4, 9, 26, '#ffffff');
+  box(5, 1.2, 3, -3, 9, 1.6, '#ffe8c8'); box(3, 3, 5, 7, -8, 6, '#ffffff'); box(1, 1, 1.5, 4, 9, 26, '#ffffff'); box(9, 3.4, -1.5, 1.6, 13, 0.9, '#fff0d8');
   const pm = new THREE.PMREMGenerator(renderer); const t = pm.fromScene(s, 0.012).texture; pm.dispose();
   s.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } });
   return t;
@@ -39,7 +39,7 @@ export function studioLight(renderer: THREE.WebGLRenderer): THREE.Texture {
 /* Materials */
 type Phys = THREE.MeshPhysicalMaterialParameters;
 export const mat = (color: THREE.ColorRepresentation, o: Phys = {}): THREE.MeshPhysicalMaterial => new THREE.MeshPhysicalMaterial({ color, roughness: 0.45, metalness: 0, ...o });
-export const metal = (color: string, rough = 0.2): THREE.MeshPhysicalMaterial => mat(new THREE.Color(color).lerp(new THREE.Color('#ffe2a0'), 0.28).getStyle(), { metalness: 1, roughness: rough, envMapIntensity: 1.75, clearcoat: 0.3, clearcoatRoughness: 0.15 });
+export const metal = (color: string, rough = 0.2): THREE.MeshPhysicalMaterial => mat(new THREE.Color(color).lerp(new THREE.Color('#ffd98a'), 0.22).getStyle(), { metalness: 1, roughness: rough, envMapIntensity: 1.38, clearcoat: 0.3, clearcoatRoughness: 0.15 });
 export const lacquer = (color: string, o: Phys = {}): THREE.MeshPhysicalMaterial => mat(color, { roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.06, ...o });
 /** Only the reflections of clean glass, added over what is behind. */
 export const glass = (power = 1): THREE.MeshPhysicalMaterial => mat('#000000', { roughness: 0.015, envMapIntensity: power, clearcoat: 1, clearcoatRoughness: 0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
