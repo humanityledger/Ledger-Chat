@@ -7,7 +7,7 @@ import deployment from '@/deployments/gifts.json';
 
 export const BASE = 8453, BASE_SEPOLIA = 84532, LOCAL = 31337;
 export interface GiftsConfig { chainId: number; contract: Address; usdc: Address; /** The coins are worth nothing: a test network. */ test: boolean; explorer: string | null; rpc: string }
-interface Deployment { enabled: boolean; audit: string | null; chainId: number; contract: string | null; usdc: string | null }
+interface Deployment { enabled: boolean; /** Without a contract, the five gifts can be looked at; nothing can be given. */ preview?: boolean; audit: string | null; chainId: number; contract: string | null; usdc: string | null }
 
 const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
 const NETWORKS: Readonly<Record<number, { explorer: string | null; rpc: string; test: boolean }>> = {
@@ -32,3 +32,5 @@ export function localChainForTests(contract: string, usdc: string): void {
 }
 export const giftsConfig = (): GiftsConfig | null => local ?? readDeployment(deployment);
 export const giftsOn = (): boolean => giftsConfig() !== null;
+/** Whether the app has a door to the gifts: to give them or, while there is no contract, only to look at them. */
+export const giftsShown = (): boolean => giftsOn() || (deployment as Deployment).preview === true;

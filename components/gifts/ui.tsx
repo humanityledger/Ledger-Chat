@@ -10,6 +10,9 @@ import { useT } from '@/lib/i18n/client';
 import s from './gifts.module.css';
 
 export const sceneOf = (g: GiftParts): Scene3D => { const b = BACKDROPS[g.backdrop]; return { kind: GIFTS[g.gift].kind, finish: g.finish, center: b.center, edge: b.edge, mark: b.mark, symbol: SYMBOLS[g.symbol].path }; };
+/** What each gift is first shown with. */
+const FIRST: readonly [backdrop: number, symbol: number][] = [[18, 2], [13, 18], [17, 4], [8, 6], [15, 23]];
+export const firstOf = (gift: number): GiftParts => ({ gift, finish: 0, backdrop: FIRST[gift][0], symbol: FIRST[gift][1] });
 export const short = (a: string): string => `${a.slice(0, 6)}…${a.slice(-4)}`;
 export const same = (a?: string | null, b?: string | null): boolean => !!a && !!b && a.toLowerCase() === b.toLowerCase();
 
