@@ -38,7 +38,8 @@ for (const [name, engine, device, { defaultBrowserType: _d, ...opts }] of SETUPS
   await page.waitForSelector('[data-harness-ready]', { timeout: 30_000 });
   await page.waitForTimeout(1200);
   const state = async () => JSON.parse(await page.locator('[data-testid="state"]').textContent());
-  const wide = (opts.viewport?.width ?? 0) >= 768;
+  // An upright iPad has the dock, not the rail (data-hl-device, app/layout.tsx): asked of the page, not guessed by width.
+  const wide = await page.locator('[data-hl-rail]').isVisible();
 
   const off = await page.evaluate(() => [...document.querySelectorAll('[data-lg-tabs]')].filter((b) => b.offsetWidth).map((b) => {
     const on = b.querySelector(':scope > :is([aria-selected="true"], [aria-pressed="true"], [aria-current="page"])').getBoundingClientRect();
@@ -92,11 +93,19 @@ for (const [name, engine, device, { defaultBrowserType: _d, ...opts }] of SETUPS
   const back = await page.locator('[data-testid="refuses"]').evaluate((b) => Math.abs(b.querySelector('[aria-selected="true"]').getBoundingClientRect().left - b.querySelector('.lg-tabs__lens').getBoundingClientRect().left));
   check('comes back when the page refuses the tab', back < 0.6, String(back));
 
-  const frames = await page.evaluate(async () => {
+  const scroll = (tier) => page.evaluate(async (tier) => {
+    document.documentElement.setAttribute('data-lg-tier', tier);
+    await new Promise((r) => { setTimeout(r, 300); });
     const l = document.querySelector('[data-testid="list"]'); const f = []; let p = 0;
     for (let i = 0; i < 120; i++) { l.scrollTop += 24; const t = await new Promise(requestAnimationFrame); if (p) f.push(t - p); p = t; }
     f.sort((a, b) => a - b); return { median: +f[f.length >> 1].toFixed(1), p95: +f[Math.floor(f.length * 0.95)].toFixed(1) };
-  });
+  }, tier);
+  // Each level, so what the glass costs can be told from what the machine costs. Up first, then down again.
+  const frames = {};
+  for (const tier of ['solid', 'lite', 'full']) {
+    await page.evaluate(() => { document.querySelector('[data-testid="list"]').scrollTop = 0; });
+    frames[tier] = await scroll(tier);
+  }
   console.log(`     ${name} ${device}: scrolling under the glass, ms per frame ${JSON.stringify(frames)}`);
   if (!wide) {
     check('the dock draws in while the list goes down', await page.locator('[data-hl-dock]').evaluate((d) => d.hasAttribute('data-mini')));

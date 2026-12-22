@@ -33,10 +33,19 @@ export function stuttered(frames: readonly number[]): boolean {
   return s[Math.floor(s.length * 0.9)] > SLOW_FRAME_MS;
 }
 
+/** Low Power Mode on an iPhone draws every page at an even 30 a second: that is not the glass's doing. */
+export function evenThirty(frames: readonly number[]): boolean {
+  if (frames.length < MIN_FRAMES) return false;
+  const s = [...frames].sort((a, b) => a - b);
+  return s[Math.floor(s.length * 0.1)] >= 31 && s[Math.floor(s.length * 0.9)] <= 36;
+}
+
 /** One step down after two stuttering scrolls in a row; `bad` is how many there were before this one. */
 export function judge(tier: GlassTier, bad: number, frames: readonly number[]): { tier: GlassTier; bad: number } {
   if (frames.length < MIN_FRAMES) return { tier, bad };
   if (!stuttered(frames)) return { tier, bad: 0 };
+  // An even 30 may take the glass to lite, which also saves battery, and no further.
+  if (tier === 'lite' && evenThirty(frames)) return { tier, bad: 0 };
   if (bad + 1 < 2) return { tier, bad: bad + 1 };
   return { tier: TIERS[Math.min(TIERS.length - 1, TIERS.indexOf(tier) + 1)], bad: 0 };
 }
