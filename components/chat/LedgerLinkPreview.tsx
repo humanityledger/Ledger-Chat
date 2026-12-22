@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Link2, FileText, Image as ImageIcon, ExternalLink, ChevronRight } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
+import { LINK_PREVIEWS_EVENT, linkPreviewsEnabled } from '@/lib/chat/link-previews';
 
 // ─── Link Preview Types ──────────────────────────────────────────────────────
 export interface LinkPreviewData {
@@ -125,13 +126,35 @@ export function extractFirstUrl(text: string): string | null {
 const previewCache = new Map<string, LinkPreviewData | null>();
 const MAX_CACHE_SIZE = 50;
 
-export function useLinkPreview(url: string | null): {
+/**
+ * The setting link_previews (Privacy › Link previews, design 096), as this device mirrors it
+ * (lib/chat/link-previews.ts). Follows a change made in Settings or on another device at once.
+ */
+export function useLinkPreviewsEnabled(): boolean {
+  const [on, setOn] = useState(() => linkPreviewsEnabled());
+  useEffect(() => {
+    const read = () => setOn(linkPreviewsEnabled());
+    window.addEventListener(LINK_PREVIEWS_EVENT, read);
+    window.addEventListener('storage', read);
+    return () => {
+      window.removeEventListener(LINK_PREVIEWS_EVENT, read);
+      window.removeEventListener('storage', read);
+    };
+  }, []);
+  return on;
+}
+
+export function useLinkPreview(rawUrl: string | null): {
   preview: LinkPreviewData | null;
   loading: boolean;
 } {
   const [preview, setPreview] = useState<LinkPreviewData | null>(null);
   const [loading, setLoading] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  // With link_previews off nothing is asked of /api/link-preview, so no picture or icon is loaded
+  // from the linked site either: the link stays text.
+  const enabled = useLinkPreviewsEnabled();
+  const url = enabled ? rawUrl : null;
 
   useEffect(() => {
     if (!url) {

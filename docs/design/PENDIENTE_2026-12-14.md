@@ -88,7 +88,7 @@ Se contrastaron las 173 explicaciones de los tableros pendientes con el código.
 | 041 | Ctrl + N para un chat nuevo | Ctrl + / para ver los atajos |
 | 060 | Las vistas previas las pide nuestro servidor, así esas webs no ven tu IP | Un enlace se abre en tu navegador; esa web ve tu IP (ola 57: la imagen y el icono de una vista previa se cargan desde la web) |
 | 065 | Los GIF vienen de GIPHY, que ve lo que buscas | La búsqueda pasa por nuestro servidor |
-| 096 | Puedes activarlas en Privacidad | [FUNCIÓN PROPUESTA]: ese ajuste no existe |
+| 096 | Puedes activarlas en Privacidad | Sin vista previa: están desactivadas en Privacidad (ola 57: el ajuste existe; activadas, la imagen se carga desde la web, que ve tu IP) |
 | 102 | El vídeo no se descarga hasta que lo tocas | Se descifra en tu dispositivo |
 | 122 | El nuevo miembro no ve los mensajes anteriores | Recibe las publicaciones anteriores cifradas para él |
 | 150 | Quien desactiva confirmaciones no aparece en vistas | Solo tú ves quién la ha visto |
@@ -226,7 +226,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 092 | Cargando mensajes antiguos | **Integrado** (ola 8) | Diagnóstico corregido: no era función nueva. `getMessages` lee todo el historial de la base local de XMTP y la lista lo muestra por tramos, así que `onLoadMore` vacío es correcto. Se aplicó el tablero a la primera carga (una línea y dos burbujas quietas, sin spinner) y se corrigió «N mensajes anteriores» (frase entera traducida, contraste 4,5:1). |
 | 094 | Artículo: editor | **Integrado** (ola 39) | `ArticleEditor`: título como `h1`, nota de quién puede leerlo (sin «cifrado» en un canal que aún publica por el servidor), «Guardar borrador» que guarda al momento, herramientas de bloque siempre visibles y estados con icono y palabra. Fuera del tablero: «Publicar en <canal>» (el editor no conoce el canal; el botón es Enviar). |
 | 095 | Artículo: lectura | **Integrado** (ola 39) | `ArticleReader` + `ArticleView`: un `h1`, la línea de lectura debajo, texto a 17 px en 720 px, piezas `ld-*`; «Fórmula con un error» traducida. Fuera del tablero: comentar en el tema, compartir en un chat desde el lector y el autor con la comunidad (el lector no los recibe); tablero corregido. |
-| 096 | Enlace con vista previa desactivada | Función nueva | No existe el ajuste para desactivar vistas previas. Tablero marcado como [FUNCIÓN PROPUESTA]. |
+| 096 | Enlace con vista previa desactivada | Función nueva | **Integrado (ola 57)**, ficha `docs/plan/fichas/096-vistas-previas.md`: Ajustes › Privacidad › «Vistas previas de enlaces», clave sincronizada `link_previews` (activada por defecto, como antes; su efecto en `components/chat/LedgerLinkPreview.tsx`). Desactivada, ni las burbujas ni el cuadro de escribir piden nada a `/api/link-preview`, y no se carga ninguna imagen ni icono de la web. Hallado al hacerla: con las vistas previas activadas, la imagen y el icono los carga el navegador desde la web (o Google por el icono), así que esa web sí ve la IP; la fila lo dice. Fuera: la nota bajo cada enlace del tablero y cambiar el valor por defecto (de Stefan). |
 | 097 | Copiar el enlace de un mensaje | Función nueva | No existe enlace a un mensaje concreto. |
 | 099 | Compartir un contacto | Función nueva | No existe compartir un contacto como tarjeta en el chat. |
 | 100 | Programar una reunión desde el chat | Solo diseño | `ScheduleMeetingSheet`. |

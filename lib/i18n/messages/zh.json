@@ -7176,5 +7176,7 @@
  "No files yet": "还没有文件",
  "No links yet": "还没有链接",
  "A link opens in your browser. That site sees your IP address, as on any visit.": "链接会在你的浏览器中打开。与任何访问一样，该网站会看到你的 IP 地址。",
- "From the messages already on this device. Photos and files download encrypted and are decrypted here.": "来自此设备上已有的消息。照片和文件以加密形式下载，并在这里解密。"
+ "From the messages already on this device. Photos and files download encrypted and are decrypted here.": "来自此设备上已有的消息。照片和文件以加密形式下载，并在这里解密。",
+ "Link previews": "链接预览",
+ "Our server reads the page. Its picture and icon load from that site, which sees your IP address.": "我们的服务器读取该页面。其图片和图标从该网站加载，该网站会看到你的 IP 地址。"
 }

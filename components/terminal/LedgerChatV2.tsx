@@ -480,6 +480,7 @@ import { SCHEDULED_EVENT, addScheduled, describeSendTime, dueScheduled, loadSche
 import { shortAddress as formatAddress } from '@/lib/ui/format';
 import { looksLikeUsername, parseProfileLink } from '@/lib/chat/usernames';
 import { lookupUsername, openProfileLink } from '@/lib/chat/useUsername';
+import { linkPreviewsEnabled } from '@/lib/chat/link-previews';
 import { holdWalletConnectAutoOpen, isIOSBrowser, peerWalletLinks, signRequestLink, watchSentSignRequest, type WalletOpenLink } from '@/lib/auth/wc-sign-request';
 import { relayDidNotTakeRequest } from '@/lib/auth/wallet-sign';
 import { detectConnectedMobileWallet } from '@/lib/wallet/mobileWallet';
@@ -8669,7 +8670,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // Detect link in input and fetch preview metadata
   const detectLinkPreview = useCallback(async (text: string) => {
     const match = text.match(urlRegex);
-    if (!match) { setLinkPreview(null); return; }
+    // Design 096: with link previews off in Privacy, nothing is asked of /api/link-preview.
+    if (!match || !linkPreviewsEnabled()) { setLinkPreview(null); return; }
     const url = match[0];
     try {
       const res = await fetch(`/api/link-preview?url=${encodeURIComponent(url)}`);

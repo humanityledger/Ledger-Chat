@@ -3,6 +3,7 @@ import { AgentsSettingsPanel } from '@/components/agents/AgentsSettingsPanel';
 import { pinLockEnabled } from '@/lib/auth/pin-lock';
 import { FEE_PRIVACY } from '@/lib/landing/content';
 import { hidesNotificationContent } from '@/lib/privacy/defaults';
+import { setLinkPreviewsEnabled } from '@/lib/chat/link-previews';
 import { HistoryBackupSheet } from '@/components/chat/settings/HistoryBackupSheet';
 import { NodeChoiceSheet } from '@/components/chat/settings/NodeChoiceSheet';
 import { PaymentsSettingsSheet } from '@/components/chat/settings/PaymentsSettingsSheet';
@@ -1113,6 +1114,13 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   sublabel={tr("Show when you're typing")}
                   toggle={settings.typing_indicators !== false}
                   onToggle={v => updateSetting('typing_indicators', v)}
+                />
+                <Row
+                  icon={<Link size={18} />}
+                  label={tr("Link previews")}
+                  sublabel={tr("Our server reads the page. Its picture and icon load from that site, which sees your IP address.")}
+                  toggle={settings.link_previews !== false}
+                  onToggle={v => { setLinkPreviewsEnabled(v); updateSetting('link_previews', v); }}
                 />
                 <Row
                   icon={<ShieldAlert size={18} />}

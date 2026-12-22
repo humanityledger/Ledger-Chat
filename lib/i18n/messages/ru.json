@@ -7176,5 +7176,7 @@
  "No files yet": "Пока нет файлов",
  "No links yet": "Пока нет ссылок",
  "A link opens in your browser. That site sees your IP address, as on any visit.": "Ссылка открывается в вашем браузере. Сайт видит ваш IP-адрес, как при любом посещении.",
- "From the messages already on this device. Photos and files download encrypted and are decrypted here.": "Из сообщений, которые уже есть на этом устройстве. Фото и файлы загружаются в зашифрованном виде и расшифровываются здесь."
+ "From the messages already on this device. Photos and files download encrypted and are decrypted here.": "Из сообщений, которые уже есть на этом устройстве. Фото и файлы загружаются в зашифрованном виде и расшифровываются здесь.",
+ "Link previews": "Предпросмотр ссылок",
+ "Our server reads the page. Its picture and icon load from that site, which sees your IP address.": "Наш сервер читает страницу. Её изображение и значок загружаются с этого сайта, который видит ваш IP-адрес."
 }

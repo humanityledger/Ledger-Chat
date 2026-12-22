@@ -28,6 +28,7 @@ import { DEFAULT_PXE_SETTINGS, type LedgerProtocolSettings } from '@/lib/setting
 import { LOCALES } from '@/lib/i18n/locales';
 import { userEvents } from '@/lib/events/client';
 import { LIVE_FALLBACK_MS } from '@/lib/events/config';
+import { setLinkPreviewsEnabled } from '@/lib/chat/link-previews';
 
 /** The server copy of the settings is read at most this often from the background poll. */
 export const SettingsEngine_REFRESH_MIN_MS = 30_000;
@@ -70,6 +71,7 @@ function syncOwnProfileMirrors(accepted: Record<string, unknown>, accountKey?: s
       localStorage.setItem('ledger_sticker_effects_v2', accepted.sticker_effects ? 'on' : 'off');
       window.dispatchEvent(new CustomEvent('ledger_settings_update', { detail: { stickerEffects: accepted.sticker_effects } }));
     }
+    if (typeof accepted.link_previews === 'boolean') setLinkPreviewsEnabled(accepted.link_previews);
     if (accountKey && typeof accepted.zk_handle === 'string' && accepted.zk_handle) {
       localStorage.setItem(`zkTag_${accountKey}`, accepted.zk_handle);
       localStorage.setItem(`zkTag_${accountKey.toLowerCase()}`, accepted.zk_handle);

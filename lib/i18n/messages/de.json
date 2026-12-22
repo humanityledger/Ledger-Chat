@@ -7176,5 +7176,7 @@
  "No files yet": "Noch keine Dateien",
  "No links yet": "Noch keine Links",
  "A link opens in your browser. That site sees your IP address, as on any visit.": "Ein Link öffnet sich in deinem Browser. Die Website sieht deine IP-Adresse, wie bei jedem Besuch.",
- "From the messages already on this device. Photos and files download encrypted and are decrypted here.": "Aus den Nachrichten, die schon auf diesem Gerät sind. Fotos und Dateien werden verschlüsselt geladen und hier entschlüsselt."
+ "From the messages already on this device. Photos and files download encrypted and are decrypted here.": "Aus den Nachrichten, die schon auf diesem Gerät sind. Fotos und Dateien werden verschlüsselt geladen und hier entschlüsselt.",
+ "Link previews": "Linkvorschauen",
+ "Our server reads the page. Its picture and icon load from that site, which sees your IP address.": "Unser Server liest die Seite. Bild und Symbol werden von dieser Website geladen, die deine IP-Adresse sieht."
 }
