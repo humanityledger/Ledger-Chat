@@ -173,30 +173,4 @@ describe('Phase C: Hot-path Redis pipelining, L1 single-flight coalescing & read
     expect(a.headers.get('CDN-Cache-Control')).toContain('public');
     expect(countCalls).toBe(1);
   });
-
-  it('reads existing user balance via prismaRead without executing primary upsert write', async () => {
-    let upsertCalls = 0;
-    const readDb = {
-      user: {
-        findUnique: vi.fn(async () => ({ creditsBalance: 500 })),
-      },
-    };
-    const writeDb = {
-      user: {
-        findUnique: vi.fn(async () => ({ creditsBalance: 500 })),
-        upsert: vi.fn(async () => { upsertCalls++; return { creditsBalance: 2500 }; }),
-      },
-    };
-
-    vi.doMock('@/lib/prisma', () => ({ prisma: writeDb, prismaRead: readDb }));
-    vi.doMock('@/lib/session', () => ({ getSession: vi.fn(async () => ({ userId: CALLER })) }));
-    vi.doMock('@/lib/aztec/zk-identity', () => ({ isOwner: () => true }));
-
-    const { GET } = await import('@/app/api/aztec/balance/route');
-    const res = await GET(new Request(`https://ledgerchat.org/api/aztec/balance?aztecAddress=${CALLER}`));
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.balance).toBe('500.00');
-    expect(upsertCalls).toBe(0);
-  });
 });

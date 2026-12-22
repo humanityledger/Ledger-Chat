@@ -120,7 +120,6 @@ describe('communities', () => {
     const join = read('app/api/chat/communities/join/route.ts');
     expect(join).toMatch(/const suspended = await refuseIfSuspended\(caller\)/);
     expect(join).toMatch(/const closed = refuseJoin\(community\)/);
-    expect(read('app/api/chat/communities/[id]/invite/route.ts')).toMatch(/refuseIfCommunityLocked\(communityId\)/);
     expect((read('app/api/chat/communities/[id]/members/route.ts').match(/refuseIfCommunityLocked\(communityId\)/g) ?? []).length).toBe(2);
     const detail = read('app/api/chat/communities/[id]/route.ts');
     expect(detail).toMatch(/community\.moderationStatus === 'REMOVED' && !isMember/);

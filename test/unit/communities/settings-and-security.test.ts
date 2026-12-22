@@ -100,10 +100,10 @@ describe('community security (27/11/2026 review)', () => {
     const r = read('app/api/chat/communities/[id]/route.ts');
     expect(r).toMatch(/perms\?\.changeInfo !== true \|\| !onlyInfo/);
   });
-  it('the retired join-by-id route refuses in its own handler', () => {
-    const r = read('app/api/communities/[slug]/join/route.ts');
-    expect(r).toMatch(/status: 410/);
-    expect(r).not.toMatch(/prisma/);
+  it('the retired join-by-id route answers 410 in the middleware and its handler is gone', async () => {
+    const { isRetiredApiRoute } = await import('@/lib/security/retiredRoutes');
+    expect(isRetiredApiRoute('/api/communities/x/join')).toBe(true);
+    expect(() => read('app/api/communities/[slug]/join/route.ts')).toThrow();
   });
   it('join links wait for approval when the community asks for it', () => {
     const r = read('app/api/chat/communities/join/route.ts');
