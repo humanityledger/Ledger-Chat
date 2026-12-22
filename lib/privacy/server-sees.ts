@@ -30,7 +30,7 @@ export const SERVER_CANNOT_READ: readonly ServerSeesRow[] = [
   {
     label: 'Message text',
     note: 'If XMTP is unavailable, a message can go through our server. Those messages are not end to end encrypted and are marked in the chat.',
-    evidence: ['lib/xmtp/client.ts', 'app/api/chat/send/route.ts'],
+    evidence: ['lib/xmtp/client.ts', 'app/api/chat/queue/route.ts'],
   },
   {
     label: 'Files, photos and voice notes',
@@ -47,8 +47,8 @@ export const SERVER_CANNOT_READ: readonly ServerSeesRow[] = [
 /** What our server can read or keeps, and why. */
 export const SERVER_CAN_READ: readonly ServerSeesRow[] = [
   { label: 'Your username', note: 'Linked to your account, so people can find you by it.', evidence: ['app/api/chat/username/lookup/route.ts'] },
-  { label: 'When you are online', evidence: ['app/api/chat/presence/route.ts', 'app/api/chat/telemetry/route.ts', 'lib/chat/presencePolicy.ts'] },
-  { label: 'Your IP address', note: 'To limit abuse, and in sign-in and security records.', evidence: ['lib/security/rateLimiter.ts', 'lib/auth.ts', 'app/api/user/sessions/route.ts'] },
+  { label: 'When you are online', evidence: ['app/api/chat/presence/route.ts', 'lib/chat/presencePolicy.ts'] },
+  { label: 'Your IP address', note: 'To limit abuse, and in sign-in and security records.', evidence: ['lib/security/rateLimiter.ts', 'lib/auth.ts'] },
   { label: 'Contact requests and who sends them', evidence: ['app/api/chat/contacts/request/route.ts'] },
   { label: 'Your contact list', evidence: ['app/api/chat/contacts/route.ts'] },
   { label: 'Status updates', note: 'Status is stored on our server for 24 hours and is not end to end encrypted.', evidence: ['app/api/chat/stories/route.ts'] },

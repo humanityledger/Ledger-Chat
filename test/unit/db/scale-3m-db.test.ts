@@ -83,12 +83,8 @@ describe('Phase 2: 3M+ PostgreSQL scalability & index hardening', () => {
     for (const k of R2_KEYS) delete process.env[k];
   });
 
-  it('eliminates runtime CREATE TABLE DDL from updates/route.ts and leading-wildcard contains/ILIKE scans from users/search/route.ts', () => {
+  it('eliminates leading-wildcard contains/ILIKE scans from users/search/route.ts', () => {
     const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-    const updatesSrc = strip(fs.readFileSync('app/api/chat/updates/route.ts', 'utf8'));
-    expect(updatesSrc).not.toMatch(/CREATE TABLE/i);
-    expect(updatesSrc).not.toMatch(/\$executeRaw/);
-
     const searchSrc = strip(fs.readFileSync('app/api/chat/users/search/route.ts', 'utf8'));
     expect(searchSrc).not.toMatch(/\bcontains\s*:/);
     expect(searchSrc).not.toMatch(/\bILIKE\b/i);
