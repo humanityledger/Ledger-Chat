@@ -136,7 +136,7 @@ describe('selling between people', () => {
     await fails(buy(c.eve, id, 5_000_000n, c.bob.address, 1), 'invalid signature'); await fails(buy(c.eve, id, 5_000_000n, c.bob.address, 2), 'invalid signature'); expect(await money(c.eve.address)).toBe(1_000_000_000n);
   });
   it('taking it off sale or passing it on ends the sale, also when sales are closed', async () => {
-    const id = g(2, 9); await open(id); await ask(c.bob, id, 5_000_000n, 0); await ask(c.bob, id, 0n, 1); await fails(buy(c.eve, id, 5_000_000n, c.bob.address, 2), 'NotForSale');
+    const id = g(2, 9); await open(id); await ask(c.bob, id, 5_000_000n, 0); await ask(c.bob, id, 0n, 1); await fails(buy(c.eve, id, 5_000_000n, c.bob.address, 2), 'NotForSale'); await fails(ask(c.bob, id, 0n, 2), 'NotForSale');
     await ask(c.bob, id, 5_000_000n, 2); await send(c.bob, 'transferFrom', [c.bob.address, c.ana.address, id]); expect(await view(id)).toMatchObject({ owner: c.ana.address, salePrice: 0n }); await fails(buy(c.eve, id, 5_000_000n, c.ana.address, 4), 'NotForSale');
     await ask(c.ana, id, 6_000_000n, 4); await send(c.owner, 'setSalesOpen', [false]); await fails(buy(c.eve, id, 6_000_000n, c.ana.address, 5), 'Closed'); await ask(c.ana, id, 0n, 5); expect((await view(id)).salePrice).toBe(0n);
   });
