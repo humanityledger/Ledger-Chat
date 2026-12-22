@@ -21,6 +21,9 @@ const PUBLIC_EXACT = new Set([
   '/api/auth/session',
   '/api/auth/send-code',
   '/api/auth/verify-code',
+  '/api/agents/xmtp-token',
+  '/api/agents/pair/start',
+  '/api/agents/pair/poll',
 ]);
 
 const PUBLIC_PREFIXES = [
@@ -32,7 +35,6 @@ const PUBLIC_PREFIXES = [
   '/api/aztec/transactions',
   '/api/aztec/derive-address',
   '/api/aztec/identity-status',
-  '/api/aztec/restore-session',
   '/api/webhooks/',
   '/api/registry/',
   '/api/user/register',
