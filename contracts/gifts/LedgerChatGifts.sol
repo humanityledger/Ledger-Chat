@@ -164,7 +164,8 @@ contract LedgerChatGifts is ERC721Enumerable, Ownable2Step, Pausable, EIP712 {
         // The turn goes up, so this signature, and any before it, cannot be used again.
         _check(owner_, keccak256(abi.encode(SET_PRICE_TYPEHASH, id, price, _born[id].turn++, deadline)), signature);
         salePriceOf[id] = price;
-        if (price != 0) _forSale.add(id); else _forSale.remove(id);
+        bool changed = price != 0 ? _forSale.add(id) : _forSale.remove(id);
+        if (price == 0 && !changed) revert NotForSale();
         emit Priced(id, owner_, price);
     }
 
@@ -304,6 +305,6 @@ contract LedgerChatGifts is ERC721Enumerable, Ownable2Step, Pausable, EIP712 {
         _hands[id].push(Hand(to, uint40(block.timestamp), 0));
         if (from == address(0)) return from;
         _born[id].turn++;
-        if (salePriceOf[id] != 0) { delete salePriceOf[id]; _forSale.remove(id); }
+        if (_forSale.remove(id)) delete salePriceOf[id];
     }
 }
