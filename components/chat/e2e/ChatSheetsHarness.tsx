@@ -34,9 +34,10 @@ import { t as tr } from '@/lib/i18n/client';
 import { useActivities } from '@/lib/activities/store';
 import { toDisplayName } from '@/lib/activities/values';
 import { FIXTURE_CHATS } from './chatFixtures';
-import { FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
+import { FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
+import { ChatFilesSheet } from '@/components/chat/ChatFilesSheet';
 
-export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'article', 'article-editor', 'story', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
+export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'article', 'article-editor', 'story', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open', 'files', 'links'] as const;
 export type HarnessSheet = (typeof HARNESS_SHEETS)[number];
 
 export function isHarnessSheet(v: string | null): v is HarnessSheet {
@@ -208,6 +209,19 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
           sendViewReceipts={false}
           onClose={noop}
           onReply={noop}
+        />
+      );
+    case 'files':
+    case 'links':
+      // Design 060: Files and links of the chat. No photo fixture: a tile would ask the server for it.
+      return (
+        <ChatFilesSheet
+          messages={[...FIXTURE_MEDIA_MESSAGES, { id: 'm10', content: 'Mira esto: https://catastro.gob.es/consulta', senderInboxId: HARNESS_INBOX_ME, sentAtNs: FIXTURE_MESSAGES[0].sentAtNs }]}
+          self={{ inboxId: HARNESS_INBOX_ME, address: HARNESS_ME }}
+          title={FIXTURE_PEER.displayLabel}
+          peerLabel={FIXTURE_PEER.displayLabel}
+          initialTab={sheet === 'links' ? 'links' : 'files'}
+          onClose={noop}
         />
       );
     case 'contact':

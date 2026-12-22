@@ -7169,5 +7169,12 @@
  "Your story": "我的动态",
  "{name}: story not seen yet": "{name}：动态未查看",
  "{name}: story seen": "{name}：动态已查看",
- "Stories are stored on our server and are not end-to-end encrypted. They disappear after 24 hours.": "动态存储在我们的服务器上，没有端到端加密。24 小时后消失。"
+ "Stories are stored on our server and are not end-to-end encrypted. They disappear after 24 hours.": "动态存储在我们的服务器上，没有端到端加密。24 小时后消失。",
+ "Files and links": "文件和链接",
+ "Search files and links": "搜索文件和链接",
+ "No photos or videos yet": "还没有照片或视频",
+ "No files yet": "还没有文件",
+ "No links yet": "还没有链接",
+ "A link opens in your browser. That site sees your IP address, as on any visit.": "链接会在你的浏览器中打开。与任何访问一样，该网站会看到你的 IP 地址。",
+ "From the messages already on this device. Photos and files download encrypted and are decrypted here.": "来自此设备上已有的消息。照片和文件以加密形式下载，并在这里解密。"
 }

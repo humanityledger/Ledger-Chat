@@ -7169,5 +7169,12 @@
  "Your story": "Tu historia",
  "{name}: story not seen yet": "{name}: historia sin ver",
  "{name}: story seen": "{name}: historia vista",
- "Stories are stored on our server and are not end-to-end encrypted. They disappear after 24 hours.": "Las historias se guardan en nuestro servidor y no van cifradas de extremo a extremo. Desaparecen a las 24 horas."
+ "Stories are stored on our server and are not end-to-end encrypted. They disappear after 24 hours.": "Las historias se guardan en nuestro servidor y no van cifradas de extremo a extremo. Desaparecen a las 24 horas.",
+ "Files and links": "Archivos y enlaces",
+ "Search files and links": "Buscar archivos y enlaces",
+ "No photos or videos yet": "Todavía no hay fotos ni vídeos",
+ "No files yet": "Todavía no hay archivos",
+ "No links yet": "Todavía no hay enlaces",
+ "A link opens in your browser. That site sees your IP address, as on any visit.": "Un enlace se abre en tu navegador. Esa web ve tu IP, como en cualquier visita.",
+ "From the messages already on this device. Photos and files download encrypted and are decrypted here.": "Sale de los mensajes que ya están en este dispositivo. Las fotos y los archivos se descargan cifrados y se descifran aquí."
 }

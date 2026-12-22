@@ -22,6 +22,8 @@ import { isPrivateNotesPeer } from '@/lib/chat/private-notes';
 import { GoldTick } from '@/components/personhood/GoldTick';
 import { useVerifiedName } from '@/lib/personhood/verified-names';
 import { groupMetaLine, type GroupSummary } from '@/lib/chat/group-roster';
+import { buildChatFiles, firstChatFilesTab, type ChatFilesTab } from '@/lib/chat/chat-files';
+import { ChatFilesSheet } from './ChatFilesSheet';
 
 /**
  * Contact info for one chat, in two places that share one body (ContactInfoSections):
@@ -237,7 +239,9 @@ export function ContactInfoSections({
   const [isFav, setIsFav] = useState(false);
   const [disappearing, setDisappearing] = useState<'off' | '24h' | '7d' | '90d'>('off');
   const [toast, setToast] = useState<string | null>(null);
-  const [modal, setModal] = useState<'disappearing' | 'media' | 'wallpaper' | 'encryption' | null>(null);
+  const [modal, setModal] = useState<'disappearing' | 'wallpaper' | 'encryption' | null>(null);
+  // Design 060: Files and links of this chat, opened on one of its tabs.
+  const [filesTab, setFilesTab] = useState<ChatFilesTab | null>(null);
   const controlled = mutedProp !== undefined && !!onToggleMute;
   const pq = usePostQuantum(client, peerAddress, !!group);
   const togglePq = async () => {
@@ -255,6 +259,9 @@ export function ContactInfoSections({
   const isMuted = controlled ? !!mutedProp : mutedLocal;
 
   const shared = useMemo(() => countShared(messages), [messages]);
+  const selfInboxId: string | undefined = client?.inboxId;
+  const filesSelf = useMemo(() => ({ inboxId: selfInboxId, address: myAddress }), [selfInboxId, myAddress]);
+  const chatFiles = useMemo(() => buildChatFiles(messages, filesSelf), [messages, filesSelf]);
 
   const readLocalPrefs = () => {
     try {
@@ -378,9 +385,9 @@ export function ContactInfoSections({
         )}
 
         <Group title={tr("Media and files")} {...g}>
-          <Row compact={compact} icon={<ImageIcon {...ICON} />} label={tr("Photos and files")} value={String(shared.files)} onTap={() => setModal('media')} />
+          <Row compact={compact} icon={<ImageIcon {...ICON} />} label={tr("Photos and files")} value={String(chatFiles.media.length + chatFiles.files.length)} onTap={() => setFilesTab(firstChatFilesTab(chatFiles))} />
           <Row compact={compact} icon={<Wallet {...ICON} />} label={tr("Payments")} value={String(shared.payments)} />
-          <Row compact={compact} icon={<LinkIcon {...ICON} />} label={tr("Links")} value={String(shared.links)} />
+          <Row compact={compact} icon={<LinkIcon {...ICON} />} label={tr("Links")} value={String(chatFiles.links.length)} onTap={() => setFilesTab('links')} />
         </Group>
 
         <Group title={tr("Personalization")} {...g}>
@@ -444,16 +451,16 @@ export function ContactInfoSections({
           </Modal>
         )}
 
-        {modal === 'media' && (
-          <Modal title={tr("Photos and files")} onClose={() => setModal(null)}>
-            <div className="flex flex-col items-center text-center gap-3 py-6">
-              <span className="w-14 h-14 lg-pill text-[#475467] rounded-full flex items-center justify-center">
-                <ImageIcon size={26} strokeWidth={1.75} aria-hidden="true" />
-              </span>
-              <p className="text-[14px] text-[#15171c] font-medium">{shared.files ? tr("{files} shared in this chat", { files: shared.files }) : tr("Nothing shared yet")}</p>
-              <p className="text-[13px] text-[#5b606b] leading-relaxed">{tr("Photos, files and GIFs in the messages loaded on this device.")}</p>
-            </div>
-          </Modal>
+        {filesTab && (
+          <ChatFilesSheet
+            key="chat-files"
+            messages={messages}
+            self={filesSelf}
+            title={displayName}
+            peerLabel={group ? undefined : displayName}
+            initialTab={filesTab}
+            onClose={() => setFilesTab(null)}
+          />
         )}
 
         {modal === 'wallpaper' && (

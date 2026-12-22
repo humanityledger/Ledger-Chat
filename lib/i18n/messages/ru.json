@@ -7169,5 +7169,12 @@
  "Your story": "Ваша история",
  "{name}: story not seen yet": "{name}: история не просмотрена",
  "{name}: story seen": "{name}: история просмотрена",
- "Stories are stored on our server and are not end-to-end encrypted. They disappear after 24 hours.": "Истории хранятся на нашем сервере и не защищены сквозным шифрованием. Они исчезают через 24 часа."
+ "Stories are stored on our server and are not end-to-end encrypted. They disappear after 24 hours.": "Истории хранятся на нашем сервере и не защищены сквозным шифрованием. Они исчезают через 24 часа.",
+ "Files and links": "Файлы и ссылки",
+ "Search files and links": "Поиск файлов и ссылок",
+ "No photos or videos yet": "Пока нет фото и видео",
+ "No files yet": "Пока нет файлов",
+ "No links yet": "Пока нет ссылок",
+ "A link opens in your browser. That site sees your IP address, as on any visit.": "Ссылка открывается в вашем браузере. Сайт видит ваш IP-адрес, как при любом посещении.",
+ "From the messages already on this device. Photos and files download encrypted and are decrypted here.": "Из сообщений, которые уже есть на этом устройстве. Фото и файлы загружаются в зашифрованном виде и расшифровываются здесь."
 }

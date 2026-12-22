@@ -43,7 +43,7 @@ def lrow(name, meta):
 page('ArchivosChat.dc.html', 'Archivos y enlaces del chat', f'''<div class="scr">
   {header('Archivos y enlaces', 'Estudio Arce')}
   <div style="flex: none; padding: 12px 16px; background: #ffffff; border-bottom: 1px solid #e4e7ec; display: flex; flex-direction: column; gap: 12px">
-    <div style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 10px; background: #f2f4f7">{svg(P['search'], '#5b606b', 16, '2')}<label for="q" class="sr">Buscar en este chat</label><input id="q" placeholder="Buscar por nombre o remitente" style="flex: 1; border: 0; background: transparent; font: inherit; font-size: 15px; outline: none"></div>
+    <div style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 10px; background: #f2f4f7">{svg(P['search'], '#5b606b', 16, '2')}<label for="q" class="sr">Buscar archivos y enlaces</label><input id="q" placeholder="Buscar archivos y enlaces" style="flex: 1; border: 0; background: transparent; font: inherit; font-size: 15px; outline: none"></div>
     <div class="seg" role="tablist">
       <sc-for list="{{{{tabs}}}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{{{t.sel}}}}" onClick="{{{{t.pick}}}}" style="flex: 1; height: 36px; border: 0; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; background: {{{{t.bg}}}}; color: {{{{t.fg}}}}; box-shadow: {{{{t.shadow}}}}">{{{{t.label}}}}</button></sc-for>
     </div>
@@ -52,7 +52,7 @@ page('ArchivosChat.dc.html', 'Archivos y enlaces del chat', f'''<div class="scr"
     <sc-if value="{{{{isMedia}}}}" hint-placeholder-val="{{{{true}}}}">
       <p class="sec" style="margin-top: 0">Diciembre</p>
       <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; border-radius: 12px; overflow: hidden">
-        <sc-for list="{{{{tiles}}}}" as="m" hint-placeholder-count="12"><div style="aspect-ratio: 1 / 1; background: {{{{m.bg}}}}; display: flex; align-items: flex-end; justify-content: flex-end; padding: 6px; box-sizing: border-box"><sc-if value="{{{{m.video}}}}" hint-placeholder-val="{{{{false}}}}"><span style="font-size: 12px; font-weight: 600; color: #ffffff; background: rgba(21,23,28,0.72); padding: 2px 6px; border-radius: 6px">{{{{m.dur}}}}</span></sc-if></div></sc-for>
+        <sc-for list="{{{{tiles}}}}" as="m" hint-placeholder-count="12"><div style="aspect-ratio: 1 / 1; background: {{{{m.bg}}}}; display: flex; align-items: flex-end; justify-content: flex-end; padding: 6px; box-sizing: border-box"><sc-if value="{{{{m.video}}}}" hint-placeholder-val="{{{{false}}}}"><span style="font-size: 12px; font-weight: 600; color: #ffffff; background: rgba(21,23,28,0.72); padding: 2px 6px; border-radius: 6px">Vídeo</span></sc-if></div></sc-for>
       </div>
     </sc-if>
     <sc-if value="{{{{isFiles}}}}" hint-placeholder-val="{{{{false}}}}">
@@ -60,10 +60,10 @@ page('ArchivosChat.dc.html', 'Archivos y enlaces del chat', f'''<div class="scr"
     </sc-if>
     <sc-if value="{{{{isLinks}}}}" hint-placeholder-val="{{{{false}}}}">
       <div class="card">{lrow('catastro.gob.es', 'Pablo · 10 dic')}{lrow('ledgerchat.org/docs', 'Tú · 6 dic')}</div>
-      <div class="note">{svg(P['shield'], '#475061', 16, '2')}<span>Las vistas previas las pide nuestro servidor, así esas webs no ven tu IP.</span></div>
+      <div class="note">{svg(P['shield'], '#475061', 16, '2')}<span>Un enlace se abre en tu navegador. Esa web ve tu IP, como en cualquier visita.</span></div>
     </sc-if>
     <div style="flex: 1"></div>
-    <div class="note">{svg(P['lock'], '#475061', 16, '2')}<span style="flex: 1">Guardado cifrado en este dispositivo · 1,7 GB</span><a href="#" class="lk" style="flex: none; min-height: 32px; padding: 0 6px; margin: -6px -6px -6px 0">Liberar</a></div>
+    <div class="note">{svg(P['lock'], '#475061', 16, '2')}<span style="flex: 1">Sale de los mensajes que ya están en este dispositivo. Las fotos y los archivos se descargan cifrados y se descifran aquí.</span></div>
   </div>
 </div>''', script='''  constructor(p) { super(p); this.state = { tab: 'media' }; }
   renderVals() {
@@ -73,7 +73,7 @@ page('ArchivosChat.dc.html', 'Archivos y enlaces del chat', f'''<div class="scr"
     return {
       isMedia: tab === 'media', isFiles: tab === 'files', isLinks: tab === 'links',
       tabs: defs.map(([id, label]) => ({ label, sel: tab === id ? 'true' : 'false', bg: tab === id ? '#ffffff' : 'transparent', fg: tab === id ? '#15171c' : '#475061', shadow: tab === id ? '0 1px 2px rgba(16,24,40,0.08)' : 'none', pick: () => this.setState({ tab: id }) })),
-      tiles: tones.map((bg, i) => ({ bg, video: i === 1 || i === 6, dur: i === 1 ? '4:12' : '0:38' })),
+      tiles: tones.map((bg, i) => ({ bg, video: i === 1 || i === 6 })),
     };
   }''')
 
