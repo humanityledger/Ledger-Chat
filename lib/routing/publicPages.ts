@@ -25,6 +25,7 @@ export const PUBLIC_CONTENT_PAGES = [
   '/security',
   '/trust',
   '/how-it-works', // the landing's explanations (app/how-it-works), public like the landing
+  '/play', // Night Shift, a daily game (app/play)
   '/dashboard', // the page is public; every number on it is computed on the visitor's own device
 ] as const;
 

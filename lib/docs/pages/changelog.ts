@@ -32,6 +32,7 @@ export const RELEASES: Release[] = [
     date: "2026-12-22",
     changes: [
       { kind: "new", text: "Public communities are open: you read what was said before and write at once, with no wait to enter. Their posts are on our server and are not end to end encrypted, and the app says so before you create one and in every one of them. Private communities stay end to end encrypted." },
+      { kind: "new", text: "Night Shift, a free daily game at [ledgerchat.org/play](/play): your AI agent works while you are at dinner and asks before each step, and you approve or decline. No account, nothing to install, and your answers stay on your device." },
       { kind: "improved", text: "Every tab bar is one drop of liquid glass: tap a tab and it glides there, or hold and drag it with a finger or the mouse. On a phone, the bar at the bottom draws in while you read down a list. Devices that cannot draw all the glass smoothly get less of it." },
       { kind: "improved", text: "What you write in a community while you wait to enter, or without a connection, is kept on your device and sent later." },
       { kind: "new", text: "Link the Ledger Chat agent on your computer by scanning a code with your phone and confirming the account on the computer." },
