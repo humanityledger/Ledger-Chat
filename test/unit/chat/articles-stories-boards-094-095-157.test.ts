@@ -31,7 +31,7 @@ describe('article editor (094)', () => {
 
   it('says who can read it, and never says "encrypted" for a channel that posts through our server', () => {
     expect(editor).toContain('data-testid="article-privacy-note"');
-    expect(editor).toMatch(new RegExp(`encrypted\\s*\\?\\s*t\\('${NOTE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}'\\)\\s*:\\s*t\\('${PUBLIC.replace(/[.]/g, '\\.')}'\\)`));
+    expect(editor).toMatch(new RegExp(`encrypted\\s*\\?\\s*t\\('${NOTE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}'\\)\\s*:\\s*whoReads \\?\\? t\\('${PUBLIC.replace(/[.]/g, '\\.')}'\\)`));
     expect(editor).toMatch(/encrypted\s*\?\s*t\('\{w\} words · \{n\} min read · encrypted end to end'[\s\S]{0,80}?\}\)\s*:\s*t\('\{w\} words · \{n\} min read'/);
     // A chat is always an encrypted message; a community channel only when it is an MLS group.
     expect(editor).toMatch(/encrypted = true/);

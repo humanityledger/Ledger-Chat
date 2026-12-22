@@ -53,6 +53,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     // 2. Native Channel Breakdown
     const totalChannels = community.channels?.length ?? community._count.channels;
 
+    // `control` rows are reactions and votes in open communities (lib/communities/open.ts), not posts.
     // 3. Posts (title set) and channel chat messages (title null) are both CommunityPost rows.
     // A failed count is reported as null ("not available"), never as 0: an outage must not read
     // as "no activity".
@@ -60,13 +61,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     const countOrNull = (where: Record<string, unknown>): Promise<number | null> =>
       (prisma as any).communityPost.count({ where }).then((n: number) => n).catch(() => null);
     const [totalPosts, totalChannelMessages, channelMessages30d] = await Promise.all([
-      countOrNull({ communityId, NOT: { title: null } }),
+      countOrNull({ communityId, control: false, NOT: { title: null } }),
       countOrNull({ communityId, title: null }),
       countOrNull({ communityId, title: null, createdAt: { gte: since30d } }),
     ]);
 
     const recentPosts = await (prisma as any).communityPost.findMany({
-      where: { communityId },
+      where: { communityId, control: false },
       orderBy: { createdAt: 'desc' },
       take: 10,
       select: {
@@ -130,13 +131,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     if (!isMls) {
       const since14 = new Date(Date.now() - 14 * 86_400_000);
       const rows: Array<{ createdAt: Date; channelId: string | null }> | null = await (prisma as any).communityPost.findMany({
-        where: { communityId, createdAt: { gte: since14 } },
+        where: { communityId, control: false, createdAt: { gte: since14 } },
         select: { createdAt: true, channelId: true },
         take: 20_000,
       }).catch(() => null);
       if (rows) dailyActivity14d = activityByDay(rows.map((r) => r.createdAt), 14);
       const grouped: Array<{ channelId: string | null; _count: { _all: number } }> | null = await (prisma as any).communityPost.groupBy({
-        by: ['channelId'], where: { communityId }, _count: { _all: true },
+        by: ['channelId'], where: { communityId, control: false }, _count: { _all: true },
       }).catch(() => null);
       if (grouped) {
         const first = community.channels?.[0]?.id ?? null;

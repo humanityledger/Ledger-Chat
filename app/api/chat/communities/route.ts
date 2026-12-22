@@ -346,7 +346,7 @@ export async function PATCH(req: NextRequest) {
           (prisma as any).community.findUnique({ where: { id: communityId }, select: { ownerAddress: true } }),
           (prisma as any).communityMember.findUnique({ where: { communityId_walletAddress: { communityId, walletAddress: me } } }),
           (prisma as any).communityPermission.findUnique({ where: { communityId }, select: { pinMessages: true } }),
-          (prisma as any).communityPost.findFirst({ where: { id: messageId, communityId }, select: { id: true } }),
+          (prisma as any).communityPost.findFirst({ where: { id: messageId, communityId, control: false }, select: { id: true } }),
         ]);
         if (!community) return NextResponse.json({ error: 'Community not found' }, { status: 404 });
         const isOwner = community.ownerAddress?.toLowerCase() === me;

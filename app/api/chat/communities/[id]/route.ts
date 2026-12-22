@@ -93,7 +93,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     }
 
     const postsCount: number = await (prisma as any).communityPost
-      .count({ where: { communityId: community.id } })
+      .count({ where: { communityId: community.id, control: false } })
       .catch(() => 0);
 
     const { joinCode, members, _count, ...rest } = community;

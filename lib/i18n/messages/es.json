@@ -1082,6 +1082,8 @@
  "Open my account": "Abrir mi cuenta",
  "People who open the invite link send a request instead of joining. They can read the community, but not write in it, until the owner or an admin approves them in Members. Personal invites skip this step.": "Quien abre el enlace de invitación envía una solicitud en lugar de unirse. Puede leer la comunidad, pero no escribir en ella, hasta que el propietario o un administrador la apruebe en Miembros. Las invitaciones personales se saltan este paso.",
  "Post deleted for everyone.": "Publicación eliminada para todos.",
+ "Posts in public communities, and in those made before 24 November 2026": "Publicaciones de comunidades públicas y de las creadas antes del 24 de noviembre de 2026",
+ "Private communities are encrypted groups that our server cannot read.": "Las comunidades privadas son grupos cifrados que nuestro servidor no puede leer.",
  "Public and not end-to-end encrypted: anyone on Ledger Chat can read this, and so can our server.": "Pública y sin cifrado de extremo a extremo: cualquiera en Ledger Chat puede leer esto, y nuestro servidor también.",
  "Refuse": "Rechazar",
  "Refused. Nothing was linked.": "Rechazado. No se ha vinculado nada.",
