@@ -1,4 +1,4 @@
-import { CHAT_THEMES, ON_ACCENT, contrastRatio, findChatTheme, isChatThemeId, chatThemeVars } from '@/lib/chat/themes';
+import { CHAT_THEMES, PLAY_THEMES, ON_ACCENT, contrastRatio, findChatTheme, isChatThemeId, chatThemeVars } from '@/lib/chat/themes';
 
 describe('chat themes', () => {
   it('ids are unique and the first is the default', () => {
@@ -7,7 +7,8 @@ describe('chat themes', () => {
     expect(ids[0]).toBe('default');
   });
 
-  for (const t of CHAT_THEMES) {
+  // The ones won in Overlap (/play) keep the same contrast.
+  for (const t of [...CHAT_THEMES, ...PLAY_THEMES]) {
     describe(t.label, () => {
       it('white text on the sent bubble meets WCAG AA (4.5:1)', () => {
         expect(contrastRatio(ON_ACCENT, t.accent)).toBeGreaterThanOrEqual(4.5);
@@ -34,7 +35,8 @@ describe('chat themes', () => {
   });
 
   it('only emits hex colours as CSS values (no user-supplied CSS)', () => {
-    for (const t of CHAT_THEMES) {
+    // The ones won in Overlap (/play) keep the same contrast.
+  for (const t of [...CHAT_THEMES, ...PLAY_THEMES]) {
       for (const v of Object.values(chatThemeVars(t))) expect(v).toMatch(/^#[0-9a-f]{6}$/i);
     }
   });
