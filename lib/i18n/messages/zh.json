@@ -7169,5 +7169,21 @@
  "Your story": "我的动态",
  "{name}: story not seen yet": "{name}：动态未查看",
  "{name}: story seen": "{name}：动态已查看",
- "Stories are stored on our server and are not end-to-end encrypted. They disappear after 24 hours.": "动态存储在我们的服务器上，没有端到端加密。24 小时后消失。"
+ "Stories are stored on our server and are not end-to-end encrypted. They disappear after 24 hours.": "动态存储在我们的服务器上，没有端到端加密。24 小时后消失。",
+ "Select chats": "选择聊天",
+ "1 chat selected": "已选择 1 个",
+ "{count} chats selected": "已选择 {count} 个",
+ "Selected chats": "已选择的聊天",
+ "Actions for the selected chats": "对所选聊天的操作",
+ "Mark read": "已读",
+ "{count} chats archived": "已归档 {count} 个聊天",
+ "{count} chats moved to your inbox": "已将 {count} 个聊天移到收件箱",
+ "{count} chats muted": "已将 {count} 个聊天设为静音",
+ "{count} chats unmuted": "已恢复 {count} 个聊天的声音",
+ "{count} chats marked as read": "已将 {count} 个聊天标为已读",
+ "{count} chats deleted": "已删除 {count} 个聊天",
+ "Delete {count} chats?": "删除 {count} 个聊天？",
+ "The chats and their messages are removed from your devices. The other people keep their copy. If someone writes again, their chat comes back.": "这些聊天及其消息会从你的设备上移除。其他人保留他们的副本。如果有人再次发来消息，他的聊天会重新出现。",
+ "Delete chats": "删除聊天",
+ "Some chats could not be deleted on this device. They are still in your list.": "部分聊天无法在此设备上删除，它们仍在你的列表中。"
 }

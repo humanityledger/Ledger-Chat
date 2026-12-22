@@ -13,6 +13,7 @@
  *   /chat?e2e=chatlist&state=archived  the archived chats (044): Back, title, count and the note
  *   /chat?e2e=chatlist&state=contacts  the Contacts tab (188): how many, verified people, the rest
  *   /chat?e2e=chatlist&state=stories   the stories row above the list (040): yours, unseen, seen
+ *   /chat?e2e=chatlist&state=select    two chats selected (056): Stop selecting, how many, the bar
  *   /chat?e2e=conversation             a conversation with every message kind (and, from 1400 px,
  *                                      the details column, design 061)
  *   /chat?e2e=conversation&sheet=<n>   with a sheet open over it (ChatSheetsHarness: burn, safety,
@@ -36,6 +37,8 @@ import { ContactsList } from '@/components/chat/list/ContactsList';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
 import { ChatPickPane } from '@/components/chat/list/ChatPickPane';
 import { StoriesRowView } from '@/components/chat/list/StoriesRow';
+import { ChatSelectionActions, ChatSelectionHeader } from '@/components/chat/list/ChatSelection';
+import { liveSelection, planSelection, toggleChatSelection } from '@/lib/chat/list-selection';
 import { buildStoryStrip } from '@/lib/chat/story-strip';
 import { ChatDetailsPanel } from '@/components/chat/ChatDetailsPanel';
 import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
@@ -64,9 +67,13 @@ function HarnessStories() {
   return <StoriesRowView me={HARNESS_ME} myName="Harness" mineCount={0} authors={strip.authors} nameOf={nameOf} onOpenMine={() => undefined} onOpenAuthor={() => undefined} />;
 }
 
-function ChatList({ empty, loading, archived = false, stories = false, activePeer, onOpen }: { empty: boolean; loading?: boolean; archived?: boolean; stories?: boolean; activePeer: string | null; onOpen: (p: string) => void }) {
+/** &state=select (056): two chats marked, one of them with an unread message. */
+const HARNESS_SELECTED = ['0x2222222222222222222222222222222222222222', '0x3333333333333333333333333333333333333333'];
+
+function ChatList({ empty, loading, archived = false, stories = false, select = false, activePeer, onOpen }: { empty: boolean; loading?: boolean; archived?: boolean; stories?: boolean; select?: boolean; activePeer: string | null; onOpen: (p: string) => void }) {
   const [filter, setFilter] = useState<ChatFilter>('all');
   const [query, setQuery] = useState('');
+  const [selection, setSelection] = useState<Set<string> | null>(() => (select ? new Set(HARNESS_SELECTED) : null));
   // &state=archived: the chats that are not pinned stand in for the archived ones.
   const chats = empty ? [] : archived ? FIXTURE_CHATS.filter(c => !c.pinned) : FIXTURE_CHATS;
   const list = useMemo(
@@ -79,6 +86,9 @@ function ChatList({ empty, loading, archived = false, stories = false, activePee
   return (
     <div className="flex w-full min-[900px]:w-96 flex-col border-r border-black/[0.06] bg-transparent shrink-0 h-full overflow-hidden" data-hl-list-col="" data-harness="chatlist">
       <div className="lg-bar relative z-20 px-4 py-3 md:px-5 md:pt-5 md:pb-3 flex flex-col gap-3 md:gap-4" style={{ paddingTop: 'max(12px, env(safe-area-inset-top, 12px))' }}>
+        {selection ? (
+          <ChatSelectionHeader count={liveSelection(selection, k => chats.some(c => c.peerAddress.toLowerCase() === k)).length} onClose={() => setSelection(null)} />
+        ) : (<>
         <ChatListDesktopTitle title="Chats" showActions pendingRequestCount={3} onRequests={() => undefined} onNewChat={() => document.getElementById('ledger-new-chat-input')?.focus()} />
         <ChatListMobileBar
           avatar={<UserAvatar address={HARNESS_ME} isMe size={36} />}
@@ -94,6 +104,7 @@ function ChatList({ empty, loading, archived = false, stories = false, activePee
         />
         <ChatListSearch value={query} onChange={setQuery} onEnter={() => undefined} />
         {chats.length > 0 && <ChatListFilters value={filter} onChange={setFilter} unreadChats={chats.filter(c => c.unread > 0).length} />}
+        </>)}
       </div>
       <div className="flex-1 overflow-y-auto flex flex-col bg-transparent">
         {archived && <ArchivedHeader count={chats.length} onBack={() => undefined} />}
@@ -104,7 +115,7 @@ function ChatList({ empty, loading, archived = false, stories = false, activePee
           // Inside the same swipe wrapper as the app (it draws the dividers and the swipe actions, 043).
           const renderRow = (c: FixtureChat) => (
             <SwipeableConversationRow key={c.peerAddress} peerAddress={c.peerAddress} displayName={c.displayLabel} isPinned={c.pinned} isMuted={c.muted} isArchived={archived}
-              onArchive={() => undefined} onPin={() => undefined} onMute={() => undefined} onMarkAsRead={() => undefined} onDelete={() => undefined}>
+              onArchive={() => undefined} onPin={() => undefined} onMute={() => undefined} onMarkAsRead={() => undefined} onDelete={() => undefined} disabled={!!selection}>
             <ChatListRow
               peerAddress={c.peerAddress}
               displayLabel={c.displayLabel}
@@ -120,8 +131,9 @@ function ChatList({ empty, loading, archived = false, stories = false, activePee
               readReceipts
               unreadCount={c.unread}
               avatar={<UserAvatar address={c.peerAddress} size={48} />}
+              selected={selection ? selection.has(c.peerAddress.toLowerCase()) : undefined}
               onContextMenu={(e) => e.preventDefault()}
-              onClick={() => onOpen(c.peerAddress)}
+              onClick={() => (selection ? setSelection(prev => toggleChatSelection(prev, c.peerAddress)) : onOpen(c.peerAddress))}
             />
             </SwipeableConversationRow>
           );
@@ -136,6 +148,19 @@ function ChatList({ empty, loading, archived = false, stories = false, activePee
         })()}
         {archived && chats.length > 0 && <ArchivedNote />}
       </div>
+      {selection && (
+        <ChatSelectionActions
+          plan={planSelection(liveSelection(selection, k => chats.some(c => c.peerAddress.toLowerCase() === k)), {
+            muted: new Set(chats.filter(c => c.muted).map(c => c.peerAddress.toLowerCase())),
+            unreadOf: k => chats.find(c => c.peerAddress.toLowerCase() === k)?.unread || 0,
+            archivedView: archived,
+          })}
+          onArchive={() => setSelection(null)}
+          onMute={() => setSelection(null)}
+          onRead={() => setSelection(null)}
+          onDelete={() => setSelection(null)}
+        />
+      )}
     </div>
   );
 }
@@ -222,6 +247,7 @@ export default function ChatListHarness({ view }: { view: 'chatlist' | 'conversa
   const archived = param('state') === 'archived';
   const contacts = param('state') === 'contacts';
   const stories = param('state') === 'stories';
+  const select = param('state') === 'select';
   return (
     <div data-chat-page="true" className="relative flex flex-col w-full h-full flex-1 min-h-0 overflow-hidden bg-white" style={{ height: '100%', minHeight: '100%', flex: '1 1 0%' }}>
       <div data-glyph-anchor className="relative z-[1] flex flex-col w-full h-full flex-1 min-h-0">
@@ -267,7 +293,7 @@ export default function ChatListHarness({ view }: { view: 'chatlist' | 'conversa
                   <ContactsList contacts={FIXTURE_CONTACTS} onOpen={setActivePeer} verifiedName={fixtureVerifiedName} />
                 </div>
               ) : (
-                <ChatList empty={empty} loading={loading} archived={archived} stories={stories} activePeer={activePeer} onOpen={setActivePeer} />
+                <ChatList empty={empty} loading={loading} archived={archived} stories={stories} select={select} activePeer={activePeer} onOpen={setActivePeer} />
               )}
               {/* The same pane LedgerChatV2 shows on a wide screen with no chat open (design 041). */}
               <div className="hidden min-[900px]:flex flex-1 min-w-0">

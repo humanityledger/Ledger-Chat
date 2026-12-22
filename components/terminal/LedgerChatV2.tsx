@@ -11,6 +11,8 @@ import { ScheduledMessagesSheet } from '@/components/chat/ScheduledMessagesSheet
 import { whenLabel } from '@/components/chat/ScheduleMessageSheet';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
 import { ChatPickPane } from '@/components/chat/list/ChatPickPane';
+import { ChatSelectionActions, ChatSelectionHeader } from '@/components/chat/list/ChatSelection';
+import { bulkNotice, deleteQuestion, liveSelection, planSelection, startChatSelection, toggleChatSelection, type BulkAction } from '@/lib/chat/list-selection';
 import { OFFER_FRESH_MS, isFreshOffer, pendingCallOffer, ringWindowMs } from '@/lib/calls/pending-offer';
 import { SIGNAL_SKEW_CROSS_DEVICE_MS, SIGNAL_SKEW_SAME_CLOCK_MS, signalBelongsToCall } from '@/lib/calls/ring-guard';
 import { BUSY_HEARTBEAT_MS, BUSY_TTL_MS, CALL_TABS_CHANNEL, busyElsewhere, fromCalledPeer, isAnswerDial, readCallTabsMessage, ringMayPlay, stopsRingHere } from '@/lib/calls/ring-guard';
@@ -474,7 +476,7 @@ function attachVideo(el: HTMLVideoElement | null, stream: MediaStream | null) {
 }
 import { Archive, ArchiveRestore, ChevronUp, ChevronDown, MessageSquare, Plus, ArrowUp, WifiOff, Pin, Check, ScanQrCode, Camera, FileText, Sticker, ListChecks, CreditCard, Receipt, Waves, Navigation, Timer, Info, Minimize2, Mail, ShieldCheck, Reply, Forward, Pencil, Flag, MessagesSquare, Globe } from 'lucide-react';
 import { MonitorUp, SwitchCamera } from 'lucide-react';
-import { SquarePen, Palette, BellOff, Keyboard, CalendarClock, CalendarPlus, CircleDot, CheckCheck, PinOff, QrCode, AtSign, BookOpen } from 'lucide-react';
+import { SquarePen, Palette, BellOff, Keyboard, CalendarClock, CalendarPlus, CircleDot, CheckCheck, PinOff, QrCode, AtSign, BookOpen, CheckSquare } from 'lucide-react';
 import { MEETING_JOIN_EVENT, MEETINGS_EVENT, loadMeetings, meetingPreview, parseMeeting, rememberMeeting, upcomingMeetings, type StoredMeeting } from '@/lib/chat/meeting';
 import { SCHEDULED_EVENT, addScheduled, describeSendTime, dueScheduled, loadScheduled, markAttempt, removeScheduled, scheduleTimeError, scheduledForPeer, thisDeviceId, type ScheduledMessage } from '@/lib/chat/scheduled';
 import { shortAddress as formatAddress } from '@/lib/ui/format';
@@ -815,6 +817,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     return next;
   });
   const [listConfirm, setListConfirm] = useState<{ kind: 'delete' | 'leave'; peer: string } | null>(null);
+  // Several chats at once in the list (design 056): chat keys, null when not selecting
+  // (lib/chat/list-selection.ts). The chats asked about before deleting, and those the mute sheet is for.
+  const [chatSelection, setChatSelection] = useState<Set<string> | null>(null);
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState<string[] | null>(null);
+  const [muteManyPeers, setMuteManyPeers] = useState<string[] | null>(null);
   const [savedMessages, setSavedMessages] = useState<{ id: string; content: string; savedAt: number }[]>([]);
   const [showSavedModal, setShowSavedModal] = useState(false);
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
@@ -1708,6 +1715,15 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   useBackLayer(sidebarTab !== 'communities' && !showList, () => setShowList(true), compactLayout);
   useBackLayer(sidebarTab === 'communities' && !!activeCommunity, () => setActiveCommunity(null), compactLayout);
   useBackLayer(showContactInfo, () => setShowContactInfo(false), compactLayout);
+  // Design 056: selecting chats ends with Back, Escape, or when the list being shown changes.
+  useBackLayer(!!chatSelection, () => setChatSelection(null), compactLayout);
+  useEffect(() => { setChatSelection(null); }, [sidebarTab, showArchived, chatFilter]);
+  useEffect(() => {
+    if (!chatSelection || confirmBulkDelete || muteManyPeers) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setChatSelection(null); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [chatSelection, confirmBulkDelete, muteManyPeers]);
   useBackLayer(showFullSettings, () => setShowFullSettings(false), compactLayout);
   useBackLayer(showContactRequests, () => setShowContactRequests(false), compactLayout);
   useBackLayer(showEncryptionInfo, () => setShowEncryptionInfo(false), compactLayout);
@@ -2223,7 +2239,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
   // Delete a conversation on this device (and on your other devices, through the synced state).
   // It stays hidden until a newer message arrives or you start messaging that peer again.
-  const deleteConversation = (peer: string) => {
+  const deleteConversation = (peer: string, quiet = false): boolean => {
     const peerLower = peer.toLowerCase();
     const dmId = `dm-${peerLower}`;
     const myAddr = (effectiveAddress || address || '').toLowerCase();
@@ -2238,8 +2254,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     ]);
     if (!markDeleted(peerLower, [myAddr, address], cut)) {
       setSidebarMenu(null);
-      toast.error(tr("Could not delete this chat on this device. Nothing was removed."));
-      return;
+      if (!quiet) toast.error(tr("Could not delete this chat on this device. Nothing was removed."));
+      return false;
     }
     preClearMaxMsgMsRef.current.set(peerLower, maxShown);
     peerMsgs.forEach(m => { if (m.id) preClearIdsRef.current.add(String(m.id)); });
@@ -2281,17 +2297,76 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       setActivePeer(null);
     }
     setSidebarMenu(null);
-    toast.success(tr("Chat deleted"));
+    if (!quiet) toast.success(tr("Chat deleted"));
+    return true;
   };
 
-  const markConversationAsRead = useCallback((peer: string) => {
+  // ── Design 056: several chats at once. The same actions as one chat, applied to each one. ──
+  const selectedChatKeys = (): string[] => {
+    const listed = new Set(conversations.map(c => String(c.peerAddress || '').toLowerCase()));
+    return liveSelection(chatSelection, k => listed.has(k) && (showArchived ? archivedPeers.has(k) : !archivedPeers.has(k)));
+  };
+  const chatSelectionPlan = () => planSelection(selectedChatKeys(), {
+    muted: mutedPeers,
+    unreadOf: k => conversations.find(c => c.peerAddress.toLowerCase() === k)?.unreadCount || 0,
+    archivedView: showArchived,
+  });
+  const noticeOf = (action: BulkAction, count: number) => { const [key, params] = bulkNotice(action, count); return tr(key, params); };
+  const bulkArchive = () => {
+    const keys = selectedChatKeys();
+    if (!keys.length) return;
+    const on = !showArchived;
+    for (const k of keys) applyArchive(k, on);
+    setChatSelection(null);
+    toast.success(noticeOf(on ? 'archive' : 'unarchive', keys.length), undoToastOptions(tr("Undo"), () => { for (const k of keys) applyArchive(k, !on); }));
+  };
+  const bulkMute = () => {
+    const plan = chatSelectionPlan();
+    if (!plan.count) return;
+    if (plan.mute === 'unmute') {
+      const keys = selectedChatKeys();
+      const ends = keys.map(k => [k, muteUntilOf(k)] as const);
+      for (const k of keys) applyMute(k, false);
+      setChatSelection(null);
+      toast.success(noticeOf('unmute', keys.length), undoToastOptions(tr("Undo"), () => { for (const [k, until] of ends) applyMute(k, true, until); }));
+      return;
+    }
+    setMuteManyPeers(plan.toMute);
+  };
+  const muteManyFor = (choice: MuteChoice) => {
+    const keys = muteManyPeers ?? [];
+    setMuteManyPeers(null);
+    setChatSelection(null);
+    if (!keys.length) return;
+    const until = muteEnd(choice);
+    for (const k of keys) applyMute(k, true, until);
+    toast.success(noticeOf('mute', keys.length), undoToastOptions(tr("Undo"), () => { for (const k of keys) applyMute(k, false); }));
+  };
+  const bulkMarkRead = () => {
+    const { unread } = chatSelectionPlan();
+    if (!unread.length) return;
+    for (const k of unread) markConversationAsRead(k, true);
+    setChatSelection(null);
+    toast.success(noticeOf('read', unread.length));
+  };
+  const bulkDelete = () => {
+    const keys = confirmBulkDelete ?? [];
+    setConfirmBulkDelete(null);
+    setChatSelection(null);
+    let done = 0;
+    for (const k of keys) if (deleteConversation(k, true)) done++;
+    if (done > 0) toast.success(noticeOf('delete', done));
+    if (done < keys.length) toast.error(tr("Some chats could not be deleted on this device. They are still in your list."));
+  };
+
+  const markConversationAsRead = useCallback((peer: string, quiet = false) => {
     const p = peer.toLowerCase();
     setConversations(prev => prev.map(c => c.peerAddress.toLowerCase() === p ? { ...c, unreadCount: 0 } : c));
     if (address) {
       // A23: never earlier than the newest message seen (a sender whose clock runs ahead stayed unread).
       try { setSynced(address, { [`read:${p}`]: readMarkMs(conversationsRef.current.find(c => c.peerAddress.toLowerCase() === p)?.lastAt) }); } catch {}
     }
-    toast.success(tr("Marked as read"));
+    if (!quiet) toast.success(tr("Marked as read"));
   }, [address]);
 
   // Phase 4: Submit edited message — sends XMTP signal __EDIT__id__::newContent
@@ -9291,6 +9366,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
         {/* ── Sidebar Header ── */}
         <div className="lg-bar relative z-20 px-4 py-3 md:px-5 md:pt-5 md:pb-3 flex flex-col gap-3 md:gap-4" style={{ paddingTop: 'max(12px, env(safe-area-inset-top, 12px))' }}>
+          {/* Design 056: while chats are selected, Stop selecting and how many take the header's place. */}
+          {chatSelection && sidebarTab === 'chats' ? (
+            <ChatSelectionHeader count={selectedChatKeys().length} onClose={() => setChatSelection(null)} />
+          ) : (<>
           {/* Wide screens: the section's name and its actions (identity and Studio live in the rail). */}
           <ChatListDesktopTitle
             title={sidebarTab === 'calls' ? tr("Calls") : sidebarTab === 'updates' ? tr("Status") : sidebarTab === 'communities' ? tr("Communities") : sidebarTab === 'contacts' ? tr("Contacts") : tr("Chats")}
@@ -9324,6 +9403,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 >
                   {[
                     { label: tr("New chat"), icon: <SquarePen size={16} strokeWidth={1.75} />, onClick: () => document.getElementById('ledger-new-chat-input')?.focus() },
+                    // Design 056: several chats at once (archive, mute, mark as read, delete).
+                    ...(sidebarTab === 'chats' && conversations.length > 0 ? [{ label: tr("Select chats"), icon: <CheckSquare size={16} strokeWidth={1.75} />, onClick: () => setChatSelection(startChatSelection()) }] : []),
                     { label: tr("My QR code or link"), icon: <QrCode size={16} strokeWidth={1.75} />, onClick: () => { setMyCodeView('share'); setShowMyQR(true); } },
                     { label: tr("Scan a code"), icon: <ScanQrCode size={16} strokeWidth={1.75} />, onClick: () => setShowScanner(true) },
                     { label: AZTEC_WALLET_CONFIG.network === 'mainnet' ? 'Private wallet' : 'Private wallet (testnet)', icon: <Lock size={16} strokeWidth={1.75} />, onClick: () => setShowZkWallet(true) },
@@ -9381,10 +9462,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           {(sidebarTab === 'chats' || sidebarTab === 'contacts') && conversations.length > 0 && (
             <ChatListFilters value={chatFilter} onChange={setChatFilter} unreadChats={conversations.filter(c => (c.unreadCount || 0) > 0 && !archivedPeers.has(c.peerAddress.toLowerCase())).length} />
           )}
+          </>)}
         </div>
 
         {/* ── Crystal Glass NavBar (phones; the rail replaces it on wide screens) ── */}
-        <div className="md:hidden">
+        {/* While chats are selected the action bar takes the dock's place (design 056). */}
+        <div className={chatSelection && sidebarTab === 'chats' ? 'hidden' : 'md:hidden'}>
         <CrystalNavBar
           activeTab={(['chats','calls','contacts'].includes(sidebarTab) ? sidebarTab === 'chats' || sidebarTab === 'contacts' ? 'chats' : 'calls' : sidebarTab) as NavTab}
           onTabChange={(tab: NavTab) => {
@@ -9530,6 +9613,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   onMarkAsRead={() => markConversationAsRead(conv.peerAddress)}
                   // Delete cannot be undone, so the swipe asks first, like the right-click menu (design 043).
                   onDelete={() => setListConfirm({ kind: 'delete', peer: conv.peerAddress })}
+                  disabled={!!chatSelection}
                 >
                   {(() => {
                     const cut = clearedAtMs(conv.peerAddress, [effectiveAddress, address]);
@@ -9588,8 +9672,15 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                         readReceipts={ledgerSettings?.show_read_receipts !== false}
                         unreadCount={conv.unreadCount || 0}
                         avatar={<Avatar address={conv.peerAddress} size={48} />}
-                        onContextMenu={(e) => { e.preventDefault(); setSidebarMenu({ peer: conv.peerAddress, x: e.clientX, y: e.clientY }); }}
+                        selected={chatSelection ? chatSelection.has(conv.peerAddress.toLowerCase()) : undefined}
+                        onContextMenu={(e) => {
+                          e.preventDefault();
+                          if (chatSelection) { setChatSelection(prev => toggleChatSelection(prev, conv.peerAddress)); return; }
+                          setSidebarMenu({ peer: conv.peerAddress, x: e.clientX, y: e.clientY });
+                        }}
                         onClick={() => {
+                          // Design 056: while selecting, a tap marks the chat; it does not open it.
+                          if (chatSelection) { setChatSelection(prev => toggleChatSelection(prev, conv.peerAddress)); return; }
                           if (typeof window !== 'undefined' && localStorage.getItem('ledger_locked_' + conv.peerAddress.toLowerCase())) {
                             setLockedChatPeer(conv.peerAddress);
                             return;
@@ -9662,6 +9753,16 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           )}
 
         </div>
+        {/* Design 056: what to do with the selected chats, at the foot of the list. */}
+        {chatSelection && sidebarTab === 'chats' && (
+          <ChatSelectionActions
+            plan={chatSelectionPlan()}
+            onArchive={bulkArchive}
+            onMute={bulkMute}
+            onRead={bulkMarkRead}
+            onDelete={() => { const keys = selectedChatKeys(); if (keys.length) setConfirmBulkDelete(keys); }}
+          />
+        )}
       </div>
 
       {/*  Chat Area  */}
@@ -11678,6 +11779,21 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
          }}
        />
 
+       {/* Design 056: deleting several chats asks first, like deleting one. */}
+       {(() => {
+         const q = deleteQuestion(confirmBulkDelete?.length ?? 0);
+         return (
+           <ConfirmDialog
+             open={!!confirmBulkDelete && confirmBulkDelete.length > 0}
+             title={tr(q.title[0], q.title[1])}
+             text={tr(q.text[0], q.text[1])}
+             confirmLabel={tr(q.confirm[0], q.confirm[1])}
+             onCancel={() => setConfirmBulkDelete(null)}
+             onConfirm={bulkDelete}
+           />
+         );
+       })()}
+
        <ConfirmDialog
          open={!!confirmBlockPeer}
          title={tr("Block {name}?", { name: confirmBlockPeer ? getDisplayName(confirmBlockPeer) : '' })}
@@ -11757,6 +11873,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                {archivedPeers.has(sidebarMenu.peer.toLowerCase())
                  ? <><ArchiveRestore size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Move to inbox")}</>
                  : <><Archive size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Archive")}</>}
+             </button>
+             <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); setChatSelection(startChatSelection(p)); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2f4f7] text-[14.5px] text-[#15171c] text-left">
+               <CheckSquare size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Select")}
              </button>
              <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); setActivePeer(p); setShowClearConfirm(true); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2f4f7] text-[14.5px] text-[#e5484d] text-left">
                <Trash2 size={16} strokeWidth={1.8} />{" "}{tr("Clear chat")}
@@ -12073,10 +12192,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       )}
 
       <MuteSheet
-        open={!!muteSheetPeer}
-        chatName={muteSheetPeer ? getDisplayName(muteSheetPeer) : ''}
-        onMute={muteFor}
-        onClose={() => setMuteSheetPeer(null)}
+        open={!!muteSheetPeer || !!muteManyPeers}
+        chatName={muteManyPeers ? tr("{count} chats", { count: muteManyPeers.length }) : muteSheetPeer ? getDisplayName(muteSheetPeer) : ''}
+        onMute={muteManyPeers ? muteManyFor : muteFor}
+        onClose={() => { setMuteSheetPeer(null); setMuteManyPeers(null); }}
       />
 
       <PermissionSheet

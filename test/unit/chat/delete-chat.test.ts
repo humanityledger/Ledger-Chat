@@ -56,7 +56,7 @@ describe('delete chat', () => {
 
   it('is wired in the chat: recorded, synced, and filtered out of the list', () => {
     const src = readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');
-    const fn = src.slice(src.indexOf('const deleteConversation = (peer: string) => {'), src.indexOf('const markConversationAsRead'));
+    const fn = src.slice(src.indexOf('const deleteConversation = (peer: string'), src.indexOf('const markConversationAsRead'));
     expect(fn).toMatch(/markDeleted\(/);
     expect(fn).toMatch(/`deleted:\$\{peerLower\}`/);
     expect(fn).toMatch(/clearConversation\(dmId\)/);

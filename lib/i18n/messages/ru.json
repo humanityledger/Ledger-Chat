@@ -7169,5 +7169,21 @@
  "Your story": "Ваша история",
  "{name}: story not seen yet": "{name}: история не просмотрена",
  "{name}: story seen": "{name}: история просмотрена",
- "Stories are stored on our server and are not end-to-end encrypted. They disappear after 24 hours.": "Истории хранятся на нашем сервере и не защищены сквозным шифрованием. Они исчезают через 24 часа."
+ "Stories are stored on our server and are not end-to-end encrypted. They disappear after 24 hours.": "Истории хранятся на нашем сервере и не защищены сквозным шифрованием. Они исчезают через 24 часа.",
+ "Select chats": "Выбрать чаты",
+ "1 chat selected": "Выбран 1 чат",
+ "{count} chats selected": "Выбрано чатов: {count}",
+ "Selected chats": "Выбранные чаты",
+ "Actions for the selected chats": "Действия с выбранными чатами",
+ "Mark read": "Прочитано",
+ "{count} chats archived": "Чатов в архиве: {count}",
+ "{count} chats moved to your inbox": "Чатов перемещено во входящие: {count}",
+ "{count} chats muted": "Чатов без звука: {count}",
+ "{count} chats unmuted": "Звук включён в чатах: {count}",
+ "{count} chats marked as read": "Отмечено прочитанными чатов: {count}",
+ "{count} chats deleted": "Удалено чатов: {count}",
+ "Delete {count} chats?": "Удалить чаты ({count})?",
+ "The chats and their messages are removed from your devices. The other people keep their copy. If someone writes again, their chat comes back.": "Чаты и их сообщения удаляются с ваших устройств. У других людей остаётся их копия. Если кто-то снова напишет, его чат вернётся.",
+ "Delete chats": "Удалить чаты",
+ "Some chats could not be deleted on this device. They are still in your list.": "Некоторые чаты не удалось удалить на этом устройстве. Они остались в списке."
 }

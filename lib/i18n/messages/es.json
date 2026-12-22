@@ -7169,5 +7169,21 @@
  "Your story": "Tu historia",
  "{name}: story not seen yet": "{name}: historia sin ver",
  "{name}: story seen": "{name}: historia vista",
- "Stories are stored on our server and are not end-to-end encrypted. They disappear after 24 hours.": "Las historias se guardan en nuestro servidor y no van cifradas de extremo a extremo. Desaparecen a las 24 horas."
+ "Stories are stored on our server and are not end-to-end encrypted. They disappear after 24 hours.": "Las historias se guardan en nuestro servidor y no van cifradas de extremo a extremo. Desaparecen a las 24 horas.",
+ "Select chats": "Seleccionar chats",
+ "1 chat selected": "1 seleccionado",
+ "{count} chats selected": "{count} seleccionados",
+ "Selected chats": "Chats seleccionados",
+ "Actions for the selected chats": "Acciones para los chats seleccionados",
+ "Mark read": "Leídos",
+ "{count} chats archived": "{count} chats archivados",
+ "{count} chats moved to your inbox": "{count} chats movidos a tu bandeja de entrada",
+ "{count} chats muted": "{count} chats silenciados",
+ "{count} chats unmuted": "{count} chats con sonido",
+ "{count} chats marked as read": "{count} chats marcados como leídos",
+ "{count} chats deleted": "{count} chats eliminados",
+ "Delete {count} chats?": "¿Eliminar {count} chats?",
+ "The chats and their messages are removed from your devices. The other people keep their copy. If someone writes again, their chat comes back.": "Los chats y sus mensajes se quitan de tus dispositivos. Las otras personas conservan su copia. Si alguien vuelve a escribir, su chat reaparece.",
+ "Delete chats": "Eliminar chats",
+ "Some chats could not be deleted on this device. They are still in your list.": "Algunos chats no se pudieron eliminar en este dispositivo. Siguen en tu lista."
 }

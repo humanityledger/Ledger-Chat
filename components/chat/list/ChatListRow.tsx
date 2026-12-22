@@ -9,7 +9,7 @@
  * shadow, because the list can hold hundreds of them.
  */
 import React from 'react';
-import { BellOff, Pin } from 'lucide-react';
+import { BellOff, Check, Pin } from 'lucide-react';
 import { GoldTick } from '@/components/personhood/GoldTick';
 import { RowLock, RowTicks } from '@/components/chat/ChatRowMeta';
 import { useT } from '@/lib/i18n/client';
@@ -47,23 +47,35 @@ export interface ChatListRowProps {
   avatar: React.ReactNode;
   onClick: () => void;
   onContextMenu: (e: React.MouseEvent) => void;
+  /** Design 056: set while several chats are being selected. The row is then a checkbox. */
+  selected?: boolean;
 }
 
 export function ChatListRow({
   displayLabel, verified, isMuted, isPinned, isActive, online, timeLabel, preview, isDm, lastMine,
-  readReceipts, unreadCount, avatar, onClick, onContextMenu,
+  readReceipts, unreadCount, avatar, onClick, onContextMenu, selected,
 }: ChatListRowProps) {
   const tr = useT();
+  const selecting = typeof selected === 'boolean';
   return (
     <button
+      type="button"
       onContextMenu={onContextMenu}
       onClick={onClick}
       // Inside the section card (ChatListSection): full width, 72 px, the divider comes from the card.
-      className={`w-full text-left px-4 min-h-[72px] py-3 transition-colors ${isActive ? 'bg-[#f1f2f4]' : 'hover:bg-[#f7f8fa]'}`}
-      aria-current={isActive ? 'true' : undefined}
+      className={`w-full text-left px-4 min-h-[72px] py-3 transition-colors ${isActive || selected ? 'bg-[#f1f2f4]' : 'hover:bg-[#f7f8fa]'}`}
+      aria-current={isActive && !selecting ? 'true' : undefined}
+      role={selecting ? 'checkbox' : undefined}
+      aria-checked={selecting ? selected : undefined}
       data-chat-row=""
     >
       <div className="flex items-center gap-3 w-full">
+        {selecting && (
+          // The mark of a selected chat (design 056): ink with a tick, or an empty ring.
+          <span aria-hidden="true" className={`w-[22px] h-[22px] rounded-full shrink-0 flex items-center justify-center ${selected ? 'bg-[#15171c] text-white' : 'border-2 border-[#5b606b] bg-white'}`}>
+            {selected ? <Check size={14} strokeWidth={2.6} /> : null}
+          </span>
+        )}
         <div className="relative shrink-0 flex items-center justify-center leading-none">
           {avatar}
           {online && (
