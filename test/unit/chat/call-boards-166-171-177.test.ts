@@ -39,7 +39,7 @@ const sig = (id: string, content: string, atS: number, fromMe: boolean): CallSig
 
 describe('call summary from the log (177, lib)', () => {
   it('an answered call with its hang-up has a summary: start at the answer, end at the hang-up, its length', () => {
-    const [e] = deriveCallLog([sig('o', '__CALL_OFFER__:audio', 0, true), sig('a', '__CALL_ANSWER__', 5, false), sig('h', '__CALL_HANGUP__', 773, true)], T0 + 900_000);
+    const [e] = deriveCallLog([sig('o', '__CALL_OFFER__:peer-1:audio', 0, true), sig('a', '__CALL_ANSWER__:peer-2', 5, false), sig('h', '__CALL_HANGUP__', 773, true)], T0 + 900_000);
     const s = callSummaryOf(e);
     expect(s).toEqual({ kind: 'audio', callerIsMe: true, startedAtMs: T0 + 5000, endedAtMs: T0 + 773_000, durationSec: 768 });
   });

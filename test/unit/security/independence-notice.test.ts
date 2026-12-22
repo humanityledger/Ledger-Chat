@@ -18,8 +18,8 @@ describe('independence notice', () => {
   it('README and SECURITY carry the same words', () => {
     for (const f of ['README.md', 'SECURITY.md']) expect(readFileSync(f, 'utf8'), f).toContain(INDEPENDENCE_NOTICE);
   });
-  it('both ways into an account show it, and the landing answers the question', () => {
-    expect(readFileSync('components/connect/ConnectView.tsx', 'utf8').split('{t(INDEPENDENCE_NOTICE)}').length).toBe(3);
+  it('every way into an account shows it (three screens), and the landing answers the question', () => {
+    expect(readFileSync('components/connect/ConnectView.tsx', 'utf8').split('{t(INDEPENDENCE_NOTICE)}').length - 1).toBe(3);
     expect(FAQ).toContainEqual(INDEPENDENCE_QUESTION);
   });
   it('is translated', () => {
