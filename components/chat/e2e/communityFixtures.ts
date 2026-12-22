@@ -6,7 +6,7 @@
 import { HARNESS_ME } from './chatFixtures';
 import { encodePoll } from '@/lib/communities/media-index';
 
-export const HARNESS_COMMUNITY_VIEWS = ['create', 'create-channels', 'channels', 'request-sent', 'manage', 'members', 'member', 'reader'] as const;
+export const HARNESS_COMMUNITY_VIEWS = ['create', 'create-channels', 'channels', 'request-sent', 'manage', 'members', 'member', 'reader', 'open', 'open-privacy'] as const;
 export type HarnessCommunityView = (typeof HARNESS_COMMUNITY_VIEWS)[number];
 
 export function harnessCommunityView(raw: string | null): HarnessCommunityView {
@@ -83,5 +83,22 @@ export const fixtureFetch: typeof fetch = async (input, init) => {
       : url.endsWith(`/api/chat/communities/${FIXTURE_COMMUNITY.id}/members`) ? { members: FIXTURE_MEMBERS, requests: FIXTURE_REQUESTS }
         : /\/api\/chat\/communities\/[^/]+\/posts(\?|$)/.test(url) ? { posts: FIXTURE_POSTS }
           : {};
+  return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
+};
+
+/** An open (public, not encrypted) community, as its routes answer (lib/communities/open.ts, 22 Dec 2026). */
+const OPEN_FIXTURE = { ...FIXTURE_COMMUNITY, id: 'harness-open', isPrivate: false, communityMls: false, openPosts: true, moderationStatus: 'APPROVED', permissions: null, membersComplete: true, channels: FIXTURE_COMMUNITY.channels.map(({ xmtpGroupId: _g, ...c }) => c) };
+export const OPEN_FIXTURE_ID = OPEN_FIXTURE.id;
+const openPosts: Record<string, unknown>[] = FIXTURE_POSTS.map(({ title: _t, ...p }) => p);
+export const openFixtureFetch: typeof fetch = async (input, init) => {
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  const m = (init?.method ?? 'GET').toUpperCase();
+  let body: unknown = {};
+  if (/\/posts(\?|$)/.test(url)) {
+    if (m === 'POST') { const post = { id: `new-${openPosts.length}`, authorAddress: HARNESS_ME, createdAt: new Date().toISOString(), pinnedAt: null, content: JSON.parse(String(init?.body)).content }; openPosts.push(post); body = { post, success: true }; }
+    else if (m === 'DELETE') { const id = new URL(url, 'http://x').searchParams.get('postId'); const i = openPosts.findIndex((p) => p.id === id); if (i >= 0) openPosts.splice(i, 1); body = { ok: true }; }
+    else body = { open: true, readOnly: false, more: false, posts: openPosts.filter((p) => !/^__(REACT|VOTE)/.test(String(p.content))).reverse(), controls: openPosts.filter((p) => /^__(REACT|VOTE)/.test(String(p.content))) };
+  } else if (url.endsWith(`/communities/${OPEN_FIXTURE.id}`)) body = { community: OPEN_FIXTURE };
+  else if (url.endsWith('/members')) body = { members: FIXTURE_MEMBERS, requests: [] };
   return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
 };

@@ -14,6 +14,9 @@
  * No data is migrated without the member seeing it: posts the server could read are never
  * "encrypted afterwards", and they are not copied into the new community.
  *
+ * Public communities opened since 22 December 2026 (`openPosts`, lib/communities/open.ts) are not
+ * legacy: their posts are on our server by design, and the person is told so before writing.
+ *
  * Operator switches (environment, read on the server only):
  *   COMMUNITY_LEGACY_READONLY=off  reopens posting on legacy communities (rollback).
  *   COMMUNITY_MLS_NEW=off          new communities are created without MLS again; legacy communities
@@ -24,6 +27,7 @@ export const LEGACY_CUTOFF_ISO = '2026-11-24';
 
 export interface LegacyLike {
   communityMls?: boolean | null;
+  openPosts?: boolean | null;
   successorId?: string | null;
 }
 
@@ -40,9 +44,9 @@ export function legacyReadOnlyOn(e: Env = env()): boolean {
   return e.COMMUNITY_LEGACY_READONLY !== 'off' && e.COMMUNITY_MLS_NEW !== 'off';
 }
 
-/** A community whose posts our server stores: every one not on MLS. */
+/** A community from before MLS, whose posts our server stores. A row read without `openPosts` counts as legacy: it fails closed. */
 export function isLegacyCommunity(c: LegacyLike | null | undefined): boolean {
-  return !!c && c.communityMls !== true;
+  return !!c && c.communityMls !== true && c.openPosts !== true;
 }
 
 /** True when our server must refuse new posts and system notices for this community. */
@@ -81,6 +85,7 @@ export interface RecreateCheck {
 export function canRecreate(old: (LegacyLike & { id?: string }) | null | undefined, callerIsAdmin: boolean): RecreateCheck {
   if (!old) return { ok: false, status: 404, error: 'Community not found', code: 'NOT_FOUND' };
   if (!callerIsAdmin) return { ok: false, status: 403, error: 'Only an owner or admin can re-create this community.', code: 'NOT_ADMIN' };
+  if (old.openPosts === true) return { ok: false, status: 409, error: 'An open community stays open. Create a private one for encrypted posts.', code: 'OPEN_COMMUNITY' };
   if (!isLegacyCommunity(old)) return { ok: false, status: 409, error: 'This community is already end-to-end encrypted.', code: 'ALREADY_MLS' };
   if (old.successorId) return { ok: false, status: 409, error: 'This community was already re-created.', code: 'ALREADY_RECREATED' };
   return { ok: true };

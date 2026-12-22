@@ -5,6 +5,8 @@ import { requireWallet } from '@/lib/security/requireWallet';
 import { getInMemoryCommunityBySlugOrId } from '@/lib/communities/in-memory-communities';
 import { memberNames } from '@/lib/communities/member-names';
 import { legacyPostsClosed, legacyReadOnlyBody } from '@/lib/communities/legacy';
+import { isOpenCommunity } from '@/lib/communities/open';
+import { deleteOpenPost, listOpenPosts, writeOpenPost } from '@/lib/communities/open-posts';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,6 +63,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       );
     }
 
+    if (isOpenCommunity(community)) return listOpenPosts(req, community);
+
     // Posts of the reading screen = community posts (with a title).
     // ?pinned=1 returns only the posts a person pinned, newest pin first. An empty list is an
     // empty list: the client must show nothing, not the previous result.
@@ -116,6 +120,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         { status: 410 },
       );
     }
+    if (isOpenCommunity(community)) return writeOpenPost(req, community, caller.toLowerCase());
     // Legacy community (posts stored here): read-only since 25 November 2026 (lib/communities/legacy.ts).
     if (legacyPostsClosed(community)) {
       return NextResponse.json(legacyReadOnlyBody(community), { status: 410 });
@@ -178,6 +183,21 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     return NextResponse.json({ post, success: true });
   } catch (e: any) {
     console.error('[community/[id]/posts POST]', e);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
+
+/** DELETE ?postId=…: a post of an open community, by its author or by the owner, an admin or a moderator. */
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const auth = await requireWallet(req);
+    if (auth.errorResponse) return auth.errorResponse;
+    const { id: communityId } = await params;
+    const community = await (prisma as any).community.findUnique({ where: { id: communityId } });
+    if (!community || !isOpenCommunity(community)) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    return await deleteOpenPost(community, auth.walletAddress.toLowerCase(), req.nextUrl.searchParams.get('postId'));
+  } catch (e: any) {
+    console.error('[community/[id]/posts DELETE]', e?.code || e?.message);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

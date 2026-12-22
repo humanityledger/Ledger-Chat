@@ -14,9 +14,11 @@
  *              2 Dec 2026 also sent to the waiting account itself, so its own other devices add it
  *   devices  — another device of this account just connected to encrypted messaging: add it to
  *              every conversation now (hooks/useOwnDevicesCoverage.ts), instead of on the 2-minute check
+ *   community — a post, reaction or vote in an open community you belong to (its posts are on our
+ *              server, lib/communities/open.ts). No id and no text: the open screen asks again
  */
 
-export const USER_EVENT_KINDS = ['devkey', 'contacts', 'inbox', 'settings', 'welcome', 'devices'] as const;
+export const USER_EVENT_KINDS = ['devkey', 'contacts', 'inbox', 'settings', 'welcome', 'devices', 'community'] as const;
 export type UserEventKind = (typeof USER_EVENT_KINDS)[number];
 
 export const isUserEventKind = (k: unknown): k is UserEventKind =>

@@ -68,8 +68,8 @@ describe('the fuller landing stays true', () => {
   it('features never present communities as end-to-end encrypted', () => {
     const communities = C.FEATURES.flatMap((g) => g.items).find((f) => f.title === 'Communities');
     if (COMMUNITY_MLS_ON) {
-      expect(communities?.body).toMatch(/created since 24 November 2026 keep their posts in an end-to-end encrypted MLS group/);
-      expect(communities?.body).toMatch(/Older ones are stored on our server, read-only, and are not end-to-end encrypted/);
+      expect(communities?.body).toMatch(/Private communities created since 24 November 2026 keep their posts in an end-to-end encrypted MLS group/);
+      expect(communities?.body).toMatch(/Public ones, and older ones, are stored on our server and are not end-to-end encrypted/);
     } else {
       expect(communities?.body).toMatch(/stored on our server and are not end-to-end encrypted/);
     }

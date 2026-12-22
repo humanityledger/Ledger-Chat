@@ -237,7 +237,7 @@ const encryptionPost: DocPage = {
       items: [
         "**Direct messages delivered through XMTP.** They are encrypted on your device with MLS, an IETF standard, and only the devices in the conversation can read them. Our servers never see them in readable form.",
         "**Attachments.** Photos, videos, files and voice notes are encrypted in your browser before upload. Our storage holds only data it cannot read.",
-        "**Communities created from 24 November 2026.** Their posts live in an XMTP MLS group, like a direct message.",
+        "**Private communities created from 24 November 2026.** Their posts live in an XMTP MLS group, like a direct message.",
       ],
     },
     { t: "h2", text: "Not encrypted end to end yet" },

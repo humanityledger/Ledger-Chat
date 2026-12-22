@@ -1793,6 +1793,9 @@ model Community {
   // XMTP MLS groups (xmtpGroupId on each CommunityChannel). The post endpoint
   // returns 410 for migrated communities; content is not stored on this server.
   communityMls Boolean  @default(false)
+  // Public community whose posts anyone signed in can read, this server included (22 Dec 2026,
+  // docs/communities/OPEN_COMMUNITIES.md). Chosen at creation, never changed afterwards.
+  openPosts    Boolean  @default(false)
   // Legacy communities (communityMls false) are read-only since 25 November 2026
   // (lib/communities/legacy.ts). When an admin re-creates one on MLS, this holds the new
   // community's id; members of the old one may then join the new one. Null otherwise.
@@ -1861,7 +1864,10 @@ model CommunityPost {
   // Unpin clears both; the post itself stays.
   pinnedAt      DateTime?
   pinnedBy      String?
+  // A reaction, a vote or a poll closing in an open community: never shown as a post.
+  control       Boolean  @default(false)
 
+  @@index([communityId, channelId, control, createdAt])
   @@index([communityId])
   @@index([authorAddress])
   @@index([communityId, createdAt])

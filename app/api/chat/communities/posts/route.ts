@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { postBodyColumns } from '@/lib/communities/postBody';
 import { legacyPostsClosed, legacyReadOnlyBody } from '@/lib/communities/legacy';
+import { isOpenCommunity, OPEN_CODE } from '@/lib/communities/open';
 import { prisma } from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
@@ -40,6 +41,8 @@ export async function POST(req: Request) {
         { status: 410 },
       );
     }
+    // Open communities are written through [id]/posts only, where their rules are applied.
+    if (isOpenCommunity(community)) return NextResponse.json({ error: 'Use the community\'s own posts route.', code: OPEN_CODE }, { status: 409 });
     // Legacy community: read-only since 25 November 2026 (lib/communities/legacy.ts).
     if (legacyPostsClosed(community)) {
       return NextResponse.json(legacyReadOnlyBody(community), { status: 410 });

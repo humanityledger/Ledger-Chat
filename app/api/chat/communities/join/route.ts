@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
     if (typeof body?.fromCommunityId === 'string' && body.fromCommunityId.length <= 64) {
       const fromId = body.fromCommunityId;
       const [old, mine] = await Promise.all([
-        (prisma as any).community.findUnique({ where: { id: fromId }, select: { id: true, ownerAddress: true, successorId: true, communityMls: true } }),
+        (prisma as any).community.findUnique({ where: { id: fromId }, select: { id: true, ownerAddress: true, successorId: true, communityMls: true, openPosts: true } }),
         (prisma as any).communityMember.findUnique({ where: { communityId_walletAddress: { communityId: fromId, walletAddress: caller } } }),
       ]);
       const isMember = !!old && (!!mine || String(old.ownerAddress || '').toLowerCase() === caller);
@@ -198,7 +198,7 @@ export async function POST(req: NextRequest) {
 
     // Create system welcome event. An MLS community does not store that text here, and a legacy
     // community is read-only (lib/communities/legacy.ts), so it gets no new notice either.
-    if (community.communityMls !== true && !legacyPostsClosed(community)) {
+    if (community.communityMls !== true && community.openPosts !== true && !legacyPostsClosed(community)) {
       try {
         await (prisma as any).communityPost.create({
           data: {

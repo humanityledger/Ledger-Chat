@@ -39,7 +39,7 @@ export const securityModel: DocPage = {
     {
       t: "ul",
       items: [
-        "**Messages sent through the fallback path** and **posts in communities created before 24 November 2026** can be read by our servers. Attachments are encrypted on your device. See [Who sees what](/docs/data-inventory) for the full list.",
+        "**Messages sent through the fallback path** and **posts in public communities and in those created before 24 November 2026** can be read by our servers. Attachments are encrypted on your device. See [Who sees what](/docs/data-inventory) for the full list.",
         "**Metadata.** Our servers know who your contacts are, which communities you belong to and when you are online. XMTP nodes can see when encrypted messages are sent.",
         "**Your IP address in calls**, unless you turn on the setting that relays every call.",
         "**Someone using your unlocked browser profile.** The local message history and the private wallet live in your browser. Anyone who can use it while it is unlocked can read the history and open the wallet.",
@@ -180,7 +180,7 @@ export const audits: DocPage = {
       strongFirst: true,
       rows: [
         ["Readable fallback messages", "Messages that fail XMTP delivery are stored readable on our server.", "Labelled in the chat. Server side rejection is ready and waits for client side sealing."],
-        ["Community content", "In communities created before 24 November 2026, posts and channel messages are stored readable on our server.", "New communities keep their posts in an end to end encrypted XMTP group. Older ones are not migrated."],
+        ["Community content", "In public communities and in those created before 24 November 2026, posts and channel messages are stored readable on our server.", "Private communities keep their posts in an end to end encrypted XMTP group. Public ones are readable by design, and older ones are not migrated."],
         ["Session cookies", "Two cookie names carry the same session while older code is migrated.", "In progress."],
         ["Dependencies", "Some third party packages have published advisories.", "Being upgraded in order of severity."],
         ["Public fee payer", "Each private transaction names the account that pays its fee.", "Payment through the shared PrivateFPC is written and off by default; not tried on Aztec Alpha yet."],
@@ -281,7 +281,7 @@ export const dataInventory: DocPage = {
       rows: [
         ["Direct and group messages", "Only the people in the conversation. XMTP nodes store ciphertext."],
         ["Attachments and voice notes", "Only the people in the conversation. Our server stores ciphertext and never has the key."],
-        ["Community posts", "Communities created from 24 November 2026: only the members, in an XMTP MLS group. Older communities: our server can read them."],
+        ["Community posts", "Private communities created from 24 November 2026: only the members, in an XMTP MLS group. Public and older communities: our server can read them."],
         ["Presence and typing", "Our server, for a few seconds, and your contacts, unless you turn them off in Settings."],
         ["Your contact list", "Our server stores who you have as a contact."],
         ["Your username", "Our server, linked to your account address. People can find you only by your exact username."],

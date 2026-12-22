@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { Metadata } from 'next';
 import { Clock, Globe, Lock } from 'lucide-react';
 import Link from 'next/link';
+import { isOpenCommunity } from '@/lib/communities/open';
 import { getT } from '@/lib/i18n/server';
 
 /**
@@ -46,7 +47,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? `${community.name} is a private group on Ledger Chat. Only people with the invite link can join.`
     : community.communityMls === true
       ? `${community._count.members} members. Join this community on Ledger Chat. Posts are end-to-end encrypted: only members can read them.`
-      : `${community._count.members} members. Join this community on Ledger Chat. Posts are visible to its members and stored on our server.`;
+      : isOpenCommunity(community)
+        ? `${community._count.members} members. A public community on Ledger Chat: anyone on Ledger Chat can read it and join.`
+        : `${community._count.members} members. Join this community on Ledger Chat. Posts are visible to its members and stored on our server.`;
 
   return {
     title,
@@ -100,6 +103,7 @@ export default async function JoinCommunityPage({ params }: Props) {
 
   const memberCount: number = community._count.members;
   const encrypted = community.communityMls === true;
+  const open = isOpenCommunity(community);
 
   // ── 126: the invitation ──────────────────────────────────────────────────
   return (
@@ -126,10 +130,11 @@ export default async function JoinCommunityPage({ params }: Props) {
         </Link>
       </div>
       <div className="ld-note mt-3">
-        <span style={{ flex: 'none', marginTop: 2 }}><Lock size={16} strokeWidth={2} aria-hidden="true" /></span>
+        <span style={{ flex: 'none', marginTop: 2 }}>{open ? <Globe size={16} strokeWidth={2} aria-hidden="true" /> : <Lock size={16} strokeWidth={2} aria-hidden="true" />}</span>
         <span>
           {encrypted
             ? t("Posts in this community are end-to-end encrypted: this page does not show them. You need an account to join.")
+            : open ? t("Anyone on Ledger Chat can read this community, and so can our server: it is not end-to-end encrypted. This page does not show its posts. You need an account to read and join.")
             : t("Posts in this community are visible to its members and stored on our server. This page does not show them. You need an account to join.")}
         </span>
       </div>

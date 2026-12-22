@@ -104,7 +104,7 @@ export const ENCRYPTION = {
   layers: ['Ledger Chat', 'XMTP with MLS', 'Network'],
   title: ['Read by the ', 'two of you', '.'],
   line: NEW_COMMUNITIES_MLS
-    ? 'Direct messages are end-to-end encrypted with MLS, through XMTP, and so are the posts of communities created since 24 November 2026. Older community posts are stored on our server, read-only, and we say so.'
+    ? 'Direct messages are end-to-end encrypted with MLS, through XMTP, and so are the posts of private communities created since 24 November 2026. Posts in public and older communities are stored on our server, and we say so.'
     : 'Direct messages are end-to-end encrypted with MLS, through XMTP. Community posts are stored on our server, and we say so.',
 };
 export const NAME = {
@@ -175,7 +175,7 @@ export const FEATURES: { group: string; items: { title: string; body: string }[]
     items: [
       { title: 'Voice and video calls', body: 'Peer to peer over WebRTC, with media encrypted in transit.' },
       { title: 'Communities', body: NEW_COMMUNITIES_MLS
-        ? 'Spaces you join with an invite. Communities created since 24 November 2026 keep their posts in an end-to-end encrypted MLS group. Older ones are stored on our server, read-only, and are not end-to-end encrypted.'
+        ? 'Spaces you join with an invite. Private communities created since 24 November 2026 keep their posts in an end-to-end encrypted MLS group. Public ones, and older ones, are stored on our server and are not end-to-end encrypted.'
         : 'Spaces you join with an invite. Their posts are stored on our server and are not end-to-end encrypted.' },
     ],
   },
@@ -196,7 +196,7 @@ export const PROTECTS = {
     'Amounts and parties private on Aztec',
   ],
   notYet: [
-    NEW_COMMUNITIES_MLS ? 'Posts of communities created before 24 November 2026 are readable by our server' : 'Community posts are readable by our server',
+    NEW_COMMUNITIES_MLS ? 'Posts of public communities and of those created before 24 November 2026 are readable by our server' : 'Community posts are readable by our server',
     'The account that pays the network fee is public',
     'No external audit of our contracts yet',
   ],
@@ -205,7 +205,7 @@ export const PROTECTS = {
 export const STACK = [
   { name: 'Ledger Chat', detail: 'On your device: the app, your keys, your proofs. You sign in with your Ethereum wallet (Sign-In with Ethereum, EIP-4361).', href: tree('components/chat') },
   { name: 'XMTP with MLS', detail: NEW_COMMUNITIES_MLS
-    ? 'Direct messages, call ringing and the posts of communities created since 24 November 2026, end-to-end encrypted with MLS (RFC 9420) over the XMTP network. Status is not.'
+    ? 'Direct messages, call ringing and the posts of private communities created since 24 November 2026, end-to-end encrypted with MLS (RFC 9420) over the XMTP network. Status is not.'
     : 'Direct messages and call ringing, end-to-end encrypted with MLS (RFC 9420) over the XMTP network. Community posts and Status are not.', href: tree('lib/xmtp') },
   { name: 'Aztec Network', detail: 'A PXE in your browser proves each private transaction on your device. Balances are notes; spending one publishes a nullifier, so amount and recipient stay hidden. Each account pays its own fee in Fee Juice, publicly. Contracts in Noir with aztec-nr.', href: tree('contracts/aztec') },
   { name: 'Ethereum', detail: 'Where Aztec settles.', href: 'https://ethereum.org' },
@@ -223,7 +223,7 @@ export const FAQ = [
     ? 'No. A passkey on your device (Face ID or your fingerprint) opens your account and you can chat straight away. ZKPassport is needed only for the verified seal and to send money. Accounts made with a wallet before ZKPassport still sign in with it.'
     : 'No. You sign up once with ZKPassport, and a passkey on your device (Face ID or your fingerprint) opens your account. Accounts made with a wallet before ZKPassport still sign in with it.' },
   { q: 'Who can read my messages?', a: NEW_COMMUNITIES_MLS
-    ? 'Direct messages and the posts of communities created since 24 November 2026: only the people in them, encrypted with MLS through XMTP. Posts of older communities are stored on our server.'
+    ? 'Direct messages and the posts of private communities created since 24 November 2026: only the people in them, encrypted with MLS through XMTP. Posts of public and older communities are stored on our server.'
     : 'Direct messages: only the people in them, encrypted with MLS through XMTP. Community posts are stored on our server.' },
   { q: 'What is Aztec Alpha?', a: 'An early Aztec network that settles on Ethereum. Aztec says to expect critical bugs, so keep amounts small.' },
   { q: 'Will there be real payments?', a: 'Yes. Private payments use cUSDC, a dollar token bridged to Aztec and issued by human.tech, not by us. Until 23 February 2027 they are open to a closed beta of up to 100 testers, with a cap on every payment.' },
@@ -232,7 +232,7 @@ export const FAQ = [
   { q: 'Is it open source?', a: 'Yes, under MIT or Apache-2.0. The code, the contracts and the CI runs are public on GitHub.' },
   { q: 'How do I know a payment address belongs to the person in the chat?', a: 'Before value moves, Ledger Chat checks a proof that the person’s Ethereum account controls that Aztec address. The proof names the network, so one made for the test network is refused on Aztec Alpha.' },
   { q: 'What are the current limits?', a: NEW_COMMUNITIES_MLS
-    ? 'The account that pays a fee is public. Aztec Alpha is early. There is no external audit yet. Status, and the posts of communities created before 24 November 2026, are stored on our server, not end-to-end encrypted. Calls across two strict networks need the relay. Escrow and payment streams are not open on Alpha yet.'
+    ? 'The account that pays a fee is public. Aztec Alpha is early. There is no external audit yet. Status, and the posts of public communities and of those created before 24 November 2026, are stored on our server, not end-to-end encrypted. Calls across two strict networks need the relay. Escrow and payment streams are not open on Alpha yet.'
     : 'The account that pays a fee is public. Aztec Alpha is early. There is no external audit yet. Community posts and Status are stored on our server, not end-to-end encrypted. Calls across two strict networks need the relay. Escrow and payment streams are not open on Alpha yet.' },
   { q: 'How do I report a security issue?', a: 'Privately first, as the Report a vulnerability page explains.' },
 ];

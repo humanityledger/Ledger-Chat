@@ -41,7 +41,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ModerationBanner } from './ModerationBanner';
 import { isControlContent, isControlMessage as isXmtpControlMessage } from '@/lib/xmtp/message-kind';
 import { toast } from 'sonner';
-import { ArrowDown, AtSign, BarChart3, BookOpen, Copy, CornerUpRight, Forward, Images, MessageCircle, Mic, Paperclip, Pin, Search, SmilePlus, Square, Users, Wallet, X, Settings2 } from 'lucide-react';
+import { ArrowDown, AtSign, BarChart3, BookOpen, Copy, CornerUpRight, Forward, Images, MessageCircle, Mic, Paperclip, Pin, Search, SmilePlus, Square, Trash2, Users, Wallet, X, Settings2 } from 'lucide-react';
 import { QUICK_REACTIONS, encodeReaction, encodeReply, encodeUnreact, plainSnippet, searchPosts, tallyReactions, unwrap } from '@/lib/communities/interactions';
 import { recordTiming } from '@/lib/perf/client-timings';
 import { CommunityMediaSheet } from '@/components/communities/CommunityMediaSheet';
@@ -59,6 +59,8 @@ import { followSuccessor, recreateOnMls } from '@/lib/communities/recreate';
 import { resolveInboxIdToAddress, streamGroupCreations } from '@/lib/xmtp/client';
 import { reportSyncCode } from '@/lib/sync/telemetry-report';
 import { syncBucket } from '@/lib/sync/telemetry-codes';
+import { isOpenCommunity, OPEN_VISIBILITY_SENTENCE } from '@/lib/communities/open';
+import { userEvents } from '@/lib/events/client';
 import { checkChannelAccess } from '@/lib/communities/access-check';
 import { alreadySent, loadQueuedPosts, saveQueuedPosts } from '@/lib/communities/queued-posts';
 import { askFailureOf, joinAnswer, joinStatus, JOIN_HINT_MS, type AnswerReport, type AskFailure } from '@/lib/communities/join-status';
@@ -256,6 +258,12 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   const activeChannel = useMemo(() => channels.find((c) => c.id === activeChannelId) ?? channels[0] ?? null, [channels, activeChannelId]);
   // The open channel's MLS group: posts are read from and written to that group only.
   const mlsGroup = mlsOn ? activeChannel?.xmtpGroupId ?? null : null;
+  // A public community whose posts are on our server (lib/communities/open.ts): the same screen, with
+  // replies, reactions, votes and files, read and written at once because no other device is needed.
+  const [openOn, setOpenOn] = useState(false);
+  const live = !!mlsGroup || openOn;
+  /** Where unsent posts of this channel are kept on this device. */
+  const queueKey = mlsGroup ?? (openOn && activeChannel ? `open-${activeChannel.id}` : null);
   openGroup.current = mlsGroup;
   const [mlsAdmin, setMlsAdmin] = useState<CommunityLike | null>(null);
   const [mlsMember, setMlsMember] = useState<CommunityLike | null>(null);
@@ -294,7 +302,9 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   const [rec, setRec] = useState<{ started: number; recorder: MediaRecorder; chunks: Blob[]; stream: MediaStream } | null>(null);
   const [recSecs, setRecSecs] = useState(0);
   const reactions = useMemo(() => tallyReactions(rawMsgs, me), [rawMsgs, me]);
+  const openControl = useRef<(msg: string) => Promise<void>>(async () => {});
   const sendControl = useCallback(async (msg: string) => {
+    if (openOn) { await openControl.current(msg); return; }
     if (!mlsGroup || !xmtpClient) return;
     try {
       await postToGroup(xmtpClient, mlsGroup, msg);
@@ -304,7 +314,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     }
     fetchPosts();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mlsGroup, xmtpClient]);
+  }, [mlsGroup, xmtpClient, openOn]);
   const memberRows = useCommunityMembers(communityId, peopleKey);
   const senders = useRef(new Map<string, string>());
   const listEnd = useRef<HTMLDivElement>(null);
@@ -346,6 +356,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
       const group = mlsGroupOf(c);
       const list = readerChannels(c, group !== null);
       setMlsOn(group !== null);
+      setOpenOn(isOpenCommunity(c));
       setChannels((prev) => (JSON.stringify(prev) === JSON.stringify(list) ? prev : list));
       setActiveChannelId((cur) => pickChannel(list, cur, initialChannelId));
       const effectiveCommunity = memberRowsList.length !== (c?.members?.length ?? 0) ? { ...c, members: memberRowsList } : c;
@@ -411,7 +422,39 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     }).catch(() => null);
   }, [f, headers, communityId]);
 
+  /**
+   * One page of an open community. The newest page replaces what it covers (a post deleted by its
+   * author disappears) and keeps the earlier pages already read; an earlier page is added above.
+   */
+  const [earlier, setEarlier] = useState<{ more: boolean; busy: boolean }>({ more: false, busy: false });
+  /** Whether an earlier page was read: from then on only those pages say if there is more above. */
+  const readEarlier = useRef(false);
+  /** The open channel now, and when this device last wrote there: a slower, older answer is not used. */
+  const channelNow = useRef<string | null>(null);
+  channelNow.current = activeChannel?.id ?? null;
+  const lastWrite = useRef(0);
+  const takeOpenPage = useCallback((d: { posts?: ReaderPost[]; controls?: ReaderPost[]; more?: boolean }, older: boolean) => {
+    setOpenOn(true);
+    const page = (Array.isArray(d.posts) ? d.posts : []).filter((p) => !!p.id);
+    const oldest = page.reduce((m, p) => Math.min(m, time(p)), Number.POSITIVE_INFINITY);
+    setPosts((prev) => {
+      const ids = new Set(page.map((p) => p.id));
+      const kept = prev.filter((p) => !ids.has(p.id) && (p.state || older || (page.length > 0 && time(p) < oldest)));
+      return [...page, ...kept].sort((a, b) => time(a) - time(b));
+    });
+    setRawMsgs((prev) => {
+      // What this page covers and did not come back was deleted, or a reaction taken away.
+      const by = new Map(prev.filter((m) => older || (page.length > 0 && Number(m.createdAt) < oldest)).map((m) => [m.id, m]));
+      for (const m of [...(d.controls ?? []), ...page]) by.set(m.id, { id: m.id, content: m.content, authorAddress: m.authorAddress, createdAt: time(m) });
+      return [...by.values()].sort((a, b) => Number(a.createdAt) - Number(b.createdAt));
+    });
+    if (older) readEarlier.current = true;
+    setEarlier((e) => (older || !readEarlier.current ? { more: d.more === true, busy: false } : e));
+    setLoad('ready');
+  }, []);
   const pendingRefetch = useRef(false);
+  /** Our server did not answer the last time something was sent here, though the device says it is online. */
+  const [cut, setCut] = useState(false);
   /** Ids of posts written while waiting for access (kept across reloads, lib/communities/queued-posts.ts). */
   const queuedIds = useRef(new Set<string>());
   const fetchPosts = useCallback(async () => {
@@ -514,6 +557,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
       // If the community metadata hasn't loaded yet and we know it's MLS, skip the server call.
       if (!mlsGroup && mlsOn) return;
       const q = channels.length > 1 && activeChannel ? `?channelId=${encodeURIComponent(activeChannel.id)}` : '';
+      const askedAt = Date.now(), channel = activeChannel?.id ?? null;
       const res = await f(`/api/chat/communities/${encodeURIComponent(communityId)}/posts${q}`, { headers, credentials: 'include', cache: 'no-store' });
       const d = await res.json().catch(() => ({}));
       // 410 COMMUNITY_MLS: the posts live in an XMTP group; the community's details are still loading.
@@ -523,6 +567,13 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
         return;
       }
       if (d?.readOnly === true) setReadOnly(true);
+      if (d?.open === true) {
+        if (channelNow.current !== channel) return; // the person moved to another channel meanwhile
+        if (askedAt <= lastWrite.current) { queueMicrotask(() => { void fetchPosts(); }); return; }
+        takeOpenPage(d, false);
+        setCut(false);
+        return;
+      }
       if (typeof d?.successorId === 'string' && d.successorId) setSuccessorId(d.successorId);
       const incoming: ReaderPost[] = Array.isArray(d.posts) ? d.posts : [];
       setPosts((prev) => {
@@ -535,7 +586,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     } catch {
       setLoad((s) => (s === 'ready' ? 'ready' : 'error'));
     }
-  }, [communityId, f, headers, mlsGroup, mlsOn, xmtpClient, channels.length, activeChannel, me, myRank, signalWaiting, signalDone, pullAnswers]);
+  }, [communityId, f, headers, mlsGroup, mlsOn, xmtpClient, channels.length, activeChannel, me, myRank, signalWaiting, signalDone, pullAnswers, takeOpenPage]);
 
   /**
    * One click for a member still waiting: ask again and look once, for at most ACCESS_CHECK_MS. It
@@ -656,6 +707,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   useEffect(() => {
     const on = () => {
       setOnline(true);
+      if (openOn) void fetchPosts();
       if (load === 'waiting' && mlsGroup) { lastSignal.current = 0; signalWaiting(); void fetchPosts(); }
     };
     const off = () => setOnline(false);
@@ -665,7 +717,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     window.addEventListener('offline', off);
     document.addEventListener('visibilitychange', vis);
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); document.removeEventListener('visibilitychange', vis); };
-  }, [load, mlsGroup, signalWaiting, fetchPosts]);
+  }, [load, mlsGroup, openOn, signalWaiting, fetchPosts]);
 
   const mlsReady = load === 'ready';
   useEffect(() => {
@@ -790,11 +842,14 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   // Fetch posts when community metadata, active channel group, or XMTP client becomes ready.
   useEffect(() => {
     const prevGroup = prevChannelGroupRef.current;
-    if (prevGroup && mlsGroup && prevGroup !== mlsGroup) {
+    const here = mlsGroup ?? (openOn ? queueKey : null);
+    if (prevGroup && here && prevGroup !== here) {
       setLoad('loading');
       setPosts([]);
+      setEarlier({ more: false, busy: false });
+      readEarlier.current = false;
     }
-    prevChannelGroupRef.current = mlsGroup;
+    prevChannelGroupRef.current = here;
     void fetchPosts();
     const t = setInterval(() => {
       if (typeof document === 'undefined' || document.visibilityState === 'visible') {
@@ -802,7 +857,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
       }
     }, 15_000);
     return () => clearInterval(t);
-  }, [communityId, mlsGroup, communityLoaded, xmtpClient, fetchPosts]);
+  }, [communityId, mlsGroup, openOn, queueKey, communityLoaded, xmtpClient, fetchPosts]);
 
   // Reading (lib/communities/reading.ts). The list follows new posts only while you are at the
   // bottom; reading higher up, they are counted on the "go to the latest" button instead. A channel
@@ -984,7 +1039,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     return at;
   }, [rawMsgs, me]);
   const allowed = (kind: PostKind, text = ''): boolean => {
-    if (!mlsGroup) return true;
+    if (!live) return true;
     const r = checkPost(rules, myRank ?? (!communityLoaded ? 'MEMBER' : null), kind, text, lastOwnPostAt);
     if (!r.ok) toast.error(tr(r.reason || 'Not sent.', { seconds: r.waitSec ?? 0 }));
     return r.ok;
@@ -1004,13 +1059,13 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     if (!awaitingAccess) { outsideReported.current = false; return; }
     if (answer.outside && !outsideReported.current) { outsideReported.current = true; reportSyncCode('join_outside'); }
   }, [awaitingAccess, answer.outside]);
-  const mayWrite = !mlsGroup || !communityLoaded || checkPost(rules, myRank, 'text', '', null).ok;
+  const mayWrite = !live || !communityLoaded || checkPost(rules, myRank, 'text', '', null).ok;
   // Design 137: while slow mode makes this person wait, the wait counts down under the composer
   // and in it. The clock ticks only while there is something to count.
   const [slowNow, setSlowNow] = useState(() => Date.now());
-  const slowLeft = mlsGroup ? slowModeLeft(rules, myRank, lastOwnPostAt, slowNow) : 0;
+  const slowLeft = live ? slowModeLeft(rules, myRank, lastOwnPostAt, slowNow) : 0;
   useEffect(() => {
-    if (!mlsGroup || !(rules.slowModeSeconds > 0) || !lastOwnPostAt) return;
+    if (!live || !(rules.slowModeSeconds > 0) || !lastOwnPostAt) return;
     setSlowNow(Date.now());
     if (slowModeLeft(rules, myRank, lastOwnPostAt, Date.now()) <= 0) return;
     const iv = setInterval(() => {
@@ -1019,23 +1074,24 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
       if (slowModeLeft(rules, myRank, lastOwnPostAt, n) <= 0) clearInterval(iv);
     }, 1000);
     return () => clearInterval(iv);
-  }, [mlsGroup, rules, myRank, lastOwnPostAt]);
+  }, [live, rules, myRank, lastOwnPostAt]);
   // Spam filter: on every member's app, posts it catches are hidden (never for privileged people).
-  const spam = useMemo(() => (mlsGroup && rules.antiSpam ? spamIds(posts.filter((p) => !p.state).map((p) => ({ id: p.id, content: postText(p), authorAddress: p.authorAddress, createdAt: time(p) })), (a) => rankIn(roleInfo, a)) : new Set<string>()), [mlsGroup, rules.antiSpam, posts, roleInfo]);
+  const spam = useMemo(() => (live && rules.antiSpam ? spamIds(posts.filter((p) => !p.state).map((p) => ({ id: p.id, content: postText(p), authorAddress: p.authorAddress, createdAt: time(p) })), (a) => rankIn(roleInfo, a)) : new Set<string>()), [live, rules.antiSpam, posts, roleInfo]);
 
   const submit = async (text: string, retryId?: string) => {
     let body = (retryId ? text : encodeMentions(text, mentionPicks.current)).trim();
     if (!retryId) { mentionPicks.current = new Map(); setMention(null); }
     if (body && !retryId && !allowed(kindOf(body), body)) return;
-    if (body && !retryId && replyTo && mlsGroup) { body = encodeReply(replyTo.id, replyTo.snippet, body); setReplyTo(null); }
+    if (body && !retryId && replyTo && live) { body = encodeReply(replyTo.id, replyTo.snippet, body); setReplyTo(null); }
     if (!body) return;
     const localId = retryId ?? `local-${Date.now()}`;
-    if (mlsGroup && awaitingAccess) {
+    if ((mlsGroup && awaitingAccess) || (openOn && (!online || cut))) {
       // Kept on this device and sent when access arrives (the flush effect below).
       const queued: Shown = { id: localId, authorAddress: me, content: body, createdAt: Date.now(), state: 'queued' };
       queuedIds.current.add(localId);
       setPosts((prev) => [...prev.filter((p) => p.id !== localId), queued]);
       if (!retryId) setDraft('');
+      if (!mlsGroup) return; // open community, offline: it goes out when the connection is back
       lastSignal.current = 0;
       signalWaiting();
       return;
@@ -1072,11 +1128,13 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json', ...headers },
-        body: JSON.stringify({ title: tr("Community post"), content: body, ...(activeChannel ? { channelId: activeChannel.id } : {}) }),
+        // clientId: the same attempt sent twice (a lost answer, then Try again) is one post.
+        body: JSON.stringify({ title: tr("Community post"), content: body, ...(openOn ? { clientId: localId } : {}), ...(activeChannel ? { channelId: activeChannel.id } : {}) }),
       });
       status = res.status;
       const d = await res.json().catch(() => ({}));
       if (res.ok && d?.post?.id) {
+        if (openOn) { lastWrite.current = Date.now(); setRawMsgs((prev) => (prev.some((m) => m.id === d.post.id) ? prev : [...prev, { id: d.post.id, content: d.post.content, authorAddress: d.post.authorAddress, createdAt: time(d.post) }])); }
         setPosts((prev) => [...prev.filter((p) => p.id !== localId), d.post as ReaderPost].sort((a, b) => time(a) - time(b)));
         return;
       }
@@ -1090,6 +1148,14 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
         return;
       }
     } catch { /* status stays null: no answer */ }
+    // No answer from an open community: kept on this device and sent when the server answers again. If the
+    // first try did arrive, the same clientId makes it one post.
+    if (openOn && (status === null || status === 502 || status === 503 || status === 504)) {
+      queuedIds.current.add(localId);
+      setCut(true);
+      setPosts((prev) => prev.map((p) => (p.id === localId ? { ...p, state: 'queued', error: undefined } : p)));
+      return;
+    }
     // A failed post stays on screen, marked, with what to do next. It never looks sent.
     setPosts((prev) => prev.map((p) => (p.id === localId ? { ...p, state: 'failed', error: sendFailure(status, serverError) } : p)));
   };
@@ -1097,28 +1163,29 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   // Access arrived: send what was written while waiting, oldest first, one at a time.
   const flushing = useRef(false);
   useEffect(() => {
-    if (!mlsGroup || !xmtpClient || load !== 'ready' || flushing.current) return;
+    if (!(mlsGroup ? xmtpClient : openOn && online && !cut) || load !== 'ready' || flushing.current) return;
     const queued = posts.filter((p) => p.state === 'queued').sort((a, b) => time(a) - time(b));
     if (!queued.length) return;
     flushing.current = true;
     // Kept from before a reload and already in the channel (the app closed between sending and tidying up): not sent twice.
-    const already = alreadySent(queued, posts.filter((p) => !p.state && (p.authorAddress || '').toLowerCase() === me).map((p) => ({ content: p.content ?? '', createdAt: time(p) })));
+    // An open community needs no such guess: the server knows the attempt by its id.
+    const already = !mlsGroup ? new Set<string>() : alreadySent(queued, posts.filter((p) => !p.state && (p.authorAddress || '').toLowerCase() === me).map((p) => ({ content: p.content ?? '', createdAt: time(p) })));
     if (already.size) setPosts((prev) => prev.filter((p) => !already.has(p.id)));
     void (async () => {
       try { for (const q of queued) if (!already.has(q.id)) await submit(q.content ?? '', q.id); } finally { flushing.current = false; }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [load, mlsGroup, xmtpClient, posts]);
+  }, [load, mlsGroup, openOn, online, cut, xmtpClient, posts]);
 
   // Posts waiting to send are kept encrypted on this device (lib/communities/queued-posts.ts), so a
   // reload or a closed app does not lose them. Restored once per channel, before anything is saved.
   const restoredFor = useRef<string | null>(null);
   useEffect(() => {
-    if (!mlsGroup || !me) return;
+    if (!queueKey || !me) return;
     let live = true;
-    void loadQueuedPosts(me, communityId, mlsGroup).then((kept) => {
+    void loadQueuedPosts(me, communityId, queueKey).then((kept) => {
       if (!live) return;
-      restoredFor.current = mlsGroup;
+      restoredFor.current = queueKey;
       if (!kept.length) return;
       for (const q of kept) queuedIds.current.add(q.id);
       setPosts((prev) => {
@@ -1128,16 +1195,16 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
       });
     });
     return () => { live = false; restoredFor.current = null; };
-  }, [mlsGroup, me, communityId]);
+  }, [queueKey, me, communityId]);
   const queuedSaved = useRef('');
   useEffect(() => {
-    if (!mlsGroup || !me || restoredFor.current !== mlsGroup) return;
+    if (!queueKey || !me || restoredFor.current !== queueKey) return;
     const keep = posts.filter((p) => p.state && queuedIds.current.has(p.id)).map((p) => ({ id: p.id, content: p.content ?? '', createdAt: time(p) }));
-    const sig = `${mlsGroup}|${keep.map((k) => k.id).join(',')}`;
+    const sig = `${queueKey}|${keep.map((k) => k.id).join(',')}`;
     if (sig === queuedSaved.current) return;
     queuedSaved.current = sig;
-    void saveQueuedPosts(me, communityId, mlsGroup, keep);
-  }, [posts, mlsGroup, me, communityId]);
+    void saveQueuedPosts(me, communityId, queueKey, keep);
+  }, [posts, queueKey, me, communityId]);
 
   // Without IndexedDB they live only in this tab: ask before it is closed or reloaded.
   const hasQueued = typeof indexedDB === 'undefined' && posts.some((p) => p.state === 'queued');
@@ -1175,7 +1242,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   useEffect(() => () => { rec?.stream.getTracks().forEach((tk) => tk.stop()); }, [rec]);
 
   const startVoice = async () => {
-    if (!mlsGroup || rec) return;
+    if (!live || rec) return;
     if (!allowed('media')) return;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
@@ -1216,7 +1283,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
 
   /** Encrypts each file on this device, uploads only ciphertext, and posts the attachment message. */
   const attachFiles = async (files: File[]) => {
-    if (!mlsGroup || !files.length) return;
+    if (!live || !files.length) return;
     if (!allowed('media')) return;
     const { prepareAttachmentMessage } = await import('@/lib/chat/send-attachment');
     for (const file of files.slice(0, 10)) {
@@ -1346,6 +1413,60 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     }
   };
 
+  openControl.current = async (msg: string) => {
+    try {
+      const res = await f(`/api/chat/communities/${encodeURIComponent(communityId)}/posts`, {
+        method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify({ content: msg, clientId: `c-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`, ...(activeChannel ? { channelId: activeChannel.id } : {}) }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || !d?.post?.id) { toast.error(typeof d?.error === 'string' ? tr(d.error, { seconds: d.waitSec ?? 0 }) : tr("Not sent. Try again.")); return; }
+      lastWrite.current = Date.now();
+      setRawMsgs((prev) => (prev.some((m) => m.id === d.post.id) ? prev : [...prev, { id: d.post.id, content: d.post.content, authorAddress: d.post.authorAddress, createdAt: time(d.post) }]));
+    } catch {
+      toast.error(tr("This device could not reach the server. Check your connection and try again."));
+    }
+  };
+  const removeOpenPost = async (id: string) => {
+    try {
+      const res = await f(`/api/chat/communities/${encodeURIComponent(communityId)}/posts?postId=${encodeURIComponent(id)}`, { method: 'DELETE', credentials: 'include', headers });
+      if (res.ok || res.status === 404) { lastWrite.current = Date.now(); setPosts((prev) => prev.filter((p) => p.id !== id)); toast.success(tr("Post deleted for everyone.")); return; }
+      const d = await res.json().catch(() => ({}));
+      toast.error(typeof d?.error === 'string' ? tr(d.error) : tr("The post was not deleted. Try again."));
+    } catch {
+      toast.error(tr("This device could not reach the server. Check your connection and try again."));
+    }
+  };
+  const loadEarlier = async () => {
+    const oldest = posts.find((p) => !p.state);
+    if (!oldest || earlier.busy) return;
+    setEarlier((e) => ({ ...e, busy: true }));
+    const el = scroller.current;
+    const fromEnd = el ? el.scrollHeight - el.scrollTop : 0;
+    try {
+      const q = new URLSearchParams({ before: new Date(time(oldest)).toISOString(), ...(activeChannel ? { channelId: activeChannel.id } : {}) });
+      const channel = activeChannel?.id ?? null;
+      const res = await f(`/api/chat/communities/${encodeURIComponent(communityId)}/posts?${q}`, { headers, credentials: 'include', cache: 'no-store' });
+      if (!res.ok) throw new Error(String(res.status));
+      if (channelNow.current !== channel) return;
+      takeOpenPage(await res.json(), true);
+      // The post being read stays where it is; the earlier ones appear above it.
+      requestAnimationFrame(() => { if (el) el.scrollTop = el.scrollHeight - fromEnd; });
+    } catch {
+      setEarlier((e) => ({ ...e, busy: false }));
+      toast.error(tr("The posts could not be loaded. Check your connection and try again."));
+    }
+  };
+  // New posts, reactions and votes: the server says "ask again" (lib/events); a poll every 5 s covers a stream that is down.
+  useEffect(() => {
+    if (!openOn) return;
+    const ask = () => { if (typeof document === 'undefined' || document.visibilityState === 'visible') void fetchPosts(); };
+    const off = userEvents.on('community', ask);
+    const timer = setInterval(() => { if (!userEvents.isLive()) ask(); }, 5_000);
+    document.addEventListener('visibilitychange', ask);
+    return () => { off(); clearInterval(timer); document.removeEventListener('visibilitychange', ask); };
+  }, [openOn, fetchPosts]);
+
   /** A wallet tapped in a post: the member's profile, or a copy of the address for anyone else. */
   const openWallet = (a: string) => {
     const k = a.toLowerCase();
@@ -1361,12 +1482,13 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
       items.push({ label: mine ? 'Copy your wallet' : 'Copy wallet address', icon: <Wallet size={16} strokeWidth={1.9} />, onSelect: () => copy(addr, 'Wallet address copied.') });
       if (!mine && onMessage) items.push({ label: tr("Message privately"), icon: <MessageCircle size={16} strokeWidth={1.9} />, onSelect: () => onMessage(addr) });
     }
-    if (mlsGroup && !readOnly && !p.state && !p.id.startsWith('local-')) {
+    if (live && !readOnly && !p.state && !p.id.startsWith('local-')) {
       items.unshift({ label: tr("Reply"), icon: <CornerUpRight size={16} strokeWidth={1.9} />, onSelect: () => { setReplyTo({ id: p.id, snippet: plainSnippet(postText(p)) }); field.current?.focus(); } });
       items.push({ label: tr("React"), icon: <SmilePlus size={16} strokeWidth={1.9} />, onSelect: () => setReactFor(p.id) });
     }
     if (onForward && !p.state) items.push({ label: tr("Forward to a chat"), icon: <Forward size={16} strokeWidth={1.9} />, onSelect: () => onForward(unwrap(postText(p)).body) });
     if (mayPin && !p.state && !p.id.startsWith('local-')) items.push({ label: tr("Pin"), icon: <Pin size={16} strokeWidth={1.9} />, onSelect: () => pin(p.id) });
+    if (openOn && !p.state && (mine || isPrivileged(myRank))) items.push({ label: tr("Delete for everyone"), icon: <Trash2 size={16} strokeWidth={1.9} />, onSelect: () => void removeOpenPost(p.id) });
     return items;
   };
 
@@ -1477,13 +1599,13 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
           <ArticleEditor draftKey={`community:${communityId}`} encrypted={!!mlsGroup} onClose={() => setArticleOpen(false)} onSend={(message) => { void submit(message); return true; }} />
         </React.Suspense>
       )}
-      {pollOpen && mlsGroup && (
+      {pollOpen && live && (
         <PollComposer onClose={() => setPollOpen(false)} onSend={(encoded) => { setPollOpen(false); void submit(encoded); }} />
       )}
 
       {moderation && <div className="shrink-0 px-4 sm:px-6 pt-3"><ModerationBanner community={moderation} isAdmin={isAdmin} /></div>}
       <p className="shrink-0 px-4 sm:px-6 py-3 text-[18px] leading-snug lg-card" style={{ color: INK }} role="note">
-        {tr(mlsGroup ? MLS_VISIBILITY_SENTENCE : readOnly ? LEGACY_VISIBILITY_SENTENCE : VISIBILITY_SENTENCE)}
+        {tr(mlsGroup ? MLS_VISIBILITY_SENTENCE : openOn ? OPEN_VISIBILITY_SENTENCE : readOnly ? LEGACY_VISIBILITY_SENTENCE : VISIBILITY_SENTENCE)}
       </p>
 
       <div className="relative flex-1 min-h-0 flex flex-col">
@@ -1524,9 +1646,16 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
         {spam.size > 0 && (
           <p className="max-w-[720px] mx-auto mb-3 text-[15px] leading-snug text-center" style={{ color: INK_SOFT }} role="note">{tr("The spam filter hid {count} posts in this community.", { count: spam.size })}</p>
         )}
+        {openOn && earlier.more && !query.trim() && posts.length > 0 && (
+          <button type="button" onClick={() => void loadEarlier()} disabled={earlier.busy} aria-busy={earlier.busy} className={`${btn} mx-auto mb-4 lg-pill rounded-full disabled:opacity-60`} style={{ color: INK }}>
+            {earlier.busy ? tr("Loading…") : tr("Show earlier posts")}
+          </button>
+        )}
         <ol className="flex flex-col gap-4 max-w-[720px] mx-auto">
           {shownPosts.filter((p) => !spam.has(p.id)).map((p) => {
-            const author = authorLabel(p, me, nameFor);
+            const label = authorLabel(p, me, nameFor);
+            // Our own words are translated; a person's name never is.
+            const author = label.mine || label.name === 'A member' ? { ...label, name: tr(label.name) } : label;
             const divider = !query.trim() && p.id === firstUnread ? (
               <li key={`unread-${p.id}`} id={`unread-${chanKey}`} className="flex items-center gap-3 py-1" aria-label={tr("New posts")}>
                 <span className="h-px flex-1 bg-[#d5dae2]" aria-hidden="true" />
@@ -1585,11 +1714,11 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                           {u.reply.snippet || tr("Message")}
                         </button>
                       )}
-                      <PostBody content={u.body} author={p.authorAddress} messages={rawMsgs} me={me} onVote={mlsGroup && !readOnly ? sendControl : undefined} nameFor={memberName} onMember={openWallet} />
+                      <PostBody content={u.body} author={p.authorAddress} messages={rawMsgs} me={me} onVote={live && !readOnly && myRank !== null ? sendControl : undefined} nameFor={memberName} onMember={openWallet} />
                       {(r || reactFor === p.id) && (
                         <div className="flex flex-wrap items-center gap-1.5 mt-2">
                           {r && [...r.counts].map(([emoji, n]) => (
-                            <button key={emoji} type="button" disabled={!mlsGroup || readOnly} onClick={() => void sendControl(r.mine === emoji ? encodeUnreact(p.id) : encodeReaction(p.id, emoji))}
+                            <button key={emoji} type="button" disabled={!live || readOnly} onClick={() => void sendControl(r.mine === emoji ? encodeUnreact(p.id) : encodeReaction(p.id, emoji))}
                               className={`icon-btn lg-pill h-8 px-2.5 rounded-full text-[14px] inline-flex items-center gap-1 ${r.mine === emoji ? 'ring-1 ring-[#15171c]' : ''}`} aria-pressed={r.mine === emoji}>
                               <span>{emoji}</span><span className="tabular-nums text-[13px]" style={{ color: INK }}>{n}</span>
                             </button>
@@ -1611,7 +1740,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                   <button type="button" onClick={() => jumpTo(p.id)} className="mt-2 text-[15px] font-semibold underline underline-offset-2" style={{ color: INK }}>{tr("Show in the conversation")}</button>
                 )}
                 {p.state === 'sending' && <p className="text-[16px] mt-2" style={{ color: INK_SOFT }} role="status">{tr("Sending…")}</p>}
-                {p.state === 'queued' && <p className="text-[16px] mt-2" style={{ color: INK_SOFT }} role="status" data-testid="queued-status">{tr(access.queued)} {tr("Keep this tab open until it is sent.")}</p>}
+                {p.state === 'queued' && <p className="text-[16px] mt-2" style={{ color: INK_SOFT }} role="status" data-testid="queued-status">{openOn ? tr("Waiting for a connection. It is sent when you are back online.") : tr(access.queued)} {typeof indexedDB === 'undefined' ? tr("Keep this tab open until it is sent.") : tr("It is kept on this device until then.")}</p>}
                 {p.state === 'failed' && (
                   <div className="mt-2" role="alert">
                     <p className="text-[17px] font-semibold leading-snug" style={{ color: DANGER }}>{p.error}</p>
@@ -1765,7 +1894,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
           {!mayWrite && (!communityLoaded || myRank !== null) && (
             <p className="mb-2 text-[16px] leading-snug" style={{ color: INK_SOFT }} role="note">{tr("Only the owner, admins and moderators can post in this community.")}</p>
           )}
-          {mlsGroup && rules.slowModeSeconds > 0 && !isPrivileged(myRank) && (
+          {live && rules.slowModeSeconds > 0 && !isPrivileged(myRank) && (
             slowLeft > 0 ? (
               <p className="mb-2 text-[15px] leading-snug text-center tabular-nums" style={{ color: INK_SOFT }} role="status" data-testid="slow-mode-wait">{tr("Slow mode: you can post again in {time}", { time: formatWait(slowLeft) })}</p>
             ) :
@@ -1810,10 +1939,10 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
             style={{ color: INK }}
           />
           </div>
-          {/* Attach (encrypted, same pipeline as private chats) and Poll exist only where posts are
-              end-to-end encrypted (an MLS community); Send is always last. */}
+          {/* Attach (same pipeline as private chats) and Poll exist in encrypted and in open communities,
+              not in the old read-only ones; Send is always last. */}
           <div className="flex items-center gap-2 mt-2">
-            {mlsGroup && (
+            {live && (
               <>
                 <input ref={filePick} type="file" className="hidden" multiple onChange={(e) => { const fs = Array.from(e.target.files ?? []); e.target.value = ''; void attachFiles(fs); }} />
                 <button type="button" onClick={() => filePick.current?.click()} disabled={!!attaching} className={`${btn} icon-btn lg-orb px-3 rounded-full disabled:opacity-50`} style={{ color: INK }} aria-label={tr("Attach photos or files")} title={tr("Attach photos or files")}>

@@ -30,7 +30,7 @@ export const developers: DocPage = {
         { label: "Penetration test", state: "unavailable", text: "Not carried out yet." },
         { label: "Direct messages", state: "available", text: "XMTP with MLS, encrypted in the browser." },
         { label: "Fallback relay", state: "partial", text: "Stores readable messages when XMTP delivery fails. Labelled in the interface." },
-        { label: "Community content", state: "partial", text: "New communities (from 24 November 2026) on XMTP MLS groups; older ones stored readable on the server." },
+        { label: "Community content", state: "partial", text: "Private communities (from 24 November 2026) on XMTP MLS groups; public and older ones stored readable on the server." },
         { label: "Attachments", state: "available", text: "AES-256-GCM in the browser before upload; storage holds ciphertext only." },
         { label: "Translations", state: "available", text: "English, Spanish, Russian, German and Chinese through lib/i18n; English is the source text." },
         { label: "Mobile apps", state: "development", text: "Not submitted to the stores. The web client is the supported one." },
