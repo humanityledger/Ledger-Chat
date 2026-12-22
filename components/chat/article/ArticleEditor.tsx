@@ -108,12 +108,14 @@ function Seg<V extends string | number>({ value, options, onChange, label }: { v
   );
 }
 
-export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = true }: {
+export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = true, whoReads }: {
   draftKey: string;
   onSend: (message: string) => Promise<boolean> | boolean | void;
   onClose: () => void;
   /** False only for a community channel that still posts through our server (not an encrypted group). */
   encrypted?: boolean;
+  /** What the channel says about who can read it, when it is not an encrypted group. */
+  whoReads?: string;
 }) {
   const t = useT();
   const initial = useMemo<Snapshot>(() => {
@@ -623,10 +625,10 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
             </div>
             {/* Design 094: who can read it, said before it is sent. A channel that still posts through our server says so instead. */}
             <p className="ld-note mx-auto max-w-[720px] mt-3" data-testid="article-privacy-note">
-              <Lock size={16} className="mt-[2px] shrink-0" aria-hidden="true" />
+              {encrypted ? <Lock size={16} className="mt-[2px] shrink-0" aria-hidden="true" /> : null}
               <span>{encrypted
                 ? t('The article is end-to-end encrypted, like a message. Only the members of the chat or community where you publish it can read it.')
-                : t('People in this community can read what you write here. It is not a private conversation.')}</span>
+                : whoReads ?? t('People in this community can read what you write here. It is not a private conversation.')}</span>
             </p>
             {error ? (
               <p role="alert" className="mx-auto max-w-[720px] mt-3 rounded-[12px] px-4 py-3 text-[14px] leading-[20px] flex items-start gap-2" style={{ background: 'var(--ld-subtle)', color: 'var(--ld-danger)' }}>

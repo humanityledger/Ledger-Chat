@@ -1596,7 +1596,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
       )}
       {articleOpen && (
         <React.Suspense fallback={null}>
-          <ArticleEditor draftKey={`community:${communityId}`} encrypted={!!mlsGroup} onClose={() => setArticleOpen(false)} onSend={(message) => { void submit(message); return true; }} />
+          <ArticleEditor draftKey={`community:${communityId}`} encrypted={!!mlsGroup} whoReads={openOn ? tr(OPEN_VISIBILITY_SENTENCE) : undefined} onClose={() => setArticleOpen(false)} onSend={(message) => { void submit(message); return true; }} />
         </React.Suspense>
       )}
       {pollOpen && live && (

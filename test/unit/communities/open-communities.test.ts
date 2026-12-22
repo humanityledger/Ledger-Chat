@@ -247,6 +247,16 @@ describe('it is chosen at creation and never changes', () => {
   });
 });
 
+describe('what counts as a post', () => {
+  it('reactions and votes are never counted, listed as recent posts or pinned', () => {
+    const read = (f: string) => fs.readFileSync(`app/api/chat/communities/${f}`, 'utf8');
+    const queries = [...`${read('[id]/analytics/route.ts')}${read('[id]/route.ts')}`.matchAll(/communityPost\s*\.(?:count|findMany|groupBy)\(\{[\s\S]*?where: \{([^}]*)\}/g)].map((m) => m[1]).filter((w) => /communityId/.test(w));
+    expect(queries.length).toBeGreaterThanOrEqual(4);
+    for (const w of queries) expect(w).toContain('control: false');
+    expect(read('route.ts')).toMatch(/findFirst\(\{ where: \{ id: messageId, communityId, control: false \}/);
+  });
+});
+
 describe('the migration', () => {
   it('only adds columns with a default: no existing community becomes open', () => {
     const sql = fs.readFileSync('prisma/migrations/20261222120000_open_communities/migration.sql', 'utf8').replace(/--.*$/gm, '');

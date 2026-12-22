@@ -99,7 +99,7 @@ describe('pins', () => {
     expect(route).toMatch(/data: pin \? \{ pinnedAt: new Date\(\), pinnedBy: me \} : \{ pinnedAt: null, pinnedBy: null \}/);
     const pinBlock = route.slice(route.indexOf("action === 'PIN_MESSAGE' ||"), route.indexOf("const [member, owned] = await Promise.all(["));
     expect(pinBlock).not.toMatch(/communityPost\.delete/);
-    expect(pinBlock).toMatch(/where: \{ id: messageId, communityId \}/);
+    expect(pinBlock).toMatch(/where: \{ id: messageId, communityId, control: false \}/);
   });
 
   it('the pinned list asks the server for pinned posts only, and an empty answer empties it', () => {
@@ -143,7 +143,7 @@ describe('opening a community', () => {
     const route = read('app/api/chat/communities/[id]/route.ts');
     expect(route).toMatch(/_count: \{ select: \{ members: true, channels: true \} \}/);
     expect(route).not.toMatch(/_count: \{ select: \{[^}]*posts/);
-    expect(route).toMatch(/communityPost\s*\.count\(\{ where: \{ communityId: community\.id \} \}\)/);
+    expect(route).toMatch(/communityPost\s*\.count\(\{ where: \{ communityId: community\.id, control: false \} \}\)/);
     expect(route).toMatch(/community\._count\?\.members \?\?/);
   });
 

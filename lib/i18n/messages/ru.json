@@ -1098,6 +1098,8 @@
  "Open my account": "Открыть мой аккаунт",
  "People who open the invite link send a request instead of joining. They can read the community, but not write in it, until the owner or an admin approves them in Members. Personal invites skip this step.": "Тот, кто открывает ссылку-приглашение, отправляет запрос, а не вступает сразу. До одобрения владельцем или администратором в разделе «Участники» он может читать сообщество, но не писать в нём. Личные приглашения этот шаг пропускают.",
  "Post deleted for everyone.": "Публикация удалена для всех.",
+ "Posts in public communities, and in those made before 24 November 2026": "Публикации в публичных сообществах и в сообществах, созданных до 24 ноября 2026 года",
+ "Private communities are encrypted groups that our server cannot read.": "Приватные сообщества — это зашифрованные группы, которые наш сервер не может прочитать.",
  "Public and not end-to-end encrypted: anyone on Ledger Chat can read this, and so can our server.": "Публично и без сквозного шифрования: это может прочитать любой в Ledger Chat, а также наш сервер.",
  "Refuse": "Отклонить",
  "Refused. Nothing was linked.": "Отклонено. Ничего не привязано.",

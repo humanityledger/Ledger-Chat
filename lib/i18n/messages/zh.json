@@ -1098,6 +1098,8 @@
  "Open my account": "打开我的账户",
  "People who open the invite link send a request instead of joining. They can read the community, but not write in it, until the owner or an admin approves them in Members. Personal invites skip this step.": "打开邀请链接的人会发送申请，而不是直接加入。在所有者或管理员于“成员”中批准之前，他们可以阅读社区，但不能发帖。个人邀请可跳过此步骤。",
  "Post deleted for everyone.": "已为所有人删除该帖子。",
+ "Posts in public communities, and in those made before 24 November 2026": "公开社区以及 2026 年 11 月 24 日之前创建的社区中的帖子",
+ "Private communities are encrypted groups that our server cannot read.": "私密社区是加密群组，我们的服务器无法读取。",
  "Public and not end-to-end encrypted: anyone on Ledger Chat can read this, and so can our server.": "公开且未端到端加密：Ledger Chat 上的任何人以及我们的服务器都可以读取。",
  "Refuse": "拒绝",
  "Refused. Nothing was linked.": "已拒绝。未关联任何内容。",
