@@ -35,6 +35,9 @@ import { paymentReason, reportPayment } from './payment-report';
 import { assertFeeChoice, identifyNode } from '../fees';
 import { walletNodeRoute } from './node-choice';
 import { personalLimitProblem, RECEIVE_ONLY_MESSAGE } from '@/lib/payments/personal-limits';
+import { isPaymentCapMessage, paymentCapProblem } from '@/lib/payments/payment-cap';
+import { admitLinkSender } from '@/lib/payments/sender-registration';
+import { assertSignedByAccount, OTHER_SIGNER_MESSAGE } from './root-signer';
 import { recordTiming } from '@/lib/perf/proof-timings';
 import { valueActionsRunning } from '../single-flight';
 import { walletNodeClientOptions, isTransientNodeError } from './node-fetch';
@@ -382,6 +385,7 @@ class PrivateWallet {
     this.oxideSalts = [];
     this.salt = null;
     this.claimSecrets = [];
+    this.portalMaster = null; // a closed wallet keeps no secret in memory (it stayed here until 22 Dec 2026)
     this.tokens.clear();
     this.tokenDialects.clear();
     const settle = (p: Promise<unknown> | undefined) =>
@@ -478,6 +482,7 @@ class PrivateWallet {
 
       this.set({ phase: 'signing', step: 'Waiting for your wallet signature', error: undefined });
       const signature = await signTypedData(walletTypedData());
+      await assertSignedByAccount(signature, evm, walletTypedData());
 
       this.set({ phase: 'starting', step: 'Starting the private node in your browser' });
       // A wallet left from an earlier attempt in this tab still holds its stores: free them first,
@@ -1786,6 +1791,7 @@ class PrivateWallet {
       await assertCusdcBetaAllows(key);
       const own = personalLimitProblem(tokenConfig(key), units);
       if (own) throw new Error(own);
+      this.assertWithinCap(key, units);
     }
     return this.run('unshield', key, units, to?.toLowerCase(), (c) => TOKEN_CALLS[this.dialectOf(key)].unshield(c, this.me, target, units), undefined, publicFee);
   }
@@ -1796,12 +1802,19 @@ class PrivateWallet {
     await assertNewValueAllowed();
     await assertCusdcBetaAllows(key);
     const units = parseAmountText(amount, tokenConfig(key).decimals);
+    this.assertWithinCap(key, units);
     // The person's own limits (receive-only, per-payment cap), before any proof is made.
     const own = personalLimitProblem(tokenConfig(key), units);
     if (own) throw new Error(own);
     const target = await this.validAddress(to);
     if (this.isMe(target)) throw new Error('That is your own address.');
     return this.run('send', key, units, to.trim().toLowerCase(), (c) => TOKEN_CALLS[this.dialectOf(key)].send(c, this.me, target, units), undefined, publicFee);
+  }
+
+  /** The cap per payment (lib/payments/payment-cap.ts), whichever screen started the payment. */
+  private assertWithinCap(key: TokenKey, units: bigint): void {
+    const problem = paymentCapProblem(tokenConfig(key), units, { network: AZTEC_WALLET_CONFIG.network, caps: AZTEC_WALLET_CONFIG.agreementCaps });
+    if (problem) throw new Error(problem);
   }
 
   /** True when `addr` is this account. Compares the text too: `equals` is optional on the SDK object (C23). */
@@ -1907,6 +1920,8 @@ class PrivateWallet {
     if (!this.wallet || !this.sdk || !this.me || !isAztecAddress(aztecAddress ?? '')) return false;
     const a = aztecAddress.trim().toLowerCase();
     if (a === this.me.toString().toLowerCase() || this.registeredPeers.has(a)) return false;
+    // A payer from a chat was already admitted there; one from a /wallet?payer= link counts against its own limit.
+    if (!admitLinkSender(typeof localStorage === 'undefined' ? null : localStorage, this.me.toString(), a)) return false;
     await this.wallet.registerSender(this.sdk.AztecAddress.fromStringUnsafe(a), `payer-${a.slice(2, 10)}`);
     this.registeredPeers.add(a);
     this.queueRefresh();
@@ -2361,6 +2376,7 @@ export function humanError(err: any): string {
   if (msg.startsWith(ROLLUP_CHANGED_MESSAGE)) return ROLLUP_CHANGED_MESSAGE;
   // Already exact: what the transaction may cost, what the account has, what to add.
   if (msg.startsWith(FEE_SHORT_PREFIX)) return msg;
+  if (msg === OTHER_SIGNER_MESSAGE || isPaymentCapMessage(msg)) return msg;
   if (msg === RECEIVE_ONLY_MESSAGE || /^Above your limit of /.test(msg)) return msg;
   if (msg === HANDED_OFF_MESSAGE || msg === BUSY_ELSEWHERE_MESSAGE || msg === PAUSED_MESSAGE || msg === IDLE_CLOSED_MESSAGE) return msg;
   if (/user (rejected|denied)|rejected the request|denied message signature/i.test(msg)) return 'You declined the signature in your wallet.';

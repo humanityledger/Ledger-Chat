@@ -47,3 +47,23 @@ export function admitSender(kv: KV | null, wallet: string, contact: string | und
   try { kv.setItem(KEY(wallet), JSON.stringify(rec)); } catch { return false; }
   return true;
 }
+
+/**
+ * A payer that came in a /wallet?payer=0x… link (22 Dec 2026). Opening the link registers the address
+ * for good, and nothing limited it: whoever got someone to open many links made every sync slower.
+ * A payer already admitted, from a chat or a link, passes; new ones from links stop at MAX_LINK_SENDERS.
+ */
+export const MAX_LINK_SENDERS = 20;
+const LINK = 'link:payer';
+export function admitLinkSender(kv: KV | null, wallet: string, payer: string): boolean {
+  if (!kv || !wallet || !payer) return false;
+  const p = payer.toLowerCase();
+  const rec = read(kv, wallet);
+  const lists = Object.values(rec);
+  if (lists.some((l) => l.includes(p))) return true;
+  const mine = rec[LINK] ?? [];
+  if (mine.length >= MAX_LINK_SENDERS || lists.reduce((n, l) => n + l.length, 0) >= MAX_SENDERS_TOTAL) return false;
+  rec[LINK] = [...mine, p];
+  try { kv.setItem(KEY(wallet), JSON.stringify(rec)); } catch { return false; }
+  return true;
+}
