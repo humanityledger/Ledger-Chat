@@ -1,0 +1,12 @@
+{
+  "$comment": "Where LedgerChatGifts lives (contracts/gifts/LedgerChatGifts.sol, docs/gifts/README.md). enabled false or contract null: the app shows nothing about gifts. On Base mainnet (8453) the app refuses to show them while audit is null, whatever enabled says (lib/gifts/config.ts). Only the operator deploys and turns it on.",
+  "enabled": false,
+  "audit": null,
+  "chainId": 84532,
+  "network": "Base Sepolia (test network)",
+  "contract": null,
+  "$usdcComment": "Circle's USDC on each network, as published by Circle (developers.circle.com/stablecoins/usdc-contract-addresses). Check it again before deploying.",
+  "usdc": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+  "treasury": null,
+  "owner": null
+}
