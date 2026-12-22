@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { PassThrough } from 'node:stream';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { Bridge } from '../src/bridge.js';
@@ -14,7 +15,7 @@ import { acquireInstance, ActivityLog, GuardError, isLocked, lock, unlock } from
 import { childEnv, claudeArgs, deniedTools, PERMISSION_TOOL, PROFILES, runTask, taskPrompt } from '../src/runner.js';
 import { loadConfig, ConfigError } from '../src/config.js';
 import { readSettings, writeSettings, settingsPath } from '../src/settings.js';
-import { runSetup } from '../src/setup.js';
+import { runSetup, terminalPrompts } from '../src/setup.js';
 import { startLocalMcp } from '../src/local-mcp.js';
 import { ethAddress } from '../src/labs-transport.js';
 import { notice, LANGUAGES } from '../src/notices.js';
@@ -272,6 +273,27 @@ test('setup in a real process: input ending early saves nothing', () => {
   const r = spawnSync(process.execPath, [BIN, 'setup'], { env: { ...process.env, LEDGERCHAT_HOME: home }, input: 'es\n', encoding: 'utf8', timeout: 20_000 });
   assert.equal(r.status, 1);
   assert.equal(existsSync(settingsPath(home)), false);
+});
+
+test('setup: resizing the window does not erase the question, nor show a secret being typed', async () => {
+  const input = Object.assign(new PassThrough(), { isTTY: true, setRawMode: () => {} });
+  const output = Object.assign(new PassThrough(), { isTTY: true, columns: 90 });
+  let seen = '';
+  output.on('data', (d) => { seen += d; });
+  const p = terminalPrompts({ input, output });
+  for (const [ask, q, typed] of [[p.ask, 'Folder: ', 'abc'], [p.askSecret, 'Key: ', KEY]]) {
+    const answer = ask(q);
+    input.write(typed);
+    await tick();
+    seen = '';
+    output.emit('resize');
+    await tick();
+    assert.ok(seen.includes(q), `"${q}" is drawn again`);
+    input.write('\r');
+    assert.equal(await answer, typed);
+    assert.ok(!seen.includes('lca_'));
+  }
+  p.close();
 });
 
 test('new notices exist in every language', () => {
