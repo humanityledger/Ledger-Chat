@@ -19,7 +19,7 @@ It is an MCP server, so it works with Claude Code, Claude Desktop and any MCP cl
 
 ## Status
 
-**Version 3.0.1. Both sides are built; the first live run is under way.** See [CHANGELOG.md](CHANGELOG.md).
+**Version 3.1.0. Both sides are built; the first live run is under way.** See [CHANGELOG.md](CHANGELOG.md).
 
 **Networks.** By default (`LEDGERCHAT_NETWORK=labs`) the agent uses the XMTP Labs network, which Ledger Chat's chat uses today. XMTP Labs announced its shutdown for 1 Feb 2027. Before then Ledger Chat moves to its own backend, and `LEDGERCHAT_NETWORK=self-hosted` follows it. The agent keeps the same address and the same link on both networks.
 - **This package:** 104 tests, one of them against the real Claude Code (run it with `LEDGERCHAT_TEST_CLAUDE=claude npm test`). They cover:
@@ -60,9 +60,10 @@ When a client connects, the server also sends standing instructions for the mode
 ## Talk to your computer from Ledger Chat (`run`)
 
 ```sh
-ledgerchat-agent setup    # once
+ledgerchat-agent link     # once: scan the QR, approve on your phone
 ledgerchat-agent doctor
-ledgerchat-agent run
+ledgerchat-agent run      # from the folder you want it to work in; it may only look
+ledgerchat-agent setup    # optional: more folders, and what may be done in each
 ```
 
 Leave it running and write to the agent from your phone:
@@ -120,29 +121,14 @@ It cannot send money, read your other chats, or act as you. Payment *requests*, 
 
 Requires Node 22.12 or later.
 
-1. **Create the agent's identity:**
+1. **Link it.** Run `ledgerchat-agent link` on the computer. It shows a QR and a code. Scan the QR with your phone, or type the code in Ledger Chat (Settings → AI agents), check that it names your computer, and approve. Then confirm on the computer that the account it shows is yours. The key arrives by itself; there is nothing to copy.
+2. **Or link it by hand:** `ledgerchat-agent init` prints the agent's address. Paste it in Settings → AI agents → Link by hand instead, and copy the key it shows once into `ledgerchat-agent setup`.
+3. **Add it to your MCP client.** For Claude Code:
    ```bash
-   npx ledgerchat-agent init
-   # Agent address: 0x8b4b…975f
+   claude mcp add --scope user ledgerchat -- ledgerchat-agent serve
    ```
-2. **Link it in Ledger Chat:** Settings → AI agents → Link an agent. Paste the address and copy the agent key (shown once).
-3. **Add it to Claude Code:** put this in `.mcp.json` in your project, or the equivalent in your MCP client's configuration:
-   ```json
-   {
-     "mcpServers": {
-       "ledgerchat": {
-         "command": "npx",
-         "args": ["-y", "ledgerchat-agent@3.0.1", "serve"],
-         "env": {
-           "LEDGERCHAT_OWNER": "0xYOUR_LEDGER_CHAT_ADDRESS",
-           "LEDGERCHAT_AGENT_KEY": "lca_…",
-           "LEDGERCHAT_AGENT_NAME": "Claude Code"
-         }
-       }
-     }
-   }
-   ```
-4. **Check the setup:** `npx ledgerchat-agent doctor` checks each step and says how to fix the first one that fails:
+   For another MCP client, `ledgerchat-agent mcp` prints the configuration. It holds no secret: `serve` reads what `link` saved in `~/.ledgerchat-agent`.
+4. **Check the setup:** `ledgerchat-agent doctor` checks each step and says how to fix the first one that fails:
    - Node;
    - the configuration;
    - the agent's key file;
@@ -151,7 +137,7 @@ Requires Node 22.12 or later.
    - the XMTP backend;
    - your inbox.
 
-   It sends nothing. Then run `npx ledgerchat-agent send-test`, which sends you one message.
+   It sends nothing. Then run `ledgerchat-agent send-test`, which sends you one message.
 
 Tell your agent when to use it, for example in `CLAUDE.md`:
 

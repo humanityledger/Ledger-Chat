@@ -39,7 +39,8 @@ const LinkedGate = dynamic(
 // redirect loops and blank screen bugs.
 // 
 // /wallet: the middleware already asked for a session; LinkedGate would send its accounts back to /connect.
-const PUBLIC_PREFIXES = ['/privacy', '/terms', '/connect', '/chat', '/wallet'];
+// /agent: the same (22 Dec 2026).
+const PUBLIC_PREFIXES = ['/privacy', '/terms', '/connect', '/chat', '/wallet', '/agent'];
 
 // 
 // Routes that must NOT get the legacy black Downhead footer

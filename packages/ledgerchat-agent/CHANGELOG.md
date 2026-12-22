@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.1.0 (2026-12-22)
+
+Added
+- **`ledgerchat-agent link`**: link the agent by scanning a QR, or typing an 8-character code, and approving on your phone. Nothing is copied by hand. The request is signed by the agent's own key; the answer is sealed for this computer; the code works once and for 10 minutes. Before saving, it shows which account approved and asks if it is yours, so someone who saw the code cannot take over the agent. It needs a Ledger Chat server with `/api/agents/pair/*`; on an older one it says so, and `setup` still works.
+- **`ledgerchat-agent mcp`**: how to add it to Claude Code or any other MCP client, with no secret in the configuration.
+
 ## 3.0.1 (2026-12-22)
 
 Fixed

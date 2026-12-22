@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { activeAgentFor, refreshLinkedAgents, useLinkedAgents, __resetLinkedAgentsForTests } from '@/lib/agents/linked-agents';
-import { isCookielessAgentPath } from '@/middleware';
+import { isCookielessAgentPath, isPublicPath } from '@/middleware';
 import { AgentMessageCard } from '@/components/agents/AgentMessageCard';
 import { parseAgentMessage } from '@/lib/agents/protocol';
 
@@ -54,7 +54,12 @@ describe('agent cards', () => {
 
 describe('middleware exemption', () => {
   it('only the exact agent credential path skips the cookie CSRF check', () => {
-    expect(isCookielessAgentPath('/api/agents/xmtp-token')).toBe(true);
+    for (const p of ['/api/agents/xmtp-token', '/api/agents/pair/start', '/api/agents/pair/poll']) expect(isCookielessAgentPath(p), p).toBe(true);
+    // The two that act for the signed-in person keep the CSRF check and need a session.
+    for (const p of ['/api/agents/pair/lookup', '/api/agents/pair/approve', '/api/agents/pair', '/api/agents/pair/start/x']) {
+      expect(isCookielessAgentPath(p), p).toBe(false);
+      expect(isPublicPath(p), p).toBe(false);
+    }
     for (const p of ['/api/agents', '/api/agents/xmtp-token/', '/api/agents/xmtp-token/x', '/api/agents/abc', '/api/xmtp/token']) expect(isCookielessAgentPath(p)).toBe(false);
   });
 

@@ -49,6 +49,8 @@ import { isPhoneRequest, LANDING_ACCEPT_CH, LANDING_TREE_HEADER, LANDING_VARY } 
 // ── Public routes: accessible to EVERYONE (no auth required) ──────────────────
 const PUBLIC_PATHS = new Set([
   '/api/agents/xmtp-token', // A linked agent's XMTP credential: authenticated by its agent key, never by a cookie (docs/design/AGENT_BRIDGE.md §2)
+  '/api/agents/pair/start', // An agent asks to be linked: signed by its own key, creates only a 10-minute request (lib/agents/pairing.ts)
+  '/api/agents/pair/poll', // That computer reads the answer with its one-time secret, once
   '/',
   '/sign-in',
   '/sign-up',
@@ -116,7 +118,6 @@ const PUBLIC_PREFIXES = [
   '/api/aztec/transactions',
   '/api/aztec/derive-address',
   '/api/aztec/identity-status',
-  '/api/aztec/restore-session',
   '/api/webhooks/stripe',
   '/api/webhooks/',
   '/api/health',
@@ -162,9 +163,10 @@ export function isPublicPath(pathname: string): boolean {
   return PUBLIC_PREFIXES.some(prefix => matchesPrefix(pathname, prefix));
 }
 
-/** The only path that skips the cookie CSRF check without being a webhook: exact match, no subpaths. */
+/** The only paths that skip the cookie CSRF check without being webhooks (none reads a cookie): exact match, no subpaths. */
+const COOKIELESS_AGENT_PATHS = new Set(['/api/agents/xmtp-token', '/api/agents/pair/start', '/api/agents/pair/poll']);
 export function isCookielessAgentPath(pathname: string): boolean {
-  return pathname === '/api/agents/xmtp-token';
+  return COOKIELESS_AGENT_PATHS.has(pathname);
 }
 
 /**
