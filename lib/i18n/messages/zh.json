@@ -110,6 +110,7 @@
  "A local alias. Payments use your Aztec address, not this name.": "本地别名。付款使用你的 Aztec 地址，而不是这个名字。",
  "A made-up account, so you can see the dashboard with a history. Nothing here is yours, and nothing is read from a network or from your device.": "一个虚构的账户，让你看到有历史记录的仪表盘。这里没有任何内容属于你，也不会从网络或你的设备读取任何内容。",
  "A member": "一位成员",
+ "A message that could not be sent is a draft in its chat again.": "一条未能发送的消息已重新作为草稿保存在其聊天中。",
  "A messenger where your wallet is your account, with private payments on Aztec Network.": "以钱包作为账户的通讯应用，支持在 Aztec Network 上进行私密支付。",
  "A messenger where your wallet is your account. Encrypted direct messages, communities, calls and payments you sign yourself.": "以钱包作为账户的通讯应用。加密私信、社区、通话，以及由你亲自签署的支付。",
  "A name, and who can join. Everything else is in Manage.": "名称和可加入的人。其他设置都在“管理”中。",

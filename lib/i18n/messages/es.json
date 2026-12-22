@@ -108,6 +108,7 @@
  "A local alias. Payments use your Aztec address, not this name.": "Un alias local. Los pagos usan tu dirección de Aztec, no este nombre.",
  "A made-up account, so you can see the dashboard with a history. Nothing here is yours, and nothing is read from a network or from your device.": "Una cuenta inventada para que veas el panel con historial. Nada de esto es tuyo, y nada se lee de una red ni de tu dispositivo.",
  "A member": "Un miembro",
+ "A message that could not be sent is a draft in its chat again.": "Un mensaje que no se pudo enviar vuelve a estar como borrador en su chat.",
  "A messenger where your wallet is your account, with private payments on Aztec Network.": "Una app de mensajería en la que tu billetera es tu cuenta, con pagos privados en Aztec Network.",
  "A messenger where your wallet is your account. Encrypted direct messages, communities, calls and payments you sign yourself.": "Una app de mensajería en la que tu billetera es tu cuenta. Mensajes directos cifrados, comunidades, llamadas y pagos que firmas tú.",
  "A name, and who can join. Everything else is in Manage.": "Un nombre y quién puede unirse. Todo lo demás está en Gestionar.",

@@ -36,7 +36,7 @@ import { callDurationSeconds, callRecordStatus, monotonicMs, wasAnswered } from 
 import { diag, short } from '@/lib/xmtp/diag';
 import { reportDelivery } from '@/lib/xmtp/client';
 import { OTHER_TAB_NOTICE, PAUSED_TAB_PATH, watchTabLease } from '@/lib/xmtp/tab-presence';
-import { getXMTPClient, peerRegistration, sendMessage, getMessages, destroyXMTPClient, nsToDate, discoverNewPeers, scanDmsForActivity, scanGroupsForActivity, forgetResolvedPeer, streamMessages, streamGroupCreations, streamDmCreations, resolveSenderAddress, extractPeerAddress, revokeXMTPInstallations, syncOfflineQueue, installPublishFlushListeners, flushPendingPublishes, recentDmMessages, recentDmMessagesFull, getOpenXmtpClient } from '@/lib/xmtp/client';
+import { getXMTPClient, peerRegistration, sendMessage, getMessages, destroyXMTPClient, nsToDate, discoverNewPeers, scanDmsForActivity, scanGroupsForActivity, forgetResolvedPeer, streamMessages, streamGroupCreations, streamDmCreations, resolveSenderAddress, extractPeerAddress, revokeXMTPInstallations, syncOfflineQueue, installPublishFlushListeners, flushPendingPublishes, recentDmMessages, recentDmMessagesFull, getOpenXmtpClient, publishWaiting, waitsToPublish } from '@/lib/xmtp/client';
 import { classifyStreamConversation, isGroupConversation, isXmtpConversationId, loadCachedCommunityGroupIds, saveCachedCommunityGroupIds } from '@/lib/xmtp/group-routing';
 import { hasSyncGroupName } from '@/lib/sync/xmtpSyncChannel';
 import { expiredMutes, muteEnd, type MuteChoice } from '@/lib/chat/mute';
@@ -447,7 +447,7 @@ import { callFailureFrom, type CallFailure } from '@/lib/calls/connect-failure';
 import { applyStartCamera, callStartConstraints, callStartPrefs } from '@/lib/calls/start-prefs';
 import { CallDock, CallMoreSheet, ScreenShareBar, SelfView, SelfViewOff, SignalOrb, StageTag, StageVideo, framedStageClass, FloatingReactions, AnimatePresence as CallPresence, useAutoHide, orbClass, chromeClass, hiddenTopClass, type Corner, type FloatingReaction, type MoreRow } from '@/components/chat/call/CallChrome';
 import { CALL_REACTION_GAP_MS, callReactionSignal, parseCallReaction } from '@/lib/calls/reactions';
-import { flushOutbox, readOutbox, type OutboxStore } from '@/lib/chat/outbox';
+import { findSent, flushOutbox, leaveParked, localOutbox, park, unpark } from '@/lib/chat/outbox';
 import { destroyPeerOnPurpose, destroyedOnPurpose, peerInitRetryDelay, peerNeedsRebuild, reinitOnError, wantedIcePolicy, type IcePolicy } from '@/lib/calls/peer-lifecycle';
 import { CALL_END_SIGNAL_MAX_AGE_MS, SIGNAL_SCAN_WINDOW, callSignalBucket, CALL_OFFER_LIMIT, CALL_REACTION_LIMIT, isCallSignalText, isEndSignal, parseCallSignal, signalAgeMs } from '@/lib/calls/signals';
 import { callVideo, CALL_AUDIO, tuneOpusSdp, tuneSenders, loadIceConfig, pickPeerServer } from '@/lib/calls/media';
@@ -2931,43 +2931,62 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // Detect Offline Status & Process Queue
   // Uses executeSendRef to avoid stale closure — safe for production at scale
   useEffect(() => {
-    const handleOnline = async () => {
-      setIsOffline(false);
-      // Flush the outbox (lib/chat/outbox.ts, D20/D21/L25): an entry leaves the list only once it was
-      // sent; failures stay for the next try; call signals and entries without a recipient are never
-      // sent late; entries for a contact blocked since wait. One tab at a time.
-      if (address && client) {
-        const outboxKey = `ledger_outbox_${address.toLowerCase()}`;
-        const store: OutboxStore = {
-          read: () => { try { return readOutbox(localStorage.getItem(outboxKey)); } catch { return []; } },
-          write: (items) => { try { if (items.length) localStorage.setItem(outboxKey, JSON.stringify(items)); else localStorage.removeItem(outboxKey); } catch { /* storage blocked */ } },
-        };
-        const items = store.read();
-        if (!items.length) return;
+    let alive = true;
+    // Sends what waits in the outbox (lib/chat/outbox.ts, D20/D21/L25): an entry leaves the list only once
+    // it was sent; failures stay for the next try; call signals and entries without a recipient are never
+    // sent late; entries for a contact blocked since wait. One tab at a time.
+    const flushWaiting = async (reconnected: boolean) => {
+      if (!address || !client) return;
+      const store = localOutbox(address);
+      const items = store.read();
+      if (!items.length) return;
+      const run = async () => {
+        // The list on this device too: at start the screen may not have read it yet.
+        const blocked = new Set((await loadBlockList().catch(() => [] as string[])).map((x) => x.toLowerCase()));
+        if (!alive) return;
         // Counted as the person sees them: call signals are dropped unsent, not "waiting messages".
         const pending = items.filter((it) => !isCallSignalText(typeof it === 'string' ? it : String(it?.content || ''))).length;
-        const run = async () => {
-          if (pending > 0) toast.info(pending === 1 ? tr("Back online. Sending 1 waiting message.") : tr("Back online. Sending {count} waiting messages.", { count: pending }));
-          try {
-            const r = await flushOutbox(store, {
-              send: (peer, text) => sendMessage(client, peer, text, address),
-              isBlocked: (peer) => blockedPeersRef.current.has(peer),
-              isStale: (text) => isCallSignalText(text),
-              pause: () => new Promise((res) => setTimeout(res, 300)),
-            });
-            const total = r.sent + r.failed + r.held;
-            if (total === 0) return;
-            if (r.failed === 0 && r.held === 0) toast.success(tr("All waiting messages were sent"));
-            else toast(tr("{sent} of {total} waiting messages were sent. The others stay and are tried again.", { sent: r.sent, total }));
-          } catch (e) {
-            console.warn('[Outbox] Failed to flush queue:', e);
-          }
-        };
-        const locks = (navigator as any).locks;
-        if (locks?.request) await locks.request(`hl-outbox-${address.toLowerCase()}`, { ifAvailable: true }, async (lock: unknown) => { if (lock) await run(); });
-        else await run();
-      }
+        if (reconnected && pending > 0) toast.info(pending === 1 ? tr("Back online. Sending 1 waiting message.") : tr("Back online. Sending {count} waiting messages.", { count: pending }));
+        const lists = new Map<string, Promise<any[]>>(), used = new Set<string>();
+        try {
+          const r = await flushOutbox(store, {
+            send: async (peer, text, id) => {
+              const realId = await sendQueueRef.current.run(() => sendMessage(client, peer, text, address));
+              // The bubble that said "Not sent" becomes the message that went out.
+              if (id && realId) setMessages(prev => confirmOptimistic(prev, id, realId).map((m: any) => (m.id === realId && m.failed ? { ...m, failed: false, error: undefined, status: 'sent' } : m)));
+              if (id && waitsToPublish(client, peer)) throw new Error('not published yet'); // stays, and is found next time
+            },
+            alreadySent: async (peer, text, at) => {
+              const key = peer.toLowerCase();
+              if (!lists.has(key)) lists.set(key, /^0x[0-9a-f]{40}$/.test(key) ? recentDmMessagesFull(client, peer, 100) : getMessages(client, peer).then((l) => l.slice(-100)));
+              if (!findSent(await lists.get(key)!, String((client as any).inboxId || ''), text, at, used)) return false;
+              await publishWaiting(client, peer);
+              return true;
+            },
+            toDraft: (peer, text) => {
+              const key = `ledger_draft_${address.toLowerCase()}_${peer.toLowerCase()}`;
+              if (idleStorage.read(key) || activePeerRef.current?.toLowerCase() === peer.toLowerCase()) return false;
+              idleStorage.set(key, btoa(encodeURIComponent(text)));
+              return true;
+            },
+            isBlocked: (peer) => blocked.has(peer) || blockedPeersRef.current.has(peer),
+            isStale: (text) => isCallSignalText(text),
+            pause: () => new Promise((res) => setTimeout(res, 300)),
+          });
+          const total = r.sent + r.failed + r.held;
+          if (r.returned) toast(tr("A message that could not be sent is a draft in its chat again."));
+          if (total === 0) return;
+          if (r.failed === 0 && r.held === 0) toast.success(tr("All waiting messages were sent"));
+          else if (reconnected) toast(tr("{sent} of {total} waiting messages were sent. The others stay and are tried again.", { sent: r.sent, total }));
+        } catch (e) {
+          console.warn('[Outbox] Failed to flush queue:', e);
+        }
+      };
+      const locks = (navigator as any).locks;
+      if (locks?.request) await locks.request(`hl-outbox-${address.toLowerCase()}`, { ifAvailable: true }, async (lock: unknown) => { if (lock) await run(); });
+      else await run();
     };
+    const handleOnline = () => { setIsOffline(false); void flushWaiting(true); };
     const handleOffline = () => {
       setIsOffline(true);
       toast.warning(tr("You are offline. Messages will be sent when you reconnect."));
@@ -2976,8 +2995,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
     setIsOffline(!navigator.onLine);
+    // Opening the app also sends what waits: closed offline and opened with a connection, there is no
+    // "online" event. A few seconds later, so it does not compete with opening the chats.
+    const atStart = setTimeout(() => { if (navigator.onLine) void flushWaiting(false); }, 4_000);
     
     return () => {
+      alive = false;
+      clearTimeout(atStart);
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
@@ -8474,6 +8498,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     }
 
     const optimisticId = newOptimisticId();
+    // Not kept: what carries a key, calls, and payment notices, which have their own list (notice-outbox.ts).
+    const parked = !isOpaqueMsg && !isCallSig && !carriesSecret(finalContent) && !parsePaymentMessage(content) && (isOffline || (!isSignal && !isReaction));
 
     let displayContent = finalContent;
     let burnAtNs: number | undefined = undefined;
@@ -8528,14 +8554,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       // No sound when you send (it was found intrusive); incoming messages still chime if enabled.
       triggerHaptic(ledgerSettings?.haptics_intensity ?? 0);
 
-      // If device is offline, also save to localStorage outbox as backup. Never a call signal (L25):
-      // sent when the network came back, an offer rang the other person for a call long over.
-      if (isOffline && !isCallSig) {
-        const outboxKey = `ledger_outbox_${address.toLowerCase()}`;
-        const existing = JSON.parse(localStorage.getItem(outboxKey) || '[]');
-        existing.push({ peer: activePeer, content: finalContent });
-        localStorage.setItem(outboxKey, JSON.stringify(existing));
-        toast.info(tr("You are offline. This message will be sent when you reconnect."));
+      // Kept on this device until XMTP has published it, so closing the app in between loses nothing
+      // (lib/chat/outbox.ts). Never a call signal (L25): sent when the network came back, an offer rang
+      // the other person for a call long over. Never a message that carries a key (isOpaqueMsg).
+      if (parked) {
+        park(localOutbox(address), { id: optimisticId, peer: activePeer, content: finalContent, at: Date.now() });
+        if (isOffline) toast.info(tr("You are offline. This message will be sent when you reconnect."));
       }
 
       // ALWAYS send via XMTP / offline queue — works both online AND offline.
@@ -8554,15 +8578,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       // copy was also written to IndexedDB under its temporary id with a
       // nanosecond timestamp. On every reload both copies came back: the
       // duplicates users saw. XMTP now hands back the real id at send time.
-      if (realId && isOffline) {
-        // XMTP accepted the message (it publishes it itself when the network
-        // returns), so the local outbox must not send it a second time.
-        try {
-          const outboxKey = `ledger_outbox_${address.toLowerCase()}`;
-          const box: Array<{ peer: string; content: string }> = JSON.parse(localStorage.getItem(outboxKey) || '[]');
-          const i = box.findIndex(e => e.peer === activePeer && e.content === finalContent);
-          if (i !== -1) { box.splice(i, 1); localStorage.setItem(outboxKey, JSON.stringify(box)); }
-        } catch {}
+      if (parked) {
+        // Published: done. Stored by XMTP but not published yet: it retries by itself while the app is
+        // open; the entry stays so that the next start finishes it, without sending it twice.
+        if (realId && !waitsToPublish(client, peerAtSend)) unpark(localOutbox(address), optimisticId);
+        else leaveParked(localOutbox(address), optimisticId);
       }
 
       if (realId && finalContent.startsWith('__CALL_')) {
@@ -8620,6 +8640,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       optimisticContentMap.current.delete(finalContent);
       const errString = err?.message || String(err);
       setMessages(prev => failOptimistic(prev, optimisticId, errString));
+      // Shown as not sent: it is tried again when the app opens or the network returns, except when the
+      // other person has no account yet, which no retry can fix.
+      if (parked) {
+        if (errString.startsWith('PEER_NOT_ON_XMTP')) unpark(localOutbox(address), optimisticId);
+        else leaveParked(localOutbox(address), optimisticId, isOffline ? undefined : Date.now());
+      }
       if (errString.startsWith('PEER_NOT_ON_XMTP')) {
         toast.error(tr("Not sent: {name} has not turned on Ledger Chat yet. Ask them to sign in once, then send again.", { name: getDisplayName(activePeer) }));
       }
@@ -10083,18 +10109,14 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                             // The failed copy leaves the list and the same text goes through the normal send,
                             // so it gets a fresh optimistic bubble and its real id like any other message.
                             setMessages(prev => prev.filter(m => m.id !== failedMsg.id));
+                            if (address) unpark(localOutbox(address), String(failedMsg.id)); // the new attempt has its own entry
                             void executeSend(String(failedMsg.content ?? ''));
                           }}
                           // Design 084: a message that was not sent never left this device; Delete drops it.
                           onDiscard={(failedMsg) => {
                             setMessages(prev => prev.filter(m => m.id !== failedMsg.id));
-                            // Offline sends are also parked in the outbox: Delete must not let it go out later.
-                            try {
-                              const outboxKey = `ledger_outbox_${String(address || '').toLowerCase()}`;
-                              const box: Array<{ peer: string; content: string }> = JSON.parse(localStorage.getItem(outboxKey) || '[]');
-                              const i = box.findIndex(e => e.peer === activePeer && e.content === String(failedMsg.content ?? ''));
-                              if (i !== -1) { box.splice(i, 1); localStorage.setItem(outboxKey, JSON.stringify(box)); }
-                            } catch {}
+                            // It also waits in the outbox: Delete must not let it go out later.
+                            if (address) unpark(localOutbox(address), String(failedMsg.id));
                           }}
                           bubbleStyle={bubbleStyle}
                           // The DM's peer inbox, resolved from the conversation's members:
