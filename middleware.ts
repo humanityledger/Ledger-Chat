@@ -125,6 +125,7 @@ const PUBLIC_PREFIXES = [
   '/api/health',
   '/api/aztec/value-mode', // exits-only switch; public, only ever restricts
   '/api/status',
+  '/api/gifts/meta/', // What a gift looks like, from its number alone (app/api/gifts/meta). The relay is not public.
   '/api/protocol/', // Public, read-only, cached aggregate metrics (app/api/protocol/metrics)
   '/api/stats/', // Landing page live map: aggregate counts, and a once-a-day visit counter (lib/stats)
   '/api/registry/',
