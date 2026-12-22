@@ -263,6 +263,12 @@ const SETTINGS_SECTIONS = ['profile', 'identity', 'security', 'privacy', 'help',
         await page.waitForTimeout(700);
         await page.screenshot({ path: path.join(out, `harness-settings-server-sees-390x844.png`) });
       }
+      // About › What's new (design 048): the newest releases of the changelog, English, no request.
+      if (id === 'about') {
+        await page.getByRole('button', { name: /^What's new/ }).first().click({ timeout: 10000 });
+        await page.waitForSelector('[data-testid="settings-whats-new"] section', { timeout: 10000 });
+        await page.screenshot({ path: path.join(out, `harness-settings-whats-new-390x844.png`) });
+      }
     } catch (e) {
       errors.push(String(e.message).slice(0, 160));
     }

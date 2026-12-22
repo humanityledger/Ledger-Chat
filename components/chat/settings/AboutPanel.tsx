@@ -6,12 +6,16 @@
  * (NEXT_PUBLIC_BUILD_EPOCH, set once per `next build`) and the commit the server reports
  * (/api/health → version.commit, from RAILWAY_GIT_COMMIT_SHA). The audit row says what is true
  * today (deployments/aztec-mainnet.json keeps "audit": null until a signed report exists).
+ *
+ * What's new (design 048, 22 Dec 2026) opens in this same panel: the newest releases of the public
+ * changelog (components/chat/settings/WhatsNewPanel.tsx).
  */
 import React, { useEffect, useState } from 'react';
-import { ChevronRight, Code2, FileText, Info, Scale, Shield } from 'lucide-react';
+import { ChevronRight, Code2, FileText, Info, Newspaper, Scale, Shield } from 'lucide-react';
 import { LdCard } from '@/components/ledger-ds';
 import { CLIENT_BUILD_EPOCH } from '@/lib/aztec/value-mode';
 import { useT } from '@/lib/i18n/client';
+import { WhatsNewPanel } from '@/components/chat/settings/WhatsNewPanel';
 
 export const SOURCE_URL = 'https://github.com/humanityledger/Ledger-Chat';
 export const LICENSES_URL = `${SOURCE_URL}/blob/main/NOTICE`;
@@ -25,7 +29,7 @@ export function buildDay(epoch: number, locale?: string): string | null {
   return d.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-function Row({ icon, title, subtitle, href }: { icon: React.ReactNode; title: string; subtitle?: string; href?: string }) {
+function Row({ icon, title, subtitle, href, onClick }: { icon: React.ReactNode; title: string; subtitle?: string; href?: string; onClick?: () => void }) {
   const body = (
     <>
       <span className="ld-row__icon" aria-hidden="true">{icon}</span>
@@ -33,9 +37,10 @@ function Row({ icon, title, subtitle, href }: { icon: React.ReactNode; title: st
         <span className="ld-body" style={{ display: 'block', fontWeight: 500 }}>{title}</span>
         {subtitle ? <span className="ld-small" style={{ display: 'block' }}>{subtitle}</span> : null}
       </span>
-      {href ? <ChevronRight size={18} strokeWidth={2} style={{ color: 'var(--ld-text-3)', flex: 'none' }} aria-hidden="true" /> : null}
+      {href || onClick ? <ChevronRight size={18} strokeWidth={2} style={{ color: 'var(--ld-text-3)', flex: 'none' }} aria-hidden="true" /> : null}
     </>
   );
+  if (onClick) return <button type="button" className="ld-row" onClick={onClick} style={{ border: 0, cursor: 'pointer' }}>{body}</button>;
   if (!href) return <div className="ld-row">{body}</div>;
   const external = /^https?:/.test(href);
   return <a className="ld-row" href={href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{body}</a>;
@@ -44,6 +49,7 @@ function Row({ icon, title, subtitle, href }: { icon: React.ReactNode; title: st
 export function AboutPanel() {
   const t = useT();
   const [commit, setCommit] = useState<string | null>(null);
+  const [whatsNew, setWhatsNew] = useState(false);
   useEffect(() => {
     let alive = true;
     fetch('/api/health', { cache: 'no-store' })
@@ -54,6 +60,7 @@ export function AboutPanel() {
   }, []);
   const day = buildDay(CLIENT_BUILD_EPOCH);
   const version = [day ? t('Build of {day}', { day }) : null, commit].filter(Boolean).join(' · ');
+  if (whatsNew) return <WhatsNewPanel onBack={() => setWhatsNew(false)} />;
   return (
     <div className="flex flex-col gap-4" data-testid="settings-about">
       <div className="flex flex-col items-center text-center gap-1 pt-2">
@@ -61,6 +68,9 @@ export function AboutPanel() {
         <p className="ld-title mt-2">Ledger Chat</p>
         <p className="ld-small tabular-nums">{version ? `${version} · ` : ''}{t('by Humanity Ledger')}</p>
       </div>
+      <LdCard>
+        <Row icon={<Newspaper size={18} />} title={t("What's new")} subtitle={t('The latest changes to Ledger Chat')} onClick={() => setWhatsNew(true)} />
+      </LdCard>
       <LdCard>
         <Row icon={<FileText size={18} />} title={t('Terms')} href="/terms" />
         <Row icon={<Shield size={18} />} title={t('Privacy')} href="/privacy" />

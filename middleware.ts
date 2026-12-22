@@ -87,7 +87,7 @@ const PUBLIC_PATHS = new Set([
   '/security',   // Security architecture (app/security)
   '/how-it-works', // How Ledger Chat works (app/how-it-works): the landing's explanations, public like the landing
   '/trust',      // Trust centre (app/trust)
-  '/play',       // Night Shift, a daily game (app/play): no account, no API, nothing leaves the device
+  '/play',       // Overlap, the game (app/play): no account, no API, nothing leaves the device
   '/play/opengraph-image', // its preview image (app/play/opengraph-image.tsx)
   '/dashboard',  // Dashboard (app/dashboard): a public shell; the data is computed in the visitor's browser
   '/opengraph-image', // Social preview image of the landing (app/opengraph-image.tsx)
