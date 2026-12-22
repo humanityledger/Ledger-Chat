@@ -33,7 +33,7 @@ for (const [name, engine, device, { defaultBrowserType: _d, ...opts }] of SETUPS
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
-  const check = (what, ok, more = '') => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${device}: ${what}${ok ? '' : ` ${more}`}`); };
+  const check = (what, ok, more = '') => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${device}: ${what} ${more}`); };
   await page.goto(`${base}/chat?e2e=glass`, { waitUntil: 'load', timeout: 60_000 });
   await page.waitForSelector('[data-harness-ready]', { timeout: 30_000 });
   await page.waitForTimeout(1200);
@@ -49,7 +49,7 @@ for (const [name, engine, device, { defaultBrowserType: _d, ...opts }] of SETUPS
   check(`${off.length} drops rest exactly on their tab`, off.length >= 4 && off.every((d) => d < 0.6), JSON.stringify(off));
   await page.screenshot({ path: path.join(out, `${name}-${device}-rest.png`) });
 
-  /** Dark pixels inside the drop: its label is there. */
+  /** Pixels inside the drop far from its own colour: its label, dark on pearl or white on ink. */
   const ink = async (sel) => {
     const b = await page.locator(`${sel} > .lg-tabs__lens`).boundingBox();
     const png = (await page.screenshot({ clip: { x: b.x + 6, y: b.y + 6, width: b.width - 12, height: b.height - 12 } })).toString('base64');
@@ -57,9 +57,10 @@ for (const [name, engine, device, { defaultBrowserType: _d, ...opts }] of SETUPS
       const i = new Image(); i.src = `data:image/png;base64,${src}`; await i.decode();
       const c = document.createElement('canvas'); c.width = i.width; c.height = i.height;
       const g = c.getContext('2d'); g.drawImage(i, 0, 0);
-      const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0;
-      for (let k = 0; k < d.length; k += 4) if (d[k] + d[k + 1] + d[k + 2] < 240) n++;
-      return n;
+      const d = g.getImageData(0, 0, c.width, c.height).data; const l = [];
+      for (let k = 0; k < d.length; k += 4) l.push(d[k] + d[k + 1] + d[k + 2]);
+      const own = [...l].sort((p, q) => p - q)[l.length >> 1];
+      return l.filter((v) => Math.abs(v - own) > 300).length;
     }, png);
   };
   const drag = async (sel, from, to, axis = 'x', shot = '') => {
@@ -69,25 +70,27 @@ for (const [name, engine, device, { defaultBrowserType: _d, ...opts }] of SETUPS
     for (let i = 1; i <= 14; i++) await page.mouse.move(...at(from + ((to - from) * i) / 14));
     await page.waitForTimeout(450);
     const held = await page.locator(sel).evaluate((e) => ({ on: e.hasAttribute('data-lg-held'), bent: !!e.querySelector('.lg-tabs__glass').style.filter }));
-    const dark = await ink(sel);
+    const inside = await ink(sel);
     if (shot) await page.screenshot({ path: path.join(out, `${name}-${device}-${shot}.png`) });
     await page.mouse.up(); await page.waitForTimeout(1100);
-    return { ...held, dark };
+    // The same label at rest is the measure: bent and enlarged it keeps at least half of it.
+    const rest = await ink(sel);
+    return { ...held, inside, rest, label: rest > 15 && inside > rest / 2 };
   };
 
   let r = await drag('.ld-segmented', 0.15, 0.5, 'x', 'segmented');
-  check('a drag lifts the drop, with its label inside', r.on && r.dark > 60, JSON.stringify(r));
+  check('a drag lifts the drop, with its label inside', r.on && r.label, JSON.stringify(r));
   check('and opens the tab it is let go on', (await state()).seg === 'b', JSON.stringify(await state()));
   r = await drag('.ld-segmented', 0.5, 0.84);
-  check('the second time the rim bends the light, and the label is still there', r.on && r.bent && r.dark > 60 && (await state()).seg === 'c', JSON.stringify(r));
+  check('the second time the rim bends the light, and the label is still there', r.on && r.bent && r.label && (await state()).seg === 'c', JSON.stringify(r));
   if (wide) {
     const rail = '[data-hl-rail]';
     const [first, last] = await page.evaluate((s) => { const n = document.querySelector(s).getBoundingClientRect(); return ['chats', 'updates'].map((id) => { const b = document.querySelector(`[data-rail-tab="${id}"]`).getBoundingClientRect(); return (b.top + b.height / 2 - n.top) / n.height; }); }, rail);
     r = await drag(rail, first, last, 'y', 'rail');
-    check('the rail of wide screens too, downwards', r.on && r.dark > 20 && (await state()).rail === 'updates', JSON.stringify([r, await state()]));
+    check('the rail of wide screens too, downwards', r.on && r.label && (await state()).rail === 'updates', JSON.stringify([r, await state()]));
   } else {
     r = await drag('.lg-dock', 0.16, 0.5, 'x', 'dock');
-    check('the dock of the phone', r.on && r.dark > 60 && (await state()).tab === 'calls', JSON.stringify([r, await state()]));
+    check('the dock of the phone', r.on && r.label && (await state()).tab === 'calls', JSON.stringify([r, await state()]));
   }
   await drag('[data-testid="refuses"]', 0.25, 0.75); await page.waitForTimeout(400);
   const back = await page.locator('[data-testid="refuses"]').evaluate((b) => Math.abs(b.querySelector('[aria-selected="true"]').getBoundingClientRect().left - b.querySelector('.lg-tabs__lens').getBoundingClientRect().left));

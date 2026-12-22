@@ -34,4 +34,13 @@ npx vitest run test/unit/ui test/unit/chat/dock-lens.test.ts test/unit/chat/liqu
 node scripts/ui/glass-tabs.mjs http://localhost:3100 glass-shots   # a build with NEXT_PUBLIC_E2E_HARNESS=1
 ```
 
-The workflow "Settings in WebKit" runs the second one in WebKit and Chromium. Real phones: not verified.
+The workflow "Settings in WebKit" runs the second one in WebKit and Chromium, and scrolls a list under the glass at each level. On 22 December 2026, milliseconds per frame (median):
+
+| Engine, device | solid | lite | full |
+|---|---|---|---|
+| WebKit, iPhone 15 | 51 | 52 | 53 |
+| WebKit, iPad Pro 11 | 84 | 84 | 84 |
+| WebKit, 1440 px | 27 | 28 | 27 |
+| Chromium, Pixel 7, 320 px and 1440 px | 16.7 | 16.7 | 16.7 |
+
+That machine has no graphics card, so WebKit is slow there with and without glass: the figures say the glass adds almost nothing on it, not how a phone feels. Real phones: not verified.
