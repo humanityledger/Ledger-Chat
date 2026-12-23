@@ -268,7 +268,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
 
                 <div className="flex flex-col items-center mb-8">
                   <div
-                    className={`w-24 h-24 flex flex-col items-center justify-center relative cursor-pointer transition-all overflow-hidden group ${avatar ? 'lg-recessed ring-1 ring-inset ring-black/[0.09]' : 'bg-black/5 border-2 border-dashed border-black/20 hover:border-[#141900] hover:bg-[#f2ede4]'}`}
+                    className={`w-24 h-24 flex flex-col items-center justify-center relative cursor-pointer transition overflow-hidden group ${avatar ? 'lg-recessed ring-1 ring-inset ring-black/[0.09]' : 'bg-black/5 border-2 border-dashed border-black/20 hover:border-[#141900] hover:bg-[#f2ede4]'}`}
                     style={{ borderRadius: AVATAR_RADIUS }}
                     onClick={() => fileRef.current?.click()}
                   >
@@ -292,7 +292,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
                       placeholder={t("Satoshi Nakamoto")}
-                      className="w-full bg-white border border-black/10 focus:border-[#141900] focus:ring-4 focus:ring-[#141900]/15 rounded-xl py-3.5 px-4 text-[16px] font-medium text-black outline-none transition-all placeholder:text-[#626554] shadow-sm"
+                      className="w-full bg-white border border-black/10 focus:border-[#141900] focus:ring-4 focus:ring-[#141900]/15 rounded-xl py-3.5 px-4 text-[16px] font-medium text-black outline-none transition placeholder:text-[#626554] shadow-sm"
                     />
                   </div>
                   <div>
@@ -304,7 +304,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                         placeholder={t("satoshi")}
-                        className="w-full bg-white border border-black/10 focus:border-[#141900] focus:ring-4 focus:ring-[#141900]/15 rounded-xl py-3.5 pl-11 pr-4 text-[16px] font-medium text-black outline-none transition-all placeholder:text-[#626554] shadow-sm"
+                        className="w-full bg-white border border-black/10 focus:border-[#141900] focus:ring-4 focus:ring-[#141900]/15 rounded-xl py-3.5 pl-11 pr-4 text-[16px] font-medium text-black outline-none transition placeholder:text-[#626554] shadow-sm"
                       />
                     </div>
                   </div>
@@ -313,7 +313,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                 <button
                   onClick={handleNext}
                   disabled={username.trim().length < 3}
-                  className="w-full py-4 bg-[#141900] lg-ink disabled:bg-black/10 disabled:text-[#626554] active:scale-95 rounded-2xl text-white font-semibold text-[16px] flex items-center justify-center gap-2 transition-all shadow-lg shadow-black/5 disabled:shadow-none"
+                  className="w-full py-4 bg-[#141900] lg-ink disabled:bg-black/10 disabled:text-[#626554] active:scale-95 rounded-2xl text-white font-semibold text-[16px] flex items-center justify-center gap-2 transition shadow-lg shadow-black/5 disabled:shadow-none"
                 >
                   {t("Continue")}{" "}<ChevronRight size={20} />
                 </button>
@@ -346,7 +346,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                       <select
                         value={country}
                         onChange={(e) => setCountry(e.target.value)}
-                        className="w-full bg-white border border-black/10 focus:border-[#141900] focus:ring-4 focus:ring-[#141900]/15 rounded-xl py-3.5 pl-11 pr-10 text-[16px] font-medium text-black outline-none transition-all appearance-none cursor-pointer shadow-sm"
+                        className="w-full bg-white border border-black/10 focus:border-[#141900] focus:ring-4 focus:ring-[#141900]/15 rounded-xl py-3.5 pl-11 pr-10 text-[16px] font-medium text-black outline-none transition appearance-none cursor-pointer shadow-sm"
                       >
                         {COUNTRIES.map(c => <option key={c} value={c}>{t(c)}</option>)}
                       </select>
@@ -361,14 +361,14 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                       onChange={(e) => setBio(e.target.value)}
                       placeholder={t("Building the future of finance...")}
                       rows={4}
-                      className="w-full bg-white border border-black/10 focus:border-[#141900] focus:ring-4 focus:ring-[#141900]/15 rounded-xl p-4 text-[16px] font-medium text-black outline-none transition-all resize-none placeholder:text-[#626554] shadow-sm"
+                      className="w-full bg-white border border-black/10 focus:border-[#141900] focus:ring-4 focus:ring-[#141900]/15 rounded-xl p-4 text-[16px] font-medium text-black outline-none transition resize-none placeholder:text-[#626554] shadow-sm"
                     />
                   </div>
                 </div>
 
                 <button
                   onClick={handleNext}
-                  className="w-full py-4 bg-black hover:bg-black/90 active:scale-95 rounded-2xl text-white font-semibold text-[16px] flex items-center justify-center gap-2 transition-all shadow-xl shadow-black/10"
+                  className="w-full py-4 bg-black hover:bg-black/90 active:scale-95 rounded-2xl text-white font-semibold text-[16px] flex items-center justify-center gap-2 transition shadow-xl shadow-black/10"
                 >
                   {t("Continue")}{" "}<ChevronRight size={20} />
                 </button>
@@ -402,7 +402,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                     {Array.from({ length: 6 }).map((_, i) => (
                       <div
                         key={i}
-                        className={`w-12 h-14 rounded-xl flex items-center justify-center text-2xl font-semibold transition-all ${
+                        className={`w-12 h-14 rounded-xl flex items-center justify-center text-2xl font-semibold transition ${
                           pin.length > i ? 'bg-[#141900] lg-ink text-white shadow-lg shadow-black/5 scale-105' : 'bg-black/5 text-transparent'
                         }`}
                       >
@@ -432,7 +432,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                       <select
                         value={privacyLastSeen}
                         onChange={(e) => setPrivacyLastSeen(e.target.value as any)}
-                        className="w-full bg-white border border-black/10 focus:border-[#141900] focus:ring-4 focus:ring-[#141900]/15 rounded-xl py-3.5 pl-4 pr-10 text-[16px] font-medium text-black outline-none transition-all appearance-none cursor-pointer shadow-sm"
+                        className="w-full bg-white border border-black/10 focus:border-[#141900] focus:ring-4 focus:ring-[#141900]/15 rounded-xl py-3.5 pl-4 pr-10 text-[16px] font-medium text-black outline-none transition appearance-none cursor-pointer shadow-sm"
                       >
                         <option value="everybody">{t("Visible to Everybody")}</option>
                         <option value="contacts">{t("My Contacts Only")}</option>
@@ -446,7 +446,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                 <button
                   onClick={handleNext}
                   disabled={pin.length !== 6}
-                  className="w-full py-4 bg-[#141900] lg-ink hover:bg-[#141900] disabled:bg-black/10 disabled:text-[#626554] active:scale-95 rounded-2xl text-white font-semibold text-[16px] flex items-center justify-center gap-2 transition-all shadow-lg shadow-black/5 disabled:shadow-none"
+                  className="w-full py-4 bg-[#141900] lg-ink hover:bg-[#141900] disabled:bg-black/10 disabled:text-[#626554] active:scale-95 rounded-2xl text-white font-semibold text-[16px] flex items-center justify-center gap-2 transition shadow-lg shadow-black/5 disabled:shadow-none"
                 >
                   {t("Secure Account")}{" "}<ChevronRight size={20} />
                 </button>
@@ -498,7 +498,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                 <button
                   onClick={handleFinish}
                   disabled={isSubmitting}
-                  className="w-full py-4 bg-black hover:bg-black/90 disabled:opacity-50 active:scale-95 rounded-2xl text-white font-semibold text-[16px] flex items-center justify-center gap-2 transition-all shadow-xl shadow-black/10"
+                  className="w-full py-4 bg-black hover:bg-black/90 disabled:opacity-50 active:scale-95 rounded-2xl text-white font-semibold text-[16px] flex items-center justify-center gap-2 transition shadow-xl shadow-black/10"
                 >
                   {/* Words, not a spinning icon: nothing loops (NORMA §7). */}
                   {isSubmitting ? (

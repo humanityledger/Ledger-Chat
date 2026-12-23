@@ -130,7 +130,7 @@ export function PublicTipTokenPicker({
               <span
                 aria-hidden="true"
                 // 24 px in px, not rem: with large text the rem circle grew and squeezed the coin's name (16 Dec 2026).
-                className={`w-[24px] h-[24px] rounded-full flex items-center justify-center shrink-0 transition-all ${
+                className={`w-[24px] h-[24px] rounded-full flex items-center justify-center shrink-0 transition ${
                   on ? 'bg-[#141900] scale-100' : 'border-2 border-[#d3d4ce] scale-90'
                 }`}
               >

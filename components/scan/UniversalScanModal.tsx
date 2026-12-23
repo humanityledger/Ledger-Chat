@@ -416,7 +416,7 @@ function UniversalScanModalInner({
               <button
                 type="button"
                 onClick={() => setTab('camera')}
-                className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-[12px] font-black uppercase tracking-widest border transition-all ${
+                className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-[12px] font-black uppercase tracking-widest border transition ${
                   tab === 'camera' ? 'bg-[#141900] text-white border-[#141900]' : 'bg-white text-[#626554] border-black/10'
                 }`}
               >
@@ -425,7 +425,7 @@ function UniversalScanModalInner({
               <button
                 type="button"
                 onClick={() => setTab('file')}
-                className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-[12px] font-black uppercase tracking-widest border transition-all ${
+                className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-[12px] font-black uppercase tracking-widest border transition ${
                   tab === 'file' ? 'bg-[#141900] text-white border-[#141900]' : 'bg-white text-[#626554] border-black/10'
                 }`}
               >
