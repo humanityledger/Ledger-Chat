@@ -5,6 +5,7 @@ import Link from "next/link";
 import { HLLogo } from "@/components/shared/HLLogo";
 import { EXTERNAL_LINKS } from "@/lib/constants/links";
 import { LEGAL_ENTITY } from "@/lib/constants/legalEntity";
+import { AztecWordmark } from "@/components/brand/AztecWordmark";
 import { AZTEC_WALLET_CONFIG } from "@/lib/aztec/wallet/config";
 import s from "./SiteFooter.module.css";
 import { useT } from '@/lib/i18n/client';
@@ -22,7 +23,7 @@ import { useT } from '@/lib/i18n/client';
  * more: Humanity Ledger makes it (with a company form only once a company exists, see
  * lib/constants/legalEntity.ts), and it runs on Aztec Network, which does not
  * make, endorse or operate it. "Aztec Network" is a text link to
- * aztec.network; the Aztec logo is not drawn here.
+ * aztec.network, and its wordmark stands under the credit (components/brand/AztecWordmark.tsx).
  */
 
 interface FooterLink {
@@ -160,6 +161,7 @@ export function SiteFooter({ lead = true }: { lead?: boolean }) {
             {t("{0}, made by {MAKER}. Built on{value}{1}.", { 0: <span>{t("Ledger Chat")}</span>, MAKER, value: " ", 1: <a href={EXTERNAL_LINKS.aztec} target="_blank" rel="noopener noreferrer">
               {t("Aztec Network")}
             </a> })}</p>
+          <AztecWordmark width={104} className="mt-2 py-2" />
           <div className={s.bottomRow}>
             <span className={s.copy}>
               <HLLogo size={20} variant="mark" />© 2026 {t(LEGAL_ENTITY.tradingName)}

@@ -1,5 +1,7 @@
 /** Package 7: every third-party mark the site shows is recorded with its source, date and conditions. */
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import { AZTEC_WORDMARK, AZTEC_WORDMARK_MIN } from '@/lib/brand/aztec';
 import * as C from '@/lib/landing/content';
 
 describe('third-party marks', () => {
@@ -16,8 +18,29 @@ describe('third-party marks', () => {
       expect(fs.existsSync(`public${file}`), file).toBe(true);
     }
   });
-  it('the Aztec wordmark is not shown until its brand rules are in writing (D-1)', () => {
-    expect(C.BRAND_FILES.aztec).toBeNull();
-    expect(fs.readFileSync('lib/docs/pages/brand.ts', 'utf8')).not.toMatch(/\/brand\/aztec\//);
+  /** D-1 was closed by the operator on 23 December 2026. The rules are the ones of https://aztec.network/media. */
+  describe('the Aztec wordmark', () => {
+    const read = (f: string) => fs.readFileSync(f, 'utf8'), sha = (f: string) => createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 16);
+    const mark = read('components/brand/AztecWordmark.tsx');
+    it('is their file, untouched: ink for light grounds, paper for dark ones', () => {
+      expect(AZTEC_WORDMARK).toEqual({ onPaper: '/brand/aztec/aztec-wordmark-ink.svg', onInk: '/brand/aztec/aztec-wordmark-paper.svg' });
+      expect(sha('public/brand/aztec/aztec-wordmark-ink.svg')).toBe('a1d9d906d918fe59');
+      expect(sha('public/brand/aztec/aztec-wordmark-paper.svg')).toBe('a81c2b859338ebf2');
+      expect(C.BRAND_FILES.aztec).toBe(AZTEC_WORDMARK.onPaper);
+    });
+    it('is never under 60 px wide, and has no effect over it', () => {
+      expect(AZTEC_WORDMARK_MIN).toBe(60);
+      expect(mark).toContain('Math.max(AZTEC_WORDMARK_MIN, width)');
+      expect(mark).not.toMatch(/filter|opacity|rotate|shadow|invert|aztec-symbol/);
+      expect(mark).toContain('alt="Aztec Network"');
+    });
+    it('names the network and claims nothing else, and the record says there is no written permission', () => {
+      expect(readme).toMatch(/no written permission from Aztec on file/);
+      expect(read('lib/docs/pages/brand.ts')).toMatch(/not made, endorsed or operated by Aztec/);
+      for (const f of ['components/landing/site/SiteLanding.tsx', 'components/landing/site/Chrome.tsx', 'components/landing/v2/SiteFooter.tsx', 'components/connect/ConnectView.tsx', 'components/zk/ZkWalletPanel.tsx', 'components/chat/settings/AboutPanel.tsx']) {
+        expect(read(f), f).toMatch(/<(AztecWordmark|BuiltOnAztec)/);
+        expect(read(f), f).not.toMatch(/official partner|partner of Aztec|backed by Aztec|powered by Aztec Labs/i);
+      }
+    });
   });
 });

@@ -199,6 +199,7 @@
  "Active wallet connection lost or not detected. Connect your wallet app directly to this browser to proceed.": "Die Wallet-Verbindung ist verloren oder wird nicht erkannt. Verbinden Sie Ihre Wallet-App direkt mit diesem Browser, um fortzufahren.",
  "Active wallet connection lost or not detected. Reconnect the wallet you signed in with, or sign out and connect again.": "Die Wallet-Verbindung ist verloren oder wird nicht erkannt. Verbinden Sie die Wallet, mit der Sie sich angemeldet haben, erneut, oder melden Sie sich ab und verbinden Sie sich neu.",
  "Activeness Edge": "Aktivitätsvorsprung",
+ "Built on": "Gebaut auf",
  "{name} accepted your contact request": "{name} hat deine Kontaktanfrage angenommen",
  "Encrypted message": "Verschlüsselte Nachricht",
  "Activity": "Aktivität",

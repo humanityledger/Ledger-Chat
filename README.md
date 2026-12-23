@@ -8,6 +8,10 @@ Messages travel over XMTP (MLS, RFC 9420). Payments are proved on your device an
 
 [Open Ledger Chat](https://ledgerchat.org/chat) · [Join the payments beta](https://ledgerchat.org/beta) · [Run it locally](#quick-start) · [How it works](#how-it-works) · [Security and limits](#security-and-limits) · [Evidence](#mainnet-evidence)
 
+<sub>BUILT ON</sub>
+
+<a href="https://aztec.network"><picture><source media="(prefers-color-scheme: dark)" srcset="public/brand/aztec/aztec-wordmark-paper.svg"><img src="public/brand/aztec/aztec-wordmark-ink.svg" width="112" alt="Aztec Network"></picture></a>
+
 <img src="assets/launch/payment-progress.gif" width="320" alt="The payment card in the Ledger Chat private wallet moving through its real stages: checking the fee, making the proof on this device, sent to Aztec, settled. The card states what is visible on chain: that a transaction happened and its fee, not the amount, the sender or the recipient.">
 
 <sub>The payment card of the private wallet as it is today, with example data. A real payment, captured on Aztec Alpha on 14 November 2026, is in [docs/readme](docs/readme/payment-card.jpg).</sub>

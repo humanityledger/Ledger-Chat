@@ -21,6 +21,7 @@ import {
   Wallet,
   ScanFace,
 } from "lucide-react";
+import { BuiltOnAztec } from "@/components/brand/AztecWordmark";
 import { HLLogo } from "@/components/shared/HLLogo";
 import { LivePhone } from "@/components/landing/v2/PhoneShowcase";
 import { GoldSeal } from "@/components/personhood/IdentityCard";
@@ -814,6 +815,8 @@ export function ConnectView(props: ConnectViewProps) {
         <div className="mt-3 flex justify-center">
           <LanguagePicker variant="compact" />
         </div>
+        {/* A phone does not show the ink panel, where this stands on a computer. */}
+        <BuiltOnAztec label={t("Built on")} align="center" width={96} className={s.builtOnPanel} />
       </main>
 
       <aside className={s.about} aria-labelledby="connect-about-title">
@@ -849,6 +852,8 @@ export function ConnectView(props: ConnectViewProps) {
           </div>
           <Facts />
         </div>
+
+        <BuiltOnAztec label={t("Built on")} on="ink" width={112} className={s.builtOn} />
 
         <div className={s.aboutFoot}>
           <p className={s.notice}>{t("Ledger Chat is in early access. Our contracts have not been independently audited yet.")}</p>

@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { HLLogo } from '@/components/shared/HLLogo';
 import { EXTERNAL_LINKS } from '@/lib/constants/links';
 import { LEGAL_ENTITY } from '@/lib/constants/legalEntity';
+import { AztecWordmark } from '@/components/brand/AztecWordmark';
 import { AZTEC_WALLET_CONFIG } from '@/lib/aztec/wallet/config';
 import { NAV } from '@/lib/landing/chapters';
 import s from './site.module.css';
@@ -127,6 +128,7 @@ export async function SiteFooter() {
               <span>{t("Ledger Chat")}</span>
             </Link>
             <p className={s.small} style={{ marginTop: 14, maxWidth: 280 }}>{t("Ledger Chat, made by {MAKER}. Built on{value}{0}.", { MAKER, value: ' ', 0: <a href={EXTERNAL_LINKS.aztec} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>{t("Aztec Network")}</a> })}</p>
+            <AztecWordmark width={104} className={s.footMark} />
           </div>
           <div className={s.footCols}>
             {COLUMNS.map((c) => (

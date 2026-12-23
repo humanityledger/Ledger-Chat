@@ -55,6 +55,7 @@ import {
 } from '@/lib/aztec/wallet/config';
 import { formatUnits } from '@/lib/aztec/wallet/amounts';
 import { AlphaInfoBox } from '@/components/zk/AlphaNetworkBanner';
+import { BuiltOnAztec } from '@/components/brand/AztecWordmark';
 import { WalletCreation } from '@/components/zk/WalletCreation';
 import {
   Card, CardHead, CopyKV, Figure, FOCUS, IconButton, INK, INK_2, INK_3, KV, NetworkChip, Notice,
@@ -467,6 +468,7 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
                   </p>
                 </>
               )}
+              <BuiltOnAztec label={tr("Built on")} align="center" className="pt-2" />
             </>
           )}
         </div>

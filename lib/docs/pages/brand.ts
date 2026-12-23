@@ -11,7 +11,7 @@ export const brand: DocPage = {
   blocks: [
     {
       t: "p",
-      text: "Since 23 December 2026 Ledger Chat carries the published design system of [Aztec Network](https://aztec.network/media), the network its private payments run on: paper, ink and one lime. Ledger Chat is not affiliated with Aztec Labs or the Aztec Foundation, and it does not use Aztec's logo.",
+      text: "Since 23 December 2026 Ledger Chat carries the published design system of [Aztec Network](https://aztec.network/media), the network its private payments run on: paper, ink and one lime. It shows Aztec's wordmark to name that network. Ledger Chat is not affiliated with Aztec Labs or the Aztec Foundation.",
     },
     { t: "h2", text: "Design philosophy" },
     {
@@ -276,7 +276,7 @@ export const brand: DocPage = {
     { t: "h2", text: "Aztec Network", id: "aztec" },
     {
       t: "p",
-      text: "Private payments in Ledger Chat settle on Aztec Network. We name it in text, \"Aztec Network\", with a link to [aztec.network](https://aztec.network). We do not reproduce the Aztec marks until we have Aztec's brand rules in writing for this use (decision D-1, 19/11/2026). Aztec Network is a trademark of its owner. Ledger Chat is not made, endorsed or operated by Aztec.",
+      text: "Private payments in Ledger Chat settle on Aztec Network. Since 23 December 2026 we show its wordmark under the words \"Built on\", linked to [aztec.network](https://aztec.network), so you know which network it is. We follow the rules Aztec publishes for it on [its media page](https://aztec.network/media): the file as it is, ink on light and paper on dark, 60 px wide or more, with room around it, and never joined to our logo. To get it, use their page. Aztec Network is a trademark of its owner. Ledger Chat is not made, endorsed or operated by Aztec.",
     },
     { t: "h2", text: "ZKPassport", id: "zkpassport" },
     {

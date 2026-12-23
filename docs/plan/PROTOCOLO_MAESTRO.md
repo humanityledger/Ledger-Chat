@@ -95,7 +95,7 @@ Fuentes: `START_HERE.md` §1, `README.md`, `docs/PERSONHOOD.md`, `docs/STATUS.md
 | Comunidades | Privadas: grupo MLS de XMTP (el servidor guarda solo el id). Públicas, desde el 22-dic-2026: abiertas y **sin** cifrado de extremo a extremo; el servidor guarda los mensajes y la app lo dice. Las anteriores al 24-nov-2026 siguen legibles por el servidor y no se han migrado. |
 | Regalos | Primera edición desde el 23-dic-2026: gratis, tres al día por cuenta, numerados, guardados en el servidor. No están en ninguna blockchain; la versión de Base está escrita y probada, sin desplegar (`docs/gifts/README.md`). |
 | Agente | `ledgerchat-agent` 3.1.0: un agente de IA pide permiso a su dueño en Ledger Chat; se vincula con código o QR desde el teléfono. |
-| Diseño | Sistema publicado por Aztec Network desde el 23-dic-2026 (`docs/design/BRAND.md`); su logo, apagado hasta tener permiso escrito (D-1). |
+| Diseño | Sistema publicado por Aztec Network desde el 23-dic-2026 (`docs/design/BRAND.md`); su logo, encendido el 23-dic-2026 por decisión del operador, con las reglas que publican (`public/brand/README.md`). |
 | Idiomas | Inglés, español, ruso, alemán y chino (`lib/i18n`); textos legales en inglés. |
 | Auditoría | Ninguna externa ni auditor contratado. Revisiones internas: 18 y 19-nov, 6-dic (`SECURITY_REVIEW_2026-12-06.md`) y wallet, 22-dic (`WALLET_2026-12-22.md`). |
 | Despliegue | Railway (`railway.toml`). |
