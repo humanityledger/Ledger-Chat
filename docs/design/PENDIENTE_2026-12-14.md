@@ -320,7 +320,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 143 | Permisos de un rol | **Integrado** (ola 43) | Solo lectura en Gestionar › Miembros: `ROLE_ABILITIES` en `lib/communities/roles.ts`, cada permiso atado a su comprobación del servidor. Fuera: permisos editables por rol y «Guardar» (los roles son fijos; sería función nueva). Corregido: borrar la comunidad era posible para un administrador en `DELETE /api/chat/communities/:id`. |
 | 144 | Canal archivado | Función nueva | No existe archivar un canal. Ola 77: ficha `docs/plan/fichas/144-canal-archivado.md` (Propuesta, **Necesita decisión**): columna nueva `archivedAt`; el servidor lo hace cumplir en las comunidades abiertas (`mayWriteOpen`), pero en las cifradas solo la app de cada miembro, como los demás permisos. Sin código. |
 | 145 | Anuncio fijado | **Integrado** (ola 44) | Título de la publicación fijada en la barra. Fuera: quién la fijó, exportar al calendario y comentarios. |
-| 146 | Silenciar una comunidad | Función nueva | No existe silenciar una comunidad entera. |
+| 146 | Silenciar una comunidad | Función nueva | No existe silenciar una comunidad entera. Ola 81: ficha `docs/plan/fichas/146-silenciar-una-comunidad.md` (Propuesta, **Necesita decisión**): las comunidades no avisan (ni push ni número de no leídos fuera del lector), así que primero se decide si avisan y cómo; sin canal de anuncios. Sin código. |
 
 ### Historias
 
