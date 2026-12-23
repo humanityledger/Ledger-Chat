@@ -13,7 +13,7 @@
 | Paquete | Licencia | Lo trae | ¿Lo importa la interfaz? | Riesgo para la app |
 |---|---|---|---|---|
 | `snarkjs`, `ffjavascript`, `wasmcurves`, `wasmbuilder`, `r1csfile`, `fastfile`, `@iden3/bigarray`, `@iden3/binfileutils` | GPL-3.0 | `snarkjs` (dependencia directa) | No. Además está en `serverExternalPackages` de `next.config.js`: solo lo carga el servidor. | Bajo, si el paquete de F1 lo confirma. |
-| `ua-parser-js` | AGPL-3.0-or-later | `@rainbow-me/rainbowkit` | No hay ningún `import` de RainbowKit en la interfaz (solo un comentario en `components/providers/WalletConnectionBridge.tsx`). | Bajo, si el paquete lo confirma. RainbowKit sobra cuando se cierre la entrada con Ethereum (31-12-2026): quitarlo entonces. |
+| `ua-parser-js` | AGPL-3.0-or-later | `@rainbow-me/rainbowkit`, hasta el 23-dic-2026 | No. RainbowKit no lo importaba nadie y se ha quitado, así que `ua-parser-js` ya no se instala. | Ninguno. |
 | `rpc-websockets` | LGPL-3.0-only | `@solana/web3.js`, `alchemy-sdk` | `alchemy-sdk` sí, pero solo en el servidor: `app/api/ledger/*` y `lib/blockchain/LedgerFlowService.ts`, que solo usa `app/api/ledger/activities` e importa `@/lib/server/provider-keys`. `@solana/web3.js` no se importa. | Bajo, si el paquete lo confirma. |
 | `web3-utils` | LGPL-3.0 | `solidity-coverage`, `@nomicfoundation/hardhat-toolbox` | No (herramientas de contratos). | Ninguno para la app. Debería estar en `devDependencies`. |
 | `pm2` | AGPL-3.0 | `pm2` (dependencia directa) | No (gestor de procesos del servidor). | Ninguno para la app. |

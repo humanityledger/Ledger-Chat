@@ -69,7 +69,8 @@ La historia del registro también volvía a dibujar sus cuatro imágenes en cada
 
 Por decisión del operador. Los de antes eran de la portada aparte del móvil, retirada el 21 de noviembre, y llevaban un mes en rojo: no avisaban de nada. Están en `docs/LANDING.md`, con el de antes al lado, y una prueba comprueba que el documento y los archivos dicen lo mismo.
 
-- Suben tres: el CSS (25 a 68 KB), la imagen principal (2 a 4,2 s) y la nota de rendimiento (0,95 a 0,83). Baja uno: la foto de arriba (120 a 60 KB). El resto no cambia.
+- Suben tres: el CSS (25 a 68 KB), la imagen principal (2 a 4 s) y la nota de rendimiento (0,95 a 0,85). Baja uno: la foto de arriba (120 a 60 KB). El resto no cambia.
+- «Lighthouse CI» pasó en verde en #706: rendimiento 0,88, 0,89 y 0,91 (antes 0,80 y 0,81), contraste y accesibilidad incluidos. La nota de la imagen principal, de 0,58 a 0,69, equivale a unos 3,4 a 3,7 s (antes, 4,8 s).
 - El desplazamiento se mide varias veces y se juzga la pasada del medio: con una sola, el mismo código daba 23 o 46 ms en el mismo minuto. El límite de WebKit es 40 ms.
 
 ## Que el CSS minimizado pinta lo mismo
