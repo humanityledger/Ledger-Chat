@@ -18,6 +18,7 @@ import { isCompressiblePhoto, shrinkPhoto } from './compress-image';
 import { LargeFileError, MAX_LARGE_FILE_BYTES, sendLargeFile, type Progress } from './large-file';
 import { putToPresignedUrl, requestPresignSlots, shouldAttemptDirectPresign } from './presign-upload';
 import { looksLikePlaintextFile } from './file-sniff';
+import { recordDataUsage } from './data-usage';
 import {
   MAX_ATTACHMENT_BYTES,
   encodeAttachmentMessage,
@@ -174,6 +175,7 @@ export async function prepareAttachmentMessage(
       if (!URL_RE.test(up.url) || up.contentDigest !== enc.contentDigest) {
         throw new AttachmentError('The server stored something other than what was sent');
       }
+      recordDataUsage('files', enc.ciphertext.byteLength); // design 222: counted on this device only
       return {
         mode: 'encrypted',
         message: encodeAttachmentMessage({

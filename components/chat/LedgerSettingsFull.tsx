@@ -9,6 +9,7 @@ import { NodeChoiceSheet } from '@/components/chat/settings/NodeChoiceSheet';
 import { PaymentsSettingsSheet } from '@/components/chat/settings/PaymentsSettingsSheet';
 import { PublicTipTokenPicker } from '@/components/chat/settings/PublicTipTokenPicker';
 import { MemoryDiagnostics } from '@/components/chat/settings/MemoryDiagnostics';
+import { DataUsageCard } from '@/components/chat/settings/DataUsageCard';
 import { MessagingStatusPanel } from '@/components/chat/settings/MessagingStatusPanel';
 import { MutedChatsSheet } from '@/components/chat/settings/MutedChatsSheet';
 import { NotificationExceptionsSheet } from '@/components/chat/settings/NotificationExceptionsSheet';
@@ -1656,6 +1657,13 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   </div>
                 );
               })()}
+
+              {/* Design 222: what this device sent and received this month (files and calls), counted here only. */}
+              <DataUsageCard
+                refreshKey={storageTick}
+                dataSaver={settings.call_data_saver === true}
+                onDataSaver={(on) => updateSetting('call_data_saver', on)}
+              />
 
               <MemoryDiagnostics />
 
