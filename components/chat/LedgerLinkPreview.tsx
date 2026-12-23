@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect, useRef } from 'react';
+import { isMessageLink } from '@/lib/chat/message-link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Link2, FileText, Image as ImageIcon, ExternalLink, ChevronRight } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
@@ -118,7 +119,8 @@ export function LinkPreviewCard({ preview, compact = false, onDismiss }: LinkPre
 // ─── Link Detector (finds first URL in text) ─────────────────────────────────
 export function extractFirstUrl(text: string): string | null {
   const match = text.match(/https?:\/\/[^\s]+/);
-  return match ? match[0] : null;
+  // Design 097: a link to a message of this app gets no preview, so its id never reaches our server.
+  return match && !isMessageLink(match[0]) ? match[0] : null;
 }
 
 // ─── Local Preview Cache (avoid refetching same URL) ─────────────────────────
