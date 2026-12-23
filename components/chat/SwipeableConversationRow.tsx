@@ -45,6 +45,8 @@ export interface SwipeableConversationRowProps {
   isMuted?: boolean;
   /** In the archived view (design 044) the archive action brings the chat back: "Move to inbox". */
   isArchived?: boolean;
+  /** While several chats are being selected (design 056) the row does not slide: a tap marks it. */
+  disabled?: boolean;
 }
 
 type Side = "left" | "right";
@@ -83,6 +85,7 @@ export default function SwipeableConversationRow({
   isPinned = false,
   isMuted = false,
   isArchived = false,
+  disabled = false,
 }: SwipeableConversationRowProps) {
   const t = useT();
   const reduced = useReducedMotion();
@@ -163,6 +166,12 @@ export default function SwipeableConversationRow({
     if (closeOpenRow === close) closeOpenRow = null;
   }, [close]);
 
+  // Selecting starts: a row left open closes, so nothing behind it can be tapped.
+  useEffect(() => {
+    if (disabled && openRef.current) settle(null);
+  }, [disabled, settle]);
+  const slides = touch && !disabled;
+
   const onDragStart = useCallback(() => {
     dragged.current = true;
     ticked.current = false;
@@ -201,11 +210,12 @@ export default function SwipeableConversationRow({
     <div ref={rowRef} className="hl-row relative overflow-hidden bg-white" data-swipe-open={open ?? "none"}>
       {/* One colour: the lane the row uncovers is the same white as the row itself, so a swipe never
           shows a second tone behind the chat. */}
-      {touch && RIGHT_W > 0 && <Island side="right" actions={right} width={RIGHT_W} x={x} interactive={open === "right"} onRun={run} name={displayName} />}
-      {touch && LEFT_W > 0 && <Island side="left" actions={left} width={LEFT_W} x={x} interactive={open === "left"} onRun={run} name={displayName} />}
+      {slides && RIGHT_W > 0 && <Island side="right" actions={right} width={RIGHT_W} x={x} interactive={open === "right"} onRun={run} name={displayName} />}
+      {slides && LEFT_W > 0 && <Island side="left" actions={left} width={LEFT_W} x={x} interactive={open === "left"} onRun={run} name={displayName} />}
 
       <motion.div
         drag={touch ? "x" : false}
+        dragListener={!disabled}
         dragDirectionLock
         dragConstraints={{ left: -LEFT_W, right: RIGHT_W }}
         dragElastic={0.12}

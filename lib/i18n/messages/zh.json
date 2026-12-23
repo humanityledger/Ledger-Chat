@@ -7358,5 +7358,21 @@
  "A link opens in your browser. That site sees your IP address, as on any visit.": "链接会在你的浏览器中打开。与任何访问一样，该网站会看到你的 IP 地址。",
  "From the messages already on this device. Photos and files download encrypted and are decrypted here.": "来自此设备上已有的消息。照片和文件以加密形式下载，并在这里解密。",
  "Link previews": "链接预览",
- "Our server reads the page. Its picture and icon load from that site, which sees your IP address.": "我们的服务器读取该页面。其图片和图标从该网站加载，该网站会看到你的 IP 地址。"
+ "Our server reads the page. Its picture and icon load from that site, which sees your IP address.": "我们的服务器读取该页面。其图片和图标从该网站加载，该网站会看到你的 IP 地址。",
+ "Select chats": "选择聊天",
+ "1 chat selected": "已选择 1 个",
+ "{count} chats selected": "已选择 {count} 个",
+ "Selected chats": "已选择的聊天",
+ "Actions for the selected chats": "对所选聊天的操作",
+ "Mark read": "已读",
+ "{count} chats archived": "已归档 {count} 个聊天",
+ "{count} chats moved to your inbox": "已将 {count} 个聊天移到收件箱",
+ "{count} chats muted": "已将 {count} 个聊天设为静音",
+ "{count} chats unmuted": "已恢复 {count} 个聊天的声音",
+ "{count} chats marked as read": "已将 {count} 个聊天标为已读",
+ "{count} chats deleted": "已删除 {count} 个聊天",
+ "Delete {count} chats?": "删除 {count} 个聊天？",
+ "The chats and their messages are removed from your devices. The other people keep their copy. If someone writes again, their chat comes back.": "这些聊天及其消息会从你的设备上移除。其他人保留他们的副本。如果有人再次发来消息，他的聊天会重新出现。",
+ "Delete chats": "删除聊天",
+ "Some chats could not be deleted on this device. They are still in your list.": "部分聊天无法在此设备上删除，它们仍在你的列表中。"
 }

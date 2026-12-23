@@ -7358,5 +7358,21 @@
  "A link opens in your browser. That site sees your IP address, as on any visit.": "Ссылка открывается в вашем браузере. Сайт видит ваш IP-адрес, как при любом посещении.",
  "From the messages already on this device. Photos and files download encrypted and are decrypted here.": "Из сообщений, которые уже есть на этом устройстве. Фото и файлы загружаются в зашифрованном виде и расшифровываются здесь.",
  "Link previews": "Предпросмотр ссылок",
- "Our server reads the page. Its picture and icon load from that site, which sees your IP address.": "Наш сервер читает страницу. Её изображение и значок загружаются с этого сайта, который видит ваш IP-адрес."
+ "Our server reads the page. Its picture and icon load from that site, which sees your IP address.": "Наш сервер читает страницу. Её изображение и значок загружаются с этого сайта, который видит ваш IP-адрес.",
+ "Select chats": "Выбрать чаты",
+ "1 chat selected": "Выбран 1 чат",
+ "{count} chats selected": "Выбрано чатов: {count}",
+ "Selected chats": "Выбранные чаты",
+ "Actions for the selected chats": "Действия с выбранными чатами",
+ "Mark read": "Прочитано",
+ "{count} chats archived": "Чатов в архиве: {count}",
+ "{count} chats moved to your inbox": "Чатов перемещено во входящие: {count}",
+ "{count} chats muted": "Чатов без звука: {count}",
+ "{count} chats unmuted": "Звук включён в чатах: {count}",
+ "{count} chats marked as read": "Отмечено прочитанными чатов: {count}",
+ "{count} chats deleted": "Удалено чатов: {count}",
+ "Delete {count} chats?": "Удалить чаты ({count})?",
+ "The chats and their messages are removed from your devices. The other people keep their copy. If someone writes again, their chat comes back.": "Чаты и их сообщения удаляются с ваших устройств. У других людей остаётся их копия. Если кто-то снова напишет, его чат вернётся.",
+ "Delete chats": "Удалить чаты",
+ "Some chats could not be deleted on this device. They are still in your list.": "Некоторые чаты не удалось удалить на этом устройстве. Они остались в списке."
 }
