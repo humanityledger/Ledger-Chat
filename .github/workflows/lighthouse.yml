@@ -60,8 +60,7 @@ jobs:
           ENCLAVE_PIN_PEPPER: test_pepper_secret_minimum_32_chars
           ENCLAVE_PIN_SECRET: test_pin_secret_minimum_32_chars
 
-      # The phone landing (components/landing/mobile): mobile form factor, simulated 4G, on /.
-      # Lighthouse's mobile user agent is an Android phone, so it gets the phone tree.
+      # The landing on a phone: mobile form factor, simulated 4G, on /. Budgets: docs/LANDING.md.
       - name: Run Lighthouse CI (phone landing)
         if: always()
         run: lhci autorun --config=./lighthouserc.mobile.json

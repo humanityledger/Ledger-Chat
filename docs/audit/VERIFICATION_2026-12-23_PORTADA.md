@@ -65,6 +65,13 @@ La historia del registro también volvía a dibujar sus cuatro imágenes en cada
 - `scripts/ui/mobile-budget.mjs` seguía pidiendo la portada aparte del móvil, retirada el 21 de noviembre, y se paraba antes de medir. «Landing in WebKit» no podía salir en verde desde ese día. Ahora mide la portada que hay: JavaScript propio 55,8 KB (límite 60), foto 49,8 KB (límite 120) y **CSS 65,1 KB, por encima de su límite de 25**.
 - La rama de laboratorio `claude/lab-webkit-frames`, que solo servía para medir, se fusionó en `main` por error (#691) y dejó `scripts/ui/landing-webkit.mjs` sin sus comprobaciones. Se restaura entero, y ahora además dice dónde están los fotogramas más lentos.
 
+## Los límites, ajustados a la portada que hay (17:00)
+
+Por decisión del operador. Los de antes eran de la portada aparte del móvil, retirada el 21 de noviembre, y llevaban un mes en rojo: no avisaban de nada. Están en `docs/LANDING.md`, con el de antes al lado, y una prueba comprueba que el documento y los archivos dicen lo mismo.
+
+- Suben tres: el CSS (25 a 68 KB), la imagen principal (2 a 4,2 s) y la nota de rendimiento (0,95 a 0,83). Baja uno: la foto de arriba (120 a 60 KB). El resto no cambia.
+- El desplazamiento se mide varias veces y se juzga la pasada del medio: con una sola, el mismo código daba 23 o 46 ms en el mismo minuto. El límite de WebKit es 40 ms.
+
 ## Que el CSS minimizado pinta lo mismo
 
 Se abrieron 12 páginas y pantallas a 390 px y 6 a 1440 px con las hojas sin minimizar y con las minimizadas, y se comparó cada propiedad calculada de cada elemento. Las diferencias son la hora de `/status`, un contador del tablero, dos maneras de escribir el mismo degradado y los dos estilos de `/connect` de arriba.
