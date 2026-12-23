@@ -12,6 +12,10 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 23-Dic-Notificaciones (Claude, a petición del operador) | claude/notificaciones
+  - La campana de Chats mostraba un «1» que volvía: dos sondeos escribían el mismo número (inbox y solicitudes), el panel no mostraba ni marcaba leídas las notificaciones personales, las filas globales compartían un único «leído» y el sondeo de solicitudes vivía dentro del efecto del chat abierto.
+  - Ahora: número = solicitudes pendientes + notificaciones personales sin leer (lib/notifications/inbox.ts); el panel muestra «Actividad», marca leído en el servidor y abre el chat de «X aceptó tu solicitud»; al cerrar se vuelve a contar; caché v2 borrada en cada creación.
+  - Evidencia: vitest test/unit/notifications/bell.test.ts 11/11, i18n coverage 6/6, check:copy, check:patterns, check:brand.
 - [~] SESSION 23-Dic-AuditoriaSeguridad (Claude, a petición del operador) | claude/blindar-relevo-historial
   - Informe: docs/audit/AUDITORIA_SEGURIDAD_2026-12-23.md (12 piezas, por orden de riesgo).
   - Corregido: el relevo de historial (#660) pregunta en el dispositivo que responde (Enviar / No enviar; silencio = no; nada se lee antes del sí), sirve cada instalación una vez y solo acepta copias anteriores al primer mensaje descifrado en ese dispositivo (ChatDatabase.earliestNativeAt). Traducciones es/de/ru/zh.
