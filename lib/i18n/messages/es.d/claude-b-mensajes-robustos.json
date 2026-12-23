@@ -1,0 +1,7 @@
+{
+ "Private payment (legacy message)": "Pago privado (mensaje antiguo)",
+ "Private tip (legacy message)": "Propina privada (mensaje antiguo)",
+ "This message is from an older version. It is only text and does not prove a payment: any amount in it is unverified. Your wallet shows what you have received.": "Este mensaje es de una versión anterior. Es solo texto y no demuestra un pago: cualquier importe que incluya está sin verificar. Tu wallet muestra lo que has recibido.",
+ "Marked as paid by the sender": "Marcada como pagada por quien la envía",
+ "Overdue": "Vencida"
+}

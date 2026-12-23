@@ -413,9 +413,9 @@ export const formatMessagePreview = (content: string): string => {
     }
     return 'Invoice';
   }
-  if (cleanContent.startsWith('__ZK_TIP__')) return 'Private tip sent';
+  if (cleanContent.startsWith('__ZK_TIP__')) return 'Private tip (legacy message)';
   if (cleanContent.startsWith('__ZK_STREAM__')) return 'Payment stream';
-  if (cleanContent.startsWith('__ZK_MONEY_PAYMENT__')) return 'Private payment';
+  if (cleanContent.startsWith('__ZK_MONEY_PAYMENT__')) return 'Private payment (legacy message)';
   if (cleanContent.startsWith('__ZK_ESCROW__')) return 'Escrow (legacy message)';
   if (cleanContent.startsWith('__REACT__')) return '';
   if (cleanContent.startsWith('__EDIT__')) return 'Message updated';

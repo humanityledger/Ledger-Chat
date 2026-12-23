@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The stylesheets of the whole app are minified: the build replaced Next's list of minimizers with the one for scripts,
   and the one for CSS was lost with it. The landing sends and does less on a phone (language select, masks, hero picture, frames
   of the folding phone, scroll), and the frames of the folding phone are decoded in a worker. Evidence and what is still over budget: `VERIFICATION_2026-12-23_PORTADA.md`.
+- Dependencies: `npm audit` goes from 26 advisories to none. RainbowKit, which nothing imported, is gone, and an AGPL package
+  with it; `koa`, under Aztec's packages, is 3.3.1. Evidence: `VERIFICATION_2026-12-23_DEPENDENCIAS.md`.
 - Chat: themes Lime and Ink, wallpapers Cipher, Cipher on lime and Cipher on ink.
 - Documents: README, STATUS, START_HERE, TRUST, the Aztec listing pack, `llms.txt` and the
   post-quantum page say what is true on this date.

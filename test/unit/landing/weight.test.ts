@@ -95,7 +95,7 @@ describe('the scroll', () => {
     const frame = motion.slice(motion.indexOf('const read = () => {'), motion.indexOf('const onScroll'));
     expect(frame.lastIndexOf('getBoundingClientRect')).toBeLessThan(frame.indexOf('setProperty'));
     expect(read(`${site}/site.module.css`)).toMatch(/@property --py \{ syntax: '<number>'; inherits: false;/);
-    expect(read(`${site}/IdentityShowcase.tsx`)).toContain('if (written[name] !== next)');
+    expect(read(`${site}/IdentityShowcase.tsx`)).toContain('if (was[name] !== next)');
   });
 
   it('a step of the sign-up story does not draw its pictures again', () => {
@@ -105,10 +105,18 @@ describe('the scroll', () => {
     expect(scene).not.toMatch(/\bstep\b/);
   });
 
+  it('a picture of the story that cannot be seen is neither drawn nor a layer', () => {
+    const show = read(`${site}/IdentityShowcase.tsx`);
+    for (const part of ['doc', 'face', 'proof', 'card']) expect(show).toMatch(new RegExp(`seen\\(${part}, `));
+    const css = read(`${site}/immersive.module.css`);
+    expect(css).toContain('.stage [data-out] { visibility: hidden; }');
+    expect(css.slice(css.indexOf('\n.dot {'), css.indexOf('\n.shield {'))).not.toMatch(/transform: translate3d/);
+  });
+
   it('the checks in CI look at the landing there is, and at all of it', () => {
     expect(read('scripts/ui/mobile-budget.mjs')).toContain(`html.includes('data-site="public"')`);
     const scroll = read('scripts/ui/landing-webkit.mjs');
-    for (const part of ['nothing is visible', 'process.exit(blank || slow ? 1 : 0)', 'long animation frames over 50 ms', 'r.p95 > limits.rafP95', 'r.p95 > WEBKIT_P95']) expect(scroll).toContain(part);
+    for (const part of ['nothing is visible', 'process.exit(blank || slow ? 1 : 0)', 'long animation frames over 50 ms', 'r.p95 > limits.rafP95', 'r.p95 > limit', 'WEBKIT_TIMES_EMPTY = 2.5']) expect(scroll).toContain(part);
   });
 
   it('the budgets are the ones written down, and only the operator raises them', () => {

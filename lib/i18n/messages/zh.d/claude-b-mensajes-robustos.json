@@ -1,0 +1,7 @@
+{
+ "Private payment (legacy message)": "私密付款（旧版消息）",
+ "Private tip (legacy message)": "私密打赏（旧版消息）",
+ "This message is from an older version. It is only text and does not prove a payment: any amount in it is unverified. Your wallet shows what you have received.": "此消息来自旧版本。它只是文字，不能证明付款：其中的任何金额均未经验证。你实际收到的款项请以钱包为准。",
+ "Marked as paid by the sender": "发送方标记为已付款",
+ "Overdue": "已逾期"
+}

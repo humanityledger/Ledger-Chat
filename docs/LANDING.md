@@ -28,10 +28,10 @@ landing gets worse. The ones before were for the phone landing retired in Novemb
 | JavaScript of the page, gzip, without the framework | `scripts/ui/mobile-budget.mjs` | 60 KB | 60 KB |
 | CSS, gzip | `scripts/ui/mobile-budget.mjs` | 68 KB | 25 KB |
 | Hero picture, its largest file for a phone | `scripts/ui/mobile-budget.mjs` | 60 KB | 120 KB |
-| Largest paint, simulated phone | `lighthouserc.mobile.json` | 4.2 s | 2 s |
-| Performance | `lighthouserc.mobile.json` | 0.83 | 0.95 |
+| Largest paint, simulated phone | `lighthouserc.mobile.json` | 4 s | 2 s |
+| Performance | `lighthouserc.mobile.json` | 0.85 | 0.95 |
 | Blocked time, layout shift, contrast, accessibility | `lighthouserc.mobile.json` | 100 ms, 0.02, all, 0.95 | the same |
-| Scroll on an iPhone 15 (WebKit), 95th percentile between frames | `scripts/ui/landing-webkit.mjs` | 40 ms, the middle of five passes | 28.5 ms, one pass |
+| Scroll on an iPhone 15 (WebKit), 95th percentile between frames | `scripts/ui/landing-webkit.mjs` | 2.5 times the same scroll with the page hidden, 40 ms at least; the middle of five passes | 28.5 ms, one pass |
 | Scroll on a Pixel 7, processor 4 times slower | `scripts/ui/landing-webkit.mjs` | 25 ms and no frame over 50 ms, most of three passes | the same, one pass |
 
 A budget goes down when the page gets lighter. It goes up only with the operator's word and a line here.

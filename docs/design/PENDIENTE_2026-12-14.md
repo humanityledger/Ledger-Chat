@@ -15,6 +15,8 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 23-dic, ola 77 (comunidades, fichas del bloque C):** fichas de 135, 139 y 144, las tres «Necesita decisión» del operador; sin código. 146 (silenciar una comunidad) queda para la siguiente ola de fichas: las publicaciones de las comunidades no avisan hoy (`lib/xmtp/group-routing.ts`), así que no hay nada que silenciar. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta y las «Falta una parte» con el motivo de su fila. 198 filas en «Integrado» según `scripts/design/map-status.py` sobre `main` adc5e0f.
+
 **Actualización 23-dic, ola 76 (tema oscuro en la conversación, bloque B):** integrada 230; solo presentación, sin datos, ajustes ni red nuevos. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta y las «Falta una parte» que quedan con el motivo de su fila. 198 filas en «Integrado» según `scripts/design/map-status.py` con esta ola.
 
 **Actualización 23-dic, ola 75 (cámara dentro de la app, bloque C):** integrada 086 con su ficha, solo en el dispositivo: nada nuevo se guarda ni sale salvo lo que ya se enviaba, cifrado. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta y las «Falta una parte» con el motivo de su fila. 197 filas en «Integrado» según `scripts/design/map-status.py` sobre `main` 8efdada.
@@ -302,15 +304,15 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 132 | Archivos de la comunidad | Solo diseño | `CommunityMediaSheet`. |
 | 133 | Invitación caducada | Solo diseño | Caducidad de invitaciones en `app/api/chat/communities/join`. |
 | 134 | Solicitud de entrada enviada | **Integrado** (ola 41) | `JoinRequestSentSheet` en lugar del aviso, desde la pestaña Comunidades y desde el enlace de invitación. Fuera: «Te avisaremos aquí» (no hay aviso al aprobar) y «Retirar la solicitud» (no hay ruta). |
-| 135 | Normas de la comunidad | Función nueva | No existen normas de la comunidad. |
+| 135 | Normas de la comunidad | Función nueva | No existen normas de la comunidad. Ola 77: ficha `docs/plan/fichas/135-normas-de-la-comunidad.md` (Propuesta, **Necesita decisión**): la descripción del grupo de XMTP lleva la marca `hl.community.v1` y no sirve; o una columna nueva en el servidor (en claro, revisada en las públicas, pantalla 220) o una publicación fijada cifrada con lo que ya hace 145. Sin código. |
 | 137 | Modo lento activo | Solo diseño | Modo lento (`lib/communities/settings.ts`). |
 | 138 | Comunidad antigua en solo lectura | Solo diseño | Decidido (16-12): nada se borra; el tablero sin fecha de borrado. Comunidades antiguas en solo lectura: `lib/communities/legacy.ts`. |
-| 139 | Transferir la propiedad | Función nueva | No existe transferir la propiedad. |
+| 139 | Transferir la propiedad | Función nueva | No existe transferir la propiedad, y el dueño no puede irse (`DELETE …/members`). Ola 77: ficha `docs/plan/fichas/139-transferir-la-propiedad.md` (Propuesta, **Necesita decisión**): a quién se transfiere, la confirmación (el tablero pide la llave de acceso, que toca `passkey.ts`) y el registro para moderación; en XMTP el super admin de cada canal es quien lo creó y hay que añadir a la nueva persona (`addSuperAdmin`). Sin código. |
 | 140 | Encuesta en un canal | **Integrado** (ola 45) | Dice que no es anónima; resultados en gris. Fuera: fecha de cierre. |
 | 141 | Moderación: denuncias resueltas | Función nueva | No hay historial de denuncias resueltas. |
 | 142 | Invitaciones a comunidades recibidas | Función nueva | No hay bandeja de invitaciones a comunidades recibidas. |
 | 143 | Permisos de un rol | **Integrado** (ola 43) | Solo lectura en Gestionar › Miembros: `ROLE_ABILITIES` en `lib/communities/roles.ts`, cada permiso atado a su comprobación del servidor. Fuera: permisos editables por rol y «Guardar» (los roles son fijos; sería función nueva). Corregido: borrar la comunidad era posible para un administrador en `DELETE /api/chat/communities/:id`. |
-| 144 | Canal archivado | Función nueva | No existe archivar un canal. |
+| 144 | Canal archivado | Función nueva | No existe archivar un canal. Ola 77: ficha `docs/plan/fichas/144-canal-archivado.md` (Propuesta, **Necesita decisión**): columna nueva `archivedAt`; el servidor lo hace cumplir en las comunidades abiertas (`mayWriteOpen`), pero en las cifradas solo la app de cada miembro, como los demás permisos. Sin código. |
 | 145 | Anuncio fijado | **Integrado** (ola 44) | Título de la publicación fijada en la barra. Fuera: quién la fijó, exportar al calendario y comentarios. |
 | 146 | Silenciar una comunidad | Función nueva | No existe silenciar una comunidad entera. |
 

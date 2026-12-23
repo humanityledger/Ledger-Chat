@@ -69,8 +69,15 @@ La historia del registro también volvía a dibujar sus cuatro imágenes en cada
 
 Por decisión del operador. Los de antes eran de la portada aparte del móvil, retirada el 21 de noviembre, y llevaban un mes en rojo: no avisaban de nada. Están en `docs/LANDING.md`, con el de antes al lado, y una prueba comprueba que el documento y los archivos dicen lo mismo.
 
-- Suben tres: el CSS (25 a 68 KB), la imagen principal (2 a 4,2 s) y la nota de rendimiento (0,95 a 0,83). Baja uno: la foto de arriba (120 a 60 KB). El resto no cambia.
+- Suben tres: el CSS (25 a 68 KB), la imagen principal (2 a 4 s) y la nota de rendimiento (0,95 a 0,85). Baja uno: la foto de arriba (120 a 60 KB). El resto no cambia.
+- «Lighthouse CI» pasó en verde en #706: rendimiento 0,88, 0,89 y 0,91 (antes 0,80 y 0,81), contraste y accesibilidad incluidos. La nota de la imagen principal, de 0,58 a 0,69, equivale a unos 3,4 a 3,7 s (antes, 4,8 s).
 - El desplazamiento se mide varias veces y se juzga la pasada del medio: con una sola, el mismo código daba 23 o 46 ms en el mismo minuto. El límite de WebKit es 40 ms.
+
+«Landing in WebKit» pasó en verde en #706 y en #707, por primera vez desde el 21 de noviembre: pasadas de 39, 39, 38, 45 y 45 ms (la del medio, 39) y de 30, 26, 43, 34 y 37 (la del medio, 34).
+
+Con 39 sobre 40 no sobra margen, así que la historia del registro hace menos: cada valor se escribe en la imagen que lo usa y no en toda la historia, la imagen que no se ve no se pinta, y los 64 puntos de la prueba ya no piden una capa cada uno (`translate` en lugar de `translate3d`). Se ve igual en las diez posiciones comparadas a 390 px.
+
+En #710, con la historia ya más ligera, la pasada del medio dio 44 en otra máquina (49, 43, 44, 42, 50) y la comprobación salió en rojo: 40 ms fijos no distinguen una página más lenta de una máquina más lenta. Desde entonces se mide también la máquina, desplazando la página oculta, y la portada puede tardar 2,5 veces eso (40 ms como mínimo). **No se puede afirmar que #710 mejore el iPhone:** en esa pasada los fotogramas lentos ya no caían en la historia del registro, pero el total no bajó.
 
 ## Que el CSS minimizado pinta lo mismo
 

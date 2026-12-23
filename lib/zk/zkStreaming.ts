@@ -269,13 +269,3 @@ export function cancelStream(streamId: string, callerAddress: string): { success
 export function encodeStreamPayload(stream: ZkPaymentStream): string {
   return `__ZK_STREAM__:${JSON.stringify(stream)}`;
 }
-
-export function parseStreamPayload(content: string): ZkPaymentStream | null {
-  if (!content || !content.startsWith('__ZK_STREAM__:')) return null;
-  try {
-    const raw = content.slice('__ZK_STREAM__:'.length);
-    return JSON.parse(raw) as ZkPaymentStream;
-  } catch {
-    return null;
-  }
-}

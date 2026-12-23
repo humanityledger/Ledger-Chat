@@ -456,26 +456,6 @@ export function payBounty(bountyId: string): ZkBounty | null {
 
 // ─── Payload Encoding ──────────────────────────────────────────────────────────
 
-export function encodeTipPayload(tip: ZkTip): string {
-  return `__ZK_TIP__:${JSON.stringify(tip)}`;
-}
-
-export function parseTipPayload(content: string): ZkTip | null {
-  if (!content?.startsWith('__ZK_TIP__:')) return null;
-  try { return JSON.parse(content.substring('__ZK_TIP__:'.length)) as ZkTip; }
-  catch { return null; }
-}
-
-export function encodeBountyPayload(bounty: ZkBounty): string {
-  return `__ZK_BOUNTY__:${JSON.stringify(bounty)}`;
-}
-
-export function parseBountyPayload(content: string): ZkBounty | null {
-  if (!content?.startsWith('__ZK_BOUNTY__:')) return null;
-  try { return JSON.parse(content.substring('__ZK_BOUNTY__:'.length)) as ZkBounty; }
-  catch { return null; }
-}
-
 // ─── Community Statistics ──────────────────────────────────────────────────────
 
 /**

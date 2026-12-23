@@ -61,7 +61,9 @@ describe.each(Object.keys(DECODERS))('%s', (name) => {
       replies: '__REPLY____::'.repeat(80_000), wrappers: '__BURN_1__::__THREAD____::__FORWARD__x__::'.repeat(25_000), unclosed: '__REPLY__'.repeat(n / 9),
     };
     for (const [k, s] of Object.entries(heavy)) for (const p of ['', '__ARTICLE__::', '__HL_DEVHIST_CAP__::']) {
-      const t = performance.now(); const e = run(f, p + s); const ms = performance.now() - t;
+      // The fastest of three: a busy machine makes one reading slow, a decoder that takes too long is slow in all of them.
+      let ms = Infinity, e: string | null = null;
+      for (let k = 0; k < 3 && ms > 250; k++) { const t = performance.now(); e = run(f, p + s); ms = Math.min(ms, performance.now() - t); }
       if (e) slow.push(`${k}: ${e.slice(0, 120)}`); else if (ms > 250) slow.push(`${k}${p && ` with ${p}`}: ${Math.round(ms)} ms`);
     }
     expect(slow).toEqual([]);

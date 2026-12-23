@@ -969,26 +969,6 @@ export function cancelEscrow(escrowId: string): ZkEscrowState | null {
 
 // ─── Payload Encoding ──────────────────────────────────────────────────────────
 
-export function encodeZkPaymentPayload(result: ZkPaymentResult): string {
-  return `__ZK_MONEY_PAYMENT__:${JSON.stringify(result)}`;
-}
-
-export function parseZkPaymentPayload(content: string): ZkPaymentResult | null {
-  if (!content?.startsWith('__ZK_MONEY_PAYMENT__:')) return null;
-  try { return JSON.parse(content.substring('__ZK_MONEY_PAYMENT__:'.length)) as ZkPaymentResult; }
-  catch { return null; }
-}
-
-export function encodeEscrowPayload(escrow: ZkEscrowState): string {
-  return `__ZK_ESCROW__:${JSON.stringify(escrow)}`;
-}
-
-export function parseEscrowPayload(content: string): ZkEscrowState | null {
-  if (!content?.startsWith('__ZK_ESCROW__:')) return null;
-  try { return JSON.parse(content.substring('__ZK_ESCROW__:'.length)) as ZkEscrowState; }
-  catch { return null; }
-}
-
 // ─── Formatting ────────────────────────────────────────────────────────────────
 
 export function formatAmount(amount: string, token: string): string {
