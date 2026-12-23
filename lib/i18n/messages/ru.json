@@ -7440,5 +7440,13 @@
  "Mute their stories": "Скрыть истории",
  "They won't appear at the top of your chats": "Они не будут показываться над вашими чатами",
  "{name} isn't told that you muted their stories. Your chat doesn't change.": "{name} не узнает, что вы скрыли истории. Ваш чат не меняется.",
- "Muted stories": "Скрытые истории"
+ "Muted stories": "Скрытые истории",
+ "Open source we use, and our own licence": "Открытый код, который мы используем, и наша лицензия",
+ "Ledger Chat's licence": "Лицензия Ledger Chat",
+ "The list could not be loaded. It is made when the app is built.": "Не удалось загрузить список. Он создаётся при сборке приложения.",
+ "Open source we use: {n} packages, each with the licence it declares.": "Открытый код, который мы используем: {n} пакетов, у каждого — заявленная им лицензия.",
+ "Search packages": "Поиск пакетов",
+ "No package matches «{q}».": "Нет пакетов по запросу «{q}».",
+ "Not stated": "Не указана",
+ "Show more ({n} left)": "Показать ещё (осталось {n})"
 }
