@@ -17,9 +17,6 @@ import {
 import { bubbleClasses } from '@/lib/chat/bubbleStyles';
 import { toast } from 'sonner';
 import { decodeCallEntry, callEntryLabel, callSummaryOf, formatDuration, CALL_LOG_PREFIX } from '@/lib/chat/callLog';
-import { parseZkPaymentPayload, parseEscrowPayload, ZkPaymentResult } from '@/lib/zk/zkMoney';
-import { parseTipPayload, ZkTip } from '@/lib/zk/zkCommunityPayments';
-import { parseStreamPayload } from '@/lib/zk/zkStreaming';
 import { parseInvoicePayload, ZkInvoice } from '@/lib/zk/zkInvoice';
 import { CustomAudioPlayer } from './CustomAudioPlayer';
 import { PREMIUM_STICKERS, RenderPremiumSticker } from './StickerPicker';
@@ -43,6 +40,7 @@ import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { isArticleMessage } from '@/lib/chat/article';
 import { ArticleBubble } from './article/ArticleBubble';
+import { MessageBoundary } from './MessageBoundary';
 
 // Loaded only when a conversation contains an agreement message.
 const AgreementCard = dynamic(() => import('./AgreementCard').then((m) => m.AgreementCard), { ssr: false });
@@ -76,20 +74,6 @@ function CardLabel({ icon, children, aside }: { icon: React.ReactNode; children:
       </span>
       {aside}
     </div>
-  );
-}
-
-/**
- * Legacy chat cards (__ZK_MONEY_PAYMENT__ / tip). They announce a payload.
- * They are not an Aztec transfer and they do not move HLC or Fee Juice.
- */
-function DemoNote() {
-  const tr = useT();
-  return (
-    <p className="mt-3 flex items-start gap-2 text-[13px] leading-snug text-[#8f5b00] bg-[#fdf5e6] border border-[#f1dcb0] rounded-xl px-3 py-2">
-      <Info size={14} strokeWidth={2} className="mt-[1px] shrink-0" aria-hidden="true" />
-      {tr("This chat card does not move funds. A private payment is the wallet transfer, not this message.")}
-    </p>
   );
 }
 
@@ -291,85 +275,28 @@ const TipBubble = React.memo(({ content, isMe }: { content: string; isMe: boolea
 });
 TipBubble.displayName = 'TipBubble';
 
-// ─── Private payment (Aztec, experimental) ───────────────────────────────────
-const ZkPaymentBubble = React.memo(({ content }: { content: string; isMe: boolean }) => {
+// ─── Older cards ─────────────────────────────────────────────────────────────
+// `__ZK_MONEY_PAYMENT__:`, `__ZK_TIP__:`, `__ZK_ESCROW__:` and `__ZK_STREAM__:` are plain JSON any peer can
+// type. The app no longer sends the first three. None of them shows an amount, a name or an action from the
+// message: the card only says what kind of older message it is, so nothing in it has to be read.
+const LEGACY_CARDS = {
+  payment: { icon: <Lock size={12} strokeWidth={2.2} />, label: "Private payment (legacy message)", text: "This message is from an older version. It is only text and does not prove a payment: any amount in it is unverified. Your wallet shows what you have received." },
+  tip: { icon: <Heart size={13} strokeWidth={2} />, label: "Private tip (legacy message)", text: "This message is from an older version. It is only text and does not prove a payment: any amount in it is unverified. Your wallet shows what you have received." },
+  escrow: { icon: <Lock size={12} strokeWidth={2.2} />, label: "Escrow (legacy message)", text: "This message is from an older version and is not backed by a contract: nothing is locked, and any amount in it is unverified. Only agreement cards opened from Agreements are on Aztec." },
+  stream: { icon: <Waves size={13} strokeWidth={2} />, label: "Payment stream (legacy message)", text: "This message is from an older version and is not backed by a contract: nothing is streaming, and any amount in it is unverified. Real streams are opened from Private agreement → Stream." },
+} as const;
+
+const LegacyCard = React.memo(({ kind }: { kind: keyof typeof LEGACY_CARDS }) => {
   const tr = useT();
-  const result: ZkPaymentResult | null = parseZkPaymentPayload(content);
-  // A chat message only announces a payment. Balances are never credited from it.
-  if (!result) return null;
+  const c = LEGACY_CARDS[kind];
   return (
     <div className={`${CARD} min-w-[240px] max-w-[320px] p-4`}>
-      <CardLabel icon={<Lock size={12} strokeWidth={2.2} />}>{tr("Private payment")}</CardLabel>
-      <p className="text-[24px] font-semibold tracking-[-0.02em] tabular-nums text-[#141900] mt-2.5">
-        {result.amount} <span className="text-[15px] font-medium text-[#626554]">{result.token}</span>
-      </p>
-      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[13px]">
-        <dt className="text-[#626554]">{tr("From")}</dt>
-        <dd className="text-[#141900] truncate text-right tabular-nums">{result.senderTag}</dd>
-        <dt className="text-[#626554]">{tr("To")}</dt>
-        <dd className="text-[#141900] truncate text-right tabular-nums">{result.recipientTag}</dd>
-      </dl>
-      {result.memo && (
-        <p className="mt-3 lg-recessed border border-[#e8e8e6] px-3 py-2 rounded-xl text-[14px] text-[#4b4f3b]">{result.memo}</p>
-      )}
-      <DemoNote />
+      <CardLabel icon={c.icon}>{tr(c.label)}</CardLabel>
+      <p className="mt-2 text-[14px] text-[#4b4f3b] leading-snug">{tr(c.text)}</p>
     </div>
   );
 });
-ZkPaymentBubble.displayName = 'ZkPaymentBubble';
-
-// ─── Escrow ──────────────────────────────────────────────────────────────────
-// `__ZK_ESCROW__:` is plain JSON any peer can type: it never renders as an escrow with amounts or actions.
-const ZkEscrowBubble = React.memo(({ content }: { content: string; isMe: boolean }) => {
-  const tr = useT();
-  if (!parseEscrowPayload(content)) return null;
-  return (
-    <div className={`${CARD} min-w-[240px] max-w-[320px] p-4`}>
-      <CardLabel icon={<Lock size={12} strokeWidth={2.2} />}>{tr("Escrow (legacy message)")}</CardLabel>
-      <p className="mt-2 text-[14px] text-[#4b4f3b] leading-snug">
-        {tr("This message is from an older version and is not backed by a contract: nothing is locked, and any amount in it is unverified. Only agreement cards opened from Agreements are on Aztec.")}
-      </p>
-    </div>
-  );
-});
-ZkEscrowBubble.displayName = 'ZkEscrowBubble';
-
-// ─── Private tip ─────────────────────────────────────────────────────────────
-const ZkTipBubble = React.memo(({ content }: { content: string; isMe: boolean }) => {
-  const tr = useT();
-  const tip: ZkTip | null = parseTipPayload(content);
-  if (!tip) return null;
-  return (
-    <div className={`${CARD} min-w-[220px] max-w-[300px] p-4`}>
-      <CardLabel icon={<Heart size={13} strokeWidth={2} />}>{tr("Private tip")}</CardLabel>
-      <p className="text-[24px] font-semibold tracking-[-0.02em] tabular-nums text-[#141900] mt-2.5">
-        {tip.amount} <span className="text-[15px] font-medium text-[#626554]">{tip.token}</span>
-      </p>
-      <p className="text-[13px] text-[#626554] mt-1 truncate">{tr("From {senderTag} to {recipientTag}", { senderTag: tip.senderTag, recipientTag: tip.recipientTag })}</p>
-      {tip.message && (
-        <p className="mt-3 lg-recessed border border-[#e8e8e6] px-3 py-2 rounded-xl text-[14px] text-[#4b4f3b]">{tip.message}</p>
-      )}
-      <DemoNote />
-    </div>
-  );
-});
-ZkTipBubble.displayName = 'ZkTipBubble';
-
-// ─── Payment stream ──────────────────────────────────────────────────────────
-// `__ZK_STREAM__:` is plain JSON any peer can type: no amounts or live "paid" progress from it (same closure as escrow).
-const ZkStreamBubble = React.memo(({ content }: { content: string; isMe: boolean }) => {
-  const tr = useT();
-  if (!parseStreamPayload(content)) return null;
-  return (
-    <div className={`${CARD} min-w-[240px] max-w-[320px] p-4`}>
-      <CardLabel icon={<Waves size={13} strokeWidth={2} />}>{tr("Payment stream (legacy message)")}</CardLabel>
-      <p className="mt-2 text-[14px] text-[#4b4f3b] leading-snug">
-        {tr("This message is from an older version and is not backed by a contract: nothing is streaming, and any amount in it is unverified. Real streams are opened from Private agreement → Stream.")}
-      </p>
-    </div>
-  );
-});
-ZkStreamBubble.displayName = 'ZkStreamBubble';
+LegacyCard.displayName = 'LegacyCard';
 
 // ─── Invoice ─────────────────────────────────────────────────────────────────
 const ZkInvoiceBubble = React.memo(({ content, isMe }: { content: string; isMe: boolean }) => {
@@ -384,8 +311,10 @@ const ZkInvoiceBubble = React.memo(({ content, isMe }: { content: string; isMe: 
     );
   }
   const overdue = invoice.status === 'unpaid' && invoice.dueDate < Date.now();
-  const state = invoice.status === 'paid' ? 'Paid' : overdue ? 'Overdue' : 'Unpaid';
-  const dot = invoice.status === 'paid' ? 'bg-[#3d6b00]' : overdue ? 'bg-[#c0362c]' : 'bg-[#93958a]';
+  // The status is a word in the other person's message: from them, "paid" is their claim, never a green tick.
+  const claimed = invoice.status === 'paid' && !isMe;
+  const state = claimed ? tr('Marked as paid by the sender') : invoice.status === 'paid' ? tr('Paid') : overdue ? tr('Overdue') : tr('Unpaid');
+  const dot = invoice.status === 'paid' && !claimed ? 'bg-[#3d6b00]' : overdue ? 'bg-[#c0362c]' : 'bg-[#93958a]';
   return (
     <div className={`${CARD} min-w-[260px] max-w-[320px] p-4`}>
       <CardLabel
@@ -394,7 +323,7 @@ const ZkInvoiceBubble = React.memo(({ content, isMe }: { content: string; isMe: 
       >{tr("Invoice {invoiceNumber}", { invoiceNumber: invoice.invoiceNumber })}
       </CardLabel>
       <p className="text-[12px] text-[#626554] mt-1">{tr("Status as sent by the issuer. Paying goes only to their verified Aztec address.")}</p>
-      <p className="text-[15.5px] font-semibold text-[#141900] mt-2.5 truncate">{tr(invoice.title)}</p>
+      <p className="text-[15.5px] font-semibold text-[#141900] mt-2.5 truncate">{invoice.title}</p>
       <p className="text-[13px] text-[#626554] mt-0.5 truncate">{tr("From {senderTag} to {recipientTag}", { senderTag: invoice.senderTag, recipientTag: invoice.recipientTag })}</p>
       <div className="mt-3 space-y-1">
         {invoice.items.slice(0, 3).map((it, i) => (
@@ -708,7 +637,7 @@ const MessageTicks = React.memo(({ status, readReceipts, inBubble = false }: { s
 });
 MessageTicks.displayName = 'MessageTicks';
 
-export const MessageBubble = React.memo(({
+const MessageBubbleBody = React.memo(({
   msg, isMe, showDate, dateStr, fontFamily, fontSizePx, bubbleStyle = 'default',
   clientInboxId, onReply, onReact, onContextMenu, onOpenLightbox,
   formatMessagePreview, onVotePoll, onJoinGroupCall, dmPeerInboxId, senderLabel, senderAddress, dmPeerAddress, dmPeerName, recordMembers, enter = false, onRetry, onDiscard, replySender, threadCount = 0, onOpenThread,
@@ -1064,13 +993,13 @@ export const MessageBubble = React.memo(({
             ) : isPoll ? (
               <PollBubble content={content} msg={msg} isMe={isMe} onVotePoll={onVotePoll} clientInboxId={clientInboxId} />
             ) : isZkPayment ? (
-              <ZkPaymentBubble content={content} isMe={isMe} />
+              <LegacyCard kind="payment" />
             ) : isZkEscrow ? (
-              <ZkEscrowBubble content={content} isMe={isMe} />
+              <LegacyCard kind="escrow" />
             ) : isZkTip ? (
-              <ZkTipBubble content={content} isMe={isMe} />
+              <LegacyCard kind="tip" />
             ) : isZkStream ? (
-              <ZkStreamBubble content={content} isMe={isMe} />
+              <LegacyCard kind="stream" />
             ) : isZkInvoice ? (
               <ZkInvoiceBubble content={content} isMe={isMe} />
             ) : isPayment ? (
@@ -1333,6 +1262,17 @@ export const MessageBubble = React.memo(({
         </motion.div>
       </div>
     </React.Fragment>
+  );
+});
+MessageBubbleBody.displayName = 'MessageBubbleBody';
+
+/** One message. If this one cannot be drawn, only this one says so (MessageBoundary): the chat goes on. */
+export const MessageBubble = React.memo((props: MessageProps) => {
+  const { msg, isMe, onContextMenu } = props;
+  return (
+    <MessageBoundary isMe={isMe} messageKey={`${msg?.id}|${typeof msg?.content === 'string' ? msg.content.length : ''}`} onOptions={(e) => onContextMenu(e, msg.id, '')}>
+      <MessageBubbleBody {...props} />
+    </MessageBoundary>
   );
 });
 MessageBubble.displayName = 'MessageBubble';

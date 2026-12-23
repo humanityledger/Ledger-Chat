@@ -17,6 +17,7 @@ import { encodePoll, encodeVote, parsePoll, tallyVotes, type IndexInput } from '
 import { encodePollClose, isPollClosed } from '@/lib/communities/interactions';
 import { isArticleMessage } from '@/lib/chat/article';
 import { ArticleBubble } from '@/components/chat/article/ArticleBubble';
+import { MessageBoundary } from '@/components/chat/MessageBoundary';
 import { toast } from 'sonner';
 import { AZTECSCAN_TX, ETHERSCAN_TX, richSegments, shortHex } from '@/lib/communities/daily';
 
@@ -132,7 +133,7 @@ export function PollCard({ pollId, question, options, hideResults, author, messa
   );
 }
 
-export function PostBody({ content, author, messages, me, onVote, nameFor, onMember }: { content: string; author?: string; messages: IndexInput[]; me: string; onVote?: (encodedMessage: string) => Promise<unknown>; nameFor?: (a: string) => string | undefined; onMember?: (a: string) => void }) {
+function PostBodyContent({ content, author, messages, me, onVote, nameFor, onMember }: { content: string; author?: string; messages: IndexInput[]; me: string; onVote?: (encodedMessage: string) => Promise<unknown>; nameFor?: (a: string) => string | undefined; onMember?: (a: string) => void }) {
   const [light, setLight] = useState<string | null>(null);
   const c = content.trim();
   // Articles (lib/chat/article.ts): the same card as in a chat, opening the article full screen.
@@ -157,6 +158,11 @@ export function PostBody({ content, author, messages, me, onVote, nameFor, onMem
   const poll = parsePoll(c);
   if (poll) return <PollCard {...poll} author={author} messages={messages} me={me} onVote={onVote} />;
   return <RichText text={c} me={me} nameFor={nameFor} onMember={onMember} />;
+}
+
+/** One post. If this one cannot be drawn, only this one says so: the rest of the community goes on. */
+export function PostBody(props: React.ComponentProps<typeof PostBodyContent>) {
+  return <MessageBoundary messageKey={props.content}><PostBodyContent {...props} /></MessageBoundary>;
 }
 
 /** Question + 2–10 options; sends one __POLL__ post (the same format as private chats). */
