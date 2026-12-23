@@ -7403,5 +7403,14 @@
  "{name} removed a device": "{name} hat ein Gerät entfernt",
  "{name} removed {count} devices": "{name} hat {count} Geräte entfernt",
  "{name} changed devices": "{name} hat die Geräte gewechselt",
- "Your safety numbers have changed. If it matters, compare them again.": "Eure Sicherheitsnummern haben sich geändert. Wenn es wichtig ist, vergleicht sie noch einmal."
+ "Your safety numbers have changed. If it matters, compare them again.": "Eure Sicherheitsnummern haben sich geändert. Wenn es wichtig ist, vergleicht sie noch einmal.",
+ "Thread": "Thread",
+ "1 reply": "1 Antwort",
+ "{count} replies": "{count} Antworten",
+ "View thread": "Thread ansehen",
+ "First message": "Erste Nachricht",
+ "Someone in this chat": "Jemand aus diesem Chat",
+ "The message that started this thread is not loaded on this device.": "Die Nachricht, mit der dieser Thread begann, ist auf diesem Gerät nicht geladen.",
+ "Replies": "Antworten",
+ "No replies yet.": "Noch keine Antworten."
 }

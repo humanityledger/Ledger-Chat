@@ -7403,5 +7403,14 @@
  "{name} removed a device": "{name} 移除了一台设备",
  "{name} removed {count} devices": "{name} 移除了 {count} 台设备",
  "{name} changed devices": "{name} 更换了设备",
- "Your safety numbers have changed. If it matters, compare them again.": "你们的安全码已更改。如有必要，请再次核对。"
+ "Your safety numbers have changed. If it matters, compare them again.": "你们的安全码已更改。如有必要，请再次核对。",
+ "Thread": "话题",
+ "1 reply": "1 条回复",
+ "{count} replies": "{count} 条回复",
+ "View thread": "查看话题",
+ "First message": "第一条消息",
+ "Someone in this chat": "此聊天中的某人",
+ "The message that started this thread is not loaded on this device.": "开启此话题的消息未在此设备上加载。",
+ "Replies": "回复",
+ "No replies yet.": "还没有回复。"
 }

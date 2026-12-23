@@ -120,6 +120,8 @@ import { VirtualizedMessageList } from '@/components/chat/VirtualizedMessageList
 import { revealMessage } from '@/lib/chat/reveal-message';
 import { canLinkMessage, isMessageLink, messageLink, parseMessageLinkHash, resolveMessageLink, type LinkContext, type LinkTarget } from '@/lib/chat/message-link';
 import { Link2 } from 'lucide-react';
+import { isOwnMessage, messageTimeMs, threadIndex, threadOf } from '@/lib/chat/reply-thread';
+import { ReplyThreadSheet } from '@/components/chat/conversation/ReplyThreadSheet';
 import { CrystalNavBar, NavTab } from '@/components/chat/CrystalNavBar';
 import { GlassTabs } from '@/components/ui/GlassTabs';
 import SwipeableConversationRow from '@/components/chat/SwipeableConversationRow';
@@ -839,6 +841,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const push = usePushNotifications(address || undefined);
   const [replyingTo, setReplyingTo] = useState<any | null>(null); // Phase 2: Message Quoting
   const [threadParentId, setThreadParentId] = useState<string | null>(null);
+  // Design 081: the thread open over the chat (the id of the message that starts it).
+  const [openThreadId, setOpenThreadId] = useState<string | null>(null);
+  // A thread belongs to one chat: changing chat closes it and leaves a reply-in-thread unarmed.
+  useEffect(() => { setOpenThreadId(null); setThreadParentId(null); }, [activePeer]);
   
   // Mattermost-grade Saved Messages & Shortcuts
   // Delete for everyone waits for a yes (design 076).
@@ -8642,7 +8648,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     }
     // Thread support
     if (threadParentId && !isSignal && !isAgreementMsg && !isRecordMsg) {
-      finalContent = `__THREAD__${threadParentId}__::${finalContent}`;
+      // Inside a disappearing wrapper, so the message still disappears (it is read from the start).
+      const burn = /^__BURN_\d+__::/.exec(finalContent)?.[0] ?? '';
+      finalContent = `${burn}__THREAD__${threadParentId}__::${finalContent.slice(burn.length)}`;
       setThreadParentId(null);
     }
 
@@ -10344,7 +10352,30 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     </>
                   );
                 }
+                // Design 081: this chat's threads, from the messages shown (not the ones waiting to be sent later).
+                const threadSource = filteredMsgs.filter(m => m.status !== 'scheduled');
+                const threads = threadIndex(threadSource);
+                const whoWrote = (m: any): { name: string; isMe: boolean } => {
+                  if (isOwnMessage(m, client?.inboxId, address)) return { name: '', isMe: true };
+                  if (!isXmtpConversationId(activePeer)) return { name: getDisplayName(activePeer!), isMe: false };
+                  const inbox = String(m.senderInboxId || '').toLowerCase();
+                  const w = inbox ? groupSenderAddrs[inbox] : undefined;
+                  return { name: w ? (verifiedNameOf(w) || resolveContactName(address || '', w) || shortAddr(w)) : '', isMe: false };
+                };
+                const threadEntry = (m: any) => {
+                  const ms = messageTimeMs(m);
+                  const at = new Date(ms);
+                  const today = at.toDateString() === new Date().toDateString();
+                  return {
+                    id: String(m.id),
+                    ...whoWrote(m),
+                    time: !Number.isFinite(ms) ? '' : today ? at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : at.toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
+                    text: formatMessagePreview(typeof m.content === 'string' ? m.content : '') || tr("Message"),
+                  };
+                };
+                const openThread = openThreadId ? threadOf(threadSource, openThreadId) : null;
                 return (
+                  <>
                   <VirtualizedMessageList
                     header={encryptionNotice}
                     messages={withDeviceNotices(filteredMsgs, deviceChanges, convId, clearTsMs)}
@@ -10355,7 +10386,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     onLoadMore={() => {}}
                     isTyping={peerStatus.isTyping || (!!activePeer && typingPeers.has(activePeer.toLowerCase()))}
                     typingLabel={tr("{name} is typing…", { name: getDisplayName(activePeer!) })}
-                    renderVersion={selection ? `sel:${[...selection].sort().join(',')}` : ''}
+                    renderVersion={`${selection ? `sel:${[...selection].sort().join(',')}` : ''}|${threads.signature}`}
                     senderName={(msg) => {
                       // Design 077: "Sara deleted this message". In a group, only a sender whose wallet is known gets a name.
                       if (!activePeer) return undefined;
@@ -10392,6 +10423,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                           clientInboxId={client?.inboxId}
                           onReply={(msgToReply) => setReplyingTo(msgToReply)}
                           onThreadReply={(msgToThread) => setThreadParentId(msgToThread.id)}
+                          threadCount={threads.shownCountOf(String(msg.id))}
+                          onOpenThread={() => setOpenThreadId(threads.anchorOf(String(msg.id)))}
                           onReact={(msgId, emoji) => executeSend(`__REACT__${msgId}__::${emoji}`)}
                           onContextMenu={(e, id, content) => {
                             if (e?.type === 'revoke') {
@@ -10469,6 +10502,22 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                       );
                     }}
                   />
+                  {openThread && openThreadId && (
+                    <ReplyThreadSheet
+                      open
+                      onClose={() => setOpenThreadId(null)}
+                      chatName={getDisplayName(activePeer!)}
+                      root={openThread.root ? threadEntry(openThread.root) : null}
+                      replies={openThread.replies.map(threadEntry)}
+                      onReply={() => {
+                        setThreadParentId(openThreadId);
+                        setReplyingTo(null);
+                        setOpenThreadId(null);
+                        setTimeout(() => inputRef.current?.focus(), 100);
+                      }}
+                    />
+                  )}
+                  </>
                 );
               })()}
               {/* "typing…" is shown in the header (PresenceLine): a bubble here changed the list's height. */}
@@ -11586,6 +11635,18 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                  <button role="menuitem" type="button" onClick={() => { setThreadParentId(contextMenu.id); setContextMenu(null); }} className={item}>
                    <MessagesSquare size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" />{" "}{tr("Reply in thread")}
                  </button>
+                 {(() => {
+                   // Design 081: only for a message that has replies or answers another one.
+                   const convId = activePeer ? `dm-${activePeer.toLowerCase()}` : '';
+                   const menuThreads = threadIndex(messages.filter(m => (m.conversationId || '').toLowerCase() === convId));
+                   const id = String(contextMenu.id);
+                   if (!menuThreads.inAThread(id)) return null;
+                   return (
+                     <button role="menuitem" type="button" onClick={() => { setOpenThreadId(menuThreads.anchorOf(id)); setContextMenu(null); }} className={item}>
+                       <MessagesSquare size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" />{" "}{tr("View thread")}
+                     </button>
+                   );
+                 })()}
                  <button role="menuitem" type="button" onClick={() => { setForwardMsg({ id: contextMenu.id, content: contextMenu.content }); setContextMenu(null); }} className={item}>
                    <Forward size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" />{" "}{tr("Forward")}
                  </button>
