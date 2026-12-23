@@ -108,7 +108,23 @@ describe('the scroll', () => {
   it('the checks in CI look at the landing there is, and at all of it', () => {
     expect(read('scripts/ui/mobile-budget.mjs')).toContain(`html.includes('data-site="public"')`);
     const scroll = read('scripts/ui/landing-webkit.mjs');
-    for (const part of ['nothing is visible', 'process.exit(blank || slow ? 1 : 0)', 'long animation frames over 50 ms', '1.5 * vsync']) expect(scroll).toContain(part);
+    for (const part of ['nothing is visible', 'process.exit(blank || slow ? 1 : 0)', 'long animation frames over 50 ms', 'r.p95 > limits.rafP95', 'r.p95 > WEBKIT_P95']) expect(scroll).toContain(part);
+  });
+
+  it('the budgets are the ones written down, and only the operator raises them', () => {
+    const doc = read('docs/LANDING.md');
+    const kb = (name: string) => Number(new RegExp(`${name}: (\\d+) \\* 1024`).exec(read('scripts/ui/mobile-budget.mjs'))![1]);
+    expect(doc).toContain(`| JavaScript of the page, gzip, without the framework | \`scripts/ui/mobile-budget.mjs\` | ${kb('js')} KB |`);
+    expect(doc).toContain(`| CSS, gzip | \`scripts/ui/mobile-budget.mjs\` | ${kb('css')} KB |`);
+    expect(doc).toContain(`| Hero picture, its largest file for a phone | \`scripts/ui/mobile-budget.mjs\` | ${kb('hero')} KB |`);
+    const lh = JSON.parse(read('lighthouserc.mobile.json')).ci.assert.assertions;
+    expect(doc).toContain(`| Largest paint, simulated phone | \`lighthouserc.mobile.json\` | ${lh['largest-contentful-paint'][1].maxNumericValue / 1000} s |`);
+    expect(doc).toContain(`| Performance | \`lighthouserc.mobile.json\` | ${lh['categories:performance'][1].minScore} |`);
+    // These were met and stay where they were.
+    expect(lh['total-blocking-time'][1].maxNumericValue).toBe(100);
+    expect(lh['cumulative-layout-shift'][1].maxNumericValue).toBe(0.02);
+    expect(lh['categories:accessibility'][1].minScore).toBe(0.95);
+    expect(lh['color-contrast']).toBe('error');
   });
 
   it('with reduced motion the story of the sign-up shows its card', () => {

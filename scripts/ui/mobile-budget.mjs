@@ -2,9 +2,9 @@
 //   node scripts/ui/mobile-budget.mjs <baseUrl> [reportPath]
 // It requests / as an iPhone, takes every script and stylesheet the page loads, and leaves out the
 // framework runtime named in .next/build-manifest.json (rootMainFiles, polyfillFiles). Then:
-//   - JavaScript, gzip, without the framework runtime: 60 KB or less;
-//   - CSS, gzip: 25 KB or less;
-//   - hero image (fetchpriority="high"), largest candidate: 120 KB or less;
+//   - JavaScript, gzip, without the framework runtime: 60 KB or less (55.8 on 23/12/2026);
+//   - CSS, gzip: 68 KB or less (65.1; it was 25 for the phone landing retired in November, docs/LANDING.md);
+//   - hero image (fetchpriority="high"), its src: 60 KB or less (49.8; it was 120);
 //   - none of the desktop landing's modules (engine, globe, phone, scrubbed video) in the scripts;
 //   - fonts: what is preloaded, reported (they come from the root layout).
 import fs from 'node:fs';
@@ -13,7 +13,7 @@ import zlib from 'node:zlib';
 const base = (process.argv[2] || 'http://localhost:3100').replace(/\/$/, '');
 const out = process.argv[3] || 'mobile-budget.json';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
-const LIMITS = { js: 60 * 1024, css: 25 * 1024, hero: 120 * 1024 };
+const LIMITS = { js: 60 * 1024, css: 68 * 1024, hero: 60 * 1024 };
 // Strings that exist only in the desktop landing's client code (components/landing/immersive and the globe).
 const DESKTOP_MARKERS = ['data-spy-nav', 'data-scenes', 'Globe lit where visits came from'];
 

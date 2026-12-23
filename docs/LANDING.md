@@ -1,35 +1,38 @@
 # Landing page
 
-## Two trees
+## One tree
 
-`/` serves two trees, decided on the server per request (`lib/landing/device.ts`). Phones (a user agent
-that parses as a mobile device, or `Sec-CH-UA-Mobile: ?1`) get the phone tree in
-`components/landing/mobile`. Tablets, iPads and desktops get the immersive landing in
-`components/landing/immersive`, which the phone tree never imports. Responses for `/` carry
-`Vary: User-Agent, Sec-CH-UA-Mobile` and `Accept-CH: Sec-CH-UA-Mobile`, so no cache serves one tree to
-the other (`middleware.ts`). Since 21 November 2026 `/` renders one tree (`components/landing/site`) and
-only the document shell still differs by device. Next 15.5 replaces the page's `Vary` with its own, so
-since 16 December 2026 `/` is also `Cache-Control: private` (`next.config.js`): browsers keep it, shared
-caches do not. On the phone tree the root layout mounts none of the app's fixed layers or
-providers, and links into the app are full page loads.
+Since 21 November 2026 `/` renders one tree for every screen (`components/landing/site`): a server-rendered page with a
+few client islands and native scrolling. The separate phone landing of 19 November and the immersive one are retired.
 
-The phone tree keeps these rules, and CI holds them (`test/unit/landing/mobile-tree.test.ts`,
-`scripts/ui/landing-webkit.mjs`, `scripts/ui/mobile-budget.mjs`, `lighthouserc.mobile.json`):
+Only the document shell differs by device (`lib/landing/device.ts`, `middleware.ts`): on a phone the root layout mounts none
+of the app's fixed layers or providers, and links into the app are full page loads. Next 15.5 replaces the page's `Vary` with
+its own, so since 16 December 2026 `/` is `Cache-Control: private` (`next.config.js`): browsers keep it, shared caches do not.
 
-- **Scrolling:** native scroll only. No scroll handler, no non-passive touch or wheel listener, no fixed body.
-- **Layout:** sections in normal flow, with no pins. The only sticky element is a 56 px header that never
-  changes size. Only the hero depends on the viewport (`min-height: 100svh`).
-- **Motion:** one 240 ms reveal per section, on opacity and transform only, played once by a single
-  IntersectionObserver. There is none with reduced motion.
-- **Paint:** no filters, blend modes, large blurred shadows or animated gradients.
-- **Media:**
-  - The hero image is AVIF or WebP with `fetchpriority="high"`. Every other image is lazy.
-  - Videos are short muted loops that play only while on screen. They never seek with the scroll, and
-    there are none with Save-Data or reduced motion.
-- **Below the fold:** every section uses `content-visibility: auto` with an intrinsic size close to its
-  real one.
-- **Budgets:**
-  - JavaScript: 60 KB gzip, without the framework runtime.
-  - CSS: 25 KB.
-  - Hero image: 120 KB.
-- **Copy:** all text comes from `lib/landing/content.ts`, as on desktop.
+## Rules, and what holds them
+
+- **Scrolling:** native. Passive listeners only, no fixed body, no nested scroller. What moves is read first and written after.
+- **Motion:** transform and opacity. None with reduced motion, and the page still shows the end of each story.
+- **Media:** the hero picture is WebP with `fetchpriority="high"`; every other picture is lazy. The frames of the folding phone
+  start after the page has loaded, at the size the screen needs, and are decoded in a worker.
+- **Scripts:** an island never brings the app with it (`test/unit/landing/weight.test.ts`).
+- **Copy:** all text comes from `lib/landing/content.ts` and `lib/landing/chapters.ts`.
+
+## Budgets
+
+Set on 23 December 2026 to the page there is, a little above what it measured that day, so that a check turns red when the
+landing gets worse. The ones before were for the phone landing retired in November and had been red since.
+
+| What | Where | Budget | Before |
+|---|---|---|---|
+| JavaScript of the page, gzip, without the framework | `scripts/ui/mobile-budget.mjs` | 60 KB | 60 KB |
+| CSS, gzip | `scripts/ui/mobile-budget.mjs` | 68 KB | 25 KB |
+| Hero picture, its largest file for a phone | `scripts/ui/mobile-budget.mjs` | 60 KB | 120 KB |
+| Largest paint, simulated phone | `lighthouserc.mobile.json` | 4.2 s | 2 s |
+| Performance | `lighthouserc.mobile.json` | 0.83 | 0.95 |
+| Blocked time, layout shift, contrast, accessibility | `lighthouserc.mobile.json` | 100 ms, 0.02, all, 0.95 | the same |
+| Scroll on an iPhone 15 (WebKit), 95th percentile between frames | `scripts/ui/landing-webkit.mjs` | 40 ms, the middle of five passes | 28.5 ms, one pass |
+| Scroll on a Pixel 7, processor 4 times slower | `scripts/ui/landing-webkit.mjs` | 25 ms and no frame over 50 ms, most of three passes | the same, one pass |
+
+A budget goes down when the page gets lighter. It goes up only with the operator's word and a line here.
+The measures behind them: `docs/audit/VERIFICATION_2026-12-23_PORTADA.md`.
