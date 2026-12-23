@@ -12,6 +12,7 @@ import { MemoryDiagnostics } from '@/components/chat/settings/MemoryDiagnostics'
 import { MessagingStatusPanel } from '@/components/chat/settings/MessagingStatusPanel';
 import { MutedChatsSheet } from '@/components/chat/settings/MutedChatsSheet';
 import { AboutPanel } from '@/components/chat/settings/AboutPanel';
+import { HelpArticlesPanel } from '@/components/chat/settings/HelpArticlesPanel';
 import { HumanVerificationCenter } from '@/components/g8/HumanVerificationCenter';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -202,6 +203,8 @@ const SETTINGS_SECTIONS: { title: string; items: SettingsItem[] }[] = [
       // Agents that message their owner here (docs/design/AGENT_BRIDGE.md, packages/ledgerchat-agent).
       { id: 'agents', label: 'AI agents', sublabel: 'Let your coding agent ask you before risky steps', glyph: 'chat' as SettingsGlyphName },
       { id: 'help', label: 'Help and service status', glyph: 'help' as SettingsGlyphName, href: '/status' },
+      // Design 288 (23 Dec 2026): short articles inside the app, read with no request (lib/help/articles.ts).
+      { id: 'guides', label: 'Help articles', sublabel: 'What to do when messages or alerts do not arrive', glyph: 'help' as SettingsGlyphName },
       // Tickets with Ledger Chat: abuse, a child at risk, account, payments, appeals (16 Dec 2026, app/support).
       { id: 'support', label: 'Support and reports', sublabel: 'Write to Ledger Chat and follow your reports', glyph: 'help' as SettingsGlyphName, href: '/support' },
     ],
@@ -1661,6 +1664,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
           )}
 
           {/* PAYMENTS TAB (Including Native zk.money Aztec Private Payments) */}
+          {activeTab === 'guides' && <HelpArticlesPanel />}
           {activeTab === 'about' && <AboutPanel />}
 
           {activeTab === 'payments' && (

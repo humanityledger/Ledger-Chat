@@ -243,7 +243,7 @@ for (const scheme of ['light', 'dark']) {
 }
 
 // Every Settings section from the settings harness (?e2e=settings), phone size, for 199–224.
-const SETTINGS_SECTIONS = ['profile', 'identity', 'security', 'privacy', 'help', 'chat', 'notifications', 'calls', 'storage', 'payments', 'about'];
+const SETTINGS_SECTIONS = ['profile', 'identity', 'security', 'privacy', 'help', 'guides', 'chat', 'notifications', 'calls', 'storage', 'payments', 'about'];
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
   for (const id of SETTINGS_SECTIONS) {
@@ -266,6 +266,13 @@ const SETTINGS_SECTIONS = ['profile', 'identity', 'security', 'privacy', 'help',
         await page.getByRole('button', { name: /^Who sees what/ }).first().click({ timeout: 10000 });
         await page.waitForTimeout(700);
         await page.screenshot({ path: path.join(out, `harness-settings-server-sees-390x844.png`) });
+      }
+      // Help articles (design 288): one article, then No, which shows the way to Support and reports.
+      if (id === 'guides') {
+        await page.click('[data-help-article="messages-not-arriving"]', { timeout: 10000 });
+        await page.getByRole('button', { name: /^No$/ }).first().click({ timeout: 10000 });
+        await page.waitForSelector('[data-testid="help-article-support"]', { timeout: 10000 });
+        await page.screenshot({ path: path.join(out, `harness-settings-help-article-390x844.png`) });
       }
       // About › What's new (design 048): the newest releases of the changelog, English, no request.
       if (id === 'about') {
