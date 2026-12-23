@@ -120,7 +120,7 @@ import { notificationEngine } from '@/lib/wallet/NotificationEngine';
 import { Search, Phone as PhoneIcon, Clock as ClockIcon } from 'lucide-react';
 // Rarely shown: fetched on first use, not parsed with /chat.
 const EncryptionInfoSheet = dynamic(() => import('@/components/chat/EncryptionInfoSheet').then(m => ({ default: m.EncryptionInfoSheet })), { ssr: false });
-import { hidesNotificationContent, messageNotification, pushRelayText } from '@/lib/privacy/defaults';
+import { callNotification, hidesNotificationContent, messageNotification, pushRelayText } from '@/lib/privacy/defaults';
 import { chatAlwaysNotifies, quietForChat } from '@/lib/chat/notify-exceptions';
 import { editTimeLeft, mayEdit, mayRevoke, sentAtMs, withinEditWindow } from '@/lib/chat/message-authority';
 import { wasVerified } from '@/lib/chat/verified-contacts';
@@ -457,6 +457,7 @@ import { IncomingCallScreen, OutgoingCallScreen, AudioCallStage, CallClock } fro
 import { CallFailedSheet } from '@/components/chat/call/CallFailedSheet';
 import { CallWaitingCard } from '@/components/chat/call/CallWaitingCard';
 import { WAITING_RING_MS, endsWaiting, waitingCallFrom, waitingExpired, type WaitingCall } from '@/lib/calls/call-waiting';
+import { callActionTarget, openCallNotification, parseCallAction, type CallNoteHandle } from '@/lib/calls/call-notification';
 import { callFailureFrom, type CallFailure } from '@/lib/calls/connect-failure';
 import { applyStartCamera, callStartConstraints, callStartPrefs } from '@/lib/calls/start-prefs';
 import { CallDock, CallMoreSheet, ScreenShareBar, SelfView, SelfViewOff, SignalOrb, StageTag, StageVideo, framedStageClass, FloatingReactions, AnimatePresence as CallPresence, useAutoHide, orbClass, chromeClass, hiddenTopClass, type Corner, type FloatingReaction, type MoreRow } from '@/components/chat/call/CallChrome';
@@ -1728,7 +1729,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // hidden tab (B21). Set further down, where the names and settings they use are known.
   const noteBusyDialRef = useRef<(connection: any) => void>(() => {});
   const notifyIncomingCallRef = useRef<(peer: string | null | undefined, kind: 'audio' | 'video') => void>(() => {});
-  const incomingCallNoteRef = useRef<Notification | null>(null);
+  const incomingCallNoteRef = useRef<CallNoteHandle | null>(null);
   // B31: our own microphone or camera can stop in a call (another app takes it, a headset is unplugged,
   // iOS interrupts): the call went on in silence. Now it says so.
   const watchLocalTracksRef = useRef<(stream: MediaStream) => void>(() => {});
@@ -5121,6 +5122,26 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     if (address) saveCallRecord(address, { peerAddress: w.call.peer, type: w.call.kind, direction: 'incoming', status: 'declined', durationSeconds: 0 });
     dropWaitingCallRef.current('declined');
   };
+  const declineWaitingCallRef = useRef(declineWaitingCall); declineWaitingCallRef.current = declineWaitingCall;
+  // Design 291: «Decline» tapped on the call's system alert (public/sw.js posts CALL_ACTION). It
+  // declines that person's waiting or ringing call as the screen's own button does; nothing otherwise.
+  useEffect(() => {
+    const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined;
+    if (!sw) return;
+    const onMessage = (e: MessageEvent) => {
+      const a = parseCallAction(e.data);
+      if (!a) return;
+      const target = callActionTarget(a.peer, {
+        waitingPeer: waitingCallRef.current?.call.peer ?? null,
+        ringingPeer: callPeerAddrRef.current,
+        ringing: callStateRef.current === 'ringing',
+      });
+      if (target === 'waiting') declineWaitingCallRef.current();
+      else if (target === 'ringing') void declineCallRef.current();
+    };
+    sw.addEventListener('message', onMessage);
+    return () => sw.removeEventListener('message', onMessage);
+  }, []);
   const ringWaitingCallRef = useRef(ringWaitingCall); ringWaitingCallRef.current = ringWaitingCall;
   // The call in progress ended (either side) while another one waited: that one now rings.
   useEffect(() => {
@@ -5140,12 +5161,16 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       // Design 217: a chat marked "Always notify" is the one exception to Do not disturb.
       if (quietForChat(settings?.do_not_disturb, chatAlwaysNotifies(p, localStorage)) || settings?.notifications_private === false) return;
       if (p && localStorage.getItem('ledger_muted_' + p)) return;
-      const title = kind === 'video' ? tr("Incoming video call") : tr("Incoming voice call");
-      const body = hidesNotificationContent(settings) || !p ? 'Ledger Chat' : getDisplayName(p);
-      incomingCallNoteRef.current?.close();
-      const n = new Notification(title, { body, tag: 'ledger-call', requireInteraction: true, icon: '/favicon.ico' } as NotificationOptions);
-      n.onclick = () => { try { window.focus(); } catch {} n.close(); };
-      incomingCallNoteRef.current = n;
+      // Design 291: the rules of 290 (the name unless the alert shows only «New message»), and
+      // «Decline» on the alert through the service worker (lib/calls/call-notification.ts).
+      const note = callNotification(settings, p ? getDisplayName(p) : '', kind);
+      // The same tag replaces the alert on screen: the old one is forgotten, not closed.
+      incomingCallNoteRef.current?.detach();
+      incomingCallNoteRef.current = openCallNotification(note.title, note.body, p, tr("Decline"), {
+        getRegistration: () => (typeof navigator !== 'undefined' && navigator.serviceWorker ? navigator.serviceWorker.getRegistration('/sw.js') : Promise.resolve(undefined)),
+        pageNotification: (title, o) => new Notification(title, o as NotificationOptions),
+        focus: () => window.focus(),
+      });
     } catch { /* a browser without notifications still rings in the page */ }
   };
   announceMissedCallRef.current = (peerAddr, media) => {
