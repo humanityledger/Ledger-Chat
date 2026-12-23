@@ -27,14 +27,30 @@ max_connections = 20
 
 [auth]
 # Only signed-in Ledger Chat users reach the backend: our server signs 10-minute ES256 JWTs after
-# the session (app/api/xmtp/token, lib/xmtp/backend-token.ts) and publishes the public key at
-# https://ledgerchat.org/api/xmtp/jwks. The claims below must match lib/xmtp/backend-token.ts.
-enabled = false
-jwks_url = "env:XMTP_JWKS_URL"
+# the session (app/api/xmtp/token, lib/xmtp/backend-token.ts). The claims below must match that file.
+#
+# The public key is given here, not fetched. With jwks_url the backend tries 3 times at startup and
+# exits, follows no redirect, and shuts down when the JWKS has not answered for an hour: a challenge
+# from Cloudflare or an outage of the web app would take the message network down with it. Twice on
+# 23 Dec 2026 that was worked around by turning authentication off. Never do that: see FLY_IO.md.
+enabled = true
 audiences = ["xmtp-backend"]
 issuers = ["https://ledgerchat.org"]
 required_scopes = ["xmtp"]
 leeway_seconds = 60
+
+# The public half of XMTP_BACKEND_JWT_PRIVATE_JWK as PEM (scripts/xmtp/jwks-to-pem.mjs prints it).
+# If the secret is missing the backend refuses to start: closed, never open. To rotate, add a second
+# [[auth.keys]] with the new kid, deploy, change the key on Railway, then remove the old one.
+[[auth.keys]]
+kid = "hl-1797514774874"
+alg = "ES256"
+public_key = "env:XMTP_AUTH_PUBLIC_KEY"
+
+[rate_limits]
+# On by default in rc5 (6,000 requests a minute per caller; a signed-in caller is its token's sub).
+# The table takes 100 MiB at startup unless told otherwise, too much for a 256 MB machine.
+max_memory_mib = 32
 
 [mls]
 max_group_members = 250

@@ -1,6 +1,9 @@
 # XMTP backend - force update 23 Dec
 app = "ledgerchat-xmtp"
 primary_region = "fra"
+# The backend drains for up to 10 s and flushes telemetry for 5 s. Fly's default of 5 s cuts it short.
+kill_signal = "SIGTERM"
+kill_timeout = 30
 
 [build]
   image = "ghcr.io/xmtp/backend:8.0.0-rc5"
