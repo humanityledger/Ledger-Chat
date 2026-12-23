@@ -7346,5 +7346,13 @@
  "What's new could not be loaded. The whole changelog is on the website.": "Не удалось загрузить новости. Полный журнал изменений есть на сайте.",
  "Nothing new yet.": "Пока ничего нового.",
  "Shown in English: the translation could not be loaded.": "Показано на английском: не удалось загрузить перевод.",
- "See the whole changelog": "Весь журнал изменений"
+ "See the whole changelog": "Весь журнал изменений",
+ "Open source we use, and our own licence": "Открытый код, который мы используем, и наша лицензия",
+ "Ledger Chat's licence": "Лицензия Ledger Chat",
+ "The list could not be loaded. It is made when the app is built.": "Не удалось загрузить список. Он создаётся при сборке приложения.",
+ "Open source we use: {n} packages, each with the licence it declares.": "Открытый код, который мы используем: {n} пакетов, у каждого — заявленная им лицензия.",
+ "Search packages": "Поиск пакетов",
+ "No package matches «{q}».": "Нет пакетов по запросу «{q}».",
+ "Not stated": "Не указана",
+ "Show more ({n} left)": "Показать ещё (осталось {n})"
 }

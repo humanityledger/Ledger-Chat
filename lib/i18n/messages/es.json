@@ -7346,5 +7346,13 @@
  "What's new could not be loaded. The whole changelog is on the website.": "No se pudieron cargar las novedades. El historial de cambios completo está en la web.",
  "Nothing new yet.": "Todavía no hay novedades.",
  "Shown in English: the translation could not be loaded.": "Se muestra en inglés: no se pudo cargar la traducción.",
- "See the whole changelog": "Ver todo el historial de cambios"
+ "See the whole changelog": "Ver todo el historial de cambios",
+ "Open source we use, and our own licence": "El código abierto que usamos y nuestra licencia",
+ "Ledger Chat's licence": "Licencia de Ledger Chat",
+ "The list could not be loaded. It is made when the app is built.": "No se pudo cargar la lista. Se crea al compilar la app.",
+ "Open source we use: {n} packages, each with the licence it declares.": "Código abierto que usamos: {n} paquetes, cada uno con la licencia que declara.",
+ "Search packages": "Buscar paquetes",
+ "No package matches «{q}».": "Ningún paquete coincide con «{q}».",
+ "Not stated": "No declarada",
+ "Show more ({n} left)": "Mostrar más (quedan {n})"
 }

@@ -204,6 +204,9 @@ RUN node scripts/aztec/check-alpha-config.mjs
 # Step 1: Generate Prisma client
 RUN npx prisma generate
 
+# Step 1b: the open source licences shown in Settings › About (design 224), from package-lock.json
+RUN node scripts/oss-licenses.mjs
+
 # Step 2: Build Next.js application
 RUN npx next build
 

@@ -10,6 +10,7 @@
     "check:patterns": "node scripts/forbidden-patterns.mjs",
     "check:routes": "npx tsx scripts/route-inventory.ts",
     "db:sync": "npx prisma migrate deploy",
+    "prebuild": "node scripts/oss-licenses.mjs",
     "build": "prisma generate && cross-env NODE_OPTIONS=\"--max-old-space-size=6144\" next build",
     "build:local": "echo 'LOCAL_BUILD' && prisma generate --no-engine && cross-env NODE_OPTIONS=\"--max-old-space-size=6144\" next build",
     "build:ipfs": "cross-env IPFS_BUILD=true next build",

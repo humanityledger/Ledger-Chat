@@ -8,7 +8,9 @@
  * today (deployments/aztec-mainnet.json keeps "audit": null until a signed report exists).
  *
  * What's new (design 048, 22 Dec 2026) opens in this same panel: the newest releases of the public
- * changelog (components/chat/settings/WhatsNewPanel.tsx).
+ * changelog (components/chat/settings/WhatsNewPanel.tsx). So do the open source licences (design 224,
+ * 23 Dec 2026): the packages the app uses with the licence each declares, and Ledger Chat's own
+ * (components/chat/settings/LicensesPanel.tsx).
  */
 import React, { useEffect, useState } from 'react';
 import { ChevronRight, Code2, FileText, Info, Newspaper, Scale, Shield } from 'lucide-react';
@@ -16,9 +18,9 @@ import { LdCard } from '@/components/ledger-ds';
 import { CLIENT_BUILD_EPOCH } from '@/lib/aztec/value-mode';
 import { useT } from '@/lib/i18n/client';
 import { WhatsNewPanel } from '@/components/chat/settings/WhatsNewPanel';
+import { LicensesPanel } from '@/components/chat/settings/LicensesPanel';
 
 export const SOURCE_URL = 'https://github.com/humanityledger/Ledger-Chat';
-export const LICENSES_URL = `${SOURCE_URL}/blob/main/NOTICE`;
 
 /** "14 Dec 2026" for a build epoch in seconds or milliseconds, or null when unknown. */
 export function buildDay(epoch: number, locale?: string): string | null {
@@ -50,6 +52,7 @@ export function AboutPanel() {
   const t = useT();
   const [commit, setCommit] = useState<string | null>(null);
   const [whatsNew, setWhatsNew] = useState(false);
+  const [licenses, setLicenses] = useState(false);
   useEffect(() => {
     let alive = true;
     fetch('/api/health', { cache: 'no-store' })
@@ -61,6 +64,7 @@ export function AboutPanel() {
   const day = buildDay(CLIENT_BUILD_EPOCH);
   const version = [day ? t('Build of {day}', { day }) : null, commit].filter(Boolean).join(' · ');
   if (whatsNew) return <WhatsNewPanel onBack={() => setWhatsNew(false)} />;
+  if (licenses) return <LicensesPanel onBack={() => setLicenses(false)} />;
   return (
     <div className="flex flex-col gap-4" data-testid="settings-about">
       <div className="flex flex-col items-center text-center gap-1 pt-2">
@@ -75,7 +79,7 @@ export function AboutPanel() {
         <Row icon={<FileText size={18} />} title={t('Terms')} href="/terms" />
         <Row icon={<Shield size={18} />} title={t('Privacy')} href="/privacy" />
         <Row icon={<Code2 size={18} />} title={t('Source code')} subtitle="github.com/humanityledger" href={SOURCE_URL} />
-        <Row icon={<Scale size={18} />} title={t('Open source licences')} subtitle={t('MIT or Apache-2.0, at your option')} href={LICENSES_URL} />
+        <Row icon={<Scale size={18} />} title={t('Open source licences')} subtitle={t('Open source we use, and our own licence')} onClick={() => setLicenses(true)} />
         <Row icon={<Info size={18} />} title={t('External audit')} subtitle={t('None yet')} />
       </LdCard>
     </div>

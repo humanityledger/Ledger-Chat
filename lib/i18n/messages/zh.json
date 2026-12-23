@@ -7346,5 +7346,13 @@
  "What's new could not be loaded. The whole changelog is on the website.": "无法加载新功能。完整的更新日志在网站上。",
  "Nothing new yet.": "暂时没有新内容。",
  "Shown in English: the translation could not be loaded.": "以英文显示：无法加载翻译。",
- "See the whole changelog": "查看完整更新日志"
+ "See the whole changelog": "查看完整更新日志",
+ "Open source we use, and our own licence": "我们使用的开源软件及我们自己的许可证",
+ "Ledger Chat's licence": "Ledger Chat 的许可证",
+ "The list could not be loaded. It is made when the app is built.": "无法加载列表。该列表在构建应用时生成。",
+ "Open source we use: {n} packages, each with the licence it declares.": "我们使用的开源软件：{n} 个软件包，每个都附有其声明的许可证。",
+ "Search packages": "搜索软件包",
+ "No package matches «{q}».": "没有与“{q}”匹配的软件包。",
+ "Not stated": "未声明",
+ "Show more ({n} left)": "显示更多（还有 {n} 个）"
 }

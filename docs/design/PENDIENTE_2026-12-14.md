@@ -15,6 +15,7 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 23-dic, ola 65 (licencias de código abierto, bloque C):** integrada 224 con su ficha. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta; las «Falta una parte» siguen fuera con el motivo de su fila; 151, 154 y 158 (historias) esperan a #650 y #652. 175 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` c29ceb7.
 **Actualización 22-dic, ola 56 (Novedades, bloque C):** integrada 048 con su ficha. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta; las «Falta una parte» siguen fuera con el motivo de su fila; 045 y 046 están en el PR #639. 172 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` acdc001.
 **Actualización 22-dic, ola 55 (buscar en este dispositivo):** integradas 045 y 046, la primera función nueva del bloque C, con su ficha aprobada por la delegación del 16-12-2026. Las «Solo diseño» y «Falta una parte» que quedan siguen fuera con el motivo de su fila (040 está en el PR #638 de la ola 54). 172 filas en «Integrado» según `scripts/design/map-status.py`.
 
@@ -379,7 +380,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 221 | Accesibilidad | Falta una parte | Reducir movimiento sigue al sistema; más contraste y subtítulos de notas de voz no existen. Texto corregido. |
 | 222 | Uso de datos | Función nueva | No existe el contador de uso de datos. |
 | 223 | Sobre Ledger Chat | Solo diseño | Falta un número de versión real: `package.json` dice 1.0.0. |
-| 224 | Licencias de código abierto | Función nueva | No hay página de licencias generada desde las dependencias. |
+| 224 | Licencias de código abierto | Función nueva | **Integrado (ola 65)**: Ajustes › Acerca de › Licencias de código abierto (`components/chat/settings/LicensesPanel.tsx`): cuántos paquetes usamos, «Buscar» por nombre o licencia y la lista con nombre, versión y licencia declarada («No declarada» si falta), y la licencia de Ledger Chat debajo. La lista sale de `package-lock.json` en el build (`scripts/oss-licenses.mjs`, paso del Dockerfile y `prebuild`), sin paquetes de desarrollo, y no se guarda en git. Ficha `docs/plan/fichas/224-licencias.md` (aprobada por la delegación del 16-12-2026). Fuera: el texto completo de cada licencia (no está en `package-lock.json`). Pendiente de captura. |
 
 ### Apariencia
 
