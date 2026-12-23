@@ -139,7 +139,7 @@ Cada mejora tiene un identificador, un **criterio de hecho** medible y su **medi
     - un script `scripts/i18n/fold.mjs` vuelca los fragmentos al fichero base cuando el operador quiera.
   - **Medición:** conflictos de i18n en los PR de la semana siguiente.
 - **X-02 · Registro de sesiones por fragmentos (🧑‍⚖️, propuesta).** `docs/ledger/<fecha>-<rama>.md` en vez de añadir arriba de `EXECUTION_LEDGER.md`, con un script que los junta. CLAUDE.md §2 manda actualizar el registro, así que cambiar el cómo lo decide el operador.
-- **X-03 · Plantilla de PR** (`.github/pull_request_template.md`): causa o motivo, cambio, medición antes/después, tests, no verificado, carril.
+- **X-03 · Plantilla de PR:** `.github/pull_request_template.md` ya existe. Léela y añádele lo que falte: medición antes/después, interruptor, carril, «no verificado». No la sustituyas.
 - **X-04 · Comprobación de carril en CI** (aviso, no bloqueo): un PR que toca `config.toml`, `fly.toml` o `infra/xmtp-backend/` recibe una etiqueta «producción-fly» y un comentario.
 
 ### Eje R · Rendimiento del cliente
@@ -309,7 +309,7 @@ Cada factor va de 1 a 5:
 
 **Orden de partida** (ajústalo con la verificación 3.3):
 1. X-01 traducciones por fragmentos (desbloquea a los tres programas).
-2. X-03 plantilla de PR.
+2. X-03 completar la plantilla de PR existente.
 3. X-80 los 4 checks obligatorios en minutos (desbloquea fusiones sin saltarse reglas).
 4. Línea base de rendimiento (Eje R).
 5. X-20 inventario de estado en proceso.
@@ -411,7 +411,7 @@ Siguiente: <Id>.
 
 1. Crea `docs/plan/MEJORAS/REGISTRO.md` y rellénalo con las mejoras de la Parte 5 y su estado verificado (3.3). Usa un subagente para el barrido de solo lectura.
 2. X-01 traducciones por fragmentos, con su test.
-3. X-03 plantilla de PR.
+3. X-03 completar la plantilla de PR existente.
 4. X-80: mide el tiempo actual hasta «checks en verde» y propón el workflow rápido.
 5. Línea base de rendimiento en `perf/baseline-2026-12-23.json`.
 6. Cierra como dice 3.4.
