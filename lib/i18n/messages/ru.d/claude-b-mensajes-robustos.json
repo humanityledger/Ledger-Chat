@@ -1,0 +1,7 @@
+{
+ "Private payment (legacy message)": "Приватный платёж (старое сообщение)",
+ "Private tip (legacy message)": "Приватные чаевые (старое сообщение)",
+ "This message is from an older version. It is only text and does not prove a payment: any amount in it is unverified. Your wallet shows what you have received.": "Это сообщение из старой версии. Это только текст, и он не подтверждает платёж: любая сумма в нём не проверена. Полученное видно в вашем кошельке.",
+ "Marked as paid by the sender": "Отправитель отметил как оплаченный",
+ "Overdue": "Просрочено"
+}
