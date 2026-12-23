@@ -170,7 +170,20 @@ Se vuelve a ello solo si un cambio posterior lo toca:
 ### D.3 Hallazgo abierto que va primero
 **AT-000 · Alto.** El backend XMTP de fly.io (`ledgerchat-xmtp`, `fly.toml` + `config.toml` en la raíz) tiene `[auth] enabled = false` desde las 14:10 del 23-dic: abierto a cualquiera en una dirección pública, y la configuración es pública porque el repo lo es. La audiencia tampoco coincidía con la que firma la app (`"xmtp"` frente a `"xmtp-backend"`).
 - Arreglo en el PR #678 (`docs/xmtp/FLY_IO.md`).
-- Falta: que el operador ponga `XMTP_JWKS_URL` en fly, fusione, ejecute `fly deploy` y lea los logs. Comprueba al empezar si ya está hecho. Si no, recuérdaselo en el primer mensaje.
+
+Estado de fly.io según el informe del operador (23-dic, 14:55):
+- app `ledgerchat-xmtp` en `https://ledgerchat-xmtp.fly.dev`, región `fra`;
+- imagen `ghcr.io/xmtp/backend:8.0.0-rc5`;
+- 2 máquinas de 256 MB;
+- Postgres gestionado `ledgerchat-xmtp-db` (PostgreSQL 17, FRA) con `sslmode` sin verificar;
+- secretos `XMTP_DATABASE_URL` y `XMTP_JWKS_URL` puestos;
+- **despliegue continuo desde `main`**: cualquier fusión que toque `config.toml` llega sola al backend.
+
+El JWKS (`https://ledgerchat.org/api/xmtp/jwks`) respondía bien a las 12:58 UTC con una clave ES256. Al fusionar #678 hay que leer `fly logs`:
+- si dice «backend ready to serve», AT-000 queda cerrado;
+- si hay un error al leer el JWKS desde fly, aplica las dos salidas de `FLY_IO.md` (regla de Cloudflare o dirección de Railway).
+
+Comprueba al empezar si ya está hecho. Si no, recuérdaselo al operador en el primer mensaje.
 
 ### D.4 Corregido el 23-dic, en producción
 - Relevo de historial con aprobación, una vez por instalación y con suelo contra falsificaciones (#664).
@@ -581,7 +594,13 @@ Cada pista tiene **qué mirar**, **casos de prueba** (numerados, para ir tachand
 4. Logs: sin direcciones completas, IP, contenido, tokens ni cookies; retención; quién los lee.
 5. `ledger-relay` y `peerjs-server`: no se revisaron el 23-dic. Código, configuración, autenticación, límites y si exponen IP de los usuarios.
 6. DNS y TLS: CAA, DNSSEC si el proveedor lo permite, subdominios colgando (CNAME a servicios borrados: toma de subdominio), certificados y HSTS preload.
-7. fly.io: `fly.toml` + `config.toml` (H.1), máquina mínima, región, `auto_stop_machines`, health check real (gRPC, no solo TCP) y secretos (`fly secrets list`, solo nombres).
+7. fly.io (`ledgerchat-xmtp`): `fly.toml` + `config.toml` (H.1). Además:
+   - despliegue continuo desde `main` (H.1-1b);
+   - 2 máquinas de 256 MB;
+   - health check real (gRPC, no solo TCP);
+   - secretos (`fly secrets list`, solo nombres);
+   - quién tiene acceso a la organización de fly y si tiene 2FA;
+   - tokens de despliegue con el alcance mínimo.
 
 ### G-K · Cadena de suministro y CI (F8)
 
@@ -719,9 +738,18 @@ Ver la Parte H.
 **Contexto honesto:** el chat corre hoy entero sobre `@xmtp/browser-sdk` 5.2 contra la red de XMTP Labs. `lib/xmtp/v8/` (cliente SDK 8: firmante, credenciales, DM, bloqueo de pestaña) está en main pero nadie lo llama. `NEXT_PUBLIC_XMTP_SELF_HOSTED=true` solo permite cargar ese módulo. La red de Labs cierra a principios de 2027, así que esta pista es la de más valor tras la seguridad urgente. El corte en producción **lo decide el operador** con fecha y aviso. Aquí se deja todo listo y probado.
 
 ### H.1 Backend (fly.io `ledgerchat-xmtp` y Railway staging)
-1. AT-000 cerrado: `auth` encendida, `aud`/`iss`/`scope` alineados con `lib/xmtp/backend-token.ts`, `XMTP_JWKS_URL` en fly, logs con «backend ready to serve» y sin errores de JWKS.
+1. AT-000 cerrado: `auth` encendida, `aud`/`iss`/`scope` alineados con `lib/xmtp/backend-token.ts`, logs con «backend ready to serve» y sin errores de JWKS. Prueba en negativo:
+   - sin token, el backend rechaza;
+   - con un token caducado, rechaza;
+   - con un token de staging (`/api/xmtp/jwks/staging`), rechaza;
+   - con uno válido de `/api/xmtp/token`, entra.
+1b. Despliegue continuo desde `main`: cada fusión reinicia el backend. Propón al operador desplegar solo cuando cambian `fly.toml` o `config.toml` (workflow con `paths:` y `FLY_API_TOKEN`), y comprueba que ningún PR de olas toca esos ficheros sin querer. Mientras siga así, `config.toml` es una superficie de producción: cualquier PR que lo toque es de riesgo alto.
+1c. Dos máquinas contra la misma base de datos: confirma en la documentación de XMTP que esta versión admite varias instancias. Si no se puede confirmar, una sola. Mide la memoria con carga de pruebas (256 MB).
 2. Imagen fijada por **digest** (`ghcr.io/xmtp/backend@sha256:…`), no por etiqueta.
-3. Base de datos: PostgreSQL 17+, `sslmode=verify-full`, copia antes de cada despliegue (M7) y dónde vive (fly Postgres, Railway u otro).
+3. Base de datos (`ledgerchat-xmtp-db`, Fly Managed Postgres 17, plan Developer): `sslmode=require` como mínimo, o `verify-full` con la CA de Fly si la publican. Además:
+   - copia antes de cada despliegue (M7);
+   - copias automáticas del plan y una restauración probada;
+   - acceso solo desde la app de fly (sin IP pública si el plan lo permite).
 4. Health check real (gRPC health o `GetConfiguration`), no solo TCP.
 5. Métricas (9464) nunca publicadas. Alertas sobre errores de autenticación, latencia y tamaño de la base de datos.
 6. Límites: `[rate_limits]` cuando la imagen los acepte; mientras tanto, límites en `/api/xmtp/token`.
