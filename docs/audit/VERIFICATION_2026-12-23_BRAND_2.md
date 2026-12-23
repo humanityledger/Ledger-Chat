@@ -38,12 +38,12 @@ La primera vuelta leía el código. Esta abre las páginas y lee lo que pinta el
 | Qué | Cómo | Resultado |
 |---|---|---|
 | Colores, letras y contraste pintados | `scripts/ui/brand-audit.mjs`, 246 pantallas, y 18 más con sesión | Ningún texto por debajo de 4,5:1 sobre fondo liso. Quedan siete avisos, y son los logos, el QR (oscuro sobre blanco para que se lea), los emojis del sistema y el borde de su selector |
-| Pruebas | `npx vitest run` | PRUEBAS |
+| Pruebas | `npx vitest run` | 6017 pasan, 0 fallan, 67 se saltan. Una fallaba ya en `main` por el cambio de la campana (088613d3): a la fila de prueba le faltaba la fecha. Corregida |
 | Tipos y lint | `tsc --noEmit`, `next lint` | Sin errores |
 | La marca en las fuentes | `npm run check:brand` (ahora también falla con una tipografía del dispositivo o un rosa) | Pasa |
 | Textos y patrones prohibidos, documentos | `check-forbidden-copy.mjs`, `forbidden-patterns.mjs`, `docs/check-consistency.mjs` | Pasa |
 | Compilación de producción | `next build` | Pasa |
-| Regalos de punta a punta, a 390 px | `scripts/ui/gifts-free-e2e.ts`, `scripts/ui/gifts-e2e.ts` | E2E |
+| Regalos de punta a punta, a 390 px | `scripts/ui/gifts-free-e2e.ts`, `scripts/ui/gifts-e2e.ts` | Pasan las dos |
 | Teléfono plegable: cuánto de cada pantalla sigue pareciendo la vieja | `duo_redress.py`, 181 ángulos, dos tamaños | De 47° a 180°, como mucho un 5 % en el filo donde el cuerpo oscuro tapa la pantalla; miradas a ojo unas 40 imágenes |
 | Superficies protegidas | Comparación sin colores ni letras con `main` | Solo cambian colores, letras, sombras y un tamaño de título |
 
