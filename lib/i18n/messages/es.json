@@ -7645,5 +7645,13 @@
  "Approved from": "Aprobado desde",
  "Another of your devices": "Otro de tus dispositivos",
  "It was me": "Fui yo",
- "Recognises:": "Reconoce:"
+ "Recognises:": "Reconoce:",
+ "Invitations": "Invitaciones",
+ "To communities": "A comunidades",
+ "Remove from the list": "Quitar de la lista",
+ "1 from your chats": "1 de tus chats",
+ "{count} from your chats": "{count} de tus chats",
+ "No invitations. When someone sends you a link to a community in a chat, it appears here.": "No hay invitaciones. Cuando alguien te mande en un chat el enlace de una comunidad, aparecerá aquí.",
+ "This list comes from the links people sent you in your chats and stays on this device. View opens the invitation page on our server; the community knows nothing until you join.": "Esta lista sale de los enlaces que te mandaron en tus chats y se queda en este dispositivo. Ver abre la página de la invitación en nuestro servidor; la comunidad no sabe nada hasta que entras.",
+ "Invites you · code {code}": "Te invita · código {code}"
 }

@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { GlassTabs } from '@/components/ui/GlassTabs';
 import { communityInviteUrl } from '@/lib/ui/format';
-import { Copy, Link2, LogOut, MessageSquare, Settings2, Trash2, ChevronRight } from 'lucide-react';
+import { Copy, Link2, LogOut, Mail, MessageSquare, Settings2, Trash2, ChevronRight } from 'lucide-react';
 import { ContextMenu, useContextMenuTrigger, type MenuAt, type MenuItem } from './ui/ContextMenu';
 import { toast } from 'sonner';
 import { SectionLabel, EmptyState, PrimaryButton, SecondaryButton, SearchField, Sheet, tintFor } from './ui/kit';
@@ -10,6 +10,9 @@ import { t, useLocale, useT } from '@/lib/i18n/client';
 import { CreateCommunitySheet } from '@/components/communities/CreateCommunitySheet';
 import { JoinRequestSentSheet, requestedCommunityName } from '@/components/communities/JoinRequestSentSheet';
 import { getOpenXmtpClient } from '@/lib/xmtp/client';
+import { LdCard, LdRow } from '@/components/ledger-ds';
+import { ReceivedInvitesSheet } from '@/components/communities/ReceivedInvitesSheet';
+import { RECEIVED_INVITES_EVENT, forgetReceivedInvite, loadReceivedInvites, pendingInvites, type ReceivedInvitesState } from '@/lib/communities/received-invites';
 
 interface Community {
   id: string;
@@ -112,6 +115,16 @@ export const LedgerCommunitiesTab: React.FC<LedgerCommunitiesTabProps> = ({ myAd
   const [requestSent, setRequestSent] = useState<{ name: string | null } | null>(null);
   const [publicOnes, setPublicOnes] = useState<Community[]>([]);
   const [search, setSearch] = useState('');
+  // Design 142: the community links people sent you in your chats, collected on this device.
+  const [received, setReceived] = useState<ReceivedInvitesState>(() => loadReceivedInvites(myAddress));
+  const [showInvites, setShowInvites] = useState(false);
+
+  useEffect(() => {
+    const read = () => setReceived(loadReceivedInvites(myAddress));
+    read();
+    window.addEventListener(RECEIVED_INVITES_EVENT, read);
+    return () => window.removeEventListener(RECEIVED_INVITES_EVENT, read);
+  }, [myAddress]);
 
   const fetchMine = useCallback(async () => {
     setLoading(true);
@@ -197,6 +210,7 @@ export const LedgerCommunitiesTab: React.FC<LedgerCommunitiesTabProps> = ({ myAd
       });
       if (res.ok) {
         const d = await res.json().catch(() => ({}));
+        forgetReceivedInvite(myAddress, code);
         if (d?.status === 'PENDING_APPROVAL') {
           setJoinLink(''); setShowJoin(false);
           setRequestSent({ name: requestedCommunityName(d) });
@@ -221,6 +235,8 @@ export const LedgerCommunitiesTab: React.FC<LedgerCommunitiesTabProps> = ({ myAd
 
   const q = search.trim().toLowerCase();
   const visiblePublic = publicOnes.filter(c => !q || c.name.toLowerCase().includes(q) || c.description?.toLowerCase().includes(q));
+  // An invitation to a community you are in (when you can see its code) is not shown.
+  const invites = pendingInvites(received, communities.map(c => c.joinCode));
   const field = 'w-full min-h-[48px] px-4 py-3 rounded-[12px] lg-recessed border-2 border-transparent text-[15px] text-[#141900] placeholder:text-[#4b4f3b] outline-none focus:border-[#141900] focus:ring-2 focus:ring-[#141900]/10';
 
   return (
@@ -253,6 +269,19 @@ export const LedgerCommunitiesTab: React.FC<LedgerCommunitiesTabProps> = ({ myAd
           <div className="mt-3"><SearchField value={search} onChange={setSearch} placeholder={t("Search public communities")} /></div>
         )}
       </div>
+
+      {view === 'mine' && !loading && invites.length > 0 && (
+        <div style={{ margin: '12px 16px 0' }}>
+          <LdCard>
+            <LdRow
+              leading={<Mail size={18} aria-hidden="true" />}
+              title={t("Invitations")}
+              subtitle={invites.length === 1 ? t("1 from your chats") : t("{count} from your chats", { count: invites.length })}
+              onClick={() => setShowInvites(true)}
+            />
+          </LdCard>
+        </div>
+      )}
 
       {view === 'mine' ? (
         loading ? (
@@ -307,6 +336,14 @@ export const LedgerCommunitiesTab: React.FC<LedgerCommunitiesTabProps> = ({ myAd
           onOpen={(id) => onOpenCommunity(id)}
         />
       )}
+
+      <ReceivedInvitesSheet
+        open={showInvites}
+        myAddress={myAddress}
+        invites={invites}
+        onRemove={(code) => forgetReceivedInvite(myAddress, code)}
+        onClose={() => setShowInvites(false)}
+      />
 
       {requestSent && <JoinRequestSentSheet name={requestSent.name} onClose={() => setRequestSent(null)} />}
 

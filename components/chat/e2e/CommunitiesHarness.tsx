@@ -15,6 +15,7 @@
  *   /chat?e2e=communities&view=open              an open (public, not encrypted) community; view=open-privacy its privacy row
  *   /chat?e2e=communities&view=members           Manage › Members: sections, search and what each role can do (121, 143)
  *   /chat?e2e=communities&view=member            a member's profile, seen by the owner (128)
+ *   /chat?e2e=communities&view=invites           Invitations: community links received in chats (142)
  * scripts/ui/screenshots.mjs captures each at 390×844, 412×915 and 1440×900, light and dark.
  */
 import React, { useMemo } from 'react';
@@ -23,8 +24,10 @@ import { CommunityManage } from '@/components/communities/CommunityManage';
 import { CommunityReader } from '@/components/communities/CommunityReader';
 import { JoinRequestSentSheet } from '@/components/communities/JoinRequestSentSheet';
 import { MemberSheet } from '@/components/communities/MemberSheet';
+import { ReceivedInvitesSheet } from '@/components/communities/ReceivedInvitesSheet';
+import { setPeerProfile } from '@/lib/chat/peerProfiles';
 import { HARNESS_ME } from './chatFixtures';
-import { FIXTURE_COMMUNITY, FIXTURE_COMMUNITY_NAME, FIXTURE_MEMBER_ADDRESS, FIXTURE_MEMBERS, fixtureFetch, harnessCommunityView, openFixtureFetch, OPEN_FIXTURE_ID } from './communityFixtures';
+import { FIXTURE_COMMUNITY, FIXTURE_COMMUNITY_NAME, FIXTURE_MEMBER_ADDRESS, FIXTURE_MEMBERS, FIXTURE_RECEIVED_INVITES, fixtureFetch, harnessCommunityView, openFixtureFetch, OPEN_FIXTURE_ID } from './communityFixtures';
 
 const noop = () => undefined;
 
@@ -74,6 +77,15 @@ export default function CommunitiesHarness() {
         />
       )}
       {view === 'request-sent' && <JoinRequestSentSheet name={FIXTURE_COMMUNITY_NAME} onClose={noop} />}
+      {view === 'invites' && <InvitesView />}
     </div>
   );
+}
+
+function InvitesView() {
+  const invites = useMemo(() => FIXTURE_RECEIVED_INVITES.map(({ code, from, at, name }) => {
+    setPeerProfile(from, { displayName: name });
+    return { code, from, at };
+  }), []);
+  return <ReceivedInvitesSheet open myAddress={HARNESS_ME} invites={invites} onRemove={noop} onClose={noop} />;
 }
