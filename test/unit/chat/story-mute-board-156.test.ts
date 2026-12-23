@@ -99,7 +99,7 @@ describe('where it shows (156)', () => {
     expect(viewer).toContain(`t("{name} isn't told that you muted their stories. Your chat doesn't change.", { name: authorName })`);
   });
   it('the story pauses while Options is open and Escape closes Options first', () => {
-    expect(viewer).toContain('const paused = held || viewersOpen || optionsOpen || expired;');
+    expect(viewer).toMatch(/const paused = held \|\| viewersOpen \|\| optionsOpen \|\| (?:repliesOpen \|\| )?expired;/); // 158 adds the replies list
     expect(viewer).toMatch(/if \(optionsOpen\) setOptionsOpen\(false\); else if \(viewersOpen\)/);
   });
   it('the row leaves muted people out, but an open viewer still finds them', () => {

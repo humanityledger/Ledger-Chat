@@ -31,6 +31,7 @@ import { setSynced } from '@/lib/sync/runtime';
 import ArticleReader from '@/components/chat/article/ArticleReader';
 import ArticleEditor from '@/components/chat/article/ArticleEditor';
 import { StoryViewer } from '@/components/chat/status/StoryViewer';
+import { groupStoryReplies, storyRepliesFrom } from '@/lib/chat/story-replies';
 import { ReplyThreadSheet } from '@/components/chat/conversation/ReplyThreadSheet';
 import { PhotoEditorSheet } from '@/components/chat/conversation/PhotoEditorSheet';
 import type { Article } from '@/lib/chat/article';
@@ -41,7 +42,7 @@ import { FIXTURE_CHATS } from './chatFixtures';
 import { FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
 import { ChatFilesSheet } from '@/components/chat/ChatFilesSheet';
 
-export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'files', 'links', 'report', 'revoke', 'forward', 'photo-edit', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'notify-exceptions', 'export-chat', 'article', 'article-editor', 'story', 'story-mute', 'thread', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
+export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'files', 'links', 'report', 'revoke', 'forward', 'photo-edit', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'notify-exceptions', 'export-chat', 'article', 'article-editor', 'story', 'story-mute', 'story-replies', 'thread', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
 export type HarnessSheet = (typeof HARNESS_SHEETS)[number];
 
 export function isHarnessSheet(v: string | null): v is HarnessSheet {
@@ -233,6 +234,9 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
           onReply={noop}
         />
       );
+    // Design 158 (wave 73): your story with «Replies to your story» open, built by the real filter.
+    case 'story-replies':
+      return <StoryRepliesHarness />;
     case 'story':
       return (
         <StoryViewer
@@ -307,6 +311,31 @@ function PhotoEditHarness() {
     c.toBlob((b) => { if (b) setFile(new File([b], 'obra.png', { type: 'image/png' })); }, 'image/png');
   }, []);
   return file ? <PhotoEditorSheet file={file} initialTool="cover" onClose={noop} onSend={noop} /> : null;
+}
+
+/** Your text story and two replies stored on this device (Ana 12 min ago, Jonas 40 min ago), read by lib/chat/story-replies.ts. */
+function StoryRepliesHarness() {
+  const [now] = React.useState(() => Date.now());
+  const story = { id: 'ckstoryfixture0003', authorAddress: HARNESS_ME, contentUrl: 'Domingo de lectura', mediaType: 'text', createdAt: now - 3 * 3_600_000, viewCount: 6 };
+  const [a, , b] = FIXTURE_CHATS.map(x => x.peerAddress.toLowerCase());
+  const replies = React.useMemo(() => groupStoryReplies(storyRepliesFrom([
+    { id: 'sr1', senderAddress: a, conversationId: `dm-${a}`, sentAtNs: now - 12 * 60_000, content: `__REPLY__story-text-${story.id}__SNIPPET__Domingo de lectura__::¿Qué libro es?` },
+    { id: 'sr2', senderAddress: b, conversationId: `dm-${b}`, sentAtNs: now - 40 * 60_000, content: `__REPLY__story-text-${story.id}__SNIPPET__Domingo de lectura__::Me apunto el título.` },
+  ], { me: HARNESS_ME, storyIds: [story.id], nowMs: now })), [a, b, now, story.id]);
+  const names = new Map(FIXTURE_CHATS.map(x => [x.peerAddress.toLowerCase(), x.displayLabel]));
+  return (
+    <StoryViewer
+      stories={[story]}
+      authorName="Yo"
+      isMine
+      sendViewReceipts={false}
+      onClose={noop}
+      replies={replies}
+      replyName={(addr) => names.get(addr) ?? addr}
+      onOpenReply={noop}
+      defaultRepliesOpen
+    />
+  );
 }
 
 /** Seeds the harness account's device store (this browser only) before the sheet reads it. */

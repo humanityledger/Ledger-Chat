@@ -38,7 +38,7 @@ describe('expired story in the viewer (153)', () => {
   it('shows the gone state instead of loading the media, and pauses', () => {
     expect(viewer).toContain('const expired = story ? isExpired(story.createdAt) : false;');
     // Design 156 adds Options, which pauses too; an expired story still pauses.
-    expect(viewer).toMatch(/const paused = held \|\| viewersOpen \|\| (?:optionsOpen \|\| )?expired;/);
+    expect(viewer).toMatch(/const paused = held \|\| viewersOpen \|\| (?:optionsOpen \|\| )?(?:repliesOpen \|\| )?expired;/);
     expect(viewer).toMatch(/\{expired \? \([\s\S]{0,200}data-testid="story-expired"[\s\S]*?<Media /);
     expect(viewer).toContain("t('This story is no longer here')");
     expect(viewer).toContain("t('Stories last 24 hours. {name} can share a new one at any time.', { name: authorName })");

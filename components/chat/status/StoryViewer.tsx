@@ -12,6 +12,10 @@
  * "Mute their stories" (lib/chat/story-mute.ts, synced only between your own devices). The story
  * pauses while it is open. Muting hides the person from the stories row and moves them to "Muted"
  * in the Stories tab; it changes nothing in the chat and nothing the other person can see.
+ *
+ * Design 158 (23 Dec 2026): on your own story, "N replies" beside the views opens "Replies to your
+ * story": who replied and what, newest first, worked out from the messages this device keeps
+ * (lib/chat/story-replies.ts). Tapping one opens your private chat with that person.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { loadStatusMedia, parseStatusMedia } from '@/lib/chat/status-media';
@@ -20,6 +24,8 @@ import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { PeerAvatar } from '@/components/chat/ui/kit';
 import type { ViewerRow } from '@/lib/chat/story-views';
+import type { StoryReply } from '@/lib/chat/story-replies';
+import { storyQuoteKind, storyQuoteSnippet } from '@/lib/chat/story-reply';
 import { LdToggleRow } from '@/components/ledger-ds';
 import s from './StoryViewer.module.css';
 
@@ -91,7 +97,7 @@ function Media({ story, onDuration, paused }: { story: ViewerStory; onDuration: 
     : <img src={src} alt={t('Status photo')} className={s.media} />;
 }
 
-export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onClose, onReply, onSeen, onDelete, muted = false, onToggleMute, defaultOptionsOpen = false }: {
+export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onClose, onReply, onSeen, onDelete, muted = false, onToggleMute, defaultOptionsOpen = false, replies, replyName, onOpenReply, defaultRepliesOpen = false }: {
   stories: ViewerStory[];
   authorName: string;
   isMine: boolean;
@@ -109,6 +115,14 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
   onToggleMute?: (muted: boolean) => void;
   /** The e2e harness opens Options straight away (design 156). */
   defaultOptionsOpen?: boolean;
+  /** Design 158, your own story: the replies on this device by story id; null while counting. Without it there is no Replies button. */
+  replies?: ReadonlyMap<string, StoryReply[]> | null;
+  /** The name you see for whoever replied. */
+  replyName?: (address: string) => string;
+  /** Design 158: opens your private chat with whoever replied. */
+  onOpenReply?: (address: string) => void;
+  /** The e2e harness opens Replies straight away (design 158). */
+  defaultRepliesOpen?: boolean;
 }) {
   const t = useT();
   const [index, setIndex] = useState(0);
@@ -120,11 +134,13 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
   const [confirmDelete, setConfirmDelete] = useState(false);
   const canMute = !isMine && Boolean(onToggleMute);
   const [optionsOpen, setOptionsOpen] = useState(defaultOptionsOpen && canMute);
+  const canListReplies = isMine && replies !== undefined;
+  const [repliesOpen, setRepliesOpen] = useState(defaultRepliesOpen && canListReplies);
   const recorded = useRef<Set<string>>(new Set());
   const story = stories[index];
   // Checked on every render: the progress ticks re-render, so a story that runs out while open turns into 153.
   const expired = story ? isExpired(story.createdAt) : false;
-  const paused = held || viewersOpen || optionsOpen || expired;
+  const paused = held || viewersOpen || optionsOpen || repliesOpen || expired;
 
   const next = useCallback(() => {
     setProgress(0);
@@ -166,13 +182,13 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { if (optionsOpen) setOptionsOpen(false); else if (viewersOpen) setViewersOpen(false); else onClose(); }
+      if (e.key === 'Escape') { if (optionsOpen) setOptionsOpen(false); else if (viewersOpen) setViewersOpen(false); else if (repliesOpen) setRepliesOpen(false); else onClose(); }
       else if (e.key === 'ArrowRight') next();
       else if (e.key === 'ArrowLeft') prev();
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [next, prev, onClose, viewersOpen, optionsOpen]);
+  }, [next, prev, onClose, viewersOpen, optionsOpen, repliesOpen]);
 
   const openViewers = async () => {
     if (!story) return;
@@ -190,6 +206,11 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
 
   if (!story) return null;
   const count = viewers?.length ?? story.viewCount;
+  // Design 158: this story's replies on this device (null while counting).
+  const storyReplies = canListReplies ? (replies ? (replies.get(story.id) ?? []) : null) : null;
+  const storySubject = storyQuoteKind(story.mediaType) === 'text'
+    ? storyQuoteSnippet(story)
+    : storyQuoteKind(story.mediaType) === 'image' ? t('Photo') : t('Video');
 
   return (
     <div className={s.root} role="dialog" aria-modal="true" aria-label={t('Status from {name}', { name: authorName })}>
@@ -257,10 +278,25 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
 
       <div className={s.foot}>
         {expired ? null : isMine ? (
-          <button type="button" className={s.pill} onClick={openViewers}>
-            <EyeGlyph />
-            {typeof count === 'number' ? t('{n} views', { n: count }) : t('Views')}
-          </button>
+          <div className={s.pillRow}>
+            <button type="button" className={s.pill} onClick={openViewers}>
+              <EyeGlyph />
+              {typeof count === 'number' ? t('{n} views', { n: count }) : t('Views')}
+            </button>
+            {canListReplies && (
+              <button
+                type="button"
+                className={s.pill}
+                onClick={() => { setViewersOpen(false); setRepliesOpen(true); }}
+                aria-haspopup="dialog"
+                aria-expanded={repliesOpen}
+                data-testid="story-replies"
+              >
+                <ReplyGlyph />
+                {storyReplies === null ? t('Replies') : storyReplies.length === 1 ? t('1 reply') : t('{count} replies', { count: storyReplies.length })}
+              </button>
+            )}
+          </div>
         ) : onReply ? (
           <div className={s.replyWrap}>
             <button type="button" className={s.pill} onClick={() => { const replied = story; onClose(); onReply(replied); }}>
@@ -312,6 +348,52 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
               )}
             </div>
           ) : null}
+        </div>
+      )}
+
+      {/* Design 158: the replies to this story, from the chats on this device. White, like the viewers list. */}
+      {repliesOpen && canListReplies && (
+        <div className={s.viewers} role="dialog" aria-modal="true" aria-labelledby="story-replies-title" data-testid="story-replies-sheet">
+          <div className={s.viewersHead}>
+            <h2 id="story-replies-title" className={s.viewersTitle}>{t('Replies to your story')}</h2>
+            <button type="button" className={s.closeDark} onClick={() => setRepliesOpen(false)} aria-label={t('Close')}><Cross size={18} /></button>
+          </div>
+          {storySubject ? <p className={s.viewersMeta} data-testid="story-replies-subject">{storySubject}</p> : null}
+          {storyReplies === null ? (
+            <p className={s.empty}>{t('Loading')}</p>
+          ) : storyReplies.length === 0 ? (
+            <p className={s.empty}>{t('No replies yet.')}</p>
+          ) : (
+            <ul className={s.viewersList}>
+              {storyReplies.map(r => {
+                const name = replyName ? replyName(r.from) : r.from;
+                const line = r.body.kind === 'text' ? r.body.text : r.body.kind === 'voice' ? t('Voice message') : t('Message');
+                return (
+                  <li key={r.id}>
+                    <button
+                      type="button"
+                      className={`${s.viewer} ${s.replyRow}`}
+                      onClick={() => { if (onOpenReply) { onClose(); onOpenReply(r.from); } }}
+                      disabled={!onOpenReply}
+                      aria-label={t('Open your chat with {name}', { name })}
+                      data-testid="story-reply-row"
+                    >
+                      <PeerAvatar address={r.from} name={name} size={40} />
+                      <span className={s.replyText}>
+                        <span className={s.viewerName}><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span><GoldTickFor address={r.from} size={14} /></span>
+                        <span className={s.replyLine}>{line}</span>
+                      </span>
+                      <span className={s.viewerTime}>{r.atMs > 0 ? since(r.atMs, t) : ''}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <p className="ld-note" style={{ margin: '4px 22px 18px' }} data-testid="story-replies-note">
+            <span style={{ flex: 'none', marginTop: 1 }}><ReplyGlyph /></span>
+            <span>{t('Each reply arrives in your private chat. Nobody else sees it.')} {t('Only the replies in the chats on this device are listed.')}</span>
+          </p>
         </div>
       )}
 

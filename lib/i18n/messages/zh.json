@@ -7556,5 +7556,9 @@
  "A muted chat stays silent. Exceptions reach your other devices; our server does not see them.": "已静音的聊天仍保持静音。例外会同步到你的其他设备；我们的服务器看不到它们。",
  "Send your chat history to your other device?": "要把聊天记录发送到你的另一台设备吗？",
  "One of your devices ({device}) asks for your earlier messages. Send them only if you just signed in on a new phone or computer yourself.": "你的一台设备（{device}）请求获取你之前的消息。只有在你本人刚在新手机或电脑上登录时才发送。",
- "Don't send": "不发送"
+ "Don't send": "不发送",
+ "Replies to your story": "对你的动态的回复",
+ "Open your chat with {name}": "打开与 {name} 的聊天",
+ "Each reply arrives in your private chat. Nobody else sees it.": "每条回复都会发到你们的私聊中，其他人看不到。",
+ "Only the replies in the chats on this device are listed.": "这里只列出此设备上聊天中的回复。"
 }

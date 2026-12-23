@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { PeerAvatar, SectionLabel, EmptyState, PrimaryButton, SecondaryButton, IconButton, Sheet, SearchField, shortAddr } from './ui/kit';
 import { LdRadioGroup, LdSegmented } from '@/components/ledger-ds';
 import { loadStatusMedia, parseStatusMedia, STATUS_VIDEO_MAX_SECONDS, StatusMediaError, uploadStatusMedia } from '@/lib/chat/status-media';
+import { useStoryReplies } from './status/useStoryReplies';
 import { t, useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { prefetchVerifiedNames, useVerifiedNamesVersion, verifiedNameOf } from '@/lib/personhood/verified-names';
@@ -228,6 +229,8 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
   // between your own devices). They open the same way, and their viewer unmutes them.
   const { muted: mutedAuthors, setMuted } = useStoryMutes(myAddress);
   const groups = splitByStoryMute(Object.entries(byAuthor), mutedAuthors, ([author]) => author);
+  // Design 158: replies to your stories, from the chats on this device, while your Status is open.
+  const storyReplies = useStoryReplies(myAddress, mine, viewingMine);
   const authorRow = ([author, list]: [string, Story[]], dim: boolean) => (
     <li key={author}>
       <button
@@ -342,6 +345,9 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
           sendViewReceipts={sendViewReceipts}
           onClose={() => { setViewingMine(false); load(); }}
           onDelete={(id) => void remove(id)}
+          replies={storyReplies}
+          replyName={nameOf}
+          onOpenReply={onOpenChat}
         />
       )}
 
