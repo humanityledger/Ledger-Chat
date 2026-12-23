@@ -36,6 +36,8 @@ import type { ArchivedStory } from '@/lib/chat/story-archive';
 import { groupStoryReplies, storyRepliesFrom } from '@/lib/chat/story-replies';
 import { ReplyThreadSheet } from '@/components/chat/conversation/ReplyThreadSheet';
 import { PhotoEditorSheet } from '@/components/chat/conversation/PhotoEditorSheet';
+import { CameraSheet } from '@/components/chat/conversation/CameraSheet';
+import { useT } from '@/lib/i18n/client';
 import type { Article } from '@/lib/chat/article';
 import { t as tr } from '@/lib/i18n/client';
 import { useActivities } from '@/lib/activities/store';
@@ -44,7 +46,7 @@ import { FIXTURE_CHATS } from './chatFixtures';
 import { FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
 import { ChatFilesSheet } from '@/components/chat/ChatFilesSheet';
 
-export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'files', 'links', 'report', 'revoke', 'forward', 'photo-edit', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'notify-exceptions', 'export-chat', 'article', 'article-editor', 'story', 'story-mute', 'story-archive', 'story-replies', 'thread', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
+export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'files', 'links', 'report', 'revoke', 'forward', 'photo-edit', 'camera', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'notify-exceptions', 'export-chat', 'article', 'article-editor', 'story', 'story-mute', 'story-archive', 'story-replies', 'thread', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
 export type HarnessSheet = (typeof HARNESS_SHEETS)[number];
 
 export function isHarnessSheet(v: string | null): v is HarnessSheet {
@@ -266,6 +268,9 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
     // Design 087 (wave 63): the editor over a picture drawn here, with «Cover» chosen as on the board.
     case 'photo-edit':
       return <PhotoEditHarness />;
+    // Design 086 (wave 75): the camera inside the chat, over a made-up picture instead of a real camera.
+    case 'camera':
+      return <CameraHarness />;
     // Design 156 (wave 64): the story viewer with Options open, "Mute their stories" off; tapping it works.
     case 'story-mute':
       return <StoryMuteHarness />;
@@ -316,6 +321,30 @@ function PhotoEditHarness() {
     c.toBlob((b) => { if (b) setFile(new File([b], 'obra.png', { type: 'image/png' })); }, 'image/png');
   }, []);
   return file ? <PhotoEditorSheet file={file} initialTool="cover" onClose={noop} onSend={noop} /> : null;
+}
+
+/**
+ * A camera for the harness (design 086): flat shapes drawn on a canvas and streamed with
+ * captureStream, so the shot needs no real camera, no permission and no network.
+ */
+function fakeCamera(): Promise<MediaStream> {
+  const c = document.createElement('canvas');
+  c.width = 1080; c.height = 1440;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#93958a'; ctx.fillRect(0, 0, 1080, 1440);
+    ctx.fillStyle = '#d3d4ce'; ctx.fillRect(0, 0, 1080, 860);
+    ctx.fillStyle = '#e8e8e6'; ctx.fillRect(300, 420, 480, 560);
+    ctx.fillStyle = '#626554'; ctx.fillRect(360, 640, 360, 90);
+  }
+  const capture = (c as HTMLCanvasElement & { captureStream?: (fps?: number) => MediaStream }).captureStream;
+  return capture ? Promise.resolve(capture.call(c, 1)) : Promise.reject(Object.assign(new Error('no camera'), { name: 'NotFoundError' }));
+}
+
+function CameraHarness() {
+  const t = useT();
+  const get = React.useCallback((c: MediaStreamConstraints) => (c.video ? fakeCamera() : Promise.reject(Object.assign(new Error('no microphone'), { name: 'NotFoundError' }))), []);
+  return <CameraSheet title={t('Photo for {name}', { name: toDisplayName(FIXTURE_PEER.displayLabel) })} getMedia={get} onClose={noop} onPhoto={noop} onVideo={noop} onGallery={noop} onSystemCamera={noop} onDenied={noop} />;
 }
 
 /** Your text story and two replies stored on this device (Ana 12 min ago, Jonas 40 min ago), read by lib/chat/story-replies.ts. */
