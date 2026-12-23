@@ -9,6 +9,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import * as prismaModule from '@/lib/prisma';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { safeRedisGet, safeRedisSet, safeRedisDel } from '@/lib/redis/client';
+import { inboxCacheKey, inboxPayload } from '@/lib/notifications/inbox';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
     const address = await resolveUserId(req);
     if (!address) return NextResponse.json({ notifications: [], unreadCount: 0 });
 
-    const cacheKey = `notif:inbox:v1:${address}`;
+    const cacheKey = inboxCacheKey(address);
     const cached = await safeRedisGet(cacheKey);
     if (cached && cached !== 'TIMEOUT') {
       try {
@@ -46,19 +47,15 @@ export async function GET(req: NextRequest) {
 
     if (!user) return NextResponse.json({ notifications: [], unreadCount: 0 });
 
-    const notifications = await dbRead.notification.findMany({
-      where: {
-        OR: [
-          { userId: user.id },
-          { isGlobal: true },
-        ],
-      },
+    // Only the person's own rows: a global row has one `read` flag for everybody and could never
+    // be cleared (lib/notifications/inbox.ts). Contact requests are counted from their own table.
+    const rows = await dbRead.notification.findMany({
+      where: { userId: user.id, isGlobal: false, type: { not: 'CONTACT_REQUEST' } },
       orderBy: { createdAt: 'desc' },
       take: 30,
     });
 
-    const unreadCount = notifications.filter(n => !n.read).length;
-    const payload = { notifications, unreadCount };
+    const payload = inboxPayload(rows, user.id);
     await safeRedisSet(cacheKey, JSON.stringify(payload), 'EX', INBOX_CACHE_TTL_S);
 
     return NextResponse.json(payload);
@@ -79,7 +76,7 @@ export async function POST(req: NextRequest) {
     }).catch(() => null);
     if (!user) return NextResponse.json({ ok: true });
 
-    const { ids, all } = await req.json();
+    const { ids, all } = (await req.json().catch(() => ({}))) as { ids?: unknown; all?: unknown };
 
     if (all === true) {
       await prismaModule.prisma.notification.updateMany({
@@ -95,7 +92,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    await safeRedisDel(`notif:inbox:v1:${address}`);
+    await safeRedisDel(inboxCacheKey(address));
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error('[Notifications] POST error:', err);

@@ -18,15 +18,16 @@
  * age (183), withdrawing a sent request (189, no API), comparing safety numbers on the first chat (186).
  */
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Check, Clock, Copy, Filter, Lock, Send, Shield, UserPlus, X, XCircle } from 'lucide-react';
+import { Bell, Check, Clock, Copy, Filter, Lock, Send, Shield, UserPlus, X, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { useT } from '@/lib/i18n/client';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { acceptRequest, dismissRequest, listQuarantined, QUARANTINE_EVENT } from '@/lib/g8/quarantine';
 import { inviteText, requestAge, sentState, type SentState } from '@/lib/chat/contact-requests';
+import { acceptedBy, peerOfAction, type InboxItem } from '@/lib/notifications/inbox';
 import { EmptyState } from './ui/kit';
 import s from './sheets/HumanSheet.module.css';
 import { useSheetMotion } from '@/lib/ui/sheet-motion';
@@ -52,6 +53,12 @@ interface ContactRequestsPanelProps {
   myAddress: string;
   onClose: () => void;
   onAccepted?: (peerAddress: string, nickname: string) => void;
+  /** The personal notifications were marked read on the server: the bell drops them. */
+  onInboxRead?: () => void;
+  /** How many incoming requests are waiting, each time the panel learns it. */
+  onPendingCount?: (n: number) => void;
+  /** Opens the chat a notification is about. */
+  onOpenChat?: (peerAddress: string) => void;
 }
 
 type Tab = 'new' | 'filtered';
@@ -100,7 +107,7 @@ function Shell({ title, subtitle, onBack, onClose, footer, overlay, children }: 
   );
 }
 
-export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: ContactRequestsPanelProps) {
+export function ContactRequestsPanel({ myAddress, onClose, onAccepted, onInboxRead, onPendingCount, onOpenChat }: ContactRequestsPanelProps) {
   const t = useT();
   const me = myAddress.toLowerCase();
   const [requests, setRequests] = useState<ContactRequest[]>([]);
@@ -111,6 +118,11 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
   const [tab, setTab] = useState<Tab>('new');
   const [view, setView] = useState<View>({ kind: 'list' });
   const [confirmAll, setConfirmAll] = useState(false);
+  // Activity (23 Dec 2026): personal notifications such as "X accepted your request". Opening the panel
+  // marks them read on the server, so the bell does not light up again for them (lib/notifications/inbox.ts).
+  const [activity, setActivity] = useState<InboxItem[]>([]);
+  const onInboxReadRef = useRef(onInboxRead);
+  onInboxReadRef.current = onInboxRead;
 
   const age = (iso: string | null | undefined) => {
     const a = requestAge(iso);
@@ -123,13 +135,15 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
       const res = await fetch('/api/chat/contacts/request?direction=incoming', { credentials: 'include', cache: 'no-store' });
       if (!res.ok) return;
       const data = await res.json();
-      setRequests(Array.isArray(data.requests) ? data.requests : []);
+      const list: ContactRequest[] = Array.isArray(data.requests) ? data.requests : [];
+      setRequests(list);
+      onPendingCount?.(list.length);
     } catch {
       /* offline: keep what is shown */
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [onPendingCount]);
 
   const loadSent = useCallback(async () => {
     try {
@@ -153,6 +167,30 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
 
   useEffect(() => { if (view.kind === 'sent') loadSent(); }, [view.kind, loadSent]);
 
+  useEffect(() => {
+    let dead = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/notifications/inbox', { credentials: 'include', cache: 'no-store' });
+        if (!res.ok || dead) return;
+        const data = await res.json();
+        const items: InboxItem[] = Array.isArray(data?.notifications) ? data.notifications : [];
+        if (dead) return;
+        setActivity(items.slice(0, 20));
+        if (!items.some(n => !n.read)) { onInboxReadRef.current?.(); return; }
+        // Seen now: read on every device. Unread ones keep their dot until the panel closes.
+        const mark = await fetch('/api/notifications/inbox', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ all: true }),
+        });
+        if (mark.ok && !dead) onInboxReadRef.current?.();
+      } catch { /* offline: the bell keeps its number and the next opening tries again */ }
+    })();
+    return () => { dead = true; };
+  }, []); // once per opening
+
   const busy = (id: string, on: boolean) => setProcessingIds(prev => { const n = new Set(prev); if (on) n.add(id); else n.delete(id); return n; });
 
   const handleAction = async (request: ContactRequest, action: 'accept' | 'reject') => {
@@ -169,7 +207,7 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
         toast.error(data.error || t('Failed to {action} request', { action }));
         return;
       }
-      setRequests(prev => prev.filter(r => r.id !== request.id));
+      setRequests(prev => { const next = prev.filter(r => r.id !== request.id); onPendingCount?.(next.length); return next; });
       setView({ kind: 'list' });
       if (action === 'accept') {
         toast.success(t("You're now connected with {nickname}!", { nickname: request.user.nickname }));
@@ -433,7 +471,29 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted }: Contact
                 ))}
               </LdCard>
             )
-          ) : (
+          ) : null}
+
+          {tab === 'new' && activity.length > 0 && (
+            <div data-testid="notifications-activity">
+              <LdSection>{t('Activity')}</LdSection>
+              <LdCard>
+                {activity.map(n => {
+                  const peer = peerOfAction(n.actionUrl), name = n.type === 'CONTACT_ACCEPTED' ? acceptedBy(n.message) : null;
+                  return (
+                    <LdRow
+                      key={n.id}
+                      leading={peer ? avatar(peer) : <Bell size={18} aria-hidden="true" />}
+                      title={<span className="flex items-center gap-2 min-w-0">{!n.read && <span className="w-2 h-2 rounded-full brand-count shrink-0" aria-label={t('New')} />}<span className="truncate">{name ? t('{name} accepted your contact request', { name }) : n.title}</span></span>}
+                      subtitle={<>{name ? t('You can write to {name} from your chats.', { name }) : n.message}<span className="ld-small"> · {age(n.createdAt)}</span></>}
+                      onClick={peer && onOpenChat ? () => onOpenChat(peer) : undefined}
+                    />
+                  );
+                })}
+              </LdCard>
+            </div>
+          )}
+
+          {tab === 'filtered' && (
             <>
               <LdNote icon="pause">
                 <span className="inline-flex items-start gap-2"><Filter size={14} className="mt-0.5 shrink-0" aria-hidden="true" />{t("With the privacy shield on, first messages from people you don't know wait here. They don't ring or notify you until you accept.")}</span>

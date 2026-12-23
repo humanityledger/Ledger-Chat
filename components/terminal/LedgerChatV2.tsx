@@ -84,6 +84,7 @@ import { frameBudget } from '@/lib/perf/scheduler';
 import { sendBurnSeconds } from '@/lib/chat/autoDelete';
 import { deriveCallLog, callLogMessages, decodeCallEntry, callEntryLabel, isCallSignal, CALL_LOG_PREFIX, latestCall, callEntryAt, encodeCallEntry, type CallSignal } from '@/lib/chat/callLog';
 import { startDeviceSync, stopDeviceSync, handleDeviceSyncMessage, syncDeviceSync, setSynced, getSynced, getDeviceStore, DEVICE_SYNC_EVENT, type DeviceSyncEventDetail } from '@/lib/sync/runtime';
+import { bellCount } from '@/lib/notifications/inbox';
 import { HISTORY_RELAYED_EVENT, HISTORY_REQUEST_EVENT, type HistoryRelayedDetail, type HistoryRequestDetail } from '@/lib/sync/history-relay-runtime';
 import { vault } from '@/lib/core/SecureVault';
 import { getLocalContacts, saveLocalContact, resolveContactName, LocalContact } from '@/lib/wallet/localAddressBook';
@@ -126,6 +127,8 @@ import { canLinkMessage, isMessageLink, messageLink, parseMessageLinkHash, resol
 import { Link2 } from 'lucide-react';
 import { isOwnMessage, messageTimeMs, threadIndex, threadOf } from '@/lib/chat/reply-thread';
 import { ReplyThreadSheet } from '@/components/chat/conversation/ReplyThreadSheet';
+import { parseStoryReplyId, storyReplyContext } from '@/lib/chat/story-reply';
+import { StoryReplyBanner } from '@/components/chat/status/StoryQuote';
 import { CrystalNavBar, NavTab } from '@/components/chat/CrystalNavBar';
 import { GlassTabs } from '@/components/ui/GlassTabs';
 import SwipeableConversationRow from '@/components/chat/SwipeableConversationRow';
@@ -1207,7 +1210,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
   const [showUserSearch, setShowUserSearch] = useState(false);
   const [showContactRequests, setShowContactRequests] = useState(false);
-  const [pendingRequestCount, setPendingRequestCount] = useState(0);
+  // The bell (23 Dec 2026): incoming requests still waiting plus unread personal notifications, each
+  // from its own source so one poll never overwrites the other (lib/notifications/inbox.ts).
+  const [pendingIncomingCount, setPendingIncomingCount] = useState(0);
+  const [inboxUnreadCount, setInboxUnreadCount] = useState(0);
+  const pendingRequestCount = bellCount(pendingIncomingCount, inboxUnreadCount);
+  const refreshBellRef = useRef<() => void>(() => {});
+  const refreshInboxRef = useRef<() => void>(() => {});
   const [lightboxImg, setLightboxImg] = useState<string | null>(null);
   // Design 067: the message behind the open photo, with who sent it and when, for the viewer's header.
   const [lightboxFrom, setLightboxFrom] = useState<{ msg: any; title: string; meta: string } | null>(null);
@@ -2083,13 +2092,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         fetch('/api/notifications/inbox', { credentials: 'same-origin' })
           .then(r => r.json())
           .then(data => {
-            if (data?.unreadCount !== undefined) {
-              setPendingRequestCount(data.unreadCount);
-            }
+            if (typeof data?.unreadCount === 'number') setInboxUnreadCount(data.unreadCount);
           })
           .catch(() => {});
       };
       const inbox = pacedWhileLive(pollRequests, 'inbox');
+      refreshInboxRef.current = inbox.now;
       const onVis = () => { if (document.visibilityState === 'visible') inbox.now(); };
       inbox.now();
       document.addEventListener('visibilitychange', onVis);
@@ -8431,6 +8439,18 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     };
     window.addEventListener(HISTORY_RELAYED_EVENT, onRelayed);
 
+
+    return () => {
+      cancelled = true;
+      clearInterval(pollId);
+      window.removeEventListener(HISTORY_RELAYED_EVENT, onRelayed);
+    };
+  }, [client, activePeer, address]);
+
+  // Incoming contact requests for the bell (23 Dec 2026): its own effect, so the count is right with no
+  // chat open and before XMTP is ready (it used to live in the open chat's effect above).
+  useEffect(() => {
+    if (!address) { setPendingIncomingCount(0); return; }
     const fetchFriendRequests = async () => {
       if (!address) return;
       try {
@@ -8438,23 +8458,17 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         const res = await fetch('/api/chat/contacts/request?direction=incoming', { credentials: 'include' });
         if (res.ok) {
           const data = await res.json();
-          if (data.requests) setPendingRequestCount(data.requests.length);
+          if (Array.isArray(data.requests)) setPendingIncomingCount(data.requests.length);
         }
       } catch (e) {}
     };
     const friendRequests = pacedWhileLive(fetchFriendRequests, 'contacts');
+    refreshBellRef.current = () => { friendRequests.now(); refreshInboxRef.current(); };
     friendRequests.now();
     const offReqEvent = userEvents.on('contacts', friendRequests.now);
     const stopReqPoll = every(60_000, friendRequests.poll); // 2 Dec 2026: 60 s (was 30 s); phase 3: 10 min while live
-
-    return () => {
-      cancelled = true;
-      clearInterval(pollId);
-      window.removeEventListener(HISTORY_RELAYED_EVENT, onRelayed);
-      stopReqPoll();
-      offReqEvent();
-    };
-  }, [client, activePeer, address]);
+    return () => { refreshBellRef.current = () => {}; stopReqPoll(); offReqEvent(); };
+  }, [address]);
 
   const attemptedGroupInboxesRef = useRef<Set<string>>(new Set());
   useEffect(() => {
@@ -9796,6 +9810,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               myName={verifiedNameOf(address) || resolveContactName(address || '', address || '') || ''}
               contacts={localContacts.map(c => ({ peerAddress: c.peerAddress, name: c.name }))}
               onOpenChat={(addr) => { setActiveCommunity(null); setActivePeer(addr); setSidebarTab('chats'); setShowList(false); }}
+              onReplyToStory={(addr: string, story: { id: string; mediaType: string; contentUrl: string }) => {
+                // Design 151: the chat opens with the story quoted over the composer (lib/chat/story-reply.ts).
+                setActiveCommunity(null); setActivePeer(addr); setSidebarTab('chats'); setShowList(false);
+                setEditingMsg(null); setThreadParentId(null);
+                setReplyingTo(storyReplyContext(story));
+                setTimeout(() => inputRef.current?.focus(), 100);
+              }}
               startComposer={storyComposeOnOpen}
               onComposerStarted={storyComposerStarted}
             />
@@ -10494,6 +10515,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                           senderLabel={senderLabel}
                           senderAddress={senderWallet}
                           dmPeerAddress={activePeer && !isXmtpConversationId(activePeer) ? activePeer : undefined}
+                          dmPeerName={activePeer && !isXmtpConversationId(activePeer) ? getDisplayName(activePeer) : undefined}
                           showDate={false} // Virtualized list needs grouped items or custom header for dates
                           dateStr={dateStr}
                           isSecretChat={isSecretChat}
@@ -10679,11 +10701,19 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   <button type="button" onClick={() => setEditingMsg(null)} className="icon-btn w-8 h-8 rounded-full hover:bg-[#f2ede4] flex items-center justify-center text-[#4b4f3b] shrink-0" aria-label={tr("Cancel edit")}><X size={16} strokeWidth={1.9} /></button>
                 </div>
               )}
-              {replyingTo && !editingMsg && (
+              {replyingTo && !editingMsg && parseStoryReplyId(replyingTo.id) && (
+                <StoryReplyBanner
+                  kind={parseStoryReplyId(replyingTo.id)!.kind}
+                  snippet={String(replyingTo.content || '')}
+                  authorName={getDisplayName(activePeer!)}
+                  onCancel={() => setReplyingTo(null)}
+                />
+              )}
+              {replyingTo && !editingMsg && !parseStoryReplyId(replyingTo.id) && (
                 <div className="mx-3 mt-2 pl-3 pr-1.5 py-2 lg-recessed border border-[#e8e8e6] rounded-xl flex items-center gap-2">
                   <div className="w-0.5 self-stretch rounded-full bg-[#141900]" aria-hidden="true" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-[12.5px] font-medium text-[#141900]">{tr("Replying to {value}", { value: replyingTo.isMe || replyingTo.senderInboxId === client?.inboxId ? 'yourself' : getDisplayName(activePeer!) })}</p>
+                    <p className="text-[12.5px] font-medium text-[#141900]">{replyingTo.isMe || replyingTo.senderInboxId === client?.inboxId ? tr("Replying to yourself") : tr("Replying to {value}", { value: getDisplayName(activePeer!) })}</p>
                     <p className="text-[13.5px] text-[#626554] truncate">{
                       replyingTo.content ? formatMessagePreview(replyingTo.content) : tr("Message")
                     }</p>
@@ -12674,12 +12704,19 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           myAddress={address}
           onClose={() => {
             setShowContactRequests(false);
-            setPendingRequestCount(0); // optimistically clear badge on close
+            // Count again what is really left (a request not answered yet keeps the bell lit).
+            refreshBellRef.current();
+          }}
+          onInboxRead={() => setInboxUnreadCount(0)}
+          onPendingCount={setPendingIncomingCount}
+          onOpenChat={(peer) => {
+            setShowContactRequests(false);
+            handleStartConversationWithPeer(peer);
           }}
           onAccepted={(peer, nickname) => {
             // [FIX 1] Close the modal immediately — no zombie overlay
             setShowContactRequests(false);
-            setPendingRequestCount(0);
+            refreshBellRef.current();
             // [FIX 2] Persist to local contacts with the nickname the requester has
             saveLocalContact(address, {
               peerAddress: peer,

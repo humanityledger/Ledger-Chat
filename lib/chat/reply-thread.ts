@@ -11,6 +11,7 @@
  */
 
 import { sentAtMs } from './message-authority';
+import { isStoryReplyId } from './story-reply';
 
 export interface ThreadLink {
   /** The message this one quotes (design 080), if any. */
@@ -36,7 +37,8 @@ export function threadLinkOf(content: unknown): ThreadLink {
     const kind = m[1];
     if (kind === 'REPLY' && link.replyTo === null) {
       const id = m[2].split('__SNIPPET__')[0];
-      if (id) link.replyTo = id;
+      // A reply to a story (design 151) quotes a story, not a message: it starts no thread.
+      if (id && !isStoryReplyId(id)) link.replyTo = id;
     } else if (kind === 'THREAD' && link.inThread === null) {
       const id = m[2];
       if (id) link.inThread = id;

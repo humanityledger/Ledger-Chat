@@ -79,6 +79,8 @@ interface LedgerUpdatesTabProps {
   myName: string;
   contacts: Array<{ peerAddress: string; name?: string }>;
   onOpenChat: (address: string) => void;
+  /** Design 151: «Reply in chat» from a story opens the chat with the story quoted. Without it, the chat opens as before. */
+  onReplyToStory?: (address: string, story: { id: string; mediaType: string; contentUrl: string }) => void;
   /** Off when read receipts are off: opening a Status records no view (Signal's rule). */
   sendViewReceipts?: boolean;
   /** "Your story" in the chat list's stories row (design 040) asked for the composer. */
@@ -99,7 +101,7 @@ const ago = (ts: string | number) => {
   return t('{n} h ago', { n: Math.floor(diff / 3_600_000) });
 };
 
-export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, myName, contacts, onOpenChat, sendViewReceipts = true, startComposer = false, onComposerStarted }) => {
+export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, myName, contacts, onOpenChat, onReplyToStory, sendViewReceipts = true, startComposer = false, onComposerStarted }) => {
   const t = useT();
   const [seen, setSeen] = useState<Set<string>>(() => (typeof window === 'undefined' ? new Set() : readSeenStories(myAddress)));
   const [viewingMine, setViewingMine] = useState(false);
@@ -360,7 +362,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
           isMine={false}
           sendViewReceipts={sendViewReceipts}
           onClose={() => setViewing(null)}
-          onReply={() => onOpenChat(viewing)}
+          onReply={(story) => (onReplyToStory ? onReplyToStory(viewing, story) : onOpenChat(viewing))}
           onSeen={markSeen}
           muted={mutedAuthors.has(viewing)}
           onToggleMute={(on) => setMuted(viewing, on)}
