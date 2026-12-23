@@ -27,7 +27,7 @@
 7. [ ] **Send [`SIGNAL_TO_ZAC.md`](SIGNAL_TO_ZAC.md)** once steps 1 and 6 are live (paste the real X thread URL).
 8. [ ] **Submit [`AZTEC_APPS_SUBMISSION.md`](AZTEC_APPS_SUBMISSION.md)** via `"Submit a Project"` on `https://aztec.network` (prepare 2 dedicated beta invite codes privately for reviewers — never commit them).
 9. [ ] **Set `[BUDGET_BY_OPERATOR]` and post [`GRANT_RFGP_PROPOSAL.md`](GRANT_RFGP_PROPOSAL.md)** on `forum.aztec.network` (disclose NLnet `2027-01-04e` overlap honestly).
-9b. [ ] **Ask for the logo:** in the listing conversation, ask Aztec in writing whether Ledger Chat may show the Aztec wordmark ("Built on Aztec") and record the answer in [`public/brand/README.md`](../../public/brand/README.md). Until then it stays off (D-1).
+9b. [ ] **Tell them about the wordmark:** the site shows the Aztec wordmark ("Built on") since 23 Dec 2026, with the rules of aztec.network/media. Mention it in the listing conversation and record what they answer in [`public/brand/README.md`](../../public/brand/README.md).
 10. [ ] **Before 31 Dec 2026:** Verify unverified wallet-only users see the `EthereumAccessNotice` countdown and that R6 Option B keeps `/wallet` open for withdrawals on `2027-01-01`.
 11. [ ] **January 2027 University Talk:** Rehearse using updated `docs/conferences/demo-script.md` and `corrections.md`; optionally record the live 2-person R8 demo cleanly in 25 seconds.
 12. [ ] **OD-8 Legal Decision:** Review [`docs/legal/PROPOSAL_2026-12-08_AUDIT.md`](../legal/PROPOSAL_2026-12-08_AUDIT.md) with counsel to remove the outdated November 25 audit-start sentences from `lib/docs/pages/legal.ts` lines 127 & 463 and remove `AUDIT_START_PENDING_COUNSEL` from `scripts/check-forbidden-copy.mjs`.

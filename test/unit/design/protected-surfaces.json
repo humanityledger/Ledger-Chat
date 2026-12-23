@@ -9,7 +9,7 @@
   "components/personhood/IdentityWelcome.tsx": "cb266b6b5a763f878ba54386258a63d1eb3d6e71fca811eaab7acc18de906a3e",
   "components/zk/PrivateWalletStatus.tsx": "c07c42e39f342bb8f7d650a9ade3a42917161a385b71d407c4cc66d8c15da1e3",
   "components/zk/WalletCreation.tsx": "c3630935a97b233c5bb5da2db7a7dcec72f42995110b1172fe49488fd38c240e",
-  "components/zk/ZkWalletPanel.tsx": "87b9599f659c22e26fb1dbac11a5dd781c5997aeb905ac8327f30d1d00ba8e6c",
+  "components/zk/ZkWalletPanel.tsx": "79294e847400ac02022132c53daed3e81183d2b0413f881bc63ebaba58752d5d",
   "components/zk/wallet/CopyDiagnostics.tsx": "b258ffc287a8f5433d5fe4d8ff768e85cd5ccee8c97bdacce2c9414ef271ca03",
   "components/zk/wallet/PasskeyCard.tsx": "757545148281bbd1051fb168785165ee2361854f7f3a47cd6317998ff5ee3c83",
   "components/zk/wallet/PublicFeeConsent.tsx": "edc1eb401e8987b69656d17d7ac01f6fdf8145464aa415fb7b2830d07143531e",

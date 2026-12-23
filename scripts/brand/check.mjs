@@ -6,7 +6,8 @@
  *   3 no typeface from outside, and none asked of another company's server
  *   4 no typeface of the device (`ui-monospace`, `-apple-system`): the three faces are ours on every device
  *   5 no pink: apply.mjs has nothing to turn it into, so it has to be chosen by hand
- *   6 Aztec's logo stays off until its written permission is recorded (public/brand/README.md)
+ *   6 Aztec's wordmark is drawn in one place only (components/brand/AztecWordmark.tsx, from lib/brand/aztec.ts), which keeps the rules
+ *     Aztec publishes, and its record is in public/brand/README.md
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { applyTo } from './apply.mjs';
@@ -32,7 +33,9 @@ export function problems(file, src) {
 }
 export function run(root = process.cwd()) {
   const bad = ours().filter((f) => existsSync(f)).flatMap((f) => problems(f, readFileSync(f, 'utf8')));
-  if (!/aztec:\s*null/.test(readFileSync(`${root}/lib/landing/content.ts`, 'utf8')) && !/written brand rules for this use[^\n]*recorded/i.test(readFileSync(`${root}/public/brand/README.md`, 'utf8'))) bad.push("lib/landing/content.ts shows Aztec's logo without its written permission in public/brand/README.md");
+  const mark = readFileSync(`${root}/lib/brand/aztec.ts`, 'utf8'), record = readFileSync(`${root}/public/brand/README.md`, 'utf8');
+  for (const [, f] of mark.matchAll(/'(\/brand\/aztec\/[^']+)'/g)) if (!record.includes(`## ${f}`)) bad.push(`lib/brand/aztec.ts shows ${f}, which has no entry in public/brand/README.md`);
+  for (const f of ours(['app', 'components', 'lib'])) if (/\/brand\/aztec\//.test(readFileSync(f, 'utf8'))) bad.push(`${f} names a file of Aztec's marks. Use components/brand/AztecWordmark.tsx, which keeps their rules.`);
   return bad;
 }
 if (process.argv[1]?.endsWith('check.mjs')) {

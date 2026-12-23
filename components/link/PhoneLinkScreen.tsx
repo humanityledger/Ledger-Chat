@@ -8,6 +8,7 @@
 import React from 'react';
 import { X } from 'lucide-react';
 import { AddThisDevice } from '@/components/connect/AddThisDevice';
+import { LedgerChatIcon } from '@/components/shared/LedgerChatLogo';
 import { useT } from '@/lib/i18n/client';
 import s from './PhoneLink.module.css';
 
@@ -24,7 +25,7 @@ export function PhoneLinkScreen({ invite, busy, onRoot, onCancel, onScanAgain }:
     <div className={s.screen} role="dialog" aria-modal="true" aria-label={t('Open your account on this phone')}>
       <div className={s.screenIn}>
         <div className={s.screenTop}>
-          <span className={s.brand}><img src="/logo-mark-tight.png" alt="" style={{ width: 26 }} />Ledger Chat</span>
+          <span className={s.brand}><LedgerChatIcon size={26} />Ledger Chat</span>
           <button type="button" className="lg-recessed flex h-10 w-10 items-center justify-center rounded-full bg-[#f2ede4]" onClick={onCancel} aria-label={t('Close')}><X size={18} className="text-[#4b4f3b]" /></button>
         </div>
         <div className={s.screenCard}>

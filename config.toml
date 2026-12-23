@@ -8,7 +8,7 @@ listen = "0.0.0.0:5050"
 url = "env:XMTP_DATABASE_URL"
 
 [auth]
-enabled = true
+enabled = false
 jwks_url = "env:XMTP_JWKS_URL"
 audiences = ["xmtp"]
 issuers = ["https://ledgerchat.org"]

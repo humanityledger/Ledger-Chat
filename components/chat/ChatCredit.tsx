@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { AztecWordmark } from '@/components/brand/AztecWordmark';
 import { HLLogo } from '@/components/shared/HLLogo';
 import { EXTERNAL_LINKS } from '@/lib/constants/links';
 import { LEGAL_ENTITY } from '@/lib/constants/legalEntity';
@@ -10,8 +11,8 @@ import { useT } from '@/lib/i18n/client';
  * ChatCredit — the site footer's credit, set small for the bottom right of /chat.
  *
  * Same words and same rule as components/landing/v2/SiteFooter.tsx: Humanity Ledger makes Ledger
- * Chat; it is built on Aztec Network, which does not make, endorse or operate it, so Aztec is a text
- * link and its logo is not drawn. The mark is /worldmap.png at 1024 px, drawn at 20 px, so it stays
+ * Chat; it is built on Aztec Network, which does not make, endorse or operate it. Aztec's wordmark stands
+ * under the credit, at its own size (components/brand/AztecWordmark.tsx). The mark is /worldmap.png at 1024 px, drawn at 20 px, so it stays
  * sharp on 2x and 3x screens.
  */
 
@@ -31,6 +32,7 @@ export function ChatCredit({ align = 'start', className = '' }: { align?: 'start
         >
           {t("Aztec Network")}
         </a> })}</p>
+      <AztecWordmark width={80} className="py-2" />
       <p className="m-0 inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#4b4f3b]">
         <HLLogo size={20} variant="mark" />
         <span>© 2026 {t(LEGAL_ENTITY.tradingName)}</span>
