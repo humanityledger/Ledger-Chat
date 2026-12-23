@@ -19,12 +19,9 @@ import { useLocale, useT } from '@/lib/i18n/client';
 import { GiftDetail, type GiftPeer } from './GiftDetail';
 import { GiftGrid, useGiftsOf } from './GiftShelf';
 import { GiftStage } from './GiftStage';
-import { GiftArt, GiftSheet, sceneOf, short } from './ui';
+import { GiftArt, GiftSheet, firstOf, sceneOf, short } from './ui';
 import { giftsChanged, useGiftsTick } from './useGift';
 import s from './gifts.module.css';
-
-/** What each gift is first shown with. */
-const FIRST: readonly [backdrop: number, symbol: number][] = [[18, 2], [13, 18], [17, 4], [8, 6], [15, 23]];
 
 export function GiftShop({ peer, onClose }: { peer: GiftPeer; onClose: () => void }) {
   const t = useT(), locale = useLocale(), me = myAccount(), signer = useGiftSigner(me), config = giftsConfig(), tick = useGiftsTick();
@@ -39,7 +36,7 @@ export function GiftShop({ peer, onClose }: { peer: GiftPeer; onClose: () => voi
         <h2 className={s.title}>{t('Give a gift to {name}', { name: peer.name })}</h2>
         {config.test && <p className={s.test}>{t('Test network: nothing here is worth money.')}</p>}
         <GlassTabs role="tablist" aria-label={t('Gifts')} className={`${s.tabs} rounded-full lg-recessed`}>{(['new', 'yours', ...(sales ? ['sale' as const] : [])] as const).map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{k === 'new' ? t('New') : k === 'yours' ? t('Yours') : t('For sale')}</button>)}</GlassTabs>
-        {tab === 'new' && <ul className={s.five}>{GIFTS.map((x, i) => <li key={x.kind}><button type="button" onClick={() => setG({ gift: i, finish: 0, backdrop: FIRST[i][0], symbol: FIRST[i][1] })} data-testid={`gift-${x.kind}`}><GiftArt gift={{ gift: i, finish: 0, backdrop: FIRST[i][0], symbol: FIRST[i][1] }} /><strong>{t(x.name)}</strong><small>{t('From {amount} USDC', { amount: usdcText(x.finishes[0].price) })}</small></button></li>)}</ul>}
+        {tab === 'new' && <ul className={s.five}>{GIFTS.map((x, i) => <li key={x.kind}><button type="button" onClick={() => setG(firstOf(i))} data-testid={`gift-${x.kind}`}><GiftArt gift={firstOf(i)} /><strong>{t(x.name)}</strong><small>{t('From {amount} USDC', { amount: usdcText(x.finishes[0].price) })}</small></button></li>)}</ul>}
         {tab === 'yours' && (mine?.ids.length ? <><p className={s.hint}>{t('Pass one on to {name}. It costs nothing.', { name: peer.name })}</p><GiftGrid ids={mine.ids} onPick={setPick} /></> : <p className={s.hint}>{t('You have no gifts yet.')}</p>)}
         {tab === 'sale' && (sale.length ? <GiftGrid ids={sale} onPick={setPick} /> : <p className={s.hint}>{t('Nobody is selling a gift right now.')}</p>)}
         {numbers && numbers.given > 0 && <p className={s.public}>{t('{a} gifts given, {b} USDC. Counted by the contract on Base.', { a: numbers.given.toLocaleString(locale), b: usdcText(numbers.paidForGifts + numbers.paidBetweenPeople) })}</p>}
@@ -50,7 +47,7 @@ export function GiftShop({ peer, onClose }: { peer: GiftPeer; onClose: () => voi
 }
 
 function Make({ first, peer, signer, onBack, onClose }: { first: GiftParts; peer: GiftPeer; signer: ReturnType<typeof useGiftSigner>; onBack: () => void; onClose: () => void }) {
-  const t = useT(), locale = useLocale(), config = giftsConfig()!, [g, setG] = useState(first), [note, setNote] = useState(''), gift = GIFTS[g.gift];
+  const t = useT(), locale = useLocale(), [g, setG] = useState(first), [note, setNote] = useState(''), gift = GIFTS[g.gift];
   const [views, setViews] = useState<GiftView[] | null>(null), [taken, setTaken] = useState<ReadonlySet<number>>(new Set()), [money, setMoney] = useState<bigint | null>(null), [busy, setBusy] = useState<string | null>(null), [error, setError] = useState<string | null>(null), [n, setN] = useState(0), [copied, setCopied] = useState(false), [owed, setOwed] = useState<Owed | null>(null);
   const id = giftId(g), me = signer?.address;
   // The finishes: price and how many are left. And, for this finish and backdrop, the symbols already taken.
