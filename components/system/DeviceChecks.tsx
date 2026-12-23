@@ -102,12 +102,16 @@ export function DeviceChecks({ children, active = true }: { children: React.Reac
   return (
     <>
       {children}
+      {/* Design 298: the warn tone of the board, what is erased (the chats this browser downloaded
+          included) and the way out. Shown once per tab, only when app/layout.tsx had to fall back to
+          sessionStorage; the board's «Your account is not lost» is left out: a passkey made in a
+          private window may not outlive it, and the app cannot tell. */}
       <Sheet open={active && privateTab && !wrongClock && lowFree === null} onClose={closePrivate} title={t("You are in a private window")}>
         <div className="px-5 pb-5 flex flex-col gap-3 text-center" data-testid="private-window-notice">
-          <span className="ld-row__icon mx-auto w-14 h-14 rounded-2xl text-[#4a505c]" aria-hidden="true"><EyeOff size={24} strokeWidth={1.9} /></span>
-          <p className="ld-meta">{t("Ledger Chat cannot keep anything in this browser after you close this window: next time you sign in again, as on a new device.")}</p>
-          <LdNote>{t("To stay signed in, open Ledger Chat in a normal window.")}</LdNote>
-          <PrimaryButton className="w-full" onClick={closePrivate}>{t("Got it")}</PrimaryButton>
+          <span className="ld-row__icon mx-auto w-16 h-16 rounded-full bg-[var(--ld-warn-bg)] text-[var(--ld-warn)]" aria-hidden="true"><EyeOff size={28} strokeWidth={2} /></span>
+          <p className="ld-body">{t("When you close this window, everything Ledger Chat keeps in this browser is erased, the chats it downloaded too. Next time you sign in again, as on a new device.")}</p>
+          <LdNote>{t("To use Ledger Chat every day, open it in a normal window or install it as an app.")}</LdNote>
+          <PrimaryButton className="w-full h-12" onClick={closePrivate}>{t("Continue anyway")}</PrimaryButton>
         </div>
       </Sheet>
       <Sheet open={active && wrongClock} onClose={() => setSkew(0)} title={t("The time on this device is wrong")}>
