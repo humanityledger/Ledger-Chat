@@ -153,6 +153,8 @@
 .points li { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: var(--ink-2); }
 .points li::before { content: ''; width: 18px; height: 18px; border-radius: 50%; background: #faffe6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.6 8.3l2.2 2.2 4.6-4.9' fill='none' stroke='%230a7a55' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; }
 .heroPhone { display: grid; justify-items: center; }
+/* Aztec's wordmark under the credit, with its own room (docs/design/BRAND.md, section 7). */
+.footMark { margin-top: 22px; padding: 8px 0; }
 /* The networks rail (18 Dec 2026): a label column and the names on one baseline. Marks stay at the
    size of the text (public/brand/README.md). Below 640 px the label sits above and the names fall
    into two even columns, so none is left alone on a line. */
@@ -164,6 +166,7 @@
 .railItem:first-child { padding-left: 0; }
 .railItem + .railItem { border-left: 1px solid var(--line); }
 .railItem img { width: 1.1em; height: 1.1em; flex: none; }
+.railMark img { width: 84px; height: auto; }
 .railItem img[src$='.png'] { border-radius: 50%; }
 .railItem small { font-size: 13px; font-weight: 500; color: var(--ink-3); }
 a.railItem { text-decoration-thickness: 1px; text-underline-offset: 4px; transition: color var(--dur-1) ease; }

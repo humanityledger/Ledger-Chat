@@ -200,6 +200,7 @@
  "Active wallet connection lost or not detected. Connect your wallet app directly to this browser to proceed.": "钱包连接已断开或未检测到。请将钱包应用直接连接到此浏览器以继续。",
  "Active wallet connection lost or not detected. Reconnect the wallet you signed in with, or sign out and connect again.": "钱包连接已断开或未检测到。请重新连接你登录时使用的钱包，或退出登录后重新连接。",
  "Activeness Edge": "活跃度优势",
+ "Built on": "构建于",
  "{name} accepted your contact request": "{name} 接受了你的联系人请求",
  "Encrypted message": "加密消息",
  "Activity": "活动",

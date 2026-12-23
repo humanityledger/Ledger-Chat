@@ -1,15 +1,10 @@
 # Aztec marks
 
-These files were added as Aztec's marks in commit 7e4ab8b (brand kit), as vector SVG:
+These files were added as Aztec's marks in commit 7e4ab8b (brand kit), as vector SVG, and are not edited:
 
-- `aztec-wordmark-ink.svg`: the wordmark, ink, for white backgrounds;
-- `aztec-wordmark-paper.svg`: the wordmark, paper, for dark backgrounds;
-- `aztec-symbol-ink.svg`, `aztec-symbol-paper.svg`, `aztec-symbol.svg`: the symbol.
+- `aztec-wordmark-ink.svg`: the wordmark, ink, for light grounds. Shown;
+- `aztec-wordmark-paper.svg`: the wordmark, paper, for dark grounds. Shown;
+- `aztec-symbol-ink.svg`, `aztec-symbol-paper.svg`, `aztec-symbol.svg`: the symbol. Not shown.
 
-The landing shows the ink wordmark ("Built on Aztec Network") from `lib/landing/content.ts` → `BRAND_FILES`.
-
-**To confirm before launch:**
-- That each file matches the official media kit (https://aztec.network/media-kit), without changes to colour, shape or proportion.
-- The kit's clear-space and attribution rules.
-
-Record here the date of the check and who made it.
+`lib/brand/aztec.ts` names the two that are shown and `components/brand/AztecWordmark.tsx` draws them. The source, the
+conditions and the decision are in `public/brand/README.md`.

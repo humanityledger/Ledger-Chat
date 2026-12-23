@@ -888,6 +888,13 @@
   color: var(--hl-ink-3);
 }
 
+/* Aztec's wordmark, paper on ink, with its own room: the ink closes over the texture behind it (docs/design/BRAND.md, section 7). */
+.builtOn { position: relative; flex-shrink: 0; align-self: flex-start; margin: 4px 0 18px; background: #141900; box-shadow: 0 0 22px 18px #141900; }
+.builtOnPanel { margin-top: 18px; }
+/* On the first step a phone shows the ink card under this one, with the wordmark on it. */
+.root[data-stage="choose"] .builtOnPanel { display: none; }
+@media (min-width: 1024px) { .builtOnPanel { display: none; } }
+
 .aboutFoot {
   display: flex;
   flex-wrap: wrap;

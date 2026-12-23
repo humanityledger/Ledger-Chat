@@ -13,7 +13,7 @@ Source: the public page https://aztec.network/media, read on 23 December 2026. L
 | Display type: their face is a licensed one | We serve **Martel**, an open serif (SIL OFL) | Headlines, 28 px and up |
 | Text type: their face is a licensed one | We serve **Geist** and **Geist Mono**, open (SIL OFL) | Everything else |
 | Text as texture | The idea is theirs (their ASCII art); the tiles are ours (`scripts/brand/cipher.mjs`) | "Cipher": a conversation as the network sees it, in hexadecimal |
-| Their logo | Not used. See section 7 | The words "Aztec Network", linked |
+| Their logo | Theirs, as published. See section 7 | The wordmark, linked, to name the network |
 | Our logo, Dialogue, and its gold | Ours, and it is **not touched**: no other colour, no redraw, no lime in it (the operator's decision, 23 December 2026). `NOT_OURS` in `scripts/brand/files.mjs` keeps the codemod away from it | App icon, tab, sign in |
 | The gold tick, the ID card, the QR | Ours, unchanged: they mean one thing, or they must scan | Verified identity |
 | The two tones of a person with no photo | Ours: nine pairs of the brand, chosen by the address (`lib/brand/person.ts`). The mosaic is the same as before | Avatars, groups, calls |
@@ -69,7 +69,12 @@ A tile of hexadecimal on paper, on ink or on lime (`public/brand/ledger-chat/cip
 
 ## 7. Aztec's logo
 
-It is off, by the decision D-1: `BRAND_FILES.aztec` is `null` until Aztec's written permission for this use is recorded in `public/brand/README.md`. The official files are already in `public/brand/aztec/`. With the permission recorded, turning it on is one line in `lib/landing/content.ts`. A listing in a directory of apps is not that permission by itself.
+On since 23 December 2026, by the operator's decision (D-1 closed). It names the network private payments run on, linked to aztec.network: under the hero of the landing, in the footers, on the ink panel of sign-in, in the private wallet, in Settings, About, and on the social card.
+
+- One component draws it, `components/brand/AztecWordmark.tsx`, from the files named in `lib/brand/aztec.ts`. `npm run check:brand` fails if another file does.
+- The rules are theirs (https://aztec.network/media): the wordmark, ink on light and paper on dark, 60 px wide or more, room around it, no other colour, shadow or effect, and never beside the symbol or our own logo as one mark.
+- It does not say that Aztec makes, endorses or operates Ledger Chat. The sentences that say so stay, and "partner", "official" and "backed by" are not used.
+- The record is `public/brand/README.md`. There is no written permission on file; to take it off, both files go to `null` and the name comes back in text.
 
 ## 8. Why it should last
 
