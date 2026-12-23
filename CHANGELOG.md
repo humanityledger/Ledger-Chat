@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The stylesheets of the whole app are minified: the build replaced Next's list of minimizers with the one for scripts,
   and the one for CSS was lost with it. The landing sends and does less on a phone (language select, masks, hero picture, frames
   of the folding phone, scroll), and the frames of the folding phone are decoded in a worker. Evidence and what is still over budget: `VERIFICATION_2026-12-23_PORTADA.md`.
+- Chat: "is it still the same person?". A contact's new device is not confirmed until a device you knew says so (signed, and
+  checked on your phone), two people you both know check it, or they pass the same document as before. Until then the chat
+  says so, and paying from it asks you to check first. Your own devices ask whether a new one is yours.
+  `docs/design/SAME_PERSON.md`; off with `NEXT_PUBLIC_SAME_PERSON=off`.
 - Dependencies: `npm audit` goes from 26 advisories to none. RainbowKit, which nothing imported, is gone, and an AGPL package
   with it; `koa`, under Aztec's packages, is 3.3.1. Evidence: `VERIFICATION_2026-12-23_DEPENDENCIAS.md`.
 - Laboratory: blind mailboxes, at `/lab` (not linked from the application, not indexed). Two servers, neither of which can tell

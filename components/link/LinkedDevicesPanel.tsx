@@ -27,6 +27,7 @@ import { backupDomain, isBackupHost } from '@/lib/auth/site-domains';
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 import { LdStatus } from '@/components/ledger-ds';
 import { NewDeviceCarry } from '@/components/link/NewDeviceCarry';
+import { SamePersonCard } from '@/components/link/SamePersonCard';
 
 interface Device { id: string; label: string; createdAt: number; lastSeenAt: number; expiresAt: number; current: boolean }
 
@@ -120,6 +121,7 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
         </button>
       </div>
 
+      <SamePersonCard address={address} />
       {holdsHere ? (
         <PhoneLinkQr />
       ) : primary ? (

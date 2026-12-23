@@ -77,6 +77,7 @@ import { detectConnectedMobileWallet, isExternalMobileBrowser } from "@/lib/wall
 import { purgeLegacyHandshakeSecrets } from "@/lib/scan/sessionHandshake";
 import { setSelfLink } from "@/lib/link/channel";
 import { ONE_CLICK_AUTH } from "@/config/appkit";
+import { keepTicket } from '@/lib/same-person/document-check';
 import { useT } from '@/lib/i18n/client';
 
 /** A signature request with no answer after this long is abandoned; a late answer is ignored. */
@@ -1063,6 +1064,8 @@ export default function ConnectPage() {
     // this browser (/api/personhood/claim), and the card is saved encrypted on this device.
     const claim = await fetch("/api/personhood/claim", { method: "POST", credentials: "include" }).catch(() => null);
     if (claim?.ok) {
+      // The same document as before: the chat tells the contacts that this device is the same person (lib/same-person).
+      keepTicket(((await claim.json().catch(() => null)) as { sameDocument?: string } | null)?.sameDocument);
       const id = takePendingIdentity();
       if (id) await saveLocalIdentity({ ...id, wallet: String(res.address).toLowerCase() }).catch(() => {});
     } else if (claim?.status === 409) {
