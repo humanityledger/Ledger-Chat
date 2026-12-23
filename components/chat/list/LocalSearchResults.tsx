@@ -113,7 +113,7 @@ export function LocalSearchResults(p: LocalSearchResultsProps) {
               type="button"
               aria-pressed={kind === id}
               onClick={() => p.onKind(id)}
-              className={`icon-btn shrink-0 h-9 px-3.5 rounded-full text-[13px] whitespace-nowrap transition-colors ${kind === id ? 'bg-[#15171c] lg-ink text-white font-semibold' : 'lg-card text-[#15171c] font-medium hover:bg-[#f7f8fa]'}`}
+              className={`icon-btn shrink-0 h-9 px-3.5 rounded-full text-[13px] whitespace-nowrap transition-colors ${kind === id ? 'bg-[#141900] lg-ink text-white font-semibold' : 'lg-card text-[#141900] font-medium hover:bg-[#f9f3ea]'}`}
             >
               {tr(label)}
               {id !== 'all' ? <span className="tabular-nums">{' · '}{counts[id]}</span> : null}

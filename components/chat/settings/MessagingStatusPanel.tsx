@@ -12,7 +12,7 @@ import { copyText } from '@/lib/ui/copyText';
 import { runMessagingHealth, reportText, type HealthReport, type Verdict } from '@/lib/xmtp/health';
 
 const ICON: Record<Verdict, { Icon: typeof CheckCircle2; color: string }> = {
-  ok: { Icon: CheckCircle2, color: '#1a7f37' },
+  ok: { Icon: CheckCircle2, color: '#3d6b00' },
   warn: { Icon: AlertTriangle, color: '#9a6700' },
   fail: { Icon: XCircle, color: '#cf222e' },
 };

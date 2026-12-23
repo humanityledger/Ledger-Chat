@@ -227,24 +227,24 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
       {/* Header */}
       <header className="lg-bar sticky top-0 z-10 shrink-0 pt-[max(8px,env(safe-area-inset-top))]">
         <div className="h-[60px] flex items-center gap-2 px-2">
-          <button type="button" onClick={onClose} aria-label={tr('Back')} className="w-11 h-11 min-w-[44px] rounded-full flex items-center justify-center text-[#15171c] hover:bg-black/[0.05] active:scale-95 transition">
+          <button type="button" onClick={onClose} aria-label={tr('Back')} className="w-11 h-11 min-w-[44px] rounded-full flex items-center justify-center text-[#141900] hover:bg-black/[0.05] active:scale-95 transition">
             <ArrowLeft size={22} strokeWidth={1.8} />
           </button>
           <PrivateNotesAvatar size={40} />
           <div className="flex-1 min-w-0">
-            <h1 className="flex items-center gap-1.5 text-[16px] font-semibold text-[#15171c] leading-tight">
+            <h1 className="flex items-center gap-1.5 text-[16px] font-semibold text-[#141900] leading-tight">
               <span className="truncate">{tr(PRIVATE_NOTES_NAME)}</span>
               <VerifiedBlueCheckBadge size={16} title={tr('Verified')} />
             </h1>
-            <p className="text-[12.5px] text-[#5b606b] truncate">{tr('Encrypted on this device · Only you can see it')}</p>
+            <p className="text-[12.5px] text-[#626554] truncate">{tr('Encrypted on this device · Only you can see it')}</p>
           </div>
           <button type="button" onClick={() => { setSearching((s) => !s); setQuery(''); }} aria-label={tr('Search notes')} aria-pressed={searching}
-            className="w-11 h-11 rounded-full flex items-center justify-center text-[#15171c] hover:bg-black/[0.05]">
+            className="w-11 h-11 rounded-full flex items-center justify-center text-[#141900] hover:bg-black/[0.05]">
             <Search size={20} strokeWidth={1.8} />
           </button>
           <div className="relative">
             <button type="button" onClick={() => setMenu((m) => !m)} aria-label={tr('More')} aria-expanded={menu}
-              className="w-11 h-11 rounded-full flex items-center justify-center text-[#15171c] hover:bg-black/[0.05]">
+              className="w-11 h-11 rounded-full flex items-center justify-center text-[#141900] hover:bg-black/[0.05]">
               <MoreHorizontal size={20} strokeWidth={1.8} />
             </button>
             <AnimatePresence>
@@ -253,7 +253,7 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
                   transition={{ type: 'spring', damping: 30, stiffness: 420 }}
                   className="lg-sheet absolute right-0 top-12 w-[230px] rounded-[20px] p-1.5 z-20 origin-top-right">
                   {(['md', 'txt', 'json'] as ExportFormat[]).map((f) => (
-                    <button key={f} role="menuitem" type="button" onClick={() => exportAs(f)} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-[14.5px] text-[#15171c] hover:bg-black/[0.05]">
+                    <button key={f} role="menuitem" type="button" onClick={() => exportAs(f)} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-[14.5px] text-[#141900] hover:bg-black/[0.05]">
                       <Download size={17} strokeWidth={1.8} /> {tr('Export as .{ext}', { ext: f })}
                     </button>
                   ))}
@@ -268,10 +268,10 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
         {searching && (
           <div className="px-3 pb-2.5">
             <label className="lg-recessed flex items-center gap-2 h-11 rounded-full px-4">
-              <Search size={17} strokeWidth={1.8} className="text-[#5b606b]" aria-hidden="true" />
+              <Search size={17} strokeWidth={1.8} className="text-[#626554]" aria-hidden="true" />
               <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr('Search notes')}
-                className="flex-1 min-w-0 bg-transparent outline-none text-[16px] text-[#15171c] placeholder:text-[#7a7e87]" />
-              {query && <button type="button" onClick={() => setQuery('')} aria-label={tr('Clear search')}><X size={16} className="text-[#5b606b]" /></button>}
+                className="flex-1 min-w-0 bg-transparent outline-none text-[16px] text-[#141900] placeholder:text-[#757869]" />
+              {query && <button type="button" onClick={() => setQuery('')} aria-label={tr('Clear search')}><X size={16} className="text-[#626554]" /></button>}
             </label>
           </div>
         )}
@@ -293,11 +293,11 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
         {loaded && notes.length === 0 && (
           <div className="flex flex-col items-center text-center pt-10 pb-6">
             <PrivateNotesAvatar size={84} />
-            <p className="mt-4 text-[17px] font-semibold text-[#15171c]">{tr('Your private space')}</p>
-            <p className="mt-1 max-w-[290px] text-[14.5px] leading-relaxed text-[#4a505c]">{tr('Write reminders, keep links, photos and voice notes, or make a checklist. Only you can see them.')}</p>
+            <p className="mt-4 text-[17px] font-semibold text-[#141900]">{tr('Your private space')}</p>
+            <p className="mt-1 max-w-[290px] text-[14.5px] leading-relaxed text-[#4b4f3b]">{tr('Write reminders, keep links, photos and voice notes, or make a checklist. Only you can see them.')}</p>
           </div>
         )}
-        {query && shown.length === 0 && <p className="text-center text-[14px] text-[#5b606b] py-8">{tr('No notes match your search.')}</p>}
+        {query && shown.length === 0 && <p className="text-center text-[14px] text-[#626554] py-8">{tr('No notes match your search.')}</p>}
         <ul className="flex flex-col gap-2 max-w-[760px] mx-auto">
           {shown.map((n) => (
             <li key={n.id} data-note="">
@@ -309,10 +309,10 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
                   </p>
                   {n.kind === 'check' ? (
                     <button type="button" role="checkbox" onClick={() => void patch(n, { done: !n.done })} className="w-full min-h-[44px] flex items-center gap-3 text-left" aria-checked={!!n.done}>
-                      <span aria-hidden="true" className={`w-[22px] h-[22px] rounded-[6px] flex items-center justify-center shrink-0 ${n.done ? 'bg-[#15171c] text-white' : 'border-2 border-[#5b606b]'}`}>
+                      <span aria-hidden="true" className={`w-[22px] h-[22px] rounded-[6px] flex items-center justify-center shrink-0 ${n.done ? 'bg-[#141900] text-white' : 'border-2 border-[#626554]'}`}>
                         {n.done ? <Check size={14} strokeWidth={3} /> : null}
                       </span>
-                      <span className={`text-[15.5px] leading-relaxed whitespace-pre-wrap break-words ${n.done ? 'line-through text-[#5b606b]' : 'text-[#15171c]'}`}>{n.text}</span>
+                      <span className={`text-[15.5px] leading-relaxed whitespace-pre-wrap break-words ${n.done ? 'line-through text-[#626554]' : 'text-[#141900]'}`}>{n.text}</span>
                     </button>
                   ) : n.kind === 'image' && urls.get(n.id) ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -320,20 +320,20 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
                   ) : n.kind === 'audio' && urls.get(n.id) ? (
                     <audio controls src={urls.get(n.id)} className="w-[240px] max-w-full" />
                   ) : n.kind === 'file' && urls.get(n.id) ? (
-                    <a href={urls.get(n.id)} download={n.name || 'file'} className="flex items-center gap-2 text-[14.5px] text-[#15171c] underline-offset-2 hover:underline">
-                      <Paperclip size={16} /> <span className="break-all">{n.name || tr('File')}</span> <span className="text-[#5b606b] no-underline">{fmtSize(n.size)}</span>
+                    <a href={urls.get(n.id)} download={n.name || 'file'} className="flex items-center gap-2 text-[14.5px] text-[#141900] underline-offset-2 hover:underline">
+                      <Paperclip size={16} /> <span className="break-all">{n.name || tr('File')}</span> <span className="text-[#626554] no-underline">{fmtSize(n.size)}</span>
                     </a>
                   ) : (
-                    <p className="text-[15.5px] leading-relaxed text-[#15171c] whitespace-pre-wrap break-words">
+                    <p className="text-[15.5px] leading-relaxed text-[#141900] whitespace-pre-wrap break-words">
                       {linkify(n.text).map((part, i) => part.href
                         ? <a key={i} href={part.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 break-all">{part.text}</a>
                         : <React.Fragment key={i}>{part.text}</React.Fragment>)}
                     </p>
                   )}
                 <div className="mt-2 -mb-1 flex items-center justify-end gap-1" data-note-actions="">
-                  <button type="button" onClick={() => void patch(n, { pinned: !n.pinned })} aria-label={n.pinned ? tr('Unpin') : tr('Pin')} aria-pressed={!!n.pinned} className="w-9 h-9 rounded-full flex items-center justify-center text-[#475061] hover:bg-black/[0.06]"><Pin size={16} /></button>
-                  <button type="button" onClick={() => void patch(n, { starred: !n.starred })} aria-label={n.starred ? tr('Remove star') : tr('Star')} aria-pressed={!!n.starred} className="w-9 h-9 rounded-full flex items-center justify-center text-[#475061] hover:bg-black/[0.06]"><Star size={16} className={n.starred ? 'fill-current' : ''} /></button>
-                  {n.text && <button type="button" onClick={() => { void navigator.clipboard?.writeText(n.text); toast.success(tr('Copied')); }} aria-label={tr('Copy')} className="w-9 h-9 rounded-full flex items-center justify-center text-[#475061] hover:bg-black/[0.06]"><Copy size={16} /></button>}
+                  <button type="button" onClick={() => void patch(n, { pinned: !n.pinned })} aria-label={n.pinned ? tr('Unpin') : tr('Pin')} aria-pressed={!!n.pinned} className="w-9 h-9 rounded-full flex items-center justify-center text-[#4b4f3b] hover:bg-black/[0.06]"><Pin size={16} /></button>
+                  <button type="button" onClick={() => void patch(n, { starred: !n.starred })} aria-label={n.starred ? tr('Remove star') : tr('Star')} aria-pressed={!!n.starred} className="w-9 h-9 rounded-full flex items-center justify-center text-[#4b4f3b] hover:bg-black/[0.06]"><Star size={16} className={n.starred ? 'fill-current' : ''} /></button>
+                  {n.text && <button type="button" onClick={() => { void navigator.clipboard?.writeText(n.text); toast.success(tr('Copied')); }} aria-label={tr('Copy')} className="w-9 h-9 rounded-full flex items-center justify-center text-[#4b4f3b] hover:bg-black/[0.06]"><Copy size={16} /></button>}
                   <button type="button" onClick={() => void remove(n)} aria-label={tr('Delete note')} className="w-9 h-9 rounded-full flex items-center justify-center text-[#b42318] hover:bg-[#b42318]/[0.07]"><Trash2 size={16} /></button>
                 </div>
               </div>
@@ -348,9 +348,9 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
           {drawer && (
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ type: 'spring', damping: 30, stiffness: 420 }}
               className="lg-sheet max-w-[760px] mx-auto mb-2 rounded-[22px] p-1.5 grid grid-cols-3 gap-1">
-              <button type="button" onClick={() => { setDrawer(false); filePick.current?.click(); }} className="flex flex-col items-center gap-1 py-2.5 rounded-[16px] text-[13px] text-[#15171c] hover:bg-black/[0.05]"><Paperclip size={20} strokeWidth={1.8} />{tr('File')}</button>
-              <button type="button" onClick={() => { setDrawer(false); camPick.current?.click(); }} className="flex flex-col items-center gap-1 py-2.5 rounded-[16px] text-[13px] text-[#15171c] hover:bg-black/[0.05]"><CameraIcon size={20} strokeWidth={1.8} />{tr('Photo')}</button>
-              <button type="button" onClick={() => { setDrawer(false); setCheckMode((c) => !c); field.current?.focus(); }} aria-pressed={checkMode} className={`flex flex-col items-center gap-1 py-2.5 rounded-[16px] text-[13px] text-[#15171c] ${checkMode ? 'lg-active-capsule' : 'hover:bg-black/[0.05]'}`}><ListChecks size={20} strokeWidth={1.8} />{tr('Checklist')}</button>
+              <button type="button" onClick={() => { setDrawer(false); filePick.current?.click(); }} className="flex flex-col items-center gap-1 py-2.5 rounded-[16px] text-[13px] text-[#141900] hover:bg-black/[0.05]"><Paperclip size={20} strokeWidth={1.8} />{tr('File')}</button>
+              <button type="button" onClick={() => { setDrawer(false); camPick.current?.click(); }} className="flex flex-col items-center gap-1 py-2.5 rounded-[16px] text-[13px] text-[#141900] hover:bg-black/[0.05]"><CameraIcon size={20} strokeWidth={1.8} />{tr('Photo')}</button>
+              <button type="button" onClick={() => { setDrawer(false); setCheckMode((c) => !c); field.current?.focus(); }} aria-pressed={checkMode} className={`flex flex-col items-center gap-1 py-2.5 rounded-[16px] text-[13px] text-[#141900] ${checkMode ? 'lg-active-capsule' : 'hover:bg-black/[0.05]'}`}><ListChecks size={20} strokeWidth={1.8} />{tr('Checklist')}</button>
             </motion.div>
           )}
         </AnimatePresence>
@@ -358,20 +358,20 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
         <input ref={camPick} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const fs = Array.from(e.target.files ?? []); e.target.value = ''; void attach(fs); }} />
         <form className="max-w-[760px] mx-auto flex items-end gap-2.5" onSubmit={(e) => { e.preventDefault(); send(); }}>
           <button type="button" onClick={() => setDrawer((d) => !d)} aria-label={drawer ? tr('Close') : tr('Attach')} aria-expanded={drawer}
-            className="lg-orb w-[46px] h-[46px] shrink-0 rounded-full flex items-center justify-center text-[#15171c] active:scale-95 transition">
+            className="lg-orb w-[46px] h-[46px] shrink-0 rounded-full flex items-center justify-center text-[#141900] active:scale-95 transition">
             <motion.span animate={{ rotate: drawer ? 45 : 0 }} transition={{ type: 'spring', damping: 22, stiffness: 380 }} className="flex"><PlusIcon size={24} strokeWidth={1.75} /></motion.span>
           </button>
           {rec ? (
             <div className="lg-composer flex-1 min-w-0 h-[46px] rounded-full flex items-center gap-3 pl-4 pr-1.5">
               <MicIcon size={18} className="text-[#b42318] shrink-0" />
-              <span className="tabular-nums text-[15px] text-[#15171c]">{Math.floor(recSecs / 60)}:{String(recSecs % 60).padStart(2, '0')}</span>
-              <span className="flex-1 text-[14px] text-[#5b606b] truncate">{tr('Recording…')}</span>
-              <button type="button" onClick={() => stopVoice(false)} aria-label={tr('Cancel')} className="w-9 h-9 rounded-full flex items-center justify-center text-[#4a505c] hover:bg-black/[0.05]"><X size={18} /></button>
+              <span className="tabular-nums text-[15px] text-[#141900]">{Math.floor(recSecs / 60)}:{String(recSecs % 60).padStart(2, '0')}</span>
+              <span className="flex-1 text-[14px] text-[#626554] truncate">{tr('Recording…')}</span>
+              <button type="button" onClick={() => stopVoice(false)} aria-label={tr('Cancel')} className="w-9 h-9 rounded-full flex items-center justify-center text-[#4b4f3b] hover:bg-black/[0.05]"><X size={18} /></button>
               <button type="button" onClick={() => stopVoice(true)} aria-label={tr('Save voice note')} className="lg-ink w-9 h-9 rounded-full flex items-center justify-center text-white"><Square size={14} className="fill-current" /></button>
             </div>
           ) : (
             <div className={`lg-composer flex-1 min-w-0 flex items-end gap-1 pl-4 pr-1.5 py-[5px] ${draft.includes('\n') || draft.length > 38 ? 'rounded-[24px]' : 'rounded-full'}`}>
-              {checkMode && <span className="self-center mr-0.5 w-[17px] h-[17px] rounded-[5px] border-[1.5px] border-[#15171c]/60 shrink-0" aria-hidden="true" />}
+              {checkMode && <span className="self-center mr-0.5 w-[17px] h-[17px] rounded-[5px] border-[1.5px] border-[#141900]/60 shrink-0" aria-hidden="true" />}
               <textarea
                 ref={field}
                 value={draft}
@@ -380,7 +380,7 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
                 rows={1}
                 placeholder={checkMode ? tr('Checklist item') : tr('Note')}
                 aria-label={tr('Write a note')}
-                className="flex-1 min-w-0 max-h-[140px] bg-transparent outline-none resize-none py-[7px] text-[16px] leading-[22px] text-[#15171c] placeholder:text-[#7a7e87]"
+                className="flex-1 min-w-0 max-h-[140px] bg-transparent outline-none resize-none py-[7px] text-[16px] leading-[22px] text-[#141900] placeholder:text-[#757869]"
                 style={{ fieldSizing: 'content' } as React.CSSProperties}
               />
               <AnimatePresence initial={false} mode="popLayout">
@@ -391,7 +391,7 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
                     <SendArrowIcon size={18} />
                   </motion.button>
                 ) : (
-                  <motion.div key="tools" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center text-[#111318] shrink-0">
+                  <motion.div key="tools" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center text-[#141900] shrink-0">
                     <button type="button" onClick={() => setCheckMode((c) => !c)} aria-label={tr('Checklist item')} aria-pressed={checkMode} className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-black/[0.05]"><StickerIcon size={22} /></button>
                     <button type="button" onClick={() => camPick.current?.click()} aria-label={tr('Photo')} className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-black/[0.05]"><CameraIcon size={22} /></button>
                     <button type="button" onClick={() => void startVoice()} aria-label={tr('Record a voice note')} className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-black/[0.05]"><MicIcon size={22} /></button>
@@ -426,12 +426,12 @@ export function PrivateNotesRow({ active, onOpen, preview }: { active: boolean; 
       <PrivateNotesAvatar size={48} />
       <span className="flex-1 min-w-0">
         <span className="flex items-center gap-1.5">
-          <span className="text-[15.5px] font-semibold text-[#15171c] truncate">{tr(PRIVATE_NOTES_NAME)}</span>
+          <span className="text-[15.5px] font-semibold text-[#141900] truncate">{tr(PRIVATE_NOTES_NAME)}</span>
           <VerifiedBlueCheckBadge size={15} title={tr('Verified')} />
         </span>
-        <span className="block text-[13.5px] text-[#5b606b] truncate">{preview || tr('Encrypted on this device · Only you')}</span>
+        <span className="block text-[13.5px] text-[#626554] truncate">{preview || tr('Encrypted on this device · Only you')}</span>
       </span>
-      <Pin size={14} className="text-[#8a8f99] shrink-0" aria-label={tr('Pinned')} />
+      <Pin size={14} className="text-[#93958a] shrink-0" aria-label={tr('Pinned')} />
     </button>
   );
 }

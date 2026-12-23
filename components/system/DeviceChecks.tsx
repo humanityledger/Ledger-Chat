@@ -87,7 +87,7 @@ export function DeviceChecks({ children, active = true }: { children: React.Reac
         text={t("Ledger Chat encrypts on your device and needs these browser features, which this browser does not offer:")}
         foot={t("A current version of Chrome, Edge, Brave, Safari or Firefox has all of them.")}
       >
-        <ul className="ld-card text-left mt-4 [&>li+li]:border-t [&>li+li]:border-[#eceef2]">
+        <ul className="ld-card text-left mt-4 [&>li+li]:border-t [&>li+li]:border-[#e8e8e6]">
           {missing.map(f => <li key={f} className="px-4 py-3 ld-body">{t(FEATURE_LABEL[f])}</li>)}
         </ul>
       </LdSystemPage>

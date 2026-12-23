@@ -33,6 +33,8 @@ export const RELEASES: Release[] = [
     changes: [
       { kind: "new", text: "Gifts: five objects in 3D to give in a chat, from the attach menu or from the profile of the other person. You choose the finish, the backdrop and the symbol, and write a note that only goes in the encrypted chat. They get a wrapped box and open it. The first edition is free, three a day for each account, and there are never two alike." },
       { kind: "new", text: "The gifts you open are shown on your profile with their number, who gave them and since when. You can take any of them off, or pass it on. Ledger Chat keeps this first edition on its server: it is not on a blockchain yet." },
+      { kind: "improved", text: "A new look for the whole of Ledger Chat, the app, the site and these pages: paper, ink and one lime that marks what is lit. It follows the published design system of Aztec Network, the network private payments run on; we are not affiliated with it. The rules are on the page [Brand & Design](/docs/brand)." },
+      { kind: "new", text: "Two chat themes, Lime and Ink, and three wallpapers, Cipher, which draw a conversation as the network that carries it sees it: in hexadecimal. In Settings, Chat appearance." },
     ],
   },
   {

@@ -52,7 +52,7 @@ export function LedgerChatProfile({
         {/* Avatar Section */}
         <div className="flex flex-col items-center py-8 border-b border-black/5">
           <div className="mb-4 flex items-center justify-center leading-none"><UserAvatar address={peerAddress} size={112} /></div>
-          <h1 className="text-[24px] font-semibold tracking-tight text-black">{displayName}</h1>
+          <h1 className="text-[24px] text-black font-display font-normal leading-[1.06] tracking-[-0.045em]">{displayName}</h1>
           
           <button 
             onClick={handleCopy}
@@ -61,23 +61,23 @@ export function LedgerChatProfile({
             <span className="text-[13px] tabular-nums text-black/60">
               {peerAddress.slice(0, 8)}...{peerAddress.slice(-6)}
             </span>
-            {copied ? <CheckCircle2 size={14} className="text-[#30d158]" /> : <Copy size={14} className="text-[#5b606b]" />}
+            {copied ? <CheckCircle2 size={14} className="text-[#6f9400]" /> : <Copy size={14} className="text-[#626554]" />}
           </button>
         </div>
 
         {/* Action Row */}
         <div className="flex items-center justify-center gap-6 py-6 border-b border-black/5">
           <button className="flex flex-col items-center gap-2 group">
-            <div className="w-12 h-12 rounded-full lg-tile flex items-center justify-center text-[#15171c] group-hover:bg-[#eff1f4] transition-colors">
+            <div className="w-12 h-12 rounded-full lg-tile flex items-center justify-center text-[#141900] group-hover:bg-[#f2ede4] transition-colors">
               <BellOff size={22} />
             </div>
-            <span className="text-[12px] font-semibold text-black/60 group-hover:text-[#15171c]">{t("Mute")}</span>
+            <span className="text-[12px] font-semibold text-black/60 group-hover:text-[#141900]">{t("Mute")}</span>
           </button>
           <button className="flex flex-col items-center gap-2 group">
-            <div className="w-12 h-12 rounded-full bg-[#30d158]/10 flex items-center justify-center text-[#30d158] group-hover:bg-[#30d158]/20 transition-colors">
+            <div className="w-12 h-12 rounded-full bg-[#6f9400]/10 flex items-center justify-center text-[#6f9400] group-hover:bg-[#6f9400]/20 transition-colors">
               <UserCircle2 size={22} />
             </div>
-            <span className="text-[12px] font-semibold text-black/60 group-hover:text-[#30d158]">{t("Add")}</span>
+            <span className="text-[12px] font-semibold text-black/60 group-hover:text-[#6f9400]">{t("Add")}</span>
           </button>
         </div>
 
@@ -87,7 +87,7 @@ export function LedgerChatProfile({
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`flex-1 py-3 text-[13px] font-semibold relative ${activeTab === tab ? 'text-black' : 'text-[#5b606b] hover:text-black/60'}`}
+              className={`flex-1 py-3 text-[13px] font-semibold relative ${activeTab === tab ? 'text-black' : 'text-[#626554] hover:text-black/60'}`}
             >
               {tab}
               {activeTab === tab && (
@@ -110,7 +110,7 @@ export function LedgerChatProfile({
               >
                 <div className="lg-recessed rounded-2xl p-4">
                   <div className="flex items-start gap-3">
-                    <Shield size={20} className="text-[#30d158] shrink-0 mt-0.5" />
+                    <Shield size={20} className="text-[#6f9400] shrink-0 mt-0.5" />
                     <div>
                       <h3 className="text-[14px] font-semibold text-black">{t("End-to-End Encrypted")}</h3>
                       <p className="text-[13px] text-black/60 mt-1 leading-relaxed">
@@ -121,7 +121,7 @@ export function LedgerChatProfile({
                 </div>
                 
                 <div className="lg-recessed rounded-2xl p-4">
-                  <h3 className="text-[12.5px] font-semibold text-[#5b606b] mb-3">{t("About")}</h3>
+                  <h3 className="text-[12.5px] font-semibold text-[#626554] mb-3">{t("About")}</h3>
                   <p className="text-[15px] font-medium text-black">{t("\"Sovereign individual building on L2.\"")}</p>
                 </div>
               </motion.div>
@@ -136,16 +136,16 @@ export function LedgerChatProfile({
               >
                 <div className="grid grid-cols-3 gap-2">
                   <div className="aspect-square lg-recessed rounded-xl flex items-center justify-center cursor-pointer hover:bg-black/5 transition-colors">
-                    <ImageIcon size={24} className="text-[#5b606b]" />
+                    <ImageIcon size={24} className="text-[#626554]" />
                   </div>
                   <div className="aspect-square lg-recessed rounded-xl flex items-center justify-center cursor-pointer hover:bg-black/5 transition-colors">
-                    <FileText size={24} className="text-[#5b606b]" />
+                    <FileText size={24} className="text-[#626554]" />
                   </div>
                   <div className="aspect-square lg-recessed rounded-xl flex items-center justify-center cursor-pointer hover:bg-black/5 transition-colors">
-                    <Link2 size={24} className="text-[#5b606b]" />
+                    <Link2 size={24} className="text-[#626554]" />
                   </div>
                 </div>
-                <p className="text-center text-[12px] font-semibold text-[#5b606b] mt-4">
+                <p className="text-center text-[12px] font-semibold text-[#626554] mt-4">
                   {t("Media gallery integration pending.")}
                 </p>
               </motion.div>
@@ -165,10 +165,10 @@ export function LedgerChatProfile({
                       <EyeOff size={20} className="text-black" />
                       <div>
                         <span className="block text-[15px] font-semibold text-black">{t("Read Receipts")}</span>
-                        <span className="block text-[12px] text-[#5b606b]">{t("Allow peer to see when you read")}</span>
+                        <span className="block text-[12px] text-[#626554]">{t("Allow peer to see when you read")}</span>
                       </div>
                     </div>
-                    <div className="icon-btn w-10 h-6 bg-[#30d158] rounded-full relative">
+                    <div className="icon-btn w-10 h-6 bg-[#6f9400] rounded-full relative">
                       <div className="absolute right-1 top-1 w-4 h-4 bg-white rounded-full shadow-sm" />
                     </div>
                   </button>

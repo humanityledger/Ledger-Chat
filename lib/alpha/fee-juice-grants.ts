@@ -1,7 +1,7 @@
 /**
  * lib/alpha/fee-juice-grants.ts
  *
- * The record of every Fee Juice grant to a tester (package 5, OD-9). Stefan makes each grant with
+ * The record of every Fee Juice grant to a tester (package 5, OD-9). The operator makes each grant with
  * his own keys (a deposit to Aztec's Fee Juice portal for the tester's Aztec account); this only
  * records what he reports: the recipient, the amount, the transaction hash and block, the market
  * value in euros on the day and where that value comes from. The transaction is checked to exist,
@@ -41,7 +41,7 @@ export function parseBudget(raw: string | undefined): bigint | null {
 
 /** Why a grant cannot be recorded, or null. `spent` = base units already recorded. */
 export function grantProblem(g: Partial<GrantInput>, budget: bigint | null, spent: bigint): string | null {
-  if (budget === null) return 'No Fee Juice budget is set (ALPHA_FEE_JUICE_BUDGET, OD-9). Nothing is recorded until Stefan sets it.';
+  if (budget === null) return 'No Fee Juice budget is set (ALPHA_FEE_JUICE_BUDGET, OD-9). Nothing is recorded until the operator sets it.';
   if (!g.recipientAztecAddress || !HEX32.test(g.recipientAztecAddress)) return 'recipientAztecAddress must be an Aztec address (0x + 64 hex).';
   if (!g.amount || !/^\d+(\.\d+)?$/.test(g.amount)) return 'amount must be a decimal number of AZTEC.';
   const units = parseUnits(g.amount, FEE_JUICE_DECIMALS);

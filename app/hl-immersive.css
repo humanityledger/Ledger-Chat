@@ -15,15 +15,15 @@
  */
 
 :root {
-  --hl-glass-bg: rgba(255, 255, 255, 0.58);
-  --hl-glass-bg-strong: rgba(255, 255, 255, 0.78);
-  --hl-glass-border: rgba(255, 255, 255, 0.75);
-  --hl-glass-edge: rgba(16, 24, 40, 0.07);
+  --hl-glass-bg: rgba(255, 249, 242, 0.58);
+  --hl-glass-bg-strong: rgba(255, 249, 242, 0.78);
+  --hl-glass-border: rgba(255, 249, 242, 0.75);
+  --hl-glass-edge: rgba(20, 25, 0, 0.07);
   --hl-glass-blur: 22px;
-  --hl-glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 12px 40px -16px rgba(16, 24, 40, 0.22),
-    0 2px 6px rgba(16, 24, 40, 0.04);
-  --hl-glow-color: rgba(39, 84, 214, 0.11);
-  --hl-glow-rim: rgba(39, 84, 214, 0.38);
+  --hl-glass-shadow: 0 1px 0 rgba(255, 249, 242, 0.6) inset, 0 12px 40px -16px rgba(20, 25, 0, 0.22),
+    0 2px 6px rgba(20, 25, 0, 0.04);
+  --hl-glow-color: rgba(20, 25, 0, 0.11);
+  --hl-glow-rim: rgba(20, 25, 0, 0.38);
 }
 
 .hl-glass {
@@ -72,9 +72,9 @@
 [data-glow]::after {
   padding: 1px;
   background: radial-gradient(260px circle at var(--gx) var(--gy), var(--hl-glow-rim), transparent 70%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask: linear-gradient(#141900 0 0) content-box, linear-gradient(#141900 0 0);
   -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#141900 0 0) content-box exclude, linear-gradient(#141900 0 0);
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -87,8 +87,8 @@
 .hl-display {
   font-family: var(--hl-font-display);
   font-weight: 400;
-  letter-spacing: -0.012em;
-  line-height: 1.02;
+  letter-spacing: -0.05em;
+  line-height: 1.06;
 }
 
 .hl-display em {

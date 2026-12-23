@@ -49,7 +49,7 @@ const ME = '1'.repeat(64), SOMEONE = '2'.repeat(64);
 
 describe('a person with a passport and an ID card', () => {
   it('first document: the account is created and bound', async () => {
-    expect(await (await st()).bindPerson(A, PASSPORT, ME, 'Stefan C.')).toEqual({ ok: true, already: false });
+    expect(await (await st()).bindPerson(A, PASSPORT, ME, 'Ana G.')).toEqual({ ok: true, already: false });
   });
 
   it('signed out, the second document is recognised as returning, but the account is not named yet', async () => {

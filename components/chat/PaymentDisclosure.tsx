@@ -10,9 +10,9 @@ import { useT } from '@/lib/i18n/client';
 export function PaymentDisclosure({ d }: { d: Disclosure }) {
   const t = useT();
   return (
-    <section data-testid="payment-disclosure" aria-label={t("What this payment reveals")} className="rounded-xl lg-card p-3 space-y-2 text-[12.5px] leading-snug text-[#4a505c]">
+    <section data-testid="payment-disclosure" aria-label={t("What this payment reveals")} className="rounded-xl lg-card p-3 space-y-2 text-[12.5px] leading-snug text-[#4b4f3b]">
       <div>
-        <p className="font-semibold text-[#15171c]">{t("Stays between the two of you")}</p>
+        <p className="font-semibold text-[#141900]">{t("Stays between the two of you")}</p>
         <ul className="mt-1 space-y-0.5">
           {d.private.map((s) => (
             <li key={s}>· {s}</li>
@@ -20,7 +20,7 @@ export function PaymentDisclosure({ d }: { d: Disclosure }) {
         </ul>
       </div>
       <div>
-        <p className="font-semibold text-[#15171c]">{t("Anyone can see")}</p>
+        <p className="font-semibold text-[#141900]">{t("Anyone can see")}</p>
         <ul className="mt-1 space-y-0.5">
           {d.public.map((s) => (
             <li key={s}>· {s}</li>

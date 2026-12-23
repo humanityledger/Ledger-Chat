@@ -10,47 +10,47 @@
  * aura.
  */
 .layer {
-  --ink: #15171c;
-  --island: #0b0c0f;
-  --island-2: #1c1e24;
-  --island-text: #ffffff;
-  --island-muted: #9aa0ab;
-  --surface: #ffffff;
-  --surface-2: #f7f8fa;
-  --line: #e4e7ec;
-  --text: #15171c;
-  --text-2: #5b606b;
-  --violet: #5200ff;
-  --live: #10b981;
+  --ink: #141900;
+  --island: #141900;
+  --island-2: #141900;
+  --island-text: #fff9f2;
+  --island-muted: #93958a;
+  --surface: #fff9f2;
+  --surface-2: #f9f3ea;
+  --line: #e8e8e6;
+  --text: #141900;
+  --text-2: #626554;
+  --violet: #141900;
+  --live: #6f9400;
   --warn: #f59e0b;
   --danger: #ff3b30;
-  --focus: #5200ff;
+  --focus: #141900;
   --r-island: 999px;
   --r-island-open: 28px;
   --r-window: 20px;
-  --sh-window: 0 24px 48px -16px rgba(16, 24, 40, 0.38), 0 6px 16px -6px rgba(16, 24, 40, 0.2);
-  --sh-island: 0 10px 30px rgba(11, 12, 15, 0.22);
+  --sh-window: 0 24px 48px -16px rgba(20, 25, 0, 0.38), 0 6px 16px -6px rgba(20, 25, 0, 0.2);
+  --sh-island: 0 10px 30px rgba(20, 25, 0, 0.22);
   --t-ui: 13px;
   --t-small: 12px;
   --t-title: 15px;
   --font-num: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --island-edge: rgba(255, 255, 255, 0.09);
-  --island-track: rgba(255, 255, 255, 0.16);
+  --island-edge: rgba(255, 249, 242, 0.09);
+  --island-track: rgba(255, 249, 242, 0.16);
   --aura: transparent;
   position: fixed;
   inset: 0;
   z-index: 210000;
   pointer-events: none;
-  font-family: Inter, system-ui, -apple-system, sans-serif;
+  font-family: var(--font-text);
   -webkit-font-smoothing: antialiased;
 }
 .layer[data-theme='dark'] {
-  --surface: #15171c;
-  --surface-2: #1c1e24;
-  --line: #2a2d35;
-  --text: #f7f8fa;
-  --text-2: #a3a9b4;
-  --sh-window: 0 24px 48px -16px rgba(0, 0, 0, 0.6), 0 6px 16px -6px rgba(0, 0, 0, 0.5);
+  --surface: #141900;
+  --surface-2: #141900;
+  --line: #292e17;
+  --text: #f9f3ea;
+  --text-2: #93958a;
+  --sh-window: 0 24px 48px -16px rgba(20, 25, 0, 0.6), 0 6px 16px -6px rgba(20, 25, 0, 0.5);
 }
 .layer :focus-visible {
   outline: 2px solid var(--focus);
@@ -97,14 +97,14 @@
   transition: box-shadow 420ms cubic-bezier(0.2, 0.9, 0.3, 1), background-color 160ms ease;
   -webkit-tap-highlight-color: transparent;
 }
-.island:hover:not(.expanded) { background: #111216; }
+.island:hover:not(.expanded) { background: #141900; }
 .island > :not(.sheen) { position: relative; z-index: 1; }
 .sheen {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0) 46%);
+  background: linear-gradient(180deg, rgba(255, 249, 242, 0.075), rgba(255, 249, 242, 0) 46%);
 }
 .auraLive { --aura: var(--live); }
 .auraWarn { --aura: var(--warn); }
@@ -116,7 +116,7 @@
    nothing is repainted per frame while the island morphs (it used to animate box-shadow, a full
    repaint of a blurred shadow on every frame). */
 .breathe .sheen {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--aura) 26%, transparent), rgba(255, 255, 255, 0) 62%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--aura) 26%, transparent), rgba(255, 249, 242, 0) 62%);
   animation: breathe 2.6s ease-in-out infinite;
 }
 @keyframes breathe {
@@ -190,7 +190,7 @@
   padding: 0 12px;
   border-radius: 999px;
   border: 0;
-  background: #fff;
+  background: #fff9f2;
   color: var(--ink);
   font: inherit;
   font-size: var(--t-small);
@@ -198,9 +198,9 @@
   cursor: pointer;
   transition: transform 120ms cubic-bezier(0.4, 0, 0.2, 1), background-color 120ms ease;
 }
-.quick:hover { background: #e9eaee; }
+.quick:hover { background: #e8e8e6; }
 .quick:active { transform: scale(0.95); }
-.quickDanger { background: var(--danger); color: #fff; }
+.quickDanger { background: var(--danger); color: #fff9f2; }
 .quickDanger:hover { background: #e5352b; }
 .dot {
   width: 24px;
@@ -209,7 +209,7 @@
   display: grid;
   place-items: center;
   flex: none;
-  color: #fff;
+  color: #fff9f2;
 }
 .dotLive { background: var(--live); }
 .dotWarn { background: var(--warn); }
@@ -248,7 +248,7 @@
 }
 .waveLive { --wave: var(--live); }
 .waveDanger { --wave: var(--danger); }
-.waveViolet { --wave: #8b5cff; }
+.waveViolet { --wave: #626554; }
 .wavePulse .waveBar { animation: wavePulse 1.15s ease-in-out infinite; }
 .wavePulse .waveBar:nth-child(2), .wavePulse .waveBar:nth-child(4) { animation-duration: 0.9s; }
 @keyframes wavePulse { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(0.95); } }
@@ -261,7 +261,7 @@
   flex: none;
   display: grid;
   place-items: center;
-  color: #fff;
+  color: #fff9f2;
 }
 .ring svg { position: absolute; inset: 0; }
 .ringArc { transition: stroke-dasharray 420ms cubic-bezier(0.2, 0.9, 0.3, 1); }
@@ -287,7 +287,7 @@
   border: 0;
   padding: 0;
   cursor: pointer;
-  color: #fff;
+  color: #fff9f2;
   position: relative;
   transition: transform 120ms cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -301,7 +301,7 @@
   padding: 0 5px;
   border-radius: 10px;
   border: 0;
-  background: #fff;
+  background: #fff9f2;
   color: var(--ink);
   box-shadow: 0 0 0 2px var(--island);
   font: inherit;
@@ -331,7 +331,7 @@
   place-items: center;
   flex: none;
   background: var(--island-2);
-  color: #fff;
+  color: #fff9f2;
   font-weight: 600;
   font-size: 15px;
 }
@@ -364,7 +364,7 @@
   inset: 0;
   z-index: -1;
   border-radius: 50%;
-  background: rgba(16, 185, 129, 0.55);
+  background: rgba(111, 148, 0, 0.55);
   animation: avatarRing 1.4s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
 }
 @keyframes avatarRing {
@@ -393,7 +393,7 @@
   overflow: auto;
   overscroll-behavior: contain;
 }
-.stackRow { display: flex; align-items: center; border-radius: 16px; background: rgba(255, 255, 255, 0.045); }
+.stackRow { display: flex; align-items: center; border-radius: 16px; background: rgba(255, 249, 242, 0.045); }
 .stackPick {
   flex: 1;
   min-width: 0;
@@ -411,7 +411,7 @@
   border-radius: 16px;
   transition: background-color 120ms ease;
 }
-.stackPick:hover { background: rgba(255, 255, 255, 0.06); }
+.stackPick:hover { background: rgba(255, 249, 242, 0.06); }
 .stackX {
   flex: none;
   width: 30px;
@@ -425,7 +425,7 @@
   place-items: center;
   cursor: pointer;
 }
-.stackX:hover { background: var(--island-2); color: #fff; }
+.stackX:hover { background: var(--island-2); color: #fff9f2; }
 .amount {
   font-size: 20px;
   font-weight: 600;
@@ -458,9 +458,9 @@
   place-items: center;
   flex: none;
 }
-.stepMarkDone { background: var(--live); border-color: var(--live); color: #fff; }
+.stepMarkDone { background: var(--live); border-color: var(--live); color: #fff9f2; }
 .stepMarkNow { border-color: var(--violet); }
-.stepMarkFail { background: var(--danger); border-color: var(--danger); color: #fff; }
+.stepMarkFail { background: var(--danger); border-color: var(--danger); color: #fff9f2; }
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -487,20 +487,20 @@
   justify-content: center;
   gap: 8px;
   cursor: pointer;
-  color: #fff;
+  color: #fff9f2;
   background: var(--island-2);
   transition: background-color 120ms cubic-bezier(0.4, 0, 0.2, 1), transform 120ms cubic-bezier(0.4, 0, 0.2, 1);
 }
-.btn:hover { background: #2a2d35; }
+.btn:hover { background: #292e17; }
 .btn:active { transform: scale(0.96); }
 .btnIcon { width: 40px; padding: 0; }
 .btnSmall { width: 30px; min-width: 30px; height: 30px; }
 .btnLive { background: var(--live); }
-.btnLive:hover { background: #0ea371; }
+.btnLive:hover { background: #6f9400; }
 .btnDanger { background: var(--danger); }
 .btnDanger:hover { background: #e5352b; }
-.btnOn { background: #fff; color: var(--ink); }
-.btnOn:hover { background: #e9eaee; }
+.btnOn { background: #fff9f2; color: var(--ink); }
+.btnOn:hover { background: #e8e8e6; }
 .spin { animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
@@ -525,14 +525,14 @@
   outline: none;
 }
 .window:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-.video { background: #0b0c0f; color: #fff; }
+.video { background: #141900; color: #fff9f2; }
 .videoEl {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  background: #0b0c0f;
+  background: #141900;
 }
 .selfView {
   position: absolute;
@@ -542,8 +542,8 @@
   aspect-ratio: 3 / 4;
   border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
-  background: #1c1e24;
+  box-shadow: 0 0 0 1px rgba(255, 249, 242, 0.18);
+  background: #141900;
 }
 .selfView video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
 .chip {
@@ -553,7 +553,7 @@
   height: 22px;
   padding: 0 8px;
   border-radius: 11px;
-  background: rgba(11, 12, 15, 0.62);
+  background: rgba(20, 25, 0, 0.62);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   font-size: var(--t-small);
@@ -574,9 +574,9 @@
   gap: 8px;
   text-align: center;
   padding: 12px;
-  background: #15171c;
+  background: #141900;
   font-size: var(--t-small);
-  color: #c9ced6;
+  color: #d3d4ce;
 }
 .bar {
   position: absolute;
@@ -589,7 +589,7 @@
   align-content: flex-end;
   gap: 8px;
   padding: 10px 8px;
-  background: linear-gradient(to top, rgba(11, 12, 15, 0.78), rgba(11, 12, 15, 0));
+  background: linear-gradient(to top, rgba(20, 25, 0, 0.78), rgba(20, 25, 0, 0));
 }
 /* A narrow window (an upright phone picture): keys in rows of up to three, never squeezed into ovals
    or pushed past the edges (17 Dec 2026, Android). */
@@ -604,17 +604,17 @@
   border: 0;
   display: grid;
   place-items: center;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 249, 242, 0.16);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  color: #fff;
+  color: #fff9f2;
   cursor: pointer;
   transition: background-color 120ms cubic-bezier(0.4, 0, 0.2, 1), transform 120ms cubic-bezier(0.4, 0, 0.2, 1);
 }
-.barBtn:hover { background: rgba(255, 255, 255, 0.26); }
+.barBtn:hover { background: rgba(255, 249, 242, 0.26); }
 .barBtn:active { transform: scale(0.94); }
-.barBtnOn { background: #fff; color: var(--ink); }
-.barBtnOn:hover { background: #e9eaee; }
+.barBtnOn { background: #fff9f2; color: var(--ink); }
+.barBtnOn:hover { background: #e8e8e6; }
 .barBtnDanger { background: var(--danger); }
 .barBtnDanger:hover { background: #e5352b; }
 
@@ -669,9 +669,9 @@
 }
 .vBtn:hover { background: var(--line); }
 .vBtn:active { transform: scale(0.94); }
-.vBtnOn { background: var(--ink); color: #fff; }
-.vBtnOn:hover { background: #2a2d35; }
-.vBtnDanger { background: var(--danger); color: #fff; }
+.vBtnOn { background: var(--ink); color: #fff9f2; }
+.vBtnOn:hover { background: #292e17; }
+.vBtnDanger { background: var(--danger); color: #fff9f2; }
 .vBtnDanger:hover { background: #e5352b; }
 
 /* ── iOS 26.3 Liquid Glass (28 Nov 2026) ────────────────────────────────────────────────────────
@@ -679,52 +679,52 @@
    Video window: crystal refraction ring, smoked-crystal chips and buttons. Compact round buttons keep
    their size on phones (the 44 px minimum in globals.css stretched them into ovals). */
 .island {
-  background-color: rgba(11, 12, 16, 0.84);
+  background-color: rgba(20, 25, 0, 0.84);
   -webkit-backdrop-filter: blur(28px) saturate(190%);
   backdrop-filter: blur(28px) saturate(190%);
   box-shadow: var(--sh-island), 0 12px 34px -12px color-mix(in srgb, var(--aura) 62%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 0 0 0.75px rgba(255, 255, 255, 0.14);
+    inset 0 1px 0 rgba(255, 249, 242, 0.24), inset 0 0 0 0.75px rgba(255, 249, 242, 0.14);
 }
-.island:hover:not(.expanded) { background-color: rgba(17, 18, 22, 0.88); }
+.island:hover:not(.expanded) { background-color: rgba(20, 25, 0, 0.88); }
 .sheen {
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 38%, rgba(255, 255, 255, 0) 62%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 46%);
+    linear-gradient(135deg, rgba(255, 249, 242, 0.12) 0%, rgba(255, 249, 242, 0.02) 38%, rgba(255, 249, 242, 0) 62%),
+    linear-gradient(180deg, rgba(255, 249, 242, 0.08), rgba(255, 249, 242, 0) 46%);
 }
-.stackRow { background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10); }
-.btn { background: rgba(255, 255, 255, 0.10); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 0.5px rgba(255, 255, 255, 0.12); }
-.btn:hover { background: rgba(255, 255, 255, 0.16); }
+.stackRow { background: rgba(255, 249, 242, 0.07); box-shadow: inset 0 1px 0 rgba(255, 249, 242, 0.10); }
+.btn { background: rgba(255, 249, 242, 0.10); box-shadow: inset 0 1px 0 rgba(255, 249, 242, 0.16), inset 0 0 0 0.5px rgba(255, 249, 242, 0.12); }
+.btn:hover { background: rgba(255, 249, 242, 0.16); }
 .btn.btn { min-height: 40px; }
 
 .voice {
-  background-color: rgba(255, 255, 255, 0.84);
-  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.08) 40%, rgba(255, 255, 255, 0) 68%);
+  background-color: rgba(255, 249, 242, 0.84);
+  background-image: linear-gradient(135deg, rgba(255, 249, 242, 0.5) 0%, rgba(255, 249, 242, 0.08) 40%, rgba(255, 249, 242, 0) 68%);
   -webkit-backdrop-filter: blur(28px) saturate(195%);
   backdrop-filter: blur(28px) saturate(195%);
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.96), inset 0 0 0 1px rgba(255, 255, 255, 0.68),
-    0 0 0 0.5px rgba(16, 24, 40, 0.08), 0 32px 64px -24px rgba(16, 24, 40, 0.22), 0 12px 28px -12px rgba(16, 24, 40, 0.10);
+  box-shadow: inset 0 1.5px 0 rgba(255, 249, 242, 0.96), inset 0 0 0 1px rgba(255, 249, 242, 0.68),
+    0 0 0 0.5px rgba(20, 25, 0, 0.08), 0 32px 64px -24px rgba(20, 25, 0, 0.22), 0 12px 28px -12px rgba(20, 25, 0, 0.10);
 }
-.voiceAvatar { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(16, 24, 40, 0.08), 0 2px 6px rgba(16, 24, 40, 0.08); }
+.voiceAvatar { box-shadow: inset 0 0 0 1px rgba(255, 249, 242, 0.9), 0 0 0 1px rgba(20, 25, 0, 0.08), 0 2px 6px rgba(20, 25, 0, 0.08); }
 .vBtn.vBtn { min-height: 36px; }
 .vBtn {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(244, 246, 249, 0.94));
-  box-shadow: inset 0 1px 0 #ffffff, 0 0 0 0.5px rgba(16, 24, 40, 0.10), 0 2px 8px -3px rgba(16, 24, 40, 0.14);
+  background: linear-gradient(180deg, rgba(255, 249, 242, 0.98), rgba(249, 243, 234, 0.94));
+  box-shadow: inset 0 1px 0 #fff9f2, 0 0 0 0.5px rgba(20, 25, 0, 0.10), 0 2px 8px -3px rgba(20, 25, 0, 0.14);
 }
-.vBtn:hover { background: #ffffff; }
-.vBtnOn { background: rgba(21, 23, 28, 0.9); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px -4px rgba(16, 24, 40, 0.4); }
-.vBtnDanger { background: linear-gradient(180deg, #ff5a4f, #ef3b30); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.vBtn:hover { background: #fff9f2; }
+.vBtnOn { background: rgba(20, 25, 0, 0.9); box-shadow: inset 0 1px 0 rgba(255, 249, 242, 0.22), 0 4px 12px -4px rgba(20, 25, 0, 0.4); }
+.vBtnDanger { background: linear-gradient(180deg, #ff5a4f, #ef3b30); box-shadow: inset 0 1px 0 rgba(255, 249, 242, 0.35); }
 
-.video { box-shadow: var(--sh-window), inset 0 0 0 1px rgba(255, 255, 255, 0.28); }
-.selfView { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 6px 18px -6px rgba(0, 0, 0, 0.5); }
+.video { box-shadow: var(--sh-window), inset 0 0 0 1px rgba(255, 249, 242, 0.28); }
+.selfView { box-shadow: inset 0 0 0 1px rgba(255, 249, 242, 0.4), 0 6px 18px -6px rgba(20, 25, 0, 0.5); }
 .chip,
 .barBtn {
-  background-color: rgba(255, 255, 255, 0.18);
+  background-color: rgba(255, 249, 242, 0.18);
   -webkit-backdrop-filter: blur(20px) saturate(185%);
   backdrop-filter: blur(20px) saturate(185%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 0 0 1px rgba(255, 255, 255, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 249, 242, 0.42), inset 0 0 0 1px rgba(255, 249, 242, 0.34);
 }
 .barBtn.barBtn { min-height: 0; }
-.barBtnOn { background-color: #fff; }
+.barBtnOn { background-color: #fff9f2; }
 .barBtnDanger { background-color: var(--danger); }
 
 @supports (-webkit-touch-callout: none) {
@@ -732,7 +732,7 @@
   .chip, .barBtn { -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .island { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: #0b0c0f; }
-  .voice { -webkit-backdrop-filter: none; backdrop-filter: none; background: #ffffff; }
-  .chip, .barBtn { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(20, 22, 28, 0.78); }
+  .island { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: #141900; }
+  .voice { -webkit-backdrop-filter: none; backdrop-filter: none; background: #fff9f2; }
+  .chip, .barBtn { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(20, 25, 0, 0.78); }
 }

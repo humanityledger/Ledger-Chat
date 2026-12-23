@@ -5,8 +5,8 @@
  * communities, settings, sheets). They exist so every panel looks like the
  * same product: light surfaces, ink text, sentence case, lucide icons.
  *
- * Colours: ink #15171c, secondary #4a505c, muted #727a88, faint #a3a9b4,
- * hairline #eceef2, border #e4e7ec, muted surface #f2f4f7 / #f7f8fa.
+ * Colours: ink #141900, secondary #4b4f3b, muted #757869, faint #93958a,
+ * hairline #e8e8e6, border #e8e8e6, muted surface #f2ede4 / #f9f3ea.
  */
 
 import React from 'react';
@@ -59,7 +59,7 @@ export function SectionLabel({ children, className = '' }: { children: React.Rea
 export function EmptyState({ icon, title, text, action }: { icon?: React.ReactNode; title: string; text?: string; action?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center text-center px-8 py-14">
-      {icon && <span className="w-14 h-14 rounded-full lg-tile text-[#4a505c] flex items-center justify-center mb-4" aria-hidden="true">{icon}</span>}
+      {icon && <span className="w-14 h-14 rounded-full lg-tile text-[#4b4f3b] flex items-center justify-center mb-4" aria-hidden="true">{icon}</span>}
       <p className="ld-title">{title}</p>
       {text && <p className="ld-meta mt-1 max-w-[300px]">{text}</p>}
       {action && <div className="mt-5">{action}</div>}
@@ -72,7 +72,7 @@ export function PrimaryButton({ children, className = '', ...rest }: React.Butto
     <button
       type="button"
       {...rest}
-      className={`inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full bg-[#15171c] lg-ink hover:bg-[#2b2f38] disabled:bg-[#e4e7ec] disabled:text-[#5b606b] text-white text-[15px] font-medium transition-colors ${className}`}
+      className={`inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full bg-[#141900] lg-ink hover:bg-[#292e17] disabled:bg-[#e8e8e6] disabled:text-[#626554] text-white text-[15px] font-medium transition-colors ${className}`}
     >
       {children}
     </button>
@@ -84,7 +84,7 @@ export function SecondaryButton({ children, className = '', ...rest }: React.But
     <button
       type="button"
       {...rest}
-      className={`inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full lg-pill text-[#15171c] text-[15px] font-medium transition-colors disabled:opacity-50 ${className}`}
+      className={`inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full lg-pill text-[#141900] text-[15px] font-medium transition-colors disabled:opacity-50 ${className}`}
     >
       {children}
     </button>
@@ -99,7 +99,7 @@ export function IconButton({ label, children, className = '', ...rest }: React.B
       title={label}
       {...rest}
       // 44 x 44: the touch size of the design standard (NORMA §3).
-      className={`icon-btn w-11 h-11 rounded-full flex items-center justify-center text-[#15171c] hover:bg-black/[0.05] active:scale-95 transition shrink-0 ${className}`}
+      className={`icon-btn w-11 h-11 rounded-full flex items-center justify-center text-[#141900] hover:bg-black/[0.05] active:scale-95 transition shrink-0 ${className}`}
     >
       {children}
     </button>
@@ -109,14 +109,14 @@ export function IconButton({ label, children, className = '', ...rest }: React.B
 export function SearchField({ value, onChange, placeholder, autoFocus }: { value: string; onChange: (v: string) => void; placeholder: string; autoFocus?: boolean }) {
   return (
     <label className="flex items-center gap-2 h-10 lg-recessed rounded-full px-4">
-      <Search size={16} strokeWidth={1.9} className="text-[#5b606b] shrink-0" aria-hidden="true" />
+      <Search size={16} strokeWidth={1.9} className="text-[#626554] shrink-0" aria-hidden="true" />
       <input
         autoFocus={autoFocus}
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="flex-1 min-w-0 bg-transparent text-[15px] outline-none text-[#15171c] placeholder:text-[#5b606b]"
+        className="flex-1 min-w-0 bg-transparent text-[15px] outline-none text-[#141900] placeholder:text-[#626554]"
       />
     </label>
   );
@@ -177,7 +177,7 @@ export function Sheet({
           >
             <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3">
               <div className="min-w-0">
-                <h2 id={id} className="text-[17px] font-semibold tracking-[-0.01em] text-[#15171c] inline-flex items-center gap-1.5 max-w-full"><span className="truncate">{title}</span>{titleAddon}</h2>
+                <h2 id={id} className="text-[17px] font-semibold tracking-[-0.01em] text-[#141900] inline-flex items-center gap-1.5 max-w-full"><span className="truncate">{title}</span>{titleAddon}</h2>
                 {subtitle && <p className="ld-meta mt-0.5">{subtitle}</p>}
               </div>
               <IconButton label={t("Close")} onClick={onClose} className="-mr-1.5 -mt-1">
@@ -185,7 +185,7 @@ export function Sheet({
               </IconButton>
             </div>
             <div className="flex-1 overflow-y-auto overscroll-contain">{children}</div>
-            {footer && <div className="px-5 py-4 border-t border-[#eceef2]">{footer}</div>}
+            {footer && <div className="px-5 py-4 border-t border-[#e8e8e6]">{footer}</div>}
           </motion.div>
         </motion.div>
       )}

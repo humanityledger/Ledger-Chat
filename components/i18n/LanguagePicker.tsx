@@ -38,8 +38,8 @@ export function LanguagePicker({ variant = 'row', account }: { variant?: 'row' |
       onChange={(e) => { void handleSelect(e.target.value as Locale); }}
       className={
         variant === 'compact'
-          ? 'lg-pill h-9 rounded-full border border-[#e4e7ec] bg-white px-3 text-[13.5px] text-[#15171c]'
-          : 'lg-pill h-10 max-w-[180px] rounded-xl border border-[#e4e7ec] bg-white px-3 text-[15px] text-[#15171c]'
+          ? 'lg-pill h-9 rounded-full border border-[#e8e8e6] bg-white px-3 text-[13.5px] text-[#141900]'
+          : 'lg-pill h-10 max-w-[180px] rounded-xl border border-[#e8e8e6] bg-white px-3 text-[15px] text-[#141900]'
       }
     >
       {LOCALES.map((l) => (
@@ -104,17 +104,17 @@ function LanguageRow({ locale, onPick }: { locale: Locale; onPick: (next: Locale
         type="button"
         data-testid="language-picker"
         onClick={() => setOpen(true)}
-        className="w-full flex items-center justify-between gap-3 py-3 border-b border-[#f0f1f4] text-left"
+        className="w-full flex items-center justify-between gap-3 py-3 border-b border-[#f2ede4] text-left"
       >
-        <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-[#eff1f4] text-[#15171c] [&>svg]:w-[17px] [&>svg]:h-[17px]" aria-hidden="true">
+        <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-[#f2ede4] text-[#141900] [&>svg]:w-[17px] [&>svg]:h-[17px]" aria-hidden="true">
           <Languages />
         </span>
         <span className="flex-1 min-w-0 pr-2">
-          <span className="block text-[15px] font-medium leading-tight text-[#15171c]">{t('Language')}</span>
-          <span className="block text-[13px] text-[#5b606b] mt-0.5 leading-snug">{t('The page reloads in the language you choose.')}</span>
+          <span className="block text-[15px] font-medium leading-tight text-[#141900]">{t('Language')}</span>
+          <span className="block text-[13px] text-[#626554] mt-0.5 leading-snug">{t('The page reloads in the language you choose.')}</span>
         </span>
-        <span className="text-[15px] text-[#5b606b]" lang={locale === 'zh' ? 'zh-Hans' : locale}>{LOCALE_NAMES[locale]}</span>
-        <ChevronRight size={16} className="text-[#5b606b] shrink-0" aria-hidden="true" />
+        <span className="text-[15px] text-[#626554]" lang={locale === 'zh' ? 'zh-Hans' : locale}>{LOCALE_NAMES[locale]}</span>
+        <ChevronRight size={16} className="text-[#626554] shrink-0" aria-hidden="true" />
       </button>
       <Sheet open={open} title={t('Language')} onClose={() => setOpen(false)}>
         <div className="px-5 pb-4 flex flex-col gap-3" data-testid="language-list">

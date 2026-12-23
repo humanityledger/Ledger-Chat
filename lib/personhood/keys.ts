@@ -64,8 +64,8 @@ export function maskWallet(w: string): string {
 
 /**
  * The verified name shown to everyone with the gold tick (29 Nov 2026): the first given name and the
- * initial of the surname, as the document has them, in title case: "STEFAN ANDREI" + "CIRISANU" ->
- * "Stefan C.". Computed on the server from the verified proof only; the person cannot edit it.
+ * initial of the surname, as the document has them, in title case: "ANA MARIA" + "GARCIA" ->
+ * "Ana G.". Computed on the server from the verified proof only; the person cannot edit it.
  */
 export function verifiedDisplayName(firstname: string | null | undefined, lastname: string | null | undefined): string | null {
   const clean = (v: string | null | undefined) => String(v ?? '').replace(/[<]+/g, ' ').replace(/\s+/g, ' ').trim();

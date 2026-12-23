@@ -2,8 +2,6 @@
 
 @tailwind base;
 
-/* One Inter instance (app/layout.tsx); the old second Inter instance is gone. */
-:root { --font-aztec-serif: var(--font-inter); }
 @tailwind components;
 @tailwind utilities;
 
@@ -88,8 +86,8 @@
   height: 8px;
   margin: -4px 0 0 -4px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: inset 0 0 0 1px rgba(21, 23, 28, 0.08);
+  background: rgba(255, 249, 242, 0.92);
+  box-shadow: inset 0 0 0 1px rgba(20, 25, 0, 0.08);
   pointer-events: none;
   animation: hlSealBubble 640ms linear both;
 }
@@ -131,7 +129,7 @@ html {
   overflow-x: clip;
   /*  HARD BOUNDARY: prevents rubber-band bounce and ghost pages  */
   overscroll-behavior: none;
-  background-color: #FFFFFF;
+  background-color: #FFF9F2;
 }
 
 body {
@@ -149,7 +147,7 @@ body {
      The UniversalEliteWallpaper is an absolutely-positioned overlay.
      Without this, the raw html/body background (transparent or dark)
      can bleed through below the last landing section as a black gap. */
-  background-color: #FFFFFF;
+  background-color: #FFF9F2;
 }
 
 /*  STRICT DESKTOP SCROLL BLEED LOCK  */
@@ -193,43 +191,43 @@ main[class*="overflow-y-auto"] > div[class*="h-full"] {
 /* ── ANTI-BLACK-VOID + ANTI-CREAM-VOID: Nuclear guarantee ────────────────────
    Ensures NO background behind any root-level layout ever shows as black OR cream.
    On iOS/Android, overscroll bounce reveals the html/body background above/below
-   the scroll content. Set to #f4f6fa (matching ImmersiveField and landing background)
+   the scroll content. Set to #f9f3ea (matching ImmersiveField and landing background)
    so the overscroll area blends seamlessly with zero visible seam or color flash. */
 html, body {
-  background-color: #f4f6fa !important;
+  background-color: #f9f3ea !important;
 }
 
 /* Landing pages: use the page background colour so overscroll top/bottom match */
 html:has([data-page="landing"]),
 body:has([data-page="landing"]) {
-  background-color: #f4f6fa !important;
+  background-color: #f9f3ea !important;
 }
 
 /* Chat page: keep white */
 html:has([data-page="chat"]),
 body:has([data-page="chat"]) {
-  background-color: #FFFFFF !important;
+  background-color: #FFF9F2 !important;
 }
 
 /* ── MOBILE LANDING: white background, full bleed, native floating bar ───────
-   The phone landing (.page in mobile.module.css) has background:#fff and its
+   The phone landing (.page in mobile.module.css) has background:#fff9f2 and its
    own footer applies minimal safe area padding. Full-bleed body with native
    overscroll allows Safari's floating navigation bar to detach cleanly.    */
 html:has([data-landing="mobile"]),
 body:has([data-landing="mobile"]) {
-  background-color: #FFFFFF !important;
+  background-color: #FFF9F2 !important;
   padding-bottom: 0 !important;
   overscroll-behavior-y: auto !important;
 }
 
 /* ── PUBLIC SITE (/, /record, /security, /trust): white to the very edge ────
    24 November 2026: on an iPhone the landing showed a grey band at the bottom of the screen,
-   cutting the phone photos off, once Safari hid its toolbar. The band was the body's #f4f6fa from
+   cutting the phone photos off, once Safari hid its toolbar. The band was the body's #f9f3ea from
    the "nuclear guarantee" above: Safari on iOS 26 paints the area its toolbar leaves with the
    body background. These pages are white, so their body is white too. */
 html:has([data-site="public"]),
 body:has([data-site="public"]) {
-  background-color: #FFFFFF !important;
+  background-color: #FFF9F2 !important;
   padding-bottom: 0 !important;
 }
 
@@ -259,7 +257,7 @@ body:has([data-site="public"]) {
 
   /* UNIVERSAL A11Y FOCUS — WCAG 2.4.7 compliant visible indicator */
   :focus-visible {
-    outline: 2px solid rgba(0, 0, 0, 0.5);
+    outline: 2px solid rgba(20, 25, 0, 0.5);
     outline-offset: 2px;
   }
   
@@ -272,27 +270,27 @@ body:has([data-site="public"]) {
 
   :root {
     /* --- WHITE BRAND PALETTE (Light Mode) --- */
-    --bg-page: #FFFFFF;
-    --bg-surface: #FFFFFF;
-    --bg-card: #FFFFFF;
+    --bg-page: #FFF9F2;
+    --bg-surface: #FFF9F2;
+    --bg-card: #FFF9F2;
 
-    --text-primary: #1C1917; /* Slate 900 for high contrast */
-    --text-secondary: #57534E;
-    --text-muted: #A8A29E;
+    --text-primary: #141900; /* Slate 900 for high contrast */
+    --text-secondary: #4B4F3B;
+    --text-muted: #93958A;
 
-    --border-main: rgba(0, 0, 0, 0.08);
-    --glass-bg: rgba(255, 255, 255, 0.45);
-    --glass-border: rgba(0, 0, 0, 0.05);
+    --border-main: rgba(20, 25, 0, 0.08);
+    --glass-bg: rgba(255, 249, 242, 0.45);
+    --glass-border: rgba(20, 25, 0, 0.05);
     
     /* Institutional Absolute Contrast */
-    --aztec-parchment: #FFFFFF;
-    --aztec-ink: #050505;
+    --aztec-parchment: #FFF9F2;
+    --aztec-ink: #141900;
     
     /* Institutional Accents */
-    --accent-primary: #00F2EA; /* Pure Cyan */
-    --accent-secondary: #00E5FF;
-    --accent-emerald: #10B981;
-    --accent-glow: rgba(0, 242, 234, 0.15);
+    --accent-primary: #ECFFA8; /* Pure Cyan */
+    --accent-secondary: #ECFFA8;
+    --accent-emerald: #6F9400;
+    --accent-glow: rgba(236, 255, 168, 0.15);
 
     /* Glass blur boundaries (Optimized for Mobile) */
     --zk-glass-blur: 16px;
@@ -356,8 +354,8 @@ body:has([data-site="public"]) {
     letter-spacing: -0.01em;
 
     /* Background responds to dark/light class */
-    background-color: var(--bg-page, #FFFFFF);
-    color: var(--text-primary, #1C1917);
+    background-color: var(--bg-page, #FFF9F2);
+    color: var(--text-primary, #141900);
     transition: background-color 0.4s ease, color 0.4s ease;
   }
 
@@ -370,11 +368,11 @@ body:has([data-site="public"]) {
        below the last content section on the landing page on PC.
        The UniversalEliteWallpaper (fixed, z-index:-1) covers the visible
        viewport but NOT the scroll extension area — white body fills that gap. */
-    background-color: #FFFFFF;
+    background-color: #FFF9F2;
     color: inherit;
-    /* CROSS-PLATFORM SYSTEM FONT: Resolves to SF Pro (iOS/macOS), Roboto (Android),
-       Segoe UI (Windows) — optimal native rendering on every platform */
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+    /* Geist, the text face of the brand (app/fonts.ts, docs/design/BRAND.md). */
+    font-family: var(--font-text);
+    letter-spacing: -0.011em;
   }
 
   /* 
@@ -404,8 +402,8 @@ body:has([data-site="public"]) {
 
   ::selection {
     /* Institutional neutral  no brand-mismatched magenta */
-    background-color: rgba(0, 0, 0, 0.10);
-    color: #050505;
+    background-color: rgba(20, 25, 0, 0.10);
+    color: #141900;
   }
 
    /* input/select/textarea: iOS auto-zoom prevention (16px minimum)
@@ -426,7 +424,7 @@ body:has([data-site="public"]) {
      width: 20px;
      height: 20px;
      flex-shrink: 0;
-     accent-color: #15171c;
+     accent-color: #141900;
    }
  
    /* === GLOBAL GPU LAYER HINTS ===
@@ -459,49 +457,51 @@ body:has([data-site="public"]) {
 
   /* DECORATIVE FONTS — Scoped to landing page sections only.
      These MUST NOT bleed into Ledger Chat, Hub, or App UIs where
-     system-ui / Inter is required for readability and native feel. */
+     the text face is required for readability and native feel. */
   .font-aztec-h1 {
-    font-family: 'Playfair Display', 'Arizona Serif', serif;
-    font-weight: 300;
-    line-height: 1.0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.06;
     letter-spacing: -0.05em;
   }
 
   .font-aztec-h2 {
-    font-family: 'Roboto Mono', 'Oracle Triple', monospace;
+    font-family: var(--font-text);
     font-weight: 500;
     line-height: 1.0;
     letter-spacing: -0.01em;
   }
 
   .font-aztec-h3 {
-    font-family: 'Inter', 'MD Thermochrome', sans-serif;
+    font-family: var(--font-text);
     font-weight: 400;
-    line-height: 0.95;
+    line-height: 1.06;
     letter-spacing: -0.01em;
   }
 
   .font-aztec-h4 {
-    font-family: 'Garamond', 'Francesco', serif;
+    font-family: var(--font-display);
     font-weight: 400;
-    line-height: 0.95;
-  }
+    line-height: 1.06;
+  letter-spacing: -0.05em;
+}
 
   .font-aztec-body {
-    font-family: 'Inter', 'Oracle Standard', sans-serif;
+    font-family: var(--font-text);
     font-weight: 500;
     line-height: 1.4;
     letter-spacing: -0.02em;
   }
 
   .font-aztec-text {
-    font-family: 'Playfair Display', 'Arizona Text', serif;
-    font-weight: 300;
-    line-height: 1.35;
-  }
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.06;
+  letter-spacing: -0.05em;
+}
 
   code, .font-mono {
-    font-family: 'Roboto Mono', monospace;
+    font-family: var(--font-code);
   }
 
     /* HIGH-FIDELITY PAPER GRAIN TEXTURE */
@@ -516,11 +516,11 @@ body:has([data-site="public"]) {
 
     /* PURE WEB3 FLOATING NAV REFINEMENTS */
     .capsule-nav-glass {
-        background: rgba(255, 255, 255, 0.85);
+        background: rgba(255, 249, 242, 0.85);
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
-        border: 1px solid rgba(0, 0, 0, 0.06);
-        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+        border: 1px solid rgba(20, 25, 0, 0.06);
+        box-shadow: 0 4px 30px rgba(20, 25, 0, 0.05);
     }
 
 /* ============================================================
@@ -601,7 +601,7 @@ body,
 /* Smooth scrollbar styling */
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: #e2e8f0 transparent;
+  scrollbar-color: #e8e8e6 transparent;
 }
 .custom-scrollbar::-webkit-scrollbar {
   width: 4px;
@@ -611,11 +611,11 @@ body,
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #e2e8f0;
+  background: #e8e8e6;
   border-radius: 99px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #cbd5e1;
+  background: #d3d4ce;
 }
  
 
@@ -696,62 +696,62 @@ body.is-mobile-device .mobile-bottom-nav {
    ============================================================ */
 
 .chat-theme-wrapper {
-  --chat-bg:        #FFFFFF;
-  --chat-sidebar:   #FFFFFF;
-  --chat-bubble-me:      #000000;
-  --chat-bubble-me-text: #FFFFFF;
-  --chat-bubble-peer:    rgba(0,0,0,0.04);
-  --chat-bubble-peer-text: #000000;
-  --chat-border:    rgba(0,0,0,0.08);
-  --chat-input-bg:  rgba(0,0,0,0.03);
-  --chat-meta:      rgba(0,0,0,0.30);
+  --chat-bg:        #FFF9F2;
+  --chat-sidebar:   #FFF9F2;
+  --chat-bubble-me:      #141900;
+  --chat-bubble-me-text: #FFF9F2;
+  --chat-bubble-peer:    rgba(20,25,0,0.04);
+  --chat-bubble-peer-text: #141900;
+  --chat-border:    rgba(20,25,0,0.08);
+  --chat-input-bg:  rgba(20,25,0,0.03);
+  --chat-meta:      rgba(20,25,0,0.30);
 }
 
 /* DARK */
 .chat-theme-wrapper[data-chat-theme="dark"] {
-  --chat-bg:        #111111;
-  --chat-sidebar:   #1A1A1A;
-  --chat-bubble-me:      #E0E0E0;
-  --chat-bubble-me-text: #000000;
-  --chat-bubble-peer:    rgba(255,255,255,0.07);
-  --chat-bubble-peer-text: #EFEFEF;
-  --chat-border:    rgba(255,255,255,0.08);
-  --chat-input-bg:  rgba(255,255,255,0.05);
-  --chat-meta:      rgba(255,255,255,0.30);
+  --chat-bg:        #141900;
+  --chat-sidebar:   #141900;
+  --chat-bubble-me:      #D3D4CE;
+  --chat-bubble-me-text: #141900;
+  --chat-bubble-peer:    rgba(255,249,242,0.07);
+  --chat-bubble-peer-text: #E8E8E6;
+  --chat-border:    rgba(255,249,242,0.08);
+  --chat-input-bg:  rgba(255,249,242,0.05);
+  --chat-meta:      rgba(255,249,242,0.30);
 }
 
 /* MIDNIGHT */
 .chat-theme-wrapper[data-chat-theme="midnight"] {
-  --chat-bg:        #0D0D1A;
-  --chat-sidebar:   #12122A;
-  --chat-bubble-me:      #6C63FF;
-  --chat-bubble-me-text: #FFFFFF;
-  --chat-bubble-peer:    rgba(108,99,255,0.12);
-  --chat-bubble-peer-text: #C8C5FF;
-  --chat-border:    rgba(108,99,255,0.20);
-  --chat-input-bg:  rgba(108,99,255,0.08);
-  --chat-meta:      rgba(200,197,255,0.35);
+  --chat-bg:        #141900;
+  --chat-sidebar:   #141900;
+  --chat-bubble-me:      #626554;
+  --chat-bubble-me-text: #FFF9F2;
+  --chat-bubble-peer:    rgba(98,101,84,0.12);
+  --chat-bubble-peer-text: #B6B8B0;
+  --chat-border:    rgba(98,101,84,0.20);
+  --chat-input-bg:  rgba(98,101,84,0.08);
+  --chat-meta:      rgba(182,184,176,0.35);
 }
 
 /* FOREST */
 .chat-theme-wrapper[data-chat-theme="forest"] {
-  --chat-bg:        #0F1A14;
-  --chat-sidebar:   #142019;
-  --chat-bubble-me:      #2D7A4F;
-  --chat-bubble-me-text: #FFFFFF;
-  --chat-bubble-peer:    rgba(45,122,79,0.15);
-  --chat-bubble-peer-text: #A8D5B5;
-  --chat-border:    rgba(45,122,79,0.25);
-  --chat-input-bg:  rgba(45,122,79,0.10);
-  --chat-meta:      rgba(168,213,181,0.35);
+  --chat-bg:        #141900;
+  --chat-sidebar:   #141900;
+  --chat-bubble-me:      #3D6B00;
+  --chat-bubble-me-text: #FFF9F2;
+  --chat-bubble-peer:    rgba(61,107,0,0.15);
+  --chat-bubble-peer-text: #ECFFA8;
+  --chat-border:    rgba(61,107,0,0.25);
+  --chat-input-bg:  rgba(61,107,0,0.10);
+  --chat-meta:      rgba(236,255,168,0.35);
 }
 
 /* ROSE */
 .chat-theme-wrapper[data-chat-theme="rose"] {
-  --chat-bg:        #1A0D10;
-  --chat-sidebar:   #221218;
+  --chat-bg:        #141900;
+  --chat-sidebar:   #141900;
   --chat-bubble-me:      #C2185B;
-  --chat-bubble-me-text: #FFFFFF;
+  --chat-bubble-me-text: #FFF9F2;
   --chat-bubble-peer:    rgba(194,24,91,0.12);
   --chat-bubble-peer-text: #F48FB1;
   --chat-border:    rgba(194,24,91,0.20);
@@ -787,11 +787,14 @@ html.hide-balances [data-balance]:active {
 }
 
   .font-aztec-serif {
-    font-family: var(--font-aztec-serif), serif;
-  }
+    font-family: var(--font-display), serif;
+  letter-spacing: -0.05em;
+  line-height: 1.06;
+  font-weight: 400;
+}
 
   .font-aztec-mono {
-    font-family: var(--font-aztec-mono), monospace;
+    font-family: var(--font-code), monospace;
   }
 
 @layer utilities {
@@ -855,7 +858,7 @@ html.hide-balances [data-balance]:active {
 
   /* Utilitarios de brillo sutil */
   .glow-text {
-    text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+    text-shadow: 0 0 20px rgba(255, 249, 242, 0.3);
   }
   
   /* ZK-Vault Glassmorphism */
@@ -867,7 +870,7 @@ html.hide-balances [data-balance]:active {
   }
   
   .glass-pearl {
-    background: rgba(255, 255, 255, 0.03);
+    background: rgba(255, 249, 242, 0.03);
     /* PERF: Reduced from 45px to 12px. backdrop-filter:blur(45px) caused severe
        GPU stall on mid-range laptops  it's the single most expensive CSS property.
        12px is visually imperceptible from 45px at opacity 0.03. */
@@ -879,10 +882,10 @@ html.hide-balances [data-balance]:active {
   /* Premium Glassmorphism Effects */
   
   .glass-card {
-    background: rgba(17, 17, 17, 0.7);
+    background: rgba(20, 25, 0, 0.7);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 249, 242, 0.05);
   }
   
   /* Premium Glow Effects */
@@ -895,11 +898,11 @@ html.hide-balances [data-balance]:active {
   }
   
   .glow-text-purple {
-    text-shadow: 0 0 30px rgba(139, 92, 246, 0.6), 0 0 60px rgba(139, 92, 246, 0.3);
+    text-shadow: 0 0 30px rgba(98, 101, 84, 0.6), 0 0 60px rgba(98, 101, 84, 0.3);
   }
   
   .glow-text-green {
-    text-shadow: 0 0 30px rgba(16, 185, 129, 0.6), 0 0 60px rgba(16, 185, 129, 0.3);
+    text-shadow: 0 0 30px rgba(111, 148, 0, 0.6), 0 0 60px rgba(111, 148, 0, 0.3);
   }
   
   /* Gradient Text */
@@ -917,7 +920,7 @@ html.hide-balances [data-balance]:active {
   
   .hover-lift:hover {
     transform: translateY(-4px);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 12px 40px rgba(20, 25, 0, 0.3);
   }
 
   /* --- System Web3 Aesthetics --- */
@@ -937,7 +940,7 @@ html.hide-balances [data-balance]:active {
   }
 
   .mesh-gradient {
-    background-color: #050505;
+    background-color: #141900;
     background-image: 
       radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
       radial-gradient(at 50% 0%, hsla(225,39%,10%,1) 0, transparent 50%), 
@@ -948,14 +951,14 @@ html.hide-balances [data-balance]:active {
   }
 
   .glass-system {
-    background: rgba(255, 255, 255, 0.01);
+    background: rgba(255, 249, 242, 0.01);
     backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.03);
-    box-shadow: 0 4px 24px -1px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 249, 242, 0.03);
+    box-shadow: 0 4px 24px -1px rgba(20, 25, 0, 0.2);
   }
 
   .text-glow-soft {
-    text-shadow: 0 0 15px rgba(255, 255, 255, 0.15);
+    text-shadow: 0 0 15px rgba(255, 249, 242, 0.15);
   }
 
   /* --- PHASE 29: ARCHITECTURAL TOKENS --- */
@@ -963,7 +966,7 @@ html.hide-balances [data-balance]:active {
     background: rgba(26, 20, 0, 0.4) !important;
     backdrop-filter: blur(24px) !important;
     -webkit-backdrop-filter: blur(24px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 249, 242, 0.05) !important;
   }
 }
 
@@ -972,35 +975,35 @@ html.hide-balances [data-balance]:active {
    ============================================================ */
 
 html.forum-light-mode {
-  background-color: #f4f4f5 !important;
+  background-color: #f2ede4 !important;
 }
 
 :root {
   /* Default: Dark Mode (navy-black, NOT purple) */
-  --forum-bg: #0f0a1a;
-  --forum-text: #ffffff;
-  --forum-text-muted: rgba(255, 255, 255, 0.6);
-  --forum-border: rgba(255, 255, 255, 0.05);
-  --forum-surface: rgba(255, 255, 255, 0.02);
-  --forum-hover: #1a112a;
-  --forum-header-bg: rgba(0, 0, 0, 0.2);
-  --forum-subnav-bg: #110b1a;
-  --forum-button-bg: #ffffff;
-  --forum-button-text: #000000;
+  --forum-bg: #141900;
+  --forum-text: #fff9f2;
+  --forum-text-muted: rgba(255, 249, 242, 0.6);
+  --forum-border: rgba(255, 249, 242, 0.05);
+  --forum-surface: rgba(255, 249, 242, 0.02);
+  --forum-hover: #141900;
+  --forum-header-bg: rgba(20, 25, 0, 0.2);
+  --forum-subnav-bg: #141900;
+  --forum-button-bg: #fff9f2;
+  --forum-button-text: #141900;
 }
 
 html.forum-light-mode {
   /* Light Mode Overrides */
-  --forum-bg: #f4f4f5;
-  --forum-text: #18181b;
-  --forum-text-muted: #71717a;
-  --forum-border: rgba(0, 0, 0, 0.1);
-  --forum-surface: #ffffff;
-  --forum-hover: #fcfcfc;
-  --forum-header-bg: rgba(255, 255, 255, 0.8);
-  --forum-subnav-bg: #ffffff;
-  --forum-button-bg: #18181b;
-  --forum-button-text: #ffffff;
+  --forum-bg: #f2ede4;
+  --forum-text: #141900;
+  --forum-text-muted: #626554;
+  --forum-border: rgba(20, 25, 0, 0.1);
+  --forum-surface: #fff9f2;
+  --forum-hover: #fff9f2;
+  --forum-header-bg: rgba(255, 249, 242, 0.8);
+  --forum-subnav-bg: #fff9f2;
+  --forum-button-bg: #141900;
+  --forum-button-text: #fff9f2;
 }
 
 .forum-theme-root {
@@ -1172,10 +1175,10 @@ html.forum-light-mode {
        -webkit-backdrop-filter: none !important;
     }
     
-    .bg-white\/10 { background-color: rgba(255,255,255,0.05) !important; }
-    .bg-white\/20 { background-color: rgba(255,255,255,0.1) !important; }
-    .bg-white\/40 { background-color: rgba(255,255,255,0.15) !important; }
-    .bg-slate-950\/80 { background-color: rgba(5, 5, 5, 0.8) !important; }
+    .bg-white\/10 { background-color: rgba(255,249,242,0.05) !important; }
+    .bg-white\/20 { background-color: rgba(255,249,242,0.1) !important; }
+    .bg-white\/40 { background-color: rgba(255,249,242,0.15) !important; }
+    .bg-slate-950\/80 { background-color: rgba(20, 25, 0, 0.8) !important; }
     
     /* Disable costly animations on active layout items */
   }
@@ -1204,7 +1207,7 @@ html.forum-light-mode {
    Use on the BOTTOM of a light section or TOP of a dark section.
    ============================================================ */
 
-/* Top of dark section  fades FROM the ivory (#FFFFFF) ABOVE it */
+/* Top of dark section  fades FROM the ivory (#FFF9F2) ABOVE it */
 .section-blend-top {
   position: absolute;
   top: 0;
@@ -1213,8 +1216,8 @@ html.forum-light-mode {
   height: 220px;
   background: linear-gradient(
     to bottom,
-    #FFFFFF 0%,
-    rgba(250, 249, 246, 0) 100%
+    #FFF9F2 0%,
+    rgba(249, 243, 234, 0) 100%
   );
   pointer-events: none;
   z-index: 15;
@@ -1222,7 +1225,7 @@ html.forum-light-mode {
   transform: translateZ(0);
 }
 
-/* Bottom of dark section  fades back TO ivory (#FFFFFF) */
+/* Bottom of dark section  fades back TO ivory (#FFF9F2) */
 .section-blend-bottom {
   position: absolute;
   bottom: 0;
@@ -1231,8 +1234,8 @@ html.forum-light-mode {
   height: 220px;
   background: linear-gradient(
     to top,
-    #FFFFFF 0%,
-    rgba(250, 249, 246, 0) 100%
+    #FFF9F2 0%,
+    rgba(249, 243, 234, 0) 100%
   );
   pointer-events: none;
   z-index: 15;
@@ -1353,26 +1356,26 @@ html.no-hw-accel * {
 
 /*  FORUM LEGACY THEME VARS  */
 .forum-theme-root {
-  --forum-bg: #FFFFFF;
-  --forum-surface: #F0EFEA;
-  --forum-border: rgba(0, 0, 0, 0.1);
-  --forum-text: #050505;
-  --forum-text-muted: rgba(0, 0, 0, 0.5);
-  --forum-hover: rgba(0, 0, 0, 0.05);
-  --forum-button-bg: #050505;
-  --forum-button-text: #FFFFFF;
-  --forum-accent: #00C076;
+  --forum-bg: #FFF9F2;
+  --forum-surface: #E8E8E6;
+  --forum-border: rgba(20, 25, 0, 0.1);
+  --forum-text: #141900;
+  --forum-text-muted: rgba(20, 25, 0, 0.5);
+  --forum-hover: rgba(20, 25, 0, 0.05);
+  --forum-button-bg: #141900;
+  --forum-button-text: #FFF9F2;
+  --forum-accent: #6F9400;
 }
 .dark .forum-theme-root {
-  --forum-bg: #050505;
-  --forum-surface: #111111;
-  --forum-border: rgba(255, 255, 255, 0.1);
-  --forum-text: #FFFFFF;
-  --forum-text-muted: #888888;
-  --forum-hover: rgba(255, 255, 255, 0.05);
-  --forum-button-bg: #FFFFFF;
-  --forum-button-text: #050505;
-  --forum-accent: #00C076;
+  --forum-bg: #141900;
+  --forum-surface: #141900;
+  --forum-border: rgba(255, 249, 242, 0.1);
+  --forum-text: #FFF9F2;
+  --forum-text-muted: #93958a;
+  --forum-hover: rgba(255, 249, 242, 0.05);
+  --forum-button-bg: #FFF9F2;
+  --forum-button-text: #141900;
+  --forum-accent: #6F9400;
 }
 
 /* 
@@ -1415,7 +1418,7 @@ html.dark body {
 }
 
 html.dark body {
-  color: #F5F5F5 !important;
+  color: #F2EDE4 !important;
 }
 
 /* Force white on ALL common text elements in dark mode */
@@ -1431,23 +1434,23 @@ html.dark li,
 html.dark label,
 html.dark td,
 html.dark th {
-  color: #F5F5F5;
+  color: #F2EDE4;
 }
 
-/* Fix text-black / text-[#050505] classes that render dark text on dark bg */
+/* Fix text-black / text-[#141900] classes that render dark text on dark bg */
 html.dark .text-black,
 html.dark [class*="text-black"],
-html.dark [class*="text-[#050505]"],
-html.dark [class*="text-[#0A0A0A]"],
+html.dark [class*="text-[#141900]"],
+html.dark [class*="text-[#141900]"],
 html.dark [class*="text-slate-900"],
 html.dark [class*="text-gray-900"],
 html.dark [class*="text-zinc-900"] {
-  color: #F5F5F5 !important;
+  color: #F2EDE4 !important;
 }
 
 /* Fix opacity-based dark text  make them light-opacity white instead */
 html.dark [class*="text-black/"] {
-  color: rgba(245, 245, 245, 0.85) !important;
+  color: rgba(242, 237, 228, 0.85) !important;
 }
 
 /* Ensure all min-h-screen wrappers are transparent, not white */
@@ -1460,22 +1463,22 @@ html.dark .min-h-screen:not([class*="bg-[#"]):not([class*="bg-black"]):not([clas
   --tw-bg-opacity: 1 !important;
 }
 [data-doc-page] {
-  background-color: #ffffff !important;
-  color: #050505 !important;
+  background-color: #fff9f2 !important;
+  color: #141900 !important;
 }
 
 /* Section blend overlays: in dark mode they should fade to transparent/black */
 html.dark .section-blend-top {
-  background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 100%) !important;
+  background: linear-gradient(to bottom, rgba(20,25,0,0.6) 0%, rgba(20,25,0,0) 100%) !important;
 }
 html.dark .section-blend-bottom {
-  background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 100%) !important;
+  background: linear-gradient(to top, rgba(20,25,0,0.6) 0%, rgba(20,25,0,0) 100%) !important;
 }
 
 /* Remove remaining cream/ivory hardcoded backgrounds in dark mode */
-html.dark [style*="#FDFCF8"],
-html.dark [style*="#FFFFFF"],
-html.dark [style*="#FFFFFF"] {
+html.dark [style*="#FFF9F2"],
+html.dark [style*="#FFF9F2"],
+html.dark [style*="#FFF9F2"] {
   background-color: transparent !important;
 }
 
@@ -1523,20 +1526,20 @@ html.dark .doc-content li,
 html.dark .doc-content td,
 html.dark .doc-content th,
 html.dark .doc-content span {
-  color: #F5F5F5 !important;
+  color: #F2EDE4 !important;
   opacity: 1 !important;
 }
 
 html.dark .doc-content pre,
 html.dark .doc-content code {
-  background: rgba(255,255,255,0.05) !important;
-  border-color: rgba(255,255,255,0.1) !important;
-  color: #E2E8F0 !important;
+  background: rgba(255,249,242,0.05) !important;
+  border-color: rgba(255,249,242,0.1) !important;
+  color: #E8E8E6 !important;
 }
 
 html.dark .doc-content .callout {
-  background: rgba(255,255,255,0.04) !important;
-  border-left-color: rgba(255,255,255,0.4) !important;
+  background: rgba(255,249,242,0.04) !important;
+  border-left-color: rgba(255,249,242,0.4) !important;
 }
 
 /* 
@@ -1557,7 +1560,7 @@ html,
 html.dark,
 html.light {
   color-scheme: light !important;
-  background-color: #FFFFFF !important;
+  background-color: #FFF9F2 !important;
 }
 
 /* The white below the last section comes from the html background above (html.light), not from
@@ -1567,8 +1570,8 @@ html.light {
 
 /* Neutralize the dark-body text inversion */
 html.dark body {
-  background-color: #FFFFFF !important;
-  color: #1C1917 !important; /* Slate-900  system light-mode text */
+  background-color: #FFF9F2 !important;
+  color: #141900 !important; /* Slate-900  system light-mode text */
 }
 
 /* Neutralize white-text rules  restore dark system text on light bg */
@@ -1584,17 +1587,17 @@ html.dark li,
 html.dark label,
 html.dark td,
 html.dark th {
-  color: #1C1917 !important;
+  color: #141900 !important;
 }
 
 html.dark .text-black,
 html.dark [class*="text-black"],
-html.dark [class*="text-[#050505]"],
-html.dark [class*="text-[#0A0A0A]"],
+html.dark [class*="text-[#141900]"],
+html.dark [class*="text-[#141900]"],
 html.dark [class*="text-slate-900"],
 html.dark [class*="text-gray-900"],
 html.dark [class*="text-zinc-900"] {
-  color: #1C1917 !important;
+  color: #141900 !important;
 }
 
 /* Restore opacity-based dark text (do NOT invert to white) */
@@ -1604,20 +1607,20 @@ html.dark [class*="text-black/"] {
 
 /* Restore bg-white containers  do NOT make them transparent */
 html.dark [class*="bg-white"]:not([class*="bg-white/"]):not(button):not(a):not(input):not(textarea):not(select):not(img):not(svg):not(span):not(p):not(h1):not(h2):not(h3):not(h4):not(h5):not(h6) {
-  background-color: #ffffff !important;
+  background-color: #fff9f2 !important;
 }
 
 /* RIGHT SIDEBAR + PANEL FIX: Any element with explicit bg-white Tailwind class
    must always show white, even if the parent is transparent (avoids the
    black bleed-through from UniversalEliteWallpaper on dark sidebars) */
 [class*="bg-white"]:not([class*="bg-white/"]) {
-  background-color: #ffffff;
+  background-color: #fff9f2;
 }
 
 /* Restore cream/ivory inline-style backgrounds */
-html.dark [style*="#FDFCF8"],
-html.dark [style*="#FFFFFF"],
-html.dark [style*="#FFFFFF"] {
+html.dark [style*="#FFF9F2"],
+html.dark [style*="#FFF9F2"],
+html.dark [style*="#FFF9F2"] {
   background-color: inherit !important;
 }
 
@@ -1631,20 +1634,20 @@ html.dark .doc-content li,
 html.dark .doc-content td,
 html.dark .doc-content th,
 html.dark .doc-content span {
-  color: #1C1917 !important;
+  color: #141900 !important;
   opacity: 1 !important;
 }
 
 html.dark .doc-content pre,
 html.dark .doc-content code {
-  background: rgba(0,0,0,0.04) !important;
-  border-color: rgba(0,0,0,0.08) !important;
-  color: #1C1917 !important;
+  background: rgba(20,25,0,0.04) !important;
+  border-color: rgba(20,25,0,0.08) !important;
+  color: #141900 !important;
 }
 
 html.dark .doc-content .callout {
-  background: rgba(0,0,0,0.02) !important;
-  border-left-color: rgba(0,0,0,0.3) !important;
+  background: rgba(20,25,0,0.02) !important;
+  border-left-color: rgba(20,25,0,0.3) !important;
 }
 
 /* ============================================================
@@ -1740,19 +1743,19 @@ img, a, canvas, svg {
 
 /* --- Chat Background --- */
 html[data-chat-bg="amoled"] body {
-  background-color: #000000 !important;
+  background-color: #141900 !important;
 }
 html[data-chat-bg="holographic"] body {
-  background: linear-gradient(135deg, rgba(13,13,26,1) 0%, rgba(26,13,46,1) 50%, rgba(13,26,46,1) 100%) !important;
+  background: linear-gradient(135deg, rgba(20,25,0,1) 0%, rgba(20,25,0,1) 50%, rgba(20,25,0,1) 100%) !important;
   color: white;
 }
 html[data-chat-bg="matrix"] body {
-  background-color: #001100 !important;
-  background-image: radial-gradient(circle, rgba(0,255,0,0.15) 1px, transparent 1px) !important;
+  background-color: #141900 !important;
+  background-image: radial-gradient(circle, rgba(236,255,168,0.15) 1px, transparent 1px) !important;
   background-size: 20px 20px !important;
 }
 html[data-chat-bg="gradient"] body {
-  background: linear-gradient(180deg, #e3f0ff 0%, #f0e8ff 100%) !important;
+  background: linear-gradient(180deg, #faffe6 0%, #faffe6 100%) !important;
 }
 
 /* --- Bubble Styles (Targets message bubbles) --- */
@@ -1765,16 +1768,16 @@ html[data-bubble-style="brutalist"] .msg-bubble-recv {
 /* Ledger Chat's bubbles (.bs-*) draw their own Liquid Glass in app/ledger-chat-settings.css. */
 html[data-bubble-style="glass"] .msg-bubble-sent:not(.bs),
 html[data-bubble-style="glass"] .msg-bubble-recv:not(.bs) {
-  background: rgba(255, 255, 255, 0.1) !important;
+  background: rgba(255, 249, 242, 0.1) !important;
   backdrop-filter: blur(10px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border: 1px solid rgba(255, 249, 242, 0.2) !important;
   border-radius: 16px !important;
   color: inherit !important;
 }
 html[data-bubble-style="glass"][data-theme="dark"] .msg-bubble-sent:not(.bs),
 html[data-bubble-style="glass"][data-theme="dark"] .msg-bubble-recv:not(.bs) {
-  background: rgba(0, 0, 0, 0.3) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(20, 25, 0, 0.3) !important;
+  border: 1px solid rgba(255, 249, 242, 0.1) !important;
 }
 html[data-bubble-style="minimal"] .msg-bubble-sent,
 html[data-bubble-style="minimal"] .msg-bubble-recv {
@@ -1888,26 +1891,26 @@ html.hl-kb-open [data-chat-root] {
   gap: 16px;
   animation: hl-boot-in 180ms ease-out both;
 }
-.hl-boot-lockup { display: inline-flex; align-items: center; gap: 10px; color: #15171c; }
+.hl-boot-lockup { display: inline-flex; align-items: center; gap: 10px; color: #141900; }
 .hl-boot-logo {
   width: 28px;
   height: 28px;
   border-radius: 22.37%;
   overflow: hidden;
-  background: #ffffff;
-  box-shadow: inset 0 0 0 1px #e4e7ec;
+  background: #fff9f2;
+  box-shadow: inset 0 0 0 1px #e8e8e6;
   display: grid;
   place-items: center;
 }
 .hl-boot-logo img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .hl-boot-name { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
-.hl-boot-line { position: relative; width: 120px; height: 2px; background: #e4e7ec; overflow: hidden; }
+.hl-boot-line { position: relative; width: 120px; height: 2px; background: #e8e8e6; overflow: hidden; }
 .hl-boot-line::after {
   content: '';
   position: absolute;
   inset: 0;
   width: 36%;
-  background: #15171c;
+  background: #141900;
   animation: hl-boot-slide 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 @keyframes hl-boot-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(290%); } }
@@ -1933,7 +1936,7 @@ html.hl-kb-open [data-chat-root] {
 @media (max-width: 767px) {
   html:has([data-chat-page]),
   body:has([data-chat-page]) {
-    background-color: #ffffff !important;
+    background-color: #fff9f2 !important;
   }
   body:has([data-chat-page]) {
     padding-bottom: 0;
@@ -1964,7 +1967,7 @@ html.hl-kb-open [data-chat-root] {
 }
 @media (prefers-reduced-transparency: reduce) {
   .backdrop-blur-sm, .backdrop-blur-md, .backdrop-blur-lg, .backdrop-blur-xl {
-    -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(20, 22, 28, 0.55);
+    -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(20, 25, 0, 0.55);
   }
 }
 

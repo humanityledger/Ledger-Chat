@@ -13,12 +13,12 @@ import {
 
 describe('usernames', () => {
   it('canonical form: no @, no spaces at the ends, lowercase, NFKC', () => {
-    expect(canonicalUsername('  @Stefan_C ')).toBe('stefan_c');
-    expect(canonicalUsername('Ｓｔｅｆａｎ')).toBe('stefan'); // full-width letters fold to ASCII
+    expect(canonicalUsername('  @Marina_C ')).toBe('marina_c');
+    expect(canonicalUsername('Ｍａｒｉｎａ')).toBe('marina'); // full-width letters fold to ASCII
   });
 
   it('accepts Signal-style names', () => {
-    for (const ok of ['stefan', 'stefan_c', 'stefan.01', 'abc', 'a12', 'atfortyseven.01']) expect(usernameProblem(ok)).toBeNull();
+    for (const ok of ['marina', 'marina_c', 'marina.01', 'abc', 'a12', 'atfortyseven.01']) expect(usernameProblem(ok)).toBeNull();
   });
 
   it('refuses what could be confused or impersonate', () => {
@@ -29,8 +29,8 @@ describe('usernames', () => {
     expect(usernameProblem('stéfan')).toBe('chars'); // no letters outside a–z: no look-alikes
     expect(usernameProblem('stеfan')).toBe('chars'); // Cyrillic е
     expect(usernameProblem('ste fan')).toBe('chars');
-    expect(usernameProblem('stefan.1')).toBe('ending');
-    expect(usernameProblem('stefan.ab')).toBe('ending');
+    expect(usernameProblem('marina.1')).toBe('ending');
+    expect(usernameProblem('marina.ab')).toBe('ending');
     expect(usernameProblem('abc.b.01')).toBe('chars');
     expect(usernameProblem('0x1234')).toBe('address');
     expect(usernameProblem('admin')).toBe('reserved');
@@ -39,19 +39,19 @@ describe('usernames', () => {
   });
 
   it('a username to look up is not an address or free text', () => {
-    expect(looksLikeUsername('@stefan')).toBe(true);
+    expect(looksLikeUsername('@marina')).toBe(true);
     expect(looksLikeUsername('0xabc')).toBe(false);
     expect(looksLikeUsername('hello there')).toBe(false);
   });
 
   it('suggestions keep the name and add a two-digit ending, stable for the same input', () => {
-    const a = usernameSuggestions('stefan');
+    const a = usernameSuggestions('marina');
     expect(a).toHaveLength(3);
     for (const s of a) {
-      expect(s).toMatch(/^stefan\.\d{2}$/);
+      expect(s).toMatch(/^marina\.\d{2}$/);
       expect(usernameProblem(s)).toBeNull();
     }
-    expect(usernameSuggestions('stefan')).toEqual(a);
+    expect(usernameSuggestions('marina')).toEqual(a);
     expect(usernameSuggestions('1x')).toEqual([]);
   });
 });

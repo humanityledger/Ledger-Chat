@@ -26,6 +26,8 @@ export const PUBLIC_CONTENT_PAGES = [
   '/trust',
   '/how-it-works', // the landing's explanations (app/how-it-works), public like the landing
   '/play', // Overlap, the game (app/play)
+  '/child-safety', // published child safety standards (Google Play)
+  '/account/delete', // how to delete an account; it asks for sign-in itself (Google Play)
   '/dashboard', // the page is public; every number on it is computed on the visitor's own device
 ] as const;
 

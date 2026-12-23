@@ -13,7 +13,7 @@ function RevokedLine({ mine, name }: { mine: boolean; name?: string }) {
   const tr = useT();
   return (
     <div className={`flex ${mine ? 'justify-end' : 'justify-start'}`} data-testid="revoked-message">
-      <p className="max-w-[80%] flex items-center gap-1.5 px-3 py-2 rounded-2xl border border-dashed border-[#c9ced6] text-[14px] text-[#5b606b]">
+      <p className="max-w-[80%] flex items-center gap-1.5 px-3 py-2 rounded-2xl border border-dashed border-[#d3d4ce] text-[14px] text-[#626554]">
         <Trash2 size={14} strokeWidth={2} aria-hidden="true" className="shrink-0" />
         {mine ? tr("You deleted this message") : name ? tr("{name} deleted this message", { name }) : tr("This message was deleted")}
       </p>
@@ -260,7 +260,7 @@ export const VirtualizedMessageList: React.FC<VirtualizedMessageListProps> = ({
           <button
             type="button"
             onClick={showOlder}
-            className="min-h-[44px] px-4 text-[13px] font-medium text-[#475061] hover:text-[#15171C] transition-colors duration-150 ease-out"
+            className="min-h-[44px] px-4 text-[13px] font-medium text-[#4b4f3b] hover:text-[#141900] transition-colors duration-150 ease-out"
           >
             {hiddenCount === 1 ? tr("1 earlier message") : tr("{count} earlier messages", { count: hiddenCount })}
           </button>
@@ -270,7 +270,7 @@ export const VirtualizedMessageList: React.FC<VirtualizedMessageListProps> = ({
       {header && hiddenCount === 0 ? <div className="shrink-0 -mt-2 mb-1">{header}</div> : null}
       {isLoadingMore && (
         <div className="h-10 w-full flex items-center justify-center shrink-0" role="status">
-          <div className="text-xs text-[#5b606b] font-medium">{tr("Loading previous messages…")}</div>
+          <div className="text-xs text-[#626554] font-medium">{tr("Loading previous messages…")}</div>
         </div>
       )}
       {visible.map((msg: any) => (isTombstone(msg) ? (
@@ -297,7 +297,7 @@ export const VirtualizedMessageList: React.FC<VirtualizedMessageListProps> = ({
 
       {/* Sending micro-status inside the scroll flow */}
       {isSending && (
-        <div className="flex self-end items-center gap-1.5 mt-1 mr-2 text-[12px] text-[#5b606b]" role="status">
+        <div className="flex self-end items-center gap-1.5 mt-1 mr-2 text-[12px] text-[#626554]" role="status">
           <span>{tr("Sending")}</span>
         </div>
       )}

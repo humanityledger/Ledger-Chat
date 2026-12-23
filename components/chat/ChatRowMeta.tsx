@@ -13,7 +13,7 @@ import { sendStatusLabel } from '@/lib/chat/optimistic-send';
 
 export function RowLock() {
   return (
-    <svg width={11} height={11} viewBox="0 0 12 12" fill="none" role="img" aria-label="End-to-end encrypted" className="shrink-0 text-[#8a909c]">
+    <svg width={11} height={11} viewBox="0 0 12 12" fill="none" role="img" aria-label="End-to-end encrypted" className="shrink-0 text-[#93958a]">
       <title>End-to-end encrypted (MLS)</title>
       <rect x="2.25" y="5.25" width="7.5" height="5.5" rx="1.25" stroke="currentColor" strokeWidth="1.3" />
       <path d="M4 5.25V3.9a2 2 0 0 1 4 0v1.35" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
@@ -36,7 +36,7 @@ export function RowTicks({ status, readReceipts }: { status?: string; readReceip
   const g = rowTickGlyph(status, readReceipts);
   if (!g) return null;
   const label = sendStatusLabel(status, { readReceipts });
-  const color = g === 'read' ? 'text-[#10B981]' : 'text-[#8a909c]';
+  const color = g === 'read' ? 'text-[#6F9400]' : 'text-[#93958a]';
   return (
     <svg width={16} height={11} viewBox="0 0 16 11" fill="none" role="img" aria-label={label} className={`shrink-0 ${color}`}>
       <title>{label}</title>

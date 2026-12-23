@@ -20,7 +20,7 @@ import { ArticleBubble } from '@/components/chat/article/ArticleBubble';
 import { toast } from 'sonner';
 import { AZTECSCAN_TX, ETHERSCAN_TX, richSegments, shortHex } from '@/lib/communities/daily';
 
-const INK = '#15171c';
+const INK = '#141900';
 
 /**
  * Post text: links open in a new tab; "@0x<wallet>" shows as @Name (gold when it is you); a wallet
@@ -37,12 +37,12 @@ function RichText({ text, me, nameFor, onMember }: { text: string; me: string; n
     <p className="text-[18px] leading-relaxed mt-2 whitespace-pre-wrap break-words" style={{ color: INK }}>
       {segs.map((s, i) => {
         if (s.t === 'text') return <React.Fragment key={i}>{s.v}</React.Fragment>;
-        if (s.t === 'link') return <a key={i} href={s.v} target="_blank" rel="noopener noreferrer nofollow" className="text-[#1f5fd6] underline underline-offset-2 break-all">{s.v}</a>;
+        if (s.t === 'link') return <a key={i} href={s.v} target="_blank" rel="noopener noreferrer nofollow" className="text-[#141900] underline underline-offset-2 break-all">{s.v}</a>;
         if (s.t === 'mention') {
           const mine = s.a === me.toLowerCase();
           return (
             <button key={i} type="button" onClick={() => who(s.a)} title={s.a} data-mention={s.a}
-              className={`inline rounded-md px-1 font-semibold ${mine ? 'bg-[#fff1c7] text-[#6b4500]' : 'text-[#1f5fd6] hover:underline underline-offset-2'}`}>
+              className={`inline rounded-md px-1 font-semibold ${mine ? 'bg-[#fff1c7] text-[#6b4500]' : 'text-[#141900] hover:underline underline-offset-2'}`}>
               @{nameFor?.(s.a)?.trim() || shortHex(s.a)}
             </button>
           );
@@ -51,16 +51,16 @@ function RichText({ text, me, nameFor, onMember }: { text: string; me: string; n
           const n = nameFor?.(s.a)?.trim();
           return (
             <button key={i} type="button" onClick={() => who(s.a)} title={s.a}
-              className="lg-recessed inline rounded-md px-1 bg-[#f2f3f5] hover:bg-[#e8eaee] text-[0.92em]">
+              className="lg-recessed inline rounded-md px-1 bg-[#f2ede4] hover:bg-[#e8e8e6] text-[0.92em]">
               {n ? <><span className="font-semibold">{n}</span> <span className="font-mono">{shortHex(s.a)}</span></> : <span className="font-mono">{shortHex(s.a)}</span>}
             </button>
           );
         }
         return (
           <span key={i} className="inline-flex flex-wrap items-baseline gap-x-1.5">
-            <button type="button" onClick={() => copy(s.h)} title={s.h} aria-label={t('Copy {value}', { value: s.h })} className="lg-recessed font-mono text-[0.88em] rounded-md px-1 bg-[#f2f3f5] hover:bg-[#e8eaee]">{shortHex(s.h)}</button>
-            <a href={ETHERSCAN_TX(s.h)} target="_blank" rel="noopener noreferrer nofollow" className="text-[14px] text-[#1f5fd6] underline underline-offset-2">Etherscan</a>
-            <a href={AZTECSCAN_TX(s.h)} target="_blank" rel="noopener noreferrer nofollow" className="text-[14px] text-[#1f5fd6] underline underline-offset-2">Aztecscan</a>
+            <button type="button" onClick={() => copy(s.h)} title={s.h} aria-label={t('Copy {value}', { value: s.h })} className="lg-recessed font-mono text-[0.88em] rounded-md px-1 bg-[#f2ede4] hover:bg-[#e8e8e6]">{shortHex(s.h)}</button>
+            <a href={ETHERSCAN_TX(s.h)} target="_blank" rel="noopener noreferrer nofollow" className="text-[14px] text-[#141900] underline underline-offset-2">Etherscan</a>
+            <a href={AZTECSCAN_TX(s.h)} target="_blank" rel="noopener noreferrer nofollow" className="text-[14px] text-[#141900] underline underline-offset-2">Aztecscan</a>
           </span>
         );
       })}
@@ -99,7 +99,7 @@ export function PollCard({ pollId, question, options, hideResults, author, messa
   };
   return (
     <div className="mt-2 rounded-2xl p-3.5 lg-card">
-      <p className="text-[12.5px] font-semibold uppercase tracking-wide text-[#5b606b]">{t('Poll')}</p>
+      <p className="text-[12.5px] font-semibold uppercase tracking-wide text-[#626554]">{t('Poll')}</p>
       <p className="text-[17px] font-semibold mt-0.5 mb-2.5" style={{ color: INK }}>{question}</p>
       <div role="radiogroup" aria-label={question}>
         {options.map((o, k) => {
@@ -108,8 +108,8 @@ export function PollCard({ pollId, question, options, hideResults, author, messa
           const chosen = shown === k;
           return (
             <button key={k} type="button" role="radio" aria-checked={chosen} disabled={!onVote || closed} onClick={() => void vote(k)}
-              className={`lg-recessed relative w-full min-h-[46px] rounded-xl mb-1.5 overflow-hidden text-left border ${chosen ? 'border-[#15171c]' : 'border-transparent'} bg-[#f2f3f5] disabled:cursor-default`}>
-              {(shown !== undefined || closed) && !hidden && <span className="absolute inset-y-0 left-0 bg-[#dde1e7] transition-[width] duration-300" style={{ width: `${pct}%` }} aria-hidden="true" />}
+              className={`lg-recessed relative w-full min-h-[46px] rounded-xl mb-1.5 overflow-hidden text-left border ${chosen ? 'border-[#141900]' : 'border-transparent'} bg-[#f2ede4] disabled:cursor-default`}>
+              {(shown !== undefined || closed) && !hidden && <span className="absolute inset-y-0 left-0 bg-[#d3d4ce] transition-[width] duration-300" style={{ width: `${pct}%` }} aria-hidden="true" />}
               <span className="relative flex items-center gap-2 px-3 py-2 text-[15.5px]" style={{ color: INK }}>
                 {chosen && <Check size={16} strokeWidth={2.6} aria-hidden="true" />}
                 <span className="flex-1 min-w-0 break-words">{o}</span>
@@ -119,14 +119,14 @@ export function PollCard({ pollId, question, options, hideResults, author, messa
           );
         })}
       </div>
-      <p className="text-[13px] text-[#5b6270] mt-1">
+      <p className="text-[13px] text-[#626554] mt-1">
         {hidden ? t('Results are shown when the poll closes') : total === 1 ? t('1 vote') : t('{count} votes', { count: total })}
         {closed ? ` · ${t('Closed')}` : shown === undefined && onVote ? ` · ${t('Tap an option to vote')}` : ''}
       </p>
       {/* Design 140 says "anonymous vote"; it is not: each vote is a post the members can read. */}
-      <p className="text-[13px] text-[#5b6270]">{t('Not anonymous: members see who voted for what.')}</p>
+      <p className="text-[13px] text-[#626554]">{t('Not anonymous: members see who voted for what.')}</p>
       {isAuthor && !closed && onVote && (
-        <button type="button" onClick={() => void onVote(encodePollClose(pollId))} className="mt-2 min-h-[40px] px-3 rounded-xl text-[13.5px] font-semibold text-[#15171c] border border-[#d5d9e0] hover:bg-[#f2f3f5]">{t('Close poll')}</button>
+        <button type="button" onClick={() => void onVote(encodePollClose(pollId))} className="mt-2 min-h-[40px] px-3 rounded-xl text-[13.5px] font-semibold text-[#141900] border border-[#d3d4ce] hover:bg-[#f2ede4]">{t('Close poll')}</button>
       )}
     </div>
   );
@@ -166,29 +166,29 @@ export function PollComposer({ onSend, onClose }: { onSend: (encoded: string) =>
   const [opts, setOpts] = useState(['', '']);
   const [hide, setHide] = useState(false);
   const valid = q.trim() && opts.filter((o) => o.trim()).length >= 2;
-  const field = 'w-full px-4 py-3 rounded-2xl bg-[#f4f5f7] border border-transparent text-[16px] text-[#15171c] placeholder:text-[#8a919c] outline-none focus:bg-white focus:border-[#15171c]';
+  const field = 'w-full px-4 py-3 rounded-2xl bg-[#f2ede4] border border-transparent text-[16px] text-[#141900] placeholder:text-[#93958a] outline-none focus:bg-white focus:border-[#141900]';
   return (
     <div className="lg-scrim fixed inset-0 z-[250] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label={t('Create a poll')} onClick={onClose}>
       <div className="w-full sm:max-w-[440px] max-h-[92dvh] overflow-y-auto lg-sheet rounded-t-[28px] sm:rounded-[28px] p-5 pb-[max(18px,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-[20px] font-semibold text-[#15171c]">{t('Create a poll')}</h2>
-          <button type="button" onClick={onClose} className="w-11 h-11 grid place-items-center rounded-full hover:bg-[#f2f3f5]" aria-label={t('Close')}><X size={20} /></button>
+          <h2 className="text-[20px] font-semibold text-[#141900]">{t('Create a poll')}</h2>
+          <button type="button" onClick={onClose} className="w-11 h-11 grid place-items-center rounded-full hover:bg-[#f2ede4]" aria-label={t('Close')}><X size={20} /></button>
         </div>
         <input autoFocus value={q} maxLength={300} onChange={(e) => setQ(e.target.value)} placeholder={t('Ask a question')} className={field} />
-        <p className="text-[13px] font-semibold text-[#3d424b] mt-4 mb-1.5">{t('Options')}</p>
+        <p className="text-[13px] font-semibold text-[#4b4f3b] mt-4 mb-1.5">{t('Options')}</p>
         {opts.map((o, i) => (
           <div key={i} className="flex gap-2 mb-2">
             <input value={o} maxLength={100} onChange={(e) => setOpts(opts.map((x, k) => (k === i ? e.target.value : x)))} placeholder={t('Option {n}', { n: i + 1 })} className={field} />
-            {opts.length > 2 && <button type="button" onClick={() => setOpts(opts.filter((_, k) => k !== i))} className="w-12 shrink-0 grid place-items-center rounded-2xl hover:bg-[#f2f3f5] text-[#5b606b]" aria-label={t('Remove option')}><Trash2 size={18} /></button>}
+            {opts.length > 2 && <button type="button" onClick={() => setOpts(opts.filter((_, k) => k !== i))} className="w-12 shrink-0 grid place-items-center rounded-2xl hover:bg-[#f2ede4] text-[#626554]" aria-label={t('Remove option')}><Trash2 size={18} /></button>}
           </div>
         ))}
-        {opts.length < 10 && <button type="button" onClick={() => setOpts([...opts, ''])} className="min-h-[44px] px-3 rounded-xl text-[14.5px] font-semibold text-[#15171c] hover:bg-[#f2f3f5] inline-flex items-center gap-1.5"><Plus size={17} />{t('Add an option')}</button>}
+        {opts.length < 10 && <button type="button" onClick={() => setOpts([...opts, ''])} className="min-h-[44px] px-3 rounded-xl text-[14.5px] font-semibold text-[#141900] hover:bg-[#f2ede4] inline-flex items-center gap-1.5"><Plus size={17} />{t('Add an option')}</button>}
         <label className="mt-3 flex items-start gap-3 cursor-pointer select-none">
-          <input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} className="mt-1 w-5 h-5 accent-[#15171c]" />
-          <span><span className="block text-[14.5px] font-medium text-[#15171c]">{t('Hide results until I close the poll')}</span><span className="block text-[12.5px] text-[#5b606b]">{t('Members still see each other’s votes in the group; this only hides the totals on screen.')}</span></span>
+          <input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} className="mt-1 w-5 h-5 accent-[#141900]" />
+          <span><span className="block text-[14.5px] font-medium text-[#141900]">{t('Hide results until I close the poll')}</span><span className="block text-[12.5px] text-[#626554]">{t('Members still see each other’s votes in the group; this only hides the totals on screen.')}</span></span>
         </label>
-        <p className="text-[12.5px] text-[#5b606b] mt-2">{t('Members see who voted for what: votes are posts in this encrypted community.')}</p>
-        <button type="button" disabled={!valid} onClick={() => onSend(encodePoll(q, opts.filter((o) => o.trim()), undefined, { hideResults: hide }))} className="mt-4 w-full min-h-[52px] rounded-2xl bg-[#15171c] lg-ink text-white text-[16px] font-semibold disabled:opacity-40">{t('Send poll')}</button>
+        <p className="text-[12.5px] text-[#626554] mt-2">{t('Members see who voted for what: votes are posts in this encrypted community.')}</p>
+        <button type="button" disabled={!valid} onClick={() => onSend(encodePoll(q, opts.filter((o) => o.trim()), undefined, { hideResults: hide }))} className="mt-4 w-full min-h-[52px] rounded-2xl bg-[#141900] lg-ink text-white text-[16px] font-semibold disabled:opacity-40">{t('Send poll')}</button>
       </div>
     </div>
   );

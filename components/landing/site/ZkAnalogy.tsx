@@ -18,7 +18,7 @@ function Balls({ colours }: { colours: [string, string] }) {
       <circle className={s.ballB} cx="168" cy="44" r="22" fill={colours[1]} />
       <g className={s.rounds}>
         {Array.from({ length: 20 }, (_, i) => (
-          <rect key={i} x={20 + i * 10.2} y="86" width="6" height="12" rx="1" fill="#15171c" />
+          <rect key={i} x={20 + i * 10.2} y="86" width="6" height="12" rx="1" fill="#141900" />
         ))}
       </g>
     </svg>
@@ -59,11 +59,11 @@ export function ZkAnalogy({ steps }: { steps: readonly Step[] }) {
       <div className={s.anaStage}>
         <div className={s.anaView}>
           <span className={s.anaCaption}>{tr("You see")}</span>
-          <Balls colours={['#ff3b30', '#10b981']} />
+          <Balls colours={['#ff3b30', '#6f9400']} />
         </div>
         <div className={s.anaView}>
           <span className={s.anaCaption}>{tr("Your friend sees")}</span>
-          <Balls colours={['#9aa1ad', '#9aa1ad']} />
+          <Balls colours={['#93958a', '#93958a']} />
         </div>
       </div>
       <div className={s.anaSteps} role="group" aria-label={tr("The two-balls example, step by step")}>

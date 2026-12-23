@@ -93,7 +93,7 @@ export const PQ_LAYERS: PqLayer[] = [
     owner: 'Aztec',
     today:
       'A private payment is encrypted to the recipient with elliptic-curve keys and posted to the network. Aztec explains that a future attacker needs both the published ephemeral key and the recipient address to read it. Ledger Chat shares Aztec addresses only inside the conversation and never publishes them, but a Fee Juice deposit from Ethereum names the receiving address on Ethereum, as Aztec\'s fee design requires.',
-    verified: 'Aztec, Post-Quantum Aztec (15 October 2026). Addresses are shared only through `lib/payments/address-share.ts`, and the server never computes one (`app/api/aztec/account`).',
+    verified: 'Aztec, Post-Quantum Aztec (15 October 2026) and Post-Quantum Aztec Running Internally (7 December 2026). Addresses are shared only through `lib/payments/address-share.ts`, and the server never computes one (`app/api/aztec/account`).',
   },
   {
     id: 'aztec-proofs',
@@ -102,7 +102,7 @@ export const PQ_LAYERS: PqLayer[] = [
     status: 'classical-weakened',
     owner: 'Aztec',
     today:
-      'Proofs and account keys on Aztec rely on elliptic curves, and its proofs are made over BN254. On 6 December 2026 the Ethereum Foundation advised that BN254 be treated as insecure, including against attackers without a quantum computer. Aztec plans to choose a post-quantum signature in March 2027, encryption in July 2027 and a proving system in November 2027, and to finish its migration by the end of 2030.',
+      'Proofs and account keys on Aztec rely on elliptic curves, and its proofs are made over BN254. On 6 December 2026 the Ethereum Foundation advised that BN254 be treated as insecure, including against attackers without a quantum computer. Aztec aims to finish its move to post-quantum cryptography in 2027, and since 7 December 2026 a post-quantum version runs on its internal testnet, which it calls experimental. Its roadmap of October 2026 gave the end of 2030.',
     verified: 'Aztec, Post-Quantum Aztec (15 October 2026). Ethereum Foundation, A security warning about the BN254 curve (6 December 2026).',
     mitigation:
       'Oxide, open-sourced by Aztec Labs on 6 December 2026, adds a second check by a hardware enclave for funds bridged through it: the proof and the enclave must both agree. Ledger Chat does not use it yet.',
@@ -208,20 +208,20 @@ export const PQ_PHASES: PqPhase[] = [
   {
     id: 'phase-3',
     title: 'Phase 3: prepare every account for new keys',
-    when: 'March to November 2027',
+    when: 'During 2027',
     state: 'depends on others',
     items: [
-      'Follow Aztec\'s choice of post-quantum signature (March), encryption (July) and proving system (November).',
+      'Follow Aztec\'s choice of post-quantum signature, encryption and proving system.',
       'Design how each person moves their private account, balances and identity to new keys without losing them or opening a second account.',
     ],
   },
   {
     id: 'phase-4',
     title: 'Phase 4: full migration',
-    when: '2028 to 2030',
+    when: 'From 2027, with Aztec and Ethereum',
     state: 'depends on others',
     items: [
-      'Move accounts, addresses and payments with Aztec\'s migration, targeted for the end of 2030.',
+      'Move accounts, addresses and payments with Aztec\'s migration, which it now aims for in 2027.',
       'Replace wallet sign in and passkey signatures as Ethereum (target 2029), browsers and authenticators offer post-quantum signatures.',
     ],
   },

@@ -75,20 +75,20 @@ export function PrivateWalletStatus({ address }: { address: string }) {
 
   if (!isWalletConfigured()) {
     return (
-      <div className="bg-white rounded-2xl p-5 border border-[#e6e8ec] text-[13px] text-[#4a505c]">
+      <div className="bg-white rounded-2xl p-5 border border-[#e8e8e6] text-[13px] text-[#4b4f3b]">
         {t("Private payments are switched off on this build of Ledger Chat.")}
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-2xl p-5 border border-[#e6e8ec] space-y-4">
+    <div className="bg-white rounded-2xl p-5 border border-[#e8e8e6] space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-black/5 flex items-center justify-center text-[#15171c]"><Lock size={18} /></div>
+          <div className="w-9 h-9 rounded-xl bg-black/5 flex items-center justify-center text-[#141900]"><Lock size={18} /></div>
           <div>
-            <p className="font-semibold text-[16px] text-[#15171c]">{t("Private wallet")}</p>
-            <p className="text-[12px] text-[#5d6574]">
+            <p className="font-semibold text-[16px] text-[#141900]">{t("Private wallet")}</p>
+            <p className="text-[12px] text-[#626554]">
               {t(networkLabel())}{alpha ? t(", real funds, not audited") : t(", test tokens only")}
             </p>
           </div>
@@ -98,26 +98,26 @@ export function PrivateWalletStatus({ address }: { address: string }) {
             const w = getPrivateWallet();
             await w.refresh();
             if (alpha) await w.refreshFeeJuice();
-          })} className="text-[12.5px] font-semibold text-[#15171c] flex items-center gap-1.5 disabled:opacity-40">
+          })} className="text-[12.5px] font-semibold text-[#141900] flex items-center gap-1.5 disabled:opacity-40">
             <RefreshCw size={14} className={working === 'refresh' ? 'animate-spin' : ''} />{" "}{t("Refresh")}
           </button>
         ) : (
           <button type="button" disabled={!!working} onClick={() => run('open', open)}
-            className="px-3 py-1.5 rounded-xl bg-[#15171c] text-white text-[12.5px] font-semibold disabled:opacity-40">
+            className="px-3 py-1.5 rounded-xl bg-[#141900] text-white text-[12.5px] font-semibold disabled:opacity-40">
             {working === 'open' || state.phase === 'signing' || state.phase === 'starting' ? t("Opening…") : t("Open wallet")}
           </button>
         )}
       </div>
 
-      {state.step && !ready && <p className="text-[12.5px] text-[#5d6574]">{state.step}</p>}
+      {state.step && !ready && <p className="text-[12.5px] text-[#626554]">{state.step}</p>}
 
       {ready && (
         <div className="grid grid-cols-3 gap-2.5 pt-3 border-t border-black/[0.04]">
           {state.balances.map((b) => (
-            <div key={b.key} className="p-3 rounded-xl bg-[#f2f4f7] min-w-0">
-              <p className="text-[12px] font-semibold text-[#5d6574]">{b.symbol}</p>
-              <p className="text-[15px] font-semibold tabular-nums text-[#15171c] mt-0.5 truncate">{formatUnits(b.privateUnits, b.decimals)}</p>
-              {b.publicUnits > 0n && <p className="text-[11px] text-[#5d6574] truncate">{t("{formatUnits} public", { formatUnits: formatUnits(b.publicUnits, b.decimals) })}</p>}
+            <div key={b.key} className="p-3 rounded-xl bg-[#f2ede4] min-w-0">
+              <p className="text-[12px] font-semibold text-[#626554]">{b.symbol}</p>
+              <p className="text-[15px] font-semibold tabular-nums text-[#141900] mt-0.5 truncate">{formatUnits(b.privateUnits, b.decimals)}</p>
+              {b.publicUnits > 0n && <p className="text-[11px] text-[#626554] truncate">{t("{formatUnits} public", { formatUnits: formatUnits(b.publicUnits, b.decimals) })}</p>}
             </div>
           ))}
         </div>
@@ -129,20 +129,20 @@ export function PrivateWalletStatus({ address }: { address: string }) {
 
       {alpha && ready && (
         <div className="pt-3 border-t border-black/[0.04] flex gap-2.5">
-          <Fuel size={16} className="text-[#15171c] shrink-0 mt-0.5" aria-hidden="true" />
-          <div className="text-[13px] text-[#4a505c] space-y-0.5">
-            <p className="font-semibold text-[#15171c]">{t("Fee Juice: {value}{value2}", { value: state.feeJuice ? formatUnits(state.feeJuice.balance, 18, 4) : '…', value2: state.feeJuice && state.feeJuice.claims.length > 0 && t(" · {length} deposit(s) pending", { length: state.feeJuice.claims.length }) })}
+          <Fuel size={16} className="text-[#141900] shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="text-[13px] text-[#4b4f3b] space-y-0.5">
+            <p className="font-semibold text-[#141900]">{t("Fee Juice: {value}{value2}", { value: state.feeJuice ? formatUnits(state.feeJuice.balance, 18, 4) : '…', value2: state.feeJuice && state.feeJuice.claims.length > 0 && t(" · {length} deposit(s) pending", { length: state.feeJuice.claims.length }) })}
             </p>
             {state.feeJuice && <p>{t(PLAN_TEXT[state.feeJuice.plan]) ?? ''}</p>}
-            <p className="text-[12px] text-[#5d6574]">{t("Fees on Alpha are paid publicly from your account; amounts and recipients stay private.")}</p>
+            <p className="text-[12px] text-[#626554]">{t("Fees on Alpha are paid publicly from your account; amounts and recipients stay private.")}</p>
           </div>
         </div>
       )}
 
       <div className="pt-3 border-t border-black/[0.04] flex gap-2.5">
-        <HardDrive size={16} className="text-[#15171c] shrink-0 mt-0.5" aria-hidden="true" />
-        <div className="flex-1 text-[13px] text-[#4a505c] space-y-1.5">
-          <p className="font-semibold text-[#15171c]">{t("On this device")}</p>
+        <HardDrive size={16} className="text-[#141900] shrink-0 mt-0.5" aria-hidden="true" />
+        <div className="flex-1 text-[13px] text-[#4b4f3b] space-y-1.5">
+          <p className="font-semibold text-[#141900]">{t("On this device")}</p>
           <p>
             {stores === null
               ? t("This browser could not report its wallet storage.")
@@ -150,7 +150,7 @@ export function PrivateWalletStatus({ address }: { address: string }) {
                 ? t("No private wallet data is stored in this browser.")
                 : t("Keys, notes and contacts for your private wallet are stored in this browser only. They are never sent to our servers.")}
           </p>
-          {wipeResult && <p className="text-[#15171c]">{wipeResult}</p>}
+          {wipeResult && <p className="text-[#141900]">{wipeResult}</p>}
           {stores !== 0 && !confirmWipe && (
             <button type="button" disabled={!!working} onClick={() => { setWipeResult(null); setConfirmWipe(true); }}
               className="text-[13px] font-semibold text-[#c0392b] disabled:opacity-40">

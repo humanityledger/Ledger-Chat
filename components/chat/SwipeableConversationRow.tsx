@@ -108,11 +108,11 @@ export default function SwipeableConversationRow({
 
   const right: Action[] = [
     { id: "pin", label: isPinned ? "Unpin" : "Pin", Icon: isPinned ? PinOff : Pin, color: "#c27803", run: onPin },
-    { id: "read", label: t("Mark as read"), Icon: CheckCheck, color: "#1f7a4d", run: onMarkAsRead },
+    { id: "read", label: t("Mark as read"), Icon: CheckCheck, color: "#3d6b00", run: onMarkAsRead },
   ].filter((a) => a.run);
   const left: Action[] = [
-    { id: "archive", label: isArchived ? "Move to inbox" : "Archive", Icon: isArchived ? ArchiveRestore : Archive, color: "#2456e6", run: onArchive },
-    { id: "mute", label: isMuted ? "Unmute" : "Mute", Icon: isMuted ? Bell : BellOff, color: "#4a505c", run: onMute },
+    { id: "archive", label: isArchived ? "Move to inbox" : "Archive", Icon: isArchived ? ArchiveRestore : Archive, color: "#141900", run: onArchive },
+    { id: "mute", label: isMuted ? "Unmute" : "Mute", Icon: isMuted ? Bell : BellOff, color: "#4b4f3b", run: onMute },
     { id: "delete", label: t("Delete"), Icon: Trash2, color: "#d93036", run: onDelete },
   ].filter((a) => a.run);
 
@@ -338,7 +338,7 @@ function IslandButton({
       title={t(a.label)}
       aria-label={t(a.label)}
       whileTap={{ scale: 0.9 }}
-      className={`icon-btn lg-swipe-gem lg-gem-${a.id} shrink-0 flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#15171c]`}
+      className={`icon-btn lg-swipe-gem lg-gem-${a.id} shrink-0 flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#141900]`}
       style={{ width: BTN, height: BTN, scale, opacity }}
     >
       <a.Icon size={16} strokeWidth={2.2} aria-hidden="true" />

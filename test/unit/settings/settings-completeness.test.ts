@@ -62,10 +62,10 @@ describe('Settings: fully native, fully localized', () => {
 
 describe('Settings: what you pick is what you get', () => {
   it('every font renders from a real face, and old ids map to one', () => {
-    expect(CHAT_FONTS.map(f => f.id)).toEqual(['inter', 'system', 'mono', 'serif', 'rounded', 'dyslexic']);
+    expect(CHAT_FONTS.map(f => f.id)).toEqual(['geist', 'martel', 'system', 'mono', 'serif', 'rounded', 'dyslexic']);
     expect(resolveChatFont('space-mono').id).toBe('mono');
-    expect(resolveChatFont('satoshi').id).toBe('inter');
-    expect(resolveChatFont(undefined).id).toBe('inter');
+    expect(resolveChatFont('satoshi').id).toBe('geist');
+    expect(resolveChatFont(undefined).id).toBe('geist');
     expect(read('lib/hooks/useSettingsEffect.ts')).toMatch(/resolveChatFont/);
     expect(read('components/terminal/LedgerChatV2.tsx')).toMatch(/resolveChatFont\(chatFont\)\.stack/);
     // The stacks only name faces that app/layout.tsx self-hosts or the OS ships.

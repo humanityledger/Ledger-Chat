@@ -3,7 +3,7 @@
 import { headers } from 'next/headers'
 import { LANDING_TREE_HEADER } from '@/lib/landing/device'
 
-import { Inter, IBM_Plex_Mono, Instrument_Serif } from 'next/font/google'
+import { fontVariables } from './fonts'
 
 // app/globals-compiled.css is no longer imported here. It is a Tailwind
 // build of globals.css produced by `build:railway`, so importing it next to
@@ -17,6 +17,8 @@ import './globals.css'
 import './ledger-ds.css'
 import './glassmorphism.css'
 import './liquid-glass.css'
+// The brand over the tokens: texture, lit state, marked line, labels (docs/design/BRAND.md). After the glass, so it wins.
+import './brand.css'
 
 import './smooth-scroll.css'
 
@@ -47,33 +49,6 @@ const NEW_COMMUNITIES_MLS = legacyReadOnlyOn();
 
 // No global WalletConnect *wallet* SDK (WalletConnectProvider): it opened a second WalletConnect core and
 // relay WebSocket on every page, for a pairing screen nothing in the app shows. Sign-in uses AppKit.
-
-const inter = Inter({ 
-  subsets: ['latin', 'latin-ext', 'cyrillic'], 
-  variable: '--font-inter',
-  display: 'swap'
-})
-
-// One Inter instance; --font-aztec-serif is mapped to it in app/globals.css (no second download).
-
-// Editorial display face for headings on the public pages (landing, docs,
-// /connect, footer). Body text stays Inter.
-const displaySerif = Instrument_Serif({
-  subsets: ['latin', 'latin-ext'],
-  weight: '400',
-  style: ['normal', 'italic'],
-  variable: '--font-display',
-  display: 'swap',
-})
-
-const plexMono = IBM_Plex_Mono({
-  subsets: ['latin', 'latin-ext', 'cyrillic'],
-  weight: ['400', '500', '700'],
-  variable: '--font-aztec-mono',
-  display: 'swap',
-})
-
-
 
 export const metadata = {
 
@@ -126,7 +101,7 @@ export const metadata = {
   category: 'Technology',
 
   other: {
-    'copyright': 'Copyright 2024-2026 Stefan Antonio Cirisanu and the Humanity Ledger contributors. MIT OR Apache-2.0.',
+    'copyright': 'Copyright 2024-2026 Humanity Ledger and its contributors. MIT OR Apache-2.0.',
     'author': 'Humanity Ledger',
     'owner': 'Humanity Ledger',
     'reply-to': 'humanityledger@icloud.com',
@@ -211,7 +186,7 @@ export const metadata = {
 
 export const viewport = {
 
-  themeColor: '#FFFFFF',
+  themeColor: '#FFF9F2',
 
   width: 'device-width',
 
@@ -322,7 +297,7 @@ export default async function RootLayout({
 
   return (
 
-    <html lang={HTML_LANG[locale]} className={`light bg-white ${inter.variable} ${plexMono.variable} ${displaySerif.variable}`} suppressHydrationWarning data-scroll-behavior="smooth">
+    <html lang={HTML_LANG[locale]} className={`light bg-white ${fontVariables}`} suppressHydrationWarning data-scroll-behavior="smooth">
 
       <head>
         {/* The boot mark's image (components/layout/BootMark.tsx): fetched before the first paint so it never pops in. */}
@@ -484,13 +459,13 @@ document.addEventListener('focusout',off,true);
     box.setAttribute('role', 'alertdialog');
     box.setAttribute('aria-live', 'assertive');
     box.setAttribute('data-chunk-recovery', '1');
-    box.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:#fff;color:#15171c;font:16px/1.5 system-ui,-apple-system,sans-serif;text-align:center';
+    box.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:#fff9f2;color:#141900;font:16px/1.5 system-ui,-apple-system,sans-serif;text-align:center';
     var inner = document.createElement('div');
     inner.style.cssText = 'max-width:420px';
     var h = document.createElement('h1'); h.textContent = TEXTS.title; h.style.cssText = 'font-size:20px;font-weight:600;margin:0 0 8px';
-    var p = document.createElement('p'); p.textContent = TEXTS.body; p.style.cssText = 'margin:0 0 20px;color:#4a505c';
+    var p = document.createElement('p'); p.textContent = TEXTS.body; p.style.cssText = 'margin:0 0 20px;color:#4b4f3b';
     var b = document.createElement('button'); b.type = 'button'; b.textContent = TEXTS.button;
-    b.style.cssText = 'min-height:48px;padding:0 24px;border-radius:999px;border:0;background:#15171c;color:#fff;font:inherit;font-weight:600;cursor:pointer';
+    b.style.cssText = 'min-height:48px;padding:0 24px;border-radius:999px;border:0;background:#141900;color:#fff9f2;font:inherit;font-weight:600;cursor:pointer';
     b.onclick = function() { try { sessionStorage.removeItem(RELOAD_TS_KEY); } catch (e) {} clearAndReload(); };
     inner.appendChild(h); inner.appendChild(p); inner.appendChild(b); box.appendChild(inner);
     document.body.appendChild(box);

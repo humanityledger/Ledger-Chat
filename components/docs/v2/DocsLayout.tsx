@@ -23,9 +23,8 @@ import s from "./Docs.module.css";
 /**
  * DocsLayout — the frame every documentation, company and legal page uses.
  *
- * 29 Nov 2026: the same field as the landing (AmbientField: guilloché hairlines, a holographic foil and
- * a gold light that follow the pointer and the scroll), the landing's footer, and the material of the
- * verified identity card (ZKPassport) on the title of every page.
+ * The same paper as the landing (AmbientField), its footer, and the cipher on the title of every page: what the
+ * network carries, next to the words that explain it (docs/design/BRAND.md).
  *
  * Header with search, navigation on the left, the page in the middle, and
  * "On this page" on the right. Below 1280px the right column folds away,
@@ -133,14 +132,7 @@ export async function DocsLayout({ current, page: original, group, before, after
         <main className={s.main} id="docs-content">
           <article className={s.content}>
             <header className={s.hero}>
-              <svg className={s.heroGuil} viewBox="0 0 400 220" aria-hidden="true" preserveAspectRatio="xMaxYMin slice">
-                <g fill="none" stroke="currentColor" strokeWidth="0.6">
-                  {[0, 18, 36, 54, 72, 90, 108, 126, 144, 162].map((r) => (
-                    <ellipse key={r} cx="330" cy="40" rx="150" ry="62" transform={`rotate(${r} 330 40)`} />
-                  ))}
-                  <circle cx="330" cy="40" r="160" strokeDasharray="1.5 3.5" />
-                </g>
-              </svg>
+              <span className={s.heroCipher} aria-hidden="true" />
               <div className={s.heroText}>
                 <p className={s.crumbs}>{label(groupName)}</p>
                 <h1 className={s.title}>{label(original.title ?? original.label)}</h1>
@@ -191,8 +183,7 @@ export async function DocsLayout({ current, page: original, group, before, after
               )}
 
               <div className={s.siteFoot}>
-                {t("© 2026 {name}, trading as {tradingName}. Ledger Chat is in early access. {notice}, {terms} and {privacy}.", {
-                  name: LEGAL_ENTITY.name,
+                {t("© 2026 {tradingName}. Ledger Chat is in early access. {notice}, {terms} and {privacy}.", {
                   tradingName: LEGAL_ENTITY.tradingName,
                   notice: (
                     <Link key="n" href="/docs/legal-notice" className={s.link}>

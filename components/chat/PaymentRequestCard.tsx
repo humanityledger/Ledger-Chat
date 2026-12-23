@@ -28,7 +28,7 @@ import { loadLimits } from '@/lib/payments/personal-limits';
 import { CardAmount, PaymentCardFrame, SpecRow, type CardTone } from './paymentCardUi';
 import { useLocale, useT } from '@/lib/i18n/client';
 
-const BTN = 'lg-ink h-10 w-full rounded-[10px] text-[13.5px] font-semibold transition-colors bg-[#15171c] text-white hover:bg-[#2b2f38] disabled:opacity-50';
+const BTN = 'lg-ink h-10 w-full rounded-[10px] text-[13.5px] font-semibold transition-colors bg-[#141900] text-white hover:bg-[#292e17] disabled:opacity-50';
 
 /** The wallet's activity, and a re-render whenever a payment is recorded on this device. */
 function useSettlementInputs(): { activity: WalletSnapshot['activity']; tick: number } {
@@ -93,9 +93,9 @@ export const PaymentRequestCard = React.memo(function PaymentRequestCard({ raw, 
   return (
     <PaymentCardFrame eyebrow={`${isMe ? tr("You asked") : tr("Payment request")} · ${view.symbol}`} status={pill} testId="payment-request-card" state={incoherent ? 'invalid' : state.kind}>
       <CardAmount value={amountValue} symbol={view.symbol} />
-      {req.memo && <p className="mt-2 break-words text-[13.5px] leading-snug text-[#15171c]">{req.memo}</p>}
-      <p className={`mt-1.5 text-[12.5px] leading-snug ${incoherent ? 'text-[#b42318]' : state.kind === 'paid' ? 'text-[#0a7a55]' : state.kind === 'open' ? 'text-[#3d424b]' : 'text-[#b42318]'}`}>{status}</p>
-      <dl className="mt-3 border-t border-[#eef0f3] pt-1.5">
+      {req.memo && <p className="mt-2 break-words text-[13.5px] leading-snug text-[#141900]">{req.memo}</p>}
+      <p className={`mt-1.5 text-[12.5px] leading-snug ${incoherent ? 'text-[#b42318]' : state.kind === 'paid' ? 'text-[#3d6b00]' : state.kind === 'open' ? 'text-[#4b4f3b]' : 'text-[#b42318]'}`}>{status}</p>
+      <dl className="mt-3 border-t border-[#f2ede4] pt-1.5">
         <SpecRow label={tr("Network")}>{tr(networkLabel())}</SpecRow>
         <SpecRow label={tr("Open until")}>{expires.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}</SpecRow>
       </dl>
@@ -106,12 +106,12 @@ export const PaymentRequestCard = React.memo(function PaymentRequestCard({ raw, 
       )}
       {!isMe && state.kind === 'open' && !incoherent && (
         token && loadLimits().receiveOnly
-          ? <p className="mt-3 text-[12.5px] text-[#3d424b]">{tr("This device is set to receive only. Change it in Settings, Payments.")}</p>
+          ? <p className="mt-3 text-[12.5px] text-[#4b4f3b]">{tr("This device is set to receive only. Change it in Settings, Payments.")}</p>
           : token
           ? <button type="button" className={`${BTN} mt-3`} onClick={pay}>{tr("Pay privately")}</button>
           : betaApplies() && BETA_TOKENS.some((t) => t.address.toLowerCase() === req.token.address)
-            ? <p className="mt-3 text-[12.5px] text-[#3d424b]">{tr("cUSDC payments are in a closed beta. {0}", { 0: <Link href="/beta" className="font-semibold text-[#2754d6] hover:underline">{tr("Join with an invitation")}</Link> })}</p>
-            : <p className="mt-3 text-[12.5px] text-[#3d424b]">{tr("This token is not available in your private wallet.")}</p>
+            ? <p className="mt-3 text-[12.5px] text-[#4b4f3b]">{tr("cUSDC payments are in a closed beta. {0}", { 0: <Link href="/beta" className="font-semibold text-[#141900] hover:underline">{tr("Join with an invitation")}</Link> })}</p>
+            : <p className="mt-3 text-[12.5px] text-[#4b4f3b]">{tr("This token is not available in your private wallet.")}</p>
       )}
       <DisclosurePanel action="request" compact />
     </PaymentCardFrame>

@@ -54,13 +54,13 @@ export function BetaPlaceRequest({ primaryClass }: { primaryClass: string }) {
   };
 
   return (
-    <section className="lg-card mb-6 rounded-[16px] border border-[#e3e5ea] bg-white p-5" aria-label={t('Ask with this account')} data-testid="beta-place-request">
-      <p className="text-[15px] font-semibold text-[#0b0d12]">{t('Ask with this account')}</p>
-      <p className="mt-1 text-[14px] leading-relaxed text-[#475467]">
+    <section className="lg-card mb-6 rounded-[16px] border border-[#e8e8e6] bg-white p-5" aria-label={t('Ask with this account')} data-testid="beta-place-request">
+      <p className="text-[15px] font-semibold text-[#141900]">{t('Ask with this account')}</p>
+      <p className="mt-1 text-[14px] leading-relaxed text-[#4b4f3b]">
         {t('One tap, no form: only this account and the date are sent. If a place is approved, you join without a code.')}
       </p>
       {view.kind === 'state' ? (
-        <p className="mt-3 text-[14px] text-[#067647]" role="status">{t(view.state)}</p>
+        <p className="mt-3 text-[14px] text-[#3d6b00]" role="status">{t(view.state)}</p>
       ) : (
         <>
           {view.kind === 'error' && <p className="mt-3 text-[14px] text-[#B42318]" role="alert">{t(view.text)}</p>}

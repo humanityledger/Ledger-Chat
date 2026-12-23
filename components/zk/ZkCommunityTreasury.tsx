@@ -51,53 +51,53 @@ function ZkCommunityTreasuryInner({ communityId, communityName, isAdmin }: ZkCom
   };
 
   return (
-    <section className="bg-white rounded-2xl border border-[#E4E7EC]">
-      <header className="flex flex-wrap items-center gap-3 px-5 py-4 border-b border-[#E4E7EC]">
-        <Landmark size={18} strokeWidth={1.5} className="text-[#15171C] shrink-0" />
+    <section className="bg-white rounded-2xl border border-[#E8E8E6]">
+      <header className="flex flex-wrap items-center gap-3 px-5 py-4 border-b border-[#E8E8E6]">
+        <Landmark size={18} strokeWidth={1.5} className="text-[#141900] shrink-0" />
         <div className="min-w-0">
-          <h2 className="text-[14px] font-semibold text-[#15171C]">{t("Treasury")}</h2>
-          <p className="text-[13px] text-[#5d6574] truncate">{communityName} · {isZkMainnet ? t('Aztec Alpha') : t('Aztec test network')}</p>
+          <h2 className="text-[14px] font-semibold text-[#141900]">{t("Treasury")}</h2>
+          <p className="text-[13px] text-[#626554] truncate">{communityName} · {isZkMainnet ? t('Aztec Alpha') : t('Aztec test network')}</p>
         </div>
-        <span className="ml-auto inline-flex items-center gap-1.5 text-[12px] font-medium text-[#475061]">
-          {t("{0}Not deployed", { 0: <span className="w-1.5 h-1.5 rounded-full bg-[#A3A9B4]" aria-hidden /> })}</span>
+        <span className="ml-auto inline-flex items-center gap-1.5 text-[12px] font-medium text-[#4b4f3b]">
+          {t("{0}Not deployed", { 0: <span className="w-1.5 h-1.5 rounded-full bg-[#93958A]" aria-hidden /> })}</span>
       </header>
       <div className="px-5 py-5 space-y-4">
-        <p className="text-[13px] leading-relaxed text-[#475061] max-w-prose">
+        <p className="text-[13px] leading-relaxed text-[#4b4f3b] max-w-prose">
           {t("No community treasury contract is deployed on Aztec Alpha or on the test network. This community holds no funds through Ledger Chat. Balances will appear here only after a treasury contract is deployed and recorded with its transaction hash.")}
         </p>
         <AztecFeeBadge explain />
-        <p className="text-[12.5px] leading-snug text-[#475061] border-l-2 border-[#d0d5dd] pl-3 max-w-prose">
+        <p className="text-[12.5px] leading-snug text-[#4b4f3b] border-l-2 border-[#d3d4ce] pl-3 max-w-prose">
           {t('cUSDC uses the AIP-20 token, which moves private funds with transfer_private_to_private. Escrows and payment streams need transfer_in_private, so they cannot hold cUSDC until their contracts are updated for it.')}
         </p>
 
-        <div className="rounded-xl border border-[#E4E7EC] p-4 space-y-2">
-          <p className="text-[13px] font-semibold text-[#15171C] flex items-center gap-1.5"><Link2 size={14} aria-hidden="true" />{t('Treasury contract')}</p>
+        <div className="rounded-xl border border-[#E8E8E6] p-4 space-y-2">
+          <p className="text-[13px] font-semibold text-[#141900] flex items-center gap-1.5"><Link2 size={14} aria-hidden="true" />{t('Treasury contract')}</p>
           {linked && !editing ? (
             <>
-              <p className="font-mono text-[12px] break-all text-[#15171C]">{linked}</p>
-              <p className="text-[12.5px] text-[#475061]">{t('Contract linked on this device. Ledger Chat does not read its balance: inspect it on an Aztec node or explorer.')}</p>
+              <p className="font-mono text-[12px] break-all text-[#141900]">{linked}</p>
+              <p className="text-[12.5px] text-[#4b4f3b]">{t('Contract linked on this device. Ledger Chat does not read its balance: inspect it on an Aztec node or explorer.')}</p>
               {isAdmin && <button type="button" onClick={unlink} className="min-h-[44px] px-3 rounded-xl text-[13px] font-medium text-[#c0362c] hover:bg-[#fdeeec]">{t('Unlink')}</button>}
             </>
           ) : isAdmin ? (
             <>
-              <p className="text-[12.5px] text-[#475061]">{t('If the community deployed its own treasury or multisig contract, link its Aztec address to keep it at hand. Only this device remembers it.')}</p>
+              <p className="text-[12.5px] text-[#4b4f3b]">{t('If the community deployed its own treasury or multisig contract, link its Aztec address to keep it at hand. Only this device remembers it.')}</p>
               <div className="flex flex-wrap gap-2">
                 <input value={draft} onChange={(e) => { setDraft(e.target.value); setEditing(true); }} placeholder={t('Aztec contract address')} aria-label={t('Aztec contract address')} spellCheck={false}
-                  className="flex-1 min-w-[220px] min-h-[44px] rounded-xl border border-[#d0d5dd] px-3 font-mono text-[12.5px] outline-none focus:border-[#15171c]" />
-                <button type="button" disabled={!valid} onClick={save} className="lg-ink min-h-[44px] px-4 rounded-xl bg-[#15171c] text-white text-[13px] font-medium disabled:opacity-40">{t('Link')}</button>
+                  className="flex-1 min-w-[220px] min-h-[44px] rounded-xl border border-[#d3d4ce] px-3 font-mono text-[12.5px] outline-none focus:border-[#141900]" />
+                <button type="button" disabled={!valid} onClick={save} className="lg-ink min-h-[44px] px-4 rounded-xl bg-[#141900] text-white text-[13px] font-medium disabled:opacity-40">{t('Link')}</button>
               </div>
               {draft && !valid && <p className="text-[12px] text-[#c0362c]" role="alert">{t('An Aztec address is 0x followed by 64 hexadecimal characters.')}</p>}
             </>
           ) : (
-            <p className="text-[12.5px] text-[#475061]">{t('No treasury contract linked.')}</p>
+            <p className="text-[12.5px] text-[#4b4f3b]">{t('No treasury contract linked.')}</p>
           )}
         </div>
 
-        <p className="text-[12px] text-[#5d6574]">{t('Private swaps (Nemi) are in your wallet: open the private wallet from your profile.')}</p>
+        <p className="text-[12px] text-[#626554]">{t('Private swaps (Nemi) are in your wallet: open the private wallet from your profile.')}</p>
 
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]">
-          <dt className="text-[#5d6574]">{t("Community ID")}</dt>
-          <dd className="font-mono text-[12px] text-[#15171C] break-all">{communityId}</dd>
+          <dt className="text-[#626554]">{t("Community ID")}</dt>
+          <dd className="font-mono text-[12px] text-[#141900] break-all">{communityId}</dd>
         </dl>
       </div>
     </section>

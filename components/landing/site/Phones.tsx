@@ -15,7 +15,7 @@ const Lock = ({ size = 11 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5.2a3.5 3.5 0 0 1 7 0V7M3.5 7h9v6.5h-9z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
 );
 const Check = () => (
-  <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#10b981" /><path d="M4.8 8.2l2.1 2.1 4.3-4.6" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+  <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#6f9400" /><path d="M4.8 8.2l2.1 2.1 4.3-4.6" fill="none" stroke="#fff9f2" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
 );
 const Avatar = ({ t, tone = 0, size = 40 }: { t: string; tone?: number; size?: number }) => (
   <span className={s.av} data-tone={tone} style={{ width: size, height: size, fontSize: size * 0.36 }}>{t}</span>

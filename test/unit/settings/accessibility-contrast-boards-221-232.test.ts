@@ -95,9 +95,9 @@ describe('More contrast (232): the stylesheet', () => {
   });
 
   it('keeps the norm\'s values as the default', () => {
-    expect(root['ld-text-2']).toBe('#475061');
-    expect(root['ld-text-3']).toBe('#5b606b');
-    expect(root['ld-line']).toBe('#e4e7ec');
+    expect(root['ld-text-2']).toBe('#4b4f3b');
+    expect(root['ld-text-3']).toBe('#626554');
+    expect(root['ld-line']).toBe('#e8e8e6');
   });
 });
 

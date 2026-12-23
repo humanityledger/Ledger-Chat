@@ -39,9 +39,9 @@ export function Inline({ text }: { text: string }) {
 function InlineNode({ n }: { n: InlineNode }) {
   switch (n.k) {
     case 'text': return <>{n.v.split('\n').map((line, i) => (i ? <React.Fragment key={i}><br />{line}</React.Fragment> : <React.Fragment key={i}>{line}</React.Fragment>))}</>;
-    case 'code': return <code className="lg-recessed rounded-md bg-[#f2f4f7] px-1.5 py-0.5 font-mono text-[0.88em] text-[#c01048]">{n.v}</code>;
+    case 'code': return <code className="lg-recessed rounded-md bg-[#f2ede4] px-1.5 py-0.5 font-mono text-[0.88em] text-[#c01048]">{n.v}</code>;
     case 'math': return <TeX tex={n.v} />;
-    case 'link': return <a href={n.href} target="_blank" rel="noopener noreferrer nofollow" className="text-[#3538cd] underline decoration-[#a4bcfd] underline-offset-[3px] hover:decoration-[#3538cd]">{n.c.map((c, i) => <InlineNode key={i} n={c} />)}</a>;
+    case 'link': return <a href={n.href} target="_blank" rel="noopener noreferrer nofollow" className="text-[#141900] underline decoration-[#b6b8b0] underline-offset-[3px] hover:decoration-[#141900]">{n.c.map((c, i) => <InlineNode key={i} n={c} />)}</a>;
     case 'b': return <strong className="font-semibold">{n.c.map((c, i) => <InlineNode key={i} n={c} />)}</strong>;
     case 'i': return <em>{n.c.map((c, i) => <InlineNode key={i} n={c} />)}</em>;
     case 'u': return <u className="underline-offset-[3px]">{n.c.map((c, i) => <InlineNode key={i} n={c} />)}</u>;
@@ -52,21 +52,21 @@ function InlineNode({ n }: { n: InlineNode }) {
 }
 
 const CALLOUT = {
-  info: { box: 'bg-[#eff8ff] ring-[#b2ddff] text-[#194185]', Icon: Info },
-  tip: { box: 'bg-[#f4f3ff] ring-[#d9d6fe] text-[#3e1c96]', Icon: Lightbulb },
+  info: { box: 'bg-[#f2ede4] ring-[#e8e8e6] text-[#141900]', Icon: Info },
+  tip: { box: 'bg-[#ecffa8] ring-[#dcfd5c] text-[#141900]', Icon: Lightbulb },
   warning: { box: 'bg-[#fffaeb] ring-[#fedf89] text-[#7a2e0e]', Icon: AlertTriangle },
-  success: { box: 'bg-[#ecfdf3] ring-[#abefc6] text-[#054f31]', Icon: CircleCheck },
+  success: { box: 'bg-[#faffe6] ring-[#ecffa8] text-[#3d6b00]', Icon: CircleCheck },
 } as const;
 
 function Toggle({ summary, text }: { summary: string; text: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="rounded-2xl ring-1 ring-[#eaecf0] bg-white">
+    <div className="rounded-2xl ring-1 ring-[#e8e8e6] bg-white">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="w-full flex items-center gap-2 px-4 py-3 text-left font-semibold">
         <ChevronRight size={17} className={`shrink-0 transition-transform ${open ? 'rotate-90' : ''}`} aria-hidden="true" />
         <span className="min-w-0"><Inline text={summary} /></span>
       </button>
-      {open ? <div className="px-4 pb-4 pl-[42px] text-[#344054]"><Inline text={text} /></div> : null}
+      {open ? <div className="px-4 pb-4 pl-[42px] text-[#292e17]"><Inline text={text} /></div> : null}
     </div>
   );
 }
@@ -76,15 +76,15 @@ export function Block({ b }: { b: ArticleBlock }) {
     case 'heading': {
       const cls = b.level === 1 ? 'text-[26px] font-semibold tracking-[-0.025em] mt-6' : b.level === 2 ? 'text-[21px] font-semibold tracking-[-0.02em] mt-5' : 'text-[17.5px] font-semibold mt-4';
       const Tag = (`h${b.level + 1}`) as 'h2' | 'h3' | 'h4';
-      return <Tag id={`a-${b.id}`} className={`${cls} leading-tight text-[#101828] scroll-mt-20`}><Inline text={b.text} /></Tag>;
+      return <Tag id={`a-${b.id}`} className={`${cls} leading-tight text-[#141900] scroll-mt-20`}><Inline text={b.text} /></Tag>;
     }
     case 'paragraph':
-      return <p className="leading-[1.75] text-[#1d2939]" style={{ textAlign: b.align ?? 'left' }}><Inline text={b.text} /></p>;
+      return <p className="leading-[1.75] text-[#292e17]" style={{ textAlign: b.align ?? 'left' }}><Inline text={b.text} /></p>;
     case 'quote':
       return (
-        <blockquote className="relative rounded-2xl bg-[#f9fafb] pl-5 pr-4 py-3.5 text-[#344054] before:absolute before:left-0 before:top-3 before:bottom-3 before:w-[3px] before:rounded-full before:bg-[#15171c]">
+        <blockquote className="relative rounded-2xl bg-[#f9f3ea] pl-5 pr-4 py-3.5 text-[#292e17] before:absolute before:left-0 before:top-3 before:bottom-3 before:w-[3px] before:rounded-full before:bg-[#141900]">
           <p className="leading-[1.7] italic"><Inline text={b.text} /></p>
-          {b.cite ? <footer className="mt-1.5 text-[13px] not-italic text-[#667085]">— <Inline text={b.cite} /></footer> : null}
+          {b.cite ? <footer className="mt-1.5 text-[13px] not-italic text-[#626554]">— <Inline text={b.cite} /></footer> : null}
         </blockquote>
       );
     case 'callout': {
@@ -102,8 +102,8 @@ export function Block({ b }: { b: ArticleBlock }) {
           <ul className="space-y-1.5">
             {b.items.map((it, i) => (
               <li key={i} className="flex items-start gap-2.5">
-                <span className={`mt-[4px] w-[18px] h-[18px] rounded-[6px] flex items-center justify-center shrink-0 ${it.done ? 'bg-[#15171c] text-white' : 'ring-1 ring-inset ring-[#d0d5dd]'}`}>{it.done ? <Check size={12} strokeWidth={3} /> : null}</span>
-                <span className={`leading-[1.7] ${it.done ? 'text-[#98a2b3] line-through' : 'text-[#1d2939]'}`}><Inline text={it.text} /></span>
+                <span className={`mt-[4px] w-[18px] h-[18px] rounded-[6px] flex items-center justify-center shrink-0 ${it.done ? 'bg-[#141900] text-white' : 'ring-1 ring-inset ring-[#d3d4ce]'}`}>{it.done ? <Check size={12} strokeWidth={3} /> : null}</span>
+                <span className={`leading-[1.7] ${it.done ? 'text-[#93958a] line-through' : 'text-[#292e17]'}`}><Inline text={it.text} /></span>
               </li>
             ))}
           </ul>
@@ -111,33 +111,33 @@ export function Block({ b }: { b: ArticleBlock }) {
       }
       const Tag = b.style === 'number' ? 'ol' : 'ul';
       return (
-        <Tag className={`${b.style === 'number' ? 'list-decimal' : 'list-disc'} pl-6 space-y-1 marker:text-[#98a2b3] text-[#1d2939]`}>
+        <Tag className={`${b.style === 'number' ? 'list-decimal' : 'list-disc'} pl-6 space-y-1 marker:text-[#93958a] text-[#292e17]`}>
           {b.items.map((it, i) => <li key={i} className="leading-[1.7] pl-1"><Inline text={it.text} /></li>)}
         </Tag>
       );
     }
     case 'code':
       return (
-        <div className="rounded-2xl bg-[#0f1117] text-[#e6e8ee] overflow-hidden">
-          <div className="flex items-center justify-between px-4 h-9 text-[12px] uppercase tracking-[.08em] text-[#8b93a7] border-b border-white/[0.06]">
+        <div className="rounded-2xl bg-[#141900] text-[#e8e8e6] overflow-hidden">
+          <div className="flex items-center justify-between px-4 h-9 text-[12px] uppercase tracking-[.08em] text-[#93958a] border-b border-white/[0.06]">
             <span>{b.lang}</span>
           </div>
           <pre className="px-4 py-3.5 overflow-x-auto text-[13.5px] leading-[1.65] font-mono"><code>{b.code}</code></pre>
         </div>
       );
     case 'math':
-      return <div className="rounded-2xl bg-[#f9fafb] px-4 py-3 text-[#101828] text-center text-[1.05em]"><TeX tex={b.tex} display /></div>;
+      return <div className="rounded-2xl bg-[#f9f3ea] px-4 py-3 text-[#141900] text-center text-[1.05em]"><TeX tex={b.tex} display /></div>;
     case 'table':
       return (
-        <div className="overflow-x-auto rounded-2xl ring-1 ring-[#eaecf0]">
+        <div className="overflow-x-auto rounded-2xl ring-1 ring-[#e8e8e6]">
           <table className="w-full border-collapse text-[14px]">
             <tbody>
               {b.rows.map((r, ri) => (
-                <tr key={ri} className={ri % 2 && !(b.header && ri === 0) ? 'bg-[#fcfcfd]' : ''}>
+                <tr key={ri} className={ri % 2 && !(b.header && ri === 0) ? 'bg-[#fff9f2]' : ''}>
                   {r.map((c, ci) => {
                     const head = b.header && ri === 0;
                     const Cell = head ? 'th' : 'td';
-                    return <Cell key={ci} className={`px-3.5 py-2.5 text-left align-top border-[#eaecf0] ${ri ? 'border-t' : ''} ${ci ? 'border-l' : ''} ${head ? 'bg-[#f9fafb] font-semibold text-[#101828]' : 'text-[#344054]'}`}><Inline text={c} /></Cell>;
+                    return <Cell key={ci} className={`px-3.5 py-2.5 text-left align-top border-[#e8e8e6] ${ri ? 'border-t' : ''} ${ci ? 'border-l' : ''} ${head ? 'bg-[#f9f3ea] font-semibold text-[#141900]' : 'text-[#292e17]'}`}><Inline text={c} /></Cell>;
                   })}
                 </tr>
               ))}
@@ -148,13 +148,13 @@ export function Block({ b }: { b: ArticleBlock }) {
     case 'columns':
       return (
         <div className={`grid gap-4 ${b.cols.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
-          {b.cols.map((c, i) => <div key={i} className="rounded-2xl bg-[#f9fafb] px-4 py-3.5 leading-[1.7] text-[#1d2939]"><Inline text={c} /></div>)}
+          {b.cols.map((c, i) => <div key={i} className="rounded-2xl bg-[#f9f3ea] px-4 py-3.5 leading-[1.7] text-[#292e17]"><Inline text={c} /></div>)}
         </div>
       );
     case 'toggle':
       return <Toggle summary={b.summary} text={b.text} />;
     case 'divider':
-      return <div className="py-2 flex justify-center gap-2" aria-hidden="true"><span className="w-1.5 h-1.5 rounded-full bg-[#d0d5dd]" /><span className="w-1.5 h-1.5 rounded-full bg-[#d0d5dd]" /><span className="w-1.5 h-1.5 rounded-full bg-[#d0d5dd]" /></div>;
+      return <div className="py-2 flex justify-center gap-2" aria-hidden="true"><span className="w-1.5 h-1.5 rounded-full bg-[#d3d4ce]" /><span className="w-1.5 h-1.5 rounded-full bg-[#d3d4ce]" /><span className="w-1.5 h-1.5 rounded-full bg-[#d3d4ce]" /></div>;
   }
 }
 

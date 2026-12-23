@@ -40,7 +40,7 @@ function ZkPrivacyScoreInner({
 
   return (
     <div
-      className={`bg-white rounded-3xl border border-black/[0.06] shadow-sm overflow-hidden text-[#111b21] ${className}`}
+      className={`bg-white rounded-3xl border border-black/[0.06] shadow-sm overflow-hidden text-[#141900] ${className}`}
       style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }}
     >
       {/* Header Bar */}
@@ -48,16 +48,16 @@ function ZkPrivacyScoreInner({
         <div className="flex items-center gap-3">
           <div
             className="w-10 h-10 rounded-2xl flex items-center justify-center shadow-sm"
-            style={{ background: '#1C1C1E10' }}
+            style={{ background: '#14190010' }}
           >
-            <Lock size={20} style={{ color: '#1C1C1E' }} strokeWidth={2.2} />
+            <Lock size={20} style={{ color: '#141900' }} strokeWidth={2.2} />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[14px] font-bold tracking-tight">{t("Aztec Privacy Rating")}</span>
               <span
                 className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider"
-                style={{ background: '#1C1C1E0F', color: '#1C1C1E' }}
+                style={{ background: '#1419000F', color: '#141900' }}
               >
                 {t("On-chain")}
               </span>
@@ -80,7 +80,7 @@ function ZkPrivacyScoreInner({
                 d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
               />
             </svg>
-            <span className="absolute text-[9px] font-black" style={{ color: '#1C1C1E' }}>
+            <span className="absolute text-[9px] font-black" style={{ color: '#141900' }}>
               N/A
             </span>
           </div>
@@ -104,7 +104,7 @@ function ZkPrivacyScoreInner({
                 href={txUrl!}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-0.5 text-[#1C1C1E] font-semibold underline underline-offset-2"
+                className="inline-flex items-center gap-0.5 text-[#141900] font-semibold underline underline-offset-2"
               >
                 {txHash.slice(0, 10)}…{txHash.slice(-6)}
                 <ExternalLink size={11} />
@@ -128,7 +128,7 @@ function ZkPrivacyScoreInner({
           >
             <div className="p-4 space-y-4">
               {/* Pending notice */}
-              <div className="bg-[#f0f2f5] rounded-2xl p-4 space-y-2">
+              <div className="bg-[#f2ede4] rounded-2xl p-4 space-y-2">
                 <p className="text-[12px] font-semibold text-gray-700 leading-relaxed">
                   {t("Full anonymity metrics will be computed from the on-chain anonymity set when the Aztec node indexer is connected.")}
                 </p>
@@ -138,7 +138,7 @@ function ZkPrivacyScoreInner({
               </div>
 
               {/* Address */}
-              <div className="bg-[#f0f2f5] rounded-2xl p-3 flex items-center justify-between text-[12px]">
+              <div className="bg-[#f2ede4] rounded-2xl p-3 flex items-center justify-between text-[12px]">
                 <span className="text-gray-500 font-medium">{t("Your Aztec Address")}</span>
                 <span className="font-mono font-bold text-gray-900">{truncateAddress(address)}</span>
               </div>
@@ -148,7 +148,7 @@ function ZkPrivacyScoreInner({
                 {onShieldMore && (
                   <button
                     onClick={onShieldMore}
-                    className="flex-1 py-2.5 px-3 bg-[#1C1C1E] hover:bg-black text-white text-[12px] font-bold rounded-xl flex items-center justify-center gap-1.5 transition-colors"
+                    className="flex-1 py-2.5 px-3 bg-[#141900] hover:bg-black text-white text-[12px] font-bold rounded-xl flex items-center justify-center gap-1.5 transition-colors"
                   >
                     {t("Shield More Notes")}{" "}<ArrowRight size={14} />
                   </button>

@@ -14,6 +14,7 @@
  * profile link (a random token), never the wallet address or the username.
  */
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { textFace } from '@/lib/ui/canvasFont';
 import { toast } from 'sonner';
 import { loadQrLogo } from './BrandedQr';
 import { HumanIdCard } from './HumanIdCard';
@@ -27,10 +28,10 @@ import { copyText } from '@/lib/ui/copyText';
 import { VerifiedName } from '@/components/personhood/GoldTick';
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 
-const INK = '#15171C';
-const INK_2 = '#5B606B';
-const INK_3 = '#5d6574';
-const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2754D6]';
+const INK = '#141900';
+const INK_2 = '#626554';
+const INK_3 = '#626554';
+const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141900]';
 
 async function copy(text: string, what: string) {
   // Works on iOS Safari and in-app wallet browsers too (lib/ui/copyText.ts).
@@ -97,11 +98,11 @@ function Row({ icon, children, onClick, trailing, label }: { icon: React.ReactNo
     </>
   );
   return onClick ? (
-    <button type="button" onClick={onClick} aria-label={label} className={`w-full min-h-[52px] flex items-center gap-3.5 px-4 text-left hover:bg-[#f7f8fa] border-t border-[#f0f1f4] first:border-t-0 ${FOCUS}`}>
+    <button type="button" onClick={onClick} aria-label={label} className={`w-full min-h-[52px] flex items-center gap-3.5 px-4 text-left hover:bg-[#f9f3ea] border-t border-[#f2ede4] first:border-t-0 ${FOCUS}`}>
       {body}
     </button>
   ) : (
-    <div className="w-full min-h-[52px] flex items-center gap-3.5 px-4 border-t border-[#f0f1f4] first:border-t-0">{body}</div>
+    <div className="w-full min-h-[52px] flex items-center gap-3.5 px-4 border-t border-[#f2ede4] first:border-t-0">{body}</div>
   );
 }
 
@@ -138,7 +139,7 @@ export function ProfilePanel({ address, name, photo, onEditName, onEditUsername,
         <div className="flex flex-col items-center pt-2">
           <PeerAvatar address={address} name={name} photo={photo} size={88} />
           {onEditName && (
-            <button type="button" onClick={onEditName} className={`icon-btn mt-3 h-8 px-3.5 rounded-full bg-[#eef0f3] hover:bg-[#e4e7ec] text-[13px] font-semibold ${FOCUS}`} style={{ color: INK }}>
+            <button type="button" onClick={onEditName} className={`icon-btn mt-3 h-8 px-3.5 rounded-full bg-[#f2ede4] hover:bg-[#e8e8e6] text-[13px] font-semibold ${FOCUS}`} style={{ color: INK }}>
               {tr("Edit name and photo")}
             </button>
           )}
@@ -155,7 +156,7 @@ export function ProfilePanel({ address, name, photo, onEditName, onEditUsername,
           <Row icon={<User size={18} strokeWidth={1.8} style={{ color: INK }} />} onClick={onEditName} label={onEditName ? tr("Edit your name") : undefined}>
             {name}
           </Row>
-          <Row icon={<span className="text-[12px] font-semibold" style={{ color: INK_3 }}>0x</span>} trailing={<button type="button" onClick={() => copy(address, 'Wallet address')} aria-label={tr("Copy wallet address")} className={`icon-btn w-9 h-9 grid place-items-center rounded-full hover:bg-[#f2f4f7] ${FOCUS}`}><Copy size={15} strokeWidth={1.8} style={{ color: INK_2 }} /></button>}>
+          <Row icon={<span className="text-[12px] font-semibold" style={{ color: INK_3 }}>0x</span>} trailing={<button type="button" onClick={() => copy(address, 'Wallet address')} aria-label={tr("Copy wallet address")} className={`icon-btn w-9 h-9 grid place-items-center rounded-full hover:bg-[#f2ede4] ${FOCUS}`}><Copy size={15} strokeWidth={1.8} style={{ color: INK_2 }} /></button>}>
             <span className="tabular-nums">{shortAddr(address)}</span>
           </Row>
         </Group>
@@ -175,7 +176,7 @@ export function ProfilePanel({ address, name, photo, onEditName, onEditUsername,
             {confirmDelete ? (
               <div className="px-4 py-3 flex items-center gap-3" role="group" aria-label={tr("Delete your username?")}>
                 <span className="flex-1 text-[14px] leading-snug" style={{ color: INK }}>{tr("Delete {0}? Your link and QR code stop working, and someone else can take the name.", { 0: <span className="font-semibold">@{u.username}</span> })}</span>
-                <button type="button" onClick={() => setConfirmDelete(false)} className={`icon-btn h-9 px-3 rounded-full text-[14px] font-semibold hover:bg-[#f2f4f7] ${FOCUS}`} style={{ color: INK }}>{tr("Cancel")}</button>
+                <button type="button" onClick={() => setConfirmDelete(false)} className={`icon-btn h-9 px-3 rounded-full text-[14px] font-semibold hover:bg-[#f2ede4] ${FOCUS}`} style={{ color: INK }}>{tr("Cancel")}</button>
                 <button
                   type="button"
                   disabled={busy}
@@ -203,10 +204,10 @@ export function ProfilePanel({ address, name, photo, onEditName, onEditUsername,
                   <span className="flex items-center gap-1 shrink-0">
                     {/* Changing the username is one tap, in plain sight (18 November 2026: it was
                         only inside the ⋯ menu and people could not find it). */}
-                    <button type="button" onClick={onEditUsername} className={`icon-btn h-9 px-3.5 rounded-full bg-[#eef0f3] hover:bg-[#e4e7ec] text-[13.5px] font-semibold ${FOCUS}`} style={{ color: INK }} data-testid="change-username">
+                    <button type="button" onClick={onEditUsername} className={`icon-btn h-9 px-3.5 rounded-full bg-[#f2ede4] hover:bg-[#e8e8e6] text-[13.5px] font-semibold ${FOCUS}`} style={{ color: INK }} data-testid="change-username">
                       {tr("Change")}
                     </button>
-                    <button type="button" onClick={() => setMenu((m) => !m)} aria-haspopup="menu" aria-expanded={menu} aria-label={tr("Username options")} className={`icon-btn w-9 h-9 grid place-items-center rounded-full hover:bg-[#f2f4f7] ${FOCUS}`}>
+                    <button type="button" onClick={() => setMenu((m) => !m)} aria-haspopup="menu" aria-expanded={menu} aria-label={tr("Username options")} className={`icon-btn w-9 h-9 grid place-items-center rounded-full hover:bg-[#f2ede4] ${FOCUS}`}>
                       <MoreHorizontal size={18} strokeWidth={1.9} style={{ color: INK }} />
                     </button>
                   </span>
@@ -224,11 +225,11 @@ export function ProfilePanel({ address, name, photo, onEditName, onEditUsername,
             )}
           </div>
         ) : (
-          <Row icon={<AtSign size={18} strokeWidth={1.8} style={{ color: INK }} />} onClick={onEditUsername} trailing={<ChevronRight size={16} className="text-[#c9ced6]" />}>
+          <Row icon={<AtSign size={18} strokeWidth={1.8} style={{ color: INK }} />} onClick={onEditUsername} trailing={<ChevronRight size={16} className="text-[#d3d4ce]" />}>
             {tr("Choose a username")}
           </Row>
         )}
-        <Row icon={<QrCode size={18} strokeWidth={1.8} style={{ color: INK }} />} onClick={onOpenShare} trailing={<ChevronRight size={16} className="text-[#c9ced6]" />}>
+        <Row icon={<QrCode size={18} strokeWidth={1.8} style={{ color: INK }} />} onClick={onOpenShare} trailing={<ChevronRight size={16} className="text-[#d3d4ce]" />}>
           {tr("QR code or link")}
         </Row>
       </Group>
@@ -252,7 +253,7 @@ function RetryButton({ onRetry }: { onRetry: () => Promise<void> | void }) {
           setBusy(false);
         }
       }}
-      className={`icon-btn h-9 px-3.5 rounded-full bg-[#eef0f3] hover:bg-[#e4e7ec] text-[13.5px] font-semibold shrink-0 disabled:opacity-50 ${FOCUS}`}
+      className={`icon-btn h-9 px-3.5 rounded-full bg-[#f2ede4] hover:bg-[#e8e8e6] text-[13.5px] font-semibold shrink-0 disabled:opacity-50 ${FOCUS}`}
       style={{ color: INK }}
     >
       {busy ? tr("Trying…") : tr("Try again")}
@@ -266,7 +267,7 @@ function MenuItem({ icon, children, onClick, danger }: { icon: React.ReactNode; 
       type="button"
       role="menuitem"
       onClick={onClick}
-      className={`w-full flex items-center gap-3 px-3 h-10 rounded-xl text-[14.5px] text-left ${danger ? 'text-[#b42318] hover:bg-[#fff1f0]' : 'text-[#15171c] hover:bg-[#f2f4f7]'} ${FOCUS}`}
+      className={`w-full flex items-center gap-3 px-3 h-10 rounded-xl text-[14.5px] text-left ${danger ? 'text-[#b42318] hover:bg-[#fff1f0]' : 'text-[#141900] hover:bg-[#f2ede4]'} ${FOCUS}`}
     >
       {icon}
       {children}
@@ -468,9 +469,9 @@ async function qrCardPng(link: string, handle: string, colorId: QrColorId): Prom
     ctx.arcTo(x, y, x + w, y, r);
     ctx.closePath();
   };
-  const font = (weight: number, px: number) => `${weight} ${px}px Inter, "Segoe UI", system-ui, sans-serif`;
+  const font = (weight: number, px: number) => `${weight} ${px}px ${textFace()}`;
   // Surface and hairline.
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = '#FFF9F2';
   round(0, 0, W, H, 72);
   ctx.fill();
   ctx.save();
@@ -479,7 +480,7 @@ async function qrCardPng(link: string, handle: string, colorId: QrColorId): Prom
   ctx.fillStyle = c.card;
   ctx.fillRect(0, 0, W, 18);
   ctx.restore();
-  ctx.strokeStyle = '#E4E7EC';
+  ctx.strokeStyle = '#E8E8E6';
   ctx.lineWidth = 3;
   round(1.5, 1.5, W - 3, H - 3, 71);
   ctx.stroke();
@@ -495,7 +496,7 @@ async function qrCardPng(link: string, handle: string, colorId: QrColorId): Prom
   ctx.fillText(tr('Personal code').toUpperCase(), W - side, 104);
   // The code in its frame.
   const qy = 168;
-  ctx.strokeStyle = '#EEF0F3';
+  ctx.strokeStyle = '#F2EDE4';
   ctx.lineWidth = 3;
   round(side, qy, W - side * 2, qrBox + 48, 44);
   ctx.stroke();
@@ -505,7 +506,7 @@ async function qrCardPng(link: string, handle: string, colorId: QrColorId): Prom
   ctx.fillStyle = INK;
   ctx.font = font(650, 60);
   ctx.fillText(`@${handle}`, W / 2, qy + qrBox + 48 + 92);
-  ctx.strokeStyle = '#F0F1F4';
+  ctx.strokeStyle = '#F2EDE4';
   ctx.beginPath();
   ctx.moveTo(0, H - 120);
   ctx.lineTo(W, H - 120);

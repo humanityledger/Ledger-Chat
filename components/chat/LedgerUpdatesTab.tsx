@@ -47,8 +47,8 @@ function StatusBody({ story, compact = false }: { story: Story; compact?: boolea
     return () => { live = false; if (url) URL.revokeObjectURL(url); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [story.contentUrl]);
-  if (story.mediaType === 'text') return <span className="block text-[14.5px] text-[#15171c] whitespace-pre-wrap break-words">{story.contentUrl}</span>;
-  if (!media || failed) return <span className="block text-[13.5px] text-[#5b606b]">{t("This {value} is not available.", { value: story.mediaType === 'video' ? 'video' : 'photo' })}</span>;
+  if (story.mediaType === 'text') return <span className="block text-[14.5px] text-[#141900] whitespace-pre-wrap break-words">{story.contentUrl}</span>;
+  if (!media || failed) return <span className="block text-[13.5px] text-[#626554]">{t("This {value} is not available.", { value: story.mediaType === 'video' ? 'video' : 'photo' })}</span>;
   if (!src) return <span className={`block rounded-xl lg-card ${compact ? 'h-24 w-24' : 'h-48 w-full'}`} aria-label={t("Loading")} />;
   const cls = `block rounded-xl lg-card object-cover ${compact ? 'h-24 w-24' : 'max-h-[60vh] w-full object-contain'}`;
   return story.mediaType === 'video'
@@ -231,21 +231,21 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
       <button
         type="button"
         onClick={() => setViewing(author)}
-        className="w-full flex items-start gap-3 px-2 py-2.5 rounded-xl hover:bg-[#f7f8fa] text-left transition-colors"
+        className="w-full flex items-start gap-3 px-2 py-2.5 rounded-xl hover:bg-[#f9f3ea] text-left transition-colors"
         data-muted={dim ? '1' : undefined}
       >
-        <span className={`inline-flex items-center justify-center leading-none p-[2px] ring-2 shrink-0 ${dim || list.every(st => seen.has(st.id)) ? 'ring-[#d5d8de]' : 'ring-[#15171c]'}`} style={{ borderRadius: '14.5px' }}>
+        <span className={`inline-flex items-center justify-center leading-none p-[2px] ring-2 shrink-0 ${dim || list.every(st => seen.has(st.id)) ? 'ring-[#d3d4ce]' : 'ring-[#141900]'}`} style={{ borderRadius: '14.5px' }}>
           <PeerAvatar address={author} name={nameOf(author)} size={42} />
         </span>
         <span className="flex-1 min-w-0">
           <span className="flex items-baseline justify-between gap-2">
-            <span className={`flex items-center gap-1 min-w-0 text-[15.5px] font-medium ${dim ? 'text-[#5b606b]' : 'text-[#15171c]'}`}><span className="truncate">{nameOf(author)}</span><GoldTickFor address={author} size={15} /></span>
-            <span className="text-[12.5px] text-[#5b606b] shrink-0">{ago(list[0].createdAt)}</span>
+            <span className={`flex items-center gap-1 min-w-0 text-[15.5px] font-medium ${dim ? 'text-[#626554]' : 'text-[#141900]'}`}><span className="truncate">{nameOf(author)}</span><GoldTickFor address={author} size={15} /></span>
+            <span className="text-[12.5px] text-[#626554] shrink-0">{ago(list[0].createdAt)}</span>
           </span>
-          <span className="block text-[14px] text-[#4a505c] mt-0.5 line-clamp-2">
+          <span className="block text-[14px] text-[#4b4f3b] mt-0.5 line-clamp-2">
             {list[0].mediaType === 'text' ? list[0].contentUrl : list[0].mediaType === 'video' ? t("Video") : t("Photo")}
           </span>
-          {list.length > 1 && <span className="block text-[12.5px] text-[#5b606b] mt-0.5">{t("and {value} more", { value: list.length - 1 })}</span>}
+          {list.length > 1 && <span className="block text-[12.5px] text-[#626554] mt-0.5">{t("and {value} more", { value: list.length - 1 })}</span>}
         </span>
       </button>
     </li>
@@ -261,14 +261,14 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
               type="button"
               onClick={() => setComposer(true)}
               aria-label={t("New status")}
-              className="icon-btn absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#15171c] lg-ink text-white ring-2 ring-white flex items-center justify-center"
+              className="icon-btn absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#141900] lg-ink text-white ring-2 ring-white flex items-center justify-center"
             >
               {G.plus}
             </button>
           </span>
           <button type="button" onClick={() => (mine.length ? setViewingMine(true) : setComposer(true))} className="flex-1 min-w-0 text-left">
-            <span className="flex items-center gap-1 text-[15.5px] font-medium text-[#15171c]">{t("My status")}<GoldTickFor address={myAddress} size={15} /></span>
-            <span className="block text-[13.5px] text-[#5b606b]">
+            <span className="flex items-center gap-1 text-[15.5px] font-medium text-[#141900]">{t("My status")}<GoldTickFor address={myAddress} size={15} /></span>
+            <span className="block text-[13.5px] text-[#626554]">
               {mine.length === 0 ? t("Share a text, photo or short video for 24 hours") : (mine.length === 1 ? t("1 active status") : t("{count} active statuses", { count: mine.length }))}
             </span>
           </button>
@@ -276,19 +276,19 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
         {mine.length > 0 && (
           <ul className="pl-[68px] pr-2 pb-1">
             {mine.map(s => (
-              <li key={s.id} className="flex items-start gap-2 py-2 border-t border-[#eceef2] first:border-t-0">
+              <li key={s.id} className="flex items-start gap-2 py-2 border-t border-[#e8e8e6] first:border-t-0">
                 <span className="flex-1 min-w-0">
                   <StatusBody story={s} compact />
-                  <span className="block text-[12.5px] text-[#5b606b] mt-0.5">
+                  <span className="block text-[12.5px] text-[#626554] mt-0.5">
                     {ago(s.createdAt)} · {s.audienceSize ? t(s.audienceSize === 1 ? '{count} contact' : '{count} contacts', { count: s.audienceSize }) : t("All my contacts")}
                     {typeof s.viewCount === 'number' && (
-                      <button type="button" onClick={() => setViewingMine(true)} className="ml-1 font-medium text-[#3d424b] underline-offset-2 hover:underline">
+                      <button type="button" onClick={() => setViewingMine(true)} className="ml-1 font-medium text-[#4b4f3b] underline-offset-2 hover:underline">
                         · {t("{n} views", { n: s.viewCount })}
                       </button>
                     )}
                   </span>
                 </span>
-                <IconButton label={t("Delete status")} onClick={() => remove(s.id)} className="text-[#5b606b] hover:text-[#FF3B30]">
+                <IconButton label={t("Delete status")} onClick={() => remove(s.id)} className="text-[#626554] hover:text-[#FF3B30]">
                   {G.trash}
                 </IconButton>
               </li>
@@ -299,7 +299,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
 
       {(loading || groups.shown.length > 0 || groups.muted.length === 0) && <SectionLabel>{t("Recent")}</SectionLabel>}
       {loading ? (
-        <p className="px-4 py-6 text-[14px] text-[#5b606b]">{t("Loading")}</p>
+        <p className="px-4 py-6 text-[14px] text-[#626554]">{t("Loading")}</p>
       ) : Object.keys(byAuthor).length === 0 ? (
         <EmptyState
           icon={G.ring}

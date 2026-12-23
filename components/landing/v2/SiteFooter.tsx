@@ -174,7 +174,7 @@ export function SiteFooter({ lead = true }: { lead?: boolean }) {
               ? t(" on Aztec Alpha with real funds and a cap per payment. ")
               : t(" only on the Aztec test network with tokens that have no value. ") })}</p>
           <p className={s.fine}>
-            {t("{name}, trading as {tradingName}. Not a bank, broker, exchange or financial institution, and nothing on this site is financial advice. Not affiliated with Humanity Protocol, Ledger SAS or the Aztec Foundation.", { name: t(LEGAL_ENTITY.name), tradingName: t(LEGAL_ENTITY.tradingName) })}</p>
+            {t("{tradingName} is a trading name; the legal notice says who provides it. Not a bank, broker, exchange or financial institution, and nothing on this site is financial advice. Not affiliated with Humanity Protocol, Ledger SAS or the Aztec Foundation.", { tradingName: t(LEGAL_ENTITY.tradingName) })}</p>
         </div>
       </div>
     </footer>

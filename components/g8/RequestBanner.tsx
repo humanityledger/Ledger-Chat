@@ -21,13 +21,13 @@ export function RequestBanner({ owner, peer, onBlock }: { owner: string | null |
         <div className="flex items-start gap-2.5">
           <ShieldAlert size={16} className="text-[#a35a00] shrink-0 mt-[2px]" aria-hidden="true" />
           <div className="min-w-0">
-            <p className="text-[13.5px] font-semibold text-[#15171c]">{t('Message request')}</p>
-            <p className="text-[13px] text-[#4a4f59] leading-snug mt-0.5">{t('You have not talked to this person before. Their calls do not ring and their messages do not alert you until you accept.')}</p>
+            <p className="text-[13.5px] font-semibold text-[#141900]">{t('Message request')}</p>
+            <p className="text-[13px] text-[#4b4f3b] leading-snug mt-0.5">{t('You have not talked to this person before. Their calls do not ring and their messages do not alert you until you accept.')}</p>
           </div>
         </div>
         <div className="flex gap-2 mt-3">
-          <button type="button" onClick={() => acceptRequest(owner, peer)} className="lg-ink flex-1 min-h-[40px] rounded-xl bg-[#15171c] text-white text-[13.5px] font-semibold">{t('Accept')}</button>
-          <button type="button" onClick={() => dismissRequest(owner, peer)} className="lg-card flex-1 min-h-[40px] rounded-xl bg-white border border-[#e6e8ec] text-[#15171c] text-[13.5px] font-semibold">{t('Dismiss')}</button>
+          <button type="button" onClick={() => acceptRequest(owner, peer)} className="lg-ink flex-1 min-h-[40px] rounded-xl bg-[#141900] text-white text-[13.5px] font-semibold">{t('Accept')}</button>
+          <button type="button" onClick={() => dismissRequest(owner, peer)} className="lg-card flex-1 min-h-[40px] rounded-xl bg-white border border-[#e8e8e6] text-[#141900] text-[13.5px] font-semibold">{t('Dismiss')}</button>
           {onBlock && <button type="button" onClick={onBlock} className="min-h-[40px] px-3 rounded-xl bg-white border border-[#f3c9c9] text-[#d93036] text-[13.5px] font-semibold">{t('Block')}</button>}
         </div>
       </div>

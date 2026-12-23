@@ -23,7 +23,7 @@ export function ChatSelectionHeader({ count, onClose }: { count: number; onClose
   );
 }
 
-const ACT = 'flex flex-col items-center justify-center gap-1 min-h-[52px] min-w-[64px] flex-1 rounded-xl border-0 bg-transparent text-[12.5px] font-medium disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#15171c]';
+const ACT = 'flex flex-col items-center justify-center gap-1 min-h-[52px] min-w-[64px] flex-1 rounded-xl border-0 bg-transparent text-[12.5px] font-medium disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#141900]';
 
 export function ChatSelectionActions({ plan, onArchive, onMute, onRead, onDelete }: {
   plan: SelectionPlan;

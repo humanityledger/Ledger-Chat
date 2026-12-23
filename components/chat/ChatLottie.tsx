@@ -132,7 +132,7 @@ export function SendConfirmationBurst({ burst, size = 40, wide = false, classNam
   if (!shown || shown !== burst) return null;
   return (
     <div
-      className={`hl-send-burst pointer-events-none overflow-hidden ${wide ? 'rounded-2xl bg-[#2456e6]' : 'rounded-full bg-[#15171c]'} ${className ?? ''}`}
+      className={`hl-send-burst pointer-events-none overflow-hidden ${wide ? 'rounded-2xl bg-[#141900]' : 'rounded-full bg-[#141900]'} ${className ?? ''}`}
       style={{ width: size, height: size }}
       aria-hidden="true"
     >

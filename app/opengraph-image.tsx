@@ -3,7 +3,7 @@ import path from 'path';
 
 /**
  * The Open Graph and X image of ledgerchat.org (3 Dec 2026). A drawn card, not a generated one: the
- * landing's headline in Instrument Serif and the hero conversation, with the same payment as the two
+ * landing's headline and the hero conversation, with the brand (docs/design/BRAND.md), with the same payment as the two
  * people see it and as everyone else sees it. Source and how to redraw it: assets/og/README.md.
  * Every sentence on it comes from lib/landing/chapters.ts (HERO, HERO_THREAD).
  */

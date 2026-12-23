@@ -1182,7 +1182,7 @@ export default function ConnectPage() {
   }, [startQr]);
 
   /* ── Stage ────────────────────────────────────────────────────────────── */
-  if (!mounted) return <div style={{ minHeight: "100vh", background: "#ffffff" }} />;
+  if (!mounted) return <div style={{ minHeight: "100vh", background: "#fff9f2" }} />;
 
   let stage: ConnectStage = "choose";
   if (isLinked) stage = mounted && inVerifyStep() ? "verify" : "done";

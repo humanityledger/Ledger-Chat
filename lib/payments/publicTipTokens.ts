@@ -22,7 +22,7 @@ export const PUBLIC_TIP_CHAIN_ID = 1;
 export const PUBLIC_TIP_TOKENS: readonly PublicTipToken[] = [
   { symbol: 'ETH',  name: 'Ethereum',   decimals: 18, address: null, color: '#627EEA', glyph: 'Ξ' },
   { symbol: 'USDC', name: 'USD Coin',   decimals: 6,  address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', color: '#2775CA', glyph: '$' },
-  { symbol: 'USDT', name: 'Tether USD', decimals: 6,  address: '0xdAC17F958D2ee523a2206206994597C13D831ec7', color: '#26A17B', glyph: '₮' },
+  { symbol: 'USDT', name: 'Tether USD', decimals: 6,  address: '0xdAC17F958D2ee523a2206206994597C13D831ec7', color: '#6F9400', glyph: '₮' },
   { symbol: 'DAI',  name: 'Dai',        decimals: 18, address: '0x6B175474E89094C44Da98b954EedeAC495271d0F', color: '#F5AC37', glyph: 'D' },
 ];
 

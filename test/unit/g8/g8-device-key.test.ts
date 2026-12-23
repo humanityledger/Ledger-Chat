@@ -92,9 +92,9 @@ describe('link a phone from the computer (QR, 29 Nov 2026)', () => {
   });
   it('the identity card travels sealed with the root and opens only on that request', async () => {
     const kp = await newDeviceKeyPair();
-    const card = new TextEncoder().encode(JSON.stringify({ firstname: 'Stefan', verifiedAt: '2026-11-29' }));
+    const card = new TextEncoder().encode(JSON.stringify({ firstname: 'Ana', verifiedAt: '2026-11-29' }));
     const sealed = await sealRoot(new Uint8Array(32).fill(3), kp.pub, ctx, card);
-    expect(new TextDecoder().decode((await openExtra(kp, sealed, ctx))!)).toContain('Stefan');
+    expect(new TextDecoder().decode((await openExtra(kp, sealed, ctx))!)).toContain('Ana');
     expect(await openExtra(kp, sealed, { ...ctx, id: 'dk1-' + '9'.repeat(32) })).toBeNull();
     expect(await openExtra(kp, await sealRoot(new Uint8Array(32).fill(3), kp.pub, ctx), ctx)).toBeNull();
   });

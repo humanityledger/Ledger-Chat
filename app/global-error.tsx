@@ -2,11 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Inter } from "next/font/google";
+import { textFont } from "./fonts";
 import { HLLogo } from "@/components/shared/HLLogo";
 import { isChunkLoadError, reloadForFreshChunks } from "@/lib/errors/chunk-recovery";
-
-const inter = Inter({ subsets: ["latin"] });
 
 /**
  * Root error boundary. It replaces the whole layout, so it draws with inline styles only.
@@ -70,7 +68,7 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
 
   return (
     <html lang="en">
-      <body className={inter.className} style={{ margin: 0, background: "#f2f3f5", color: "#0A0A0A" }}>
+      <body className={textFont.className} style={{ margin: 0, background: "#fff9f2", color: "#141900" }}>
         <main
           style={{
             minHeight: "100dvh",
@@ -85,8 +83,8 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
             style={{
               width: "100%",
               maxWidth: 420,
-              background: "#fff",
-              border: "1px solid rgba(16,24,40,0.06)",
+              background: "#fff9f2",
+              border: "1px solid rgba(20,25,0,0.06)",
               borderRadius: 28,
               padding: "40px 28px 32px",
               textAlign: "center",
@@ -97,7 +95,7 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
               <HLLogo size={44} />
             </div>
             <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em" }}>{title}</h1>
-            <p style={{ margin: "8px 0 0", fontSize: 15, lineHeight: 1.5, color: "#6b7280" }}>
+            <p style={{ margin: "8px 0 0", fontSize: 15, lineHeight: 1.5, color: "#626554" }}>
               {reloading ? "Reloading…" : text} Your wallet, keys and messages are not affected.
             </p>
 
@@ -110,10 +108,10 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
                   fontSize: 12,
                   whiteSpace: "pre-wrap",
                   wordBreak: "break-word",
-                  background: "#f9fafb",
-                  border: "1px solid #e5e7eb",
+                  background: "#f9f3ea",
+                  border: "1px solid #e8e8e6",
                   borderRadius: 12,
-                  color: "#4b5563",
+                  color: "#4b4f3b",
                 }}
               >
                 {error.message}
@@ -130,8 +128,8 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
                   padding: "0 22px",
                   borderRadius: 999,
                   border: "none",
-                  background: "#0A0A0A",
-                  color: "#fff",
+                  background: "#141900",
+                  color: "#fff9f2",
                   fontSize: 15,
                   fontWeight: 600,
                   cursor: "pointer",
@@ -146,8 +144,8 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
                   height: 44,
                   padding: "0 22px",
                   borderRadius: 999,
-                  border: "1px solid #e5e7eb",
-                  color: "#0A0A0A",
+                  border: "1px solid #e8e8e6",
+                  color: "#141900",
                   fontSize: 15,
                   fontWeight: 600,
                   display: "inline-flex",

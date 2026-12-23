@@ -19,7 +19,7 @@ import { REQUEST_VALIDITY, requestDraftProblem } from '@/lib/payments/request-dr
 import { useT } from '@/lib/i18n/client';
 import { TokenSelectMark } from '@/components/tokens/TokenLogo';
 
-const field = 'lg-pill w-full h-11 rounded-xl border border-[#e4e7ec] px-3 text-[16px] text-[#15171c] bg-white';
+const field = 'lg-pill w-full h-11 rounded-xl border border-[#e8e8e6] px-3 text-[16px] text-[#141900] bg-white';
 
 /** Remembers, per device, which address this wallet already shared in a chat, so a second request does not repeat it. */
 const SHARED_KEY = (peer: string) => `hl_shared_aztec_${peer.toLowerCase()}`;
@@ -97,10 +97,10 @@ export function PaymentRequestComposer({ peerName, initialAmount, dmPeerInboxId,
         aria-label={tr("Request a payment")}
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="text-[17px] font-semibold text-[#15171c]">{tr("Request a payment")}</h2>
-        <p className="text-[13px] text-[#5b606b] leading-snug">
+        <h2 className="text-[17px] font-semibold text-[#141900]">{tr("Request a payment")}</h2>
+        <p className="text-[13px] text-[#626554] leading-snug">
           {tr("{value} can pay it privately on {networkLabel}. The payment goes to the address verified in this chat.", { value: peerName || tr("This person"), networkLabel: tr(networkLabel()) })}</p>
-        <label className="block text-[13px] text-[#4a505c]">
+        <label className="block text-[13px] text-[#4b4f3b]">
           {tr("Token")}
           <span className="block mt-1">
             <TokenSelectMark symbol={token?.symbol}>
@@ -110,36 +110,36 @@ export function PaymentRequestComposer({ peerName, initialAmount, dmPeerInboxId,
             </TokenSelectMark>
           </span>
         </label>
-        <label className="block text-[13px] text-[#4a505c]">
+        <label className="block text-[13px] text-[#4b4f3b]">
           {tr("Amount")}
           <input className={`${field} mt-1`} inputMode="decimal" autoComplete="off" placeholder="0.00" value={amount} onChange={(e) => setAmount(cleanAmount(e.target.value))} />
         </label>
-        <label className="block text-[13px] text-[#4a505c]">
+        <label className="block text-[13px] text-[#4b4f3b]">
           {tr("Note (optional)")}
           <input className={`${field} mt-1`} maxLength={MAX_MEMO} autoComplete="off" value={memo} onChange={(e) => setMemo(e.target.value)} />
         </label>
-        <label className="block text-[13px] text-[#4a505c]">
+        <label className="block text-[13px] text-[#4b4f3b]">
           {tr("Valid for")}
           <select className={`${field} mt-1`} value={validity} onChange={(e) => setValidity(Number(e.target.value))}>
             {REQUEST_VALIDITY.map((v) => <option key={v.ms} value={v.ms}>{tr(v.label)}</option>)}
           </select>
         </label>
-        {checking && <p role="status" className="text-[13px] text-[#4a505c]">{tr("Checking your cUSDC access…")}</p>}
+        {checking && <p role="status" className="text-[13px] text-[#4b4f3b]">{tr("Checking your cUSDC access…")}</p>}
         {!token && !checking && <p role="status" data-testid="request-no-token" className="text-[13px] text-[#7a2d24]">{tr(NO_PRIVATE_TOKENS_MESSAGE)}</p>}
         {token && amount.trim() && problem && <p role="status" className="text-[13px] text-[#7a2d24]">{tr(problem)}</p>}
         {token && !ready && (
-          <div className="rounded-xl border border-[#e4e7ec] bg-[#f9fafb] p-3" data-testid="request-open-wallet">
-            <p className="text-[13px] text-[#4a505c] leading-snug">{tr("Open your private wallet first: your Aztec address goes with the request, so {value} can pay you.", { value: peerName || tr("This person") })}</p>
+          <div className="rounded-xl border border-[#e8e8e6] bg-[#f9f3ea] p-3" data-testid="request-open-wallet">
+            <p className="text-[13px] text-[#4b4f3b] leading-snug">{tr("Open your private wallet first: your Aztec address goes with the request, so {value} can pay you.", { value: peerName || tr("This person") })}</p>
             {onOpenWallet && (
-              <button type="button" className="lg-ink mt-2.5 h-10 px-4 rounded-full bg-[#15171c] text-white text-[13.5px] font-semibold" onClick={onOpenWallet}>{tr("Open private wallet")}</button>
+              <button type="button" className="lg-ink mt-2.5 h-10 px-4 rounded-full bg-[#141900] text-white text-[13.5px] font-semibold" onClick={onOpenWallet}>{tr("Open private wallet")}</button>
             )}
           </div>
         )}
         {error && <p role="alert" className="text-[13px] text-[#7a2e12] bg-[#fdf0eb] border border-[#f5d3c4] rounded-xl px-3 py-2">{error}</p>}
-        <button type="button" className="w-full min-h-[44px] rounded-full bg-[#15171c] lg-ink text-white text-[14.5px] font-semibold disabled:opacity-50" disabled={!!problem || !token || !amount.trim() || !ready || sending} onClick={() => { void send(); }}>
+        <button type="button" className="w-full min-h-[44px] rounded-full bg-[#141900] lg-ink text-white text-[14.5px] font-semibold disabled:opacity-50" disabled={!!problem || !token || !amount.trim() || !ready || sending} onClick={() => { void send(); }}>
           {sending ? tr("Sending…") : tr("Send request")}
         </button>
-        <button type="button" className="w-full min-h-[44px] text-[13.5px] text-[#4a505c]" onClick={onClose}>{tr("Cancel")}</button>
+        <button type="button" className="w-full min-h-[44px] text-[13.5px] text-[#4b4f3b]" onClick={onClose}>{tr("Cancel")}</button>
       </div>
     </div>
   );

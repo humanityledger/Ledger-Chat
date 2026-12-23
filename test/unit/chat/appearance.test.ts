@@ -23,12 +23,13 @@ describe('wallpapers', () => {
     expect(isWallpaperId('dots')).toBe(true);
   });
 
-  it('draws only from data: URLs and gradients, never a remote image', () => {
+  it('draws only from data: URLs, gradients and our own three tiles, never a remote image', () => {
     for (const w of [...WALLPAPERS, ...PLAY_WALLPAPERS]) {
       const css = JSON.stringify(w.style).replace(/xmlns='http:\/\/www\.w3\.org\/2000\/svg'/g, '');
       const urls = css.match(/url\((?!%23|#)/g)?.length ?? 0; // url(#id) is a gradient inside the SVG
       const dataUrls = css.match(/url\(\\?"data:image\/svg\+xml,/g)?.length ?? 0;
-      expect(urls).toBe(dataUrls);
+      const ours = css.match(/url\((?:\\?["'])?\/brand\/ledger-chat\/cipher-(paper|lime|ink)\.svg/g)?.length ?? 0;
+      expect(urls).toBe(dataUrls + ours);
       expect(css).not.toMatch(/https?:/);
     }
   });
@@ -58,8 +59,8 @@ describe('bubble styles', () => {
 });
 
 describe('themes', () => {
-  it('forty themes, in the studio groups', () => {
-    expect(CHAT_THEMES.length).toBe(40);
+  it('forty-two themes, in the studio groups', () => {
+    expect(CHAT_THEMES.length).toBe(42);
     for (const t of CHAT_THEMES) expect(CHAT_THEME_GROUPS.includes(t.group)).toBe(true);
   });
 });

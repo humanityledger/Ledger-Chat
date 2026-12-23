@@ -17,12 +17,14 @@ describe('/connect design', () => {
     expect(css).toMatch(/--card-radius: 28px;/);
   });
 
-  it('wears the ZKPassport material: guilloché, foil, the gold seal', () => {
-    expect(view).toContain('className={s.panelGuilloche}');
-    expect(view).toContain('className={s.aboutGuilloche}');
-    expect(view).toContain('<span className={s.foil} />');
+  it('wears the brand: an ink card with the cipher texture, a lime plate behind the phone, the gold seal', () => {
+    // 23 Dec 2026 (docs/design/BRAND.md): the guilloche and the foil stay on the identity card.
+    expect(view).toContain('brand-cipher-ink');
+    expect(view).not.toMatch(/Guilloche|s\.foil/);
+    expect(css).toMatch(/\.about \{[^}]*background: #141900;/);
+    expect(css).toMatch(/\.visual \{[^}]*#c8fa00/);
     expect(view).toContain('<VerifiedChip />');
-    // 18 Dec 2026 (Stefan): the "Verified humans · ZKPassport" kicker is gone from the sign-in card.
+    // 18 Dec 2026 (the operator): the "Verified humans · ZKPassport" kicker is gone from the sign-in card.
     expect(view).not.toContain('s.kicker');
     expect(view).not.toContain('Verified humans');
     expect(css).toMatch(/\.stepDone \.stepMark \{[^}]*conic-gradient/);

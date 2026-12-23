@@ -1,0 +1,41 @@
+/**
+ * app/brand.css: what the brand does, over the tokens of app/ledger-tokens.css (23 December 2026, docs/design/BRAND.md).
+ *
+ *   1 the texture    a conversation as the network that carries it sees it: hexadecimal, on paper, on ink and on lime
+ *   2 the lit state  what answers to the pointer, the finger or the keyboard turns lime, with ink on it
+ *   3 the line       the words that matter, marked as with a highlighter
+ *   4 labels         small capitals, open
+ *
+ * Nothing here moves by itself, nothing needs a frame loop, and lime never writes on paper.
+ */
+
+/* 1. THE TEXTURE. One tile of 6 KB (scripts/brand/cipher.mjs), 1.5 KB on the wire. Paper closes over it towards the
+      middle, where the words are, so no letter ever sits on another. */
+.brand-cipher { background-image: radial-gradient(62% 58% at 50% 46%, var(--paper) 38%, rgba(255, 249, 242, 0) 100%), url('/brand/ledger-chat/cipher-paper.svg'); background-size: 100% 100%, 960px 720px; background-position: 50% 50%; }
+.brand-cipher-ink { background-color: var(--ink); background-image: radial-gradient(64% 72% at 50% 50%, var(--ink) 42%, rgba(20, 25, 0, 0) 100%), url('/brand/ledger-chat/cipher-ink.svg'); background-size: 100% 100%, 960px 720px; background-position: 50% 50%; }
+.brand-cipher-lime { background-color: var(--lime); background-image: radial-gradient(64% 72% at 50% 50%, var(--lime) 42%, rgba(200, 250, 0, 0) 100%), url('/brand/ledger-chat/cipher-lime.svg'); background-size: 100% 100%, 960px 720px; background-position: 50% 50%; }
+
+/* 2. THE LIT STATE. The one primary action of a screen: ink at rest, lime when it is touched. The destructive ones and
+      the ones over a camera keep their own colour. */
+@media (hover: hover) {
+  :is(.lg-ink, .ld-btn--primary, .brand-ink):not([role='switch'], :disabled, [aria-disabled='true']):is(button, a):hover { background: var(--lime) !important; color: var(--ink) !important; }
+}
+:is(.lg-ink, .ld-btn--primary, .brand-ink):not([role='switch'], :disabled, [aria-disabled='true']):is(button, a):active { background: var(--lime) !important; color: var(--ink) !important; }
+/* A switch that is on: an ink track and a lit knob. */
+[role='switch'][aria-checked='true'] :is(.ld-switch__knob, .brand-knob) { background: var(--lime) !important; }
+/* How many are waiting to be read, and who is here now. */
+.brand-count { background: var(--lime); color: var(--ink); }
+.brand-here { background: var(--lime); box-shadow: 0 0 0 1.5px var(--ink); }
+
+/* 3. THE LINE THAT MATTERS */
+.brand-line { background: linear-gradient(var(--lime), var(--lime)) 0 62% / 100% 0.78em no-repeat; padding: 0 0.06em; margin: 0 -0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.brand-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; transition: background-size 180ms cubic-bezier(0.2, 0.8, 0.2, 1); background: linear-gradient(var(--lime), var(--lime)) 0 100% / 0% 100% no-repeat; }
+@media (hover: hover) { .brand-link:hover { background-size: 100% 100%; } }
+
+/* 4. LABELS */
+.brand-label { font-family: var(--font-text); font-size: 12px; line-height: 16px; font-weight: 520; letter-spacing: var(--type-label-tracking); text-transform: uppercase; color: var(--grey-300); }
+.brand-display { font-family: var(--font-display); font-weight: 400; line-height: var(--type-display-leading); letter-spacing: var(--type-display-tracking); text-wrap: balance; }
+
+@media (prefers-reduced-motion: reduce) { .brand-link { transition: none; } }
+@media (forced-colors: active) { .brand-cipher, .brand-cipher-ink, .brand-cipher-lime { background-image: none; } }
+@media print { .brand-cipher, .brand-cipher-ink, .brand-cipher-lime { background-image: none; } }

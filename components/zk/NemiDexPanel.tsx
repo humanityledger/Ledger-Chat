@@ -36,40 +36,40 @@ export function NemiDexPanel({ aztecAddress, balances = [], onRefresh }: NemiDex
     try { await onRefresh(); toast.success(t('Balances updated.')); } catch { toast.error(t('The balances could not be read. Try again.')); } finally { setBusy(false); }
   };
   return (
-    <section className="lg-card rounded-2xl border border-[#e4e7ec] bg-white p-4 flex flex-col gap-3" aria-label={t('Private swap with Nemi')}>
+    <section className="lg-card rounded-2xl border border-[#e8e8e6] bg-white p-4 flex flex-col gap-3" aria-label={t('Private swap with Nemi')}>
       <div>
-        <h3 className="text-[15px] font-semibold text-[#15171c]">{t('Private swap with Nemi')}</h3>
-        <p className="text-[13px] leading-snug text-[#475061] mt-0.5">
+        <h3 className="text-[15px] font-semibold text-[#141900]">{t('Private swap with Nemi')}</h3>
+        <p className="text-[13px] leading-snug text-[#4b4f3b] mt-0.5">
           {t('Nemi is an exchange on Aztec that keeps the trader private. It is a separate service: Ledger Chat is not part of the swap and does not see it.')}
         </p>
       </div>
       {balances.length > 0 && (
-        <ul className="flex flex-col divide-y divide-[#f2f4f7] rounded-xl border border-[#e4e7ec]">
+        <ul className="flex flex-col divide-y divide-[#f2ede4] rounded-xl border border-[#e8e8e6]">
           {balances.map((b) => (
             <li key={b.key} className="flex items-center justify-between px-3 py-2 text-[13.5px]">
-              <span className="text-[#15171c] font-medium">{b.symbol}</span>
-              <span className="tabular-nums text-[#475061]">{t('{amount} private', { amount: formatUnits(b.privateUnits, b.decimals, 2) })}</span>
+              <span className="text-[#141900] font-medium">{b.symbol}</span>
+              <span className="tabular-nums text-[#4b4f3b]">{t('{amount} private', { amount: formatUnits(b.privateUnits, b.decimals, 2) })}</span>
             </li>
           ))}
         </ul>
       )}
       <div className="flex flex-wrap gap-2">
         {aztecAddress && (
-          <button type="button" className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl border border-[#d0d5dd] text-[13.5px] font-medium text-[#15171c] hover:bg-[#f2f4f7]"
+          <button type="button" className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl border border-[#d3d4ce] text-[13.5px] font-medium text-[#141900] hover:bg-[#f2ede4]"
             onClick={() => navigator.clipboard?.writeText(aztecAddress).then(() => toast.success(t('Aztec address copied.')), () => toast.error(t('Not copied.')))}>
             <Copy size={15} aria-hidden="true" />{t('Copy my Aztec address')}
           </button>
         )}
-        <a href={NEMI_URL} target="_blank" rel="noopener noreferrer" className="lg-ink inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl bg-[#15171c] text-white text-[13.5px] font-medium hover:bg-[#2a2d34]">
+        <a href={NEMI_URL} target="_blank" rel="noopener noreferrer" className="lg-ink inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl bg-[#141900] text-white text-[13.5px] font-medium hover:bg-[#292e17]">
           {configured ? t('Open Nemi') : t('Find Nemi in the Aztec directory')}<ArrowUpRight size={15} aria-hidden="true" />
         </a>
         {onRefresh && (
-          <button type="button" disabled={busy} onClick={refresh} className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl border border-[#d0d5dd] text-[13.5px] font-medium text-[#15171c] hover:bg-[#f2f4f7] disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={refresh} className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl border border-[#d3d4ce] text-[13.5px] font-medium text-[#141900] hover:bg-[#f2ede4] disabled:opacity-50">
             <RefreshCw size={15} aria-hidden="true" />{busy ? t('Reading…') : t('I am back: read balances')}
           </button>
         )}
       </div>
-      <p className="text-[12px] text-[#5d6574]">{t('Check the address in the other app before you confirm a swap.')}</p>
+      <p className="text-[12px] text-[#626554]">{t('Check the address in the other app before you confirm a swap.')}</p>
     </section>
   );
 }

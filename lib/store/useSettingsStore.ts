@@ -168,8 +168,8 @@ const applyDOMClasses = (state: Partial<SystemSettings>) => {
     // Theme — Always enforce pure sovereign light aesthetic (no dark mode per architecture)
     html.classList.remove('dark');
     html.setAttribute('data-theme', 'light');
-    html.style.backgroundColor = '#FFFFFF';
-    html.style.color = '#15171c';
+    html.style.backgroundColor = '#FFF9F2';
+    html.style.color = '#141900';
 
     // UI Density
     if (state.density) {
@@ -200,12 +200,12 @@ const applyDOMClasses = (state: Partial<SystemSettings>) => {
     // Chat font via CSS var
     if (state.chatFont) {
         const fontMap: Record<string, string> = {
-            'inter':       '"Inter", sans-serif',
+            'inter':       'var(--font-text)',
             'space-mono':  '"Space Mono", monospace',
             'fira-code':   '"Fira Code", monospace',
             'satoshi':     '"Satoshi", sans-serif',
         };
-        html.style.setProperty('--ledger-chat-font', fontMap[state.chatFont] || '"Inter", sans-serif');
+        html.style.setProperty('--ledger-chat-font', fontMap[state.chatFont] || 'var(--font-text)');
     }
 
     // Accent color via CSS var
@@ -274,7 +274,7 @@ export const useSettingsStore = create<SettingsState>()(
             chatBackground: 'default',
             chatBackgroundCustomUrl: '',
             bubbleStyle: 'default',
-            accentColor: '#6366f1',
+            accentColor: '#141900',
             chatFont: 'inter',
             textSize: 4,
             nftBorderEnabled: false,

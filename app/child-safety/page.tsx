@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { LEGAL_ENTITY, PROVIDER_LINE } from '@/lib/constants/legalEntity';
+import { LEGAL_ENTITY } from '@/lib/constants/legalEntity';
 
 /**
  * /child-safety — published child safety standards (Google Play Child Safety Standards; App Store 1.2).
@@ -16,15 +16,15 @@ export const metadata: Metadata = {
 };
 
 const h2 = 'text-[20px] font-semibold mt-8 mb-2';
-const p = 'text-[16px] leading-relaxed text-[#3C3C43] mb-3';
+const p = 'text-[16px] leading-relaxed text-[#292E17] mb-3';
 
 export default function ChildSafetyPage() {
   const email = LEGAL_ENTITY.email;
   return (
-    <main className="min-h-screen bg-white text-[#15171c] px-6 py-12">
+    <main className="min-h-screen bg-white text-[#141900] px-6 py-12">
       <article className="max-w-[640px] mx-auto">
-        <h1 className="text-[30px] font-semibold mb-2">Child safety standards</h1>
-        <p className="text-[14px] text-[#5b606b] mb-6">Ledger Chat · {PROVIDER_LINE}</p>
+        <h1 className="text-[30px] mb-2 font-display font-normal leading-[1.06] tracking-[-0.045em]">Child safety standards</h1>
+        <p className="text-[14px] text-[#626554] mb-6">Ledger Chat · {LEGAL_ENTITY.tradingName} · <Link href="/docs/legal-notice" className="underline">Legal notice</Link></p>
 
         <p className={p}>
           Ledger Chat does not allow child sexual abuse and exploitation (CSAE) in any form. Our{' '}

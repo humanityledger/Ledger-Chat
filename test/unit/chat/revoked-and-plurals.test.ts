@@ -57,7 +57,7 @@ describe('a message deleted for everyone', () => {
     expect(list).toMatch(/tr\("You deleted this message"\)/);
     expect(list).toMatch(/tr\("This message was deleted"\)/);
     expect(list).toMatch(/tr\("\{name\} deleted this message", \{ name \}\)/);
-    expect(list).toMatch(/border-dashed border-\[#c9ced6\]/); // the board: dashed edge, bin icon, no italics
+    expect(list).toMatch(/border-dashed border-\[#d3d4ce\]/); // the board: dashed edge, bin icon, no italics
     expect(list).toMatch(/<Trash2 size=\{14\}/);
     expect(v2).toMatch(/senderName=\{\(msg\) => \{/);
   });
@@ -73,7 +73,7 @@ describe('plurals are whole translated sentences', () => {
   });
   it('the earlier-messages control reads at 4.5:1 and the Sending status has no dot', () => {
     expect(list).toMatch(/tr\("1 earlier message"\) : tr\("\{count\} earlier messages", \{ count: hiddenCount \}\)/);
-    expect(list).toMatch(/text-\[13px\] font-medium text-\[#475061\]/);
+    expect(list).toMatch(/text-\[13px\] font-medium text-\[#4b4f3b\]/);
     const start = list.indexOf('{isSending && (');
     const sending = list.slice(start, list.indexOf(')}', start));
     expect(sending).not.toMatch(/rounded-full/);

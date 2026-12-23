@@ -23,9 +23,9 @@ type Tone = 'ok' | 'warn' | 'neutral';
 function Row({ tone, title, value, detail }: { tone: Tone; title: string; value: string; detail: string }) {
   const t = useT();
   const Icon = tone === 'ok' ? CheckCircle2 : tone === 'warn' ? AlertTriangle : Circle;
-  const color = tone === 'ok' ? OK : tone === 'warn' ? '#b54708' : '#98a2b3';
+  const color = tone === 'ok' ? OK : tone === 'warn' ? '#b54708' : '#93958a';
   return (
-    <li className="flex gap-3 py-3.5 border-t border-[#eef0f3] first:border-t-0">
+    <li className="flex gap-3 py-3.5 border-t border-[#f2ede4] first:border-t-0">
       <Icon size={19} strokeWidth={2} className="shrink-0 mt-[1px]" style={{ color }} aria-hidden="true" />
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline justify-between gap-3">

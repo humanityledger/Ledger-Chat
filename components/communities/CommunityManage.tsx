@@ -29,6 +29,7 @@
  */
 
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { textFace } from '@/lib/ui/canvasFont';
 import { communityInviteUrl } from '@/lib/ui/format';
 import { authorLabel, postText, MLS_VISIBILITY_SENTENCE, VISIBILITY_SENTENCE, type ReaderPost } from './CommunityReader';
 import { createChannelGroup, groupMemberAddresses, isMlsCommunity, mlsGroupOf, readGroupPosts, postToGroup, serverMembers, syncGroupMembers } from '@/lib/communities/mls';
@@ -56,8 +57,8 @@ import { ROLE_ABILITIES, ROLE_LABEL, roleMay, staffCount, type CommunityRole } f
 const CommunityAnalytics = React.lazy(() => import('@/components/chat/CommunityAnalytics'));
 
 /** Text colours on white used here, with their contrast ratio. All are at least 7:1. */
-const INK = '#15171c'; // 17.9:1
-const INK_SOFT = '#3d424b'; // 10.4:1
+const INK = '#141900'; // 17.9:1
+const INK_SOFT = '#4b4f3b'; // 10.4:1
 const DANGER = '#9b1c16'; // 8.0:1
 
 export type ManageView =
@@ -162,12 +163,12 @@ export function isWideView(view: ManageView): boolean {
 
 type Note = { kind: 'ok' | 'error'; text: string } | null;
 
-const btn = 'min-h-[48px] min-w-[48px] px-4 rounded-2xl text-[18px] font-semibold flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#15171c]/25';
-const primary = `${btn} px-5 rounded-full bg-[#15171c] lg-ink text-white hover:bg-[#2a2d34] disabled:bg-[#e4e7ec] disabled:text-[#3d424b]`;
+const btn = 'min-h-[48px] min-w-[48px] px-4 rounded-2xl text-[18px] font-semibold flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#141900]/25';
+const primary = `${btn} px-5 rounded-full bg-[#141900] lg-ink text-white hover:bg-[#292e17] disabled:bg-[#e8e8e6] disabled:text-[#4b4f3b]`;
 const secondary = `${btn} lg-pill rounded-full`;
-const dangerBtn = `${btn} px-5 rounded-full bg-[#9b1c16] text-white hover:bg-[#7f1612] disabled:bg-[#e4e7ec] disabled:text-[#3d424b]`;
+const dangerBtn = `${btn} px-5 rounded-full bg-[#9b1c16] text-white hover:bg-[#7f1612] disabled:bg-[#e8e8e6] disabled:text-[#4b4f3b]`;
 const card = 'rounded-2xl lg-card';
-const input = 'w-full min-h-[52px] rounded-2xl lg-recessed border-2 border-transparent focus:border-[#15171c] outline-none px-4 py-3 text-[18px] placeholder:text-[#4a505c]';
+const input = 'w-full min-h-[52px] rounded-2xl lg-recessed border-2 border-transparent focus:border-[#141900] outline-none px-4 py-3 text-[18px] placeholder:text-[#4b4f3b]';
 const short = (a: string) => (a && a.length > 12 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a);
 
 export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGone, fetchImpl, xmtpClient, initialView, onOpenChannel }: CommunityManageProps) {
@@ -338,7 +339,7 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
                           <button
                             type="button"
                             onClick={() => setView(r.view)}
-                            className="w-full min-h-[56px] px-4 py-3 flex items-center gap-3 text-left text-[18px] font-semibold hover:bg-black/[0.03] focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#15171c]/25"
+                            className="w-full min-h-[56px] px-4 py-3 flex items-center gap-3 text-left text-[18px] font-semibold hover:bg-black/[0.03] focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#141900]/25"
                             style={{ color: r.danger ? DANGER : INK }}
                           >
                             <span className="flex-1 min-w-0">
@@ -852,7 +853,7 @@ function Members({ base, f, headers, me, nameFor, rank, owner, mls, perms, onCha
         <label className="flex items-center gap-2 min-h-[52px] px-4 rounded-2xl lg-recessed" style={{ color: INK_SOFT }}>
           <span className="sr-only">{t('Search members')}</span>
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search members')} data-testid="manage-member-search"
-            className="flex-1 min-w-0 bg-transparent outline-none text-[18px] placeholder:text-[#4a505c]" style={{ color: INK }} autoComplete="off" spellCheck={false} />
+            className="flex-1 min-w-0 bg-transparent outline-none text-[18px] placeholder:text-[#4b4f3b]" style={{ color: INK }} autoComplete="off" spellCheck={false} />
         </label>
       )}
       {sections && sections.staff.length + sections.rest.length === 0 && q.trim() && (
@@ -975,16 +976,16 @@ async function downloadInviteQr(link: string, communityName: string, code: strin
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('canvas');
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#fff9f2';
   ctx.fillRect(0, 0, W, H);
   const logo = await loadQrLogo();
   drawBrandedQr(ctx, link, pad, pad, Q, logo, 48);
-  ctx.fillStyle = '#15171c';
+  ctx.fillStyle = '#141900';
   ctx.textAlign = 'center';
-  ctx.font = '600 44px -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+  ctx.font = `600 44px ${textFace()}`;
   ctx.fillText(communityName.slice(0, 40), W / 2, Q + pad + 70, W - 2 * pad);
-  ctx.fillStyle = '#475061';
-  ctx.font = '400 30px -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+  ctx.fillStyle = '#4b4f3b';
+  ctx.font = `400 30px ${textFace()}`;
   ctx.fillText('Ledger Chat', W / 2, Q + pad + 120);
   const blob: Blob | null = await new Promise((res) => canvas.toBlob(res, 'image/png'));
   if (!blob) throw new Error('png');
@@ -1066,7 +1067,7 @@ function Invite({ joinCode, communityName, base, f, headers, isAdmin, requireApp
   return (
     <div className="flex flex-col gap-4">
       <div className={`${card} px-4 py-5 flex flex-col gap-4`}>
-        <h2 className="text-[22px] font-semibold" style={{ color: INK }}>{t('Invite people to {name}', { name: communityName })}</h2>
+        <h2 className="text-[22px] font-display font-normal leading-[1.06] tracking-[-0.045em]" style={{ color: INK }}>{t('Invite people to {name}', { name: communityName })}</h2>
         <QrFrame value={link} title={t("Invite QR code")} />
         <div className="flex flex-col gap-1.5">
           <span className="text-[14px]" style={{ color: INK_SOFT }}>{t('Invite link')}</span>
@@ -1161,7 +1162,7 @@ function PersonalInvite({ base, f, headers, communityName }: { base: string; f: 
       setBusy(false);
     }
   };
-  const pill = (on: boolean) => `min-h-[44px] px-4 rounded-full text-[16px] font-semibold ${on ? 'bg-[#15171c] lg-ink text-white' : 'lg-pill text-[#15171c]'}`;
+  const pill = (on: boolean) => `min-h-[44px] px-4 rounded-full text-[16px] font-semibold ${on ? 'bg-[#141900] lg-ink text-white' : 'lg-pill text-[#141900]'}`;
   return (
     <details className={`${card} px-4 py-4`}>
       <summary className="cursor-pointer min-h-[44px] flex items-center text-[18px] font-semibold" style={{ color: INK }}>{t('Personal invite')}</summary>
@@ -1185,7 +1186,7 @@ function PersonalInvite({ base, f, headers, communityName }: { base: string; f: 
           </div>
         </div>
         <label className="flex items-center gap-3 min-h-[44px] text-[17px]" style={{ color: INK }}>
-          <input type="checkbox" checked={singleUse} onChange={(e) => setSingleUse(e.target.checked)} className="w-5 h-5 accent-[#15171c]" />
+          <input type="checkbox" checked={singleUse} onChange={(e) => setSingleUse(e.target.checked)} className="w-5 h-5 accent-[#141900]" />
           {t('Single use')}
         </label>
         {error && <p role="alert" className="text-[16px]" style={{ color: DANGER }}>{error}</p>}
@@ -1419,14 +1420,14 @@ function Switches({ items, values, slow, mls, onChange }: {
                 aria-describedby={`help-${key}`}
                 disabled={busy === key}
                 onClick={() => run(key, { [key]: !on })}
-                className="w-full min-h-[56px] px-4 py-3 flex items-center gap-3 text-left text-[18px] hover:bg-black/[0.03] focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#15171c]/25"
+                className="w-full min-h-[56px] px-4 py-3 flex items-center gap-3 text-left text-[18px] hover:bg-black/[0.03] focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#141900]/25"
                 style={{ color: INK }}
               >
                 <span className="flex-1 min-w-0">
                   <span className="block font-semibold">{t(label)}</span>
                   <span id={`help-${key}`} className="block text-[15px] leading-snug mt-0.5" style={{ color: INK_SOFT }}>{t(help)}</span>
                 </span>
-                <span className={`min-w-[64px] text-center rounded-full px-3 py-1 text-[16px] font-semibold shrink-0 ${on ? 'bg-[#15171c] lg-ink text-white' : 'lg-recessed text-[#15171c]'}`}>{busy === key ? '…' : on ? t("On") : t("Off")}</span>
+                <span className={`min-w-[64px] text-center rounded-full px-3 py-1 text-[16px] font-semibold shrink-0 ${on ? 'bg-[#141900] lg-ink text-white' : 'lg-recessed text-[#141900]'}`}>{busy === key ? '…' : on ? t("On") : t("Off")}</span>
               </button>
             </li>
           );
@@ -1441,7 +1442,7 @@ function Switches({ items, values, slow, mls, onChange }: {
               const on = (values.slowModeSeconds ?? 0) === v;
               return (
                 <button key={v} type="button" role="radio" aria-checked={on} disabled={busy === 'slow'} onClick={() => run('slow', { slowModeSeconds: v })}
-                  className={`${btn} rounded-full ${on ? 'bg-[#15171c] lg-ink text-white' : 'lg-pill text-[#15171c]'}`}>
+                  className={`${btn} rounded-full ${on ? 'bg-[#141900] lg-ink text-white' : 'lg-pill text-[#141900]'}`}>
                   {t(l)}
                 </button>
               );
@@ -1478,7 +1479,7 @@ function Privacy({ isPrivate, mls, open, onChange }: { isPrivate: boolean; mls: 
       ] as const).map(([priv, label, text]) => (
         <button key={label} type="button" role="radio" aria-checked={isPrivate === priv} disabled={busy}
           onClick={async () => { if (isPrivate === priv) return; setBusy(true); await onChange(priv); setBusy(false); }}
-          className={`${card} min-h-[56px] px-4 py-3 flex items-center gap-3 text-left ${isPrivate === priv ? 'ring-2 ring-[#15171c]' : 'hover:bg-black/[0.03]'}`}>
+          className={`${card} min-h-[56px] px-4 py-3 flex items-center gap-3 text-left ${isPrivate === priv ? 'ring-2 ring-[#141900]' : 'hover:bg-black/[0.03]'}`}>
           <span className="flex-1 min-w-0">
             <span className="block text-[18px] font-semibold" style={{ color: INK }}>{t(label)}</span>
             <span className="block text-[16px]" style={{ color: INK_SOFT }}>{t(text)}</span>

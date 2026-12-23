@@ -51,9 +51,9 @@ export function GoldTick({ size = 16, className, title }: { size?: number; class
           <stop offset="1" stopColor="#8F5E12" />
         </linearGradient>
         <radialGradient id={`${id}-s`} cx="0.34" cy="0.22" r="0.62">
-          <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.85" />
-          <stop offset="0.5" stopColor="#FFFFFF" stopOpacity="0.12" />
-          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+          <stop offset="0" stopColor="#FFF9F2" stopOpacity="0.85" />
+          <stop offset="0.5" stopColor="#FFF9F2" stopOpacity="0.12" />
+          <stop offset="1" stopColor="#FFF9F2" stopOpacity="0" />
         </radialGradient>
       </defs>
       <path d={SCALLOP} fill={`url(#${id}-g)`} stroke="#6E470C" strokeOpacity="0.4" strokeWidth="0.45" strokeLinejoin="round" />
@@ -66,7 +66,7 @@ export function GoldTick({ size = 16, className, title }: { size?: number; class
 }
 
 /**
- * A person's name as everyone sees it: the verified name ("Stefan C.") with the gold tick when the
+ * A person's name as everyone sees it: the verified name ("Ana G.") with the gold tick when the
  * account passed ZKPassport, otherwise the fallback the app already had (nickname, address).
  */
 export function VerifiedName({

@@ -19,7 +19,7 @@ export function OfflineScreen() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
-            className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#0D0D12] select-none overflow-hidden"
+            className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#141900] select-none overflow-hidden"
         >
             {/* Ambient glows */}
             <div className="absolute inset-0 pointer-events-none">
@@ -49,7 +49,7 @@ export function OfflineScreen() {
                 <div className="text-xs font-black uppercase tracking-[0.3em] text-[#d4ff28] mb-4">
                     {t("Humanity Ledger")}
                 </div>
-                <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight">
+                <h1 className="text-4xl md:text-5xl text-white font-display font-normal leading-[1.06] tracking-[-0.045em]">
                     {t("Connection Lost")}
                 </h1>
                 <p className="text-gray-400 text-lg leading-relaxed">

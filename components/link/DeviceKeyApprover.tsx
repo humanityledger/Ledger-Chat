@@ -168,7 +168,7 @@ export function DeviceKeyApprover({ wallet }: { wallet?: string | null }) {
   // what approving gives, and the two answers. Same actions as before: X and "Not me" refuse, the
   // primary button asks for this account's passkey.
   return (
-    <div className="fixed inset-0 z-[2000] bg-[#15171c]/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4" role="alertdialog" aria-modal="true" aria-labelledby="devkey-title" data-testid="devkey-approve">
+    <div className="fixed inset-0 z-[2000] bg-[#141900]/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4" role="alertdialog" aria-modal="true" aria-labelledby="devkey-title" data-testid="devkey-approve">
       <div className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl" style={{ background: 'var(--ld-canvas)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '100dvh', overflowY: 'auto' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <h2 id="devkey-title" className="ld-title" style={{ flex: 1 }}>{tr('Approve a device')}</h2>

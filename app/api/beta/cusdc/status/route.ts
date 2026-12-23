@@ -79,7 +79,7 @@ export async function GET(req: NextRequest) {
   }
   // Chatting without a document (off by default) never lets an account send cUSDC without it. The wallet asks
   // here before every payment, so this is the check that counts. No database answer: not verified.
-  // 18 Dec 2026 (Stefan): from today, not only after the temporary Ethereum access ends. The required switch,
+  // 18 Dec 2026 (the operator): from today, not only after the temporary Ethereum access ends. The required switch,
   // not the enforced one: that access still lets those accounts in, and their money can still leave (exits).
   const needsDocument = chatWithoutDocument() && personhoodRequired() && !(await bindingForWallet(w).catch(() => null));
   const decision = cusdcBetaDecision({ ...input, member });

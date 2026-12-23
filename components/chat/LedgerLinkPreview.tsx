@@ -42,7 +42,7 @@ export function LinkPreviewCard({ preview, compact = false, onDismiss }: LinkPre
         href={preview.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="block mt-2 rounded-xl overflow-hidden hover:border-[#d4d8df] transition-colors lg-card"
+        className="block mt-2 rounded-xl overflow-hidden hover:border-[#d3d4ce] transition-colors lg-card"
         onClick={(e) => e.stopPropagation()}
       >
         {preview.image && !imageError && (
@@ -60,13 +60,13 @@ export function LinkPreviewCard({ preview, compact = false, onDismiss }: LinkPre
             {preview.favicon && (
               <img src={preview.favicon} alt="" className="w-3 h-3 rounded-full" />
             )}
-            <span className="text-[12px] text-[#5b606b]">{domain}</span>
+            <span className="text-[12px] text-[#626554]">{domain}</span>
           </div>
           {preview.title && (
-            <p className="text-[14px] font-medium text-[#15171c] leading-snug line-clamp-2">{preview.title}</p>
+            <p className="text-[14px] font-medium text-[#141900] leading-snug line-clamp-2">{preview.title}</p>
           )}
           {preview.description && (
-            <p className="text-[13px] text-[#5b606b] mt-0.5 leading-snug line-clamp-2">{preview.description}</p>
+            <p className="text-[13px] text-[#626554] mt-0.5 leading-snug line-clamp-2">{preview.description}</p>
           )}
         </div>
       </a>
@@ -96,13 +96,13 @@ export function LinkPreviewCard({ preview, compact = false, onDismiss }: LinkPre
           {preview.favicon && (
             <img src={preview.favicon} alt="" className="w-3 h-3 rounded-sm" />
           )}
-          <span className="text-[12px] text-[#5b606b] truncate">{domain}</span>
+          <span className="text-[12px] text-[#626554] truncate">{domain}</span>
         </div>
         {preview.title && (
-          <p className="text-[14px] font-medium text-[#15171c] leading-snug line-clamp-1">{preview.title}</p>
+          <p className="text-[14px] font-medium text-[#141900] leading-snug line-clamp-1">{preview.title}</p>
         )}
         {preview.description && (
-          <p className="text-[13px] text-[#5b606b] leading-snug line-clamp-2 mt-0.5">{preview.description}</p>
+          <p className="text-[13px] text-[#626554] leading-snug line-clamp-2 mt-0.5">{preview.description}</p>
         )}
       </div>
       {onDismiss && (
@@ -110,7 +110,7 @@ export function LinkPreviewCard({ preview, compact = false, onDismiss }: LinkPre
           onClick={onDismiss}
           className="shrink-0 w-10 flex items-center justify-center hover:bg-black/5 transition-colors"
         >
-          <X size={14} className="text-[#5b606b]" />
+          <X size={14} className="text-[#626554]" />
         </button>
       )}
     </motion.div>

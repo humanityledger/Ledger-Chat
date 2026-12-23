@@ -33,7 +33,7 @@ describe.skip('J-001 — CI en verde: Gitleaks', () => {
    *
    * Este item es de configuración de workflow, no de lógica de código.
    * No tiene test de vitest asociado. Se activa cuando el job ci.yml L40 esté en verde.
-   * Responsable: Stefan (requiere licencia Gitleaks o configurar CLI directa).
+   * Responsable: el operador (requiere licencia Gitleaks o configurar CLI directa).
    */
   it.skip('J-001: gitleaks job en ci.yml está en verde', () => {
     // No hay lógica de test aquí. Este it es un marcador de estado.
@@ -49,7 +49,7 @@ describe.skip('J-002 — Security & Compliance en verde', () => {
    * Prueba de aceptación: Workflow en verde.
    *
    * Item de configuración. No tiene test de vitest asociado.
-   * Responsable: Stefan/Engineer — resolver conflicto de peer deps.
+   * Responsable: el operador/Engineer — resolver conflicto de peer deps.
    */
   it.skip('J-002: security.yml workflow en verde', () => {
     expect.fail('J-002: pendiente — ver .github/workflows/security.yml');
@@ -62,10 +62,10 @@ describe.skip('J-003 — System Core Contract Tests en verde', () => {
    * Archivo: .github/workflows/system-core.yml
    * Prueba de aceptación: Workflow en verde o retirado.
    *
-   * Item de configuración/decisión. Responsable: Stefan.
+   * Item de configuración/decisión. Responsable: el operador.
    */
   it.skip('J-003: system-core.yml en verde o retirado', () => {
-    expect.fail('J-003: pendiente — decisión de Stefan sobre system-core.yml');
+    expect.fail('J-003: pendiente — decisión del operador sobre system-core.yml');
   });
 });
 
@@ -88,11 +88,11 @@ describe.skip('J-005 — Branch protection: main protegido con PR obligatorio', 
    * Configuración: GitHub branch protection rules.
    * Prueba de aceptación: push directo a main rechazado.
    *
-   * Item de configuración de GitHub. Responsable: Stefan.
+   * Item de configuración de GitHub. Responsable: el operador.
    * No tiene test de vitest. Se marca como completo cuando GitHub rechace push directo.
    */
   it.skip('J-005: push directo a main rechazado por branch protection', () => {
-    expect.fail('J-005: pendiente — configuración de Stefan en GitHub branch protection');
+    expect.fail('J-005: pendiente — configuración del operador en GitHub branch protection');
   });
 });
 
@@ -191,7 +191,7 @@ describe.skip('J-011 — Playwright e2e: flujos críticos', () => {
    *   3. Crear tests e2e por flujo crítico
    *
    * Los tests e2e requieren un entorno con servidor running.
-   * Responsable: Engineer + Stefan (decisión de entorno de test e2e).
+   * Responsable: Engineer + el operador (decisión de entorno de test e2e).
    */
   it.skip('J-011: usuario puede registrarse y hacer login con wallet (SIWE)', async () => {
     // Playwright: navegar a /connect, conectar MetaMask mock, verificar redirect a /chat

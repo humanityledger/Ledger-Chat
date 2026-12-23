@@ -1,35 +1,35 @@
-/* G8 HumanGate card: same surface as ConnectView (white on #f2f3f5, quiet ink, one green on success). */
+/* G8 HumanGate card: same surface as ConnectView (white on #f2ede4, quiet ink, one green on success). */
 .card {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   font-family: var(--hl-font);
-  color: #15171c;
+  color: #141900;
   animation: hgIn 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 @keyframes hgIn { from { opacity: 0; transform: translateY(6px) scale(0.985); } to { opacity: 1; transform: none; } }
 
 .kicker {
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-weight: 560;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #5d6574;
+  color: #626554;
   margin: 0 0 6px;
 }
 .title {
   font-family: var(--hl-font-display, var(--hl-font));
   font-size: 26px;
-  line-height: 1.15;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  line-height: 1.06;
+  font-weight: 400;
+  letter-spacing: -0.05em;
   margin: 0;
 }
 .subtitle {
   font-size: 14px;
   line-height: 1.5;
-  color: #5b6270;
+  color: #626554;
   margin: 8px 0 18px;
   max-width: 340px;
 }
@@ -39,12 +39,12 @@
   width: 220px;
   height: 220px;
   border-radius: 24px;
-  background: #ffffff;
-  border: 1px solid rgba(16, 24, 40, 0.08);
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 12px 32px -18px rgba(16, 24, 40, 0.28);
+  background: #fff9f2;
+  border: 1px solid rgba(20, 25, 0, 0.08);
+  box-shadow: 0 1px 2px rgba(20, 25, 0, 0.04), 0 12px 32px -18px rgba(20, 25, 0, 0.28);
   transition: box-shadow 0.3s ease, border-color 0.3s ease;
 }
-.card[data-phase='passed'] .boardWrap { border-color: rgba(21, 128, 61, 0.28); }
+.card[data-phase='passed'] .boardWrap { border-color: rgba(61, 107, 0, 0.28); }
 .board {
   display: block;
   width: 220px;
@@ -60,9 +60,9 @@
   inset: 0;
   display: grid;
   place-items: center;
-  color: #ffffff;
+  color: #fff9f2;
   pointer-events: none;
-  filter: drop-shadow(0 4px 10px rgba(21, 128, 61, 0.45));
+  filter: drop-shadow(0 4px 10px rgba(61, 107, 0, 0.45));
   animation: hgPop 0.42s 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
 }
 @keyframes hgPop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
@@ -72,21 +72,21 @@
   margin: 16px 0 0;
   font-size: 14.5px;
   font-weight: 500;
-  color: #15171c;
+  color: #141900;
   max-width: 340px;
 }
-.card[data-phase='passed'] .status { color: #15803d; }
+.card[data-phase='passed'] .status { color: #3d6b00; }
 .card[data-phase='failed'] .status, .card[data-phase='unavailable'] .status { color: #b42318; }
 
 .meter {
   width: 160px;
   height: 4px;
   border-radius: 99px;
-  background: #eef0f3;
+  background: #f2ede4;
   overflow: hidden;
   margin-top: 10px;
 }
-.meter > span { display: block; height: 100%; background: #15803d; border-radius: inherit; transition: width 0.08s linear; }
+.meter > span { display: block; height: 100%; background: #3d6b00; border-radius: inherit; transition: width 0.08s linear; }
 
 /* .card.card beats ConnectView's `.root.root button { min-height: auto }` reset. */
 .card.card .primary, .card.card .pulseBtn {
@@ -99,20 +99,20 @@
   padding: 0 22px;
   border-radius: 14px;
   border: 0;
-  background: #15171c;
-  color: #ffffff;
+  background: #141900;
+  color: #fff9f2;
   font: 600 15px/1 var(--hl-font);
   cursor: pointer;
   transition: transform 0.12s ease, background 0.2s ease;
 }
 .primary:active, .pulseBtn:active { transform: scale(0.98); }
-.primary:focus-visible, .pulseBtn:focus-visible, .switch:focus-visible { outline: 3px solid #1f5fd6; outline-offset: 3px; }
+.primary:focus-visible, .pulseBtn:focus-visible, .switch:focus-visible { outline: 3px solid #141900; outline-offset: 3px; }
 
 .card.card .pulseBtn { min-height: 64px; min-width: 240px; flex-direction: column; gap: 10px; padding: 12px 22px; font-size: 16px; }
-.pulseOn { background: #15803d; }
+.pulseOn { background: #3d6b00; }
 .dots { display: inline-flex; gap: 6px; }
-.dots i { width: 8px; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.3); }
-.dots i.dotOn { background: #ffffff; }
+.dots i { width: 8px; height: 8px; border-radius: 99px; background: rgba(255, 249, 242, 0.3); }
+.dots i.dotOn { background: #fff9f2; }
 
 .card.card .switch {
   margin-top: 14px;
@@ -123,11 +123,11 @@
   border: 0;
   padding: 8px 10px;
   border-radius: 10px;
-  color: #4a505c;
+  color: #4b4f3b;
   font: 500 13.5px/1.2 var(--hl-font);
   cursor: pointer;
 }
-.switch:hover { background: #f2f3f5; color: #15171c; }
+.switch:hover { background: #f2ede4; color: #141900; }
 
 @media (prefers-reduced-motion: reduce) {
   .card, .check { animation: none; }

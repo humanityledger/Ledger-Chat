@@ -55,7 +55,7 @@ export const SUPPORTED_CHAINS: Record<string, ChainConfig> = {
     ],
     blockExplorerUrl: 'https://polygonscan.com',
     logo: 'https://icons.llamao.fi/icons/chains/rsz_polygon',
-    color: '#8247E5',
+    color: '#141900',
   },
   base: {
     id: 8453,
@@ -87,7 +87,7 @@ export const SUPPORTED_CHAINS: Record<string, ChainConfig> = {
     ],
     blockExplorerUrl: 'https://arbiscan.io',
     logo: 'https://icons.llamao.fi/icons/chains/rsz_arbitrum',
-    color: '#28A0F0',
+    color: '#B6B8B0',
   },
   optimism: {
     id: 10,
@@ -229,7 +229,7 @@ export function getChainLogo(chainId: number): string {
  */
 export function getChainColor(chainId: number): string {
   const chain = getChainById(chainId);
-  return chain?.color || '#1F1F1F';
+  return chain?.color || '#141900';
 }
 
 /**

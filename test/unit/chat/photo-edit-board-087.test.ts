@@ -1,6 +1,6 @@
 /**
  * Design 087 (edit a photo before sending), wave 63, 23 Dec 2026. Ficha:
- * docs/plan/fichas/087-editar-una-foto.md (approved by Stefan's delegation of 16-12-2026).
+ * docs/plan/fichas/087-editar-una-foto.md (approved by the operator's delegation of 16-12-2026).
  *
  * A photo from the camera or the photo library opens an editor on this device: crop (with a quarter
  * turn), draw, cover and text. With changes, the file sent is a new JPEG drawn from the pixels, so a

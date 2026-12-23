@@ -31,7 +31,7 @@ describe('one loading mark', () => {
     // The loading branch (before the PIN screen itself, which keeps its own background).
     const loading = gate.slice(gate.indexOf('if (!mounted || (!cleared'), gate.indexOf('FIRST-TIME SETUP OVERLAY'));
     expect(loading).toContain('<BootMark />');
-    expect(loading).toContain('bg-white md:bg-[#f4f6fa]');
+    expect(loading).toContain('bg-white md:bg-[#f9f3ea]');
     expect(loading).not.toContain('linear-gradient');
     // V04 (18 Dec 2026): the chat bundle and the account load draw BootMark through BootWait, which
     // adds a notice and Reload after 12 s.

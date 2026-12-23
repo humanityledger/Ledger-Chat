@@ -9,7 +9,7 @@ describe('Meeting card (169)', () => {
   it('drops the legacy green from the countdown and the Join button', () => {
     expect(src).not.toMatch(/#12a150|#0f8a44/);
     expect(src).toContain('data-testid="meeting-join"');
-    expect(src).toContain("isMe ? 'bg-white text-[#15171c]' : 'bg-[#15171c] lg-ink text-white'");
+    expect(src).toContain("isMe ? 'bg-white text-[#141900]' : 'bg-[#141900] lg-ink text-white'");
   });
   it('keeps Join gated by the meeting phase and the countdown in words', () => {
     expect(src).toContain("const canJoin = phase === 'joinable' || phase === 'live';");

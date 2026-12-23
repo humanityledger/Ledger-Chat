@@ -48,7 +48,7 @@ export function sameHash(a: string, b: string): boolean {
   return x.length === y.length && x.length > 0 && timingSafeEqual(x, y);
 }
 
-/** ALPHA_ADMINS: comma-separated Ethereum addresses (OD-4: only Stefan's wallet invites). */
+/** ALPHA_ADMINS: comma-separated Ethereum addresses (OD-4: only the operator's wallet invites). */
 export function parseAlphaAdmins(raw: string | undefined): Set<string> {
   return new Set(
     String(raw ?? '')

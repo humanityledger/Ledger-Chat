@@ -17,7 +17,7 @@ export function InlineVideo({ src, className, bytes }: { src: string; className?
   if (!url) return null;
   const meta = videoMetaLabel(duration, bytes ?? dataUrlBytes(src));
   return (
-    <figure className="m-0 flex flex-col" style={{ background: '#15171c' }} data-video-card="">
+    <figure className="m-0 flex flex-col" style={{ background: '#141900' }} data-video-card="">
       <video
         src={url}
         controls
@@ -28,7 +28,7 @@ export function InlineVideo({ src, className, bytes }: { src: string; className?
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
       />
       {meta && (
-        <figcaption className="tabular-nums" style={{ padding: '4px 10px 6px', fontSize: 12, lineHeight: '16px', fontWeight: 600, color: '#ffffff', textAlign: 'right' }}>
+        <figcaption className="tabular-nums" style={{ padding: '4px 10px 6px', fontSize: 12, lineHeight: '16px', fontWeight: 600, color: '#fff9f2', textAlign: 'right' }}>
           {meta}
         </figcaption>
       )}

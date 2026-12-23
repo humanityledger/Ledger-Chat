@@ -12,6 +12,7 @@
  * new file, the cropped-away part is not in it, and the camera's metadata (EXIF, with any GPS
  * position) does not carry over. The original file is not sent once there is an edit.
  */
+import { textFace } from '@/lib/ui/canvasFont';
 
 export type Pt = { x: number; y: number };
 export type Rect = { x: number; y: number; w: number; h: number };
@@ -44,8 +45,8 @@ export const MAX_STROKE_POINTS = 2000;
 /** A crop or a cover smaller than this (in working pixels) is a tap, not a rectangle. */
 export const MIN_RECT_PX = 8;
 /** The paint of «Cover»: the ink of the design norm, fully opaque. */
-export const COVER_COLOR = '#15171c';
-export const INK_COLOR = '#ffffff';
+export const COVER_COLOR = '#141900';
+export const INK_COLOR = '#fff9f2';
 /** JPEG quality of the edited picture. send-attachment.ts may shrink it further to fit. */
 export const EDIT_JPEG_QUALITY = 0.92;
 
@@ -256,7 +257,7 @@ function drawMark(ctx: EditCtx, op: EditOp): void {
     ctx.save();
     ctx.translate(op.at.x, op.at.y);
     if (op.turns) ctx.rotate((-op.turns * Math.PI) / 2);
-    ctx.font = `600 ${op.size}px Inter, system-ui, sans-serif`;
+    ctx.font = `600 ${op.size}px ${textFace()}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
@@ -287,7 +288,7 @@ export function renderEdit(
   const out = outputSize(crop, turns);
   ctx.save();
   // JPEG has no transparency: white under a transparent PNG, as compress-image.ts does.
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#fff9f2';
   ctx.fillRect(0, 0, out.w, out.h);
   if (turns === 1) { ctx.translate(out.w, 0); ctx.rotate(Math.PI / 2); }
   else if (turns === 2) { ctx.translate(out.w, out.h); ctx.rotate(Math.PI); }

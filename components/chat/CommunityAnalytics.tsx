@@ -69,13 +69,13 @@ export interface CommunityAnalyticsProps {
 type LoadState = 'loading' | 'ready' | 'forbidden' | 'error';
 type Tab = 'overview' | 'members' | 'channels' | 'treasury';
 
-const INK = '#15171c';
-const INK_2 = '#475061';
-const INK_3 = '#727a88';
-const GRID = '#e4e7ec';
-const ACCENT = '#2754d6';
-const MUTED = '#d0d5dd';
-const cardCls = 'lg-card rounded-2xl border border-[#e4e7ec] bg-white shadow-[var(--hl-shadow-xs)] p-6 min-h-[240px] flex flex-col gap-3';
+const INK = '#141900';
+const INK_2 = '#4b4f3b';
+const INK_3 = '#757869';
+const GRID = '#e8e8e6';
+const ACCENT = '#141900';
+const MUTED = '#d3d4ce';
+const cardCls = 'lg-card rounded-2xl border border-[#e8e8e6] bg-white shadow-[var(--hl-shadow-xs)] p-6 min-h-[240px] flex flex-col gap-3';
 const DRAW = `@keyframes hl-draw{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}@keyframes hl-rise{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){.hl-anim{animation:none!important}}`;
 
 function short(a: string): string { return a.length > 14 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a; }
@@ -100,7 +100,7 @@ function niceMax(v: number): number {
 }
 
 function Empty({ text }: { text: string }) {
-  return <div className="flex-1 min-h-[150px] flex items-center justify-center rounded-xl border border-dashed border-[#d0d5dd] text-[14px]" style={{ color: INK_3 }}>{text}</div>;
+  return <div className="flex-1 min-h-[150px] flex items-center justify-center rounded-xl border border-dashed border-[#d3d4ce] text-[14px]" style={{ color: INK_3 }}>{text}</div>;
 }
 
 function Legend({ items }: { items: Array<{ color: string; label: string }> }) {
@@ -132,7 +132,7 @@ function GrowthAreaSvg({ series, title, empty, legend }: { series: Array<{ label
             <text x={L - 6} y={y(max * f) + 4} textAnchor="end" fontSize={11} fontFamily="sans-serif" fill={INK_3}>{Math.round(max * f)}</text>
           </g>
         ))}
-        <path d={area} fill="rgba(39,84,214,0.08)" className="hl-anim" style={{ animation: 'hl-rise .6s ease both' }} />
+        <path d={area} fill="rgba(20,25,0,0.08)" className="hl-anim" style={{ animation: 'hl-rise .6s ease both' }} />
         <path d={line} fill="none" stroke={ACCENT} strokeWidth={2} strokeLinecap="round" className="hl-anim" style={{ strokeDasharray: 1200, animation: 'hl-draw .6s ease both' }} />
         {series.map((s, i) => (i % 7 === 0 || i === series.length - 1) && (
           <text key={s.label} x={x(i)} y={H - 6} textAnchor={i === 0 ? 'start' : i === series.length - 1 ? 'end' : 'middle'} fontSize={11} fontFamily="sans-serif" fill={INK_3}>{s.label}</text>
@@ -142,7 +142,7 @@ function GrowthAreaSvg({ series, title, empty, legend }: { series: Array<{ label
             <title>{`${s.label}: ${s.total}`}</title>
           </rect>
         ))}
-        <circle cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r={4} fill={ACCENT} stroke="#fff" strokeWidth={2} />
+        <circle cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r={4} fill={ACCENT} stroke="#fff9f2" strokeWidth={2} />
       </svg>
       <Legend items={[{ color: ACCENT, label: legend }]} />
     </>
@@ -214,7 +214,7 @@ function ActivityHeatmapSvg({ matrix, days, title, empty, note }: { matrix: numb
   const max = Math.max(0, ...matrix.flat());
   if (!max) return <Empty text={empty} />;
   const W = 400, H = 200, L = 34, T = 6, B = 20, cw = (W - L - 4) / 24, ch = (H - T - B) / 7;
-  const shade = (v: number) => (v === 0 ? '#f2f4f7' : `rgba(21,23,28,${0.15 + 0.85 * (v / max)})`);
+  const shade = (v: number) => (v === 0 ? '#f2ede4' : `rgba(20,25,0,${0.15 + 0.85 * (v / max)})`);
   return (
     <>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={title}>
@@ -394,7 +394,7 @@ export default function CommunityAnalytics({ communityId, community: initialComm
     return (
       <div className="py-10 text-center" role="alert">
         <p className="text-[16px]" style={{ color: INK }}>{t('Analytics could not load. Check your connection and try again.')}</p>
-        <button type="button" onClick={load} className="mt-4 min-h-[48px] px-5 rounded-2xl bg-[#15171c] lg-ink text-white text-[16px] font-semibold">{t('Try again')}</button>
+        <button type="button" onClick={load} className="mt-4 min-h-[48px] px-5 rounded-2xl bg-[#141900] lg-ink text-white text-[16px] font-semibold">{t('Try again')}</button>
       </div>
     );
   }
@@ -405,25 +405,25 @@ export default function CommunityAnalytics({ communityId, community: initialComm
     { value: growthPct === null ? '—' : `${growthPct > 0 ? '+' : ''}${growthPct}%`, label: t('growth this month') },
     { value: formatCount(activeToday), label: t('active today') },
   ];
-  const toneCls = { positive: 'border-l-[#157347]', attention: 'border-l-[#8f5b00]', neutral: 'border-l-[#d0d5dd]' } as const;
+  const toneCls = { positive: 'border-l-[#3d6b00]', attention: 'border-l-[#8f5b00]', neutral: 'border-l-[#d3d4ce]' } as const;
 
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="text-[22px] font-semibold" style={{ color: INK }}>{t('Analytics')}</h2>
+          <h2 className="text-[22px] font-display font-normal leading-[1.06] tracking-[-0.045em]" style={{ color: INK }}>{t('Analytics')}</h2>
           <p className="text-[14px] mt-0.5" style={{ color: INK_3 }}>{data?.community?.name}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <GlassTabs className="flex items-center p-1 lg-recessed rounded-xl" role="tablist" aria-label={t('Analytics sections')}>
             {TABS.map((x) => (
               <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} onClick={() => setTab(x.id)}
-                className={`min-h-[40px] px-3.5 rounded-lg text-[14px] font-medium transition-colors ${tab === x.id ? 'bg-white text-[#15171c] shadow-[var(--hl-shadow-xs)]' : 'text-[#475061] hover:text-[#15171c]'}`}>
+                className={`min-h-[40px] px-3.5 rounded-lg text-[14px] font-medium transition-colors ${tab === x.id ? 'bg-white text-[#141900] shadow-[var(--hl-shadow-xs)]' : 'text-[#4b4f3b] hover:text-[#141900]'}`}>
                 {t(x.label)}
               </button>
             ))}
           </GlassTabs>
-          <button type="button" onClick={load} aria-label={t('Refresh')} title={t('Refresh')} className="min-h-[44px] min-w-[44px] grid place-items-center rounded-xl border border-[#e4e7ec] hover:bg-[#f2f4f7]" style={{ color: INK }}>
+          <button type="button" onClick={load} aria-label={t('Refresh')} title={t('Refresh')} className="min-h-[44px] min-w-[44px] grid place-items-center rounded-xl border border-[#e8e8e6] hover:bg-[#f2ede4]" style={{ color: INK }}>
             <RefreshCw size={17} aria-hidden="true" />
           </button>
         </div>
@@ -439,7 +439,7 @@ export default function CommunityAnalytics({ communityId, community: initialComm
         ))}
       </div>
 
-      <p className={`rounded-xl border px-4 py-2.5 text-[13.5px] ${isMls && localState !== 'done' ? 'border-[#e4e7ec] lg-recessed' : 'border-[#e4e7ec] bg-white'}`} style={{ color: INK_2 }} role="note">
+      <p className={`rounded-xl border px-4 py-2.5 text-[13.5px] ${isMls && localState !== 'done' ? 'border-[#e8e8e6] lg-recessed' : 'border-[#e8e8e6] bg-white'}`} style={{ color: INK_2 }} role="note">
         {source}{local?.failedChannels ? ` ${t('{count} channels could not be read on this device.', { count: local.failedChannels })}` : ''}
       </p>
 
@@ -477,7 +477,7 @@ export default function CommunityAnalytics({ communityId, community: initialComm
                     return (
                       <li key={c.id} className="flex flex-col gap-1">
                         <div className="flex justify-between text-[14px]"><span style={{ color: INK }}>#{c.name}</span><span className="tabular-nums" style={{ color: INK_2 }}>{n} · {Math.round((n / all) * 100)}%</span></div>
-                        <div className="h-1.5 rounded-full lg-recessed overflow-hidden"><div className="h-full rounded-full bg-[#15171c]" style={{ width: `${(n / all) * 100}%` }} /></div>
+                        <div className="h-1.5 rounded-full lg-recessed overflow-hidden"><div className="h-full rounded-full bg-[#141900]" style={{ width: `${(n / all) * 100}%` }} /></div>
                       </li>
                     );
                   })}
@@ -490,7 +490,7 @@ export default function CommunityAnalytics({ communityId, community: initialComm
               <h3 className="text-[16px] font-semibold" style={{ color: INK }}>{t('What stands out')}</h3>
               <ul className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(280px,1fr))]">
                 {insights.map((i) => (
-                  <li key={i.id} className={`lg-card rounded-xl border border-[#e4e7ec] border-l-4 ${toneCls[i.tone]} bg-white px-4 py-3`}>
+                  <li key={i.id} className={`lg-card rounded-xl border border-[#e8e8e6] border-l-4 ${toneCls[i.tone]} bg-white px-4 py-3`}>
                     <p className="text-[15px] font-semibold" style={{ color: INK }}>{t(i.title, i.vars)}</p>
                     <p className="text-[13.5px] mt-0.5" style={{ color: INK_2 }}>{i.detail === '{names}' ? String(i.vars.names) : t(i.detail, i.vars)}</p>
                   </li>
@@ -506,11 +506,11 @@ export default function CommunityAnalytics({ communityId, community: initialComm
           <div className="flex flex-wrap items-center gap-2">
             <label className="relative flex-1 min-w-[220px]">
               <span className="sr-only">{t('Search members')}</span>
-              <Search size={17} aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5b606b]" />
+              <Search size={17} aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#626554]" />
               <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('Search by wallet or role')}
-                className="w-full min-h-[44px] rounded-xl border border-[#d0d5dd] pl-10 pr-3 text-[15px] outline-none focus:border-[#15171c]" style={{ color: INK }} />
+                className="w-full min-h-[44px] rounded-xl border border-[#d3d4ce] pl-10 pr-3 text-[15px] outline-none focus:border-[#141900]" style={{ color: INK }} />
             </label>
-            <button type="button" className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl border border-[#d0d5dd] text-[14px] font-medium hover:bg-[#f2f4f7]" style={{ color: INK }}
+            <button type="button" className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl border border-[#d3d4ce] text-[14px] font-medium hover:bg-[#f2ede4]" style={{ color: INK }}
               onClick={() => downloadCsv(`members-${targetId.slice(0, 8)}.csv`, toCsv([['wallet', 'role', 'joined', 'verified'], ...members.map((m) => [m.address, m.role, m.joinedAt, m.isZkVerified ? 'yes' : 'no'])]))}>
               <Download size={16} aria-hidden="true" />{t('Export CSV')}
             </button>
@@ -522,12 +522,12 @@ export default function CommunityAnalytics({ communityId, community: initialComm
           )}
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[14px]">
-              <thead><tr className="border-b border-[#e4e7ec]" style={{ color: INK_3 }}>
+              <thead><tr className="border-b border-[#e8e8e6]" style={{ color: INK_3 }}>
                 <th className="py-2 pr-3 font-medium">{t('Wallet')}</th><th className="py-2 pr-3 font-medium">{t('Role')}</th><th className="py-2 pr-3 font-medium">{t('Verified')}</th><th className="py-2 text-right font-medium">{t('Joined')}</th>
               </tr></thead>
               <tbody>
                 {shownMembers.map((m) => (
-                  <tr key={m.address} className="border-b border-[#f2f4f7]">
+                  <tr key={m.address} className="border-b border-[#f2ede4]">
                     <td className="py-2.5 pr-3 font-mono text-[13px]" style={{ color: INK }}>{short(m.address)}</td>
                     <td className="py-2.5 pr-3" style={{ color: INK_2 }}>{t(m.role === 'ADMIN' ? 'Admin' : m.role === 'MODERATOR' ? 'Moderator' : m.role === 'OWNER' ? 'Owner' : 'Member')}</td>
                     <td className="py-2.5 pr-3"><VerifiedCell address={m.address} empty={<span style={{ color: INK_3 }}>—</span>} /></td>
@@ -544,7 +544,7 @@ export default function CommunityAnalytics({ communityId, community: initialComm
       {tab === 'channels' && (
         <section className="rounded-2xl lg-card p-5 overflow-x-auto">
           <table className="w-full text-left text-[14px]">
-            <thead><tr className="border-b border-[#e4e7ec]" style={{ color: INK_3 }}>
+            <thead><tr className="border-b border-[#e8e8e6]" style={{ color: INK_3 }}>
               <th className="py-2 pr-3 font-medium">{t('Channel')}</th><th className="py-2 pr-3 font-medium text-right">{t('Messages')}</th><th className="py-2 pr-3 font-medium">{t('Health')}</th><th className="py-2 font-medium">{t('Encryption')}</th>
             </tr></thead>
             <tbody>
@@ -553,7 +553,7 @@ export default function CommunityAnalytics({ communityId, community: initialComm
                 const last = lastByChannel[c.id];
                 const health = n === null ? '—' : n === 0 ? t('Dormant') : posts ? (last && Date.now() - last < 7 * 86_400_000 ? t('Active') : t('Quiet')) : t('Has messages');
                 return (
-                  <tr key={c.id} className="border-b border-[#f2f4f7]">
+                  <tr key={c.id} className="border-b border-[#f2ede4]">
                     <td className="py-2.5 pr-3 font-medium" style={{ color: INK }}>#{c.name}</td>
                     <td className="py-2.5 pr-3 text-right tabular-nums" style={{ color: INK }}>{formatCount(n)}</td>
                     <td className="py-2.5 pr-3" style={{ color: INK_2 }}>{health}</td>

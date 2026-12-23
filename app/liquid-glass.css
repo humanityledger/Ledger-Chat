@@ -97,9 +97,9 @@ html[data-lg-fx] .lg-lens::after {
   border-radius: inherit;
   pointer-events: none;
   background:
-    radial-gradient(var(--lg-r, 120px) circle at var(--lg-x, 50%) var(--lg-y, -20%), rgba(255, 255, 255, var(--lg-spec, 0.9)) 0%, rgba(255, 255, 255, 0) 48%),
-    radial-gradient(var(--lg-r, 120px) circle at var(--lg-x, 50%) var(--lg-y, -20%), rgba(16, 24, 40, 0) 38%, rgba(16, 24, 40, var(--lg-shade, 0.06)) 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, var(--lg-rim, 0.7));
+    radial-gradient(var(--lg-r, 120px) circle at var(--lg-x, 50%) var(--lg-y, -20%), rgba(255, 249, 242, var(--lg-spec, 0.9)) 0%, rgba(255, 249, 242, 0) 48%),
+    radial-gradient(var(--lg-r, 120px) circle at var(--lg-x, 50%) var(--lg-y, -20%), rgba(20, 25, 0, 0) 38%, rgba(20, 25, 0, var(--lg-shade, 0.06)) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 249, 242, var(--lg-rim, 0.7));
   opacity: var(--lg-o, 0);
   transition: opacity var(--lg-o-ms, 380ms) ease-out;
 }
@@ -116,16 +116,16 @@ html[data-lg-fx] .lg-lens-dark [data-lg-lit="press"] { --lg-spec: 0.3; --lg-shad
   transition: background-color 280ms ease, box-shadow 280ms ease, opacity 200ms ease;
 }
 [role="switch"].lg-recessed {
-  background: rgba(118, 122, 132, 0.16);
-  box-shadow: inset 0 1px 2px rgba(16, 24, 40, 0.10), inset 0 0 0 0.5px rgba(16, 24, 40, 0.06);
+  background: rgba(117, 120, 105, 0.16);
+  box-shadow: inset 0 1px 2px rgba(20, 25, 0, 0.10), inset 0 0 0 0.5px rgba(20, 25, 0, 0.06);
 }
 [role="switch"]:is(.lg-ink, .lg-recessed) > span {
-  background: radial-gradient(120% 120% at 50% 18%, #ffffff 0%, #ffffff 45%, #eef1f5 100%) !important;
+  background: radial-gradient(120% 120% at 50% 18%, #fff9f2 0%, #fff9f2 45%, #f2ede4 100%) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    inset 0 -1px 1px rgba(16, 24, 40, 0.08),
-    0 0 0 0.5px rgba(16, 24, 40, 0.10),
-    0 3px 8px -1px rgba(16, 24, 40, 0.28) !important;
+    inset 0 1px 0 rgba(255, 249, 242, 1),
+    inset 0 -1px 1px rgba(20, 25, 0, 0.08),
+    0 0 0 0.5px rgba(20, 25, 0, 0.10),
+    0 3px 8px -1px rgba(20, 25, 0, 0.28) !important;
   transform-origin: center;
   transition-property: transform !important;
   transition-duration: var(--lg-dur-glide) !important;
@@ -139,7 +139,7 @@ html[data-lg-fx] [role="switch"][data-lg-press]:is(.lg-ink, .lg-recessed) > span
 
 /* The switch of the design standard (LdSwitch), the same drop: it stretches while held and glides across. */
 .ld-switch__knob {
-  background: radial-gradient(120% 120% at 50% 18%, #ffffff 0%, #ffffff 45%, #eef1f5 100%);
+  background: radial-gradient(120% 120% at 50% 18%, #fff9f2 0%, #fff9f2 45%, #f2ede4 100%);
   transition: transform var(--lg-dur-glide) var(--lg-spring-glide), scale 180ms var(--lg-ease-press);
 }
 /* Moved by transform, not by the row's alignment, which cannot be animated. */
@@ -154,11 +154,11 @@ html[data-lg-fx] [role="switch"][data-lg-press]:is(.lg-ink, .lg-recessed) > span
   inset: 0;
   z-index: 0;
   border-radius: inherit;
-  background: linear-gradient(160deg, #ffffff, #fbfbfc);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 1px 2px rgba(16, 24, 40, 0.08), 0 0 0 0.5px rgba(16, 24, 40, 0.07), 0 6px 14px -8px rgba(16, 24, 40, 0.22);
+  background: linear-gradient(160deg, #fff9f2, #f9f3ea);
+  box-shadow: inset 0 1px 0 rgba(255, 249, 242, 1), 0 1px 2px rgba(20, 25, 0, 0.08), 0 0 0 0.5px rgba(20, 25, 0, 0.07), 0 6px 14px -8px rgba(20, 25, 0, 0.22);
 }
 .lg-seg-thumb-gold {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 1px 2px rgba(16, 24, 40, 0.08), 0 0 0 0.5px rgba(16, 24, 40, 0.07), inset 0 -2px 0 #e7b84a;
+  box-shadow: inset 0 1px 0 rgba(255, 249, 242, 1), 0 1px 2px rgba(20, 25, 0, 0.08), 0 0 0 0.5px rgba(20, 25, 0, 0.07), inset 0 -2px 0 #e7b84a;
 }
 
 /* 6. THE DOCK ----------------------------------------------------------------------------------
@@ -166,7 +166,7 @@ html[data-lg-fx] [role="switch"][data-lg-press]:is(.lg-ink, .lg-recessed) > span
    stays legible. Its lens is the drop of section 8 (until 22 Dec 2026 it had one of its own). */
 .lg-dock {
   background-image:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, rgba(255, 249, 242, 0.34) 0%, rgba(255, 249, 242, 0) 55%),
     var(--lg-sheen);
 }
 
@@ -221,19 +221,19 @@ html[data-lg-fx] [role="switch"][data-lg-press]:is(.lg-ink, .lg-recessed) > span
   box-shadow: none !important;
 }
 .lg-tabs[data-lg-tabs="pearl"] > .lg-tabs__lens {
-  background-color: rgba(255, 255, 255, 0.96);
-  background-image: linear-gradient(180deg, #ffffff, rgba(247, 248, 251, 0.94));
+  background-color: rgba(255, 249, 242, 0.96);
+  background-image: linear-gradient(180deg, #fff9f2, rgba(249, 243, 234, 0.94));
   box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 1px rgba(16, 24, 40, 0.05),
-    0 0 0 0.5px rgba(16, 24, 40, 0.09),
-    0 1px 2px rgba(16, 24, 40, 0.08),
-    0 6px 14px -8px rgba(16, 24, 40, 0.24);
+    inset 0 1px 0 #fff9f2,
+    inset 0 -1px 1px rgba(20, 25, 0, 0.05),
+    0 0 0 0.5px rgba(20, 25, 0, 0.09),
+    0 1px 2px rgba(20, 25, 0, 0.08),
+    0 6px 14px -8px rgba(20, 25, 0, 0.24);
 }
 .lg-tabs[data-lg-tabs="ink"] > .lg-tabs__lens {
-  background-color: rgba(21, 23, 28, 0.94);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 55%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 2px 5px -2px rgba(16, 24, 40, 0.4);
+  background-color: rgba(20, 25, 0, 0.94);
+  background-image: linear-gradient(180deg, rgba(255, 249, 242, 0.14), rgba(255, 249, 242, 0) 55%);
+  box-shadow: inset 0 1px 0 rgba(255, 249, 242, 0.24), 0 2px 5px -2px rgba(20, 25, 0, 0.4);
 }
 /* White text waits for the dark drop to get there; dark text comes back at once. */
 .lg-tabs[data-lg-tabs="ink"][data-lg-ready] > :not(.lg-tabs__lens) { transition: color 120ms ease; }
@@ -244,20 +244,20 @@ html[data-lg-fx] [role="switch"][data-lg-press]:is(.lg-ink, .lg-recessed) > span
   z-index: 2;
   background-image: none;
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.85),
-    inset 0 2px 3px rgba(255, 255, 255, 0.9),
-    inset 0 -2px 4px rgba(16, 24, 40, 0.10),
-    0 0 0 0.5px rgba(16, 24, 40, 0.14),
-    0 14px 30px -12px rgba(16, 24, 40, 0.42),
-    0 4px 10px -5px rgba(16, 24, 40, 0.22);
+    inset 0 0 0 1px rgba(255, 249, 242, 0.85),
+    inset 0 2px 3px rgba(255, 249, 242, 0.9),
+    inset 0 -2px 4px rgba(20, 25, 0, 0.10),
+    0 0 0 0.5px rgba(20, 25, 0, 0.14),
+    0 14px 30px -12px rgba(20, 25, 0, 0.42),
+    0 4px 10px -5px rgba(20, 25, 0, 0.22);
 }
 /* Solid ground under the enlarged labels, or the ones behind would show twice. */
-.lg-tabs[data-lg-held] > .lg-tabs__lens { background-color: #fbfbfc; }
+.lg-tabs[data-lg-held] > .lg-tabs__lens { background-color: #f9f3ea; }
 .lg-tabs__glass { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
 .lg-tabs__optic { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 /* While it is out, every label is dark: the drop is clear over them in both tones. */
 .lg-tabs[data-lg-held] > :not(.lg-tabs__lens),
-.lg-tabs__optic > * { color: #15171c !important; transition: none !important; }
+.lg-tabs__optic > * { color: #141900 !important; transition: none !important; }
 .lg-tabs__optic > * { background: transparent !important; box-shadow: none !important; }
 /* The light on the drop: where it enters, and the faint colours of its edge. */
 .lg-tabs__lens::before,
@@ -273,15 +273,15 @@ html[data-lg-fx] [role="switch"][data-lg-press]:is(.lg-ink, .lg-recessed) > span
 }
 .lg-tabs__lens::before {
   background:
-    radial-gradient(60% 80% at 24% 0%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 62%),
-    radial-gradient(80% 90% at 78% 118%, rgba(16, 24, 40, 0.08) 0%, rgba(16, 24, 40, 0) 60%);
+    radial-gradient(60% 80% at 24% 0%, rgba(255, 249, 242, 0.75) 0%, rgba(255, 249, 242, 0) 62%),
+    radial-gradient(80% 90% at 78% 118%, rgba(20, 25, 0, 0.08) 0%, rgba(20, 25, 0, 0) 60%);
 }
 .lg-tabs__lens::after {
   padding: 1.5px;
-  background: conic-gradient(from 210deg, rgba(255, 255, 255, 0.95), rgba(150, 205, 255, 0.6), rgba(255, 255, 255, 0.95), rgba(255, 190, 225, 0.55), rgba(255, 255, 255, 0.95), rgba(190, 255, 215, 0.5), rgba(255, 255, 255, 0.95));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  background: conic-gradient(from 210deg, rgba(255, 249, 242, 0.95), rgba(182, 184, 176, 0.6), rgba(255, 249, 242, 0.95), rgba(255, 190, 225, 0.55), rgba(255, 249, 242, 0.95), rgba(250, 255, 230, 0.5), rgba(255, 249, 242, 0.95));
+  -webkit-mask: linear-gradient(#141900 0 0) content-box, linear-gradient(#141900 0 0);
   -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#141900 0 0) content-box exclude, linear-gradient(#141900 0 0);
 }
 .lg-tabs[data-lg-held] > .lg-tabs__lens::before,
 .lg-tabs[data-lg-held] > .lg-tabs__lens::after { opacity: 1; }
@@ -297,11 +297,11 @@ html[data-lg-fx] [role="switch"][data-lg-press]:is(.lg-ink, .lg-recessed) > span
    what costs; solid is porcelain without blur, the same as Reduce Transparency. */
 html[data-lg-tier="lite"] :is(.lg-bar, .ld-header, .ld-bar) { -webkit-backdrop-filter: blur(10px) saturate(160%); backdrop-filter: blur(10px) saturate(160%); }
 html[data-lg-tier="lite"] :is(.lg-dock, .lg-composer, .lg-orb, .lg-sheet, .lg-drawer, .ld-sheet, .lg-smoke) { -webkit-backdrop-filter: blur(12px) saturate(170%); backdrop-filter: blur(12px) saturate(170%); }
-html[data-lg-tier="lite"] :is(.lg-scrim, .ld-scrim) { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(28, 32, 40, 0.30); }
+html[data-lg-tier="lite"] :is(.lg-scrim, .ld-scrim) { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(20, 25, 0, 0.30); }
 html[data-lg-tier="solid"] :is(.lg-bar, .lg-dock, .lg-composer, .lg-orb, .lg-sheet, .lg-drawer, .lg-scrim, .lg-smoke, .ld-header, .ld-bar, .ld-sheet, .ld-scrim) { -webkit-backdrop-filter: none; backdrop-filter: none; }
-html[data-lg-tier="solid"] :is(.lg-bar, .lg-dock, .lg-composer, .lg-orb:not(.lg-orb-active), .lg-sheet, .lg-drawer, .ld-header, .ld-bar, .ld-sheet) { background-color: #fbfbfa; }
-html[data-lg-tier="solid"] :is(.lg-scrim, .ld-scrim) { background: rgba(20, 22, 28, 0.38); }
-html[data-lg-tier="solid"] .lg-smoke { background-color: rgba(20, 22, 28, 0.78); }
+html[data-lg-tier="solid"] :is(.lg-bar, .lg-dock, .lg-composer, .lg-orb:not(.lg-orb-active), .lg-sheet, .lg-drawer, .ld-header, .ld-bar, .ld-sheet) { background-color: #f9f3ea; }
+html[data-lg-tier="solid"] :is(.lg-scrim, .ld-scrim) { background: rgba(20, 25, 0, 0.38); }
+html[data-lg-tier="solid"] .lg-smoke { background-color: rgba(20, 25, 0, 0.78); }
 
 @media (prefers-reduced-motion: reduce) {
   .lg-tabs__lens, .lg-tabs__lens::before, .lg-tabs__lens::after { transition: none; }

@@ -19,10 +19,10 @@ function Vis({ i }: { i: number }) {
   if (i === 0) {
     return (
       <svg viewBox="0 0 220 120" aria-hidden="true" className={`${s.pv} ${s.pv1}`}>
-        <rect x="30" y="38" width="160" height="44" rx="8" fill="#fff" stroke="#15171c" />
-        <text x="46" y="67" style={{ fontFamily: 'var(--mono)' }} fontSize="20" fill="#15171c">{AMOUNT}</text>
-        <rect x="112" y="50" width="1.5" height="20" fill="#15171c" />
-        <text x="170" y="66" textAnchor="end" fontSize="11" fill="#5f6673">USDC</text>
+        <rect x="30" y="38" width="160" height="44" rx="8" fill="#fff9f2" stroke="#141900" />
+        <text x="46" y="67" style={{ fontFamily: 'var(--mono)' }} fontSize="20" fill="#141900">{AMOUNT}</text>
+        <rect x="112" y="50" width="1.5" height="20" fill="#141900" />
+        <text x="170" y="66" textAnchor="end" fontSize="11" fill="#626554">USDC</text>
       </svg>
     );
   }
@@ -30,11 +30,11 @@ function Vis({ i }: { i: number }) {
     return (
       <svg viewBox="0 0 220 120" aria-hidden="true" className={`${s.pv} ${s.pv2}`}>
         <g className={s.fold}>
-          <text x="110" y="67" textAnchor="middle" style={{ fontFamily: 'var(--mono)' }} fontSize="20" fill="#15171c">{AMOUNT}</text>
+          <text x="110" y="67" textAnchor="middle" style={{ fontFamily: 'var(--mono)' }} fontSize="20" fill="#141900">{AMOUNT}</text>
         </g>
         <g className={s.lattice}>
           {Array.from({ length: 25 }, (_, k) => (
-            <rect key={k} x={85 + (k % 5) * 10} y={35 + Math.floor(k / 5) * 10} width="8" height="8" rx="1" fill="#15171c" opacity={k % 3 === 0 ? 0.25 : k % 4 === 1 ? 0.55 : 1} />
+            <rect key={k} x={85 + (k % 5) * 10} y={35 + Math.floor(k / 5) * 10} width="8" height="8" rx="1" fill="#141900" opacity={k % 3 === 0 ? 0.25 : k % 4 === 1 ? 0.55 : 1} />
           ))}
         </g>
       </svg>
@@ -43,27 +43,27 @@ function Vis({ i }: { i: number }) {
   if (i === 2) {
     return (
       <svg viewBox="0 0 220 120" aria-hidden="true" className={`${s.pv} ${s.pv3}`}>
-        <line x1="34" y1="60" x2="176" y2="60" stroke="#c9ced8" strokeDasharray="3 4" />
-        <circle cx="182" cy="60" r="18" fill="#fff" stroke="#15171c" />
-        <text x="182" y="64" textAnchor="middle" fontSize="10" style={{ fontFamily: 'var(--mono)' }} fill="#15171c">Aztec</text>
+        <line x1="34" y1="60" x2="176" y2="60" stroke="#d3d4ce" strokeDasharray="3 4" />
+        <circle cx="182" cy="60" r="18" fill="#fff9f2" stroke="#141900" />
+        <text x="182" y="64" textAnchor="middle" fontSize="10" style={{ fontFamily: 'var(--mono)' }} fill="#141900">Aztec</text>
         <g className={s.packet}>
           {Array.from({ length: 9 }, (_, k) => (
-            <rect key={k} x={30 + (k % 3) * 7} y={50 + Math.floor(k / 3) * 7} width="5" height="5" rx="1" fill="#15171c" />
+            <rect key={k} x={30 + (k % 3) * 7} y={50 + Math.floor(k / 3) * 7} width="5" height="5" rx="1" fill="#141900" />
           ))}
         </g>
         <g className={s.check}>
-          <circle cx="182" cy="26" r="9" fill="#10b981" />
-          <path d="M177.5 26.2l3 3 5-5.4" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="182" cy="26" r="9" fill="#6f9400" />
+          <path d="M177.5 26.2l3 3 5-5.4" fill="none" stroke="#fff9f2" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </g>
       </svg>
     );
   }
   return (
     <svg viewBox="0 0 220 120" aria-hidden="true" className={`${s.pv} ${s.pv4}`}>
-      <rect x="30" y="34" width="160" height="52" rx="8" fill="#fff" stroke="#c9ced8" />
-      <text x="46" y="56" fontSize="11" fill="#5f6673">{t("Received, private")}</text>
-      <text x="46" y="76" style={{ fontFamily: 'var(--mono)' }} fontSize="18" fill="#15171c">{AMOUNT}</text>
-      <path d="M166 52.5V49a5 5 0 0 1 10 0v3.5M164 52.5h14v11h-14z" fill="none" stroke="#15171c" strokeWidth="1.3" strokeLinejoin="round" />
+      <rect x="30" y="34" width="160" height="52" rx="8" fill="#fff9f2" stroke="#d3d4ce" />
+      <text x="46" y="56" fontSize="11" fill="#626554">{t("Received, private")}</text>
+      <text x="46" y="76" style={{ fontFamily: 'var(--mono)' }} fontSize="18" fill="#141900">{AMOUNT}</text>
+      <path d="M166 52.5V49a5 5 0 0 1 10 0v3.5M164 52.5h14v11h-14z" fill="none" stroke="#141900" strokeWidth="1.3" strokeLinejoin="round" />
     </svg>
   );
 }

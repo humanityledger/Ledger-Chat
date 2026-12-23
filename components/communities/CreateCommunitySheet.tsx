@@ -149,8 +149,8 @@ export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose
     await navigator.clipboard?.writeText(link).then(() => toast.success(t('Invite link copied')), () => {});
   };
 
-  const field = 'w-full px-4 py-3 rounded-2xl lg-recessed border border-transparent text-[16px] text-[#15171c] placeholder:text-[#8a919c] outline-none focus:bg-white focus:border-[#15171c] transition-colors';
-  const primary = 'lg-ink w-full min-h-[52px] rounded-2xl bg-[#15171c] text-white text-[16px] font-semibold disabled:opacity-40';
+  const field = 'w-full px-4 py-3 rounded-2xl lg-recessed border border-transparent text-[16px] text-[#141900] placeholder:text-[#93958a] outline-none focus:bg-white focus:border-[#141900] transition-colors';
+  const primary = 'lg-ink w-full min-h-[52px] rounded-2xl bg-[#141900] text-white text-[16px] font-semibold disabled:opacity-40';
   const stepNo = createStepNumber(step);
 
   return (
@@ -169,7 +169,7 @@ export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose
         {step === 'basics' && (
           <div className="px-6 pb-2" data-testid="create-community-basics">
             <div className="flex flex-col items-center pt-2 pb-5">
-              <WalletGlyph address={seed} size={72} />
+              <span className="block w-[72px] h-[72px]"><WalletGlyph address={seed} size={72} /></span>
               <p className="ld-meta text-center mt-3 max-w-[320px]" data-testid="create-community-privacy">{isPrivate ? t('Posts are end-to-end encrypted. Only members can read them; our server never stores them.') : t(OPEN_VISIBILITY_SENTENCE)}</p>
             </div>
             <label className="block ld-meta font-semibold mb-1.5" style={{ color: 'var(--ld-ink)' }} htmlFor="cc-name">{t('Name')}</label>
@@ -217,16 +217,16 @@ export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose
 
         {step === 'done' && created && (
           <div className="px-6 pb-2 flex flex-col items-center text-center">
-            <span className="w-14 h-14 rounded-full bg-[#e6f6ec] text-[#15803d] grid place-items-center mb-3"><Check size={28} strokeWidth={2.4} /></span>
-            <h2 className="text-[22px] font-semibold text-[#15171c]">{t('{name} is ready', { name })}</h2>
-            <p className="text-[14px] text-[#5b606b] mt-1 mb-4">{t('Invite people with this link or QR code. You are the owner.')}</p>
+            <span className="w-14 h-14 rounded-full bg-[#faffe6] text-[#3d6b00] grid place-items-center mb-3"><Check size={28} strokeWidth={2.4} /></span>
+            <h2 className="text-[22px] text-[#141900] font-display font-normal leading-[1.06] tracking-[-0.045em]">{t('{name} is ready', { name })}</h2>
+            <p className="text-[14px] text-[#626554] mt-1 mb-4">{t('Invite people with this link or QR code. You are the owner.')}</p>
             {link && (
               <>
                 <div className="p-3 rounded-3xl lg-sheet border"><BrandedQr value={link} title={t('Invite QR code')} style={{ width: 188, height: 188 }} /></div>
                 <button type="button" onClick={() => navigator.clipboard?.writeText(link).then(() => toast.success(t('Invite link copied')), () => {})} className="mt-3 w-full flex items-center gap-2 rounded-2xl lg-recessed px-4 min-h-[48px] text-left">
-                  <span className="flex-1 min-w-0 truncate font-mono text-[13px] text-[#3d424b]">{link}</span><Copy size={16} aria-hidden="true" />
+                  <span className="flex-1 min-w-0 truncate font-mono text-[13px] text-[#4b4f3b]">{link}</span><Copy size={16} aria-hidden="true" />
                 </button>
-                <button type="button" onClick={() => void share()} className="mt-2 w-full min-h-[48px] rounded-2xl border border-[#d5d9e0] text-[15px] font-semibold text-[#15171c] inline-flex items-center justify-center gap-2"><Share2 size={17} />{t('Share invite')}</button>
+                <button type="button" onClick={() => void share()} className="mt-2 w-full min-h-[48px] rounded-2xl border border-[#d3d4ce] text-[15px] font-semibold text-[#141900] inline-flex items-center justify-center gap-2"><Share2 size={17} />{t('Share invite')}</button>
               </>
             )}
             <button type="button" onClick={() => { onOpen(created.id); onClose(); }} className={`${primary} mt-3`}>{t('Open community')}</button>

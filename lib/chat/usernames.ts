@@ -6,7 +6,7 @@
  *   - One per account. Unique in the world: the database holds the canonical form under a unique
  *     index, so two accounts can never save the same name, even when they try at the same instant.
  *   - Canonical form = lowercase ASCII. Only a–z, 0–9 and "_", plus an optional ".digits" ending
- *     (stefan, stefan_c, stefan.01). ASCII only, so no look-alike letters from other scripts can
+ *     (marina, marina_c, marina.01). ASCII only, so no look-alike letters from other scripts can
  *     imitate someone else's name.
  *   - Found by exact name only. Nobody can list the directory by typing a few letters.
  *   - A profile link (and its QR code) carries a random token, not the name. Resetting the link
@@ -121,14 +121,15 @@ export function parseProfileLink(text: string): string | null {
 
 /** Card colours for the profile QR code. The code itself is always dark on white, so it scans. */
 export const QR_COLORS = [
-  { id: 'ink', name: 'Ink', card: '#15171C', text: '#FFFFFF' },
+  { id: 'ink', name: 'Ink', card: '#141900', text: '#FFF9F2' },
+  { id: 'lime', name: 'Lime', card: '#C8FA00', text: '#141900' },
   { id: 'violet', name: 'Violet', card: '#5200FF', text: '#FFFFFF' },
   { id: 'blue', name: 'Blue', card: '#2754D6', text: '#FFFFFF' },
   { id: 'teal', name: 'Teal', card: '#0E7C86', text: '#FFFFFF' },
   { id: 'green', name: 'Green', card: '#0A7A55', text: '#FFFFFF' },
   { id: 'amber', name: 'Amber', card: '#B54708', text: '#FFFFFF' },
   { id: 'rose', name: 'Rose', card: '#C01048', text: '#FFFFFF' },
-  { id: 'mist', name: 'Mist', card: '#E4E7EC', text: '#15171C' },
+  { id: 'mist', name: 'Mist', card: '#E8E8E6', text: '#141900' },
 ] as const;
 export type QrColorId = (typeof QR_COLORS)[number]['id'];
 export const qrColor = (id: string | null | undefined) => QR_COLORS.find((c) => c.id === id) ?? QR_COLORS[0];

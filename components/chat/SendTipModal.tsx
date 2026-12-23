@@ -125,32 +125,32 @@ export function SendTipModal({ open, onClose, recipientAddress, recipientName, o
 
   return (
     <div className="lg-scrim fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="tip-title">
-      <div className="bg-white rounded-2xl max-w-sm w-full p-6 border border-[#E4E7EC] space-y-5">
+      <div className="bg-white rounded-2xl max-w-sm w-full p-6 border border-[#E8E8E6] space-y-5">
         <div className="flex items-center justify-between">
-          <h2 id="tip-title" className="text-[15px] font-semibold text-[#15171C]">
+          <h2 id="tip-title" className="text-[15px] font-semibold text-[#141900]">
             {tr("Send a tip")}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label={tr("Close")}
-            className="w-11 h-11 -mr-2 rounded-xl flex items-center justify-center text-[#475467] hover:bg-[#F7F8FA] transition-colors duration-150 ease-out"
+            className="w-11 h-11 -mr-2 rounded-xl flex items-center justify-center text-[#4b4f3b] hover:bg-[#F9F3EA] transition-colors duration-150 ease-out"
           >
             <X size={18} strokeWidth={1.75} />
           </button>
         </div>
 
-        <div className="flex items-center gap-3 p-3 bg-[#F7F8FA] border border-[#E4E7EC] rounded-xl">
-          <div className="icon-btn w-10 h-10 rounded-full bg-[#15171C] flex items-center justify-center text-white font-semibold text-[13px] shrink-0">
+        <div className="flex items-center gap-3 p-3 bg-[#F9F3EA] border border-[#E8E8E6] rounded-xl">
+          <div className="icon-btn w-10 h-10 rounded-full bg-[#141900] flex items-center justify-center text-white font-semibold text-[13px] shrink-0">
             {recipientName ? recipientName.slice(0, 2).toUpperCase() : 'W'}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-semibold text-[#15171C] truncate">{recipientName || tr("Recipient")}</p>
-            <p className="text-[12.5px] tabular-nums text-[#475467] truncate">{recipientAddress}</p>
+            <p className="text-[14px] font-semibold text-[#141900] truncate">{recipientName || tr("Recipient")}</p>
+            <p className="text-[12.5px] tabular-nums text-[#4b4f3b] truncate">{recipientAddress}</p>
           </div>
         </div>
 
-        <p className="text-[12.5px] leading-relaxed text-[#475467]">
+        <p className="text-[12.5px] leading-relaxed text-[#4b4f3b]">
           {tr("A public transfer on Ethereum mainnet from your wallet. It is not private and cannot be undone.")}
         </p>
 
@@ -166,7 +166,7 @@ export function SendTipModal({ open, onClose, recipientAddress, recipientName, o
                 setAmount(PRESETS[t][1]);
               }}
               className={`min-h-[44px] rounded-xl text-[13px] font-semibold border transition-colors duration-150 ease-out ${
-                token === t ? 'bg-white text-[#15171C] border-[#15171C]' : 'bg-[#F7F8FA] text-[#475467] border-[#E4E7EC] hover:bg-white'
+                token === t ? 'bg-white text-[#141900] border-[#141900]' : 'bg-[#F9F3EA] text-[#4b4f3b] border-[#E8E8E6] hover:bg-white'
               }`}
             >
               {t}
@@ -181,7 +181,7 @@ export function SendTipModal({ open, onClose, recipientAddress, recipientName, o
               type="button"
               onClick={() => setAmount(p)}
               className={`min-h-[44px] rounded-xl text-[12.5px] font-semibold tabular-nums transition-colors duration-150 ease-out ${
-                amount === p ? 'bg-[#15171C] text-white' : 'bg-[#F7F8FA] text-[#475467] hover:bg-[#EFF1F4]'
+                amount === p ? 'bg-[#141900] text-white' : 'bg-[#F9F3EA] text-[#4b4f3b] hover:bg-[#F2EDE4]'
               }`}
             >
               {tr(p)}
@@ -190,7 +190,7 @@ export function SendTipModal({ open, onClose, recipientAddress, recipientName, o
         </div>
 
         <div>
-          <label htmlFor="tip-amount" className="text-[12.5px] font-semibold text-[#475467] block mb-1">{tr("Amount in {token}", { token })}
+          <label htmlFor="tip-amount" className="text-[12.5px] font-semibold text-[#4b4f3b] block mb-1">{tr("Amount in {token}", { token })}
           </label>
           <input
             id="tip-amount"
@@ -200,7 +200,7 @@ export function SendTipModal({ open, onClose, recipientAddress, recipientName, o
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             placeholder={tr(PRESETS[token][0])}
-            className="w-full min-h-[44px] px-4 bg-white border border-[#E4E7EC] rounded-xl outline-none text-[16px] font-semibold tabular-nums text-[#15171C] focus:border-[#15171C]"
+            className="w-full min-h-[44px] px-4 bg-white border border-[#E8E8E6] rounded-xl outline-none text-[16px] font-semibold tabular-nums text-[#141900] focus:border-[#141900]"
           />
           {amount.trim() !== '' && units === null && (
             <p className="mt-1.5 text-[12.5px] text-[#B42318]" role="alert">
@@ -213,7 +213,7 @@ export function SendTipModal({ open, onClose, recipientAddress, recipientName, o
           type="button"
           onClick={handleSendTip}
           disabled={isSending || units === null || !recipientOk}
-          className="w-full min-h-[48px] bg-[#15171C] text-white font-semibold rounded-xl text-[14px] flex items-center justify-center gap-2 disabled:opacity-50 transition-colors duration-150 ease-out"
+          className="w-full min-h-[48px] bg-[#141900] text-white font-semibold rounded-xl text-[14px] flex items-center justify-center gap-2 disabled:opacity-50 transition-colors duration-150 ease-out"
         >
           {isSending ? (
             tr("Confirm in your wallet…")

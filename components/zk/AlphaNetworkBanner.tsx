@@ -144,11 +144,11 @@ export function NetworkStatusPill({ className = '' }: { className?: string }) {
       className={`inline-flex items-center gap-1.5 text-[11.5px] font-medium px-2.5 py-1 rounded-full border ${
         ALPHA
           ? 'bg-[#FFF7ED] border-[#FED7AA] text-[#9A3412]'
-          : 'bg-[#F0FDF4] border-[#BBF7D0] text-[#166534]'
+          : 'bg-[#FAFFE6] border-[#FAFFE6] text-[#3d6b00]'
       } ${className}`}
     >
       <span
-        className={`w-1.5 h-1.5 rounded-full ${ALPHA ? 'bg-[#F97316]' : 'bg-[#22C55E]'}`}
+        className={`w-1.5 h-1.5 rounded-full ${ALPHA ? 'bg-[#F97316]' : 'bg-[#6F9400]'}`}
         aria-hidden="true"
       />
       {ALPHA ? t("Aztec Alpha · Ethereum mainnet") : t("Aztec test network")}
@@ -171,16 +171,16 @@ export function AlphaInfoBox({ className = '' }: { className?: string }) {
     { icon: <Undo2 size={15} strokeWidth={1.9} />, text: t("Transactions cannot be reversed") },
   ];
   return (
-    <section className={`lg-card rounded-[24px] border border-[#eef0f3] bg-white ${className}`} aria-label={t("How the private wallet works")}>
+    <section className={`lg-card rounded-[24px] border border-[#f2ede4] bg-white ${className}`} aria-label={t("How the private wallet works")}>
       <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
-        <p className="text-[16px] font-semibold tracking-[-0.01em] text-[#15171C]">{t("How it works")}</p>
-        <span className="rounded-full bg-[#F4F5F7] px-2.5 py-0.5 text-[12px] font-medium text-[#5b606b]">{t("Aztec Alpha")}</span>
+        <p className="text-[16px] font-semibold tracking-[-0.01em] text-[#141900]">{t("How it works")}</p>
+        <span className="rounded-full bg-[#F2EDE4] px-2.5 py-0.5 text-[12px] font-medium text-[#626554]">{t("Aztec Alpha")}</span>
       </div>
-      <ul className="divide-y divide-[#F0F1F4] border-t border-[#F0F1F4]">
+      <ul className="divide-y divide-[#F2EDE4] border-t border-[#F2EDE4]">
         {rows.map((r) => (
           <li key={r.text} className="flex items-start gap-3 px-5 py-3">
-            <span className={`mt-[1px] shrink-0 ${r.warn ? 'text-[#B54708]' : 'text-[#8A909C]'}`} aria-hidden="true">{r.icon}</span>
-            <span className={`text-[14px] leading-snug ${r.warn ? 'text-[#93370D] font-medium' : 'text-[#3d424b]'}`}>{r.text}</span>
+            <span className={`mt-[1px] shrink-0 ${r.warn ? 'text-[#B54708]' : 'text-[#93958A]'}`} aria-hidden="true">{r.icon}</span>
+            <span className={`text-[14px] leading-snug ${r.warn ? 'text-[#93370D] font-medium' : 'text-[#4b4f3b]'}`}>{r.text}</span>
           </li>
         ))}
       </ul>

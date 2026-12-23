@@ -63,11 +63,11 @@ function ScanLine({ active }: { active: boolean }) {
       }}
       viewBox={`0 0 ${VIEWFINDER_SIZE} ${VIEWFINDER_SIZE}`}
     >
-      <path d={path} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth={3} />
+      <path d={path} fill="none" stroke="rgba(255,249,242,0.12)" strokeWidth={3} />
       <path
         d={path}
         fill="none"
-        stroke="#FFFFFF"
+        stroke="#FFF9F2"
         strokeWidth={3}
         strokeDasharray={`${PERIMETER * 0.22} ${PERIMETER * 0.78}`}
         style={{ animation: `qr-perimeter-scan 1.8s linear infinite` }}
@@ -395,7 +395,7 @@ function UniversalScanModalInner({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[1000] flex items-center justify-center bg-[#FFFFFF] overflow-y-auto py-[calc(2.5rem+env(safe-area-inset-top))] pb-[calc(2.5rem+env(safe-area-inset-bottom))]"
+          className="fixed inset-0 z-[1000] flex items-center justify-center bg-[#FFF9F2] overflow-y-auto py-[calc(2.5rem+env(safe-area-inset-top))] pb-[calc(2.5rem+env(safe-area-inset-bottom))]"
         >
           <button
             type="button"
@@ -417,7 +417,7 @@ function UniversalScanModalInner({
                 type="button"
                 onClick={() => setTab('camera')}
                 className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-[12px] font-black uppercase tracking-widest border transition-all ${
-                  tab === 'camera' ? 'bg-[#050505] text-white border-[#050505]' : 'bg-white text-[#5b606b] border-black/10'
+                  tab === 'camera' ? 'bg-[#141900] text-white border-[#141900]' : 'bg-white text-[#626554] border-black/10'
                 }`}
               >
                 <Camera size={13} />{" "}{tr("Camera")}
@@ -426,7 +426,7 @@ function UniversalScanModalInner({
                 type="button"
                 onClick={() => setTab('file')}
                 className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-[12px] font-black uppercase tracking-widest border transition-all ${
-                  tab === 'file' ? 'bg-[#050505] text-white border-[#050505]' : 'bg-white text-[#5b606b] border-black/10'
+                  tab === 'file' ? 'bg-[#141900] text-white border-[#141900]' : 'bg-white text-[#626554] border-black/10'
                 }`}
               >
                 <Upload size={13} />{" "}{tr("Gallery")}
@@ -446,7 +446,7 @@ function UniversalScanModalInner({
                   <p role="note" className="text-[12px] text-[#9a2a1a] bg-[#fff1ee] border border-[#f6c9bf] rounded-xl px-3 py-2 text-center max-w-[280px] leading-relaxed">
                     {tr("It will be able to read and send your messages. Only link it if you opened ledgerchat.org yourself on a computer in front of you. Never scan a code someone sent you.")}
                   </p>
-                  <p className="text-[12px] text-[#5b606b] text-center max-w-[260px] leading-relaxed">
+                  <p className="text-[12px] text-[#626554] text-center max-w-[260px] leading-relaxed">
                     {tr("Your wallet stays on this phone. You can unlink the computer at any time in Settings → Linked devices.")}
                   </p>
                   <button
@@ -465,7 +465,7 @@ function UniversalScanModalInner({
                       setStatus('idle');
                       initScanner();
                     }}
-                    className="text-[12px] text-[#5b606b] underline"
+                    className="text-[12px] text-[#626554] underline"
                   >
                     {tr("Cancel")}
                   </button>
@@ -481,8 +481,8 @@ function UniversalScanModalInner({
               )}
               {status === 'success' && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/95 z-30 gap-2">
-                  <CheckCircle className="text-[#050505]" size={40} />
-                  <p className="text-[12px] font-black uppercase tracking-widest text-[#050505]">{successLabel}</p>
+                  <CheckCircle className="text-[#141900]" size={40} />
+                  <p className="text-[12px] font-black uppercase tracking-widest text-[#141900]">{successLabel}</p>
                 </div>
               )}
               {status === 'error' && !needsWallet && errKind !== 'other' && (
@@ -552,11 +552,11 @@ function UniversalScanModalInner({
                       >
                         {tr("Connect Wallet")}
                       </button>
-                      <p className="text-[9px] text-[#5b606b]">{tr("Connect your wallet to link the session.")}</p>
+                      <p className="text-[9px] text-[#626554]">{tr("Connect your wallet to link the session.")}</p>
                     </>
                   ) : (
                     <>
-                      <a href="/privacy#qr-sync" className="text-[12px] underline text-[#5b606b]">
+                      <a href="/privacy#qr-sync" className="text-[12px] underline text-[#626554]">
                         {tr("What codes are supported?")}
                       </a>
                       <button
@@ -596,7 +596,7 @@ function UniversalScanModalInner({
               )}
               {tab === 'file' && (
                 <div className="flex flex-col items-center justify-center flex-1 p-6 gap-4">
-                  <label className="cursor-pointer flex items-center gap-2 px-6 py-3 bg-[#050505] text-white text-[12px] font-black uppercase rounded-xl hover:bg-black/90 transition-colors">
+                  <label className="cursor-pointer flex items-center gap-2 px-6 py-3 bg-[#141900] text-white text-[12px] font-black uppercase rounded-xl hover:bg-black/90 transition-colors">
                     {fileLoading ? <Loader2 className="animate-spin" size={13} /> : <Upload size={13} />}
                     {tr("Select image")}
                     <input type="file" accept="image/*" className="sr-only" onChange={handleFileChange} disabled={fileLoading} />
@@ -605,7 +605,7 @@ function UniversalScanModalInner({
               )}
             </div>
 
-            <p className="mt-5 text-[12px] text-center text-[#5b606b] font-medium max-w-[280px] leading-relaxed">{hint}</p>
+            <p className="mt-5 text-[12px] text-center text-[#626554] font-medium max-w-[280px] leading-relaxed">{hint}</p>
           </div>
         </motion.div>
       )}

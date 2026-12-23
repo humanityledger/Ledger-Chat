@@ -66,12 +66,12 @@ describe('Private Notes store', () => {
     expect(fs.readFileSync('components/chat/ContactInfoPanel.tsx', 'utf8')).toContain('if (!key || isPrivateNotesPeer(key)) return;');
   });
 
-  it('is pinned first in Chats with the book logo and the blue check', () => {
+  it('is pinned first in Chats with the book logo and its check', () => {
     const chat = fs.readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');
     expect(chat).toContain('<PrivateNotesRow active={privateNotesOpen}');
     const icons = fs.readFileSync('components/chat/PrivateNotesIcons.tsx', 'utf8');
     expect(icons).toContain('export function VerifiedBlueCheckBadge');
     expect(icons).toContain('export function PrivateNotesBookIcon');
-    expect(icons).toContain('fill="#1279C0"');
+    expect(icons).toContain('fill="#141900"');
   });
 });

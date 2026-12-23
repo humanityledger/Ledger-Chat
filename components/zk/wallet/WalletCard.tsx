@@ -126,7 +126,7 @@ export interface WalletCardProps {
   status: string;
   synced: boolean;
   aztecAddress: string;
-  /** The verified name shown with the gold tick ("Stefan C."), when the account passed ZKPassport. */
+  /** The verified name shown with the gold tick ("Ana G."), when the account passed ZKPassport. */
   holder?: string | null;
   verified?: boolean;
   testNote?: string | null;

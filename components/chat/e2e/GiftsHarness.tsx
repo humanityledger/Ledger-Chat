@@ -29,10 +29,10 @@ function Look() {
   const [show, setShow] = useState(false), [menu, setMenu] = useState(false), no = (): void => {};
   return (
     <div data-testid="gifts-look" className="min-h-screen bg-white">
-      <ConversationHeader avatar={<span className="block h-9 w-9 rounded-xl bg-[#cfe3d0]" />} displayName="0xc64a…090c" verified={false} online={false} typing={false} idle="Tap for contact info" disappearing={false} secret={false} verifiedE2E={false} pay={null} onBack={no} onOpenContactInfo={no} onVerify={no} onVoiceCall={no} onVideoCall={no} onToggleMenu={() => setMenu((v) => !v)} menuOpen={menu}
-        menu={menu && <HeaderMenu label="More options" onClose={() => setMenu(false)}>{['Contact info', 'Search in chat', 'Saved messages', 'Save contact', 'Verify encryption', 'Wallpaper', 'Private wallet'].map((x) => <button key={x} type="button" role="menuitem" className="block h-11 w-full px-3 text-left text-[14.5px] text-[#15171c]">{x}</button>)}</HeaderMenu>} />
-      <p className="p-4 text-[15px] leading-7 text-[#15171c]">{'Messages in this chat are end-to-end encrypted between your devices. '.repeat(14)}</p>
-      <button type="button" data-testid="give" className="fixed bottom-6 left-4 h-11 rounded-full bg-[#15171C] px-4 text-[14px] font-semibold text-white" onClick={() => setShow(true)}>Gift</button>
+      <ConversationHeader avatar={<span className="block h-9 w-9 rounded-xl bg-[#d3d4ce]" />} displayName="0xc64a…090c" verified={false} online={false} typing={false} idle="Tap for contact info" disappearing={false} secret={false} verifiedE2E={false} pay={null} onBack={no} onOpenContactInfo={no} onVerify={no} onVoiceCall={no} onVideoCall={no} onToggleMenu={() => setMenu((v) => !v)} menuOpen={menu}
+        menu={menu && <HeaderMenu label="More options" onClose={() => setMenu(false)}>{['Contact info', 'Search in chat', 'Saved messages', 'Save contact', 'Verify encryption', 'Wallpaper', 'Private wallet'].map((x) => <button key={x} type="button" role="menuitem" className="block h-11 w-full px-3 text-left text-[14.5px] text-[#141900]">{x}</button>)}</HeaderMenu>} />
+      <p className="p-4 text-[15px] leading-7 text-[#141900]">{'Messages in this chat are end-to-end encrypted between your devices. '.repeat(14)}</p>
+      <button type="button" data-testid="give" className="fixed bottom-6 left-4 h-11 rounded-full bg-[#141900] px-4 text-[14px] font-semibold text-white" onClick={() => setShow(true)}>Gift</button>
       {show && <GiftLook onClose={() => setShow(false)} />}
     </div>
   );
@@ -49,8 +49,8 @@ export default function GiftsHarness() {
   if (!it || !ready) return <p data-testid="gifts-harness-empty">No setup</p>;
   const send = (text: string): boolean => { if (out.no) return false; out.box.push(text); setMessages((m) => [...m, { id: crypto.randomUUID(), text, mine: true }]); return true; };
   return (
-    <div data-testid="gifts-harness" className="min-h-screen bg-[#F7F8FA] p-4 space-y-3">
-      <div className="flex items-center justify-between"><h1 className="text-[17px] font-semibold text-[#15171C]">{it.me}</h1><button type="button" data-testid="give" className="h-11 px-4 rounded-full bg-[#15171C] text-white text-[14px] font-semibold" onClick={() => setShop(true)}>Gift</button></div>
+    <div data-testid="gifts-harness" className="min-h-screen bg-[#F9F3EA] p-4 space-y-3">
+      <div className="flex items-center justify-between"><h1 className="text-[17px] font-semibold text-[#141900]">{it.me}</h1><button type="button" data-testid="give" className="h-11 px-4 rounded-full bg-[#141900] text-white text-[14px] font-semibold" onClick={() => setShop(true)}>Gift</button></div>
       {messages.map((m) => <div key={m.id} data-testid="message" className={m.mine ? 'flex justify-end' : 'flex justify-start'}><AgreementCard raw={m.text} isMe={m.mine} /></div>)}
       <div className="rounded-2xl bg-white"><GiftShelf address={privateKeyToAccount(it.key).address} own /></div>
       <div className="rounded-2xl bg-white" data-testid="peer-shelf"><GiftShelf address={it.peer.address} onGive={it.contract ? undefined : () => setShop(true)} /></div>

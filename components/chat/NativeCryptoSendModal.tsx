@@ -225,54 +225,54 @@ export function NativeCryptoSendModal({
       aria-labelledby="send-title"
     >
       <div
-        className="w-full max-w-[420px] bg-white rounded-t-[28px] sm:rounded-[24px] overflow-hidden border border-[#E4E7EC]"
+        className="w-full max-w-[420px] bg-white rounded-t-[28px] sm:rounded-[24px] overflow-hidden border border-[#E8E8E6]"
         style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 pt-6 pb-4">
           <div>
-            <h2 id="send-title" className="text-[20px] font-semibold text-[#15171C] tracking-tight">{title}</h2>
-            <p className="text-[12px] text-[#475467] tabular-nums mt-0.5">{tr("To: {0}", { 0: <span className="font-semibold text-[#15171C]">{shortAddr(recipientAddress)}</span> })}
+            <h2 id="send-title" className="text-[20px] font-semibold text-[#141900] tracking-tight">{title}</h2>
+            <p className="text-[12px] text-[#4b4f3b] tabular-nums mt-0.5">{tr("To: {0}", { 0: <span className="font-semibold text-[#141900]">{shortAddr(recipientAddress)}</span> })}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label={tr("Close")}
-            className="w-11 h-11 rounded-full bg-[#F7F8FA] flex items-center justify-center hover:bg-[#EFF1F4] transition-colors duration-150 ease-out"
+            className="w-11 h-11 rounded-full bg-[#F9F3EA] flex items-center justify-center hover:bg-[#F2EDE4] transition-colors duration-150 ease-out"
           >
-            <X size={16} strokeWidth={1.75} className="text-[#475467]" />
+            <X size={16} strokeWidth={1.75} className="text-[#4b4f3b]" />
           </button>
         </div>
 
         <div className="px-6 flex flex-col gap-4 pb-2">
           {/* Recipient check */}
-          <div className="flex items-start gap-3 bg-[#F7F8FA] border border-[#E4E7EC] rounded-2xl p-4">
-            <AlertTriangle size={18} strokeWidth={1.75} className="text-[#15171C] shrink-0 mt-0.5" />
+          <div className="flex items-start gap-3 bg-[#F9F3EA] border border-[#E8E8E6] rounded-2xl p-4">
+            <AlertTriangle size={18} strokeWidth={1.75} className="text-[#141900] shrink-0 mt-0.5" />
             <div className="min-w-0">
-              <p className="text-[13px] font-semibold text-[#15171C] mb-1">{tr("Check the address")}</p>
-              <p className="text-[12.5px] text-[#475467] leading-relaxed">
+              <p className="text-[13px] font-semibold text-[#141900] mb-1">{tr("Check the address")}</p>
+              <p className="text-[12.5px] text-[#4b4f3b] leading-relaxed">
                 {tr("Ethereum transfers cannot be reversed. Funds sent to a wrong address cannot be recovered.")}
               </p>
-              <div className="flex items-center gap-2 mt-2 bg-white rounded-xl pl-3 border border-[#E4E7EC]">
-                <span className="text-[12px] font-semibold tabular-nums text-[#15171C] break-all flex-1">{recipientAddress}</span>
+              <div className="flex items-center gap-2 mt-2 bg-white rounded-xl pl-3 border border-[#E8E8E6]">
+                <span className="text-[12px] font-semibold tabular-nums text-[#141900] break-all flex-1">{recipientAddress}</span>
                 <button
                   type="button"
                   onClick={copyAddress}
                   aria-label={tr("Copy address")}
-                  className="shrink-0 w-11 h-11 rounded-xl flex items-center justify-center hover:bg-[#F7F8FA] transition-colors duration-150 ease-out"
+                  className="shrink-0 w-11 h-11 rounded-xl flex items-center justify-center hover:bg-[#F9F3EA] transition-colors duration-150 ease-out"
                 >
-                  {copied ? <Check size={14} strokeWidth={1.75} className="text-[#166534]" /> : <Copy size={14} strokeWidth={1.75} className="text-[#475467]" />}
+                  {copied ? <Check size={14} strokeWidth={1.75} className="text-[#3d6b00]" /> : <Copy size={14} strokeWidth={1.75} className="text-[#4b4f3b]" />}
                 </button>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 bg-[#F7F8FA] border border-[#E4E7EC] rounded-2xl px-4 py-3">
-            <Lock size={16} strokeWidth={1.75} className="text-[#15171C] shrink-0" />
+          <div className="flex items-center gap-2 bg-[#F9F3EA] border border-[#E8E8E6] rounded-2xl px-4 py-3">
+            <Lock size={16} strokeWidth={1.75} className="text-[#141900] shrink-0" />
             <div>
-              <p className="text-[12px] font-semibold text-[#15171C]">{tr("Public payment on Ethereum mainnet")}</p>
-              <p className="text-[12px] text-[#475467] leading-relaxed">
+              <p className="text-[12px] font-semibold text-[#141900]">{tr("Public payment on Ethereum mainnet")}</p>
+              <p className="text-[12px] text-[#4b4f3b] leading-relaxed">
                 {tr("Signed in your own wallet. Anyone can see the amount, your address and the recipient on Ethereum.")}
               </p>
             </div>
@@ -285,32 +285,32 @@ export function NativeCryptoSendModal({
               onClick={() => !lockAmount && setShowTokenPicker(!showTokenPicker)}
               disabled={lockAmount}
               aria-expanded={showTokenPicker}
-              className="w-full min-h-[44px] flex items-center justify-between gap-3 bg-[#F7F8FA] border border-[#E4E7EC] rounded-2xl px-4 py-3 hover:bg-[#EFF1F4] transition-colors duration-150 ease-out"
+              className="w-full min-h-[44px] flex items-center justify-between gap-3 bg-[#F9F3EA] border border-[#E8E8E6] rounded-2xl px-4 py-3 hover:bg-[#F2EDE4] transition-colors duration-150 ease-out"
             >
               <div className="flex items-center gap-3">
                 {selectedToken.icon}
                 <div className="text-left">
-                  <p className="text-[15px] font-semibold text-[#15171C]">{selectedToken.symbol}</p>
-                  <p className="text-[12.5px] text-[#475467]">{selectedToken.name}</p>
+                  <p className="text-[15px] font-semibold text-[#141900]">{selectedToken.symbol}</p>
+                  <p className="text-[12.5px] text-[#4b4f3b]">{selectedToken.name}</p>
                 </div>
               </div>
-              <ChevronDown size={16} strokeWidth={1.75} className={`text-[#475467] ${showTokenPicker ? 'rotate-180' : ''}`} />
+              <ChevronDown size={16} strokeWidth={1.75} className={`text-[#4b4f3b] ${showTokenPicker ? 'rotate-180' : ''}`} />
             </button>
             {showTokenPicker && (
-              <div className="absolute top-full left-0 right-0 z-10 mt-1 bg-white rounded-2xl shadow-sm border border-[#E4E7EC] overflow-hidden">
+              <div className="absolute top-full left-0 right-0 z-10 mt-1 bg-white rounded-2xl shadow-sm border border-[#E8E8E6] overflow-hidden">
                 {TOKENS.map((t) => (
                   <button
                     key={t.symbol}
                     type="button"
                     onClick={() => { setSelectedToken(t); setShowTokenPicker(false); setAmount(''); }}
-                    className={`w-full min-h-[44px] flex items-center gap-3 px-4 py-3 hover:bg-[#F7F8FA] transition-colors duration-150 ease-out ${t.symbol === selectedToken.symbol ? 'bg-[#F7F8FA]' : ''}`}
+                    className={`w-full min-h-[44px] flex items-center gap-3 px-4 py-3 hover:bg-[#F9F3EA] transition-colors duration-150 ease-out ${t.symbol === selectedToken.symbol ? 'bg-[#F9F3EA]' : ''}`}
                   >
                     {t.icon}
                     <div className="text-left flex-1">
-                      <p className="text-[14px] font-semibold text-[#15171C]">{tr(t.symbol)}</p>
-                      <p className="text-[12.5px] text-[#475467]">{tr(t.name)}</p>
+                      <p className="text-[14px] font-semibold text-[#141900]">{tr(t.symbol)}</p>
+                      <p className="text-[12.5px] text-[#4b4f3b]">{tr(t.name)}</p>
                     </div>
-                    {t.symbol === selectedToken.symbol && <Check size={16} strokeWidth={1.75} className="text-[#15171C]" />}
+                    {t.symbol === selectedToken.symbol && <Check size={16} strokeWidth={1.75} className="text-[#141900]" />}
                   </button>
                 ))}
               </div>
@@ -318,7 +318,7 @@ export function NativeCryptoSendModal({
           </div>
 
           {/* Amount */}
-          <div className="bg-[#F7F8FA] border border-[#E4E7EC] rounded-2xl px-4 py-4">
+          <div className="bg-[#F9F3EA] border border-[#E8E8E6] rounded-2xl px-4 py-4">
             <div className="flex items-center gap-3">
               <input
                 inputMode="decimal"
@@ -328,11 +328,11 @@ export function NativeCryptoSendModal({
                 value={amount}
                 readOnly={lockAmount}
                 onChange={(e) => setAmount(e.target.value.replace(',', '.'))}
-                className="flex-1 bg-transparent text-[28px] font-semibold tabular-nums text-[#15171C] outline-none placeholder:text-[#5b606b] w-0"
+                className="flex-1 bg-transparent text-[28px] font-semibold tabular-nums text-[#141900] outline-none placeholder:text-[#626554] w-0"
               />
-              <span className="text-[16px] font-semibold text-[#475467] shrink-0">{selectedToken.symbol}</span>
+              <span className="text-[16px] font-semibold text-[#4b4f3b] shrink-0">{selectedToken.symbol}</span>
             </div>
-            <p className="text-[12px] text-[#475467] mt-1 tabular-nums">{tr("You hold {heldText} {symbol} on Ethereum", { heldText, symbol: selectedToken.symbol })}</p>
+            <p className="text-[12px] text-[#4b4f3b] mt-1 tabular-nums">{tr("You hold {heldText} {symbol} on Ethereum", { heldText, symbol: selectedToken.symbol })}</p>
           </div>
 
           {!lockAmount && (
@@ -342,7 +342,7 @@ export function NativeCryptoSendModal({
                   key={v}
                   type="button"
                   onClick={() => setAmount(v)}
-                  className="flex-1 min-h-[44px] rounded-xl bg-[#F7F8FA] border border-[#E4E7EC] text-[12px] font-semibold tabular-nums text-[#15171C] hover:bg-[#EFF1F4] transition-colors duration-150 ease-out"
+                  className="flex-1 min-h-[44px] rounded-xl bg-[#F9F3EA] border border-[#E8E8E6] text-[12px] font-semibold tabular-nums text-[#141900] hover:bg-[#F2EDE4] transition-colors duration-150 ease-out"
                 >
                   {v}
                 </button>
@@ -361,7 +361,7 @@ export function NativeCryptoSendModal({
               type="button"
               onClick={() => switchChainAsync({ chainId: MAINNET }).catch(() => setProblem(tr("Your wallet did not switch networks.")))}
               disabled={isSwitching}
-              className="w-full min-h-[48px] flex items-center justify-center gap-2 rounded-2xl bg-[#15171C] text-white font-semibold text-[15px] disabled:opacity-40"
+              className="w-full min-h-[48px] flex items-center justify-center gap-2 rounded-2xl bg-[#141900] text-white font-semibold text-[15px] disabled:opacity-40"
             >
               {isSwitching ? tr("Switching…") : tr("Switch wallet to Ethereum mainnet")}
             </button>
@@ -370,7 +370,7 @@ export function NativeCryptoSendModal({
               type="button"
               onClick={handleSend}
               disabled={isPending || !units || units <= 0n || !recipientAddress || !isConnected}
-              className="w-full min-h-[48px] flex items-center justify-center gap-2 rounded-2xl bg-[#15171C] text-white font-semibold text-[15px] transition-colors duration-150 ease-out disabled:opacity-40 disabled:cursor-not-allowed"
+              className="w-full min-h-[48px] flex items-center justify-center gap-2 rounded-2xl bg-[#141900] text-white font-semibold text-[15px] transition-colors duration-150 ease-out disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {isPending ? (
                 phase === 'checking' ? tr("Checking balance and gas…") : phase === 'signing' ? tr("Confirm in your wallet…") : tr("Waiting for Ethereum…")
@@ -384,17 +384,17 @@ export function NativeCryptoSendModal({
             type="button"
             onClick={() => setShowQR(!showQR)}
             aria-expanded={showQR}
-            className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-2xl bg-[#F7F8FA] border border-[#E4E7EC] text-[#15171C] font-semibold text-[13px] hover:bg-[#EFF1F4] transition-colors duration-150 ease-out"
+            className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-2xl bg-[#F9F3EA] border border-[#E8E8E6] text-[#141900] font-semibold text-[13px] hover:bg-[#F2EDE4] transition-colors duration-150 ease-out"
           >
             <QrCode size={15} strokeWidth={1.75} /> {showQR ? tr("Hide QR code") : tr("Pay from another wallet (QR)")}
           </button>
 
           {showQR && (
-            <div className="flex flex-col items-center gap-3 bg-[#F7F8FA] border border-[#E4E7EC] rounded-2xl p-5">
-              <div className="rounded-2xl bg-white border border-[#E4E7EC] overflow-hidden">
+            <div className="flex flex-col items-center gap-3 bg-[#F9F3EA] border border-[#E8E8E6] rounded-2xl p-5">
+              <div className="rounded-2xl bg-white border border-[#E8E8E6] overflow-hidden">
                 <BrandedQr value={qrUri} title={tr("Payment QR code")} style={{ width: 200 }} />
               </div>
-              <p className="text-[12.5px] text-[#475467] text-center leading-relaxed max-w-[260px]">{tr("Scan with another Ethereum wallet to pay {value} {symbol} on Ethereum mainnet to this address.", { value: amount || '?', symbol: selectedToken.symbol })}</p>
+              <p className="text-[12.5px] text-[#4b4f3b] text-center leading-relaxed max-w-[260px]">{tr("Scan with another Ethereum wallet to pay {value} {symbol} on Ethereum mainnet to this address.", { value: amount || '?', symbol: selectedToken.symbol })}</p>
             </div>
           )}
         </div>

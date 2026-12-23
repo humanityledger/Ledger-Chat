@@ -6,7 +6,7 @@
  *
  * STATUS (17 Dec 2026): passes the three official known-answer vectors of draft-06, Appendix C
  * (test/unit/crypto/pq-envelope.test.ts), with lib/crypto/ml-kem as the ML-KEM-768 underneath.
- * Stefan decided the same day that no external review is required before wiring
+ * The operator decided the same day that no external review is required before wiring
  * (docs/ADR/007-sin-auditoria-externa.md). It still protects no data until it is wired on purpose:
  * nothing outside its tests imports it.
  *

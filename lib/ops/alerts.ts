@@ -1,7 +1,7 @@
 /**
  * Package 6: alert rules for the closed alpha, pure so they are tested without Redis or a node.
  * Inputs are measured counts from the last 24 hours (lib/ops/counters.ts) and how long the Aztec
- * node's block number has not moved. Thresholds are proposals for Stefan to sign, like the targets
+ * node's block number has not moved. Thresholds are proposals for the operator to sign, like the targets
  * in docs/alpha/TESTER_MISSIONS.md.
  */
 export const ALERT_THRESHOLDS = {

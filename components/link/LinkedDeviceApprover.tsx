@@ -174,45 +174,45 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
   const walletName = walletApp?.name && walletApp.name !== 'Wallet App' ? walletApp.name : tr('your wallet');
   const walletHref = walletApp && isMobileDevice() ? safeNativeWalletLink(walletApp.deepLink) : null;
   return (
-    <div className="fixed inset-0 z-[600] bg-[#15171c]/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4" role="alertdialog" aria-modal="true" aria-labelledby="link-approve-title">
+    <div className="fixed inset-0 z-[600] bg-[#141900]/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4" role="alertdialog" aria-modal="true" aria-labelledby="link-approve-title">
       <div className="w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
-          <span className="lg-recessed w-10 h-10 rounded-xl bg-[#f2f4f7] flex items-center justify-center"><Laptop size={19} /></span>
-          <button type="button" aria-label={tr("Decline")} onClick={decline} className="w-8 h-8 rounded-full hover:bg-[#f2f4f7] flex items-center justify-center"><X size={16} /></button>
+          <span className="lg-recessed w-10 h-10 rounded-xl bg-[#f2ede4] flex items-center justify-center"><Laptop size={19} /></span>
+          <button type="button" aria-label={tr("Decline")} onClick={decline} className="w-8 h-8 rounded-full hover:bg-[#f2ede4] flex items-center justify-center"><X size={16} /></button>
         </div>
-        <h2 id="link-approve-title" className="mt-3 text-[17px] font-semibold text-[#15171c]">{tr(purpose.title)}</h2>
-        <p className="mt-1 text-[13px] text-[#4a505c]">{tr("{0} · linked computer", { 0: <strong>{current.req.deviceLabel}</strong> })}</p>
+        <h2 id="link-approve-title" className="mt-3 text-[17px] font-semibold text-[#141900]">{tr(purpose.title)}</h2>
+        <p className="mt-1 text-[13px] text-[#4b4f3b]">{tr("{0} · linked computer", { 0: <strong>{current.req.deviceLabel}</strong> })}</p>
         {walletWait ? (
           <div data-testid="link-wallet-wait" aria-live="polite">
-            <p className="mt-3 text-[15px] font-medium text-[#15171c]">{tr("Accept the request in {wallet}", { wallet: walletName })}</p>
-            <ol className="mt-2 space-y-1.5 text-[14px] leading-[1.5] text-[#4a505c] list-decimal pl-5">
+            <p className="mt-3 text-[15px] font-medium text-[#141900]">{tr("Accept the request in {wallet}", { wallet: walletName })}</p>
+            <ol className="mt-2 space-y-1.5 text-[14px] leading-[1.5] text-[#4b4f3b] list-decimal pl-5">
               <li>{tr("Open {wallet}.", { wallet: walletName })}</li>
               <li>{tr("Accept the signature request from ledgerchat.org. It is a message, not a payment.")}</li>
               <li>{tr("Come back to Ledger Chat. Your computer opens its chats by itself.")}</li>
             </ol>
             {walletHref ? (
-              <a href={walletHref} className="lg-ink mt-4 w-full h-11 rounded-xl bg-[#15171c] text-white text-[14px] font-medium flex items-center justify-center gap-2">
+              <a href={walletHref} className="lg-ink mt-4 w-full h-11 rounded-xl bg-[#141900] text-white text-[14px] font-medium flex items-center justify-center gap-2">
                 <ExternalLink size={15} aria-hidden="true" />{tr("Open {wallet}", { wallet: walletName })}
               </a>
             ) : null}
             <div className="mt-2 flex gap-2">
-              <button type="button" onClick={stopWaiting} className="flex-1 h-11 rounded-xl border border-[#e4e7ec] text-[14px] hover:bg-[#f2f4f7]">{tr("Cancel")}</button>
-              <button type="button" onClick={() => { stopWaiting(); try { openAppKit(); } catch { /* no modal */ } }} className="flex-1 h-11 rounded-xl border border-[#e4e7ec] text-[14px] hover:bg-[#f2f4f7]">{tr("Reconnect wallet")}</button>
+              <button type="button" onClick={stopWaiting} className="flex-1 h-11 rounded-xl border border-[#e8e8e6] text-[14px] hover:bg-[#f2ede4]">{tr("Cancel")}</button>
+              <button type="button" onClick={() => { stopWaiting(); try { openAppKit(); } catch { /* no modal */ } }} className="flex-1 h-11 rounded-xl border border-[#e8e8e6] text-[14px] hover:bg-[#f2ede4]">{tr("Reconnect wallet")}</button>
             </div>
-            <p className="mt-3 flex items-center gap-2 text-[12px] text-[#5b606b]"><Loader2 size={13} className="animate-spin" aria-hidden="true" />{tr("Waiting for your wallet…")}</p>
+            <p className="mt-3 flex items-center gap-2 text-[12px] text-[#626554]"><Loader2 size={13} className="animate-spin" aria-hidden="true" />{tr("Waiting for your wallet…")}</p>
           </div>
         ) : (
           <>
-            <p className="mt-3 text-[14px] leading-[1.55] text-[#4a505c]">{tr(purpose.body)}</p>
+            <p className="mt-3 text-[14px] leading-[1.55] text-[#4b4f3b]">{tr(purpose.body)}</p>
             {passkey ? null : (
-              <p className="mt-3 rounded-xl bg-[#f6f7f9] px-3 py-2.5 text-[13px] leading-[1.5] text-[#3a3f4b]">
+              <p className="mt-3 rounded-xl bg-[#f9f3ea] px-3 py-2.5 text-[13px] leading-[1.5] text-[#292e17]">
                 {tr("Your account signs with {wallet}. After you tap Approve, open {wallet}, accept the signature request and come back here.", { wallet: walletName })}
               </p>
             )}
-            <p className="mt-3 text-[12px] text-[#5b606b]">{tr("Sent end-to-end encrypted. Not this computer? Decline and unlink it in Settings → Linked devices.")}</p>
+            <p className="mt-3 text-[12px] text-[#626554]">{tr("Sent end-to-end encrypted. Not this computer? Decline and unlink it in Settings → Linked devices.")}</p>
             <div className="mt-5 flex gap-2">
-              <button type="button" onClick={decline} className="flex-1 h-11 rounded-xl border border-[#e4e7ec] text-[14px] hover:bg-[#f2f4f7]">{tr("Decline")}</button>
-              <button type="button" onClick={approve} disabled={busy} className="lg-ink flex-1 h-11 rounded-xl bg-[#15171c] text-white text-[14px] font-medium flex items-center justify-center gap-2">
+              <button type="button" onClick={decline} className="flex-1 h-11 rounded-xl border border-[#e8e8e6] text-[14px] hover:bg-[#f2ede4]">{tr("Decline")}</button>
+              <button type="button" onClick={approve} disabled={busy} className="lg-ink flex-1 h-11 rounded-xl bg-[#141900] text-white text-[14px] font-medium flex items-center justify-center gap-2">
                 {busy ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : null}
                 {passkey ? tr("Approve with Face ID") : tr("Approve")}</button>
             </div>

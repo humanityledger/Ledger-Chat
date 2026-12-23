@@ -96,7 +96,7 @@ export const SUPPORTED_CHAINS: Record<string, ChainConfig> = {
     ],
     blockExplorerUrls: ['https://polygonscan.com'],
     iconUrl: '/chains/polygon.svg',
-    color: '#8247E5',
+    color: '#141900',
     isTestnet: false,
   },
   arbitrum: {
@@ -115,7 +115,7 @@ export const SUPPORTED_CHAINS: Record<string, ChainConfig> = {
     ],
     blockExplorerUrls: ['https://arbiscan.io'],
     iconUrl: '/chains/arbitrum.svg',
-    color: '#28A0F0',
+    color: '#B6B8B0',
     isTestnet: false,
   },
   optimism: {
@@ -171,7 +171,7 @@ export const SUPPORTED_CHAINS: Record<string, ChainConfig> = {
     ],
     blockExplorerUrls: ['https://solscan.io'],
     iconUrl: '/chains/solana.svg',
-    color: '#14F195',
+    color: '#ECFFA8',
     isTestnet: false,
   },
   worldchain: {
@@ -189,7 +189,7 @@ export const SUPPORTED_CHAINS: Record<string, ChainConfig> = {
     ],
     blockExplorerUrls: ['https://worldscan.org'],
     iconUrl: '/chains/worldchain.svg', // Assuming this exists or will be added
-    color: '#000000',
+    color: '#141900',
     isTestnet: false,
   },
   scroll: {
