@@ -4,7 +4,7 @@ import { SignJWT, exportJWK, generateKeyPair, type JWK } from 'jose';
 import { ed25519 } from '@noble/curves/ed25519';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils';
 import { KNOWN_FOR_MS, SIGNAL, WAIT_MS, pack, signedText } from '@/lib/same-person/core';
-import { answerFor, approvedIn, checkPeer, confirmPeer, hear, lastStatus, myDevices, noteApproved, samePersonOn, shareWith } from '@/lib/same-person/service';
+import { answerFor, approvedIn, checkPeer, confirmPeer, hear, lastStatus, linkPassport, myDevices, noteApproved, samePersonOn, setCurrent, shareWith, usePassportChecker } from '@/lib/same-person/service';
 import { checkDocument } from '@/lib/same-person/document-check';
 import { signStatement, signTicket, ticketIsOf } from '@/lib/same-person/document';
 
@@ -222,6 +222,65 @@ describe('a thief with the key of Ana’s wallet', () => {
     await ana.listen();
     expect((await ana.mine()).asks.map((a) => a.id)).toEqual([next.id]);
     expect(await dario.open(ANA)).toMatchObject({ state: 'unconfirmed' });
+  });
+});
+
+describe('the same passport, checked on each contact’s phone', () => {
+  /** What ZKPassport's verifier would say of each stored proof: the inbox and device it binds, and the document. */
+  const proofs = new Map<string, { inbox: string; id: string; doc: string }>();
+  let n = 0;
+  const prove = (p: Phone, doc: string, bindsTo = p.id) => p.do(async (c) => {
+    setCurrent(c, p.address);
+    await linkPassport({ v: 1, domain: 'ledgerchat.org', proofs: [], queryResult: {} }, async () => {
+      const contentDigest = (++n).toString(16).padStart(64, '0');
+      proofs.set(contentDigest, { inbox: p.inbox, id: bindsTo, doc });
+      return { url: `/api/chat/attachments/${'f'.repeat(32)}`, contentDigest, secret: 'b'.repeat(64), salt: 'c'.repeat(64), nonce: 'd'.repeat(24), contentLength: 9000 };
+    });
+  });
+  const checks: string[] = [];
+  beforeEach(() => {
+    proofs.clear(); checks.length = 0;
+    usePassportChecker(async (s) => { checks.push(s.att.contentDigest); const p = proofs.get(s.att.contentDigest); return p && p.inbox === s.inbox && p.id === s.id ? p.doc : null; });
+  });
+
+  it('Ana links her passport, loses her phone, proves it again on the new one: everybody sees her at once', async () => {
+    await prove(ana, 'doc-ana');
+    for (const p of [bruno, carla]) { await p.listen(); expect(await p.open(ANA)).toMatchObject({ state: 'same' }); }
+    // Darío had the application closed: he will only read his copy of the chat, later.
+    expect(checks).toEqual([]); // nothing is downloaded while nothing is in doubt
+    net.inboxes.get(ANA.inbox)!.ids.clear();
+    const next = new Phone(net, ANA.inbox, ANA.address), laptop = new Phone(net, ANA.inbox, ANA.address);
+    await next.mine();
+    await prove(next, 'doc-ana');
+    expect((await next.mine()).self).toMatchObject({ by: 'passport' });
+    // And the laptop, from the new phone: once the phone is recognised, what it says counts.
+    await next.do((c) => answerFor(c, ANA.address, laptop.id, true));
+    for (const p of [bruno, carla, dario]) expect(await p.open(ANA)).toMatchObject({ state: 'same', last: { how: 'passport' } });
+    // Even Darío, who never had the app open while Ana linked it: it was in his copy of the chat.
+    expect(checks.length).toBe(6); // each contact: the new proof and the old one, once
+  });
+
+  it('a thief with her account and another passport is not her; with her old proof, it does not bind his device', async () => {
+    await prove(ana, 'doc-ana');
+    await bruno.open(ANA);
+    net.inboxes.get(ANA.inbox)!.ids.clear();
+    const bad = new Phone(net, ANA.inbox, ANA.address);
+    await bad.mine();
+    await prove(bad, 'doc-thief');
+    expect(await bruno.open(ANA)).toMatchObject({ state: 'unconfirmed', otherDoc: true });
+    // Ana's own proof, repeated as if it spoke for the thief's device: the proof binds her old phone.
+    const real = [...proofs.entries()].find(([, v]) => v.doc === 'doc-ana')![0];
+    await bad.say(BRUNO, pack([{ k: 'passport', inbox: ANA.inbox, id: bad.id, att: { url: `/api/chat/attachments/${'f'.repeat(32)}`, contentDigest: real, secret: 'b'.repeat(64), salt: 'c'.repeat(64), nonce: 'd'.repeat(24), contentLength: 9000 } }]));
+    expect(await bruno.open(ANA)).toMatchObject({ state: 'unconfirmed' });
+  });
+
+  it('a proof sent by someone else, about Ana, is not remembered', async () => {
+    await dario.say(BRUNO, pack([{ k: 'passport', inbox: ANA.inbox, id: ana.id, att: { url: `/api/chat/attachments/${'f'.repeat(32)}`, contentDigest: '9'.repeat(64), secret: 'b'.repeat(64), salt: 'c'.repeat(64), nonce: 'd'.repeat(24), contentLength: 9000 } }]));
+    await bruno.listen();
+    await bruno.open(ANA); await bruno.open(DARIO);
+    const kept = JSON.parse(bruno.disk.get('hl.same-person.v1') ?? '{}');
+    expect(kept[BRUNO.address]?.people?.[ANA.address]?.anchors ?? []).toEqual([]);
+    expect(kept[BRUNO.address]?.people?.[DARIO.address]?.anchors ?? []).toEqual([]);
   });
 });
 

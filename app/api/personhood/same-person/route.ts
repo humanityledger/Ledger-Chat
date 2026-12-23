@@ -1,4 +1,5 @@
 /**
+ * GET /api/personhood/same-person: see GET below.
  * POST /api/personhood/same-person { ticket, device }: the signed-in account passed its own document again a moment ago
  * (the ticket of /api/personhood/claim), so this device of theirs gets a statement they can show to their contacts
  * (lib/same-person/document.ts). Stores nothing. 503 while the signing key is not configured.
@@ -8,11 +9,23 @@ import { requireWallet } from '@/lib/security/requireWallet';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { backendTokenKeys } from '@/lib/xmtp/backend-token';
 import { signStatement, ticketIsOf } from '@/lib/same-person/document';
+import { personhoodDomain } from '@/lib/personhood/config';
+import { personhoodDevMode } from '@/lib/personhood/verify';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const NO_STORE = { 'Cache-Control': 'no-store' };
 const fail = (status: number, error: string) => NextResponse.json({ error }, { status, headers: NO_STORE });
+
+/**
+ * GET: where proofs of "the same passport" are made and checked (lib/same-person/passport.ts): the one domain every ZKPassport
+ * proof of Ledger Chat is scoped to, and whether mock passports are accepted (local development only).
+ */
+export async function GET(req: NextRequest) {
+  const auth = await requireWallet(req);
+  if (auth.errorResponse) return auth.errorResponse;
+  return NextResponse.json({ domain: personhoodDomain(), devMode: personhoodDevMode() }, { headers: NO_STORE });
+}
 
 export async function POST(req: NextRequest) {
   const auth = await requireWallet(req);

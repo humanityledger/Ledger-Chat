@@ -3,7 +3,7 @@
  * The two questions of "is it still the same person?" (docs/design/SAME_PERSON.md): to you, about a device that joined your
  * account; and about someone else, before you pay them or when you say you have checked it is them.
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useLocale, useT } from '@/lib/i18n/client';
 import { LdSheet, LdToggleRow } from '@/components/ledger-ds';
@@ -46,6 +46,44 @@ export function MyNewDeviceSheet({ at, busy, onYes, onNo, onClose }: { at: numbe
   );
 }
 
+/** Back in the chat from the ZKPassport app (?samepassport=1): the same request, picked up again, and the proof sent. */
+function PassportResume({ ready }: { ready: boolean }) {
+  const t = useT();
+  useEffect(() => {
+    if (!ready) return;
+    let url: URL;
+    try { url = new URL(window.location.href); } catch { return; }
+    if (url.searchParams.get('samepassport') !== '1') return;
+    url.searchParams.delete('samepassport');
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    void (async () => {
+      const { pendingRequest, requestProof, forgetRequest } = await import('@/lib/same-person/passport');
+      const { currentIds, linkPassport } = await import('@/lib/same-person/service');
+      const req = pendingRequest(), ids = currentIds();
+      if (!req || !ids || req.inbox !== ids.inbox || req.id !== ids.id) { forgetRequest(); return; }
+      const wait = toast.loading(t('Receiving your passport proof'));
+      try {
+        const blob = await requestProof({ ...ids, name: 'Ledger Chat', purpose: PASSPORT_PURPOSE, phone: true, resume: req.kp, onUrl: () => {}, onPhase: () => {} });
+        await linkPassport(blob);
+        toast.success(t('Done. Your contacts can now recognize you with your passport.'), { id: wait });
+      } catch (e) {
+        toast.error(passportError(t, (e as Error)?.message), { id: wait });
+      }
+    })();
+  }, [ready, t]);
+  return null;
+}
+
+/** What the ZKPassport app shows the person: short, it travels inside the QR. */
+export const PASSPORT_PURPOSE = 'Show your contacts it is still you.';
+export function passportError(t: ReturnType<typeof useT>, code: string | undefined): string {
+  if (code === 'REJECTED') return t('You declined in ZKPassport. Nothing was sent.');
+  if (code === 'BRIDGE') return t('The connection with ZKPassport was lost. Try again.');
+  if (code === 'STORAGE' || code === 'TOO_LARGE') return t('The proof could not be stored. Try again later.');
+  if (code === 'NO_CHAT') return t('Open your chats first, then try again.');
+  return t('ZKPassport is not available right now. Try again later.');
+}
+
 export function CheckPersonSheet({ name, status, paying, onConfirm, onCompare, onClose }: { name: string; status: Status; paying: boolean; onConfirm: (share: boolean) => void; onCompare: () => void; onClose: () => void }) {
   const t = useT(), moment = useMoment(), names = useNames();
   const [share, setShare] = useState(true);
@@ -54,6 +92,7 @@ export function CheckPersonSheet({ name, status, paying, onConfirm, onCompare, o
       <div data-testid="same-person-check">
         <p className="ld-meta" style={{ margin: '0 0 8px' }}>{status.state === 'denied'
           ? t('Another device of {name} says that the new one is not theirs. Someone may be using their account.', { name })
+          : status.otherDoc ? t('{name} writes from a new device and proved a passport, but not one they had shown before. It may be a renewed passport, or someone else.', { name })
           : status.state === 'waiting' ? t('{people} have confirmed it. We wait until {date} in case {name} objects from another device.', { people: names(status.by ?? []), name, date: moment(status.until ?? 0) })
           : t('{name} writes from a new device and nobody has confirmed it is them. It may be a new phone, or someone using their account.', { name })}</p>
         <p className="ld-meta" style={{ margin: '0 0 12px' }}>{t('Talk to them in person or on a video call, and ask something only they know. Do not check it by writing here.')}</p>
@@ -97,9 +136,10 @@ export function SamePersonLayer({ person, nameOf, asking, onAsked, onCompare, un
     } finally { setBusy(false); }
   };
 
+  const resume = <PassportResume ready={person.ready} />;
   if (who && person.status && person.status.state !== 'same') {
-    return <CheckPersonSheet name={nameOf(who)} status={person.status} paying={!!person.held} onClose={close} onCompare={() => { close(); onCompare(); }}
-      onConfirm={(share) => { void person.confirm(who, share).then(() => { onAsked(); toast.success(t('Noted: {name} is the same person.', { name: nameOf(who) })); }); }} />;
+    return <>{resume}<CheckPersonSheet name={nameOf(who)} status={person.status} paying={!!person.held} onClose={close} onCompare={() => { close(); onCompare(); }}
+      onConfirm={(share) => { void person.confirm(who, share).then(() => { onAsked(); toast.success(t('Noted: {name} is the same person.', { name: nameOf(who) })); }); }} /></>;
   }
-  return ask ? <MyNewDeviceSheet key={ask.id} at={ask.at} busy={busy} onYes={() => void answer(true)} onNo={() => void answer(false)} onClose={() => person.later(ask.id)} /> : null;
+  return <>{resume}{ask ? <MyNewDeviceSheet key={ask.id} at={ask.at} busy={busy} onYes={() => void answer(true)} onNo={() => void answer(false)} onClose={() => person.later(ask.id)} /> : null}</>;
 }

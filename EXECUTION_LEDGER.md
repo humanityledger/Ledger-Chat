@@ -84,6 +84,11 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
   - No toca keys.ts, passkey.ts, contratos ni la derivación. Ninguna tabla ni cookie nueva. Pagos: solo una pregunta antes de abrir la hoja desde el chat.
   - Falta: dos teléfonos reales, grupos, pagos iniciados fuera del chat, revisión externa. Números de teléfono: estudiado y no construido (§6).
   - Evidencia: docs/audit/VERIFICATION_2026-12-23_MISMA_PERSONA.md.
+- [~] SESSION 23-Dic-Pasaporte (Claude, a petición del operador: el avance 1, «sigue siendo la misma persona» sin fiarse de nadie) | claude/pasaporte-entre-personas
+  - «El mismo pasaporte»: prueba de ZKPassport sin datos (cara en vivo, y el buzón y el dispositivo atados), guardada cifrada una vez; el teléfono de cada contacto la comprueba en local y compara el identificador del documento. lib/same-person/passport.ts, components/link/PassportLink.tsx.
+  - Solo pruebas de dispositivos conocidos, las tres primeras; «no es mío» gana; nunca el verificador en línea de ZKPassport.
+  - No verificado: una prueba real en un navegador (sin salida a ZKPassport ni a Ethereum desde aquí), tiempos en teléfono, la vuelta desde la app en iPhone.
+  - Evidencia: docs/audit/VERIFICATION_2026-12-23_PASAPORTE.md.
 - [~] SESSION 23-Dic-Auditoría-1 (Claude, programa docs/plan/PROMPT_AUDITORIA_TOTAL_2026-12-24.md) | claude/auditoria-registro
   - Hallazgos: 4 altos (AT-000, AT-002, AT-003, AT-011), 5 medios, 4 bajos. Más AT-001 (en privado), AT-010 (por comprobar) y AT-014 (decisión). Registro: docs/audit/AUDITORIA_TOTAL/REGISTRO.md.
   - PR: #686 XMTP con la clave pública en la configuración y #689 sesiones, fusionados. Abiertos: #693 dependencias, #695 límites, #697 mensajes hostiles y el de este registro.

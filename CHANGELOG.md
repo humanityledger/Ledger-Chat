@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The stylesheets of the whole app are minified: the build replaced Next's list of minimizers with the one for scripts,
   and the one for CSS was lost with it. The landing sends and does less on a phone (language select, masks, hero picture, frames
   of the folding phone, scroll), and the frames of the folding phone are decoded in a worker. Evidence and what is still over budget: `VERIFICATION_2026-12-23_PORTADA.md`.
+- Chat: "the same passport", for "is it still the same person?". A person links their passport to a device with ZKPassport
+  (nothing disclosed but a live face and the device); on a new device they prove it again, and each contact's phone checks
+  both proofs itself, without our server, and recognises them at once. `docs/design/SAME_PERSON.md` §2.1.
 - Chat: "is it still the same person?". A contact's new device is not confirmed until a device you knew says so (signed, and
   checked on your phone), two people you both know check it, or they pass the same document as before. Until then the chat
   says so, and paying from it asks you to check first. Your own devices ask whether a new one is yours.
