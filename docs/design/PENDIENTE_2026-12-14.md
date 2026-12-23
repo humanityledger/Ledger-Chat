@@ -15,6 +15,8 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 23-dic, ola 74 (grupos, fichas del bloque C):** fichas de 109, 110 y 114, las tres «Necesita decisión» del operador; sin código. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta y las «Falta una parte» con el motivo de su fila. 196 filas en «Integrado» según `scripts/design/map-status.py` sobre `main` 6a476d2.
+
 **Actualización 23-dic, ola 72 (historias archivadas, bloque C):** integrada 154 con su ficha, solo en el dispositivo salvo el ajuste. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta y las «Falta una parte» con el motivo de su fila; 158 esperaba a 151, que ya está en `main` (ola 69). 193 filas en «Integrado» según `scripts/design/map-status.py` con esta ola tras fusionar `main` 9e25d71.
 
 **Actualización 23-dic, ola 67 (accesibilidad y más contraste):** integradas 232 con su ficha y 221, que solo esperaba a 232. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta y las demás «Falta una parte» con el motivo de su fila. 177 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` 8d38bd3.
@@ -268,11 +270,11 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 106 | Detalles del grupo | **Integrado** (ola 40) | `ContactInfoPanel` y `ChatDetailsPanel` en modo grupo: «Grupo · N personas», tarjeta «Miembros» desde `group.members()`, sin dirección ni número de seguridad. Fuera: invitación (110), permisos (109), administración (114) y salir del grupo (`leaveGroup` sin conectar ni probar). |
 | 107 | Conversación de grupo | **Integrado** (ola 40) | Cabecera en modo grupo (`ConversationHeader`, `group`): quién está bajo el nombre, sin «Verificar»; columna de detalles del grupo a 1440. |
 | 108 | Añadir personas al grupo | Función nueva (ola 40) | `addGroupMember` existe en `lib/xmtp/groups.ts`, pero solo la usan las comunidades: no hay pantalla ni botón para un grupo de chat. Ficha `docs/plan/fichas/108-anadir-personas-al-grupo.md` (Propuesta; necesita decisión: quién puede añadir con `permissions: 0`, y el tope 113). |
-| 109 | Permisos del grupo | Función nueva | No hay permisos de grupo configurables en el código. |
-| 110 | Enlace de invitación del grupo | Función nueva | No hay enlace de invitación para grupos (sí para comunidades). |
+| 109 | Permisos del grupo | Función nueva | No hay permisos de grupo configurables en el código. Ola 74: ficha `docs/plan/fichas/109-permisos-del-grupo.md` (Propuesta, **Necesita decisión**): XMTP 5.2.0 deja leer y cambiar la política (`permissions()`, `updatePermission`), pero no tiene permiso de enviar mensajes ni archivos. Sin código. |
+| 110 | Enlace de invitación del grupo | Función nueva | No hay enlace de invitación para grupos (sí para comunidades). Ola 74: ficha `docs/plan/fichas/110-enlace-de-invitacion-del-grupo.md` (Propuesta, **Necesita decisión**): XMTP no tiene enlaces; haría falta un modelo nuevo en Prisma y que el servidor sepa que el grupo existe, y las cifras de caducidad y usos son del operador. Sin código. |
 | 112 | Te han quitado del grupo | Solo diseño | Estado de miembro quitado en `lib/xmtp/groups.ts`. Sin botones de llamada. |
 | 113 | Grupo lleno | Decisión | No hay tope de miembros de grupo en el código: decidir [MÁXIMO DE MIEMBROS DE GRUPO] o retirar la pantalla. |
-| 114 | Administradores del grupo | Función nueva | Administradores existen en comunidades (`lib/communities/mls.ts`), no en grupos. |
+| 114 | Administradores del grupo | Función nueva | Administradores existen en comunidades (`lib/communities/mls.ts`), no en grupos. Ola 74: ficha `docs/plan/fichas/114-administradores-del-grupo.md` (Propuesta, **Necesita decisión**): XMTP ya tiene administradores en los grupos de chat (`listAdmins`, `addAdmin`); la app no los enseña. Va con 109. Sin código. |
 | 115 | Mensajes temporales del grupo | Solo diseño | `BurnTimerSheet` aplicado al grupo. |
 | 116 | Silenciar un grupo | Solo diseño | Silenciar existe. |
 
