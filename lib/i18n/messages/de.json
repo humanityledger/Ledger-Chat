@@ -7505,5 +7505,12 @@
  "Useful in bright light or with low vision. The status colours do not change, and the setting reaches your other devices.": "Hilfreich bei hellem Licht oder Sehschwäche. Die Statusfarben ändern sich nicht, und die Einstellung gilt auch auf deinen anderen Geräten.",
  "Reduce motion": "Bewegung reduzieren",
  "Follows your device's setting.": "Folgt der Einstellung deines Geräts.",
- "If something does not work with a screen reader or the keyboard, tell us.": "Wenn etwas mit Screenreader oder Tastatur nicht funktioniert, sag es uns."
+ "If something does not work with a screen reader or the keyboard, tell us.": "Wenn etwas mit Screenreader oder Tastatur nicht funktioniert, sag es uns.",
+ "New message from {from}": "Neue Nachricht von {from}",
+ "{n} new messages from {from}": "{n} neue Nachrichten von {from}",
+ "{count} missed calls": "{count} verpasste Anrufe",
+ "{count} missed video calls": "{count} verpasste Videoanrufe",
+ "{count} missed": "{count} verpasst",
+ "{what} from {peer}": "{what} von {peer}",
+ "{what} from {peer}. Show options": "{what} von {peer}. Optionen anzeigen"
 }

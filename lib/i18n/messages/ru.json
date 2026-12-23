@@ -7505,5 +7505,12 @@
  "Useful in bright light or with low vision. The status colours do not change, and the setting reaches your other devices.": "Полезно при ярком свете или слабом зрении. Цвета статусов не меняются, а настройка переходит на другие ваши устройства.",
  "Reduce motion": "Уменьшение движения",
  "Follows your device's setting.": "Следует настройке устройства.",
- "If something does not work with a screen reader or the keyboard, tell us.": "Если что-то не работает с программой чтения экрана или клавиатурой, сообщите нам."
+ "If something does not work with a screen reader or the keyboard, tell us.": "Если что-то не работает с программой чтения экрана или клавиатурой, сообщите нам.",
+ "New message from {from}": "Новое сообщение от {from}",
+ "{n} new messages from {from}": "Новых сообщений от {from}: {n}",
+ "{count} missed calls": "Пропущенных звонков: {count}",
+ "{count} missed video calls": "Пропущенных видеозвонков: {count}",
+ "{count} missed": "Пропущено: {count}",
+ "{what} from {peer}": "{what} от {peer}",
+ "{what} from {peer}. Show options": "{what} от {peer}. Показать варианты"
 }

@@ -7505,5 +7505,12 @@
  "Useful in bright light or with low vision. The status colours do not change, and the setting reaches your other devices.": "适合强光下或视力较弱时使用。状态颜色不变，此设置也会同步到你的其他设备。",
  "Reduce motion": "减少动态效果",
  "Follows your device's setting.": "跟随设备的设置。",
- "If something does not work with a screen reader or the keyboard, tell us.": "如果使用屏幕阅读器或键盘时有功能无法使用，请告诉我们。"
+ "If something does not work with a screen reader or the keyboard, tell us.": "如果使用屏幕阅读器或键盘时有功能无法使用，请告诉我们。",
+ "New message from {from}": "来自 {from} 的新消息",
+ "{n} new messages from {from}": "来自 {from} 的 {n} 条新消息",
+ "{count} missed calls": "{count} 个未接来电",
+ "{count} missed video calls": "{count} 个未接视频通话",
+ "{count} missed": "{count} 个未接",
+ "{what} from {peer}": "{what}：{peer}",
+ "{what} from {peer}. Show options": "{what}：{peer}。显示选项"
 }

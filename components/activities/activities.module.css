@@ -216,6 +216,8 @@
 .dotDanger { background: var(--danger); }
 .dotViolet { background: var(--violet); }
 .dotNeutral { background: var(--island-2); }
+/* 292: the in-app notice shows who wrote by their initials (two letters at 12px fit the 24px mark). */
+.dotInitials { font-size: var(--t-small); font-weight: 700; line-height: 1; letter-spacing: 0; }
 /* An incoming call: the mark sends out rings. */
 .dotRinging { position: relative; }
 .dotRinging::after {
