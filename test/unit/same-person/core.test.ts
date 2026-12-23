@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { ed25519 } from '@noble/curves/ed25519';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils';
 import {
-  KNOWN_FOR_MS, SIGNAL, WAIT_MS, acceptAll, close, observe, open, pack, settle, signedText, statusOf, unpack,
-  type ContactStatement, type DeviceStatement, type Person, type Statement, type World,
+  DOCS_MAX, KNOWN_FOR_MS, SIGNAL, WAIT_MS, acceptAll, close, observe, open, pack, remember, settle, signedText, statusOf, unpack, valid,
+  type ContactStatement, type DeviceStatement, type PassportStatement, type Person, type Statement, type World,
 } from '@/lib/same-person/core';
 
 const T0 = 1_800_000_000_000;
@@ -113,6 +113,65 @@ describe('a thief', () => {
     const p = observe(observe(null, ANA, ids(old), T0), BRUNO, ids(old, bad), T0);
     expect(statusOf(await settle(p, ids(old, bad), [says('device', old, bad, BRUNO)], world(), T0))).toMatchObject({ state: 'unconfirmed' });
     expect(statusOf(p).pending).toHaveLength(2);
+  });
+});
+
+describe('the same passport', () => {
+  const old = dev(), next = dev(), bad = dev();
+  let n = 0;
+  /** A proof of document `doc` bound to `about` in `who`'s inbox, as the checker on the contact's phone would read it. */
+  const proof = (about: Dev, doc: string, who = ANA): PassportStatement & { doc: string } => {
+    const digest = (++n).toString(16).padStart(64, '0');
+    return { k: 'passport', inbox: who, id: about.id, att: { url: `/api/chat/attachments/${'a'.repeat(32)}`, contentDigest: digest, secret: 'b'.repeat(64), salt: 'c'.repeat(64), nonce: 'd'.repeat(24), contentLength: 9000 }, doc };
+  };
+  const checked: string[] = [];
+  /** Only what the proof really binds counts: here, the statement's own inbox and device, as passport.ts checks. */
+  const withPassports = (w: World = world()): World => ({ ...w, passport: async (s) => { checked.push(s.att.contentDigest); return (s as PassportStatement & { doc?: string }).doc ?? null; } });
+  /** Ana's chat had this proof from a phone her contact knew, and now a new device. */
+  const after2 = async (anchors: Statement[], today: Dev[], said: Statement[], w = withPassports()) => {
+    const before = remember(observe(null, ANA, ids(old), T0 - 1000), anchors);
+    return settle(observe(before, ANA, ids(...today), T0), ids(...today), said, w, T0);
+  };
+
+  it('the same passport, proved for the new device, is enough at once; the old proof is checked only then', async () => {
+    checked.length = 0;
+    const a = proof(old, 'doc-ana'), b = proof(next, 'doc-ana');
+    const p = remember(observe(null, ANA, ids(old), T0 - 1000), [a]);
+    expect(checked).toEqual([]);
+    expect(statusOf(await settle(observe(p, ANA, ids(next), T0), ids(next), [b], withPassports(), T0))).toMatchObject({ state: 'same', last: { how: 'passport' } });
+    expect(checked).toEqual([b.att.contentDigest, a.att.contentDigest]);
+  });
+
+  it('another passport, or none seen before, does not', async () => {
+    expect(statusOf(await after2([proof(old, 'doc-ana')], [next], [proof(next, 'doc-thief')]))).toMatchObject({ state: 'unconfirmed', otherDoc: true });
+    expect(statusOf(await after2([], [next], [proof(next, 'doc-ana')]))).toMatchObject({ state: 'unconfirmed', otherDoc: true });
+  });
+
+  it('a proof that does not check, or that is about someone else, is nothing', async () => {
+    expect(statusOf(await after2([proof(old, 'doc-ana')], [next], [{ ...proof(next, 'doc-ana'), doc: '' }]))).toMatchObject({ state: 'unconfirmed' });
+    expect(statusOf(await after2([proof(old, 'doc-ana')], [next], [proof(next, 'doc-ana', BRUNO)])).state).toBe('unconfirmed');
+    expect(statusOf(await after2([proof(old, 'doc-ana')], [next], [proof(next, 'doc-ana')], world())).state).toBe('unconfirmed'); // no checker: no passport
+  });
+
+  it('only proofs from devices known then become references, and the first ones stay', () => {
+    const p = observe(null, ANA, ids(old), T0);
+    expect(remember(p, [proof(next, 'x'), proof(old, 'y', BRUNO)]).anchors ?? []).toEqual([]);
+    const full = remember(p, Array.from({ length: DOCS_MAX + 2 }, (_, i) => proof(old, `d${i}`)));
+    expect(full.anchors?.map((a) => (a as PassportStatement & { doc: string }).doc)).toEqual(['d0', 'd1', 'd2']);
+    // A thief with the account cannot push the real ones out.
+    expect(remember(full, [proof(old, 'thief')]).anchors).toHaveLength(DOCS_MAX);
+  });
+
+  it('“not mine” from a device that is still there wins over a passport', async () => {
+    const p = await after2([proof(old, 'doc-ana')], [old, bad], [proof(bad, 'doc-ana'), says('deny', old, bad)]);
+    expect(statusOf(p).state).toBe('denied');
+  });
+
+  it('travels as a pointer and nothing else', () => {
+    const { doc: _doc, ...s } = proof(next, 'doc-ana');
+    expect(valid(s)).toBe(true);
+    for (const bad of [{ ...s, att: { ...s.att, url: 'https://evil.example/x' } }, { ...s, att: { ...s.att, contentLength: 5e9 } }, { ...s, att: { ...s.att, nonce: 'zz' } }, { ...s, id: 'x' }]) expect(valid(bad)).toBe(false);
+    expect(unpack(pack([s]))).toEqual([s]);
   });
 });
 

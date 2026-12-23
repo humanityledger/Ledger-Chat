@@ -6,9 +6,10 @@
 import { bytesToHex, hexToBytes } from '@noble/hashes/utils';
 import { runGroupSerial } from '@/lib/xmtp/groups';
 import {
-  CONTACTS_NEEDED, SIGNAL, acceptAll, cleanIds, close, observe, pack, settle, signedText, statusOf, unpack,
-  type ContactStatement, type DeviceStatement, type Person, type Statement, type Status, type World,
+  CONTACTS_NEEDED, SIGNAL, acceptAll, cleanIds, close, observe, pack, remember, settle, signedText, statusOf, unpack,
+  type ContactStatement, type DeviceStatement, type PassportStatement, type Person, type Statement, type Status, type World,
 } from './core';
+import type { PassportBlob } from './passport';
 
 export const SAME_PERSON_KEY = 'hl.same-person.v1';
 /** A statement arrived, or something was decided here: whoever is on the screen looks again. */
@@ -72,8 +73,13 @@ function worldOf(client: any, owner: string, about: string, nameOf: (address: st
     verify: async (text, sig, by) => (await client.verifySignedWithPublicKey(text, sig, by)) === true,
     contacts: () => Object.entries(kept(owner).people).filter(([, p]) => p.wrote).map(([address, p]) => ({ inbox: p.inbox, name: nameOf(address), since: p.since, devices: Object.keys(p.known) })),
     document: (token, id) => import('./document-check').then((m) => m.checkDocument(token, id, about)).catch(() => false),
+    passport: (st) => checkerOfPassports(st),
   };
 }
+
+/** Who checks passport proofs: ZKPassport's verifier on this device (passport.ts); a test puts its own. */
+let checkerOfPassports: (s: PassportStatement) => Promise<string | null> = (s) => import('./passport').then((m) => m.passportOf(s)).catch(() => null);
+export const usePassportChecker = (f: typeof checkerOfPassports) => { checkerOfPassports = f; };
 
 const dmWith = async (client: any, inbox: string) => (await client?.conversations?.getDmByInboxId?.(inbox).catch(() => null)) ?? null;
 async function recent(dm: any, limit = 300): Promise<any[]> {
@@ -89,12 +95,14 @@ const said = (messages: any[], sender: string): Statement[] => messages.filter((
 export async function checkPeer(client: any, owner: string, peer: string, devices: { inboxId: string; ids: string[] }, nameOf: (address: string) => string, before?: { inbox: string; ids: string[] } | null, now = Date.now()): Promise<Status> {
   const inbox = low(devices.inboxId), known = kept(owner).people[low(peer)] ?? null;
   let p = observe(known, inbox, devices.ids, now, before);
-  const waits = Object.keys(p.pending).length > 0, dm = waits || !p.wrote ? await dmWith(client, inbox) : null;
+  const waits = Object.keys(p.pending).length > 0, dm = await dmWith(client, inbox);
   if (dm) {
     if (waits) await Promise.resolve(dm.sync?.()).catch(() => {});
-    const messages = await recent(dm, waits ? 300 : 40);
+    // From this device's own copy of the chat: no network.
+    const messages = await recent(dm, waits ? 300 : 60), theirs = said(messages, inbox);
     if (messages.some((m) => low(m?.senderInboxId) === inboxOf(client) && typeof m?.content === 'string' && !m.content.startsWith('__'))) p.wrote = true;
-    if (waits) p = await settle(p, devices.ids, said(messages, inbox), worldOf(client, owner, peer, nameOf), now);
+    p = remember(p, theirs);
+    if (waits) p = await settle(p, devices.ids, theirs, worldOf(client, owner, peer, nameOf), now);
   } else if (Object.values(p.known).some((k) => k.how !== 'first' && k.how !== 'me')) {
     // Accepted because someone said so: a "not mine" that came later still counts.
     const chat = await dmWith(client, inbox);
@@ -144,7 +152,9 @@ export interface MyDevices {
   /** Devices that joined my account and nobody of mine has spoken about. */
   asks: { id: string; at: number }[];
   /** This device, if it is new: who has spoken for it. Null: nothing to say. */
-  self: { by: 'device' | 'document' | 'contacts' | null; contacts: number; others: number } | null;
+  self: { by: 'device' | 'passport' | 'document' | 'contacts' | null; contacts: number; others: number } | null;
+  /** This device has sent its contacts a proof of its passport. */
+  passport: boolean;
 }
 
 let lastMine: { owner: string; mine: MyDevices } | null = null;
@@ -153,7 +163,7 @@ export const myDevicesNow = (owner: string): MyDevices | null => (lastMine?.owne
 
 /** My own devices, seen from this one. */
 export async function myDevices(client: any, owner: string, now = Date.now()): Promise<MyDevices> {
-  const none: MyDevices = { asks: [], self: null };
+  const none: MyDevices = { asks: [], self: null, passport: false };
   const inbox = inboxOf(client), here = idOf(client);
   if (!inbox || !here || !owner) return none;
   const state = await client.preferences?.inboxState?.(true).catch(() => null);
@@ -183,7 +193,8 @@ export async function myDevices(client: any, owner: string, now = Date.now()): P
   const byDevice = (await Promise.all(about.map(async (s) => s.k === 'device' && s.by !== here && ids.includes(s.by) && await checks(client, s)))).includes(true);
   const found: MyDevices = {
     asks: Object.entries(me.pending).filter(([id, x]) => !x.denied && !mine.answered.includes(id)).map(([id, x]) => ({ id, at: x.at })),
-    self: mine.fresh && others.length ? { by: byDevice ? 'device' : about.some((s) => s.k === 'document') ? 'document' : contacts >= CONTACTS_NEEDED ? 'contacts' : null, contacts, others: others.length } : null,
+    self: mine.fresh && others.length ? { by: byDevice ? 'device' : about.some((s) => s.k === 'passport') ? 'passport' : about.some((s) => s.k === 'document') ? 'document' : contacts >= CONTACTS_NEEDED ? 'contacts' : null, contacts, others: others.length } : null,
+    passport: about.some((s) => s.k === 'passport'),
   };
   lastMine = { owner: low(owner), mine: found };
   return found;
@@ -205,7 +216,7 @@ export async function answerFor(client: any, owner: string, id: string, yes: boo
 
 /** What the people I talk to should know about my devices: closed, when it says who vouched. */
 async function outgoing(owner: string): Promise<Statement[]> {
-  const mine = kept(owner).mine.said, out: Statement[] = mine.filter((s) => s.k === 'device' || s.k === 'deny' || s.k === 'document');
+  const mine = kept(owner).mine.said, out: Statement[] = mine.filter((s) => s.k === 'device' || s.k === 'deny' || s.k === 'document' || s.k === 'passport');
   const words = mine.filter((s): s is ContactStatement => s.k === 'contact');
   for (const id of new Set(words.map((s) => s.id))) {
     const one = [...new Map(words.filter((s) => s.id === id).map((s) => [s.from, s])).values()];
@@ -245,6 +256,23 @@ export async function shareWith(client: any, owner: string, inbox: string): Prom
   if (dm) await shareIn(client, owner, dm).catch(() => {});
 }
 
+/** The client of the chat that is open, for screens that have none (Settings, Linked devices). */
+let current: { client: any; owner: string } | null = null;
+export const setCurrent = (client: any, owner: string) => { current = client && owner ? { client, owner: low(owner) } : null; };
+export const currentIds = (): { inbox: string; id: string } | null => (current ? { inbox: inboxOf(current.client), id: idOf(current.client) } : null);
+
+/** A proof of my passport for this device (passport.ts): stored encrypted once, and its pointer told to every chat. */
+export async function linkPassport(blob: PassportBlob, store?: (b: PassportBlob) => Promise<PassportStatement['att']>): Promise<void> {
+  if (!current) throw new Error('NO_CHAT');
+  const { client, owner } = current, inbox = inboxOf(client), id = idOf(client);
+  if (!inbox || !id) throw new Error('NO_CHAT');
+  const att = await (store ?? (await import('./passport')).storeProof)(blob);
+  const st: PassportStatement = { k: 'passport', inbox, id, att };
+  change(owner, (k) => { k.mine.said = add(k.mine.said.filter((x) => !(x.k === 'passport' && x.id === id)), [st]); });
+  tell();
+  await shareAll(client, owner);
+}
+
 /** This device was opened with the document of the account a moment ago: our server says so, and the contacts are told. */
 export async function askDocument(client: any, owner: string): Promise<void> {
   const id = idOf(client), token = id ? await (await import('./document-check')).exchangeTicket(id) : null;
@@ -268,6 +296,9 @@ async function aboutMe(client: any, senderInbox: unknown, content: unknown): Pro
 /** A hidden message arrived. What it says of my devices is kept, to show it to others; the rest is read when needed. */
 export async function hear(client: any, owner: string, senderInbox: unknown, content: unknown): Promise<void> {
   if (typeof content !== 'string' || !content.startsWith(SIGNAL)) return;
+  // A contact's proof of their own passport, from one of their devices I know: remembered, checked only if one day it matters.
+  const from = low(senderInbox), proofs = unpack(content).filter((s): s is PassportStatement => s.k === 'passport' && s.inbox === from && from !== inboxOf(client));
+  if (proofs.length) change(owner, (k) => { for (const [a, p] of Object.entries(k.people)) if (p.inbox === from) k.people[a] = remember(p, proofs); });
   const good = await aboutMe(client, senderInbox, content);
   if (good.length) change(owner, (k) => { k.mine.said = add(k.mine.said, good); });
   tell();

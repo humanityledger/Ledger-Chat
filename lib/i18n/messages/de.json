@@ -7646,6 +7646,14 @@
  "Another of your devices": "Ein anderes deiner Geräte",
  "It was me": "Das war ich",
  "Recognises:": "Erkennt:",
+ "Invitations": "Einladungen",
+ "To communities": "Zu Communitys",
+ "Remove from the list": "Aus der Liste entfernen",
+ "1 from your chats": "1 aus deinen Chats",
+ "{count} from your chats": "{count} aus deinen Chats",
+ "No invitations. When someone sends you a link to a community in a chat, it appears here.": "Keine Einladungen. Wenn dir jemand in einem Chat den Link zu einer Community schickt, erscheint er hier.",
+ "This list comes from the links people sent you in your chats and stays on this device. View opens the invitation page on our server; the community knows nothing until you join.": "Diese Liste entsteht aus den Links, die dir in deinen Chats geschickt wurden, und bleibt auf diesem Gerät. „Ansehen“ öffnet die Einladungsseite auf unserem Server; die Community erfährt nichts, bis du beitrittst.",
+ "Invites you · code {code}": "Lädt dich ein · Code {code}",
  "{name} is calling you": "{name} ruft dich an",
  "End the call with {name} and answer": "Anruf mit {name} beenden und annehmen"
 }

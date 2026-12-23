@@ -2,10 +2,12 @@
 /** "Is it still the same person?" for the chat that is open, and "is this new device yours?" (docs/design/SAME_PERSON.md). */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Status } from '@/lib/same-person/core';
-import { SAME_PERSON_EVENT, answerFor, askDocument, checkPeer, confirmPeer, lastStatus, myDevices, samePersonOn, shareWith, type MyDevices } from '@/lib/same-person/service';
+import { SAME_PERSON_EVENT, answerFor, askDocument, checkPeer, confirmPeer, lastStatus, myDevices, samePersonOn, setCurrent, shareWith, type MyDevices } from '@/lib/same-person/service';
 
 type Devices = { inboxId: string; ids: string[] };
 export interface SamePerson {
+  /** The chat's client is there: a passport request can be picked up again. */
+  ready: boolean;
   /** About the person of the open chat; null while there is nothing to say. */
   status: Status | null;
   mine: MyDevices;
@@ -21,7 +23,7 @@ export interface SamePerson {
   later: (id: string) => void;
 }
 
-const NOTHING: MyDevices = { asks: [], self: null };
+const NOTHING: MyDevices = { asks: [], self: null, passport: false };
 /** Devices of mine are looked at on opening, on coming back and when something is said; not more often than this. */
 const MINE_EVERY_MS = 60_000;
 
@@ -53,6 +55,9 @@ export function useSamePerson(client: any, owner: string | null | undefined, pee
     setMine({ ...m, asks: m.asks.filter((a) => !closed.current.has(a.id)) });
   }, [client, me, on]);
 
+  // Settings has no client of its own: the passport is linked to the device of this chat (lib/same-person/service.ts).
+  useEffect(() => { if (on) setCurrent(client, me); return () => setCurrent(null, ''); }, [client, me, on]);
+
   useEffect(() => {
     if (!on) return;
     void askDocument(client, me).catch(() => {}).then(lookAtMine);
@@ -79,5 +84,5 @@ export function useSamePerson(client: any, owner: string | null | undefined, pee
   }, [client, lookAtMine, me]);
   const later = useCallback((id: string) => { closed.current.add(id); setMine((m) => ({ ...m, asks: m.asks.filter((a) => a.id !== id) })); }, []);
 
-  return { status: status && peer && status.peer.toLowerCase() === peer.toLowerCase() ? status.s : null, mine, check, guard, held, release: useCallback(() => setHeld(null), []), confirm, answer, later };
+  return { ready: on, status: status && peer && status.peer.toLowerCase() === peer.toLowerCase() ? status.s : null, mine, check, guard, held, release: useCallback(() => setHeld(null), []), confirm, answer, later };
 }
