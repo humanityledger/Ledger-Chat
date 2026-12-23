@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyMessage } from 'viem';
 import { prisma } from '@/lib/prisma';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { readJson } from '@/lib/security/readJson';
 
 /**
  * POST /api/auth/kyc-verify
@@ -28,7 +29,8 @@ export async function POST(req: NextRequest) {
     const rl = await checkRateLimit(session.userId, { max: 5, windowSec: 3600, prefix: 'rl:kyc-verify' });
     if (!rl.allowed) return NextResponse.json({ error: 'Too many attempts' }, { status: 429 });
 
-    const body = await req.json().catch(() => ({}));
+    const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+    if (refused) return refused;
     const { address, signature, message } = body ?? {};
     if (typeof address !== 'string' || typeof signature !== 'string' || typeof message !== 'string' || message.length > 2_000) {
       return NextResponse.json({ error: 'Missing cryptographic verification data' }, { status: 400 });

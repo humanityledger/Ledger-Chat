@@ -23,6 +23,7 @@ import { bindingForWallet } from '@/lib/personhood/store';
 import { requestState, type RequestState } from '@/lib/beta/cusdc-beta-request';
 import { hasReservedInvite, prismaRequestStore } from '@/lib/beta/cusdc-beta-request-prisma';
 import record from '../../../../../deployments/aztec-mainnet.json';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 const NO_STORE = { 'Cache-Control': 'no-store' };
@@ -121,7 +122,8 @@ export async function POST(req: NextRequest) {
   if (!(req.headers.get('content-type') || '').toLowerCase().startsWith('application/json')) {
     return NextResponse.json({ error: 'Send JSON.' }, { status: 415, headers: NO_STORE });
   }
-  const body = await req.json().catch(() => ({}));
+  const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+  if (refused) return refused;
   try {
     const r = await confirmBetaNotice(prismaBetaStore, { wallet: w, notice: body?.notice, noticeVersion: body?.noticeVersion, now: new Date() });
     return NextResponse.json(r.body, { status: r.status, headers: NO_STORE });

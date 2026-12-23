@@ -47,6 +47,7 @@ import { getSession } from '@/lib/session';
 import { sendEnclaveResetEmail } from '@/lib/email';
 import { getClientIP } from '@/lib/security/rateLimiter';
 import crypto from 'crypto';
+import { readJson } from '@/lib/security/readJson';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const OTP_TTL_MS              = 10 * 60 * 1000;  // 10 minutes
@@ -213,7 +214,8 @@ export async function POST(req: NextRequest) {
     }
     const userId = session.userId;
 
-    const body   = await req.json().catch(() => ({}));
+    const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+    if (refused) return refused;
     const action = String(body?.action ?? '');
     const otp    = String(body?.otp ?? '').trim();
 

@@ -3,6 +3,7 @@ import { requireOperator, NO_STORE } from '@/lib/moderation/operator';
 import { validateReply, isStatus, isPriority, type TicketStatus } from '@/lib/support/policy';
 import { getTicket, addMessage, setStatus } from '@/lib/support/store';
 import { logAction } from '@/lib/moderation/store';
+import { readJson } from '@/lib/security/readJson';
 
 /**
  * One ticket for the operator (16 Dec 2026).
@@ -33,7 +34,9 @@ export async function GET(req: NextRequest, ctx: Ctx) {
 export async function POST(req: NextRequest, ctx: Ctx) {
   const r = await load(req, ctx);
   if ('response' in r) return r.response;
-  const checked = validateReply(await req.json().catch(() => ({})));
+  const read = await readJson(req, { allowEmpty: true, allowNul: true });
+  if (read.refused) return read.refused;
+  const checked = validateReply(read.body);
   if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: 400, headers: NO_STORE });
   try {
     const status = await addMessage(r.ticket.id, r.ticket.status as TicketStatus, 'operator', r.operator, checked.body);
@@ -48,7 +51,8 @@ export async function POST(req: NextRequest, ctx: Ctx) {
 export async function PATCH(req: NextRequest, ctx: Ctx) {
   const r = await load(req, ctx);
   if ('response' in r) return r.response;
-  const body = await req.json().catch(() => ({}));
+  const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+  if (refused) return refused;
   const status = isStatus(body?.status) ? body.status : (r.ticket.status as TicketStatus);
   const priority = isPriority(body?.priority) ? body.priority : undefined;
   try {

@@ -6,6 +6,7 @@ import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { safeRedisSet } from '@/lib/redis';
 import { bindingForWallet } from '@/lib/personhood/store';
 import { isR2Enabled, parseAvatarDataUrl, putAvatarObject } from '@/lib/storage/chat-attachment-store';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,7 +34,8 @@ export async function POST(req: NextRequest) {
     const rl = await checkRateLimit(caller, { max: 20, windowSec: 600, prefix: 'rl:profile' });
     if (!rl.allowed) return NextResponse.json({ error: 'Too many profile changes. Try again in a few minutes.' }, { status: 429 });
 
-    const body = await req.json().catch(() => ({}));
+    const { body, refused } = await readJson<any>(req, { maxBytes: 600_000, allowEmpty: true });
+    if (refused) return refused;
     const { walletAddress, displayName, chatName, bio, avatarUrl } = body ?? {};
     if (typeof walletAddress === 'string' && walletAddress.toLowerCase() !== caller) {
       return NextResponse.json({ error: 'You can only set up your own profile.' }, { status: 403 });

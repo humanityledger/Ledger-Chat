@@ -21,6 +21,7 @@ import { guardUsernameStore } from '@/lib/chat/usernameRouteGuard';
 import { personhoodEnforced } from '@/lib/personhood/config';
 import { chatWithoutDocument } from '@/lib/access/chat-without-document';
 import { bindingForWallet } from '@/lib/personhood/store';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -59,12 +60,8 @@ async function handlePUT(req: NextRequest) {
   }
   const rl = await checkRateLimit(who, { max: 10, windowSec: 3600, prefix: 'rl:username-set' });
   if (!rl.allowed) return NextResponse.json({ error: 'Too many changes. Try again in an hour.' }, { status: 429 });
-  let body: { username?: unknown };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
-  }
+  const { body, refused } = await readJson<{ username?: unknown }>(req, { maxBytes: 4_096 });
+  if (refused) return refused;
   const raw = typeof body.username === 'string' ? body.username.slice(0, 64) : '';
   const problem = usernameProblem(raw);
   if (problem) return NextResponse.json({ error: USERNAME_PROBLEM_TEXT[problem], problem }, { status: 400 });
@@ -97,12 +94,8 @@ async function handlePUT(req: NextRequest) {
 async function handlePOST(req: NextRequest) {
   const who = await caller(req);
   if (!who) return NextResponse.json({ error: 'Sign in with your Ethereum wallet.' }, { status: 401 });
-  let body: { action?: unknown };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
-  }
+  const { body, refused } = await readJson<{ action?: unknown }>(req, { maxBytes: 4_096 });
+  if (refused) return refused;
   if (body.action !== 'reset-link') return NextResponse.json({ error: 'Unknown action.' }, { status: 400 });
   const rl = await checkRateLimit(who, { max: 10, windowSec: 3600, prefix: 'rl:username-link' });
   if (!rl.allowed) return NextResponse.json({ error: 'Too many resets. Try again in an hour.' }, { status: 429 });

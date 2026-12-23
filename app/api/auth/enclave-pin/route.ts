@@ -20,6 +20,7 @@ import { checkRateLimit } from '@/lib/security/rateLimiter';
 import crypto from 'crypto';
 import { argon2id } from '@noble/hashes/argon2';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils';
+import { readJson } from '@/lib/security/readJson';
 
 const ATTEMPT_WINDOW_MS = 5 * 60 * 1000;  // 5 minutes
 const MAX_ATTEMPTS = 5;                     // 5 attempts
@@ -187,7 +188,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Session expired. Please reconnect.', noSession: true }, { status: 401 });
     }
 
-    const body = await req.json().catch(() => ({}));
+    const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+    if (refused) return refused;
     const { pin } = body;
 
     if (!pin || typeof pin !== 'string' || !/^\d{6}$/.test(pin)) {
@@ -345,7 +347,8 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: 'Session expired. Please reconnect.', noSession: true }, { status: 401 });
     }
 
-    const body = await req.json().catch(() => ({}));
+    const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+    if (refused) return refused;
     const { currentPin, newPin, clearanceToken: clientClearanceToken, clearanceTs: clientClearanceTs } = body;
 
     if (!newPin || typeof newPin !== 'string' || !/^\d{6}$/.test(newPin)) {
@@ -522,7 +525,8 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: 'Session expired. Please reconnect.', noSession: true }, { status: 401 });
     }
 
-    const body = await req.json().catch(() => ({}));
+    const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+    if (refused) return refused;
     const { currentPin, otpCode, clearanceToken: clientClearanceToken, clearanceTs: clientClearanceTs } = body;
 
     // A-011: Must provide currentPin or clearanceToken (from OTP flow) — else 403

@@ -10,6 +10,7 @@ import * as prismaModule from '@/lib/prisma';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { safeRedisGet, safeRedisSet, safeRedisDel } from '@/lib/redis/client';
 import { inboxCacheKey, inboxPayload } from '@/lib/notifications/inbox';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -76,7 +77,9 @@ export async function POST(req: NextRequest) {
     }).catch(() => null);
     if (!user) return NextResponse.json({ ok: true });
 
-    const { ids, all } = (await req.json().catch(() => ({}))) as { ids?: unknown; all?: unknown };
+    const { body, refused } = await readJson<{ ids?: unknown; all?: unknown }>(req, { allowEmpty: true });
+    if (refused) return refused;
+    const { ids, all } = body;
 
     if (all === true) {
       await prismaModule.prisma.notification.updateMany({

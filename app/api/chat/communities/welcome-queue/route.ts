@@ -7,6 +7,7 @@ import { cleanReport, type ReporterRole } from '@/lib/communities/welcome-queue'
 import { communityAudience, publishUserEvent } from '@/lib/events/publish';
 import { notifyOwnDevices } from '@/lib/push/notifyOwnDevices';
 import { setOnce } from '@/lib/security/qrLogin';
+import { readJson } from '@/lib/security/readJson';
 
 /**
  * Encrypted-channel access signal for MLS communities (lib/communities/welcome-queue.ts).
@@ -52,7 +53,8 @@ export async function POST(req: NextRequest) {
   try {
     const caller = await resolveVerifiedCaller(req);
     if (!caller) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    const body = await req.json().catch(() => ({}));
+    const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+    if (refused) return refused;
     const isReport = body?.report !== undefined;
     // Answers have their own budget, so a device that welcomes never uses up its own wait requests.
     const rl = await checkRateLimit(caller, isReport ? { max: 60, windowSec: 60, prefix: 'community-welcome-report' } : { max: 40, windowSec: 60, prefix: 'community-welcome' });

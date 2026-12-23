@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { appendAuditEntry } from '@/lib/audit/audit-trail';
 import { createHash, timingSafeEqual } from 'crypto';
+import { readJson } from '@/lib/security/readJson';
 
 // This route must NOT be edge runtime. It runs on Node.js to support Prisma and crypto.
 export const runtime = 'nodejs';
@@ -24,12 +25,8 @@ export async function POST(req: Request) {
   }
 
   try {
-    let payload;
-    try {
-      payload = await req.json();
-    } catch {
-      return NextResponse.json({ error: 'Invalid JSON payload' }, { status: 400 });
-    }
+    const { body: payload, refused } = await readJson<any>(req);
+    if (refused) return refused;
     const { action, actor, ip, metadata } = payload;
     if (action && actor && ip) {
       await appendAuditEntry(action as any, actor, ip, metadata);

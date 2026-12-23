@@ -110,7 +110,8 @@ describe('C-08 C-14 C-15 C-16 C-17', () => {
     expect(src).toMatch(/Number\.isNaN\(Date\.parse\(d\)\)/);
   });
   it('C-18 a body that is not JSON answers 400', () => {
-    expect(read('app/api/chat/communities/route.ts')).toMatch(/const body = await req\.json\(\)\.catch\(\(\) => null\);\n    if \(!body \|\| typeof body !== 'object'\) return NextResponse\.json\(\{ error: 'Invalid body' \}, \{ status: 400 \}\)/);
+    // POST and PATCH: lib/security/readJson.ts answers 400 (test/unit/security/read-json.test.ts).
+    expect(read('app/api/chat/communities/route.ts').match(/await readJson<any>\(req[^;]*\);\n    if \(refused\) return refused;/g)).toHaveLength(2);
   });
   it('an owner without a member row can open the member list', () => {
     expect(read('app/api/chat/communities/[id]/members/route.ts')).toMatch(/mine\?\.role === 'ADMIN'/);

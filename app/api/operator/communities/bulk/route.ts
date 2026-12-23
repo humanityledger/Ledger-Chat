@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireOperator, NO_STORE } from '@/lib/moderation/operator';
 import { COMMUNITY_ACTIONS, cleanReason, isCommunityId, type CommunityAction } from '@/lib/moderation/policy';
 import { moderateCommunity } from '@/lib/moderation/store';
+import { readJson } from '@/lib/security/readJson';
 
 /**
  * POST /api/operator/communities/bulk { ids: string[] (≤ 200), action, reason } (16 Dec 2026): one action on
@@ -14,7 +15,8 @@ const MAX = 200;
 export async function POST(req: NextRequest) {
   const gate = await requireOperator(req);
   if ('response' in gate) return gate.response;
-  const body = await req.json().catch(() => ({}));
+  const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+  if (refused) return refused;
   const ids: string[] = Array.isArray(body?.ids) ? [...new Set<string>(body.ids.filter(isCommunityId))] : [];
   if (!ids.length || ids.length > MAX) return NextResponse.json({ error: `Send between 1 and ${MAX} community ids.` }, { status: 400, headers: NO_STORE });
   const action = body?.action as CommunityAction;

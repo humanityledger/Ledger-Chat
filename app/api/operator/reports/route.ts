@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { requireOperator, NO_STORE } from '@/lib/moderation/operator';
 import { groupReports, cleanReason } from '@/lib/moderation/policy';
 import { logAction } from '@/lib/moderation/store';
+import { readJson } from '@/lib/security/readJson';
 
 /**
  * Reports for the operator (16 Dec 2026).
@@ -33,7 +34,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const gate = await requireOperator(req);
   if ('response' in gate) return gate.response;
-  const body = await req.json().catch(() => ({}));
+  const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+  if (refused) return refused;
   const key = typeof body?.key === 'string' && body.key.length <= 200 ? body.key : null;
   const resolution = body?.resolution === 'actioned' ? 'actioned' : body?.resolution === 'dismissed' ? 'dismissed' : null;
   const note = cleanReason(body?.note);

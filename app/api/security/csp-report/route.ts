@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { readJson } from '@/lib/security/readJson';
 
 /**
  * CSP Report-Only Violation Collector
@@ -11,7 +12,8 @@ import { NextRequest, NextResponse } from 'next/server';
  */
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const { body, refused } = await readJson<any>(req, { maxBytes: 16 * 1024 });
+    if (refused) return refused;
     const report = body['csp-report'] ?? body;
 
     // Extract key fields for structured logging

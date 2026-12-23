@@ -10,6 +10,7 @@ import { requireWallet } from '@/lib/security/requireWallet';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { bumpCounter } from '@/lib/ops/counters';
 import { isSyncCode } from '@/lib/sync/telemetry-codes';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +19,8 @@ export async function POST(req: NextRequest) {
   if (auth.errorResponse) return new NextResponse(null, { status: 204 });
   const rl = await checkRateLimit(auth.walletAddress.toLowerCase(), { max: 12, windowSec: 60, prefix: 'rl:sync-report' });
   if (!rl.allowed) return new NextResponse(null, { status: 204 });
-  const body = await req.json().catch(() => ({}));
+  const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+  if (refused) return refused;
   if (isSyncCode(body?.code)) await bumpCounter('sync', body.code);
   return new NextResponse(null, { status: 204 });
 }

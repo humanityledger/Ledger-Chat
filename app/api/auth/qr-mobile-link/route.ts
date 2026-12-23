@@ -7,6 +7,7 @@ import { DEVICE_ID_RE } from '@/lib/auth/linkedDevices';
 import { personhoodRequired } from '@/lib/personhood/config';
 import { chatWithoutDocument } from '@/lib/access/chat-without-document';
 import { bindingForWallet } from '@/lib/personhood/store';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,7 +50,8 @@ export async function POST(req: NextRequest) {
     const rl = await checkRateLimit(wallet, { max: 10, windowSec: 600, prefix: 'rl:qr-link' });
     if (!rl.allowed) return NextResponse.json({ error: 'Too many attempts. Try again in a few minutes.' }, { status: 429 });
 
-    const body = await req.json().catch(() => ({}));
+    const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+    if (refused) return refused;
     const { uuid, desktopPub, encryptedPayload, iv, tag, mobilePub, claimHash, deviceId } = body ?? {};
     if (typeof uuid !== 'string' || !QR_UUID_RE.test(uuid)) {
       return NextResponse.json({ error: 'Missing or invalid uuid' }, { status: 400 });

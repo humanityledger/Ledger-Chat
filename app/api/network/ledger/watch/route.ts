@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { readJson } from '@/lib/security/readJson';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
@@ -37,7 +38,9 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
-        const { address, toggle } = await req.json();
+        const read = await readJson<any>(req);
+        if (read.refused) return read.refused;
+        const { address, toggle } = read.body;
 
         // Get the User associated with the AuthUser's email
         const user = await prisma.user.findUnique({

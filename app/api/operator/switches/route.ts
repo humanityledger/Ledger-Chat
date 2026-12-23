@@ -3,6 +3,7 @@ import { requireOperator, NO_STORE } from '@/lib/moderation/operator';
 import { readSwitches, setSwitch, surgeActive } from '@/lib/moderation/raidStore';
 import { logAction } from '@/lib/moderation/store';
 import { cleanReason } from '@/lib/moderation/policy';
+import { readJson } from '@/lib/security/readJson';
 
 /**
  * Switches against waves (16 Dec 2026, lib/moderation/raid.ts). Operators only.
@@ -22,7 +23,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const gate = await requireOperator(req);
   if ('response' in gate) return gate.response;
-  const body = await req.json().catch(() => ({}));
+  const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+  if (refused) return refused;
   const reason = cleanReason(body?.reason) || 'switch changed';
   try {
     if (typeof body?.reviewAll === 'boolean') {

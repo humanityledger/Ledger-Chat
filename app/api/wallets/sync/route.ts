@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { validateSecureRequest } from '@/lib/security/premium-security';
+import { readJson } from '@/lib/security/readJson';
 
 /**
  * POST /api/wallets/sync
@@ -14,7 +15,9 @@ export async function POST(req: NextRequest) {
         }
         const userAddress = validation.userId;
 
-        const { wallets } = await req.json(); // { address: string, label: string }[]
+        const read = await readJson<any>(req);
+        if (read.refused) return read.refused;
+        const { wallets } = read.body; // { address: string, label: string }[]
 
         // Hard cap: prevent DoS via massive wallet array injection
         if (!Array.isArray(wallets) || wallets.length > 50) {

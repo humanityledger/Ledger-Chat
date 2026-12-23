@@ -14,6 +14,7 @@ import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { safeRedisDel } from '@/lib/redis/client';
 import { publishUserEvent } from '@/lib/events/publish';
 import { inboxCacheKey } from '@/lib/notifications/inbox';
+import { readJson } from '@/lib/security/readJson';
 
 /** An EVM address or an Aztec address (both are used as contact ids). */
 const ADDRESS_RE = /^0x(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
@@ -32,7 +33,9 @@ export async function POST(req: NextRequest) {
     const caller = await resolveCallerAddress(req);
     if (!caller) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const { toAddress } = await req.json();
+    const read = await readJson<any>(req);
+    if (read.refused) return read.refused;
+    const { toAddress } = read.body;
     if (!toAddress || typeof toAddress !== 'string') {
       return NextResponse.json({ error: 'toAddress is required' }, { status: 400 });
     }

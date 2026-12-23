@@ -4,6 +4,7 @@ import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { loadWordlist } from '@/lib/safety/secret-guard';
 import { validateReply, userCanSetStatus, isClosedForUser, MESSAGES_PER_HOUR, type TicketStatus } from '@/lib/support/policy';
 import { getTicket, markSeen, addMessage, setStatus, notifyOperator } from '@/lib/support/store';
+import { readJson } from '@/lib/security/readJson';
 
 /**
  * One ticket of the signed-in person (16 Dec 2026).
@@ -49,7 +50,9 @@ export async function POST(req: NextRequest, ctx: Ctx) {
   if (isClosedForUser(r.ticket.status as TicketStatus)) {
     return NextResponse.json({ error: 'This ticket is closed. Open a new one.', code: 'CLOSED' }, { status: 409, headers: NO_STORE });
   }
-  const checked = validateReply(await req.json().catch(() => ({})), await loadWordlist());
+  const read = await readJson(req, { allowEmpty: true, allowNul: true });
+  if (read.refused) return read.refused;
+  const checked = validateReply(read.body, await loadWordlist());
   if (!checked.ok) return NextResponse.json({ error: checked.error, code: checked.code }, { status: 400, headers: NO_STORE });
   try {
     const status = await addMessage(r.ticket.id, r.ticket.status as TicketStatus, 'user', r.caller, checked.body);
@@ -64,7 +67,8 @@ export async function POST(req: NextRequest, ctx: Ctx) {
 export async function PATCH(req: NextRequest, ctx: Ctx) {
   const r = await own(req, ctx);
   if ('response' in r) return r.response;
-  const body = await req.json().catch(() => ({}));
+  const { body, refused } = await readJson<any>(req, { allowEmpty: true, allowNul: true });
+  if (refused) return refused;
   if (!userCanSetStatus(r.ticket.status as TicketStatus, body?.status)) {
     return NextResponse.json({ error: 'That change is not possible on this ticket.', code: 'STATUS' }, { status: 409, headers: NO_STORE });
   }
