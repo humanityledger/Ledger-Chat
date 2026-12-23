@@ -7517,5 +7517,7 @@
  "Story": "Historia",
  "Replying to {name}'s story": "Respondiendo a la historia de {name}",
  "The story disappears after 24 hours. Your reply stays in this chat like any other message, with a short quote of the story.": "La historia desaparece a las 24 horas. Tu respuesta se queda en este chat como cualquier otro mensaje, con una cita breve de la historia.",
- "Replying to yourself": "Respondiéndote a ti"
+ "Replying to yourself": "Respondiéndote a ti",
+ "1 earlier message arrived from your other device.": "Ha llegado 1 mensaje anterior desde tu otro dispositivo.",
+ "{count} earlier messages arrived from your other device.": "Han llegado {count} mensajes anteriores desde tu otro dispositivo."
 }

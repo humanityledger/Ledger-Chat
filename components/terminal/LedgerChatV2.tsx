@@ -84,6 +84,7 @@ import { frameBudget } from '@/lib/perf/scheduler';
 import { sendBurnSeconds } from '@/lib/chat/autoDelete';
 import { deriveCallLog, callLogMessages, decodeCallEntry, callEntryLabel, isCallSignal, CALL_LOG_PREFIX, latestCall, callEntryAt, encodeCallEntry, type CallSignal } from '@/lib/chat/callLog';
 import { startDeviceSync, stopDeviceSync, handleDeviceSyncMessage, syncDeviceSync, setSynced, getSynced, getDeviceStore, DEVICE_SYNC_EVENT, type DeviceSyncEventDetail } from '@/lib/sync/runtime';
+import { HISTORY_RELAYED_EVENT, type HistoryRelayedDetail } from '@/lib/sync/history-relay-runtime';
 import { vault } from '@/lib/core/SecureVault';
 import { getLocalContacts, saveLocalContact, resolveContactName, LocalContact } from '@/lib/wallet/localAddressBook';
 import { collapseCallRecords, getCallHistory, saveCallRecord, CallRecord } from '@/lib/wallet/callHistory';
@@ -1506,6 +1507,23 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     window.addEventListener(DEVICE_SYNC_EVENT, onSync);
     return () => window.removeEventListener(DEVICE_SYNC_EVENT, onSync);
   }, [address, refreshPinMute]);
+  // 23 Dec 2026: messages another device of the person sent this one (lib/sync/history-relay.ts). One line
+  // per answer, when its last chunk is in, and only when something new was saved here.
+  useEffect(() => {
+    let restored = 0;
+    const onRelayed = (e: Event) => {
+      const d = (e as CustomEvent<HistoryRelayedDetail>).detail;
+      if (!d) return;
+      restored += d.count || 0;
+      if (!d.done) return;
+      if (restored > 0) {
+        toast.success(restored === 1 ? tr("1 earlier message arrived from your other device.") : tr("{count} earlier messages arrived from your other device.", { count: restored }));
+      }
+      restored = 0;
+    };
+    window.addEventListener(HISTORY_RELAYED_EVENT, onRelayed);
+    return () => window.removeEventListener(HISTORY_RELAYED_EVENT, onRelayed);
+  }, [tr]);
 
   const applyPin = useCallback((key: string, on: boolean) => {
     setPinnedPeers(prev => { const next = new Set(prev); if (on) next.add(key); else next.delete(key); return next; });
@@ -8383,6 +8401,15 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       fetchHistorical(false);
     }, 6_000 + Math.floor(Math.random() * 1500));
 
+    // 23 Dec 2026: earlier messages relayed by another device of the person (lib/sync/history-relay.ts)
+    // show in the open chat at once, not at the next poll.
+    const openKey = `dm-${activePeer.toLowerCase()}`;
+    const onRelayed = (e: Event) => {
+      const d = (e as CustomEvent<HistoryRelayedDetail>).detail;
+      if (d?.count && d.conversationIds.includes(openKey)) fetchHistorical(false);
+    };
+    window.addEventListener(HISTORY_RELAYED_EVENT, onRelayed);
+
     const fetchFriendRequests = async () => {
       if (!address) return;
       try {
@@ -8402,6 +8429,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     return () => {
       cancelled = true;
       clearInterval(pollId);
+      window.removeEventListener(HISTORY_RELAYED_EVENT, onRelayed);
       stopReqPoll();
       offReqEvent();
     };

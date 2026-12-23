@@ -7517,5 +7517,7 @@
  "Story": "动态",
  "Replying to {name}'s story": "回复 {name} 的动态",
  "The story disappears after 24 hours. Your reply stays in this chat like any other message, with a short quote of the story.": "动态会在 24 小时后消失。你的回复会像其他消息一样留在这个聊天中，并附上动态的简短引用。",
- "Replying to yourself": "回复自己"
+ "Replying to yourself": "回复自己",
+ "1 earlier message arrived from your other device.": "已从你的另一台设备收到 1 条较早的消息。",
+ "{count} earlier messages arrived from your other device.": "已从你的另一台设备收到 {count} 条较早的消息。"
 }

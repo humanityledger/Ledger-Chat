@@ -21,8 +21,13 @@ import { XmtpSyncChannel } from './xmtpSyncChannel';
 import { chunkOps, decodeMessage, encodeMessage, isSyncContent, nextTime, type SyncOp, type SyncValue } from './lww';
 import { onLocalSettingsChange } from './bus';
 import { registerSyncBridge, registerSyncKeysReader } from './syncBridge';
-import { coverOwnInstallations } from '@/lib/xmtp/own-installations';
+import { coverOwnInstallations, normInstallation } from '@/lib/xmtp/own-installations';
 import { handleProbe, installProbeConsole, isProbeContent } from './latency-probe';
+import { isDevHistContent } from './history-relay';
+import { HistoryRelay, HISTORY_RELAYED_EVENT, type HistoryRelayDeps } from './history-relay-runtime';
+import { reportSyncCode } from './telemetry-report';
+import { clearedAtMs, deletedAtMs } from '@/lib/chat/cleared-chats';
+import { isHidden } from '@/lib/chat/deleted-messages';
 
 // Ensure local writers (contacts, calls, meetings, scheduled, call favorites) can
 // record sync ops into DeviceStateStore immediately, even before XMTP finishes starting.
@@ -190,8 +195,56 @@ const SEEN_MSG_CAP = 1000;
 export const BURST_EVERY_MS = 1_500;
 export const BURST_FOR_MS = 45_000;
 
+/** Conversation keys ("dm-…") the account lists on this device (LedgerChatV2 persistToLocal). */
+function listedConversations(account: string): Set<string> {
+  const out = new Set<string>();
+  const kv = storage();
+  if (!kv) return out;
+  for (const key of new Set([`ledger_chat_history_${account}`, `ledger_chat_history_${account.toLowerCase()}`])) {
+    try {
+      const raw = JSON.parse(kv.getItem(key) || 'null');
+      for (const c of Array.isArray(raw?.conversations) ? raw.conversations : []) {
+        const peer = typeof c?.peerAddress === 'string' ? c.peerAddress.trim().toLowerCase() : '';
+        if (peer) out.add(`dm-${peer}`);
+      }
+    } catch { /* unreadable list: only conversations with the account's own messages are sent */ }
+  }
+  return out;
+}
+
+/** What the history relay needs from this browser (lib/sync/history-relay-runtime.ts). */
+function historyRelayDeps(client: Client, account: string, send: (text: string) => Promise<void>): HistoryRelayDeps {
+  const owners = [account, account.toLowerCase()];
+  const db = () => import('@/lib/chat/indexeddb').then((m) => m.chatDB);
+  return {
+    send,
+    installationId: normInstallation((client as any).installationId),
+    account: account.toLowerCase(),
+    selfInboxId: String((client as any).inboxId ?? '').toLowerCase(),
+    kv: storage(),
+    now: () => Date.now(),
+    random: (n) => crypto.getRandomValues(new Uint8Array(n)),
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    loadRecords: async () => (await db()).getAll('messages'),
+    listed: () => listedConversations(account),
+    visible: (rec) => {
+      const peer = rec.conversationId.slice(3);
+      const cut = Math.max(clearedAtMs(peer, owners), deletedAtMs(peer, owners));
+      if (cut > 0 && rec.sentAtNs <= cut) return false;
+      return !isHidden(peer, rec.id);
+    },
+    saveIfAbsent: async (recs) => (await db()).saveMessagesIfAbsent(recs),
+    emit: (detail) => {
+      try { window.dispatchEvent(new CustomEvent(HISTORY_RELAYED_EVENT, { detail })); } catch { /* no window */ }
+    },
+    report: (code) => reportSyncCode(code),
+  };
+}
+
 class SyncRuntime {
   readonly channel: XmtpSyncChannel;
+  /** 23 Dec 2026: the person's own devices hand each other the chat history (lib/sync/history-relay.ts). */
+  readonly history: HistoryRelay;
   private pending: SyncOp[] = [];
   private flushTimer: ReturnType<typeof setTimeout> | null = null;
   private answeredAt = new Map<string, number>();
@@ -211,6 +264,7 @@ class SyncRuntime {
 
   constructor(readonly client: Client, readonly account: string, readonly store: DeviceStateStore) {
     this.channel = new XmtpSyncChannel(client);
+    this.history = new HistoryRelay(historyRelayDeps(client, account, (text) => this.channel.send(text)));
     this.unsubSettings = onLocalSettingsChange(({ account: acc, changes }) => {
       if (acc !== this.account) return;
       const prefs: Record<string, SyncValue> = {};
@@ -264,6 +318,8 @@ class SyncRuntime {
       this.needsInitialSnapshot = true;
     }
     if (this.pending.length) void this.flush();
+    // A device that has not received its history yet asks the person's other devices for it.
+    void this.history.maybeRequest().catch(() => {});
   }
 
   stop() {
@@ -325,6 +381,12 @@ class SyncRuntime {
       await this.channel.refresh();
       if (!this.channel.accepts(msg)) return false;
     }
+    // History relay (requests and capsules): handled on the side, so a pull or a start never waits for
+    // an answer to be built and sent. Only from this person's own sync group (checked above).
+    if (isDevHistContent(msg.content)) {
+      void this.history.handle(msg.content).catch((e) => console.warn('[device-sync] history relay failed', e));
+      return true;
+    }
     const m = decodeMessage(msg.content);
     if (!m || m.from === this.store.deviceId) return false;
     await this.applyRemoteOps(m.ops);
@@ -377,6 +439,8 @@ class SyncRuntime {
       }
       if (full) await this.channel.refresh();
       await this.pull(true);
+      // Asked again only when the last request is old and nothing complete came (localStorage check).
+      void this.history.maybeRequest().catch(() => {});
       const discovered = this.channel.consumeDiscovery();
       // A new device of this person appeared: add it to every conversation this device holds now,
       // not at the next scheduled check (lib/xmtp/own-installations.ts runs once per set).
@@ -503,7 +567,7 @@ export function handleDeviceSyncMessage(msg: { id?: string; content?: unknown; c
     if (rt?.started && rt.channel.accepts(msg)) handleProbe(msg.content, (t) => rt.sendRaw(t));
     return true;
   }
-  if (!isSyncContent(msg.content)) return false;
+  if (!isSyncContent(msg.content) && !isDevHistContent(msg.content)) return false;
   if (runtime) void runtime.handle(msg).catch(e => console.warn('[device-sync] apply failed', e));
   return true;
 }
