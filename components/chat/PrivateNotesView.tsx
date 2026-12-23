@@ -257,7 +257,7 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
                       <Download size={17} strokeWidth={1.8} /> {tr('Export as .{ext}', { ext: f })}
                     </button>
                   ))}
-                  <button role="menuitem" type="button" onClick={() => { setMenu(false); setConfirmClear(true); }} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-[14.5px] text-[#b42318] hover:bg-[#b42318]/[0.06]">
+                  <button role="menuitem" type="button" onClick={() => { setMenu(false); setConfirmClear(true); }} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-[14.5px] text-[#c0362c] hover:bg-[#c0362c]/[0.06]">
                     <Trash2 size={17} strokeWidth={1.8} /> {tr('Clear notes')}
                   </button>
                 </motion.div>
@@ -334,7 +334,7 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
                   <button type="button" onClick={() => void patch(n, { pinned: !n.pinned })} aria-label={n.pinned ? tr('Unpin') : tr('Pin')} aria-pressed={!!n.pinned} className="w-9 h-9 rounded-full flex items-center justify-center text-[#4b4f3b] hover:bg-black/[0.06]"><Pin size={16} /></button>
                   <button type="button" onClick={() => void patch(n, { starred: !n.starred })} aria-label={n.starred ? tr('Remove star') : tr('Star')} aria-pressed={!!n.starred} className="w-9 h-9 rounded-full flex items-center justify-center text-[#4b4f3b] hover:bg-black/[0.06]"><Star size={16} className={n.starred ? 'fill-current' : ''} /></button>
                   {n.text && <button type="button" onClick={() => { void navigator.clipboard?.writeText(n.text); toast.success(tr('Copied')); }} aria-label={tr('Copy')} className="w-9 h-9 rounded-full flex items-center justify-center text-[#4b4f3b] hover:bg-black/[0.06]"><Copy size={16} /></button>}
-                  <button type="button" onClick={() => void remove(n)} aria-label={tr('Delete note')} className="w-9 h-9 rounded-full flex items-center justify-center text-[#b42318] hover:bg-[#b42318]/[0.07]"><Trash2 size={16} /></button>
+                  <button type="button" onClick={() => void remove(n)} aria-label={tr('Delete note')} className="w-9 h-9 rounded-full flex items-center justify-center text-[#c0362c] hover:bg-[#c0362c]/[0.07]"><Trash2 size={16} /></button>
                 </div>
               </div>
             </li>
@@ -363,7 +363,7 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
           </button>
           {rec ? (
             <div className="lg-composer flex-1 min-w-0 h-[46px] rounded-full flex items-center gap-3 pl-4 pr-1.5">
-              <MicIcon size={18} className="text-[#b42318] shrink-0" />
+              <MicIcon size={18} className="text-[#c0362c] shrink-0" />
               <span className="tabular-nums text-[15px] text-[#141900]">{Math.floor(recSecs / 60)}:{String(recSecs % 60).padStart(2, '0')}</span>
               <span className="flex-1 text-[14px] text-[#626554] truncate">{tr('Recording…')}</span>
               <button type="button" onClick={() => stopVoice(false)} aria-label={tr('Cancel')} className="w-9 h-9 rounded-full flex items-center justify-center text-[#4b4f3b] hover:bg-black/[0.05]"><X size={18} /></button>

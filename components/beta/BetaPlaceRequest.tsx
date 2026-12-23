@@ -63,7 +63,7 @@ export function BetaPlaceRequest({ primaryClass }: { primaryClass: string }) {
         <p className="mt-3 text-[14px] text-[#3d6b00]" role="status">{t(view.state)}</p>
       ) : (
         <>
-          {view.kind === 'error' && <p className="mt-3 text-[14px] text-[#B42318]" role="alert">{t(view.text)}</p>}
+          {view.kind === 'error' && <p className="mt-3 text-[14px] text-[#C0362C]" role="alert">{t(view.text)}</p>}
           <button type="button" className={`${primaryClass} mt-4 w-full`} onClick={ask} disabled={view.kind === 'busy'}>
             {view.kind === 'busy' ? t('Sending…') : t('Ask for a place')}
           </button>

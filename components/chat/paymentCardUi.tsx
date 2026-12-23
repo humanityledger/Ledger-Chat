@@ -17,7 +17,7 @@ export type CardTone = 'ok' | 'wait' | 'bad' | 'neutral';
 
 const PILL: Record<CardTone, string> = {
   ok: 'bg-[#faffe6] text-[#3d6b00]',
-  bad: 'bg-[#fdecea] text-[#b42318]',
+  bad: 'bg-[#fdeeec] text-[#c0362c]',
   wait: 'bg-[#f2ede4] text-[#141900]',
   neutral: 'bg-[#f2ede4] text-[#4b4f3b]',
 };
@@ -27,7 +27,7 @@ export function StatusPill({ tone, children }: { tone: CardTone; children: React
     <span className={`icon-btn inline-flex h-[22px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[12px] font-semibold ${PILL[tone]}`}>
       <span
         aria-hidden
-        className={`h-1.5 w-1.5 rounded-full ${tone === 'ok' ? 'bg-[#3d6b00]' : tone === 'bad' ? 'bg-[#b42318]' : 'bg-[#141900]'} ${tone === 'wait' ? 'animate-pulse motion-reduce:animate-none' : ''}`}
+        className={`h-1.5 w-1.5 rounded-full ${tone === 'ok' ? 'bg-[#3d6b00]' : tone === 'bad' ? 'bg-[#c0362c]' : 'bg-[#141900]'} ${tone === 'wait' ? 'animate-pulse motion-reduce:animate-none' : ''}`}
       />
       {children}
     </span>

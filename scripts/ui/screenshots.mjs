@@ -387,6 +387,44 @@ for (const scheme of ['light', 'dark']) {
   }
 }
 
+// Report a problem (design 282) with «See what is sent» open, and Problem sent (design 289), in Support
+// (components/support/ProblemReport.tsx), light and dark. The tickets API is answered here (page.route).
+for (const scheme of ['light', 'dark']) {
+  for (const [vpName, viewport] of HARNESS_VIEWPORTS) {
+    const ctx = await browser.newContext({ viewport, deviceScaleFactor: vpName === '1440x900' ? 1 : 2, colorScheme: scheme, reducedMotion: 'reduce' });
+    for (const name of ['harness-support-problem', 'harness-support-problem-sent']) {
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
+      await page.route('**/api/support/tickets', (route) => route.fulfill({
+        status: route.request().method() === 'POST' ? 201 : 200,
+        contentType: 'application/json',
+        body: JSON.stringify(route.request().method() === 'POST' ? { ticket: { id: 't-problem', ref: 'LC-7KQ2MX' } } : { tickets: [] }),
+      }));
+      try {
+        await page.goto(base + '/chat?e2e=support&category=bug', { waitUntil: 'networkidle', timeout: 60000 });
+        await page.waitForSelector('[data-testid="problem-report"]', { timeout: 15000 });
+        await page.getByRole('switch', { name: 'Add technical data' }).click();
+        if (name === 'harness-support-problem') {
+          await page.getByRole('button', { name: 'See what is sent' }).click();
+          await page.waitForSelector('[data-testid="problem-what-is-sent"]', { timeout: 10000 });
+        } else {
+          await page.fill('[data-testid="problem-report"] textarea', 'The chat with Sara does not load after I open it.');
+          await page.click('[data-testid="problem-report"] button[type="submit"]');
+          await page.waitForSelector('[data-testid="problem-sent"]', { timeout: 10000 });
+        }
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: path.join(out, `${name}-${vpName}-${scheme}.png`) });
+      } catch (e) {
+        errors.push('goto: ' + String(e.message).slice(0, 160));
+      }
+      report.push({ page: name, viewport: `${vpName}-${scheme}`, finalUrl: page.url(), errors });
+      await page.close();
+    }
+    await ctx.close();
+  }
+}
+
 // The same surfaces in each language (hl_locale cookie, lib/i18n/locales.ts), above the fold.
 const host = new URL(base).hostname;
 for (const locale of ['es', 'ru', 'de', 'zh']) {

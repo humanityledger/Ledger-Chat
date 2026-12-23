@@ -112,7 +112,7 @@ describe('Phase C: Hot-path Redis pipelining, L1 single-flight coalescing & read
       notification: {
         findMany: vi.fn(async () => {
           findManyCalls++;
-          return [{ id: 'n1', read: false, title: 'Hi' }];
+          return [{ id: 'n1', userId: 'u1', isGlobal: false, type: 'MESSAGE', read: false, title: 'Hi', message: 'Hello', createdAt: new Date() }];
         }),
         updateMany: vi.fn(async () => ({ count: 1 })),
       },

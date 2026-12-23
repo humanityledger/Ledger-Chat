@@ -104,11 +104,11 @@ page('Ayuda.dc.html', 'Ayuda y reporte de problemas', f'''<div class="scr">
     <form class="card pad" style="display: flex; flex-direction: column; gap: 16px">
       <div><label for="cat" class="lab">Qué falla</label><select id="cat" class="fld"><option>Mensajes</option><option>Llamadas</option><option>Comunidades</option><option>Cuenta y dispositivos</option><option>Otra cosa</option></select></div>
       <div><label for="d" class="lab">Qué ha pasado</label><textarea id="d" rows="2" placeholder="Qué intentabas hacer y qué viste" class="fld" style="height: auto; padding: 10px 12px; resize: none"></textarea></div>
-      <div style="display: flex; gap: 12px; align-items: flex-start"><div class="mx"><p class="t1">Adjuntar datos técnicos</p><p class="t3">Versión, navegador y últimos errores. Nunca mensajes, contactos ni direcciones. <a href="#" style="font-weight: 600">Ver qué se envía</a></p></div><button type="button" role="switch" class="sw" aria-checked="{{{{aria}}}}" aria-label="Adjuntar datos técnicos" onClick="{{{{flip}}}}" style="background: {{{{track}}}}; justify-content: {{{{side}}}}"><span></span></button></div>
+      <div style="display: flex; gap: 12px; align-items: flex-start"><div class="mx"><p class="t1">Adjuntar datos técnicos</p><p class="t3">Versión, navegador y últimos errores de esta pestaña, sin direcciones, enlaces, números largos ni texto entre comillas. <a href="#" style="font-weight: 600">Ver qué se envía</a></p></div><button type="button" role="switch" class="sw" aria-checked="{{{{aria}}}}" aria-label="Adjuntar datos técnicos" onClick="{{{{flip}}}}" style="background: {{{{track}}}}; justify-content: {{{{side}}}}"><span></span></button></div>
     </form>
   </div>
-  <div class="bar"><button type="button" class="bp">Enviar</button><p class="help">Respondemos en este chat en [PLAZO DE RESPUESTA].</p></div>
-</div>''', script='''  constructor(p) { super(p); this.state = { on: true }; }
+  <div class="bar"><button type="button" class="bp">Enviar</button><p class="help">Te contestamos en tu ticket, en Soporte.</p></div>
+</div>''', script='''  constructor(p) { super(p); this.state = { on: false }; }
   renderVals() {
     const on = this.state.on;
     return { aria: on ? 'true' : 'false', track: on ? '#15171c' : '#d0d5dd', side: on ? 'flex-end' : 'flex-start', flip: () => this.setState({ on: !on }) };

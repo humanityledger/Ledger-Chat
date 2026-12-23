@@ -126,7 +126,7 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
         <section className="relative overflow-hidden rounded-[24px] border border-[#e8e8e6] bg-gradient-to-b from-white to-[#f9f3ea] p-5">
           <div className="flex items-center gap-3" aria-hidden="true">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#141900] text-white"><Smartphone size={20} /></span>
-            <span className="h-[2px] flex-1 rounded-full bg-[repeating-linear-gradient(90deg,#c9ced8_0_6px,transparent_6px_12px)]" />
+            <span className="h-[2px] flex-1 rounded-full bg-[repeating-linear-gradient(90deg,#b6b8b0_0_6px,transparent_6px_12px)]" />
             <span className="lg-pill flex h-11 w-11 items-center justify-center rounded-2xl border border-[#e8e8e6] bg-white text-[#141900]"><Laptop size={20} /></span>
           </div>
           <p className="mt-4 text-[16px] font-semibold text-[#141900]">{t('Use Ledger Chat on your computer')}</p>
@@ -166,7 +166,7 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
         </button>
       </div>
 
-      {error && <p className="mb-3 rounded-2xl bg-[#fff4f2] px-4 py-3 text-[13px] text-[#8a2a17]" role="alert">{error}</p>}
+      {error && <p className="mb-3 rounded-2xl bg-[#fdeeec] px-4 py-3 text-[13px] text-[#a82e25]" role="alert">{error}</p>}
       {/* Loading is a word, not a spinning wheel (NORMA §7). */}
       {!data && !error && <p className="ld-meta py-6 text-center" role="status">{t('Loading…')}</p>}
 

@@ -176,23 +176,23 @@ export function LedgerChatProfile({
                     onClick={onClearChat}
                     className="w-full flex items-center gap-3 p-4 hover:bg-black/5 transition-colors text-left border-b border-black/5"
                   >
-                    <Trash2 size={20} className="text-[#d93036]" />
-                    <span className="block text-[15px] font-semibold text-[#d93036]">{t("Clear Chat History")}</span>
+                    <Trash2 size={20} className="text-[#c0362c]" />
+                    <span className="block text-[15px] font-semibold text-[#c0362c]">{t("Clear Chat History")}</span>
                   </button>
                   <button 
                     onClick={onBlockUser}
                     className="w-full flex items-center gap-3 p-4 hover:bg-red-50 transition-colors text-left group"
                   >
-                    <Ban size={20} className="text-[#d93036]" />
+                    <Ban size={20} className="text-[#c0362c]" />
                     <div>
-                      <span className="block text-[15px] font-semibold text-[#d93036]">{t("Block Contact")}</span>
-                      <span className="block text-[12px] text-[#d93036]/70">{t("They won't be able to message you")}</span>
+                      <span className="block text-[15px] font-semibold text-[#c0362c]">{t("Block Contact")}</span>
+                      <span className="block text-[12px] text-[#c0362c]/70">{t("They won't be able to message you")}</span>
                     </div>
                   </button>
                 </div>
 
                 <div className="bg-red-50 rounded-2xl p-4 mt-4 border border-red-100 flex items-start gap-3">
-                  <AlertTriangle size={20} className="text-[#d93036] shrink-0 mt-0.5" />
+                  <AlertTriangle size={20} className="text-[#c0362c] shrink-0 mt-0.5" />
                   <div>
                     <h4 className="text-[13px] font-semibold text-red-600">{t("Report Abuse")}</h4>
                     <p className="text-[12px] text-red-600/80 mt-1">

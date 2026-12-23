@@ -66,7 +66,7 @@ export const AgentMessageCard = React.memo(function AgentMessageCard({ message, 
       <div className={CARD} data-testid="agent-notice">
         <div className="flex items-center gap-2">
           <AgentLabel name={linkName} />
-          {message.urgent && <span className="rounded-full bg-[#fdecea] px-2 py-0.5 text-[11.5px] font-semibold text-[#b3261e]">{t('Urgent')}</span>}
+          {message.urgent && <span className="rounded-full bg-[#fdeeec] px-2 py-0.5 text-[11.5px] font-semibold text-[#c0362c]">{t('Urgent')}</span>}
         </div>
         <p className="mt-2 whitespace-pre-wrap break-words text-[14.5px] leading-snug text-[#141900]">{message.body}</p>
       </div>
@@ -80,7 +80,7 @@ export const AgentMessageCard = React.memo(function AgentMessageCard({ message, 
         <AgentLabel name={linkName} />
         <span className="text-[11.5px] font-mono tracking-[0.06em] text-[#626554]">{message.code}</span>
         {isApproval && message.risk && (
-          <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${message.risk === 'high' ? 'bg-[#fdecea] text-[#b3261e]' : message.risk === 'medium' ? 'bg-[#fff4e0] text-[#8a5300]' : 'bg-[#f2ede4] text-[#4b4f3b]'}`}>
+          <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${message.risk === 'high' ? 'bg-[#fdeeec] text-[#c0362c]' : message.risk === 'medium' ? 'bg-[#fdf5e6] text-[#8f5b00]' : 'bg-[#f2ede4] text-[#4b4f3b]'}`}>
             <ShieldAlert size={12} strokeWidth={2.2} aria-hidden="true" />
             {message.risk === 'high' ? t('High risk') : message.risk === 'medium' ? t('Medium risk') : t('Low risk')}
           </span>

@@ -76,7 +76,7 @@ import { BoundedLRU } from '@/lib/core/BoundedLRU';
 import { every } from '@/lib/perf/clock';
 import { idleStorage } from '@/lib/perf/idle-storage';
 import { contentText } from '@/lib/chat/normalizeContent';
-import { isControlContent, isControlMessage } from '@/lib/xmtp/message-kind';
+import { isControlContent, isControlMessage, isHlPayload, isSealedPqEnvelope } from '@/lib/xmtp/message-kind';
 import { isGroupActiveFor, readGroupRoster } from '@/lib/xmtp/groups';
 import { groupMembersLine, type GroupRoster, type GroupSummary } from '@/lib/chat/group-roster';
 import { createChatMessageRecord } from '@/lib/chat/messageRecord';
@@ -324,7 +324,10 @@ export const isSystemSignal = (content: any): boolean => {
          content.startsWith('__SIGNAL_') ||
          content.startsWith('__CLEAR__') ||
          // Community history capsules and requests (lib/communities/mls-history-backfill.ts): data, never a message.
-         content.startsWith('__HL_HIST_');
+         content.startsWith('__HL_HIST_') ||
+         // Post-quantum key exchange, device sync, history relays and XMTP control payloads
+         // (lib/xmtp/message-kind.ts): never a preview, never a bubble (23 Dec 2026).
+         isControlContent(content);
 };
 
 /**
@@ -446,6 +449,10 @@ export const formatMessagePreview = (content: string): string => {
   if (cleanContent.startsWith('__ZK_ESCROW__')) return 'Escrow (legacy message)';
   if (cleanContent.startsWith('__REACT__')) return '';
   if (cleanContent.startsWith('__EDIT__')) return 'Message updated';
+  // Our own JSON never shows raw under a chat's name (23 Dec 2026): a sealed post-quantum message
+  // not opened here says so; any other `hl.` payload not recognised above is just "Message".
+  if (isSealedPqEnvelope(cleanContent)) return 'Encrypted message';
+  if (isHlPayload(cleanContent)) return 'Message';
 
   return isBurn ? `Disappearing: ${cleanContent}` : cleanContent;
 };
@@ -9717,7 +9724,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   role="menu"
                   aria-label={tr("More")}
                   onKeyDown={e => { if (e.key === 'Escape') setShowSidebarMore(false); }}
-                  className="absolute right-0 top-10 z-50 w-60 lg-card rounded-2xl shadow-[0_24px_48px_-12px_rgba(16,24,40,0.18)] p-1.5"
+                  className="absolute right-0 top-10 z-50 w-60 lg-card rounded-2xl shadow-[0_24px_48px_-12px_rgba(20,25,0,0.18)] p-1.5"
                 >
                   {[
                     { label: tr("New chat"), icon: <SquarePen size={16} strokeWidth={1.75} />, onClick: () => document.getElementById('ledger-new-chat-input')?.focus() },
@@ -10245,9 +10252,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                                 if (item.on === undefined) closeChatPanels();
                                 item.onClick();
                               }}
-                              className={`w-full flex items-center gap-3 px-3 h-11 rounded-xl text-[14.5px] transition-colors text-left ${item.danger ? 'text-[#d92d20] hover:bg-[#fef3f2]' : 'text-[#141900] hover:bg-[#f2ede4]'}`}
+                              className={`w-full flex items-center gap-3 px-3 h-11 rounded-xl text-[14.5px] transition-colors text-left ${item.danger ? 'text-[#c0362c] hover:bg-[#fdeeec]' : 'text-[#141900] hover:bg-[#f2ede4]'}`}
                             >
-                              <span className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 ${item.danger ? 'bg-[#fef3f2] text-[#d92d20]' : item.on ? 'bg-[#141900] text-white' : 'bg-[#f2ede4] text-[#4b4f3b]'}`}>{item.icon}</span>
+                              <span className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 ${item.danger ? 'bg-[#fdeeec] text-[#c0362c]' : item.on ? 'bg-[#141900] text-white' : 'bg-[#f2ede4] text-[#4b4f3b]'}`}>{item.icon}</span>
                               <span className="flex-1 min-w-0 truncate">{item.label}</span>
                               {item.state ? <span className="text-[12px] font-medium text-[#3d6b00] shrink-0">{item.state}</span> : null}
                               {item.on !== undefined ? (
@@ -10652,13 +10659,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               )}
               {/* [BUG FIX] Secret Chat Active Banner — clearly visible above input */}
               {isSecretChat && !isRecording && (
-                <div className="flex items-center gap-2 px-4 h-10 bg-[#fdeeec] border-b border-[#f5d2cd]" role="status">
+                <div className="flex items-center gap-2 px-4 h-10 bg-[#fdeeec] border-b border-[#f1c7c3]" role="status">
                   <Flame size={15} strokeWidth={2} className="text-[#c0362c] shrink-0" aria-hidden="true" />
-                  <span className="text-[13px] text-[#8a2a22]">{tr("Secret chat is on. New messages disappear 15 seconds after they are read.")}</span>
+                  <span className="text-[13px] text-[#a82e25]">{tr("Secret chat is on. New messages disappear 15 seconds after they are read.")}</span>
                   <button
                     type="button"
                     onClick={() => setIsSecretChat(false)}
-                    className="icon-btn ml-auto shrink-0 px-2.5 h-7 rounded-full text-[13px] font-medium text-[#8a2a22] hover:bg-[#f9dcd7] transition-colors"
+                    className="icon-btn ml-auto shrink-0 px-2.5 h-7 rounded-full text-[13px] font-medium text-[#a82e25] hover:bg-[#f1c7c3] transition-colors"
                   >
                     {tr("Turn off")}
                   </button>
@@ -10759,12 +10766,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               })()}
               {/* Disappearing messages indicator */}
               {burnTimer && !isSecretChat && (
-                <div className="mx-3 mt-2 pl-3 pr-1.5 h-10 bg-[#fff5f5] border border-[#fed7d7] rounded-xl flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-[13.5px] text-[#c53030]">
-                    <Timer size={15} strokeWidth={1.9} className="text-[#e53e3e]" aria-hidden="true" />
+                <div className="mx-3 mt-2 pl-3 pr-1.5 h-10 bg-[#fdeeec] border border-[#f1c7c3] rounded-xl flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-[13.5px] text-[#c0362c]">
+                    <Timer size={15} strokeWidth={1.9} className="text-[#c0362c]" aria-hidden="true" />
                     {tr("Disappearing message (")}{burnTimer >= 60 ? `${Math.floor(burnTimer/60)}m` : `${burnTimer}s`})
                   </span>
-                  <button type="button" onClick={() => setBurnTimer(null)} className="icon-btn px-3 h-8 rounded-full text-[13px] font-medium text-[#c53030] hover:bg-[#fed7d7]">{tr("Turn off")}</button>
+                  <button type="button" onClick={() => setBurnTimer(null)} className="icon-btn px-3 h-8 rounded-full text-[13px] font-medium text-[#c0362c] hover:bg-[#f1c7c3]">{tr("Turn off")}</button>
                 </div>
               )}
               {/* Emojis, stickers and GIFs */}
@@ -10794,7 +10801,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   location: <MapPin size={17} strokeWidth={1.8} />,
                 };
                 return (
-                  <div className="absolute bottom-[72px] left-3 mb-2 lg-card shadow-[0_24px_48px_-12px_rgba(16,24,40,0.18)] rounded-2xl w-[280px] overflow-hidden z-50" role="menu" aria-label={tr("Commands")} data-testid="composer-commands">
+                  <div className="absolute bottom-[72px] left-3 mb-2 lg-card shadow-[0_24px_48px_-12px_rgba(20,25,0,0.18)] rounded-2xl w-[280px] overflow-hidden z-50" role="menu" aria-label={tr("Commands")} data-testid="composer-commands">
                     <p className="px-4 pt-3 pb-1.5 text-[12.5px] font-medium text-[#626554]">{tr("Commands")}</p>
                     <div className="flex flex-col px-1.5 pb-1.5">
                       {list.map((c) => (
@@ -10930,7 +10937,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   )}
 
                   {activePeer && blockedPeers.has(activePeer.toLowerCase()) && (
-                    <div role="status" className="mx-3 mt-2 px-3 py-2 min-h-[44px] bg-[#fdecec] text-[#912018] rounded-xl flex items-center justify-between gap-3">
+                    <div role="status" className="mx-3 mt-2 px-3 py-2 min-h-[44px] bg-[#fdeeec] text-[#a82e25] rounded-xl flex items-center justify-between gap-3">
                       <span className="text-[13px] font-medium">{tr("You blocked this contact. They cannot message or call you.")}</span>
                       <button type="button" onClick={() => toggleBlock(activePeer)} className="shrink-0 min-h-[36px] px-3 rounded-lg bg-white text-[#141900] text-[13px] font-semibold border border-black/10">
                         {tr("Unblock")}
@@ -11052,7 +11059,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                           />
                           {/* Character counter — appears when approaching long message */}
                           {inputText.length > 400 && (
-                            <span className={`text-[12px] tabular-nums font-medium shrink-0 mr-2 mb-[6px] self-end ${inputText.length > 900 ? 'text-[#e5484d]' : inputText.length > 700 ? 'text-[#f59e0b]' : 'text-[#626554]'}`}>
+                            <span className={`text-[12px] tabular-nums font-medium shrink-0 mr-2 mb-[6px] self-end ${inputText.length > 900 ? 'text-[#c0362c]' : inputText.length > 700 ? 'text-[#8f5b00]' : 'text-[#626554]'}`}>
                               {1000 - inputText.length}
                             </span>
                           )}
@@ -11309,19 +11316,19 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   <div className="flex flex-col items-center text-center min-w-0 px-3 pt-0.5">
                     {tone === 'dark' ? (
                       <>
-                        <p className="text-white text-[19px] font-semibold tracking-[-0.015em] max-w-[56vw] flex items-center gap-1.5 min-w-0 [text-shadow:0_1px_8px_rgba(0,0,0,0.35)]">
+                        <p className="text-white text-[19px] font-semibold tracking-[-0.015em] max-w-[56vw] flex items-center gap-1.5 min-w-0 [text-shadow:0_1px_8px_rgba(20,25,0,0.35)]">
                           <span className="truncate">{callPeer ? getDisplayName(callPeer) : tr("Unknown")}</span>
                           {callPeer && typeof verifiedNameOf(callPeer) === 'string' ? <GoldTick size={18} /> : null}
                         </p>
                         {/* Design 162 (wave 42): how long, that it is encrypted, and the connection in words
                             (icon and word, never only the bars of the orb). */}
-                        <p className="text-white/85 text-[15px] inline-flex items-center gap-1.5 [text-shadow:0_1px_8px_rgba(0,0,0,0.35)]" data-testid="call-video-meta">
+                        <p className="text-white/85 text-[15px] inline-flex items-center gap-1.5 [text-shadow:0_1px_8px_rgba(20,25,0,0.35)]" data-testid="call-video-meta">
                           <span className="tabular-nums"><CallClock startedAt={callStartedAt} /></span>
                           <span aria-hidden="true">·</span>
                           <Lock size={13} strokeWidth={2.2} aria-hidden="true" />
                           <span>{tr("Encrypted call")}</span>
                         </p>
-                        <p role="status" className="mt-1 inline-flex items-center gap-1.5 text-white text-[13px] font-medium [text-shadow:0_1px_8px_rgba(0,0,0,0.35)]" data-testid="call-video-quality">
+                        <p role="status" className="mt-1 inline-flex items-center gap-1.5 text-white text-[13px] font-medium [text-shadow:0_1px_8px_rgba(20,25,0,0.35)]" data-testid="call-video-quality">
                           {callReconnecting || networkQuality === 'disconnected'
                             ? <><Wifi size={14} strokeWidth={2} aria-hidden="true" />{tr("Reconnecting…")}</>
                             : networkQuality === 'poor'
@@ -11356,9 +11363,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}
                   role="status"
                   style={{ top: 'calc(max(16px, env(safe-area-inset-top, 16px)) + 72px)' }}
-                  className="absolute left-1/2 -translate-x-1/2 lg-sheet text-[#141900] text-[13px] font-medium px-3.5 py-2 rounded-full z-30 flex items-center gap-2 shadow-[0_8px_24px_-8px_rgba(16,24,40,0.35)]"
+                  className="absolute left-1/2 -translate-x-1/2 lg-sheet text-[#141900] text-[13px] font-medium px-3.5 py-2 rounded-full z-30 flex items-center gap-2 shadow-[0_8px_24px_-8px_rgba(20,25,0,0.35)]"
                 >
-                  <Wifi size={14} strokeWidth={2} className="text-[#b7791f]" aria-hidden="true" />{" "}{tr("Reconnecting…")}
+                  <Wifi size={14} strokeWidth={2} className="text-[#8f5b00]" aria-hidden="true" />{" "}{tr("Reconnecting…")}
                 </motion.div>
               )}
               {!callReconnecting && networkQuality === 'poor' && callType === 'video' && remoteVideoOn && !(!!remoteStream && callChrome.shown) && (
@@ -11367,9 +11374,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}
                   role="status"
                   style={{ top: 'calc(max(16px, env(safe-area-inset-top, 16px)) + 72px)' }}
-                  className="absolute left-1/2 -translate-x-1/2 lg-sheet text-[#141900] text-[13px] font-medium px-3.5 py-2 rounded-full z-30 flex items-center gap-2 shadow-[0_8px_24px_-8px_rgba(16,24,40,0.35)]"
+                  className="absolute left-1/2 -translate-x-1/2 lg-sheet text-[#141900] text-[13px] font-medium px-3.5 py-2 rounded-full z-30 flex items-center gap-2 shadow-[0_8px_24px_-8px_rgba(20,25,0,0.35)]"
                 >
-                  <AlertTriangle size={14} strokeWidth={2} className="text-[#b7791f]" aria-hidden="true" />{" "}{tr("Weak connection")}
+                  <AlertTriangle size={14} strokeWidth={2} className="text-[#8f5b00]" aria-hidden="true" />{" "}{tr("Weak connection")}
                 </motion.div>
               )}
             </AnimatePresence>
@@ -11528,7 +11535,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     <button
                       type="button"
                       onClick={() => { setShowCallSettings(false); endCall(); }}
-                      className="w-[calc(100%-24px)] mx-3 mt-3 py-3 bg-[#e5484d] hover:brightness-105 text-white text-[15px] font-medium rounded-2xl flex items-center justify-center gap-2 transition active:scale-[0.98]"
+                      className="w-[calc(100%-24px)] mx-3 mt-3 py-3 bg-[#c0362c] hover:brightness-105 text-white text-[15px] font-medium rounded-2xl flex items-center justify-center gap-2 transition active:scale-[0.98]"
                     >
                       <PhoneOff size={17} strokeWidth={2} />{" "}{tr("End call")}
                     </button>
@@ -11653,7 +11660,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                        role="tab"
                        aria-selected={myCodeView === view}
                        onClick={() => setMyCodeView(view)}
-                       className={`h-9 rounded-[10px] text-[13.5px] font-semibold transition-colors ${myCodeView === view ? 'bg-white text-[#141900] shadow-[0_1px_2px_rgba(16,24,40,0.08)]' : 'text-[#626554] hover:text-[#141900]'}`}
+                       className={`h-9 rounded-[10px] text-[13.5px] font-semibold transition-colors ${myCodeView === view ? 'bg-white text-[#141900] shadow-[0_1px_2px_rgba(20,25,0,0.08)]' : 'text-[#626554] hover:text-[#141900]'}`}
                      >
                        {label}
                      </button>
@@ -11690,7 +11697,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
              // A message waiting to be sent later has one action: cancel it.
              if (typeof contextMenu.id === 'string' && contextMenu.id.startsWith('sched_')) {
                return (
-                 <div role="menu" aria-label={tr("Scheduled message")} className="absolute lg-card rounded-2xl shadow-[0_16px_48px_-8px_rgba(16,24,40,0.28)] p-1.5 min-w-[248px]" style={{ top: posY, left: posX, zIndex: 100000 }} onClick={e => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); setContextMenu(null); } }}>
+                 <div role="menu" aria-label={tr("Scheduled message")} className="absolute lg-card rounded-2xl shadow-[0_16px_48px_-8px_rgba(20,25,0,0.28)] p-1.5 min-w-[248px]" style={{ top: posY, left: posX, zIndex: 100000 }} onClick={e => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); setContextMenu(null); } }}>
                    <button role="menuitem" type="button" autoFocus onClick={() => { if (address) removeScheduled(address, contextMenu.id); setContextMenu(null); toast.success(tr("Scheduled message cancelled")); }} className="w-full flex items-center gap-3 px-3 h-10 rounded-xl text-[14.5px] text-[var(--ld-danger)] hover:bg-[var(--ld-subtle)] text-left">
                      <Trash2 size={16} strokeWidth={1.8} />{" "}{tr("Cancel scheduled message")}
                    </button>
@@ -11702,7 +11709,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                  role="menu"
                  aria-label={tr("Message actions")}
                  ref={(el) => { if (el && !el.contains(document.activeElement)) (el.querySelector('[role="menuitem"]') as HTMLElement | null)?.focus(); }}
-                 className="absolute lg-card rounded-2xl shadow-[0_16px_48px_-8px_rgba(16,24,40,0.28),0_4px_16px_rgba(16,24,40,0.08)] p-1.5 min-w-[248px] max-h-[calc(100vh-24px)] overflow-y-auto flex flex-col"
+                 className="absolute lg-card rounded-2xl shadow-[0_16px_48px_-8px_rgba(20,25,0,0.28),0_4px_16px_rgba(20,25,0,0.08)] p-1.5 min-w-[248px] max-h-[calc(100vh-24px)] overflow-y-auto flex flex-col"
                  style={{
                    top: posY,
                    left: posX,
@@ -12237,7 +12244,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                <button type="button" onClick={() => setShowClearConfirm(false)} className="px-4 py-2.5 rounded-xl lg-recessed hover:bg-[#e8e8e6] text-[15px] font-medium text-[#141900] transition-colors">
                  {tr("Cancel")}
                </button>
-               <button type="button" onClick={executeClearChat} className="px-4 py-2.5 rounded-xl bg-[#e5484d] hover:brightness-105 text-white text-[15px] font-medium transition">
+               <button type="button" onClick={executeClearChat} className="px-4 py-2.5 rounded-xl bg-[#c0362c] hover:brightness-105 text-white text-[15px] font-medium transition">
                  {tr("Clear chat")}
                </button>
              </div>
@@ -12253,7 +12260,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
            <div
              role="menu"
              aria-label={tr("Conversation actions")}
-             className="absolute lg-card rounded-2xl shadow-[0_16px_40px_-12px_rgba(16,24,40,0.28)] p-1.5 min-w-[190px] flex flex-col animate-in fade-in zoom-in-95 duration-150"
+             className="absolute lg-card rounded-2xl shadow-[0_16px_40px_-12px_rgba(20,25,0,0.28)] p-1.5 min-w-[190px] flex flex-col animate-in fade-in zoom-in-95 duration-150"
              style={{
                top: Math.max(8, Math.min(sidebarMenu.y, window.innerHeight - 300)),
                left: Math.max(8, Math.min(sidebarMenu.x, window.innerWidth - 206)),
@@ -12282,10 +12289,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
              <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); setChatSelection(startChatSelection(p)); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2ede4] text-[14.5px] text-[#141900] text-left">
                <CheckSquare size={16} strokeWidth={1.8} className="text-[#4b4f3b]" />{" "}{tr("Select")}
              </button>
-             <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); setActivePeer(p); setShowClearConfirm(true); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2ede4] text-[14.5px] text-[#e5484d] text-left">
+             <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); setActivePeer(p); setShowClearConfirm(true); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2ede4] text-[14.5px] text-[#c0362c] text-left">
                <Trash2 size={16} strokeWidth={1.8} />{" "}{tr("Clear chat")}
              </button>
-             <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); setListConfirm({ kind: 'delete', peer: p }); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2ede4] text-[14.5px] text-[#d93036] text-left">
+             <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); setListConfirm({ kind: 'delete', peer: p }); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2ede4] text-[14.5px] text-[#c0362c] text-left">
                <Trash2 size={16} strokeWidth={1.8} />{" "}{tr("Delete chat")}
              </button>
              {/* Group-specific actions: shown when peerAddress is not a plain ETH address (i.e. it is a group/community topic id) */}
@@ -12293,10 +12300,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); try { navigator.clipboard.writeText(resolveContactName(effectiveAddress, p) || shortAddr(p)); } catch {} }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2ede4] text-[14.5px] text-[#141900] text-left">
                  <Copy size={16} strokeWidth={1.8} className="text-[#4b4f3b]" />{" "}{tr("Copy name")}
                </button>
-               <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); setListConfirm({ kind: 'leave', peer: p }); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2ede4] text-[14.5px] text-[#d93036] text-left">
+               <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); setListConfirm({ kind: 'leave', peer: p }); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2ede4] text-[14.5px] text-[#c0362c] text-left">
                  <LogOut size={16} strokeWidth={1.8} />{" "}{tr("Leave group")}
                </button>
-               <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); deleteConversation(p); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2ede4] text-[14.5px] text-[#d93036] text-left">
+               <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); deleteConversation(p); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2ede4] text-[14.5px] text-[#c0362c] text-left">
                  <Trash2 size={16} strokeWidth={1.8} />{" "}{tr("Delete group")}
                </button>
              </>)}

@@ -26,7 +26,7 @@ export function TeX({ tex, display = false }: { tex: string; display?: boolean }
   const t = useT();
   const r = useMemo(() => renderTex(tex, display), [tex, display]);
   // The hint was in English in every language; now it is translated and also read by screen readers.
-  if (r.error) return <code className="rounded-md bg-[#fef3f2] px-1.5 py-0.5 text-[0.9em] text-[#b42318]" title={t('Formula with an error')} aria-label={`${t('Formula with an error')}: ${tex}`}>{tex}</code>;
+  if (r.error) return <code className="rounded-md bg-[#fdeeec] px-1.5 py-0.5 text-[0.9em] text-[#c0362c]" title={t('Formula with an error')} aria-label={`${t('Formula with an error')}: ${tex}`}>{tex}</code>;
   // KaTeX output: built by KaTeX from the escaped formula, with trust off (no links, no classes).
   return <span className={display ? 'block overflow-x-auto overflow-y-hidden py-1' : ''} dangerouslySetInnerHTML={{ __html: r.html }} />;
 }
@@ -39,14 +39,14 @@ export function Inline({ text }: { text: string }) {
 function InlineNode({ n }: { n: InlineNode }) {
   switch (n.k) {
     case 'text': return <>{n.v.split('\n').map((line, i) => (i ? <React.Fragment key={i}><br />{line}</React.Fragment> : <React.Fragment key={i}>{line}</React.Fragment>))}</>;
-    case 'code': return <code className="lg-recessed rounded-md bg-[#f2ede4] px-1.5 py-0.5 font-mono text-[0.88em] text-[#c01048]">{n.v}</code>;
+    case 'code': return <code className="lg-recessed rounded-md bg-[#f2ede4] px-1.5 py-0.5 font-mono text-[0.88em] text-[#3d6b00]">{n.v}</code>;
     case 'math': return <TeX tex={n.v} />;
     case 'link': return <a href={n.href} target="_blank" rel="noopener noreferrer nofollow" className="text-[#141900] underline decoration-[#b6b8b0] underline-offset-[3px] hover:decoration-[#141900]">{n.c.map((c, i) => <InlineNode key={i} n={c} />)}</a>;
     case 'b': return <strong className="font-semibold">{n.c.map((c, i) => <InlineNode key={i} n={c} />)}</strong>;
     case 'i': return <em>{n.c.map((c, i) => <InlineNode key={i} n={c} />)}</em>;
     case 'u': return <u className="underline-offset-[3px]">{n.c.map((c, i) => <InlineNode key={i} n={c} />)}</u>;
     case 's': return <s>{n.c.map((c, i) => <InlineNode key={i} n={c} />)}</s>;
-    case 'mark': return <mark className="rounded-[4px] bg-[#fef0c7] px-0.5 text-inherit">{n.c.map((c, i) => <InlineNode key={i} n={c} />)}</mark>;
+    case 'mark': return <mark className="rounded-[4px] bg-[#fdf5e6] px-0.5 text-inherit">{n.c.map((c, i) => <InlineNode key={i} n={c} />)}</mark>;
     case 'sup': return <sup>{n.c.map((c, i) => <InlineNode key={i} n={c} />)}</sup>;
   }
 }
@@ -54,7 +54,7 @@ function InlineNode({ n }: { n: InlineNode }) {
 const CALLOUT = {
   info: { box: 'bg-[#f2ede4] ring-[#e8e8e6] text-[#141900]', Icon: Info },
   tip: { box: 'bg-[#ecffa8] ring-[#dcfd5c] text-[#141900]', Icon: Lightbulb },
-  warning: { box: 'bg-[#fffaeb] ring-[#fedf89] text-[#7a2e0e]', Icon: AlertTriangle },
+  warning: { box: 'bg-[#fdf5e6] ring-[#f1dcb0] text-[#a82e25]', Icon: AlertTriangle },
   success: { box: 'bg-[#faffe6] ring-[#ecffa8] text-[#3d6b00]', Icon: CircleCheck },
 } as const;
 
@@ -103,7 +103,7 @@ export function Block({ b }: { b: ArticleBlock }) {
             {b.items.map((it, i) => (
               <li key={i} className="flex items-start gap-2.5">
                 <span className={`mt-[4px] w-[18px] h-[18px] rounded-[6px] flex items-center justify-center shrink-0 ${it.done ? 'bg-[#141900] text-white' : 'ring-1 ring-inset ring-[#d3d4ce]'}`}>{it.done ? <Check size={12} strokeWidth={3} /> : null}</span>
-                <span className={`leading-[1.7] ${it.done ? 'text-[#93958a] line-through' : 'text-[#292e17]'}`}><Inline text={it.text} /></span>
+                <span className={`leading-[1.7] ${it.done ? 'text-[#626554] line-through' : 'text-[#292e17]'}`}><Inline text={it.text} /></span>
               </li>
             ))}
           </ul>
@@ -119,7 +119,7 @@ export function Block({ b }: { b: ArticleBlock }) {
     case 'code':
       return (
         <div className="rounded-2xl bg-[#141900] text-[#e8e8e6] overflow-hidden">
-          <div className="flex items-center justify-between px-4 h-9 text-[12px] uppercase tracking-[.08em] text-[#93958a] border-b border-white/[0.06]">
+          <div className="flex items-center justify-between px-4 h-9 text-[12px] uppercase tracking-[.08em] text-[#b6b8b0] border-b border-white/[0.06]">
             <span>{b.lang}</span>
           </div>
           <pre className="px-4 py-3.5 overflow-x-auto text-[13.5px] leading-[1.65] font-mono"><code>{b.code}</code></pre>

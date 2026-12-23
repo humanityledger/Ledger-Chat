@@ -30,8 +30,8 @@ function formatBytes(bytes: number, decimals = 2) {
 function getFileIcon(type: string) {
   if (type.startsWith('image/')) return <ImageIcon size={24} className="text-[#141900]" />;
   if (type.startsWith('audio/')) return <Music size={24} className="text-[#6f9400]" />;
-  if (type.includes('pdf') || type.includes('document')) return <FileText size={24} className="text-[#ff9500]" />;
-  if (type.includes('zip') || type.includes('compressed')) return <FileArchive size={24} className="text-[#d93036]" />;
+  if (type.includes('pdf') || type.includes('document')) return <FileText size={24} className="text-[#626554]" />;
+  if (type.includes('zip') || type.includes('compressed')) return <FileArchive size={24} className="text-[#141900]" />;
   return <Folder size={24} className="text-[#626554]" />;
 }
 
@@ -175,7 +175,7 @@ export function LedgerChatVaultManager({ onClose }: VaultManagerProps) {
                 </button>
                 <button
                   onClick={handleDeleteSelected}
-                  className="icon-btn w-8 h-8 rounded-full bg-[#e5484d]/10 flex items-center justify-center text-[#d93036] hover:bg-[#e5484d]/20 transition-colors"
+                  className="icon-btn w-8 h-8 rounded-full bg-[#c0362c]/10 flex items-center justify-center text-[#c0362c] hover:bg-[#c0362c]/20 transition-colors"
                 >
                   <Trash2 size={14} />
                 </button>

@@ -338,7 +338,7 @@ export function QrScanner({ className, mode = 'scan', onScanSuccess, projectValu
                                 <div className="absolute bottom-3 left-3 w-8 h-8 border-b-2 border-l-2 border-white/40 rounded-bl-2xl" />
                                 <div className="absolute bottom-3 right-3 w-8 h-8 border-b-2 border-r-2 border-white/40 rounded-br-2xl" />
                                 <motion.div animate={{ y: [-100, 100] }} transition={{ duration: 1.6, repeat: Infinity, ease: "linear" }}
-                                    className="absolute left-6 right-6 h-0.5 bg-white/20 shadow-[0_0_16px_rgba(255,255,255,0.2)]" />
+                                    className="absolute left-6 right-6 h-0.5 bg-white/20 shadow-[0_0_16px_rgba(255,249,242,0.2)]" />
                             </div>
                         </div>
                         <p className="font-mono text-[12px] text-[#626554]">
@@ -377,7 +377,7 @@ export function QrScanner({ className, mode = 'scan', onScanSuccess, projectValu
                 {state === 'error' && (
                     <motion.div key="error" initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
                         className="flex flex-col items-center gap-5 text-center py-8">
-                        <div className="w-20 h-20 rounded-full bg-[#e5484d]/10 border border-red-500/30 flex items-center justify-center">
+                        <div className="w-20 h-20 rounded-full bg-[#c0362c]/10 border border-red-500/30 flex items-center justify-center">
                             <XCircle size={40} className="text-red-400" />
                         </div>
                         <h3 className="font-mono text-xl font-semibold text-[#141900]">

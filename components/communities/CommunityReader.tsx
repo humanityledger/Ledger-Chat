@@ -81,7 +81,7 @@ export const MLS_VISIBILITY_SENTENCE = 'Only members can read what you write her
 /** Text colours on white used here, with their contrast ratio. All are at least 7:1. */
 const INK = '#141900'; // 17.9:1
 const INK_SOFT = '#4b4f3b'; // 10.4:1
-const DANGER = '#9b1c16'; // 8.0:1
+const DANGER = '#a82e25'; // 8.0:1
 
 export interface ReaderPost {
   id: string;
@@ -1766,10 +1766,10 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
       {/* Mentions of you not read yet: one tap each, oldest first. */}
       {unreadMentions.length > 0 && (
         <button type="button" onClick={nextMention} data-testid="next-mention"
-          className={`absolute right-4 sm:right-6 ${!atBottom && posts.length > 0 ? 'bottom-[76px]' : 'bottom-4'} z-10 min-w-[48px] h-12 px-3 rounded-full lg-pill flex items-center justify-center gap-1.5 shadow-[0_6px_20px_rgba(16,24,40,0.16)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#141900]/25`}
+          className={`absolute right-4 sm:right-6 ${!atBottom && posts.length > 0 ? 'bottom-[76px]' : 'bottom-4'} z-10 min-w-[48px] h-12 px-3 rounded-full lg-pill flex items-center justify-center gap-1.5 shadow-[0_6px_20px_rgba(20,25,0,0.16)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#141900]/25`}
           style={{ color: INK }}
           aria-label={tr("{count} mentions of you. Go to the next one", { count: unreadMentions.length })}>
-          <span className="min-w-[24px] h-6 px-1.5 rounded-full bg-[#c9962e] text-white text-[14px] font-semibold tabular-nums flex items-center justify-center">{unreadMentions.length > 99 ? '99+' : unreadMentions.length}</span>
+          <span className="min-w-[24px] h-6 px-1.5 rounded-full bg-[#c8fa00] text-[#141900] text-[14px] font-semibold tabular-nums flex items-center justify-center">{unreadMentions.length > 99 ? '99+' : unreadMentions.length}</span>
           <AtSign size={21} strokeWidth={2} aria-hidden="true" />
         </button>
       )}
@@ -1779,7 +1779,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
           type="button"
           onClick={goToLatest}
           data-testid="go-to-latest"
-          className="absolute right-4 sm:right-6 bottom-4 z-10 min-w-[48px] h-12 px-3 rounded-full lg-pill flex items-center justify-center gap-1.5 shadow-[0_6px_20px_rgba(16,24,40,0.16)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#141900]/25"
+          className="absolute right-4 sm:right-6 bottom-4 z-10 min-w-[48px] h-12 px-3 rounded-full lg-pill flex items-center justify-center gap-1.5 shadow-[0_6px_20px_rgba(20,25,0,0.16)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#141900]/25"
           style={{ color: INK }}
           aria-label={newBelow > 0 ? tr("{count} new posts. Go to the latest post", { count: newBelow }) : tr("Go to the latest post")}
         >
@@ -1871,7 +1871,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                     className="mt-2 w-full min-h-[44px] rounded-full text-[14.5px] font-semibold text-white disabled:opacity-60" style={{ background: '#141900' }} data-testid="mls-recreate-button">
                     {restoring ? tr("Recreating…") : tr("Recreate the encrypted channel")}
                   </button>
-                  {recreateError && <p className="mt-1.5 text-[13.5px]" style={{ color: '#b42318' }} role="alert">{tr(recreateError)}</p>}
+                  {recreateError && <p className="mt-1.5 text-[13.5px]" style={{ color: '#c0362c' }} role="alert">{tr(recreateError)}</p>}
                 </div>
               )}
             </div>
@@ -1903,7 +1903,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
           <div className="relative">
           {mention && mentionList.length > 0 && (
             <ul id={`mention-list-${communityId}`} role="listbox" aria-label={tr("Mention a member")} data-testid="mention-list"
-              className="absolute bottom-full left-0 right-0 mb-2 z-30 lg-sheet rounded-2xl p-1.5 max-h-[280px] overflow-y-auto overscroll-contain list-none m-0 shadow-[0_12px_32px_rgba(16,24,40,0.16)]">
+              className="absolute bottom-full left-0 right-0 mb-2 z-30 lg-sheet rounded-2xl p-1.5 max-h-[280px] overflow-y-auto overscroll-contain list-none m-0 shadow-[0_12px_32px_rgba(20,25,0,0.16)]">
               {mentionList.map((c, i) => (
                 <li key={c.address} id={`mention-${communityId}-${i}`} role="option" aria-selected={i === mentionRow}>
                   <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pickMention(c)} onMouseEnter={() => setMentionRow(i)}
@@ -1949,7 +1949,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                   <Paperclip size={21} strokeWidth={1.9} aria-hidden="true" />
                 </button>
                 <button type="button" onClick={() => void (rec ? stopVoice() : startVoice())} disabled={!!attaching && !rec}
-                  className={`${btn} icon-btn px-3 rounded-full ${rec ? 'bg-[#fdecec] text-[#b42318]' : 'lg-orb'} disabled:opacity-50`} style={rec ? undefined : { color: INK }}
+                  className={`${btn} icon-btn px-3 rounded-full ${rec ? 'bg-[#fdeeec] text-[#c0362c]' : 'lg-orb'} disabled:opacity-50`} style={rec ? undefined : { color: INK }}
                   aria-label={rec ? tr("Stop and send voice message") : tr("Record a voice message")} title={rec ? tr("Stop and send voice message") : tr("Record a voice message")} aria-pressed={!!rec}>
                   {rec ? <Square size={18} strokeWidth={2.2} aria-hidden="true" /> : <Mic size={21} strokeWidth={1.9} aria-hidden="true" />}
                   {rec && <span className="tabular-nums text-[15px]">{Math.floor(recSecs / 60)}:{String(recSecs % 60).padStart(2, '0')}</span>}
@@ -1983,7 +1983,7 @@ function PostItem({ anchor, failed, mine, mentionsMe, flash, label, onMenu, chil
       id={anchor}
       aria-label={label}
       data-mentions-me={mentionsMe || undefined}
-      className={`lg-card rounded-2xl px-4 py-3 scroll-mt-24 transition-shadow duration-500 ${failed ? 'ring-1 ring-[#9b1c16] bg-[#fdf3f2]' : mentionsMe ? 'ring-1 ring-[#e3c272] bg-[#fffaf0] shadow-[inset_3px_0_0_#c9962e]' : mine ? 'ring-1 ring-[#faffe6] bg-[#faffe6]' : ''} ${flash ? 'ring-2 !ring-[#141900] shadow-[0_0_0_6px_rgba(21,23,28,0.08)]' : ''}`}
+      className={`lg-card rounded-2xl px-4 py-3 scroll-mt-24 transition-shadow duration-500 ${failed ? 'ring-1 ring-[#a82e25] bg-[#fdeeec]' : mentionsMe ? 'ring-1 ring-[#c8fa00] bg-[#faffe6] shadow-[inset_3px_0_0_#c8fa00]' : mine ? 'ring-1 ring-[#faffe6] bg-[#faffe6]' : ''} ${flash ? 'ring-2 !ring-[#141900] shadow-[0_0_0_6px_rgba(20,25,0,0.08)]' : ''}`}
       style={{ WebkitTouchCallout: 'none' }}
     >
       {children}
@@ -2003,7 +2003,7 @@ function AccessStep({ done, label }: { done: boolean; label: string }) {
       <span
         aria-hidden
         className="grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full"
-        style={done ? { background: 'conic-gradient(from 210deg, #f6e3a1, #c9a24a, #fff4cc, #b98320, #f6e3a1)' } : { border: '1.5px solid #b6b8b0' }}
+        style={done ? { background: '#c8fa00' } : { border: '1.5px solid #b6b8b0' }}
       >
         {done && <svg width="10" height="10" viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3L9.5 3.8" fill="none" stroke="#141900" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>}
       </span>

@@ -79,7 +79,7 @@ export function PaymentsSettingsSheet({ onClose }: { onClose: () => void }) {
           </label>
         ))}
       </div>
-      {error && <p role="alert" className="mt-2 text-[13px] text-[#b42318]">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-[13px] text-[#c0362c]">{error}</p>}
 
       <p className={`${LABEL} mt-5 mb-2`}>{tr("Last 30 days")}</p>
       {totals.length ? (

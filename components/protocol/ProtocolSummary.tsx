@@ -51,15 +51,15 @@ const GROUPS: { title: string; rows: { id: string; label: string }[] }[] = [
 /** Status as a small tinted pill, like the rest of Ledger Chat (29 Nov 2026 redesign). */
 const CHIP: Record<MetricStatus, string> = {
   live: 'bg-[#faffe6] text-[#3d6b00] ring-[#ecffa8]',
-  mismatch: 'bg-[#fffaeb] text-[#b54708] ring-[#fedf89]',
-  unavailable: 'bg-[#fef3f2] text-[#b42318] ring-[#fecdca]',
+  mismatch: 'bg-[#fdf5e6] text-[#8f5b00] ring-[#f1dcb0]',
+  unavailable: 'bg-[#fdeeec] text-[#c0362c] ring-[#f1c7c3]',
   'not-deployed': 'bg-[#f2ede4] text-[#4b4f3b] ring-[#e8e8e6]',
   'not-measurable': 'bg-[#f2ede4] text-[#292e17] ring-[#e8e8e6]',
 };
 const DOT: Record<MetricStatus, string> = {
   live: 'bg-[#6f9400]',
-  mismatch: 'bg-[#f59e0b]',
-  unavailable: 'bg-[#dc2626]',
+  mismatch: 'bg-[#efb543]',
+  unavailable: 'bg-[#c0362c]',
   'not-deployed': 'bg-[#93958a]',
   'not-measurable': 'bg-[#141900]',
 };
@@ -147,7 +147,7 @@ function Row({ id, label, metric, loading }: { id: string; label: string; metric
               {address && <CopyAddress value={address} />}
             </div>
           ) : (
-            <p className="mt-1 text-[12.5px] text-[#b42318]">{t('Not read')}</p>
+            <p className="mt-1 text-[12.5px] text-[#c0362c]">{t('Not read')}</p>
           )}
         </div>
         {loading ? (
@@ -171,7 +171,7 @@ function Row({ id, label, metric, loading }: { id: string; label: string; metric
       {open && metric?.detail ? (
         <div className="mb-3 -mt-1 ml-[52px] rounded-2xl bg-[#f9f3ea] px-3.5 py-3">
           <p className="text-[13px] leading-relaxed text-[#4b4f3b]">{t(metric.detail)}</p>
-          {metric.source ? <p className="mt-1.5 text-[11.5px] text-[#93958a]">{t('Source: {source}', { source: metric.source })}</p> : null}
+          {metric.source ? <p className="mt-1.5 text-[11.5px] text-[#626554]">{t('Source: {source}', { source: metric.source })}</p> : null}
         </div>
       ) : null}
     </li>
@@ -196,12 +196,12 @@ export default function ProtocolSummary() {
         : status === 'mismatch'
           ? t('The node differs from this build')
           : t('Node unreachable');
-  const tone = loading ? 'bg-[#b6b8b0]' : status === 'live' ? 'bg-[#6f9400]' : status === 'mismatch' ? 'bg-[#f59e0b]' : 'bg-[#dc2626]';
+  const tone = loading ? 'bg-[#b6b8b0]' : status === 'live' ? 'bg-[#6f9400]' : status === 'mismatch' ? 'bg-[#efb543]' : 'bg-[#c0362c]';
 
   return (
     <section className="space-y-4" aria-busy={loading || reading}>
       {/* The network, live */}
-      <div className="relative overflow-hidden rounded-[28px] border border-[#f2ede4] bg-gradient-to-b from-white to-[#f9f3ea] px-5 py-5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_18px_40px_-30px_rgba(16,24,40,.35)]">
+      <div className="relative overflow-hidden rounded-[28px] border border-[#f2ede4] bg-gradient-to-b from-white to-[#f9f3ea] px-5 py-5 shadow-[0_1px_2px_rgba(20,25,0,.04),0_18px_40px_-30px_rgba(20,25,0,.35)]">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="inline-flex items-center gap-2 h-7 px-2.5 rounded-full bg-white ring-1 ring-[#f2ede4] text-[12.5px] font-medium text-[#292e17]">
@@ -233,7 +233,7 @@ export default function ProtocolSummary() {
 
       {GROUPS.map((g) => (
         <div key={g.title} className="lg-card rounded-[24px] border border-[#f2ede4] bg-white px-4 pt-4 pb-1">
-          <h3 className="px-1 text-[11.5px] font-semibold uppercase tracking-[.08em] text-[#93958a]">{t(g.title)}</h3>
+          <h3 className="px-1 text-[11.5px] font-semibold uppercase tracking-[.08em] text-[#626554]">{t(g.title)}</h3>
           <ul className="divide-y divide-[#f2ede4]">
             {g.rows.map((r) => (
               <Row key={r.id} id={r.id} label={r.label} loading={loading} metric={report?.metrics.find((m) => m.id === r.id)} />
@@ -244,7 +244,7 @@ export default function ProtocolSummary() {
 
       {/* Where the figures come from */}
       <div className="flex items-center justify-between gap-3 px-1">
-        <p className="min-w-0 text-[12px] text-[#93958a] truncate">
+        <p className="min-w-0 text-[12px] text-[#626554] truncate">
           {report ? t('Report digest {digest}', { digest: short(report.digest) }) : t('Read from the Aztec node. Nothing is sent.')}
         </p>
         <Link

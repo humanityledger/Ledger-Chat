@@ -38,7 +38,7 @@ export default function GlassHarness() {
         <div className="flex-1 overflow-y-auto" data-testid="list">
           {Array.from({ length: 90 }, (_, i) => (
             <div key={i} className="flex items-center gap-3 px-4 py-3">
-              <span className="w-12 h-12 rounded-[14px] shrink-0" style={{ background: `linear-gradient(145deg, hsl(${HUES[i % 7]} 72% 58%), hsl(${HUES[(i + 3) % 7]} 70% 42%))` }} />
+              <span className="w-12 h-12 rounded-[14px] shrink-0" data-harness-hues="" style={{ background: `linear-gradient(145deg, hsl(${HUES[i % 7]} 72% 58%), hsl(${HUES[(i + 3) % 7]} 70% 42%))` }} />
               <span className="min-w-0 flex-1"><b className="block text-[16px]">Conversation {i + 1}</b><span className="block text-[14px] text-[#626554] truncate">A message long enough to pass under the glass of the dock</span></span>
             </div>
           ))}

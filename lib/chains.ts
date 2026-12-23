@@ -134,7 +134,7 @@ export const SUPPORTED_CHAINS: Record<string, ChainConfig> = {
     ],
     blockExplorerUrls: ['https://optimistic.etherscan.io'],
     iconUrl: '/chains/optimism.svg',
-    color: '#FF0420',
+    color: '#C0362C',
     isTestnet: false,
   },
   bitcoin: {

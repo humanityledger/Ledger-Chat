@@ -16,7 +16,7 @@ export function useSystemSignOut() {
     const { disconnect, disconnectAsync } = useDisconnect();
 
     const nuclearDisconnect = useCallback(async () => {
-        console.log('%c[System] Initiating System Logout...', 'color:#FF3B30;font-weight:bold');
+        console.log('%c[System] Initiating System Logout...', 'color:#C0362C;font-weight:bold');
 
         try {
             // STEP 0 — IMMEDIATELY reset isLinked in-memory store (sync).
@@ -303,7 +303,7 @@ export function useSystemSignOut() {
             console.error('[System:Logout] Critical exception:', e);
         } finally {
             // STEP 10 — Hard redirect to connect page. Wipes all in-memory React state.
-            console.log('%c[System] Session Locked. Redirecting to /connect', 'color:#00A36C');
+            console.log('%c[System] Session Locked. Redirecting to /connect', 'color:#6F9400');
             window.location.replace('/connect');
             
             // Fallback in case window.location.replace hangs for some reason

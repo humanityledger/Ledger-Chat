@@ -5,6 +5,7 @@
  * test (page.route), without a session or a database. Reachable only in builds with
  * NEXT_PUBLIC_E2E_HARNESS=1:
  *   /chat?e2e=support (&category=appeal&community=<id>)   SupportCenter
+ *   /chat?e2e=support&category=bug                       Report a problem (designs 282 and 289)
  *   /chat?e2e=operator                                   OperatorPanel
  */
 import React, { Suspense } from 'react';

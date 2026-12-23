@@ -13,8 +13,8 @@ import { runMessagingHealth, reportText, type HealthReport, type Verdict } from 
 
 const ICON: Record<Verdict, { Icon: typeof CheckCircle2; color: string }> = {
   ok: { Icon: CheckCircle2, color: '#3d6b00' },
-  warn: { Icon: AlertTriangle, color: '#9a6700' },
-  fail: { Icon: XCircle, color: '#cf222e' },
+  warn: { Icon: AlertTriangle, color: '#8f5b00' },
+  fail: { Icon: XCircle, color: '#c0362c' },
 };
 
 export function MessagingStatusPanel({ onClose }: { onClose: () => void }) {

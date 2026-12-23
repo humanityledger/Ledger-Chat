@@ -71,7 +71,7 @@ export function WalletCreation(p: WalletCreationProps) {
   return (
     <div className="rounded-[24px] border border-[#f2ede4] bg-white px-5 pt-6 pb-5" aria-live="polite">
       <h2 className="text-[22px] font-display font-normal leading-[1.06] tracking-[-0.045em]" style={{ color: INK }}>{t(title)}</h2>
-      <p className={`mt-2 text-[14.5px] leading-relaxed break-words ${failed ? 'text-[#b42318]' : 'text-[#626554]'}`} role={failed ? 'alert' : undefined}>
+      <p className={`mt-2 text-[14.5px] leading-relaxed break-words ${failed ? 'text-[#c0362c]' : 'text-[#626554]'}`} role={failed ? 'alert' : undefined}>
         {failed && <AlertTriangle size={15} className="inline -mt-0.5 mr-1.5" aria-hidden />}
         {t(sentence)}
       </p>
@@ -94,7 +94,7 @@ export function WalletCreation(p: WalletCreationProps) {
       {!idle && !p.blocked && (
         <div className="mt-5 h-[3px] rounded-full bg-[#f2ede4] overflow-hidden" role="progressbar" aria-label={t("Opening progress")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
           <div
-            className={`h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none ${failed ? 'bg-[#d92d20]' : 'bg-[#141900]'}`}
+            className={`h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none ${failed ? 'bg-[#c0362c]' : 'bg-[#141900]'}`}
             style={{ width: `${Math.max(progress, 4)}%` }}
           />
         </div>
@@ -112,8 +112,8 @@ export function WalletCreation(p: WalletCreationProps) {
               >
                 <StepMark state={state} n={i + 1} />
                 <span className="min-w-0">
-                  <span className="block text-[15px] font-semibold tracking-[-0.01em]" style={{ color: state === 'todo' ? '#93958a' : INK }}>{t(st.label)}</span>
-                  <span className={`block mt-0.5 text-[13px] leading-snug ${state === 'bad' ? 'text-[#b42318]' : 'text-[#93958a]'}`}>{state === 'bad' ? t("Stopped here") : t(st.note)}</span>
+                  <span className="block text-[15px] font-semibold tracking-[-0.01em]" style={{ color: state === 'todo' ? '#626554' : INK }}>{t(st.label)}</span>
+                  <span className={`block mt-0.5 text-[13px] leading-snug ${state === 'bad' ? 'text-[#c0362c]' : 'text-[#626554]'}`}>{state === 'bad' ? t("Stopped here") : t(st.note)}</span>
                 </span>
               </li>
             );
@@ -150,11 +150,11 @@ function StepMark({ state, n }: { state: 'done' | 'active' | 'bad' | 'todo'; n: 
   }
   if (state === 'bad') {
     return (
-      <span className="w-7 h-7 rounded-full bg-[#d92d20] text-white flex items-center justify-center text-[14px] font-bold" aria-hidden="true">!</span>
+      <span className="w-7 h-7 rounded-full bg-[#c0362c] text-white flex items-center justify-center text-[14px] font-bold" aria-hidden="true">!</span>
     );
   }
   return (
-    <span className="w-7 h-7 rounded-full border border-[#e8e8e6] flex items-center justify-center text-[12.5px] font-semibold tabular-nums text-[#93958a]" aria-hidden="true">
+    <span className="w-7 h-7 rounded-full border border-[#e8e8e6] flex items-center justify-center text-[12.5px] font-semibold tabular-nums text-[#626554]" aria-hidden="true">
       {n}
     </span>
   );

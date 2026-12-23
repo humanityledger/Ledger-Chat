@@ -61,7 +61,7 @@
 .dockDark .key:hover { background: rgba(255, 249, 242, 0.24); }
 .dockDark .keyOn { background-color: #fff9f2; background-image: linear-gradient(180deg, #fff9f2, #f2ede4); color: #141900; box-shadow: inset 0 1px 0 #fff9f2, inset 0 -1px 0 rgba(20, 25, 0, 0.08), 0 6px 16px -8px rgba(20, 25, 0, 0.5); }
 .dockDark .keyOn:hover { background: #f2ede4; }
-.keyEnd.keyEnd { background: linear-gradient(180deg, #ff5a4f, #ef3b30); color: #fff9f2; box-shadow: inset 0 1px 0 rgba(255, 249, 242, 0.35), 0 8px 20px -8px rgba(239, 59, 48, 0.7); }
+.keyEnd.keyEnd { background: #c0362c; color: #fff9f2; box-shadow: inset 0 1px 0 rgba(255, 249, 242, 0.35), 0 8px 20px -8px rgba(20, 25, 0, 0.5); }
 .keyEnd.keyEnd:hover { filter: brightness(1.05); }
 
 @media (max-width: 430px) {
@@ -262,9 +262,9 @@
 .bars { display: flex; align-items: flex-end; gap: 2.5px; height: 16px; }
 .bars i { width: 4px; border-radius: 2px; background: currentColor; opacity: 0.28; }
 .bars i:nth-child(1) { height: 6px; } .bars i:nth-child(2) { height: 11px; } .bars i:nth-child(3) { height: 16px; }
-.barsGood i { opacity: 1; color: #6f9400; }
-.barsPoor i:nth-child(-n + 2) { opacity: 1; color: #f5a623; }
-.barsLost i:nth-child(1) { opacity: 1; color: #ff3b30; }
+.barsGood i { opacity: 1; background: #c8fa00; }
+.barsPoor i:nth-child(-n + 2) { opacity: 1; background: #efb543; }
+.barsLost i:nth-child(1) { opacity: 1; background: #ff6a5c; }
 
 /* Design 171: the bar while you share your screen. Ink glass over the call, 13 px and up, a 36 px button. */
 .shareBar {

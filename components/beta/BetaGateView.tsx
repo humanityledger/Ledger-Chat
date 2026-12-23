@@ -511,7 +511,7 @@ function Notice({ status, agreed, onAgree }: { status: GateStatus; agreed: boole
           <li key={line} className="flex gap-2.5"><span className="mt-[10px] h-px w-2 shrink-0 bg-[#93958a]" aria-hidden />{line}</li>
         ))}
       </ul>
-      <p className="mt-2 text-[12px] text-[#93958a]">{t("Technical notice {version}. Not legal terms.", { version: status.notice.version })}</p>
+      <p className="mt-2 text-[12px] text-[#626554]">{t("Technical notice {version}. Not legal terms.", { version: status.notice.version })}</p>
       <label className="mt-4 flex cursor-pointer items-start gap-3 select-none">
         <input type="checkbox" checked={agreed} onChange={(e) => onAgree(e.target.checked)} className="peer sr-only" />
         <span className={s.check} aria-hidden>

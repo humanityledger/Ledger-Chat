@@ -305,7 +305,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
                     )}
                   </span>
                 </span>
-                <IconButton label={t("Delete status")} onClick={() => remove(s.id)} className="text-[#626554] hover:text-[#FF3B30]">
+                <IconButton label={t("Delete status")} onClick={() => remove(s.id)} className="text-[#626554] hover:text-[#C0362C]">
                   {G.trash}
                 </IconButton>
               </li>

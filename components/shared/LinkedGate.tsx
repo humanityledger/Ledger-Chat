@@ -57,7 +57,7 @@ function HugeAnimatedLedger() {
     >
       <motion.img
         src="/worldmap.png"
-        className="w-full h-full object-contain relative z-10 drop-shadow-[0_20px_40px_rgba(0,0,0,0.15)] group-hover:drop-shadow-[0_40px_80px_rgba(0,0,0,0.30)] transition-all duration-500"
+        className="w-full h-full object-contain relative z-10 drop-shadow-[0_20px_40px_rgba(20,25,0,0.15)] group-hover:drop-shadow-[0_40px_80px_rgba(20,25,0,0.30)] transition-all duration-500"
         alt={t("Humanity Ledger")}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}

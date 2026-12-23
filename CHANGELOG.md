@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   design system of Aztec Network. Martel, Geist and Geist Mono are served from `app/fonts`. Rules in
   `docs/design/BRAND.md`; tools in `scripts/brand` (`npm run check:brand`, in CI). Aztec's logo stays
   off until its written permission is recorded.
+- Second pass, with a crawler that reads what the browser paints (`scripts/ui/brand-audit.mjs`): calls, the
+  island, the wallet, emails, notices, errors and offline; one red and one amber; gold only for verified
+  people; the folding phone, its film and the published screens show the app as it is. The last block of
+  the landing and the keys of the island could not be read since the first pass, and can be now. The logo
+  is not touched, and a test keeps it so. Evidence: `VERIFICATION_2026-12-23_BRAND_2.md`.
 - Chat: themes Lime and Ink, wallpapers Cipher, Cipher on lime and Cipher on ink.
 - Documents: README, STATUS, START_HERE, TRUST, the Aztec listing pack, `llms.txt` and the
   post-quantum page say what is true on this date.

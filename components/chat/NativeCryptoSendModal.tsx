@@ -351,7 +351,7 @@ export function NativeCryptoSendModal({
           )}
 
           {problem && (
-            <p role="alert" className="text-[13px] text-[#B42318] bg-[#FFF4F4] border border-[#FFD6D6] rounded-xl px-3 py-2 flex items-start gap-2">
+            <p role="alert" className="text-[13px] text-[#C0362C] bg-[#FFF4F4] border border-[#F1C7C3] rounded-xl px-3 py-2 flex items-start gap-2">
               <AlertTriangle size={14} strokeWidth={1.75} className="mt-0.5 shrink-0" /> {problem}
             </p>
           )}

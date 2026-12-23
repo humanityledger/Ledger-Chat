@@ -97,7 +97,7 @@ export function FeeSponsor() {
   return (
     <div className={card}>
       <span className="lg-recessed w-11 h-11 rounded-2xl bg-[#f2ede4] flex items-center justify-center"><Fuel size={20} /></span>
-      <h1 className="mt-3 text-[19px] font-semibold text-[#141900]">{self ? t("Add AZTEC to your Ledger Chat account") : t("Pay a contact's network fees")}</h1>
+      <h1 className="mt-3 font-display text-[28px] font-normal leading-[1.08] tracking-[-0.04em] text-[#141900]">{self ? t("Add AZTEC to your Ledger Chat account") : t("Pay a contact's network fees")}</h1>
       <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#4b4f3b]">
         {self
           ? t("Your AZTEC becomes Fee Juice for your {networkLabel} account, so it can be created and pay its own transactions. Only you can use it. Fee Juice cannot be sent back.", { networkLabel: t(networkLabel()) })
@@ -122,12 +122,12 @@ export function FeeSponsor() {
             className="mt-1.5 w-full h-11 px-3 rounded-xl border border-[#e8e8e6] text-[15px] outline-none focus:border-[#93958a]" />
           {self && asked && <p className="mt-1 text-[12px] text-[#626554]">{t("At least {value} AZTEC: creating your account must be able to cover its network fee.", { value: asked })}</p>}
           {typeof held === 'bigint' && <p className="mt-1 text-[12px] text-[#626554]">{t("Your Ethereum wallet holds {formatUnits} AZTEC.", { formatUnits: formatUnits(held, 18) })}</p>}
-          {typeof held === 'bigint' && !!units && units > held && <p className="mt-1 text-[12.5px] text-[#b42318]">{t("That is more AZTEC than your Ethereum wallet holds.")}</p>}
+          {typeof held === 'bigint' && !!units && units > held && <p className="mt-1 text-[12.5px] text-[#c0362c]">{t("That is more AZTEC than your Ethereum wallet holds.")}</p>}
           <label className="mt-4 flex gap-2.5 text-[12.5px] leading-relaxed text-[#4b4f3b]">
             <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} disabled={busy} className="mt-0.5" />
             <span>{t("I understand this is public on Ethereum: my address, this Aztec account and the amount. It costs Ethereum gas for an approval and a deposit (about 310,000 gas).")}</span>
           </label>
-          {error && <p className="mt-3 flex gap-2 text-[13px] text-[#b42318]"><AlertTriangle size={15} className="shrink-0 mt-0.5" />{error}</p>}
+          {error && <p className="mt-3 flex gap-2 text-[13px] text-[#c0362c]"><AlertTriangle size={15} className="shrink-0 mt-0.5" />{error}</p>}
           {!isConnected ? (
             <button type="button" onClick={() => open()} className="lg-ink mt-5 w-full h-12 rounded-2xl bg-[#141900] text-white text-[14.5px] font-semibold">{t("Connect your Ethereum wallet")}</button>
           ) : (

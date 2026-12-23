@@ -13,16 +13,16 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, X } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
+import { personTone } from '@/lib/brand/person';
 import { BodyPortal } from './BodyPortal';
 import { AVATAR_RADIUS, UserAvatar, isWalletAddress } from '@/components/chat/UserAvatar';
 
 export const shortAddr = (addr?: string | null) => (addr ? `${addr.slice(0, 6)}…${addr.slice(-4)}` : '');
 
-/** A soft colour per address, so the same person always looks the same. */
+/** The tones of an address, so the same person always looks the same (lib/brand/person.ts). */
 export function tintFor(address?: string | null) {
-  const hex = (address || '').replace(/^0x/i, '').slice(0, 6);
-  const hue = hex && /^[0-9a-f]+$/i.test(hex) ? parseInt(hex, 16) % 360 : 220;
-  return { background: `hsl(${hue} 55% 91%)`, color: `hsl(${hue} 42% 28%)` };
+  const { ground, ink } = personTone(address);
+  return { background: ground, color: ink };
 }
 
 export function initials(name?: string | null, address?: string | null) {

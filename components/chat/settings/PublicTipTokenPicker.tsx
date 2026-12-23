@@ -98,7 +98,7 @@ export function PublicTipTokenPicker({
   return (
     <div>
       {!paymentsEnabled && (
-        <p className="text-[12.5px] text-[#9a6700] bg-[#fff8e6] rounded-xl px-3 py-2 mt-3">
+        <p className="text-[12.5px] text-[#8f5b00] bg-[#fdf5e6] rounded-xl px-3 py-2 mt-3">
           {tr("Payments in chats are off, so Tip and /pay are hidden. Your choice is kept for when you turn them on.")}
         </p>
       )}

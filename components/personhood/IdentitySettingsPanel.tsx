@@ -58,7 +58,7 @@ export function IdentitySettingsPanel({ wallet }: { wallet: string }) {
           type="button"
           disabled={busy}
           onClick={async () => { setBusy(true); await clearLocalIdentity(wallet); await refresh(); setBusy(false); }}
-          className="w-full min-h-[48px] rounded-[16px] border border-black/[0.08] bg-white text-[15px] font-medium text-[#b42318]"
+          className="w-full min-h-[48px] rounded-[16px] border border-black/[0.08] bg-white text-[15px] font-medium text-[#c0362c]"
         >
           {t('Remove the card from this device')}
         </button>

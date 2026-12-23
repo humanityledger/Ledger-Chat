@@ -93,7 +93,7 @@ export function AgentLinkByCode({ initialCode = '' }: { initialCode?: string }) 
           </p>
           <ul className="space-y-1.5 text-[13.5px] leading-snug text-[#4b4f3b]">
             <li className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-[#141900]" aria-hidden="true" />{t('It can write to you here and read what you answer it.')}</li>
-            <li className="flex gap-2"><X size={15} className="mt-0.5 shrink-0 text-[#b3261e]" aria-hidden="true" />{t('It cannot read your other chats, send money or act as you.')}</li>
+            <li className="flex gap-2"><X size={15} className="mt-0.5 shrink-0 text-[#c0362c]" aria-hidden="true" />{t('It cannot read your other chats, send money or act as you.')}</li>
           </ul>
           <p className="text-[13px] leading-snug text-[#4b4f3b]">{t('What you write to it is read by the AI service that runs it, such as Anthropic for Claude Code.')}</p>
           <p className="text-[13px] font-semibold leading-snug text-[#141900]">{t('Approve only if you ran the command yourself, on your own computer, just now.')}</p>
@@ -120,7 +120,7 @@ export function AgentLinkByCode({ initialCode = '' }: { initialCode?: string }) 
           <button type="submit" disabled={!complete || busy} className="lg-ink min-h-[44px] w-full rounded-full bg-[#141900] text-[14px] font-semibold text-white disabled:opacity-50">{busy ? t('Checking…') : t('Continue')}</button>
         </form>
       )}
-      {error && <p className="text-[13px] text-[#b3261e]" role="alert">{t(error)}</p>}
+      {error && <p className="text-[13px] text-[#c0362c]" role="alert">{t(error)}</p>}
     </div>
   );
 }

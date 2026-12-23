@@ -15,7 +15,7 @@
  */
 import QRCode from 'qrcode';
 
-export const QR_INK = '#15171C';
+export const QR_INK = '#141900';
 export const QR_LOGO_SRC = '/worldmap.png';
 
 export interface BrandedQrShapes {

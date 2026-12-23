@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { personTone } from '@/lib/brand/person';
 
 /**
  * The avatar of a wallet with no photo: a geometric glyph derived from its address, never initials.
@@ -7,7 +8,7 @@ import { useId } from 'react';
  * free cells, one per bit of the first 50 bits of the address. Every one of the 100 squares is
  * drawn edge-to-edge inside a rounded square (rx=7 on 24×24): a set bit in the ink, a clear bit
  * in a light tint of the same ink, so the mosaic fills the entire tile seamlessly at any size.
- * The ink's hue comes from the address, darkened for contrast on white. The same address always
+ * The ground and the ink are a pair of the brand (lib/brand/person.ts). The same address always
  * gives the same glyph; two addresses that differ in their first 50 bits differ.
  */
 export const GLYPH_SIDE = 10;
@@ -29,16 +30,11 @@ export function walletCells(address: string): boolean[] {
   return cells;
 }
 
-export function walletInk(address: string): string {
-  const hue = address ? parseInt(address.replace(/^0x/i, '').slice(15, 21) || '0', 16) % 360 : 220;
-  return `hsl(${hue} 38% 30%)`;
-}
-
 export function WalletGlyph({ address, size = 44 }: { address: string; size?: number }) {
   const rawId = useId();
   const clipId = `wg-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const cells = walletCells(address);
-  const ink = walletInk(address);
+  const { ground, ink } = personTone(address);
   const gap = size >= 48 ? 0.22 : size >= 32 ? 0.18 : 0.14;
   const step = (24 + gap) / GLYPH_SIDE;
   const cell = step - gap;
@@ -58,7 +54,7 @@ export function WalletGlyph({ address, size = 44 }: { address: string; size?: nu
         </clipPath>
       </defs>
       <g clipPath={`url(#${clipId})`}>
-        <rect x="0" y="0" width="24" height="24" fill="#FFF9F2" />
+        <rect x="0" y="0" width="24" height="24" fill={ground} />
         {cells.map((on, i) => (
           <rect
             key={i}
@@ -68,7 +64,7 @@ export function WalletGlyph({ address, size = 44 }: { address: string; size?: nu
             height={cell}
             rx="0.25"
             fill={ink}
-            fillOpacity={on ? 1 : 0.13}
+            fillOpacity={on ? 1 : 0.12}
           />
         ))}
         {/* Exact 1px inset hairline inside the rounded square at every render size */}

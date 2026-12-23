@@ -103,7 +103,7 @@ export const SUPPORTED_CHAINS: Record<string, ChainConfig> = {
     ],
     blockExplorerUrl: 'https://optimistic.etherscan.io',
     logo: 'https://icons.llamao.fi/icons/chains/rsz_optimism',
-    color: '#FF0420',
+    color: '#C0362C',
   },
   avalanche: {
     id: 43114,
@@ -118,7 +118,7 @@ export const SUPPORTED_CHAINS: Record<string, ChainConfig> = {
     ],
     blockExplorerUrl: 'https://snowtrace.io',
     logo: 'https://icons.llamao.fi/icons/chains/rsz_avalanche',
-    color: '#E84142',
+    color: '#C0362C',
   },
   bsc: {
     id: 56,

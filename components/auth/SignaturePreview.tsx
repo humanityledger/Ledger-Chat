@@ -95,7 +95,7 @@ export function SignaturePreview({
         {rows.map((r) => (
           <div key={r.k} style={{ display: 'grid', gridTemplateColumns: '112px minmax(0,1fr)', gap: 12, padding: '9px 0', borderBottom: '1px solid #f2ede4' }}>
             <dt style={{ fontSize: 13, color: '#626554' }}>{r.k}</dt>
-            <dd style={{ margin: 0, fontSize: r.mono ? 12.5 : 13.5, fontFamily: r.mono ? 'var(--font-code), ui-monospace, monospace' : undefined, color: r.warn ? '#b42318' : '#141900', overflowWrap: 'anywhere', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <dd style={{ margin: 0, fontSize: r.mono ? 12.5 : 13.5, fontFamily: r.mono ? 'var(--font-code), ui-monospace, monospace' : undefined, color: r.warn ? '#c0362c' : '#141900', overflowWrap: 'anywhere', display: 'flex', alignItems: 'center', gap: 6 }}>
               {r.v}
               {r.ok ? <span style={{ fontSize: 12, color: '#3d6b00' }}>{tr("matches this page")}</span> : null}
             </dd>
@@ -103,7 +103,7 @@ export function SignaturePreview({
         ))}
       </dl>
       {mismatch ? (
-        <p role="alert" style={{ margin: 0, padding: '10px 14px', fontSize: 13, color: '#b42318', background: '#fff5f4', borderTop: '1px solid #fecdca' }}>
+        <p role="alert" style={{ margin: 0, padding: '10px 14px', fontSize: 13, color: '#c0362c', background: '#fff5f4', borderTop: '1px solid #f1c7c3' }}>
           {tr("The website in this message is not the page you are on. Do not sign it.")}
         </p>
       ) : null}

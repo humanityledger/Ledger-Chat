@@ -29,7 +29,7 @@ export function PaymentDisclosure({ d }: { d: Disclosure }) {
       </div>
       <p data-testid="payment-fee">{d.fee}</p>
       {d.feeProblem && (
-        <p role="status" data-testid="fee-problem" className="rounded-lg bg-[#fdf3f2] border border-[#f3d4d0] px-2.5 py-1.5 text-[#7a2d24]">
+        <p role="status" data-testid="fee-problem" className="rounded-lg bg-[#fdeeec] border border-[#f1c7c3] px-2.5 py-1.5 text-[#a82e25]">
           {d.feeProblem}
         </p>
       )}

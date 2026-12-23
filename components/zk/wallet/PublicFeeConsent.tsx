@@ -31,7 +31,7 @@ export function PublicFeeConsent({
   const cancelRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { cancelRef.current?.focus(); }, []);
   return (
-    <div role="alertdialog" aria-modal="false" aria-labelledby={`${id}-title`} aria-describedby={`${id}-body`} className="rounded-2xl border border-[#f2dcae] bg-[#fff8eb] px-4 py-3.5 text-[#6b4a00]" data-testid="public-fee-consent">
+    <div role="alertdialog" aria-modal="false" aria-labelledby={`${id}-title`} aria-describedby={`${id}-body`} className="rounded-2xl border border-[#f1dcb0] bg-[#fdf5e6] px-4 py-3.5 text-[#8f5b00]" data-testid="public-fee-consent">
       <div className="flex items-start gap-2.5">
         <Fuel size={18} strokeWidth={2} className="mt-0.5 shrink-0" aria-hidden="true" />
         <div className="min-w-0 space-y-1.5">

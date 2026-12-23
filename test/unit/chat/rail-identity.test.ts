@@ -1,6 +1,8 @@
 /** The rail uses Ledger Chat's own icons, no dead entries, and wallets without a photo get a glyph. */
 import fs from 'node:fs';
-import { walletCells, walletInk } from '@/components/chat/WalletGlyph';
+import { walletCells } from '@/components/chat/WalletGlyph';
+import { TONES_OF_PEOPLE, personTone } from '@/lib/brand/person';
+import { contrast } from '@/scripts/brand/palette.mjs';
 import { untranslated } from '../../helpers/untranslated';
 
 describe('wallet glyph', () => {
@@ -16,7 +18,14 @@ describe('wallet glyph', () => {
     expect(walletCells('0x0000000000000000').some(Boolean)).toBe(true);
     expect(walletCells('0xffffffffffffffff').every(Boolean)).toBe(false);
     expect(walletCells(a)).not.toEqual(walletCells('0x1ba9ccccdeadbeef0f675'));
-    expect(walletInk(a)).toMatch(/^hsl\(\d+ 38% 30%\)$/);
+  });
+  it('takes one of the pairs of the brand, always the same one, and every pair can be read', () => {
+    const a = '0x5012aa3c9d0e44f1b6d9';
+    expect(TONES_OF_PEOPLE).toContain(personTone(a));
+    expect(personTone(a.toUpperCase().replace('0X', '0x'))).toBe(personTone(a));
+    for (const t of TONES_OF_PEOPLE) expect(contrast(t.ground, t.ink), t.ground).toBeGreaterThanOrEqual(4.5);
+    const many = new Set(Array.from({ length: 400 }, (_, i) => personTone(`0x${(i * 7919).toString(16).padStart(40, '0')}`)));
+    expect(many.size).toBe(TONES_OF_PEOPLE.length);
   });
 });
 

@@ -28,6 +28,8 @@ export const PUBLIC_CONTENT_PAGES = [
   '/play', // Overlap, the game (app/play)
   '/child-safety', // published child safety standards (Google Play)
   '/account/delete', // how to delete an account; it asks for sign-in itself (Google Play)
+  // middleware.ts and TitaniumGate already let anyone in; LinkedGate then sent signed-out visitors to /connect (23 Dec 2026).
+  '/beta', '/alpha', '/fees', '/protocol', '/u',
   '/dashboard', // the page is public; every number on it is computed on the visitor's own device
 ] as const;
 

@@ -125,8 +125,8 @@ export function PaymentRequestComposer({ peerName, initialAmount, dmPeerInboxId,
           </select>
         </label>
         {checking && <p role="status" className="text-[13px] text-[#4b4f3b]">{tr("Checking your cUSDC access…")}</p>}
-        {!token && !checking && <p role="status" data-testid="request-no-token" className="text-[13px] text-[#7a2d24]">{tr(NO_PRIVATE_TOKENS_MESSAGE)}</p>}
-        {token && amount.trim() && problem && <p role="status" className="text-[13px] text-[#7a2d24]">{tr(problem)}</p>}
+        {!token && !checking && <p role="status" data-testid="request-no-token" className="text-[13px] text-[#a82e25]">{tr(NO_PRIVATE_TOKENS_MESSAGE)}</p>}
+        {token && amount.trim() && problem && <p role="status" className="text-[13px] text-[#a82e25]">{tr(problem)}</p>}
         {token && !ready && (
           <div className="rounded-xl border border-[#e8e8e6] bg-[#f9f3ea] p-3" data-testid="request-open-wallet">
             <p className="text-[13px] text-[#4b4f3b] leading-snug">{tr("Open your private wallet first: your Aztec address goes with the request, so {value} can pay you.", { value: peerName || tr("This person") })}</p>
@@ -135,7 +135,7 @@ export function PaymentRequestComposer({ peerName, initialAmount, dmPeerInboxId,
             )}
           </div>
         )}
-        {error && <p role="alert" className="text-[13px] text-[#7a2e12] bg-[#fdf0eb] border border-[#f5d3c4] rounded-xl px-3 py-2">{error}</p>}
+        {error && <p role="alert" className="text-[13px] text-[#a82e25] bg-[#fdeeec] border border-[#f1c7c3] rounded-xl px-3 py-2">{error}</p>}
         <button type="button" className="w-full min-h-[44px] rounded-full bg-[#141900] lg-ink text-white text-[14.5px] font-semibold disabled:opacity-50" disabled={!!problem || !token || !amount.trim() || !ready || sending} onClick={() => { void send(); }}>
           {sending ? tr("Sending…") : tr("Send request")}
         </button>

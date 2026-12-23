@@ -626,7 +626,7 @@ function BalanceHero({
             // One bar per transaction the Fee Juice covers, up to five.
             <span className="flex items-end gap-[3px] h-4 shrink-0" aria-hidden="true">
               {[0, 1, 2, 3, 4].map((i) => (
-                <span key={i} className="w-[3px] rounded-full" style={{ height: 6 + i * 2.5, background: i < Math.min(runway, 5) ? (runway <= 1 ? '#d97706' : '#141900') : '#e8e8e6' }} />
+                <span key={i} className="w-[3px] rounded-full" style={{ height: 6 + i * 2.5, background: i < Math.min(runway, 5) ? (runway <= 1 ? '#8f5b00' : '#141900') : '#e8e8e6' }} />
               ))}
             </span>
           )}

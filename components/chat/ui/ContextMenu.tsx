@@ -100,7 +100,7 @@ export function ContextMenu({ at, items, label, onClose }: { at: MenuAt; items: 
               onClose();
               it.onSelect();
             }}
-            className={`min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-[14px] text-left text-[16px] outline-none hover:bg-black/[0.05] active:bg-black/[0.08] focus-visible:bg-black/[0.06] disabled:opacity-40 ${it.danger ? 'text-[#9b1c16]' : 'text-[#141900]'}`}
+            className={`min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-[14px] text-left text-[16px] outline-none hover:bg-black/[0.05] active:bg-black/[0.08] focus-visible:bg-black/[0.06] disabled:opacity-40 ${it.danger ? 'text-[#a82e25]' : 'text-[#141900]'}`}
           >
             {it.icon ? <span className="w-5 flex justify-center shrink-0 text-[#4b4f3b]" aria-hidden="true">{it.icon}</span> : null}
             <span className="truncate">{t(it.label)}</span>

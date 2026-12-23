@@ -319,7 +319,7 @@ const CustomRpcModalContent: React.FC<{
         placeholder={tr("https://mainnet.infura.io/v3/your-key")}
         className={`w-full lg-card rounded-2xl px-4 py-4 text-[14px] tabular-nums text-[#141900] outline-none focus:ring-2 mb-1 ${rpcErr ? 'ring-2 ring-red-400 focus:ring-red-400' : 'focus:ring-black/30'}`}
       />
-      {rpcErr && <p className="text-[12px] text-[#d93036] mb-3 px-1">{rpcErr}</p>}
+      {rpcErr && <p className="text-[12px] text-[#c0362c] mb-3 px-1">{rpcErr}</p>}
       <div className="flex gap-3 mt-4">
         <button
           type="button"
@@ -363,11 +363,11 @@ const NukeModalContent: React.FC<{
     <div className="px-6 pb-6">
       <div className="flex items-center gap-3 mb-4">
         <div className="w-12 h-12 rounded-2xl bg-red-50 flex items-center justify-center">
-          <AlertTriangle size={22} className="text-[#d93036]" />
+          <AlertTriangle size={22} className="text-[#c0362c]" />
         </div>
         <div>
           <h3 className="text-[18px] font-semibold text-[#141900]">{tr("Delete all data")}</h3>
-          <p className="text-[13px] text-[#d93036] font-semibold">{tr("This cannot be undone")}</p>
+          <p className="text-[13px] text-[#c0362c] font-semibold">{tr("This cannot be undone")}</p>
         </div>
       </div>
       <p className="text-[14px] text-[#626554] mb-5 leading-relaxed">
@@ -389,7 +389,7 @@ const NukeModalContent: React.FC<{
           setWorking(true);
           try { await onConfirm(); } catch { setWorking(false); toast.error(tr("Could not delete everything. Try again.")); }
         }}
-        className={`w-full py-4 rounded-2xl text-white font-semibold text-[16px] transition-opacity ${confirmed ? 'bg-[#e5484d]' : 'bg-[#e5484d] opacity-30 cursor-not-allowed'}`}
+        className={`w-full py-4 rounded-2xl text-white font-semibold text-[16px] transition-opacity ${confirmed ? 'bg-[#c0362c]' : 'bg-[#c0362c] opacity-30 cursor-not-allowed'}`}
       >
         {working ? tr("Deleting…") : tr("Delete everything")}
       </button>
@@ -952,7 +952,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
       ref={rootRef}
       data-testid="settings-root"
       data-layout={phone ? 'phone' : wide ? 'two-panes' : 'one-pane'}
-      className={`${phone ? 'fixed inset-0 z-[1000] w-screen h-[100dvh]' : 'absolute inset-0 z-[200] md:rounded-[28px] lg:rounded-[32px] md:border md:border-black/[0.08] md:shadow-[0_24px_70px_-16px_rgba(16,24,40,0.22),0_0_0_1px_rgba(16,24,40,0.06)]'} lg-canvas flex flex-col overflow-hidden`}
+      className={`${phone ? 'fixed inset-0 z-[1000] w-screen h-[100dvh]' : 'absolute inset-0 z-[200] md:rounded-[28px] lg:rounded-[32px] md:border md:border-black/[0.08] md:shadow-[0_24px_70px_-16px_rgba(20,25,0,0.22),0_0_0_1px_rgba(20,25,0,0.06)]'} lg-canvas flex flex-col overflow-hidden`}
     >
       {/* ── Header (ld-header, design 199): Back as a 44 px icon, the title on the left. On a phone
           inside a section the same header names the section and goes back to the list. ── */}
@@ -2081,7 +2081,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                     type="button"
                     disabled={signingOut}
                     onClick={confirmSignOut}
-                    className={`w-full py-4 bg-[#e5484d] rounded-2xl text-white font-semibold text-[16px] ${signingOut ? 'opacity-60 cursor-wait' : ''}`}
+                    className={`w-full py-4 bg-[#c0362c] rounded-2xl text-white font-semibold text-[16px] ${signingOut ? 'opacity-60 cursor-wait' : ''}`}
                   >
                     {signingOut ? tr("Signing out…") : tr("Sign out")}
                   </button>
