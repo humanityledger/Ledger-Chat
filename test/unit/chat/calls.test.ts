@@ -280,10 +280,12 @@ describe('call screen and chat', () => {
   });
 
   it('loads on-demand panels lazily, and never the emoji picker with the chat', () => {
-    for (const name of ['QrScanner', 'LedgerSettingsFull', 'CommunityManage', 'ExpressionPicker', 'LedgerCallsTab']) {
+    // The scanner (QrScanner) loads with ScanCodeSheet, design 049.
+    for (const name of ['ScanCodeSheet', 'LedgerSettingsFull', 'CommunityManage', 'ExpressionPicker', 'LedgerCallsTab']) {
       expect(chat).toMatch(new RegExp(`const ${name} = dynamic\\(`));
       expect(chat).not.toMatch(new RegExp(`import \\{ ${name}\\b`));
     }
+    expect(chat).not.toMatch(/import \{ QrScanner\b/);
     expect(read('components/chat/ExpressionPicker.tsx')).toMatch(/import type \{ EmojiClickData, EmojiStyle, Theme \} from 'emoji-picker-react';/);
   });
 

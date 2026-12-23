@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle, XCircle, Camera, Loader, RefreshCcw } from 'lucide-react';
+import { CheckCircle, XCircle, Camera, CameraOff, Image as ImageIcon, Loader, RefreshCcw } from 'lucide-react';
 import { Html5Qrcode } from 'html5-qrcode';
 import { BrandedQr } from '@/components/chat/profile/BrandedQr';
 import { useT } from '@/lib/i18n/client';
@@ -18,14 +18,20 @@ interface QrScannerProps {
     projectValue?: string;
     projectTitle?: string;
     projectDescription?: string;
+    /** 'ld' (design 049): the chat's «Scan a code» sheet. Default 'classic', unchanged for the wallet. */
+    variant?: 'classic' | 'ld';
+    /** 'ld' only: the id of its image input, so a button outside (the sheet's header) can open it. */
+    fileInputId?: string;
 }
 
 // Module-level constant  QrScanner is never mounted more than once simultaneously,
 // so a fixed DOM ID for html5-qrcode's internal container is safe and allocation-free.
 const QR_CONTAINER_ID = 'qr-reader-container';
 
-export function QrScanner({ className, mode = 'scan', onScanSuccess, projectValue, projectTitle, projectDescription }: QrScannerProps) {
+export function QrScanner({ className, mode = 'scan', onScanSuccess, projectValue, projectTitle, projectDescription, variant = 'classic', fileInputId }: QrScannerProps) {
   const t = useT();
+    const ownInputId = React.useId();
+    const inputId = fileInputId ?? ownInputId;
     const [state, setState] = useState<ScanState>('idle');
     const [message, setMessage] = useState('');
     const scannerRef = useRef<Html5Qrcode | null>(null);
@@ -273,6 +279,55 @@ export function QrScanner({ className, mode = 'scan', onScanSuccess, projectValu
                         <RefreshCcw size={12} />{" "}{t("Refresh QR Code")}
                     </button>
                 )}
+            </div>
+        );
+    }
+
+    // Design 049 (23 Dec 2026): the chat's «Scan a code» (components/scan/ScanCodeSheet.tsx) draws the
+    // scanner with the ld pieces. The window is still (no sweeping line, no spinner), each state is an
+    // icon and a word, «Choose an image» is a real button (the sheet's header, and here when the camera is
+    // off or failed), and the reader's element is always there, because html5-qrcode reads an image into it. The decoding above is unchanged, and
+    // every other caller (the wallet's send sheet) keeps the classic look below.
+    if (variant === 'ld') {
+        const box = 'relative w-[280px] h-[280px] max-w-full rounded-[24px] overflow-hidden';
+        const chooseImage = (
+            <button type="button" onClick={() => document.getElementById(inputId)?.click()} className="ld-btn ld-btn--secondary">
+                <ImageIcon size={16} aria-hidden="true" />
+                {t("Choose an image")}
+            </button>
+        );
+        const still: Record<Exclude<ScanState, 'scanning'>, { icon: React.ReactNode; text: string }> = {
+            idle: { icon: <CameraOff size={28} aria-hidden="true" />, text: t("Camera off") },
+            requesting: { icon: <Camera size={28} aria-hidden="true" />, text: t("Turning the camera on…") },
+            validating: { icon: <ImageIcon size={28} aria-hidden="true" />, text: t("Reading the code…") },
+            success: { icon: <CheckCircle size={28} aria-hidden="true" />, text: t("Done") },
+            error: { icon: <XCircle size={28} aria-hidden="true" />, text: t("Scan Failed") },
+        };
+        return (
+            <div className={`w-full flex flex-col items-center gap-4 ${className ?? ''}`} data-testid="qr-scanner-ld" data-state={state}>
+                <input id={inputId} type="file" accept="image/*" onChange={handleFileUpload} hidden tabIndex={-1} />
+                {state === 'scanning' ? (
+                    <div className={`${box} bg-black`} role="group" aria-label={t("Camera viewfinder")}>
+                        <div id={QR_CONTAINER_ID} className="w-full h-full [&>video]:w-full [&>video]:h-full [&>video]:object-cover" />
+                        <div className="absolute inset-0 rounded-[24px] border-2 border-white/70 pointer-events-none" aria-hidden="true" />
+                    </div>
+                ) : (
+                    <div className={`${box} flex flex-col items-center justify-center gap-3 p-6 text-center`} style={{ background: 'var(--ld-subtle)', border: '1px solid var(--ld-line)', color: 'var(--ld-text-2)' }}>
+                        <div id={QR_CONTAINER_ID} className="sr-only" aria-hidden="true" />
+                        {still[state].icon}
+                        <p className="ld-body" role={state === 'idle' ? undefined : 'status'} style={{ color: 'var(--ld-ink)', fontWeight: 500 }}>{still[state].text}</p>
+                        {(state === 'error' || state === 'success') && message ? (
+                            <p className="ld-meta" role={state === 'error' ? 'alert' : undefined}>{message}</p>
+                        ) : null}
+                    </div>
+                )}
+                <div className="w-full flex flex-wrap items-center justify-center gap-2">
+                    {state === 'idle' && <button type="button" onClick={startCamera} className="ld-btn ld-btn--primary"><Camera size={16} aria-hidden="true" />{t("Turn the camera on")}</button>}
+                    {state === 'error' && <button type="button" onClick={startCamera} className="ld-btn ld-btn--primary">{t("Try again")}</button>}
+                    {state === 'success' && <button type="button" onClick={startCamera} className="ld-btn ld-btn--secondary">{t("Scan another")}</button>}
+                    {(state === 'idle' || state === 'error') && chooseImage}
+                    {state === 'scanning' && <button type="button" onClick={reset} className="ld-btn ld-btn--text">{t("Turn camera off")}</button>}
+                </div>
             </div>
         );
     }

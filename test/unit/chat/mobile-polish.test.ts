@@ -34,7 +34,9 @@ describe('mobile polish', () => {
 
   it('a wallet code opens the chat and offers to save the contact', () => {
     const s = read('components/terminal/LedgerChatV2.tsx');
-    expect(s).toContain('walletAddressFromQr(text)');
+    // Since design 049 the reading of the code lives in lib/scan/chatScan.ts.
+    expect(read('lib/scan/chatScan.ts')).toContain('walletAddressFromQr(text)');
+    expect(s).toContain('classifyChatScan(text)');
     expect(s).toContain('setShowSaveContactModal(true);');
   });
 });
