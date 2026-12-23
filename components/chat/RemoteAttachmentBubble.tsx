@@ -164,7 +164,7 @@ export function RemoteAttachmentBubble({
   if (data.inline && att.kind === 'image') {
     return (
       <button type="button" onClick={() => onOpenLightbox(data.url)} aria-label={t("Open photo")} className={`block rounded-2xl ${corner} overflow-hidden border border-[#e8e8e6]`}>
-        <img src={data.url} alt="" className="max-w-[260px] max-h-[300px] object-cover block" />
+        <img decoding="async" src={data.url} alt="" className="max-w-[260px] max-h-[300px] object-cover block" />
       </button>
     );
   }

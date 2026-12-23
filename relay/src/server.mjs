@@ -76,8 +76,11 @@ export function createRelay(config, deps = {}) {
 
   const clientKey = (/** @type {http.IncomingMessage} */ req) => {
     if (config.trustProxy) {
-      const fwd = String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim();
-      if (fwd) return fwd;
+      // Counted from the end: each proxy appends the address it saw, and whatever comes before was written by the
+      // client. The first entry used to be the key, so a new header was a new limit (AT-008, 24 Dec 2026).
+      const hops = String(req.headers['x-forwarded-for'] ?? '').split(',').map((h) => h.trim()).filter(Boolean);
+      const seen = hops[hops.length - config.proxyHops];
+      if (seen) return seen;
     }
     return req.socket.remoteAddress ?? 'unknown';
   };

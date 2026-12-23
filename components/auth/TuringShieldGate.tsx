@@ -217,7 +217,7 @@ function PinInput({
                 key={i}
                 animate={filled ? { scale: [1.08, 1] } : { scale: 1 }}
                 transition={{ duration: 0.15 }}
-                className={`relative flex items-center justify-center rounded-[14px] border-[1.5px] transition-all duration-150
+                className={`relative flex items-center justify-center rounded-[14px] border-[1.5px] transition duration-150
                   ${error
                     ? 'bg-red-50 border-red-400'
                     : filled
@@ -1081,7 +1081,7 @@ export function TuringShieldGate({
                       <button
                         onClick={() => handleSubmit(pin)}
                         disabled={pin.length < 6}
-                        className="lg-ink w-full h-[52px] bg-[#141900] hover:bg-black text-white rounded-2xl font-semibold text-[15px] transition-all active:scale-[0.97] disabled:opacity-25 disabled:cursor-not-allowed mb-4 mt-2"
+                        className="lg-ink w-full h-[52px] bg-[#141900] hover:bg-black text-white rounded-2xl font-semibold text-[15px] transition active:scale-[0.97] disabled:opacity-25 disabled:cursor-not-allowed mb-4 mt-2"
                       >
                         {tr("Unlock")}
                       </button>

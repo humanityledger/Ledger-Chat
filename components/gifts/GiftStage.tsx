@@ -51,7 +51,7 @@ export function GiftStage({ what, wrapped = false, onOpen, still, label, classNa
 
   return (
     <div className={className} style={{ position: 'relative', overflow: 'hidden', background: `radial-gradient(circle at 50% 50%, ${what.center}, ${what.edge})` }}>
-      {still && state !== 'ready' && <img src={still} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }} />}
+      {still && state !== 'ready' && <img decoding="async" src={still} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }} />}
       <canvas key={key} ref={canvas} role="img" tabIndex={0} aria-label={label} data-state={state} data-testid="gift-stage"
         style={{ display: state === 'still' ? 'none' : 'block', width: '100%', height: '100%', touchAction: 'pan-y', cursor: 'grab', opacity: state === 'ready' ? 1 : 0, transition: 'opacity .35s', outlineOffset: -4 }} />
     </div>

@@ -5,6 +5,7 @@ import { ChatListFilters, ChatListFilterEmpty, ChatListInboxEmpty, ChatListLoadi
 import { ArchivedEntry, ArchivedHeader, ArchivedNote } from '@/components/chat/list/ArchivedChats';
 import { LocalSearchResults } from '@/components/chat/list/LocalSearchResults';
 import { localSearch, searchableOf, type SearchChat, type SearchItem, type SearchKind } from '@/lib/chat/local-search';
+import { unwrapMessage } from '@/lib/chat/unwrap-message';
 import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
 import { DeviceChangeLine } from '@/components/chat/conversation/DeviceChangeLine';
 import { deviceChangesFor, isDeviceNotice, observePeerDevices, readPeerDevices, withDeviceNotices, type DeviceChange } from '@/lib/chat/device-change';
@@ -87,6 +88,7 @@ import { sendBurnSeconds } from '@/lib/chat/autoDelete';
 import { deriveCallLog, callLogMessages, decodeCallEntry, callEntryLabel, isCallSignal, CALL_LOG_PREFIX, latestCall, callEntryAt, encodeCallEntry, type CallSignal } from '@/lib/chat/callLog';
 import { startDeviceSync, stopDeviceSync, handleDeviceSyncMessage, syncDeviceSync, setSynced, getSynced, getDeviceStore, DEVICE_SYNC_EVENT, type DeviceSyncEventDetail } from '@/lib/sync/runtime';
 import { bellCount } from '@/lib/notifications/inbox';
+import { backoffDelay } from '@/lib/net/retry';
 import { HISTORY_RELAYED_EVENT, HISTORY_REQUEST_EVENT, type HistoryRelayedDetail, type HistoryRequestDetail } from '@/lib/sync/history-relay-runtime';
 import { vault } from '@/lib/core/SecureVault';
 import { getLocalContacts, saveLocalContact, resolveContactName, LocalContact } from '@/lib/wallet/localAddressBook';
@@ -94,6 +96,7 @@ import { collapseCallRecords, getCallHistory, saveCallRecord, CallRecord } from 
 // Rarely shown: fetched on first use, not parsed with /chat.
 const LedgerChatOnboarding = dynamic(() => import('@/components/chat/LedgerChatOnboarding').then(m => ({ default: m.LedgerChatOnboarding })), { ssr: false });
 import { LedgerChatStatusBar } from '@/components/chat/LedgerChatStatusBar';
+import { SafeErrorBoundary } from '@/components/ui/SafeErrorBoundary';
 import { useLedgerChatPresence } from '@/hooks/useLedgerChatPresence';
 import { useBackLayer } from '@/hooks/useMobileBackStack';
 import { useCommunityWelcomer } from '@/hooks/useCommunityWelcomer';
@@ -353,43 +356,8 @@ export const formatMessagePreview = (content: string): string => {
   if (typeof content !== 'string') return 'Message';
   if (content === REVOKED_MARK) return 'This message was deleted';
   if (isSystemSignal(content)) return '';
-  let cleanContent = content;
-  let isBurn = false;
-  
-  // Recursively unwrap replies, burn/self-destruct, thread, forward wrappers
-  let unwrapped = true;
-  while (unwrapped) {
-    unwrapped = false;
-    if (cleanContent.startsWith('__REPLY__')) {
-      const parts = cleanContent.split('__::');
-      if (parts.length >= 2) {
-        cleanContent = parts.slice(1).join('__::');
-        unwrapped = true;
-      }
-    }
-    if (cleanContent.startsWith('__BURN_')) {
-      const parts = cleanContent.split('__::');
-      if (parts.length >= 2) {
-        cleanContent = parts.slice(1).join('__::');
-        isBurn = true;
-        unwrapped = true;
-      }
-    }
-    if (cleanContent.startsWith('__THREAD__')) {
-      const parts = cleanContent.split('__::');
-      if (parts.length >= 2) {
-        cleanContent = parts.slice(1).join('__::');
-        unwrapped = true;
-      }
-    }
-    if (cleanContent.startsWith('__FORWARD__')) {
-      const parts = cleanContent.split('__::');
-      if (parts.length >= 2) {
-        cleanContent = parts.slice(1).join('__::');
-        unwrapped = true;
-      }
-    }
-  }
+  // Replies, disappearing, thread and forward wrappers off, in one pass (lib/chat/unwrap-message.ts).
+  const { text: cleanContent, burn: isBurn } = unwrapMessage(content);
 
   // Agreement invitations carry secrets: never preview or notify their text.
   const agreementKind = agreementMessageKind(cleanContent);
@@ -7905,7 +7873,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           );
           if (!cancelled) {
             streamRestarts++;
-            const backoffMs = Math.min(1000 * Math.pow(1.5, streamRestarts), 15000);
+            // M-055 (23 Dec 2026): same growth and cap as before, with jitter, so that thousands of
+            // clients cut off together do not all come back in the same instant (lib/net/retry.ts).
+            const backoffMs = backoffDelay(streamRestarts, { baseMs: 1000, factor: 1.5, maxMs: 15_000, jitter: 'equal' });
             diag('stream_restart', { n: streamRestarts, inMs: Math.round(backoffMs), groupInactive: isGroupInactive, error: errMsg.slice(0, 100) });
             if (!isGroupInactive) {
                console.warn('[Chat] global stream failed (will retry):', e);
@@ -9602,7 +9572,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       {/* ── CONTACT INFO PANEL ── */}
       <AnimatePresence>
         {showContactInfo && activePeer && (
-          <ContactInfoPanel key="contact-info-panel"
+          // X-40: a failure drawing this panel replaces only the panel, never the chat behind it.
+          <SafeErrorBoundary key="contact-info-panel" zone="contact-info" floating onClose={() => setShowContactInfo(false)}>
+          <ContactInfoPanel
             myAddress={effectiveAddress || ''}
             messages={messages.filter((m: any) => m.conversationId === `dm-${activePeer?.toLowerCase()}`)}
             onClearChat={() => {
@@ -9625,17 +9597,20 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             client={client}
             onPay={ledgerSettings?.payments_enabled !== false ? () => { setShowContactInfo(false); (zkPeerRef.current = activePeerRef.current || activePeer, setShowZkModal(true)); } : undefined}
           />
+          </SafeErrorBoundary>
         )}
       </AnimatePresence>
 
       {/* ── FULL SETTINGS (WhatsApp parity) ── */}
       <AnimatePresence>
         {showFullSettings && (
-          <LedgerSettingsFull key="ledger-settings-full"
+          <SafeErrorBoundary key="ledger-settings-full" zone="settings" floating onClose={() => setShowFullSettings(false)}>
+          <LedgerSettingsFull
             myAddress={effectiveAddress || ''}
             myName={getDisplayName(effectiveAddress || '')}
             onClose={() => setShowFullSettings(false)}
           />
+          </SafeErrorBoundary>
         )}
       </AnimatePresence>
 
@@ -12741,8 +12716,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       {isMounted && typeof document !== 'undefined' && createPortal(
         <AnimatePresence>
           {showContactRequests && address && (
+        <SafeErrorBoundary key="contact-requests" zone="requests" floating onClose={() => setShowContactRequests(false)}>
         <ContactRequestsPanel
-          key="contact-requests"
           myAddress={address}
           onClose={() => {
             setShowContactRequests(false);
@@ -12771,6 +12746,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             setJustAccepted(peer.toLowerCase());
           }}
         />
+        </SafeErrorBoundary>
           )}
         </AnimatePresence>,
         document.body

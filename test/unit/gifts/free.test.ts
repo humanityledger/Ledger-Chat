@@ -20,6 +20,13 @@ describe('giving', () => {
   it('many at once get different numbers', async () => { await Promise.all(Array.from({ length: 6 }, (_, i) => giveFree(db, { me: who(100 + i), to: BOB, gift: gift(i), blocked }))); expect(db.rows.map((r) => r.serial).sort()).toEqual([1, 2, 3, 4, 5, 6]); });
   it('a finish runs out', async () => { const cap = GIFTS[4].finishes[5].cap; for (let i = 0; i < cap; i++) await giveFree(db, { me: who(200 + i), to: BOB, gift: gift(i, 5, 4), blocked }); expect(await code(giveFree(db, { me: ANA, to: BOB, gift: gift(20, 5, 4), blocked }))).toBe('SOLD_OUT'); expect(db.rows).toHaveLength(cap); });
   it('a few a day', async () => { const now = new Date('2026-12-23T10:00:00Z'); for (let i = 0; i < FREE_A_DAY; i++) await giveFree(db, { me: ANA, to: BOB, gift: gift(i), blocked, now }); expect(await code(giveFree(db, { me: ANA, to: BOB, gift: gift(9), blocked, now }))).toBe('DAILY'); expect(await code(giveFree(db, { me: ANA, to: BOB, gift: gift(9), blocked, now: new Date(now.getTime() + 86_400_001) }))).toBe('ok'); });
+  it('a few a day, also when they are all sent at the same moment (AT-006)', async () => {
+    // The database lets one giver through at a time (pg_advisory_xact_lock); here a queue does.
+    const real = db.$transaction.bind(db), locks: unknown[][] = []; let line: Promise<unknown> = Promise.resolve();
+    db.$transaction = ((f: (tx: never) => Promise<unknown>) => { const mine = line.then(() => real(((tx: object) => f({ ...tx, $executeRaw: async (_q: TemplateStringsArray, ...v: unknown[]) => { locks.push(v); return 1; } } as never)) as never)); line = mine.catch(() => {}); return mine; }) as never;
+    const r = await Promise.all(Array.from({ length: 12 }, (_, i) => code(giveFree(db, { me: ANA, to: BOB, gift: gift(i % 6, 0, i < 6 ? 0 : 1), blocked }))));
+    expect(r.filter((x) => x === 'ok')).toHaveLength(FREE_A_DAY); expect(db.rows).toHaveLength(FREE_A_DAY); expect(locks).toContainEqual([`free-gift:${ANA}`]);
+  });
   it('not to yourself, not where there is a block, not one that does not exist', async () => { expect(await code(giveFree(db, { me: ANA, to: ANA, gift: gift(), blocked }))).toBe('CHANGED'); expect(await code(giveFree(db, { me: ANA, to: BOB, gift: gift(), blocked: async () => true }))).toBe('BLOCKED'); for (const bad of ['1', '', '-5', '99999999999999999999']) expect(await code(giveFree(db, { me: ANA, to: BOB, gift: bad, blocked }))).toBe('CHANGED'); expect(db.rows).toHaveLength(0); });
 });
 

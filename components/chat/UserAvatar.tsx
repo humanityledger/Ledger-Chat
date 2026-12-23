@@ -80,7 +80,7 @@ export function UserAvatar({ address, photo, size = 44, isMe, className = '', ti
         style={{ width: size, height: size, borderRadius: AVATAR_RADIUS, lineHeight: 0 }}
         title={title}
       >
-        <img
+        <img decoding="async" loading="lazy"
           src={src}
           alt=""
           className="block w-full h-full object-cover object-center"

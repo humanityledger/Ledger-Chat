@@ -16,6 +16,12 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
   - Fusionados ya: #684 X-01, #685 X-03, #687 X-80, #692 X-20. Abiertos: #694 M-055 (lib/net/retry.ts; stream con fluctuación), #696 X-40 (SafeErrorBoundary por zona, sin error.message; 3 paneles), #699 M-008 (0 transition-all), #700 M-018 (decoding async en el chat; lazy solo con tamaño fijo).
   - #694 y #696 tocan LedgerChatV2.tsx en zonas distintas: git merge-tree de las dos ramas, sin conflictos.
   - Evidencia: vitest stories-replicas 2/2, retry 17/17, zone-boundary 10/10, guardas de transition-all e imágenes; suites que tocan cada fichero con el mismo resultado antes y después; tsc --strict de lib/net/retry.ts; check:copy, check:patterns, check:brand.
+- [~] SESSION 23-Dic-Auditoría-1 (Claude, programa docs/plan/PROMPT_AUDITORIA_TOTAL_2026-12-24.md) | claude/auditoria-registro
+  - Hallazgos: 4 altos (AT-000, AT-002, AT-003, AT-011), 5 medios, 4 bajos. Más AT-001 (en privado), AT-010 (por comprobar) y AT-014 (decisión). Registro: docs/audit/AUDITORIA_TOTAL/REGISTRO.md.
+  - PR: #686 XMTP con la clave pública en la configuración y #689 sesiones, fusionados. Abiertos: #693 dependencias, #695 límites, #697 mensajes hostiles y el de este registro.
+  - Evidencia: validador de XMTP rc5; PostgreSQL 16 real para la carrera de los regalos (30 aceptados antes, 3 después); Vitest completo con los mismos fallos que main en #693; tests nuevos que fallaban antes.
+  - No hecho aquí: next build, cliente de Prisma (sin red a binaries.prisma.sh), dos dispositivos reales, producción (sin red a ledgerchat.org ni fly.dev).
+  - Siguiente: confirmar el despliegue de AT-000, IDOR ruta por ruta (G-C), subidas y CSP (G-E, G-F), criptografía (F4).
 - [~] SESSION 23-Dic-Mejoras-1 (Claude, programa docs/plan/PROMPT_MEJORAS_Y_ESCALA_2026-12-23.md) | claude/mejoras-registro
   - PR abiertos: #684 X-01 traducciones por fragmentos (lib/i18n/fragments.ts; loadMessages junta base y fragmentos; un fragmento roto nunca rompe una página; scripts/i18n/fold.mjs), #685 X-03 plantilla de PR, #687 X-80 CI (seis workflows ya no corren dos veces por commit; cancel-in-progress solo en PR).
   - Medido: 51 a 83 checks por PR, mediana de 142 min hasta los 4 obligatorios en verde, 22 de 23 PR fusionados antes. El Vitest rojo de #668 ya lo arregló otra sesión (32b29111).

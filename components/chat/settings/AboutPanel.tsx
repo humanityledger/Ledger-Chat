@@ -69,7 +69,7 @@ export function AboutPanel() {
   return (
     <div className="flex flex-col gap-4" data-testid="settings-about">
       <div className="flex flex-col items-center text-center gap-1 pt-2">
-        <img src="/icon-192.png" alt="" width={64} height={64} className="rounded-[16px]" />
+        <img decoding="async" src="/icon-192.png" alt="" width={64} height={64} className="rounded-[16px]" />
         <p className="ld-title mt-2">Ledger Chat</p>
         <p className="ld-small tabular-nums">{version ? `${version} · ` : ''}{t('by Humanity Ledger')}</p>
       </div>

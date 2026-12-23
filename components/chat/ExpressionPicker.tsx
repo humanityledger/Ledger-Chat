@@ -392,7 +392,7 @@ function StickerTab({ onSend }: { onSend: (c: string) => void }) {
               } : undefined}
               className={`shrink-0 w-11 h-11 rounded-2xl flex items-center justify-center transition-[background-color,box-shadow] duration-150 ${on ? 'lg-recessed shadow-[inset_0_0_0_2px_#15171c]' : 'hover:bg-[#f2ede4]'}`}
             >
-              <img src={stickerFile(p.id, p.cover)} alt={tr(p.name)} className="w-9 h-9 object-contain" draggable={false} />
+              <img decoding="async" loading="lazy" src={stickerFile(p.id, p.cover)} alt={tr(p.name)} className="w-9 h-9 object-contain" draggable={false} />
             </button>
           );
         })}
@@ -414,7 +414,7 @@ function StickerTab({ onSend }: { onSend: (c: string) => void }) {
               aria-label={tr("Send sticker: {label}", { label: s.label })}
               className="group relative aspect-square rounded-2xl hover:bg-[#f2ede4] active:scale-95 transition-transform flex items-center justify-center p-1.5"
             >
-              <img src={stickerFile(pack.id, s.id)} alt="" className="w-full h-full object-contain transition-transform duration-200 group-hover:scale-[1.06]" draggable={false} loading="lazy" />
+              <img decoding="async" src={stickerFile(pack.id, s.id)} alt="" className="w-full h-full object-contain transition-transform duration-200 group-hover:scale-[1.06]" draggable={false} loading="lazy" />
             </button>
           ))}
         </div>
@@ -509,7 +509,7 @@ function GifTab({ onSend }: { onSend: (c: string) => void }) {
                     className="block w-full rounded-2xl overflow-hidden lg-recessed active:scale-[0.98] transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141900]"
                     style={{ aspectRatio: `${g.width} / ${g.height}` }}
                   >
-                    <img src={g.preview} alt="" loading="lazy" className="w-full h-full object-cover" draggable={false} />
+                    <img decoding="async" src={g.preview} alt="" loading="lazy" className="w-full h-full object-cover" draggable={false} />
                   </button>
                 ))}
               </div>

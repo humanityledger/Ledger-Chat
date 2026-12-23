@@ -53,7 +53,7 @@ export function Tile({ att, video, onOpen }: { att: AttachmentMessage; video: bo
   }, [att, video]);
   return (
     <button ref={ref} type="button" onClick={onOpen} className="relative aspect-square bg-[#f2ede4] overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#141900] focus-visible:-outline-offset-2" aria-label={att.filename}>
-      {url && <img src={url} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />}
+      {url && <img decoding="async" loading="lazy" src={url} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />}
       {(video || failed) && <span className="absolute inset-0 grid place-items-center text-[#4b4f3b]">{video ? <Play size={26} strokeWidth={1.8} /> : <ImageIcon size={22} strokeWidth={1.6} />}</span>}
     </button>
   );
@@ -88,7 +88,7 @@ export function Viewer({ items, start, onClose }: { items: Extract<MediaItem, { 
       <div className="relative flex-1 min-h-0 grid place-items-center px-2 pb-[max(12px,env(safe-area-inset-bottom))]">
         {it.video
           ? <div className="w-full max-w-[720px]"><RemoteAttachmentBubble att={it.att} isMe={false} onOpenLightbox={() => {}} /></div>
-          : url ? <img src={url} alt="" className="max-w-full max-h-full object-contain select-none" draggable={false} /> : <span className="text-white/60 text-[14px]">{t('Decrypting…')}</span>}
+          : url ? <img decoding="async" src={url} alt="" className="max-w-full max-h-full object-contain select-none" draggable={false} /> : <span className="text-white/60 text-[14px]">{t('Decrypting…')}</span>}
         {i > 0 && <button type="button" onClick={() => setI(i - 1)} className="absolute left-2 top-1/2 -translate-y-1/2 w-11 h-11 grid place-items-center rounded-full bg-white/10 text-white" aria-label={t('Previous')}><ChevronLeft size={22} /></button>}
         {i < items.length - 1 && <button type="button" onClick={() => setI(i + 1)} className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 grid place-items-center rounded-full bg-white/10 text-white" aria-label={t('Next')}><ChevronRight size={22} /></button>}
       </div>
@@ -161,7 +161,7 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
           ) : tab === 'gifs' ? (
             <div className="grid grid-cols-3 gap-0.5 p-0.5">
               {(items as Extract<MediaItem, { tab: 'gifs' }>[]).map((it) => (
-                <span key={it.id} className="relative aspect-square bg-[#f2ede4] overflow-hidden"><img src={it.url} alt="" loading="lazy" referrerPolicy="no-referrer" className="absolute inset-0 w-full h-full object-cover" /></span>
+                <span key={it.id} className="relative aspect-square bg-[#f2ede4] overflow-hidden"><img decoding="async" src={it.url} alt="" loading="lazy" referrerPolicy="no-referrer" className="absolute inset-0 w-full h-full object-cover" /></span>
               ))}
             </div>
           ) : tab === 'files' ? (

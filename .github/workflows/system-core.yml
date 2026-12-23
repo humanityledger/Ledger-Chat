@@ -13,6 +13,9 @@ on:
       - 'test/**'
       - 'app/api/**'
 
+permissions:
+  contents: read
+
 jobs:
   # 
   # JOB 1: Smart Contract Unit Tests (Hardhat + hardhat-network-helpers)

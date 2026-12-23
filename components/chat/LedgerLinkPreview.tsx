@@ -47,7 +47,7 @@ export function LinkPreviewCard({ preview, compact = false, onDismiss }: LinkPre
       >
         {preview.image && !imageError && (
           <div className="relative w-full h-32 lg-recessed">
-            <img
+            <img decoding="async" loading="lazy"
               src={preview.image}
               alt={preview.title || t("Link preview")}
               className="w-full h-full object-cover"
@@ -58,7 +58,7 @@ export function LinkPreviewCard({ preview, compact = false, onDismiss }: LinkPre
         <div className="p-2.5">
           <div className="flex items-center gap-1.5 mb-1">
             {preview.favicon && (
-              <img src={preview.favicon} alt="" className="w-3 h-3 rounded-full" />
+              <img decoding="async" loading="lazy" src={preview.favicon} alt="" className="w-3 h-3 rounded-full" />
             )}
             <span className="text-[12px] text-[#626554]">{domain}</span>
           </div>
@@ -83,7 +83,7 @@ export function LinkPreviewCard({ preview, compact = false, onDismiss }: LinkPre
     >
       {preview.image && !imageError && (
         <div className="w-20 h-20 shrink-0 bg-black/5">
-          <img
+          <img decoding="async" loading="lazy"
             src={preview.image}
             alt={preview.title || ''}
             className="w-full h-full object-cover"
@@ -94,7 +94,7 @@ export function LinkPreviewCard({ preview, compact = false, onDismiss }: LinkPre
       <div className="flex-1 p-3 min-w-0">
         <div className="flex items-center gap-1 mb-1">
           {preview.favicon && (
-            <img src={preview.favicon} alt="" className="w-3 h-3 rounded-sm" />
+            <img decoding="async" loading="lazy" src={preview.favicon} alt="" className="w-3 h-3 rounded-sm" />
           )}
           <span className="text-[12px] text-[#626554] truncate">{domain}</span>
         </div>
