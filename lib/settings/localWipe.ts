@@ -74,6 +74,11 @@ export async function wipeLocalChatData(address: string): Promise<void> {
   // Ledger Studio was removed on 17 Dec 2026, but a browser that used it may still hold its chats,
   // projects and artifacts (IndexedDB) and connector tokens such as GitHub (vault): wiped here.
   try { await deleteLegacyStudioData(address); } catch {}
+  // Design 154: the copies of your stories this device kept (lib/chat/story-archive.ts).
+  try {
+    const { deleteStoryArchive } = await import('@/lib/chat/story-archive');
+    await deleteStoryArchive(address);
+  } catch {}
   await wipeVaultEntries(address);
   try {
     const { wipeRecordKeyStore } = await import('@/lib/chat/record-keys');
