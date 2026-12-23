@@ -12,6 +12,11 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 23-Dic-Mejoras-1 (Claude, programa docs/plan/PROMPT_MEJORAS_Y_ESCALA_2026-12-23.md) | claude/mejoras-registro
+  - PR abiertos: #684 X-01 traducciones por fragmentos (lib/i18n/fragments.ts; loadMessages junta base y fragmentos; un fragmento roto nunca rompe una página; scripts/i18n/fold.mjs), #685 X-03 plantilla de PR, #687 X-80 CI (seis workflows ya no corren dos veces por commit; cancel-in-progress solo en PR).
+  - Medido: 51 a 83 checks por PR, mediana de 142 min hasta los 4 obligatorios en verde, 22 de 23 PR fusionados antes. El Vitest rojo de #668 ya lo arregló otra sesión (32b29111).
+  - Registro con el estado verificado: docs/plan/MEJORAS/REGISTRO.md. Siguiente: X-20 inventario de estado en proceso, M-055 reintentos únicos, X-40 límites de error por zona.
+  - Evidencia: vitest fragments 13/13 + coverage 6/6; tsc --strict de fragments.ts y server.ts; actionlint 1.7.7 sin avisos; check:copy, check:patterns, check:brand.
 - [~] SESSION 23-Dic-W75 (Claude, scheduled run: one wave of PROMPT_INTEGRACION_TOTAL; block C, plan wave 57: the camera inside the app) | claude/wave-75-in-app-camera
   - First: open PRs at 12:55 UTC: no `claude/wave-*` PR open (only two dependabot PRs); nothing to repair.
   - Wave choice: map-status.py on main 8efdada, 196 rows in «Integrado». «Solo diseño» left are 004 049 054 (doubts of waves 32, 35 and 51: /connect and the wallet option; the universal scanner is the entry/device-link one and the board's communities and payments are not recognised; «New chat» would change from focusing the search to a sheet) and 007 008 138 181 207 (excluded by this run's standing orders); «Falta una parte» keep the reasons in their rows. Block C: 086 had a ficha since wave 38 and was never built; it is on-device only (no money, keys, identity, moderation, legal text or server data), so its ficha is approved under the 16-12-2026 delegation and integrated.
