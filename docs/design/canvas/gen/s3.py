@@ -108,8 +108,8 @@ DRAW(157, rail() + f'''<main style="flex: 999 1 480px; min-width: 0; display: fl
     </div>
     <button type="button" aria-label="Historia siguiente" class="ib" style="position: absolute; right: 32px; background: #2b2f38">{svg(P['chev'], '#ffffff', 20, '2')}</button>
   </main>''')
-M(158, ('Respuestas a tu historia', 'Domingo de lectura'), C(R(av('SR'), 'Sara Ruiz', '«¿Qué libro es?» · hace 12 min', href='Conversacion.dc.html'), R(av('MV'), 'Marc Vidal', 'Le ha gustado · hace 40 min', href='#')),
-  N('lock', 'Cada respuesta llega a vuestro chat privado. Nadie más la ve.'))
+M(158, ('Respuestas a tu historia', 'Domingo de lectura'), C(R(av('SR'), 'Sara Ruiz', '«¿Qué libro es?» · hace 12 min', href='Conversacion.dc.html'), R(av('MV'), 'Marc Vidal', '«Me apunto el título.» · hace 40 min', href='Conversacion.dc.html')),
+  N('lock', 'Cada respuesta llega a vuestro chat privado. Nadie más la ve. Solo salen las respuestas que hay en los chats de este dispositivo.'))
 
 # ── Llamadas
 page('D167.dc.html', 'Llamando', f'''<div class="scr" style="background: #ffffff">

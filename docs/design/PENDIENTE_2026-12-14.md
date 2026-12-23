@@ -19,6 +19,8 @@
 
 **Actualización 23-dic, ola 67 (accesibilidad y más contraste):** integradas 232 con su ficha y 221, que solo esperaba a 232. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta y las demás «Falta una parte» con el motivo de su fila. 177 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` 8d38bd3.
 
+**Actualización 23-dic, ola 73 (respuestas a tu historia, bloque C):** integrada 158 con su ficha, solo en el dispositivo. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta y las «Falta una parte» con el motivo de su fila. 194 filas en «Integrado» según `scripts/design/map-status.py` con esta ola tras fusionar `main` 87438af (ola 72 incluida).
+
 **Actualización 23-dic, ola 69 (respuesta a una historia, bloque C):** integrada 151 con su ficha. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta y las «Falta una parte» con el motivo de su fila. 158 (respuestas a tu historia) puede apoyarse ahora en el id de la historia que lleva la cita; queda para su ola. 190 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` 2bc5e08.
 
 **Actualización 23-dic, ola 68 (aviso dentro de la app, bloque C):** integrada 292 con su ficha. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta y las «Falta una parte» con el motivo de su fila; de las demás funciones nuevas, unas están en PR abiertos, otras necesitan al operador (grupos, comunidades, llamadas por enlace, datos del servidor) y 216, 217 y 222 quedan para las próximas olas, aún sin ficha. 176 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` 8d38bd3.
@@ -321,7 +323,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 155 | Lista de quién puede ver | Solo diseño | Lista de quién puede ver = audiencia de la API. |
 | 156 | Silenciar las historias de alguien | Función nueva | **Integrado** (ola 64), con la ficha `docs/plan/fichas/156-silenciar-historias.md`: Opciones en el visor de las historias de otra persona; silenciada, sale de la fila «Historias» y pasa a «Historias silenciadas» en la pestaña. Marca `storymute:` solo entre tus dispositivos; el servidor no ve nada nuevo. Quedó fuera: nada del tablero; se añade la sección «Historias silenciadas» para poder volver a activarlas. |
 | 157 | Historias en escritorio | **Integrado** (ola 39) | `StoryViewer` desde 1024 px: marco de 420 × 760 en el centro, Anterior y Siguiente visibles a los lados, `h1` oculto; sin el degradado azul. «Responder a Sara» es «Responder en el chat» (147); responder a la historia sigue siendo 151 (función nueva). Tablero corregido. |
-| 158 | Respuestas a tu historia | Función nueva | Depende de responder a historias (151). |
+| 158 | Respuestas a tu historia | Función nueva | **Integrado (ola 73)**: en tu historia, «N respuestas» junto a las visualizaciones abre «Respuestas a tu historia»: quién respondió y qué, la más reciente arriba; tocar una fila abre vuestro chat. Sale de los mensajes que este dispositivo guarda (`lib/chat/story-replies.ts`, sobre el id que lleva la cita de 151) y no pide nada a la red. Fuera: «Le ha gustado» (las historias no tienen «me gusta»), una bandeja de historias ya caducadas y saltar al mensaje concreto. Ficha `docs/plan/fichas/158-respuestas-a-tu-historia.md`. |
 
 ### Llamadas
 
