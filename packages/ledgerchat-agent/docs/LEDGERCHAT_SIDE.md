@@ -90,7 +90,7 @@ Plain XMTP text, readable in any client, which Ledger Chat turns into cards:
 | Question | `[Name] Question K7Q2` + newline + question + blank line + `1) A   2) B` + blank line + hint |
 | Approval | `[Name] Approval K7Q2` + newline + action + blank line + `Risk: high` + blank line + `1) Approve   2) Decline` + blank line + `Reply 1 to approve. Anything else declines.` |
 | Withdrawal | `[Name] Question K7Q2 withdrawn.` |
-| Notice with one action (3.2) | `[Name] text` + blank line + `→ /stop` or `→ /more`: the card shows a button (Stop the task, Show more) that sends that command |
+| Notice with one action (3.2) | `[Name] text` + blank line + `→ /stop T7Q2` or `→ /more T7Q2`: the card shows a button (Stop the task, Show more) that sends that command. The id names the task or answer; the agent ignores an id that is not the current one |
 | Reply (the person) | `K7Q2 2`, or their own words |
 
 Codes use `A–Z` without `I` and `O`, and `2–9`.

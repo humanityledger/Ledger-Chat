@@ -10,7 +10,7 @@ import { Bridge } from '../../../packages/ledgerchat-agent/src/bridge.js';
 import { notice, withAction, ACTIONS } from '../../../packages/ledgerchat-agent/src/notices.js';
 // @ts-expect-error plain ESM package without types
 import { Daemon } from '../../../packages/ledgerchat-agent/src/daemon.js';
-import { AGENT_ACTIONS } from '@/lib/agents/protocol';
+import { AGENT_ACTIONS, agentActionText } from '@/lib/agents/protocol';
 import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -113,19 +113,37 @@ describe('agent message grammar, version 1', () => {
     const until = async (fn: () => boolean) => { const t0 = Date.now(); while (!fn()) { if (Date.now() - t0 > 3000) throw new Error('timed out'); await new Promise((r) => setTimeout(r, 5)); } };
     await until(() => t.sent.length === 1);
     t.onMessage!({ id: 'task', fromOwner: true, text: 'explain everything', sentAt: Date.now() });
-    await until(() => t.sent.some((x) => x.endsWith('→ /more')));
+    await until(() => t.sent.some((x) => /→ \/more [A-HJ-NP-Z2-9]{4}$/.test(x)));
     const cards = t.sent.map((x) => parseAgentMessage(x));
     expect(cards[1]).toMatchObject({ kind: 'notice', action: '/stop' });
     const withMore = cards.filter((c) => c?.kind === 'notice' && c.action === '/more');
     expect(withMore).toHaveLength(1);
+    // The id on "→ /stop" is the task's; the answer it produced carries the same id on "→ /more".
+    const stopId = cards[1]?.kind === 'notice' ? cards[1].actionId : undefined;
+    const more = withMore[0]!;
+    expect(more.kind === 'notice' && more.actionId).toBe(stopId);
     const before = t.sent.length;
-    t.onMessage!({ id: 'more', fromOwner: true, text: '/more', sentAt: Date.now() });
+    // Exactly what the card's button sends.
+    t.onMessage!({ id: 'more', fromOwner: true, text: agentActionText(more as { action?: '/more' | '/stop'; actionId?: string })!, sentAt: Date.now() });
     await until(() => t.sent.length > before);
     expect(parseAgentMessage(t.sent.at(-1))).toMatchObject({ kind: 'notice' });
     expect(t.sent.at(-1)).toMatch(/^\[Claude Code\] Part /);
     await d.stop();
     t.onMessage!({ id: 'x', fromOwner: true, text: 'x', sentAt: Date.now() });
     await loop;
+  });
+
+  it('3.2: the action\'s id is kept, and the button sends exactly "/stop T7Q2"', () => {
+    expect(parseAgentMessage('[A] On it.\n\n→ /stop T7Q2')).toEqual({ kind: 'notice', agent: 'A', body: 'On it.', urgent: false, action: '/stop', actionId: 'T7Q2' });
+    expect(agentActionText({ action: '/stop', actionId: 'T7Q2' })).toBe('/stop T7Q2');
+    expect(agentActionText({ action: '/more' })).toBe('/more');
+    expect(agentActionText({})).toBeNull();
+    expect(agentActionText({ action: '/stop', actionId: 'T0O1' })).toBeNull();
+    // Not an id of the alphabet, or anything more after it: plain text, no button.
+    for (const s of ['[A] On it.\n\n→ /stop T0O1', '[A] On it.\n\n→ /stop T7Q2 now', '[A] On it.\n\n→ /stop t7q2']) {
+      expect(parseAgentMessage(s)).toMatchObject({ kind: 'notice' });
+      expect(parseAgentMessage(s)).not.toHaveProperty('action');
+    }
   });
 
   it('3.2: only the two known actions, only as the last block, become buttons', () => {

@@ -171,7 +171,8 @@ test('daemon: says it is listening, runs a task per message, answers, and contin
 
   transport.fromOwner('¿Qué dice el README?');
   await until(() => texts().includes('El README explica cómo instalarlo.'));
-  assert.ok(texts().includes(withAction(notice('es', 'working'), '/stop')), 'the working notice carries the Stop button');
+  assert.ok(texts().some((t) => t.startsWith(`${notice('es', 'working')}\n\n→ /stop `) && /→ \/stop [A-HJ-NP-Z2-9]{4}$/.test(t)), 'the working notice carries the Stop button for this task');
+  assert.equal(typeof withAction, 'function');
   assert.equal(calls[0].resume, null);
   assert.equal(calls[0].profile, 'read');
   assert.equal(calls[0].workdir, '/home/me/proyecto');

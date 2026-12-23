@@ -13,7 +13,8 @@
 // time to say it is still working. So /stop takes effect the moment it arrives.
 import { writeFileSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { notice, withAction } from './notices.js';
+import { randomInt } from 'node:crypto';
+import { notice, withAction, ACTION_ID_RE } from './notices.js';
 import { taskPrompt, runTask as realRunTask, PROFILES } from './runner.js';
 import { COMMAND_RE, MAX_OUT } from './bridge.js';
 import { isLocked, lock } from './guard.js';
@@ -41,19 +42,26 @@ export function chunks(text, size = CHUNK, max = Infinity) {
 }
 
 export const STILL_AFTER_MS = 10 * 60_000;
+/** Parts of an answer kept for /more, also across a restart. */
+const MAX_KEPT_PARTS = 50;
+const ID_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newId = () => Array.from({ length: 4 }, () => ID_ALPHABET[randomInt(ID_ALPHABET.length)]).join('');
 /** Longest sleep while a task runs, in case the clock jumps (a laptop waking up). */
 const HEARTBEAT_MS = 30_000;
 
 export class Daemon {
-  #running = null;     // { abort, startedAt, project, toldAt, step, steps, heard, acked }
+  #running = null;     // { id, abort, startedAt, project, toldAt, step, steps, heard, acked }
   #sessions = {};      // project name -> Claude Code session id
+  #interrupted = {};   // project name -> 'stopped' | 'timeout': how its last task ended, when it did not finish
+  #epoch = {};         // project name -> times /new was sent: a run that ends after /new keeps nothing
   #project;
   #stopped = false;
   #wake = null;
   #poked = false;      // something happened while the loop was not asleep: do not sleep through it
-  #more = [];          // the parts of the last answer not sent yet, for /more
+  #more = { id: null, parts: [] }; // the parts of the last answer not sent yet, for /more
 
-  constructor({ bridge, local, cfg, runTask = realRunTask, log = () => {}, pollMs = HEARTBEAT_MS, activity = null, now = () => Date.now() }) {
+  constructor({ bridge, local, cfg, runTask = realRunTask, log = () => {}, pollMs = HEARTBEAT_MS, activity = null, now = () => Date.now(), makeId = newId }) {
+    this.makeId = makeId;
     this.bridge = bridge;
     this.local = local;          // from startLocalMcp
     this.cfg = cfg;              // { projects, language, agentName, home, claudeBin, taskTimeoutMs }
@@ -78,15 +86,23 @@ export class Daemon {
       for (const p of this.cfg.projects) {
         const s = d.sessions?.[p.name];
         // Same name on another folder is another project: Claude Code keeps sessions per folder.
-        if (s && s.path === p.path && /^[\w-]{1,100}$/.test(s.id)) this.#sessions[p.name] = s.id;
+        if (s && s.path === p.path && /^[\w-]{1,100}$/.test(s.id)) {
+          this.#sessions[p.name] = s.id;
+          if (s.interrupted === 'stopped' || s.interrupted === 'timeout') this.#interrupted[p.name] = s.interrupted;
+        }
       }
       this.#project = this.cfg.projects.find((p) => p.name === d.project) ?? this.#project;
+      const m = d.more;
+      if (m && ACTION_ID_RE.test(m.id) && Array.isArray(m.parts)) {
+        this.#more = { id: m.id, parts: m.parts.filter((x) => typeof x === 'string' && x.length > 0 && x.length <= CHUNK).slice(0, MAX_KEPT_PARTS) };
+      }
     } catch { /* first run */ }
   }
 
   #save() {
-    const sessions = Object.fromEntries(this.cfg.projects.filter((p) => this.#sessions[p.name]).map((p) => [p.name, { id: this.#sessions[p.name], path: p.path }]));
-    try { writeFileSync(this.#stateFile, JSON.stringify({ project: this.#project.name, sessions }), { mode: 0o600 }); } catch (e) { this.log(`ledgerchat-agent: run.json not saved (${e?.message ?? e})`); }
+    const sessions = Object.fromEntries(this.cfg.projects.filter((p) => this.#sessions[p.name]).map((p) => [p.name, { id: this.#sessions[p.name], path: p.path, ...(this.#interrupted[p.name] ? { interrupted: this.#interrupted[p.name] } : {}) }]));
+    const more = this.#more.parts.length ? { id: this.#more.id, parts: this.#more.parts.slice(0, MAX_KEPT_PARTS) } : null;
+    try { writeFileSync(this.#stateFile, JSON.stringify({ project: this.#project.name, sessions, more }), { mode: 0o600 }); } catch (e) { this.log(`ledgerchat-agent: run.json not saved (${e?.message ?? e})`); }
   }
 
   async #say(key, ...args) {
@@ -128,6 +144,8 @@ export class Daemon {
     const [, name, arg] = cmd.match(/^\/(\S+)\s*(\S*)/).map((x) => x ?? '');
     switch (name.toLowerCase()) {
       case 'stop':
+        // "/stop K7Q2" comes from a card's button: it stops that task only, never a newer one.
+        if (arg && (!this.#running || this.#running.id !== arg.toUpperCase())) return this.#say('staleStop');
         if (this.#running) { this.#running.abort.abort(); return undefined; } // the run's end reports it
         return this.#say('stopped');
       case 'lock':
@@ -138,6 +156,8 @@ export class Daemon {
       case 'status': return this.#say('status', this.#status());
       case 'new':
         delete this.#sessions[this.#project.name];
+        delete this.#interrupted[this.#project.name];
+        this.#epoch[this.#project.name] = (this.#epoch[this.#project.name] ?? 0) + 1; // a run still ending keeps nothing
         this.#save();
         return this.#say('newSession');
       case 'projects': return this.#say('projects', this.cfg.projects, this.#project.name);
@@ -150,7 +170,9 @@ export class Daemon {
         return this.#say('project', p);
       }
       case 'log': return this.#say('log', this.#logRows());
-      case 'more': return this.#sendParts();
+      case 'more':
+        if (arg && arg.toUpperCase() !== this.#more.id) return this.#say('staleMore');
+        return this.#sendParts();
       default: return this.#say('help');
     }
   }
@@ -170,15 +192,18 @@ export class Daemon {
     const abort = new AbortController();
     const project = this.#project;
     const startedAt = this.now();
-    const running = { abort, startedAt, project, toldAt: startedAt, step: null, steps: 0, heard: 0, acked: false };
+    const id = this.makeId();
+    const running = { id, abort, startedAt, project, toldAt: startedAt, step: null, steps: 0, heard: 0, acked: false };
     this.#running = running;
-    this.#more = []; // a new answer is coming; the rest of the old one is no longer asked for
+    const epoch = this.#epoch[project.name] ?? 0;
+    const previous = this.#interrupted[project.name] ?? null;
     this.activity?.add('task', { project: project.name, profile: project.profile, characters: text.length });
-    await this.#sayText(withAction(notice(this.lang, 'working'), '/stop'));
+    // A /stop or /lock that arrives while this is being sent aborts before the run starts (runTask checks).
+    await this.#sayText(withAction(notice(this.lang, 'working'), '/stop', id));
     const run = (resume) => this.runTask({
       bin: this.cfg.claudeBin,
       workdir: project.path,
-      prompt: taskPrompt({ text, profile: project.profile, workdir: project.path, agentName: this.cfg.agentName }),
+      prompt: taskPrompt({ text, profile: project.profile, workdir: project.path, agentName: this.cfg.agentName, previous: resume ? previous : null }),
       mcpConfigPath: this.mcpConfigPath,
       profile: project.profile,
       home: this.cfg.home,
@@ -197,7 +222,15 @@ export class Daemon {
     } finally {
       this.#running = null;
     }
-    if (r.sessionId) { this.#sessions[project.name] = r.sessionId; this.#save(); }
+    // After /new, this run's conversation is not kept, whatever it was. Otherwise a stopped or timed-out run
+    // keeps its conversation too, and the next task is told it was interrupted.
+    if (r.sessionId && (this.#epoch[project.name] ?? 0) === epoch) {
+      this.#sessions[project.name] = r.sessionId;
+      if (r.stopped) this.#interrupted[project.name] = 'stopped';
+      else if (r.timedOut) this.#interrupted[project.name] = 'timeout';
+      else delete this.#interrupted[project.name];
+      this.#save();
+    }
     const outcome = r.stopped ? 'stopped' : r.timedOut ? 'timeout' : r.limit ? 'limit' : r.ok ? 'done' : 'failed';
     this.activity?.add('end', { project: project.name, outcome, minutes: Math.round((this.now() - startedAt) / 60_000) });
     // Nobody is waiting for these answers any more: their cards must not look open.
@@ -208,7 +241,7 @@ export class Daemon {
     if (!r.ok) return this.#say('failed', r.text.slice(0, 600));
     if (!r.text) return this.#say('nothing');
     if (r.text.length > CHUNK * MAX_CHUNKS) this.log(`ledgerchat-agent: full answer:\n${r.text}`);
-    this.#more = chunks(r.text);
+    this.#more = { id, parts: chunks(r.text) };
     return this.#sendParts();
   }
 
@@ -217,17 +250,19 @@ export class Daemon {
    * ends with "→ /more", which Ledger Chat shows as a button.
    */
   async #sendParts() {
-    if (!this.#more.length) return this.#say('noMore');
-    const now = this.#more.splice(0, MAX_CHUNKS);
+    const m = this.#more;
+    if (!m.parts.length) return this.#say('noMore');
+    const now = m.parts.splice(0, MAX_CHUNKS);
     for (let i = 0; i < now.length; i++) {
       const last = i === now.length - 1;
-      const text = last && this.#more.length ? withAction(`${now[i]}\n\n${notice(this.lang, 'more', this.#more.length)}`, '/more') : now[i];
+      const text = last && m.parts.length ? withAction(`${now[i]}\n\n${notice(this.lang, 'more', m.parts.length)}`, '/more', m.id) : now[i];
       try { await this.bridge.notify({ text }); } catch (e) {
-        this.log(`ledgerchat-agent: answer not sent (${e?.message ?? e})`);
-        this.#more = [...now.slice(i), ...this.#more]; // not lost: /more sends it again
+        this.log(`ledgerchat-agent: answer not sent (${e?.message ?? e}); /more sends it again`);
+        m.parts.unshift(...now.slice(i)); // not lost: /more sends it again
         break;
       }
     }
+    this.#save(); // what is left survives a restart
     return undefined;
   }
 
@@ -275,7 +310,7 @@ export class Daemon {
         }
         if (run && this.now() - run.toldAt >= STILL_AFTER_MS) {
           run.toldAt = this.now();
-          await this.#sayText(withAction(notice(this.lang, 'still', Math.round((this.now() - run.startedAt) / 60_000), this.#doing(), run.steps), '/stop'));
+          await this.#sayText(withAction(notice(this.lang, 'still', Math.round((this.now() - run.startedAt) / 60_000), this.#doing(), run.steps), '/stop', run.id));
         }
         if (!this.#running) continue;
         await this.#sleep(Math.min(this.pollMs, STILL_AFTER_MS - (this.now() - this.#running.toldAt)));
@@ -283,7 +318,7 @@ export class Daemon {
       }
       if (current) { await current; current = null; continue; }
       for (const c of this.bridge.takeCommands()) await this.#command(c);
-      const { messages } = await this.bridge.nextMessages({ waitSeconds: 600 });
+      const { messages } = await this.bridge.nextMessages({ waitSeconds: 600, includeCommands: true });
       if (this.#stopped) break;
       const tasks = [];
       for (const m of messages) {

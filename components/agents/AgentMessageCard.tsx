@@ -14,7 +14,7 @@ import React, { useState } from 'react';
 import { Bot, ChevronDown, ShieldAlert, Square } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 import { AGENT_REPLY_EVENT, type AgentReplyDetail } from '@/lib/agents/linked-agents';
-import { agentReply, type AgentMessage } from '@/lib/agents/protocol';
+import { agentActionText, agentReply, type AgentMessage } from '@/lib/agents/protocol';
 
 const CARD = 'lg-card rounded-[18px] border border-[#e8e8e6] bg-white px-4 py-3 max-w-[340px] text-left';
 
@@ -69,14 +69,15 @@ export const AgentMessageCard = React.memo(function AgentMessageCard({ message, 
           {message.urgent && <span className="rounded-full bg-[#fdeeec] px-2 py-0.5 text-[11.5px] font-semibold text-[#c0362c]">{t('Urgent')}</span>}
         </div>
         <p className="mt-2 whitespace-pre-wrap break-words text-[14.5px] leading-snug text-[#141900]">{message.body}</p>
-        {message.action && (sent ? (
-          <p className="mt-3 text-[13px] text-[#4b4f3b]" role="status">{t('Sent: {command}', { command: sent })}</p>
+        {message.action && agentActionText(message) && (sent ? (
+          <p className="mt-3 text-[13px] text-[#4b4f3b]" role="status">{t('Sent: {action}', { action: sent })}</p>
         ) : (
-          // ledgerchat-agent 3.2: the one action the notice offers, sent as the plain command it names.
+          // ledgerchat-agent 3.2: the one action the notice offers, sent as the plain command it names
+          // ("/stop T7Q2"); the id keeps an old card from stopping a newer task.
           <button
             type="button"
             className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#e8e8e6] px-4 text-[13.5px] font-semibold text-[#141900]"
-            onClick={() => reply(message.action!, message.action!)}
+            onClick={() => reply(agentActionText(message)!, message.action === '/stop' ? t('Stop the task') : t('Show more'))}
             data-testid={message.action === '/stop' ? 'agent-action-stop' : 'agent-action-more'}
           >
             {message.action === '/stop' ? <Square size={14} strokeWidth={2.2} aria-hidden="true" /> : <ChevronDown size={14} strokeWidth={2.2} aria-hidden="true" />}

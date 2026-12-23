@@ -52,7 +52,7 @@ describe('agent cards', () => {
   });
 
   it('3.2: a notice with an action shows one button for it; a plain notice shows none', () => {
-    const stop = renderToStaticMarkup(React.createElement(AgentMessageCard, { message: parseAgentMessage('[A] On it. I will write when I am done; send /stop to stop me.\n\n→ /stop')!, linkName: 'A', peerAddress: AGENT }));
+    const stop = renderToStaticMarkup(React.createElement(AgentMessageCard, { message: parseAgentMessage('[A] On it. I will write when I am done; send /stop to stop me.\n\n→ /stop T7Q2')!, linkName: 'A', peerAddress: AGENT }));
     expect(stop).toContain('data-testid="agent-action-stop"');
     expect(stop).toContain('Stop the task');
     expect(stop).not.toContain('→ /stop');

@@ -166,6 +166,8 @@ export class LabsTransport {
       for (const m of list) if (this.#deliver(m, onMessage)) n++;
       if (list.length < LABS_CATCH_UP_LIMIT) return n;
       // The next page starts at the last message read (the bridge handles each id once), and must move on.
+      // sentAtNs is a plain number here (about 1.8e18), so "- 1" may round away: the page then starts just
+      // after the last one, which only skips a message sent within ~128 ns of it.
       const last = Number(list.at(-1)?.sentAtNs);
       if (!Number.isFinite(last) || last - 1 <= after) break;
       after = last - 1;

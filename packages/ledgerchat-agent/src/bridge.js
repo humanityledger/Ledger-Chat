@@ -372,8 +372,21 @@ export class Bridge {
     return this.check({ questionId });
   }
 
-  readMessages() {
-    const out = this.#inbox.splice(0);
+  /**
+   * While the daemon listens (onInbox), "/stop" and the other commands are its own: a task reading the
+   * owner's messages never gets them as data. With no daemon (serve), the model sees everything.
+   */
+  #defaultCommands() { return this.#inboxListeners.size === 0; }
+
+  #readable(includeCommands) {
+    return includeCommands ? this.#inbox.length : this.#inbox.filter((m) => !COMMAND_RE.test(m.text.trim())).length;
+  }
+
+  readMessages({ includeCommands = this.#defaultCommands() } = {}) {
+    const out = [];
+    const keep = [];
+    for (const m of this.#inbox) (includeCommands || !COMMAND_RE.test(m.text.trim()) ? out : keep).push(m);
+    this.#inbox = keep;
     if (out.length) this.#persist();
     return {
       messages: out.map((m) => ({
@@ -407,17 +420,19 @@ export class Bridge {
   }
 
   /** readMessages, but waits up to waitSeconds for one to arrive when there are none. */
-  async nextMessages({ waitSeconds = 0 } = {}) {
+  async nextMessages({ waitSeconds = 0, includeCommands = this.#defaultCommands() } = {}) {
     const s = Math.max(0, Math.min(MAX_WAIT_S, Math.floor(Number(waitSeconds) || 0)));
-    if (!this.#inbox.length && s > 0) {
+    const deadline = Date.now() + s * 1000;
+    // A command kept for the daemon must not end a task's wait with nothing: wait on until a readable one.
+    while (!this.#readable(includeCommands) && Date.now() < deadline) {
       await this.#listen(new Promise((resolve) => {
         const done = () => { clearTimeout(timer); this.#inboxWaiters.delete(done); resolve(); };
-        const timer = setTimeout(done, s * 1000);
+        const timer = setTimeout(done, Math.max(1, deadline - Date.now()));
         timer.unref?.();
         this.#inboxWaiters.add(done);
       }));
     }
-    return this.readMessages();
+    return this.readMessages({ includeCommands });
   }
 
   status() {

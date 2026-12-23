@@ -9,9 +9,9 @@
  *   [Name] Question K7Q2\n<question>\n\n1) A   2) B\n\n<hint>
  *   [Name] Approval K7Q2\n<what>\n\nRisk: high\n\n1) Approve   2) Decline\n\n<hint>
  *   [Name] Question K7Q2 withdrawn.                the agent no longer needs the answer
- *   [Name] <text>\n\n→ /more                       a notice with one action (ledgerchat-agent 3.2):
- *                                                  "→ /more" (the rest of a long answer) or
- *                                                  "→ /stop" (stop the running task); a button sends it
+ *   [Name] <text>\n\n→ /stop T7Q2                  a notice with one action (ledgerchat-agent 3.2):
+ *                                                  "→ /stop T7Q2" (stop task T7Q2) or "→ /more T7Q2"
+ *                                                  (the rest of that answer); a button sends the command
  *
  * The person replies with plain text: "K7Q2 1", or their own words. The package
  * (packages/ledgerchat-agent/src/bridge.js) formats exactly this; test/unit/agents/protocol.test.ts
@@ -30,10 +30,10 @@ export type AgentRisk = 'low' | 'medium' | 'high';
 /** The commands a notice may offer as a button. The package (src/notices.js ACTIONS) sends only these. */
 export const AGENT_ACTIONS = ['/more', '/stop'] as const;
 export type AgentAction = (typeof AGENT_ACTIONS)[number];
-const ACTION_BLOCK = /\n\n→ (\/more|\/stop)$/;
+const ACTION_BLOCK = /\n\n→ (\/more|\/stop)(?: ([A-HJ-NP-Z2-9]{4}))?$/;
 
 export type AgentMessage =
-  | { kind: 'notice'; agent: string; body: string; urgent: boolean; action?: AgentAction }
+  | { kind: 'notice'; agent: string; body: string; urgent: boolean; action?: AgentAction; actionId?: string }
   | { kind: 'question'; agent: string; code: string; question: string; options: string[] }
   | { kind: 'approval'; agent: string; code: string; question: string; risk: AgentRisk | null; options: string[] }
   | { kind: 'withdrawn'; agent: string; code: string };
@@ -118,7 +118,15 @@ export function parseAgentMessage(raw: unknown): AgentMessage | null {
   const act = body.match(ACTION_BLOCK);
   if (act) body = body.slice(0, act.index).trim();
   if (!body) return null;
-  return act ? { kind: 'notice', agent, body, urgent, action: act[1] as AgentAction } : { kind: 'notice', agent, body, urgent };
+  if (!act) return { kind: 'notice', agent, body, urgent };
+  return act[2] ? { kind: 'notice', agent, body, urgent, action: act[1] as AgentAction, actionId: act[2] } : { kind: 'notice', agent, body, urgent, action: act[1] as AgentAction };
+}
+
+/** What a notice's button sends: "/stop T7Q2", so the agent acts on that task or answer and on no other. */
+export function agentActionText(m: { action?: AgentAction; actionId?: string }): string | null {
+  if (!m.action || !AGENT_ACTIONS.includes(m.action)) return null;
+  if (m.actionId !== undefined && !AGENT_CODE_RE.test(m.actionId)) return null;
+  return m.actionId ? `${m.action} ${m.actionId}` : m.action;
 }
 
 /** The reply a button sends: "K7Q2 2". The package reads the code, then the option number. */

@@ -136,12 +136,11 @@ test('bridge.onInbox: told on arrival with whether it is a command; answers to q
 
 // ---------- the daemon ----------
 
-function daemonWith({ runTask, pollMs = 60_000, now, maxPerHour = 1000 } = {}) {
-  const transport = new FakeTransport();
+function daemonWith({ runTask, pollMs = 60_000, now, maxPerHour = 1000, home = tmp(), transport = new FakeTransport() } = {}) {
   const bridge = new Bridge({ transport, agentName: 'Pablo', maxPerHour, retryDelayMs: 0, code: codes('K7Q2', 'M3XP'), awayAfterMs: 0 });
   const calls = [];
-  const cfg = { projects: [{ name: 'web', path: '/p/web', profile: 'code' }], language: 'es', agentName: 'Pablo', home: tmp(), claudeBin: 'claude', taskTimeoutMs: 60_000 };
-  const daemon = new Daemon({ bridge, local: { mcpConfig: () => ({}) }, cfg, pollMs, ...(now ? { now } : {}), runTask: async (o) => { calls.push(o); return runTask ? runTask(o) : { ok: true, text: 'Hecho.', sessionId: 's' }; } });
+  const cfg = { projects: [{ name: 'web', path: '/p/web', profile: 'code' }], language: 'es', agentName: 'Pablo', home, claudeBin: 'claude', taskTimeoutMs: 60_000 };
+  const daemon = new Daemon({ bridge, local: { mcpConfig: () => ({}) }, cfg, pollMs, makeId: codes('T2A3', 'T2B4', 'T2C5', 'T2D6'), ...(now ? { now } : {}), runTask: async (o) => { calls.push(o); return runTask ? runTask(o) : { ok: true, text: 'Hecho.', sessionId: 's' }; } });
   const texts = () => transport.sent.map((s) => s.text.replace(/^\[Pablo\] /, ''));
   const end = async (loop) => { await daemon.stop(); transport.fromOwner('x'); await loop; };
   return { transport, bridge, daemon, calls, texts, end };
@@ -199,9 +198,10 @@ test('daemon: /status and the ten-minute notice say what the task is doing, with
   d.transport.fromOwner('/status');
   await until(() => d.texts().some((x) => x.startsWith('Trabajando desde hace 0 min: editando src/app.ts.')));
   t = STILL_AFTER_MS + 60_000;
-  const still = withAction(notice('es', 'still', 11, 'editando src/app.ts', 14), '/stop');
+  const still = withAction(notice('es', 'still', 11, 'editando src/app.ts', 14), '/stop', 'T2A3');
   await until(() => d.texts().includes(still));
-  assert.match(still, /Sigo trabajando \(11 min\): editando src\/app\.ts, 14 pasos hasta ahora\. \/stop me para\.\n\n→ \/stop$/);
+  assert.match(still, /Sigo trabajando \(11 min\): editando src\/app\.ts, 14 pasos hasta ahora\. \/stop me para\.\n\n→ \/stop T2A3$/);
+  assert.ok(d.texts().includes(withAction(notice('es', 'working'), '/stop', 'T2A3')));
   release();
   await until(() => d.texts().includes('Listo.'));
   await d.end(loop);
@@ -236,7 +236,7 @@ test('daemon: a long answer comes four parts at a time; /more brings the rest, t
   const loop = d.daemon.loop();
   await until(() => d.texts().length === 1);
   d.transport.fromOwner('explícamelo todo');
-  await until(() => d.texts().some((x) => x.endsWith('→ /more')));
+  await until(() => d.texts().some((x) => x.endsWith('→ /more T2A3')));
   const first = d.texts().filter((x) => x.startsWith('Parte'));
   assert.equal(first.length, 4);
   assert.ok(first[3].includes(notice('es', 'more', all.length - 4)));
@@ -248,8 +248,10 @@ test('daemon: a long answer comes four parts at a time; /more brings the rest, t
   const parts = d.texts().filter((x) => x.startsWith('Parte')).map((x) => x.split('\n\n')[0]);
   assert.equal(parts.at(-1), all.at(-1), 'the last part arrives whole, with no "more" line');
   assert.ok(!d.texts().at(-1).includes('→ /more'));
+  d.transport.fromOwner('/more T2A3');
+  await until(() => d.texts().filter((x) => x === notice('es', 'noMore')).length === 1);
   d.transport.fromOwner('/more');
-  await until(() => d.texts().includes(notice('es', 'noMore')));
+  await until(() => d.texts().filter((x) => x === notice('es', 'noMore')).length === 2);
   await d.end(loop);
 });
 
@@ -272,10 +274,152 @@ test('daemon: a part that could not be sent is not lost; /more sends it again', 
   await d.end(loop);
 });
 
-test('notices: the action line is language-neutral and only for known commands', () => {
+test('notices: the action line is language-neutral, only for known commands, with a well-formed id', () => {
   assert.deepEqual(ACTIONS, ['/more', '/stop']);
   assert.equal(withAction('Hola', '/stop'), 'Hola\n\n→ /stop');
+  assert.equal(withAction('Hola', '/stop', 'T7Q2'), 'Hola\n\n→ /stop T7Q2');
   assert.throws(() => withAction('x', '/rm'));
+  assert.throws(() => withAction('x', '/stop', 'T0O1'));
+  assert.throws(() => withAction('x', '/stop', 'T7Q2 && rm'));
+});
+
+// ---------- after the review: the gaps the instant wake-up opened, and stale buttons ----------
+
+const slowTransport = (ms) => {
+  const t = new FakeTransport();
+  const send = t.send.bind(t);
+  t.send = async (text, key) => { await tick(ms); return send(text, key); };
+  return t;
+};
+
+test('runner: a task stopped before it started is never started', async () => {
+  const ac = new AbortController();
+  ac.abort();
+  let spawned = false;
+  const r = await runTask({ bin: 'claude', workdir: tmp(), prompt: 'x', mcpConfigPath: 'm', profile: 'read', signal: ac.signal, spawn: () => { spawned = true; throw new Error('must not spawn'); } });
+  assert.deepEqual(r, { ok: false, stopped: true, text: '', sessionId: null, steps: 0 });
+  assert.equal(spawned, false);
+});
+
+test('daemon: /stop or /lock sent while "On it" is still being sent stops the task before it starts', async () => {
+  for (const cmd of ['/stop', '/lock']) {
+    const transport = slowTransport(150);
+    let started = 0;
+    const d = daemonWith({ transport, runTask: (o) => { if (!o.signal.aborted) started++; return runTask({ ...o, spawn: () => { throw new Error('spawned'); } }); } });
+    await d.bridge.start();
+    const loop = d.daemon.loop();
+    await until(() => d.texts().length === 1);
+    d.transport.fromOwner('trabaja');
+    await until(() => d.daemon.running);
+    d.transport.fromOwner(cmd);
+    await until(() => !d.daemon.running && d.texts().includes(notice('es', cmd === '/stop' ? 'stopped' : 'locked')), 3000);
+    assert.equal(started, 0, `${cmd}: the run never started`);
+    await d.end(loop);
+  }
+});
+
+test('daemon: /new while a task is being stopped wins; the stopped conversation is not kept', async () => {
+  const d = daemonWith({ runTask: (o) => new Promise((r) => { o.signal.addEventListener('abort', () => setTimeout(() => r({ ok: false, stopped: true, text: '', sessionId: 's-old' }), 60)); }) });
+  await d.bridge.start();
+  const loop = d.daemon.loop();
+  await until(() => d.texts().length === 1);
+  d.transport.fromOwner('trabaja');
+  await until(() => d.daemon.running);
+  d.transport.fromOwner('/stop');
+  d.transport.fromOwner('/new');
+  await until(() => d.texts().includes(notice('es', 'stopped')));
+  assert.ok(d.texts().includes(notice('es', 'newSession')));
+  assert.equal(d.daemon.session, null, '/new is not undone by the run that ended after it');
+  await d.end(loop);
+});
+
+test('daemon: after a stopped task, the next one continues the conversation and is told it was stopped', async () => {
+  const home = tmp();
+  const a = daemonWith({ home, runTask: (o) => (o.prompt.includes('uno') ? waitAbort(o) : { ok: true, text: 'Vale.', sessionId: 's-stopped' }) });
+  await a.bridge.start();
+  const loop = a.daemon.loop();
+  await until(() => a.texts().length === 1);
+  a.transport.fromOwner('tarea uno');
+  await until(() => a.daemon.running);
+  a.transport.fromOwner('/stop');
+  await until(() => a.texts().includes(notice('es', 'stopped')));
+  await a.end(loop);
+  // A restart in between: the conversation and the fact that it was stopped are kept.
+  const b = daemonWith({ home, runTask: async (o) => ({ ok: true, text: 'Vale.', sessionId: 's-stopped' }) });
+  await b.bridge.start();
+  const loop2 = b.daemon.loop();
+  await until(() => b.texts().length === 1);
+  b.transport.fromOwner('hazlo de otra forma');
+  await until(() => b.texts().includes('Vale.'));
+  assert.equal(b.calls[0].resume, 's-stopped');
+  assert.match(b.calls[0].prompt, /previous task here was stopped by your owner before it finished\. Do not continue it unless/);
+  b.transport.fromOwner('y ahora otra');
+  await until(() => b.calls.length === 2);
+  assert.doesNotMatch(b.calls[1].prompt, /previous task/, 'only the task right after an interrupted one is told');
+  await b.end(loop2);
+});
+
+test('daemon: an old card\'s buttons act on their own task and answer only', async () => {
+  let release;
+  const d = daemonWith({ runTask: (o) => (o.prompt.includes('larga') ? { ok: true, text: `${'Uno. '.repeat(300)}\n\n${'Dos. '.repeat(300)}\n\n${'Tres. '.repeat(300)}\n\n${'Cuatro. '.repeat(300)}\n\n${'Cinco. '.repeat(300)}`, sessionId: 's' } : new Promise((r) => { release = () => r({ ok: true, text: 'Segunda.', sessionId: 's' }); o.signal.addEventListener('abort', () => r({ ok: false, stopped: true, text: '', sessionId: 's' })); })) });
+  await d.bridge.start();
+  const loop = d.daemon.loop();
+  await until(() => d.texts().length === 1);
+  d.transport.fromOwner('respuesta larga');
+  await until(() => d.texts().some((x) => x.endsWith('→ /more T2A3')));
+  d.transport.fromOwner('otra tarea');
+  await until(() => d.daemon.running && release);
+  d.transport.fromOwner('/stop T2A3');
+  await until(() => d.texts().includes(notice('es', 'staleStop')));
+  assert.equal(d.daemon.running, true, 'the old card did not stop the new task');
+  d.transport.fromOwner('/more T2A3');
+  await until(() => d.texts().some((x) => x.startsWith('Cinco.')));
+  release();
+  await until(() => d.texts().includes('Segunda.'));
+  d.transport.fromOwner('/more T2A3');
+  await until(() => d.texts().includes(notice('es', 'staleMore')));
+  d.transport.fromOwner('/stop T2B4');
+  await until(() => d.texts().filter((x) => x === notice('es', 'staleStop')).length === 2);
+  await d.end(loop);
+});
+
+test('daemon: what is left of a long answer survives a restart', async () => {
+  const home = tmp();
+  const long = Array.from({ length: 7 }, (_, i) => `Trozo ${i + 1}. ${'frase corta. '.repeat(100)}`).join('\n\n');
+  const a = daemonWith({ home, runTask: async () => ({ ok: true, text: long, sessionId: 's' }) });
+  await a.bridge.start();
+  const loop = a.daemon.loop();
+  await until(() => a.texts().length === 1);
+  a.transport.fromOwner('dame todo');
+  await until(() => a.texts().some((x) => x.endsWith('→ /more T2A3')));
+  await a.end(loop);
+  const b = daemonWith({ home });
+  await b.bridge.start();
+  const loop2 = b.daemon.loop();
+  await until(() => b.texts().length === 1);
+  b.transport.fromOwner('/more T2A3');
+  await until(() => b.texts().some((x) => x.startsWith('Trozo 5.')));
+  await b.end(loop2);
+});
+
+test('bridge: while the daemon listens, a task reading the owner\'s messages never gets /stop, and its wait does not end on one', async () => {
+  const transport = new FakeTransport();
+  const bridge = new Bridge({ transport, agentName: 'P', retryDelayMs: 0, awayAfterMs: 0 });
+  await bridge.start();
+  transport.fromOwner('/status');
+  assert.deepEqual(bridge.readMessages().messages.map((m) => m.text), ['/status'], 'serve (no daemon): the model sees everything');
+  const off = bridge.onInbox(() => {});
+  transport.fromOwner('/stop');
+  transport.fromOwner('también los docs');
+  assert.deepEqual(bridge.readMessages().messages.map((m) => m.text), ['también los docs']);
+  assert.deepEqual(bridge.takeCommands(), ['/stop'], 'the command is still there for the daemon');
+  const wait = bridge.nextMessages({ waitSeconds: 2 });
+  transport.fromOwner('/status');
+  await tick(50);
+  transport.fromOwner('y los tests');
+  assert.deepEqual((await wait).messages.map((m) => m.text), ['y los tests']);
+  assert.deepEqual((await bridge.nextMessages({ waitSeconds: 1, includeCommands: true })).messages.map((m) => m.text), ['/status']);
+  off();
 });
 
 // ---------- catching up on many missed messages ----------

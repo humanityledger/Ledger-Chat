@@ -7639,8 +7639,5 @@
  "Nothing counted yet this month.": "В этом месяце пока ничего не учтено.",
  "Video calls start at 360p, 15 frames per second": "Видеозвонки начинаются в 360p, 15 кадров в секунду",
  "Counted on this device and never sent.": "Считается на этом устройстве и никуда не отправляется.",
- "Messages and the wallet are not counted here: their libraries do not report what they use.": "Сообщения и кошелёк здесь не учитываются: их библиотеки не сообщают, сколько данных используют.",
- "Sent: {command}": "Отправлено: {command}",
- "Stop the task": "Остановить задачу",
- "Show more": "Показать ещё"
+ "Messages and the wallet are not counted here: their libraries do not report what they use.": "Сообщения и кошелёк здесь не учитываются: их библиотеки не сообщают, сколько данных используют."
 }

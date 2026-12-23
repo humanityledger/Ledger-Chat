@@ -14,6 +14,8 @@ const TEXT = {
     step: (kind, target) => ({ read: `reading ${target}`, edit: `editing ${target}`, search: `searching ${target}`, run: `running ${target}`, ask: 'waiting for your answer', notify: 'writing to you', other: `using ${target}` }[kind] ?? ''),
     more: (left) => `There is more: ${left} more message(s). Send /more for the next part.`,
     noMore: 'There is nothing more to show.',
+    staleStop: 'That task had already finished, so nothing was stopped.',
+    staleMore: 'That answer is no longer kept: a newer one replaced it.',
     log: (rows) => (rows.length ? rows.join('\n') : 'Nothing yet.'),
     limit: (n, at) => `I have reached my limit of ${n} messages per hour, so I will not write again until ${at}. Your messages are saved; I will read them.`,
     away: 'I am not reading messages right now: my session may have ended or reached its usage limit. Your message is saved and I will read it when I am back.',
@@ -40,6 +42,8 @@ const TEXT = {
     step: (kind, target) => ({ read: `leyendo ${target}`, edit: `editando ${target}`, search: `buscando ${target}`, run: `ejecutando ${target}`, ask: 'esperando tu respuesta', notify: 'escribiéndote', other: `usando ${target}` }[kind] ?? ''),
     more: (left) => `Hay más: ${left} mensaje(s) más. Envía /more para ver la siguiente parte.`,
     noMore: 'No hay nada más que mostrar.',
+    staleStop: 'Esa tarea ya había terminado, así que no he parado nada.',
+    staleMore: 'Esa respuesta ya no se guarda: la sustituyó otra más reciente.',
     log: (rows) => (rows.length ? rows.join('\n') : 'Todavía nada.'),
     limit: (n, at) => `He llegado a mi límite de ${n} mensajes por hora, así que no volveré a escribirte hasta las ${at}. Tus mensajes quedan guardados y los leeré.`,
     away: 'Ahora mismo no estoy leyendo mensajes: mi sesión puede haber terminado o haber llegado a su límite de uso. Tu mensaje queda guardado y lo leeré cuando vuelva.',
@@ -66,6 +70,8 @@ const TEXT = {
     step: (kind, target) => ({ read: `citesc ${target}`, edit: `editez ${target}`, search: `caut ${target}`, run: `rulez ${target}`, ask: 'aștept răspunsul tău', notify: 'îți scriu', other: `folosesc ${target}` }[kind] ?? ''),
     more: (left) => `Mai este: încă ${left} mesaj(e). Trimite /more pentru partea următoare.`,
     noMore: 'Nu mai este nimic de arătat.',
+    staleStop: 'Sarcina aceea se terminase deja, așa că nu am oprit nimic.',
+    staleMore: 'Răspunsul acela nu mai este păstrat: l-a înlocuit unul mai nou.',
     log: (rows) => (rows.length ? rows.join('\n') : 'Încă nimic.'),
     limit: (n, at) => `Am ajuns la limita de ${n} mesaje pe oră, așa că nu îți mai scriu până la ${at}. Mesajele tale sunt salvate și le voi citi.`,
     away: 'Acum nu citesc mesajele: sesiunea mea s-a încheiat sau a atins limita de utilizare. Mesajul tău este salvat și îl voi citi când revin.',
@@ -90,9 +96,16 @@ const TEXT = {
  * the line as it is, which still says what to send.
  */
 export const ACTIONS = ['/more', '/stop'];
-export function withAction(text, action) {
+/** Task and answer ids: the same alphabet as question codes (no 0/O, 1/I). */
+export const ACTION_ID_RE = /^[A-HJ-NP-Z2-9]{4}$/;
+/**
+ * "→ /stop K7Q2": the id names the task (or the answer, for /more) the button belongs to, so an old card
+ * can never stop a newer task or page through a newer answer.
+ */
+export function withAction(text, action, id = null) {
   if (!ACTIONS.includes(action)) throw new Error(`unknown action ${action}`);
-  return `${text}\n\n→ ${action}`;
+  if (id !== null && !ACTION_ID_RE.test(id)) throw new Error(`bad action id ${id}`);
+  return `${text}\n\n→ ${action}${id ? ` ${id}` : ''}`;
 }
 
 export function notice(lang, key, ...args) {
