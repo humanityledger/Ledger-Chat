@@ -65,8 +65,16 @@ export function IdentityShowcase({ story, ctas }: { story: IdentityStory; ctas: 
     const el = root.current;
     if (!el) return;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) { el.style.setProperty('--p', '1'); setStep(3); return; }
+    // Nothing moves: the story shows its end, the card.
+    if (reduced) { el.style.setProperty('--card', '1'); setStep(3); return; }
     let raf = 0, last = -1;
+    // Each value moves in its own part of the scroll and rests in the others. Writing one restyles the
+    // whole story, so only the ones that moved are written.
+    const written: Record<string, string> = {};
+    const put = (name: string, v: number) => {
+      const next = v.toFixed(4);
+      if (written[name] !== next) el.style.setProperty(name, written[name] = next);
+    };
     const read = () => {
       raf = 0;
       const r = el.getBoundingClientRect();
@@ -75,13 +83,12 @@ export function IdentityShowcase({ story, ctas }: { story: IdentityStory; ctas: 
       const p = clamp((vh * 0.5 - r.top) / Math.max(1, r.height - vh * 0.6));
       if (Math.abs(p - last) < 0.0005) return;
       last = p;
-      el.style.setProperty('--p', p.toFixed(4));
-      el.style.setProperty('--chip', seg(p, 0.0, 0.22).toFixed(4));
-      el.style.setProperty('--chipOut', seg(p, 0.24, 0.32).toFixed(4));
-      el.style.setProperty('--face', seg(p, 0.28, 0.5).toFixed(4));
-      el.style.setProperty('--faceOut', seg(p, 0.5, 0.56).toFixed(4));
-      el.style.setProperty('--proof', seg(p, 0.52, 0.72).toFixed(4));
-      el.style.setProperty('--card', seg(p, 0.68, 0.84).toFixed(4));
+      put('--chip', seg(p, 0.0, 0.22));
+      put('--chipOut', seg(p, 0.24, 0.32));
+      put('--face', seg(p, 0.28, 0.5));
+      put('--faceOut', seg(p, 0.5, 0.56));
+      put('--proof', seg(p, 0.52, 0.72));
+      put('--card', seg(p, 0.68, 0.84));
       setStep(p < 0.27 ? 0 : p < 0.52 ? 1 : p < 0.74 ? 2 : 3);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(read); };

@@ -18,7 +18,7 @@ IPHONE_DUO.md, "Renders"):
   exactly, without any image registration.
 
 Writes:
-  public/landing/devices/iphone-18-pro.webp, iphone-18-pro-2x.webp, iphone-18-pro-mask.png
+  public/landing/devices/iphone-18-pro-s.webp, iphone-18-pro.webp, iphone-18-pro-2x.webp, iphone-18-pro-mask.webp
   public/landing/duo/l/NNN.webp, public/landing/duo/s/NNN.webp   (NNN = fold angle; cropped to the phone)
   public/landing/duo/still-l.webp, still-s.webp                  (the whole stage at DUO_STILL degrees)
   lib/landing/devices.ts
@@ -130,6 +130,8 @@ def build_hero():
     webp(f'{OUT_DEV}/iphone-18-pro-2x.webp', out, 86)
     small = np.asarray(Image.fromarray(out).resize((W2 // 2, H2 // 2), Image.LANCZOS))
     webp(f'{OUT_DEV}/iphone-18-pro.webp', small, 88)
+    # A phone at 1.75 to 2 pixels per point draws it 508 to 580 pixels wide.
+    webp(f'{OUT_DEV}/iphone-18-pro-s.webp', np.asarray(Image.fromarray(out).resize((580, round(H2 * 580 / W2)), Image.LANCZOS)), 88)
 
     mk = np.clip(mask * 255 + 0.5, 0, 255).astype(np.uint8)[y0:y1, x0:x1]
     my, mx = np.nonzero(mk)
@@ -137,7 +139,7 @@ def build_hero():
     rgba = np.zeros((by1 - by0, bx1 - bx0, 4), np.uint8)
     rgba[..., :3] = 255
     rgba[..., 3] = mk[by0:by1, bx0:bx1]
-    cv2.imwrite(f'{OUT_DEV}/iphone-18-pro-mask.png', rgba, [cv2.IMWRITE_PNG_COMPRESSION, 9])
+    Image.fromarray(rgba).save(f'{OUT_DEV}/iphone-18-pro-mask.webp', 'WEBP', lossless=True, quality=100, method=6)
     q = {k: [v[0] - x0, v[1] - y0] for k, v in quad.items()}
     return {
         'width': W2, 'height': H2, 'half': W2 // 2,
@@ -292,14 +294,14 @@ import type {{ Mockup }} from '@/lib/landing/mockups';
 
 export type DeviceId = 'iphone-18-pro';
 
-/** A transparent render with its own soft shadow, at two sizes; the screen box is the same 300 x 652.2 as the photos. */
+/** A transparent render with its own soft shadow, at three sizes; the screen box is the same 300 x 652.2 as the photos. */
 export interface Device extends Mockup {{
   kind: 'device';
   srcSet: string;
 }}
 
 export const DEVICES: Record<DeviceId, Device> = {{
-  'iphone-18-pro': {{ kind: 'device', src: '/landing/devices/iphone-18-pro.webp', srcSet: '/landing/devices/iphone-18-pro.webp {hero['half']}w, /landing/devices/iphone-18-pro-2x.webp {hero['width']}w', mask: '/landing/devices/iphone-18-pro-mask.png', width: {hero['width']}, height: {hero['height']}, maskBox: [{', '.join(map(str, hero['maskBox']))}], matrix: '{hero['matrix']}' }},
+  'iphone-18-pro': {{ kind: 'device', src: '/landing/devices/iphone-18-pro.webp', srcSet: '/landing/devices/iphone-18-pro-s.webp 580w, /landing/devices/iphone-18-pro.webp {hero['half']}w, /landing/devices/iphone-18-pro-2x.webp {hero['width']}w', mask: '/landing/devices/iphone-18-pro-mask.webp', width: {hero['width']}, height: {hero['height']}, maskBox: [{', '.join(map(str, hero['maskBox']))}], matrix: '{hero['matrix']}' }},
 }};
 
 """

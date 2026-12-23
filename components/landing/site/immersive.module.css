@@ -8,16 +8,18 @@
  */
 
 /* ── Ambient field ── */
-.ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; contain: strict; }
+.ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; contain: strict;
+  /* Its own layer: the page moves over it and it is painted once, not on every frame of the scroll. */
+  will-change: transform; }
 
 /* ── Sign-up told by scrolling ── */
-.show { --p: 0; --chip: 0; --chipOut: 0; --face: 0; --faceOut: 0; --proof: 0; --card: 0;
+.show { --chip: 0; --chipOut: 0; --face: 0; --faceOut: 0; --proof: 0; --card: 0;
   position: relative; display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: clamp(32px, 5vw, 72px); margin-top: 32px; }
 .steps { padding-bottom: 8vh; }
 .storyTitle { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(32px, 3.4vw, 44px); line-height: 1.06; letter-spacing: -0.05em; color: var(--ink); text-wrap: balance; }
 .storyLead { margin: 14px 0 0; font-size: 17px; line-height: 1.55; color: var(--ink-3); max-width: 34em; }
 .stepList { list-style: none; margin: 28px 0 0; padding: 0; }
-.step { display: flex; gap: 16px; align-items: flex-start; min-height: 46vh; padding: 22px 0; border-top: 1px solid var(--line); opacity: 0.74; transform: translateX(0); transition: opacity 0.5s var(--ease), transform 0.5s var(--ease); }
+.step { display: flex; gap: 16px; align-items: flex-start; min-height: 46vh; padding: 22px 0; border-top: 1px solid var(--line); opacity: 0.84; transform: translateX(0); transition: opacity 0.5s var(--ease), transform 0.5s var(--ease); }
 /* Steps not being read stay legible: 4.5:1 on white needs at least 0.72 for this text (22 Dec 2026; were 0.38 and 0.62). */
 .step[data-on='true'] { opacity: 1; transform: translateX(6px); }
 .step h4 { margin: 2px 0 0; font-size: 22px; font-weight: 680; letter-spacing: -0.02em; color: var(--ink); }
@@ -96,7 +98,9 @@
 
 @media (max-width: 900px) {
   .show { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .stageCol { order: -1; top: 72px; z-index: 2; padding: 10px 0 14px; background: linear-gradient(180deg, #fff9f2 82%, rgba(255, 249, 242, 0)); }
+  /* The steps pass behind the stage. It is paper all the way down and a little wider than they are, and fades in its last
+     14 px, under the stage: when it faded from 82 % their words could be read through the picture. */
+  .stageCol { order: -1; top: 72px; z-index: 2; margin: 0 -8px; padding: 10px 8px 14px; background: linear-gradient(180deg, #fff9f2 calc(100% - 14px), rgba(255, 249, 242, 0)); }
   .stage { aspect-ratio: auto; height: 380px; max-width: 460px; margin: 0 auto; }
   .cardWrap { padding: 0 10px; }
   .example { top: 12px; }
