@@ -108,6 +108,16 @@ export const PLAN: readonly Step[] = [
   del('Story', byWallet('authorAddress'), 'Your stories.'),
   del('StatusMedia', byWallet('authorAddress'), 'The photos and videos of your stories (stored in the database).'),
   del('StatusUpdate', byWallet('ownerAddress'), 'Your status updates.'),
+  // Gifts of the first edition (23 Dec 2026)
+  del('FreeGift', byWallet('ownerAddress'), 'The gifts you have, with their history.'),
+  {
+    model: 'FreeGift', kind: 'anonymise', why: 'A gift you gave belongs to whoever has it and stays with them; your address is removed from it.',
+    run: async (db, ids) => count(await db.freeGift.updateMany({ where: { giverAddress: ids.wallet }, data: { giverAddress: DELETED_MARK } })),
+  },
+  {
+    model: 'FreeGiftHand', kind: 'anonymise', why: 'The history of a gift you passed on stays with whoever has it; your address is removed from it.',
+    run: async (db, ids) => count(await db.freeGiftHand.updateMany({ where: { walletAddress: ids.wallet }, data: { walletAddress: DELETED_MARK } })),
+  },
   // Calls
   del('CallRoom', byWallet('hostAddress'), 'Call rooms you host. Rooms where you were made moderator belong to their host and expire on their own.'),
   del('CallRoomToken', byWallet('address'), 'Your call room tokens.'),

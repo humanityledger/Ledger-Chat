@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
   const auth = await requireWallet(req);
   if (auth.errorResponse) return auth.errorResponse;
   const config = giftsConfig();
-  if (!config || !relayReady()) return no('OFF', 503);
+  if (!config || config.free || !relayReady()) return no('OFF', 503);
   const me = auth.walletAddress.toLowerCase();
   for (const [key, max, windowSec] of [[`${me}:${getClientIP(req)}`, 8, 60], [me, 120, 86_400], ['all', DAILY, 86_400]] as const) if (!(await checkRateLimit(key, { max, windowSec, prefix: 'rl:gifts' })).allowed) return no('BUSY', 429);
   if (Number(req.headers.get('content-length') ?? 0) > 12_000) return no('CHANGED', 413);

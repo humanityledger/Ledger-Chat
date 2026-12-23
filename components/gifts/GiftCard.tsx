@@ -5,6 +5,7 @@
  */
 import React, { useMemo, useState } from 'react';
 import { GIFTS, giftParts } from '@/lib/gifts/catalogue';
+import { showGift } from '@/lib/gifts/client';
 import { giftsConfig } from '@/lib/gifts/config';
 import { isOurs, parseGiftMessage } from '@/lib/gifts/message';
 import { nameOf } from '@/lib/gifts/names';
@@ -13,7 +14,7 @@ import { useLocale, useT } from '@/lib/i18n/client';
 import { GiftDetail } from './GiftDetail';
 import { GiftOpen } from './GiftOpen';
 import { GiftArt, same } from './ui';
-import { useGift } from './useGift';
+import { giftsChanged, useGift } from './useGift';
 import s from './gifts.module.css';
 
 const KEY = 'hl.gifts.opened';
@@ -24,9 +25,9 @@ export const GiftCard = React.memo(function GiftCard({ raw, isMe }: { raw: strin
   const { view, failed } = useGift(ours ? m!.giftId : null), [opened, setOpened] = useState(() => !m || openedHere().includes(m.id)), [show, setShow] = useState<'open' | 'detail' | null>(null);
   if (!m || !ours) return <div className={s.unknown}>{t('A gift that this version of Ledger Chat cannot show.')}</div>;
   const g = giftParts(m.giftId)!, gift = GIFTS[g.gift], owned = !!view && Number(view.owner) !== 0, mine = owned && same(view!.owner, myAccount());
-  const boxed = !isMe && !opened;
+  const boxed = !isMe && !opened && !(mine && view!.opened); // opened on another device, or from the profile
   const state = !view ? (failed ? t('The network does not answer') : t('Checking')) : !owned ? t('On its way') : isMe ? (same(view.owner, myAccount()) ? t('You have it') : t('Given')) : mine ? t('Yours') : t('Somebody else has it now');
-  const remember = (): void => { setOpened(true); try { localStorage.setItem(KEY, JSON.stringify([...openedHere().slice(-300), m.id])); } catch { /* private mode: it can be opened again */ } };
+  const remember = (): void => { setOpened(true); if (mine) showGift(m.giftId, true).then(giftsChanged, () => { /* they can show it from its details */ }); try { localStorage.setItem(KEY, JSON.stringify([...openedHere().slice(-300), m.id])); } catch { /* private mode: it can be opened again */ } };
   return (
     <>
       <button type="button" className={s.card} data-boxed={boxed || undefined} onClick={() => setShow(boxed && owned ? 'open' : 'detail')} disabled={boxed && !owned} data-testid="gift-card" aria-label={boxed ? t('A gift. Open it') : `${t('Gift')}: ${t(gift.name)}. ${state}`}>

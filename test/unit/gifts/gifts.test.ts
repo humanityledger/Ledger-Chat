@@ -38,8 +38,8 @@ describe('what there is', () => {
 
 describe('when there are gifts', () => {
   const real = { enabled: true, audit: null, chainId: 8453, contract: A, usdc: B };
-  it('today there are none: nothing is deployed', () => { expect(giftsConfig()).toBeNull(); expect(deployment).toMatchObject({ enabled: false, audit: null, contract: null, treasury: null, owner: null }); });
-  it('until then they can only be looked at', () => { expect(giftsOn()).toBe(false); expect(deployment.preview).toBe(true); expect(giftsShown()).toBe(true); });
+  it('today there is no contract, and nothing can be paid', () => { expect(readDeployment(deployment as never)).toBeNull(); expect(deployment).toMatchObject({ enabled: false, audit: null, contract: null, treasury: null, owner: null }); });
+  it('until then there is the first edition: free, and on no chain', () => { expect(giftsConfig()).toMatchObject({ free: true, chainId: 0 }); expect(deployment.preview).toBe(true); expect(giftsShown()).toBe(true); });
   it('with real money, never without an external audit', () => { expect(readDeployment(real)).toBeNull(); expect(readDeployment({ ...real, audit: 'docs/audit/x.pdf' })?.test).toBe(false); });
   it('on the test network it can be turned on, and it says so', () => { expect(readDeployment({ ...real, chainId: 84532 })?.test).toBe(true); for (const off of [{ enabled: false }, { contract: null }, { usdc: null }, { contract: '0x1' }, { chainId: 1 }, { chainId: 31337 }]) expect(readDeployment({ ...real, chainId: 84532, ...off })).toBeNull(); });
 });

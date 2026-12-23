@@ -110,6 +110,21 @@
 .told .two { margin-top: 16px; }
 .later { position: absolute; left: 50%; bottom: max(22px, calc(env(safe-area-inset-bottom) + 10px)); transform: translateX(-50%); min-height: 44px; padding: 0 22px; font-size: 16px; font-weight: 600; color: inherit; }
 .shelf { padding: 14px 16px; }
+.shelf .alt { margin-top: 10px; gap: 8px; }
+.rows { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.rows button { display: flex; align-items: center; gap: 13px; width: 100%; padding: 6px; border-radius: 20px; text-align: left; color: #15171c; }
+.rows button:active { background: #f1f2f4; }
+.rows button:focus-visible { outline: 2px solid #15171c; outline-offset: -2px; }
+.rows .art { flex: none; width: 76px; height: 76px; border-radius: 17px; }
+.rows span:last-child { min-width: 0; }
+.rows strong { display: block; font-size: 16px; font-weight: 650; }
+.rows small { display: block; margin-top: 2px; font-size: 14px; color: #4a505c; overflow-wrap: anywhere; }
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 50px; padding: 0 14px 0 16px; border-radius: 16px; background: #f7f8fa; color: #15171c; font-size: 16px; font-weight: 600; text-align: left; }
+.toggle i { flex: none; position: relative; width: 50px; height: 30px; border-radius: 15px; background: #c3c8d0; transition: background .2s; }
+.toggle i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 26px; height: 26px; border-radius: 13px; background: #fff; box-shadow: 0 1px 3px rgba(16, 24, 40, .3); transition: transform .2s; }
+.toggle[aria-checked='true'] i { background: #15171c; }
+.toggle[aria-checked='true'] i::after { transform: translateX(20px); }
+.toggle:focus-visible { outline: 2px solid #15171c; outline-offset: 2px; }
 .more { margin: 7px 0 0; font-size: 14px; color: #4a505c; }
 
 /* A gift whose message did not go out, over the composer */

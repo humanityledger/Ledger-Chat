@@ -20,6 +20,8 @@ export function useGiftSigner(account: string | null | undefined): GiftSigner | 
     if (forTests) return forTests;
     const me = account && isAddress(account, { strict: false }) ? getAddress(account) : null, passkey = activePasskeyAccount();
     if (me && passkey === me.toLowerCase()) return { address: me, sign: async (td: TypedData) => (await import('@/lib/g8/passkeyAccount')).signTypedDataWithPasskey(me, td as never) as Promise<Hex> };
+    // The first edition costs nothing and is on no chain: the session says who gives it, and nothing is signed
+    if (me && giftsConfig()?.free) return { address: me, sign: () => Promise.reject(new Error('Nothing to sign')) };
     if (!address || (me && address.toLowerCase() !== me.toLowerCase())) return null;
     return { address: address as Address, sign: async (td: TypedData) => {
       const chainId = giftsConfig()?.chainId; if (chainId) await switchChainAsync({ chainId }).catch(() => { /* some wallets sign for any network; the others will say no below */ });

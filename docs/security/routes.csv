@@ -97,6 +97,7 @@ route,methods,is_public,auth_mechanism,tables,file_path
 "/api/g8/humangate/verify","POST",true,"none","none","app/api/g8/humangate/verify/route.ts"
 "/api/g8/invite","GET|POST",false,"requireWallet","none","app/api/g8/invite/route.ts"
 "/api/gifs","GET",true,"none","none","app/api/gifs/route.ts"
+"/api/gifts/free","GET|POST",false,"requireWallet","none","app/api/gifts/free/route.ts"
 "/api/gifts/meta/[id]/image","GET",true,"none","none","app/api/gifts/meta/[id]/image/route.ts"
 "/api/gifts/meta/[id]","GET",true,"none","none","app/api/gifts/meta/[id]/route.ts"
 "/api/gifts/relay","POST",false,"requireWallet","none","app/api/gifts/relay/route.ts"

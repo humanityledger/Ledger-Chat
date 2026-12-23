@@ -1,4 +1,29 @@
-# Regalos en Base
+# Regalos
+
+**Encendida desde el 23 de diciembre de 2026: la primera edición, gratis y guardada por Ledger Chat.** Lo que sigue a este apartado describe la versión de pago en Base, que está escrita y **apagada**.
+
+## Primera edición
+
+Se manda desde el chat (adjuntar, **Gift**) o desde el perfil de la otra persona (**Give a gift**). Tres al día por cuenta. No cuesta nada, no vale dinero y **no está en una blockchain**: la app lo dice donde se regala, en los detalles y en la wallet.
+
+| Regla | Qué la hace cumplir |
+|---|---|
+| No hay dos iguales | La clave primaria de `FreeGift` es la combinación |
+| Cada acabado tiene su tope, y los números van seguidos | Claves únicas y un turno por serie (`pg_advisory_xact_lock`) |
+| Repetir la petición no regala dos veces | `giveFree` contesta lo mismo si ya es de esa persona |
+| Solo su dueño lo abre, lo enseña, lo quita o lo pasa | La cuenta sale de la sesión (`requireWallet`), nunca de la petición |
+| Con un bloqueo entre los dos no se regala | `isMutuallyBlocked` |
+| Lo que otros ven | Sin abrir o quitado del perfil: solo que esa combinación está cogida. Enseñado: qué es, su número, quién lo dio, quién lo tiene y su historia |
+
+Hasta que su dueño lo abre sigue envuelto en todas partes, también en su propio perfil. La nota solo va en el mensaje cifrado: el servidor no la recibe. Al borrar una cuenta se borran sus regalos y su dirección desaparece de los que dio o tuvo (`lib/account/deletion.ts`).
+
+Parar: `GIFTS_FREE_OFF=1` en el servidor deja de regalar y pasar al momento, y lo que cada uno tiene se sigue viendo. Quitar `free` de `deployments/gifts.json` y volver a desplegar lo apaga del todo.
+
+Código: `lib/gifts/free.ts` (reglas), `app/api/gifts/free/route.ts`, `lib/gifts/free-client.ts`. Pruebas: `test/unit/gifts/free.test.ts`, `scripts/gifts/free-db.ts` (PostgreSQL, mucha gente a la vez), `scripts/ui/gifts-free-e2e.ts` (de principio a fin, dos personas y un desconocido).
+
+**Sin decidir:** qué pasa con estos regalos el día que se abra el contrato. Hoy no se mudan solos, y la app no promete que lo hagan.
+
+# La versión en Base
 
 Regalos coleccionables que se mandan dentro de un chat, se pagan en USDC y viven en la blockchain Base. Propuesta y código del 22 de diciembre de 2026. **Apagados**: no hay nada desplegado y nada se puede regalar mientras `deployments/gifts.json` diga `enabled: false`. Con `preview: true`, la entrada **Gift** del menú de adjuntar deja verlos, tocarlos y abrirlos, sin precios y diciendo que aún no se pueden regalar (`components/gifts/GiftLook.tsx`).
 

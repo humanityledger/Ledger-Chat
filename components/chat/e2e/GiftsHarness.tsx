@@ -42,7 +42,7 @@ export default function GiftsHarness() {
   const [ready, setReady] = useState(false), [messages, setMessages] = useState<{ id: string; text: string; mine: boolean }[]>([]), [shop, setShop] = useState(false), it = typeof window === 'undefined' ? undefined : window.__gifts;
   const [out] = useState<{ box: string[]; no: boolean }>(() => ({ box: [], no: false }));
   useEffect(() => {
-    if (!it) return; const account = privateKeyToAccount(it.key); localChainForTests(it.contract, it.usdc); signerForTests({ address: account.address, sign: (td) => account.signTypedData(td as never) });
+    if (!it) return; const account = privateKeyToAccount(it.key); if (it.contract) localChainForTests(it.contract, it.usdc); signerForTests({ address: account.address, sign: (td) => account.signTypedData(td as never) });
     window.__giftsApi = { take: () => out.box.splice(0), deliver: (text) => { setMessages((m) => [...m, { id: crypto.randomUUID(), text, mine: false }]); giftsChanged(); }, refuse: (on) => { out.no = on; } }; saveLocalContact(account.address, { peerAddress: it.peer.address, name: it.peer.name } as never); setReady(true);
   }, [it, out]);
   if (!it && window.location.search.includes('look')) return <Look />;
@@ -53,7 +53,7 @@ export default function GiftsHarness() {
       <div className="flex items-center justify-between"><h1 className="text-[17px] font-semibold text-[#15171C]">{it.me}</h1><button type="button" data-testid="give" className="h-11 px-4 rounded-full bg-[#15171C] text-white text-[14px] font-semibold" onClick={() => setShop(true)}>Gift</button></div>
       {messages.map((m) => <div key={m.id} data-testid="message" className={m.mine ? 'flex justify-end' : 'flex justify-start'}><AgreementCard raw={m.text} isMe={m.mine} /></div>)}
       <div className="rounded-2xl bg-white"><GiftShelf address={privateKeyToAccount(it.key).address} own /></div>
-      <div className="rounded-2xl bg-white" data-testid="peer-shelf"><GiftShelf address={it.peer.address} /></div>
+      <div className="rounded-2xl bg-white" data-testid="peer-shelf"><GiftShelf address={it.peer.address} onGive={it.contract ? undefined : () => setShop(true)} /></div>
       <div className="max-w-[420px] overflow-hidden rounded-2xl bg-white"><GiftWallet address={privateKeyToAccount(it.key).address} /></div>
       {!shop && <GiftOwed peer={{ ...it.peer, send }} />}
       {shop && <GiftShop peer={{ ...it.peer, send }} onClose={() => setShop(false)} />}
