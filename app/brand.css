@@ -11,7 +11,7 @@
 
 /* 1. THE TEXTURE. One tile of 6 KB (scripts/brand/cipher.mjs), 1.5 KB on the wire. Paper closes over it towards the
       middle, where the words are, so no letter ever sits on another. */
-.brand-cipher { background-image: radial-gradient(62% 58% at 50% 46%, var(--paper) 38%, rgba(255, 249, 242, 0) 100%), url('/brand/ledger-chat/cipher-paper.svg'); background-size: 100% 100%, 960px 720px; background-position: 50% 50%; }
+.brand-cipher { background-image: radial-gradient(78% 74% at 46% 50%, var(--paper) 54%, rgba(255, 249, 242, 0) 100%), url('/brand/ledger-chat/cipher-paper.svg'); background-size: 100% 100%, 960px 720px; background-position: 50% 50%; }
 .brand-cipher-ink { background-color: var(--ink); background-image: radial-gradient(64% 72% at 50% 50%, var(--ink) 42%, rgba(20, 25, 0, 0) 100%), url('/brand/ledger-chat/cipher-ink.svg'); background-size: 100% 100%, 960px 720px; background-position: 50% 50%; }
 .brand-cipher-lime { background-color: var(--lime); background-image: radial-gradient(64% 72% at 50% 50%, var(--lime) 42%, rgba(200, 250, 0, 0) 100%), url('/brand/ledger-chat/cipher-lime.svg'); background-size: 100% 100%, 960px 720px; background-position: 50% 50%; }
 
