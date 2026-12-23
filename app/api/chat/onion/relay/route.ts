@@ -78,6 +78,8 @@ async function verifyAuth(req: NextRequest): Promise<boolean> {
   try {
     const { verifyJWT } = await import('@/lib/jwt');
     await verifyJWT(token);
+    const { isSessionTokenRevoked } = await import('@/lib/security/sessionRevocation');
+    if (await isSessionTokenRevoked(token)) return false;
     return true;
   } catch {
     return false;

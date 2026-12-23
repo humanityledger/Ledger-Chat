@@ -12,7 +12,11 @@
  *    'webauthn'). That route signed { sub: <any cookie value> } for any
  *    signed-in caller, so it handed out a session for any wallet. Tokens it
  *    issued stay valid until they expire unless they are refused by name;
- *  - wallet tokens whose address is not an EVM address.
+ *  - wallet tokens whose address is not an EVM address;
+ *  - tokens that name their own purpose in `kind`: the personhood and beta passes
+ *    (lib/personhood/pass.ts, lib/beta/pass.ts) are signed with the same secret and
+ *    name the same wallet. Used as hl_session, one gave a linked computer a session
+ *    without its device mark, which the phone could not end (AT-003, 24 Dec 2026).
  *
  * Pure function: used by the edge middleware and by the Node session code.
  */
@@ -24,6 +28,7 @@ export function isSessionPayload(payload: unknown): boolean {
   const p = payload as Record<string, unknown>;
   if (p.type === 'refresh') return false;
   if (p.authMethod === 'webauthn') return false;
+  if (p.kind !== undefined) return false;
   const wallet = p.walletAddress ?? p.address;
   if (wallet !== undefined && (typeof wallet !== 'string' || !EVM_ADDRESS.test(wallet))) return false;
   // A token that names its subject only through `sub` must name a wallet.
