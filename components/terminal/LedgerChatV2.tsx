@@ -487,6 +487,7 @@ import { Archive, ArchiveRestore, ChevronUp, ChevronDown, MessageSquare, Plus, A
 import { MonitorUp, SwitchCamera } from 'lucide-react';
 import { SquarePen, Palette, BellOff, Keyboard, CalendarClock, CalendarPlus, CircleDot, CheckCheck, PinOff, QrCode, AtSign, BookOpen, CheckSquare } from 'lucide-react';
 import { MEETING_JOIN_EVENT, MEETINGS_EVENT, loadMeetings, meetingPreview, parseMeeting, rememberMeeting, upcomingMeetings, type StoredMeeting } from '@/lib/chat/meeting';
+import { forgetReceivedInvite, ownInviteHosts, rememberInvitesFrom } from '@/lib/communities/received-invites';
 import { SCHEDULED_EVENT, addScheduled, describeSendTime, dueScheduled, loadScheduled, markAttempt, removeScheduled, scheduleTimeError, scheduledForPeer, thisDeviceId, type ScheduledMessage } from '@/lib/chat/scheduled';
 import { shortAddress as formatAddress } from '@/lib/ui/format';
 import { looksLikeUsername, parseProfileLink } from '@/lib/chat/usernames';
@@ -723,6 +724,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             body: JSON.stringify({ joinCode }),
           });
           const data = await res.json();
+          // Design 142: an invitation you joined with leaves Communities › Invitations.
+          if (res.ok) forgetReceivedInvite(address, joinCode);
           if (res.ok && data.status === 'PENDING_APPROVAL') {
             setJoinRequestSent({ name: requestedCommunityName(data) });
           } else if (res.ok && data.community) {
@@ -4824,6 +4827,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       if (invite) rememberMeeting(address, activePeer, invite, !!selfId && m.senderInboxId === selfId);
     }
   }, [messages, activePeer, address, client]);
+
+  // Design 142: the community links people send you in private chats are collected on this device for
+  // Communities › Invitations (lib/communities/received-invites.ts). Nothing is sent anywhere.
+  useEffect(() => {
+    if (!address || messages.length === 0) return;
+    rememberInvitesFrom(address, messages, ownInviteHosts([process.env.NEXT_PUBLIC_APP_URL, typeof window !== 'undefined' ? window.location.host : null]));
+  }, [messages, address]);
 
   // A reminder when a scheduled call starts, with Join, once per call on this device.
   useEffect(() => {

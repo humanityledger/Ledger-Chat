@@ -6,7 +6,7 @@
 import { HARNESS_ME } from './chatFixtures';
 import { encodePoll } from '@/lib/communities/media-index';
 
-export const HARNESS_COMMUNITY_VIEWS = ['create', 'create-channels', 'channels', 'request-sent', 'manage', 'members', 'member', 'reader', 'open', 'open-privacy'] as const;
+export const HARNESS_COMMUNITY_VIEWS = ['create', 'create-channels', 'channels', 'request-sent', 'manage', 'members', 'member', 'reader', 'open', 'open-privacy', 'invites'] as const;
 export type HarnessCommunityView = (typeof HARNESS_COMMUNITY_VIEWS)[number];
 
 export function harnessCommunityView(raw: string | null): HarnessCommunityView {
@@ -102,3 +102,12 @@ export const openFixtureFetch: typeof fetch = async (input, init) => {
   else if (url.endsWith('/members')) body = { members: FIXTURE_MEMBERS, requests: [] };
   return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
 };
+
+/**
+ * Design 142: two invitations collected from chats (lib/communities/received-invites.ts), newest first.
+ * Invented people and codes; the names are put in the profile cache by the harness.
+ */
+export const FIXTURE_RECEIVED_INVITES = [
+  { code: 'LVK7Q2', from: fixtureAddress(0xb1), at: Date.parse('2026-12-22T18:30:00.000Z'), name: 'Clara Fuentes' },
+  { code: 'DPX9M4', from: fixtureAddress(0xb2), at: Date.parse('2026-12-20T09:15:00.000Z'), name: 'Marta López' },
+] as const;

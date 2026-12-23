@@ -15,6 +15,8 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 23-dic, ola 81 (comunidades, bloque C):** integrada 142 con su ficha, solo en el dispositivo (sin rutas, ajustes ni datos nuevos en el servidor). Fichas de 141 y 146, las dos «Necesita decisión» del operador; sin código. Las «Solo diseño» 004 y 054 siguen con su duda abierta y las «Falta una parte» con el motivo de su fila. 202 filas en «Integrado» según `scripts/design/map-status.py` sobre `main` fb0e677.
+
 **Actualización 23-dic, ola 80 (escáner universal, bloque A):** integrada 049, solo diseño y sin cambiar lo que hace cada código. De las «Solo diseño» quedan 004 (la opción de wallet en /connect, decide el operador) y 054 («Nuevo chat» hoy lleva al buscador; el tablero es una hoja nueva, un cambio de comportamiento); las «Falta una parte» siguen con el motivo de su fila. 201 filas en «Integrado» según `scripts/design/map-status.py`.
 
 **Actualización 23-dic, ola 79 (dispositivo nuevo, bloque C):** integrada 037 con su ficha; sin rutas, ajustes ni datos nuevos en el servidor. 146 (silenciar una comunidad: las comunidades no avisan hoy) y 234 (emoji propios, función propuesta) siguen sin ficha. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta y las «Falta una parte» con el motivo de su fila. 200 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` 784dd78.
@@ -315,12 +317,12 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 138 | Comunidad antigua en solo lectura | Solo diseño | Decidido (16-12): nada se borra; el tablero sin fecha de borrado. Comunidades antiguas en solo lectura: `lib/communities/legacy.ts`. |
 | 139 | Transferir la propiedad | Función nueva | No existe transferir la propiedad, y el dueño no puede irse (`DELETE …/members`). Ola 77: ficha `docs/plan/fichas/139-transferir-la-propiedad.md` (Propuesta, **Necesita decisión**): a quién se transfiere, la confirmación (el tablero pide la llave de acceso, que toca `passkey.ts`) y el registro para moderación; en XMTP el super admin de cada canal es quien lo creó y hay que añadir a la nueva persona (`addSuperAdmin`). Sin código. |
 | 140 | Encuesta en un canal | **Integrado** (ola 45) | Dice que no es anónima; resultados en gris. Fuera: fecha de cierre. |
-| 141 | Moderación: denuncias resueltas | Función nueva | No hay historial de denuncias resueltas. |
-| 142 | Invitaciones a comunidades recibidas | Función nueva | No hay bandeja de invitaciones a comunidades recibidas. |
+| 141 | Moderación: denuncias resueltas | Función nueva | No hay historial de denuncias resueltas. Ola 81: ficha `docs/plan/fichas/141-denuncias-resueltas.md` (Propuesta, **Necesita decisión**): las denuncias (`ModerationReport`) solo las lee el operador (`/api/operator/reports`); va detrás de la cola 123; «Silenciado 24 h» y «Mensaje borrado» no existen; `[OBJETIVO DE RESPUESTA]` es del operador. Sin código. |
+| 142 | Invitaciones a comunidades recibidas | Función nueva | **Integrado** (ola 81), ficha `docs/plan/fichas/142-invitaciones-recibidas.md` aprobada por delegación: no hay invitaciones nominales, así que la lista se hace en el dispositivo con los enlaces `/join/<código>` que otra persona te manda en un chat privado (`lib/communities/received-invites.ts`, `ReceivedInvitesSheet`). Quedó fuera: el nombre y los miembros de la comunidad antes de tocar «Ver» (el enlace solo lleva el código) y los enlaces de chats que este dispositivo no carga. |
 | 143 | Permisos de un rol | **Integrado** (ola 43) | Solo lectura en Gestionar › Miembros: `ROLE_ABILITIES` en `lib/communities/roles.ts`, cada permiso atado a su comprobación del servidor. Fuera: permisos editables por rol y «Guardar» (los roles son fijos; sería función nueva). Corregido: borrar la comunidad era posible para un administrador en `DELETE /api/chat/communities/:id`. |
 | 144 | Canal archivado | Función nueva | No existe archivar un canal. Ola 77: ficha `docs/plan/fichas/144-canal-archivado.md` (Propuesta, **Necesita decisión**): columna nueva `archivedAt`; el servidor lo hace cumplir en las comunidades abiertas (`mayWriteOpen`), pero en las cifradas solo la app de cada miembro, como los demás permisos. Sin código. |
 | 145 | Anuncio fijado | **Integrado** (ola 44) | Título de la publicación fijada en la barra. Fuera: quién la fijó, exportar al calendario y comentarios. |
-| 146 | Silenciar una comunidad | Función nueva | No existe silenciar una comunidad entera. |
+| 146 | Silenciar una comunidad | Función nueva | No existe silenciar una comunidad entera. Ola 81: ficha `docs/plan/fichas/146-silenciar-una-comunidad.md` (Propuesta, **Necesita decisión**): las comunidades no avisan (ni push ni número de no leídos fuera del lector), así que primero se decide si avisan y cómo; sin canal de anuncios. Sin código. |
 
 ### Historias
 
