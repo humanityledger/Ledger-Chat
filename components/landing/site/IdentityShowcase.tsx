@@ -10,7 +10,7 @@
  * and opacity only, at the display's own refresh rate. With prefers-reduced-motion the card shows at
  * once and nothing moves.
  */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { IdentityCard, GoldSeal } from '@/components/personhood/IdentityCard';
 import type { LocalIdentity } from '@/lib/personhood/identity-local';
 import m from './immersive.module.css';
@@ -98,6 +98,41 @@ export function IdentityShowcase({ story, ctas }: { story: IdentityStory; ctas: 
     return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); if (raf) cancelAnimationFrame(raf); };
   }, []);
 
+  // The four pictures move by the values written above, not by React: the step only changes the words around them. Kept apart,
+  // reaching a step no longer draws two hundred elements again in the middle of the scroll.
+  const scene = useMemo(() => (
+    <>
+      {/* 1. The document and its chip */}
+      <div className={m.docWrap} aria-hidden="true">
+        <div className={m.doc}>
+          <i className={m.docLine} style={{ top: 26 }} /><i className={m.docLine} style={{ top: 40, right: 70 }} />
+          <div className={m.chip} />
+          <i className={m.docLine} style={{ top: 152 }} /><i className={m.docLine} style={{ top: 168, right: 54 }} /><i className={m.docLine} style={{ top: 184, right: 90 }} />
+        </div>
+      </div>
+      {/* 2. The face */}
+      <div className={m.faceWrap} aria-hidden="true">
+        <div className={m.face}><i className={m.head} /><i className={m.shoulders} /></div>
+        <svg className={m.ticks} viewBox="0 0 300 300">
+          {Array.from({ length: 72 }, (_, i) => {
+            const a = (i / 72) * Math.PI * 2 - Math.PI / 2;
+            return <line key={i} x1={150 + 128 * Math.cos(a)} y1={150 + 128 * Math.sin(a)} x2={150 + 142 * Math.cos(a)} y2={150 + 142 * Math.sin(a)} style={{ ['--k' as string]: i / 72 }} />;
+          })}
+        </svg>
+      </div>
+      {/* 3. The proof */}
+      <div className={m.proof} aria-hidden="true">
+        {PARTS.map((q, i) => <i key={i} className={m.dot} style={{ ['--x' as string]: `${q.x.toFixed(1)}px`, ['--y' as string]: `${q.y.toFixed(1)}px`, ['--d' as string]: q.d.toFixed(2) }} />)}
+        <svg className={m.shield} viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z" /><path d="M8.3 12.2l2.6 2.6 5-5.2" /></svg>
+      </div>
+      {/* 4. The card */}
+      <div className={m.cardWrap}>
+        <span className={m.example}>{story.example}</span>
+        <IdentityCard identity={live ? EXAMPLE : { ...EXAMPLE, verifiedAt: '' }} wallet={EXAMPLE.wallet} large={wide} />
+      </div>
+    </>
+  ), [live, wide, story.example]);
+
   const label = [story.stage.chip, story.stage.face, story.stage.proof, story.stage.card][step];
 
   return (
@@ -120,34 +155,7 @@ export function IdentityShowcase({ story, ctas }: { story: IdentityStory; ctas: 
 
       <div className={m.stageCol}>
         <div className={m.stage}>
-          {/* 1. The document and its chip */}
-          <div className={m.docWrap} aria-hidden="true">
-            <div className={m.doc}>
-              <i className={m.docLine} style={{ top: 26 }} /><i className={m.docLine} style={{ top: 40, right: 70 }} />
-              <div className={m.chip} />
-              <i className={m.docLine} style={{ top: 152 }} /><i className={m.docLine} style={{ top: 168, right: 54 }} /><i className={m.docLine} style={{ top: 184, right: 90 }} />
-            </div>
-          </div>
-          {/* 2. The face */}
-          <div className={m.faceWrap} aria-hidden="true">
-            <div className={m.face}><i className={m.head} /><i className={m.shoulders} /></div>
-            <svg className={m.ticks} viewBox="0 0 300 300">
-              {Array.from({ length: 72 }, (_, i) => {
-                const a = (i / 72) * Math.PI * 2 - Math.PI / 2;
-                return <line key={i} x1={150 + 128 * Math.cos(a)} y1={150 + 128 * Math.sin(a)} x2={150 + 142 * Math.cos(a)} y2={150 + 142 * Math.sin(a)} style={{ ['--k' as string]: i / 72 }} />;
-              })}
-            </svg>
-          </div>
-          {/* 3. The proof */}
-          <div className={m.proof} aria-hidden="true">
-            {PARTS.map((q, i) => <i key={i} className={m.dot} style={{ ['--x' as string]: `${q.x.toFixed(1)}px`, ['--y' as string]: `${q.y.toFixed(1)}px`, ['--d' as string]: q.d.toFixed(2) }} />)}
-            <svg className={m.shield} viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z" /><path d="M8.3 12.2l2.6 2.6 5-5.2" /></svg>
-          </div>
-          {/* 4. The card */}
-          <div className={m.cardWrap}>
-            <span className={m.example}>{story.example}</span>
-            <IdentityCard identity={live ? EXAMPLE : { ...EXAMPLE, verifiedAt: '' }} wallet={EXAMPLE.wallet} large={wide} />
-          </div>
+          {scene}
           <div className={m.stageLabel} aria-live="polite"><span className={m.pulse} />{label}</div>
         </div>
         <div className={m.publicRow}>

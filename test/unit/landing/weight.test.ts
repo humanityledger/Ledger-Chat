@@ -98,6 +98,19 @@ describe('the scroll', () => {
     expect(read(`${site}/IdentityShowcase.tsx`)).toContain('if (written[name] !== next)');
   });
 
+  it('a step of the sign-up story does not draw its pictures again', () => {
+    const show = read(`${site}/IdentityShowcase.tsx`);
+    const scene = show.slice(show.indexOf('const scene = useMemo('), show.indexOf('), [live, wide, story.example]);'));
+    for (const part of ['m.docWrap', 'm.ticks', 'm.proof', '<IdentityCard ']) expect(scene).toContain(part);
+    expect(scene).not.toMatch(/\bstep\b/);
+  });
+
+  it('the checks in CI look at the landing there is, and at all of it', () => {
+    expect(read('scripts/ui/mobile-budget.mjs')).toContain(`html.includes('data-site="public"')`);
+    const scroll = read('scripts/ui/landing-webkit.mjs');
+    for (const part of ['nothing is visible', 'process.exit(blank || slow ? 1 : 0)', 'long animation frames over 50 ms', '1.5 * vsync']) expect(scroll).toContain(part);
+  });
+
   it('with reduced motion the story of the sign-up shows its card', () => {
     expect(read(`${site}/IdentityShowcase.tsx`)).toContain("if (reduced) { el.style.setProperty('--card', '1'); setStep(3); return; }");
   });
