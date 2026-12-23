@@ -116,7 +116,7 @@ describe('the scroll', () => {
   it('the checks in CI look at the landing there is, and at all of it', () => {
     expect(read('scripts/ui/mobile-budget.mjs')).toContain(`html.includes('data-site="public"')`);
     const scroll = read('scripts/ui/landing-webkit.mjs');
-    for (const part of ['nothing is visible', 'process.exit(blank || slow ? 1 : 0)', 'long animation frames over 50 ms', 'r.p95 > limits.rafP95', 'r.p95 > WEBKIT_P95']) expect(scroll).toContain(part);
+    for (const part of ['nothing is visible', 'process.exit(blank || slow ? 1 : 0)', 'long animation frames over 50 ms', 'r.p95 > limits.rafP95', 'r.p95 > limit', 'WEBKIT_TIMES_EMPTY = 2.5']) expect(scroll).toContain(part);
   });
 
   it('the budgets are the ones written down, and only the operator raises them', () => {
