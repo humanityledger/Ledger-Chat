@@ -25,6 +25,7 @@ import { UserAvatar } from '@/components/chat/UserAvatar';
 import { HistoryBackupSheet } from '@/components/chat/settings/HistoryBackupSheet';
 import { NodeChoiceSheet } from '@/components/chat/settings/NodeChoiceSheet';
 import { MutedChatsSheet } from '@/components/chat/settings/MutedChatsSheet';
+import { ChatExportSheet } from '@/components/chat/settings/ChatExportSheet';
 import { setSynced } from '@/lib/sync/runtime';
 import ArticleReader from '@/components/chat/article/ArticleReader';
 import ArticleEditor from '@/components/chat/article/ArticleEditor';
@@ -39,7 +40,7 @@ import { FIXTURE_CHATS } from './chatFixtures';
 import { FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
 import { ChatFilesSheet } from '@/components/chat/ChatFilesSheet';
 
-export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'files', 'links', 'report', 'revoke', 'forward', 'photo-edit', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'article', 'article-editor', 'story', 'story-mute', 'thread', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
+export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'files', 'links', 'report', 'revoke', 'forward', 'photo-edit', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'export-chat', 'article', 'article-editor', 'story', 'story-mute', 'thread', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
 export type HarnessSheet = (typeof HARNESS_SHEETS)[number];
 
 export function isHarnessSheet(v: string | null): v is HarnessSheet {
@@ -187,6 +188,16 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
     // Settings › Notifications › Muted chats (053): three fixture chats muted always, until tomorrow and for 8 hours.
     case 'muted':
       return <MutedHarness />;
+    // Contact info › Export chat (216): the passphrase form; nothing is read until Export.
+    case 'export-chat':
+      return (
+        <SettingsSheetFrame>
+          <div className="px-5 pb-5">
+            <h3 className="ld-title mb-3">{tr("Export a chat")}</h3>
+            <ChatExportSheet peer={FIXTURE_PEER.peerAddress} name={FIXTURE_PEER.displayLabel} account={HARNESS_ME} onClose={noop} onPlainText={noop} />
+          </div>
+        </SettingsSheetFrame>
+      );
     case 'forward':
       return (
         <ForwardSheet

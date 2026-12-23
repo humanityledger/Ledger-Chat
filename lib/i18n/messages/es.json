@@ -7514,5 +7514,13 @@
  "{what} from {peer}": "{what} de {peer}",
  "{what} from {peer}. Show options": "{what} de {peer}. Ver opciones",
  "1 earlier message arrived from your other device.": "Ha llegado 1 mensaje anterior desde tu otro dispositivo.",
- "{count} earlier messages arrived from your other device.": "Han llegado {count} mensajes anteriores desde tu otro dispositivo."
+ "{count} earlier messages arrived from your other device.": "Han llegado {count} mensajes anteriores desde tu otro dispositivo.",
+ "A file encrypted with a passphrase you choose": "Un archivo cifrado con una frase que tú eliges",
+ "Export a chat": "Exportar un chat",
+ "The messages this device keeps of this chat": "Los mensajes de este chat que guarda este dispositivo",
+ "Passphrase to encrypt the file": "Frase para cifrar el archivo",
+ "The file is encrypted with your passphrase and saved where your browser keeps downloads. Without it nobody can open the file, not even us.": "El archivo se cifra con tu frase y se guarda donde tu navegador guarda las descargas. Sin ella nadie puede abrirlo, ni siquiera nosotros.",
+ "Photos and files are not copied into it. Restore a backup opens it on a device signed in to this account.": "Las fotos y los archivos no se copian en él. «Restaurar una copia» lo abre en un dispositivo con esta cuenta.",
+ "Save as plain text instead": "Guardar como texto sin cifrar",
+ "Not encrypted: anyone with the file can read it. Only the messages already loaded in the chat.": "Sin cifrar: cualquiera con el archivo puede leerlo. Solo los mensajes ya cargados en el chat."
 }

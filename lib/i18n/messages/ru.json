@@ -7514,5 +7514,13 @@
  "{what} from {peer}": "{what} от {peer}",
  "{what} from {peer}. Show options": "{what} от {peer}. Показать варианты",
  "1 earlier message arrived from your other device.": "С вашего другого устройства пришло 1 более раннее сообщение.",
- "{count} earlier messages arrived from your other device.": "С вашего другого устройства пришли более ранние сообщения: {count}."
+ "{count} earlier messages arrived from your other device.": "С вашего другого устройства пришли более ранние сообщения: {count}.",
+ "A file encrypted with a passphrase you choose": "Файл, зашифрованный выбранной вами фразой",
+ "Export a chat": "Экспорт чата",
+ "The messages this device keeps of this chat": "Сообщения этого чата, сохранённые на этом устройстве",
+ "Passphrase to encrypt the file": "Фраза для шифрования файла",
+ "The file is encrypted with your passphrase and saved where your browser keeps downloads. Without it nobody can open the file, not even us.": "Файл шифруется вашей фразой и сохраняется туда, куда браузер сохраняет загрузки. Без неё никто не сможет открыть файл, даже мы.",
+ "Photos and files are not copied into it. Restore a backup opens it on a device signed in to this account.": "Фото и файлы в него не копируются. «Восстановить копию» открывает его на устройстве, где выполнен вход в этот аккаунт.",
+ "Save as plain text instead": "Сохранить как обычный текст",
+ "Not encrypted: anyone with the file can read it. Only the messages already loaded in the chat.": "Без шифрования: любой, у кого есть файл, может его прочитать. Только сообщения, уже загруженные в чат."
 }

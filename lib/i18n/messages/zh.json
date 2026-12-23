@@ -7514,5 +7514,13 @@
  "{what} from {peer}": "{what}：{peer}",
  "{what} from {peer}. Show options": "{what}：{peer}。显示选项",
  "1 earlier message arrived from your other device.": "已从你的另一台设备收到 1 条较早的消息。",
- "{count} earlier messages arrived from your other device.": "已从你的另一台设备收到 {count} 条较早的消息。"
+ "{count} earlier messages arrived from your other device.": "已从你的另一台设备收到 {count} 条较早的消息。",
+ "A file encrypted with a passphrase you choose": "用你选择的口令加密的文件",
+ "Export a chat": "导出聊天",
+ "The messages this device keeps of this chat": "此设备保存的该聊天消息",
+ "Passphrase to encrypt the file": "用于加密文件的口令",
+ "The file is encrypted with your passphrase and saved where your browser keeps downloads. Without it nobody can open the file, not even us.": "文件用你的口令加密，并保存在浏览器存放下载的位置。没有口令，任何人都打不开，包括我们。",
+ "Photos and files are not copied into it. Restore a backup opens it on a device signed in to this account.": "照片和文件不会复制进去。在登录此账户的设备上，用“恢复备份”即可打开。",
+ "Save as plain text instead": "改为保存为纯文本",
+ "Not encrypted: anyone with the file can read it. Only the messages already loaded in the chat.": "未加密：任何拿到文件的人都能读取。仅包含聊天中已加载的消息。"
 }
