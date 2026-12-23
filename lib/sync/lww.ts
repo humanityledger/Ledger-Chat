@@ -51,6 +51,8 @@ const KEY_RULES: Array<{ re: RegExp; ok: (v: SyncValue) => boolean }> = [
   // D32 (18 Dec 2026): the end of a timed mute ("8 hours", "1 week"). Missing from this list, it was
   // dropped by DeviceState.set, so a timed mute never ended on any device.
   { re: new RegExp(`^muteuntil:${PEER}$`), ok: v => v === null || (typeof v === 'number' && Number.isFinite(v) && v > 0) },
+  // Design 156 (23 Dec 2026): someone's stories muted, only between your own devices (lib/chat/story-mute.ts).
+  { re: new RegExp(`^storymute:${PEER}$`), ok: v => v === true || v === null },
   { re: new RegExp(`^disappearing:${PEER}$`), ok: v => v === null || (typeof v === 'string' && DISAPPEARING.has(v)) },
   { re: new RegExp(`^wallpaper:${PEER}$`), ok: v => v === null || (typeof v === 'string' && WALLPAPER_ID.test(v)) },
   { re: new RegExp(`^delmsg:${MSG_ID}$`), ok: v => v === null || v === true || (typeof v === 'string' && v.length > 0 && v.length <= 64) },

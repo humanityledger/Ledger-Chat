@@ -7346,5 +7346,11 @@
  "What's new could not be loaded. The whole changelog is on the website.": "Не удалось загрузить новости. Полный журнал изменений есть на сайте.",
  "Nothing new yet.": "Пока ничего нового.",
  "Shown in English: the translation could not be loaded.": "Показано на английском: не удалось загрузить перевод.",
- "See the whole changelog": "Весь журнал изменений"
+ "See the whole changelog": "Весь журнал изменений",
+ "Options for stories from {name}": "Настройки историй {name}",
+ "Stories from {name}": "Истории {name}",
+ "Mute their stories": "Скрыть истории",
+ "They won't appear at the top of your chats": "Они не будут показываться над вашими чатами",
+ "{name} isn't told that you muted their stories. Your chat doesn't change.": "{name} не узнает, что вы скрыли истории. Ваш чат не меняется.",
+ "Muted stories": "Скрытые истории"
 }

@@ -7346,5 +7346,11 @@
  "What's new could not be loaded. The whole changelog is on the website.": "无法加载新功能。完整的更新日志在网站上。",
  "Nothing new yet.": "暂时没有新内容。",
  "Shown in English: the translation could not be loaded.": "以英文显示：无法加载翻译。",
- "See the whole changelog": "查看完整更新日志"
+ "See the whole changelog": "查看完整更新日志",
+ "Options for stories from {name}": "{name} 的动态选项",
+ "Stories from {name}": "{name} 的动态",
+ "Mute their stories": "静音其动态",
+ "They won't appear at the top of your chats": "不会再显示在聊天列表顶部",
+ "{name} isn't told that you muted their stories. Your chat doesn't change.": "{name} 不会知道你静音了其动态。你们的聊天不受影响。",
+ "Muted stories": "已静音的动态"
 }

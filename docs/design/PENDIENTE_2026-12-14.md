@@ -15,6 +15,7 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 23-dic, ola 64 (silenciar historias, bloque C, ola 62 del plan):** integrada 156 con su ficha. De las olas 59 a 61 del plan no hay código: 108, 109, 110 y 114 necesitan decidir quién manda en un grupo; 139 y 144 son poderes de la administración sobre los demás; 135 necesita un dato nuevo en el servidor; 141 y 142 son moderación; 146 no tiene qué silenciar, porque las comunidades no mandan avisos. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta. 175 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` c29ceb7.
 **Actualización 22-dic, ola 56 (Novedades, bloque C):** integrada 048 con su ficha. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta; las «Falta una parte» siguen fuera con el motivo de su fila; 045 y 046 están en el PR #639. 172 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` acdc001.
 **Actualización 22-dic, ola 55 (buscar en este dispositivo):** integradas 045 y 046, la primera función nueva del bloque C, con su ficha aprobada por la delegación del 16-12-2026. Las «Solo diseño» y «Falta una parte» que quedan siguen fuera con el motivo de su fila (040 está en el PR #638 de la ola 54). 172 filas en «Integrado» según `scripts/design/map-status.py`.
 
@@ -299,7 +300,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 153 | Historia caducada | **Integrado** (ola 26) | `StoryViewer` con `isExpired` (`lib/chat/story-expiry.ts`): pasadas las 24 h no carga el medio (respondería 404) y muestra «Esta historia ya no está», por qué y Cerrar; sin responder ni vistas. «Volver al chat» del tablero es Cerrar: el visor se abre desde Historias. |
 | 154 | Historias archivadas | Función nueva | No existe archivo de historias. |
 | 155 | Lista de quién puede ver | Solo diseño | Lista de quién puede ver = audiencia de la API. |
-| 156 | Silenciar las historias de alguien | Función nueva | No existe silenciar las historias de alguien. |
+| 156 | Silenciar las historias de alguien | Función nueva | **Integrado** (ola 64), con la ficha `docs/plan/fichas/156-silenciar-historias.md`: Opciones en el visor de las historias de otra persona; silenciada, sale de la fila «Historias» y pasa a «Historias silenciadas» en la pestaña. Marca `storymute:` solo entre tus dispositivos; el servidor no ve nada nuevo. Quedó fuera: nada del tablero; se añade la sección «Historias silenciadas» para poder volver a activarlas. |
 | 157 | Historias en escritorio | **Integrado** (ola 39) | `StoryViewer` desde 1024 px: marco de 420 × 760 en el centro, Anterior y Siguiente visibles a los lados, `h1` oculto; sin el degradado azul. «Responder a Sara» es «Responder en el chat» (147); responder a la historia sigue siendo 151 (función nueva). Tablero corregido. |
 | 158 | Respuestas a tu historia | Función nueva | Depende de responder a historias (151). |
 

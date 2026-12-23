@@ -20,6 +20,10 @@
  *   - No row at all while it loads, offline, signed out, or with no story to show: the list starts
  *     with the chats, as before.
  *
+ * Design 156 (23 Dec 2026): people whose stories you muted (useStoryMutes, synced only between your
+ * own devices) are left out of the row; with nobody else, there is no row. A viewer opened from the
+ * row stays open after you mute that person, until you close it.
+ *
  * Not from the board: "Who sees yours". There is no standing audience setting; who sees a story is
  * picked for each story in the composer (design 149), so the link would lead nowhere new.
  */
@@ -30,6 +34,8 @@ import { PeerAvatar } from '@/components/chat/ui/kit';
 import { StoryViewer } from '@/components/chat/status/StoryViewer';
 import { prefetchVerifiedNames, useVerifiedNamesVersion } from '@/lib/personhood/verified-names';
 import { addSeenStory, buildStoryStrip, readSeenStories, showStoryStrip, type StripAuthor, type StripStory } from '@/lib/chat/story-strip';
+import { splitByStoryMute } from '@/lib/chat/story-mute';
+import { useStoryMutes } from '@/components/chat/status/useStoryMutes';
 
 const ITEM_W = 68;
 
@@ -149,6 +155,9 @@ export function StoriesRow({ me, myName, nameOf, sendViewReceipts, onReply, onOp
   }, [me]);
 
   const strip = useMemo(() => buildStoryStrip(stories, me, seen), [stories, me, seen]);
+  // Design 156: muted people leave the row; the open viewer still finds them in `strip`.
+  const { muted, setMuted } = useStoryMutes(me);
+  const shown = useMemo(() => ({ mine: strip.mine, authors: splitByStoryMute(strip.authors, muted, (a) => a.address).shown }), [strip, muted]);
   // Verified people show the name of their document, as in the Stories tab. The authors are people
   // who saved you as a contact, so they may not be in your own contacts yet.
   useVerifiedNamesVersion();
@@ -156,19 +165,21 @@ export function StoriesRow({ me, myName, nameOf, sendViewReceipts, onReply, onOp
   useEffect(() => { if (authorKey) prefetchVerifiedNames(authorKey.split(',')); }, [authorKey]);
   const markSeen = useCallback((id: string) => setSeen((prev) => addSeenStory(me, prev, id)), [me]);
 
-  if (!me || !stories || !showStoryStrip(strip)) return null;
   const open = viewing ? strip.authors.find((a) => a.address === viewing) : undefined;
+  if (!me || !stories || (!showStoryStrip(shown) && !open)) return null;
   return (
     <>
-      <StoriesRowView
-        me={me}
-        myName={myName}
-        mineCount={strip.mine.length}
-        authors={strip.authors}
-        nameOf={nameOf}
-        onOpenMine={strip.mine.length ? onOpenStories : onNewStory}
-        onOpenAuthor={setViewing}
-      />
+      {showStoryStrip(shown) && (
+        <StoriesRowView
+          me={me}
+          myName={myName}
+          mineCount={shown.mine.length}
+          authors={shown.authors}
+          nameOf={nameOf}
+          onOpenMine={shown.mine.length ? onOpenStories : onNewStory}
+          onOpenAuthor={setViewing}
+        />
+      )}
       {open && (
         <StoryViewer
           // Oldest first, as in the Stories tab: the newest plays last.
@@ -179,6 +190,8 @@ export function StoriesRow({ me, myName, nameOf, sendViewReceipts, onReply, onOp
           onClose={() => setViewing(null)}
           onReply={() => { const to = open.address; setViewing(null); onReply(to); }}
           onSeen={markSeen}
+          muted={muted.has(open.address)}
+          onToggleMute={(on) => setMuted(open.address, on)}
         />
       )}
     </>

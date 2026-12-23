@@ -237,3 +237,7 @@
   .deskNext { right: 32px; }
   .text { min-height: 0; height: 100%; max-width: none; border-radius: 0; background: transparent; font-size: 28px; }
 }
+
+/* Design 156 (23 Dec 2026): Options, "Stories from <name>", in the same white sheet as the viewers list. */
+.optionsBody { display: flex; flex-direction: column; gap: 12px; padding: 4px 16px 20px; overflow-y: auto; color: var(--ld-ink, #15171c); }
+.optionsBody > * { flex-shrink: 0; }

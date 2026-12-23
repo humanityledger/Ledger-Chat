@@ -7346,5 +7346,11 @@
  "What's new could not be loaded. The whole changelog is on the website.": "No se pudieron cargar las novedades. El historial de cambios completo está en la web.",
  "Nothing new yet.": "Todavía no hay novedades.",
  "Shown in English: the translation could not be loaded.": "Se muestra en inglés: no se pudo cargar la traducción.",
- "See the whole changelog": "Ver todo el historial de cambios"
+ "See the whole changelog": "Ver todo el historial de cambios",
+ "Options for stories from {name}": "Opciones de las historias de {name}",
+ "Stories from {name}": "Historias de {name}",
+ "Mute their stories": "Silenciar sus historias",
+ "They won't appear at the top of your chats": "No aparecerán arriba en tus chats",
+ "{name} isn't told that you muted their stories. Your chat doesn't change.": "{name} no sabe que has silenciado sus historias. Vuestro chat no cambia.",
+ "Muted stories": "Historias silenciadas"
 }

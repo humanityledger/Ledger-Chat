@@ -9,6 +9,8 @@ import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { prefetchVerifiedNames, useVerifiedNamesVersion, verifiedNameOf } from '@/lib/personhood/verified-names';
 import { StoryViewer } from './status/StoryViewer';
 import { addSeenStory, readSeenStories } from '@/lib/chat/story-strip';
+import { splitByStoryMute } from '@/lib/chat/story-mute';
+import { useStoryMutes } from './status/useStoryMutes';
 
 /*
  * Status: a short text, a photo or a video of up to 30 seconds, for 24 hours.
@@ -220,6 +222,34 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
     (acc[k] ||= []).push(s);
     return acc;
   }, {});
+  // Design 156: people whose stories you muted move from Recent to Muted, at the end (synced only
+  // between your own devices). They open the same way, and their viewer unmutes them.
+  const { muted: mutedAuthors, setMuted } = useStoryMutes(myAddress);
+  const groups = splitByStoryMute(Object.entries(byAuthor), mutedAuthors, ([author]) => author);
+  const authorRow = ([author, list]: [string, Story[]], dim: boolean) => (
+    <li key={author}>
+      <button
+        type="button"
+        onClick={() => setViewing(author)}
+        className="w-full flex items-start gap-3 px-2 py-2.5 rounded-xl hover:bg-[#f7f8fa] text-left transition-colors"
+        data-muted={dim ? '1' : undefined}
+      >
+        <span className={`inline-flex items-center justify-center leading-none p-[2px] ring-2 shrink-0 ${dim || list.every(st => seen.has(st.id)) ? 'ring-[#d5d8de]' : 'ring-[#15171c]'}`} style={{ borderRadius: '14.5px' }}>
+          <PeerAvatar address={author} name={nameOf(author)} size={42} />
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="flex items-baseline justify-between gap-2">
+            <span className={`flex items-center gap-1 min-w-0 text-[15.5px] font-medium ${dim ? 'text-[#5b606b]' : 'text-[#15171c]'}`}><span className="truncate">{nameOf(author)}</span><GoldTickFor address={author} size={15} /></span>
+            <span className="text-[12.5px] text-[#5b606b] shrink-0">{ago(list[0].createdAt)}</span>
+          </span>
+          <span className="block text-[14px] text-[#4a505c] mt-0.5 line-clamp-2">
+            {list[0].mediaType === 'text' ? list[0].contentUrl : list[0].mediaType === 'video' ? t("Video") : t("Photo")}
+          </span>
+          {list.length > 1 && <span className="block text-[12.5px] text-[#5b606b] mt-0.5">{t("and {value} more", { value: list.length - 1 })}</span>}
+        </span>
+      </button>
+    </li>
+  );
 
   return (
     <div className="flex-1 overflow-y-auto flex flex-col bg-transparent">
@@ -267,7 +297,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
         )}
       </div>
 
-      <SectionLabel>{t("Recent")}</SectionLabel>
+      {(loading || groups.shown.length > 0 || groups.muted.length === 0) && <SectionLabel>{t("Recent")}</SectionLabel>}
       {loading ? (
         <p className="px-4 py-6 text-[14px] text-[#5b606b]">{t("Loading")}</p>
       ) : Object.keys(byAuthor).length === 0 ? (
@@ -277,31 +307,15 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
           text={t("When people who saved you as a contact share a status, it shows up here for 24 hours.")}
         />
       ) : (
-        <ul className="px-2">
-          {Object.entries(byAuthor).map(([author, list]) => (
-            <li key={author}>
-              <button
-                type="button"
-                onClick={() => setViewing(author)}
-                className="w-full flex items-start gap-3 px-2 py-2.5 rounded-xl hover:bg-[#f7f8fa] text-left transition-colors"
-              >
-                <span className={`inline-flex items-center justify-center leading-none p-[2px] ring-2 shrink-0 ${list.every(st => seen.has(st.id)) ? 'ring-[#d5d8de]' : 'ring-[#15171c]'}`} style={{ borderRadius: '14.5px' }}>
-                  <PeerAvatar address={author} name={nameOf(author)} size={42} />
-                </span>
-                <span className="flex-1 min-w-0">
-                  <span className="flex items-baseline justify-between gap-2">
-                    <span className="flex items-center gap-1 min-w-0 text-[15.5px] font-medium text-[#15171c]"><span className="truncate">{nameOf(author)}</span><GoldTickFor address={author} size={15} /></span>
-                    <span className="text-[12.5px] text-[#5b606b] shrink-0">{ago(list[0].createdAt)}</span>
-                  </span>
-                  <span className="block text-[14px] text-[#4a505c] mt-0.5 line-clamp-2">
-                    {list[0].mediaType === 'text' ? list[0].contentUrl : list[0].mediaType === 'video' ? t("Video") : t("Photo")}
-                  </span>
-                  {list.length > 1 && <span className="block text-[12.5px] text-[#5b606b] mt-0.5">{t("and {value} more", { value: list.length - 1 })}</span>}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <>
+          {groups.shown.length > 0 && <ul className="px-2">{groups.shown.map((g) => authorRow(g, false))}</ul>}
+          {groups.muted.length > 0 && (
+            <section aria-labelledby="stories-muted-title" data-testid="stories-muted">
+              <SectionLabel><span id="stories-muted-title">{t("Muted stories")}</span></SectionLabel>
+              <ul className="px-2">{groups.muted.map((g) => authorRow(g, true))}</ul>
+            </section>
+          )}
+        </>
       )}
 
       {viewing && (byAuthor[viewing] || []).length > 0 && (
@@ -314,6 +328,8 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
           onClose={() => setViewing(null)}
           onReply={() => onOpenChat(viewing)}
           onSeen={markSeen}
+          muted={mutedAuthors.has(viewing)}
+          onToggleMute={(on) => setMuted(viewing, on)}
         />
       )}
       {viewingMine && mine.length > 0 && (
