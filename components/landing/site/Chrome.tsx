@@ -4,7 +4,7 @@
  * The footer keeps every link and line of fine print of the previous footers
  * (components/landing/mobile/MobileFooter.tsx), plus the record.
  */
-import { LanguagePicker } from '@/components/i18n/LanguagePicker';
+import { LanguageSelect } from '@/components/i18n/LanguageSelect';
 import React from 'react';
 import Link from 'next/link';
 import { HLLogo } from '@/components/shared/HLLogo';
@@ -41,7 +41,7 @@ export async function SiteHeader({ home = true }: { home?: boolean }) {
           ))}
         </nav>
         <div className={s.headerEnd}>
-          <LanguagePicker variant="compact" />
+          <LanguageSelect />
           <a className={`${s.btn} ${s.btnPrimary} ${s.btnSmall} ${s.headerCta}`} href="/chat">{t("Open Ledger Chat")}</a>
           <details className={s.menu}>
             <summary aria-label={t("Menu")}>

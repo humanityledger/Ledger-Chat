@@ -1,12 +1,12 @@
 # Ficha 086: cámara dentro de la app
 
 ```
-Estado: Propuesta
+Estado: Aprobada por delegación del operador (16-12-2026): no mueve dinero, no toca claves ni la derivación de cuentas y no fija texto legal (docs/plan/DECISIONES_2026-12-16.md, «Funciones nuevas»)
 Pantallas: 086
 Clase PROTOCOLO: (d) propuesta nuestra
 ```
 
-Escrita en la ola 38 (15-dic-2026). Hasta que el operador la apruebe no hay código de esta función.
+Escrita en la ola 38 (15-dic-2026). Integrada en la ola 75 (23-dic-2026), sobre `main` 8efdada; lo hecho, al final («Ola 75: lo que se hizo»).
 
 ## 1. Hoy
 
@@ -66,3 +66,23 @@ Ninguno nuevo. Si se quisiera elegir «cámara de la app o del sistema», sería
 - Safari en iOS limita `getUserMedia` en apps instaladas y pide permiso a menudo: el selector del sistema sigue siendo la vía segura.
 - No se toca el envío, el cifrado ni los límites de tamaño.
 - No se edita la foto (eso es 087, otra ficha).
+
+## Ola 75: lo que se hizo
+
+- `lib/chat/in-app-camera.ts` (lógica pura) y `components/chat/conversation/CameraSheet.tsx` (`CameraFrame` sin lógica y `CameraSheet` con ella).
+- En `components/terminal/LedgerChatV2.tsx`, el botón de cámara del compositor y la entrada «Cámara» del cajón llaman a `openCamera`: en un móvil con `getUserMedia` en una página segura abre la cámara de la app; en un ordenador o sin `getUserMedia`, el `<input capture>` de siempre. Sin conexión, el mismo aviso que al adjuntar.
+- La foto se dibuja desde el visor en un lienzo (lado largo de 2048 como máximo, JPEG al 0,9): sin EXIF por construcción. Pasa al editor de 087 y de ahí al envío de siempre (`sendPickedFile` → `prepareAttachmentMessage`).
+- Vídeo con `MediaRecorder`, MP4 si el navegador lo graba y si no WebM; el botón no sale si no puede grabar. El micrófono se pide solo al empezar a grabar; si no se concede, se graba sin sonido y la pantalla dice «Sin sonido». El vídeo va al envío de siempre.
+- Cambiar de cámara solo con dos o más cámaras (`enumerateDevices`). La cámara frontal se ve como un espejo en el visor; la foto sale sin girar.
+- Se apaga todo (`stopStreams`) al cerrar, al ocultar la página (y una grabación en marcha se descarta: «La grabación se detuvo. No se envió nada»), al desmontar y tras la foto o el vídeo. Una cámara que responde tarde a un arranque que ya no es el último se apaga al momento.
+- Rechazada: la hoja de permiso de 085 (`PermissionSheet`, `kind: 'camera'`) con «Usar la cámara del sistema» e «Intentarlo de nuevo». Sin cámara, cámara ocupada o fallo: dicho con palabra e icono, con «Usar la cámara del sistema».
+- Harness `/chat?e2e=conversation&sheet=camera`, con una cámara hecha de un lienzo (`captureStream`), sin cámara real ni red; captura en `scripts/ui/screenshots.mjs` (pendiente de revisar).
+- Test: `test/unit/chat/camera-board-086.test.ts`.
+
+**Lo que no se hizo y por qué:**
+- No hay tope de duración del vídeo: el vídeo se guarda en memoria hasta enviarlo y pasa por los límites de tamaño del envío de siempre. Un tope sería una cifra del operador.
+- El aviso «Esta foto se enviará con sus datos originales» para fotos de la galería que no se pueden volver a codificar (punto 5) no se hizo: es texto nuevo de privacidad que decide el operador.
+- La pantalla no dice «sin ubicación»: se queda la frase del tablero («La foto se cifra en este dispositivo antes de salir»), que vale para fotos y vídeos.
+- Notas privadas (`PrivateNotesView`) sigue con la cámara del sistema.
+- Sin probar en iPhone Safari ni en Android Chrome (H6), ni con dos clientes.
+

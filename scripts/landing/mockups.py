@@ -5,7 +5,7 @@ scripts/landing/mockups.py: the photo mockups of the landing page.
 From each photograph of a hand holding an iPhone (scripts/landing/mockups-src/) this writes, to
 public/landing/mockups/:
   <name>.webp       the photo, cropped, with the original screen painted white
-  <name>-mask.png   where the app may be drawn: the display, minus the fingers in front of it
+  <name>-mask.webp   where the app may be drawn: the display, minus the fingers in front of it
 and to lib/landing/mockups.ts the matrix3d that maps a 300 x 652.2 screen box (an iPhone 16 Pro
 display, 402 x 874 pt) onto the display of the photo. Each photo is also written mirrored (-l).
 
@@ -27,6 +27,7 @@ Requirements: python3, numpy, opencv-python. Run from the repository root:
 import json, os, sys
 import cv2
 import numpy as np
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, 'scripts/landing/mockups-src')
@@ -186,7 +187,7 @@ def build(fit=False):
             rgba[..., 3] = np.clip(mask * 255 + 0.5, 0, 255).astype(np.uint8)
             ys, xs = np.nonzero(rgba[..., 3])
             bx0, by0, bx1, by1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
-            cv2.imwrite(f'{OUT}/{out}-mask.png', rgba[by0:by1, bx0:bx1], [cv2.IMWRITE_PNG_COMPRESSION, 9])
+            Image.fromarray(rgba[by0:by1, bx0:bx1]).save(f'{OUT}/{out}-mask.webp', 'WEBP', lossless=True, quality=100, method=6)
             data[out] = dict(width=W, height=H, maskBox=[int(bx0), int(by0), int(bx1 - bx0), int(by1 - by0)], matrix=matrix3d(q))
     write_ts(data)
 
@@ -196,7 +197,7 @@ def write_ts(data):
     head = src[:src.index('export const MOCKUPS')]
     lines = ['export const MOCKUPS: Record<MockupId, Mockup> = {']
     for k, v in data.items():
-        lines.append(f"  '{k}': {{ src: '/landing/mockups/{k}.webp', mask: '/landing/mockups/{k}-mask.png', width: {v['width']}, height: {v['height']}, "
+        lines.append(f"  '{k}': {{ src: '/landing/mockups/{k}.webp', mask: '/landing/mockups/{k}-mask.webp', width: {v['width']}, height: {v['height']}, "
                      f"maskBox: [{', '.join(map(str, v['maskBox']))}], matrix: '{v['matrix']}' }},")
     lines.append('};')
     open(TS, 'w').write(head + '\n'.join(lines) + '\n')

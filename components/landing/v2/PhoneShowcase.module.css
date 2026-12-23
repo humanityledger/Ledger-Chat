@@ -238,8 +238,9 @@
   aspect-ratio: 4 / 5;
 }
 
+/* No weight of its own: /connect places it with one class, and this file arrives by itself, before or after. */
+:where(.live) { position: relative; }
 .live {
-  position: relative;
   width: 100%;
   height: 100%;
   border-radius: inherit;

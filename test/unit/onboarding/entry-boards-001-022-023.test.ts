@@ -107,7 +107,7 @@ describe('language at the start (022)', () => {
 
   it('Settings and the compact picker keep working as before', () => {
     expect(src).toContain('return <LanguageRow locale={locale} onPick={handleSelect} />;');
-    expect(src).toContain("if (variant === 'compact') return select;");
+    expect(src).toContain("if (variant === 'compact') return <LanguageSelect onPick={handleSelect} />;");
     expect(src).toContain("pxeEngine.mutate(acct, 'language', next)");
     expect(src).not.toMatch(/onMouseEnter|group-hover/);
   });
