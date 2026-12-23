@@ -34,6 +34,12 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [~] SESSION 23-Dic-ColaCI (Claude, a petición del operador: integrar lo que falte) | claude/ci-sin-cola
   - 640 ejecuciones en cola. `ubuntu-latest` ya es la imagen 26.04 y sus trabajos esperaban unas dos horas; los que piden 22.04 o 24.04 empiezan en segundos (Lighthouse de #706: 8 s). Todos los workflows piden `ubuntu-24.04` por su nombre y `test/unit/ci/runner-image.test.ts` lo mantiene.
  main
+- [~] SESSION 23-Dic-Buzones (Claude, a petición del operador: el mayor avance que se pueda integrar para ocultar quién habla con quién) | claude/buzones-ciegos
+  - Laboratorio de buzones ciegos en /lab, aparte de los chats: lib/blind (lectura privada con dos servidores, claves por ronda, tráfico constante), servidor (`npm run blind:server`), ataque propio (`npm run blind:attack`), modo entre dos teléfonos, cinco idiomas.
+  - Medido: con un servidor, el atacante no supera el azar (49,3 a 50,8 %); con los dos, 100 %. Las horas de conexión delatan al 81,9 % de las parejas en un día en nuestro modelo: sin resolver.
+  - No es: un cambio en los chats, algo revisado por terceros, ni privacidad mientras los dos servidores sean nuestros. Las técnicas están publicadas (CCS 2016, Talek, Express, Myco).
+  - Falta: segunda organización, revisión externa, horas de conexión, notificaciones. docs/research/BLIND_MAILBOXES.md §7.
+  - Evidencia: docs/audit/VERIFICATION_2026-12-23_BUZONES.md.
 - [~] SESSION 23-Dic-W76 (Claude, scheduled run: one wave of PROMPT_INTEGRACION_TOTAL; block B, plan wave 55: the dark theme seen in a conversation) | claude/wave-76-dark-theme-chrome
   - First: open PRs at 13:55 UTC: no `claude/wave-*` PR open (#701, #702, #703 and two dependabot PRs, none a wave); nothing to repair.
   - Wave choice: map-status.py on main 8d35179, 197 rows in «Integrado». «Solo diseño» left: 004 (needs the operator: the wallet option beside the passkey), 049 (the universal scanner is the entry and device-link screen, with wallet signing and the `system_handshake` cookie) and 054 («New chat» today focuses the search; the board is a new sheet, a change of behaviour); 007 008 138 181 207 excluded by this run's standing orders. Block B: 230 needs no money, keys, identity, moderation, legal text or operator figure; the others keep the reasons in their rows (015/030 data, 088 and 195 the operator, 123 moderation, 125 data, 214 passkey, 219 OD-8, 291 needs 290).

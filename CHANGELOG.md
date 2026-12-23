@@ -25,6 +25,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of the folding phone, scroll), and the frames of the folding phone are decoded in a worker. Evidence and what is still over budget: `VERIFICATION_2026-12-23_PORTADA.md`.
 - Dependencies: `npm audit` goes from 26 advisories to none. RainbowKit, which nothing imported, is gone, and an AGPL package
   with it; `koa`, under Aztec's packages, is 3.3.1. Evidence: `VERIFICATION_2026-12-23_DEPENDENCIAS.md`.
+- Laboratory: blind mailboxes, at `/lab` (not linked from the application, not indexed). Two servers, neither of which can tell
+  which box a phone reads, with traffic that is the same talking or silent; both servers and eight phones run inside the page,
+  and between two phones when two servers are given (`npm run blind:server`). Not connected to the chats, not reviewed from
+  outside, and useless as privacy until another organisation runs the second server. What it does, what it does not and our own
+  attack (`npm run blind:attack`): `docs/research/BLIND_MAILBOXES.md`.
 - Chat: themes Lime and Ink, wallpapers Cipher, Cipher on lime and Cipher on ink.
 - Documents: README, STATUS, START_HERE, TRUST, the Aztec listing pack, `llms.txt` and the
   post-quantum page say what is true on this date.
