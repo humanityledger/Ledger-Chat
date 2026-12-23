@@ -81,10 +81,14 @@ export async function lookFree(db: FreeDb, me: string, gifts: readonly string[])
       modelCap: GIFTS[g.gift].finishes[g.finish].cap, modelIssued: series.find((c) => c.finish === g.finish)?._count._all ?? 0, seriesCap: seriesCap(g.gift), seriesIssued: series.reduce((n, c) => n + c._count._all, 0) };
   });
 }
-/** The gifts of a person, the last one first. Other people only see the ones they show; its owner, also which are still wrapped. */
+/**
+ * The gifts of a person, the last one first. Its owner sees all of them, and which are still wrapped. Other people see the
+ * ones the owner shows, and whoever gave one also sees it while it is still wrapped (they know it exists: they sent it).
+ * Once the owner opens it, its owner decides: if they keep it off their profile, the giver stops seeing it there too.
+ */
 export async function freeOf(db: FreeDb, me: string, of: string, from = 0, count = 60): Promise<{ ids: string[]; total: number; sealed: string[] }> {
-  const where = of === me ? { ownerAddress: of } : { ownerAddress: of, shown: true };
-  const [rows, total] = await Promise.all([db.freeGift.findMany({ where, orderBy: { gotAt: 'desc' }, skip: Math.max(0, from), take: Math.min(60, Math.max(1, count)) }), db.freeGift.count({ where })]); return { ids: rows.map((r) => r.id), total, sealed: rows.filter((r) => !r.opened).map((r) => r.id) };
+  const where = of === me ? { ownerAddress: of } : { ownerAddress: of, OR: [{ shown: true }, { giverAddress: me, turn: 0, opened: false }] };
+  const [rows, total] = await Promise.all([db.freeGift.findMany({ where, orderBy: { gotAt: 'desc' }, skip: Math.max(0, from), take: Math.min(60, Math.max(1, count)) }), db.freeGift.count({ where })]); return { ids: rows.map((r) => r.id), total, sealed: of === me ? rows.filter((r) => !r.opened).map((r) => r.id) : [] };
 }
 export async function historyOfFree(db: FreeDb, me: string, gift: string): Promise<{ who: string; at: number }[]> {
   const [v] = await lookFree(db, me, [gift]); if (!v || v.owner === NOBODY || v.owner === SOMEBODY) return [];
