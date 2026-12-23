@@ -18,7 +18,7 @@ import { readSettings, writeSettings, settingsPath } from '../src/settings.js';
 import { runSetup, terminalPrompts } from '../src/setup.js';
 import { startLocalMcp } from '../src/local-mcp.js';
 import { ethAddress } from '../src/labs-transport.js';
-import { notice, LANGUAGES } from '../src/notices.js';
+import { notice, LANGUAGES, withAction } from '../src/notices.js';
 import { FakeTransport, codes } from './helpers.js';
 
 const BIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'ledgerchat-agent.js');
@@ -205,7 +205,8 @@ test('a conversation Claude Code has forgotten starts again instead of failing; 
   d.transport.fromOwner('b');
   await until(() => release);
   t = 11 * 60_000;
-  await until(() => d.texts().includes(notice('es', 'still', 11)));
+  await until(() => d.texts().some((x) => x.startsWith(`${notice('es', 'still', 11)}\n\n→ /stop `)));
+  assert.equal(typeof withAction, 'function');
   release();
   await until(() => d.texts().includes('Hecho 3'));
   d.transport.fromOwner('/log');
@@ -299,7 +300,13 @@ test('setup: resizing the window does not erase the question, nor show a secret 
 test('new notices exist in every language', () => {
   for (const l of LANGUAGES) {
     for (const k of ['locked', 'help']) assert.ok(notice(l, k).length > 10);
-    for (const c of ['/lock', '/log', '/projects', '/project ']) assert.ok(notice(l, 'help').includes(c), `${l} ${c}`);
+    for (const c of ['/lock', '/log', '/projects', '/project ', '/more']) assert.ok(notice(l, 'help').includes(c), `${l} ${c}`);
+    for (const k of ['queued', 'noMore']) assert.ok(notice(l, k).length > 10, `${l} ${k}`);
+    assert.ok(notice(l, 'more', 3).includes('/more') && notice(l, 'more', 3).includes('3'), `${l} more`);
+    for (const kind of ['read', 'edit', 'search', 'run', 'other']) assert.ok(notice(l, 'step', kind, 'src/a.js').includes('src/a.js'), `${l} ${kind}`);
+    for (const kind of ['ask', 'notify']) assert.ok(notice(l, 'step', kind, '').length > 3, `${l} ${kind}`);
+    assert.equal(notice(l, 'step', 'nonsense', 'x'), '');
+    assert.notEqual(notice(l, 'still', 3, 'x', 2), notice(l, 'still', 3), `${l}: still says what it is doing`);
     assert.ok(notice(l, 'permission', 'WebFetch').includes('WebFetch'));
   }
 });
@@ -360,19 +367,24 @@ test('real Claude Code: the owner decides on the phone and Claude Code enforces 
   const go = async (profile, p, reply = null) => {
     play = p;
     const before = transport.sent.length;
-    const run = runTask({ bin: REAL, workdir, prompt: 'go', mcpConfigPath, profile, home, env, timeoutMs: 60_000 });
+    const progress = [];
+    const run = runTask({ bin: REAL, workdir, prompt: 'go', mcpConfigPath, profile, home, env, timeoutMs: 60_000, onProgress: (x) => progress.push(x) });
     if (reply) { await until(() => transport.sent.length > before, 40_000); transport.fromOwner(reply); }
     const r = await run;
     assert.equal(r.ok, true, r.text);
-    return { asked: transport.sent.length - before, result: results.at(-1) };
+    return { asked: transport.sent.length - before, result: results.at(-1), progress, steps: r.steps, sessionId: r.sessionId };
   };
   try {
     const made = join(workdir, 'made.txt');
     let r = await go('code', bash('mkdir made.txt'), 'no');
     assert.equal(existsSync(made), false, 'declined: it did not run');
     assert.match(r.result, /declined/);
-    await go('code', bash('mkdir made.txt'), '1');
+    const ran = await go('code', bash('mkdir made.txt'), '1');
     assert.equal(existsSync(made), true, 'approved: it ran');
+    // 3.2.0: the real stream-json output gives the step as it happens, and the session.
+    assert.deepEqual(ran.progress[0], { step: { kind: 'run', target: 'mkdir made.txt' }, steps: 1 });
+    assert.equal(ran.steps, 1);
+    assert.match(ran.sessionId, /^[\w-]+$/);
     assert.ok(sawClaudeMd, 'the project\'s CLAUDE.md still reaches the model');
 
     r = await go('read', bash('mkdir other.txt'));

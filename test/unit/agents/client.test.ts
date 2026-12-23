@@ -50,6 +50,18 @@ describe('agent cards', () => {
     expect(html).toContain('Approve');
     expect(html).toContain('Decline');
   });
+
+  it('3.2: a notice with an action shows one button for it; a plain notice shows none', () => {
+    const stop = renderToStaticMarkup(React.createElement(AgentMessageCard, { message: parseAgentMessage('[A] On it. I will write when I am done; send /stop to stop me.\n\n→ /stop T7Q2')!, linkName: 'A', peerAddress: AGENT }));
+    expect(stop).toContain('data-testid="agent-action-stop"');
+    expect(stop).toContain('Stop the task');
+    expect(stop).not.toContain('→ /stop');
+    const more = renderToStaticMarkup(React.createElement(AgentMessageCard, { message: parseAgentMessage('[A] Part one.\n\nThere is more: 2 more message(s). Send /more for the next part.\n\n→ /more')!, linkName: 'A', peerAddress: AGENT }));
+    expect(more).toContain('data-testid="agent-action-more"');
+    expect(more).toContain('Show more');
+    const plain = renderToStaticMarkup(React.createElement(AgentMessageCard, { message: parseAgentMessage('[A] Tests are green.')!, linkName: 'A', peerAddress: AGENT }));
+    expect(plain).not.toContain('agent-action');
+  });
 });
 
 describe('middleware exemption', () => {

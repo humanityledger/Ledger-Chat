@@ -19,10 +19,10 @@ It is an MCP server, so it works with Claude Code, Claude Desktop and any MCP cl
 
 ## Status
 
-**Version 3.1.0. Both sides are built; the first live run is under way.** See [CHANGELOG.md](CHANGELOG.md).
+**Version 3.2.0. Both sides are built; the first live run is under way.** See [CHANGELOG.md](CHANGELOG.md).
 
 **Networks.** By default (`LEDGERCHAT_NETWORK=labs`) the agent uses the XMTP Labs network, which Ledger Chat's chat uses today. XMTP Labs announced its shutdown for 1 Feb 2027. Before then Ledger Chat moves to its own backend, and `LEDGERCHAT_NETWORK=self-hosted` follows it. The agent keeps the same address and the same link on both networks.
-- **This package:** 104 tests, one of them against the real Claude Code (run it with `LEDGERCHAT_TEST_CLAUDE=claude npm test`). They cover:
+- **This package:** 133 tests, one of them against the real Claude Code (run it with `LEDGERCHAT_TEST_CLAUDE=claude npm test`). They cover:
   - the bridge, including restarts and state on disk;
   - the seven MCP tools;
   - both transports against fake XMTP SDKs, including catching up after a dropped stream;
@@ -68,7 +68,10 @@ ledgerchat-agent setup    # optional: more folders, and what may be done in each
 
 Leave it running and write to the agent from your phone:
 - **Any message is a task.** Claude Code does it in the current folder and replies in the chat. Follow-ups keep the context.
-- **Commands:** `/status`, `/stop`, `/new`, `/projects`, `/project NAME`, `/log`, `/lock`, `/help`.
+- **Commands:** `/status`, `/stop`, `/new`, `/projects`, `/project NAME`, `/log`, `/more`, `/lock`, `/help`.
+- **You always know what it is doing.** `/status`, and a notice every ten minutes, say what the task is on ("editing src/app.ts, 14 steps so far"). Write while it works and it says it heard you; the message reaches the task or becomes the next one. `/stop` takes effect the moment it arrives.
+- **Long answers are never cut.** They come four messages at a time; `/more` brings the rest. In Ledger Chat, "Stop the task" and "Show more" are buttons on the agent's message, and each acts only on its own task and answer.
+- **After `/stop`, the next message continues the conversation**, and the task is told the previous one was stopped. `/new` starts fresh.
 
 | Profile | Does without asking | Everything else |
 |---|---|---|

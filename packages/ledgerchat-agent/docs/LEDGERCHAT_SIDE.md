@@ -90,6 +90,7 @@ Plain XMTP text, readable in any client, which Ledger Chat turns into cards:
 | Question | `[Name] Question K7Q2` + newline + question + blank line + `1) A   2) B` + blank line + hint |
 | Approval | `[Name] Approval K7Q2` + newline + action + blank line + `Risk: high` + blank line + `1) Approve   2) Decline` + blank line + `Reply 1 to approve. Anything else declines.` |
 | Withdrawal | `[Name] Question K7Q2 withdrawn.` |
+| Notice with one action (3.2) | `[Name] text` + blank line + `→ /stop T7Q2` or `→ /more T7Q2`: the card shows a button (Stop the task, Show more) that sends that command. The id names the task or answer; the agent ignores an id that is not the current one |
 | Reply (the person) | `K7Q2 2`, or their own words |
 
 Codes use `A–Z` without `I` and `O`, and `2–9`.
@@ -99,6 +100,7 @@ Rules:
 - A card is shown only when the DM's peer address is an active link of the signed-in account.
 - The label uses the link's name, never the name in the text.
 - An approval counts only on option 1. Any other reply declines, and silence is never approval.
+- Only `/stop` and `/more`, and only as the last block, become a button (`AGENT_ACTIONS`); anything else after `→ ` stays text. Other XMTP apps show the line itself, which still says what to send.
 - `test/unit/agents/protocol.test.ts` parses the real package output.
 
 ## Phase 2: payment requests (later, separate change)
