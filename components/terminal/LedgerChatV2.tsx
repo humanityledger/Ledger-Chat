@@ -12,6 +12,8 @@ import { HeaderMenu } from '@/components/chat/conversation/HeaderMenu';
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 import { ReportMessageSheet } from '@/components/chat/ReportMessageSheet';
 import { ForwardSheet } from '@/components/chat/ForwardSheet';
+import { PhotoEditorSheet } from '@/components/chat/conversation/PhotoEditorSheet';
+import { opensPhotoEditor } from '@/lib/chat/photo-edit';
 import { ScheduledMessagesSheet } from '@/components/chat/ScheduledMessagesSheet';
 import { whenLabel } from '@/components/chat/ScheduleMessageSheet';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
@@ -1192,6 +1194,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const recordFileRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
+  // Design 087: a photo from the camera or the library opens the editor first, for the chat it was picked in.
+  const [photoEdit, setPhotoEdit] = useState<{ file: File; peer?: string } | null>(null);
 
   // Telegram-style features
   const [showProfile, setShowProfile] = useState(false);
@@ -1789,6 +1793,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // activePeer, so no XMTP lookup, profile fetch or receipt can ever be made for it.
   const [privateNotesOpen, setPrivateNotesOpen] = useState(false);
   useEffect(() => { if (activePeer) setPrivateNotesOpen(false); }, [activePeer]);
+  // Changing chat closes the photo editor: nothing was sent, and the photo belongs to the chat it was picked in.
+  useEffect(() => { setPhotoEdit(null); }, [activePeer]);
   useEffect(() => { if (sidebarTab !== 'chats') setPrivateNotesOpen(false); }, [sidebarTab]);
   useBackLayer(privateNotesOpen, () => setPrivateNotesOpen(false), compactLayout);
   useBackLayer(sidebarTab !== 'communities' && !showList, () => setShowList(true), compactLayout);
@@ -8895,6 +8901,26 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       resetFileInputs(e);
       return;
     }
+    // Design 087: a still photo from the camera or the photo library is edited here first, and
+    // sent from the editor. Documents, videos, GIFs and photos over 20 MB go straight on, as before.
+    const fromPhotos = e.target === cameraRef.current || e.target === galleryRef.current;
+    if (fromPhotos && opensPhotoEditor(file.type, file.size)) {
+      setPhotoEdit({ file, peer: targetPeer });
+      resetFileInputs(e);
+      return;
+    }
+    try {
+      await sendPickedFile(file, targetPeer);
+    } finally {
+      resetFileInputs(e);
+    }
+  };
+
+  const sendPickedFile = async (file: File, targetPeer: string | undefined) => {
+    if (isOffline) {
+      toast.error(tr("You are offline. Attachments are only sent while connected."));
+      return;
+    }
     setIsUploading(true);
     // Above 20 MB the file goes in encrypted pieces (lib/chat/large-file.ts): show how far it is.
     const big = file.size > 20 * 1024 * 1024;
@@ -8923,7 +8949,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       else toast.error(tr(text));
     } finally {
       setIsUploading(false);
-      resetFileInputs(e);
     }
   };
 
@@ -11882,6 +11907,16 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
          </div>,
          document.body
        ) : null}
+
+        {/* Edit a photo before sending it (design 087): on this device; sent only from its Send. */}
+        {photoEdit && (
+          <PhotoEditorSheet
+            key={`${photoEdit.file.name}-${photoEdit.file.size}-${photoEdit.file.lastModified}`}
+            file={photoEdit.file}
+            onClose={() => setPhotoEdit(null)}
+            onSend={(edited) => { const peer = photoEdit.peer; setPhotoEdit(null); void sendPickedFile(edited, peer); }}
+          />
+        )}
 
         {/* Forward a message (design 068): one or several chats, sent with { to }, no chat switching. */}
         <ForwardSheet
