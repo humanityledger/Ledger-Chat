@@ -89,6 +89,7 @@ const PUBLIC_PATHS = new Set([
   '/trust',      // Trust centre (app/trust)
   '/play',       // Overlap, the game (app/play): no account, no API, nothing leaves the device
   '/play/opengraph-image', // its preview image (app/play/opengraph-image.tsx)
+  '/lab',        // Laboratory of the blind mailboxes (app/lab): no account, no API; the two servers run inside the page
   '/dashboard',  // Dashboard (app/dashboard): a public shell; the data is computed in the visitor's browser
   '/opengraph-image', // Social preview image of the landing (app/opengraph-image.tsx)
   '/manifest.json',
@@ -621,8 +622,8 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
     // reads which one, and every cache keys / on the headers that decide it.
     sanitizedHeaders.delete(LANDING_TREE_HEADER);
     const landing = pathname === '/' ? (isPhoneRequest(req.headers) ? 'mobile' : 'desktop') : null;
-    // /play is drawn without the app's shell on every device, like the phone landing: it must open at once.
-    const tree = landing ?? (pathname === '/play' ? 'bare' : null);
+    // /play and /lab are drawn without the app's shell on every device, like the phone landing: it must open at once.
+    const tree = landing ?? (pathname === '/play' || pathname === '/lab' ? 'bare' : null);
     if (tree) sanitizedHeaders.set(LANDING_TREE_HEADER, tree);
     const publicRes = NextResponse.next({ request: { headers: sanitizedHeaders } });
     publicRes.headers.set('x-nonce', publicNonce);
