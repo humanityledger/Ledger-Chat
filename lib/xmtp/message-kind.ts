@@ -64,6 +64,32 @@ function hasControlKeys(o: unknown): boolean {
 }
 
 /**
+ * Our own protocol traffic that travels in a chat but is never a message (23 Dec 2026): the
+ * post-quantum key exchange (lib/crypto/pq-envelope/session.ts: hl.pq_prekey, hl.pq_session),
+ * device sync (lib/sync/lww.ts) and the history relays (lib/sync/history-relay.ts,
+ * lib/communities/mls-history-backfill.ts). A chat whose last line was a prekey showed its raw JSON
+ * under the name and opened empty. Not the sealed envelope `hl.pq`: lib/xmtp/pq-bridge.ts opens
+ * that one into a real message, so hiding it here would lose messages.
+ */
+export const PROTOCOL_PREFIXES = ['__HLSYNC1__', '__HL_DEVHIST_', '__HL_HIST_'] as const;
+const PROTOCOL_JSON_RE = /^\s*\{\s*"type"\s*:\s*"hl\.pq_(?:prekey|session)"/;
+export function isProtocolContent(content: unknown): boolean {
+  if (typeof content !== 'string') return false;
+  const s = content.trimStart();
+  return PROTOCOL_PREFIXES.some((p) => s.startsWith(p)) || PROTOCOL_JSON_RE.test(s);
+}
+
+/** A sealed post-quantum envelope that has not been opened (yet) on this device. */
+export function isSealedPqEnvelope(content: unknown): boolean {
+  return typeof content === 'string' && /^\s*\{\s*"type"\s*:\s*"hl\.pq"/.test(content);
+}
+
+/** Any other JSON in our `hl.` namespace: never shown raw, whatever its type. */
+export function isHlPayload(content: unknown): boolean {
+  return typeof content === 'string' && /^\s*\{\s*"type"\s*:\s*"hl\./.test(content);
+}
+
+/**
  * True when a message's content is an XMTP control payload, whatever shape it reached us in:
  * the decoded object, or the same object already turned into text (a cached copy, a
  * `JSON.stringify` fallback). Ordinary text that only mentions one of these words is not
@@ -71,6 +97,7 @@ function hasControlKeys(o: unknown): boolean {
  */
 export function isControlContent(content: unknown): boolean {
   if (hasControlKeys(content)) return true;
+  if (isProtocolContent(content)) return true;
   if (typeof content !== 'string') return false;
   const s = content.trim();
   if (s === 'group is inactive') return true;
