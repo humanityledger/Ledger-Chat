@@ -61,18 +61,18 @@ export function ForwardSheet({ open, preview, targets, onSend, onClose }: {
         ) : (
           <>
             <p className="ld-label px-1">{t("Chats")}</p>
-            <ul className="ld-card [&>li+li]:border-t [&>li+li]:border-[#eceef2]">
+            <ul className="ld-card [&>li+li]:border-t [&>li+li]:border-[#e8e8e6]">
               {list.map(x => {
                 const on = picked.includes(x.id);
                 return (
                   <li key={x.id}>
-                    <button type="button" role="checkbox" aria-checked={on} onClick={() => toggle(x.id)} className="w-full flex items-center gap-3 px-4 min-h-[64px] py-2.5 text-left hover:bg-[#f7f8fa]">
+                    <button type="button" role="checkbox" aria-checked={on} onClick={() => toggle(x.id)} className="w-full flex items-center gap-3 px-4 min-h-[64px] py-2.5 text-left hover:bg-[#f9f3ea]">
                       <span className="shrink-0">{x.avatar}</span>
                       <span className="flex-1 min-w-0">
-                        <span className="flex items-center gap-1 text-[15px] font-semibold text-[#15171c] min-w-0"><span className="truncate">{x.name}</span>{x.verified ? <GoldTick size={15} /> : null}</span>
-                        <span className="block text-[13px] text-[#5b606b] truncate tabular-nums">{x.subtitle}</span>
+                        <span className="flex items-center gap-1 text-[15px] font-semibold text-[#141900] min-w-0"><span className="truncate">{x.name}</span>{x.verified ? <GoldTick size={15} /> : null}</span>
+                        <span className="block text-[13px] text-[#626554] truncate tabular-nums">{x.subtitle}</span>
                       </span>
-                      <span aria-hidden="true" className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${on ? 'bg-[#15171c] text-white' : 'border-2 border-[#5b606b]'}`}>
+                      <span aria-hidden="true" className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${on ? 'bg-[#141900] text-white' : 'border-2 border-[#626554]'}`}>
                         {on ? <Check size={14} strokeWidth={2.6} /> : null}
                       </span>
                     </button>

@@ -42,9 +42,9 @@ export function CopyDiagnostics({ network, phase }: { network: string; phase: st
     setTimeout(() => setState('idle'), 2500);
   };
   return (
-    <div className="px-1 py-2 flex items-center justify-between gap-3 text-[13px] text-[#5b606b]" data-testid="copy-diagnostics">
+    <div className="px-1 py-2 flex items-center justify-between gap-3 text-[13px] text-[#626554]" data-testid="copy-diagnostics">
       <span>{t('For support: version, network and recent error codes. No keys, amounts or addresses.')}</span>
-      <button type="button" className="shrink-0 underline font-medium text-[#15171c]" onClick={() => void copy()} aria-live="polite">
+      <button type="button" className="shrink-0 underline font-medium text-[#141900]" onClick={() => void copy()} aria-live="polite">
         {state === 'copied' ? t('Copied') : state === 'failed' ? t('Could not copy') : t('Copy diagnostics')}
       </button>
     </div>

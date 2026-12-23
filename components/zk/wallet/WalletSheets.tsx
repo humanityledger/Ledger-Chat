@@ -266,7 +266,7 @@ export function SendFlow({
           {/* From your private balance to this address: the two ends of the payment. */}
           <div className="flex items-center gap-3" aria-hidden="true">
             <TokenMark symbol={symbol} size={44} />
-            <ArrowRight size={18} strokeWidth={1.8} style={{ color: '#a3a9b4' }} />
+            <ArrowRight size={18} strokeWidth={1.8} style={{ color: '#93958a' }} />
             <AddressAvatar address={to} size={44} />
           </div>
           <p className="mt-4 text-[14px] font-medium" style={{ color: INK_3 }}>
@@ -292,7 +292,7 @@ export function SendFlow({
           {isTestToken(symbol) && <KV k="Asset" v={`${symbol}, ${TEST_TOKEN_NOTE.toLowerCase()}`} />}
           <KV k="Network fee" v={ALPHA ? 'Fee Juice' : 'Sponsored'} hint={ALPHA ? tr("Paid by your account, in public.") : tr("Paid by the network’s sponsored fee contract.")} />
         </Card>
-        <p className="font-mono text-[12.5px] leading-[1.6] break-all rounded-[20px] bg-[#f7f8fa] px-4 py-3" style={{ color: INK_2 }} aria-label={tr("Full recipient address")}>
+        <p className="font-mono text-[12.5px] leading-[1.6] break-all rounded-[20px] bg-[#f9f3ea] px-4 py-3" style={{ color: INK_2 }} aria-label={tr("Full recipient address")}>
           {groupHex(to)}
         </p>
         <DisclosurePanel action="send" />
@@ -361,7 +361,7 @@ export function SendFlow({
           autoCorrect="off"
           aria-invalid={toErr ? true : undefined}
           className={`mt-1.5 w-full rounded-[20px] border px-4 py-3 font-mono text-[14px] leading-[1.5] resize-none outline-none break-all ${
-            toErr ? 'border-[#f3c9c4] bg-[#fffafa]' : 'border-transparent bg-[#f7f8fa] focus:bg-white focus:border-[#e4e7ec]'
+            toErr ? 'border-[#f3c9c4] bg-[#f9f3ea]' : 'border-transparent bg-[#f9f3ea] focus:bg-white focus:border-[#e8e8e6]'
           }`}
           style={{ color: INK }}
         />
@@ -380,7 +380,7 @@ export function SendFlow({
       </div>
 
       {scanning && (
-        <div className="overflow-hidden rounded-2xl border border-[#e4e7ec]">
+        <div className="overflow-hidden rounded-2xl border border-[#e8e8e6]">
           <QrScanner
             onScanSuccess={(text: string) => {
               if (!applyRequest(text)) toast.error(tr("That QR code is not an Aztec payment request."));
@@ -464,7 +464,7 @@ export function ReceiveView({ aztecAddress, owner }: { aztecAddress: string; own
           <button
             type="button"
             onClick={() => (navigator as any).share({ text: request }).catch(() => {})}
-            className={`min-h-[44px] px-4 rounded-full text-[14px] font-semibold bg-white border border-[#d4d8de] hover:bg-[#f2f4f7] inline-flex items-center gap-2 ${FOCUS}`}
+            className={`min-h-[44px] px-4 rounded-full text-[14px] font-semibold bg-white border border-[#d3d4ce] hover:bg-[#f2ede4] inline-flex items-center gap-2 ${FOCUS}`}
             style={{ color: INK }}
           >
             <Share2 size={16} strokeWidth={1.9} aria-hidden="true" />{" "}{tr("Share request")}
@@ -490,7 +490,7 @@ export function ReceiveView({ aztecAddress, owner }: { aztecAddress: string; own
           }}
           aria-invalid={amountInvalid ? true : undefined}
           placeholder={tr("Any amount")}
-          className="mt-1.5 w-full min-h-[52px] rounded-2xl border-2 border-[#e4e7ec] px-4 text-[17px] tabular-nums outline-none focus:border-[#15171c] placeholder:text-[#8a909c]"
+          className="mt-1.5 w-full min-h-[52px] rounded-2xl border-2 border-[#e8e8e6] px-4 text-[17px] tabular-nums outline-none focus:border-[#141900] placeholder:text-[#93958a]"
           style={{ color: INK }}
         />
         {amountInvalid && (
@@ -515,14 +515,14 @@ export function ReceiveView({ aztecAddress, owner }: { aztecAddress: string; own
             spellCheck={false}
             aria-invalid={senderErr ? true : undefined}
             aria-label={tr("Sender's Aztec address")}
-            className="min-w-0 flex-1 min-h-[48px] rounded-2xl border-2 border-[#e4e7ec] px-4 font-mono text-[13.5px] outline-none focus:border-[#15171c] placeholder:text-[#8a909c]"
+            className="min-w-0 flex-1 min-h-[48px] rounded-2xl border-2 border-[#e8e8e6] px-4 font-mono text-[13.5px] outline-none focus:border-[#141900] placeholder:text-[#93958a]"
             style={{ color: INK }}
           />
           <button
             type="button"
             onClick={addSender}
             disabled={!sender || !!senderErr || adding}
-            className={`min-h-[48px] px-5 rounded-2xl text-white text-[15px] font-semibold bg-[#15171c] hover:bg-[#262932] disabled:bg-[#e4e7ec] disabled:text-[#5b606b] ${FOCUS}`}
+            className={`min-h-[48px] px-5 rounded-2xl text-white text-[15px] font-semibold bg-[#141900] hover:bg-[#292e17] disabled:bg-[#e8e8e6] disabled:text-[#626554] ${FOCUS}`}
           >
             {adding ? tr("Adding…") : tr("Add")}
           </button>
@@ -615,7 +615,7 @@ export function ShieldFlow({ mode, onDone }: { mode: 'shield' | 'unshield'; onDo
 
       <div className="relative" aria-label={tr("{label} to {label2}", { label: from.label, label2: to.label })}>
         <BalanceLeg title={tr("From")} {...from} decimals={decimals} symbol={symbol} after={moving !== null ? from.units - moving : undefined} />
-        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-[14px] bg-white border border-[#e4e7ec] shadow-[0_4px_12px_-6px_rgba(16,24,40,0.25)] flex items-center justify-center z-[1]" aria-hidden="true">
+        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-[14px] bg-white border border-[#e8e8e6] shadow-[0_4px_12px_-6px_rgba(16,24,40,0.25)] flex items-center justify-center z-[1]" aria-hidden="true">
           <ArrowDown size={17} strokeWidth={2.2} style={{ color: INK }} />
         </span>
         <div className="h-2" />
@@ -655,10 +655,10 @@ function BalanceLeg({
 }: { title: string; label: string; units: bigint; icon: React.ReactNode; decimals: number; symbol: string; after?: bigint; gains?: boolean }) {
   const tr = useT();
   return (
-    <div className="rounded-[20px] bg-[#f7f8fa] px-4 py-3.5 flex items-center gap-3">
+    <div className="rounded-[20px] bg-[#f9f3ea] px-4 py-3.5 flex items-center gap-3">
       <span className="relative shrink-0">
         <TokenMark symbol={symbol} size={38} bare />
-        <span className="absolute -right-1 -bottom-1 w-[18px] h-[18px] rounded-full bg-white border border-[#e4e7ec] flex items-center justify-center [&>svg]:w-[11px] [&>svg]:h-[11px]" style={{ color: INK }}>
+        <span className="absolute -right-1 -bottom-1 w-[18px] h-[18px] rounded-full bg-white border border-[#e8e8e6] flex items-center justify-center [&>svg]:w-[11px] [&>svg]:h-[11px]" style={{ color: INK }}>
           {icon}
         </span>
       </span>

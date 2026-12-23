@@ -34,8 +34,9 @@ describe('no company that does not exist (package 2)', () => {
     }
   });
 
-  it('emails sign with the real provider, read from the legal entity constant', () => {
+  it('emails sign with the trading name and link the legal notice, which names the provider (23 Dec 2026)', () => {
     const email = fs.readFileSync('lib/email.ts', 'utf8');
-    expect(email).toMatch(/LEGAL_ENTITY\.name/);
+    expect(email).toMatch(/\$\{LEGAL_ENTITY\.tradingName\} · <a href="https:\/\/ledgerchat\.org\/docs\/legal-notice"/);
+    expect(email).not.toMatch(/S\.L\.|Ltd|Inc\.|Foundation/);
   });
 });

@@ -109,7 +109,7 @@ describe('PXE Boundary & MLS Lockfile Security', () => {
 
   it('MLS.1: every XMTP package is pinned to an exact, reviewed version', async () => {
     // 5.2.0 is the SDK in the chat today. The npm alias @xmtp/browser-sdk-v8 (SDK 8.0.0, for the
-    // self-hosted backend) was added on 13 Dec 2026 with Stefan's go (docs/xmtp/SELF_HOSTED_MIGRATION.md,
+    // self-hosted backend) was added on 13 Dec 2026 with the operator's go (docs/xmtp/SELF_HOSTED_MIGRATION.md,
     // M3). Until 17 Dec 2026 this test only matched /5\.2\.0/, which failed on that alias and would
     // also have accepted a range such as "^5.2.0". Now: an exact allow-list, no ranges, no new
     // @xmtp package without updating it here.

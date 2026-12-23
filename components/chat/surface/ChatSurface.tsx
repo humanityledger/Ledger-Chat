@@ -47,7 +47,7 @@ const harnessOn = () => harnessName() === 'settings';
 function ChatLoading() {
   // V04/V11: a chat that takes long to download says so after 12 s, with Reload (BootWait).
   return (
-    <div className="flex-1 w-full h-full min-h-[400px] flex items-center justify-center bg-white md:bg-[#f7f8fa]">
+    <div className="flex-1 w-full h-full min-h-[400px] flex items-center justify-center bg-white md:bg-[#f9f3ea]">
       <BootWait label="Opening Ledger Chat" />
     </div>
   );

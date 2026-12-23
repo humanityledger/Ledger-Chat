@@ -107,7 +107,7 @@ function PortalNotDeployed() {
             {s.done ? (
               <CheckCircle2 size={18} strokeWidth={2} className="mt-[1px] shrink-0" style={{ color: OK }} aria-hidden="true" />
             ) : (
-              <Circle size={18} strokeWidth={2} className="mt-[1px] shrink-0" style={{ color: '#98a2b3' }} aria-hidden="true" />
+              <Circle size={18} strokeWidth={2} className="mt-[1px] shrink-0" style={{ color: '#93958a' }} aria-hidden="true" />
             )}
             <span className="min-w-0">
               <span className="block text-[14.5px] font-semibold" style={{ color: s.done ? INK : INK_2 }}>
@@ -239,7 +239,7 @@ function PortalCard({ address, ready }: { address: string; ready: boolean }) {
         {tab === 'receive' && (
           <div className="mt-4 space-y-3" role="tabpanel" aria-label={tr("Receive")}>
             {!ready || !current ? (
-              <div className="h-[260px] rounded-2xl bg-[#f7f8fa] animate-pulse motion-reduce:animate-none" aria-busy="true" />
+              <div className="h-[260px] rounded-2xl bg-[#f9f3ea] animate-pulse motion-reduce:animate-none" aria-busy="true" />
             ) : (
               <>
                 {receivers.length > 1 && (
@@ -252,7 +252,7 @@ function PortalCard({ address, ready }: { address: string; ready: boolean }) {
                         aria-checked={r.index === current.index}
                         onClick={() => setSelected(r.index)}
                         className={`h-9 px-3.5 rounded-full text-[13.5px] font-semibold border whitespace-nowrap ${FOCUS} ${
-                          r.index === current.index ? 'bg-[#15171c] text-white border-[#15171c]' : 'bg-white text-[#15171c] border-[#e4e7ec] hover:bg-[#f7f8fa]'
+                          r.index === current.index ? 'bg-[#141900] text-white border-[#141900]' : 'bg-white text-[#141900] border-[#e8e8e6] hover:bg-[#f9f3ea]'
                         }`}
                       >{tr("Address {value}", { value: r.index + 1 })}
                       </button>
@@ -261,7 +261,7 @@ function PortalCard({ address, ready }: { address: string; ready: boolean }) {
                 )}
                 {current.address && (
                   <>
-                    <div className="rounded-2xl border border-[#e4e7ec] bg-white p-5 flex flex-col items-center">
+                    <div className="rounded-2xl border border-[#e8e8e6] bg-white p-5 flex flex-col items-center">
                       <BrandedQr value={tr("ethereum:{address}@{l1ChainId}", { address: current.address, l1ChainId: cfg.l1ChainId })} title={tr("QR code for {l1Name} address", { l1Name })} style={{ width: 196 }} />
                       <span className="mt-3 text-[12.5px] font-medium" style={{ color: INK_3 }}>
                         {l1Name} · {cfg.assets.map((a) => a.symbol).join(' · ')}
@@ -284,7 +284,7 @@ function PortalCard({ address, ready }: { address: string; ready: boolean }) {
                     setSelected(n - 1);
                     writeJson(COUNT_KEY(evm), n);
                   }}
-                  className={`w-full min-h-[48px] rounded-2xl border border-dashed border-[#d0d5dd] text-[14.5px] font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#f7f8fa] disabled:opacity-40 ${FOCUS}`}
+                  className={`w-full min-h-[48px] rounded-2xl border border-dashed border-[#d3d4ce] text-[14.5px] font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#f9f3ea] disabled:opacity-40 ${FOCUS}`}
                   style={{ color: INK }}
                 >
                   <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
@@ -305,7 +305,7 @@ function PortalCard({ address, ready }: { address: string; ready: boolean }) {
               </TextButton>
             </div>
             {pending === 0 ? (
-              <div className="mt-3 rounded-2xl border border-dashed border-[#d0d5dd] px-4 py-6 text-center">
+              <div className="mt-3 rounded-2xl border border-dashed border-[#d3d4ce] px-4 py-6 text-center">
                 <ArrowDownLeft size={20} strokeWidth={2} className="mx-auto" style={{ color: INK_3 }} aria-hidden="true" />
                 <p className="mt-2 text-[14px]" style={{ color: INK_2 }}>{checkedAt ? tr("No deposits to your receiver addresses yet.") : tr("Check {l1Name} for deposits to your receiver addresses.", { l1Name })}</p>
               </div>
@@ -315,7 +315,7 @@ function PortalCard({ address, ready }: { address: string; ready: boolean }) {
                   const a = assetOf(d.token);
                   const key = `${d.token}:${d.index}`;
                   return (
-                    <li key={key} className="flex items-center gap-3 py-3 border-t border-[#eef0f3] first:border-t-0">
+                    <li key={key} className="flex items-center gap-3 py-3 border-t border-[#f2ede4] first:border-t-0">
                       {a && hasUsdcMark(a.symbol) && <TokenLogo symbol={a.symbol} size={32} />}
                       <span className="flex-1 min-w-0">
                         <span className="block text-[15px] font-semibold tabular-nums" style={{ color: INK }}>
@@ -330,7 +330,7 @@ function PortalCard({ address, ready }: { address: string; ready: boolean }) {
                 {plan.waiting.map((d) => {
                   const a = assetOf(d.token);
                   return (
-                    <li key={`${d.token}:${d.index}`} className="flex items-center gap-3 py-3 border-t border-[#eef0f3] first:border-t-0">
+                    <li key={`${d.token}:${d.index}`} className="flex items-center gap-3 py-3 border-t border-[#f2ede4] first:border-t-0">
                       {a && hasUsdcMark(a.symbol) && <TokenLogo symbol={a.symbol} size={32} />}
                       <span className="flex-1 min-w-0">
                         <span className="block text-[15px] font-semibold tabular-nums" style={{ color: INK }}>
@@ -382,7 +382,7 @@ function PrimaryButtonSmall({ children, onClick, disabled, busy }: { children: R
       onClick={onClick}
       disabled={disabled}
       aria-busy={busy || undefined}
-      className={`min-h-[40px] px-4 rounded-full text-[14px] font-semibold bg-[#15171c] text-white hover:bg-[#262932] disabled:bg-[#e4e7ec] disabled:text-[#5b606b] ${FOCUS}`}
+      className={`min-h-[40px] px-4 rounded-full text-[14px] font-semibold bg-[#141900] text-white hover:bg-[#292e17] disabled:bg-[#e8e8e6] disabled:text-[#626554] ${FOCUS}`}
     >
       {busy ? tr("Proving…") : children}
     </button>
@@ -434,15 +434,15 @@ function WithdrawForm({ assets, ready, l1Name, ownAddresses, evm }: { assets: Po
   if (step === 'review') {
     return (
       <div className="mt-4 space-y-3" role="tabpanel" aria-label={tr("Review withdrawal")}>
-        <div className="rounded-2xl border border-[#e4e7ec] px-4">
+        <div className="rounded-2xl border border-[#e8e8e6] px-4">
           <KV k="You withdraw" v={`${amount} ${asset.symbol}`} />
           <KV k="To" v={<span className="font-mono text-[13.5px]">{shortHex(to)}</span>} />
           <KV k="Arrives on" v={l1Name} hint={tr("After Aztec proves the epoch, then one Ethereum transaction")} />
           <KV k="Visible on Aztec" v="Address and amount" />
         </div>
         <Notice tone="warn">{tr("A withdrawal is public: the {l1Name} address and the amount are attached to this transaction, together with the network fee your account pays. Anyone can see that this account withdrew to that address.", { l1Name })}</Notice>
-        <label className="flex items-start gap-3 rounded-2xl border border-[#e4e7ec] px-4 py-3 cursor-pointer">
-          <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} className="mt-0.5 w-5 h-5 accent-[#15171c]" />
+        <label className="flex items-start gap-3 rounded-2xl border border-[#e8e8e6] px-4 py-3 cursor-pointer">
+          <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} className="mt-0.5 w-5 h-5 accent-[#141900]" />
           <span className="text-[14px] leading-snug" style={{ color: INK }}>{tr("I understand this withdrawal publicly links my account to this {l1Name} address.", { l1Name })}</span>
         </label>
         <div className="grid grid-cols-[auto_1fr] gap-2">
@@ -450,7 +450,7 @@ function WithdrawForm({ assets, ready, l1Name, ownAddresses, evm }: { assets: Po
             type="button"
             onClick={() => setStep('form')}
             disabled={busy}
-            className={`min-h-[52px] px-5 rounded-2xl text-[16px] font-semibold border border-[#e4e7ec] bg-white hover:bg-[#f2f4f7] disabled:opacity-40 ${FOCUS}`}
+            className={`min-h-[52px] px-5 rounded-2xl text-[16px] font-semibold border border-[#e8e8e6] bg-white hover:bg-[#f2ede4] disabled:opacity-40 ${FOCUS}`}
             style={{ color: INK }}
           >
             {tr("Back")}
@@ -474,7 +474,7 @@ function WithdrawForm({ assets, ready, l1Name, ownAddresses, evm }: { assets: Po
             aria-checked={a.symbol === asset.symbol}
             onClick={() => setAsset(a)}
             className={`h-10 ${hasUsdcMark(a.symbol) ? 'pl-1.5' : 'pl-4'} pr-4 rounded-full text-[14px] font-semibold border inline-flex items-center gap-2 ${FOCUS} ${
-              a.symbol === asset.symbol ? 'bg-[#15171c] text-white border-[#15171c]' : 'bg-white text-[#15171c] border-[#e4e7ec] hover:bg-[#f7f8fa]'
+              a.symbol === asset.symbol ? 'bg-[#141900] text-white border-[#141900]' : 'bg-white text-[#141900] border-[#e8e8e6] hover:bg-[#f9f3ea]'
             }`}
           >
             {hasUsdcMark(a.symbol) && <TokenLogo symbol={a.symbol} size={28} />}
@@ -484,7 +484,7 @@ function WithdrawForm({ assets, ready, l1Name, ownAddresses, evm }: { assets: Po
       </div>
       <label className="block">
         <span className="block text-[14px] font-medium" style={{ color: INK_3 }}>{tr("Amount")}</span>
-        <span className="mt-1.5 flex items-center h-14 px-4 rounded-2xl border-2 border-[#e4e7ec] focus-within:border-[#15171c]">
+        <span className="mt-1.5 flex items-center h-14 px-4 rounded-2xl border-2 border-[#e8e8e6] focus-within:border-[#141900]">
           <input
             value={amount}
             onChange={(e) => setAmount(e.target.value.replace(',', '.').trim())}
@@ -509,7 +509,7 @@ function WithdrawForm({ assets, ready, l1Name, ownAddresses, evm }: { assets: Po
           placeholder="0x…"
           autoComplete="off"
           spellCheck={false}
-          className="mt-1.5 w-full h-12 px-4 rounded-2xl border-2 border-[#e4e7ec] focus:border-[#15171c] focus:outline-none font-mono text-[14px]"
+          className="mt-1.5 w-full h-12 px-4 rounded-2xl border-2 border-[#e8e8e6] focus:border-[#141900] focus:outline-none font-mono text-[14px]"
           style={{ color: INK }}
         />
       </label>
@@ -608,7 +608,7 @@ function PendingWithdrawals({ evm, ready, l1Name }: { evm: string; ready: boolea
         const amount = asset ? formatUnits(BigInt(w.amount), asset.decimals) : w.amount;
         const proof = proofs[w.txHash];
         return (
-          <div key={w.txHash} className="rounded-2xl border border-[#e4e7ec] px-4 py-3 space-y-2">
+          <div key={w.txHash} className="rounded-2xl border border-[#e8e8e6] px-4 py-3 space-y-2">
             <KV k="Amount" v={`${amount} ${w.symbol}`} />
             <KV k="To" v={<span className="font-mono text-[13.5px]">{shortHex(w.recipient)}</span>} />
             {proof ? (

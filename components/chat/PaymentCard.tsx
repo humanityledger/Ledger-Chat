@@ -23,7 +23,7 @@ import { paymentReceipt } from '@/lib/payments/activity-report';
 import { toast } from 'sonner';
 import { useT } from '@/lib/i18n/client';
 
-const BTN = 'lg-ink h-9 px-3.5 rounded-[10px] text-[13px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-[#15171c] text-white hover:bg-[#2b2f38]';
+const BTN = 'lg-ink h-9 px-3.5 rounded-[10px] text-[13px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-[#141900] text-white hover:bg-[#292e17]';
 const shortTx = (h: string) => (h.length > 18 ? `${h.slice(0, 8)}…${h.slice(-6)}` : h);
 
 function useWallet(): WalletSnapshot | null {
@@ -108,14 +108,14 @@ export const PaymentCard = React.memo(function PaymentCard({ raw, isMe, senderIn
   return (
     <PaymentCardFrame eyebrow={`${isMe ? 'Your payment' : 'Private payment'} · ${msg.token.symbol}`} status={{ tone: words.tone, label: words.pill }} testId="payment-card" state={state.kind}>
       <CardAmount value={shownValue} symbol={msg.token.symbol} />
-      <p className="mt-2 text-[13px] font-semibold text-[#15171c]">{tr(words.title)}</p>
-      <p className="mt-0.5 text-[12.5px] leading-snug text-[#3d424b]">{tr(words.detail)}</p>
-      <dl className="mt-3 border-t border-[#eef0f3] pt-1.5">
+      <p className="mt-2 text-[13px] font-semibold text-[#141900]">{tr(words.title)}</p>
+      <p className="mt-0.5 text-[12.5px] leading-snug text-[#4b4f3b]">{tr(words.detail)}</p>
+      <dl className="mt-3 border-t border-[#f2ede4] pt-1.5">
         <SpecRow label={tr("Network")}>{tr(networkLabel())}</SpecRow>
         {msg.txHash && (
           <SpecRow label={tr("Transaction")}>
             {link ? (
-              <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-mono text-[12px] text-[#2754d6] hover:underline">
+              <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-mono text-[12px] text-[#141900] hover:underline">
                 {shortTx(msg.txHash)} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
               </a>
             ) : (
@@ -127,7 +127,7 @@ export const PaymentCard = React.memo(function PaymentCard({ raw, isMe, senderIn
       {receiptEntry && (
         <button
           type="button"
-          className="mt-3 text-[12.5px] font-semibold text-[#2754d6] hover:underline"
+          className="mt-3 text-[12.5px] font-semibold text-[#141900] hover:underline"
           onClick={() => {
             const meta = AZTEC_WALLET_CONFIG.tokens.find((t) => t.address.toLowerCase() === msg.token.address.toLowerCase());
             void navigator.clipboard?.writeText(paymentReceipt(receiptEntry, meta, networkLabel(), link || undefined)).then(() => toast.success(tr("Receipt copied")), () => toast.error(tr("Could not copy")));
@@ -137,11 +137,11 @@ export const PaymentCard = React.memo(function PaymentCard({ raw, isMe, senderIn
         </button>
       )}
       {!isMe && walletOpen && AZTEC_WALLET_CONFIG.network === 'mainnet' && (state.kind === 'received' || state.kind === 'included') && wallet?.feeJuice?.balance === 0n && (
-        <div className="mt-3 rounded-lg border border-[#e4e7ec] bg-[#f9fafb] px-3 py-2 text-[12.5px] text-[#3d424b]" data-testid="return-fee-juice">
+        <div className="mt-3 rounded-lg border border-[#e8e8e6] bg-[#f9f3ea] px-3 py-2 text-[12.5px] text-[#4b4f3b]" data-testid="return-fee-juice">
           <p>{tr("To pay back, you need Fee Juice.")}</p>
           <button
             type="button"
-            className="mt-1.5 font-semibold text-[#2754d6] hover:underline"
+            className="mt-1.5 font-semibold text-[#141900] hover:underline"
             onClick={() => {
               void getPrivateWallet().feeRequestLink()
                 .then((link) => navigator.clipboard?.writeText(link))

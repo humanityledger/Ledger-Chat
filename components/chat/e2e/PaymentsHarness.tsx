@@ -78,13 +78,13 @@ export default function PaymentsHarness() {
   }, [as, post]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div data-testid="payments-harness" data-as={as} className="min-h-screen bg-[#F7F8FA] p-4 space-y-3">
+    <div data-testid="payments-harness" data-as={as} className="min-h-screen bg-[#F9F3EA] p-4 space-y-3">
       {/* No sonner toaster here: in the chat, toasts are drawn by the island (LiveActivityLayer, mounted by the
           root layout), as in production. A second toaster drew every notice twice (3 Dec 2026). */}
       <IncomingPaymentNotifier />
       <div className="flex items-center justify-between">
-        <h1 className="text-[17px] font-semibold text-[#15171C]">{as === 'alice' ? 'Alice' : 'Bob'}</h1>
-        <button type="button" data-testid="request-payment" className="h-9 px-4 rounded-full bg-[#15171C] text-white text-[13.5px] font-semibold" onClick={() => setComposer(true)}>
+        <h1 className="text-[17px] font-semibold text-[#141900]">{as === 'alice' ? 'Alice' : 'Bob'}</h1>
+        <button type="button" data-testid="request-payment" className="h-9 px-4 rounded-full bg-[#141900] text-white text-[13.5px] font-semibold" onClick={() => setComposer(true)}>
           Request a payment
         </button>
       </div>

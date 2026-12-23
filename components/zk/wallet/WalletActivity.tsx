@@ -85,7 +85,7 @@ export function ActivityList({ items, hidden, emptyHint }: { items: Activity[]; 
                 aria-checked={on}
                 onClick={() => setFilter(f.value)}
                 className={`min-h-[36px] px-3.5 rounded-full text-[13px] font-semibold whitespace-nowrap border transition-colors ${FOCUS} ${
-                  on ? 'bg-[#15171c] border-[#15171c] text-white' : 'bg-white border-[#d4d8de] text-[#15171c] hover:bg-[#f7f8fa]'
+                  on ? 'bg-[#141900] border-[#141900] text-white' : 'bg-white border-[#d3d4ce] text-[#141900] hover:bg-[#f9f3ea]'
                 }`}
               >
                 {t(f.label)}
@@ -97,7 +97,7 @@ export function ActivityList({ items, hidden, emptyHint }: { items: Activity[]; 
 
       {items.length === 0 ? (
         <div className="px-6 pt-4 pb-9 flex flex-col items-center text-center gap-2">
-          <span className="w-12 h-12 rounded-full bg-[#f2f4f7] flex items-center justify-center" aria-hidden="true">
+          <span className="w-12 h-12 rounded-full bg-[#f2ede4] flex items-center justify-center" aria-hidden="true">
             <Clock size={20} strokeWidth={1.8} style={{ color: INK_2 }} />
           </span>
           <span className="text-[15px] font-semibold" style={{ color: INK }}>
@@ -130,7 +130,7 @@ export function ActivityList({ items, hidden, emptyHint }: { items: Activity[]; 
               <button
                 type="button"
                 onClick={() => setLimit((l) => l + 30)}
-                className={`w-full min-h-[44px] rounded-xl text-[14px] font-semibold bg-[#f7f8fa] hover:bg-[#eef0f3] ${FOCUS}`}
+                className={`w-full min-h-[44px] rounded-xl text-[14px] font-semibold bg-[#f9f3ea] hover:bg-[#f2ede4] ${FOCUS}`}
                 style={{ color: INK }}
               >{t("Show {min} more", { min: Math.min(30, shown.length - limit) })}</button>
             </div>
@@ -161,7 +161,7 @@ function ActivityRow({ a, hidden }: { a: Activity; hidden?: boolean }) {
   const time = new Date(a.createdAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
   const reason = (a.status === 'failed' || a.status === 'pending') && a.error ? a.error : null;
   return (
-    <li className="px-5 py-3 flex items-start gap-3 border-t border-[#f2f4f7] first:border-t-0">
+    <li className="px-5 py-3 flex items-start gap-3 border-t border-[#f2ede4] first:border-t-0">
       <span
         className={`relative mt-0.5 w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${plus && a.status === 'settled' ? pieceClass.goldIcon : pieceClass.inkIcon}`}
         style={{ color: plus && a.status === 'settled' ? '#7a5512' : INK }}
@@ -232,9 +232,9 @@ export function NotesCard({ items, hidden }: { items: Activity[]; hidden?: boole
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className={`w-full min-h-[56px] flex items-center gap-3 px-5 py-3 text-left hover:bg-[#fafbfc] ${FOCUS}`}
+        className={`w-full min-h-[56px] flex items-center gap-3 px-5 py-3 text-left hover:bg-[#f9f3ea] ${FOCUS}`}
       >
-        <span className="w-10 h-10 rounded-full bg-[#f2f4f7] flex items-center justify-center shrink-0" aria-hidden="true">
+        <span className="w-10 h-10 rounded-full bg-[#f2ede4] flex items-center justify-center shrink-0" aria-hidden="true">
           <Layers size={17} strokeWidth={2} style={{ color: INK }} />
         </span>
         <span className="flex-1 min-w-0">
@@ -246,7 +246,7 @@ export function NotesCard({ items, hidden }: { items: Activity[]; hidden?: boole
         <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} style={{ color: INK_3 }} aria-hidden="true" />
       </button>
       {open && (
-        <div className="border-t border-[#eef0f3]">
+        <div className="border-t border-[#f2ede4]">
           <p className="px-5 pt-3 text-[13px] leading-relaxed" style={{ color: INK_2 }}>
             {t("Private notes this wallet has received or created by shielding. Notes you have since spent still appear here; your balance is always the current total.")}
           </p>

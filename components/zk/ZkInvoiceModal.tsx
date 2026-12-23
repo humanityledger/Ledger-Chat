@@ -219,7 +219,7 @@ export function ZkInvoiceModal({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-black/[0.06] pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#15171c]/10 flex items-center justify-center text-[#15171c]">
+            <div className="w-10 h-10 rounded-2xl bg-[#141900]/10 flex items-center justify-center text-[#141900]">
               <FileText size={20} strokeWidth={2.5} />
             </div>
             <div>
@@ -242,7 +242,7 @@ export function ZkInvoiceModal({
         {existingInvoice ? (
           // ─── Pay / View Existing Invoice ──────────────────────────────
           <div className="space-y-4">
-            <div className="bg-[#f7f8fa] border border-black/[0.06] rounded-2xl p-4 space-y-2">
+            <div className="bg-[#f9f3ea] border border-black/[0.06] rounded-2xl p-4 space-y-2">
               <div className="flex justify-between items-start">
                 <div>
                   <h3 className="text-[15px] font-semibold text-gray-900">{__t(existingInvoice.title)}</h3>
@@ -251,7 +251,7 @@ export function ZkInvoiceModal({
                 <span
                   className={`text-[12px] font-semibold px-2.5 py-0.5 rounded-full ${
                     existingInvoice.status === 'paid'
-                      ? 'bg-[#15171c]/20 text-[#15171c]'
+                      ? 'bg-[#141900]/20 text-[#141900]'
                       : 'bg-amber-100 text-amber-700'
                   }`}
                 >
@@ -264,7 +264,7 @@ export function ZkInvoiceModal({
             {/* Line items table */}
             <div className="border border-black/[0.06] rounded-2xl overflow-hidden">
               <table className="w-full text-left text-[12px]">
-                <thead className="bg-[#f2f4f7] text-gray-500 font-semibold border-b border-black/[0.06]">
+                <thead className="bg-[#f2ede4] text-gray-500 font-semibold border-b border-black/[0.06]">
                   <tr>
                     <th className="p-3">{__t("Description")}</th>
                     <th className="p-3 text-center">{__t("Qty")}</th>
@@ -286,12 +286,12 @@ export function ZkInvoiceModal({
             </div>
 
             {/* Summary */}
-            <div className="bg-[#f7f8fa] rounded-2xl p-4 flex justify-between items-center">
+            <div className="bg-[#f9f3ea] rounded-2xl p-4 flex justify-between items-center">
               <div className="text-[12px] text-gray-500">{__t("Due Date: {0}", { 0: <span className="font-semibold text-gray-800">{new Date(existingInvoice.dueDate).toLocaleDateString()}</span> })}
               </div>
               <div className="text-right">
                 <span className="text-[12.5px] text-gray-400 font-medium block">{__t("Total Amount")}</span>
-                <span className="text-[20px] font-semibold text-[#15171c] tabular-nums">
+                <span className="text-[20px] font-semibold text-[#141900] tabular-nums">
                   {existingInvoice.totalAmount} {existingInvoice.token}
                 </span>
               </div>
@@ -306,7 +306,7 @@ export function ZkInvoiceModal({
             {existingInvoice.status === 'unpaid' && payee?.ok && (
               <div className="space-y-2">
                 {payeeAztec.address && (
-                  <div className="rounded-2xl border border-black/[0.08] bg-[#f9fafb] p-3 text-[12px] space-y-1.5">
+                  <div className="rounded-2xl border border-black/[0.08] bg-[#f9f3ea] p-3 text-[12px] space-y-1.5">
                     <div className="flex justify-between items-center">
                       <span className="text-gray-600 font-medium">{__t("Issuer Aztec Address:")}</span>
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${payeeAztec.verified ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}`}>
@@ -327,7 +327,7 @@ export function ZkInvoiceModal({
                 <button
                   onClick={() => { void handlePayInvoice(false); }}
                   disabled={isPaying || !privateRail.ok || (AZTEC_WALLET_CONFIG.network === 'mainnet' && !acked(ack))}
-                  className="lg-ink w-full min-h-[44px] py-3.5 bg-[#15171c] text-white text-[14px] font-semibold rounded-2xl hover:bg-[#000000] transition flex items-center justify-center gap-2 shadow-sm disabled:opacity-40"
+                  className="lg-ink w-full min-h-[44px] py-3.5 bg-[#141900] text-white text-[14px] font-semibold rounded-2xl hover:bg-[#141900] transition flex items-center justify-center gap-2 shadow-sm disabled:opacity-40"
                 >
                   <Shield size={16} />{" "}{__t("Pay privately on")}{" "}{__t(networkLabel())} ({existingInvoice.totalAmount} {existingInvoice.token})
                 </button>
@@ -341,7 +341,7 @@ export function ZkInvoiceModal({
                 <button
                   onClick={() => setShowPublicRail(true)}
                   disabled={isPaying}
-                  className="lg-recessed w-full min-h-[44px] py-3 bg-[#f2f4f7] text-[#15171c] text-[14px] font-semibold rounded-2xl hover:bg-[#e4e7ec] transition flex items-center justify-center gap-2 disabled:opacity-40"
+                  className="lg-recessed w-full min-h-[44px] py-3 bg-[#f2ede4] text-[#141900] text-[14px] font-semibold rounded-2xl hover:bg-[#e8e8e6] transition flex items-center justify-center gap-2 disabled:opacity-40"
                 >
                   <CreditCard size={16} />{" "}{__t("Pay publicly on Ethereum (")}{existingInvoice.totalAmount} {existingInvoice.token})
                 </button>
@@ -376,7 +376,7 @@ export function ZkInvoiceModal({
                 placeholder={__t("e.g. Protocol Security Audit Milestone 1")}
                 value={title}
                 onChange={e => setTitle(e.target.value)}
-                className="lg-recessed w-full mt-1 bg-[#f2f4f7] border border-black/[0.06] rounded-xl px-3 py-2 text-[13px] font-semibold text-gray-900 outline-none focus:border-[#15171c]"
+                className="lg-recessed w-full mt-1 bg-[#f2ede4] border border-black/[0.06] rounded-xl px-3 py-2 text-[13px] font-semibold text-gray-900 outline-none focus:border-[#141900]"
               />
             </div>
 
@@ -389,7 +389,7 @@ export function ZkInvoiceModal({
                   value={recipientTag}
                   onChange={e => setRecipientTag(e.target.value)}
                   placeholder={__t("0x... or zk:handle")}
-                  className="lg-recessed w-full mt-1 bg-[#f2f4f7] border border-black/[0.06] rounded-xl px-3 py-2 text-[13px] tabular-nums outline-none focus:border-[#15171c]"
+                  className="lg-recessed w-full mt-1 bg-[#f2ede4] border border-black/[0.06] rounded-xl px-3 py-2 text-[13px] tabular-nums outline-none focus:border-[#141900]"
                 />
               </div>
               <div>
@@ -397,7 +397,7 @@ export function ZkInvoiceModal({
                 <select
                   value={token}
                   onChange={e => setToken(e.target.value as any)}
-                  className="lg-recessed w-full mt-1 bg-[#f2f4f7] border border-black/[0.06] rounded-xl px-3 py-2 text-[13px] font-semibold outline-none"
+                  className="lg-recessed w-full mt-1 bg-[#f2ede4] border border-black/[0.06] rounded-xl px-3 py-2 text-[13px] font-semibold outline-none"
                 >
                   <option value="USDC">{__t("USDC")}</option>
                   <option value="ETH">{__t("ETH")}</option>
@@ -413,7 +413,7 @@ export function ZkInvoiceModal({
                 <button
                   type="button"
                   onClick={handleAddItem}
-                  className="text-[12.5px] font-semibold text-[#15171c] hover:underline flex items-center gap-1"
+                  className="text-[12.5px] font-semibold text-[#141900] hover:underline flex items-center gap-1"
                 >
                   <Plus size={12} />{" "}{__t("Add Item")}
                 </button>
@@ -427,7 +427,7 @@ export function ZkInvoiceModal({
                     placeholder={__t("Deliverable description or milestone")}
                     value={item.description}
                     onChange={e => handleUpdateItem(idx, 'description', e.target.value)}
-                    className="lg-recessed flex-3 bg-[#f2f4f7] border border-black/[0.06] rounded-xl px-3 py-2 text-[12px] outline-none focus:border-[#15171c]"
+                    className="lg-recessed flex-3 bg-[#f2ede4] border border-black/[0.06] rounded-xl px-3 py-2 text-[12px] outline-none focus:border-[#141900]"
                   />
                   <input
                     type="number"
@@ -435,7 +435,7 @@ export function ZkInvoiceModal({
                     placeholder={__t("Qty")}
                     value={item.quantity || ''}
                     onChange={e => handleUpdateItem(idx, 'quantity', Math.max(1, parseInt(e.target.value, 10) || 0))}
-                    className="lg-recessed w-16 bg-[#f2f4f7] border border-black/[0.06] rounded-xl px-2 py-2 text-[12px] text-center outline-none"
+                    className="lg-recessed w-16 bg-[#f2ede4] border border-black/[0.06] rounded-xl px-2 py-2 text-[12px] text-center outline-none"
                   />
                   <input
                     type="number"
@@ -444,7 +444,7 @@ export function ZkInvoiceModal({
                     placeholder={__t("Price")}
                     value={item.unitPrice || ''}
                     onChange={e => handleUpdateItem(idx, 'unitPrice', Math.max(0, parseFloat(e.target.value) || 0))}
-                    className="lg-recessed w-24 bg-[#f2f4f7] border border-black/[0.06] rounded-xl px-2 py-2 text-[12px] tabular-nums outline-none"
+                    className="lg-recessed w-24 bg-[#f2ede4] border border-black/[0.06] rounded-xl px-2 py-2 text-[12px] tabular-nums outline-none"
                   />
                   {items.length > 1 && (
                     <button
@@ -460,7 +460,7 @@ export function ZkInvoiceModal({
             </div>
 
             {/* Total calculation */}
-            <div className="bg-[#f7f8fa] border border-black/[0.06] rounded-2xl p-4 flex justify-between items-center">
+            <div className="bg-[#f9f3ea] border border-black/[0.06] rounded-2xl p-4 flex justify-between items-center">
               <div className="text-[12px] text-gray-500">{__t("Settlement Rail: {0}", { 0: <span className="font-semibold text-gray-800">{__t("Private Aztec Alpha L2 or Public Ethereum L1")}</span> })}
               </div>
               <div className="text-right">
@@ -476,7 +476,7 @@ export function ZkInvoiceModal({
               disabled={!isFormValid}
               className={`w-full py-3.5 text-white text-[14px] font-semibold rounded-2xl transition flex items-center justify-center gap-2 shadow-sm ${
                 isFormValid
-                  ? 'bg-[#15171c] hover:bg-[#000000] cursor-pointer'
+                  ? 'bg-[#141900] hover:bg-[#141900] cursor-pointer'
                   : 'bg-gray-300 text-gray-500 cursor-not-allowed opacity-60'
               }`}
             >

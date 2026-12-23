@@ -64,23 +64,23 @@ export class GlobalErrorBoundary extends Component<Props, State> {
         <div
           style={{
             minHeight: "100vh",
-            background: "#fff",
+            background: "#fff9f2",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             padding: "24px",
-            fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+            fontFamily: "var(--font-text)",
           }}
         >
           <div
             style={{
               maxWidth: "400px",
               width: "100%",
-              background: "#fff",
-              border: "1px solid rgba(0,0,0,0.08)",
+              background: "#fff9f2",
+              border: "1px solid rgba(20,25,0,0.08)",
               borderRadius: "24px",
               padding: "36px 28px",
-              boxShadow: "0 32px 80px rgba(0,0,0,0.1)",
+              boxShadow: "0 32px 80px rgba(20,25,0,0.1)",
               position: "relative",
               overflow: "hidden",
             }}
@@ -121,7 +121,7 @@ export class GlobalErrorBoundary extends Component<Props, State> {
               <h1 style={{
                 fontSize: "20px",
                 fontWeight: 900,
-                color: "#0A0A0A",
+                color: "#141900",
                 letterSpacing: "-0.02em",
                 marginBottom: "8px",
                 textTransform: "uppercase",
@@ -131,7 +131,7 @@ export class GlobalErrorBoundary extends Component<Props, State> {
 
               <p style={{
                 fontSize: "11px",
-                color: "rgba(0,0,0,0.4)",
+                color: "rgba(20,25,0,0.4)",
                 fontFamily: "monospace",
                 textTransform: "uppercase",
                 letterSpacing: "0.15em",
@@ -149,8 +149,8 @@ export class GlobalErrorBoundary extends Component<Props, State> {
                   style={{
                     width: "100%",
                     height: "52px",
-                    background: "#0A0A0A",
-                    color: "#fff",
+                    background: "#141900",
+                    color: "#fff9f2",
                     border: "none",
                     borderRadius: "14px",
                     fontSize: "11px",
@@ -179,8 +179,8 @@ export class GlobalErrorBoundary extends Component<Props, State> {
                     width: "100%",
                     height: "48px",
                     background: "transparent",
-                    color: "#0A0A0A",
-                    border: "1px solid rgba(0,0,0,0.1)",
+                    color: "#141900",
+                    border: "1px solid rgba(20,25,0,0.1)",
                     borderRadius: "14px",
                     fontSize: "11px",
                     fontWeight: 900,
@@ -207,7 +207,7 @@ export class GlobalErrorBoundary extends Component<Props, State> {
                     width: "100%",
                     height: "44px",
                     background: "transparent",
-                    color: "rgba(0,0,0,0.35)",
+                    color: "rgba(20,25,0,0.35)",
                     border: "none",
                     borderRadius: "14px",
                     fontSize: "10px",
@@ -225,16 +225,16 @@ export class GlobalErrorBoundary extends Component<Props, State> {
               <div style={{
                 marginTop: "24px",
                 width: "100%",
-                background: "rgba(0,0,0,0.02)",
-                border: "1px solid rgba(0,0,0,0.05)",
+                background: "rgba(20,25,0,0.02)",
+                border: "1px solid rgba(20,25,0,0.05)",
                 borderRadius: "10px",
                 padding: "12px 14px",
                 textAlign: "left",
               }}>
-                <div style={{ fontSize: "8px", fontFamily: "monospace", textTransform: "uppercase", letterSpacing: "0.3em", color: "rgba(0,0,0,0.3)", marginBottom: "6px" }}>
+                <div style={{ fontSize: "8px", fontFamily: "monospace", textTransform: "uppercase", letterSpacing: "0.3em", color: "rgba(20,25,0,0.3)", marginBottom: "6px" }}>
                   {t("Error Integrity")}
                 </div>
-                <div style={{ fontSize: "9px", fontFamily: "monospace", color: "rgba(0,0,0,0.35)", wordBreak: "break-all", lineHeight: 1.5 }}>
+                <div style={{ fontSize: "9px", fontFamily: "monospace", color: "rgba(20,25,0,0.35)", wordBreak: "break-all", lineHeight: 1.5 }}>
                   {errorMsg.slice(0, 120)}
                 </div>
               </div>

@@ -45,10 +45,10 @@ export function SharedTextBanner({ place, onInsert }: { place: 'list' | 'compose
 
   return (
     <div role="status" className="mx-3 mt-2 px-3 py-2.5 rounded-xl bg-white border border-black/10 flex items-start gap-3">
-      <Share2 size={16} strokeWidth={1.9} className="mt-0.5 shrink-0 text-[#475061]" aria-hidden="true" />
+      <Share2 size={16} strokeWidth={1.9} className="mt-0.5 shrink-0 text-[#4b4f3b]" aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <p className="text-[12.5px] font-semibold text-[#15171c]">{t('Shared from another app')}</p>
-        <p className="mt-0.5 text-[13px] text-[#475061] break-words whitespace-pre-line line-clamp-3">{preview}</p>
+        <p className="text-[12.5px] font-semibold text-[#141900]">{t('Shared from another app')}</p>
+        <p className="mt-0.5 text-[13px] text-[#4b4f3b] break-words whitespace-pre-line line-clamp-3">{preview}</p>
         {place === 'composer' && onInsert ? (
           <button
             type="button"
@@ -56,18 +56,18 @@ export function SharedTextBanner({ place, onInsert }: { place: 'list' | 'compose
               onInsert(text);
               void clearPendingShare();
             }}
-            className="lg-ink mt-2 min-h-[36px] px-3 rounded-lg bg-[#15171c] text-white text-[13px] font-semibold"
+            className="lg-ink mt-2 min-h-[36px] px-3 rounded-lg bg-[#141900] text-white text-[13px] font-semibold"
           >
             {t('Add to this message')}
           </button>
         ) : (
-          <p className="mt-1 text-[12.5px] text-[#5b606b]">{t('Open the chat you want to send it to. Nothing is sent until you press Send.')}</p>
+          <p className="mt-1 text-[12.5px] text-[#626554]">{t('Open the chat you want to send it to. Nothing is sent until you press Send.')}</p>
         )}
       </div>
       <button
         type="button"
         onClick={() => void clearPendingShare()}
-        className="icon-btn shrink-0 w-8 h-8 rounded-full hover:bg-[#eff1f4] flex items-center justify-center text-[#475061]"
+        className="icon-btn shrink-0 w-8 h-8 rounded-full hover:bg-[#f2ede4] flex items-center justify-center text-[#4b4f3b]"
         aria-label={t('Discard what was shared')}
       >
         <X size={16} strokeWidth={1.9} />

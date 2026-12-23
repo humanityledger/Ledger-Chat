@@ -28,7 +28,7 @@ export const WALLPAPER_OPTIONS: WallpaperOption[] = WALLPAPERS.map((w) => ({
   id: w.id,
   label: w.id === "default" ? "Default" : w.label,
   background: w.id,
-  preview: w.id === "default" ? { backgroundColor: "#f7f8fa" } : w.style,
+  preview: w.id === "default" ? { backgroundColor: "#f9f3ea" } : w.style,
 }));
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -71,7 +71,7 @@ export function WallpaperPickerSheet({
           >
             {/* Handle */}
             <div className="flex justify-center pt-3 pb-1">
-              <div className="w-10 h-1 rounded-full bg-[#e4e7ec]" />
+              <div className="w-10 h-1 rounded-full bg-[#e8e8e6]" />
             </div>
 
             {/* Header */}
@@ -113,7 +113,7 @@ export function WallpaperPickerSheet({
                       style={opt.preview}
                     />
                     {/* Label */}
-                    <div className="px-2 py-1.5 text-center" style={{ background: 'var(--ld-surface, #fff)' }}>
+                    <div className="px-2 py-1.5 text-center" style={{ background: 'var(--ld-surface, #fff9f2)' }}>
                       <span className="ld-small" style={{ color: 'var(--ld-ink)', fontWeight: isActive ? 600 : 500 }}>
                         {t(opt.label)}
                       </span>

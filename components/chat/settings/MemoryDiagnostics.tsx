@@ -41,16 +41,16 @@ export function MemoryDiagnostics() {
 
   const last = snap?.proverRuns.at(-1);
   const row = (label: string, value: string) => (
-    <div className="flex items-center justify-between py-2 border-b border-[#f0f1f4] last:border-0">
-      <span className="text-[13px] text-[#4a505c]">{label}</span>
-      <span className="text-[13px] font-semibold text-[#15171c] tabular-nums">{value}</span>
+    <div className="flex items-center justify-between py-2 border-b border-[#f2ede4] last:border-0">
+      <span className="text-[13px] text-[#4b4f3b]">{label}</span>
+      <span className="text-[13px] font-semibold text-[#141900] tabular-nums">{value}</span>
     </div>
   );
   return (
     <div className="lg-card rounded-2xl p-5 mb-6" aria-busy={!snap}>
       <div className="flex items-center gap-2 mb-2">
         <Cpu size={16} aria-hidden="true" />
-        <p className="text-[12px] text-[#5b606b] font-semibold">{t("Memory")}</p>
+        <p className="text-[12px] text-[#626554] font-semibold">{t("Memory")}</p>
       </div>
       {row(t("JS heap"), snap?.jsHeapUsedMb != null ? `${snap.jsHeapUsedMb} MB` : t("Not reported by this browser"))}
       {row(t("Private node"), nodeActive == null ? '…' : nodeActive ? t("Active") : t("Hibernated (0 MB)"))}
@@ -62,11 +62,11 @@ export function MemoryDiagnostics() {
         type="button"
         onClick={hibernate}
         disabled={busy}
-        className="mt-4 w-full min-h-[44px] rounded-xl bg-[#15171c] lg-ink text-white text-[14px] font-semibold disabled:opacity-50"
+        className="mt-4 w-full min-h-[44px] rounded-xl bg-[#141900] lg-ink text-white text-[14px] font-semibold disabled:opacity-50"
       >
         {busy ? t("Working…") : t("Hibernate private node and trim memory")}
       </button>
-      <p className="text-[12px] text-[#5b606b] mt-2">{t("Keys, notes and messages stay on this device. The node reopens on your next private payment.")}</p>
+      <p className="text-[12px] text-[#626554] mt-2">{t("Keys, notes and messages stay on this device. The node reopens on your next private payment.")}</p>
     </div>
   );
 }

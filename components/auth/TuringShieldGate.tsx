@@ -127,7 +127,7 @@ function VerifyingPulse() {
       {[0, 1, 2].map(i => (
         <motion.div
           key={i}
-          className="w-2 h-2 rounded-full bg-[#15171c]"
+          className="w-2 h-2 rounded-full bg-[#141900]"
           animate={{ scale: [1, 1.6, 1], opacity: [0.4, 1, 0.4] }}
           transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.2, ease: 'easeInOut' }}
         />
@@ -143,11 +143,11 @@ function RingProgress({ progress }: { progress: number }) {
   const offset = c - (progress / 100) * c;
   return (
     <svg width="72" height="72" viewBox="0 0 72 72" className="absolute inset-0">
-      <circle cx="36" cy="36" r={r} fill="none" stroke="#f2f4f7" strokeWidth="3" />
+      <circle cx="36" cy="36" r={r} fill="none" stroke="#f2ede4" strokeWidth="3" />
       <motion.circle
         cx="36" cy="36" r={r}
         fill="none"
-        stroke="#15171c"
+        stroke="#141900"
         strokeWidth="3"
         strokeLinecap="round"
         strokeDasharray={c}
@@ -221,10 +221,10 @@ function PinInput({
                   ${error
                     ? 'bg-red-50 border-red-400'
                     : filled
-                    ? 'bg-[#15171c] border-[#15171c]'
+                    ? 'bg-[#141900] border-[#141900]'
                     : isActive
-                    ? 'bg-white border-[#15171c] shadow-[0_0_0_3px_rgba(21,23,28,0.08)]'
-                    : 'bg-[#f2f4f7] border-transparent'
+                    ? 'bg-white border-[#141900] shadow-[0_0_0_3px_rgba(21,23,28,0.08)]'
+                    : 'bg-[#f2ede4] border-transparent'
                   }
                 `}
                 style={{ width: 48, height: 56 }}
@@ -240,7 +240,7 @@ function PinInput({
                   <motion.div
                     animate={{ opacity: [1, 0, 1] }}
                     transition={{ duration: 1, repeat: Infinity }}
-                    className="w-[2px] h-5 bg-[#15171c] rounded-full"
+                    className="w-[2px] h-5 bg-[#141900] rounded-full"
                   />
                 )}
               </motion.div>
@@ -256,11 +256,11 @@ function PinInput({
 function InfoCard({ icon, title, body }: { icon: React.ReactNode; title: string; body: string }) {
   return (
     <div className="flex items-start gap-3 text-left">
-      <div className="w-8 h-8 rounded-xl bg-[#eff1f4] flex items-center justify-center shrink-0 mt-0.5">
+      <div className="w-8 h-8 rounded-xl bg-[#f2ede4] flex items-center justify-center shrink-0 mt-0.5">
         {icon}
       </div>
       <div>
-        <p className="text-[13px] font-semibold text-[#15171c] mb-0.5">{title}</p>
+        <p className="text-[13px] font-semibold text-[#141900] mb-0.5">{title}</p>
         <p className="text-[12px] text-black/45 leading-relaxed">{body}</p>
       </div>
     </div>
@@ -679,9 +679,9 @@ export function TuringShieldGate({
   // clears the gate: the PIN pad must never appear, not even for the moment the check takes.
   if (!mounted || (!cleared && !settingPin && !pinLockEnabled())) {
     return (
-      // The same background as the chat page under it (white on phones, #f4f6fa on desktop)
+      // The same background as the chat page under it (white on phones, #f9f3ea on desktop)
       // and the same mark as the next screens: no grey flash before the white chat appears.
-      <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-white md:bg-[#f4f6fa]">
+      <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-white md:bg-[#f9f3ea]">
         <BootMark />
       </div>
     );
@@ -710,7 +710,7 @@ export function TuringShieldGate({
             {setupStep < 3 && (
               <div className="h-1 bg-black/[0.05] w-full">
                 <motion.div
-                  className="h-full w-full bg-[#15171c] rounded-full"
+                  className="h-full w-full bg-[#141900] rounded-full"
                   style={{ originX: 0 }}
                   initial={false}
                   animate={{ scaleX: stepProgress / 100 }}
@@ -734,26 +734,26 @@ export function TuringShieldGate({
                   >
                     {/* Icon: clean lock mark, no shield */}
                     <div className="relative w-20 h-20 mb-6">
-                      <div className="absolute inset-0 bg-[#eff1f4] rounded-full" />
+                      <div className="absolute inset-0 bg-[#f2ede4] rounded-full" />
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <Lock size={34} strokeWidth={1.7} className="text-[#15171c]" aria-hidden="true" />
+                        <Lock size={34} strokeWidth={1.7} className="text-[#141900]" aria-hidden="true" />
                       </div>
                       <motion.div
-                        className="absolute inset-0 rounded-full border-2 border-[#15171c]"
+                        className="absolute inset-0 rounded-full border-2 border-[#141900]"
                         animate={{ scale: [1, 1.14, 1], opacity: [0.5, 0, 0.5] }}
                         transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
                       />
                     </div>
 
-                    <h2 className="text-[22px] font-semibold text-[#15171c] tracking-tight mb-2 text-center">
+                    <h2 className="text-[22px] text-[#141900] mb-2 text-center font-display font-normal leading-[1.06] tracking-[-0.045em]">
                       {tr("Welcome to Ledger Chat")}
                     </h2>
-                    <p className="text-[13px] text-black/50 text-center leading-relaxed mb-7 px-2">{tr("Before you start, set up your{value}{0}. A 6 digit code that protects your account every time you open the app.", { value: ' ', 0: <span className="font-semibold text-[#15171c]">{tr("access PIN")}</span> })}</p>
+                    <p className="text-[13px] text-black/50 text-center leading-relaxed mb-7 px-2">{tr("Before you start, set up your{value}{0}. A 6 digit code that protects your account every time you open the app.", { value: ' ', 0: <span className="font-semibold text-[#141900]">{tr("access PIN")}</span> })}</p>
 
-                    <div className="w-full bg-[#f7f8fa] rounded-2xl p-5 space-y-4 mb-6">
+                    <div className="w-full bg-[#f9f3ea] rounded-2xl p-5 space-y-4 mb-6">
                       <InfoCard
                         icon={
-                          <Lock size={16} strokeWidth={2} className="text-[#15171c]" aria-hidden="true" />
+                          <Lock size={16} strokeWidth={2} className="text-[#141900]" aria-hidden="true" />
                         }
                         title={tr("What is the PIN?")}
                         body={tr("Your personal access code for Ledger Chat. Without it no one can open your account, not even us.")}
@@ -761,7 +761,7 @@ export function TuringShieldGate({
                       <div className="h-px bg-black/[0.05]" />
                       <InfoCard
                         icon={
-                          <Mail size={16} strokeWidth={2} className="text-[#15171c]" aria-hidden="true" />
+                          <Mail size={16} strokeWidth={2} className="text-[#141900]" aria-hidden="true" />
                         }
                         title={tr("Forgot your PIN?")}
                         body={tr("Reset it anytime with a 6 digit code sent to your email. You will never be permanently locked out.")}
@@ -769,7 +769,7 @@ export function TuringShieldGate({
                       <div className="h-px bg-black/[0.05]" />
                       <InfoCard
                         icon={
-                          <Clock size={16} strokeWidth={2} className="text-[#15171c]" aria-hidden="true" />
+                          <Clock size={16} strokeWidth={2} className="text-[#141900]" aria-hidden="true" />
                         }
                         title={tr("When do you enter it?")}
                         body={tr("Every time you sign in. If you sign out and come back, your PIN is required before anyone can access your account — even with your wallet seed phrase.")}
@@ -778,7 +778,7 @@ export function TuringShieldGate({
 
                     <button
                       onClick={() => setSetupStep(1)}
-                      className="lg-ink w-full h-[52px] bg-[#15171c] hover:bg-black text-white rounded-2xl font-semibold text-[15px] transition-colors active:scale-[0.98]"
+                      className="lg-ink w-full h-[52px] bg-[#141900] hover:bg-black text-white rounded-2xl font-semibold text-[15px] transition-colors active:scale-[0.98]"
                     >
                       {tr("Set up my PIN")}
                     </button>
@@ -804,9 +804,9 @@ export function TuringShieldGate({
                     className="flex flex-col items-center"
                   >
                     <div className="w-14 h-14 rounded-full bg-black/[0.04] flex items-center justify-center mb-5">
-                      <Lock size={24} strokeWidth={1.8} className="text-[#15171c]" aria-hidden="true" />
+                      <Lock size={24} strokeWidth={1.8} className="text-[#141900]" aria-hidden="true" />
                     </div>
-                    <h2 className="text-[21px] font-semibold text-[#15171c] tracking-tight mb-2 text-center">
+                    <h2 className="text-[21px] font-semibold text-[#141900] tracking-tight mb-2 text-center">
                       {tr("Choose your PIN")}
                     </h2>
                     <p className="text-[13px] text-black/45 text-center leading-relaxed mb-7">
@@ -834,7 +834,7 @@ export function TuringShieldGate({
                     <button
                       onClick={() => handleSetPin()}
                       disabled={newPin.length < 6 || savingPin}
-                      className="lg-ink w-full h-[52px] bg-[#15171c] hover:bg-black text-white rounded-2xl font-semibold text-[15px] mt-6 transition-colors disabled:opacity-30 disabled:cursor-not-allowed active:scale-[0.98]"
+                      className="lg-ink w-full h-[52px] bg-[#141900] hover:bg-black text-white rounded-2xl font-semibold text-[15px] mt-6 transition-colors disabled:opacity-30 disabled:cursor-not-allowed active:scale-[0.98]"
                     >
                       {tr("Continue")}
                     </button>
@@ -857,10 +857,10 @@ export function TuringShieldGate({
                     transition={{ duration: 0.3 }}
                     className="flex flex-col items-center"
                   >
-                    <div className="w-14 h-14 rounded-full bg-[#eff1f4] flex items-center justify-center mb-5">
-                      <Check size={24} strokeWidth={1.8} className="text-[#15171c]" aria-hidden="true" />
+                    <div className="w-14 h-14 rounded-full bg-[#f2ede4] flex items-center justify-center mb-5">
+                      <Check size={24} strokeWidth={1.8} className="text-[#141900]" aria-hidden="true" />
                     </div>
-                    <h2 className="text-[21px] font-semibold text-[#15171c] tracking-tight mb-2 text-center">
+                    <h2 className="text-[21px] font-semibold text-[#141900] tracking-tight mb-2 text-center">
                       {tr("Confirm your PIN")}
                     </h2>
                     <p className="text-[13px] text-black/45 text-center leading-relaxed mb-7">
@@ -888,7 +888,7 @@ export function TuringShieldGate({
                     <button
                       onClick={() => handleSetPin()}
                       disabled={(confirmPin.length < 6) || savingPin}
-                      className="lg-ink w-full h-[52px] bg-[#15171c] hover:bg-black text-white rounded-2xl font-semibold text-[15px] mt-6 transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-[0.98]"
+                      className="lg-ink w-full h-[52px] bg-[#141900] hover:bg-black text-white rounded-2xl font-semibold text-[15px] mt-6 transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-[0.98]"
                     >
                       {savingPin ? (
                         <>
@@ -923,11 +923,11 @@ export function TuringShieldGate({
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
                       transition={{ type: 'spring', stiffness: 300, damping: 22, delay: 0.1 }}
-                      className="w-20 h-20 rounded-full bg-[#15171c] flex items-center justify-center mb-6 shadow-[0_8px_32px_rgba(37,211,102,0.35)]"
+                      className="w-20 h-20 rounded-full bg-[#141900] flex items-center justify-center mb-6 shadow-[0_8px_32px_rgba(37,211,102,0.35)]"
                     >
                       <Check size={34} strokeWidth={1.7} className="text-white" aria-hidden="true" />
                     </motion.div>
-                    <h2 className="text-[22px] font-semibold text-[#15171c] tracking-tight mb-2 text-center">
+                    <h2 className="text-[22px] text-[#141900] mb-2 text-center font-display font-normal leading-[1.06] tracking-[-0.045em]">
                       {tr("PIN saved")}
                     </h2>
                     <p className="text-[13px] text-black/50 text-center leading-relaxed mb-3 px-2">
@@ -942,7 +942,7 @@ export function TuringShieldGate({
 
                     <button
                       onClick={() => setSettingPin(false)}
-                      className="lg-ink w-full h-[52px] bg-[#15171c] hover:bg-black text-white rounded-2xl font-semibold text-[15px] transition-colors active:scale-[0.98]"
+                      className="lg-ink w-full h-[52px] bg-[#141900] hover:bg-black text-white rounded-2xl font-semibold text-[15px] transition-colors active:scale-[0.98]"
                     >
                       {tr("Go to Ledger Chat")}
                     </button>
@@ -965,10 +965,10 @@ export function TuringShieldGate({
   return (
     <div
       className="fixed inset-0 z-[99999] overflow-y-auto flex flex-col items-center justify-center p-4"
-      style={{ WebkitOverflowScrolling: 'touch', background: 'linear-gradient(160deg, #f7f8fa 0%, #f2f4f7 100%)' }}
+      style={{ WebkitOverflowScrolling: 'touch', background: 'linear-gradient(160deg, #f9f3ea 0%, #f2ede4 100%)' }}
     >
       {/* Subtle ambient accent */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-[#eff1f4] blur-[100px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-[#f2ede4] blur-[100px] rounded-full pointer-events-none" />
 
       <AnimatePresence mode="wait">
         <motion.div
@@ -989,7 +989,7 @@ export function TuringShieldGate({
                 <img src="/worldmap.png" alt={tr("Humanity Ledger")} className="w-full h-full object-contain" />
               )}
             </div>
-            <h1 className="text-[26px] font-semibold tracking-tight text-[#15171c] leading-tight">
+            <h1 className="text-[26px] text-[#141900] font-display font-normal leading-[1.06] tracking-[-0.045em]">
               {locked ? tr("Too many attempts") : tr("Ledger Chat")}
             </h1>
             <p className="text-[13px] text-black/40 font-medium mt-1.5">
@@ -1012,7 +1012,7 @@ export function TuringShieldGate({
                   className="h-[3px] bg-black/[0.04] w-full"
                 >
                   <motion.div
-                    className="h-full w-full bg-[#15171c] rounded-full"
+                    className="h-full w-full bg-[#141900] rounded-full"
                     style={{ originX: 0 }}
                     initial={false}
                     animate={{ scaleX: verifyProgress / 100 }}
@@ -1081,7 +1081,7 @@ export function TuringShieldGate({
                       <button
                         onClick={() => handleSubmit(pin)}
                         disabled={pin.length < 6}
-                        className="lg-ink w-full h-[52px] bg-[#15171c] hover:bg-black text-white rounded-2xl font-semibold text-[15px] transition-all active:scale-[0.97] disabled:opacity-25 disabled:cursor-not-allowed mb-4 mt-2"
+                        className="lg-ink w-full h-[52px] bg-[#141900] hover:bg-black text-white rounded-2xl font-semibold text-[15px] transition-all active:scale-[0.97] disabled:opacity-25 disabled:cursor-not-allowed mb-4 mt-2"
                       >
                         {tr("Unlock")}
                       </button>
@@ -1092,13 +1092,13 @@ export function TuringShieldGate({
                       <button
                         onClick={handleRequestOtp}
                         disabled={resetFlowState === 'requesting'}
-                        className="text-[12px] font-medium text-black/40 hover:text-[#15171c] transition-colors disabled:opacity-50"
+                        className="text-[12px] font-medium text-black/40 hover:text-[#141900] transition-colors disabled:opacity-50"
                       >
                         {resetFlowState === 'requesting' ? tr("Sending a code") : tr("Forgot your PIN?")}
                       </button>
                       <button
                         onClick={() => setShowHelp(v => !v)}
-                        className="text-[12px] font-medium text-black/40 hover:text-[#15171c] transition-colors flex items-center gap-1"
+                        className="text-[12px] font-medium text-black/40 hover:text-[#141900] transition-colors flex items-center gap-1"
                       >
                         <CircleHelp size={12} strokeWidth={2.2} aria-hidden="true" />
                         {tr("What is this?")}
@@ -1114,14 +1114,14 @@ export function TuringShieldGate({
                           exit={{ height: 0, opacity: 0 }}
                           className="w-full overflow-hidden"
                         >
-                          <div className="bg-[#f7f8fa] rounded-2xl p-4 mt-4 space-y-3">
-                            <p className="text-[12px] font-semibold text-[#15171c]">{tr("About this PIN")}</p>
+                          <div className="bg-[#f9f3ea] rounded-2xl p-4 mt-4 space-y-3">
+                            <p className="text-[12px] font-semibold text-[#141900]">{tr("About this PIN")}</p>
                             <p className="text-[12.5px] text-black/50 leading-relaxed">
                               {tr("Your Ledger Chat PIN is a second lock on top of your wallet. You chose it the first time you opened Ledger Chat. It is required every time you sign in — protecting your account even if someone has your wallet seed phrase.")}
                             </p>
                             <div className="h-px bg-black/[0.06]" />
-                            <p className="text-[12px] font-semibold text-[#15171c]">{tr("How to recover access")}</p>
-                            <p className="text-[12.5px] text-black/50 leading-relaxed">{tr("Tap {0} above. We will send a 6 digit code to your registered email. Enter it to reset your PIN immediately. No waiting, no support needed.", { 0: <span className="font-semibold text-[#15171c]">{tr("\"Forgot PIN?\"")}</span> })}</p>
+                            <p className="text-[12px] font-semibold text-[#141900]">{tr("How to recover access")}</p>
+                            <p className="text-[12.5px] text-black/50 leading-relaxed">{tr("Tap {0} above. We will send a 6 digit code to your registered email. Enter it to reset your PIN immediately. No waiting, no support needed.", { 0: <span className="font-semibold text-[#141900]">{tr("\"Forgot PIN?\"")}</span> })}</p>
                           </div>
                         </motion.div>
                       )}
@@ -1152,7 +1152,7 @@ export function TuringShieldGate({
                     {lockoutCountdown === 0 && (
                       <button
                         onClick={() => { setLocked(false); setPinError(null); setPin(''); }}
-                        className="lg-ink w-full h-[50px] bg-[#15171c] text-white rounded-2xl font-semibold text-[14px] hover:bg-black transition-colors mb-3"
+                        className="lg-ink w-full h-[50px] bg-[#141900] text-white rounded-2xl font-semibold text-[14px] hover:bg-black transition-colors mb-3"
                       >
                         {tr("Try again")}
                       </button>
@@ -1160,7 +1160,7 @@ export function TuringShieldGate({
                     <button
                       onClick={handleRequestOtp}
                       disabled={resetFlowState === 'requesting'}
-                      className="text-[12px] font-medium text-black/40 hover:text-[#15171c] transition-colors"
+                      className="text-[12px] font-medium text-black/40 hover:text-[#141900] transition-colors"
                     >
                       {tr("Reset PIN via email")}
                     </button>
@@ -1176,11 +1176,11 @@ export function TuringShieldGate({
                     exit={{ opacity: 0, x: -10 }}
                     className="flex flex-col items-center"
                   >
-                    <div className="w-12 h-12 rounded-full bg-[#15171c]/[0.05] flex items-center justify-center mb-4">
-                      <Mail size={20} strokeWidth={1.8} className="text-[#15171c]" aria-hidden="true" />
+                    <div className="w-12 h-12 rounded-full bg-[#141900]/[0.05] flex items-center justify-center mb-4">
+                      <Mail size={20} strokeWidth={1.8} className="text-[#141900]" aria-hidden="true" />
                     </div>
-                    <h3 className="text-[19px] font-semibold text-[#15171c] mb-2 text-center">{tr("Check your email")}</h3>
-                    <p className="text-[12px] text-black/45 text-center leading-relaxed mb-6">{tr("We sent a 6-digit code to{value}{0}. Enter it below. Expires in 10 minutes.", { value: ' ', 0: <span className="font-semibold text-[#15171c]">{resetEmail}</span> })}</p>
+                    <h3 className="text-[19px] font-semibold text-[#141900] mb-2 text-center">{tr("Check your email")}</h3>
+                    <p className="text-[12px] text-black/45 text-center leading-relaxed mb-6">{tr("We sent a 6-digit code to{value}{0}. Enter it below. Expires in 10 minutes.", { value: ' ', 0: <span className="font-semibold text-[#141900]">{resetEmail}</span> })}</p>
 
                     <PinInput
                       value={resetOtp}
@@ -1204,14 +1204,14 @@ export function TuringShieldGate({
                       <button
                         onClick={() => { setResetFlowState('idle'); setResetOtp(''); setResetOtpError(null); }}
                         disabled={resetFlowState === 'verifying_otp'}
-                        className="flex-1 h-[48px] border border-black/10 rounded-2xl text-[13px] font-semibold text-[#15171c] hover:bg-black/[0.03] transition-colors disabled:opacity-50"
+                        className="flex-1 h-[48px] border border-black/10 rounded-2xl text-[13px] font-semibold text-[#141900] hover:bg-black/[0.03] transition-colors disabled:opacity-50"
                       >
                         {tr("Cancel")}
                       </button>
                       <button
                         onClick={() => handleVerifyOtp(resetOtp)}
                         disabled={resetOtp.length < 6 || resetFlowState === 'verifying_otp'}
-                        className="lg-ink flex-1 h-[48px] bg-[#15171c] text-white rounded-2xl text-[13px] font-semibold hover:bg-black transition-colors disabled:opacity-30 flex items-center justify-center gap-2"
+                        className="lg-ink flex-1 h-[48px] bg-[#141900] text-white rounded-2xl text-[13px] font-semibold hover:bg-black transition-colors disabled:opacity-30 flex items-center justify-center gap-2"
                       >
                         {resetFlowState === 'verifying_otp' ? (
                           <>
@@ -1254,7 +1254,7 @@ export function TuringShieldGate({
                       <button
                         onClick={() => setConfirmReset(false)}
                         disabled={resetting}
-                        className="flex-1 h-[48px] border border-black/10 rounded-2xl text-[13px] font-semibold text-[#15171c] hover:bg-black/[0.03] transition-colors"
+                        className="flex-1 h-[48px] border border-black/10 rounded-2xl text-[13px] font-semibold text-[#141900] hover:bg-black/[0.03] transition-colors"
                       >
                         {tr("Cancel")}
                       </button>

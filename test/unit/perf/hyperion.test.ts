@@ -162,7 +162,8 @@ describe('Boot graph, compositor and SW', () => {
     expect(read('components/chat/surface/ChatKeepAlive.tsx')).toMatch(/dynamic\(\(\) => import\('\.\/ChatSurface'\)/);
     expect(read('components/layout/MobileEnforcer.tsx')).not.toMatch(/MobileLanding/);
     const layout = read('app/layout.tsx');
-    expect((layout.match(/= Inter\(/g) || []).length).toBe(1);
+    expect(layout).toMatch(/import \{ fontVariables \} from '\.\/fonts'/); // one instance of each face
+    expect((layout.match(/localFont\(|next\/font\/google/g) || []).length).toBe(0);
     expect(layout).not.toMatch(/subtree:true,attributes:true/);
     expect(read('next.config.js')).toMatch(/config\.optimization\.minimize = !isServer && process\.env\.HL_DISABLE_MINIFY !== '1'/);
     expect(read('next.config.js')).toMatch(/collapse_vars: false, reduce_vars: false, sequences: false, inline: 1/);

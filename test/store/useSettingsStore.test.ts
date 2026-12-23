@@ -35,7 +35,7 @@ describe('useSettingsStore (Quantum UX Multiplatform Settings Sync)', () => {
     const state = useSettingsStore.getState();
     expect(state.chatBackground).toBe('default');
     expect(state.bubbleStyle).toBe('default');
-    expect(state.accentColor).toBe('#6366f1');
+    expect(state.accentColor).toBe('#141900'); // ink, the brand since 23 Dec 2026
     expect(state.burnOnRead).toBe(false);
     expect(state.ghostAutoReply).toBe(false);
   });

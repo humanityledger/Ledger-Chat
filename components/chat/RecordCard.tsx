@@ -108,35 +108,35 @@ export function RecordCard({ message, members, arrive = false }: { message: stri
   const [play, setPlay] = useState(arrive && glass);
   return (
     <div
-      className={`w-[260px] max-w-full rounded-2xl border border-[#e6e8ec] px-3.5 py-3 shadow-[0_1px_2px_rgba(16,24,40,0.04)] ${glass ? 'bg-white/70' : 'bg-white'} ${play ? 'hl-seal-arrive' : ''}`}
+      className={`w-[260px] max-w-full rounded-2xl border border-[#e8e8e6] px-3.5 py-3 shadow-[0_1px_2px_rgba(16,24,40,0.04)] ${glass ? 'bg-white/70' : 'bg-white'} ${play ? 'hl-seal-arrive' : ''}`}
       onAnimationEnd={play ? (e) => { if (e.target === e.currentTarget) setPlay(false); } : undefined}
     >
       {play && Array.from({ length: SEAL_BUBBLES }, (_, n) => <i key={n} aria-hidden="true" />)}
       <div className="flex items-start gap-2.5">
-        <span className="w-9 h-9 rounded-xl lg-recessed text-[#15171c] flex items-center justify-center shrink-0" aria-hidden="true">
+        <span className="w-9 h-9 rounded-xl lg-recessed text-[#141900] flex items-center justify-center shrink-0" aria-hidden="true">
           {kind === 'file' ? <FileText size={16} strokeWidth={1.8} /> : <Lock size={16} strokeWidth={1.8} />}
         </span>
         <span className="min-w-0">
-          <span className="block text-[14px] font-semibold text-[#15171c] truncate">{label}</span>
-          <span className="block text-[12px] text-[#5b606b] mt-0.5">
+          <span className="block text-[14px] font-semibold text-[#141900] truncate">{label}</span>
+          <span className="block text-[12px] text-[#626554] mt-0.5">
             {legacy ? t("Sealed in this encrypted chat") : t("Sealed record · version {generation}", { generation })}
           </span>
         </span>
       </div>
-      {text != null && <p className="mt-3 text-[14px] text-[#15171c] whitespace-pre-wrap break-words">{text}</p>}
+      {text != null && <p className="mt-3 text-[14px] text-[#141900] whitespace-pre-wrap break-words">{text}</p>}
       {fileUrl && (
-        <a href={fileUrl} download={label || 'record'} className="mt-3 inline-flex text-[13px] font-semibold text-[#15171c] underline underline-offset-2">
+        <a href={fileUrl} download={label || 'record'} className="mt-3 inline-flex text-[13px] font-semibold text-[#141900] underline underline-offset-2">
           {t("Download")}
         </a>
       )}
       {handoff && (
-        <button type="button" onClick={() => requestValueHandoff(handoff)} className="mt-3 h-9 px-3 rounded-xl bg-[#15171c] lg-ink text-white text-[13px] font-semibold">
+        <button type="button" onClick={() => requestValueHandoff(handoff)} className="mt-3 h-9 px-3 rounded-xl bg-[#141900] lg-ink text-white text-[13px] font-semibold">
           {handoff.action === 'pay' ? t("Open payment") : t("Open agreement")}
         </button>
       )}
       {error && <p className="mt-3 text-[12.5px] text-[#9a3412]">{error}</p>}
       {text == null && !fileUrl && !handoff && (
-        <button type="button" onClick={() => { void open(); }} disabled={busy} className="mt-3 h-9 px-3 rounded-xl bg-[#15171c] lg-ink text-white text-[13px] font-semibold disabled:opacity-50">
+        <button type="button" onClick={() => { void open(); }} disabled={busy} className="mt-3 h-9 px-3 rounded-xl bg-[#141900] lg-ink text-white text-[13px] font-semibold disabled:opacity-50">
           {busy ? t("Opening") : t("Open")}
         </button>
       )}

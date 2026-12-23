@@ -234,7 +234,7 @@ export const CustomAudioPlayer = ({ src: rawSrc, isMe }: { src: string, isMe: bo
           type="button"
           onClick={togglePlay}
           aria-label={isPlaying ? t("Pause voice message") : t("Play voice message")}
-          className="icon-btn w-9 h-9 rounded-full bg-[#15171c] lg-ink hover:bg-[#2b2f38] text-white flex items-center justify-center shrink-0 transition active:scale-95"
+          className="icon-btn w-9 h-9 rounded-full bg-[#141900] lg-ink hover:bg-[#292e17] text-white flex items-center justify-center shrink-0 transition active:scale-95"
         >
           {isPlaying ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" className="ml-0.5" />}
         </button>
@@ -260,7 +260,7 @@ export const CustomAudioPlayer = ({ src: rawSrc, isMe }: { src: string, isMe: bo
                 <div 
                   key={i} 
                   className={`flex-1 rounded-full transition-colors duration-100 ${
-                    isActive ? 'bg-[#15171c]' : 'bg-[#d4d8df]'
+                    isActive ? 'bg-[#141900]' : 'bg-[#d3d4ce]'
                   }`}
                   style={{ height: `${height}%` }}
                 />
@@ -268,7 +268,7 @@ export const CustomAudioPlayer = ({ src: rawSrc, isMe }: { src: string, isMe: bo
             })}
           </div>
           
-          <div className="flex items-center justify-between text-[12px] tabular-nums text-[#5b606b] leading-none px-0.5">
+          <div className="flex items-center justify-between text-[12px] tabular-nums text-[#626554] leading-none px-0.5">
             {/* Design 066: one length while stopped ("0:24"); position and length while playing. */}
             <span>{isPlaying ? formatTime(progress) : formatTime(duration)}</span>
             {isPlaying && duration > 0 && <span>{formatTime(duration)}</span>}
@@ -280,20 +280,20 @@ export const CustomAudioPlayer = ({ src: rawSrc, isMe }: { src: string, isMe: bo
           type="button"
           onClick={togglePlaybackRate}
           aria-label={`${t("Playback speed")}: ${playbackRate}×`}
-          className="icon-btn lg-pill px-2 h-9 min-w-9 rounded-full text-[12px] font-semibold tabular-nums text-[#4a505c] shrink-0"
+          className="icon-btn lg-pill px-2 h-9 min-w-9 rounded-full text-[12px] font-semibold tabular-nums text-[#4b4f3b] shrink-0"
         >
           {playbackRate}×
         </button>
       </div>
 
       {unplayable && (
-        <p className="flex items-center gap-2 px-0.5 text-[12.5px] text-[#5b606b]">{t("This browser cannot play this recording.{0}", { 0: <a href={src} download="voice-message" className="inline-flex items-center gap-1 font-medium text-[#15171c] underline underline-offset-2">
+        <p className="flex items-center gap-2 px-0.5 text-[12.5px] text-[#626554]">{t("This browser cannot play this recording.{0}", { 0: <a href={src} download="voice-message" className="inline-flex items-center gap-1 font-medium text-[#141900] underline underline-offset-2">
             <Download size={13} strokeWidth={2} aria-hidden="true" />{" "}{t("Save it")}
           </a> })}
         </p>
       )}
       {showTranscript && (
-        <div className="px-3 py-1.5 rounded-xl text-[13px] lg-recessed text-[#4a505c]">
+        <div className="px-3 py-1.5 rounded-xl text-[13px] lg-recessed text-[#4b4f3b]">
           {t("Transcribing")}
         </div>
       )}

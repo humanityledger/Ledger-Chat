@@ -76,48 +76,48 @@ export function AgentLinkByCode({ initialCode = '' }: { initialCode?: string }) 
   };
 
   return (
-    <div className="lg-card rounded-[20px] border border-[#e4e7ec] bg-white p-5 space-y-3" data-testid="agent-link-code">
-      <p className="text-[14px] font-semibold text-[#15171c]">{t('Link an agent')}</p>
+    <div className="lg-card rounded-[20px] border border-[#e8e8e6] bg-white p-5 space-y-3" data-testid="agent-link-code">
+      <p className="text-[14px] font-semibold text-[#141900]">{t('Link an agent')}</p>
       {done ? (
         <div className="space-y-3" role="status">
-          <p className="text-[14px] leading-relaxed text-[#15171c]">
+          <p className="text-[14px] leading-relaxed text-[#141900]">
             {done.approved ? t('Approved. On the computer, confirm that the account shown ends in {end}. Then {name} is linked.', { name: done.name, end: done.end ?? '' }) : t('Refused. Nothing was linked.')}
           </p>
-          <button type="button" onClick={() => setDone(null)} className="min-h-[44px] w-full rounded-full border border-[#e4e7ec] text-[14px] font-semibold text-[#15171c]">{t('Done')}</button>
+          <button type="button" onClick={() => setDone(null)} className="min-h-[44px] w-full rounded-full border border-[#e8e8e6] text-[14px] font-semibold text-[#141900]">{t('Done')}</button>
         </div>
       ) : asking ? (
         <div className="space-y-3" data-testid="agent-link-ask">
-          <p className="flex items-start gap-2 text-[15px] leading-snug text-[#15171c]">
+          <p className="flex items-start gap-2 text-[15px] leading-snug text-[#141900]">
             <Monitor size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
             <span>{t('Link {name} on {computer}?', { name: asking.name, computer: asking.computer })}</span>
           </p>
-          <ul className="space-y-1.5 text-[13.5px] leading-snug text-[#3f4552]">
-            <li className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-[#15171c]" aria-hidden="true" />{t('It can write to you here and read what you answer it.')}</li>
+          <ul className="space-y-1.5 text-[13.5px] leading-snug text-[#4b4f3b]">
+            <li className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-[#141900]" aria-hidden="true" />{t('It can write to you here and read what you answer it.')}</li>
             <li className="flex gap-2"><X size={15} className="mt-0.5 shrink-0 text-[#b3261e]" aria-hidden="true" />{t('It cannot read your other chats, send money or act as you.')}</li>
           </ul>
-          <p className="text-[13px] leading-snug text-[#3f4552]">{t('What you write to it is read by the AI service that runs it, such as Anthropic for Claude Code.')}</p>
-          <p className="text-[13px] font-semibold leading-snug text-[#15171c]">{t('Approve only if you ran the command yourself, on your own computer, just now.')}</p>
-          {asking.relink && <p className="text-[13px] leading-snug text-[#3f4552]">{t('This agent was linked before. Its old key stops working.')}</p>}
+          <p className="text-[13px] leading-snug text-[#4b4f3b]">{t('What you write to it is read by the AI service that runs it, such as Anthropic for Claude Code.')}</p>
+          <p className="text-[13px] font-semibold leading-snug text-[#141900]">{t('Approve only if you ran the command yourself, on your own computer, just now.')}</p>
+          {asking.relink && <p className="text-[13px] leading-snug text-[#4b4f3b]">{t('This agent was linked before. Its old key stops working.')}</p>}
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" disabled={busy} onClick={() => void answer(false)} className="min-h-[44px] rounded-full border border-[#e4e7ec] text-[14px] font-semibold text-[#15171c] disabled:opacity-50">{t('Refuse')}</button>
-            <button type="button" disabled={busy} onClick={() => void answer(true)} className="lg-ink min-h-[44px] rounded-full bg-[#15171c] text-[14px] font-semibold text-white disabled:opacity-50">{busy ? t('Linking…') : t('Approve')}</button>
+            <button type="button" disabled={busy} onClick={() => void answer(false)} className="min-h-[44px] rounded-full border border-[#e8e8e6] text-[14px] font-semibold text-[#141900] disabled:opacity-50">{t('Refuse')}</button>
+            <button type="button" disabled={busy} onClick={() => void answer(true)} className="lg-ink min-h-[44px] rounded-full bg-[#141900] text-[14px] font-semibold text-white disabled:opacity-50">{busy ? t('Linking…') : t('Approve')}</button>
           </div>
         </div>
       ) : (
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (complete && !busy) void lookup(code); }}>
-          <p className="text-[13.5px] leading-snug text-[#3f4552]">{t('On your computer, run this command. It shows a QR to scan, or a code to type here.')}</p>
-          <div className="flex items-center gap-2 rounded-[12px] bg-[#f7f8fa] px-3 py-2">
-            <code className="min-w-0 flex-1 truncate font-mono text-[13px] text-[#15171c]">{LINK_COMMAND}</code>
-            <button type="button" className="inline-flex min-h-[32px] items-center gap-1 text-[13px] font-semibold text-[#15171c]" onClick={() => { void navigator.clipboard?.writeText(LINK_COMMAND).then(() => setCopied(true)); }}>
+          <p className="text-[13.5px] leading-snug text-[#4b4f3b]">{t('On your computer, run this command. It shows a QR to scan, or a code to type here.')}</p>
+          <div className="flex items-center gap-2 rounded-[12px] bg-[#f9f3ea] px-3 py-2">
+            <code className="min-w-0 flex-1 truncate font-mono text-[13px] text-[#141900]">{LINK_COMMAND}</code>
+            <button type="button" className="inline-flex min-h-[32px] items-center gap-1 text-[13px] font-semibold text-[#141900]" onClick={() => { void navigator.clipboard?.writeText(LINK_COMMAND).then(() => setCopied(true)); }}>
               {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}{copied ? t('Copied') : t('Copy')}
             </button>
           </div>
-          <label className="block text-[13px] text-[#3f4552]">
+          <label className="block text-[13px] text-[#4b4f3b]">
             {t('Code shown on the computer')}
             <input value={code} onChange={(e) => setCode(formatCode(e.target.value))} placeholder="XXXX-XXXX" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} inputMode="text"
-              className="mt-1 w-full rounded-[12px] border border-[#e4e7ec] px-3 py-3 text-center font-mono text-[20px] tracking-[0.18em]" />
+              className="mt-1 w-full rounded-[12px] border border-[#e8e8e6] px-3 py-3 text-center font-mono text-[20px] tracking-[0.18em]" />
           </label>
-          <button type="submit" disabled={!complete || busy} className="lg-ink min-h-[44px] w-full rounded-full bg-[#15171c] text-[14px] font-semibold text-white disabled:opacity-50">{busy ? t('Checking…') : t('Continue')}</button>
+          <button type="submit" disabled={!complete || busy} className="lg-ink min-h-[44px] w-full rounded-full bg-[#141900] text-[14px] font-semibold text-white disabled:opacity-50">{busy ? t('Checking…') : t('Continue')}</button>
         </form>
       )}
       {error && <p className="text-[13px] text-[#b3261e]" role="alert">{t(error)}</p>}

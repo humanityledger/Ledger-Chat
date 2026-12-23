@@ -13135,7 +13135,7 @@ video {
 }
 
 .leading-\[0\.95\] {
-  line-height: 0.95;
+  line-height: 1.06;
 }
 
 .leading-\[0\.9\] {
@@ -17827,14 +17827,14 @@ h2, .font-aztec-h2 {
 h3, .font-aztec-h3 {
   font-family: 'Inter', 'MD Thermochrome', sans-serif;
   font-weight: 400;
-  line-height: 0.95;
+  line-height: 1.06;
   letter-spacing: -0.01em;
 }
 
 h4, .font-aztec-h4 {
   font-family: 'Garamond', 'Francesco', serif;
   font-weight: 400;
-  line-height: 0.95;
+  line-height: 1.06;
 }
 
 p, .font-aztec-body {

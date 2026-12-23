@@ -68,7 +68,7 @@ const TABS: { id: NavTab; label: string; Icon: (p: IconP) => React.ReactElement 
 ];
 
 const Badge = ({ n }: { n: number }) => (
-  <span className="lg-badge absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full text-white text-[12px] font-semibold tabular-nums flex items-center justify-center leading-none">
+  <span className="lg-badge absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full text-[12px] font-semibold tabular-nums flex items-center justify-center leading-none">
     {n > 99 ? '99+' : n}
   </span>
 );
@@ -150,13 +150,13 @@ export const CrystalNavBar: React.FC<CrystalNavBarProps> = ({ activeTab, onTabCh
                 onClick={() => onTabChange(id)}
                 data-tab={id}
                 style={{ height: '100%' }}
-                className="flex-1 min-w-0 rounded-full flex flex-col items-center justify-center gap-[3px] text-[#17181c] outline-none focus-visible:ring-2 focus-visible:ring-[#15171c]/30"
+                className="flex-1 min-w-0 rounded-full flex flex-col items-center justify-center gap-[3px] text-[#141900] outline-none focus-visible:ring-2 focus-visible:ring-[#141900]/30"
               >
                 <span className="relative">
                   <Icon />
                   {unread > 0 && <Badge n={unread} />}
                 </span>
-                <span className={`truncate max-w-full text-[11.75px] tracking-[-0.015em] leading-none ${active ? 'font-semibold text-[#15171c]' : 'font-medium text-[#2c2e33]'}`}>
+                <span className={`truncate max-w-full text-[11.75px] tracking-[-0.015em] leading-none ${active ? 'font-semibold text-[#141900]' : 'font-medium text-[#292e17]'}`}>
                   {t(label)}
                 </span>
               </button>
@@ -170,7 +170,7 @@ export const CrystalNavBar: React.FC<CrystalNavBarProps> = ({ activeTab, onTabCh
           aria-label={t('Communities')}
           title={t('Communities')}
           onClick={() => onTabChange('communities')}
-          className={`lg-orb relative w-[64px] h-[64px] shrink-0 rounded-full flex items-center justify-center text-[#17181c] active:scale-95 transition-transform ${commActive ? 'lg-orb-active' : ''}`}
+          className={`lg-orb relative w-[64px] h-[64px] shrink-0 rounded-full flex items-center justify-center text-[#141900] active:scale-95 transition-transform ${commActive ? 'lg-orb-active' : ''}`}
         >
           <CommunitiesSolid />
           {commUnread > 0 && <span className="absolute top-2 right-2"><Badge n={commUnread} /></span>}

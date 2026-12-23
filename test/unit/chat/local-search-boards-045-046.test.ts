@@ -1,6 +1,6 @@
 /**
  * Designs 045 (search) and 046 (no results), wave 55, 22 Dec 2026. Ficha:
- * docs/plan/fichas/045-busqueda-local.md (approved by Stefan's delegation of 16-12-2026, in the
+ * docs/plan/fichas/045-busqueda-local.md (approved by the operator's delegation of 16-12-2026, in the
  * narrower option: chats and what is already loaded, no read of the XMTP database).
  *
  * The field above the chat list now searches this device: chat names, each chat's last line and
@@ -245,6 +245,6 @@ describe('harness, shots, map and ficha', () => {
     const map = read('docs/design/INTEGRATION_MAP.md').split('\n');
     for (const n of ['045', '046']) expect(map.find((r) => r.startsWith(`| ${n} |`))).toMatch(/\| Integrado \|$/);
     const ficha = read('docs/plan/fichas/045-busqueda-local.md');
-    expect(ficha).toContain('Estado: Aprobada por delegación de Stefan (16-12-2026)');
+    expect(ficha).toContain('Estado: Aprobada por delegación del operador (16-12-2026)');
   });
 });

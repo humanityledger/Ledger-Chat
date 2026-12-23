@@ -10,7 +10,7 @@ describe('chat themes', () => {
   // The ones won in Overlap (/play) keep the same contrast.
   for (const t of [...CHAT_THEMES, ...PLAY_THEMES]) {
     describe(t.label, () => {
-      it('white text on the sent bubble meets WCAG AA (4.5:1)', () => {
+      it('the text on the sent bubble meets WCAG AA (4.5:1)', () => {
         expect(contrastRatio(ON_ACCENT, t.accent)).toBeGreaterThanOrEqual(4.5);
       });
       it('text and secondary text on the received bubble meet 4.5:1', () => {

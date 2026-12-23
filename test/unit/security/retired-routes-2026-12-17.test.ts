@@ -1,5 +1,5 @@
 /**
- * 17 Dec 2026 (docs/audit/AUDITORIA_2026-12-17.md §5, Stefan: "delete old unused code"):
+ * 17 Dec 2026 (docs/audit/AUDITORIA_2026-12-17.md §5, the operator: "delete old unused code"):
  * routes nothing in the app called are retired, and Ledger Studio is gone.
  */
 import { describe, expect, it } from 'vitest';

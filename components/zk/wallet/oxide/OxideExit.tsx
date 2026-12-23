@@ -93,12 +93,12 @@ export function OxideExitForm({ oxide, balance, hidden, disabled, onDone, onClos
   };
 
   return (
-    <section className="rounded-[20px] border border-[#e4e7ec] bg-white p-4 space-y-3" aria-label={t(EXIT_TEXT.open)} data-testid="oxide-exit">
+    <section className="rounded-[20px] border border-[#e8e8e6] bg-white p-4 space-y-3" aria-label={t(EXIT_TEXT.open)} data-testid="oxide-exit">
       <div className="flex items-center justify-between gap-3">
         <h4 className="text-[15px] font-semibold">{t(EXIT_TEXT.open)}</h4>
         <TextButton onClick={onClose} disabled={busy}>{t('Close')}</TextButton>
       </div>
-      <p className="text-[14px] leading-snug text-[#3d424b]">{t(EXIT_TEXT.intro)}</p>
+      <p className="text-[14px] leading-snug text-[#4b4f3b]">{t(EXIT_TEXT.intro)}</p>
       {askFee ? (
         <PublicFeeConsent onConfirm={() => void run(true)} onCancel={() => setAskFee(false)} />
       ) : missing ?? (
@@ -107,7 +107,7 @@ export function OxideExitForm({ oxide, balance, hidden, disabled, onDone, onClos
           <AmountInput value={amount} onChange={setAmount} symbol="DAI" decimals={asset.decimals} availableLabel={t('Available')} available={hidden ? '••••' : formatUnits(balance, asset.decimals, 2)} onMax={() => setAmount(formatUnits(balance, asset.decimals, asset.decimals).replace(/,/g, ''))} invalid={problem ? t(problem) : null} />
           <KV k={t(EXIT_TEXT.fee)} v={fee === null ? '…' : `${formatUnits(fee, asset.decimals, 2)} DAI`} />
           <KV k={t(EXIT_TEXT.receive)} hint={t(EXIT_TEXT.gasHint)} v={units && fee !== null && units > fee ? `${formatUnits(units - fee, asset.decimals, 4)} DAI` : '…'} />
-          <label className="flex items-start gap-2 text-[13px] leading-snug text-[#3d424b]">
+          <label className="flex items-start gap-2 text-[13px] leading-snug text-[#4b4f3b]">
             <input type="checkbox" className="mt-0.5" checked={ack} disabled={busy} onChange={(e) => setAck(e.target.checked)} />
             <span>{t(EXIT_TEXT.ack)}</span>
           </label>
@@ -152,7 +152,7 @@ export function OxideExitList({ oxide, exits, hidden, disabled, onDone }: { oxid
   const shown = [...open, ...exits.filter((x) => x.state === 'paid').slice(0, 3)];
   return (
     <div data-testid="oxide-exits">
-      <p className="text-[14px] font-medium text-[#5b606b]">{t(EXIT_TEXT.list)}</p>
+      <p className="text-[14px] font-medium text-[#626554]">{t(EXIT_TEXT.list)}</p>
       <ul>
         {shown.map((x) => (
           <li key={x.id}>

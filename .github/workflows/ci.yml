@@ -36,6 +36,8 @@ jobs:
         run: npx next lint
       - name: Forbidden patterns check
         run: node scripts/forbidden-patterns.mjs
+      - name: Brand check (docs/design/BRAND.md)
+        run: node scripts/brand/check.mjs
       - name: One Aztec SDK (@aztec-labs, pinned), aliases resolve
         run: node scripts/aztec/check-sdk-single-version.mjs
       - name: Contract artifacts were compiled from the sources in this tree

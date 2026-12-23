@@ -57,7 +57,7 @@ export function highlightMatches(text: string, query: string): React.ReactNode {
   const parts = text.split(new RegExp(`(${escapeRegex(query)})`, "gi"));
   return parts.map((part, i) =>
     part.toLowerCase() === query.toLowerCase() ? (
-      <mark key={i} className="bg-[#fdecc8] text-[#15171c] rounded-[2px] px-[1px]">{part}</mark>
+      <mark key={i} className="bg-[#fdecc8] text-[#141900] rounded-[2px] px-[1px]">{part}</mark>
     ) : (
       part
     )
@@ -160,8 +160,8 @@ export function InChatSearch({ open, messages, onClose, onNavigate, peerName }: 
           data-testid="in-chat-search"
         >
           <div className="lg-bar flex items-center gap-1 px-2 py-1.5">
-            <div className="flex-1 min-w-0 flex items-center gap-2 h-10 px-3 rounded-full lg-recessed focus-within:ring-2 focus-within:ring-[#15171c]">
-              <Search size={15} strokeWidth={2} className="text-[#5b606b] shrink-0" aria-hidden="true" />
+            <div className="flex-1 min-w-0 flex items-center gap-2 h-10 px-3 rounded-full lg-recessed focus-within:ring-2 focus-within:ring-[#141900]">
+              <Search size={15} strokeWidth={2} className="text-[#626554] shrink-0" aria-hidden="true" />
               <input
                 ref={inputRef}
                 type="search"
@@ -169,22 +169,22 @@ export function InChatSearch({ open, messages, onClose, onNavigate, peerName }: 
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
-                className="flex-1 bg-transparent text-[15px] text-[#15171c] placeholder:text-[#5b606b] outline-none focus:outline-none focus-visible:outline-none min-w-0 [&::-webkit-search-cancel-button]:appearance-none"
+                className="flex-1 bg-transparent text-[15px] text-[#141900] placeholder:text-[#626554] outline-none focus:outline-none focus-visible:outline-none min-w-0 [&::-webkit-search-cancel-button]:appearance-none"
                 aria-label={t("Search messages")}
               />
               {query.trim() && (
-                <span className="text-[12px] text-[#5b606b] tabular-nums shrink-0" aria-live="polite">
+                <span className="text-[12px] text-[#626554] tabular-nums shrink-0" aria-live="polite">
                   {total === 0 ? t("No results") : `${currentIdx + 1} / ${total}`}
                 </span>
               )}
             </div>
-            <button type="button" disabled={total === 0} onClick={() => navigate(-1)} className="icon-btn w-11 h-11 rounded-full flex items-center justify-center text-[#15171c] disabled:opacity-30 hover:bg-[#f2f4f7] transition-colors" aria-label={t("Previous match")}>
+            <button type="button" disabled={total === 0} onClick={() => navigate(-1)} className="icon-btn w-11 h-11 rounded-full flex items-center justify-center text-[#141900] disabled:opacity-30 hover:bg-[#f2ede4] transition-colors" aria-label={t("Previous match")}>
               <ChevronUp size={18} strokeWidth={2} />
             </button>
-            <button type="button" disabled={total === 0} onClick={() => navigate(1)} className="icon-btn w-11 h-11 rounded-full flex items-center justify-center text-[#15171c] disabled:opacity-30 hover:bg-[#f2f4f7] transition-colors" aria-label={t("Next match")}>
+            <button type="button" disabled={total === 0} onClick={() => navigate(1)} className="icon-btn w-11 h-11 rounded-full flex items-center justify-center text-[#141900] disabled:opacity-30 hover:bg-[#f2ede4] transition-colors" aria-label={t("Next match")}>
               <ChevronDown size={18} strokeWidth={2} />
             </button>
-            <button type="button" onClick={onClose} className="icon-btn w-11 h-11 rounded-full flex items-center justify-center text-[#15171c] hover:bg-[#f2f4f7] transition-colors" aria-label={t("Close search")}>
+            <button type="button" onClick={onClose} className="icon-btn w-11 h-11 rounded-full flex items-center justify-center text-[#141900] hover:bg-[#f2ede4] transition-colors" aria-label={t("Close search")}>
               <X size={18} strokeWidth={2} />
             </button>
           </div>
@@ -199,7 +199,7 @@ export function InChatSearch({ open, messages, onClose, onNavigate, peerName }: 
                     role="tab"
                     aria-selected={kind === id}
                     onClick={() => { setKind(id); setCurrentIdx(0); }}
-                    className={`icon-btn h-9 px-3.5 rounded-full text-[13px] whitespace-nowrap transition-colors ${kind === id ? 'bg-[#15171c] lg-ink text-white font-semibold' : 'lg-card text-[#15171c] font-medium hover:bg-[#f7f8fa]'}`}
+                    className={`icon-btn h-9 px-3.5 rounded-full text-[13px] whitespace-nowrap transition-colors ${kind === id ? 'bg-[#141900] lg-ink text-white font-semibold' : 'lg-card text-[#141900] font-medium hover:bg-[#f9f3ea]'}`}
                   >
                     {label}{counts[id] > 0 ? <span className="tabular-nums">{' · '}{counts[id]}</span> : null}
                   </button>
@@ -208,20 +208,20 @@ export function InChatSearch({ open, messages, onClose, onNavigate, peerName }: 
               {results.length === 0 ? (
                 <p className="ld-meta py-2">{t("Nothing found for “{query}”.", { query: query.trim() })}</p>
               ) : (
-                <ul className="ld-card [&>li+li]:border-t [&>li+li]:border-[#eceef2]" aria-label={t("Results")}>
+                <ul className="ld-card [&>li+li]:border-t [&>li+li]:border-[#e8e8e6]" aria-label={t("Results")}>
                   {results.map((m, i) => (
                     <li key={m.id}>
                       <button
                         type="button"
                         onClick={() => { setCurrentIdx(i); onNavigate(m.id); }}
                         aria-current={i === currentIdx ? 'true' : undefined}
-                        className={`w-full text-left px-4 py-3 min-h-[56px] transition-colors ${i === currentIdx ? 'bg-[#f1f2f4]' : 'hover:bg-[#f7f8fa]'}`}
+                        className={`w-full text-left px-4 py-3 min-h-[56px] transition-colors ${i === currentIdx ? 'bg-[#f2ede4]' : 'hover:bg-[#f9f3ea]'}`}
                       >
                         <span className="flex items-center justify-between gap-2">
-                          <span className="text-[13px] font-semibold text-[#15171c] truncate">{m.mine ? t("You") : (peerName || t("Them"))}</span>
-                          <span className="text-[12px] text-[#5b606b] tabular-nums shrink-0">{when(m.sentAt)}</span>
+                          <span className="text-[13px] font-semibold text-[#141900] truncate">{m.mine ? t("You") : (peerName || t("Them"))}</span>
+                          <span className="text-[12px] text-[#626554] tabular-nums shrink-0">{when(m.sentAt)}</span>
                         </span>
-                        <span className="block text-[14px] text-[#15171c] leading-snug mt-0.5 line-clamp-2 break-words">{highlightMatches(around(m.text, query.trim()), query.trim())}</span>
+                        <span className="block text-[14px] text-[#141900] leading-snug mt-0.5 line-clamp-2 break-words">{highlightMatches(around(m.text, query.trim()), query.trim())}</span>
                       </button>
                     </li>
                   ))}

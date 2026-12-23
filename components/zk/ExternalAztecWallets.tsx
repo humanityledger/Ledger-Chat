@@ -30,16 +30,16 @@ export function ExternalAztecWallets() {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[13px] text-[#475061]">{t('Other Aztec wallets on this device')}</span>
-        <button type="button" onClick={scan} disabled={state === 'scanning'} className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl border border-[#d0d5dd] text-[13px] font-medium text-[#15171c] hover:bg-[#f2f4f7] disabled:opacity-50">
+        <span className="text-[13px] text-[#4b4f3b]">{t('Other Aztec wallets on this device')}</span>
+        <button type="button" onClick={scan} disabled={state === 'scanning'} className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl border border-[#d3d4ce] text-[13px] font-medium text-[#141900] hover:bg-[#f2ede4] disabled:opacity-50">
           <Search size={14} aria-hidden="true" />{state === 'scanning' ? t('Looking…') : t('Look for wallets')}
         </button>
       </div>
       {state === 'done' && (found.length ? (
         <ul className="flex flex-col gap-1" role="status">
-          {found.map((w) => <li key={w.id} className="text-[13px] text-[#15171c]">{w.name} <span className="text-[#5d6574]">· {t(w.type === 'extension' ? 'browser extension' : 'web wallet')}</span></li>)}
+          {found.map((w) => <li key={w.id} className="text-[13px] text-[#141900]">{w.name} <span className="text-[#626554]">· {t(w.type === 'extension' ? 'browser extension' : 'web wallet')}</span></li>)}
         </ul>
-      ) : <p className="text-[12.5px] text-[#5d6574]" role="status">{t('No Aztec wallet extension answered. Ledger Chat’s built-in wallet works without one.')}</p>)}
+      ) : <p className="text-[12.5px] text-[#626554]" role="status">{t('No Aztec wallet extension answered. Ledger Chat’s built-in wallet works without one.')}</p>)}
     </div>
   );
 }

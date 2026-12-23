@@ -60,7 +60,7 @@ function ViewfinderOverlay({ active }: { active: boolean }) {
         `M 0 ${VIEWFINDER_SIZE - cornerLen} L 0 ${VIEWFINDER_SIZE} L ${cornerLen} ${VIEWFINDER_SIZE}`,
         `M ${VIEWFINDER_SIZE - cornerLen} ${VIEWFINDER_SIZE} L ${VIEWFINDER_SIZE} ${VIEWFINDER_SIZE} L ${VIEWFINDER_SIZE} ${VIEWFINDER_SIZE - cornerLen}`,
       ].map((d, i) => (
-        <path key={i} d={d} fill="none" stroke="#22c55e" strokeWidth={4} strokeLinecap="square" style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))' }} />
+        <path key={i} d={d} fill="none" stroke="#6f9400" strokeWidth={4} strokeLinecap="square" style={{ filter: 'drop-shadow(0 2px 4px rgba(20,25,0,0.5))' }} />
       ))}
       
       {/* Animated scanning beam */}
@@ -68,8 +68,8 @@ function ViewfinderOverlay({ active }: { active: boolean }) {
         x="10" y="0"
         width={VIEWFINDER_SIZE - 20}
         height={3}
-        fill="#22c55e"
-        style={{ animation: `scan-beam 2s ease-in-out infinite`, filter: 'drop-shadow(0 0 8px #22c55e)' }}
+        fill="#6f9400"
+        style={{ animation: `scan-beam 2s ease-in-out infinite`, filter: 'drop-shadow(0 0 8px #6f9400)' }}
       />
       <style>{`
         @keyframes scan-beam {
@@ -325,7 +325,7 @@ export default function ScanPage() {
 
   return (
     <div
-      className="fixed inset-0 bg-[#0A0A0A] flex flex-col overflow-hidden w-full h-[100dvh]"
+      className="fixed inset-0 bg-[#141900] flex flex-col overflow-hidden w-full h-[100dvh]"
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
       {/* ── CAMERA FEED (Background) ── */}
@@ -357,7 +357,7 @@ export default function ScanPage() {
                      />
                    </mask>
                  </defs>
-                 <rect width="100%" height="100%" fill="rgba(0,0,0,0.6)" mask="url(#viewfinder-mask)" />
+                 <rect width="100%" height="100%" fill="rgba(20,25,0,0.6)" mask="url(#viewfinder-mask)" />
                </svg>
             </div>
           )}
@@ -404,7 +404,7 @@ export default function ScanPage() {
 
         {/* ── CAMERA DENIED MODAL ── */}
         {status === 'denied' && (
-          <div className="bg-[#1A1A1A] p-8 rounded-[32px] border border-white/10 flex flex-col items-center text-center max-w-[85%] shadow-2xl">
+          <div className="bg-[#141900] p-8 rounded-[32px] border border-white/10 flex flex-col items-center text-center max-w-[85%] shadow-2xl">
             <div className="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center mb-4">
               <Camera size={30} className="text-red-400" />
             </div>
@@ -425,7 +425,7 @@ export default function ScanPage() {
 
         {/* ── ERROR MODAL ── */}
         {status === 'error' && (
-          <div className="bg-[#1A1A1A] p-8 rounded-[32px] border border-white/10 flex flex-col items-center text-center max-w-[85%] shadow-2xl">
+          <div className="bg-[#141900] p-8 rounded-[32px] border border-white/10 flex flex-col items-center text-center max-w-[85%] shadow-2xl">
             <div className="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center mb-4">
               <Shield size={30} className="text-red-400" />
             </div>
@@ -460,7 +460,7 @@ export default function ScanPage() {
               <div className="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center mb-6">
                 <Shield size={28} className="text-white" />
               </div>
-              <h2 className="text-white font-bold text-2xl mb-2 text-center">{tr("Link this computer?")}</h2>
+              <h2 className="text-white text-2xl mb-2 text-center font-display font-normal leading-[1.06] tracking-[-0.045em]">{tr("Link this computer?")}</h2>
               <p className="text-white/80 text-[15px] text-center mb-4 leading-relaxed px-4">
                 {tr("{0} wants to use your Ledger Chat account.", { 0: <strong>{linkLabel ?? tr("A computer")}</strong> })}</p>
               <p role="note" className="text-[13px] text-center mb-3 leading-relaxed px-4 py-3 rounded-2xl bg-[#ff2a85]/10 text-[#ffb3cf] border border-[#ff2a85]/25">
@@ -501,7 +501,7 @@ export default function ScanPage() {
 
         {/* ── FILE / GALLERY TAB ── */}
         {tab === 'file' && !['pin_required','verifying_pin','success','error','denied'].includes(status) && (
-          <div className="bg-[#1A1A1A] p-8 rounded-[32px] border border-white/10 flex flex-col items-center text-center max-w-[85%] shadow-2xl">
+          <div className="bg-[#141900] p-8 rounded-[32px] border border-white/10 flex flex-col items-center text-center max-w-[85%] shadow-2xl">
             <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-6">
               <Upload size={30} className="text-white/60" />
             </div>

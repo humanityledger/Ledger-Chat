@@ -20,12 +20,12 @@ export function ProvingStatus({ label, startedAt, proving = true }: { label: str
   const s = Math.max(0, Math.floor((now - startedAt) / 1000));
   return (
     <div className="rounded-2xl lg-recessed p-3.5 space-y-1.5" role="status" aria-live="polite">
-      <p className="flex items-center gap-2 text-[13.5px] text-[#15171c]">
+      <p className="flex items-center gap-2 text-[13.5px] text-[#141900]">
         <LoaderCircle size={14} className="animate-spin shrink-0" aria-hidden="true" />
         <span className="flex-1">{label}</span>
-        <span className="tabular-nums text-[#5b606b]">{Math.floor(s / 60)}:{String(s % 60).padStart(2, '0')}</span>
+        <span className="tabular-nums text-[#626554]">{Math.floor(s / 60)}:{String(s % 60).padStart(2, '0')}</span>
       </p>
-      <p className="text-[12.5px] text-[#5b606b] leading-snug">
+      <p className="text-[12.5px] text-[#626554] leading-snug">
         {!proving
           ? t("Reading from the Aztec node. Nothing is sent.")
           : s < SLOW_AFTER_S

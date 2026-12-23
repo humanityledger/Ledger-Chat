@@ -11,7 +11,7 @@
  *  - the landing copy contains none of the banned words or items.
  *
  * A label changes only in a pull request that cites the merged code and, where the row has a
- * switch, the switch Stefan turned on. Nothing here is a figure typed by hand.
+ * switch, the switch the operator turned on. Nothing here is a figure typed by hand.
  */
 import { cusdcReady } from '@/lib/payments/assets';
 import { CUSDC_PUBLIC } from '@/lib/aztec/wallet/config';
@@ -26,7 +26,7 @@ export type ClaimLabel = 'Live' | 'Closed alpha' | 'Not enabled yet' | 'In desig
 export const LABELS: readonly ClaimLabel[] = ['Live', 'Closed alpha', 'Not enabled yet', 'In design'];
 
 export interface ClaimSwitch {
-  /** The name Stefan uses for it (verdict prompt, "Switches only Stefan changes"). */
+  /** The name the operator uses for it (verdict prompt, "Switches only the operator changes"). */
   name: string;
   /** Read from the code, never typed. */
   on: boolean;
@@ -55,7 +55,7 @@ export interface Claim {
  */
 export const COMMUNITY_MLS_ON = legacyReadOnlyOn();
 
-/** Large files need encrypted file storage on the server (R2, set in Railway by Stefan). Read per process. */
+/** Large files need encrypted file storage on the server (R2, set in Railway by the operator). Read per process. */
 const FILE_STORAGE_ON = Boolean(r2ConfigFromEnv());
 
 export const CLAIMS = [

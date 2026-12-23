@@ -75,7 +75,7 @@ describe('027: scanning the code of the other device (PhoneLinkScanner)', () => 
   });
   it('the window is still: no sweep, no breathing corners, no gold, no green glow', () => {
     expect(scanner).not.toContain('s.sweep');
-    expect(rule('.win .bracket')).toMatch(/border-color: #ffffff;[^}]*animation: none/);
+    expect(rule('.win .bracket')).toMatch(/border-color: #fff9f2;[^}]*animation: none/);
     expect(rule('.win .bracket')).not.toMatch(/f4d06a|d4a43a/);
     expect(rule(".win[data-found='true'] .bracket")).toMatch(/animation: none/);
     expect(rule(".win[data-found='true'] .bracket")).not.toContain('3ddc84');

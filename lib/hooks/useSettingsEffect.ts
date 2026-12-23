@@ -59,13 +59,13 @@ export function useSettingsEffect(
     // ─────────────────────────────────────────────────────────────
     if (!prev || prev.chat_background !== settings.chat_background) {
       const backgrounds: Record<string, string> = {
-        default:      '#FFFFFF',
-        amoled:       '#000000',
-        holographic:  'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-        matrix:       '#0a1a0a',
-        gradient:     'linear-gradient(180deg, #f8f8f8 0%, #e8e8f0 100%)',
+        default:      '#FFF9F2',
+        amoled:       '#141900',
+        holographic:  'linear-gradient(135deg, #b6b8b0 0%, #141900 100%)',
+        matrix:       '#141900',
+        gradient:     'linear-gradient(180deg, #f9f3ea 0%, #faffe6 100%)',
       };
-      const bg = backgrounds[settings.chat_background] || '#FFFFFF';
+      const bg = backgrounds[settings.chat_background] || '#FFF9F2';
       document.documentElement.style.setProperty('--ledger-chat-bg', bg);
     }
 
@@ -223,11 +223,11 @@ export function playKeyboardClick(settings: LedgerProtocolSettings | null) {
  */
 export function getChatBgStyle(settings: LedgerProtocolSettings | null): React.CSSProperties {
   const backgrounds: Record<string, React.CSSProperties> = {
-    default:     { background: '#FFFFFF' },
-    amoled:      { background: '#000000' },
-    holographic: { background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' },
-    matrix:      { background: '#0a1a0a' },
-    gradient:    { background: 'linear-gradient(180deg, #f8f8f8 0%, #e8e8f0 100%)' },
+    default:     { background: '#FFF9F2' },
+    amoled:      { background: '#141900' },
+    holographic: { background: 'linear-gradient(135deg, #b6b8b0 0%, #141900 100%)' },
+    matrix:      { background: '#141900' },
+    gradient:    { background: 'linear-gradient(180deg, #f9f3ea 0%, #faffe6 100%)' },
   };
-  return backgrounds[settings?.chat_background || 'default'] || { background: '#FFFFFF' };
+  return backgrounds[settings?.chat_background || 'default'] || { background: '#FFF9F2' };
 }

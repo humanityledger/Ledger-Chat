@@ -107,8 +107,8 @@ export function MemberSheet({ people, address, me, nameFor, communityName, onClo
     <div className="lg-scrim fixed inset-0 z-[260000] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label={name} onClick={onClose}>
       <div className="w-full sm:max-w-[420px] max-h-[92dvh] overflow-y-auto lg-sheet rounded-t-[28px] sm:rounded-[28px] pb-[max(16px,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
         <div className="flex justify-between items-center px-3 pt-3">
-          <span className="w-10 h-1 rounded-full bg-[#d5d9e0] mx-auto sm:hidden" aria-hidden="true" />
-          <button type="button" onClick={onClose} className="icon-btn absolute right-3 top-3 w-10 h-10 grid place-items-center rounded-full hover:bg-[#f2f3f5]" aria-label={t('Close')}><X size={20} /></button>
+          <span className="w-10 h-1 rounded-full bg-[#d3d4ce] mx-auto sm:hidden" aria-hidden="true" />
+          <button type="button" onClick={onClose} className="icon-btn absolute right-3 top-3 w-10 h-10 grid place-items-center rounded-full hover:bg-[#f2ede4]" aria-label={t('Close')}><X size={20} /></button>
         </div>
         {/* Design 128: what this sheet is and where, then the person, then one thing to do. */}
         <p className="ld-meta text-center px-12 truncate" data-testid="member-profile-title">{communityName ? `${t('Member profile')} · ${communityName}` : t('Member profile')}</p>
@@ -198,22 +198,22 @@ export function MembersPanel({ people, me, nameFor, onOpen, onClose }: {
     <BodyPortal>
     <div className="lg-scrim fixed inset-0 z-[260000] flex justify-end" role="dialog" aria-modal="true" aria-label={t('Members')} onClick={onClose}>
       <div className="lg-drawer w-full sm:max-w-[440px] h-[100dvh] flex flex-col" onClick={(e) => e.stopPropagation()}>
-        <header className="border-b border-[#e6e8ec] pt-[max(8px,env(safe-area-inset-top))]">
+        <header className="border-b border-[#e8e8e6] pt-[max(8px,env(safe-area-inset-top))]">
           <div className="flex items-center gap-1 px-2 h-14">
-            <button type="button" onClick={onClose} className="w-11 h-11 grid place-items-center rounded-full hover:bg-[#f2f3f5]" aria-label={t('Back')}><ArrowLeft size={20} /></button>
-            <p className="text-[16px] font-semibold text-[#15171c]">{t('Members')} <span className="text-[#5b606b] font-normal tabular-nums">{people.members.length}</span></p>
+            <button type="button" onClick={onClose} className="w-11 h-11 grid place-items-center rounded-full hover:bg-[#f2ede4]" aria-label={t('Back')}><ArrowLeft size={20} /></button>
+            <p className="text-[16px] font-semibold text-[#141900]">{t('Members')} <span className="text-[#626554] font-normal tabular-nums">{people.members.length}</span></p>
           </div>
-          <label className="lg-recessed flex items-center gap-2 mx-3 mb-2 h-10 px-3 rounded-xl bg-[#f2f3f5] text-[#5b606b]">
+          <label className="lg-recessed flex items-center gap-2 mx-3 mb-2 h-10 px-3 rounded-xl bg-[#f2ede4] text-[#626554]">
             <Search size={16} aria-hidden="true" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search members')} className="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-[#15171c] placeholder:text-[#8a919c]" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search members')} className="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-[#141900] placeholder:text-[#93958a]" />
           </label>
           {chips.length > 2 && (
             <div className="flex flex-wrap gap-1.5 px-3 pb-2.5" role="group" aria-label={t('Filter by role')} data-testid="member-role-chips">
               {chips.map((r) => {
                 const on = filter === r; const n = r === 'ALL' ? people.members.length : counts[r];
                 return (
-                  <button key={r} type="button" aria-pressed={on} onClick={() => setFilter(r)} className={`icon-btn shrink-0 inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[13px] font-medium ${on ? 'bg-[#15171c] lg-ink text-white' : 'bg-[#f2f3f5] text-[#3d424b] hover:bg-[#e8eaee]'}`}>
-                    {r === 'ALL' ? t('All') : t(ROLE_LABEL[r])}<span className={`tabular-nums ${on ? 'text-white/70' : 'text-[#8a919c]'}`}>{n}</span>
+                  <button key={r} type="button" aria-pressed={on} onClick={() => setFilter(r)} className={`icon-btn shrink-0 inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[13px] font-medium ${on ? 'bg-[#141900] lg-ink text-white' : 'bg-[#f2ede4] text-[#4b4f3b] hover:bg-[#e8e8e6]'}`}>
+                    {r === 'ALL' ? t('All') : t(ROLE_LABEL[r])}<span className={`tabular-nums ${on ? 'text-white/70' : 'text-[#93958a]'}`}>{n}</span>
                   </button>
                 );
               })}
@@ -226,14 +226,14 @@ export function MembersPanel({ people, me, nameFor, onOpen, onClose }: {
               <button type="button" onClick={() => onOpen(m.a)} className="w-full flex items-center gap-3 px-4 py-2.5 min-h-[60px] text-left hover:bg-black/[0.04]">
                 <UserAvatar address={m.a} size={42} />
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-1 text-[15px] font-medium text-[#15171c] min-w-0"><span className="truncate">{m.n}{m.a === me.toLowerCase() ? ` (${t('You')})` : ''}</span><GoldTickFor address={m.a} size={15} /></span>
-                  <span className="block text-[12.5px] text-[#5b606b] font-mono">{short(m.a)}</span>
+                  <span className="flex items-center gap-1 text-[15px] font-medium text-[#141900] min-w-0"><span className="truncate">{m.n}{m.a === me.toLowerCase() ? ` (${t('You')})` : ''}</span><GoldTickFor address={m.a} size={15} /></span>
+                  <span className="block text-[12.5px] text-[#626554] font-mono">{short(m.a)}</span>
                 </span>
                 {m.r !== 'MEMBER' && <RoleBadge role={m.r} />}
               </button>
             </li>
           ))}
-          {rows.length === 0 && <li className="px-6 py-12 text-center text-[14px] text-[#5b606b]">{t('No members match.')}</li>}
+          {rows.length === 0 && <li className="px-6 py-12 text-center text-[14px] text-[#626554]">{t('No members match.')}</li>}
         </ul>
       </div>
     </div>

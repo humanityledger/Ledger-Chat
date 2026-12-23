@@ -36,10 +36,10 @@ export function ConfirmDialog({ open, title, text, confirmLabel, danger = true, 
           <h2 id={titleId} className="ld-title">{title}</h2>
           <p id={textId} className="ld-meta mt-2">{text}</p>
           <div className="grid grid-cols-2 gap-2 mt-5">
-            <button ref={cancelRef} type="button" onClick={onCancel} className="h-11 rounded-xl lg-card text-[15px] font-semibold text-[#15171c] hover:bg-[#f7f8fa]">
+            <button ref={cancelRef} type="button" onClick={onCancel} className="h-11 rounded-xl lg-card text-[15px] font-semibold text-[#141900] hover:bg-[#f9f3ea]">
               {t("Cancel")}
             </button>
-            <button type="button" onClick={onConfirm} className={`h-11 rounded-xl text-[15px] font-semibold ${danger ? 'lg-card text-[#c0362c] border border-[#f3c9c4] hover:bg-[#fdf3f2]' : 'bg-[#15171c] lg-ink text-white hover:bg-[#2b2f38]'}`}>
+            <button type="button" onClick={onConfirm} className={`h-11 rounded-xl text-[15px] font-semibold ${danger ? 'lg-card text-[#c0362c] border border-[#f3c9c4] hover:bg-[#fdf3f2]' : 'bg-[#141900] lg-ink text-white hover:bg-[#292e17]'}`}>
               {confirmLabel}
             </button>
           </div>

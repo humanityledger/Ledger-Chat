@@ -582,9 +582,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const chatBackground = ledgerSettings?.chat_background || 'default';
   const chatBackgroundCustomUrl = '';
   const bubbleStyle = ledgerSettings?.bubble_style || 'default';
-  const accentColor = ledgerSettings?.accent_color || '#15171c';
+  const accentColor = ledgerSettings?.accent_color || '#141900';
   // Font and size from settings (with sensible defaults)
-  const chatFont = ledgerSettings?.font_family || 'inter';
+  const chatFont = ledgerSettings?.font_family || 'geist';
   const textSize = ledgerSettings?.text_size ?? DEFAULT_TEXT_SIZE_LEVEL;
 
   // Conversation wallpaper. Every option stays light and quiet so messages
@@ -592,21 +592,21 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const bgStyle = useMemo((): React.CSSProperties => {
     // Saved settings may hold wallpaper ids older than the current settings type.
     switch (String(chatBackground)) {
-      case 'minimal': return { background: '#ffffff' };
+      case 'minimal': return { background: '#fff9f2' };
       case 'dots': return {
-          backgroundColor: '#f7f8fa',
-          backgroundImage: 'radial-gradient(rgba(21,23,28,0.07) 1px, transparent 1px)',
+          backgroundColor: '#f9f3ea',
+          backgroundImage: 'radial-gradient(rgba(20,25,0,0.07) 1px, transparent 1px)',
           backgroundSize: '18px 18px'
         };
       case 'circuit': return {
-          backgroundColor: '#f7f8fa',
-          backgroundImage: 'linear-gradient(rgba(21,23,28,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(21,23,28,0.035) 1px, transparent 1px)',
+          backgroundColor: '#f9f3ea',
+          backgroundImage: 'linear-gradient(rgba(20,25,0,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,25,0,0.035) 1px, transparent 1px)',
           backgroundSize: '28px 28px'
         };
-      case 'waves': return { background: 'linear-gradient(180deg, #ffffff 0%, #eef1f5 100%)' };
+      case 'waves': return { background: 'linear-gradient(180deg, #fff9f2 0%, #f2ede4 100%)' };
       case 'default':
       default:
-          return { backgroundColor: '#f7f8fa' };
+          return { backgroundColor: '#f9f3ea' };
     }
   }, [chatBackground, chatBackgroundCustomUrl]);
 
@@ -9255,29 +9255,29 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     if (isChecking) {
       return (
         <div className="flex-1 flex flex-col items-center justify-center h-full bg-transparent">
-          <div className="icon-btn w-8 h-8 border-2 border-[#15171c] border-t-transparent rounded-full animate-spin" />
+          <div className="icon-btn w-8 h-8 border-2 border-[#141900] border-t-transparent rounded-full animate-spin" />
         </div>
       );
     }
     const inDesktopApp = typeof window !== 'undefined' && (window as any).electronAPI?.isElectron;
     return (
       <div className="flex-1 flex flex-col items-center justify-center h-full bg-transparent px-6 py-12 text-center">
-        <div className="w-14 h-14 rounded-full lg-tile flex items-center justify-center text-[#15171c] mb-5">
+        <div className="w-14 h-14 rounded-full lg-tile flex items-center justify-center text-[#141900] mb-5">
           <Wallet size={24} strokeWidth={1.8} />
         </div>
-        <h2 className="text-[22px] font-semibold tracking-[-0.015em] text-[#15171c]">{tr("Connect your wallet")}</h2>
-        <p className="mt-2 text-[15px] leading-relaxed text-[#5b606b] max-w-sm">
+        <h2 className="text-[22px] text-[#141900] font-display font-normal leading-[1.06] tracking-[-0.045em]">{tr("Connect your wallet")}</h2>
+        <p className="mt-2 text-[15px] leading-relaxed text-[#626554] max-w-sm">
           {tr("Ledger Chat uses your wallet as your account. Your message keys are created on this device and stay here.")}
         </p>
         {inDesktopApp && (
-          <p className="mt-4 text-[14px] leading-relaxed text-[#475061] max-w-sm lg-recessed border border-[#e4e7ec] rounded-xl px-4 py-3 text-left">
+          <p className="mt-4 text-[14px] leading-relaxed text-[#4b4f3b] max-w-sm lg-recessed border border-[#e8e8e6] rounded-xl px-4 py-3 text-left">
             {tr("Browser extensions cannot run inside the desktop app. Choose Connect and scan the code with the wallet app on your phone.")}
           </p>
         )}
         <button
           type="button"
           onClick={() => openAppKit()}
-          className="mt-6 h-12 px-6 rounded-full bg-[#15171c] lg-ink hover:bg-[#2b2f38] text-white text-[15px] font-medium transition-colors"
+          className="mt-6 h-12 px-6 rounded-full bg-[#141900] lg-ink hover:bg-[#292e17] text-white text-[15px] font-medium transition-colors"
         >
           {tr("Connect")}
         </button>
@@ -9290,15 +9290,15 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     const emailLabel = (address as string).replace('email_', '');
     return (
       <div className="flex-1 flex flex-col items-center justify-center h-full bg-transparent px-6 py-12 text-center">
-        <div className="w-14 h-14 rounded-full lg-tile flex items-center justify-center text-[#15171c] mb-5">
+        <div className="w-14 h-14 rounded-full lg-tile flex items-center justify-center text-[#141900] mb-5">
           <Mail size={24} strokeWidth={1.8} />
         </div>
-        <h2 className="text-[22px] font-semibold tracking-[-0.015em] text-[#15171c]">{tr("Link a wallet to start messaging")}</h2>
-        <p className="mt-2 text-[15px] leading-relaxed text-[#5b606b] max-w-sm">{tr("You are signed in as {0}. Encrypted messages are tied to a wallet, so connect one to continue.", { 0: <span className="text-[#15171c] font-medium">{emailLabel}</span> })}</p>
+        <h2 className="text-[22px] text-[#141900] font-display font-normal leading-[1.06] tracking-[-0.045em]">{tr("Link a wallet to start messaging")}</h2>
+        <p className="mt-2 text-[15px] leading-relaxed text-[#626554] max-w-sm">{tr("You are signed in as {0}. Encrypted messages are tied to a wallet, so connect one to continue.", { 0: <span className="text-[#141900] font-medium">{emailLabel}</span> })}</p>
         <button
           type="button"
           onClick={() => openAppKit()}
-          className="mt-6 h-12 px-6 rounded-full bg-[#15171c] lg-ink hover:bg-[#2b2f38] text-white text-[15px] font-medium transition-colors"
+          className="mt-6 h-12 px-6 rounded-full bg-[#141900] lg-ink hover:bg-[#292e17] text-white text-[15px] font-medium transition-colors"
         >
           {tr("Connect a wallet")}
         </button>
@@ -9595,7 +9595,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     }}>
       {/* ── Rail: the app's sections on wide screens (phones keep the tab bar) ── */}
       <GlassTabs as="nav" axis="y" tone="ink" items="[data-rail-tab]" aria-label={tr("Ledger Chat")} data-hl-rail className="lg-bar hidden md:flex w-[76px] shrink-0 flex-col items-center gap-1.5 py-5">
-        <Link href="/" aria-label={tr("Humanity Ledger home")} className="mb-4 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15171c]">
+        <Link href="/" aria-label={tr("Humanity Ledger home")} className="mb-4 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141900]">
           <HLLogo variant="mark" size={40} brand="ledger-chat" label="Ledger Chat" />
         </Link>
         {([
@@ -9622,11 +9622,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 else { setSidebarTab(t.id); setActiveCommunity(null); }
                 setShowList(true);
               }}
-              className={`relative w-12 h-12 rounded-[14px] flex items-center justify-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15171c] ${on ? 'bg-[#15171c] lg-ink text-white' : 'text-[#5b606b] hover:bg-[#f2f4f7] hover:text-[#15171c]'}`}
+              className={`relative w-12 h-12 rounded-[14px] flex items-center justify-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141900] ${on ? 'bg-[#141900] lg-ink text-white' : 'text-[#626554] hover:bg-[#f2ede4] hover:text-[#141900]'}`}
             >
               {t.icon}
               {t.badge > 0 && (
-                <span className="icon-btn absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full lg-badge text-white text-[12px] font-bold leading-[18px] text-center tabular-nums" aria-hidden="true">
+                <span className="icon-btn absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full lg-badge text-[12px] font-bold leading-[18px] text-center tabular-nums" aria-hidden="true">
                   {t.badge > 99 ? '99+' : t.badge}
                 </span>
               )}
@@ -9636,12 +9636,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         {/* Order: Chats, Calls, Status, Contacts, Payments, Communities, then Settings at the foot.
             Ledger Studio was removed on 17 Dec 2026 (/api/studio answers 410 in middleware.ts). */}
         <div className="flex-1" />
-        <button type="button" onClick={() => setShowFullSettings(true)} aria-label={tr("Settings")} title={tr("Settings")} className="lg-pill w-12 h-12 rounded-[14px] flex items-center justify-center text-[#5b606b] hover:text-[#15171c] transition-colors">
+        <button type="button" onClick={() => setShowFullSettings(true)} aria-label={tr("Settings")} title={tr("Settings")} className="lg-pill w-12 h-12 rounded-[14px] flex items-center justify-center text-[#626554] hover:text-[#141900] transition-colors">
           <SettingsIcon />
         </button>
-        <button type="button" onClick={() => setShowFullSettings(true)} aria-label={tr("Your profile")} title={effectiveAddress || tr("Your profile")} className="relative mt-1 flex items-center justify-center leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15171c]" style={{ borderRadius: AVATAR_RADIUS }}>
+        <button type="button" onClick={() => setShowFullSettings(true)} aria-label={tr("Your profile")} title={effectiveAddress || tr("Your profile")} className="relative mt-1 flex items-center justify-center leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141900]" style={{ borderRadius: AVATAR_RADIUS }}>
           <Avatar address={effectiveAddress} isMe={true} size={40} />
-          <span className="icon-btn absolute -right-px -bottom-px w-[11px] h-[11px] rounded-full bg-[#12a150] border-2 border-white" aria-hidden="true" />
+          <span className="icon-btn absolute -right-px -bottom-px w-[11px] h-[11px] rounded-full brand-here" aria-hidden="true" />
         </button>
       </GlassTabs>
 
@@ -9701,9 +9701,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                       role="menuitem"
                       autoFocus={i === 0}
                       onClick={() => { setShowSidebarMore(false); item.onClick(); }}
-                      className="w-full flex items-center gap-3 px-3 h-10 rounded-xl text-[14px] text-[#15171c] hover:bg-[#f2f4f7] focus:bg-[#f2f4f7] outline-none transition-colors text-left"
+                      className="w-full flex items-center gap-3 px-3 h-10 rounded-xl text-[14px] text-[#141900] hover:bg-[#f2ede4] focus:bg-[#f2ede4] outline-none transition-colors text-left"
                     >
-                      <span className="text-[#475061]" aria-hidden="true">{item.icon}</span>
+                      <span className="text-[#4b4f3b]" aria-hidden="true">{item.icon}</span>
                       {tr(item.label)}
                     </button>
                   ))}
@@ -9729,14 +9729,14 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 type="button"
                 onClick={() => handleStartConversation()}
                 disabled={isStartingConversation}
-                className="w-full flex items-center gap-3 px-3 h-12 rounded-xl lg-card hover:bg-[#f7f8fa] text-left disabled:opacity-60"
+                className="w-full flex items-center gap-3 px-3 h-12 rounded-xl lg-card hover:bg-[#f9f3ea] text-left disabled:opacity-60"
               >
-                <span className="icon-btn w-8 h-8 rounded-full bg-[#15171c] lg-ink text-white grid place-items-center shrink-0" aria-hidden="true">
+                <span className="icon-btn w-8 h-8 rounded-full bg-[#141900] lg-ink text-white grid place-items-center shrink-0" aria-hidden="true">
                   {isLink ? <QrCode size={15} strokeWidth={2} /> : isAddr ? <Wallet size={15} strokeWidth={2} /> : <AtSign size={15} strokeWidth={2} />}
                 </span>
                 <span className="flex-1 min-w-0">
-                  <span className="block text-[14.5px] font-semibold text-[#15171c] truncate">{isStartingConversation ? tr("Opening…") : label}</span>
-                  <span className="block text-[12px] text-[#5b606b]">{isName ? tr("Exact username, unique to one person") : isLink ? tr("Opens the chat its owner shared") : tr("Wallet address")}</span>
+                  <span className="block text-[14.5px] font-semibold text-[#141900] truncate">{isStartingConversation ? tr("Opening…") : label}</span>
+                  <span className="block text-[12px] text-[#626554]">{isName ? tr("Exact username, unique to one person") : isLink ? tr("Opens the chat its owner shared") : tr("Wallet address")}</span>
                 </span>
               </button>
             );
@@ -10104,11 +10104,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             )
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center lg-canvas p-8 text-center">
-              <div className="w-16 h-16 rounded-full lg-pill flex items-center justify-center text-[#15171c] mb-5">
+              <div className="w-16 h-16 rounded-full lg-pill flex items-center justify-center text-[#141900] mb-5">
                 <Users size={26} strokeWidth={1.6} aria-hidden="true" />
               </div>
-              <h3 className="text-[22px] font-semibold tracking-[-0.015em] text-[#15171c]">{tr("Choose a community")}</h3>
-              <p className="text-[18px] text-[#3d424b] max-w-sm mt-1.5 leading-relaxed">
+              <h3 className="text-[22px] text-[#141900] font-display font-normal leading-[1.06] tracking-[-0.045em]">{tr("Choose a community")}</h3>
+              <p className="text-[18px] text-[#4b4f3b] max-w-sm mt-1.5 leading-relaxed">
                 {tr("Pick a community on the left to read its posts and write one.")}
               </p>
             </div>
@@ -10149,13 +10149,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                       const verified = typeof vName === 'string';
                       return (
                         <button type="button" role="menuitem" onClick={() => { setShowHeaderMenu(false); closeChatPanels(); openContactInfo(); }}
-                          className={`w-full flex items-center gap-3 px-3 py-2.5 mb-1 rounded-2xl text-left transition-colors ${verified ? 'bg-gradient-to-b from-[#fffaf0] to-[#f8eed4] ring-1 ring-[#ecd9a8] hover:brightness-[0.98]' : 'bg-[#f6f7f9] hover:bg-[#eef0f3]'}`}>
+                          className={`w-full flex items-center gap-3 px-3 py-2.5 mb-1 rounded-2xl text-left transition-colors ${verified ? 'bg-gradient-to-b from-[#fffaf0] to-[#f8eed4] ring-1 ring-[#ecd9a8] hover:brightness-[0.98]' : 'bg-[#f9f3ea] hover:bg-[#f2ede4]'}`}>
                           <Avatar address={activePeer} size={36} />
                           <span className="min-w-0 flex-1">
-                            <span className="flex items-center gap-1 text-[14.5px] font-semibold text-[#15171c] min-w-0"><span className="truncate">{getDisplayName(activePeer)}</span>{verified ? <GoldTick size={14} /> : null}</span>
-                            <span className={`block text-[12px] mt-0.5 truncate ${verified ? 'text-[#7a5410]' : 'text-[#5b606b]'}`}>{verified ? tr("Identity verified with ZKPassport") : tr("Identity not verified")}</span>
+                            <span className="flex items-center gap-1 text-[14.5px] font-semibold text-[#141900] min-w-0"><span className="truncate">{getDisplayName(activePeer)}</span>{verified ? <GoldTick size={14} /> : null}</span>
+                            <span className={`block text-[12px] mt-0.5 truncate ${verified ? 'text-[#7a5410]' : 'text-[#626554]'}`}>{verified ? tr("Identity verified with ZKPassport") : tr("Identity not verified")}</span>
                           </span>
-                          <ChevronRight size={16} strokeWidth={1.8} className="text-[#5b606b] shrink-0" aria-hidden="true" />
+                          <ChevronRight size={16} strokeWidth={1.8} className="text-[#626554] shrink-0" aria-hidden="true" />
                         </button>
                       );
                     })() : null}
@@ -10204,13 +10204,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                                 if (item.on === undefined) closeChatPanels();
                                 item.onClick();
                               }}
-                              className={`w-full flex items-center gap-3 px-3 h-11 rounded-xl text-[14.5px] transition-colors text-left ${item.danger ? 'text-[#d92d20] hover:bg-[#fef3f2]' : 'text-[#15171c] hover:bg-[#f2f4f7]'}`}
+                              className={`w-full flex items-center gap-3 px-3 h-11 rounded-xl text-[14.5px] transition-colors text-left ${item.danger ? 'text-[#d92d20] hover:bg-[#fef3f2]' : 'text-[#141900] hover:bg-[#f2ede4]'}`}
                             >
-                              <span className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 ${item.danger ? 'bg-[#fef3f2] text-[#d92d20]' : item.on ? 'bg-[#15171c] text-white' : 'bg-[#f2f4f7] text-[#475061]'}`}>{item.icon}</span>
+                              <span className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 ${item.danger ? 'bg-[#fef3f2] text-[#d92d20]' : item.on ? 'bg-[#141900] text-white' : 'bg-[#f2ede4] text-[#4b4f3b]'}`}>{item.icon}</span>
                               <span className="flex-1 min-w-0 truncate">{item.label}</span>
-                              {item.state ? <span className="text-[12px] font-medium text-[#0a7a55] shrink-0">{item.state}</span> : null}
+                              {item.state ? <span className="text-[12px] font-medium text-[#3d6b00] shrink-0">{item.state}</span> : null}
                               {item.on !== undefined ? (
-                                <span aria-hidden="true" className={`relative w-9 h-[22px] rounded-full shrink-0 transition-colors ${item.on ? 'bg-[#15171c]' : 'bg-[#d5d9e0]'}`}>
+                                <span aria-hidden="true" className={`relative w-9 h-[22px] rounded-full shrink-0 transition-colors ${item.on ? 'bg-[#141900]' : 'bg-[#d3d4ce]'}`}>
                                   <span className={`absolute top-[3px] left-[3px] w-4 h-4 bg-white rounded-full shadow-sm transition-transform ${item.on ? 'translate-x-[14px]' : ''}`} />
                                 </span>
                               ) : null}
@@ -10247,15 +10247,15 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             {pinnedMessageId && (
               // Design 079: a button to the message (keyboard and screen readers too) and Unpin beside it.
               <div className="lg-bar pl-2 pr-1 h-14 flex items-center gap-1 z-20 shrink-0 relative" data-pinned-banner="">
-                <button type="button" onClick={() => revealMessage(pinnedMessageId)} className="flex-1 min-w-0 h-12 flex items-center gap-3 px-2 rounded-xl text-left hover:bg-[#f2f4f7] transition-colors" aria-label={tr("Go to the pinned message")}>
-                <Pin size={16} strokeWidth={1.9} className="text-[#475061] shrink-0" aria-hidden="true" />
+                <button type="button" onClick={() => revealMessage(pinnedMessageId)} className="flex-1 min-w-0 h-12 flex items-center gap-3 px-2 rounded-xl text-left hover:bg-[#f2ede4] transition-colors" aria-label={tr("Go to the pinned message")}>
+                <Pin size={16} strokeWidth={1.9} className="text-[#4b4f3b] shrink-0" aria-hidden="true" />
                 <div className="flex-1 min-w-0 flex flex-col">
-                  <span className="text-[12px] font-medium text-[#5b606b]">{tr("Pinned message")}</span>
-                  <span className="text-[14px] text-[#15171c] truncate">
+                  <span className="text-[12px] font-medium text-[#626554]">{tr("Pinned message")}</span>
+                  <span className="text-[14px] text-[#141900] truncate">
                     {formatMessagePreview(messages.find(m => m.id === pinnedMessageId)?.content?.replace(/__REPLY__[a-zA-Z0-9_-]+__::/, '') || 'Message')}
                   </span>
                 </div>
-                <ChevronRight size={16} strokeWidth={1.9} className="text-[#5b606b] shrink-0" aria-hidden="true" />
+                <ChevronRight size={16} strokeWidth={1.9} className="text-[#626554] shrink-0" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -10267,7 +10267,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     if (address && activePeer) { try { setSynced(address, { [`pinmsg:${activePeer.toLowerCase()}`]: null }); } catch {} }
                     executeSend(`__UNPIN__${oldPin}`);
                   }}
-                  className="icon-btn w-11 h-11 rounded-full hover:bg-[#eff1f4] flex items-center justify-center text-[#475061] transition-colors"
+                  className="icon-btn w-11 h-11 rounded-full hover:bg-[#f2ede4] flex items-center justify-center text-[#4b4f3b] transition-colors"
                   aria-label={tr("Unpin message")}
                 >
                   <X size={16} strokeWidth={1.9} />
@@ -10286,10 +10286,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             />
 
             {/* Dynamic Chat Background */}
-            <div data-chat-theme={isSecretChat ? 'default' : chatTheme.id} className={`ledger-chat-container flex-1 overflow-hidden flex flex-col min-h-0 relative ${isSecretChat ? 'bg-[#fbf7f4]' : 'lg-recessed'} ${ledgerSettings?.anti_screenshot ? 'select-none' : ''}`} data-wallpaper-tone={isSecretChat ? 'light' : canvasTone(chatTheme, activeWallpaper)} style={{ ...(isSecretChat ? {} : chatThemeStyle(chatTheme)), ...(isSecretChat ? {} : canvasStyle(chatTheme, activeWallpaper)), fontFamily, letterSpacing: resolveChatFont(chatFont).letterSpacing, fontSize: `${fontSizePx}px`, ...(ledgerSettings?.anti_screenshot && screenShielded ? { filter: 'blur(18px)', transition: 'filter 120ms ease' } : { transition: 'filter 160ms ease' }) }}>
+            <div data-chat-theme={isSecretChat ? 'default' : chatTheme.id} className={`ledger-chat-container flex-1 overflow-hidden flex flex-col min-h-0 relative ${isSecretChat ? 'bg-[#f9f3ea]' : 'lg-recessed'} ${ledgerSettings?.anti_screenshot ? 'select-none' : ''}`} data-wallpaper-tone={isSecretChat ? 'light' : canvasTone(chatTheme, activeWallpaper)} style={{ ...(isSecretChat ? {} : chatThemeStyle(chatTheme)), ...(isSecretChat ? {} : canvasStyle(chatTheme, activeWallpaper)), fontFamily, letterSpacing: resolveChatFont(chatFont).letterSpacing, fontSize: `${fontSizePx}px`, ...(ledgerSettings?.anti_screenshot && screenShielded ? { filter: 'blur(18px)', transition: 'filter 120ms ease' } : { transition: 'filter 160ms ease' }) }}>
               {/* Matrix Rain Effect Layer */}
               {chatBackground === 'matrix' && (
-                <div className="absolute inset-0 pointer-events-none opacity-20" style={{ backgroundImage: 'radial-gradient(circle, rgba(0,255,0,0.1) 1px, transparent 1px)', backgroundSize: '20px 20px' }}></div>
+                <div className="absolute inset-0 pointer-events-none opacity-20" style={{ backgroundImage: 'radial-gradient(circle, rgba(236,255,168,0.1) 1px, transparent 1px)', backgroundSize: '20px 20px' }}></div>
               )}
               
               {/* Sticker moments play over the conversation (lib/chat/sticker-scenes.ts). */}
@@ -10309,9 +10309,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 const encryptionNotice = (
                   <>
                   <div className="flex justify-center pt-4 pb-1 px-4">
-                  <button type="button" onClick={() => setShowEncryptionInfo(true)} className="max-w-[460px] flex items-start gap-2.5 px-4 py-3 lg-card rounded-[24px] text-[13px] leading-[1.5] text-[#4a4f59] text-left hover:bg-[#fafbfc] transition-colors">
-                    <Lock size={15} strokeWidth={1.9} className="text-[#15171c] shrink-0 mt-[2px]" aria-hidden="true" />
-                    <span>{tr("Messages in this chat are end-to-end encrypted, and calls are encrypted between your devices.{value}{value2}{0}", { value: ledgerSettings?.payments_enabled !== false ? tr(" Private payments on Aztec hide the amount and the recipient; the account that pays the network fee is public.") : '', value2: ' ', 0: <span className="text-[#15171c] font-medium underline underline-offset-2">{tr("Details")}</span> })}
+                  <button type="button" onClick={() => setShowEncryptionInfo(true)} className="max-w-[460px] flex items-start gap-2.5 px-4 py-3 lg-card rounded-[24px] text-[13px] leading-[1.5] text-[#4b4f3b] text-left hover:bg-[#f9f3ea] transition-colors">
+                    <Lock size={15} strokeWidth={1.9} className="text-[#141900] shrink-0 mt-[2px]" aria-hidden="true" />
+                    <span>{tr("Messages in this chat are end-to-end encrypted, and calls are encrypted between your devices.{value}{value2}{0}", { value: ledgerSettings?.payments_enabled !== false ? tr(" Private payments on Aztec hide the amount and the recipient; the account that pays the network fee is public.") : '', value2: ' ', 0: <span className="text-[#141900] font-medium underline underline-offset-2">{tr("Details")}</span> })}
                     </span>
                   </button>
                 </div>
@@ -10373,7 +10373,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                       {/* One quiet line, no spinner and no placeholder bubbles: on any wallpaper a blank shape
                           reads as an empty message. On a dark wallpaper the line is drawn light (app/ledger-chat-settings.css). */}
                       <div className="flex-1 flex flex-col px-4 pt-4" role="status" aria-live="polite" data-testid="messages-loading">
-                        <p className="msg-loading-line self-center text-[13px] text-[#5b606b]">{tr("Loading messages")}</p>
+                        <p className="msg-loading-line self-center text-[13px] text-[#626554]">{tr("Loading messages")}</p>
                       </div>
                       </>
                     );
@@ -10396,13 +10396,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                           const known = !!line && typeof line.lastMessage === 'string' && line.lastMessage.trim() !== '' && line.lastMessage !== ' New message received' && !lineWasCleared(line as any, clearTsMs);
                           return known ? (
                             <>
-                              <p className="hl-empty-enter-text text-[17px] font-semibold tracking-[-0.01em] text-[#15171c] mb-1.5" data-testid="history-not-here">{tr("Earlier messages did not load here")}</p>
-                              <p className="hl-empty-enter-text text-[14px] text-[#5b606b] leading-relaxed" style={{ animationDelay: '160ms' }}>{tr("Messages sent before this device joined the chat cannot be read on it. New messages and calls will show here.")}</p>
+                              <p className="hl-empty-enter-text text-[17px] font-semibold tracking-[-0.01em] text-[#141900] mb-1.5" data-testid="history-not-here">{tr("Earlier messages did not load here")}</p>
+                              <p className="hl-empty-enter-text text-[14px] text-[#626554] leading-relaxed" style={{ animationDelay: '160ms' }}>{tr("Messages sent before this device joined the chat cannot be read on it. New messages and calls will show here.")}</p>
                             </>
                           ) : (
                             <>
-                              <p className="hl-empty-enter-text text-[17px] font-semibold tracking-[-0.01em] text-[#15171c] mb-1.5">{tr("Say hello")}</p>
-                              <p className="hl-empty-enter-text text-[14px] text-[#5b606b] leading-relaxed" style={{ animationDelay: '160ms' }}>{tr("Send the first message. It is encrypted on this device and only you and {getDisplayName} can read it.", { getDisplayName: getDisplayName(activePeer!) })}</p>
+                              <p className="hl-empty-enter-text text-[17px] font-semibold tracking-[-0.01em] text-[#141900] mb-1.5">{tr("Say hello")}</p>
+                              <p className="hl-empty-enter-text text-[14px] text-[#626554] leading-relaxed" style={{ animationDelay: '160ms' }}>{tr("Send the first message. It is encrypted on this device and only you and {getDisplayName} can read it.", { getDisplayName: getDisplayName(activePeer!) })}</p>
                             </>
                           );
                         })()}
@@ -10555,7 +10555,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                         <div key={renderKey(msg)} role="checkbox" aria-checked={on} tabIndex={0} className="flex items-center gap-2 cursor-pointer" data-selectable=""
                           onClickCapture={(e) => { e.preventDefault(); e.stopPropagation(); toggleSelected(id); }}
                           onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleSelected(id); } }}>
-                          <span aria-hidden="true" className={`ml-2 w-6 h-6 rounded-full shrink-0 flex items-center justify-center ${on ? 'bg-[#15171c] text-white' : 'border-2 border-[#5b606b] bg-white'}`}>{on ? <Check size={14} strokeWidth={2.6} /> : null}</span>
+                          <span aria-hidden="true" className={`ml-2 w-6 h-6 rounded-full shrink-0 flex items-center justify-center ${on ? 'bg-[#141900] text-white' : 'border-2 border-[#626554] bg-white'}`}>{on ? <Check size={14} strokeWidth={2.6} /> : null}</span>
                           <div className="flex-1 min-w-0 pointer-events-none">{bubble}</div>
                         </div>
                       );
@@ -10624,51 +10624,51 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               )}
               {/* Hito 4: Link Preview Card */}
               {linkPreview && !isRecording && (
-                <div className="flex items-start gap-3 mx-3 mt-2 p-2.5 rounded-xl lg-recessed border border-[#e4e7ec]">
+                <div className="flex items-start gap-3 mx-3 mt-2 p-2.5 rounded-xl lg-recessed border border-[#e8e8e6]">
                   {linkPreview.image && <img src={linkPreview.image} alt="" className="w-14 h-14 object-cover rounded-lg shrink-0" />}
                   <div className="flex-1 min-w-0">
-                    <p className="text-[13.5px] font-medium text-[#15171c] truncate">{tr(linkPreview.title)}</p>
-                    <p className="text-[12.5px] text-[#5b606b] line-clamp-2">{tr(linkPreview.description)}</p>
-                    <p className="text-[12px] text-[#5b606b] truncate mt-0.5">{linkPreview.url}</p>
+                    <p className="text-[13.5px] font-medium text-[#141900] truncate">{tr(linkPreview.title)}</p>
+                    <p className="text-[12.5px] text-[#626554] line-clamp-2">{tr(linkPreview.description)}</p>
+                    <p className="text-[12px] text-[#626554] truncate mt-0.5">{linkPreview.url}</p>
                   </div>
-                  <button type="button" onClick={() => setLinkPreview(null)} className="icon-btn w-7 h-7 rounded-full hover:bg-[#eff1f4] flex items-center justify-center text-[#5b606b] shrink-0" aria-label={tr("Remove link preview")}>
+                  <button type="button" onClick={() => setLinkPreview(null)} className="icon-btn w-7 h-7 rounded-full hover:bg-[#f2ede4] flex items-center justify-center text-[#626554] shrink-0" aria-label={tr("Remove link preview")}>
                     <X size={15} strokeWidth={1.9} />
                   </button>
                 </div>
               )}
               {/* Phase 4: Editing UI */}
               {editingMsg && (
-                <div className="mx-3 mt-2 pl-3 pr-1.5 py-2 lg-recessed border border-[#e4e7ec] rounded-xl flex items-center gap-2">
-                  <div className="w-0.5 self-stretch rounded-full bg-[#15171c]" aria-hidden="true" />
+                <div className="mx-3 mt-2 pl-3 pr-1.5 py-2 lg-recessed border border-[#e8e8e6] rounded-xl flex items-center gap-2">
+                  <div className="w-0.5 self-stretch rounded-full bg-[#141900]" aria-hidden="true" />
                   <div className="flex flex-col min-w-0 flex-1">
-                    <span className="text-[12.5px] font-medium text-[#15171c] mb-0.5">{tr("Edit message")}</span>
+                    <span className="text-[12.5px] font-medium text-[#141900] mb-0.5">{tr("Edit message")}</span>
                     <input
                       type="text"
                       inputMode="text"
                       autoComplete="off"
                       spellCheck={true}
                       aria-label={tr("Edited message")}
-                      className="text-[14.5px] bg-transparent outline-none text-[#15171c] w-full placeholder:text-[#5b606b]"
+                      className="text-[14.5px] bg-transparent outline-none text-[#141900] w-full placeholder:text-[#626554]"
                       value={editingMsg.content}
                       onChange={e => setEditingMsg({ ...editingMsg, content: e.target.value })}
                       onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); submitEditMessage(); } if (e.key === 'Escape') setEditingMsg(null); }}
                       autoFocus
                     />
                   </div>
-                  <button type="button" onClick={submitEditMessage} className="icon-btn w-8 h-8 rounded-full bg-[#15171c] lg-ink text-white flex items-center justify-center hover:bg-[#2b2f38] shrink-0" aria-label={tr("Save edit")}><Check size={16} strokeWidth={2.2} /></button>
-                  <button type="button" onClick={() => setEditingMsg(null)} className="icon-btn w-8 h-8 rounded-full hover:bg-[#eff1f4] flex items-center justify-center text-[#475061] shrink-0" aria-label={tr("Cancel edit")}><X size={16} strokeWidth={1.9} /></button>
+                  <button type="button" onClick={submitEditMessage} className="icon-btn w-8 h-8 rounded-full bg-[#141900] lg-ink text-white flex items-center justify-center hover:bg-[#292e17] shrink-0" aria-label={tr("Save edit")}><Check size={16} strokeWidth={2.2} /></button>
+                  <button type="button" onClick={() => setEditingMsg(null)} className="icon-btn w-8 h-8 rounded-full hover:bg-[#f2ede4] flex items-center justify-center text-[#4b4f3b] shrink-0" aria-label={tr("Cancel edit")}><X size={16} strokeWidth={1.9} /></button>
                 </div>
               )}
               {replyingTo && !editingMsg && (
-                <div className="mx-3 mt-2 pl-3 pr-1.5 py-2 lg-recessed border border-[#e4e7ec] rounded-xl flex items-center gap-2">
-                  <div className="w-0.5 self-stretch rounded-full bg-[#15171c]" aria-hidden="true" />
+                <div className="mx-3 mt-2 pl-3 pr-1.5 py-2 lg-recessed border border-[#e8e8e6] rounded-xl flex items-center gap-2">
+                  <div className="w-0.5 self-stretch rounded-full bg-[#141900]" aria-hidden="true" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-[12.5px] font-medium text-[#15171c]">{tr("Replying to {value}", { value: replyingTo.isMe || replyingTo.senderInboxId === client?.inboxId ? 'yourself' : getDisplayName(activePeer!) })}</p>
-                    <p className="text-[13.5px] text-[#5b606b] truncate">{
+                    <p className="text-[12.5px] font-medium text-[#141900]">{tr("Replying to {value}", { value: replyingTo.isMe || replyingTo.senderInboxId === client?.inboxId ? 'yourself' : getDisplayName(activePeer!) })}</p>
+                    <p className="text-[13.5px] text-[#626554] truncate">{
                       replyingTo.content ? formatMessagePreview(replyingTo.content) : tr("Message")
                     }</p>
                   </div>
-                  <button type="button" onClick={() => setReplyingTo(null)} className="icon-btn w-8 h-8 rounded-full hover:bg-[#eff1f4] flex items-center justify-center text-[#475061] shrink-0" aria-label={tr("Cancel reply")}>
+                  <button type="button" onClick={() => setReplyingTo(null)} className="icon-btn w-8 h-8 rounded-full hover:bg-[#f2ede4] flex items-center justify-center text-[#4b4f3b] shrink-0" aria-label={tr("Cancel reply")}>
                     <X size={16} strokeWidth={1.9} />
                   </button>
                 </div>
@@ -10676,11 +10676,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               {/* Hito 4: Scheduled send indicator */}
               {scheduledAt && (
                 <div className="mx-3 mt-2 pl-3 pr-1.5 h-10 lg-card rounded-full flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-[13.5px] text-[#15171c]">
-                    <Clock size={15} strokeWidth={1.9} className="text-[#475061]" aria-hidden="true" />
+                  <span className="flex items-center gap-2 text-[13.5px] text-[#141900]">
+                    <Clock size={15} strokeWidth={1.9} className="text-[#4b4f3b]" aria-hidden="true" />
                     {tr("Sends")}{" "}{describeSendTime(scheduledAt.getTime()).toLowerCase()}
                   </span>
-                  <button type="button" onClick={() => setScheduledAt(null)} className="icon-btn px-3 h-8 rounded-full text-[13px] font-medium text-[#475061] hover:bg-[#eff1f4]">{tr("Cancel")}</button>
+                  <button type="button" onClick={() => setScheduledAt(null)} className="icon-btn px-3 h-8 rounded-full text-[13px] font-medium text-[#4b4f3b] hover:bg-[#f2ede4]">{tr("Cancel")}</button>
                 </div>
               )}
               {/* Messages scheduled in this chat, each one can be cancelled */}
@@ -10688,19 +10688,19 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 const mine = scheduledForPeer(scheduledList, activePeer);
                 if (!mine.length) return null;
                 return (
-                  <div className="mx-3 mt-2 pl-3 pr-1.5 py-1 lg-recessed border border-[#e4e7ec] rounded-xl flex flex-col" aria-label={tr("Scheduled messages")}>
+                  <div className="mx-3 mt-2 pl-3 pr-1.5 py-1 lg-recessed border border-[#e8e8e6] rounded-xl flex flex-col" aria-label={tr("Scheduled messages")}>
                     {mine.slice(0, 3).map(m => (
                       <div key={m.id} className="flex items-center justify-between gap-2 min-h-9">
-                        <span className="flex items-center gap-2 min-w-0 text-[13.5px] text-[#15171c]">
-                          <CalendarClock size={15} strokeWidth={1.9} className="text-[#475061] shrink-0" aria-hidden="true" />
+                        <span className="flex items-center gap-2 min-w-0 text-[13.5px] text-[#141900]">
+                          <CalendarClock size={15} strokeWidth={1.9} className="text-[#4b4f3b] shrink-0" aria-hidden="true" />
                           <span className="shrink-0 font-medium">{(() => { const w = whenLabel(m.sendAt, tr); return w.charAt(0).toUpperCase() + w.slice(1); })()}</span>
-                          <span className="truncate text-[#5b606b]">{formatMessagePreview(m.content)}</span>
+                          <span className="truncate text-[#626554]">{formatMessagePreview(m.content)}</span>
                         </span>
-                        <button type="button" onClick={() => removeScheduled(address, m.id)} className="icon-btn px-3 h-8 rounded-full text-[13px] font-medium text-[#475061] hover:bg-[#eff1f4] shrink-0" aria-label={tr("Cancel the message scheduled for {describeSendTime}", { describeSendTime: describeSendTime(m.sendAt) })}>{tr("Cancel")}</button>
+                        <button type="button" onClick={() => removeScheduled(address, m.id)} className="icon-btn px-3 h-8 rounded-full text-[13px] font-medium text-[#4b4f3b] hover:bg-[#f2ede4] shrink-0" aria-label={tr("Cancel the message scheduled for {describeSendTime}", { describeSendTime: describeSendTime(m.sendAt) })}>{tr("Cancel")}</button>
                       </div>
                     ))}
                     {mine.length > 3 && (
-                      <button type="button" onClick={() => setShowScheduledList(true)} className="self-start min-h-[36px] text-[13px] font-semibold text-[#15171c] underline underline-offset-2 decoration-[#d0d4db]">
+                      <button type="button" onClick={() => setShowScheduledList(true)} className="self-start min-h-[36px] text-[13px] font-semibold text-[#141900] underline underline-offset-2 decoration-[#d3d4ce]">
                         {tr("See all {count}", { count: mine.length })}
                       </button>
                     )}
@@ -10745,14 +10745,14 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 };
                 return (
                   <div className="absolute bottom-[72px] left-3 mb-2 lg-card shadow-[0_24px_48px_-12px_rgba(16,24,40,0.18)] rounded-2xl w-[280px] overflow-hidden z-50" role="menu" aria-label={tr("Commands")} data-testid="composer-commands">
-                    <p className="px-4 pt-3 pb-1.5 text-[12.5px] font-medium text-[#5b606b]">{tr("Commands")}</p>
+                    <p className="px-4 pt-3 pb-1.5 text-[12.5px] font-medium text-[#626554]">{tr("Commands")}</p>
                     <div className="flex flex-col px-1.5 pb-1.5">
                       {list.map((c) => (
-                        <button key={c.cmd} type="button" role="menuitem" onClick={() => runComposerCommand(c.id)} className="px-2.5 h-12 text-left hover:bg-[#f2f4f7] rounded-xl transition-colors flex items-center gap-3">
-                          <span className="w-8 h-8 rounded-lg lg-recessed text-[#15171c] flex items-center justify-center shrink-0">{icons[c.id]}</span>
+                        <button key={c.cmd} type="button" role="menuitem" onClick={() => runComposerCommand(c.id)} className="px-2.5 h-12 text-left hover:bg-[#f2ede4] rounded-xl transition-colors flex items-center gap-3">
+                          <span className="w-8 h-8 rounded-lg lg-recessed text-[#141900] flex items-center justify-center shrink-0">{icons[c.id]}</span>
                           <span className="flex flex-col">
-                            <span className="text-[14px] font-medium text-[#15171c]">{tr(c.label)}</span>
-                            <span className="text-[12.5px] text-[#5b606b]">{c.takesAmount ? `${c.cmd} 10` : c.cmd}</span>
+                            <span className="text-[14px] font-medium text-[#141900]">{tr(c.label)}</span>
+                            <span className="text-[12.5px] text-[#626554]">{c.takesAmount ? `${c.cmd} 10` : c.cmd}</span>
                           </span>
                         </button>
                       ))}
@@ -10831,8 +10831,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                           return (
                             <div className="flex flex-col">
                               {groups.map(({ g, list }, gi) => (
-                                <div key={g} role="group" aria-label={groupLabel[g]} className={gi ? 'mt-1 pt-1 border-t border-[#eef0f3]' : ''}>
-                                  <p className="px-2.5 pt-2 pb-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#5b606b]">{groupLabel[g]}</p>
+                                <div key={g} role="group" aria-label={groupLabel[g]} className={gi ? 'mt-1 pt-1 border-t border-[#f2ede4]' : ''}>
+                                  <p className="px-2.5 pt-2 pb-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#626554]">{groupLabel[g]}</p>
                                   <div className="grid grid-cols-4 gap-y-1">
                                   {list.map((app) => (
                                     <button
@@ -10843,18 +10843,18 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                                       aria-disabled={app.disabled || undefined}
                                       role="menuitem"
                                       title={app.sublabel}
-                                      className="flex flex-col items-center gap-1.5 px-1 pt-2 pb-1.5 min-h-[84px] w-full hover:bg-[#f2f4f7] active:bg-[#e9ecf0] rounded-xl transition-colors select-none text-center disabled:opacity-50 disabled:hover:bg-transparent disabled:cursor-not-allowed"
+                                      className="flex flex-col items-center gap-1.5 px-1 pt-2 pb-1.5 min-h-[84px] w-full hover:bg-[#f2ede4] active:bg-[#e8e8e6] rounded-xl transition-colors select-none text-center disabled:opacity-50 disabled:hover:bg-transparent disabled:cursor-not-allowed"
                                     >
-                                      <span className={`lg-tile w-12 h-12 rounded-[14px] flex items-center justify-center flex-shrink-0 ${g === 'Pay' ? 'text-[#5200ff]' : 'text-[#15171c]'}`} aria-hidden="true">
+                                      <span className={`lg-tile w-12 h-12 rounded-[14px] flex items-center justify-center flex-shrink-0 ${g === 'Pay' ? 'text-[#141900]' : 'text-[#141900]'}`} aria-hidden="true">
                                         {app.icon}
                                       </span>
-                                      <span className="text-[12.5px] font-medium text-[#15171c] leading-tight line-clamp-2">{app.label}</span>
+                                      <span className="text-[12.5px] font-medium text-[#141900] leading-tight line-clamp-2">{app.label}</span>
                                     </button>
                                   ))}
                                   </div>
                                 </div>
                               ))}
-                              <p className="mx-1.5 mt-1.5 mb-1 px-3 py-2.5 rounded-xl lg-recessed text-[12.5px] leading-snug text-[#475061]">{tr("Everything is encrypted on this device before it leaves. Photos up to 20 MB are sent without their location or camera data.")}</p>
+                              <p className="mx-1.5 mt-1.5 mb-1 px-3 py-2.5 rounded-xl lg-recessed text-[12.5px] leading-snug text-[#4b4f3b]">{tr("Everything is encrypted on this device before it leaves. Photos up to 20 MB are sent without their location or camera data.")}</p>
                             </div>
                           );
                         })()}
@@ -10869,11 +10869,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   {/* Thread and Bot UI */}
                   {threadParentId && (
                     <div className="mx-3 mt-2 pl-3 pr-1.5 h-10 lg-card rounded-full flex items-center justify-between">
-                      <span className="flex items-center gap-2 text-[13.5px] text-[#15171c]">
-                        <MessageSquare size={15} strokeWidth={1.9} className="text-[#475061]" aria-hidden="true" />
+                      <span className="flex items-center gap-2 text-[13.5px] text-[#141900]">
+                        <MessageSquare size={15} strokeWidth={1.9} className="text-[#4b4f3b]" aria-hidden="true" />
                         {tr("Replying in a thread")}
                       </span>
-                      <button type="button" onClick={() => setThreadParentId(null)} className="icon-btn w-8 h-8 rounded-full hover:bg-[#eff1f4] flex items-center justify-center text-[#475061]" aria-label={tr("Leave thread")}>
+                      <button type="button" onClick={() => setThreadParentId(null)} className="icon-btn w-8 h-8 rounded-full hover:bg-[#f2ede4] flex items-center justify-center text-[#4b4f3b]" aria-label={tr("Leave thread")}>
                         <X size={16} strokeWidth={1.9} />
                       </button>
                     </div>
@@ -10882,7 +10882,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   {activePeer && blockedPeers.has(activePeer.toLowerCase()) && (
                     <div role="status" className="mx-3 mt-2 px-3 py-2 min-h-[44px] bg-[#fdecec] text-[#912018] rounded-xl flex items-center justify-between gap-3">
                       <span className="text-[13px] font-medium">{tr("You blocked this contact. They cannot message or call you.")}</span>
-                      <button type="button" onClick={() => toggleBlock(activePeer)} className="shrink-0 min-h-[36px] px-3 rounded-lg bg-white text-[#15171c] text-[13px] font-semibold border border-black/10">
+                      <button type="button" onClick={() => toggleBlock(activePeer)} className="shrink-0 min-h-[36px] px-3 rounded-lg bg-white text-[#141900] text-[13px] font-semibold border border-black/10">
                         {tr("Unblock")}
                       </button>
                     </div>
@@ -10897,7 +10897,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     <button
                       type="button"
                       onClick={() => { setShowHeaderMenu(false); setShowAppDrawer(d => !d); }}
-                      className={`lg-orb w-[46px] h-[46px] shrink-0 rounded-full flex items-center justify-center text-[#15171c] transition-transform duration-200 active:scale-95 ${showAppDrawer ? 'lg-orb-active' : ''}`}
+                      className={`lg-orb w-[46px] h-[46px] shrink-0 rounded-full flex items-center justify-center text-[#141900] transition-transform duration-200 active:scale-95 ${showAppDrawer ? 'lg-orb-active' : ''}`}
                       aria-label={showAppDrawer ? tr("Close attachments") : tr("Attach")}
                       aria-expanded={showAppDrawer}
                     >
@@ -10921,7 +10921,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                       <button
                         type="button"
                         onClick={() => { setShowAppDrawer(false); (zkPeerRef.current = activePeerRef.current || activePeer, setShowZkModal(true)); }}
-                        className="hidden min-[375px]:flex lg:hidden lg-orb w-[46px] h-[46px] shrink-0 rounded-full items-center justify-center text-[#15171c] transition-transform duration-200 active:scale-95"
+                        className="hidden min-[375px]:flex lg:hidden lg-orb w-[46px] h-[46px] shrink-0 rounded-full items-center justify-center text-[#141900] transition-transform duration-200 active:scale-95"
                         aria-label={tr("Send a private payment")}
                         title={tr("Send a private payment")}
                         data-testid="composer-pay"
@@ -10952,7 +10952,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                             <button
                               type="button"
                               onClick={stopRecording}
-                              className="icon-btn w-9 h-9 rounded-full bg-[#15171c] lg-ink flex items-center justify-center text-white active:scale-95"
+                              className="icon-btn w-9 h-9 rounded-full bg-[#141900] lg-ink flex items-center justify-center text-[#c8fa00] active:scale-95"
                               aria-label={tr("Send voice message")}
                             >
                               <ArrowUp size={17} strokeWidth={2.2} />
@@ -10998,16 +10998,16 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                             aria-label={tr("Message")}
                             rows={1}
                             // 16px stops iOS Safari from zooming in when the field is focused.
-                            className="flex-1 min-w-0 w-0 bg-transparent pl-[18px] pr-1 py-[11px] text-[#15171c] focus:outline-none placeholder:text-[#7a7e87] disabled:opacity-50 text-[16px] resize-none max-h-[184px] scrollbar-none leading-[1.5] min-h-[46px]"
+                            className="flex-1 min-w-0 w-0 bg-transparent pl-[18px] pr-1 py-[11px] text-[#141900] focus:outline-none placeholder:text-[#757869] disabled:opacity-50 text-[16px] resize-none max-h-[184px] scrollbar-none leading-[1.5] min-h-[46px]"
                           />
                           {/* Character counter — appears when approaching long message */}
                           {inputText.length > 400 && (
-                            <span className={`text-[12px] tabular-nums font-medium shrink-0 mr-2 mb-[6px] self-end ${inputText.length > 900 ? 'text-[#e5484d]' : inputText.length > 700 ? 'text-[#f59e0b]' : 'text-[#5b606b]'}`}>
+                            <span className={`text-[12px] tabular-nums font-medium shrink-0 mr-2 mb-[6px] self-end ${inputText.length > 900 ? 'text-[#e5484d]' : inputText.length > 700 ? 'text-[#f59e0b]' : 'text-[#626554]'}`}>
                               {1000 - inputText.length}
                             </span>
                           )}
                           {/* Inside the pill, right: stickers (always), camera and microphone while empty. */}
-                          <div className="flex items-center self-end mb-[4px] mr-1 shrink-0 text-[#111318]">
+                          <div className="flex items-center self-end mb-[4px] mr-1 shrink-0 text-[#141900]">
                             <button
                               type="button"
                               data-expression-toggle=""
@@ -11164,7 +11164,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           // hidden whenever that area is (display: none below 1024 px while the chat list shows, and
           // in Communities): answering from outside the caller's chat connected the call but showed
           // neither face until that chat was opened.
-          <div data-testid="call-screen" className={`fixed inset-0 w-full h-full flex flex-col ${callType === 'video' && callState === 'active' ? 'bg-[#0f1115]' : 'lg-recessed'}`} style={{ zIndex: 200000, touchAction: 'none' }}>
+          <div data-testid="call-screen" className={`fixed inset-0 w-full h-full flex flex-col ${callType === 'video' && callState === 'active' ? 'bg-[#141900]' : 'lg-recessed'}`} style={{ zIndex: 200000, touchAction: 'none' }}>
 
             {/* Background: the other person's video (or, swapped, your own), or their name and picture
                 for a voice call. A tap on a video shows or hides the call's chrome. */}
@@ -11196,12 +11196,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
             {/* The other person's shared screen, over everything but the controls */}
             {remoteScreen && (
-              <div className="absolute inset-0 z-10 bg-[#0f1115] flex items-center justify-center">
+              <div className="absolute inset-0 z-10 bg-[#141900] flex items-center justify-center">
                 <video
                   ref={el => attachVideo(el, remoteScreen)}
                   autoPlay playsInline muted className="w-full h-full object-contain"
                 />
-                <div role="status" style={{ top: 'calc(max(16px, env(safe-area-inset-top, 16px)) + 104px)' }} className="absolute left-1/2 -translate-x-1/2 max-w-[calc(100%-32px)] text-center bg-white/95 text-[#15171c] text-[13px] font-medium px-3.5 py-1.5 rounded-full shadow">
+                <div role="status" style={{ top: 'calc(max(16px, env(safe-area-inset-top, 16px)) + 104px)' }} className="absolute left-1/2 -translate-x-1/2 max-w-[calc(100%-32px)] text-center bg-white/95 text-[#141900] text-[13px] font-medium px-3.5 py-1.5 rounded-full shadow">
                   {tr("{value} is sharing their screen", { value: callPeer ? getDisplayName(callPeer) : tr("Your contact") })}</div>
               </div>
             )}
@@ -11280,7 +11280,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                         </p>
                       </>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 text-[13px] text-[#5b606b] mt-3.5">
+                      <span className="inline-flex items-center gap-1.5 text-[13px] text-[#626554] mt-3.5">
                         <Lock size={12} strokeWidth={2} aria-hidden="true" />
                         {tr("Encrypted call")}
                       </span>
@@ -11306,7 +11306,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}
                   role="status"
                   style={{ top: 'calc(max(16px, env(safe-area-inset-top, 16px)) + 72px)' }}
-                  className="absolute left-1/2 -translate-x-1/2 lg-sheet text-[#15171c] text-[13px] font-medium px-3.5 py-2 rounded-full z-30 flex items-center gap-2 shadow-[0_8px_24px_-8px_rgba(16,24,40,0.35)]"
+                  className="absolute left-1/2 -translate-x-1/2 lg-sheet text-[#141900] text-[13px] font-medium px-3.5 py-2 rounded-full z-30 flex items-center gap-2 shadow-[0_8px_24px_-8px_rgba(16,24,40,0.35)]"
                 >
                   <Wifi size={14} strokeWidth={2} className="text-[#b7791f]" aria-hidden="true" />{" "}{tr("Reconnecting…")}
                 </motion.div>
@@ -11317,7 +11317,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}
                   role="status"
                   style={{ top: 'calc(max(16px, env(safe-area-inset-top, 16px)) + 72px)' }}
-                  className="absolute left-1/2 -translate-x-1/2 lg-sheet text-[#15171c] text-[13px] font-medium px-3.5 py-2 rounded-full z-30 flex items-center gap-2 shadow-[0_8px_24px_-8px_rgba(16,24,40,0.35)]"
+                  className="absolute left-1/2 -translate-x-1/2 lg-sheet text-[#141900] text-[13px] font-medium px-3.5 py-2 rounded-full z-30 flex items-center gap-2 shadow-[0_8px_24px_-8px_rgba(16,24,40,0.35)]"
                 >
                   <AlertTriangle size={14} strokeWidth={2} className="text-[#b7791f]" aria-hidden="true" />{" "}{tr("Weak connection")}
                 </motion.div>
@@ -11329,7 +11329,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 type="button"
                 onClick={playRemoteAudio}
                 style={{ bottom: 'calc(max(32px, env(safe-area-inset-bottom, 32px)) + 100px)' }}
-                className="absolute left-1/2 -translate-x-1/2 max-w-[calc(100%-32px)] truncate z-30 bg-[#15171c] lg-ink text-white text-[14px] font-semibold px-4 py-2.5 rounded-full shadow-lg"
+                className="absolute left-1/2 -translate-x-1/2 max-w-[calc(100%-32px)] truncate z-30 bg-[#141900] lg-ink text-white text-[14px] font-semibold px-4 py-2.5 rounded-full shadow-lg"
               >{tr("Tap to hear {value}", { value: callPeer ? getDisplayName(callPeer) : tr("your contact") })}
               </button>
             )}
@@ -11400,10 +11400,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           <div role="dialog" aria-modal="true" aria-labelledby="call-settings-title" className="lg-sheet w-full sm:max-w-sm rounded-t-[28px] sm:rounded-[28px] overflow-hidden max-h-[85dvh] overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-start px-5 pt-5 pb-3">
               <div>
-                <h3 id="call-settings-title" className="text-[17px] font-semibold tracking-[-0.01em] text-[#15171c]">{tr("Call settings")}</h3>
-                <p className="text-[14px] text-[#5b606b] mt-0.5 flex items-center gap-2"><span>{callType === 'video' ? tr("Video call") : tr("Voice call")}</span><span className="tabular-nums"><CallClock startedAt={callStartedAt} /></span></p>
+                <h3 id="call-settings-title" className="text-[17px] font-semibold tracking-[-0.01em] text-[#141900]">{tr("Call settings")}</h3>
+                <p className="text-[14px] text-[#626554] mt-0.5 flex items-center gap-2"><span>{callType === 'video' ? tr("Video call") : tr("Voice call")}</span><span className="tabular-nums"><CallClock startedAt={callStartedAt} /></span></p>
               </div>
-              <button type="button" onClick={() => setShowCallSettings(false)} aria-label={tr("Close")} className="icon-btn w-9 h-9 -mr-1 flex items-center justify-center hover:bg-[#eff1f4] rounded-full transition-colors text-[#15171c]">
+              <button type="button" onClick={() => setShowCallSettings(false)} aria-label={tr("Close")} className="icon-btn w-9 h-9 -mr-1 flex items-center justify-center hover:bg-[#f2ede4] rounded-full transition-colors text-[#141900]">
                 <X size={18} strokeWidth={1.9} />
               </button>
             </div>
@@ -11413,27 +11413,27 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 const row = ({ icon, title, text, right, onClick }: { icon: React.ReactNode; title: string; text: string; right?: React.ReactNode; onClick?: () => void }) => {
                   const inner = (
                     <>
-                      <span className="w-9 h-9 rounded-xl lg-recessed text-[#15171c] flex items-center justify-center shrink-0" aria-hidden="true">{icon}</span>
+                      <span className="w-9 h-9 rounded-xl lg-recessed text-[#141900] flex items-center justify-center shrink-0" aria-hidden="true">{icon}</span>
                       <span className="flex-1 min-w-0 text-left">
-                        <span className="block text-[15px] font-medium text-[#15171c]">{title}</span>
-                        <span className="block text-[13px] text-[#5b606b] mt-0.5">{text}</span>
+                        <span className="block text-[15px] font-medium text-[#141900]">{title}</span>
+                        <span className="block text-[13px] text-[#626554] mt-0.5">{text}</span>
                       </span>
                       {right}
                     </>
                   );
                   return onClick
-                    ? <button type="button" onClick={onClick} className="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-[#f7f8fa] transition-colors">{inner}</button>
+                    ? <button type="button" onClick={onClick} className="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-[#f9f3ea] transition-colors">{inner}</button>
                     : <div className="w-full flex items-center gap-3 px-3 py-3">{inner}</div>;
                 };
                 const toggle = ({ on, label, onToggle }: { on: boolean; label: string; onToggle: () => void }) => (
                   <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onToggle}
                     className={`icon-btn relative w-[46px] h-[28px] rounded-full transition-colors duration-200 shrink-0 ${on ? 'lg-ink' : 'lg-recessed'}`}>
-                    <span className={`icon-btn absolute top-[3px] left-[3px] w-[22px] h-[22px] bg-white rounded-full shadow-sm transition-transform duration-200 ${on ? 'translate-x-[18px]' : 'translate-x-0'}`} />
+                    <span className={`icon-btn brand-knob absolute top-[3px] left-[3px] w-[22px] h-[22px] bg-white rounded-full shadow-sm transition-transform duration-200 ${on ? 'translate-x-[18px]' : 'translate-x-0'}`} />
                   </button>
                 );
                 return (
                   <>
-                    <p className="px-3 pt-1 pb-1 text-[13px] font-medium text-[#5b606b]">{tr("Sound")}</p>
+                    <p className="px-3 pt-1 pb-1 text-[13px] font-medium text-[#626554]">{tr("Sound")}</p>
                     {row({ icon: <Mic size={17} strokeWidth={1.8} />, title: tr("Noise suppression"), text: tr("Filters out background noise"),
                       right: toggle({ on: voiceIsolation, label: tr("Noise suppression"), onToggle: toggleVoiceIsolation }) })}
                     {row({ icon: <Volume2 size={17} strokeWidth={1.8} />, title: tr("Echo cancellation"), text: tr("Always on in Ledger Chat calls") })}
@@ -11444,7 +11444,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                           aria-label={tr("Audio output")}
                           value={audioOutputId}
                           onChange={(e) => chooseAudioOutput(e.target.value)}
-                          className="max-w-[150px] h-9 rounded-lg lg-card px-2 text-[13px] text-[#15171c]"
+                          className="max-w-[150px] h-9 rounded-lg lg-card px-2 text-[13px] text-[#141900]"
                         >
                           {audioOutputs.map((o) => <option key={o.id} value={o.id}>{tr(o.label)}</option>)}
                         </select>
@@ -11453,19 +11453,19 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
                     {callType === 'video' && (
                       <>
-                        <p className="px-3 pt-3 pb-1 text-[13px] font-medium text-[#5b606b]">{tr("Video")}</p>
+                        <p className="px-3 pt-3 pb-1 text-[13px] font-medium text-[#626554]">{tr("Video")}</p>
                         {row({ icon: <Zap size={17} strokeWidth={1.8} />, title: tr("Data saver"), text: dataSaver ? tr("Video is limited to 360p") : tr("Video in HD (720p)"),
                           right: toggle({ on: dataSaver, label: tr("Data saver"), onToggle: toggleDataSaver }) })}
                       </>
                     )}
 
-                    <p className="px-3 pt-3 pb-1 text-[13px] font-medium text-[#5b606b]">{tr("Connection")}</p>
+                    <p className="px-3 pt-3 pb-1 text-[13px] font-medium text-[#626554]">{tr("Connection")}</p>
                     {row({ icon: <ShieldCheck size={17} strokeWidth={1.8} />, title: tr("Encryption"), text: tr("How this call is protected"),
                       onClick: () => { setShowCallSettings(false); setShowE2EE(true); },
-                      right: <ChevronRight size={16} strokeWidth={1.8} className="text-[#5b606b]" /> })}
+                      right: <ChevronRight size={16} strokeWidth={1.8} className="text-[#626554]" /> })}
                     {row({ icon: <Wifi size={17} strokeWidth={1.8} />, title: tr("Network"),
                       text: networkQuality === 'poor' ? tr("Weak connection, trying to recover") : tr("Connection is stable"),
-                      right: callRoute.rttMs !== null ? <span className="text-[13px] text-[#5b606b] tabular-nums">{tr("{rttMs} ms", { rttMs: callRoute.rttMs })}</span> : undefined })}
+                      right: callRoute.rttMs !== null ? <span className="text-[13px] text-[#626554] tabular-nums">{tr("{rttMs} ms", { rttMs: callRoute.rttMs })}</span> : undefined })}
                     {row({ icon: <Globe size={17} strokeWidth={1.8} />, title: tr("Route"),
                       text: callRoute.kind === 'relay'
                         ? tr("Through a relay server. Your IP address stays hidden and the media is still encrypted.")
@@ -11497,28 +11497,28 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         <div className="lg-scrim fixed inset-0 z-[300001] flex items-end sm:items-center justify-center sm:p-4" onClick={() => setShowE2EE(false)}>
           <div role="dialog" aria-modal="true" aria-labelledby="e2ee-title" className="lg-sheet w-full sm:max-w-sm rounded-t-[28px] sm:rounded-[28px] p-6 pb-[max(24px,env(safe-area-inset-bottom))]" onClick={e => e.stopPropagation()}>
             <div className="flex justify-end -mt-2 -mr-2">
-              <button type="button" onClick={() => setShowE2EE(false)} aria-label={tr("Close")} className="icon-btn w-9 h-9 flex items-center justify-center hover:bg-[#eff1f4] rounded-full transition-colors text-[#15171c]">
+              <button type="button" onClick={() => setShowE2EE(false)} aria-label={tr("Close")} className="icon-btn w-9 h-9 flex items-center justify-center hover:bg-[#f2ede4] rounded-full transition-colors text-[#141900]">
                 <X size={18} strokeWidth={1.9} />
               </button>
             </div>
             <div className="flex flex-col items-center text-center">
-              <span className="lg-tile w-14 h-14 rounded-full flex items-center justify-center text-[#15171c] mb-4" aria-hidden="true">
+              <span className="lg-tile w-14 h-14 rounded-full flex items-center justify-center text-[#141900] mb-4" aria-hidden="true">
                 <ShieldCheck size={26} strokeWidth={1.7} />
               </span>
-              <h3 id="e2ee-title" className="text-[19px] font-semibold tracking-[-0.015em] text-[#15171c]">{tr("This call is encrypted")}</h3>
-              <p className="text-[15px] text-[#4a505c] leading-relaxed mt-2">{tr("Sound and video travel directly between your device and {value}, encrypted with DTLS and SRTP, the standard protection built into every browser call.", { value: callPeer ? getDisplayName(callPeer) : tr("your contact") })}</p>
+              <h3 id="e2ee-title" className="text-[19px] font-semibold tracking-[-0.015em] text-[#141900]">{tr("This call is encrypted")}</h3>
+              <p className="text-[15px] text-[#4b4f3b] leading-relaxed mt-2">{tr("Sound and video travel directly between your device and {value}, encrypted with DTLS and SRTP, the standard protection built into every browser call.", { value: callPeer ? getDisplayName(callPeer) : tr("your contact") })}</p>
             </div>
             <ul className="mt-5 space-y-3 text-left">
-              <li className="flex gap-3 text-[14px] text-[#4a505c] leading-relaxed">
-                <Check size={16} strokeWidth={2} className="text-[#1f9d55] mt-[3px] shrink-0" aria-hidden="true" />
+              <li className="flex gap-3 text-[14px] text-[#4b4f3b] leading-relaxed">
+                <Check size={16} strokeWidth={2} className="text-[#3d6b00] mt-[3px] shrink-0" aria-hidden="true" />
                 {tr("The signalling server only helps the two devices find each other. It never receives the sound or video.")}
               </li>
-              <li className="flex gap-3 text-[14px] text-[#4a505c] leading-relaxed">
-                <Info size={16} strokeWidth={2} className="text-[#5b606b] mt-[3px] shrink-0" aria-hidden="true" />
+              <li className="flex gap-3 text-[14px] text-[#4b4f3b] leading-relaxed">
+                <Info size={16} strokeWidth={2} className="text-[#626554] mt-[3px] shrink-0" aria-hidden="true" />
                 {tr("When a direct connection is not possible, the call is relayed through a TURN server that passes on encrypted data without being able to read it.")}
               </li>
             </ul>
-            <a href="/docs/calls" target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-1 text-[14px] font-medium text-[#15171c] underline underline-offset-4 decoration-[#c9ced6] hover:decoration-[#15171c]">
+            <a href="/docs/calls" target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-1 text-[14px] font-medium text-[#141900] underline underline-offset-4 decoration-[#d3d4ce] hover:decoration-[#141900]">
               {tr("How calls work")}
             </a>
           </div>
@@ -11531,12 +11531,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         <div className="fixed inset-0 z-[200000] lg-canvas flex flex-col items-center justify-center p-6 animate-in fade-in duration-200">
            <div className="w-full max-w-sm">
                <div className="flex justify-between items-center mb-3">
-                   <h3 className="text-[19px] font-semibold tracking-[-0.015em] text-[#15171c]">{tr("Scan a code")}</h3>
-                   <button type="button" onClick={() => setShowScanner(false)} aria-label={tr("Close")} className="icon-btn w-10 h-10 flex items-center justify-center hover:bg-[#eff1f4] rounded-full transition-colors text-[#15171c]">
+                   <h3 className="text-[19px] font-semibold tracking-[-0.015em] text-[#141900]">{tr("Scan a code")}</h3>
+                   <button type="button" onClick={() => setShowScanner(false)} aria-label={tr("Close")} className="icon-btn w-10 h-10 flex items-center justify-center hover:bg-[#f2ede4] rounded-full transition-colors text-[#141900]">
                      <X size={18} strokeWidth={1.9} />
                    </button>
                </div>
-               <p className="text-[15px] text-[#5b606b] leading-relaxed mb-6">
+               <p className="text-[15px] text-[#626554] leading-relaxed mb-6">
                  {tr("Scan a Ledger Chat code or any wallet's address code to start a chat and save the contact, or the code shown on your computer to sign in there.")}
                </p>
                <QrScanner mode="scan" onScanSuccess={async (text) => {
@@ -11589,8 +11589,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         <div role="dialog" aria-modal="true" aria-labelledby="share-title" className="fixed inset-0 z-[200000] lg-canvas overflow-y-auto overscroll-contain animate-in fade-in duration-200">
            <div className="min-h-full w-full max-w-[360px] mx-auto flex flex-col justify-start sm:justify-center px-5 pt-[max(16px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))]">
                <div className="flex justify-between items-center h-12 mb-3">
-                   <h3 id="share-title" className="text-[20px] font-semibold tracking-[-0.015em] text-[#15171c]">{myCodeView === 'username' ? tr("Username") : tr("Share")}</h3>
-                   <button type="button" onClick={() => { setShowMyQR(false); setMyCodeView('share'); }} aria-label={tr("Close")} className="icon-btn w-10 h-10 -mr-2 flex items-center justify-center hover:bg-[#eff1f4] rounded-full transition-colors text-[#15171c]">
+                   <h3 id="share-title" className="text-[20px] font-semibold tracking-[-0.015em] text-[#141900]">{myCodeView === 'username' ? tr("Username") : tr("Share")}</h3>
+                   <button type="button" onClick={() => { setShowMyQR(false); setMyCodeView('share'); }} aria-label={tr("Close")} className="icon-btn w-10 h-10 -mr-2 flex items-center justify-center hover:bg-[#f2ede4] rounded-full transition-colors text-[#141900]">
                      <X size={18} strokeWidth={1.9} />
                    </button>
                </div>
@@ -11603,7 +11603,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                        role="tab"
                        aria-selected={myCodeView === view}
                        onClick={() => setMyCodeView(view)}
-                       className={`h-9 rounded-[10px] text-[13.5px] font-semibold transition-colors ${myCodeView === view ? 'bg-white text-[#15171c] shadow-[0_1px_2px_rgba(16,24,40,0.08)]' : 'text-[#5b606b] hover:text-[#15171c]'}`}
+                       className={`h-9 rounded-[10px] text-[13.5px] font-semibold transition-colors ${myCodeView === view ? 'bg-white text-[#141900] shadow-[0_1px_2px_rgba(16,24,40,0.08)]' : 'text-[#626554] hover:text-[#141900]'}`}
                      >
                        {label}
                      </button>
@@ -11874,11 +11874,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
              onClick={e => e.stopPropagation()}
            >
              <div className="flex items-center justify-between mb-4">
-               <h2 id="msg-details-title" className="text-[17px] font-semibold tracking-[-0.01em] text-[#15171c]">{tr("Message details")}</h2>
+               <h2 id="msg-details-title" className="text-[17px] font-semibold tracking-[-0.01em] text-[#141900]">{tr("Message details")}</h2>
                <button
                  type="button"
                  onClick={(e) => { e.stopPropagation(); setMsgDetails(null); }}
-                 className="icon-btn w-8 h-8 rounded-full hover:bg-[#eff1f4] flex items-center justify-center text-[#475061] transition-colors"
+                 className="icon-btn w-8 h-8 rounded-full hover:bg-[#f2ede4] flex items-center justify-center text-[#4b4f3b] transition-colors"
                  aria-label={tr("Close")}
                >
                  <X size={16} strokeWidth={2} />
@@ -11887,45 +11887,45 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
              {/* Design 098: the message, then where it is. Only what this device knows: the send time
                  and the latest state, no invented delivery or read times. */}
              {msgDetails.content ? <div className="ld-card px-4 py-3 mb-3"><p className="ld-body line-clamp-3 break-words">{formatMessagePreview(msgDetails.content)}</p></div> : null}
-             <ul className="ld-card mb-3 [&>li+li]:border-t [&>li+li]:border-[#eceef2]" aria-label={tr("Delivery")}>
+             <ul className="ld-card mb-3 [&>li+li]:border-t [&>li+li]:border-[#e8e8e6]" aria-label={tr("Delivery")}>
                <li className="flex items-center justify-between px-4 min-h-[48px]">
                  <span className="ld-body">{tr("Sent")}</span>
-                 <span className="text-[13px] tabular-nums text-[#15171c]">{msgDetails.sentAt ? new Date(Number(msgDetails.sentAt) || msgDetails.sentAt).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : tr("Unknown")}</span>
+                 <span className="text-[13px] tabular-nums text-[#141900]">{msgDetails.sentAt ? new Date(Number(msgDetails.sentAt) || msgDetails.sentAt).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : tr("Unknown")}</span>
                </li>
                {msgDetails.mine && (
                  <li className="flex items-center justify-between px-4 min-h-[48px]">
                    <span className="ld-body">{tr("Delivered")}</span>
                    {msgDetails.status === 'delivered' || msgDetails.status === 'read'
-                     ? <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0a7a55]"><Check size={14} strokeWidth={2.4} aria-hidden="true" />{tr("Yes")}</span>
-                     : <span className="text-[13px] text-[#5b606b]">{tr("Not yet")}</span>}
+                     ? <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#3d6b00]"><Check size={14} strokeWidth={2.4} aria-hidden="true" />{tr("Yes")}</span>
+                     : <span className="text-[13px] text-[#626554]">{tr("Not yet")}</span>}
                  </li>
                )}
                {msgDetails.mine && (
                  <li className="flex items-center justify-between px-4 min-h-[48px]">
                    <span className="ld-body">{tr("Read")}</span>
                    {msgDetails.status === 'read' && (window as any).__ledger_read_receipts !== false
-                     ? <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0a7a55]"><Check size={14} strokeWidth={2.4} aria-hidden="true" />{tr("Yes")}</span>
-                     : <span className="text-[13px] text-[#5b606b]">{tr("Not yet")}</span>}
+                     ? <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#3d6b00]"><Check size={14} strokeWidth={2.4} aria-hidden="true" />{tr("Yes")}</span>
+                     : <span className="text-[13px] text-[#626554]">{tr("Not yet")}</span>}
                  </li>
                )}
              </ul>
              {msgDetails.mine && <p className="ld-small mb-4">{tr("Read shows only while read receipts are on.")}</p>}
-             <dl className="text-[13.5px] text-[#3b404a] space-y-3">
+             <dl className="text-[13.5px] text-[#4b4f3b] space-y-3">
                <div className="flex flex-col gap-0.5">
-                 <dt className="text-[12px] font-semibold uppercase tracking-wider text-[#5b606b]">{tr("From")}</dt>
-                 <dd className="font-mono text-[12px] break-all lg-recessed p-2 rounded-xl border border-[#e4e7ec] text-[#15171c]">
+                 <dt className="text-[12px] font-semibold uppercase tracking-wider text-[#626554]">{tr("From")}</dt>
+                 <dd className="font-mono text-[12px] break-all lg-recessed p-2 rounded-xl border border-[#e8e8e6] text-[#141900]">
                    {msgDetails.sender || tr("Unknown")}
                  </dd>
                </div>
                <div className="flex flex-col gap-0.5">
-                 <dt className="text-[12px] font-semibold uppercase tracking-wider text-[#5b606b]">{tr("Encryption protocol")}</dt>
-                 <dd className="text-[#475061] leading-relaxed">
+                 <dt className="text-[12px] font-semibold uppercase tracking-wider text-[#626554]">{tr("Encryption protocol")}</dt>
+                 <dd className="text-[#4b4f3b] leading-relaxed">
                    {tr("End to end, with MLS over XMTP. The network still sees when messages are sent. Messages delivered by our server fallback are marked in the chat and are not end to end encrypted.")}
                  </dd>
                </div>
                <div className="flex flex-col gap-0.5">
-                 <dt className="text-[12px] font-semibold uppercase tracking-wider text-[#5b606b]">{tr("Message ID")}</dt>
-                 <dd className="font-mono text-[12px] break-all lg-recessed p-2 rounded-xl border border-[#e4e7ec] text-[#5b606b]">
+                 <dt className="text-[12px] font-semibold uppercase tracking-wider text-[#626554]">{tr("Message ID")}</dt>
+                 <dd className="font-mono text-[12px] break-all lg-recessed p-2 rounded-xl border border-[#e8e8e6] text-[#626554]">
                    {msgDetails.id}
                  </dd>
                </div>
@@ -11934,7 +11934,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                type="button"
                autoFocus
                onClick={(e) => { e.stopPropagation(); setMsgDetails(null); }}
-               className="mt-6 w-full py-2.5 rounded-xl bg-[#15171c] lg-ink hover:bg-[#252830] text-white text-[14px] font-semibold transition-colors"
+               className="mt-6 w-full py-2.5 rounded-xl bg-[#141900] lg-ink hover:bg-[#292e17] text-white text-[14px] font-semibold transition-colors"
              >
                {tr("Close")}
              </button>
@@ -12042,12 +12042,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
        {selection && activePeer && (() => {
          const chosen = messages.filter(m => selection.has(String(m.id)) && typeof m.content === 'string');
          const texts = chosen.map(m => formatMessagePreview(m.content as string));
-         const act = 'flex flex-col items-center justify-center gap-1 min-h-[56px] flex-1 rounded-xl text-[12.5px] font-medium text-[#15171c] hover:bg-[#f2f4f7] disabled:opacity-40';
+         const act = 'flex flex-col items-center justify-center gap-1 min-h-[56px] flex-1 rounded-xl text-[12.5px] font-medium text-[#141900] hover:bg-[#f2ede4] disabled:opacity-40';
          return (
            <>
              <div className="lg-bar fixed top-0 inset-x-0 z-[90000] h-[64px] pt-[env(safe-area-inset-top)] px-2 flex items-center gap-2" role="toolbar" aria-label={tr("Selected messages")}>
-               <button type="button" onClick={() => setSelection(null)} className="icon-btn w-11 h-11 rounded-full flex items-center justify-center hover:bg-[#f2f4f7]" aria-label={tr("Stop selecting")}><X size={20} strokeWidth={1.9} /></button>
-               <span className="text-[17px] font-semibold text-[#15171c]" aria-live="polite">{selection.size === 1 ? tr("1 message") : tr("{count} messages", { count: selection.size })}</span>
+               <button type="button" onClick={() => setSelection(null)} className="icon-btn w-11 h-11 rounded-full flex items-center justify-center hover:bg-[#f2ede4]" aria-label={tr("Stop selecting")}><X size={20} strokeWidth={1.9} /></button>
+               <span className="text-[17px] font-semibold text-[#141900]" aria-live="polite">{selection.size === 1 ? tr("1 message") : tr("{count} messages", { count: selection.size })}</span>
              </div>
              <div className="lg-bar fixed bottom-0 inset-x-0 z-[90000] px-3 pt-2 pb-[max(10px,env(safe-area-inset-bottom))] flex gap-1">
                <button type="button" className={act} disabled={!chosen.length} onClick={() => { setForwardMany(texts); }}><Forward size={18} strokeWidth={1.8} aria-hidden="true" />{tr("Forward")}</button>
@@ -12179,12 +12179,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
        {showClearConfirm && typeof document !== 'undefined' ? createPortal(
          <div className="lg-scrim fixed inset-0 flex items-center justify-center p-6 animate-in fade-in duration-150" style={{ zIndex: 200000 }} onClick={() => setShowClearConfirm(false)}>
            <div role="alertdialog" aria-modal="true" aria-labelledby="clear-title" aria-describedby="clear-text" className="w-full max-w-sm lg-sheet rounded-3xl p-6" onClick={e => e.stopPropagation()}>
-             <h3 id="clear-title" className="text-[18px] font-semibold tracking-[-0.015em] text-[#15171c]">{tr("Clear this chat?")}</h3>
-             <p id="clear-text" className="text-[15px] text-[#4a505c] leading-relaxed mt-2">
+             <h3 id="clear-title" className="text-[18px] font-semibold tracking-[-0.015em] text-[#141900]">{tr("Clear this chat?")}</h3>
+             <p id="clear-text" className="text-[15px] text-[#4b4f3b] leading-relaxed mt-2">
                {tr("All messages in this conversation will be removed from this device. The other person keeps their copy.")}
              </p>
              <div className="flex items-center justify-end gap-2 mt-6">
-               <button type="button" onClick={() => setShowClearConfirm(false)} className="px-4 py-2.5 rounded-xl lg-recessed hover:bg-[#e4e7ec] text-[15px] font-medium text-[#15171c] transition-colors">
+               <button type="button" onClick={() => setShowClearConfirm(false)} className="px-4 py-2.5 rounded-xl lg-recessed hover:bg-[#e8e8e6] text-[15px] font-medium text-[#141900] transition-colors">
                  {tr("Cancel")}
                </button>
                <button type="button" onClick={executeClearChat} className="px-4 py-2.5 rounded-xl bg-[#e5484d] hover:brightness-105 text-white text-[15px] font-medium transition">
@@ -12211,42 +12211,42 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
              onClick={e => e.stopPropagation()}
            >
              {/* The same actions as sliding the row on a phone, for a mouse. */}
-             <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); togglePin(p); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2f4f7] text-[14.5px] text-[#15171c] text-left">
+             <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); togglePin(p); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2ede4] text-[14.5px] text-[#141900] text-left">
                {pinnedPeers.has(sidebarMenu.peer.toLowerCase())
-                 ? <><PinOff size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Unpin")}</>
-                 : <><Pin size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Pin")}</>}
+                 ? <><PinOff size={16} strokeWidth={1.8} className="text-[#4b4f3b]" />{" "}{tr("Unpin")}</>
+                 : <><Pin size={16} strokeWidth={1.8} className="text-[#4b4f3b]" />{" "}{tr("Pin")}</>}
              </button>
-             <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); markConversationAsRead(p); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2f4f7] text-[14.5px] text-[#15171c] text-left">
-               <CheckCheck size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Mark as read")}
+             <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); markConversationAsRead(p); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2ede4] text-[14.5px] text-[#141900] text-left">
+               <CheckCheck size={16} strokeWidth={1.8} className="text-[#4b4f3b]" />{" "}{tr("Mark as read")}
              </button>
-             <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); toggleMute(p); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2f4f7] text-[14.5px] text-[#15171c] text-left">
+             <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); toggleMute(p); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2ede4] text-[14.5px] text-[#141900] text-left">
                {mutedPeers.has(sidebarMenu.peer.toLowerCase())
-                 ? <><Bell size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Unmute")}</>
-                 : <><BellOff size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Mute")}</>}
+                 ? <><Bell size={16} strokeWidth={1.8} className="text-[#4b4f3b]" />{" "}{tr("Unmute")}</>
+                 : <><BellOff size={16} strokeWidth={1.8} className="text-[#4b4f3b]" />{" "}{tr("Mute")}</>}
              </button>
-             <button role="menuitem" type="button" onClick={() => toggleArchive(sidebarMenu.peer)} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2f4f7] text-[14.5px] text-[#15171c] text-left">
+             <button role="menuitem" type="button" onClick={() => toggleArchive(sidebarMenu.peer)} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2ede4] text-[14.5px] text-[#141900] text-left">
                {archivedPeers.has(sidebarMenu.peer.toLowerCase())
-                 ? <><ArchiveRestore size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Move to inbox")}</>
-                 : <><Archive size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Archive")}</>}
+                 ? <><ArchiveRestore size={16} strokeWidth={1.8} className="text-[#4b4f3b]" />{" "}{tr("Move to inbox")}</>
+                 : <><Archive size={16} strokeWidth={1.8} className="text-[#4b4f3b]" />{" "}{tr("Archive")}</>}
              </button>
-             <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); setChatSelection(startChatSelection(p)); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2f4f7] text-[14.5px] text-[#15171c] text-left">
-               <CheckSquare size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Select")}
+             <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); setChatSelection(startChatSelection(p)); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2ede4] text-[14.5px] text-[#141900] text-left">
+               <CheckSquare size={16} strokeWidth={1.8} className="text-[#4b4f3b]" />{" "}{tr("Select")}
              </button>
-             <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); setActivePeer(p); setShowClearConfirm(true); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2f4f7] text-[14.5px] text-[#e5484d] text-left">
+             <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); setActivePeer(p); setShowClearConfirm(true); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2ede4] text-[14.5px] text-[#e5484d] text-left">
                <Trash2 size={16} strokeWidth={1.8} />{" "}{tr("Clear chat")}
              </button>
-             <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); setListConfirm({ kind: 'delete', peer: p }); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2f4f7] text-[14.5px] text-[#d93036] text-left">
+             <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); setListConfirm({ kind: 'delete', peer: p }); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2ede4] text-[14.5px] text-[#d93036] text-left">
                <Trash2 size={16} strokeWidth={1.8} />{" "}{tr("Delete chat")}
              </button>
              {/* Group-specific actions: shown when peerAddress is not a plain ETH address (i.e. it is a group/community topic id) */}
              {!/^0x[0-9a-f]{40}$/i.test(sidebarMenu.peer) && (<>
-               <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); try { navigator.clipboard.writeText(resolveContactName(effectiveAddress, p) || shortAddr(p)); } catch {} }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2f4f7] text-[14.5px] text-[#15171c] text-left">
-                 <Copy size={16} strokeWidth={1.8} className="text-[#4a505c]" />{" "}{tr("Copy name")}
+               <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); try { navigator.clipboard.writeText(resolveContactName(effectiveAddress, p) || shortAddr(p)); } catch {} }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2ede4] text-[14.5px] text-[#141900] text-left">
+                 <Copy size={16} strokeWidth={1.8} className="text-[#4b4f3b]" />{" "}{tr("Copy name")}
                </button>
-               <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); setListConfirm({ kind: 'leave', peer: p }); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2f4f7] text-[14.5px] text-[#d93036] text-left">
+               <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); setListConfirm({ kind: 'leave', peer: p }); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2ede4] text-[14.5px] text-[#d93036] text-left">
                  <LogOut size={16} strokeWidth={1.8} />{" "}{tr("Leave group")}
                </button>
-               <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); deleteConversation(p); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2f4f7] text-[14.5px] text-[#d93036] text-left">
+               <button role="menuitem" type="button" onClick={() => { const p = sidebarMenu.peer; setSidebarMenu(null); deleteConversation(p); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f2ede4] text-[14.5px] text-[#d93036] text-left">
                  <Trash2 size={16} strokeWidth={1.8} />{" "}{tr("Delete group")}
                </button>
              </>)}
@@ -12259,22 +12259,22 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
        {showPollCreator && (() => {
          const close = () => { setShowPollCreator(false); setPollQuestion(''); setPollOptions(['', '']); };
          const valid = pollQuestion.trim() && pollOptions.filter(o => o.trim()).length >= 2;
-         const field = 'w-full px-3.5 py-2.5 rounded-xl lg-recessed border border-transparent text-[15px] text-[#15171c] placeholder:text-[#5b606b] focus:outline-none focus:border-[#15171c] focus:ring-2 focus:ring-[#15171c]/10';
+         const field = 'w-full px-3.5 py-2.5 rounded-xl lg-recessed border border-transparent text-[15px] text-[#141900] placeholder:text-[#626554] focus:outline-none focus:border-[#141900] focus:ring-2 focus:ring-[#141900]/10';
          return (
            <div className="lg-scrim fixed inset-0 z-[1000] flex items-end sm:items-center justify-center sm:p-4 animate-in fade-in duration-150" onClick={close}>
              <div role="dialog" aria-modal="true" aria-labelledby="poll-title" className="w-full sm:max-w-sm lg-sheet rounded-t-3xl sm:rounded-3xl p-5 flex flex-col gap-4" onClick={e => e.stopPropagation()}>
                <div className="flex items-center justify-between">
-                 <h3 id="poll-title" className="text-[17px] font-semibold tracking-[-0.01em] text-[#15171c]">{tr("New poll")}</h3>
-                 <button type="button" onClick={close} aria-label={tr("Close")} className="icon-btn w-9 h-9 flex items-center justify-center rounded-full hover:bg-[#eff1f4] text-[#15171c]">
+                 <h3 id="poll-title" className="text-[17px] font-semibold tracking-[-0.01em] text-[#141900]">{tr("New poll")}</h3>
+                 <button type="button" onClick={close} aria-label={tr("Close")} className="icon-btn w-9 h-9 flex items-center justify-center rounded-full hover:bg-[#f2ede4] text-[#141900]">
                    <X size={18} strokeWidth={1.9} />
                  </button>
                </div>
                <label className="flex flex-col gap-1.5">
-                 <span className="text-[13px] font-medium text-[#4a505c]">{tr("Question")}</span>
+                 <span className="text-[13px] font-medium text-[#4b4f3b]">{tr("Question")}</span>
                  <input type="text" autoFocus placeholder={tr("What would you like to ask?")} value={pollQuestion} onChange={e => setPollQuestion(e.target.value)} maxLength={200} className={field} />
                </label>
                <div className="flex flex-col gap-2">
-                 <span className="text-[13px] font-medium text-[#4a505c]">{tr("Options")}</span>
+                 <span className="text-[13px] font-medium text-[#4b4f3b]">{tr("Options")}</span>
                  {pollOptions.map((opt, i) => (
                    <div key={i} className="flex gap-2 items-center">
                      <input
@@ -12286,14 +12286,14 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                        className={field}
                      />
                      {pollOptions.length > 2 && (
-                       <button type="button" onClick={() => setPollOptions(prev => prev.filter((_, j) => j !== i))} aria-label={tr("Remove option {value}", { value: i + 1 })} className="icon-btn w-9 h-9 shrink-0 flex items-center justify-center rounded-full hover:bg-[#eff1f4] text-[#5b606b]">
+                       <button type="button" onClick={() => setPollOptions(prev => prev.filter((_, j) => j !== i))} aria-label={tr("Remove option {value}", { value: i + 1 })} className="icon-btn w-9 h-9 shrink-0 flex items-center justify-center rounded-full hover:bg-[#f2ede4] text-[#626554]">
                          <X size={16} strokeWidth={1.9} />
                        </button>
                      )}
                    </div>
                  ))}
                  {pollOptions.length < 5 && (
-                   <button type="button" onClick={() => setPollOptions(prev => [...prev, ''])} className="self-start inline-flex items-center gap-1.5 text-[14px] font-medium text-[#15171c] px-1 py-1 rounded-lg hover:bg-[#f2f4f7]">
+                   <button type="button" onClick={() => setPollOptions(prev => [...prev, ''])} className="self-start inline-flex items-center gap-1.5 text-[14px] font-medium text-[#141900] px-1 py-1 rounded-lg hover:bg-[#f2ede4]">
                      <Plus size={15} strokeWidth={2} />{" "}{tr("Add an option")}
                    </button>
                  )}
@@ -12308,7 +12308,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                    executeSend(`__POLL__${pollId}__::${pollQuestion.trim()}__::${validOpts.join('|')}`);
                    close();
                  }}
-                 className="w-full py-3 rounded-xl bg-[#15171c] lg-ink hover:bg-[#2b2f38] disabled:bg-[#e4e7ec] disabled:text-[#5b606b] text-white text-[15px] font-medium transition-colors"
+                 className="w-full py-3 rounded-xl bg-[#141900] lg-ink hover:bg-[#292e17] disabled:bg-[#e8e8e6] disabled:text-[#626554] text-white text-[15px] font-medium transition-colors"
                >
                  {tr("Send poll")}
                </button>

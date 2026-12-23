@@ -21,16 +21,9 @@ import s from './HumanGateCard.module.css';
 
 const BOARD = 220;
 const PAD = 14;
-const GREEN = [21, 128, 61] as const; // #15803d
+const INK = [20, 25, 0] as const, OK = [61, 107, 0] as const, LIME = '#c8fa00', LIT = [200, 250, 0] as const;
 type Phase = 'loading' | 'ready' | 'tracking' | 'checking' | 'passed' | 'failed' | 'unavailable';
 
-function inkFromSeed(seed: string): [number, number, number] {
-  // hsl(h 38% 30%), as walletInk() does for avatars
-  const h = (parseInt(seed.slice(0, 6), 16) % 360) / 360, sat = 0.38, l = 0.3;
-  const q = l < 0.5 ? l * (1 + sat) : l + sat - l * sat, p = 2 * l - q;
-  const f = (t: number) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
-  return [Math.round(f(h + 1 / 3) * 255), Math.round(f(h) * 255), Math.round(f(h - 1 / 3) * 255)];
-}
 const mix = (a: readonly number[], b: readonly number[], k: number) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
 const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -46,7 +39,7 @@ export function HumanGateCard({ onPassed }: { onPassed: () => void }) {
   const [lit, setLit] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const run = useRef<{
-    ch: Challenge; params: PathParams; cells: boolean[]; ink: [number, number, number];
+    ch: Challenge; params: PathParams; cells: boolean[];
     pow: Promise<string>; abort: AbortController; t0: number; samples: Sample[]; untrusted: number; coalesced: number;
     pointer: { x: number; y: number } | null; prog: number; segStart: number | null; lastTs: number; raf: number;
     presses: number[]; pulses: number[]; started: boolean; done: boolean; success: number;
@@ -82,7 +75,7 @@ export function HumanGateCard({ onPassed }: { onPassed: () => void }) {
       const pow = solvePow(ch.seedHex, ch.difficulty, abort.signal);
       pow.catch(() => {});
       run.current = {
-        ch, params: pathParams(ch.seedHex), cells: walletCells('0x' + ch.seedHex.slice(0, 40)), ink: inkFromSeed(ch.seedHex.slice(40)),
+        ch, params: pathParams(ch.seedHex), cells: walletCells('0x' + ch.seedHex.slice(0, 40)),
         pow, abort, t0: performance.now(), samples: [], untrusted: 0, coalesced: 0, pointer: null, prog: 0, segStart: null,
         lastTs: performance.now(), raf: 0, presses: [], pulses: rhythmPulses(ch.seedHex), started: m === 'orbit', done: false, success: 0,
       };
@@ -112,7 +105,7 @@ export function HumanGateCard({ onPassed }: { onPassed: () => void }) {
       const r = run.current;
       const now = performance.now();
       ctx.clearRect(0, 0, BOARD, BOARD);
-      const ink = r?.ink ?? [60, 64, 72];
+      const ink = INK;
       const cells = r?.cells ?? Array(100).fill(false);
       let target: { x: number; y: number } | null = null;
       if (r && r.ch.mode === 'orbit' && phase === 'tracking') target = evalTargetAt(r.params, now - r.t0);
@@ -144,31 +137,33 @@ export function HumanGateCard({ onPassed }: { onPassed: () => void }) {
           const glow = Math.exp(-((d / 0.085) ** 2));
           alpha = Math.min(1, alpha + glow * 0.88);
           if (cellAt(target.x, target.y) === i) alpha = 1;
-          if (glow > 0.05) color = mix(ink, GREEN, k * 0.9);
+          if (glow > 0.05) color = mix(ink, OK, k * 0.9);
         }
         if (r?.ch.mode === 'accessible-rhythm' && lit) alpha = Math.max(alpha, cells[i] ? 0.95 : 0.45);
         if (phase === 'passed' && r) {
           const wave = reduced ? 1 : Math.min(1, Math.max(0, ((now - r.success) - Math.hypot(cx - center.x, cy - center.y) * 700) / 220));
-          color = mix(color, GREEN, wave); alpha = alpha + (Math.max(alpha, cells[i] ? 1 : 0.32) - alpha) * wave;
+          color = mix(color, cells[i] ? INK : LIT, wave); alpha = alpha + (1 - alpha) * wave; // the board lights up
         }
         ctx.fillStyle = `rgba(${color[0]},${color[1]},${color[2]},${alpha.toFixed(3)})`;
         const x = PAD + (i % HG_SIDE) * cell + gap / 2, y = PAD + Math.floor(i / HG_SIDE) * cell + gap / 2;
         rrect(x, y, cell - gap, cell - gap, 3.2); ctx.fill();
+        // The square to follow is the lit one: lime, inside an ink line so that it is seen without colour too.
+        if (target && phase === 'tracking' && cellAt(target.x, target.y) === i) { ctx.fillStyle = LIME; ctx.fill(); ctx.strokeStyle = `rgb(${INK.join(',')})`; ctx.lineWidth = 2; ctx.stroke(); }
       }
       // pointer marker
       if (r?.pointer && phase === 'tracking') {
-        ctx.strokeStyle = 'rgba(21,23,28,.55)'; ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(20,25,0,.55)'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.arc(PAD + r.pointer.x * grid, PAD + r.pointer.y * grid, 9, 0, Math.PI * 2); ctx.stroke();
       }
       // progress along the board's edge
       if (k > 0) {
-        const c = mix(ink, GREEN, k);
+        const c = mix(ink, OK, k);
         ctx.strokeStyle = `rgb(${c[0]},${c[1]},${c[2]})`; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
         const per = (BOARD - 5) * 4;
         ctx.setLineDash([per * Math.min(1, k), per]);
         rrect(2.5, 2.5, BOARD - 5, BOARD - 5, 22); ctx.stroke(); ctx.setLineDash([]);
       }
-      // Passed: the green wave crosses the board in under 1 s; after that the picture is final, so
+      // Passed: the lit wave crosses the board in under 1 s; after that the picture is final, so
       // the loop stops instead of redrawing the same frame 60 times a second.
       if (phase === 'passed' && r && now - r.success > 1200) return;
       raf = requestAnimationFrame(frame);

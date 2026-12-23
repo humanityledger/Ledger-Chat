@@ -4,8 +4,8 @@
   "description": "Encrypted messages and private payments in one conversation.",
   "start_url": "/chat",
   "display": "standalone",
-  "background_color": "#FFFFFF",
-  "theme_color": "#FFFFFF",
+  "background_color": "#FFF9F2",
+  "theme_color": "#FFF9F2",
   "categories": [
     "finance",
     "security",

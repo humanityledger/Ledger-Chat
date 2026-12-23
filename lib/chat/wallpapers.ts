@@ -230,10 +230,13 @@ const DOODLE_COLORS: [string, string, string, number, 'light' | 'dark'][] = [
 ];
 const DOODLE_INK = ['#8a7f6a', '#3f8a69', '#c06a83', '#5b82b8', '#c7d2fe', '#e9b8f5'];
 
+/** A tile that is a file of the site, at the size it was drawn. */
+const file = (base: string, url: string): Wallpaper['style'] => ({ backgroundColor: base, backgroundImage: `url('${url}')`, backgroundSize: '960px 720px' });
+
 export const WALLPAPERS: readonly Wallpaper[] = [
   // Soft
   { id: 'default', label: 'Theme', group: 'Soft', tone: 'light', style: {} },
-  { id: 'pure_white', label: 'White', group: 'Soft', tone: 'light', style: solid('#ffffff') },
+  { id: 'pure_white', label: 'White', group: 'Soft', tone: 'light', style: solid('#fff9f2') },
   { id: 'linen', label: 'Linen', group: 'Soft', tone: 'light', style: lin(180, '#faf7f2', '#f2ece2') },
   { id: 'mist', label: 'Mist', group: 'Soft', tone: 'light', style: lin(180, '#f4f7fb', '#e6ecf4') },
   { id: 'blush-soft', label: 'Blush', group: 'Soft', tone: 'light', style: lin(180, '#fff6f7', '#fde8ec') },
@@ -270,9 +273,12 @@ export const WALLPAPERS: readonly Wallpaper[] = [
   { id: 'velvet', label: 'Velvet', group: 'Mesh', tone: 'dark', style: mesh('#12060f', ['20% 10%', '#7f1d1d', '55% 45%'], ['90% 70%', '#581c87', '55% 45%'], ['10% 95%', '#9a3412', '50% 40%']) },
   { id: 'abyss', label: 'Abyss', group: 'Mesh', tone: 'dark', style: mesh('#03111a', ['10% 10%', '#0e7490', '50% 40%'], ['90% 50%', '#1e3a8a', '55% 45%'], ['40% 100%', '#065f46', '60% 50%']) },
 
-  // Patterns
-  { id: 'dots', label: 'Dot grid', group: 'Patterns', tone: 'light', style: pattern('#f7f8fa', dots('#15171c', 0.18), '22px 22px') },
-  { id: 'circuit', label: 'Grid', group: 'Patterns', tone: 'light', style: pattern('#f7f8fa', grid('#15171c', 0.06), '28px 28px') },
+  // Patterns. The first three are the brand's texture (scripts/brand/cipher.mjs): a conversation as the network sees it.
+  { id: 'cipher', label: 'Cipher', group: 'Patterns', tone: 'light', style: file('#f9f3ea', '/brand/ledger-chat/cipher-paper.svg') },
+  { id: 'cipher-lime', label: 'Cipher on lime', group: 'Patterns', tone: 'light', style: file('#c8fa00', '/brand/ledger-chat/cipher-lime.svg') },
+  { id: 'cipher-ink', label: 'Cipher on ink', group: 'Patterns', tone: 'dark', style: file('#141900', '/brand/ledger-chat/cipher-ink.svg') },
+  { id: 'dots', label: 'Dot grid', group: 'Patterns', tone: 'light', style: pattern('#f9f3ea', dots('#141900', 0.18), '22px 22px') },
+  { id: 'circuit', label: 'Grid', group: 'Patterns', tone: 'light', style: pattern('#f9f3ea', grid('#141900', 0.06), '28px 28px') },
   { id: 'diagonal', label: 'Pinstripe', group: 'Patterns', tone: 'light', style: pattern('#f6f5f2', diagonal('#15171c', 0.07), '16px 16px') },
   { id: 'waves', label: 'Waves', group: 'Patterns', tone: 'light', style: pattern('#eef6fb', waves('#0369a1', 0.16), '120px 40px') },
   { id: 'topography', label: 'Topography', group: 'Patterns', tone: 'light', style: pattern('#f3f1ea', topo('#6b5e45', 0.22), '200px 200px') },
@@ -363,7 +369,9 @@ const BY_ID = new Map([...WALLPAPERS, ...PLAY_WALLPAPERS].map(w => [w.id, w]));
 /** CSS that older builds stored instead of an id (Settings saved the background itself). */
 const LEGACY_CSS: Record<string, string> = {
   '#f7f8fa': 'default',
+  '#f9f3ea': 'default',
   '#ffffff': 'pure_white',
+  '#fff9f2': 'pure_white',
   '#000000': 'amoled',
   '#0f172a': 'slate',
   'linear-gradient(160deg, #0f2027 0%, #203a43 50%, #2c5364 100%)': 'ocean',

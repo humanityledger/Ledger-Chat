@@ -1,56 +1,81 @@
 /**
  * app/ledger-tokens.css
  *
- * The Humanity Ledger design tokens. One light theme across the whole product:
- * the marketing site, the documentation, /connect and /chat.
+ * The tokens of Ledger Chat: the site, the documentation, /connect and /chat. One light theme.
  *
- * Earlier revisions of this file defined a black "Void" theme for the app.
- * That direction has been dropped. There is no dark mode anywhere, and
- * tailwind.config.ts keeps every `dark:` variant inert on purpose.
+ * Since 23 December 2026 they carry the design system of Aztec Network (https://aztec.network/media), on which the
+ * private payments of Ledger Chat are built. Paper and ink carry everything, and lime is the one accent: the lit
+ * state, the arrow, the line that matters. The rules, and what is ours and what is theirs, are in docs/design/BRAND.md;
+ * scripts/brand/check.mjs fails when a colour from outside comes in.
  *
- * Use the --hl-* names in new code. The --ledger-* names at the bottom are
- * kept so components written against the earlier file keep rendering, now
- * with light values.
+ * Use the --hl-* names in new code. The --ledger-* names at the bottom are kept so that older components keep working.
  */
 
+/* What is seen while the typefaces arrive: the device's own, at the size of ours, so nothing moves when they do. */
+@font-face { font-family: "Geist Reserve"; src: local("Arial"), local("Helvetica Neue"), local("Roboto"); size-adjust: 105.5%; ascent-override: 95.26%; descent-override: 27.96%; line-gap-override: 0%; }
+@font-face { font-family: "Martel Reserve"; src: local("Georgia"), local("Times New Roman"); size-adjust: 112%; ascent-override: 100.4%; descent-override: 50.2%; line-gap-override: 0%; }
+
 :root {
-  /* Type. Inter is loaded once by next/font in app/layout.tsx and exposed as
-     --font-inter; the system stack is only a fallback while it loads. */
-  --hl-font: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --hl-font-display: var(--font-display), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --hl-font-mono: var(--font-aztec-mono), ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
+  /* The brand. Everything below comes from these. */
+  --paper: #fff9f2;
+  --ink: #141900;
+  --lime: #c8fa00;
+  --lime-tint: #faffe6;
+  --lime-soft: #ecffa8;
+  --grey-50: #e8e8e6;
+  --grey-100: #b6b8b0;
+  --grey-200: #93958a;
+  --grey-300: #626554;
+
+  /* Type (app/fonts.ts). Each stack ends in the letters the device has, for Chinese and for anything else. */
+  --font-text: var(--geist), var(--geist-ext), var(--geist-cyr), "Geist Reserve", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-display: var(--martel), var(--martel-ext), "Martel Reserve", "Iowan Old Style", Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+  --font-code: var(--geist-mono), var(--geist-mono-ext), var(--geist-mono-cyr), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --hl-font: var(--font-text);
+  --hl-font-display: var(--font-display);
+  --hl-font-mono: var(--font-code);
+
+  /* How it is set: large words tight and close, labels in capitals and open. */
+  --type-display-leading: 1.06; /* theirs is 0.95; Martel has longer tails, and at 0.95 a y touches the l under it */
+  --type-display-tracking: -0.05em;
+  --type-text-leading: 1.2;
+  --type-text-tracking: -0.03em;   /* from 20 px */
+  --type-read-tracking: -0.011em;  /* under 20 px, where -3% closes the letters */
+  --type-label-tracking: 0.1em;
 
   /* Surfaces */
-  --hl-bg: #ffffff;
-  --hl-bg-subtle: #f7f8fa;
-  --hl-bg-muted: #eff1f4;
-  --hl-bg-hover: #f2f4f7;
-  --hl-bg-pressed: #e9ecf0;
+  --hl-bg: var(--paper);
+  --hl-bg-subtle: #f9f3ea;
+  --hl-bg-muted: #f2ede4;
+  --hl-bg-hover: #f2ede4;
+  --hl-bg-pressed: #e8e8e6;
 
   /* Lines */
-  --hl-border: #e4e7ec;
-  --hl-border-strong: #d0d5dd;
+  --hl-border: #e8e8e6;
+  --hl-border-strong: #d3d4ce;
 
-  /* Ink */
-  --hl-ink: #15171c;
-  --hl-ink-2: #475061;
-  --hl-ink-3: #5d6574; /* = --ledger-n-600: 5.87, 5.52, 5.19:1 on #fff, #f7f8fa, #eff1f4 (was #727a88, 4.33:1). */
-  --hl-ink-4: #a3a9b4;
-  --hl-ink-inverse: #ffffff;
+  /* Ink. Contrast on paper: 17.2, 8.1, 5.7; the last one is for signs, never for words. */
+  --hl-ink: #141900;
+  --hl-ink-2: #4b4f3b;
+  --hl-ink-3: #626554;
+  --hl-ink-4: #93958a;
+  --hl-ink-inverse: #fff9f2;
 
-  /* Brand. The mark is the black world map, so primary actions are ink.
-     Blue is reserved for things that belong to you (your messages, your
-     selection) and for links. */
-  --hl-primary: #15171c;
-  --hl-primary-hover: #2b2f38;
-  --hl-accent: #2754d6;
-  --hl-accent-hover: #1f46b8;
-  --hl-accent-subtle: #eef2fd;
-  --hl-focus: #2754d6;
+  /* Actions are ink. Under the pointer or the finger they light: lime, with ink on it. Lime never writes on paper
+     (1.17:1); it is always the ground, or it is on ink (14.7:1). */
+  --hl-primary: var(--ink);
+  --hl-on-primary: var(--paper);
+  --hl-primary-hover: #292e17;
+  --hl-lit: var(--lime);
+  --hl-on-lit: var(--ink);
+  --hl-accent: var(--ink);
+  --hl-accent-hover: #4b4f3b;
+  --hl-accent-subtle: var(--lime-tint);
+  --hl-focus: var(--ink);
 
   /* Status. Used sparingly and always with words, never colour alone. */
-  --hl-success: #157347;
-  --hl-success-subtle: #ebf7f0;
+  --hl-success: #3d6b00;
+  --hl-success-subtle: #ecffa8;
   --hl-warning: #8f5b00;
   --hl-warning-subtle: #fdf5e6;
   --hl-warning-border: #f1dcb0;
@@ -66,10 +91,10 @@
 
   /* Depth. Light surfaces can carry a shadow; keep it faint so borders
      still do most of the work. */
-  --hl-shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
-  --hl-shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.07), 0 1px 2px rgba(16, 24, 40, 0.04);
-  --hl-shadow-md: 0 8px 24px -6px rgba(16, 24, 40, 0.12), 0 2px 6px rgba(16, 24, 40, 0.05);
-  --hl-shadow-lg: 0 24px 48px -12px rgba(16, 24, 40, 0.18);
+  --hl-shadow-xs: 0 1px 2px rgba(20, 25, 0, 0.05);
+  --hl-shadow-sm: 0 1px 3px rgba(20, 25, 0, 0.07), 0 1px 2px rgba(20, 25, 0, 0.04);
+  --hl-shadow-md: 0 8px 24px -6px rgba(20, 25, 0, 0.12), 0 2px 6px rgba(20, 25, 0, 0.05);
+  --hl-shadow-lg: 0 24px 48px -12px rgba(20, 25, 0, 0.18);
 
   /* Motion. Three durations only. */
   --hl-dur-fast: 120ms;
@@ -78,16 +103,16 @@
   --hl-ease: cubic-bezier(0.2, 0, 0, 1);
 
   /* Neutral ramp, numbered by darkness. */
-  --ledger-n-900: #15171c;
-  --ledger-n-800: #2b2f38;
-  --ledger-n-700: #475061;
-  --ledger-n-600: #5d6574;
-  --ledger-n-500: #727a88;
-  --ledger-n-400: #a3a9b4;
-  --ledger-n-300: #d0d5dd;
-  --ledger-n-200: #e4e7ec;
-  --ledger-n-100: #eff1f4;
-  --ledger-n-000: #ffffff;
+  --ledger-n-900: #141900;
+  --ledger-n-800: #292e17;
+  --ledger-n-700: #4b4f3b;
+  --ledger-n-600: #626554;
+  --ledger-n-500: #757869;
+  --ledger-n-400: #93958a;
+  --ledger-n-300: #d3d4ce;
+  --ledger-n-200: #e8e8e6;
+  --ledger-n-100: #f2ede4;
+  --ledger-n-000: #fff9f2;
 
   /* Compatibility with components written against the earlier token file. */
   --ledger-void: var(--hl-bg);
@@ -130,7 +155,12 @@
 :where(a, button, input, textarea, select, [tabindex]):focus-visible {
   outline: 2px solid var(--hl-focus);
   outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--lime);
 }
+/* A heading that takes the focus when a screen opens is not something to press: it is read out, not ringed. */
+:where(h1, h2, h3, main, section, article, div, p)[tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
+
+::selection { background: var(--lime); color: var(--ink); }
 
 /* Indeterminate progress (community apps while a model writes). */
 @keyframes hl-indeterminate {

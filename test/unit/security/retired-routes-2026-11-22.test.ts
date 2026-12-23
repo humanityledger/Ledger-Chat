@@ -22,7 +22,7 @@ describe('routes retired on 22 November 2026', () => {
       '/api/bridge/generate', '/api/chat/communities', '/api/calls/ice', '/api/user/profiles', '/api/push/subscribe',
       '/api/alpha/redeem', '/api/aztec/value-mode', '/api/wallet/payment-report', '/api/market/ticker',
       // An outside caller may use these; an owner decides (D-7). /api/geo, /api/bots/command and
-      // /api/auth/siwe/verify were retired on 17 Dec 2026 (Stefan: delete old unused code).
+      // /api/auth/siwe/verify were retired on 17 Dec 2026 (the operator: delete old unused code).
       '/api/network/ledger/watch', '/api/payments/webhook', '/api/siwe/session',
     ]) {
       expect(isRetiredApiRoute(p), p).toBe(false);

@@ -1,6 +1,6 @@
 /**
  * GET /api/personhood/names?a=0x..,0x..   (signed in)
- *   { names: { "<address>": "Stefan C." | "" } }
+ *   { names: { "<address>": "Ana G." | "" } }
  * The gold tick (29 Nov 2026): which of these accounts passed ZKPassport, and the verified name each one
  * shows (given name + surname initial, set by the server from the proof, never editable). Accounts that
  * are not verified are absent; "" means verified, name not kept yet. At most 200 addresses per call.

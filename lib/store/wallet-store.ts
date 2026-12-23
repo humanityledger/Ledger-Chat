@@ -18,12 +18,12 @@ export const NETWORKS: Record<NetworkId, { name: string; currency: string; rpc: 
     wss: getGbWss('eth')  || 'wss://ethereum-rpc.publicnode.com',
   },
   polygon: {
-    name: 'Polygon', currency: 'MATIC', color: '#8247E5', chainId: 137,
+    name: 'Polygon', currency: 'MATIC', color: '#141900', chainId: 137,
     rpc: process.env.NEXT_PUBLIC_ALCHEMY_POLY_RPC_URL || getGbRpc('polygon') || 'https://polygon-rpc.com',
     wss: getGbWss('polygon') || 'wss://polygon-bor-rpc.publicnode.com',
   },
   arbitrum: {
-    name: 'Arbitrum', currency: 'ETH', color: '#28A0F0', chainId: 42161,
+    name: 'Arbitrum', currency: 'ETH', color: '#B6B8B0', chainId: 42161,
     rpc: getGbRpc('arb') || 'https://arb1.arbitrum.io/rpc',
     wss: getGbWss('arb') || 'wss://arbitrum-one-rpc.publicnode.com',
   },
@@ -53,22 +53,22 @@ export const NETWORKS: Record<NetworkId, { name: string; currency: string; rpc: 
     wss: 'wss://bsc-ws-node.noko.network',
   },
   zksync: {
-    name: 'zkSync Era', currency: 'ETH', color: '#8C8DFC', chainId: 324,
+    name: 'zkSync Era', currency: 'ETH', color: '#B6B8B0', chainId: 324,
     rpc: 'https://mainnet.era.zksync.io',
     wss: 'wss://mainnet.era.zksync.io/ws',
   },
   celo: {
-    name: 'Celo', currency: 'CELO', color: '#35D07F', chainId: 42220,
+    name: 'Celo', currency: 'CELO', color: '#6F9400', chainId: 42220,
     rpc: 'https://forno.celo.org',
     wss: '',
   },
   fantom: {
-    name: 'Fantom', currency: 'FTM', color: '#1969FF', chainId: 250,
+    name: 'Fantom', currency: 'FTM', color: '#626554', chainId: 250,
     rpc: 'https://rpc.ftm.tools',
     wss: '',
   },
   linea: {
-    name: 'Linea', currency: 'ETH', color: '#121212', chainId: 59144,
+    name: 'Linea', currency: 'ETH', color: '#141900', chainId: 59144,
     rpc: 'https://rpc.linea.build',
     wss: '',
   },
@@ -83,12 +83,12 @@ export const NETWORKS: Record<NetworkId, { name: string; currency: string; rpc: 
     wss: '',
   },
   gnosis: {
-    name: 'Gnosis', currency: 'XDAI', color: '#04795B', chainId: 100,
+    name: 'Gnosis', currency: 'XDAI', color: '#3D6B00', chainId: 100,
     rpc: 'https://rpc.gnosischain.com',
     wss: '',
   },
   ronin: {
-    name: 'Ronin', currency: 'RON', color: '#1273EA', chainId: 2020,
+    name: 'Ronin', currency: 'RON', color: '#626554', chainId: 2020,
     rpc: 'https://api.roninchain.com/rpc',
     wss: '',
   },
@@ -98,12 +98,12 @@ export const NETWORKS: Record<NetworkId, { name: string; currency: string; rpc: 
     wss: '',
   },
   mantle: {
-    name: 'Mantle', currency: 'MNT', color: '#65b3ae', chainId: 5000,
+    name: 'Mantle', currency: 'MNT', color: '#6f9400', chainId: 5000,
     rpc: 'https://rpc.mantle.xyz',
     wss: '',
   },
   worldchain: {
-    name: 'World Chain', currency: 'ETH', color: '#000000', chainId: 480,
+    name: 'World Chain', currency: 'ETH', color: '#141900', chainId: 480,
     rpc: 'https://worldchain-mainnet.g.alchemy.com/public',
     wss: '',
   }

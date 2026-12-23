@@ -270,7 +270,7 @@ export function StageVideo({ stream, mirror, attach }: {
         muted
         className="w-full h-full"
         data-fit={fit}
-        style={{ objectFit: fit, background: '#0f1115', transform: mirror ? 'scaleX(-1)' : undefined }}
+        style={{ objectFit: fit, background: '#141900', transform: mirror ? 'scaleX(-1)' : undefined }}
       />
       {!video && stream && (
         <span className={s.stageWait} role="status">{tr("Waiting for video…")}</span>

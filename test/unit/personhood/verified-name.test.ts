@@ -6,7 +6,7 @@ const code = (p: string) => readFileSync(p, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/
 
 describe('verified name and gold tick (29 Nov 2026)', () => {
   it('first given name + surname initial, title case, as the document has them', () => {
-    expect(verifiedDisplayName('STEFAN ANDREI', 'CIRISANU')).toBe('Stefan C.');
+    expect(verifiedDisplayName('ANA MARIA', 'GARCIA')).toBe('Ana G.');
     expect(verifiedDisplayName('jean-luc', 'picard')).toBe('Jean-Luc P.');
     expect(verifiedDisplayName('MARÍA', 'ÁLVAREZ GÓMEZ')).toBe('María Á.');
     expect(verifiedDisplayName('ANNE<<', '')).toBe('Anne');

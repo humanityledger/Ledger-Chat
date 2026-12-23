@@ -6,7 +6,7 @@
  * (withoutGatedTokens). The beta shows cUSDC to one signed-in wallet only when every condition
  * below holds, and each one is checked again where value moves:
  *
- *   1. deployments/aztec-mainnet.json has cusdcBeta.enabled === true (Stefan's switch, in a PR);
+ *   1. deployments/aztec-mainnet.json has cusdcBeta.enabled === true (the operator's switch, in a PR);
  *   2. now is before cusdcBeta.until (a beta always has an end);
  *   3. the cUSDC entry in plannedTokens has verifiedOnChain === true: the read-only preflight
  *      confirmed the instance on the node, so real money cannot go to a wrong contract;

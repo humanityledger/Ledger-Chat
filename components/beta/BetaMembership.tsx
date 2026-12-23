@@ -31,26 +31,26 @@ export function BetaMembership() {
       <span
         aria-hidden
         className="w-11 h-7 shrink-0 rounded-[7px]"
-        style={{ background: 'linear-gradient(160deg, #1a1d24 0%, #0b0d12 70%)', boxShadow: 'inset 0 0 0 1px rgba(246,227,161,0.28)' }}
+        style={{ background: 'linear-gradient(160deg, #141900 0%, #141900 70%)', boxShadow: 'inset 0 0 0 1px rgba(246,227,161,0.28)' }}
       >
         <span className="block mt-[7px] ml-[6px] w-[11px] h-[9px] rounded-[2px]" style={{ background: 'linear-gradient(135deg, #f6e3a1, #c9a24b)' }} />
       </span>
       <span className="flex-1 min-w-0">
-        <span className="block text-[15px] font-semibold text-[#15171c]">{t(v.title)}</span>
-        <span className="block text-[12.5px] leading-snug text-[#5b606b] mt-0.5">{t(v.sub, { date })}</span>
+        <span className="block text-[15px] font-semibold text-[#141900]">{t(v.title)}</span>
+        <span className="block text-[12.5px] leading-snug text-[#626554] mt-0.5">{t(v.sub, { date })}</span>
       </span>
       {active ? (
-        <span className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold bg-[#e8f6ee] text-[#0f6b3a] border border-[#bfe6cf]">{t("Active")}</span>
+        <span className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold bg-[#faffe6] text-[#3d6b00] border border-[#ecffa8]">{t("Active")}</span>
       ) : v.state === 'revoked' ? (
         <span className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold bg-[#fdecec] text-[#912018]">{t("Revoked")}</span>
       ) : (
-        <ChevronRight size={16} className="shrink-0 text-[#c0c4cc]" aria-hidden />
+        <ChevronRight size={16} className="shrink-0 text-[#b6b8b0]" aria-hidden />
       )}
     </div>
   );
   return (
     <div className="lg-group rounded-[20px] overflow-hidden">
-      {v.state === 'join' || v.state === 'action' ? <Link href="/beta" className="block hover:bg-[#F7F8FA]">{inner}</Link> : inner}
+      {v.state === 'join' || v.state === 'action' ? <Link href="/beta" className="block hover:bg-[#F9F3EA]">{inner}</Link> : inner}
     </div>
   );
 }

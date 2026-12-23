@@ -247,37 +247,37 @@ export function DeviceFrame({
             <linearGradient id={id("band")} x1="0" y1="0" x2="1" y2="0">
               {finish === "natural" ? (
                 <>
-                  <stop offset="0" stopColor="#6d6f73" />
-                  <stop offset="0.035" stopColor="#d7d8da" />
-                  <stop offset="0.09" stopColor="#9a9c9f" />
-                  <stop offset="0.5" stopColor="#b9bbbe" />
-                  <stop offset="0.91" stopColor="#9a9c9f" />
-                  <stop offset="0.965" stopColor="#dcdddf" />
-                  <stop offset="1" stopColor="#6d6f73" />
+                  <stop offset="0" stopColor="#626554" />
+                  <stop offset="0.035" stopColor="#d3d4ce" />
+                  <stop offset="0.09" stopColor="#93958a" />
+                  <stop offset="0.5" stopColor="#b6b8b0" />
+                  <stop offset="0.91" stopColor="#93958a" />
+                  <stop offset="0.965" stopColor="#d3d4ce" />
+                  <stop offset="1" stopColor="#626554" />
                 </>
               ) : (
                 <>
-                  <stop offset="0" stopColor="#1a1b1e" />
-                  <stop offset="0.035" stopColor="#6b6e74" />
-                  <stop offset="0.09" stopColor="#2c2e32" />
-                  <stop offset="0.5" stopColor="#3a3c41" />
-                  <stop offset="0.91" stopColor="#2c2e32" />
-                  <stop offset="0.965" stopColor="#71747a" />
-                  <stop offset="1" stopColor="#1a1b1e" />
+                  <stop offset="0" stopColor="#141900" />
+                  <stop offset="0.035" stopColor="#626554" />
+                  <stop offset="0.09" stopColor="#292e17" />
+                  <stop offset="0.5" stopColor="#292e17" />
+                  <stop offset="0.91" stopColor="#292e17" />
+                  <stop offset="0.965" stopColor="#626554" />
+                  <stop offset="1" stopColor="#141900" />
                 </>
               )}
             </linearGradient>
             {/* Studio light from above: brightens the top of the band. */}
             <linearGradient id={id("bandTop")} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#fff" stopOpacity="0.28" />
-              <stop offset="0.12" stopColor="#fff" stopOpacity="0" />
-              <stop offset="0.9" stopColor="#000" stopOpacity="0" />
-              <stop offset="1" stopColor="#000" stopOpacity="0.25" />
+              <stop offset="0" stopColor="#fff9f2" stopOpacity="0.28" />
+              <stop offset="0.12" stopColor="#fff9f2" stopOpacity="0" />
+              <stop offset="0.9" stopColor="#141900" stopOpacity="0" />
+              <stop offset="1" stopColor="#141900" stopOpacity="0.25" />
             </linearGradient>
             <linearGradient id={id("btn")} x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor={finish === "natural" ? "#8d8f93" : "#2a2c30"} />
-              <stop offset="0.5" stopColor={finish === "natural" ? "#cfd0d2" : "#5c5f65"} />
-              <stop offset="1" stopColor={finish === "natural" ? "#8d8f93" : "#2a2c30"} />
+              <stop offset="0" stopColor={finish === "natural" ? "#93958a" : "#292e17"} />
+              <stop offset="0.5" stopColor={finish === "natural" ? "#d3d4ce" : "#626554"} />
+              <stop offset="1" stopColor={finish === "natural" ? "#93958a" : "#292e17"} />
             </linearGradient>
             <filter id={id("shadowA")} x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="20" />
@@ -289,8 +289,8 @@ export function DeviceFrame({
 
           {/* Ambient shadows: a tight contact shadow and a wide, faint Aztec violet halo.
               They are inset paths, blurred, which is what a negative box-shadow spread does. */}
-          <path d={SHADOW_PATH} fill="rgba(0,0,0,0.42)" transform="translate(0 12)" filter={`url(#${id("shadowA")})`} />
-          <path d={SHADOW_PATH} fill="rgba(82,0,255,0.16)" transform="translate(0 34)" filter={`url(#${id("shadowB")})`} />
+          <path d={SHADOW_PATH} fill="rgba(20,25,0,0.42)" transform="translate(0 12)" filter={`url(#${id("shadowA")})`} />
+          <path d={SHADOW_PATH} fill="rgba(20,25,0,0.16)" transform="translate(0 34)" filter={`url(#${id("shadowB")})`} />
 
           {BUTTONS.map((b, i) => {
             const y = b.top * BODY_H;
@@ -306,11 +306,11 @@ export function DeviceFrame({
             [BX + BODY_R * 1.6, 0], [BX + BODY_W - BODY_R * 1.6 - 3, 0],
             [BX + BODY_R * 1.6, BODY_H - BAND], [BX + BODY_W - BODY_R * 1.6 - 3, BODY_H - BAND],
           ].map(([x, y], i) => (
-            <rect key={i} x={x} y={y} width={3} height={BAND} fill="rgba(0,0,0,0.38)" />
+            <rect key={i} x={x} y={y} width={3} height={BAND} fill="rgba(20,25,0,0.38)" />
           ))}
-          <path d={BEZEL_PATH} fill="#030304" />
+          <path d={BEZEL_PATH} fill="#141900" />
           {/* Fine highlight where the glass meets the band. */}
-          <path d={BEZEL_PATH} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="0.8" />
+          <path d={BEZEL_PATH} fill="none" stroke="rgba(255,249,242,0.1)" strokeWidth="0.8" />
         </svg>
 
         {/* Display */}
@@ -334,26 +334,26 @@ export function DeviceFrame({
         >
           <defs>
             <linearGradient id={id("softbox")} x1="0" y1="0" x2="1" y2="0.62">
-              <stop offset="0" stopColor="#fff" stopOpacity="0.16" />
-              <stop offset="0.2" stopColor="#fff" stopOpacity="0.06" />
-              <stop offset="0.36" stopColor="#fff" stopOpacity="0" />
-              <stop offset="0.62" stopColor="#fff" stopOpacity="0" />
-              <stop offset="0.7" stopColor="#fff" stopOpacity="0.035" />
-              <stop offset="0.78" stopColor="#fff" stopOpacity="0" />
+              <stop offset="0" stopColor="#fff9f2" stopOpacity="0.16" />
+              <stop offset="0.2" stopColor="#fff9f2" stopOpacity="0.06" />
+              <stop offset="0.36" stopColor="#fff9f2" stopOpacity="0" />
+              <stop offset="0.62" stopColor="#fff9f2" stopOpacity="0" />
+              <stop offset="0.7" stopColor="#fff9f2" stopOpacity="0.035" />
+              <stop offset="0.78" stopColor="#fff9f2" stopOpacity="0" />
             </linearGradient>
             <radialGradient id={id("bloom")} cx="0.08" cy="-0.04" r="0.75">
-              <stop offset="0" stopColor="#fff" stopOpacity="0.14" />
-              <stop offset="1" stopColor="#fff" stopOpacity="0" />
+              <stop offset="0" stopColor="#fff9f2" stopOpacity="0.14" />
+              <stop offset="1" stopColor="#fff9f2" stopOpacity="0" />
             </radialGradient>
             <linearGradient id={id("falloff")} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0.72" stopColor="#000" stopOpacity="0" />
-              <stop offset="1" stopColor="#000" stopOpacity="0.06" />
+              <stop offset="0.72" stopColor="#141900" stopOpacity="0" />
+              <stop offset="1" stopColor="#141900" stopOpacity="0.06" />
             </linearGradient>
           </defs>
           <path d={SCREEN_PATH} fill={`url(#${id("softbox")})`} className={s.glassLight} />
           <path d={SCREEN_PATH} fill={`url(#${id("bloom")})`} className={s.glassLight} />
           <path d={SCREEN_PATH} fill={`url(#${id("falloff")})`} />
-          <path d={SCREEN_PATH} fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="1" />
+          <path d={SCREEN_PATH} fill="none" stroke="rgba(255,249,242,0.15)" strokeWidth="1" />
         </svg>
       </div>
     </div>

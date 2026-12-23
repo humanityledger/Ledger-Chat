@@ -200,8 +200,8 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
     }
   });
 
-  const field = 'lg-pill w-full h-10 rounded-xl border border-[#e4e7ec] px-3 text-[14px] text-[#15171c] bg-white focus:outline-none focus:ring-2 focus:ring-[#15171c]/15';
-  const seg = (on: boolean) => `flex-1 h-9 rounded-full text-[13.5px] font-semibold flex items-center justify-center gap-1.5 ${on ? 'bg-[#15171c] text-white' : 'bg-[#eff1f4] text-[#15171c]'}`;
+  const field = 'lg-pill w-full h-10 rounded-xl border border-[#e8e8e6] px-3 text-[14px] text-[#141900] bg-white focus:outline-none focus:ring-2 focus:ring-[#141900]/15';
+  const seg = (on: boolean) => `flex-1 h-9 rounded-full text-[13.5px] font-semibold flex items-center justify-center gap-1.5 ${on ? 'bg-[#141900] text-white' : 'bg-[#f2ede4] text-[#141900]'}`;
 
   return (
     <div className="lg-scrim fixed inset-0 z-[600] flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => !step && onClose()}>
@@ -213,12 +213,12 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-[17px] font-semibold text-[#15171c]">{tr("Private agreement with {peerName}", { peerName })}</h2>
-          <button type="button" aria-label={tr("Close")} disabled={!!step} onClick={onClose} className="icon-btn w-8 h-8 rounded-full hover:bg-[#eff1f4] flex items-center justify-center">
+          <h2 className="text-[17px] font-semibold text-[#141900]">{tr("Private agreement with {peerName}", { peerName })}</h2>
+          <button type="button" aria-label={tr("Close")} disabled={!!step} onClick={onClose} className="icon-btn w-8 h-8 rounded-full hover:bg-[#f2ede4] flex items-center justify-center">
             <X size={16} />
           </button>
         </div>
-        <p className="text-[13px] text-[#5b606b] mt-1 leading-snug">
+        <p className="text-[13px] text-[#626554] mt-1 leading-snug">
           {ALPHA
             ? tr("An escrow or a payment stream in its own contract on {networkLabel}. The network fee is paid in Fee Juice. {short} The contracts have no external audit.", { networkLabel: networkLabel(), short: FEE_PRIVACY.short })
             : tr("An escrow or a payment stream in its own contract on the Aztec test network. Amounts and parties stay private. Test tokens only, no value. The contracts have no external audit.")}
@@ -234,27 +234,27 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
 
         {!ready ? (
           <div className="mt-4">
-            <p className="text-[14px] text-[#4a505c]">{tr("Open your private wallet first.")}</p>
+            <p className="text-[14px] text-[#4b4f3b]">{tr("Open your private wallet first.")}</p>
             {onOpenWallet && (
-              <button type="button" className="icon-btn mt-3 h-10 px-4 rounded-full bg-[#15171c] lg-ink text-white text-[14px] font-semibold" onClick={onOpenWallet}>
+              <button type="button" className="icon-btn mt-3 h-10 px-4 rounded-full bg-[#141900] lg-ink text-white text-[14px] font-semibold" onClick={onOpenWallet}>
                 {tr("Open private wallet")}
               </button>
             )}
           </div>
         ) : (
           <>
-            <div className="mt-4 rounded-2xl border border-[#eceef2] p-3.5">
-              <p className="flex items-center gap-2 text-[13.5px] font-semibold text-[#15171c]">
+            <div className="mt-4 rounded-2xl border border-[#e8e8e6] p-3.5">
+              <p className="flex items-center gap-2 text-[13.5px] font-semibold text-[#141900]">
                 <KeyRound size={14} />{" "}{tr("Aztec addresses")}
               </p>
-              <p className="text-[13px] text-[#5b606b] mt-1 leading-snug">
+              <p className="text-[13px] text-[#626554] mt-1 leading-snug">
                 {peer
                   ? peerVerified
                     ? tr("{peerName}'s address is saved and verified for this chat: {slice}…{slice2}.", { peerName, slice: peer.slice(0, 10), slice2: peer.slice(-4) })
                     : tr("{peerName}'s address {slice}…{slice2} is not verified. Ask them to share it again from an up-to-date Ledger Chat; agreements need a verified address.", { peerName, slice: peer.slice(0, 10), slice2: peer.slice(-4) })
                   : tr("{peerName} has not shared an Aztec address in this chat yet. Share yours and ask them to share theirs.", { peerName })}
               </p>
-              <button type="button" className="icon-btn mt-2.5 h-9 px-3.5 rounded-full lg-recessed text-[13.5px] font-semibold text-[#15171c]" disabled={!!step} onClick={share}>
+              <button type="button" className="icon-btn mt-2.5 h-9 px-3.5 rounded-full lg-recessed text-[13.5px] font-semibold text-[#141900]" disabled={!!step} onClick={share}>
                 {tr("Share my Aztec address")}
               </button>
             </div>
@@ -269,12 +269,12 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
                     <Waves size={14} />{" "}{tr("Stream")}
                   </button>
                 </div>
-                <p className="text-[12.5px] text-[#5b606b] leading-snug">
+                <p className="text-[12.5px] text-[#626554] leading-snug">
                   {kind === 'escrow'
                     ? tr("{peerName} can claim the amount until the deadline; after it, you can take it back.", { peerName })
                     : tr("The amount is paid out second by second over the duration; {peerName} withdraws what has accrued, and you can cancel at any time.", { peerName })}
                 </p>
-                <label className="block text-[13px] text-[#4a505c]">
+                <label className="block text-[13px] text-[#4b4f3b]">
                   {tr("Token")}
                   <select className={`${field} mt-1`} value={token} onChange={(e) => setToken(e.target.value)}>
                     {AGREEMENT_TOKENS.map((t) => (
@@ -282,11 +282,11 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
                     ))}
                   </select>
                 </label>
-                <label className="block text-[13px] text-[#4a505c]">
+                <label className="block text-[13px] text-[#4b4f3b]">
                   {tr("Amount")}
                   <input className={`${field} mt-1`} inputMode="decimal" placeholder="0.00" value={amount} onChange={(e) => setAmount(cleanAmount(e.target.value))} />
                 </label>
-                <label className="block text-[13px] text-[#4a505c]">
+                <label className="block text-[13px] text-[#4b4f3b]">
                   {kind === 'escrow' ? tr("Time to claim") : tr("Duration")}
                   <select className={`${field} mt-1`} value={duration} onChange={(e) => setDuration(Number(e.target.value))}>
                     {DURATIONS[kind].map((d) => (
@@ -301,14 +301,14 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
                   try {
                     const { upfront } = streamTerms(parseAmountText(amount, t.decimals), duration, 0);
                     return (
-                      <p className="text-[12.5px] text-[#4a505c] leading-snug" role="note">{tr("A stream starts {value} minutes in the past, so the network can accept it: {peerName} can withdraw at least {formatUnits} {symbol} as soon as it lands (plus what accrues while it is proven), and the rest over the duration.", { value: STREAM_START_SLACK / 60, peerName, formatUnits: formatUnits(upfront, t.decimals), symbol: t.symbol })}</p>
+                      <p className="text-[12.5px] text-[#4b4f3b] leading-snug" role="note">{tr("A stream starts {value} minutes in the past, so the network can accept it: {peerName} can withdraw at least {formatUnits} {symbol} as soon as it lands (plus what accrues while it is proven), and the rest over the duration.", { value: STREAM_START_SLACK / 60, peerName, formatUnits: formatUnits(upfront, t.decimals), symbol: t.symbol })}</p>
                     );
                   } catch {
                     return null;
                   }
                 })()}
                 {quote?.q.ok && (
-                  <p className="text-[12.5px] text-[#4a505c] leading-snug" role="note">{tr("No protocol fee during the closed alpha. {value}: {formatUnits} {symbol}. The network fee is paid separately, in Fee Juice.", { value: kind === 'escrow' ? tr("Recipient") : tr("The recipient can receive up to"), formatUnits: formatUnits(quote.q.net, quote.decimals), symbol: quote.symbol })}</p>
+                  <p className="text-[12.5px] text-[#4b4f3b] leading-snug" role="note">{tr("No protocol fee during the closed alpha. {value}: {formatUnits} {symbol}. The network fee is paid separately, in Fee Juice.", { value: kind === 'escrow' ? tr("Recipient") : tr("The recipient can receive up to"), formatUnits: formatUnits(quote.q.net, quote.decimals), symbol: quote.symbol })}</p>
                 )}
                 {quote && !quote.q.ok && (
                   <p role="status" className="text-[12.5px] text-[#7a2e12] leading-snug">
@@ -317,13 +317,13 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
                       : tr("Enter an amount above zero.")}
                   </p>
                 )}
-                <p className="text-[12.5px] text-[#5b606b] leading-snug">
+                <p className="text-[12.5px] text-[#626554] leading-snug">
                   {tr("The amount comes from your private balance. Proving runs on this device and can take a few minutes.")}
                 </p>
                 <ProvingMemoryNote />
                 {ALPHA && <AlphaRiskAck value={ack} onChange={setAck} disabled={!!step} />}
                 {paused && <p role="status" className="rounded-xl bg-[#fdf3f2] border border-[#f3d4d0] px-3 py-2 text-[13px] text-[#7a2d24]">{paused}</p>}
-                <button type="button" className="w-full h-11 rounded-full bg-[#15171c] lg-ink text-white text-[14.5px] font-semibold disabled:opacity-50" disabled={!!step || !!paused || !amount || !token || !peerVerified || !!refusalFor(kind) || (!!quote && !quote.q.ok) || (ALPHA && !acked(ack))} onClick={open}>
+                <button type="button" className="w-full h-11 rounded-full bg-[#141900] lg-ink text-white text-[14.5px] font-semibold disabled:opacity-50" disabled={!!step || !!paused || !amount || !token || !peerVerified || !!refusalFor(kind) || (!!quote && !quote.q.ok) || (ALPHA && !acked(ack))} onClick={open}>
                   {kind === 'escrow' ? tr("Open escrow") : tr("Open stream")}
                 </button>
               </div>

@@ -101,7 +101,7 @@ export default function EthereumWalletPage() {
 
   if (!account) {
     return (
-      <main className="min-h-[100dvh] bg-white flex items-center justify-center p-6 text-[#15171c]">
+      <main className="min-h-[100dvh] bg-white flex items-center justify-center p-6 text-[#141900]">
         {failed ? (
           <div className="max-w-[420px] space-y-3">
             <Notice tone="warn">{t('Your session could not be read. Try again, or sign in again.')}</Notice>
@@ -123,18 +123,18 @@ export default function EthereumWalletPage() {
   const daysLeft = ethereumAccessDaysLeft();
 
   return (
-    <main className="h-[100dvh] bg-[#f7f8fa] text-[#15171c] flex justify-center" data-testid="ethereum-wallet-page">
+    <main className="h-[100dvh] bg-[#f9f3ea] text-[#141900] flex justify-center" data-testid="ethereum-wallet-page">
       <div className="w-full max-w-[560px] h-full flex flex-col bg-white">
-        <header className="flex-none max-h-[55dvh] overflow-y-auto px-5 pt-[max(16px,env(safe-area-inset-top))] pb-3 border-b border-[#e4e7ec] space-y-3">
+        <header className="flex-none max-h-[55dvh] overflow-y-auto px-5 pt-[max(16px,env(safe-area-inset-top))] pb-3 border-b border-[#e8e8e6] space-y-3">
           <div className="flex items-center justify-between gap-3">
             <p className="min-w-0 text-[14px]">
               <span className="font-mono">{shortHex(account.address)}</span>
-              <span className="ml-2 text-[#5b606b]">{account.verified ? t('Verified') : t('Not verified')}</span>
+              <span className="ml-2 text-[#626554]">{account.verified ? t('Verified') : t('Not verified')}</span>
             </p>
             <TextButton disabled={leaving} onClick={() => { setLeaving(true); void nuclearDisconnect(); }}>{t('Sign out')}</TextButton>
           </div>
           {!account.verified && (
-            <p className="text-[14px] leading-snug text-[#3d424b]">
+            <p className="text-[14px] leading-snug text-[#4b4f3b]">
               {ethereumAccessOpen()
                 ? <>{t('You entered with an Ethereum wallet, without verifying. Until 31 December you can use all of Ledger Chat, without the verified seal.')}{' '}
                     <a href="/chat" className="underline">{t('Open the chat')}</a></>
@@ -144,12 +144,12 @@ export default function EthereumWalletPage() {
           )}
           {r6Warn && (
             <section role="status" aria-label={t('Before 31 December')} data-testid="r6-wallet-warning"
-              className="rounded-[12px] border border-[#e4e7ec] bg-[#f7f8fa] px-4 py-3 space-y-2">
+              className="rounded-[12px] border border-[#e8e8e6] bg-[#f9f3ea] px-4 py-3 space-y-2">
               <p className="text-[14px] font-medium">
                 {t('Before 31 December')}{' · '}
                 <span className="tabular-nums">{daysLeft === 1 ? t('1 day left') : t('{days} days left', { days: daysLeft })}</span>
               </p>
-              <p className="text-[14px] leading-snug text-[#3d424b]">
+              <p className="text-[14px] leading-snug text-[#4b4f3b]">
                 {t('This wallet holds money and only your Ethereum wallet opens it. After 31 December it still opens to move money out; the chat does not, until you verify.')}
               </p>
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-[14px]">
@@ -170,7 +170,7 @@ export default function EthereumWalletPage() {
           {step === 'confirm' && beta && (
             <section className="space-y-2" aria-label={t('cUSDC beta notice')}>
               <p className="text-[14px] font-medium">{t('To send your cUSDC, confirm this notice once.')}</p>
-              <ul className="list-disc pl-5 space-y-1 text-[13px] leading-snug text-[#3d424b]">
+              <ul className="list-disc pl-5 space-y-1 text-[13px] leading-snug text-[#4b4f3b]">
                 {beta.notice.text.map((line) => <li key={line}>{line}</li>)}
               </ul>
               <label className="flex items-start gap-2 text-[14px]">
@@ -190,7 +190,7 @@ export default function EthereumWalletPage() {
               {t('The cUSDC status could not be read, so cUSDC may not be listed. Nothing is lost.')}
             </Notice>
           )}
-          <p className="text-[13px] leading-snug text-[#5b606b]">
+          <p className="text-[13px] leading-snug text-[#626554]">
             {t('A payment from someone is missing? Open Receive and add the Aztec address it came from.')}
           </p>
         </header>

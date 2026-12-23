@@ -126,34 +126,6 @@ export interface ConnectViewProps {
   onAddDevice?: () => void;
 }
 
-/**
- * The landing's guilloché (components/landing/site/AmbientField.tsx): hairline rose curves around one
- * centre, drawn once, never animated. Used as the material of both cards (1 Dec 2026).
- */
-function guillochePath(cx: number, cy: number, rings: number, r0: number, step: number): string {
-  const out: string[] = [];
-  for (let ring = 0; ring < rings; ring++) {
-    const R = r0 + ring * step, amp = 4 + (ring % 4) * 2, k = 9 + (ring % 5) * 2;
-    const pts: string[] = [];
-    for (let i = 0; i <= 360; i += 3) {
-      const a = (i * Math.PI) / 180, r = R + amp * Math.sin(k * a + ring * 0.7);
-      pts.push(`${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`);
-    }
-    out.push(`M${pts.join("L")}Z`);
-  }
-  return out.join(" ");
-}
-const GUILLOCHE_PANEL = guillochePath(600, 0, 16, 60, 26);
-const GUILLOCHE_ABOUT = guillochePath(500, 520, 20, 120, 30);
-
-function Guilloche({ d, className, view }: { d: string; className: string; view: string }) {
-  return (
-    <svg className={className} viewBox={view} aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">
-      <path d={d} />
-    </svg>
-  );
-}
-
 /** What everyone else sees of a verified person: the name with the gold seal (example, not a real person). */
 function VerifiedChip() {
   const t = useT();
@@ -823,7 +795,6 @@ export function ConnectView(props: ConnectViewProps) {
   return (
     <div className={s.root} data-stage={stage}>
       <main className={s.panel}>
-        <Guilloche d={GUILLOCHE_PANEL} view="0 0 600 600" className={s.panelGuilloche} />
         <div className={s.panelTop}>
           <Link href="/" aria-label={t("Ledger Chat home")} className={s.brand}>
             <HLLogo size={30} label="Ledger Chat" />
@@ -846,13 +817,8 @@ export function ConnectView(props: ConnectViewProps) {
       </main>
 
       <aside className={s.about} aria-labelledby="connect-about-title">
-        {/* The landing's field, still: guilloché hairlines, a holographic foil and two soft lights. */}
-        <div className={s.aboutField} aria-hidden="true">
-          <span className={s.foil} />
-          <span className={s.lightGold} />
-          <span className={s.lightViolet} />
-          <Guilloche d={GUILLOCHE_ABOUT} view="0 0 1000 1040" className={s.aboutGuilloche} />
-        </div>
+        {/* The brand's texture on ink (app/brand.css): what everybody else sees of a conversation. */}
+        <div className={`${s.aboutField} brand-cipher-ink`} aria-hidden="true" />
         <div className={s.aboutTop}>
           <Link href="/" aria-label={t("Ledger Chat home")} className={s.brand}>
             <HLLogo size={32} label="Ledger Chat" />

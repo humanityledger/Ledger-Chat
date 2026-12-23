@@ -122,10 +122,10 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myA
           onClick={() => { setPickFor('call'); setShowNewCall(true); }}
           className="lg-pill w-full flex items-center gap-3 px-3 py-2.5 rounded-[18px] transition text-left"
         >
-          <span className="w-11 h-11 rounded-full bg-[#15171c] lg-ink text-white flex items-center justify-center shrink-0" aria-hidden="true">
+          <span className="w-11 h-11 rounded-full bg-[#141900] lg-ink text-white flex items-center justify-center shrink-0" aria-hidden="true">
             <Plus size={20} strokeWidth={2} />
           </span>
-          <span className="text-[15.5px] font-medium text-[#15171c]">{t("New call")}</span>
+          <span className="text-[15.5px] font-medium text-[#141900]">{t("New call")}</span>
         </button>
         {onScheduleCall && (
           <button
@@ -133,10 +133,10 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myA
             onClick={() => { setPickFor('schedule'); setShowNewCall(true); }}
             className="lg-pill w-full flex items-center gap-3 px-3 py-2.5 rounded-[18px] transition text-left"
           >
-            <span className="w-11 h-11 rounded-full lg-tile text-[#15171c] flex items-center justify-center shrink-0" aria-hidden="true">
+            <span className="w-11 h-11 rounded-full lg-tile text-[#141900] flex items-center justify-center shrink-0" aria-hidden="true">
               <CalendarPlus size={19} strokeWidth={1.9} />
             </span>
-            <span className="text-[15.5px] font-medium text-[#15171c]">{t("Schedule a call")}</span>
+            <span className="text-[15.5px] font-medium text-[#141900]">{t("Schedule a call")}</span>
           </button>
         )}
       </div>
@@ -150,24 +150,24 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myA
               const canJoin = phase === 'joinable' || phase === 'live';
               return (
                 <li key={`${m.peer}-${m.invite.id}`}>
-                  <div className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-[#f7f8fa] transition-colors">
+                  <div className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-[#f9f3ea] transition-colors">
                     <button type="button" onClick={() => onOpenChat(m.peer)} className="flex items-center gap-3 flex-1 min-w-0 text-left">
-                      <span className="w-11 h-11 rounded-full lg-tile text-[#15171c] flex items-center justify-center shrink-0" aria-hidden="true">
+                      <span className="w-11 h-11 rounded-full lg-tile text-[#141900] flex items-center justify-center shrink-0" aria-hidden="true">
                         {m.invite.kind === 'video' ? <Video size={18} strokeWidth={1.8} /> : <Phone size={18} strokeWidth={1.8} />}
                       </span>
                       <span className="flex-1 min-w-0">
-                        <span className="block text-[15.5px] font-medium text-[#15171c] truncate">{m.invite.title}</span>
-                        <span className="block mt-0.5 text-[13.5px] text-[#5b606b] truncate">
+                        <span className="block text-[15.5px] font-medium text-[#141900] truncate">{m.invite.title}</span>
+                        <span className="block mt-0.5 text-[13.5px] text-[#626554] truncate">
                           {nameOf(m.peer)}<GoldTickFor address={m.peer} size={12} className="ml-1" />, {t(describeMeetingTime(m.invite))}
                         </span>
                       </span>
                     </button>
                     {canJoin && onJoinMeeting ? (
-                      <button type="button" onClick={() => onJoinMeeting(m)} className="icon-btn h-9 px-4 rounded-full bg-[#12a150] hover:bg-[#0f8a44] text-white text-[13.5px] font-semibold shrink-0">
+                      <button type="button" onClick={() => onJoinMeeting(m)} className="icon-btn h-9 px-4 rounded-full bg-[#6f9400] hover:bg-[#3d6b00] text-white text-[13.5px] font-semibold shrink-0">
                         {t("Join")}
                       </button>
                     ) : (
-                      <span className="text-[13px] text-[#5b606b] shrink-0">{t(describeCountdown(m.invite))}</span>
+                      <span className="text-[13px] text-[#626554] shrink-0">{t(describeCountdown(m.invite))}</span>
                     )}
                   </div>
                 </li>
@@ -192,7 +192,7 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myA
                 aria-label={t("Call {value}", { value: c.name || shortAddr(c.peerAddress) })}
               >
                 <PeerAvatar address={c.peerAddress} name={c.name} size={52} />
-                <span className="text-[12.5px] text-[#15171c] max-w-full inline-flex items-center gap-1 min-w-0"><span className="truncate">{nameOf(c.peerAddress, c.name)}</span><GoldTickFor address={c.peerAddress} size={12} /></span>
+                <span className="text-[12.5px] text-[#141900] max-w-full inline-flex items-center gap-1 min-w-0"><span className="truncate">{nameOf(c.peerAddress, c.name)}</span><GoldTickFor address={c.peerAddress} size={12} /></span>
               </button>
             ))}
           </ScrollRow>
@@ -291,11 +291,11 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myA
             {filteredContacts.map(c => {
               const fav = favorites.includes(c.peerAddress.toLowerCase());
               return (
-                <li key={c.peerAddress} className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-[#f7f8fa]">
+                <li key={c.peerAddress} className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-[#f9f3ea]">
                   <PeerAvatar address={c.peerAddress} name={c.name} size={42} />
                   <span className="flex-1 min-w-0">
-                    <span className="flex items-center gap-1 text-[15px] font-medium text-[#15171c] min-w-0"><span className="truncate">{nameOf(c.peerAddress, c.name)}</span><GoldTickFor address={c.peerAddress} size={15} /></span>
-                    <span className="block text-[13px] text-[#5b606b] truncate tabular-nums">{shortAddr(c.peerAddress)}</span>
+                    <span className="flex items-center gap-1 text-[15px] font-medium text-[#141900] min-w-0"><span className="truncate">{nameOf(c.peerAddress, c.name)}</span><GoldTickFor address={c.peerAddress} size={15} /></span>
+                    <span className="block text-[13px] text-[#626554] truncate tabular-nums">{shortAddr(c.peerAddress)}</span>
                   </span>
                   {pickFor === 'schedule' && onScheduleCall ? (
                     <PrimaryButton onClick={() => { onScheduleCall(c.peerAddress); setShowNewCall(false); }} className="h-9 px-4 text-[13.5px]">
@@ -312,7 +312,7 @@ export const LedgerCallsTab: React.FC<LedgerCallsTabProps> = ({ callHistory, myA
                     <Video size={18} strokeWidth={1.8} />
                   </IconButton>
                   <IconButton label={fav ? t("Remove from favourites") : t("Add to favourites")} onClick={() => toggleFavorite(c.peerAddress)} aria-pressed={fav}>
-                    <Star size={18} strokeWidth={1.8} className={fav ? 'fill-[#15171c]' : 'text-[#5b606b]'} />
+                    <Star size={18} strokeWidth={1.8} className={fav ? 'fill-[#141900]' : 'text-[#626554]'} />
                   </IconButton>
                   </>)}
                 </li>

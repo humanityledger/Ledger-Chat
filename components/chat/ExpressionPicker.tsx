@@ -49,7 +49,7 @@ export type ExpressionTab = 'emoji' | 'sticker' | 'gif';
 interface Gif { id: string; url: string; preview: string; width: number; height: number; title: string }
 
 function Spinner() {
-  return <div className="flex-1 flex items-center justify-center py-10"><Loader2 size={20} className="animate-spin text-[#5b606b]" /></div>;
+  return <div className="flex-1 flex items-center justify-center py-10"><Loader2 size={20} className="animate-spin text-[#626554]" /></div>;
 }
 
 export function ExpressionPicker({
@@ -249,7 +249,7 @@ export function ExpressionPicker({
               aria-controls={`expr-pane-${id}`}
               tabIndex={tab === id ? 0 : -1}
               onClick={() => setTab(id)}
-              className={`icon-btn relative z-[1] w-full min-w-0 h-10 rounded-full text-center text-[14px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#15171c] ${tab === id ? 'text-[#15171c]' : 'text-[#475061] hover:text-[#15171c]'}`}
+              className={`icon-btn relative z-[1] w-full min-w-0 h-10 rounded-full text-center text-[14px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#141900] ${tab === id ? 'text-[#141900]' : 'text-[#4b4f3b] hover:text-[#141900]'}`}
             >
               {label}
             </button>
@@ -329,22 +329,22 @@ function EmojiTab({ onEmoji }: { onEmoji: (e: string) => void }) {
         style={{
           border: 'none',
           borderRadius: 0,
-          ['--epr-bg-color' as string]: '#ffffff',
-          ['--epr-category-label-bg-color' as string]: 'rgba(255,255,255,0.96)',
-          ['--epr-category-label-text-color' as string]: '#475061',
+          ['--epr-bg-color' as string]: '#fff9f2',
+          ['--epr-category-label-bg-color' as string]: 'rgba(255,249,242,0.96)',
+          ['--epr-category-label-text-color' as string]: '#4b4f3b',
           ['--epr-emoji-size' as string]: '30px',
           ['--epr-emoji-padding' as string]: '8px',
           ['--epr-category-padding' as string]: '0 6px',
           ['--epr-horizontal-padding' as string]: '8px',
-          ['--epr-search-input-bg-color' as string]: '#f2f4f7',
-          ['--epr-search-input-bg-color-active' as string]: '#ffffff',
+          ['--epr-search-input-bg-color' as string]: '#f2ede4',
+          ['--epr-search-input-bg-color-active' as string]: '#fff9f2',
           ['--epr-search-input-border-radius' as string]: '999px',
           ['--epr-search-input-height' as string]: '40px',
-          ['--epr-hover-bg-color' as string]: '#f2f4f7',
-          ['--epr-focus-bg-color' as string]: '#eceef2',
-          ['--epr-highlight-color' as string]: '#15171c',
-          ['--epr-category-icon-active-color' as string]: '#15171c',
-          ['--epr-text-color' as string]: '#15171c',
+          ['--epr-hover-bg-color' as string]: '#f2ede4',
+          ['--epr-focus-bg-color' as string]: '#e8e8e6',
+          ['--epr-highlight-color' as string]: '#141900',
+          ['--epr-category-icon-active-color' as string]: '#141900',
+          ['--epr-text-color' as string]: '#141900',
           ['--epr-picker-border-color' as string]: 'transparent',
         } as React.CSSProperties}
       />
@@ -390,7 +390,7 @@ function StickerTab({ onSend }: { onSend: (c: string) => void }) {
                 if (l < row.scrollLeft) row.scrollLeft = l;
                 else if (r > row.scrollLeft + row.clientWidth) row.scrollLeft = r - row.clientWidth;
               } : undefined}
-              className={`shrink-0 w-11 h-11 rounded-2xl flex items-center justify-center transition-[background-color,box-shadow] duration-150 ${on ? 'lg-recessed shadow-[inset_0_0_0_2px_#15171c]' : 'hover:bg-[#f2f4f7]'}`}
+              className={`shrink-0 w-11 h-11 rounded-2xl flex items-center justify-center transition-[background-color,box-shadow] duration-150 ${on ? 'lg-recessed shadow-[inset_0_0_0_2px_#15171c]' : 'hover:bg-[#f2ede4]'}`}
             >
               <img src={stickerFile(p.id, p.cover)} alt={tr(p.name)} className="w-9 h-9 object-contain" draggable={false} />
             </button>
@@ -402,7 +402,7 @@ function StickerTab({ onSend }: { onSend: (c: string) => void }) {
           <p className="text-[13.5px] font-semibold text-[var(--ld-ink)]">
             {tr(pack.name)}
           </p>
-          <p className="text-[12px] text-[#5b606b] leading-snug mt-0.5">{tr(pack.description)}</p>
+          <p className="text-[12px] text-[#626554] leading-snug mt-0.5">{tr(pack.description)}</p>
         </div>
         <div className="grid grid-cols-4 gap-3">
           {pack.stickers.map((s) => (
@@ -412,7 +412,7 @@ function StickerTab({ onSend }: { onSend: (c: string) => void }) {
               onClick={() => onSend(stickerMessage(pack.id, s.id))}
               title={s.scene ? tr("{label} · plays an effect", { label: s.label }) : s.label}
               aria-label={tr("Send sticker: {label}", { label: s.label })}
-              className="group relative aspect-square rounded-2xl hover:bg-[#f2f4f7] active:scale-95 transition-transform flex items-center justify-center p-1.5"
+              className="group relative aspect-square rounded-2xl hover:bg-[#f2ede4] active:scale-95 transition-transform flex items-center justify-center p-1.5"
             >
               <img src={stickerFile(pack.id, s.id)} alt="" className="w-full h-full object-contain transition-transform duration-200 group-hover:scale-[1.06]" draggable={false} loading="lazy" />
             </button>
@@ -470,13 +470,13 @@ function GifTab({ onSend }: { onSend: (c: string) => void }) {
     <>
       <div className="px-3.5 pb-3 shrink-0">
         <div className="relative">
-          <Search size={16} strokeWidth={1.9} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5b606b]" aria-hidden="true" />
+          <Search size={16} strokeWidth={1.9} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#626554]" aria-hidden="true" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={tr("Search GIPHY")}
             aria-label={tr("Search GIFs")}
-            className="icon-btn w-full h-10 rounded-full lg-recessed pl-10 pr-4 text-[15px] text-[#15171c] outline-none placeholder:text-[#5b606b] focus:bg-white focus:ring-2 focus:ring-[#15171c]/10"
+            className="icon-btn w-full h-10 rounded-full lg-recessed pl-10 pr-4 text-[15px] text-[#141900] outline-none placeholder:text-[#626554] focus:bg-white focus:ring-2 focus:ring-[#141900]/10"
           />
         </div>
       </div>
@@ -487,14 +487,14 @@ function GifTab({ onSend }: { onSend: (c: string) => void }) {
           if ((state === 'ready' || (state === 'error' && items.length > 0)) && el.scrollTop + el.clientHeight > el.scrollHeight - 200) { setState('loading'); load(q, next); }
         }}
       >
-        {state === 'off' && <p className="text-center text-[13.5px] text-[#5b606b] py-10 px-6">{tr("GIFs are not switched on for this server yet.")}</p>}
+        {state === 'off' && <p className="text-center text-[13.5px] text-[#626554] py-10 px-6">{tr("GIFs are not switched on for this server yet.")}</p>}
         {state === 'error' && items.length === 0 && (
           <div className="flex flex-col items-center gap-3 py-10">
-            <p className="text-center text-[13.5px] text-[#5b606b]">{tr("GIFs could not be loaded.")}</p>
-            <button type="button" onClick={() => load(q, 0)} className="icon-btn lg-pill h-9 px-4 rounded-full text-[13.5px] font-medium text-[#15171c]">{tr("Try again")}</button>
+            <p className="text-center text-[13.5px] text-[#626554]">{tr("GIFs could not be loaded.")}</p>
+            <button type="button" onClick={() => load(q, 0)} className="icon-btn lg-pill h-9 px-4 rounded-full text-[13.5px] font-medium text-[#141900]">{tr("Try again")}</button>
           </div>
         )}
-        {state === 'empty' && <p className="text-center text-[13.5px] text-[#5b606b] py-10">{tr("No GIFs for “{q}”.", { q })}</p>}
+        {state === 'empty' && <p className="text-center text-[13.5px] text-[#626554] py-10">{tr("No GIFs for “{q}”.", { q })}</p>}
         {items.length > 0 && (
           <div className="grid grid-cols-2 gap-2.5 items-start">
             {cols.map((col, ci) => (
@@ -506,7 +506,7 @@ function GifTab({ onSend }: { onSend: (c: string) => void }) {
                     onClick={() => onSend(`[GIF]${g.url}`)}
                     aria-label={g.title ? tr("Send GIF: {title}", { title: g.title }) : tr("Send GIF")}
                     title={g.title || undefined}
-                    className="block w-full rounded-2xl overflow-hidden lg-recessed active:scale-[0.98] transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15171c]"
+                    className="block w-full rounded-2xl overflow-hidden lg-recessed active:scale-[0.98] transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141900]"
                     style={{ aspectRatio: `${g.width} / ${g.height}` }}
                   >
                     <img src={g.preview} alt="" loading="lazy" className="w-full h-full object-cover" draggable={false} />

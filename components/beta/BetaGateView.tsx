@@ -236,7 +236,7 @@ export default function BetaGateView() {
       <section>
         <div className={s.row} data-testid="beta-wallet">
           <span className={s.avatar} aria-hidden>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0b0d12" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M16 12.5h2" /><path d="M3 9.5h18" /></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#141900" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M16 12.5h2" /><path d="M3 9.5h18" /></svg>
           </span>
           <span className="min-w-0 flex-1">
             <span className={s.rowLabel}>{t("Signed in as")}</span>
@@ -268,11 +268,11 @@ export default function BetaGateView() {
     body = (
       <section>
         <h2 ref={heading} tabIndex={-1} className={`text-[26px] leading-[1.1] outline-none ${s.display}`}>{t("Your invitation code")}</h2>
-        <p className="mt-1.5 text-[14px] text-[#5f6673]">{t("Sixteen characters. Paste it into any box.")}</p>
+        <p className="mt-1.5 text-[14px] text-[#626554]">{t("Sixteen characters. Paste it into any box.")}</p>
         <div className="mt-4 grid grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] items-center gap-1.5 sm:gap-2" role="group" aria-label={t("Invitation code")}>
           {blocks.map((b, i) => (
             <React.Fragment key={i}>
-              {i > 0 && <span className="h-px w-2 sm:w-2.5 bg-[#c4c8cf]" aria-hidden />}
+              {i > 0 && <span className="h-px w-2 sm:w-2.5 bg-[#b6b8b0]" aria-hidden />}
               <input
                 ref={(el) => { inputs.current[i] = el; }}
                 value={b}
@@ -297,12 +297,12 @@ export default function BetaGateView() {
         <button type="button" className={`${primary} mt-6`} disabled={!isCompleteCode(blocks)} onClick={() => { setError(null); setStep('notice'); }}>{t("Continue")}</button>
         <div className={`${s.box} mt-6`} data-testid="beta-request">
           {status?.request === 'pending' ? (
-            <p className="text-[13.5px] text-[#3f4552]">{requestNoteFor('pending')}</p>
+            <p className="text-[13.5px] text-[#4b4f3b]">{requestNoteFor('pending')}</p>
           ) : (
             <>
               <p className="text-[14px] font-semibold">{t("No code yet?")}</p>
-              <p className="mt-0.5 text-[13.5px] text-[#5f6673]">{t("Ask for one and we will reply by email.")}</p>
-              <button type="button" className={`${quiet} mt-1 !px-0 !text-[#0b0d12]`} onClick={() => setAsking(true)} data-testid="beta-ask">
+              <p className="mt-0.5 text-[13.5px] text-[#626554]">{t("Ask for one and we will reply by email.")}</p>
+              <button type="button" className={`${quiet} mt-1 !px-0 !text-[#141900]`} onClick={() => setAsking(true)} data-testid="beta-ask">
                 {t("Request an invitation")}
               </button>
             </>
@@ -315,7 +315,7 @@ export default function BetaGateView() {
     body = (
       <section>
         <h2 ref={heading} tabIndex={-1} className={`text-[26px] leading-[1.1] outline-none ${s.display}`}>{t("Technical notice")}</h2>
-        <p className="mt-1.5 text-[14px] text-[#5f6673]">{t("Real cUSDC, small caps, no independent audit yet.")}</p>
+        <p className="mt-1.5 text-[14px] text-[#626554]">{t("Real cUSDC, small caps, no independent audit yet.")}</p>
         <Notice status={status!} agreed={agreed} onAgree={setAgreed} />
         {error && <ErrorLine text={error} />}
         <button type="button" className={`${primary} mt-6`} disabled={!agreed || busy || !canUnlock} onClick={unlock}>
@@ -330,7 +330,7 @@ export default function BetaGateView() {
     <main className={s.root}>
       <section className={s.panel}>
         <header className={s.panelTop}>
-          <Link href="/" aria-label={t("Ledger Chat")} className="rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-[#0b0d12]">
+          <Link href="/" aria-label={t("Ledger Chat")} className="rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-[#141900]">
             <HLLogo variant="full" theme="dark" size={24} label={t("Ledger Chat")} />
           </Link>
           <CapacityPill capacity={capacity} remaining={remaining} />
@@ -422,7 +422,7 @@ function BetaPass({ wallet, human, signedOut, active }: { wallet?: string; human
 function GoldTick({ label }: { label: string }) {
   return (
     <span className={s.tick} role={label ? 'img' : undefined} aria-label={label || undefined} aria-hidden={label ? undefined : true}>
-      <svg width="10" height="10" viewBox="0 0 12 12" aria-hidden><path d="M2.5 6.3l2.3 2.3L9.5 3.8" fill="none" stroke="#0b0d12" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <svg width="10" height="10" viewBox="0 0 12 12" aria-hidden><path d="M2.5 6.3l2.3 2.3L9.5 3.8" fill="none" stroke="#141900" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </span>
   );
 }
@@ -436,8 +436,8 @@ function CapacityPill({ capacity, remaining }: { capacity: number; remaining: nu
       data-testid="beta-capacity"
       aria-label={remaining === null ? t("Closed beta, {capacity} spots", { capacity }) : t("Closed beta, {remaining} of {capacity} spots left", { remaining, capacity })}
     >
-      <span className="tabular-nums text-[#5f6673]">
-        {remaining === null ? t("{capacity} spots", { capacity }) : <>{t("{0} of {capacity} left", { 0: <b className="text-[#0b0d12]">{remaining}</b>, capacity })}</>}
+      <span className="tabular-nums text-[#626554]">
+        {remaining === null ? t("{capacity} spots", { capacity }) : <>{t("{0} of {capacity} left", { 0: <b className="text-[#141900]">{remaining}</b>, capacity })}</>}
       </span>
       {taken !== null && (
         <span className={s.capacityBar} aria-hidden><span style={{ width: `${Math.max(6, (taken / capacity) * 100)}%` }} /></span>
@@ -482,7 +482,7 @@ function Stepper({ current }: { current: number }) {
         return (
           <li key={x.key} className={s.stepItem} aria-current={active ? 'step' : undefined} data-done={done ? 'true' : undefined}>
             <span className={s.stepMark} aria-hidden>
-              {done ? <svg width="11" height="11" viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3L9.5 3.8" fill="none" stroke="#0b0d12" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg> : i + 1}
+              {done ? <svg width="11" height="11" viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3L9.5 3.8" fill="none" stroke="#141900" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg> : i + 1}
             </span>
             <span className="truncate">{t(x.label)}</span>
           </li>
@@ -496,7 +496,7 @@ function Panel({ title, text, headingRef, children }: { title: string; text: str
   return (
     <section>
       <h2 ref={headingRef} tabIndex={-1} className={`text-[30px] leading-[1.08] outline-none ${s.display}`}>{title}</h2>
-      <p className="mt-2 text-[15px] leading-relaxed text-[#3f4552]">{text}</p>
+      <p className="mt-2 text-[15px] leading-relaxed text-[#4b4f3b]">{text}</p>
       {children}
     </section>
   );
@@ -506,17 +506,17 @@ function Notice({ status, agreed, onAgree }: { status: GateStatus; agreed: boole
   const t = useT();
   return (
     <>
-      <ul className={`${s.box} mt-4 max-h-[34vh] space-y-2 overflow-y-auto text-[13.5px] leading-relaxed text-[#3f4552]`}>
+      <ul className={`${s.box} mt-4 max-h-[34vh] space-y-2 overflow-y-auto text-[13.5px] leading-relaxed text-[#4b4f3b]`}>
         {status.notice.text.map((line) => (
-          <li key={line} className="flex gap-2.5"><span className="mt-[10px] h-px w-2 shrink-0 bg-[#8a919c]" aria-hidden />{line}</li>
+          <li key={line} className="flex gap-2.5"><span className="mt-[10px] h-px w-2 shrink-0 bg-[#93958a]" aria-hidden />{line}</li>
         ))}
       </ul>
-      <p className="mt-2 text-[12px] text-[#8a919c]">{t("Technical notice {version}. Not legal terms.", { version: status.notice.version })}</p>
+      <p className="mt-2 text-[12px] text-[#93958a]">{t("Technical notice {version}. Not legal terms.", { version: status.notice.version })}</p>
       <label className="mt-4 flex cursor-pointer items-start gap-3 select-none">
         <input type="checkbox" checked={agreed} onChange={(e) => onAgree(e.target.checked)} className="peer sr-only" />
         <span className={s.check} aria-hidden>
           <svg width="12" height="12" viewBox="0 0 12 12" className={agreed ? 'opacity-100' : 'opacity-0'}>
-            <path d="M2.5 6.2l2.3 2.3L9.5 3.8" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M2.5 6.2l2.3 2.3L9.5 3.8" fill="none" stroke="#fff9f2" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
         <span className="text-[14px] leading-snug">{t("I have read the beta notice and I understand it.")}</span>
@@ -533,7 +533,7 @@ function Skeleton({ label }: { label: string }) {
   // Waiting is said in words: no shimmer, no spinner.
   return (
     <div className="py-6" role="status" aria-live="polite">
-      <p className="text-[15px] text-[#3f4552]">{label}…</p>
+      <p className="text-[15px] text-[#4b4f3b]">{label}…</p>
     </div>
   );
 }
@@ -545,15 +545,15 @@ function Granted({ onOpen }: { onOpen: () => void }) {
       <div className={s.granted} aria-hidden>
         <span className={s.grantedInner}>
           <svg width="40" height="40" viewBox="0 0 76 76">
-            <path d="M24 39l9.5 9.5L53 29" fill="none" stroke="#0b0d12" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" className={s.successCheck} />
+            <path d="M24 39l9.5 9.5L53 29" fill="none" stroke="#141900" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" className={s.successCheck} />
           </svg>
         </span>
       </div>
       <h1 className={`mt-5 text-[36px] leading-[1.05] ${s.display}`}>{t("Access granted")}</h1>
-      <p className="mt-2 max-w-[340px] text-[15px] leading-relaxed text-[#3f4552]">
+      <p className="mt-2 max-w-[340px] text-[15px] leading-relaxed text-[#4b4f3b]">
         {t("cUSDC is unlocked for this wallet. It appears in your private wallet at its next refresh.")}
       </p>
-      <div className="mt-6 h-[3px] w-40 overflow-hidden rounded-full bg-[#eceef2]" aria-hidden>
+      <div className="mt-6 h-[3px] w-40 overflow-hidden rounded-full bg-[#e8e8e6]" aria-hidden>
         <span className={s.redirectBar} />
       </div>
       <button type="button" className={`${primary} mt-6`} onClick={onOpen}>{t("Open Ledger Chat")}</button>

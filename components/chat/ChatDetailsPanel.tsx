@@ -151,7 +151,7 @@ export function ChatDetailsPanel({
             type="button"
             onClick={a.onClick}
             aria-pressed={'pressed' in a ? a.pressed : undefined}
-            className="h-[68px] rounded-2xl lg-card text-[#15171c] flex flex-col items-center justify-center gap-2 hover:bg-[#f7f8fa] transition-colors"
+            className="h-[68px] rounded-2xl lg-card text-[#141900] flex flex-col items-center justify-center gap-2 hover:bg-[#f9f3ea] transition-colors"
           >
             {a.icon}
             <span className="text-[12px] font-semibold leading-none">{a.label}</span>
@@ -162,14 +162,14 @@ export function ChatDetailsPanel({
       {!isGroup && (
       <section aria-label={t("Safety glyphs")} className="rounded-[20px] lg-recessed p-4 flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <h4 className="text-[13px] font-semibold text-[#15171c]">{t("Safety glyphs")}</h4>
-          {glyphState === 'ready' && <span className="text-[12px] font-medium text-[#5b606b]">{t("Compare")}</span>}
+          <h4 className="text-[13px] font-semibold text-[#141900]">{t("Safety glyphs")}</h4>
+          {glyphState === 'ready' && <span className="text-[12px] font-medium text-[#626554]">{t("Compare")}</span>}
         </div>
         {glyphState === 'ready' && glyphs ? (
           <div
             role="img"
             aria-label={t("Safety pattern for this chat")}
-            className="grid grid-cols-12 gap-[2px] font-mono text-[14px] leading-[18px] text-center text-[#15171c]"
+            className="grid grid-cols-12 gap-[2px] font-mono text-[14px] leading-[18px] text-center text-[#141900]"
           >
             {glyphs.slice(0, GLYPH_COUNT).map((g, i) => (
               <span key={i} style={{ opacity: 0.35 + (['·', ':', 'I', 'T', '7', 'Z'].indexOf(g) * 0.13) }}>
@@ -178,13 +178,13 @@ export function ChatDetailsPanel({
             ))}
           </div>
         ) : glyphState === 'loading' ? (
-          <p className="h-[78px] flex items-center justify-center rounded-xl lg-recessed text-[12.5px] text-[#5b606b]" role="status">
+          <p className="h-[78px] flex items-center justify-center rounded-xl lg-recessed text-[12.5px] text-[#626554]" role="status">
             {t("Reading both devices")}
           </p>
         ) : (
-          <p className="text-[12.5px] leading-relaxed text-[#5b606b]">{t("Shown once {peerName} has written in this chat from Ledger Chat.", { peerName })}</p>
+          <p className="text-[12.5px] leading-relaxed text-[#626554]">{t("Shown once {peerName} has written in this chat from Ledger Chat.", { peerName })}</p>
         )}
-        <p className="text-[12px] leading-relaxed text-[#4a4f59]">{t("Compare it with {peerName}’s screen. It changes if a device is added to either account.", { peerName })}</p>
+        <p className="text-[12px] leading-relaxed text-[#4b4f3b]">{t("Compare it with {peerName}’s screen. It changes if a device is added to either account.", { peerName })}</p>
       </section>
       )}
 
@@ -205,7 +205,7 @@ export function ChatDetailsPanel({
       />
 
       <div className="flex-1 min-h-6" />
-      <ChatCredit align="end" className="pt-4 border-t border-[#eef0f3]" />
+      <ChatCredit align="end" className="pt-4 border-t border-[#f2ede4]" />
     </aside>
   );
 }

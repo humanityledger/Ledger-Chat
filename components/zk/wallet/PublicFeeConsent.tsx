@@ -44,10 +44,10 @@ export function PublicFeeConsent({
         </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={onConfirm} disabled={busy} className="min-h-[44px] px-4 rounded-full bg-[#15171c] text-white text-[14px] font-semibold disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15171c]">
+        <button type="button" onClick={onConfirm} disabled={busy} className="min-h-[44px] px-4 rounded-full bg-[#141900] text-white text-[14px] font-semibold disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141900]">
           {tr("Pay the fee from my account")}
         </button>
-        <button ref={cancelRef} type="button" onClick={onCancel} disabled={busy} className="min-h-[44px] px-4 rounded-full border border-[#e4e7ec] bg-white text-[#15171c] text-[14px] font-medium disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15171c]">
+        <button ref={cancelRef} type="button" onClick={onCancel} disabled={busy} className="min-h-[44px] px-4 rounded-full border border-[#e8e8e6] bg-white text-[#141900] text-[14px] font-medium disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141900]">
           {tr("Cancel")}
         </button>
       </div>

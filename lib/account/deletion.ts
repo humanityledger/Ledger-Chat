@@ -152,7 +152,7 @@ export const PLAN: readonly Step[] = [
   },
   // Moderation and support (tables of 16 Dec 2026). Same rule as ModerationReport: what concerns
   // someone else stays without your address; what is only yours goes. To be named in the Privacy
-  // Policy (OD-8): proposal for counsel and Stefan, not a change to the binding text.
+  // Policy (OD-8): proposal for counsel and the operator, not a change to the binding text.
   keep('PersonSuspension', 'A suspension belongs to the person (keyed fingerprints, docs/PERSONHOOD.md), so deleting the account does not lift it. To be named in the Privacy Policy (OD-8).'),
   {
     model: 'SupportTicket', kind: 'anonymise',

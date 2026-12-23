@@ -114,34 +114,34 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
       />
       {/* The title and Close stay in view while the list scrolls (visibility, 16 Dec 2026). */}
       <div className="sticky top-0 z-10 -mx-6 mb-4 flex items-center justify-between bg-white/95 px-6 py-2 backdrop-blur">
-        <h3 className="text-[20px] font-semibold tracking-[-0.01em] text-[#0b0d12]">{t('Linked devices')}</h3>
-        <button type="button" onClick={onClose} aria-label={t('Close')} className="lg-recessed flex shrink-0 items-center justify-center rounded-full bg-[#f2f4f7]" style={{ width: 44, height: 44 }}>
-          <X size={16} className="text-[#5b606b]" />
+        <h3 className="text-[20px] font-semibold tracking-[-0.01em] text-[#141900]">{t('Linked devices')}</h3>
+        <button type="button" onClick={onClose} aria-label={t('Close')} className="lg-recessed flex shrink-0 items-center justify-center rounded-full bg-[#f2ede4]" style={{ width: 44, height: 44 }}>
+          <X size={16} className="text-[#626554]" />
         </button>
       </div>
 
       {holdsHere ? (
         <PhoneLinkQr />
       ) : primary ? (
-        <section className="relative overflow-hidden rounded-[24px] border border-[#eceef2] bg-gradient-to-b from-white to-[#f6f7f9] p-5">
+        <section className="relative overflow-hidden rounded-[24px] border border-[#e8e8e6] bg-gradient-to-b from-white to-[#f9f3ea] p-5">
           <div className="flex items-center gap-3" aria-hidden="true">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0b0d12] text-white"><Smartphone size={20} /></span>
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#141900] text-white"><Smartphone size={20} /></span>
             <span className="h-[2px] flex-1 rounded-full bg-[repeating-linear-gradient(90deg,#c9ced8_0_6px,transparent_6px_12px)]" />
-            <span className="lg-pill flex h-11 w-11 items-center justify-center rounded-2xl border border-[#e4e7ec] bg-white text-[#0b0d12]"><Laptop size={20} /></span>
+            <span className="lg-pill flex h-11 w-11 items-center justify-center rounded-2xl border border-[#e8e8e6] bg-white text-[#141900]"><Laptop size={20} /></span>
           </div>
-          <p className="mt-4 text-[16px] font-semibold text-[#0b0d12]">{t('Use Ledger Chat on your computer')}</p>
-          <ol className="mt-3 space-y-2 text-[14px] leading-[1.5] text-[#4a505c]">
-            <li className="flex gap-3"><span className="mt-[1px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[12px] font-semibold text-[#0b0d12] ring-1 ring-[#e4e7ec]">1</span><span>{t('On your computer, open ledgerchat.org/connect and choose "Use your phone".')}</span></li>
-            <li className="flex gap-3"><span className="mt-[1px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[12px] font-semibold text-[#0b0d12] ring-1 ring-[#e4e7ec]">2</span><span>{t('Tap "Link a computer" here and scan the code.')}</span></li>
+          <p className="mt-4 text-[16px] font-semibold text-[#141900]">{t('Use Ledger Chat on your computer')}</p>
+          <ol className="mt-3 space-y-2 text-[14px] leading-[1.5] text-[#4b4f3b]">
+            <li className="flex gap-3"><span className="mt-[1px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[12px] font-semibold text-[#141900] ring-1 ring-[#e8e8e6]">1</span><span>{t('On your computer, open ledgerchat.org/connect and choose "Use your phone".')}</span></li>
+            <li className="flex gap-3"><span className="mt-[1px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[12px] font-semibold text-[#141900] ring-1 ring-[#e8e8e6]">2</span><span>{t('Tap "Link a computer" here and scan the code.')}</span></li>
           </ol>
           {isPhone ? (
-            <button type="button" onClick={() => setScan(true)} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#0b0d12] text-[15px] font-semibold text-white active:scale-[0.99]">
+            <button type="button" onClick={() => setScan(true)} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#141900] text-[15px] font-semibold text-white active:scale-[0.99]">
               <QrCode size={17} aria-hidden="true" />{t('Link a computer')}
             </button>
           ) : (
-            <p className="mt-4 rounded-2xl bg-white px-4 py-3 text-[13.5px] leading-[1.5] text-[#4a505c] ring-1 ring-[#eceef2]">{t('Link computers from your phone: open Settings → Linked devices in Ledger Chat on your phone.')}</p>
+            <p className="mt-4 rounded-2xl bg-white px-4 py-3 text-[13.5px] leading-[1.5] text-[#4b4f3b] ring-1 ring-[#e8e8e6]">{t('Link computers from your phone: open Settings → Linked devices in Ledger Chat on your phone.')}</p>
           )}
-          <p className="mt-3 flex items-start gap-2 text-[12.5px] leading-[1.5] text-[#5b606b]">
+          <p className="mt-3 flex items-start gap-2 text-[12.5px] leading-[1.5] text-[#626554]">
             <ShieldCheck size={15} className="mt-[1px] shrink-0" aria-hidden="true" />
             <span>{t('The computer opens this same account, verified with ZKPassport. Your keys stay on this phone, which approves with Face ID.')}</span>
           </p>
@@ -152,9 +152,9 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
       ) : null}
       {backup && data?.primary && address && isPasskeySession(address) ? <BackupPasskeyCard key={address} address={address} domain={backup} /> : null}
       {holdsHere || primary ? null : (
-        <section className="rounded-[24px] border border-[#eceef2] bg-[#f6f7f9] p-5">
-          <p className="text-[16px] font-semibold text-[#0b0d12]">{t('This computer is linked to your phone')}</p>
-          <p className="mt-1 text-[14px] leading-[1.5] text-[#4a505c]">{t('Your account and its keys live on your phone. When this computer needs a signature, your phone asks you for Face ID.')}</p>
+        <section className="rounded-[24px] border border-[#e8e8e6] bg-[#f9f3ea] p-5">
+          <p className="text-[16px] font-semibold text-[#141900]">{t('This computer is linked to your phone')}</p>
+          <p className="mt-1 text-[14px] leading-[1.5] text-[#4b4f3b]">{t('Your account and its keys live on your phone. When this computer needs a signature, your phone asks you for Face ID.')}</p>
         </section>
       )}
 
@@ -162,7 +162,7 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
       <div className="mb-2 mt-6 flex items-center justify-between">
         <p className="ld-label" data-testid="linked-count">{primary ? t('Linked computers') : t('Devices')}{data ? (primary ? ` · ${t('{count} of {max}', { count: data.devices.length, max: LINKED_COMPUTERS_MAX })}` : ` · ${data.devices.length}`) : ''}</p>
         <button type="button" onClick={() => void load()} aria-label={t('Refresh')} className="ld-icon-btn" style={{ width: 44, height: 44 }}>
-          <RefreshCw size={14} className="text-[#5b606b]" />
+          <RefreshCw size={14} className="text-[#626554]" />
         </button>
       </div>
 

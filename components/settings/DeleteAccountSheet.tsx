@@ -45,18 +45,18 @@ export const DeleteAccountSheet: React.FC<{
           <AlertTriangle size={22} className="text-[#d93036]" aria-hidden="true" />
         </div>
         <div>
-          <h3 className="text-[18px] font-semibold text-[#15171c]">{tr("Delete account")}</h3>
+          <h3 className="text-[18px] font-semibold text-[#141900]">{tr("Delete account")}</h3>
           <p className="text-[13px] text-[#d93036] font-semibold">{tr("This cannot be undone")}</p>
         </div>
       </div>
-      <ul className="text-[14px] text-[#5b606b] mb-4 leading-relaxed list-disc pl-5 space-y-1.5">
+      <ul className="text-[14px] text-[#626554] mb-4 leading-relaxed list-disc pl-5 space-y-1.5">
         <li>{tr("We delete your profile, settings, contacts, the people you blocked, your stories, your community posts, the messages our server holds for you and your key backups.")}</li>
         <li>{tr("A community you own passes to its longest-serving admin or member. If you are alone in it, it is deleted.")}</li>
         <li>{tr("We keep two keyed fingerprints of your passport check, so the same person cannot open a second account. They hold no name or document number.")}</li>
         <li>{tr("We cannot delete messages already on other people's devices or on the XMTP network, or transactions on a blockchain.")}</li>
         <li>{tr("Move any funds out of your private wallet first. We also delete the key backups that let another device open it.")}</li>
       </ul>
-      <label className="block text-[13px] text-[#3C3C43] mb-2 font-semibold" htmlFor="delete-account-confirm">
+      <label className="block text-[13px] text-[#292E17] mb-2 font-semibold" htmlFor="delete-account-confirm">
         {tr("Type {0} to confirm:", { 0: <span className="font-semibold text-red-600">{tr("DELETE")}</span> })}
       </label>
       <input
@@ -65,7 +65,7 @@ export const DeleteAccountSheet: React.FC<{
         value={typed}
         onChange={(e) => setTyped(e.target.value)}
         placeholder={tr("DELETE")}
-        className="w-full lg-card rounded-2xl px-4 py-3 text-[15px] font-semibold text-[#15171c] outline-none focus:ring-2 focus:ring-red-400 mb-3"
+        className="w-full lg-card rounded-2xl px-4 py-3 text-[15px] font-semibold text-[#141900] outline-none focus:ring-2 focus:ring-red-400 mb-3"
         autoCapitalize="characters"
         autoComplete="off"
       />
@@ -78,7 +78,7 @@ export const DeleteAccountSheet: React.FC<{
       >
         {working ? tr("Deleting…") : tr("Delete my account")}
       </button>
-      <button type="button" onClick={onClose} disabled={working} className="w-full min-h-[44px] py-3 mt-2 text-[#5b606b] font-semibold text-[16px]">
+      <button type="button" onClick={onClose} disabled={working} className="w-full min-h-[44px] py-3 mt-2 text-[#626554] font-semibold text-[16px]">
         {tr("Cancel")}
       </button>
     </div>

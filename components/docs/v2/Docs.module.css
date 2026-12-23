@@ -46,7 +46,7 @@
 
 .root {
   --doc-header: 76px;
-  --doc-ink: #2c313b;
+  --doc-ink: #292e17;
   position: relative;
   font-family: var(--hl-font);
   color: var(--hl-ink);
@@ -87,9 +87,9 @@
   max-width: 1480px;
   margin: 0 auto;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow: 0 0 0 1px rgba(16, 24, 40, 0.06), 0 12px 36px -18px rgba(16, 24, 40, 0.25);
+  background: rgba(255, 249, 242, 0.62);
+  border: 1px solid rgba(255, 249, 242, 0.8);
+  box-shadow: 0 0 0 1px rgba(20, 25, 0, 0.06), 0 12px 36px -18px rgba(20, 25, 0, 0.25);
   backdrop-filter: blur(22px) saturate(180%);
   -webkit-backdrop-filter: blur(22px) saturate(180%);
   padding: 0 16px 0 16px;
@@ -226,7 +226,7 @@
 
 .primaryButton,
 .primaryButton * {
-  color: #ffffff !important;
+  color: #fff9f2 !important;
 }
 
 .primaryButton {
@@ -298,7 +298,7 @@
   }
   .primaryButton,
 .primaryButton * {
-  color: #ffffff !important;
+  color: #fff9f2 !important;
 }
 
 .primaryButton {
@@ -397,12 +397,12 @@
 .navLinkActive:hover {
   position: relative;
   color: var(--hl-ink) !important;
-  background: rgba(255, 255, 255, 0.85);
-  box-shadow: 0 0 0 1px rgba(16, 24, 40, 0.06), 0 6px 16px -10px rgba(16, 24, 40, 0.3);
+  background: rgba(255, 249, 242, 0.85);
+  box-shadow: 0 0 0 1px rgba(20, 25, 0, 0.06), 0 6px 16px -10px rgba(20, 25, 0, 0.3);
   font-weight: 600;
 }
 
-/* The gold of the identity card marks where you are. */
+/* Where you are is lit: lime, inside an ink line. */
 .navLinkActive::before {
   content: "";
   position: absolute;
@@ -411,7 +411,8 @@
   bottom: 8px;
   width: 3px;
   border-radius: 3px;
-  background: linear-gradient(180deg, #f2cb5e, #b07a1e);
+  background: #c8fa00;
+  box-shadow: 0 0 0 1px #141900;
 }
 
 /* ── Drawer (narrow screens) ────────────────────────────────────────────── */
@@ -420,7 +421,7 @@
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: rgba(15, 17, 21, 0.32);
+  background: rgba(20, 25, 0, 0.32);
   animation: fadeIn var(--hl-dur) var(--hl-ease);
 }
 
@@ -507,10 +508,10 @@
      through; the blur keeps body text above AA contrast because the field itself is near white. */
   margin: 8px 8px 24px;
   border-radius: 28px;
-  background: rgba(255, 255, 255, 0.65);
+  background: rgba(255, 249, 242, 0.65);
   -webkit-backdrop-filter: blur(20px) saturate(170%);
   backdrop-filter: blur(20px) saturate(170%);
-  box-shadow: 0 0 0 1px rgba(16, 24, 40, 0.05), 0 1px 2px rgba(16, 24, 40, 0.04), 0 30px 70px -40px rgba(16, 24, 40, 0.35);
+  box-shadow: 0 0 0 1px rgba(20, 25, 0, 0.05), 0 1px 2px rgba(20, 25, 0, 0.04), 0 30px 70px -40px rgba(20, 25, 0, 0.35);
 }
 
 @media (max-width: 1023px) {
@@ -556,9 +557,9 @@
   margin: 0;
   font-family: var(--hl-font-display);
   font-size: clamp(38px, 5vw, 56px);
-  line-height: 1.02;
+  line-height: 1.06;
   font-weight: 400;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.05em;
   color: var(--hl-ink);
   text-wrap: balance;
 }
@@ -608,7 +609,7 @@
 .link {
   color: var(--hl-accent) !important;
   text-decoration: underline !important;
-  text-decoration-color: rgba(39, 84, 214, 0.32) !important;
+  text-decoration-color: rgba(20, 25, 0, 0.32) !important;
   text-decoration-thickness: 1px !important;
   text-underline-offset: 3px;
   transition: text-decoration-color var(--hl-dur-fast) var(--hl-ease);
@@ -806,8 +807,8 @@ ol.list li::marker {
 }
 
 .hint_info {
-  background: #f3f6fe;
-  border-color: #dbe4fb;
+  background: #faffe6;
+  border-color: #e8e8e6;
   color: var(--hl-accent);
 }
 
@@ -825,7 +826,7 @@ ol.list li::marker {
 
 .hint_success {
   background: var(--hl-success-subtle);
-  border-color: #cfe9da;
+  border-color: #e8e8e6;
   color: var(--hl-success);
 }
 
@@ -836,7 +837,7 @@ ol.list li::marker {
   border: 1px solid var(--hl-border);
   border-radius: 12px;
   overflow: hidden;
-  background: #fbfcfd;
+  background: #f9f3ea;
 }
 
 .codeHead {
@@ -947,7 +948,7 @@ ol.list li::marker {
   .table tbody tr:first-child { border-top: 0; }
   .table td, .table td.strong { min-width: 0; padding: 2px 0; border-top: 0; overflow-wrap: anywhere; }
   .table td + td { margin-top: 6px; }
-  .table td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.01em; color: var(--hl-ink-3, #6b7280); margin-bottom: 1px; }
+  .table td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.01em; color: var(--hl-ink-3, #626554); margin-bottom: 1px; }
   .table td.strong::before { content: none; }
   .table td.strong { font-size: 15px; }
 }
@@ -1361,7 +1362,7 @@ ol.list li::marker {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(15, 17, 21, 0.36);
+  background: rgba(20, 25, 0, 0.36);
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -1620,7 +1621,7 @@ ol.list li::marker {
 
 .nodeYou {
   border-color: var(--hl-ink);
-  box-shadow: 0 0 0 3px rgba(21, 23, 28, 0.05);
+  box-shadow: 0 0 0 3px rgba(20, 25, 0, 0.05);
 }
 
 /* Architecture: one device above, three destinations below */
@@ -1796,7 +1797,7 @@ ol.list li::marker {
 .pathRowFallback .node {
   border-style: dashed;
   border-color: var(--hl-warning-border);
-  background: #fffdf8;
+  background: #fff9f2;
   box-shadow: none;
 }
 
@@ -2060,7 +2061,7 @@ ol.list li::marker {
 
 .statusBannerOk {
   background: var(--hl-success-subtle);
-  border-color: #cfe9da;
+  border-color: #e8e8e6;
   color: var(--hl-success);
 }
 
@@ -2289,17 +2290,17 @@ ol.list li::marker {
 }
 
 .ecoDot_available {
-  background: #15171c;
+  background: #141900;
 }
 
 .ecoDot_partial {
-  background: #ffffff;
-  box-shadow: inset 0 0 0 2px #15171c;
+  background: #fff9f2;
+  box-shadow: inset 0 0 0 2px #141900;
 }
 
 .ecoDot_development {
-  background: repeating-linear-gradient(45deg, #15171c 0 2px, transparent 2px 4px);
-  box-shadow: inset 0 0 0 1px #15171c;
+  background: repeating-linear-gradient(45deg, #141900 0 2px, transparent 2px 4px);
+  box-shadow: inset 0 0 0 1px #141900;
 }
 
 .ecoDot_unavailable {
@@ -2356,8 +2357,8 @@ ol.list li::marker {
   height: 24px;
   margin-top: 8px;
   border-radius: 999px;
-  background: #15171c;
-  color: #ffffff;
+  background: #141900;
+  color: #fff9f2;
   font-size: 12px;
   font-weight: 600;
   display: grid;
@@ -2550,7 +2551,7 @@ ol.list li::marker {
 @media (max-width: 639.98px) {
   .diagramHasNarrow .diagramWide { display: none; }
   .diagramHasNarrow .diagramNarrow { display: block; }
-  .diagramSwipe { display: block; margin: 8px 2px 0; font-size: 12.5px; color: var(--hl-ink-3, #6b7280); text-align: center; }
+  .diagramSwipe { display: block; margin: 8px 2px 0; font-size: 12.5px; color: var(--hl-ink-3, #626554); text-align: center; }
 }
 
 .diagramSvg {
@@ -2564,8 +2565,8 @@ ol.list li::marker {
 .dgNode rect,
 .dgNode path,
 .dgNode ellipse {
-  fill: #ffffff;
-  stroke: #d0d5dd;
+  fill: #fff9f2;
+  stroke: #d3d4ce;
   stroke-width: 1;
 }
 
@@ -2578,20 +2579,20 @@ ol.list li::marker {
 
 .dgSub {
   font-size: 12px;
-  fill: #5b606b;
+  fill: #626554;
 }
 
 .dgAccent rect,
 .dgAccent path,
 .dgAccent ellipse {
-  stroke: #2754d6;
+  stroke: #141900;
   stroke-width: 1.5;
 }
 
 .dgOk rect,
 .dgOk path,
 .dgOk ellipse {
-  stroke: #10b981;
+  stroke: #6f9400;
   stroke-width: 1.5;
 }
 
@@ -2605,41 +2606,41 @@ ol.list li::marker {
 .dgMuted rect,
 .dgMuted path,
 .dgMuted ellipse {
-  fill: #f2f4f7;
-  stroke: #e4e7ec;
+  fill: #f2ede4;
+  stroke: #e8e8e6;
 }
 
 .dgDashed rect,
 .dgDashed path,
 .dgDashed ellipse {
-  fill: #fbfbfc;
-  stroke: #98a2b3;
+  fill: #f9f3ea;
+  stroke: #93958a;
   stroke-dasharray: 4 4;
 }
 
 .dgDark rect,
 .dgDark path,
 .dgDark ellipse {
-  fill: #15171c;
-  stroke: #15171c;
+  fill: #141900;
+  stroke: #141900;
 }
 
 .dgDark .dgTitle {
-  fill: #ffffff;
+  fill: #fff9f2;
 }
 
 .dgDark .dgSub {
-  fill: rgba(255, 255, 255, 0.72);
+  fill: rgba(255, 249, 242, 0.72);
 }
 
 .dgEdge {
   fill: none;
-  stroke: #15171c;
+  stroke: #141900;
   stroke-width: 1.25;
 }
 
 .dgEdgeDashed {
-  stroke: #98a2b3;
+  stroke: #93958a;
   stroke-dasharray: 4 4;
 }
 
@@ -2648,11 +2649,11 @@ ol.list li::marker {
 }
 
 .dgHead {
-  fill: #15171c;
+  fill: #141900;
 }
 
 .dgHeadMuted {
-  fill: #98a2b3;
+  fill: #93958a;
 }
 
 .dgCross {
@@ -2662,81 +2663,81 @@ ol.list li::marker {
 }
 
 .dgLabel rect {
-  fill: #ffffff;
-  stroke: #e4e7ec;
+  fill: #fff9f2;
+  stroke: #e8e8e6;
 }
 
 .dgLabel text {
   font-size: 11.5px;
-  fill: #475061;
+  fill: #4b4f3b;
 }
 
 .dgGroup rect {
-  fill: rgba(255, 255, 255, 0.55);
-  stroke: #d0d5dd;
+  fill: rgba(255, 249, 242, 0.55);
+  stroke: #d3d4ce;
   stroke-dasharray: 2 4;
 }
 
 .dgGroup text {
   font-size: 11.5px;
   font-weight: 600;
-  fill: #5d6574;
+  fill: #626554;
   letter-spacing: 0.01em;
 }
 
 .dgLifeline {
-  stroke: #c4cad4;
+  stroke: #d3d4ce;
   stroke-dasharray: 3 5;
 }
 
 .dgMsg {
   font-size: 12.5px;
-  fill: #2f3440;
+  fill: #292e17;
 }
 
 .dgNote rect {
-  fill: #eef2fd;
-  stroke: #d6e0fb;
+  fill: #faffe6;
+  stroke: #faffe6;
 }
 
 .dgNote text {
   font-size: 12.5px;
-  fill: #1d3fa8;
+  fill: #141900;
 }
 
 .dgNum circle {
-  fill: #15171c;
+  fill: #141900;
 }
 
 .dgNum text {
   font-size: 10px;
   font-weight: 700;
-  fill: #ffffff;
+  fill: #fff9f2;
 }
 
 .dgFrame rect {
-  fill: rgba(255, 255, 255, 0.4);
-  stroke: #c4cad4;
+  fill: rgba(255, 249, 242, 0.4);
+  stroke: #d3d4ce;
 }
 
 .dgFrameTab {
-  fill: #eef0f3;
-  stroke: #c4cad4;
+  fill: #f2ede4;
+  stroke: #d3d4ce;
 }
 
 .dgFrameKind {
   font-size: 11px;
   font-weight: 700;
-  fill: #475061;
+  fill: #4b4f3b;
 }
 
 .dgFrameLabel {
   font-size: 11.5px;
-  fill: #5b606b;
+  fill: #626554;
 }
 
 .dgFrameSplit {
-  stroke: #c4cad4;
+  stroke: #d3d4ce;
   stroke-dasharray: 4 4;
 }
 
@@ -2757,7 +2758,7 @@ ol.list li::marker {
 }
 
 
-/* ── The page title, in the material of the verified identity card (29 Nov 2026) ── */
+/* ── The page title ── */
 
 .sidebar, .toc { z-index: 1; }
 
@@ -2767,19 +2768,18 @@ ol.list li::marker {
   margin: -12px -20px 8px;
   padding: 26px 28px 28px;
   border-radius: 24px;
-  background: linear-gradient(135deg, rgba(255, 253, 248, 0.72) 0%, rgba(248, 245, 236, 0.66) 46%, rgba(238, 241, 246, 0.62) 100%);
-  box-shadow: inset 0 0 0 1px rgba(176, 122, 30, 0.14), 0 18px 40px -34px rgba(110, 71, 12, 0.45);
+  background: #f9f3ea;
+  box-shadow: inset 0 0 0 1px #e8e8e6;
   display: flex;
   align-items: flex-start;
   gap: 20px;
 }
 
-.heroGuil {
+/* The cipher, closed by paper where the words are. */
+.heroCipher {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  color: rgba(176, 122, 30, 0.22);
+  background: linear-gradient(90deg, #f9f3ea 34%, rgba(249, 243, 234, 0) 100%), url('/brand/ledger-chat/cipher-paper.svg') 100% 0 / 960px 720px;
   pointer-events: none;
 }
 
@@ -2822,26 +2822,26 @@ ol.list li::marker {
 .h2 {
   font-family: var(--hl-font-display);
   font-size: 30px;
-  line-height: 1.12;
+  line-height: 1.06;
   font-weight: 400;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.05em;
 }
 
 .card {
   border-radius: 22px;
-  background: #ffffff;
+  background: #fff9f2;
   padding: 18px 20px 20px;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  box-shadow: 0 1px 2px rgba(20, 25, 0, 0.04);
 }
 
 .card:hover {
   border-color: #c9a24a;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 18px 36px -26px rgba(16, 24, 40, 0.4);
+  box-shadow: 0 1px 2px rgba(20, 25, 0, 0.04), 0 18px 36px -26px rgba(20, 25, 0, 0.4);
 }
 
 .cardIcon {
   border-radius: 999px;
-  background: #f2f3f5;
+  background: #f2ede4;
 }
 
 @media (max-width: 560px) {

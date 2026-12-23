@@ -9,7 +9,7 @@ export function OxideTxLink({ hash, href }: { hash?: string; href?: string | nul
   const t = useT();
   if (!hash || !/^0x[0-9a-f]{64}$/i.test(hash) || !href) return null;
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" title={hash} className="block pb-2.5 text-[13px] text-[#3d424b] underline underline-offset-4">
+    <a href={href} target="_blank" rel="noopener noreferrer" title={hash} className="block pb-2.5 text-[13px] text-[#4b4f3b] underline underline-offset-4">
       {t('View transaction')} <span className="font-mono">{shortHex(hash)}</span>
     </a>
   );

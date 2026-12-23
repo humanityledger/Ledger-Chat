@@ -35,8 +35,8 @@ import { PEER_BINDING_EVENT, SHARE_ADDRESS_EVENT } from '@/lib/payments/address-
 /* Rich cards in high-density porcelain glass (≥ 0.94 white): ink stays ≥ 10:1 on any chat theme. */
 const CARD = 'rounded-2xl lg-card';
 const BTN = 'h-9 px-3.5 rounded-full text-[13.5px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
-const BTN_PRIMARY = `${BTN} bg-[#15171c] text-white hover:bg-[#2a2d35]`;
-const BTN_SECONDARY = `${BTN} bg-[#eff1f4] text-[#15171c] hover:bg-[#e4e7ec]`;
+const BTN_PRIMARY = `${BTN} bg-[#141900] text-white hover:bg-[#292e17]`;
+const BTN_SECONDARY = `${BTN} bg-[#f2ede4] text-[#141900] hover:bg-[#e8e8e6]`;
 
 const store = typeof window === 'undefined' ? null : localStoragePeerBindingStore();
 const ALPHA = AZTEC_WALLET_CONFIG.network === 'mainnet';
@@ -61,8 +61,8 @@ function amountText(units: bigint, token: string, symbol: string) {
 
 function Label({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <span className="flex items-center gap-2 text-[13px] text-[#5b606b]">
-      <span className="icon-btn w-6 h-6 rounded-full lg-tile text-[#15171c] flex items-center justify-center" aria-hidden="true">{icon}</span>
+    <span className="flex items-center gap-2 text-[13px] text-[#626554]">
+      <span className="icon-btn w-6 h-6 rounded-full lg-tile text-[#141900] flex items-center justify-center" aria-hidden="true">{icon}</span>
       {children}
     </span>
   );
@@ -73,8 +73,8 @@ function Note({ tone, children }: { tone: 'info' | 'warn' | 'ok'; children: Reac
     tone === 'warn'
       ? 'text-[#7a2e12] bg-[#fdf0eb] border-[#f5d3c4]'
       : tone === 'ok'
-        ? 'text-[#14532d] bg-[#ecfdf3] border-[#c6f0d6]'
-        : 'text-[#4a505c] bg-[#f7f8fa] border-[#eceef2]';
+        ? 'text-[#3d6b00] bg-[#faffe6] border-[#faffe6]'
+        : 'text-[#4b4f3b] bg-[#f9f3ea] border-[#e8e8e6]';
   return <p className={`mt-3 text-[13px] leading-snug border rounded-xl px-3 py-2 ${cls}`}>{children}</p>;
 }
 
@@ -108,7 +108,7 @@ function AddressAnnouncement({ raw, isMe, dmPeerInboxId, senderInboxId, selfInbo
   return (
     <div className={`${CARD} min-w-[240px] max-w-[320px] p-4`}>
       <Label icon={<KeyRound size={13} strokeWidth={2} />}>{isMe ? tr("You shared your Aztec address") : tr("Shared their Aztec address")}</Label>
-      <p className="mt-2 font-mono text-[12.5px] text-[#15171c] break-all">{address}</p>
+      <p className="mt-2 font-mono text-[12.5px] text-[#141900] break-all">{address}</p>
       {!isMe && (result?.status === 'pinned' || result?.status === 'unchanged') && result.verified && (
         <Note tone="ok">{tr("Verified: this person proved they control this Aztec address. Saved for this chat.")}</Note>
       )}
@@ -136,7 +136,7 @@ function AddressRequestCard({ isMe }: { isMe: boolean }) {
   return (
     <div className={`${CARD} min-w-[240px] max-w-[320px] p-4`} data-testid="address-request-card">
       <Label icon={<KeyRound size={13} strokeWidth={2} />}>{isMe ? tr("You asked for their Aztec address") : tr("Asked for your Aztec address")}</Label>
-      <p className="mt-2 text-[13.5px] leading-snug text-[#4a505c]">
+      <p className="mt-2 text-[13.5px] leading-snug text-[#4b4f3b]">
         {isMe
           ? tr("When they share it, you can pay them privately from Pay, Private payment.")
           : tr("They want to pay you privately. Share your Aztec address so the payment can reach you. It is shared only in this chat.")}
@@ -144,7 +144,7 @@ function AddressRequestCard({ isMe }: { isMe: boolean }) {
       {!isMe && (
         <button
           type="button"
-          className="lg-ink mt-3 w-full min-h-[40px] rounded-full bg-[#15171c] text-white text-[13.5px] font-semibold disabled:opacity-60"
+          className="lg-ink mt-3 w-full min-h-[40px] rounded-full bg-[#141900] text-white text-[13.5px] font-semibold disabled:opacity-60"
           disabled={sent}
           onClick={() => { setSent(true); window.dispatchEvent(new CustomEvent(SHARE_ADDRESS_EVENT)); window.setTimeout(() => setSent(false), 8000); }}
         >
@@ -246,7 +246,7 @@ function InviteCard({ raw, isMe, dmPeerInboxId, senderInboxId, selfInboxId }: Ag
   const once = useRef(singleFlight()).current; // 4.19: one accept or settlement action at a time per card
 
   if (!summary) {
-    return <div className={`${CARD} p-4 max-w-[300px] text-[13.5px] text-[#5b606b]`}>{tr("This agreement message is not valid and was ignored.")}</div>;
+    return <div className={`${CARD} p-4 max-w-[300px] text-[13.5px] text-[#626554]`}>{tr("This agreement message is not valid and was ignored.")}</div>;
   }
 
   const isEscrow = summary.kind === 'escrow';
@@ -359,14 +359,14 @@ function InviteCard({ raw, isMe, dmPeerInboxId, senderInboxId, selfInboxId }: Ag
       <Label icon={isEscrow ? <Lock size={13} strokeWidth={2} /> : <Waves size={13} strokeWidth={2} />}>
         {isEscrow ? tr("Private escrow") : tr("Private payment stream")}
       </Label>
-      <p className="text-[22px] font-semibold tracking-[-0.02em] tabular-nums text-[#15171c] mt-2.5">{amount}</p>
+      <p className="text-[22px] font-semibold tracking-[-0.02em] tabular-nums text-[#141900] mt-2.5">{amount}</p>
       {!isEscrow && summary.rate !== undefined && decimalsOf(summary.token) !== null && (
-        <p className="text-[13px] text-[#5b606b] mt-0.5">
+        <p className="text-[13px] text-[#626554] mt-0.5">
           {tr("{formatUnits} {tokenSymbol} per second", { formatUnits: formatUnits(summary.rate, decimalsOf(summary.token)!), tokenSymbol: summary.tokenSymbol })}</p>
       )}
-      <p className="text-[13.5px] text-[#4a505c] mt-2 leading-snug">{line}</p>
+      <p className="text-[13.5px] text-[#4b4f3b] mt-2 leading-snug">{line}</p>
       {accepted && role === 'recipient' && (
-        <p className="mt-2 flex items-center gap-1.5 text-[12.5px] text-[#14532d]">
+        <p className="mt-2 flex items-center gap-1.5 text-[12.5px] text-[#3d6b00]">
           <ShieldCheck size={13} strokeWidth={2} aria-hidden="true" />{" "}{tr("Verified against the contract")}
         </p>
       )}
@@ -385,7 +385,7 @@ function InviteCard({ raw, isMe, dmPeerInboxId, senderInboxId, selfInboxId }: Ag
         </div>
       )}
       {lastTx && !busy && (
-        <p className="mt-2 text-[12.5px] text-[#4a505c]">{tr("Included on Aztec ·{value}{value2}", { value: ' ', value2: explorerTxUrl(lastTx) ? (
+        <p className="mt-2 text-[12.5px] text-[#4b4f3b]">{tr("Included on Aztec ·{value}{value2}", { value: ' ', value2: explorerTxUrl(lastTx) ? (
             <a href={explorerTxUrl(lastTx)} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
               {tr("view transaction")}
             </a>
@@ -397,7 +397,7 @@ function InviteCard({ raw, isMe, dmPeerInboxId, senderInboxId, selfInboxId }: Ag
       {actions && !busy && <div className="mt-3 flex gap-2">{actions}</div>}
       {/* Claim, refund, withdraw and cancel prove on this device; accepting does not. */}
       {actions && !busy && (accepted || role === 'sender') && <div className="mt-2"><ProvingMemoryNote /></div>}
-      <p className="mt-3 text-[12px] text-[#9aa0ab]">
+      <p className="mt-3 text-[12px] text-[#93958a]">
         {tr("{value} · contract{value2}{short}", { value: AZTEC_WALLET_CONFIG.network === 'mainnet' ? tr("{networkLabel} · real funds, not audited", { networkLabel: networkLabel() }) : tr("Aztec test network · test tokens with no value"), value2: ' ', short: short(summary.instanceAddress) })}
       </p>
     </div>

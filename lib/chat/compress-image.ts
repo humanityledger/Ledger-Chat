@@ -54,7 +54,7 @@ export async function shrinkPhoto(file: Blob, targetBytes: number): Promise<Blob
       const ctx = canvas.getContext('2d');
       if (!ctx) return null;
       // JPEG has no transparency: a white background instead of black.
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = '#fff9f2';
       ctx.fillRect(0, 0, w, h);
       ctx.drawImage(bitmap, 0, 0, w, h);
       const blob = await encode(canvas, quality);

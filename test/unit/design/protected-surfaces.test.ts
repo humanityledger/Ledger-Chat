@@ -1,7 +1,7 @@
 /**
  * The private wallet (with its motion) and the gold verified-person ID card are protected while the
  * 300 designs are integrated (13 Dec 2026, operator's decision). Any change to one of their files
- * fails here; the baseline is rewritten only on Stefan's request with
+ * fails here; the baseline is rewritten only on the operator's request with
  * `node scripts/design/protected-surfaces.mjs --write`.
  */
 import { describe, expect, it } from 'vitest';

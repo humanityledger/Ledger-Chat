@@ -63,7 +63,7 @@ export function ChatListRow({
       onContextMenu={onContextMenu}
       onClick={onClick}
       // Inside the section card (ChatListSection): full width, 72 px, the divider comes from the card.
-      className={`w-full text-left px-4 min-h-[72px] py-3 transition-colors ${isActive || selected ? 'bg-[#f1f2f4]' : 'hover:bg-[#f7f8fa]'}`}
+      className={`w-full text-left px-4 min-h-[72px] py-3 transition-colors ${isActive || selected ? 'bg-[#f2ede4]' : 'hover:bg-[#f9f3ea]'}`}
       aria-current={isActive && !selecting ? 'true' : undefined}
       role={selecting ? 'checkbox' : undefined}
       aria-checked={selecting ? selected : undefined}
@@ -72,40 +72,40 @@ export function ChatListRow({
       <div className="flex items-center gap-3 w-full">
         {selecting && (
           // The mark of a selected chat (design 056): ink with a tick, or an empty ring.
-          <span aria-hidden="true" className={`w-[22px] h-[22px] rounded-full shrink-0 flex items-center justify-center ${selected ? 'bg-[#15171c] text-white' : 'border-2 border-[#5b606b] bg-white'}`}>
+          <span aria-hidden="true" className={`w-[22px] h-[22px] rounded-full shrink-0 flex items-center justify-center ${selected ? 'bg-[#141900] text-white' : 'border-2 border-[#626554] bg-white'}`}>
             {selected ? <Check size={14} strokeWidth={2.6} /> : null}
           </span>
         )}
         <div className="relative shrink-0 flex items-center justify-center leading-none">
           {avatar}
           {online && (
-            <span className="absolute -bottom-px -right-px w-3 h-3 rounded-full bg-[#1f9d55] border-2 border-white" aria-label={tr("Online")} />
+            <span className="absolute -bottom-px -right-px w-2.5 h-2.5 rounded-full brand-here" aria-label={tr("Online")} />
           )}
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-1 mb-0.5">
             <div className="flex items-center gap-1.5 min-w-0">
-              <p className={`text-[15px] font-semibold truncate ${isMuted ? 'text-[#5b606b]' : 'text-[#15171c]'}`}>{displayLabel}</p>
+              <p className={`text-[15px] font-semibold truncate ${isMuted ? 'text-[#626554]' : 'text-[#141900]'}`}>{displayLabel}</p>
               {verified ? <GoldTick size={15} /> : null}
-              {isMuted && <BellOff size={13} strokeWidth={1.9} className="text-[#5b606b] shrink-0" aria-label={tr("Muted")} />}
-              {isPinned && <Pin size={12} strokeWidth={2} className="text-[#5b606b] shrink-0 rotate-45" aria-label={tr("Pinned")} />}
+              {isMuted && <BellOff size={13} strokeWidth={1.9} className="text-[#626554] shrink-0" aria-label={tr("Muted")} />}
+              {isPinned && <Pin size={12} strokeWidth={2} className="text-[#626554] shrink-0 rotate-45" aria-label={tr("Pinned")} />}
             </div>
             {timeLabel !== null && (
-              <span className={`text-[12px] shrink-0 tabular-nums font-medium ${unreadCount && !isMuted ? 'text-[#15171c] font-semibold' : 'text-[#5b606b]'}`}>
+              <span className={`text-[12px] shrink-0 tabular-nums font-medium ${unreadCount && !isMuted ? 'text-[#141900] font-semibold' : 'text-[#626554]'}`}>
                 {timeLabel}
               </span>
             )}
           </div>
           {preview ? (
             <div className="flex items-center justify-between gap-2">
-              <p className="flex items-center gap-1 min-w-0 text-[14px] text-[#475061]">
+              <p className="flex items-center gap-1 min-w-0 text-[14px] text-[#4b4f3b]">
                 {isDm && <RowLock />}
                 {lastMine && <RowTicks status={lastMine.status} readReceipts={readReceipts} />}
                 <span className="truncate">{preview}</span>
               </p>
               {unreadCount > 0 && !isMuted ? (
-                <div className="icon-btn min-w-[20px] h-5 bg-[#15171c] rounded-full flex items-center justify-center px-1.5 shrink-0" aria-label={tr("{unreadCount} unread", { unreadCount })}>
-                  <span className="text-[12px] font-bold text-white tabular-nums">
+                <div className="icon-btn min-w-[20px] h-5 brand-count rounded-full flex items-center justify-center px-1.5 shrink-0" aria-label={tr("{unreadCount} unread", { unreadCount })}>
+                  <span className="text-[12px] font-bold tabular-nums">
                     {unreadCount > 99 ? '99+' : unreadCount}
                   </span>
                 </div>

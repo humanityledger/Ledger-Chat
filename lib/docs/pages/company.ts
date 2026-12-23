@@ -54,10 +54,8 @@ export const about: DocPage = {
     },
     { t: "h2", text: "Leadership" },
     {
-      t: "person",
-      name: "Stefan Antonio Cirisanu",
-      role: "Founder and chief executive",
-      links: [{ label: "LinkedIn", href: "https://www.linkedin.com/in/stefan-antonio-cirisanu-40116140b/" }],
+      t: "p",
+      text: "Ledger Chat is run by its founder. Who provides the service, and how to reach them, is in the [legal notice](/docs/legal-notice).",
     },
     { t: "h2", text: "Find us" },
     {

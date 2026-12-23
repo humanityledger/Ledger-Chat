@@ -13,7 +13,7 @@ export function PaymentNoticePending({ records, onRetry }: { records: NoticeReco
   return (
     <div className="px-4 py-2 space-y-1" data-testid="payment-notice-pending">
       {records.map((r) => (
-        <div key={r.txHash} role="status" className="flex items-center justify-between gap-3 rounded-[10px] border border-[#e4e7ec] bg-[#f7f8fa] px-3 py-2 text-[13px] text-[#3d424b]">
+        <div key={r.txHash} role="status" className="flex items-center justify-between gap-3 rounded-[10px] border border-[#e8e8e6] bg-[#f9f3ea] px-3 py-2 text-[13px] text-[#4b4f3b]">
           <span>
             {r.state === 'abandoned'
               ? t('Payment sent. Its chat notice could not be rebuilt on this device. The payment itself is not affected.')

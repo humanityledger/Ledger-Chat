@@ -58,7 +58,7 @@ export function WalletGlyph({ address, size = 44 }: { address: string; size?: nu
         </clipPath>
       </defs>
       <g clipPath={`url(#${clipId})`}>
-        <rect x="0" y="0" width="24" height="24" fill="#FFFFFF" />
+        <rect x="0" y="0" width="24" height="24" fill="#FFF9F2" />
         {cells.map((on, i) => (
           <rect
             key={i}
@@ -79,7 +79,7 @@ export function WalletGlyph({ address, size = 44 }: { address: string; size?: nu
           height="24"
           rx="7"
           fill="none"
-          stroke="rgba(16, 24, 40, 0.09)"
+          stroke="rgba(20, 25, 0, 0.09)"
           strokeWidth="2"
           vectorEffect="non-scaling-stroke"
         />

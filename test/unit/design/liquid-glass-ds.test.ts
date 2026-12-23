@@ -1,5 +1,5 @@
 /**
- * Stefan, 14 Dec 2026: keep the liquid glass. The designs give each screen its structure; the ld-*
+ * The operator, 14 Dec 2026: keep the liquid glass. The designs give each screen its structure; the ld-*
  * pieces they are built from wear the app's glass materials (app/glassmorphism.css, loaded after
  * app/ledger-ds.css), with the same fallbacks as every other glass surface.
  */

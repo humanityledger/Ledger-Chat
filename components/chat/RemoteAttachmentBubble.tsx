@@ -18,7 +18,7 @@ import { decryptAttachment, type AttachmentMessage, GCM_TAG_BYTES } from '@/lib/
 import { renderableAs, sniffType, type SniffedType } from '@/lib/chat/file-sniff';
 import { useT } from '@/lib/i18n/client';
 
-const CARD = 'lg-card rounded-2xl bg-white border border-[#e6e8ec] shadow-[0_1px_2px_rgba(16,24,40,0.04)]';
+const CARD = 'lg-card rounded-2xl bg-white border border-[#e8e8e6] shadow-[0_1px_2px_rgba(16,24,40,0.04)]';
 /** Above this, video and files load only when tapped. */
 const AUTO_LOAD_BYTES = 8 * 1024 * 1024;
 
@@ -121,10 +121,10 @@ export function RemoteAttachmentBubble({
       <div className={`${CARD} ${corner} flex items-center gap-2.5 px-3.5 py-3 min-w-[220px] max-w-[300px]`} role="status">
         <AlertTriangle size={16} strokeWidth={1.9} className="text-[#b54708] shrink-0" aria-hidden="true" />
         <span className="flex flex-col min-w-0">
-          <span className="text-[14px] font-medium text-[#15171c] truncate">{att.kind === 'audio' ? t("Voice message") : att.filename}</span>
-          <span className="text-[12.5px] text-[#5b606b]">{error}</span>
+          <span className="text-[14px] font-medium text-[#141900] truncate">{att.kind === 'audio' ? t("Voice message") : att.filename}</span>
+          <span className="text-[12.5px] text-[#626554]">{error}</span>
         </span>
-        <button type="button" onClick={() => void start()} className="ml-auto min-h-[44px] px-3 text-[13px] font-medium text-[#15171c]">{t("Retry")}</button>
+        <button type="button" onClick={() => void start()} className="ml-auto min-h-[44px] px-3 text-[13px] font-medium text-[#141900]">{t("Retry")}</button>
       </div>
     );
   }
@@ -133,22 +133,22 @@ export function RemoteAttachmentBubble({
     if (att.kind === 'file' || state === 'idle') {
       return (
         <button type="button" onClick={() => void (att.kind === 'file' ? download() : start())}
-          className={`${CARD} ${corner} flex items-center gap-3 px-3.5 py-3 min-h-[44px] min-w-[220px] max-w-[300px] text-left hover:border-[#c9ced6] transition-colors`}>
-          <span className="w-10 h-10 rounded-xl lg-recessed text-[#15171c] flex items-center justify-center shrink-0" aria-hidden="true">
+          className={`${CARD} ${corner} flex items-center gap-3 px-3.5 py-3 min-h-[44px] min-w-[220px] max-w-[300px] text-left hover:border-[#d3d4ce] transition-colors`}>
+          <span className="w-10 h-10 rounded-xl lg-recessed text-[#141900] flex items-center justify-center shrink-0" aria-hidden="true">
             <FileText size={18} strokeWidth={1.8} />
           </span>
           <span className="flex flex-col min-w-0 flex-1">
-            <span className="text-[14.5px] font-medium text-[#15171c] truncate">{att.filename}</span>
-            <span className="text-[13px] text-[#5b606b] flex items-center gap-1">
+            <span className="text-[14.5px] font-medium text-[#141900] truncate">{att.filename}</span>
+            <span className="text-[13px] text-[#626554] flex items-center gap-1">
               <Lock size={11} strokeWidth={2} aria-hidden="true" /> {state === 'loading' ? t("Decrypting…") : formatSize(att.contentLength)}
             </span>
           </span>
-          <Download size={16} strokeWidth={1.9} className="text-[#4a505c] shrink-0" aria-hidden="true" />
+          <Download size={16} strokeWidth={1.9} className="text-[#4b4f3b] shrink-0" aria-hidden="true" />
         </button>
       );
     }
     return (
-      <div className={`${CARD} ${corner} ${att.kind === 'audio' ? 'px-3 py-3 w-[240px]' : 'w-[220px] h-[160px]'} flex items-center justify-center gap-1.5 text-[13px] text-[#5b606b]`} role="status">
+      <div className={`${CARD} ${corner} ${att.kind === 'audio' ? 'px-3 py-3 w-[240px]' : 'w-[220px] h-[160px]'} flex items-center justify-center gap-1.5 text-[13px] text-[#626554]`} role="status">
         <Lock size={12} strokeWidth={2} aria-hidden="true" />{" "}{t("Decrypting")}{" "}{att.kind === 'audio' ? t("voice message") : att.kind}
       </div>
     );
@@ -163,15 +163,15 @@ export function RemoteAttachmentBubble({
   }
   if (data.inline && att.kind === 'image') {
     return (
-      <button type="button" onClick={() => onOpenLightbox(data.url)} aria-label={t("Open photo")} className={`block rounded-2xl ${corner} overflow-hidden border border-[#e6e8ec]`}>
+      <button type="button" onClick={() => onOpenLightbox(data.url)} aria-label={t("Open photo")} className={`block rounded-2xl ${corner} overflow-hidden border border-[#e8e8e6]`}>
         <img src={data.url} alt="" className="max-w-[260px] max-h-[300px] object-cover block" />
       </button>
     );
   }
   if (data.inline && att.kind === 'video') {
     return (
-      <div className={`max-w-[260px] rounded-2xl ${corner} overflow-hidden border border-[#e6e8ec]`}>
-        <InlineVideo src={data.url} bytes={att.contentLength} className="max-w-[260px] max-h-[260px] bg-[#15171c] block" />
+      <div className={`max-w-[260px] rounded-2xl ${corner} overflow-hidden border border-[#e8e8e6]`}>
+        <InlineVideo src={data.url} bytes={att.contentLength} className="max-w-[260px] max-h-[260px] bg-[#141900] block" />
       </div>
     );
   }
@@ -179,17 +179,17 @@ export function RemoteAttachmentBubble({
   // A file, or bytes that are not what the message claimed: download only.
   return (
     <button type="button" onClick={() => void download()}
-      className={`${CARD} ${corner} flex items-center gap-3 px-3.5 py-3 min-h-[44px] min-w-[220px] max-w-[300px] text-left hover:border-[#c9ced6] transition-colors`}>
-      <span className="w-10 h-10 rounded-xl lg-recessed text-[#15171c] flex items-center justify-center shrink-0" aria-hidden="true">
+      className={`${CARD} ${corner} flex items-center gap-3 px-3.5 py-3 min-h-[44px] min-w-[220px] max-w-[300px] text-left hover:border-[#d3d4ce] transition-colors`}>
+      <span className="w-10 h-10 rounded-xl lg-recessed text-[#141900] flex items-center justify-center shrink-0" aria-hidden="true">
         <FileText size={18} strokeWidth={1.8} />
       </span>
       <span className="flex flex-col min-w-0 flex-1">
-        <span className="text-[14.5px] font-medium text-[#15171c] truncate">{att.filename}</span>
-        <span className="text-[13px] text-[#5b606b]">
+        <span className="text-[14.5px] font-medium text-[#141900] truncate">{att.filename}</span>
+        <span className="text-[13px] text-[#626554]">
           {att.kind !== 'file' ? t("Not a playable file, download only") : formatSize(att.contentLength)}
         </span>
       </span>
-      <Download size={16} strokeWidth={1.9} className="text-[#4a505c] shrink-0" aria-hidden="true" />
+      <Download size={16} strokeWidth={1.9} className="text-[#4b4f3b] shrink-0" aria-hidden="true" />
     </button>
   );
 }

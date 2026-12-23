@@ -35,7 +35,7 @@ describe('a poll (140)', () => {
   });
   it('results in grey, not the inherited blue', () => {
     expect(body).not.toMatch(/#dfe7ff/);
-    expect(body).toContain('bg-[#dde1e7]');
+    expect(body).toContain('bg-[#e8e8e6]');
   });
   it('the harness channel carries a poll the reader can parse', () => {
     const p = FIXTURE_POSTS.find((x) => x.id === 'post-4');

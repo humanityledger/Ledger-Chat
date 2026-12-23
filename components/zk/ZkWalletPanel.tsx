@@ -257,17 +257,17 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: 40 }}
       transition={{ duration: 0.15, ease: 'easeOut' }}
-      className={`relative flex flex-col h-full bg-white text-[#15171c] ${className ?? ''}`}
+      className={`relative flex flex-col h-full bg-white text-[#141900] ${className ?? ''}`}
       aria-label={tr("Private wallet")}
     >
       <WalletParticles />
       {/* 1. The network and Close */}
       <div className="flex-shrink-0 flex items-center justify-between gap-3 px-5 pt-[max(20px,env(safe-area-inset-top))] pb-3">
         <div className="min-w-0 flex flex-col gap-1.5">
-          <h1 className="text-[22px] font-semibold tracking-[-0.025em] leading-none" style={{ color: INK }}>
+          <h1 className="text-[22px] font-display font-normal leading-[1.06] tracking-[-0.045em]" style={{ color: INK }}>
             {tr("Private wallet")}
           </h1>
-          {/* On Aztec Alpha the header shows no network line (Stefan, 16 Dec 2026); test networks still name theirs. */}
+          {/* On Aztec Alpha the header shows no network line (the operator, 16 Dec 2026); test networks still name theirs. */}
           {!ALPHA && <NetworkChip label={tr(networkLabel())} live={ready} />}
         </div>
         <IconButton label={tr("Close")} onClick={onClose}>
@@ -326,7 +326,7 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
 
         <div className="px-4 sm:px-5 py-5 space-y-4 bg-white min-h-[60%] pb-[max(24px,env(safe-area-inset-bottom))]">
           {view === 'protocol' ? (
-            <Suspense fallback={<div className="h-[340px] rounded-[20px] bg-white border border-[#e4e7ec]" aria-busy="true" />}>
+            <Suspense fallback={<div className="h-[340px] rounded-[20px] bg-white border border-[#e8e8e6]" aria-busy="true" />}>
               <ProtocolSummary />
             </Suspense>
           ) : (
@@ -573,20 +573,20 @@ function BalanceHero({
               </span>
             </span>
             {onShield && (
-              <button type="button" onClick={onShield} className={`h-9 px-4 rounded-full bg-[#0d0f14] text-white text-[13.5px] font-semibold hover:bg-[#2a2d34] shrink-0 ${FOCUS}`}>
+              <button type="button" onClick={onShield} className={`h-9 px-4 rounded-full bg-[#141900] text-white text-[13.5px] font-semibold hover:bg-[#292e17] shrink-0 ${FOCUS}`}>
                 {tr("Shield")}
               </button>
             )}
           </div>
           {/* Private and public parts of this token: one hairline, ink for private. */}
-          <div className="mt-3 h-1 rounded-full overflow-hidden bg-[#e6e8ec]" role="img" aria-label={hidden ? tr("Share of this balance that is private, hidden") : tr("{pct}% of your {symbol} is private", { pct: privatePct, symbol: main.symbol })}>
-            <span className="block h-full rounded-full bg-[#0d0f14]" style={{ width: `${hidden ? 0 : privatePct}%` }} />
+          <div className="mt-3 h-1 rounded-full overflow-hidden bg-[#e8e8e6]" role="img" aria-label={hidden ? tr("Share of this balance that is private, hidden") : tr("{pct}% of your {symbol} is private", { pct: privatePct, symbol: main.symbol })}>
+            <span className="block h-full rounded-full bg-[#141900]" style={{ width: `${hidden ? 0 : privatePct}%` }} />
           </div>
         </div>
       )}
 
       {balances.length > 1 && (
-        <ul className="mt-5 divide-y divide-[#f0f1f4]">
+        <ul className="mt-5 divide-y divide-[#f2ede4]">
           {balances.slice(1).map((b) => (
             <li key={b.key} className="flex items-center justify-between gap-3 py-3">
               <span className="flex items-center gap-3 min-w-0">
@@ -612,7 +612,7 @@ function BalanceHero({
 
       {feeJuice && (
         <div className="mt-5 flex items-center gap-3">
-          <span className="w-9 h-9 rounded-full bg-[#f4f5f7] flex items-center justify-center shrink-0" style={{ color: INK_2 }} aria-hidden="true">
+          <span className="w-9 h-9 rounded-full bg-[#f2ede4] flex items-center justify-center shrink-0" style={{ color: INK_2 }} aria-hidden="true">
             <Fuel size={16} strokeWidth={1.8} />
           </span>
           <span className="flex-1 min-w-0">
@@ -626,7 +626,7 @@ function BalanceHero({
             // One bar per transaction the Fee Juice covers, up to five.
             <span className="flex items-end gap-[3px] h-4 shrink-0" aria-hidden="true">
               {[0, 1, 2, 3, 4].map((i) => (
-                <span key={i} className="w-[3px] rounded-full" style={{ height: 6 + i * 2.5, background: i < Math.min(runway, 5) ? (runway <= 1 ? '#d97706' : '#0d0f14') : '#e6e8ec' }} />
+                <span key={i} className="w-[3px] rounded-full" style={{ height: 6 + i * 2.5, background: i < Math.min(runway, 5) ? (runway <= 1 ? '#d97706' : '#141900') : '#e8e8e6' }} />
               ))}
             </span>
           )}
@@ -653,7 +653,7 @@ function WhatIsSeen() {
     <Card label={tr("What the network sees")}>
       <CardHead title={tr("What the network sees")} />
       <div className="px-5 pb-5 pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="rounded-2xl border border-[#e4e7ec] bg-[#f7f8fa] p-4">
+        <div className="rounded-2xl border border-[#e8e8e6] bg-[#f9f3ea] p-4">
           <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold" style={{ color: INK }}>
             <Lock size={15} strokeWidth={2} aria-hidden="true" />{" "}{tr("Private")}
           </span>
@@ -661,7 +661,7 @@ function WhatIsSeen() {
             {tr("The amount, the sender and the recipient of a private payment, and your private balance.")}
           </p>
         </div>
-        <div className="rounded-2xl border border-[#e4e7ec] bg-white p-4">
+        <div className="rounded-2xl border border-[#e8e8e6] bg-white p-4">
           <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold" style={{ color: INK }}>
             <LockOpen size={15} strokeWidth={2} aria-hidden="true" />{" "}{tr("Public")}
           </span>
@@ -731,7 +731,7 @@ function IssueTokens({ disabled }: { disabled: boolean }) {
           inputMode="decimal"
           value={amount}
           onChange={(e) => setAmount(cleanAmount(e.target.value, decimals))}
-          className="min-h-[48px] flex-1 min-w-0 rounded-2xl border-2 border-[#e4e7ec] px-4 text-[16px] tabular-nums outline-none focus:border-[#15171c]"
+          className="min-h-[48px] flex-1 min-w-0 rounded-2xl border-2 border-[#e8e8e6] px-4 text-[16px] tabular-nums outline-none focus:border-[#141900]"
           aria-label={tr("Amount of {sym} to issue", { sym })}
           style={{ color: INK }}
         />
@@ -739,7 +739,7 @@ function IssueTokens({ disabled }: { disabled: boolean }) {
           type="button"
           disabled={disabled || busy || !amount || !!blocked}
           onClick={run}
-          className={`min-h-[48px] px-5 rounded-2xl bg-[#15171c] text-white text-[15px] font-semibold disabled:bg-[#e4e7ec] disabled:text-[#5b606b] ${FOCUS}`}
+          className={`min-h-[48px] px-5 rounded-2xl bg-[#141900] text-white text-[15px] font-semibold disabled:bg-[#e8e8e6] disabled:text-[#626554] ${FOCUS}`}
         >
           {busy ? tr("Issuing…") : tr("Issue")}
         </button>
@@ -828,7 +828,7 @@ function FirstPayment({ disabled }: { disabled: boolean }) {
         value={to}
         onChange={(e) => setTo(e.target.value)}
         placeholder={tr("Recipient Aztec address (0x… 64 characters)")}
-        className="mt-3 min-h-[48px] w-full rounded-2xl border-2 border-[#e4e7ec] px-4 text-[13.5px] font-mono outline-none focus:border-[#15171c]"
+        className="mt-3 min-h-[48px] w-full rounded-2xl border-2 border-[#e8e8e6] px-4 text-[13.5px] font-mono outline-none focus:border-[#141900]"
         aria-label={tr("Recipient Aztec address")}
         style={{ color: INK }}
       />
@@ -880,7 +880,7 @@ function Faucet({ disabled }: { disabled: boolean }) {
             type="button"
             disabled={disabled || !!busy}
             onClick={() => run(t.key)}
-            className={`min-h-[48px] rounded-2xl border border-[#d4d8de] text-[14px] font-semibold hover:bg-[#f7f8fa] disabled:opacity-40 ${FOCUS}`}
+            className={`min-h-[48px] rounded-2xl border border-[#d3d4ce] text-[14px] font-semibold hover:bg-[#f9f3ea] disabled:opacity-40 ${FOCUS}`}
             style={{ color: INK }}
           >
             {busy === t.key ? tr("Adding…") : `+${FAUCET_AMOUNT[t.key]} ${t.symbol}`}

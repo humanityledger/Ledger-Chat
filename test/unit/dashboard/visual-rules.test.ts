@@ -41,20 +41,20 @@ describe('dashboard visual rules', () => {
     expect(CSS).toMatch(/--display: var\(--font-display\)/);
     expect(CSS).toMatch(/\.head \.h1 \{ font-family: var\(--display\)/);
     expect(CSS).toMatch(/\.h2 \{ font-family: var\(--display\)/);
-    expect(CSS).toMatch(/--page: #f5f6f8;/);
+    expect(CSS).toMatch(/--page: #f9f3ea;/);
     expect(CSS).toMatch(/\.balances, \.attention, \.scrollX, \.viewport, \.state \{[^}]*border-radius: var\(--radius\)/);
     for (const m of CSS.matchAll(/border-radius\s*:\s*([^;}]+)/g)) {
       for (const v of m[1].trim().split(/\s+/)) expect(v === '0' || v === 'inherit' || v === 'var(--radius)' || /^(\d+)px$/.test(v), m[0]).toBe(true);
     }
   });
 
-  it('ink and greys, plus one gold for identity; nothing else', () => {
-    const allowedHue = new Set(['f6e3a1', 'c9a24a', 'b98320', 'fff4cc']);
+  it("the brand's ink, greys and lime, plus one gold for identity; nothing else", () => {
+    const allowedHue = new Set(['141900', '292e17', 'c8fa00', 'faffe6', 'f6e3a1', 'c9a24a', 'b98320', 'fff4cc']);
     for (const c of CSS.matchAll(/#([0-9a-fA-F]{6})\b/g)) {
       const h = c[1].toLowerCase();
       if (allowedHue.has(h)) continue;
       const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
-      expect(Math.max(r, g, b) - Math.min(r, g, b) <= 24, c[0]).toBe(true);
+      expect(Math.max(r, g, b) - Math.min(r, g, b) <= 26, c[0]).toBe(true);
     }
     expect(CSS).not.toMatch(/hsla?\(/);
     for (const { f, src } of TSX) {

@@ -173,7 +173,7 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
               <AmountInput value={amount} onChange={setAmount} symbol={asset.symbol} decimals={asset.decimals} availableLabel={t('Available')} available={hidden ? '••••' : text(balance)} onMax={() => setAmount(formatUnits(balance, asset.decimals, asset.decimals).replace(/,/g, ''))} invalid={amountErr ? t(amountErr) : null} />
             )}
             <div>
-              <label htmlFor={`${id}-to`} className="block text-[14px] font-medium text-[#5b606b]">{t('Recipient')}</label>
+              <label htmlFor={`${id}-to`} className="block text-[14px] font-medium text-[#626554]">{t('Recipient')}</label>
               <textarea
                 id={`${id}-to`}
                 rows={2}
@@ -185,7 +185,7 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
                 autoCorrect="off"
                 aria-invalid={toErr ? true : undefined}
                 aria-describedby={toErr ? `${id}-to-err` : undefined}
-                className="mt-1.5 w-full rounded-[20px] border border-transparent bg-[#f7f8fa] px-4 py-3 font-mono text-[14px] leading-[1.5] resize-none outline-none break-all focus:bg-white focus:border-[#e4e7ec]"
+                className="mt-1.5 w-full rounded-[20px] border border-transparent bg-[#f9f3ea] px-4 py-3 font-mono text-[14px] leading-[1.5] resize-none outline-none break-all focus:bg-white focus:border-[#e8e8e6]"
               />
               {toErr && <p id={`${id}-to-err`} role="alert" className="mt-1 text-[13px] text-[#b42318]">{t(toErr)}</p>}
             </div>
@@ -203,7 +203,7 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
             {oxide.pilot && (
               <div className="space-y-1">
                 <TextButton onClick={() => start('zero')} disabled={!to || !!toErr || busy || onItsWay}>{t(CARD_TEXT.zero)}</TextButton>
-                <p className="text-[13px] leading-snug text-[#5b606b]">{t(CARD_TEXT.zeroHint)}</p>
+                <p className="text-[13px] leading-snug text-[#626554]">{t(CARD_TEXT.zeroHint)}</p>
               </div>
             )}
             <TextButton
@@ -218,7 +218,7 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
         {exits.length > 0 && <OxideExitList oxide={oxide} exits={exits} hidden={hidden} disabled={busy} onDone={refresh} />}
         {payments.length > 0 && (
           <div>
-            <p className="text-[14px] font-medium text-[#5b606b]">{t(CARD_TEXT.recent)}</p>
+            <p className="text-[14px] font-medium text-[#626554]">{t(CARD_TEXT.recent)}</p>
             <ul>
               {payments.slice(0, 5).map((p) => (
                 <li key={p.id}>
@@ -229,8 +229,8 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
             </ul>
           </div>
         )}
-        {oxide.pilot && <p className="text-[13px] leading-snug text-[#5b606b]">{t(CARD_TEXT.pilot)}</p>}
-        <p className="text-[13px] leading-snug text-[#5b606b]">{t(CARD_TEXT.notice)}</p>
+        {oxide.pilot && <p className="text-[13px] leading-snug text-[#626554]">{t(CARD_TEXT.pilot)}</p>}
+        <p className="text-[13px] leading-snug text-[#626554]">{t(CARD_TEXT.notice)}</p>
       </div>
     </Card>
   );

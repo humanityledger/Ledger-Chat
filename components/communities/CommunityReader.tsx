@@ -79,8 +79,8 @@ export const LEGACY_VISIBILITY_SENTENCE = 'Our server can read the posts in this
 export const MLS_VISIBILITY_SENTENCE = 'Only members can read what you write here. Posts are end-to-end encrypted and our server does not store them. Who is a member is still known to our server.';
 
 /** Text colours on white used here, with their contrast ratio. All are at least 7:1. */
-const INK = '#15171c'; // 17.9:1
-const INK_SOFT = '#3d424b'; // 10.4:1
+const INK = '#141900'; // 17.9:1
+const INK_SOFT = '#4b4f3b'; // 10.4:1
 const DANGER = '#9b1c16'; // 8.0:1
 
 export interface ReaderPost {
@@ -1498,7 +1498,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   const title = name || 'Community';
   // Design 124: with several channels, the open one is the title and the community the line under it.
   const channelTitle = channels.length > 1 && activeChannel ? `#${activeChannel.name}` : null;
-  const btn = 'min-h-[48px] min-w-[48px] px-4 rounded-2xl text-[18px] font-semibold flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#15171c]/25';
+  const btn = 'min-h-[48px] min-w-[48px] px-4 rounded-2xl text-[18px] font-semibold flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#141900]/25';
 
   return (
     <section className="lg-canvas flex-1 flex flex-col h-full min-h-0" aria-label={title}>
@@ -1542,7 +1542,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                 onClick={() => { if (!on) { setActiveChannelId(ch.id); } }}
                 aria-pressed={on}
                 data-active={on || undefined}
-                className={`shrink-0 min-h-[44px] px-4 rounded-full text-[16px] font-semibold whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-[#15171c]/25 ${on ? 'bg-[#15171c] lg-ink text-white' : 'lg-recessed text-[#15171c] hover:bg-[#e4e7ec]'}`}
+                className={`shrink-0 min-h-[44px] px-4 rounded-full text-[16px] font-semibold whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-[#141900]/25 ${on ? 'bg-[#141900] lg-ink text-white' : 'lg-recessed text-[#141900] hover:bg-[#e8e8e6]'}`}
               >
                 #{ch.name}
               </button>
@@ -1565,7 +1565,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
           aria-label={pins.length > 1 ? tr("Pinned post {n} of {count}. Go to it", { n: (pinAt % pins.length) + 1, count: pins.length }) : tr("Pinned post. Go to it")}>
           <span className="flex flex-col gap-0.5 self-stretch py-0.5" aria-hidden="true">
             {(pins.length > 1 ? pins.slice(0, 4) : [pinShown]).map((p, i) => (
-              <span key={p.id} className={`w-[3px] flex-1 rounded-full ${i === pinAt % Math.min(pins.length, 4) ? 'bg-[#15171c]' : 'bg-[#c9ced8]'}`} />
+              <span key={p.id} className={`w-[3px] flex-1 rounded-full ${i === pinAt % Math.min(pins.length, 4) ? 'bg-[#141900]' : 'bg-[#d3d4ce]'}`} />
             ))}
           </span>
           <Pin size={17} strokeWidth={1.9} className="shrink-0" style={{ color: INK }} aria-hidden="true" />
@@ -1617,7 +1617,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
           <div className="py-10 text-center" role="status" data-testid="mls-waiting">
             <p className="text-[18px] leading-snug" style={{ color: INK }}>{tr("You are in. The posts here are end-to-end encrypted: they appear as soon as another of your devices or a member's device adds this one, together with recent posts from before. You can already write below.")}</p>
             {communityLoaded && myRank === null && !about.isPrivate && (
-              <button type="button" disabled={joining} onClick={() => void joinCommunity()} className={`${btn} mx-auto mt-4 bg-[#15171c] lg-ink text-white hover:bg-[#2a2d34] disabled:opacity-60`}>
+              <button type="button" disabled={joining} onClick={() => void joinCommunity()} className={`${btn} mx-auto mt-4 bg-[#141900] lg-ink text-white hover:bg-[#292e17] disabled:opacity-60`}>
                 {joining ? tr("Joining...") : tr("Join community")}
               </button>
             )}
@@ -1632,7 +1632,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
         {load === 'error' && posts.length === 0 && (
           <div className="py-10 text-center" role="alert">
             <p className="text-[18px] leading-snug" style={{ color: INK }}>{tr("The posts could not be loaded. Check your connection and try again.")}</p>
-            <button type="button" onClick={() => { setLoad('loading'); fetchPosts(); }} className={`${btn} mx-auto mt-4 bg-[#15171c] lg-ink text-white hover:bg-[#2a2d34]`}>{tr("Try again")}</button>
+            <button type="button" onClick={() => { setLoad('loading'); fetchPosts(); }} className={`${btn} mx-auto mt-4 bg-[#141900] lg-ink text-white hover:bg-[#292e17]`}>{tr("Try again")}</button>
           </div>
         )}
         {load === 'ready' && posts.length === 0 && (
@@ -1658,9 +1658,9 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
             const author = label.mine || label.name === 'A member' ? { ...label, name: tr(label.name) } : label;
             const divider = !query.trim() && p.id === firstUnread ? (
               <li key={`unread-${p.id}`} id={`unread-${chanKey}`} className="flex items-center gap-3 py-1" aria-label={tr("New posts")}>
-                <span className="h-px flex-1 bg-[#d5dae2]" aria-hidden="true" />
+                <span className="h-px flex-1 bg-[#d3d4ce]" aria-hidden="true" />
                 <span className="text-[15px] font-semibold" style={{ color: INK }}>{tr("New posts")}</span>
-                <span className="h-px flex-1 bg-[#d5dae2]" aria-hidden="true" />
+                <span className="h-px flex-1 bg-[#d3d4ce]" aria-hidden="true" />
               </li>
             ) : null;
             const text = postText(p);
@@ -1679,7 +1679,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   {isWalletAddress(p.authorAddress) ? (
-                    <button type="button" onClick={() => setOpenMember(p.authorAddress!.toLowerCase())} className="shrink-0 flex items-center justify-center leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#15171c]" style={{ borderRadius: AVATAR_RADIUS }} aria-label={tr("Profile of {name}", { name: author.name })}>
+                    <button type="button" onClick={() => setOpenMember(p.authorAddress!.toLowerCase())} className="shrink-0 flex items-center justify-center leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#141900]" style={{ borderRadius: AVATAR_RADIUS }} aria-label={tr("Profile of {name}", { name: author.name })}>
                       <UserAvatar address={p.authorAddress} size={36} />
                     </button>
                   ) : (
@@ -1710,7 +1710,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                       {u.forwardedFrom && <p className="mt-2 text-[13.5px] italic" style={{ color: INK_SOFT }}>{tr("Forwarded from {from}", { from: u.forwardedFrom })}</p>}
                       {u.reply && (
                         <button type="button" onClick={() => jumpTo(u.reply!.id)}
-                          className="mt-2 w-full text-left border-l-[3px] border-[#15171c] lg-recessed rounded-r-xl px-3 py-1.5 text-[14.5px] truncate" style={{ color: INK_SOFT }}>
+                          className="mt-2 w-full text-left border-l-[3px] border-[#141900] lg-recessed rounded-r-xl px-3 py-1.5 text-[14.5px] truncate" style={{ color: INK_SOFT }}>
                           {u.reply.snippet || tr("Message")}
                         </button>
                       )}
@@ -1719,7 +1719,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                         <div className="flex flex-wrap items-center gap-1.5 mt-2">
                           {r && [...r.counts].map(([emoji, n]) => (
                             <button key={emoji} type="button" disabled={!live || readOnly} onClick={() => void sendControl(r.mine === emoji ? encodeUnreact(p.id) : encodeReaction(p.id, emoji))}
-                              className={`icon-btn lg-pill h-8 px-2.5 rounded-full text-[14px] inline-flex items-center gap-1 ${r.mine === emoji ? 'ring-1 ring-[#15171c]' : ''}`} aria-pressed={r.mine === emoji}>
+                              className={`icon-btn lg-pill h-8 px-2.5 rounded-full text-[14px] inline-flex items-center gap-1 ${r.mine === emoji ? 'ring-1 ring-[#141900]' : ''}`} aria-pressed={r.mine === emoji}>
                               <span>{emoji}</span><span className="tabular-nums text-[13px]" style={{ color: INK }}>{n}</span>
                             </button>
                           ))}
@@ -1745,13 +1745,13 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                   <div className="mt-2" role="alert">
                     <p className="text-[17px] font-semibold leading-snug" style={{ color: DANGER }}>{p.error}</p>
                     <div className="flex flex-wrap gap-2 mt-2">
-                      <button type="button" onClick={() => submit(text, p.id)} className={`${btn} bg-[#15171c] lg-ink text-white hover:bg-[#2a2d34]`}>{tr("Try again")}</button>
+                      <button type="button" onClick={() => submit(text, p.id)} className={`${btn} bg-[#141900] lg-ink text-white hover:bg-[#292e17]`}>{tr("Try again")}</button>
                       <button type="button" onClick={() => dismiss(p.id)} className={`${btn} lg-pill rounded-full`} style={{ color: INK }}>{tr("Remove")}</button>
                     </div>
                     {p.unreachable && canRestore && (
                       <div className="mt-3">
                         <p className="text-[16px] leading-snug" style={{ color: INK_SOFT }}>{tr("No device can reach this channel's encrypted group. Restoring it creates a new encrypted group with every member, and sends this post. Earlier posts stay on the devices that have them.")}</p>
-                        <button type="button" disabled={restoring} onClick={() => restoreAndSend(p.id, text)} className={`${btn} mt-2 rounded-full bg-[#15171c] lg-ink text-white hover:bg-[#2a2d34] disabled:opacity-60`}>{restoring ? tr("Restoring…") : tr("Restore the channel")}</button>
+                        <button type="button" disabled={restoring} onClick={() => restoreAndSend(p.id, text)} className={`${btn} mt-2 rounded-full bg-[#141900] lg-ink text-white hover:bg-[#292e17] disabled:opacity-60`}>{restoring ? tr("Restoring…") : tr("Restore the channel")}</button>
                       </div>
                     )}
                   </div>
@@ -1766,7 +1766,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
       {/* Mentions of you not read yet: one tap each, oldest first. */}
       {unreadMentions.length > 0 && (
         <button type="button" onClick={nextMention} data-testid="next-mention"
-          className={`absolute right-4 sm:right-6 ${!atBottom && posts.length > 0 ? 'bottom-[76px]' : 'bottom-4'} z-10 min-w-[48px] h-12 px-3 rounded-full lg-pill flex items-center justify-center gap-1.5 shadow-[0_6px_20px_rgba(16,24,40,0.16)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#15171c]/25`}
+          className={`absolute right-4 sm:right-6 ${!atBottom && posts.length > 0 ? 'bottom-[76px]' : 'bottom-4'} z-10 min-w-[48px] h-12 px-3 rounded-full lg-pill flex items-center justify-center gap-1.5 shadow-[0_6px_20px_rgba(16,24,40,0.16)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#141900]/25`}
           style={{ color: INK }}
           aria-label={tr("{count} mentions of you. Go to the next one", { count: unreadMentions.length })}>
           <span className="min-w-[24px] h-6 px-1.5 rounded-full bg-[#c9962e] text-white text-[14px] font-semibold tabular-nums flex items-center justify-center">{unreadMentions.length > 99 ? '99+' : unreadMentions.length}</span>
@@ -1779,11 +1779,11 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
           type="button"
           onClick={goToLatest}
           data-testid="go-to-latest"
-          className="absolute right-4 sm:right-6 bottom-4 z-10 min-w-[48px] h-12 px-3 rounded-full lg-pill flex items-center justify-center gap-1.5 shadow-[0_6px_20px_rgba(16,24,40,0.16)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#15171c]/25"
+          className="absolute right-4 sm:right-6 bottom-4 z-10 min-w-[48px] h-12 px-3 rounded-full lg-pill flex items-center justify-center gap-1.5 shadow-[0_6px_20px_rgba(16,24,40,0.16)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#141900]/25"
           style={{ color: INK }}
           aria-label={newBelow > 0 ? tr("{count} new posts. Go to the latest post", { count: newBelow }) : tr("Go to the latest post")}
         >
-          {newBelow > 0 && <span className="lg-ink min-w-[24px] h-6 px-1.5 rounded-full bg-[#15171c] text-white text-[14px] font-semibold tabular-nums flex items-center justify-center">{newBelow > 99 ? '99+' : newBelow}</span>}
+          {newBelow > 0 && <span className="lg-ink min-w-[24px] h-6 px-1.5 rounded-full bg-[#141900] text-white text-[14px] font-semibold tabular-nums flex items-center justify-center">{newBelow > 99 ? '99+' : newBelow}</span>}
           <ArrowDown size={22} strokeWidth={2} aria-hidden="true" />
         </button>
       )}
@@ -1803,20 +1803,20 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
             {successorId ? (
               <>
                 <p className="text-[18px] leading-snug mt-3" style={{ color: INK }}>{tr("It continues as a new community where posts are end-to-end encrypted and our server does not store them. Joining is your choice.")}</p>
-                <button type="button" onClick={follow} disabled={moving === 'working'} className={`${btn} mt-3 px-6 bg-[#15171c] lg-ink text-white hover:bg-[#2a2d34] disabled:bg-[#e4e7ec] disabled:text-[#3d424b]`}>
+                <button type="button" onClick={follow} disabled={moving === 'working'} className={`${btn} mt-3 px-6 bg-[#141900] lg-ink text-white hover:bg-[#292e17] disabled:bg-[#e8e8e6] disabled:text-[#4b4f3b]`}>
                   {moving === 'working' ? tr("Joining…") : tr("Join the encrypted community")}
                 </button>
               </>
             ) : isAdmin ? (
               moving === 'idle' ? (
-                <button type="button" onClick={() => { setMoveError(''); setMoving('confirm'); }} className={`${btn} mt-3 px-6 bg-[#15171c] lg-ink text-white hover:bg-[#2a2d34]`}>
+                <button type="button" onClick={() => { setMoveError(''); setMoving('confirm'); }} className={`${btn} mt-3 px-6 bg-[#141900] lg-ink text-white hover:bg-[#292e17]`}>
                   {tr("Re-create it end-to-end encrypted")}
                 </button>
               ) : (
                 <div className="mt-3" data-testid="legacy-recreate-confirm">
                   <p className="text-[18px] leading-snug" style={{ color: INK }}>{tr("A new community starts with the same name, and its posts are end-to-end encrypted. Members are not added for them: each one sees a button here to join. Old posts are not copied.")}</p>
                   <div className="flex flex-wrap gap-2 mt-3">
-                    <button type="button" onClick={recreate} disabled={moving === 'working'} className={`${btn} px-6 bg-[#15171c] lg-ink text-white hover:bg-[#2a2d34] disabled:bg-[#e4e7ec] disabled:text-[#3d424b]`}>
+                    <button type="button" onClick={recreate} disabled={moving === 'working'} className={`${btn} px-6 bg-[#141900] lg-ink text-white hover:bg-[#292e17] disabled:bg-[#e8e8e6] disabled:text-[#4b4f3b]`}>
                       {moving === 'working' ? tr("Creating…") : tr("Create the encrypted community")}
                     </button>
                     <button type="button" onClick={() => setMoving('idle')} disabled={moving === 'working'} className={`${btn} lg-pill rounded-full`} style={{ color: INK }}>{tr("Cancel")}</button>
@@ -1868,7 +1868,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                     {tr("You can recreate this channel: every member is added to a new encrypted channel at once. Posts of the old one stay on the devices that still have it.")}
                   </p>
                   <button type="button" onClick={() => { void recreateChannel(); }} disabled={restoring || !online} aria-busy={restoring}
-                    className="mt-2 w-full min-h-[44px] rounded-full text-[14.5px] font-semibold text-white disabled:opacity-60" style={{ background: '#15171c' }} data-testid="mls-recreate-button">
+                    className="mt-2 w-full min-h-[44px] rounded-full text-[14.5px] font-semibold text-white disabled:opacity-60" style={{ background: '#141900' }} data-testid="mls-recreate-button">
                     {restoring ? tr("Recreating…") : tr("Recreate the encrypted channel")}
                   </button>
                   {recreateError && <p className="mt-1.5 text-[13.5px]" style={{ color: '#b42318' }} role="alert">{tr(recreateError)}</p>}
@@ -1880,13 +1880,13 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
             {tr("Write a post")}
           </label>
           {replyTo && (
-            <div className="lg-card flex items-center gap-2 mb-2 border-l-[3px] border-[#15171c] rounded-2xl pl-3 pr-1 py-1.5">
+            <div className="lg-card flex items-center gap-2 mb-2 border-l-[3px] border-[#141900] rounded-2xl pl-3 pr-1 py-1.5">
               <span className="flex-1 min-w-0 text-[14.5px] truncate" style={{ color: INK_SOFT }}>{tr("Replying to: {text}", { text: replyTo.snippet || tr("Message") })}</span>
               <button type="button" onClick={() => setReplyTo(null)} className="icon-btn w-9 h-9 grid place-items-center rounded-full hover:bg-black/[0.05]" aria-label={tr("Cancel reply")}><X size={16} /></button>
             </div>
           )}
           {!mayWrite && communityLoaded && myRank === null && !about.isPrivate && (
-            <button type="button" disabled={joining} onClick={() => void joinCommunity()} className="mb-2 w-full min-h-[44px] rounded-2xl bg-[#15171c] lg-ink text-white text-[15px] font-semibold disabled:opacity-50">{joining ? tr("Joining...") : tr("Join community")}</button>
+            <button type="button" disabled={joining} onClick={() => void joinCommunity()} className="mb-2 w-full min-h-[44px] rounded-2xl bg-[#141900] lg-ink text-white text-[15px] font-semibold disabled:opacity-50">{joining ? tr("Joining...") : tr("Join community")}</button>
           )}
           {!mayWrite && communityLoaded && myRank === null && about.isPrivate && (
             <p className="mb-2 text-[16px] leading-snug" style={{ color: INK_SOFT }} role="note">{tr("Only members can post here.")}</p>
@@ -1935,7 +1935,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
             aria-autocomplete="list"
             aria-activedescendant={mention && mentionList.length ? `mention-${communityId}-${mentionRow}` : undefined}
             placeholder={slowLeft > 0 ? tr("Wait {time}", { time: formatWait(slowLeft) }) : channelTitle ? tr("Message in {channel}", { channel: channelTitle }) : tr("Write your message here")}
-            className="lg-composer w-full rounded-[24px] outline-none px-5 py-3 text-[18px] leading-relaxed resize-none placeholder:text-[#5b606b]"
+            className="lg-composer w-full rounded-[24px] outline-none px-5 py-3 text-[18px] leading-relaxed resize-none placeholder:text-[#626554]"
             style={{ color: INK }}
           />
           </div>
@@ -1963,7 +1963,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                 {attaching && <span className="text-[14px] truncate" style={{ color: INK_SOFT }} role="status">{attaching}</span>}
               </>
             )}
-            <button type="submit" disabled={!draft.trim()} className={`${btn} ml-auto px-6 rounded-full bg-[#15171c] lg-ink text-white hover:bg-[#2a2d34] disabled:bg-[#e4e7ec] disabled:text-[#3d424b]`}>
+            <button type="submit" disabled={!draft.trim()} className={`${btn} ml-auto px-6 rounded-full bg-[#141900] lg-ink text-white hover:bg-[#292e17] disabled:bg-[#e8e8e6] disabled:text-[#4b4f3b]`}>
               {tr("Send")}
             </button>
           </div>
@@ -1983,7 +1983,7 @@ function PostItem({ anchor, failed, mine, mentionsMe, flash, label, onMenu, chil
       id={anchor}
       aria-label={label}
       data-mentions-me={mentionsMe || undefined}
-      className={`lg-card rounded-2xl px-4 py-3 scroll-mt-24 transition-shadow duration-500 ${failed ? 'ring-1 ring-[#9b1c16] bg-[#fdf3f2]' : mentionsMe ? 'ring-1 ring-[#e3c272] bg-[#fffaf0] shadow-[inset_3px_0_0_#c9962e]' : mine ? 'ring-1 ring-[#c9d6f2] bg-[#f4f7fe]' : ''} ${flash ? 'ring-2 !ring-[#15171c] shadow-[0_0_0_6px_rgba(21,23,28,0.08)]' : ''}`}
+      className={`lg-card rounded-2xl px-4 py-3 scroll-mt-24 transition-shadow duration-500 ${failed ? 'ring-1 ring-[#9b1c16] bg-[#fdf3f2]' : mentionsMe ? 'ring-1 ring-[#e3c272] bg-[#fffaf0] shadow-[inset_3px_0_0_#c9962e]' : mine ? 'ring-1 ring-[#faffe6] bg-[#faffe6]' : ''} ${flash ? 'ring-2 !ring-[#141900] shadow-[0_0_0_6px_rgba(21,23,28,0.08)]' : ''}`}
       style={{ WebkitTouchCallout: 'none' }}
     >
       {children}
@@ -2003,9 +2003,9 @@ function AccessStep({ done, label }: { done: boolean; label: string }) {
       <span
         aria-hidden
         className="grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full"
-        style={done ? { background: 'conic-gradient(from 210deg, #f6e3a1, #c9a24a, #fff4cc, #b98320, #f6e3a1)' } : { border: '1.5px solid #c4c8cf' }}
+        style={done ? { background: 'conic-gradient(from 210deg, #f6e3a1, #c9a24a, #fff4cc, #b98320, #f6e3a1)' } : { border: '1.5px solid #b6b8b0' }}
       >
-        {done && <svg width="10" height="10" viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3L9.5 3.8" fill="none" stroke="#0b0d12" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+        {done && <svg width="10" height="10" viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3L9.5 3.8" fill="none" stroke="#141900" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>}
       </span>
       <span style={{ color: done ? INK : INK_SOFT }}>{label}</span>
     </li>

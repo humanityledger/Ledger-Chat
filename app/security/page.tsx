@@ -172,7 +172,7 @@ export default async function SecurityPage() {
               <h2 className={s.h2} id="report-title">{__t("Found a vulnerability?")}</h2>
               <p className={s.body}>{__t("Report it privately, first. Please do not open a public issue. The disclosure policy is in the trust centre.")}</p>
               <a className={s.btn} href={EXTERNAL_LINKS.github.security} target="_blank" rel="noopener noreferrer">{__t("Report privately on GitHub")}<Arrow /></a>
-              <p style={{ marginTop: 20 }}><a href="/trust#disclosure" style={{ color: '#fff', textDecoration: 'underline' }}>{__t("Read the disclosure policy")}</a></p>
+              <p style={{ marginTop: 20 }}><a href="/trust#disclosure" style={{ color: '#fff9f2', textDecoration: 'underline' }}>{__t("Read the disclosure policy")}</a></p>
             </div>
           </div>
         </section>
