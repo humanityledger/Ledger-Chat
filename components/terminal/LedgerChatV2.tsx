@@ -28,7 +28,7 @@ import { SIGNAL_SKEW_CROSS_DEVICE_MS, SIGNAL_SKEW_SAME_CLOCK_MS, signalBelongsTo
 import { BUSY_HEARTBEAT_MS, BUSY_TTL_MS, CALL_TABS_CHANNEL, busyElsewhere, fromCalledPeer, isAnswerDial, readCallTabsMessage, ringMayPlay, stopsRingHere } from '@/lib/calls/ring-guard';
 import { CallsIcon, ChatsIcon, CommunitiesIcon, ContactsIcon, PaymentsIcon, SettingsIcon, StatusIcon } from '@/components/chat/icons/LedgerIcons';
 import { pinLockEnabled } from '@/lib/auth/pin-lock';
-import { walletAddressFromQr } from '@/lib/chat/wallet-qr';
+import { classifyChatScan } from '@/lib/scan/chatScan';
 import { BootWait } from '@/components/layout/BootWait';
 import { MapPin, Copy, LogOut, Trash2, UserPlus, Settings, Clock, Lock, Bell, Users, AlertTriangle, ChevronRight, Wifi, Zap, X, Bookmark } from 'lucide-react';
 import React, { useState, useEffect, useRef, useCallback, useMemo, useDeferredValue } from 'react';
@@ -145,7 +145,7 @@ import { StickerSceneHost } from '@/components/chat/StickerSceneHost';
 import { useT } from '@/lib/i18n/client';
 // Panels, sheets and tabs that open on demand load on demand: less JavaScript to parse and keep
 // in memory when the chat opens (the emoji picker and QR scanner alone are several hundred KB).
-const QrScanner = dynamic(() => import('@/components/terminal/QrScanner').then(m => m.QrScanner), { ssr: false });
+const ScanCodeSheet = dynamic(() => import('@/components/scan/ScanCodeSheet').then(m => m.ScanCodeSheet), { ssr: false });
 const LedgerSettingsFull = dynamic(() => import('@/components/chat/LedgerSettingsFull').then(m => m.LedgerSettingsFull), { ssr: false });
 const LedgerChatProfile = dynamic(() => import('@/components/chat/LedgerChatProfile').then(m => m.LedgerChatProfile), { ssr: false });
 const LedgerChatVaultManager = dynamic(() => import('@/components/chat/LedgerChatVaultManager').then(m => m.LedgerChatVaultManager), { ssr: false });
@@ -11584,19 +11584,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
       {(showScanner && isMounted && typeof document !== 'undefined')
         ? createPortal(
-        <div className="fixed inset-0 z-[200000] lg-canvas flex flex-col items-center justify-center p-6 animate-in fade-in duration-200">
-           <div className="w-full max-w-sm">
-               <div className="flex justify-between items-center mb-3">
-                   <h3 className="text-[19px] font-semibold tracking-[-0.015em] text-[#141900]">{tr("Scan a code")}</h3>
-                   <button type="button" onClick={() => setShowScanner(false)} aria-label={tr("Close")} className="icon-btn w-10 h-10 flex items-center justify-center hover:bg-[#f2ede4] rounded-full transition-colors text-[#141900]">
-                     <X size={18} strokeWidth={1.9} />
-                   </button>
-               </div>
-               <p className="text-[15px] text-[#626554] leading-relaxed mb-6">
-                 {tr("Scan a Ledger Chat code or any wallet's address code to start a chat and save the contact, or the code shown on your computer to sign in there.")}
-               </p>
-               <QrScanner mode="scan" onScanSuccess={async (text) => {
-                  if (text.includes('?s=') || text.includes('?uuid=') || text.includes('ledgerchat.org/connect') || text.includes('ledgerchat.org/connect') || text.includes('session=')) {
+        // Design 049 (23 Dec 2026): the board's «Escanear» with the ld pieces (components/scan/ScanCodeSheet.tsx).
+        // What a code does is unchanged; lib/scan/chatScan.ts names the two kinds the sheet lists.
+        <ScanCodeSheet onClose={() => setShowScanner(false)} onScan={async (text) => {
+                  const scan = classifyChatScan(text);
+                  if (scan.kind === 'device') {
                     toast.loading(tr("Signing in on your computer"), { id: 'link-device' });
                     const result = await completeSessionHandshake(
                       text,
@@ -11617,13 +11609,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     // code (bare address, EIP-681 ethereum: URI, wallet or explorer link) is reduced
                     // to the address. Then the new chat opens with "Save contact" ready, so a
                     // person met at a meeting is one scan and one name away.
-                    const isLedgerLink = /ledgerchat\.org\/u|^@/i.test(text.trim());
-                    const wallet = isLedgerLink ? null : walletAddressFromQr(text);
-                    if (!isLedgerLink && !wallet && !looksLikeUsername(text.trim())) {
+                    if (scan.kind === 'none') {
                       toast.error(tr("This code holds no wallet address or Ledger Chat link."));
                       return;
                     }
-                    const peer = wallet ?? text;
+                    const { peer, wallet } = scan;
                     if (!client) { toast.error(tr("Ledger Chat is still connecting. Try again in a moment.")); return; }
                     await handleStartConversationWithPeer(peer);
                     if (wallet && client) {
@@ -11632,9 +11622,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                       setShowSaveContactModal(true);
                     }
                   }
-                }} />
-           </div>
-        </div>,
+                }} />,
         document.body
       ) : null}
 

@@ -212,14 +212,14 @@ screen('Novedades.dc.html', 'Novedades', header('Novedades'), f'''
     {news('3 dic', 'Nuevo logo', 'Dos burbujas, la tuya y la de la otra persona. Donde se cruzan, lo que compartís.')}
     <a href="#" class="lk" style="align-self: center; font-size: 14px">Ver todo el historial de cambios</a>''')
 
-# Escáner universal
+# Escáner universal (049). Ola 80: solo lo que reconoce el escáner del chat (lib/scan/chatScan.ts): contactos y dispositivos.
 page('Escaner.dc.html', 'Escáner universal', f'''<div class="scr" style="background: #15171c">
-  <header class="hdr" style="background: #15171c; border-bottom-color: #2b2f38"><button type="button" class="ib" aria-label="Cerrar">{svg('<path d="M6 6l12 12M18 6L6 18"></path>', '#ffffff', 20, '2')}</button><h1 class="ttl mx" style="color: #ffffff">Escanear</h1>{ib('image', 'Elegir de la galería', '#ffffff')}</header>
+  <header class="hdr" style="background: #15171c; border-bottom-color: #2b2f38"><button type="button" class="ib" aria-label="Cerrar">{svg('<path d="M6 6l12 12M18 6L6 18"></path>', '#ffffff', 20, '2')}</button><h1 class="ttl mx" style="color: #ffffff">Escanear</h1>{ib('image', 'Elegir una imagen', '#ffffff')}</header>
   <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px"><div style="width: 280px; height: 280px; border-radius: 24px; border: 2px solid rgba(255,255,255,0.7); box-sizing: border-box" role="img" aria-label="Visor de la cámara"></div></div>
   <div style="flex: none; padding: 16px 16px 28px; background: #1d2026; border-radius: 16px 16px 0 0">
     <p style="margin: 0 0 12px; font-size: 13px; line-height: 19px; color: #c9ced6">Reconoce:</p>
-    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">{''.join(f'<div style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: #2b2f38; color: #f2f4f7; font-size: 13px">{svg(P[i], "#f2f4f7", 16)}{l}</div>' for i, l in [('user', 'Contactos'), ('device', 'Dispositivos'), ('users', 'Comunidades'), ('lock', 'Pagos')])}</div>
-    <p style="margin: 12px 0 0; font-size: 12.5px; line-height: 17px; color: #a3a9b4">Antes de abrir nada te decimos qué es. Un código de pago nunca envía dinero sin que lo confirmes.</p>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">{''.join(f'<div style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: #2b2f38; color: #f2f4f7; font-size: 13px">{svg(P[i], "#f2f4f7", 16)}{l}</div>' for i, l in [('user', 'Contactos'), ('device', 'Dispositivos')])}</div>
+    <p style="margin: 12px 0 0; font-size: 12.5px; line-height: 17px; color: #a3a9b4">Escanea un código de Ledger Chat o el código de dirección de cualquier cartera para iniciar un chat y guardar el contacto, o el código que aparece en tu ordenador para iniciar sesión allí. La imagen se lee en este dispositivo y no se guarda.</p>
   </div>
 </div>''')
 

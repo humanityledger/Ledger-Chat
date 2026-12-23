@@ -7639,5 +7639,6 @@
  "Nothing counted yet this month.": "本月尚未统计任何数据。",
  "Video calls start at 360p, 15 frames per second": "视频通话以 360p、每秒 15 帧开始",
  "Counted on this device and never sent.": "仅在此设备上统计，从不发送。",
- "Messages and the wallet are not counted here: their libraries do not report what they use.": "消息和钱包不在此统计：它们使用的库不报告用量。"
+ "Messages and the wallet are not counted here: their libraries do not report what they use.": "消息和钱包不在此统计：它们使用的库不报告用量。",
+ "Recognises:": "可识别："
 }

@@ -14,6 +14,7 @@
  *   /chat?e2e=chatlist&state=contacts  the Contacts tab (188): how many, verified people, the rest
  *   /chat?e2e=chatlist&q=planos        the search on this device with results (045)
  *   /chat?e2e=chatlist&q=presupuesto%20obra  the search with no result (046)
+ *   /chat?e2e=chatlist&state=scan      «Scan a code» open over the list (049); with no camera it shows its error state
  *   /chat?e2e=chatlist&state=stories   the stories row above the list (040): yours, unseen, seen
  *   /chat?e2e=chatlist&state=select    two chats selected (056): Stop selecting, how many, the bar
  *   /chat?e2e=chatlist&state=folders  the folder chips and the Folders sheet (052)
@@ -40,6 +41,7 @@ import { DEFAULT_CHAT_THEME_ID, chromeTone, findChatTheme, isChatThemeId } from 
 import { ChatListRow, formatRowTime } from '@/components/chat/list/ChatListRow';
 import { ChatListFilterEmpty, ChatListFilters, ChatListInboxEmpty, ChatListLoading, ChatListSection, type ListFilter } from '@/components/chat/list/ChatListChrome';
 import { ChatFolderEditor, ChatFoldersSheet } from '@/components/chat/list/ChatFolders';
+import { ScanCodeSheet } from '@/components/scan/ScanCodeSheet';
 import { folderIdOfFilter, inFolder, type ChatFolder } from '@/lib/chat/chat-folders';
 import { ArchivedHeader, ArchivedNote } from '@/components/chat/list/ArchivedChats';
 import { ContactsList } from '@/components/chat/list/ContactsList';
@@ -202,6 +204,8 @@ function ChatList({ empty, loading, archived = false, stories = false, select = 
           onDelete={() => setSelection(null)}
         />
       )}
+      {/* &state=scan (049): the chat's scanner, as LedgerChatV2 opens it from «Scan a code». */}
+      {param('state') === 'scan' && <ScanCodeSheet onClose={() => undefined} onScan={() => undefined} />}
       {folderState && (
         <>
           <ChatFoldersSheet
