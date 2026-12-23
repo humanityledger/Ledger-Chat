@@ -7639,5 +7639,10 @@
  "Nothing counted yet this month.": "В этом месяце пока ничего не учтено.",
  "Video calls start at 360p, 15 frames per second": "Видеозвонки начинаются в 360p, 15 кадров в секунду",
  "Counted on this device and never sent.": "Считается на этом устройстве и никуда не отправляется.",
- "Messages and the wallet are not counted here: their libraries do not report what they use.": "Сообщения и кошелёк здесь не учитываются: их библиотеки не сообщают, сколько данных используют."
+ "Messages and the wallet are not counted here: their libraries do not report what they use.": "Сообщения и кошелёк здесь не учитываются: их библиотеки не сообщают, сколько данных используют.",
+ "New device on your account": "Новое устройство в вашем аккаунте",
+ "A computer has been linked to your account. If it was you, there is nothing to do.": "К вашему аккаунту привязан компьютер. Если это были вы, ничего делать не нужно.",
+ "Approved from": "Подтверждено с",
+ "Another of your devices": "Другое ваше устройство",
+ "It was me": "Это был я"
 }
