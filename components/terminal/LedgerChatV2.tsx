@@ -87,6 +87,7 @@ import { sendBurnSeconds } from '@/lib/chat/autoDelete';
 import { deriveCallLog, callLogMessages, decodeCallEntry, callEntryLabel, isCallSignal, CALL_LOG_PREFIX, latestCall, callEntryAt, encodeCallEntry, type CallSignal } from '@/lib/chat/callLog';
 import { startDeviceSync, stopDeviceSync, handleDeviceSyncMessage, syncDeviceSync, setSynced, getSynced, getDeviceStore, DEVICE_SYNC_EVENT, type DeviceSyncEventDetail } from '@/lib/sync/runtime';
 import { bellCount } from '@/lib/notifications/inbox';
+import { backoffDelay } from '@/lib/net/retry';
 import { HISTORY_RELAYED_EVENT, HISTORY_REQUEST_EVENT, type HistoryRelayedDetail, type HistoryRequestDetail } from '@/lib/sync/history-relay-runtime';
 import { vault } from '@/lib/core/SecureVault';
 import { getLocalContacts, saveLocalContact, resolveContactName, LocalContact } from '@/lib/wallet/localAddressBook';
@@ -7905,7 +7906,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           );
           if (!cancelled) {
             streamRestarts++;
-            const backoffMs = Math.min(1000 * Math.pow(1.5, streamRestarts), 15000);
+            // M-055 (23 Dec 2026): same growth and cap as before, with jitter, so that thousands of
+            // clients cut off together do not all come back in the same instant (lib/net/retry.ts).
+            const backoffMs = backoffDelay(streamRestarts, { baseMs: 1000, factor: 1.5, maxMs: 15_000, jitter: 'equal' });
             diag('stream_restart', { n: streamRestarts, inMs: Math.round(backoffMs), groupInactive: isGroupInactive, error: errMsg.slice(0, 100) });
             if (!isGroupInactive) {
                console.warn('[Chat] global stream failed (will retry):', e);
