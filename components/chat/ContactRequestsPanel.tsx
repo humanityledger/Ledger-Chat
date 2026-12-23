@@ -14,8 +14,13 @@
  * shares the site only; "Your contacts" (197) says what is true: the app never reads the phone's
  * address book (no Contacts API call anywhere in the code).
  *
- * Not copied from the boards, because the code does not have them: communities in common and account
- * age (183), withdrawing a sent request (189, no API), comparing safety numbers on the first chat (186).
+ * Communities in common (196, 23 Dec 2026, ficha docs/plan/fichas/196-en-comun.md): a row on a request
+ * the server holds, and the list behind it (components/chat/CommunitiesInCommon.tsx). Not on a first
+ * message held by the shield: our server does not know who wrote it, and asking would tell it.
+ *
+ * Not copied from the boards, because the code does not have them: contacts in common (196, waits for the
+ * operator), account age (183, 091), withdrawing a sent request (189, no API), comparing safety numbers on
+ * the first chat (186).
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -33,6 +38,7 @@ import s from './sheets/HumanSheet.module.css';
 import { useSheetMotion } from '@/lib/ui/sheet-motion';
 import { ConfirmDialog } from './ui/ConfirmDialog';
 import { LdBar, LdButton, LdCard, LdHeader, LdNote, LdRow, LdSection, LdSegmented, LdStatus } from '@/components/ledger-ds';
+import { CommunitiesInCommonList, InCommonRow, useCommunitiesInCommon } from './CommunitiesInCommon';
 
 interface ContactRequest {
   id: string;
@@ -66,6 +72,7 @@ type View =
   | { kind: 'list' }
   | { kind: 'request'; req: ContactRequest }
   | { kind: 'held'; peer: string }
+  | { kind: 'in-common'; peer: string; name: string; from: View }
   | { kind: 'sent' }
   | { kind: 'sent-one'; req: ContactRequest }
   | { kind: 'invite' }
@@ -261,6 +268,22 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted, onInboxRe
     : s === 'not-accepted' ? <LdStatus kind="danger">{t('Not accepted')}</LdStatus>
     : <LdStatus kind="muted">{t('Waiting for an answer')}</LdStatus>;
 
+  // Communities in common (196): asked once for the person of the open request. Only for requests the
+  // server already holds: a first message held by the shield came through XMTP, and asking about its
+  // sender would tell our server who wrote to you.
+  const inCommonPeer = view.kind === 'request' ? view.req.user.address : view.kind === 'in-common' ? view.peer : null;
+  const inCommon = useCommunitiesInCommon(inCommonPeer ? inCommonPeer.toLowerCase() : null);
+
+  // ── Communities in common (196) ────────────────────────────────────────
+  if (view.kind === 'in-common') {
+    const from = view.from;
+    return (
+      <Shell onClose={onClose} onBack={() => setView(from)} title={t('In common')} subtitle={t('With {name}', { name: view.name })}>
+        <CommunitiesInCommonList list={inCommon.status === 'ready' ? inCommon.list : []} />
+      </Shell>
+    );
+  }
+
   // ── One request (183) ──────────────────────────────────────────────────
   if (view.kind === 'request') {
     const r = view.req;
@@ -289,6 +312,7 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted, onInboxRe
           <LdCard>
             <LdRow title={t('Verified person')} trailing={verifiedStatus(r.user.isVerified)} />
             <LdRow title={t('Request sent')} trailing={<span className="ld-meta">{age(r.createdAt)}</span>} />
+            <InCommonRow state={inCommon} onOpen={() => setView({ kind: 'in-common', peer: r.user.address, name: r.user.nickname || short(r.user.address), from: view })} />
           </LdCard>
         </div>
       </Shell>

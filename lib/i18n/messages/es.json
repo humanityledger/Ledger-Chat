@@ -7655,5 +7655,10 @@
  "This list comes from the links people sent you in your chats and stays on this device. View opens the invitation page on our server; the community knows nothing until you join.": "Esta lista sale de los enlaces que te mandaron en tus chats y se queda en este dispositivo. Ver abre la página de la invitación en nuestro servidor; la comunidad no sabe nada hasta que entras.",
  "Invites you · code {code}": "Te invita · código {code}",
  "{name} is calling you": "{name} te llama",
- "End the call with {name} and answer": "Colgar a {name} y responder"
+ "End the call with {name} and answer": "Colgar a {name} y responder",
+ "Communities in common": "Comunidades en común",
+ "Could not be checked": "No se pudo comprobar",
+ "In common": "En común",
+ "With {name}": "Con {name}",
+ "Only communities you are both in. Their member lists already show this to every member.": "Solo las comunidades en las que estáis los dos. Sus listas de miembros ya lo muestran a cada miembro."
 }

@@ -152,6 +152,8 @@ const HARNESS = [
   ['harness-chatlist-contacts', '/chat?e2e=chatlist&state=contacts'],
   // Design 049: «Scan a code» (no camera in the runner: its error state).
   ['harness-chatlist-scan', '/chat?e2e=chatlist&state=scan'],
+  // Design 196: communities in common with someone who asked to talk to you.
+  ['harness-chatlist-in-common', '/chat?e2e=chatlist&state=in-common'],
   ['harness-chatlist-search', '/chat?e2e=chatlist&q=planos'],
   ['harness-chatlist-search-empty', '/chat?e2e=chatlist&q=presupuesto%20obra'],
   ['harness-chatlist-stories', '/chat?e2e=chatlist&state=stories'],
