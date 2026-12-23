@@ -11,6 +11,7 @@ import { requireWallet } from '@/lib/security/requireWallet';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { redactXmtpError } from '@/lib/xmtp/syncErrors';
 import { bumpCounter } from '@/lib/ops/counters';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +26,8 @@ export async function POST(req: NextRequest) {
   if (auth.errorResponse) return new NextResponse(null, { status: 204 });
   const rl = await checkRateLimit(auth.walletAddress.toLowerCase(), { max: 20, windowSec: 60, prefix: 'rl:delivery-report' });
   if (!rl.allowed) return new NextResponse(null, { status: 204 });
-  const body = await req.json().catch(() => ({}));
+  const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+  if (refused) return refused;
   const kind = KINDS.has(body?.kind) ? body.kind : 'other';
   const browser = BROWSERS.has(body?.browser) ? body.browser : 'other';
   const error = redactXmtpError(typeof body?.error === 'string' ? body.error : 'unknown');

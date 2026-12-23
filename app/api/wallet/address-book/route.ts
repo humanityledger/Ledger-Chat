@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { getAddressBook, addToAddressBook, updateAddressBookEntry, deleteAddressBookEntry, toggleFavorite, exportAddressBookToCSV } from '@/lib/wallet/addressBook';
+import { readJson } from '@/lib/security/readJson';
 
 /**
  * GET /api/wallet/address-book
@@ -62,7 +63,8 @@ export async function POST(request: NextRequest) {
     }
     const userId = (session!.user as any).id as string;
 
-    const body = await request.json();
+    const { body, refused } = await readJson<any>(request);
+    if (refused) return refused;
     const { name, address, ensName, label, note, isFavorite } = body;
 
     if (!name || !address) {
@@ -105,7 +107,8 @@ export async function PATCH(request: NextRequest) {
     }
     const userId = (session!.user as any).id as string;
 
-    const body = await request.json();
+    const { body, refused } = await readJson<any>(request);
+    if (refused) return refused;
     const { id, name, label, note, isFavorite, toggleFavoriteFlag } = body;
 
     if (!id) {

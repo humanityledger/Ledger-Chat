@@ -7,6 +7,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 const NO_STORE = { 'Cache-Control': 'no-store' };
@@ -28,7 +29,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const w = await who(req);
   if (!w) return NextResponse.json({ error: 'Sign in with your Ethereum wallet.' }, { status: 401, headers: NO_STORE });
-  const body = await req.json().catch(() => ({}));
+  const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+  if (refused) return refused;
   if (body?.ack !== true) return NextResponse.json({ error: 'Invalid request.' }, { status: 400, headers: NO_STORE });
   const m = await prisma.alphaMember.findUnique({ where: { walletAddress: w } });
   if (!m || m.revokedAt) return NextResponse.json({ error: 'This account has no closed alpha invitation.' }, { status: 403, headers: NO_STORE });

@@ -2,6 +2,7 @@
 import { createRequire } from 'module';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +26,8 @@ export async function POST(req: NextRequest) {
   const rl = await checkRateLimit(caller, { max: 60, windowSec: 600, prefix: 'rl:push-self' });
   if (!rl.allowed) return NextResponse.json({ skipped: true, reason: 'rate_limited' }, { status: 429 });
 
-  const payload = await req.json().catch(() => ({}));
+  const { body: payload, refused } = await readJson<any>(req, { allowEmpty: true });
+  if (refused) return refused;
   const { toAddress, title, body, url } = payload ?? {};
   if (typeof toAddress === 'string' && toAddress && toAddress.toLowerCase() !== caller) {
     return NextResponse.json({ error: 'Notifications can only be sent to your own devices.' }, { status: 403 });

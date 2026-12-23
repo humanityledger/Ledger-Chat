@@ -3,6 +3,7 @@ import { verifyJWT } from '@/lib/jwt';
 import { QR_UUID_RE, hashClaim, qrClaimKey, qrEphKey, qrSessionKey, sameHash, takeOnce } from '@/lib/security/qrLogin';
 import { addDevice, DEVICE_ID_RE } from '@/lib/auth/linkedDevices';
 import { revokeFingerprint, tokenFingerprint } from '@/lib/security/sessionRevocation';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,7 +27,9 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST(req: NextRequest) {
   try {
-    const { uuid, claim } = await req.json().catch(() => ({}));
+    const read = await readJson<any>(req, { allowEmpty: true });
+    if (read.refused) return read.refused;
+    const { uuid, claim } = read.body;
     if (typeof uuid !== 'string' || !QR_UUID_RE.test(uuid) || typeof claim !== 'string' || claim.length < 32 || claim.length > 200) {
       return NextResponse.json({ error: 'Invalid sign-in request' }, { status: 400 });
     }

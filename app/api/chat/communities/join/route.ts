@@ -7,6 +7,7 @@ import { verifyCryptographicInvite } from '@/lib/crypto/CommunityInviteEngine';
 import { setOnce } from '@/lib/security/qrLogin';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { addJoinRequest } from '@/lib/communities/join-requests';
+import { readJson } from '@/lib/security/readJson';
 
 /** Roles an invite may grant. ADMIN is never handed out by a link. */
 const INVITE_ROLES = new Set(['MEMBER', 'VIP', 'CONTRIBUTOR', 'MODERATOR']);
@@ -29,7 +30,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Too many attempts to join. Wait a minute and try again.', code: 'RATE_LIMITED' }, { status: 429 });
     }
 
-    const body = await req.json().catch(() => ({}));
+    const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+    if (refused) return refused;
 
     // Following a legacy community to its re-creation on MLS (lib/communities/legacy.ts): a member
     // of the old community joins the new one without an invite code. Each member decides; nobody is
@@ -71,6 +73,9 @@ export async function POST(req: NextRequest) {
 
     // ── PATH A: Cryptographic Invite Token (#96–99) ──────────────────────────
     if (rawToken) {
+      if (typeof rawToken !== 'string' || rawToken.length > 4_096) {
+        return NextResponse.json({ error: 'This invite is not valid.', code: 'INVALID_CRYPTOGRAPHIC_INVITE' }, { status: 400 });
+      }
       const verification = verifyCryptographicInvite(rawToken);
       if (!verification.valid || !verification.payload) {
         return NextResponse.json({

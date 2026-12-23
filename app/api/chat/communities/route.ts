@@ -14,6 +14,7 @@ import {
 } from '@/lib/communities/in-memory-communities';
 import { canRecreate, legacyPostsClosed, serverStoredCreationAllowed } from '@/lib/communities/legacy';
 import { isOpenCommunity, OPEN_CODE, OPEN_STAYS_OPEN, openCreationAllowed } from '@/lib/communities/open';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -150,7 +151,8 @@ export async function POST(req: NextRequest) {
     const suspended = await refuseIfSuspended(caller);
     if (suspended) return suspended;
 
-    const body = await req.json().catch(() => ({}));
+    const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+    if (refused) return refused;
     const name = clean(body?.name, MAX_NAME);
     if (!name) return NextResponse.json({ error: 'Name required' }, { status: 400 });
     const description = clean(body?.description, MAX_DESCRIPTION);
@@ -290,7 +292,8 @@ export async function PATCH(req: NextRequest) {
     if (auth.errorResponse) return auth.errorResponse;
     const caller = auth.walletAddress;
 
-    const body = await req.json().catch(() => null);
+    const { body, refused } = await readJson<any>(req);
+    if (refused) return refused;
     if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Invalid body' }, { status: 400 });
     const { communityId, action, isPrivate } = body;
     // Frozen or removed by Ledger Chat: nothing changes until the operator lifts it.

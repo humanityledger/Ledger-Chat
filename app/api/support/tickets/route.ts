@@ -4,6 +4,7 @@ import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { loadWordlist } from '@/lib/safety/secret-guard';
 import { validateNewTicket, hasUnseenReply, TICKETS_PER_DAY } from '@/lib/support/policy';
 import { createTicket, countTicketsSince, listTicketsFor, notifyOperator } from '@/lib/support/store';
+import { readJson } from '@/lib/security/readJson';
 
 /**
  * Support tickets of the signed-in person (16 Dec 2026, docs/plan/PROMPT_MODERACION_Y_SOPORTE.md).
@@ -39,7 +40,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'You opened several tickets today. Add to an open one, or try again tomorrow.', code: 'RATE_LIMITED' }, { status: 429, headers: NO_STORE });
   }
 
-  const body = await req.json().catch(() => ({}));
+  const { body, refused } = await readJson<any>(req, { allowEmpty: true, allowNul: true });
+  if (refused) return refused;
   const checked = validateNewTicket(body, await loadWordlist());
   if (!checked.ok) return NextResponse.json({ error: checked.error, code: checked.code }, { status: 400, headers: NO_STORE });
 

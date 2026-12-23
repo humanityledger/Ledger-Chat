@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { validateSecureRequest } from '@/lib/security/premium-security';
 import { logProvenanceEvent, ProvenanceEventType } from '@/lib/aztec/provenanceIndexer';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,7 +9,8 @@ const ALLOWED_TYPES: ProvenanceEventType[] = ['LEDGER_CHAT_SYNC', 'PORTFOLIO_ACC
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const { body, refused } = await readJson<any>(req);
+    if (refused) return refused;
     const { type, details } = body;
 
     if (!ALLOWED_TYPES.includes(type)) {

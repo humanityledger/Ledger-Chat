@@ -107,8 +107,50 @@ describe('checkCsrf — fails closed on state-changing API calls', () => {
     expect(checkCsrf(mutation({ 'sec-fetch-site': 'same-origin' }))).toBeNull();
   });
 
-  it('allows a same-site mutation', () => {
-    expect(checkCsrf(mutation({ 'sec-fetch-site': 'same-site' }))).toBeNull();
+  it('allows a same-site mutation only from the apex or its www, never from another subdomain', () => {
+    const from = (origin?: string) => checkCsrf(mutation({ 'sec-fetch-site': 'same-site', cookie: 'hl_session=x', ...(origin ? { origin } : {}) }))?.status ?? 200;
+    expect(from('https://www.ledger.example')).toBe(200);
+    expect(from('https://ledger.example')).toBe(200);
+    for (const o of ['https://old.ledger.example', 'https://www.ledger.example.evil.example', 'http://ledger.example', 'https://ledger.example:8443', 'null', undefined]) expect(from(o), String(o)).toBe(403);
+  });
+
+  it('without Origin, our cookie is not enough when the Referer names another page', () => {
+    const from = (referer?: string, cookie = 'hl_session=x') => checkCsrf(mutation({ cookie, ...(referer ? { referer } : {}) }))?.status ?? 200;
+    // The return from a wallet app on iOS: no Origin, no Referer or our own.
+    expect(from()).toBe(200);
+    expect(from('https://ledger.example/connect')).toBe(200);
+    expect(from('https://www.ledger.example/connect')).toBe(200);
+    for (const r of ['https://evil.example/', 'https://old.ledger.example/x', 'https://ledger.example@evil.example/', 'not a url']) expect(from(r), r).toBe(403);
+    expect(from('https://ledger.example/', 'other=1')).toBe(403);
+  });
+
+  it('the sibling keeps the scheme and port of the site, in both directions', () => {
+    const ok = (app: string, origin: string) => { process.env.NEXT_PUBLIC_APP_URL = app; return checkCsrf(mutation({ origin })) === null; };
+    expect(ok('https://www.ledger.example', 'https://ledger.example')).toBe(true);
+    expect(ok('https://www.ledger.example', 'https://www.www.ledger.example')).toBe(false);
+    expect(ok('http://ledger.example:8080', 'http://www.ledger.example:8080')).toBe(true);
+    expect(ok('http://ledger.example:8080', 'http://www.ledger.example')).toBe(false);
+    expect(ok('http://ledger.example:8080', 'https://www.ledger.example:8080')).toBe(false);
+    expect(ok('https://ledger.example', 'https://ledger.example/')).toBe(true);
+  });
+
+  it('a page on the visitor\'s own machine passes in development only', () => {
+    const local = () => checkCsrf(mutation({ origin: 'http://localhost:3000' }))?.status ?? 200;
+    expect(local()).toBe(200);
+    vi.stubEnv('NODE_ENV', 'production');
+    expect(local()).toBe(403);
+    vi.unstubAllEnvs();
+  });
+
+  it('covers every method that writes, and no other', () => {
+    const status = (method: string) => checkCsrf(new NextRequest('https://ledger.example/api/x', { method }))?.status ?? 200;
+    for (const m of ['POST', 'PUT', 'PATCH', 'DELETE']) expect(status(m), m).toBe(403);
+    for (const m of ['GET', 'HEAD', 'OPTIONS']) expect(status(m), m).toBe(200);
+  });
+
+  it('a foreign Origin is refused whatever cookie or Referer comes with it', () => {
+    expect(checkCsrf(mutation({ origin: 'https://evil.example', referer: 'https://ledger.example/', cookie: 'hl_session=x' }))?.status).toBe(403);
+    expect(checkCsrf(mutation({ origin: 'null', cookie: 'hl_session=x' }))?.status).toBe(403);
   });
 
   it('allows a client without Fetch Metadata that presents the app Origin', () => {

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma, prismaRead } from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { safeRedisGet, safeRedisSet } from '@/lib/redis';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -64,7 +65,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Forbidden: Cannot modify contacts for another address' }, { status: 403 });
     }
 
-    const body = await req.json();
+    const { body, refused } = await readJson<any>(req, { maxBytes: 256 * 1024 });
+    if (refused) return refused;
     const { address, peers } = body;
 
     if (!peers || !Array.isArray(peers)) {

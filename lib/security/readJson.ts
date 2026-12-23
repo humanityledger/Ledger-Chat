@@ -22,6 +22,8 @@ export interface ReadJsonOptions {
   maxDepth?: number;
   /** An empty request counts as {} (routes whose body is optional). Default false. */
   allowEmpty?: boolean;
+  /** Texts may carry NUL: only for a route that strips it itself, so a pasted text still gets through. Default false. */
+  allowNul?: boolean;
 }
 
 export type ReadJsonResult<T> =
@@ -59,12 +61,12 @@ async function readBytes(req: Request, maxBytes: number): Promise<Uint8Array | n
 }
 
 /** Depth, keys and texts. A loop, not recursion: a deep body must not exhaust the stack. */
-export function isSafeJson(root: unknown, maxDepth: number): boolean {
+export function isSafeJson(root: unknown, maxDepth: number, allowNul = false): boolean {
   const pending: Array<[unknown, number]> = [[root, 1]];
   while (pending.length) {
     const [value, depth] = pending.pop()!;
     if (typeof value === 'string') {
-      if (value.includes('\u0000')) return false;
+      if (!allowNul && value.includes('\u0000')) return false;
     } else if (value && typeof value === 'object') {
       if (depth > maxDepth) return false;
       for (const [key, child] of Object.entries(value)) {
@@ -78,7 +80,7 @@ export function isSafeJson(root: unknown, maxDepth: number): boolean {
 
 export async function readJson<T extends object = Record<string, unknown>>(
   req: Request,
-  { maxBytes = 64 * 1024, maxDepth = 20, allowEmpty = false }: ReadJsonOptions = {},
+  { maxBytes = 64 * 1024, maxDepth = 20, allowEmpty = false, allowNul = false }: ReadJsonOptions = {},
 ): Promise<ReadJsonResult<T>> {
   let parsed: unknown;
   try {
@@ -89,6 +91,6 @@ export async function readJson<T extends object = Record<string, unknown>>(
   } catch {
     return refuse(400);
   }
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !isSafeJson(parsed, maxDepth)) return refuse(400);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !isSafeJson(parsed, maxDepth, allowNul)) return refuse(400);
   return { body: parsed as T };
 }

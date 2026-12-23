@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,7 +27,9 @@ export async function POST(req: Request) {
   if (!rl.allowed) return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
 
   try {
-    const { url } = await req.json();
+    const read = await readJson<any>(req);
+    if (read.refused) return read.refused;
+    const { url } = read.body;
     if (typeof url !== 'string' || url.length > 2_000) return NextResponse.json({ error: 'Invalid url' }, { status: 400 });
     const u = new URL(url);
     if (u.protocol !== 'https:' || !HOSTS.has(u.hostname) || u.username || u.password) {

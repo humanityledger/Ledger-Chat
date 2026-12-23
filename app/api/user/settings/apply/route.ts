@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
+import { readJson } from '@/lib/security/readJson';
 
 /**
  * POST /api/user/settings/apply
@@ -49,13 +50,8 @@ export async function POST(req: NextRequest) {
     if (auth.errorResponse) return auth.errorResponse;
     const address = auth.walletAddress;
 
-    let body: { key?: unknown; value?: unknown };
-    try {
-      body = await req.json();
-    } catch {
-      return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
-    }
-
+    const { body, refused } = await readJson<{ key?: unknown; value?: unknown }>(req);
+    if (refused) return refused;
     const { key, value } = body;
     if (typeof key !== 'string' || !key) return NextResponse.json({ error: 'Missing key' }, { status: 400 });
     const rule = EXTENDED_RULES[key] ?? DIRECT_RULES[key];

@@ -4,6 +4,7 @@ import { requireWallet } from '@/lib/security/requireWallet';
 import { blockedCounterparties } from '@/lib/chat/blockFirewall';
 import { safeRedisGet, safeRedisSet, safeRedisDel } from '@/lib/redis/client';
 import { readAckRequest } from '@/lib/chat/queue-ack';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -97,7 +98,8 @@ export async function DELETE(req: NextRequest) {
     if (auth.errorResponse) return auth.errorResponse;
     const address = auth.walletAddress;
 
-    const body = await req.json().catch(() => ({}));
+    const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+    if (refused) return refused;
     // D15 (18 Dec 2026): an empty or missing list used to mean "delete everything". Emptying the whole
     // queue now needs { all: true }; a list of ids is bounded and checked (lib/chat/queue-ack.ts).
     const ack = readAckRequest(body);

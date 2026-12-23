@@ -79,7 +79,7 @@ describe('the inbox route', () => {
   it('a broken body is not a server error', async () => {
     const { POST } = await import('@/app/api/notifications/inbox/route');
     const r = await POST(new Request('https://ledgerchat.org/api/notifications/inbox', { method: 'POST', body: 'not json' }) as never);
-    expect(r.status).toBe(200);
+    expect(r.status).toBe(400);
   });
 });
 

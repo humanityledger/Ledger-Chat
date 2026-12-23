@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { discoverTokens, searchTokens, getTokenMetadata, getTokenBalance } from '@/lib/wallet/tokens';
+import { readJson } from '@/lib/security/readJson';
 
 /**
  * GET /api/wallet/tokens?address=xxx&chainId=1
@@ -46,7 +47,8 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    const { body, refused } = await readJson<any>(request);
+    if (refused) return refused;
     const { tokenAddress, chainId } = body;
 
     if (!tokenAddress || !chainId) {

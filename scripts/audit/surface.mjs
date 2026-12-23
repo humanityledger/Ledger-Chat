@@ -32,7 +32,7 @@ export function rowsFor(file, src) {
     const method = /^export (?:async )?(?:function|const) (\w+)/.exec(body)[1];
     const identity = IDENTITY.filter(([, re]) => re.test(src)).map(([n]) => n);
     // 410 and nothing else: the route is retired but its file is still here.
-    const gone = /410/.test(src) && !WRITE.test(body) && !/await req|prisma/.test(body);
+    const gone = /410/.test(src) && !WRITE.test(body) && !/await req|readJson|prisma/.test(body);
     return {
       route, method, gone, identity,
       ownLimit: LIMIT.test(src),

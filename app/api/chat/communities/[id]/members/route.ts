@@ -7,6 +7,7 @@ import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import { memberNames } from '@/lib/communities/member-names';
 import { zkVerifiedWallets } from '@/lib/communities/identity';
 import { listJoinRequests, removeJoinRequest } from '@/lib/communities/join-requests';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -86,7 +87,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     if (actor !== 'OWNER' && actor !== 'ADMIN')
       return NextResponse.json({ error: 'Only the owner and admins can add members.' }, { status: 403 });
 
-    const { walletAddress, role = 'MEMBER' } = await req.json().catch(() => ({}));
+    const read = await readJson<any>(req, { allowEmpty: true });
+    if (read.refused) return read.refused;
+    const { walletAddress, role = 'MEMBER' } = read.body;
     if (typeof walletAddress !== 'string' || !ADDRESS.test(walletAddress))
       return NextResponse.json({ error: 'Invalid address' }, { status: 400 });
     if (typeof role !== 'string' || !ALLOWED_ROLES.includes(role))
@@ -155,7 +158,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (actor !== 'OWNER' && actor !== 'ADMIN')
       return NextResponse.json({ error: 'Only the owner and admins can change roles.' }, { status: 403 });
 
-    const { walletAddress, role } = await req.json().catch(() => ({}));
+    const read = await readJson<any>(req, { allowEmpty: true });
+    if (read.refused) return read.refused;
+    const { walletAddress, role } = read.body;
     if (typeof walletAddress !== 'string' || !ADDRESS.test(walletAddress) || typeof role !== 'string')
       return NextResponse.json({ error: 'Missing fields' }, { status: 400 });
     if (!ALLOWED_ROLES.includes(role)) return NextResponse.json({ error: 'Invalid role' }, { status: 400 });
@@ -187,7 +192,8 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
     if (!caller) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { id: communityId } = await params;
-    const body = await req.json().catch(() => ({}));
+    const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+    if (refused) return refused;
     const raw = typeof body?.walletAddress === 'string' ? body.walletAddress : caller;
     if (!ADDRESS.test(raw)) return NextResponse.json({ error: 'Invalid address' }, { status: 400 });
     const target = raw.toLowerCase();

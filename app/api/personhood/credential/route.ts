@@ -9,6 +9,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { credentialFor, issueCredential } from '@/lib/personhood/credential';
+import { readJson } from '@/lib/security/readJson';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -26,7 +27,8 @@ export async function POST(req: NextRequest) {
   if (!me) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
   const rl = await checkRateLimit(me, { max: 10, windowSec: 600, prefix: 'rl:ph-cred' });
   if (!rl.allowed) return NextResponse.json({ error: 'Too many requests.' }, { status: 429 });
-  const body = await req.json().catch(() => ({}));
+  const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+  if (refused) return refused;
   const r = await issueCredential(me, (body as { commitment?: unknown })?.commitment);
   if (!r.ok) return NextResponse.json({ error: r.code }, { status: STATUS[r.code], headers: NO_STORE });
   return NextResponse.json({ terms: r.terms }, { headers: NO_STORE });
