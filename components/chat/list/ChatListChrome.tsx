@@ -6,10 +6,12 @@
  */
 import React from 'react';
 import { GlassTabs } from '@/components/ui/GlassTabs';
-import { MessagesSquare } from 'lucide-react';
+import { FolderOpen, MessagesSquare } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 
 export type ChatFilter = 'all' | 'unread' | 'groups' | 'payments';
+/** A fixed filter, or one of your folders (design 052, lib/chat/chat-folders.ts). */
+export type ListFilter = ChatFilter | `folder:${string}`;
 
 export const CHAT_FILTERS: ReadonlyArray<readonly [ChatFilter, string]> = [
   ['all', 'All'], ['unread', 'Unread'], ['groups', 'Groups'], ['payments', 'Payments'],
@@ -19,8 +21,17 @@ export const CHAT_FILTERS: ReadonlyArray<readonly [ChatFilter, string]> = [
  * Design 042: the chips scroll sideways on one line (never wrap under the search), each 36 px high
  * inside a 44 px touch row, and Unread says how many chats have something new.
  */
-export function ChatListFilters({ value, onChange, unreadChats = 0 }: { value: ChatFilter; onChange: (f: ChatFilter) => void; unreadChats?: number }) {
+export function ChatListFilters({ value, onChange, unreadChats = 0, folders, onFolders }: {
+  value: ListFilter;
+  onChange: (f: ListFilter) => void;
+  unreadChats?: number;
+  /** Design 052: your folders, as chips after the fixed ones. */
+  folders?: ReadonlyArray<{ id: string; name: string }>;
+  /** Design 052: the last chip, «Folders», opens the folders sheet. */
+  onFolders?: () => void;
+}) {
   const tr = useT();
+  const chip = (on: boolean) => `icon-btn shrink-0 h-9 px-3.5 rounded-full text-[13px] whitespace-nowrap transition-colors ${on ? 'bg-[#15171c] lg-ink text-white font-semibold' : 'lg-card text-[#15171c] font-medium hover:bg-[#f7f8fa]'}`;
   return (
     <GlassTabs tone="ink" drag={false} items="button" role="group" aria-label={tr("Filter chats")} className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 md:-mx-5 md:px-5 py-1" data-chat-filters="">
       {CHAT_FILTERS.map(([id, label]) => (
@@ -35,6 +46,19 @@ export function ChatListFilters({ value, onChange, unreadChats = 0 }: { value: C
           {id === 'unread' && unreadChats > 0 ? <span className="tabular-nums">{' · '}{unreadChats > 99 ? '99+' : unreadChats}</span> : null}
         </button>
       ))}
+      {folders?.map(f => {
+        const id = `folder:${f.id}` as const;
+        return (
+          <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)} className={`${chip(value === id)} max-w-[180px] truncate`} data-chat-filter-folder={f.id}>
+            {f.name}
+          </button>
+        );
+      })}
+      {onFolders && (
+        <button type="button" onClick={onFolders} className={`${chip(false)} inline-flex items-center gap-1.5`} data-chat-folders-open="">
+          <FolderOpen size={15} strokeWidth={1.9} aria-hidden="true" />{tr("Folders")}
+        </button>
+      )}
     </GlassTabs>
   );
 }
@@ -113,8 +137,17 @@ export function ChatListInboxEmpty({ onSearch, onShowCode }: { onSearch?: () => 
 }
 
 /** Conversations exist, but none passes the filter. */
-export function ChatListFilterEmpty({ filter }: { filter: ChatFilter }) {
+export function ChatListFilterEmpty({ filter, onAddChats }: { filter: ListFilter; onAddChats?: () => void }) {
   const tr = useT();
+  // Design 052: an empty folder says so and offers to add chats to it.
+  if (filter.startsWith('folder:')) {
+    return (
+      <div className="px-6 py-10 flex flex-col items-center text-center gap-3" data-chat-list-empty="folder">
+        <p className="text-[14px] text-[#475061]">{tr("No chats in this folder.")}</p>
+        {onAddChats && <button type="button" className="ld-btn ld-btn--secondary" onClick={onAddChats}>{tr("Add chats")}</button>}
+      </div>
+    );
+  }
   return (
     <p className="px-6 py-10 text-center text-[14px] text-[#475061]" data-chat-list-empty={filter}>
       {filter === 'unread' ? tr("You are all caught up.") : filter === 'groups' ? tr("No group chats yet.") : filter === 'payments' ? tr("No chats with a recent payment.") : tr("No chats here.")}
